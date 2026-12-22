@@ -2990,5 +2990,105 @@
     "score": 49
    }
   ]
+ },
+ "A47206S": {
+  "owner": "Gardens by the bridge",
+  "matters": 5,
+  "next": "Open the stair hall behind the sunburst and put the finished statues on the four columns.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 2,
+    "finds": [
+     "The way in is wrong. The photograph has an open hall under the sunburst with a rope across it and long glass panels down to the steps. The scene has a pair of plain wooden doors.",
+     "The figures on the four columns are smooth lumps on yellow blocks. The photograph has crisp white groups that stand on the fluted shaft.",
+     "The ground in front is another garden. The photograph has a broad pale path straight to the steps, rose beds and folding tables on both sides, and clipped cones. The scene has one flower bed across the whole front."
+    ],
+    "holds": "The mass, the sunburst, the drums, the curved porches and the lettering fall in the right places."
+   }
+  ],
+  "pictures": []
+ },
+ "A45520S": {
+  "owner": "South esplanade",
+  "matters": 4,
+  "next": "Make the arches of real pink marble with white veins, and carve the seated figures.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 2.5,
+    "finds": [
+     "The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.",
+     "The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.",
+     "The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain."
+    ],
+    "holds": "Arches, urns and both pavilions line up on the axis."
+   }
+  ],
+  "pictures": []
+ },
+ "A45547": {
+  "owner": "Gardens by the bridge",
+  "matters": 5,
+  "next": "Cut the shaft tops as open leaves and fill the niche with its bank of flowers.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 1.5,
+    "finds": [
+     "The tops of the shafts are closed buds. The photograph shows open bundles of leaves with gaps between them.",
+     "The arched niche is a dark red disc with a few plants. The photograph has a high bank of pale flowers in it, and the arch is lighter, orange red.",
+     "The ground of the avenue is smeared in long streaks. The big trees behind the garden are missing. The second statue is hidden in the bushes."
+    ],
+    "holds": "The whole western row fits to within half a percent of the picture height: towers, Louvre, Goldscheider, shafts and statue."
+   }
+  ],
+  "pictures": []
+ },
+ "A45501S": {
+  "owner": "South esplanade",
+  "matters": 4,
+  "next": "Make the arches of real pink marble with white veins, and carve the seated figures.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 3,
+    "finds": [
+     "The seated child on the near arch has a ball for a head and no face. In the photograph it is a finely modelled child that leans on one hand and looks at us.",
+     "The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins, and a pale stone lining inside the arch.",
+     "The small round domed building at the right is missing, and the pool lies behind floating cubes and cones. The photograph has a dark pool full of lily leaves and a flat edge of black and white stones."
+    ],
+    "holds": "Both arches and both urns fall in line as on the plate."
+   }
+  ],
+  "pictures": []
+ },
+ "A47058S": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "Rebuild the garden front from this plate.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "first look",
+    "off": 4,
+    "finds": [
+     "The garden front is another design. The photograph has a white wall with a tall recessed screen, a carved panel over one ornate metal door, wide steps, two stepped balconies and four narrow windows on each side. The scene has plain grey steps of wall with large curtained windows.",
+     "The child on the ball is a stick figure with raised arms. The photograph has a round-limbed standing child with its hands in front.",
+     "The grass ring is flat green paint with bright flowers in it. The photograph has real turf with six low dark-leaved bushes, and a white basin with three rounded steps."
+    ],
+    "holds": "The fountain, its three slabs, the lamp and the checkered kerb stand in the right places."
+   }
+  ],
+  "pictures": []
  }
 }
