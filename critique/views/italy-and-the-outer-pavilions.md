@@ -590,6 +590,20 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · light 2.5 · beauty 2.5
 | Painted wall, urn and coffered vault | fail | fail | The same two birds, mirrored again and again. |
 | Marble floor and steps | fail | fail | Tan slabs with brown flecks. |
 
+**italy 32576e07, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · light 2 · beauty 2.5
+
+1. The three dark bronzes on the columns are missing
+2. The bowl's motifs are invented: a tidy band of lozenges and a row of identical orange discs, with a rim like icing, where the plate has large leaf scrolls and irregular amber patches
+3. Wall painting is drained and mirrored: the peacock is nearly grey where the plate has a rust-brown bird with a warm wing, trees are posterised cut-outs with a hard seam, blocky mirrored debris and white specks at the vault's edge
+4. Plaster and stone are one dull grey tone with evenly rounded edges; a mirrored stain shows on the near column
+5. The lit step burns out to blank white and a glare blob lies on the floor without the shape of a window
+6. The basin's ironwork is a simple ladder of rings; the plate has dense scrollwork and more feet
+7. Niche arch bricks fade into the wall and the candles are bright cartoon flames
+8. The greyhound relief is a soft swelling with no cut edge; the door frieze has too few spirals and the big fret is too coarse
+9. A square corner stands where the plate has a rounded recess behind the urn; floor tiles are perfect and unworn
+
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
 
 ## CNAM-II-65
