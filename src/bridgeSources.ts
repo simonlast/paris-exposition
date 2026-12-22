@@ -601,7 +601,7 @@ export const bridgeSources: Target[] = [
     locator: 'Plot 62 · Volume II, plate LXXXII',
     size: '1323 × 1018',
     question: 'How far does the annexe stand forward of the shingled house?',
-    related: 'A45712S',
+    related: 'A45534',
   }),
   report('2-0131.P.23.1018.1323.gif', {
     id: 'CNAM-II-23',
@@ -612,6 +612,6 @@ export const bridgeSources: Target[] = [
     locator: 'Concorde entrance · Volume II, plate XXIII',
     size: '1018 × 1323',
     question: 'Compare the relief on the base and the spacing of the piers behind the statue.',
-    related: 'A47212S',
+    related: 'A45534',
   }),
 ]
