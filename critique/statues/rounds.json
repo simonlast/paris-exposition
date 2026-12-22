@@ -224,20 +224,20 @@
     "before": "6bc994e85f749f93"
   },
   "court-elephant": {
-    "shape": "71c5764ad7ac37b9",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "3: blotches run over the whole animal like smeared paint",
+    "shape": "c836b4aeee6151f6",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "4: small head, the ear sits like a plate over the neck; two critics, no joint fault",
     "date": "2026-12-22",
-    "before": "71c5764ad7ac37b9"
+    "animal": true
   },
   "court-elephant-tusks": {
-    "shape": "c7e220af6c90fcb2",
-    "verdict": "fail",
+    "shape": "e9897718ff34a0ec",
+    "verdict": "pass",
     "bad": 2,
-    "worst": "2: the ear is a small paddle apart from the head",
+    "worst": "4: the tusk is a small peg on the cheek; two critics, no joint fault",
     "date": "2026-12-22",
-    "before": "c7e220af6c90fcb2"
+    "animal": true
   },
   "court-garland": {
     "shape": "de92e26002029806",
