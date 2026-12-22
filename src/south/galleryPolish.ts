@@ -53,28 +53,30 @@ const body = /* glsl */ `
       floorLight += .6 * directionalLights[0].color * max(0., dot(up, directionalLights[0].direction));
     #endif
     #if NUM_HEMI_LIGHTS > 0
-      lit += getHemisphereLightIrradiance(hemisphereLights[0], front);
+      // The plates show fronts in the shade shining almost as white as the sky.
+      lit += 3.4 * getHemisphereLightIrradiance(hemisphereLights[0], front);
       floorLight += getHemisphereLightIrradiance(hemisphereLights[0], up);
     #endif
     // White walls all along but for the brick octagon, with hedges at their foot.
-    vec3 stone = q < 8.2 ? vec3(.5, .42, .33) : z < 343. ? vec3(.3) : vec3(.8, .78, .72);
+    vec3 stone = q < 8.2 ? vec3(.5, .42, .33) : z < 343. ? vec3(.3) : vec3(.8, .8, .77);
     float hedge = (1. - smoothstep(1.4 - w, 1.4 + w, y)) * step(1.9, o) * step(o, 20.);
     stone = mix(stone, vec3(.07, .09, .04), hedge);
     vec3 seen = mix(1.4 * stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
     // A little above bare stone: these slabs were waxed.
-    float shine = .08 + .92 * pow(1. - facing, 4.);
+    float shine = .08 + .92 * pow(1. - facing, 3.);
     reflectedLight.indirectSpecular *= mix(.12, 1. - built, open);
     reflectedLight.indirectSpecular += seen * shine * built * open;
   }
 }`
 
-export function mirrorStreet(material: T.MeshStandardMaterial) {
+export function mirrorStreet(material: T.MeshStandardMaterial, deepen = true) {
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <lights_fragment_end>',
       '#include <lights_fragment_end>\n' + body,
     )
+    if (!deepen) return
     // The plates were taken through haze and glare off the stone itself, so the
     // eastern marbles get back the depth which a wet or waxed slab shows.
     s.fragmentShader = s.fragmentShader.replace(
@@ -87,6 +89,6 @@ export function mirrorStreet(material: T.MeshStandardMaterial) {
       }`,
     )
   }
-  material.customProgramCacheKey = () => 'gallery-polish'
+  material.customProgramCacheKey = () => 'gallery-polish' + deepen
   return material
 }
