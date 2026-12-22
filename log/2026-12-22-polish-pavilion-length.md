@@ -17,4 +17,4 @@ The Polish building was 8 m too long behind a correct front. Hall, court, garden
 ## Open
 
 - The octagon in the catalogue is 5% wider than ours and bulges past the side walls. Its paintings are laid out at the present size.
-- The Netherlands and Czechoslovakia can now move the rest of the way west.
+- The Czech fountain stands about 6 m west of its star on plate VI.

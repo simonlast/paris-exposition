@@ -23,6 +23,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - A pale oak table stands under the March painting (A73293) and another across from it (A45684S). Only one end shows, so their length and depth are inferred.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
+- Belgium's tower stands right, 33 m behind the front, by A47136S and A-144_0025. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
 
 ## Traps
 

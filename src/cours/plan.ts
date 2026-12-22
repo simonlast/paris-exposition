@@ -268,7 +268,7 @@ export function coursHeight(x: number, z: number) {
     return 0.13 * Math.min(1, (-159.05 - z) / 0.3, (-31.32 - x) / 0.3)
   // Its booking hall lies level with the porch.
   if (x > -36.8 && x < -31.9 && z > -190.2 && z <= -164.7) return 0.13
-  if (x > 219.5 && x < 258 && z > -124 && z < -110) {
+  if (x > 213.5 && x < 252 && z > -124 && z < -110) {
     const [u, v] = dutch(x, z)
     return hollandHeight(u, v)
   }
