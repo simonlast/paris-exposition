@@ -28,6 +28,14 @@ Thirteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The other
 
 [Plumet's plan](https://cdm17210.contentdm.oclc.org/digital/collection/steedman/id/145) is drawn at 0.47 m per pixel with south at the top. In full scan pixels, x = (1156 − X) × 0.47 and z = (1400 − Y) × 0.47. It puts the ring of the Porte de la Concorde at (338.3, −155.3), 14.3 m east of the earlier estimate, and the star of the Czechoslovak fountain at (325.2, −135.5).
 
+## Roofs and the Polish hall
+
+[IGN's aerial photographs of 24 May 1925](https://data.geopf.fr/telechargement/download/pva/CF0A-1445/A-144_0025.tif) (A-144_0025 is the sharpest) show the roofs from above.
+
+- **Poland:** two pale grey slopes meeting on a ridge, a light kerb round the lantern and nothing else. The width of the zinc sheets, the rolls between them and the gutters are too small to see and follow Paris practice. The dark edge flashing is in A45678S.
+- **The hall under the lantern** follows A45684S, A45685S and A73293: black faceted columns, stepped beam, grey ceiling, black dado and a floor of large triangles. The exact floor pattern is only partly visible. Zofia Stryjeńska's painted panels are still blank.
+- **Still to do:** Monaco has a pale rim, a dark gutter and a low skylight in four strips. Sweden has a dark ribbed roof with a round bite in each long side and two skylights.
+
 ## Still uncertain
 
 - Sides and backs that no plate shows are plain.

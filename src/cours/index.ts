@@ -10,7 +10,6 @@ import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
-import { weld } from '../geometry/weld.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -77,7 +76,7 @@ export function castForm(name: CoursForm): Casting[] {
   const form = coursForms[name]()
   return [...form.parts.keys()].map((finish) => {
     const { geometry, matrix } = form.geometry(finish)
-    return { finish, geometry: weld(geometry), matrix }
+    return { finish, geometry, matrix }
   })
 }
 const cast = new Map<CoursForm, Casting[]>()
