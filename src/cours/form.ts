@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
+import type { Form as Drawing } from '../signs/pen.ts'
 import { solid } from '../signs/solid.ts'
 
 // Merged geometry for one pavilion. Coordinates are metres in the frame set
@@ -609,7 +610,11 @@ export function letters(
   depth: number,
 ) {
   // Bars used to be centred on z, so the face stays where it was.
-  const g = solid(spread(text, x, y, width, height, stroke), z - depth / 2, z + depth / 2)
+  raised(f, spread(text, x, y, width, height, stroke), z - depth / 2, z + depth / 2)
+}
+// A drawing from src/signs/ as part of a building, between two depths.
+export function raised(f: Form, drawing: Drawing[], back: number, front: number) {
+  const g = solid(drawing, back, front)
   const p = g.attributes.position,
     index = g.index!
   const at = (i: number): XYZ => [p.getX(index.getX(i)), p.getY(index.getX(i)), p.getZ(index.getX(i))]
