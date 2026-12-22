@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { finer } from '../tools/proof/detail.js'
-import { compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
+import { atRest, compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
 import { clips, flights, stills } from '../tools/proof/views.mjs'
 
 const order = ['old', 'new', 'new', 'old', 'old', 'new', 'new', 'old']
@@ -106,4 +106,17 @@ test('every view and movement has a name of its own', () => {
   assert.equal(new Set(names).size, names.length)
   for (const { frames, lead } of clips) assert.ok(frames.length > lead + 2)
   for (const { frames } of flights) assert.equal(frames.length, 48)
+})
+
+test('a scene is at rest when only its shadow and reflections still take turns', () => {
+  const turns = (i) => (i % 3 ? 5e6 : 9e6)
+  const frames = (n, count) => Array.from({ length: n }, (_, i) => count(i))
+  assert.ok(atRest(frames(60, turns), 60))
+  assert.ok(!atRest(frames(59, turns), 60))
+  assert.ok(
+    !atRest(
+      frames(60, (i) => turns(i) + i * 2e4),
+      60,
+    ),
+  )
 })

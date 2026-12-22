@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { world } from '/src/world.ts'
 import { finerScene } from './detail.js'
-import { lightness, patches } from './measure.js'
+import { atRest, lightness, patches } from './measure.js'
 
 const canvas = document.querySelector('#view')
 const query = new URLSearchParams(location.search)
@@ -70,21 +70,18 @@ const spread = (i, base) => {
 }
 let draw
 // A version that brings shapes in piece by piece does so while it draws. Wait until
-// thirty frames in a row hold the same number of triangles.
+// the number of triangles in a frame has settled.
 async function rest(view, time) {
-  if (!draw.settled) return 0
-  let same = 0,
-    before,
-    frames = 0
-  // A card draws thirty frames in a second or two, a processor in minutes.
-  for (; same < (window.proofQuiet ?? 30) && frames < 900; frames++) {
+  const quiet = window.proofQuiet ?? 60
+  if (!draw.settled || !quiet) return 0
+  const counts = []
+  while (counts.length < 600 && !atRest(counts, quiet)) {
     draw(view, time)
     await finished()
-    same = window.meter.triangles === before ? same + 1 : 0
-    before = window.meter.triangles
+    counts.push(window.meter.triangles)
     await next()
   }
-  return frames
+  return counts.length
 }
 
 window.proof = {
@@ -142,11 +139,10 @@ window.proof = {
   // Stand still from the moment the finer shapes may come in, and look for the
   // largest change from one frame to the next in any patch of 32 pixels.
   async arrival({ view }) {
-    let before,
-      quiet = 0,
-      triangles
-    const jumps = []
-    for (let i = 0; quiet < (window.proofQuiet ?? 30) && i < 600; i++) {
+    let before
+    const jumps = [],
+      counts = []
+    while (counts.length < 600 && !atRest(counts, 60)) {
       draw(view, 0)
       const now = pixels()
       const light = lightness(now.data, now.width, now.height)
@@ -155,8 +151,7 @@ window.proof = {
         jumps.push(patches(map, now.width, now.height)[0].value)
       }
       before = light
-      quiet = window.meter.triangles === triangles ? quiet + 1 : 0
-      triangles = window.meter.triangles
+      counts.push(window.meter.triangles)
       await next()
     }
     // The first frames after a cut settle by themselves in every version.

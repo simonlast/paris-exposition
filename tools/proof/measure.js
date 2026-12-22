@@ -18,6 +18,18 @@ const t99 = [
   2.947, 2.921, 2.898, 2.878, 2.861, 2.845, 2.831, 2.819, 2.807, 2.797, 2.787, 2.779, 2.771, 2.763,
   2.756, 2.75,
 ]
+
+// Whether finer shapes have stopped coming in. Shadows and window reflections are
+// drawn every few frames, so the count of triangles never stays the same: compare
+// the range and the middle of the last frames with those before them.
+export function atRest(counts, frames) {
+  if (counts.length < frames) return false
+  const middle = counts.length - frames / 2
+  const [before, after] = [counts.slice(-frames, middle), counts.slice(middle)]
+  const near = (of) => Math.abs(of(after) - of(before)) <= 0.001 * of(before)
+  return near(median) && near((c) => Math.min(...c)) && near((c) => Math.max(...c))
+}
+
 // `runs` is the order in which the versions were opened: old, new, new, old, and
 // so on, each { side, value }. Neighbours of different versions form the pairs.
 // Neighbours of the same version show how far the machine drifts by itself.
