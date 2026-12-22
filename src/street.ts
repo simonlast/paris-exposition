@@ -18,7 +18,7 @@ import { jourdain } from './eastJourdain.ts'
 import { gloveShop } from './eastStock.ts'
 import { herbst as herbstShop } from './herbst.ts'
 import { decorator } from './herbstPlan.ts'
-import { pleyelDisplay } from './pleyelDisplay.ts'
+import { pleyel } from './pleyel.ts'
 import { devambez, duranton, paulRene } from './quayFronts.ts'
 import { quayWindow, insetShop, quayInset, quayShift, manuelFront } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
@@ -265,7 +265,7 @@ const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
   [34, 226],
   [18, 164],
-  [104, 226],
+  [80, 206],
 ] as const
 // Both index levels stop at the same horizontal edge rows. A cut cast
 // can be wholly supported even when the unused grid extends below the wall.
@@ -301,7 +301,9 @@ const trimmedArt = [paintedBoard(-1, 13 / 14), ceilingArt, paintedBoard(1, 6 / 7
 const crown = (y: number) => arc(2.875, y, 0.708)
 // Full-size scallops step down the gallery. Keep the lower cut horizontal
 // and preserve the physical radius where each field meets its coping.
-const fields = [0, 0.34, 0.81, 1.34, 0.9].map((fall) => ({
+// The third lies between two photographs: the plate of Pleyel has its lip 8 cm
+// lower against the lintel, and A47154 up to 15 cm higher.
+const fields = [0, 0.34, 1, 1.34, 0.9].map((fall) => ({
   fall,
   shape: casting(crown(6.11), line(2.875, 3.766 + fall), true),
 }))
@@ -339,9 +341,23 @@ const doubleCap = casting(pairedBand(6.9, 0.112), pairedBand(6.53, 0.126))
 const doubleLip = casting(pairedBand(6.445, 0.127), pairedBand(6.16, 0.145))
 // Maciet 309-19-15. Both sags are inside the front piers. The lip
 // hides most of the same carving as the taller panels nearer midspan.
-const salonWall = casting(pairedBand(4.99, 0.097, 5.02, 2.13), line(5.02, 3.996), true)
-const salonCap = casting(pairedBand(5.185, 0.097, 5.02, 2.13), pairedBand(4.73, 0.115, 5.02, 2.09))
-const salonLip = casting(pairedBand(4.66, 0.128, 5.02, 2.09), pairedBand(4.38, 0.152, 5.02, 2.04))
+// Its curves, lamps and panels are read from that plate, whose camera also
+// places both windows. Residuals stay under 3 cm.
+const salonWall = casting(pairedBand(5.09, 0.084, 5.02, 2.34), line(5.02, 3.996), true)
+const salonCap = casting(pairedBand(5.289, 0.0844, 5.02, 2.363), pairedBand(4.848, 0.1111, 5.02, 2.322))
+const salonLip = casting(pairedBand(4.9, 0.115, 5.02, 2.3), pairedBand(4.519, 0.1291, 5.02, 2.284))
+// The lamps hang on short stems from a cable along the edge of the coping.
+const salonCable = new T.TubeGeometry(
+  new T.CatmullRomCurve3(
+    pairedBand(4.846, 0.1111, 4.93, 2.322).map(({ x, y }) => new T.Vector3(x, y, 0.137)),
+    false,
+    'catmullrom',
+    0,
+  ),
+  160,
+  0.0055,
+  5,
+)
 const salonPiers = galleryAt(-1, 1).piers.slice(2, 4)
 const salonMid = -(salonPiers[0] + salonPiers[1]) / 2
 // The pair was drawn across 11.5 m. Fit it between the surveyed shafts.
@@ -545,6 +561,8 @@ function block(
     // to its shaft than to its neighbour.
     const twin = southEast && !outer && index < 2
     const featured = twin && index === 0
+    // René Herbst's front for Pleyel stands back between the bare piers.
+    const piano = westAvenue && index === 2
     let shift = westAvenue ? shopShift(index) : 0
     if (river) shift = quayShift(index)
     if (twin) shift = index === 0 ? acropoleZ - z : -twinShift
@@ -573,21 +591,24 @@ function block(
       put(salonWall, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
       put(salonCap, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
       put(salonLip, stucco, 0xe5dcca, 0, 0, -0.068, 1, 1, 0.354)
-      put(cube, stucco, wall, 0, 3.862, -0.33, 10.04, 0.324, 0.842)
+      put(salonCable, bronze, 0x4a4238, 0, 0, 0, 1, 1, 1)
       for (const i of both) {
         const cut = westCuts[2]
-        const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 4.98, -0.003))
-        const dx = i * 2.24
-        b.panelAt(panel, m.cast, castStone, dx, 4.88, 0.003, castSize, cut, support, westBounds[2])
-        put(upperReturns[2], stucco, ivory, dx, 4.88, 0.003, castSize.x, castSize.y, castSize.z)
+        const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 5.06, -0.003))
+        const dx = i * 2.52,
+          y = 4.775
+        // The casts keep their real width beside the narrowed bay.
+        const size = new T.Vector3(castSize.x / salonScale, castSize.y, castSize.z)
+        b.panelAt(panel, m.cast, castStone, dx, y, 0.003, size, cut, support, westBounds[2])
+        put(upperReturns[2], stucco, ivory, dx, y, 0.003, size.x, size.y, size.z)
         for (let j = 0; j <= 20; j++) {
-          const u = 0.07 + 0.201 * j,
-            h = 4.61 + 0.128 * (u - 2.09) ** 2
-          put(socket, bronze, 0x706050, i * u, h + 0.004, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
-          put(bead, stone, ivory, i * u, h, 0.13, 0.023, 0.032, 0.023)
+          const u = 0.075 + 0.2305 * j,
+            h = 4.783 + 0.1111 * (u - 2.322) ** 2
+          put(socket, bronze, 0x706050, i * u, h + 0.046, 0.137, 0.012, 0.036, 0.012)
+          put(bead, stone, ivory, i * u, h, 0.137, 0.024, 0.034, 0.024)
         }
       }
-      reinePair(put, m, cube, plane, glass)
+      reinePair(put, m, cube, plane, wall)
       return
     }
     if (side < 0 && sign > 0 && pair === 0) {
@@ -619,12 +640,17 @@ function block(
     // Rol 751 shows two carved pairs, then a very low band with possible
     // lettering. Leave that last band clear until there is a legible view.
     if (section < 3) {
-      const dx = paired ? pairOffset(sign, shop) : southEast || westInset ? -offset : 0
+      const dx = paired ? pairOffset(sign, shop) : southEast || westInset || piano ? -offset : 0
       // In the short fields above GIMEL and on the quay the upper caps
       // and sweep remain full size. Only the tops of the paired loops survive.
       const cut = westCuts[section - 1]
+      // The plate of Pleyel sets its panel lower, close over the lintel. The lip
+      // of this pair hides the top of each panel.
+      const drop = section === 2 && side < 0 ? 0.81 : fall
       const y =
-        5.801 - 0.97 * fall + ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
+        (piano ? 5.7 : 5.801) -
+        0.97 * drop +
+        ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
       // The lower edge of the support stays level. Its arc falls
       // with the row. The double western bay has a different support.
       const reach = (full ? width / 2 : 2.875) - 0.025
@@ -675,6 +701,7 @@ function block(
       const foot = extra + (shared ? 0.004 : 0)
       put(cube, stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
       put(cube, stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
+      if (piano) continue
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
       // Return into the lining at 1.834 and meet the ceiling at 3.685.
       // Keep the clear edge at 1.7845 and the bottom at 0.219.
@@ -683,6 +710,11 @@ function block(
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
     if (eastQuay && index === 2) return enamel(put, m, cube, plane)
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
+    if (piano) {
+      pleyel(put, m, plane, cube, wall)
+      // Up in the plate of the front, let down in A47154.
+      return shade(put, m, cube, socket, 'linaNear')
+    }
     if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
       if (index === 4) return cecil(put, m, cube, plane)
@@ -696,7 +728,7 @@ function block(
       put(cube, bronze, iron, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
       if (!outer) {
         at(x, deck(0, z), z, -Math.PI / 2)
-        dumas(put, m, cube, plane, column)
+        dumas(put, m, cube, plane)
       }
       return
     }
@@ -708,12 +740,9 @@ function block(
     if (river && index === 4) devambez(put, m, cube)
     if (side < 0 && sign < 0 && !outer && index === 4) duranton(put, m, cube)
     if (river && (index === 2 || index === 4 || index === 5))
-      quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
+      quayWindow(put, m, cube, plane, index, m.secondaryGlass)
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
-    else if (westAvenue && index === 2) {
-      quayWindow(put, m, cube, plane, index, glass, 'avenue')
-      pleyelDisplay(put, m.pleyel, cube)
-    } else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
+    else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
     else if (!herbst)
       put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
     if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
@@ -724,8 +753,7 @@ function block(
     }
     // A47154 looks past Lina Mouton. In A45530 the two eastern shades
     // sit on the far halves of their pairs. A third faces the avenue.
-    if (westAvenue && (index === 2 || index === 5))
-      shade(put, m, cube, socket, index === 2 ? 'linaNear' : 'linaFar')
+    if (westAvenue && index === 5) shade(put, m, cube, socket, 'linaFar')
     if (westAvenue && index === 4) manuelFront(put, m, cube)
     if (eastQuay && (index === 3 || index === 5))
       shade(put, m, cube, socket, index === 3 ? 'railNear' : 'railFar')

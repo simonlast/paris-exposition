@@ -28,6 +28,14 @@ import { dutchPavilion } from './netherlands.ts'
 import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
 import { dutchHall, dutchWindows } from './netherlandsHall.ts'
 import { holland } from './netherlandsPlan.ts'
+import { provencePavilion } from './provence.ts'
+import { provenceGarden } from './provenceGarden.ts'
+import { provencePictures } from './provenceHearth.ts'
+import { provence } from './provencePlan.ts'
+import { reimsLibrary } from './reims.ts'
+import { francheHouse } from './franche.ts'
+import { francheGarden } from './francheGarden.ts'
+import { franche } from './franchePlan.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
@@ -35,8 +43,28 @@ import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne } from '../outer/espagne.ts'
+import { autriche, autricheRoof } from '../outer/autriche.ts'
+import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
+import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
+import { japonRestaurant } from '../outer/japonRestaurant.ts'
+import { danemark } from '../outer/danemark.ts'
+import { suisse } from '../outer/suisse.ts'
+import { turquie } from '../outer/turquie.ts'
+import { grece, greceGarden } from '../outer/grece.ts'
+import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { mairie, mairieInside } from '../albert/mairie.ts'
+import { pharmacie } from '../albert/pharmacie.ts'
+import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
+import { pharmacieInside } from '../albert/pharmacieRooms.ts'
+import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
+import { tous } from '../albert/tous.ts'
+import { tousGarden } from '../albert/tousGarden.ts'
+import { tousInside } from '../albert/tousRooms.ts'
+import { eglise, egliseInside } from '../albert/eglise.ts'
+import { egliseArt } from '../albert/egliseArt.ts'
+import { egliseGarden } from '../albert/egliseYard.ts'
 import { restaurantBoxes, villageRestaurant } from '../albert/restaurant.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
@@ -80,8 +108,6 @@ import {
   lawnBlades,
   pictures,
   villageFrame,
-  cafeFrame,
-  cafeChairs,
 } from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -113,12 +139,26 @@ export function coursFrames() {
   // along that sight line until the tower lines up puts it here.
   const house = new T.Matrix4().makeRotationY(5.71 * rad).setPosition(japanSite.x, 0, japanSite.z)
   const gate = places.find((p) => p.kind === 'gate')!
+  const provencal = new T.Matrix4()
+    .makeRotationY(5.71 * rad)
+    .setPosition(provence.site.x, 0, provence.site.z)
+  const shelf = provence.library
+  const reims = provencal
+    .clone()
+    .multiply(new T.Matrix4().makeRotationY(-shelf.turn).setPosition(shelf.x, 0, shelf.z))
+    .multiply(new T.Matrix4().makeScale(shelf.scale, shelf.scale, shelf.scale))
+    .multiply(new T.Matrix4().makeTranslation(shelf.half, 0, 0))
   return {
     gate: site(gate, 0, 0, -90),
     czech: site(cz, czechSite.prow, 0, -90),
     japan: house,
     poland,
     netherlands: site(nl, nl.w / 2 - holland.east, 0, 90),
+    provence: provencal,
+    reims,
+    franche: new T.Matrix4()
+      .makeRotationY(franche.turn * rad)
+      .setPosition(franche.site.x, 0, franche.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -146,6 +186,9 @@ export const coursForms = {
   Czechoslovakia: () => czechPavilion(),
   Netherlands: () => dutchPavilion(),
   'Netherlands inside': () => dutchHall(),
+  Provence: () => provencePavilion(),
+  'Library of Reims': () => reimsLibrary(),
+  'Franche-Comté': () => francheHouse(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -191,6 +234,31 @@ export const coursForms = {
   Berry: () => berryFarm(),
   URSS: () => ussr(),
   Espagne: () => espagne(),
+  Pharmacie: () => pharmacie(),
+  'Pharmacie inside': () => pharmacieInside(),
+  Poissonnerie: () => poissonnerie(),
+  'Poissonnerie inside': () => poissonnerieInside(),
+  Tous: () => tous(),
+  'Tous inside': () => tousInside(),
+  Mairie: () => mairie(),
+  'Mairie inside': () => mairieInside(),
+  Eglise: () => eglise(),
+  'Eglise inside': () => egliseInside(),
+  Autriche: () => autriche(),
+  'Autriche hall': () => autricheHall(),
+  'Autriche roof': () => autricheRoof(),
+  'Autriche velum': () => autricheVelum(),
+  'Autriche show': () => autricheShow(),
+  'Autriche show wares': () => autricheShowWares(),
+  'Autriche paper sky': () => autrichePaperSky(),
+  'Autriche wares': () => autricheWares(),
+  'Autriche reception': () => autricheReception(),
+  'Restaurant japonais': () => japonRestaurant(),
+  Danemark: () => danemark(),
+  Suisse: () => suisse(),
+  Turquie: () => turquie(),
+  Grèce: () => grece(),
+  Yougoslavie: () => yougoslavie(),
   Transformer: () => transformer(),
   'Lower quay': () => quayParapet('IX'),
   'Low quay by the souks': () => quayParapet('XI'),
@@ -217,9 +285,12 @@ export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(n
 export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   const materials = coursMaterials(finishes)
   const frames = coursFrames()
+  // Glass and white cloth under a ribbed roof: about a third of the daylight above comes through,
+  // so from below the ceiling itself is the brightest thing in the room, as photographed.
+  const dayCloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: 0xfff6e8, emissiveIntensity: 0.55, side: T.DoubleSide })
   const add = (name: CoursForm, frame: T.Matrix4, mirrored = false) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
-      const mesh = new T.Mesh(geometry, materials[finish])
+      const mesh = new T.Mesh(geometry, name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
@@ -228,15 +299,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       mesh.receiveShadow = finish !== 'lattice'
       // Thin cotton under the roof lights and in the great window. The day
       // shines through it.
-      if (name === 'Britain tent' || name === "L'Esprit Nouveau curtains") {
+      if (name === 'Britain tent' || name === 'Autriche velum' || name === 'Autriche paper sky' || name === "L'Esprit Nouveau curtains") {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
-      if (name === 'Britain ridge') mesh.userData.sheer = true
+      // Roofs of ribbed glass keep the sun off the floor but let the day in.
+      if (name === 'Britain ridge' || name === 'Autriche roof') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       if (mirrored) mesh.layers.enable(poolLayer)
-      const reach = goodsReach[name] ?? (nailNames.has(name) ? nailReach : 0)
+      const reach = goodsReach[name] ?? (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ?? (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
         scene.add(mesh)
         continue
@@ -260,6 +332,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.netherlands, dutchWindows)
   within(frames.netherlands, dutchGarden)
   within(frames.netherlands, dutchLawn)
+  add('Provence', frames.provence)
+  add('Library of Reims', frames.reims)
+  add('Franche-Comté', frames.franche)
+  within(frames.franche, francheGarden)
+  within(frames.provence, provencePictures)
+  within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco, true)
   add('Monaco garden', frames.monaco, true)
@@ -273,9 +351,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   within(frames.czech, czechChairs)
-  within(cafeFrame(), cafeChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   add("L'Esprit Nouveau curtains", outerFrames["L'Esprit Nouveau"]())
+  for (const name of ['Autriche roof', 'Autriche hall', 'Autriche velum', 'Autriche wares', 'Autriche reception', 'Autriche show', 'Autriche show wares', 'Autriche paper sky'] as const) add(name, outerFrames.Autriche())
   for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
     add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)
@@ -338,6 +416,17 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  add('Eglise inside', outerFrames.Eglise())
+  add('Mairie inside', outerFrames.Mairie())
+  add('Pharmacie inside', outerFrames.Pharmacie())
+  within(outerFrames.Pharmacie(), pharmacieGarden)
+  add('Poissonnerie inside', outerFrames.Poissonnerie())
+  add('Tous inside', outerFrames.Tous())
+  within(outerFrames.Tous(), tousGarden)
+  within(outerFrames.Eglise(), egliseArt)
+  within(outerFrames.Eglise(), egliseGarden)
+  within(outerFrames.Grèce(), greceGarden)
+  within(outerFrames.Yougoslavie(), yougoslavieGarden)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)

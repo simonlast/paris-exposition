@@ -5,6 +5,7 @@ import { lens } from './galleryRoof.mjs'
 import { approach, places, standHeight, walkable, walkStep } from '../src/model.ts'
 import { onHall, quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
+import { outer } from '../src/outer/plan.ts'
 import { survey as amours } from '../src/amoursSurvey.ts'
 import { inRail, railPoint } from './railAxis.mjs'
 
@@ -317,7 +318,7 @@ function checkWestBank(meshes, ray, trees, plants) {
 
   // A supported shoe sits about 32 mm above the section, including
   // at the rear toe just short of the d=0.50 m change of grade.
-  for (const a of [-126.2, -114.8, -112.8, -83.02, -84.6744]) {
+  for (const a of [-112.8, -106.4, -104.4, -83.02, -84.6744]) {
     for (const d of [0.135, 0.46]) {
       const [x, z] = at(a, d)
       const level = -5.88 - 0.32 * d
@@ -340,20 +341,20 @@ function checkWestBank(meshes, ray, trees, plants) {
       )
     }
   }
-  // A45420S. The double rail stops at the three gangways. Check
-  // endpoints across the usable width and the solid rails either side.
-  for (const [a, edge] of [
-    [-62.325, -3.1],
-    [-75.47, -1.376],
-    [-113.81, -0.315],
+  // The double rail stops at the gangways of the blue and the white barge.
+  // Check the rail beside each opening and the usable width between.
+  for (const [a, edge, from, to] of [
+    [-62.325, -3.1, -63.2, -61.45],
+    [-81.05, -0.592, -83.02, -79.9],
+    [-105.4, -0.315, -106.4, -104.4],
   ]) {
-    for (const offset of [-1.3, -0.67, 0, 0.67, 1.3]) {
-      const [x, z] = at(a + offset, edge + 1.2)
+    for (const u of [from - 0.4, from + 0.2, a, to - 0.2, to + 0.4]) {
+      const [x, z] = at(u, edge + 1.2)
       for (const y of [-5.32, -4.92]) {
         ray.set(p.set(x, y, z), new T.Vector3(-0.1, 0, -1).normalize())
         ray.far = 0.86
         const [hit] = ray.intersectObjects(meshes, false)
-        assert.equal(Boolean(hit), Math.abs(offset) > 1, 'West rail opening at ' + [a, offset, y])
+        assert.equal(Boolean(hit), u < from || u > to, 'West rail opening at ' + [u, y])
       }
     }
     for (const side of [-0.35, 0.35]) {
@@ -439,19 +440,10 @@ export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
     assert.ok(!river || river.y <= -7.9, 'Bank too far out at ' + v)
     assert.ok(land && Math.abs(land.y + 5.73) < 0.002, 'Missing coping at ' + v)
   }
-  // The provisional eastern mass of plot 62 has closed gables on both faces.
-  for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan' && p.w < 35)) {
-    const k = Math.hypot(1, 0.1)
-    for (const side of [-1, 1]) {
-      for (const offset of [0, 0.1, -0.1, 0.3, -0.3]) {
-        const y = 6.12 + w * (0.18 - Math.abs(offset) * 0.435)
-        const face = (a) =>
-          new T.Vector3(x + (offset * w + 0.1 * a) / k, y, z + (-0.1 * offset * w + a) / k)
-        const p = first(face(side * (d / 2 + 2)), face(side * (d / 2 - 0.1)))?.point
-        assert.ok(p, 'Gable gap ' + [w, d, offset, side])
-      }
-    }
-  }
+  // The Japanese restaurant stands where the provisional mass of plot 62 was.
+  const { x: tableX, z: tableZ } = outer['Restaurant japonais']
+  const roof = first(new T.Vector3(tableX, 14, tableZ), new T.Vector3(tableX, 0.5, tableZ))
+  assert.ok(roof && roof.point.y > 3, 'The Japanese restaurant has no roof')
   const at = (name, ...xyz) => scene.getObjectByName(name).localToWorld(new T.Vector3(...xyz))
   // Each bottom rim must enter its support slightly, including the side
   // of the sign straddling the joint in the graded paving.

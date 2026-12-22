@@ -21,7 +21,7 @@ const walk = (from, to) => {
   return last
 }
 
-test('Spanish pavilion · in by the porch, round the pool and into both rooms', () => {
+test('Spanish pavilion · in by the porch, round the pool and into the east room', () => {
   walk([0.9, 2.4], [0.05, 0.2])
   assert(Math.abs(walk([0.05, 0.2], [0.05, -3.4]) - floor) < 1e-9)
   walk([0.05, -3.4], [2.9, -3.4])
@@ -29,7 +29,7 @@ test('Spanish pavilion · in by the porch, round the pool and into both rooms', 
   walk([2.9, -3.4], [2.9, e])
   walk([2.9, e], [4.7, e])
   walk([-2.9, -3.4], [-2.9, w])
-  walk([-2.9, w], [-5, w])
+  assert(!walkable(...site(-3.75, w)), 'the curtain to the west room')
 })
 
 test('Spanish pavilion · the walls, the side door, pool and furniture hold', () => {

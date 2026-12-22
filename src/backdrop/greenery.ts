@@ -106,8 +106,27 @@ function cityTrees() {
   }
   // Two crowns over the garden wall of the rue Fabert, from A-144_0046.
   sites.push([-151, 235, 11, 0.4], [-146.5, 242, 9.5, 0.7])
-  return sites
+  return sites.concat(vista)
 }
+// In A46338S trees close the avenue behind the Porte d'Honneur from side to
+// side, 17 to 20 m tall. Today a gap in the gardens beyond the Champs-Élysées
+// opens on houses there. Places between today's trees are inferred.
+const vista = [
+  [-27, -497, 18.4],
+  [-20, -505, 19.0],
+  [-14, -512, 17.6],
+  [-17, -524, 19.6],
+  [-7, -508, 17.0],
+  [-3, -520, 18.2],
+  [1, -506, 16.6],
+  [4, -516, 17.8],
+  [8, -525, 19.0],
+  [11, -512, 17.4],
+  [-10, -536, 19.8],
+  [2, -538, 19.4],
+  [15, -536, 19.6],
+  [20, -520, 18.0],
+].map(([x, z, h], i): [number, number, number, number] => [x, z, h, (i * 0.618) % 1])
 // Trees in courts carry a height below nought and show only from the air.
 const inCourt = ([, , height]: number[]) => height < 0
 const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
@@ -115,7 +134,8 @@ const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
 // The avenue outside the main gate is lined with trees today. Postcard 696
 // looks down on it in 1925 and shows open road and lawn. A tree dropped here
 // must be dropped in tools/treeShade.py too, or its shade stays on the ground.
-const clearedAvenue = ([x, z]: number[]) => z < -205 && Math.abs(x) < 20
+// Beyond the Champs-Élysées trees do close the view (A46338S).
+const clearedAvenue = ([x, z]: number[]) => z < -205 && z > -455 && Math.abs(x) < 20
 // Nor did any stand between the kerbs of the Quai d'Orsay before the gate
 // (A45692S, A45693S). The road is `quaySetts` in ground/layout.ts.
 const clearedQuay = ([x, z]: number[]) => x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 8.6

@@ -18,7 +18,7 @@ const slab = 0xa4b0c8
 const steel = 0x8f9cab
 const ochre = 0xc08a34
 const cobalt = 0x2a50a8
-const orange = 0xc85a14
+const orange = 0xb66216
 const courses = 0.055
 
 type Lay = { stand?: boolean; top?: 'x' | 'z'; bottom?: boolean }

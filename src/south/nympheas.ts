@@ -3,8 +3,20 @@
 // court. The court stays level here, so its inner floor meets grade instead.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
-import { ball, blend, dice, fuse, limb, model, painted, sheet, slab, turned } from '../southKit.ts'
-import { roseClump } from '../flowerBeds.ts'
+import {
+  ball,
+  blend,
+  dice,
+  ease,
+  fuse,
+  limb,
+  model,
+  painted,
+  sheet,
+  slab,
+  turned,
+} from '../southKit.ts'
+import { earth, roseClump } from '../flowerBeds.ts'
 import { basin } from './sevresSites.ts'
 import { mix, noise } from './faience.ts'
 import {
@@ -17,38 +29,7 @@ import {
   thresholdChain,
 } from './sevresMarble.ts'
 
-const { leg, ring, pool, kerb, arch } = basin
-// Small gilded child leaning over the arch, knees drawn beneath.
-function child() {
-  // A45494: hands planted, back arched, a heavy bob of hair hanging forward.
-  const f = blend(
-    0.03,
-    ball([-0.08, 0.15, 0], 0.092, [1.05, 0.9, 1]),
-    limb([-0.07, 0.17, 0], [0.03, 0.33, 0], 0.08, 0.074),
-    limb([0.03, 0.33, 0], [0.09, 0.44, 0], 0.072, 0.05),
-    limb([0.09, 0.44, 0], [0.13, 0.5, 0], 0.034, 0.034),
-    ...both.flatMap((s) => [
-      // Thigh forward, shin folded under it, foot trailing off the ledge.
-      limb([-0.08, 0.13, s * 0.06], [0.12, 0.1, s * 0.09], 0.062, 0.046),
-      limb([0.12, 0.09, s * 0.09], [-0.12, 0.05, s * 0.1], 0.044, 0.03),
-      limb([-0.12, 0.05, s * 0.1], [-0.25, 0.055, s * 0.095], 0.026, 0.02),
-      limb([0.07, 0.42, s * 0.085], [0.09, 0.24, s * 0.12], 0.034, 0.026),
-      limb([0.09, 0.24, s * 0.12], [0.15, 0.05, s * 0.09], 0.026, 0.02),
-    ]),
-    ball([0.18, 0.55, 0], 0.084, [1, 1.05, 0.9]),
-    ball([0.17, 0.585, 0], 0.092, [1.05, 0.85, 1]),
-    ...both.map((s) => limb([0.17, 0.57, s * 0.055], [0.23, 0.48, s * 0.062], 0.05, 0.026)),
-  )
-  // Dull gilding: warm where the light catches, browner underneath.
-  const gilt = (x: number, y: number, z: number) =>
-    mix(0xb3a57f, 0x6b5c40, 0.75 * noise(x * 9 + 4, y * 9 + z * 5))
-  const g = fuse(
-    model(f, [-0.3, 0.0, -0.18], [0.32, 0.7, 0.18], 54, gilt),
-    slab(0, -0.01, 0, 0.44, 0.045, 0.3, 0x8a7446),
-  )
-  g.name = 'glazed-gilt child'
-  return g
-}
+const { leg, ring, pool, kerb, disc, arch } = basin
 
 // Black water with floating leaves. The edge shades toward the sunk wall.
 function water() {
@@ -64,55 +45,92 @@ function water() {
   g.name = 'glazed-water nympheas'
   return g
 }
-// Small pads gathered in rafts with open water between, and a few white lilies
-// that stand just clear of them. A45492.
+// A lily pad: a disc cut to the middle, a little wavy, its rim just off the
+// water in places, with pale veins that fork from the stalk.
+function pad(r: number, seed: number, tone: number) {
+  const cut = 0.05 + 0.1 * noise(seed, 3)
+  const wave = (a: number) => noise(1.4 * Math.sin(a) + seed, 1.4 * Math.cos(a))
+  return sheet(
+    26,
+    3,
+    (u, v) => {
+      const a = -(cut + (2 * Math.PI - 2 * cut) * u)
+      // The two lobes beside the cut are rounded.
+      const lobe = 1 - 0.16 * Math.max(0, 1 - Math.min(u, 1 - u) / 0.05) ** 2
+      const reach = r * v ** 0.8 * lobe * (0.95 + 0.1 * wave(a))
+      return [reach * Math.sin(a), 0.007 * v ** 4 * Math.max(0, wave(a + 2) - 0.45) * 2, reach * Math.cos(a)]
+    },
+    (x, _y, z) => {
+      const out = Math.hypot(x, z) / r,
+        vein = Math.abs(Math.sin(6.5 * Math.atan2(x, z)))
+      const green = mix(tone, 0xa3a878, 0.45 * Math.max(0, 1 - out - 0.5 * vein))
+      return mix(green, 0x6f5a3c, 0.55 * ease(0.7, 1.05, out) * noise(9 * x + seed, 9 * z))
+    },
+  )
+}
+// One pointed petal from the heart of a lily, cupped along its length.
+const petal = (turn: number, long: number, wide: number, rise: number, tone: number, tip: number) =>
+  [false, true].map((back) =>
+    sheet(
+      2,
+      4,
+      (u, v) => {
+        const s = 1 - 2 * u,
+          half = wide * Math.sin(Math.PI * (0.12 + 0.86 * v)) ** 0.8
+        const out = 0.004 + long * v * Math.cos(rise),
+          up = long * (v * Math.sin(rise) + 0.18 * v * v) + 0.5 * half * s * s
+        return [
+          out * Math.sin(turn) + half * s * Math.cos(turn),
+          up,
+          out * Math.cos(turn) - half * s * Math.sin(turn),
+        ]
+      },
+      (_x, y) => mix(tone, tip, Math.min(1, y / (0.6 * long))),
+      back,
+    ),
+  )
+// Pads gathered in rafts with open water between. A45492 shows them pale, about
+// two thirds as wide as the checkered blocks. No bloom can be told apart there,
+// so the few white lilies are inferred.
 function pads() {
   const roll = dice(414)
   const parts: T.BufferGeometry[] = []
-  for (let i = 0; i < 460; i++) {
+  const laid: [number, number, number][] = []
+  for (let i = 0; i < 240; i++) {
     const cluster = i % 13,
       a = cluster * 2.4 + (roll() - 0.5) * 1.1,
       d = Math.min(pool - 0.25, pool * (0.2 + 0.17 * (cluster % 5)) + (roll() - 0.5) * 0.7)
     const x = d * Math.sin(a),
       z = d * Math.cos(a)
-    const leaf = new T.CircleGeometry(0.045 + 0.06 * roll(), 14, roll() * 6, 5.9).rotateX(-Math.PI / 2)
+    // Pads push each other aside and only touch at the rim.
+    const r = 0.045 + 0.05 * roll()
+    if (laid.some(([a, b, c]) => Math.hypot(a - x, b - z) < 0.86 * (r + c))) continue
+    laid.push([x, z, r])
     parts.push(
-      painted(
-        leaf.translate(x, 0.006 + roll() * 0.006, z),
-        [0x6f7d55, 0x87926c, 0x5a6b47, 0x7d8a5f, 0x8d8a63, 0x76865a][i % 6],
-      ),
+      pad(r, i, [0x8a9470, 0x9ba381, 0x768260, 0xa09a76][i % 4])
+        .rotateY(6.3 * roll())
+        .translate(x, 0.005 + 0.004 * (i % 4), z),
     )
-    if (i % 32) continue
-    // Two rings of pointed petals, the inner one steeper.
-    const p: number[] = []
-    for (let k = 0; k < 16; k++) {
-      const inner = k > 7,
-        t = (k + (inner ? 0.5 : 0)) * (Math.PI / 4) + a,
-        r = inner ? 0.034 : 0.052,
-        h = inner ? 0.05 : 0.03
-      const at = (turn: number, reach: number, up: number) => [
-        x + 0.05 + reach * Math.sin(t + turn),
-        0.014 + up,
-        z + reach * Math.cos(t + turn),
-      ]
-      const root = at(0, 0.004, 0),
-        left = at(-0.32, 0.6 * r, 0.45 * h),
-        tip = at(0, r, h),
-        right = at(0.32, 0.6 * r, 0.45 * h)
-      p.push(...root, ...left, ...tip, ...root, ...tip, ...right)
-      p.push(...root, ...tip, ...left, ...root, ...right, ...tip)
-    }
-    const lily = new T.BufferGeometry()
-    lily.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-    lily.setAttribute(
-      'normal',
-      new T.Float32BufferAttribute(
-        p.map((_, k) => (k % 3 === 1 ? 1 : 0)),
-        3,
-      ),
+    if (laid.length % 14) continue
+    const open = 0.75 + 0.35 * roll()
+    const lily = [
+      [8, 0.058, 0.013, 0.3],
+      [7, 0.052, 0.012, 0.65],
+      [5, 0.042, 0.01, 1.05],
+    ].flatMap(([n, long, wide, rise], ring) =>
+      Array.from({ length: n }, (_, k) =>
+        petal(
+          ((k + 0.5 * ring + 0.25 * (roll() - 0.5)) * 2 * Math.PI) / n,
+          long * (0.92 + 0.16 * roll()),
+          wide,
+          rise / open + 0.15 * (roll() - 0.5),
+          0xe6dfcd,
+          0xf6f1e8,
+        ),
+      ).flat(),
     )
-    lily.setIndex(Array.from({ length: p.length / 3 }, (_, k) => k))
-    parts.push(painted(lily, 0xf3ece2))
+    for (let k = 0; k < 11; k++) lily.push(...petal(k * 2.4, 0.026, 0.0022, 0.7 + 0.6 * roll(), 0xd09a20, 0xeec24a))
+    parts.push(...lily.map((g) => g.translate(x + (r + 0.03) * Math.sin(a), 0.014, z + (r + 0.03) * Math.cos(a))))
   }
   // Drawn by the pond's material, which knows their wax.
   const g = fuse(...parts)
@@ -188,11 +206,10 @@ export function nympheas() {
   for (const [i, bearing] of [arch, 180 - arch, 180 + arch, -arch].entries())
     group(0, 0, 0, bearing, () => {
       relief('nym-arch' + i, () => marbleArch(i), 0, 0, ring, 1, 1, 1, 0xffffff)
-      relief('nym-child', child, 0, archTop, ring, 0.98, 0.96, 0.98, 0xffffff, i % 2 ? 108 : -17)
       // A half disc outside and two crescent steps within.
       const half = (key: string, r: number, h: number, from: number) =>
         relief(key, () => castStep(rounded(r, h), 48, from, Math.PI), 0, 0, ring, 1, 1, 1, 0xffffff)
-      half('nym-step', 1.95, 0.2, -Math.PI / 2)
+      half('nym-step', disc, 0.2, -Math.PI / 2)
       half('nym-stair-low', 1.42, 0.1, Math.PI / 2)
       half('nym-stair-high', 1.08, 0.2, Math.PI / 2)
       // A slack chain closes the threshold.
@@ -205,10 +222,23 @@ export function nympheas() {
       group(0, 0, 0, b, () => {
         const r = ring - 0.6
         for (const s of both) {
-          box(s * 0.46, 0.03, r, 0.05, 0.055, 0.66, pale)
-          box(0, 0.03, r + s * 0.33, 0.96, 0.055, 0.05, pale)
+          box(s * 0.425, 0.03, r, 0.03, 0.034, 0.64, pale)
+          box(0, 0.03, r + s * 0.305, 0.88, 0.034, 0.03, pale)
         }
-        box(0, 0.03, r, 0.9, 0.025, 0.62, 0x5b4a38)
+        earth(
+          [
+            [-0.432, -0.312],
+            [0.432, -0.312],
+            [0.432, 0.312],
+            [-0.432, 0.312],
+          ],
+          0.045,
+          0,
+          r,
+          // Level with the frame at its foot, and heaped a little behind it.
+          (x, z) => 0.012 * Math.min(1, 12 * Math.min(0.432 - Math.abs(x), 0.312 - Math.abs(z))) + 0.018 * (noise(9 * x + 5, 9 * z) - 0.35),
+          0.03,
+        )
         roseClump(11 * q + i + 3, 0.05, r)
       })
     }

@@ -22,5 +22,5 @@
 ## Open
 - Mouldings, glazing bars and the pattern of the ironwork are too fine for the plates and follow the usual ones. Inferred.
 - Sides of these houses along the cross streets repeat the floors of the front. Inferred.
-- The camera of A73233X stands four metres inside a house of the rue de l'Université. Its orb stays out of the scene until that is fitted again; A48046S and A48047S show the same gate.
+- The camera of A73233X stands four metres inside a house of the rue de l'Université.
 - A-144_0046 shows an open court at the quay end of the rue Fabert, about z 179 to 211, where today's house (x -139 to -156) runs on to z 196. Its roof is part of the survey and would have to be cut.

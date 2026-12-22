@@ -1,3 +1,4 @@
+import { stretch } from '../albert/egliseTrees.ts'
 import { levels } from '../albert/quayLevels.ts'
 
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
@@ -83,6 +84,7 @@ export const albertTrees = [
       return {
         x,
         z,
+        row: k,
         height: 7.2 + 2.2 * r,
         angle: i * 2.4,
         width: 0.6 + 0.14 * ((i * 0.37) % 1),
@@ -92,7 +94,12 @@ export const albertTrees = [
     // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
     // a few leaves at its left edge.
     const slim = k === 1 && x > -306 && x < -289
-    const width = slim ? 0.38 : 0.82 + 0.2 * ((i * 0.37) % 1)
-    return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
+    // A45446S looks out from under two crowns that leave the front of Indochina free.
+    const aside = k === 1 && x > -640 && x < -622
+    const width = slim ? 0.38 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
+    return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
   }),
 )
+  // Before the village church stand slim young trees with stems of their own.
+  .filter(({ x, row }) => !(row === 2 && x > stretch.from && x < stretch.to))
+  .map(({ row: _, ...tree }) => tree)

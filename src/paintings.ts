@@ -1,7 +1,9 @@
 import * as T from 'three'
+import { cameFrom } from './renderer/pictures.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { placement } from './kit.ts'
 import { file } from './files.ts'
+import { mirrorStreet } from './south/galleryPolish.ts'
 
 // Murals and canvases copied from period photographs. Each picture is the work
 // itself, straightened and cleared of light and grain by tools/paintings.py.
@@ -32,11 +34,12 @@ type Surface = {
 }
 const hangings: Hanging[] = []
 // Built forms that share one picture, already in site coordinates.
-const forms = new Map<string, { tone: number; shapes: T.BufferGeometry[] }>()
+const forms = new Map<string, { tone: number; polished: boolean; shapes: T.BufferGeometry[] }>()
 
 // Add a form with its own places on a picture, standing in the current group.
-export function paintedForm(name: string, shape: T.BufferGeometry, tone: number) {
-  const form = forms.get(name) ?? { tone, shapes: [] }
+// Polished stone mirrors the path before Plumet's galleries.
+export function paintedForm(name: string, shape: T.BufferGeometry, tone: number, polished = false) {
+  const form = forms.get(name) ?? { tone, polished, shapes: [] }
   forms.set(name, form)
   form.shapes.push(shape.applyMatrix4(placement()))
 }
@@ -90,6 +93,7 @@ export function picture(name: string, tone: number) {
   return map
 }
 export async function fetchPicture(map: T.Texture, url: string) {
+  cameFrom(map, url, true)
   const response = await fetch(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   const image = await createImageBitmap(await response.blob(), {
@@ -100,6 +104,7 @@ export async function fetchPicture(map: T.Texture, url: string) {
   // The stand-in has another size, so its storage cannot be reused.
   map.dispose()
   map.image = image
+  cameFrom(map, url, true, image)
   map.flipY = false
   map.needsUpdate = true
   // The decoded copy is several times the size of the file.
@@ -144,14 +149,16 @@ function cutLines(s: T.WebGLProgramParametersWithUniforms) {
 // Trowelled lime under the paint. The relief shows close up in raking sun and
 // the uneven coat keeps the colour from looking printed.
 export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
-  for (const [name, { tone, shapes }] of forms) {
+  for (const [name, { tone, polished, shapes }] of forms) {
     const map = new T.Texture(standIn(tone))
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     map.needsUpdate = !!map.image
     const mesh = new T.Mesh(
       mergeGeometries(shapes),
-      new T.MeshStandardMaterial({ map, roughness: 0.86 }),
+      polished
+        ? mirrorStreet(new T.MeshStandardMaterial({ map, roughness: 0.2, envMapIntensity: 0.6 }), false)
+        : new T.MeshStandardMaterial({ map, roughness: 0.86 }),
     )
     mesh.name = 'painted ' + name
     mesh.castShadow = mesh.receiveShadow = true

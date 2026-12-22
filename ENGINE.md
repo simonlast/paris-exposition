@@ -232,7 +232,7 @@ The [M40 WebGPU experiment](research/reviews/M40-webgpu.md) replays a real DELZA
 
 ### Authoring small objects
 
-[Display study](research/lina/display.md) · Blender writes a GLB in local metres. The offline [packer](tools/blender/pack.mjs) accepts static indexed pieces with solid glTF metal/rough finishes and authored normals. Each part keeps its split normals and finish lookup while sharing one draw. The loader exposes the file as typed views. The first coordinate selects a palette column and the second carries [local visibility](tools/blender/occlusion.py) to the standard AO input. The 32 cm range on Lina is a local choice. Use a range below the scale of the district sky volume. The contact bake does not depend on a viewpoint. Keep textures, animation and meshes with more than 65,535 vertices outside this narrow format.
+Shop windows are cut, draped and baked in Node by the tools in [tools/storefront](tools/storefront/parts.mjs), one mesh a finish and one print atlas a shop. [Lina Mouton](research/lina/display.md) is a small complete example.
 
 [Walking and reflection measurements](research/reviews/M48-walk.md) · The slow start integrates distance over elapsed time. Stop on key release and reset after a hidden tab. Hold Shift in the original 4 m/s stress routes. Only the main view needs the planar river pass. The window and street mirrors shade water with the indirect branch.
 
@@ -323,6 +323,7 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](src/italy/materials.ts) and [cours/materials.ts](src/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
 - [alike.ts](src/renderer/alike.ts) evens out finishes that differ only in maps, vertex colours and number formats. It does so by itself for plain finishes and for code that never asks which maps are there (`USE_MAP` and the like).
 - Reuse an existing vertex layout. Do not store colours as floats in one mesh and as bytes in the next.
+- [blend.ts](src/renderer/blend.ts) lets joined finishes share a program even when their code differs. It lays the shaders beside each other statement by statement and puts what only some of them say behind a switch. Builders write `onBeforeCompile` as before. A finish keeps a program of its own when it is see-through, `BackSide`, flat-shaded or physical, when its vertex layout differs, when it drops pixels and the others do not, when more than 160 statements differ, or when one name means two things in two finishes.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](src/treeCrown.ts). Each step rate is a layout of its own.
 
 ### What walls hide
@@ -355,10 +356,27 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 - After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
 - To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
 - Finishes that differ only in `side` share a program when joined.
-- The lists of a group hold every piece of the fair, but only the stretches with something in view go to the card. A piece left out costs it almost as much as a small one that is drawn.
+- A joined part may only change the state of the card through `renderer.state`. Told directly, the card and three's record drift apart, and the next picture shows the backs of walls.
+- Normals are kept as four short numbers, whatever the builder made.
+- The lists of a group hold every piece of the fair. A piece left out costs the card almost as much as a small one that is drawn, so each view gets short lists of its own (`pack`) with only what it draws, and neighbours in one shape joined. The sun and other passes that choose while they draw send stretches of the full lists instead.
+- To change what is chosen in a frame, touch only the pieces in use (`used`, `many`). Going through all of them, or into each of the 14,500 parts for its box, took 5 to 7 ms a frame.
+- `renderProbe.loose = true` sends the stretches again, to compare.
 - A place can come later: `joinParts(renderer, scene, fine, true)` joins what is there, and `joinedIn(scene).add(place)` joins the rest, with the same finishes and so without compiling. `send(bytes)` puts part of its shapes on the card and tells how much is left, `show()` draws it. Call `forget()` after the last place. Each place adds its own groups and so draw calls, so prefer a few large places.
-- `npm run check:joined` finds parts that are lost, drawn twice or not whole.
+- `npm run check:joined` finds parts that are lost, drawn twice or not whole, and compares six views.
 - To compare, set `renderProbe.apart = true` before the scene opens. Everything is then drawn one by one. `node tools/joinedCost.mjs --gpu` times both.
+
+### Simpler shapes far off
+
+[tiers.ts](src/renderer/tiers.ts) makes up to four simpler versions of every template of the south esplanade, by moving its corners onto a grid. A rod or slat thinner than the grid used to collapse to a line. A row of them is far larger than one, so chair backs, balusters and wire cages lost their parts beyond 28 m. A surface that would lose more than a sixth of its area now takes a finer grid, and stays whole when none will do. `tests/tiers.test.mjs` checks a thin rod at several angles.
+
+### Pictures at the size they are seen
+
+A picture of 2,048 dots on a sign that fills 200 pixels needs only its smaller sizes. [keep.ts](src/renderer/keep.ts) keeps each picture on the card at the size that the nearest thing using it can show, and fetches the finer sizes as the visitor comes closer. Fair pictures loaded through `Pictures` or `fetchPicture` take part by themselves.
+
+- The most stretched part of a shape decides, so an atlas with one enlarged swatch stays large. Give enlarged parts their own picture.
+- A picture stays whole when its finish cuts holes with it, when it is filled again later, when its coordinates are turned, or when the shader reads it in a way that [reads.ts](src/renderer/reads.ts) cannot follow.
+- Finer sizes are asked for one second ahead of the walk, and for the end of a flight when it starts. One that comes late sharpens gently.
+- It never drops sizes while the pictures fit in 350 MB. Tools that open the scene without a start view keep everything whole.
 
 ### Profiling the first build
 

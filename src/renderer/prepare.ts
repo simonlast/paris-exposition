@@ -19,6 +19,8 @@ function sort(scene: T.Scene, opening: View) {
     far: T.Object3D[] = []
   scene.traverse((o) => {
     if (!(o instanceof T.Mesh)) return near.push(o)
+    // Its shape comes after opening.
+    if (o.userData.late) return far.push(o)
     if (o instanceof T.InstancedMesh) {
       // An empty pool is a level of detail the opening view may not need.
       if (!o.count) return far.push(o)
@@ -79,6 +81,22 @@ export async function prepareSurfaces(
     renderer.setRenderTarget(bound)
     void rest.then(() => settle(renderer)).then(() => sendPictures(renderer, scene))
   }
+}
+
+// Something that joins the scene later. `target` is of the kind it will be drawn to.
+export async function prepareLate(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  camera: T.Camera,
+  target: T.WebGLRenderTarget,
+  object: T.Object3D,
+) {
+  const bound = renderer.getRenderTarget()
+  renderer.setRenderTarget(target)
+  const ready = compile(renderer, scene, camera, [object])
+  renderer.setRenderTarget(bound)
+  await ready
+  finishReady(renderer)
 }
 
 // Linking is not the end. The first uniform lookup checks the driver's log and

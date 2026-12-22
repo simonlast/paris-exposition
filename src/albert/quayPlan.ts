@@ -28,6 +28,9 @@ export const bank: readonly Bank[] = [
       [-20, 25.6],
       [40, 24.4],
       [44, 26.1],
+      // A45698S was taken 0.4 m outside the plan's line, so the wall stood further out here.
+      [58, 27.2],
+      [84, 27.2],
       [100, 26.1],
       [150, 25.3],
     ],

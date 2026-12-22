@@ -8,10 +8,11 @@ import * as T from 'three'
 // use a 30 mm setback on the high wall faces and clear every opening.
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
-    [-216, 52.8],
-    // The low quay runs on under plots 54 and 53.
-    [-180, 138],
-    // The low quay of the Cours Albert Ier, both plates.
+    // The low platform runs on under the terraces of Japan and Austria.
+    [-216, 108.3],
+    // The low quay runs on past plots 54 and 53 to the Concorde.
+    [-180, 355],
+    // The low quay of the right bank runs from West Africa to the Pont des Invalides.
     [-850, -252],
   ])
   checkBankCoverage(scene)
@@ -35,7 +36,8 @@ export function checkBankShadows(scene, openings) {
       if (
         // An end may stand 2 cm out from the ground behind it.
         runs.some((run) => size.x - run > -0.001 && size.x - run < 0.021) &&
-        size.y - 9 > -0.001 && size.y - 9 < 0.011 &&
+        size.y - 9 > -0.001 &&
+        size.y - 9 < 0.011 &&
         Math.abs(size.z - 1.46) < 0.001
       )
         slabs.push(m.clone().invert())
@@ -133,14 +135,17 @@ function checkBankCoverage(scene) {
         )
         for (let i = 0; i <= 12; i++)
           for (let j = 0; j <= 12; j++) {
-            const at = a.clone().lerp(b, j / 12).lerp(c.clone().lerp(d, j / 12), i / 12)
+            const at = a
+              .clone()
+              .lerp(b, j / 12)
+              .lerp(c.clone().lerp(d, j / 12), i / 12)
             if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
             assert.ok(
               solids.some(({ inv, top }) => {
                 const p = at.clone().applyMatrix4(inv)
                 return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - top) < 0.01
               }),
-              'Missing solid bank ' + [x, y, z],
+              'Missing solid bank ' + [x, y, z] + ' at ' + [at.x.toFixed(1), at.z.toFixed(1)],
             )
           }
       }

@@ -9,7 +9,8 @@ import { both, box, group, relief } from '../kit.ts'
 import { lawn } from '../gardens.ts'
 import { privets } from './privets.ts'
 import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
-import { words } from './gardenPavilions.ts'
+import { nancyName } from '../signs/provinces.ts'
+import { solid } from '../signs/solid.ts'
 import { lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
 import { nancy as N } from './nancySites.ts'
@@ -93,14 +94,7 @@ function front() {
   for (const s of both) parts.push(slab(s * (oa + half), 0, -N.back - 0.4, 2 * half, mh, 0.8, plaster))
   return fuse(...parts)
 }
-const letters = () =>
-  fuse(
-    ...[
-      ...words('NANCY', -1.68, 6.92, 1.98, 0.4, 0.055, 0xa8a297),
-      ...words('ET', 0.03, 6.92, 0.6, 0.28, 0.045, 0xa8a297),
-      ...words("L'EST", 1.72, 6.92, 1.95, 0.4, 0.055, 0xa8a297),
-    ].map((g) => g.translate(0, 0, 0.006)),
-  )
+const letters = () => painted(solid(nancyName(6.92), 0.002, 0.006), 0xb9b3a7)
 
 const carving = () =>
   lifted(both.map((s) => lift('pylon', s * 6.81, 1.45, 2.38, 4.65, -0.055, s > 0 ? [0, 1] : [1, 0])))
@@ -656,7 +650,8 @@ export function nancy() {
           put('jamb', jamb, i * (oa + 0.02), 0, -N.back + (i < 0 ? -1.4 : 0), i < 0 ? 180 : 0)
           for (const u of C.at) put('column', column, i * u, N.floor, -C.back)
           // Seen on the west only. Hedges hide the foot of the east front.
-          if (s < 0) planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd8d2c4, 0xb93a2a])
+          if (s < 0)
+            planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd8d2c4, 0xb93a2a])
         }
       })
     }

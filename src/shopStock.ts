@@ -6,7 +6,19 @@ import type { Pictures } from './renderer/pictures.ts'
 // SLT1: counts, then position, normal with light, uv and index per finish.
 export const stockScale = 6
 type Finish =
-  'cloth' | 'goods' | 'gloss' | 'glaze' | 'lustre' | 'wood' | 'wax' | 'fur' | 'steel' | 'iron' | 'forge'
+  | 'cloth'
+  | 'silk'
+  | 'goods'
+  | 'gloss'
+  | 'glaze'
+  | 'lustre'
+  | 'wood'
+  | 'wax'
+  | 'fur'
+  | 'tulle'
+  | 'steel'
+  | 'iron'
+  | 'forge'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
@@ -15,6 +27,12 @@ export const maxFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'fur']
 export const batikFinishes: Finish[] = ['gloss', 'glaze', 'wood', 'goods', 'wax', 'cloth']
 export const herbstFinishes = batikFinishes
 export const cecilFinishes: Finish[] = ['gloss', 'wood', 'goods', 'wax']
+export const beckerFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'lustre']
+export const siegelFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'glaze']
+export const dumasFinishes: Finish[] = ['cloth', 'goods', 'gloss']
+export const reineFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'silk', 'fur', 'glaze']
+export const linaFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'tulle']
+export const pleyelFinishes: Finish[] = ['gloss', 'lustre', 'goods', 'steel', 'cloth']
 export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
 
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
@@ -72,6 +90,8 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     new T.MeshStandardMaterial({ ...lit, metalness: 0.8, roughness: 0.34, envMapIntensity: 1.4 })
   const make: Record<Finish, () => T.MeshStandardMaterial> = {
     cloth: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
+    // Satin and lamé, seen from both sides.
+    silk: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.4, side: T.DoubleSide }),
     goods: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.62 }),
     gloss: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
     // Glass fused to iron, bright at every edge.
@@ -92,15 +112,26 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
         emissiveIntensity: 0.3,
         roughness: 0.95,
         side: T.DoubleSide,
-        alphaTest: 0.5,
+        // Each hair covers a share of the samples, so its edge stays soft.
+        alphaToCoverage: true,
         // Hairs shade one another from the open sky at every angle.
+        envMapIntensity: 0.6,
+      }),
+    // Net you can see through. It covers part of the samples of each pixel, so
+    // it needs no sorting against the window in front of it.
+    tulle: () =>
+      new T.MeshStandardMaterial({
+        ...lit,
+        roughness: 0.95,
+        side: T.DoubleSide,
+        alphaToCoverage: true,
         envMapIntensity: 0.6,
       }),
   }
   return finishes.map((finish) => {
     const material = make[finish]()
     // A pelt under many thin shells would speckle itself with shadow.
-    if (finish === 'fur') material.userData.fine = true
+    if (finish === 'fur' || finish === 'tulle') material.userData.fine = true
     return material
   })
 }

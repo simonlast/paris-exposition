@@ -1,4 +1,6 @@
 import { britishTrees } from './britainGarden.ts'
+import { franche } from './cours/franchePlan.ts'
+import { provence } from './cours/provencePlan.ts'
 import type { Planting } from './foliage.ts'
 import { clearGround, farBank } from './model.ts'
 import trunks from './northTrees.json' with { type: 'json' }
@@ -27,23 +29,89 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -113.4, z: -105.9, as: { height: 21, width: 0.42 } },
   { x: -105.8, z: -106.7, as: { height: 21, width: 0.42 } },
   { x: -99.1, z: -107.4, as: { height: 21, width: 0.42 } },
+  // Beside the cameras of A45414S, A45691 and A45542S, whose leaves stay at the edge.
+  { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
+  { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
+  { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
+  { x: 170.6, z: -101.6, as: { height: 17, width: 0.36 } },
+  { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
+  // In the court of Austria. Plate II-69 looks past the trunk of a chestnut on the left, and lets much
+  // light through the others.
+  { x: 91.9, z: -93.5, as: { x: 91.2, z: -92.9, height: 11, width: 0.5 } },
+  { x: 77.7, z: -91.9, as: { height: 15, width: 0.5 } },
+  { x: 84.5, z: -92.7, as: { height: 15.5, width: 0.46 } },
+  { x: 99.4, z: -94.2, as: { height: 13, width: 0.5 } },
+  { x: 106.5, z: -95, as: { height: 14, width: 0.6 } },
+  // Before its front stood young trees with thin trunks, by the photograph of the door AUSTRIA.
+  { x: 75.8, z: -108.9, as: { height: 8.8, width: 0.62 } },
+  { x: 82.7, z: -109.6, as: { height: 9.6, width: 0.6 } },
+  { x: 89.9, z: -110.5, as: { height: 8.4, width: 0.64 } },
+  { x: 97.3, z: -111.1, as: { height: 9.2, width: 0.6 } },
+  { x: 104.2, z: -111.9, as: { height: 8.2, width: 0.58 } },
+  // Beside the camera of A47916S, taken in November when the painting over the Yugoslav door
+  // showed through bare twigs. High crowns keep it in sight.
+  { x: -141.8, z: -95, as: { height: 21, width: 0.42 } },
+  { x: -134.4, z: -95.7, as: { height: 21, width: 0.42 } },
+  // Beside the camera of plate II-73. Neither trunk shows, so both stand just past its edge,
+  // less than a metre from their circles.
+  { x: -118.4, z: -88.6, as: { x: -118.5, z: -89.75, height: 21, width: 0.42 } },
+  { x: -125.9, z: -87.8, as: { z: -88.6, height: 20.5, width: 0.46 } },
+  // Round the Turkish pavilion. In A45418 its dome, mast and flag stand clear over the tent of the
+  // restaurant, and only a few twigs show beside them.
+  { x: -115.8, z: -71.3, as: { height: 11.4, width: 0.42 } },
+  { x: -108.6, z: -71.9, as: { height: 11.1, width: 0.42 } },
+  { x: -101.7, z: -72.7, as: { height: 11.7, width: 0.42 } },
+  { x: -94.6, z: -73.5, as: { height: 11.2, width: 0.5 } },
+  { x: -87.5, z: -74.5, as: { height: 11.6, width: 0.6 } },
+  { x: -81, z: -75.4, as: { height: 11.3, width: 0.6 } },
+  { x: -111.2, z: -89.4, as: { height: 14.6, width: 0.42 } },
+  { x: -103.9, z: -90.1, as: { height: 14.2, width: 0.42 } },
+  { x: -96.6, z: -90.9, as: { height: 14.8, width: 0.55 } },
+  { x: -89.4, z: -91.9, as: { height: 14.1, width: 0.6 } },
+  // Beside the cameras of the Greek house, A45553 and A47119S.
+  { x: -147.4, z: -85.6, as: { height: 21, width: 0.4 } },
+  { x: -154.6, z: -84.8, as: { height: 21, width: 0.42 } },
+  { x: -159.7, z: -66.3, as: { height: 21, width: 0.4 } },
+  { x: -166.7, z: -65.7, as: { height: 21, width: 0.4 } },
+  // By the ministry's photograph of the Swiss house.
+  { x: -182.5, z: -63.8, as: { x: -182.7, z: -62.8, height: 21, width: 0.42 } },
+  { x: -174.7, z: -64.5, as: { height: 21, width: 0.45 } },
 ]
+// Drawn on the plans, but a photograph was taken from the spot or looks straight
+// through it: the Spanish porch (A45542S) and the steps of Provence (A46128S).
+const gone = (x: number, z: number) => Math.hypot(x + 177.7, z + 90.7) < 1 || Math.hypot(x - 274, z + 140.1) < 1
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
   return v - Math.floor(v)
 }
 const open = (x: number, z: number) =>
-  [0, 1, 2, 3, 4, 5].every((k) => clearGround(x + 0.25 * Math.cos(k * 1.0472), z + 0.25 * Math.sin(k * 1.0472)))
+  [0, 1, 2, 3, 4, 5].every((k) =>
+    clearGround(x + 0.25 * Math.cos(k * 1.0472), z + 0.25 * Math.sin(k * 1.0472)),
+  )
+
+// Drawn one by one in coursTrees.ts and britainGarden.ts.
+const lean = (5.71 * Math.PI) / 180
+const elsewhere = [
+  ...britishTrees,
+  ...[...franche.trees.map((t) => [franche.site, t] as const), ...provence.trees.map((u) => [provence.site, [u, 2.1]] as const)].map(
+    ([{ x, z }, [u, v]]) => ({
+      x: x + u * Math.cos(lean) + v * Math.sin(lean),
+      z: z - u * Math.sin(lean) + v * Math.cos(lean),
+    }),
+  ),
+]
 
 export function northTrees(): Planting[] {
   const trees: Planting[] = []
   for (const [i, [x, z, row]] of rows.entries()) {
     // Below the street wall, on the ledge of the tram: river/tramway.ts.
     if (row === 0 && x > farBank.start) continue
-    // Drawn one by one in britainGarden.ts.
-    if (britishTrees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) continue
+    if (gone(x, z)) continue
+    if (elsewhere.some((t) => Math.hypot(t.x - x, t.z - z) < 3)) continue
     const known = measured.find((m) => Math.hypot(m.x - x, m.z - z) < 1.6)?.as
     if (!known && !open(x, z)) continue
+    // A47212S sees the ring of the Concorde gate open towards the square.
+    if (Math.hypot(x - 338, z + 147.1) < 17 && x > 333) continue
     const r = wave(i + 9)
     // Young trees on the parapet, seen one by one with 3 to 4 m crowns.
     if (row === 0 && x < 168)
@@ -51,17 +119,33 @@ export function northTrees(): Planting[] {
     // Between Sweden and the Czechs the row is sheared into a wall (A45526).
     // Neighbours close up into one face, turned end for end at random.
     else if (row === 2 && x > 138 && x < 300)
-      trees.push({ x, z, height: 14.2 + 0.5 * r, width: 0.95, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true, ...known })
+      trees.push({
+        x,
+        z,
+        height: 14.2 + 0.5 * r,
+        width: 0.95,
+        angle: 0.0997 + (r > 0.5 ? Math.PI : 0),
+        wall: true,
+        ...known,
+      })
     // Its twin on the river side. A45677 looks down between the two: crowns 14 m
     // high that reach 3 m towards the pavilions.
     else if (row === 1 && x > 140)
-      trees.push({ x, z, height: (x > 303 ? 10.4 : 13.6) + 1.2 * r, width: 0.5 + 0.06 * wave(i + 3), angle: 6.283 * wave(i + 7), ...known })
+      trees.push({
+        x,
+        z,
+        height: (x > 303 ? 11.6 : 13.6) + 1.2 * r,
+        width: 0.5 + 0.06 * wave(i + 3),
+        angle: 6.283 * wave(i + 7),
+        ...known,
+      })
     else
       trees.push({
         x,
         z,
         // Low about the ring at the Concorde: the sky shows above them in A47212S.
-        height: x > 303 && row > 1 ? 10.4 + 1.8 * r : 16.4 + 3.2 * r,
+        // The parapet row is taken to be as low as its neighbours.
+        height: x > 303 && row > 1 ? 11.6 + 2 * r : row === 0 ? 12.8 + 1.4 * r : 16.4 + 3.2 * r,
         width: 0.9 + 0.14 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         within: row > 0 && row < 7,

@@ -54,6 +54,43 @@ export function painted(g: T.BufferGeometry, paint: Paint = 0xffffff) {
   g.deleteAttribute('uv')
   return g
 }
+// Many small copies of one shape as a single template, written straight into its
+// arrays. Each copy has its own frame, and the paint is told which copy it is on.
+export function sown(
+  base: T.BufferGeometry,
+  frames: T.Matrix4[],
+  paint: (x: number, y: number, z: number, copy: number) => number,
+) {
+  const one = base.index ? base : base.clone().setIndex([...Array(base.attributes.position.count).keys()])
+  const { position, normal } = one.attributes
+  const index = one.index!
+  const n = position.count
+  const points = new Float32Array(3 * n * frames.length),
+    facing = new Int8Array(4 * n * frames.length),
+    colour = new Uint8Array(4 * n * frames.length),
+    corners = new Uint32Array(index.count * frames.length)
+  const v = new T.Vector3(),
+    turned = new T.Matrix3(),
+    tone = new T.Color()
+  frames.forEach((frame, copy) => {
+    turned.getNormalMatrix(frame)
+    for (let i = 0; i < n; i++) {
+      const k = copy * n + i
+      v.fromBufferAttribute(position, i).applyMatrix4(frame).toArray(points, 3 * k)
+      tone.setHex(paint(v.x, v.y, v.z, copy))
+      colour.set([tone.r * 255 + 0.5, tone.g * 255 + 0.5, tone.b * 255 + 0.5, 255], 4 * k)
+      v.fromBufferAttribute(normal, i).applyMatrix3(turned).normalize()
+      facing.set([v.x * 127, v.y * 127, v.z * 127], 4 * k)
+    }
+    for (let i = 0; i < index.count; i++) corners[copy * index.count + i] = index.getX(i) + copy * n
+  })
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.BufferAttribute(points, 3))
+  g.setAttribute('normal', new T.BufferAttribute(facing, 4, true))
+  g.setAttribute('color', new T.BufferAttribute(colour, 4, true))
+  g.setIndex(new T.BufferAttribute(corners, 1))
+  return g
+}
 // Combine painted parts into one template.
 export function fuse(...parts: T.BufferGeometry[]) {
   for (const g of parts) {

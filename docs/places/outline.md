@@ -1,6 +1,6 @@
 # The outline, gates and fences
 
-The fair was a closed ring with gates in it. One file holds the ring, `src/fair.ts`: the outline that people walk inside, 17 entrances, and 18 lengths of fence, wall or building between them. Each has its kind, its height, what it was read from and how many metres it may be out. Change a point there and everything that reads the edge follows. The corners of the board fence are in `src/gates/fencePlan.ts`, and a test keeps the two together.
+The fair was a closed ring with gates in it. One file holds the ring, `src/fair.ts`: the outline that people walk inside, 17 entrances, and 19 lengths of fence, wall or building between them. Each has its kind, its height, what it was read from and how many metres it may be out. Change a point there and everything that reads the edge follows. The corners of the board fence are in `src/gates/fencePlan.ts`, and a test keeps the two together.
 
 ## Evidence
 
@@ -42,7 +42,8 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - The kerbs of the avenue come from the same plans and end at the balustrade of the Pont des Invalides. The roadway is dark in every air photograph.
 - The studs on its walls are turned brass cups 0.29 m apart, with one large cup where the line dips.
 
-- The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it.
+- The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it. Only the palaces interrupt it.
+- Plan V carries the fence across the low quay to the river at x 186. In A-144_0029, on 24 May 1925, the quay is open there and white boards close it at x 315, so that is where the walk ends.
 - The far banks repeat one 24 m stretch of boards (`reaches` in `src/gates/fencePlan.ts`), so a kilometre of fence costs the memory of one stretch. Corners and gates between them are runs of their own.
 
 ## Traps
@@ -50,7 +51,7 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - `Fence Petit Palais` ends at (86, -204.4), because our plot 63b stands on the rest of the line. Plan VI runs on to (65.5, -196).
 - The painted ground ends at x = -288. Anything built further west needs a wider chart in `src/ground/layout.ts`, and the city's own floor cut back in `src/backdrop/city.ts`.
 - The outline runs beyond the fence on purpose at the Porte d'Honneur, at the Porte de la Concorde and round the two station trenches.
-- The cameras of the street gates stand outside the fence, on the public pavement.
+- The cameras of the street gates stand outside the fence, on the public pavement. The outline opens there into the rue de l'Université and the rue Saint-Dominique, between the house fronts, never through a house (it did until 22 December 2026, and from inside the corner house one saw a bare plot). Cameras A73233X and A47249S solve to a few metres inside a front, so their place is a little wrong.
 - `src/model.ts` may not import three.js, so corners and collision live in `plan.ts` and `fencePlan.ts`, and the shapes elsewhere.
 
 ## Open

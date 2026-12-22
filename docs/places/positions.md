@@ -38,7 +38,7 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 
 ### The right bank stands on the official plans
 
-Since release 22 everything north of the river follows plans VI, VII, IX and XI of the [official report](https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c). They may be measured and linked, not published. Laid over IGN's survey photographs of today and of 1950 to 1965, with the bridge, the river walls and the palaces as marks, each is right to about a metre.
+Since release 24 everything north of the river follows plans VI, VII, IX and XI of the [official report](https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c). They may be measured and linked, not published. Laid over IGN's survey photographs of today and of 1950 to 1965, with the bridge, the river walls and the palaces as marks, each is right to about a metre.
 
 | Plan | Ground | Frame |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Since release 22 everything north of the river follows plans VI, VII, IX and XI 
 X and Y are pixels of the plate scaled to 1900 wide. Scripts are in `outline/north-block/` of the shared folder.
 
 - **Trust the plan over A-144_0025 away from the bridge.** Its camera was solved on the four pylons. East of x 140 it reads 2 to 4 m wrong, and on the low quays about 2 m too far south.
-- **Trust photographs for shape, and the plan for size.** A pavilion fitted to its photographs alone can be any size. Sweden stood 16% too large until plate VI fixed its front at 9 m. Bretagne was 13% too large, Poland 5%. The quickest check is to lay the footprint that stops a visitor (`inside` in `src/model.ts`), the cameras and the trunks over the plan: a trunk or a fence in front of a lens means that something has the wrong size. Poland is still too deep: its octagon, iron gate and mast stand 6 to 9 m too far east, in the air photograph too, while its front is right. Until it is shortened, the Netherlands (67) wait (6, -0.8) and Czechoslovakia (68) (9, -0.9) from their true places: A45411S was taken from the free ground before the one, A45414S from the gap between the two.
+- **Trust photographs for shape, and the plan for size.** A pavilion fitted to its photographs alone can be any size. Sweden stood 16% too large until plate VI fixed its front at 9 m. Bretagne was 13% too large, Poland 5%. The quickest check is to lay the footprint that stops a visitor (`inside` in `src/model.ts`), the cameras and the trunks over the plan: a trunk or a fence in front of a lens means that something has the wrong size. Poland was 8 m too long behind a correct front; the section's own floor plan and three photographs settled it (`polishPlan` in `src/cours/plan.ts`). The Netherlands and Czechoslovakia stand at their places on plate VI since then.
 - **The main gate** is a compromise. Plan VII puts its middle at x 0.6 and its front pillars at z -161.3. A46137S, which looks across it to the clock tower, wants 1.5 m further west and 1 m further north. It stands at -0.2 and -162.6.
 - **Trunks, kerbs and boards** come straight from the plans: `src/northTrees.json`, `src/ground/layout.ts` and `src/gates/fencePlan.ts`.
 - Do not move the palaces, the clock tower or L'Esprit Nouveau. They follow the survey, and plan VII agrees with them.

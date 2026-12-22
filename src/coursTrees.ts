@@ -1,4 +1,6 @@
 import type { Planting } from './foliage.ts'
+import { franche } from './cours/franchePlan.ts'
+import { provence } from './cours/provencePlan.ts'
 import { clearGround } from './model.ts'
 
 // Trees of the Cours-la-Reine that the plans do not show. The rows are in northTrees.ts.
@@ -7,22 +9,48 @@ const wave = (n: number) => {
   return v - Math.floor(v)
 }
 const open = (x: number, z: number) =>
-  [0, 1, 2, 3, 4, 5].every((k) => clearGround(x + 0.7 * Math.cos(k * 1.0472), z + 0.7 * Math.sin(k * 1.0472)))
+  [0, 1, 2, 3, 4, 5].every((k) =>
+    clearGround(x + 0.7 * Math.cos(k * 1.0472), z + 0.7 * Math.sin(k * 1.0472)),
+  )
 // Chestnuts about the ring at the Concorde gate, from A47212S. Trunks before the
 // ring are placed by their feet. The crowns seen between the piers are set
 // back along their line of sight until a tree of ordinary height fits.
 const gate: [number, number, number, number][] = [
-  [320.2, -147.2, 14.2, 0.86],
-  [320, -135.2, 11, 0.7],
-  [306.7, -159.8, 10.5, 0.8],
-  [353.4, -130.5, 7.2, 1.05],
-  [356.2, -126.3, 7, 1.05],
-  [353.7, -168.9, 10.4, 0.95],
+  [317.2, -147.2, 16.6, 0.86],
+  [317, -133.2, 12.8, 0.7],
+  [301.5, -161.9, 12.3, 0.8],
+  [356, -127.7, 8.4, 1.05],
+  [359.2, -122.8, 8.2, 1.05],
+  [356.3, -172.5, 12.1, 0.95],
+  // The dark one that sets off the statue. CNAM-II-23 and A47212S give its
+  // height and place together, 1.6 m from a trunk on plan VI.
+  [352.7, -148.2, 11, 0.9],
 ]
 export function coursTrees(): Planting[] {
   // The third trunk before Monaco, where the sight lines of A45403 and A46149 cross.
   const trees: Planting[] = [{ x: 132.05, z: -115.2, height: 18.2, width: 0.72, angle: 4.4, exact: true }]
   for (const [i, [x, z, height, width]] of gate.entries())
     if (open(x, z)) trees.push({ x, z, height, width, angle: 6.283 * wave(i + 80) })
+  // Young chestnuts right before the Provence front, by their feet in A46128S,
+  // A46192S and A73815X. They fork at 3 m and let the walls show through.
+  const lean = (5.71 * Math.PI) / 180
+  for (const [i, u] of provence.trees.entries())
+    trees.push({
+      x: provence.site.x + u * Math.cos(lean) + 2.1 * Math.sin(lean),
+      z: provence.site.z - u * Math.sin(lean) + 2.1 * Math.cos(lean),
+      height: 14.2 + 1.8 * wave(i + 90),
+      width: 0.6,
+      angle: 6.283 * wave(i + 104),
+    })
+  // The row before the house of Franche-Comté and the two that shade the
+  // restaurant behind it, on plan VI.
+  for (const [i, [u, v]] of franche.trees.entries())
+    trees.push({
+      x: franche.site.x + u * Math.cos(lean) + v * Math.sin(lean),
+      z: franche.site.z - u * Math.sin(lean) + v * Math.cos(lean),
+      height: 14.6 + 2.4 * wave(i + 120),
+      width: v > -9 ? 0.42 : 0.82,
+      angle: 6.283 * wave(i + 134),
+    })
   return trees
 }

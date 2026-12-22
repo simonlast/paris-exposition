@@ -39,6 +39,15 @@ export const runs = [
   { kind: 'hall', from: 24, to: 27 },
 ] as const
 
+// The court with Joseph Bernard's dancers: the faces of its two fronts, the
+// line about which it is mirrored, and the piers of each hedge from east to west.
+export const bernard = {
+  middle: -54.47,
+  north: 441.6,
+  south: 459.75,
+  axis: 450.6,
+  rows: [-47.84, -52, -57.2, -61.3],
+}
 // The decorators' court, measured on the air photograph from the middle of the
 // hall and the face of its southern front. Also what a visitor bumps into.
 export const decorators = {
@@ -47,8 +56,8 @@ export const decorators = {
   south: 3 * pitch - 0.7,
   // Marble under the statues: x, z, width, depth.
   slabs: [
-    [-4.45, 6.8, 1.84, 3.07],
-    [-4.45, 10.9, 1.84, 3.07],
+    [-4.42, 6.95, 1.6, 2.75],
+    [-4.4, 10.86, 1.6, 2.8],
     [5.52, 2.95, 2.85, 3],
     [5.52, 14.45, 2.85, 3],
   ],
@@ -57,7 +66,6 @@ export const decorators = {
     [-2.45, 0.42, 0.52, 0.83, 0.52, 0.05],
     [2.55, 0.42, 0.52, 0.86, 0.52, 0.05],
     [-4.06, 6.79, 0.44, 0.5, 0.44, 0.14],
-    [-3.94, 10.7, 0.5, 0.6, 0.5, 0.14],
     [5.35, 1.95, 0.42, 0.6, 0.42, 0.14],
     [6.35, 2.95, 0.42, 0.6, 0.42, 0.14],
     [5.35, 3.95, 0.42, 0.6, 0.42, 0.14],
@@ -65,22 +73,43 @@ export const decorators = {
     [6.35, 14.45, 0.42, 0.6, 0.42, 0.14],
     [5.35, 15.45, 0.42, 0.6, 0.42, 0.14],
   ],
+  // The slatted hut under the trees.
+  hut: { x0: 21, x1: 24, z0: 2.4, z1: 5.7 },
+  // Figures on two blocks each, one set forward under the feet (A47966S). Every
+  // block is x, z, width and depth in the figure's own frame, front at +z.
+  figures: [
+    {
+      cast: 'court-garland',
+      // Only her plinth stands until she looks right from the front too.
+      ready: false,
+      x: -4.14,
+      z: 10.98,
+      foot: 0.14,
+      height: 0.51,
+      scale: 0.933,
+      facing: -106,
+      blocks: [
+        [0, -0.06, 1.1, 0.33],
+        [-0.15, 0.15, 0.58, 0.2],
+      ],
+    },
+  ],
   // Low wire fences along the lawns, with the bay in the western one.
   fences: [
     [
-      [-7, 3.12],
-      [-5.75, 3.12],
-      [-5.55, 3.6],
-      [-4.3, 3.6],
-      [-4.1, 3.12],
-      [-1.98, 3.12],
-      [-1.98, 5.75],
+      [-7.75, 3.58],
+      [-6.07, 3.62],
+      [-5.82, 4.1],
+      [-4.4, 4.1],
+      [-4.4, 3.65],
+      [-2.4, 3.65],
+      [-2.36, 6],
     ],
     // The long side toward the paving is open (A47965S).
     [
-      [-1.98, 11.75],
-      [-1.98, 15.48],
-      [-7, 15.48],
+      [-2.24, 11.9],
+      [-2.24, 15.48],
+      [-7.75, 15.48],
     ],
     [
       [2.9, 0.75],
@@ -111,16 +140,18 @@ for (const [end, north] of [
     ['E', tower.east, north.east],
   ] as const)
     moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
-const shaft = 5.9
+// Piers of the avenue entrance, from its middle. The two of a pair stand at the
+// corners of one block: A46215S and A47981S.
+export const gate = { inner: 4.85, outer: 8.05 }
+// The gallery's walk passes through both blocks, between a back and a front wall.
+const sides = (east: 1 | -1): Solid[] =>
+  [-1, 1].flatMap((s) => [
+    { x: east * 9.2, z: (s * (gate.inner + gate.outer)) / 2, w: 1.6, d: 4.1 },
+    { x: east * 12.75, z: (s * (gate.inner + gate.outer)) / 2, w: 1.3, d: 4.1 },
+  ])
 export const solids: Record<string, Solid[]> = {
-  '6W': [
-    { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...[-1, 1].map((s) => ({ x: 12.84, z: s * shaft, w: 0.95, d: 0.95 })),
-  ],
-  '6E': [
-    { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...[-1, 1].map((s) => ({ x: -13.05, z: s * shaft, w: 0.95, d: 0.95 })),
-  ],
+  '6W': [{ x: 0, z: 0, w: 17.1, d: 17.1 }, ...sides(1)],
+  '6E': [{ x: 0, z: 0, w: 17.1, d: 17.1 }, ...sides(-1)],
 }
 // The plan's southern plots keep their map rectangles. The northern one
 // carries the obstacles for the whole continuous porch on its side.
@@ -176,7 +207,7 @@ for (const [key, side, x] of [
     } else if (key === '7NE' && r.from === 21) {
       const { middle, north, plinths } = decorators
       for (const [X, Z, w, d] of [
-        [-4.5, 9.3, 5.1, 12.4],
+        [-4.9, 9.55, 5.8, 11.9],
         [5.45, 3.2, 6.2, 5.8],
         [5.45, 14.5, 6.2, 6.2],
       ])
@@ -184,6 +215,26 @@ for (const [key, side, x] of [
       for (const [X, Z, w, , d] of plinths.slice(0, 2))
         list.push({ x: middle + X - x, z: north + Z - z, w, d })
       list.push({ x: middle + 15.66 - x, z: north + 6.2 - z, r: 0.3 })
+      list.push({ x: middle + 22.5 - x, z: north + 4.05 - z, w: 3, d: 3.3 })
+    } else if (key === '8NW' && r.from === 21) {
+      const { north, south, axis, rows } = bernard
+      for (const s of [-1, 1]) {
+        const at = axis + s * 3.8 - z
+        for (const [a, b] of [
+          [rows[1], rows[0]],
+          [rows[3], rows[2]],
+        ])
+          list.push({ x: (a + b) / 2 - x, z: at, w: b - a + 0.5, d: 0.7 })
+        // The corner of lattice, the tub and the pot.
+        list.push({ x: -47.3 - x, z: axis + s * 3.05 - z, w: 1.6, d: 0.6 })
+        list.push({ x: -46.95 - x, z: (s < 0 ? north + 1 : south - 1) - z, w: 1, d: 1 })
+        list.push({ x: -47.5 - x, z: axis + s * 2 - z, r: 0.35 })
+      }
+      list.push({ x: -46.4 - x, z: axis - z, w: 1, d: 5.4 })
+      for (const X of [-59.3, -50.08]) list.push({ x: X - x, z: north + 0.45 - z, w: 3.2, d: 0.9 })
+      list.push({ x: -63.5 - x, z: 450 - z, w: 1.4, d: 4.8 })
+      for (const wall of [north - 0.4, south + 0.4])
+        for (const i of [-1, 1]) list.push({ x: -54.6 + i * 5.3 - x, z: wall - z, w: 7.4, d: 0.8 })
     } else {
       // Hedge and rail closing the back of each other court.
       list.push({

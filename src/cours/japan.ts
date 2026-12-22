@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2, Vector3 } from 'three'
-import { Form, letters, type XYZ } from './form.ts'
+import { japon, board } from '../signs/japon.ts'
+import { Form, raised, type XYZ } from './form.ts'
 
 // Pavillon du Japon, Yamada and Miyamoto, framed in Japan and raised in Paris
 // by Japanese carpenters. Fitted jointly to A46150S, A45712S and plate LXXXII of
@@ -42,7 +43,7 @@ function within(p: Flat, x: number, y: number) {
 // eave and v is the horizontal run up the slope. Each tile rolls from a
 // hollow to a crest and steps down over the course below.
 const profile = [0.004, -0.02, -0.01, 0.03, 0.02]
-function tiles(f: Form, outline: Flat, slope: number, tw = 0.265, course = 0.232) {
+export function tiles(f: Form, outline: Flat, slope: number, tw = 0.265, course = 0.232) {
   const xs = outline.map((p) => p[0]),
     vs = outline.map((p) => p[1])
   const [x0, x1, v0, v1] = [Math.min(...xs), Math.max(...xs), Math.min(...vs), Math.max(...vs)]
@@ -86,7 +87,7 @@ function tiles(f: Form, outline: Flat, slope: number, tw = 0.265, course = 0.232
     }
 }
 // Stacked ridge courses with a rolled crown.
-function ridge(f: Form, a: XYZ, b: XYZ, size = 1) {
+export function ridge(f: Form, a: XYZ, b: XYZ, size = 1) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
   const u: XYZ = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l]
   const lift = (p: XYZ, h: number): XYZ => [p[0], p[1] + h, p[2]]
@@ -107,7 +108,7 @@ function ridge(f: Form, a: XYZ, b: XYZ, size = 1) {
   }
 }
 // Moulded end tile, a cloud-scrolled face under a horned crest.
-function crest(f: Form, p: XYZ, bearing: number, size = 1) {
+export function crest(f: Form, p: XYZ, bearing: number, size = 1) {
   f.at(p[0], p[1], p[2], bearing, () => {
     f.use('tile', slate, 0.92)
     f.slab(
@@ -501,11 +502,11 @@ function screen(
   else f.use('glass', 0x3a3f3c)
   f.quad([l, b, z - 0.002], [r, b, z - 0.002], [r, t, z - 0.002], [l, t, z - 0.002])
 }
-function post(f: Form, x: number, y0: number, y1: number, z: number, w = 0.12) {
+export function post(f: Form, x: number, y0: number, y1: number, z: number, w = 0.12) {
   f.use('wood', beam, f.vary(0.06))
   f.box(x, y0, z, w, y1 - y0, w, 0.008)
 }
-function rail(f: Form, x0: number, x1: number, y: number, z: number, h = 0.13, d = 0.14) {
+export function rail(f: Form, x0: number, x1: number, y: number, z: number, h = 0.13, d = 0.14) {
   f.use('wood', beam, f.vary(0.06))
   f.box((x0 + x1) / 2, y, z, x1 - x0, h, d, 0.008)
 }
@@ -1693,11 +1694,12 @@ function fence(f: Form) {
     f.slab([[b, height - 0.2], [a, height - 0.2], ...top], -0.012, 0.024, [], true)
     rail(f, a, b, height - 0.03, 0.01, 0.04, 0.07)
     if (sign) {
-      const c = sign ? b - 0.55 : a
-      f.use('wood', 0x6b563c)
-      f.box(c, 1.6, 0.075, 0.42, 0.24, 0.02, 0.005)
-      f.use('stone', 0xe7dcc0)
-      letters(f, 'JAPON', c, 1.67, 0.09, 0.3, 0.09, 0.012, 0.005)
+      f.at(b - 0.47, 1.42, 0.065, 0, () => {
+        f.use('wood', 0xb09a6c)
+        f.box(0, 0, 0.01, board.width, board.height, 0.02, 0.004)
+        f.use('wood', 0x54402e)
+        raised(f, japon(), 0.02, 0.0215)
+      })
     }
   }
   f.at(x, 0, 0, 90, () => {

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { uvSpan } from '../cours/form.ts'
+import { lionMask } from './lion.ts'
 
 // The carved pictures of the front: two medallions of children at work and the
 // flying Victories. Taken from A47919S and A45523S, see research/sculpture.md.
@@ -45,6 +46,8 @@ export function decodeReliefs(data: ArrayBuffer): Relief[] {
     return { geometry: g, matrix: new T.Matrix4().makeScale(unit, unit, unit).setPosition(x, y, z) }
   })
   if (at !== data.byteLength) throw Error('Trailing bytes in the Italian reliefs')
+  // The solved heads read as flowers. Their masks are modelled in lion.ts.
+  out[4] = lionMask(paints[4])
   return out
 }
 let kept: Relief[] | undefined

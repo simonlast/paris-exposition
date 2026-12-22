@@ -27,6 +27,7 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/files.ts`.
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
+- What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. Plants do this: see `openWithoutFinePlants` in `src/bedding.ts`. So do statues: see `lateStatues` in `src/sculpture.ts`. A new statue needs nothing for it.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
 - A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
@@ -37,7 +38,7 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.
 - 600 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
 - Loading no more than four times as long as M95.
-- The first visit downloads about 150 MB before the first picture (22 December 2026), 72 MB of them ready-made shapes. Everything new that is far from the main gate adds to that wait.
+- The first visit downloads about 215 MB before the first picture (release 26), 106 MB of them ready-made shapes. Everything new that is far from the main gate adds to that wait.
 
 ## Judging it
 
