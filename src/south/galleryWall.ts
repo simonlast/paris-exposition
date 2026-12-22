@@ -5,6 +5,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { both } from '../kit.ts'
+import { paintedForm } from '../paintings.ts'
 import { ball, blend, fuse, limb, model, painted, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { pitch as L } from './towerSites.ts'
@@ -386,36 +387,52 @@ export function plinth() {
 export const plinthTop = () => slab(0, 1.36, 0, 0.6, 0.045, 0.6, 0x1b1b1a)
 
 export const eastPost = 0.33
-// Square posts. A face is a crop of the photographed one, and each side turns
-// it a different way. The nearest post of A45489 or A45594S gave the stone.
-export function postStone(kind: 'west' | 'east', turn: boolean, other = false) {
+// Square posts of the eastern gallery: a slim shaft on a block a little wider,
+// A45595S. A face is a crop of the photographed one, and each side turns it a
+// different way. Each length between two bands is its own stone.
+export function postStone(turn: boolean) {
   const parts: T.BufferGeometry[] = []
   for (let k = 0; k < 4; k++) {
-    const name = kind === 'east' ? 'rose' : k % 2 === +other ? 'grey' : 'greyside'
     const a: [number, number] = (k + +turn) % 2 ? flip : [0, 1]
-    const b: [number, number] = k > 1 !== turn ? flip : [0, 1]
-    const face = (y: number, h: number, crop: [number, number], w = 0.42) =>
-      parts.push(tile(name, 0, y, w, h, w / 2, a, crop).rotateY((k * Math.PI) / 2))
-    if (kind === 'east') {
-      // A slim shaft on a block a little wider, A45595S.
-      // Each length between two bands is its own stone.
-      const turned = ([p, q]: [number, number]): [number, number] => (b[0] ? [q, p] : [p, q])
-      face(0.1, 0.95, turned([0.62, 0.95]), 0.362)
-      face(1.05, 0.95, turned([0.02, 0.35]), eastPost)
-      face(2, 1.8, turned([0.35, 0.98]), eastPost)
-      face(3.8, 0.94, turned([0.45, 0.13]), eastPost)
-    } else {
-      // Four lengths of stone between the bands, each its own block.
-      const turned = ([p, q]: [number, number]): [number, number] => (b[0] ? [q, p] : [p, q])
-      face(0.1, 0.85, turned([0.03, 0.25]))
-      face(0.95, 1, turned([0.7, 0.96]))
-      face(1.95, 1.85, turned([0.24, 0.72]))
-      face(3.8, 0.94, turned([0.5, 0.74]))
-    }
-    const cap = kind === 'east' ? 0.385 : 0.47
-    parts.push(tile(name, 0, 4.72, cap, 0.14, cap / 2, a, [0.4, 0.43]).rotateY((k * Math.PI) / 2))
+    const over = k > 1 !== turn
+    const face = (y: number, h: number, [p, q]: [number, number], w = eastPost) =>
+      parts.push(tile('rose', 0, y, w, h, w / 2, a, over ? [q, p] : [p, q]).rotateY((k * Math.PI) / 2))
+    face(0.1, 0.95, [0.62, 0.95], 0.362)
+    face(1.05, 0.95, [0.02, 0.35])
+    face(2, 1.8, [0.35, 0.98])
+    face(3.8, 0.94, [0.45, 0.13])
+    parts.push(tile('rose', 0, 4.72, 0.385, 0.14, 0.1925, a, [0.4, 0.43]).rotateY((k * Math.PI) / 2))
   }
   return polished(parts)
+}
+
+// The western posts are of grey marble in four lengths, each its own slab. The
+// picture holds three faces of A45489 side by side. A slab stays at the height
+// it was photographed at, because the clouds gather at the head of every post.
+export function greyPost(z: number, i: number) {
+  for (let k = 0; k < 4; k++) {
+    // The three southern faces seen in A45489 keep their own stone: posts 6 and
+    // 5 on the path, and the one behind post 6 in the court.
+    const from = (k + i + (z ? 1 : 0)) % 3,
+      over = (k + ((i + 1) >> 1)) % 2 > 0
+    for (const [y, h, low, high] of [
+      [0.1, 0.85, 0, 0.85],
+      [0.95, 1, 0.85, 1.85],
+      [1.95, 1.85, 1.85, 3.7],
+      [3.8, 0.94, 3.7, 4.64],
+      [4.72, 0.14, 3.9, 4.04],
+    ]) {
+      const w = y > 4 ? 0.47 : 0.42
+      const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
+      const uv = g.attributes.uv
+      for (let q = 0; q < 4; q++) {
+        // Half a pixel in from each edge, so that no neighbour shows.
+        const u = 0.02 + 0.96 * (over ? 1 - uv.getX(q) : uv.getX(q))
+        uv.setXY(q, (from + u) / 3, (low + 0.004 + (high - low - 0.008) * uv.getY(q)) / 4.64)
+      }
+      paintedForm('gallery-posts', g.translate(0, 0, z), 0xb9b5ad)
+    }
+  }
 }
 export function postBands(kind: 'west' | 'east') {
   const dark = kind === 'west' ? 0x2c3034 : 0x2b2322
