@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { viewTarget } from '../renderer/viewTarget.ts'
 import { renderStatic } from '../renderer/staticBatches.ts'
+import { settled } from '../renderer/settle.ts'
 
 // The still basin between Sweden and Poland. The two pavilions, their garden
 // and the sky are drawn once more below the water, on a layer of their own so
@@ -25,11 +26,8 @@ export function stillWater(width: number, depth: number) {
     uniforms,
     // The bank below is one slab 3 km long, and its interpolated depth can
     // rise through a film of water only centimetres above it.
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1000,
     vertexShader: `varying vec3 site;void main(){
-      vec4 p=modelMatrix*vec4(position,1.);site=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+      vec4 p=modelMatrix*vec4(position,1.);site=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;${settled(0.002)}}`,
     fragmentShader: `uniform sampler2D reflection;uniform mat4 project;uniform float mirrored;varying vec3 site;
     void main(){
       vec3 eye=cameraPosition-site;float reach=length(eye);vec3 v=eye/reach;

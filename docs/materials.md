@@ -23,3 +23,5 @@ How wood, wool and plaster are drawn, and how to use them on another building.
 - A thin wall lets slivers of sun through at joints and edges, because the shadow map is coarser than a board. Put one wall 16 cm thick behind it that turns the corners in one piece, and run `npm run check:leaks`.
 - Boards of a wall must touch. Leave `bow` at 0 there.
 - Tiny bevels far away sparkle. Keep them under 3 mm on dark wood.
+- Never use `polygonOffset` with a factor for a thin layer on the ground. Seen edge-on it jumps in front of everything, as white dashes on dark walls along the horizon. Call `settle` in `src/renderer/settle.ts`.
+- The software renderer in cloud containers places corners sixteen times coarser than a graphics card is expected to. A few such dashes remain in its pictures of the dark hall, probably for that reason. Nobody has checked this on a real card.
