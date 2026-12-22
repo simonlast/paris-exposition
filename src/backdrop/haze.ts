@@ -11,9 +11,9 @@ export const distantAir = (perMetre = 0.00062) => `
     vec3 heading=eyeOffset/max(metres,.001);
     outgoingLight=throughAir(outgoingLight,heading*min(metres,720.));
     float thin=exp(-max(0.,cameraPosition.y+.5*eyeOffset.y)/130.);
-    float beyond=max(0.,metres-720.)*${perMetre}*mix(.45,1.,thin)
-      *(1.-.6*smoothstep(60.,420.,cameraPosition.y));
-    outgoingLight=mix(horizonLight(heading),outgoingLight,exp(-beyond));
+    float beyond=max(0.,metres-720.)*${perMetre}*mix(.45,1.,thin);
+    beyond=mix(beyond,hazeDepth(eyeOffset)-hazeDepth(heading*min(metres,720.)),aloft());
+    outgoingLight=mix(veilLight(heading),outgoingLight,exp(-beyond));
   }
   ${T.ShaderChunk.opaque_fragment}`
 

@@ -36,7 +36,13 @@ export function eyeDetail(scene: T.Scene, layer: number) {
 // From the height of the map most fittings are smaller than a pixel. Take the
 // finest ones out of the frame as the eye climbs, and return them on the way
 // down. Planting stays, since a bed of small leaves still colours the ground.
+// Courts, and whatever stands in them, come in once the eye clears the trees.
 export function aerialDetail(scene: T.Scene) {
+  const above: { mesh: T.Object3D; mask: number }[] = []
+  scene.traverse((mesh) => {
+    if (mesh.userData.fromAir) above.push({ mesh, mask: mesh.layers.mask })
+  })
+  let risen = true
   const items: { mesh: T.Mesh; size: number; mask: number }[] = []
   const box = new T.Vector3()
   scene.traverse((object) => {
@@ -67,6 +73,10 @@ export function aerialDetail(scene: T.Scene) {
   items.sort((a, b) => a.size - b.size)
   let hidden = 0
   return (height: number) => {
+    if (risen !== height > 12) {
+      risen = !risen
+      for (const { mesh, mask } of above) mesh.layers.mask = risen ? mask : 0
+    }
     const least = height < 120 ? 0 : height * 0.0012
     while (hidden < items.length && items[hidden].size < least) {
       const item = items[hidden++]

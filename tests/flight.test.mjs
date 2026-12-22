@@ -164,5 +164,5 @@ test('Addresses hold any height up to the map, and old links still parse', () =>
     '#0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530%2C2.5%2C0.5%2C0.5&build=abc&vp=1x1',
   )
   assert.equal(old.options.get('detail'), 'A45530,2.5,0.5,0.5')
-  assert.equal(parseBookmark('#0,0,0,900,0,0,1,-1,explore'), undefined)
+  assert.equal(parseBookmark('#0,0,0,1200,0,0,1,-1,explore'), undefined)
 })

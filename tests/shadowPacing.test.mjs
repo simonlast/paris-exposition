@@ -62,13 +62,13 @@ test('a second, larger window submission on the return is not a second shadow re
 test('ambiguous legacy spikes within the pose estimate window are rejected', () => {
   const d = trace()
   for (const f of d.frames) delete f.pose
-  Object.assign(d.frames[88], { calls: 1400, triangles: 11000000 })
+  Object.assign(d.frames[90], { calls: 1400, triangles: 11000000 })
   assert.throws(() => shadowPacing(d), /submission counts/)
 })
 
 test('reject displaced peaks, stalled returns and disjoint timers', () => {
   const d = trace(true)
-  Object.assign(d.frames[90], { calls: 1200, triangles: 12000000 })
+  Object.assign(d.frames[91], { calls: 1200, triangles: 12000000 })
   d.frames[72].calls = 600
   assert.throws(() => shadowPacing(d), /submission counts/)
   d.frames[60].pose[1] = 4.2
