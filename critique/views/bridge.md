@@ -219,6 +219,18 @@ layout 1 · shape 2 · art 2 · materials 3 · light 2 · beauty 2
 2. Mannequins are faceless and lack the lace
 3. Road is blank
 
+**bridge shops b1e0519d, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2.5
+
+1. The awning over Pleyel's shop is gone, with its rods and the sign beneath; the photograph and the live version have it
+2. The window of Ecker is an opaque beige box with a scalloped blind and pale letters on beige; the photograph has cool grey depth, a plain blind box and a dark strip behind the letters
+3. The great carved arch is puffy dough that repeats in a visible tile, with a seam at its left edge
+4. The panel on the pillar is cut like a stencil, with black holes and a heavy frame
+5. The dolls in Lina Mouton's window have no faces, and the draped veil across that window is missing
+6. The paintings under the arch are blurred, and the plain panels between them are orange-brown and flat
+7. The road is blank and smeared, and the stone is one even tone
+
 ## CNAM-XI-23
 
 **Fourrures MAX** · matters 3 of 5
