@@ -339,6 +339,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         quayBox(-47.25, -9, (depth + 3.3) / 2, 35.5, 3.015, depth - 3.3, 0xa99880)
         quayBox(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
         quayBox(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
+        // The parapet of the western walk (A45420S) runs on to the pylon.
+        // No plate shows this stretch, but the drop below it is 6 m.
+        const from = westApron.end,
+          to = -26.4
+        box((from + to) / 2, -0.29, depth - 0.1, to - from, 0.29, 0.4, stone)
+        box((from + to) / 2, 0, depth, to - from, 1, 0.53, stone)
+        for (let i = from + 7; i < to; i += 8) box(i, 0, depth, 0.75, 1.35, 0.75, cream)
       } else {
         for (const [a, b] of [
           [-landWest, -68],
