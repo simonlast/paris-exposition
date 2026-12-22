@@ -27,25 +27,30 @@ const coffee = 0xefe9dc,
 const ochre = 0xcdbfa6,
   sash = 0xb5aa95,
   dark = 0x2b2724,
-  white = [0xf8f2e6, 0xf5efe2, 0xfaf5ea, 0xf6f0e4],
+  white = [0xf8f2e6, 0xf1eadb, 0xfaf5ea, 0xeee7d9, 0xf5efe2, 0xf3ede2],
   coping = 0xd0c5b1,
   bar = 0x8f8b80
+// The carved panels are painted in two tones, with this for the paler ground. At
+// the edge they come out as `coffee`.
+const carved = 0xfffaed
 
 // Pressed tiles from the plinth to the coping. Joints fall on the corners of
 // the building and on both edges of the garden door. `x` is a joint, and the
 // half tiles run from it to the right, or to the left for a negative count.
 function tiles(x: number, count: number, from = 0, to = 9) {
   const { w, h } = gantTileSize
-  const tone = (n: number) => {
-    // No two casts dry to quite the same white.
+  const chance = (n: number) => {
     const v = Math.sin(n * 12.9898 + x * 78.233) * 43758.5453
-    return white[Math.floor((v - Math.floor(v)) * white.length)]
+    return v - Math.floor(v)
   }
   for (let i = 0; i < Math.abs(count); i++)
     for (let j = from; j < to; j++) {
       const k = count > 0 ? i : -i - 1,
         left = Math.abs(k) % 2 === 0,
         crown = j === 8
+      // No two casts dry to quite the same white. Keep their scale at one, or the
+      // tiers made for them no longer fit.
+      const cast = j * 31 + (k >> 1)
       relief(
         `gant-tile-${left}${crown ? '-crown' : ''}`,
         () => gantTile(left, crown),
@@ -55,7 +60,7 @@ function tiles(x: number, count: number, from = 0, to = 9) {
         1,
         1,
         1,
-        tone(j * 31 + (k >> 1)),
+        white[Math.floor(chance(cast) * white.length)],
       )
     }
 }
@@ -128,7 +133,7 @@ function caseFront(north: boolean) {
       relief('gant-globe', gantGlobe, a * u, y, 0.2, 1, 1, 1, 0xffffff)
   inscribe('gant', gantName, 0, 3.846, 0.549, edge)
   const animals = north ? 'ridge' : 'leap'
-  relief(displayKey(animals), () => bareDisplay(animals), 0, 3.846, 0.549, 1, 1, 1, coffee)
+  relief(displayKey(animals), () => bareDisplay(animals), 0, 3.846, 0.549, 1, 1, 1, carved)
 }
 
 function rear() {

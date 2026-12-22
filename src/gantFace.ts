@@ -215,9 +215,9 @@ export function gantRain(wide: number, seed: number) {
   return painted(g)
 }
 
-// A lamp globe 40 cm across, held in a turned bronze collar that stands on
+// A lamp globe 32 cm across, 40 px in A47967S, held in a turned bronze collar that stands on
 // y = 0. In A47967S the glass all but touches the coping. The collar is inferred.
-export const globe = { r: 0.2, sunk: 0.018, collar: 0.05 }
+export const globe = { r: 0.16, sunk: 0.018, collar: 0.05 }
 export function gantGlobe() {
   const { r, sunk, collar } = globe
   const profile: [number, number, number][] = [

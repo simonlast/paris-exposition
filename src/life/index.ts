@@ -10,6 +10,7 @@ import {
   benches,
   boards,
   chests,
+  bellLamps,
   crates,
   kiosks,
   seats,
@@ -18,6 +19,7 @@ import {
   tables,
   type SeatKind,
 } from './sites.ts'
+import { tallLamp } from '../honour/street.ts'
 import { crate, kiosk, tub, trough, whiteBench } from './stands.ts'
 import { chest } from './street.ts'
 
@@ -43,6 +45,8 @@ export function life() {
     const soil = y + size * 0.93
     if (plant === 'conifer')
       grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
+    else if (plant === 'fir')
+      grow('spruce', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
@@ -53,6 +57,7 @@ export function life() {
   }
   for (const { x, z, facing } of signposts)
     relief('life-signpost', signpost, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
+  for (const { x, z, turn } of bellLamps) tallLamp(x, z, groundHeight(x, z), turn)
   for (const { x, z } of tables)
     relief('life-table', cafeTable, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, x * 70)
   for (const { x, z, facing } of benches)

@@ -26,8 +26,8 @@ export const seats: Seat[] = [
   [-149.1, -147.8, 248],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
-  [12.04, 149.7, 196],
-  [13.13, 147.4, 212],
+  [11.6, 151.95, 196],
+  [12.35, 151.75, 212],
   [14.06, 147.96, 108],
   [12.63, 155.66, 214],
   [13.32, 156.27, 128],
@@ -38,8 +38,8 @@ export const seats: Seat[] = [
   [25.47, 155.65, 302],
   [33.38, 148.3, 210],
   [33.98, 147.9, 150],
-  // A47967S. Three on the edge of the footway beyond the porch.
-  ...row([10.95, 148.8], [11.1, 150.1], 3, 262),
+  // A47967S. Three on the edge of the footway before the small lawn.
+  ...row([9.78, 150.05], [10.02, 150.95], 3, 262),
   // A45593S has a June row along the kerb of the lawn. A47096S, from
   // September, shows the walk clear. We follow September, so its slabs show.
   // A46194S. Left about on the paving north of the western garden.
@@ -185,7 +185,7 @@ export const benches = [
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in
 // pale blue cases about 45 cm square and clipped yews in smaller ones.
-export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped'; top: number }
+export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped' | 'fir'; top: number }
 export const crates: Crate[] = [
   { x: 9.75, z: 129.5, size: 0.56, plant: 'conifer', top: 3.5 },
   { x: 9.75, z: 132.44, size: 0.58, plant: 'conifer', top: 3.85 },
@@ -194,9 +194,9 @@ export const crates: Crate[] = [
   { x: 9.6, z: 138.15, size: 0.46, plant: 'clipped', top: 1.44 },
   { x: 9.5, z: 142.5, size: 0.46, plant: 'clipped', top: 1.38 },
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
-  // Either side of the porch in A47096S and A45593S.
-  { x: 11.8, z: 145.6, size: 0.54, plant: 'conifer', top: 2.95 },
-  { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
+  // Right of the porch in A47096S and A45593S, thin and feathery. Its pair stands
+  // on the small lawn, see gantCorner.ts.
+  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.1 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
@@ -211,6 +211,10 @@ export const standards = [
   { x: -25.14, z: -129.92, top: 2.2, width: 0.62, seat: 0.15 },
   { x: -27.16, z: -133.52, top: 2.3, width: 0.68, seat: 0.75 },
 ]
+
+// Concrete posts with two bell lamps, the kind before Italy. This one stands on
+// the forecourt of plot 44, where its lines in A47096S and A47967S cross.
+export const bellLamps = [{ x: 47.65, z: 140.07, turn: 30 }]
 
 // A47096S, A45570 and A47977S see one signpost beside the last trellis panel.
 export const signposts = [{ x: 33.05, z: 147.3, facing: 212 }]
@@ -245,6 +249,7 @@ for (const [x, z] of seats) solid(x, z, 0.36)
 for (const { x, z, size } of crates) solid(x, z, size / 2 + 0.12)
 for (const { x, z } of standards) solid(x, z, 0.36)
 for (const { x, z } of signposts) solid(x, z, 0.5)
+for (const { x, z } of bellLamps) solid(x, z, 0.35)
 for (const { x, z } of [...boards, ...chests]) solid(x, z, 0.45)
 for (const { x, z } of tables) solid(x, z, 0.4)
 for (const { x, z, facing } of benches)

@@ -10,6 +10,7 @@ import {
   type Species,
 } from './bedding.ts'
 import { blades, fringe, hedge, sapling, sward } from './gardens.ts'
+export { tubRadius } from './lambertSites.ts'
 import { moulding, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
@@ -83,7 +84,7 @@ const kerbRun = (rows: number[], edge: (v: number) => Point): Point[] => {
 }
 // The grass meets a broad coping. Below it a hollow runs down to a plinth.
 // A47096S, measured through its camera. Metres out from the edge of the soil.
-const lip = 0.32
+export const lip = 0.32
 const kerbSection: Section = [
   [-lip, 0.16],
   [-lip, 0.228],
@@ -104,7 +105,7 @@ const kerbSection: Section = [
 const pale = 0xc8c7bf,
   tones = [0xcbcac2, 0xc3c1b8, 0xd2d0c7]
 // Corners closer together than a stone are left out of the kerb.
-const kerb = (key: string, line: Point[]) => {
+export const kerb = (key: string, line: Point[]) => {
   const run = line.filter(
     (p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 0.05,
   )
@@ -129,9 +130,9 @@ function mow(from: number, to: number, edge: (v: number) => Point) {
 
 // A46194S. Eight planks to a box, painted dark, with one terracotta tooth on
 // each that runs down to a point at its middle. A pale line follows the edge.
-const boxHeight = 0.46,
-  soil = 0.41
-function planter() {
+const boxHeight = 0.46
+export const boxSoil = 0.41
+export function planter() {
   const parts: T.BufferGeometry[] = []
   const at = (k: number, t: number, y: number, out: number): [number, number, number] => {
     const a = ((k - 0.5) * Math.PI) / 4,
@@ -185,7 +186,7 @@ function planter() {
   }
   const earth = new T.CircleGeometry(tubRadius, 8, Math.PI / 8)
     .rotateX(-Math.PI / 2)
-    .translate(0, soil, 0)
+    .translate(0, boxSoil, 0)
   parts.push(painted(earth, 0x3a2f20))
   return fuse(...parts)
 }
@@ -389,7 +390,7 @@ export function lambertPlanting() {
   each((garden) => {
     const east = garden.name === 'east'
     for (const { u, v } of tubs[garden.name])
-      group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.87, { y: soil, rim: soil + 0.03 }))
+      group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.87, { y: boxSoil, rim: boxSoil + 0.03 }))
     const base = turf(solitary.u, solitary.v) + step + cup - 0.03
     pottedPelargoniums(
       cups.map(([a, b]) => ({ x: solitary.u + a, y: base, z: solitary.v + b, radius: 0.085 })),

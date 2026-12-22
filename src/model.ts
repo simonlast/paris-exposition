@@ -12,6 +12,7 @@ import {
   inClichy,
   clichyHeight,
 } from './clichySites.ts'
+import { inGantCorner } from './gantSite.ts'
 import { inLambert } from './lambertSites.ts'
 import {
   station,
@@ -614,6 +615,7 @@ export function clearGround(x: number, z: number) {
     inClichy(x, z) ||
     inGalerie(x, z) ||
     inLambert(x, z) ||
+    inGantCorner(x, z) ||
     hitsBritishForecourt(x, z) ||
     hitsPomoneGarden(x, z) ||
     hitsPrimavera(x, z) ||

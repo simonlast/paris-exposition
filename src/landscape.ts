@@ -1,3 +1,4 @@
+import { gantCorner } from './gantCorner.ts'
 import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
@@ -506,6 +507,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       for (let i = 0; i < 16 * 2 * 4; i++) rnd()
       lambert()
       lambertPlanting()
+      gantCorner()
       for (const { x, z, height: h } of lambertPosts) {
         const r = h * 0.016
         drum(x, 0, z, r * 2.6, 0.127, dark)
