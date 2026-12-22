@@ -241,6 +241,10 @@ function exposure(id: string) {
     // about 30 mm to the left and 12 mm down for 65 mm of depth.
     case 'CH-Simultane':
       return { sun: paris(285, 15.2), haze: 0.86, strength: 1.5, sky: 1.35, environment: 1.2 }
+    // The cut edges of the letters are dark at the top and left, under a bright
+    // even sky: a veiled morning sun from the south-east.
+    case 'CNAM-XI-17':
+      return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
     // The passage lies in open shade. The plate shows no cast shadow at all.
     case 'CNAM-XI-10':
       return { sun: paris(200, 11), haze: 0.93, strength: 1.2, sky: 1.75, environment: 1.5 }
