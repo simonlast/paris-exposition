@@ -163,6 +163,8 @@ export function coursHeight(x: number, z: number) {
   // The porch of the tourist pavilion.
   if (x > -36.1 && x < -31.32 && z > -164.7 && z < -159.05)
     return 0.13 * Math.min(1, (-159.05 - z) / 0.3, (-31.32 - x) / 0.3)
+  // Its booking hall lies level with the porch.
+  if (x > -36.8 && x < -31.9 && z > -190.2 && z <= -164.7) return 0.13
   if (x < 150 || x > 232 || z < -136 || z > -106) return 0
   const p = polish(x, z)
   const ramp = (v: number, high: number, low: number) =>

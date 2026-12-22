@@ -21,6 +21,8 @@ export const tourist = {
 // Board of services over the entrance.
 export const notice = { left: -2.24, right: -0.1, top: 7.84, face: 2.46 }
 const { blade, clock, eaves, porch, hall, nave, garage } = tourist
+// Half the width of the open pair of doors.
+const door = 1.12
 
 const white = 0xf0ece2,
   soft = 0xe4dfd3,
@@ -169,6 +171,38 @@ function light(
   f.quad([l, b, z], [r, b, z], [r, t, z], [l, t, z])
 }
 
+// Wall that runs north to south, cast in one piece round its openings.
+function pierced(
+  f: Form,
+  l: number,
+  r: number,
+  top: number,
+  z0: number,
+  z1: number,
+  openings: number[][],
+) {
+  f.at(r, 0, 0, -90, () =>
+    f.slab(
+      [
+        [-z1, 0],
+        [-z0, 0],
+        [-z0, top],
+        [-z1, top],
+      ],
+      l - r,
+      r - l,
+      openings.map(([a, b, foot, head]) => [
+        [-b, foot],
+        [-a, foot],
+        [-a, head],
+        [-b, head],
+      ]),
+      true,
+    ),
+  )
+  f.quad([l, top, z1], [r, top, z1], [r, top, z0], [l, top, z0])
+}
+
 function entrance(f: Form) {
   const { left, right, front, back } = porch
   // Low platform of the porch.
@@ -205,10 +239,7 @@ function entrance(f: Form) {
   // Wall between the porch and the coach stand, with its little window.
   const [w0, w1] = [left - 0.2, left]
   const win = { a: 0.88, b: 1.66, foot: 1.6, top: 2.28 }
-  wall(f, w0, w1, 0, win.foot, back, front)
-  wall(f, w0, w1, win.top, eaves[2], back, front)
-  wall(f, w0, w1, win.foot, win.top, back, win.a)
-  wall(f, w0, w1, win.foot, win.top, win.b, front)
+  pierced(f, w0, w1, eaves[2], back, front, [[win.a, win.b, win.foot, win.top]])
   f.at((w0 + w1) / 2, 0, (win.a + win.b) / 2, 90, () =>
     light(f, -0.39, 0.39, win.foot, win.top, 0, [], 2),
   )
@@ -219,20 +250,33 @@ function entrance(f: Form) {
   for (const x of [left - 0.4, right - 0.3])
     wall(f, x - 0.1, x + 0.1, eaves[2] - 1, top, hall.near, back - 0.1)
   wall(f, left - 0.4, right - 0.3, top - 1.5, top - 1.4, hall.near, back - 0.1)
-  // Glass doors with level bars fill the back of the porch.
+  // Glass screen with level bars at the back of the porch. The middle pair of
+  // doors stands open.
+  const at = back - 0.08,
+    high = 2.7
   wall(f, left, right, eaves[0] - 0.1, eaves[2], back - 0.16, back - 0.02)
-  light(f, left, -1.12, 0.13, 2.7, back - 0.08, [], 5)
-  light(f, -1.12, 1.12, 0.13, 2.7, back - 0.08, [0], 5)
-  light(f, 1.12, right, 0.13, 2.7, back - 0.08, [], 5)
-  f.use('metal', 0xb7b2a4)
-  for (const s of [-1, 1]) f.box(s * 0.09, 0.95, back - 0.02, 0.022, 0.55, 0.03, 0.004)
-  // The booking hall beyond, only as far as the doors show it.
-  f.use('stone', 0x9a9283)
-  f.box((left + right) / 2, 0.02, (back + hall.near) / 2 - 3, right - left, 0.1, 9)
-  f.use('plaster', 0x6d675c)
-  f.box((left + right) / 2, 0.1, -10.2, right - left, 2.9, 0.1)
-  for (const x of [left - 0.05, right + 0.05]) f.box(x, 0.1, -6.5, 0.1, 2.9, 7.4)
-  f.box((left + right) / 2, 2.95, -6.5, right - left, 0.08, 7.4)
+  light(f, left, -door, 0.13, high, at, [], 5)
+  light(f, door, right, 0.13, high, at, [], 5)
+  f.use('metal', frame)
+  f.box(0, high - 0.05, at, 2 * door, 0.05, 0.06, 0.004)
+  for (const s of [-1, 1])
+    f.at(s * door, 0, at - 0.03, s * 84, () => {
+      const [l, r] = s > 0 ? [-door + 0.02, 0] : [0, door - 0.02]
+      light(f, l, r, 0.15, high - 0.06, 0, [], 5)
+      f.use('metal', 0xb7b2a4)
+      for (const d of [-0.05, 0.05])
+        f.box(s > 0 ? l + 0.09 : r - 0.09, 0.95, d, 0.022, 0.55, 0.03, 0.004)
+    })
+  // Vestibule with a sunk mat, as on the floor plan.
+  const near = hall.near
+  f.use('stone', 0xb9b2a3)
+  f.box((left + right) / 2, 0, (back + near) / 2, right - left, 0.13, back - near)
+  f.use('weave', 0x6b5a44)
+  f.box(0.1, 0.12, (back + near) / 2, 3.6, 0.016, 1.9, 0.004)
+  f.use('plaster', white)
+  wall(f, left - 0.1, left, 0.13, 3, near, back)
+  wall(f, right, right + 0.1, 0.13, 3, near, back)
+  wall(f, left, right, 2.95, 3.05, near, back)
 }
 
 function coaches(f: Form) {
@@ -245,26 +289,12 @@ function coaches(f: Form) {
     [-1.75, -1.2],
     [0.35, 0.9],
   ]
-  const outer = (b: number, t: number, z0: number, z1: number) => wall(f, left - 0.2, left, b, t, z0, z1)
-  outer(0, 1.65, hall.near, end)
-  outer(3.15, top, hall.near, end)
-  let from = hall.near
-  for (const [a, b] of [...slots, [end, end]]) {
-    outer(1.65, 3.15, from, a)
-    from = b
-  }
+  const cuts = slots.map(([a, b]) => [a, b, 1.65, 3.15])
+  pierced(f, left - 0.2, left, top, hall.near, end, cuts)
   wall(f, left, right, 0, top, back - 0.18, back)
   wall(f, left, right, 4.3, 4.42, hall.near, back - 0.18)
   f.use('plaster', red)
-  let start = back
-  const lining = (b: number, t: number, z0: number, z1: number) =>
-    f.box(left + 0.012, b, (z0 + z1) / 2, 0.024, t - b, z1 - z0)
-  lining(0, 1.65, back, end - 0.02)
-  lining(3.15, roof - 0.1, back, end - 0.02)
-  for (const [a, b] of [...slots, [end - 0.02, end]]) {
-    lining(1.65, 3.15, start, a)
-    start = b
-  }
+  pierced(f, left, left + 0.024, roof - 0.1, back, end - 0.02, cuts)
   f.box((left + right) / 2, 0, back + 0.012, right - left, roof - 0.1, 0.024)
   // Flat roof that runs out far beyond the walls.
   f.use('plaster', white)
@@ -278,6 +308,64 @@ function coaches(f: Form) {
     wall(f, x - 0.05, x + 0.05, roof, h, 0.2, a)
   f.use('stone', 0xb9b3a6)
   f.box((left + right) / 2, 0, (back + end) / 2, right - left, 0.04, end - back)
+}
+
+// The public walks down the middle under the skylight, between two long
+// counters. The plan draws both, with a lobby at either end. Their fronts, the
+// slim posts and the lamps are inferred.
+function interior(f: Form) {
+  const { left, right, near, far } = hall,
+    n = nave
+  const inside = 0.13
+  f.use('stone', 0xb9b2a3)
+  f.box((left + right) / 2, 0, (far + near) / 2, right - left - 0.4, inside, near - far - 0.2)
+  f.use('stone', 0x7f796d)
+  for (let z = near - 0.8; z > n.far; z -= 0.8)
+    f.box((n.left + n.right) / 2, inside, z, n.right - n.left - 0.7, 0.002, 0.008)
+  f.use('plaster', white)
+  // Aisle ceilings, and the edge of the high middle.
+  const ceiling = (l: number, r: number, a: number, b: number) =>
+    f.box((l + r) / 2, 3.46, (a + b) / 2, r - l, 0.08, b - a)
+  ceiling(left + 0.2, n.left - 0.2, far + 0.2, near - 0.2)
+  ceiling(n.right + 0.2, right - 0.2, far + 0.2, near - 0.2)
+  ceiling(n.left - 0.2, n.right + 0.2, far + 0.2, n.far - 0.2)
+  for (const s of [-1, 1]) {
+    const wallAt = s < 0 ? n.left - 0.1 : n.right + 0.1
+    wall(f, wallAt - 0.1, wallAt + 0.1, 3.3, 3.62, n.far, near)
+    for (let i = 0; i <= 4; i++) {
+      const z = near - 0.15 - ((near - n.far - 0.3) * i) / 4
+      f.use('plaster', white)
+      f.box(wallAt, inside, z, 0.16, 3.2, 0.16, 0.012)
+      // Plain cube of opal glass on the lintel over each post.
+      f.use('plaster', 0xfaf3df)
+      f.box(wallAt - s * 0.19, 3.32, z, 0.17, 0.26, 0.17, 0.006)
+    }
+    // Counter: recessed foot, flush front, dark top.
+    const [a, b] = [n.far + 0.1, near - 0.3]
+    const x = wallAt + s * 0.05
+    f.use('wood', 0x2f2b27)
+    f.box(x, inside, (a + b) / 2, 0.34, 0.1, b - a)
+    f.use('wood', 0xb58a55)
+    const bays = 12
+    for (let i = 0; i < bays; i++) {
+      const w = (b - a) / bays
+      f.box(x, inside + 0.1, a + (i + 0.5) * w, 0.42, 0.86, w - 0.012, 0.006)
+    }
+    f.use('wood', 0x3a2f27)
+    f.box(x - s * 0.03, inside + 0.96, (a + b) / 2, 0.56, 0.05, b - a + 0.04, 0.01)
+  }
+  // Ends of the high room over the two lobbies.
+  f.use('plaster', white)
+  wall(f, n.left, n.right, 2.95, n.glass, near - 0.16, near - 0.02)
+  wall(f, n.left, n.right, 2.95, n.glass, n.far - 0.12, n.far + 0.02)
+  for (const [l, r] of [
+    [n.left - 0.2, -1.95],
+    [1.95, n.right + 0.2],
+  ])
+    for (const z of [near - 0.09, n.far - 0.05]) wall(f, l, r, inside, 3, z - 0.07, z + 0.07)
+  // Far lobby with its own mat.
+  f.use('weave', 0x6b5a44)
+  f.box(0, inside, (far + n.far) / 2 - 0.05, 3.3, 0.012, 1.9, 0.004)
 }
 
 function bookingHall(f: Form) {
@@ -303,8 +391,6 @@ function bookingHall(f: Form) {
       if (i % 3) f.box(l + ((r - l) * i) / n / 3, b0, -0.085, 0.012, b1 - b0, 0.014)
     }
     for (const q of [1 / 3, 2 / 3]) f.box((l + r) / 2, b0 + (b1 - b0) * q, -0.085, r - l, 0.012, 0.014)
-    f.use('plaster', 0x5d625c)
-    f.box((l + r) / 2, b0, -0.19, r - l, b1 - b0, 0.02)
     f.use('pane', 0xa7aa98)
     f.quad([l, b0, -0.08], [r, b0, -0.08], [r, b1, -0.08], [l, b1, -0.08])
   }
@@ -318,7 +404,12 @@ function bookingHall(f: Form) {
   f.box((left + porch.left) / 2, 0, near - 0.1, porch.left - left, top, 0.2)
   // Aisle roofs behind the coping.
   f.use('zinc', 0x8d8f8a)
-  f.box((left + right) / 2, 3.58, (far + near) / 2, wide - 0.3, 0.06, long - 0.3)
+  for (const [l, r, a, b] of [
+    [left + 0.15, nave.left, far + 0.15, near - 0.15],
+    [nave.right, right - 0.15, far + 0.15, near - 0.15],
+    [nave.left, nave.right, far + 0.15, nave.far],
+  ])
+    f.box((l + r) / 2, 3.58, (a + b) / 2, r - l, 0.06, b - a)
   // The nave rises in the middle. Its walls hide a roof of glass.
   const n = nave
   f.use('plaster', white)
@@ -326,8 +417,7 @@ function bookingHall(f: Form) {
   wall(f, n.right, n.right + 0.2, 3.6, n.top, n.far, near)
   wall(f, n.left - 0.2, n.right + 0.2, 3.6, n.top, n.far - 0.2, n.far)
   wall(f, n.left, n.right, n.glass - 0.3, n.top, near - 0.15, near)
-  f.use('plaster', 0x54564f)
-  f.box((n.left + n.right) / 2, n.glass - 0.4, (n.far + near) / 2, n.right - n.left, 0.05, near - n.far)
+  interior(f)
   f.use('metal', 0x6d716d)
   const cx = (n.left + n.right) / 2,
     cz = (n.far + near) / 2,

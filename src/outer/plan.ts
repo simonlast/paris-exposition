@@ -23,9 +23,13 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     const foot = (x: number, z: number, w: number, d: number) =>
       on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
     return (
-      on(-5.8, 4.2, -28.1, -5.4) ||
+      // Counters, and everything behind them. The hall between is open.
+      on(-5.8, -2.8, -28.1, -5.4) ||
+      on(1.85, 4.2, -28.1, -5.4) ||
+      on(-5.8, 4.2, -28.1, -27.9) ||
       on(-7, -5.8, -14.6, -9.1) ||
-      on(-2.6, 2.6, -5.4, -2.7) ||
+      on(-2.2, -1.12, -5.4, -2.65) ||
+      on(1.12, 2.7, -5.4, -2.65) ||
       on(-6.3, -2.2, -5.4, -2.9) ||
       on(-6.3, -6.1, -2.9, 3) ||
       on(-2.4, -2.2, -2.9, 2.95) ||
