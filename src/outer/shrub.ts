@@ -82,7 +82,7 @@ export function shrub(
 // catch the light apart, which keeps a leaf from reading as a square of paper. Small ones are
 // drawn with two faces, larger ones with four.
 const [dir, side, lift] = [new Vector3(), new Vector3(), new Vector3()]
-function blade(f: Form, p: readonly [number, number, number], out: Vector3, size: number, colours: number[]) {
+export function blade(f: Form, p: readonly [number, number, number], out: Vector3, size: number, colours: number[]) {
   f.use('leaf', colours[Math.floor(f.random() * colours.length)], f.vary(0.3))
   dir.set(f.random() - 0.5, f.random() - 0.3, f.random() - 0.5).addScaledVector(out, 0.7).normalize()
   side.set(f.random() - 0.5, f.random() - 0.5, f.random() - 0.5).cross(dir).normalize()

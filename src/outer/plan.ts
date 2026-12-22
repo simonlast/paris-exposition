@@ -229,6 +229,25 @@ export const passages = [
     { x: moves['37b'].x! - 6.6, z: moves['37b'].z! - 6.6 },
     { x: moves['37b'].x! - 3.9, z: moves['37b'].z! - 3.9 },
   ],
+  // By the door AUSTRIA through the reception room and the long hall, down into the show halls and
+  // out by the covered way.
+  [
+    [23.15, -5.4],
+    [23.15, 1.5],
+    [20.6, 3.05],
+    [17.75, 3.05],
+    [17.4, 4.2],
+    [2.72, 4.2],
+    [2.72, 7.6],
+    [2.72, 10.35],
+    [14.95, 10.35],
+    [14.95, 15.9],
+    [11, 15.9],
+  ].map(([u, v]) => {
+    const { x, z, bearing } = outer.Autriche
+    const [c, s] = [Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)]
+    return { x: x + c * u - s * v, z: z + s * u + c * v }
+  }),
 ]
 
 // Walking limits, in metres of each building's own frame.
