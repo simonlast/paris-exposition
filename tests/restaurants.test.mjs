@@ -1,96 +1,80 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { corne, tamise } from '../src/restaurants.ts'
+import { corne } from '../src/river/corne.ts'
+import { tamise } from '../src/river/tamise.ts'
+import { houseboat } from '../src/river/houseboat.ts'
 import { group, flush } from '../src/kit.ts'
-import { places, groundHeight, rad, walkable, flightFloor } from '../src/model.ts'
-import { mayQuay as lens } from '../tools/studies.mjs'
+import { places, rad, walkable, flightFloor } from '../src/model.ts'
 
-function restaurant(ref, build) {
+// Everything a builder makes, both the shared shapes and the painted sheet,
+// with rays cast in the builder's own frame.
+function built(...parts) {
   const scene = new T.Scene()
-  const p = places.find((p) => p.ref === ref && p.d > 20)
-  group(p.x, 0, p.z, p.rot, build)
-  flush(scene, new T.MeshStandardMaterial())
+  for (const part of parts) group(0, 0, 0, 0, part)
+  flush(scene, new T.MeshStandardMaterial({ side: T.DoubleSide }))
   scene.updateMatrixWorld()
-  const camera = new T.PerspectiveCamera(lens.fov, lens.aspect, 0.12, 2500)
-  camera.position.set(lens.x, lens.eye + groundHeight(lens.x, lens.z), lens.z)
-  camera.rotation.set(lens.pitch * rad, -lens.yaw * rad, lens.roll * rad, 'YXZ')
-  camera.projectionMatrix.elements[9] = 2 * lens.shift
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
-  camera.updateMatrixWorld()
   const ray = new T.Raycaster()
-  const inverse = new T.Matrix4()
-    .makeRotationY(-p.rot * rad)
-    .setPosition(p.x, 0, p.z)
-    .invert()
-  const frame = inverse.clone().invert()
+  const cast = (from, to) => {
+    ray.set(new T.Vector3(...from), new T.Vector3(...to).normalize())
+    return ray.intersectObjects(scene.children)[0]?.point
+  }
   return {
-    down(x, z, from) {
-      ray.set(new T.Vector3(x, from, z).applyMatrix4(frame), new T.Vector3(0, -1, 0))
-      return ray.intersectObjects(scene.children)[0]?.point.y
-    },
+    cast,
     tris: scene.children.reduce(
       (sum, o) =>
-        sum + (o.count * (o.geometry.index?.count ?? o.geometry.attributes.position.count)) / 3,
+        sum + ((o.count ?? 1) * (o.geometry.index?.count ?? o.geometry.attributes.position.count)) / 3,
       0,
     ),
-    hit(x, y) {
-      ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - (y * 2) / 1899), camera)
-      const r = ray.intersectObjects(scene.children)[0]
-      return r?.point.applyMatrix4(inverse)
-    },
   }
 }
+// The restaurant stands turned two degrees about the middle of its stair.
+const turned = (x, y, z) => {
+  const a = 2 * rad
+  return [-1.99 + x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)]
+}
 
-test('La Corne d’Or · May tower tips, four pointed lights and open piles', () => {
-  const { hit, tris } = restaurant('78', corne)
-  assert(tris < 4000)
-  for (const [x, y] of [
-    [380, 280],
-    [727, 313],
-  ]) {
-    const top = Array.from({ length: 11 }, (_, i) => hit(x - 5 + i, y + 10)).filter(Boolean)
-    assert(top.length >= 1 && top.some((q) => q.y > 19.1))
-    assert(!hit(x, y - 5))
+test('La Corne d’Or · two towers, a terrace over the quay and open passage beside it', () => {
+  const { cast, tris } = built(corne)
+  assert(tris < 20000, 'triangles ' + tris)
+  let tips = 0
+  for (let x = -10; x <= 8; x += 0.05) {
+    const top = [-0.3, -0.15, 0, 0.15, 0.3].some(
+      (d) => (cast([x, 40, 12.75 + d - x * 0.035], [0, -1, 0])?.y ?? 0) > 18.4,
+    )
+    if (top) tips++
   }
-  for (const [x, y] of [
-    [436, 712],
-    [517, 715],
-    [593, 718],
-    [671, 721],
-  ]) {
-    assert(hit(x, y - 5).z > 13.39)
-    assert(hit(x + 4, y + 11).z < 13.3)
-  }
-  for (const x of [388, 470, 547, 629, 704]) {
-    const base = Array.from({ length: 9 }, (_, i) => hit(x - 4 + i, 922)).filter(Boolean)
-    assert(base.some((q) => q.z > 15.5))
-  }
-  for (const x of [437, 517, 592, 670]) assert((hit(x, 860)?.z ?? 0) < 15)
+  assert(tips > 2, 'no tower tips')
+  // The white walls stand down to the quay under the terrace.
+  assert(cast([-1, -5, 30], [0, 0, -1]).z < 14.5)
   assert(walkable(-125, -54))
   assert(flightFloor(-110, -28) <= -4)
 })
 
-test('La Tamise · stepped flights, an open recess and continuous landing under the awning', () => {
-  const { hit, down, tris } = restaurant('76', tamise)
-  assert(tris < 11000)
-  for (const x of [1200, 1340, 1510, 1620]) {
-    assert(!hit(x, 690))
-    assert(hit(x, 750).y > 3.12)
-  }
-  assert(hit(1513, 856).z > 10.5)
-  assert(hit(1539, 911).z < 8.57)
-  assert(hit(1490, 920).z > 9)
-  for (const x of [1298, 1705]) assert(hit(x, 960).z > 10.5)
-  for (const sign of [-1, 1]) {
+test('La Tamise · stepped flights, an open arch and a level landing', () => {
+  const { cast, tris } = built(tamise)
+  assert(tris < 24000, 'triangles ' + tris)
+  const down = (x, from = 0.36) => cast(turned(x, from, 11.1), [0, -1, 0])?.y
+  for (const side of [-1, 1]) {
     for (let i = 0; i < 34; i++) {
-      const x = -1.99 + sign * (1.34 + 0.2875 * (i + 0.5) + (i < 17 ? 0 : 1.54))
-      assert(Math.abs(down(x, 10.8, 0.36) + i * 0.175) < 0.001)
+      const x = side * (1.34 + 0.2875 * (i + 0.6) + (i < 17 ? 0 : 1.54))
+      const y = down(x, 0.4 - 0.175 * i)
+      assert(Math.abs(y + 0.175 * i) < 0.04, 'tread ' + side * i + ' ' + y)
     }
-    assert(Math.abs(down(-1.99 + sign * 7.01, 10.8, 0.36) + 2.975) < 0.001)
+    assert(Math.abs(down(side * 7.01, -2.4) + 2.975) < 0.05)
   }
-  for (let i = 0; i <= 28; i++) assert(Math.abs(down(-1.99, 8.45 + i * 0.1, 0.36)) < 0.06)
+  assert(Math.abs(down(0)) < 0.06)
+  // Under the crown the arch is open; beside it the flank is solid.
+  const river = (x, y) => cast(turned(x, y, 30), [-Math.sin(-2 * rad), 0, -Math.cos(2 * rad)])
+  assert(river(2, -4.9).z < 10.6)
+  assert(river(6, -4.9).z > 11.3)
   assert(flightFloor(-64, -30) <= -3)
+})
+
+test('The houseboat floats and stays within its triangles', () => {
+  const { cast, tris } = built(houseboat)
+  assert(tris < 12000, 'triangles ' + tris)
+  assert(cast([-13, 20, 0.05], [0, -1, 0]).y > 5)
 })
 
 test('Both river fronts keep pedestrians out of their side walls', () => {

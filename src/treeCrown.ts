@@ -413,7 +413,13 @@ export const crownLevels = [
   { to: 50, blade: 'chip', wood: 0.034, coarse: true, skip: 2, round: 0.34 },
   { to: 85, blade: 'chip', wood: 0.055, coarse: true, skip: 3, round: 0.42 },
   { to: 150, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.5 },
+  // Every tree of a level is sent as many leaves as the nearest needs, and the
+  // rest close to nothing. Short steps out here, where most trees stand, keep
+  // those few.
+  { to: 210, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.55 },
   { to: 300, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.55 },
+  { to: 430, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.6 },
+  { to: 600, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.6 },
   { to: Infinity, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.6 },
 ] as const
 // Share of the leaves drawn. A leaf then keeps about the same size on screen.

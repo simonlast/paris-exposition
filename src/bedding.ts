@@ -452,6 +452,61 @@ function box(w: Weave) {
     }
   }
 }
+// A whole ball of small-leaved box, 37 cm across and cut with shears. The
+// leaves close over a dark heart, some cut edges standing just proud. A45420S.
+export const ballRadius = 0.185
+function ball(w: Weave) {
+  const dark: Rgb = [0.03, 0.055, 0.02],
+    fresh: Rgb = [0.15, 0.2, 0.065]
+  // Old leaves lie flat round the heart and close it.
+  const inner = w.coarse > 9 ? 26 : 60
+  for (let i = 0; i < inner; i++) {
+    const level = 1 - (2 * (i + 0.5)) / inner,
+      a = i * 2.39996,
+      round = Math.sqrt(1 - level * level)
+    const out = V(round * Math.cos(a), level, round * Math.sin(a))
+    const flat = V(w.jit(1), w.jit(1), w.jit(1)).cross(out).normalize()
+    const long = 1.1 * Math.sqrt(60 / inner)
+    w.oval(
+      out
+        .clone()
+        .multiplyScalar(0.87 * ballRadius)
+        .addScaledVector(flat, -0.05 * long),
+      flat,
+      out,
+      (0.1 * long) / w.grown,
+      (0.085 * long) / w.grown,
+      mix(dark, fresh, 0.1 * w.rnd()),
+      0.3,
+      0,
+    )
+  }
+  const leaves = 1500
+  for (let i = 0; i < leaves; i++) {
+    if (!w.keep()) continue
+    const level = 1 - (2 * (i + 0.5)) / leaves,
+      a = i * 2.39996
+    const round = Math.sqrt(1 - level * level)
+    const from = V(round * Math.cos(a), level, round * Math.sin(a))
+    // Sparse growth and shade at the foot, new leaves over the top.
+    const deep = w.rnd() ** 2
+    const lump = 1 + 0.025 * Math.sin(5 * from.x + 2) * Math.sin(6 * from.z) + 0.02 * Math.sin(7 * level)
+    const along = V(w.jit(1), w.jit(1) + 0.3, w.jit(1))
+      .addScaledVector(from, 0.45)
+      .normalize()
+    const face = from.clone().add(V(w.jit(0.75), w.jit(0.75), w.jit(0.75)))
+    w.oval(
+      from.clone().multiplyScalar(ballRadius * lump * (0.985 - 0.1 * deep)),
+      along,
+      face.normalize(),
+      0.019 + 0.007 * w.rnd(),
+      0.0125,
+      mix(dark, fresh, (1 - deep) * (0.35 + 0.65 * w.rnd()) * (0.65 + 0.35 * level)),
+      (1 - 0.7 * deep) * (0.75 + 0.25 * level),
+      0.02,
+    )
+  }
+}
 // A tile of yew or thuja, 40 cm across: short feathery sprays, all rising.
 function yew(w: Weave) {
   const deep: Rgb = [0.024, 0.048, 0.022],
@@ -888,6 +943,7 @@ const species = {
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
   quickset: { grow: quickset, near: 15, coarse: 3, forms: 4 },
+  ball: { grow: ball, near: 9, coarse: 3, forms: 2 },
   spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
 }
@@ -910,6 +966,7 @@ export type Seedling = {
 }
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
 const singles = new Set<Species>([
+  'ball',
   'olive',
   'bronze',
   'hollyhock',

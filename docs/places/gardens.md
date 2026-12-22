@@ -37,5 +37,4 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - La Maîtrise's flower banks are placed from the air photograph and A47206S (`shrubPlots` in `src/maitriseGarden.ts`). The air photograph sets the whole pavilion 2.3 m farther north than the scene. Move the plots with it.
 - The mannequins in the Ganterie windows are simple up close. Swap in the full-size ones of the bridge shops when they are ready. The windows on the garden side are copies, because no photograph shows them.
 - The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
-- The painted animals above the Ganterie windows are flat.
 - Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S and A47095.

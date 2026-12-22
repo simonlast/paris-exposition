@@ -176,3 +176,39 @@ export function gantGlass() {
   g.name = 'glazed roof of the Ganterie'
   return painted(g)
 }
+
+// Rain that runs off a coping leaves the plaster under it darker, in uneven
+// streaks that die out below. A plain skin over the wall, `wide` metres across
+// and one metre high from the coping down.
+export function gantRain(wide: number, seed: number) {
+  const nx = Math.round(wide / 0.035),
+    ny = 7
+  const at: number[] = [],
+    tone: number[] = [],
+    index: number[] = []
+  const wave = (x: number, k: number) =>
+    0.5 + 0.5 * Math.sin(x * k + seed * 2.3 + 1.7 * Math.sin(x * k * 0.37 + seed))
+  for (let i = 0; i <= nx; i++) {
+    const x = (i / nx - 0.5) * wide
+    const run = 0.25 + 0.75 * wave(x, 9.1) * wave(x, 23.7),
+      dark = 0.05 + 0.13 * wave(x, 31) * wave(x, 6.3)
+    // It ends in untouched wall at both sides.
+    const side = Math.min(1, (wide / 2 - Math.abs(x)) / 0.12)
+    for (let j = 0; j <= ny; j++) {
+      const down = (j / ny) ** 1.6
+      at.push(x, 1 - down, 0)
+      const t = 1 - side * dark * Math.max(0, 1 - down / run) ** 1.3
+      tone.push(255 * t, 255 * t * (0.94 + 0.06 * t), 255 * t * (0.88 + 0.12 * t), 255)
+      if (i && j) {
+        const k = i * (ny + 1) + j
+        index.push(k - ny - 2, k - ny - 1, k, k - ny - 2, k, k - 1)
+      }
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(at, 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  g.setAttribute('color', new BufferAttribute(new Uint8Array(tone), 4, true))
+  return painted(g)
+}

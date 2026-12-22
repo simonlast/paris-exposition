@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { palaceGarden } from '../outer/plan.ts'
 import type { FoliageTextures, Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
 import { closeCity, reflectedCity } from '../kit.ts'
@@ -88,29 +89,6 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
   }
 })
 
-// The straight-down photograph of 24 May 1925 shows closed canopy between the
-// river wall and the quay road from x 130 to 290, and big single crowns across
-// the road. Rows and spacing inside the canopy are inferred. Today's road is
-// wider, so the far row stands on its footway, some 7 m south of the crowns.
-export const quayCanopy = [
-  { offset: 71, from: 153, to: 290, step: 7.6 },
-  { offset: 78, from: 150, to: 290, step: 8.2 },
-  { offset: 103.5, from: 142, to: 300, step: 13.5 },
-].flatMap(({ offset, from, to, step }, row) =>
-  Array.from({ length: Math.floor((to - from) / step) }, (_, i) => {
-    const r = (i * 0.618 + row * 0.37) % 1,
-      q = (i * 0.414 + row * 0.19) % 1
-    const x = from + (i + 0.5 * r) * step
-    return {
-      x,
-      z: banks(x) + offset + q * 1.4 - 0.7,
-      height: 13.5 + 5 * q,
-      angle: i * 2.4 + row,
-      width: 0.95 + 0.25 * r,
-    }
-  }),
-)
-
 // The surveyed trees: x, z, height and a random share.
 function cityTrees() {
   const plan = surveyed()
@@ -121,6 +99,7 @@ function cityTrees() {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
     if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }

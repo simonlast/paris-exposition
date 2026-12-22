@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
-import { cone, dice, grassPlot, lawn } from './gardens.ts'
+import { cone, dice, grassPlot, lawn, looseHedge } from './gardens.ts'
 import { beam, box, group, relief } from './kit.ts'
 import { shrubPlots, wedgeLawn } from './maitriseGarden.ts'
 
@@ -44,9 +44,10 @@ export function boxEdge([x0, z0]: [number, number], [x1, z1]: [number, number], 
 // A border along a kerb at x = 0, planted towards -x, from z0 to z1: mown
 // verge, a shaggy box edging, pelargoniums that fill the bed and lean over it,
 // dahlias in places at the back and an uneven hedge. Standard roses rise out
-// of it. `yews` are places along z. With `pale` the bed is mostly large cream
-// and grey-green leaves, with many small red heads over them. A47222.
-export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as number[], pale = false } = {}) {
+// of it. `yews` are places along z with height and radius. `thick` hedges are
+// leafy to the ground. With `pale` the bed is mostly large cream and grey-green
+// leaves, with many small red heads over them. A47222.
+export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z: number, h: number, radius: number][], pale = false, thick = false } = {}) {
   const verge = 0.95,
     front = -verge - 0.18,
     back = -deep + 0.45
@@ -73,7 +74,7 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
     for (let j = 0; j < columns; j++) {
       const x = front - 0.3 - ((i + 0.5 + 0.8 * (r() - 0.5)) / rows) * (front - back - 0.55),
         z = z0 + 0.7 + ((j + 0.5 + 0.8 * (r() - 0.5)) / columns) * (long - 1.4)
-      if (yews.some((y) => Math.hypot(x + deep / 2 + 0.3, z - y) < 0.6)) continue
+      if (yews.some(([y, , wide]) => Math.hypot(x + deep / 2 + 0.3, z - y) < wide + 0.1)) continue
       const inward = (i + 0.5) / rows,
         here = drift(x, z)
       const lean = (a: number) => 0.3 * (r() - 0.5) + a
@@ -114,7 +115,8 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
     })),
   )
   const whips = Math.round((long - 0.7) / 0.2)
-  grow(
+  if (thick) looseHedge(back - 0.16, z0 + 0.35, z1 - 0.35, 0.62, 1.02)
+  else grow(
     'quickset',
     Array.from({ length: whips }, (_, i) => ({
       x: back - 0.12 + 0.05 * (r() - 0.5),
@@ -125,7 +127,7 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as nu
       turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
     })),
   )
-  for (const z of yews) cone(-deep / 2 - 0.3, z, pale ? 0.38 : 0.44, (pale ? 3.5 : 2.9) + 0.12 * Math.sin(z), 0.03)
+  for (const [z, h, radius] of yews) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
 }
 
 // Pale broad-leaved pelargoniums over blue lobelia, with few flowers: heads of
@@ -188,15 +190,24 @@ const avenue = {
     [433, 440.7],
   ],
 } as const
+const tallYews = [
+  [356.7, 3.9, 0.5],
+  [371.6, 3.5, 0.58],
+]
 export function avenueBeds(kerbs: { west: number; east: number }) {
   for (const [side, beds] of Object.entries(avenue))
     for (const [z0, z1] of beds) {
       const long = z1 - z0
-      // Only the beds beyond the Lyon hall have yews. A47957S. The one before
-      // the Mulhouse house stands near its middle. A47222.
-      const yews = z1 > 365 ? [] : side === 'west' ? [3.6] : [1.2, long - 1.2]
-      if (side === 'west') group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews, pale: z1 < 365 }))
-      else group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))
+      // Only the beds beyond the Lyon hall have yews. A47957S.
+      if (side === 'west') {
+        // A tall narrow yew stands alone in each of the first two beds before
+        // a thick hedge. A47222 and A45522S.
+        const yews = tallYews.filter(([z]) => z > z0 && z < z1).map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
+        group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }))
+      } else {
+        const yews = z1 < 365 ? [1.2, long - 1.2].map((z): [number, number, number] => [z, 2.9 + 0.12 * Math.sin(z), 0.44]) : []
+        group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))
+      }
     }
 }
 

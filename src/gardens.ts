@@ -2,7 +2,7 @@ import * as T from 'three'
 import { box, group, oval, placement, relief } from './kit.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
-import { grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
+import { ballRadius, grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
 
 // Beds, hedges, climbers and lawns. Constructors call these while they lay out
 // a garden, then plantGardens draws everything. World metres. Inside group()
@@ -95,6 +95,7 @@ export function blades(
   at: [x: number, z: number][],
   height: (x: number, z: number) => number,
   wild = false,
+  size = 0.96,
 ) {
   grow(
     wild ? 'rough' : 'sward',
@@ -102,7 +103,7 @@ export function blades(
       x,
       y: height(x, z),
       z,
-      size: 0.96,
+      size,
       height: uneven(x, z),
       turn: quarter(x, z),
       // Lie along the slope, or half of a tile would sink into it.
@@ -118,7 +119,7 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52 } = {},
+  { wild = false, tile = 0.52, trim = false } = {},
 ) {
   const inside = (x: number, z: number) => {
     let odd = false
@@ -132,6 +133,26 @@ export function turfed(
     zs = line.map((p) => p[1])
   const r = 0.2 * tile
   const at: [number, number][] = []
+  // Trimmed: whole tiles in the middle and quarter tiles along the edge, so that
+  // the blades end where the outline does.
+  if (trim) {
+    const fine: [number, number][] = []
+    const clear = (x: number, z: number, r: number) =>
+      [-r, 0, r].every((a) => [-r, 0, r].every((b) => inside(x + a, z + b)))
+    const half = tile / 2,
+      quarter = tile / 4
+    for (let x = Math.min(...xs) + half; x < Math.max(...xs) + half; x += tile)
+      for (let z = Math.min(...zs) + half; z < Math.max(...zs) + half; z += tile)
+        if (clear(x, z, 0.58 * tile)) at.push([x, z])
+        else
+          for (const a of [-quarter, quarter])
+            for (const b of [-quarter, quarter]) {
+              const small: [number, number] = [x + a, z + b]
+              if (clear(...small, 0.17 * tile)) fine.push(small)
+            }
+    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52))
+    return blades(at, height, wild)
+  }
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
       if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
@@ -438,6 +459,12 @@ export function globe(x: number, z: number, w: number, h: number, y: number, sha
       }
     }),
   )
+}
+
+// A small ball of box on a pot. y is the underside. A45420S.
+export function ball(x: number, z: number, y: number, size = 1) {
+  const turn = 6.3 * dice(x, z)()
+  grow('ball', [{ x, y: y + ballRadius * size, z, size, height: size, turn, shade: 0.15 }])
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
