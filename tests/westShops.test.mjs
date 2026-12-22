@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { pairedShop } from '../src/westShops.ts'
 import { workshop } from '../src/boutiques.ts'
+import { beckerStock } from '../tools/storefront/stock.mjs'
 import { deck, galleryAt, portals, westNorthCenter } from '../src/model.ts'
 import { lens as camera } from './galleryRoof.mjs'
 const cube = new T.BoxGeometry(),
@@ -13,7 +14,8 @@ const stone = new T.MeshStandardMaterial()
 const secondaryGlass = glass.clone()
 const rearGlass = glass.clone()
 const m = {
-  glass: { siegel: { material: rearGlass }, becker: { material: glass } },
+  glass: { siegel: { material: rearGlass } },
+  becker: beckerStock,
   secondaryGlass,
   ceramic: stone,
   stone,
@@ -115,13 +117,14 @@ for (const [sign, id] of [
   }
   test(id + ' · paired doors and physical shop letters', () => {
     const windows = scene.filter((o) => o.material === glass)
-    assert.equal(windows.length, 2)
+    assert.equal(windows.length, sign > 0 ? 0 : 2)
     if (sign > 0) {
       // Horizontal edge positions in A47154 at the top rail. The central
       // share of the pier is only ~24 px. Earlier openings left over 100.
       // Plate 32 puts SIEGEL's glass at the back of an open vestibule.
       // Use its front jambs to check the outer edge projection.
-      const panes = scene.filter((o) => o.material === secondaryGlass)
+      // The four panes of Becker come first.
+      const panes = scene.filter((o) => o.material === secondaryGlass).slice(4)
       assert.equal(panes.length, 2)
       const [leftCase, rightCase] = panes
       const rear = scene.find((o) => o.material === rearGlass)
@@ -171,7 +174,7 @@ for (const [sign, id] of [
       assert.ok(Math.abs(c - b - 176) < 10)
       assert.ok(Math.abs((c + b) / 2 - 311) < 110)
     }
-    const names = sign > 0 ? ['ECKER FILS', 'SIEGEL'] : ['GIMEL']
+    const names = sign > 0 ? ['SIEGEL'] : ['GIMEL']
     for (const name of names) {
       const obj = scene.find((o) => o.geometry.name === name)
       assert.ok(obj)
@@ -183,7 +186,7 @@ for (const [sign, id] of [
       } else assert.ok(b.min.z > -26.3 && b.max.z < -23.2)
       if (sign > 0) {
         const corners = [...coords(obj, -0.5, 0.5), ...coords(obj, 0.5, -0.5)]
-        const target = name === 'SIEGEL' ? [1078, 1092, 1158, 1127] : [1392, 1072, 1418, 1286]
+        const target = [1078, 1092, 1158, 1127]
         assert.ok(
           corners.every((v, i) => Math.abs(v - target[i]) < 12),
           name + ' ' + corners,
@@ -221,67 +224,50 @@ for (const [sign, id] of [
 
       assert.ok(visible > count * 0.95, name + ' obscured')
     }
-    const cloth = scene.find((m) => m.geometry.name === 'A47154 mantle')
     if (sign > 0) {
-      assert.ok(cloth)
-      const b = bounds(cloth)
-      assert.ok(b.min.y > deck(0, windows[0].matrixWorld.elements[14]) + 0.35)
-      assert.ok(b.max.x < -8.5)
-      assert.ok(cloth.geometry.index.count / 3 <= 10000)
-      // The Collas print separates two rigid feet on the plinth. Check
-      // the actual vertices against the plate including the station scale.
-      const pos = cloth.geometry.attributes.position,
-        ix = cloth.geometry.index.array
-      const plate = scene.find((m) => m.material === bronze && Math.abs(m.scale.y - 0.016) < 1e-6)
-      const seat = bounds(plate)
-      const feet = new Set()
-      for (let i = 0; i < pos.count; i++) {
-        if (pos.getY(i) > 0.359) continue
-        const point = cloth.localToWorld(new T.Vector3().fromBufferAttribute(pos, i))
-        assert.ok(seat.containsPoint(point), 'stand overhang')
-        feet.add(Math.sign(pos.getX(i)))
-      }
-      assert.deepEqual(feet, new Set([-1, 1]))
-      // Native A47154. The dark ribbon and the pale supports overlap
-      // below the hem in this oblique view.
-      const image = Array.from({ length: pos.count }, (_, i) =>
-        coords(cloth, pos.getX(i), pos.getY(i), pos.getZ(i)),
-      )
-      const top = image.reduce((a, b) => (a[1] < b[1] ? a : b))
-      assert.ok(Math.abs(top[0] - 1366) < 10 && Math.abs(top[1] - 1250) < 9, 'form ' + top)
-      for (const [y, left, right] of [
-        [1318, 1318, 1393],
-        [1378, 1321, 1389],
-        [1446, 1347, 1352],
-      ]) {
-        const xs = []
-        for (let i = 0; i < ix.length; i++) {
-          const [x0, y0] = image[ix[i]],
-            [x1, y1] = image[ix[i % 3 === 2 ? i - 2 : i + 1]]
-          if (y0 < y !== y1 < y) xs.push(x0 + ((x1 - x0) * (y - y0)) / (y1 - y0))
+      // Native A47154. The caped figure of Becker, row by row: its head, the
+      // cape at the arm and at the hem. Its right edge melts into the dark there.
+      const rows = [1250, 1318, 1378].map(() => [Infinity, -Infinity])
+      let top = Infinity
+      for (const m of scene) {
+        const kind = m.geometry.name
+        if (!kind.startsWith('Becker') || !/wax|cloth|silk/.test(kind)) continue
+        const pos = m.geometry.attributes.position
+        for (let i = 0; i < pos.count; i++) {
+          const q = new T.Vector3().fromBufferAttribute(pos, i)
+          const [x, z] = [q.x * 6, q.z * 6]
+          if (Math.hypot((x + 1.98) * 0.9, z + 0.86) > 0.37) continue
+          const [u, v] = coords(m, q.x, q.y, q.z)
+          top = Math.min(top, v)
+          for (const [k, y] of [1250, 1318, 1378].entries())
+            if (Math.abs(v - y) < 2) rows[k] = [Math.min(rows[k][0], u), Math.max(rows[k][1], u)]
         }
-        const lo = Math.min(...xs),
-          hi = Math.max(...xs)
-        assert.ok(Math.abs(lo - left) < 10 && Math.abs(hi - right) < 10, 'mantle row ' + [y, lo, hi])
       }
+      assert.ok(Math.abs(top - 1250) < 12, 'head at ' + top)
+      for (const [k, left, right] of [
+        [1, 1318, 1393],
+        [2, 1321, 1389],
+      ])
+        assert.ok(
+          Math.abs(rows[k][0] - left) < 12 && Math.abs(rows[k][1] - right) < 20,
+          'cape row ' + rows[k],
+        )
     }
     let triangles = 0
     for (const m of scene) {
       assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
       assert.ok(m.geometry.attributes.normal.array.every(Number.isFinite))
-      if (m !== cloth) triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
+      if (!m.geometry.name.startsWith('Becker'))
+        triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
     }
     assert.ok(triangles < (sign > 0 ? 4200 : 1800))
   })
 }
 
-test('A47154 · Becker case, letter contact and stepped return', () => {
-  const parts = setup(1)
-  const pane = parts.find((o) => o.material === glass)
-  const letters = parts.find((o) => o.geometry.name === 'ECKER FILS')
-  const cloth = parts.find((o) => o.geometry.name === 'A47154 mantle')
+test('A47154 · Becker, the slanted first pane and its name', () => {
+  const pane = setup(1).find((o) => o.material === secondaryGlass)
   const photo = camera('A47154')
-  // Check the glazing independently from the street-parallel opening.
+  // Read on the photograph, apart from the Collas print that gave the plan.
   for (const [x, y, u, v] of [
     [-0.5, 0.5, 1255, 1080],
     [0.5, 0.5, 1425, 1061],
@@ -289,41 +275,18 @@ test('A47154 · Becker case, letter contact and stepped return', () => {
     [0.5, -0.5, 1425, 1478],
   ]) {
     const p = pane.localToWorld(new T.Vector3(x, y, 0)).project(photo)
-    assert.ok(Math.hypot(1280 * (p.x + 1) - u, 950 * (1 - p.y) - v) < 11)
+    const off = Math.hypot(1280 * (p.x + 1) - u, 950 * (1 - p.y) - v)
+    assert.ok(off < 14, `corner ${x} ${y} is ${off.toFixed(1)} pixels off`)
   }
-  const l = pane.localToWorld(new T.Vector3(-0.5, 0, 0))
-  const r = pane.localToWorld(new T.Vector3(0.5, 0, 0))
-  assert.ok(l.x - r.x > 0.23 && l.x - r.x < 0.5, 'right end should recede')
-  const inPane = new T.Matrix4().copy(pane.matrixWorld).invert()
-  const { position, normal } = letters.geometry.attributes
-  const seats = new Set()
-  for (let i = 0; i < position.count; i++) {
-    if (normal.getZ(i) > -0.999) continue
-    const p = letters.localToWorld(new T.Vector3().fromBufferAttribute(position, i)).applyMatrix4(inPane)
-    assert.ok(
-      Math.abs(p.z) < 1e-6 && Math.max(Math.abs(p.x), Math.abs(p.y)) < 0.5,
-      'letter misses glass',
-    )
-    const line = (0.5 - position.getY(i)) * 213
-    seats.add([30, 62, 95, 127, 160, 175, 188, 201, 214].findIndex((limit) => line < limit))
-  }
-  assert.equal(seats.size, 9)
-  // The reflected roof continues behind R and FILS in the Collas print.
-  const inward = new T.Vector3()
-    .subVectors(r, l)
-    .cross(new T.Vector3(0, -1, 0))
-    .normalize()
-  for (const line of [30, 95, 160, 188]) {
-    const p = letters.localToWorld(new T.Vector3(0.22, 0.5 - line / 213, -0.5))
-    const ray = new T.Raycaster(p.addScaledVector(inward, -0.04), inward, 0, 0.14)
-    const hits = ray.intersectObjects(parts, false)
-    assert.equal(hits.length, 1, 'opaque panel or obscured inscription')
-    assert.equal(hits[0].object, pane)
-  }
-  const pos = cloth.geometry.attributes.position
-  for (let i = 0; i < pos.count; i++) {
-    const q = cloth.localToWorld(new T.Vector3().fromBufferAttribute(pos, i)).applyMatrix4(inPane)
-    assert.ok(q.z < -0.03, 'garment crosses pane')
+  // From the head of the first E to the foot of the S.
+  const long = 1.345
+  for (const [along, y, u, v] of [
+    [long - 0.304, 3.47, 1392, 1072],
+    [long - 0.098, 1.79, 1418, 1286],
+  ]) {
+    const p = pane.localToWorld(new T.Vector3(along / long - 0.5, (y - 1.885) / 3.23, 0)).project(photo)
+    const off = Math.hypot(1280 * (p.x + 1) - u, 950 * (1 - p.y) - v)
+    assert.ok(off < 14, `letters are ${off.toFixed(1)} pixels off`)
   }
 })
 

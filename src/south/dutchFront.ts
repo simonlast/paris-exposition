@@ -437,7 +437,11 @@ export function dutchDoor(wood = false) {
   for (const i of both) add(slab(door + i * (gap - 0.03), sill, z, 0.06, bar - sill, 0.1, 0xb9b6ab))
   add(slab(door - 0.52, sill, z, 0.07, bar - sill, 0.1, 0xb9b6ab))
   add(...leaf(wood ? 0x9c7a55 : 0xc4c2b8, 1).map((g) => g.translate(door - 1.555, 0, z)))
-  add(...leaf(wood ? 0x7a5c3e : 0x3a352d, -1).map((g) => g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03)))
+  add(
+    ...leaf(wood ? 0x7a5c3e : 0x3a352d, -1).map((g) =>
+      g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03),
+    ),
+  )
   // The room seen through the open bay: a pale wall over a dado, a mat.
   const deep = -2.7
   add(

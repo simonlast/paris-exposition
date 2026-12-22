@@ -643,6 +643,9 @@
   "supports": [
    "61"
   ],
+  "files": [
+   "src/becker.webp"
+  ],
   "licence": "Link only"
  },
  "EMB-Baignol": {
@@ -826,6 +829,9 @@
  "MAD-Pleyel": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/pleyel.webp"
   ],
   "licence": "Link only · MAD Paris"
  },

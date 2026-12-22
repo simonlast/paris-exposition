@@ -1,15 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
+import { groundHeight, places, walkable } from '../src/model.ts'
 
 // Points in the building's own frame, x to the river and z to the visitors.
 const yaw = (-5.71 * Math.PI) / 180
+const site = places.find((p) => p.ref === '67')
 const place = ([u, v]) => {
   const x = 34.31 / 2 - 13.57 - v,
     z = u
   return [
-    250.51 + x * Math.cos(yaw) - z * Math.sin(yaw),
-    -127.37 + x * Math.sin(yaw) + z * Math.cos(yaw),
+    site.x + x * Math.cos(yaw) - z * Math.sin(yaw),
+    site.z + x * Math.sin(yaw) + z * Math.cos(yaw),
   ]
 }
 const free = (p) => walkable(...place(p))

@@ -53,7 +53,7 @@ test('Shrub leaves within reach are the ones their shrub leaves out, each in its
 
 test('Conifer sprigs within reach turn into single needles of the same area', () => {
   const plants = raisePlants()
-  for (const species of ['yew', 'cypress', 'spruce']) {
+  for (const species of ['yew', 'cypress', 'spruce', 'plume']) {
     const shape = plants[nursery.findIndex(({ kind, level }) => kind === species && level.fine)]
     const { first, root } = leavesOf(shape, true)
     const { position } = shape.attributes
