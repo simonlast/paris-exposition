@@ -1,9 +1,10 @@
 import { Shape, Path } from 'three'
 import { Finish, type Mass } from './mass.ts'
+import { ionic, vase } from './orders.ts'
 import { fill, inset, type Ring } from './paris.ts'
 
-const stone = 0xcdbfa5,
-  pale = 0xd9ccb3,
+const stone = 0xbdb098,
+  pale = 0xcabda4,
   slate = 0x4b4e52,
   lead = 0x686963,
   glazing = 0x8f938f
@@ -161,26 +162,49 @@ function cap(
   rows: [number, number][],
   power: number,
 ) {
-  const n = 28
-  const at = ([scale, y]: [number, number], k: number) => {
+  const n = 64
+  const at = (row: number, k: number) => {
     const a = (k / n) * 2 * Math.PI
     const c = Math.cos(a),
       s = Math.sin(a)
-    const r = scale / Math.pow(Math.pow(Math.abs(c), power) + Math.pow(Math.abs(s), power), 1 / power)
-    return [x + (r * c * wide) / 2, y, z + (r * s * deep) / 2] as [number, number, number]
+    const r =
+      rows[row][0] / Math.pow(Math.pow(Math.abs(c), power) + Math.pow(Math.abs(s), power), 1 / power)
+    return [x + (r * c * wide) / 2, rows[row][1], z + (r * s * deep) / 2] as const
   }
-  for (let i = 1; i < rows.length; i++)
-    for (let k = 0; k < n; k++)
-      m.quad(
-        at(rows[i - 1], k + 1),
-        at(rows[i - 1], k),
-        at(rows[i], k),
-        at(rows[i], k + 1),
-        i === 1 || i === rows.length - 1 ? lead : slate,
-        i === 1 || i === rows.length - 1 ? Finish.lead : Finish.slate,
-        k,
-        rows[i - 1][1],
+  let run = 0
+  for (let i = 1; i < rows.length; i++) {
+    const metal = i === 1 || i >= rows.length - 2
+    const rise = Math.hypot(((rows[i][0] - rows[i - 1][0]) * wide) / 2, rows[i][1] - rows[i - 1][1])
+    const corner = (row: number, k: number) => {
+      const p = at(row, k),
+        a = at(row, k - 1),
+        b = at(row, k + 1)
+      // Slope across the courses, taken over both neighbours on the slates.
+      const low = metal ? i - 1 : Math.max(1, row - 1),
+        high = metal ? i : Math.min(rows.length - 3, row + 1)
+      const inward = ((rows[low][0] - rows[high][0]) * (wide + deep)) / 4,
+        up = rows[high][1] - rows[low][1]
+      const tx = b[0] - a[0],
+        tz = b[2] - a[2],
+        l = Math.hypot(tx, tz) || 1
+      const q = Math.hypot(up, inward) || 1
+      return m.vertex(
+        p[0],
+        p[1],
+        p[2],
+        ((tz / l) * up) / q,
+        inward / q,
+        ((-tx / l) * up) / q,
+        (k / n) * 2 * (wide + deep),
+        run + (row === i ? rise : 0),
+        metal ? lead : slate,
+        metal ? Finish.lead : Finish.slate,
       )
+    }
+    for (let k = 0; k < n; k++)
+      m.face(corner(i - 1, k + 1), corner(i - 1, k), corner(i, k), corner(i, k + 1))
+    run += rise
+  }
 }
 
 export function petitPalais(m: Mass) {
@@ -319,7 +343,8 @@ export function petitPalais(m: Mass) {
     glazing,
   )
   // Corner pavilions: long domes with a flat crown on the avenue, and round
-  // domes under small lanterns behind.
+  // domes under small lanterns behind. CNAM-II-10 and A73765X show the crown's
+  // cornice, its cresting between two spiked finials, and stone dormers.
   for (const z of [-211.4, -324.4]) {
     cap(
       m,
@@ -330,42 +355,96 @@ export function petitPalais(m: Mass) {
       [
         [1.02, cornice + 0.6],
         [1, cornice + 1.4],
-        [0.97, 19.4],
-        [0.88, 21.6],
-        [0.72, 23.4],
-        [0.52, 24.5],
-        [0.5, 25.1],
-        [0, 25.2],
+        [0.985, 18.6],
+        [0.95, 19.9],
+        [0.89, 21.2],
+        [0.8, 22.4],
+        [0.69, 23.4],
+        [0.58, 24.1],
+        [0.62, 24.3],
+        [0.62, 24.8],
       ],
       4,
     )
-    for (const s of [-1, 1])
+    m.box(55, 24.55, z, 12.2, 0.3, 8.6, lead, Finish.lead)
+    for (const s of [-1, 1]) {
+      m.box(55, 25.55, z + s * 4, 11.4, 0.12, 0.14, lead, Finish.lead)
+      m.box(55 + s * 5.7, 25.55, z, 0.14, 0.12, 8, lead, Finish.lead)
+      for (let i = 0; i < 19; i++)
+        m.box(49.6 + i * 0.6, 24.8, z + s * 4, 0.16, i % 3 ? 0.8 : 1.15, 0.12, lead, Finish.lead)
+      for (let i = 1; i < 13; i++)
+        m.box(55 + s * 5.7, 24.8, z - 4 + i * 0.61, 0.12, i % 3 ? 0.8 : 1.15, 0.16, lead, Finish.lead)
       m.turned(
-        55 + s * 4.6,
+        55 + s * 5,
         z,
         [
-          [0.5, 25],
-          [0.55, 25.8],
-          [0.2, 26.4],
-          [0.08, 28.4],
+          [0.75, 24.8],
+          [0.6, 25.5],
+          [0.36, 25.8],
+          [0.62, 26.3],
+          [0.66, 26.7],
+          [0.28, 27.2],
+          [0.42, 27.5],
+          [0.16, 27.8],
+          [0.24, 28.2],
+          [0.08, 28.6],
+          [0.03, 30],
         ],
-        8,
+        10,
         lead,
         Finish.lead,
       )
+    }
+    // A dormer in the middle of each side: an oval light in a carved frame.
+    for (const [turn, reachOut] of [
+      [0, 7.5],
+      [180, 7.5],
+      [90, 10.5],
+      [-90, 10.5],
+    ] as const)
+      m.at(55, 0, z, turn, () => {
+        const face = new Shape()
+        face.moveTo(-1.9, 17.2)
+        face.lineTo(1.9, 17.2)
+        face.lineTo(1.6, 20.6)
+        face.absarc(0, 20.6, 1.6, 0, Math.PI, false)
+        const eye = new Path()
+        eye.absellipse(0, 20, 0.75, 1.05, 0, 2 * Math.PI, true, 0)
+        face.holes.push(eye)
+        m.slab(face, reachOut - 0.9, 2.4, pale, Finish.stone, 14)
+        m.box(0, 18.9, reachOut - 0.6, 1.6, 2.2, 0.2, 0x20262a, Finish.window)
+        m.box(0, 17.2, reachOut + 0.1, 4.6, 0.7, 0.9, stone)
+        for (const s of [-1, 1]) {
+          m.turned(
+            s * 2.1,
+            reachOut,
+            [
+              [0.55, 17.9],
+              [0.62, 18.6],
+              [0.4, 19.4],
+              [0.25, 20.2],
+              [0.05, 20.8],
+            ],
+            8,
+            stone,
+          )
+        }
+        m.turned(
+          0,
+          reachOut + 0.1,
+          [
+            [0.7, 21.9],
+            [0.55, 22.5],
+            [0.2, 22.9],
+            [0.05, 23.3],
+          ],
+          8,
+          stone,
+        )
+      })
     for (let i = 0; i < 8; i++) {
       const t = (i / 8) * 2 * Math.PI + 0.39
-      m.turned(
-        55 + 10.6 * Math.cos(t),
-        z + 7.2 * Math.sin(t),
-        [
-          [0.4, cornice + 1.1],
-          [0.55, cornice + 1.9],
-          [0.12, cornice + 2.8],
-        ],
-        6,
-        pale,
-      )
+      vase(m, 55 + 10.6 * Math.cos(t), cornice + 1.1, z + 7.2 * Math.sin(t), 0.62)
     }
   }
   for (const z of [-233.5, -302.6]) {
@@ -422,18 +501,8 @@ export function petitPalais(m: Mass) {
     m.box(45, cornice - 3, (from + to) / 2, 2.2, 1.9, Math.abs(to - from), pale)
     for (let i = 0; i <= bays; i++) {
       const z = from + size * i
-      m.column(44.7, 4.6, z, 0.62, cornice - 7.6, pale, 10)
-      m.turned(
-        44.5,
-        z,
-        [
-          [0.35, cornice + 1.1],
-          [0.55, cornice + 1.8],
-          [0.12, cornice + 2.7],
-        ],
-        6,
-        pale,
-      )
+      ionic(m, 44.7, 4.6, z, 0.56, cornice - 7.6)
+      vase(m, 44.5, cornice + 1.1, z, 0.6)
       if (i === bays) continue
       m.box(45.85, 5.4, z + size / 2, 0.2, 7, 2.5, 0x20262a, Finish.window)
       m.box(43.75, 1.3, z + size / 2, 0.12, 2, 1.7, 0x20262a, Finish.window)

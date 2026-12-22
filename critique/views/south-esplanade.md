@@ -791,7 +791,7 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3.5 · light 2.5 · 
 
 ## A46166S
 
-**Cour des Métiers · East walk** · matters 3 of 5
+**Cour des Métiers · South walk** · matters 3 of 5
 
 | Photograph | release 8 | release 9 | release 12 |
 |---|---|---|---|

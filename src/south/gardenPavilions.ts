@@ -5,6 +5,7 @@
 // grey plates. The Maison Fontaine has no picture and is kept plain.
 import * as T from 'three'
 import type { Place } from '../model.ts'
+import { lawn } from '../gardens.ts'
 import { backedPane, beam, both, box, drum, finish, glass, group, relief } from '../kit.ts'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
@@ -672,6 +673,7 @@ function contemporary() {
     const mid = (from + to) / 2,
       long = to - from
     finish('plain', () => box(3.3, 0, mid - 0.2, 3.9, 0.05, long + 0.4, 0x66743c))
+    lawn(3.3, mid - 0.2, 3.9, long + 0.4, 0.053)
     hedge(out, 0, mid, 0.8, 1.25, long)
     for (let z = from + 0.7; z < to - 0.3; z += 1.45)
       blooms(out + 1, 0.02, z, 1.0, 0.34, 1.35, [0xf0ead9, 0xe7d9c0])

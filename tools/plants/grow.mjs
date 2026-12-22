@@ -13,12 +13,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
 // Two natural horse chestnuts, an elm and a chestnut sheared into a wall
-// along the avenue, as in A45526. Its row runs along x.
+// along the avenue, as in A45526. Its row runs along x. Last, the airy tree
+// with feathered leaves beside the main gate (A46137S), read as a locust.
 const forms = [
   { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03 },
   { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02 },
   { seed: 61, radius: 4.1, lobes: 0.24, lean: 0.05, broad: 8.1 },
   { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, wall: { along: 4, half: 2.2, base: 2.5 } },
+  { seed: 19, radius: 4.2, lobes: 0.3, lean: 0.04, broad: 4.8, airy: true },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -53,7 +55,7 @@ const slot = (x, y, z) => {
   return i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nx ? -1 : (j * nx + k) * nx + i
 }
 
-function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
+function growWood({ seed, radius, lobes, lean, broad = 6.6, wall, airy }) {
   const rnd = random(seed)
   const [pa, pb, pc] = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28]
   // Room between the neighbours of the row, broadest at mid height. Limbs
@@ -63,11 +65,11 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     const a = Math.atan2(p[2], p[0])
     const t = (p[1] - broad) / (p[1] > broad ? height + 0.4 - broad : broad - 1.6)
     const r = radius * (1 + lobes * Math.sin(2 * a + pa + 0.4 * p[1]) * 0.7 + lobes * Math.sin(3 * a + pb - 0.7 * p[1]) * 0.6 + 0.07 * Math.sin(7 * a + 2.1 * p[1] + pc))
-    return Math.hypot(p[0], p[2]) / (r * Math.sqrt(Math.max(0.02, 1 - Math.min(1, Math.abs(t)) ** 2.4)))
+    return Math.hypot(p[0], p[2]) / (r * Math.sqrt(Math.max(0.02, 1 - Math.min(1, Math.abs(t)) ** (airy && t > 0 ? 1.3 : 2.4))))
   }
   const nodes = [{ p: [0, 0, 0], d: [lean, 1, 0], parent: -1, kids: [], order: 0, born: 0 }]
   // A nursery tree arrives as a clean pole.
-  for (let i = 1; i <= 9; i++) {
+  for (let i = 1; i <= (airy ? 7 : 9); i++) {
     const last = nodes[i - 1]
     const d = unit(add(last.d, [rnd() - 0.5, 1.2, rnd() - 0.5], 0.12))
     last.next = i
@@ -80,7 +82,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     for (const n of nodes) {
       if (n.dead || !n.leafy) continue
       for (let q = 0; q <= 5; q++) {
-        const s = 0.115 * 1.9 ** -q
+        const s = (airy ? 0.066 : 0.115) * 1.9 ** -q
         for (let u = -q; u <= q; u++)
           for (let w = -q; w <= q; w++) {
             const k = slot(n.p[0] + u * cell, n.p[1] - q * cell, n.p[2] + w * cell)
@@ -93,7 +95,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     const k = slot(...p)
     const s = k < 0 ? 1 : shade[k]
     const past = room(p)
-    return Math.max(0, 1.0 - s + 0.15) * Math.max(0, Math.min(1, (1.13 - past) * 5)) * (p[1] > 2.6 ? 1 : 0)
+    return Math.max(0, 1.0 - s + 0.15) * Math.max(0, Math.min(1, (1.13 - past) * 5)) * (p[1] > (airy ? 2 : 2.6) ? 1 : 0)
   }
   // Brightest direction around a bud.
   const seek = (p, d) => {
@@ -123,7 +125,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
         n.count += nodes[n.next].count
       }
       // One dormant side bud per joint for three years.
-      n.bud = i > 6 && !n.kids.length && year - n.born <= 3 && n.next !== undefined ? lightAt(n.p) * 0.8 : 0
+      n.bud = i > 6 && !n.kids.length && year - n.born <= (airy ? 5 : 3) && n.next !== undefined ? lightAt(n.p) * 0.8 : 0
       for (const k of n.kids)
         if (!nodes[k].dead) {
           n.side += nodes[k].sum
@@ -138,8 +140,8 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
       n.kids.forEach(kill)
     }
     // Apical control fades as the tree matures and the leader dissolves.
-    const control = year < 9 ? 0.56 : 0.47
-    nodes[0].v = 2.6 * nodes[0].sum
+    const control = airy ? 0.64 : year < 9 ? 0.56 : 0.47
+    nodes[0].v = (airy ? 2.3 : 2.6) * nodes[0].sum
     const live = nodes.length
     for (let i = 0; i < live; i++) {
       const n = nodes[i]
@@ -161,7 +163,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
         // their own level, which layers the crown.
         const roll = n.order && Math.abs(n.d[1]) < 0.75 ? (i % 2 ? 0 : Math.PI) + (rnd() - 0.5) * 0.9 : i * 2.4
         const out = turn(flat, n.d, roll)
-        grown.push([unit(add(n.d, out, n.order ? 0.85 + 0.4 * rnd() : 1.0 + 0.5 * rnd())), (n.v * (1 - control) * n.bud) / total, true])
+        grown.push([unit(add(n.d, out, n.order ? 0.85 + 0.4 * rnd() : (airy ? 1.5 : 1.0) + 0.5 * rnd())), (n.v * (1 - control) * n.bud) / total, true])
       }
       for (const [d0, v, lateral] of grown) {
         const many = Math.min(3, Math.floor(v))
@@ -169,7 +171,11 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
         const order = n.order + (lateral ? 1 : 0)
         for (let m = 0; m < many; m++) {
           const to = seek(p, d)
-          d = unit(add(add(add(d, to, 0.32), [0, 1, 0], order ? 0.06 : 0.3), [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], 0.42))
+          d = unit(add(add(add(d, to, airy ? 0.2 : 0.32), [0, 1, 0], order ? (airy ? 0.03 : 0.06) : airy ? 0.6 : 0.3), [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], airy ? 0.6 : 0.42))
+          // A bough does not double back towards the trunk.
+          const r = Math.hypot(p[0], p[2]) || 1
+          const back = (d[0] * p[0] + d[2] * p[2]) / r
+          if (order && order < 3 && r > 0.5 && back < 0.15) d = unit(add(d, [p[0] / r, 0, p[2] / r], (0.15 - back) * (order > 1 ? 0.5 : 0.9)))
           p = add(p, d, step * (0.8 + 0.35 * rnd()))
           if (p[1] > height + 0.3 * Math.sin(i) || room(p) > 1.16) break
           const id = nodes.length
@@ -189,7 +195,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     index.set(i, live.length)
     live.push({ ...n, parent: n.parent < 0 ? -1 : index.get(n.parent) })
   })
-  const thin = 0.0068, power = 2.32
+  const thin = airy ? 0.0036 : 0.0068, power = airy ? 2.15 : 2.32
   const area = new Float64Array(live.length)
   const tips = new Uint8Array(live.length).fill(1)
   for (let i = live.length - 1; i >= 0; i--) {
@@ -199,7 +205,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
       tips[live[i].parent] = 0
     }
   }
-  const fit = (0.225 / area[6] ** (1 / power))
+  const fit = ((airy ? 0.15 : 0.225) / area[6] ** (1 / power))
   live.forEach((n, i) => {
     const r = area[i] ** (1 / power)
     n.r = r * (1 + (fit - 1) * Math.min(1, r / 0.06))
@@ -217,7 +223,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
   })
   live.forEach((n, i) => (n.at = [n.p[0], n.p[1] + shift[i], n.p[2]]))
   // Each limb is a smooth sweep, not a chain of yearly corrections.
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < (airy ? 1 : 3); k++) {
     const mean = live.map((n) => [...n.at, 1])
     live.forEach((n, i) => {
       if (!i) return
@@ -243,7 +249,7 @@ export function grow(form) {
     const last = 20 - n.born
     // A rosette closes every shoot, in pairs at right angles, and the
     // joints of the last two summers still carry a leaf or two.
-    const count = n.tip ? 12 + Math.floor(rnd() * 4) : last < 7 && n.r < 0.02 ? 3 : 0
+    const count = form.airy ? (n.tip ? 7 : last < 9 && n.r < 0.02 ? 4 : 0) : n.tip ? 12 + Math.floor(rnd() * 4) : last < 7 && n.r < 0.02 ? 3 : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -256,7 +262,7 @@ export function grow(form) {
       // settle in one loose layer.
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
       const stalk = 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const span = (n.tip ? 0.215 : 0.185) + 0.095 * rnd()
+      const span = (form.airy ? 0.14 : n.tip ? 0.215 : 0.185) + 0.095 * rnd()
       const p = add(add(n.at, axis, -0.035 * Math.floor(j / 2)), out, stalk)
       const blade = unit([out[0], out[1] - 0.18 - 0.4 * rnd(), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
@@ -281,7 +287,7 @@ export function grow(form) {
     density.fill(0)
     total = 0
     for (const l of leaves) {
-      l.area = 0.33 * l.span ** 2
+      l.area = (form.airy ? 0.16 : 0.33) * l.span ** 2
       total += l.area
       const k = slot(...l.p)
       if (k >= 0) density[k] += l.area / cell ** 3
@@ -296,7 +302,7 @@ export function grow(form) {
       if (k >= 0) depth += density[k] * 0.2
       // The neighbours in the row, as a loose hedge around the crown.
       const r = Math.hypot(q[0], q[2])
-      if (r > 5 && r < 9 && q[1] > 3 && q[1] < 10.5) depth += 0.09
+      if (!form.airy && r > 5 && r < 9 && q[1] > 3 && q[1] < 10.5) depth += 0.09
     }
     return depth
   }
@@ -307,7 +313,7 @@ export function grow(form) {
   }
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
-  const wanted = 24000
+  const wanted = form.airy ? 30000 : 24000
   console.log(leaves.length, 'grown')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
   leaves.sort((a, b) => b.worth - a.worth)
@@ -375,6 +381,12 @@ export function pack(trees) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const only = process.argv.find((a) => a.startsWith('--only='))
+  if (only) {
+    // Try one form without waiting for the others. It writes nothing.
+    console.log(JSON.stringify(grow(forms[only.slice(7)]).stats))
+    process.exit()
+  }
   const trees = forms.map(grow)
   const raw = pack(trees)
   const file = new URL('../../src/trees.bin', import.meta.url)
