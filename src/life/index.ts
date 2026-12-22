@@ -92,4 +92,5 @@ export function life() {
   relief('life-hose', () => hosepipe(hose, groundHeight), hose[0][0], 0, hose[0][1], 1, 1, 1, 0xffffff)
   // On the terrace beside the porch of Belgium, A47136S.
   relief('life-bench', whiteBench, 22.4, 0.02, -144.3, 1, 1, 1, 0xffffff, 90)
+  relief('life-bench', whiteBench, 21.45, 0.7, -124, 1, 1, 1, 0xffffff, 174)
 }

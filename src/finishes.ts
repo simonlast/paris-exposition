@@ -15,6 +15,8 @@ export const finishes = {
   shopfront: 9,
   // Smooth white plaster a few months old, with no panel joints.
   coat: 10,
+  // Large cast plates of staff on a timber frame, jointed and washed by hand.
+  staff: 11,
 } as const
 export type Finish = keyof typeof finishes
 
@@ -31,6 +33,11 @@ const named = new Map<number, Finish>([
   [0xf3efe5, 'coat'],
   [0xf7f3ea, 'coat'],
   [0xd8d2c5, 'coat'],
+  // Belgium. La Construction moderne calls its walls large plates of staff on
+  // a timber frame, with no imitation of stone.
+  [0xd6d1c7, 'staff'],
+  [0xdedad1, 'staff'],
+  [0xcac5ba, 'staff'],
 ])
 
 export function classify(color: number): Finish {

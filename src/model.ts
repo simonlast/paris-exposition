@@ -269,6 +269,10 @@ export const belgianSteps = {
   stepWidth: 20.1,
   cheek: { width: 0.84, height: 1.45, back: -12.2 },
   sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
+  // Clipped hedge along the south side, and the lamp before it.
+  hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
+  lamp: { x: 20.5, z: 0.68 },
+  gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -481,7 +485,23 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
-    const half = depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+    const across = (z - p.z) * c - (x - p.x) * s
+    const { hedge, lamp, gallery } = belgianSteps
+    if (
+      Math.abs(across - hedge.x) < hedge.half + pad &&
+      depth > -hedge.from - pad &&
+      depth < -hedge.to + pad
+    )
+      return true
+    if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
+    const half =
+      depth < -sideWing.front - pad
+        ? 4.75
+        : depth < -sideWing.back + pad
+          ? sideWing.half
+          : depth < -gallery.back + pad
+            ? gallery.half
+            : 8.05
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }

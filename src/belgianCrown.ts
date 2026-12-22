@@ -6,9 +6,9 @@ import { backedPane, both, box, drum, group } from './kit.ts'
 // stepped crown. Heights and widths come from plate 85 of La Construction
 // moderne, 28 February 1926, a front view at about 50 pixels to the metre.
 // Depths and the long sides come from the full scan of A47136S.
-const face = 0xe9e0d1,
-  cap = 0xf6efe0,
-  bed = 0xc6b9a7,
+const face = 0xd6d1c7,
+  cap = 0xdedad1,
+  bed = 0xcac5ba,
   shade = 0x6b6257,
   ink = 0x433e38
 export const upperHall = {
@@ -165,7 +165,11 @@ function crown() {
 
 export function belgianCrown() {
   // Solid hall below the openings, then a core set back behind them.
-  block(-half, half, 0, 9.6, front, back, face)
+  // Its front leaves room for the porch of belgium.ts.
+  block(-half, half, 0, 9.6, front - 1.23, back, face)
+  block(-half, half, 8.68, 9.6, front, front - 1.23, face)
+  for (const s of both)
+    block(Math.min(s * 4.8, s * half), Math.max(s * 4.8, s * half), 0, 8.68, front, front - 1.23, face)
   block(-half + recess, half - recess, 9.6, 13.18, front - recess, back + recess, face)
   block(-half, half, 9.6, 13.18, back + recess, back, face)
   frontWall()

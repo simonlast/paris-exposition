@@ -327,6 +327,42 @@ if(kind!=PLAIN){
       scale=.9;relief=.7;tint=.35;finishRough=.93;
       // A shade off white, or it burns out in full sun.
       diffuseColor.rgb*=.92;
+    }else if(skin==STAFF){
+      // Plates about 2.4 by 1.45 m. The joints were stopped with plaster and
+      // washed over, so most show only as a faint raised band. Some opened.
+      scale=.95;relief=1.7;tint=1.25;finishRough=1.;
+      if(box){
+        vec2 count=max(vec2(1.),floor(2.*reach/vec2(2.4,1.45)+.5));
+        vec2 cell=2.*reach/count,at=spot+reach;
+        vec2 id=floor(at/cell),f=mod(at,cell);
+        vec2 d=min(f,cell-f);
+        d+=9.*(1.-step(vec2(.03),reach-abs(spot)));
+        bool level0=d.y<d.x;
+        float gap=level0?d.y:d.x;
+        vec2 line=level0?vec2(floor(at.x/cell.x),floor(at.y/cell.y+.5)):vec2(floor(at.x/cell.x+.5),floor(at.y/cell.y));
+        float luck=dice(line+vec2(vPart.w*61.,level0?3.:17.));
+        float run=level0?at.x:at.y;
+        // How far along the joint the stopping has fallen out.
+        float open=step(.58,luck)*smoothstep(.42,.56,textureGrad(wear,vec2(run*.21+luck*7.,luck),vec2(px*.21,0.),vec2(0.)).g);
+        // A joint wanders a little from the string line.
+        float drift=.004*sin(run*5.+luck*40.);
+        joint=.95*open*hairline(abs(gap+drift),.0025,px);
+        float band=(1.-smoothstep(.02,.065,gap))*(1.-smoothstep(.01,.05,px));
+        tone=(dice(id+vPart.w*71.)-.5)*.10+.05*(luck-.35)*band;
+        shift=vec2(dice(id+3.),dice(id+vPart.w*31.));
+        // No two plates were hung in quite the same plane.
+        bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.035;
+      }
+      // Hollows and floated patches a hand to an arm wide.
+      if(px<.09){
+        float keep=1.-smoothstep(.03,.09,px);
+        vec3 wave=textureGrad(facadeScans,vec3(uv*.17+shift,4.),dx*.17,dy*.17).rgb;
+        bump+=(along*(wave.g-.5)+across*(wave.b-.5))*.5*keep;
+        // Strokes of the float, crossing, paler where the wash lay thick.
+        vec3 stroke=textureGrad(facadeScans,vec3(uv.yx*.52+shift,4.),dx.yx*.52,dy.yx*.52).rgb;
+        bump+=(along*(stroke.b-.5)+across*(stroke.g-.5))*.45*keep;
+        tone+=keep*((wave.r*2.-1.)*.55+(stroke.r*2.-1.)*.5);
+      }
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
       if(box){
@@ -424,19 +460,45 @@ if(kind!=PLAIN){
     // third of it looked like stained concrete, so keep a sixth.
     if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
      if(skin==COAT) cloud*=.12;
+    if(skin==STAFF) cloud*=.8;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.
     if(box){
       float thin=min(vPart.x,min(vPart.y,vPart.z));
-      float radius=min(skin==STONE?.012:.008,.3*thin);
+      float radius=min(skin==STONE?.012:(skin==STAFF?.014:.008),.3*thin);
       vec2 edge=reach-abs(spot);
       float w=max(radius*(1.+3.*cloud),.8*px);
       vec2 roll=max(vec2(0.),1.-edge/w)*min(1.,radius/w);
       bump+=.85*(along*sign(spot.x)*roll.x+across*sign(spot.y)*roll.y);
+      if(skin==STAFF&&px<.02&&thin>.03){
+        // Corners of cast plaster are knocked about and show the coarse core.
+        float rim=min(edge.x,edge.y);
+        float knock=textureGrad(facadeScans,vec3(uv*1.9+shift,1.),dx*1.9,dy*1.9).r*2.-1.
+          +1.6*(textureGrad(wear,uv*.9+shift,dx*.9,dy*.9).g*2.-1.);
+        float chip=smoothstep(.0,.006+px,.052*smoothstep(.10,.42,knock)-rim);
+        diffuseColor.rgb*=1.-chip*vec3(.16,.19,.24);
+        bump-=.5*chip*(along*sign(spot.x)*step(edge.x,edge.y)+across*sign(spot.y)*step(edge.y,edge.x));
+      }
     }
     // The fair opened in April. Allow one season of rain: faint runs under a
     // ledge, grit thrown up at the foot and dust on top.
+    if(skin==STAFF&&upright>0.){
+      // Rain carried soot down the whole height, in streaks that start and
+      // stop, and splashed mud and hands darkened the lowest metres.
+      vec2 run=vec2(.62,.035),drip=vec2(2.7,.11);
+      float broad=textureGrad(wear,uv*run,dx*run,dy*run).g*2.-1.;
+      float thin=textureGrad(wear,uv*drip+.37,dx*drip,dy*drip).g*2.-1.;
+      float soot=smoothstep(-.02,.22,broad)*.6+smoothstep(.02,.2,thin)*.4;
+      float ledge=box?exp(-(reach.y-spot.y)*.9):0.;
+      diffuseColor.rgb*=1.-upright*soot*(.13+.17*ledge)*vec3(.9,1.,1.14);
+      float up=world.y-.7;
+      float patchy=textureGrad(wear,uv*.31+.13,dx*.31,dy*.31).g*2.-1.;
+      float damp=1.-smoothstep(.25,2.6,up-5.*patchy);
+      diffuseColor.rgb*=1.-upright*damp*.17*vec3(.92,1.,1.12);
+      float splash=1.-smoothstep(.05,.42+1.4*max(0.,patchy),up);
+      diffuseColor.rgb*=1.-upright*splash*.24*vec3(.85,1.,1.18);
+    }
     if(axis!=1&&box&&(skin==PLASTER||skin==STONE)&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;
       vec2 run=vec2(1.15,.05);
@@ -490,7 +552,9 @@ export function facadeFinish(material: T.MeshStandardMaterial, { scans, wear }: 
           '#include <lights_physical_fragment>',
           `#include <lights_physical_fragment>
           // Both faces of the sheet reflect.
-          material.specularColor*=1.+.9*clearGlass;`,
+          material.specularColor*=1.+.9*clearGlass;
+          // Dry, open plaster has almost no sheen.
+          if(int(vKind.x+.5)==STAFF) material.specularColor*=.3;`,
         )
         .replace(
           '#include <lights_fragment_end>',

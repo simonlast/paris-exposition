@@ -32,9 +32,9 @@ export const stuffs = {
   },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
-    colour: 0xd3c9b8,
-    bloom: 0xbfb4a1,
-    hollow: 0x5f5548,
+    colour: 0xcfcabf,
+    bloom: 0xbdb7aa,
+    hollow: 0x6d685e,
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
