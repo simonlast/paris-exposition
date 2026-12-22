@@ -741,8 +741,8 @@ const broad = {
   shoots: 6,
   pale: true,
   lean: 1.3,
-  leaves: 16,
-  leaf: 0.045,
+  leaves: 20,
+  leaf: 0.04,
   height: 0.21,
   dark: [0.07, 0.088, 0.046],
   fresh: [0.265, 0.28, 0.17],
@@ -773,14 +773,14 @@ const species = {
   claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 5.5, coarse: 2, forms: 4 },
   // Many small heads over the same leaves. A47222.
   cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 5.5, coarse: 2, forms: 4 },
   // Green leaves with a wide cream edge (A46203S).
   edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
   edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
-  lobelia: { grow: lobelia, fine: 1.8, near: 5.5, coarse: 4, forms: 3 },
+  lobelia: { grow: lobelia, fine: 1.8, near: 4.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },

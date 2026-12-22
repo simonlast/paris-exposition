@@ -32,19 +32,20 @@ export function boxEdge(
 ) {
   const long = Math.hypot(x1 - x0, z1 - z0)
   const n = Math.max(2, Math.round(long / 0.21))
+  // One more plant at each end shows its leafy side there, so corners are closed.
   grow(
     'edging',
-    Array.from({ length: n }, (_, i) => {
-      const t = i / (n - 1)
+    Array.from({ length: n + 2 }, (_, i) => {
+      const t = i < n ? i / (n - 1) : i - n
       return {
-        x: x0 + (x1 - x0) * t + 0.05 * (r() - 0.5),
+        x: x0 + (x1 - x0) * t + 0.03 * (r() - 0.5),
         y,
-        z: z0 + (z1 - z0) * t + 0.05 * (r() - 0.5),
-        size: 0.98 + 0.2 * r(),
-        height: tall * (0.88 + 0.24 * r()) - 2.4 * y,
-        // Clipped along the line, any side forward.
-        turn: -Math.atan2(z1 - z0, x1 - x0) + (Math.PI / 2) * Math.floor(4 * r()) + 0.12 * (r() - 0.5),
-        shade: 0.25 * r(),
+        z: z0 + (z1 - z0) * t + 0.03 * (r() - 0.5),
+        size: 1.02 + 0.1 * r(),
+        height: tall * (0.95 + 0.11 * r()) - 2.4 * y,
+        // Clipped along the line, either side forward.
+        turn: -Math.atan2(z1 - z0, x1 - x0) + Math.PI * Math.floor(2 * r()) + (i < n ? 0 : Math.PI / 2) + 0.12 * (r() - 0.5),
+        shade: 0.2 * r(),
       }
     }),
   )
@@ -171,32 +172,32 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
     heads: Seedling[] = [],
     blue: Seedling[] = [],
     grit: Seedling[] = []
-  const nx = Math.round((x1 - x0) / 0.3),
-    nz = Math.round((z1 - z0) / 0.31)
+  const nx = Math.round((x1 - x0) / 0.275),
+    nz = Math.round((z1 - z0) / 0.285)
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < nz; j++) {
-      const at = () => 0.95 * (r() - 0.5)
+      const at = () => 0.8 * (r() - 0.5)
       const x = x0 + ((i + 0.5 + at()) / nx) * (x1 - x0),
         z = z0 + ((j + 0.5 + at()) / nz) * (z1 - z0)
       const here = drift(x, z),
         gap = drift(2.7 * x + 5, 2.7 * z)
       const front = (i + 0.5) / nx
-      const size = 0.78 + 0.42 * r()
-      const clump = front > 0.3 && gap > 0.88 - 0.25 * front
-      for (let k = clump ? 2 : r() < 0.55 + 0.35 * front ? 1 : 0; k; k--)
+      const size = 0.86 + 0.36 * r()
+      const clump = front > 0.3 && gap > 0.9 - 0.2 * front
+      for (let k = clump ? 2 : r() < 0.7 + 0.28 * front ? 1 : 0; k; k--)
         blue.push({
           x: Math.min(x1 - 0.14, x + 0.24 * at()),
           y: 0.04,
           z: z + 0.24 * at(),
           size: 1.15 + 0.2 * r(),
-          height: 1.35 + 0.6 * r(),
+          height: (full ? 1.75 : 1.4) + 0.7 * r(),
           turn: 6 * r(),
           colour: r() < 0.75 ? 0x434c9c : 0x6069b4,
         })
       grit.push({ x: x + 0.3 * at(), y: 0.05, z: z + 0.3 * at(), size: 0.8 + 0.6 * r(), height: 0.8 + 0.6 * r(), turn: 6.3 * r() })
-      if (clump && r() < 0.35) continue
-      const flowering = r() < (full ? 0.95 : 0.98 - 0.78 * front + 0.14 * here)
-      const set = r() < (full ? 0.14 : 0.2) ? petals.white : petals.orange
+      if (clump && r() < 0.15) continue
+      const flowering = r() < (full ? 0.74 - 0.46 * front : 0.98 - 0.78 * front + 0.14 * here)
+      const set = r() < (full ? 0.27 : 0.24) ? petals.white : petals.orange
       ;(flowering ? heads : leafy).push({
         x,
         y: 0.04,
