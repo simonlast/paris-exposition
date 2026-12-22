@@ -21,6 +21,24 @@
 
 **Next:** A Clichy display stands right against the camera. The move of the displays in release 9 may clear it. Draw it again first.
 
+## A45591S
+
+**Lambert garden · Towards the south** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45591S.webp" width="300" alt="Photograph A45591S"> |  |
+| Outline score |  |
+
+**release 12, first look: 3 of 4 off**
+
+1. Both statues are smooth figures with crossed arms. The photograph has two standing women in draped cloth, sharply carved, each on a stepped plinth.
+2. The side of Goldscheider is a bare wall. The photograph has a long glazed lean-to roof, an eight-sided porch with a white frame and small statues along the wall.
+3. A cast-iron lamp with three globes stands by the lawn. The photograph has a single slim post with one lantern.
+4. A straight bed of red flowers runs across the lawn. The photograph has an open lawn with one curving bed of yellow and orange flowers along the statues.
+
+**Next:** Replace the two statues with the draped women of the photograph and give Goldscheider its glazed lean-to and arched porch.
+
 ## A45593S
 
 **Pavillon du Gant · Lambert garden** · matters 5 of 5

@@ -167,13 +167,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45591S",
-   "score": 83,
-   "guess": "x -18, z 150, looking south (yaw 177). Fair: Goldscheider ahead, far south-east wine tower over the urns, shafts at right",
-   "why": "Lambert's western garden looking south. Goldscheider looks smaller here than our plan makes it",
-   "owner": "Gardens by the bridge"
-  },
-  {
    "id": "A47976",
    "score": 82,
    "guess": "x -56, z 262, looking east (yaw 86). Fair: diamond pavilion at the right edge, La Maîtrise at left, urns end on",
@@ -202,16 +195,9 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A45504S",
-   "score": 80,
-   "guess": "x -11, z 455, looking north (yaw 353). Good: Sue et Mare dome, Lyon lantern and north-west tower in line",
-   "why": "The avenue from its south end. The lineup of dome, lantern and tower tests three positions at once",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47981S",
    "score": 80,
-   "guess": "x -38, z 296, looking east (yaw 78). Fair: east wine tower at right, Sèvres at left, Janniot group close at right",
+   "guess": "x -35.27, z 305.18, eye 0.81, yaw 70.42, pitch -1.43, roll -0.50, fov 32.52, shift 0.235 (0.4% on the tower, 0.6% with basin and urns at their places on the air photograph). A hedge of our Collectionneur garden stands around the camera, and our basin and statue group are misplaced. Open it when both are corrected",
    "why": "Across the avenue to the wine tower, with the basin and the No. 38 dome",
    "owner": "South esplanade"
   },
@@ -230,16 +216,9 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A45488",
-   "score": 79,
-   "guess": "x -37, z 352, looking south (yaw 188). Good: foreign gallery at right, Lyon back wall at left, tower and Invalides dome",
-   "why": "The lane behind Lyon, looking the other way from A45489",
-   "owner": "South esplanade"
-  },
-  {
    "id": "pc-primavera",
    "score": 79,
-   "guess": "x -20, z 90, looking south-west (yaw 222). Fair: square on to the two planted pillars",
+   "guess": "x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene",
    "why": "Primavera entrance head on and its other side wall. Our located view shows it only from the side",
    "owner": "Gardens by the bridge"
   },
