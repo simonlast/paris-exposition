@@ -11,7 +11,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Balustrade before the brick pavilion | z 251.3, x -65.5 to -58.9 |
 | Lamp at the Studium Louvre's door | -16.25, 221.3 |
 | Concrete post north of the lawn | -41, 255.6 |
-| Goldscheider (41) | -19.85, 206.3, front to the avenue. North side and lean-to from A45591S |
+| Goldscheider (41) | -19.85, 206.3, front to the avenue. North side and lean-to from A45591S. Porch pattern, glass door and slates from A47970, in `src/south/goldscheiderPorch.ts` |
 | Copenhagen (43) | Backs on x -52.07, front corners on x -42.33, middles on z 155.75 and 189.41, terrace between them at 1.12 m. Two plates solved together to 2 pixels. All in `copenhagenSites.ts` |
 | Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
@@ -75,7 +75,8 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall. In A45501S it stands at a bearing of 60 degrees from (-10.8, 304.4): octagonal, with a ribbed white dome, a door toward the avenue and a glazed corner.
 - Sèvres: the rooms are still closed (A47071, A47072). The tiled relief on the cut corner of the east hall (A45583S) and the blue globes behind the far arches (A45520S) are not built. The porch doors are inferred.
 - Copenhagen: the robed statue and the king's bust follow outlines only, the plates are too coarse for faces. The name on the north pavilion, its goods and the way from the terrace to the shops are inferred. What grows in the beds before them is a guess.
-- Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.
+- Goldscheider's front windows (`goldscheiderWindow.ts`): the two domed lamps and the round jar follow A47970. The pale figure beside them, about 73 cm high with one arm raised, cannot be identified and is too coarse to copy. Céline Lepage's _Femme de Marrakech_ stands in its place. It was published by Goldscheider and shown at the fair, but no source says in which window. The dark shapes at both ends of the left window are left out, and the room behind is inferred.
+- Roofs of plots 1 to 19 against the air views.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.

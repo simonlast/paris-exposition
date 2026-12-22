@@ -38,11 +38,11 @@ export async function pack(result) {
   const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js')
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready])
   const parts = []
-  const arrays = result.pack.arrays.map(({ array, size, normalized }) => {
+  const arrays = result.pack.arrays.map(({ array, size, normalized, half }) => {
     const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength)
     const own = size * array.BYTES_PER_ELEMENT
     const count = array.length / size
-    const a = { type: array.constructor.name, size, normalized, count, wide: own, way: 'plain' }
+    const a = { type: array.constructor.name, size, normalized, half, count, wide: own, way: 'plain' }
     let packed = bytes
     if (size === 1 && /^Uint(16|32)/.test(a.type)) {
       a.way = 'corners'

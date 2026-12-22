@@ -185,6 +185,39 @@ function groups(pieces: Piece[], place: Uint32Array): number[][] {
   return found
 }
 
+// Places on the rim of a sheet with a front and a back. Both lie in one plane, so
+// moving the rim along it looks free of error, though the sheet would fray.
+function rims(index: Uint32Array, p: Float32Array, place: Uint32Array) {
+  const found = new Uint8Array(place.length)
+  const span = place.length
+  const faces = new Map<number, number[][]>()
+  for (let t = 0; t < index.length; t += 3) {
+    const [a, b, c] = [3 * index[t], 3 * index[t + 1], 3 * index[t + 2]]
+    const [ux, uy, uz] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]]
+    const [vx, vy, vz] = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]]
+    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+    const long = Math.hypot(...n)
+    if (!long) continue
+    for (let k = 0; k < 3; k++) n[k] /= long
+    for (let k = 0; k < 3; k++) {
+      const [v, w] = [place[index[t + k]], place[index[t + ((k + 1) % 3)]]]
+      const e = Math.min(v, w) * span + Math.max(v, w)
+      const others = faces.get(e)
+      if (!others) {
+        faces.set(e, [n])
+        continue
+      }
+      others.push(n)
+    }
+  }
+  const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  for (const [e, all] of faces) {
+    if (all.length !== 2 || dot(all[0], all[1]) > -0.9) continue
+    found[e % span] = found[Math.floor(e / span)] = 1
+  }
+  return found
+}
+
 /**
  * Pieces and simpler steps of a shape. `extra` holds `size` further numbers a
  * vertex, such as normal and colour. `weights` says what a change of one is
@@ -199,6 +232,7 @@ export function clusters(
   shades: number[] = weights.map(() => 0),
 ): Clusters {
   const place = MeshoptSimplifier.generatePositionRemap(position, 3)
+  const rim = rims(index, position, place)
   const steps: Step[] = []
   let level: Piece[] = split(index, position, place).map((index) => ({
     index,
@@ -220,7 +254,7 @@ export function clusters(
         }
     })
     const held = new Uint8Array(owner.length)
-    for (let v = 0; v < held.length; v++) held[v] = owner[place[v]] === -2 ? 1 : 0
+    for (let v = 0; v < held.length; v++) held[v] = owner[place[v]] === -2 || rim[place[v]] ? 1 : 0
     const above: Piece[] = []
     const kept: Piece[] = []
     for (const group of joined) {

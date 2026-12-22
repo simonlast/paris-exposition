@@ -19,6 +19,8 @@ The scene shows the work itself, copied from period photographs. Nothing is redr
 11. Leave a gap where no plate shows the wall, or cover it with what stood there. Continue plain borders only.
 12. Look at it in place. Shade can hide a good copy, as it did at Monaco.
 
+Stained glass is photographed from a dark room with the day behind it, so the plate is already the light that comes through. `tools/vitrail.py` squares up two exposures, averages them, and takes the veil off so that the lead is black. Draw it as light, not as paint: unlit, with the iron bars as real bars in front. The colours it throws are traced through the same picture (see [Pavillon du Vitrail](../docs/places/vitrail.md)).
+
 Two-tone cut plaster has its own route, `tools/sgraffiti.py`: scale each point between its pale and dark coat, find the crisp two-tone drawing that blurs into the photograph, and cut it 3 mm deep. Tracing the grey edge of a line instead makes it fat.
 
 ## Test pieces
