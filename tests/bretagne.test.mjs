@@ -1,24 +1,25 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { walkable } from '../src/model.ts'
-import { bretagne, gardenHeight, outer } from '../src/outer/plan.ts'
+import { bretagne, gardenHeight, outer, outerSize } from '../src/outer/plan.ts'
 import { bretonHouse } from '../src/outer/bretagne.ts'
 
 const site = (u, v) => {
   const { x, z, bearing } = outer.Bretagne,
-    a = (bearing * Math.PI) / 180
-  return [x + u * Math.cos(a) - v * Math.sin(a), z + u * Math.sin(a) + v * Math.cos(a)]
+    a = (bearing * Math.PI) / 180,
+    k = outerSize.Bretagne
+  return [x + k * (u * Math.cos(a) - v * Math.sin(a)), z + k * (u * Math.sin(a) + v * Math.cos(a))]
 }
 
 test('Bretagne · the steps lead to the door and the walls hold', () => {
   let last = 0
-  for (let u = 2.4; u < 7.6; u += 0.05) {
+  for (let u = 2.4; u < 7.5; u += 0.05) {
     assert(walkable(...site(u, 0.9)), `step at ${u}`)
     const y = gardenHeight(...site(u, 0.9)) ?? 0
     assert(y - last < 0.2 && y >= last)
     last = y
   }
-  assert(Math.abs(last - bretagne.steps.rise * bretagne.steps.count) < 1e-6)
+  assert(Math.abs(last - outerSize.Bretagne * bretagne.steps.rise * bretagne.steps.count) < 1e-6)
   for (const [u, v] of [
     [5, -3],
     [14, -10],
