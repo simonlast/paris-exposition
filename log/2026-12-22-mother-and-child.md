@@ -11,12 +11,14 @@
 
 - Hands and feet built finger by finger and toe by toe from capsules (`lambert/hand.py`, `lambert/feet.py`). The first fresh critic failed the shaped hands as lumps.
 - Laying the mesh's outline over the 1937 photograph. Her head was too high and narrow, her shoulders too high, and the child's head faced the wrong way. Moving those did more than any surface work.
+- The child's head as a form of its own (`lambert/headturn.py`): cut free, turned to match the ear and outline in the 1937 photograph, his face lifted to look up at her, then joined again on true distances.
 - Folds drawn as strokes on the photograph and pressed into the form (`lambert/planes.py`).
 
 ## Did not work
 - Redrawing her whole body as plaster with the image model: a shop mannequin.
 - Bending a mesh to the garden plate's outline: right from the front, ruined from the side.
 - Soft joins on distances kept for only five cells: a ledge across the chest.
+- Easing the child's jaw into his chest over a long distance: it wiped away his nose and mouth, and showed only from the far side. Commit 834b8f3d has that fault; do not use it.
 
 ## Open
 - Four fresh critics have failed it, each on a version that was then repaired. The fourth passed 2 of 24 views and answered: "The pose is Guénot's; the modelling is a generic body." After it the child's head was turned, resized and given short hair, a shoulder seam and a step at the waist were eased, and her hair was made less even. No critic has seen that.

@@ -1,14 +1,14 @@
 """His head as in the 1937 photograph: turned so that the ear is well inside the outline, tipped down to the right, and rounder."""
 import numpy as np
 from scipy import ndimage as nd
-C=np.array([-.040,-.067,.137]);SC=1.07;YAW,ROLL,SY,DROP=-40.,19.,.93,np.array([-.0085,-.0190,-.0040])
+C=np.array([-.040,-.067,.137]);SC=1.05;PITCH=31.;YAW,ROLL,SY,DROP=-40.,19.,.93,np.array([-.0085,-.0170,-.0040])
 EY=np.array([-.606,0,.795]);EX=np.array([.795,.02,.606]);EX=EX/np.linalg.norm(EX)
 S=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1))
 def rot(ax,a):
     ax=np.array(ax,float);ax/=np.linalg.norm(ax);a=np.radians(a);k=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);return np.eye(3)+np.sin(a)*k+(1-np.cos(a))*k@k
 def matrix(o):
     v=o-C;v[1]=0;v/=np.linalg.norm(v)                      # toward the camera
-    return rot(v,-ROLL)@rot([0,1,0],YAW)@np.diag([SC,SC*SY,SC])
+    return rot(v,-ROLL)@rot([0,1,0],YAW)@rot(EX,PITCH)@np.diag([SC,SC*SY,SC])
 def far(F):                                                # distances kept to five cells, carried on outward and inward
     e=nd.distance_transform_edt(F>0)-nd.distance_transform_edt(F<=0);e=np.where(e>0,e-.5,e+.5);t=np.clip((np.abs(F)-3)/1.5,0,1);return F*(1-t)+e*t
 SKULL=np.array([-0.04008, -0.06624, 0.135, 0.04919, 0.06, 0.05077])
@@ -20,6 +20,8 @@ def alone(P,h,ears,lift=.00795):
     for e in ears:
         w=S((.021-np.linalg.norm(G-e,axis=-1))/.008).astype('f4')
         for _ in range(14):U=U*(1-w)+nd.gaussian_filter(U,.0048/kh)*w
+    f=-(d@EY);x=np.abs(d@EX);w=(S((x-.024)/.016)*S((f+.022)/.020)*S((.040-f)/.016)*S((d[...,1]+.034)/.018)*S((.046-d[...,1])/.034)).astype('f4')   # the painted cap line at his temples
+    for _ in range(6):U=U*(1-w)+nd.gaussian_filter(U,.0028/kh)*w
     w=S((d@EY+.006)/.020).astype('f4')
     for _ in range(5):U=U*(1-w)+nd.gaussian_filter(U,.0045/kh)*w
     return nd.map_coordinates(U,np.moveaxis((P-lo)/kh,-1,0),order=1,mode='nearest')
