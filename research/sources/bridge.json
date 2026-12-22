@@ -69,6 +69,16 @@
    "lamps-bridge"
   ]
  },
+ "A45420S": {
+  "supports": [
+   "montagnes-russes",
+   "56"
+  ],
+  "shows": "Poiret's carousel with its lettered band, the park's sign and the coaster station, beyond the three barges.",
+  "files": [
+   "paintings/carrousel.webp"
+  ]
+ },
  "A45530": {
   "supports": [
    "61"
@@ -119,6 +129,12 @@
    "sculpture/acropole-normal.webp",
    "sculpture/acropole-shade.webp"
   ]
+ },
+ "A48036S": {
+  "supports": [
+   "montagnes-russes"
+  ],
+  "shows": "The false rock and the long white front of the amusement park, past the Pont des Invalides."
  },
  "A73765X": {
   "supports": [
