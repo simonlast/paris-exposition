@@ -99,7 +99,7 @@ test('Forms are light, the right size and stand on the ground', () => {
     [foldedChair(), 0.871, 5000],
     [ironChair(false), 0.865, 18000],
     [ironChair(true), 0.92, 20000],
-    [signpost(), 4.15, 6000],
+    [signpost(), 4.32, 6000],
     [crate(), 1.01, 200],
     [tub(), 0.36, 200],
     [trough(), 1, 120],

@@ -89,30 +89,63 @@ const druggetField = () =>
       mark,
     ]
   })
-// Coarse gravel thrown on with a trowel, as on the Alsatian house. One repeat is
-// 77 cm, the lumps are one to two centimetres across.
+// Lime mortar with gravel in it, thrown at the wall and left. One repeat is 90 cm. Clots
+// of three sizes lie over one another, thick in some places and thin in others, and
+// their edges are torn. Between them shows the sandy coat below.
 const pebbles = () =>
   field(512, (u, v) => {
-    const n = 44
-    const x = (u + 0.012 * noise(u, v, 30, 30, 6)) * n,
-      y = (v + 0.012 * noise(u, v, 30, 30, 7)) * n
-    const [i, j] = [Math.floor(x), Math.floor(y)]
+    const tear = 0.016 * (noise(u, v, 61, 61, 6) - 0.5) + 0.007 * (noise(u, v, 149, 149, 5) - 0.5)
+    const rip = 0.016 * (noise(u, v, 61, 61, 7) - 0.5) + 0.007 * (noise(u, v, 149, 149, 4) - 0.5)
+    const cover = noise(u, v, 7, 7, 11)
     let height = 0,
       tint = 0.5
-    for (let b = -1; b <= 1; b++)
-      for (let a = -1; a <= 1; a++) {
-        const [p, q] = [(i + a + n) % n, (j + b + n) % n]
-        const r = 0.3 + 0.55 * hash(p, q + 700)
-        const d = Math.hypot(x - i - a - hash(p, q + 500), y - j - b - hash(p, q + 600)) / r
-        const h = Math.sqrt(Math.max(0, 1 - d * d)) * (0.5 + 0.5 * hash(p, q + 800))
-        if (h > height) [height, tint] = [h, hash(p, q + 900)]
-      }
-    const sand = noise(u, v, 170, 170, 8)
-    const broad = noise(u, v, 5, 5, 9) - 0.5
-    return [
-      0.3 + 0.36 * height + 0.12 * (tint - 0.5) + 0.12 * sand + 0.1 * broad,
-      0.12 + 0.72 * height + 0.12 * sand,
-    ]
+    for (const [n, share, tall, salt] of clots) {
+      const x = (u + tear) * n,
+        y = (v + rip) * n
+      const [i, j] = [Math.floor(x), Math.floor(y)]
+      for (let b = -1; b <= 1; b++)
+        for (let a = -1; a <= 1; a++) {
+          const p = ((i + a + n) % n) + salt,
+            q = (j + b + n) % n
+          if (hash(p, q + 300) > share * (0.5 + cover)) continue
+          const r = 0.34 + 0.6 * hash(p, q + 700) ** 2
+          const turn = 3.14 * hash(p, q + 400),
+            [c, s] = [Math.cos(turn), Math.sin(turn)]
+          const dx = x - i - a - hash(p, q + 500),
+            dy = y - j - b - hash(p, q + 600)
+          const d = Math.hypot(dx * c + dy * s, (dy * c - dx * s) * 1.5) / r
+          if (d > 1) continue
+          const h = tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
+          if (h > height) [height, tint] = [h, hash(p, q + 900)]
+        }
+    }
+    const sand = noise(u, v, 210, 210, 8),
+      crust = noise(u, v, 88, 88, 3)
+    const relief = 0.14 + 0.6 * height + 0.13 * sand + 0.17 * crust
+    return [0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5), relief]
+  })
+// Cells in one repeat, share of them that are filled, height, and the start of the dice.
+const clots = [
+  [23, 0.4, 1, 0],
+  [47, 0.55, 0.62, 3000],
+  [96, 0.6, 0.36, 7000],
+] as const
+// Mud render thrown on and dragged with a trowel: short ragged ridges a few
+// centimetres long. One repeat covers 1.7 m. Mean height .245, as the lime scan.
+const daub = () =>
+  field(512, (u, v) => {
+    const a = u + 0.03 * (noise(u, v, 9, 9, 7) - 0.5),
+      b = v + 0.03 * (noise(u, v, 8, 10, 8) - 0.5)
+    const ridge = (nx: number, ny: number, salt: number) => {
+      const n = 1 - Math.abs(2 * noise(a + 1, b + 1, nx, ny, salt) - 1)
+      return n * n
+    }
+    const swell = noise(a + 1, b + 1, 15, 17, 9),
+      coarse = noise(a + 1, b + 1, 38, 41, 12),
+      drag = ridge(46, 52, 10),
+      grit = noise(u, v, 150, 150, 11)
+    const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
+    return [h, 0.245 + 0.6 * (h - 0.42)]
   })
 // Diamond leading, in blue.
 function leading() {
@@ -166,6 +199,18 @@ const shades = `
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  // Thrown mortar dries in patches, washes out below the eaves and takes up
+  // earth at the foot of the wall.
+  if(finish==8){
+    float coat=mix(texture2D(map,vMapUv).r,texture2D(map,vMapUv.yx*.43+.31).r,.3);
+    float damp=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y)*.21).r;
+    float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
+    float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
+    diffuseColor.rgb*=tone.x+tone.y*coat;
+    float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
+    diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
+  }
   // A season of shoes: long marks the way people walk, and dust between them.
   if(finish==7){
     float tread=texture2D(map,vMapUv*vec2(.29,.041)).b*.6+texture2D(map,vMapUv*vec2(.11,.023)+.3).b*.4;
@@ -252,14 +297,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget'
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget' | 'thrown'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget']
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget', 'thrown']
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -308,7 +353,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
-            if(finish==2||finish==7) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
+            if(finish==2||finish==7||finish==8||(finish==1&&relief>0.)) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
             if(finish==6){
               // Turn the slope from the board's axes into the view, using how
               // both change across the screen.
@@ -330,9 +375,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   // Lime finish shared with the street, sampled in metres. The scan averages
   // .245 in linear light, so subtract it before applying the local paint.
-  const render = (scale: number, mottling: number, strength: number, roughness: number) => {
+  const render = (scale: number, mottling: number, strength: number, roughness: number, rough = {}) => {
     const m = finish(
-      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0] },
+      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0], ...rough },
       { normalScale: new T.Vector2(strength, strength), roughness },
     )
     m.color.setScalar(0.8)
@@ -340,9 +385,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
   const roughcast = finish(
-    { kind: 'toned', map: pebbles(), scale: [1.3, 1.3], tone: [0.62, 0.62], relief: 1.7 },
+    { kind: 'thrown', map: pebbles(), scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
   )
+  // Coarse mud render, trowelled on by hand.
+  const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -411,6 +458,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   return packed({
     plaster,
     roughcast,
+    mud,
     stone,
     wood,
     oak,

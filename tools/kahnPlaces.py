@@ -133,7 +133,7 @@ rules = [
     (r'Saint-Pons|St Pons', ['pavilion-saint-pons']),
     (r'Quotidien', ['pavilion-quotidien']),
     (r'Home du Jour', ['pavilion-home']),
-    (r'Berry', ['pavilion-berry']),
+    (r'Berry', ['71']),
     (r'Renaissance de l.art', ['pavilion-renaissance']),
     (r'Asturienne', ['pavilion-asturienne']),
     (r'Commissariat général', ['pavilion-commissariat']),

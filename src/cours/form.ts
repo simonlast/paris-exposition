@@ -9,6 +9,7 @@ export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
   | 'roughcast'
+  | 'mud'
   | 'stone'
   | 'wood'
   | 'oak'
@@ -336,8 +337,11 @@ export class Form {
         const [s, c, m] = ring(i),
           [S, C, M] = ring(i + 1)
         const p = (sn: number, cs: number, h: number, rr: number): XYZ => [x + rr * sn, h, z + rr * cs]
-        const normal = (sn: number, cs: number, e: number, f: number) =>
-          new T.Vector3(sn * e, -f, cs * e).normalize()
+        // Flutes drawn finely enough also turn their normals.
+        const normal = (sn: number, cs: number, e: number, f: number) => {
+          const lean = sides >= 4 * lobes && lobes ? wave * lobes * Math.sin(Math.atan2(sn, cs) * lobes) : 0
+          return new T.Vector3((sn + cs * lean) * e, -f, (cs - sn * lean) * e).normalize()
+        }
         const a = p(s, c, y, r * m),
           b = p(S, C, y, r * M),
           d = p(S, C, Y, R * M),

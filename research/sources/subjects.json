@@ -206,7 +206,9 @@
  "statue-goujon": {
   "name": "Hommage à Jean Goujon · Janniot",
   "kind": "statue",
-  "place": "19"
+  "place": "19",
+  "documented": "The whole group, scanned from the original limestone in Lisbon, with faces, hair, antelope and bird in hand from close-up photographs. Size and place from the 1925 plate.",
+  "guessed": "The rings of the horns between the photographs, and how strongly hair and lips were tinted in 1925."
  },
  "statue-bernard": {
   "name": "Figure by Joseph Bernard",
@@ -330,10 +332,6 @@
  },
  "pavilion-home": {
   "name": "Home du Jour",
-  "kind": "pavilion"
- },
- "pavilion-berry": {
-  "name": "Berry-Nivernais",
   "kind": "pavilion"
  },
  "pavilion-renaissance": {

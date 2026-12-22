@@ -18,6 +18,9 @@ function row(a: [number, number], b: [number, number], n: number, facing: number
 }
 
 export const seats: Seat[] = [
+  // A45514. Two by the kerb of Vacherot's garden.
+  [-23.42, 333.7, 237, 'folded'],
+  [-23.95, 333.2, 228, 'folded'],
   // A45626S. Along the shrubs before the Halte-relais.
   [-151.2, -150.16, 252],
   [-150.6, -149.75, 262],
@@ -31,8 +34,8 @@ export const seats: Seat[] = [
   [-156.5, -213.9, 336],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
-  [12.2, 151.3, 196],
-  [13.75, 148.1, 212],
+  [11.6, 151.95, 196],
+  [12.35, 151.75, 212],
   [14.06, 147.96, 108],
   [12.63, 155.66, 214],
   [13.32, 156.27, 128],
@@ -43,8 +46,8 @@ export const seats: Seat[] = [
   [25.47, 155.65, 302],
   [33.38, 148.3, 210],
   [33.98, 147.9, 150],
-  // A47967S. On the edge of the footway beyond the bed at the porch.
-  ...row([10.95, 151], [11.05, 151.8], 2, 262),
+  // A47967S. Three on the edge of the footway before the small lawn.
+  ...row([9.78, 150.05], [10.02, 150.95], 3, 262),
   // A45593S has a June row along the kerb of the lawn. A47096S, from
   // September, shows the walk clear. We follow September, so its slabs show.
   // A46194S. Left about on the paving north of the western garden.
@@ -222,7 +225,7 @@ export const benches = [
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in
 // pale blue cases about 45 cm square and clipped yews in smaller ones.
-export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped'; top: number }
+export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped' | 'fir'; top: number }
 export const crates: Crate[] = [
   { x: 9.75, z: 129.5, size: 0.56, plant: 'conifer', top: 3.5 },
   { x: 9.75, z: 132.44, size: 0.58, plant: 'conifer', top: 3.85 },
@@ -231,8 +234,9 @@ export const crates: Crate[] = [
   { x: 9.6, z: 138.15, size: 0.46, plant: 'clipped', top: 1.44 },
   { x: 9.5, z: 142.5, size: 0.46, plant: 'clipped', top: 1.38 },
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
-  // East of the porch in A47096S and A45593S. The western one is rooted in its bed.
-  { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
+  // Right of the porch in A47096S and A45593S, thin and feathery. Its pair stands
+  // on the small lawn, see `cornerBed` in lambert.ts.
+  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.1 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the
@@ -248,8 +252,14 @@ export const standards = [
   { x: -27.16, z: -133.52, top: 2.3, width: 0.68, seat: 0.75 },
 ]
 
-// A47096S, A45570 and A47977S see one signpost beside the last trellis panel.
-export const signposts = [{ x: 33.05, z: 147.3, facing: 212 }]
+// Concrete posts with two bell lamps, the kind before Italy. This one stands on
+// the forecourt of plot 44, where its lines in A47096S and A47967S cross.
+export const bellLamps = [{ x: 47.65, z: 140.07, turn: 30 }]
+
+// On the lawn before the last trellis panel, in A47096S, A45570 and A47977S. The
+// aerial of 24 May 1925 shows a pale dot there. The slope of the boards in A47096S
+// and their narrow edges in the other two give the bearing.
+export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 
 // A45525. White timber stand beyond the Italian pavilion, seen across the
 // avenue. A45534 looks past Britain at a darker one under the chestnuts.
@@ -262,7 +272,7 @@ export const kiosks = [
 export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
-export const chests = [{ x: -63.72, z: 344.1, facing: 196 }]
+export const chests = [{ x: -63.35, z: 344.08, facing: 205 }]
 
 // Shared with the walk, so nobody passes through a chair or a crate.
 const cell = 4
@@ -281,6 +291,7 @@ for (const [x, z] of seats) solid(x, z, 0.36)
 for (const { x, z, size } of crates) solid(x, z, size / 2 + 0.12)
 for (const { x, z } of standards) solid(x, z, 0.36)
 for (const { x, z } of signposts) solid(x, z, 0.5)
+for (const { x, z } of bellLamps) solid(x, z, 0.35)
 for (const { x, z } of [...boards, ...chests]) solid(x, z, 0.45)
 for (const { x, z } of tables) solid(x, z, 0.4)
 for (const { x, z, facing } of benches)

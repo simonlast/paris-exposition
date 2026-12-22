@@ -28,7 +28,8 @@ import {
 } from 'three'
 import { box, beam, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
-import { band, post } from './maitriseGoods.ts'
+import { dice } from './southKit.ts'
+import { post } from './maitriseGoods.ts'
 import { walk } from './galerie/layout.ts'
 
 const stone = 0xcdc3af,
@@ -132,6 +133,32 @@ function bowedFlight() {
       },
       left,
       0,
+      south,
+      1,
+      1,
+      1,
+      0xe2dac9,
+    )
+    // A rounded nosing whose shadow draws each step. A47095.
+    relief(
+      'maitrise-nosing-' + i,
+      () => {
+        const n = 20
+        const edge = (d: number) =>
+          Array.from({ length: n + 1 }, (_, k) => {
+            const x = left + ((right - left) * k) / n
+            return new Vector2(x - left, -(bowed(x) + d))
+          })
+        return new ExtrudeGeometry(new Shape([...edge(out - 0.12), ...edge(out + 0.035).reverse()]), {
+          depth: 0.032,
+          bevelEnabled: true,
+          bevelSize: 0.008,
+          bevelThickness: 0.008,
+          bevelSegments: 2,
+        }).rotateX(-Math.PI / 2)
+      },
+      left,
+      ((i + 1) * height) / count - 0.038,
       south,
       1,
       1,
@@ -303,10 +330,47 @@ function planter(x: number, z: number, bearing: number) {
       box(0, 0, (s * (w - 0.1)) / 2, w - 0.2, h, 0.1, white)
     }
     box(0, 0, 0, w - 0.2, h - 0.08, w - 0.2, 0x3a2f20)
-    band(0, h - 0.1, 0.06, w - 0.24, w - 0.36, 0.42)
+    // Loose plants, not a clipped hedge. A47095 and A47206S.
+    const tufts: Seedling[] = []
+    for (let i = 0; i < 25; i++) {
+      const u = ((i % 5) - 2) * 0.2 + 0.05 * Math.sin(i * 5.1),
+        v = (Math.floor(i / 5) - 2) * 0.2 + 0.05 * Math.sin(i * 7.7)
+      tufts.push({ x: u, y: h - 0.1, z: v, size: 0.34, height: 0.28 + 0.08 * Math.sin(i * 3.3), turn: i * 2.4, colour: 0xd4e4c4 })
+    }
+    grow('thicket', tufts)
   })
 }
 const white = 0xf0ece2
+// The two loose dark spires against the south wall. Boughs stand out in uneven
+// tiers with the wall showing between them, and the tip leans. A47095.
+function fir(x: number, z: number, r: number, h: number, y: number, seed: number) {
+  const roll = dice(4709 + seed)
+  drum(x, y, z, 0.035, h * 0.9, 0x4a3b2c, 6, 0.3)
+  const tufts: Seedling[] = []
+  for (let up = 0.18, k = 0; up < h; k++) {
+    const t = up / h
+    const reach = r * (1 - t) ** 0.75 * (0.72 + 0.5 * roll()) + 0.05
+    const a = k * 2.4 + 0.5 * roll()
+    const lean = 0.06 * h * t * t
+    for (let d = 0.12; d <= reach + 0.06; d += 0.13) {
+      const e = d / (reach + 0.06)
+      tufts.push({
+        x: x + d * Math.cos(a) + lean,
+        y: y + up + 0.3 * d - 0.22 * d * e + 0.03 * roll(),
+        z: z + d * Math.sin(a),
+        size: 0.62 + 0.28 * roll(),
+        height: 0.85 + 0.35 * roll(),
+        turn: 6.3 * roll(),
+        tilt: new Vector3(0.85 * Math.cos(a), 0.75, 0.85 * Math.sin(a)).normalize(),
+        shade: 0.75 * (1 - e),
+        colour: roll() < 0.3 ? 0xc3d2b4 : 0xa9bfa4,
+      })
+    }
+    up += (0.05 + 0.04 * roll()) * (1 + 0.6 * t)
+  }
+  for (let i = 0; i < 4; i++) tufts.push({ x: x + 0.06 * h, y: y + h - 0.32 + 0.09 * i, z, size: 0.4, height: 1.1, turn: i * 2 })
+  grow('yew', tufts)
+}
 function planting() {
   // Pair of upright trees, then lower dense forms around the centre
   // light. The names of the plants in this particular bed are uncertain.
@@ -357,6 +421,7 @@ function planting() {
     const y = (z > wall ? 0.114 : level(x)) - 0.01,
       h = tip - y
     if (i === 2) bush(x, z, 0.8, h, y)
+    else if (z > wall) fir(x, z, 0.3 + 0.1 * h, h, y, i)
     else conifer(x, z, 0.26 + 0.11 * h, h, y)
   }
   // Loose shrubs of every height fill in beneath.
@@ -370,8 +435,17 @@ function planting() {
     [44.4, 239.7, 0.55, 1.3],
     [43.35, 241.2, 0.4, 0.95],
     [44.35, 240.9, 0.45, 1.05],
-  ])
-    bush(x, z, r, h, 0.08)
+  ]) {
+    // Dark and close, touching their neighbours, in the plate.
+    const clump: Seedling[] = []
+    for (let i = 0; i < 4; i++) {
+      const a = i * 2.4 + 5 * x,
+        q = i ? 0.55 * r : 0,
+        tall = h * (i ? 0.72 + 0.08 * i : 1.05)
+      clump.push({ x: x + q * Math.cos(a), y: 0.08, z: z + q * Math.sin(a) * 0.7, size: r / 0.62, height: tall / 1.3, turn: a, colour: 0xb4cbaa })
+    }
+    grow('thicket', clump)
+  }
   for (let i = 0; i < 9; i++) {
     const x = 38.5 + i * 0.7
     bush(x, 217.75 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
@@ -489,17 +563,25 @@ function shrubbery() {
   apron('maitrise-front-plot', line, 0.025)
   const plants: Seedling[] = []
   let k = 0
-  for (let px = x - w / 2; px < x + w / 2; px += 0.52)
-    for (let pz = z - d / 2; pz < z + d / 2; pz += 0.5) {
+  for (let px = x - w / 2; px < x + w / 2; px += 0.46)
+    for (let pz = z - d / 2; pz < z + d / 2; pz += 0.46) {
       k++
       const jx = px + 0.24 * Math.sin(k * 12.9),
         jz = pz + 0.24 * Math.sin(k * 7.7 + 2)
-      if (!inFrontPlot(jx, jz, -0.45) || jz > z + d / 2 - 1.75) continue
-      const near = inFrontPlot(jx, jz, -1.0) && jz < z + d / 2 - 2.3
-      const h = (near ? 1.22 : 0.98) + 0.2 * Math.sin(k * 3.1) + 0.1 * Math.sin(jx * 1.9)
-      plants.push({ x: jx, y: 0.03, z: jz, size: 0.98 * h, height: h, turn: k * 2.4 })
+      if (!inFrontPlot(jx, jz, -0.45) || jz > z + d / 2 - 1.35) continue
+      const near = inFrontPlot(jx, jz, -1.0) && jz < z + d / 2 - 1.9
+      const h = (near ? 1.4 : 1.12) + 0.2 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
+      plants.push({
+        x: jx,
+        y: 0.03,
+        z: jz,
+        size: 0.92 + 0.14 * Math.sin(k * 5.3),
+        height: h / 1.3,
+        turn: k * 2.4,
+        colour: [0xe2ecd2, 0xe6e0c8, 0xcfdcc4][k % 3],
+      })
     }
-  grow('privet', plants)
+  grow('thicket', plants)
 }
 // Called in the same frame as the pavilion. The terrace coordinates
 // retain the measured separation from gallery 50 in the district grid.

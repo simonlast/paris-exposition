@@ -1,55 +1,57 @@
 # Rooms and doors
 
-Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 12, 22 December 2026.
+Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 15.2, 22 December 2026.
 
 That a room was open to the public is inferred for most of them, from its use as an exhibition hall. Correct a line when a source says otherwise.
 
 ## South esplanade
 
-| Plot | Building                             | Room                                                | Photographs               | Now                                                            |
-| ---- | ------------------------------------ | --------------------------------------------------- | ------------------------- | -------------------------------------------------------------- |
-| 1    | Cour des Métiers                     | Court and covered walks                             | CNAM-II-43, A46166S       | Court and walks can be walked. The vestibule has to be checked |
-| 6    | Wine towers                          | Sculpture court under the tower, open to all        | A45415, A46163S           | Closed                                                         |
-| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Closed                                                         |
-| 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Closed inside                                                  |
-| 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                         |
-| 14   | Nancy                                | Hall                                                | CNAM-II-58                | Closed                                                         |
-| 15   | Lyon et Saint-Étienne                | Round hall under the lantern                        | pc-lyon-inside            | Closed                                                         |
-| 19   | Hôtel du Collectionneur              | Grand salon, study, boudoir                         | A46734S, A47061S, A47062S | Closed                                                         |
-| 36   | Diamantaires                         | Show room                                           | A47092S                   | Closed                                                         |
-| 37   | Manufacture de Sèvres                | Salon d'honneur and the court between the two halls | A47071, A47072            | Halls closed                                                   |
+| Plot | Building                             | Room                                                | Photographs               | Now                                                                     |
+| ---- | ------------------------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
+| 1    | Cour des Métiers                     | Court and covered walks                             | CNAM-II-43, A46166S       | Court and walks can be walked. The vestibule at the south end is closed |
+| 6    | Wine towers                          | Sculpture court under the tower, open to all        | A45415, A46163S           | Closed                                                                  |
+| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Closed                                                                  |
+| 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Closed inside                                                           |
+| 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                                  |
+| 14   | Nancy                                | Hall                                                | CNAM-II-58                | Walk in from the garden side                                            |
+| 15   | Lyon et Saint-Étienne                | Round hall under the lantern                        | pc-lyon-inside            | Closed                                                                  |
+| 19   | Hôtel du Collectionneur              | Grand salon, study, boudoir                         | A46734S, A47061S, A47062S | Closed                                                                  |
+| 36   | Diamantaires                         | Show room                                           | A47092S                   | Closed                                                                  |
+| 37   | Manufacture de Sèvres                | Salon d'honneur and the court between the two halls | A47071, A47072            | Halls closed                                                            |
 
 ## Gardens by the bridge
 
 | Plot | Building | Room | Photographs | Now |
 |---|---|---|---|---|
+| 48 | Pomone, Au Bon Marché | Hall with fountain and gallery, then salon, dining room, study and two small rooms behind ropes | Hall photograph (link only), official report IV, plates 30 and 31 | Walk in through the left door of the front |
 | 47 | Primavera | Show rooms | Primavera-371 | Closed |
 | GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
 
 ## Cours-la-Reine
 
-| Plot | Building | Room                                | Photographs                         | Now                                       |
-| ---- | -------- | ----------------------------------- | ----------------------------------- | ----------------------------------------- |
-| 62   | Japon    | Rooms of the house                  | A46325, A46326, A46327S             | Garden can be walked, the house is closed |
-| 66   | Pologne  | Court, salon d'honneur, dining room | A73293, A45684S, A47182S            | Court can be walked, the rooms are closed |
-| 67   | Pays-Bas | Hall                                | A46196, A46197, pc-netherlands-hall | Closed                                    |
-| 75   | Belgique | Dining room and hall                | A47244, pc-belgium-dining           | Closed                                    |
+| Plot | Building | Room                                | Photographs                         | Now                                                                                                   |
+| ---- | -------- | ----------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 62   | Japon    | Rooms of the house                  | A46325, A46326, A46327S             | Garden can be walked, the house is closed                                                             |
+| 66   | Pologne  | Court, salon d'honneur, dining room | A73293, A45684S, A47182S            | Court, hallway and side rooms can be walked. Nobody can stand yet where A73293 and A45684S were taken |
+| 67   | Pays-Bas | Hall                                | A46196, A46197, pc-netherlands-hall | Closed                                                                                                |
+| 75   | Belgique | Dining room and hall                | A47244, pc-belgium-dining           | Closed                                                                                                |
 
 ## Italy and the outer pavilions
 
-| Plot | Building | Room | Photographs | Now |
-|---|---|---|---|---|
-| 76 | Grande-Bretagne | Salon d'honneur, hall of religious art | A47908, A47909 | Hall and gallery can be walked. The hall of religious art is closed |
-| 83 | Italie | Entrance hall | A47910 | Walk in from the avenue |
-| 83 | Italie | Office of the commissioner | A47911 | Closed. Not a public room |
-| 87 | Espagne | Andalusian patio | A45637 | Closed |
-| 106 | Tourisme | Main hall | cca-tourism-hall, salvany-tourism | Can be walked |
-| 118 | L'Art en Alsace | Passage with shops, gallery | A45702S | Passage and gallery can be walked, the hall upstairs is closed |
-| 119 | Maison d'Alsace | Court and ground floor | A45706S, A48012 | Can be walked |
-| 112 | L'Esprit Nouveau | Hanging garden and living room | Search the catalogue | Walk in from the garden |
-| 128 | Maison de Bretagne | Rooms of the house | None found | The steps can be climbed to the open door, the rooms are dark |
-| 124 | Afrique du Nord | Algerian hall | A47660 | Closed |
-| 126 | Indochine | Central hall and upper gallery | A47141, A47144, A47145 | Closed |
+| Plot | Building            | Room                                   | Photographs                       | Now                                                                       |
+| ---- | ------------------- | -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| 71   | Berry-Nivernais     | Rooms of the farm                      | None found                        | A rope hangs across the open door, as in A45629. The rooms are dark       |
+| 76   | Grande-Bretagne     | Salon d'honneur, hall of religious art | A47908, A47909                    | Hall and gallery can be walked. The hall of religious art is closed       |
+| 83   | Italie              | Entrance hall                          | A47910                            | Walk in from the avenue                                                   |
+| 83   | Italie              | Office of the commissioner             | A47911                            | Closed. Not a public room                                                 |
+| 87   | Espagne             | Andalusian patio                       | A45637                            | Closed                                                                    |
+| 106  | Tourisme            | Main hall                              | cca-tourism-hall, salvany-tourism | Can be walked                                                             |
+| 112  | L'Esprit Nouveau    | Hanging garden and living room         | Search the catalogue              | Walk in from the garden                                                   |
+| 118  | L'Art en Alsace     | Passage with shops, gallery            | A45702S                           | Passage and gallery can be walked, the hall upstairs is closed            |
+| 119  | Maison d'Alsace     | Court and ground floor                 | A45706S, A48012                   | Can be walked                                                             |
+| 128  | Maison de Bretagne  | Rooms of the house                     | None found                        | The steps can be climbed to the open door, the rooms are dark             |
+| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Closed                                                                    |
+| 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
 
 ## Shop windows
 

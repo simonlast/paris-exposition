@@ -26,6 +26,9 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
+import { africa } from './albert/africaPlan.ts'
+import { maghreb } from './albert/maghrebPlan.ts'
+import { hall } from './albert/hallPlan.ts'
 import { gatesHit } from './gates/plan.ts'
 import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
@@ -167,8 +170,8 @@ export const forecourt = {
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
-    // Its foot on the pavement in A46137S and 696, which agree to 2 m.
-    { x: -7, z: -205, r: 0.4 },
+    // Its foot on the pavement in A46137S. 696 puts it 2 to 3 m nearer the road.
+    { x: -9.6, z: -202.9, r: 0.4 },
     { x: 12.9, z: -201.1, r: 0.4 },
     { x: -6, z: -232, r: 0.4 },
     { x: 12.9, z: -227, r: 0.4 },
@@ -183,8 +186,8 @@ const forecourtStems = [
   forecourt.cedar,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
-  { x: -10, z: -201.8, r: 0.7 },
-  { x: -11.5, z: -204.3, r: 0.85 },
+  { x: -13.05, z: -199.5, r: 0.7 },
+  { x: -13.6, z: -203.6, r: 0.85 },
   { x: 36.9, z: -209.4, r: 0.4 },
   { x: -24.8, z: -138.9, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
@@ -211,6 +214,10 @@ export const places = plan.map((p) => {
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
+  // Traced from the official plan, see albert/plan.ts.
+  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
+  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return besideVictor(relocate(p))
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -305,6 +312,7 @@ export const belgianSteps = {
   // Clipped hedge along the south side, and the lamp before it.
   hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
   lamp: { x: 20.5, z: 0.68 },
+  lantern: { x: 15, z: -9.2 },
   gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
 const italy = places.find((p) => p.ref === '83')!
@@ -355,6 +363,28 @@ export const pomoneFront = {
   hinge: 2.61,
   jamb: 7.1,
   leaf: 2.2,
+}
+
+// The hall inside, measured from its middle: `right` as one faces the rear
+// wall and `front` towards the doors. Visitors keep to the hall, as the ropes
+// in the photograph did, and come and go by the open door on the left.
+function inPomoneHall(right: number, front: number, pad: number) {
+  // The door is narrow, so shoulders may come close to its frame.
+  const near = Math.min(pad, 0.24)
+  if (front > 6.3) return front < 7.7 && Math.abs(right + 1.54) < 0.47 - near
+  const x = Math.abs(right)
+  if (front < -4.75 + near || x > (front > 4.1 && front < 6.2 ? 4.9 : 4.75) - near) return false
+  if (x - front > 7.5 - 1.42 * near) return false
+  // Fountain with its benches and planters.
+  if (Math.hypot(right, front) < 1.55 + near && Math.max(x, Math.abs(front)) < 1.29 + near) return false
+  // Four showcases, turned by 45 degrees.
+  if (x + Math.abs(front < 0 ? front + 1.77 : front - 2) < 9 && x > 0.8) {
+    const d = Math.abs(x - 1.89) + Math.abs(front < 0 ? front + 1.77 : front - 2)
+    if (d < 0.5 + 1.42 * near) return false
+  }
+  // The two columns, the doors and the feet of the stairs.
+  if (Math.hypot(x - 2.9, front - 5.1) < 0.23 + near) return false
+  return x < 2.75 || front < 5.9 - near
 }
 
 function onFrontStair(r: number, d: number, pad: number) {
@@ -435,9 +465,12 @@ export function groundHeight(x: number, z: number) {
   }
   const u = frontSite.x - x,
     v = frontSite.z - z
+  const front = (u + v) / Math.SQRT2,
+    right = (u - v) / Math.SQRT2
+  if (front < pomoneFront.jamb + 0.4 && inPomoneHall(right, front, 0)) return pomoneFront.landing
   if (u > 0 && v > 0 && u < 14 && v < 14) {
-    const r = (u + v) / Math.SQRT2,
-      d = Math.abs(u - v) / Math.SQRT2
+    const r = front,
+      d = Math.abs(right)
     const { landing, widths, jamb } = pomoneFront
     // The walking plane crosses the middle of each tread. The falloff
     // lies behind the collision boundary, for cameras flying over the sides.
@@ -511,7 +544,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
     const across = (z - p.z) * c - (x - p.x) * s
-    const { hedge, lamp, gallery } = belgianSteps
+    const { hedge, lamp, lantern, gallery } = belgianSteps
     if (
       Math.abs(across - hedge.x) < hedge.half + pad &&
       depth > -hedge.from - pad &&
@@ -519,6 +552,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     )
       return true
     if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
+    if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
     const half =
       depth < -sideWing.front - pad
         ? 4.75
@@ -567,6 +601,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
         Math.hypot(dx, dz) < 11.56 + pad ||
         Math.hypot((r - stair.center) / (stair.depth + pad), d / (stair.width + pad)) < 1
       )
+    if (r < 7.7 && inPomoneHall((u + z - p.z) / Math.SQRT2, r, pad)) return false
     if (r > 0 && r <= foot + pad && onFrontStair(r, d, pad)) return false
     return (
       (d < 7.1 + pad && Math.abs(r) < 7.1 + pad) ||

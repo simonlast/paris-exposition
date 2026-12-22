@@ -67,15 +67,17 @@ test('27 · the two posts of plate XXX stand in the glass, with clear openings b
     assert.ok(!hit([x, y, -0.95], [x, y, -porch - 0.2]), 'opening at ' + x)
 })
 
-test('27 · the glass fills the back and the right cheek, and leaves the door solid', () => {
+test('27 · the glass fills the back and the right cheek, polishes the floor, and leaves the door solid', () => {
   const glass = parts.filter((o) => o.material === secondaryGlass)
-  assert.equal(glass.length, 5)
+  assert.equal(glass.length, 6)
   const y = lift + 1.4
   assert.ok(hit([0, y, -1], [0, y, -porch - 0.1], glass))
   assert.ok(hit([1, y, -0.7], [half + 0.1, y, -0.7], glass))
   assert.ok(!hit([1, y, -0.7], [half + 0.1, y, -0.7]), 'cheek is clear')
   assert.ok(hit([-1, y, -0.7], [-half - 0.1, y, -0.7]), 'door is solid')
-  for (const o of glass.filter((o) => o.position.z > -2)) {
+  const [polish, ...more] = glass.filter((o) => new T.Box3().setFromObject(o).max.y < lift + 0.01)
+  assert.ok(polish && !more.length, 'one pane mirrors on the porch floor')
+  for (const o of glass.filter((o) => o.position.z > -2 && o !== polish)) {
     const box = new T.Box3().setFromObject(o)
     assert.ok(Math.abs(box.min.y - lift - sill) < 1e-6 && Math.abs(box.max.y - lift - head) < 1e-6)
   }

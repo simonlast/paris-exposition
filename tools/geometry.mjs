@@ -86,7 +86,7 @@ try {
   const assembled = measure(full, tracker)
   // Stop before the isolated controls build further copies of district parts.
   const intermediates = tracker.stop() - assembled.allocated
-  checkAbutmentSightlines(full, updateLamps)
+  checkAbutmentSightlines(full, updateLamps, plants)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
   checkStandardSeats(full)

@@ -5,6 +5,7 @@
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
 import { lawn } from '../gardens.ts'
+import { martelTrees } from './martelTrees.ts'
 import { privets } from './privets.ts'
 import { fuse, painted, sheet, slab } from '../southKit.ts'
 import { words } from './gardenPavilions.ts'
@@ -94,6 +95,17 @@ function carving() {
           s > 0 ? [0, 1] : [1, 0],
         ),
       )
+  // The returns are carved too, as A45557S and A46211S show edge on.
+  for (let k = 0; k <= 5; k++)
+    for (const s of both) {
+      const tall = k ? 0.47 : 0.6,
+        out = k ? edge(k) + 0.012 : G.top + 0.012
+      parts.push(
+        lift(k % 2 ? 'tulips' : 'tulip', 0, top(k) - tall, 0.59, tall - 0.07)
+          .rotateY((s * Math.PI) / 2)
+          .translate(s * (out + 0.008), 0, -0.25),
+      )
+    }
   return lifted(parts)
 }
 function dressings(f: Front) {
@@ -453,6 +465,7 @@ function shrubs() {
 
 export function roubaix() {
   shrubs()
+  martelTrees()
   group(R.x, 0, R.z, 0, () => {
     // Core, so that nothing shows through and shadows stay closed.
     box(0, 0, 0, 13, 4.8, 13, 0x6d6258)
