@@ -418,7 +418,7 @@ const cream = 0xb4b1a8,
   leafGold = 0xb3ad9b,
   goldDeep = 0x352b1e
 // The chest is half an octagon under the spray, wider at its lip.
-export const chest = { low: 3.31, high: 3.72 }
+export const chest = { low: 3.31, high: 3.65 }
 export function chestRing(y: number): [number, number][] {
   const t = (y - chest.low) / (chest.high - chest.low),
     w = 0.33 + 0.06 * t,
@@ -543,7 +543,7 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
 // fluted margins, with carved flowers below and above. The one toward the
 // shops is bright red.
 export const niche = { half: 0.37, low: 1.28, high: 3.25, depth: 0.16 }
-export function panel(k: Carver, fine: boolean, color = leafGold, deep = goldDeep) {
+export function panel(k: Carver, fine: boolean, color = leafGold, deep = goldDeep, flowers = true) {
   const back = -niche.depth,
     face = back + 0.085
   const { half } = niche
@@ -560,6 +560,7 @@ export function panel(k: Carver, fine: boolean, color = leafGold, deep = goldDee
     k.block(u, 1.8, face - 0.006, half - inner - 0.013, 1.06, 0.05, color, 0.8)
     for (const e of [-0.042, -0.014, 0.014, 0.042]) k.block(u + e, 1.8, face + 0.022, 0.016, 1.05, 0.012, color, 0.95)
   }
+  if (!flowers) return
   // Ground of either cluster.
   k.block(0, niche.low, back + 0.03, 2 * half - 0.01, 0.56, 0.05, deep, 0.7)
   k.block(0, 2.8, back + 0.03, 2 * half - 0.01, niche.high - 2.8, 0.05, deep, 0.7)

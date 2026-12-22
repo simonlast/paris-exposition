@@ -19,6 +19,7 @@ Simon, 22 December 2026, on the first finished statue: the finish is right, but 
 | Stone nude under a mass of leaves, on the lawn between La Maîtrise and Place Clichy (`maitriseFigure.ts`) | Not known | A45499S (her right side, 1,000 pixels high), A45572S (her left side), A45532S (front, through a fence) | The three plates; they are one figure, not two | with the critic | statues B |
 | Two bronzes on porphyry posts, sculpture court under the wine tower (`south/longGallery.ts`) | Not known, perhaps Henri Bouchard *(check)* | A45415 | A45415 | 4 | statues B |
 | Child on the ball, Vacherot's fountain (`south/vacherot.ts`) | Not known | A47058S, A46722S | The two plates, from the front and the side | 3 | statues B |
+| Fruit and flowers on the piers of the Galerie des boutiques (`sculptureSites.ts`) | Not known | A47099, A45587S | Cadé in *La Construction moderne*, 6 September 1925, p. 577, link only | 3 | arcade |
 | Mother and child, Lambert garden east (`sculptureSites.ts`) | Auguste Guénot, 1882 to 1966 | A45593S, A73232XS | Bronze in the Marseille opera house, 1937 photograph | 1 | statues A, working |
 | Dancer, Lambert garden east (`lambertStand.ts`) | Not known | A45593S | A45593S, 60 pixels wide | 4 | statues A |
 | Draped figure and figure with a bowl, Lambert garden west (`lambertStand.ts`) | Not known | A46194S, A46195S | A46194S | 4 | statues A |

@@ -5,7 +5,7 @@ import { spot } from './atlas.ts'
 import { Carver, chestRing, chest, drawn, niche, panel, raised, spray, type P } from './carving.ts'
 import { field } from './scrolls.ts'
 import { floorAt, galerie, walk } from './layout.ts'
-import { cases, fronts, panes } from './shops.ts'
+import { cases, fronts, panes, threads } from './shops.ts'
 import { made } from '../workshop/made.ts'
 
 // Local axes: u south, y up from the floor, d out from the face of the piers.
@@ -397,8 +397,8 @@ function carved(fine: boolean) {
 }
 function crown(fine: boolean) {
   const k = new Carver()
-  spray(k, fine)
-  panel(k, fine)
+  // The fruit and flowers on the garden side are a casting, in src/sculptureSites.ts.
+  panel(k, fine, undefined, undefined, false)
   // Trellis between the spray and the fascia.
   k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0x9d9b96)
   // The face toward the shops repeats it in red. "D'un rouge éclatant."
@@ -573,7 +573,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   })
   cases(levels)
   fronts(levels)
-  scene.add(panes(levels))
+  scene.add(panes(levels), threads(levels))
   promenade()
 }
 // The same pale concrete as the terrace it runs into, poured in wide bays. The
