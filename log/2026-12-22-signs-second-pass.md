@@ -16,4 +16,4 @@
 
 ## Open
 - On the plate with LOUXEL another word stands before the name, half hidden. FEDERATION goes on past the edge of its plate. Both extra words are left out.
-- Provence and Franche-Comté are still plain blocks.
+- Provence and Franche-Comté: see 2026-12-22-reims-library-and-lyon-board.md.

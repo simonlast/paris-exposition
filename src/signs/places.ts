@@ -1,3 +1,4 @@
+import { reimsName } from './reims.ts'
 import { group, within } from '../kit.ts'
 import { coursFrames } from '../cours/index.ts'
 import { christofleCraft, christofleEnd, christofleFront } from './christofle.ts'
@@ -72,14 +73,7 @@ function cours() {
   within(frames.reims, () => inscribe('reims-library', reimsLines, 0, 0, 0.004))
 }
 // Painted capitals over the porch of the library of Reims, from A45647S.
-const reimsLines = (): Sign => ({
-  forms: [
-    ...spread('BIBLIOTHEQVE', -0.07, 6.22, 3.2, 0.29, 0.034),
-    ...spread('VILLE DE REIMS', -0.12, 6.72, 1.62, 0.12, 0.013),
-  ],
-  depth: 0,
-  paint: 0x6d6a63,
-})
+const reimsLines = (): Sign => ({ forms: reimsName(), depth: 0, paint: 0x7f7c73 })
 function tourism() {
   const red = 0x9a3024
   within(outerFrames.Tourisme(), () => {
