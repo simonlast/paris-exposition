@@ -586,80 +586,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** Glass wall is opaque grey panels with a blank lit wall behind; the plate has cloud reflections over a dark deep interior
 
-## A45520S
-
-**Nymphéas garden · On the axis** · matters 4 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45520S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45520S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45520S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45520S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 34 | 34 | 34 | 34 | 34 |
-
-**release 11, first look: 2.5 of 4 off**
-
-1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
-2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
-3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
-2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
-3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
-4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
-5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
-6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
-| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
-| Right arches | fail | fail | Marble like rusty sheet metal |
-| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
-| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
-| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
-| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
-| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
-| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
-
-**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads
-2. Low wall and arches are blurred smudges without sharp pale veins or joints
-3. Urn is dented padding with scrolls where the plate has bowed figures
-4. Plain green fountain stands where the plate has an inscribed block with a flower bowl
-5. Road has hard-edged grey patches like peeling paint
-6. Blue globes in the arches are missing
-
-**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward
-2. The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated
-3. The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs
-4. The shrubs are thin and dark with bare canes; the photograph has a flowery mass
-5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
-6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
-
-**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
-
-1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
-2. The bowl of flowers in the middle has moved left against a pier
-3. The toothed edges of the pavilion's piers are too coarse; A45505 shows them fine and sharp
-4. The insides of the arches are flat beige; the photograph's are reddish stone
-5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
-6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
-7. The ENTRÉE lettering can hardly be read; the trees should be tall and narrow, not round
-
-**Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
-
 ## A47222
 
 **Mulhouse · The gable** · matters 5 of 5
@@ -1528,6 +1454,91 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 6. The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall
 
 **Next:** Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.
+
+## A45520S
+
+**Nymphéas garden · On the axis** · matters 4 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45520S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45520S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45520S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45520S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 34 | 34 | 34 | 34 | 34 |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
+2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
+3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
+2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
+3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
+4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
+5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
+6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
+| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
+| Right arches | fail | fail | Marble like rusty sheet metal |
+| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
+| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
+| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
+| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
+| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
+| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads
+2. Low wall and arches are blurred smudges without sharp pale veins or joints
+3. Urn is dented padding with scrolls where the plate has bowed figures
+4. Plain green fountain stands where the plate has an inscribed block with a flower bowl
+5. Road has hard-edged grey patches like peeling paint
+6. Blue globes in the arches are missing
+
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward
+2. The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated
+3. The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs
+4. The shrubs are thin and dark with bare canes; the photograph has a flowery mass
+5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
+6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
+
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
+2. The bowl of flowers in the middle has moved left against a pier
+3. The toothed edges of the pavilion's piers are too coarse; A45505 shows them fine and sharp
+4. The insides of the arches are flat beige; the photograph's are reddish stone
+5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
+6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
+7. The ENTRÉE lettering can hardly be read; the trees should be tall and narrow, not round
+
+**release 27, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The marble is a print: veins like squiggles, too white and evenly scattered, with no joints between slabs, and the inner arches are flat and pale
+2. The bronzes are clay-like without crisp eyes or fingers
+3. The ground is smooth and blank under a broad dead shadow with a sawtooth edge
+4. The scrolls and lid of the urns are smooth as plaster and the neck rings a mechanical grid
+5. The lettering of the entrance slab is almost invisible and the chains are too heavy
+6. The beds are separate clumps of small repeated leaves with few blooms
+
+**Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
 
 ## A45501S
 
