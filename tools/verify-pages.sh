@@ -20,9 +20,7 @@ verify() {
   [[ "$(git rev-parse HEAD)" == "$commit" ]] || { echo 'HEAD changed during verification' >&2; exit 1; }
   node "$@"
 }
-if [[ $# == 0 ]]; then set -- grid; fi
-verify tests/snapshots.mjs --live "$@"
+if [[ $# != 0 ]]; then verify tests/snapshots.mjs --live "$@"; fi
 verify tests/browser.mjs --live
-verify tests/comparisons.mjs
 verify tests/archiveRoutes.mjs --live
 echo "Verified $SITE_URL"

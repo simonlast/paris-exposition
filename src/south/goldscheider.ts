@@ -1,0 +1,248 @@
+// Arthur Goldscheider's shop for La Stèle and L'Évolution, after A47970: a tall
+// glass front between stepped pylons, and a splayed porch on each side. Local x
+// runs north along the front and z toward the avenue. The south side mirrors
+// the north one, and the back, which no plate shows, is plain.
+import * as T from 'three'
+import type { Place } from '../model.ts'
+import { both, group, relief } from '../kit.ts'
+import { fuse, painted, slab, turned, type V3 } from '../southKit.ts'
+import { mound } from '../gardens.ts'
+import { cloud, mix, shade } from './plumet.ts'
+import { polished, tile } from './galleryWall.ts'
+import { words } from './gardenPavilions.ts'
+import { bar, facet } from './diamantaires.ts'
+import { shop } from './goldscheiderSites.ts'
+
+const wall = 0xf3eee4,
+  metal = 0x8d8f90,
+  iron = 0xb7b2a6,
+  step = 0.12,
+  s = Math.SQRT1_2
+const lights = [-2.8, -2.36, -1.88, -1.42, -0.96]
+
+function prism(points: [number, number][], y: number, h: number, paint: number) {
+  // Ground plan in x and z, raised from y.
+  const q = new T.Shape(points.map(([x, z]) => new T.Vector2(x, -z)))
+  return painted(new T.ExtrudeGeometry(q, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y, 0), paint)
+}
+const mirror = (points: [number, number][], i: number) => points.map(([x, z]): [number, number] => [i * x, z])
+
+function hull() {
+  const { half, wide, deep } = shop
+  const parts: T.BufferGeometry[] = []
+  const add = (...q: T.BufferGeometry[]) => parts.push(...q)
+  // Hall, higher in front, with a flat parapet.
+  add(slab(0, 0, -4.6, 2 * half, 5.72, 8.1, wall), slab(0, 0, -10.5, 2 * half, 5.1, 3.8, wall))
+  add(slab(0, 5.72, -4.6, 2 * half + 0.06, 0.08, 8.16, shade(wall, 0.92)), slab(0, 5.1, -10.5, 2 * half + 0.06, 0.08, 3.86, shade(wall, 0.92)))
+  // Metal beam over the glass with its stepped ends.
+  add(slab(0, 5.61, -0.1, 6, 0.26, 0.3, metal))
+  for (const i of both) add(slab(i * 3.2, 5.45, -0.45, 0.7, 0.44, 0.9, metal), slab(i * 3.5, 5.5, -1.05, 0.2, 0.48, 0.8, shade(metal, 0.85)))
+  // Apron walls and sills either side of the door.
+  for (const i of both) {
+    add(slab(i * 1.88, 0, -0.12, 1.95, 1.14, 0.5, wall), slab(i * 1.86, 1.12, 0.02, 1.9, 0.18, 0.4, 0xfbf7ee))
+    // Pylon in three depths, the outer strip stopping at 3.95 m.
+    add(slab(i * 2.9, 0, -0.1, 0.25, 5.42, 0.36, wall), slab(i * 3.25, 0, 0, 0.58, 5.38, 0.76, wall))
+    add(slab(i * 3.48, 0, -0.08, 0.3, 5.38, 0.66, wall), slab(i * 3.6, 0, -0.12, 0.26, 3.95, 0.56, wall))
+    // Flag pole and the name on two faces of a dark box.
+    add(turned([[0.035, 5.3], [0.03, 9], [0.05, 9.02], [0, 9.06]], 8, 0xe6e1d4).translate(i * 3.37, 0, 0.4))
+    add(slab(i * 3.44, 1.7, 0.33, 0.27, 1.5, 0.27, 0x3a3b3c))
+    const name = i > 0 ? 'EVOLUTION' : 'LA·STELE'
+    ;[...name].forEach((c, k) => {
+      if (c === '·') return add(painted(new T.CircleGeometry(0.025, 10).translate(i * 3.44, 3.1 - ((k + 0.5) / name.length) * 1.36, 0.47), 0xf1ede2))
+      const h = 0.118,
+        y = 3.06 - ((k + 1) / name.length) * 1.32
+      add(...words(c, 0, y, 0.1, h, 0.02, 0xf1ede2).map((g) => g.translate(i * 3.44, 0, 0.47)))
+      add(...words(c, 0, y, 0.1, h, 0.02, 0xf1ede2).map((g) => g.rotateY((i * Math.PI) / 2).translate(i * 3.58, 0, 0.33)))
+    })
+    // Side wing with the corner cut for the porch.
+    const a: [number, number] = [3.648, -0.582],
+      b: [number, number] = [wide, -0.582 - (wide - 3.648)]
+    const n = (u: number, d: number): [number, number] => [a[0] + u * s - d * s, a[1] - u * s - d * s]
+    // Two cheeks and the head leave the recess open.
+    const back: [number, number] = [wide, -deep]
+    const far = b[1]
+    add(prism(mirror([[3.4, a[1]], a, n(0.95, 0), n(0.95, 0.85), [3.4, -2.4]], i), 0, 3.5, wall))
+    add(prism(mirror([n(3.65, 0.85), n(3.65, 0), b, [wide, far - 0.9]], i), 0, 3.5, wall))
+    add(prism(mirror([[3.4, -2.6], n(0.95, 0.85), n(3.65, 0.85), [wide, far - 0.9], back, [3.4, -deep]], i), 0, 3.5, wall))
+    add(prism(mirror([n(0.95, 0), n(3.65, 0), n(3.65, 0.85), n(0.95, 0.85)], i), 3, 0.5, wall))
+    // Canted head of the opening.
+    for (const e of both) {
+      const u = 2.3 + e * 1.35
+      const p = [n(u, 0), n(u - e * 0.56, 0), n(u - e * 0.56, 0.85), n(u, 0.85)].map(([x, z]): [number, number] => [i * x, z])
+      const [A, B, C, D] = p
+      const face: V3[] = [[A[0], 2.36, A[1]], [B[0], 3, B[1]], [A[0], 3, A[1]]]
+      const under: V3[] = [[A[0], 2.36, A[1]], [D[0], 2.36, D[1]], [C[0], 3, C[1]], [B[0], 3, B[1]]]
+      for (const q of [face, under]) add(facet(q, wall), facet([...q].reverse(), wall))
+    }
+    // Low plinth and a gutter board.
+    add(slab(i * (wide - 0.01), 0, (far - deep) / 2, 0.06, 0.4, deep + far, shade(wall, 0.86)))
+    add(slab(i * wide, 3.44, (far - deep) / 2, 0.14, 0.1, deep + far, shade(wall, 0.9)))
+    const mid = n(2.23, 0)
+    add(painted(new T.BoxGeometry(4.5, 0.1, 0.16).rotateY((i * Math.PI) / 4).translate(i * mid[0], 3.49, mid[1]), shade(wall, 0.9)))
+    // Slates over the porch: two slopes meeting on a hip, then a white parapet.
+    const apex: V3 = [i * 3.55, 4.71, -4.4],
+      A: V3 = [i * 3.5, 3.55, -0.5],
+      B: V3 = [i * (wide + 0.06), 3.55, far + 0.02],
+      E: V3 = [i * (wide + 0.06), 3.55, -4.4]
+    const slate = (f: V3, g: V3) => {
+      const rows = 15
+      for (let k = 0; k < rows; k++) {
+        const mix3 = (p: V3, t: number, lift: number): V3 => [p[0] + (apex[0] - p[0]) * t, p[1] + (apex[1] - p[1]) * t + lift, p[2] + (apex[2] - p[2]) * t]
+        const t0 = k / rows,
+          t1 = (k + 1) / rows
+        const c = Math.max(1, Math.round((1 - t0) * 11))
+        for (let j = 0; j < c; j++) {
+          const at = (t: number, v: number, lift: number): V3 => {
+            const p = mix3(f, t, lift),
+              q = mix3(g, t, lift)
+            return [p[0] + (q[0] - p[0]) * v, p[1] + (q[1] - p[1]) * v, p[2] + (q[2] - p[2]) * v]
+          }
+          const q = [at(t0, j / c, 0.035), at(t0, (j + 1) / c, 0.035), at(t1, (j + 1) / c, 0.008), at(t1, j / c, 0.008)]
+          add(facet(i > 0 ? q : q.reverse(), mix(0x55575a, 0x7d7d7b, cloud(k * 2.3 + j, j * 1.7))))
+        }
+      }
+    }
+    slate(A, B)
+    slate(B, E)
+    add(facet(i > 0 ? [[i * 3.5, 3.5, -4.5], E, apex] : [[i * 3.5, 3.5, -4.5], apex, E], wall))
+    add(slab(i * 5.2, 3.5, -4.52, 3.3, 0.16, 0.2, wall))
+    // Step before the porch.
+    const m = n(2.3, -0.35)
+    add(painted(new T.BoxGeometry(3.4, step, 0.7).rotateY((i * Math.PI) / 4).translate(i * m[0], step / 2, m[1]), 0xcfc8b9))
+  }
+  add(slab(0, 0, 0.55, 2.2, step, 1.1, 0xcfc8b9))
+  return fuse(...parts)
+}
+
+// Carved porch wall, set back 0.85 m, about a door 1.5 m wide.
+function porchStone() {
+  return polished(both.map((i) => tile('porch', i * 0.675, 0.12, 1.35, 2.88, 0, i > 0 ? [0, 1] : [1, 0])))
+}
+function porchDoor() {
+  const parts = [slab(0, 0.02, 0.02, 1.52, 2.24, 0.03, (x, y) => mix(0x17191b, 0x363a3e, 0.4 * y - 0.3 + 0.2 * x)), slab(0, 0.02, -0.02, 2.7, 0.1, 0.1, 0xb9b1a2)]
+  for (const i of both) parts.push(slab(i * 0.78, 0.02, 0.03, 0.05, 2.28, 0.06, 0x6e6c67))
+  parts.push(slab(0, 2.26, 0.03, 1.6, 0.05, 0.06, 0x6e6c67))
+  parts.push(...words('ENTREE', 0, 2.36, 0.46, 0.08, 0.016, 0x2e2d2b).map((g) => g.translate(0, 0, 0.015)))
+  return fuse(...parts)
+}
+
+function frontFrame() {
+  const parts: T.BufferGeometry[] = []
+  const add = (...q: T.BufferGeometry[]) => parts.push(...q)
+  add(slab(0, 2.86, 0.03, 1.94, 0.1, 0.12, metal), slab(0, 5.56, 0, 5.64, 0.06, 0.1, metal))
+  // Pane joints step down from the middle light to the edge.
+  const joints = [
+    [3.72, 2.27],
+    [3.93, 2.47],
+    [4.14, 2.69],
+    [4.35, 2.9],
+  ]
+  for (const i of both) {
+    lights.forEach((x, k) => add(slab(i * x, 1.28, 0, k === 4 ? 0.13 : 0.045, 4.3, k === 4 ? 0.12 : 0.07, metal)))
+    joints.forEach((q, k) => q.forEach((y) => add(slab((i * (lights[k] + lights[k + 1])) / 2, y, -0.005, 0.42, 0.016, 0.03, 0xd7d6cf))))
+    add(slab(i * 1.88, 1.28, 0, 1.9, 0.04, 0.08, metal))
+    add(slab(i * 0.46, 2.94, 0, 0.045, 2.64, 0.07, metal))
+    add(slab(i * 0.23, 4.76, -0.005, 0.42, 0.016, 0.03, 0xd7d6cf), slab(i * 0.68, 4.56, -0.005, 0.38, 0.016, 0.03, 0xd7d6cf))
+  }
+  add(slab(0, 2.94, 0, 0.045, 2.64, 0.07, metal))
+  // Things in the windows: domed lamps and vases, as seen low on each side.
+  const vase = (x: number, r: number, h: number, paint: number) => add(turned([[r * 0.5, 1.3], [r, 1.3 + h * 0.45], [r * 0.8, 1.3 + h * 0.75], [r * 0.35, 1.3 + h * 0.85], [r * 0.5, 1.3 + h]], 14, paint).translate(x, 0, -0.3))
+  for (const [x, r] of [[-1.76, 0.25], [1.32, 0.18]]) {
+    add(turned([[0.1, 1.3], [0.03, 1.34], [0.03, 1.42]], 10, 0x54493a).translate(x, 0, -0.32))
+    add(turned([[r, 1.4], [r * 0.97, 1.46], [r * 0.82, 1.4 + r * 0.8], [r * 0.45, 1.4 + r * 1.15], [0, 1.4 + r * 1.22]], 12, (_x, y) => mix(0xe9dfc6, 0xf6f0de, (y - 1.4) * 4)).translate(x, 0, -0.32))
+  }
+  vase(2.55, 0.1, 0.17, 0xd9d2c0)
+  vase(-2.6, 0.07, 0.4, 0x4a4036)
+  vase(-1.18, 0.14, 0.3, 0x9a9484)
+  vase(1.72, 0.07, 0.15, 0xc9b48b)
+  return fuse(...parts)
+}
+function frontGlass() {
+  const g = fuse(
+    slab(0, 2.94, -0.03, 5.6, 2.66, 0.02, (_x, y) => mix(0x5a6064, 0xaeb2b2, (y - 2.9) / 1.4)),
+    ...both.map((i) => slab(i * 1.88, 1.3, -0.62, 1.86, 1.66, 0.02, (x, y) => mix(0x25282a, 0x565a5b, (y - 1.3) / 1.6 + 0.1 * x))),
+  )
+  g.name = 'glazed atelier'
+  return g
+}
+
+// Wrought doors. The right leaf is read stroke by stroke from the plate, and
+// the left one is its mirror.
+function doors() {
+  const parts: T.BufferGeometry[] = []
+  const z = 0.06
+  for (const i of both) {
+    const line = (x: number, y: number, X: number, Y: number, w = 0.02) => parts.push(bar([i * x, y, z], [i * X, Y, z], w, iron, 0.022))
+    const curl = (x: number, y: number, r: number, from = 0, turn = Math.PI * 2) => {
+      // One spiral stroke, closing on its centre.
+      let last: V3 | undefined
+      const n = 22
+      for (let k = 0; k <= n; k++) {
+        const t = k / n,
+          a = from + i * turn * 1.7 * t,
+          q = r * (1 - 0.72 * Math.max(0, t - 0.5) * 2)
+        const p: V3 = [i * x + q * Math.cos(a), y + q * Math.sin(a), z]
+        if (last) parts.push(bar(last, p, 0.013, iron, 0.02))
+        last = p
+      }
+    }
+    const fan = (x: number, y: number, r: number) => {
+      for (const q of [r, r * 0.55]) {
+        const g = new T.TorusGeometry(q, 0.007, 4, 10, Math.PI).rotateZ(Math.PI).translate(i * x, y, z)
+        parts.push(painted(g, iron))
+      }
+    }
+    line(0.03, 0.27, 0.03, 2.74, 0.05)
+    line(0.87, 0.27, 0.87, 2.74, 0.03)
+    line(0.03, 2.74, 0.87, 2.74, 0.03)
+    // Four wedges stacked down the leaf, each narrower and nearer the stile.
+    line(0.06, 2.72, 0.54, 1.8)
+    line(0.84, 2.72, 0.54, 1.8)
+    line(0.2, 1.8, 0.71, 1.8)
+    line(0.04, 2.3, 0.2, 1.8)
+    line(0.2, 1.8, 0.36, 1.3)
+    line(0.54, 1.8, 0.36, 1.3)
+    line(0.12, 1.3, 0.54, 1.3)
+    line(0.04, 1.63, 0.2, 0.78)
+    line(0.36, 1.3, 0.2, 0.78)
+    line(0.06, 0.78, 0.36, 0.78)
+    line(0.21, 0.78, 0.07, 0.27)
+    line(0.06, 1.0, 0.08, 0.27, 0.014)
+    line(0.71, 2.31, 0.86, 2.31)
+    for (const [x, y] of [[0.71, 2.31], [0.54, 1.8], [0.38, 1.3], [0.21, 0.78]]) line(x, y, x, 0.27)
+    for (const [x, y, Y] of [[0.74, 2.45, 2.31], [0.78, 2.56, 2.31], [0.82, 2.68, 2.31], [0.59, 1.98, 1.8], [0.63, 2.1, 1.8], [0.67, 2.2, 1.8], [0.42, 1.48, 1.3], [0.46, 1.6, 1.3], [0.5, 1.7, 1.3], [0.25, 0.95, 0.78], [0.29, 1.07, 0.78], [0.33, 1.19, 0.78], [0.12, 0.45, 0.27], [0.16, 0.6, 0.27]])
+      line(x, y, x, Y, 0.011)
+    for (const [x, y, r, a] of [[0.24, 2.66, 0.075, 3], [0.41, 2.6, 0.105, 2], [0.59, 2.66, 0.08, 3], [0.74, 2.66, 0.065, 1], [0.48, 2.39, 0.1, 2], [0.63, 2.47, 0.07, 4], [0.57, 2.24, 0.1, 0], [0.42, 2.24, 0.06, 2], [0.52, 2.03, 0.085, 1]] as const) curl(x, y, r, a)
+    for (const [x, y, r] of [[0.32, 2.72, 0.09], [0.5, 2.72, 0.08], [0.67, 2.72, 0.08], [0.39, 1.79, 0.11], [0.26, 1.29, 0.09], [0.13, 0.77, 0.06]]) fan(x, y, r)
+    for (const [x, y] of [[0.36, 1.62], [0.3, 1.5], [0.24, 1.12], [0.21, 1.0]]) line(x, y, x + 0.07, y + 0.1, 0.012)
+    // Kick plate and frame.
+    parts.push(slab(i * 0.45, 0.12, 0.05, 0.84, 0.16, 0.05, 0x9d9b94), slab(i * 0.91, 0.12, 0.03, 0.08, 2.76, 0.12, 0x5d6062))
+  }
+  return fuse(...parts)
+}
+function doorGlass() {
+  const g = slab(0, 0.2, 0, 1.8, 2.64, 0.02, (x, y) => mix(0x1c2128, 0x4b5259, 0.35 * y - 0.2 + 0.25 * x))
+  g.name = 'glazed atelier door'
+  return g
+}
+
+export function goldscheider(_p: Place) {
+  const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) => relief('goldscheider-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
+  group(shop.front - shop.x, 0, 0, 270, () => {
+    whole('hull', hull)
+    whole('frame', frontFrame)
+    whole('glass', frontGlass)
+    whole('doors', doors)
+    whole('door-glass', doorGlass)
+    for (const i of both) {
+      // Middle of the recess, 2.3 m along the splay and 0.84 m in.
+      const x = i * (3.648 + 2.3 * s - 0.84 * s),
+        z = -0.582 - 2.3 * s - 0.84 * s
+      whole('porch', porchStone, x, 0, z, i > 0 ? 315 : 45)
+      whole('porch-door', porchDoor, x, 0.1, z, i > 0 ? 315 : 45)
+      // Pale asters in a low bank against each pylon.
+      for (const [u, v, r] of [[1.7, 1.05, 0.62], [2.5, 1, 0.7], [3.3, 0.85, 0.6]]) mound(i * u, v, r, { y: 0.06, rise: 0.62, drop: 0.05, flowers: 'pale' })
+    }
+  })
+  return true
+}

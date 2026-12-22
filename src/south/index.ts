@@ -8,6 +8,8 @@ import { sevres } from './sevres.ts'
 import { hotels } from './hotels.ts'
 import { gardenPavilions } from './gardenPavilions.ts'
 import { louvre } from './louvre.ts'
+import { diamantaires } from './diamantaires.ts'
+import { goldscheider } from './goldscheider.ts'
 
 const builders: Record<string, (p: Place) => boolean> = {
   '6': towers,
@@ -35,6 +37,8 @@ const builders: Record<string, (p: Place) => boolean> = {
   '12': gardenPavilions,
   '13': gardenPavilions,
   '19': hotels,
+  '36': diamantaires,
+  '41': goldscheider,
   '39': louvre,
 }
 export const onEsplanade = (p: Place) => p.z > 200 && Math.abs(p.x) < 130 && p.ref in builders

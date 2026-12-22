@@ -125,8 +125,8 @@
   "x": -66,
   "z": 322,
   "place": "6",
-  "documented": "The complete composition is visible in A45415. The official report names Jean Adler.",
-  "guessed": "Fine detail below the resolution of the autochrome."
+  "documented": "The painting is copied from four autochromes: A45415, A46154, A47175S and A47176S. The official report names Jean Adler.",
+  "guessed": "Small gaps behind roses and planting were closed with the surrounding paint."
  },
  "mural-sports": {
   "name": "Les Sports · Marret",
@@ -173,7 +173,9 @@
   "kind": "mural",
   "x": 124.08,
   "z": -119,
-  "place": "64"
+  "place": "64",
+  "documented": "The three panels are copied from A45403.",
+  "guessed": "Palm fibre hidden by chestnut leaves continues the visible pattern. The cut depth is an estimate."
  },
  "relief-darde": {
   "name": "Fireplace · Dardé",
@@ -420,5 +422,25 @@
  "view-demolition": {
   "name": "Taking the exhibition down",
   "kind": "view"
+ },
+ "pergola-douce-france": {
+  "name": "Pergola de la Douce France",
+  "kind": "pavilion"
+ },
+ "transformer": {
+  "name": "Electric transformer",
+  "kind": "pavilion"
+ },
+ "halte-relais": {
+  "name": "Halte-relais for motorists",
+  "kind": "pavilion"
+ },
+ "pavilion-bretagne": {
+  "name": "Maison de Bretagne",
+  "kind": "pavilion"
+ },
+ "pavilion-esprit-nouveau": {
+  "name": "Esprit Nouveau",
+  "kind": "pavilion"
  }
 }

@@ -45,7 +45,6 @@ try {
   const url = server.resolvedUrls.local[0] + '#1,0,0,1.72,0,0,0,-1,explore&match='
   const reached = (id) => page.waitForFunction((name) => window.film.at(-1)?.id === name, id)
   await page.goto(url + '751')
-  await page.waitForSelector('#query', { state: 'attached' })
   await reached('751')
   await page.locator('#fromHere').click()
   await reached('walk')

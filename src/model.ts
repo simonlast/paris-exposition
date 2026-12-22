@@ -573,7 +573,12 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
 export const extent = { west: -840, east: 392 }
+// The working station of the Invalides, on both sides of the gardens.
+export const inStation = (x: number, z: number, pad = 0) =>
+  (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
+  (x > 69.4 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
 export function walkable(x: number, z: number) {
+  if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && Math.abs(x) < 20)
@@ -610,7 +615,7 @@ export function walkable(x: number, z: number) {
       return false
   }
   // Pomone's terrace has one entrance, between the two planted banks.
-  if (x > 41 && x < 69 && z > 107 && z < 143) {
+  if (x > 41 && x < 68.6 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
     const { x: arcade, first, pitch, recess, scale, start, end, halfPier } = pomoneArcade
     if (x > pomoneSteps.back - pad && z > start - pad && z < end + pad) {

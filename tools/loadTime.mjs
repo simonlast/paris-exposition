@@ -1,6 +1,8 @@
 // Where the wait before the first view goes. Builds the scene, opens it in
 // fresh pages and reports each loading stage. With --profile, also samples
 // the processor and names the busiest source files and functions.
+// With --sync, waits for the graphics card after every stage, so each one owns
+// the uploads and shader work it causes. Totals are then longer than a visit.
 // Software drawing inflates shader and upload stages. Compare like with like.
 import { build, preview } from 'vite'
 import { chromium } from 'playwright'
@@ -30,6 +32,7 @@ const server = await preview({
   preview: { host: '127.0.0.1', port: 0 },
   logLevel: 'error',
 })
+const sync = process.argv.includes('--sync')
 const gpu = process.argv.includes('--gpu')
 const browser = await chromium.launch({
   ...(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}),
@@ -48,12 +51,23 @@ try {
     page.setDefaultTimeout(60000)
     page.on('pageerror', (e) => console.error(e.message))
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.error(m.text()))
-    await page.addInitScript(() => {
+    await page.addInitScript((sync) => {
+      // One pixel read back returns only once the card has caught up.
+      const settle = () => {
+        const gl = sync && document.querySelector('#view')?.getContext('webgl2')
+        if (!gl) return
+        // Read the canvas itself, then put the renderer's target back.
+        const bound = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bound)
+      }
       const row = (window.loadStages = {})
       const open = []
       let previous = 0
       window.renderProbe = {
         begin(name) {
+          if (document.querySelector('#view').dataset.ready) settle()
           previous = performance.now()
           open.push([name, previous])
         },
@@ -64,13 +78,15 @@ try {
         },
         end() {
           const [name, start] = open.pop()
+          if (name === 'renderer') document.querySelector('#view').dataset.ready = 'yes'
+          settle()
           // Later frames reuse these names. Keep the first.
           row[name] ??= performance.now() - start
         },
         frame() {},
         present() {},
       }
-    })
+    }, sync)
     await page.goto(url + 'tools/load.html')
     await page.waitForFunction(() => window.openWorld)
     const cdp = profile && run === runs - 1 && (await context.newCDPSession(page))
@@ -79,7 +95,12 @@ try {
       await cdp.send('Profiler.setSamplingInterval', { interval: 500 })
       await cdp.send('Profiler.start')
     }
-    const { device: name, loaded, firstView } = await page.evaluate((f) => window.openWorld(f), gpu)
+    const {
+      device: name,
+      loaded,
+      firstView,
+      secondView,
+    } = await page.evaluate((f) => window.openWorld(f), gpu)
     device = name
     if (cdp) {
       const { profile: p } = await cdp.send('Profiler.stop')
@@ -112,7 +133,7 @@ try {
       console.table(top(total, 90))
     }
     const stages = await page.evaluate(() => window.loadStages)
-    samples.push({ ...stages, LOADED: loaded, 'first view': firstView })
+    samples.push({ ...stages, LOADED: loaded, 'first view': firstView, 'same view again': secondView })
     await context.close()
   }
 } finally {
@@ -121,8 +142,14 @@ try {
 }
 const table = {}
 for (const key of new Set(samples.flatMap(Object.keys))) {
+  // The browser keeps compiled shaders, so the first run stands for a new visitor.
+  const first = Math.round(samples[0][key] ?? 0)
   const values = samples.map((s) => s[key] ?? 0).sort((a, b) => a - b)
-  table[key] = { median: Math.round(values[values.length >> 1]), slowest: Math.round(values.at(-1)) }
+  table[key] = {
+    first,
+    median: Math.round(values[values.length >> 1]),
+    slowest: Math.round(values.at(-1)),
+  }
 }
 console.log(device)
 console.table(table)
