@@ -4,7 +4,15 @@ import { castShadows } from './cast.ts'
 import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
-import { eastApron, farBank, farWest, lowerQuayRun, underTerraces, westApron, type View } from '../model.ts'
+import {
+  eastApron,
+  farBank,
+  farWest,
+  lowerQuayRun,
+  underTerraces,
+  westApron,
+  type View,
+} from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of

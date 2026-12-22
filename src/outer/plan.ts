@@ -246,11 +246,7 @@ export const passages = [
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   // The tower is part of the quay it stands on.
   if (ref === '136') return quayHit(x, z, pad)
-  const {
-    x: X,
-    z: Z,
-    bearing,
-  } = outer[outerPlots[ref]]
+  const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
   const size = outerSize[outerPlots[ref]] ?? 1
   const a = (bearing * Math.PI) / 180,
     u = ((x - X) * Math.cos(a) + (z - Z) * Math.sin(a)) / size,
@@ -442,7 +438,9 @@ export function orsayHit(x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   if (v > 13)
     return (
-      stalls.out.some((out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad) ||
+      stalls.out.some(
+        (out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad,
+      ) ||
       Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad ||
       (Math.abs(u - cart.x) < 0.62 + pad && v > cart.z - 2.4 - pad && v < cart.z + 2.1 + pad)
     )
@@ -685,7 +683,11 @@ export const outerTrees: {
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise
     const a = (bearing * Math.PI) / 180
-    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), ...tree }
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      ...tree,
+    }
   }),
   // Before the door of the Yugoslav pavilion: two chestnuts that A47916S shows whole. Plan VII
   // leaves a gap of two in its row just here.
