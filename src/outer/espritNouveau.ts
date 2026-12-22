@@ -1,6 +1,6 @@
-import { Vector3 } from 'three'
-import { geranium } from '../cours/sweden.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
+import { garden } from './espritGarden.ts'
+import { cloth, livingRoom } from './espritRoom.ts'
 
 // Le Corbusier and Pierre Jeanneret, read from four photographs of 1925 in the
 // Fondation Le Corbusier and Cnum plate II-65, solved together. The longest
@@ -27,11 +27,14 @@ export const hole = { x: 2.64, z: -4.11, r: 1.88 }
 const column = { x: 5.16, z: -6.2 }
 const back = -9.3
 
-const lime = 0xe9e3d5,
-  bright = 0xf0ebdf,
-  sienna = 0x6e3023,
-  umber = 0x4b2b22,
-  soffit = 0xddd6c6,
+// Le Corbusier's own note on the front view: two walls of the hanging garden in
+// dark burnt sienna, the third and the ceiling raw white, the fronts light
+// grey, the sliding sheets grey and pale yellow ochre outside and blue inside.
+const lime = 0xd3d2cb,
+  bright = 0xdedcd5,
+  sienna = 0x51281c,
+  umber = 0x4a261b,
+  soffit = 0xe9e7df,
   pale = 0xc9ced0,
   iron = 0x23272a,
   // The two letters over their brown field, after the rebuilt pavilion in Bologna.
@@ -187,19 +190,26 @@ function front(f: Form) {
   f.use('stone', 0xb3aa9b)
   for (const x of [0.2, 4.2, 8, width - 0.2])
     for (const z of [-0.22, -6.2, -12.4]) f.box(x, 0, z, 0.32, foot, 0.32)
-  f.use('stone', 0x575148)
-  f.box(width / 2, 0, -8, width - 1.4, foot - 0.2, 14.2)
-  // Rail over the hanging garden, with three panels between open bays.
-  f.use('wood', 0x857b70)
-  f.box((0.22 + loggia) / 2, rail - 0.05, -0.12, loggia - 0.22, 0.07, 0.14)
-  const tints = [0xe8dcb4, 0xc3ccd4, 0xe8dcb4]
+  // Rail over the hanging garden. Sheet steel screens slide under it, three of
+  // them drawn between open bays as in plate II-65.
+  f.use('wood', 0x4a4038)
+  f.box((0.22 + loggia) / 2, rail - 0.05, -0.12, loggia - 0.22, 0.075, 0.15, 0.004)
+  f.use('metal', 0x8b8880)
+  f.box((0.22 + loggia) / 2, sill, -0.12, loggia - 0.22, 0.02, 0.09)
   ;[
-    [0.22, 1.63],
-    [3.07, 4.3],
-    [5.98, 7.22],
-  ].forEach(([l, r], i) => {
-    f.use('plaster', tints[i])
-    f.box((l + r) / 2, sill, -0.12, r - l, rail - sill - 0.05, 0.05)
+    [0.22, 1.63, 0xaeb2b0, -0.1],
+    [3.07, 4.3, 0xe3d6a6, -0.13],
+    [5.98, 7.22, 0xaeb2b0, -0.1],
+    [7.22, 7.63, 0xe3d6a6, -0.13],
+  ].forEach(([l, r, tint, z]) => {
+    const h = rail - sill - 0.07
+    f.use('plaster', tint)
+    f.box((l + r) / 2, sill + 0.02, z, r - l, h, 0.008)
+    f.use('plaster', 0x7f9fb8)
+    f.box((l + r) / 2, sill + 0.02, z - 0.009, r - l, h, 0.008)
+    // Turned edges of the sheet.
+    f.use('plaster', tint, 0.86)
+    for (const x of [l + 0.008, r - 0.008]) f.box(x, sill + 0.02, z + 0.006, 0.016, h, 0.012)
   })
   f.use('metal', 0xd8d3c6)
   f.box(5.25, sill, -0.12, 0.035, rail - sill - 0.05, 0.035)
@@ -230,30 +240,64 @@ function front(f: Form) {
       f.use('pane', 0x9fb0ae)
       f.slab(rect(x - 0.26, sill + 0.1, x + 0.26, 2.9), 0, 0)
     })
-  // Curtains of the lower lights, parted over the open leaves.
-  f.use('plaster', 0xf1eee4)
-  const hang = (a: number, b: number, low: (x: number) => number, z = -0.36, head = 3.95) => {
-    const n = Math.round((b - a) / 0.035)
-    for (let i = 0; i < n; i++) {
-      const p = (k: number): [number, number, number] => {
-        const x = a + ((b - a) * k) / n
-        return [x, low(x), z + 0.035 * Math.sin(k * 1.35) + 0.012 * Math.sin(k * 0.53)]
-      }
-      const [x, y, w] = p(i),
-        [X, Y, v] = p(i + 1)
-      f.quad([x, y, w], [X, Y, v], [X, head, v], [x, head, w])
-      f.quad([X, Y, v], [x, y, w], [x, head, w], [X, head, v])
-    }
-  }
-  hang(l + 0.02, 9.6, () => sill)
-  hang(9.6, 10.2, (x) => 2.95 + 0.98 * ((x - 9.6) / 0.6) ** 1.4)
-  hang(10.24, 10.8, (x) => 2.97 + 0.95 * ((10.8 - x) / 0.56) ** 1.4)
-  hang(10.8, r - 0.02, () => sill)
-  hang(12.1, r - 0.02, () => 4.2, -0.32, ceiling - 0.05)
-  hang(l + 0.02, 8.2, () => 4.2, -0.32, ceiling - 0.05)
+  // Curtains as plate II-65 shows them: drawn at the left, parted over the open
+  // leaves, and the last one swept back to a tie so the room shows beside it.
+  f.use('plaster', 0xf3f1e9)
+  const lower: P = [sill + 0.01, 3.93]
+  cloth(
+    f,
+    () => l + 0.03,
+    () => 9.62,
+    lower,
+    -0.38,
+    15,
+  )
+  const part = (y: number) => Math.min(1, Math.max(0, (3.93 - y) / 0.98))
+  cloth(
+    f,
+    () => 9.63,
+    (y) => 10.2 - 0.52 * part(y) ** 0.8,
+    [2.96, 3.93],
+    -0.37,
+    6,
+    0.03,
+  )
+  cloth(
+    f,
+    (y) => 10.24 + 0.56 * part(y) ** 0.8,
+    (y) => 12.58 - 1.5 * Math.min(1, Math.max(0, (3.93 - y) / 1.9)) ** 0.62,
+    lower,
+    -0.36,
+    14,
+    0.05,
+    (t) => 0.16 * t * t,
+  )
+  const upper: P = [4.17, ceiling - 0.03]
+  cloth(
+    f,
+    () => 12.02,
+    () => r - 0.03,
+    upper,
+    -0.34,
+    7,
+    0.05,
+  )
+  cloth(
+    f,
+    () => l + 0.03,
+    () => 8.24,
+    upper,
+    -0.34,
+    4,
+    0.05,
+  )
+  // Dark curtain track, and the edge of the roof slab behind the glass.
+  f.use('metal', iron)
+  f.box((l + r) / 2, ceiling - 0.04, -0.34, r - l, 0.03, 0.03)
+  f.box((l + r) / 2, 3.94, -0.37, r - l, 0.025, 0.025)
   // Balcony box hung under the window.
   f.use('plaster', bright)
-  f.box(10.32, 0.86, 0.24, 1.98, sill - 0.86, 0.48, 0.008)
+  f.box(10.32, 0.86, 0.24, 1.98, sill - 0.86, 0.48, 0.01)
 }
 
 function loggiaRoom(f: Form) {
@@ -281,7 +325,7 @@ function loggiaRoom(f: Form) {
   }
   f.use('plaster', lime)
   f.at(0, 0, 0, 90, () => west(f, 0, 0))
-  f.use('plaster', 0xd9d3c6)
+  f.use('plaster', 0xe6e4dc)
   f.at(0.22, 0, 0, -90, () => {
     const door = rect(0.78, floor, 1.47, 2.96)
     f.slab(rect(0.28, floor, 9.3, ceiling + 0.4), 0, 0, [door])
@@ -379,31 +423,86 @@ function loggiaRoom(f: Form) {
   f.box((0.22 + column.x) / 2, 3.9, column.z, column.x - 0.22, 0.5, 0.14)
   f.use('plaster', soffit)
   f.box((0.22 + column.x) / 2, 3.72, -7.8, column.x - 0.22, 0.2, 3.1)
-  f.use('plaster', 0xe0d8c8)
+  f.use('plaster', 0xe2e0d8)
   f.box((0.22 + column.x) / 2, floor, -7.1, column.x - 0.22, 2.7, 0.12)
   f.box(column.x - 0.06, floor, -8.2, 0.12, 2.7, 2.2)
-  // Half-round table fixed to the parapet, and the garden chairs of the plate.
-  f.use('stone', 0xd9d4c8)
-  const half = Array.from({ length: 17 }, (_, i): P => {
-    const a = (i * Math.PI) / 16
-    return [5.1 + 0.62 * Math.cos(a), 0.3 + 0.62 * Math.sin(a)]
+  // Bench against the wall below the gallery.
+  f.use('plaster', 0xd8d6ce)
+  f.box(3, floor + 0.38, -6.86, 4, 0.06, 0.36)
+  for (const x of [1.2, 3, 4.8]) f.box(x, floor, -6.88, 0.08, 0.38, 0.3)
+  // The west wall opens in its second bay, beside a planter and a shut door.
+  f.use('plaster', 0x8f8d85)
+  f.box(0.245, floor, -4.75, 0.02, 2.82, 2.7)
+  f.use('plaster', 0xc9c7bf)
+  f.at(0.3, floor, -5.9, 28, () => f.box(0, 0, 0.6, 0.05, 2.7, 1.2))
+  f.use('plaster', 0xdddbd3)
+  for (const [x, z, w, d] of [
+    [0.52, -2.62, 0.6, 0.05],
+    [0.52, -1.68, 0.6, 0.05],
+    [0.82, -2.15, 0.05, 0.99],
+    [0.25, -2.15, 0.05, 0.99],
+  ])
+    f.box(x, floor, z, w, 0.42, d)
+  f.use('stone', 0x3a3026)
+  f.box(0.52, floor + 0.34, -2.15, 0.54, 0.03, 0.9)
+  // Half-round shelf fixed to the parapet, white over a dark edge, with pots.
+  const half = Array.from({ length: 21 }, (_, i): P => {
+    const a = (i * Math.PI) / 20
+    return [1.9 + 0.74 * Math.cos(a), 0.28 + 0.6 * Math.sin(a)]
   })
-  f.at(0, 1.78, 0, 0, () => f.slab(half, 0, 0.07, [], true), -Math.PI / 2)
-  f.box(6.35, 1.8, -1.3, 0.75, 0.05, 1.3)
-  f.use('metal', 0xdcd8cd)
-  for (const x of [6.05, 6.65])
-    for (const z of [-0.75, -1.85])
+  f.use('wood', 0x3a322b)
+  f.at(0, 1.8, 0, 0, () => f.slab(half, 0, 0.07, [], true), -Math.PI / 2)
+  f.use('plaster', 0xe6e4db)
+  f.at(0, 1.871, 0, 0, () => f.slab(half, 0, 0.004, [], true), -Math.PI / 2)
+  const pot = (x: number, y: number, z: number, r: number) => {
+    f.use('stone', 0x8d4a33)
+    f.lathe(
+      x,
+      z,
+      [
+        [y, 0],
+        [y, r * 0.66],
+        [y + r * 1.35, r * 0.94],
+        [y + r * 1.35, r * 1.08],
+        [y + r * 1.7, r * 1.1],
+        [y + r * 1.7, r * 0.9],
+        [y + r * 1.55, r * 0.85],
+      ],
+      20,
+    )
+    f.use('stone', 0x33291f)
+    f.lathe(
+      x,
+      z,
+      [
+        [y + r * 1.56, r * 0.88],
+        [y + r * 1.58, 0],
+      ],
+      14,
+    )
+  }
+  pot(1.62, 1.875, -0.55, 0.105)
+  pot(2.2, 1.875, -0.62, 0.1)
+  pot(7.2, 1.85, -0.75, 0.11)
+  pot(7.25, floor, -1.95, 0.15)
+  f.use('wood', 0x3a322b)
+  f.box(6.2, 1.8, -1.02, 0.78, 0.045, 1.5)
+  f.use('plaster', 0xe6e4db)
+  f.box(6.2, 1.845, -1.02, 0.77, 0.006, 1.49)
+  f.use('metal', 0x9ea39f)
+  for (const x of [5.92, 6.48])
+    for (const z of [-0.5, -1.62])
       f.tube(
         [
           [x, floor, z],
           [x, 1.8, z],
         ],
-        0.018,
+        0.016,
         8,
       )
-  gardenChair(f, 5.55, -1.5, 70)
-  gardenChair(f, 6.4, -2.5, 170)
-  gardenChair(f, 4.2, -2.1, 40)
+  gardenChair(f, 5.35, -1.2, 70)
+  gardenChair(f, 6.3, -2.3, 170)
+  gardenChair(f, 4.1, -1.9, 40)
 }
 function glazed(f: Form, hole: P[], bars: number[], middle: number) {
   const [[l, b], , [r, t]] = hole
@@ -484,61 +583,6 @@ function gardenChair(f: Form, x: number, z: number, bearing: number) {
   })
 }
 
-// What the great window shows: one tall room, a gallery at the back and the
-// standard cases on their tube legs.
-function living(f: Form) {
-  const { width, floor, ceiling, room, band } = cell
-  const [l, r, b] = [room, width - 0.12, -9.2]
-  f.use('plaster', 0xd8d4c9)
-  f.quad([l, floor, -0.28], [l, floor, b], [l, ceiling, b], [l, ceiling, -0.28])
-  f.use('plaster', 0xe3dccd)
-  f.quad([r, floor, b], [r, floor, -0.28], [r, ceiling, -0.28], [r, ceiling, b])
-  f.use('plaster', 0xbfc9cf)
-  f.quad([l, floor, b], [r, floor, b], [r, ceiling, b], [l, ceiling, b])
-  f.use('plaster', 0xe6e1d5)
-  f.quad([l, ceiling, b], [r, ceiling, b], [r, ceiling, -0.28], [l, ceiling, -0.28])
-  f.use('stone', 0xb0a796)
-  f.quad([l, floor, -0.28], [r, floor, -0.28], [r, floor, b], [l, floor, b])
-  // Gallery floor and its solid parapet.
-  f.use('plaster', 0xddd8cb)
-  f.box((l + r) / 2, band - 0.15, -7, r - l, 0.25, 4.4)
-  f.use('plaster', 0x9b6a4b)
-  f.box((l + r) / 2, band + 0.1, -4.8, r - l, 0.85, 0.07)
-  f.use('wood', 0x2b2420)
-  const casing = (x: number, y: number, z: number, w: number) => {
-    f.use('plaster', 0xe8e4d9)
-    f.box(x, y, z, w, 0.75, 0.38, 0.004)
-    f.use('metal', 0x17191b)
-    for (let i = 0; i * 0.75 < w - 0.1; i++)
-      f.box(x - w / 2 + 0.375 + i * 0.75, y + 0.035, z + 0.185, 0.69, 0.68, 0.02)
-  }
-  casing(9.4, floor + 0.75, -3.4, 1.5)
-  casing(9.4, floor, -6.6, 1.5)
-  casing(9.4, floor + 0.75, -6.6, 1.5)
-  f.use('metal', 0xc9ccca)
-  for (const x of [8.75, 10.05])
-    for (const z of [-3.25, -3.55])
-      f.tube(
-        [
-          [x, floor, z],
-          [x, floor + 0.75, z],
-        ],
-        0.014,
-        8,
-      )
-  // Two leather club chairs.
-  for (const [x, z, turn, c] of [
-    [11.3, -2.6, 200, 0x2a211c],
-    [9.1, -1.7, 40, 0x6d4a33],
-  ])
-    f.at(x, floor, z, turn, () => {
-      f.use('wood', c)
-      f.box(0, 0.1, 0, 0.62, 0.3, 0.72, 0.05)
-      for (const s of [-1, 1]) f.box(s * 0.36, 0.08, 0, 0.16, 0.5, 0.8, 0.05)
-      f.box(0, 0.3, -0.34, 0.6, 0.52, 0.18, 0.06)
-    })
-}
-
 function dioramaHall(f: Form) {
   const { x, z, rx, rz, top, band } = diorama
   const n = 72
@@ -567,15 +611,15 @@ function dioramaHall(f: Form) {
       if (up) f.quad(q[0], q[1], q[2], q[3])
       else f.quad(q[3], q[2], q[1], q[0])
     }
-    strip(0.5, top, 0, 0xd4cdbf)
-    strip(0, 0.5, 0.05, 0xb0a797)
+    strip(0.5, top, 0, 0xc9c8c1)
+    strip(0, 0.5, 0.05, 0xa9a69c)
     ledge(0.5, 0.05, true)
-    strip(band - 0.13, band + 0.13, 0.06, 0xded8ca)
+    strip(band - 0.13, band + 0.13, 0.06, 0xd3d2cb)
     ledge(band + 0.13, 0.06, true)
     ledge(band - 0.13, 0.06, false)
-    strip(top - 0.26, top + 0.12, 0.06, 0xded8ca)
+    strip(top - 0.26, top + 0.12, 0.06, 0xd3d2cb)
     ledge(top - 0.26, 0.06, false)
-    f.use('plaster', 0xded8ca)
+    f.use('plaster', 0xd3d2cb)
     ledge(top + 0.12, -0.3, true)
     // Flat roof, felted grey.
     f.use('stone', 0x8d877c)
@@ -584,7 +628,7 @@ function dioramaHall(f: Form) {
     if (run++ % 5 === 2) {
       const [px, pz] = at(i + 0.5, 0.02)
       f.at(px, 0, pz, (-(i + 0.5) * 360) / n, () => {
-        f.use('plaster', 0xded8ca)
+        f.use('plaster', 0xd3d2cb)
         f.box(0, 0.5, 0, 0.2, top - 0.6, 0.07)
       })
     }
@@ -594,150 +638,12 @@ function dioramaHall(f: Form) {
   for (let i = 0; i < 6; i++) f.box(-0.24 - 0.27 * i, 0, -1.12, 0.29, 1.1 - i * 0.183, 0.95, 0.01)
 }
 
-// Lawn up to a gravel walk 7 m before the front, and shrubs along the oval, by
-// floor rays through plate II-65.
-function garden(f: Form) {
-  const [l, r, n, s] = [-16, 15.2, 0.75, 7]
-  const curve = (x: number) => s + 0.35 * Math.sin(x * 0.21 + 0.4)
-  const cols = 26,
-    slices = 11
-  // Oval first, then the straight front of the cell.
-  const near = (x: number) => {
-    const q = 1 - ((x - diorama.x) / (diorama.rx + 0.15)) ** 2
-    return x < 0 && q > 0
-      ? Math.max(-6, diorama.z + (diorama.rz + 0.15) * Math.sqrt(q))
-      : x > -0.4
-        ? n
-        : -6
-  }
-  for (let k = 0; k < cols; k++) {
-    const [a, b] = [l + ((r - l) * k) / cols, l + ((r - l) * (k + 1)) / cols]
-    f.use('lawn', 0xffffff)
-    for (let i = 0; i < slices; i++) {
-      const y = 0.05 + (i / (slices - 1)) * 0.06
-      f.level(i / (slices - 1))
-      f.quad(
-        [a, y, curve(a)],
-        [b, y, curve(b)],
-        [b, y, near(b)],
-        [a, y, near(a)],
-        [a, curve(a), b, curve(b), b, near(b), a, near(a)],
-      )
-    }
-    f.use('stone', 0x59643a)
-    f.quad([a, 0.045, curve(a)], [b, 0.045, curve(b)], [b, 0.045, near(b)], [a, 0.045, near(a)])
-    f.quad([a, -0.1, curve(a)], [b, -0.1, curve(b)], [b, 0.05, curve(b)], [a, 0.05, curve(a)])
-  }
-  // Low wire on stakes along the walk.
-  f.use('metal', 0x3b3a34)
-  for (let x = l; x < r - 0.5; x += 1.6) {
-    f.tube(
-      [
-        [x, 0, curve(x) - 0.12],
-        [x, 0.3, curve(x) - 0.12],
-      ],
-      0.009,
-      5,
-    )
-    if (x + 1.6 < r) f.bar([x, 0.28, curve(x) - 0.12], [x + 1.6, 0.28, curve(x + 1.6) - 0.12], 0.006)
-  }
-  const greens = [0x33482a, 0x43592f, 0x55703a, 0x67814a]
-  // Loose shrubs: arching stems from the ground, leaves thick towards the top.
-  const shrub = (x: number, z: number, h: number, w: number, n: number) => {
-    for (let i = 0; i < 9; i++) {
-      const a = i * 2.4 + f.random(),
-        q = w * (0.4 + 0.6 * f.random())
-      const at = (t: number): XYZ => [
-        x + Math.cos(a) * q * t * t,
-        0.03 + h * (0.75 + 0.03 * i) * t,
-        z + Math.sin(a) * q * t * t,
-      ]
-      f.use('wood', 0x54452f)
-      f.tube([at(0), at(0.4), at(0.75), at(1)], 0.009, 4)
-      for (let k = 0; k < n / 9; k++) {
-        const t = 0.15 + 0.85 * f.random() ** 0.7,
-          c = at(t),
-          u = f.random() * 6.283,
-          d = 0.07 + 0.2 * w * f.random()
-        f.leaf(
-          [c[0] + Math.cos(u) * d, c[1] + (f.random() - 0.5) * 0.22, c[2] + Math.sin(u) * d],
-          new Vector3(Math.cos(u), 0.4, Math.sin(u)),
-          0.1,
-          greens,
-        )
-      }
-    }
-  }
-  for (let i = 0; i < 17; i++) {
-    const x = -14.6 + i * 0.86 + 0.4 * f.random()
-    shrub(x, near(x) + 0.55 + 0.5 * f.random(), 0.7 + 0.75 * f.random(), 0.42 + 0.25 * f.random(), 330)
-  }
-  // Two small clipped yews by the corner, then the pair beside the plinth.
-  for (const [x, z, h] of [
-    [-1.15, 1.35, 1.65],
-    [-0.45, 1.15, 1.15],
-  ]) {
-    f.use('wood', 0x2c3a22)
-    f.lathe(
-      x,
-      z,
-      [
-        [0.02, 0.36],
-        [h * 0.5, 0.33],
-        [h * 0.85, 0.17],
-        [h * 0.97, 0],
-      ],
-      12,
-    )
-    for (let i = 0; i < 900; i++) {
-      const t = f.random() ** 1.2,
-        a = f.random() * 6.283,
-        q = 0.39 * (1 - t ** 2.4) + 0.02
-      f.leaf(
-        [x + q * Math.cos(a), 0.04 + h * t, z + q * Math.sin(a)],
-        new Vector3(Math.cos(a), 0.6, Math.sin(a)),
-        0.06,
-        [0x24351f, 0x2f4427, 0x3b5230],
-      )
-    }
-  }
-  shrub(7.0, 3.3, 0.75, 0.3, 260)
-  shrub(9.4, 3.6, 0.6, 0.3, 240)
-  for (let i = 0; i < 9; i++)
-    shrub(13.9 + 0.9 * f.random(), -1.4 * i - 0.3, 0.8 + 0.5 * f.random(), 0.45, 300)
-  // The old tree left standing in the hanging garden. It forks in the eye.
-  f.use('wood', 0x3f382e)
-  const t: XYZ = [2.64, 0, -4.1]
-  f.tube([t, [2.6, 1.5, -4.12], [2.68, 3, -4.06], [2.62, 4.4, -4.1], [2.64, 5.8, -4.1]], 0.165, 12)
-  f.tube(
-    [
-      [2.63, 4.5, -4.1],
-      [2.5, 5.6, -4.05],
-      [2.2, 7, -3.9],
-      [2, 8.6, -3.7],
-    ],
-    0.09,
-    9,
-  )
-  f.tube(
-    [
-      [2.63, 4.2, -4.1],
-      [2.44, 4.55, -4],
-      [2.3, 4.7, -3.9],
-    ],
-    0.028,
-    6,
-  )
-  // Plants on the edge of the hanging garden.
-  for (const x of [1.35, 1.8, 2.3]) geranium(f, x, cell.floor + 0.35, -0.55, 0.8)
-}
-
 export function espritNouveau() {
   const f = new Form(112)
   front(f)
   eastWall(f)
   loggiaRoom(f)
-  living(f)
+  livingRoom(f)
   dioramaHall(f)
   garden(f)
   const { width, depth, foot, top } = cell

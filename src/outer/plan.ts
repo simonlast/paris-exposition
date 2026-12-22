@@ -54,7 +54,7 @@ export function outerClearing(x: number, z: number) {
 // Old trees of the Grand Palais garden that L'Esprit Nouveau was built among.
 // The first rises through the round eye of its roof. Its bare trunk is part
 // of the pavilion's own model, and `lift` sets the crown on top of it. The others follow the
-// crowns in plate II-65, with trunks and heights inferred.
+// crowns in the photographs and the rows of today, with heights inferred.
 export const outerTrees: {
   x: number
   z: number
@@ -64,11 +64,23 @@ export const outerTrees: {
   lift?: number
 }[] = [
   { x: -162.56, z: -204, height: 11, angle: 0.7, width: 0.9, lift: 5.6 },
-  { x: -148.6, z: -206.4, height: 17.2, angle: 2.1, width: 0.9 },
-  { x: -170.5, z: -190.6, height: 15.8, angle: 4.4, width: 0.88 },
-  { x: -165.8, z: -219.6, height: 18.4, angle: 1.3, width: 0.95 },
-  { x: -156.2, z: -220.4, height: 16.6, angle: 5.2, width: 0.9 },
-  { x: -183.6, z: -199.5, height: 17.4, angle: 3.3, width: 0.94 },
+  // Three trunks fixed by two photographs each, in rows that still stand.
+  { x: -151, z: -194.4, height: 21, angle: 5.2, width: 0.74 },
+  { x: -150.4, z: -206.4, height: 18, angle: 4, width: 0.85 },
+  { x: -144.6, z: -195.1, height: 18.4, angle: 5.4, width: 0.9 },
+  // Beside and behind the oval hall, and over the walk before the front.
+  { x: -180, z: -198.2, height: 16.4, angle: 3.3, width: 0.98 },
+  { x: -182, z: -211.8, height: 18.2, angle: 0.2, width: 0.95 },
+  { x: -172.4, z: -218.6, height: 18.8, angle: 1.3, width: 1 },
+  { x: -164.8, z: -219.8, height: 17.6, angle: 2.9, width: 0.95 },
+  { x: -156.6, z: -219.6, height: 18.4, angle: 5.2, width: 1 },
+  { x: -148.8, z: -217.6, height: 17, angle: 0.9, width: 0.95 },
+  { x: -170.5, z: -190.2, height: 16.4, angle: 4.4, width: 0.95 },
+  { x: -182.6, z: -190.8, height: 17.2, angle: 1.7, width: 0.95 },
+  { x: -143.6, z: -211.9, height: 16, angle: 3.7, width: 0.9 },
+  { x: -150.9, z: -186.6, height: 15.8, angle: 0.5, width: 0.9 },
+  { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
+  { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
   // Behind the Halte-relais and beside its path, after A45626S.
   { x: -170.7, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
   { x: -164.4, z: -185.6, height: 16.2, angle: 0.4, width: 0.85 },
@@ -91,3 +103,7 @@ export const outerTrees: {
     }),
   ),
 ]
+
+// The garden between the wings of the Grand Palais, planted above tree by
+// tree. The rougher trees of the surveyed city stay out of it.
+export const palaceGarden = (x: number, z: number) => x > -188 && x < -140 && z > -224 && z < -164

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { palaceGarden } from '../outer/plan.ts'
 import { distantTree, treeScale, type FoliageTextures } from '../foliage.ts'
 import { closeCity } from '../kit.ts'
 import { banks } from '../model.ts'
@@ -74,6 +75,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
     if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    if (palaceGarden(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })

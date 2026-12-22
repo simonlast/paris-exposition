@@ -13,6 +13,7 @@ import { polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
+import { espritGrounds } from '../outer/espritGarden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
@@ -117,6 +118,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
+  within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
