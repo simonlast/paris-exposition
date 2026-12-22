@@ -1,6 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, beam, group, relief, drum } from './kit.ts'
 import { level } from './clichySites.ts'
+import { eastern, turf } from './lambertSites.ts'
 import { turned } from './turned.ts'
 
 // Separate silhouette studies. A45568S and A45571X show opposite
@@ -149,57 +150,27 @@ function study(seated: boolean) {
 }
 const stone = 0xdacfb6,
   bronze = 0x685c4c
-function rosette() {
-  // The round, pierced ornaments are separate from the square lattice.
-  const xyz: number[] = [],
-    ix: number[] = []
-  for (const face of [-1, 1])
-    for (let j = 0; j < 9; j++) {
-      const th = j * 0.25 * Math.PI
-      for (let i = 0; i < 12; i++) {
-        const a = (i * Math.PI) / 6
-        for (const side of [-1, 1]) {
-          const r = j === 8 ? 0.078 : 0.108,
-            y = j === 8 ? 0 : 0.185
-          const u = (r + side * 0.011) * Math.sin(a),
-            v = (r + side * 0.011) * Math.cos(a) + y
-          xyz.push(
-            u * Math.cos(th) - v * Math.sin(th),
-            u * Math.sin(th) + v * Math.cos(th),
-            (j === 8 ? 0.015 : (j % 2) * 0.005) + face * 0.002,
-          )
-        }
-        const k = xyz.length / 3 - 2,
-          l = i === 11 ? k - 22 : k + 2
-        if (face === 1) ix.push(k, l, k + 1, k + 1, l, l + 1)
-        else ix.push(k, k + 1, l, l, k + 1, l + 1)
-      }
-    }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new Float32BufferAttribute(xyz, 3))
-  g.setIndex(ix)
-  g.computeVertexNormals()
-  return g
+export function seated(x: number, z: number) {
+  box(x, level, z, 0.584, 0.576, 0.584, stone)
+  drum(x, level + 0.57, z, 0.319, 0.079, stone)
+  relief('clichy-seated', () => study(true), x, level + 0.645, z, 1.065, 1.065, 1.065, stone)
 }
+// The archer stands at the edge of Lambert's lawn, on the axis of his garden.
+// A45590 and A45568S put him at (36.4, 170.3), the aerial at (36, 171.5).
+export const archer = { x: 36.2, z: 170.9 }
 export function court() {
-  box(43.6, level, 161.55, 0.584, 0.576, 0.584, stone)
-  drum(43.6, level + 0.57, 161.55, 0.319, 0.079, stone)
-  relief('clichy-seated', () => study(true), 43.6, level + 0.645, 161.55, 1.065, 1.065, 1.065, stone)
-  const h = 0.112
-  // The lawn ends at the threshold stones that cross the court (A45590).
-  box(33.21, 0, 157.36, 3.48, h, 11.48, 0x737742)
-  box(34.954, 0, 157.36, 0.105, 0.14, 11.51, stone)
+  // Threshold stones cross the court from the lawn to the foot of the slope.
   for (const [z, joints] of [
-    [161.76, [37.4]],
-    [162.36, [36.6, 39.3]],
-    [162.95, [38.2]],
+    [174.62, [38.6]],
+    [175.22, [37.9, 40.3]],
+    [175.81, [39.4]],
   ] as const) {
-    const ends = [35.02, ...joints, 40.95]
+    const ends = [37.3, ...joints, 41.95]
     for (let i = 1; i < ends.length; i++)
       box((ends[i - 1] + ends[i]) / 2, 0, z, ends[i] - ends[i - 1] - 0.012, 0.062, 0.58, 0xebe5d6)
   }
-  for (const z of [151.62, 163.1]) box(33.21, 0, z, 3.45, 0.132, 0.11, stone)
-  group(34, h, 156.3, 0, () => {
+  const h = turf(archer.x - eastern.x, archer.z - eastern.z) - 0.02
+  group(archer.x, h, archer.z, 0, () => {
     box(0, 0, 0, 1.078, 0.133, 0.96, stone)
     relief(
       'clichy-round',
@@ -229,12 +200,5 @@ export function court() {
       relief('clichy-archer', () => study(false), 0, 0, 0, 1.53, 1.53, 1.53, bronze)
       beam(-0.567, 3.044, 0.052, -0.876, 4.323, -0.341, 0.033, 0.033, bronze)
     })
-  })
-  group(31.892, h, 156.56, -90, () => {
-    const timber = 0x925837
-    for (let i = 0; i < 3; i++) box(0, 0.18 + i * 0.425, 0, 9.876, 0.077, 0.074, timber)
-    for (let i = -17; i <= 17; i++) box(i * 0.288, 0, 0, 0.058, 1.024, 0.052, timber)
-    for (let i = -6; i <= 6; i++)
-      relief('clichy-wheel', rosette, i * 0.763, 0.601, 0.053, 1, 1, 1, 0xf6efde)
   })
 }
