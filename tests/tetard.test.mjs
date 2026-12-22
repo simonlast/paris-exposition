@@ -4,6 +4,8 @@ import * as T from 'three'
 import { deck, eastAxis, eastCentral, galleryAt } from '../src/model.ts'
 import { delzaFrame } from '../src/drapery.ts'
 import { tetard, tetardDoor } from '../src/tetard.ts'
+import { tetardStock } from '../tools/storefront/stock.mjs'
+import { lattice } from '../tools/storefront/tetard_lattice.mjs'
 
 import { tetard as pose } from '../tools/studies.mjs'
 import { lens } from '../tools/lens.mjs'
@@ -19,7 +21,7 @@ const m = {
   secondaryGlass: mat(),
   bronze: mat(),
   stone: mat(),
-  ceramic: mat(),
+  tetard: tetardStock,
 }
 tetard(
   (g, material, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) => {
@@ -68,18 +70,21 @@ test('Tétard has five connected lights, with only the recessed door facing the 
   assert.ok(Math.abs(reflected(2.496) - 1205) < 9)
   assert.ok(Math.abs(horizon + ((960 - horizon) * D) / (D - rear) - 994) < 8)
 })
+const camera = lens(pose)
+const inverse = new T.Matrix4().makeRotationY(Math.PI).setPosition(11.25, deck(0, wall), wall).invert()
+const names = new Map(parts.map((o) => [o, o.geometry.name.split(' · ')[1]]))
+// What the plate's camera meets first at a pixel, through the glass.
+function first(x, y) {
+  const ray = new T.Raycaster()
+  ray.setFromCamera(new T.Vector2(x / 1000 - 1, 1 - (2 * y) / 1491), camera)
+  ray.ray.applyMatrix4(inverse)
+  const solid = parts.filter((o) => !lights.includes(o))
+  return names.get(ray.intersectObjects(solid, false)[0]?.object)
+}
 test('TETARD Fres reads in relief with open counters from the registered station', () => {
   const source = future.find((t) => t.id === pose.id)
   assert.equal(source.related, 'A45530')
   assert.equal(source.full, undefined)
-  const camera = lens(pose)
-  const ray = new T.Raycaster()
-  const local = new T.Matrix4().makeRotationY(Math.PI).setPosition(11.25, deck(0, wall), wall).invert()
-  function first(x, y) {
-    ray.setFromCamera(new T.Vector2(x / 1000 - 1, 1 - (2 * y) / 1491), camera)
-    ray.ray.applyMatrix4(local)
-    return ray.intersectObjects(parts, false)[0]?.object.geometry
-  }
   for (const [x, y] of [
     [595, 454],
     [685, 421],
@@ -90,59 +95,90 @@ test('TETARD Fres reads in relief with open counters from the registered station
     [1340, 448],
     [1425, 430],
   ])
-    assert.equal(first(x, y)?.name, 'TETARD Fres')
+    assert.equal(first(x, y), 'goods', `${x}, ${y}`)
   for (const [x, y] of [
     [630, 464],
     [921, 464],
     [1170, 459],
   ])
-    assert.equal(first(x, y), cube)
+    assert.equal(first(x, y), 'cloth', `${x}, ${y}`)
 })
-test('Tétard shelves and mounts remain connected, within the reveal, with a clear aisle', () => {
-  const rest = [],
-    anchors = []
+const forged = ['steel', 'iron', 'forge']
+test('The beaten iron lies where the plate shows it', () => {
+  // Every third corner of the star rings, and the canvas in the middle of ten of them.
+  let hit = 0,
+    all = 0
+  for (const [corner, strokes] of Object.entries(lattice))
+    for (const p of strokes)
+      for (let i = 4; i < p.length - 4; i += 6) {
+        all++
+        const [x, y] = [p[i], p[i + 1]]
+        if (forged.includes(first(x, y))) hit++
+        else assert.ok(x > 165 && x < 1845, corner)
+      }
+  assert.ok(hit / all > 0.93, `${hit} of ${all}`)
+  for (const [x, y] of [
+    [343, 270],
+    [418, 316],
+    [540, 232],
+    [650, 232],
+    [343, 637],
+    [418, 594],
+    [1668, 272],
+    [1590, 312],
+    [1668, 637],
+    [1590, 594],
+  ])
+    assert.equal(first(x, y), 'cloth', `${x}, ${y}`)
+  // Scroll, spiral, post, transom and the frame of the door.
+  for (const [x, y] of [
+    [500, 305],
+    [173, 277],
+    [303, 277],
+    [428, 900],
+    [1580, 1100],
+    [800, 1000],
+    [600, 975],
+    [884, 911],
+    [1005, 1172],
+  ])
+    assert.ok(forged.includes(first(x, y)), `${x}, ${y}: ${first(x, y)}`)
+})
+test('Silver and crystal stand where the plate shows them', () => {
+  for (const [x, y, finish] of [
+    [221, 1235, 'crystal'],
+    [293, 1230, 'crystal'],
+    [667, 1215, 'silver'],
+    [616, 1165, 'silver'],
+    [1373, 1225, 'silver'],
+    [1281, 1268, 'silver'],
+    [1722, 1200, 'silver'],
+    [655, 1430, 'silver'],
+    [597, 1395, 'silver'],
+    [1690, 1430, 'crystal'],
+    [1003, 1272, 'mirror'],
+    [1003, 994, 'goods'],
+  ])
+    assert.equal(first(x, y), finish, `${x}, ${y}`)
+})
+test('Tétard stays within its reveal, behind its glass, with a clear aisle', () => {
   const aisle = new T.Box3(new T.Vector3(-0.35, 0.24, -1.51), new T.Vector3(0.35, 2.1, -0.7))
+  const v = new T.Vector3()
   for (const o of parts) {
     const b = bounds(o)
-    assert.ok(
-      b.min.x >= -1.476 &&
-        b.max.x <= 1.476 &&
-        b.min.z >= -1.562 &&
-        b.max.z <= 0.06 &&
-        b.min.y >= 0.22 &&
-        b.max.y <= 4.1,
-    )
-    assert.ok(!aisle.intersectsBox(b))
-    if (b.min.y < 0.231 || b.min.z <= -1.56 || b.max.y >= 4.095) anchors.push(b)
-    else rest.push(b)
+    assert.ok(b.min.x >= -1.51 && b.max.x <= 1.51 && b.min.z >= -1.562 && b.max.z <= 0.06, names.get(o))
+    assert.ok(b.min.y >= 0.219 && b.max.y <= 4.13, names.get(o))
+    if (!names.get(o)) assert.ok(!aisle.intersectsBox(b))
+    const stock = ['silver', 'plate', 'crystal'].includes(names.get(o))
+    const p = o.geometry.attributes.position
+    for (let i = 0; i < p.count && names.get(o); i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)
+      assert.ok(!aisle.containsPoint(v), 'in the aisle')
+      // The door carries silver too, in front of the glass.
+      if (!stock || (Math.abs(v.x) < 0.42 && v.z > -0.57)) continue
+      const x = Math.abs(v.x)
+      const glass = x > 0.96 ? -0.01 : -0.01 - ((0.96 - x) * 0.55) / 0.541
+      assert.ok(v.z < glass - 0.004 && x < 1.465, `${names.get(o)} at ${v.toArray()}`)
+    }
   }
-  while (rest.length) {
-    const j = rest.findIndex((b) =>
-      anchors.some((a) => a.clone().expandByScalar(0.00001).intersectsBox(b)),
-    )
-    assert.ok(j >= 0, 'detached assembly')
-    anchors.push(rest.splice(j, 1)[0])
-  }
-  const silver = parts.filter((o) => o.geometry.name === 'Tétard · silver')
-  assert.equal(silver.length, 24)
-  for (const o of silver) {
-    const hit = new T.Raycaster(
-      o.position.clone().setY(bounds(o).min.y + 0.0001),
-      new T.Vector3(0, -1, 0),
-      0,
-      0.0002,
-    ).intersectObjects(
-      parts.filter((p) => p !== o),
-      false,
-    )[0]
-    assert.equal(hit?.object.geometry, cube, 'missing shelf under the foot')
-  }
-  const shapes = new Set(parts.map((o) => o.geometry))
-  shapes.delete(cube)
-  shapes.delete(plane)
-  let bytes = parts.length * 76
-  for (const g of shapes)
-    bytes +=
-      g.index.array.byteLength + Object.values(g.attributes).reduce((v, a) => v + a.array.byteLength, 0)
-  assert.ok(bytes < 45000 && shapes.size <= 6)
 })

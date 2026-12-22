@@ -231,6 +231,24 @@ Two views of the front solved together: [report plate XXX](https://cnum.cnam.fr/
 
 Run `herbst_prints.py` with the scan for the atlas and `herbst.mjs` for the shop.
 
+## Tétard Frères
+
+[EALP 0 221](https://dr.madparis.fr/IMG/jpg/ealp_0_221.jpg), Musée des Arts décoratifs, a link only. Taken square on, and cut off 1.8 m above the floor of the shop.
+
+| Object                                                                                      | Standing   | Basis                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| Beaten frame, scrolls, 72 star rings, white spirals, octagon, clips, letters                | Documented | Read from the plate. One corner of the star lattice by eye, the other three fitted to the plate |
+| Pale canvas behind the sign                                                                 | Documented | White where the sun reaches it. The brown middle of the older model was the shade of an awning  |
+| Yokes, fluted strips, posts, slanting lights, octagon and mirror on the door, trade diamond | Documented | Plate                                                                                           |
+| Silver, crystal and cachepots on two shelves                                                | Documented | Place, height and outline. Spouts, dark handles and everything facing away are partly inferred  |
+| Two lower shelves                                                                           | Inferred   | Below the edge of the plate. They repeat the two above                                          |
+| Plinth, panels under the glass, back wall                                                   | Inferred   | As plain as possible                                                                            |
+| All colours                                                                                 | Inferred   |                                                                                                 |
+
+The cords with tassels beside the mirror are taken for part of DELZA's reflection and left out.
+
+Run `tetard_prints.py` for the atlas and `tetard.mjs` for the shop.
+
 ## L'Acropole
 
 Autochrome [A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3), 12 October 1925, for the goods and every colour. [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg), a link only, for sharp lines. The goods differ between the two. **We show A47195**.

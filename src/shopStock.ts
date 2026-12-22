@@ -19,6 +19,10 @@ type Finish =
   | 'steel'
   | 'iron'
   | 'forge'
+  | 'silver'
+  | 'plate'
+  | 'mirror'
+  | 'crystal'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
@@ -56,6 +60,19 @@ export const acropoleFinishes: Finish[] = [
   'gloss',
   'goods',
   'lustre',
+]
+
+export const tetardFinishes: Finish[] = [
+  'steel',
+  'iron',
+  'forge',
+  'silver',
+  'plate',
+  'mirror',
+  'crystal',
+  'cloth',
+  'goods',
+  'gloss',
 ]
 
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
@@ -111,6 +128,9 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
   // Forged iron, waxed: a soft metal sheen that follows every hammer mark.
   const forged = () =>
     new T.MeshStandardMaterial({ ...lit, metalness: 0.8, roughness: 0.34, envMapIntensity: 1.4 })
+  // Polished silver mirrors the shop and the street, see streetMaterials.ts.
+  const polished = () =>
+    new T.MeshStandardMaterial({ map, vertexColors: true, metalness: 0.9, roughness: 0.2 })
   const make: Record<Finish, () => T.MeshStandardMaterial> = {
     cloth: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
     // Satin and lamé, seen from both sides.
@@ -127,6 +147,19 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     steel: forged,
     iron: forged,
     forge: forged,
+    silver: polished,
+    plate: polished,
+    mirror: polished,
+    // Cut crystal covers part of the samples of each pixel, as the net does.
+    crystal: () =>
+      new T.MeshStandardMaterial({
+        ...lit,
+        emissiveIntensity: 0.05,
+        roughness: 0.05,
+        opacity: 0.5,
+        alphaToCoverage: true,
+        envMapIntensity: 2,
+      }),
     wax: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.42 }),
     // Strands thin out from shell to shell through the alpha of the atlas.
     fur: () =>
