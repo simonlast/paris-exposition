@@ -14,6 +14,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
+- Open, from `pc-esplanade-gate`: the pale lamp post 7.7 m high with two hanging lights on a round refuge at x 16.2, z -244.2, the low flower bed between it and the gate, and the seated stone group beside the Petit Palais steps (x 39, z -260, under 2 m high).
 
 ## Porte d'Orsay
 
@@ -77,6 +78,7 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretagneGarden.ts` and `src/outer/slates.ts`. [Measurements](../../research/atlas/bretagne.md).
 
 - Four cameras were solved on the house. All its slopes meet as planes, so change a ridge or an eave in `bretagne.ts` only together with the slope functions at its head.
+- The timber porch is measured through the cameras of A47993 and A45689S, both within a few centimetres. Do not lower its ties: the name shows under them.
 - `slates()` lays single slates on any flat outline, also a concave one. Use it for the other slate roofs of the village.
 - Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
@@ -94,6 +96,25 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 - `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
 - Rope and dark rooms: visitors looked in from the door, so nobody enters.
 - Open: the walls of the house across the court, which no photograph shows; the neighbours, Franche-Comté and Le Clos normand, are still plain blocks.
+
+## Transformer tower and the lower quay (plot 136)
+
+By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayWalls.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
+
+- Behind the French village the bank has two levels: the Cours with its parapet, a strip of trees, then a quay 2.3 m lower. `lowerQuay` in `src/albert/quay.ts` holds its ends, walls, steps and height. Visitors walk down the steps beside the house.
+- It ends at plate x 22, just before the village restaurant, which is still a plain block at street level. Move `east` there, and `lowerQuayRun` in `src/landscape.ts` with it, once that is built.
+- The young trees beside the tower have their own heights in `src/gates/albertTrees.ts`. Full-grown ones hide it.
+- `gasLamp` is the street lamp of the Cours. Use it for the rest of the village.
+- Open: what stood on the lower quay besides the houses, and the rest of the steps on the plan.
+
+## The Soviet pavilion (plot 84)
+
+By Konstantin Melnikov. Code in `src/outer/ussr.ts`, measures in `src/outer/ussrPlan.ts`, the sign in `src/outer/ussrSign.ts`. [Measurements](../../research/atlas/ussr.md).
+
+- Two timber halls with a stair up, across and down between them, under five pairs of crossed boards. The plan is the same turned half round, so one half is modelled and turned.
+- Two of its photographs were taken before the hall of plot 85 stood in front of it. The fair of May 1925 has that hall, so we keep it, and `near` cuts it out of those two views.
+- The vertical air photograph sets its place. The slanted one is about 4 m off here and only serves for shapes.
+- Open: the east end repeats the west end. The long outer walls, the rooms and the goods on the racks are inferred.
 
 ## Plans from the official report
 

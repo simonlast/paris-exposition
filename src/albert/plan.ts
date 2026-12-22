@@ -36,8 +36,9 @@ export const plots = {
   L120: plot('Groupe sanitaire', 'IX', [-23.7, -8.2], [-17.2, -8.2], [-17.2, -5.1], [-23.7, -5.1]),
   K120: plot('Transformateurs', 'IX', [-55.4, -6.5], [-52.7, -6.5], [-52.7, -3.7], [-55.4, -3.7]),
   S120: plot('Boutique de brodeuse', 'IX', [-40.9, -9.8], [-35.3, -9.8], [-34.9, -8], [-41.2, -8]),
-  A136A: plot('Pavillon Carde', 'IX', [-52.1, 27.6], [-47.9, 27.6], [-47.9, 31.8], [-52.1, 31.8]),
-  A136: plot('Transformateurs électriques', 'IX', [-43.7, 29.1], [-30.3, 29.1], [-30.3, 38.7], [-43.7, 38.7]),
+  // The plate has these two numbers the other way round, see research/atlas/transformer.md.
+  A136A: plot('Transformateurs électriques', 'IX', [-52.1, 27.6], [-47.9, 27.6], [-47.9, 31.8], [-52.1, 31.8]),
+  A136: plot('Pavillon Carde', 'IX', [-43.7, 29.1], [-30.3, 29.1], [-30.3, 38.7], [-43.7, 38.7]),
   A134: plot('Bar du village', 'IX', [-25.8, 30.2], [-22.8, 30.2], [-22.8, 32.5], [-20.4, 32.5], [-19, 33.9], [-19, 35.8], [-20.4, 37.1], [-25.8, 37.1]),
   A132: plot('École', 'IX', [-9.1, 28.2], [4.3, 28.2], [4.3, 37.5], [-9.1, 37.8]),
   A130: plot('Pavillon Albert Picha', 'IX', [5.2, 31.4], [8, 31.4], [8, 37.4], [5.2, 37.4]),

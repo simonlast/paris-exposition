@@ -39,7 +39,15 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
   // Head in metres from the bridge of the nose, facing +z.
   function head(
     at,
-    { painted = true, hair = 'blond', bob = true, knot = false, crop = -0.19, cell = 0.0048 } = {},
+    {
+      painted = true,
+      hair = 'blond',
+      bob = true,
+      knot = false,
+      sleek = false,
+      crop = -0.19,
+      cell = 0.0048,
+    } = {},
   ) {
     // A long narrow face, as the fashion was.
     const frame = at.clone().multiply(new Matrix4().makeScale(0.93, 1.035, 1))
@@ -108,15 +116,20 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       )(p)
     }
     // Waved hair, close to the skull, with a roll at the nape.
-    // Or combed flat and drawn back to a knot.
+    // Or combed flat and drawn back to a knot, or flat with curls at the nape.
     const wave = knot
       ? (p) => 0.0007 * Math.sin((p.y - 0.55 * p.z) * 420 + 40 * p.x)
-      : (p) => 0.0022 * Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
+      : (p) => (sleek ? 0.1 : 1) * 0.0022 * Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
     const shell = blend(
-      0.014,
+      sleek ? 0.006 : 0.014,
       E(0, 0.028, -0.079, 0.0765, 0.098, 0.0965),
       mirrored(E(0.064, -0.02, -0.056, 0.0155, bob ? 0.044 : 0.03, 0.034)),
-      C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02),
+      ...(sleek
+        ? [-0.05, -0.03, -0.01, 0.012, 0.034, 0.053].flatMap((x, i) => [
+            E(x, -0.052 - 0.006 * (i % 2), -0.158 + 5 * x * x, 0.0125, 0.0135, 0.0125),
+            E(x + 0.008, -0.073 + 0.007 * (i % 2), -0.15 + 5 * x * x, 0.0115, 0.0125, 0.0115),
+          ])
+        : [C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02)]),
       E(0, -0.03, -0.12, 0.066, 0.058, 0.05),
       ...(knot ? [E(0, -0.035, -0.187, 0.044, 0.04, 0.034)] : []),
     )
@@ -151,7 +164,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       frame,
       cell: cell * 1.15,
       finish: 'wax',
-      uv: (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * 5.2],
+      uv: (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * (sleek ? 0.7 : 5.2)],
     })
   }
   // Legs in silk and strapped shoes. Feet are given as [x, z, turn].

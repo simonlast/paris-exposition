@@ -19,7 +19,7 @@ import { form, front, moves } from './christofleSites.ts'
 import { cloud, marble, mix, shade } from './plumet.ts'
 
 const { wall, pier, wing, back, dome, panel, porch, walk } = form
-const white = 0xede5d6,
+const white = 0xf4eddf,
   metal = 0xb9ae97,
   pavement = 0xc9c3b6
 
@@ -28,7 +28,7 @@ const stucco = (x: number, y: number, z: number) => {
   const along = x + z
   const run = Math.max(0, cloud(along * 2.1, y * 0.18) - 0.52) * Math.max(0, (y - 2.5) / 3.6)
   const foot = Math.max(0, 0.7 - y) * 0.13 * (0.6 + cloud(along * 3, y * 4))
-  return shade(white, 0.975 + 0.05 * (cloud(along * 0.7, y * 0.6) - 0.5) - 0.3 * run - foot)
+  return shade(white, 0.985 + 0.022 * (cloud(along * 0.7, y * 0.6) - 0.5) - 0.17 * run - foot)
 }
 // Walls are cut into squares of half a metre, so the paint can vary over them.
 function plain(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) {
@@ -75,7 +75,10 @@ function pierForm() {
         const g = new T.BufferGeometry()
         g.setAttribute(
           'position',
-          new T.Float32BufferAttribute([...at(a, da, y0), ...at(b, db, y0), ...at(b, db, y1), ...at(a, da, y1)], 3),
+          new T.Float32BufferAttribute(
+            [...at(a, da, y0), ...at(b, db, y0), ...at(b, db, y1), ...at(a, da, y1)],
+            3,
+          ),
         )
         g.setIndex([0, 1, 2, 0, 2, 3])
         g.computeVertexNormals()
@@ -130,7 +133,10 @@ function hall() {
     add(plain(a, b, 0, wall, wing.far, wing.near), coping(a, b, wall, wing.far, wing.near))
     // Shelf over the carvings.
     const x = s * (wing.end + 0.17)
-    add(slab(x, 4.47, -5.25, 0.36, 0.25, 5.62, white), slab(x - s * 0.05, 4.4, -5.25, 0.25, 0.08, 5.4, white))
+    add(
+      slab(x, 4.47, -5.25, 0.36, 0.25, 5.62, white),
+      slab(x - s * 0.05, 4.4, -5.25, 0.25, 0.08, 5.4, white),
+    )
   }
   add(coping(-5, 5, wall, back, 0))
   // Shelf over the porch, with a smaller step beneath.
@@ -147,7 +153,8 @@ function hall() {
 
 function doorGlass() {
   const parts: T.BufferGeometry[] = []
-  const deepTone = (x: number, y: number) => mix(0x14130f, 0x3a3226, 0.28 * y - 0.25 + 0.2 * cloud(x * 5, y))
+  const deepTone = (x: number, y: number) =>
+    mix(0x14130f, 0x3a3226, 0.28 * y - 0.25 + 0.2 * cloud(x * 5, y))
   for (const s of both) {
     parts.push(slab(s * 2.41, 0.66, -porch.deep + 0.08, 1.06, 2.38, 0.02, deepTone))
     parts.push(slab(s * (porch.half - 0.022), 1.01, -0.6, 0.02, 2.02, 0.5, deepTone))
@@ -157,15 +164,16 @@ function doorGlass() {
   return g
 }
 
-// Tapered pedestal of brown marble with a flared bronze bowl.
+// Block of veined grey marble with a flared bronze bowl.
 function pedestal() {
-  const g = new T.CylinderGeometry(0.3 * Math.SQRT2, 0.375 * Math.SQRT2, 0.95, 4, 10).toNonIndexed()
+  const g = new T.CylinderGeometry(0.335 * Math.SQRT2, 0.345 * Math.SQRT2, 0.95, 4, 12).toNonIndexed()
   g.rotateY(Math.PI / 4).translate(0, 0.475, 0)
   g.computeVertexNormals()
-  const vein = (x: number, y: number, z: number) => mix(marble('grey', (x + z) * 1.6, y * 1.6), 0x6a5c43, 0.68)
+  const vein = (x: number, y: number, z: number) =>
+    mix(marble('grey', (x + z) * 1.9, y * 1.9), 0x9a8c74, 0.42)
   return fuse(
     painted(g, vein),
-    slab(0, 0, 0, 0.84, 0.07, 0.84, vein),
+    slab(0, 0, 0, 0.74, 0.05, 0.74, vein),
     turned(
       [
         [0.1, 0.95],
@@ -196,7 +204,10 @@ const pot = () =>
       [0, 0.45],
     ],
     20,
-    (x, y, z) => (y > 0.44 && Math.hypot(x, z) < 0.28 ? 0x3a2f22 : mix(0x4a4238, 0x6a5e4d, cloud(x * 6 + z * 6, y * 5))),
+    (x, y, z) =>
+      y > 0.44 && Math.hypot(x, z) < 0.28
+        ? 0x3a2f22
+        : mix(0x4a4238, 0x6a5e4d, cloud(x * 6 + z * 6, y * 5)),
   )
 
 // Spun metal, tarnished a little unevenly, on a white collar.
@@ -220,10 +231,14 @@ function orb() {
 }
 function domeForm() {
   const { radius: r, top } = dome
+  // The shell spreads toward its foot, where it meets the drum in a wide lip.
   const line: [number, number][] = []
   for (let i = 0; i <= 26; i++) {
     const a = ((i / 26) * Math.PI) / 2
-    line.push([Math.max(0.001, (r - 0.12) * Math.cos(a)), 7.3 + (top - 7.3) * Math.sin(a) ** 0.92])
+    line.push([
+      Math.max(0.001, (r - 0.12) * (Math.cos(a) ** 1.25 * 0.62 + Math.cos(a) * 0.38)),
+      7.3 + (top - 7.3) * Math.sin(a) ** 1.2,
+    ])
   }
   return fuse(
     turned(
@@ -414,6 +429,25 @@ function planting() {
       // Taller than in the avenue: the leaves reach the knee.
       const k = 1.5
       sized(k, () => paleBed([-14.25 / k, -12.75 / k], [(z0 + 0.35) / k, (z1 - 0.35) / k]))
+      // The leaves close into one bank that rises to the wall, as in the postcard.
+      const plants: Seedling[] = [],
+        heads: Seedling[] = []
+      for (let x = -14.35; x < -12.75; x += 0.23)
+        for (let z = z0 + 0.4; z < z1 - 0.3; z += 0.27) {
+          const size = 1.25 + 0.35 * r() + 0.3 * ((-12.75 - x) / 1.6)
+          const plant = {
+            x: x + 0.16 * (r() - 0.5),
+            y: 0.04,
+            z: z + 0.18 * (r() - 0.5),
+            size,
+            height: size * (0.95 + 0.4 * r()),
+            turn: 6.3 * r(),
+            tilt: new T.Vector3(0.5 * (r() - 0.35), 1, 0.4 * (r() - 0.5)).normalize(),
+          }
+          ;(r() < 0.2 ? heads : plants).push({ ...plant, colour: r() < 0.7 ? 0xf3ece0 : 0xeec9c4 })
+        }
+      grow('pallid', plants)
+      grow('carpet', heads)
       for (const z of i ? [132.74, 129.85] : [143.5, 146.75]) cone(-12.15, z, 0.31, 1.24)
     })
   })
@@ -421,8 +455,10 @@ function planting() {
   group(0, soil - 0.05, 0, 0, () => {
     globe(-15.55, 145.75, 0.8, 1.25, 0)
     globe(-15.55, 130.25, 0.8, 1.25, 0)
-    for (let i = 0; i < 9; i++) bush(-17.1 - 0.86 * i + 0.3 * r(), 147 + 0.3 * r(), 0.42, 0.5 + 0.22 * r())
-    for (let i = 0; i < 9; i++) bush(-17.1 - 0.86 * i + 0.3 * r(), 128.75 + 0.3 * r(), 0.42, 0.5 + 0.22 * r())
+    for (let i = 0; i < 9; i++)
+      bush(-17.1 - 0.86 * i + 0.3 * r(), 147 + 0.3 * r(), 0.42, 0.5 + 0.22 * r())
+    for (let i = 0; i < 9; i++)
+      bush(-17.1 - 0.86 * i + 0.3 * r(), 128.75 + 0.3 * r(), 0.42, 0.5 + 0.22 * r())
     for (let i = 0; i < 7; i++) bush(-24.6 + 0.8 * (r() - 0.5), 147.6 + 0.35 * i, 0.6, 0.8 + 0.5 * r())
   })
 }
@@ -443,7 +479,17 @@ function roofs() {
       hedge(x, z, w - 0.45, d - 0.45, 0.34, pier.top - 0.02)
       for (const a of both)
         for (const b of both)
-          relief('christofle-orb', orb, x + a * (w / 2 - 0.18), pier.top + 0.02, z + b * (d / 2 - 0.18), 0.235, 0.235, 0.235, 0xffffff)
+          relief(
+            'christofle-orb',
+            orb,
+            x + a * (w / 2 - 0.18),
+            pier.top + 0.02,
+            z + b * (d / 2 - 0.18),
+            0.235,
+            0.235,
+            0.235,
+            0xffffff,
+          )
     }
   }
   // Looser growth along the two shelves: young shoots, not yet clipped.
@@ -492,42 +538,64 @@ export function christofle(_p: Place) {
       const r = dice(7)
       grow(
         'laurel',
-        Array.from({ length: 9 }, (_, i) => {
-          const a = i * 2.4
+        Array.from({ length: 22 }, (_, i) => {
+          const a = i * 2.4,
+            lean = 0.25 + 1.1 * ((i + 0.5) / 22)
           return {
             x: -0.32 + 0.1 * Math.cos(a),
             y: porch.floor + 1.12,
             z: 0.05 + 0.1 * Math.sin(a),
             size: 0.3 + 0.08 * r(),
-            height: 0.3 + 0.1 * r(),
+            height: 0.33 - 0.07 * lean + 0.06 * r(),
             turn: 6.3 * r(),
-            tilt: new T.Vector3(0.55 * Math.cos(a), 1, 0.55 * Math.sin(a)).normalize(),
+            tilt: new T.Vector3(lean * Math.cos(a), 1, lean * Math.sin(a)).normalize(),
           }
         }),
       )
-      hedge(-0.12, -0.46, 2.5, 0.34, 0.36, porch.floor + 0.28)
+      hedge(-0.12, -0.46, 2.56, 0.4, 0.42, porch.floor + 0.26)
       for (const s of both) {
         relief('christofle-pot', pot, s * 4, 0.7, 0.98, 0.7, 0.9, 0.7, 0xffffff)
-        relief('christofle-stem', () => turned([[0.03, 0], [0.022, 1]], 8, 0x5c4c38), s * 4, 1.1, 0.98, 1, 0.3, 1, 0xffffff)
-        globe(s * 4, 0.98, 0.72, 0.5, 1.33)
+        relief(
+          'christofle-stem',
+          () =>
+            turned(
+              [
+                [0.03, 0],
+                [0.022, 1],
+              ],
+              8,
+              0x5c4c38,
+            ),
+          s * 4,
+          1.1,
+          0.98,
+          1,
+          0.3,
+          1,
+          0xffffff,
+        )
+        globe(s * 4, 0.98, 0.86, 0.52, 1.36)
       }
     })
     planting()
     // The end of Lambert's garden seen past the lawn: a mirror of the one
     // behind the glove pavilion across the avenue.
-    relief('lambert-shaft-8', () => beaconForm(8, false), -22.92, 0.1, 147.5, 1, 1, 1, 0xffffff)
+    relief('lambert-shaft-8', () => beaconForm(8, false), -22.92, 0.1, 147.4, 0.88, 1, 0.88, 0xffffff)
     trellisRun([-30.4, 148.05], [-23.6, 148.05], [0.62, 1.58, 2.54, 3.5, 4.46, 5.42, 6.38], 0.24)
-    whole('lamp', lamp, -11.62, walk, 151.95)
-    whole('lantern', lantern, -11.62, walk, 151.95)
+    for (const [key, make] of [
+      ['lamp', lamp],
+      ['lantern', lantern],
+    ] as const)
+      relief('christofle-' + key, make, -11.85, walk, 151.78, 0.82, 0.985, 0.82, 0xffffff)
     // Folding chairs along the walk.
     for (const [x, z, facing] of [
-      [-12.1, 149.75, 128],
-      [-11.75, 149.05, 118],
-      [-13.6, 151.45, 170],
-      [-14.35, 151.6, 192],
-      [-15.1, 151.4, 176],
+      [-12.0, 150.6, 140],
+      [-11.72, 149.8, 148],
+      [-14.9, 151.45, 170],
+      [-15.75, 151.6, 192],
+      [-16.5, 151.4, 176],
     ] as const)
-      chair('folded', x, z, facing, walk)
+      chair('slat', x, z, facing, walk)
   })
   return true
 }

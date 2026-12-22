@@ -13,7 +13,7 @@ export const form = {
   // The two ends stand back from the piers. The back mirrors the front.
   wing: { end: 8.28, near: -1.61, far: -8.89 },
   back: -10.5,
-  dome: { z: -5.85, radius: 2.45, top: 8.88 },
+  dome: { z: -5.85, radius: 2.85, top: 8.86 },
   // Porch: a sunk panel, and an opening within it.
   panel: { half: 3.84, top: 4.2, sunk: 0.22 },
   porch: { half: 3.4, top: 3.39, deep: 0.97, floor: 0.43 },
