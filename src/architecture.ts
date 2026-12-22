@@ -289,9 +289,9 @@ function pavilion(p: Place) {
       }
   }
 }
-export function architecture() {
+export function architecture(chosen: (p: Place) => boolean = () => true) {
   for (const p of places)
-    if (p.kind !== 'shops')
+    if (p.kind !== 'shops' && chosen(p))
       group(p.x, 0, p.z, p.rot, () => {
         if (p.ref !== '83') return pavilion(p)
         // The hipped end meets the provisional western wing. Keep one

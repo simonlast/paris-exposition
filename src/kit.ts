@@ -20,6 +20,13 @@ export function rnd() {
 export const pick = <A>(a: A[]) => a[Math.floor(rnd() * a.length)]
 export const both = [-1, 1]
 const paints = new Map<string, T.BufferGeometry>()
+// Shapes whose maker drew from the seeded sequence. Building one elsewhere
+// would shift every later draw here, so these always stay in place.
+const seeded = new Set<string>()
+// A workshop worker builds one share of the reliefs and stands an empty shape
+// in for the rest.
+let share: ((key: string) => boolean) | undefined
+const blank = new T.BufferGeometry()
 // Register a prebuilt relief, or read the original after offline assembly.
 export function reliefTemplate(key: string, shape?: T.BufferGeometry) {
   const id = 'relief:' + key
@@ -109,7 +116,11 @@ function place(
   const shiny = color === gold
   const id = region + key + shiny
   if (!bins.has(id)) {
-    if (!paints.has(key)) paints.set(key, make())
+    if (!paints.has(key)) {
+      const before = seed
+      paints.set(key, share && !share(key) ? blank : make())
+      if (seed !== before) seeded.add(key)
+    }
     bins.set(id, {
       shape: paints.get(key)!,
       ground: key === 'ground',
@@ -255,6 +266,38 @@ export function beam(
     Math.atan2(dx, dz),
   )
 }
+// Build a share of the reliefs that fn places, without a scene. Returns each
+// new shape with the size it is drawn at, which its distance tiers depend on.
+export function harvest(mine: (key: string) => boolean, fn: () => void) {
+  share = mine
+  try {
+    fn()
+    const sizes = new Map<T.BufferGeometry, T.Vector3>()
+    const scale = new T.Vector3()
+    for (const bin of bins.values()) {
+      if (!tiered(bin)) continue
+      const size = sizes.get(bin.shape) ?? new T.Vector3()
+      for (const m of bin.matrix) size.max(scale.setFromMatrixScale(m))
+      sizes.set(bin.shape, size)
+    }
+    return [...paints]
+      .filter(([key, shape]) => key.startsWith('relief:') && shape !== blank && !seeded.has(key))
+      .map(([key, shape]) => ({
+        key: key.slice(7),
+        shape,
+        size: sizes.get(shape),
+      }))
+  } finally {
+    share = undefined
+    // The shapes are about to leave this thread. A later share starts afresh.
+    for (const key of paints.keys())
+      if (key.startsWith('relief:') || paints.get(key) === blank) paints.delete(key)
+    bins.clear()
+    palette.clear()
+  }
+}
+const tiered = ({ finish, shape: g }: Bin) =>
+  finish === base && g.hasAttribute('color') && !g.hasAttribute('uv') && !!g.index
 // Lamps and sculpture recur in many reflection passes. The smaller
 // targets only need the low-frequency silhouette. Share the instance buffers.
 export const closeCity = 8,
@@ -267,7 +310,7 @@ export function flush(scene: T.Scene, ground: T.Material) {
   const pools = new Map<T.BufferGeometry, Bin>()
   for (const [id, bin] of bins) {
     const g = bin.shape
-    if (bin.finish !== base || !g.hasAttribute('color') || g.hasAttribute('uv') || !g.index) continue
+    if (!tiered(bin)) continue
     const pool = pools.get(g)
     if (pool) {
       pool.matrix.push(...bin.matrix)
