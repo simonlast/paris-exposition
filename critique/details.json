@@ -3917,5 +3917,633 @@
    ],
    "walk": 2
   }
+ ],
+ "A45578S": [
+  {
+   "name": "Tiled roof and dormers",
+   "box": [
+    0.55,
+    0.15,
+    0.95,
+    0.42
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Blue timbers and bay",
+   "box": [
+    0.53,
+    0.2,
+    0.7,
+    0.62
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Stepped pavilion of Lyon",
+   "box": [
+    0.32,
+    0.27,
+    0.54,
+    0.6
+   ]
+  },
+  {
+   "name": "Pergola and its climbers",
+   "box": [
+    0.68,
+    0.34,
+    0.96,
+    0.68
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Flower beds and hedge",
+   "box": [
+    0.3,
+    0.62,
+    0.96,
+    0.93
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Lamps and pointed evergreens",
+   "box": [
+    0.17,
+    0.12,
+    0.42,
+    0.7
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Road, kerb and the Invalides",
+   "box": [
+    0.04,
+    0.3,
+    0.3,
+    0.93
+   ]
+  }
+ ],
+ "A45549S": [
+  {
+   "name": "Flower bed",
+   "box": [
+    0.2,
+    0.62,
+    0.96,
+    0.95
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Tiled roof and dormers",
+   "box": [
+    0.32,
+    0.17,
+    0.67,
+    0.5
+   ]
+  },
+  {
+   "name": "Pergola and its climbers",
+   "box": [
+    0.38,
+    0.37,
+    0.7,
+    0.63
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Young trees before the gallery",
+   "box": [
+    0.66,
+    0.28,
+    0.97,
+    0.62
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Stepped pavilion of Lyon",
+   "box": [
+    0.13,
+    0.26,
+    0.34,
+    0.6
+   ]
+  },
+  {
+   "name": "Hedge and pointed evergreen",
+   "box": [
+    0.1,
+    0.45,
+    0.36,
+    0.66
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Path and kerb",
+   "box": [
+    0.03,
+    0.62,
+    0.5,
+    0.97
+   ]
+  }
+ ],
+ "A45595S": [
+  {
+   "name": "Near pillar of marble",
+   "box": [
+    0.03,
+    0.27,
+    0.2,
+    0.88
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Pierced frieze under the eaves",
+   "box": [
+    0.05,
+    0.12,
+    0.4,
+    0.45
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Paintings in the porch",
+   "box": [
+    0.14,
+    0.46,
+    0.34,
+    0.76
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Far pillars and tiled eaves",
+   "box": [
+    0.3,
+    0.33,
+    0.62,
+    0.76
+   ]
+  },
+  {
+   "name": "Wine tower and the Invalides",
+   "box": [
+    0.47,
+    0.4,
+    0.8,
+    0.7
+   ]
+  },
+  {
+   "name": "Chairs, table and hedge",
+   "box": [
+    0.68,
+    0.62,
+    0.97,
+    0.97
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Gravel",
+   "box": [
+    0.15,
+    0.7,
+    0.7,
+    0.97
+   ]
+  }
+ ],
+ "A45403": [
+  {
+   "name": "Middle painting",
+   "box": [
+    0.43,
+    0.18,
+    0.62,
+    0.53
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Left painting",
+   "box": [
+    0.23,
+    0.18,
+    0.4,
+    0.53
+   ]
+  },
+  {
+   "name": "Right painting",
+   "box": [
+    0.63,
+    0.18,
+    0.82,
+    0.53
+   ]
+  },
+  {
+   "name": "Middle door and its iron",
+   "box": [
+    0.44,
+    0.51,
+    0.62,
+    0.82
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Left door and its frame",
+   "box": [
+    0.22,
+    0.51,
+    0.4,
+    0.83
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Pots and steps",
+   "box": [
+    0.2,
+    0.72,
+    0.9,
+    0.9
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Trunks and leaves",
+   "box": [
+    0.03,
+    0.05,
+    0.3,
+    0.93
+   ]
+  }
+ ],
+ "A45494": [
+  {
+   "name": "Round salon and its relief",
+   "box": [
+    0.5,
+    0.27,
+    0.73,
+    0.67
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Statue group",
+   "box": [
+    0.7,
+    0.53,
+    0.82,
+    0.72
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Brick arch and its figure",
+   "box": [
+    0.3,
+    0.4,
+    0.47,
+    0.9
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Small arch and shrubs",
+   "box": [
+    0.03,
+    0.48,
+    0.35,
+    0.9
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Mulhouse and the wine tower",
+   "box": [
+    0.03,
+    0.32,
+    0.3,
+    0.62
+   ]
+  },
+  {
+   "name": "Gallery at the right",
+   "box": [
+    0.76,
+    0.35,
+    0.97,
+    0.68
+   ]
+  },
+  {
+   "name": "Ground and pool edge",
+   "box": [
+    0.3,
+    0.68,
+    0.97,
+    0.97
+   ]
+  }
+ ],
+ "A47971S": [
+  {
+   "name": "Gable with its letter",
+   "box": [
+    0.34,
+    0.1,
+    0.68,
+    0.38
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Bay window and its roof",
+   "box": [
+    0.35,
+    0.37,
+    0.66,
+    0.75
+   ],
+   "walk": 3.5
+  },
+  {
+   "name": "Left balcony and relief",
+   "box": [
+    0.07,
+    0.35,
+    0.36,
+    0.52
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Ribbed wall and left window",
+   "box": [
+    0.05,
+    0.5,
+    0.36,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Right balcony and door",
+   "box": [
+    0.64,
+    0.36,
+    0.95,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Basket of flowers at the right",
+   "box": [
+    0.82,
+    0.5,
+    0.96,
+    0.78
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Low rough wall and lawn",
+   "box": [
+    0.03,
+    0.76,
+    0.96,
+    0.95
+   ],
+   "walk": 2.5
+  }
+ ],
+ "A45506": [
+  {
+   "name": "Name over the door",
+   "box": [
+    0.6,
+    0.48,
+    0.76,
+    0.76
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Balcony with its flowers",
+   "box": [
+    0.3,
+    0.38,
+    0.75,
+    0.5
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Giant baskets of fruit",
+   "box": [
+    0.5,
+    0.33,
+    0.62,
+    0.6
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Roof and lantern",
+   "box": [
+    0.12,
+    0.18,
+    0.83,
+    0.42
+   ]
+  },
+  {
+   "name": "Windows and evergreens",
+   "box": [
+    0.29,
+    0.53,
+    0.55,
+    0.8
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Rows of chairs",
+   "box": [
+    0.5,
+    0.72,
+    0.92,
+    0.87
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Lawn, bicycle and neighbours",
+   "box": [
+    0.03,
+    0.4,
+    0.3,
+    0.9
+   ]
+  }
+ ],
+ "A45532S": [
+  {
+   "name": "Creepers and terrace windows",
+   "box": [
+    0.14,
+    0.25,
+    0.38,
+    0.47
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lower windows and shrubs",
+   "box": [
+    0.1,
+    0.5,
+    0.36,
+    0.74
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Great jars",
+   "box": [
+    0.27,
+    0.6,
+    0.42,
+    0.8
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Wine tower",
+   "box": [
+    0.44,
+    0.28,
+    0.7,
+    0.7
+   ]
+  },
+  {
+   "name": "Jar and carved tablet at the right",
+   "box": [
+    0.67,
+    0.5,
+    0.96,
+    0.85
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Statue pillar",
+   "box": [
+    0.36,
+    0.29,
+    0.47,
+    0.75
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Path and forecourt",
+   "box": [
+    0.03,
+    0.72,
+    0.96,
+    0.97
+   ]
+  }
+ ],
+ "A46201": [
+  {
+   "name": "Fountain figure",
+   "box": [
+    0.44,
+    0.38,
+    0.55,
+    0.76
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Prow and its statue",
+   "box": [
+    0.23,
+    0.05,
+    0.4,
+    0.45
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Lion relief and red wall",
+   "box": [
+    0.12,
+    0.44,
+    0.42,
+    0.77
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Fountain basin and flowers",
+   "box": [
+    0.31,
+    0.72,
+    0.64,
+    0.82
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Chestnuts",
+   "box": [
+    0.42,
+    0.05,
+    0.97,
+    0.6
+   ]
+  },
+  {
+   "name": "Kiosk",
+   "box": [
+    0.03,
+    0.55,
+    0.2,
+    0.8
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Lawn and gravel",
+   "box": [
+    0.12,
+    0.76,
+    0.97,
+    0.97
+   ]
+  }
  ]
 }

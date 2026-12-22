@@ -19,6 +19,32 @@
 2. The building behind is wrong and the view seems shifted. The photograph has a dark ornate stone facade with columns and a slender domed lantern with a ball and spire; the scene has a huge smooth grey dome, a tree and a pale plain wall.
 3. The tourist office tower and base are poorly matched. The photograph has a bright projecting fin, bold dark slats, a tall sign of block lettering and an open porch with white canopies; the scene has a flat grey slab, faint tiny slats, no sign and a dim blank box, with the clock cut off at the top.
 
+**release 14, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
+2. The palace behind is the wrong part. The plate has the tall tiered lantern with its spire, left of the tower, over a dark corner pavilion; we show the long side, a bare dome and a row of urns. The camera probably looks the wrong way.
+3. The foot of the tower is a closed grey box with a red wall and a long blank wing. The plate has deep black openings between white posts, a long white panel and thin white shelves.
+4. The spine of the tower is a thin strip that stops under the clock. The plate has a broad bright spine that runs up in front of the clock block and ends in a dark finial.
+5. The lower fins are thin shelves; the plate has four thick slabs with a tapering wedge below. The clock has square marks for round dots and thin bars for tapering hands.
+6. The row of dark curled forms in front of the entrance, the slatted signpost and the tall mast at the right are missing.
+7. The Italian front shows another slice: two fluted columns, a door and potted trees. The plate has one smooth column and a wide plain pier with an oval medallion on it, over a heavy stepped base.
+8. The concrete is one even blue-grey with ruler-straight edges and the glass is dead. The pattern on the tower in the plate is most likely the shadow of a tree: do not carve it.
+9. The bronze group on the palace reads as melted stumps, and capitals and brackets are plain cubes.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Clock and its fins | fail | fail | The spine stops short, with small fins and a square-dotted clock. |
+| Lantern of the palace | fail | fail | The lantern and spire are not in the picture. |
+| Palace corner and stonework | fail | fail | Two fluted columns for one smooth column and a plain pier. |
+| Carved base and medallion | fail | fail | The medallion has no readable figure; potted trees hide the base. |
+| Lettered board and tower foot | fail | fail | The board is missing. |
+| Glass entrance and curled rails | fail | fail | A red wall and slate glass; the curled forms are missing. |
+| Low relief on the tower | fail | fail | A blank slab; in the plate it is probably tree shadow. |
+
+**Next:** The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
+
 ## CNAM-III-5
 
 **Porte d’honneur · Outer pair** · matters 5 of 5
@@ -348,21 +374,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
 
-## CNAM-II-80
-
-**Italy · Corner** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 17 | 16 |
-
-**release 8, first look: 3 of 4 off**
-
-1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
-2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
-3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
-
 ## A47919S
 
 **Italy · Front in low winter sun** · matters 4 of 5
@@ -377,6 +388,51 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 1. The centre above the door has lost its sculpture and lettering. The photograph shows two standing statues, a long carved inscription and two winged figures; the scene has two empty dark slots and blank slabs.
 2. The two round carved reliefs low on the side walls, the row of small heads under the roofline and the word ITALIA over the door are missing, leaving plain wall.
 3. Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface. *Does not count: the bare trees and damp ground. The potted trees still count.*
+
+**main gate 14d29def, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Both life-size draped figures beside the inscription are missing, so the centre of the front is two dark brick holes over blank pedestals.
+2. The stone is one clean white and one smooth beige grey. The plate has mottled blocks, dark streaks under the top cornice, grey wear on the pedestals and chipped steps.
+3. The round medallions are melted ripples; the plate has a crowd of separate figures with limbs and gaps between them.
+4. The band round the door is a flat printed pattern with white tubes and gold balls on it; the plate has one twisting carved band with pale raised studs.
+5. The brick is long thin flat strips like cladding. The plate has short rough bricks, many of them standing out, so that low sun breaks into black and white.
+6. The lettering is thin and brown, and ITALIA is bright red without serifs. The plate has broad Roman capitals cut in the colour of the stone.
+7. The column flutes are broad and deep like plastic; in the plate they are fine, shallow and close. The capitals need thick undercut scrolls.
+8. The balcony has four separate planks with brown cones between them; the plate has four fluted brackets joined by small arches, with gold scales on the middle two.
+9. The flying figures hold bright gold wire and funnels; in the plate they are low pale stone reliefs.
+10. The corner blocks are pale plates with a dome each; the plate has dark rough blocks nearly flush with the light bands.
+11. Light leaks as bright broken lines along the joints of the base and above the green panel of the door.
+12. The cafe chairs with curved spindled backs and their tables stood in two groups on the ledges; ours are a few folding chairs on the paving. The ball trees are in the June plates, not in this winter one.
+13. The forecourt is a carpet of small setts; the plate has a broad smooth dark surface with long joints and curved wheel marks.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Pediment and long inscription | fail | fail | Two empty openings; thin modern letters. |
+| Figures in their niches | fail | fail | Both statues are missing. |
+| Bronze door and frame | fail | fail | A printed band with tubes; eight identical wheels on orange wood. |
+| Capitals and columns | fail | fail | Broad plastic flutes and simplified capitals. |
+| Round medallion and rusticated corner | fail | fail | Ripples for figures, domed plates for rough blocks. |
+| Brick panels and blind windows | fail | fail | Flat strips like laminate. |
+| Steps, bollards and chairs | fail | fail | Clean steps, potted trees, no café furniture on the ledges. |
+
+**Next:** Both life-size draped figures beside the inscription are missing, so the centre of the front is two dark brick holes over blank pedestals.
+
+## CNAM-II-80
+
+**Italy · Corner** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 17 | 16 |
+
+**release 8, first look: 3 of 4 off**
+
+1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
+2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
+3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
 ## A45536
 

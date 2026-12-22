@@ -1328,6 +1328,21 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 5. The water is an opaque grey-blue sheet without reflections or lily flowers.
 6. White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps.
 
+**south esplanade 1b87531d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The pillars are one smooth smeared tone with a white dashed seam at the corner; the plate has rough stone. The beams are plain dark red boxes, where the plate has grey-brown weathered timber with notched ends.
+2. The slim evergreens are blunt columns of ivy-like leaves round a black core. The plate has tapering, lumpy conifers.
+3. The pool is a flat slab without reflections, and the grass hides its near rim; the plate mirrors the pergola in dark water.
+4. The lawn is too tall and spiky; the older version was finer. The plate has short mown turf.
+5. The climbers are loose diamond flakes, some in the air; the plate has dense tangled stems at the pillar feet.
+6. The petunias are identical clean funnels on bare wires, over a half empty pot, and its relief looks stuck on.
+7. The folding slatted chairs are missing.
+8. Flowers and grass grow through the kerb and the stone terrace.
+9. The near evergreen hides the pot and low wall by the steps, which the plate shows.
+10. Black rods stand on the steps, and the shrubs are folded blue-green shards where the plate has one pale leafy bush.
+
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
 
 ## A47122S

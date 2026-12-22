@@ -3615,6 +3615,34 @@
      "White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps."
     ],
     "holds": "The pool has its long oval and pale rim, the cypresses are dense and dark, and the garden has layers. The new version was closer in 14 of 17 pictures."
+   },
+   {
+    "release": "south esplanade 1b87531d",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The pillars are one smooth smeared tone with a white dashed seam at the corner; the plate has rough stone. The beams are plain dark red boxes, where the plate has grey-brown weathered timber with notched ends.",
+     "The slim evergreens are blunt columns of ivy-like leaves round a black core. The plate has tapering, lumpy conifers.",
+     "The pool is a flat slab without reflections, and the grass hides its near rim; the plate mirrors the pergola in dark water.",
+     "The lawn is too tall and spiky; the older version was finer. The plate has short mown turf.",
+     "The climbers are loose diamond flakes, some in the air; the plate has dense tangled stems at the pillar feet.",
+     "The petunias are identical clean funnels on bare wires, over a half empty pot, and its relief looks stuck on.",
+     "The folding slatted chairs are missing.",
+     "Flowers and grass grow through the kerb and the stone terrace.",
+     "The near evergreen hides the pot and low wall by the steps, which the plate shows.",
+     "Black rods stand on the steps, and the shrubs are folded blue-green shards where the plate has one pale leafy bush."
+    ],
+    "holds": "The camera, lamp, pool, mixed border and the great pot with petunias now sit where the plate has them, in the right colours."
    }
   ],
   "pictures": [
@@ -4404,7 +4432,7 @@
  "A47919S": {
   "owner": "Italy and the outer pavilions",
   "matters": 4,
-  "next": "",
+  "next": "Both life-size draped figures beside the inscription are missing, so the centre of the front is two dark brick holes over blank pedestals.",
   "simon": [],
   "verdicts": [
    {
@@ -4420,6 +4448,80 @@
     "aside": {
      "3": "the bare trees and damp ground. The potted trees still count."
     }
+   },
+   {
+    "release": "main gate 14d29def",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "Both life-size draped figures beside the inscription are missing, so the centre of the front is two dark brick holes over blank pedestals.",
+     "The stone is one clean white and one smooth beige grey. The plate has mottled blocks, dark streaks under the top cornice, grey wear on the pedestals and chipped steps.",
+     "The round medallions are melted ripples; the plate has a crowd of separate figures with limbs and gaps between them.",
+     "The band round the door is a flat printed pattern with white tubes and gold balls on it; the plate has one twisting carved band with pale raised studs.",
+     "The brick is long thin flat strips like cladding. The plate has short rough bricks, many of them standing out, so that low sun breaks into black and white.",
+     "The lettering is thin and brown, and ITALIA is bright red without serifs. The plate has broad Roman capitals cut in the colour of the stone.",
+     "The column flutes are broad and deep like plastic; in the plate they are fine, shallow and close. The capitals need thick undercut scrolls.",
+     "The balcony has four separate planks with brown cones between them; the plate has four fluted brackets joined by small arches, with gold scales on the middle two.",
+     "The flying figures hold bright gold wire and funnels; in the plate they are low pale stone reliefs.",
+     "The corner blocks are pale plates with a dome each; the plate has dark rough blocks nearly flush with the light bands.",
+     "Light leaks as bright broken lines along the joints of the base and above the green panel of the door.",
+     "The cafe chairs with curved spindled backs and their tables stood in two groups on the ledges; ours are a few folding chairs on the paving. The ball trees are in the June plates, not in this winter one.",
+     "The forecourt is a carpet of small setts; the plate has a broad smooth dark surface with long joints and curved wheel marks."
+    ],
+    "holds": "The whole front stands exactly where the plate has it: cornices, lion heads, brackets, columns, windows, door and medallions, with the sun from the same side.",
+    "close": [
+     {
+      "name": "Pediment and long inscription",
+      "real": false,
+      "true": false,
+      "worst": "Two empty openings; thin modern letters."
+     },
+     {
+      "name": "Figures in their niches",
+      "real": false,
+      "true": false,
+      "worst": "Both statues are missing."
+     },
+     {
+      "name": "Bronze door and frame",
+      "real": false,
+      "true": false,
+      "worst": "A printed band with tubes; eight identical wheels on orange wood."
+     },
+     {
+      "name": "Capitals and columns",
+      "real": false,
+      "true": false,
+      "worst": "Broad plastic flutes and simplified capitals."
+     },
+     {
+      "name": "Round medallion and rusticated corner",
+      "real": false,
+      "true": false,
+      "worst": "Ripples for figures, domed plates for rough blocks."
+     },
+     {
+      "name": "Brick panels and blind windows",
+      "real": false,
+      "true": false,
+      "worst": "Flat strips like laminate."
+     },
+     {
+      "name": "Steps, bollards and chairs",
+      "real": false,
+      "true": false,
+      "worst": "Clean steps, potted trees, no café furniture on the ledges."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -5798,7 +5900,7 @@
  "CNAM-II-6": {
   "owner": "Italy and the outer pavilions",
   "matters": 5,
-  "next": "",
+  "next": "The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.",
   "simon": [],
   "verdicts": [
    {
@@ -5811,6 +5913,76 @@
      "The tourist office tower and base are poorly matched. The photograph has a bright projecting fin, bold dark slats, a tall sign of block lettering and an open porch with white canopies; the scene has a flat grey slab, faint tiny slats, no sign and a dim blank box, with the clock cut off at the top."
     ],
     "holds": "A concrete clock tower with side slats, a classical building at left and trees at right are present."
+   },
+   {
+    "release": "release-14",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.",
+     "The palace behind is the wrong part. The plate has the tall tiered lantern with its spire, left of the tower, over a dark corner pavilion; we show the long side, a bare dome and a row of urns. The camera probably looks the wrong way.",
+     "The foot of the tower is a closed grey box with a red wall and a long blank wing. The plate has deep black openings between white posts, a long white panel and thin white shelves.",
+     "The spine of the tower is a thin strip that stops under the clock. The plate has a broad bright spine that runs up in front of the clock block and ends in a dark finial.",
+     "The lower fins are thin shelves; the plate has four thick slabs with a tapering wedge below. The clock has square marks for round dots and thin bars for tapering hands.",
+     "The row of dark curled forms in front of the entrance, the slatted signpost and the tall mast at the right are missing.",
+     "The Italian front shows another slice: two fluted columns, a door and potted trees. The plate has one smooth column and a wide plain pier with an oval medallion on it, over a heavy stepped base.",
+     "The concrete is one even blue-grey with ruler-straight edges and the glass is dead. The pattern on the tower in the plate is most likely the shadow of a tree: do not carve it.",
+     "The bronze group on the palace reads as melted stumps, and capitals and brackets are plain cubes."
+    ],
+    "holds": "The tower, its clock and fins, the canopy and the trees are in place, and the light on the trees is pleasant.",
+    "close": [
+     {
+      "name": "Clock and its fins",
+      "real": false,
+      "true": false,
+      "worst": "The spine stops short, with small fins and a square-dotted clock."
+     },
+     {
+      "name": "Lantern of the palace",
+      "real": false,
+      "true": false,
+      "worst": "The lantern and spire are not in the picture."
+     },
+     {
+      "name": "Palace corner and stonework",
+      "real": false,
+      "true": false,
+      "worst": "Two fluted columns for one smooth column and a plain pier."
+     },
+     {
+      "name": "Carved base and medallion",
+      "real": false,
+      "true": false,
+      "worst": "The medallion has no readable figure; potted trees hide the base."
+     },
+     {
+      "name": "Lettered board and tower foot",
+      "real": false,
+      "true": false,
+      "worst": "The board is missing."
+     },
+     {
+      "name": "Glass entrance and curled rails",
+      "real": false,
+      "true": false,
+      "worst": "A red wall and slate glass; the curled forms are missing."
+     },
+     {
+      "name": "Low relief on the tower",
+      "real": false,
+      "true": false,
+      "worst": "A blank slab; in the plate it is probably tree shadow."
+     }
+    ]
    }
   ],
   "pictures": [
