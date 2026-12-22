@@ -1,6 +1,7 @@
 // Maison de Mulhouse. The ridge runs east to west over a cross wing. The flare,
 // bands, dormers and stepped lights follow A45549S and A45578S.
 import * as T from 'three'
+import { heap } from '../flowerBeds.ts'
 import { backedPane, beam, box, drum, relief } from '../kit.ts'
 import { clamp, dice, fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { front, room } from './mulhouseFront.ts'
@@ -505,5 +506,5 @@ export function house() {
   ])
     planting('cone', x, 0, z, w, h, w)
   for (let x = -21.2; x < -18.6; x += 0.8)
-    planting('mound', x, 0, 347.6, 0.9, 0.7, 0.8, [0xd9803a, 0xe8c34a])
+    heap('marigold', x, 347.6, 1.1, 1, { y: 0, tall: 1.3, step: 0.2, power: 2, colours: [0xd9803a, 0xe8c34a] })
 }

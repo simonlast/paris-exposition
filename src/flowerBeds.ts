@@ -549,10 +549,10 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
   }
   grow(
     'caneRose',
-    Array.from({ length: 10 }, (_, i) => {
-      const size = 0.95 + 0.35 * r()
+    Array.from({ length: 16 }, (_, i) => {
+      const size = 1.1 + 0.4 * r()
       return {
-        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 5 - 0.5) * 1.1 * long,
+        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 8 - 0.5) * 1.2 * long,
         y,
         z: z + ((i % 2) - 0.5) * 0.5 * deep + 0.1 * (r() - 0.5),
         size,
@@ -711,7 +711,7 @@ export function maitriseBank({ x, z, w, d }: { x: number; z: number; w: number; 
       })
     }
   grow('bushDahlia', flowers)
-  for (const [a, b] of cones) clippedCone(a, b, 0.37, 1.5)
+  for (const [a, b] of cones) clippedCone(a, b, 0.4, 1.72)
 }
 // A dwarf yew or box clipped to a blunt cone, small leaves over a dark heart.
 function clippedCone(x: number, z: number, radius: number, high: number) {
@@ -736,4 +736,53 @@ function clippedCone(x: number, z: number, radius: number, high: number) {
       }
     }),
   )
+}
+
+// A loose drift of one kind on a rounded plot, highest in the middle, with its
+// outer plants leaning out. `power` squares the plot: 2 is an oval.
+export function heap(
+  kind: Species,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  {
+    y = 0.03,
+    tall = 1,
+    size = tall,
+    step = 0.3,
+    colours = [0xffffff],
+    power = 6,
+    dome = 0.3,
+    lean = 0.45,
+    wave = 0.12,
+    shade = 0,
+  }: { y?: number; tall?: number; size?: number; step?: number; colours?: readonly number[]; power?: number; dome?: number; lean?: number; wave?: number; shade?: number } = {},
+) {
+  const r = dice(x + y, z)
+  const plants: Seedling[] = []
+  const along = Math.max(1, Math.round(w / step)),
+    across = Math.max(1, Math.round(d / step))
+  for (let i = 0; i < along; i++)
+    for (let j = 0; j < across; j++) {
+      const u = (2 * (i + 0.1 + 0.8 * r())) / along - 1,
+        v = (2 * (j + 0.1 + 0.8 * r())) / across - 1
+      const edge = (Math.abs(u) ** power + Math.abs(v) ** power) ** (1 / power)
+      if (edge > 1) continue
+      const px = x + (u * w) / 2,
+        pz = z + (v * d) / 2
+      const out = lean * edge ** 4
+      plants.push({
+        x: px,
+        y,
+        z: pz,
+        size: size * (0.88 + 0.24 * r()),
+        height: tall * (1 - dome * edge ** 3 + wave * drift(2 * px, 2 * pz)) * (0.88 + 0.24 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(out * u + 0.25 * (r() - 0.5), 1, out * v + 0.25 * (r() - 0.5)).normalize(),
+        colour: colours[Math.floor(colours.length * r())],
+        shade,
+      })
+    }
+  grow(kind, plants)
 }

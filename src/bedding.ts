@@ -21,7 +21,7 @@ import {
   salvia,
   standardRose,
 } from './flowers.ts'
-import { bushDahlia, marigold, petunia, phlox, pillarRose, potTrail } from './borderFlowers.ts'
+import { boxShoot, bushDahlia, marigold, petunia, phlox, pillarRose, potTrail } from './borderFlowers.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -697,8 +697,8 @@ const broad = {
   leaves: 11,
   leaf: 0.052,
   height: 0.21,
-  dark: [0.2, 0.25, 0.165],
-  fresh: [0.46, 0.515, 0.385],
+  dark: [0.15, 0.205, 0.105],
+  fresh: [0.4, 0.475, 0.285],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
@@ -963,9 +963,12 @@ const species = {
     forms: 2,
   },
   petunia: { grow: petunia, fine: 3, near: 9, coarse: 2.4, forms: 3 },
-  bushDahlia: { grow: bushDahlia, fine: 2.2, near: 7, coarse: 3, forms: 3 },
+  bushDahlia: { grow: (w: Weave) => bushDahlia(w), fine: 2.2, near: 7, coarse: 3, forms: 3 },
+  // Fewer and fuller heads, 6 to 13 cm across, deep in dark leaves. A47970.
+  aster: { grow: (w: Weave) => bushDahlia(w, { heads: 1, bloom: 0.034, spread: 0.034 }), fine: 2.6, near: 8, coarse: 3, forms: 3 },
   potTrail: { grow: potTrail, fine: 3, near: 10, coarse: 2.4, forms: 3 },
   marigold: { grow: marigold, fine: 3, near: 9, coarse: 2.6, forms: 3 },
+  boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
   phlox: { grow: phlox, fine: 2.4, near: 7, coarse: 3, forms: 2 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
@@ -1010,7 +1013,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'boxShoot'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1022,6 +1025,7 @@ const small = new Set<Species>([
   'ivy',
   'foliage',
   'carpet',
+  'boxShoot',
   'claret',
   'cream',
   'daisy',
@@ -1502,6 +1506,8 @@ function beddingMaterial(clock: { value: number }) {
           vec4 net=vec4(0.);
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
+            // Whole round leaves are smooth, with faint veins.
+            if(vPlant.y>4.5) net*=vec4(.4,1.,.6,.3);
             if(vPlant.y>.5){
               float r=length(vPlant.zw), way=atan(vPlant.z,vPlant.w);
               // The horseshoe of a zonal leaf follows its lobes.
@@ -1533,7 +1539,9 @@ function beddingMaterial(clock: { value: number }) {
             vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
             vec3 r1=cross(dy,normal), r2=cross(normal,dx);
             float det=dot(dx,r1);
-            float scale=.0022*net.y;
+            // A small leaf puffs up less than a large one.
+            float leaf=length(dx)/max(length(dFdx(vPlant.zw)),1e-5);
+            float scale=min(.0022,.05*leaf)*net.y;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,

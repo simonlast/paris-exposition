@@ -1350,6 +1350,35 @@
     0.88
    ],
    "walk": 3
+  },
+  {
+   "name": "Window boxes and hedge foot",
+   "box": [
+    0.18,
+    0.6,
+    0.62,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Flower beds by the entrance",
+   "box": [
+    0.68,
+    0.66,
+    0.96,
+    0.82
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Terrace planting",
+   "box": [
+    0.16,
+    0.28,
+    0.9,
+    0.46
+   ]
   }
  ],
  "A47970": [
@@ -1465,6 +1494,15 @@
     0.58,
     0.98,
     0.96
+   ]
+  },
+  {
+   "name": "Flower boxes along the deck",
+   "box": [
+    0.03,
+    0.62,
+    0.76,
+    0.82
    ]
   }
  ],
@@ -1824,6 +1862,16 @@
     0.98,
     0.8
    ]
+  },
+  {
+   "name": "Corner bed, tub and conifer",
+   "box": [
+    0.56,
+    0.6,
+    0.9,
+    0.84
+   ],
+   "walk": 3
   }
  ],
  "A47096S": [
