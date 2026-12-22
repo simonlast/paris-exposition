@@ -1123,6 +1123,37 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** Bright lime foliage covers the eave, the arms and the right lion, and an extra tree hides the left wall with its urn and mask. The photograph has one dark mass at the upper right and leaves the arms clear.
 
+## A45629
+
+**Berry-Nivernais · Farm court** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45629.webp" width="300" alt="Photograph A45629"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The near tree is a thick, pale, forking trunk with bare limbs and drooping clumps; the photograph has a slim dark trunk under a dense roof of broad chestnut leaves
+2. The corner stones are smooth, pillow-edged patches melting into the plaster, split by a straight seam; the photograph's are rough blocks with dark, broken joints
+3. Hips and verges are thick cream tubes like icing; the photograph has slim, rough lines of mortar, and tiles that meet closely in the valley
+4. Behind the dovecote stands a black plank wall and a cut-off roof end; the photograph has an open shed, a pale lower roof and a yellow lattice fence
+5. The trees behind are thin, bright, evenly scattered leaves; the photograph has deep, rounded, dark crowns
+6. The low wall is a smooth cream strip without stains, groove or grass at its foot, and the trough is blank
+7. The nest boxes have flat panels instead of rows of small triangular brackets, and the dormers are sharp blue boxes
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 door front | fail | fail | melted corner stones |
+| 02 fence, wall and gate | fail | fail | smooth cream wall |
+| 03 dovecote | fail | fail | flat panels, blue dormers |
+| 04 machine and trough | fail | fail | black wall behind |
+| 05 roof, chimney and pergola | fail | fail | tubes for mortar |
+
+**Next:** The near tree is a thick, pale, forking trunk with bare limbs and drooping clumps; the photograph has a slim dark trunk under a dense roof of broad chestnut leaves
+
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5
