@@ -10,6 +10,7 @@ import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
+import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -534,6 +535,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   forecourtGarden()
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
+  coursBeds()
   // The measured rows replace the estimated trees that stood among them.
   const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
   const kept = trees

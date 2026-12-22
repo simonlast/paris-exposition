@@ -431,6 +431,60 @@ function pelargonium(w: Weave, heads = 4, pale = 0) {
     )
   }
 }
+// The same plant kept in a pot for years, as beside the Swedish basin in
+// A45691: two to four bare woody stems, broad leaves that hang from long
+// stalks, and a few heads at different stages. 62 cm high before scaling.
+function leggy(w: Weave) {
+  const dark: Rgb = [0.042, 0.068, 0.033],
+    fresh: Rgb = [0.125, 0.17, 0.085]
+  const stems = 3 + Math.floor(2 * w.rnd())
+  const first = w.rnd() * 6.3
+  for (let k = 0; k < stems; k++) {
+    const a = first + (k * 6.283) / stems + w.jit(0.5)
+    const lean = 0.12 + 0.38 * w.rnd()
+    const tall = k ? 0.26 + 0.24 * w.rnd() : 0.5 + 0.08 * w.rnd()
+    const path = shoot(w, V(Math.cos(a) * 0.035, 0, Math.sin(a) * 0.035), V(Math.cos(a) * lean, 1, Math.sin(a) * lean), tall, 6, 0.17, -0.07)
+    w.stem(path, 0.0085, 0.0045, [0.13, 0.115, 0.06], 0.75)
+    const leaves = Math.round(42 * tall + 7)
+    for (let i = 0; i < leaves; i++) {
+      const keep = w.keep()
+      const t = 0.25 + (0.75 * (i + 0.7 * w.rnd())) / leaves
+      const b = i * 2.39996 + k + w.jit(0.5)
+      const { p } = along(path, t)
+      // Old leaves are the largest and hang lowest. The tip is a small tuft.
+      const age = Math.min(1, 1.45 * (1 - t) + 0.25 * w.rnd())
+      const stalk = (0.03 + 0.085 * age) * (0.75 + 0.5 * w.rnd())
+      const out = V(Math.cos(b), 0.75 - 0.75 * age + w.jit(0.25), Math.sin(b)).normalize()
+      const at = p.clone().addScaledVector(out, stalk)
+      if (!keep) continue
+      const droop = 0.35 + 0.8 * age * w.rnd() + 0.75 * age
+      const face = V(Math.cos(b) * droop + w.jit(0.3), 1, Math.sin(b) * droop + w.jit(0.3)).normalize()
+      const access = 0.42 + 0.58 * smooth(0.25 + 0.55 * t + 2.2 * Math.hypot(at.x, at.z))
+      // One in a dozen has turned yellow.
+      const c = w.rnd() < 0.04 * age ? ([0.23, 0.22, 0.075] as Rgb) : mix(dark, fresh, 0.55 * w.rnd() + 0.45 * t * t)
+      if (w.coarse === 1) w.stem([p, p.clone().lerp(at, 0.6).add(V(0, 0.008, 0)), at], 0.0024, 0.0017, [0.13, 0.17, 0.06], access * 0.8)
+      w.disc(at, V(out.x, -0.75 * droop, out.z).normalize(), face, (0.025 + 0.04 * age) * (0.85 + 0.3 * w.rnd()), c, access, 0.35, { rim: 15, lobes: 7, cup: 0.08 - 0.26 * age })
+    }
+    if (k === 2) continue
+    const heads = 1
+    for (let h = 0; h < heads; h++) {
+      const { p } = along(path, 0.97 - 0.2 * h)
+      const b = a + h * 2.2 + w.jit(0.6)
+      const top = p.clone().add(V(Math.cos(b) * (0.05 + 0.04 * h), 0.09 + 0.05 * w.rnd(), Math.sin(b) * (0.05 + 0.04 * h)))
+      w.stem([p, p.clone().lerp(top, 0.55).add(V(w.jit(0.012), 0.012, w.jit(0.012))), top], 0.003, 0.0024, [0.16, 0.2, 0.08], 0.95, 0.7)
+      const axis = V(Math.cos(b) * 0.55, 1, Math.sin(b) * 0.55).normalize()
+      // One head is still opening: a few florets over a ring of nodding buds.
+      const open = k !== 1
+      umbel(w, top, axis, open ? 0.031 : 0.019, open ? 30 + Math.floor(12 * w.rnd()) : 9)
+      if (w.coarse === 1)
+        for (let i = 0; i < (open ? 5 : 12); i++) {
+          const q = i * 2.4 + b
+          const bud = top.clone().add(V(Math.cos(q) * 0.022, -0.012 - 0.012 * w.rnd(), Math.sin(q) * 0.022))
+          w.stem([top, bud, bud.clone().add(V(0, -0.008, 0))], 0.0009, 0.0022, [0.2, 0.24, 0.1], 0.8, 0.7)
+        }
+    }
+  }
+}
 function umbel(w: Weave, at: V, axis: V, size: number, florets: number) {
   // From across a lawn a head is a single spot of colour.
   const n = w.coarse > 9 ? 1 : w.coarse > 1 ? 5 : florets
@@ -1004,6 +1058,7 @@ const olive: Habit = {
 }
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), near: 13, coarse: 4.5, forms: 2 },
+  leggy: { grow: leggy, near: 14, coarse: 3, forms: 5 },
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, 1), near: 13, coarse: 4.5, forms: 2 },
   // The pale-leaved carpet of A45549S, seen from the kerb.
@@ -1139,7 +1194,7 @@ export type Seedling = {
   shade?: number
 }
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
-const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress', 'rose'])
+const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress', 'rose', 'leggy'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'box',
