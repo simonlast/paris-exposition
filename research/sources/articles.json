@@ -249,6 +249,19 @@
   ],
   "licence": "Link only"
  },
+ "guerinet-palais": {
+  "type": "plate",
+  "title": "L'architecture et la sculpture à l'Exposition de 1900 : les palais des beaux-arts",
+  "maker": "Armand Guérinet",
+  "date": "about 1900",
+  "archive": "Internet Archive",
+  "link": "https://archive.org/details/larchitecturelas00pari",
+  "licence": "Public domain",
+  "shows": "Large plates of the Grand Palais and the Petit Palais when new: plan, porch, colonnades, corners and every carving of the avenue front.",
+  "supports": [
+   "GP"
+  ]
+ },
  "knob-staal-1925": {
   "type": "article",
   "title": "Amsterdamse School in Parijs. Het Nederlands paviljoen",
@@ -339,6 +352,19 @@
    "*"
   ],
   "licence": "Link only"
+ },
+ "perau-invalides": {
+  "type": "plate",
+  "title": "Description historique de l'Hôtel royal des Invalides",
+  "maker": "Gabriel-Louis Pérau, plates by Charles-Nicolas Cochin",
+  "date": "1756",
+  "archive": "Internet Archive, Getty Research Institute",
+  "link": "https://archive.org/details/gri_33125010838460",
+  "licence": "Public domain",
+  "shows": "Plates 3 and 13: the great gate and the whole north front of the Invalides, to scale.",
+  "supports": [
+   "view-esplanade"
+  ]
  },
  "polish-catalogue": {
   "type": "plan",
@@ -454,32 +480,6 @@
   "shows": "Larger scans of sixteen bridge shop plates from the official report. Used for measuring only.",
   "supports": [
    "61"
-  ]
- },
- "guerinet-palais": {
-  "type": "book",
-  "title": "L'architecture et la sculpture à l'Exposition de 1900 : les palais des beaux-arts",
-  "maker": "Armand Guérinet",
-  "date": "about 1900",
-  "archive": "Internet Archive",
-  "link": "https://archive.org/details/larchitecturelas00pari",
-  "licence": "Public domain",
-  "shows": "Large plates of the Grand Palais and the Petit Palais when new: plan, porch, colonnades, corners and every carving of the avenue front.",
-  "supports": [
-   "GP"
-  ]
- },
- "perau-invalides": {
-  "type": "book",
-  "title": "Description historique de l'Hôtel royal des Invalides",
-  "maker": "Gabriel-Louis Pérau, plates by Charles-Nicolas Cochin",
-  "date": "1756",
-  "archive": "Internet Archive, Getty Research Institute",
-  "link": "https://archive.org/details/gri_33125010838460",
-  "licence": "Public domain",
-  "shows": "Plates 3 and 13: the great gate and the whole north front of the Invalides, to scale.",
-  "supports": [
-   "view-esplanade"
   ]
  }
 }

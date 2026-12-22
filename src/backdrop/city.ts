@@ -81,6 +81,10 @@ const streets = `
   }
   #endif
   setts=mix(setts,tar,place);
+  // The avenue between the palaces was tarred and dusty (A-144_0025). Its
+  // surface runs on from the fair's own ground and fades towards the setts.
+  float avenue=(1.-smoothstep(17.,24.,abs(vGround.x)))*smoothstep(-470.,-350.,vGround.y)*step(vGround.y,-300.);
+  setts=mix(setts,tar*vec3(1.38,1.3,1.22),avenue);
   setts*=1.-.3*gutter;
   // Wheels keep to lines beside the kerb.
   float line=road+.9*noise2(other*.07)+.25*grain;
