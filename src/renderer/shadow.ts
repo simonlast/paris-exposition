@@ -292,14 +292,19 @@ const sunShadow = `
     v=.5*(dFdx(odd.x*v)-dFdx((1.-odd.x)*v));
     return .5*(dFdy(odd.y*v)-dFdy((1.-odd.y)*v));
   }
-  // Whether all corners that share the mean face away from the sun, or a lit one
-  // would lose the shadow its neighbour found. A coat of varnish has a normal of
-  // its own.
-  bool turnedAway(float facing){
+  // The mean of the corners that face the sun. The others read no shadow, and may
+  // not count: their light would show as a white speck on a lit corner in shade.
+  // The mean can leave out a corner, which then keeps what it read itself.
+  float litMean(float lit,float v){
+    float share=quadMean(lit),light=quadMean(lit*v);
+    return share>0. ? light/share : v;
+  }
+  // A coat of varnish has a normal of its own, so it always asks.
+  float facesSun(float facing){
     #ifdef USE_CLEARCOAT
-      return false;
+      return 1.;
     #else
-      return quadMean(facing>0.?1.:0.)<=0.;
+      return facing>0. ? 1. : 0.;
     #endif
   }
   // Leaves set fewer. Their own texture hides the grain, and their normals
@@ -385,12 +390,13 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: Retu
   // there. Leaves and petals let light through from behind and always ask.
   const distant = (through: boolean, fn?: string) => {
     const point = 'cameraPosition + eyeOffset'
+    const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.
-      `quadMean(${through ? '' : 'turnedAway(dot(geometryNormal, directLight.direction)) ? 1. : '}mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}))`,
+      `litMean(${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1.)`,
     )
   }
   const variants = [false, true].map((through) => ({

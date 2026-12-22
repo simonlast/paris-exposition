@@ -22,7 +22,10 @@
   },
   "africa-mask": {
     "shape": "8c38d2103527c159",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "17: lips jut out. 3 on its own sheet; seven metres up on the wall it reads as a mask from every side",
+    "date": "2026-12-22"
   },
   "africa-serpent-north": {
     "shape": "ca91a2257766f0eb",
