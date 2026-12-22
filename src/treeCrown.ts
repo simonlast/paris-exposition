@@ -308,6 +308,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
   material.defines = {
     ...material.defines,
+    SUN_TAPS: 5,
     ROUND: round.toFixed(3),
     RIB: round < 0.3 ? '1.' : '0.',
     ...(pull?.veins && { VEINS: '' }),
