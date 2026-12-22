@@ -423,6 +423,39 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** White pixels leak along the edges: down the left side of the door, across the bands, along the corner and in the ground
 
+## CNAM-II-79
+
+**Greek house** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-79.webp" width="300" alt="Photograph CNAM-II-79"> |  |
+| Outline score |  |
+
+**release 27, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The climber at the corner is sparse angular chips on bare parallel canes; the photograph has a dense dark mass, thick at the foot and over the low wall
+2. The relief on the side is a mannequin with a ball head and tube arm stuck on the wall; the photograph's is shallow, broken-edged carving that sits in it
+3. The plaster is one smooth cream tone and the curved buttress a smooth tan slab; the photograph's are mottled, weathered and rough
+4. The eaves are deep brown blocks repeated along the run, far coarser than the photograph's fine bands of small triangles; the tile ends are thin wire hoops
+5. The ground-floor window is closed with green shutters; the photograph's is open with dark glass and one folded shutter
+6. The steps are one clean drum and separate square steps; the photograph has several worn, rounded treads, and a sign SORTIE between the piers
+7. A loose, see-through tree with a low bough covers the loggia and its pylon; the photograph has a closed dome of leaves beside open sky
+8. Behind the stair stands a tall gridded glass front; the photograph has a low building with a sloping white stair
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 loggia arches | fail | fail | ruler-sharp plaster |
+| 02 upper windows and eaves | fail | fail | brown blocks |
+| 03 climbers on the wall | fail | fail | sparse chips |
+| 04 stair and curved wall | fail | fail | smooth slab |
+| 05 side with the roof edge | fail | fail | mannequin relief |
+| 06 trees and mast at the left | fail | fail | see-through crown |
+
+**Next:** The climber at the corner is sparse angular chips on bare parallel canes; the photograph has a dense dark mass, thick at the foot and over the low wall
+
 ## A45675S
 
 **Way in to the toy village** · matters 3 of 5

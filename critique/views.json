@@ -21646,5 +21646,77 @@
    }
   ],
   "pictures": []
+ },
+ "CNAM-II-79": {
+  "owner": "Gates and toy village",
+  "matters": 3,
+  "next": "The climber at the corner is sparse angular chips on bare parallel canes; the photograph has a dense dark mass, thick at the foot and over the low wall",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The climber at the corner is sparse angular chips on bare parallel canes; the photograph has a dense dark mass, thick at the foot and over the low wall",
+     "The relief on the side is a mannequin with a ball head and tube arm stuck on the wall; the photograph's is shallow, broken-edged carving that sits in it",
+     "The plaster is one smooth cream tone and the curved buttress a smooth tan slab; the photograph's are mottled, weathered and rough",
+     "The eaves are deep brown blocks repeated along the run, far coarser than the photograph's fine bands of small triangles; the tile ends are thin wire hoops",
+     "The ground-floor window is closed with green shutters; the photograph's is open with dark glass and one folded shutter",
+     "The steps are one clean drum and separate square steps; the photograph has several worn, rounded treads, and a sign SORTIE between the piers",
+     "A loose, see-through tree with a low bough covers the loggia and its pylon; the photograph has a closed dome of leaves beside open sky",
+     "Behind the stair stands a tall gridded glass front; the photograph has a low building with a sloping white stair"
+    ],
+    "holds": "The house, loggia, stair and roof stand in the photograph's arrangement, and the light on the plaster is pleasant",
+    "close": [
+     {
+      "name": "01 loggia arches",
+      "real": false,
+      "true": false,
+      "worst": "ruler-sharp plaster"
+     },
+     {
+      "name": "02 upper windows and eaves",
+      "real": false,
+      "true": false,
+      "worst": "brown blocks"
+     },
+     {
+      "name": "03 climbers on the wall",
+      "real": false,
+      "true": false,
+      "worst": "sparse chips"
+     },
+     {
+      "name": "04 stair and curved wall",
+      "real": false,
+      "true": false,
+      "worst": "smooth slab"
+     },
+     {
+      "name": "05 side with the roof edge",
+      "real": false,
+      "true": false,
+      "worst": "mannequin relief"
+     },
+     {
+      "name": "06 trees and mast at the left",
+      "real": false,
+      "true": false,
+      "worst": "see-through crown"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
