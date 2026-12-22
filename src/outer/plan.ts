@@ -5,6 +5,9 @@ import { moves } from '../south/sevresSites.ts'
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
+import { egliseHit } from '../albert/eglisePlan.ts'
+import { mairieHit } from '../albert/mairiePlan.ts'
+import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
@@ -27,6 +30,9 @@ export const outer = {
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
   // The church of the French village, from the middle of its front on plate IX.
+  Eglise: { x: -353.2, z: -50.68, bearing: -5.54 },
+  // The town hall of the village, from the middle of its front, which looks north to the street.
+  Mairie: { x: -387.77, z: -59.49, bearing: 174.46 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
@@ -46,6 +52,8 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '112': "L'Esprit Nouveau",
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
+  '120a': 'Eglise',
+  '120f': 'Mairie',
   '128': 'Bretagne',
   '136': 'Transformer',
 }
@@ -214,6 +222,8 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   pad /= size
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
+  if (ref === '120a') return egliseHit(u, v, pad)
+  if (ref === '120f') return mairieHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '106') {
@@ -402,6 +412,14 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -19 && u < 21 && v > -18 && v < 13) return true
   }
+  // The court before the village church, with one row of chestnuts of its own (A47985, A47107).
+  {
+    const { x: X, z: Z, bearing } = outer.Eglise
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -42 && u < 17 && v > -16 && v < 14) return true
+  }
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
@@ -543,6 +561,12 @@ export const outerTrees: {
       width,
       ...(lift && { lift }),
     }
+  }),
+  // The row of chestnuts before the village church, on stems of their own.
+  ...crowns.map(({ x: u, z: v, ...tree }) => {
+    const { x, z, bearing } = outer.Eglise
+    const a = (bearing * Math.PI) / 180
+    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), ...tree }
   }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
   // plate. Those behind the house in A45689S and plate II-60 are in the rows of the

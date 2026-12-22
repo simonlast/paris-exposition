@@ -416,7 +416,7 @@ float gateFloor(vec2 p){
 export const footwayGLSL = `
 float footway(vec2 p,float kerbside,float noise){
   float x=abs(p.x),stray=2.6*(noise-.5);
-  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(2.8,4.6,kerbside+stray))*(1.-smoothstep(14.,16.,x+stray));
+  float south=step(98.,p.y)*step(p.y,470.)*(1.-smoothstep(1.6,5.6,kerbside+.6*stray))*(1.-smoothstep(13.5,16.5,x+.6*stray));
   float north=(1.-smoothstep(-69.,-66.,p.y))*(1.-smoothstep(14.,19.,kerbside+stray))*(1.-smoothstep(54.,64.,x+2.*stray));
   float round=0.;
 ${islands.map((i) => `  round=max(round,step(length(p-vec2(${i.x.toFixed(1)},${i.z.toFixed(1)})),${(i.r + 0.1).toFixed(2)}));`).join('\n')}
@@ -438,6 +438,10 @@ export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as co
 // Clean pale gravel in the Polish court (A45678S). Centre, half length and half
 // width, along the turned plot.
 export const gravelCourt = { x: 204.92, z: -113.99, long: 4.93, wide: 4.89 } as const
+
+// Trodden sand between the houses of the French village, beyond the west edge of the chart
+// (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.
+export const villageCourt = { x: -389.9, z: -63.4, bearing: -5.54, from: [-62, -13], to: [68, 27] } as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
