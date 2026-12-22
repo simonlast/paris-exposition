@@ -9,6 +9,7 @@
 - Studium Louvre (A45551): a white and a dark red bed, and fuller boxes. Wine tower court (A45486): dark trailing plants in the troughs. Mulhouse has its orange mound.
 - `heap()` in `src/flowerBeds.ts` lays a loose drift of any species on a rounded plot, highest in the middle, with its outer plants leaning out. Use it before writing a new layout.
 - The relief between leaf veins now shrinks with the leaf. On small round leaves it had looked like pleated paper.
+- Hedges of privet more than 50 m away use half the triangles, about 100,000 fewer on the esplanade.
 
 ## Did not work
 - Big flat flowers for the heads at La Stèle. They read as daisies from the side.

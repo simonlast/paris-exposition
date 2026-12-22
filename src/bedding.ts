@@ -789,6 +789,8 @@ const species = {
       }),
     near: 13,
     coarse: 3.4,
+    // Beyond 50 m a bush is some thirty pixels high.
+    far: 60,
     forms: 2,
   },
   // Low, with orange and white flowers at the foot of the front shaft.
@@ -1510,14 +1512,14 @@ function beddingMaterial(clock: { value: number }) {
 // distance have one more level for plants within arm's reach.
 type Level = { name: string; coarse: number; fine?: boolean; until: number }
 const ladder = (kind: Species): Level[] => {
-  const row: { near: number; coarse: number; fine?: number } = species[kind]
-  const { near, coarse, fine } = row
+  const row: { near: number; coarse: number; fine?: number; far?: number } = species[kind]
+  const { near, coarse, fine, far = Math.max(24, 9 * coarse) } = row
   return [
     ...(fine ? [{ name: ' · fine', coarse: 1, fine: true, until: fine }] : []),
     { name: '', coarse: 1, until: near },
     { name: ' · middle', coarse, until: Infinity },
     { name: ' · distant', coarse: Math.max(10, 4 * coarse), until: Infinity },
-    ...(grasses.has(kind) ? [] : [{ name: ' · far', coarse: Math.max(24, 9 * coarse), until: Infinity }]),
+    ...(grasses.has(kind) ? [] : [{ name: ' · far', coarse: far, until: Infinity }]),
   ]
 }
 const shapes = new Map<string, T.BufferGeometry>()

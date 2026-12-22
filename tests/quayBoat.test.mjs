@@ -309,15 +309,27 @@ test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed st
     .map(bounds)
   assert.equal(pots.length, 4 * stairs.length)
   // Every clipped ball sits in its own tub and rests on its rim.
-  const balls = seedlings()
-    .slice(before)
-    .filter((o) => o.species === 'ball')
-    .flatMap((o) => o.plants)
+  const grown = (kind) =>
+    seedlings()
+      .slice(before)
+      .filter((o) => o.species === kind)
+      .flatMap((o) => o.plants)
+  const balls = grown('ball'),
+    boxed = grown('boxShoot')
   const planted = new Set()
   for (const { x, y, z, size } of balls) {
     const middle = new T.Vector3(x, y, z).applyMatrix4(local)
     const tub = pots.find((b) => b.containsPoint(middle.clone().setY(b.max.y)))
-    assert.ok(tub && !planted.has(tub), 'detached or doubled clipped ball')
+    // The others stand among the plants of the long boxes. A73765X.
+    if (!tub) {
+      const foot = y - ballRadius * size
+      assert.ok(
+        boxed.some((p) => Math.hypot(p.x - x, p.z - z) < 0.3 && Math.abs(p.y - foot) < 0.15),
+        'clipped ball outside the flower boxes',
+      )
+      continue
+    }
+    assert.ok(!planted.has(tub), 'two clipped balls in one tub')
     assert.ok(Math.abs(middle.y - ballRadius * size - tub.max.y) < 0.03, 'ball off the rim of its tub')
     planted.add(tub)
   }
