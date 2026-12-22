@@ -23,3 +23,5 @@ The gravel of the fair ended in a straight line at x 374, 36 m past the gate. Be
 - The lamp columns, street lamps and terrace balustrades of the square are missing, and the statues are simple masses.
 - The ring of piers may be too small and 7 m too far west (plan VI). If it moves, move the last points of `SQUARE` with it.
 - The river wall by the gate runs up to 10 m too far south between x 380 and 460, against A-144_0005.
+
+Checks: nothing shimmers in the climb over the square from 6 to 200 m, and 0.58 % or less in the walk along its street (`node tests/flicker.mjs concorde "concorde street"`). Estimated frame time against release 15 changes by −1.6 to +2.4 ms in four views, near the noise of a machine without a GPU.
