@@ -515,7 +515,7 @@ if(kind!=PLAIN){
         vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
         float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
         vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
-        bump-=(along*rise.x+across*rise.y)*clamp(.0022/e,0.,1.1)*keep;
+        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep;
         tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
       }
       vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);

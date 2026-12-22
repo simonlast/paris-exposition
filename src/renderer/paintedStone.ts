@@ -90,7 +90,7 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
               vec4 grit=scanStone(stoneScans,p,gx,gy)*2.;
               float h=textureGrad(stoneScans,p,gx,gy).b;
               vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),gx,gy).b,textureGrad(stoneScans,p+vec2(0.,e*.8),gx,gy).b)-h;
-              grainBump=-(along*rise.x+across*rise.y)*clamp(.0022/e,0.,1.1)*keep*much;
+              grainBump=-(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep*much;
               tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
             }
             vec3 hand=floated(stoneScans,uv,dx,dy,px);
