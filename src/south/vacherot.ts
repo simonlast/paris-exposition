@@ -5,7 +5,7 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
 import { boxEdge, paleBed } from '../flowerBeds.ts'
-import { hedge, lawn as verge, turfed } from '../gardens.ts'
+import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
@@ -1387,6 +1387,8 @@ const ring = () => {
   )
 }
 function avenueBeds() {
+  // A clipped yew just north of the lamp. A45578S and A45549S.
+  cone(-13.85, 346.6, 0.5, 3.15, 0.03)
   // Avenue border, measured in A45549S: a strip of grass along the kerb, box
   // edging, pale geraniums with lobelia between, and behind them a clipped
   // hedge that shows its bare stems. Their ends are read from the aerial of 24 May.
