@@ -3,6 +3,8 @@ import { gunzipSync } from 'node:zlib'
 import { Texture } from 'three'
 import {
   batikFinishes,
+  cecilFinishes,
+  jourdainFinishes,
   decodeStock,
   enamelFinishes,
   herbstFinishes,
@@ -27,6 +29,8 @@ export const enamelStock = read('enamel.bin', 'Émaillés', enamelFinishes)
 export const maxStock = read('max.bin', 'MAX', maxFinishes)
 export const batikStock = read('batik.bin', 'Batik', batikFinishes)
 export const herbstStock = read('herbst.bin', 'Herbst', herbstFinishes)
+export const cecilStock = read('cecil.bin', 'Cécil', cecilFinishes)
+export const jourdainStock = read('jourdain.bin', 'Jourdain', jourdainFinishes)
 export const kissStock = read('kiss.bin', 'Paul Kiss', kissFinishes)
 // Every display, for the tests and tools that build the street in Node.
 export const displays = {
@@ -36,5 +40,7 @@ export const displays = {
   max: Promise.resolve(maxStock),
   batik: Promise.resolve(batikStock),
   herbst: Promise.resolve(herbstStock),
+  cecil: Promise.resolve(cecilStock),
+  jourdain: Promise.resolve(jourdainStock),
   kiss: Promise.resolve(kissStock),
 }

@@ -322,7 +322,7 @@ export function nasturtium(w: Weave) {
       cut: 0.06,
     })
   }
-  const flowers = w.coarse > 9 ? 5 : w.coarse > 1 ? 15 : 20
+  const flowers = w.coarse > 20 ? 6 : w.coarse > 9 ? 10 : w.coarse > 1 ? 15 : 20
   for (let i = 0; i < flowers; i++) {
     w.part(2, i)
     const a = i * 2.39996 + 1,

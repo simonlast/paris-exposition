@@ -534,8 +534,10 @@ export function petitPalais(m: Mass) {
     m.box(0, 2.2, -0.9, 4.6, 7.4, 0.3, 0x7a6330, Finish.gilt)
     for (let i = 0; i < 12; i++) m.box(0, 0, 8.6 - i * 0.42, 13.5 - i * 0.12, 0.19 * (i + 1), 0.9, pale)
     for (const s of [-1, 1]) {
-      m.box(s * 8, 0, 5.4, 3.4, 3.4, 5.6, stone)
-      m.figure(s * 8, 3.4, 5.6, 3.4, pale)
+      // In pc-esplanade-gate, taken from these steps, the block ends 6.5 m out
+      // and its seated group is under 2 m high. The figure only holds the place.
+      m.box(s * 8, 0, 4.55, 3.4, 3.3, 3.9, stone)
+      m.figure(s * 8, 3.3, 5.1, 1.9, pale)
       m.column(s * 6.6, 3.4, 4.3, 0.55, 8.4, pale, 10)
       m.column(s * 9.3, 3.4, 4.3, 0.55, 8.4, pale, 10)
     }

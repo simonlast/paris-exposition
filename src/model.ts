@@ -1,7 +1,8 @@
 import { boutiqueHeight } from './south/brickSites.ts'
+import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inFair } from './fair.ts'
-import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
+import { inMaitriseGarden, maitriseAt, maitriseGardenHeight } from './maitriseGarden.ts'
 import { galerie, galerieHeight, inGalerie, walk } from './galerie/layout.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
 import {
@@ -24,7 +25,9 @@ import {
   northBollard,
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
-import { gardenHeight, orsayHit } from './outer/plan.ts'
+import { quayHit, quayLevel } from './albert/quay.ts'
+import { ussrLevel } from './outer/ussrPlan.ts'
+import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { africa } from './albert/africaPlan.ts'
 import { maghreb } from './albert/maghrebPlan.ts'
@@ -208,9 +211,6 @@ export const places = plan.map((p) => {
     const bow = bows[p.z < 170 ? 0 : 1]
     return { ...p, x: bow.x + bowWidth / 2, z: bow.z + chamfer - bowDepth / 2, w: bowWidth, d: bowDepth }
   }
-  // A45411S was taken 17 m behind the Polish gate, in the west end of the
-  // Dutch plot. Leave that end open for its garden.
-  if (p.ref === '67') return { ...p, x: 255.68, z: -127.89, w: 23.9 }
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
@@ -250,10 +250,13 @@ export const eastApron = {
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
 // East of the low platform the old river wall ran straight on to the Concorde,
 // 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
-export const farBank = { start: 144.5, back: 17.4 }
+// Below the street the tram ran on a ledge (Rol 100133), see river/tramway.ts.
+export const farBank = { start: 144.5, back: 17.4, street: 26, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
+// Where the bank steps down to a lower quay behind the French village.
+export const lowerQuayRun = [-526.8, -364.6] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
@@ -402,8 +405,8 @@ function onFrontStair(r: number, d: number, pad: number) {
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
-  [46.54, 211.78, -120],
-  [45.97, 211.46, 93],
+  [46.54, 208.89, -120],
+  [45.97, 208.57, 93],
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
@@ -415,7 +418,7 @@ export const endFixtures = {
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
-    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - 40.9, z - 228.89))
+    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
@@ -433,8 +436,19 @@ export function groundHeight(x: number, z: number) {
     )
     if (step > 0) return step
   }
+  if (x > -108 && x < -70 && z > -134 && z < -107) {
+    const { x: X, z: Z, bearing } = outer.URSS
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  const quay = quayLevel(x, z)
+  if (quay) return quay
   const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico > 0) return portico
+  const danish = copenhagenHeight(x, z)
+  if (danish !== undefined) return danish
   const shops = boutiqueHeight(x, z)
   if (shops > 0) return shops
   const gallery = galerieHeight(x, z)
@@ -693,6 +707,7 @@ export function clearGround(x: number, z: number) {
     hitsPrimavera(x, z) ||
     hitsLife(x, z) ||
     orsayHit(x, z, 0.35) ||
+    quayHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||
@@ -709,7 +724,7 @@ export function clearGround(x: number, z: number) {
     (z < -280 && x > 185)
   )
     return false
-  if (x > 45 && x < 47.5 && z > 210.5 && z < 212.6)
+  if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
   // The two small freestanding fixtures in the June arcade.
   if (x > 55 && x < 58 && z > 218 && z < 233) {
@@ -761,7 +776,11 @@ export function clearGround(x: number, z: number) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
-  if (z < 0 && northX > farBank.start - 0.8 && river < 56 + farBank.back * Math.sqrt(1.01) + 0.8)
+  if (
+    z < 0 &&
+    northX > farBank.start - 0.8 &&
+    river < 56 + (northX < farBank.end ? farBank.street : farBank.back) * Math.sqrt(1.01) + 0.8
+  )
     return false
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =
@@ -817,9 +836,7 @@ function near(x: number, z: number) {
     const reach = (p: Place) =>
       p.ref === '7' || p.ref === '8' ? Infinity : Math.hypot(p.w, p.d) / 2 + 45 + square
     found = places.filter(
-      (p) =>
-        p.ref !== '44' &&
-        Math.hypot((i + 0.5) * square - p.x, (j + 0.5) * square - p.z) < reach(p),
+      (p) => p.ref !== '44' && Math.hypot((i + 0.5) * square - p.x, (j + 0.5) * square - p.z) < reach(p),
     )
     squares.set(key, found)
   }
