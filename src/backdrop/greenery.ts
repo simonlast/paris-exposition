@@ -120,7 +120,16 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     const far = away(t[0], t[1]) > 120
     const mirrored = Math.abs(t[1] - banks(t[0])) < 180 ? 1 : 0
     const form = far || !grown.length ? 3 : t[3] < 0.4 ? 0 : t[3] < 0.75 ? 1 : 2
-    const key = [form, mirrored, Math.floor(t[0] / 520), Math.floor(t[1] / 520)].join()
+    // Trees in courts carry a height below nought and show only from the air.
+    const court = t[2] < 0 ? 1 : 0,
+      cell = court ? 1300 : 520
+    const key = [
+      form,
+      court ? 0 : mirrored,
+      Math.floor(t[0] / cell),
+      Math.floor(t[1] / cell),
+      court,
+    ].join()
     const list = groups.get(key)
     if (list) list.push(t)
     else groups.set(key, [t])
@@ -137,7 +146,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     ) => {
       const mesh = new T.InstancedMesh(geometry, finish, list.length)
       list.forEach(([x, z, h, r], i) => {
-        const [w, tall] = size(h, r)
+        const [w, tall] = size(Math.abs(h), r)
         m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, tall, w))
         mesh.setMatrixAt(i, m)
       })
@@ -145,6 +154,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
       mesh.name = name
       mesh.userData.customFinish = true
       mesh.receiveShadow = true
+      mesh.userData.fromAir = key.endsWith('1')
       if (key[2] === '0') mesh.layers.set(closeCity)
       scene.add(mesh)
     }

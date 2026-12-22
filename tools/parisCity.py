@@ -369,7 +369,7 @@ def main():
     grown = STRtree([Point(x, z) for x, z, _ in spots])
     fronts = STRtree([o[0] for o in out])
     clear = lambda q, d: not len(fronts.query(q, predicate='dwithin', distance=d))
-    rows = []
+    rows, courts = [], []
     for line in lanes:
         half = max(3.5, 0.62 * line[1]) + 2.0
         g = line[0]
@@ -393,8 +393,9 @@ def main():
         for _ in range(min(5, int(c.area / 170))):
             q = Point(rng.uniform(c.bounds[0], c.bounds[2]), rng.uniform(c.bounds[1], c.bounds[3]))
             if rng.random() < 0.6 and c.contains(q) and clear(q, 3) and not len(grown.query(q, predicate='dwithin', distance=6)):
-                rows.append((q.x, q.y, 7 + 5 * rng.random()))
-    spots += thin(rows, 5.5)
+                courts.append((q.x, q.y, 7 + 5 * rng.random()))
+    # A height below nought marks a tree that only the air can see.
+    spots += thin(rows, 5.5) + [(x, z, -h) for x, z, h in thin(courts, 5.5)]
     solid_tree = STRtree([o[0] for o in out] + list(parts(roads)))
     bare = []
     for x, z, h in spots:
@@ -478,6 +479,7 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
         for a, b in zip(ring, ring[1:]):
             g.polygon(at([a, b, (b[0] + e[0], b[1] + e[1]), (a[0] + e[0], a[1] + e[1])]), fill=255)
     for x, z, h in trees:
+        h = abs(h)
         a = 0.62 * h * np.array([sx, sz])
         r = 0.33 * h
         x, z = x + a[0], z + a[1]

@@ -25,7 +25,7 @@ type Shape = {
   high: number[]
 }
 export type Built = {
-  houses: { shape: Shape; mirrored: boolean }[]
+  houses: { shape: Shape; mirrored: boolean; court: boolean }[]
   ground: Shape
   walls: Shape
   river: Shape
@@ -350,7 +350,7 @@ function raise(pack: Pack, plot: Plot) {
           z[i] + uz * t - ux * off,
         ]
         const L = lot(Part.party)
-        if (long > 5 && near < 1200)
+        if (long > 5 && near < 900)
           for (let k = 1; k < stops.length; k++) {
             const [a, b] = [stops[k - 1], stops[k]]
             const [ya, yb] = [roofAt(a) + 0.55, roofAt(b) + 0.55]
@@ -447,8 +447,16 @@ function* districts(plots: Plot[], mirrored: (x: number, z: number) => boolean) 
   for (const p of plots) {
     const x = p.rings[0].x[0],
       z = p.rings[0].z[0]
-    const size = away(x, z) < 420 ? 320 : 900
-    const key = [size, mirrored(x, z) ? 1 : 0, Math.floor(x / size), Math.floor(z / size)].join()
+    // Low buildings with no street front stand hidden inside their block.
+    const court = p.detailed && p.eaves < 14 && !p.rings.some((r) => r.side.includes(0)) ? 1 : 0
+    const size = !court && away(x, z) < 420 ? 320 : 900
+    const key = [
+      size,
+      mirrored(x, z) && !court ? 1 : 0,
+      court,
+      Math.floor(x / size),
+      Math.floor(z / size),
+    ].join()
     const list = cells.get(key)
     if (list) list.push(p)
     else cells.set(key, [p])
@@ -456,7 +464,7 @@ function* districts(plots: Plot[], mirrored: (x: number, z: number) => boolean) 
   for (const [key, list] of cells) {
     const pack = new Pack()
     for (const p of list) raise(pack, p)
-    yield { shape: pack.shape(), mirrored: key.split(',')[1] === '1' }
+    yield { shape: pack.shape(), mirrored: key.split(',')[1] === '1', court: key.split(',')[2] === '1' }
   }
 }
 

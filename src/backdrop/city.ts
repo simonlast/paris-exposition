@@ -60,6 +60,7 @@ export function city(scene: T.Scene) {
   for (const part of plan.houses) {
     const mesh = add(geometry(part.shape), material, 'Paris houses')
     mesh.scale.setScalar(0.1)
+    mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
   }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
