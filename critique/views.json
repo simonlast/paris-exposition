@@ -14143,5 +14143,81 @@
    }
   ],
   "pictures": []
+ },
+ "A47224S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.",
+     "The eave is a fat, smooth clay tube and its board waves. The photograph shows a slim, rough roll of thatch with a dark underside over a crisp, nearly straight board.",
+     "The bands on the near column are in the wrong order. The photograph has thin blue, broad ochre, thin green, then deep white; the pier also misses the ochre line under its red band.",
+     "The wall strip between the window and the pier is missing, so the pier stands too far left and the column hides more of the right sign.",
+     "The platform and steps are smooth blue-grey slabs, and the broad timber steps to the mill house are a small stub.",
+     "The sign letters are one thin, even line; the photograph's are heavier, with thick and thin strokes that fill the panel."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 toys in the case",
+      "real": false,
+      "true": false,
+      "worst": "Cloned dolls with ball heads, no glass"
+     },
+     {
+      "name": "02 lettering",
+      "real": false,
+      "true": false,
+      "worst": "Thin uniform letters, widely spaced"
+     },
+     {
+      "name": "03 rounded eave",
+      "real": false,
+      "true": false,
+      "worst": "Swollen clay tube instead of thatch"
+     },
+     {
+      "name": "04 banded pier and column",
+      "real": false,
+      "true": false,
+      "worst": "Bands in the wrong order, flat grey shaft"
+     },
+     {
+      "name": "05 mill",
+      "real": false,
+      "true": false,
+      "worst": "Cypress like stacked green plates"
+     },
+     {
+      "name": "06 steps",
+      "real": false,
+      "true": false,
+      "worst": "Smooth blue-grey slabs without joints"
+     },
+     {
+      "name": "07 path and fence",
+      "real": false,
+      "true": false,
+      "worst": "Timber steps and the red-wheeled cart missing"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

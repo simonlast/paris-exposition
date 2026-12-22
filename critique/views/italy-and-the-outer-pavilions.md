@@ -786,6 +786,38 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
 
+## A47224S
+
+**Show cases of the toy village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47224S.webp" width="300" alt="Photograph A47224S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.
+2. The eave is a fat, smooth clay tube and its board waves. The photograph shows a slim, rough roll of thatch with a dark underside over a crisp, nearly straight board.
+3. The bands on the near column are in the wrong order. The photograph has thin blue, broad ochre, thin green, then deep white; the pier also misses the ochre line under its red band.
+4. The wall strip between the window and the pier is missing, so the pier stands too far left and the column hides more of the right sign.
+5. The platform and steps are smooth blue-grey slabs, and the broad timber steps to the mill house are a small stub.
+6. The sign letters are one thin, even line; the photograph's are heavier, with thick and thin strokes that fill the panel.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 toys in the case | fail | fail | Cloned dolls with ball heads, no glass |
+| 02 lettering | fail | fail | Thin uniform letters, widely spaced |
+| 03 rounded eave | fail | fail | Swollen clay tube instead of thatch |
+| 04 banded pier and column | fail | fail | Bands in the wrong order, flat grey shaft |
+| 05 mill | fail | fail | Cypress like stacked green plates |
+| 06 steps | fail | fail | Smooth blue-grey slabs without joints |
+| 07 path and fence | fail | fail | Timber steps and the red-wheeled cart missing |
+
+**Next:** The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.
+
 ## A47247
 
 **Mill of the toy village** · matters 3 of 5
