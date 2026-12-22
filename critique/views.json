@@ -1342,7 +1342,7 @@
  "A47096S": {
   "owner": "Gardens by the bridge",
   "matters": 5,
-  "next": "The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.",
+  "next": "Both flower tubs: large pale scalloped discs and white balls on stalks; the plate has a dense mass of small dark pointed leaves with loose pink-mauve clusters",
   "simon": [
    {
     "release": "release-8",
@@ -1360,94 +1360,6 @@
      "The ground in front differs. The photograph shows one broad, worn stone kerb with a rounded edge and real grass blades; the scene has two thin sharp steps, a smooth blotchy lawn and an extra row of chairs at left."
     ],
     "holds": "The flower tubs are very convincing, and the post, trellis, stepped building and doorway sit in the right places."
-   },
-   {
-    "release": "signs 1df20fed",
-    "by": "round 1",
-    "off": 3,
-    "parts": {
-     "layout": 2.5,
-     "shape": 3,
-     "art": 3,
-     "materials": 3,
-     "planting": 2.5,
-     "light": 2,
-     "beauty": 2
-    },
-    "finds": [
-     "The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.",
-     "The terraced building: brilliant white, finely mottled walls with tan trim and a thick dark clipped hedge on each terrace. The scene has a grey-brown block with large repeating stamped shapes and a thin row of spiky plants.",
-     "The shaft: a pale pink post with a slim ribbed bud, a carved collar and thick moulded garlands. The scene has flat orange with a straight colour change, a faceted striped balloon on brown balls, and thin loose cords.",
-     "Right side: a raised roof sign with rounded uprights and a figure panel, a tall lamp post, a glowing gold frieze of packed rings and orange blinds. The scene has no sign or lamp, thin brown rings and empty grey glass, and a green statue and an orange bed stand where the photograph has hedge and lawn.",
-     "The pierced wall: a fine, dense plant relief that runs on from block to block. The scene repeats one coarse tile of a bean-shaped hole and two blank ovals, boxed in by black joints.",
-     "The tubs: long straight fronts with about six small zigzags in view, under one dense mound of small pointed leaves. The scene has rounded bowls with a few large zigzags, balls of flat star-shaped paper petals and big round leaves.",
-     "The garden kerb: a tall moulded stone edge with a clear upright face and a crisp corner. The scene has a low, soft ramp almost level with the slabs, with joints that bend."
-    ],
-    "holds": "The porch, the shaft, the terraces and the two tubs line up with the plate.",
-    "close": [
-     {
-      "name": "Porch and pierced wall",
-      "real": false,
-      "true": false,
-      "worst": "One coarse tile, stamped over the whole wall with black joints."
-     },
-     {
-      "name": "Flower tub, near",
-      "real": false,
-      "true": false,
-      "worst": "Tight balls of flat star-shaped paper petals, nearly all one size."
-     },
-     {
-      "name": "Flower tub, far",
-      "real": false,
-      "true": false,
-      "worst": "A rounded bowl with about four big zigzags instead of a straight front with six."
-     },
-     {
-      "name": "Carved shaft and rosette screen",
-      "real": false,
-      "true": false,
-      "worst": "The rosettes are loops of wire instead of solid scaled medallions."
-     },
-     {
-      "name": "Terraced building",
-      "real": false,
-      "true": false,
-      "worst": "Grey-brown walls with large stamped shapes instead of mottled white."
-     },
-     {
-      "name": "Gallery and signpost",
-      "real": false,
-      "true": false,
-      "worst": "The raised roof sign and the lamp post are missing."
-     },
-     {
-      "name": "Kerb, path and lawn",
-      "real": false,
-      "true": false,
-      "worst": "The kerb is a low, melted ramp instead of a tall cut stone."
-     },
-     {
-      "name": "From 4 m: porch",
-      "real": false,
-      "worst": "A pure black doorway with no depth, and steps without joints or wear."
-     },
-     {
-      "name": "From 2.5 m: near tub",
-      "real": false,
-      "worst": "Flower balls hang in the air clear of the leaves."
-     },
-     {
-      "name": "From 4 m: shaft and screen",
-      "real": false,
-      "worst": "Rosettes like piped icing, and garlands that barely touch the shaft."
-     },
-     {
-      "name": "From 2.5 m: kerb",
-      "real": false,
-      "worst": "A ragged black line between slabs and kerb, and no cut edge."
-     }
-    ]
    },
    {
     "release": "signs 6f27a36d",
@@ -1499,6 +1411,38 @@
      "A green faceless statue, an orange bed and a gilded figure are in view that the plate does not show."
     ],
     "holds": "The tubs, carved shaft, screen and stepped kerb are the right things in the right places."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "Both flower tubs: large pale scalloped discs and white balls on stalks; the plate has a dense mass of small dark pointed leaves with loose pink-mauve clusters",
+     "Right side: a statue on a plinth, an orange flower bed and shrubs hide the open lawn edge, dark hedge and wide steps of the plate",
+     "Gallery frieze is matt grey-beige, the plate's glitters in gold; a bright tree mass buries the crest where the plate has open sky",
+     "Terraced building is dull grey-beige with faint stripes; the plate has bright marble in irregular patches and clipped dark hedges",
+     "Shaft is flat terracotta with a whisk of brown ribs; the plate has soft pale pink and a broad petalled bud. Rosettes are egg boxes, the plate has overlapping shallow scales",
+     "Pierced wall is one sparse stamp in identical rows; the plate has dense varied stems and leaves",
+     "Kerb is a low melted wave; the plate has a tall crisp moulding"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Near tub",
+      "real": false,
+      "true": false,
+      "worst": "pale disc leaves and ball flowers"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -10725,6 +10669,31 @@
       "worst": "The lawn is missing; the same grid in every slab"
      }
     ]
+   },
+   {
+    "release": "lambert 68e6dcfc",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Foreground statue gives it away: thigh ends in a broken shell edge, head is a faceless lump, leaves are rows of equal spikes",
+     "Archer's thigh is a hollow cut tube and the head a block",
+     "Window panes are flat grey without reflections; the ringed textile is a printed dome",
+     "Gilt post is smeared brown on flat mustard, its spire a solid blade instead of openwork glass",
+     "Letters are too thick, with heavy doubled shadows",
+     "Flower trough seems to float; the plate has a low dark-leaved row",
+     "Lawn ends in a ruler-cut edge; paving is pale and even"
+    ],
+    "holds": "Without walking views. Won against release 14 on both counts: the statue, lawn, fence and window contents are there now. 3.5 to 3."
    }
   ],
   "pictures": [

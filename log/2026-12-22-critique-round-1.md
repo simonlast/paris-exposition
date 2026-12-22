@@ -250,3 +250,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45572S, La Maîtrise, north terrace                | lambert 68e6dcfc      | 804dbd7b       | new           | new, narrowly  | kept, still 2.5: flower bed, kerb and frieze                        |
 | A47095, La Maîtrise                                | lambert 68e6dcfc      | 9bb5d5d3       | new, narrowly | tie            | kept, still 2.5: truer camera on the arcade, the porch is cut       |
 | CNAM-II-65                                         | release 20 (4ca59e60) | first critique |               |                | 3: the carved figure and the enclosing trees are missing            |
+| A45499S, Primavera's shop side                     | lambert 68e6dcfc      | release 14     | new           | new            | kept, 3.5 to 3: statue, lawn and fence are in                       |
+| A47096S, Lambert's garden, a foliage test photo    | release 20            | first critique |               |                | 2.5: the tubs have disc leaves and ball flowers                     |

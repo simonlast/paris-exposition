@@ -131,32 +131,6 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 2. The white buildings are too grey and dull. The photograph shows bright sunlit walls with pale marble veining and crisp shade; the scene has flat beige-grey walls with little sun, and its posts are a stronger orange-red than the faded pink ones.
 3. The ground in front differs. The photograph shows one broad, worn stone kerb with a rounded edge and real grass blades; the scene has two thin sharp steps, a smooth blotchy lawn and an extra row of chairs at left.
 
-**signs 1df20fed, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
-2. The terraced building: brilliant white, finely mottled walls with tan trim and a thick dark clipped hedge on each terrace. The scene has a grey-brown block with large repeating stamped shapes and a thin row of spiky plants.
-3. The shaft: a pale pink post with a slim ribbed bud, a carved collar and thick moulded garlands. The scene has flat orange with a straight colour change, a faceted striped balloon on brown balls, and thin loose cords.
-4. Right side: a raised roof sign with rounded uprights and a figure panel, a tall lamp post, a glowing gold frieze of packed rings and orange blinds. The scene has no sign or lamp, thin brown rings and empty grey glass, and a green statue and an orange bed stand where the photograph has hedge and lawn.
-5. The pierced wall: a fine, dense plant relief that runs on from block to block. The scene repeats one coarse tile of a bean-shaped hole and two blank ovals, boxed in by black joints.
-6. The tubs: long straight fronts with about six small zigzags in view, under one dense mound of small pointed leaves. The scene has rounded bowls with a few large zigzags, balls of flat star-shaped paper petals and big round leaves.
-7. The garden kerb: a tall moulded stone edge with a clear upright face and a crisp corner. The scene has a low, soft ramp almost level with the slabs, with joints that bend.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Porch and pierced wall | fail | fail | One coarse tile, stamped over the whole wall with black joints. |
-| Flower tub, near | fail | fail | Tight balls of flat star-shaped paper petals, nearly all one size. |
-| Flower tub, far | fail | fail | A rounded bowl with about four big zigzags instead of a straight front with six. |
-| Carved shaft and rosette screen | fail | fail | The rosettes are loops of wire instead of solid scaled medallions. |
-| Terraced building | fail | fail | Grey-brown walls with large stamped shapes instead of mottled white. |
-| Gallery and signpost | fail | fail | The raised roof sign and the lamp post are missing. |
-| Kerb, path and lawn | fail | fail | The kerb is a low, melted ramp instead of a tall cut stone. |
-| From 4 m: porch | fail |  | A pure black doorway with no depth, and steps without joints or wear. |
-| From 2.5 m: near tub | fail |  | Flower balls hang in the air clear of the leaves. |
-| From 4 m: shaft and screen | fail |  | Rosettes like piped icing, and garlands that barely touch the shaft. |
-| From 2.5 m: kerb | fail |  | A ragged black line between slabs and kerb, and no cut edge. |
-
 **signs 6f27a36d, round 1 blind judge: 2.5 of 4 off, new version kept**
 
 layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
@@ -182,7 +156,23 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 7. A mass of trees hides the roof frame behind the gallery and the tall lamp post in front of it is missing. The gallery frieze is thin and dark beside bold pale overlapping rings.
 8. A green faceless statue, an orange bed and a gilded figure are in view that the plate does not show.
 
-**Next:** The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Both flower tubs: large pale scalloped discs and white balls on stalks; the plate has a dense mass of small dark pointed leaves with loose pink-mauve clusters
+2. Right side: a statue on a plinth, an orange flower bed and shrubs hide the open lawn edge, dark hedge and wide steps of the plate
+3. Gallery frieze is matt grey-beige, the plate's glitters in gold; a bright tree mass buries the crest where the plate has open sky
+4. Terraced building is dull grey-beige with faint stripes; the plate has bright marble in irregular patches and clipped dark hedges
+5. Shaft is flat terracotta with a whisk of brown ribs; the plate has soft pale pink and a broad petalled bud. Rosettes are egg boxes, the plate has overlapping shallow scales
+6. Pierced wall is one sparse stamp in identical rows; the plate has dense varied stems and leaves
+7. Kerb is a low melted wave; the plate has a tall crisp moulding
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Near tub | fail | fail | pale disc leaves and ball flowers |
+
+**Next:** Both flower tubs: large pale scalloped discs and white balls on stalks; the plate has a dense mass of small dark pointed leaves with loose pink-mauve clusters
 
 ## A45499S
 
@@ -215,6 +205,18 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | Archer, tablet and rosette fence | fail | fail | Wire-loop rosettes on one end-on panel |
 | Jar, chairs and bed | fail | fail | The jar is too small and in the wrong place |
 | Paving and lawn edge | fail | fail | The lawn is missing; the same grid in every slab |
+
+**lambert 68e6dcfc, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Foreground statue gives it away: thigh ends in a broken shell edge, head is a faceless lump, leaves are rows of equal spikes
+2. Archer's thigh is a hollow cut tube and the head a block
+3. Window panes are flat grey without reflections; the ringed textile is a printed dome
+4. Gilt post is smeared brown on flat mustard, its spire a solid blade instead of openwork glass
+5. Letters are too thick, with heavy doubled shadows
+6. Flower trough seems to float; the plate has a low dark-leaved row
+7. Lawn ends in a ruler-cut edge; paving is pale and even
 
 **Next:** The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
 
