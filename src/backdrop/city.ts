@@ -6,6 +6,8 @@ import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
+import { dustRoad } from '../ground/dust.ts'
+import { settStones } from '../ground/settStones.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
@@ -47,6 +49,10 @@ const streets = `
   float gutter=smoothstep(-.02,.02+px,road)*(1.-smoothstep(.15,.6+px,road));
   vec3 pale=vec3(.285,.268,.238)*(.78+.4*grain);
   vec3 setts=vec3(.128,.128,.127)*(.72+.5*grain)*(.86+.28*patches);
+  // The rue Fabert and the rue de Constantine run half on this ground and half on
+  // that of the fair, so both halves have one tone.
+  float fair=(1.-smoothstep(170.,215.,abs(vGround.x)))*smoothstep(70.,100.,vGround.y)*(1.-smoothstep(600.,680.,vGround.y));
+  setts=mix(setts,vec3(.165,.141,.108)*(.9+.2*patches),fair);
   float away=length(vViewPosition);
   vec2 gx=dFdx(vGround), gy=dFdy(vGround);
   float close=1.-smoothstep(18.,45.,away);
@@ -58,9 +64,11 @@ const streets = `
       pale*=mix(1.,.7+.3*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
       groundTilt=laid.tilt*.6*close;
     } else {
-      Ground stones=plainGround(vGround.yx*1.8,gx.yx*1.8,gy.yx*1.8,SETTS);
-      setts*=mix(1.,mix(.5,1.15,smoothstep(.15,.5,stones.height))*(.6+.4*dot(stones.colour,vec3(.33))/.265),close);
-      groundTilt=stones.tilt.yx*close;
+      // The stones of the fair's own streets, darker away from it.
+      float drift=texture2D(wearMap,vGround*.0171+.37).b*.6+texture2D(wearMap,vGround.yx*.083).b*.4;
+      Ground stones=settBed(vGround,gx,gy,.1+.45*drift,vec3(.215,0.,0.));
+      setts=mix(setts,stones.colour*mix(vec3(.5),vec3(.61,.54,.42),fair),close);
+      groundTilt=stones.tilt*close;
     }
   }
   #endif
@@ -104,7 +112,7 @@ const streets = `
     // Only where a visitor can stand beside it.
     if(away<45. && vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380.) {
       bare=garden*(1.-smoothstep(20.,45.,away));
-      Ground stones=hexGround(vGround,gx,gy,STONES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
+      Ground stones=hexGround(vGround,gx,gy,PEBBLES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
       float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
       vec3 near=mix(soil*sand.colour/vec3(.39,.345,.275),mix(gravel,soil*2.,.6*damp)*stones.colour/vec3(.385,.347,.285),max(strewn,1.-damp));
       tread=mix(tread,near,bare);
@@ -215,6 +223,7 @@ export function city(scene: T.Scene) {
       if (maps) {
         s.uniforms.groundColour = { value: maps.groundColour }
         s.uniforms.groundRelief = { value: maps.groundRelief }
+        s.uniforms.wearMap = { value: maps.wearMap }
       }
       s.uniforms.plan = { value: plan.picture }
       s.uniforms.tussocks = { value: tussocks() }
@@ -234,7 +243,7 @@ export function city(scene: T.Scene) {
         (overSite ? '#define OVER_SITE\nvarying float vRim;\n' : '') +
         'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
         (maps
-          ? `#define SCANS\n#define STONES ${layer('gravel')}\n#define SAND ${layer('sand')}\n#define ASPHALT ${layer('asphalt')}\n#define SETTS ${layer('setts')}\n${scanPars}${hexTiling}`
+          ? `#define SCANS\n#define PEBBLES ${layer('gravel')}\n#define SAND ${layer('sand')}\n#define ASPHALT ${layer('asphalt')}\nuniform sampler2D wearMap;\n${scanPars}${hexTiling}${dustRoad}${settStones}`
           : '') +
         'float soft, groundCavity=1.; vec2 groundTilt=vec2(0.);\n' +
         tuftLOD('soft') +
@@ -252,7 +261,9 @@ export function city(scene: T.Scene) {
           )
           .replace(
             '#include <aomap_fragment>',
-            '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=groundCavity;',
+            // The fair's ground has traced sky light and warmer sun. These factors were
+            // measured in sun and in shade, so that the rue Fabert has one tone.
+            '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=groundCavity*mix(vec3(1.),vec3(3.5,3.8,4.5),fair*(1.-walk));',
           )
           .replace('#include <opaque_fragment>', distantAir())
     }

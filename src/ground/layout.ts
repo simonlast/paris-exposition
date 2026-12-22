@@ -391,15 +391,17 @@ export function roadway(x: number, z: number) {
     sweep(middle, west, 4),
   )
 }
-// Stone setts on the apron of the Cour des Métiers (A45561S). The crossing
-// before the main gate is laid with them from kerb to kerb (A46338S, A47920).
+// Stone setts on the two lanes of the Cour des Métiers. A45561S shows the east
+// one, from kerb to kerb, with smooth pale ground between its kerb and the steps.
+// The west lane, and where the stones begin at the avenue, are inferred. The
+// crossing before the main gate is laid with them from kerb to kerb (A46338S, A47920).
 // No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
 // has one even surface from the bridge to the pavilions.
 // The two side streets are paved in small blocks (A48046S, A47114). So is the
 // avenue Victor-Emmanuel III, which the air photographs show as dark.
 export function setts(x: number, z: number) {
   return Math.min(
-    box(x, z, -15, 15, 501, 511),
+    z > 470 && z < 540 ? Math.max(roadway(x, z), 13 - Math.abs(x)) : 1e3,
     box(x, z, -26, 36, -162, -112),
     z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
@@ -417,7 +419,7 @@ float quaySetts(vec2 p){
 // slot between. Pixels of A45523S laid on the ground give the middle line, and
 // the rails come out 1.5 m apart. East of x 3 it is inferred, up to the island.
 // The dark squares are relaid setts in the vertical air view of 24 May 1925.
-// GLSL. x rails, y grooves, z tone of the stones.
+// GLSL. x rails, y grooves, z how much dust lies on the stones.
 const tramway = [
   [12.6, -132.9],
   [2, -131.07],
@@ -439,21 +441,16 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
       vec2 along=line[i]-line[i-1],q=p-line[i-1];
       d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
     }
-  float rail=min(abs(d-.75),abs(d-.05)),groove=min(abs(d-.695),d);
-  // Whole stones are pale or dark, more of them pale where the wear is.
-  float row=floor(p.y/.14);
-  vec2 stone=vec2(floor(p.x/.23+.5*mod(row,2.)+.3*fract(sin(row*12.99)*437.58)),row);
-  float share=clamp(.36+1.1*(.6*wear.b+.4*fine.g-.5),.1,.66);
-  float own=fract(sin(dot(stone,vec2(39.35,11.13)))*753.55);
-  float chosen=smoothstep(-.06,.06,share-fract(sin(dot(stone,vec2(12.99,78.23)))*437.58));
-  float worn=mix(chosen,share,smoothstep(.05,.16,px));
-  float tone=mix(.36,.64,worn)*mix(.88+.24*own,1.,smoothstep(.05,.16,px));
+  float rail=min(abs(d-.75),abs(d-.05)),groove=min(abs(d-.712),d);
+  // Dust lies in patches, drawn out along the rows (A45523S).
+  float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
   vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
   for(int i=0;i<${relaid.length};i++){
-    vec2 inside=min(p-square[i].xy,square[i].zw-p)+.12*(fine.b-.5);
-    tone*=1.-.2*smoothstep(0.,.05+px,min(inside.x,inside.y));
+    vec2 at=vec2(floor(p.x/.215+.5*floor(p.y/.145))*.215,floor(p.y/.145)*.145)+.5*(wear.gb-.5);
+    vec2 inside=min(at-square[i].xy,square[i].zw-at);
+    tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));
   }
-  return vec3(clamp((.036-rail)/px+.5,0.,1.)*min(1.,.072/px),clamp((.019-groove)/px+.5,0.,1.)*min(1.,.038/px),tone);
+  return vec3(clamp((.026-rail)/px+.5,0.,1.)*min(1.,.052/px),clamp((.011-groove)/px+.5,0.,1.)*min(1.,.022/px),tone);
 }`
 
 // The street came up to a long straight kerb a pace before the statue at the

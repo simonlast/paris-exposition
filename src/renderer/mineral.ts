@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
+import { settStones } from '../ground/settStones.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 import { basin, fit, garden } from '../south/sevresSites.ts'
@@ -248,7 +249,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${hexTiling}${dustRoad}${wheelMarks}
+      ${groundPars}${hexTiling}${dustRoad}${settStones}${wheelMarks}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},SETTS=${layer('setts')},GRANITE=${layer('granite')};
@@ -365,41 +366,37 @@ ${slabs}
               : `paved=1.;
           if(false){`
           }
-            // Courses run across the traffic.
-            // The scan has long blocks. These are close to 14 cm.
-            p*=1.8; dx*=1.8; dy*=1.8;
-            float base=plainHeight(p,dx,dy,SETTS);
-            vec2 q=p+lean*(1.-base)*.016*close;
-            base=plainHeight(q,dx,dy,SETTS);
-            q=p+lean*(1.-base)*.016*close;
-            g=plainGround(q,dx,dy,SETTS);
-            if(close>0.)groundSun=1.-close*smoothstep(.12,.4,plainHeight(q+sunLean*.006,dx,dy,SETTS)-g.height-.12);
-            // Dry setts are pale, with dark joints (A45561S).
-            g.colour=mix(vec3(dot(g.colour,vec3(.33)))*vec3(1.07,1.01,.9),g.colour,.4);
-            g.colour*=1.65*mix(.45,1.,smoothstep(.15,.5,g.height));
+            // Rows run across the traffic. At the Porte d'Orsay the road runs east, so
+            // its rows run north (A45693S).
+            bool gate=abs(surfacePoint.x-5.)<32.&&abs(surfacePoint.z+137.)<26., orsay=surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.;
+            bool court=surfacePoint.z>470.&&abs(surfacePoint.x)<57.;
+            // The lanes of the court run out at a slant.
+            float side_=surfacePoint.x<0.?-1.:1.;
+            mat2 turn=court?mat2(-.643,side_*.766,.766*side_,.643):orsay?mat2(0.,1.,1.,0.):mat2(1.);
+            vec2 at=turn*p, atX=turn*dx, atY=turn*dy;
+            vec3 way=vec3(0.);
+            if(gate||orsay) way=crossing(at,length(fwidth(p)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
+            // Dust lay thick before the main gate, with swept stones dark between (A46338S,
+            // A45523S). On the lanes of the court the
+            // stones are nearly square, with wide dark joints between rows (A45561S). Streets in use were swept darker (A48046S, A45693S).
+            float dusted=gate?.12+.78*way.z:orsay?.3*way.z:court?.12+.2*drift:.1+.45*drift;
+            float rim=gate?max(smoothstep(-3.2,-.1,zone.y+1.6*(midWear.b-.5)),smoothstep(-.9,-.3,zone.y)):court?1.-smoothstep(13.3,17.,abs(surfacePoint.x)+2.*(midWear.b-.5)):0.;
+            g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?1.:0.));
+            g.tilt=g.tilt*turn;
+            if(court) g.colour*=mix(1.,1.45,smoothstep(.25,.6,g.height));
             // The avenue by the Pont des Invalides was a dark town street, trodden
             // paler beside the kerbs (air photographs of 24 May 1925).
-            if(surfacePoint.x<-200.&&surfacePoint.z<0.)
-              g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
-            groundRough=.78; paved=1.;
-            ${
-              bank
-                ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with
-            // single pale ones (A45523S, A45525, A46338S, A47920, A45693S).
-            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+137.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
-              // At the Porte d'Orsay the road runs east, so its courses run north, with
-              // long dark streaks and less contrast between stones (A45693S).
-              float quay=step(104.,surfacePoint.x);
-              vec2 at=mix(surfacePoint.xz,surfacePoint.zx,quay);
-              vec3 way=crossing(at,length(fwidth(at)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
-              way.z=mix(way.z,.2+.34*way.z+.13*smoothstep(.35,.7,texture2D(wearMap,at*vec2(.09,.47)).g),quay);
-              g.colour*=way.z;
-              g.colour=mix(g.colour,vec3(.38,.372,.355),way.x);
-              g.colour=mix(g.colour,vec3(.05,.048,.045),way.y);
-              g.tilt*=1.-way.x; groundRough=mix(groundRough,.42,way.x);
-            }`
-                : ''
+            if(p.x<-200.&&p.y<0.) g.colour*=vec3(.5,.53,.57)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
+            // Gravel dust creeps in over the last stones, low places first.
+            if(rim>.02){
+              Dusty over_=dusty(p,lane,dx,dy,sunLean,0.);
+              float buried=smoothstep(-.07,.07,rim*1.7-.12-1.05*g.height-.7*(midWear.g-.5));
+              g.colour=mix(g.colour,over_.colour*vec3(1.1,1.045,.955),buried); g.tilt=mix(g.tilt,over_.tilt,buried); groundSun=mix(1.,over_.sun,buried);
             }
+            // Rails worn bright on top, and the dark slot beside them.
+            g.colour=mix(g.colour,vec3(.15,.143,.133)*(.7+.6*midWear.g),way.x);
+            g.colour=mix(g.colour,vec3(.07,.065,.058),way.y);
+            g.tilt*=1.-way.x; groundRough=mix(.88,.72,way.x); paved=1.;
           } else if(paved>.5){
             ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT);' : ''}
             ${
