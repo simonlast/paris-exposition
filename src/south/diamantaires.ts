@@ -1,12 +1,13 @@
 // Pavilion of the diamond trade, by Lambert, Saacké and Bailly: an eight-sided
 // glass dome cut like a stone, over a silvered frieze, gilt hoods and columns
 // hung with paste jewels. A47961S and A47963 show the door side and A47092S the
-// workshop windows. The frieze and badges are the photographed ones. Faces out
+// workshop windows. The frieze is the photographed one. Faces out
 // of sight repeat the seen ones, and the north door is a guess: the south one
 // is marked SORTIE.
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, group, relief } from '../kit.ts'
+import { exitPlate, plaque } from '../signs/diamond.ts'
 import { fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { polished, tile, type Panel } from './galleryWall.ts'
@@ -136,7 +137,7 @@ function hood() {
   return fuse(...parts)
 }
 
-function cast(badge: Panel) {
+function cast() {
   // The frieze keeps to the outside of the hood and to the head of the window.
   const q = new T.Shape()
   const outline: [number, number][] = [
@@ -172,22 +173,7 @@ function cast(badge: Panel) {
       uv.setXY(i, u + (U * (p.getX(i) - x)) / w, v + (V * (p.getY(i) - y)) / h)
     return shape.translate(0, 0, z)
   }
-  const plaque = new T.Shape()
-  const edge: [number, number][] = [
-    [-0.09, 4.52],
-    [-0.18, 4.34],
-    [-0.18, 4.04],
-    [-0.09, 3.84],
-    [0.09, 3.84],
-    [0.18, 4.04],
-    [0.18, 4.34],
-    [0.09, 4.52],
-  ]
-  edge.forEach(([x, y], i) => (i ? plaque.lineTo(x, y) : plaque.moveTo(x, y)))
-  return polished([
-    place(g.toNonIndexed(), 'silver', -1.39, 2.62, 2.78, 2.36, wall).scale(1.0095, 1, 1),
-    place(new T.ShapeGeometry(plaque).toNonIndexed(), badge, -0.24, 3.74, 0.48, 0.86, wall + 0.045),
-  ])
+  return polished([place(g.toNonIndexed(), 'silver', -1.39, 2.62, 2.78, 2.36, wall).scale(1.0095, 1, 1)])
 }
 
 const dado = (x: number, w: number) => [
@@ -572,8 +558,9 @@ export function diamantaires(_p: Place) {
       whole('glass', domeGlass)
       whole('ribs', domeRibs)
       whole('hood', hood)
-      const badge = k % 2 ? 'badge1925' : 'badgeSD'
-      whole(badge, () => cast(badge))
+      whole('frieze', cast)
+      const mark = k % 2 ? 'year' : 'monogram'
+      whole(mark, () => plaque(mark, wall + 0.027))
       if (k % 4 === 0) {
         whole('door', doorFrame)
         whole('door-glass', doorGlass)
@@ -585,6 +572,8 @@ export function diamantaires(_p: Place) {
         whole('column', column, 0, 0, dome.corner)
         whole('setting', jewelSetting, 0, 0, dome.corner)
         whole('jewel', jewel, 0, 0, dome.corner)
+        // Tied across the column to the right of the south door.
+        if (k === 7) whole('exit', exitPlate, 0, 1.62, dome.corner + 0.185, 1, 8)
       })
     })
   // Along the terrace edge on the avenue side, from north-east to south-east.
