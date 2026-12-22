@@ -59,7 +59,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
 - Lyon was solved on 22 December from A45578S, A47957S, A45503S and A45488 with the air photograph: centre (-26.3, 392.6), 16.3 by 50.2 m, walls 4.96 m. It stands 2 m west of where plan III has it, as Mulhouse does. Those four plates put the avenue lamps near z 344.5, 377, 409 and 441. See [the log](../../log/2026-12-22-lyon.md).
 - Plan III against ours, still to move: plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), the northeast wine tower z 295.8, long pool (-2, 294.1).
-- Theatre and library: only the faces toward the street are photographed (pc-esplanade-day). The doors on the other sides, their hoods and mouldings are inferred. The two gate shelters beside them are taller and more pointed in that photograph, and a round arch with carving stands beside the library.
+- Theatre and library: only the faces toward the street are photographed (pc-esplanade-day). The doors on the other sides, their hoods and mouldings are inferred. A tall round arch stands beside the library there and is missing here.
 - La Douce France: four pillars carried carved figures. Ours are plain until a close photograph is found.
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.
 - The canopy ceiling of the court is too orange. The plates show cream.

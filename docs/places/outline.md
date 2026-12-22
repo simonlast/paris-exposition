@@ -17,7 +17,7 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Université-Fabert (23) | A73233X, A48046S, A48047S | The far end of the hall |
 | Saint-Dominique-Fabert (21) | A47249S, plan III | The long walls and the garden end |
 | Saint-Dominique-Constantine (20) | A45673S, A45674S, plan III | The screen on the street. Janniot's bas-relief over the entrance is left out |
-| Grenelle, both | Plan II, Levard's drawing | The pattern of the iron gates. The figures on the pedestals are left out |
+| Grenelle, both | Plan II, Levard's drawing, pc-esplanade-day for the pedestals | The pattern of the iron gates, and what the slim form on each pedestal shows |
 | Porte de Latour-Maubourg | A47245S, A47188S, plans V and VIII, the slanted air photographs | The board screen beyond the shop roofs, the passage under the stairs, the booths and the west side of the pylons. The words on the red boards and the notices above the parapet cannot be read, so they are left out |
 | Avenue Victor-Emmanuel III, both sides and the footbridge | Plans VII and IX, the slanted air photographs A-144_0028, 0029, 0032 and 0048 | No photograph from the ground is known. The ticket booths, turnstiles, doors, lamps, railing pattern, mouldings and colours are inferred |
 | Board fence, bills, gas lamps, Métro | A47114, A48046S, A47249S | The frames away from those views |
