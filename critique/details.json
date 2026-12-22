@@ -6429,5 +6429,119 @@
       "name": "Gable and loft",
       "box": [0.34, 0.06, 0.65, 0.54]
     }
+  ],
+  "CNAM-II-69": [
+    {
+      "name": "Porch and its posts",
+      "box": [0.2, 0.1, 0.65, 0.72]
+    },
+    {
+      "name": "Statue in the court",
+      "box": [0.4, 0.25, 0.56, 0.68]
+    },
+    {
+      "name": "Banded walls and lettering",
+      "box": [0.0, 0.18, 0.24, 0.5]
+    },
+    {
+      "name": "Orange tree in its tub",
+      "box": [0.66, 0.26, 0.84, 0.68]
+    },
+    {
+      "name": "Trunks and leaves",
+      "box": [0.55, 0.0, 1, 0.4]
+    },
+    {
+      "name": "Steps, gravel and grating",
+      "box": [0, 0.62, 0.75, 1]
+    }
+  ],
+  "pc-bridge-end-night": [
+    {
+      "name": "Round shop and its balcony",
+      "box": [0.18, 0.58, 0.72, 0.98]
+    },
+    {
+      "name": "Eight-sided roof",
+      "box": [0.18, 0.38, 0.72, 0.66]
+    },
+    {
+      "name": "Bridge head and palaces",
+      "box": [0.15, 0.05, 0.75, 0.3]
+    },
+    {
+      "name": "Dome",
+      "box": [0.26, 0.2, 0.44, 0.42]
+    },
+    {
+      "name": "Forecourt at the right",
+      "box": [0.66, 0.44, 1, 0.98]
+    }
+  ],
+  "pc-esplanade-night": [
+    {
+      "name": "Left tower",
+      "box": [0.15, 0.16, 0.36, 0.42]
+    },
+    {
+      "name": "Stepped pavilion",
+      "box": [0.3, 0.46, 0.68, 0.88]
+    },
+    {
+      "name": "Glass pyramid",
+      "box": [0.03, 0.66, 0.42, 1]
+    },
+    {
+      "name": "Court and its halls",
+      "box": [0.36, 0.28, 0.9, 0.55]
+    },
+    {
+      "name": "Long roof and frieze",
+      "box": [0.55, 0.4, 1, 1]
+    }
+  ],
+  "pc-esplanade-night-2": [
+    {
+      "name": "Station front and arches",
+      "box": [0.54, 0.42, 1, 0.62]
+    },
+    {
+      "name": "La Maîtrise",
+      "box": [0.8, 0.52, 1, 0.8]
+    },
+    {
+      "name": "Pavilions in a row",
+      "box": [0.36, 0.5, 0.78, 0.8]
+    },
+    {
+      "name": "Pavilion at the left",
+      "box": [0, 0.68, 0.28, 1]
+    },
+    {
+      "name": "Bridge column and skyline",
+      "box": [0, 0.28, 0.55, 0.56]
+    }
+  ],
+  "pc-fountain-avenue": [
+    {
+      "name": "Glass fountain",
+      "box": [0.32, 0.03, 0.42, 0.98]
+    },
+    {
+      "name": "Left tower and dome",
+      "box": [0.12, 0.16, 0.36, 0.55]
+    },
+    {
+      "name": "Avenue to the Grand Palais",
+      "box": [0.38, 0.22, 0.72, 0.55]
+    },
+    {
+      "name": "Right tower",
+      "box": [0.7, 0.16, 1, 0.42]
+    },
+    {
+      "name": "Basin and its carving",
+      "box": [0.12, 0.84, 0.68, 1]
+    }
   ]
 }
