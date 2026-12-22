@@ -14,6 +14,7 @@ import json, sys
 from pathlib import Path
 import cv2
 import numpy as np
+from scipy import ndimage
 
 from pavilion_panels import panels as pavilions
 
@@ -160,10 +161,15 @@ m = np.clip(1.6 - np.hypot(xx - x, yy - y) / r, 0, 1)[..., None]
 panels['breche'] = p * (1 - m) + np.roll(p, 130, 0) * m
 
 # Posts. The near face of each gallery's nearest post, bands included.
-rose = clean(linear(load('A45594S')), 6)
+rose = clean(linear(load('A45594S')), 3)
 rose = lift(rose, [(167, 660), (229, 660), (212, 1685), (140, 1685)], 100, 960)
-lo, hi = np.percentile(rose.reshape(-1, 3), (4, 99.3), 0)
-rose = np.clip((rose - lo) / (hi - lo), 0, 1.05) * np.float32([.66, .62, .58]) + np.float32([.035, .016, .013])
+rose = cv2.GaussianBlur(rose, (0, 0), .7)
+# The grain leaves false colour, so the tint is taken broadly.
+tone = rose.mean(2, keepdims=True)
+rose = tone * cv2.GaussianBlur(rose, (0, 0), 14) / cv2.GaussianBlur(tone, (0, 0), 14)[..., None]
+lo, hi = np.percentile(rose.reshape(-1, 3), (1, 99.5), 0)
+# Many greys lie between the red ground and the white flecks.
+rose = np.clip((rose - lo) / (hi - lo), 0, 1.05) ** .8 * np.float32([.74, .69, .64]) + np.float32([.085, .041, .032])
 panels['rose'] = unband(rose)
 # The west posts and window lights come from a sharp night postcard of 1925,
 # printed in one ink. Its drawing is kept, and the tint is that of A45489.
@@ -177,18 +183,59 @@ def drawn(quad, w, h, dark, pale, size):
     return p, lambda q: np.float32(dark) * (1 - q) + np.float32(pale) * q
 
 
-def stone(quad):
-    p, tint = drawn(quad, 124, 960, (.20, .215, .235), (.75, .74, .715), 34)
-    # Bronze bands at 3.8 and 1.95 m are modelled, so the stone above fills them.
-    for y in (3.8, 1.95):
-        k = int((4.69 - y) / 3.74 * 960)
-        p[k - 17:k + 17] = p[k - 51:k - 17][::-1]
+# A45489 has the broad slanting clouds which the night print is too flat to show.
+veins = linear(load('A45489'))
+VK = veins.shape[1] / 2021
+
+
+def clouds(quad, w, h):
+    p = lift(veins, quad, w, h, VK).mean(2)
+    p = cv2.resize(p, (36, 300), interpolation=cv2.INTER_AREA)
+    # The thin bronze bands are bridged from the stone above and below.
+    for k in (74, 223):
+        t = np.linspace(0, 1, 20)[:, None]
+        p[k - 10:k + 10] = p[k - 18:k - 10].mean(0) * (1 - t) + p[k + 10:k + 18].mean(0) * t
+    p = ndimage.median_filter(p, (7, 3), mode='nearest')
+    p = p / cv2.GaussianBlur(p, (0, 0), 70, borderType=cv2.BORDER_REFLECT)
+    return np.clip(cv2.resize(cv2.GaussianBlur(p, (0, 0), 1.1), (w, h), interpolation=cv2.INTER_CUBIC), .45, 1.5)
+
+
+def cracks(seed, w=124, h=960):
+    """Hair veins. A45489 shows their slant, spacing and fineness; the grain hides
+    their exact course, so that is drawn at random."""
+    r, n = np.random.default_rng(seed), 4
+    m = np.ones((h * n, w * n), np.float32)
+    for k in range(34):
+        x, y = r.uniform(-.2, 1) * w * n, r.uniform(-.1, 1.05) * h * n
+        a, wide, deep = r.normal(1.05, .3), int(r.choice([2, 3, 5], p=[.55, .33, .12])), r.uniform(.45, .82)
+        for _ in range(int(r.uniform(14, 60))):
+            a += r.normal(0, .22) + .12 * (1.05 - a)
+            X, Y = x + 17 * np.cos(a), y - 17 * np.sin(a)
+            cv2.line(m, (int(x), int(y)), (int(X), int(Y)), float(deep), wide, cv2.LINE_AA)
+            x, y = X, Y
+            if r.random() < .04: a += r.choice([-1, 1]) * r.uniform(.5, 1)
+    soft = cv2.resize(cv2.GaussianBlur(m, (0, 0), 14), (w, h), interpolation=cv2.INTER_AREA)
+    return (cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA) * soft ** .5)[..., None]
+
+
+def stone(quad, cloud):
+    p, tint = drawn(quad, 124, 960, (.24, .255, .28), (.78, .775, .755), 34)
+    # Bronze bands at 3.75 and 1.9 m are modelled, so the stone above fills
+    # them, and at the head the stone below. Seams are blended.
+    fade = np.clip(np.minimum(np.arange(76), np.arange(76)[::-1]) / 14, 0, 1)[:, None]
+    for k in (236, 712):
+        p[k - 38:k + 38] = p[k - 38:k + 38] * (1 - fade) + p[k - 114:k - 38][::-1] * fade
+    p[:80] = p[80:160][::-1]
     lo, hi = np.percentile(p, (1.5, 97))
-    return tint(np.clip((p - lo) / (hi - lo), 0, 1.05)[..., None])[:, 6:118].copy()
+    # The small print of the night view stays below the long slanting veins.
+    t = .3 + .62 * np.clip((p - lo) / (hi - lo), 0, 1.05)
+    c = clouds(cloud, 124, 960)
+    return (tint(t[..., None]) * c[..., None] ** .6 * cracks(int(quad[0][0])))[:, 6:118].copy()
 
 
-panels['grey'] = stone([(393, 470), (497, 452), (536, 1950), (434, 1944)])
-panels['greyside'] = cv2.resize(stone([(498, 456), (597, 503), (634, 1938), (538, 1949)]), (112, 640), interpolation=cv2.INTER_AREA)
+near, third = [(568, 698), (619, 696), (625, 1313), (574, 1313)], [(406, 887), (436, 887), (437, 1281), (407, 1281)]
+panels['grey'] = stone([(393, 470), (497, 452), (536, 1950), (434, 1944)], near)
+panels['greyside'] = cv2.resize(stone([(498, 456), (597, 503), (634, 1938), (538, 1949)], third), (112, 640), interpolation=cv2.INTER_AREA)
 p, tint = drawn([(203, 906), (316, 925), (320, 1026), (202, 998)], 240, 180, (.10, .10, .09), (.80, .79, .72), 60)
 lo, hi = np.percentile(p, (2, 90))
 panels['alabaster'] = tint(np.clip((p - lo) / (hi - lo), 0, 1)[..., None])

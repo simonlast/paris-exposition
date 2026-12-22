@@ -288,8 +288,8 @@ function planter(x: number) {
   box(x, 0.98, z, 2.78, 0.1, d + 0.04, 0xcfc7b7)
   box(x, 1.05, z, 2.46, 0.04, d - 0.3, 0x4b3d2c)
   relief('court-bench', bench, x, 0, front, 0.98, 0.92, 1, 0xd9d2c4, 180)
-  planting('cone', x, 0.95, front + 0.85, 1.5, 2.25, 1.35)
-  planting('cone', x, 1.05, front + 0.85, 1.15, 2.45, 1.05, [], 50)
+  // Clipped tight, about a metre wide and two high over the kerb (A45486).
+  planting('cone', x, 1.02, front + 0.85, 1, 2, 0.98)
   const petals = [0xd9714c, 0xcf5f3d, 0xb9c49a, 0x9fae80]
   for (const s of both) blooms(x + s * 0.82, 1.06, front + 0.95, 0.9, 0.42, 1.2, petals)
   blooms(x, 1.06, front + 0.42, 2.4, 0.4, 0.6, petals)
@@ -343,14 +343,15 @@ function peristyle() {
   })
   box(axis, head + 0.86, z - 0.2, 2 * half - 0.4, 0.5, 0.8, 0xc9c0b0)
   // The hall roof stands back behind the trough.
-  box(axis, 6, 520.6, 2 * half, 2.1, 12.9, plaster)
-  box(axis, 8.02, 520.6, 2 * half + 0.04, 0.12, 13.4, shade)
-  box(axis, 8.13, 520.6, 2 * half + 0.1, 0.09, 13.6, pale)
-  group(axis, 0, 513.8, 180, () => lamps(0, 8.06, 0, 2 * half, 0.4))
+  // The roofs of the Invalides show over it in A45486, which fixes its height.
+  box(axis, 6, 520.6, 2 * half, 1.87, 12.9, plaster)
+  box(axis, 7.79, 520.6, 2 * half + 0.04, 0.12, 13.4, shade)
+  box(axis, 7.9, 520.6, 2 * half + 0.1, 0.09, 13.6, pale)
+  group(axis, 0, 513.8, 180, () => lamps(0, 7.83, 0, 2 * half, 0.4))
   for (const x of pairs)
     for (const s of both) {
-      box(axis + s * x, 8.2, 520.6, 0.42, 0.42, 12.4, shade)
-      box(axis + s * x, 8.6, 520.6, 0.24, 0.12, 11.6, pale)
+      box(axis + s * x, 7.97, 520.6, 0.42, 0.42, 12.4, shade)
+      box(axis + s * x, 8.37, 520.6, 0.24, 0.12, 11.6, pale)
     }
 }
 const rib = () => {
@@ -436,8 +437,8 @@ function cloister(run: number, murals: string[], key: string) {
     r = run / 2 + yard.cut + 0.6,
     mid = (r - l) / 2
   box(mid, 6.68, canopy / 2 - 0.4, l + r, 0.1, canopy + 0.4, plaster)
-  box(mid, 6.3, -0.76, l + r, 2.85, 0.5, plaster)
-  box(mid, 9.13, -0.74, l + r, 0.12, 0.62, shade)
+  box(mid, 6.3, -0.76, l + r, 2.6, 0.5, plaster)
+  box(mid, 8.88, -0.74, l + r, 0.12, 0.62, shade)
   const piers = murals.length + 1,
     pier = 2.09,
     w = (run - piers * pier) / murals.length

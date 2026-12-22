@@ -515,8 +515,8 @@ function douceFrance() {
 
 // The gallery's own eave, bent round the corner. The inner run looks toward
 // the middle of the curve and the outer one away from it.
-function bent(r: number, way: 1 | -1, stretch: number) {
-  const g = awning().clone(),
+function bent(r: number, way: 1 | -1, stretch: number, brown: boolean) {
+  const g = awning(1, brown).clone(),
     p = g.attributes.position,
     q = g.attributes.normal,
     v = new T.Vector3()
@@ -550,8 +550,8 @@ function walk(side: number) {
     for (let i = 0; i < spans; i++)
       group(side * x, 0, z, -side * (90 - (i + 0.5) * step), () =>
         relief(
-          'side-eave' + way,
-          () => bent(r, way, stretch),
+          'side-eave' + way + kind,
+          () => bent(r, way, stretch, side > 0),
           0,
           0,
           0,
@@ -564,7 +564,7 @@ function walk(side: number) {
       )
     // A short straight length joins the canopy of the wine tower.
     group(side * (x + r), 0, z - 1.7, -side * 90 * way, () =>
-      relief('gallery-awning', awning, 0, 0, 0, 3.4 / pitch, 1, 1, 0xffffff),
+      relief('gallery-awning-' + kind, () => awning(1, side > 0), 0, 0, 0, 3.4 / pitch, 1, 1, 0xffffff),
     )
   }
   for (const [y, tone] of [

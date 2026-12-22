@@ -1,7 +1,7 @@
 import type { Move, Solid } from './solid.ts'
 import { court } from './gardenSites.ts'
 import { nancy } from './nancySites.ts'
-import { roubaix } from './roubaixSites.ts'
+import { roubaix, trees } from './roubaixSites.ts'
 // The house is drawn round `drawn`, then placed and sized. The site plan and the
 // aerial put its axis 17 m south of the garden's, and the lamps, the pergola and
 // the kerb in A45578S and A45549S then make it a twentieth larger.
@@ -24,10 +24,20 @@ export function terraceFloor(x: number, z: number) {
   if (v < flight.from || v > flight.to) return 0
   return height * seat.scale * Math.max(0, 1 - (u - front) / flight.long)
 }
+// Lyon, from four plates and the aerial. See lyon.ts.
+export const lyon = {
+  x: -26.27,
+  z: 392.6,
+  half: 25.1,
+  side: 8.13,
+  round: 3.4,
+  wall: 4.96,
+  porch: { half: 3.1, screen: 2.5, deep: 1.25, top: 6.87 },
+}
 // Metres from the moved site centres below.
 export const moves: Record<string, Move> = {
   '14': { x: nancy.x, z: nancy.z, w: 17.4, d: 50.6, h: 11.4 },
-  '15': { x: -24, z: 390, w: 16.4, d: 50.8, h: 11 },
+  '15': { x: lyon.x, z: lyon.z, w: 2 * lyon.side, d: 2 * lyon.half, h: 12 },
   '16': { x: roubaix.x, z: roubaix.z, w: 16.4, d: 16.4, h: 9 },
   '17': { x: seat.x, z: seat.z, w: 8.8, d: 13, h: 10.2 },
 }
@@ -73,6 +83,8 @@ const cut = 2 * (roubaix.half - roubaix.cut),
 export const solids: Record<string, Solid[]> = {
   '14': hall,
   '16': [
+    // Feet of the four concrete trees, from the middle of Roubaix.
+    ...trees.map(([x, z]) => ({ x: x - roubaix.x, z: z - roubaix.z, w: 1.1, d: 1.1 })),
     { x: 0, z: 0, w: cut, d: full },
     { x: 0, z: 0, w: full, d: cut },
     { x: 0, z: 0, w: 13.4, d: 13.4 },
@@ -97,8 +109,17 @@ export const solids: Record<string, Solid[]> = {
     ...garden.map((q) => ({ ...q, x: q.x - seat.x, z: q.z - seat.z })),
   ],
   '15': [
-    { x: 0, z: 0, w: 16.4, d: 45 },
-    { x: -1.4, z: 0, w: 13.4, d: 50.8 },
-    { x: 1.4, z: 11.6, w: 13.4, d: 27.6 },
+    // Between the hollow corners, then the ends, the steps and the rows of urns.
+    { x: 0, z: 0, w: 2 * lyon.side, d: 2 * (lyon.half - lyon.round) },
+    { x: 0, z: 0, w: 2 * (lyon.side - lyon.round), d: 2 * lyon.half },
+    { x: 0, z: 0, w: 2 * lyon.side + 3.8, d: 2 * lyon.porch.half + 0.5 },
+    ...[-1, 1].flatMap((s) => [
+      { x: -8.95, z: s * 12.7, w: 1, d: 18 },
+      { x: 8.95, z: s < 0 ? -13.9 : 11.75, w: 0.6, d: 14.8 },
+      ...[-1, 1].map((t) => ({ x: t * 6.86, z: s * 24.1, w: 0.5, d: 0.5 })),
+      ...[-1, 0, 1].map((t) => ({ x: t * 2.75, z: s * 26, r: 0.6 })),
+    ]),
+    { x: 13, z: -15.3, w: 5.4, d: 21.8 },
+    { x: 13, z: 14.3, w: 5.4, d: 20.8 },
   ],
 }

@@ -207,6 +207,17 @@ function exposure(id: string): {
     case 'A45549S':
       return { sun: paris(172, 9.6), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
     // November. The east fronts are lit over a wet road.
+    // The eave's shadow crosses the gallery's wall 1.9 m up, and Lyon's reaches
+    // the porch: morning. The plate is so exposed that shade is pale.
+    case 'A45488':
+      return {
+        sun: paris(169, 8.4),
+        haze: 0.62,
+        strength: 3.4,
+        sky: 1.5,
+        environment: 1.25,
+        bounce: 1.6,
+      }
     case 'A47957S':
       return { sun: paris(306, 9.8), haze: 0.78, strength: 2.6, sky: 0.86, environment: 0.7 }
     case 'A45514':
@@ -241,7 +252,9 @@ function exposure(id: string): {
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
-      return { sun: paris(280, 12), haze: 0.94, strength: 1.6, sky: 0.86, environment: 0.7 }
+      // The plate has no cast shadow at all, on a clouded October day. A higher
+      // sun keeps the shadow of the court's south side off the gate.
+      return { sun: paris(200, 12.4), haze: 0.97, strength: 1.6, sky: 0.86, environment: 0.7 }
     // The dome's shadow falls to the left as far as the plate shows it at 9.6 h
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
