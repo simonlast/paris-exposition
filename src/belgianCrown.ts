@@ -121,7 +121,7 @@ function sideWall() {
 // Recessed upper stages, each with its own slab, and the low gilded dome.
 // Every edge here was solved from plate 85 and A47136S together: the plate
 // alone made this part a metre too low, because it stands so far back.
-const gilt = 0x8c7647
+const gilt = 0x857552
 function crown() {
   const z = middle - 0.8
   const lower = -4.9,
@@ -176,7 +176,7 @@ function crown() {
     box(s * 2.62, 15.86, upper + 0.02, 0.86, 0.06, 0.12, bed)
   }
   box(0, 15.8, z, 6, 0.25, 2 * (upper - z), 0x8d877b)
-  relief('belgian-dome', dome, 0, 16.02, z - 0.35, 1.08, 1.06, 1.08, gilt)
+  relief('belgian-dome', dome, 0, 16.02, z - 0.2, 1.36, 1.06, 1.36, gilt)
 }
 // Half a drum's rim, cut straight where it meets the wall.
 const bow = () => {
@@ -224,7 +224,7 @@ const dome = () => {
       if (Math.abs(v) > 1.02) rad += 0.05
     }
     const a = u * 2 * Math.PI
-    at.setXYZ(i, -rad * Math.sin(a), y, rad * Math.cos(a))
+    at.setXYZ(i, rad * Math.sin(a), y, rad * Math.cos(a))
   }
   g.computeVertexNormals()
   return g

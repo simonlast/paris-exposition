@@ -1,6 +1,6 @@
 import { sculpt, standing } from './figure.ts'
 import { Form, letters } from './form.ts'
-import { gateEntrance, gateRing } from './plan.ts'
+import { gateEntrance, gateMast, gateRing } from './plan.ts'
 
 // Porte de la Concorde, Pierre Patout. Fitted to A47212S, taken in October
 // from the Place de la Concorde. x runs right across that view, +z comes
@@ -24,6 +24,9 @@ function pier(f: Form, x: number, z: number, bearing: number) {
       f.at(0, 0, 0, k * 90, () => {
         f.box(0, top - 0.55, s / 2, s, 0.025, 0.035)
         f.box(0, top - 0.42, s / 2, s, 0.02, 0.03)
+        f.use('plaster', 0x6f685a)
+        f.box(0, top - 0.525, s / 2, s, 0.105, 0.012)
+        f.use('plaster', shade)
         for (let i = 0; i < 24; i++) f.box(((i - 11.5) * s) / 24.4, top - 0.52, s / 2, 0.055, 0.1, 0.05)
       })
     // Open lantern of short balusters, with beaded corner stacks.
@@ -31,7 +34,8 @@ function pier(f: Form, x: number, z: number, bearing: number) {
     f.box(0, top, 0, s - 0.72, 0.5, s - 0.72)
     f.use('plaster', bright)
     f.box(0, top, 0, s - 0.1, 0.07, s - 0.1, 0.01)
-    f.box(0, top + 0.44, 0, s - 0.1, 0.08, s - 0.1, 0.01)
+    f.use('plaster', 0xb5ab97)
+    f.box(0, top + 0.42, 0, s - 0.42, 0.1, s - 0.42)
     for (let k = 0; k < 4; k++)
       f.at(0, 0, 0, k * 90, () => {
         const z0 = s / 2 - 0.26
@@ -39,22 +43,26 @@ function pier(f: Form, x: number, z: number, bearing: number) {
           f.use('plaster', bright)
           f.box((i - 3) * 0.235, top + 0.07, z0, 0.085, 0.37, 0.16, 0.012)
         }
+        // Four stacked rings carry the dish at every corner.
         const beads: number[][] = []
-        for (let j = 0; j < 5; j++) {
-          const y = top + 0.07 + j * 0.074
-          beads.push([y, 0.11], [y + 0.02, 0.165], [y + 0.052, 0.165], [y + 0.072, 0.11])
+        for (let j = 0; j < 4; j++) {
+          const y = top + 0.07 + j * 0.11
+          beads.push([y, 0.14], [y + 0.025, 0.2], [y + 0.05, 0.215], [y + 0.08, 0.2], [y + 0.108, 0.14])
         }
-        f.lathe(s / 2 - 0.23, s / 2 - 0.23, beads, 8)
+        f.use('plaster', 0xd8cfbc)
+        f.lathe(s / 2 - 0.29, s / 2 - 0.29, beads, 14)
       })
     // Shallow dish, wider than the pier and lipped like a lamp shade.
-    f.use('plaster', 0x97907f)
+    // It bellies down over the balusters and hides their heads.
+    f.use('plaster', 0xb5ab97)
     f.lathe(
       0,
       0,
       [
-        [top + 0.5, 1.0],
-        [top + 0.53, 1.38],
-        [top + 0.62, 1.58],
+        [top + 0.4, 0.9],
+        [top + 0.43, 1.16],
+        [top + 0.48, 1.36],
+        [top + 0.57, 1.53],
         [top + 0.68, 1.62],
         [top + 0.71, 1.6],
       ],
@@ -105,8 +113,8 @@ function pier(f: Form, x: number, z: number, bearing: number) {
       0,
       0,
       [
-        [top + 0.51, 0],
-        [top + 0.51, 1.02],
+        [top + 0.41, 0],
+        [top + 0.41, 0.92],
       ]
         .map(([y, r]) => [y, r])
         .reverse(),
@@ -318,6 +326,114 @@ function relief(f: Form, x: number, y: number, z: number) {
     }
   }
 }
+// Mast for the tramway wire on the right of A47212S, solid iron below and steel
+// tube above. Its arm reaches over the way and holds the wire from hangers. The
+// wire itself is a hair in the plate and is left out.
+function mast(f: Form, x: number, z: number) {
+  f.use('metal', 0x4a443d, f.vary(0.03))
+  f.lathe(
+    x,
+    z,
+    [
+      [0, 0.3],
+      [0.1, 0.3],
+      [0.13, 0.26],
+      [0.24, 0.25],
+      [0.3, 0.19],
+    ],
+    8,
+  )
+  f.lathe(
+    x,
+    z,
+    [
+      [0.3, 0.19],
+      [0.36, 0.17],
+      [1.08, 0.135],
+      [1.12, 0.17],
+      [1.18, 0.175],
+      [1.22, 0.14],
+      [1.6, 0.125],
+      [1.63, 0.145],
+      [1.69, 0.145],
+      [1.72, 0.105],
+    ],
+    20,
+  )
+  f.lathe(
+    x,
+    z,
+    [
+      [1.72, 0.1],
+      [4.2, 0.092],
+      [4.22, 0.108],
+      [4.3, 0.108],
+      [4.32, 0.078],
+      [6.05, 0.072],
+      [6.06, 0.098],
+      [6.26, 0.098],
+      [6.27, 0.066],
+      [7.1, 0.06],
+      [7.12, 0.09],
+      [7.18, 0.09],
+      [7.2, 0.045],
+      [7.3, 0.04],
+      [7.36, 0.085],
+      [7.44, 0.095],
+      [7.52, 0.05],
+      [7.56, 0.03],
+      [7.64, 0.06],
+      [7.72, 0.055],
+      [7.95, 0.006],
+    ],
+    16,
+  )
+  const arm = (t: number): [number, number, number] => [x + 0.55 - 4.2 * t, 6.16 - 0.16 * t * t, z]
+  f.tube(
+    Array.from({ length: 13 }, (_, k) => arm(k / 12)),
+    () => 0.032,
+    8,
+  )
+  const [ex, ey] = arm(1)
+  f.tube(
+    [
+      [ex, ey, z],
+      [ex - 0.09, ey - 0.04, z],
+      [ex - 0.12, ey - 0.28, z],
+    ],
+    () => 0.026,
+    8,
+  )
+  f.box(ex - 0.12, ey - 0.34, z, 0.36, 0.05, 0.05, 0.01)
+  // Stay rod and the row of insulators under the arm.
+  f.tube(
+    [
+      [x, 6.95, z],
+      [ex + 1.5, ey + 0.05, z],
+    ],
+    () => 0.011,
+    6,
+  )
+  for (const [u, l] of [
+    [1.75, 0.5],
+    [2.5, 0.62],
+  ]) {
+    const y = ey + 0.09
+    f.box(x - u, y - 0.1, z, l, 0.045, 0.045, 0.008)
+    for (const s of [-1, 0, 1])
+      f.lathe(
+        x - u + s * l * 0.36,
+        z,
+        [
+          [y - 0.1, 0.02],
+          [y - 0.05, 0.045],
+          [y, 0.045],
+          [y + 0.02, 0.015],
+        ],
+        8,
+      )
+  }
+}
 export function concordeGate() {
   const f = new Form(1212)
   for (const a of gateRing.angles)
@@ -378,6 +494,7 @@ export function concordeGate() {
   // All of the above was fitted at a ring radius of 11.28 m. Plumet's plan
   // draws 13.1 m, and people beside the pedestal agree.
   f.enlarge(gateRing.scale)
+  mast(f, gateMast[0], gateMast[1])
   f.at(0, 0, gateEntrance.left.out, 0, () => entrance(f, -1))
   f.at(0, 0, gateEntrance.right.out, 0, () => entrance(f, 1))
   return f

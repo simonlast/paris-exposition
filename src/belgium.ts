@@ -115,7 +115,8 @@ function portico(floor: number) {
     span(out(0), out(0.07), floor, 9.08, -1.06, -1.4)
     span(out(0), out(0.1), floor, floor + 0.6, wall + 0.02, -1.4)
     for (let i = 0; i < 12; i++)
-      span(out(-0.02), out(0.09), floor + 0.72 + i * 0.65, floor + 1.12 + i * 0.65, -0.68, -1.02, cap)
+      span(out(-0.02), out(0.17), floor + 0.72 + i * 0.65, floor + 1.17 + i * 0.65, -0.7, -1, cap)
+    span(out(-0.02), out(0.006), floor + 0.6, 9.08, -0.64, -1.06, bed)
     for (const z of [-0.34, -0.84, -1.24])
       span(out(-0.1), out(0.24), 8.74, 8.95, z + 0.13, z - 0.13, cap)
   }
@@ -306,7 +307,7 @@ function belfry() {
             box(u, 21.42, 0.02, 0.36, 0.3, 0.2, face)
           }
           box(m, 23.12, -0.12, wide, 1.42, 0.3, face)
-          box(m, 23.12, 0, wide - 0.9, 0.74, 0.18, face)
+          box(m, 23.4, 0.02, wide - 1.1, 0.72, 0.2, face)
           // One slit to a bay, on a small bracket.
           backedPane(m, 16.65, 0.005, 0.34, 2.72, 0.03, 0x2b2824)
           for (const s of both) box(m + s * 0.2, 16.6, 0.02, 0.06, 2.82, 0.08, cap)
@@ -371,6 +372,13 @@ function belfry() {
     )
   }
   relief('belgian-gable', gable, 0, 26.05, mid + 2.24, 1, 1, 1, 0x55483c)
+  // Lapped boards over the end wall and up into the gable.
+  for (let k = 0; k < 14; k++) {
+    const y = 24.3 + k * 0.19
+    const reach = Math.min(3.2, ((26.93 - y - 0.19) / 0.9) * 3.2)
+    if (reach < 0.15) break
+    box(0, y, mid + 2.27, 2 * reach, 0.2, 0.05, [0x4f4338, 0x594c3f, 0x4a3f35][(k * 5) % 3], -0.09)
+  }
 }
 const gable = () => {
   const g = new T.BufferGeometry()
