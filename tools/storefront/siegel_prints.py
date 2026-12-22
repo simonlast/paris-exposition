@@ -64,7 +64,7 @@ def painted(h, w, colour):
 
 place('pale', painted(1100, 240, (232, 229, 217)), 0, 0)
 place('stripe', painted(1100, 240, (170, 157, 136)), 250, 0)
-place('grey', painted(1100, 160, (203, 203, 196)), 500, 0)
+place('grey', painted(1100, 160, (172, 171, 164)), 500, 0)
 place('wall', painted(400, 300, (206, 200, 186)), 670, 0)
 
 
@@ -90,7 +90,7 @@ place('velvet', rgb(78, 69, 68) * (1 + 0.07 * noise(300, 300, 0.7) + 0.09 * nois
 ground('piping', (140, 128, 120), 1290, 310, 120, 90, (0.08, 1, 1))
 # Crêpe with a fine pebble, and satin that runs from dull to bright.
 h, w = 512, 512
-place('crepe', rgb(232, 217, 192) * (1 + 0.025 * noise(h, w, 0.8) + 0.008 * noise(h, w, 2, 5) + 0.02 * noise(h, w, 50))[..., None], 0, 1110)
+place('crepe', rgb(232, 217, 192) * (1 + 0.01 * noise(h, w, 0.8) + 0.006 * noise(h, w, 2, 5) + 0.02 * noise(h, w, 50))[..., None], 0, 1110)
 place('satin', cloth(420, 240, (214, 194, 164), (252, 242, 224), 1.3, 14), 520, 1110)
 place('band', cloth(160, 300, (40, 30, 38), (112, 88, 96), 1.7, 9), 670, 660)
 ground('silver', (204, 203, 198), 980, 540)
@@ -127,12 +127,44 @@ tone = cv2.GaussianBlur(tone, (0, 0), 3)
 beaten = tone + 0.03 * noise(H, W, 2.4) + 0.02 * noise(H, W, 0.8)
 place('relief', rgb(52, 47, 44) * (1 - np.clip(beaten, 0, 1))[..., None] + rgb(222, 214, 196) * np.clip(beaten, 0, 1)[..., None], 780, 1110)
 
+def shaded(im):
+    """Heavy shadowed lids, half shut, and small quiet lips, as the plate shows."""
+    h, w = im.shape[:2]
+    old = np.zeros((h, w), np.uint8)
+    cv2.rectangle(old, (34, 122), (206, 178), 255, -1)
+    cv2.rectangle(old, (88, 196), (152, 254), 255, -1)
+    skin = cv2.inpaint(np.uint8(np.clip(im, 0, 255)), old, 5, cv2.INPAINT_TELEA)
+    im = cv2.GaussianBlur(skin, (0, 0), 6).astype(np.float32) * (1 + 0.006 * noise(h, w, 1.5))[..., None]
+    f = 8
+
+    def layer(draw, soft):
+        m = np.zeros((h * f, w * f), np.uint8)
+        draw(m)
+        return cv2.GaussianBlur(cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA), (0, 0), soft)
+
+    def at(*q):
+        return np.int32(np.float32(q) * f)
+
+    for s in (-1, 1):
+        def side(*q):
+            return at(*[(120 + s * (22 + 1.3 * (a - 22)), b + 0.09 * (a - 22)) for a, b in q])
+        im = over(im, layer(lambda m: cv2.fillPoly(m, [side((22, 154), (30, 143), (46, 141), (62, 148), (70, 159), (58, 165), (40, 167), (26, 163))], 255), 3.2) * 0.8, (92, 66, 58))
+        im = over(im, layer(lambda m: cv2.fillPoly(m, [side((24, 162), (34, 164.5), (47, 165.5), (60, 163.5), (72, 158), (62, 168), (47, 170.5), (33, 168.5))], 255), 0.7) * 0.95, (38, 28, 28))
+        im = over(im, layer(lambda m: cv2.polylines(m, [side((21, 141), (32, 133), (46, 130), (60, 134), (73, 143))], False, 255, 9), 0.6) * 0.8, (74, 52, 44))
+        im = over(im, layer(lambda m: cv2.ellipse(m, tuple(int(q) for q in at(120 + s * 52, 200)), (18 * f, 13 * f), 0, 0, 360, 255, -1), 9) * 0.16, (196, 104, 88))
+    im = over(im, layer(lambda m: cv2.fillPoly(m, [at((101, 243), (113, 236.5), (120, 238.5), (127, 236.5), (139, 243), (129, 250), (120, 251.5), (111, 250))], 255), 0.9) * 0.8, (168, 74, 66))
+    im = over(im, layer(lambda m: cv2.polylines(m, [at((101, 243), (113, 242.5), (120, 243.5), (127, 242.5), (139, 243))], False, 255, 7), 0.5) * 0.8, (92, 34, 34))
+    return im
+
+
 # Face, skin, hair and shoes of Fourrures MAX.
 old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
-for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1362, 1356, None), ('hose', 1496, 1356, None), ('shoe', 1630, 1356, (188, 186, 180)), ('hair', 1108, 1700, (92, 62, 45))):
+for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1362, 1356, None), ('hose', 1496, 1356, None), ('shoe', 1630, 1356, (188, 186, 180)), ('hair', 1108, 1700, (56, 39, 32))):
     a, b, c, d = (round(q * S) for q in regions[name])
     im = old[b : b + d, a : a + c].astype(np.float32)
+    if name == 'face':
+        im = shaded(im)
     if colour:
         tone = im.mean(2, keepdims=True)
         im = rgb(*colour) * np.clip(0.5 + 0.5 * tone / tone.mean(), 0.45, 1.35)

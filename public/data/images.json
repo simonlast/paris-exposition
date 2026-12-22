@@ -3081,13 +3081,19 @@
   "id": "A45700S",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Maison du sabotier - A45700S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_du_sabotier_-_A45700S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_du_sabotier_-_A45700S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "July 1925"
  },
  {
   "id": "A45701S",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Maison du sabotier - A45701S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_du_sabotier_-_A45701S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_du_sabotier_-_A45701S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "July 1925"
  },
  {
   "id": "A45702S",
@@ -3276,7 +3282,14 @@
   "id": "A47655S",
   "title": "L'Exposition des arts décoratifs, Maison des architectes diplomés, vitrail de Jacques Grüber - A47655S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Maison_des_architectes_diplom%C3%A9s%2C_vitrail_de_Jacques_Gr%C3%BCber_-_A47655S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Maison_des_architectes_diplom%C3%A9s%2C_vitrail_de_Jacques_Gr%C3%BCber_-_A47655S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "24 October 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47656S",
@@ -4607,13 +4620,27 @@
   "id": "A45586",
   "title": "L'Exposition des arts décoratifs, Pavillon du club des architectes diplômés - A45586.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_club_des_architectes_dipl%C3%B4m%C3%A9s_-_A45586.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_club_des_architectes_dipl%C3%B4m%C3%A9s_-_A45586.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "22 June 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45607S",
   "title": "L'Exposition des arts décoratifs, Pavillon du club des architectes diplômés - A45607S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_club_des_architectes_dipl%C3%B4m%C3%A9s_-_A45607S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_club_des_architectes_dipl%C3%B4m%C3%A9s_-_A45607S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45608S",

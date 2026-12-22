@@ -31,6 +31,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - A46196 and A46197 show the Dutch rooms in the galleries by Wijdeveld, not this pavilion.
 - Provence, Franche-Comté and Berry stand on plan VI within half a metre. Our Provence is 2.8 m longer than the plan draws it, mostly in the gallery (25.7 m against 24.2), so its court lies 1 m too far west and its house 2 m too far east. See [positions](positions.md).
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
+- Flags of Belgium, Poland, Spain and the Soviet Union are hung outside the worker-built shapes, by `within` in `src/cours/index.ts` and in `src/flags/stray.ts`. See [flags](../../crafts/flags.md).
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
 - No two surfaces of the Polish lantern may share a plane: the glass lets both show and they flicker.
 

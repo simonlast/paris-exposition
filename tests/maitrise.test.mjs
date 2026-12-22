@@ -28,16 +28,15 @@ test('Free headroom and measured rises on the three Galeries Lafayette approache
     const roof = hit(x, h + 0.18, z, 0, 1, 0)
     assert.ok(!roof || roof.y > h + 2.16)
   }
-  for (let i = 0; i < 54; i++) {
-    const x = -11.13 + i * 0.1
+  for (let x = -11.13; x < glassX - 0.64; x += 0.1) {
     for (const z of [-1.359, 0, 1.359]) step(x, z)
   }
   // The physical treads extend beyond the collision limit to the portal.
   for (const [x, h] of [
     [-10.166, 1.49 / 9],
-    [-7.752, 1.49],
-    [-7.266, 1.49 + 1.33 / 8],
-    [-5.306, 2.82],
+    [-8.0, 1.49],
+    [-7.8, 1.49 + 1.33 / 8],
+    [-5.86, 2.82],
   ])
     near(hit(x, 3.53, 0, 0, -1, 0).y, h)
   assert.ok(maitriseHit(glassX - 0.11, 0, 0.45))

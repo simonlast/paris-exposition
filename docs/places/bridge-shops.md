@@ -125,6 +125,17 @@ How to add a piece:
 - Tried and taken out: Lalique's powder box Houppes ([Rijksmuseum](https://id.rijksmuseum.nl/200386929)), which looked like a soap tin from the pavement, and a dark flowered silk whose green looked like a broken picture.
 - Glass must let light through. A photograph laid on an opaque body looks like pewter or painted plaster, however sharp it is. Three critics in a row said so.
 
+## Nothing without a photograph
+
+Simon's rule of 22 December: what no source shows stays out, and a gap that would look odd repeats what a photograph does show. Every photographed shop was gone through against its plate.
+
+| Shop | Taken out | Why |
+| --- | --- | --- |
+| Paul Kiss | Chandelier and four wall lights | His work, but no source hangs them in this shop |
+| D.I.M. | Rug, table, two tub chairs, cabinet, mirror, lamp, vases | 753 shows a dark room and the river behind it, nothing else |
+
+What stays is in the plate at least as a shape. Where only the shape can be read (the dark clothes at Simultané, the skins on Weil's floor, what lies in Siégel's boxes, the pots at Florina, the coat at Jungmann), the piece keeps that shape and tone and carries no detail that would claim more. Backs, side walls and all colours are inferred.
+
 ## What we know for the next ones
 
 - **Révillon.** [L'Illustration, 31 October 1925](https://hprints.com/en/item/49225/La-Fourrure-a-lExposition-internationale-des-Arts-decoratifs-et-industriels-modernes-1925-Fur-Coats) shows a room of its own: paper with large flowers in an ogee net, a tall mirror with a carved crest that reflects the second figure, a divan with a sunburst cushion, dark carpet. An ermine coat over a skirt of dark and white bands, and a long evening coat edged with mauve hare. The page is headed “au Pont Alexandre-III”, but the caption gives the firm's address in rue des Petits-Champs, and the text says that 24 houses also showed at the Grand Palais. **So the room may not be the bridge shop.** Until that is settled the shop counts as empty. The [1925 report, volume IX, plate XXI](https://cnum.cnam.fr/redir?4XAE94.9) adds a cape in colour: bleached squirrel, brown to pink-beige velvet, gold sequins.

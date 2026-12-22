@@ -5,7 +5,7 @@ async function build(url: string) {
   if (!answer.ok || !answer.body) throw Error('Cannot load the city')
   const plain = new Response(answer.body.pipeThrough(new DecompressionStream('deflate')))
   const city = buildCity(await plain.arrayBuffer())
-  const shapes = [...city.houses.map((h) => h.shape), city.ground, city.walls, city.river]
+  const shapes = [...city.fronts.flatMap((f) => [f.wall, f.iron]), ...city.houses.map((h) => h.shape), city.ground, city.walls, city.river]
   const buffers = shapes.flatMap((s) => [
     s.index.buffer,
     ...Object.values(s.attributes).map(([array]) => array.buffer),

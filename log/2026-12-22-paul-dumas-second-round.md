@@ -27,3 +27,9 @@
 
 - Whether a coloured sample of either print survives.
 - The feet of the skirts are less crumpled than in the plate.
+
+## After the critic
+
+- An outside critic failed it at 2.5. The sign read as beadwork: its scales are now flat, 2 cm wide, and meet in fine lines. The letters are a quarter broader. The fringe is made of separate tassels, not of slivers.
+- Both prints were too thin. Lines, signs and squares of the check are heavier, the flowers smaller, and large toothed leaves hang behind them.
+- The pale marks on the dark cloth looked like a fault of shading, so they are faint now.

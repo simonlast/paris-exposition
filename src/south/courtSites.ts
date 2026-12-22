@@ -50,8 +50,16 @@ export const yard = {
   // Hedge line from the pylon, half the gate opening, stoneware jars on the diagonal.
   hedge: 8.35,
   gate: 0.9,
-  jar: 9.9,
+  // How far the garden's floor runs out under the gates.
+  sill: 0.55,
+  jar: 10.46,
   tray: 10.5,
+  // Three steps from the walk down to a strip round the hedges, as distances
+  // from the middle, and the level of that strip. A46172S.
+  steps: [11.0, 12, 12.9],
+  strip: 0.1,
+  // Middle and length of each half hedge.
+  row: [4.2, 6.2],
   // Middle piers of the open north side. A46172S looks past them freely.
   pier: 4.4,
 }
@@ -109,9 +117,9 @@ export const solids: Record<string, Solid[]> = {
       ...[4.9, 15.3].map((x) => F.at(s * x, 523, 3.1, 7.7)),
       ...both.flatMap((t) => [
         Y.at(s * 16.35, yard.centre + t * 16.5, 4.2, 2.4, (s * t * Math.PI) / 4),
-        Y.at(s * 3.8, yard.centre + t * yard.hedge, 5.4, 0.85),
+        Y.at(s * yard.row[0], yard.centre + t * yard.hedge, yard.row[1], 0.85),
         // Shorter than the hedge, so the gateways leave room for A47122S and A47125S.
-        Y.at(s * yard.hedge, yard.centre + t * 4.18, 0.85, 4.64),
+        Y.at(s * yard.hedge, yard.centre + t * 4.74, 0.85, 5.76),
         Y.disc(s * yard.tray, yard.centre + t * yard.tray, 0.7),
       ]),
     ]),
@@ -240,5 +248,21 @@ export function courtHeight(x: number, z: number) {
     edge = via(frames.front, 508.2)
   if (u > 23.2 || z < edge || z > via(frames.yard, yard.south)) return 0
   if (u > range.inner && z > via(frames.front, front.wall)) return 0
+  // Inside the cloister the strip round the hedges lies three steps down.
+  const { k } = frames.yard,
+    out = Math.max(u, Math.abs(z - frames.yard.z)) / k,
+    across = Math.min(u, Math.abs(z - frames.yard.z)) / k,
+    { steps, strip, hedge } = yard
+  if (z > via(frames.yard, yard.north) + 0.5 && out < steps[2])
+    return (
+      k *
+      (out < hedge + (across < yard.gate + 0.2 ? yard.sill : -0.3)
+        ? 0.28
+        : out < steps[0]
+          ? strip
+          : out < steps[1]
+            ? 0.2
+            : 0.3)
+    )
   return 0.36 * Math.max(0, Math.min(1, (z - edge) / 1.7))
 }

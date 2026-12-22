@@ -76,9 +76,15 @@ export function ionic(m: Mass, x: number, y: number, z: number, r: number, h: nu
 // The tall vases of the parapet, 3.7 m with their feet: a fluted bowl on a slim
 // stem, hung with a garland and closed by a burst of fruit. Soot has left them
 // nearly black against the sky (A46137S).
-export function vase(m: Mass, x: number, y: number, z: number, size = 1) {
-  const soot = 0x534d43,
-    worn = 0x6b6356
+export function vase(
+  m: Mass,
+  x: number,
+  y: number,
+  z: number,
+  size = 1,
+  soot = 0x534d43,
+  worn = 0x6b6356,
+) {
   const turned = (profile: readonly (readonly [number, number])[], sides: number, color: number) =>
     m.turned(
       x,

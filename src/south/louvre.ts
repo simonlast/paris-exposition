@@ -2,6 +2,8 @@
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
 import { chair as fullSize } from '../life/index.ts'
+import { stackedChair } from '../life/stacked.ts'
+import { bicycle } from '../life/street.ts'
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
@@ -31,7 +33,7 @@ import { mix, noise } from './plumet.ts'
 
 const white = 0xf4eee0,
   cream = 0xebe3d1,
-  gilt = 0xc9a04a,
+  gilt = 0xd8c084,
   iron = 0x2b3338,
   teal = 0xa3b9b6
 const { wall, eave, sill, post, capital, edge } = form
@@ -84,7 +86,7 @@ function column() {
   const roll = dice(39),
     parts = [
       shaft,
-      slab(0, 7.18, 0, 0.35, 0.3, 0.35, 0xd9c48c),
+      slab(0, 7.18, 0, 0.35, 0.3, 0.35, 0xe4d9bd),
       slab(0, 7.46, 0, 0.45, 0.11, 0.45, white),
     ]
   // Hanging gilt leaves under the abacus.
@@ -97,7 +99,7 @@ function column() {
               .scale(1, 1.25 - 0.35 * j, 0.55)
               .translate((i - 1.5) * 0.1, 7.4 - j * 0.1 - 0.05 * (i % 2), 0.185)
               .rotateY((s * Math.PI) / 2),
-            mix(0xa87c2e, 0xe5c878, roll()),
+            mix(0xb9a270, 0xf0e3bd, roll()),
           ),
         )
   return fuse(...parts)
@@ -124,9 +126,9 @@ function lace() {
   )
   const parts = [cloth]
   for (const x of [-0.5, -1 / 6, 1 / 6, 0.5])
-    parts.push(slab(x * w * 0.96, low, 0.035, 0.035, h, 0.04, 0xc7ab6c))
+    parts.push(slab(x * w * 0.96, low, 0.035, 0.035, h, 0.04, 0xd3c49c))
   for (let i = 0; i < 6; i++)
-    parts.push(slab(0, form.head - 0.03 - i * 0.478, 0.037, w, 0.034, 0.04, 0xc7ab6c))
+    parts.push(slab(0, form.head - 0.03 - i * 0.478, 0.037, w, 0.034, 0.04, 0xd3c49c))
   parts.push(
     slab(0, form.head - 0.02, 0.06, w + 0.02, 0.07, 0.1, 0xe2d6b8),
     slab(0, form.head + 0.05, 0.075, w + 0.04, 0.025, 0.13, 0x6d6352),
@@ -146,81 +148,151 @@ function overdoor() {
     (u, v) => {
       const x = (u - 0.5) * w,
         y = v * h
-      return [x, y, 0.028 * depth(x, y) + 0.004 * noise(x * 20, y * 20)]
+      return [x, y, 0.011 * depth(x, y) + 0.002 * noise(x * 20, y * 20)]
     },
     cream,
   )
 }
 
-// Openwork over a corner case: crossed scrolls, a garland and hanging tassels.
-const spiral = (x: number, y: number, r: number, from: number, turns: number, s: number): Line =>
-  Array.from({ length: 13 }, (_, i) => {
-    const t = i / 12,
-      a = from + s * turns * 6.283 * t
-    return [x + r * (1 - 0.75 * t) * Math.cos(a), y + r * (1 - 0.75 * t) * Math.sin(a)]
+// Openwork over a corner case, read from A45506 at full size: two crossed bands
+// that end in scrolls, a draped garland with a tassel at each end, and a posy
+// hanging from its middle, all in pale gilt metal before dark blue glass.
+// Each band is a strip with bevelled edges. `line` is in metres on the panel.
+function band(line: Line, half: number | ((t: number) => number), deep = 0.022, paint = 0xf1dfb4) {
+  const path = new T.CatmullRomCurve3(
+    line.map(([x, y]) => new T.Vector3(x, y, 0)),
+    false,
+    'centripetal',
+  )
+  const n = line.length * 3
+  const at = path.getSpacedPoints(n),
+    along = at.map((_, i) =>
+      at[Math.min(n, i + 1)]
+        .clone()
+        .sub(at[Math.max(0, i - 1)])
+        .normalize(),
+    )
+  const profile = [
+    [-1, 0.004],
+    [-0.94, 0.75],
+    [-0.62, 1],
+    [0.62, 1],
+    [0.94, 0.75],
+    [1, 0.004],
+  ]
+  return sheet(
+    n,
+    5,
+    (u, v) => {
+      const i = Math.round(u * n),
+        [side, up] = profile[Math.round(v * 5)],
+        w = typeof half === 'number' ? half : half(u)
+      return [at[i].x - along[i].y * side * w, at[i].y + along[i].x * side * w, up * deep]
+    },
+    (x, y, z) => mix(z < 0.6 * deep ? 0x9a7f4c : paint, 0xc9ab6b, 0.45 * noise(x * 31, y * 31)),
+  )
+}
+const coil = (x: number, y: number, r: number, from: number, turns: number, s: number): Line =>
+  Array.from({ length: 12 }, (_, i) => {
+    const t = i / 11,
+      a = from + s * turns * 2 * Math.PI * t
+    return [x + r * (1 - 0.62 * t) * Math.cos(a), y + r * (1 - 0.62 * t) * Math.sin(a)]
   })
 function swag() {
   const w = form.glass * 2 - 0.05,
     h = form.grille[1] - form.grille[0] - 0.05
-  const curves: [Line, number][] = []
+  const roll = dice(4550)
+  const W = w / 2,
+    H = h / 2
+  const parts: T.BufferGeometry[] = [slab(0, -H, -0.004, w, h, 0.006, 0x3f4e63)]
   for (const s of both) {
-    const at = (l: Line): Line => l.map(([x, y]) => [x * s, y])
-    curves.push([at(spiral(0.38, 0.33, 0.1, 1.2, 1.1, -1)), 0.017])
-    curves.push([
-      at([
-        [0.42, 0.42],
-        [0.28, 0.4],
-        [0.14, 0.31],
-        [0, 0.2],
-        [-0.16, 0.05],
-        [-0.33, -0.08],
-        [-0.53, -0.16],
-      ]),
-      0.02,
-    ])
-    curves.push([
-      at([
-        [0.53, -0.16],
-        [0.36, -0.22],
-        [0.24, -0.32],
-        [0.17, -0.44],
-      ]),
-      0.022,
-    ])
-    curves.push([at(spiral(0.08, -0.37, 0.07, 3.1, 1, -1)), 0.017])
-    curves.push([
-      at([
-        [0.4, 0.2],
-        [0.41, 0.06],
-        [0.4, -0.03],
-      ]),
-      0.036,
-    ])
+    parts.push(
+      slab(s * (W - 0.011), -H, 0.012, 0.024, h, 0.034, 0xeedcb0),
+      slab(0, s * (H - 0.012) - 0.012, 0.012, w, 0.024, 0.034, 0xeedcb0),
+    )
+    const at = (line: Line): Line => line.map(([u, v]) => [s * u * W, v * H])
+    // From the scroll at the upper corner over the crown, across the middle and
+    // out to the opposite side.
+    parts.push(
+      band(
+        at([
+          ...coil(-0.76, 0.52, 0.18, -0.3, 0.9, -1).reverse(),
+          [-0.95, 0.62],
+          [-0.9, 0.8],
+          [-0.72, 0.9],
+          [-0.52, 0.86],
+          [-0.3, 0.66],
+          [0, 0.31],
+          [0.35, -0.06],
+          [0.62, -0.34],
+          [0.97, -0.49],
+        ]),
+        0.021,
+        0.026,
+      ),
+      // Back from the side to the scroll under the posy.
+      band(
+        at([
+          [0.97, -0.49],
+          [0.72, -0.53],
+          [0.56, -0.66],
+          [0.42, -0.8],
+          [0.28, -0.88],
+          [0.14, -0.86],
+          ...coil(0.19, -0.71, 0.12, -2.2, 0.95, -1).slice(1),
+        ]),
+        0.017,
+        0.024,
+      ),
+      // Tassel, fuller toward its foot.
+      band(
+        at([
+          [-0.78, 0.3],
+          [-0.79, 0.1],
+          [-0.79, -0.17],
+        ]),
+        (t) => 0.026 + 0.018 * t,
+        0.03,
+        0xe8d3a0,
+      ),
+    )
   }
-  const reach = (line: Line, x: number, y: number) => {
-    let d = 9
-    for (let i = 1; i < line.length; i++) {
-      const [ax, ay] = line[i - 1],
-        ux = line[i][0] - ax,
-        uy = line[i][1] - ay
-      const t = clamp(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))
-      d = Math.min(d, Math.hypot(x - ax - t * ux, y - ay - t * uy))
-    }
-    return d
+  const sag = (u: number): [number, number] => [u * 0.76 * W, (0.34 - 0.39 * (1 - u * u)) * H]
+  // Folds of the cloth run the length of the garland.
+  for (const [k, half, tone] of [
+    [0.055, 0.02, 0xf3e4bd],
+    [0, 0.022, 0xe6d09a],
+    [-0.055, 0.02, 0xf0dfb2],
+  ])
+    parts.push(
+      band(
+        Array.from({ length: 9 }, (_, i) => {
+          const u = i / 4 - 1,
+            [x, y] = sag(u)
+          return [x, y + k * (1.05 - 0.75 * u * u)] as [number, number]
+        }),
+        (t) => half * (1.35 - 0.75 * (2 * t - 1) ** 2),
+        0.034,
+        tone,
+      ),
+    )
+  for (let i = 0; i < 46; i++) {
+    const v = Math.sqrt((i + 0.5) / 46),
+      a = i * 2.39996
+    const x = 0.3 * W * v * Math.cos(a),
+      y = -0.42 * H + 0.31 * H * v * Math.sin(a)
+    const taper = clamp(1.25 + (y + 0.42 * H) / (0.5 * H), 0.45, 1)
+    const size = 0.017 + 0.012 * roll()
+    parts.push(
+      painted(
+        new T.SphereGeometry(size, 7, 4)
+          .scale(1, 1, 0.7)
+          .translate(x * taper, y, 0.026 + 0.022 * (1 - v)),
+        mix(0xf4e6c0, 0xb48f4c, 0.6 * roll()),
+      ),
+    )
   }
-  const height = (x: number, y: number) => {
-    let r = 0
-    for (const [line, half] of curves) r = Math.max(r, 1 - reach(line, x, y) / half)
-    // The garland is fullest in the middle.
-    const sag = 0.17 - 0.2 * (1 - (x / 0.42) ** 2)
-    if (Math.abs(x) < 0.42) {
-      const half = 0.035 + 0.045 * (1 - (x / 0.42) ** 2)
-      r = Math.max(r, 1 - Math.abs(y - sag) / half - 0.25 * noise(x * 30, y * 30))
-    }
-    r = Math.max(r, 1 - Math.hypot(x, (y + 0.2) * 0.8) / 0.13 - 0.3 * noise(x * 26, y * 26))
-    return Math.max(0, r)
-  }
-  return rimmed(w, h, 62, 54, height, 0x5e6a72)
+  return fuse(...parts)
 }
 function rimmed(
   w: number,
@@ -258,26 +330,78 @@ const caseSide = 8.7085,
 const flank = Math.hypot(form.bay - caseSide, caseHalf - form.glass)
 function stem() {
   const w = flank - 0.03,
-    h = form.grille[1] - form.grille[0] - 0.05
-  return rimmed(
-    w,
-    h,
-    24,
-    60,
-    (x, y) => {
-      const t = (((y + 0.5) * 4) % 1) - 0.5,
-        a = Math.abs(x)
-      const leaf = 1 - Math.hypot((a - 0.075) / 0.055, (t - 0.1 + a * 1.4) / 0.3)
-      const bud = 1 - Math.hypot(a / 0.04, (t + 0.3) / 0.16)
-      return Math.max(
-        leaf,
-        bud,
-        1 - a / 0.013,
-        1 - Math.abs(a - 0.125 - 0.02 * Math.sin(t * 6.28)) / 0.014,
-      )
-    },
-    0x4a4a3c,
+    h = form.grille[1] - form.grille[0] - 0.05,
+    W = w / 2
+  const parts: T.BufferGeometry[] = [slab(0, -h / 2, -0.004, w, h, 0.006, 0x3c4146)]
+  for (const s of both)
+    parts.push(
+      slab(s * (W - 0.01), -h / 2, 0.012, 0.022, h, 0.034, 0xe2cd98),
+      slab(0, s * (h / 2 - 0.011) - 0.011, 0.012, w, 0.022, 0.034, 0xe2cd98),
+    )
+  // Four tiers of curled leaves with a bud between, climbing one stem.
+  const tier = h / 4,
+    ochre = 0xdcc68e
+  parts.push(
+    band(
+      Array.from(
+        { length: 9 },
+        (_, i) => [0.006 * Math.sin(i * 1.7), (i / 8 - 0.5) * (h - 0.06)] as [number, number],
+      ),
+      0.007,
+      0.02,
+      ochre,
+    ),
   )
+  for (let k = 0; k < 4; k++) {
+    const y = -h / 2 + (k + 0.12) * tier
+    for (const s of both) {
+      const at = (line: Line): Line => line.map(([u, v]) => [s * u * (W - 0.03), y + v * tier])
+      parts.push(
+        band(
+          at([
+            [0, 0],
+            [0.42, 0.06],
+            [0.84, 0.3],
+            [0.82, 0.56],
+            [0.5, 0.62],
+            [0.42, 0.44],
+            [0.6, 0.38],
+          ]),
+          (t) => 0.007 + 0.011 * Math.sin(Math.PI * Math.min(1, t * 1.25)) ** 2,
+          0.024,
+          ochre,
+        ),
+        band(
+          at([
+            [0, 0.3],
+            [0.22, 0.42],
+            [0.3, 0.66],
+            [0.16, 0.8],
+          ]),
+          (t) => 0.004 + 0.012 * Math.sin(Math.PI * t),
+          0.022,
+          0xe9d8aa,
+        ),
+        band(
+          at([
+            [0.86, 0.62],
+            [0.7, 0.76],
+            [0.5, 0.78],
+          ]),
+          (t) => 0.003 + 0.009 * Math.sin(Math.PI * t),
+          0.018,
+          0xcfb679,
+        ),
+      )
+    }
+    parts.push(
+      painted(
+        new T.SphereGeometry(0.022, 8, 6).scale(0.8, 1.35, 0.7).translate(0, y + 0.72 * tier, 0.022),
+        0xeedfb6,
+      ),
+    )
+  }
+  return fuse(...parts)
 }
 
 // A cream blind drawn down behind each pane of a corner case, as in A46181X and
@@ -362,61 +486,76 @@ function urn() {
           [0, 1.68],
         ],
         14,
-        0x4d4527,
+        0x7a6640,
       ),
     ]
   const q = new T.Quaternion(),
     up = new T.Vector3(0, 0, 1),
     out = new T.Vector3()
-  // One open head: rings of cupped petals round a darker heart.
+  // Gilded stucco, so every flower is one tight solid head: a rose with turned
+  // petals, a ribbed melon or a daisy with a raised heart.
   const head = (size: number, tone: number, heart: number) => {
-    const petals: T.BufferGeometry[] = []
-    for (const [n, reach, lift, turn] of [
-      [6, 1, 0.12, 0],
-      [5, 0.72, 0.4, 0.5],
-      [3, 0.42, 0.62, 0.2],
-    ])
-      for (let i = 0; i < n; i++) {
-        const a = ((i + turn) / n) * Math.PI * 2 + roll() * 0.3,
-          long = size * reach * (0.88 + 0.24 * roll()),
-          wide = (size * reach * 4.4) / n
-        const c = Math.cos(a),
-          s = Math.sin(a)
-        petals.push(
-          sheet(
-            2,
-            2,
-            (u, v): V3 => {
-              const side = (u - 0.5) * wide * (0.45 + 1.1 * v - 0.5 * v * v),
-                far = long * v * (1 - 0.16 * (2 * u - 1) ** 2 * v)
-              const z = size * (lift * v + 0.55 * v * v * lift + 0.22 * (2 * u - 1) ** 2 * v)
-              return [far * c - side * s, far * s + side * c, z]
-            },
-            (x, y) => mix(heart, tone, clamp((1.5 * Math.hypot(x, y)) / size)),
-            true,
-          ),
-        )
-      }
-    return fuse(...petals)
+    const kind = roll(),
+      n = kind < 0.5 ? 5 : kind < 0.75 ? 9 : 11,
+      twist = kind < 0.5 ? 5.2 : 0,
+      phase = roll() * 6.28
+    const cut = (t: number, a: number) =>
+      Math.abs(Math.sin(((a + phase) * n + twist * t * 2) / 2)) ** 0.6
+    const deep = kind < 0.5 ? 0.3 : 0.2
+    return sheet(
+      kind < 0.5 ? 22 : 24,
+      5,
+      (u, v): V3 => {
+        const a = u * Math.PI * 2,
+          ring = kind < 0.5 ? 0.12 * Math.sin(v * 13) : kind > 0.75 && v < 0.3 ? 0.14 : 0,
+          lobe = 1 - deep * (1 - cut(v, a)) * ease(0.05, 0.4, v)
+        const far = size * Math.sin((v * Math.PI) / 2) ** 0.9 * (0.86 + 0.14 * lobe)
+        return [
+          far * Math.cos(a),
+          far * Math.sin(a),
+          size * (0.95 * Math.cos((v * Math.PI) / 2) * lobe + ring * (1 - v)),
+        ]
+      },
+      (x, y) => {
+        const t = Math.min(1, Math.hypot(x, y) / size)
+        return mix(heart, tone, clamp(0.25 + 0.95 * cut(t, Math.atan2(y, x)) - 0.25 * t ** 4))
+      },
+      true,
+    )
   }
-  const spill = 2.2
-  for (let i = 0; i < 210; i++) {
-    const v = (i + 0.5) / 210,
+  const count = 215
+  for (let i = 0; i < count; i++) {
+    const v = (i + 0.5) / count,
       a = i * 2.39996 + roll() * 0.35
-    // The rim hangs lower where the flowers spill over.
-    const droop = 0.3 * clamp(Math.cos(a - spill)) * (1 - v) ** 3
+    // They arch over the front of the bowl and hang down beside it. A45506.
+    const droop = (0.4 * Math.abs(Math.sin(a)) ** 1.6 - 0.1) * (1 - v) ** 2.4
     const lump = 1 + 0.09 * Math.sin(a * 3 + 1) * Math.sin(v * 7 + 2) + 0.12 * (roll() - 0.5)
     const y = 0.96 + 0.86 * v ** 0.92 - droop,
       r = 0.53 * lump * Math.sqrt(1 - (0.985 * v) ** 2.3)
     out.set(Math.sin(a), 0.05 + 1.5 * v * v + 0.5 * (roll() - 0.5), Math.cos(a)).normalize()
     q.setFromUnitVectors(up, out)
     const gold = roll()
-    const tone = mix(gold < 0.35 ? 0xd2aa58 : 0xe8d6a0, 0xf8f1da, roll())
+    const tone = mix(gold < 0.3 ? 0xdcc48a : 0xeadcb0, 0xf8f1da, roll())
     parts.push(
-      head(0.055 + 0.045 * roll(), tone, mix(0x9a7030, tone, 0.35))
+      head(0.062 + 0.068 * roll() ** 1.6, tone, mix(0x86683a, tone, 0.2))
         .applyQuaternion(q)
         .translate(Math.sin(a) * r, y, Math.cos(a) * r),
     )
+    // Round fruit sits deep between the open heads.
+    if (i % 2) {
+      const size = 0.035 + 0.035 * roll(),
+        b = a + 0.12
+      parts.push(
+        painted(
+          new T.SphereGeometry(size, 8, 6).translate(
+            Math.sin(b) * r * 0.97,
+            y + 0.05,
+            Math.cos(b) * r * 0.97,
+          ),
+          mix(0xd9bd80, 0xf5ead0, roll()),
+        ),
+      )
+    }
     // A leaf shows in every third gap.
     if (i % 3 === 0) {
       const b = a + 0.2
@@ -426,7 +565,7 @@ function urn() {
             .scale(0.42, 1, 0.12)
             .applyQuaternion(q)
             .translate(Math.sin(b) * r * 0.96, y - 0.05, Math.cos(b) * r * 0.96),
-          mix(0x4a5226, 0x7d7a3c, roll()),
+          mix(0x9a875a, 0xcdb988, roll()),
         ),
       )
     }
@@ -515,20 +654,34 @@ function canopy() {
   ]
   const half = eave * slope,
     tilt = Math.atan(outward)
-  // Exposed batten ends along the eave.
-  const n = 46
+  // The eave ends in a band of pale blue panes between teal bars, leaning in,
+  // under the dark ends of the roofing. A45506, A45551.
+  const n = 42,
+    lean = 0.3
+  parts.push(
+    painted(
+      new T.BoxGeometry(2 * half, 0.25, 0.02).rotateX(lean).translate(0, edge - 0.08, eave - 0.05),
+      0xf2f7f2,
+    ),
+    slab(0, edge - 0.215, eave - 0.11, 2 * half, 0.024, 0.04, 0x7f9c98),
+    slab(0, edge + 0.035, eave - 0.02, 2 * half, 0.022, 0.06, 0xf2ecdc),
+  )
   for (let i = 0; i < n; i++) {
     const x = ((i + 0.5) / n - 0.5) * 2 * half
     parts.push(
       painted(
-        new T.BoxGeometry(0.045, 0.035, 0.42).rotateX(tilt).translate(x, edge + 0.045, eave - 0.14),
-        i % 2 ? 0x8d7a55 : 0xa8956c,
+        new T.BoxGeometry(0.03, 0.25, 0.035).rotateX(lean).translate(x, edge - 0.08, eave - 0.042),
+        0x8aa5a1,
+      ),
+      painted(
+        new T.BoxGeometry(0.075, 0.035, 0.3).rotateX(tilt).translate(x, edge + 0.075, eave - 0.13),
+        i % 2 ? 0x55503f : 0x6a6250,
       ),
     )
   }
-  for (const d of [eave - 0.01, eave - 0.2])
-    parts.push(slab(0, height(d) + 0.055, d, 2 * d * slope, 0.03, 0.04, 0xf2ecdc))
-  parts.push(slab(0, edge - 0.19, eave - 0.03, 2 * half, 0.17, 0.05, 0xc6d4cc))
+  parts.push(
+    slab(0, height(eave - 0.2) + 0.055, eave - 0.2, 2 * (eave - 0.2) * slope, 0.03, 0.04, 0xf2ecdc),
+  )
   // Rafters square to the side, then the hip on its left edge.
   for (let i = -6; i <= 6; i++) {
     const x = i * 0.6,
@@ -599,23 +752,23 @@ function lantern() {
   for (const i of [-1, 0, 1])
     parts.push(
       sheet(
-        22,
-        28,
+        30,
+        44,
         (u, v) => [i * pitch + (u - 0.5) * 2 * half, low + v * (top - low), d - 0.07],
         (x, y) => {
-          const u = (x - i * pitch) / 0.125,
-            v = (y - low) / 0.139 - 2.5
-          const rim = Math.max(Math.abs(u) / 2, Math.abs(v) / 2.5) > 0.9
-          // Interlaced rings around coloured discs.
-          const cell = Math.hypot(u - Math.round(u), v - Math.round(v))
-          const star = Math.abs(Math.hypot(u, v) - 1.25) < 0.17
-          return rim || star || (cell > 0.36 && cell < 0.56)
-            ? 0xb99a5c
-            : cell < 0.3
-              ? (Math.round(u) + Math.round(v)) % 2
-                ? 0x53688c
-                : 0x3a4a68
-              : 0x2f2b2a
+          // Blue six-sided panes in a net of pale ochre bars, smaller brown ones
+          // between them, as A45506 shows at full size.
+          const u = (x - i * pitch) / half,
+            v = (y - low) / (top - low)
+          if (Math.abs(u) > 0.9 || v < 0.045 || v > 0.955) return 0xc6b68d
+          const row = Math.round(v * 4 - 0.5),
+            odd = row & 1,
+            across = (u + 1) * 1.5 - (odd ? 0 : 0.5)
+          const du = (across - Math.round(across)) * 0.62,
+            dv = v * 4 - 0.5 - row
+          const hex = Math.max(Math.abs(dv) * 0.95, Math.abs(dv) * 0.5 + Math.abs(du) * 1.25)
+          if (hex < 0.25) return mix(0x34507f, 0x5b7aa8, noise(row * 5 + 3 * Math.round(across), i))
+          return hex < 0.34 || Math.abs(Math.abs(du) - 0.29) < 0.025 ? 0xb7a478 : 0x4c4333
         },
       ),
     )
@@ -632,7 +785,7 @@ function lantern() {
       (x, _, z) => {
         const u = (((x / 0.37 + 0.5) % 1) + 1) % 1
         const r = Math.hypot((u - 0.5) * 0.37, (z - d - 0.33) * 0.62)
-        return Math.abs(r - 0.125) < 0.034 ? 0x6f6b52 : 0xe9e2d0
+        return Math.abs(r - 0.125) < 0.034 ? 0x6f6b45 : 0xe9e2d0
       },
     ),
     slab(0, soffit, out - 0.02, 2 * out * slope, 0.1, 0.04, white),
@@ -655,6 +808,18 @@ function lantern() {
   return fuse(...parts)
 }
 
+// The bentwood chair of the terrace, painted cream.
+function cane() {
+  const chair = stackedChair(2),
+    tone = chair.getAttribute('color'),
+    c = new T.Color(),
+    cream = new T.Color(0xefe6cf)
+  for (let i = 0; i < tone.count; i++) {
+    c.fromBufferAttribute(tone as T.BufferAttribute, i).lerp(cream, 0.8)
+    tone.setXYZ(i, c.r, c.g, c.b)
+  }
+  return chair
+}
 const table = () =>
   fuse(
     turned(
@@ -730,21 +895,62 @@ function border(x: number, y: number, z: number, w: number, h: number, d: number
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
   const y = sill[1]
-  border(0, y - 0.02, wall - 0.16, 4.2, 0.42, 0.4, red)
-  border(0, y, wall - 0.36, 4.2, 0.7, 0.34, geranium)
-  for (let i = 0; i < 5; i++)
-    planting('cone', -1.88 + i * 0.94, y, wall - 0.34, 0.48, 0.8 + 0.12 * ((i * k) % 3), 0.42)
+  // Dark red leaves along the edge, then pink and white pelargoniums in loose
+  // clumps with evergreens of different heights between. A45506, A45551.
+  const roll = dice(k * 13 + 5)
+  heap('claret', 0, wall - 0.17, 4.22, 0.36, {
+    y: y - 0.06,
+    tall: 1.05,
+    size: 0.95,
+    step: 0.14,
+    power: 12,
+    lean: 0.55,
+    dome: 0.15,
+  })
+  for (let i = 0; i < 6; i++) {
+    const x = -1.75 + i * 0.7 + 0.16 * (roll() - 0.5),
+      tall = 1.5 + 0.7 * roll()
+    heap('pelargonium', x, wall - 0.4, 0.62, 0.42, {
+      y,
+      tall,
+      size: 1.05,
+      step: 0.17,
+      power: 3,
+      lean: 0.5,
+      dome: 0.35,
+      colours: i % 3 === 1 ? [...pale, ...pink] : [...pink, 0xc4567c, 0xd98a9c, ...pale],
+    })
+  }
+  for (let i = 0; i < 5; i++) {
+    const end = i === 0 || i === 4
+    planting(
+      'cone',
+      -1.93 + i * 0.965 + (end ? 0 : 0.16 * (roll() - 0.5)),
+      y,
+      wall - 0.42,
+      0.46 + 0.1 * roll(),
+      (end ? 0.95 : 0.72) + 0.22 * roll(),
+      0.44,
+    )
+  }
   // Iron rail with crossed bars.
   finish('paint', () => {
-    box(0, 5.68, wall - 0.62, 4.3, 0.035, 0.035, 0x5c6f86)
+    box(0, 5.68, wall - 0.62, 4.3, 0.035, 0.035, 0x4b5b6f)
     for (let i = 0; i < 4; i++)
       for (const s of both)
-        box(-1.61 + i * 1.07, 5.4, wall - 0.62, 1.16, 0.022, 0.022, 0x5c6f86, 0, 0, s * 0.42)
+        box(-1.61 + i * 1.07, 5.4, wall - 0.62, 1.16, 0.022, 0.022, 0x4b5b6f, 0, 0, s * 0.42)
   })
-  for (const x of [-1.25, 0.15, 1.4]) {
+  // Tables laid with white cloths (A46181X) among pale bentwood chairs (A45506).
+  for (const x of [-1.35, 0.1, 1.45]) {
     whole('table', table, x, y, 7.0)
-    chair('slat', x + 0.6, 6.95, 270, y)
-    chair('slat', x - 0.62, 7.05, 90, y)
+    for (const [u, v, turn] of [
+      [0.52, -0.12, 78],
+      [-0.5, 0.16, -100],
+      [0.08, 0.5, 8],
+    ])
+      group(x + u + 0.1 * (roll() - 0.5), y, 7.0 + v, turn + 30 * (roll() - 0.5), () =>
+        sized(1 / site.scale, () => whole('cane', cane)),
+      )
   }
   // Glazed dining room behind the tables.
   const d = 5.6,
@@ -768,11 +974,13 @@ function front(k: number) {
     const x = (s * (trough.from + trough.to)) / 2,
       w = trough.to - trough.from
     box(x, trough.low, wall - 0.04, w, trough.top - trough.low, 0.37, white)
-    border(x, trough.top - 0.04, wall, w - 0.08, 0.42, 0.34, [...pink, ...red])
-    box(s * 0.95, 4.62, wall - 0.04, 0.17, 0.09, 0.02, 0x3a3a36)
+    border(x, trough.top - 0.04, wall, w - 0.08, 0.5, 0.36, [...pink, 0xb55f8c, 0xc98bb0, 0xa84a6a])
+    box(s * 0.95, 4.62, wall - 0.04, 0.17, 0.09, 0.02, 0x6b675c)
   }
-  for (const x of [-0.045, 0.045]) box(x, 0.1, wall - 0.19, 0.05, 4.75, 0.4, white)
-  box(0, 0.1, wall - 0.24, 0.3, 4.75, 0.4, cream)
+  // One broad pilaster between the windows, with three soft ribs. A46181X.
+  box(0, 0.1, wall - 0.19, 0.43, 4.75, 0.42, white)
+  for (const x of both) box(x * 0.075, 0.1, wall + 0.018, 0.04, 4.75, 0.012, white)
+  box(0, 0.1, wall + 0.018, 0.05, 4.75, 0.018, white)
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
   // Backing block behind the curtains and between the corner cases.
   box(0, 0, 7.55, 2 * post[1] - 0.05, sill[0], 0.92, 0xd8d0bf)
@@ -796,23 +1004,38 @@ function front(k: number) {
 }
 function entrance() {
   const half = 1.7,
-    back = 7.47
+    back = 6.06
   frame(half, 0, 4.06)
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
-  const deep = wall - 0.3 - back
+  // The doors stand 2.4 m behind the front: in A45506 and A45551 the frame hides
+  // the left one. Read from the pier, the right door and the niche in both.
+  const deep = wall - 0.3 - back,
+    face = back + 0.34
   box(0, 4.05, back + deep / 2, 2 * half, 0.1, deep, cream)
   box(0, 0, back + deep / 2, 2 * half, 0.06, deep, 0xb9ae99)
   for (const s of both) {
     // Side walls with a tall niche, its head cut to three facets.
-    whole('niche', niche, s * half, 0, back + deep / 2, s * 90)
-    box(s * (half + 0.42), 0, back + deep / 2, 0.8, sill[0], deep, 0xd8d0bf)
-    // Iron and glass doors either side of a gilt panel.
-    const mid = s * 0.93
-    box(mid, 0.06, back - 0.03, 1.5, 3.3, 0.06, 0x23292e)
+    whole('niche', niche, s * half, 0, 7.2, s * 90)
+    box(s * (half - 0.005), 0, (face + 6.7) / 2, 0.02, 4.1, 6.7 - face, cream)
+    box(s * (half - 0.005), 0, (7.7 + wall - 0.3) / 2, 0.02, 4.1, wall - 0.3 - 7.7, cream)
+    box(s * (half + 0.77), 0, back + deep / 2, 0.8, sill[0], deep, 0xd8d0bf)
+    // Iron and glass doors either side of a mosaic pier. One looks through them
+    // into the dark shop, where a few pots catch the light. A45506.
+    const mid = s * 0.93,
+      door = face
+    box(mid, 0.06, back - 0.03, 1.72, 3.36, 0.06, 0x1d232b)
+    whole('shop-' + s, () => pots(19 + s), mid, 0.06, back + 0.12)
     finish('paint', () => {
-      for (const q of [-0.72, 0, 0.72]) box(mid + q, 0.06, back + 0.03, 0.07, 3.3, 0.05, 0x2c3e55)
-      for (const y of [0.06, 0.75, 1.35, 1.95, 2.55, 3.28])
-        box(mid, y, back + 0.03, 1.5, 0.05, 0.05, 0x2c3e55)
+      const navy = 0x232f45
+      for (const [q, w] of [
+        [-0.72, 0.09],
+        [-0.46, 0.028],
+        [0.46, 0.028],
+        [0.72, 0.09],
+      ])
+        box(mid + q, 0.06, door, w, 3.34, 0.05, navy)
+      for (const y of [0.06, 0.62, 2.3, 3.33]) box(mid, y, door, 1.5, 0.05, 0.045, navy)
+      box(mid, 2.72, door - 0.005, 0.9, 0.6, 0.02, 0x1f2838)
     })
     // A45560S reads SORTIE on the left and the start of ENTREE on the right.
     whole(
@@ -820,24 +1043,98 @@ function entrance() {
       () => doorName(s < 0 ? 'SORTIE' : 'ENTREE'),
       mid,
       2.86,
-      back + 0.07,
+      door + 0.02,
     )
-    box(mid + 0.35, 0.95, back + 0.09, 0.03, 1.0, 0.03, 0xe8e2d0, 0, 0, 0.5)
   }
-  whole('jamb', jamb, 0, 0.06, back + 0.05)
+  whole('jamb', jamb, 0, 0.06, face + 0.03)
+  whole('valance', valance, 0, 3.42, face)
+}
+// Pale shells hang in a row over the doors, half hidden by the big letters.
+function valance() {
+  const parts: T.BufferGeometry[] = [slab(0, 0.1, -0.02, 3.4, 0.55, 0.03, 0xd6ccb4)]
+  for (let i = 0; i < 11; i++)
+    parts.push(
+      sheet(
+        20,
+        4,
+        (u, v): V3 => {
+          const a = Math.PI * (1 + u),
+            rib = 1 + 0.07 * Math.abs(Math.sin(a * 5))
+          return [
+            (i - 5) * 0.31 + 0.165 * v * rib * Math.cos(a),
+            0.12 + 0.17 * v * rib * Math.sin(a),
+            0.07 * (1 - v * v) + 0.01,
+          ]
+        },
+        (x) => mix(0xb9ab8a, 0xeee6d2, Math.abs(Math.sin(x * 60))),
+        true,
+      ),
+    )
+  return fuse(...parts)
 }
 const doorName = (name: string) =>
   fuse(
     slab(0, -0.03, -0.01, 0.56, 0.17, 0.02, 0x2c2a26),
     painted(solid(spread(name, 0, 0, 0.48, 0.11, 0.018), -0.002, 0.01), 0xd9b970),
   )
-const jamb = () =>
-  sheet(
-    12,
-    90,
-    (u, v) => [(u - 0.5) * 0.34, v * 3.3, 0.03 * noise(u * 5, v * 42) + 0.02],
-    (x, y) => mix(0x8d6d36, 0xe0c88e, clamp(noise(x * 24, y * 13) * 1.2)),
-  )
+// The pier between the doors is faced with rough glass mosaic in four blocks,
+// each with a toothed edge.
+function jamb() {
+  const w = 0.42,
+    nx = 15,
+    ny = 118,
+    roll = dice(331)
+  const parts: T.BufferGeometry[] = [slab(0, 0, -0.17, w - 0.02, 3.3, 0.34, 0xb7a67c)]
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const y = (j / ny) * 3.3,
+        block = Math.floor(y / 0.83),
+        inside = (y / 0.83) % 1
+      if (inside < 0.03) continue
+      const edge = i === 0 || i === nx - 1 || inside < 0.07 || inside > 0.965
+      const tone = edge
+        ? mix(0xe9dfc2, 0xcdb988, roll())
+        : mix([0xcfc4a2, 0xd3c285, 0xc9b67c, 0xa3957a][block % 4], 0x857552, 0.7 * roll() * roll())
+      const out = 0.005 + 0.022 * roll() ** 1.5
+      const q = slab(
+        ((i + 0.5 + 0.5 * (j % 2) * (edge ? 0 : 1) + 0.24 * (roll() - 0.5)) / nx - 0.5) * w,
+        y + 0.006 * (roll() - 0.5),
+        out / 2,
+        (w / nx) * (0.72 + 0.3 * roll()),
+        (3.3 / ny) * (0.7 + 0.35 * roll()),
+        out,
+        tone,
+      )
+      parts.push(q)
+    }
+  return fuse(...parts)
+}
+// Shelves with vases behind the glass of a door.
+function pots(seed: number) {
+  const roll = dice(seed),
+    parts: T.BufferGeometry[] = []
+  for (const y of [0.66, 1.26, 1.9]) {
+    parts.push(slab(0, y, 0, 1.3, 0.02, 0.2, 0x3c4348))
+    for (let x = -0.5; x < 0.55; x += 0.17 + 0.12 * roll()) {
+      const h = 0.14 + 0.2 * roll(),
+        w = 0.035 + 0.035 * roll()
+      parts.push(
+        turned(
+          [
+            [w * 0.6, 0],
+            [w, h * 0.35],
+            [w * 0.9, h * 0.6],
+            [w * 0.4, h * 0.85],
+            [w * 0.55, h],
+          ],
+          10,
+          [0x6d3a2e, 0x7f7c74, 0x3f4f5a, 0x65583a, 0x8f8a7c][Math.floor(roll() * 5)],
+        ).translate(x, y + 0.02, 0),
+      )
+    }
+  }
+  return fuse(...parts)
+}
 function niche() {
   // Seen from inside the porch, facing +z after the bearing is applied.
   const w = 0.62,
@@ -959,40 +1256,46 @@ function garden() {
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.
   const roll = dice(506)
+  // Positions are in the units of the fit, but a chair keeps its own size.
   const seat = (x: number, z: number, bearing: number) =>
-    chair(
-      'slat',
-      x + (roll() - 0.5) * 0.12,
-      z + (roll() - 0.5) * 0.08,
-      bearing + 180 + (roll() - 0.5) * 14,
-      0,
+    sized(1 / site.scale, () =>
+      chair(
+        'slat',
+        site.scale * (x + (roll() - 0.5) * 0.1),
+        site.scale * (z + (roll() - 0.5) * 0.07),
+        bearing + 180 + (roll() - 0.5) * 14,
+        0,
+      ),
     )
-  for (let i = 0; i < 9; i++) seat(9.35, 2.2 - i * 0.53, -90)
+  for (let i = 0; i < 9; i++) seat(9.4, 1.98 - i * 0.467, -90)
   const row = ([x, z]: number[], side: number, bearing: number) => {
-    for (let i = 0; i < 14; i++) {
-      const u = (i - 6.5) * 0.58
+    for (let i = 0; i < 17; i++) {
+      const u = (i - 8) * 0.47
       seat(x + (u + side) * Math.SQRT1_2, z + (side - u) * Math.SQRT1_2, bearing)
     }
   }
   row(beds[0], 1.1, -45)
   row(beds[0], -1.1, -45)
   row(beds[1], 1.1, 135)
-  // On the gravel at the foot of the lawn, laid down through the camera of
-  // A45551. Most look at the road, the first three along the path.
+  // On the gravel at the foot of the lawn. Four by the path, laid down through the
+  // camera of A45551, then eight along the front and more round its corner (A45506).
+  for (let i = 0; i < 8; i++)
+    seat(19.35 - 0.25 * (i / 7) ** 3 + 0.12 * Math.sin(i * 0.9), -4.22 - i * 0.45, -96)
   for (const [x, z, b] of [
     [17.53, 3.4, 8],
     [17.98, 3.03, -12],
     [18.2, 2.68, 14],
     [18.35, 2.1, -84],
-    [18.95, -3.15, -97],
-    [19.2, -5.2, -86],
-    [19.25, -5.65, -92],
-    [19.3, -6.55, -80],
-    [19.4, -6.98, -95],
+    [18.4, -8.8, -170],
+    [18.05, -9.05, -175],
+    [17.65, -9.2, 178],
+    [17.22, -9.4, 172],
     [10.93, 7.02, 200],
     [10.45, 6.7, 170],
   ])
     seat(x, z, b)
+  // The bicycle stood by its pedal on the kerb in A45506.
+  group(16.9, 0, 4.9, 24, () => sized(1 / site.scale, () => whole('bicycle', bicycle)))
   fountain()
 }
 // The cast-iron drinking fountain at the foot of A46181X.
@@ -1023,7 +1326,7 @@ export function louvre(p: Place): boolean {
   group(0, 0, 0, site.turn, () =>
     sized(site.scale, () => {
       // Core up to the terrace, then its paved floor.
-      drum(0, 0, 0, 7.36 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
+      drum(0, 0, 0, 6.0 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
       drum(0, sill[0] - 0.13, 0, (wall - 0.4) / Math.cos(Math.PI / 8), 0.38, 0xcdc4b1, 8)
       for (let k = 0; k < 8; k++) {
         const face = k * 45
