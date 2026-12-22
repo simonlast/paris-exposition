@@ -36,6 +36,11 @@ def calm(w,s):
 calm(S((.030-np.linalg.norm(G-np.array([.045,.350,.045]),axis=-1))/.015)*S((.372-Y)/.008),.005)
 calm(S((.022-Z)/.012)*S((Y-.425)/.012)*S((.012-abs(R))/.006),.005)
 calm(S((.030-np.linalg.norm(G-np.array([.190,.335,.0]),axis=-1))/.012)*S((X-.166)/.01),.006)
+# the raised hand: gaps between the fingers become grooves
+q=true(F/h);sw=S((.050-np.linalg.norm((G-np.array([.150,.385,.012]))/np.array([1.,1.1,1.1]),axis=-1))/.010)*S((Y-.352)/.008)
+big=nd.distance_transform_edt(q<=.0042)*h;shut=.0042-big;F=np.where(sw>0,np.minimum(F,shut*sw+(1-sw)*1.+.0004),F)
+# her hair is full behind the ear and low on the neck
+e=np.array([.066,.424,.006]);roll=(np.linalg.norm((G-e)/np.array([.022,.031,.023]),axis=-1)-1)*.023+.0010*np.sin((Y*.9+Z*.5+.004*np.sin(Z*160))*2*np.pi/.0085);F=smin(F,roll,.012)
 F=nd.gaussian_filter(F,.7);np.save('F0.npy',F)
 v,f,_,_=marching_cubes(F,0);v=v*h+lo;m=trimesh.Trimesh(v,f[:,::-1],process=False);p=m.split(only_watertight=False);p.sort(key=lambda q:-len(q.faces));print([len(q.faces) for q in p[:6]]);m=p[0]
 np.savez('Gr.npz',v=m.vertices.astype('f4'),f=m.faces,up=1)

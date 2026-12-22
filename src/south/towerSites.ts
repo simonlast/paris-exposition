@@ -84,7 +84,7 @@ export const decorators = {
       z: 10.98,
       foot: 0.14,
       height: 0.51,
-      scale: 0.975,
+      scale: 0.933,
       facing: -106,
       blocks: [
         [0, -0.06, 1.1, 0.33],
