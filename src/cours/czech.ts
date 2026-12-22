@@ -20,7 +20,7 @@ const coral = [0xce7a44, 0xc8733e, 0xd2804a, 0xc36d39]
 const rake = 31.6
 const slope = Math.cos((rake * Math.PI) / 180)
 const body = { half: 3.52, arris: -1.55, back: -9 }
-const hall = { half: 5.17, back: -33.5, height: 8.2 }
+const hall = { half: 5.17, back: -31.5, height: 8.2 }
 const foot = 0.27,
   course = 0.314
 
