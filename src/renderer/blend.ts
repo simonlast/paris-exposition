@@ -392,6 +392,8 @@ const channel = (map: T.Texture) => (map.channel ? 'uv' + map.channel : 'uv')
 export type Drawn = {
   material: T.MeshStandardMaterial
   geometry: T.BufferGeometry
+  /** The numbers of each vertex as the card gets them. */
+  layout: string
   copied: boolean
   colour: boolean
   /** Whatever else must be the same to share a shader. */
@@ -408,7 +410,11 @@ export type Shared = Code & {
 }
 type Read = { v: string[]; f: string[]; uniforms: Record<string, T.IUniform>; apart: string }
 
-function read({ material: m, geometry, copied, colour, apart }: Drawn, renderer: T.WebGLRenderer) {
+const drops = (lines: string[]) => lines.filter((line) => /\bdiscard\b|gl_FragDepth/.test(line)).length
+function read(
+  { material: m, geometry, layout, copied, colour, apart }: Drawn,
+  renderer: T.WebGLRenderer,
+) {
   const flags = new Map<string, string>(),
     unset = new Set(never)
   const tell = (name: string, on: boolean, value = '') =>
@@ -432,11 +438,6 @@ function read({ material: m, geometry, copied, colour, apart }: Drawn, renderer:
   const { vertexShader, fragmentShader, uniforms } = T.ShaderLib.physical
   const shader = { vertexShader, fragmentShader, uniforms: T.UniformsUtils.clone(uniforms), defines: {} }
   m.onBeforeCompile(shader as never, renderer)
-  // Attributes of its own, so that all in a family have the same ones.
-  const layout = Object.entries(geometry.attributes)
-    .filter(([, a]) => !(a instanceof T.InstancedBufferAttribute))
-    .map(([name, a]) => name + a.array.constructor.name + a.itemSize + a.normalized)
-    .sort()
   const v = statements(shader.vertexShader, flags, unset)
   // Pixels do not know whether a tone came from the vertices or from the copy.
   if (colour) flags.set('USE_COLOR', '')
@@ -449,14 +450,14 @@ function read({ material: m, geometry, copied, colour, apart }: Drawn, renderer:
       Object.entries(shader.uniforms).filter(([name]) => !(name in uniforms)),
     ),
     apart: [
-      ...layout,
+      layout,
       copied,
       colour,
       apart,
       env && `${env.mapping}/${env.image?.height}`,
-      m.normalMap && object,
+      !!m.normalMap && object,
       // A shader that may drop a pixel is slower for everything it draws.
-      f.some((line) => /\bdiscard\b|gl_FragDepth/.test(line)),
+      drops(f) > drops(statements(fragmentShader, flags, unset)),
     ].join(),
   }
   return found
