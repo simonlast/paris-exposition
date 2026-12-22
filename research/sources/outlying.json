@@ -76,6 +76,24 @@
    "sculpture/honour-trades-shade.webp"
   ]
  },
+ "A47915S": {
+  "supports": [
+   "86"
+  ],
+  "shows": "The same view a moment apart. It cleans the grain and twigs from the copy of the painting.",
+  "files": [
+   "paintings/yugoslavia.webp"
+  ]
+ },
+ "A47916S": {
+  "supports": [
+   "86"
+  ],
+  "shows": "The carved door, the painted group over it, the lettering and the lamps, square enough to copy.",
+  "files": [
+   "paintings/yugoslavia.webp"
+  ]
+ },
  "A47993": {
   "supports": [
    "128"
@@ -120,5 +138,18 @@
   "files": [
    "paintings/leger-balustre.webp"
   ]
+ },
+ "muo-hribar": {
+  "type": "plan",
+  "title": "Working drawings of the pavilion, MUO-044402/01 to /24",
+  "maker": "Stjepan Hribar",
+  "date": "1925",
+  "archive": "Museum of Arts and Crafts, Zagreb",
+  "link": "https://repozitorij.muo.hr/?pr=i&id=80842",
+  "shows": "Front, sides, sections and the 1:10 drawing of the door, with written sizes.",
+  "supports": [
+   "86"
+  ],
+  "licence": "Link only"
  }
 }

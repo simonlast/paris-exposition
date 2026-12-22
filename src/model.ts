@@ -27,6 +27,7 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, quayLevel } from './albert/quay.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
@@ -459,6 +460,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -153 && x < -142 && z > -106.5 && z < -102.5) {
+    const { x: X, z: Z, bearing } = outer.Yougoslavie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = yougoslavieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   const quay = quayLevel(x, z)

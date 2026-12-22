@@ -6,6 +6,7 @@ import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { ussrHit } from './ussrPlan.ts'
+import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
@@ -26,6 +27,8 @@ export const outer = {
   URSS: { x: -102.4, z: -120.5, bearing: -6 },
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
+  // The pavilion of the Serbs, Croats and Slovenes, beside it.
+  Yougoslavie: { x: -147.69, z: -104.63, bearing: -5.96 },
   // The church of the French village, from the middle of its front on plate IX.
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
@@ -40,6 +43,7 @@ export const outerSize: Partial<Record<keyof typeof outer, number>> = { Bretagne
 export const outerPlots: Record<string, keyof typeof outer> = {
   '71': 'Berry',
   '84': 'URSS',
+  '86': 'Yougoslavie',
   '87': 'Espagne',
   '106': 'Tourisme',
   '110': 'Halte-relais',
@@ -216,6 +220,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
+  if (ref === '86') return yougoslavieHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -542,6 +547,19 @@ export const outerTrees: {
       angle,
       width,
       ...(lift && { lift }),
+    }
+  }),
+  // Before the door of the Yugoslav pavilion: two chestnuts that A47916S shows whole. Plan VII
+  // leaves a gap of two in its row just here.
+  ...slavTrees.map(([u, v], i) => {
+    const { x, z, bearing } = outer.Yougoslavie
+    const a = (bearing * Math.PI) / 180
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      height: [23, 24][i],
+      angle: [2.2, 5.1][i],
+      width: [0.33, 0.33][i],
     }
   }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the

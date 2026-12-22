@@ -428,4 +428,24 @@ export const survey: (Match & { scope: string })[] = [
     shift: 0.2989,
     aspect: 466 / 586,
   },
+  {
+    // Solved from the architect's 1:10 drawing of the door, the pitch of the windows under
+    // the roof and the edges of the wall, to about 4 pixels of 2000.
+    id: 'A47916S',
+    name: 'Door of the Yugoslav pavilion',
+    scope: 'Carved oak door, painting and lamps',
+    preview: true,
+    stop: 0,
+    ref: '86',
+    x: -134.065,
+    y: 1.62,
+    z: -93.323,
+    eye: 2.581,
+    yaw: -61.42,
+    pitch: 6.884,
+    roll: -0.783,
+    fov: 35.28,
+    shift: 0,
+    aspect: 1895 / 1436,
+  },
 ]

@@ -127,6 +127,16 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
 - Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
 
+## The pavilion of the Serbs, Croats and Slovenes (plot 86)
+
+By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
+
+- Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
+- Built by "Map the fair's exact outline", which also takes Greece, Denmark, Turkey, Switzerland and Austria.
+- The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
+- A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
+- Open: the inside, which is on plan VII.
+
 ## Plans from the official report
 
 The report's plans show the walls of every pavilion. They are for measuring and are not published here. On plan VII, turned 180 degrees, one metre is 12.74 pixels and north leans 6.5 degrees. The two north pylons of the bridge tie it to the scene to about 1.5 m.
