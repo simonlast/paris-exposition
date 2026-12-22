@@ -617,7 +617,7 @@ function column(f: Form, y0: number, y1: number) {
     }
   })
   // Carved rings with a bar between them, left paler than the shaft.
-  f.use('oak', 0x77766f)
+  f.use('oak', 0x55544e)
   f.board([0, 1, 0], () => {
     for (let i = 0; i < 8; i++) {
       const [low, high] = [face(i, 0.006), face(i, -0.012)]

@@ -191,6 +191,48 @@ light 1.5 · art 1.5 · planting 2
 2. The sculpture is crude. The bronze at right is a compact, knotted group in the photograph but a thin smooth green figure with a tail in the scene; the wall reliefs and the statue over the door are also simplified, faceless shapes.
 3. The big dark urn in front is the wrong shape. The photograph shows a tall tapering body with fine low relief on a plain block; the scene has a squat round bowl with angular handles, thick figures and a moulded pedestal with swags.
 
+## A73293
+
+**Poland · Painted hall, March to June** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73293.webp" width="300" alt="Photograph A73293"> | <img src="../../critique/pictures/A73293/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73293/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73293/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73293/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 33 | 33 | 39 | 39 |
+
+**hall 29d9e519, blind judge against release 18: 2 of 4 off, new version kept**
+
+layout 2 · shape 1.5 · art 1.5 · materials 2 · light 2 · beauty 1.5
+
+1. The live hall got a 3. A fresh critic with close-ups still gives 2.5 and fails every close-up.
+2. The pillars are too regular, with little wear.
+3. The murals are lit evenly like a print, and a flower band stands beside the near pillar where the plate shows none.
+4. The parquet is clean and crisp; the plate has a worn, mottled floor. The runner is a blank grey strip.
+5. The oak of bench and table is too even and has no soft reflection.
+
+**Next:** Seams and the flower band in the murals, then wear on parquet and runner.
+
+## A45684S
+
+**Poland · Painted hall, July and August** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45684S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45684S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45684S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 36 | 36 | 42 | 41 |
+
+**hall 29d9e519, blind judge against release 18: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
+
+1. The live hall got a 2.5.
+2. The runner is one flat tone with blurred streaks.
+3. Whites in the middle of the mural are clipped.
+4. The right-hand beam is pale raw timber in the sun; the plate has it dark.
+5. The room is brighter than the plate, without its deep shade behind the right pillar.
+
+**Next:** A worn runner, darker beams in the sun, and softer whites in the mural.
+
 ## A46147S
 
 **Sweden · Avenue side and curved entrance** · matters 2 of 5
@@ -360,24 +402,6 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beau
 |---|---|---|---|---|
 | <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/GARVEST-1925/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/GARVEST-1925/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/GARVEST-1925/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 34 | 34 | 35 | 34 |
-
-## A73293
-
-**Poland · Painted hall, March to June** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A73293.webp" width="300" alt="Photograph A73293"> | <img src="../../critique/pictures/A73293/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73293/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73293/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73293/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 33 | 33 | 39 | 39 |
-
-## A45684S
-
-**Poland · Painted hall, July and August** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45684S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45684S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45684S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 36 | 36 | 42 | 41 |
 
 ## A47908
 

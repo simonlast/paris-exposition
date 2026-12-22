@@ -12,7 +12,13 @@ A third fresh critic gave the hall a 2. The carved pillars were one charcoal ton
 - **Parquet redrawn.** Laid flat with the floor at its right height, the two photographs put the pinwheel 0.3 m further out. One pale band runs along the feet of each bench.
 - **Pillar heads recut** from the far pillar in A73293: a skirt of open rings over a slimmer block, with a row of points under the beam.
 - **Bench backs** have grain that fans out from the foot, as if cut from a fork.
-- Both cameras were fitted again on the paintings, pillars and floor together.
+- Both cameras were fitted again on the paintings, pillars and floor together, and stay where a visitor can stand.
+
+## Judged
+
+- Two blind judges, one for each photograph, chose the new hall over the live one on accuracy and beauty: A73293 went from 3 to 2 and A45684S from 2.5 to 2.
+- A fresh critic with close-ups still gave 2.5 and failed every close-up for realism. Slimmer feet and posts, mitred beams and a softer sheen on the pillars came after that verdict.
+- Flicker: at most 0.02% of the picture is restless on the way in.
 
 ## Not done
 
