@@ -104,13 +104,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A47981S",
-   "score": 80,
-   "guess": "x -35.27, z 305.18, eye 0.81, yaw 70.42, pitch -1.43, roll -0.50, fov 32.52, shift 0.235 (0.4% on the tower, 0.6% with basin and urns at their places on the air photograph). A hedge of our Collectionneur garden stands around the camera, and our basin and statue group are misplaced. Open it when both are corrected",
-   "why": "Across the avenue to the wine tower, with the basin and the No. 38 dome",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A46128S",
    "score": 80,
    "guess": "x 287, z -151, yaw -30, looking north-west. Rough: the statue shows through the arches to the left, the pergola steps are on the right, and trees line the walk",
@@ -603,7 +596,8 @@
   },
   {
    "id": "A45505",
-   "why": "near-copy of A47065X"
+   "why": "near-copy of A47065X",
+   "guess": "Solved: x 7.06, z 257.47, eye 2.37, yaw 205.31, pitch -0.78, roll 0.29, fov 36.16, shift 0.074. Being built"
   },
   {
    "id": "A47086S",

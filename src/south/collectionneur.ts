@@ -887,9 +887,9 @@ function forecourt() {
     chair('slat', x, z, a + 180, 0)
   // Three left on the edge of the grass, and low shrubs beside the statue. A47981S.
   for (const [kind, x, z, a] of [
-    ['slat', 4.12, 297.4, 75],
-    ['slat', 4.6, 298, 85],
-    ['iron', 4.85, 298.6, 10],
+    ['slat', 4.06, 297.4, 165],
+    ['slat', 4.49, 297.95, 95],
+    ['iron', 4.63, 298.5, 100],
   ] as const)
     chair(kind, x, z, a, 0.045)
   for (let i = 0; i < 9; i++)
@@ -897,7 +897,7 @@ function forecourt() {
       -1.75 - i * 0.24,
       302.5 - i * 0.12 + 0.2 * Math.sin(i * 2.3),
       0.3,
-      0.44 + 0.12 * Math.sin(i * 1.7 + 1),
+      0.36 + 0.1 * Math.sin(i * 1.7 + 1),
       0.03,
       true,
     )
