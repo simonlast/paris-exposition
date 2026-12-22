@@ -1,5 +1,6 @@
 import { facing as townFacing, level, townFoot, towns } from './backdrop/concordePlan.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
+import { limoges } from './cours/limogesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
@@ -614,6 +615,7 @@ const placed: Site[] = [
   ...belgianFrieze(),
   ...cities(),
   ...riviera(),
+  ...porcelain(),
 ]
 
 // Not good enough from every side yet (critique/round.md), so their places stay
@@ -638,6 +640,21 @@ const resting = new Set([
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
+// Limoges: the two women and the child on its pier, from A45563S.
+function porcelain(): Site[] {
+  const turn = (limoges.turn * Math.PI) / 180
+  const site = (cast: string, name: string, u: number, y: number, v: number, facing: number): Site => ({
+    name: 'Limoges · ' + name,
+    cast: 'limoges-' + cast,
+    stuff: 'limestone',
+    x: limoges.site.x + u * Math.cos(turn) + v * Math.sin(turn),
+    y,
+    z: limoges.site.z - u * Math.sin(turn) + v * Math.cos(turn),
+    facing: limoges.turn + facing,
+    reach: 30,
+  })
+  return [site('women', 'two women and a child', -0.17, 0.52, -0.03, 90)]
+}
 // The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and
 // planted boxes of its fountain from A45539. That plate shows the south side. The
 // west side has another woman, too small to copy, so the one we know is repeated.
