@@ -1222,7 +1222,7 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/fe390850fd85825a96235e6aed06d13a",
   "supports": [
-   "garden-lambert"
+   "garden-lambert-west"
   ]
  },
  "A45548": {
@@ -1236,7 +1236,7 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/701cd22af5ef6bfcfe8de7a0d2df342c",
   "supports": [
-   "garden-lambert"
+   "garden-lambert-west"
   ]
  },
  "A45549S": {
@@ -3834,7 +3834,7 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/00b3741ace85cfa16a0a00aafe03027a",
   "supports": [
-   "garden-lambert"
+   "garden-lambert-west"
   ]
  },
  "A46195S": {
@@ -3848,7 +3848,7 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/0e970ec1bc3c2823da352bc14a6b8f7b",
   "supports": [
-   "garden-lambert"
+   "garden-lambert-west"
   ]
  },
  "A46196": {
@@ -4354,7 +4354,7 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/2b9a420ed7a3ad991a0ae0037a1e27f5",
   "supports": [
-   "garden-lambert"
+   "garden-lambert-west"
   ]
  },
  "A46337S": {
@@ -4368,7 +4368,7 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/bdd1377b0849f70f9bee03b57109de85",
   "supports": [
-   "garden-lambert"
+   "garden-lambert-west"
   ]
  },
  "A46338S": {

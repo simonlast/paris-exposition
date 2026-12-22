@@ -146,12 +146,16 @@ months = dict(zip('janvier février mars avril mai juin juillet août septembre 
     'January February March April May June July August September October November December'.split()))
 english = lambda d: re.sub(r'\w+', lambda m: months.get(m[0], m[0]), d or '').replace('1er', '1')
 records = json.loads(Path('research/raw/kahn/records.json').read_text())
+# The caption is the same for both of Lambert's gardens. The Bourgogne tower
+# and the Louvre pavilion stand behind the western one.
+west = {'A45547', 'A45548', 'A46194S', 'A46195S', 'A46336S', 'A46337S'}
 out, missed = {}, []
 for id in sorted(records):
     r = records[id]
     title = re.sub(r'^L.[Ee]xposition des [Aa]rts [Dd]écoratifs,? *', '', r['title'])
     title = re.sub(r' - A\w+\.jpg$', '', title).strip()
     supports = next((s for pattern, s in rules if re.search(pattern, title)), None)
+    if id in west: supports = ['garden-lambert-west']
     if not supports:
         missed.append((id, title))
         supports = ['*']
