@@ -30,8 +30,27 @@ export const basin = {
 }
 // Depth of the raised floor on either side, where its steps begin.
 export const back = 8.1
-// Square piers with chains between them, in metres from the middle.
-export const piers = { z: 9.2, x: Array.from({ length: 14 }, (_, i) => (i - 6.5) * 2.07) }
+// Square piers with chains between them, in metres from the middle of the
+// garden. A45505 puts their row 8.5 to 8.8 m out and A45519S 8.9 m.
+export const piers = { z: 8.7, x: Array.from({ length: 14 }, (_, i) => (i - 6.5) * 2.07) }
+// The rest of the garden, in metres from its own middle, all from A45505 and
+// A47065X together. `out` and `up` are how far the pools go toward the halls
+// and toward the piers. The west hall stands nearer than the east one.
+export const middle = { x: -0.65, z: 0.37 }
+export const pools = {
+  out: (u: number) => (u > 0 ? 9.3 : 8.5),
+  up: 6.95,
+  // Inner edges beside the walks to the halls and to the piers, and the corner
+  // of the plot that each pool goes round.
+  walk: 2.23,
+  path: 3.35,
+  plot: 5.05,
+  top: 0.655,
+  water: 0.44,
+}
+export const walk = { from: 4.4, inner: 1.6, h: 0.065 }
+export const fountain = { arm: 2.2, bed: 2.14 }
+export const cones = { x: 4.08, z: 4.13, r: 0.61 }
 // Walking height on the raised court: a ramp through the middle of the treads.
 export function terraceHeight(x: number, z: number) {
   const u = Math.abs(x - fit.x) / fit.scale,
@@ -66,17 +85,32 @@ const grown = (list: Solid[]): Solid[] => {
 export const solids: Record<string, Solid[]> = {
   '37a': [
     ...grown(urns.map(({ x, z }) => ({ x, z, w: 2 * garden.plinth, d: 2 * garden.foot }))),
-    // Piers and hedges, open in the middle, then the four beds and the basin.
+    // Piers and what stands between them, then the garden, in metres.
     ...[-1, 1].flatMap((v): Solid[] => [
-      ...[-1, 1].map((u) => ({ x: u * 7.25, z: v * 8.75, w: 13, d: 1 })),
-      ...[-1, 1].flatMap((u) => [
-        { x: u * 7.05, z: v * 4.75, w: 4.4, d: 5.9 },
-        { x: u * 3.9, z: v * 6.4, w: 1.9, d: 2.7 },
-        { x: u * 4.1, z: v * 4.35, w: 0.9, d: 0.9 },
-      ]),
+      ...(v > 0
+        ? [{ x: 0, z: 8.6, w: 27.4, d: 0.9 }]
+        : [
+            // A45505 was taken from between two northern piers, outside the hedge.
+            ...piers.x.map((x) => ({ x, z: -piers.z, w: 0.55, d: 0.55 })),
+            ...[-1, 1].map((u) => ({ x: u * 7.25, z: -8.1, w: 13, d: 0.2 })),
+          ]),
+      ...[-1, 1].flatMap((u): Solid[] => {
+        const at = (x0: number, x1: number, z0: number, z1: number): Solid => ({
+          x: middle.x + (u * (x0 + x1)) / 2,
+          z: middle.z + (v * (z0 + z1)) / 2,
+          w: x1 - x0,
+          d: z1 - z0,
+        })
+        const out = pools.out(u)
+        return [
+          at(pools.plot - 0.1, out, walk.inner, pools.up),
+          at(pools.path - 0.65, pools.plot, pools.plot - 0.1, pools.up),
+          at(walk.from, pools.plot, walk.inner, pools.walk),
+          { x: middle.x + u * cones.x, z: middle.z + v * cones.z, r: cones.r },
+        ]
+      }),
     ]),
-    { x: 0, z: piers.z - 0.5, w: 1.5, d: 0.9 },
-    { x: 0, z: 0, r: 2 },
+    { x: middle.x, z: middle.z, r: fountain.arm },
   ],
   '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),
   '18': [

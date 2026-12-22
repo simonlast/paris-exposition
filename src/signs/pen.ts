@@ -54,6 +54,25 @@ export function line(points: Pt[], width: number): Form {
   }
   return [[...right, ...left.reverse()]]
 }
+// A curve through its points, with `steps` pieces between two of them.
+export function smooth(knots: Pt[], steps: number): Pt[] {
+  const at = (i: number) => knots[Math.min(knots.length - 1, Math.max(0, i))]
+  const out: Pt[] = []
+  for (let i = 0; i < knots.length - 1; i++)
+    for (let j = 0; j < steps; j++) {
+      const t = j / steps,
+        [p, q, r, s] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
+      const go = (k: 0 | 1) =>
+        q[k] +
+        0.5 *
+          t *
+          (r[k] -
+            p[k] +
+            t * (2 * p[k] - 5 * q[k] + 4 * r[k] - s[k] + t * (3 * (q[k] - r[k]) + s[k] - p[k])))
+      out.push([go(0), go(1)])
+    }
+  return [...out, knots[knots.length - 1]]
+}
 export const shift = (forms: Form[], dx: number, dy: number, sx = 1, sy = sx): Form[] =>
   forms.map((f) => f.map((c) => c.map(([x, y]): Pt => [x * sx + dx, y * sy + dy])))
 export function extent(forms: Form[]) {

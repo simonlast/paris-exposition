@@ -30,6 +30,9 @@ of the east parapet runs from (-160.1, -200.2) to (-161.1, -214.3). A-144.25 of 
   metre paving. The camera stood at (0.45, 2.53, -1.19) in the pavilion's frame, looking 99 degrees.
 - The same picture shows the back of the Halte-relais: 0.7 m of bare wall beside the lattice, three-light windows with
   their sills at 5.4 m, a dark string at 3.2 m, and tables in the shade of the overhang. The rest of that side is repeated.
+- Documented by the photograph of the living room from its south-west corner: the cases on legs, open niche, two leather
+  chairs, globe, model aeroplane, tube lamps, three pipes and their barrier. The camera stood at (8.25, 1.33 above the
+  floor, -4.24), looking 36 degrees east of north, 45 degrees high. The globe lamp and gallery come from a second view.
 - Colours: Le Corbusier's caption in the Almanach d'un Esprit Nouveau. The lettered field follows Bologna, its shading
   the photographs of 1925.
 - Inferred: heights of the trees, the shrubs beyond those in the pictures, and the wall behind the old tree's crown.
@@ -45,4 +48,9 @@ from the plates. The position across the Quai d'Orsay (x 107, z 79.5, turned 6.5
 - Inferred: the inner side, which repeats the outer one with bare linen behind the picture, the depth of the piers, the
   pattern at the foot of the grille and the length of the fences.
 - One leaf of the north gate stands open so that a visitor can pass. Plate II-49 shows a cart there.
-- Missing: the kerb, horse cart, stop signs and notice boards by the booths to the north.
+- Documented and built since: the raised pavement of the booths with its rounded nose, 6 m from the middle of the road, the
+  low stones before the gate, braced plank gates, two white stop posts to the south and one on a pedestal to the north, and
+  the feet of eight trees. Depths come from the ground under each foot and are good to about 2 m.
+- The cart at the north kerb: one red-brown wheel of 0.73 m and a pale shaft are in A45693S. Its body and crates are inferred.
+  The horse is left out.
+- Missing: the dark notice boards inside the grille on plate II-49 and the lettering of the stop posts, which is not readable.

@@ -1,13 +1,13 @@
 // Buildings of the Cours Albert Ier, traced from plates IX and XI of the
 // official plans. Each plate has its own frame in metres: x runs east and z
 // south to the river, almost along the site's own axes. The outlines are good
-// to about 0.2 m. The frames are tied to our older plots, see
-// docs/places/cours-albert.md, so the whole bank may move by a few metres.
+// to about 0.2 m. The frames are tied to the river wall and the bridges on the
+// survey photographs of the IGN, to about a metre. See docs/places/positions.md.
 // Plain data, no three.js.
 export type Point = readonly [x: number, z: number]
 export const frames = {
-  IX: { x: -389.9, z: -67.4, bearing: -5.54 },
-  XI: { x: -645.5, z: -28.4, bearing: -4.06 },
+  IX: { x: -389.9, z: -63.4, bearing: -5.54 },
+  XI: { x: -645, z: -22.35, bearing: -6.05 },
 } as const
 export type Plate = keyof typeof frames
 export interface Plot {

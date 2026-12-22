@@ -18,8 +18,8 @@ Object.assign(poses, {
 })
 // The photographer's back is against a wall here. It shows if backs are drawn.
 // The door takes a moment to open, and the frieze to arrive.
-poses.italy = [-29.7242, -132.2538, 1.6, -137.4, -20, 14]
-const chosen = (process.argv[2] ?? 'garden,gant,avenue,above,morocco,italy').split(',')
+poses.italy = [-29.0242, -128.3538, 1.6, -137.4, -20, 14]
+const chosen = (process.argv[2] ?? 'garden,gant,avenue,above,italy,morocco').split(',')
 const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
   ...(existsSync(local) ? { executablePath: local } : {}),
