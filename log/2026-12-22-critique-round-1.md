@@ -270,3 +270,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46334S, the great urns towards the wine tower      | release 20            | release 11      | new, narrowly | new            | kept, still 3: the wine tower is not in the view                      |
 | A46211S, Roubaix-Tourcoing                          | release 20            | first critique  |               |                | 3: pale smooth brick, printed carving, tunnel door                    |
 | A46200, Roubaix-Tourcoing and Nancy                 | release 20            | first critique  |               |                | 3: Nancy stands across the sign, no chairs, no leafy column           |
+| A46213S, Nancy et l'Est                             | release 20            | first critique  |               |                | 2.5: a lamp post across the view, mirrored carving, black portal      |

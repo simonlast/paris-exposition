@@ -1975,6 +1975,35 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
 
+## A46213S
+
+**Nancy · Avenue front** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 58 |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. A large lamp post stands in the bed across the wing and the wine tower; the plate has none there
+2. Inside of the portal is a flat black void; the plate shows a door, a notice, wall ribs and light through an opening
+3. Carved panel is mirrored about its middle and makes blob faces, with a cut line in the border and the plate's black speck printed on it
+4. Discs round the dome are blank; the plate has relief in each
+5. Beds are small scarlet dots with a yellow block behind a tall loose border; the plate heaps coral heads and pale leaves over a low clipped one, with a blue drift and hoops
+6. Road is smeared beige; the plate has branching cracks and patched seams. Kerb blocks are identical
+7. A black hole opens in the ground at the front corner of the bed
+8. Glazing of the low wing is a blurred brown pattern; the plate has crisp leaded design
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Portal and ironworkers | fail | fail | black void |
+| Carved panel | fail | fail | mirrored print |
+
+**Next:** A large lamp post stands in the bed across the wing and the wine tower; the plate has none there
+
 ## A47122S
 
 **Cour des Métiers · Gilt reliefs** · matters 3 of 5
@@ -2402,15 +2431,6 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 |---|---|---|
 | <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 52 | 52 |
-
-## A46213S
-
-**Nancy · Avenue front** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 58 |
 
 ## A47127S
 

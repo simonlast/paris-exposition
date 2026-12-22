@@ -12929,9 +12929,49 @@
  "A46213S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "A large lamp post stands in the bed across the wing and the wine tower; the plate has none there",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "A large lamp post stands in the bed across the wing and the wine tower; the plate has none there",
+     "Inside of the portal is a flat black void; the plate shows a door, a notice, wall ribs and light through an opening",
+     "Carved panel is mirrored about its middle and makes blob faces, with a cut line in the border and the plate's black speck printed on it",
+     "Discs round the dome are blank; the plate has relief in each",
+     "Beds are small scarlet dots with a yellow block behind a tall loose border; the plate heaps coral heads and pale leaves over a low clipped one, with a blue drift and hoops",
+     "Road is smeared beige; the plate has branching cracks and patched seams. Kerb blocks are identical",
+     "A black hole opens in the ground at the front corner of the bed",
+     "Glazing of the low wing is a blurred brown pattern; the plate has crisp leaded design"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Portal and ironworkers",
+      "real": false,
+      "true": false,
+      "worst": "black void"
+     },
+     {
+      "name": "Carved panel",
+      "real": false,
+      "true": false,
+      "worst": "mirrored print"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
