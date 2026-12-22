@@ -14,6 +14,7 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 ## Traps
 
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
+- No two surfaces of the Polish lantern may share a plane: the glass lets both show and they flicker.
 
 ## Open
 

@@ -81,7 +81,7 @@ function leading() {
         v = (j + 0.5) / size
       const d = (t: number) => Math.abs((((t % 1) + 1) % 1) - 0.5) * 2
       const bar = Math.max(d(u + v), d(u - v))
-      const lead = Math.min(1, Math.max(0, (bar - 0.76) / 0.06))
+      const lead = Math.min(1, Math.max(0, (bar - 0.8) / 0.06))
       const k = 4 * (j * size + i)
       data[k] = data[k + 1] = 255
       data[k + 2] = 255 * lead
@@ -277,7 +277,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
-    forceSinglePass: true,
+    // The far facets first, then the near ones, or the far side would be
+    // painted over the bright facets in front.
+    forceSinglePass: false,
   })
   lattice.onBeforeCompile = leadedGlass
   glass.onBeforeCompile = windowGlass

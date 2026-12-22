@@ -140,45 +140,53 @@ function casement(f: Form, x: number, y: number, w: number, h: number, z: number
 }
 
 // Stylised iron ears of corn. Broad curled leaves on four crossed sheets.
-export function finial(f: Form, x: number, y: number, z: number, h: number) {
+const stem = [
+  [0, 0.012],
+  [0.1, 0.02],
+  [0.35, 0.04],
+  [0.58, 0.036],
+  [0.66, 0.062],
+  [0.76, 0.074],
+  [0.81, 0.05],
+]
+export function finial(f: Form, x: number, y: number, z: number, h: number, ball = false) {
   f.use('metal', iron)
-  f.tube(
-    [
-      [x, y, z],
-      [x, y + h, z],
-    ],
-    (t) => h * (0.035 - 0.022 * t),
-    5,
-  )
   f.lathe(
     x,
     z,
     [
-      [y + h * 0.93, 0],
-      [y + h * 0.955, h * 0.033],
-      [y + h, h * 0.02],
-      [y + h * 1.03, 0],
-    ],
-    6,
+      ...stem,
+      // The spire alone carries a ball.
+      ...(ball
+        ? [
+            [0.83, 0.012],
+            [0.94, 0.01],
+            [0.95, 0.026],
+            [0.98, 0.03],
+            [1, 0],
+          ]
+        : [[0.9, 0]]),
+    ].map(([up, r]) => [y + h * up, h * r]),
+    7,
   )
-  // Three curled ranks open towards the foot, then a tight ear at the tip.
+  // Three ranks of leaves rise from the stem, broadest in the middle, and curl
+  // over at the tip. A45677 shows them against the sky.
   for (const [j, [at, reach, count]] of [
-    [0.1, 0.25, 6],
-    [0.3, 0.215, 6],
-    [0.5, 0.17, 6],
-    [0.68, 0.125, 5],
-    [0.82, 0.08, 4],
+    [0.06, 0.17, 6],
+    [0.25, 0.215, 6],
+    [0.45, 0.185, 6],
   ].entries())
     for (let k = 0; k < count; k++)
       f.at(x, y + h * at, z, (k * 360) / count + j * 30, () => {
         const r = h * reach
         const spine = [
-          [0, 0, 0.3],
-          [0.3, 0.1, 0.34],
-          [0.62, 0.3, 0.3],
-          [0.84, 0.62, 0.2],
-          [0.98, 0.72, 0.13],
-          [1.06, 0.56, 0.05],
+          [0, 0, 0.36],
+          [0.3, 0.26, 0.4],
+          [0.58, 0.6, 0.34],
+          [0.8, 0.92, 0.28],
+          [0.98, 0.98, 0.24],
+          [1.08, 0.8, 0.2],
+          [1, 0.66, 0.06],
         ]
         const edge = (side: number) =>
           spine.map(([u, v, w], i) => {
@@ -335,43 +343,47 @@ function tower(f: Form) {
           [post(0, t.foot), post(0, t.eave)],
           [post(1, t.foot), post(1, t.eave)],
         ]
-        // Lozenges about 22 by 40 cm, counted on A45411S.
-        const cell = 0.225
-        const pane = (p: XYZ, q: XYZ, r: XYZ, tone: number) => {
-          f.use('lattice', tone)
+        // Lozenges about 10 by 23 cm: some seventeen cross the broad diamond of
+        // the middle storey on A45411S.
+        const cell = 0.105
+        // Each bay starts its lozenges elsewhere, so that the near and far sides
+        // do not weave a regular pattern.
+        const slip = f.random()
+        // Corners of a facet of glass, each with its place among the iron ribs.
+        // The ribs are narrower than a pixel from the ground, so the glass draws
+        // them. They run on through the diamond, parallel to its upper sides.
+        const pane = (...at: [XYZ, XYZ][]) => {
+          f.use('lattice', 0xffffff)
           const u = (s: XYZ) => Math.hypot(s[0] - ends[0][0][0], s[2] - ends[0][0][2]) / cell
-          const uv = [p, q, r].flatMap((s) => [u(s), s[1] / (cell * 1.8)])
-          f.tri(p, q, r, undefined, uv)
+          const [c0, c1, c2] = at.map(([s]) => s)
+          const uv = [c0, c1, c2].flatMap((s) => [u(s) + slip, (s[1] - t.foot) / (cell * 2.2)])
+          f.tri(
+            c0,
+            c1,
+            c2,
+            undefined,
+            uv,
+            at.map(([, tint]) => tint),
+          )
         }
-        pane(ends[0][0], v, ends[0][1], 0x555c5a)
-        pane(ends[1][0], ends[1][1], v, 0x555c5a)
-        pane(ends[0][0], ends[1][0], v, 0xaab3ab)
-        if (i) pane(ends[0][0], foot, ends[1][0], 0xaab3ab)
-        // Main bars, then a second pair crossing the broad lower diamond.
+        const [[p, pTop], [q, qTop]] = ends
+        pane([p, [0, 1, 0]], [v, [1, 1, 0]], [pTop, [0.5, 1, 0.5]])
+        pane([qTop, [0.5, 1, 0.5]], [v, [1, 1, 0]], [q, [0, 1, 0]])
+        pane([q, [0, 1, 1]], [v, [0, 1, 0]], [p, [1, 1, 0]])
+        if (i) {
+          const mid: XYZ = [(p[0] + q[0]) / 2, p[1], (p[2] + q[2]) / 2]
+          const low = 0.5 * (1 + (t.foot - t.low) / (t.eave - t.foot))
+          pane([p, [1, 0, 0]], [foot, [low, 0, low]], [mid, [0.5, 1, 0.5]])
+          pane([mid, [0.5, 1, 0.5]], [foot, [low, 0, low]], [q, [0, 0, 1]])
+        }
+        // Main bars between the facets. The glass draws those along the zinc.
         f.use('metal', iron)
         const w = 0.062 - 0.012 * i
         for (const [p, q] of ends) {
           f.bar(p, v, w)
           f.bar(v, q, w * 0.9)
-          if (i) f.bar(p, foot, w)
         }
-        const mix = (p: XYZ, q: XYZ, s: number): XYZ => [
-          p[0] + (q[0] - p[0]) * s,
-          p[1] + (q[1] - p[1]) * s,
-          p[2] + (q[2] - p[2]) * s,
-        ]
-        // Bars parallel to both sides of a facet, from points along its base.
-        const ribs = (p: XYZ, q: XYZ, tip: XYZ, thick: number) => {
-          for (const s of [0.333, 0.667]) {
-            f.bar(mix(p, q, s), mix(tip, q, s), thick)
-            f.bar(mix(q, p, s), mix(tip, p, s), thick)
-          }
-        }
-        ribs(ends[0][0], ends[1][0], v, w * 0.55)
-        if (i) ribs(ends[0][0], ends[1][0], foot, w * 0.55)
-        ribs(ends[0][0], ends[0][1], v, w * 0.45)
-        ribs(ends[1][0], ends[1][1], v, w * 0.45)
-        f.use('metal', 0x59615c)
+        f.use('metal', 0x9aa09a)
         f.tube(ends[0].slice() as XYZ[], 0.062 - 0.01 * i, 6)
         // Zinc fall from each valley to the storey above.
         const apex = circle(above.r, a, above.foot)
@@ -380,7 +392,10 @@ function tower(f: Form) {
         f.tri(ends[0][1], v, apex)
         f.use('zinc', leaded, 0.95 + 0.1 * f.random())
         f.tri(v, ends[1][1], next)
-        f.tri(v, next, apex)
+        // Between two falls the glass of the next storey comes down to the
+        // valley. Only the spire has no glass there. Zinc in the same plane
+        // would flicker through it.
+        if (i === tiers.length - 1) f.tri(v, next, apex)
         f.use('metal', 0x424b47)
         f.bar(ends[0][1], v, 0.075, 0.055)
         f.bar(v, ends[1][1], 0.075, 0.055)
@@ -395,7 +410,7 @@ function tower(f: Form) {
       f.use('zinc', leaded, k % 2 ? 0.92 : 1.06)
       f.tri(p, q, [0, 23.56, 0])
     }
-    finial(f, 0, 23.36, 0, 1.85)
+    finial(f, 0, 23.36, 0, 1.85, true)
   })
 }
 

@@ -1,5 +1,6 @@
-// node tests/flicker.mjs [folder] • does the picture hold still on the way up?
-// Draws three frames a hair apart at each height. A steady scene changes evenly
+// node tests/flicker.mjs [folder] • does the picture hold still on the way up,
+// and on foot towards fine glazing?
+// Draws three frames a hair apart at each place. A steady scene changes evenly
 // from one to the next. Surfaces that fight for the same depth, or parts that
 // switch, change and change back, which shows as a large second difference.
 import assert from 'node:assert/strict'
@@ -30,12 +31,11 @@ try {
   await page.goto(server.resolvedUrls.local[0] + 'flicker.html')
   await page.evaluate(async () => {
     const { world } = await import('/src/world.ts')
-    const { climb, tilt } = await import('/src/flight.ts')
+    const { tilt } = await import('/src/flight.ts')
     const canvas = document.getElementById('view')
     const draw = await world(canvas)
     const gl = canvas.getContext('webgl2')
-    const grab = (start, y) => {
-      const v = { ...start, y, pitch: tilt(y) }
+    const grab = (v) => {
       draw(v, 0)
       const w = canvas.width,
         h = canvas.height,
@@ -46,17 +46,39 @@ try {
         grey[i] = 0.21 * data[4 * i] + 0.72 * data[4 * i + 1] + 0.07 * data[4 * i + 2]
       return grey
     }
-    window.probe = (start, y, step) => {
-      grab(start, y - step)
-      const [a, b, c] = [y - step, y, y + step].map((h) => grab(start, h))
+    window.climb = (start, y, step) =>
+      probe((k) => ({ ...start, y: y + k * step, pitch: tilt(y + k * step) }))
+    // On foot, from `far` metres off, looking at a point and closing in on it.
+    window.approach = ({ x, y, z, bearing, wide, tall }, far) => {
+      // Only the object counts. The trees around it have edges of their own.
+      const metre = canvas.height / 2 / Math.tan((55 * Math.PI) / 360) / Math.hypot(far, y - 1.7)
+      const inside = (px, py) => Math.abs(px) < (wide / 2) * metre && Math.abs(py) < (tall / 2) * metre
+      return probe((k) => {
+        const d = far * (1 + k * 0.0005),
+          a = (bearing * Math.PI) / 180
+        return {
+          x: x + Math.sin(a) * d,
+          y: 1.7,
+          z: z - Math.cos(a) * d,
+          yaw: bearing + 180,
+          pitch: (Math.atan2(y - 1.7, far) * 180) / Math.PI,
+        }
+      }, inside)
+    }
+    const probe = (view, inside = () => true) => {
+      grab(view(-1))
+      const [a, b, c] = [-1, 0, 1].map((k) => grab(view(k)))
       let sum = 0,
-        jumps = 0
+        jumps = 0,
+        count = 0
       // The frame, darkened, with every restless pixel in red.
       const { width: w, height: h } = canvas
       const picture = new ImageData(w, h)
       for (let i = 0; i < a.length; i++) {
-        const d = Math.abs(a[i] - 2 * b[i] + c[i])
+        const counts = inside((i % w) - w / 2, Math.floor(i / w) - h / 2)
+        const d = counts ? Math.abs(a[i] - 2 * b[i] + c[i]) : 0
         sum += d
+        if (counts) count++
         const k = 4 * ((h - 1 - Math.floor(i / w)) * w + (i % w))
         picture.data.fill(b[i] * 0.6, k, k + 3)
         picture.data[k + 3] = 255
@@ -72,8 +94,8 @@ try {
       copy.height = h
       copy.getContext('2d').drawImage(plain, 0, 0)
       return {
-        mean: sum / a.length,
-        jumps: (100 * jumps) / a.length,
+        mean: sum / count,
+        jumps: (100 * jumps) / count,
         picture: copy.toDataURL('image/png'),
       }
     }
@@ -87,16 +109,35 @@ try {
     for (const y of [6, 16, 30, 60, 90, 130, 200, 300, 430, 600]) {
       // About a tenth of a pixel of movement near the middle of the view.
       const { picture, ...row } = await page.evaluate(
-        ([s, y, d]) => window.probe(s, y, d),
+        ([s, y, d]) => window.climb(s, y, d),
         [start, y, y * 0.0004],
       )
       writeFileSync(`${out}/${name}-${y}.png`, Buffer.from(picture.split(',')[1], 'base64'))
       rows.push({ name, y, ...row })
       console.log(name, y, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
     }
+  // Leaded glass, iron ribs and zinc of the Polish lantern, from either side.
+  const lantern = { x: 201.9, y: 14, z: -121.5, wide: 8.4, tall: 13 }
+  for (const [name, bearing, distances] of [
+    ['poland-east', 75, [20, 32, 39]],
+    ['poland-west', -95, [18, 25, 31]],
+  ])
+    for (const far of distances) {
+      const { picture, ...row } = await page.evaluate(
+        ([p, d]) => window.approach(p, d),
+        [{ ...lantern, bearing }, far],
+      )
+      writeFileSync(`${out}/${name}-${far}.png`, Buffer.from(picture.split(',')[1], 'base64'))
+      rows.push({ name, y: far, ...row })
+      console.log(name, far, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+    }
   writeFileSync(out + '/report.json', JSON.stringify(rows, null, 1))
   if (process.argv[2]) process.exit(0)
-  for (const r of rows) assert.ok(r.jumps < 0.8, `${r.name} at ${r.y} m flickers over ${r.jumps}%`)
+  // The lantern fills its own box with fine edges, so it may move a little more.
+  for (const r of rows) {
+    const most = r.name.startsWith('poland') ? 1.65 : 0.8
+    assert.ok(r.jumps < most, `${r.name} at ${r.y} m flickers over ${r.jumps}%`)
+  }
 } finally {
   await browser.close()
   await server.close()
