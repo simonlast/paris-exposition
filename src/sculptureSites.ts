@@ -329,7 +329,7 @@ const SIDE: [string, number, number, number?][] = [
   ['mantle', 2.08, 0.32, 1.08],
   ['walkers', 4.6, 0.32, 1.06],
   ['mantle', 5.85, 0.32, 1.06],
-  ['beckoning', 7.4, 0.32],
+  ['greeting', 7.4, 0.32],
   ['old-woman', 9.4, 0.32],
   ['mother', 12.15, 0.32],
   ['old-woman', 1.5, -0.7, 0.45],
@@ -602,6 +602,7 @@ const resting = new Set([
   'club-elements',
   'court-garland',
   'petit-venus',
+  'concorde-bordeaux',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
