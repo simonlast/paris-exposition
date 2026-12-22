@@ -1,6 +1,6 @@
 """Cloths of the British gallery for public/paintings/britain-cloth.webp.
 
-    python3 tools/britain_cloth.py <A47908.jpg, 1520 by 2048 pixels>
+    python3 tools/britain_cloth.py <A47908.jpg, 1520 by 2048 pixels, beside A45702S.jpg>
 
 The damask and the two flowered cloths are the plate itself: repeats laid over
 each other, or pleats evened out. Nothing is redrawn in them. The cotton of the
@@ -146,10 +146,28 @@ def flowered(left, top, right, bottom, gain):
     return np.clip((part + 0.6 * (part - soft)) * gain, 0, 255)
 
 
-blank = np.full((H, W, 3), 128, np.float32)
+def medallion():
+    # Not a cloth: the painted octagon over the doors of L'Art en Alsace (A45702S), seen
+    # aslant and in deep shade. Set upright and opened up, with nothing drawn in.
+    other = cv2.imread(sys.argv[1].replace("A47908", "A45702S")).astype(np.float32)
+    seen = np.array([[540, 100], [730, 350], [720, 830], [530, 1230], [255, 1320], [100, 1080], [110, 620], [270, 220]])
+    seen = seen / 8 + (920, 585)
+    ring = np.radians(22.5 + 45 * np.array([1, 0, 7, 6, 5, 4, 3, 2]))
+    flat = np.stack([W / 2 * (1 + np.cos(ring)), H / 2 * (1 - np.sin(ring))], axis=1)
+    turn, _ = cv2.findHomography(np.float32(seen), np.float32(flat))
+    out = cv2.warpPerspective(other, turn, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    # The colour of single starch grains is noise: keep the light, and only broad hues.
+    light = cv2.GaussianBlur(out.mean(axis=2), (0, 0), 1.6)
+    light = cv2.bilateralFilter(light, 13, 12, 7)
+    hue = cv2.GaussianBlur(out, (0, 0), 16)
+    hue /= hue.mean(axis=2, keepdims=True)
+    light += 0.8 * (light - cv2.GaussianBlur(light, (0, 0), 24))
+    return np.clip(((light - 30) * 1.5 + 34)[..., None] * hue, 0, 255)
+
+
 rows = [
     [drawn(tent) * thread(1, 0.05), damask(), flowered(427, 1155, 493, 1590, 1.25), drawn(ovals) * thread(2, 0.06)],
-    [flowered(714, 1212, 772, 1418, 1.2), drawn(check) * thread(3, 0.07), drawn(stripes) * thread(4, 0.07), blank],
+    [flowered(714, 1212, 772, 1418, 1.2), drawn(check) * thread(3, 0.07), drawn(stripes) * thread(4, 0.07), medallion()],
 ]
 atlas = np.concatenate([np.concatenate(r, axis=1) for r in rows], axis=0)
 out = Path(__file__).parent.parent / "public/paintings/britain-cloth.webp"
