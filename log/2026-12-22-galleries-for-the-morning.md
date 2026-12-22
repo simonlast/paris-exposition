@@ -12,6 +12,9 @@
 - West posts: long clouds from A45489 with fine slanting veins. Their exact course is lost in the grain, so it is drawn at random.
 - Dutch front: hood of ten swelling slabs, rain streaks, shallow carving on the gate, a planted trough above the court. The camera of A47175S now shows the tower's planted balcony.
 - A46163S was fitted again after the gallery moved, from posts, door, panels and hall corner. It went from 3 to 50. The near fence and hedge of the court now run on to the porch.
+- The first eastern court has its end: a plain gable with door and niches, white fences, a passage of domed piers and a planted trough, as A45557S shows through the gallery.
+- The west clay relief joins two plates: the cuts from A46154 in hard sun, the bodies from A47175S in soft light. Before, only the cuts could be read.
+- After the blind judging: white balls along both eaves (they had been made dark by mistake), roses along the whole western edge, a seat cast in blocks, half the brown taken out of the onyx panels, and no strip of sky between beam and ceiling.
 
 ## Did not work
 - Carving the two terracottas by hand as a height map looked childlike and was dropped. The lifted picture stays, calmer and darker, until the statues thread has them.
@@ -21,6 +24,6 @@
 - In A46163S the Dutch front would fit better 5% wider. A47175S and A46154 do not ask for it.
 - `tests/workshop.test.mjs` takes 122 s in a cloud container and its limit is 120 s.
 - Low tier of the concrete trees and their far sides are inferred.
-- A45557S shows a niche with a figure and pale domes through the gallery's court.
+- The niche figure in the first eastern court of A45557S is only a few grains wide, so it is left out.
 - The gallery's shade is lighter than in A45557S.
 - The flag mast of A45557S is set over pavilion 18 by one line of sight. Its true foot is not known.

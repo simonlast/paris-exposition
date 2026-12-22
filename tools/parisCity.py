@@ -293,6 +293,8 @@ QUAY_ROWS = [LineString([(383, -118.5), (401, -114.3), (456, -91)]), LineString(
 # Their lawns are of today.
 GRAVEL = unary_union([slant(-845, -240, 50, 118), slant(-705, -285, -130, -110), slant(130, 420, 50, 110),
                       slant(-1000, -690, -116, -40)])
+# The crossing with the avenue Victor-Emmanuel III, open road in plan IX.
+CROSSING = Polygon([(-311, -116), (-262, -121), (-258, -90), (-311, -90)]).difference(LineString([(-330, -108), (-314, -109.5)]).buffer(4.2))
 PLACE = SQUARE.buffer(-1.5, join_style='mitre').buffer(1.5).difference(unary_union(ISLANDS))
 
 # Woods the present survey no longer holds, clear of the pavilions among them.
@@ -320,7 +322,7 @@ def main():
         line = transform(shape(f['geometry']), local, include_z=False)
         lanes.append((line, q['largeur_de_chaussee'] or 6))
         ways.append(line.buffer(max(3.5, 0.62 * (q['largeur_de_chaussee'] or 6))))
-    roads = unary_union([unary_union(ways).difference(FORECOURT).difference(CLEARED), PLACE])
+    roads = unary_union([unary_union(ways).difference(FORECOURT).difference(CLEARED), PLACE, CROSSING])
     kerbstones(roads)
     if '--kerbs' in sys.argv:
         return

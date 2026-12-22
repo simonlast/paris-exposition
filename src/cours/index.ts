@@ -20,9 +20,17 @@ import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
+import { dutchPavilion } from './netherlands.ts'
+import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
+import { dutchHall, dutchWindows } from './netherlandsHall.ts'
+import { holland } from './netherlandsPlan.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
+import { transformer } from '../outer/transformer.ts'
+import { ussr } from '../outer/ussr.ts'
+import { quayParapet } from '../albert/quayParapet.ts'
+import { cardeHouse } from '../albert/carde.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
 import { bretonHouse } from '../outer/bretagne.ts'
@@ -91,6 +99,7 @@ export function coursFrames() {
   // as a north front is in the middle of the day.
   const mo = find('64')
   const cz = find('68')
+  const nl = find('67')
   // The Belgian tower closes the view in A46150S. Sliding the fitted house
   // along that sight line until the tower lines up puts it here.
   const house = new T.Matrix4().makeRotationY(5.71 * rad).setPosition(japanSite.x, 0, japanSite.z)
@@ -100,6 +109,7 @@ export function coursFrames() {
     czech: site(cz, czechSite.prow, 0, -90),
     japan: house,
     poland,
+    netherlands: site(nl, nl.w / 2 - holland.east, 0, 90),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -125,6 +135,8 @@ export const coursForms = {
   Sweden: () => swedenPavilion(new Form(65)),
   'Concorde gate': () => concordeGate(),
   Czechoslovakia: () => czechPavilion(),
+  Netherlands: () => dutchPavilion(),
+  'Netherlands inside': () => dutchHall(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -165,6 +177,11 @@ export const coursForms = {
   "L'Art en Alsace": () => artAlsace(),
   Bretagne: () => bretonHouse(),
   Berry: () => berryFarm(),
+  URSS: () => ussr(),
+  Transformer: () => transformer(),
+  'Lower quay': () => quayParapet('IX'),
+  'Low quay by the souks': () => quayParapet('XI'),
+  'Maison Carde': () => cardeHouse(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -223,6 +240,11 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Sweden', frames.sweden, true)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
+  add('Netherlands', frames.netherlands, true)
+  add('Netherlands inside', frames.netherlands)
+  within(frames.netherlands, dutchWindows)
+  within(frames.netherlands, dutchGarden)
+  within(frames.netherlands, dutchLawn)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco, true)
   add('Monaco garden', frames.monaco, true)
@@ -250,6 +272,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Maghreb green', maghrebFrame())
   add('Souks', maghrebFrame())
   add('Maison isotherme', maghrebFrame())
+  add('Low quay by the souks', maghrebFrame())
   within(maghrebFrame(), insulatedBeds)
   within(maghrebFrame(), maghrebTiles)
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
@@ -300,6 +323,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       .premultiply(frames.sweden),
   )
   scene.add(water)
+  for (const s of [-1, 1]) {
+    const { x0, x1, z0, z1, water: level } = holland.pool
+    const still = stillWater(x1 - x0, z1 - z0, { reach: 22 })
+    still.applyMatrix4(
+      new T.Matrix4()
+        .makeTranslation((s * (x0 + x1)) / 2, holland.lift + level, (z0 + z1) / 2)
+        .premultiply(frames.netherlands),
+    )
+    scene.add(still)
+  }
   const { x0, x1, z0, z1, notch, y } = monacoPool
   const basin = stillWater(x1 - x0, z1 - z0, { corner: notch, reach: 16 })
   basin.applyMatrix4(

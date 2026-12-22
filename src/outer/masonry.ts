@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { Color, Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 
 // Rough stones for the corners and feet of the regional houses.
@@ -53,4 +53,43 @@ export function rubble(
     const q = ring[(i + 1) % ring.length]
     f.quad([p[0], p[1], -back], [q[0], q[1], -back], q, p)
   })
+}
+// A smooth wall whose colour changes from place to place: rain runs, damp and patches. The
+// front lies on z of the current frame. `tone` gives the share of light left at a point.
+export function weathered(
+  f: Form,
+  [l, b, r, t]: readonly number[],
+  z: number,
+  colour: number,
+  holes: readonly (readonly number[])[],
+  tone: (x: number, y: number) => number,
+  cell = 0.16,
+) {
+  const lines = (from: number, to: number, stops: number[]) => {
+    const all = [from, ...stops.filter((s) => s > from && s < to), to].sort((p, q) => p - q)
+    return all.slice(1).flatMap((q, i) => {
+      const p = all[i],
+        n = Math.max(1, Math.round((q - p) / cell))
+      return Array.from({ length: n }, (_, k) => p + ((q - p) * (k + 1)) / n)
+    })
+  }
+  const xs = [l, ...lines(l, r, holes.flatMap((h) => [h[0], h[2]]))],
+    ys = [b, ...lines(b, t, holes.flatMap((h) => [h[1], h[3]]))]
+  const base = new Color(colour)
+  const shade = xs.map((x) =>
+    ys.map((y): XYZ => {
+      const k = tone(x, y)
+      // Dirt takes a little more of the blue than of the red.
+      return [base.r * k ** 0.92, base.g * k, base.b * k ** 1.1]
+    }),
+  )
+  for (let i = 1; i < xs.length; i++)
+    for (let j = 1; j < ys.length; j++) {
+      const [x, y] = [(xs[i] + xs[i - 1]) / 2, (ys[j] + ys[j - 1]) / 2]
+      if (holes.some((h) => x > h[0] && x < h[2] && y > h[1] && y < h[3])) continue
+      const at = (p: number, q: number): XYZ => [xs[p], ys[q], z]
+      const c = [[i - 1, j - 1], [i, j - 1], [i, j], [i - 1, j]] as const
+      for (const [p, q, s] of [[0, 1, 2], [0, 2, 3]])
+        f.tri(at(...c[p]), at(...c[q]), at(...c[s]), undefined, undefined, [p, q, s].map((n) => shade[c[n][0]][c[n][1]]))
+    }
 }

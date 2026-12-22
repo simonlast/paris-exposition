@@ -108,6 +108,16 @@
           "crisp": 0.92,
           "result": "best",
           "why": "All 21 pots stand where the plate has them, with their own outline, facets and pattern, in a rumpled cloth."
+        },
+        {
+          "n": 3,
+          "date": "2026-12-22",
+          "method": "Curtain to the frame under a higher ceiling, one row of rods behind the pots, shared mirror glass in window and door",
+          "shape": 0.34,
+          "detail": 0.18,
+          "crisp": 0.88,
+          "result": "waiting",
+          "why": ""
         }
       ]
     },
@@ -139,6 +149,16 @@
           "crisp": 1.17,
           "result": "best",
           "why": "Every main object stands where the plate has it, with real folds, hands and shoes, and the river shows through. The sign is still too thick."
+        },
+        {
+          "n": 3,
+          "date": "2026-12-22",
+          "method": "Awning placed from its own mirror image, dark ceiling so the fanlight mirrors the shops opposite, one full fur flounce, leaf carpet read from the straightened floor",
+          "shape": 0.7,
+          "detail": 0.43,
+          "crisp": 1.11,
+          "result": "waiting",
+          "why": ""
         }
       ]
     },
@@ -211,6 +231,48 @@
           "crisp": 0.99,
           "result": "best",
           "why": "Figure, striped wrap, lamp, door, chair and bowl stand where the plate has them. The dark mirror image of the lamp in the glass is still missing here, and the wallpaper is clearer than in the plate."
+        }
+      ]
+    },
+    {
+      "id": "cecil",
+      "name": "Chaussures Cécil, lit case",
+      "photo": "CNAM-XI-21",
+      "size": [
+        640,
+        900
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Objects read through the fitted camera, shoes lofted over a last with sole, Louis heel, piping and straps",
+          "shape": 0.69,
+          "detail": 0.25,
+          "crisp": 0.54,
+          "result": "best",
+          "why": "Boot, shoes, card and lamp stand where the plate has them, and read as real leather from every side. Dark leaves behind the boot are left out."
+        }
+      ]
+    },
+    {
+      "id": "jourdain",
+      "name": "Francis Jourdain, pottery on the shelves",
+      "photo": "CNAM-Jourdain",
+      "size": [
+        900,
+        724
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Each piece turned from its own outline, read off the plate laid flat, then moved along its line of sight to its depth",
+          "shape": 0.55,
+          "detail": 0.24,
+          "crisp": 0.84,
+          "result": "best",
+          "why": "Nearly every piece of the plate can be found, in its place and with its own outline. Black pots look greyer than in the plate."
         }
       ]
     }

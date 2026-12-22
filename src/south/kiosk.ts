@@ -214,26 +214,26 @@ function mast() {
     ),
   )
 }
-// A cord between the two gateways hung with strips of gilt paper and leaves,
+// A cord between the two gateways hung with dry leaves and faded strips,
 // close together and of uneven length, as A45560S shows them in the sun.
 function garland() {
   const parts: T.BufferGeometry[] = []
   const [near, far] = gates
   const roll = dice(97)
-  const from: V3 = [near.x, near.y + 3.0, near.z - near.wide],
-    to: V3 = [far.x, far.y + 2.9, far.z]
+  const from: V3 = [near.x, near.y + 3.45, near.z - near.wide],
+    to: V3 = [far.x, far.y + 3.05, far.z]
   const at = (t: number): V3 => [
     from[0] + (to[0] - from[0]) * t,
     from[1] + (to[1] - from[1]) * t - 0.62 * 4 * t * (1 - t),
     from[2] + (to[2] - from[2]) * t,
   ]
   for (let i = 0; i < 40; i++) parts.push(bar(at(i / 40), at((i + 1) / 40), 0.012, 0x6d6248))
-  const tones = [0xd9b65c, 0xc99a44, 0xe6d08c, 0xb98a3c, 0x9d9a52, 0xd8a860]
+  const tones = [0x8d8676, 0x7c7566, 0x9b9484, 0x706a5c, 0x77775f, 0x8a7f6a]
   const strands = 190
   for (let i = 0; i < strands; i++) {
     const p = at((i + 0.2 + 0.6 * roll()) / strands),
-      long = 0.14 + 0.26 * roll() ** 1.4,
-      wide = 0.022 + 0.02 * roll(),
+      long = 0.08 + 0.15 * roll() ** 1.4,
+      wide = 0.014 + 0.013 * roll(),
       turn = roll() * Math.PI,
       curl = 0.9 * (roll() - 0.5),
       drift = 0.05 * (roll() - 0.5),
@@ -251,7 +251,7 @@ function garland() {
             p[2] + Math.sin(a) * w + 0.02 * Math.sin(v * 6 + i),
           ]
         },
-        (_x, y) => mix(tone, 0xf0e2ae, Math.max(0, 0.45 * Math.sin(y * 50 + i))),
+        (_x, y) => mix(tone, 0x7d7768, Math.max(0, 0.35 * Math.sin(y * 50 + i))),
         back,
       )
     parts.push(strip(false), strip(true))

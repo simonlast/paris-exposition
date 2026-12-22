@@ -505,6 +505,30 @@
   ]
  },
  {
+  "id": "A47983",
+  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Entrée de la classe 7 de la galerie de la section française - A47983.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Entr%C3%A9e_de_la_classe_7_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47983.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-patio-de-la-federation-des-artistes-decorateurs-entree-de-la-classe-7-de-la-galerie-de-la-section-francaise/617a7a42cf8b8968b337adac",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47965S",
+  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section françaises par Charles Siclis - A47965S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aises_par_Charles_Siclis_-_A47965S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "30 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-patio-de-la-federation-des-artistes-decorateurs-porte-d-or-de-la-galerie-de-la-section-francaises-par-charles-siclis/617a7a42cf8b8968b337ad9a"
+ },
+ {
   "id": "A47154",
   "title": "L'Exposition des arts décoratifs, Rue des Boutiques sur le pont Alexandre III, Lina Mouton, couture, spécialité robes de jeunes filles - A47154.jpg",
   "collection": "Albert-Kahn",
@@ -3372,22 +3396,10 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Oratoire_alsacien%2C_devant_l%27avenue_Victor_Emmanuel_III%2C_actuelle_avenue_Franklin_D._Roosevelt_-_A47139.jpg"
  },
  {
-  "id": "A47983",
-  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Entrée de la classe 7 de la galerie de la section française - A47983.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Entr%C3%A9e_de_la_classe_7_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47983.jpg"
- },
- {
   "id": "A47966S",
   "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section française par Charles Siclis - A47966S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aise_par_Charles_Siclis_-_A47966S.jpg"
- },
- {
-  "id": "A47965S",
-  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section françaises par Charles Siclis - A47965S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aises_par_Charles_Siclis_-_A47965S.jpg"
  },
  {
   "id": "A45673S",
@@ -3800,7 +3812,10 @@
   "id": "A45540S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'URSS - A45540S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925"
  },
  {
   "id": "A45541S",
@@ -3936,19 +3951,28 @@
   "id": "A45414S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, façade postérieure - A45414S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_fa%C3%A7ade_post%C3%A9rieure_-_A45414S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_fa%C3%A7ade_post%C3%A9rieure_-_A45414S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "6 June 1925"
  },
  {
   "id": "A45545",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45545.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45545.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45545.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 June 1925"
  },
  {
   "id": "A45546",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45546.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45546.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45546.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 June 1925"
  },
  {
   "id": "A45630S",
@@ -3960,7 +3984,11 @@
   "id": "A45631S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45631S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45631S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45631S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-hollande-l-entree/617a7a42cf8b8968b337a3d9"
  },
  {
   "id": "A45710S",
@@ -5978,6 +6006,15 @@
   "title": "The esplanade des Invalides from above",
   "collection": "Agence Rol",
   "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b53147853k.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-gate",
+  "title": "Porte d’honneur and the avenue to the esplanade",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_principale%29_-_btv1b531491023.jpg",
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"

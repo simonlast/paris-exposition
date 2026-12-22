@@ -457,17 +457,15 @@ function above(f: Form) {
       for (let i = 0; i <= 5; i++) f.box(x, 3.1 + ((h - 3.16) * i) / 5, 0.04, wide, 0.05, 0.05)
       coralGlass(f, x - wide / 2, x + wide / 2, foot, 2.4, 0.02)
     }
-    // Porch.
+    // Porch. A45414S was taken from beside it and shows no part of it.
     f.use('stone', cement)
-    f.box(0, 2.43, 2, 9.2, 0.6, 3.7, 0.012)
+    f.box(0, 2.43, 1.05, 5.6, 0.6, 2, 0.012)
     f.use('plaster', pale)
-    f.box(0, 3.03, 2, 8.9, 0.02, 3.4)
-    f.use('metal', 0x6f7172)
-    f.box(0, 3.03, 2, 3.4, 0.06, 1.7, 0.02)
+    f.box(0, 3.03, 1.05, 5.3, 0.02, 1.7)
     f.use('stone', dark)
-    for (const x of [-4.2, -1.5, 1.5, 4.2]) f.box(x, 0.14, 3.5, 0.32, 2.29, 0.32, 0.012)
+    for (const x of [-2.5, -0.95, 0.95, 2.5]) f.box(x, 0.14, 1.8, 0.28, 2.29, 0.28, 0.012)
     f.use('stone', cement, 0.9)
-    f.box(0, 0, 2.1, 9.4, 0.14, 4.2, 0.012)
+    f.box(0, 0, 1.15, 5.8, 0.14, 2.3, 0.012)
   })
 }
 

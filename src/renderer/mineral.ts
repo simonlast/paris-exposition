@@ -113,22 +113,41 @@ ${flags}
             groundRough=.94;
           }`
 
-// Concrete slabs, half a metre square, scored into small pads. Each is cast
-// apart, so tone changes from slab to slab.
+// Tiles of 21 cm in the Clichy court, measured on A45499S, A45568S and A45572S
+// laid flat. The joints that run north to south are long and crisp. Those across
+// are faint, and dark only where dirt has gathered. A strip of smooth cement
+// lies between the lawns and the first row, and rough stones lie by the bank.
 const slabs = `
             g=hexGround(p,dx,dy,GRANITE);
-            vec2 cell=p*2.,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
-            vec2 gap=min(part,1.-part);
-            vec2 open=(1.-smoothstep(vec2(.007),.018+fw,gap))*min(vec2(1.),.03/fw);
-            float joint=max(open.x,open.y);
-            vec2 pad=fract(cell*6.),fine=fw*6.;
-            vec2 cut=(1.-smoothstep(vec2(.05),.13+fine,min(pad,1.-pad)))*(1.-smoothstep(.15,.5,max(fine.x,fine.y)));
-            float score=max(cut.x,cut.y);
-            float tint=fract(sin(dot(floor(cell),vec2(12.99,78.23)))*437.58);
-            g.colour=mix(vec3(.4,.38,.335),g.colour,.35)*(.9+.16*tint)*(1.-.36*joint)*(1.-.16*score);
-            g.tilt*=.35;
-            g.height=mix(g.height,0.,max(joint,.5*score));
-            groundRough=.82;`
+            vec4 near_=texture2D(wearMap,p*.31+.17), far_=texture2D(wearMap,p.yx*.093+.53), fleck=texture2D(wearMap,p*1.7);
+            float dust=smoothstep(.42,.68,far_.b*.6+near_.g*.3+fleck.b*.12);
+            // The first row is not quite straight: cement was smeared over it.
+            float tiled=smoothstep(-.012,.012,p.x-38.58-.05*(near_.r-.5)-.02*(fleck.r-.5));
+            vec2 cell=(p-vec2(38.58,0.))/.21,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
+            vec2 gap=min(part,1.-part), row=floor(cell);
+            vec2 open=(1.-smoothstep(vec2(.008),.02+.8*fw,gap))*min(vec2(1.),.034/fw);
+            vec4 lot=textureLod(wearMap,floor(cell+.5)*.21*.27+.4,1.);
+            float grime=smoothstep(.58,.7,lot.b*.7+lot.g*.3);
+            float joint=max(open.x*mix(.62,1.,lot.r)*(1.-.55*dust),open.y*mix(.16,.95,grime)*(1.-.7*dust))*tiled;
+            float tint=fract(sin(dot(row,vec2(12.99,78.23)))*437.58), seen=1.-smoothstep(.2,.8,max(fw.x,fw.y));
+            vec3 cement=mix(vec3(.55,.52,.455),g.colour,.2)*(.93+.12*near_.g);
+            vec3 tile=mix(vec3(.475,.455,.41),g.colour,.33)*(.94+.1*tint*seen);
+            // Dirt lies along the joints it has filled, in soft halos.
+            tile*=1.-.16*grime*seen*(1.-smoothstep(.02,.32,min(gap.x,gap.y)));
+            tile=mix(tile,vec3(.56,.525,.455)*(.95+.1*fleck.g),.75*dust);
+            g.colour=mix(cement,tile,tiled)*(1.-.55*joint);
+            g.tilt*=mix(.22,.35,tiled);
+            g.height=mix(g.height,0.,joint);
+            groundRough=.84;
+            // Loose stones trodden into dust before the southern half of the stair.
+            float stones=smoothstep(-.35,.35,p.y-206.5+1.5*(near_.b-.5))*(1.-smoothstep(-.3,.3,p.y-209.4+(near_.r-.5)))*smoothstep(-.2,.2,p.x-38.3)*step(p.x,45.);
+            if(stones>0.){
+              Ground rubble=hexGround(p*.42,dx*.42,dy*.42,GRAVEL);
+              float up=dot(rubble.colour,vec3(.33))/.385;
+              float bare=smoothstep(.35,.65,stones+.6*(rubble.height-.5));
+              g.colour=mix(g.colour,vec3(.47,.44,.38)*clamp(1.+2.2*(up-1.),.25,1.6),bare);
+              g.tilt=mix(g.tilt,rubble.tilt*.8,bare); g.height=mix(g.height,rubble.height,bare); groundRough=mix(groundRough,.94,bare);
+            }`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
@@ -279,6 +298,20 @@ ${slabs}
             if(surfacePoint.x<-200.&&surfacePoint.z<0.)
               g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
+            ${
+              bank
+                ? `// Before the main gate the stones were mid grey, worn pale along the
+            // courses (A45523S, A45525, A46338S, A47920).
+            if(abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+141.)<25.){
+              vec2 at=surfacePoint.xz;
+              vec3 way=crossing(at,length(fwidth(at)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
+              g.colour*=way.z;
+              g.colour=mix(g.colour,vec3(.38,.372,.355),way.x);
+              g.colour=mix(g.colour,vec3(.05,.048,.045),way.y);
+              g.tilt*=1.-way.x; groundRough=mix(groundRough,.42,way.x);
+            }`
+                : ''
+            }
           } else if(paved>.5){
             ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT); else ' : ''}g=plainGround(p,dx,dy,ASPHALT);
                         float track=traffic.r-.5;
@@ -318,8 +351,11 @@ ${slabs}
               bank
                 ? `// Only roads have them, not the promenades south of the basin.
             // The noise is as long as it is wide: stretched north to south, it cut
-            // the lines round the basin into short combs.
-            float wheels=wheelLines(-zone.x,texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17),length(fwidth(surfacePoint.xz)));
+            // the lines round the basin into short combs. They wander in long
+            // waves: fine noise made them wriggle like the veins of marble.
+            vec4 along=texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17);
+            along.rb=.5+.5*sin(surfacePoint.xz*mat2(.113,.071,-.093,.157)+.8*sin(surfacePoint.zx*.049));
+            float wheels=wheelLines(-zone.x,along,length(fwidth(surfacePoint.xz)));
             g.colour*=1.-.34*wheels;`
                 : ''
             }
@@ -332,6 +368,9 @@ ${slabs}
             float herd=smoothstep(.5,.72,texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.7+.3*slowWear.r);
             float edge_=mix(.72,.575,herd), rag=.012+.5*px;
             float flaked=smoothstep(edge_-rag,edge_+rag,bare)*(.3+.6*herd)*mix(.55,1.1,flakeB.g)*(1.-.55*smoothstep(.02,.07,px));
+            // The road round the esplanade kept its dust (A45551), but for a few
+            // loose bands of patches (A45486).
+            flaked*=mix(1.,smoothstep(.65,1.,herd),smoothstep(110.,150.,surfacePoint.z));
             g.colour=mix(g.colour,g.colour*vec3(.66,.67,.7),flaked);
             g.height-=.25*flaked*close;
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;

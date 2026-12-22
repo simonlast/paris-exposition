@@ -86,7 +86,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Goldscheider | A47970 | White on black boxes | Done |
 | Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. The glass is with the south esplanade thread, in `src/south/diamantaires.ts` |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
-| Pomone, Au Bon Marché | A47152S, A45587S | Slim metal, some letters set with bulbs | Done |
+| Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Next |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
@@ -94,5 +94,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Wine tower, avenue shops | A46215S | Black blocks on a brown board | Done. GRILL under RESTAURANT is inferred from its first and last letters |
 | Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
 | Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Four of the ten lines only fit the lengths |
-| Halte-relais, Alsace, Bretagne, Pomone's side doors | See `src/outer/`, `src/pomone.ts` | Flat letters from `letters`, with no shadow of their own | Next |
+| Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
+| Bretagne | A47993, A45611S | Black letters on the lintel, and a hand-lettered card on a cord | Done. TI BREIZ under the loggia inferred |
+| L'Art en Alsace, tower | A45702S | Open troughs with a bulb every 4 cm | Done |
 | Monaco | A45403 | | With the murals thread |

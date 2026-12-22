@@ -1,7 +1,10 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { quayHit } from '../albert/quay.ts'
+import { belowAvenue } from '../albert/quayPlan.ts'
 import { hallWay } from '../italy/plan.ts'
+import { ussrHit } from './ussrPlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
@@ -17,16 +20,25 @@ export const outer = {
   Bretagne: { x: -445.2, z: -63.9, bearing: 84.29 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
   Berry: { x: 195.1, z: -151.95, bearing: -5.71 },
+  // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
+  URSS: { x: -104.4, z: -126.1, bearing: -6 },
+  // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
+  Transformer: { x: -439.09, z: -34.9, bearing: -5.54 },
+  // The quay itself and the house on it are drawn in the frame of plate IX.
+  'Lower quay': { x: -389.9, z: -67.4, bearing: -5.54 },
+  'Maison Carde': { x: -389.9, z: -67.4, bearing: -5.54 },
 }
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
   '71': 'Berry',
+  '84': 'URSS',
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '128': 'Bretagne',
+  '136': 'Transformer',
 }
 // The gallery on its piers. A stair turns up to a loggia at each end of the
 // front, both alike about the middle. See src/outer/artAlsace.ts.
@@ -98,7 +110,11 @@ export const bretagne = {
 // posts of the cart sheds. Lengths in its own frame, see src/outer/berry.ts.
 export const berryFence = { small: [1.16, 2.27], big: [5.75, 8.7], end: 14.1 }
 // Three young chestnuts before it, where the lines of sight of the two plates cross.
-export const berryTrees = [[-3.9, 2.5], [1, 2.5], [5.5, 2.5]]
+export const berryTrees = [
+  [-3.9, 2.5],
+  [1, 2.5],
+  [5.5, 2.5],
+]
 export const berrySheds = [
   { l: -9.1, r: -0.2, end: 1 },
   { l: 11.3, r: 19.7, end: -1 },
@@ -169,6 +185,8 @@ export const passages = [
 
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
+  // The tower is part of the quay it stands on.
+  if (ref === '136') return quayHit(x, z, pad)
   const {
     x: X,
     z: Z,
@@ -179,6 +197,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
+  if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -335,8 +354,19 @@ export function orsayHit(x: number, z: number, pad: number) {
 export function outerClearing(x: number, z: number) {
   // Open ground round the tourist pavilion, from the road to the main gate (A-144_0025).
   if (x > -52 && x < -28.4 && z > -193 && z < -146) return true
+  // The estimated rows stood where the lower quay is.
+  if (belowAvenue(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
   if (x > 184 && x < 218 && z > -153 && z < -139) return true
+  // The avenue before the Soviet pavilion, open in all of its photographs.
+  if (x > -123 && x < -104 && z > -130 && z < -109) return true
+  {
+    const { x: X, z: Z, bearing } = outer.URSS
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
+  }
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
@@ -380,6 +410,8 @@ export const outerTrees: {
   { x: -150.9, z: -186.6, height: 15.8, angle: 0.5, width: 0.9 },
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
+  // Right of the Soviet pavilion, at the edge of its three photographs.
+  { x: -95.4, z: -109.2, height: 14.4, angle: 1.2, width: 0.9 },
   // Behind the Halte-relais and beside its path. A45626S shows only their
   // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
   { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
@@ -402,13 +434,14 @@ export const outerTrees: {
     }),
   ),
   // Round the Maison d'Alsace: the young chestnut before its great window
-  // (A45704S), then the rows of the avenue and of the quay (A-144_0024).
+  // (A45704S), then the end of the avenue's rows and the row of the quay (A-144_0024).
+  // West of x -281 the rows of the avenue are in src/gates/albertTrees.ts, from the plans.
   ...(
     [
       [-10.42, 4.2, 10.2, 4.4, 0.5],
-      ...[-46.1, -38.6, -31.1, -23.6, -16.1, -8.6, -1.1, 6.4, 13.9, 21.4, 28.9].flatMap((v, i) => [
-        [16.4 + (i % 3) * 0.4, v, 14.6 + ((i * 1.7) % 2.6), (i * 0.83) % 3.1, 0.92],
-        [24.2 - (i % 2) * 0.5, v + 2.6, 15.4 + ((i * 2.3) % 2.4), (i * 1.31 + 0.4) % 3.1, 0.9],
+      ...[28.9].flatMap((v) => [
+        [16.8, v, 16, 2.1, 0.92],
+        [24.2, v + 2.6, 16.8, 1.1, 0.9],
       ]),
       ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
         -21.5 - (i % 2) * 0.6,
@@ -454,26 +487,21 @@ export const outerTrees: {
     }
   }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
-  // plate, and the trees behind the house in A45689S and plate II-60, by eye.
-  ...(
-    [
-      [21.13, -19.4, 13.6, 1.2, 0.8],
-      [-9.5, -18.5, 12.4, 2.6, 0.9],
-      [-13, -8, 14.2, 0.4, 0.95],
-      [-12.5, 3.5, 13.2, 4.1, 0.9],
-      [-13.5, 14, 14, 5.3, 0.95],
-    ] as [number, number, number, number, number][]
-  ).map(([u, v, height, angle, width]) => {
-    const { x, z, bearing } = outer.Bretagne
-    const a = (bearing * Math.PI) / 180
-    return {
-      x: x + u * Math.cos(a) - v * Math.sin(a),
-      z: z + u * Math.sin(a) + v * Math.cos(a),
-      height,
-      angle,
-      width,
-    }
-  }),
+  // plate. Those behind the house in A45689S and plate II-60 are in the rows of the
+  // avenue, src/gates/albertTrees.ts.
+  ...([[21.13, -19.4, 13.6, 1.2, 0.8]] as [number, number, number, number, number][]).map(
+    ([u, v, height, angle, width]) => {
+      const { x, z, bearing } = outer.Bretagne
+      const a = (bearing * Math.PI) / 180
+      return {
+        x: x + u * Math.cos(a) - v * Math.sin(a),
+        z: z + u * Math.sin(a) + v * Math.cos(a),
+        height,
+        angle,
+        width,
+      }
+    },
+  ),
 ]
 
 // The garden between the wings of the Grand Palais, planted above tree by

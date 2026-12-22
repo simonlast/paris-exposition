@@ -1,6 +1,7 @@
 import { levels } from './quayLevels.ts'
 import { houseHeight, houseHit } from './insulatedPlan.ts'
 import { toPlate, toSite, type Plate } from './plan.ts'
+import { lowerQuay } from './quay.ts'
 
 // The bank below the Cours Albert Ier on plates IX and XI: a parapet, a planted
 // strip a flight of stairs lower, its wall, and the low quay. Plain data in
@@ -22,8 +23,8 @@ export const bank: readonly Bank[] = [
     plate: 'IX',
     parapet: [
       [-135, 26.4],
-      [-62, 26.4],
-      [-20, 25.1],
+      [-62, 26.3],
+      [-20, 25.6],
       [40, 24.4],
       [44, 26.1],
       [100, 26.1],
@@ -47,8 +48,8 @@ export const bank: readonly Bank[] = [
     // Stairs, the restaurant's deck and the buildings that stand against the wall.
     gaps: [
       [-68.1, -65],
-      [-52.9, -48.5],
-      [-38.8, -36.9],
+      [-52.1, -47.9], // the transformer tower
+      [-38.12, -36.08],
       [-7, -2.8],
       [10, 14],
       [25.3, 27.8],
@@ -100,9 +101,22 @@ export type Flight = {
   to: number
   top: number
   foot: number
+  cased?: boolean // drawn by quayParapet.ts, through the strip
 }
 const { strip, quay } = levels
+const { stair } = lowerQuay
 export const flights: readonly Flight[] = [
+  {
+    plate: 'IX',
+    along: 'z',
+    at: (stair.l + stair.r) / 2,
+    wide: stair.r - stair.l,
+    from: stair.head,
+    to: stair.foot,
+    top: 0,
+    foot: quay,
+    cased: true,
+  },
   { plate: 'IX', along: 'z', at: -66.55, wide: 3.1, from: 26.4, to: 28.9, top: 0, foot: strip },
   { plate: 'IX', along: 'x', at: 30.4, wide: 2, from: -68.1, to: -72.2, top: strip, foot: quay },
   { plate: 'IX', along: 'x', at: 30.4, wide: 2, from: -65, to: -60.9, top: strip, foot: quay },
@@ -143,6 +157,8 @@ export function bankHeight(x: number, z: number) {
   for (const f of flights) {
     if (f.plate !== part.plate) continue
     const [s, t] = f.along === 'x' ? [u, v] : [v, u]
+    // Level paving up to the first step.
+    if (f.cased && s <= f.from && s > f.from - 1 && Math.abs(t - f.at) < f.wide / 2) return
     if (within(s, f.from, f.to) && Math.abs(t - f.at) < f.wide / 2)
       return f.top + ((f.foot - f.top) * (s - f.from)) / (f.to - f.from)
   }
@@ -153,6 +169,8 @@ export function bankHeight(x: number, z: number) {
   if (v < lineAt(part.parapet, u) || v > lineAt(part.lip, u) + lipWidth) return
   return v < lineAt(part.strip, u) ? strip : quay
 }
+// Where the strip is cut for the steps behind the French village.
+export const notch = [stair.l - 0.3, stair.r + 0.3] as const
 // The water's edge, the parapet and the walls of the insulated house.
 export function bankHit(x: number, z: number, pad: number) {
   if (x > reach.east || x < reach.west || z > 60 || z < -110) return false
@@ -160,6 +178,9 @@ export function bankHit(x: number, z: number, pad: number) {
   const [u, v] = toPlate(part.plate, x, z)
   if (v > lineAt(part.lip, u) + lipWidth - pad) return true
   if (part.plate === 'XI' && houseHit(u, v, pad)) return true
+  // The walls beside the steps behind the French village.
+  if (part.plate === 'IX' && v > 25 - pad && v < lineAt(part.strip, u))
+    for (const x of notch) if (Math.abs(u - x) < 0.02 + pad) return true
   const open = part.gaps.some(([a, b]) => u > a + pad && u < b - pad)
   return !open && Math.abs(v - lineAt(part.parapet, u)) < 0.27 + pad
 }

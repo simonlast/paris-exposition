@@ -152,7 +152,7 @@ function bore(stone: Masonry, west: T.Vector3, east: T.Vector3) {
   // at the change from an irregularly cut stone to a circular section.
   stone.patch(12, 36, (u, v) => {
     const a = pi * v
-    return [X(u), spring + 2.864 * Math.sin(a), mid(u) - 2.864 * Math.cos(a), 0.25, 0.025]
+    return [X(u), spring + 2.864 * Math.sin(a), mid(u) - 2.864 * Math.cos(a), 0.72, 0.025]
   })
   // Close the annular faces at both ends. Overlap alone leaves daylight
   // between the irregular inner radius and this plain cylinder.
@@ -174,12 +174,12 @@ function bore(stone: Masonry, west: T.Vector3, east: T.Vector3) {
       stone.patch(
         1,
         1,
-        (u, v) => [X(end), -6.07 + 1.575 * v, mid(end) + side * r(u), 0.25, 0.025],
+        (u, v) => [X(end), -6.07 + 1.575 * v, mid(end) + side * r(u), 0.72, 0.025],
         end ? side > 0 : side < 0,
       )
   }
   for (const side of [-1, 1]) {
-    stone.patch(12, 1, (u, v) => [X(u), -6.07 + 1.575 * v, mid(u) + side * 2.864, 0.25, 0.025], side > 0)
+    stone.patch(12, 1, (u, v) => [X(u), -6.07 + 1.575 * v, mid(u) + side * 2.864, 0.72, 0.025], side > 0)
     stone.patch(12, 1, (u, v) => [X(u), -9 + 8.8 * v, mid(u) + side * (5.02 + v * 0.14), 0.58], side < 0)
     stone.patch(1, 1, (u, v) => [x1 + depth * u, -6.1 + 5.87 * v, east.z + side * 5.25, 0.67], side < 0)
   }
@@ -329,6 +329,8 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   mat.vertexColors = true
   mat.normalScale.setScalar(0.46)
   mat.color.setRGB(0.96, 0.95, 0.925)
+  // Paint of a white tone, for the light bake.
+  mat.userData.toned = [0.47, 0.46, 0.43]
   mat.onBeforeCompile = (shader) => {
     // Subpixel cuts can cover an MSAA sample while the pixel centre
     // extrapolates the bevel tip far beyond either adjoining tone.
