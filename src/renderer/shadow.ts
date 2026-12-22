@@ -95,6 +95,15 @@ const bankLight = `
   }
 `
 
+// Three gives each shadow map a colour picture four bytes deep that nothing
+// reads. One byte is the least the browser accepts, and saves 150 MB here.
+function shadowTarget({ mapSize: { x, y } }: T.LightShadow) {
+  const depth = new T.DepthTexture(x, y, T.UnsignedIntType)
+  depth.compareFunction = T.LessEqualCompare
+  depth.minFilter = depth.magFilter = T.LinearFilter
+  return new T.WebGLRenderTarget(x, y, { format: T.RedFormat, depthTexture: depth })
+}
+
 // One map of every building, tree and lamp on the site. The walking sun is
 // fixed, so it is drawn once while loading and costs one filtered lookup.
 // Low sun foreshortens the plan: 816 m of avenue lies along the long side.
@@ -115,6 +124,7 @@ function siteSun(light: T.DirectionalLight) {
     siteTexel: { value: new T.Vector3() },
   }
   shadow.mapSize.set(8192, 4096)
+  shadow.map = shadowTarget(shadow)
   const corner = new T.Vector3()
   function render(renderer: T.WebGLRenderer, scene: T.Scene, direction: T.Vector3, layers: T.Layers) {
     const { camera } = shadow
@@ -261,6 +271,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const incoming = new T.Vector3(),
     ground = new T.Vector3()
   const { shadow, target } = sun
+  shadow.map = shadowTarget(shadow)
   const camera = shadow.camera
   let cx = 0,
     cy = 0,
