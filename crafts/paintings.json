@@ -50,6 +50,16 @@
           "crisp": 0.85,
           "result": "beaten",
           "why": "Simon found it over-sharpened and wrong, slightly worse than version 3. The filter turned grain into hard outlines and blotches."
+        },
+        {
+          "n": 5,
+          "date": "2026-12-22",
+          "method": "Four plates averaged, film grain taken out, nothing sharpened. Kept soft and matt.",
+          "shape": 0.93,
+          "detail": 0.69,
+          "crisp": 0.76,
+          "result": "waiting",
+          "why": "A fresh critic chose it over version 3 “by a wide margin” and found no sharpened look. Patchy skin and a cloudy sky it named were then eased. No verdict from Simon yet."
         }
       ]
     },
