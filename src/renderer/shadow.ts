@@ -244,6 +244,7 @@ const siteLight = `
       +texture(siteMap,vec3(s.xy+r*vec2(-k.y,k.x),s.z))+texture(siteMap,vec3(s.xy+r*vec2(k.y,-k.x),s.z)));
   }
   float siteLight(vec3 p,vec3 n,vec3 sun){
+    p+=sun*SUN_CLEAR;
     vec3 s=(siteMatrix*vec4(p+n*(.09+.2*grazing(n,sun))+sun*.05,1.)).xyz;
     vec2 rim=min(s.xy,1.-s.xy)/siteTexel.xy;
     // Hand over to the coarse map of the city over the last 20 m.
@@ -298,6 +299,13 @@ const sunShadow = `
   #define SUN_TAPS 16
   #define SUN_STEP 0.
   #endif
+  // Metres towards the sun that the surface answers for itself. A leaf knows the
+  // shade of its own crown, and the map holds that crown again.
+  #ifdef SUN_CLEAR
+  varying float SUN_CLEAR;
+  #else
+  #define SUN_CLEAR 0.
+  #endif
   uniform vec2 shadowSpan;
   uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
@@ -316,7 +324,7 @@ const sunShadow = `
   vec3 outward(vec3 n,vec3 sun){return vec3(acrossSun(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun){
     vec3 s=q.xyz/q.w;
-    s.z+=bias;
+    s.z+=bias-SUN_CLEAR*shadowSpan.y;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
     float corner=quadCorner();
     float a=.39+.3927*corner;

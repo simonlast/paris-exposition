@@ -63,7 +63,7 @@ export const albertTrees = [street, walk, river].flatMap((row, k) =>
     // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
     // a few leaves at its left edge.
     const slim = k === 1 && x > -306 && x < -289
-    const width = slim ? 0.38 : 0.82 + 0.2 * ((i * 0.37) % 1)
+    const width = slim ? 0.86 : 0.82 + 0.2 * ((i * 0.37) % 1)
     return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
   }),
 )

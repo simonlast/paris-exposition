@@ -19,8 +19,8 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 // along the avenue, as in A45526. Its row runs along x. Last, the airy tree
 // with feathered leaves beside the main gate (A46137S), read as a locust.
 const forms = [
-  { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03 },
-  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02 },
+  { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03, hang: true, tiers: 1.45 },
+  { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02, hang: true, tiers: 1.55 },
   { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 9.6, loose: true },
   { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, wall: { along: 4, half: 2.2, base: 2.5 } },
   { seed: 19, radius: 5.1, lobes: 0.3, lean: 0.02, broad: 5.4, airy: true },
@@ -433,10 +433,94 @@ function shaped({ seed, habit }) {
   return { live, rnd, leaves }
 }
 
+// The last two metres of a chestnut's boughs. Long shoots leave the limb, sink
+// under their own leaves and turn up again at the end, with shorter ones in
+// pairs along them (A48013). Each ends in one loose tuft, and little grows on
+// the wood between, so the bare twigs show against the sky.
+function hang(live, rnd, tiers) {
+  const thin = 0.0125
+  const kept = [], index = new Map()
+  live.forEach((n, i) => {
+    if (n.parent >= 0 && !index.has(n.parent)) return
+    if (i > 9 && n.r < thin) return
+    index.set(i, kept.length)
+    kept.push({ ...n, parent: n.parent < 0 ? -1 : index.get(n.parent), tip: 0 })
+  })
+  // Where finer wood was taken off, new shoots start.
+  const starts = []
+  live.forEach((n, i) => {
+    if (index.has(i) || !index.has(n.parent)) return
+    starts.push([index.get(n.parent), unit(add(n.at, live[n.parent].at, -1))])
+  })
+  // Boughs hold their leaves in level sheets, one above the other, that sink
+  // towards the rim. The light that one lets by feeds the next (A48012).
+  const [ta, tb, tc] = [rnd() * 9, rnd() * 9, rnd() * 9]
+  const sheet = ([x, y, z]) => {
+    const wave = 0.2 * Math.sin(0.9 * x + ta) + 0.2 * Math.sin(1.1 * z + tb) + 0.1 * Math.sin(1.7 * x - 1.3 * z + tc) - 0.036 * (x * x + z * z)
+    const k = Math.round((y - wave) / tiers)
+    return k * tiers + wave - y
+  }
+  // Dark rooms between one bough and the next.
+  const hollow = ([x, y, z]) => Math.sin(1.5 * x + 1.1 * Math.sin(1.1 * z + ta) + tb) + 0.7 * Math.sin(1.7 * y + Math.sin(1.1 * x + tc)) + Math.sin(1.5 * z + 1.1 * Math.sin(1.2 * x + tb) + ta)
+  const shoot = (from, d, length, r, order, weight) => {
+    const n = Math.max(2, Math.round(length / 0.12))
+    const level = tiers && kept[from].at[1] > 4.6 + 0.8 * Math.sin(2.3 * kept[from].at[0] + ta)
+    let p = kept[from].at, parent = from
+    const step = length / n
+    const spin = rnd() * 3.14
+    const rise = 0.25 + 0.75 * rnd()
+    let side = 1 + Math.floor(rnd() * 2)
+    for (let i = 1; i <= n; i++) {
+      const u = i / n
+      // The load that hangs beyond this point bends it, the bud at the end seeks
+      // the light.
+      const sink = weight * (1 - u) * 2.1 * step * (1 + 1.2 * length)
+      const lift = u > 0.55 ? rise * (u - 0.55) * 5.2 * step * (d[1] < 0.5 ? 1 : 0) * (0.6 + 1.4 * weight) : 0
+      d = unit(add(add(d, [0, lift * 2.4 - sink, 0]), jitter(rnd, 0.24)))
+      if (level) d = unit([d[0], d[1] * 0.7 + Math.max(-0.6, Math.min(0.6, 2 * sheet(p))), d[2]])
+      // People and carts pass under it.
+      if (p[1] < 3.7 && d[1] < 0) d = unit([d[0], d[1] * Math.max(0, (p[1] - 3) / 0.7), d[2]])
+      p = add(p, d, step)
+      kept.push({ p, at: p, d, parent, order, r: r * (1 - 0.55 * u) + 0.0012, tip: i === n ? 1 : 0, shoot: level && p[1] < 10.6 ? Math.abs(sheet(p)) + 0.01 + (hollow(p) < -1.6 ? 1 : 0) : 0.01, born: 20 })
+      parent = kept.length - 1
+      if (order < 7 && i >= side && i < n - 1 && length > 0.3) {
+        side = i + 2 + Math.floor(rnd() * 2)
+        const flat = unit(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]))
+        const roll = level ? 0.7 * (rnd() - 0.5) : spin + (Math.floor(i / 2) % 2) * 1.3
+        for (const hand of [0, Math.PI]) {
+          if (rnd() < 0.42) continue
+          const out = turn(flat, d, roll + hand + 0.5 * (rnd() - 0.5))
+          const long = (0.22 + 0.62 * (1 - u) * length) * (0.45 + 0.75 * rnd())
+          shoot(parent, unit(add(d, out, 0.75 + 0.6 * rnd())), Math.min(long, 0.75 * length), r * 0.68, order + (long > 0.4 ? 1 : 9), weight)
+        }
+      }
+    }
+  }
+  for (const [from, d] of starts) {
+    const { at } = kept[from]
+    if (rnd() > (tiers && at[1] > 4.8 ? 0.95 : 0.42)) continue
+    const out = Math.hypot(at[0], at[2])
+    // The skirt trails and the top stands up.
+    const weight = Math.max(0.06, 1 - at[1] / 11) * Math.min(1, 0.35 + out / 4)
+    shoot(from, unit(add(d, [at[0] / (out + 0.1), 0, at[2] / (out + 0.1)], 0.35)), (0.5 + 0.85 * rnd()) * (tiers ? 1.15 : 1) * (0.75 + 0.6 * weight), 0.0085, 1, weight)
+  }
+  // A twig without a leaf at its end would show as a bare stick.
+  const leafy = kept.map((n) => !n.shoot || (n.tip && n.shoot <= 0.24))
+  for (let i = kept.length - 1; i > 0; i--) if (leafy[i]) leafy[kept[i].parent] = true
+  const place = new Map([[-1, -1]])
+  live.length = 0
+  kept.forEach((n, i) => {
+    if (!leafy[i]) return
+    place.set(i, live.length)
+    live.push({ ...n, parent: place.get(n.parent) })
+  })
+}
+
 export function grow(form) {
   cell = form.cell ?? 0.3
   const { live, rnd, leaves = [] } = form.habit ? shaped(form) : growWood(form)
   const chestnut = !form.airy && !form.loose && !form.habit
+  if (form.hang) hang(live, rnd, form.tiers)
   const kids = live.map(() => 0)
   live.forEach((n) => n.parent >= 0 && kids[n.parent]++)
   live.forEach((n, i) => {
@@ -446,7 +530,7 @@ export function grow(form) {
     // angles. The lowest pair has the longest stalks and the largest leaves, so
     // each tier reaches out from under the one above it like a parasol. The
     // joints of the last summers still carry a leaf or two.
-    const count = chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
+    const count = n.shoot > 0.24 ? 0 : n.shoot ? (n.tip ? 5 + 2 * Math.floor(rnd() * 2.6) : rnd() < 0.07 ? 1 : 0) : form.hang ? 0 : chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? (form.airy ? 11 : 7) : last < (form.airy ? 12 : 9) && n.r < 0.02 ? (form.airy ? 7 : 4) : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -460,12 +544,12 @@ export function grow(form) {
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
       const tier = Math.floor(j / 2) / Math.max(3, count / 2 - 1)
       const stalk = chestnut ? (n.tip ? 0.05 + 0.23 * tier : 0.14) + 0.06 * rnd() : 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const span = chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
+      const span = n.shoot ? 0.13 + 0.09 * tier + 0.075 * rnd() : chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.21 : 0.17) + 0.095 * rnd()
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
       // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
       // upper faces to someone in the street.
-      const blade = unit([out[0], out[1] - (chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      const blade = unit([out[0], out[1] - (n.shoot ? 0.1 + 0.35 * tier + 0.65 * rnd() ** 2 : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
       up = unit(add(up, blade, -dot(up, blade)))
       // The stalk drawn in treeCrown.ts then ends on the twig.
@@ -473,7 +557,7 @@ export function grow(form) {
       leaves.push({ p, blade, up, span, tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.3 * Math.sin(i * 1.7) * (n.tip ? 1 : 0.5) })
     }
   })
-  if (chestnut && !form.wall) {
+  if (chestnut && !form.wall && !form.hang) {
     // Sprays part from each other. Air stands between the tiers of a bough and
     // the next, which shows as holes and dark bands from across the street.
     const [a, b, c] = [rnd() * 9, rnd() * 9, rnd() * 9]
@@ -512,7 +596,7 @@ export function grow(form) {
     }
   }
   measure()
-  const through = (p, d, skip = 0.12) => {
+  const through = (p, d, skip = 0.12, alone = false) => {
     let depth = 0
     for (let t = skip; t < 9; t += 0.2) {
       const q = add(p, d, t)
@@ -520,7 +604,7 @@ export function grow(form) {
       if (k >= 0) depth += density[k] * 0.2
       // The neighbours in the row, as a loose hedge around the crown.
       const r = Math.hypot(q[0], q[2])
-      if (!form.airy && !form.habit && r > 5 && r < 9 && q[1] > 3 && q[1] < 10.5) depth += 0.09
+      if (!alone && !form.airy && !form.habit && r > 5 && r < 9 && q[1] > 3 && q[1] < 10.5) depth += 0.09
     }
     return depth
   }
@@ -577,8 +661,8 @@ export function grow(form) {
   }
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
-  const wanted = form.airy ? 32000 : 24000
-  console.log(leaves.length, 'grown')
+  const wanted = form.airy || form.hang ? 32000 : 24000
+  console.log(leaves.length, 'grown', live.length, 'joints')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
   leaves.sort((a, b) => b.worth - a.worth)
   leaves.length = Math.min(leaves.length, wanted)
@@ -592,7 +676,8 @@ export function grow(form) {
       const d = [c * Math.cos(a), Math.sin(elevation), c * Math.sin(a)]
       // Four baked bearings serve every hour, so each is a small cone.
       const near = aims.reduce((s, o) => s + passes(l, unit(add(d, o))), 0) / aims.length
-      return near * Math.exp(-0.62 * through(l.p, d, reach))
+      // The map of the sun holds the neighbours.
+      return near * Math.exp(-0.62 * through(l.p, d, reach, true))
     })
   }
   // Morton order read in bit-reversed steps: every prefix covers the crown.
