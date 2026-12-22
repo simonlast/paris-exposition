@@ -178,6 +178,10 @@ export function pavilions(
       obj.material = finishes.lifts
       return
     }
+    if (name === 'Sèvres marble') {
+      obj.material = finishes.sevres
+      return
+    }
     if (name === 'cathedral glass') {
       obj.material = finishes.amber
       obj.customDepthMaterial = amberShadow
