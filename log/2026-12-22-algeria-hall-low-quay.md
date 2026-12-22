@@ -18,8 +18,12 @@
 - Limewash has no long runs, only soft patches (`tone.y` of the lime finish in `src/cours/materials.ts`).
 - The room light of Algeria's hall has gain 5, as the other rooms.
 - After the bank moved to its surveyed place, the lines of the two plates met 1 to 2 m apart at x -520.6. The end of plate XI's lines is bent to plate IX, and the parapet came out almost straight.
+- White one-pixel lines at eye level came from far kerbs and city streets seen edge-on. A sheet less than a pixel thick is drawn at the depth of its near edge and wins over the wall in front. `leaveOutSlivers` in `src/renderer/settle.ts` drops such pieces beyond a set distance.
+- A stone kerb round the sunken steps of the souks closed a dark slot in the ground.
+- A fresh critic saw close-ups of the four comparisons and left 2.5 to 3 of 4 on each. No picture passed as a photograph. The main finds: Tunisia's door without panels, Morocco's windows and Algeria's doors too pale, leaves printed in the tiles, a lantern that is not lit.
 
 ## Did not work
+- Looking for the white lines by hiding one object at a time. The exposure adapts to what is left, and the window glass took the blame. Hold the exposure still when you compare.
 - Scaling the focal length of the air camera from the cropped web picture. The crop is not the full plate, so distances came out 6 m wrong. Match the crop on features first.
 - Reading the steps of the souks from the plan alone. Nested lines look the same going up and going down. The parapet in the air photograph stands above the court, so they go down.
 
