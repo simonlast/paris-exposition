@@ -613,7 +613,7 @@ const species = {
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, near: 8, coarse: 4, forms: 3 },
-  feather: { grow: feather, near: 5, coarse: 3, forms: 4 },
+  feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },

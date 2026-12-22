@@ -811,8 +811,8 @@ export function edging(w: Weave) {
 // Golden feather, the yellow-green feverfew that gardeners clip into bands: a
 // close cushion of small cut leaves, 15 cm high. A47172, round the dark beds.
 export function feather(w: Weave) {
-  const dark: Rgb = [0.24, 0.27, 0.075],
-    fresh: Rgb = [0.6, 0.62, 0.25]
+  const dark: Rgb = [0.3, 0.33, 0.1],
+    fresh: Rgb = [0.7, 0.71, 0.31]
   const tufts = 34
   for (let k = 0; k < tufts; k++) {
     w.part(1, k)
