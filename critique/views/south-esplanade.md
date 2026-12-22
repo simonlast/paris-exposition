@@ -2046,78 +2046,6 @@ layout 1 · shape 1.5 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
-## A45583S
-
-**Nymphéas garden · From the south-west** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45583S.webp" width="300" alt="Photograph A45583S"> | <img src="../../critique/pictures/A45583S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45583S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45583S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45583S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 37 | 37 | 37 | 36 |
-
-**release 11, first look: 2.5 of 4 off**
-
-1. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins.
-2. Tall plants stand all round inside the wall and hide the basin. The photograph has small low bushes, set apart.
-3. The front of the west Sèvres pavilion is another design: the scene has dark square pillars and barred windows, the photograph a plain white wall over a low row of square posts with hedge and chains between them.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
-
-1. The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
-2. The marble of arches and low wall is murky brown-black with blurred smudges. The plate has red-brown stone covered with crisp white veins, the strongest pattern in the picture. The step ends stand up like trays, and a black rail runs along the wall top.
-3. The plants are tall poles with floating chips that hide the right arch. The plate has low, rounded, separate leafy bushes at a third to half that height, with gaps and small flowers.
-4. The pavilion behind recedes steeply and has a barred window, a strip of dark panes and hedges on its roof. The plate has a long blank wall almost parallel to the picture, a thin cornice and a clean white roof block, and a regular row of square piers with slung chains and a lettered ENTRÉE board.
-5. The urns have dented panels, rings of equal teeth and heavy fluting. The plate has smooth drums with faint joints and slim drooping crown pieces with deep gaps.
-6. A wide grey apron and a fat kerb cross the foreground. In the plate the pale step meets the road directly.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Large arch and its bronze | fail | fail | A mannequin with an egg for a head and a beak for a face, in another pose |
-| Right arch | fail | fail | Loose angular chips round bare poles cover a third of the arch |
-| Giant urns with figures | fail | fail | Soft grooves and one pitted panel, like dough |
-| Pavilion behind | fail | fail | A barred window and a strip of panes where the wall is blank |
-| Low marble wall and plants | fail | fail | Cloudy brown without veins, under a black rail |
-| Tall post at the right | fail | fail | The long reclining body is missing; the edge is a stack of trays |
-| Ground | fail | fail | An extra pavement and kerb |
-| Right arch, a few steps away | fail |  | Poles rise from bare paving, and striped cubes sit on the pool |
-| Ground, a few steps away | fail |  | The kerb hovers over the road on the curve |
-
-**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. One bald, beaked bronze repeated; the plate has four different nudes
-2. Marble is blurred blotches without white crackled veins
-3. Planting is tall and continuous and hides the right arch, its steps and the view through the large arch
-4. Pavilion front clips to white and loses its faint relief
-5. Missing: square piers with chains, entrance sign, broad steps
-
-**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The bronzes are featureless wax with a beak and no hands, all kneeling with bowed heads; the photograph's large one leans back, head up, with an arm stretched out
-2. The pavilion has a hard upright corner behind the right arch where the photograph has one continuous wall, and its plaster is stained like cloud noise
-3. The scrolls on the urns are blank slabs with faceted edges, and the drums look like lumpy clay
-4. The veins in the red marble are stamped, evenly scattered worms without slab joints
-5. The ENTRÉE sign is missing, a black slab stands behind the post, and the tower's window is lost
-6. The bushes are thickets of bare canes that hide the steps of the right arch, and the road is smooth and empty
-
-**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The toothed edges of the pavilion's piers are fat rolls that read as stacked slats; A45505 shows them fine and sharp
-2. The girl on the large arch is cleaner and stiffer than the photograph's, and her head turns the other way
-3. The figure on the post is pale soap sitting upright; the photograph's is dark and leans forward with a bowed head
-4. The ENTRÉE sign is missing and the broad steps are mostly lost
-5. The pavilion's upper storey is a white slab with a hedge, without its window and dark bands
-6. The marble is smooth with pasted worm-like veins, and the ground is a smeared grey sheet
-
-**Next:** The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
-
 ## A46215S
 
 **Sèvres · The great urns** · matters 3 of 5
@@ -2653,6 +2581,89 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 1.5 · be
 7. Two folding chairs and strong black lace on the door glass are not in the photograph
 
 **Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
+
+## A45583S
+
+**Nymphéas garden · From the south-west** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45583S.webp" width="300" alt="Photograph A45583S"> | <img src="../../critique/pictures/A45583S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45583S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45583S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45583S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 37 | 37 | 37 | 36 |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins.
+2. Tall plants stand all round inside the wall and hide the basin. The photograph has small low bushes, set apart.
+3. The front of the west Sèvres pavilion is another design: the scene has dark square pillars and barred windows, the photograph a plain white wall over a low row of square posts with hedge and chains between them.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
+2. The marble of arches and low wall is murky brown-black with blurred smudges. The plate has red-brown stone covered with crisp white veins, the strongest pattern in the picture. The step ends stand up like trays, and a black rail runs along the wall top.
+3. The plants are tall poles with floating chips that hide the right arch. The plate has low, rounded, separate leafy bushes at a third to half that height, with gaps and small flowers.
+4. The pavilion behind recedes steeply and has a barred window, a strip of dark panes and hedges on its roof. The plate has a long blank wall almost parallel to the picture, a thin cornice and a clean white roof block, and a regular row of square piers with slung chains and a lettered ENTRÉE board.
+5. The urns have dented panels, rings of equal teeth and heavy fluting. The plate has smooth drums with faint joints and slim drooping crown pieces with deep gaps.
+6. A wide grey apron and a fat kerb cross the foreground. In the plate the pale step meets the road directly.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Large arch and its bronze | fail | fail | A mannequin with an egg for a head and a beak for a face, in another pose |
+| Right arch | fail | fail | Loose angular chips round bare poles cover a third of the arch |
+| Giant urns with figures | fail | fail | Soft grooves and one pitted panel, like dough |
+| Pavilion behind | fail | fail | A barred window and a strip of panes where the wall is blank |
+| Low marble wall and plants | fail | fail | Cloudy brown without veins, under a black rail |
+| Tall post at the right | fail | fail | The long reclining body is missing; the edge is a stack of trays |
+| Ground | fail | fail | An extra pavement and kerb |
+| Right arch, a few steps away | fail |  | Poles rise from bare paving, and striped cubes sit on the pool |
+| Ground, a few steps away | fail |  | The kerb hovers over the road on the curve |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. One bald, beaked bronze repeated; the plate has four different nudes
+2. Marble is blurred blotches without white crackled veins
+3. Planting is tall and continuous and hides the right arch, its steps and the view through the large arch
+4. Pavilion front clips to white and loses its faint relief
+5. Missing: square piers with chains, entrance sign, broad steps
+
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The bronzes are featureless wax with a beak and no hands, all kneeling with bowed heads; the photograph's large one leans back, head up, with an arm stretched out
+2. The pavilion has a hard upright corner behind the right arch where the photograph has one continuous wall, and its plaster is stained like cloud noise
+3. The scrolls on the urns are blank slabs with faceted edges, and the drums look like lumpy clay
+4. The veins in the red marble are stamped, evenly scattered worms without slab joints
+5. The ENTRÉE sign is missing, a black slab stands behind the post, and the tower's window is lost
+6. The bushes are thickets of bare canes that hide the steps of the right arch, and the road is smooth and empty
+
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The toothed edges of the pavilion's piers are fat rolls that read as stacked slats; A45505 shows them fine and sharp
+2. The girl on the large arch is cleaner and stiffer than the photograph's, and her head turns the other way
+3. The figure on the post is pale soap sitting upright; the photograph's is dark and leans forward with a bowed head
+4. The ENTRÉE sign is missing and the broad steps are mostly lost
+5. The pavilion's upper storey is a white slab with a hedge, without its window and dark bands
+6. The marble is smooth with pasted worm-like veins, and the ground is a smeared grey sheet
+
+**release 27, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The veins in the red marble are repeated pale squiggles, evenly scattered, with a smooth plain inner face
+2. The Sèvres pavilion behind is a dingy, blotchy grey wall with its roof storey too low and the window in it missing; the green hedge on its roof is not in the photograph
+3. The plants stand as one continuous hedge that hides the steps and the right arch
+4. The road in front is flat and blank under a hard-edged band of shadow
+5. The scale relief on the urns looks stamped and is stronger than in the photograph; the scrolls are faceted
+6. The bronze on the post is brassy and upright; the photograph's leans forward
+
+**Next:** The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
 
 ## A45549S
 
