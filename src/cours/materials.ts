@@ -213,15 +213,21 @@ const shades = `
     float joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,d),.2,smoothstep(.012,.04,wide));
     float near=1.-smoothstep(.02,.07,wide);
     kiln=mix(vec4(.5),kiln,near);
+    // Bricks of asbestos cement come out of one mould: pale, even, with a grey joint.
+    bool moulded=tone.x>0.;
     // Hand-made bricks: most run from pink to orange, some are burnt blue-brown.
     vec3 fired=diffuseColor.rgb*(.74+.52*kiln.x)*mix(vec3(1.),vec3(1.12,.98,.8),kiln.y)
       *mix(vec3(1.),vec3(.97,.94,1.1),kiln.z);
     fired*=mix(1.,.62,smoothstep(.84,.97,kiln.w)*near);
     fired*=1.+1.3*rough.x+.6*(texture2D(map,vMapUv*.8).g-.245);
     vec3 lime=mix(diffuseColor.rgb*.75,vec3(.4,.355,.3),.6);
+    if(moulded){
+      fired=diffuseColor.rgb*(.95+.1*kiln.x)*mix(vec3(1.),vec3(1.02,1.,.965),kiln.y)*(1.+.5*rough.x+.35*(texture2D(map,vMapUv*.8).g-.245));
+      lime=diffuseColor.rgb*tone.x;
+    }
     diffuseColor.rgb=mix(fired,lime,joint);
     float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
-    diffuseColor.rgb*=1.1-.26*stain;
+    diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
     bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
   }
   if(finish==1){
@@ -518,8 +524,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
   const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
   const brick = finish({ kind: 'brick' }, { roughness: 0.9 })
+  // Pale bricks of asbestos cement, as on Guimard's town hall. The tone is that of the joint.
+  const cladding = finish({ kind: 'brick', tone: [0.6, 0] }, { roughness: 0.88 })
   return packed({
     brick,
+    cladding,
     plaster,
     roughcast,
     mud,

@@ -438,41 +438,38 @@ function model(f: Form) {
         p * k,
         q * k,
       ])
-      const gap = [
-        [-1.85, 0.01],
-        [1.85, 0.01],
-        [1.85, 12.3],
-        [0.65, 12.3],
-        [-0.65, 12.3],
-        [-1.85, 12.3],
-      ].map(([p, q]) => [p * k, q * k])
-      f.slab(out, -0.02, 0.02, [gap], true)
+      // The maker drew the front as one broad face with low roofs at its shoulders (II-25).
+      f.slab(out, -0.02, 0.022, [], true)
+      f.slab(
+        [
+          [-4.7 * k, 0],
+          [4.7 * k, 0],
+          [4.7 * k, 7.9 * k],
+          [2.8 * k, 8.8 * k],
+          [-2.8 * k, 8.8 * k],
+          [-4.7 * k, 7.9 * k],
+        ],
+        -0.1,
+        0.1,
+        [],
+        true,
+      )
+      for (const s of [-1, 1]) f.box(s * 4.75 * k, 7.75 * k, -0.05, 0.2 * k * 10, 0.008, 0.12, 0.002)
       f.slab(out, -1.5 * k, 0.03, [], true)
       f.use('plaster', 0x3a352f)
-      plate(
-        f,
-        [
-          [-0.9 * k, 0.01 * k],
-          [0.9 * k, 0.01 * k],
-          [0.9 * k, 2.6 * k],
-          [-0.9 * k, 2.6 * k],
-        ],
-        -0.044,
-        0,
-      )
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4
-        const [u, v] = [1.05 * k * Math.sin(a), (6.1 + 1.05 * Math.cos(a)) * k]
-        plate(
-          f,
-          Array.from({ length: 5 }, (_, j): P => [
-            u + 0.011 * Math.sin(-a + (j * 2 * Math.PI) / 5),
-            v + 0.011 * Math.cos((j * 2 * Math.PI) / 5),
+      f.box(0, 0.001, 0.0015, 1.8 * k, 2.6 * k, 0.003)
+      const dot = (u: number, v: number, r: number) =>
+        f.slab(
+          Array.from({ length: 10 }, (_, j) => [
+            u + r * Math.cos((j * Math.PI) / 5),
+            v + r * Math.sin((j * Math.PI) / 5),
           ]),
-          -0.044,
-          0,
+          0.002,
+          0.001,
         )
-      }
+      dot(0, 6 * k, 0.017)
+      for (let i = 0; i < 8; i++)
+        dot(0.036 * Math.sin((i * Math.PI) / 4), 6 * k + 0.036 * Math.cos((i * Math.PI) / 4), 0.0085)
       for (const s of [-1, 1]) f.box(s * 0.9 * k, 14.4 * k, 0.001, 0.02, 0.018, 0.003)
     })
   })

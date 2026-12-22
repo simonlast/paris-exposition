@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { conifer, grassPlot, sapling } from '../gardens.ts'
+import { bush, conifer, grassPlot } from '../gardens.ts'
 import { chair, type P } from '../outer/alsace.ts'
 import { rise } from './eglisePlan.ts'
 
@@ -24,18 +24,18 @@ export function yard(f: Form) {
 }
 export function egliseGarden() {
   // A tall loose laurel, a slim dark conifer and lower growth at the corners.
-  // The loose ones are crowns whose stems are below ground, so they leaf from the foot.
-  sapling(-7.05, -1.95, 4.5, 0.58, -1.45)
-  conifer(-4.3, -1.65, 0.44, 2.85, 0.03)
-  // Two crowns grown into each other are as dense as the ones in the plates.
-  for (const [x, z, h, y] of [
-    [-3.45, -0.62, 2.75, -0.95],
-    [-3.3, -0.5, 2.3, -0.95],
-    [3.65, -0.35, 2.3, -0.78],
-    [3.8, -0.24, 2.05, -0.82],
-    [3.55, -0.2, 1.9, -0.86],
+  // Those by the door are several upright leaders from one foot, leafy down to the grass.
+  bush(-7.05, -1.95, 0.62, 3.0, 0, true)
+  bush(-6.85, -1.7, 0.5, 2.4, 0, true)
+  for (const [x, z] of [
+    [-4.3, -1.65],
+    [-4.24, -1.7],
+    [-4.35, -1.6],
   ])
-    sapling(x, z, h, 0.62, y)
+    conifer(x, z, 0.46, 2.85 - Math.abs(x + 4.3) * 5, 0.03)
+  bush(-3.4, -0.6, 0.45, 1.75, 0.03, true)
+  bush(3.62, -0.32, 0.5, 1.55, 0.05, true)
+  bush(3.7, -0.22, 0.42, 1.3, 0.05, true)
   // Rough grass on the raised strips at the foot of the walls.
   const swell = (l: number, r: number, b: number, t: number) => (x: number, z: number) =>
     0.02 +

@@ -233,6 +233,23 @@ function slope(f: Form, a: P, b: P, z0: number, z1: number, over = 0.13) {
         z,
       ]
       f.tube([p(s, 0.052), p((s + t) / 2, 0.062), p(t, 0.072)], (q) => pitch * (0.47 + 0.05 * q), 9)
+      // Both ends are filled with mortar, so no thin edge stands against the sky.
+      f.use('spatter', lime, 0.62)
+      for (const [at, r, lift] of [
+        [s + 0.004, pitch * 0.465, 0.052],
+        [t - 0.006, pitch * 0.515, 0.072],
+      ]) {
+        const c = p(at, lift)
+        const rim = (i: number): XYZ => {
+          const g = (i * 2 * Math.PI) / 9
+          const q = p(at, lift + r * Math.sin(g))
+          return [q[0], q[1], q[2] + r * Math.cos(g)]
+        }
+        for (let i = 0; i < 9; i++) {
+          f.tri(c, rim(i), rim(i + 1))
+          f.tri(c, rim(i + 1), rim(i))
+        }
+      }
     }
 }
 // Rows of tile ends that step out under an eaves, each row over the gaps of the last.

@@ -63,7 +63,8 @@ const panel = (rows: Row[], short: number[], ends: number, bars = true) => (): S
   for (const [text, foot, tall, a, b] of rows) {
     const [x0, x1, y, h] = [a / scale, b / scale, -foot / scale, tall / scale]
     forms.push(...setLine(text, x0, x1, y, h, cut(h), 0.24, { ':': 0.25 }))
-    if (bars && b < ends - 40 && a < 120) for (const k of [0.2, 0.72]) forms.push([...rect((b + 14) / scale, y + h * k - 0.0014, ends / scale, y + h * k + 0.0014)])
+    const more = rows.some((o) => o[3] > b && Math.abs(o[1] - foot) < 6)
+    if (bars && !more && b < ends - 40 && a < 120) for (const k of [0.2, 0.72]) forms.push([...rect((b + 14) / scale, y + h * k - 0.0014, ends / scale, y + h * k + 0.0014)])
   }
   for (const v of short) forms.push([...rect(((ends + 92) / 2 - 104) / scale, -v / scale - 0.0014, ((ends + 92) / 2 + 104) / scale, -v / scale + 0.0014)])
   return { forms, depth: 0, cover: 0.82, paint: 0x86655a, fine: 900 }

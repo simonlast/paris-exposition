@@ -1,7 +1,7 @@
 import { Form } from '../cours/form.ts'
 import { leads } from './egliseGlass.ts'
 import type { P } from '../outer/alsace.ts'
-import { mould, plate, worn } from '../outer/espagneTile.ts'
+import { plate, worn } from '../outer/espagneTile.ts'
 import { weathered } from '../outer/masonry.ts'
 import { bay, main, porch, rise, tower } from './eglisePlan.ts'
 import { entrance } from './eglisePorch.ts'
@@ -108,7 +108,10 @@ function greatWindow(f: Form) {
     f.use('plaster', lime, 0.99)
     plate(f, octagon(1.51), -0.27, 0.14, holes)
     panes(f, holes)
-    for (const h of holes) mould(f, [...h, h[0]], -0.13, 0.03, 0.012)
+    for (const h of holes) {
+      const ring = [...h, h[0], h[1]].map(([x, y]): [number, number, number] => [x, y, -0.13])
+      f.tube(ring, 0.012, 6)
+    }
   })
 }
 // The lights: clear glass in small leaded pieces behind each opening. By day it is dark
