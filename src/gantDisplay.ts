@@ -74,11 +74,11 @@ export function gantPanes(scene: T.Scene) {
     new T.BoxGeometry(),
     new T.MeshStandardMaterial({
       // Pale, because it also mirrors the bright avenue.
-      color: 0x8d979c,
+      color: 0xb4bdc1,
       roughness: 0.08,
-      metalness: 0.025,
+      metalness: 0.55,
       transparent: true,
-      opacity: 0.15,
+      opacity: 0.2,
       depthWrite: false,
     }),
     4,
