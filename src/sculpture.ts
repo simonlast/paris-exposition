@@ -352,6 +352,8 @@ export async function lateStatues(
   renderer: T.WebGLRenderer,
   camera: T.PerspectiveCamera,
   prepare: (mesh: T.Mesh) => Promise<unknown>,
+  // Holds the pictures at the size they are seen.
+  kept?: { look(root: T.Object3D): void },
   pictures = new Pictures(),
 ) {
   const eye = camera.position
@@ -422,6 +424,7 @@ export async function lateStatues(
         for (const late of waiting) {
           if (late.site.cast !== name) continue
           late.near.geometry = cast.near
+          kept?.look(late.near)
           await prepare(late.near)
           arrived.push({ late, since: performance.now() })
         }

@@ -52,7 +52,7 @@ async function readSurvey() {
   const pictures = new Pictures()
   const [city, picture, kerbs, outskirts] = await Promise.all([
     built,
-    pictures.loadAsync('./city/ground.webp', undefined, false),
+    pictures.loadAsync('./city/ground.webp', undefined, false, true),
     pictures.loadAsync('./city/kerbs.webp', undefined, false),
     pictures.loadAsync('./city/outskirts.webp', undefined, false),
   ])

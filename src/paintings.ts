@@ -1,8 +1,7 @@
 import * as T from 'three'
-import { cameFrom } from './renderer/pictures.ts'
+import { cameFrom, picture as fetched, smallOf, starting } from './renderer/pictures.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { placement } from './kit.ts'
-import { file } from './files.ts'
 
 // Murals and canvases copied from period photographs. Each picture is the work
 // itself, straightened and cleared of light and grain by tools/paintings.py.
@@ -92,17 +91,13 @@ export function picture(name: string, tone: number) {
 }
 export async function fetchPicture(map: T.Texture, url: string) {
   cameFrom(map, url, true)
-  const response = await fetch(file(url))
-  if (!response.ok) throw Error('Cannot load ' + url)
-  const image = await createImageBitmap(await response.blob(), {
-    imageOrientation: 'flipY',
-    premultiplyAlpha: 'none',
-    colorSpaceConversion: 'none',
-  })
+  const small = await smallOf(url, true)
+  const image = small?.image ?? (await fetched(url, true))
   // The stand-in has another size, so its storage cannot be reused.
   map.dispose()
   map.image = image
-  cameFrom(map, url, true, image)
+  cameFrom(map, url, true, small ?? image)
+  if (small) starting.set(map.source, { map, since: performance.now(), late: true })
   map.flipY = false
   map.needsUpdate = true
   // The decoded copy is several times the size of the file.
