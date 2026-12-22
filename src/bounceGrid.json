@@ -22,6 +22,14 @@
       "lift": 6
     },
     {
+      "name": "Architects' club",
+      "at": [133.48, 0.75, -213.12],
+      "turn": 68.5,
+      "size": [18.4, 8.9, 21],
+      "slices": 34,
+      "lift": 6
+    },
+    {
       "name": "Pomone side rooms",
       "at": [41.28, 1.42, 117.42],
       "turn": 225,

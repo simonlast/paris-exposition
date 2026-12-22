@@ -11,10 +11,12 @@ Plot 97 was a plain box 33 m from where the pavilion stood. It is now Tournon's 
 - Known sizes from a second photograph. The height of the fountain in A45608S fixed the scale of A45586.
 - Relief from depth read at full detail in strips (`--fine`), then a wide pass for the overall swell. Limbs and leaves stay crisp.
 - Laying the mosaic stone by stone from counted colours, because a niche is lit too unevenly to copy.
+- Turning to the magazine again for the inside. Its plate 35 shows the drum round, where the plan alone had let us draw it six-sided.
 
 ## Did not work
 
 - Rays that graze the ground. They put the tubs anywhere within 10 m. Their widths against the plan decided.
+- Crowns of the elm form for the forked tree. Their boles hung in the air like lanterns, which the view from the plate hid and a close-up showed. The feathered form joins the limbs.
 - Taking the plan's fence through the building as given. It ran through the hall, because the building itself was the boundary there.
 
 ## Open

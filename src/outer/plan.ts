@@ -541,12 +541,11 @@ export const outerTrees: {
   // three stand by eye, for the leaves that close both sides of A45607S.
   ...(
     [
-      [2.1, 8.5, 8, 0.9, 1.2, 0.75 + 3.7, true],
-      [5.03, 8.43, 7, 3.4, 1.15, 0.75 + 4.4, true],
-      [0.8, 8.9, 5.8, 2.1, 1.25, 0.75 + 3.6, true],
-      [6.05, 8.85, 5.4, 5.2, 1.2, 0.75 + 4.8, true],
-      [3.06, 8.4, 7, 2.8, 1.2, 0.75 + 4.9, true],
-      [3.9, 9.2, 5.6, 4.4, 1.2, 0.75 + 4.3, true],
+      [2.1, 8.5, 5.6, 0.9, 1.3, 0.75 + 4.3, true],
+      [5.03, 8.43, 5, 3.4, 1.2, 0.75 + 5.0, true],
+      [0.8, 8.9, 3.9, 2.1, 1.3, 0.75 + 4.3, true],
+      [6.05, 8.85, 3.6, 5.2, 1.2, 0.75 + 5.4, true],
+      [3.3, 8.3, 4.8, 2.8, 1.2, 0.75 + 5.9, true],
       [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
       [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
       [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
@@ -560,7 +559,7 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?, boolean?][]
-  ).map(([u, v, height, angle, width, lift, elm]) => {
+  ).map(([u, v, height, angle, width, lift, airy]) => {
     const { x, z, bearing } = outer.Club
     const a = (bearing * Math.PI) / 180
     return {
@@ -570,7 +569,7 @@ export const outerTrees: {
       angle,
       width,
       ...(lift && { lift }),
-      ...(elm && { elm }),
+      ...(airy && { airy }),
     }
   }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the

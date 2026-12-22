@@ -1,7 +1,7 @@
 import type { Form, XYZ } from '../cours/form.ts'
 import type { P } from './alsace.ts'
-import { along, darkIron, flat, hexagon, light, lozenge, segment, tower, door } from './club.ts'
-import { floor, gruber as window, salon, type Point } from './clubPlan.ts'
+import { along, darkIron, flat, hexagon, light, segment, door } from './club.ts'
+import { chairs, floor, gate, gruber as window, hexApothem, landing, lining, pierHalf, salon, type Point } from './clubPlan.ts'
 import { plate } from './espagneTile.ts'
 
 // Inside the club: a white marble floor, dark walls, a drum with eighteen leaded panels and a
@@ -22,31 +22,15 @@ export const windowWall = (r: number): readonly [Point, Point] => {
   }
   return [p(27), p(-27)]
 }
-const arcOf = (r: number, from: number, to: number, n: number): Point[] =>
-  Array.from({ length: n + 1 }, (_, i): Point => {
-    const a = ((from + ((to - from) * i) / n) * Math.PI) / 180
-    return [salon.x + r * Math.sin(a), salon.z - r * Math.cos(a)]
-  })
-const mirror = (line: readonly Point[]) => [...line].reverse().map(([x, z]): Point => [-x, z])
-const side: Point[] = [[6.77, 7.27], [7.05, 7.0], [7.15, 3.4], [8.3, 1.9], [8.15, -0.7]]
-export const lining: Point[] = [
-  ...side,
-  ...arcOf(2.72, 112, window.at + 27, 4),
-  ...arcOf(2.72, window.at - 27, -8, 7),
-  [3.3, -7.3], [3.3, -9.3], [2.45, -9.5], [2.45, -11.7], [1.3, -13], [-1.3, -13], [-2.45, -11.7], [-2.45, -9.5], [-3.3, -9.3], [-3.3, -7.3],
-  [-5.1, -5.44], [-7.52, -1.04],
-  ...mirror(side).slice(1),
-  [-3.12, 4.84], [3.12, 4.84],
-]
 // A wall seen from inside. The frame faces out, so the room lies behind it.
 const within = (f: Form, p: Point, q: Point, fn: (long: number) => void) =>
   along(f, p, q, (long) => f.at(0, 0, 0, 180, () => fn(long)))
 const n6 = 6
 export function hallForm(f: Form) {
-  const { apothem } = tower
-  const ring = hexagon(apothem - 0.28)
+  const ring = hexagon(hexApothem)
+  const way = entry(f)
   f.use('stone', 0xd9d6cd)
-  flat(f, lining, floor)
+  flat(f, lining, floor, [way])
   paving(f)
   f.use('plaster', dark)
   flat(f, lining, ceiling, [ring], true)
@@ -62,7 +46,7 @@ export function hallForm(f: Form) {
       const hole = isDoor
         ? segment(door.half, floor + 0.001, door.spring, door.crown)
         : isGate
-          ? ([[-1.5, floor + 0.001], [1.5, floor + 0.001], [1.5, 3], [-1.5, 3]] as P[])
+          ? ([[-1.5, floor + 0.001], [1.5, floor + 0.001], [1.5, 3.1], [-1.5, 3.1]] as P[])
           : isWindow
             ? windowLine()
             : undefined
@@ -78,68 +62,152 @@ export function hallForm(f: Form) {
     })
   })
   // Six piers with an arch between each pair.
+  const w = hexApothem * Math.tan(Math.PI / 6)
   for (let i = 0; i < n6; i++)
     f.at(0, 0, 0, 60 * i, () =>
-      f.at(0, 0, apothem - 0.28, 180, () => {
-        const w = (apothem - 0.28) * Math.tan(Math.PI / 6),
-          arch = segment(1.74, floor, 3.05, 4.35)
+      f.at(0, 0, hexApothem, 180, () => {
+        const arch = segment(pierHalf, floor, 3.05, 4.35)
         f.use('plaster', 0x7d7a73)
         f.slab([...arch, [-w, floor], [-w, ceiling], [w, ceiling], [w, floor]].map(([x, y]) => [x, y]), -0.55, 0.55, [], true)
         // Over the ceiling the wall thins, inside the face of the tower.
-        f.box(0, ceiling, -0.1, 2 * w, 1.1, 0.2)
+        f.box(0, ceiling, -0.1, 2 * w, 0.8, 0.2)
         f.use('stucco', 0xb4b0a6)
-        const wide = segment(1.86, floor, 3.05, 4.47)
+        const wide = segment(pierHalf + 0.12, floor, 3.05, 4.47)
         f.slab([...wide, ...[...arch].reverse()].map(([x, y]) => [x, y]), 0, 0.025)
-        drum(f, w)
       }),
     )
+  drum(f, ring)
+  for (const c of chairs) chair(f, c.u, c.w)
 }
-// The drum over the arches: a fluted band, three hanging panels of leaded glass a side, and
-// stepped rings that close in on the lens.
-function drum(f: Form, w: number) {
-  const base = ceiling + 1.1
-  f.use('plaster', 0x5b5a59)
-  const slats = 26
-  for (let i = 0; i < slats; i++) f.box(-w + ((i + 0.5) * 2 * w) / slats, base - 0.34, 0.03, (2 * w) / slats - 0.02, 0.32, 0.05, 0.006)
-  f.use('plaster', dark)
-  plate(f, [[-w, base], [w, base], [w, 8.1], [-w, 8.1]], 0, 0, [lozenge()])
-  // Daylight comes through the outer windows behind the panels.
-  for (const x of [-1.18, 0, 1.18]) panel(f, x)
-  const steps = 5
-  for (let k = 0; k < steps; k++) {
-    const [d, e] = [0.35 + k * 0.17, 0.35 + (k + 1) * 0.17],
-      y = 7.72 + k * 0.05
-    f.use('plaster', k % 2 ? 0x57565a : 0x444347)
-    const s = (z: number) => w - z * Math.tan(Math.PI / 6)
-    f.quad([-s(d), y, d], [s(d), y, d], [s(e), y, e], [-s(e), y, e])
-    f.quad([-s(d), y - 0.05, d], [s(d), y - 0.05, d], [s(d), y, d], [-s(d), y, d])
+// The landing inside the court door and the steps up from it, sunk in the floor of the hall.
+function entry(f: Form): Point[] {
+  const { half, foot, inner, tread } = landing,
+    front = -0.56,
+    back = inner - tread,
+    mid = (foot + floor) / 2
+  along(f, gate.p, gate.q, () => {
+    f.use('stone', 0xb9b5ab)
+    const level = (y: number, a: number, b: number) => f.quad([-half, y, b], [half, y, b], [half, y, a], [-half, y, a])
+    const riser = (z: number, low: number, high: number) => f.quad([-half, low, z], [half, low, z], [half, high, z], [-half, high, z])
+    level(foot, inner, -0.4)
+    riser(inner, foot, mid)
+    level(mid, back, inner)
+    riser(back, mid, floor)
+    for (const s of [-1, 1]) {
+      const side: XYZ[] = [[s * half, foot, front], [s * half, foot, back], [s * half, floor, back], [s * half, floor, front]]
+      f.quad(...((s > 0 ? side.reverse() : side) as [XYZ, XYZ, XYZ, XYZ]))
+    }
+    // A mat of brown coir before the leaves (plate 35).
+    f.use('cloth', 0x4a4034)
+    f.box(0, foot, -1.0, 1.35, 0.012, 0.6, 0.004)
+  })
+  const [ax, az] = gate.p,
+    [bx, bz] = gate.q
+  const long = Math.hypot(bx - ax, bz - az),
+    [ux, uz] = [(bx - ax) / long, (bz - az) / long]
+  const p = (u: number, w: number): Point => [(ax + bx) / 2 + u * ux - w * uz, (az + bz) / 2 + u * uz + w * ux]
+  return [p(-half, front - 0.002), p(half, front - 0.002), p(half, back), p(-half, back)]
+}
+// The round drum over the arches: a fluted band, three hanging panels of leaded glass before
+// each window, and stepped rings that close in on a white cap (plate 35).
+const wheel = 4.52,
+  foot = ceiling + 0.72,
+  sides = 144
+const around = (r: number, i: number): [number, number] => [r * Math.sin((i * 2 * Math.PI) / sides), r * Math.cos((i * 2 * Math.PI) / sides)]
+function drum(f: Form, ring: Point[]) {
+  const loop = (r: number) => Array.from({ length: 72 }, (_, i): Point => around(r, 2 * i))
+  // A wall seen from the middle, and a ring seen from below.
+  const band = (r: number, y: number, R: number, Y: number, open?: (i: number) => boolean) => {
+    for (let i = 0; i < sides; i++) {
+      if (open?.(i)) continue
+      const [a, b] = [around(r, i), around(r, i + 1)],
+        [c, d] = [around(R, i + 1), around(R, i)]
+      const [p, q]: XYZ[] = [[a[0], y, a[1]], [b[0], y, b[1]]],
+        [t, u]: XYZ[] = [[c[0], Y, c[1]], [d[0], Y, d[1]]]
+      f.tri(q, p, u)
+      f.tri(q, u, t)
+    }
   }
-  f.use('plaster', 0xd9d5c8)
-  const s = (z: number) => w - z * Math.tan(Math.PI / 6)
-  const m = 1.2,
-    c = tower.apothem - 0.28
-  f.quad([-s(m), 7.97, m], [s(m), 7.97, m], [s(2.9), 8.55, 2.9], [-s(2.9), 8.55, 2.9])
-  f.tri([-s(2.9), 8.55, 2.9], [s(2.9), 8.55, 2.9], [0, 8.72, c])
+  f.use('plaster', dark)
+  flat(f, ring, foot, [loop(wheel)], true)
+  // The windows stand behind the panels, a sixth of the round each.
+  const sill = light.low - 0.05,
+    lintel = light.high + 0.04
+  const before = (i: number) => Math.abs((((i + 0.5) % 24) + 24) % 24 - 12) > 12 - 8
+  band(wheel, foot, wheel, sill)
+  band(wheel, sill, wheel, lintel, before)
+  band(wheel, lintel, wheel, 8.1)
+  f.use('plaster', 0x5b5a59)
+  const slats = 168
+  for (let i = 0; i < slats; i++) {
+    const a = (i * 360) / slats
+    f.at(wheel * Math.sin((a * Math.PI) / 180) * 0.994, foot + 0.02, wheel * Math.cos((a * Math.PI) / 180) * 0.994, -a, () => f.box(0, 0, 0, 0.145, 0.36, 0.05, 0.007))
+  }
+  let r = wheel
+  for (let k = 0; k < 7; k++) {
+    f.use('plaster', k % 2 ? 0x57565a : 0x444347)
+    const y = 7.72 + k * 0.045
+    band(r, y, r - 0.115, y)
+    r -= 0.115
+    band(r, y, r, y + 0.045)
+  }
+  // The white cap, pale enough to look like sky.
+  f.use('plaster', 0xe2dfd4)
+  const cap = 10
+  for (let k = 0; k < cap; k++) {
+    const [a, b] = [k / cap, (k + 1) / cap].map((t) => (t * Math.PI) / 2)
+    band(r * Math.cos(a), 8.03 + 0.72 * Math.sin(a), Math.max(0.001, r * Math.cos(b)), 8.03 + 0.72 * Math.sin(b))
+  }
+  // Leads and hooks of the panels; their glass is a picture, see clubGarden.ts.
+  each((bearing, line) =>
+    f.at(0, 0, 0, bearing, () => {
+      f.use('metal', 0x22252a)
+      for (let i = 0; i < line.length; i++) f.tube([line[i], line[(i + 1) % line.length]], 0.011, 5)
+      for (const p of [line[2], line[3]]) f.tube([p, [p[0], p[1] + 0.03, -wheel + 0.02]], 0.006, 4)
+    }),
+  )
 }
-function panel(f: Form, x: number) {
-  const [b, t, h] = [light.low - 0.12, light.high + 0.1, 0.44]
-  f.at(x, b, 0.12, 0, () => {
-    const high = t - b
-    const line: P[] = [[h * 0.78, 0.16], [h, high], [-h, high], [-h * 0.78, 0.16], [0, 0]]
-    f.use('plaster', 0xb9b5a6)
-    f.slab(line.map(([x, y]) => [x, y]), -0.012, 0.012)
-    f.use('metal', 0x22252a)
-    for (let i = 0; i < line.length; i++) {
-      const [p, q] = [line[i], line[(i + 1) % line.length]]
-      f.tube([[p[0], p[1], 0], [q[0], q[1], 0]], 0.013, 5)
+// Every panel hangs a little forward at its foot. Its corners stand in the frame of its own
+// bearing: foot, right, top right, top left, left.
+function each(fn: (bearing: number, line: XYZ[]) => void) {
+  const [low, high] = [light.low - 0.02, light.high + 0.02]
+  const p = (x: number, y: number): XYZ => [x, y, -wheel + 0.1 + 0.16 * ((high - y) / (high - low))]
+  for (let i = 0; i < 6; i++)
+    for (const k of [-1, 0, 1]) fn(60 * i + 14.6 * k, [p(0, low), p(0.37, low + 0.2), p(0.45, high), p(-0.45, high), p(-0.37, low + 0.2)])
+}
+export function drumPanels() {
+  const points: number[] = [],
+    uv: number[] = [],
+    index: number[] = []
+  each((bearing, line) => {
+    const a = (bearing * Math.PI) / 180
+    for (const back of [0, 0.01]) {
+      const at = points.length / 3
+      for (const [x, y, z] of line) {
+        points.push(x * Math.cos(a) - (z - back) * Math.sin(a), y, x * Math.sin(a) + (z - back) * Math.cos(a))
+        uv.push(0.5 + x / 0.9, (y - line[0][1]) / (line[2][1] - line[0][1]))
+      }
+      for (const t of [[0, 1, 2], [0, 2, 3], [0, 3, 4]]) index.push(...(back ? t.reverse() : t).map((k) => at + k))
     }
-    for (let k = 1; k < 6; k++) {
-      const y = (high * k) / 6 + 0.14,
-        e = h * (0.78 + (0.22 * k) / 6)
-      f.tube([[-e, y + 0.07, 0.003], [0, y - 0.13, 0.003], [e, y + 0.07, 0.003]], k % 2 ? 0.02 : 0.009, 5)
-    }
-    for (const u of [-0.5, 0, 0.5]) f.tube([[u * h * 0.8, 0.1, 0.002], [u * h, high, 0.002]], 0.006, 4)
-  }, 0.1)
+  })
+  return { points, uv, index }
+}
+// A plain oak chair with a tall ladder back (plate 35).
+function chair(f: Form, u: number, w: number) {
+  along(f, gate.p, gate.q, () =>
+    f.at(u, floor, w, 180, () => {
+      f.use('oak', 0x5a4531, f.vary(0.08))
+      for (const s of [-1, 1]) {
+        f.box(s * 0.18, 0, 0.17, 0.036, 0.45, 0.036, 0.004)
+        f.box(s * 0.18, 0, -0.17, 0.036, 0.94, 0.036, 0.004)
+        f.box(s * 0.18, 0.2, 0, 0.022, 0.03, 0.32, 0.003)
+      }
+      f.box(0, 0.24, 0.17, 0.34, 0.03, 0.022, 0.003)
+      f.box(0, 0.41, 0, 0.4, 0.045, 0.4, 0.006)
+      for (const y of [0.58, 0.86]) f.box(0, y, -0.17, 0.34, 0.07, 0.022, 0.004)
+      f.box(0, 0.65, -0.17, 0.13, 0.21, 0.016, 0.003)
+    }),
+  )
 }
 // Marble slabs run out from the middle of the hall in lines of thin grey joints.
 function paving(f: Form) {

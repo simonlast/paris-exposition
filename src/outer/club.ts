@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import type { P } from './alsace.ts'
-import { edge, floor, front, gruber, high, level, planters, recess, risers, salon, shell, slopes, stairs, statue, terrace, type Point } from './clubPlan.ts'
+import { doorway, edge, floor, front, gate, gruber, high, level, planters, recess, risers, salon, shell, slopes, stairs, statue, terrace, type Point } from './clubPlan.ts'
 import { roomForm } from './clubPorch.ts'
 import { hallForm, windowLine, windowWall } from './clubHall.ts'
 import { box, cut, plate, worn } from './espagneTile.ts'
@@ -244,7 +244,6 @@ export const rear: Point[] = [
   [-8, -1.3],
 ]
 const left = (line: readonly Point[]) => [...line].reverse().map(([x, z]): Point => [-x, z])
-export const gate = { p: [-5.6, -5.7] as Point, q: [-8, -1.3] as Point }
 function back(f: Form) {
   const line = [...shell, ...rear, ...left(shell)]
   line.forEach((p, i) => {
@@ -308,35 +307,48 @@ function entrance(f: Form) {
   })
 }
 export function ironDoor(f: Form, foot: number, head: number) {
-  const z = -0.42,
+  const { z, leaf: hinge } = doorway,
     half = 1.5,
     rail = 2.5
   f.use('metal', darkIron)
-  for (const x of [-half + 0.03, -1.12, -0.83, 0.83, 1.12, half - 0.03]) f.box(x, foot, z, 0.05, head - foot, 0.05, 0.005)
+  for (const x of [-half + 0.03, -1.12, -hinge, hinge, 1.12, half - 0.03]) f.box(x, foot, z, 0.05, head - foot, 0.05, 0.005)
   f.box(0, rail, z, 2 * half, 0.05, 0.06, 0.005)
-  f.box(0, foot, z, 2 * half, 0.1, 0.06, 0.005)
-  f.box(0, foot, z, 0.07, rail - foot, 0.05, 0.005)
-  for (const s of [-1, 1]) {
-    // A tall lozenge of twisted bar on each leaf, with a pierced rose at its middle.
-    const [x, m] = [s * 0.44, (foot + rail) / 2 + 0.03]
-    const [w, h] = [0.36, 1.2]
-    f.tube([[x, m - h, z], [x + w, m, z], [x, m + h, z], [x - w, m, z], [x, m - h, z]], 0.013, 6)
-    const ring = (r: number, t: number, lobes = 0) =>
-      f.tube(Array.from({ length: 49 }, (_, i): XYZ => {
-        const a = (i * Math.PI) / 24,
-          q = r * (1 + (lobes ? 0.12 * Math.cos(lobes * a) : 0))
-        return [x + q * Math.cos(a), m + q * Math.sin(a), z]
-      }), t, 5)
-    ring(0.12, 0.022)
-    ring(0.19, 0.008)
-    ring(0.27, 0.01, 8)
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4
-      f.bar([x + 0.13 * Math.cos(a), m + 0.13 * Math.sin(a), z], [x + 0.29 * Math.cos(a), m + 0.29 * Math.sin(a), z], 0.012)
-    }
-  }
+  for (const s of [-1, 1]) f.box((s * (half + hinge)) / 2, foot, z, half - hinge, 0.1, 0.06, 0.005)
   f.use('pane', 0xe6ece8)
-  f.slab(box(-half, foot, half, head).map(([x, y]) => [x, y]), z - 0.03, 0.006, [], true)
+  const sheet = (l: number, r: number, low: number, high: number, at: number) =>
+    f.slab(box(l, low, r, high).map(([x, y]) => [x, y]), at, 0.006, [], true)
+  sheet(-half, half, rail, head, z - 0.03)
+  for (const s of [-1, 1]) sheet(Math.min(s * half, s * hinge), Math.max(s * half, s * hinge), foot, rail, z - 0.03)
+  // Both leaves stand open into the hall, one a little less than the other.
+  for (const s of [-1, 1])
+    f.at(s * (hinge - 0.03), 0, z - 0.03, s * (s > 0 ? 84 : 79), () => {
+      const w = hinge - 0.04
+      // From the hinge towards the middle of the opening.
+      const at = (d: number) => -s * d
+      f.use('metal', darkIron)
+      for (const d of [0.025, w - 0.025]) f.box(at(d), foot + 0.01, 0, 0.05, rail - foot - 0.03, 0.045, 0.005)
+      f.box(at(w / 2), foot + 0.01, 0, w, 0.1, 0.05, 0.005)
+      f.box(at(w / 2), rail - 0.07, 0, w, 0.045, 0.045, 0.005)
+      // A tall lozenge of twisted bar on each leaf, with a pierced rose at its middle.
+      const [x, m] = [at(w / 2), (foot + rail) / 2 + 0.03]
+      const [b, h] = [0.34, 1.12]
+      f.tube([[x, m - h, 0], [x + b, m, 0], [x, m + h, 0], [x - b, m, 0], [x, m - h, 0]], 0.013, 6)
+      const ring = (r: number, t: number, lobes = 0) =>
+        f.tube(Array.from({ length: 49 }, (_, i): XYZ => {
+          const a = (i * Math.PI) / 24,
+            q = r * (1 + (lobes ? 0.12 * Math.cos(lobes * a) : 0))
+          return [x + q * Math.cos(a), m + q * Math.sin(a), 0]
+        }), t, 5)
+      ring(0.12, 0.022)
+      ring(0.19, 0.008)
+      ring(0.27, 0.01, 8)
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4
+        f.bar([x + 0.13 * Math.cos(a), m + 0.13 * Math.sin(a), 0], [x + 0.29 * Math.cos(a), m + 0.29 * Math.sin(a), 0], 0.012)
+      }
+      f.use('pane', 0xe6ece8)
+      sheet(Math.min(at(0.03), at(w - 0.03)), Math.max(at(0.03), at(w - 0.03)), foot + 0.1, rail - 0.05, -0.02)
+    })
 }
 
 // Terrace: its wall over the hedge, two flights of steps, tubs of painted tiles and a plinth.

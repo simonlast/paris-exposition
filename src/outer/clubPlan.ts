@@ -43,7 +43,9 @@ export const shell: Point[] = [
 ]
 
 // Ground of the terrace, then a slope of gravel down to the court behind.
-export function level(x: number, z: number) {
+export function level(x: number, z: number, built = true) {
+  const inside = built && Math.abs(x) < 10 && Math.abs(z) < 14 ? gateLevel(x, z) : undefined
+  if (inside !== undefined) return terrace + inside
   if (z > edge.z) {
     if (x < edge.left || x > edge.right) return 0
     const { count, high, tread } = risers
@@ -65,6 +67,89 @@ export function level(x: number, z: number) {
   return Math.min(y, terrace - 0.55 * ease((-4.5 - x) / 1.5) * ease((2.6 - z) / 4.4))
 }
 export const slopes = { back: -7.5, left: -24.5, right: 16.2, run: 7.5 }
+
+// Gruber's window looks out on the side away from the hall.
+export const gruber = { at: 62, half: 1.23, sill: floor + 0.72, side: 2.37, head: 2.88, top: 0.55 }
+// The court door, from post to post, and the inside of the walls all round the hall, its
+// gallery and the round salon.
+export const gate = { p: [-5.6, -5.7] as Point, q: [-8, -1.3] as Point }
+const arcOf = (r: number, from: number, to: number, n: number): Point[] =>
+  Array.from({ length: n + 1 }, (_, i): Point => {
+    const a = ((from + ((to - from) * i) / n) * Math.PI) / 180
+    return [salon.x + r * Math.sin(a), salon.z - r * Math.cos(a)]
+  })
+const mirror = (line: readonly Point[]) => [...line].reverse().map(([x, z]): Point => [-x, z])
+const side: Point[] = [[6.77, 7.27], [7.05, 7.0], [7.15, 3.4], [8.3, 1.9], [8.15, -0.7]]
+export const lining: Point[] = [
+  ...side,
+  ...arcOf(2.72, 112, gruber.at + 27, 4),
+  ...arcOf(2.72, gruber.at - 27, -8, 7),
+  [3.3, -7.3], [3.3, -9.3], [2.45, -9.5], [2.45, -11.7], [1.3, -13], [-1.3, -13], [-2.45, -11.7], [-2.45, -9.5], [-3.3, -9.3], [-3.3, -7.3],
+  [-5.1, -5.44], [-7.52, -1.04],
+  ...mirror(side).slice(1),
+  [-3.12, 4.84], [3.12, 4.84],
+]
+// The hall lies 40 cm over the court door. Inside the leaves a landing as wide as the door
+// comes first, then two steps. Lengths are out from the middle of the outer wall.
+export const landing = { half: 1.5, foot: 0.05, inner: -1.5, tread: 0.3 }
+export const doorway = { leaf: 0.83, z: -0.42 }
+const [ux, uz] = [gate.q[0] - gate.p[0], gate.q[1] - gate.p[1]].map((d) => d / Math.hypot(gate.q[0] - gate.p[0], gate.q[1] - gate.p[1]))
+// Along the court door and out from it.
+export const atGate = (x: number, z: number): Point => {
+  const [a, b] = [x - (gate.p[0] + gate.q[0]) / 2, z - (gate.p[1] + gate.q[1]) / 2]
+  return [a * ux + b * uz, a * -uz + b * ux]
+}
+export const hexApothem = 4.72
+export const pierHalf = 1.74
+// Chairs against the piers by the court door, along and out from it as above.
+export const chairs = [-2.42, -1.98, 1.98, 2.42].map((u) => ({ u, w: -1.62 }))
+function distance(line: readonly Point[], x: number, z: number, skip?: (a: Point, b: Point) => boolean) {
+  let within = false,
+    near = Infinity
+  line.forEach(([a, b], i) => {
+    const [c, d] = line[(i + 1) % line.length]
+    if (b > z !== d > z && x < a + ((z - b) / (d - b)) * (c - a)) within = !within
+    if (skip?.([a, b], [c, d])) return
+    const l = (c - a) ** 2 + (d - b) ** 2,
+      t = l && Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l))
+    near = Math.min(near, Math.hypot(x - a - t * (c - a), z - b - t * (d - b)))
+  })
+  return { within, near }
+}
+const leaves = (a: Point) => a[0] === -5.1
+// Inside the club: undefined outside, else whether something stands there.
+export function hallHit(x: number, z: number, pad: number): boolean | undefined {
+  const [u, w] = atGate(x, z)
+  const through = Math.abs(u) < doorway.leaf - 0.06 - pad * 0.8
+  if (w > -1.35 && w < 0.35 + pad && through) return false
+  const { within, near } = distance(lining, x, z, (a) => leaves(a) && through)
+  if (!within) return undefined
+  if (near < pad) return true
+  // The open leaves and the lights beside them.
+  if (w > -1.35 - pad && Math.abs(u) < landing.half + pad) return !through
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3
+    const [s, d] = [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)]
+    if (Math.abs(d - hexApothem) < 0.55 + pad && Math.abs(s) > pierHalf - pad && Math.abs(s) < 3.1) return true
+  }
+  if (chairs.some((c) => Math.hypot(u - c.u, w - c.w) < 0.26 + pad)) return true
+  // The radiator under the window of the salon, and its stools.
+  const a = (gruber.at * Math.PI) / 180
+  const [p, q] = [x - salon.x, z - salon.z]
+  const [side, out] = [p * Math.cos(a) + q * Math.sin(a), p * Math.sin(a) - q * Math.cos(a)]
+  return out > 1.62 - pad && Math.abs(side) < 1.75 + pad
+}
+// Floors in and before the court door, over the terrace.
+function gateLevel(x: number, z: number) {
+  const [u, w] = atGate(x, z)
+  if (w > -0.62 && w < 1.75 && Math.abs(u) < 2.3 - Math.max(0, 0.65 - w) * 0.3) {
+    if (w < 0.65) return landing.foot
+    return landing.foot - 0.15 * Math.ceil((w - 0.65) / 0.35)
+  }
+  if (!distance(lining, x, z).within) return undefined
+  if (Math.abs(u) < landing.half && w > landing.inner - landing.tread) return w > landing.inner ? landing.foot : (landing.foot + floor) / 2
+  return floor
+}
 
 // Closed ground: the building itself, piers, planters, statue and the low wall over the hedge.
 const body: Point[] = [
@@ -119,6 +204,8 @@ function touches(line: readonly Point[], x: number, z: number, pad: number) {
   return within || near < pad
 }
 export function clubHit(x: number, z: number, pad: number) {
+  const inside = hallHit(x, z, pad)
+  if (inside !== undefined) return inside
   if (touches(body, x, z, pad) || touches(outer, Math.abs(x), z, pad)) return true
   const on = (l: number, r: number, far: number, close: number) =>
     x > l - pad && x < r + pad && z > far - pad && z < close + pad
@@ -135,8 +222,6 @@ export function clubHit(x: number, z: number, pad: number) {
   if (x > 14.2 - pad && x < 16.4 + pad && z > 6 && z < 16.4) return Math.hypot(x - 11.4, z - 11.2) > 4.0 - pad
   return false
 }
-// Gruber's window looks out on the side away from the hall.
-export const gruber = { at: 62, half: 1.23, sill: floor + 0.72, side: 2.37, head: 2.88, top: 0.55 }
 
 // The carved fields over the three doors. Each stands on the sunk wall of its bay, with its
 // foot where the arch begins.

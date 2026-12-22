@@ -14,7 +14,8 @@ Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched door
 
 - **Three carved panels by Silvestre** over the doors, Les Éléments, a figure with lions, and La Flore. The article's photographs may not be published, so they gave only the shape: depth read from the picture by `tools/sculpture/relief.py --fine --wide`, the outline of the arch cut to our door. Colour and grain are our plaster.
 - **Palms and mosaics.** `tools/club.py surfaces` draws the palms from the lines of A45586 and lays the mosaics stone by stone, with the sizes, gaps and shares of colour counted on the plate.
-- **Gruber's window**, `tools/club.py window`, from A47655S and A47656S. Gruber died in 1936. The hall's arch hides its two upper corners, so their slant is ours.
+- **The drum.** Plate 35 of the article shows it round, over the six arches: a fluted band, three hanging panels of leaded glass before each window, seven rings and a white cap. `tools/club.py opal` draws the glass of the panels in the lines of the plate. Its pieces are ours.
+- **Gruber's window**, `tools/club.py window`, from the 2048 pixel scans of A47655S and A47656S. The camera of A47655S has the lens of the plates in the Pavillon du Vitrail, by the same hand. At the distance it gives, 5.5 m, the radiator comes out at its measured height. Gruber died in 1936. The hall's arch hides its two upper corners, so their slant is ours.
 - **Walks.** Today's lawn lies where the terrace and walks were. `tools/club.py walks` cuts them out of `ground.webp`. Run it again after `tools/parisCity.py`. `walks` in `src/outer/clubPlan.ts` lays the pale gravel.
 
 ## Neighbours
@@ -26,6 +27,8 @@ Plot 97, by Pierre Tournon: a six-sided hall behind a front of three arched door
 - Sarrabezolles' gilded Minerva, « La Danse triomphale », stood on the plinth to the right. A45607S and A45608S show it from one side only. Sarrabezolles died in 1971, so the rights need a decision too.
 - A small white statue stood across the court on a stepped base, at x -22.4, z -14 in the club's frame (A45586). Its maker is not known.
 - The right porch is the left one seen in a mirror. Only its front is on a plate.
+- The court door is 40 cm lower than the hall by the steps of the plates. The landing and two steps inside it are inferred.
+- The pictures and dioramas on the walls of the hall. Plate 35 shows that they hung there, not what they were.
 - The colours of the hall. No colour plate shows more of it than the wall round Gruber's window.
 - The commemorative plaque by Expert and Sarrabezolles at the back of the gallery.
 - The parterre on the axis of the terrace, plan VI.

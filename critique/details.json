@@ -5764,5 +5764,45 @@
     0.83
    ]
   }
+ ],
+ "A47655S": [
+  {
+   "name": "Medallion with bird and basket",
+   "box": [
+    0.3,
+    0.23,
+    0.69,
+    0.66
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Marbled glass at the left",
+   "box": [
+    0.11,
+    0.14,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "name": "Marbled glass at the right",
+   "box": [
+    0.6,
+    0.14,
+    0.88,
+    0.8
+   ]
+  },
+  {
+   "name": "Radiator before the window",
+   "box": [
+    0.26,
+    0.72,
+    0.74,
+    0.92
+   ],
+   "walk": 1.5
+  }
  ]
 }

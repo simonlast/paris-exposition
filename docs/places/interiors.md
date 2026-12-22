@@ -44,7 +44,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 71   | Berry-Nivernais     | Rooms of the farm                      | None found                        | A rope hangs across the open door, as in A45629. The rooms are dark       |
 | 76   | Grande-Bretagne     | Salon d'honneur, hall of religious art | A47908, A47909                    | Hall and gallery can be walked. The hall of religious art is closed       |
 | 83   | Italie              | Entrance hall                          | A47910                            | Walk in from the avenue                                                   |
-| 97   | Club des architectes | Hall, gallery and round salon | A47655S, plate 35 of cm-club | Built, seen through the doors. Closed |
+| 97   | Club des architectes | Hall, gallery and round salon | A47655S, plate 35 of cm-club | Walk in from the court behind, through the iron door and up two steps. The landing inside the door is inferred |
 | 83   | Italie              | Office of the commissioner             | A47911                            | Closed. Not a public room                                                 |
 | 106  | Tourisme            | Main hall                              | cca-tourism-hall, salvany-tourism | Can be walked                                                             |
 | 112  | L'Esprit Nouveau    | Hanging garden and living room         | Search the catalogue              | Walk in from the garden                                                   |

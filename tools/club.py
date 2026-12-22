@@ -95,6 +95,29 @@ def laid(tones, w, n, gap, wander, gold, dim=1.0):
     return face * joint + mortar * (1 - joint)
 
 
+def opal(out):
+    """A panel of the drum: milky glass in five falls of dark lead, read from plate 35."""
+    w, h = 384, 576
+    y, x = np.mgrid[0:h, 0:w].astype("f4")
+    u, v = np.abs(x / w - 0.5) * 2, y / h
+    milk = noise(h, w, 6) * 0.5 + noise(h, w, 18) * 0.32 + noise(h, w, 70) * 0.12
+    lay = np.floor((v - 0.17 * (1 - u**1.3)) * 5.2)
+    piece = np.sin(lay * 12.9 + np.floor((x / w) * 4) * 78.2) * 43758.5
+    tint = (piece - np.floor(piece)) - 0.5
+    tone = 0.6 + 0.3 * milk + 0.1 * tint
+    rgb = tone[..., None] * np.array([1.0, 0.965, 0.87])
+    rgb += np.where(tint > 0.36, 1, 0)[..., None] * np.array([0.02, -0.03, -0.12])
+    lead = np.zeros((h, w), "f4")
+    for k in range(6):
+        fall = 0.02 + k * 0.165 + 0.19 * (1 - u**1.35)
+        thick = 0.017 + 0.012 * (1 - u)
+        lead = np.maximum(lead, np.clip((thick - np.abs(v - fall)) * h / 1.5, 0, 1))
+    for at in (0.0, 0.5):
+        lead = np.maximum(lead, np.clip((0.011 - np.abs(u - at)) * w / 3, 0, 1))
+    lead = np.maximum(lead, np.clip((u - 0.965) * w / 3, 0, 1))
+    save(out / "club-opal.webp", rgb * (1 - lead[..., None]) + np.array([0.035, 0.035, 0.04]) * lead[..., None], 84)
+
+
 def lift(rgb, gain):
     """The scene's film curve deepens contrasts. This much more light, in linear terms, gives
     the palms and mosaics the same tone beside the plaster as on A45586."""
@@ -136,8 +159,10 @@ def window(plates, out):
     views = []
     for name, corners in CORNERS.items():
         plate = cv2.imread(str(plates / (name + ".jpg")))
+        # Corners are in pixels of the 593 wide copy.
         k = w / (corners[1][0] - corners[0][0])
-        big = cv2.resize(plate, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+        size = (round(593 * k), round(800 * k))
+        big = cv2.resize(plate, size, interpolation=cv2.INTER_CUBIC)
         m = cv2.getPerspectiveTransform(np.float32(corners) * k, np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
         views.append(cv2.warpPerspective(big, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE))
     # Line the second plate up on the first in tiles, so that both keep their leads.
@@ -201,4 +226,4 @@ def walks(_, out):
 
 if __name__ == "__main__":
     step, plates, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-    {"surfaces": surfaces, "window": window, "walks": walks}[step](plates, out)
+    {"surfaces": surfaces, "window": window, "opal": lambda _, out: opal(out), "walks": walks}[step](plates, out)

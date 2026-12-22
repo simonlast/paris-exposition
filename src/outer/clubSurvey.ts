@@ -15,6 +15,14 @@ const views: [string, string, Omit<Match, 'id' | 'name' | 'stop' | 'ref'>, strin
     { x: 143.615, z: -201.075, y: 0.75, eye: 1.6898, yaw: 260.811, pitch: 3.2917, roll: 0.273, fov: 42.9499, shift: -0.0068, aspect: 1520 / 2048 },
     'The porch, its niches and fountain · the statue and the buildings across the court are not drawn yet',
   ],
+  // The lens is that of the plates in the Pavillon du Vitrail, taken by the same hand. At the
+  // distance it gives, the radiator before the glass comes out at its measured height.
+  [
+    'A47655S',
+    'Window by Jacques Gruber',
+    { x: 135.537, z: -215.787, y: 1.2, eye: 1.6, yaw: 353.76, pitch: 0, roll: 0, fov: 44.6, shift: 0.1034, aspect: 1520 / 2048 },
+    'The whole window and the radiator before it',
+  ],
 ]
 export const survey: (Match & { scope: string })[] = views.map(([id, name, view, scope]) => ({
   id,

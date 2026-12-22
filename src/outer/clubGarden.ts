@@ -2,12 +2,11 @@ import { bush, grassPlot, hedge, sow } from '../gardens.ts'
 import { PlaneGeometry } from 'three'
 import { clubName } from '../signs/club.ts'
 import { inscribe } from '../signs/relief.ts'
-import { gate } from './club.ts'
 import { group, groundForm } from '../kit.ts'
-import { painting } from '../paintings.ts'
-import { edge, level, planters, slopes, stairs, statue, terrace } from './clubPlan.ts'
+import { paper, painting } from '../paintings.ts'
+import { edge, gate, level, lining, planters, slopes, stairs, statue, terrace } from './clubPlan.ts'
 import { porchPictures } from './clubPorch.ts'
-import { lining, windowLine } from './clubHall.ts'
+import { drumPanels, windowLine } from './clubHall.ts'
 
 // Planting round the club, and every surface of it that carries a picture. The hedge, the
 // tiled tubs and the grass strip are read from A45607S.
@@ -75,7 +74,7 @@ export function clubGarden() {
     [-5.2, -9.4, 1.1, 2.1],
     [-4.6, -11.6, 1.1, 2.0],
   ])
-    bush(x, z, r, h, level(x, z))
+    bush(x, z, r, h, level(x, z, false))
 }
 function ground() {
   // Gravel over the whole terrace and down the slope to the court.
@@ -89,7 +88,7 @@ function ground() {
       const [nx, nz] = [Math.round((r - l) / cell), Math.round((t - b) / cell)]
       const g = new PlaneGeometry(r - l, t - b, nx, nz).rotateX(-Math.PI / 2).translate((l + r) / 2, 0, (b + t) / 2)
       const p = g.attributes.position
-      for (let i = 0; i < p.count; i++) p.setY(i, level(p.getX(i), Math.min(z, p.getZ(i))) - 0.004)
+      for (let i = 0; i < p.count; i++) p.setY(i, level(p.getX(i), Math.min(z, p.getZ(i)), false) - 0.004)
       g.computeVertexNormals()
       return g
     },
@@ -97,6 +96,9 @@ function ground() {
   )
 }
 function glass() {
+  // Opal glass in the drum, lit by the windows behind it.
+  const { points, uv, index } = drumPanels()
+  group(0, terrace, 0, 0, () => paper('club-opal', points, uv, index, { tone: 0xd8d2c0, lit: 0.6 }))
   const i = 9
   const [p, q] = [lining[i], lining[i + 1]]
   const bearing = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI + 180
