@@ -57,9 +57,10 @@ const streets = `
     vec3 gravel=vec3(.27,.243,.2)*(.82+.36*patches), soil=mix(vec3(.108,.086,.06),vec3(.082,.084,.046),noise2(askew*.5));
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
-    if(away<60.) {
-      bare=garden*(1.-smoothstep(25.,60.,away));
-      Ground stones=hexGround(vGround,gx,gy,STONES), sand=hexGround(vGround*1.37,gx*1.37,gy*1.37,SAND);
+    // Only where a visitor can stand beside it.
+    if(away<45. && vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380.) {
+      bare=garden*(1.-smoothstep(20.,45.,away));
+      Ground stones=hexGround(vGround,gx,gy,STONES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
       float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
       vec3 near=mix(soil*sand.colour/vec3(.39,.345,.275),mix(gravel,soil*2.,.6*damp)*stones.colour/vec3(.385,.347,.285),max(strewn,1.-damp));
       tread=mix(tread,near,bare);
