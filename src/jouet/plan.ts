@@ -88,6 +88,8 @@ export const columns = [
   [5.45, 3.4],
   [18.28, 3.35],
 ] as const
+// Wire basket by the pavilion (A47247).
+export const basket = [6.1, 5.35] as const
 // Picket fences of the two lawns, with their cut-out figures.
 export const pickets = [
   { from: [-1.25, 1.8], to: [4.5, 1.7] },
@@ -114,6 +116,39 @@ const boxes: readonly Box[] = [
   // Railing on the street.
   [30.4, 31.4, -10, -4.4],
 ]
+// The island round the village and the open square before its arch, seen from
+// the air on 24 May 1925. Estimated trees give way to the trunks below.
+export function jouetClearing(x: number, z: number) {
+  const a = (village.bearing * Math.PI) / 180,
+    dx = x - village.x,
+    dz = z - village.z
+  const u = dx * Math.cos(a) + dz * Math.sin(a),
+    v = dz * Math.cos(a) - dx * Math.sin(a)
+  return u > -42 && u < 60 && v > -21 && v < 21
+}
+// Trunks from the plan. The photograph from the air tells old trees from young.
+export const jouetTrees = (
+  [
+    [-194.7, 119, 0],
+    [-156.9, 116, 1],
+    [-151.1, 115.6, 1],
+    [-145.6, 114.9, 1],
+    [-203.6, 146.1, 1],
+    [-197.7, 151.7, 1],
+    [-191.9, 151.6, 1],
+    [-186.2, 150.9, 0],
+    [-180.6, 149.9, 0],
+    [-175, 149.2, 0],
+    [-169.7, 148.7, 1],
+    [-164, 148, 1],
+  ] as const
+).map(([x, z, old], i) => ({
+  x,
+  z,
+  height: (old ? 14.5 : 7.5) + ((i * 0.618) % 1) * 2,
+  width: old ? 0.92 : 0.8,
+  angle: i * 2.4,
+}))
 export function jouetHit(x: number, z: number, pad: number) {
   const dx = x - village.x,
     dz = z - village.z
@@ -128,9 +163,10 @@ export function jouetHit(x: number, z: number, pad: number) {
       p = (u - s.x) * Math.cos(b) + (v - s.z) * Math.sin(b),
       q = (v - s.z) * Math.cos(b) - (u - s.x) * Math.sin(b)
     // The rail stands 0.7 m before the front.
-    if (Math.abs(p) < s.w / 2 + 0.33 + pad && q > -s.d - pad && q < 0.72 + pad) return true
+    if (Math.abs(p) < s.w / 2 + 0.33 + pad && q > -s.d - pad && q < 0.62 + pad) return true
   }
-  for (const [p, q] of [...lamps, ...columns]) if (Math.hypot(u - p, v - q) < 0.42 + pad) return true
+  for (const [p, q] of [...lamps, ...columns, basket])
+    if (Math.hypot(u - p, v - q) < 0.42 + pad) return true
   for (const line of ring)
     for (let i = 1; i < line.length; i++) {
       const [p, q] = line[i - 1],

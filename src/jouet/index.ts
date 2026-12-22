@@ -7,6 +7,12 @@ import { shops } from './stalls.ts'
 const form = (seed: number, build: (f: Form) => void) => () => {
   const f = new Form(seed)
   build(f)
+  // Autochromes show weathered paint. Pull every colour a little towards grey.
+  for (const { c, count } of f.parts.values())
+    for (let i = 0; i < count * 3; i += 3) {
+      const grey = 0.3 * c[i] + 0.59 * c[i + 1] + 0.11 * c[i + 2]
+      for (let k = i; k < i + 3; k++) c[k] = grey + 0.78 * (c[k] - grey)
+    }
   return f
 }
 export const jouetForms = {

@@ -8,13 +8,14 @@ import {
   columns,
   ends,
   great,
+  basket,
   lamps,
   mill,
   pickets as fences,
   platform,
   stalls,
 } from './plan.ts'
-import { both, cut, deck, hoops, paint, pickets, rounded, smooth } from './parts.ts'
+import { both, cut, deck, doll, hoops, paint, pickets, rounded, smooth } from './parts.ts'
 import { gaps } from './stalls.ts'
 
 const ink = 0x3c4660
@@ -33,7 +34,8 @@ function lamp(f: Form, x: number, z: number) {
         ][i % 4]
         return [(k[0] * s) / 2, y, (k[1] * s) / 2]
       }
-      for (let i = 0; i < 4; i++) f.quad(p(a, y0, i), p(a, y0, i + 1), p(b, y1, i + 1), p(b, y1, i))
+      for (let i = 0; i < 4; i++)
+        f.standing(() => f.quad(p(a, y0, i), p(a, y0, i + 1), p(b, y1, i + 1), p(b, y1, i)))
     }
     f.use('wood', 0xd8cda2)
     f.box(0, 0, 0, 0.66, 0.16, 0.66, 0.012)
@@ -45,10 +47,10 @@ function lamp(f: Form, x: number, z: number) {
       [0.42, 0.35],
     ])
       f.box(0, y, 0, w, 0.085, w, 0.018)
-    mast(0.5, 3.24, 0.29, 0.215, 0x6885b4)
-    mast(3.36, 4.78, 0.205, 0.165, 0x6885b4)
-    mast(4.92, 5.3, 0.15, 0.13, 0x596f97)
-    mast(5.3, 5.5, 0.13, 0.0, 0x596f97)
+    mast(0.5, 3.24, 0.29, 0.215, 0x7e8fac)
+    mast(3.36, 4.78, 0.205, 0.165, 0x7e8fac)
+    mast(4.92, 5.3, 0.15, 0.13, 0x68779a)
+    mast(5.3, 5.5, 0.13, 0.0, 0x68779a)
     f.use('wood', paint.yellow)
     for (const y of [3.2, 3.29, 3.38])
       f.box(0, y, 0, y === 3.29 ? 0.25 : 0.29, 0.07, y === 3.29 ? 0.25 : 0.29, 0.016)
@@ -164,7 +166,7 @@ function pavilion(f: Form) {
   for (const [x, z] of columns) column(f, x, z, 0.45, y, under, bands)
   toadstool(
     f,
-    rounded(left - 0.75, right + 0.75, far - 0.75, near + 0.75, 2.1, 8),
+    rounded(left - 0.25, right + 1.35, far - 0.75, near + 0.75, 2.1, 8),
     [11.85, 0.8],
     under,
     [
@@ -223,46 +225,18 @@ function pavilion(f: Form) {
   ] as const) {
     side(x0, z, turn, wide, 2)
     side(x1, z, turn, c.right - 14.7, 1)
-    f.use('wood', 0x8d5a45)
+    f.use('wood', 0x8c7058)
     f.at(x0, 0, z, turn, () =>
-      letters(f, 'SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS', 0, 2.88, 0.004, 3.7, 0.21, 0.02, 0.006),
+      letters(f, 'SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS', 0, 2.88, 0.004, 3.7, 0.21, 0.014, 0.004),
     )
     f.at(x1, 0, z, turn, () => {
-      letters(f, 'BÉBÉ JUMEAU', 0, 3.08, 0.004, 1.2, 0.17, 0.018, 0.006)
-      letters(f, 'FABRIQUE DE BÉBÉS', 0, 2.82, 0.004, 1.6, 0.14, 0.015, 0.006)
+      letters(f, 'BÉBÉ JUMEAU', 0, 3.08, 0.004, 1.2, 0.17, 0.013, 0.004)
+      letters(f, 'FABRIQUE DE BÉBÉS', 0, 2.82, 0.004, 1.6, 0.14, 0.012, 0.004)
     })
   }
   side(c.left, mid, 90, c.near - c.far, 2)
   side(c.right, mid, -90, c.near - c.far, 2)
   // Dolls and soft animals in rows on the shelf.
-  const coats = [0xd8b9a4, 0xb9c4cf, 0xe5dcc8, 0xbd7f6d, 0x8fa088, 0xd9c27c]
-  const doll = (x: number, z: number, s: number) => {
-    f.use('weave', coats[Math.floor(f.random() * 6)], f.vary(0.1))
-    f.lathe(
-      x,
-      z,
-      [
-        [1.15, 0.13 * s],
-        [1.15 + 0.1 * s, 0.11 * s],
-        [1.15 + 0.24 * s, 0.05 * s],
-        [1.15 + 0.3 * s, 0.045 * s],
-        [1.15 + 0.31 * s, 0],
-      ],
-      12,
-      0.12,
-      7,
-    )
-    f.use('wood', 0xe6c2a4)
-    const h = 1.15 + 0.38 * s
-    const ball = (r: number, a0 = -Math.PI / 2) =>
-      Array.from({ length: 8 }, (_, i) => {
-        const a = a0 + ((Math.PI / 2 - a0) * i) / 7
-        return [h + r * Math.sin(a), Math.max(0, r * Math.cos(a))]
-      })
-    f.lathe(x, z, ball(0.075 * s), 12)
-    f.use('weave', [0x5a3d28, 0xc49a52, 0x2f2926, 0xe9e0cc][Math.floor(f.random() * 4)])
-    f.lathe(x, z, ball(0.084 * s, 0.05), 12)
-  }
   for (const [l, r] of [
     [c.left + 0.25, 14.1],
     [14.8, c.right - 0.25],
@@ -272,11 +246,11 @@ function pavilion(f: Form) {
       [c.far + 0.32, 1],
     ])
       for (const [row, s] of [
-        [0, 0.75],
-        [0.3, 1.15],
+        [0, 0.42],
+        [0.32, 0.72],
       ])
         for (let x = l + 0.08; x < r; x += 0.24 + 0.14 * f.random())
-          doll(x, z0 + o * row, s * f.vary(0.2))
+          doll(f, x, 1.15, z0 + o * row, s * f.vary(0.18), o < 0 ? 0 : 180)
 }
 
 // Figures sawn from board and painted, traced from A47245S and A47198S.
@@ -588,6 +562,29 @@ export function lawnBlades() {
 export function court(f: Form) {
   pavilion(f)
   for (const [x, z] of lamps) lamp(f, x, z)
+  // Basket of iron slats that open like a sheaf.
+  f.use('metal', 0x3a3a34)
+  const slat = [
+    [0.17, 0.04],
+    [0.15, 0.4],
+    [0.17, 0.62],
+    [0.27, 0.8],
+  ]
+  for (let i = 0; i < 20; i++) {
+    const a = (i * Math.PI) / 10
+    const p = slat.map(([r, y]): XYZ => [basket[0] + r * Math.cos(a), y, basket[1] + r * Math.sin(a)])
+    for (let j = 1; j < p.length; j++) f.bar(p[j - 1], p[j], 0.022, 0.006)
+  }
+  for (const [r, y] of slat.slice(0, 3))
+    f.lathe(
+      basket[0],
+      basket[1],
+      [
+        [y - 0.012, r + 0.004],
+        [y + 0.012, r + 0.004],
+      ],
+      20,
+    )
   f.use('stone', 0x59643a)
   for (const line of Object.values(lawns)) deck(f, line, -0.05, 0.05)
   for (const [l, r, a, b] of banks) {
@@ -649,9 +646,9 @@ export function entrances(f: Form) {
   })
   // Name on the wall beside the way in (A45675S).
   f.at(30.62, 0, 0, -90, () => {
-    f.use('wood', 0xa9573c)
-    letters(f, 'VILLAGE DU', 8.45, 2.83, 0.012, 1.75, 0.21, 0.05, 0.02)
-    letters(f, 'JOUET', 8.25, 2.3, 0.012, 2.45, 0.42, 0.09, 0.02)
+    f.use('wood', 0x7b4630)
+    letters(f, 'VILLAGE DU', 8.45, 2.86, 0.012, 1.9, 0.22, 0.05, 0.02)
+    letters(f, 'JOUET', 8.25, 2.27, 0.012, 2.7, 0.5, 0.1, 0.02)
   })
   // Iron railing on a stone kerb along the pavement.
   const line = [
@@ -754,7 +751,7 @@ export function pictures() {
   ]
   stalls.forEach((s, i) => {
     const wide = s === great
-    hang(s, 0, 3.48, -0.193, oval, medal[seen[i] ?? (i * 3 + (i >> 2)) % 5])
+    hang(s, 0, 3.48, -0.112, oval, medal[seen[i] ?? (i * 3 + (i >> 2)) % 5])
     const v = view[shown[i] ?? (i * 2 + (i >> 1)) % 5]
     if (wide) for (const e of both) hang(s, e * 1.05, 1.52, -0.6, box(2.05, 1.66), view[e > 0 ? 2 : 1])
     else hang(s, 0, 1.52, -0.6, box(s.w - 0.25, 1.66), v)

@@ -3,16 +3,16 @@ import type { Form, XYZ } from '../cours/form.ts'
 
 export const both = [-1, 1] as const
 export const paint = {
-  blue: 0x92adcd,
-  deep: 0x6f8fb9,
-  navy: 0x3b4866,
+  blue: 0xa3b3c8,
+  deep: 0x8a9cb9,
+  navy: 0x424c61,
   white: 0xe9e4d6,
   cream: 0xe0d8bc,
-  yellow: 0xdcc878,
+  yellow: 0xd9ca8c,
   felt: 0xa99c8a,
   roll: 0x9a7f6c,
   black: 0x2f2d2c,
-  green: 0x5f8f69,
+  green: 0x6d8f72,
   red: 0xb0553c,
 }
 
@@ -146,7 +146,7 @@ export function pickets(
       const a = (k * Math.PI) / 6
       return [x + (w / 2) * Math.cos(a), t - w / 2 + (w / 2) * Math.sin(a)]
     })
-    f.slab([[x - w / 2, 0.03], [x + w / 2, 0.03], ...head], 0, 0.028, [], true)
+    f.standing(() => f.slab([[x - w / 2, 0.03], [x + w / 2, 0.03], ...head], 0, 0.028, [], true))
   }
   f.use('wood', colour, 0.97)
   for (const y of [0.17, h - 0.24]) f.box((l + r) / 2, y, -0.02, r - l + w, 0.075, 0.035, 0.004)
@@ -154,7 +154,10 @@ export function pickets(
 // Board cut to an outline and painted one colour, 18 mm thick.
 export function cut(f: Form, colour: number, points: number[][], z = 0, depth = 0.018) {
   f.use('wood', colour)
-  f.slab(points, z, depth, [], true)
+  const span = (k: number) => Math.max(...points.map((p) => p[k])) - Math.min(...points.map((p) => p[k]))
+  const draw = () => f.slab(points, z, depth, [], true)
+  if (span(1) > span(0)) f.standing(draw)
+  else draw()
 }
 // Hoops of iron wire along the edge of a lawn.
 export function hoops(f: Form, line: readonly (readonly number[])[], h = 0.17, pitch = 0.2) {
@@ -202,4 +205,133 @@ export function smooth(points: readonly (readonly number[])[], times = 2, open =
     p = next
   }
   return p
+}
+
+// Dressed doll of about 1925, seated or standing, facing +z. Its height is s.
+export function doll(f: Form, x: number, y: number, z: number, s: number, turn: number) {
+  const pick = <V>(list: readonly V[]) => list[Math.floor(f.random() * list.length)]
+  const lace = [0xeae4d6, 0xe4d9c4, 0xdcc3b4, 0xc2cbd0, 0xe8ddc0, 0xb98d7c, 0xa9b3a0]
+  const coat = pick(lace),
+    hair = pick([0x5a3d28, 0x8a5f34, 0x2f2926, 0xb08a4e])
+  const sit = f.random() < 0.45,
+    drop = sit ? 0.27 : 0
+  f.at(x, y, z, turn + 40 * (f.random() - 0.5), () => {
+    const ring = (list: number[][], wave = 0, lobes = 0, n = 12) =>
+      f.lathe(
+        0,
+        0,
+        list.map(([h, r]) => [(h - drop) * s, r * s]),
+        n,
+        wave,
+        lobes,
+      )
+    f.use('weave', coat, f.vary(0.08))
+    // Two flounces, bodice and collar.
+    if (!sit) {
+      ring(
+        [
+          [0.16, 0.17],
+          [0.3, 0.125],
+          [0.31, 0.15],
+          [0.44, 0.09],
+        ],
+        0.1,
+        7,
+        14,
+      )
+      f.use('wood', 0xe0bb9c)
+      for (const e of both) f.box(e * 0.045 * s, 0.03 * s, 0, 0.05 * s, 0.15 * s, 0.05 * s)
+      f.use('wood', 0x4a3a30)
+      for (const e of both) f.box(e * 0.045 * s, 0, 0.015 * s, 0.055 * s, 0.035 * s, 0.09 * s)
+    } else {
+      ring(
+        [
+          [0.27, 0.19],
+          [0.34, 0.17],
+          [0.44, 0.09],
+        ],
+        0.1,
+        7,
+        14,
+      )
+      f.use('wood', 0xe0bb9c)
+      for (const e of both) f.box(e * 0.06 * s, 0.01 * s, 0.17 * s, 0.05 * s, 0.05 * s, 0.17 * s)
+      f.use('wood', 0x4a3a30)
+      for (const e of both) f.box(e * 0.06 * s, 0, 0.27 * s, 0.055 * s, 0.09 * s, 0.035 * s)
+    }
+    f.use('weave', coat)
+    ring([
+      [0.43, 0.09],
+      [0.52, 0.085],
+      [0.62, 0.07],
+      [0.655, 0.035],
+    ])
+    // Arms held a little forward.
+    for (const e of both) {
+      const lift = 0.02 + 0.1 * f.random()
+      const [a, b, c] = [
+        [e * 0.075, 0.6, 0],
+        [e * 0.135, 0.5, 0.03],
+        [e * 0.115, 0.44 + lift, 0.11],
+      ].map(([p, q, r]): XYZ => [p * s, (q - drop) * s, r * s])
+      f.use('weave', coat, 0.96)
+      f.tube([a, b], 0.03 * s, 6)
+      f.use('wood', 0xe0bb9c)
+      f.tube([b, c], 0.019 * s, 5)
+    }
+    // Head with painted eyes and mouth.
+    f.use('wood', 0xe6c4a8)
+    const globe = (r: number, from: number, to: number, n = 7) =>
+      Array.from({ length: n }, (_, i) => {
+        const a = from + ((to - from) * i) / (n - 1)
+        return [0.77 + r * 1.08 * Math.sin(a), Math.max(0.0001, r * Math.cos(a))]
+      })
+    ring(
+      [
+        [0.64, 0.03],
+        [0.68, 0.03],
+      ],
+      0,
+      0,
+      8,
+    )
+    ring(globe(0.1, -1.45, 1.5), 0, 0, 14)
+    f.use('wood', 0x33302e)
+    const h = (0.77 - drop) * s
+    for (const e of both) f.box(e * 0.036 * s, h, 0.091 * s, 0.019 * s, 0.017 * s, 0.012 * s)
+    f.use('wood', 0xa8493c)
+    f.box(0, h - 0.052 * s, 0.083 * s, 0.026 * s, 0.01 * s, 0.012 * s)
+    // Hair behind the face, then a bonnet, a bow or bare curls.
+    f.at(0, 0, -0.018 * s, 0, () => {
+      f.use('weave', hair)
+      ring(globe(0.112, 0.35, 1.5, 5), 0.05, 9, 14)
+      for (const e of both)
+        f.tube(
+          [
+            [e * 0.095 * s, h + 0.03 * s, 0],
+            [e * 0.112 * s, h - 0.04 * s, 0],
+            [e * 0.1 * s, h - 0.1 * s, 0],
+          ],
+          0.03 * s,
+          6,
+        )
+      const hat = f.random()
+      f.use('weave', hat < 0.35 ? coat : pick(lace), 1.02)
+      if (hat < 0.6)
+        ring(
+          [
+            [0.8, 0.17],
+            [0.815, 0.175],
+            [0.83, 0.115],
+            [0.89, 0.095],
+            [0.905, 0],
+          ],
+          0.05,
+          9,
+          14,
+        )
+      else
+        for (const e of both) f.box(e * 0.045 * s, h + 0.105 * s, 0.02 * s, 0.07 * s, 0.05 * s, 0.02 * s)
+    })
+  })
 }

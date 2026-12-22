@@ -2,9 +2,9 @@
 
 <!-- Written by npm run record. Edit the JSON beside it instead. -->
 
-137 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
+145 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
 
-Not recorded yet: A46338S, A47920, A46200, A46211S, A46213S, A47973, A47127S, A47131S, A47165S, A47169S, A47170, A47171, A47125S, A73775XS, A73293, A45684S, GARVEST-1925, CNAM-II-65, CNAM-II-51, A45626S, A45693S, A47114, A73233X, A48046S, A47249S, A45673S.
+Not recorded yet: A46338S, A47920, A46200, A46211S, A46213S, A47973, A47127S, A47131S, A47165S, A47169S, A47170, A47171, A47125S, A73775XS, A73293, A45684S, GARVEST-1925, CNAM-II-65, CNAM-II-51, A45626S, A45693S, A47114, A73233X, A48046S, A47249S, A45673S, A45675S, A47188S, A47198S, A47245S, A47196S, A47247, A47224S, A47186S.
 
 By owner: [Bridge](views/bridge.md) · [Cours-la-Reine](views/cours-la-reine.md) · [Gardens by the bridge](views/gardens-by-the-bridge.md) · [Italy and the outer pavilions](views/italy-and-the-outer-pavilions.md) · [River and city](views/river-and-city.md) · [South esplanade](views/south-esplanade.md)
 

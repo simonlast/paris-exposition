@@ -1,4 +1,4 @@
-import type { Form } from '../cours/form.ts'
+import type { Form, XYZ } from '../cours/form.ts'
 import { mill, ring } from './plan.ts'
 import { both, cap, cut, deck, paint, rounded, skin } from './parts.ts'
 
@@ -131,11 +131,11 @@ function house(f: Form) {
         if (up === e > 0) f.quad(p, q, r, t)
         else f.quad(q, p, t, r)
       }
-      f.use('weave', paint.felt)
+      f.use('plaster', paint.felt)
       quad(0.07, true)
       f.use('wood', 0x8b8375)
       quad(0, false)
-      f.use('weave', paint.felt, 0.8)
+      f.use('plaster', paint.felt, 0.8)
       f.bar([0, peak + 0.03, 0.4], [e * X, Y + 0.03, 0.4], 0.02, 0.1)
       f.bar([e * X, Y + 0.03, 0.4], [e * X, Y + 0.03, -long], 0.03, 0.1)
     }
@@ -247,12 +247,12 @@ export function toadstool(
 ) {
   f.use('plaster', 0xd9d3c0)
   deck(f, outline, y, y, true)
-  f.use('wood', paint.yellow, 1.04)
+  f.use('wood', 0xe6dcae)
   cap(f, outline, middle, [
     [0, 0, y],
     [0, 0.02, y + band],
   ])
-  f.use('weave', paint.roll)
+  f.use('plaster', paint.roll)
   cap(
     f,
     outline,
@@ -267,7 +267,7 @@ export function toadstool(
     ],
     0.02,
   )
-  f.use('weave', paint.felt, 1.04)
+  f.use('plaster', paint.felt, 1.04)
   cap(f, outline, middle, [[0, 0, y + band + 0.38], ...crown], 0.03)
 }
 function shop(f: Form) {
@@ -295,7 +295,7 @@ function shop(f: Form) {
   ])
   // Eyebrow dormer and a round chimney pot of the same felt.
   for (const e of both) {
-    f.use('weave', paint.roll)
+    f.use('plaster', paint.roll)
     skin(
       f,
       [0, 1].map((t) =>
@@ -454,6 +454,16 @@ export function rotunda(f: Form, side: number) {
     for (const e of both) column(f, e * 2.05, 0.62, 0.33, 0.32, 3.06)
     f.use('plaster', 0xc9a25f)
     f.box(0, 0.44, 0.125, 5.6, 0.1, 0.01)
+    const top = [0.6, -1.5]
+    const crown = [
+      [0.15, 0, 3.8],
+      [0.33, 0, 4.08],
+      [0.46, 0, 4.7],
+      [0.6, 0, 5.35],
+      [0.74, 0, 5.8],
+      [0.88, 0, 6.05],
+      [1, 0, 6.12],
+    ] as const
     const line = [
       ...Array.from({ length: 41 }, (_, i) => {
         const a = (i * Math.PI) / 40
@@ -463,21 +473,19 @@ export function rotunda(f: Form, side: number) {
       ...[-2, -1, 0, 1, 2].map((x) => [x, -2.95]),
       ...[-2.8, -2, -1].map((z) => [3.25, z]),
     ]
-    toadstool(
-      f,
-      line,
-      [1.6, -0.9],
-      3.06,
-      [
-        [0.12, 0, 3.86],
-        [0.34, 0, 4.1],
-        [0.54, 0, 4.72],
-        [0.74, 0, 5.5],
-        [0.89, 0, 5.98],
-        [1, 0, 6.12],
-      ],
-      0.24,
-    )
+    toadstool(f, line, top, 3.06, crown, 0.24)
+    // Pale band sewn over the hump (A47245S).
+    f.use('plaster', 0xe4dfd2)
+    const from = [-3.05, 0.1]
+    const rib = crown.map(([t, , y]) => [
+      from[0] + (top[0] - from[0]) * t,
+      y + 0.05,
+      from[1] + (top[1] - from[1]) * t,
+    ])
+    for (let i = 1; i < rib.length; i++) {
+      const [a, b] = [rib[i - 1], rib[i]] as unknown as [XYZ, XYZ]
+      f.bar(a, b, 0.4, 0.09)
+    }
   })
 }
 // Wall behind the shops. On the street it rises into the board with the name.
@@ -504,7 +512,7 @@ export function wall(f: Form) {
         f.box(0, 3.16, 0, l + 0.06, 0.05, 0.17, 0.006)
       })
     }
-  cypress(f, 29, -5.95, 7.5, 1.0, fir.dark, -90, 1)
-  cypress(f, 28.8, -6.85, 5.2, 0.95, fir.mid, -96, 1)
-  cypress(f, 28.6, -8.0, 5.75, 0.56, fir.mid, -84, 1)
+  cypress(f, 29, -5.95, 7.5, 1.35, fir.dark, -90, 1)
+  cypress(f, 28.8, -6.85, 5.2, 1.15, fir.mid, -96, 1)
+  cypress(f, 28.6, -8.0, 5.75, 0.8, fir.mid, -84, 1)
 }

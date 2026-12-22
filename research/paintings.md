@@ -155,3 +155,15 @@ Each picture comes from one autochrome by Auguste Léon, Musée départemental A
 | `mosaic-rim.webp`, `mosaic-column.webp`, `mosaic-bowl.webp` | A45673S | Cut from the two pools of the Porte Saint-Dominique-Constantine and mirrored round the parts that face away |
 | `affiche-nicolas.webp`, `affiche-heidsieck.webp` | A48046S | Squared and cleaned lightly |
 | `affiche-bouteilles.webp` | A48046S | A winter banner covers the top half. Only the line "fines bouteilles" can be read, so only that line is shown |
+
+## Pictures of the toy village
+
+Autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC0 1.0. Hung by `src/jouet/court.ts` and `src/jouet/arches.ts`.
+
+| Picture | Plates | How |
+|---|---|---|
+| `jouet-arch-1.webp`, the flowered face of the arches | A47196S, A47245S | Whole clusters cut from the sharp reveal in A47196S, set where A47245S shows clusters. The plate is too grainy to read every cluster by itself |
+| `jouet-reveal-1.webp`, the inner sides | A47196S | Squared, then repeated with every other sheet turned by half a turn. Clusters cut by an edge were taken out |
+| `jouet-1.webp`: five oval paintings | A47198S, A47245S | Squared, with the shadow of the roof lifted. The ladybird and the lady are clear. The other three stay as soft as the plates |
+| `jouet-1.webp`: window displays | A47188S, A47198S | Cut from the plates with their reflections. Two were mirrored to fill the width |
+| `jouet-1.webp`: scroll ornament and flower | A45675S, A47188S | Traced by hand over the plates |

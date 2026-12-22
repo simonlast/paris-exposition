@@ -107,7 +107,7 @@ export function archPapers() {
   face(n, m, -step, true)
   face(o, m, -deep, false)
   paper('jouet-arch-1', at.splice(0), uv.splice(0), index.splice(0), { tone: paint.blue })
-  // Edges and reveals. The sheet is 0.71 m wide and 1.85 m high.
+  // Edges and reveals. The sheet is 1.42 m wide and 3.7 m high.
   const edge = (c: number[][], z0: number, z1: number, out: boolean) => {
     for (const s of both) {
       let l = 0
@@ -118,8 +118,8 @@ export function archPapers() {
           return [
             [s * x, y, a],
             [s * x, y, b],
-            [a / 0.71, l / 1.85],
-            [b / 0.71, l / 1.85],
+            [a / 1.42, l / 3.7],
+            [b / 1.42, l / 3.7],
           ] as const
         }),
       )
@@ -135,28 +135,28 @@ export function archPapers() {
       [
         [a, 0, -0.3],
         [b, 0, -0.3],
-        [a / 0.71, 0],
-        [b / 0.71, 0],
+        [a / 1.42, 0],
+        [b / 1.42, 0],
       ],
       [
         [a, 1.78, -0.3],
         [b, 1.78, -0.3],
-        [a / 0.71, 0.96],
-        [b / 0.71, 0.96],
+        [a / 1.42, 0.48],
+        [b / 1.42, 0.48],
       ],
     ])
     strip([
       [
         [b, 0, -0.42],
         [a, 0, -0.42],
-        [b / 0.71, 0],
-        [a / 0.71, 0],
+        [b / 1.42, 0],
+        [a / 1.42, 0],
       ],
       [
         [b, 1.78, -0.42],
         [a, 1.78, -0.42],
-        [b / 0.71, 0.96],
-        [a / 0.71, 0.96],
+        [b / 1.42, 0.48],
+        [a / 1.42, 0.48],
       ],
     ])
   }
@@ -165,13 +165,13 @@ export function archPapers() {
 
 export function arch(f: Form) {
   // Green foot, just proud of the paper.
-  f.use('wood', paint.green, 1.05)
+  f.use('wood', 0x5f7a66)
   for (const s of both) {
     f.box(s * 2.725, 0, -step / 2, 1.25, plinth, step + 0.03, 0.006)
     f.box(s * 2.555, 0, -(step + deep) / 2 - 0.01, 1.59, plinth, deep - step + 0.02, 0.006)
     f.use('wood', paint.blue, 0.9)
     f.box(s * 3.65, 1.78, -0.36, 0.76, 0.03, 0.16, 0.004)
-    f.use('wood', paint.green, 1.05)
+    f.use('wood', 0x5f7a66)
     f.box(s * 3.65, 0, -0.36, 0.74, plinth, 0.15, 0.006)
   }
 }

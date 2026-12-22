@@ -71,10 +71,15 @@ function mallEdge(x: number, z: number) {
 
 // Rue Fabert and rue de Constantine run past the outer fence. Kerbs come from
 // the official plans of 1931. The eastern one turns in to the forecourt of the
-// Porte Université-Constantine. The chart ends a metre into both roads, and the
-// ground beyond repeats its edge.
+// Porte Université-Constantine. The chart ends a metre into that road, and the
+// ground beyond repeats its edge. In the west the streets close round the
+// island of the toy village, whose kerb is drawn on plate I.
 function sideStreets(x: number, z: number) {
-  const fabert = box(x, z, -160, -126.7, 112, 588.5, 5)
+  const u = 0.99415 * (x + 175) - 0.108 * (z - 132.5),
+    v = 0.99415 * (z - 132.5) + 0.108 * (x + 175)
+  const isle = box(u, v, -37.7, 35.6, -16.8, 17.9, u < 0 ? 17 : 6)
+  const square = Math.max(box(x, z, -240, -126.7, 80, 158.5, 5), (89.5 - z - 0.1 * x) / slope)
+  const fabert = Math.max(sweep(square, box(x, z, -136.6, -126.7, 112, 588.5, 5), 4), -isle)
   const constantine = box(x, z, 121.5, 160, 232, 588.5, 5)
   const forecourt = box(x, z - 0.055 * (x - 113.5), 111.9, 130, 288.6, 295.5)
   return Math.min(fabert, sweep(constantine, forecourt, 4))
@@ -132,7 +137,7 @@ export function roadway(x: number, z: number) {
   )
   return Math.min(
     z < 200 ? sweep(avenue, quay, 6) : 1e3,
-    z > 100 ? sideStreets(x, z) : 1e3,
+    z > 90 ? sideStreets(x, z) : 1e3,
     middle,
     sweep(middle, east, 4),
     sweep(middle, west, 4),
@@ -147,7 +152,7 @@ export function setts(x: number, z: number) {
   return Math.min(
     box(x, z, -15, 15, 501, 511),
     box(x, z, -26, 36, -166, -116),
-    z > 100 ? sideStreets(x, z) : 1e3,
+    z > 90 ? sideStreets(x, z) : 1e3,
   )
 }
 
@@ -189,7 +194,7 @@ export function vergeHeight(d: number) {
   return 0.112 * (1 - t * t * (3 - 2 * t))
 }
 
-export const chart = { x: -128, z: -224, width: 512, height: 1536, cell: 0.5, range: 8 }
+export const chart = { x: -224, z: -224, width: 704, height: 1536, cell: 0.5, range: 8 }
 
 // Trace the zero contour with marching squares, then join the segments.
 export function kerbPaths(step = 0.5) {

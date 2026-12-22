@@ -2,7 +2,8 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
-import { outerClearing, outerTrees } from './outer/plan.ts'
+import { jouetClearing, jouetTrees } from './jouet/plan.ts'
+import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
@@ -56,6 +57,7 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
+const outerClearing = (x: number, z: number) => outerGround(x, z) || jouetClearing(x, z)
 const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
 
 function bed(
@@ -547,7 +549,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
-  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const measured = [
+    ...coursTrees(),
+    ...forecourtTrees(),
+    ...esplanadeTrees(),
+    ...outerTrees,
+    ...jouetTrees,
+  ]
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]

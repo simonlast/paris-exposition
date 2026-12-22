@@ -1,12 +1,12 @@
 import { letters, type Form } from '../cours/form.ts'
 import { ends, great, stalls, type Stall } from './plan.ts'
-import { both, paint } from './parts.ts'
+import { both, doll, paint } from './parts.ts'
 
 // One toy shop after A47188S and A47198S. Its frame has +z out to the visitor
 // and its origin on the ground below the middle of the window.
 const sill = 0.68,
   peak = 4.43,
-  verge = 0.3,
+  verge = 0.24,
   slope = 1.5,
   half = 1.42
 // Names that can be read on the plates. The others stay blank.
@@ -17,45 +17,43 @@ const names: Record<number, string> = {
   6: 'FEDERATION',
 }
 
-// Notched brackets like fish hold the awning.
+// Bowed brackets like fish, with a square notch at each end, hold the awning.
+const fish = (() => {
+  const edge = (side: number) =>
+    Array.from({ length: 11 }, (_, i) => {
+      const t = i / 10,
+        bow = 0.035 * Math.sin(Math.PI * t),
+        w = side * (0.028 + 0.042 * Math.pow(Math.sin(Math.PI * t), 0.9))
+      // Along the slope and square to it.
+      return [0.07 + 0.38 * t + (bow + w) * 0.74, 1.85 + 0.35 * t - (bow + w) * 0.67]
+    })
+  return [
+    [0, 1.76],
+    [0.07, 1.76],
+    [0.07, 1.8],
+    ...edge(1),
+    [0.52, 2.2],
+    [0.52, 2.28],
+    [0.42, 2.28],
+    ...edge(-1).reverse(),
+    [0.05, 1.93],
+    [0, 1.93],
+  ]
+})()
 function bracket(f: Form, x: number) {
-  f.at(x, 0, 0.02, -90, () => {
+  f.at(x, 0, 0.05, 90, () => {
     f.use('wood', paint.deep)
-    f.slab(
-      [
-        [0, 1.72],
-        [0.03, 1.7],
-        [0.13, 1.79],
-        [0.2, 1.78],
-        [0.33, 1.87],
-        [0.42, 1.99],
-        [0.45, 2.1],
-        [0.52, 2.17],
-        [0.54, 2.25],
-        [0.46, 2.27],
-        [0.4, 2.2],
-        [0.3, 2.17],
-        [0.17, 2.08],
-        [0.09, 1.95],
-        [0.08, 1.88],
-        [0, 1.83],
-      ],
-      -0.03,
-      0.06,
-      [],
-      true,
-    )
+    f.slab(fish, -0.035, 0.07, [], true)
   })
 }
 // Skittles, balls, bricks, drums and a cart on the shelf behind the glass.
-function toys(f: Form, w: number) {
-  const reds = [0xb4482f, 0xd9b03c, 0x3f6b9a, 0x4c8257, 0xe6dcc4, 0x8a5a36]
+function toys(f: Form, w: number, y: number, far: number) {
+  const reds = [0x8f4634, 0xb8944a, 0x4a5f7c, 0x56705a, 0xcfc4aa, 0x7a5638, 0xa88968]
   const pick = () => reds[Math.floor(f.random() * reds.length)]
   let x = -w / 2 + 0.16
   while (x < w / 2 - 0.12) {
-    const kind = Math.floor(f.random() * 6),
-      z = -0.13 - 0.16 * f.random(),
-      y = sill + 0.04
+    const kind = Math.floor(f.random() * 8),
+      z = far - 0.13 * f.random()
     if (kind === 0) {
       const r = 0.045 + 0.05 * f.random()
       f.use('wood', pick())
@@ -165,48 +163,7 @@ function toys(f: Form, w: number) {
       f.box(x + 0.07, y, z + 0.01, 0.16, 0.035, 0.05, 0.01)
       x += 0.28
     } else {
-      // Doll seated against the back.
-      const skin = 0xe3bd9d
-      f.use('weave', pick())
-      f.lathe(
-        x + 0.04,
-        z,
-        [
-          [y, 0.085],
-          [y + 0.05, 0.075],
-          [y + 0.12, 0.035],
-          [y + 0.16, 0.03],
-          [y + 0.17, 0],
-        ],
-        12,
-        0.12,
-        6,
-      )
-      f.use('wood', skin)
-      f.lathe(
-        x + 0.04,
-        z,
-        [
-          [y + 0.165, 0.012],
-          [y + 0.18, 0.03],
-          [y + 0.205, 0.036],
-          [y + 0.23, 0.03],
-          [y + 0.243, 0],
-        ],
-        12,
-      )
-      f.use('weave', [0x4a3121, 0xc79a4a, 0x2c2622][Math.floor(f.random() * 3)])
-      f.lathe(
-        x + 0.04,
-        z - 0.008,
-        [
-          [y + 0.2, 0.038],
-          [y + 0.225, 0.037],
-          [y + 0.248, 0.02],
-          [y + 0.252, 0],
-        ],
-        12,
-      )
+      doll(f, x + 0.05, y, z, 0.3 * f.vary(0.2), 0)
       x += 0.24
     }
   }
@@ -262,7 +219,11 @@ function stall(f: Form, s: Stall, i: number) {
     [-w / 2 + 0.1, 2.4, 0],
   )
   for (const e of both) f.box(e * (w / 2 - 0.12), sill, -0.36, 0.03, 1.72, 0.6)
-  toys(f, w - 0.36)
+  // A step at the back holds a second row.
+  f.use('weave', 0x4a4a55)
+  f.box(0, sill, -0.5, w - 0.34, 0.24, 0.26)
+  toys(f, w - 0.36, sill + 0.04, -0.1)
+  toys(f, w - 0.4, sill + 0.24, -0.42)
   f.use('pane', 0xeef2ee)
   f.quad(
     [-w / 2 + 0.18, sill, 0.02],
@@ -271,24 +232,26 @@ function stall(f: Form, s: Stall, i: number) {
     [-w / 2 + 0.18, 2.33, 0.02],
   )
   // Gable set back between the soffits.
-  const g = -0.2,
+  const g = -0.12,
     top = 2.6
   f.use('wood', paint.blue)
-  f.slab(
-    [
-      [-half * k + 0.02, top - 0.26],
-      [half * k - 0.02, top - 0.26],
-      [half * k - 0.02, roofAt(half * k)],
-      [0, peak - 0.03],
-      [-half * k + 0.02, roofAt(half * k)],
-    ],
-    g - 0.03,
-    0.03,
-  )
+  const gable = () =>
+    f.slab(
+      [
+        [-half * k + 0.02, top - 0.26],
+        [half * k - 0.02, top - 0.26],
+        [half * k - 0.02, roofAt(half * k)],
+        [0, peak - 0.03],
+        [-half * k + 0.02, roofAt(half * k)],
+      ],
+      g - 0.03,
+      0.03,
+    )
+  f.standing(gable)
   f.use('wood', paint.deep)
   joints(f, -w / 2, w / 2, top, (x) => roofAt(x) - 0.03, g + 0.001)
   // Awning of felt with an uneven lip and clipped corners.
-  f.use('weave', paint.felt, 1.08)
+  f.use('plaster', paint.felt, 1.08)
   const lip = Array.from({ length: 9 }, (_, j) => {
     const t = j / 8
     return [(t - 0.5) * 2.78 * k, 2.3 + 0.018 * Math.sin(j * 2.3 + i) + 0.012 * f.random()] as const
@@ -346,9 +309,9 @@ function stall(f: Form, s: Stall, i: number) {
       else f.quad(q, p, t, r)
     }
     // Sheets of felt lap each other from the eave up.
-    f.use('weave', paint.felt, f.vary(0.05))
+    f.use('plaster', paint.felt, f.vary(0.05))
     quad(0.045, true, z0, z1)
-    f.use('weave', paint.felt, 0.88)
+    f.use('plaster', paint.felt, 0.88)
     for (const t of [0.36, 0.7]) {
       const x = e * ex * t,
         y = peak + (ey - peak) * t + 0.05
@@ -407,9 +370,10 @@ function stall(f: Form, s: Stall, i: number) {
   }
   // Rail that keeps visitors off the glass. The shop by the arch has none.
   if (i === 7) return
-  f.use('wood', 0x46587c)
-  f.box(0, 0.75, 0.7, w - 0.1, 0.075, 0.05, 0.006)
-  for (const e of w > 3 ? [-1, 0, 1] : both) f.box(e * (w / 2 - 0.12), 0, 0.66, 0.1, 0.86, 0.1, 0.006)
+  f.use('wood', 0x3d4c68)
+  f.box(0, 0.75, 0.7, w - 0.1, 0.07, 0.045, 0.006)
+  for (const e of w > 3 ? [-1, 0, 1] : both)
+    f.box(e * (w / 2 - 0.12), 0, 0.66, 0.085, 0.86, 0.085, 0.006)
 }
 // Boards with a scalloped head close the gap to the next shop.
 const dome = (x: number, y: number, r: number, from: number, to: number, n: number) =>
@@ -432,13 +396,15 @@ function gap(f: Form, w: number) {
     .reverse()
     .map(([x, y]) => [-x, y])
   const hole = (x: number, y: number) => dome(x, y, 0.018, 0, 315, 7)
-  f.slab(
-    [[-h, 0], [h, 0], ...right, ...left],
-    -0.06,
-    0.03,
-    [hole(0, 1.575), ...both.flatMap((e) => [hole(e * h * 0.36, 1.545), hole(e * h * 0.68, 1.47)])],
-    true,
-  )
+  const panel = () =>
+    f.slab(
+      [[-h, 0], [h, 0], ...right, ...left],
+      -0.06,
+      0.03,
+      [hole(0, 1.575), ...both.flatMap((e) => [hole(e * h * 0.36, 1.545), hole(e * h * 0.68, 1.47)])],
+      true,
+    )
+  f.standing(panel)
   f.use('wood', paint.deep, 0.8)
   for (const x of [-0.27, -0.09, 0.09, 0.27])
     if (Math.abs(x) < h - 0.03) f.box(x, 0.02, -0.0295, 0.005, 1.4, 0.002)
@@ -470,7 +436,7 @@ function rear(f: Form, s: Stall) {
         [-1.35, 2.35],
       ]
       f.use('wood', paint.blue, 1.05)
-      f.slab(g, 0, 0.04)
+      f.standing(() => f.slab(g, 0, 0.04))
       f.use('wood', paint.deep)
       joints(f, -1.35, 1.35, 1.82, (x) => 4.4 - 1.53 * Math.abs(x), 0.041, 0.18)
       for (const e of both) f.bar([0, 4.45, 0.05], [e * 1.42, 2.27, 0.05], 0.06, 0.07)
