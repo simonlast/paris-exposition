@@ -36,6 +36,16 @@ The river branch at f535e562, against the release 10 that it was built on, one f
 | A45492, Invalides rebuilt | new | old | a tie, 3 each |
 | A45560S, new roofs behind | tie | tie | a tie, 3 each |
 
+Release 12 against release 11, and the south esplanade branch at 9e9b609a against release 11:
+
+| Photograph | Accuracy | Beauty | Outcome |
+|---|---|---|---|
+| CNAM-III-5, giant leaves gone from the gate | new | new | kept, still 3 |
+| A47136S, Belgian front and frieze | new | new | kept, 3 to 2.5 |
+| CNAM-II-10, small changes in the shade | new, barely | tie | kept, still 2.5 |
+| A47963, Diamond pavilion (branch) | new | old | open: the branch lacks release 11's cure for the dotted shade, and that cost it the beauty |
+| A45486, Cour des Métiers (branch) | old | new | open: an invented hedge rings the fountain |
+
 - Draw a branch against the release that it was built on. Against a newer one, the judge sees changes that belong to somebody else.
 - A new dome under a grey haze loses its beauty even when its shape is better.
 - The same branch moves the summer clock by half an hour. That changes which faces are in sun in the walking views, and the judge counted it. Compare light changes on their own.

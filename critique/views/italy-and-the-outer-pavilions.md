@@ -55,6 +55,15 @@ layout 3 · shape 2.5 · art 3.5 · materials 2 · planting 3.5 · light 2 · be
 | Relief, a few steps away | fail |  | Shallow pillows, blank faces |
 | Opening, a few steps away | fail |  | The booth is an empty box of thin sheets |
 
+**release 12, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2 · art 3 · materials 2 · planting 3 · light 2.5 · beauty 2
+
+1. The opening shows sky and roofs. The photograph has a dark closed screen with a darker panel.
+2. The street lamp, the neighbour with its balcony and the signboards are missing at the left.
+3. The seven figures of the relief stand apart on an open ground in the photograph. The scene has a crowded, puffy group.
+4. The shade on the plaster is cold blue-grey. In release 11 it was warmer and nearer to the photograph.
+
 **Next:** Find out which gate, and which side, the photograph shows.
 
 ## 696
@@ -137,6 +146,14 @@ layout 2 · shape 2 · art 3 · materials 2 · planting 2 · light 2 · beauty 2
 1. The dormers on the new palace dome are swollen and toy-like, the crown is too wide and flat, and its railing is a crude row of posts.
 2. The portal has a flat, thin top. The photograph has a deep projecting canopy with a ribbed edge.
 3. The white booths beside both portals and the dark stands at the left are missing.
+
+**release 12, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2 · materials 2 · planting 2 · light 2 · beauty 1.5
+
+1. The dome is plain, with two spikes. The dome on the river branch won against it and waits for a release.
+2. The kerb is a small island. The photograph has a long kerb that sweeps to the lower left corner.
+3. The crowns of the pillars are smooth bent tubes with a capsule on top.
 
 **Next:** Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
 

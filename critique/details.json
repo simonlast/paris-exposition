@@ -1765,5 +1765,632 @@
    ],
    "walk": 2.5
   }
+ ],
+ "A47967S": [
+  {
+   "name": "Carved animals and wall",
+   "box": [
+    0.1,
+    0.36,
+    0.47,
+    0.56
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Window with the glove display",
+   "box": [
+    0.28,
+    0.62,
+    0.48,
+    0.75
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Small window and clipped trees",
+   "box": [
+    0.03,
+    0.5,
+    0.32,
+    0.8
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Corner, porch and pierced wall",
+   "box": [
+    0.48,
+    0.38,
+    0.78,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Stepped roof edge",
+   "box": [
+    0.1,
+    0.27,
+    0.6,
+    0.42
+   ]
+  },
+  {
+   "name": "Carved shaft and gallery behind",
+   "box": [
+    0.75,
+    0.28,
+    0.98,
+    0.8
+   ]
+  }
+ ],
+ "A47096S": [
+  {
+   "name": "Porch and pierced wall",
+   "box": [
+    0.03,
+    0.3,
+    0.34,
+    0.68
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Flower tub, near",
+   "box": [
+    0.58,
+    0.66,
+    0.98,
+    0.94
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Flower tub, far",
+   "box": [
+    0.28,
+    0.62,
+    0.58,
+    0.82
+   ]
+  },
+  {
+   "name": "Carved shaft and rosette screen",
+   "box": [
+    0.42,
+    0.18,
+    0.74,
+    0.64
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Terraced building",
+   "box": [
+    0.34,
+    0.22,
+    0.7,
+    0.46
+   ]
+  },
+  {
+   "name": "Gallery and signpost",
+   "box": [
+    0.72,
+    0.34,
+    0.98,
+    0.64
+   ]
+  },
+  {
+   "name": "Kerb, path and lawn",
+   "box": [
+    0.03,
+    0.68,
+    0.6,
+    0.98
+   ],
+   "walk": 2.5
+  }
+ ],
+ "A45415": [
+  {
+   "name": "Mural on the gable",
+   "box": [
+    0.48,
+    0.3,
+    0.88,
+    0.54
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Tower galleries",
+   "box": [
+    0.26,
+    0.08,
+    0.8,
+    0.32
+   ]
+  },
+  {
+   "name": "Carved wooden posts",
+   "box": [
+    0.48,
+    0.34,
+    0.68,
+    0.76
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Seat, rail and hedge",
+   "box": [
+    0.48,
+    0.58,
+    0.88,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Leaves and dappled path",
+   "box": [
+    0.03,
+    0.64,
+    0.8,
+    0.96
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Trees at left",
+   "box": [
+    0.03,
+    0.04,
+    0.42,
+    0.62
+   ]
+  },
+  {
+   "name": "Tiled eaves and shed",
+   "box": [
+    0.3,
+    0.36,
+    0.52,
+    0.72
+   ]
+  }
+ ],
+ "A46723S": [
+  {
+   "name": "Faces of the three figures",
+   "box": [
+    0.28,
+    0.36,
+    0.76,
+    0.52
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Left figure",
+   "box": [
+    0.24,
+    0.37,
+    0.44,
+    0.84
+   ]
+  },
+  {
+   "name": "Antelope and right figure",
+   "box": [
+    0.5,
+    0.38,
+    0.86,
+    0.84
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Frieze above",
+   "box": [
+    0.08,
+    0.04,
+    0.96,
+    0.21
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Curtained window and pilasters",
+   "box": [
+    0.1,
+    0.2,
+    0.7,
+    0.82
+   ]
+  },
+  {
+   "name": "Plinth and signature",
+   "box": [
+    0.12,
+    0.8,
+    0.92,
+    0.96
+   ]
+  }
+ ],
+ "A45678S": [
+  {
+   "name": "Statue",
+   "box": [
+    0.28,
+    0.38,
+    0.5,
+    0.8
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Stone plinth and gravel",
+   "box": [
+    0.14,
+    0.76,
+    0.6,
+    0.96
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Scalloped crown and glass tower",
+   "box": [
+    0.42,
+    0.02,
+    0.96,
+    0.34
+   ]
+  },
+  {
+   "name": "Lattice relief over the door",
+   "box": [
+    0.48,
+    0.3,
+    0.8,
+    0.46
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Doorway",
+   "box": [
+    0.5,
+    0.48,
+    0.8,
+    0.82
+   ]
+  },
+  {
+   "name": "Side gallery and shrubs",
+   "box": [
+    0.02,
+    0.38,
+    0.34,
+    0.84
+   ]
+  }
+ ],
+ "A46163S": [
+  {
+   "name": "Painted gable",
+   "box": [
+    0.05,
+    0.13,
+    0.44,
+    0.52
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Door and red reliefs",
+   "box": [
+    0.08,
+    0.48,
+    0.62,
+    0.72
+   ]
+  },
+  {
+   "name": "Marble pillar",
+   "box": [
+    0.41,
+    0.12,
+    0.66,
+    0.95
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Rail, stone jars and hedge",
+   "box": [
+    0.03,
+    0.54,
+    0.42,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Ceiling and beams",
+   "box": [
+    0.4,
+    0.02,
+    0.96,
+    0.5
+   ]
+  },
+  {
+   "name": "Walk, end and clipped tree",
+   "box": [
+    0.62,
+    0.54,
+    0.98,
+    0.96
+   ]
+  }
+ ],
+ "A45420S": [
+  {
+   "name": "Gangway and potted balls",
+   "box": [
+    0.16,
+    0.76,
+    0.44,
+    0.97
+   ]
+  },
+  {
+   "name": "Blue barge side and deck",
+   "box": [
+    0.4,
+    0.6,
+    0.68,
+    0.97
+   ]
+  },
+  {
+   "name": "Quay rail and gravel",
+   "box": [
+    0.04,
+    0.56,
+    0.66,
+    0.86
+   ]
+  },
+  {
+   "name": "Albert Lévy house",
+   "box": [
+    0.04,
+    0.2,
+    0.28,
+    0.66
+   ]
+  },
+  {
+   "name": "Trees along the quay",
+   "box": [
+    0.05,
+    0.1,
+    0.72,
+    0.44
+   ]
+  },
+  {
+   "name": "Far restaurants and bridge",
+   "box": [
+    0.58,
+    0.24,
+    0.96,
+    0.54
+   ]
+  },
+  {
+   "name": "Water",
+   "box": [
+    0.55,
+    0.55,
+    0.96,
+    0.95
+   ]
+  }
+ ],
+ "A45572S": [
+  {
+   "name": "Snail frieze of the gallery",
+   "box": [
+    0.03,
+    0.38,
+    0.44,
+    0.58
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Great jars and steps",
+   "box": [
+    0.05,
+    0.54,
+    0.46,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Planted window and terraces",
+   "box": [
+    0.55,
+    0.14,
+    0.94,
+    0.52
+   ]
+  },
+  {
+   "name": "Gilded group and column",
+   "box": [
+    0.78,
+    0.28,
+    0.98,
+    0.56
+   ]
+  },
+  {
+   "name": "Carved white figure",
+   "box": [
+    0.8,
+    0.52,
+    0.92,
+    0.84
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Garden front and shrubs",
+   "box": [
+    0.42,
+    0.46,
+    0.82,
+    0.84
+   ]
+  },
+  {
+   "name": "Paving and lawn",
+   "box": [
+    0.1,
+    0.8,
+    0.95,
+    0.98
+   ],
+   "walk": 2.5
+  }
+ ],
+ "CNAM-XI-30": [
+  {
+   "name": "Lettering and cornice",
+   "box": [
+    0.02,
+    0.1,
+    0.99,
+    0.3
+   ]
+  },
+  {
+   "name": "Figure in the striped dress",
+   "box": [
+    0.52,
+    0.5,
+    0.82,
+    0.84
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Door and picture",
+   "box": [
+    0.05,
+    0.32,
+    0.28,
+    0.9
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Glass ceiling light",
+   "box": [
+    0.38,
+    0.28,
+    0.8,
+    0.42
+   ]
+  },
+  {
+   "name": "Armchair and table",
+   "box": [
+    0.26,
+    0.58,
+    0.58,
+    0.86
+   ]
+  },
+  {
+   "name": "Room behind",
+   "box": [
+    0.44,
+    0.36,
+    0.98,
+    0.86
+   ]
+  }
+ ],
+ "A47206S": [
+  {
+   "name": "Sunburst grille",
+   "box": [
+    0.42,
+    0.28,
+    0.58,
+    0.72
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Gilded groups on the columns",
+   "box": [
+    0.32,
+    0.38,
+    0.48,
+    0.56
+   ]
+  },
+  {
+   "name": "Door and steps",
+   "box": [
+    0.36,
+    0.6,
+    0.66,
+    0.84
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left wing, window and lettering",
+   "box": [
+    0.14,
+    0.5,
+    0.42,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Terraces and roof planting",
+   "box": [
+    0.16,
+    0.2,
+    0.82,
+    0.48
+   ]
+  },
+  {
+   "name": "Beds, shrubs and chairs",
+   "box": [
+    0.6,
+    0.72,
+    0.98,
+    0.96
+   ],
+   "walk": 2.5
+  }
  ]
 }

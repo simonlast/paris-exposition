@@ -1035,6 +1035,29 @@
       "worst": "Black panes, light leaking down a joint"
      }
     ]
+   },
+   {
+    "release": "release-12",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 2,
+     "planting": 3.5,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The hedge, grass, window plants and small cypress along the side wall are missing, and so is the double lamp.",
+     "The openings of the side frieze are empty dark holes. The photograph has carved figures in them.",
+     "Raw brown blocks stand for the corner statues of the tower, and its pitched roof is missing.",
+     "Black arrow-shaped bars float beside the windows where the photograph has ornate grilles.",
+     "The steps and the low wall at the left run much too far."
+    ],
+    "holds": "The rebuilt front has its piers, left wing, stepped crown, flags and a frieze that can be read figure by figure. It won for accuracy and beauty against release 11."
    }
   ],
   "pictures": [
@@ -1137,6 +1160,28 @@
       "worst": "The booth is an empty box of thin sheets"
      }
     ]
+   },
+   {
+    "release": "release-12",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 2,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The opening shows sky and roofs. The photograph has a dark closed screen with a darker panel.",
+     "The street lamp, the neighbour with its balcony and the signboards are missing at the left.",
+     "The seven figures of the relief stand apart on an open ground in the photograph. The scene has a crowded, puffy group.",
+     "The shade on the plaster is cold blue-grey. In release 11 it was warmer and nearer to the photograph."
+    ],
+    "holds": "The giant leaves over the road and in the opening are gone. It won for accuracy and beauty against release 11."
    }
   ],
   "pictures": [
@@ -1649,6 +1694,27 @@
      "The white booths beside both portals and the dark stands at the left are missing."
     ],
     "holds": "The palace dome now has its dormers, railed crown and round body. It won for accuracy and for beauty against release 10."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 2,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The dome is plain, with two spikes. The dome on the river branch won against it and waits for a release.",
+     "The kerb is a small island. The photograph has a long kerb that sweeps to the lower left corner.",
+     "The crowns of the pillars are smooth bent tubes with a capsule on top."
+    ],
+    "holds": "Nearly the same as release 11, a little better for accuracy because the shaded plaster is paler."
    }
   ],
   "pictures": [
@@ -3197,6 +3263,28 @@
       "worst": "A kerb of straight pieces and white sheets for lawns."
      }
     ]
+   },
+   {
+    "release": "south esplanade 9e9b609a",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "A bright green hedge rings the fountain. The photograph has a low kerb, an open flat island and folding chairs on it.",
+     "The brown planting box and the rail break through the kerb, and chairs stand in the road.",
+     "The shaft is dark slate with the same figure on every tier. The photograph has pale glass that catches the light.",
+     "The dome is pale. The photograph has a dark dome above a long dark roof with chimneys."
+    ],
+    "holds": "The white sheets beside the basin are gone, and the pergola roofs and windows at both edges are right. It won for beauty, and the hedge lost it accuracy, so the whole is a tie."
    }
   ],
   "pictures": [
@@ -3895,6 +3983,28 @@
       "worst": "Bricks look printed, windows are black sheets"
      }
     ]
+   },
+   {
+    "release": "south esplanade 9e9b609a",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 1.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "A dotted and striped pattern covers the shaded surfaces. Release 11 cured it, but this branch was built before that.",
+     "The discs of the relief are thick and separate, as if glued on.",
+     "The iron gateway, the flag and the folding chairs at the left are missing.",
+     "A slit of sky shows beside the door frame and above the door."
+    ],
+    "holds": "The pale leaded glass of the gables, the blind, the placard and the SORTIE plate won clearly for accuracy. Beauty went to the old one because of the dotted pattern, so it has to be judged again on a release."
    }
   ],
   "pictures": [

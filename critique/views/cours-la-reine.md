@@ -41,6 +41,16 @@ layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · be
 | Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
 | Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
 
+**release 12, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2.5 · materials 2 · planting 3.5 · light 1.5 · beauty 2
+
+1. The hedge, grass, window plants and small cypress along the side wall are missing, and so is the double lamp.
+2. The openings of the side frieze are empty dark holes. The photograph has carved figures in them.
+3. Raw brown blocks stand for the corner statues of the tower, and its pitched roof is missing.
+4. Black arrow-shaped bars float beside the windows where the photograph has ornate grilles.
+5. The steps and the low wall at the left run much too far.
+
 **Next:** Judged on the old front. Draw it again when the rebuilt front and frieze are released.
 
 ## A45678S

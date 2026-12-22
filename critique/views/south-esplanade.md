@@ -131,6 +131,41 @@ layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · 
 
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
+## A45504S
+
+**The avenue from its south end** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> |  |
+| Outline score |  |
+
+**release 12, first look: 3 of 4 off**
+
+1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
+2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
+3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
+4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
+
+**Next:** Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.
+
+## A47222
+
+**Mulhouse · The gable** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> |  |
+| Outline score |  |
+
+**release 11, first look: 3 of 4 off**
+
+1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
+2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
+3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
+
+**Next:** Rebuild the front from this plate: patterned panels, two eight-sided doors, tall glass bay and white steps.
+
 ## A45486
 
 **Cour des Métiers · Lalique fountain** · matters 5 of 5
@@ -170,42 +205,16 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty
 | From 2.5 m: road | fail |  | The grit fades to a blur. |
 | From 3 m: base | fail |  | A kerb of straight pieces and white sheets for lawns. |
 
+**south esplanade 9e9b609a, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. A bright green hedge rings the fountain. The photograph has a low kerb, an open flat island and folding chairs on it.
+2. The brown planting box and the rail break through the kerb, and chairs stand in the road.
+3. The shaft is dark slate with the same figure on every tier. The photograph has pale glass that catches the light.
+4. The dome is pale. The photograph has a dark dome above a long dark roof with chimneys.
+
 **Next:** The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.
-
-## A45504S
-
-**The avenue from its south end** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> |  |
-| Outline score |  |
-
-**release 12, first look: 3 of 4 off**
-
-1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
-2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
-3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
-4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
-
-**Next:** Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.
-
-## A47222
-
-**Mulhouse · The gable** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> |  |
-| Outline score |  |
-
-**release 11, first look: 3 of 4 off**
-
-1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
-2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
-3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
-
-**Next:** Rebuild the front from this plate: patterned panels, two eight-sided doors, tall glass bay and white steps.
 
 ## A46154
 
@@ -420,45 +429,6 @@ layout 3.5 · shape 3 · art 4 · materials 2.5 · planting 3.5 · light 2.5 · 
 1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
 2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
 3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
-
-## A47963
-
-**Diamond pavilion · Exit side** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 46 | 51 |
-
-**release 8, first look: 3 of 4 off**
-
-1. Large beige beams and boxes hang in the sky at upper right and pass behind the dome. The photograph has only open sky there, so this looks like a roof floating without support.
-2. The left side is a different place. The photograph has a patterned building with a deep cornice and balustrade, a dark timber gateway with flags, and rows of folding chairs on a terrace; the scene has a plain building with two square blocks and bare ground.
-3. The kiosk's materials and light are off. The photograph has pale dome panels in bright sun with soft muted gable undersides and one string of discs per post; the scene has blue-grey glass, saturated orange undersides and doubled strings of discs in flat grey light.
-
-**release 11, round 1: 2.5 of 4 off**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
-2. Windows and door: pale, luminous panes and things behind the grille. The scene has black boards between grey gradients, with open gaps to the sky at the edges.
-3. Honeycomb points: thin, grey-gold, see-through glass. The scene has opaque orange boards in thick wooden frames.
-4. Columns: tall oval grooved medallions that touch like a chain. The scene has round buttons set apart, cut off by the base.
-5. Middle distance: a tall lamp mast and a small shingled kiosk are missing, and the corner of the Louvre pavilion has another ground floor.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Crystal roof | fail | fail | Bars like wood trim, smeared shadows on the panes |
-| Patterned points and medallions | fail | fail | Opaque orange honeycomb |
-| Doors and twisted columns | fail | fail | Discs like buttons, a near-black window |
-| Pavilion at left | fail | fail | The gate frames and the terrace are missing |
-| Louvre terrace beyond | fail | fail | Another ground floor |
-| Ground and shade | fail | fail | Smeared sideways in long streaks |
-| Points, a few steps away | fail |  | Sky shows through a slit in the wall |
-| Doors, a few steps away | fail |  | You can see through the building beside the column |
-| Left pavilion, a few steps away | fail |  | Bricks look printed, windows are black sheets |
-
-**Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
 ## A47970
 
@@ -785,6 +755,54 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3.5 · light 2.5 · 
 1. The planting is wrong in shape. The photograph has a dense, dark, upright hedge and tall smooth clipped cones; the scene has loose, bright sprawling bushes that swallow the sign's legs, and small ragged conifers.
 2. The road and its edge look bare and artificial. The photograph has dark wet paving with reflections, a worn pale kerb and a grass strip beside the bed; the scene has a blank pale road, a clean block kerb and a patchwork gutter, with no grass. *Does not count: the wet road. The kerb and grass strip still count.*
 3. The house's left end is wrong. The photograph has a slim, pale curved roof edge close to a white and grey glazed front; the scene has a wide dark overhang sweeping far out to the left and heavy blue timbers. The roof also carries large blue patches where the photograph has thin even bands.
+
+## A47963
+
+**Diamond pavilion · Exit side** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 46 | 51 |
+
+**release 8, first look: 3 of 4 off**
+
+1. Large beige beams and boxes hang in the sky at upper right and pass behind the dome. The photograph has only open sky there, so this looks like a roof floating without support.
+2. The left side is a different place. The photograph has a patterned building with a deep cornice and balustrade, a dark timber gateway with flags, and rows of folding chairs on a terrace; the scene has a plain building with two square blocks and bare ground.
+3. The kiosk's materials and light are off. The photograph has pale dome panels in bright sun with soft muted gable undersides and one string of discs per post; the scene has blue-grey glass, saturated orange undersides and doubled strings of discs in flat grey light.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
+2. Windows and door: pale, luminous panes and things behind the grille. The scene has black boards between grey gradients, with open gaps to the sky at the edges.
+3. Honeycomb points: thin, grey-gold, see-through glass. The scene has opaque orange boards in thick wooden frames.
+4. Columns: tall oval grooved medallions that touch like a chain. The scene has round buttons set apart, cut off by the base.
+5. Middle distance: a tall lamp mast and a small shingled kiosk are missing, and the corner of the Louvre pavilion has another ground floor.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Crystal roof | fail | fail | Bars like wood trim, smeared shadows on the panes |
+| Patterned points and medallions | fail | fail | Opaque orange honeycomb |
+| Doors and twisted columns | fail | fail | Discs like buttons, a near-black window |
+| Pavilion at left | fail | fail | The gate frames and the terrace are missing |
+| Louvre terrace beyond | fail | fail | Another ground floor |
+| Ground and shade | fail | fail | Smeared sideways in long streaks |
+| Points, a few steps away | fail |  | Sky shows through a slit in the wall |
+| Doors, a few steps away | fail |  | You can see through the building beside the column |
+| Left pavilion, a few steps away | fail |  | Bricks look printed, windows are black sheets |
+
+**south esplanade 9e9b609a, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 2.5 · beauty 2.5
+
+1. A dotted and striped pattern covers the shaded surfaces. Release 11 cured it, but this branch was built before that.
+2. The discs of the relief are thick and separate, as if glued on.
+3. The iron gateway, the flag and the folding chairs at the left are missing.
+4. A slit of sky shows beside the door frame and above the door.
+
+**Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
 ## A45494
 
