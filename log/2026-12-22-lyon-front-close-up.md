@@ -11,6 +11,7 @@
 
 ## Did not work
 - `relief.py` on that carving. At 190 plate pixels across it came out flat. Its sharpened picture helped with the tracing.
+- Broken facets all over the carving. Close up it read as porridge. Its surface is now calm and its rim a clean line.
 
 ## Open
 - What the carving shows. Two shields under a heap of something, in every plate too small to read.
