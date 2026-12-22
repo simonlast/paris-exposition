@@ -11,10 +11,10 @@ import { shoes, toyCase } from './sabotierGoods.ts'
 // painted very dark brown, slabs of strong green between the timbers, small yellow sashes, and an
 // open porch and balcony at the corner. From A45700S, A45701S and plates 79 and 80 of La
 // Construction moderne. The rooms are shut and dark, since no picture shows them.
-export const timber = 0x322c2a
-export const green = 0x566b4c
-export const yellow = 0x9c7837
-const blue = 0x2b3436
+export const timber = 0x1d1b1e
+export const green = 0x56664c
+export const yellow = 0x94783f
+const blue = 0x1f2a30
 const cement = 0x74767a
 const dark = 0x17171a
 const { plinth, beam, small, floor, panel, rail, low, mid, high, top } = heights
@@ -69,16 +69,16 @@ export function slabOf(f: Form, l: number, r: number, y0: number, y1: number) {
   f.use('roughcast', green, f.vary(0.05))
   f.quad([l, y0, -0.055], [r, y0, -0.055], [r, y1, -0.055], [l, y1, -0.055])
   // Low ridges of the comb, each with its own green, as if brushed on.
-  for (let y = y0 + 0.01; y < y1 - 0.01; y += 0.013 + 0.014 * f.random()) {
-    let x = l + 0.2 * f.random()
+  for (let y = y0 + 0.01; y < y1 - 0.01; y += 0.008 + 0.009 * f.random()) {
+    let x = l + 0.05 * f.random()
     while (x < r - 0.02) {
-      const e = Math.min(r, x + 0.08 + 0.5 * f.random())
-      f.use('plaster', [green, 0x5d7349, 0x4c6652, 0x687a57][Math.floor(4 * f.random())], f.vary(0.06))
-      const [h, w] = [y + 0.008 * (f.random() - 0.5), 0.004 + 0.007 * f.random()]
+      const e = Math.min(r, x + 0.15 + 0.9 * f.random())
+      f.use('plaster', [green, 0x5a6b4c, 0x52624c, 0x5d6c52][Math.floor(4 * f.random())], f.vary(0.06))
+      const [h, w] = [y + 0.008 * (f.random() - 0.5), 0.003 + 0.004 * f.random()]
       const t = h + 0.008 * (f.random() - 0.5)
-      f.quad([x, h - w, -0.055], [e, t - w, -0.055], [e, t, -0.0525], [x, h, -0.0525])
-      f.quad([x, h, -0.0525], [e, t, -0.0525], [e, t + w, -0.055], [x, h + w, -0.055])
-      x = e + 0.16 * f.random()
+      f.quad([x, h - w, -0.055], [e, t - w, -0.055], [e, t, -0.0535], [x, h, -0.0535])
+      f.quad([x, h, -0.0535], [e, t, -0.0535], [e, t + w, -0.055], [x, h + w, -0.055])
+      x = e + 0.05 * f.random()
     }
   }
 }
@@ -98,8 +98,16 @@ export function sash(f: Form, l: number, r: number, y0: number, y1: number, lace
   if (lace) curtain(f, l + w, r - w, y0 + w, y1 - w, z - 0.05)
 }
 // A gathered white curtain.
-export function curtain(f: Form, l: number, r: number, y0: number, y1: number, z: number) {
-  f.use('plaster', 0xbdb8aa)
+export function curtain(
+  f: Form,
+  l: number,
+  r: number,
+  y0: number,
+  y1: number,
+  z: number,
+  hex = 0xbdb8aa,
+) {
+  f.use('plaster', hex)
   const n = Math.max(6, Math.round((r - l) / 0.014))
   const fold = (i: number) => 0.011 * Math.sin(i * 1.7 + Math.sin(i * 0.6)) + 0.004 * Math.sin(i * 0.37)
   for (let i = 0; i < n; i++) {
@@ -285,12 +293,18 @@ function east(f: Form) {
     [-4.58, -4.39],
   ]) {
     for (const [y0, y1] of [...rows, small]) balk(f, l, r, y0 - 0.01, y1 + 0.01, -0.012, 0.17)
-    balk(f, l + 0.02, r - 0.02, plinth, beam[0], -0.03, 0.14)
   }
   for (const [l, r] of openings) {
     for (const [y0, y1] of [...rows, small]) sash(f, l, r, y0, y1)
-    pane(f, l - 0.02, r + 0.02)
-    f.at((l + r) / 2, plinth, -0.3, 0, () => shoes(f, r - l - 0.1, 'row'))
+  }
+  // One wide pane beside the corner, and a narrower one behind a broad post by the pharmacy.
+  balk(f, -6.34, -5.93, plinth, beam[0], -0.03, 0.14, 1.25)
+  for (const [l, r] of [
+    [-5.95, -5.29],
+    [-5.05, -3.84],
+  ]) {
+    pane(f, l, r)
+    f.at((l + r) / 2, plinth, -0.3, 0, () => shoes(f, r - l - 0.12, 'row'))
   }
   railing(f, -3.62, -post.b)
   braces(f, -post.b, -1)
@@ -430,17 +444,21 @@ function walls(f: Form, line: readonly P[], fn: (long: number, i: number) => voi
 function recess(f: Form) {
   const { slab } = heights
   const floorOf: P[] = [[0, 0], ...porch].map(([a, b]): P => place([a, b]))
-  f.use('stone', 0xa9a69b)
+  f.use('stone', 0xaba493)
   deck(f, floorOf, -0.05, slab)
   onNorth(f, () => f.box(2.27, -0.1, -0.05, 4.54, 0.1 + slab, 0.1, 0.01))
   onEast(f, () => f.box(-1.82, -0.1, -0.05, 3.64, 0.1 + slab, 0.1, 0.01))
+  // What lies above stops short of the faces of the corner post.
+  const inside = [[0.05, 0.05] as P, [0.05, 3.67] as P, ...porch.slice(1, -1), [4.8, 0.05] as P].map(
+    place,
+  )
   f.use('oak', 0x5d5046, 0.8)
-  deck(f, floorOf, floor[1], floor[2] - 0.05)
+  deck(f, inside, floor[1], floor[2] - 0.05)
   // Both ceilings are flat, dark below and pale brown above.
-  f.use('plaster', 0x352c29)
-  deck(f, floorOf, floor[0] + 0.02, floor[0] + 0.04)
-  f.use('plaster', 0x65554c)
-  deck(f, floorOf, top[0] + 0.02, top[0] + 0.04)
+  f.use('plaster', 0x211c1b)
+  deck(f, inside, floor[0] + 0.02, floor[0] + 0.04)
+  f.use('plaster', 0x5a504a)
+  deck(f, inside, top[0] + 0.02, top[0] + 0.04)
 
   walls(f, porch, (long, i) => {
     const flat = (l: number, r: number, y0: number, y1: number, z = 0) =>
@@ -462,7 +480,7 @@ function recess(f: Form) {
         balk(f, x - 0.05, x + 0.05, plinth - 0.02, floor[0] + 0.03, 0.02, 0.2)
       balk(f, 0.1, long - 0.1, beam[0], beam[1], 0.01, 0.2)
       pane(f, 0.1, long - 0.1, plinth, beam[0], -0.03)
-      curtain(f, 0.14, long - 0.14, plinth + 0.03, 1.72, -0.16)
+      curtain(f, 0.14, long - 0.14, plinth + 0.03, 1.72, -0.16, 0x77787a)
       f.use('metal', 0x8d7a45)
       f.tube(
         [
@@ -478,7 +496,7 @@ function recess(f: Form) {
         [0.1, m - 0.24],
         [m + 0.24, long - 0.1],
       ])
-        sash(f, l, r, beam[1] + 0.01, floor[0])
+        sash(f, l, r, beam[1] + 0.01, floor[0] + 0.03)
     } else if (i === 5) door(f, long)
     else {
       cemented(0, long)
@@ -491,7 +509,7 @@ function recess(f: Form) {
 // The shop door in a wall of black boards, with two yellow lights and MAGASIN DE VENTE over it.
 function door(f: Form, long: number) {
   const x = (a: number) => a - 3.29
-  const black = 0x2a2524
+  const black = 0x171518
   const [l, r] = [x(3.55), x(4.72)]
   balk(f, 0, l, 0, floor[0] + 0.03, 0.02, 0.1, 1, black)
   balk(f, r, long, 0, floor[0] + 0.03, 0.02, 0.1, 1, black)
@@ -501,7 +519,7 @@ function door(f: Form, long: number) {
     [l, x(4.02)],
     [x(4.22), r],
   ])
-    sash(f, a, b, 2.2, floor[0] + 0.01)
+    sash(f, a, b, 2.2, floor[0] + 0.03)
   // The two leaves, shut.
   const mid = (l + r) / 2
   for (const [a, b] of [

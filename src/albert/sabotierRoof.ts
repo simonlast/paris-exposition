@@ -11,7 +11,7 @@ import { balk, onNorth, onOblique } from './sabotier.ts'
 // the flat roof behind it follow an air photograph. The article praises the "vivid and gay"
 // tiles from Chagny without naming their colour; the warm red is inferred.
 const clay = [0x9a4e33, 0xa5583a, 0x8d4630, 0xae6342, 0x94503a, 0x7f4332]
-const grey = 0x80858c
+const grey = 0x5f636a
 const soffit = 0x332a26
 const { ridge, out, top, flat, tail, west } = roof
 const at = (a: number, b: number, y: number): XYZ => [corner.x - a, y, corner.z + b]
@@ -127,7 +127,7 @@ function gutter(f: Form, eave: number) {
   const a = -out.east - 0.07,
     y = eave - 0.02,
     r = 0.068
-  f.use('metal', 0x5b5f64)
+  f.use('metal', 0x303236)
   const ring = (b: number, t: number, q: number): XYZ => at(a - q * Math.cos(t), b, y - q * Math.sin(t))
   const n = 9
   const [from, to] = [-out.north, south + 0.02]
@@ -163,11 +163,11 @@ function gutter(f: Form, eave: number) {
   ]
   f.tube(
     pipe.map(([p, q]) => at(p, b, q)),
-    0.041,
+    0.034,
     12,
   )
-  for (const q of [4.05, 3.0, 1.6, 0.5]) f.tube([at(-0.07, b, q), at(-0.07, b, q + 0.05)], 0.048, 12)
-  f.tube([at(-0.07, b, 0.16), at(-0.07, b, 0.02)], 0.052, 12)
+  for (const q of [4.05, 3.0, 1.6, 0.5]) f.tube([at(-0.07, b, q), at(-0.07, b, q + 0.05)], 0.042, 12)
+  f.tube([at(-0.07, b, 0.62), at(-0.07, b, 0.02)], 0.05, 12)
 }
 // The wall towards the pharmacy: grey render with a step at its head, under a heavy grey verge.
 function greyWall(f: Form) {
@@ -186,7 +186,7 @@ function greyWall(f: Form) {
     f.slab(line, -0.12, 0.13)
     // The verge, a thick band that rises above the tiles and curls up at its foot.
     const lip = (a: number, h: number): [number, number] => [-a, roof.east(a) + h]
-    f.use('stucco', grey, 0.92)
+    f.use('stucco', grey, 0.6)
     const band: [number, number][] = [
       lip(-0.7, -0.15),
       lip(-0.77, -0.11),

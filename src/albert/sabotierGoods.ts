@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
+import { grow, type Seedling } from '../bedding.ts'
 import { climber, ledge } from '../gardens.ts'
 import { group } from '../kit.ts'
 import type { P } from '../outer/alsace.ts'
@@ -139,7 +140,7 @@ export function toyCase(f: Form) {
           f.quad([-w, sill, -0.008], [w, sill, -0.008], [w, head, -0.008], [-w, head, -0.008])
           // The lower corner stones of the tricolour stand out sideways, in red.
           f.use('oak', 0x7c3326)
-          for (const s of [-1, 1]) f.box(s * (wide / 2 + 0.042), 1.39, -0.008, 0.084, 0.1, 0.014, 0.002)
+          for (const s of [-1, 1]) f.box(s * (wide / 2 + 0.022), 1.39, -0.008, 0.044, 0.1, 0.014, 0.002)
         })
     })
   onNorth(f, () => {
@@ -394,14 +395,39 @@ export function sabotierPrints() {
 }
 // Roses in the boxes behind the corner of the balcony, spilling over the floor beam, and creeper
 // on the slabs over the oblique shop (plate 80).
+const chance = (i: number) => {
+  const v = Math.sin(i * 91.7 + 2.3) * 43758.5453
+  return v - Math.floor(v)
+}
+function sprays(x: number, y: number, z: number, long: number, tall: number) {
+  const n = Math.round(long * 13)
+  const plants: Seedling[] = []
+  for (let i = 0; i < n; i++) {
+    const [p, q, r] = [chance(i + 40 * x), chance(i + 60 * x), chance(i + 80 * x)]
+    // A few hang over the beam, the rest stand up in uneven tufts.
+    const over = i % 3 === 0
+    const lift = 0.55 + 0.45 * Math.sin((i / n) * 9 + x) ** 2
+    plants.push({
+      x: x + ((i + p) / n - 0.5) * long,
+      y: y - 0.02,
+      z: z + 0.07 * (q - 0.5) + (over ? 0.05 : 0),
+      size: 0.42 + 0.16 * r,
+      height: (over ? 0.6 : 1.25 * lift) * tall,
+      turn: 6.3 * q,
+      tilt: new T.Vector3(0.5 * (p - 0.5), 1, over ? 1.5 : 0.35 * r).normalize(),
+      colour: [0xe9e2dc, 0xe3cfd2, 0xf0ece2][i % 3],
+    })
+  }
+  grow('spray', plants)
+}
 export function sabotierGarden() {
   const y = heights.floor[2] + 0.02
-  group(corner.x, 0, corner.z, 180, () =>
-    ledge(1.02, y, 0.1, 1.05, { depth: 0.24, rise: 0.42, drop: 0.3, flowers: 'pale', bloom: 0.3 }),
-  )
-  group(corner.x, 0, corner.z, -90, () =>
-    ledge(-2.55, y, 0.1, 1.55, { depth: 0.24, rise: 0.36, drop: 0.34, flowers: 'pale', bloom: 0.5 }),
-  )
+  // Loose sprays with small pale flowers, as in both colour plates.
+  for (const [bearing, x, long, tall] of [
+    [180, 0.92, 0.8, 0.52],
+    [-90, -2.55, 1.5, 0.42],
+  ])
+    group(corner.x, 0, corner.z, bearing, () => sprays(x, y, 0.11, long, tall))
   group(corner.x - house.west, 0, corner.z, oblique.bearing, () => {
     for (const [l, r] of boxes)
       ledge((l + r) / 2, 0.4, 0.23, r - l - 0.1, {

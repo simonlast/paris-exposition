@@ -11,7 +11,7 @@ export const house = { west: 6.41, south: 6.55 }
 // The third front leaves the north-west corner at this angle. s runs along it, out is north-west.
 export const oblique = { bearing: 142.1, long: 8.1 }
 export const heights = {
-  slab: 0.035,
+  slab: 0.07,
   plinth: 0.58,
   beam: [2.05, 2.19],
   small: [2.2, 2.7],

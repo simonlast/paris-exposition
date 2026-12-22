@@ -6,9 +6,9 @@ import type { P } from '../outer/alsace.ts'
 // A45701S, straightened to 500 pixels a metre. Numbers are those pixels: from 1.1 m west of the
 // corner, down from a height of 3.25 m.
 const at = ([x, y]: P): [number, number] => [1.1 + x / 500, 3.25 - y / 500]
-const rust = 0xa2543a,
+const rust = 0xa55f40,
   brick = 0x8d4c30,
-  gold = 0xcdb050,
+  gold = 0xcbb465,
   blue = 0x6278b8,
   white = 0xe2dece,
   boot = 0xc6a650
@@ -717,11 +717,11 @@ export function sign(f: Form, z: number) {
   const tone = (hex: number) => f.use('oak', hex, f.vary(0.04))
   for (const line of yellow) {
     tone(gold)
-    f.slab(line.map(at), z, 0.045)
+    f.slab(line.map(at), z, 0.03)
   }
   for (const line of dots) {
     tone(rust)
-    f.slab(line.map(at), z, 0.04)
+    f.slab(line.map(at), z, 0.028)
   }
   for (const [wide, line] of script) {
     tone(rust)
