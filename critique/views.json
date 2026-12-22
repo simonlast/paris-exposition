@@ -10388,6 +10388,33 @@
      "Separate ridge tiles, the pale bush before the door and the small hoops along the grass are missing"
     ],
     "holds": "The evergreen stands left of a clear door as in the plate, corbels and blue diagonals show, and the strip of cloth in the bay is narrow."
+   },
+   {
+    "release": "222f080c",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Stone of the steps and basin is smooth, evenly rounded and jointless, with a smeared marble texture; the water is a matt featureless sheet like painted card",
+     "The glass is flat grey-brown with almost no reflection of the sky",
+     "A small hole of sky shows through the joint at the right eave, and a bargeboard end hangs loose",
+     "Saw-toothed shadow scraps under the beams and on the fountain wall; a side-window curtain has stair-stepped edges",
+     "Plaster boards are one tone and ruler sharp; the wall dots are clean print",
+     "Pergola posts are nearly bare where the plate has a heavy mass of climbers; one post has a stretched texture; the right-hand bed lacks its mass of red flowers",
+     "Roof scales look like plastic, dormers are plain boxes, and the main roof lacks its row of raised crest tiles",
+     "The bed's low edging is a streaked box and its flowers are identical pom-poms",
+     "The sign is a waffle block where the plate has a thin pale hanging panel on cords"
+    ],
+    "holds": "Sun crosses the front as in the plate, the openings are dark, and the evergreen stands clear of the door."
    }
   ],
   "pictures": [

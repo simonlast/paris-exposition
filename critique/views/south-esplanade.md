@@ -270,91 +270,6 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
 
-## A47222
-
-**Mulhouse · The gable** · matters 5 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> | <img src="../../critique/pictures/A47222/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 33 |
-
-**release 11, first look: 3 of 4 off**
-
-1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
-2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
-3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
-
-**release 12, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty 3
-
-1. The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
-2. The forecourt is closed by a flower strip and a row of cone trees. The plate has an open pale path sweeping in from the kerb to a white stepped fountain with fluted tiers, steps, low walls and planted pots.
-3. The glass bay is a narrow flat box with an even grid and painted blue panes. The plate has a wide canted bay with an irregular pattern of bars, dark depth and reflections.
-4. The planting is squat cones with black cores and a thin strip of red. The plate has one tall dense column that reaches up the roof, clipped hedges, deep beds of pale leaves and many small blooms, and a grass verge with hoops.
-5. The front verge sweeps out in a deep curve and the wall under it ends in jagged steps with a hole. The plate has nearly straight verges tight to the wall, small pale tiles with dashed bands, and a dark skirt at the eave.
-6. The whole front is in dead grey-brown shade.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Patterned gable | fail | fail | No pattern at all; three and four narrow windows for two and two |
-| Tall glass bay | fail | fail | Opaque flat blue panels |
-| Door with eight sides | fail | fail | The door is missing |
-| Tiled roof and dormers | fail | fail | Large scales like plastic discs, and a verge that swings away from the wall |
-| Steps and stone tub | fail | fail | The white stepped fountain and the steps are missing |
-| Flower bed and pointed evergreen | fail | fail | Squat cones with a black spike inside |
-| Pergola at the right | fail | fail | Saplings hide it, with bare poles at their tops |
-| Patterned gable, a few steps away | fail |  | The wall stops short of the roof in a jagged step |
-| Door, a few steps away | fail |  | A tree that stops above the ground round a dark disc |
-
-**south esplanade 1b87531d, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. A thick lamp post stands in front of the right-hand bed and the pergola; the plate shows only a lantern at its top right edge.
-2. The roof tiles are big plastic discs, far too blue and yellow. The plate has a pale cream roof with a toothed ridge and grey-blue bands.
-3. The plaster and fountain are one even grey with ruler-sharp edges, the whole front is in murky shade, and the basin does not read as water.
-4. The hedge is a row of saplings on bare stems that you can see through; the plate has a dense clipped hedge.
-5. The pointed evergreen is a wispy cone round a black core, too short and wide. The plate has a tall dense column.
-6. The glass of the bay is a brown film with no reflections, and the pale corrugated strip in it is not in the plate.
-7. The barge boards are too wide and smooth, and their ends come apart in loose planks at the door and the right corner.
-8. The left end has a small shuttered window and an awning on struts; the plate has a glazed corner bay with pale frames.
-9. The climbers on the pergola are loose chips; the plate has heavy masses of leaves.
-10. A blue mural fills the gable of the building at the right; the plate shows it plain and pale from here.
-11. The door openings show too much inside; in the plate they are nearly black.
-
-**esplanade 3eb74533, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. Basin, steps and pier: one grey tone, ruler-sharp edges, no joints or chips, the same diagonal streak on every slab, and dead flat water
-2. The front sits in dull grey shade under a nearly white sky, and the road is a burnt-out sheet; the plate has the front in soft sun
-3. The circles on the gable are clean sparse targets; the plate has a dense, fine, irregular pattern. Bargeboards are thick blank slabs with cube brackets
-4. Glass barely reflects, so the bay reads beige and empty where the plate is dark and glinting; the hanging cloth is a corrugated sheet and the sign is two rows of blank squares
-5. The rooms behind the doors are flat, bright and empty where the plate is nearly black
-6. Holes and floating pieces at the right eave: sky through the join, a side roof cutting through brackets, a splintered roof corner
-7. Tiles are equal scallops with a smooth tube for a ridge; the plate has a toothed ridge
-8. The evergreen is too wide and covers half the left door; the hedge is leggy where the plate's is clipped; pale geranium leaves are sparse
-9. Climbers on the pergola are thin strings of flat chips where the plate has dense masses
-10. A lamp post stands at the right edge and a blue mural on the far gable that the plate does not show
-
-**esplanade 187d5192, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. Lost on beauty: the geraniums turned into crumpled red paper over shard-like leaves; the version before had round scalloped leaves with pale margins and rounded heads
-2. Lost on beauty: the pergola's beams turned brown where this plate has red, its pillars are nearly bare, and the roof tiles are greyer and more even
-3. The basin's water is two flat colours with a jagged edge and looks broken
-4. The whole front is in flat grey shade under a white sky, where the plate has soft sun on it
-5. Stone in one tone per face with soap-like edges: no joints, chips or tool marks; fluting is a row of equal blocks
-6. Glass reflects almost nothing; rooms behind the doors are pale and evenly lit where the plate is nearly black
-7. The roof board at the right eave ends in mid-air with a hole of sky; the window curtain is a staircase of rectangles
-8. The right hedge is a tall dark block; the plate has a low one with a wide band of red flowers in front
-9. Separate ridge tiles, the pale bush before the door and the small hoops along the grass are missing
-
-**Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
-
 ## A45486
 
 **Cour des Métiers · Lalique fountain** · matters 5 of 5
@@ -623,6 +538,105 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | Lawn, bicycle and neighbours | fail | fail | Hard brown dashes for soft relief on the neighbour. |
 
 **Next:** The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.
+
+## A47222
+
+**Mulhouse · The gable** · matters 5 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> | <img src="../../critique/pictures/A47222/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 |
+
+**release 11, first look: 3 of 4 off**
+
+1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
+2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
+3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
+
+**release 12, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty 3
+
+1. The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
+2. The forecourt is closed by a flower strip and a row of cone trees. The plate has an open pale path sweeping in from the kerb to a white stepped fountain with fluted tiers, steps, low walls and planted pots.
+3. The glass bay is a narrow flat box with an even grid and painted blue panes. The plate has a wide canted bay with an irregular pattern of bars, dark depth and reflections.
+4. The planting is squat cones with black cores and a thin strip of red. The plate has one tall dense column that reaches up the roof, clipped hedges, deep beds of pale leaves and many small blooms, and a grass verge with hoops.
+5. The front verge sweeps out in a deep curve and the wall under it ends in jagged steps with a hole. The plate has nearly straight verges tight to the wall, small pale tiles with dashed bands, and a dark skirt at the eave.
+6. The whole front is in dead grey-brown shade.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Patterned gable | fail | fail | No pattern at all; three and four narrow windows for two and two |
+| Tall glass bay | fail | fail | Opaque flat blue panels |
+| Door with eight sides | fail | fail | The door is missing |
+| Tiled roof and dormers | fail | fail | Large scales like plastic discs, and a verge that swings away from the wall |
+| Steps and stone tub | fail | fail | The white stepped fountain and the steps are missing |
+| Flower bed and pointed evergreen | fail | fail | Squat cones with a black spike inside |
+| Pergola at the right | fail | fail | Saplings hide it, with bare poles at their tops |
+| Patterned gable, a few steps away | fail |  | The wall stops short of the roof in a jagged step |
+| Door, a few steps away | fail |  | A tree that stops above the ground round a dark disc |
+
+**south esplanade 1b87531d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. A thick lamp post stands in front of the right-hand bed and the pergola; the plate shows only a lantern at its top right edge.
+2. The roof tiles are big plastic discs, far too blue and yellow. The plate has a pale cream roof with a toothed ridge and grey-blue bands.
+3. The plaster and fountain are one even grey with ruler-sharp edges, the whole front is in murky shade, and the basin does not read as water.
+4. The hedge is a row of saplings on bare stems that you can see through; the plate has a dense clipped hedge.
+5. The pointed evergreen is a wispy cone round a black core, too short and wide. The plate has a tall dense column.
+6. The glass of the bay is a brown film with no reflections, and the pale corrugated strip in it is not in the plate.
+7. The barge boards are too wide and smooth, and their ends come apart in loose planks at the door and the right corner.
+8. The left end has a small shuttered window and an awning on struts; the plate has a glazed corner bay with pale frames.
+9. The climbers on the pergola are loose chips; the plate has heavy masses of leaves.
+10. A blue mural fills the gable of the building at the right; the plate shows it plain and pale from here.
+11. The door openings show too much inside; in the plate they are nearly black.
+
+**esplanade 3eb74533, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. Basin, steps and pier: one grey tone, ruler-sharp edges, no joints or chips, the same diagonal streak on every slab, and dead flat water
+2. The front sits in dull grey shade under a nearly white sky, and the road is a burnt-out sheet; the plate has the front in soft sun
+3. The circles on the gable are clean sparse targets; the plate has a dense, fine, irregular pattern. Bargeboards are thick blank slabs with cube brackets
+4. Glass barely reflects, so the bay reads beige and empty where the plate is dark and glinting; the hanging cloth is a corrugated sheet and the sign is two rows of blank squares
+5. The rooms behind the doors are flat, bright and empty where the plate is nearly black
+6. Holes and floating pieces at the right eave: sky through the join, a side roof cutting through brackets, a splintered roof corner
+7. Tiles are equal scallops with a smooth tube for a ridge; the plate has a toothed ridge
+8. The evergreen is too wide and covers half the left door; the hedge is leggy where the plate's is clipped; pale geranium leaves are sparse
+9. Climbers on the pergola are thin strings of flat chips where the plate has dense masses
+10. A lamp post stands at the right edge and a blue mural on the far gable that the plate does not show
+
+**esplanade 187d5192, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Lost on beauty: the geraniums turned into crumpled red paper over shard-like leaves; the version before had round scalloped leaves with pale margins and rounded heads
+2. Lost on beauty: the pergola's beams turned brown where this plate has red, its pillars are nearly bare, and the roof tiles are greyer and more even
+3. The basin's water is two flat colours with a jagged edge and looks broken
+4. The whole front is in flat grey shade under a white sky, where the plate has soft sun on it
+5. Stone in one tone per face with soap-like edges: no joints, chips or tool marks; fluting is a row of equal blocks
+6. Glass reflects almost nothing; rooms behind the doors are pale and evenly lit where the plate is nearly black
+7. The roof board at the right eave ends in mid-air with a hole of sky; the window curtain is a staircase of rectangles
+8. The right hedge is a tall dark block; the plate has a low one with a wide band of red flowers in front
+9. Separate ridge tiles, the pale bush before the door and the small hoops along the grass are missing
+
+**222f080c, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Stone of the steps and basin is smooth, evenly rounded and jointless, with a smeared marble texture; the water is a matt featureless sheet like painted card
+2. The glass is flat grey-brown with almost no reflection of the sky
+3. A small hole of sky shows through the joint at the right eave, and a bargeboard end hangs loose
+4. Saw-toothed shadow scraps under the beams and on the fountain wall; a side-window curtain has stair-stepped edges
+5. Plaster boards are one tone and ruler sharp; the wall dots are clean print
+6. Pergola posts are nearly bare where the plate has a heavy mass of climbers; one post has a stretched texture; the right-hand bed lacks its mass of red flowers
+7. Roof scales look like plastic, dormers are plain boxes, and the main roof lacks its row of raised crest tiles
+8. The bed's low edging is a streaked box and its flowers are identical pom-poms
+9. The sign is a waffle block where the plate has a thin pale hanging panel on cords
+
+**Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
 
 ## A46722S
 
