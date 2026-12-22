@@ -208,8 +208,8 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
   grow('carpet', heads)
   grow('lobelia', blue)
   grow('crumbs', grit)
-  // A bushy standard with dark red flowers here and there beside the hedge, its
-  // crown level with the top. A45578S.
+  // A bushy standard with pink flowers here and there beside the hedge, its
+  // crown level with the top. A45578S, A45549S.
   const posts = Math.max(1, Math.round((z1 - z0) / 6))
   grow(
     'standardRose',
@@ -220,7 +220,7 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
       size: 0.95 + 0.15 * r(),
       height: 1 + 0.12 * r(),
       turn: 6.3 * r(),
-      colour: petals.claret[Math.floor(3 * r())],
+      colour: petals.rose[Math.floor(3 * r())],
     })),
   )
   // Marigolds that came up by the hedge's foot, among long grass.
@@ -267,7 +267,7 @@ const avenue = {
 } as const
 const tallYews = [
   // Without a height it only keeps the place clear, here for the laurel.
-  [357.5, 0, 0.5],
+  [358.64, 0, 0.5],
   [371.6, 3.5, 0.58],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
@@ -275,20 +275,21 @@ const tallYews = [
   [438.8, 4, 0.6],
 ]
 // The first is a cherry laurel, twice as wide at the foot as in the middle, so
-// loosely cut that its leaves stick out all round. A45582 shows it from 8 m.
+// loosely cut that its leaves stick out all round. A45582 shows it from 7 m, and
+// the sight line of A47222 crosses there.
 const laurel: [number, number][] = [
-  [0.7, 0.1],
-  [0.75, 0.22],
-  [0.52, 0.75],
-  [0.35, 1.4],
-  [0.32, 2.1],
-  [0.26, 2.8],
-  [0.2, 3.45],
-  [0.1, 3.95],
-  [0, 4.18],
+  [0.58, 0.1],
+  [0.62, 0.2],
+  [0.43, 0.7],
+  [0.29, 1.28],
+  [0.26, 1.92],
+  [0.21, 2.56],
+  [0.16, 3.16],
+  [0.08, 3.62],
+  [0, 3.84],
 ]
 export function avenueBeds(kerbs: { west: number; east: number }) {
-  shorn(kerbs.west - 1.85, 0.08, 357.5, laurel, 0.35, true)
+  shorn(kerbs.west - 1.9, 0.08, 358.64, laurel, 0.35, true)
   for (const [side, beds] of Object.entries(avenue))
     for (const [z0, z1] of beds) {
       const long = z1 - z0
@@ -663,11 +664,11 @@ export function looseRow(long: number, deep: number, y: number) {
 export function roseClump(seed: number, y: number, z: number, long = 0.52, deep = 0.4) {
   const r = dice(seed, z)
   const vigour = 0.85 + 0.25 * r()
-  // They are tied to thin canes that stand a little above them.
-  for (let i = 0; i < 4; i++) {
-    const x = ((i + 0.5 + 0.4 * (r() - 0.5)) / 4 - 0.5) * long,
+  // They are tied to thin canes that hardly show above them.
+  for (let i = 0; i < 7; i++) {
+    const x = ((i + 0.5 + 0.6 * (r() - 0.5)) / 7 - 0.5) * long,
       at = z + 0.4 * (r() - 0.5) * deep,
-      tall = vigour * (1.12 + 0.2 * r())
+      tall = vigour * (0.88 + 0.24 * r())
     beam(
       x,
       y - 0.02,
@@ -675,9 +676,9 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
       x + 0.07 * (r() - 0.5),
       y + tall,
       at + 0.07 * (r() - 0.5),
-      0.011,
-      0.011,
-      0x7d6b48,
+      0.007,
+      0.007,
+      0x5b5439,
     )
   }
   grow(

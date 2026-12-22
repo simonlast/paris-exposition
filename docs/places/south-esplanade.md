@@ -21,13 +21,13 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
-| Vacherot's garden | Centre (-26.63, 335.79), paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
+| Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
 | Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart, but the first in the east at (11.1, 314.3) (A45582). Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
 | Lalique fountain | (-0.1, 490.8), 13.3 m high, pool 12.8 across inside an iron-edged octagon of 15.7 |
 | Mulhouse | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S |
-| Vacherot's garden | (-26.63, 335.79), pergolas 7.65 m from its centre. A45514, A47055S, A47058S |
+| Vacherot's garden | (-25.4, 336.3), pergolas 7.9 m from its centre. A45549S, A45578S, A45514, A47055S, A47058S |
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
 | Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved on 24 corners. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
 

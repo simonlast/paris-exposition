@@ -281,7 +281,7 @@ export const kiosks = [
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.
-export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
+export const boards = [{ x: -15.1, z: 338, facing: 25 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
 export const chests = [{ x: -63.35, z: 344.08, facing: 205 }]

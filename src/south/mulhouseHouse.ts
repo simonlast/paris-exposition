@@ -10,10 +10,12 @@ import { tiledFace, type Edge } from './roofTiles.ts'
 const cz = 351.82,
   slate = 0x6c787d,
   white = 0xf0eee4,
-  timber = 0x818c90,
+  timber = 0x93a0a7,
   plaster = 0xeee9da
 // Straw-yellow tiles with grey-white ones among them. A45578S and A45549S.
-const field = [0xdacfab, 0xd3c9a5, 0xded4b2, 0xcec5a2, 0xd9d2b8, 0xcdccc0, 0xd6d4c6, 0xd6ccaa]
+const field = [
+  0xdad2b0, 0xd6ceaa, 0xded5b5, 0xd0caac, 0xd9d5c2, 0xcecec6, 0xdccdb6, 0xd3d2be, 0xd1d1d0, 0xdad0a6,
+]
 const pale = [0xdedccd, 0xcfd1ca, 0xe3e0d0, 0xc3c8c5, 0xdcd4b4]
 const slates = [0x78848a, 0x828d92, 0x6b777c, 0x8b9597]
 
@@ -61,26 +63,28 @@ const reach = profile([
 const knots = (lo: number, hi: number, at: (y: number) => V3, n = 14): Edge =>
   Array.from({ length: n + 1 }, (_, i) => at(lo + ((hi - lo) * i) / n))
 
-// Slate courses, each with a pair of pale tiles after every third or fourth.
-const course = 0.12
+// Slate courses with every third tile pale. Sixteen courses lie from one to the
+// next in A45578S, and a tile is a third wider than its course is high.
+const course = 0.15
+const tile = 0.205
 const bands = [7.82, 5.77, 3.62]
-const paired = (column: number, shift: number) => (((column + shift) % 6) + 6) % 6 < 2
+const third = (column: number, shift: number) => (((column + shift) % 3) + 3) % 3 === 0
 function tone(q: V3, row: number, column: number) {
   const y = q[1]
   // Two courses under the ridge, the pale pairs one step apart.
-  if (y > 9.16 && y < 9.42) return paired(column, y > 9.29 ? 0 : 3) ? white : slate
-  for (const b of bands) if (Math.abs(y - b) < course * 0.46) return paired(column, row) ? white : slate
+  if (y > 9.16 && y < 9.42) return third(column, y > 9.29 ? 0 : 1) ? white : slate
+  for (const b of bands) if (Math.abs(y - b) < course * 0.46) return third(column, 0) ? white : slate
   return 0
 }
 const pick = (a: number[], r: number) => a[Math.floor(r * a.length)]
 // Slate tiles set singly beside the gable in A45578S, as [metres along, height].
 const spots = [
   [-20.32, 6.27],
-  [-20.66, 6.27],
+  [-20.73, 6.27],
   [-20.42, 6.03],
-  [-20.76, 6.03],
-  [-20.9, 7.98],
-  [-21.14, 7.98],
+  [-20.83, 6.03],
+  [-20.8, 7.98],
+  [-21.21, 7.98],
 ]
 // The last courses turn to slate with a few white tiles between. A47222.
 function eaves(y: number, roll: number) {
@@ -89,11 +93,11 @@ function eaves(y: number, roll: number) {
 }
 // Two files of white tiles run down from the ridge near the gable. A45549S.
 const file = (q: V3, row: number) =>
-  q[1] > 5.9 && row % 2 === 0 && [-20.62, -21.55].some((x) => Math.abs(q[0] - x) < 0.085)
+  q[1] > 5.9 && row % 2 === 0 && [-20.62, -21.55].some((x) => Math.abs(q[0] - x) < 0.1)
 function mainTone(q: V3, row: number, column: number, roll: number) {
   const band = tone(q, row, column)
   if (band) return band
-  for (const [x, y] of spots) if (Math.abs(q[0] - x) < 0.084 && Math.abs(q[1] - y) < 0.055) return slate
+  for (const [x, y] of spots) if (Math.abs(q[0] - x) < 0.1 && Math.abs(q[1] - y) < 0.066) return slate
   if (file(q, row)) return white
   return eaves(q[1], roll) || pick(field, roll)
 }
@@ -119,21 +123,19 @@ function roof() {
   const faces: T.BufferGeometry[] = []
   caps.length = 0
   for (const s of [-1, 1]) {
-    // North recedes to the glazed bay below 5.4 m. South sails past it.
-    const at = (y: number): V3 => [s < 0 && y < 5.45 ? -18.52 : eastEdge(y), y, cz + s * main(y)]
+    // Below 5.4 m both slopes stop short, behind the upper roof on its jetty.
+    const at = (y: number): V3 => [y < 5.45 ? -18.52 : eastEdge(y), y, cz + s * main(y)]
     const w = (y: number): V3 => [westEdge(y), y, cz + s * main(y)]
-    for (const [lo, hi] of s < 0
-      ? [
-          [2.75, 5.4],
-          [5.46, 9.58],
-        ]
-      : [[2.6, 9.58]]) {
+    for (const [lo, hi] of [
+      [2.75, 5.4],
+      [5.46, 9.58],
+    ]) {
       const e = knots(lo, hi, at),
         f = knots(lo, hi, w)
       faces.push(
         s < 0
-          ? tiledFace(e, f, mainTone, 11, course, 0.165, covered)
-          : tiledFace(f, e, mainTone, 12, course, 0.165, covered),
+          ? tiledFace(e, f, mainTone, 11, course, tile, covered)
+          : tiledFace(f, e, mainTone, 12, course, tile, covered),
       )
       cap(lifted(e), 0.12)
       cap(lifted(f), 0.13)
@@ -146,12 +148,16 @@ function roof() {
       knots(2.75, 9.58, (y) => [westEdge(y), y, cz + main(y)]),
       wingTone,
       13,
+      course,
+      tile,
     ),
     tiledFace(
       knots(8.03, 9.58, (y) => [eastEdge(y), y, cz + main(y)], 4),
       knots(8.03, 9.58, (y) => [eastEdge(y), y, cz - main(y)], 4),
       wingTone,
       14,
+      course,
+      tile,
     ),
   )
   const wx = -23.2
@@ -162,9 +168,13 @@ function roof() {
     const eb = knots(2.9, 8.1, (y) => [wx + wing(y), y, cz + s * Math.max(0.2, main(y) - 0.3)]),
       wb = knots(2.9, 8.1, (y) => [wx - wing(y), y, cz + s * Math.max(0.2, main(y) - 0.3)])
     faces.push(
-      s < 0 ? tiledFace(e, w, wingTone, 15) : tiledFace(w, e, wingTone, 16),
-      s < 0 ? tiledFace(eb, e, wingTone, 17) : tiledFace(e, eb, wingTone, 18),
-      s < 0 ? tiledFace(w, wb, wingTone, 19) : tiledFace(wb, w, wingTone, 20),
+      s < 0 ? tiledFace(e, w, wingTone, 15, course, tile) : tiledFace(w, e, wingTone, 16, course, tile),
+      s < 0
+        ? tiledFace(eb, e, wingTone, 17, course, tile)
+        : tiledFace(e, eb, wingTone, 18, course, tile),
+      s < 0
+        ? tiledFace(w, wb, wingTone, 19, course, tile)
+        : tiledFace(wb, w, wingTone, 20, course, tile),
     )
     cap(lifted(e))
     cap(lifted(w))
@@ -286,7 +296,7 @@ function hood(
   const h = 0.56,
     zf = z(y - h * 0.5) + s * (deep * 0.52)
   out.push(slab(x, y - h, zf - s * 0.2, 0.62, h, 0.42, timber))
-  out.push(slab(x, y - h + 0.05, zf + s * 0.02, 0.36, h - 0.06, 0.03, 0x20282a))
+  out.push(slab(x, y - h + 0.05, zf + s * 0.02, 0.36, h - 0.06, 0.03, 0x3a4547))
   for (const q of [-1, 1])
     for (let i = 0; i < 3; i++)
       out.push(
@@ -471,19 +481,22 @@ function walls() {
 function sign() {
   const parts: T.BufferGeometry[] = []
   const roll = dice(5)
-  for (let i = 0; i < 12; i++)
-    for (let j = 0; j < 11; j++) {
+  for (let i = 0; i < 24; i++)
+    for (let j = 0; j < 17; j++) {
+      // Two mats with a gap between them. Openings run down them in files, and
+      // the sky shows through. A45578S.
+      if (i === 11 || i === 12 || (i % 4 === 1 && j % 2)) continue
       const over = (i + j) % 2
-      const y = 6.3 + j * 0.075 + (roll() - 0.5) * 0.006
+      const y = 6.28 + j * 0.05 + (roll() - 0.5) * 0.006
       parts.push(
         slab(
-          -18.33 + i * 0.081,
+          -18.35 + i * 0.0405,
           y,
-          352.08 + (over ? 0.012 : -0.012),
-          0.084,
-          0.064,
-          0.034,
-          over ? 0xcdb27c : 0xa88a58,
+          352.08 + (over ? 0.01 : -0.01),
+          0.044,
+          0.036,
+          0.022,
+          over ? 0xd9cba0 : 0xb79f70,
         ),
       )
     }
@@ -509,7 +522,7 @@ function roofBatches() {
   if (parts.length !== batches) throw Error('The Mulhouse roof needs ' + parts.length + ' batches')
   return parts
 }
-const batches = 3
+const batches = 2
 
 export function house() {
   // Lay the roof only when a batch is wanted. The workshop often has both.

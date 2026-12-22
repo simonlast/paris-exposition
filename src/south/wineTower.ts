@@ -88,13 +88,13 @@ function entrance() {
 }
 // Timber balustrade of the avenue terrace in A46215S.
 function terrace() {
-  const wood = 0x8a7a63,
+  const wood = 0xb5ab94,
     parts: T.BufferGeometry[] = []
   for (const y of [23.46, 24.02]) parts.push(slab(0, y, 9.46, 8.6, 0.09, 0.12, wood))
   for (const x of [-4.25, ...columns.slice(1, 3), 4.25])
     parts.push(slab(x, 23.4, 9.46, 0.18, 0.92, 0.2, wood))
   for (let i = 0; i < 44; i++)
-    parts.push(slab((i - 21.5) * 0.19, 23.5, 9.42, 0.035, 0.52, 0.03, 0x4a4032))
+    parts.push(slab((i - 21.5) * 0.19, 23.5, 9.42, 0.035, 0.52, 0.03, 0x8f846e))
   return fuse(...parts)
 }
 // The free fronts: three doors under a planted cornice. Only the wall's outline

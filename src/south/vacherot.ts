@@ -1571,12 +1571,12 @@ export function vacherot() {
 // pergola. Each was found where the sight lines of A47222, A45549S and A45578S cross.
 function cedars() {
   const at = [
-    [-18, 344.8, 3.1],
-    [-19, 344.3, 3.7],
-    [-20, 344.7, 3.1],
-    [-17, 328.3, 3.55],
-    [-18, 327.75, 3.55],
-    [-19, 326.95, 3.15],
+    [-18.2, 346, 3.1],
+    [-19, 344.7, 3.7],
+    [-20, 345.1, 3.1],
+    [-17, 329, 3.55],
+    [-18, 328.4, 3.55],
+    [-19, 327.4, 3.15],
   ]
   grow(
     'spruce',
@@ -1729,17 +1729,17 @@ function avenueBeds() {
   // edging, pale geraniums with lobelia between, and behind them a clipped
   // hedge that shows its bare stems. Their ends are read from the aerial of 24 May.
   for (const [from, to] of [
-    [321.4, 333.6],
+    [322.9, 334.2],
     [338.3, 350.6],
   ]) {
     const middle = (from + to) / 2,
       long = to - from
     // Dug right up to the grass, under the box edging too.
     const soil: [number, number][] = [
-      [-15.8, from - 0.07],
-      [-11.32, from - 0.07],
-      [-11.32, to + 0.07],
-      [-15.8, to + 0.07],
+      [-16.4, from - 0.07],
+      [-11.9, from - 0.07],
+      [-11.9, to + 0.07],
+      [-16.4, to + 0.07],
     ]
     earth(soil, 0.045, 0, 0, undefined, 0.08)
     grow(
@@ -1748,11 +1748,11 @@ function avenueBeds() {
       Array.from({ length: Math.round(long * 4) + (middle < court.z ? 4 : 0) }, (_, i) => {
         const r = (n: number) => (Math.sin((i + middle) * n) * 9137.31) % 1
         return {
-          x: -15.42 + 0.05 * r(3.1),
+          x: -16 + 0.05 * r(3.1),
           y: 0,
           z: from + 0.07 + 0.25 * i,
           size: 1,
-          height: 0.92 + 0.035 * r(5.7),
+          height: 1.17 + 0.045 * r(5.7),
           // Along the avenue, either way round.
           turn: Math.PI / 2 + (r(7.9) > 0 ? Math.PI : 0) + 0.12 * r(9.3),
         }
@@ -1760,36 +1760,41 @@ function avenueBeds() {
     )
     // The leafy heart of it. A47222 cannot be seen through at any height.
     hedge(
-      -15.44,
+      -16.02,
       middle + (middle < court.z ? 0.45 : 0),
       0.4,
       long + (middle < court.z ? 0.7 : -0.2),
-      0.94,
+      1.18,
     )
     // Bare soil under the hedge and the shrubs behind it.
-    box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
-    if (middle < court.z) box(-15.42, 0, 334.1, 0.75, 0.045, 1.2, 0x3d3325)
-    boxEdge([-11.52, from], [-11.52, to], 0, undefined, 0.76)
-    for (const end of [from + 0.07, to - 0.07]) boxEdge([-11.72, end], [-14.85, end], 0, undefined, 0.76)
-    verge(-11.2, middle, 0.52, long + 1.7, 0.19)
-    verge(-13.1, from - 0.45, 4.3, 0.8)
+    box(-16.8, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.1, 0.045, 6, 0x3d3325)
+    if (middle < court.z) box(-16, 0, 334.7, 0.75, 0.045, 1.2, 0x3d3325)
+    boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.76)
+    for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.76)
+    verge(-11.63, middle - 0.9, 0.8, long + 3.5, 0.19)
+    verge(-13.8, from - (middle < court.z ? 1.3 : 0.5), 4.4, middle < court.z ? 2.5 : 0.9)
     // The bed before Mulhouse is far redder than its neighbour. A45578S.
-    paleBed([-14.95, -11.8], [from + 0.3, to - 0.3], middle > court.z)
+    paleBed([-15.53, -12.38], [from + 0.3, to - 0.3], middle > court.z)
   }
   // Broad and small leaves mixed, heaped above the clipped hedge.
   const mixed = both
     .flatMap((s) => [3.8, 4.8, 5.7, 6.6, 7.4, 8.3].map((v) => s * v))
     .map((v, i) => ({
-      x: -16.75 + 0.2 * Math.sin(i * 5.1),
+      x: -16.85 + 0.12 * Math.sin(i * 5.1),
       y: 0,
       z: court.z + v + 0.2 * Math.cos(i * 3.7),
       turn: i * 2.4,
       broad: i % 2,
-      tall: 1.75 + 0.25 * Math.sin(i * 4.3),
+      tall: 1.85 + 0.25 * Math.sin(i * 4.3),
     }))
+  // Pale broad leaves stand clear of the hedge here and there. A45549S.
+  grow(
+    'broadleaf',
+    mixed.filter((p) => p.broad).map((p) => ({ ...p, y: 0.75, size: 1.7, height: 1.2 * p.tall })),
+  )
   grow(
     'laurel',
-    mixed.filter((p) => p.broad).map((p) => ({ ...p, size: 0.75, height: p.tall / 2.3 })),
+    mixed.filter((p) => p.broad).map((p) => ({ ...p, size: 0.6, height: (0.85 * p.tall) / 2.3 })),
   )
   grow(
     'privet',

@@ -10,7 +10,7 @@ import { clear, pane } from './diamantaires.ts'
 import { leaves } from './leaves.ts'
 
 const cz = 351.82,
-  timber = 0x66727a,
+  timber = 0x74818a,
   lit = 0x90999b,
   white = 0xe9e8dc,
   plaster = 0xeee9da,
@@ -367,7 +367,7 @@ function frame(main: Slope) {
   }
   for (const s of both) {
     parts.push(verge(s, -18.1, 5.5, 8.04))
-    verge(s, s < 0 ? -18.46 : -18.1, 2.62, 5.62)
+    verge(s, -18.46, 2.62, 5.62)
   }
   return fuse(...parts)
 }

@@ -63,12 +63,12 @@ for (let k = 0; k < 4; k++) {
   })
 }
 for (const [from, to] of [
-  [321.4, 333.6],
+  [322.9, 334.2],
   [338.3, 350.6],
   [355.8, 362.4],
 ])
-  garden.push({ x: -13.7, z: (from + to) / 2, w: 3.9, d: to - from })
-garden.push({ x: -17.1, z: 327.9, w: 1.9, d: 9.4 })
+  garden.push({ x: from < 355 ? -14.25 : -13.7, z: (from + to) / 2, w: 3.9, d: to - from })
+garden.push({ x: -16.9, z: 328.8, w: 1.5, d: 9.4 })
 // The round hall of Nancy is open from front to back, between its columns.
 const hall: Solid[] = [{ x: 0, z: 0, r: 1.7 }]
 for (const s of [-1, 1]) {
