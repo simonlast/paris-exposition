@@ -1785,9 +1785,12 @@ export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
     ladder(kind).map((level) => ({ kind, form, level })),
   ).flat(),
 )
-export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(kind, form, level))
-export const keepPlants = (grown: T.BufferGeometry[]) =>
-  nursery.forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
+// Every plant grows by itself, so several workers can share them. Dealt out in
+// turn, because the levels of one plant differ most in how long they take.
+const dealt = (share: number, of: number) => nursery.filter((_, i) => i % of === share)
+export const raisePlants = (share = 0, of = 1) => dealt(share, of).map(({ kind, form, level }) => shape(kind, form, level))
+export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1) =>
+  dealt(share, of).forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
 
 type Plot = { matrices: Float32Array; colours: Float32Array; shades: Uint8Array }
 // Plants of one plot that a visitor can see singly. Each takes the detail its
