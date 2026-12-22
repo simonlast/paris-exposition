@@ -224,13 +224,16 @@ function standpoint({ x, z, eye }: Match) {
   }
   return high
 }
+const widest = 78
 // Stepping into the scene from a photograph: exactly where its camera stood,
-// with a lens that shows all of the plate on a screen of the given shape.
+// with a lens that shows all of the plate on a screen of the given shape. On a
+// tall phone that lens would bend everything towards the corners, so there the
+// sides of a wide plate fall outside.
 export function departure(m: Match, aspect: number) {
   const half = Math.tan((m.fov * Math.PI) / 360) * Math.max(1, m.aspect / aspect)
   return {
     view: { x: m.x, z: m.z, y: standpoint(m), ...walkingAxis(m) } as View,
-    fov: (Math.atan(half) * 360) / Math.PI,
+    fov: Math.max(m.fov, Math.min(widest, (Math.atan(half) * 360) / Math.PI)),
   }
 }
 

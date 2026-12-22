@@ -59,6 +59,29 @@ async function open(apart) {
         return `${finish} | ${count} corners, ${copies} copies at ${place}`
       })
   })
+  // The pieces of a part must hold all its corners, once for each copy. A set that
+  // is filled again is drawn as one piece.
+  const short = await page.evaluate(async () => {
+    const { joinedIn } = await import('/src/renderer/joined.ts')
+    const { sceneOf } = await import('/tools/perfScene.js')
+    const wrong = []
+    for (const { items, counts, copies } of joinedIn(sceneOf())?.groups ?? [])
+      for (const { mesh, from, to, versions, refill, whole } of items) {
+        if (versions || !whole.count) continue
+        let held = 0
+        for (let i = from; i < to; i++) held += counts[i] * (refill ? 1 : copies[i])
+        const matrix = mesh.instanceMatrix?.array
+        // A copy without a size is not there.
+        const there = matrix && !refill ? held / whole.count : 1
+        const fits =
+          matrix && !refill
+            ? Number.isInteger(there) && there <= matrix.length / 16
+            : held === whole.count
+        if (!fits || (refill && to - from !== 1))
+          wrong.push(`${mesh.name} ${whole.count} ${held} ${to - from}`)
+      }
+    return wrong
+  })
   const pictures = {}
   for (const name of chosen)
     pictures[name] = await page.evaluate(async ([x, z, y, yaw, pitch]) => {
@@ -71,7 +94,7 @@ async function open(apart) {
       return canvas.toDataURL()
     }, poses[name])
   await page.close()
-  return { parts, pictures }
+  return { parts, short, pictures }
 }
 
 // The square of twenty pixels where two pictures differ most.
@@ -101,6 +124,9 @@ try {
   console.log(`${apart.parts.length} parts, ${wrong.length} lost or drawn twice when joined`)
   for (const [part, n] of wrong.slice(0, 10)) console.log(n > 0 ? 'lost ' : 'twice', part)
   if (wrong.length) failed = true
+  console.log(`${joined.short.length} parts not whole`)
+  for (const part of joined.short.slice(0, 10)) console.log('short', part)
+  if (joined.short.length) failed = true
   const out = '.test/joined-scene-pictures'
   mkdirSync(out, { recursive: true })
   for (const name of chosen) {
@@ -110,8 +136,8 @@ try {
       return PNG.sync.read(bytes)
     })
     const { difference, x, y } = worst(a, b)
-    // A finer step kept a little longer reaches about 10. A lost plant, over 30.
-    const same = difference < 20
+    // A finer step kept a little longer reached 4. A plant without half its leaves, 6.
+    const same = difference < 5
     console.log(
       `${same ? 'same   ' : 'DIFFERS'} ${name}: at most ${difference.toFixed(1)} at ${x}, ${y}`,
     )

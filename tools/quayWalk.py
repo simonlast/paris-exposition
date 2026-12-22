@@ -164,6 +164,18 @@ def runs_of(height, room):
     return [int(n) for a, b in zip(edges[:-1], edges[1:]) for n in (flat[a], b - a)]
 
 
+def off_rails(height):
+    """Take away what is too narrow to walk on: the walker also climbs along the
+    stay of a railing and then balances on top of it."""
+    low = np.where(np.isfinite(height), height, np.inf)
+    for i, j in disc(body):
+        low = np.fmin(low, shift(np.where(np.isfinite(height), height, np.inf), i, j, np.inf))
+    opened = low.copy()
+    for i, j in disc(body):
+        opened = np.fmax(opened, shift(np.where(np.isfinite(low), low, -np.inf), i, j, -np.inf))
+    return np.where(height - opened > step, np.nan, height)
+
+
 def shift(a, i, j, empty):
     out = np.full_like(a, empty)
     s = lambda n, d: (slice(max(0, d), n + min(0, d)), slice(max(0, -d), n + min(0, -d)))
@@ -180,7 +192,7 @@ for side, name in ((1, 'south'), (-1, 'north')):
     for x, s, v, y in seeds:
         if s == side:
             starts.append((round((x - west) / cell), round((v - near) / cell), round((y - bottom) / bin_)))
-    height = flood(full, starts)
+    height = off_rails(flood(full, starts))
     room = roomy(np.isfinite(height))
     # The bridge and its head have rules of their own, in src/model.ts.
     x = np.abs(west + (np.arange(across) + 0.5) * cell)[:, None]
@@ -189,7 +201,7 @@ for side, name in ((1, 'south'), (-1, 'north')):
     room &= np.isfinite(height)
     runs = out[name] = runs_of(height, room)
     # The lower floor alone, where the bridge and the street pass over it.
-    low = flood(full, starts, -1)
+    low = off_rails(flood(full, starts, -1))
     fits = roomy(np.isfinite(low)) & (x < under)
     low[np.broadcast_to(x > under + 1, low.shape)] = np.nan
     out[name + 'Under'] = runs_of(low, fits)

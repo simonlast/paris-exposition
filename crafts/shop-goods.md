@@ -58,10 +58,11 @@ Photograph: Rapport général, vol. XI, pl. X, Cnum - Conservatoire numérique d
 
 ### Fers émaillés, display window
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![Fers émaillés, display window, photograph](pictures/emailles/photo.jpg) | ![Fers émaillés, display window, version 2](pictures/emailles/2.jpg) | ![Fers émaillés, display window, version 1](pictures/emailles/1.jpg) |
+| Photograph | 3 · waiting | 2 · best | 1 · beaten |
+| --- | --- | --- | --- |
+| ![Fers émaillés, display window, photograph](pictures/emailles/photo.jpg) | ![Fers émaillés, display window, version 3](pictures/emailles/3.jpg) | ![Fers émaillés, display window, version 2](pictures/emailles/2.jpg) | ![Fers émaillés, display window, version 1](pictures/emailles/1.jpg) |
 
+- **3, 2026-12-22.** Curtain to the frame under a higher ceiling, one row of rods behind the pots, shared mirror glass in window and door. Shape 0.34, detail 0.18, crisp 0.88.
 - **2, 2026-12-22.** Outline, place and pattern of every pot read through the fitted camera, cloth from the solver. Shape 0.53, detail 0.28, crisp 0.92. All 21 pots stand where the plate has them, with their own outline, facets and pattern, in a rumpled cloth.
 - **1, 2026-12-22.** Plain turned pots with striped overlays, flat floor. Shape 0.31, detail 0.2, crisp 0.63. Pots of the right kind in the wrong shapes and places, on a bare floor.
 
