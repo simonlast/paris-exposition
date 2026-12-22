@@ -9,6 +9,7 @@ import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
+import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -499,6 +500,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   backdrop(scene, leaves)
   concorde()
   forecourtGarden()
+  coursBeds()
   // The measured rows replace the estimated trees that stood among them.
   const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees()]
   const kept = trees
