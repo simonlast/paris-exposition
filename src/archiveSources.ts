@@ -94,7 +94,7 @@ export const archiveSources: Target[] = [
     related: 'A45626S',
     preview: 'photos/A45693S.jpg',
     full: 'photos/full/A45693S.jpg',
-    size: '1484 × 2000',
+    size: '1520 × 2048',
     license: 'CC0 1.0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },

@@ -64,9 +64,7 @@ export const survey: (Match & { scope: string })[] = [
     id: 'A45693S',
     name: 'Porte d’Orsay · Boileau',
     scope: 'Piers, canvas and canopy · trees and stalls beside it differ',
-    preview: true,
     stop: 0,
-    ref: '51',
     x: 159.684,
     y: 1.62,
     z: 72.397,
@@ -76,6 +74,6 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.197,
     fov: 39.05,
     shift: 0.185,
-    aspect: 1484 / 2000,
+    aspect: 1520 / 2048,
   },
 ]
