@@ -19705,5 +19705,71 @@
    }
   ],
   "pictures": []
+ },
+ "A45446S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "All the relief carving is melted: the three panels over the porch, the ridge dragons, the frieze and the green dragon panel are lumps with black hollows where the photograph has readable figures",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "All the relief carving is melted: the three panels over the porch, the ridge dragons, the frieze and the green dragon panel are lumps with black hollows where the photograph has readable figures",
+     "A dark mass of leaves hangs across the right wing, its roof corner and window; the photograph leaves them clear under a frame of foliage",
+     "The walls are one flat cream tone with ruler-sharp edges instead of warm, uneven plaster",
+     "The ground is smeared grey like asphalt; the photograph has pale gravel",
+     "The glazed elephants have streaks like wood or zebra, small ears and no readable saddlecloth; the photograph's have soft mottling over a modelled head",
+     "The bench at the right is a narrow armchair with cut, pointed arms; the photograph's seats two and ends in scrolls",
+     "The porch posts are nearly white with a blurred pattern; the photograph's are carved grey stone",
+     "The brackets under the eaves are rows of identical dark knobs"
+    ],
+    "holds": "Palace, porch, curved roofs, both elephants on their plinths and the lamp are in the photograph's arrangement",
+    "close": [
+     {
+      "name": "01 porch roof and lintels",
+      "real": false,
+      "true": false,
+      "worst": "wormy lumps, no figures"
+     },
+     {
+      "name": "02 frieze and eaves",
+      "real": false,
+      "true": false,
+      "worst": "torn blobs, identical knobs"
+     },
+     {
+      "name": "03 right wing and dragon panel",
+      "real": false,
+      "true": false,
+      "worst": "swollen plastic folds"
+     },
+     {
+      "name": "04 left elephant",
+      "real": false,
+      "true": false,
+      "worst": "glaze like wood"
+     },
+     {
+      "name": "05 right elephant and bench",
+      "real": false,
+      "true": false,
+      "worst": "zebra streaks"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

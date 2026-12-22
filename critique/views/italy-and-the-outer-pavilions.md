@@ -811,6 +811,38 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** A huge tree fills the left third and hides the tower's left side, the parapet and the front; the photograph has only a slim edge of leaves there
 
+## A45446S
+
+**Indochina across the court** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45446S.webp" width="300" alt="Photograph A45446S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. All the relief carving is melted: the three panels over the porch, the ridge dragons, the frieze and the green dragon panel are lumps with black hollows where the photograph has readable figures
+2. A dark mass of leaves hangs across the right wing, its roof corner and window; the photograph leaves them clear under a frame of foliage
+3. The walls are one flat cream tone with ruler-sharp edges instead of warm, uneven plaster
+4. The ground is smeared grey like asphalt; the photograph has pale gravel
+5. The glazed elephants have streaks like wood or zebra, small ears and no readable saddlecloth; the photograph's have soft mottling over a modelled head
+6. The bench at the right is a narrow armchair with cut, pointed arms; the photograph's seats two and ends in scrolls
+7. The porch posts are nearly white with a blurred pattern; the photograph's are carved grey stone
+8. The brackets under the eaves are rows of identical dark knobs
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 porch roof and lintels | fail | fail | wormy lumps, no figures |
+| 02 frieze and eaves | fail | fail | torn blobs, identical knobs |
+| 03 right wing and dragon panel | fail | fail | swollen plastic folds |
+| 04 left elephant | fail | fail | glaze like wood |
+| 05 right elephant and bench | fail | fail | zebra streaks |
+
+**Next:** All the relief carving is melted: the three panels over the porch, the ridge dragons, the frieze and the green dragon panel are lumps with black hollows where the photograph has readable figures
+
 ## A45611S
 
 **Bretagne · Tea terrace** · matters 3 of 5
