@@ -1,4 +1,5 @@
 import { Shape } from 'three'
+import { settle } from './frame.ts'
 import { Finish, Mass } from './mass.ts'
 
 const stone = 0xd6c7ab,
@@ -26,7 +27,8 @@ function colonnade(m: Mass, count: number, pitch: number, r: number, y: number, 
 export function leftBank(m: Mass) {
   // Palais Bourbon turns its portico to the bridge. Its courts and wings, and
   // the foreign ministry beside it, belong to the surveyed city.
-  m.at(387.5, 0, 144.2, 180 + 21.1, () => {
+  const bourbon = settle(387.5, 144.2)
+  m.at(bourbon.x, 0, bourbon.z, 180 + 21.1, () => {
     m.box(0, 0, 0, 42, 18.6, 16, stone)
     for (let i = 0; i < 12; i++) m.box(0, i * 0.36, 14.4 - i * 0.52, 36, 0.36, 1.2, pale)
     colonnade(m, 12, 2.75, 0.62, 4.3, 10.6, 7.6)
@@ -42,7 +44,8 @@ export function leftBank(m: Mass) {
     for (const x of [-15.5, 15.5]) m.figure(x, 1.2, 15.5, 4.4, pale)
   })
   // Sainte-Clotilde and its twin openwork spires.
-  const { x, z } = locate(48.8585, 2.3193)
+  const clotilde = locate(48.8585, 2.3193)
+  const { x, z } = settle(clotilde.x, clotilde.z)
   const sooty = 0x8d8576
   m.at(x, 0, z, 118, () => {
     // Bays of the nave: buttresses, aisle roofs, and lancets high and low.
@@ -231,9 +234,10 @@ function arches(
     face.lineTo(left + span, -9.5)
     if (i < count - 1) face.lineTo(left + span + pier, -9.5)
   }
+  // The masonry ends under the setts, well below their surface.
   face.lineTo(length / 2 + 6, -9.5)
-  face.lineTo(length / 2 + 6, top)
-  face.lineTo(a - 6, top)
+  face.lineTo(length / 2 + 6, top - 0.3)
+  face.lineTo(a - 6, top - 0.3)
   m.slab(face, 0, deck, tint)
   // Stone setts between two paved footways.
   m.box(0, top - 0.1, 0, length + 12, 0.14, deck * 0.62, 0x8d8a84)
