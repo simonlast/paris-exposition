@@ -856,6 +856,22 @@ export async function glOver(
     })
     return module
   }
+  const coverStage = (p: Program) => {
+    let made = p.stages.get('cover')
+    if (!made) {
+      const { stages } = toVulkan(p.sources[0], p.sources[1], new Set(), true)
+      p.stages.set(
+        'cover',
+        (made = shaderOf(
+          compile(stages[1], 'fragment').replace(
+            /@location\(15\)( @interpolate\([^)]*\))?/,
+            '@builtin(sample_mask)',
+          ),
+        )),
+      )
+    }
+    return made
+  }
   const vertexStage = (p: Program, cast: string[]) => {
     const key = cast.join()
     let made = p.stages.get(key)
@@ -901,6 +917,60 @@ export async function glOver(
     return ((start === 'sint' && !signed ? 'uint' : start) + bits + tail) as GPUVertexFormat
   }
   let packer: GPUComputePipeline | undefined
+  /** One attribute as it lies in a buffer: from where, how far apart and how long. */
+  type Strand = { gpu: GPUBuffer; offset: number; stride: number; bytes: number }
+  /** Lays attributes from several buffers side by side in one, point by point. */
+  function weave(strands: Strand[]) {
+    const wide = strands.map((x) => Math.ceil(x.bytes / 4) * 4),
+      stride = wide.reduce((a, b) => a + b, 0)
+    const counts = strands.map((x) => Math.floor((x.gpu.size - x.offset - x.bytes) / x.stride) + 1),
+      most = Math.max(...counts)
+    packer ??= device.createComputePipeline({
+      layout: 'auto',
+      compute: {
+        module: device.createShaderModule({
+          code: `struct U{offset:u32,stride:u32,bytes:u32,wide:u32,to:u32,at:u32,count:u32,none:u32};
+          @group(0) @binding(0) var<storage,read> a:array<u32>;@group(0) @binding(1) var<storage,read_write> b:array<u32>;@group(0) @binding(2) var<uniform> u:U;
+          fn at(i:u32)->u32{return (a[i/4u]>>(8u*(i%4u)))&255u;}
+          @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){let k=g.x+g.y*4194240u;let w=u.wide/4u;let v=k/w;if(v>=u.count){return;}let c=k%w;let o=u.offset+v*u.stride+4u*c;var r=0u;for(var i=0u;i<4u;i++){if(4u*c+i<u.bytes){r|=at(o+i)<<(8u*i);}}b[(v*u.to+u.at)/4u+c]=r;}`,
+        }),
+      },
+    })
+    rest()
+    const gpu = device.createBuffer({
+      size: Math.max(16, most * stride),
+      usage: card.VERTEX | card.STORAGE,
+    })
+    const p = begin().beginComputePass()
+    p.setPipeline(packer)
+    strands.forEach((x, i) => {
+      const about = device.createBuffer({ size: 32, usage: card.UNIFORM, mappedAtCreation: true })
+      const at = wide.slice(0, i).reduce((a, b) => a + b, 0)
+      new Uint32Array(about.getMappedRange()).set([
+        x.offset,
+        x.stride,
+        x.bytes,
+        wide[i],
+        stride,
+        at,
+        counts[i],
+        0,
+      ])
+      about.unmap()
+      p.setBindGroup(
+        0,
+        device.createBindGroup({
+          layout: packer!.getBindGroupLayout(0),
+          entries: [x.gpu, gpu, about].map((buffer, binding) => ({ binding, resource: { buffer } })),
+        }),
+      )
+      const groups = Math.ceil((counts[i] * wide[i]) / 4 / 64)
+      p.dispatchWorkgroups(Math.min(65535, groups), Math.ceil(groups / 65535))
+      doomed.push(about)
+    })
+    p.end()
+    return gpu
+  }
   const packed = new Map<string, { version: number; gpu: GPUBuffer }>()
   // WebGPU wants every step between points to be four bytes long, WebGL does not.
   function repack(b: Room, a: Attribute, stride: number, bytes: number) {
@@ -908,39 +978,49 @@ export async function glOver(
     const known = packed.get(key)
     if (known?.version === b.version) return known.gpu
     drop(known?.gpu)
-    const n = Math.floor((b.size - a.offset - bytes) / stride) + 1,
-      to = Math.ceil(bytes / 4) * 4
-    packer ??= device.createComputePipeline({
-      layout: 'auto',
-      compute: {
-        module: device.createShaderModule({
-          code: `@group(0) @binding(0) var<storage,read> a:array<u32>;@group(0) @binding(1) var<storage,read_write> b:array<u32>;@group(0) @binding(2) var<uniform> u:vec4u;
-          fn at(i:u32)->u32{return (a[i/4u]>>(8u*(i%4u)))&255u;}
-          @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){let k=g.x+g.y*4194240u;if(k>=arrayLength(&b)){return;}let w=u.w/4u;let v=k/w;let o=u.x+v*u.y+4u*(k%w);var r=0u;for(var i=0u;i<4u;i++){if(4u*(k%w)+i<u.z){r|=at(o+i)<<(8u*i);}}b[k]=r;}`,
-        }),
-      },
-    })
-    rest()
-    const gpu = device.createBuffer({ size: Math.max(16, n * to), usage: card.VERTEX | card.STORAGE })
-    const about = device.createBuffer({ size: 16, usage: card.UNIFORM, mappedAtCreation: true })
-    new Uint32Array(about.getMappedRange()).set([a.offset, stride, bytes, to])
-    about.unmap()
-    const p = begin().beginComputePass()
-    p.setPipeline(packer)
-    p.setBindGroup(
-      0,
-      device.createBindGroup({
-        layout: packer.getBindGroupLayout(0),
-        entries: [b.gpu!, gpu, about].map((buffer, binding) => ({ binding, resource: { buffer } })),
-      }),
-    )
-    const groups = Math.ceil((n * to) / 4 / 64)
-    p.dispatchWorkgroups(Math.min(65535, groups), Math.ceil(groups / 65535))
-    p.end()
+    const gpu = weave([{ gpu: b.gpu!, offset: a.offset, stride, bytes }])
     b.used = epoch
-    doomed.push(about)
     packed.set(key, { version: b.version, gpu })
     return gpu
+  }
+  const lengthOf = (format: GPUVertexFormat) =>
+    (+format.match(/\d+/)![0] / 8) * +(format.match(/x(\d)/)?.[1] ?? 1)
+  // A draw may read from few buffers only, mostly eight, where WebGL allows sixteen.
+  // What is over is laid together, longest unchanged first.
+  function gather(feed: Feed) {
+    const over = feed.layout.length - device.limits.maxVertexBuffers
+    if (over <= 0) return
+    const which = feed.layout
+      .map((_, i) => i)
+      .filter((i) => feed.layout[i].stepMode === 'vertex' && feed.layout[i].arrayStride)
+      .sort((a, b) => (feed.from[a].room?.version ?? 0) - (feed.from[b].room?.version ?? 0))
+      .slice(0, over + 1)
+    if (which.length <= over) return
+    const strands = which.flatMap((i) =>
+      [...feed.layout[i].attributes].map(({ offset, format }) => ({
+        gpu: feed.from[i].gpu,
+        offset: feed.from[i].offset + offset,
+        stride: feed.layout[i].arrayStride,
+        bytes: lengthOf(format),
+      })),
+    )
+    let at = 0
+    const attributes = which.flatMap((i) =>
+      feed.layout[i].attributes.map((a) => {
+        const offset = at
+        at += Math.ceil(lengthOf(a.format) / 4) * 4
+        return { ...a, offset }
+      }),
+    )
+    for (const i of which) if (feed.from[i].room) feed.from[i].room!.used = epoch
+    const gpu = weave(strands)
+    feed.woven = gpu
+    const stays = (_: unknown, i: number) => !which.includes(i)
+    feed.layout = [
+      ...feed.layout.filter(stays),
+      { arrayStride: at, stepMode: 'vertex' as const, attributes },
+    ]
+    feed.from = [...feed.from.filter(stays), { gpu, offset: 0 }]
   }
   type Feed = {
     layout: (GPUVertexBufferLayout & { attributes: GPUVertexAttribute[] })[]
@@ -949,12 +1029,14 @@ export async function glOver(
     key: string
     version: number
     rooms: [Room, number][]
+    woven?: GPUBuffer
   }
   const feeds = new Map<string, Feed>()
   function feedOf(p: Program, v: Vertices): Feed {
     const name = p.id + ' ' + v.id
     const known = feeds.get(name)
     if (known?.version === v.version && known.rooms.every(([r, n]) => r.version === n)) return known
+    drop(known?.woven)
     const feed: Feed = { layout: [], from: [], cast: [], key: '', version: v.version, rooms: [] }
     const groups = new Map<string, number>()
     const blanks = new Map<GPUBuffer, number>()
@@ -1027,6 +1109,7 @@ export async function glOver(
         }
       }
     }
+    gather(feed)
     // Copies made by us depend on what is in the buffer, the rest only on the buffer.
     const own = feed.from.some((f) => !f.room && !f.plain)
     if (!own) feed.rooms = feed.rooms.map(([r]) => [r, r.version])
@@ -1404,6 +1487,8 @@ export async function glOver(
       [...p.sources[1].matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
     )
     if (!written.size) written.add(0)
+    const covers = samples > 1 && on.has(C.SAMPLE_ALPHA_TO_COVERAGE) && !!colors[0]
+    const keepsOpacity = covers && channels(colors[0]!.picture.format) === 4
     return device.createRenderPipeline({
       layout: layout.whole,
       vertex: { module: vertexStage(p, feed.cast), entryPoint: 'main', buffers: feed.layout },
@@ -1416,7 +1501,7 @@ export async function glOver(
       },
       multisample: {
         count: samples,
-        alphaToCoverageEnabled: samples > 1 && on.has(C.SAMPLE_ALPHA_TO_COVERAGE) && !!colors[0],
+        alphaToCoverageEnabled: keepsOpacity,
       },
       depthStencil: depth
         ? {
@@ -1436,7 +1521,7 @@ export async function glOver(
           }
         : undefined,
       fragment: {
-        module: p.stages.get('fragment')!,
+        module: covers && !keepsOpacity ? coverStage(p) : p.stages.get('fragment')!,
         entryPoint: 'main',
         targets: colors.map((c, i) => {
           if (!c) return null
@@ -1989,7 +2074,12 @@ export async function glOver(
 
     createVertexArray: newVertices,
     deleteVertexArray(v: Vertices | null) {
-      if (v) for (const k of feeds.keys()) if (k.endsWith(' ' + v.id)) feeds.delete(k)
+      if (v)
+        for (const k of feeds.keys())
+          if (k.endsWith(' ' + v.id)) {
+            drop(feeds.get(k)?.woven)
+            feeds.delete(k)
+          }
     },
     bindVertexArray: (v: Vertices | null) => void (s.vertices = v ?? plainVertices),
     enableVertexAttribArray(i: number) {
