@@ -26,6 +26,7 @@ import { northTrees, onPlan } from './northTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
+import { plaza } from './plaza.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
@@ -656,6 +657,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   backdrop(scene, leaves)
   concorde()
   forecourtGarden()
+  plaza()
   coursBeds()
   // Behind the kerbstones of the carriageway in ground/layout.ts.
   avenueBeds({ west: -10.36, east: 10.66 })

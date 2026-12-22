@@ -42,8 +42,28 @@ function polygon(x: number, z: number, ring: [number, number][]) {
 // which fit the survey of today to about a metre (docs/places/positions.md).
 // The avenue between the wings of the gate, its funnel, and the kerbs that
 // cross the mouth of the drive (CNAM-II-10).
+// Behind the gate the road opens into a bay before each palace and passes the
+// street along the north side of the Petit Palais (A-144_0025, see plaza.ts).
+const bay: [number, number][] = [
+  [10.5, -245.7],
+  [12, -249.2],
+  [14.6, -251.2],
+  [17.7, -252.3],
+  [17.7, -286.2],
+  [14.6, -287.4],
+  [12, -289.4],
+  [10.5, -292.7],
+]
 const forecourt: [number, number][] = [
-  [-9.8, -240],
+  [10.5, -334.2],
+  [12.4, -336.4],
+  [48, -336.9],
+  [48, -341],
+  [12.6, -340.6],
+  [10.5, -343],
+  [10.5, -420],
+  [-9.8, -420],
+  ...bay.map(([x, z]): [number, number] => [0.7 - x, z]).reverse(),
   [-9.7, -170.5],
   [-8.6, -168],
   [-5.3, -164.5],
@@ -56,8 +76,8 @@ const forecourt: [number, number][] = [
   [6.1, -163.6],
   [9.4, -167.4],
   [10.2, -170],
-  [10.6, -200],
-  [10.6, -240],
+  [10.5, -200],
+  ...bay,
 ]
 // The drive of the Cours-la-Reine, from the avenue Victor-Emmanuel III to the
 // paved court before the pay desks of the Porte de la Concorde.
@@ -412,7 +432,7 @@ export function vergeHeight(d: number) {
 }
 
 // South of the river it ends at x 128, and the last column runs on (tools/groundZones.mjs).
-export const chart = { x: -288, z: -224, width: 1232, height: 1536, cell: 0.5, range: 8 }
+export const chart = { x: -288, z: -352, width: 1232, height: 1792, cell: 0.5, range: 8 }
 export const southEnd = 127.75
 
 // Trace the zero contour with marching squares, then join the segments.

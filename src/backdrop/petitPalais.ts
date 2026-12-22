@@ -1,6 +1,6 @@
 import { Finish, type Mass } from './mass.ts'
 import { vase } from './orders.ts'
-import { level, pavilion, site } from '../petit/plan.ts'
+import { level, pavilion, site, slopes } from '../petit/plan.ts'
 import { fill, inset, type Ring } from './paris.ts'
 
 const stone = 0x968f83,
@@ -92,19 +92,19 @@ export function wall(
     u += Math.hypot(a.x[j] - a.x[i], a.z[j] - a.z[i])
   }
 }
-export function flat(m: Mass, rings: Ring[], y: number, color: number, finish: Finish) {
+export function flat(m: Mass, rings: Ring[], y: number, color: number, finish: Finish, down = false) {
   const ids = rings.flatMap((r) =>
-    Array.from(r.x, (x, i) => m.vertex(x, y, r.z[i], 0, 1, 0, r.z[i], x, color, finish)),
+    Array.from(r.x, (x, i) => m.vertex(x, y, r.z[i], 0, down ? -1 : 1, 0, r.z[i], x, color, finish)),
   )
   const at = rings.flatMap((r) => Array.from(r.x, (x, i) => [x, r.z[i]]))
   for (const [a, b, c] of fill(rings)) {
     const turn =
       (at[b][0] - at[a][0]) * (at[c][1] - at[a][1]) - (at[b][1] - at[a][1]) * (at[c][0] - at[a][0])
-    if (turn > 0) m.triangle(ids[a], ids[c], ids[b])
+    if (turn > 0 !== down) m.triangle(ids[a], ids[c], ids[b])
     else m.triangle(ids[a], ids[b], ids[c])
   }
 }
-// A ridged roof along a line of corners, mitred at each turn.
+// A ridged roof along a line of corners, mitred at each turn, on a low curb.
 function ridge(
   m: Mass,
   line: [number, number][],
@@ -148,28 +148,22 @@ function ridge(
       }
       const [a, b] = s > 0 ? [i - 1, i] : [i, i - 1]
       m.quad(low(a), low(b), top(b), top(a), color, finish)
+      const curb = (p: [number, number, number], q: [number, number, number]) =>
+        m.quad([p[0], cornice + 0.1, p[2]], [q[0], cornice + 0.1, q[2]], q, p, lead, Finish.lead)
+      curb(low(a), low(b))
       if (i === 1 && s > 0) {
         const other: [number, number, number] = [line[0][0] - side[0][0], y, line[0][1] - side[0][1]]
         m.quad(other, low(0), top(0), top(0), color, finish)
+        curb(other, low(0))
       }
       if (i === n - 1 && s > 0) {
         const other: [number, number, number] = [line[i][0] - side[i][0], y, line[i][1] - side[i][1]]
         m.quad(low(i), other, top(i), top(i), color, finish)
+        curb(low(i), other)
       }
     }
 }
-// Four curved slopes of slate meeting at ribs, under a lead platform.
-// Rows are [half across, half along the front, height].
-const slopes: [number, number, number][] = [
-  [10, 7.0, 18.2],
-  [9.95, 7.0, 20.6],
-  [9.6, 6.92, 22.4],
-  [9.05, 6.6, 24.1],
-  [8.1, 5.85, 25.6],
-  [7, 4.8, 26.8],
-  [6, 3.8, 27.5],
-  [5.5, 3.25, 27.75],
-]
+// Four curved slopes of slate. Their lead work is in petit/crowns.ts.
 function longDome(m: Mass, x: number, z: number) {
   const rows = slopes.length
   const slope = (across: boolean, i: number) => {
@@ -206,84 +200,11 @@ function longDome(m: Mass, x: number, z: number) {
       }
       m.face(corner(p, i - 1, -1, up), corner(p, i - 1, 1, up), corner(q, i, 1, up + step), corner(q, i, -1, up + step))
     }
-    // Lead ribs hung with garlands down the four hips.
-    for (const s of [-1, 1])
-      for (const t of [-1, 1])
-        for (let k = 0; k < 7; k++) {
-          const w = k / 7
-          const [a, b, c] = [0, 1, 2].map((n) => p[n] + (q[n] - p[n]) * w)
-          m.box(x + s * (a - 0.1), c - 0.12, z + t * (b - 0.1), 0.62, 0.3, 0.62, lead, Finish.lead)
-          m.box(x + s * (a - 0.4), c, z + t * (b + 0.02), 0.24, 0.3, 0.24, lead, Finish.lead)
-          m.box(x + s * (a + 0.02), c, z + t * (b - 0.4), 0.24, 0.3, 0.24, lead, Finish.lead)
-        }
     up += step
   }
+  // The platform under the cresting.
   const [a, b, y] = slopes[rows - 1]
-  m.box(x, y - 0.05, z, 2 * a + 0.5, 0.3, 2 * b + 0.5, lead, Finish.lead)
-  m.box(x, y + 0.25, z, 2 * a - 0.3, 0.75, 2 * b - 0.4, lead, Finish.lead)
-  m.box(x, y + 1, z, 2 * a + 0.4, 0.16, 2 * b + 0.2, lead, Finish.lead)
-  for (const s of [-1, 1])
-    for (const t of [-1, 1]) {
-      // Rolled ends of the cresting.
-      for (let k = 0; k < 9; k++) {
-        const w = (k / 8) * 1.7 * Math.PI
-        const r = 0.5 * (1 - 0.055 * k)
-        m.box(x + s * (a + 0.05), y + 1.05 + r * Math.sin(w), z + t * (b - 0.1 + r * Math.cos(w)), 0.5, 0.17, 0.17, lead, Finish.lead)
-      }
-    }
-  for (const s of [-1, 1]) {
-    const c = x + s * (a - 1)
-    m.box(c, y + 1.1, z, 1.1, 0.7, 1.1, lead, Finish.lead)
-    for (const t of [0, 1, 2, 3])
-      m.at(c, y + 1.4, z, t * 90, () => {
-        for (let k = 0; k < 8; k++) {
-          const w = (k / 7) * 1.6 * Math.PI
-          m.box(0, 0.42 * Math.sin(w) * (1 - k * 0.06), 0.95 + 0.4 * Math.cos(w) * (1 - k * 0.06), 0.2, 0.14, 0.16, lead, Finish.lead)
-        }
-      })
-    m.turned(
-      c,
-      z,
-      (
-        [
-          [0.55, 1.8],
-          [0.3, 2.05],
-          [0.24, 2.4],
-          [0.62, 2.75],
-          [0.66, 2.95],
-          [0.3, 3.15],
-          [0.22, 3.4],
-          [0.42, 3.65],
-          [0.5, 4.0],
-          [0.2, 4.35],
-          [0.28, 4.6],
-          [0.1, 4.8],
-          [0.17, 5.05],
-          [0.05, 5.25],
-          [0.02, 6.1],
-        ] as [number, number][]
-      ).map(([r, h]) => [r, y + h - 0.4]),
-      12,
-      lead,
-      Finish.lead,
-    )
-  }
-  // An oval light in a wreath on each slope.
-  for (const [turn, out, h] of [
-    [90, 8.6, 24.9],
-    [-90, 8.6, 24.9],
-    [0, 6.25, 24.9],
-    [180, 6.25, 24.9],
-  ])
-    m.at(x, 0, z, turn, () => {
-      for (let k = 0; k < 18; k++) {
-        const w = (k / 18) * 2 * Math.PI
-        m.box(0.62 * Math.cos(w), h + 0.82 * Math.sin(w), out + 0.1, 0.27, 0.27, 0.6, lead, Finish.lead)
-      }
-      m.box(0, h - 0.65, out - 0.05, 0.95, 1.4, 0.3, 0x15181a, Finish.window)
-      m.box(0, h + 0.85, out + 0.15, 0.5, 0.45, 0.6, lead, Finish.lead)
-      m.box(0, h - 1.5, out + 0.35, 0.3, 0.6, 0.35, lead, Finish.lead)
-    })
+  m.quad([x - a, y, z + b], [x + a, y, z + b], [x + a, y, z - b], [x - a, y, z - b], lead, Finish.lead)
 }
 
 export function petitPalais(m: Mass) {
@@ -313,8 +234,18 @@ export function petitPalais(m: Mass) {
   const front = arc(reach - 6),
     back = arc(reach)
   const chord = (from: [number, number][]) => ring(from)
-  const deck = [off(1.6), chord(back)]
+  // The roof steps back only from the parapet of the front.
+  const edge = inset(O, (i) => (fronted(O.x[i], O.x[(i + 1) % O.x.length]) ? 1.6 : 0.3))
+  const deck = [edge, chord(back)]
   flat(m, deck, cornice + 0.1, lead, Finish.lead)
+  // Ceiling and back wall of the front wing, so no light comes through behind
+  // the windows and the gate of src/petit.
+  flat(m, deck, cornice + 0.1, stone, Finish.stone, true)
+const inner = [[66.9, -328.2], [65.6, -324], [65.6, -212], [66.4, -207.6]]
+  for (let i = 1; i < inner.length; i++) {
+    const [[x0, z0], [x1, z1]] = [inner[i - 1], inner[i]]
+    m.quad([x0, 0, z0], [x1, 0, z1], [x1, cornice + 0.1, z1], [x0, cornice + 0.1, z0], stone)
+  }
   for (let i = 1; i < front.length; i++) {
     const p = front[i - 1],
       q = front[i],

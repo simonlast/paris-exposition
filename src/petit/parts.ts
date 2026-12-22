@@ -17,6 +17,7 @@ export const tone = {
   iron: 0x23241f,
   gilt: 0xb08b3e,
   dark: 0x15181a,
+  lead: 0x6f7476,
 }
 export const rect = (l: number, b: number, r: number, t: number) => [
   [l, b],

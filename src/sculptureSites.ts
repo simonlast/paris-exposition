@@ -8,6 +8,7 @@ import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
+import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
@@ -46,6 +47,15 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
+  },
+  // Limestone of the Petit Palais after 25 years of coal smoke.
+  sooty: {
+    colour: 0xa29c90,
+    bloom: 0xb4aea1,
+    hollow: 0x5b564c,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.7,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
@@ -229,6 +239,7 @@ export const sites: Site[] = [
     reach: 45,
   },
   ...gatePanels(),
+  ...petitCasts(),
   ...hallCasts(),
   ...nicheStatues(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
@@ -300,6 +311,32 @@ function hallCasts(): Site[] {
       reach: 45,
     }
   })
+}
+
+// The Petit Palais: carvings solved from Guérinet's folio of 1900 and Girault's
+// album. Places are in the coordinates of its front (petit/plan.ts), and `look`
+// turns from the avenue towards the Seine.
+function petitCasts(): Site[] {
+  const at = (cast: string, x: number, y: number, z: number, look = 0, more: Partial<Site> = {}): Site => ({
+    name: 'Petit Palais · ' + cast,
+    cast: 'petit-' + cast,
+    stuff: 'sooty',
+    x: petit.x - z,
+    y,
+    z: petit.z + x,
+    facing: look - 90,
+    reach: 120,
+    ...more,
+  })
+  const [middle, r] = [pavilion.axis + bowCentre, bowRadius - 0.36]
+  const all: Site[] = []
+  const ready = ['petit-lance']
+  // Moncel's Venus with the child faces the Seine, the woman with the lance the
+  // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
+  for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
+  // Beside and over the door.
+  for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
+  return all.filter((a) => ready.includes(a.cast))
 }
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.

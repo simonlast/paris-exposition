@@ -420,7 +420,10 @@ ${slabs}
             vec4 along=texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17);
             along.rb=.5+.5*sin(surfacePoint.xz*mat2(.113,.071,-.093,.157)+.8*sin(surfacePoint.zx*.049));
             float wheels=wheelLines(-zone.x,along,length(fwidth(surfacePoint.xz)));
-            g.colour*=1.-.34*wheels;`
+            g.colour*=1.-.34*wheels;
+            // Behind the main gate the road was tarred, half as pale as the
+            // pavements (A46137S, A-144_0025).
+            g.colour*=mix(vec3(1.),vec3(.56,.56,.57),smoothstep(-162.,-170.,surfacePoint.z)*step(-60.,surfacePoint.x)*step(surfacePoint.x,60.));`
                 : ''
             }
             // Dust lies thicker here and thinner there, without an edge. Close by there

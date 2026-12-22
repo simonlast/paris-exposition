@@ -98,7 +98,8 @@ export const survey: (Match & { scope: string })[] = [
     x: 35.2543,
     y: 3.7229,
     z: -265.1789,
-    eye: 3.7229,
+    // Above the third step. The camera itself stands at y.
+    eye: 2.9179,
     yaw: 199.1187,
     pitch: -1.0356,
     roll: 0.066,

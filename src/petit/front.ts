@@ -2,6 +2,8 @@ import type { XYZ } from '../cours/form.ts'
 import { Form } from '../cours/form.ts'
 import { meander } from '../italy/parts.ts'
 import { along, arc, curve, lobe, run, type Point } from '../italy/mould.ts'
+import { crowns } from './crowns.ts'
+import { endPediment } from './ends.ts'
 import { porchGate } from './gate.ts'
 import {
   arch,
@@ -804,6 +806,7 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
     f.at(s * (axis + bowCentre), 0, 0, s > 0 ? 90 - a - 180 : -90 + a + 180, () =>
       urn(f, 0, bowRadius - 0.95),
     )
+  f.at(s * (axis + bowCentre), 0, 0, s * 90, () => endPediment(f, bowRadius - 0.36))
 }
 
 function porchFront(f: Mason) {
@@ -935,7 +938,7 @@ function porchFront(f: Mason) {
     // Sunk strip between the paired columns, ready for its hanging flowers.
     f.use('stone', tone.pale)
     const strip = rect(s * 8.07 - 0.4, 6.6, s * 8.07 + 0.4, 13.7)
-    f.slab(strip, wallZ, 0.06, [rect(s * 8.07 - 0.33, 6.68, s * 8.07 + 0.33, 13.62)])
+    f.slab(strip, wallZ, 0.06, [rect(s * 8.07 - 0.36, 6.68, s * 8.07 + 0.36, 13.62)])
   }
   // The great arch, from its cornice in to the carved band.
   const N = 56
@@ -1115,8 +1118,8 @@ function porchFront(f: Mason) {
   }
   stairs(f)
 }
-// A lower apron that follows the plan of the porch, then a flight between
-// low walls. Every tread is one long curve (album images 18, 28 and 29).
+// A lower apron that follows the plan of the porch, then a flight that
+// narrows upwards. Every tread is one long curve (album images 18, 28 and 29).
 function stairs(f: Mason) {
   const rise = 0.161
   const apron = 5
@@ -1156,13 +1159,15 @@ function stairs(f: Mason) {
   for (let i = 0; i < flight; i++) {
     const t = i / (flight - 1)
     // Treads bow outwards less and less towards the door.
-    const w = 6.35 - 3.05 * Math.min(1, t * 1.02) ** 0.85
+    const w = 7.05 - 3.55 * t
     const z = 19.4 - 7 * t - (i > 9 ? 0.55 : 0)
     const bulge = 1.55 * (1 - 0.62 * t)
     const path = Array.from({ length: 17 }, (_, k): Point => {
       const u = (k / 16) * 2 - 1
       return [u * w, z + bulge * (1 - u * u) - 0.4]
     })
+    path.unshift([-w, z - 1.3])
+    path.push([w, z - 1.3])
     const y = rise * apron + up * (i + 1)
     run(f, path, [
       [-0.02, y - up],
@@ -1173,25 +1178,9 @@ function stairs(f: Mason) {
       [i === 9 ? -1.2 : i === flight - 1 ? -3 : -0.5, y],
     ])
   }
-  // Low curved cheeks between the flight and the foot of the porch.
-  f.use('stone', tone.pale)
+  // No cheeks: the ends of the steps stand free or die into the foot of the
+  // porch, as the square-on album view shows.
   for (const s of sides) {
-    const n = 18
-    const rail = (k: number) => {
-      const t = k / n
-      return {
-        x: 6.4 - 3.02 * Math.min(1, t * 1.02) ** 0.85,
-        z: 19 - 6.6 * t,
-        y: rise * apron + 0.24 + (level.gate - rise * apron) * t,
-      }
-    }
-    for (let k = 0; k < n; k++) {
-      const [a, b] = [rail(k), rail(k + 1)]
-      const quad = (p: XYZ, q: XYZ, r: XYZ, t: XYZ) => (s > 0 ? f.quad(q, p, t, r) : f.quad(p, q, r, t))
-      const X = (v: number) => s * v
-      quad([X(a.x), 0.7, a.z], [X(b.x), 0.7, b.z], [X(b.x), b.y, b.z], [X(a.x), a.y, a.z])
-      quad([X(a.x), a.y, a.z], [X(b.x), b.y, b.z], [X(b.x + 1.1), b.y + 0.1, b.z], [X(a.x + 1.1), a.y + 0.1, a.z])
-    }
     // Pedestal of the group beside the flight.
     f.at(s * 8.05, 0, 17.5, 0, () => {
       const box = (w: number, d: number): Point[] => [
@@ -1296,6 +1285,7 @@ export function petitFront() {
   }
   porchFront(f)
   porchGate(f)
+  crowns(f)
   hall(f)
   weather(form)
   return form
