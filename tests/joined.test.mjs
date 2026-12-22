@@ -5,17 +5,26 @@ import { hasVersions, joinParts, movesAlone, thinsBy, trimsOnly } from '../src/r
 
 // Stands in for the card and keeps what it is asked to draw.
 function card() {
-  const drawn = []
+  const drawn = [],
+    shifts = []
   const multi = { multiDrawElementsInstancedWEBGL: (...a) => drawn.push(a.map((v) => v.slice?.() ?? v)) }
   const gl = {
     getExtension: () => multi,
     TRIANGLES: 4,
+    getUniformLocation: () => 'shift',
+    uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
     CULL_FACE: 1,
     enable() {},
     disable() {},
   }
-  return { drawn, getContext: () => gl, info: { render: { calls: 0, triangles: 0 } } }
+  return {
+    drawn,
+    shifts,
+    getContext: () => gl,
+    info: { render: { calls: 0, triangles: 0 } },
+    properties: { get: () => ({ currentProgram: { program: gl } }) },
+  }
 }
 function eye(z = 10) {
   const camera = new T.PerspectiveCamera(55, 1.5, 0.1, 1000)
@@ -254,4 +263,108 @@ test('a shape kept in short whole numbers leaves the view when it is out of it',
   away.updateMatrixWorld()
   joined.prepare(away, undefined, false)
   assert.equal(colour.triangles, 0)
+})
+
+test('only the stretches of the lists that hold something go to the card', () => {
+  const scene = new T.Scene(),
+    material = finish()
+  for (let i = 0; i < 3000; i++) {
+    const mesh = new T.Mesh(new T.BoxGeometry(), material)
+    // The first and the last few stand before the eye, the rest behind it.
+    mesh.position.set(0, 0, i < 3 || i > 2995 ? 0 : 500)
+    scene.add(mesh)
+  }
+  scene.updateMatrixWorld()
+  const { drawn, shifts, ...renderer } = card()
+  const joined = joinParts(renderer, scene)
+  const [{ mesh }] = joined.groups
+  const camera = eye()
+  joined.prepare(camera, undefined, false)
+  mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
+  assert.deepEqual(shifts, [0, 2996])
+  assert.deepEqual(
+    drawn.map((a) => a[8]),
+    [3, 4],
+  )
+})
+
+test('a place that comes later is joined by itself and drawn once it is shown', () => {
+  const scene = new T.Scene(),
+    material = finish()
+  const shape = new T.BoxGeometry()
+  const at = (x) => {
+    const mesh = new T.Mesh(shape, material)
+    mesh.position.x = x
+    mesh.updateMatrixWorld()
+    return mesh
+  }
+  scene.add(at(1))
+  const { drawn, shifts, ...renderer } = card()
+  const joined = joinParts(renderer, scene, false, true)
+  const place = new T.Group().add(at(2), at(3))
+  const later = joined.add(place)
+  const camera = eye()
+  joined.prepare(camera, undefined, false)
+  const seen = () =>
+    joined.groups
+      .filter(({ mesh }) => mesh.parent)
+      .flatMap((group) => copies(group).map(({ place }) => place.elements[12]))
+  assert.deepEqual(seen(), [1])
+  assert.equal(place.children.length, 0)
+  // The same finish, so there is nothing to compile.
+  assert.equal(later.groups[0].mesh.material, joined.groups[0].mesh.material)
+  later.show()
+  joined.prepare(camera, undefined, false)
+  assert.deepEqual(seen(), [1, 2, 3])
+  // Nothing was let go of while more could come.
+  assert.ok(shape.attributes.position.array.length)
+  joined.forget()
+  assert.equal(shape.attributes.position.array.length, 0)
+})
+
+test('shapes go to the card a part at a time, whole and in order', () => {
+  const scene = new T.Scene()
+  scene.add(new T.Mesh(new T.SphereGeometry(1, 20, 10), finish()))
+  const { drawn, shifts, ...renderer } = card()
+  const joined = joinParts(renderer, scene)
+  const { index, attributes } = joined.groups[0].mesh.geometry
+  const wanted = [index, ...['normal', 'position', 'uv'].map((k) => attributes[k])].map((a) =>
+    Array.from(a.array),
+  )
+  const all = wanted.flat().length * 4
+  let bound
+  const own = 'the lists of whatever was drawn last'
+  let list = own
+  Object.assign(renderer.getContext(), {
+    ARRAY_BUFFER: 1,
+    ELEMENT_ARRAY_BUFFER: 2,
+    createBuffer: () => ({}),
+    getParameter: () => list,
+    bindVertexArray: (a) => (list = a),
+    bindBuffer: (target, buffer) => {
+      assert.equal(list, null)
+      bound = buffer
+      buffer.target = target
+    },
+    bufferData: (_, bytes) => (bound.data = new Uint8Array(bytes)),
+    bufferSubData: (_, at, from, start, n) =>
+      bound.data.set(new Uint8Array(from.buffer, start * 4, n * 4), at),
+  })
+  renderer.initTexture = () => {}
+  let left = joined.send(1000)
+  assert.equal(left, all - 1000)
+  while (left) {
+    const next = joined.send(1000)
+    assert.equal(next, Math.max(0, left - 1000))
+    left = next
+  }
+  assert.equal(list, own)
+  const { geometry } = joined.groups[0].mesh
+  const { normal, position, uv } = geometry.attributes
+  assert.deepEqual(
+    [geometry.index, normal, position, uv].map(({ buffer: { data, target } }, i) =>
+      Array.from(new (i ? Float32Array : Uint32Array)(data.buffer)).concat(target),
+    ),
+    wanted.map((list, i) => [...list, i ? 1 : 2]),
+  )
 })

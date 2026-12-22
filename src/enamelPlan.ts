@@ -12,6 +12,8 @@ export const front = {
   // Floor of the display, and the head of the glass.
   stage: 0.596,
   head: 2.606,
+  // The plate shows curtain right up to the frame, so the room is higher.
+  ceiling: 3.06,
   shelves: [0.833, 1.147, 1.427],
   glass: -0.02,
 }

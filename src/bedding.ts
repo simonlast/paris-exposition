@@ -991,6 +991,28 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
+  // Shoots with broad leaves that break from old wood. CNAM-II-65.
+  shoot: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.72,
+        spread: 0.7,
+        leaders: 5,
+        shoots: 8,
+        leaves: 8,
+        length: 0.072,
+        width: 0.042,
+        dark: [0.075, 0.1, 0.04],
+        fresh: [0.2, 0.25, 0.1],
+        tip: [0.25, 0.29, 0.13],
+        bare: 0.12,
+        sag: 0.14,
+        upright: 0.4,
+      }),
+    near: 14,
+    coarse: 2.6,
+    forms: 2,
+  },
   petunia: { grow: petunia, fine: 3, near: 9, coarse: 2.4, forms: 3 },
   bushDahlia: { grow: (w: Weave) => bushDahlia(w), fine: 2.2, near: 7, coarse: 3, forms: 3 },
   // Fewer and fuller heads, 6 to 13 cm across, deep in dark leaves. A47970.

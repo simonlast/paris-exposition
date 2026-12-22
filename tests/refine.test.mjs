@@ -6,16 +6,23 @@ import { cutShape } from '../src/renderer/refine.ts'
 
 test('a shape that is exchanged for its pieces is drawn whole near by, in its place', async () => {
   const uploads = []
-  const drawn = []
+  const drawn = [],
+    shifts = []
   const gl = {
     getExtension: () => ({ multiDrawElementsInstancedWEBGL: (...a) => drawn.push(a) }),
     bufferSubData: (_, at, data) => uploads.push([at / 4, data]),
     TRIANGLES: 4,
+    getUniformLocation: () => 'shift',
+    uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
     enable() {},
     disable() {},
   }
-  const card = { getContext: () => gl, info: { render: { calls: 0, triangles: 0 } } }
+  const card = {
+    getContext: () => gl,
+    info: { render: { calls: 0, triangles: 0 } },
+    properties: { get: () => ({ currentProgram: { program: gl } }) },
+  }
   const scene = new T.Scene(),
     material = new T.MeshStandardMaterial()
   const small = new T.Mesh(new T.BoxGeometry(), material)
