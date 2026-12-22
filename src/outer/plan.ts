@@ -5,6 +5,7 @@ import { moves } from '../south/sevresSites.ts'
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
+import { commissariatHit } from './commissariatPlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
@@ -35,6 +36,8 @@ export const outer = {
   URSS: { x: -102.4, z: -120.5, bearing: -6 },
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
+  // The office of the commissioners, from the middle of its salon. The porch faces south-east.
+  Commissariat: { x: -185.911, z: -175.058, bearing: -45.4 },
   // The church of the French village, from the middle of its front on plate IX.
   Eglise: { x: -353.316, z: -51.874, bearing: -5.54 },
   // The town hall of the village, from the middle of its front, which looks north to the street.
@@ -63,6 +66,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
+  '114': 'Commissariat',
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '120a': 'Eglise',
@@ -251,6 +255,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
+  if (ref === '114') return commissariatHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -490,11 +495,11 @@ export const outerTrees: {
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
   // Right of the Soviet pavilion, at the edge of its three photographs.
   { x: -93.4, z: -103.6, height: 14.4, angle: 1.2, width: 0.9 },
-  // Behind the Halte-relais and beside its path. A45626S shows only their
-  // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
-  { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
-  { x: -183.4, z: -176, height: 18.6, angle: 5.7, width: 0.95 },
-  { x: -170, z: -160.6, height: 18.2, angle: 1.9, width: 1 },
+  // Round the Commissariat général. Plate VII marks their trunks with small rings. A45626S shows
+  // the crowns behind the Halte-relais. Tall and narrow, as notice 00159175 shows the porch free.
+  { x: -172.5, z: -175.2, height: 22, angle: 2.6, width: 0.62 },
+  { x: -184.8, z: -160.2, height: 24, angle: 5.7, width: 0.55 },
+  { x: -175.4, z: -158.7, height: 25, angle: 1.9, width: 0.5 },
   // The planes of the Quai d'Orsay outside the gate, from A45693S and plate
   // II-49. Their feet follow the kerbs, spacing and heights are estimates.
   ...[-1, 1].flatMap((side) =>

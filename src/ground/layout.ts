@@ -371,6 +371,18 @@ float concorde(vec2 p){
   return min(min(.995*q.x-.0995*q.y-${concordeKerb.toFixed(1)},40.-q.x),min(along+17.5,25.7-along));
 }`
 
+// The city's survey has today's lawns where the gravel court of the Commissariat général lay in
+// 1925 (plate VII, notice 00159175). GLSL, true on the court, in the frame of `outer.Commissariat`.
+export const officeCourtGLSL = `
+bool officeCourt(vec2 p){
+  vec2 q=p-vec2(-185.91,-175.06);
+  vec2 plan=vec2(dot(q,vec2(.7022,-.712)),dot(q,vec2(.712,.7022)));
+  // The edge wanders a little, as trodden turf does.
+  plan+=.5*sin(plan.yx*1.3)+.25*sin(plan.yx*3.7+1.)+.08*sin(plan.yx*17.);
+  return all(lessThan(abs(plan-vec2(-6.,11.)),vec2(20.,27.)));
+}
+`
+
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up
 // to the steps, the fences and the ironwork of the gate (A46151S, A45525,
