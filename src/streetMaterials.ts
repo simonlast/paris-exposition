@@ -24,6 +24,9 @@ import landingSkyURL from './landing-sky.png?url'
 import silkURL from './poiretSilk.svg?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
+import stockURL from './simultane.bin?url'
+import printsURL from './simultane.webp?url'
+import { loadStock } from './simultaneStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -31,6 +34,7 @@ import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
+import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
 import {
@@ -80,6 +84,7 @@ function pavementReturn(source: T.MeshStandardMaterial) {
 export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
+  display?: ReturnType<typeof loadStock>,
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true) {
@@ -133,6 +138,7 @@ export async function streetMaterials(
     facade,
     galleryStone,
     brickwork,
+    simultane,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -161,6 +167,7 @@ export async function streetMaterials(
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
+    display ?? loadStock(loader, stockURL, printsURL),
   ])
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -420,6 +427,8 @@ export async function streetMaterials(
   veneer.anisotropy = 4
   const { edges } = galleryAt(-1, 1)
   const west = galleryAt(-1, -1).edges
+  const quay = galleryAt(-1, -1).piers
+  const simultaneZ = -(quay[0] + 3 * quay[1]) / 4
   const delzaWall = eastAxis - eastCentral.half,
     tetardWall = eastAxis + eastCentral.half
   const glass = {
@@ -472,6 +481,14 @@ export async function streetMaterials(
       pixels: [160, 480],
     }),
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
+    // The river window faces the bridge railing, 6.3 m away.
+    simultane: showcase(-14.2, simultaneZ, {
+      exposure: 0.92,
+      folded: smudge,
+      fade: true,
+      facing: -20.3,
+      size: 512,
+    }),
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
@@ -480,6 +497,7 @@ export async function streetMaterials(
     facade,
     jambStone,
     linaStock,
+    simultane,
     linaSky,
     fanSky,
     deckSky,
@@ -532,12 +550,7 @@ export async function streetMaterials(
 }
 export type Finishes = Awaited<ReturnType<typeof streetMaterials>>
 // Mirrors sample only the resolved colour and clear every time they render.
-const glassSamples = {
-  samples: 4,
-  resolveDepthBuffer: false,
-  storeMultisampledColorBuffer: false,
-  storeMultisampledDepthBuffer: false,
-}
+const glassSamples = { ...viewTarget, resolveDepthBuffer: false }
 // One planar reflection serves the whole run of coplanar panes on each side.
 // The reflected camera sees the opposite row, never its own windows.
 export function shopGlass(
@@ -551,7 +564,6 @@ export function shopGlass(
     new T.Vector3(x, 0, outer?.left ?? -62),
     new T.Vector3(x, 6, outer?.right ?? 62),
   )
-  target.texture.colorSpace = T.SRGBColorSpace
   const camera = new T.PerspectiveCamera()
   const projection = new T.Matrix4()
   const material = new T.ShaderMaterial({
@@ -573,7 +585,7 @@ export function shopGlass(
    vec3 v=normalize(cameraPosition-pos);
 
    uv+=${mirrorRipple}*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
-   vec3 r=texture2D(reflection,uv).rgb;
+   vec3 r=min(texture2D(reflection,uv).rgb,1.);
    // Two uncoated glass-air interfaces with internal reflections.
    float face=.042+.958*pow(1.-abs(v.x),5.);
    float sheet=2.*face/(1.+face);
@@ -638,19 +650,25 @@ export function showcase(
     fade = false,
     receiver,
     passage,
+    facing,
+    size = imperfections ? 512 : 256,
   }: {
     folded?: T.Texture
     fade?: boolean
     receiver?: T.Sphere
     passage?: { height: number; opposite?: number }
+    /** Texels along each cube face. */
+    size?: number
+    /** World x of the surface reflected by a pane that looks west. */
+    facing?: number
     exposure: number
     blur?: number
     imperfections?: T.Texture
   },
 ) {
   const curved = !!imperfections
-  const westPane = folded && x < 0 && !passage
-  const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
+  const westPane = folded && x < 0 && !passage && facing === undefined
+  const target = new T.WebGLCubeRenderTarget(size, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
@@ -663,7 +681,7 @@ export function showcase(
       : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
     : westPane
       ? '(8.5-p.x)/max(.001,r.x)'
-      : '(p.x+8.5)/max(.001,-r.x)'
+      : `(p.x+${(-(facing ?? -8.5)).toFixed(2)})/max(.001,-r.x)`
   const camera = new T.CubeCamera(0.1, curved ? 2500 : westPane ? 77 : 220, target)
   camera.position.set(x, passage ? deck(x, z) + passage.height : curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(reflectedGround)
@@ -838,7 +856,6 @@ function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels,
       ...glassSamples,
       generateMipmaps: true,
       minFilter: T.LinearMipMapLinearFilter,
-      colorSpace: T.SRGBColorSpace,
     })
   const full = capture(1),
     small = capture(8)
@@ -866,7 +883,7 @@ function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels,
       float drawn=texture2D(surface,pt*.55,3.).r;
       vec2 ripple=vec2(sin(st.y*18.+st.x*13.),sin(st.x*12.+st.y*9.))*.00125;
       ripple+=.004*vec2(drawn-.23,sin(pt.y*12.+pt.x*7.)*.46);
-      vec3 reflected=texture2D(reflection,st+ripple,1.15+marks*2.).rgb;
+      vec3 reflected=min(texture2D(reflection,st+ripple,1.15+marks*2.).rgb,1.);
       gl_FragColor=vec4(vec3(.009,.012,.018)+reflected*vec3(.113,.124,.157)+.032*marks,.76);
       #include <colorspace_fragment>
     }`,

@@ -11,6 +11,12 @@
    "paintings/bouchon-3.webp"
   ]
  },
+ "A45523S": {
+  "supports": [
+   "83"
+  ],
+  "shows": "Sun raking the thin Roman bricks, the great cornice and the bronze-panelled door."
+ },
  "A45534": {
   "supports": [
    "76"
@@ -19,6 +25,12 @@
   "files": [
    "src/banner.webp"
   ]
+ },
+ "A47910": {
+  "supports": [
+   "83"
+  ],
+  "shows": "Entrance hall with a Carrara marble niche, glass mosaic vault and a glass basin."
  },
  "CNAM-II-23": {
   "supports": [

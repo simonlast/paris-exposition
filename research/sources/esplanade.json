@@ -35,7 +35,44 @@
  },
  "A47109S": {
   "supports": [
-   "7"
+   "7",
+   "mosaic-classe-7"
+  ],
+  "files": [
+   "south/gallery.webp"
+  ]
+ },
+ "A47110S": {
+  "supports": [
+   "7",
+   "mosaic-classe-7"
+  ],
+  "files": [
+   "south/gallery.webp"
+  ]
+ },
+ "A47111S": {
+  "supports": [
+   "7",
+   "mosaic-classe-7"
+  ],
+  "files": [
+   "south/gallery.webp"
+  ]
+ },
+ "A47112S": {
+  "supports": [
+   "7",
+   "mosaic-classe-7"
+  ],
+  "files": [
+   "south/gallery.webp"
+  ]
+ },
+ "A47113": {
+  "supports": [
+   "7",
+   "mosaic-classe-7"
   ],
   "files": [
    "south/gallery.webp"

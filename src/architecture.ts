@@ -153,7 +153,16 @@ function pavilion(p: Place) {
     return
   }
   const low = ['hotel', 'maitrise', 'ussr', 'chalet', 'japan'].includes(kind)
-  const height = kind === 'petit' ? 15 : low ? Math.min(7, h * 0.68) : h
+  // Its walls and roofs stand in backdrop/petitPalais.ts. Raise the dome here.
+  if (kind === 'petit') {
+    const { x, z, width: across, height: up } = petitRoof
+    const axis = x - p.x
+    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
+    relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x505865)
+    relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x737c85)
+    return
+  }
+  const height = low ? Math.min(7, h * 0.68) : h
   // The detailed Pomone arcade wraps the north end of plot 50.
   // Retain the middle section between the two studied stretches.
   const arcade = ref === '50'
@@ -177,7 +186,7 @@ function pavilion(p: Place) {
   body(0, 0.4, 0.55, 0x9f9079)
   body(height - 0.48, 0.44, 0.47, stone)
   body(height, 0.9, 0.26, trim)
-  const pillars = ['court', 'colonnade', 'gallery', 'petit'].includes(kind)
+  const pillars = ['court', 'colonnade', 'gallery'].includes(kind)
   for (const a of [0, 90, 180, 270])
     group(0, 0, 0, a, () => {
       const len = a % 180 ? d : w,
@@ -229,17 +238,6 @@ function pavilion(p: Place) {
       drum(w * 0.37, 10.2, 0, 5, 0.23, trim, 24)
       drum(w * 0.37, 10.43, 0, 4.74, 0.85, cream, 24, 0.49)
     }
-  } else if (kind === 'petit') {
-    // The avenue wing rises to 21 m. Its ridge runs through the
-    // rotunda, while the rear roof remains a provisional mass.
-    const { x, z, width: across, height: up } = petitRoof
-    const axis = x - p.x
-    const rear = axis + 10.45
-    box((rear + w / 2) / 2, height, 0, w / 2 - rear, 4, d - 0.5, zinc)
-    for (const side of both) box(axis + side * 5.22, 17.78, 0, 12.16, 0.42, d, zinc, 0, 0, -side * 0.51)
-    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
-    relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x505865)
-    relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x737c85)
   } else if (kind === 'japan' || kind === 'chalet') {
     for (const s of both)
       box(

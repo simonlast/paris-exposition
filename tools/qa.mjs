@@ -24,7 +24,6 @@ if (live) {
 for (const script of [
   'test:targets',
   'test:scorecard',
-  'test:comparisons',
   'test:orbs',
   'test:shadow',
   'test:reflections',

@@ -1,0 +1,239 @@
+{
+ "cca-porte": {
+  "type": "photograph",
+  "title": "Porte d’honneur",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361422",
+  "shows": "Edgar Brandt’s ironwork at the main entrance.",
+  "supports": [
+   "H"
+  ],
+  "licence": "Link only"
+ },
+ "cca-porte-2": {
+  "type": "photograph",
+  "title": "Porte d’honneur",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361426",
+  "shows": "The main entrance.",
+  "supports": [
+   "H"
+  ],
+  "licence": "Link only"
+ },
+ "cca-tourism": {
+  "type": "photograph",
+  "title": "Pavillon du tourisme · façade",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/5054",
+  "shows": "Part of the right-hand front.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cca-tourism-hall": {
+  "type": "photograph",
+  "title": "Pavillon du tourisme · interior",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/5055",
+  "shows": "The hall, looking towards the main entrance.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cca-tourism-relief": {
+  "type": "photograph",
+  "title": "Pavillon du tourisme · bas-relief",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/507091",
+  "shows": "The bas-relief inside.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cm-belgique": {
+  "type": "article",
+  "title": "Le pavillon de la Belgique",
+  "maker": "La Construction moderne",
+  "date": "1926-02-28",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_022192609pavillondelabelgique_compressed.pdf",
+  "licence": "Link only",
+  "shows": "The main front with its frieze, the side with the tower, and the interiors.",
+  "supports": [
+   "75"
+  ]
+ },
+ "cm-club": {
+  "type": "article",
+  "title": "Le Club des architectes",
+  "maker": "La Construction moderne",
+  "date": "1925-11-29",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_009192548pavillonduclubdesarchitectes_compressed.pdf",
+  "licence": "Link only",
+  "shows": "Floor plan, carved arch, garden front, doors and hall.",
+  "supports": [
+   "97"
+  ]
+ },
+ "cm-collectionneur": {
+  "type": "article",
+  "title": "Le pavillon du Collectionneur",
+  "maker": "La Construction moderne",
+  "date": "1926-01-03",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_014192601pavillonducolectionneur_compressed.pdf",
+  "licence": "Link only",
+  "shows": "Elevation, floor plan, both fronts, the iron gates and the interiors.",
+  "supports": [
+   "19"
+  ]
+ },
+ "cm-copenhague": {
+  "type": "article",
+  "title": "La Manufacture royale de porcelaine de Copenhague",
+  "maker": "La Construction moderne",
+  "date": "1925-05-31",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1924-1925_035pavillondelamanufacturedecopenhague_compressed.pdf",
+  "licence": "Link only",
+  "shows": "Two views of the curved glass front, and the interiors.",
+  "supports": [
+   "43"
+  ]
+ },
+ "cm-espagne": {
+  "type": "article",
+  "title": "Le pavillon d’Espagne",
+  "maker": "La Construction moderne",
+  "date": "1926-02-14",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-03/pagesdefrapn02_com_1925-1926_020192607pavillond_espagneetmaisondusabotier_compressed.pdf",
+  "licence": "Link only",
+  "shows": "Dimensioned ground plan, main elevation, side front and patio. Also the clog maker’s house in the French village.",
+  "supports": [
+   "87"
+  ]
+ },
+ "cm-italie": {
+  "type": "article",
+  "title": "Le pavillon italien",
+  "maker": "La Construction moderne",
+  "date": "1925-11-01",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_005192544lepavillonitalien_compressed.pdf",
+  "licence": "Link only",
+  "shows": "The main front with its brick and stone courses, and the interiors.",
+  "supports": [
+   "83"
+  ]
+ },
+ "cm-japon": {
+  "type": "article",
+  "title": "La section du Japon",
+  "maker": "La Construction moderne",
+  "date": "1925-06-14",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1924-1925_037_1925_24sectiondujapon_compressed.pdf",
+  "licence": "Link only",
+  "shows": "The front, the garden side, the side elevation, the veranda and two rooms.",
+  "supports": [
+   "62"
+  ]
+ },
+ "cm-pologne": {
+  "type": "article",
+  "title": "La section polonaise à l’Exposition",
+  "maker": "La Construction moderne",
+  "date": "1925-06-28",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1924-1925_039_192526pavillondelapologne_compressed.pdf",
+  "licence": "Link only",
+  "shows": "The glazed spire over the entrance front, and the room under it.",
+  "supports": [
+   "66"
+  ]
+ },
+ "cm-sevres": {
+  "type": "article",
+  "title": "La Manufacture nationale de Sèvres",
+  "maker": "La Construction moderne",
+  "date": "1925-08-16",
+  "archive": "Cité de l’architecture et du patrimoine",
+  "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1924-1925_046192533pavillondelamanufacturenationaledesy_vres_compressed.pdf",
+  "licence": "Link only",
+  "shows": "The court and basin between the two pavilions, and an interior.",
+  "supports": [
+   "37",
+   "37a",
+   "garden-sevres"
+  ]
+ },
+ "dutch-schools": {
+  "type": "article",
+  "title": "Section des Pays-Bas · L’enseignement dans les écoles d’art décoratif",
+  "maker": "",
+  "date": "1925",
+  "archive": "Internet Archive",
+  "link": "https://archive.org/details/sectiondespaysba00unse",
+  "shows": "The Dutch schools’ part of the exhibition.",
+  "supports": [
+   "67"
+  ],
+  "licence": "Link only"
+ },
+ "noyer-set": {
+  "type": "photograph",
+  "title": "Exposition des arts décoratifs · 20 photographies",
+  "maker": "A. Noyer",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/library/publication/1277154525",
+  "shows": "A set of twenty small views of the pavilions and monuments.",
+  "supports": [
+   "*"
+  ],
+  "licence": "Link only"
+ },
+ "polish-catalogue": {
+  "type": "plan",
+  "title": "Catalogue de la section polonaise",
+  "maker": "Czajkowski, architect · cover by Zofia Stryjeńska",
+  "date": "1925",
+  "archive": "RCIN",
+  "link": "https://www.rcin.org.pl//Content/138688/PDF/WA248_163274_F-20903_catalogue_o.pdf",
+  "shows": "Floor plan of the pavilion, and a description of the glazed iron spire, 23 metres high.",
+  "supports": [
+   "66",
+   "statue-kuna"
+  ],
+  "licence": "Link only"
+ },
+ "quenioux": {
+  "type": "article",
+  "title": "Les arts décoratifs modernes (France)",
+  "maker": "Gaston Quénioux",
+  "date": "1925",
+  "archive": "Internet Archive",
+  "link": "https://archive.org/details/ArtsDecoratifsModernesFrance",
+  "shows": "A survey of French decorative art, published in the year of the exhibition.",
+  "supports": [
+   "*"
+  ],
+  "licence": "Link only"
+ }
+}

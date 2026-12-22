@@ -1,6 +1,7 @@
 import { bridgeSources } from './bridgeSources.ts'
 import { northSources } from './northSources.ts'
 import { southSources } from './southSources.ts'
+import { archiveSources } from './archiveSources.ts'
 import lamps from './lampSources.json' with { type: 'json' }
 
 // A reference can constrain a single detail before we know its camera.
@@ -259,6 +260,7 @@ export const future: Target[] = [
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
   ...southSources,
+  ...archiveSources,
   {
     id: 'Cade-577',
     title: 'Galerie des Boutiques · two bays',

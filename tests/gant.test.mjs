@@ -78,7 +78,8 @@ test('Ganterie collision covers built toes and both outer walks remain clear', (
       }
     }
   }
-  for (let z = p.z - 10; z <= p.z + 10; z += 0.25) {
+  // The Lambert lawn begins 1.7 m behind the south wall on the east side.
+  for (let z = p.z - 10; z <= p.z + 8.2; z += 0.25) {
     // The crated conifers of A47967S stand along the front, inside this line.
     for (const x of [0, p.x - 6.1, p.x + 5.5]) assert.ok(walkable(x, z), `blocked ${x}, ${z}`)
   }
