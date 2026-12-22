@@ -4,29 +4,48 @@
 
 [All views](../climb.md)
 
+## A-145_0002
+
+**The whole site · Straight down** · matters 5 of 5
+
+| Photograph | release 9 |
+|---|---|
+| <img src="../../public/photos/thumbs/A-145_0002.webp" width="300" alt="Photograph A-145_0002"> | <img src="../../critique/pictures/A-145_0002/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 50 |
+
+**release 9, layout check: 2.5 of 4 off**
+
+layout 2.5 · planting 3
+
+1. The dense double rows of trees on the Cours-la-Reine and the Quai d’Orsay are mostly missing, which leaves large areas of bare sand.
+2. The river is 10 to 21 m too narrow on its north side, and the Pont des Invalides leans the wrong way.
+3. Four of the six planted lawns on the north avenue, the Sèvres garden and the curved walks to the Cour des Métiers are missing.
+
+**Next:** See critique/layout.md for every offset and its owner.
+
 ## 750
 
 **Pont Alexandre III · From the east** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 13 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/750/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 13 | 13 |
 
 **release 8, first look: 3.5 of 4 off**
 
 1. The whole foreground is missing. The photograph has two tram tracks on gravel with a tram, a stone kerb and a sloping railing from the lower left to the right; the scene has only open water and a bare paved ledge at the far right.
 2. The camera is misplaced: it seems to stand too far out over the river. The quay should fill the lower right half, but in the scene it is a thin strip at the right edge, and the bridge shows its full span to the right bank.
-3. At right the photograph has large dark tree trunks with bare branches, a lamp post, rubble and a stone wall, with scaffolding and a stone pier behind. The scene has a clean wall with a glazed building above it, and no trunks, pier or scaffolding.
+3. At right the photograph has large dark tree trunks with bare branches, a lamp post, rubble and a stone wall, with scaffolding and a stone pier behind. The scene has a clean wall with a glazed building above it, and no trunks, pier or scaffolding. *Does not count: the bare trees, rubble and scaffolding. The pier behind still counts.*
 
 ## A45418
 
 **La Tamise and La Corne d’Or** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 37 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 37 | 37 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -38,10 +57,10 @@
 
 **Champs-Élysées riverbank** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 55 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 55 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -53,25 +72,25 @@
 
 **Invalides** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 63 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 63 | 62 |
 
 **release 8, first look: 2 of 4 off**
 
 1. Right bank behind the columns: the photograph has a tall painted panel or gateway between the columns and the ornate roof of a large palace-like building at far right. The scene has plain apartment blocks and round trees instead.
-2. Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have.
+2. Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have. *Does not count: the scaffolding.*
 3. Barges and gilding: the photograph has a near barge painted all over in pale mixed colours, dark low planting and pale, dull gold horses. The scene has a solid red hull with a few yellow rings, bright green planting and strong orange-gold statues. The column carving is also reduced to thin, simple shapes.
 
 ## A45420S
 
 **Poiret · gangway** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 49 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 49 | 49 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -83,10 +102,10 @@
 
 **Amours** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 50 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 50 | 50 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -98,13 +117,31 @@
 
 **Quai · Rol** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 67 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/751/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 67 | 67 |
 
 **release 8, first look: 1.5 of 4 off**
 
 1. Bottom right, the quay: the photograph has rough, bright ground strewn with planks and debris. The scene has a flat, empty, evenly tiled mauve surface with one hard-edged shadow across it.
 2. Right end of the bridge parapet: the photograph shows a dark sculpture of a figure on a sea creature beside the big lamp group. It is missing in the scene, leaving bare balustrade and a shop front.
 3. Under the bridge and on the water: the photograph has near-black shade beneath the arch and crisp small ripples. The scene is an even murky brown-green with weak shade and smeared ripples, so the arch loses its depth.
+
+## A-144_0025
+
+**Bridge and Grand Palais · From the air** · matters 5 of 5
+
+| Photograph | release 9 |
+|---|---|
+| <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 64 |
+
+## A-144_0047
+
+**Esplanade · From the air** · matters 4 of 5
+
+| Photograph | release 9 |
+|---|---|
+| <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 68 |

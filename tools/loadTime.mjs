@@ -56,7 +56,8 @@ try {
       const settle = () => {
         const gl = sync && document.querySelector('#view')?.getContext('webgl2')
         if (!gl) return
-        // Read the canvas itself, then put the renderer's target back.
+        // Reading the canvas alone would not wait for work in another target.
+        gl.finish()
         const bound = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))

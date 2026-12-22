@@ -54,3 +54,22 @@ Moving parts of a shop also needs `npm run shelter`.
 Colours come from the [1925 album](https://digitalcollections.nypl.org/items/332aba00-29ae-0133-36a3-60f81dd2b63c) and the surviving fabrics shown by [Bard Graduate Center](https://exhibitions.bgc.bard.edu/soniadelaunay/maison-sonia-making/). No colour record of this window is known.
 
 NYPL believes the album is in the public domain in the United States. Delaunay died in 1979, so it may still be protected elsewhere.
+
+## Raised signs
+
+The Cooper Hewitt plate shows each letter of the Simultané sign as a fine white line in front of a dark band. The line is the 13 mm edge of a strip and the band is its 65 mm return and shadow. The depth comes from the shift between edge and root. Letter positions were read on the plate, straightened at the plane of their faces. `src/stripSign.ts` builds the strips and `src/signShadow.ts` draws the shadow on the board for any position of the sun.
+
+## Fourrures Weil
+
+Two scans of the report plate were aligned and averaged, which removes most of the print screen. The larger one is on the [Worldfairs forum](https://www.worldfairs.info/forum/viewtopic.php?t=4825) and is used for measuring only.
+
+| Object                                         | Standing          | Basis                                                               |
+| ---------------------------------------------- | ----------------- | ------------------------------------------------------------------- |
+| Case, bowed lights, reeded frame, stepped WEIL | Documented        | Fitted camera, 4.5 pixels at 1,272 wide                             |
+| Five carved panels                             | Partly documented | Outlines traced on the plate. Fine strokes and species are inferred |
+| FOURRURES WEIL, PARIS, 4 Rue Ste Anne          | Documented        | Read on the larger scan. The last line, PRÈS L'OPÉRA, is a guess    |
+| Figures, capes, hat, stands, checked cloth     | Partly documented | Positions and outlines from the plate. Faces and hands are inferred |
+| Skins on the floor, tails                      | Inferred          | Dark and light masses only                                          |
+| Colours of wood, fur and velvet                | Inferred          | Tone from the plate. The report names varnished wood                |
+
+Run `weil_prints.py` for the atlas and `weil.mjs` for the display.

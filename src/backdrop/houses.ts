@@ -9,7 +9,7 @@ const vertex = `
 attribute vec2 face; attribute vec4 lot;
 // Seeds must reach every pixel unchanged. Interpolation error alone would
 // speckle the hashes drawn from them.
-varying vec2 vFace, vPlan; flat varying vec4 vLot; flat varying vec3 vPart;
+varying vec2 vFace, vPlan; varying float vRun; flat varying vec4 vLot; flat varying vec3 vPart;
 flat varying float vWide, vMark;
 `
 const place = `
@@ -20,9 +20,17 @@ const place = `
   vFace=vec2(face.x*.1,rise);
   if(lot.x==float(${Part.dormer})) vFace.x-=.5*vWide;
   vPlan=position.xz*.1;
+  vRun=0.;
+  // Roof slopes measure along the gutter and up from it.
+  if(lot.x==float(${Part.slate})||lot.x==float(${Part.zinc})) {
+    vec2 fall=length(normal.xz)>.05 ? normalize(normal.xz) : vec2(.6,-.8);
+    vFace.x=dot(vPlan,vec2(-fall.y,fall.x));
+    vRun=-dot(vPlan,fall);
+  }
   vMark=floor(mark/8.);
   vLot=vec4(max(1.,floor(vWide/2.95+.5)),eavesAt,lot.z/255.,max(2.6,(eavesAt-4.4)/floors));
   vPart=vec3(lot.x,.5*mod(mark,8.),1.);
+  if(lot.x==float(${Part.slate})||lot.x==float(${Part.zinc})) vPart.z=normal.y;
   if(lot.x==float(${Part.dormer})) vPart.z=mod(mark,8.)>0.?1.:0.;
 `
 const colour = `
@@ -123,29 +131,73 @@ const colour = `
     float course=train(y/.24,0.,.12,dy/.24);
     tint=mix(vec3(.060,.066,.078),vec3(.105,.112,.122),hash1(seed*7.7))*(.78+.4*grime)*(1.-.3*course);
     gloss=.22;
+    // Half of the steep slopes are zinc like the rest of the roof.
+    if(hash1(seed*63.)>.55) tint=mix(vec3(.156,.162,.168),vec3(.25,.26,.27),hash1(seed*19.))*(.7+.5*grime)*(1.-.3*train(u/.66,0.,.09,du/.66));
     if(mod(vMark,2.)>.5) { tint=tile*(.7+.5*grime)*(1.-.3*course); gloss=0.; }
+    // Dormers too far off to be built.
+    if(vPart.y>.5 && seed>.14) {
+      float cell=u/2.95+seed*7., w=du/2.95;
+      float cheek=train(cell,.27,.73,w)*pulse(y-eaves,.3,2.5,dy);
+      float pane=train(cell,.36,.64,w)*pulse(y-eaves,.5,2.1,dy);
+      tint=mix(tint,mix(vec3(.24,.25,.265),lime,step(.4,hash1(seed*43.))),cheek);
+      tint=mix(tint,vec3(.022,.026,.03),pane);
+    }
   } else if(kind==float(${Part.zinc})) {
     // Rolled zinc, patched and weathered sheet by sheet, with soot in the
-    // gutters. Large merged blocks break into the roofs of separate houses.
+    // gutters.
     float px=max(length(fwidth(vPlan)),.001);
-    float own=seed;
-    if(vMark>=2.) {
-      vec2 lots=vPlan/vec2(15.,12.)+.35*vec2(noise2(vPlan*.021),noise2(vPlan*.017+9.));
-      own=hash2(floor(lots)+seed*50.);
-      tint=vec3(0.);
-    }
-    float seam=train(u/.66,0.,.09,du/.66);
     float stain=noise2(vPlan*.55+seed*40.)*.5+noise2(vPlan*2.3)*.3+noise2(vPlan*.12)*.2;
     stain=mix(stain,.5,smoothstep(1.,6.,px)*.7);
-    vec3 dull=vec3(.150,.162,.176), bright=vec3(.315,.325,.335);
-    tint=mix(dull,bright,hash1(own*19.))*(.55+.85*stain)*(1.-.32*seam);
-    tint*=.90+.20*hash1(floor(u/.66)+seed*50.);
-    // Older roofs keep slate or tile to the ridge.
-    float cover=hash1(own*63.);
-    if(cover<.20) tint=vec3(.082,.088,.100)*(.7+.6*stain);
-    else if(cover>.95 || mod(vMark,2.)>.5) tint=tile*(.55+.9*stain);
-    gloss=.22;
-    if(cover<.20 || cover>.95) gloss=.05;
+    vec3 dull=vec3(.156,.162,.168), bright=vec3(.32,.323,.322);
+    if(vMark>=2.) {
+      // Merged blocks show each surveyed roof, and the courts between them.
+      vec3 wide=texture2D(outskirts,vPlan/6540.+.5).rgb;
+      float own=clamp((wide.r-.55)/.4,0.,1.);
+      tint=mix(dull*.8,bright*1.05,own)*(.75+.5*stain);
+      tint=mix(tint,tile,.6*step(.80,hash1(floor(own*12.))));
+      tint*=mix(.35,1.,smoothstep(.25,.55,wide.r));
+    } else {
+      float dv=max(length(vec2(dFdx(vRun),dFdy(vRun))),.0005);
+      // Battens run up the slope, with a lap every two metres.
+      float seam=train(u/.66,0.,.09,du/.66);
+      float lap=train(vRun/2.+.5*mod(floor(u/.66),2.),0.,.03,dv/2.);
+      tint=mix(dull,bright,hash1(seed*19.))*(.55+.85*stain)*(1.-.32*seam)*(1.-.25*lap);
+      tint*=.86+.28*hash2(vec2(floor(u/.66),floor(vRun/2.+.5*mod(floor(u/.66),2.)))+seed*50.);
+      // Rain leaves pale runs, and soot gathers under the ridge.
+      tint*=.84+.32*noise2(vec2(u*1.3+seed*90.,vRun*.14));
+      float cover=hash1(seed*63.);
+      gloss=.22;
+      bool tiled=cover>.95 || mod(vMark,2.)>.5;
+      if(cover<.20) { tint=vec3(.082,.088,.100)*(.7+.6*stain)*(1.-.25*train(vRun/.24,0.,.12,dv/.24)); gloss=.05; }
+      else if(tiled) { tint=tile*(.55+.9*stain)*(1.-.3*train(vRun/.3,0.,.2,dv/.3)); gloss=0.; }
+      // Rooflights and hatches, lined up along the slope.
+      vec2 cell=vec2(u/3.4+seed*31.,vRun/3.1+seed*17.), at=floor(cell);
+      float pick=hash2(at+seed*70.);
+      if(pick>.66 && vPart.z<.995) {
+        float half_=mix(.10,.17,hash1(pick*53.)), top=.5+mix(.12,.24,hash1(pick*91.));
+        float frame=train(cell.x,.5-half_-.03,.5+half_+.03,du/3.4)*train(cell.y,.30,top+.03,dv/3.1);
+        float glass=train(cell.x,.5-half_,.5+half_,du/3.4)*train(cell.y,.33,top,dv/3.1);
+        tint=mix(tint,vec3(.30,.31,.31),frame);
+        tint=mix(tint,vec3(.035,.045,.055),glass);
+        gloss=mix(gloss,1.,glass);
+      }
+      // Low wide roofs over yards and halls are glazed along the crown.
+      if(vPart.z>.995 && eaves<14. && hash1(seed*83.)>.45) {
+        float bars=train(u/.62,0.,.12,du/.62);
+        tint=mix(vec3(.10,.12,.125),vec3(.22,.22,.21),bars)*(.8+.4*stain);
+        gloss=.6*(1.-bars);
+      } else if(vPart.z>.995) {
+        // The middle of a deep plot: ranges of small roofs round light wells.
+        vec2 bay=vPlan+2.5*(vec2(noise2(vPlan*.05+seed*30.),noise2(vPlan.yx*.05+seed*60.))-.5);
+        vec2 plot=vec2(dot(bay,vec2(.93,.37)),dot(bay,vec2(-.37,.93)))/vec2(9.5,14.);
+        vec2 id=floor(plot), in_=fract(plot);
+        float one=hash2(id+seed*20.);
+        float side_=one>.5 ? in_.x : in_.y;
+        tint*=(.72+.5*one)*(1.+.30*(smoothstep(.5-px*.1,.5+px*.1,side_)-.5));
+        tint*=1.-.45*max(train(plot.x,0.,.05,px/9.5),train(plot.y,0.,.035,px/14.));
+        if(one>.72) tint*=1.-.8*pulse(in_.x,.30,.74,px/9.5)*pulse(in_.y,.32,.66,px/14.);
+      }
+    }
   } else if(kind==float(${Part.stack})) {
     tint=mix(lime*.82,vec3(.27,.145,.095),step(.55,hash1(seed*29.)))*(.7+.4*grime);
     tint*=1.-.45*smoothstep(eaves+4.6,eaves+6.1,y);
@@ -162,15 +214,16 @@ const colour = `
   diffuseColor.rgb=tint;
 `
 
-export function houseMaterial() {
+export function houseMaterial(outskirts: T.Texture) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.92 })
   mat.name = 'Paris houses'
   mat.customProgramCacheKey = () => 'paris-houses'
   mat.onBeforeCompile = (s) => {
+    s.uniforms.outskirts = { value: outskirts }
     s.vertexShader =
       vertex + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + place)
     s.fragmentShader =
-      'varying vec2 vFace, vPlan; flat varying vec4 vLot; flat varying vec3 vPart; flat varying float vWide, vMark;\n' +
+      'uniform sampler2D outskirts; varying vec2 vFace, vPlan; varying float vRun; flat varying vec4 vLot; flat varying vec3 vPart; flat varying float vWide, vMark;\n' +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', colour)

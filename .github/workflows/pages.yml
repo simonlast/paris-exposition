@@ -49,9 +49,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   # The journeys spent up to nine minutes drawing in software on Linux. Standard
   # Mac runners are free for a public repository and have a GPU.
+  # Each suite takes its own Mac, so the three run side by side.
   browser:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [tour, archive, touch]
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -62,13 +67,22 @@ jobs:
           cache: npm
       # Hosted Macs sometimes lose their network for a minute.
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
-      - id: build
-        run: npm run build
-      - run: npm run check:tour
-      - run: npm run check:archive
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-      - run: npm run check:touch
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - run: npm run build
+      - run: npm run check:${{ matrix.suite }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-screenshots-${{ matrix.suite }}
+          include-hidden-files: true
+          path: .test/*.jpg
+  # Only when every suite passed, so main can skip them for the same files.
+  passed:
+    needs: browser
+    if: ${{ !cancelled() && needs.browser.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
       - run: |
           mkdir -p .test
           git rev-parse 'HEAD^{tree}' | tee .test/tree
@@ -79,12 +93,6 @@ jobs:
           include-hidden-files: true
           path: .test/tree
           retention-days: 3
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: browser-screenshots
-          include-hidden-files: true
-          path: .test/*.jpg
   package:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

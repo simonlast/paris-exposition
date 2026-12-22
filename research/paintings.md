@@ -92,4 +92,22 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 **Colour check.** The ratio of colour to tone does not change with haze. Measured on L’Architecture, seven plates made on three days agree within 13%, and the four distant ones within 5% of the plate used. White paint matches the plaster under it within 3% in L’Architecture and La Parure.
 
-**Restored.** One side of the border on five panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
+**Cleaning, 22 December 2026.** Le Mobilier, La Rue and Le Théâtre are known only from across the court. Three quarters of their lightness is now what separate plates share, by the method of `tools/restore.py`, and the lines are sharpened across. All nine then lose some haze. Their middle tones go down by up to 6% and weak colours gain up to 42%. That amount is set by eye. It is not measured.
+
+**Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. On the three distant panels the whole border is, except for the title. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
+
+## Two paintings behind the porches of the Hôtel du Collectionneur
+
+`tools/porch.py`. The painter is not identified yet. Each stands 1.72 m high on the wall behind three columns.
+
+| Plate | Gives |
+|---|---|
+| A45579S, 22 June 1925 | Both bays of each painting, at 110 to 120 scan pixels to the metre |
+| A45580S | The same from the same tripod, darker, with its own grain |
+| A45494, 18 June 1925 | From farther east, so it sees behind part of each column and the inner end of the east painting |
+
+The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other help, and the top and bottom edges of both paintings then agree within 3 cm. The width, 2.8 m, joins the inner edge seen in one view to the outer end seen in the other. The oblique plate slides up to 3 cm until it agrees where both see paint.
+
+**Not seen in any plate:** about a quarter of each painting, behind the columns and behind the notice board in front of the east one. The paint beside it is continued there and settles to its mean colour. No figure was added.
+
+**Limit.** The plates resolve about 1 cm. Poses, limbs and drapery are the painter's. Faces are not legible.

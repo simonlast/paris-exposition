@@ -34,34 +34,16 @@
   isolation: isolate;
   opacity: var(--light);
 }
-/* Warm light in the air around the ball. */
+/* A soft shade behind the ball keeps it findable against pale stone. */
 .photo-orb::before {
-  inset: -23px;
-  background: radial-gradient(
-    closest-side,
-    #ffcf7a00 34%,
-    #ffc566a8 43%,
-    #ffb95648 58%,
-    #ffb04a14 78%,
-    #ffb04a00
-  );
+  inset: -1px;
+  background: radial-gradient(closest-side, #3a281600 74%, #3a28162e 86%, #3a281600);
 }
-/* A lit ball of frosted glass, 40 px across before scaling. Sun from the upper
-   left, a glow within, a dark edge, and light returned from the ground. */
+/* A plain ball of milky light, 40 px across before scaling. The scene shows
+   through, and one gentle shade makes it round. No highlight, rim or glow. */
 .photo-orb::after {
   inset: 2px;
-  background:
-    radial-gradient(circle at 33% 27%, #fff 0 5%, #fffdf2d9 10%, #fff8dc00 25%),
-    radial-gradient(ellipse 62% 34% at 58% 91%, #ffe3a6b8, #ffd98a00),
-    radial-gradient(
-      circle at 37% 32%,
-      #fff6d6 0,
-      #ffe3a0 24%,
-      #f6bd62 47%,
-      #d18a38 68%,
-      #935320 86%,
-      #6d3a17 100%
-    );
+  background: radial-gradient(circle at 40% 34%, #fffaf094, #fbeed785 45%, #e3c9a07a 85%, #cfae7e80);
 }
 .photo-orb::before,
 .photo-orb::after {

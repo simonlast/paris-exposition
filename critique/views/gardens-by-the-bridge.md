@@ -8,10 +8,10 @@
 
 **Pomone · garden** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45587S.webp" width="300" alt="Photograph A45587S"> | <img src="../../critique/pictures/A45587S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 2 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45587S.webp" width="300" alt="Photograph A45587S"> | <img src="../../critique/pictures/A45587S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45587S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 2 | 61 |
 
 **release 8, first look: 4 of 4 off**
 
@@ -25,27 +25,27 @@
 
 **Pavillon du Gant · Lambert garden** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45593S.webp" width="300" alt="Photograph A45593S"> | <img src="../../critique/pictures/A45593S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 56 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45593S.webp" width="300" alt="Photograph A45593S"> | <img src="../../critique/pictures/A45593S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45593S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 56 | 58 |
 
 - **Simon, release 8:** Way better. The statue is not perfect, and the roof is not right.
 
 **release 8, first look: 2.5 of 4 off**
 
 1. The statue at right is a crude dummy and too large. The photograph shows a slim bronze mother with a bent head, hair, face and modelled limbs leaning to her child; the scene has an upright blob with an egg head, no face and no hands.
-2. The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost.
+2. The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost. *Does not count: the row of chairs, which we chose to leave out.*
 3. The display at right is wrong. The photograph shows a wide bank of potted flowers and dense bushes covering the wall, below a lighter scalloped shell with raised ribs; the scene has a narrower heap, bare flat red wall and a dark flat shell.
 
 ## A47099
 
 **Galerie des boutiques** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../../critique/pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 48 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../../critique/pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47099/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 48 | 48 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -57,10 +57,10 @@
 
 **La Maîtrise · From the south** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 52 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 52 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -72,25 +72,25 @@
 
 **La Maîtrise · North terrace** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45572S.webp" width="300" alt="Photograph A45572S"> | <img src="../../critique/pictures/A45572S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 58 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45572S.webp" width="300" alt="Photograph A45572S"> | <img src="../../critique/pictures/A45572S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45572S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 58 | 54 |
 
 **release 8, first look: 2.5 of 4 off**
 
 1. The column's crowning figure is a tall, angular, faceted pale group on a tiered scaly base. The scene has a smooth, rounded seated doll in tan on a ring of plain blocks.
-2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground.
+2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground. *Does not count: the damp marks.*
 3. The black pavilion's frieze is a dense chain of thick overlapping rings covered in pale studs. In the scene the rings are thin, dull and widely spaced, so the band reads mostly as plain brown. The roof hedges are also shaggy and too thick instead of neatly clipped.
 
 ## A45590
 
 **Place Clichy · Terrace and gallery** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45590.webp" width="300" alt="Photograph A45590"> | <img src="../../critique/pictures/A45590/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 61 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45590.webp" width="300" alt="Photograph A45590"> | <img src="../../critique/pictures/A45590/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45590/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 61 | 62 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -102,25 +102,25 @@
 
 **Place Clichy · Archer** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45568S.webp" width="300" alt="Photograph A45568S"> | <img src="../../critique/pictures/A45568S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 46 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45568S.webp" width="300" alt="Photograph A45568S"> | <img src="../../critique/pictures/A45568S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45568S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 46 | 51 |
 
 **release 8, first look: 3 of 4 off**
 
 1. The bronze figure at left is badly made. The photograph shows a modelled woman with face, muscles, open hand and two legs; the scene has a faceless dummy with stub hands, visible cuts at hip and arms, and what looks like a single leg.
 2. The garden at left is missing its planting. The photograph shows rough grass, a big cut shrub, a hedge, dark trees and a carved white stone post in front; the scene has flat plain green, a long low fence in a different place and an open view to shops and domes.
-3. The shop windows and paving differ. The photograph shows dark reflecting glass and worn, wet, uneven paving; the scene has clear openings with a brown garment and a vase on show, and a clean regular tile grid.
+3. The shop windows and paving differ. The photograph shows dark reflecting glass and worn, wet, uneven paving; the scene has clear openings with a brown garment and a vase on show, and a clean regular tile grid. *Does not count: the wet paving. Its wear, and the glass, still count.*
 
 ## A45532S
 
 **La Maîtrise · North side** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../../critique/pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 38 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../../critique/pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45532S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 38 | 37 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -132,10 +132,10 @@
 
 **Pavillon du Gant · Avenue windows** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../../critique/pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 45 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../../critique/pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47967S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 45 | 40 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -147,10 +147,10 @@
 
 **Lambert’s western garden · Shafts and flower stand** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46194S.webp" width="300" alt="Photograph A46194S"> | <img src="../../critique/pictures/A46194S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 54 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46194S.webp" width="300" alt="Photograph A46194S"> | <img src="../../critique/pictures/A46194S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46194S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 54 | 54 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -162,10 +162,10 @@
 
 **Pavillon du Gant · Across to Pomone** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47096S.webp" width="300" alt="Photograph A47096S"> | <img src="../../critique/pictures/A47096S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 59 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47096S.webp" width="300" alt="Photograph A47096S"> | <img src="../../critique/pictures/A47096S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47096S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 59 | 58 |
 
 - **Simon, release 8:** Definitely better. The grass is completely flat, the paving is one grey mass without slabs, and the roof on the left is wrong.
 
@@ -179,10 +179,10 @@
 
 **Primavera** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47102S.webp" width="300" alt="Photograph A47102S"> | <img src="../../critique/pictures/A47102S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 61 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47102S.webp" width="300" alt="Photograph A47102S"> | <img src="../../critique/pictures/A47102S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47102S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 61 | 61 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -194,13 +194,22 @@
 
 **Pomone · front** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47152S.webp" width="300" alt="Photograph A47152S"> | <img src="../../critique/pictures/A47152S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 62 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47152S.webp" width="300" alt="Photograph A47152S"> | <img src="../../critique/pictures/A47152S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47152S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 62 | 63 |
 
 **release 8, first look: 1.5 of 4 off**
 
 1. The large metal and glass panel over the door: the photograph is packed edge to edge with bright, crisp shells, petals and facets. The scene has thinner, broken fragments with large empty grey areas, and the upper sign is dark and hard to read.
 2. The two corner urns beside the steps: the photograph shows pale blue-green, translucent glass with frosted points. The scene has opaque beige boxes with thick, solid points.
 3. Walls and planting: the photograph's walls are pale grey with fine, sharp veining and the trees are dark, dense domes. The scene's walls are browner and darker with smudged veining, and the trees are bright green with a see-through outer shell of leaves.
+
+## A45499S
+
+**Place Clichy · Both pavilions** · matters 4 of 5
+
+| Photograph | release 9 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45499S.webp" width="300" alt="Photograph A45499S"> | <img src="../../critique/pictures/A45499S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 50 |

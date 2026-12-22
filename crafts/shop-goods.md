@@ -4,15 +4,20 @@
 
 ## Best method
 
-1. **Place everything with the photograph's camera.** `tools/storefront/camera.mjs` turns a pixel into metres. Find the floor of the window first, then read each object's foot and top.
-2. **Name the real objects.** Straighten each flat thing and compare it with museum and library collections. The white “card” in the Simultané window was Sonia Delaunay's own 1925 album.
-3. **Read all photographs of a shop together.** Two views showed the same cloths in opposite order, which proved that the shop was open from front to back.
-4. **Recover patterns by stacking repeats.** `repeats.py` averages every copy of a motif. Then redraw the clean motif as sharp shapes at the cloth's real size.
-5. **Drape cloth, do not model it.** `cloth.mjs` cuts the piece flat, pins it where the photograph shows it held and lets it fall.
-6. **Keep the mess.** Copy the crowded, uneven arrangement in the photograph. Do not tidy it.
-7. **Say what is known.** List each object as surviving, documented, partly documented or inferred.
+1. **Refit the photograph's camera on the shop itself.** Rows of sign letters and the window sill must come out level, with equal letter heights. At the Simultané this cut the error from 1.7 to 0.3 pixels, and most objects then fell into place.
+2. **Place everything with that camera.** `tools/storefront/camera.mjs` turns a pixel into metres. Find the floor of the window first, then read each object's foot and top.
+3. **Name the real objects.** Straighten each flat thing and compare it with museum and library collections. The white “card” in the Simultané window was Sonia Delaunay's own 1925 album.
+4. **Read all photographs of a shop together.** Two views showed the same cloths in opposite order, which proved that the shop was open from front to back.
+5. **Recover patterns by stacking repeats.** `repeats.py` averages every copy of a motif. Then redraw the clean motif as sharp shapes at the cloth's real size.
+6. **Drape cloth, do not model it.** `cloth.mjs` cuts the piece flat, pins it where the photograph shows it held and lets it fall.
+7. **Keep the mess.** Copy the crowded, uneven arrangement in the photograph. Do not tidy it.
+8. **Say what is known.** List each object as surviving, documented, partly documented or inferred.
 
-There is no proven method yet for mannequins, faces, shoes or fur. For a figure, start from the [statues](statues.md) route and dress it with the cloth solver, then write down here what happened.
+9. **Fur** is six thin shells over the draped garment, each with fewer hairs than the last (`shells` in `weil.mjs`). Garments under it come from the cloth solver.
+10. **Small mannequins** are soft solids melted into one skin (`figure.mjs`). This is good enough at 3 m. Faces are still simple.
+11. **Carved shop panels** are traced part by part over the straightened photograph, each part with its own dome and a cut around it (`weil_carving.py`). Relief from brightness alone came out lumpy.
+
+There is no proven method yet for faces or shoes.
 
 ## Test pieces
 
@@ -20,14 +25,26 @@ There is no proven method yet for mannequins, faces, shoes or fur. For a figure,
 
 ### Boutique Simultané, quay window
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![Boutique Simultané, quay window, photograph](pictures/simultane/photo.jpg) | ![Boutique Simultané, quay window, version 2](pictures/simultane/2.jpg) | ![Boutique Simultané, quay window, version 1](pictures/simultane/1.jpg) |
+| Photograph | 3 · best | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- |
+| ![Boutique Simultané, quay window, photograph](pictures/simultane/photo.jpg) | ![Boutique Simultané, quay window, version 3](pictures/simultane/3.jpg) | ![Boutique Simultané, quay window, version 2](pictures/simultane/2.jpg) | ![Boutique Simultané, quay window, version 1](pictures/simultane/1.jpg) |
 
+- **3, 2026-12-22.** Every object placed again with a refitted camera, letters as strips on edge with their own shadow. Shape 0.44, detail 0.34, crisp 1.21. Lost: shape. Objects, screen and sign now fall where the photograph has them, and the letters are fine strips with shadows. Shape reads lower because the older window had a bright cloth where the photograph has reflected sky.
 - **2, 2026-12-22.** Real album pages, patterns stacked from their repeats, cloth draped by simulation. Shape 0.51, detail 0.27, crisp 1.06. The real cloths, album and arrangement, and a view through to the avenue. The two garments at the back are guesses from their outlines.
 - **1, 2026-12-22.** Goods modelled by hand on a stage. Shape 0.23, detail 0.21, crisp 0.74. Tidy, invented goods in a sealed box.
 
 Photograph: Photo Rep, René Herbst, plate 18, [CH-Simultane](https://www.cooperhewitt.org/wp-content/uploads/2011/04/694.jpg), Non-commercial.
+
+### Fourrures Weil, whole front
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Fourrures Weil, whole front, photograph](pictures/weil/photo.jpg) | ![Fourrures Weil, whole front, version 2](pictures/weil/2.jpg) | ![Fourrures Weil, whole front, version 1](pictures/weil/1.jpg) |
+
+- **2, 2026-12-22.** Panels traced part by part, reeded wood from its profile, fur in shells, figures from soft solids. Shape 0.83, detail 0.41, crisp 0.63. Lost: crisp. Five different carvings, reeded wood and the real sign. Each fur is a mantle on a figure. The plate's print screen counts as crisp detail.
+- **1, 2026-12-22.** Hand-modelled case, one running animal repeated in every panel. Shape 0.57, detail 0.31, crisp 0.71. The same running animal five times, and a pale painted case.
+
+Photograph: Rapport général, vol. XI, pl. X, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-10](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0085), Non-commercial.
 
 <!-- /pieces -->
 
@@ -48,10 +65,12 @@ The low `detail` number has a known cause. The photograph is mostly a reflection
 | A photograph of the display stretched across the opening | The whole display moved as one sheet, and hats looked enormous |
 | Tidy invented goods on a stage | Clean and evenly spaced, so it reads as a toy shop |
 | The averaged motif as the cloth's texture | Soft. Redraw it as sharp shapes instead |
+| Relief read from the brightness of a coarse print | Lumpy animals. Trace each part instead |
+| Pushing fur shells inwards | They turned grey, because their normals faced the skin |
 | Two closed rooms for the two windows | Contradicted by the second photograph |
 
 ## Next
 
-- Simultané: check each object's place against the photograph again. Then the lettering, which needs shadows on the board and a flatter, plainer material.
-- Fourrures Weil: fur, garments and the carved front, from the larger plate.
+- Simultané: brighter light at the front of the window, and a paler reflection of the sky.
+- Weil: the ragged white strips high in both windows. They may be hanging tails or reflections.
 - Then one window with mannequins and one with shoes. Each becomes a test piece here.

@@ -293,10 +293,16 @@ function skylights(f: Form) {
   f.box(0, y - 0.02, (z0 + near) / 2, 2 * inner, 0.13, z0 - near, 0.012)
   f.box(0, y - 0.02, (z1 + far) / 2, 2 * inner, 0.13, far - z1, 0.012)
   // Raised inner lip.
-  for (const s of [-1, 1]) f.box(s * (inner + 0.09), y, (near + far) / 2, 0.18, 0.24, near - far + 0.36, 0.01)
+  for (const s of [-1, 1])
+    f.box(s * (inner + 0.09), y, (near + far) / 2, 0.18, 0.24, near - far + 0.36, 0.01)
   for (const z of [near + 0.09, far - 0.09]) f.box(0, y, z, 2 * inner + 0.02, 0.24, 0.18, 0.01)
   f.use('zinc', 0x4c5254)
-  f.quad([-inner, y + 0.012, near], [inner, y + 0.012, near], [inner, y + 0.012, far], [-inner, y + 0.012, far])
+  f.quad(
+    [-inner, y + 0.012, near],
+    [inner, y + 0.012, near],
+    [inner, y + 0.012, far],
+    [-inner, y + 0.012, far],
+  )
   const gutter = 0.42
   const [a, b, c] = [inner - gutter, near - gutter, far + gutter]
   const span = (2 * a) / 3,
