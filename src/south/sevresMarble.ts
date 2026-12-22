@@ -309,7 +309,6 @@ export function sevresMarble(veins: T.Texture) {
   const m = new T.MeshStandardMaterial({ roughness: 0.42 })
   m.name = 'Sèvres marble'
   m.customProgramCacheKey = () => 'sevres-marble'
-  if (veins) return m
   m.onBeforeCompile = (s) => {
     s.uniforms.marbleVeins = { value: veins }
     s.vertexShader =

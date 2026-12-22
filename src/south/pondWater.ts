@@ -110,7 +110,7 @@ export function pondWater() {
          {
            // Lily leaves lie on the water. Their wax throws back the sky, nearly white
            // from low down in A45501S.
-           if(false){
+           if(vColor.g>.09){
              float low=1.-clamp(normalize(cameraPosition-pondAt).y,0.,1.);
              outgoingLight=totalDiffuse+getIBLIrradiance(normal)*RECIPROCAL_PI*(.04+.75*low*low*low*low);
            }else{
@@ -121,7 +121,7 @@ export function pondWater() {
            ray+=vec3(1e-5);
            vec3 from=pondAt-vec3(${f(court.x)},0.,${f(court.z)});
            float near=1e5; vec3 tone=vec3(0.);
-           bool garden=max(abs(from.x),abs(from.z))<8.4,lilies=false;
+           bool garden=max(abs(from.x),abs(from.z))<8.4,lilies=lilyPool(pondAt);
            vec3 way=vec3(0.); float veil=0.;
            if(lilies){
              vec4 h=pondSevres((pondAt-vec3(${lily.join(',0.,')}))/${f(fit.scale)},ray,way,veil);
