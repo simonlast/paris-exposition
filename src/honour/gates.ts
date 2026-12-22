@@ -114,7 +114,12 @@ export function scrolls() {
           r = 0.028 + 0.012 * t
         path.push([x + s * (0.105 + r * Math.cos(p)), y + 0.135 + r * Math.sin(p)])
       }
-      path.push([x + s * 0.165, y + 0.05], [x + s * 0.12, y - 0.06], [x + s * 0.06, y - 0.135], [x, y - 0.165])
+      path.push(
+        [x + s * 0.165, y + 0.05],
+        [x + s * 0.12, y - 0.06],
+        [x + s * 0.06, y - 0.135],
+        [x, y - 0.165],
+      )
       const clip = path.filter(([u, v]) => Math.abs(u) < w / 2 - 0.02 && v < h - 0.04 && v > 0.28)
       if (clip.length > 2) g.sweep(clip, bar, false)
     }

@@ -4,7 +4,15 @@ import { Shape } from './shape.ts'
 // The wall folds back in six leaves from each shaft towards the carving.
 // A46338S and A47920 fix the south side. The north one repeats it, which
 // A46138S supports.
-export const door = { half: 2.58, relief: 1.75, open: 1.53, lintel: 4.67, sill: 5.17, head: 6.93, middle: -0.2 }
+export const door = {
+  half: 2.71,
+  relief: 1.75,
+  open: 1.53,
+  lintel: 4.67,
+  sill: 5.17,
+  head: 6.93,
+  middle: -0.2,
+}
 
 export function doorway() {
   const g = new Shape()
@@ -87,6 +95,22 @@ export function doorway() {
       )
     })
   })
+  return g.geometry()
+}
+
+// CNAM-III-5 shows the last gateway shut by a grey wall with a dark board.
+// The avenue side is drawn. The other side repeats it.
+export function shutWall() {
+  const g = new Shape()
+  g.block(0, 0, door.middle, 2 * door.open, door.lintel, 0.12)
+  return g.geometry()
+}
+export function board() {
+  const g = new Shape()
+  for (const turn of [0, 180])
+    g.at(0, 0, door.middle, turn, () => {
+      g.quad([-0.72, 1.1, 0.068], [0.86, 1.1, 0.068], [0.86, 2.67, 0.068], [-0.72, 2.67, 0.068])
+    })
   return g.geometry()
 }
 

@@ -8,7 +8,7 @@ Start with a place. Follow a photograph to the full scan or a study to the measu
 
 The walk now identifies concessions on both sides. See [east displays](east-stock.md), [west displays](west-stock.md), [the furrier, Florina and Cécil](../bridge-survey/salons/README.md) and the fitted fronts for [Delaunay and Heim](delaunay.md), [Fers émaillés](enamel.md) and [Redfern](redfern.md).
 
-The [east](east.md) and [west](west.md) registers cover all visible faces including returns and through views. The [northern approach](north-approach.md) continues the walk towards [Italy](italy.md) and [Belgium](belgium.md), with a detour to [the two waterfront restaurants](north-restaurants.md). The [southern approach](south-approach.md) lists the sites on the way to the Invalides gardens. Check the [numbering hypothesis](shop-order.md) before assigning any further shop names.
+The [east](east.md) and [west](west.md) registers cover all visible faces including returns and through views. The [northern approach](north-approach.md) continues the walk towards [Italy](italy.md) and [Belgium](belgium.md), with a detour to [the two waterfront restaurants](north-restaurants.md). The [southern approach](south-approach.md) lists the sites on the way to the Invalides gardens. The [outer pavilions](outer.md) lie west along the Cours-la-Reine and south across the Quai d'Orsay. Check the [numbering hypothesis](shop-order.md) before assigning any further shop names.
 
 | Shop | First photograph | Detail worth checking |
 |---|---|---|
@@ -61,6 +61,8 @@ Each study compares one distinct sightline. An open structure, a boat or a skyli
 | [Italy](italy.md) | [A45525](../../public/photos/full/A45525.jpg) | 18 corners of the front and north flank |
 | [Italy](italy.md) | [A47919S](../../public/photos/full/A47919S.jpg) | 18 corners of the front |
 | [Italy](italy.md) | [A45523S](../../public/photos/full/A45523S.jpg) | 13 corners of the front |
+| [Porte d’honneur](honour.md) | [A46338S](../../public/photos/full/A46338S.jpg) | 24 shaft tips and edges, joint solution |
+| [Porte d’honneur](honour.md) | [A47920](../../public/photos/full/A47920.jpg) | 20 shaft tips and edges, joint solution |
 | [Gant](gant.md) and [Lambert’s garden](lambert.md) | [A47967S](../../public/photos/full/A47967S.jpg), [A47096S](../../public/photos/full/A47096S.jpg) and [A45593S](../../public/photos/full/A45593S.jpg) | West display cases, clipped door against Pomone, rear elevation from the garden |
 | [Boats](boats.md) and [the quay edge](quay-edge.md) | [A47104S](../../public/photos/full/A47104S.jpg) and [A45420S](../../public/photos/full/A45420S.jpg) | Arches behind Amours and June landing in reverse |
 | [Riverbank](north-restaurants.md) | [A73765X](../../public/photos/full/A73765X.jpg) | Both restaurants against Italy and the Grand Palais |

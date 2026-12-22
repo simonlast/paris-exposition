@@ -135,6 +135,7 @@ export const clockGrove = [
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 export const honourGate = { inner: 7.12, pitch: 6.72, run: 11.09 }
 const gateFront = -167.1
+export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
 // camera. Expect about two metres of error. Radius is the walking clearance.
 export const forecourt = {
@@ -166,7 +167,7 @@ const forecourtStems = [
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
-  if (p.kind === 'honour') return { ...p, x: 2.48, z: gateFront - 1.5 * honourGate.run, w: 70.2, d: 35.6, h: 12.64 }
+  if (p.kind === 'honour') return { ...p, ...honourPlace, w: 70.2, d: 35.6, h: 12.64 }
   // The 22 x 9 m hall stands behind a separate entrance and clock tower.
   if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
   // Keep the original plan separately from the measured display positions.
@@ -473,7 +474,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const u = (x - p.x) * c + (z - p.z) * s
     const { front } = italySteps
     // Hall, wing, porch, column pedestals and the low platform by the steps.
-    const on = (from: number, to: number, half: number) => u > from - pad && u < to + pad && dz < half + pad
+    const on = (from: number, to: number, half: number) =>
+      u > from - pad && u < to + pad && dz < half + pad
     return (
       on(front - 12.9, front - 0.3, 9.95) ||
       on(front - 0.7, front + 0.42, 8.6) ||
@@ -552,14 +554,22 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       const side = dx - inner - k * pitch
       const front = z - p.z - (1.5 - k) * run
       if (
-        Math.abs(front) < 0.8 + pad &&
+        Math.abs(front) < 0.98 + pad &&
         (Math.abs(side - 0.52) < 1.31 + pad || Math.abs(side - pitch + 0.52) < 1.31 + pad)
       )
         return true
       // Booths before the first two gateways, and the iron pier in each.
-      if (k < 2 && Math.abs(Math.abs(side - pitch / 2) - 1.97) < 0.48 + pad && front > 0 && front < 1.08 + pad)
+      if (
+        k < 2 &&
+        Math.abs(Math.abs(side - pitch / 2) - 1.97) < 0.48 + pad &&
+        front > 0 &&
+        front < 1.08 + pad
+      )
         return true
-      if (Math.abs(side - pitch / 2) < 0.33 + pad && Math.abs(front + 0.3) < 0.33 + pad) return true
+      // Visitors turn sideways past the pier, or no way through is left.
+      if (Math.abs(side - pitch / 2) < 0.33 + pad / 2 && Math.abs(front + 0.3) < 0.33 + pad) return true
+      // The last gateway is walled up.
+      if (k === 3 && side > 0 && side < pitch && Math.abs(front + 0.2) < 0.2 + pad) return true
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch

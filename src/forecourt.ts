@@ -176,12 +176,14 @@ export function forecourtTrees(): Planting[] {
       const u = x + 1.5 * (wave(seed) - 0.5),
         v = -156 - 0.1 * u + offset + 1.1 * (wave(seed + 5) - 0.5)
       if (!open(u, v, 1.5)) continue
+      // A47920 looks north-west from here with nothing in its way.
+      if (u > 10 && u < 36 && v > -166) continue
       const r = wave(seed + 11)
       trees.push({ x: u, z: v, height: 17.2 + 3.6 * r, width: 0.88 + 0.14 * wave(seed + 3), angle: 6.283 * wave(seed + 7) })
     }
   }
   // South of the drive, before Belgium. Then three rows north of it.
-  row(7.2, 21, 62, 0)
+  row(7.2, 37, 62, 0)
   row(-7, 24, 62, 2.2)
   row(-14.2, 31, 45, 0)
   row(-21.4, 38, 45, 0)

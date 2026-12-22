@@ -1,8 +1,8 @@
 import { honourGate } from './model.ts'
 import { both, finish, group, relief } from './kit.ts'
-import { finial, head, pylon, reeded, shaft } from './honour/pylon.ts'
+import { core, finial, head, pylon, reeded, shaft } from './honour/pylon.ts'
 import { fountains, frame } from './honour/screen.ts'
-import { booth, door, doorway } from './honour/door.ts'
+import { board, booth, door, doorway, shutWall } from './honour/door.ts'
 import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './honour/gates.ts'
 
 // Favier and Ventre, Porte d’honneur, with ironwork by Brandt. Four staggered
@@ -16,10 +16,19 @@ const staff = 0xdfe1dd,
 const { inner, pitch, run } = honourGate
 
 export function honour() {
-  const put = (key: string, make: () => ReturnType<typeof shaft>, x: number, y: number, z: number, c: number, turn = 0) =>
-    relief('honour-' + key, make, x, y, z, 1, 1, 1, c, turn)
+  const put = (
+    key: string,
+    make: () => ReturnType<typeof shaft>,
+    x: number,
+    y: number,
+    z: number,
+    c: number,
+    turn = 0,
+  ) => relief('honour-' + key, make, x, y, z, 1, 1, 1, c, turn)
   const reeds = (x: number, z: number, side: number, w: number, n: number) =>
-    group(x, 0, z, side, () => put('reeds-' + n, reeded(w, n), 0, 0, pylon.a, staff))
+    group(x, 0, z, side, () =>
+      put('reeds-' + n, reeded(w, n), 0, 0, side % 180 ? pylon.x : pylon.z, staff),
+    )
   for (const s of both)
     for (let k = 0; k < 4; k++) {
       const z = (1.5 - k) * run
@@ -27,6 +36,7 @@ export function honour() {
         const x = s * (inner + (k + end) * pitch)
         put('shaft', shaft, x, 0, z, staff)
         put('head', head, x, 0, z, silver)
+        put('core', core, x, 0, z, 0x55564f)
         // Reeds only where no wall meets the shaft.
         reeds(x, z, (end ? -s : s) * 90, pylon.east, 8)
         if (k === 0 || end) reeds(x, z, 0, pylon.north, 5)
@@ -35,16 +45,23 @@ export function honour() {
       const x = s * (inner + (k + 0.5) * pitch)
       put('door', doorway, x, 0, z, staff)
       for (const e of both)
-        for (const f of both) put('finial', finial, x + e * (door.half + 0.03), 7.36, z + door.middle + f * 0.24, silver)
+        for (const f of both)
+          put('finial', finial, x + e * (door.half + 0.03), 7.36, z + door.middle + f * 0.24, silver)
       // Ticket booths stand before the first two gateways of each side.
       if (k < 2)
         for (const e of both)
-          group(x + e * 1.97, 0, z + 0.62, 0, () => put(e < 0 ? 'booth' : 'booth-east', e < 0 ? booth : () => booth(true), 0, 0, 0, 0xd4d5d0))
+          group(x + e * 1.97, 0, z + 0.62, 0, () =>
+            put(e < 0 ? 'booth' : 'booth-east', e < 0 ? booth : () => booth(true), 0, 0, 0, 0xd4d5d0),
+          )
+      if (k === 3) {
+        put('shut', shutWall, x, 0, z, 0x8f908c)
+        put('board', board, x, 0, z, 0x3c3c3a)
+        continue
+      }
       group(x, 0, z - 0.3, 0, () => {
         ironPier()
         finish('paint', () => put('barrier', barrier, -0.78, 0, 0.1, iron))
       })
-      if (k === 3) continue
       group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * 90, () => {
         put('frame', frame, 0, 0, 0, staff)
         put('fountains', fountains, 0, 0, 0, silver)

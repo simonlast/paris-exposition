@@ -120,8 +120,18 @@ export class Shape extends Mold {
       [x1 - f, x1],
     ])
       this.sheet([
-        [[a, y0, 0], [a, y0, depth], [b, y0, depth], [b, y0, 0]],
-        [[a, y1, 0], [a, y1, depth], [b, y1, depth], [b, y1, 0]],
+        [
+          [a, y0, 0],
+          [a, y0, depth],
+          [b, y0, depth],
+          [b, y0, 0],
+        ],
+        [
+          [a, y1, 0],
+          [a, y1, depth],
+          [b, y1, depth],
+          [b, y1, 0],
+        ],
       ])
     const l = x0 + f,
       r = x1 - f
@@ -131,7 +141,12 @@ export class Shape extends Mold {
       const p = i % 2 ? [r, l] : [l, r]
       const low = [p[0] * 0.75 + p[1] * 0.25, y + h * 0.12, depth * 0.9],
         high = [p[0] * 0.25 + p[1] * 0.75, t - h * 0.12, depth * 0.9]
-      const [A, B, C, D] = [[l, y, 0], [r, y, 0], [r, t, 0], [l, t, 0]]
+      const [A, B, C, D] = [
+        [l, y, 0],
+        [r, y, 0],
+        [r, t, 0],
+        [l, t, 0],
+      ]
       if (i % 2) {
         this.tri(A, B, low)
         this.quad(B, C, high, low)
@@ -166,13 +181,15 @@ export class Shape extends Mold {
     }
   }
 }
-export const octagon = (a: number, north: number, east: number) => [
-  [-north, a],
-  [north, a],
-  [a, east],
-  [a, -east],
-  [north, -a],
-  [-north, -a],
-  [-a, -east],
-  [-a, east],
+// Cut corners join a face of half width `north` at z to one of half width
+// `east` at x.
+export const octagon = (x: number, z: number, north: number, east: number) => [
+  [-north, z],
+  [north, z],
+  [x, east],
+  [x, -east],
+  [north, -z],
+  [-north, -z],
+  [-x, -east],
+  [-x, east],
 ]

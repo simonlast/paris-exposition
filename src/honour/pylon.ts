@@ -2,35 +2,37 @@ import { Shape, octagon } from './shape.ts'
 
 // The sixteen shafts and their fountain heads. Sizes come from A46338S,
 // A46138S and A47920 solved together, see research/atlas/honour.md.
-// Eight-sided: broad faces along the avenue, narrower ones across it.
-export const pylon = { a: 0.79, north: 0.312, east: 0.52, cap: 9.33, top: 9.82, tip: 12.64 }
-const { a, north, east, cap, top } = pylon
+// Eight-sided and deeper than wide: `x` and `z` are half its width across and
+// along the avenue, from 24 folds and outlines in the three plates.
+export const pylon = { x: 0.65, z: 0.98, north: 0.3, east: 0.57, cap: 9.33, top: 9.82, tip: 12.64 }
+const { x: across, z: along, north, east, cap, top } = pylon
+const plan = (grow: number) =>
+  octagon(across + grow, along + grow, north + grow * 0.4, east + grow * 0.4)
 
 export function shaft() {
   const g = new Shape()
-  g.prism(octagon(a + 0.03, north + 0.015, east + 0.015), 0, 0.24)
-  g.prism(octagon(a, north, east), 0.24, cap)
+  g.prism(plan(0.03), 0, 0.24)
+  g.prism(plan(0), 0.24, cap)
   // Collar: fillet, a ring of slots, and a double moulding under the head.
-  g.prism(octagon(a + 0.03, north + 0.012, east + 0.012), cap, cap + 0.13, true)
-  g.prism(octagon(a + 0.005, north, east), cap + 0.13, top - 0.09)
-  const half = (a + north) / 2,
-    slant = Math.hypot(a - north, a - east)
+  g.prism(plan(0.03), cap, cap + 0.13, true)
+  g.prism(plan(0.005), cap + 0.13, top - 0.09)
+  const nx = along - east,
+    nz = across - north,
+    slant = Math.hypot(nx, nz)
   const ring = (w: number, n: number) => g.slots(-w, w, cap + 0.13, top - 0.09, n, 0.3, 0.03)
-  const out = a + 0.036
-  for (const side of [0, 180]) g.at(0, 0, 0, side, () => g.at(0, 0, out, 0, () => ring(north, 8)))
-  for (const side of [90, 270]) g.at(0, 0, 0, side, () => g.at(0, 0, out, 0, () => ring(east, 13)))
+  for (const side of [0, 180])
+    g.at(0, 0, 0, side, () => g.at(0, 0, along + 0.036, 0, () => ring(north, 8)))
+  for (const side of [90, 270])
+    g.at(0, 0, 0, side, () => g.at(0, 0, across + 0.036, 0, () => ring(east, 14)))
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
-      const nx = a - east,
-        nz = a - north
       const angle = (-Math.atan2(sx * nx, sz * nz) * 180) / Math.PI
-      const l = Math.hypot(nx, nz)
-      g.at((sx * (half + (nx / l) * 0.05)), 0, sz * ((a + east) / 2 + (nz / l) * 0.05), angle, () =>
-        ring(slant / 2, 7),
-      )
+      const x = (across + north) / 2 + (nx / slant) * 0.05,
+        z = (along + east) / 2 + (nz / slant) * 0.05
+      g.at(sx * x, 0, sz * z, angle, () => ring(slant / 2, 7))
     }
-  g.prism(octagon(a + 0.045, north + 0.018, east + 0.018), top - 0.09, top - 0.045, true)
-  g.prism(octagon(a + 0.065, north + 0.026, east + 0.026), top - 0.045, top, true)
+  g.prism(plan(0.045), top - 0.09, top - 0.045, true)
+  g.prism(plan(0.065), top - 0.045, top, true)
   return g.geometry()
 }
 
@@ -44,14 +46,20 @@ export const reeded = (half: number, n: number) => () => {
 // Three tiers of water. Each side is a sheet of reeds that rolls over at the
 // top. A flared bundle rises in the hollow at each corner, as in A47920.
 const tiers = [
-  { y: top, h: 1.01, r: 0.745, side: 0.68, north: 0.312, east: 0.43, n: 8, e: 11 },
-  { y: 10.82, h: 0.66, r: 0.605, side: 0.545, north: 0.255, east: 0.345, n: 6, e: 9 },
-  { y: 11.47, h: 0.46, r: 0.46, side: 0.41, north: 0.19, east: 0.26, n: 5, e: 7 },
+  { y: top, h: 1.01, r: 0.96, side: 0.5, north: 0.34, east: 0.58, n: 8, e: 12 },
+  { y: 10.82, h: 0.66, r: 0.79, side: 0.42, north: 0.27, east: 0.47, n: 6, e: 10 },
+  { y: 11.47, h: 0.46, r: 0.57, side: 0.31, north: 0.2, east: 0.34, n: 5, e: 8 },
 ]
+// What shows between the sheets lies in deep shade, black in A46338S.
+export function core() {
+  const g = new Shape()
+  for (const t of tiers)
+    g.prism(octagon(t.side - 0.17, t.r - 0.2, t.north * 0.5, t.east * 0.6), t.y, t.y + t.h - 0.09)
+  return g.geometry()
+}
 export function head() {
   const g = new Shape()
   for (const t of tiers) {
-    g.prism(octagon(t.side - 0.2, t.north * 0.5, t.east * 0.5), t.y, t.y + t.h - 0.09)
     const roll = Math.min(0.15, t.h * 0.2)
     // Outward offset and height, from the beaded foot to the tucked end.
     const profile: number[][] = [
@@ -73,7 +81,11 @@ export function head() {
         const x = -half + w * (i + 0.5)
         g.sheet(
           profile.map(([o, y]) =>
-            [-1, -0.62, 0, 0.62, 1].map((k) => [x + k * (w / 2), t.y + y, o + 1.25 * r * (Math.sqrt(1 - k * k) - 0.75)]),
+            [-1, -0.62, 0, 0.62, 1].map((k) => [
+              x + k * (w / 2),
+              t.y + y,
+              o + 1.25 * r * (Math.sqrt(1 - k * k) - 0.75),
+            ]),
           ),
         )
       }
@@ -99,21 +111,17 @@ export function head() {
           if (s > 0) g.quad(f[0], f[1], f[2], f[3])
           else g.quad(f[1], f[0], f[3], f[2])
           // Underside of the shell, seen through the gap at the corner.
-          g.quad(
-            [half, t.y + q, p],
-            [-half, t.y + q, p],
-            [-half, t.y + Q, P],
-            [half, t.y + Q, P],
-          )
+          g.quad([half, t.y + q, p], [-half, t.y + q, p], [-half, t.y + Q, P], [half, t.y + Q, P])
         }
     }
     for (const side of [0, 180]) g.at(0, 0, 0, side, () => g.at(0, 0, t.r, 0, () => panel(t.north, t.n)))
-    for (const side of [90, 270]) g.at(0, 0, 0, side, () => g.at(0, 0, t.side, 0, () => panel(t.east, t.e)))
+    for (const side of [90, 270])
+      g.at(0, 0, 0, side, () => g.at(0, 0, t.side, 0, () => panel(t.east, t.e)))
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
         // From the edge of one sheet to the edge of the next.
         const p = [sx * (t.north + 0.01), sz * (t.r - 0.15)],
-          q = [sx * (t.side - 0.13), sz * (t.east + 0.01)]
+          q = [sx * (t.side - 0.1), sz * (t.east + 0.01)]
         const [from, to] = sx * sz > 0 ? [p, q] : [q, p]
         const dx = to[0] - from[0],
           dz = to[1] - from[1],
@@ -160,7 +168,7 @@ export function head() {
         const p = (-i * 2 * Math.PI) / n
         // A sharp fold on each diagonal.
         const r = 0.2 * k * (0.8 + 0.2 * Math.sqrt(Math.abs(Math.cos(2 * p))))
-        return [r * Math.cos(p), y + v * h, r * Math.sin(p)]
+        return [r * 0.66 * Math.cos(p), y + v * h, r * Math.sin(p)]
       }),
     ),
   )

@@ -90,5 +90,6 @@ export function life() {
       k.facing - 180,
     )
   relief('life-hose', () => hosepipe(hose, groundHeight), hose[0][0], 0, hose[0][1], 1, 1, 1, 0xffffff)
-  relief('life-bench', whiteBench, 26.7, 0, -152.6, 1, 1, 1, 0xffffff, 90)
+  // On the terrace beside the porch of Belgium, A47136S.
+  relief('life-bench', whiteBench, 22.4, 0.02, -144.3, 1, 1, 1, 0xffffff, 90)
 }

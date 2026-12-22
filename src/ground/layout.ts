@@ -117,10 +117,15 @@ export function roadway(x: number, z: number) {
   )
 }
 // Stone setts on the apron of the Cour des Métiers (A45561S), and in a
-// band at each bridgehead where the deck meets the bank.
+// band at each bridgehead where the deck meets the bank. The crossing before
+// the main gate is laid with them from kerb to kerb (A46338S, A47920).
 export function setts(x: number, z: number) {
   const a = Math.abs(z)
-  return Math.min(box(x, z, -15, 15, 501, 511), Math.max(Math.abs(a - 72.2) - 2.2, Math.abs(x) - 8))
+  return Math.min(
+    box(x, z, -15, 15, 501, 511),
+    box(x, z, -26, 36, -166, -116),
+    Math.max(Math.abs(a - 72.2) - 2.2, Math.abs(x) - 8),
+  )
 }
 
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S),

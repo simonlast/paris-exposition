@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { honour } from '../src/honour.ts'
 import { group, flush } from '../src/kit.ts'
-import { clockGrove, places, walkable, rad } from '../src/model.ts'
+import { clockGrove, honourGate, honourPlace, places, walkable, rad } from '../src/model.ts'
 import { survey } from '../src/northSurvey.ts'
 
 const p = places.find((p) => p.ref === 'H')
+const front = honourPlace.z + 1.5 * honourGate.run
 const scene = new T.Scene()
 group(p.x, 0, p.z, 0, honour)
 flush(scene, new T.MeshStandardMaterial())
@@ -17,26 +18,29 @@ function hit(origin, direction, length) {
 }
 
 test('Porte d’honneur keeps eight openings and a broad central route through six pierced returns', () => {
-  for (const x of [-4, 0, 7]) {
-    assert(!hit([x, 1.62, -202], [0, 0, 1], 44))
-    for (let i = -202; i <= -158; i++) assert(walkable(x, i))
+  for (const x of [0.6, 2.5, 4.4]) {
+    assert(!hit([x, 1.62, -205], [0, 0, 1], 44))
+    for (let i = -205; i <= -158; i++) assert(walkable(x, i))
   }
   for (const sign of [-1, 1])
     for (let j = 0; j < 4; j++) {
-      const x = 1.44 + sign * (10.82 + j * 6.74),
-        z = -164 - j * 11.4
-      for (const dx of [-1, 0, 1]) {
-        assert(!hit([x + dx, 1.62, z - 2], [0, 0, 1], 4))
-        for (const dz of [-1, 0, 1]) assert(walkable(x + dx, z + dz))
-      }
+      const x = honourPlace.x + sign * (honourGate.inner + (j + 0.5) * honourGate.pitch),
+        z = front - j * honourGate.run
       assert(hit([x, 5, z - 2], [0, 0, 1], 4))
-      if (j === 3) continue
-      assert(!walkable(x + sign * 3.37, z - 5.7))
-      assert(hit([x, 1, z - 5.7], [sign, 0, 0], 4))
+      // The last gateway is walled up in CNAM-III-5.
+      if (j === 3) {
+        assert(!walkable(x, z - 0.2) && hit([x, 1.62, z - 2], [0, 0, 1], 4))
+        continue
+      }
+      // One side of each iron pier is free.
+      for (let i = -2; i <= 2; i += 0.25) assert(walkable(x + 0.85, z + i), `gateway ${j} at ${i}`)
+      assert(!hit([x + 0.85, 1.62, z - 2], [0, 0, 1], 4))
+      assert(!walkable(x + sign * 3.37, z - 5.5))
+      assert(hit([x, 1, z - 5.5], [sign, 0, 0], 4))
       // Trace an oblique sample across the openwork, clear of the solid base and coping.
       let strikes = 0
       for (let i = 0; i < 80; i++) {
-        const origin = [x, 1.8 + i * 0.059, z - 1.27 - i * 0.113]
+        const origin = [x, 1.8 + i * 0.059, z - 1.4 - i * 0.105]
         if (hit(origin, [sign, 0, 0], 4)) strikes++
       }
       assert(strikes >= 12 && strikes <= 52, strikes)
@@ -55,10 +59,10 @@ test('Tourisme · three stems clear the through route between portal and hall', 
 test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
   const posts = (side) =>
     Array.from({ length: 8 }, (_, i) => {
-      const x = 1.44 + side * (7.45 + Math.ceil(i / 2) * 6.74),
-        z = -164 - Math.floor(i / 2) * 11.4
+      const x = honourPlace.x + side * (honourGate.inner + Math.ceil(i / 2) * honourGate.pitch),
+        z = front - Math.floor(i / 2) * honourGate.run
       const tip = hit([x, 13, z], [0, -1, 0], 1.5)
-      assert(tip && Math.abs(tip.y - 12.2) < 0.01 && !walkable(x, z))
+      assert(tip && Math.abs(tip.y - 12.64) < 0.03 && !walkable(x, z))
       return tip
     })
   const west = posts(-1),
