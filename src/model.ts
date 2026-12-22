@@ -791,7 +791,7 @@ export const stops = [
     'Esplanade des Invalides',
     '19',
     'A45494',
-    'A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. Compare the model’s stepped white volumes with the photograph. Only the exterior is represented.',
+    'A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. The stepped tiers, Bernard’s frieze and Janniot’s group are fitted to three 1925 plates. The porch paintings are new compositions, the west side repeats the east, and only the exterior is represented.',
     2,
     305,
     2,
