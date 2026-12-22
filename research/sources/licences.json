@@ -37,11 +37,13 @@
  },
  "Non-commercial · Cnum": {
   "url": "https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php",
-  "show": true
+  "show": true,
+  "label": "Non-commercial"
  },
  "Non-commercial · Smithsonian": {
   "url": "https://www.si.edu/termsofuse",
-  "show": true
+  "show": true,
+  "label": "Non-commercial"
  },
  "Link only · MAD Paris": {
   "url": "https://madparis.fr/Legal-notice",
@@ -51,5 +53,10 @@
   "url": null,
   "show": false,
   "note": "No permission to reproduce has been established. The picture opens at its archive."
+ },
+ "Public domain · United States": {
+  "url": "https://rightsstatements.org/vocab/NoC-US/1.0/",
+  "show": true,
+  "note": "Public domain in the United States according to the New York Public Library. It may still be protected elsewhere."
  }
 }

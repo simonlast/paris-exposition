@@ -201,7 +201,8 @@ function planting() {
     else conifer(x, z, 0.26 + 0.11 * h, h, y)
   }
   // Loose shrubs of every height fill in beneath.
-  for (let i = 0; i < 9; i++) bush(38.6 + 0.7 * i, 239.85 + 0.25 * Math.cos(i * 1.71), 0.55, 1.05 + 0.4 * Math.sin(i * 1.85), 0.1)
+  for (let i = 0; i < 9; i++)
+    bush(38.6 + 0.7 * i, 239.85 + 0.25 * Math.cos(i * 1.71), 0.55, 1.05 + 0.4 * Math.sin(i * 1.85), 0.1)
   for (let i = 0; i < 9; i++) {
     const x = 38.5 + i * 0.7
     bush(x, 217.75 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
@@ -213,7 +214,13 @@ function planting() {
   for (let i = 0; i < 16; i++) {
     const a = i * 2.39996,
       t = Math.sqrt((i + 0.5) / 16)
-    bush(x + Math.cos(a) * t * (w / 2 - 0.8), z - 0.45 + Math.sin(a) * t * (d / 2 - 0.95), 0.75, 1.05 + 0.3 * Math.sin(i * 2.7), 0.06)
+    bush(
+      x + Math.cos(a) * t * (w / 2 - 0.8),
+      z - 0.45 + Math.sin(a) * t * (d / 2 - 0.95),
+      0.75,
+      1.05 + 0.3 * Math.sin(i * 2.7),
+      0.06,
+    )
   }
 }
 // Called in the same frame as the pavilion. The terrace coordinates

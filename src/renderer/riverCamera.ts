@@ -1,6 +1,14 @@
 import * as T from 'three'
 import { eastApron, northApron } from '../model.ts'
-import { southTurn, station, transverse, waterLevel, waterPlane } from '../bridgeSurvey.ts'
+import {
+  landEast,
+  landWest,
+  southTurn,
+  station,
+  transverse,
+  waterLevel,
+  waterPlane,
+} from '../bridgeSurvey.ts'
 export { waterLevel }
 // Leave a guard band for ripples sampling beyond the visible frustum.
 export const mirrorScale = 0.92
@@ -63,7 +71,8 @@ export function riverBehindBank(eye: T.PerspectiveCamera) {
   if (
     inland - halfWidth * t <= edge + 0.05 ||
     inland + halfWidth * t >= 1201 ||
-    Math.abs(end) + reach >= 1599 ||
+    end - reach <= 1 - landWest ||
+    end + reach >= landEast - 1 ||
     (side > 0 && end + reach >= southTurn - 0.05)
   )
     return false

@@ -17,6 +17,8 @@ export const views = [
   { name: 'esplanade', pose: [0, 150, 1.62, 180, 3], mac: 15, quick: true },
   { name: 'gallery', pose: [53.55, 110, 1.62, 90, 34], mac: 15 },
   { name: 'cours', pose: [-22.15, -184, 1.62, 180, 13], mac: 15, quick: true },
+  // The map, and the city that must fill it.
+  { name: 'map', pose: [0, 590, 620, 0, -62], mac: 15, quick: true },
 ]
 
 // 30 fps is 33.3 ms. Keep the rest for the walk's peaks and the estimate's error.

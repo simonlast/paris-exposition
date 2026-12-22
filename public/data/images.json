@@ -150,6 +150,15 @@
   "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-jacques-lambert-sur-la-terrasse-de-la-gare-et-pavillon-du-gant-vue-vers-le-pont-alexandre-iii/617a7a42cf8b8968b337a3bc"
  },
  {
+  "id": "A46194S",
+  "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare - A46194S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A46194S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "5 September 1925"
+ },
+ {
   "id": "A47195",
   "title": "L'Exposition des arts décoratifs, Rue des Boutiques sur le pont Alexandre III, une boutique d'art moderne - A47195.jpg",
   "collection": "Albert-Kahn",
@@ -333,7 +342,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "6 June 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-monaco-sur-le-cours-la-reine/617a7a42cf8b8968b3379f1c"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-monaco-sur-le-cours-la-reine/617a7a42cf8b8968b3379f1c",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45402",
@@ -1673,7 +1686,14 @@
   "id": "A47176S",
   "title": "L'Exposition des arts décoratifs, Galerie des sections étrangères, l'entrée de la section des Pays-Bas - A47176S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_sections_%C3%A9trang%C3%A8res%2C_l%27entr%C3%A9e_de_la_section_des_Pays-Bas_-_A47176S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_des_sections_%C3%A9trang%C3%A8res%2C_l%27entr%C3%A9e_de_la_section_des_Pays-Bas_-_A47176S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 October 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46158S",
@@ -1709,7 +1729,14 @@
   "id": "A46154",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères, Entrée de la galerie des Pays-Bas - A46154.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_Entr%C3%A9e_de_la_galerie_des_Pays-Bas_-_A46154.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_Entr%C3%A9e_de_la_galerie_des_Pays-Bas_-_A46154.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "28 August 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A46162S",
@@ -1721,7 +1748,10 @@
   "id": "A46163S",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères, à gauche le patio Bouchard - A46163S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_patio_Bouchard_-_A46163S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_patio_Bouchard_-_A46163S.jpg",
+  "license": "CC0 1.0",
+  "date": "2 September 1925",
+  "author": "Léon Auguste"
  },
  {
   "id": "A46160",
@@ -1896,12 +1926,6 @@
   "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare - A45592S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A45592S.jpg"
- },
- {
-  "id": "A46194S",
-  "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare - A46194S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A46194S.jpg"
  },
  {
   "id": "A46195S",
@@ -2483,7 +2507,11 @@
   "id": "A45560S",
   "title": "L'Exposition des arts décoratifs, La tour de Bourgogne, le Pavillon des Diamantaires et le Pavillon des Grands Magasins du Louvre - Studium Louvre - A45560S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_tour_de_Bourgogne%2C_le_Pavillon_des_Diamantaires_et_le_Pavillon_des_Grands_Magasins_du_Louvre_-_Studium_Louvre_-_A45560S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_tour_de_Bourgogne%2C_le_Pavillon_des_Diamantaires_et_le_Pavillon_des_Grands_Magasins_du_Louvre_-_Studium_Louvre_-_A45560S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "22 June 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-tour-de-bourgogne-le-pavillon-des-diamantaires-et-le-pavillon-des-grands-magasins-du-louvre-studium-louvre/617a7a42cf8b8968b337a39d"
  },
  {
   "id": "A46727",
@@ -3221,7 +3249,15 @@
   "id": "A47970",
   "title": "L'Exposition des arts décoratifs, Pavillon d'Arthur Goldscheider, atelier de sculpteur, sur l'esplanade des Invalides - A47970.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_d%27Arthur_Goldscheider%2C_atelier_de_sculpteur%2C_sur_l%27esplanade_des_Invalides_-_A47970.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_d%27Arthur_Goldscheider%2C_atelier_de_sculpteur%2C_sur_l%27esplanade_des_Invalides_-_A47970.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-d-arthur-goldscheider-atelier-de-sculpteur-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337ad9f",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45542S",
@@ -3585,7 +3621,15 @@
   "id": "A47092S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Chambre syndicale des diamantaires - A47092S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires_-_A47092S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires_-_A47092S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "21 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-chambre-syndicale-des-diamantaires/617a7a42cf8b8968b337a513",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47093S",
@@ -3609,7 +3653,15 @@
   "id": "A47963",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Chambre syndicale des diamantaires, architectes Lambert, Saacké et Bailly - A47963.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires%2C_architectes_Lambert%2C_Saack%C3%A9_et_Bailly_-_A47963.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Chambre_syndicale_des_diamantaires%2C_architectes_Lambert%2C_Saack%C3%A9_et_Bailly_-_A47963.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "30 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-chambre-syndicale-des-diamantaires-architectes-lambert-saacke-et-bailly/617a7a42cf8b8968b337ad98",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47976",
@@ -3861,7 +3913,10 @@
   "id": "A46147S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Suède - A46147S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Su%C3%A8de_-_A46147S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Su%C3%A8de_-_A46147S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "28 August 1925"
  },
  {
   "id": "A46148S",
