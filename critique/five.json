@@ -206,6 +206,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "Stair-stepped shadows on the road and combed shading on the carving"
+      },
+      "A73764X": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Plastic orange-gold horses on clean cream columns"
       }
     },
     "walk": {
