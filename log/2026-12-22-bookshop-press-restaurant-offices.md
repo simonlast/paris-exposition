@@ -10,6 +10,8 @@
 - Low offices of the station (plot 34), from plan IV and the edge of A73233X.
 - Plots 31 and 35 are gone as halls. Plan II draws a garden at 31.
 
+- The white hairline at eye level across walls beneath the trees was the new kerbs of the side streets. They came in pieces up to 55 m long, and a sliver thinner than a pixel is drawn at the depth of its near end. `inPieces` in `src/ground/border.ts` cuts every kerb to 6 m. It is gone from the view that showed it.
+
 ## Did not work
 - The village restaurant (A 128) was also built twice. The other one, `src/albert/restaurant.ts`, follows a postcard of the barge Maréchal Joffre as well as the air photograph, so ours is out. **Look through the branches of the other threads before building a plot, not only main.**
 - White blinds in the `cloth` finish. It carries its own red stripes and they looked like brick. `leaf` stays plain and lets light through.

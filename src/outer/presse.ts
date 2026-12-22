@@ -7,7 +7,7 @@ import { bay, blocks, closets, hall, heights as h, kitchen, rows } from './press
 // show the top of its south wall: brown-red bays between piers at the trunks, a white board under a
 // flat roof, grey panes over dark sashes and the hipped roof of the hall behind. The other sides
 // repeat this one, with the doors of the plan, shut. No photograph shows the rooms.
-const red = 0x8a5443
+const red = 0x7c5449
 const white = 0xe9e4d8
 const pale = 0xcfc5b2
 const slate = 0x837d7c
