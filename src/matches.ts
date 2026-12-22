@@ -205,6 +205,15 @@ export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id
 export function departureHeight(m: Match) {
   return m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : walkingEye
 }
+// Stepping into the scene from a photograph: exactly where its camera stood,
+// with a lens that shows all of the plate on a screen of the given shape.
+export function departure(m: Match, aspect: number) {
+  const half = Math.tan((m.fov * Math.PI) / 360) * Math.max(1, m.aspect / aspect)
+  return {
+    view: { x: m.x, z: m.z, y: m.eye, ...walkingAxis(m) } as View,
+    fov: (Math.atan(half) * 360) / Math.PI,
+  }
+}
 
 // Centre ray of the shifted plate in the unrolled walking camera.
 export function walkingAxis(m: Match) {
