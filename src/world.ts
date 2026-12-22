@@ -327,7 +327,16 @@ export async function world(
     }
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
-    contact(renderer, scene, camera, 1, lens?.ev, !lens)
+    contact(
+      renderer,
+      scene,
+      camera,
+      1,
+      lens?.ev,
+      !lens,
+      air.uniforms.solarDirection.value,
+      1 - air.uniforms.cloudCover.value,
+    )
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
   }

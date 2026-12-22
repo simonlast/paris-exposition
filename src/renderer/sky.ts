@@ -87,7 +87,8 @@ export const skyRadiance = `
      float cover=smoothstep(.03,.4,cloudCover);
      vec3 sky=skyScan(d,registration.xy,1.,level);
      float disk=1.-smoothstep(.0034,.0059,length(d-solarDirection));
-     sky+=vec3(1.,.75,.44)*(.38*pow(cosine,350.)+disk*12.);
+     // Haze scatters forward, so the sky brightens over many degrees.
+     sky+=vec3(1.,.80,.52)*(.42*pow(cosine,420.)+.30*pow(cosine,60.)+.12*pow(cosine,12.))+vec3(1.,.93,.80)*disk*60.;
      // Dust reddens a low sun in the morning plates.
      vec3 dust=mix(vec3(1.),vec3(1.24,1.086,.907),smoothstep(.75,.98,solarDirection.x));
      sky=mix(sky,skyScan(d,registration.zw,-1.,level)*dust,cover);
