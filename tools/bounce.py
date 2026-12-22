@@ -200,9 +200,26 @@ def work(job):
     return number, out
 
 
+def indoors():
+    """Probes of the site that stand in a room, which has its own closer ones."""
+    p = centres(np.arange(nx * ny * site))
+    out = np.zeros(len(p), bool)
+    for r in rooms:
+        d = (p - r['at']) @ r['turn'].T
+        half = r['size'] / 2
+        out |= (np.abs(d[:, 0]) < half[0]) & (np.abs(d[:, 2]) < half[2]) & (d[:, 1] > -0.3) & (d[:, 1] < r['size'][1])
+    return out
+
+
 def fill(field):
-    """Give probes buried in solids the mean of their open neighbours."""
-    field = field.reshape(nz, ny, nx, 11).copy()
+    """Give probes buried in solids the mean of their open neighbours.
+
+    The probes inside a room count as buried too. Nothing reads them there, and
+    their dark would bleed through the wall onto the outside of the building.
+    """
+    field = field.copy()
+    field[: nx * ny * site][indoors(), 10] = 1
+    field = field.reshape(nz, ny, nx, 11)
     for r in rooms:
         if r['inside']:
             field[r['first'] : r['first'] + r['slices'], ..., 10][outside(r)] = 1

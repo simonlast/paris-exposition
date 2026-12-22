@@ -1594,6 +1594,28 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47131S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47131S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47131S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 79 | 78 | 78 | 78 | 78 |
 
+## A45505
+
+**Sèvres · Inside the garden** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45505.webp" width="300" alt="Photograph A45505"> |  |
+| Outline score |  |
+
+**Next:** The reclining figures on the bases at the walks.
+
+## A45582
+
+**Avenue · Laurel, Sèvres and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45582.webp" width="300" alt="Photograph A45582"> |  |
+| Outline score |  |
+
+**Next:** Our wine tower stands about 1 m lower than in the plate.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5

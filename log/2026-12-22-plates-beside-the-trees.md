@@ -15,4 +15,4 @@
 
 ## Open
 
-- The bank behind the arcade in A47096S is still there. It is another row, further south.
+- The trees over the gallery roof in A47096S, see the note on the decorators' court.

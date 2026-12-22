@@ -8,7 +8,13 @@
 - Cour des Métiers: a dense golden band with a sharp outline, and dark red planting about twice as high. A47173 shows the band on the basin side too, so it runs all the way round.
 - Joined with the redder, taller bed before Mulhouse that another branch had built from the same plates: `paleBed(…, full)`.
 
+- Second pass after a critic (2 for the match, 3 up close, where 0 is best): smaller geranium leaves with scallops, faint zones and a bright rim; heads of separate florets; a box edge made of tufts on a clipped top and sides with a dark inner layer; plants 28 cm apart so that they close over the soil. The flowers, lobelia and box in the kerb view now take about 1.07 million triangles.
+
+- Cour des Métiers after a critic (1.5 for the match, 2.5 up close, not judged again): the outer row of the gold and of the red is set along the line first and the rest filled in behind, so the edge is straight and meets the grass. Finer leaves, a browner red with a few pink tips, a creamier gold.
+- **Light through a leaf** turned every leaf yellow-green, so red ones went orange and gold ones lemon in low sun. The shader in `src/bedding.ts` now keeps red and cream leaves in their own colour.
+
 ## Did not work
+- Box leaves spread evenly through the whole hedge. It looked like confetti over a hole, however many there were. Leaves belong on the clipped surface.
 - Round leaves without a notch from 2 m on. They saved the most and looked like lily pads.
 - Colours tuned under the old light. Once the leaves faced the right way they turned mint, and every pale species had to be darkened.
 - Leaves that wave and cup as much from 5 m as from 1 m. With few corners they look like folded paper. `pale` pelargoniums stay almost flat.
