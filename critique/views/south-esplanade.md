@@ -653,64 +653,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beau
 2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
 3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
 
-## A47963
-
-**Diamond pavilion · Exit side** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 46 | 51 |
-
-**release 8, first look: 3 of 4 off**
-
-1. Large beige beams and boxes hang in the sky at upper right and pass behind the dome. The photograph has only open sky there, so this looks like a roof floating without support.
-2. The left side is a different place. The photograph has a patterned building with a deep cornice and balustrade, a dark timber gateway with flags, and rows of folding chairs on a terrace; the scene has a plain building with two square blocks and bare ground.
-3. The kiosk's materials and light are off. The photograph has pale dome panels in bright sun with soft muted gable undersides and one string of discs per post; the scene has blue-grey glass, saturated orange undersides and doubled strings of discs in flat grey light.
-
-**release 11, round 1: 2.5 of 4 off**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
-2. Windows and door: pale, luminous panes and things behind the grille. The scene has black boards between grey gradients, with open gaps to the sky at the edges.
-3. Honeycomb points: thin, grey-gold, see-through glass. The scene has opaque orange boards in thick wooden frames.
-4. Columns: tall oval grooved medallions that touch like a chain. The scene has round buttons set apart, cut off by the base.
-5. Middle distance: a tall lamp mast and a small shingled kiosk are missing, and the corner of the Louvre pavilion has another ground floor.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Crystal roof | fail | fail | Bars like wood trim, smeared shadows on the panes |
-| Patterned points and medallions | fail | fail | Opaque orange honeycomb |
-| Doors and twisted columns | fail | fail | Discs like buttons, a near-black window |
-| Pavilion at left | fail | fail | The gate frames and the terrace are missing |
-| Louvre terrace beyond | fail | fail | Another ground floor |
-| Ground and shade | fail | fail | Smeared sideways in long streaks |
-| Points, a few steps away | fail |  | Sky shows through a slit in the wall |
-| Doors, a few steps away | fail |  | You can see through the building beside the column |
-| Left pavilion, a few steps away | fail |  | Bricks look printed, windows are black sheets |
-
-**south esplanade 9e9b609a, round 1 blind judge: 2 of 4 off, new version dropped**
-
-layout 2 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 2.5 · beauty 2.5
-
-1. A dotted and striped pattern covers the shaded surfaces. Release 11 cured it, but this branch was built before that.
-2. The discs of the relief are thick and separate, as if glued on.
-3. The iron gateway, the flag and the folding chairs at the left are missing.
-4. A slit of sky shows beside the door frame and above the door.
-
-**release 12, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The relief wall is a set of separate, evenly rounded discs on foil. The photograph packs them edge to edge, overlapping, with crisp edges.
-2. The column ornaments are round spirals that stand apart. The photograph has tall ovals of closed rings, stacked tightly against the shaft.
-3. The iron gateway with pierced panels and pennants, the terrace and the folding chairs are missing at the left.
-4. The honeycomb glass has lost too much of its amber, and its mesh is too thick.
-5. Striped shadow noise lies on the blind, and sky shows beside and above the door.
-
-**Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
-
 ## A47970
 
 **Goldscheider · La Stèle and L’Évolution** · matters 4 of 5
@@ -1010,6 +952,75 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · be
 1. The planting is wrong in shape. The photograph has a dense, dark, upright hedge and tall smooth clipped cones; the scene has loose, bright sprawling bushes that swallow the sign's legs, and small ragged conifers.
 2. The road and its edge look bare and artificial. The photograph has dark wet paving with reflections, a worn pale kerb and a grass strip beside the bed; the scene has a blank pale road, a clean block kerb and a patchwork gutter, with no grass. *Does not count: the wet road. The kerb and grass strip still count.*
 3. The house's left end is wrong. The photograph has a slim, pale curved roof edge close to a white and grey glazed front; the scene has a wide dark overhang sweeping far out to the left and heavy blue timbers. The roof also carries large blue patches where the photograph has thin even bands.
+
+## A47963
+
+**Diamond pavilion · Exit side** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 46 | 51 |
+
+**release 8, first look: 3 of 4 off**
+
+1. Large beige beams and boxes hang in the sky at upper right and pass behind the dome. The photograph has only open sky there, so this looks like a roof floating without support.
+2. The left side is a different place. The photograph has a patterned building with a deep cornice and balustrade, a dark timber gateway with flags, and rows of folding chairs on a terrace; the scene has a plain building with two square blocks and bare ground.
+3. The kiosk's materials and light are off. The photograph has pale dome panels in bright sun with soft muted gable undersides and one string of discs per post; the scene has blue-grey glass, saturated orange undersides and doubled strings of discs in flat grey light.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
+2. Windows and door: pale, luminous panes and things behind the grille. The scene has black boards between grey gradients, with open gaps to the sky at the edges.
+3. Honeycomb points: thin, grey-gold, see-through glass. The scene has opaque orange boards in thick wooden frames.
+4. Columns: tall oval grooved medallions that touch like a chain. The scene has round buttons set apart, cut off by the base.
+5. Middle distance: a tall lamp mast and a small shingled kiosk are missing, and the corner of the Louvre pavilion has another ground floor.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Crystal roof | fail | fail | Bars like wood trim, smeared shadows on the panes |
+| Patterned points and medallions | fail | fail | Opaque orange honeycomb |
+| Doors and twisted columns | fail | fail | Discs like buttons, a near-black window |
+| Pavilion at left | fail | fail | The gate frames and the terrace are missing |
+| Louvre terrace beyond | fail | fail | Another ground floor |
+| Ground and shade | fail | fail | Smeared sideways in long streaks |
+| Points, a few steps away | fail |  | Sky shows through a slit in the wall |
+| Doors, a few steps away | fail |  | You can see through the building beside the column |
+| Left pavilion, a few steps away | fail |  | Bricks look printed, windows are black sheets |
+
+**south esplanade 9e9b609a, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 2.5 · beauty 2.5
+
+1. A dotted and striped pattern covers the shaded surfaces. Release 11 cured it, but this branch was built before that.
+2. The discs of the relief are thick and separate, as if glued on.
+3. The iron gateway, the flag and the folding chairs at the left are missing.
+4. A slit of sky shows beside the door frame and above the door.
+
+**release 12, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The relief wall is a set of separate, evenly rounded discs on foil. The photograph packs them edge to edge, overlapping, with crisp edges.
+2. The column ornaments are round spirals that stand apart. The photograph has tall ovals of closed rings, stacked tightly against the shaft.
+3. The iron gateway with pierced panels and pennants, the terrace and the folding chairs are missing at the left.
+4. The honeycomb glass has lost too much of its amber, and its mesh is too thick.
+5. Striped shadow noise lies on the blind, and sky shows beside and above the door.
+
+**south esplanade a6d53305, round 2 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The columns are broken: a thin split shaft with a pale slit, hollow under the head, and discs cut by the wall at the base. The old shaft was solid, round and wide, as in the plate.
+2. The tip of a flag floats loose from its pole when seen from the side.
+3. Platform, sills and door surround are smooth and of one tone, without joints or wear.
+4. The plaques in the points are dark slabs; in the plate they are pale and nearly match the wall. The spirals on the columns should be upright oval rings.
+5. The left lower panels of the roof go slate-dark, and the fittings at its peak are missing.
+6. Blinds and plinth show moving stripes, and the brick front of the pavilion at the left reads as a flat print. The tall mast and the tiled stall roof before the Louvre are missing.
+
+**Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
 ## A45494
 

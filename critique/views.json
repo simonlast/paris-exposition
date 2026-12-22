@@ -4994,6 +4994,30 @@
      "Striped shadow noise lies on the blind, and sky shows beside and above the door."
     ],
     "holds": "The gables are clear glass again and the blind, the notice, the SORTIE sign and the chairs are there. It won for accuracy and beauty against release 11, by the stricter rules, and does not pass yet."
+   },
+   {
+    "release": "south esplanade a6d53305",
+    "by": "round 2 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The columns are broken: a thin split shaft with a pale slit, hollow under the head, and discs cut by the wall at the base. The old shaft was solid, round and wide, as in the plate.",
+     "The tip of a flag floats loose from its pole when seen from the side.",
+     "Platform, sills and door surround are smooth and of one tone, without joints or wear.",
+     "The plaques in the points are dark slabs; in the plate they are pale and nearly match the wall. The spirals on the columns should be upright oval rings.",
+     "The left lower panels of the roof go slate-dark, and the fittings at its peak are missing.",
+     "Blinds and plinth show moving stripes, and the brick front of the pavilion at the left reads as a flat print. The tall mast and the tiled stall roof before the Louvre are missing."
+    ],
+    "holds": "The iron gateways, flags, platform and chairs fill the left third, and the relief is packed as in the plate. The new version was closer in 10 of 13 pictures."
    }
   ],
   "pictures": [
