@@ -13,6 +13,7 @@ import {
   featherLight,
   frame,
   parasol,
+  rambler,
   post,
   rim,
   showcase,
@@ -387,6 +388,7 @@ function pergola(w: number, seed: number) {
   for (const [i, x] of posts.entries()) {
     box(x, sill, 0.05, 0.18, tall + 0.12, 0.12, white)
     creeper(x, sill, 0.12, 0.44, tall + 0.2, seed * 7 + i)
+    rambler(x, sill - 0.05, 0.16, tall + 0.35, seed * 7 + i)
     creeper(x - 0.05, sill + tall * 0.35, 0.16, 0.5, tall * 0.68, seed * 7 + i + 90)
     creeper(x + 0.03, sill, 0.14, 0.38, tall * 0.7, seed * 7 + i + 50)
     box(x, 7.36, 0.6, 0.14, 0.15, 1.24, white)
@@ -395,9 +397,10 @@ function pergola(w: number, seed: number) {
   for (let i = 0; i <= 10; i++) box(reach * (i / 10 - 0.5), 7.52, 0.62, 0.095, 0.14, 1.32, white)
   box(0, 7.4, 1.0, reach, 0.12, 0.1, white)
   box(0, 7.5, 1.27, reach + 0.12, 0.2, 0.09, white)
-  windowRow(0, 5.32, 0.24, w, 0.2, seed + 400)
+  windowRow(0, 5.32, 0.24, w, 0.26, seed + 400, 0.4)
   // A few shoots have found their way on top.
-  for (const x of [posts[1], posts[2] + 0.2]) windowRow(x, 7.64, 0.9, 0.5, 0.24, seed + 420 + x)
+  for (const x of [posts[0] + 0.1, posts[1], posts[2] - 0.7, posts[2] + 0.2, posts[3]])
+    windowRow(x, 7.6, 1.1, 0.55, 0.26, seed + 420 + x, 0.2)
 }
 
 function upper() {
@@ -597,8 +600,11 @@ export function maitrise() {
     })
     // The terraces at the angled ends.
     group(7.075, 0, s * 7.075, -90 + s * 45, () => {
-      parasol(-s * 1.55, 5.62, -1.05, 1.55, 1.42)
-      if (s > 0) parasol(0.9, 5.62, -1.35, 1.2, 1.4)
+      // Only the southern one has parasols. The northern is bare in A45532S.
+      if (s > 0) {
+        parasol(-1.55, 5.62, -1.05, 1.55, 1.42)
+        parasol(0.9, 5.62, -1.35, 1.2, 1.4)
+      }
       table(-s * 0.1, 5.62, -0.9)
     })
     pilaster(-9.3, s * 3.5, 90 - s * 16)

@@ -1,3 +1,4 @@
+import { fountain } from '../south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the
 // kerb line of the bridge.
@@ -364,12 +365,13 @@ export function roadway(x: number, z: number) {
     ],
     4.7,
   )
+  const fork = Math.min(middle, sweep(middle, east, 4), sweep(middle, west, 4))
+  // The pavement before the glass fountain is round, not pointed.
+  const round = fountain.kerb - Math.hypot(x - fountain.x, z - fountain.z)
   return Math.min(
     z < 200 ? sweep(avenue, quay, 6) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
-    middle,
-    sweep(middle, east, 4),
-    sweep(middle, west, 4),
+    Math.max(fork, round),
   )
 }
 // Stone setts on the apron of the Cour des Métiers (A45561S). The crossing
@@ -428,7 +430,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   float own=fract(sin(dot(stone,vec2(39.35,11.13)))*753.55);
   float chosen=smoothstep(-.06,.06,share-fract(sin(dot(stone,vec2(12.99,78.23)))*437.58));
   float worn=mix(chosen,share,smoothstep(.05,.16,px));
-  float tone=mix(.36,.64,worn)*mix(.88+.24*own,1.,smoothstep(.05,.16,px));
+  float tone=mix(.42,.6,worn)*mix(.92+.16*own,1.,smoothstep(.05,.16,px));
   vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
   for(int i=0;i<${relaid.length};i++){
     vec2 inside=min(p-square[i].xy,square[i].zw-p)+.12*(fine.b-.5);

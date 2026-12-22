@@ -1,4 +1,5 @@
 import { Shape } from 'three'
+import { rise } from './countryside.ts'
 import { settle } from './frame.ts'
 import { Finish, Mass } from './mass.ts'
 
@@ -260,6 +261,62 @@ export function rightBank(m: Mass) {
   })
 }
 
+// Montmartre climbs behind the last surveyed street: rows of houses along the
+// slope, and the garden below the church left open. Where each house stands is
+// inferred. The hill itself follows the measured heights.
+function montmartre(m: Mass) {
+  const church = locate(48.8867, 2.3431)
+  const top = Math.hypot(church.x, church.z),
+    ahead = Math.atan2(church.x, -church.z)
+  let seed = 1919
+  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let r = 3195; r < 3700; r += 24 + 7 * roll()) {
+    let a = 0.38 + 0.01 * roll()
+    while (a < 0.79) {
+      const wide = 13 + 15 * roll() ** 2,
+        high = 12 + 11 * roll(),
+        deep = 11 + 4 * roll()
+      // Neighbours share their walls until a lane or a yard comes between them.
+      a += wide / 2 / r
+      const x = r * Math.sin(a),
+        z = -r * Math.cos(a),
+        y = rise(x, z),
+        aside = Math.abs(a - ahead) * r
+      a += (wide / 2 + (roll() < 0.22 ? 5 + 9 * roll() : 0)) / r
+      if (y < 2 || (aside < (r < top - 40 ? 38 : 48) && r < top + 60)) continue
+      const tone = [0xd8ccb4, 0xcabfa8, 0xe2d8c3, 0xb3a68e, 0xc3b69d][Math.floor(5 * roll())]
+      // Fronts look down the slope.
+      m.at(x, y - 9, z, (a * 180) / Math.PI + 180 + 10 * (roll() - 0.5), () => {
+        m.box(0, 0, 0, wide, high + 9, deep, tone, Finish.facade)
+        m.roof(0, high + 9, 0, wide, 2.6 + 1.6 * roll(), deep, 1, roll() < 0.12 ? 0x7d5a48 : 0x747b82)
+      })
+    }
+  }
+  // Trees of the garden, thick along its sides and thin before the steps.
+  for (let i = 0; i < 110; i++) {
+    const r = 3205 + 120 * roll(),
+      side = roll() < 0.5 ? -1 : 1,
+      a = ahead + (side * (37 - 30 * roll() ** 2.2)) / r,
+      x = r * Math.sin(a),
+      z = -r * Math.cos(a),
+      s = 3 + 2.6 * roll()
+    m.at(x, rise(x, z), z, 0, () =>
+      m.turned(
+        0,
+        0,
+        [
+          [s * 0.5, 0],
+          [s, s * 0.9],
+          [s * 0.8, s * 1.8],
+          [0, s * 2.4],
+        ],
+        7,
+        [0x4c5a34, 0x5a6740, 0x43502f][i % 3],
+      ),
+    )
+  }
+}
+
 // Landmarks beyond the far plane stand closer at a proportionate size. The
 // angle each one fills from the grounds is unchanged.
 export function horizon(m: Mass) {
@@ -267,6 +324,7 @@ export function horizon(m: Mass) {
     const { x, z } = locate(lat, lon)
     m.at(x, base, z, turn, draw)
   }
+  montmartre(m)
   const white = 0xe9e4d8
   far(48.8867, 2.3431, 92, 185, () => {
     // Sacré-Cœur, consecrated in 1919.

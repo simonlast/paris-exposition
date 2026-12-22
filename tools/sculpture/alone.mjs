@@ -21,6 +21,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage()
 page.on('pageerror', (e) => console.error(e.message))
 page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 900)))
+await page.addInitScript(() => (globalThis.drawResting = true))
 await page.route('**/bare.html', (r) =>
   r.fulfill({ contentType: 'text/html', body: '<!doctype html><canvas></canvas>' }),
 )

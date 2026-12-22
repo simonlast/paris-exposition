@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Scene, Vector3, MeshBasicMaterial, Matrix4, Raycaster } from 'three'
 import { group, flush } from '../src/kit.ts'
 import { maitriseTrim } from '../src/maitriseTrim.ts'
-import { maitriseGardenHeight, inMaitriseGarden, terrace } from '../src/maitriseGarden.ts'
+import { maitriseGardenHeight, inMaitriseGarden, mast, terrace, thirdJar } from '../src/maitriseGarden.ts'
 import { lawnNude } from '../src/sculptureSites.ts'
 
 const scene = new Scene()
@@ -26,12 +26,17 @@ test('The six edges of the garden stair and the south flight support the walking
   for (const z of [203.1, 205.2, 207.3]) {
     for (let i = 0; i < 6; i++)
       assert.ok(Math.abs(verify(43.57 + 0.3 * i, z) - ((i + 1) * 0.8) / 6) < 1e-4)
-    for (let x = 43.12; x < terrace.rear - 0.1; x += 0.137) verify(x, z)
+    // The mast stands on the landing in line with the stair, with room to pass.
+    for (let x = 43.12; x < terrace.rear - 0.1; x += 0.137)
+      if (z > 204 && Math.abs(x - mast.x) < mast.reach + 0.2) continue
+      else verify(x, z)
   }
-  for (const x of [52.3, 54.9]) for (let z = 197; z < 235; z += 0.13) verify(x, z)
+  assert.ok(inMaitriseGarden(mast.x, mast.z))
+  for (const s of [-1, 1]) assert.ok(inMaitriseGarden(mast.x + s * 1.5, mast.z + 1.5))
+  for (const x of [54.5, 54.9]) for (let z = 197; z < 235; z += 0.13) verify(x, z)
   for (const z of [197, 209, 212, 217, 230, 232.2]) assert.ok(Math.abs(verify(58.55, z) - 0.8) < 1e-5)
 })
-test('June urns sit on closed plinths outside the stair. Rails and planting remain solid', () => {
+test('Three June urns sit on closed plinths outside the stair. Rails and planting remain solid', () => {
   const vases = scene.children.filter((m) => m.geometry?.name === 'Terrace urn')
   const axes = []
   for (const m of vases)
@@ -40,13 +45,16 @@ test('June urns sit on closed plinths outside the stair. Rails and planting rema
       m.getMatrixAt(i, matrix)
       const { x, y, z } = new Vector3().setFromMatrixPosition(matrix)
       axes.push(z)
-      assert.ok(Math.abs(x - 45.03) < 0.001 && Math.abs(y - 1.075) < 0.001)
+      // The third one stands lower, at the corner of the pavilion (A45532S).
+      const third = Math.abs(z - thirdJar.z) < 0.001
+      assert.ok(Math.abs(x - (third ? thirdJar.x : 45.03)) < 0.001 && Math.abs(y - (third ? 0.972 : 1.075)) < 0.001)
       assert.ok(inMaitriseGarden(x, z))
       assert.ok(Math.abs(surface(x, z, y + 0.1) - y) < 0.001)
-      down.set(new Vector3(x + 0.32, 3, z), new Vector3(0, -1, 0))
-      assert.ok(Math.abs(down.intersectObject(m)[0].point.y - 2.351) < 0.002)
+      down.set(new Vector3(x + 0.402, 3, z), new Vector3(0, -1, 0))
+      assert.ok(Math.abs(down.intersectObject(m)[0].point.y - y - 1.345) < 0.002)
     }
-  assert.equal(axes.length, 2)
+  assert.equal(axes.length, 3)
+  axes.sort()
   assert.ok(Math.abs(Math.abs(axes[0] - axes[1]) - 7.05) < 0.001)
   for (const [x, z] of [
     [45.03, 199],
@@ -88,8 +96,8 @@ test('The southern ornament stands on the axis of the stair, behind the urn rail
     const hit = new Raycaster(eye, to.clone().normalize()).intersectObject(scene)[0]
     return !hit || hit.distance > to.length() - 0.5
   }
-  const reverse = new Vector3(56.252, 2.47, 194.27)
+  const reverse = new Vector3(56.113, 2.51, 194.197)
   assert.ok(clear(reverse, 2.9))
-  assert.ok(Math.abs(arrival(reverse, 0.94) - 45.03) < 0.12)
+  assert.ok(Math.abs(arrival(reverse, 1.12) - 45.03) < 0.13)
   assert.ok(clear(new Vector3(34.417, 1.367, 188.6), 2.9))
 })

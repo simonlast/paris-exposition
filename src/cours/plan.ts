@@ -1,8 +1,8 @@
 import sitePlan from '../places.json' with { type: 'json' }
 import { africaHit } from '../albert/africaPlan.ts'
+import { maghrebHeight, maghrebHit } from '../albert/maghrebPlan.ts'
 import { asieHit } from '../albert/asiePlan.ts'
 import { colonialHit } from '../albert/colonialPlan.ts'
-import { maghrebHit } from '../albert/maghrebPlan.ts'
 import { hall as horticulture, hallHit } from '../albert/hallPlan.ts'
 import type { Place } from '../model.ts'
 import { outerHit, outerPlots } from '../outer/plan.ts'
@@ -252,6 +252,13 @@ function polish(x: number, z: number) {
   const [u, v] = local(x, z, ...at('66'))
   return [v / size.poland, -(u + polishFront) / size.poland]
 }
+// Where Kuna's Rhythm stands: the middle of her block in poland.ts, and its top.
+export const rhythm = (() => {
+  const [cx, cz] = at('66')
+  const u = -polishPlan.statue * size.poland - polishFront,
+    v = 0.61 * size.poland
+  return { x: cx + u * cos - v * sin, y: 0.9 * size.poland, z: cz + u * sin + v * cos }
+})()
 // The Dutch front looks back at Poland, z = 0 at its front wall.
 function dutch(x: number, z: number) {
   const [u, v] = local(x, z, ...at('67'))
@@ -268,6 +275,7 @@ export function coursHeight(x: number, z: number) {
     return 0.13 * Math.min(1, (-159.05 - z) / 0.3, (-31.32 - x) / 0.3)
   // Its booking hall lies level with the porch.
   if (x > -36.8 && x < -31.9 && z > -190.2 && z <= -164.7) return 0.13
+  if (x < -520 && x > -600 && z > -80 && z < 0) return maghrebHeight(x, z)
   if (x > 213.5 && x < 252 && z > -124 && z < -110) {
     const [u, v] = dutch(x, z)
     return hollandHeight(u, v)

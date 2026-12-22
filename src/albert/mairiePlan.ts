@@ -2,16 +2,17 @@ import type { P } from '../outer/alsace.ts'
 
 // The town hall of the French village by Hector Guimard, in its own frame: metres from the
 // middle of its front, x to the right of someone facing it from the street, z out to the
-// street. The plan has its dimensions written on it (11.30 by 12.00 m). Heights were solved
+// street. The plan has its dimensions written on it (11.30 by 12.00 m). A47996S and
+// A47106S, solved with the Maison de Tous beside it, need 0.75 m more depth outside. Heights were solved
 // from two views of the front and one of the back, good to about 0.15 m.
 export const half = 5.65
-export const back = -12
+export const back = -12.75
 // Floor of the entry two steps above the road, and the hall twelve steps higher.
 export const entry = 0.36
 export const riser = 0.196
 export const hall = entry + 12 * riser
 export const eave = { y: 6.9, out: 0.45 }
-export const ridge = { y: 13.05, z: -6 }
+export const ridge = { y: 13.05, z: back / 2 }
 // The middle of the front swells out on a circle.
 const swell = { r: 3.4, z: -2.45, half: 2.357 }
 export const bow = (x: number) =>

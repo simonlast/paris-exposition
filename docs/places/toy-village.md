@@ -35,13 +35,13 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 
 ## Inferred
 
-- The east half of the café repeats the west. The word La, the rooms behind, the bar and the seats are inferred: both plates show the hall in shadow.
+- The east half of the café repeats the west. The word La is inferred. Both plates show the hall in shadow, so it is empty and the rooms behind are shut.
 
-- The toys on the front shelves. The plates show dolls, small figures and boxes, too small to copy one by one.
+- Which goods stand where on the front shelves. A47188S shows small dressed figures and a few boxes; the other shops repeat those two kinds and nothing else.
 - Three of the oval paintings are soft, because the plates show them at 40 to 90 pixels. The other shops repeat the five that can be seen.
 - The back of the ring, the west end of the oval and the roof of the south round stand.
 
 ## Open
 
 - The street before the café slopes down about 0.15 m in the plates. Ours is level, so its step is lower.
-- From the critic, still true: the glass hardly reflects, the front toys repeat from shop to shop, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.
+- From the critic, still true: the glass hardly reflects, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.
