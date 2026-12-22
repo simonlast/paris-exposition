@@ -20519,5 +20519,70 @@
    }
   ],
   "pictures": []
+ },
+ "A48001S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "A brown bench stands across the blue jar and its pier in the lower left; the photograph has nothing in front of them. Move it out of this view",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "A brown bench stands across the blue jar and its pier in the lower left; the photograph has nothing in front of them. Move it out of this view",
+     "Two tall airy trees screen the wing at the right in the photograph; ours is one short, dense tree standing further right, with the wing exposed and an orange bench",
+     "The gable, crest scrolls and finials are pitted blobs; the photograph has fine shallow relief, crisp scrolls and slender knobbly jars",
+     "The gravel is streaked with white like rippled water",
+     "The canopy has a few zigzag folds with wall showing above the brackets; the photograph has many tight scalloped courses down to carved brackets",
+     "The elephants carry dark vertical streaks, the vase painted smears, and its pedestal is too wide",
+     "The jar is green and blotchy; the photograph's is near-black blue with a crusted, chipped edge"
+    ],
+    "holds": "Jar, flower bed, gable, canopy and wing stand in the right order, with warm light from the right side",
+    "close": [
+     {
+      "name": "01 blue jar on its pier",
+      "real": false,
+      "true": false,
+      "worst": "bench across the jar"
+     },
+     {
+      "name": "02 flower bed",
+      "real": false,
+      "true": false,
+      "worst": "marble streaks on elephants"
+     },
+     {
+      "name": "03 gable and roof",
+      "real": false,
+      "true": false,
+      "worst": "blobs with black holes"
+     },
+     {
+      "name": "04 belt, window and canopy",
+      "real": false,
+      "true": false,
+      "worst": "zigzag folds"
+     },
+     {
+      "name": "05 poplar before the wing",
+      "real": false,
+      "true": false,
+      "worst": "short dense tree"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

@@ -965,6 +965,37 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3.5 · light 3 · be
 
 **Next:** The creeper on the balcony is a hedge of straight sticks and floating square chips; the photograph has open bays with a sparse, tangled vine and two large jars behind it
 
+## A48001S
+
+**Blue jar and Colonial Art** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A48001S.webp" width="300" alt="Photograph A48001S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. A brown bench stands across the blue jar and its pier in the lower left; the photograph has nothing in front of them. Move it out of this view
+2. Two tall airy trees screen the wing at the right in the photograph; ours is one short, dense tree standing further right, with the wing exposed and an orange bench
+3. The gable, crest scrolls and finials are pitted blobs; the photograph has fine shallow relief, crisp scrolls and slender knobbly jars
+4. The gravel is streaked with white like rippled water
+5. The canopy has a few zigzag folds with wall showing above the brackets; the photograph has many tight scalloped courses down to carved brackets
+6. The elephants carry dark vertical streaks, the vase painted smears, and its pedestal is too wide
+7. The jar is green and blotchy; the photograph's is near-black blue with a crusted, chipped edge
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 blue jar on its pier | fail | fail | bench across the jar |
+| 02 flower bed | fail | fail | marble streaks on elephants |
+| 03 gable and roof | fail | fail | blobs with black holes |
+| 04 belt, window and canopy | fail | fail | zigzag folds |
+| 05 poplar before the wing | fail | fail | short dense tree |
+
+**Next:** A brown bench stands across the blue jar and its pier in the lower left; the photograph has nothing in front of them. Move it out of this view
+
 ## A48006S
 
 **Algeria** · matters 3 of 5
