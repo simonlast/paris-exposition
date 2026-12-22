@@ -35,10 +35,19 @@ import enamelURL from './enamel.bin?url'
 import enamelPrintsURL from './enamel.webp?url'
 import kissURL from './kiss.bin?url'
 import kissPrintsURL from './kiss.webp?url'
+import hebrardURL from './hebrard.bin?url'
+import hebrardPrintsURL from './hebrard.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
-import { enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
+import {
+  enamelFinishes,
+  hebrardFinishes,
+  kissFinishes,
+  loadStock,
+  maxFinishes,
+  weilFinishes,
+} from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -99,7 +108,7 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
-    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss', ReturnType<typeof loadStock>>
+    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'hebrard', ReturnType<typeof loadStock>>
   > = {},
 ) {
   const loader = new Pictures()
@@ -160,6 +169,7 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
+    hebrard,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -196,6 +206,7 @@ export async function streetMaterials(
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
+    displays.hebrard ?? loadStock(loader, hebrardURL, hebrardPrintsURL, 'Hébrard', hebrardFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -593,6 +604,7 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
+    hebrard,
     linaSky,
     fanSky,
     deckSky,

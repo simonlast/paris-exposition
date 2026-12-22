@@ -192,6 +192,19 @@
   ],
   "licence": "Non-commercial · Cnum"
  },
+ "CNAM-V-31": {
+  "type": "plate",
+  "title": "Vase, cuivre incrusté d'argent. Corbeille aux raisins, argent",
+  "maker": "Jean Serrière, edited by Hébrard; photograph by R. Gautier",
+  "date": "1925",
+  "archive": "Cnum, Conservatoire national des arts et métiers",
+  "link": "https://cnum.cnam.fr/pgi/fpage.php?4XAE94.5/111/100/310/29/285#ill-32",
+  "licence": "Link only",
+  "shows": "Hébrard, shop 1. The copper vase and the silver basket in the window, from the report of 1925, volume V.",
+  "supports": [
+   "61"
+  ]
+ },
  "CNAM-XI-10": {
   "supports": [
    "61"
@@ -424,6 +437,22 @@
    "54"
   ],
   "licence": "Link only"
+ },
+ "MET-196491": {
+  "type": "photograph",
+  "title": "The Apple Pickers",
+  "maker": "Edgar Degas, cast by A. A. Hébrard, 1920",
+  "date": "1920",
+  "archive": "The Metropolitan Museum of Art",
+  "link": "https://www.metmuseum.org/art/collection/search/196491",
+  "licence": "CC0 1.0",
+  "shows": "Hébrard, shop 1. The bronze relief on the back wall. That it stood there is inferred.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/hebrard.webp"
+  ]
  },
  "NYPL-Delaunay-1925": {
   "type": "plate",

@@ -4,6 +4,7 @@ import { Texture } from 'three'
 import {
   decodeStock,
   enamelFinishes,
+  hebrardFinishes,
   kissFinishes,
   maxFinishes,
   stockMaterials,
@@ -24,6 +25,7 @@ export const weilStock = read('weil.bin', 'Weil', weilFinishes)
 export const enamelStock = read('enamel.bin', 'Émaillés', enamelFinishes)
 export const maxStock = read('max.bin', 'MAX', maxFinishes)
 export const kissStock = read('kiss.bin', 'Paul Kiss', kissFinishes)
+export const hebrardStock = read('hebrard.bin', 'Hébrard', hebrardFinishes)
 // Every display, for the tests and tools that build the street in Node.
 export const displays = {
   simultane: Promise.resolve(simultaneStock),
@@ -31,4 +33,5 @@ export const displays = {
   emailles: Promise.resolve(enamelStock),
   max: Promise.resolve(maxStock),
   kiss: Promise.resolve(kissStock),
+  hebrard: Promise.resolve(hebrardStock),
 }
