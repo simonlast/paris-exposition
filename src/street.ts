@@ -446,7 +446,8 @@ function block(
     if (southEast && !outer && index === 2) shift = herbstZ - z
     // Both fronts were measured in metres. Keep them full size and take
     // up the bay in the jambs.
-    const fit = twin ? 1 : width / 5.75
+    const full = twin || (eastQuay && index === 2)
+    const fit = full ? 1 : width / 5.75
     const offset = (dir * shift) / fit
     const reveal = width / 2 / fit - 2.875
     const x = side * 11.25 + dir * 2.75
@@ -505,7 +506,7 @@ function block(
       put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
       lights(2.74, 5.916, 0.691, 13)
     }
-    if (twin) at(x, deck(0, z), z, (dir * Math.PI) / 2)
+    if (full) at(x, deck(0, z), z, (dir * Math.PI) / 2)
     else place()
     // Rol 751 shows two carved pairs, then a very low band with possible
     // lettering. Leave that last band clear until there is a legible view.
@@ -518,7 +519,7 @@ function block(
         5.801 - 0.97 * fall + ((cut?.[0] ?? 0) / panel.parameters.heightSegments - 0.5) * castSize.y
       // The lower edge of the support stays level. Its arc falls
       // with the row. The double western bay has a different support.
-      const reach = (twin ? width / 2 : 2.875) - 0.025
+      const reach = (full ? width / 2 : 2.875) - 0.025
       const backing =
         side < 0 && sign > 0 && pair === 0
           ? undefined
@@ -721,7 +722,12 @@ function block(
       if (delza) workshop(put, m).endShop(true)
       else endShop(false)
     } else {
-      if (side > 0 && z === -galleryAt(-1, 1).edges[1]) return weil(put, m, cube, plane)
+      if (side > 0 && z === -galleryAt(-1, 1).edges[1]) {
+        // The front was measured in metres. Its sign clears the lower impost
+        // of this passage, so only the wall around it follows the lintel.
+        at(side * 11.25, y, z, Math.PI)
+        return weil(put, m, cube, plane)
+      }
       if (side < 0 && z === -galleryAt(-1, -1).edges[1]) return jungmann(put, m, cube, plane)
       room(2.95, 4.18, 0x372d22)
       if (side > 0 && detail) return tetard(put, m, cube, plane)

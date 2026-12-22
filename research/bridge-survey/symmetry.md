@@ -32,6 +32,9 @@ Plan V puts this street front at 23, opposite Becker. The short bay there had no
 - The farther river shade in A45530 now fits with a 1.63 m reach, close to Lina’s, in place of 1.85 m.
 - In EALP 0 221 the camera distance follows from the space between DELZA and Tétard. The narrower passage makes the Tétard door recess 56 cm in place of 65.
 
+- 753 was solved again from the pylon, lamps, crests and the rebuilt D.I.M. frame. RMS falls from 2.1% to 1.0% of the picture height.
+- Fers émaillés and Weil keep their measured size. Florina shares a pair and is 11% narrower than before. Check it against a photograph.
+
 ## Checks
 
 `tests/model.test.mjs` holds the mirror, the 10.4 m interval and the Rol stations. `tests/galleryRoof.mjs` holds the crests, joints and passages.

@@ -1,4 +1,5 @@
 import { bedStone } from './pomoneSeats.ts'
+import { ledge } from './gardens.ts'
 import { diningField } from './diningField.ts'
 import { skyRadiance } from './renderer/sky.ts'
 import { outwardGLSL } from './renderer/outward.ts'
@@ -6,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { pomoneNames } from './pomoneNames.ts'
 import lights from './pomonePanels.json' with { type: 'json' }
 import * as T from 'three'
-import { closeCity } from './kit.ts'
+import { within, closeCity } from './kit.ts'
 import { places, pomoneFront, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import type { Finishes } from './streetMaterials.ts'
@@ -203,6 +204,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   hall.position.set(site.x, 0, site.z)
   hall.rotation.y = -135 * rad
   hall.name = 'Pomone'
+  hall.updateMatrix()
   const cube = new T.BoxGeometry()
   const tileShape = new T.BoxGeometry()
   // A47152S and A45587S show longer principal faces, shorter corner cuts.
@@ -2102,39 +2104,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     }
   }
-  // Both plates resolve an uneven border, mainly in silhouette.
-  // Use the denser tile of the shared foliage atlas on crossing sprays.
-  function hedge(y: number, z: number, w: number, roof = false) {
-    const count = Math.ceil(w / 0.215)
-    for (let i = 0; i < count; i++) {
-      const t = i * 2.399 + y + z
-      const x = ((i + 0.5) / count - 0.5) * w,
-        wave = Math.cos(x * 2.335),
-        // A45587S/88S and A47152S/53S show a high, closely trimmed roof
-        // border. Keep the wider variation of the lower beds and salons.
-        h = roof
-          ? 0.64 + 0.0207 * Math.cos(t * 2) + 0.0213 * Math.sin(t * 0.26) - 0.0117 * wave
-          : 0.46 + 0.069 * Math.cos(t * 2) + 0.071 * Math.sin(t * 0.26) + 0.081 * wave
-      for (const side of both) {
-        const tone = 0.46 + 0.08 * Math.sin(t * 5)
-        const color = new T.Color().setRGB(tone, tone + 0.047, tone - 0.023).getHex()
-        place(
-          frond,
-          leaf,
-          x,
-          y + h * 0.45,
-          z + 0.137 * side,
-          0.71,
-          h * 1.45,
-          1,
-          color,
-          side * 1.51 + t * 2,
-          0.43 * Math.sin(t),
-          0.38 * Math.cos(t),
-        )
-      }
-    }
-  }
+  // Both plates resolve an uneven border with small warm flowers, breaking
+  // over the cornice in places. A45587S/88S and A47152S/53S show the roof
+  // border higher than those of the salons.
+  const hedge = (y: number, z: number, w: number, roof = false) =>
+    within(new T.Matrix4().multiplyMatrices(hall.matrix, local), () =>
+      ledge(0, y, z, w, { depth: 0.38, rise: roof ? 0.66 : 0.54, drop: roof ? 0.3 : 0.22, flowers: 'salmon', bloom: 0.3 }),
+    )
   // A45587S/88S show the right jamb at x154 and an upright at x89.
   // A47096S confirms the shorter title and common head above them.
   // Roux-Spitz fig. 26 gives one four-part opening in the dining room.
