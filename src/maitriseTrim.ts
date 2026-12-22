@@ -4,6 +4,7 @@ import { ExtrudeGeometry, Shape, Vector2, BufferGeometry, Float32BufferAttribute
 import { box, beam, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
 import { frontPlot, terrace, gardenEnds, terraceEdge } from './maitriseGarden.ts'
+import { walk } from './galerie/layout.ts'
 
 const stone = 0xcdc3af,
   coping = 0xe3dbc8,
@@ -18,8 +19,8 @@ function landing() {
     [head, north],
     [rear, north],
     [rear, terrace.aisleEnd],
-    [gardenEnds[1].right, terrace.aisleEnd],
-    [gardenEnds[1].right, south],
+    [gardenEnds[0].right, terrace.aisleEnd],
+    [gardenEnds[0].right, south],
     [terraceEdge(south), south],
     [50.9, 233.04],
     [50.9, 231.04],
@@ -111,7 +112,7 @@ function vase() {
   )
 }
 function terraceWorks() {
-  relief('maitrise-terrace', landing, head, 0, north, 1, 1, 1, stone)
+  relief('flag-maitrise-terrace', landing, head, 0, north, 1, 1, 1, 0xf0e8d6)
   flight(head, axis, half * 2, 0)
   for (const e of gardenEnds) {
     flight((e.left + e.right) / 2, e.z, e.right - e.left, -e.sign * 90)
@@ -120,6 +121,8 @@ function terraceWorks() {
     const end = e.sign > 0 ? terrace.aisleEnd : e.z
     rails((rear + e.right) / 2, end - e.sign * 0.087, rear - e.right, 0)
   }
+  // Rail from the garden's corner to the start of the walk.
+  rails((head + walk.west) / 2, north + 0.087, walk.west - head, 0)
   for (const s of both) {
     const x = 45.03,
       z = axis + s * urn

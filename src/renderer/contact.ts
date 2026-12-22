@@ -199,7 +199,9 @@ export function contactPass() {
      vec3 side=.25*(squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb)+squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb)
       +squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb)+squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb));
      vec3 c=squeeze(source);
-     source=expand(clamp(c+crisp*(c-side),vec3(0.),vec3(.975)));
+     // Paintings, letters and carving take more than grass, which would sparkle.
+     float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
+     source=expand(clamp(c+crisp*fine*(c-side),vec3(0.),vec3(.975)));
     }
     vec3 rgb=source;
     if(strength>0.){

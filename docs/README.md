@@ -48,6 +48,7 @@ A request goes to the owner of that craft, place or shared job. A new thread sta
 | Trees | Trees and all living plants |
 | Ground | Roads, kerbs, paving, lawns |
 | River | The Seine, the city, the sky and the view from above |
+| Outline | The edge of the fair, its gates and fences |
 | South esplanade, Cours-la-Reine, Italy and outer pavilions | Their buildings and layout |
 | Interface | Everything on screen that is not the scene |
 | Loading | Load time and how shapes and pictures are built |
@@ -85,6 +86,8 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | Page | Covers |
 |---|---|
 | [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
+| [Outline, gates and fences](places/outline.md) | The edge of the fair, every entrance, the fence round the esplanade |
+| [Toy village](places/toy-village.md) | The Village du jouet on the west side of the esplanade |
 | [Rooms and doors](places/interiors.md) | Public rooms we have photographs of, and which can be entered |
 | [Ground](places/ground.md) | Roads, kerbs, lawns, paving |
 | [Bridge](places/bridge.md) | The two rows of shops |

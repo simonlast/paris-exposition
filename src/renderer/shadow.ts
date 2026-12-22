@@ -27,7 +27,9 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
     if (!(mesh instanceof T.Mesh) || !mesh.castShadow) return
     const m = mesh.material
     if (!(m instanceof T.MeshStandardMaterial)) return
-    const instanced = mesh instanceof T.InstancedMesh
+    // drawAlike turns some single meshes into sets of one.
+    const instanced = !!(mesh as T.InstancedMesh).isInstancedMesh
+    const { instanceColor } = mesh as T.InstancedMesh
     const side =
       m.shadowSide ??
       (m.side === T.DoubleSide ? T.DoubleSide : m.side === T.BackSide ? T.FrontSide : T.BackSide)
@@ -36,7 +38,7 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
     const key = [
       side,
       instanced,
-      instanced && !!mesh.instanceColor,
+      instanced && !!instanceColor,
       !!map,
       !!alphaTest,
       mesh.geometry.hasAttribute('normal'),
@@ -49,7 +51,7 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
       return
     }
     const representative = new T.InstancedMesh(mesh.geometry, depth, 0)
-    representative.instanceColor = mesh.instanceColor
+    representative.instanceColor = instanceColor
     group.add(representative)
   })
   return renderer.compileAsync(group, camera, scene)

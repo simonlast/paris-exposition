@@ -73,6 +73,8 @@ export async function exportScene() {
     if (!m.castShadow && !m.receiveShadow) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
+    // Cloth that lets the day through, such as the British cotton ceiling.
+    if (m.userData.sheer) return
     // Crowns come once, as the leaves that cast shadows. The coarse copy for
     // mirrors would thicken them, and close leaves are placed by the shader.
     const key = mat.customProgramCacheKey()
@@ -101,7 +103,7 @@ export async function exportScene() {
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null
-    const albedo = mat.userData.albedo ?? painted[mat.customProgramCacheKey()]
+    const albedo = mat.userData.albedo ?? painted[mat.name] ?? painted[mat.customProgramCacheKey()]
     const paper = mean(mat.map)
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count
