@@ -1,6 +1,6 @@
 // What kind of work a frame waits for. Repeats the same view while one kind of
 // work is taken away, in turn, so that a drifting machine affects all alike.
-// node tools/frameCost.mjs [--gpu] [--views=delza,garden] [--parts]
+// node tools/frameCost.mjs [--gpu] [--views=delza,garden] [--parts] [--kinds=whole,out of view]
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync } from 'node:fs'
@@ -52,12 +52,21 @@ function installSwitches() {
     const draw = found.multiDrawElementsInstancedWEBGL
     found.multiDrawElementsInstancedWEBGL = function (...a) {
       if (window.without === 'draws') return
-      if (window.without === 'all but one triangle a draw')
-        [a[1], a[6]] = [a[1], a[6]].map((list) =>
-          Int32Array.from(list, (n, i) => Math.min(n, i ? 1 : 3)),
-        )
-      if (window.without === 'half the triangles')
-        a[1] = Int32Array.from(a[1], (n) => 3 * Math.ceil(n / 6))
+      const least = window.without === 'all but one triangle a draw'
+      if (least || window.without === 'half the triangles') {
+        // Only what is sent. The lists of the whole fair hold millions, and copying
+        // them once a draw slowed down everything that was timed afterwards.
+        const [, counts, at, , , , copies, from, many] = a
+        a[1] = window.fewer ??= new Int32Array(1 << 20)
+        a[2] = 0
+        for (let i = 0; i < many; i++)
+          a[1][i] = least ? Math.min(3, counts[at + i]) : 3 * Math.ceil(counts[at + i] / 6)
+        if (least) {
+          a[6] = window.single ??= new Int32Array(1 << 20)
+          a[7] = 0
+          for (let i = 0; i < many; i++) a[6][i] = Math.min(1, copies[from + i])
+        }
+      }
       return draw.apply(this, a)
     }
     return found
@@ -232,7 +241,7 @@ try {
   console.log(await page.evaluate(openWalk))
   for (const { name, pose } of views.filter((v) => chosen.includes(v.name))) {
     const rows = await page.evaluate(
-      async ({ pose: [x, z, y, yaw, pitch], pixels, frames, rounds, byPart }) => {
+      async ({ pose: [x, z, y, yaw, pitch], pixels, frames, rounds, byPart, brief }) => {
         const { parts } = await import('/tools/perfScene.js')
         const gl = document.querySelector('#view').getContext('webgl2')
         const pixel = new Uint8Array(4)
@@ -309,6 +318,10 @@ try {
             kinds['only ' + part] = { only: part }
             kinds['without ' + part] = { hide: part }
           }
+        // The old way and the new take turns, in a run without the slower kinds.
+        if (brief)
+          for (const k of Object.keys(kinds))
+            if (!brief.some((part) => k.includes(part))) delete kinds[k]
         const taken = Object.fromEntries(Object.keys(kinds).map((k) => [k, []]))
         for (let r = 0; r < rounds; r++)
           for (const [k, kind] of Object.entries(kinds)) taken[k].push(run(kind))
@@ -331,8 +344,12 @@ try {
         pose,
         pixels: gpu ? 2400000 : 200000,
         frames: gpu ? 6 : 1,
-        rounds: gpu ? 5 : 1,
+        rounds: gpu ? (process.argv.some((a) => a.startsWith('--kinds=')) ? 9 : 5) : 1,
         byPart: process.argv.includes('--parts'),
+        brief: process.argv
+          .find((a) => a.startsWith('--kinds='))
+          ?.slice(8)
+          .split(','),
       },
     )
     console.log(name, await page.evaluate(() => 'shaders with each part: ' + window.pixelFound))
