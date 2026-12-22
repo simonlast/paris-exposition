@@ -33,7 +33,7 @@ for (const end = Date.now() + seconds * 1000; Date.now() < end; visitors++) {
   const ahead = random() * 2 * Math.PI
   for (let i = 0; i < 900; i++) {
     go(ahead, 1.65 * frame)
-    watch('step', 0.035)
+    watch('step', 0.05)
   }
   if (!standing(v)) note('left the ground', v)
   const top = 2 + random() ** 2 * 40
