@@ -186,6 +186,11 @@
   "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_005192544lepavillonitalien_compressed.pdf",
   "licence": "Link only",
   "shows": "The main front with its brick and stone courses, and the interiors.",
+  "files": [
+   "sculpture/italy-niche-left.bin",
+   "sculpture/italy-niche-left-normal.webp",
+   "sculpture/italy-niche-left-shade.webp"
+  ],
   "supports": [
    "83"
   ]

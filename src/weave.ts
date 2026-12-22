@@ -553,7 +553,7 @@ export class Weave {
         // The lines of a trumpet run out from its throat, fold by fold.
         trumpet ? [1 - 2 * Math.abs((((lobes * a) / Math.PI + 40) % 2) - 1), 1] : [Math.sin(a), Math.cos(a)],
       )
-      if (i) this.index.push(heart, first + i - 1, first + i)
+      if (i) this.index.push(heart, first + i, first + i - 1)
     }
   }
   // Three-sided stem through the given points.

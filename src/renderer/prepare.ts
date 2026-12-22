@@ -81,6 +81,22 @@ export async function prepareSurfaces(
   }
 }
 
+// Something that joins the scene later. `target` is of the kind it will be drawn to.
+export async function prepareLate(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  camera: T.Camera,
+  target: T.WebGLRenderTarget,
+  object: T.Object3D,
+) {
+  const bound = renderer.getRenderTarget()
+  renderer.setRenderTarget(target)
+  const ready = compile(renderer, scene, camera, [object])
+  renderer.setRenderTarget(bound)
+  await ready
+  finishReady(renderer)
+}
+
 // Linking is not the end. The first uniform lookup checks the driver's log and
 // resolves locations. Finish that for every linked program before it is needed.
 type Program = T.WebGLProgram & { isReady(): boolean }

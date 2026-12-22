@@ -729,20 +729,22 @@ const olive: Habit = {
 // Pelargoniums whose leaves are broad, pale and nearly level.
 const broad = {
   shoots: 6,
-  leaves: 11,
-  leaf: 0.052,
+  pale: true,
+  lean: 1.3,
+  leaves: 16,
+  leaf: 0.045,
   height: 0.21,
-  dark: [0.15, 0.205, 0.105],
-  fresh: [0.4, 0.475, 0.285],
+  dark: [0.07, 0.088, 0.046],
+  fresh: [0.265, 0.28, 0.17],
 } as const
 const silver = {
   shoots: 7,
   leaves: 15,
   leaf: 0.043,
   height: 0.27,
-  dark: [0.1, 0.15, 0.065],
-  fresh: [0.24, 0.32, 0.14],
-  margin: [0.5, 0.54, 0.32],
+  dark: [0.06, 0.092, 0.042],
+  fresh: [0.16, 0.2, 0.095],
+  margin: [0.36, 0.37, 0.24],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
@@ -758,33 +760,33 @@ const species = {
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // Broad dark red leaves in low tufts, probably iresine. A47058S.
-  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.05, 0.016, 0.018], fresh: [0.105, 0.034, 0.03] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
+  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Many small heads over the same leaves. A47222.
   cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Green leaves with a wide cream edge (A46203S).
   edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
   edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
-  lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
+  lobelia: { grow: lobelia, fine: 1.8, near: 5.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
-  bloodleaf: { grow: bloodleaf, near: 8, coarse: 2.6, forms: 3 },
+  bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
-  feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
+  feather: { grow: feather, fine: 1.7, near: 4.5, coarse: 2.2, forms: 4 },
   // The same tufts in cream and grey-green. A47965S, A47983.
-  creamleaf: { grow: (w: Weave) => feather(w, [0.33, 0.38, 0.2], [0.78, 0.78, 0.54]), near: 6, coarse: 2.2, forms: 4 },
+  creamleaf: { grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]), near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
-  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
+  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
   yew: { grow: yew, reach: 2, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
@@ -1809,16 +1811,38 @@ export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
 )
 // Every plant grows by itself, so several workers can share them. Dealt out in
 // turn, because the levels of one plant differ most in how long they take.
-const dealt = (share: number, of: number) => nursery.filter((_, i) => i % of === share)
-export const raisePlants = (share = 0, of = 1) => dealt(share, of).map(({ kind, form, level }) => shape(kind, form, level))
-export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1) =>
-  dealt(share, of).forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
+// `fine` asks for those within arm's reach alone, or for the others.
+const dealt = (share: number, of: number, fine?: boolean) =>
+  nursery.filter(({ level }) => fine === undefined || fine === !!level.fine).filter((_, i) => i % of === share)
+export const raisePlants = (share = 0, of = 1, fine?: boolean) =>
+  dealt(share, of, fine).map(({ kind, form, level }) => shape(kind, form, level))
+export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1, fine?: boolean) =>
+  dealt(share, of, fine).forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
+
+// The plants within arm's reach are a sixth of all triangles, and the visitor
+// starts away from any. The site opens without them. The next lighter plant
+// stands in until its bed has them.
+let finePlantsLater = false
+export const openWithoutFinePlants = () => void (finePlantsLater = true)
+// Call when they have grown. `prepare` gets one, to have its shader ready.
+type Prepare = (mesh: T.Mesh) => Promise<unknown>
+let admit: ((prepare: Prepare) => Promise<void>) | undefined
+export const showFinePlants = (prepare: Prepare) => admit?.(prepare)
+// Those that no worker could grow, one at a time between frames.
+export async function finishFinePlants() {
+  for (const { kind, form, level } of nursery) {
+    if (!level.fine || shapes.has(kind + form + level.name)) continue
+    await new Promise((resolve) => setTimeout(resolve))
+    shape(kind, form, level)
+  }
+}
 
 type Plot = { matrices: Float32Array; colours: Float32Array; shades: Uint8Array }
 // Plants of one plot that a visitor can see singly. Each takes the detail its
 // own distance asks for, so that no bed changes all at once.
 class Close {
-  levels: T.InstancedMesh[]
+  // The first may still be on its way.
+  levels: (T.InstancedMesh | undefined)[]
   until: number[]
   whole: Plot
   // Its plants within the plot.
@@ -1826,7 +1850,7 @@ class Close {
   chosen: Int8Array
   last = V(Infinity, 0, 0)
   zoom = 1
-  constructor(levels: T.InstancedMesh[], until: number[], whole: Plot, own: number[]) {
+  constructor(levels: (T.InstancedMesh | undefined)[], until: number[], whole: Plot, own: number[]) {
     this.levels = levels
     this.until = until
     this.whole = whole
@@ -1834,7 +1858,22 @@ class Close {
     this.chosen = new Int8Array(own.length).fill(-1)
   }
   hide() {
-    for (const mesh of this.levels) mesh.visible = false
+    for (const mesh of this.levels) if (mesh) mesh.visible = false
+  }
+  // Take the finest plants once none stands so near that a visitor could see it
+  // change, or while the visitor moves too fast to.
+  take(mesh: T.InstancedMesh, eye: T.Vector3, zoom: number) {
+    const { matrices } = this.whole
+    const reach = (1.12 * this.until[0]) / zoom
+    const seen = this.own.some((k) => {
+      const o = 16 * k
+      return Math.hypot(matrices[o + 12] - eye.x, matrices[o + 13] - eye.y, matrices[o + 14] - eye.z) < reach
+    })
+    if (seen && eye.distanceTo(this.last) < 1) return false
+    this.levels[0] = mesh
+    this.last.setScalar(Infinity)
+    this.chosen.fill(-1)
+    return true
   }
   show(eye: T.Vector3, zoom: number) {
     // Nothing changes until the visitor has taken part of a step.
@@ -1843,12 +1882,13 @@ class Close {
       this.zoom = zoom
       this.sort(eye)
     }
-    for (const mesh of this.levels) mesh.visible = mesh.count > 0
+    for (const mesh of this.levels) if (mesh) mesh.visible = mesh.count > 0
   }
   // Its plants drawn with their full leaves.
   within(out: Plant[]) {
-    const mesh = this.levels[0],
-      shape = mesh.geometry
+    const mesh = this.levels[0]
+    if (!mesh) return
+    const shape = mesh.geometry
     const full = (mesh.geometry.getAttribute('dim') as T.BufferAttribute).array[3]
     if (!mesh.visible || !full) return
     for (let i = 0; i < this.own.length; i++) {
@@ -1868,12 +1908,14 @@ class Close {
       let level = until.findIndex((d) => distance < d)
       // Someone standing at the limit should not see a plant change its mind.
       if (was >= 0 && level > was && distance < 1.12 * until[was]) level = was
+      if (!level && !this.levels[0]) level = 1
       if (level === was) continue
       chosen[i] = level
       changed = true
     }
     if (!changed) return
     for (const [level, mesh] of this.levels.entries()) {
+      if (!mesh) continue
       const at = mesh.instanceMatrix.array as Float32Array,
         colour = mesh.instanceColor!.array as Float32Array
       const dim = mesh.geometry.getAttribute('dim') as T.BufferAttribute
@@ -1911,6 +1953,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   sown.length = 0
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)
+  const waiting: { bed: Close; ball: T.Sphere; build: () => T.InstancedMesh; mesh?: T.InstancedMesh }[] = []
+  let ready = 0
   const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; end: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
@@ -1990,7 +2034,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     const nearby = steps.slice(0, -2)
     const near = Array.from({ length: forms }, (_, f) => {
       const own = plants.map((_, i) => i).filter((i) => i % forms === f)
-      const levels = nearby.map((level) => {
+      const build = (level: Level) => {
         const mesh = field(kind, forms > 1 ? f : form, level, own.length)
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
         mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * own.length), 3)
@@ -2002,13 +2046,17 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         mesh.visible = false
         scene.add(mesh)
         return mesh
-      })
-      return new Close(
+      }
+      const late = finePlantsLater && !!nearby[0].fine && own.length > 0
+      const levels = nearby.map((level, i) => (late && !i ? undefined : build(level)))
+      const bed = new Close(
         levels,
         nearby.map((level) => level.until),
         plot,
         own,
       )
+      if (late) waiting.push({ bed, ball, build: () => build(nearby[0]) })
+      return bed
     }).filter(({ own }) => own.length)
     drawn.push({ near, sketches, ball, end: small.has(kind) ? 120 : 180 })
   }
@@ -2036,8 +2084,18 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     grassLevel,
   )
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
-  return (eye: T.Vector3, zoom = 1) => {
+  const show = (eye: T.Vector3, zoom = 1) => {
     roam(eye)
+    // Once their plants have grown: the beds round the visitor, then a few others a frame.
+    for (let i = ready - 1, others = 0; i >= 0; i--) {
+      const next = waiting[i]
+      const far = zoom * (eye.distanceTo(next.ball.center) - next.ball.radius) >= close
+      if (far && !next.mesh && ++others > 6) continue
+      next.mesh ??= next.build()
+      if (!next.bed.take(next.mesh, eye, zoom)) continue
+      waiting.splice(i, 1)
+      ready--
+    }
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
       const level = grassLevel(eye.distanceTo(center) - radius)
@@ -2064,4 +2122,10 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       within.sort(eye, plants)
     }
   }
+  admit = async (prepare) => {
+    if (!waiting.length) return
+    await prepare((waiting[0].mesh = waiting[0].build()))
+    ready = waiting.length
+  }
+  return show
 }

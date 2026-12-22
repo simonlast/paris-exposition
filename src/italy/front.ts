@@ -1,5 +1,5 @@
 import { letters, type Form, type XYZ } from '../cours/form.ts'
-import { column, hall, ledge, level, platform, steps } from './plan.ts'
+import { column, hall, ledge, level, nicheStatue, platform, steps } from './plan.ts'
 import { along, arc, cap, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { bead, egg, meander, stone, tones } from './parts.ts'
 
@@ -606,8 +606,8 @@ export function antefix(f: Mason, r: number) {
   }
   for (let i = 0; i < 4; i++) f.quad(p(i, -0.03), p(i + 1, -0.03), p(i + 1, -0.42), p(i, -0.42))
 }
-// The inscribed stone between two statue niches. The statues and the
-// flying figures wait for the carving method.
+// The inscribed stone between two statue niches. The statues are
+// casts (src/sculptureSites.ts); the flying figures wait for the carving method.
 // The two plates agree on the lettering and the Victories only when both lie
 // this far in front of the wall.
 export const panel = 0.45
@@ -657,9 +657,11 @@ function tablet(f: Mason) {
     f.quad([r, b, z], [r, b, -0.3], [r, t, -0.3], [r, t, z])
     f.quad([l, t, -0.3], [l, t, z], [r, t, z], [r, t, -0.3])
     f.quad([l, b, z], [l, b, -0.3], [r, b, -0.3], [r, b, z])
-    // Little cornice over the figure, with its scrolled shoulder block.
     f.use('marble', tones.trim)
     const m = (l + r) / 2
+    // Low square block under the statue (src/sculptureSites.ts sets the figure).
+    f.box(m, b, nicheStatue.z, 0.8, nicheStatue.foot, 0.56, 0.01)
+    // Little cornice over the figure, with its scrolled shoulder block.
     const lip: Point[] = [
       [0, 13.1],
       [0.03, 13.18],
