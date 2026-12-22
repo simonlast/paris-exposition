@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { eastApron, northApron } from '../model.ts'
+import { eastApron, farBank, northApron } from '../model.ts'
 import {
   landEast,
   landWest,
@@ -67,7 +67,9 @@ export function riverBehindBank(eye: T.PerspectiveCamera) {
   const end = (x - gradient * z) * bankScale * (1 - t) + side * 56 * gradient * bankScale
   const inland = Math.abs(bank) * (1 - t) - 56 * bankScale
   const reach = halfLength * t
-  const edge = side < 0 ? northApron.back : eastApron.back
+  // The ledge of the tram is open to the sky, so on that bank the ground is
+  // whole only from the street wall on.
+  const edge = side < 0 ? Math.max(northApron.back, farBank.street + 0.35) : eastApron.back
   if (
     inland - halfWidth * t <= edge + 0.05 ||
     inland + halfWidth * t >= 1201 ||
@@ -100,6 +102,19 @@ const northeast = [
 ].map(
   ([from, to, z]) => new T.Box3(new T.Vector3(from, waterLevel, z), new T.Vector3(to, waterLevel, -70)),
 )
+// The river runs askew to the axes, so one box round it holds much of the fair.
+// Short boxes follow it between its banks, |z + .1x| <= 57.
+const reaches = Array.from({ length: 22 }, (_, i) => {
+  const from = -900 + i * 60,
+    to = Math.min(415, from + 60)
+  return new T.Box3(
+    new T.Vector3(from, waterLevel - 1, -58 - 0.1 * to),
+    new T.Vector3(to, waterLevel + 1, 58 - 0.1 * from),
+  )
+})
+// Whether any of the river lies within the view, whatever stands before it.
+export const riverInView = (view: T.Frustum) =>
+  [...reaches, southeast, ...northeast].some((box) => view.intersectsBox(box))
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()
 export const crownHeight = 0.82

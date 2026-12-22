@@ -1,3 +1,4 @@
+import { chair } from '../life/index.ts'
 import { grassPlot } from '../gardens.ts'
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
@@ -456,17 +457,15 @@ function above(f: Form) {
       for (let i = 0; i <= 5; i++) f.box(x, 3.1 + ((h - 3.16) * i) / 5, 0.04, wide, 0.05, 0.05)
       coralGlass(f, x - wide / 2, x + wide / 2, foot, 2.4, 0.02)
     }
-    // Porch.
+    // Porch. A45414S was taken from beside it and shows no part of it.
     f.use('stone', cement)
-    f.box(0, 2.43, 2, 9.2, 0.6, 3.7, 0.012)
+    f.box(0, 2.43, 1.05, 5.6, 0.6, 2, 0.012)
     f.use('plaster', pale)
-    f.box(0, 3.03, 2, 8.9, 0.02, 3.4)
-    f.use('metal', 0x6f7172)
-    f.box(0, 3.03, 2, 3.4, 0.06, 1.7, 0.02)
+    f.box(0, 3.03, 1.05, 5.3, 0.02, 1.7)
     f.use('stone', dark)
-    for (const x of [-4.2, -1.5, 1.5, 4.2]) f.box(x, 0.14, 3.5, 0.32, 2.29, 0.32, 0.012)
+    for (const x of [-2.5, -0.95, 0.95, 2.5]) f.box(x, 0.14, 1.8, 0.28, 2.29, 0.28, 0.012)
     f.use('stone', cement, 0.9)
-    f.box(0, 0, 2.1, 9.4, 0.14, 4.2, 0.012)
+    f.box(0, 0, 1.15, 5.8, 0.14, 2.3, 0.012)
   })
 }
 
@@ -681,21 +680,10 @@ function kiosk(f: Form) {
     10,
   )
 }
-function chairs(f: Form) {
-  for (const [x, z, bearing] of [
-    [2.35, 10, 20],
-    [2.85, 9.95, -70],
-  ])
-    f.at(x, 0, z, bearing, () => {
-      f.use('metal', 0x3b342c)
-      for (const s of [-0.19, 0.19]) {
-        f.bar([s, 0, 0.19], [s, 0.84, -0.17], 0.018, 0.01)
-        f.bar([s, 0, -0.18], [s, 0.45, 0.2], 0.018, 0.01)
-      }
-      f.use('wood', 0x5d4a35)
-      for (let k = 0; k < 6; k++) f.box(0, 0.44, -0.13 + k * 0.062, 0.4, 0.016, 0.045)
-      for (const y of [0.64, 0.78]) f.box(0, y, -0.1 - (y - 0.64) * 0.45, 0.4, 0.07, 0.016)
-    })
+// Two folding chairs by the south wall.
+export function czechChairs() {
+  chair('slat', 2.35, 10, 200, 0)
+  chair('slat', 2.85, 9.95, 110, 0)
 }
 export function czechPavilion() {
   const f = new Form(6812)
@@ -707,6 +695,5 @@ export function czechPavilion() {
   fountain(f)
   lawn(f)
   kiosk(f)
-  chairs(f)
   return f
 }

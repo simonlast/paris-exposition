@@ -2,25 +2,25 @@
 
 Every photo orb opens the comparison viewer. These cameras were solved on 21 December 2026 from corners matched between each plate and the model. Heights, roll and pitch have weak priors, so a residual measures agreement with the current model. It does not establish the historical camera.
 
-| Plate         | Shop                     | Points | RMS, percent of picture height | Main disagreement                                            |
-| ------------- | ------------------------ | -----: | -----------------------------: | ------------------------------------------------------------ |
-| CNAM-III-9    | Jungmann, north passage  |      8 |                            1.2 | Distant bank beyond the lamp                                 |
-| CNAM-XI-10    | Fourrures Weil           |     18 |                            4.5 | At 1,272 pixels wide, on the rebuilt case                    |
-| CNAM-XI-15    | Mme Pangon               |      9 |                            1.7 | Sign panels sit too low and are too short                    |
-| CNAM-XI-17    | Fers émaillés            |     43 |                            1.9 | At 1,272 pixels wide, on the rebuilt front                   |
-| CNAM-XI-21    | Chaussures Cécil         |     13 |                            1.9 | Cornice above the shop                                       |
-| CNAM-XI-23    | Fourrures MAX            |     39 |                            0.1 | 1.7 pixels at 1,332 wide, on both fronts of the rebuilt shop |
-| CNAM-XI-26    | L’Acropole               |      9 |                            0.8 | Moved with the shop to plot 23. Bronze posts are simplified  |
-| CNAM-XI-30    | René Herbst              |     10 |                            1.9 | Folded door side, wallpaper and dress                        |
-| CNAM-Jourdain | Francis Jourdain         |     10 |                            0.7 | Iron door and top shelf                                      |
-| CH-Simultane  | Boutique Simultané, quay |     10 |                            2.2 | Awning, textiles and the open shelf                          |
-| 753           | D.I.M., south approach   |      8 |                            0.7 | Terminal shop front                                          |
+| Plate         | Shop                     | Points | RMS, percent of picture height | Main disagreement                                                            |
+| ------------- | ------------------------ | -----: | -----------------------------: | ---------------------------------------------------------------------------- |
+| CNAM-III-9    | Jungmann, north passage  |      8 |                            1.2 | Distant bank beyond the lamp                                                 |
+| CNAM-XI-10    | Fourrures Weil           |     18 |                            4.5 | At 1,272 pixels wide, on the rebuilt case                                    |
+| CNAM-XI-15    | Mme Pangon               |     24 |                            0.1 | 1.5 pixels at 656 wide, on the rebuilt ironwork                              |
+| CNAM-XI-17    | Fers émaillés            |     43 |                            1.9 | At 1,272 pixels wide, on the rebuilt front                                   |
+| CNAM-XI-21    | Chaussures Cécil         |     13 |                            1.9 | Cornice above the shop                                                       |
+| CNAM-XI-23    | Fourrures MAX            |     39 |                            0.1 | 1.7 pixels at 1,332 wide, on both fronts of the rebuilt shop                 |
+| CNAM-XI-26    | L’Acropole               |      9 |                            0.8 | Moved with the shop to plot 23. Bronze posts are simplified                  |
+| CNAM-XI-30    | René Herbst              |     10 |                            1.9 | Refitted with plate 37 on the rebuilt porch. The old error no longer applies |
+| CNAM-Jourdain | Francis Jourdain         |     20 |                            0.1 | 2.1 pixels at 1,145 wide, on the rebuilt front                               |
+| CH-Simultane  | Boutique Simultané, quay |     10 |                            2.2 | Awning, textiles and the open shelf                                          |
+| 753           | D.I.M., south approach   |      8 |                            0.7 | Terminal shop front                                                          |
 
 [The crops](../public/photos/plates) come from the complete sheets by `tools/plates.py`. The boxes are in `src/plateCrops.json`. Boutique Simultané is plate 18 of Herbst’s 1925 album, [reproduced by Cooper Hewitt](https://www.cooperhewitt.org/wp-content/uploads/2011/04/694.jpg) under the Smithsonian’s [non-commercial terms](https://www.si.edu/termsofuse).
 
 A73232XS stands 15 cm from A45593S and shows the same view, so it has no second orb.
 
-Weil, Fers émaillés and D.I.M. were solved again on 22 December, after the eastern row was made regular. MAX was solved again with its new front.
+Weil, Fers émaillés and D.I.M. were solved again on 22 December, after the eastern row was made regular. MAX and Mme Pangon were solved again with their new fronts.
 
 ## Match scores
 

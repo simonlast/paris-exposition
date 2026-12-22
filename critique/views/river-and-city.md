@@ -8,10 +8,10 @@
 
 **The whole site · Straight down** · matters 5 of 5
 
-| Photograph | release 9 | release 12 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A-145_0002.webp" width="300" alt="Photograph A-145_0002"> | <img src="../../critique/pictures/A-145_0002/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-145_0002/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 50 | 54 |
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A-145_0002.webp" width="300" alt="Photograph A-145_0002"> | <img src="../../critique/pictures/A-145_0002/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-145_0002/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-145_0002/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-145_0002/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-145_0002/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A-145_0002/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 50 | 54 | 50 | 49 | 48 | 49 |
 
 **release 9, layout check: 2.5 of 4 off**
 
@@ -27,10 +27,10 @@ layout 2.5 · planting 3
 
 **Invalides** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73764X/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 63 | 62 | 62 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73764X/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73764X/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73764X/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73764X/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A73764X/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 63 | 62 | 62 | 62 | 61 | 61 |  |
 
 **release 8, first look: 2 of 4 off**
 
@@ -88,10 +88,10 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 
 **Champs-Élysées riverbank** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73765X/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 55 | 55 | 53 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73765X/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73765X/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73765X/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73765X/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 55 | 55 | 53 | 42 | 49 | 49 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -155,10 +155,10 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 2 · light 1.5 · beau
 
 **Pont Alexandre III · From the east** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/750/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/750/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 13 | 13 | 13 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/750/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/750/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/750/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/750/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/750/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 13 | 13 | 13 | 12 | 10 | 10 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -208,76 +208,14 @@ layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beau
 
 **Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
 
-## A45418
-
-**La Tamise and La Corne d’Or** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45418/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 37 | 37 | 33 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. Left and centre, on the water: the photograph is filled by a large white houseboat with a ribbed dome, plus a smaller boat behind. The scene has only empty water and bare quay.
-2. The building under the two towers: the photograph shows a white block with a striped awning, a long flower-edged balcony and a solid base down to the quay. The scene shows a grey hall with arched windows on a timber trestle against a bare stone wall.
-3. The restaurant on the right: the photograph has a draped, painted awning with a scalloped edge, open bays with planted balconies, wavy lines on the wall and parasols under the arch. The scene has a stiff ribbed roof, a dark window grid, blank walls and an empty arch; it is also backlit and dull where the photograph is in bright sun.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 3
-
-1. The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
-2. The tent roof: painted striped cloth with scrolling ornament on the corner panels and a scalloped valance in blue, white and yellow waves. The scene has a stiff beige slab with battens.
-3. The white restaurant: a striped awning over an open terrace, a red flower band, a stepped upper storey and white walls down to the quay. The scene has a grey box with arched windows on a high stone embankment, with a timber scaffold below.
-4. The restaurant front under the tent: wavy dark lines on the wall, blue boxes full of plants, a scalloped ochre trim and open white windows. The scene has a blank grey wall, a brown grid and two lidded boxes.
-5. The arch: a vault painted with framed medallions, coloured parasols, a blue band under a dense railing, and yellow panels with wave crests. The scene has an empty beige arch and a few thick posts.
-6. The quay is one continuous pale wall past the arch. The scene steps back at a corner and changes to another, brown and grey stone.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Minarets and white restaurant | fail | fail | No awning or open terrace, and pyramid caps where the plate has bell-shaped domes. |
-| Striped tent roof | fail | fail | A rigid slab with battens and no painted ornament. |
-| Stair and round arch | fail | fail | The vault is bare and the terrace is empty. |
-| Houseboat | fail | fail | The boat is missing. |
-| Terrace, windows and flower boxes | fail | fail | Closed boxes without plants, and an opaque grid for windows. |
-| Quay wall and water | fail | fail | The quay steps back at a square corner that is not in the photograph. |
-
-**river 6398cc8e, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
-
-1. A high stone quay wall runs behind the boat and hides the lower half of the white restaurant. In the plate it stands clear down to the quay, with its arched opening and crenellated wall.
-2. The striped tent is a stiff, burnt-out white lid: no sag, folds or seams, blurred corner bouquets and a straight board for a valance.
-3. The quay is swollen tan blocks with dotted saw-tooth joints, and turns to plain concrete at the foot of the stair. The plate has a pale, smooth, finely jointed wall with mooring recesses.
-4. The lilac band round the arch splits at the top and stops in mid-air at its right foot, and the wavy wall lines break at a seam beside a black slab of a door.
-5. The hull is smooth plastic without planks, and a loose pale piece floats in the water beside it.
-6. Missing: the timber rail along the quay, the clipped trees at the foot of the stair, the mooring lines, and the tall loose tree behind the restaurant. The dome behind the tent should be small, cream and further left.
-
-**release 14, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The new light bleaches the tent roof and its valance to paper white; its stripes and corner bouquets were clearer before. The plaster and trees are better in it.
-2. A tall brown stone wall stands behind the boat. The plate has the white lower storey of the restaurant there, with an arch and a crenellated wall.
-3. The quay wall is big tan repeating blocks with stitched joints and juts out beside the boat. The plate has a pale, finely coursed, leaning wall with mooring holes that runs straight.
-4. The tent is stiff as card: no sag, seams or wrinkles, and no scalloped fringe under the balconies.
-5. The windows are dead slate panels and the doorway is a black slab.
-6. The arch under the stair is split at its crown, and the room behind is a blank wall; the plate has a deep room with stacked chairs.
-7. The dome behind is a big grey many-sided half ball too far right; the plate has a small cream dome. The red and white flag is missing.
-8. A second stair rail, stone bars on the parapets, a loose raft of planks and extra umbrellas are not in the plate.
-9. The boat hull is one flat blue with no planks or wear.
-
-**Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
-
 ## A47104S
 
 **Amours** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47104S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 50 | 50 | 49 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47104S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47104S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47104S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47104S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 50 | 50 | 49 | 50 | 50 | 51 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -289,10 +227,10 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 
 **Poiret · gangway** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45420S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 49 | 49 | 52 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45420S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45420S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45420S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45420S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45420S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 49 | 49 | 52 | 56 | 56 | 56 | 53 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -372,14 +310,76 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty
 
 **Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
 
+## A45418
+
+**La Tamise and La Corne d’Or** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45418/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45418/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45418/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45418/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45418/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 37 | 37 | 33 | 34 | 53 | 53 | 57 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. Left and centre, on the water: the photograph is filled by a large white houseboat with a ribbed dome, plus a smaller boat behind. The scene has only empty water and bare quay.
+2. The building under the two towers: the photograph shows a white block with a striped awning, a long flower-edged balcony and a solid base down to the quay. The scene shows a grey hall with arched windows on a timber trestle against a bare stone wall.
+3. The restaurant on the right: the photograph has a draped, painted awning with a scalloped edge, open bays with planted balconies, wavy lines on the wall and parasols under the arch. The scene has a stiff ribbed roof, a dark window grid, blank walls and an empty arch; it is also backlit and dull where the photograph is in bright sun.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
+2. The tent roof: painted striped cloth with scrolling ornament on the corner panels and a scalloped valance in blue, white and yellow waves. The scene has a stiff beige slab with battens.
+3. The white restaurant: a striped awning over an open terrace, a red flower band, a stepped upper storey and white walls down to the quay. The scene has a grey box with arched windows on a high stone embankment, with a timber scaffold below.
+4. The restaurant front under the tent: wavy dark lines on the wall, blue boxes full of plants, a scalloped ochre trim and open white windows. The scene has a blank grey wall, a brown grid and two lidded boxes.
+5. The arch: a vault painted with framed medallions, coloured parasols, a blue band under a dense railing, and yellow panels with wave crests. The scene has an empty beige arch and a few thick posts.
+6. The quay is one continuous pale wall past the arch. The scene steps back at a corner and changes to another, brown and grey stone.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Minarets and white restaurant | fail | fail | No awning or open terrace, and pyramid caps where the plate has bell-shaped domes. |
+| Striped tent roof | fail | fail | A rigid slab with battens and no painted ornament. |
+| Stair and round arch | fail | fail | The vault is bare and the terrace is empty. |
+| Houseboat | fail | fail | The boat is missing. |
+| Terrace, windows and flower boxes | fail | fail | Closed boxes without plants, and an opaque grid for windows. |
+| Quay wall and water | fail | fail | The quay steps back at a square corner that is not in the photograph. |
+
+**river 6398cc8e, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. A high stone quay wall runs behind the boat and hides the lower half of the white restaurant. In the plate it stands clear down to the quay, with its arched opening and crenellated wall.
+2. The striped tent is a stiff, burnt-out white lid: no sag, folds or seams, blurred corner bouquets and a straight board for a valance.
+3. The quay is swollen tan blocks with dotted saw-tooth joints, and turns to plain concrete at the foot of the stair. The plate has a pale, smooth, finely jointed wall with mooring recesses.
+4. The lilac band round the arch splits at the top and stops in mid-air at its right foot, and the wavy wall lines break at a seam beside a black slab of a door.
+5. The hull is smooth plastic without planks, and a loose pale piece floats in the water beside it.
+6. Missing: the timber rail along the quay, the clipped trees at the foot of the stair, the mooring lines, and the tall loose tree behind the restaurant. The dome behind the tent should be small, cream and further left.
+
+**release 14, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The new light bleaches the tent roof and its valance to paper white; its stripes and corner bouquets were clearer before. The plaster and trees are better in it.
+2. A tall brown stone wall stands behind the boat. The plate has the white lower storey of the restaurant there, with an arch and a crenellated wall.
+3. The quay wall is big tan repeating blocks with stitched joints and juts out beside the boat. The plate has a pale, finely coursed, leaning wall with mooring holes that runs straight.
+4. The tent is stiff as card: no sag, seams or wrinkles, and no scalloped fringe under the balconies.
+5. The windows are dead slate panels and the doorway is a black slab.
+6. The arch under the stair is split at its crown, and the room behind is a blank wall; the plate has a deep room with stacked chairs.
+7. The dome behind is a big grey many-sided half ball too far right; the plate has a small cream dome. The red and white flag is missing.
+8. A second stair rail, stone bars on the parapets, a loose raft of planks and extra umbrellas are not in the plate.
+9. The boat hull is one flat blue with no planks or wear.
+
+**Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
+
 ## 751
 
 **Quai · Rol** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/751/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/751/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 67 | 67 | 67 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/751/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/751/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/751/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/751/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/751/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/751/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 67 | 67 | 67 | 67 | 67 | 67 | 68 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -387,20 +387,20 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty
 2. Right end of the bridge parapet: the photograph shows a dark sculpture of a figure on a sea creature beside the big lamp group. It is missing in the scene, leaving bare balustrade and a shop front.
 3. Under the bridge and on the water: the photograph has near-black shade beneath the arch and crisp small ripples. The scene is an even murky brown-green with weak shade and smeared ripples, so the arch loses its depth.
 
-## A-144_0025
-
-**Bridge and Grand Palais · From the air** · matters 5 of 5
-
-| Photograph | release 9 | release 12 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 64 | 69 |
-
 ## A-144_0047
 
 **Esplanade · From the air** · matters 4 of 5
 
-| Photograph | release 9 | release 12 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0047/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 68 | 69 |
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0047/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0047/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0047/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0047/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 68 | 69 | 69 | 70 | 70 |
+
+## A-144_0025
+
+**Bridge and Grand Palais · From the air** · matters 5 of 5
+
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0025/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0025/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0025/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A-144_0025/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 64 | 69 | 70 | 70 | 72 | 71 |

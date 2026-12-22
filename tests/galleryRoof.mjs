@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { shoes } from '../src/cecilPlan.ts'
+import { potter } from '../src/jourdainPlan.ts'
+import { decorator } from '../src/herbstPlan.ts'
 import { centralAt, deck, galleryAt, portals, westAxis } from '../src/model.ts'
 import { lens } from '../tools/lens.mjs'
 export { lens }
@@ -582,41 +585,55 @@ function checkEastFrames(scene) {
   const lights = new Set()
   let count = 0,
     cecil = 0,
-    herbst = 0
+    herbst = 0,
+    jourdain = 0
   for (const mesh of scene.children) {
     if (!mesh.isInstancedMesh || !mesh.layers.isEnabled(3) || mesh.geometry.type !== 'PlaneGeometry')
       continue
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
       matrix.premultiply(mesh.matrixWorld)
+      // A pane that lies flat is a polished floor, not a window.
+      if (Math.abs(matrix.elements[9]) > 0.5) continue
       const { x, y, z } = new T.Vector3().setFromMatrixPosition(matrix)
       const span = Math.abs(matrix.elements[2])
       // Cécil has a single, small glazed case between two opaque folded
       // wings. The other eleven openings have full-width glazing.
       if (x > 8 && x < 9 && Math.abs(z - 31) < 0.2 && span < 2) {
+        const { left, right, bottom, top, lip } = shoes.box
         assert.ok(
-          Math.abs(span - (0.863 * 5.2) / 5.75) < 1e-5 && Math.abs(matrix.elements[5] - 1.05) < 1e-5,
+          Math.abs(span - ((right - left - 2 * lip) * 5.2) / 5.75) < 1e-5 &&
+            Math.abs(matrix.elements[5] - (top - bottom - 2 * lip)) < 1e-5,
         )
         cecil++
       }
       if (x < 8 || z < 10 || z > 52 || span < 2) continue
+      // Jourdain's window stops short of its door. tests/jourdain.test.mjs
+      // reads the baked iron round it.
+      if (x > 13 && Math.abs(z - 36.2) < 1) {
+        const { half, post } = potter
+        assert.ok(Math.abs(span - ((half + post.x - post.width / 2) * 5.2) / 5.75) < 1e-5)
+        jourdain++
+        continue
+      }
       const direction = new T.Vector3(x > 11 ? -1 : 1, 0, 0)
       const contact = (offset, h) => {
         const origin = new T.Vector3(x, y + h, z + offset)
         ray.set(origin.addScaledVector(direction, -1), direction)
         return ray.intersectObjects(boxes, false)[0]?.distance < 1.05
       }
-      // Both faces of the recessed E3 window and the asymmetrical
-      // river light have their own physical head and reveal margins.
+      // Herbst glazes the back of a porch. Its posts are baked, and
+      // tests/herbst.test.mjs reads them. The asymmetrical river light
+      // has its own head and reveals.
       if (z > 20 && z < 21.2) {
-        const front = x < 11
         const blocked = (u, h) => contact(21.06 + u - z, deck(0, 20.6) + h - y)
-        const head = front ? 2.785 : 3.037
-        for (const u of [-1.29, 0, 1.19]) assert.ok(blocked(u, head), 'E3 head ' + [x, u])
-        for (const u of front ? [-1.3, 1.3] : [-1.29, 1.15]) {
-          assert.ok(blocked(u, 1.5), 'E3 jamb ' + [x, u])
-          assert.ok(!blocked(u - Math.sign(u) * 0.05, head - 0.1), 'E3 aperture ' + [x, u])
-        }
+        if (x > 11) {
+          for (const u of [-1.29, 0, 1.19]) assert.ok(blocked(u, 3.037), 'E3 head ' + [x, u])
+          for (const u of [-1.29, 1.15]) {
+            assert.ok(blocked(u, 1.5), 'E3 jamb ' + [x, u])
+            assert.ok(!blocked(u - Math.sign(u) * 0.05, 2.937), 'E3 aperture ' + [x, u])
+          }
+        } else assert.ok(Math.abs(x - 8.5 - decorator.porch) < 0.02, 'E3 porch glass at ' + x)
         lights.add(mesh)
         herbst++
         continue
@@ -626,16 +643,13 @@ function checkEastFrames(scene) {
       for (const u of [-1.831, 0, 1.831]) assert.ok(framed(u, 1.75), 'SE head at ' + [x, z, u])
       for (const sign of [-1, 1]) {
         assert.ok(framed(sign * 1.831, 0), 'SE reveal at ' + [x, z, sign])
-        // Jourdain's illuminated lettering occupies the upper 85 cm
-        // behind the glass. Test the opening just under the sign.
-        const ceramics = x > 14 && Math.abs(z - 36.2) < 0.01
-        if (ceramics) assert.ok(framed(sign * 1.78, 1.62), 'missing Jourdain fascia')
-        assert.ok(!framed(sign * 1.78, ceramics ? 0.4 : 1.62), 'SE aperture at ' + [x, z, sign])
+        assert.ok(!framed(sign * 1.78, 1.62), 'SE aperture at ' + [x, z, sign])
       }
       count++
     }
   }
-  assert.equal(count, 8)
+  assert.equal(count, 7)
+  assert.equal(jourdain, 1)
   assert.equal(cecil, 1)
   assert.equal(herbst, 4)
   // Transparent draws sort by projected sphere centre. Collinearity
@@ -662,9 +676,10 @@ function checkEastFrames(scene) {
   ray.far = 6.4
   for (const d of [-1, 1]) {
     ray.set(new T.Vector3(d > 0 ? 8 : 14.5, deck(0, 20.6) + 2.24, 21.304), new T.Vector3(d, 0, 0))
-    const hits = ray.intersectObjects(scene.children, false)
+    // Only voile may hang between them.
+    const hits = ray.intersectObjects(scene.children, false).filter((h) => h.object !== veil)
     assert.equal(hits.length, 2, 'Herbst through-light')
     for (const hit of hits) assert.ok(hit.object.material.transparent && hit.object.layers.isEnabled(3))
-    assert.ok(Math.abs(hits[1].distance - hits[0].distance - 4.75) < 0.01)
+    assert.ok(Math.abs(hits[1].distance - hits[0].distance - (5.5085 - decorator.porch)) < 0.02)
   }
 }

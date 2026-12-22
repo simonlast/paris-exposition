@@ -13,13 +13,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45630S",
-   "score": 92,
-   "guess": "x 229, z -122, yaw 76, looking east. Fair: the brick path runs to the door, the basin is on the right, and the front is in shade while the rear gable is sunlit in a plate taken near the morning view of Poland's east gate",
-   "why": "First view of the Dutch pavilion: roof, porch, basin and flower path. Tests the space between it and Poland's rear gate",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "pc-bridge-end-night",
    "score": 92,
    "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
@@ -27,25 +20,11 @@
    "owner": "South esplanade"
   },
   {
-   "id": "CNAM-II-94",
-   "score": 90,
-   "guess": "x -114, z -146, yaw 155, looking south-south-east. Rough: the right end is nearer, trees stand to the right; the north side is inferred from the shaded front in A45540S",
-   "why": "First view of the Soviet pavilion: the whole long front and the stair",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "pc-esplanade-night-2",
    "score": 90,
    "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
    "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A45413S",
-   "score": 88,
-   "guess": "x 285, z -137, yaw -108, looking west. Fair: morning sun on the brick gable, with the north flank just visible in shade",
-   "why": "First view of the brick rear wall and its lettering. The plan leaves only about 11 m to the Czech pavilion, so it tests both positions",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "A47917S",
@@ -83,20 +62,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "pc-esplanade-general",
-   "score": 86,
-   "guess": "x 0, z 745, about 30 m up, looking north (yaw 0). Good: the spacing of the near and far pairs of wine towers gives the distance. The camera stands south of the built site but looks into it",
-   "why": "The south front of the Cour des Métiers and the whole axis; no located photograph shows either",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "CNAM-II-74",
-   "score": 85,
-   "guess": "x -36, z 204, looking north-north-west (yaw -27). Rough: near shop at left, second shop with the Danish flag at right; could be the opposite direction",
-   "why": "The Copenhagen shops. No located photograph of them yet",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47087S",
    "score": 85,
    "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
@@ -109,20 +74,6 @@
    "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
    "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A45571X",
-   "score": 84,
-   "guess": "x 53, z 168, looking north-west (yaw -50). Fair: Primavera and Gant show through the posts",
-   "why": "Place Clichy gallery from under cover, with terrace, chairs and flowers",
-   "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A46149",
-   "score": 84,
-   "guess": "x 141, z -134, looking south-west (yaw -140). Fair: blank east side with three windows on the left, the front doors of A45403 on the right",
-   "why": "A new side of Monaco, with its fountain, planting and lamp",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "CNAM-II-26",
@@ -143,13 +94,6 @@
    "score": 82,
    "guess": "x 47, z -222, about 20 m up on the Petit Palais corner, yaw -125, looking south-west. Fair: Italy, the tourism tower with the Eiffel Tower beside it, and the Grand Palais line up",
    "why": "The gate from above in a new direction. Gives a strict check of Italy, the tower and the gate against the Eiffel Tower",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "pc-esplanade-gate",
-   "score": 82,
-   "guess": "x 36, z -262, yaw -158, looking south-south-west from the foot of the Petit Palais steps. Fair: Petit Palais statue on the left, Italy and the tower in the middle, the Grand Palais on the right",
-   "why": "Eye-level view of the whole gate from outside, with the lawn, cedar and road. The located one is from above",
    "owner": "Italy and the outer pavilions"
   },
   {
@@ -195,16 +139,9 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "A45488",
-   "score": 79,
-   "guess": "x -37, z 352, looking south (yaw 188). Good: foreign gallery at right, Lyon back wall at left, tower and Invalides dome",
-   "why": "The lane behind Lyon, looking the other way from A45489. Solved at x -35.55, z 337.42 in d26705e0, but that now lies in the sunken garden's low wall: settle which is right first",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A46160",
    "score": 78,
-   "guess": "x -41, z 457, looking north-north-west (yaw -22). Fair: long gallery running away at right, patio at left as in A46163S",
+   "guess": "Near x -42.0, z 461.5, eye 1.85, yaw -21, fov 38, shift 0.15, under the porch before the south end of the long foreign gallery. Posts at z 453.7 and 447.3, the pilaster and the string course fit to 0.5%, the far end of the gallery then lies 100 pixels too far left. Settle the width of the porch and the line of the far wall first. Our patio has the bench, but lacks the dancers’ frieze across the gable, the double door, the trellis piers with round caps and the boxed fir",
    "why": "New place: the Joseph Bernard patio with its frieze, twin of the patio in A46163S",
    "owner": "South esplanade"
   },
@@ -242,13 +179,6 @@
    "guess": "x -203, z -112, yaw 86, looking east. Fair: the end with the five blue windows seen across roses, probably the Luxembourg rose garden",
    "why": "West end of Spain with the rose garden and part of its concrete kiosk, both new",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47965S",
-   "score": 75,
-   "guess": "x 51, z 342, looking north (yaw 5). Fair: same doorway as A46158S, trees of the east side at right",
-   "why": "Inside the decorators' patio: statues, carved panels, metal door and planting",
-   "owner": "South esplanade"
   },
   {
    "id": "A47915S",
@@ -290,13 +220,6 @@
    "score": 72,
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A45540S",
-   "score": 71,
-   "guess": "x -107, z -137, yaw 172, looking south. Rough: close to the stair at the west end of the front, which is in shade",
-   "why": "The Soviet stair in colour: red and grey walls, glass and crossed roof boards",
    "owner": "Italy and the outer pavilions"
   },
   {
@@ -425,14 +348,6 @@
    "score": 5,
    "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
    "why": "The architects' club and its terrace",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
-   "id": "A45405",
-   "score": -2,
-   "guess": "x -640, z -33, looking east (yaw 80). Rough: the main door seems to face the Indochina court, with the white North African building behind on the left",
-   "why": "The most striking building of the colonial section",
    "owner": "Italy and the outer pavilions",
    "outside": true
   },
@@ -907,24 +822,8 @@
    "why": "near-copy of A45677"
   },
   {
-   "id": "A45414S",
-   "why": "near-copy of A45413S"
-  },
-  {
-   "id": "A45545",
-   "why": "near-copy of A45630S"
-  },
-  {
-   "id": "A45546",
-   "why": "near-copy of A45630S"
-  },
-  {
-   "id": "A45631S",
-   "why": "near-copy of A45630S"
-  },
-  {
    "id": "RP-F-2012-96-157",
-   "why": "near-copy of A45630S, a little further back; shows the ridge of the roof"
+   "why": "near-copy of A45546, in black and white"
   },
   {
    "id": "pc-netherlands",
@@ -1047,10 +946,6 @@
    "why": "near-copy of A45540S"
   },
   {
-   "id": "RP-F-2012-96-158",
-   "why": "near-copy of CNAM-II-94"
-  },
-  {
    "id": "A47916S",
    "why": "near-copy of A47915S"
   },
@@ -1063,16 +958,8 @@
    "why": "near-copy of A47917S"
   },
   {
-   "id": "RP-F-2012-96-156",
-   "why": "near-copy of A47917S"
-  },
-  {
    "id": "A45633",
    "why": "near-copy of A47917S"
-  },
-  {
-   "id": "A45542S",
-   "why": "near-copy of A47116S"
   },
   {
    "id": "A45543S",
@@ -1095,19 +982,11 @@
    "why": "near-copy of A45638S"
   },
   {
-   "id": "A45645S",
-   "why": "near-copy of A45638S"
-  },
-  {
    "id": "A45635S",
    "why": "near-copy of A45634S"
   },
   {
    "id": "A46207S",
-   "why": "near-copy of A46206S"
-  },
-  {
-   "id": "CNAM-II-75",
    "why": "near-copy of A46206S"
   },
   {
@@ -1213,6 +1092,18 @@
   {
    "id": "A45617",
    "why": "near-copy of A47997S"
+  },
+  {
+   "id": "A47225S",
+   "why": "near-copy of A47224S"
+  },
+  {
+   "id": "A47187S",
+   "why": "near-copy of A47186S"
+  },
+  {
+   "id": "A47189S",
+   "why": "near-copy of A47188S"
   },
   {
    "id": "A45564S",
@@ -1415,8 +1306,8 @@
    "why": "near-copy of A48009S"
   },
   {
-   "id": "A48006S",
-   "why": "near-copy of A48005S"
+   "id": "A48005S",
+   "why": "near-copy of A48006S"
   },
   {
    "id": "A48036S",
@@ -1447,16 +1338,16 @@
    "why": "near-copy of A47245S"
   },
   {
-   "id": "A47189S",
-   "why": "near-copy of A47188S"
+   "id": "pc-esplanade-general",
+   "why": "near-copy of pc-esplanade-day"
   },
   {
-   "id": "A47187S",
-   "why": "near-copy of A47186S"
+   "id": "A45630S",
+   "why": "near-copy of A45631S"
   },
   {
-   "id": "A47225S",
-   "why": "near-copy of A47224S"
+   "id": "A45413S",
+   "why": "near-copy of A45414S"
   }
  ]
 }

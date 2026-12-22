@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 import numpy as np
+from scipy.ndimage import gaussian_filter
 from PIL import Image
 
 root = Path('.test/plants')
@@ -118,15 +119,23 @@ def atlas(name, places, w, h):
 
 
 def bark():
-    # Plane scan with dark, scaly plates, close to an old chestnut.
-    size = (1024, 1024)
+    # Plane scan of 2.15 m, once round an old bole: grey upright plates that
+    # flake, as on horse chestnuts of this age. The scene lights the bole, so the
+    # broad shades of the scan go and the depth of its furrows stays.
+    size = (2048, 2048)
     out = Path('public/plants')
     out.mkdir(exist_ok=True)
-    get = lambda m: Image.open(root / f'bark_platanus_{m}.jpg').convert('RGB').resize(size, Image.LANCZOS)
-    get('diff').save(out / 'bark.webp', quality=82, method=6)
+    get = lambda m: Image.open(root / f'bark_willow_02_{m}.jpg').convert('RGB').resize(size, Image.LANCZOS)
+    c = (np.asarray(get('diff')).astype(np.float32) / 255) ** 2.2
+    y = c @ np.array([.25, .67, .08], np.float32)
+    broad = gaussian_filter(y, 160, mode='wrap')
+    shade = np.asarray(get('arm'))[..., 0].astype(np.float32) / 255
+    c = (c * .6 + y[..., None] * .4) * ((y.mean() / broad) ** .7 * (.35 + .65 * shade))[..., None]
+    c *= .17 / (c @ np.array([.25, .67, .08], np.float32)).mean()
+    Image.fromarray(np.round(np.clip(c, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(out / 'bark.webp', quality=80, method=6)
     slope = np.asarray(get('nor_gl')).copy()
     slope[..., 2] = np.asarray(get('arm'))[..., 1]
-    Image.fromarray(slope).save(out / 'bark-slope.webp', quality=80, method=6)
+    Image.fromarray(slope).save(out / 'bark-slope.webp', quality=78, method=6)
 
 
 def turf():

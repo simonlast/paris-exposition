@@ -67,6 +67,8 @@ export type Planting = {
   clipped?: boolean
   // A small feathery conifer, see `conifer` in gardens.ts.
   fir?: boolean
+  // A young poplar with boughs nearly to the ground, see `poplar` in gardens.ts.
+  poplar?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
@@ -74,7 +76,8 @@ export type Planting = {
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
-export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm'>) => {
+export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm, poplar }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar'>) => {
+  if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6
   if (cedar) return 5
@@ -319,6 +322,7 @@ export function grove(
     material: T.MeshStandardMaterial,
     trunk: T.MeshStandardMaterial,
     clock: { value: number },
+    bole: T.MeshStandardMaterial,
   ) => void,
 ) {
   const clock = { value: 0 }
@@ -327,7 +331,8 @@ export function grove(
   material.normalMap = slopes
   trunk.normalMap = bark
   trunk.defines = { ...trunk.defines, LOWER: 1 }
-  decorate?.(scene, material, trunk, clock)
+  const bole = barkMaterial(plants.bark, plants.barkSlopes, clock)
+  decorate?.(scene, material, trunk, clock, bole)
 
   // The sky and geometry tools plant no grown trees.
   if (grown.length) treeFeet(scene, trees, dug)
@@ -344,7 +349,7 @@ export function grove(
     scene,
     grown,
     grown.map((_, form) => trees.concat(topiary).filter((t) => treeForm(t) === form)),
-    barkMaterial(plants.bark, plants.barkSlopes, clock),
+    bole,
     clock,
     matrixOf,
   )
@@ -356,11 +361,11 @@ export function grove(
     hidden?: (bounds: T.Box3) => boolean,
   ) => {
     clock.value = seconds
-    showGardens(eye)
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
     const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    showGardens(eye, zoom)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       if (!frustum.intersectsBox(box) || hidden?.(box)) return -1

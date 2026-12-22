@@ -8,10 +8,10 @@
 
 **Delza** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45530/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 73 | 72 | 73 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45530/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45530/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45530/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45530/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45530/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 73 | 72 | 73 | 73 | 73 | 73 | 72 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -68,10 +68,10 @@ layout 1.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · be
 
 **D.I.M. · South approach** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/753.webp" width="300" alt="Photograph 753"> | <img src="../../critique/pictures/753/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/753/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/753/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 28 | 28 | 27 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/753.webp" width="300" alt="Photograph 753"> | <img src="../../critique/pictures/753/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/753/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/753/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/753/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/753/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/753/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 28 | 28 | 27 | 27 | 25 | 25 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -132,10 +132,10 @@ layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1 · light 2 · beau
 
 **Boutique Simultané · Quay** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CH-Simultane/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 56 | 56 | 66 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CH-Simultane/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CH-Simultane/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CH-Simultane/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CH-Simultane/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 56 | 56 | 66 | 66 | 65 | 65 |
 
 - **Simon, release 8:** Quite a bit better. Positions are not quite there, and the lettering looks fake: no shadows, and too solid.
 
@@ -176,10 +176,10 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · light 2 · beauty 2
 
 **Lina Mouton** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47154.webp" width="300" alt="Photograph A47154"> | <img src="../../critique/pictures/A47154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47154/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47154/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 67 | 67 | 68 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47154.webp" width="300" alt="Photograph A47154"> | <img src="../../critique/pictures/A47154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47154/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47154/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47154/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47154/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47154/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47154/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 67 | 67 | 68 | 68 | 68 | 68 |  |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -213,10 +213,10 @@ layout 1 · shape 2 · art 2 · materials 3 · light 2 · beauty 2
 
 **Fourrures MAX** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-23/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 18 | 17 | 14 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-23/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-23/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-XI-23/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-XI-23/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 18 | 17 | 14 | 14 | 44 | 43 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -250,10 +250,10 @@ layout 1 · shape 3 · art 2.5 · materials 3 · light 2 · beauty 2
 
 **René Herbst** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-30/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 52 | 52 | 51 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-30/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-30/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-XI-30/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-XI-30/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 52 | 52 | 51 | 51 | 56 | 56 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -323,10 +323,10 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 1.5 · beauty 1.5
 
 **Fourrures Weil** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-10.webp" width="300" alt="Photograph CNAM-XI-10"> | <img src="../../critique/pictures/CNAM-XI-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-10/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-10/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 51 | 51 | 73 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-10.webp" width="300" alt="Photograph CNAM-XI-10"> | <img src="../../critique/pictures/CNAM-XI-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-10/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-10/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-10/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-XI-10/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-XI-10/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 51 | 51 | 73 | 73 | 71 | 71 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -338,10 +338,10 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 1.5 · beauty 1.5
 
 **Mme Pangon · Le Batik Français** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-15.webp" width="300" alt="Photograph CNAM-XI-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-15/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-15/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 44 | 45 | 43 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-15.webp" width="300" alt="Photograph CNAM-XI-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-15/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-15/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-15/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-XI-15/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/CNAM-XI-15/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 44 | 45 | 43 | 43 | 42 | 55 | 55 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -412,10 +412,10 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 
 **L’Acropole · Oblique** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-26.webp" width="300" alt="Photograph CNAM-XI-26"> | <img src="../../critique/pictures/CNAM-XI-26/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-26/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-26/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 56 | 56 | 57 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-26.webp" width="300" alt="Photograph CNAM-XI-26"> | <img src="../../critique/pictures/CNAM-XI-26/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-26/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-26/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-26/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-XI-26/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-XI-26/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/CNAM-XI-26/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 56 | 56 | 57 | 57 | 56 | 57 | 57 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -427,10 +427,10 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 
 **Jungmann · North passage** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-III-9.webp" width="300" alt="Photograph CNAM-III-9"> | <img src="../../critique/pictures/CNAM-III-9/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-9/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-III-9/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 41 | 41 | 39 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-9.webp" width="300" alt="Photograph CNAM-III-9"> | <img src="../../critique/pictures/CNAM-III-9/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-9/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-III-9/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-III-9/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-III-9/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-III-9/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/CNAM-III-9/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 41 | 41 | 39 | 39 | 39 | 39 | 39 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -442,10 +442,10 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 
 **Fers émaillés** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-17.webp" width="300" alt="Photograph CNAM-XI-17"> | <img src="../../critique/pictures/CNAM-XI-17/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-17/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-17/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 54 | 57 | 66 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-17.webp" width="300" alt="Photograph CNAM-XI-17"> | <img src="../../critique/pictures/CNAM-XI-17/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-17/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-17/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-17/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-XI-17/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-XI-17/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/CNAM-XI-17/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 54 | 57 | 66 | 67 | 66 | 66 | 66 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -478,10 +478,10 @@ layout 2 · shape 3 · art 2 · materials 3 · light 2.5 · beauty 2
 
 **Francis Jourdain** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-Jourdain.webp" width="300" alt="Photograph CNAM-Jourdain"> | <img src="../../critique/pictures/CNAM-Jourdain/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-Jourdain/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-Jourdain/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 54 | 55 | 52 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-Jourdain.webp" width="300" alt="Photograph CNAM-Jourdain"> | <img src="../../critique/pictures/CNAM-Jourdain/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-Jourdain/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-Jourdain/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-Jourdain/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-Jourdain/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-Jourdain/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 54 | 55 | 52 | 52 | 52 | 53 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -504,10 +504,10 @@ layout 1.5 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
 
 **Chaussures Cécil** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-21.webp" width="300" alt="Photograph CNAM-XI-21"> | <img src="../../critique/pictures/CNAM-XI-21/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-21/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-21/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 54 | 55 | 54 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-21.webp" width="300" alt="Photograph CNAM-XI-21"> | <img src="../../critique/pictures/CNAM-XI-21/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-21/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-XI-21/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-XI-21/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CNAM-XI-21/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CNAM-XI-21/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/CNAM-XI-21/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 54 | 55 | 54 | 54 | 53 | 54 | 54 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -530,10 +530,10 @@ layout 1.5 · shape 2 · art 3 · materials 3 · light 2 · beauty 1.5
 
 **L’Acropole** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47195.webp" width="300" alt="Photograph A47195"> | <img src="../../critique/pictures/A47195/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47195/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47195/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 66 | 68 | 67 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47195.webp" width="300" alt="Photograph A47195"> | <img src="../../critique/pictures/A47195/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47195/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47195/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47195/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47195/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47195/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47195/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 66 | 68 | 67 | 68 | 68 | 68 |  |
 
 **release 8, first look: 1 of 4 off**
 

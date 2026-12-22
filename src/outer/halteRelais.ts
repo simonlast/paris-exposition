@@ -1,6 +1,8 @@
 import { Vector3 } from 'three'
 import { grassPlot } from '../gardens.ts'
-import { Form, letters, type XYZ } from '../cours/form.ts'
+import { Form, letters, raised, type XYZ } from '../cours/form.ts'
+import { shift } from '../signs/pen.ts'
+import { onTile, prices, towerBoard } from '../signs/relais.ts'
 
 // Marcel Bernard's café-restaurant Halte-relais, from Cnum plate II-51 and the
 // autochrome A45626S of 1 July 1925. Both cameras and all main dimensions were
@@ -189,48 +191,7 @@ function board(f: Form, text: string, r: number, y: number) {
     f.use('wood', sign)
     f.box(x, y + 0.018, 0.035, pitch - 0.03, h - 0.036, 0.04, 0.004)
     f.use('plaster', 0xefe9da)
-    // A broad stroke beside a thin one.
-    if (c === 'S') {
-      f.bar([x - 0.11, y + 0.06, 0.058], [x + 0.11, y + 0.27, 0.058], 0.075, 0.012)
-      f.box(x - 0.1, y + 0.05, 0.058, 0.16, 0.03, 0.012)
-      f.box(x + 0.1, y + 0.25, 0.058, 0.16, 0.03, 0.012)
-      return
-    }
-    const wide = c === 'I' ? 0 : 0.2
-    f.at(x - wide / 2, y + 0.05, 0.058, 0, () => {
-      const v = (a: number, w: number) => f.box(a, 0, 0, w, 0.23, 0.012)
-      const bar = (b: number, a = 0.1, w = 0.2) => f.box(a, b, 0, w, 0.035, 0.012)
-      const lean = (a: XYZ, b: XYZ, w: number) => f.bar(a, b, w, 0.012)
-      if ('REF'.includes(c)) {
-        v(0.03, 0.09)
-        bar(0.195)
-        bar(0.1, 0.09, 0.15)
-        if (c === 'E') bar(0)
-        if (c === 'R') {
-          f.box(0.185, 0.1, 0, 0.035, 0.13, 0.012)
-          lean([0.1, 0.1, 0], [0.19, 0.01, 0], 0.05)
-        }
-      } else if (c === 'T') {
-        v(0.1, 0.09)
-        bar(0.195, 0.1, 0.27)
-      } else if (c === 'U') {
-        v(0.03, 0.09)
-        v(0.19, 0.035)
-        bar(0)
-      } else if (c === 'C') {
-        v(0.03, 0.09)
-        bar(0)
-        bar(0.195)
-      } else if (c === 'N') {
-        v(0.02, 0.035)
-        v(0.2, 0.035)
-        lean([0.03, 0.2, 0], [0.19, 0.03, 0], 0.08)
-      } else if (c === 'A') {
-        lean([0, 0.01, 0], [0.1, 0.22, 0], 0.035)
-        lean([0.1, 0.22, 0], [0.19, 0.01, 0], 0.09)
-        bar(0.05, 0.1, 0.14)
-      }
-    })
+    f.at(x, y + h / 2, 0, 0, () => raised(f, onTile(c), 0.052, 0.064))
   })
 }
 
@@ -377,9 +338,6 @@ function longFront(f: Form) {
   hang([10.6, 3.1, balcony], [L, 3.16, 0.12], 16, 0.12)
 
   board(f, 'CAFE', 4.02, 4.34)
-  // The acute accent of CAFÉ.
-  f.use('plaster', 0xefe9da)
-  f.bar([3.78, 4.62, 0.06], [3.86, 4.66, 0.06], 0.025, 0.012)
   board(f, 'RESTAURANT', 4.68, 3.83)
 
   // Flat slab over the entrance and stair, sloping up into the bay.
@@ -395,18 +353,18 @@ function longFront(f: Form) {
   ]
   f.slab(slope, 0, near)
   f.use('plaster', red)
-  // Tapered brackets under the slab.
-  for (const x of [-3.5, -0.2, 1.05])
-    f.at(x, 0, 0, 90, () =>
+  // Tapered brackets under the slab, deepest at the wall. A45626S.
+  for (const x of [-3.6, -0.55, 1.66])
+    f.at(x, 0, 0, -90, () =>
       f.slab(
         [
-          [-near + 0.02, 4.32],
-          [0, 4.02],
+          [-near + 0.02, 4.34],
+          [0, 4.17],
           [0, 4.44],
           [-near + 0.02, 4.44],
         ],
-        -0.09,
-        0.18,
+        -0.08,
+        0.16,
       ),
     )
 }
@@ -540,7 +498,8 @@ function groundFloor(f: Form) {
   f.use('stone', 0xb8ae9b)
   f.box(L / 2, 0, -D / 2, L, 0.06, D)
   f.use('plaster', white)
-  f.box(L - 0.15, 0, -D / 2 + 1.45, 0.3, soffit, D - 2.9)
+  // Behind the tiles at the corner, and a hair before their edge.
+  f.box(L - 0.148, 0, -D / 2 + 1.44, 0.304, soffit, D - 2.92)
   // Towards the garden the ground floor stands back under the overhang, as
   // the photograph from the terrace of L'Esprit Nouveau shows it: a dark wall
   // with one row of lights, and room for tables in its shade.
@@ -565,7 +524,8 @@ function shortFront(f: Form) {
     const holes = [w(1.0, 1.95), w(2.15, 3.0), w(3.5, 6.2)]
     f.use('plaster', white)
     f.slab(
-      rect(-D, soffit, 0, roof),
+      // Just behind the tiles of the long front.
+      rect(-D, soffit, -0.02, roof),
       -0.3,
       0.3,
       holes.map(([l, b, r, t]) => rect(l, b, r, t)),
@@ -607,7 +567,7 @@ function shortFront(f: Form) {
     f.at(cr - 0.1, 0, 0, -90, () => glazed(f, [-terrace + 0.2, 4.3, -0.7, 6.1], 3, 2, 0))
     // Lower wall in shade, and a grey boarded screen before it.
     f.use('plaster', 0x5b4a40)
-    f.slab(rect(-D, 0, 0, soffit), -0.25, 0.25, [rect(-3.4, 0.06, -2, 2.4)])
+    f.slab(rect(-D, 0, -0.25, soffit), -0.25, 0.25, [rect(-3.4, 0.06, -2, 2.4)])
     f.use('wood', 0x4a3428)
     for (const x of [-3.05, -2.35]) f.box(x, 0.06, -0.12, 0.68, 2.34, 0.05)
     f.use('wood', 0xa9a99c)
@@ -622,10 +582,7 @@ function shortFront(f: Form) {
   f.use('wood', 0x3b423c)
   f.box(-2, 2.82, edge + 0.09, 0.86, 0.46, 0.03, 0.004)
   f.use('plaster', 0xece6d4)
-  letters(f, 'THE', -2.18, 3.13, edge + 0.108, 0.3, 0.085, 0.018, 0.006)
-  letters(f, 'I OO', -1.76, 3.13, edge + 0.108, 0.22, 0.085, 0.018, 0.006)
-  letters(f, 'GATEAUX', -2, 2.99, edge + 0.108, 0.6, 0.085, 0.018, 0.006)
-  letters(f, 'I SO', -1.86, 2.86, edge + 0.108, 0.24, 0.085, 0.018, 0.006)
+  f.at(-2, 3.05, 0, 0, () => raised(f, prices(), edge + 0.103, edge + 0.111))
   emblem(f, edge)
   // Planter on the slab, before the sunshades.
   f.use('plaster', red)
@@ -988,7 +945,8 @@ export function sunshade(f: Form, x: number, y: number, z: number, r: number) {
 function roofGarden(f: Form) {
   // Terrace floor, rails and a pergola along two sides of the lower part.
   f.use('stone', 0xb7ab98)
-  f.box(tall / 2, roof - 0.12, -D / 2, tall, 0.14, D)
+  // Short of the wall faces, or it flickers in them.
+  f.box(tall / 2, roof - 0.12, -D / 2, tall - 0.1, 0.14, D - 0.1)
   const [l, r, n, s] = [0.02, tall - 0.12, -D + 0.25, -0.2]
   f.use('metal', 0x7d5a48)
   for (const y of [9.66, 9.9]) {
@@ -1018,13 +976,11 @@ function roofGarden(f: Form) {
   f.box(1.25, 11.18, (s - 2.25) / 2, 2.8, 0.28, 2.3, 0.012)
   f.box(1.2, 12.68, (s - 2.25) / 2, 3.5, 0.12, 3, 0.012)
   const face = (w: number) => {
-    f.use('wood', brown)
+    f.use('plaster', brown)
     f.box(0, 11.45, 0, w, 1.23, 0.05)
+    // The letters stand well off the board and throw a hard shadow.
     f.use('plaster', 0xf2ecdd)
-    letters(f, 'RELAIS', 0, 12.08, 0.035, w * 0.93, 0.52, 0.115, 0.025)
-    letters(f, 'ESSENCE', 0.02, 11.8, 0.035, w * 0.56, 0.17, 0.045, 0.02)
-    letters(f, 'HUILE', -w * 0.3, 11.53, 0.035, w * 0.36, 0.17, 0.045, 0.02)
-    letters(f, 'PNEUS', w * 0.27, 11.53, 0.035, w * 0.41, 0.17, 0.045, 0.02)
+    f.at(0, 11.45, 0, 0, () => raised(f, shift(towerBoard(), 0, 0, w / 2.52, 1), 0.03, 0.085))
   }
   f.at(1.2, 0, s + 0.05, 0, () => face(2.52))
   f.at(-0.08, 0, -1.22, 90, () => face(1.7))

@@ -7,7 +7,9 @@ import { castItaly, keepItaly, type ItalianPart } from '../italy/index.ts'
 import { harvest, reliefTemplate } from '../kit.ts'
 import { lambert } from '../lambert.ts'
 import { keepTiers, tierShapes } from '../renderer/tiers.ts'
+import { pomoneInside } from '../pomoneHall.ts'
 import { onEsplanade } from '../south/index.ts'
+import { keepMade, type Made, type Recorded } from './made.ts'
 import { Packer, portable, unpack, type Pack } from './pack.ts'
 
 // Work that needs no renderer. Each job runs the ordinary builder and sends
@@ -16,23 +18,24 @@ import { Packer, portable, unpack, type Pack } from './pack.ts'
 // Some esplanade builders count as they go, so each share needs a worker that
 // has not built the esplanade before.
 const shares = 3
+const beds = 7
 export const needsFresh = (job: Job) => job.kind === 'esplanade'
 export type Job =
   | { kind: 'esplanade'; share: number }
   | { kind: 'cours'; name: CoursForm }
   | { kind: 'monuments' }
   | { kind: 'italy' }
-  | { kind: 'plants' }
+  | { kind: 'plants'; share: number }
   | { kind: 'lambert' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
+  ...Array.from({ length: beds }, (_, share): Job => ({ kind: 'plants', share })),
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
   { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
   { kind: 'monuments' },
   { kind: 'italy' },
-  { kind: 'plants' },
   { kind: 'lambert' },
   ...(Object.keys(coursForms) as CoursForm[])
     .filter((name) => name !== 'Sweden' && name !== 'Poland')
@@ -43,9 +46,16 @@ type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
 export type Result =
   | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
   | { kind: 'lambert'; pack: Pack; reliefs: Relief[] }
+  // What only a build makes: see made.ts.
+  | {
+      kind: 'made'
+      pack: Pack
+      reliefs: Relief[]
+      made: { key: string; shapes: number[]; rest?: Made['rest'] }[]
+    }
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'monuments'; pack: Pack }
-  | { kind: 'plants'; pack: Pack }
+  | { kind: 'plants'; share: number; pack: Pack }
   | { kind: 'italy'; pack: Pack; castings: { part: string; finish: string; matrix: number[] }[] }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
@@ -61,8 +71,11 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     return { result: { kind: 'monuments', pack: packer.pack }, transfer: packer.buffers() }
   }
   if (job.kind === 'plants') {
-    for (const g of raisePlants()) packer.add(g)
-    return { result: { kind: 'plants', pack: packer.pack }, transfer: packer.buffers() }
+    for (const g of raisePlants(job.share, beds)) packer.add(g)
+    return {
+      result: { kind: 'plants', share: job.share, pack: packer.pack },
+      transfer: packer.buffers(),
+    }
   }
   if (job.kind === 'italy') {
     const castings = castItaly().map(({ part, finish, geometry, matrix }) => {
@@ -91,7 +104,12 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   const reliefs: Relief[] = []
   for (const { key, shape, size } of harvest(
     mine,
-    job.kind === 'lambert' ? lambert : () => architecture(onEsplanade),
+    job.kind === 'lambert'
+      ? lambert
+      : () => {
+          architecture(onEsplanade)
+          pomoneInside()
+        },
   )) {
     if (!portable(shape)) continue
     const tiers = size ? tierShapes(shape, size) : []
@@ -106,10 +124,31 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   return { result: { kind: job.kind, pack: packer.pack, reliefs }, transfer: [] }
 }
 
+// Everything else that a build made while it put the whole fair together.
+export function collect({ made, reliefs, tiers }: Recorded) {
+  const packer = new Packer()
+  const list: Relief[] = []
+  for (const [key, { shape, copy }] of reliefs) {
+    if (!portable(copy)) continue
+    const found = tiers.find((t) => t.shape === shape)
+    list.push({
+      key,
+      shape: packer.add(copy),
+      size: found?.size.toArray(),
+      tiers: (found?.shapes ?? []).map((g) => packer.add(g === shape ? copy : g)),
+    })
+  }
+  const own = [...made].map(([key, { shapes, rest }]) => {
+    if (!shapes.every(portable)) throw Error('Only plain shapes can be made in advance: ' + key)
+    return { key, shapes: shapes.map((g) => packer.add(g)), rest }
+  })
+  return { kind: 'made', pack: packer.pack, reliefs: list, made: own } satisfies Result
+}
+
 export function receive(result: Result) {
   const shapes = unpack(result.pack)
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
-  if (result.kind === 'plants') return keepPlants(shapes)
+  if (result.kind === 'plants') return keepPlants(shapes, result.share, beds)
   if (result.kind === 'italy')
     return keepItaly(
       result.castings.map(({ part, finish, matrix }, i) => ({
@@ -128,6 +167,9 @@ export function receive(result: Result) {
         matrix: new T.Matrix4().fromArray(matrix),
       })),
     )
+  if (result.kind === 'made')
+    for (const { key, shapes: own, rest } of result.made)
+      keepMade(key, { shapes: own.map((i) => shapes[i]), rest })
   for (const { key, shape, size, tiers } of result.reliefs) {
     reliefTemplate(key, shapes[shape])
     if (size)

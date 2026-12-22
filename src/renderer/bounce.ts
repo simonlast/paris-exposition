@@ -40,6 +40,28 @@ const shift = (nx - 2) * cell[0]
 // Move the lookup into the first room that holds the surface. A room takes a
 // shorter step off the wall, because its probes stand closer together.
 let first = site
+// A room with hallways is wide only between two points along x. The court
+// beside them is outside, and must not take light from the room.
+const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
+  'Polish painted hall': { from: -2.75, to: 7.85, neck: 1.9, end: 13.2 },
+}
+const within = (name: string) => {
+  const hall = halls[name]
+  if (!hall) return ''
+  const { from, to, neck, end } = hall
+  return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
+}
+// How far the middle of each side stands from the centre of a lantern, where the
+// traced grid still holds an older size, and the seven parts it is taken in.
+// `beam` is the inner edge and the underside of the beams that carry it, which keep
+// the light off the top of the walls.
+const opening: Record<string, { radius: number; beam: [number, number] }> = {
+  'Polish painted hall': { radius: 3.16, beam: [3.2, 4.78] },
+}
+const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+  const a = (i * Math.PI) / 3
+  return i ? [0.72 * Math.cos(a), 0.72 * Math.sin(a)] : [0, 0]
+})
 const rooms = grid.rooms
   .map((r) => {
     const a = (r.turn * Math.PI) / 180,
@@ -51,17 +73,67 @@ const rooms = grid.rooms
     vec3 d=p-${vec(r.at)};
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
-    if(abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
+    if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
       vec3 m=n;
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
       edge=1.;
-      lift=${(1 / r.lift).toFixed(4)};
+      roomAir=1.;
+      lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
     }
   }`
   })
   .join('')
+
+// A room under a glass lantern. Two harmonics only know that the sky is up there
+// somewhere, so every cut face would take nearly the same light. Take the opening
+// itself in seven parts instead. The probes say how much of it a place can see.
+// The lobe of a reflection is widened by the size of a part, so none shows alone.
+function skylight(r: {
+  name: string
+  turn: number
+  lantern?: { at: number[]; radius: number; through: number }
+}) {
+  if (!r.lantern) return ''
+  const { at, through } = r.lantern
+  const { radius, beam } = opening[r.name] ?? { radius: r.lantern.radius, beam: [0, 0] }
+  // An eighth-turn frame has 3.314 r² of glass.
+  const share = (3.314 * radius * radius) / parts.length
+  return `
+      if(p.y<${(at[1] - 0.05).toFixed(2)}){
+        float solid=0.,lit=0.,lobe=0.,wide=rough*rough;
+        for(int i=0;i<${parts.length};i++){
+          vec3 l=${vec(at)}-p;
+          l.xz+=${radius.toFixed(3)}*lanternParts[i];
+          float shut=1.;${
+            beam[0]
+              ? `
+          vec2 o=p.xz-vec2(${at[0].toFixed(4)},${at[2].toFixed(4)});
+          float s2=dot(l.xz,l.xz),b=dot(o,l.xz),c=dot(o,o)-${(beam[0] ** 2).toFixed(3)};
+          if(c>0.&&b<0.) shut=smoothstep(.12,-.12,p.y+l.y*(-b-sqrt(max(0.,b*b-s2*c)))/max(s2,1e-4)-${beam[1].toFixed(2)});`
+              : ''
+          }
+          float d2=dot(l,l);
+          l*=inversesqrt(d2);
+          float d=min(${share.toFixed(3)}*l.y/d2,1.);
+          solid+=d;
+          d*=shut;
+          lit+=d*max(0.,dot(n,l));
+          float a2=wide*wide+d*.08,h=.5+.5*dot(gaze,l);
+          float q=h*(a2-1.)+1.;
+          lobe+=d*a2/(q*q)*step(0.,dot(n,l));
+        }
+        // The probes of a room hold its sky and its bounced light as one. Where they
+        // hold less than the bare opening would give, something stands before it.
+        vec3 e=texture(bounceColour,cellAt/${vec([nx, ny, nz])}).rgb;
+        e*=e*lift*${grid.bounceScale.toFixed(1)}/${vec(grid.sky)};
+        float whole=${through.toFixed(2)}*solid/12.566,held=dot(e,vec3(.2126,.7152,.0722));
+        float sees=${through.toFixed(2)}*min(1.,held/max(whole,1e-4));
+        lantern=min(1.,lobe*sees/12.566);
+        above=vec2(4.*lit/max(solid,1e-4),.8*min(1.,whole/max(held,1e-4)));
+      }`
+}
 
 function vec(v: number[]) {
   return `vec3(${v.map((x) => x.toFixed(4)).join(',')})`
@@ -71,11 +143,20 @@ export const bounceUniforms = `
 uniform highp sampler3D bounceColour, bounceAxis, skyAxis;
 uniform vec4 indirectScale;
 uniform vec3 bounceTint;
+const vec2 lanternParts[${parts.length}]=vec2[](${parts.map(([x, y]) => `vec2(${x.toFixed(4)},${y.toFixed(4)})`).join(',')});
 `
 // Returns bounced irradiance in rgb and the cosine-weighted share of open
 // sky in a. indirectScale.w turns the volume off for a comparison.
 export const bounceLight = `
-vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
+// The colour plates show shade on white walls as almost neutral, close to trees
+// and lawns too: the eye and the plate take part of the colour of the light for
+// granted. Some of the blue of the sky goes, and most of the green.
+vec3 plainSky(vec3 c){return mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),.4);}
+vec3 plainBounce(vec3 c){
+  float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
+}
+vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};
   // Change over between two columns of probes that both blocks hold.
@@ -84,6 +165,8 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   float west=step(p.x,0.);
   float across=wing>0. ? ${(half + shift).toFixed(4)}-aside : max(${half.toFixed(4)}-aside,min(rest,6.));
   float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
+  float lantern=-1.;
+  vec2 above=vec2(0.);
   edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,min(q.y,${(grid.extent[1] + 1).toFixed(4)}-q.y));
   vec3 cellAt=q/${vec(cell)};
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
@@ -97,11 +180,15 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   vec3 open=(texture(skyAxis,uvw).xyz-.50196)*2.;
   // Keep some light on faces turned away from a strongly directional
   // bounce, where two harmonics would ring below zero.
-  float facing=max(.12,1.+dot(toward,n));
+  float facing=mix(max(.12,1.+dot(toward,n)),above.x,above.y);
   // What a reflection meets. Walls and paving stand in for the sky that the
   // ray cannot reach, as a share of the open sky's own light.
   float clear=clamp(a.a+dot(open,gaze),0.,1.);
+  if(lantern>=0.) clear=0.;
+  roomSky=max(0.,lantern);
   vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));
+  // A room keeps its sky in the same probes. That part is not on the walls.
+  walls*=1.-.75*above.y;
   // Lacquer in the darkest corner still shows a glint.
   mirrored=.06+.94*clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
   return vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));

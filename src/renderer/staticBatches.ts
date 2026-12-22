@@ -3,6 +3,7 @@ import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
 import { paneMasks } from './paneMask.ts'
 import type { shopOccluders } from './occluders.ts'
+import { joinedIn, trimsOnly, type Hidden } from './joined.ts'
 
 // The eight corners of an affine instance box repeat each endpoint four
 // times. Each row reaches its lower bound at the corner chosen by the
@@ -117,6 +118,7 @@ export function staticBatches(walls?: ReturnType<typeof shopOccluders>, scene?: 
     mesh.onAfterRender = mesh.onAfterShadow = () => {
       mesh.count = count
     }
+    for (const hook of [mesh.onBeforeRender, mesh.onBeforeShadow, mesh.onAfterRender]) trimsOnly(hook)
   }
 }
 
@@ -207,7 +209,7 @@ function covered({ inverse, wall, face, bounds }: Backing, camera: T.Camera, nea
 }
 type Batch = {
   backing?: Backing
-  mesh: T.Object3D
+  mesh: T.Mesh
   bounds: T.Box3
   pose?: T.Matrix4
   geometry?: T.BufferGeometry
@@ -222,7 +224,7 @@ function candidates(scene: T.Scene) {
     list = []
     for (const mesh of scene.children) {
       const bounds = fixed.get(mesh)
-      if (bounds && !mesh.children.length && mesh.matrixWorld.equals(identity))
+      if (mesh instanceof T.Mesh && bounds && !mesh.children.length && mesh.matrixWorld.equals(identity))
         list.push({ mesh, bounds, backing: supports.get(mesh) })
       else if (mesh instanceof T.Mesh && rigid.has(mesh) && !mesh.children.length) {
         const geometry = mesh.geometry
@@ -290,10 +292,13 @@ function unseen(item: Standing, frustum: T.Frustum, cover: Cover) {
 const view = new T.Frustum()
 const projection = new T.Matrix4()
 export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
+  const joined = joinedIn(scene)
+  const casting = renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate
+  let hidden: Hidden = () => false
   // Scene renders are sequential. A shadow update needs off-camera casters.
   try {
-    if (!renderer.shadowMap.needsUpdate && !renderer.shadowMap.autoUpdate) {
-      if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld()
+    if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld()
+    if (!casting) {
       projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       view.setFromProjectionMatrix(projection, camera.coordinateSystem, camera.reversedDepth)
       const visible = paneMasks.get(camera)
@@ -315,31 +320,36 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       // Both rows render their opaque supports in the river. Use the
       // reflected near plane on the water, never the eye's clipping plane.
       const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
+      hidden = (box, mesh) => {
+        const backing = supports.get(mesh)
+        return (
+          (backings && backing && covered(backing, camera, view.planes[5])) ||
+          (walls && backing && walls.hiddenCast(backing.footprint)) ||
+          (walls && walls.hidden(box)) ||
+          cover?.hidden(box) ||
+          (water && deckHidesBox(camera.position, box)) ||
+          (visible && !visible(box))
+        )
+      }
       for (const { mesh, bounds, pose, geometry, backing } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue
         if (pose) {
-          if ((mesh as T.Mesh).geometry !== geometry || view.intersectsBox(bounds)) continue
+          if (mesh.geometry !== geometry || view.intersectsBox(bounds)) continue
           restore.push(mesh)
           mesh.visible = false
           continue
         }
-        if (
-          !view.intersectsBox(bounds) ||
-          (backings && backing && covered(backing, camera, view.planes[5])) ||
-          (walls && backing && walls.hiddenCast(backing.footprint)) ||
-          (walls && walls.hidden(bounds)) ||
-          cover?.hidden(bounds) ||
-          (water && deckHidesBox(camera.position, bounds)) ||
-          (visible && !visible(bounds))
-        ) {
+        if (!view.intersectsBox(bounds) || hidden(bounds, mesh)) {
           restore.push(mesh)
           mesh.visible = false
         }
       }
     }
+    joined?.prepare(camera, hidden, casting)
     renderer.render(scene, camera)
   } finally {
+    joined?.done()
     for (const mesh of restore) mesh.visible = true
     restore.length = 0
   }

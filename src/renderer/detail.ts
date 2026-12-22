@@ -1,7 +1,9 @@
 import { packNormals } from '../geometry/packing.ts'
 import { shareBacking, staticBatches } from './staticBatches.ts'
 import * as T from 'three'
+import { boxOf } from '../geometry/numbers.ts'
 import { shopOccluders } from './occluders.ts'
+import { hasVersions } from './joined.ts'
 
 // The main view uses the city (0), both rows (1,2) and glass (3).
 // Reflection cameras see the same rows on 4 and 5.
@@ -51,8 +53,7 @@ export function aerialDetail(scene: T.Scene) {
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
     if (material.alphaTest > 0 || material.alphaToCoverage || material.name.startsWith('Garden')) return
     const { geometry } = mesh
-    if (!geometry.boundingBox) geometry.computeBoundingBox()
-    geometry.boundingBox!.getSize(box)
+    boxOf(geometry).getSize(box)
     const field = (mesh as T.InstancedMesh).isInstancedMesh ? (mesh as T.InstancedMesh) : undefined
     const e = field ? field.instanceMatrix.array : mesh.matrixWorld.elements
     let size = 0
@@ -263,6 +264,8 @@ export function detailSet(scene: T.Scene) {
       error = Math.max(error, scale.setFromMatrixScale(matrix).multiply(delta).length())
     }
     mesh.computeBoundingSphere()
+    // The same change, at 0.8 of a pixel, for each copy by itself.
+    if (!transfer) hasVersions(mesh, { shapes: [full, coarse], cells: [0, (error * 2 * 0.9) / 0.8] })
     levels.push({ mesh, full, coarse, error, low: false, transfer })
   }
   // A crop changes the effective focal length, even at constant eye distance.

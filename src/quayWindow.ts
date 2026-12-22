@@ -145,7 +145,7 @@ export function quayWindow(
     // uprights at the quarters. Léon's September view confirms the
     // lower uprights. Keep the opening above the rail clear of stock.
     glass(bottom, top)
-    put(cube, m.stone, 0x776d61, 0, (bottom + top) / 2, -0.097, 3.604, top - bottom, 0.046)
+    put(cube, m.stone, 0xd6cdbb, 0, (bottom + top) / 2, -0.097, 3.604, top - bottom, 0.046)
     put(cube, m.bronze, dark, 0, 2.77, -0.012, 3.612, 0.026, 0.081)
     for (const i of [-3, -1, 0, 1, 3])
       put(cube, m.bronze, dark, 0.45 * i, (bottom + top) / 2, -0.006, 0.027, top - bottom, 0.061)
@@ -368,4 +368,14 @@ export function quayInset(
   put(plane, riverGlass, 0xffffff, 0, 1.276, 0.01, 3.172, 1.752, 1)
   for (const x of [-0.94, 0, 0.94]) put(cube, m.stone, pale, x, 1.276, -0.004, 0.072, 1.752, 0.056)
   put(cube, m.stone, pale, 0, 1.54, 0.009, 3.18, 0.041, 0.05)
+}
+
+// S5 on the avenue, Studio Manuel. A47154 shows a light head with a dark square
+// in it over a tall dark light, and MAD-Avenue the same head at an angle. Nothing
+// behind the glass can be read, so the room stays empty.
+export function manuelFront(put: Put, m: Finishes, cube: T.BufferGeometry) {
+  put(cube, m.stone, 0xd7c8af, 0, 2.947, -0.052, 3.58, 1.205, 0.096)
+  put(cube, m.stone, 0x534437, 0.248, 2.964, 0.012, 0.817, 0.756, 0.052)
+  put(cube, m.bronze, 0x362d29, 0, 2.322, 0.004, 3.57, 0.045, 0.061)
+  put(cube, m.bronze, 0x362d29, -0.814, 1.357, -0.02, 0.064, 1.885, 0.087)
 }

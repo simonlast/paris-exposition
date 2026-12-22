@@ -27,7 +27,7 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
     const arrival = (y) => first(u - 1, y, v + 1, 1, 0, -1).distance
     near(arrival(0.69), Math.SQRT2)
     near(arrival(3.303), Math.SQRT2)
-    near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 0.328)
+    near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 0.435)
     assert.ok(!walkable(u, v))
     assert.ok(walkable(u - 0.89, v + 0.89))
     assert.ok(
@@ -123,7 +123,7 @@ test('Continuous foot route from the avenue, along the gallery and out onto the 
     near(v.z, Z)
   }
   for (const x of [g.west, g.east]) {
-    for (const z of g.piers) {
+    for (const z of x === g.west ? g.piers : g.eastPiers) {
       assert.ok(!walkable(x, z))
       near(first(x, 2.8, z + 0.8, 0, 0, -1).point.z - z, 0.173)
     }

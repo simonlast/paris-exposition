@@ -2,31 +2,14 @@
 // with halls behind it and two planted courts. Bays run along x, avenue at +z,
 // and the post line is z = 0. A45489, A45557S, A45594S and A47055S.
 import * as T from 'three'
+import { mixedBorder } from '../flowerBeds.ts'
 import { box, group, relief, both, sized } from '../kit.ts'
 import { painting } from '../paintings.ts'
-import {
-  ball,
-  blend,
-  blooms,
-  clamp,
-  dice,
-  figure,
-  fuse,
-  hedge,
-  limb,
-  model,
-  painted,
-  planting,
-  sheet,
-  slab,
-  turned,
-  vase,
-  type V3,
-} from '../southKit.ts'
+import { dice, fuse, hedge, painted, planting, sheet, slab, turned, vase, type V3 } from '../southKit.ts'
 import { grow } from '../bedding.ts'
 import { lawn } from '../gardens.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { awning, ceiling, roofAt } from './galleryEave.ts'
+import { awning, courtEave, ceiling, roofAt } from './galleryEave.ts'
 import {
   basketGirl,
   downpipe,
@@ -42,13 +25,45 @@ import {
   plinth,
   plinthTop,
   postBands,
+  nicheMarble,
   postStone,
   westGlass,
   westMarble,
   westWall,
   windowHeight,
 } from './galleryWall.ts'
-import { line, pitch, runs } from './towerSites.ts'
+import {
+  clayPot,
+  dutchDoor,
+  dutchGable,
+  dutchGlass,
+  fence,
+  fenceLength,
+  fresco,
+  gatePier,
+  niche,
+  panel,
+  panelAt,
+  potSoil,
+  tiledSeat,
+  tub,
+} from './dutchFront.ts'
+import {
+  casting,
+  domedPier,
+  hood,
+  lampRow,
+  leanTo,
+  openings,
+  patioFence,
+  privet,
+  shedGate,
+  stems,
+  totem,
+  yew,
+} from './poeteCourt.ts'
+import { decoratorsCourt } from './classSeven.ts'
+import { courtAt, line, pitch, runs } from './towerSites.ts'
 
 const L = pitch,
   wallAt = -3.84,
@@ -57,19 +72,32 @@ const L = pitch,
   wall = 0xefe6d6,
   pale = 0xf8f2e5,
   slate = 0x3c3f40
+// Share of a bay between the last western post and the wine tower.
+const stub = 0.525
 type Side = 'west' | 'east'
 
 export function post(side: Side, z: number, i: number) {
-  const turn = i % 2 === 0
-  relief('gallery-post-' + side + turn, () => postStone(side, turn), 0, 0, z, 1, 1, 1, 0xffffff)
+  const turn = i % 4
+  relief(
+    'gallery-post-' + side + turn,
+    () => postStone(side, turn % 2 === 0, turn > 1),
+    0,
+    0,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
   relief('gallery-bands-' + side, () => postBands(side), 0, 0, z, 1, 1, 1, 0xffffff)
 }
 
 // Structure of one bay over the porch, common to halls and courts.
-function porch() {
+function porch(open = false, wide = false) {
+  const more = wide ? wallAt - courtAt : 0
   const parts: T.BufferGeometry[] = []
   const paving = (x: number, z: number) => mix(0xe4ddd0, 0xcfc7b8, cloud(x * 2, z * 2))
-  parts.push(slab(0, 0, -1.8, L, 0.094, 4.1, 0x9b9384))
+  parts.push(slab(0, 0, -1.8 - more / 2, L, 0.094, 4.1 + more, 0x9b9384))
   // Pale slabs, two to a bay, with a kerb along the path.
   for (const i of both)
     for (let k = 0; k < 3; k++)
@@ -78,10 +106,22 @@ function porch() {
           paving(x + i * 7, z + k * 3),
         ),
       )
+  if (wide)
+    for (const i of both)
+      parts.push(
+        slab((i * L) / 4, 0, -0.44 - 2.5 * 1.27 - more / 2, L / 2 - 0.012, 0.1, more, (x, _y, z) =>
+          paving(x + i * 7, z),
+        ),
+      )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
-  parts.push(slab(0, ceiling, -2.0, L, 0.1, 3.7, 0xffffff), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
+  parts.push(
+    slab(0, ceiling, -1.9 - more / 2, L, 0.1, 3.9 + more, 0xffffff),
+    open
+      ? slab(0, 5.9, -2.1 - more / 2, L, 0.1, 3.4 + more, 0xc7b7a4)
+      : slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4),
+  )
   // A shallow beam from each post to the wall.
-  parts.push(slab(-L / 2, 4.95, -1.9, 0.3, 0.26, 3.7, 0xf0ede6))
+  parts.push(slab(-L / 2, 4.95, -1.9 - more / 2, 0.3, 0.26, 3.7 + more, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
   parts.push(slab(0, 6, -0.62, L, 0.34, 0.5, pale), slab(0, 6.32, -0.6, L, 0.08, 0.6, pale))
   parts.push(slab(0, 6.4, -0.62, L, 0.02, 0.44, 0x5c4c37))
@@ -89,6 +129,24 @@ function porch() {
   return fuse(...parts)
 }
 
+// One console of the outer eave, its wall face at z = 0 and its nose toward -z.
+function eave(x: number) {
+  const q = new T.Shape()
+  q.moveTo(0, 7.22)
+  q.lineTo(0.07, 7.22)
+  q.quadraticCurveTo(0.12, 7.48, 0.4, 7.68)
+  q.lineTo(0.42, 7.78)
+  q.lineTo(0, 7.78)
+  q.closePath()
+  const g = new T.ExtrudeGeometry(q, { depth: 0.12, curveSegments: 8, bevelEnabled: false })
+  return painted(
+    g
+      .translate(0, 0, -0.06)
+      .rotateY(Math.PI / 2)
+      .translate(x, 0, 0),
+    wall,
+  )
+}
 function roofBay() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -153,14 +211,27 @@ function roofBay() {
   slope(-1.86, 8.38, -12.25, 12.4)
   slope(back - 0.5, 8.5, -12.25, 12.4)
   add(slab(0, 12.36, -12.25, L, 0.2, 0.4, 0xa39078))
-  // The plain outer elevation: pilasters, a high window strip and gutter.
-  for (const i of both) add(slab(i * (L / 2 - 0.2), 0, back - 0.05, 0.4, 8.3, 0.4, wall))
+  return fuse(...parts)
+}
+// The outer elevation is a plain wall under the same bracketed eave, with
+// close upright bars between the brackets (A45415).
+function outerEave() {
+  const parts: T.BufferGeometry[] = []
+  const add = (...q: T.BufferGeometry[]) => parts.push(...q)
+  const outer = back - 0.02
+  add(eave(0).translate(0, 0, outer))
   add(
-    slab(0, 8.2, back - 0.2, L, 0.28, 0.6, pale),
-    slab(0, 0, back - 0.02, L, 0.9, 0.24, shade(wall, 0.82)),
+    slab(0, 7.78, outer - 0.3, L, 0.05, 0.62, 0xc4baa8),
+    slab(0, 7.83, outer - 0.33, L, 0.13, 0.68, pale),
+    slab(0, 7.96, outer - 0.2, L, 0.44, 0.5, shade(pale, 0.97)),
   )
-  add(slab(0, 5.6, back - 0.05, 4.4, 0.14, 0.3, pale), slab(0, 7.4, back - 0.05, 4.4, 0.14, 0.3, pale))
-  for (let i = 0; i < 6; i++) add(slab((i - 2.5) * 0.84, 5.7, back - 0.03, 0.14, 1.75, 0.18, pale))
+  add(
+    slab(0, 7.13, outer - 0.04, L, 0.06, 0.1, pale),
+    slab(0, 7.19, outer + 0.03, L, 0.6, 0.02, 0x57544c),
+  )
+  for (let i = 0; i < 22; i++)
+    add(slab(((i + 0.5) / 22 - 0.5) * L, 7.19, outer - 0.02, 0.1, 0.6, 0.08, wall))
+  add(slab(0, 6.4, outer + 0.2, L, 2, 0.36, pale))
   return fuse(...parts)
 }
 function roofGlass() {
@@ -173,9 +244,6 @@ function roofGlass() {
       slab(x, 7.29, -2.84, 0.58, 0.035, 0.03, 0x4c5552),
     )
   }
-  parts.push(
-    slab(0, 5.72, back + 0, 4.2, 1.7, 0.06, (_x, y) => mix(0x2a3432, 0x64706d, (y - 5.7) * 0.6)),
-  )
   const q = fuse(...parts)
   q.name = 'glazed clerestory'
   return q
@@ -189,8 +257,8 @@ function gable() {
   q.lineTo(-2.7, 5.9)
   q.lineTo(-2.7, 8.5)
   q.lineTo(-12.25, 12.75)
-  q.lineTo(back - 0.2, 8.85)
-  q.lineTo(back - 0.2, 0)
+  q.lineTo(back - 0.03, 8.75)
+  q.lineTo(back - 0.03, 0)
   q.closePath()
   // The profile lies across the hall. Its own x becomes local z.
   const body = painted(
@@ -216,174 +284,6 @@ const dutchX = -13.35,
   dutchScale = 0.931,
   // The hall behind keeps its ridge below the parapet.
   dutchRoof = 0.92
-const dutch = { half: 8.97, mural: 7.78, foot: 4.87, side: 8.81, peak: 11.06, door: 0.09 }
-function dutchGable() {
-  const { half, door } = dutch,
-    parts: T.BufferGeometry[] = []
-  const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  const q = new T.Shape()
-  q.moveTo(-half, 0)
-  for (const [x, y] of [
-    [half, 0],
-    [half, 9.92],
-    [7.95, 9.92],
-    [7.85, 10.06],
-    [0, 12.45],
-    [-7.85, 10.06],
-    [-7.95, 9.92],
-    [-half, 9.92],
-  ])
-    q.lineTo(x, y)
-  q.closePath()
-  add(
-    painted(new T.ExtrudeGeometry(q, { depth: 0.34, bevelEnabled: false }).translate(0, 0, -0.34), pale),
-  )
-  for (const i of both) {
-    // Waved fillets run down each shoulder.
-    for (const [x, low] of [
-      [8.52, 8.1],
-      [8.3, 8.1],
-      [7.88, 9],
-    ])
-      add(
-        sheet(
-          2,
-          26,
-          (u, v): V3 => [
-            i * x + (u - 0.5) * 0.07 + 0.022 * Math.sin(v * 21),
-            low + v * (9.9 - low),
-            0.012 + 0.03 * Math.sin(u * Math.PI),
-          ],
-          shade(pale, 0.84),
-        ),
-      )
-    const l = (half + 1.615) / 2,
-      w = half - 1.615
-    add(slab(i * l + door * (1 - l / half), 0, 0.09, w, 0.94, 0.18, shade(wall, 0.88)))
-    // Terracotta panel in a plain frame.
-    const X = i * 5.4 - 0.02
-    add(slab(X, 0.94, 0.02, 1.74, 3.33, 0.04, 0xc08e5c))
-    for (const e of both) add(slab(X + e * 1.09, 0.94, 0.04, 0.42, 3.33, 0.08, pale))
-    add(slab(X, 4.27, 0.07, 2.56, 0.1, 0.16, pale))
-    const clay = (_x: number, y: number, z: number) =>
-      mix(0x9c6c42, 0xd9ab78, 0.25 + z * 1.4 + 0.1 * Math.sin(y * 9))
-    for (const [k, u] of [-0.36, 0.2].entries()) {
-      const body = model(
-        figure(3, 0.05, [2.1 - k * 0.5, 0.8], true),
-        [-1, -0.05, -0.5],
-        [1.1, 3.5, 0.6],
-        32,
-        clay,
-      )
-      add(body.scale(0.62, 0.7, 0.4).translate(X + i * u, 1.12, 0.06 + 0.02 * k))
-    }
-    for (let k = 0; k < 26; k++) {
-      const leaf = new T.IcosahedronGeometry(1, 1)
-        .scale(0.07, 0.17, 0.035)
-        .rotateZ(0.9 * Math.sin(k * 1.7))
-      add(
-        painted(
-          leaf.translate(X + 0.72 * Math.sin(k * 2.4), 3.1 + 1.02 * ((k * 0.618) % 1), 0.05),
-          (_x, _y, z) => mix(0x9c6c42, 0xd3a26e, z * 9),
-        ),
-      )
-    }
-    // Door surround, its plaque and the outer light.
-    add(slab(door + i * 1.89, 0.94, 0.08, 0.55, 5.1, 0.16, pale))
-    add(slab(door + i * 1.89, 2.36, 0.17, 0.5, 0.22, 0.03, shade(pale, 0.86)))
-    add(slab(door + i * 1.89, 2.42, 0.186, 0.4, 0.1, 0.01, 0xa98d5c))
-  }
-  add(slab(door, 5.32, 0.08, 3.24, 0.72, 0.16, pale), slab(door, 6.04, 0.12, 4.5, 0.16, 0.24, wall))
-  add(slab(door, 6.2, 0.17, 5.46, 0.35, 0.36, pale), slab(door, 6.55, 0.08, 4.34, 0.44, 0.18, pale))
-  // A row of shallow scallops on the edge of the canopy.
-  for (let k = 0; k < 9; k++)
-    add(
-      painted(
-        new T.SphereGeometry(0.29, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2)
-          .scale(1, 0.55, 0.16)
-          .translate(door + (k - 4) * 0.6, 6.36, 0.35),
-        shade(pale, 0.95),
-      ),
-    )
-  // Three leaded lights over a pair of glazed doors, the inner bay left open.
-  const iron = 0x3b3c39,
-    grey = 0xb9b6ab
-  add(slab(door, 0.22, 0.01, 3.23, 5.1, 0.02, 0x191a19))
-  for (let k = -1; k <= 1; k++) {
-    const x = door + k * 1.077
-    add(slab(x, 3.04, 0.03, 1, 2.24, 0.02, 0x6c706c))
-    for (const e of both) {
-      add(slab(x + e * 0.515, 2.98, 0.08, 0.075, 2.34, 0.1, iron))
-      add(slab(x + e * 0.44, 3.08, 0.06, 0.03, 2.16, 0.03, iron))
-      // Funnel of pale glass above, its mirror below.
-      for (const [a, b, y, Y] of [
-        [0.36, 0.1, 5.2, 4.3],
-        [0.1, 0.4, 3.95, 3.1],
-      ]) {
-        const g = new T.BoxGeometry(0.022, Math.hypot(b - a, Y - y), 0.03)
-        g.rotateZ(Math.atan2(e * (a - b), y - Y) * -1)
-        add(painted(g.translate(x + (e * (a + b)) / 2, (y + Y) / 2, 0.06), iron))
-      }
-    }
-    add(
-      sheet(
-        6,
-        12,
-        (u, v): V3 => [x + (u - 0.5) * (0.22 + 0.5 * v), 4.3 + 0.9 * v, 0.045],
-        (_x, y) => mix(0xa9aaa2, 0xd6d3c6, (y - 4.3) / 0.9),
-      ),
-      slab(x, 3.95, 0.06, 0.2, 0.35, 0.03, 0x4c4d47),
-      slab(x, 3.62, 0.045, 0.66, 0.28, 0.01, 0xd9d6cb),
-    )
-    for (let r = 0; r < 5; r++) add(slab(x, 3.12 + r * 0.1, 0.055, 0.8, 0.018, 0.02, iron))
-  }
-  add(slab(door, 2.9, 0.09, 3.23, 0.1, 0.14, grey))
-  for (const e of both) {
-    const x = door + e * 1.08,
-      tone = e < 0 ? 0xc9c6bb : 0x6b6a62
-    for (const f of both) add(slab(x + f * 0.46, 0.22, 0.06, 0.13, 2.68, 0.07, tone))
-    add(slab(x, 0.22, 0.05, 1.03, 0.95, 0.05, tone), slab(x, 2.78, 0.06, 1.03, 0.12, 0.07, tone))
-    add(slab(x, 1.17, 0.03, 0.8, 1.6, 0.01, 0x4c5450))
-    for (let k = 1; k < 5; k++) add(slab(x - 0.4 + k * 0.16, 1.95, 0.06, 0.028, 0.83, 0.04, tone))
-    for (let k = 0; k < 5; k++) add(slab(x, 1.78 + k * 0.2, 0.06, 0.8, 0.028, 0.04, tone))
-    for (let k = 0; k < 13; k++) add(slab(x - 0.42 + k * 0.07, 1.14, 0.13, 0.018, 0.55, 0.02, 0xd6d1c2))
-    for (const y of [1.14, 1.69]) add(slab(x, y, 0.13, 0.92, 0.035, 0.03, 0xd6d1c2))
-  }
-  // Two broad steps.
-  add(slab(door, 0, 0.45, 4.7, 0.11, 0.9, 0xc9c0ae), slab(door, 0.11, 0.32, 4.2, 0.11, 0.64, 0xd3cab8))
-  return fuse(...parts)
-}
-
-// Carved porphyry shaft with a bronze group, height about 5.3 m.
-function totem() {
-  const shaft = turned(
-    [
-      [0.13, 0],
-      [0.135, 0.2],
-      [0.12, 0.9],
-      ...Array.from({ length: 40 }, (_, i): [number, number] => [0.118, 1 + i * 0.078]),
-      [0.15, 4.18],
-      [0.15, 4.28],
-    ],
-    14,
-    0x7d5a4a,
-  )
-  const p = shaft.getAttribute('position'),
-    c = shaft.getAttribute('color')
-  const tone = new T.Color()
-  for (let i = 0; i < p.count; i++) {
-    tone.setHex(mix(0x6b5145, 0xc0a695, cloud(p.getX(i) * 12 + p.getZ(i) * 9, p.getY(i) * 5)))
-    c.setXYZ(i, tone.r, tone.g, tone.b)
-  }
-  const man = model(
-    figure(1.05, 0.08, [2.5, 0.7]),
-    [-0.45, -0.02, -0.25],
-    [0.5, 1.25, 0.3],
-    34,
-    0x3c3a2f,
-  )
-  return fuse(shaft, man.translate(0, 4.28, 0))
-}
 function rail() {
   // One 2.2 m length of white palisade and its ball-topped pier.
   const parts = [slab(0, 0.24, 0, 2.2, 0.09, 0.06, pale), slab(0, 1.05, 0, 2.2, 0.09, 0.07, pale)]
@@ -402,48 +302,6 @@ function rail() {
       pale,
     ).translate(1.1, 0, 0),
   )
-  return fuse(...parts)
-}
-// Square pier of the gate in A47175S: open trellis, a carved panel and a ball.
-function gatePier() {
-  const parts = [slab(0, 0, 0, 0.5, 0.1, 0.5, pale)]
-  for (const x of both)
-    for (const z of both) parts.push(slab(x * 0.18, 0.1, z * 0.18, 0.08, 1.9, 0.08, pale))
-  for (const y of [0.35, 0.72, 1.09, 1.46]) {
-    for (const i of both)
-      parts.push(
-        slab(0, y, i * 0.18, 0.44, 0.045, 0.045, pale),
-        slab(i * 0.18, y, 0, 0.045, 0.045, 0.44, pale),
-      )
-  }
-  parts.push(
-    slab(0, 1.58, 0, 0.35, 0.36, 0.35, shade(pale, 0.9)),
-    slab(0, 1.94, 0, 0.5, 0.08, 0.5, pale),
-  )
-  parts.push(
-    turned(
-      [
-        [0.1, 2.02],
-        [0.13, 2.05],
-        [0.145, 2.08],
-        [0.145, 2.18],
-        [0.13, 2.19],
-        [0.15, 2.27],
-        [0.13, 2.37],
-        [0.07, 2.43],
-        [0, 2.45],
-      ],
-      18,
-      pale,
-    ),
-  )
-  return fuse(...parts)
-}
-function trellis() {
-  const parts: T.BufferGeometry[] = []
-  for (const y of [0.35, 0.72, 1.09, 1.46]) parts.push(slab(0, y, 0, 3.2, 0.05, 0.05, pale))
-  for (let i = 0; i < 13; i++)
-    parts.push(slab((i - 6) * 0.25, 0.08, 0, 0.045, i % 4 === 2 ? 1.62 : 1.42, 0.045, pale))
   return fuse(...parts)
 }
 // The white screen behind the seat in A45489 and A45517S: open squares of
@@ -465,8 +323,19 @@ function screen() {
 // and a high back with a moulded arch. Its colour is that of the plate.
 const cast = 0xd9cfbe
 function bench() {
-  const grain = (x: number, y: number, z: number) =>
-    shade(cast, 0.9 + 0.13 * cloud(x * 3 + z * 2, y * 4) + 0.05 * cloud(x * 23, y * 19 + z * 17))
+  // Cast in blocks: each has its own tone, rain has greyed the foot and the
+  // ledges, and thin joints run between them.
+  const grain = (x: number, y: number, z: number) => {
+    const block = cloud(
+      Math.floor((x + 1.42) / 0.71) * 5.3 + (z > 0 ? 9 : 0),
+      Math.floor(y / 0.55) * 3.7,
+    )
+    const wet = Math.max(0, 0.35 - y) * 0.7 + 0.16 * cloud(x * 9, 0.4) * cloud(x * 2, y * 1.5)
+    return shade(
+      mix(cast, 0xa79f90, Math.min(0.7, 0.45 * block + wet)),
+      0.88 + 0.14 * cloud(x * 3 + z * 2, y * 4) + 0.1 * cloud(x * 23, y * 19 + z * 17),
+    )
+  }
   const arch = (r: number) => (t: number) => [
     0.98 * r * Math.sin(t),
     1.12 + (0.35 + 0.98 * (r - 1)) * Math.cos(t),
@@ -541,6 +410,10 @@ function bench() {
     for (let k = 0; k < 5; k++)
       parts.push(slab(i * 1.3 + (k - 2) * 0.05, 0.2, 0.353, 0.04, 0.04, 0.006, 0x7b765f))
   }
+  for (const x of [-0.71, 0, 0.71])
+    parts.push(slab(x, 0.53, -0.246, 0.007, x ? 0.42 : 0.72, 0.004, 0x857c6d))
+  parts.push(slab(0, 0.8, -0.246, 2.2, 0.007, 0.004, 0x857c6d))
+  for (const x of [-0.58, 0.58]) parts.push(slab(x, 0, 0.231, 0.007, 0.42, 0.004, 0x857c6d))
   parts.push(slab(0, 0, -0.03, 2.3, 0.42, 0.52, grain), slab(0, 0.42, 0, 2.3, 0.035, 0.58, 0x6f685b))
   parts.push(slab(0, 0.455, 0, 2.3, 0.075, 0.6, grain))
   // The seat's edge is a strip of small pale tiles.
@@ -592,9 +465,12 @@ const pier = (i: number) =>
 function front(side: Side, i: number) {
   group(0, 0, wallAt, 0, () => {
     if (side === 'west') {
-      relief('gallery-west', westWall, 0, 0, 0, 1, 1, 1, 0xffffff)
-      relief('gallery-west-marble', westMarble, 0, 0, 0, 1, 1, 1, 0xffffff)
-      relief('gallery-west-glass', westGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
+      // A45489 has windows at both ends of the short hall. A45488 has a door in
+      // the ninth bay and a window in the tenth, counted from its solved camera.
+      const kind = i % 2 ? 'door' : 'window'
+      relief('gallery-west-' + kind, () => westWall(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-west-marble-' + kind, () => westMarble(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-west-glass-' + kind, () => westGlass(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
       return
     }
     const kind = picture(i)
@@ -610,19 +486,65 @@ function front(side: Side, i: number) {
   })
 }
 function bay(side: Side, kind: 'hall' | 'court', i: number) {
-  relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff)
-  relief('gallery-porch', porch, 0, 0, 0, 1, 1, 1, 0xffffff)
+  const east = side === 'east',
+    eave = () => relief('gallery-awning-' + side, () => awning(1, east), 0, 0, 0, 1, 1, 1, 0xffffff)
+  eave()
+  if (kind === 'court')
+    relief('gallery-porch-open-' + side, () => porch(true, !east), 0, 0, 0, 1, 1, 1, 0xffffff)
+  else relief('gallery-porch', () => porch(), 0, 0, 0, 1, 1, 1, 0xffffff)
   roses(6.3, -0.5, i, side)
   if (kind === 'hall') {
     const low = side === 'west' && i < 3 ? dutchRoof : 1
     front(side, i)
     relief('gallery-roof', roofBay, 0, 0, 0, 1, low, 1, 0xffffff)
+    relief('gallery-eave', outerEave, 0, low < 1 ? 0.6 : 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-roof-glass', roofGlass, 0, 0, 0, 1, low, 1, 0xffffff)
-    box(0, 0, -12.95, L, 5.9, 17.8, wall)
+    const end = side === 'west' ? 0 : i === 24 ? -1 : i === 2 || i === 20 ? 1 : 0
+    if (end) {
+      // The same room as behind the Dutch door, at one end of the bay.
+      const deep = 2.8,
+        door = -12.8
+      box((-end * deep) / 2, 0, -12.95, L - deep, 5.9, 17.8, wall)
+      for (const [a, b] of [
+        [-21.85, door - 2],
+        [door + 2, -4.05],
+      ])
+        box(end * ((L - deep) / 2 - 0.2), 0, (a + b) / 2, deep - 0.4, 5.9, b - a, wall)
+    } else if (side === 'west' && i === 2) {
+      // A room behind the Dutch door, 2.8 m deep.
+      const deep = 2.8
+      box(deep / 2, 0, -12.95, L - deep, 5.9, 17.8, wall)
+      for (const [a, b] of [
+        [-21.85, dutchX - 1.95],
+        [dutchX + 2.1, -4.05],
+      ])
+        box((deep - L) / 2, 0, (a + b) / 2, deep, 5.9, b - a, wall)
+    } else box(0, 0, -12.95, L, 5.9, 17.8, wall)
     box(0, 5.9, -12.4, L, low < 1 ? 1.84 : 2.4, 18.8, wall)
   } else {
-    // The court side repeats the tiled lip and trough.
-    group(0, 0, wallAt, 180, () => relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff))
+    // Toward the court the eave is a plain brown edge without tiles, and the
+    // roses stand in a pale trough held clear of the roof (A46154, A47175S).
+    group(0, 0, side === 'west' ? courtAt : wallAt, 180, () => {
+      relief('gallery-court-eave', courtEave, 0, 0, 0, 1, 1, 1, 0xffffff)
+      const roll = dice(i * 31 + 3)
+      for (const kind of ['foliage', 'rose'] as const)
+        grow(
+          kind,
+          Array.from({ length: kind === 'rose' ? 14 : 22 }, () => {
+            const s = 0.24 + 0.24 * roll()
+            return {
+              x: (roll() - 0.5) * L,
+              y: 5.86,
+              z: 0.52 + 0.3 * (roll() - 0.5),
+              size: s,
+              height: s * (0.7 + 0.5 * roll()),
+              turn: 6.3 * roll(),
+              tilt: new T.Vector3(roll() - 0.5, 1, 0.9 * roll() - 0.2).normalize(),
+              colour: [0xf0dcd8, 0xe3b9b6, 0xf6eee8, 0xd9b45c][Math.floor(roll() * 4)],
+            }
+          }),
+        )
+    })
   }
 }
 // Roses in the trough above the tiles. Single canes lean out over the lip,
@@ -633,7 +555,7 @@ function roses(y: number, z: number, i: number, side: Side) {
   const jog = (k: number) => k * (roll() - 0.5)
   const tones = [0xf0dcd8, 0xe3b9b6, 0xf6eee8, 0xc98a8c]
   const east = side === 'east'
-  const n = east ? 3 : 11 + ((i * 5) % 4)
+  const n = east ? 3 : 17 + ((i * 5) % 4)
   const plants = (lean: number, size: number) =>
     Array.from({ length: n }, (_, k) => {
       const s = size * (0.6 + 0.7 * roll())
@@ -648,15 +570,35 @@ function roses(y: number, z: number, i: number, side: Side) {
         colour: tones[Math.floor(roll() * tones.length)],
       }
     })
-  grow('rose', plants(0.35, east ? 0.26 : 0.42))
-  grow('foliage', plants(0.5, east ? 0.22 : 0.36))
+  grow('rose', plants(0.35, east ? 0.26 : 0.32))
+  grow('foliage', plants(0.5, east ? 0.22 : 0.28))
+  // In the west loose clumps lean out over the tiles all along the lip, thick in
+  // one place and thin in the next (A45489).
+  if (!east)
+    for (const kind of ['rose', 'foliage'] as const)
+      grow(
+        kind,
+        Array.from({ length: 20 }, (_, k) => {
+          const s = 0.17 + 0.3 * roll() * roll() + 0.1 * cloud(k * 0.9 + i * 7, 3)
+          return {
+            x: ((k + 0.5 + jog(1.6)) / 20 - 0.5) * L,
+            y: 5.6 + jog(0.06),
+            z: 0.84 + jog(0.1),
+            size: s,
+            height: s * (0.8 + 0.8 * roll()),
+            turn: 6.3 * roll(),
+            tilt: new T.Vector3(jog(0.9), 1, 0.25 + jog(0.5)).normalize(),
+            colour: tones[Math.floor(roll() * tones.length)],
+          }
+        }),
+      )
   // Canes wander down the tiles in a few places and hang about the lip.
   const drifts = [jog(L), jog(L), jog(L)]
   grow(
     'rose',
-    Array.from({ length: east ? 0 : 13 }, (_, k) => {
+    Array.from({ length: east ? 0 : 24 }, (_, k) => {
       const down = 0.9 * Math.sqrt(roll()),
-        s = 0.35 + 0.4 * roll()
+        s = 0.16 + 0.22 * roll()
       return {
         x: Math.max(-L / 2, Math.min(L / 2, drifts[k % 3] + jog(1.5))),
         y: roofAt(down) + 0.03,
@@ -679,7 +621,22 @@ function court(width: number) {
   lawn(0, mid - 0.6, width - 4.6, 11.2, 0.09)
   hedge(0, 0.05, back + 0.7, width - 0.8, 2.3, 0.9)
   for (const i of both) hedge(i * (width / 2 - 1.8), 0.05, mid - 0.8, 0.6, 0.75, 9.8)
-  blooms(0, 0.08, mid + 4.5, width - 6, 0.5, 0.8, [0xc8432f, 0xe7a54a, 0xe8dccb], false)
+  // No plate shows these courts. The border follows the one of A45514.
+  const z = mid + 4.5,
+    end = width / 2 - 3
+  mixedBorder(
+    [
+      [-end, z - 0.5],
+      [-end * 0.3, z - 0.72],
+      [end * 0.4, z - 0.45],
+      [end, z - 0.62],
+      [end, z + 0.42],
+      [end * 0.2, z + 0.62],
+      [-end * 0.5, z + 0.4],
+      [-end, z + 0.55],
+    ],
+    { y: 0.08, front: (_x, v) => 0.75 - Math.abs(v - z) },
+  )
   relief('gallery-fountain', fountain, 0, 0.05, back + 3.2, 1.25, 1.25, 1.25, 0xffffff)
   for (const i of both) {
     planting('cone', i * 2.3, 0.05, back + 2.4, 1.1, 3.4, 1.1)
@@ -692,6 +649,81 @@ function court(width: number) {
     if (Math.abs(i) > 1) relief('gallery-rail', rail, i * 2.3, 0.05, -5.7, 1, 1, 1, 0xffffff)
   }
 }
+// The first eastern court. Through the posts A45557S shows a planted trough
+// along the porch, a white fence behind it, and two piers with domed heads one
+// behind the other, as at the gate of the western court. The passage they stand
+// at is taken to be as deep as that one.
+function firstCourt(width: number) {
+  const mid = (back - 4.9) / 2
+  box(0, 0.01, mid, width, 0.05, 17.4, 0xcdc4b2)
+  lawn(0, mid - 2.2, width - 5.4, 9.4, 0.09)
+  hedge(0, 0.05, back + 0.7, width - 0.8, 2.3, 0.9)
+  relief('gallery-fountain', fountain, 0, 0.05, back + 3.2, 1.25, 1.25, 1.25, 0xffffff)
+  for (const i of both) {
+    planting('cone', i * 5.2, 0.05, back + 2.1, 1.3, 4.2, 1.3)
+    for (const z of [-4.76, -6.36]) {
+      relief('gallery-gate-pier', gatePier, i * 3, 0.05, z, 1, 1, 1, 0xffffff)
+      for (let k = 0; k < 3; k++)
+        relief('gallery-fence', fence, i * (3.22 + (k + 0.5) * fenceLength), 0.05, z, 1, 1, 1, 0xffffff)
+    }
+    const from = 3.3,
+      to = width / 2 - 0.5,
+      roll = dice(511 + i)
+    box((i * (from + to)) / 2, 0.05, -4.4, to - from, 0.38, 0.34, 0x5d6660)
+    grow(
+      'privet',
+      Array.from({ length: Math.round((to - from) / 0.2) }, (_, k) => ({
+        x: i * (from + 0.1 + 0.2 * k),
+        y: 0.36,
+        z: -4.4 + 0.14 * (roll() - 0.5),
+        size: 0.6 + 0.16 * roll(),
+        height: 0.95 * (0.9 + 0.2 * roll()),
+        turn: 6.3 * roll(),
+      })),
+    )
+  }
+}
+function planter() {
+  const green = (x: number, y: number) => mix(0x4a514b, 0x737a72, cloud(x * 2.2, y * 7))
+  const parts = [slab(0, 0.06, 0, 5.7, 0.36, 0.72, green), slab(0, 0.42, 0, 5.73, 0.016, 0.75, 0x6d776f)]
+  for (const x of [-2.4, 0, 2.4]) parts.push(slab(x, 0, 0, 0.12, 0.06, 0.66, 0x3a3f3a))
+  return fuse(...parts, slab(0, 0.45, 0, 5.6, 0.012, 0.62, 0x3b3026))
+}
+// What A45415 shows along the path, placed from its camera.
+function pathSide() {
+  const white = 0xffffff,
+    { post, start } = line.west,
+    middle = start + 4.5 * L
+  const at = (x: number, z: number, turn: number, fn: () => void) =>
+    group(middle - z, 0, x - post, turn, fn)
+  at(-63.48, 339.3, 0, () => {
+    relief('gallery-totem', totem, 0, 0.05, 0, 1, 1, 1, white)
+    relief('gallery-bronze', () => casting(false), 0, 0.05, 0, 1, 1, 1, white, 46)
+  })
+  // Her pair is missing from A46154 and A47175S, taken at other times.
+  at(-62.83, 330.8, 0, () => {
+    relief('gallery-totem', totem, 0, 0.05, 0, 1.07, 1.075, 1.07, white)
+    relief('gallery-bronze-pair', () => casting(true), 0, 0.05, 0, 1.07, 1.075, 1.07, white, -10)
+  })
+  at(-63.83, 337.45, 180, () => relief('gallery-bench', bench, 0, 0.05, 0, 1, 1, 1, white))
+  // Domed piers end the two fences toward the path.
+  for (const z of [334.83, 339.43])
+    at(-62.5, z, 0, () => relief('gallery-domed-pier', domedPier, 0, 0.05, 0, 1, 1.07, 1, white))
+  // A clipped hedge on bare stems, in a long green box.
+  at(-60.75, 339.9, 90, () => {
+    relief('gallery-planter', planter, 0, 0.05, 0, 1, 1, 1, white)
+    relief('gallery-stems', () => stems(5.5), 0, 0.44, 0, 1, 1, 1, white)
+    relief('gallery-privet', () => privet(5.5), 0, 0.58, 0, 1, 1, 1, white)
+  })
+  // By the wall of the long hall: the patio fence and the hood of its door.
+  at(-63.61, 346.05, 180, () => relief('gallery-patio-fence', patioFence, 0, 0.05, 0, 1, 1, 1, white))
+  at(-63.53, 347.45, 180, () => relief('gallery-hood', hood, 0, 0.05, 0, 1, 1, 1, white))
+  at(-63.53, 349.2, 180, () => relief('gallery-lamps', () => lampRow(9), 0, 0.02, 0, 1, 1, 1, white))
+  // Against the wall north of the court: a shed, a small gate, three openings.
+  at(-64.38, 321.9, 90, () => relief('gallery-lean-to', leanTo, 0, 0.02, 0, 1, 1, 1, white))
+  at(-63.83, 326.1, 90, () => relief('gallery-shed-gate', shedGate, 0, 0.02, 0, 1, 1, 1, white))
+  at(-63.51, 321.8, 180, () => relief('gallery-openings', openings, 0, 0.02, 0, 1, 1, 1, white))
+}
 // The sculpture court, open to the path on the west. A45415 gives the places:
 // a totem at (-63.5, 339.3), its pair by the wall, a bench between and a
 // planter. A45489 gives the seat and screen just behind the porch.
@@ -701,34 +733,73 @@ function sculptureCourt(width: number) {
   box(0, 0.01, mid, width, 0.05, 17.4, 0xcdc4b2)
   relief('gallery-bench', bench, 0, 0.05, -4.63, 1, 1, 1, white)
   relief('gallery-screen', screen, 0, 0.05, -5.12, 1, 1, 1, white)
-  // The rest was measured from the Dutch door, which stands 9.54 m off.
-  group(2.94, 0, 0, 0, () => {
-    relief('gallery-totem', totem, -6.4, 0.05, -21.85, 1, 1, 1, white, 200)
-    relief('gallery-totem', totem, 4.5, 0.05, -20.65, 1, 1, 1, white, 160)
-    relief('gallery-bench', bench, -3.6, 0.05, -21.4, 1, 1, 1, white, 180)
-    // The palisade makes a small enclosure behind the western bench.
-    for (let i = 0; i < 3; i++) relief('gallery-rail', rail, -4.9 + i * 2.2, 0.05, -20.8, 1, 1, 1, white)
-    for (const x of [-6, 0.6])
-      for (const z of [-17.4, -19.7]) relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
-    box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
-    hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
-    lawn(-2.7, -17.45, 5.6, 5.7, 0.09)
-    planting('ball', -2.7, 0.1, -19.4, 1.9, 1.5, 1.9)
-    relief('gallery-fountain', fountain, -2.7, 0.05, -17.4, 1, 1, 1, white)
-    // A47175S looks north through this gate to the Dutch door.
-    for (const z of [-14.91, -11.1]) {
-      for (const x of [-5.16, -1.83]) relief('gallery-gate-pier', gatePier, x, 0.05, z, 1, 1, 1, white)
-      relief('gallery-trellis', trellis, -3.5, 0.05, z, 1, 1, 1, white)
+  // The rest was measured from the Dutch front, in metres west of the posts and
+  // south of the wall's face. A45415 has a second totem before the west end of
+  // the front, which A46154 and A47175S show without one. It is left out.
+  const front = width / 2 - 0.35
+  const put = (x: number, z: number, turn: number, fn: () => void) => group(front - z, 0.05, x, turn, fn)
+  const ridge = dutchX
+  // Two fences of open squares cross the court, each with a gate on the axis of
+  // the door, the farther 8.2 m from the wall.
+  for (const z of [8.2, 12.8])
+    for (const i of both) {
+      put(ridge + i * 2, z, 90, () => relief('gallery-gate-pier', gatePier, 0, 0, 0, 1, 1, 1, white))
+      // The near fence runs on to the posts of the porch (A46163S).
+      const n = i > 0 && z > 9 ? 4 : 3
+      for (let k = 0; k < n; k++)
+        put(ridge + i * (2.22 + (k + 0.5) * fenceLength), z, 90, () =>
+          relief('gallery-fence', fence, 0, 0, 0, 1, 1, 1, white),
+        )
     }
-    relief('gallery-trellis', trellis, -5.16, 0.05, -9.3, 1, 1, 1, white, 90)
-    relief('gallery-trellis', trellis, -5.16, 0.05, -16.7, 1, 1, 1, white, 90)
-    hedge(-5.8, 0.05, -16.4, 0.6, 1.2, 2.6)
-    hedge(-5.8, 0.05, -9.2, 0.6, 1.2, 2.8)
-    for (const z of [-21.05, -6.5]) {
-      box(5.65, 0.05, z, 0.8, 0.6, 0.8, 0x6b6f64)
-      planting('cone', 5.65, 0.6, z, 1.25, 3.2, 1.25)
+  // Hedges stand before and behind the fences on bare stems.
+  const roll = dice(4717)
+  for (const [z, high] of [
+    [13.45, 1.48],
+    [7.4, 1.36],
+  ])
+    for (const i of both) {
+      if (i < 0 && z > 9) continue
+      put(0, z, 90, () =>
+        grow(
+          'privet',
+          Array.from({ length: i > 0 && z > 9 ? 33 : 22 }, (_, k) => ({
+            x: ridge + i * (1.95 + (z < 9 ? 0.6 : 0) + k * 0.2),
+            y: 0,
+            z: 0.3 * (roll() - 0.5),
+            size: 0.75 + 0.2 * roll(),
+            height: high * (0.92 + 0.16 * roll()),
+            turn: 6.3 * roll(),
+          })),
+        ),
+      )
     }
-  })
+  put(ridge + 5.25, 13.45, 90, () => box(0, 0, 0, 6.7, 0.36, 0.5, 0x8d877b))
+  for (const i of both) {
+    put(ridge + i * 5.03, 0.03, 90, () =>
+      relief('gallery-tiled-seat', tiledSeat, 0, 0, 0, 1, 1, 1, white),
+    )
+    put(ridge + i * 2.75, 0.55, 90, () => {
+      relief('gallery-clay-pot', clayPot, 0, 0, 0, 1, 1, 1, white)
+      grow(
+        'pelargonium',
+        [0, 1, 2].map((k) => ({
+          x: 0.07 * Math.sin(k * 2.1),
+          y: potSoil,
+          z: 0.07 * Math.cos(k * 2.1),
+          size: 0.42,
+          height: 0.5 + 0.1 * k,
+          turn: 2.1 * k + i,
+          colour: [0xc4513e, 0xd46a55, 0xb8402f][k],
+        })),
+      )
+    })
+    put(ridge + i * 7.5, 0.85, 0, () => {
+      relief('gallery-tub', tub, 0, 0, 0, 1, 1, 1, white)
+      relief('gallery-yew', yew, 0, 0.82, 0, 0.8, 0.82, 0.8, white, i * 80)
+    })
+  }
+  relief('gallery-fountain', fountain, 0.24, 0.05, -17.4, 1, 1, 1, white)
+  pathSide()
 }
 
 export function longGallery(side: Side) {
@@ -741,9 +812,11 @@ export function longGallery(side: Side) {
     at(i, () => {
       post(side, 0, i)
       // Rainwater pipes stand on every third post in the views of each side.
-      if (i % 3 === 0) relief('gallery-pipe', downpipe, 0, 0, west ? 0.3 : 0.25, 1, 1, 1, 0xffffff)
+      // A45489 shows none on the post its photographer stood beside.
+      if (i % 3 === 0 && !(west && i === 6))
+        relief('gallery-pipe', downpipe, 0, 0, west ? 0.3 : 0.25, 1, 1, 1, 0xffffff)
       const court = runs.find((r) => r.kind === 'court' && i > r.from && i < r.to)
-      if (court) post(side, wallAt, i)
+      if (court) post(side, west ? courtAt : wallAt, i)
       if (!west && (i === 6 || i === 21)) {
         const way = i === 6 ? 1 : -1
         relief('gallery-corner' + way, () => eastCorner(way), 0, 0, wallAt, 1, 1, 1, 0xffffff)
@@ -757,12 +830,33 @@ export function longGallery(side: Side) {
       relief('gallery-plinth-top', plinthTop, -0.1, 0, wallAt + 0.42, 1, 1, 1, 0xffffff)
       relief('gallery-girl', basketGirl, -0.1, 1.58, wallAt + 0.4, 1, 1, 1, 0xffffff)
     })
+  // The porch runs on to the tower in half a bay, past a plain wall with one
+  // recess (A45489).
+  if (west)
+    at(-stub / 2, () => {
+      relief('gallery-awning-stub', () => awning(stub), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-porch', () => porch(), 0, 0, 0, stub, 1, 1, 0xffffff)
+      relief('gallery-roof', roofBay, 0, 0, 0, stub, dutchRoof, 1, 0xffffff)
+      box(0, 0, -12.95, L * stub, 5.9, 17.8, wall)
+      box(0, 5.9, -12.4, L * stub, 1.84, 18.8, wall)
+      group(0, 0, wallAt, 0, () => {
+        box(0, 0.1, 0.02, L * stub, 0.5, 0.08, pale)
+        box(0, 0.9, 0.02, 1.5, 3.6, 0.05, shade(wall, 0.86))
+        for (const i of both) box(i * 0.85, 0.6, 0.04, 0.2, 4.2, 0.12, pale)
+        box(0, 4.5, 0.04, 1.9, 0.16, 0.14, pale)
+      })
+    })
   // Plain wall from the hall's corner to the Dutch front.
   if (west) at(3, () => box(-0.2, 0, wallAt - 0.75, 0.3, 5.9, 1.6, pale))
+  if (!west) decoratorsCourt(q.post + 12.8)
   for (const r of runs) {
     for (let i = r.from; i < r.to; i++) at(i + 0.5, () => bay(side, r.kind, i))
     if (r.kind === 'court') {
-      at((r.from + r.to) / 2, () => (west && r.from === 3 ? sculptureCourt : court)((r.to - r.from) * L))
+      // The southern eastern court has its own fronts and garden.
+      if (!west && r.from === 21) continue
+      at((r.from + r.to) / 2, () =>
+        (r.from !== 3 ? court : west ? sculptureCourt : firstCourt)((r.to - r.from) * L),
+      )
       continue
     }
     for (const [i, south] of [
@@ -772,36 +866,45 @@ export function longGallery(side: Side) {
       const flip = south === west
       // The west and east frames run opposite ways along the esplanade.
       const north = west && i === 3
+      const plain = plainEnd(side, i)
+      if (!west && (i === 21 || i === 24)) continue
       at(i, () => {
-        if (!north) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
+        if (!north && !plain) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
           if (north)
             sized(dutchScale, () => {
               // "Le Poète", fresco by Jean Adler, copied from four autochromes.
-              const { mural, foot, side, peak } = dutch
-              painting(
-                'adler',
-                [
-                  [-mural, foot],
-                  [mural, foot],
-                  [mural, side],
-                  [0, peak],
-                  [-mural, side],
-                ],
-                0,
-                0,
-                0.02,
-                { tone: 0xc9c3be },
-              )
+              painting('adler', fresco(), 0, 0, 0.02, { tone: 0xc9c3be })
+              // The carved terracottas, lifted from the same plates.
+              painting('pays-bas-west', panel, panelAt(-1), 0, 0.014, { tone: 0xf0e6dc })
+              painting('pays-bas-east', panel, panelAt(1), 0, 0.014, { tone: 0xf0e6dc })
               relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
+              relief('gallery-dutch-door', dutchDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
+              relief('gallery-dutch-glass', dutchGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
             })
-          else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
+          else if (plain) {
+            // As tall as the hall's own roof, which the Dutch one was not.
+            const [w, h] = [dutchScale, dutchScale / dutchRoof]
+            relief('gallery-plain', () => dutchGable(true), 0, 0, 0, w, h, w, 0xffffff)
+            relief('gallery-dutch-door', dutchDoor, 0, 0, 0, w, h, w, 0xffffff)
+            relief('gallery-dutch-glass', dutchGlass, 0, 0, 0, w, h, w, 0xffffff)
+            for (const j of both) {
+              relief('gallery-niche', niche, panelAt(j) * w, 0, 0.004, w, h, w, 0xffffff)
+              relief('gallery-niche-marble', nicheMarble, panelAt(j) * w, 0, 0, w, h, w, 0xffffff)
+            }
+            // The wall runs on to the porch on one side and the back on the other.
+            box(-9.05, 0, -0.17, 1.45, 5.9, 0.34, wall)
+            box(-9.25, 5.9, -0.17, 1.85, 2.9, 0.34, wall)
+            box(9.05, 0, -0.17, 1.45, 8.9, 0.34, wall)
+          } else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
         })
       })
     }
   }
 }
+// Ends of the eastern halls which have the plain front with a hood.
+const plainEnd = (side: Side, i: number) => side === 'east' && i === 3
 function sideDoor() {
   const parts: T.BufferGeometry[] = []
   for (const x of [-5.2, 0, 5.2]) {

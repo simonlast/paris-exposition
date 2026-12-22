@@ -1,14 +1,14 @@
 // Distance tiers for the dense painted forms on the south esplanade.
 // Each template is drawn once per tier for the eye, however many buildings use
 // it. A reduced copy of every instance stands in for the sun and for mirrors.
+import { recordTiers } from '../workshop/made.ts'
 import * as T from 'three'
 import { eyeCover } from './cover.ts'
 import { staticBatches } from './staticBatches.ts'
+import { viewHeight, type Part } from './joined.ts'
 
 // Largest feature dropped by each tier, in metres.
 const cells = [0, 0.04, 0.1, 0.22, 0.5]
-// A pixel of a full-height view, in the units of the projection's focal term.
-const height = 1300
 
 // Loose leaves, petals and tiles below the cell are thinned at random and the
 // survivors enlarged to keep the covered area. Moulded surfaces are clustered
@@ -116,12 +116,16 @@ const kept = new WeakMap<T.BufferGeometry, { size: T.Vector3; shapes: T.BufferGe
 export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
   const known = kept.get(shape)
   // A turned instance can measure a hair off its size.
-  if (known && known.size.distanceTo(size) < 1e-4) return known.shapes
+  if (known && known.size.distanceTo(size) < 1e-4) {
+    recordTiers(shape, size, known.shapes)
+    return known.shapes
+  }
   const shapes = [shape]
   for (const cell of cells.slice(1)) {
     const last = shapes[shapes.length - 1]
     shapes.push(simplify(last, cell, size) ?? last)
   }
+  recordTiers(shape, size, shapes)
   return shapes
 }
 // Tiers made in advance, by the workshop or by a template that knows better
@@ -219,6 +223,22 @@ export class Tiers extends T.LOD {
       stand(shapes[4], mirrorLayer, false)
     this.forms.push(form)
   }
+  // Joined drawing takes the parts over and chooses their tiers itself.
+  takeParts(): Part[] {
+    const parts = this.forms.map(({ meshes, matrix, color, sphere }) => ({
+      mesh: meshes[0],
+      copied: true,
+      vanishes: true,
+      shapes: meshes.map((m) => m.geometry),
+      cells,
+      matrix,
+      colour: color,
+      count: sphere.length / 4,
+    }))
+    this.forms = []
+    this.clear()
+    return parts
+  }
   update(camera: T.Camera) {
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     if (clip.equals(this.last)) return
@@ -226,7 +246,7 @@ export class Tiers extends T.LOD {
     this.view.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
     const cover =
       this.parent && camera instanceof T.PerspectiveCamera ? eyeCover(this.parent, camera) : undefined
-    const focal = (camera.projectionMatrix.elements[5] * height) / 2
+    const focal = (camera.projectionMatrix.elements[5] * viewHeight) / 2
     const eye = camera.matrixWorld.elements
     // A dropped feature may span nine tenths of a pixel.
     const reach = cells.map((c) => (c * 0.5 * focal) / 0.9)

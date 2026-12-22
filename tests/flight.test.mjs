@@ -9,11 +9,12 @@ import {
   look,
   move,
   pace,
+  rise,
   sink,
   summit,
   tilt,
 } from '../src/flight.ts'
-import { places, walkable, walkingEye } from '../src/model.ts'
+import { eyeLevel, groundHeight, places, walkable, walkingEye } from '../src/model.ts'
 import { parseBookmark, bookmark } from '../src/bookmark.ts'
 import { comparisonViews, departure } from '../src/matches.ts'
 
@@ -98,7 +99,14 @@ test('A click finds the building or the ground it shows, and the sky leads nowhe
   assert.ok(Math.abs(turn(wall.yaw, 0)) < 30)
 })
 test('Speed grows smoothly with height, and only what is taller than the eye stops it', () => {
-  for (let y = 0; y < 620; y++) assert.ok(pace(y + 1) >= pace(y) && pace(y + 1) - pace(y) < 0.5)
+  for (const held of [0, 0.5, 1, 2, 9])
+    for (let y = 0; y < 620; y += 0.1) {
+      const more = pace(y + 0.1, held) - pace(y, held)
+      assert.ok(more >= 0 && more < 0.4, `${more} at ${y}`)
+    }
+  // The walk keeps its speed however long the key is held.
+  assert.equal(pace(walkingEye, 9), pace(walkingEye))
+  assert.ok(pace(5, 2) > 1.3 * pace(5) && pace(600, 2) < 1.05 * pace(600))
   const p = places.find((p) => p.kind === 'pomone')
   const start = { x: p.x, z: p.z + p.d / 2 + 12, yaw: 0, pitch: 0 }
   for (const y of [walkingEye, 6, 12]) {
@@ -145,11 +153,12 @@ test('Sinking over a building slides evenly aside to open ground', () => {
       while (v.y > walkingEye) {
         const was = { ...v }
         // The easing of one frame at 60 Hz, towards a target already on the ground.
-        sink(v, was.y + (walkingEye - was.y) * 0.14 - 1e-3)
+        const asked = was.y + (walkingEye - was.y) * 0.14 - 1e-3
+        sink(v, asked)
         if (v.y < walkingEye) v.y = walkingEye
         assert.equal(v.yaw, 40)
         const aside = Math.hypot(v.x - was.x, v.z - was.z)
-        assert.ok(aside <= Math.max(1, (was.y - v.y) * 8), p.name + ' slid ' + aside + ' at ' + v.y)
+        assert.ok(aside <= Math.max(1, (was.y - asked) * 8), p.name + ' slid ' + aside + ' at ' + v.y)
         if (aside > 0.4) assert.ok(v.y >= clearance(v.x, v.z, 0) - 0.5, p.name + ' roof')
         assert.ok(++steps < 600, p.name + ' never lands')
       }
@@ -170,11 +179,13 @@ test('Addresses hold any height up to the map, and old links still parse', () =>
 test('Nobody is pulled back from the camera of a photograph', () => {
   for (const m of comparisonViews) {
     const { view, fov } = departure(m, 1.6)
-    assert.deepEqual([view.x, view.z, view.y], [m.x, m.z, m.eye], m.id)
+    assert.deepEqual([view.x, view.z], [m.x, m.z], m.id)
+    const lens = m.eye + groundHeight(m.x, m.z)
+    assert.ok(Math.abs(eyeLevel(view) - lens) < 0.02, `${m.id}: ${eyeLevel(view)}, not ${lens}`)
     assert.ok(fov >= m.fov - 1e-9 && fov < 90, m.id)
     const hash = bookmark({ view, index: 0, screen: 'explore' }, new URLSearchParams({ fov }))
     const kept = parseBookmark(hash)
-    assert.ok(kept && Math.abs(kept.view.y - m.eye) < 1e-3, m.id + ' link')
+    assert.ok(kept && Math.abs(kept.view.y - view.y) < 1e-3, m.id + ' link')
     for (const [dx, dz] of [
       [0.1, 0],
       [-0.1, 0],
@@ -186,4 +197,17 @@ test('Nobody is pulled back from the camera of a photograph', () => {
       assert.ok(Math.hypot(v.x - m.x, v.z - m.z) < 0.15, m.id + ' jumps')
     }
   }
+})
+
+test('One long scroll rises and sinks as far as many short ones', () => {
+  for (const from of [-6.1, walkingEye, 40, 620])
+    for (const pixels of [2800, 200, -200, -2800]) {
+      let y = from
+      for (let i = 0; i < 14; i++) y = rise(y, pixels / 14)
+      const once = rise(from, pixels)
+      assert.ok(Math.abs(y - once) < 1e-6 * Math.max(1, Math.abs(once)), `${from} by ${pixels}`)
+      assert.ok(pixels > 0 ? once > from : once < from)
+    }
+  // The scrolls of the interface test lead from the pavement past the top.
+  assert.ok(rise(walkingEye, 14 * 200) > summit.y)
 })

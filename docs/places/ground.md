@@ -11,10 +11,14 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 - No visible repeats from the air (Simon, 22 December). Look down from 60, 120 and 300 m before handing over. Mix two layers of unlike size and direction, and give marks a real cause: wheels, worn edges, patches.
 - Dark, close wheel lines follow both kerbs of the avenue and curve round the basin (air photograph of 24 May 1925; A47957S). `wheelLines` in `src/ground/tiling.ts` draws them from the distance to the kerb.
 - Shade of the city's trees is painted into `public/city/ground.webp`. A tree dropped in `src/backdrop/greenery.ts` must be dropped in `tools/treeShade.py` too.
+- The city's ground ends along z = -196 - 0.1x, inside the palace gardens. `Palace lawns` in `src/backdrop/city.ts` carries the turf and shaded earth on from there. Look at grass from both sides of that line.
+- The Place de la Concorde follows the air photographs of 1925, not today's roads: `SQUARE` and `ISLANDS` in `tools/parisCity.py`. Its street comes in over the site to the kerb of the gate. At other joins with the city, `worn` in `src/backdrop/city.ts` lets the footway fray into the gravel. A straight line between two grounds is always wrong ([log](../../log/2026-12-22-place-de-la-concorde.md)).
 - Setts are only on the apron of the Cour des Métiers (A45561S).
 - Lawns: `grassPlot` for ground and blades together, `turfed` for blades on an outline, `roughGrass` for uncut grass (A45691). Never shade grass by tile or swap whole plots with distance ([why](../../log/2026-12-22-grass-stone-and-even-ground.md)). Paving in separate stones: `flagstone` and `moulding`.
+- No painted green sheet under `turfed`: it stands above the short blades. `grassPlot` brings its own ground. The gain on the grass's sky light belongs after `aomap_fragment` in `bedding.ts` and `gardens.ts`; earlier it is overwritten ([log](../../log/2026-12-22-lawns-in-shade.md)).
+- The lawns before the Studium Louvre stand 1.5 m behind the kerb, with gravel between (A45551). The road there is even and dusty, with a few loose bands of flaked patches (A45486).
 - Street kerbs beside the Lambert gardens are at x 9.26 and -9.96 (A47096S, A46194S). Elsewhere on the avenue they are at 8.9 and -10.7.
-- Inside the site this owner sets road edges, kerbs, paving and tone. The river owner does the streets outside.
+- Inside the site this owner sets road edges, kerbs, paving and tone. The same shader and pictures draw the streets outside, from `tools/parisCity.py`. The river owner places what stands on them.
 
 ## Kerbs measured from photographs, not built yet
 

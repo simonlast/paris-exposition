@@ -1,7 +1,7 @@
 {
  "1": {
   "documented": "The front, turrets and fountain court follow colour photographs from June to September.",
-  "guessed": "The interior of the hall and most of its painted panels."
+  "guessed": "The interior of the hall."
  },
  "6": {
   "documented": "The tower profile and the west sculpture court follow colour photographs.",
@@ -206,7 +206,9 @@
  "statue-goujon": {
   "name": "Hommage à Jean Goujon · Janniot",
   "kind": "statue",
-  "place": "19"
+  "place": "19",
+  "documented": "The whole group, scanned from the original limestone in Lisbon, with faces, hair, antelope and bird in hand from close-up photographs. Size and place from the 1925 plate.",
+  "guessed": "The rings of the horns between the photographs, and how strongly hair and lips were tinted in 1925."
  },
  "statue-bernard": {
   "name": "Figure by Joseph Bernard",
@@ -330,10 +332,6 @@
  },
  "pavilion-home": {
   "name": "Home du Jour",
-  "kind": "pavilion"
- },
- "pavilion-berry": {
-  "name": "Berry-Nivernais",
   "kind": "pavilion"
  },
  "pavilion-renaissance": {
@@ -473,16 +471,8 @@
   "name": "Pergola de la Douce France",
   "kind": "pavilion"
  },
- "transformer": {
-  "name": "Electric transformer",
-  "kind": "pavilion"
- },
  "halte-relais": {
   "name": "Halte-relais for motorists",
-  "kind": "pavilion"
- },
- "pavilion-bretagne": {
-  "name": "Maison de Bretagne",
   "kind": "pavilion"
  },
  "pavilion-esprit-nouveau": {

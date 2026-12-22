@@ -505,6 +505,30 @@
   ]
  },
  {
+  "id": "A47983",
+  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Entrée de la classe 7 de la galerie de la section française - A47983.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Entr%C3%A9e_de_la_classe_7_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47983.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-patio-de-la-federation-des-artistes-decorateurs-entree-de-la-classe-7-de-la-galerie-de-la-section-francaise/617a7a42cf8b8968b337adac",
+  "scan": [
+   2000,
+   1484
+  ]
+ },
+ {
+  "id": "A47965S",
+  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section françaises par Charles Siclis - A47965S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aises_par_Charles_Siclis_-_A47965S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "30 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-patio-de-la-federation-des-artistes-decorateurs-porte-d-or-de-la-galerie-de-la-section-francaises-par-charles-siclis/617a7a42cf8b8968b337ad9a"
+ },
+ {
   "id": "A47154",
   "title": "L'Exposition des arts décoratifs, Rue des Boutiques sur le pont Alexandre III, Lina Mouton, couture, spécialité robes de jeunes filles - A47154.jpg",
   "collection": "Albert-Kahn",
@@ -1182,7 +1206,10 @@
   "id": "A45629",
   "title": "L'Exposition des arts décoratifs, Berry Nivernais, une métairie moderne - A45629.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A47062S",
@@ -1622,7 +1649,15 @@
   "id": "A47100",
   "title": "L'Exposition des arts décoratifs, Entrée du Pavillon de la Tunisie - A47100.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Pavillon_de_la_Tunisie_-_A47100.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Pavillon_de_la_Tunisie_-_A47100.jpg",
+  "license": "CC0 1.0",
+  "date": "24 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-entree-du-pavillon-de-la-tunisie/617a7a42cf8b8968b337a51b",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45676S",
@@ -1792,7 +1827,11 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res._A_gauche_le_Pavillon_de_Lyon-St_Etienne_-_A45488.jpg",
   "license": "CC BY-SA 4.0",
   "author": "Roger Dumas",
-  "date": "18 June 1925"
+  "date": "18 June 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47206S",
@@ -2940,7 +2979,10 @@
   "id": "A45706S",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Maison d'Alsace - A45706S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_d%27Alsace_-_A45706S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_d%27Alsace_-_A45706S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "17 July 1925"
  },
  {
   "id": "A45610S",
@@ -2952,7 +2994,10 @@
   "id": "A45611S",
   "title": "L'Exposition des arts décoratifs, Le Village Français sous la direction de Charles Genuys, Maison de Bretagne (Ty-Breiz) - A45611S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_Fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_de_Bretagne_%28Ty-Breiz%29_-_A45611S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_Fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_de_Bretagne_%28Ty-Breiz%29_-_A45611S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A45612S",
@@ -2976,7 +3021,10 @@
   "id": "A45702S",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Pavillon de l'Art en Alsace - A45702S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pavillon_de_l%27Art_en_Alsace_-_A45702S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pavillon_de_l%27Art_en_Alsace_-_A45702S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "17 July 1925"
  },
  {
   "id": "A45703S",
@@ -3048,7 +3096,10 @@
   "id": "A47993",
   "title": "L'Exposition des arts décoratifs, Le Village français, la Maison de Bretagne (Ty-Breiz), architecte Lucien Vaugeois - A47993.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Bretagne_%28Ty-Breiz%29%2C_architecte_Lucien_Vaugeois_-_A47993.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Bretagne_%28Ty-Breiz%29%2C_architecte_Lucien_Vaugeois_-_A47993.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A47106S",
@@ -3084,13 +3135,19 @@
   "id": "A48012",
   "title": "L'Exposition des arts décoratifs, Le Village français, Maison d'Alsace, architecte Haug - A48012.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Maison_d%27Alsace%2C_architecte_Haug_-_A48012.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Maison_d%27Alsace%2C_architecte_Haug_-_A48012.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A48013",
   "title": "L'Exposition des arts décoratifs, Le Village français, Maison d'Alsace, architecte Haug - A48013.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Maison_d%27Alsace%2C_architecte_Haug_-_A48013.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Maison_d%27Alsace%2C_architecte_Haug_-_A48013.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A45441",
@@ -3288,7 +3345,15 @@
   "id": "A46203S",
   "title": "L'exposition des arts décoratifs, massif devant le pavillon de l'art colonial - A46203S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_massif_devant_le_pavillon_de_l%27art_colonial_-_A46203S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_massif_devant_le_pavillon_de_l%27art_colonial_-_A46203S.jpg",
+  "license": "CC0 1.0",
+  "date": "7 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-massif-devant-le-pavillon-de-l-art-colonial/617a7a42cf8b8968b337d289",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A46204S",
@@ -3339,22 +3404,10 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Oratoire_alsacien%2C_devant_l%27avenue_Victor_Emmanuel_III%2C_actuelle_avenue_Franklin_D._Roosevelt_-_A47139.jpg"
  },
  {
-  "id": "A47983",
-  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Entrée de la classe 7 de la galerie de la section française - A47983.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Entr%C3%A9e_de_la_classe_7_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47983.jpg"
- },
- {
   "id": "A47966S",
   "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section française par Charles Siclis - A47966S.jpg",
   "collection": "Albert-Kahn",
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aise_par_Charles_Siclis_-_A47966S.jpg"
- },
- {
-  "id": "A47965S",
-  "title": "L'Exposition des arts décoratifs, Patio de la fédération des artistes décorateurs, Porte d'Or de la galerie de la section françaises par Charles Siclis - A47965S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Patio_de_la_f%C3%A9d%C3%A9ration_des_artistes_d%C3%A9corateurs%2C_Porte_d%27Or_de_la_galerie_de_la_section_fran%C3%A7aises_par_Charles_Siclis_-_A47965S.jpg"
  },
  {
   "id": "A45673S",
@@ -3394,7 +3447,10 @@
   "id": "A45542S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l' Espagne - A45542S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27_Espagne_-_A45542S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27_Espagne_-_A45542S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925"
  },
  {
   "id": "A45543S",
@@ -3412,7 +3468,15 @@
   "id": "A45405",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Afrique occidentale, cours Albert Ier - A45405.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Afrique_occidentale%2C_cours_Albert_Ier_-_A45405.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Afrique_occidentale%2C_cours_Albert_Ier_-_A45405.jpg",
+  "license": "CC0 1.0",
+  "date": "6 June 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-afrique-occidentale-cours-albert-ier/617a7a42cf8b8968b3379f1e",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A48005S",
@@ -3424,7 +3488,15 @@
   "id": "A48006S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Algérie - A48006S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie_-_A48006S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie_-_A48006S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "September 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-algerie/617a7a42cf8b8968b337ae27",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47660",
@@ -3436,7 +3508,15 @@
   "id": "A46139S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'art colonial français, l'Indochine, entre cours le Albert 1er et les berges de Seine - A46139S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27art_colonial_fran%C3%A7ais%2C_l%27Indochine%2C_entre_cours_le_Albert_1er_et_les_berges_de_Seine_-_A46139S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27art_colonial_fran%C3%A7ais%2C_l%27Indochine%2C_entre_cours_le_Albert_1er_et_les_berges_de_Seine_-_A46139S.jpg",
+  "license": "CC0 1.0",
+  "date": "28 August 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-art-colonial-francais-l-indochine-entre-cours-le-albert-1er-et-les-berges-de-seine/617a7a42cf8b8968b337a58d",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46140S",
@@ -3448,7 +3528,15 @@
   "id": "A48001S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'art colonial français, l'Indochine, entre le cours Albert 1er et les berges de Seine - A48001S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27art_colonial_fran%C3%A7ais%2C_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A48001S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27art_colonial_fran%C3%A7ais%2C_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A48001S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "September 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-art-colonial-francais-l-indochine-entre-le-cours-albert-1er-et-les-berges-de-seine/617a7a42cf8b8968b337ae22",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A48002S",
@@ -3472,7 +3560,10 @@
   "id": "A45634S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Espagne - A45634S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45634S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45634S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A45635S",
@@ -3502,7 +3593,10 @@
   "id": "A45645S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Espagne - A45645S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45645S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45645S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A46206S",
@@ -3550,7 +3644,15 @@
   "id": "A46205",
   "title": "L'exposition des arts décoratifs, Pavillon de l'horticulture - A46205.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27horticulture_-_A46205.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27horticulture_-_A46205.jpg",
+  "license": "CC0 1.0",
+  "date": "7 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-horticulture/617a7a42cf8b8968b337d28b",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A47150S",
@@ -3574,7 +3676,15 @@
   "id": "A45446S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Indochine, entre le cours Albert 1er et les berges de Seine - A45446S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A45446S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A45446S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "16 June 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-indochine-entre-le-cours-albert-1er-et-les-berges-de-seine/617a7a42cf8b8968b3379f3c",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45447S",
@@ -3586,7 +3696,15 @@
   "id": "A45449",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Indochine, entre le cours Albert 1er et les berges de Seine - A45449.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A45449.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A45449.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "16 June 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-indochine-entre-le-cours-albert-1er-et-les-berges-de-seine/617a7a42cf8b8968b337ae3a",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46141S",
@@ -3622,7 +3740,15 @@
   "id": "A48004S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Indochine, entre le cours Albert 1er et les berges de Seine - A48004S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A48004S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Indochine%2C_entre_le_cours_Albert_1er_et_les_berges_de_Seine_-_A48004S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "September 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-indochine-entre-le-cours-albert-1er-et-les-berges-de-seine/617a7a42cf8b8968b337ae25",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47140S",
@@ -3735,7 +3861,10 @@
   "id": "A45540S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'URSS - A45540S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925"
  },
  {
   "id": "A45541S",
@@ -3871,19 +4000,28 @@
   "id": "A45414S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, façade postérieure - A45414S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_fa%C3%A7ade_post%C3%A9rieure_-_A45414S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_fa%C3%A7ade_post%C3%A9rieure_-_A45414S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "6 June 1925"
  },
  {
   "id": "A45545",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45545.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45545.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45545.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 June 1925"
  },
  {
   "id": "A45546",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45546.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45546.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45546.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 June 1925"
  },
  {
   "id": "A45630S",
@@ -3895,7 +4033,11 @@
   "id": "A45631S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Hollande, l'entrée - A45631S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45631S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Hollande%2C_l%27entr%C3%A9e_-_A45631S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-la-hollande-l-entree/617a7a42cf8b8968b337a3d9"
  },
  {
   "id": "A45710S",
@@ -4104,7 +4246,10 @@
   "id": "A46149",
   "title": "L'Exposition des arts décoratifs, Pavillon de Monaco, sur le Cours-la-Reine - A46149.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Monaco%2C_sur_le_Cours-la-Reine_-_A46149.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Monaco%2C_sur_le_Cours-la-Reine_-_A46149.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "28 August 1925"
  },
  {
   "id": "A45575S",
@@ -4242,7 +4387,15 @@
   "id": "A45444S",
   "title": "L'Exposition des arts décoratifs, Pavillon de Tunisie et Pavillon de l'Afrique occidentale - A45444S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Tunisie_et_Pavillon_de_l%27Afrique_occidentale_-_A45444S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Tunisie_et_Pavillon_de_l%27Afrique_occidentale_-_A45444S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "16 June 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-tunisie-et-pavillon-de-l-afrique-occidentale/617a7a42cf8b8968b3379f3a",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46198",
@@ -4699,7 +4852,15 @@
   "id": "A47101S",
   "title": "L'Exposition des arts décoratifs, Porte du Pavillon du Maroc - A47101S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_du_Pavillon_du_Maroc_-_A47101S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_du_Pavillon_du_Maroc_-_A47101S.jpg",
+  "license": "CC0 1.0",
+  "date": "24 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-du-pavillon-du-maroc/617a7a42cf8b8968b337a51c",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A73294XS",
@@ -4896,7 +5057,10 @@
   "id": "A45689S",
   "title": "L'Exposition des arts décoratifs, VIillage français, Maison de Bretagne (Ty-Breiz) - A45689S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_VIillage_fran%C3%A7ais%2C_Maison_de_Bretagne_%28Ty-Breiz%29_-_A45689S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_VIillage_fran%C3%A7ais%2C_Maison_de_Bretagne_%28Ty-Breiz%29_-_A45689S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "8 July 1925"
  },
  {
   "id": "A45690S",
@@ -5896,6 +6060,15 @@
   "author": "Agence Rol"
  },
  {
+  "id": "pc-esplanade-gate",
+  "title": "Porte d’honneur and the avenue to the esplanade",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_principale%29_-_btv1b531491023.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
   "id": "pc-gate-above",
   "title": "The Porte d’honneur and the esplanade from above",
   "collection": "Agence Rol",
@@ -5903,6 +6076,15 @@
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"
+ },
+ {
+  "id": "pc-christofle",
+  "title": "Pavillon de Christofle et Baccarat, G. Chevalier architecte-décorateur, E. Chassaing sculpteur",
+  "collection": "National Gallery of Victoria",
+  "url": "https://www.ngv.vic.gov.au/explore/collection/work/80193",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "A.N., Paris"
  },
  {
   "id": "GARVEST-1925",

@@ -1,0 +1,32 @@
+# Shop windows and their reflections
+
+One glass serves every shop window. It shows what really stands opposite: the balustrade, the lamps, the river, the shops across the way.
+
+> if you look closely at the reflection, you can tell it's quite like pixelated […] And also, some of the shops are missing reflections
+>
+> Simon, 22 December 2026, on Fers émaillés in release 14
+
+## Use it
+
+- Put a flat pane with `put(plane, m.secondaryGlass, 0xffffff, …)`, facing outwards. It finds its own reflection. Anything else in the scene can hold panes too: an `InstancedMesh` of that material at the top level is enough.
+- A pane seen from both sides needs one for each side.
+- Silvered glass, such as Cécil's letters, is the same pane with a `silver` attribute of 1 on its corners.
+- The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights, arched panes and skylights keep the plain glass of `src/cours/glazing.ts`.
+- Leave out cube probes, `envMap` tricks and tinted glass. For bent glass add a `bentGlass` in `streetMaterials.ts`.
+- `npm run test:geometry` counts the panes and fails when a clear pane on the bridge has no reflection.
+
+## How it works
+
+Panes in one plane share a mirror, cut to the part of the picture they fill and drawn at one texel a pixel. Large windows are redrawn every frame, small and far ones in turn. The glass itself is physical: about 8% of the light comes back when you stand in front of it and nearly all at a glancing angle. So bright things show over dark goods and hardly at all over pale ones, as in the 1925 plates.
+
+Each pane hangs up to 0.2° out of true and is faintly wavy. The film of dust is thicker at the edges.
+
+## Traps
+
+- Reflections look strong where the shop behind is dark and weak where it is lit. Fix the light in the shop, not the glass.
+- A reflection is evidence. The plate of Fers émaillés (CNAM-XI-17) shows a bridge lamp over the left pots and dark rounded masses, probably trees, reaching two thirds up the glass under a pale sky. Ours has the lamp at the far left and a low, distant river bank. So the shop may have stood nearer a bank than we have it.
+
+## Tried and dropped
+
+- Cube pictures of 256 texels a side for each shop. Every texel was six pixels wide.
+- Tinted glass that reflects only an average sky. It looks like no glass at all, and 55 of the panes had it.

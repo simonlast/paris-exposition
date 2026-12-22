@@ -30,6 +30,7 @@ import { street } from './street'
 import { attachAllegories } from './bridgeKey'
 import { assembleBridge } from './bridge'
 import { architecture } from './architecture'
+import { clichyPanes } from './clichy'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
@@ -58,10 +59,10 @@ export function promenade(
   probe?.mark?.('pylon')
   const landing = quay(scene, finishes.stucco, finishes.landingSky)
   probe?.mark?.('quay')
-  const reflectStreet = street(scene, finishes)
+  const selectStreet = street(scene, finishes)
   probe?.mark?.('arcades')
   probe?.end()
-  return { updateLamps, reflectStreet, landing, capitalMeshes, first }
+  return { updateLamps, selectStreet, landing, capitalMeshes, first }
 }
 
 // The offline sky integrator needs the same seeded construction order as a walk.
@@ -88,6 +89,7 @@ export function pavilions(
   // The shops stay last in the scene, out of reach of the shared finish below.
   const shops = scene.children.splice(first)
   architecture()
+  scene.add(clichyPanes())
   probe?.mark?.('architecture')
   britishLantern(scene)
   britishLamp(scene)
@@ -98,7 +100,7 @@ export function pavilions(
   coursLaReine(scene, finishes)
   italianPavilion(scene, finishes)
   probe?.mark?.('Cours-la-Reine')
-  pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.galerie)
+  pomoneGarden(scene, finishes.stucco, finishes.galerie)
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   life()

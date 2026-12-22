@@ -78,17 +78,119 @@ Run `weil_prints.py` for the atlas and `weil.mjs` for the display.
 
 The [report plate](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/111/100/314/67/289#ill-24) looks straight through the shop to the river balustrade. The scan has lost everything between black and white, so outlines are good and tones are not.
 
-| Object                                                 | Standing          | Basis                                                                                       |
-| ------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------- |
-| Posts, door, transom, bars that spell M A X            | Documented        | Fitted camera                                                                               |
-| Wrought sign with woman and deer                       | Partly documented | Outline traced on the plate (`max_sign.py`). Thin strokes are thicker than they were        |
-| White cape and coat, braid, ball collar, spotted cap   | Documented        | Outline and folds from the plate. Named ermine and skunk in L'Illustration, 31 October 1925 |
-| Dark coat with deep fur hem                            | Partly documented | Outline only. The front is not seen                                                         |
-| Figure at the river front                              | Partly documented | Seen from behind. Her face, hands and jacket are inferred                                   |
-| Velvet curtains, carpet, stages, turntables, show card | Partly documented | Positions and main shapes. The small letters on the card cannot be read                     |
-| Colours                                                | Inferred          |                                                                                             |
+| Object                                                 | Standing          | Basis                                                                                                                           |
+| ------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Posts, door, transom, bars that spell M A X            | Documented        | Fitted camera                                                                                                                   |
+| Wrought sign with woman and deer                       | Partly documented | Every leaf, figure and letter read by hand off the straightened plate (`max_sign.mjs`). Thin strokes are thicker than they were |
+| White cape and coat, braid, ball collar, spotted cap   | Documented        | Outline and folds from the plate. Named ermine and skunk in L'Illustration, 31 October 1925                                     |
+| Dark coat with deep fur hem                            | Partly documented | Outline only. The front is not seen                                                                                             |
+| Figure at the river front                              | Partly documented | Seen from behind. Her face, hands and jacket are inferred                                                                       |
+| Velvet curtains, carpet, stages, turntables, show card | Partly documented | Positions and main shapes. The small letters on the card cannot be read                                                         |
+| Colours                                                | Inferred          |                                                                                                                                 |
 
-Run `max_sign.py` for the sign, `max_prints.py` for the atlas and `max.mjs` for the display.
+Edit `max_sign.mjs` for the sign. Run `max_prints.py` for the atlas and `max.mjs` for the display.
+
+**The awning, 22 December.** The plate shows its front edge twice: directly over the glass, and mirrored in the fanlight. The two lines together fix it at 0.55 m out and 3.42 m up, to about 4 pixels at 1,239 wide. The mirrored ends give its width, from 1.73 m left to 1.75 m right. One arm shows in the mirrored corner; its lower end is inferred. The dark shapes below it are the crowns of the shops opposite. They only show so black against the sky if the ceiling inside is dark, so it is dark now. Nothing hangs on the river front, where the plate has open sky.
+
+**Floor and discs.** Laid flat, the plate shows groups of three to five pale curved strokes, 4 to 9 cm long, on near black, both on the floor and on the discs under the figures. Their exact order is inferred. The block under the far figure has a denser pattern of its own.
+
+## Chaussures Cécil
+
+One photograph: [report plate XXI](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0107), laid flat on both halves of the folded wall with the fitted camera.
+
+| Object                                                          | Standing          | Basis                                                                                                                                          |
+| --------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folded wall, two windows that dip to the fold, case, foot board | Documented        | Corners read on the flattened plate                                                                                                            |
+| Les Chaussures Cécil, twice                                     | Documented        | Every letter traced. Silvered glass, because the letters mirror sky above and shops below                                                      |
+| Eight silhouettes of shoes and boots                            | Documented        | Traced. The report credits René Prou for the shop, Loupot for the signs and shoe models, Jeannin for the engraved glass, Bourdier for the case |
+| Wing of bronze on the fold                                      | Partly documented | Outline, ribs and row of points traced. Metal and depth are inferred                                                                           |
+| Boot, strapped shoe, spotted shoe, card, bulb, glass shelf      | Documented        | Place, outline, cut-outs, teeth and heels from the plate. The far sides are inferred                                                           |
+| Shoe at the left edge                                           | Partly documented | Half hidden by the lip                                                                                                                         |
+| Dark leaves and a pale ribbon above the boot                    | Left out          | Cannot be identified                                                                                                                           |
+| Colours, leathers                                               | Inferred          |                                                                                                                                                |
+
+Run `cecil_prints.py` for the atlas and `cecil.mjs` for the shop. The shoes are in `shoes.mjs`.
+
+## Francis Jourdain
+
+One photograph: [report plate XXXI](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/127/100/314/67/289#ill-32), taken from the quay. The report credits Jourdain himself and names the front as wrought iron.
+
+| Object                                                       | Standing          | Basis                                                                                                                                                     |
+| ------------------------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Iron rails, post, door, both lines of the name, CÉRAMIQUE    | Documented        | Read on the plate laid flat on the glass. The word on the door is traced, and its last letter runs behind the frame. The lintel hides the tops of FRANCIS |
+| White shelves in four steps, black skirting, pale sill       | Documented        | Same reading, 30 cm behind the glass. The depth follows from the sill and the lowest level                                                                |
+| Lamp, jars, coffee pot, covered cups, plates, beakers, bowls | Documented        | Outline, size and place from the plate. The backs and the insides are inferred                                                                            |
+| Dark glasses, black pots                                     | Partly documented | Only their lights show                                                                                                                                    |
+| Price card                                                   | Partly documented | JOURDAIN can be read. The other lines cannot, so they are ruled lines                                                                                     |
+| Wallpaper with pointed leaves, spotted curtain               | Partly documented | Visible where the reflection is dark. The drawing of the leaf is simplified, their full width is inferred                                                 |
+| Striped cloths over a low chest                              | Partly documented | The cloths show, what carries them does not                                                                                                               |
+| Colours                                                      | Inferred          |                                                                                                                                                           |
+
+Run `jourdain_prints.py` for the atlas and `jourdain.mjs` for the shop.
+
+## Paul Kiss
+
+Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.
+
+| Object                                                              | Standing          | Basis                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FERRONNERIE and PAUL KISS, posts, transom, kick panels, pale handle | Documented        | A45530, straightened at the glass. Good to 6 cm across                                                                                                                                                                                                                                                           |
+| Orange-brown clusters at the ends of the upper line                 | Partly documented | Colour and outline on A45530. That they are iron roses is inferred                                                                                                                                                                                                                                               |
+| Grille with bathers, lilies and pheasants                           | Documented        | Clouzot, _La ferronnerie moderne_, 1925, plate 32, in the [museum's PDF, page 25](https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf), and [report III, plate LIII](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.3/169/100/318/29/289). Rods traced on both and on the museum's photograph (`kiss_trace.py`) |
+| Size of the grille                                                  | Inferred          | 3.5 m, to suit the opening                                                                                                                                                                                                                                                                                       |
+| Two stands, round table, mottled vase                               | Documented        | Clouzot, plate 32, captioned "ensemble de la boutique du pont Alexandre III". Fine ornament is simplified                                                                                                                                                                                                        |
+| Bowl and stepped lamp on the stands                                 | Partly documented | The plate cuts them off just above their feet                                                                                                                                                                                                                                                                    |
+| Wall lights and chandelier                                          | Inferred here     | Real works of 1925 from Clouzot, plate 33. Nothing shows that they hung in this shop                                                                                                                                                                                                                             |
+| Arrangement, floor, colours                                         | Inferred          | One pale object at the height of a stand's marble top shows in the left light on A45530                                                                                                                                                                                                                          |
+
+Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.
+
+## A. A. Hébrard
+
+No photograph of the shop is known. Its goods are. The window built from them was taken out on 22 December 2026, because the front was inferred. The pieces stay in `tools/storefront/hebrard/`.
+
+| Object                                                    | Standing          | Basis                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copper vase inlaid with silver, silver basket with grapes | Documented        | Jean Serrière for Hébrard, [report V, plate XXXI](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.5/111/100/310/29/285#ill-32). Outlines measured, sizes and colours inferred. Four bars and eight crossings round the vase are inferred from the half that shows                                               |
+| Glass by Maurice Marinot                                  | Partly documented | The [Marinot chronology, page 5](https://lestanzedelvetro.org/wp-content/uploads/2021/06/CS_Marinot_eng-2.pdf#page=5) says it stood here in 1925. Forms, sizes and colours follow dated pieces in the Metropolitan Museum, the V&A and the Art Institute of Chicago. Which pieces stood here is not known |
+| Bronze relief, The Apple Pickers                          | Inferred here     | Degas, cast by Hébrard in 1920, [Metropolitan Museum 29.100.422](https://www.metmuseum.org/art/collection/search/196491). Its surface is the museum's CC0 photograph; the depth follows the greys                                                                                                         |
+| Footed bowl, charger                                      | Inferred          | A footed bowl by Serrière of about 1925 with the same silver zigzag. The charger repeats its border                                                                                                                                                                                                       |
+| Front, letters, silk, velvet, blocks, shelves             | Inferred          |                                                                                                                                                                                                                                                                                                           |
+
+Run `hebrard_prints.py` for the atlas and `hebrard.mjs` for the display.
+
+## Le Batik Français
+
+Two photographs: the [report plate XV](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0095), from the right, and [EALP 0 223](https://dr.madparis.fr/IMG/jpg/ealp_0_223.jpg), from the front and very sharp. The ironwork is the same in both. The displays differ: **we show the one in plate XV**, because that is the comparison photograph.
+
+| Object                                                                | Standing          | Basis                                                                                             |
+| --------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
+| Ribbed bars, struts, six plaques, corner flowers, beads               | Documented        | Straightened EALP 0 223, scaled to the 3.18 m opening                                             |
+| Three names and the hanging flower                                    | Documented        | Outlines traced from the same picture (`batik_iron.py`)                                           |
+| Walnut frame, hammered plinth blocks, awning case                     | Documented        | EALP 0 223. Our lintel is 17 cm lower, so the awning case is squeezed                             |
+| Lattice dress, open waistcoat with corded edges, gauze sleeves        | Documented        | Plate XV through the fitted camera. Her head is plain, turned to her raised hand, hair in a knot  |
+| Spotted side curtains, bolster with hexagons, note card, framed study | Documented        | Shape, place and motif from plate XV. The writing cannot be read                                  |
+| Cloths over the rail, banded stool cloth, jacket, beaded dress        | Partly documented | Place and outline. Small prints are inferred                                                      |
+| Deck boards and doormat                                               | Partly documented | Both photographs show the boards in front of the shop. Their reach across the passage is inferred |
+| Colours                                                               | Inferred          |                                                                                                   |
+
+Run `batik_iron.py` for the traced ironwork, `batik_prints.py` for the atlas and `batik.mjs` for the shop.
+
+## René Herbst
+
+Two views of the front solved together: [report plate XXX](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0125), which we compare with, and Herbst's own plate 37. Five pictures of the room at MAD Paris ([69b](https://dr.madparis.fr/IMG/jpg/maciet-309-20-69_expo-1925-herbst2.jpg), [71c](https://dr.madparis.fr/IMG/jpg/maciet-309-20-71_expo-1925-herbst3.jpg)). The arrangement changed between the pictures. **We show plate XXX**.
+
+| Object                                                                                      | Standing                | Basis                                                                                                               |
+| ------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Porch, posts, door on the left cheek, hanging lamp                                          | Documented              | Plates XXX and 37                                                                                                   |
+| Figure with an arm flung out, striped wrap                                                  | Documented              | Outline and every stripe from plate XXX. The face can hardly be read, so only a nose is shown. The back is inferred |
+| Two pale motifs on the door                                                                 | Documented              | The plate itself, straightened. What they show cannot be read                                                       |
+| Slatted armchair, bowl, book rest, shelf of books                                           | Documented              | Plate XXX. Titles are not legible                                                                                   |
+| Wallpaper, lamp standard, pottery stand, sideboard with harlequin, painting, rug, tub chair | Documented for the shop | 69b and 71c. Their place on this day is partly inferred. In plate XXX the left wall reads darker and more broken    |
+| Voile across the river window                                                               | Documented              | Plate XXX                                                                                                           |
+| Colours, porch floor                                                                        | Inferred                |                                                                                                                     |
+
+Run `herbst_prints.py` with the scan for the atlas and `herbst.mjs` for the shop.
 
 ## Paul Kiss
 

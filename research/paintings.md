@@ -35,7 +35,7 @@ All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC
 `tools/restore.py` starts from the same four plates and writes the picture now on the wall. It is the third method. The first two, one that kept only what separate plates share and one that sharpened, are described in `crafts/paintings.md`.
 
 1. The plates are averaged, with most weight on A45415 for its hues. The grain is measured on flat patches in twelve strips and removed with BM3D. About a fifth of what was removed goes back.
-2. Each patch of paint takes one calm hue, averaged over 11 pixels of the wall where lightness and hue agree. Colour is then raised 1.85 times to make up for faded dyes, and the sky by 1.3 times only, which keeps it slate blue.
+2. Each patch of paint takes one calm hue, averaged over 11 pixels of the wall where lightness and hue agree. Colour is then raised 1.85 times to make up for faded dyes, and the sky by 1.3 times only. The autumn plates hold almost no blue, so averaging had made the sky too grey. Against bare plaster the June plate gives it a lean to violet (Lab b near -18), a blue bodice at the far left, and a pale grey dress for the woman at the peak. Those three are set to it, and light and dark are not touched.
 3. Bare plaster and white cloud show how unevenly the plates are lit. That drift is taken out of the whole wall.
 4. Lines in `tools/adlerRegions.json` name nine paints. They are used only to calm broad patches in sky and skin, away from every contour.
 5. Two thirds of the haze is lifted with one curve for the whole wall.
@@ -222,3 +222,29 @@ What was filled or guessed:
 - Berries and spokes at the bridge end, finer than a slanted view can show. They are borrowed from the same flowers nearer the camera.
 - The lamps' brackets on the west half, mirrored.
 - In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.
+
+## Stained glass of the Dutch pavilion · Richard Roland Holst
+
+`holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.
+
+## Flowers over the door of the Horticulture hall
+
+- Plate: Auguste Léon, A46205, 7 September 1925. The 2000 pixel copy of the museum's portal.
+- Method: `tools/horticulture.py` solves the panel's four corners from the camera, lays it flat, evens the light and takes out the plate's grain. No line was drawn and nothing was sharpened.
+- Seen: the whole panel and the word HORTICULTURE. Smaller than about 2 cm the plate shows only colour, so petals are patches.
+
+## Tiles and doors of the North Africa pavilion
+
+- Plates: A47100 and A47101S, Auguste Léon, 24 September 1925. A45444S, Roger Dumas, 16 June 1925. A48006S, Roger Dumas, September 1925. The museum's 2000 pixel copies.
+- Method: `tools/maghreb.py` lays each piece flat from its corners and takes out the plate's grain.
+- Tunisia's door: the left column is copied and mirrored, because the right one lies half in shadow. The roundel of the name board is copied from the right. The seven letters are redrawn on strokes measured between the leaves.
+- Tunisia's window: as photographed, except the foot, which palms hide. An inscription there is lost. Small squares from the clear corner stand in for it.
+- Algeria's tile: redrawn from the average of twelve tiles and their mirror images. Its finer lines are lost in the plate.
+- Morocco's bronze door: as photographed, without the scratch and with even light.
+
+## Glazes and boards of Indochina, Colonial Art and the flower court
+
+- Plates: A45449, A45446S, A45445S, A45447S and A46202 for Indochina, A46139S and A46140S for the stained glass of Colonial Art, A46203S and A46204S for the vase of the flower bed, A48001S for the road jar. Musée départemental Albert-Kahn.
+- Method: `tools/asie.py`, `tools/colonial.py` and `tools/court.py` lay each piece flat or unroll it, average the plates and take out grain and light. No line was drawn.
+- Seen: about a third of each jar. The strip goes round three or four times, with its ends melted together.
+- The window of Colonial Art is seen through the open door, so its lower right part is hidden. That part stays as dark as the plate shows it.

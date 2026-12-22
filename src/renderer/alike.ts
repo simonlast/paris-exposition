@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { plainNumbers } from '../geometry/numbers.ts'
 import { lampFinish } from '../bridgeLights.ts'
 import { lit, roomLight } from './roomLight.ts'
 import { unlit } from './sunlight.ts'
@@ -97,6 +98,8 @@ function facets(drawn: Drawn[]) {
   const cut = new Map<T.BufferGeometry, T.BufferGeometry>()
   const faceted = drawn.filter(({ material: m }) => m.flatShading && open(m))
   for (const { mesh } of faceted) {
+    // The sides of a box have normals of their own already.
+    if (mesh.geometry instanceof T.BoxGeometry && mesh.geometry.hasAttribute('normal')) continue
     let g = cut.get(mesh.geometry)
     if (!g) {
       g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
@@ -214,7 +217,14 @@ const bare = new WeakMap<T.BufferGeometry, T.BufferGeometry>()
 function colourless(g: T.BufferGeometry) {
   let copy = bare.get(g)
   if (!copy) {
-    copy = new T.BufferGeometry()
+    // A box stays a box. cover.ts and occluders.ts look for them, and without
+    // them nothing behind a wall is left out of the frame.
+    if (g instanceof T.BoxGeometry) {
+      const { width, height, depth } = g.parameters
+      copy = new T.BoxGeometry(width, height, depth)
+      for (const name of Object.keys(copy.attributes)) copy.deleteAttribute(name)
+      copy.clearGroups()
+    } else copy = new T.BufferGeometry()
     copy.name = g.name
     copy.setIndex(g.index)
     for (const [name, a] of Object.entries(g.attributes))
@@ -314,10 +324,41 @@ function solid(a: Numbers) {
   let all = solids.get(a)
   if (all === undefined) {
     all = true
-    for (let i = 0; i < a.count && all; i++) all = read(a, i, 3) === 1
+    const plain = plainNumbers(a)
+    if (plain) {
+      const { array, size, step } = plain
+      for (let i = 3; i < a.count * size && all; i += size) all = array[i] === step
+    } else for (let i = 0; i < a.count && all; i++) all = read(a, i, 3) === 1
     solids.set(a, all)
   }
   return all
+}
+
+// Copy numbers into another format.
+function convert(a: Numbers, data: Float32Array | Int16Array, size: number) {
+  const whole = data instanceof Int16Array
+  const from = plainNumbers(a)
+  const own = from ? from.size : a.itemSize
+  const get = (i: number, k: number) => {
+    if (!from) return read(a, i, k)
+    const v = from.array[i * own + k]
+    return from.step === 1 ? v : Math.max(v / from.step, -1)
+  }
+  // Lengths over one do not fit. Scale them all, which keeps every direction,
+  // also between the corners.
+  let longest = 1
+  if (whole)
+    for (let i = 0; i < a.count; i++)
+      for (let k = 0; k < own; k++) {
+        const v = Math.abs(get(i, k))
+        if (v > longest) longest = v
+      }
+  const held = Math.min(own, size)
+  for (let i = 0; i < a.count; i++)
+    for (let k = 0; k < held; k++) {
+      const v = get(i, k) / longest
+      data[i * size + k] = whole ? Math.round(v * 32767) : v
+    }
 }
 
 // Bring the vertices of one program to one format. Two geometries may share an
@@ -349,19 +390,10 @@ function layouts(drawn: Drawn[]) {
           let b = converted.get(a)
           if (!b) {
             const n = kind !== 'Float32'
-            // Lengths over one do not fit. Scale them all, which keeps every
-            // direction, also between the corners.
-            let longest = 1
-            if (n)
-              for (let i = 0; i < a.count; i++)
-                for (let k = 0; k < a.itemSize; k++) longest = Math.max(longest, Math.abs(read(a, i, k)))
             const data = new { Float32: Float32Array, Int16: Int16Array }[kind](a.count * size)
             b = new T.BufferAttribute(data, size, n)
             if (a instanceof T.BufferAttribute && format(a) === format(b)) b = a
-            else
-              for (let i = 0; i < a.count; i++)
-                for (let k = 0; k < size; k++)
-                  b.setComponent(i, k, k < a.itemSize ? read(a, i, k) / longest : 0)
+            else convert(a, data, size)
             converted.set(a, b)
             converted.set(b, b)
           }
