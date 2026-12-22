@@ -8,9 +8,12 @@ export const moves: Record<string, Move> = {
   '16': { x: roubaix.x, z: roubaix.z, w: 16.4, d: 16.4, h: 9 },
   '17': { x: -23, z: 351.82, w: 8.4, d: 12.4, h: 9.7 },
 }
-// Vacherot's garden has no plot of its own, so its posts and basins follow 17.
-const cx = -23.15,
-  cz = 337.56
+// Vacherot's garden was solved in a frame of its own, about (cx, cz). Its size
+// and place come from A45489 and A45517S, which show it with the gallery, and
+// from the vertical air photograph: its axis is that of the gallery's court.
+export const vacherot = { cx: -23.15, cz: 337.56, x: -24.8, z: 336.4, scale: 1.07 } as const
+// It has no plot of its own, so its posts and basins follow 17.
+const { cx, cz } = vacherot
 const garden: Solid[] = [{ x: cx, z: cz, r: 1.1 }]
 for (const side of [-1, 1])
   for (const s of [-1, 1]) {
@@ -47,7 +50,12 @@ export const solids: Record<string, Solid[]> = {
     { x: 0, z: 0, w: 8.2, d: 7.2 },
     { x: -0.2, z: 0, w: 4.8, d: 12.4 },
     { x: 4.25, z: 0, w: 0.6, d: 1.9 },
-    ...garden.map((q) => ({ ...q, x: q.x + 23, z: q.z - 351.82 })),
+    ...garden.map((q) => {
+      const k = vacherot.scale,
+        x = vacherot.x + k * (q.x - cx) + 23,
+        z = vacherot.z + k * (q.z - cz) - 351.82
+      return 'r' in q ? { x, z, r: q.r * k } : { x, z, w: q.w * k, d: q.d * k }
+    }),
   ],
   '15': [
     { x: 0, z: 0, w: 16.4, d: 45 },

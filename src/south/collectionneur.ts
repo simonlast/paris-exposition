@@ -3,12 +3,11 @@
 // A45579S, A45494 and A46723S, part of the garden side in A47055S. The west side
 // repeats the east.
 import * as T from 'three'
-import type { Place } from '../model.ts'
 import { turfed } from '../gardens.ts'
-import { beam, both, box, drum, finish, group, relief } from '../kit.ts'
+import { beam, both, box, drum, finish, group, relief, sized } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { dancers } from './bernard.ts'
-import { salon } from './hotelSites.ts'
+import { salon, site } from './hotelSites.ts'
 import { janniot } from './janniot.ts'
 import { mix, noise } from './plumet.ts'
 
@@ -454,10 +453,18 @@ function masses() {
     [w1, w2, w3, w4] = half,
     [f1, f2, f3, f4] = front
   // Body behind the porches, then each tier set in from the one below.
-  span(-w4, w4, 0, t4, f2, back)
-  span(-w3, w3, t4, t3, f2, back)
-  span(-w2, w2, 0, t2, f2, back)
-  span(-w1, w1, t2, t1, f1, 318.25)
+  const [b1, b2, b3, b4] = salon.rear
+  const [bayHalf, bayFace] = salon.bay
+  span(-w4, w4, 0, t4, f2, b4)
+  span(-w3, w3, t4, t3, f2, b3)
+  span(-bayHalf, bayHalf, t4, t3, b3, bayFace)
+  span(-w2, w2, 0, t2, f2, b2)
+  span(-w1, w1, t2, t1, f1, b1)
+  // Copings along the garden side of each tier.
+  for (const [w, y, z] of [[w4, t4, b4], [w3, t3, b3], [bayHalf, t3, bayFace], [w2, t2, b2], [w1, t1, b1]]) {
+    span(-w - 0.04, w + 0.04, y, y + 0.035, z - 0.2, z + 0.04, zinc)
+    span(-w - 0.04, w + 0.04, y + 0.035, y + 0.06, z - 0.2, z + 0.055, pale)
+  }
   for (const s of both) {
     const q = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a]) as [number, number]
     span(...q(wing, w4), 0, t4, f3, f2)
@@ -478,13 +485,14 @@ function masses() {
       span(...q(x, X), y + 0.035, y + 0.06, z - 0.015, Z, pale)
     }
     lip(porch - 0.03, w4 + 0.04, t4, f4 - 0.04, f4 + 0.2)
-    lip(w4 - 0.2, w4 + 0.04, t4, f4, back)
+    lip(w4 - 0.2, w4 + 0.04, t4, f4, b4)
     lip(wing - 0.03, w3 + 0.04, t3, f3 - 0.04, f3 + 0.2)
-    lip(w3 - 0.2, w3 + 0.04, t3, f3, back)
+    lip(w3 - 0.2, w3 + 0.04, t3, f3, b3)
+    lip(bayHalf - 0.2, bayHalf + 0.04, t3, b3, bayFace)
     lip(3.6, w2 + 0.04, t2, f2 - 0.04, f2 + 0.2)
-    lip(w2 - 0.2, w2 + 0.04, t2, f2, back)
+    lip(w2 - 0.2, w2 + 0.04, t2, f2, b2)
     lip(0, w1 + 0.04, t1, f1 - 0.04, f1 + 0.2)
-    lip(w1 - 0.2, w1 + 0.04, t1, f1, 318.25)
+    lip(w1 - 0.2, w1 + 0.04, t1, f1, b1)
   }
   // Ledge the round windows stand on.
   span(-porch, porch, 0, round.sill - 0.005, 306.72, f2, white)
@@ -495,12 +503,15 @@ function gardenSide() {
   const height = 4.98
   garden.forEach(([w, z], i) => {
     const from = i ? garden[i - 1][1] : back
-    span(-w, w, 0, height, from - 0.1, z)
-    span(-w, w, height, height + 0.035, z - 0.3, z + 0.04, zinc)
-    span(-w, w, height + 0.035, height + 0.06, z - 0.3, z + 0.055, pale)
-    span(-w - 0.02, w + 0.02, 3.76, 3.88, z, z + 0.97, pale)
+    // The outer bay is open in the middle, before the doors.
+    for (const [a, b] of i ? [[-w, -salon.recess], [salon.recess, w]] : [[-w, w]]) {
+      span(a, b, 0, height, from - 0.1, z)
+      span(a, b, height, height + 0.035, z - 0.3, z + 0.04, zinc)
+      span(a, b, height + 0.035, height + 0.06, z - 0.3, z + 0.055, pale)
+      span(a - 0.02, b + 0.02, 3.76, 3.88, z, z + 0.97, pale)
+    }
   })
-  const [, middle, end] = garden.map(([, z]) => z)
+  const [middle, end] = garden.map(([, z]) => z)
   // A pane set in the wall: centre, foot, width and height.
   const light = (x: number, y: number, z: number, w: number, h: number) => {
     box(x, y, z + 0.012, w, h, 0.02, iron)
@@ -519,11 +530,11 @@ function gardenSide() {
     box(x, y + h, z + 0.03, w + 0.12, 0.05, 0.06, pale)
   }
   for (const s of both) {
-    for (const x of [2.93, 2.44, 1.95]) light(s * x, 0.35, end, 0.26, 1.93)
-    light(s * 4.4, 0.35, middle, 0.8, 3.08)
+    for (const x of [4.71, 4.2, 3.69]) light(s * x, 0.35, end, 0.26, 1.93)
+    light(s * 6.33, 0.35, middle, 0.8, 3.08)
   }
-  for (const x of [-0.46, 0.46]) light(x, 0.28, end, 0.8, 2.5)
-  box(0, 0, end + 0.35, 2.2, 0.14, 0.7, white)
+  for (const x of [-0.46, 0.46]) light(x, 0.28, middle, 0.8, 2.5)
+  box(0, 0, middle + 0.35, 2.2, 0.14, 0.7, white)
 }
 function flank(s: number) {
   // Local x runs north on the avenue side. The door is the middle bay.
@@ -585,9 +596,9 @@ function forecourt() {
     whole('chair', chair, x, 0, z, a)
 }
 
-export function collectionneur(p: Place) {
-  // From here x is measured from the centre line and z is absolute.
-  group(0, 0, -p.z, 0, () => {
+export function collectionneur() {
+  // From here x is measured from the centre line, and z is that of the fit.
+  sized(site.scale, () => group(0, 0, -salon.z, 0, () => {
     finish('plaster', () => {
       masses()
       for (const s of both) flank(s)
@@ -613,5 +624,5 @@ export function collectionneur(p: Place) {
     })
     whole('janniot', janniot, x, h, z + d / 2, 180)
     forecourt()
-  })
+  }))
 }

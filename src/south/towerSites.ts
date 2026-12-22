@@ -3,15 +3,17 @@ import type { Move, Solid } from './solid.ts'
 // A joint fit of A45489, A45415, A46215S, A45594S and A45557S places the four
 // towers, the two post lines and the bay pitch. See tools/plate_fit.py.
 export const pitch = 6.36
-// The western long hall is this much shorter than its porch at each end. The
-// eastern one ends on the post line, as A45557S shows.
-export const inset = { west: 2.2, east: 0 }
-export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: 297.6, south: 486.2 }
+// Centres of the towers. The northwest one stands farther out than its pair:
+// A45489 and the vertical air photograph agree to half a metre.
+export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: { west: 295.3, east: 297.6 }, south: 486.2 }
 // Post line, and the first post of the northern tower's gallery on each side.
-// The eastern start centres the row between its towers. Posts repeat, so a
-// camera can sit a whole bay out and still fit them: check the wall's end.
+// The eastern start centres the row between its towers. The western one puts
+// the middle of the sculpture court on the axis of the garden opposite, which
+// A45517S looks along, and its end walls where the air photograph has them.
+// Posts repeat, so a camera can sit a whole bay out and still fit them: check
+// the wall's end.
 export const line = {
-  west: { post: -39.96, start: 306.5, wall: -43.8, body: -61.8 },
+  west: { post: -39.96, start: 307.2, wall: -43.8, body: -61.8 },
   east: { post: 39.14, start: 306.2, wall: 42.98, body: 60.98 },
 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
@@ -24,13 +26,13 @@ export const runs = [
 ] as const
 
 export const moves: Record<string, Move> = {}
-for (const [end, z] of [
+for (const [end, north] of [
   ['N', tower.north],
-  ['S', tower.south],
+  ['S', { west: tower.south, east: tower.south }],
 ] as const)
-  for (const [side, x] of [
-    ['W', tower.west],
-    ['E', tower.east],
+  for (const [side, x, z] of [
+    ['W', tower.west, north.west],
+    ['E', tower.east, north.east],
   ] as const)
     moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
 const shaft = 5.9
@@ -57,7 +59,7 @@ for (const [key, side, x] of [
     const mid = side.start + ((r.from + r.to) / 2) * pitch - z
     const deep = Math.abs(side.body - side.wall),
       centre = (side.body + side.wall) / 2 - x
-    const length = (r.to - r.from) * pitch - (r.from === 6 ? 2 * (side === line.west ? inset.west : inset.east) : 0)
+    const length = (r.to - r.from) * pitch
     if (r.from === 0) list.push({ x: centre, z: mid, w: deep, d: length })
     // The other halls keep their plan rectangles. These strips fill the margin
     // between the plan and the fitted walls, front and back.
@@ -74,13 +76,13 @@ for (const [key, side, x] of [
       list.push({ x: side.wall - x, z: side.start + i * pitch - z, r: 0.25 })
     if (key === '8NW' && r.from === 3) {
       // Enclosure, planter and the two totems of the sculpture court.
-      list.push({ x: -58.4 - x, z: 338.3 - z, w: 6.4, d: 8.2 })
+      list.push({ x: -58.4 - x, z: 336.1 - z, w: 6.4, d: 8.2 })
       // East side of the gate, and the Dutch gable where it crosses the porch.
-      list.push({ x: -48.2 - x, z: 338.6 - z, w: 5.4, d: 4.8 })
-      list.push({ x: -44.05 - x, z: 328.7 - z, w: 1.7, d: 0.4 })
+      list.push({ x: -48.2 - x, z: 336.4 - z, w: 5.4, d: 4.8 })
+      list.push({ x: -44.05 - x, z: 326.5 - z, w: 1.7, d: 0.4 })
       for (const [a, b] of [
-        [-61.8, 341.5],
-        [-60.6, 330.6],
+        [-61.8, 339.3],
+        [-60.6, 328.4],
       ])
         list.push({ x: a - x, z: b - z, r: 0.3 })
     }

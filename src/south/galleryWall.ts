@@ -7,10 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { both } from '../kit.ts'
 import { ball, blend, fuse, limb, model, painted, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { inset, pitch as L } from './towerSites.ts'
-
-// The western hall ends in a part bay.
-export const endWidth = L - inset.west
+import { pitch as L } from './towerSites.ts'
 import atlas from './galleryAtlas.json' with { type: 'json' }
 
 export const surface = 'gallery marble'
