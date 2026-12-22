@@ -1,0 +1,82 @@
+import * as T from 'three'
+
+// Geometry on its way between threads. Attributes keep their identity, so two
+// shapes that shared one buffer still share it on arrival.
+type Plain = { array: T.TypedArray; size: number; normalized: boolean }
+export type PackedShape = {
+  name: string
+  attributes: [string, number][]
+  index: number
+  groups: T.BufferGeometry['groups']
+  range: [number, number]
+  sphere?: [number, number, number, number]
+  box?: number[]
+}
+export type Pack = { arrays: Plain[]; shapes: PackedShape[] }
+
+// Only plain data survives the journey. The caller keeps anything else.
+export function portable(g: T.BufferGeometry) {
+  if (g instanceof T.BoxGeometry || g instanceof T.PlaneGeometry) return false
+  if (Object.keys(g.userData).length || Object.keys(g.morphAttributes).length) return false
+  return Object.values(g.attributes).every(
+    (a) => a instanceof T.BufferAttribute && !(a instanceof T.InstancedBufferAttribute),
+  )
+}
+
+export class Packer {
+  readonly pack: Pack = { arrays: [], shapes: [] }
+  private readonly attributes = new Map<T.BufferAttribute, number>()
+  private readonly shapes = new Map<T.BufferGeometry, number>()
+  private attribute(a: T.BufferAttribute) {
+    let id = this.attributes.get(a)
+    if (id === undefined) {
+      id = this.pack.arrays.push({ array: a.array, size: a.itemSize, normalized: a.normalized }) - 1
+      this.attributes.set(a, id)
+    }
+    return id
+  }
+  add(g: T.BufferGeometry) {
+    const known = this.shapes.get(g)
+    if (known !== undefined) return known
+    const s = g.boundingSphere,
+      b = g.boundingBox
+    const id =
+      this.pack.shapes.push({
+        name: g.name,
+        attributes: Object.entries(g.attributes).map(([key, a]) => [
+          key,
+          this.attribute(a as T.BufferAttribute),
+        ]),
+        index: g.index ? this.attribute(g.index) : -1,
+        groups: g.groups,
+        range: [g.drawRange.start, g.drawRange.count],
+        sphere: s ? [...s.center.toArray(), s.radius] : undefined,
+        box: b ? [...b.min.toArray(), ...b.max.toArray()] : undefined,
+      }) - 1
+    this.shapes.set(g, id)
+    return id
+  }
+  // Every backing store once. Sending moves them instead of copying.
+  buffers() {
+    return [...new Set(this.pack.arrays.map((a) => a.array.buffer as ArrayBuffer))]
+  }
+}
+
+export function unpack({ arrays, shapes }: Pack) {
+  const attributes = arrays.map((a) => new T.BufferAttribute(a.array, a.size, a.normalized))
+  return shapes.map((s) => {
+    const g = new T.BufferGeometry()
+    g.name = s.name
+    for (const [key, id] of s.attributes) g.setAttribute(key, attributes[id])
+    if (s.index >= 0) g.setIndex(attributes[s.index])
+    g.groups = s.groups
+    g.setDrawRange(...s.range)
+    if (s.sphere) {
+      const [x, y, z, r] = s.sphere
+      g.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), r)
+    }
+    if (s.box)
+      g.boundingBox = new T.Box3(new T.Vector3(...s.box.slice(0, 3)), new T.Vector3(...s.box.slice(3)))
+    return g
+  })
+}

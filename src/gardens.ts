@@ -65,7 +65,7 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
     for (let i = 0; i < bays; i++) {
       const r = dice(x + nx * w + i, z + nz * d)
       const sprouts: Sprout[] = []
-      const n = Math.round((length / bays) * 26)
+      const n = Math.round((length / bays) * 17)
       for (let k = 0; k < n; k++) {
         const along = ((i + (k + r()) / n) / bays - 0.5) * (length - 0.06)
         const inset = 0.01 + 0.11 * r() * r()
@@ -74,7 +74,7 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
           x: x + (nx ? nx * (w / 2 - inset) : along),
           y: y - 0.004,
           z: z + (nz ? nz * (d / 2 - inset) : along),
-          w: 0.75 + 0.45 * r(),
+          w: 1.1 + 0.55 * r(),
           h: 0.3 + 0.3 * r() + 0.28 * rank,
           turn: r() * 6.3,
           tilt: new T.Vector3(nx * r() * 1.1 + 0.4 * (r() - 0.5), 1, nz * r() * 1.1 + 0.4 * (r() - 0.5)).normalize(),
@@ -87,14 +87,17 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
 
 // A dark woody core under a skin of small shoots. Clipped in spring and
 // grown out since, so faces swell and the top breaks up.
-export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0) {
+export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, high = false) {
+  // Roof hedges are only seen from below. Fewer, larger shoots cover them.
+  const density = high ? 62 : 98,
+    scale = high ? 1.35 : 1.12
   const r = dice(x, z)
   const inset = 0.07
   box(x, y, z, w - 2 * inset, h - 0.1, d - 2 * inset, 0x141a0c)
   const sprouts: Sprout[] = []
   const play = Math.min(0.1, 0.16 * h)
   const face = (area: number, place: (u: number, v: number) => [number, number, number], normal: T.Vector3) => {
-    for (let i = 0; i < area * 125; i++) {
+    for (let i = 0; i < area * density; i++) {
       const [px, py, pz] = place(r() - 0.5, r())
       const stray = r() < 0.09
       const tilt = normal
@@ -102,7 +105,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
         .multiplyScalar(0.55 + 0.5 * r())
         .add(new T.Vector3(r() - 0.5, (stray ? 0.9 : 0.35) + 0.5 * r(), r() - 0.5))
         .normalize()
-      const s = (0.72 + 0.45 * r()) * (stray ? 1.4 : 1)
+      const s = scale * (0.72 + 0.45 * r()) * (stray ? 1.4 : 1)
       const out = play * swell(px, py, pz)
       // Seat the shoot so that its tips reach the clipped plane.
       sprouts.push({
@@ -149,6 +152,7 @@ export function cone(x: number, z: number, radius: number, h: number, y = 0) {
   plant('yew', sprouts)
 }
 
+<<<<<<< HEAD
 // A young cedar in postcard 696. Level tiers of foliage around one trunk,
 // wider than the tree is high, with daylight between them.
 export function cedar(x: number, z: number, radius: number, h: number) {
@@ -186,13 +190,56 @@ export function cedar(x: number, z: number, radius: number, h: number) {
           turn: r() * 6.3,
           // Sprays lie nearly flat and point outwards.
           tilt: new T.Vector3(c * 1.5 - s * v, 0.35 + 0.7 * r(), s * 1.5 + c * v).normalize(),
+=======
+// A young spruce or thuja left to grow: open whorls of unequal reach, some
+// bare gaps and a thin leader. A47095 shows five beside La Maîtrise.
+export function conifer(x: number, z: number, radius: number, h: number, y = 0) {
+  const r = dice(x, z)
+  const sprouts: Sprout[] = []
+  box(x, y, z, 0.07, h * 0.8, 0.07, 0x4a3b2b)
+  const whorls = Math.round(h * 5.5)
+  for (let k = 0; k < whorls; k++) {
+    const t = (k + 0.4 * r()) / whorls
+    const reach = radius * Math.pow(1 - t, 0.72) * (0.55 + 0.6 * r())
+    const n = Math.max(3, Math.round(5 + 9 * reach))
+    const from = 6.3 * r()
+    for (let i = 0; i < n; i++) {
+      const a = from + (i * 2 * Math.PI) / n + 0.5 * (r() - 0.5)
+      const out = reach * (0.75 + 0.4 * r())
+      for (let j = out > 0.3 ? 0 : 1; j < 2; j++) {
+        const q = j ? Math.max(0, out - 0.26) : 0.3 * out
+        const s = (0.7 + 0.35 * r()) * (1 - 0.35 * t)
+        sprouts.push({
+          x: x + Math.cos(a) * q,
+          y: y + 0.08 + t * (h - 0.5) + 0.12 * q,
+          z: z + Math.sin(a) * q,
+          w: s * 0.9,
+          h: s,
+          turn: r() * 6.3,
+          tilt: new T.Vector3(Math.cos(a), 0.35 + 1.1 * t + 0.3 * (r() - 0.5), Math.sin(a)).normalize(),
+>>>>>>> origin/main
         })
       }
     }
   }
+<<<<<<< HEAD
   plant('yew', sprouts)
 }
 
+=======
+  sprouts.push({ x, y: y + h - 0.42, z, w: 0.7, h: 0.95, turn: 0 })
+  plant('yew', sprouts)
+}
+
+// Clipped box around the rim of a terrace, `t` wide, breaking over the edge.
+export function parapet(x: number, y: number, z: number, w: number, d: number, h: number, t = 0.42) {
+  for (const s of [-1, 1]) {
+    hedge(x, z + s * (d / 2 - t / 2), w, t, h, y, true)
+    hedge(x + s * (w / 2 - t / 2), z, t, d - 2 * t, h, y, true)
+  }
+}
+
+>>>>>>> origin/main
 // The clipped head of a standard bay: a short upright skirt below a dome.
 // Coordinates follow the envelope measured for Britain and Pomone.
 export function globe(x: number, z: number, w: number, h: number, y: number) {
@@ -640,8 +687,18 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
     at = new T.Vector3(),
     size = new T.Vector3(),
     colour = new T.Color()
-  for (const { kind, sprouts } of beds) {
-    if (!sprouts.length) continue
+  // Neighbours of one kind share a draw. Flowers stay in smaller plots, so
+  // that only those underfoot use the full model.
+  const plots = new Map<string, { kind: Kind; sprouts: Sprout[] }>()
+  for (const { kind, sprouts } of beds)
+    for (const s of sprouts) {
+      const cell = kind === 'geranium' || kind === 'grass' ? 14 : 30
+      const key = kind + Math.floor(s.x / cell) + ',' + Math.floor(s.z / cell)
+      const plot = plots.get(key)
+      if (plot) plot.sprouts.push(s)
+      else plots.set(key, { kind, sprouts: [s] })
+    }
+  for (const { kind, sprouts } of plots.values()) {
     if (!shapes.has(kind)) shapes.set(kind, plantGeometry(kind))
     const { far: limit, shade } = plants[kind]
     const material = kind === 'grass' ? blades : kind === 'box' || kind === 'shrub' ? clipped : garden

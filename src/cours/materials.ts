@@ -120,6 +120,10 @@ function turf() {
   return texture(data, size)
 }
 
+// The murals are the slowest drawing here. The workshop may ink them first.
+let inked: Uint8Array<ArrayBuffer> | undefined
+export const keepMurals = (data: Uint8Array<ArrayBuffer>) => void (inked = data)
+
 export const lawnDepth = 0.045
 // Restore the compact attributes that Form.geometry writes. Each finish keys
 // its own program, because several share one patch with different constants.
@@ -291,14 +295,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
          float patches=texture2D(weather,plot*.11).r-.35;
          float worn=texture2D(weather,plot*.43+.3).r-.35;
          if(level>.01&&blade.r<level+.1*worn)discard;
-         vec3 cool=vec3(.045,.085,.02),warm=vec3(.13,.17,.045);
+         vec3 cool=vec3(.078,.115,.032),warm=vec3(.21,.235,.075);
          diffuseColor.rgb=mix(cool,warm,clamp(blade.g*.75+.5*patches+.1,0.,1.));
          diffuseColor.rgb*=mix(.4,1.18,level)*(1.+.5*patches);`,
         )
         .replace('#include <color_fragment>', '')
   }
   const lines = new T.DataTexture(
-    murals(),
+    inked ?? murals(),
     muralPanel.width * muralPanel.count,
     muralPanel.height,
     T.RedFormat,

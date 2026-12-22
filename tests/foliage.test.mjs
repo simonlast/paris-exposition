@@ -11,7 +11,7 @@ const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
 const near = (scene) => scene.children.filter((m) => m.layers.isEnabled(closeCity) && m.name.startsWith('Trees'))
 
 test('Grown trees · connected wood tapers towards shoots that all have a branch', () => {
-  assert.equal(grown.length, 3)
+  assert.equal(grown.length, 4)
   for (const { nodes, shoots, boughs } of grown) {
     const n = nodes.length / 6
     const at = (i) => new T.Vector3().fromArray(nodes, 6 * i)

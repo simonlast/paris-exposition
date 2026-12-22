@@ -7,6 +7,7 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { directoryUI } from './directory'
+import { file } from './files.ts'
 import { bookmark, parseBookmark, revision } from './bookmark'
 import {
   findMatch,
@@ -21,6 +22,7 @@ import { drag, bindKeys } from './controls'
 import { createStride } from './stride'
 import { icon, button, el, escape } from './icons'
 import {
+  extent,
   flightFloor,
   places,
   rad,
@@ -393,7 +395,7 @@ function update(dt: number) {
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
     dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
   if (air) {
-    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, -840, 374)
+    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, extent.west, extent.east)
     if (view.y >= flightFloor(view.x, view.z + dz)) view.z = clamp(view.z + dz, -424, 631)
   } else walkStep(view, dx, dz)
   dirty = true
@@ -574,7 +576,7 @@ window.addEventListener('resize', () => {
   if (screen === 'map') renderMap()
 })
 restore()
-Promise.all(['images', 'plates'].map((name) => fetch('./data/' + name + '.json').then((r) => r.json())))
+Promise.all(['images', 'plates'].map((name) => fetch(file('./data/' + name + '.json')).then((r) => r.json())))
   .then(([images, plates]) => {
     data = { images, plates }
     catalogue = archive(data, preview, align)
