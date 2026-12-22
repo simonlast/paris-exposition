@@ -774,6 +774,38 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 
 **Next:** The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
 
+## A46338S
+
+**Porte d’honneur · From the river** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46338S.webp" width="300" alt="Photograph A46338S"> | <img src="../../critique/pictures/A46338S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46338S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46338S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46338S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46338S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 52 | 50 | 51 | 51 | 51 |
+
+**release 27, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. Both friezes are one dark grey, rounded and waxy with blank faces; the photograph has pale figures with lit edges and deep cuts
+2. The avenue between the gates ends in a toy-like mansard block and striped slabs with red chimneys; the photograph closes it with a wall of tall trees
+3. The tree in the middle is large flat shards
+4. The dome of the palace is a smooth blue-black shell without its heavy ribs and the ornamented dormer low on the drum; the lantern's slim open columns are fat pegs
+5. The dark patterned strips between pylons and wings are missing, and so are the dark arched roof behind the right gate, the dark tree and the mast beside the dome
+6. The avenue is a blank cream sheet; the photograph has darker ground crossed by pale bands, and at least six tall pale masts
+7. The setts of the quay road are long flat dashes without joints; the photograph has small worn setts in courses
+8. The statue behind the left gate stands stiff with a staff; the photograph's strides with an arm flung out
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 left gate and its frieze | fail | fail | waxy frieze |
+| 02 right gate and its frieze | fail | fail | waxy frieze |
+| 03 dome of the palace | fail | fail | plastic shell |
+| 04 avenue between the gates | fail | fail | toy houses |
+| 05 road paving | fail | fail | flat dashes |
+
+**Next:** Both friezes are one dark grey, rounded and waxy with blank faces; the photograph has pale figures with lit edges and deep cuts
+
 ## A45405
 
 **French West Africa** · matters 3 of 5
@@ -1566,15 +1598,6 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/CNAM-II-60.webp" width="300" alt="Photograph CNAM-II-60"> | <img src="../../critique/pictures/CNAM-II-60/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 2 |
-
-## A46338S
-
-**Porte d’honneur · From the river** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46338S.webp" width="300" alt="Photograph A46338S"> | <img src="../../critique/pictures/A46338S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46338S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46338S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46338S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46338S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 52 | 50 | 51 | 51 | 51 |
 
 ## pc-gate-above
 

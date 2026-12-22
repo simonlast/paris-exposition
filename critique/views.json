@@ -16093,9 +16093,67 @@
  "A46338S": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "Both friezes are one dark grey, rounded and waxy with blank faces; the photograph has pale figures with lit edges and deep cuts",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Both friezes are one dark grey, rounded and waxy with blank faces; the photograph has pale figures with lit edges and deep cuts",
+     "The avenue between the gates ends in a toy-like mansard block and striped slabs with red chimneys; the photograph closes it with a wall of tall trees",
+     "The tree in the middle is large flat shards",
+     "The dome of the palace is a smooth blue-black shell without its heavy ribs and the ornamented dormer low on the drum; the lantern's slim open columns are fat pegs",
+     "The dark patterned strips between pylons and wings are missing, and so are the dark arched roof behind the right gate, the dark tree and the mast beside the dome",
+     "The avenue is a blank cream sheet; the photograph has darker ground crossed by pale bands, and at least six tall pale masts",
+     "The setts of the quay road are long flat dashes without joints; the photograph has small worn setts in courses",
+     "The statue behind the left gate stands stiff with a staff; the photograph's strides with an arm flung out"
+    ],
+    "holds": "The two gates, their pylons and basins stand where the photograph has them",
+    "close": [
+     {
+      "name": "01 left gate and its frieze",
+      "real": false,
+      "true": false,
+      "worst": "waxy frieze"
+     },
+     {
+      "name": "02 right gate and its frieze",
+      "real": false,
+      "true": false,
+      "worst": "waxy frieze"
+     },
+     {
+      "name": "03 dome of the palace",
+      "real": false,
+      "true": false,
+      "worst": "plastic shell"
+     },
+     {
+      "name": "04 avenue between the gates",
+      "real": false,
+      "true": false,
+      "worst": "toy houses"
+     },
+     {
+      "name": "05 road paving",
+      "real": false,
+      "true": false,
+      "worst": "flat dashes"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
