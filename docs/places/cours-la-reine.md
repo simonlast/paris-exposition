@@ -31,6 +31,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - A46196 and A46197 show the Dutch rooms in the galleries by Wijdeveld, not this pavilion.
 - Provence, Franche-Comté and Berry stand on plan VI within half a metre. Our Provence is 2.8 m longer than the plan draws it, mostly in the gallery (25.7 m against 24.2), so its court lies 1 m too far west and its house 2 m too far east. See [positions](positions.md).
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
+- Flags of Belgium, Poland, Spain and the Soviet Union are hung outside the worker-built shapes, by `within` in `src/cours/index.ts` and in `src/flags/stray.ts`. See [flags](../../crafts/flags.md).
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
 - No two surfaces of the Polish lantern may share a plane: the glass lets both show and they flicker.
 
@@ -40,14 +41,14 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - A second mast is missing beside the Swedish pool (A45526).
-- The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
-- Provence, inferred: the north side, most of the inside of the salons, and the walls beside the fireplace. No plate shows them.
+- The Dutch hall: which of Roland Holst’s windows hung where, and the floor pattern are inferred. Tapestry and carpets are plain, and Raedecker's head and the bronze St Anne are left out, until a picture shows them clearly. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
+- Provence, inferred: the north side, and the walls beside the fireplace. No plate shows them. Four of the five salons stand empty; A45649S shows the table in the last.
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
 - The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The yellow board of the Lyon fair and all lettering are in `src/signs/reims.ts`. The bronze goat on its plinth (A45402) is missing.
 - A45671S and A45672S show a gravel drive east of the Provence house. The city's ground picture has a lawn there.
-- Franche-Comté, inferred: the timbers of both long fronts, the goods in the hall and the screens of the terrace. A photograph of the front would settle them.
+- Franche-Comté, inferred: the timbers of both long fronts, the doors of the hall and the screens of the terrace. No picture shows the inside, so the doors are shut and the terrace has no tables. A photograph of the front would settle them.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.
 - Belgium: the statue that stood at the entrance, and the ornament of the small openings below the frieze.
-- Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The figures at Sweden and the gate are stand-ins.
+- Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The triton by the Swedish basin is cast from three plates since 22 December 2026; his back is inferred ([log](../../log/2026-12-22-sweden-triton.md)). The figures over the Swedish door are stand-ins.

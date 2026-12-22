@@ -5,9 +5,16 @@ import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
 import { moves } from '../south/sevresSites.ts'
 import { hallWay } from '../italy/plan.ts'
+import { salonWay } from '../south/hotelSites.ts'
+import { clubHit, forked, kept, terrace as clubTerrace } from './clubPlan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
+import { pharmacieHit } from '../albert/pharmaciePlan.ts'
+import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
+import { bazarHit } from '../albert/bazarPlan.ts'
+import { sabotierHit } from '../albert/sabotierPlan.ts'
+import { tousHit } from '../albert/tousPlan.ts'
 import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
 import { autricheHit, trees as autricheTrees } from './autrichePlan.ts'
@@ -37,6 +44,9 @@ export const outer = {
   URSS: { x: -102.4, z: -120.5, bearing: -6 },
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
+  // The club of the architects beside the Petit Palais, from the middle of its six-sided hall.
+  // R44 on plan VI of the official report. Its terrace looks down the Cours-la-Reine.
+  Club: { x: 135.98, z: -211.7, bearing: -68.5 },
   // From the south-west corner of the house on plan VII. Its south side looks at the river.
   Grèce: { x: -157.8, z: -70.37, bearing: -5.96 },
   // Josef Hoffmann's pavilion of Austria, from the north-west corner of its long hall.
@@ -52,14 +62,21 @@ export const outer = {
   // The pavilion of the Serbs, Croats and Slovenes, beside it.
   Yougoslavie: { x: -147.69, z: -104.63, bearing: -5.96 },
   // The church of the French village, from the middle of its front on plate IX.
-  Eglise: { x: -353.2, z: -50.68, bearing: -5.54 },
+  Eglise: { x: -353.316, z: -51.874, bearing: -5.54 },
   // The town hall of the village, from the middle of its front, which looks north to the street.
   Mairie: { x: -387.77, z: -59.49, bearing: 174.46 },
+  // The Maison de Tous is drawn in the frame of plate IX itself.
+  Tous: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Pharmacie: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Poissonnerie: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Sabotier: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Bazar: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
   'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
   'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
+  'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
 // the size.
@@ -81,12 +98,18 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '81': 'Suisse',
   '86': 'Yougoslavie',
   '87': 'Espagne',
+  '97': 'Club',
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '120a': 'Eglise',
+  '120c': 'Pharmacie',
+  '120n': 'Poissonnerie',
+  '120d': 'Sabotier',
+  '120b': 'Bazar',
+  '120e': 'Tous',
   '120f': 'Mairie',
   '128': 'Bretagne',
   '136': 'Transformer',
@@ -232,12 +255,32 @@ export const passages = [
     [9.5, -6.9],
   ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
   hallWay,
+  salonWay,
   // Through the northwest arch of the water-lily garden. It lies askew to the
   // grid of the search.
   [
     { x: moves['37b'].x! - 6.6, z: moves['37b'].z! - 6.6 },
     { x: moves['37b'].x! - 3.9, z: moves['37b'].z! - 3.9 },
   ],
+  // By the door AUSTRIA through the reception room and the long hall, down into the show halls and
+  // out by the covered way.
+  [
+    [23.15, -5.4],
+    [23.15, 1.5],
+    [20.6, 3.05],
+    [17.75, 3.05],
+    [17.4, 4.2],
+    [2.72, 4.2],
+    [2.72, 7.6],
+    [2.72, 10.35],
+    [14.95, 10.35],
+    [14.95, 15.9],
+    [11, 15.9],
+  ].map(([u, v]) => {
+    const { x, z, bearing } = outer.Autriche
+    const [c, s] = [Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)]
+    return { x: x + c * u - s * v, z: z + s * u + c * v }
+  }),
 ]
 
 // Walking limits, in metres of each building's own frame.
@@ -258,12 +301,18 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '120a') return egliseHit(u, v, pad)
   if (ref === '120f') return mairieHit(u, v, pad)
+  if (ref === '120c') return pharmacieHit(u, v, pad)
+  if (ref === '120n') return poissonnerieHit(u, v, pad)
+  if (ref === '120d') return sabotierHit(u, v, pad)
+  if (ref === '120b') return bazarHit(u, v, pad)
+  if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '62b') return japonHit(u, v, pad)
   // Two plots: the house on the avenue with its court, and the terrace by the river.
   if (ref === '63') return v < 19 && autricheHit(u, v, pad)
   if (ref === '63b') return v >= 19 && autricheHit(u, v, pad)
+  if (ref === '97') return clubHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
   if (ref === '78b') return turquieHit(u, v, pad)
   if (ref === '80') return greceHit(u, v, pad)
@@ -471,6 +520,14 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
+  // The terrace and court of the architects' club, whose trees are listed below too.
+  {
+    const { x: X, z: Z, bearing } = outer.Club
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -24 && u < 24 && v > -15 && v < 27) return true
+  }
   // The garden of the Spanish pavilion, whose own trees are listed below.
   {
     const { x: X, z: Z, bearing } = outer.Espagne
@@ -510,6 +567,11 @@ export function outerClearing(x: number, z: number) {
 // The first rises through the round eye of its roof. Its bare trunk is in
 // oldTree.ts, and `lift` sets the crown on top of it. The others follow the
 // crowns in the photographs and the rows of today, with heights inferred.
+const clubSpot = (u: number, v: number) => {
+  const { x, z, bearing } = outer.Club
+  const a = (bearing * Math.PI) / 180
+  return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a) }
+}
 export const outerTrees: {
   x: number
   z: number
@@ -518,6 +580,7 @@ export const outerTrees: {
   width: number
   lean?: number
   lift?: number
+  forked?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
@@ -679,6 +742,33 @@ export const outerTrees: {
       ...(lift && { lift }),
     }
   }),
+  // Round the architects' club: the forked chestnut on the terrace, grown to its own form and
+  // turned with the house, then the chestnut by the right porch, and the court trees of plan VI. Two beyond the court and the last
+  // three stand by eye, for the leaves that close both sides of A45607S.
+  {
+    ...clubSpot(forked.x, forked.z),
+    height: (14.5 * 10.5) / 12.9,
+    angle: (-outer.Club.bearing * Math.PI) / 180,
+    width: 1,
+    lift: clubTerrace,
+    forked: true,
+  },
+  ...(
+    [
+      [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
+      [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
+      [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
+      [-12.05, -12, 24.4, 4.6, 0.75],
+      [-15.4, -11.3, 24, 1.3, 0.75],
+      [-16.9, -16.1, 25, 5.4, 0.78],
+      [-21.3, -11.4, 23.5, 3.3, 0.78],
+      [-25.8, -8.6, 25, 0.9, 0.85],
+      [-30.6, -5.2, 24, 4.2, 0.85],
+      [16.2, 1.2, 21, 4.1, 0.8],
+      [17.6, 12, 17, 0.4, 0.95],
+      [18.6, 18.6, 16.4, 2.4, 0.9],
+    ] as [number, number, number, number, number, number?][]
+  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }) })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise

@@ -21,14 +21,14 @@ import * as sign from './ussrSign.ts'
 // Melnikov's pavilion of the Soviet Union: two glazed timber halls with a stair that runs up,
 // across and down between them, under crossed boards. The west end is measured from the
 // photographs. The plan is almost the same when turned half round, so the east end, which
-// no photograph at hand shows, repeats it. The rooms are plain, because we have no view of them.
+// no photograph at hand shows, repeats it. No picture shows the rooms, so their doors are shut and
+// only the racks that A45540S shows by the great window stand inside.
 const white = 0xe4e0d4
 const bar = 0xe9e6dc
 const blue = 0x656f79
 const pale = 0x7a858e
 const red = 0x7f3c2a
 const under = 0x62281f
-const deal = 0xb9a687
 const lining = 0x6e5a46
 const tread = 0x5d554b
 const worn = 0x9a9083
@@ -214,12 +214,12 @@ function front(f: Form) {
       if (i === 3) f.slab([[x, sill], [x + w, sill], [x + w, sill + h - 0.02], [x + 0.02, sill + h - 0.1]], -0.106, 0.012)
       else f.box(x + w / 2, sill, -0.1, w, h, 0.012)
     }
-    // Lights over the door, then its two leaves, which stand open into the room.
+    // Lights over the door, then its two leaves, shut.
     f.use('plaster', bar)
     f.box((d0 + d1) / 2, 2.77, -0.05, d1 - d0, 0.09, 0.1, 0.006)
     glazing(f, { l: d0, r: d1, b: 2.88, t: lintel, xs: [(d0 + d1) / 2], ys: [3.55] })
     for (const s of [-1, 1])
-      f.at(s < 0 ? d0 + 0.02 : d1 - 0.02, 0, -0.1, s * -84, () => leaf(f, s < 0 ? 0 : -0.7, 0.36, 2.76))
+      f.at(s < 0 ? d0 + 0.02 : d1 - 0.02, 0, -0.1, 0, () => leaf(f, s < 0 ? 0 : -0.7, 0.36, 2.76))
   })
 }
 // One glazed leaf of three panes.
@@ -353,8 +353,8 @@ function wayWall(f: Form, end: 0 | 1) {
       f.use('plaster', white)
       for (const x of [d0, d1]) f.box(x, floor, -0.06, 0.1, doorTop - floor, 0.2, 0.008)
       f.box((d0 + d1) / 2, doorTop, -0.06, d1 - d0 + 0.1, 0.1, 0.2, 0.008)
-      // White leaf, open into the room.
-      f.at(d0 + 0.06, 0, -0.14, -80, () => leaf(f, 0, floor + 0.02, doorTop, d1 - d0 - 0.14))
+      // White leaf, shut.
+      f.at(d0 + 0.06, 0, -0.08, 0, () => leaf(f, 0, floor + 0.02, doorTop, d1 - d0 - 0.12))
       // The pale upright farther along the wall.
       f.use('plaster', white)
       f.box(d1 + 2.1, floor, 0.02, 0.62, 2.1, 0.05, 0.008)
@@ -695,8 +695,8 @@ function name(f: Form) {
   })
 }
 
-// Rooms: boarded floors and white boards, with plain racks. Only the racks by the great
-// window are seen in a photograph. The rest is inferred and kept simple.
+// Behind the glass: boarded floors, the posts of the plan, and the racks by the great window,
+// which are all that a photograph shows of the rooms.
 function inside(f: Form, end: 0 | 1) {
   const slope = Math.tan((-lane.bearing * Math.PI) / 180)
   const reach = end ? 21.2 : 13.2
@@ -723,10 +723,6 @@ function inside(f: Form, end: 0 | 1) {
     }
   if (end) return
   rack(f, 0.8, 6.8, 90, 3.1)
-  rack(f, 5.9, 0.62, 0, 5.2)
-  f.use('wood', deal, 0.7)
-  f.box(6.3, low + 0.74, 3.1, 2.2, 0.05, 0.8, 0.008)
-  for (const x of [5.35, 7.25]) for (const z of [2.8, 3.4]) f.box(x, low, z, 0.07, 0.74, 0.07, 0.006)
 }
 function rack(f: Form, x: number, z: number, bearing: number, w: number) {
   f.at(x, low, z, bearing, () => {

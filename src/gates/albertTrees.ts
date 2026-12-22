@@ -43,7 +43,7 @@ const walk: readonly Point[] = [
 // prettier-ignore
 const river: readonly Point[] = [
   [-296.8, -49.9], [-301.5, -49.5], [-306.6, -48.8], [-311.8, -48.2], [-316.8, -47.6], [-320.8, -47.3],
-  [-326.1, -46.7], [-330.4, -46.3], [-335.4, -45.8], [-340.3, -45.4], [-345.1, -45], [-350, -44.5],
+  [-326.1, -46.7], [-330.4, -46.3], [-335.4, -45.8], [-340.3, -44.2], [-345.1, -45], [-350, -44.5],
   [-356, -44], [-360.2, -43.6], [-365.5, -43.1], [-370.1, -42.7], [-374.7, -42.1], [-379.6, -41.5],
   [-384.5, -40.7], [-389.3, -39.9], [-394.6, -39.5], [-400, -39.1], [-404.9, -38.6], [-409.2, -39],
   [-414, -38.5], [-419.3, -36.2], [-429.8, -31.7], [-440.1, -31.4],
@@ -63,8 +63,10 @@ const young: Record<number, { height?: number; width?: number }> = {
   // The branch over A45446S reaches into its upper right corner only, and the crowns
   // further on come down to the lamps and hide the corner of the wing.
   [-628.3]: { height: 20, width: 0.62 },
-  [-643]: { height: 14.3, width: 1.12 },
-  [-648.1]: { height: 13, width: 1.1 },
+  [-643]: { height: 14.3, width: 0.95 },
+  // A45405 was taken beside these two, and only their tips hang into its upper edge.
+  [-648.1]: { height: 13, width: 0.7 },
+  [-653.2]: { width: 0.7 },
   [-440.1]: { height: 4.4, width: 0.7 },
   [-429.8]: { height: 19.5, width: 0.78 },
   [-445.2]: { height: 8.5, width: 0.85 },
@@ -92,7 +94,9 @@ export const albertTrees = [
     // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
     // a few leaves at its left edge.
     const slim = k === 1 && x > -306 && x < -289
-    const width = slim ? 0.38 : 0.82 + 0.2 * ((i * 0.37) % 1)
+    // A45446S looks out from under two crowns that leave the front of Indochina free.
+    const aside = k === 1 && x > -640 && x < -622
+    const width = slim ? 0.38 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
     return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
   }),
 )

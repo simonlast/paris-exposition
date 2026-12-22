@@ -9,7 +9,7 @@ import { outerHit, outerPlots } from '../outer/plan.ts'
 import { monacoHit } from './monacoPlan.ts'
 import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 import { provence, provenceHeight, provenceHit } from './provencePlan.ts'
-import { franche, francheFrame, francheHeight, francheHit } from './franchePlan.ts'
+import { franche, francheFrame, francheHit } from './franchePlan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -252,6 +252,13 @@ function polish(x: number, z: number) {
   const [u, v] = local(x, z, ...at('66'))
   return [v / size.poland, -(u + polishFront) / size.poland]
 }
+// Where Kuna's Rhythm stands: the middle of her block in poland.ts, and its top.
+export const rhythm = (() => {
+  const [cx, cz] = at('66')
+  const u = -polishPlan.statue * size.poland - polishFront,
+    v = 0.61 * size.poland
+  return { x: cx + u * cos - v * sin, y: 0.9 * size.poland, z: cz + u * sin + v * cos }
+})()
 // The Dutch front looks back at Poland, z = 0 at its front wall.
 function dutch(x: number, z: number) {
   const [u, v] = local(x, z, ...at('67'))
@@ -276,10 +283,6 @@ export function coursHeight(x: number, z: number) {
   if (x > 247 && x < 322 && z < -145 && z > -195) {
     const [u, v] = provencal(x, z)
     return provenceHeight(u, v)
-  }
-  if (x > 206 && x < 244 && z < -142 && z > -160) {
-    const [u, v] = francheFrame(x, z)
-    return francheHeight(u, v)
   }
   if (x < 148 || x > 230 || z < -128 || z > -98) return 0
   const p = polish(x, z)

@@ -194,13 +194,6 @@ export const cafe = {
     [-8.95, 9.8],
   ],
   railing: { x: -10.55, from: 3.2, to: 8.2 },
-  tables: [
-    [-2.2, 2.1, 20],
-    [0.1, 1.5, 75],
-    [2.3, 2.2, -30],
-    [-0.9, 3.5, 110],
-    [1.5, 3.7, 5],
-  ],
 }
 const solids = [
   [0, cafe.back - 2.95, cafe.half, 2.95],
@@ -216,8 +209,5 @@ export function cafeHit(x: number, z: number, pad: number) {
   const u = x - cafe.x,
     v = z - cafe.z
   if (Math.abs(u) > 13 || v < -3 || v > 13) return false
-  return (
-    solids.some(([a, b, w, d]) => Math.abs(u - a) < w + pad && Math.abs(v - b) < d + pad) ||
-    cafe.tables.some(([a, b]) => Math.hypot(u - a, v - b) < 0.4 + pad)
-  )
+  return solids.some(([a, b, w, d]) => Math.abs(u - a) < w + pad && Math.abs(v - b) < d + pad)
 }

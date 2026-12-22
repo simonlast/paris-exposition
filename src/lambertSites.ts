@@ -89,7 +89,17 @@ const smooth = (t: number) => {
   const k = Math.min(1, Math.max(0, t))
   return k * k * (3 - 2 * k)
 }
-export function turf(u: number, v: number) {
+// Towards the court on the far side the lawn and its kerb come down 16.5 cm, so
+// the plinth of the kerb stands only 5 to 6 cm above the paving. A45590 and
+// A45568S together, at four points; the western garden is taken to match.
+// `d` metres in from the far edge, the fence stands 9 cm lower than the crest.
+export function dip(u: number, v: number) {
+  if (Math.abs(v) > half + 0.5) return 0
+  const d = lawnEdge(Math.max(-half, Math.min(half, v)), 0)[1] - u
+  return 0.165 * (1 - smooth((d - 0.9) / 3.6))
+}
+export const turf = (u: number, v: number) => mound(u, v) - dip(u, v)
+function mound(u: number, v: number) {
   if (u < 14.5 && v < -21) return sill
   // The bank under the shrubs of the annex, level again beyond them. It dies
   // away gently towards the pavilion. A47096S.

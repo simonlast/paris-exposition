@@ -7,16 +7,12 @@
    "photos/A45405.jpg",
    "sculpture/africa-fruit-normal.webp",
    "sculpture/africa-fruit-shade.webp",
-   "sculpture/africa-rose-north-normal.webp",
-   "sculpture/africa-rose-north-shade.webp",
-   "sculpture/africa-rose-south-normal.webp",
-   "sculpture/africa-rose-south-shade.webp",
+   "sculpture/africa-rose-normal.webp",
+   "sculpture/africa-rose-shade.webp",
    "sculpture/africa-serpent-north-normal.webp",
    "sculpture/africa-serpent-north-shade.webp",
    "sculpture/africa-serpent-south-normal.webp",
    "sculpture/africa-serpent-south-shade.webp",
-   "sculpture/africa-whale-normal.webp",
-   "sculpture/africa-whale-shade.webp",
    "sculpture/africa-elephant-normal.webp",
    "sculpture/africa-elephant-shade.webp",
    "sculpture/africa-hippo-normal.webp",
@@ -49,12 +45,10 @@
    "124"
   ],
   "files": [
-   "sculpture/africa-lion-normal.webp",
-   "sculpture/africa-lion-shade.webp",
    "sculpture/africa-signs-normal.webp",
    "sculpture/africa-signs-shade.webp"
   ],
-  "shows": "The east front of the West Africa pavilion with its lion and carved signs, and the white wall of Tunisia."
+  "shows": "The east front of the West Africa pavilion with its carved panels and signs, and the white wall of Tunisia."
  },
  "A45444S": {
   "supports": [
@@ -77,8 +71,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -109,8 +107,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -140,8 +142,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -174,8 +180,12 @@
    "sculpture/asie-beast-shade.webp",
    "sculpture/asie-beast-south-normal.webp",
    "sculpture/asie-beast-south-shade.webp",
-   "sculpture/asie-crest-normal.webp",
-   "sculpture/asie-crest-shade.webp",
+   "sculpture/asie-ridge-beast-normal.webp",
+   "sculpture/asie-ridge-dragon-normal.webp",
+   "sculpture/asie-ridge-sun-normal.webp",
+   "sculpture/asie-ridge-beast-shade.webp",
+   "sculpture/asie-ridge-dragon-shade.webp",
+   "sculpture/asie-ridge-sun-shade.webp",
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-fret-mid-normal.webp",
@@ -201,6 +211,15 @@
   "shows": "The foreign gallery looking south, with doors and windows in sun and Lyon opposite.",
   "files": [
    "photos/A45488.jpg"
+  ]
+ },
+ "A45489": {
+  "supports": [
+   "19"
+  ],
+  "shows": "The western gallery from the path: its posts of grey marble with bronze bands, the walk, and the wine tower of Burgundy behind.",
+  "files": [
+   "paintings/gallery-posts.webp"
   ]
  },
  "A45494": {
@@ -268,6 +287,15 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
+  ]
+ },
+ "A45594S": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The French gallery looking south: its posts of red marble, the marble wall and the row of chairs.",
+  "files": [
+   "paintings/gallery-posts-east.webp"
   ]
  },
  "A45673S": {
@@ -565,6 +593,60 @@
    "south/lifts.webp"
   ]
  },
+ "A47059S": {
+  "supports": [
+   "19",
+   "salon-collectionneur",
+   "mural-perruches"
+  ],
+  "files": [
+   "paintings/perruches.webp",
+   "paintings/salon-marble.webp",
+   "paintings/salon-print.webp"
+  ]
+ },
+ "A47060S": {
+  "supports": [
+   "19",
+   "salon-collectionneur",
+   "mural-perruches"
+  ],
+  "files": [
+   "paintings/perruches.webp",
+   "paintings/salon-marble.webp"
+  ]
+ },
+ "A47065X": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The garden across a pool: the west hall, two urns, the cones and the wine tower."
+ },
+ "A47066": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain and the east hall square on: two reliefs, the drawings on the tiles and the floor.",
+  "files": [
+   "south/sevres-floor.webp"
+  ]
+ },
+ "A47087S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain from the south-west, with three of its drawings and the round bed."
+ },
+ "A47088S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases."
+ },
  "A47092S": {
   "supports": [
    "36"
@@ -671,7 +753,10 @@
    "mural-theatre"
   ],
   "files": [
-   "paintings/theatre.webp"
+   "paintings/theatre.webp",
+   "sculpture/court-builder-normal.webp",
+   "sculpture/court-builder-shade.webp",
+   "sculpture/court-builder.bin"
   ]
  },
  "A47126S": {
@@ -1028,6 +1113,13 @@
    "south/lifts.webp"
   ]
  },
+ "A47976": {
+  "supports": [
+   "36",
+   "37"
+  ],
+  "shows": "The street side of the west hall of Sèvres, the urns end on and the canopy of the diamond pavilion."
+ },
  "A47983": {
   "supports": [
    "7"
@@ -1163,6 +1255,59 @@
    "13"
   ]
  },
+ "collectionneur-boulogne": {
+  "type": "article",
+  "title": "Une visite du pavillon du Collectionneur",
+  "maker": "Musées de Boulogne-Billancourt",
+  "archive": "Musées de Boulogne-Billancourt",
+  "link": "https://musees.boulognebillancourt.com/fr/focus/exposition-des-arts-decoratifs-de-1925-une-visite-du-pavillon-du-collectionneur",
+  "licence": "Link only",
+  "shows": "Photographs of each room and the names of the artists who worked on it.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ]
+ },
+ "collectionneur-histoire": {
+  "type": "article",
+  "title": "L’hôtel du Collectionneur, pavillon Ruhlmann",
+  "maker": "",
+  "archive": "L’Histoire par l’image",
+  "link": "https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann",
+  "licence": "Link only",
+  "shows": "The grand salon and the garden front, with an account of the house.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ]
+ },
+ "collectionneur-salon": {
+  "type": "photograph",
+  "title": "Hôtel du Collectionneur, grand salon and gallery",
+  "date": "1925",
+  "maker": "",
+  "archive": "Musée des Arts décoratifs, Paris",
+  "link": "https://madparis.fr/pavillon-du-collectionneur-ruhlmann",
+  "licence": "Link only · MAD Paris",
+  "colour": false,
+  "shows": "The album of the pavilion: the round salon from six places, the gallery, the iron doors and the wall of names. Measured, never shown. The patterns are redrawn from it in a few flat colours.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ],
+  "files": [
+   "paintings/salon-carpet.webp",
+   "paintings/salon-dome.webp",
+   "paintings/salon-damask.webp",
+   "paintings/salon-dancers.webp",
+   "paintings/salon-lacquer.webp",
+   "paintings/salon-sofa.webp",
+   "paintings/salon-chair.webp",
+   "paintings/salon-seat.webp",
+   "paintings/salon-seat-front.webp",
+   "paintings/salon-bench.webp"
+  ]
+ },
  "janniot-scan": {
   "type": "scan",
   "title": "A Primavera, 3D scan of Janniot’s Hommage à Jean Goujon",
@@ -1291,6 +1436,67 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
+  ]
+ },
+ "pop-00159226": {
+  "type": "photograph",
+  "title": "French West Africa · from the north-east",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159226",
+  "licence": "Link only",
+  "shows": "East front and north side together, with horns, lamp and carved panels.",
+  "supports": [
+   "125"
+  ]
+ },
+ "pop-00159227": {
+  "type": "photograph",
+  "title": "French West Africa · panel with a whale",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159227",
+  "licence": "Link only",
+  "shows": "The carved whale beside the west door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-whale-normal.webp",
+   "sculpture/africa-whale-shade.webp"
+  ]
+ },
+ "pop-00159228": {
+  "type": "photograph",
+  "title": "French West Africa · panel with an ape",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159228",
+  "licence": "Link only",
+  "shows": "The carved ape and lizard beside the east door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-ape-normal.webp",
+   "sculpture/africa-ape-shade.webp"
+  ]
+ },
+ "stephany-silk-aic": {
+  "type": "scan",
+  "title": "Panel, silk woven for the grand salon",
+  "maker": "Henri Stéphany",
+  "date": "1925",
+  "archive": "Art Institute of Chicago",
+  "link": "https://www.artic.edu/artworks/64892",
+  "licence": "Link only",
+  "shows": "A surviving length of the wall silk, baskets of flowers between birds. It settles the drawing and the width of the repeat.",
+  "supports": [
+   "19",
+   "salon-collectionneur"
+  ],
+  "files": [
+   "paintings/salon-silk.webp"
   ]
  }
 }

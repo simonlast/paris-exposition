@@ -34,6 +34,7 @@ import {
   westFar,
   westNear,
   turf,
+  dip,
   type Garden,
 } from './lambertSites.ts'
 import { fuse, painted } from './southKit.ts'
@@ -149,7 +150,13 @@ const kerb = (key: string, line: Point[]) => {
   const run = line.filter(
     (p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 0.05,
   )
-  relief('flag-' + key, () => moulding(run, kerbSection, 2.4, 0.003), 0, 0, 0, 1, 1, 1, pale)
+  const laid = () => {
+    const g = moulding(run, kerbSection, 2.4, 0.003)
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - dip(p.getX(i), p.getZ(i)))
+    return g
+  }
+  relief('flag-' + key, laid, 0, 0, 0, 1, 1, 1, pale)
 }
 // Blades over the whole lawn, up to the coping.
 function mow(from: number, to: number, edge: (v: number) => Point) {

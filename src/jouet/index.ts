@@ -45,4 +45,3 @@ export const jouetFrames = Object.fromEntries(
   Object.keys(jouetForms).map((k) => [k, k === 'Toy café' ? cafeFrame : villageFrame]),
 ) as unknown as Record<ToyForm, typeof villageFrame>
 export { archFrames, cafeFrame, archPapers, lawnBlades, pictures, villageFrame }
-export { cafeChairs } from './pergola.ts'

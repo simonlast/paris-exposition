@@ -20,5 +20,10 @@
 
 ## Open
 
-- The glass bottles in the right case are solid, not clear.
 - The subject of the small relief in the left case.
+
+## Third pass, after the critic
+
+- The skirt read as a smooth bag. Its folds are now traced one by one from the plate, each with a steep dark lip, a broad roll beside it and ends that run out. Grooves of even width with round ends looked drawn with a finger.
+- A shade kept on each vertex darkens the hollows of folds, and the cases under their top and shelves.
+- The head has slick hair pressed in one long wave from the crown, a free ear, a longer nose and heavy lids. A wide open painted eye made her a doll.

@@ -7,6 +7,7 @@
 // letters and crowns. Inferred: the backs, the way from the terrace to the
 // shops, and which piece of porcelain stands where. The north pavilion, shown
 // only at a distance, repeats the south one and is named after its faience.
+import { mast } from '../flags/mast.ts'
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, group, relief } from '../kit.ts'
@@ -1305,81 +1306,6 @@ const flowerpot = () =>
     16,
     (_x, y) => (y > 0.16 && y < 0.17 ? 0x3a2c20 : 0xa8623f),
   )
-// The Danish flag with its swallow tail, falling slack from a white pole.
-function flag() {
-  const parts: T.BufferGeometry[] = [
-    turned(
-      [
-        [0.045, 0],
-        [0.028, 4.05],
-        [0, 4.05],
-      ],
-      10,
-      white,
-    ),
-    painted(new T.SphereGeometry(0.06, 12, 8).translate(0, 4.08, 0), gilt),
-  ]
-  const hoist = 1.35,
-    long = 2.7
-  const at = (u: number, v: number): V3 => {
-    const l = u * long,
-      sag = 0.62 * l + 0.16 * l * l * (1.15 - v * 0.5),
-      out = 0.72 * l * (1 - 0.13 * l)
-    return [
-      0.04 + 0.1 * Math.sin(l * 3.1 + v * 1.4) * u + out * 0.35,
-      3.95 - hoist * (1 - v) * (1 - 0.12 * u) - Math.min(sag, 1.75 + 0.2 * v),
-      0.03 + out * 0.94 + 0.07 * Math.sin(l * 4.2 - v * 2.2) * u,
-    ]
-  }
-  const cloth = (
-    u0: number,
-    u1: number,
-    low: (u: number) => number,
-    high: (u: number) => number,
-    tone: number,
-  ) => {
-    for (const turned of [false, true])
-      parts.push(
-        sheet(
-          Math.ceil((u1 - u0) * 26),
-          5,
-          (a, b) => {
-            const u = u0 + a * (u1 - u0)
-            return at(u, low(u) + b * (high(u) - low(u)))
-          },
-          (_x, y, z) => mix(tone, 0x000000, 0.1 * noise(z * 2.5, y * 2.5)),
-          turned,
-        ),
-      )
-  }
-  const red = 0xb3202c,
-    pale = 0xeae6dc
-  const k = (n: number) => () => n
-  cloth(0, 0.27, k(0), k(0.43), red)
-  cloth(0, 0.27, k(0.57), k(1), red)
-  cloth(0.27, 0.36, k(0), k(1), pale)
-  cloth(0, 0.27, k(0.43), k(0.57), pale)
-  cloth(0.36, 0.66, k(0), k(0.43), red)
-  cloth(0.36, 0.66, k(0.57), k(1), red)
-  cloth(0.36, 0.72, k(0.43), k(0.57), pale)
-  // Tails.
-  cloth(
-    0.66,
-    1,
-    (u) => 0.14 * ((u - 0.66) / 0.34),
-    (u) => 0.43 - 0.27 * ((u - 0.66) / 0.34),
-    red,
-  )
-  cloth(
-    0.66,
-    1,
-    (u) => 0.57 + 0.27 * ((u - 0.66) / 0.34),
-    (u) => 1 - 0.14 * ((u - 0.66) / 0.34),
-    red,
-  )
-  return fuse(...parts)
-}
-
 // The terrace: pale slabs, two flights of tiled steps, dark blocks between.
 function terrace() {
   const parts: T.BufferGeometry[] = []
@@ -1698,12 +1624,18 @@ function pavilion(z: number, s: number, twin: number) {
     whole('crown', crown)
     whole('arms', arms, pane(1) + 0.06, 4.12, 0, -90)
     whole('name-' + twin, () =>
-      name(twin ? 'LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE' : 'LA FAIENCE DE COPENHAGUE'),
+      name(twin ? 'LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE' : 'LA MANUFACTURE DE FAIENCES DE COPENHAGUE'),
     )
     for (const x of [-49.5, -45.5]) for (const v of [-4.4, 0, 4.4]) whole('lamp', lamp, x, ceiling, v)
     whole('side', sideDoor, (side.from + side.to) / 2, 0, s * half, s > 0 ? 0 : 180)
-    if (twin) whole('flag', flag, -42.45, roof, 6.95)
-    else whole('flag', flag, -44.9, roof, -6.95)
+    // The Danish flag with its swallow tail on white poles, CNAM-II-74.
+    mast(
+      { height: 4.05, foot: 0.045, tip: 0.028, colour: white, end: 'ball', endColour: gilt, cleat: 0.7 },
+      twin ? -42.45 : -44.9,
+      roof,
+      twin ? 6.95 : -6.95,
+      { kind: 'swallow', design: 'denmark', drop: 0.1 },
+    )
     // Pots of flowers at the stairs and by the piers.
     const pots: { x: number; y: number; z: number; radius: number }[] = []
     const roll = dice(97 + twin)

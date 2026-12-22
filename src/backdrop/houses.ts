@@ -237,10 +237,11 @@ const colour = `
       }
     }
   } else if(kind==float(${Part.stack})) {
-    tint=mix(lime*.82,vec3(.27,.145,.095),step(.55,hash1(seed*29.)))*(.7+.4*grime);
+    // The plates of May 1925 show most stacks rendered as pale as the walls.
+    tint=mix(lime*.82,vec3(.215,.140,.105),step(.82,hash1(seed*29.)))*(.7+.4*grime);
     tint*=1.-.45*smoothstep(eaves+4.6,eaves+6.1,y);
   } else if(kind==float(${Part.pot})) {
-    tint=vec3(.33,.15,.085)*(.6+.6*hash1(floor(vFace.x*3.)+seed*80.));
+    tint=vec3(.225,.130,.090)*(.6+.6*hash1(floor(vFace.x*3.)+seed*80.));
   } else if(kind==float(${Part.dormer})) {
     float pane=vPart.z*pulse(u,-.42,.42,du)*pulse(y-eaves,.55,2.1,dy);
     tint=mix(mix(vec3(.24,.25,.265),lime,step(.5,hash1(seed*43.))),vec3(.022,.026,.03),pane);

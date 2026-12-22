@@ -50,17 +50,53 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 const fronts: Record<string, [number, number]> = {
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
+  'Porch of West Africa': [2.3, 3.1],
 }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
+// Rooms that do not fill their box. Outer walls of the house stand in its corners.
+const shapes: Record<string, string> = {
+  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.87,4.06),d.xz/vec2(3.87,4.06))<1.',
+  // Up to the inner face of the avenue wall, and not into the boudoir beside it.
+  'Gallery of the Collectionneur': 'd.x<7.42&&d.z<2.3&&(d.x<4.8||d.z<-.4)',
+}
 const within = (name: string) => {
   if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
+  if (shapes[name]) return shapes[name] + '&&'
   const hall = halls[name]
   if (!hall) return ''
   const { from, to, neck, end } = hall
   return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
 }
+// A house whose box also holds its own fronts, porches and court. Only what faces the air
+// inside its walls takes light from the room, and over its ceiling only what stands in the
+// six-sided drum. The outline is in the frame of the box. A point counts by the walls to its right.
+type Inside = { ceiling: number; drum: { at: number[]; apothem: number }; outline: number[][] }
+const enclosed = (house: Inside | undefined, box: string) => {
+  if (!house) return ''
+  const { ceiling, drum, outline } = house
+  const walls = outline.flatMap(([a, b], i) => {
+    const [c, d] = outline[(i + 1) % outline.length]
+    if (Math.abs(b - d) < 1e-6) return []
+    return `if((q.y<${b.toFixed(4)})!=(q.y<${d.toFixed(4)})&&q.x<${a.toFixed(4)}+(q.y-${wrapped(b)})*${wrapped((c - a) / (d - b))}) inside=!inside;`
+  })
+  return `
+    if(${box}){
+      vec3 o=n;
+      o.xz=turn*o.xz;
+      vec2 q=d.xz+o.xz*.1-vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
+      // Skirtings and floors end on the very line of the wall.
+      q-=normalize(q)*.1;
+      if(d.y+o.y*.1>${ceiling.toFixed(2)}) inside=max(abs(q.y),abs(q.x)*.866+abs(q.y)*.5)<${(drum.apothem + 0.1).toFixed(2)};
+      else {
+        inside=false;
+        q+=vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
+        ${walls.join('\n        ')}
+      }
+    }`
+}
+const wrapped = (v: number) => (v < 0 ? `(${v.toFixed(5)})` : v.toFixed(5))
 // How far the middle of each side stands from the centre of a lantern, and the seven parts it is taken in.
 // `beam` is the inner edge and the underside of the beams that carry it, which keep
 // the light off the top of the walls.
@@ -76,13 +112,15 @@ const rooms = grid.rooms
     const a = (r.turn * Math.PI) / 180,
       from = first
     first += r.slices
+    const box = `abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}`
     const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
     return `
   {
     vec3 d=p-${vec(r.at)};
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
-    if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
+    bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
+    if(inside&&${within(r.name)}${box}){
       vec3 m=n;
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};

@@ -15,8 +15,10 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | Raised walk before it | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform |
 | La Maîtrise, centre | 40.90, 226.00. Front faces west. Steps, porches and lobbies in `src/maitriseSites.ts`, gardens round it in `src/maitriseGarden.ts` |
 | Steps south of it | top edge starts at 45.3, 236.3 and bows out to 238.6 at x 55.6 |
+| Mast on La Maîtrise's terrace | 51.6, 205.8, about 8 m high by its shadow, four stone arms on the diagonals, 2.3 m long. `mast` in `src/maitriseGarden.ts` |
+| Third great jar | 45.5, 215.32, at the corner of the pavilion, behind the end of the fence |
 | White figure and the eight-sided lawn west of the steps | 36.2, 205.45. Outline `figureLawn` in `src/maitriseGarden.ts`, read from the aerial |
-| Clichy displays | 40.2, 159.7 and 40.15, 194.4, each 11.7 by 15.7 m |
+| Clichy displays | 40.2, 159.7 and 39.95, 194.06, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S |
 | Lambert gardens | mirrored about -1.05, 172.4 |
 | Archer | 36.42, 170.3 |
 | Small pale woman | 37.1, 172.4 |
@@ -47,21 +49,30 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
 - The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
+- A45532S has the sun due east: the mast's shadow and the edge of the arcade's shade both run west. A thin shadow on the ground gives the hour better than the walls do.
+- `src/south/number42.ts` and La Maîtrise's garden share one outline for the lawn, `figureLawn`. Do not draw a second kerb there.
 - La Maîtrise's marble is the `marble` finish. Paint 0xf0ece2 gives white with grey veins, 0xcfc6b4 the brown net.
 
 ## Open
+
+- The bed between La Maîtrise and the wine tower is orange and knee high, but low and pink with an open path through it in A45532S (18 June). A47206S, from another month, has it high.
+- The mast's round head, and the back door side of number 42, are inferred.
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
 - The panes of Place Clichy carry `userData.shopGlass`, so the shop windows' mirrors take them over once that work is joined. Look at A45499S then: the plate shows the white figure and the fence in the corner window.
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy gallery, seen from the shops in A45571X. Its pillars alone put the camera at (56.9, 177.7), but then the archer and Lambert's fence and shafts lie 40 to 150 pixels of 1200 too far right. Fence, shafts, archer and the north display together put it near (60, 178), and the two pillars beside the way through about 4 m farther east than ours, with the pair we call the eastern row behind them. The pillars are also 2.9 m or more from floor to beam, ours 2.5 m. A45590 fits the river side as built. Look for a third row, or a deeper gallery, before moving anything. Marks and solver: `/mnt/project-files/camera-fit/place-clichy`.
-- The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
+- The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. No photograph shows the windows on the garden side. There the grey curtain of the street windows is drawn across, `drawnCurtain` in `src/gantDisplay.ts`.
 - The small stone post beside the woman with the sword is a fountain: a girl with raised arms under a scroll of flowers, on a disc over a round basin (A45568S, A45590). It is the casting `clichy-marble`. It is not a horned mask, although it looks like one at low resolution.
+- Lambert's great lawns and their kerb come down 16.5 cm to the court on the far side (`dip`, from A45568S and A45590). The turf by the small fountain and the woman with the sword is at y 0.14. The western lawn is taken to match.
 - The scales of the fence rosettes are olive inside thick white beads. From along the fence only the beads show.
 - The fruit and flowers on both sides of the arcade's piers are one casting, `arcade-fruit`. No plate shows the side toward the shops.
-- The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
+- The arcade's fascia is too bright and flat, and its lacquer too dull. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.
-- La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in. A47095 asks for the pavilion and the arcade to stand about 1.9 m farther apart in x.
+- La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in.
+- La Maîtrise's tall window stands at x -5.72 from the middle of the plot, flush with its piers, and the 17 steps end there. A47206S alone cannot show its depth; A47095 does.
+- The arcade's shops: only bays 13 to 15 (A47099), 2 (A45587S) and 19 (A45572S) are read from plates. The rest repeat the glazed door and the portal with a dark room or a drawn curtain behind. No goods, unless a plate turns up.
+- Pomone: the hall photograph shows the boudoir's divan and the smoking room's cabinet with its globe, and only those are built. No picture of the study is known, so it is behind a curtain.
 - Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S.

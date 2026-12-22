@@ -28,7 +28,7 @@ function front(f: Form, x: number, z: number, turn: number, a: number, b: number
   f.at(x, 0, z, turn, () => {
     f.use('roughcast', pale)
     f.slab(
-      rect(a, b, levels.foot + 5, top),
+      rect(a, b, levels.quay - 0.4, top),
       -0.3,
       0.3,
       holes.map(([p, q, l, h]) => rect(p, q, F + l, F + h)),
