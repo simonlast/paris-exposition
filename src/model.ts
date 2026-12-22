@@ -1,3 +1,4 @@
+import { boutiqueHeight } from './south/brickSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
@@ -375,6 +376,8 @@ export function groundHeight(x: number, z: number) {
   if (z > 250 && z < 280) return terraceHeight(x, z)
   const portico = coursHeight(x, z)
   if (portico > 0) return portico
+  const shops = boutiqueHeight(x, z)
+  if (shops > 0) return shops
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 18 && x < 25 && z > -142 && z < -125) {
@@ -442,6 +445,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   if (fittedCours(p)) return coursHit(p, x, z, pad)
   const hit = southHit(p, x, z, pad)
   if (hit !== undefined) return hit
+  // The west wing and the hall that joins it to the nave. L'Esprit Nouveau and
+  // its garden stand in the corner between them.
+  if (p.ref === 'GP' && p.w > 100)
+    return (
+      (x > -244 - pad && x < -186.5 + pad && z > -341.6 - pad && z < -195.4 + pad) ||
+      (x > -190 && x < -135 && z > -321.4 - pad && z < -218.7 + pad)
+    )
   if (p.ref === '40') return maitriseHit(x - p.x, z - p.z, pad)
   if (p.ref === '46') {
     const v = z - p.z
@@ -575,7 +585,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 // East and west ends of the grounds, on foot, in the air and in shared links.
 export const extent = { west: -840, east: 392 }
 // Links may also open at the stations of the photographs taken from the air.
-export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 850 }
+export const airspace = { west: -1000, east: extent.east, south: 1000, top: 1050 }
 // The working station of the Invalides, on both sides of the gardens.
 export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||

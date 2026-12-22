@@ -81,12 +81,12 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
   const nx = Math.max(1, Math.round(w / tile)),
     nz = Math.max(1, Math.round(d / tile))
   // Broad lawns are only walked beside.
-  const all = w * d < 400
+  const all = w * d < 700
   const sod: Seedling[] = []
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < nz; j++) {
       const rim = Math.min(i, j, nx - 1 - i, nz - 1 - j)
-      if (!all && rim > 3) continue
+      if (!all && rim > 14) continue
       const px = x + ((i + 0.5) / nx - 0.5) * (w - 0.02),
         pz = z + ((j + 0.5) / nz - 0.5) * (d - 0.02)
       sod.push({
@@ -94,8 +94,8 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
         y,
         z: pz,
         size: (0.97 * tile) / 0.62,
-        height: (rim ? 0.85 : 1.15) + 0.3 * Math.sin(px * 1.7 + pz),
-        turn: Math.floor(px * 7.3 + pz * 3.1) * (Math.PI / 2),
+        height: (rim ? 1 : 1.2) * uneven(px, pz),
+        turn: quarter(px, pz),
       })
     }
   grow('sward', sod)
@@ -109,6 +109,91 @@ export function sward(key: string, make: () => T.BufferGeometry) {
   if (!lot) swards.set(key, (lot = { shape: make(), at: [] }))
   lot.at.push(placement())
 }
+// Tiles of blades, 57 cm square, for a lawn of any outline.
+export function blades(
+  at: [x: number, z: number][],
+  height: (x: number, z: number) => number,
+  wild = false,
+) {
+  grow(
+    wild ? 'rough' : 'sward',
+    at.map(([x, z]) => ({
+      x,
+      y: height(x, z),
+      z,
+      size: 0.96,
+      height: uneven(x, z),
+      turn: quarter(x, z),
+      // Lie along the slope, or half of a tile would sink into it.
+      tilt: new T.Vector3(
+        height(x - 0.2, z) - height(x + 0.2, z),
+        0.4,
+        height(x, z - 0.2) - height(x, z + 0.2),
+      ).normalize(),
+    })),
+  )
+}
+// Blades inside any closed outline, over ground drawn by its owner.
+export function turfed(
+  line: readonly (readonly [x: number, z: number])[],
+  height: (x: number, z: number) => number,
+  { wild = false, tile = 0.52 } = {},
+) {
+  const inside = (x: number, z: number) => {
+    let odd = false
+    line.forEach(([a, b], i) => {
+      const [c, d] = line[(i + 1) % line.length]
+      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) odd = !odd
+    })
+    return odd
+  }
+  const xs = line.map((p) => p[0]),
+    zs = line.map((p) => p[1])
+  const r = 0.2 * tile
+  const at: [number, number][] = []
+  for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
+    for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
+      if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
+  blades(at, height, wild)
+}
+// Grass that the scythe has not seen for weeks: a hand high, in swells, with
+// seed heads. It hangs over the sides named in `spill`. A45691.
+export function roughGrass(
+  [x0, x1, z0, z1]: readonly [number, number, number, number],
+  y: number,
+  spill: { west?: boolean; east?: boolean; north?: boolean; south?: boolean } = {},
+) {
+  const nx = Math.max(1, Math.round((x1 - x0) / 0.5)),
+    nz = Math.max(1, Math.round((z1 - z0) / 0.5))
+  const sod: Seedling[] = []
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < nz; j++) {
+      const x = x0 + ((i + 0.5) / nx) * (x1 - x0),
+        z = z0 + ((j + 0.5) / nz) * (z1 - z0)
+      // The outer tiles lean out, some farther than others.
+      const over = 0.4 + 0.2 * Math.sin(3.1 * (x + z)) + 0.14 * Math.sin(7.7 * (z - x))
+      const out = [
+        (spill.east && i === nx - 1 ? over : 0) - (spill.west && !i ? over : 0),
+        (spill.south && j === nz - 1 ? over : 0) - (spill.north && !j ? over : 0),
+      ]
+      const swell =
+        Math.sin(x * 1.1 + 0.7 * z) + Math.sin(2.3 * z - 1.7 * x) + 0.6 * Math.sin(5.1 * x + 3.3 * z)
+      sod.push({
+        x: x + 0.24 * out[0],
+        y,
+        z: z + 0.24 * out[1],
+        size: 0.94,
+        height: 1.12 + 0.24 * swell,
+        turn: quarter(x, z),
+        tilt: new T.Vector3(out[0], 1, out[1]).normalize(),
+      })
+    }
+  grow('rough', sod)
+}
+// The mower leaves some yards longer than others.
+const uneven = (x: number, z: number) =>
+  1 + 0.2 * Math.sin(x * 1.7 + z) + 0.14 * Math.sin(3.1 * z - 2.3 * x + 1)
+const quarter = (x: number, z: number) => Math.floor(x * 7.3 + z * 3.1) * (Math.PI / 2)
 // Longer grass that the mower leaves along a kerb, on the left of the run
 // from a to b, and blades of ordinary length for `deep` metres behind it.
 export function fringe(
@@ -133,8 +218,8 @@ export function fringe(
         y: height(x, z),
         z,
         size: 0.95,
-        height: (j ? 0.85 : 1.25) + 0.3 * Math.sin(x * 1.7 + z),
-        turn: Math.atan2(-uz, ux) + Math.floor(x * 7.3 + z * 3.1) * (Math.PI / 2),
+        height: (j ? 1 : 1.25) * uneven(x, z),
+        turn: Math.atan2(-uz, ux) + quarter(x, z),
       })
     }
   grow('sward', sod)
@@ -822,10 +907,12 @@ function turfMaterial(map: T.Texture) {
         // Mown short: fine blades under clumps, clover and wear.
         vec3 mean=textureLod(map,b,9.).rgb;
         vec3 clump=texture2D(map,b*.31,1.).rgb/mean, patchy=texture2D(map,a*.043,2.).rgb/mean;
-        sod=mix(sod,mean,.35);
-        sod*=mix(vec3(1.),clump,.3)*mix(vec3(1.),patchy,.35);
+        sod*=mix(vec3(1.),clump,.5)*mix(vec3(1.),patchy,.45);
         // Cut grass shows its dry stubble: paler and greyer than the scan.
         sod=mix(sod,vec3(dot(sod,vec3(.3,.6,.1)))*vec3(1.15,1.1,.68),.6);
+        // Under the standing blades it is shaded soil and roots.
+        float away=length(vViewPosition);
+        sod*=mix(.5,1.32,smoothstep(14.,20.,away));
         float worn=.5+.5*sin(vTurf.x*.47+2.*sin(vTurf.y*.31))*sin(vTurf.y*.53);
         diffuseColor.rgb=sod*mix(vec3(1.4,1.46,1.2),vec3(1.72,1.66,1.3),worn);`,
       )
