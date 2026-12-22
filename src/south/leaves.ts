@@ -152,6 +152,72 @@ const shapes: Record<string, () => T.BufferGeometry> = {
     const core = new T.CylinderGeometry(0.015, 0.075, 1.6, 7).translate(0, 0.86, 0)
     return fuse(painted(core, 0x18220f), spread(leaves, 202))
   },
+  // Clipped column of Irish yew, 1.5 m, thick from the ground up. A47055S.
+  column() {
+    const roll = dice(203),
+      leaves: Leaf[] = []
+    const radius = (y: number, t: number) =>
+      0.178 *
+      Math.pow(Math.min(1, 0.72 + y), 0.6) *
+      Math.pow(Math.max(0.02, 1 - Math.pow(y / 1.54, 5)), 0.5) *
+      (1 +
+        0.07 * Math.sin(3 * t + y * 6) +
+        0.08 * Math.sin(5 * t - y * 13) +
+        0.05 * Math.sin(9 * t + y * 23))
+    for (let i = 0; i < 4300; i++) {
+      const y = 1.52 * roll(),
+        t = roll() * 6.283,
+        deep = roll(),
+        r = radius(y, t) * (1.02 - 0.22 * deep * deep) + 0.012 * (roll() - 0.5)
+      leaves.push({
+        at: [Math.sin(t) * r, y, Math.cos(t) * r],
+        out: [Math.sin(t), 0.5 * roll() + (y > 1.4 ? 1.2 : 0), Math.cos(t)],
+        size: 0.021 + 0.012 * roll(),
+        tone: from([0x2c3f2a, 0x35492f, 0x435a3a, 0x263722, 0x50664a], roll()),
+        kind: 'needle',
+        light: 1.12 - 0.62 * deep * deep,
+      })
+    }
+    const core = new T.CylinderGeometry(0.075, 0.1, 1.3, 9).translate(0, 0.67, 0)
+    return fuse(painted(core, 0x141c0e), spread(leaves, 204))
+  },
+  // Half a metre of low yellow-green edging, spilling a little. A47055S.
+  edging() {
+    const roll = dice(241),
+      leaves: Leaf[] = []
+    for (let i = 0; i < 620; i++) {
+      const t = (roll() - 0.5) * Math.PI,
+        x = (roll() - 0.5) * 0.52,
+        r = 0.085 * (0.75 + 0.35 * roll()) * (1 + 0.2 * Math.sin(17 * x) + 0.12 * Math.sin(39 * x))
+      leaves.push({
+        at: [x, 0.012 + 1.25 * r * Math.cos(t), r * Math.sin(t)],
+        out: [(roll() - 0.5) * 0.8, 0.4 + Math.cos(t), Math.sin(t)],
+        size: 0.0095 + 0.006 * roll(),
+        tone: from([0xb9b85a, 0xa9ad4c, 0xc9c56f, 0x8f9a3f], roll()),
+        light: 0.66 + 0.4 * Math.cos(t),
+      })
+    }
+    return spread(leaves, 242)
+  },
+  // Low bush with broad dark red leaves, 0.38 m high. A47058S.
+  claret() {
+    const roll = dice(251),
+      leaves: Leaf[] = []
+    for (let i = 0; i < 300; i++) {
+      const t = roll() * 6.283,
+        q = Math.sqrt(roll()),
+        y = 0.05 + 0.33 * Math.sqrt(1 - 0.8 * q * q) * (0.45 + 0.6 * roll()),
+        r = 0.21 * q * (0.8 + 0.35 * roll())
+      leaves.push({
+        at: [Math.sin(t) * r, y, Math.cos(t) * r],
+        out: [Math.sin(t) * (0.4 + q), 0.7, Math.cos(t) * (0.4 + q)],
+        size: 0.024 + 0.018 * roll(),
+        tone: from([0x5e2c2d, 0x6e3634, 0x482426, 0x7c4540, 0x553a2c], roll()),
+        light: 0.55 + 1.35 * y,
+      })
+    }
+    return spread(leaves, 252)
+  },
   // Young cypress with drooping sprays, 3.4 m.
   cypress() {
     const roll = dice(211),

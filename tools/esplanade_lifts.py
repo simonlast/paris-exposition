@@ -24,6 +24,7 @@ CAMS = {
     'A46200': (0.6869, 381.8906, 1.6964, 37.7201, -1.0307, -0.3889, 32.0907, 0.1617),
     'A46211S': (40.886, 338.1151, 1.7421, 215.4636, 0.3426, 0.2769, 36.0714, 0.2246),
     'A46213S': (0.9039, 409.7844, 1.7558, 38.2798, -0.0059, -0.1174, 35.9519, 0.1241),
+    'A47058S': (-25.3043, 337.5419, 1.2644, 3.8412, 1.4163, -0.5053, 45.0088, -0.046),
     'A47973': (-0.4351, 392.8669, 1.613, 87.7755, -0.1508, 0.4451, 28.7845, 0.2043),
 }
 STONE = np.array((226, 220, 208), np.float32)[::-1]
@@ -46,6 +47,36 @@ def calm(im, chroma=2.5, luma=6):
     lab[..., 0] = cv2.bilateralFilter(lab[..., 0], 5, luma * 3, 1.4)
     for i in (1, 2): lab[..., i] = cv2.GaussianBlur(lab[..., i], (0, 0), chroma)
     return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR).astype(np.float32)
+
+
+def over_door():
+    """The relief and the small sign over the Collectionneur's garden door. White on
+    white in soft light, so the plate's faint shading is made four times stronger."""
+    x, z, ppm = -24.717, 322.337, 300
+
+    def cut(x0, x1, y0, y1):
+        c = [(x + x0, y1, z), (x + x1, y1, z), (x + x1, y0, z), (x + x0, y0, z)]
+        return cv2.cvtColor(square('A47058S', c, x1 - x0, y1 - y0, ppm).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+
+    whole = cut(-.75, .75, 2.4, 4.75)
+    H, W = whole.shape
+    # The fountain child hides the right edge, which was plain wall, and the door
+    # begins just under the sign. Leave both out of the mean.
+    across = np.arange(W) / ppm - .75
+    seen = np.ones_like(whole) * (1 - np.clip((across - .40) / .07, 0, 1))
+    seen[round((4.75 - 2.455) * ppm):] = 0
+    mean = cv2.GaussianBlur(whole * seen, (0, 0), 60) / (cv2.GaussianBlur(seen, (0, 0), 60) + 1e-3)
+    v = np.clip((whole / np.maximum(mean, 1) - 1) * 700 + 128, 0, 255).astype(np.uint8)
+    v = cv2.fastNlMeansDenoising(v, None, 22, 9, 31).astype(np.float32)
+    v = (cv2.GaussianBlur(v, (0, 0), 1.2) - 128) / 700 * seen
+    v = np.clip(v * 4, -.5, .16)
+    stone = (1 + v)[..., None] * STONE
+    row = lambda y: round((4.75 - y) * ppm)
+    col = lambda u: round((u + .75) * ppm)
+    return {
+        'embrace': np.clip(stone[row(4.56):row(2.66), col(-.62):col(.62)], 0, 255),
+        'entree': np.clip(stone[row(2.585):row(2.46), col(-.27):col(.29)], 0, 255),
+    }
 
 
 def white(im, level, tone=STONE):
@@ -269,6 +300,7 @@ def jars():
 
 
 images |= jars()
+images |= over_door()
 images['letters'], images['shown'] = lettered(), workshop(1)
 images['pylon'] = pylon()
 
