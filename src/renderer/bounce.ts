@@ -71,6 +71,7 @@ const rooms = grid.rooms
     return `
   {
     vec3 d=p-${vec(r.at)};
+    if(dot(d.xz,d.xz)<${((r.size[0] ** 2 + r.size[2] ** 2) / 4).toFixed(2)}){
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
     if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
@@ -81,7 +82,7 @@ const rooms = grid.rooms
       edge=1.;
       roomAir=1.;
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
-    }
+    }}
   }`
   })
   .join('')

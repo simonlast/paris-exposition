@@ -30,6 +30,8 @@ scale = grid['bounceScale']
 numbers = [int(a) for a in sys.argv[1:] if a.isdigit()]
 RAYS, ROOM_RAYS = numbers[0] if numbers else 128, 1536
 PASSES = 2
+# How far the first pass follows the light by itself.
+STEPS = 3
 info = json.load(open('.test/bounce/scene.json'))
 sun_dir = np.array(info['sun'], 'f4')
 # Scene units of world.ts for the walk: directional strength times colour,
@@ -126,19 +128,69 @@ def evaluate(field, p, n):
     return np.maximum(e, 0), np.maximum(s, 0)
 
 
-def gather(field, point, n):
-    """Irradiance at points facing n, from the sun, the sky and the last pass."""
+def sunlight(point, n):
+    """Irradiance straight from the sun at points facing n."""
     lit = n @ sun_dir
     face = np.flatnonzero(lit > 0)
     shade = np.zeros(len(point), 'f4')
     if len(face):
         blocked = scene.run(point[face], np.broadcast_to(sun_dir, (len(face), 3)).astype('f4').copy(), query='OCCLUDED')
         shade[face] = np.where(blocked >= 0, 0, lit[face])
-    e = shade[:, None] * SUN
-    if field is not None:
-        b, v = evaluate(field, point, n)
-        return e + b + v[:, None] * SKY
-    return e + (0.5 + 0.5 * n[:, 1:2]) * 0.6 * SKY
+    return shade[:, None] * SUN
+
+
+def meet(prim, dirs):
+    """Paint and facing of the triangles met, and which were met from behind."""
+    t = tris[prim]
+    n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]
+    back = (n * dirs).sum(1) > 0
+    n[back] *= -1
+    return albedo[prim].astype('f4') / 255, n, back
+
+
+def onward(point, n, chance):
+    """Follow one path from each point for the light of the sky and of other walls.
+
+    The first pass has no probes to ask yet. A guess in their place stays in
+    deep rooms as daylight that never came in, because two passes cannot wear it
+    out. `chance` holds two numbers for each step, fixed by probe and ray, so
+    that the same scene always gives the same light.
+    """
+    e = np.zeros((len(point), 3), 'f4')
+    weight = np.ones_like(e)
+    who = np.arange(len(point))
+    for step in range(STEPS):
+        z, turn = 1 - 2 * chance[who, 2 * step], 2 * np.pi * chance[who, 2 * step + 1]
+        flat = np.sqrt(np.maximum(0, 1 - z * z))
+        d = n + np.stack([flat * np.cos(turn), flat * np.sin(turn), z], 1)
+        d = (d / np.maximum(1e-6, np.linalg.norm(d, axis=1))[:, None]).astype('f4')
+        hit = scene.run(point, d, output=1)
+        prim = hit['primID']
+        free = prim < 0
+        up = free & (d[:, 1] > 0)
+        e[who[up]] += weight[who[up]] * SKY
+        low = free & ~up
+        e[who[low]] += weight[who[low]] * 0.35 * (SUN * sun_dir[1] + SKY)
+        on = np.flatnonzero(~free)
+        if not len(on):
+            break
+        paint, n, _ = meet(prim[on], d[on])
+        point = (point[on] + d[on] * hit['tfar'][on, None] + n * 0.02).astype('f4')
+        n = n.astype('f4')
+        who = who[on]
+        weight[who] *= paint
+        e[who] += weight[who] * sunlight(point, n)
+    return e
+
+
+def gather(field, point, n, chance):
+    """Irradiance at points facing n, from the sun, the sky and the last pass."""
+    e = sunlight(point, n)
+    if field is None:
+        return e + onward(point.astype('f4'), n.astype('f4'), chance)
+    b, v = evaluate(field, point, n)
+    return e + b + v[:, None] * SKY
 
 
 def work(job):
@@ -147,6 +199,9 @@ def work(job):
     p = centres(ids)
     m = len(ids)
     RAYS = ROOM_RAYS if ids[0] >= nx * ny * site else globals()['RAYS']
+    if field is None and RAYS == ROOM_RAYS:
+        # The next pass averages this one again, and each ray goes much further.
+        RAYS //= 4
     base = sphere(RAYS)
     # Turn the rays by position, so the shared columns of a wing agree exactly.
     turn = np.round((p - lower) / cell - 0.5)
@@ -164,20 +219,20 @@ def work(job):
     sky = (~ok & (dirs[:, 1] > 0)).astype('f4')
     rad = np.zeros((m * RAYS, 3), 'f4')
     h = np.flatnonzero(ok)
-    t = tris[prim[h]]
-    n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
-    n /= np.maximum(1e-12, np.linalg.norm(n, axis=1))[:, None]
-    paint = albedo[prim[h]].astype('f4') / 255
-    back = (n * dirs[h]).sum(1) > 0
+    paint, n, back = meet(prim[h], dirs[h])
     inside = np.zeros(m * RAYS, 'f4')
     inside[h] = back & (hit['tfar'][h] < 6)
-    n[back] *= -1
     point = org[h] + dirs[h] * hit['tfar'][h, None] + n * 0.02
-    e = gather(field, point, n)
+    chance = None
+    if field is None:
+        first = np.random.default_rng(1925).random((RAYS, 2 * STEPS), 'f4')
+        shift_by = (np.round(p * 50) @ np.random.default_rng(7).random((3, 2 * STEPS))) % 1
+        chance = ((first[h % RAYS] + shift_by[h // RAYS]) % 1).astype('f4')
+    e = gather(field, point, n, chance)
     rad[h] = paint / np.pi * e
     thin = np.flatnonzero(leaf[prim[h]] > 0)
     if len(thin):
-        far = gather(field, point[thin] - 0.04 * n[thin], -n[thin])
+        far = gather(field, point[thin] - 0.04 * n[thin], -n[thin], None if chance is None else chance[thin])
         rad[h[thin]] += paint[thin] * PASS / np.pi * far
     # Distant ground below the horizon that the model doesn't contain.
     under = ~ok & (dirs[:, 1] <= 0)
