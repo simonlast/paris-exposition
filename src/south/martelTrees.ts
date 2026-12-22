@@ -17,7 +17,12 @@ const cement = (x: number, y: number, z: number) => {
 // A cast slab between four corners, 5 cm thick.
 function cast(corners: V3[], thick = 0.05) {
   const p = corners.map((c) => new T.Vector3(...c))
-  const n = p[1].clone().sub(p[0]).cross(p[3].clone().sub(p[0])).normalize().multiplyScalar(thick / 2)
+  const n = p[1]
+    .clone()
+    .sub(p[0])
+    .cross(p[3].clone().sub(p[0]))
+    .normalize()
+    .multiplyScalar(thick / 2)
   const top = p.map((c) => c.clone().add(n)),
     foot = p.map((c) => c.clone().sub(n))
   const at: number[] = []
@@ -38,7 +43,8 @@ function cast(corners: V3[], thick = 0.05) {
 function tree() {
   const parts: T.BufferGeometry[] = [slab(0, 0, 0, 1.1, 0.12, 1.1, cement)]
   // Trunk of two crossed slabs, up to the highest tier.
-  for (const turn of [0, 90]) parts.push(slab(0, 0.1, 0, 0.46, 4.72, 0.07, cement).rotateY((turn * Math.PI) / 180))
+  for (const turn of [0, 90])
+    parts.push(slab(0, 0.1, 0, 0.46, 4.72, 0.07, cement).rotateY((turn * Math.PI) / 180))
   const tiers = [
     { y: 2.62, near: -0.55, far: 0.12, wing: 1.15, reach: 1.6 },
     { y: 3.74, near: -0.3, far: 0.1, wing: 1.3, reach: 1.95 },

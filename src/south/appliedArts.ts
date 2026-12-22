@@ -426,7 +426,10 @@ function mainRoof() {
   const spine = Array.from({ length: 61 }, (_, i) => ridgeLine.getPoint(i / 60))
   const ridge = (x: number) => {
     const d = Math.abs(x)
-    const i = Math.max(1, spine.findIndex((q) => q.x >= d))
+    const i = Math.max(
+      1,
+      spine.findIndex((q) => q.x >= d),
+    )
     const p = spine[i - 1],
       q = spine[i] ?? p
     return p.y + ((q.y - p.y) * (d - p.x)) / Math.max(1e-6, q.x - p.x)
@@ -620,13 +623,16 @@ export function appliedArts() {
       ring.map(([x, z]) => new T.Vector2(x + Math.sign(x) * out, -z - Math.sign(z) * out)),
     )
     return painted(
-      new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y, 0),
+      new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false })
+        .rotateX(-Math.PI / 2)
+        .translate(0, y, 0),
       tone,
     )
   }
   relief(
     'ama-core',
-    () => fuse(slice(0, base, 0.1, shade), slice(base, 3.5, -0.3, 0x7d766c), slice(3.8, 0.14, -0.05, shade)),
+    () =>
+      fuse(slice(0, base, 0.1, shade), slice(base, 3.5, -0.3, 0x7d766c), slice(3.8, 0.14, -0.05, shade)),
     0,
     0,
     0,
@@ -678,7 +684,11 @@ export function appliedArts() {
               ].map(([x, y]) => new T.Vector2(x, y)),
             )
             return painted(
-              new T.ExtrudeGeometry(s, { depth: 0.45, bevelEnabled: false }).translate(0, 0, roofEnd - side - 0.25),
+              new T.ExtrudeGeometry(s, { depth: 0.45, bevelEnabled: false }).translate(
+                0,
+                0,
+                roofEnd - side - 0.25,
+              ),
               pale,
             )
           },

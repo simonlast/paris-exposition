@@ -9,7 +9,7 @@ test('A45572S · the four freestanding pieces bear on the landing', () => {
   const scene = new T.Scene(),
     stone = new T.MeshStandardMaterial(),
     matrix = new T.Matrix4()
-  pomoneGarden(scene, new T.Texture(), stone, { map: new T.Texture(), relief: new T.Texture() })
+  pomoneGarden(scene, stone, { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, stone)
   const boxes = []
   for (const mesh of scene.children) {

@@ -9,6 +9,7 @@ import {
   look,
   move,
   pace,
+  rise,
   sink,
   summit,
   tilt,
@@ -193,4 +194,17 @@ test('Nobody is pulled back from the camera of a photograph', () => {
       assert.ok(Math.hypot(v.x - m.x, v.z - m.z) < 0.15, m.id + ' jumps')
     }
   }
+})
+
+test('One long scroll rises and sinks as far as many short ones', () => {
+  for (const from of [-6.1, walkingEye, 40, 620])
+    for (const pixels of [2800, 200, -200, -2800]) {
+      let y = from
+      for (let i = 0; i < 14; i++) y = rise(y, pixels / 14)
+      const once = rise(from, pixels)
+      assert.ok(Math.abs(y - once) < 1e-6 * Math.max(1, Math.abs(once)), `${from} by ${pixels}`)
+      assert.ok(pixels > 0 ? once > from : once < from)
+    }
+  // The scrolls of the interface test lead from the pavement past the top.
+  assert.ok(rise(walkingEye, 14 * 200) > summit.y)
 })

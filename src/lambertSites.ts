@@ -50,6 +50,19 @@ export function courtEdge(v: number): [number, number] {
   return [22.3, far]
 }
 
+// The round-ended bed between the street and the porch of the glove pavilion.
+// Its outline is in the aerial photograph. A47967S, A47096S and A45593S show it
+// planted, with a tub like those of the gardens.
+export const [cornerFar, cornerNear] = [-28.05, -22.25]
+export function cornerEdge(v: number): [number, number] {
+  const [near, far] = [11.95, 13.75]
+  const t = v - cornerFar,
+    s = cornerNear - v
+  const round = (d: number, r: number) => (d >= r ? 0 : r - Math.sqrt(r * r - (r - d) * (r - d)))
+  return [near + Math.max(round(t, 0.8), round(s, 1.3)), far - Math.max(round(t, 0.8), round(s, 0.45))]
+}
+export const cornerTub = { u: 12.88, v: -24.05 }
+
 // The turf climbs from the kerb to the trellis. Each step of the kerb, the
 // plinths and the feet of the trellis were read as separate heights. The
 // lawn lies about a hand above the walk, which is level with the street kerb.
@@ -59,6 +72,7 @@ const smooth = (t: number) => {
   return k * k * (3 - 2 * k)
 }
 export function turf(u: number, v: number) {
+  if (u < 14.5 && v < -21) return sill
   // The bank under the shrubs of the annex, level again beyond them.
   if (v < -half - 2)
     return (
@@ -197,6 +211,10 @@ export function inLambert(x: number, z: number) {
     }
     if (v < annexNear + 0.35 && v > annexFar - 0.35) {
       const [a, b] = annexEdge(v)
+      if (u > a - 0.35 && u < b + 0.35) return true
+    }
+    if (g.side > 0 && v < cornerNear + 0.35 && v > cornerFar - 0.35) {
+      const [a, b] = cornerEdge(Math.max(cornerFar + 0.02, Math.min(cornerNear - 0.02, v)))
       if (u > a - 0.35 && u < b + 0.35) return true
     }
     if (g.side > 0 && v <= annexFar && v > courtFar - 0.35) {

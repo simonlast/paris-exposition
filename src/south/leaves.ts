@@ -200,25 +200,6 @@ const shapes: Record<string, () => T.BufferGeometry> = {
     }
     return spread(leaves, 242)
   },
-  // Low bush with broad dark red leaves, 0.38 m high. A47058S.
-  claret() {
-    const roll = dice(251),
-      leaves: Leaf[] = []
-    for (let i = 0; i < 300; i++) {
-      const t = roll() * 6.283,
-        q = Math.sqrt(roll()),
-        y = 0.05 + 0.33 * Math.sqrt(1 - 0.8 * q * q) * (0.45 + 0.6 * roll()),
-        r = 0.21 * q * (0.8 + 0.35 * roll())
-      leaves.push({
-        at: [Math.sin(t) * r, y, Math.cos(t) * r],
-        out: [Math.sin(t) * (0.4 + q), 0.7, Math.cos(t) * (0.4 + q)],
-        size: 0.024 + 0.018 * roll(),
-        tone: from([0x4a2a27, 0x57302b, 0x3b2220, 0x653c33, 0x4a3a28], roll()),
-        light: 0.55 + 1.35 * y,
-      })
-    }
-    return spread(leaves, 252)
-  },
   // Nasturtium mound, 1.2 m across, big round pale leaves.
   nasturtium() {
     const roll = dice(231),

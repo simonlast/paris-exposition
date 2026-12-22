@@ -248,7 +248,9 @@ function festoon() {
     top = 4.02
   for (let k = 0; k < n; k++) {
     const x = -half + k * w
-    line(Array.from({ length: 9 }, (_, i) => [x + (w * i) / 8, top - 0.13 * Math.sin((i / 8) * Math.PI)]))
+    line(
+      Array.from({ length: 9 }, (_, i) => [x + (w * i) / 8, top - 0.13 * Math.sin((i / 8) * Math.PI)]),
+    )
     if (!k) continue
     const drop = 0.36 + 0.07 * (k % 2)
     for (const s of [-0.03, 0.012, 0.045])

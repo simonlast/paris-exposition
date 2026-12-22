@@ -27,10 +27,11 @@ Two-tone cut plaster has its own route, `tools/sgraffiti.py`: scale each point b
 
 ### Le Poète, by Jean Adler
 
-| Photograph | 5 · waiting | 4 · beaten | 3 · best | 2 · beaten | 1 · beaten |
-| --- | --- | --- | --- | --- | --- |
-| ![Le Poète, by Jean Adler, photograph](pictures/le-poete/photo.jpg) | ![Le Poète, by Jean Adler, version 5](pictures/le-poete/5.jpg) | ![Le Poète, by Jean Adler, version 4](pictures/le-poete/4.jpg) | ![Le Poète, by Jean Adler, version 3](pictures/le-poete/3.jpg) | ![Le Poète, by Jean Adler, version 2](pictures/le-poete/2.jpg) | ![Le Poète, by Jean Adler, version 1](pictures/le-poete/1.jpg) |
+| Photograph | 6 · waiting | 5 · beaten | 4 · beaten | 3 · best | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![Le Poète, by Jean Adler, photograph](pictures/le-poete/photo.jpg) | ![Le Poète, by Jean Adler, version 6](pictures/le-poete/6.jpg) | ![Le Poète, by Jean Adler, version 5](pictures/le-poete/5.jpg) | ![Le Poète, by Jean Adler, version 4](pictures/le-poete/4.jpg) | ![Le Poète, by Jean Adler, version 3](pictures/le-poete/3.jpg) | ![Le Poète, by Jean Adler, version 2](pictures/le-poete/2.jpg) | ![Le Poète, by Jean Adler, version 1](pictures/le-poete/1.jpg) |
 
+- **6, 2026-12-22.** Version 5 with its sky, one bodice and one dress set to the hues of the June plate. Shape 0.93, detail 0.7, crisp 0.76. Only hue changed. A fresh critic gave it 7.5 against 5.5 for version 5 and saw no vivid or sharpened look. No verdict from Simon yet.
 - **5, 2026-12-22.** Four plates averaged, film grain taken out, nothing sharpened. Kept soft and matt.. Shape 0.93, detail 0.69, crisp 0.76. A fresh critic chose it over version 3 “by a wide margin” and found no sharpened look. Patchy skin and a cloudy sky it named were then eased. No verdict from Simon yet.
 - **4, 2026-12-22.** Grain alone taken out of the plate average, one tone curve, hue by paint. Shape 0.91, detail 0.71, crisp 0.85. Simon found it over-sharpened and wrong, slightly worse than version 3. The filter turned grain into hard outlines and blotches.
 - **3, 2026-12-22.** Only the marks that plates share, one clean colour per paint, drawn larger. Shape 0.94, detail 0.7, crisp 0.82. Simon found it blurry close up and dingy, but fine. It is live.

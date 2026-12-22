@@ -75,7 +75,8 @@ function beam(part: number) {
 // board, a flat roof, and a planted trough on short feet with two rods below it.
 export function courtEave() {
   const L = 6.36
-  const wood = (x: number, y: number, z: number) => mix(0x6f4f35, 0x8a6544, cloud(x * 1.4 + z * 3, y * 9))
+  const wood = (x: number, y: number, z: number) =>
+    mix(0x6f4f35, 0x8a6544, cloud(x * 1.4 + z * 3, y * 9))
   const parts = [...beam(1), slab(0, 4.93, 0.985, L, 0.27, 0.035, wood)]
   const slope = (o: number, y: number, O: number, Y: number, paint: Parameters<typeof sheet>[3]) =>
     parts.push(sheet(24, 1, (u, v): V3 => [(u - 0.5) * L, y + (Y - y) * v, o + (O - o) * v], paint))
@@ -229,7 +230,12 @@ export function awning(part = 1, brown = false) {
               o - rise * 0.6 + Math.cos(a) * 0.034 * e,
             ]
           },
-          (_x, Y) => mix(mix(0xf6efe3, brown ? 0xb9ad9b : 0x9d917f, t * t), 0x6f6456, Math.max(0, 0.6 - (Y - y) * 11)),
+          (_x, Y) =>
+            mix(
+              mix(0xf6efe3, brown ? 0xb9ad9b : 0x9d917f, t * t),
+              0x6f6456,
+              Math.max(0, 0.6 - (Y - y) * 11),
+            ),
         ),
       )
     }

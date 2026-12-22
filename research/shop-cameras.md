@@ -6,7 +6,7 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 | ------------- | ------------------------ | -----: | -----------------------------: | ------------------------------------------------------------ |
 | CNAM-III-9    | Jungmann, north passage  |      8 |                            1.2 | Distant bank beyond the lamp                                 |
 | CNAM-XI-10    | Fourrures Weil           |     18 |                            4.5 | At 1,272 pixels wide, on the rebuilt case                    |
-| CNAM-XI-15    | Mme Pangon               |      9 |                            1.7 | Sign panels sit too low and are too short                    |
+| CNAM-XI-15    | Mme Pangon               |     24 |                            0.1 | 1.5 pixels at 656 wide, on the rebuilt ironwork              |
 | CNAM-XI-17    | Fers émaillés            |     43 |                            1.9 | At 1,272 pixels wide, on the rebuilt front                   |
 | CNAM-XI-21    | Chaussures Cécil         |     13 |                            1.9 | Cornice above the shop                                       |
 | CNAM-XI-23    | Fourrures MAX            |     39 |                            0.1 | 1.7 pixels at 1,332 wide, on both fronts of the rebuilt shop |
@@ -20,7 +20,7 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 
 A73232XS stands 15 cm from A45593S and shows the same view, so it has no second orb.
 
-Weil, Fers émaillés and D.I.M. were solved again on 22 December, after the eastern row was made regular. MAX was solved again with its new front.
+Weil, Fers émaillés and D.I.M. were solved again on 22 December, after the eastern row was made regular. MAX and Mme Pangon were solved again with their new fronts.
 
 ## Match scores
 

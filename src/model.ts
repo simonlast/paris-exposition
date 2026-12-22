@@ -27,6 +27,7 @@ import { hallOpen } from './italy/plan.ts'
 import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { gatesHit } from './gates/plan.ts'
+import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
@@ -208,7 +209,7 @@ export const places = plan.map((p) => {
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
-  if (p.kind !== 'shops') return relocate(p)
+  if (p.kind !== 'shops') return besideVictor(relocate(p))
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
@@ -295,6 +296,10 @@ export const belgianSteps = {
   stepWidth: 20.1,
   cheek: { width: 0.84, height: 1.45, back: -12.2 },
   sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
+  // Clipped hedge along the south side, and the lamp before it.
+  hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
+  lamp: { x: 20.5, z: 0.68 },
+  gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -490,8 +495,23 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
+    const across = (z - p.z) * c - (x - p.x) * s
+    const { hedge, lamp, gallery } = belgianSteps
+    if (
+      Math.abs(across - hedge.x) < hedge.half + pad &&
+      depth > -hedge.from - pad &&
+      depth < -hedge.to + pad
+    )
+      return true
+    if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
     const half =
-      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+      depth < -sideWing.front - pad
+        ? 4.75
+        : depth < -sideWing.back + pad
+          ? sideWing.half
+          : depth < -gallery.back + pad
+            ? gallery.half
+            : 8.05
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -779,11 +799,31 @@ const bowCos = Math.cos(bow.local.angle * rad),
 
 // Fly low over the western arm of the river. Stop horizontal
 // travel at the embankment instead of teleporting the camera up.
+// The ground as a walker feels it: the average within a stride, weighted towards
+// the middle. Steps become a slope that starts and ends softly. It depends on the
+// place alone, so it never lags, at any speed or frame rate. The samples lie on a
+// fixed lattice and fade to nothing at the rim, so none of them comes in with a jolt.
+const stride = 0.6,
+  lattice = 0.12
+export function footing(x: number, z: number) {
+  let sum = 0,
+    total = 0
+  for (let i = Math.ceil((x - stride) / lattice); i * lattice < x + stride; i++)
+    for (let k = Math.ceil((z - stride) / lattice); k * lattice < z + stride; k++) {
+      const px = i * lattice,
+        pz = k * lattice
+      const near = 1 - ((px - x) ** 2 + (pz - z) ** 2) / stride ** 2
+      if (near <= 0) continue
+      sum += near * near * groundHeight(px, pz)
+      total += near * near
+    }
+  return sum / total
+}
 // Height of the eye above the datum. Steps and terraces lift a visitor on foot.
 // From the air they no longer do, or the view would jolt while passing over.
 export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
   const u = Math.max(0, Math.min(1, (y - 12) / 48))
-  return y + groundHeight(x, z) * (1 - u * u * (3 - 2 * u))
+  return u < 1 ? y + footing(x, z) * (1 - u * u * (3 - 2 * u)) : y
 }
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1

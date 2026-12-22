@@ -81,7 +81,17 @@ type Side = 'west' | 'east'
 
 export function post(side: Side, z: number, i: number) {
   const turn = i % 4
-  relief('gallery-post-' + side + turn, () => postStone(side, turn % 2 === 0, turn > 1), 0, 0, z, 1, 1, 1, 0xffffff)
+  relief(
+    'gallery-post-' + side + turn,
+    () => postStone(side, turn % 2 === 0, turn > 1),
+    0,
+    0,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
   relief('gallery-bands-' + side, () => postBands(side), 0, 0, z, 1, 1, 1, 0xffffff)
 }
 
@@ -101,9 +111,18 @@ function porch(open = false, wide = false) {
       )
   if (wide)
     for (const i of both)
-      parts.push(slab((i * L) / 4, 0, -0.44 - 2.5 * 1.27 - more / 2, L / 2 - 0.012, 0.1, more, (x, _y, z) => paving(x + i * 7, z)))
+      parts.push(
+        slab((i * L) / 4, 0, -0.44 - 2.5 * 1.27 - more / 2, L / 2 - 0.012, 0.1, more, (x, _y, z) =>
+          paving(x + i * 7, z),
+        ),
+      )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
-  parts.push(slab(0, ceiling, -1.9 - more / 2, L, 0.1, 3.9 + more, 0xffffff), open ? slab(0, 5.9, -2.1 - more / 2, L, 0.1, 3.4 + more, 0xc7b7a4) : slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
+  parts.push(
+    slab(0, ceiling, -1.9 - more / 2, L, 0.1, 3.9 + more, 0xffffff),
+    open
+      ? slab(0, 5.9, -2.1 - more / 2, L, 0.1, 3.4 + more, 0xc7b7a4)
+      : slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4),
+  )
   // A shallow beam from each post to the wall.
   parts.push(slab(-L / 2, 4.95, -1.9 - more / 2, 0.3, 0.26, 3.7 + more, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
@@ -460,7 +479,8 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
   const east = side === 'east',
     eave = () => relief('gallery-awning-' + side, () => awning(1, east), 0, 0, 0, 1, 1, 1, 0xffffff)
   eave()
-  if (kind === 'court') relief('gallery-porch-open-' + side, () => porch(true, !east), 0, 0, 0, 1, 1, 1, 0xffffff)
+  if (kind === 'court')
+    relief('gallery-porch-open-' + side, () => porch(true, !east), 0, 0, 0, 1, 1, 1, 0xffffff)
   else relief('gallery-porch', () => porch(), 0, 0, 0, 1, 1, 1, 0xffffff)
   roses(6.3, -0.5, i, side)
   if (kind === 'hall') {
@@ -658,7 +678,8 @@ export function longGallery(side: Side) {
       post(side, 0, i)
       // Rainwater pipes stand on every third post in the views of each side.
       // A45489 shows none on the post its photographer stood beside.
-      if (i % 3 === 0 && !(west && i === 6)) relief('gallery-pipe', downpipe, 0, 0, west ? 0.3 : 0.25, 1, 1, 1, 0xffffff)
+      if (i % 3 === 0 && !(west && i === 6))
+        relief('gallery-pipe', downpipe, 0, 0, west ? 0.3 : 0.25, 1, 1, 1, 0xffffff)
       const court = runs.find((r) => r.kind === 'court' && i > r.from && i < r.to)
       if (court) post(side, west ? courtAt : wallAt, i)
       if (!west && (i === 6 || i === 21)) {

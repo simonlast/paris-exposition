@@ -466,6 +466,7 @@ export function house() {
   drum(-19.58, 10, cz, 0.018, 1.05, 0x49524f, 6)
   box(-19.4, 10.72, cz, 0.36, 0.13, 0.012, 0x49524f)
   beam(-19.95, 10.78, cz, -19.58, 10.78, cz, 0.02, 0.02, 0x49524f)
+  // Nothing taller than the border grows before the front. A47222, A45522S.
   for (const [x, z, h, w] of [
     [-19.9, 346.6, 2.2, 1.1],
     [-26.8, 346.4, 3.1, 1.4],
