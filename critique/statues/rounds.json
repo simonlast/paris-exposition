@@ -355,28 +355,51 @@
     "before": "fdd4440cdbf77fd8"
   },
   "honour-dance": {
-    "shape": "46b07d301a095781",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "15: heads, arms and skirts are separate pieces",
+    "shape": "432ed4da08393d66",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "15: the first bundle covers the crown of its carrier",
     "date": "2026-12-22",
-    "before": "46b07d301a095781"
+    "human": true,
+    "ratios": {
+      "plate": "A46138S",
+      "head": [13.2, 13.5],
+      "headWidth": [11.4, 10.8]
+    }
   },
   "honour-seven": {
-    "shape": "d99cf49d485a2861",
+    "shape": "62d2e697b63dd424",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "15: broken head, blank faces",
+    "bad": 2.5,
+    "worst": "6: the last woman's near arm stops at the sleeve",
     "date": "2026-12-22",
-    "before": "d99cf49d485a2861"
+    "human": true,
+    "ratios": {
+      "plate": "CNAM-III-5",
+      "head": [15.3, 15.8],
+      "headWidth": [12.5, 12.5]
+    },
+    "instead": {
+      "shape": "d99cf49d485a2861",
+      "bad": 4
+    }
   },
   "honour-trades": {
-    "shape": "7f04fc0ce9a3039a",
+    "shape": "b29e2a30dd95379a",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: raised arm without a hand, blank face",
+    "bad": 2.5,
+    "worst": "15: the fourth man's arm ends in a blunt club, as in the plate",
     "date": "2026-12-22",
-    "before": "7f04fc0ce9a3039a"
+    "human": true,
+    "ratios": {
+      "plate": "A46338S",
+      "head": [12.2, 12.2],
+      "headWidth": [11.0, 11.2]
+    },
+    "instead": {
+      "shape": "7f04fc0ce9a3039a",
+      "bad": 3.5
+    }
   },
   "italy-niche-left": {
     "shape": "60060022803218e2",
@@ -447,6 +470,20 @@
     "verdict": "waiting",
     "bad": 1.5,
     "worst": "16: face smears, staff thins to a wire; ranked above the mother and child; proportions not measured yet, so it rests",
+    "date": "2026-12-22"
+  },
+  "petit-tympanum-high": {
+    "shape": "10f11ae3bd0b62fe",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "4: figures drawn out of the wall as torn sheets; the draped figure right of the middle has no readable head",
+    "date": "2026-12-22"
+  },
+  "petit-tympanum-low": {
+    "shape": "6b202551e3af9afe",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "12: a thin sheet from the side, the lower leg breaks into slivers; the left arm is not joined at the elbow",
     "date": "2026-12-22"
   },
   "petit-venus": {

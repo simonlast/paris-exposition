@@ -360,20 +360,21 @@ const post = 2.42
 const pillars = pillarPairs.flatMap(([x, z, way]) =>
   [-1, 1].map((s): P => [x + s * 0.24 * Math.cos(way * rad), z + s * 0.24 * Math.sin(way * rad)]),
 )
-// Beams run from pair to pair. Their pictures are hung on the page while the wood is
-// built in a worker, so both work the bays out for themselves.
-const beams: [number[], number[], number][] = [
-  ...ring.map((a, i): [number[], number[], number] => [a, ring[(i + 1) % ring.length], 0.08]),
-  [ring[7], walk[0][0], 0.05],
-  [walk[0][0], walk[0][1], 0.35],
-  [ring[6], walk[1][0], 0.05],
-  [walk[1][0], walk[1][1], 0.35],
-]
-const bays = beams.map(([a, b]) => ({
+// The beams from pillar to pillar, and how far each runs past its ends. Worked out
+// here and not while building: the carpentry comes ready-made from a file.
+const bay = (a: number[], b: number[], ends: number) => ({
   a,
+  ends,
   long: Math.hypot(b[0] - a[0], b[1] - a[1]),
   way: Math.atan2(b[1] - a[1], b[0] - a[0]),
-}))
+})
+const bays = [
+  ...ring.map((a, i) => bay(a, ring[(i + 1) % ring.length], 0.08)),
+  bay(ring[7], walk[0][0], 0.05),
+  bay(walk[0][0], walk[0][1], 0.35),
+  bay(ring[6], walk[1][0], 0.05),
+  bay(walk[1][0], walk[1][1], 0.35),
+]
 function pergola(f: Form) {
   for (const [u, v] of pillars) {
     f.use('plaster', red, f.vary(0.06))
@@ -392,8 +393,7 @@ function pergola(f: Form) {
       22,
     )
   }
-  beams.forEach(([, , ends], i) => {
-    const { a, long: l, way } = bays[i]
+  for (const { a, ends, long: l, way } of bays) {
     f.at(a[0], 0, a[1], way / rad, () => {
       for (const s of [-0.085, 0.085]) {
         f.use('wood', blue, f.vary(0.07))
@@ -425,7 +425,7 @@ function pergola(f: Form) {
           }
         })
     })
-  })
+  }
 }
 
 const eight = (r: number, k: number): P => {

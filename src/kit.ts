@@ -1,4 +1,4 @@
-import { pressedGlass } from './south/laliqueGlass.ts'
+import { loftLight, pressedGlass } from './south/laliqueGlass.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
@@ -56,6 +56,9 @@ const own = new Set<T.Material>([glazing, quay, flags])
 // painted curtain or room behind a polished surface.
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
+// A name beginning 'jointed' has joints between its pieces. See southKit.ts.
+const paintedJoints = paint.clone()
+paintedJoints.userData.jointed = true
 // A name beginning 'indoors' is smooth plaster or cloth in a room, which no
 // weather has touched, so it keeps its paint as it is.
 const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
@@ -93,7 +96,7 @@ glasslit.onBeforeCompile = (s) => {
     .replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
-      totalEmissiveRadiance += diffuseColor.rgb*(1.-vColor.a)*vec3(.5,.44,.33);
+      totalEmissiveRadiance += diffuseColor.rgb*(1.-vColor.a)*vec3(${(0.5 * loftLight).toFixed(4)},${(0.44 * loftLight).toFixed(4)},${(0.33 * loftLight).toFixed(4)});
       diffuseColor.a = 1.;`,
     )
 }
@@ -116,6 +119,9 @@ const lacquered = new T.MeshStandardMaterial({ roughness: 0.13, metalness: 0.88,
 // For the light bake it lets about half of the day through.
 const paintedLight = new T.MeshBasicMaterial({ vertexColors: true })
 paintedLight.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
+const paintedLoft = paintedLight.clone()
+paintedLoft.color.setScalar(loftLight)
+paintedLoft.userData = paintedLight.userData
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -464,13 +470,17 @@ export function flush(scene: T.Scene, ground: T.Material) {
                   ? paintedGlass
                   : shape.name.startsWith('cast')
                     ? paintedMetal
-                    : shape.name.startsWith('lit')
-                      ? paintedLight
-                      : shape.name.startsWith('indoors glasslit')
-                        ? glasslit
-                        : shape.name.startsWith('indoors')
-                          ? paintedRoom
-                          : paint
+                    : shape.name.startsWith('jointed')
+                      ? paintedJoints
+                      : shape.name === 'lit ceiling'
+                        ? paintedLoft
+                        : shape.name.startsWith('lit')
+                          ? paintedLight
+                          : shape.name.startsWith('indoors glasslit')
+                            ? glasslit
+                            : shape.name.startsWith('indoors')
+                              ? paintedRoom
+                              : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

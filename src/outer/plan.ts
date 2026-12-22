@@ -301,14 +301,12 @@ export const passages = [
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '136') return quayHit(x, z, pad)
-  if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
-  if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
+  if (ref === '33')
+    return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
+  if (ref === '34')
+    return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
   if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
-  const {
-    x: X,
-    z: Z,
-    bearing,
-  } = outer[outerPlots[ref]]
+  const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
   const size = outerSize[outerPlots[ref]] ?? 1
   const a = (bearing * Math.PI) / 180,
     u = ((x - X) * Math.cos(a) + (z - Z) * Math.sin(a)) / size,
@@ -507,7 +505,9 @@ export function orsayHit(x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   if (v > 13)
     return (
-      stalls.out.some((out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad) ||
+      stalls.out.some(
+        (out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad,
+      ) ||
       Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad ||
       (Math.abs(u - cart.x) < 0.62 + pad && v > cart.z - 2.4 - pad && v < cart.z + 2.1 + pad)
     )
@@ -599,6 +599,7 @@ export const outerTrees: {
   lean?: number
   lift?: number
   forked?: boolean
+  seen?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
@@ -773,7 +774,7 @@ export const outerTrees: {
   },
   ...(
     [
-      [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
+      [kept.x, kept.z, 15.5, 2.2, 1.2, 4.6],
       [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
       [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
       [-12.05, -12, 24.4, 4.6, 0.75],
@@ -786,12 +787,16 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }) })),
+  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }), ...(u === kept.x && { seen: true }) })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise
     const a = (bearing * Math.PI) / 180
-    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), ...tree }
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      ...tree,
+    }
   }),
   // Before the door of the Yugoslav pavilion: two chestnuts that A47916S shows whole. Plan VII
   // leaves a gap of two in its row just here.

@@ -82,9 +82,9 @@ export const stuffs = {
   },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {
-    colour: 0xa29c90,
-    bloom: 0xb4aea1,
-    hollow: 0x5b564c,
+    colour: 0x969084,
+    bloom: 0xa8a294,
+    hollow: 0x5f5a50,
     roughness: 0.88,
     metalness: 0,
     weather: 0.7,
@@ -639,6 +639,8 @@ const resting = new Set([
   'alpes-roses',
   'colonial-lion',
   'colonial-lion-right',
+  'petit-tympanum-low',
+  'petit-tympanum-high',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
@@ -815,19 +817,36 @@ function petitCasts(): Site[] {
   })
   const [middle, r] = [pavilion.axis + bowCentre, bowRadius - 0.36]
   const all: Site[] = []
-  const ready = ['petit-lance', 'petit-venus']
   // Moncel's Venus with the child faces the Seine, the woman with the lance the
   // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
   for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
   // Beside and over the door.
   for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
-  return all.filter((a) => ready.includes(a.cast))
+  // In two pieces, so that each keeps its detail.
+  all.push(at('tympanum-low', 0, 12.65, 12.2), at('tympanum-high', 0, 12.65 + 4.254, 12.2))
+  // Crown, shield and ship of Paris in both gables. The two women beside them,
+  // the children over the wing windows and the nudes in the hollows wait for a
+  // solve that holds up close (research/petit-palais.md).
+  for (const s of [-1, 1]) all.push(at('crest', s * pavilion.axis, 15.417, 10.83))
+  // Horns of plenty spill from the ends of the pediment on both bows.
+  for (const s of [-1, 1])
+    for (const k of [-1, 1]) {
+      const a = (k * 11.4 * Math.PI) / 180
+      const out = bowRadius - 0.42
+      // Seen from outside, k turns right on the south bow and left on the north.
+      all.push(at(s * k > 0 ? 'horn-left' : 'horn-right', s * (pavilion.axis + bowCentre + out * Math.cos(a)), 17.213, out * Math.sin(a), s * 90 - s * k * 11.4))
+    }
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 4; k++) all.push(at(s < 0 ? 'band' : 'band-right', s * 5.155, 6 + k * 2.6, 12.98, 0, { scale: 0.963, wide: 1.038 }))
+    all.push(at(s < 0 ? 'arch-left' : 'arch-right', s * 5.155, 16.4, 12.98))
+  }
+  return all
 }
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
-// Craftsmen over the first gateway, dancers and players over the second, and
-// seven figures over the last. The third is too small in every photograph, so
-// it repeats the dancers.
+// Craftsmen over the first gateway, men hauling and women with bundles over the
+// second, and seven figures over the last. The third is too small in every
+// photograph, so it repeats the second.
 function gatePanels(): Site[] {
   const { inner, pitch, run } = honourGate
   return ['trades', 'dance', 'dance', 'seven'].flatMap((name, k) =>

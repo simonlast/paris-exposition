@@ -230,3 +230,40 @@ Two views of the front solved together: [report plate XXX](https://cnum.cnam.fr/
 | Colours, porch floor                                                                        | Inferred                |                                                                                                                     |
 
 Run `herbst_prints.py` with the scan for the atlas and `herbst.mjs` for the shop.
+
+## L'Acropole
+
+Autochrome [A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3), 12 October 1925, for the goods and every colour. [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg), a link only, for sharp lines. The goods differ between the two. **We show A47195**.
+
+| Object                                                          | Standing        | Basis                                                                                                         |
+| --------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------- |
+| Four painted lights by Gerda Wegener                            | Documented      | Lines traced from both photographs, colours from A47195. Wegener and Leune are named on CNAM plate XXVI       |
+| Outer left light                                                | Partly inferred | Under glare in A47195, so its paint areas come from the Maciet plate                                          |
+| Iron bird with scrolls and twisted bars over each door          | Documented      | Traced from both photographs                                                                                  |
+| Vases, covered dishes, cups, leather case, white label, notices | Documented      | Place and outline from A47195. Their depth, and whatever faces away, are inferred                             |
+| Six statuettes                                                  | Partly inferred | Pose, height and colours from A47195. Faces, fingers and the flowers of the skirt are too small to read there |
+| Wallpaper behind                                                | Partly inferred | Its tone and scale can be read, the exact figure cannot                                                       |
+| Chairs and the room behind                                      | Partly inferred | Dark shapes through the glass                                                                                 |
+
+Run `acropole_trace.py` with the Maciet plate for the lines, `tools/acropole.py` for the painted lights, `acropole_prints.py` for the atlas and `acropole.mjs` for the goods.
+
+## Gants Alexandre
+
+By L. Charrière-Térechtchenko. Two plates of the Musée des Arts décoratifs, solved together: [EALP 0 222](https://dr.madparis.fr/IMG/jpg/ealp_0_222.jpg), close, and [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg), the whole front next to L'Acropole. Links only. The goods were changed between the two. **We show EALP 0 222**.
+
+| Object                                                                                                                             | Standing        | Basis                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------- |
+| Beaten iron front, S and G in the door, handle, dimpled kicking plate                                                              | Documented      | Both plates                                                               |
+| Three names, lit panel over the door, scrolls, cloth shades, rings, white band                                                     | Documented      | Both plates                                                               |
+| 66 gloves, cuffs and bags with their beadwork, embroidery and tooling                                                              | Documented      | Outline and every stitch that can be read from EALP 0 222. Backs inferred |
+| White cuffs on the upper left shelf                                                                                                | Partly inferred | Half lost in a reflection                                                 |
+| Cards: Grand Prix, Vente au détail, Our gloves are sold, Pas de maison de détail                                                   | Documented      | EALP 0 222. Two lines behind the long gloves completed from the twin card |
+| Card of the bag maker, 175 rue St Honoré                                                                                           | Partly inferred | The name is read as Simone Gans, the third line hardly at all             |
+| Stands in the outer third of each case                                                                                             | Partly inferred | Place from Maciet 309-20-39. The pieces repeat others in the window       |
+| Painted boards with dark hands, notice of Marshall Field & Co, marbled paper, eight-sided mirror, lath chairs, table, boxes, stool | Documented      | EALP 0 222, through the glass. What the mirror shows is inferred          |
+| Low counter on the left                                                                                                            | Partly inferred | A pale panel in a moulding                                                |
+| Motto “pour se bien ganter”, blind with DÉTAIL and RETAIL, fluted pilasters                                                        | Documented      | Maciet 309-20-39                                                          |
+| Black and white marble                                                                                                             | Documented      | Veins traced from EALP 0 222                                              |
+| All colours, side walls, ceiling                                                                                                   | Inferred        |                                                                           |
+
+Run `alexandre_trace.py` with the plate for the outlines, `alexandre_prints.py` for the atlas and `alexandre.mjs` for the shop.
