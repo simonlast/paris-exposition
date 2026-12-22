@@ -195,6 +195,30 @@ light 1.5 · art 1.5 · planting 2
 2. Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.
 3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler. *Does not count: the fallen leaves.*
 
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
+2. About ten folding chairs along the lawn, the low leafy border with its corner, and the bench by the entrance are missing. The lawn is empty, with a ruler-straight edge.
+3. The chestnuts are a near-black ceiling of sharp triangular fans with long bare limbs, and hide the capitals and the eave. The plate has rounded, drooping leaflets in gold and olive with light coming through.
+4. The big left trunk stands at a seventh of the width; in the plate it is at a third, straight and bare. The gap shows a small extra tree, distant buildings and a pale new wall. The crooked lamp is missing.
+5. The building is flat pale sheets with ruled lines. The plate has grainy, uneven plaster and a deep dark entrance. The urns are faceted cones; the plate has broad vessels with knotted handles.
+6. The basin is a blank white sheet; the plate has dark water with broken reflections of the trees.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bronze group and flower | fail | fail | Another sculpture: an egg for a head on coils that hang in the air |
+| Column and portico | fail | fail | A black mass of leaves hides capitals and eave |
+| Chestnut leaves against the wall | fail | fail | Near-black fans of sharp triangles, the same stamp repeated |
+| Curved entrance and urn | fail | fail | A low-polygon cone with a bent-pipe handle |
+| Chairs, grass edge and path | fail | fail | No chairs at all |
+| Trunks and the basin | fail | fail | A black slab juts out under the trunk; the water is a white sheet |
+| Bronze, a few steps away | fail |  | From the side the torso is a tube and the tail a stack of rings |
+| Grass edge, a few steps away | fail |  | A straight cut with a black fringe, and a grid pattern in the gravel shadows |
+
+**Next:** The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
+
 ## A46150S
 
 **Japan · Entrance and Belgian tower** · matters 3 of 5

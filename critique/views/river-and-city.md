@@ -134,43 +134,6 @@ layout 3.5 · shape 2.5 · art 2 · materials 2.5 · planting 3.5 · light 2 · 
 
 **Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
 
-## A45418
-
-**La Tamise and La Corne d’Or** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45418/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 37 | 37 | 33 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. Left and centre, on the water: the photograph is filled by a large white houseboat with a ribbed dome, plus a smaller boat behind. The scene has only empty water and bare quay.
-2. The building under the two towers: the photograph shows a white block with a striped awning, a long flower-edged balcony and a solid base down to the quay. The scene shows a grey hall with arched windows on a timber trestle against a bare stone wall.
-3. The restaurant on the right: the photograph has a draped, painted awning with a scalloped edge, open bays with planted balconies, wavy lines on the wall and parasols under the arch. The scene has a stiff ribbed roof, a dark window grid, blank walls and an empty arch; it is also backlit and dull where the photograph is in bright sun.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 3
-
-1. The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
-2. The tent roof: painted striped cloth with scrolling ornament on the corner panels and a scalloped valance in blue, white and yellow waves. The scene has a stiff beige slab with battens.
-3. The white restaurant: a striped awning over an open terrace, a red flower band, a stepped upper storey and white walls down to the quay. The scene has a grey box with arched windows on a high stone embankment, with a timber scaffold below.
-4. The restaurant front under the tent: wavy dark lines on the wall, blue boxes full of plants, a scalloped ochre trim and open white windows. The scene has a blank grey wall, a brown grid and two lidded boxes.
-5. The arch: a vault painted with framed medallions, coloured parasols, a blue band under a dense railing, and yellow panels with wave crests. The scene has an empty beige arch and a few thick posts.
-6. The quay is one continuous pale wall past the arch. The scene steps back at a corner and changes to another, brown and grey stone.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Minarets and white restaurant | fail | fail | No awning or open terrace, and pyramid caps where the plate has bell-shaped domes. |
-| Striped tent roof | fail | fail | A rigid slab with battens and no painted ornament. |
-| Stair and round arch | fail | fail | The vault is bare and the terrace is empty. |
-| Houseboat | fail | fail | The boat is missing. |
-| Terrace, windows and flower boxes | fail | fail | Closed boxes without plants, and an opaque grid for windows. |
-| Quay wall and water | fail | fail | The quay steps back at a square corner that is not in the photograph. |
-
-**Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
-
 ## A45420S
 
 **Poiret · gangway** · matters 3 of 5
@@ -210,6 +173,54 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 | Water | fail | fail | Pale curling streaks beside the hull and no reflection of the blue barge. |
 
 **Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
+
+## A45418
+
+**La Tamise and La Corne d’Or** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45418/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 37 | 37 | 33 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. Left and centre, on the water: the photograph is filled by a large white houseboat with a ribbed dome, plus a smaller boat behind. The scene has only empty water and bare quay.
+2. The building under the two towers: the photograph shows a white block with a striped awning, a long flower-edged balcony and a solid base down to the quay. The scene shows a grey hall with arched windows on a timber trestle against a bare stone wall.
+3. The restaurant on the right: the photograph has a draped, painted awning with a scalloped edge, open bays with planted balconies, wavy lines on the wall and parasols under the arch. The scene has a stiff ribbed roof, a dark window grid, blank walls and an empty arch; it is also backlit and dull where the photograph is in bright sun.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
+2. The tent roof: painted striped cloth with scrolling ornament on the corner panels and a scalloped valance in blue, white and yellow waves. The scene has a stiff beige slab with battens.
+3. The white restaurant: a striped awning over an open terrace, a red flower band, a stepped upper storey and white walls down to the quay. The scene has a grey box with arched windows on a high stone embankment, with a timber scaffold below.
+4. The restaurant front under the tent: wavy dark lines on the wall, blue boxes full of plants, a scalloped ochre trim and open white windows. The scene has a blank grey wall, a brown grid and two lidded boxes.
+5. The arch: a vault painted with framed medallions, coloured parasols, a blue band under a dense railing, and yellow panels with wave crests. The scene has an empty beige arch and a few thick posts.
+6. The quay is one continuous pale wall past the arch. The scene steps back at a corner and changes to another, brown and grey stone.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Minarets and white restaurant | fail | fail | No awning or open terrace, and pyramid caps where the plate has bell-shaped domes. |
+| Striped tent roof | fail | fail | A rigid slab with battens and no painted ornament. |
+| Stair and round arch | fail | fail | The vault is bare and the terrace is empty. |
+| Houseboat | fail | fail | The boat is missing. |
+| Terrace, windows and flower boxes | fail | fail | Closed boxes without plants, and an opaque grid for windows. |
+| Quay wall and water | fail | fail | The quay steps back at a square corner that is not in the photograph. |
+
+**river 6398cc8e, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. A high stone quay wall runs behind the boat and hides the lower half of the white restaurant. In the plate it stands clear down to the quay, with its arched opening and crenellated wall.
+2. The striped tent is a stiff, burnt-out white lid: no sag, folds or seams, blurred corner bouquets and a straight board for a valance.
+3. The quay is swollen tan blocks with dotted saw-tooth joints, and turns to plain concrete at the foot of the stair. The plate has a pale, smooth, finely jointed wall with mooring recesses.
+4. The lilac band round the arch splits at the top and stops in mid-air at its right foot, and the wavy wall lines break at a seam beside a black slab of a door.
+5. The hull is smooth plastic without planks, and a loose pale piece floats in the water beside it.
+6. Missing: the timber rail along the quay, the clipped trees at the foot of the stair, the mooring lines, and the tall loose tree behind the restaurant. The dome behind the tent should be small, cream and further left.
+
+**Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
 
 ## A47104S
 
