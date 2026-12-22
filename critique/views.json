@@ -11065,6 +11065,31 @@
       "worst": "paper fans, trunk ends in a skirt"
      }
     ]
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": false,
+    "finds": [
+     "The left tree stands well too far to the left and the right one a little too far inward, so a chair is hidden and leaves cover the painting's title",
+     "Chestnut leaves are large, flat, folded paper stars, bright and even in the shade; the photograph's crown is nearly black with a few leaves flaring in the sun",
+     "The upper half of the left painting breaks into wormy fragments; the photograph has combed palm fronds",
+     "The iron gates have angular hooks in strips; the photograph has round double scrolls packed into the corners of the diamonds",
+     "Behind the middle door is a flat red rectangle; the photograph has a furnished room with daylight beyond",
+     "Steps, plinths and pots are smooth and clean, without joints, stains or bloom",
+     "The tall spiky palm and the planting round it are missing at the left"
+    ],
+    "holds": "Dark trunks and a fuller crown now frame the pale front and give it depth, though the trees stand less exactly than before"
    }
   ],
   "pictures": [

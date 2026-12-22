@@ -45,6 +45,18 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
+**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The left tree stands well too far to the left and the right one a little too far inward, so a chair is hidden and leaves cover the painting's title
+2. Chestnut leaves are large, flat, folded paper stars, bright and even in the shade; the photograph's crown is nearly black with a few leaves flaring in the sun
+3. The upper half of the left painting breaks into wormy fragments; the photograph has combed palm fronds
+4. The iron gates have angular hooks in strips; the photograph has round double scrolls packed into the corners of the diamonds
+5. Behind the middle door is a flat red rectangle; the photograph has a furnished room with daylight beyond
+6. Steps, plinths and pots are smooth and clean, without joints, stains or bloom
+7. The tall spiky palm and the planting round it are missing at the left
+
 **Next:** Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
 
 ## A45677
