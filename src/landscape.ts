@@ -656,7 +656,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   forecourtGarden()
   coursBeds()
   // Behind the kerbstones of the carriageway in ground/layout.ts.
-  avenueBeds({ west: -10.36, east: 10.66 })
+  avenueBeds({ west: -11.26, east: 9.56 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)

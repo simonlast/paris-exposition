@@ -295,6 +295,9 @@ function exposure(id: string): {
     // The statue's shadow on the grass points to 144 degrees round and 36 up.
     case 'A45505':
       return { sun: paris(169, 8.5), haze: 0.3, strength: 4, sky: 0.86, environment: 0.75 }
+    // Pale morning. The trees throw their shadows west across the road.
+    case 'A45582':
+      return { sun: paris(173, 9.2), haze: 0.7, strength: 4.4, sky: 0.95, environment: 0.8 }
     case 'A47981S':
       return { sun: paris(262, 9.9), haze: 0.35, strength: 4.8, sky: 0.95, environment: 0.85 }
     case 'A46723S':

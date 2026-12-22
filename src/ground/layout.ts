@@ -185,7 +185,8 @@ export function roadway(x: number, z: number) {
   // basin stands on the road itself, without a kerb round it (A45520S).
   const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
   const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
-  const south = box(x, z, -10, 10.3, 296, 478)
+  // South of the basin the same aerial and A45582 agree on both kerbs.
+  const south = box(x, z, -10.9, 9.2, 296, 478)
   // Its kerb runs before the urns and tapers to the ends of the two halls, as
   // the aerial shows it. The basin has no kerb round it.
   const garden = polygon(x, z, sevresIsland)

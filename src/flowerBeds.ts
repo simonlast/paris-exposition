@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
-import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet } from './gardens.ts'
+import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet, shorn } from './gardens.ts'
 import { noise } from './south/plumet.ts'
 import { beam, box, group, relief } from './kit.ts'
 
@@ -65,7 +65,8 @@ export function kerbBorder(
     thick = false,
   } = {},
 ) {
-  const verge = 0.95,
+  // The bed of the laurel meets a narrow strip of grass without any box. A45582.
+  const verge = pale ? 0.42 : 0.95,
     front = -verge - 0.18,
     back = -deep + 0.45
   const middle = (z0 + z1) / 2,
@@ -74,9 +75,9 @@ export function kerbBorder(
   const ends = [z0 + 0.42, z1 - 0.42]
   lawn(front / 2, middle, -front, long, 0.035)
   box((front + back) / 2, -0.1, middle, front - back, 0.15, long - 1.25, 0x33291c)
-  boxEdge([front, ends[0]], [front, ends[1]], 0, r)
+  if (!pale) boxEdge([front, ends[0]], [front, ends[1]], 0, r)
   // The paths across are a step lower than the bed.
-  for (const z of ends) boxEdge([front - 0.1, z], [back, z], -0.1, r)
+  for (const z of pale ? ends.slice(0, 1) : ends) boxEdge([front - 0.1, z], [back, z], -0.1, r)
   const plants = {
     pelargonium: [] as Seedling[],
     foliage: [] as Seedling[],
@@ -89,7 +90,7 @@ export function kerbBorder(
     columns = Math.round((long - 1.4) / 0.33)
   for (let i = 0; i < rows; i++)
     for (let j = 0; j < columns; j++) {
-      const x = front - 0.3 - ((i + 0.5 + 0.8 * (r() - 0.5)) / rows) * (front - back - 0.55),
+      const x = front - (pale ? 0.02 : 0.3) - ((i + 0.5 + 0.8 * (r() - 0.5)) / rows) * (front - back - 0.55),
         z = z0 + 0.7 + ((j + 0.5 + 0.8 * (r() - 0.5)) / columns) * (long - 1.4)
       if (yews.some(([y, , wide]) => Math.hypot(x + deep / 2 + 0.3, z - y) < wide + 0.1)) continue
       const inward = (i + 0.5) / rows,
@@ -116,11 +117,11 @@ export function kerbBorder(
       const size = 0.98 + 0.26 * r()
       // Taller towards the hedge, in swells.
       const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
-      const light = r() < (pale ? 0.05 : 0.15 + 0.14 * here)
+      const light = r() < (pale ? 0.25 : 0.15 + 0.14 * here)
       const set = light ? petals.white : petals.scarlet
-      const kind = pale ? (r() < 0.2 ? 'pallid' : r() < 0.5 ? 'cream' : 'pelargonium') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
+      const kind = pale ? (r() < 0.5 ? 'pallid' : r() < 0.75 ? 'cream' : 'pelargonium') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
       plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.22 * height : height, colour: set[Math.floor(set.length * r())] })
-      if (i < 2 && r() < 0.22)
+      if (r() < (pale ? 0.4 : i < 2 ? 0.22 : 0))
         plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x5160b2 })
     }
   for (const [kind, lot] of Object.entries(plants)) grow(kind as Species, lot)
@@ -153,7 +154,7 @@ export function kerbBorder(
     })),
   )
   }
-  for (const [z, h, radius] of yews) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
+  for (const [z, h, radius] of yews) if (h) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
 }
 
 // Broad grey-green pelargoniums over blue lobelia. Heads of orange red and
@@ -265,14 +266,29 @@ const avenue = {
   ],
 } as const
 const tallYews = [
-  [358.55, 3.55, 0.4],
+  // Without a height it only keeps the place clear, here for the laurel.
+  [358.55, 0, 0.5],
   [371.6, 3.5, 0.58],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
   [428.8, 3.8, 0.55],
   [438.8, 4, 0.6],
 ]
+// The first is a cherry laurel, twice as wide at the foot as in the middle, so
+// loosely cut that its leaves stick out all round. A45582 shows it from 8 m.
+const laurel: [number, number][] = [
+  [0.7, 0.1],
+  [0.75, 0.22],
+  [0.52, 0.75],
+  [0.35, 1.4],
+  [0.32, 2.1],
+  [0.26, 2.8],
+  [0.2, 3.35],
+  [0.1, 3.8],
+  [0, 4],
+]
 export function avenueBeds(kerbs: { west: number; east: number }) {
+  shorn(kerbs.west - 2.05, 0.08, 358.55, laurel, 0.35, true)
   for (const [side, beds] of Object.entries(avenue))
     for (const [z0, z1] of beds) {
       const long = z1 - z0
@@ -287,7 +303,8 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
         )
       } else {
         const yews =
-          z1 < 365
+          // None in the first two, which A45582 shows whole.
+          z0 > 352 && z1 < 365
             ? [1.2, long - 1.2].map((z): [number, number, number] => [z, 2.9 + 0.12 * Math.sin(z), 0.44])
             : []
         group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))

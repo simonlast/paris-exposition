@@ -1728,8 +1728,8 @@ function avenueBeds() {
     // Dug right up to the grass, under the box edging too.
     const soil: [number, number][] = [
       [-15.8, from - 0.07],
-      [-10.94, from - 0.07],
-      [-10.94, to + 0.07],
+      [-11.32, from - 0.07],
+      [-11.32, to + 0.07],
       [-15.8, to + 0.07],
     ]
     earth(soil, 0.045, 0, 0, undefined, 0.08)
@@ -1760,12 +1760,12 @@ function avenueBeds() {
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
     if (middle < court.z) box(-15.42, 0, 334.1, 0.75, 0.045, 1.2, 0x3d3325)
-    boxEdge([-11.13, from], [-11.13, to], 0, undefined, 0.76)
-    for (const end of [from + 0.07, to - 0.07]) boxEdge([-11.33, end], [-14.85, end], 0, undefined, 0.76)
-    verge(-10.58, middle, 0.76, long + 1.7, 0.19)
+    boxEdge([-11.52, from], [-11.52, to], 0, undefined, 0.76)
+    for (const end of [from + 0.07, to - 0.07]) boxEdge([-11.72, end], [-14.85, end], 0, undefined, 0.76)
+    verge(-11.2, middle, 0.52, long + 1.7, 0.19)
     verge(-13.1, from - 0.45, 4.3, 0.8)
     // The bed before Mulhouse is far redder than its neighbour. A45578S.
-    paleBed([-14.95, -11.4], [from + 0.3, to - 0.3], middle > court.z)
+    paleBed([-14.95, -11.8], [from + 0.3, to - 0.3], middle > court.z)
   }
   // Broad and small leaves mixed, heaped above the clipped hedge.
   const mixed = both
