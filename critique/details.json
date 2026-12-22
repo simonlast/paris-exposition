@@ -6167,5 +6167,43 @@
     0.88
    ]
   }
+ ],
+ "A45441": [
+  {
+   "name": "Gable and oval window",
+   "box": [
+    0.26,
+    0.3,
+    0.44,
+    0.58
+   ]
+  },
+  {
+   "name": "Leaded lights and wavy drip",
+   "box": [
+    0.2,
+    0.6,
+    0.42,
+    0.8
+   ]
+  },
+  {
+   "name": "Bench, daisies and blue tiles",
+   "box": [
+    0.22,
+    0.72,
+    0.46,
+    0.87
+   ]
+  },
+  {
+   "name": "Tiled roof",
+   "box": [
+    0.18,
+    0.28,
+    0.38,
+    0.52
+   ]
+  }
  ]
 }

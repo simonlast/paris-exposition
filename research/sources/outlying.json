@@ -1,9 +1,23 @@
 {
+ "A45436X": {
+  "supports": [
+   "120h",
+   "120"
+  ],
+  "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
+ },
  "A45438": {
   "supports": [
    "120e"
   ],
   "shows": "The same house in June before its glazed figures were hung, with two roofs over the porch, tubs and folding chairs."
+ },
+ "A45441": {
+  "supports": [
+   "120h",
+   "120"
+  ],
+  "shows": "The bourgeois house: timbered gable with an oval window, bay with leaded lights, blue tile dado, cement bench with daisies. The weaver's house stands at the left."
  },
  "A45611S": {
   "supports": [
@@ -17,6 +31,20 @@
    "120n"
   ],
   "shows": "The same front on 1 July, from almost the same spot."
+ },
+ "A45619S": {
+  "supports": [
+   "120h",
+   "120"
+  ],
+  "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
+ },
+ "A45620S": {
+  "supports": [
+   "120h",
+   "120"
+  ],
+  "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
  },
  "A45651S": {
   "supports": [
@@ -333,6 +361,30 @@
   "shows": "The gable with its uprights, balcony, sign and glass case.",
   "supports": [
    "120d"
+  ]
+ },
+ "pop-00159196": {
+  "type": "photograph",
+  "title": "Village français, la maison bourgeoise et l'auberge",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159196",
+  "licence": "Link only",
+  "shows": "The bay, the porch and the inn beside it.",
+  "supports": [
+   "120h"
+  ]
+ },
+ "pop-00159197": {
+  "type": "photograph",
+  "title": "Village français, hall de la maison bourgeoise",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159197",
+  "licence": "Link only",
+  "shows": "The hall: laid table, gallery with slots, sideboard, hanging lamp and the bay from inside.",
+  "supports": [
+   "120h"
   ]
  },
  "pop-00159579": {

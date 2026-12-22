@@ -1598,6 +1598,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "120h",
+  "name": "Maison bourgeoise",
+  "x": -405.5,
+  "z": -48.12,
+  "w": 8.7,
+  "d": 7.4,
+  "h": 8,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A45441",
+  "evidence": "plan"
+ },
+ {
   "ref": "120n",
   "name": "Poissonnerie du village",
   "x": -377.64,
