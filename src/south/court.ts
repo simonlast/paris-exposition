@@ -26,7 +26,8 @@ import { lalique } from './lalique.ts'
 
 // A dark leafy band that hangs over the face of its trough, with hardly a
 // flower. A45486.
-const trail = (y: number, long: number) => ledge(0, y, -0.42, long, { depth: 0.7, rise: 0.5, drop: 1, flowers: 'salmon', bloom: 0.04 })
+const trail = (y: number, long: number) =>
+  ledge(0, y, -0.42, long, { depth: 0.7, rise: 0.5, drop: 1, flowers: 'salmon', bloom: 0.04 })
 
 const plaster = 0xfaf4e8,
   shade = 0xeae1d0,

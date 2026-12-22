@@ -24,25 +24,25 @@ import type { Match } from './matches.ts'
 // A provisional survey camera tests a specific sightline. Keep these
 // distinct from the fixed benchmark until the complete field is supported.
 // research/bridge-survey/may-depth.py uses quay, roof and parasols.
-const x = -134.421926,
-  z = 80.779505
+const x = -132.748,
+  z = 81.459
 export const mayQuay = {
   id: 'A73765X',
   x,
   z,
   y: 1.72,
-  eye: -2.361486 - groundHeight(x, z),
-  yaw: 24.8221758,
-  pitch: 0.5198351,
-  roll: 0.4749385,
-  fov: 33.010564,
-  shift: -0.0492752,
+  eye: -2.448 - groundHeight(x, z),
+  yaw: 24.36,
+  pitch: 0.944,
+  roll: 0.72,
+  fov: 32.758,
+  shift: -0.062,
   aspect: 2560 / 1899,
 }
 export const belgianAvenue = {
   id: 'A47136S',
-  x: -5.554795,
-  z: -97.068084,
+  x: -5.254795,
+  z: -92.368084,
   y: 1.62,
   eye: 2.179401 - groundHeight(-5.554795, -97.068084),
   yaw: 48.058572,

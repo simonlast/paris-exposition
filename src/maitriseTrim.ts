@@ -491,9 +491,13 @@ function planting() {
   ].entries()) {
     const y = (z > wall ? 0.114 : level(x)) - 0.01,
       h = tip - y
-    if (i === 2) bush(x, z, 0.8, h, y)
-    else if (z > wall) fir(x, z, 0.3 + 0.1 * h, h, y, i)
-    else conifer(x, z, 0.26 + 0.11 * h, h, y)
+    // Two slim dark thujas with ragged tops and a small one between them, in
+    // front of the shrubs. A45572S.
+    if (z < wall)
+      grow('cypress', [
+        { x, y, z, size: 0.36 * h - 0.05, height: h / 2.05, turn: 2.1 * i, shade: 0.5, tilt: new Vector3(0.03, 1, 0.02 * (i - 1)) },
+      ])
+    else fir(x, z, 0.3 + 0.1 * h, h, y, i)
   }
   // Loose shrubs of every height fill in beneath.
   for (const [x, z, r, h] of [

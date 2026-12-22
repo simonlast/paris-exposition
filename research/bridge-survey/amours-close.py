@@ -48,7 +48,7 @@ arcs = np.array(
 
 def boat(x, y, z):
     a = np.deg2rad(5.71)
-    dx = x - 4.81
+    dx = x - 8.36
     dz = z - 1.79
     return [
         -85 + dx * np.cos(a) + dz * np.sin(a),
@@ -86,7 +86,7 @@ globes = np.array(
         ]
     ]
 )
-port = np.array([boat(13.64, 1.22, 2.472), boat(13.71, 3.61, 2.34)])
+port = np.array([boat(16.1, 1.22, 2.472), boat(11.5, 3.61, 2.34)])
 # Sample a continuous circle, then estimate its projected extremum with
 # a three-sample parabola. Mesh facets, depth of reveal and trellis vary.
 r = 2.26 * 0.77 / 2.04
@@ -116,6 +116,29 @@ def errors(p, k):
     return project(p, globes, size) - observed, tangent(p)[k : k + 8] - arcs
 
 
+# The stone edge of the quay at the lower right: its horizontal place at three
+# heights. The coping ends 0.51 m on the river side of the abutment line, see
+# westEdge in src/quayBoat.ts and the cap in src/landscape.ts.
+edge = np.array([[2450, 1300], [2350, 1500], [2240, 1720]], float)
+along = np.linspace(-104, -90, 57)
+root = np.sqrt(1.01)
+coping = np.stack(
+    [
+        (along - 0.1 * 0.51) / root,
+        np.full_like(along, -5.73),
+        56 - (0.51 + 0.1 * along) / root,
+    ],
+    1,
+)
+
+
+def bank(p):
+    q = project(p, coping, size)
+    q = q[np.isfinite(q).all(1) & (q[:, 1] > 600) & (q[:, 1] < 6000)]
+    q = q[np.argsort(q[:, 1])]
+    return np.interp(edge[:, 1], q[:, 1], q[:, 0]) - edge[:, 0]
+
+
 train_lamps = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11]
 train_arches = [0, 1, 3, 4, 6, 7]
 
@@ -125,6 +148,7 @@ def score(p, k):
     return np.r_[
         g[train_lamps].ravel() / 4,
         a[train_arches].ravel() / 13,
+        bank(p) / 20,
         p[7] / 0.18,
         p[4] / 5,
         p[5] / 3,
@@ -133,7 +157,7 @@ def score(p, k):
 
 def solve(k):
     return least_squares(
-        score, [-101 - (2 - k) * 2.26, -4, 66.4, 58, 0, -0.5, 35, -0.12], args=(k,)
+        score, [-104.5 - (2 - k) * 2.26, -4, 66.4, 58, 0, -0.5, 35, -0.12], args=(k,)
     ).x
 
 
@@ -153,3 +177,4 @@ if __name__ == "__main__":
         print("Predicted port centre, boarding post", project(p, port, size).round(2))
         if k == 2:
             print("Errors, model minus photo (px)", g.round(1), a.round(1))
+            print("Quay edge, model minus photo (px)", bank(p).round(1))

@@ -59,7 +59,7 @@ try {
       if (mobile) await target.tap()
       else {
         await target.hover()
-        await target.locator('.orb-preview').waitFor({ state: 'visible' })
+        await target.locator('.orb-preview.ready').waitFor({ state: 'visible' })
         const glow = await target.evaluate((button) =>
           ['::before', '::after'].map((part) => {
             const style = getComputedStyle(button, part)
@@ -76,7 +76,9 @@ try {
         else await target.press('Enter')
       }
       await page.waitForSelector('#pair:visible')
-      assert.equal(await visible.count(), 0)
+      await page.waitForFunction(
+        () => getComputedStyle(document.querySelector('.photo-orbs')).visibility === 'hidden',
+      )
       assert.equal(await page.getAttribute('#original', 'src'), photoPath(m))
       const plate = await page.locator('#original').evaluate(async (img) => {
         await img.decode()

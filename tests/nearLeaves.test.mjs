@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { nursery, raisePlants } from '../src/bedding.ts'
-import { framed, leavesOf, NearLeaves, reached, sprigged } from '../src/nearLeaves.ts'
+import { framed, leavesOf, NearLeaves, reached } from '../src/nearLeaves.ts'
+import { needles, sprigged } from '../src/sprigs.ts'
 
 const area = (position, index, from, to) => {
   let sum = 0
@@ -53,8 +54,8 @@ test('Shrub leaves within reach are the ones their shrub leaves out, each in its
 
 test('Conifer sprigs within reach turn into single needles of the same area', () => {
   const plants = raisePlants()
-  for (const species of ['yew', 'cypress', 'spruce']) {
-    const shape = plants[nursery.findIndex(({ kind, level }) => kind === species && level.fine)]
+  for (const species of ['yew', 'cypress', 'spruce', 'plume']) {
+    const shape = needles(plants[nursery.findIndex(({ kind, level }) => kind === species && level.fine)])
     const { first, root } = leavesOf(shape, true)
     const { position } = shape.attributes
     for (let i = 0; i < first.length; i += 7)

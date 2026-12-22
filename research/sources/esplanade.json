@@ -215,7 +215,11 @@
    "37b"
   ],
   "files": [
-   "south/sevres.webp"
+   "south/sevres.webp",
+   "sculpture/nympheas-girl-normal.webp",
+   "sculpture/nympheas-girl-shade.webp",
+   "sculpture/nympheas-girl-tone.webp",
+   "sculpture/nympheas-girl.bin"
   ],
   "shows": "The south-west arch of the Jardin des Nymphéas square on. Every pale vein of its marble can be read."
  },
@@ -392,6 +396,20 @@
   "files": [
    "paintings/pays-bas-east.webp",
    "paintings/pays-bas-west.webp"
+  ]
+ },
+ "A46160": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The court with Joseph Bernard’s dancers from the porch: its front, trellis piers, bench and fence, and the long porch to the north.",
+  "files": [
+   "paintings/bernard-left.webp",
+   "paintings/bernard-middle.webp",
+   "paintings/bernard-right.webp",
+   "paintings/bernard-plaque-west.webp",
+   "paintings/bernard-plaque-east.webp",
+   "paintings/bernard-post.webp"
   ]
  },
  "A46166S": {
@@ -980,6 +998,18 @@
    "paintings/classe-7-right.webp"
   ]
  },
+ "A47966S": {
+  "supports": [
+   "7",
+   "gate-or"
+  ],
+  "shows": "The same view at full size: both figures on the lawn, their plinths and the reliefs.",
+  "files": [
+   "sculpture/court-garland.bin",
+   "sculpture/court-garland-normal.webp",
+   "sculpture/court-garland-shade.webp"
+  ]
+ },
  "A47973": {
   "supports": [
    "14"
@@ -994,7 +1024,8 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
-   "paintings/classe-7-left.webp"
+   "paintings/classe-7-left.webp",
+   "paintings/court-plaster.webp"
   ]
  },
  "A48001S": {

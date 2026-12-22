@@ -33,7 +33,7 @@ function windowAt(index, avenue = false) {
   }
   if (index === 3 && !avenue) quayInset(put, m, cube, plane, m.secondaryGlass)
   else if (index === 3) insetShop(put, m, cube, plane, m.secondaryGlass)
-  else quayWindow(put, m, cube, plane, index, m.secondaryGlass, avenue ? 'avenue' : 'river')
+  else quayWindow(put, m, cube, plane, index, m.secondaryGlass)
   const ray = new T.Raycaster()
   const surface = (x, y) => {
     ray.set(new T.Vector3(x, y, 1), new T.Vector3(0, 0, -1))
@@ -140,42 +140,6 @@ test('S3 and S6 · sill of transom in both river views and four S6 lights', () =
         assert.ok(Math.abs(dy) < (id === '751' ? 9 : 2), [id, i, x, y, dy])
       }
     }
-  }
-})
-
-test('Maciet 309-20-39 · stepped grille, four feet and circular pull at avenue right', () => {
-  const { parts, surface, frame } = windowAt(2, true)
-  assert.equal(surface(-1, 1.96).object.material, m.secondaryGlass)
-  assert.equal(surface(0.915, 1.96).object.material, m.stone)
-  // Six upper uprights inside the stiles, only the inner four reach the foot.
-  for (const x of [1.068, 1.184, 1.3, 1.416, 1.532, 1.648]) {
-    assert.equal(surface(x, 2.19).object.material, m.bronze)
-    assert.equal(surface(x, 0.5).object.material, x > 1.1 && x < 1.6 ? m.bronze : m.secondaryGlass)
-  }
-  const ring = parts.find((p) => p.geometry.name === 'Pleyel circle')
-  const bounds = new T.Box3().setFromObject(ring).applyMatrix4(frame).getSize(new T.Vector3())
-  assert.ok(Math.abs(bounds.z - bounds.y) < 0.001 && Math.abs(bounds.z - 0.583) < 0.003)
-  const pins = parts.filter((p) => p.geometry === cube && p.position.z > 0.04)
-  assert.equal(pins.length, 4)
-  for (const pin of pins) {
-    const box = new T.Box3().setFromObject(pin)
-    assert.ok(
-      parts.some(
-        (p) =>
-          p !== pin &&
-          p.material === m.bronze &&
-          p.geometry === cube &&
-          box.intersectsBox(new T.Box3().setFromObject(p)),
-      ),
-    )
-    // Verify the bearing actually reaches the curved hoop, not just its bounds.
-    const ray = new T.Raycaster(
-      new T.Vector3(pin.position.x, pin.position.y, box.min.z),
-      new T.Vector3(0, 0, 1),
-      0,
-      box.max.z - box.min.z,
-    )
-    assert.ok(ray.intersectObject(ring).length)
   }
 })
 

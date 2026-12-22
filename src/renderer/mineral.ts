@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
-import { flagCourt, gravelCourt, sandCourt, slabCourt } from '../ground/layout.ts'
+import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
@@ -129,6 +129,18 @@ ${flags}
             groundRough=.94;
           }`
 
+// The village lies off the chart: open ground, a few metres from any road.
+const [cosine, sine] = [Math.cos, Math.sin].map((f) =>
+  f((villageCourt.bearing * Math.PI) / 180).toFixed(5),
+)
+const village = `
+        float village=0.;
+        if(surfacePoint.x<-288.){
+          vec2 from=surfacePoint.xz-vec2(${villageCourt.x.toFixed(2)},${villageCourt.z.toFixed(2)});
+          vec2 plan=vec2(dot(from,vec2(${cosine},${sine})),dot(from,vec2(${(-Number(sine)).toFixed(5)},${cosine})));
+          if(all(greaterThan(plan,vec2(${villageCourt.from.map((v) => v.toFixed(1))})))&&all(lessThan(plan,vec2(${villageCourt.to.map((v) => v.toFixed(1))})))) { zone=vec3(3.2,8.,3.); village=1.; }
+        }`
+
 // Tiles of 21 cm in the Clichy court, measured on A45499S, A45568S and A45572S
 // laid flat. The joints that run north to south are long and crisp. Those across
 // are faint, and dark only where dirt has gathered. A strip of smooth cement
@@ -248,6 +260,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         if(upright) p=vec2(surfacePoint.x+surfacePoint.z,surfacePoint.y);
         vec2 dx=dFdx(p),dy=dFdy(p);
         vec3 zone=zoneAt(surfacePoint.xz);
+${village}
         // Far off, one round footprint costs less than a long one.
         // Setts keep theirs, or their courses blur away.
         if(range>12.&&zone.y>.1){
@@ -366,9 +379,13 @@ ${slabs}
               bank
                 ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with
             // single pale ones (A45523S, A45525, A46338S, A47920, A45693S).
-            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+141.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
-              vec2 at=surfacePoint.xz;
+            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+137.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
+              // At the Porte d'Orsay the road runs east, so its courses run north, with
+              // long dark streaks and less contrast between stones (A45693S).
+              float quay=step(104.,surfacePoint.x);
+              vec2 at=mix(surfacePoint.xz,surfacePoint.zx,quay);
               vec3 way=crossing(at,length(fwidth(at)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
+              way.z=mix(way.z,.2+.34*way.z+.13*smoothstep(.35,.7,texture2D(wearMap,at*vec2(.09,.47)).g),quay);
               g.colour*=way.z;
               g.colour=mix(g.colour,vec3(.38,.372,.355),way.x);
               g.colour=mix(g.colour,vec3(.05,.048,.045),way.y);
@@ -395,7 +412,7 @@ ${slabs}
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
-                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-168.,-154.,surfacePoint.z+7.*(midWear.b-.5));
+                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-163.,-149.,surfacePoint.z+7.*(midWear.b-.5));
             if(rolled>0.){
               Ground stones=plainGround(p*1.3,dx*1.3,dy*1.3,GRAVEL);
               // Pale limestone. Stretch the contrast between stones.
@@ -455,6 +472,8 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
+        // No light is baked this far west, so the warmth that the pale walls throw back is in the paint.
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.8),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
       `,
         )

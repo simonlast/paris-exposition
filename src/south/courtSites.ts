@@ -53,7 +53,15 @@ export const yard = {
 export const fountain = { x: -0.1, z: 490.8, height: 14.69, rim: 6.4, edge: 7.85 }
 
 // Side galleries and back range, in metres. The parapet is 7.4 m high.
-export const range = { inner: 15.35, outer: 26.1, from: 509.6, south: 572.3, top: 7.1, eave: 5.5, court: 561.1 }
+export const range = {
+  inner: 15.35,
+  outer: 26.1,
+  from: 509.6,
+  south: 572.3,
+  top: 7.1,
+  eave: 5.5,
+  court: 561.1,
+}
 const centre = { x: 0, z: 541 }
 const both = [-1, 1]
 const place = (f: { k: number; z0: number; z: number }) => ({
