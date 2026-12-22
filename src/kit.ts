@@ -257,6 +257,24 @@ export function drum(
     Math.PI / sides,
   )
 }
+// A drum whose sides stay flat, with a crisp edge between them.
+export function prism(
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  c: number,
+  sides = 8,
+  taper = 1,
+) {
+  const shape = () => {
+    const g = new T.CylinderGeometry(taper, 1, 1, sides).toNonIndexed()
+    g.computeVertexNormals()
+    return g
+  }
+  place('f' + sides + ':' + taper, shape, x, y + h / 2, z, r, h, r, c, 0, Math.PI / sides)
+}
 export function oval(
   x: number,
   y: number,

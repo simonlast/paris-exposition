@@ -103,9 +103,9 @@ function sideWall() {
     block(last, at(a), 9.6, 12.92, 0, -recess, face)
     if (a === back) break
     block(at(a), at(b), 10.72, sill, 0, -recess, face)
-    // A lower row of small openings holds ornament that no plate shows clearly.
+    // Small robed figures stand in a lower row of openings.
     block(at(a), at(b), 9.6, 9.98, 0, -recess, face)
-    block(at(a), at(b), 9.98, 10.72, -0.28, -recess, bed)
+    block(at(a), at(b), 9.98, 10.72, -0.37, -recess, ground)
     block(at(a), at(b), sill, head + 0.4, -recess + 0.03, -recess - 0.05, ground)
     block(at(a), at(b), head, 12.95, -0.42, -recess - 0.02, bed)
     const long = at(b) - at(a),

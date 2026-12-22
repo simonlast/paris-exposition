@@ -62,8 +62,10 @@ const FRONT: [string, number, number][] = [
   ['rock', 0.0, 0.05],
   ['seated', 0.001, 0.119],
 ]
-// Figure, depth behind the front and metres up.
-const SIDE: [string, number, number][] = []
+// Figure, depth behind the front, metres up and scale. The small ones stand in
+// the low openings, where A47136S shows about three robed heads in each.
+const SIDE: [string, number, number, number?][] = [
+]
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
@@ -132,7 +134,10 @@ function belgianFrieze(): Site[] {
   }
   const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
   const sides = [-90, 90].flatMap((side) =>
-    SIDE.map(([cast, depth, up]) => site(cast, Math.sign(side) * (depth - 7.14), up, 0, side)),
+    SIDE.map(([cast, depth, up, scale]) => ({
+      ...site(cast, Math.sign(side) * (depth - 7.14), up, 0, side),
+      ...(scale && { scale }),
+    })),
   )
   return [...front, ...sides]
 }

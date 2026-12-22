@@ -1,6 +1,6 @@
 import { thicket } from './bedding.ts'
 import { conifer, grassPlot, hedge } from './gardens.ts'
-import { beam, both, box, drum, oval } from './kit.ts'
+import { beam, both, box, drum, oval, prism } from './kit.ts'
 import { belgianSteps } from './model.ts'
 
 // What stands on the ground south of the Belgian hall, in the hall's own frame.
@@ -68,10 +68,10 @@ function lamp() {
   const shaft = 0xb9b7ad,
     iron = 0x6d6d68
   drum(x, 0, z, 1.24, 0.15, 0x99948a, 24)
-  drum(x, 0.12, z, 0.41, 0.4, shaft, 8, 0.94)
-  drum(x, 0.5, z, 0.37, 1.35, shaft, 8, 0.93)
-  drum(x, 1.85, z, 0.36, 0.14, shaft, 8, 0.75)
-  drum(x, 1.97, z, 0.265, 7.15, shaft, 8, 0.5)
+  prism(x, 0.12, z, 0.39, 0.34, shaft, 8, 0.97)
+  prism(x, 0.44, z, 0.375, 1.4, shaft, 8, 0.96)
+  prism(x, 1.84, z, 0.36, 0.12, shaft, 8, 0.76)
+  prism(x, 1.95, z, 0.268, 7.17, shaft, 8, 0.58)
   drum(x, 9.1, z, 0.2, 0.1, iron, 16)
   drum(x, 9.2, z, 0.13, 0.5, iron, 12, 0.7)
   drum(x, 9.52, z, 0.15, 0.06, iron, 16)
