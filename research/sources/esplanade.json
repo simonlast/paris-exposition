@@ -210,6 +210,15 @@
    "mural-collectionneur-west"
   ]
  },
+ "A45501S": {
+  "supports": [
+   "37b"
+  ],
+  "files": [
+   "south/sevres.webp"
+  ],
+  "shows": "The south-west arch of the Jardin des Nymphéas square on. Every pale vein of its marble can be read."
+ },
  "A45506": {
   "supports": [
    "39",
@@ -999,7 +1008,8 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
-   "paintings/classe-7-left.webp"
+   "paintings/classe-7-left.webp",
+   "paintings/court-plaster.webp"
   ]
  },
  "A48001S": {

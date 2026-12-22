@@ -19,7 +19,7 @@
 - The depth of the hut, where the hoarding ends, and the beds in the south of the lawn and on the eastern lawns, which follow the step of those seen.
 
 ## Open
-- Match scores hardly moved (A47983 63, A47965S 40): the plates have a clean sunlit wall, ours is dappled, because the crowns to the south-east are fuller than they were in late September.
+- Match scores hardly moved (A47983 64, A47965S 41): the plates have a clean sunlit wall, ours is dappled, because the crowns to the south-east are fuller than they were in late September.
 - The statues, and the chestnut before the tall column.
 - The left relief is flat in shade.
 - The building with a dark roof and the blue trellis behind the shrubs in A47965S.

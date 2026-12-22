@@ -583,11 +583,10 @@ function garden() {
   for (const [x, z, a, b] of beds)
     heartBed(scallop(x, z, a + 0.05, b + 0.1), {
       grass: 0,
-      band: 0.335,
+      band: 0.28,
       y: 0.05,
       pale: true,
-      low: 0.85,
-      step: 0.12,
+      low: 0.8,
     })
   for (const [x, z, turn] of [
     [-6.05, 9.95, 60],

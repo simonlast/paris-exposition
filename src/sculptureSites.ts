@@ -351,7 +351,8 @@ function belgianFrieze(): Site[] {
       y: y + up,
       z: z - u * Math.sin(b) + v * Math.cos(b) - across * Math.sin(a) + out * Math.cos(a),
       facing: turn + side,
-      reach: 45,
+      // The camera of A47136S sees the front from 60 m.
+      reach: side ? 45 : 90,
     }
   }
   const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
