@@ -203,6 +203,19 @@ def even(light, hue, calm, part, seen, white):
     return light + 0.45 * (1 - drawn) * (flat - light), hue
 
 
+def blues(hue, part):
+    """Set the three blues by the June plate, the only one that kept them,
+    compared with the bare plaster on it. The sky leans to violet, the bodice
+    at the far left is blue, and the dress of the woman at the peak is a pale
+    grey on every plate. Light and dark stay as they were."""
+    sky, cloth = (np.clip(soft(np.float32(part[..., names.index(n)]), 4), 0, 1) for n in ('sky', 'dress'))
+    hue = hue + sky[..., None] * np.float32([2.2, -3.5])
+    x = np.arange(hue.shape[1])[None] / hue.shape[1]
+    for where, move in (((x > 0.43) & (x < 0.5), (1.1, 5.5)), (x < 0.095, (0.5, -9.5))):
+        hue = hue + (cloth * where)[..., None] * np.float32(move)
+    return hue
+
+
 def lime(a):
     """Draw the wall larger, with the faint dry tooth of lime plaster."""
     a = cv2.resize(np.float32(a), size, interpolation=cv2.INTER_CUBIC)
@@ -250,7 +263,8 @@ if __name__ == '__main__':
         light = cv2.inpaint(np.float32(light), spot, 5, cv2.INPAINT_TELEA)
     light, hue = even(np.float32(light), hue, calm, part, seen, white)
     light = light + haze * (np.interp(light, plate, fresh) - light)
-    out = lime(np.dstack([light, (hue - white) * colour + np.float32([0.4, 3.6])]))
+    hue = blues((hue - white) * colour + np.float32([0.4, 3.6]), part)
+    out = lime(np.dstack([light, hue]))
     path = root / 'public/paintings/adler.webp'
     cv2.imwrite(str(path), np.uint8(out * 255 + 0.5)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90])
     print(path.relative_to(root), path.stat().st_size // 1000, 'KB')
