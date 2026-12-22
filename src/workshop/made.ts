@@ -8,7 +8,7 @@ import * as T from 'three'
 //
 // The key must name everything the result depends on. The builder must return new
 // shapes, use no seeded chance from kit.ts, and leave nothing behind for others.
-// `rest` may carry plain data. Every key is asked for once. A megabyte takes a visitor
+// `rest` may carry plain data. A megabyte takes a visitor
 // 80 ms, so leave out what is large and quickly made, such as the limbs of trees.
 export type Made<R = unknown> = { shapes: T.BufferGeometry[]; rest?: R }
 type Tiers = { shape: T.BufferGeometry; size: T.Vector3; shapes: T.BufferGeometry[] }
@@ -31,9 +31,9 @@ export function made<R = undefined>(key: string, build: () => Made<R>) {
     return found
   }
   const own = build()
-  if (record) {
-    if (record.made.has(key)) throw Error('Made twice: ' + key)
-    // Whoever asked may change its shapes.
+  // Whoever asks may change the shapes, so the first one to ask gets them, and
+  // another builds its own.
+  if (record && !record.made.has(key)) {
     record.made.set(key, { ...own, shapes: own.shapes.map((g) => g.clone()) })
   }
   return own
