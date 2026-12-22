@@ -18361,5 +18361,81 @@
    }
   ],
   "pictures": []
+ },
+ "A45571X": {
+  "owner": "Gardens by the bridge",
+  "matters": 3,
+  "next": "The camera stands too far back: the photograph has a deep, close beam and one pillar left of centre, the scene shows extra pillars, the ceiling and much sky. Fit the camera and the pillar spacing again",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-23",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The camera stands too far back: the photograph has a deep, close beam and one pillar left of centre, the scene shows extra pillars, the ceiling and much sky. Fit the camera and the pillar spacing again",
+     "PLACE jams against the coping and runs into CLICHY in fat black tubes; the photograph has thin, tall letters with clear wall above and between. The large octagonal openwork monogram is a tiny cage",
+     "The openings show a blank red scalloped slab, a brown clay figure and a dome; the photograph shows the garden, a plain building with an octagonal arch and the shop with its lettering",
+     "The two deep, overflowing beds of mixed flowers are one thin row of red geraniums over bare soil",
+     "The rosettes of the fence are heaps of beige balls; the photograph shows flat petals in interlaced white rings",
+     "A pale kerb and a blurry road cross the foreground where the photograph has one slabbed pavement"
+    ],
+    "holds": "The portico, the red fence, the woman with the sword, the red shafts, the cone roof and the slatted chairs are all there",
+    "close": [
+     {
+      "name": "Lettering and monogram",
+      "real": false,
+      "true": false,
+      "worst": "PLACE and CLICHY collide with the coping and each other"
+     },
+     {
+      "name": "Folding chairs and beds",
+      "real": false,
+      "true": false,
+      "worst": "A thin row of cloned geraniums"
+     },
+     {
+      "name": "Pierced red fence",
+      "real": false,
+      "true": false,
+      "worst": "Heaps of beige balls instead of rings"
+     },
+     {
+      "name": "Statue in the garden",
+      "real": false,
+      "true": false,
+      "worst": "A blank red slab stands where she should be"
+     },
+     {
+      "name": "Portico pillars",
+      "real": false,
+      "true": false,
+      "worst": "A brown clay figure blocks the opening"
+     },
+     {
+      "name": "Court behind",
+      "real": false,
+      "true": false,
+      "worst": "The building with the arch is missing"
+     },
+     {
+      "name": "Paving",
+      "real": false,
+      "true": false,
+      "worst": "A kerb and a road where the photograph has slabs"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

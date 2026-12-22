@@ -659,6 +659,38 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** A blank rough wall fills the right edge where the plate has open garden, fence and dark shrubs
 
+## A45571X
+
+**Place Clichy · Through the gallery** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45571X.webp" width="300" alt="Photograph A45571X"> |  |
+| Outline score |  |
+
+**release 23, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · beauty 2.5
+
+1. The camera stands too far back: the photograph has a deep, close beam and one pillar left of centre, the scene shows extra pillars, the ceiling and much sky. Fit the camera and the pillar spacing again
+2. PLACE jams against the coping and runs into CLICHY in fat black tubes; the photograph has thin, tall letters with clear wall above and between. The large octagonal openwork monogram is a tiny cage
+3. The openings show a blank red scalloped slab, a brown clay figure and a dome; the photograph shows the garden, a plain building with an octagonal arch and the shop with its lettering
+4. The two deep, overflowing beds of mixed flowers are one thin row of red geraniums over bare soil
+5. The rosettes of the fence are heaps of beige balls; the photograph shows flat petals in interlaced white rings
+6. A pale kerb and a blurry road cross the foreground where the photograph has one slabbed pavement
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Lettering and monogram | fail | fail | PLACE and CLICHY collide with the coping and each other |
+| Folding chairs and beds | fail | fail | A thin row of cloned geraniums |
+| Pierced red fence | fail | fail | Heaps of beige balls instead of rings |
+| Statue in the garden | fail | fail | A blank red slab stands where she should be |
+| Portico pillars | fail | fail | A brown clay figure blocks the opening |
+| Court behind | fail | fail | The building with the arch is missing |
+| Paving | fail | fail | A kerb and a road where the photograph has slabs |
+
+**Next:** The camera stands too far back: the photograph has a deep, close beam and one pillar left of centre, the scene shows extra pillars, the ceiling and much sky. Fit the camera and the pillar spacing again
+
 ## A45547
 
 **Lambert garden · The west row from the avenue** · matters 5 of 5
