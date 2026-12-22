@@ -410,6 +410,17 @@ layout 3 · shape 3 · art 4 · materials 3.5 · planting 2 · light 2 · beauty
 5. Lime trees are too pale, with chalky trunks; the plate has a dark mass
 6. Pool water has no reflections
 
+**sevres garden 61c41333, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 4 · materials 3.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The seated figure is a bald clay mannequin with a beak nose and fused limbs, shown in profile; the photograph shows hair, a skirt and an outstretched arm on a full plinth
+2. The marble is blurred grey blotches with dark raised borders; the photograph shows crisp cream veins on red-brown and a pale lining to the arch
+3. The domed kiosk under the trees is missing
+4. The pool is flat, opaque grey-green water without reflections, with gaps between the kerb blocks
+5. The dense pink and white blossom is thin and paper-like
+6. The inner arch splits abruptly into a pale and a nearly black half
+
 **Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
 
 ## A45506

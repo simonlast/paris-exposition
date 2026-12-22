@@ -309,3 +309,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46334S, Sèvres, the great urns                      | Sèvres garden 61c41333 | release 20         | new           | new            | kept, 3 to 2.5: tower and gate piers in place; scrolls blank, road without setts   |
 | A45494, Sèvres arches towards the round salon        | Sèvres garden 61c41333 | release 20         | new           | new            | kept, 3 to 2.5: arches in place and in size; children faceless, blotched brick     |
 | A46215S, Sèvres, urns and wine tower                 | Sèvres garden 61c41333 | release 19.1       | new           | new            | kept, 2.5: tower complete and in place; spirals of the urns lost, blotched arches  |
+| A45501S, Sèvres, the veined arch and pool            | Sèvres garden 61c41333 | release 19.1       | new           | new, narrowly  | kept, still 3: right wall and chain behind; figure and marble fail, kiosk missing  |

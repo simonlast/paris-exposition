@@ -13643,6 +13643,30 @@
      "Pool water has no reflections"
     ],
     "holds": "Without walking views. Won against release 11 through planting, lilies and light only."
+   },
+   {
+    "release": "sevres garden 61c41333",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The seated figure is a bald clay mannequin with a beak nose and fused limbs, shown in profile; the photograph shows hair, a skirt and an outstretched arm on a full plinth",
+     "The marble is blurred grey blotches with dark raised borders; the photograph shows crisp cream veins on red-brown and a pale lining to the arch",
+     "The domed kiosk under the trees is missing",
+     "The pool is flat, opaque grey-green water without reflections, with gaps between the kerb blocks",
+     "The dense pink and white blossom is thin and paper-like",
+     "The inner arch splits abruptly into a pale and a nearly black half"
+    ],
+    "holds": "The plain stepped wall stands behind the arch as in the photograph, a real linked chain replaces the thick ropes, and the pale coping and lamp are in place"
    }
   ],
   "pictures": [
