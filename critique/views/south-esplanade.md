@@ -1657,6 +1657,18 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1
 7. Road is blotchy beige; the raised block kerb should be a flat pale strip
 8. Glass fountain at the left is not in the plate
 
+**release 25, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The dormers are blue boxes with crude black stepped openings, and the ridges are thick white tubes with bead-like knobs
+2. The box edging of the beds lies as a flat creeping mat; the photograph has a low clipped hedge
+3. The underside of the sweeping eave is nearly black, where the photograph has it pale
+4. Lyon's walls are even grey plaster; the photograph has them bright white, with a wide shallow bowl where ours has a brown fluted tub
+5. The standard rose is a small ball with flat red discs on a stick
+6. The broad sandy path between the two beds is only a thin slab, and the sign stands too far left
+7. The lawn is strokes on a flat green sheet, the kerb a smooth strip with dark slots in its face, and the road is blank and smeared
+
 **Next:** The front of the garden is one huge even flower bed behind a tall new kerb and a strip of yellow spikes. The plate has a wide pale trodden path curving between two beds, short worn turf and a low crumbling road edge.
 
 ## A47963
