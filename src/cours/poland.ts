@@ -309,7 +309,7 @@ const ring = 3.65
 const bog = 0x191a1c,
   // The carved pillars are waxed and dusty, and show their cuts by a soft sheen.
   waxed = 0x27292d,
-  limed = 0xa8926c
+  limed = 0xa69474
 function hall(f: Form) {
   const tan = Math.tan(Math.PI / 8)
   for (let k = 0; k < 8; k++) {
@@ -1203,7 +1203,7 @@ function bench(f: Form) {
   for (const x of posts)
     for (const z of [0.5, 0.09]) {
       oak()
-      f.worn(z > 0.3 ? 0.45 : 0.05, () =>
+      f.worn(z > 0.3 ? 0.3 : 0.05, () =>
         whittled(f, x, z, [
           [0, 0.046, 0.046, 0.026],
           [0.045, 0.067, 0.067, 0.036],

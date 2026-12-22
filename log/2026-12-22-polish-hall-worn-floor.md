@@ -12,10 +12,12 @@ A critic called the floor too new: every block clean, its edges sharp, one small
 - **No block lies quite level**, by up to half a degree, so the sheen of the lantern breaks from block to block.
 - The chequered field varies less from block to block, as on the plates.
 
+- **Benches:** brown streaks of open pores, silver flecks, darker patches on the seat and arms, feet scuffed by shoes. Pale oak only; the pillars stay as they were.
+
 ## Inferred
 
 - Where the grit lies and the single scratches. The plates show the dulling, not each mark.
 
 ## Open
 
-- Wear on the benches. Seams and light on the paintings belong to their owner.
+- Seams and light on the paintings belong to their owner.
