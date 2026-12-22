@@ -10,6 +10,8 @@
 - A plain bent column for the neck, joined softly to head and shoulders. Blending two different necks left a collar.
 
 - Hands and feet built finger by finger and toe by toe from capsules (`lambert/hand.py`, `lambert/feet.py`). The first fresh critic failed the shaped hands as lumps.
+- Laying the mesh's outline over the 1937 photograph. Her head was too high and narrow, her shoulders too high, and the child's head faced the wrong way. Moving those did more than any surface work.
+- Folds drawn as strokes on the photograph and pressed into the form (`lambert/planes.py`).
 
 ## Did not work
 - Redrawing her whole body as plaster with the image model: a shop mannequin.
@@ -17,7 +19,7 @@
 - Soft joins on distances kept for only five cells: a ledge across the chest.
 
 ## Open
-- Three fresh critics have failed it, each on a version that was then repaired. The last one passed 5 of 24 views, and all three answered "generic". The version in this commit repairs that critic's named faults (wrist ring, torn ear, pit in the hair, soles) and has not been judged since.
-- Still off against the 1937 photograph: her hair wants broad bands instead of combed lines, her face is narrower, her neck longer, the belly has too few planes, and the child is slimmer with his head a little high.
+- Four fresh critics have failed it, each on a version that was then repaired. The fourth passed 2 of 24 views and answered: "The pose is Guénot's; the modelling is a generic body." After it the child's head was turned, resized and given short hair, a shoulder seam and a step at the waist were eased, and her hair was made less even. No critic has seen that.
+- Named by the fourth critic and still open: the grip of her left hand with his fist, the child's back and heels, and hair that breaks up behind her left ear.
 - The bronze has a small support under her raised heel. Left out: in the garden light it read as a high heel.
-- Her back, the knot of hair and the child's front are inferred. No photograph shows them.
+- Her back, the knot of hair, the child's face, his front and the cut of his hair are inferred. No photograph shows them.

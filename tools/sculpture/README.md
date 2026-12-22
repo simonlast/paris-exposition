@@ -162,6 +162,16 @@ anatomy.
    and set on a round skull. Never redraw a child's body.
    Then `lambert/headpose.py` turns the shaped head until its own eyes, nose,
    mouth and chin fall on the photograph's.
+   **Lay the outlines over each other before you judge style.** Draw the mesh's
+   edge, inside and out, on the photograph (`amap.py` gives the mask). We tuned
+   hair and face for hours while her head sat 26 mm too high (at a height of
+   one metre), her shoulders 12 mm, and the child looked straight in where the
+   bronze turns his head 40 degrees. Those three moves did more for the likeness
+   than any surface work. An ear is a good compass for a head seen from behind.
+   Then press folds and planes in as strokes drawn on the photograph
+   (`lambert/planes.py`): points, width, depth. Keep them wide and shallow, let
+   both ends die out, and blur each stroke a little, or they look drawn on.
+   To turn a finished head, keep it as its own field (`lambert/headturn.py`).
 8. **Hands and feet, finger by finger.** Shaped from a picture they come back as
    lumps, and a critic goes there first. Build them from capsules in the
    distance grid: `lambert/hand.py` takes a wrist, four knuckles and the three
@@ -209,6 +219,8 @@ own file names and numbers: read them as a worked example and copy what you need
 | Redrawing her whole body as plaster | A shop mannequin |
 | Smoothing the child's back to look "stylized" | A sack: the folds were in the photograph |
 | The bronze's thin support under a raised heel | A stiletto in the garden light, so it is left out |
+| Soft joins or rotations on clamped distances | Torn skirts round a skull; rebuild true distances first (`far` in `lambert/headturn.py`) |
+| Narrow, deep strokes for folds | A belt and scars |
 | Strong blurs on distances kept for only five cells | A wrist shrank to a stem |
 | The photograph's light laid on as tone (`plate.py tone`) | Two suns, and a seam round the side |
 
