@@ -674,7 +674,7 @@ export class Weave {
     c: Rgb,
     access: number,
     swing: number,
-    { petals = 5, wide = 1.05, curl = 0.2 } = {},
+    { petals = 5, wide = 1.05, curl = 0.2, cleft = 0.68 } = {},
   ) {
     if (this.missing) return void this.rnd()
     this.root = at
@@ -698,11 +698,11 @@ export class Weave {
     // Uneven without a roll of the dice, or a coarser plant would grow otherwise.
     const uneven = (i: number) => (Math.abs(Math.sin(12.9898 * i + 78.233 * turn)) * 43758.5453) % 1
     // A large flower a few steps away still shows the notches between its petals.
-    if (this.coarse === 1 && petals < 9 && radius > 0.016) {
+    if (this.coarse === 1 && petals < 9 && (radius > 0.016 || cleft < 0.6)) {
       for (let i = 0; i < 3 * petals; i++) {
         const side = [-0.29, 0.29, 0.5][i % 3]
         const out = way(turn + (2 * Math.PI * (Math.floor(i / 3) + side)) / petals)
-        const reach = side === 0.5 ? 0.68 * r : r * (0.95 + 0.1 * uneven(i))
+        const reach = side === 0.5 ? cleft * r : r * (0.95 + 0.1 * uneven(i))
         this.vertex(
           at
             .clone()
