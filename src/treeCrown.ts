@@ -338,7 +338,7 @@ const light = `
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
     float layer=smoothstep(.06,.62,vLeaf.x)*(.55+.9*vLeaf.w);
-    vec3 through=mix(vec3(.3,.34,.3),vec3(3.4,3.3,2.),layer*layer)*(1.-.3*crownDetail.y*smoothstep(.12,.0,abs(vLeaf.y)));
+    vec3 through=mix(vec3(.3,.34,.3),vec3(3.4,3.3,2.),layer*layer)*(1.-(roundness<.3?.3:0.)*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.16,.22,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
