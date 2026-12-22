@@ -447,7 +447,8 @@ const water = (kind: string, shape: () => T.BufferGeometry, x: number, z: number
     bearing,
   )
 
-// Three shafts, a stepped octagon, a globe and a small figure.
+// Three shafts, three spaced octagons, a globe and a small figure. Heights come
+// from A45517S.
 function centrepiece() {
   const parts: T.BufferGeometry[] = []
   const tone = speck(71, 0xe2dccd)
@@ -455,20 +456,23 @@ function centrepiece() {
     const a = (k * Math.PI * 2) / 3
     parts.push(
       painted(
-        new T.CylinderGeometry(0.115, 0.125, 1.5, 14).translate(
-          Math.sin(a) * 0.17,
-          0.75,
-          Math.cos(a) * 0.17,
+        new T.CylinderGeometry(0.066, 0.066, 1.24, 14).translate(
+          Math.sin(a) * 0.15,
+          0.62,
+          Math.cos(a) * 0.15,
         ),
         tone,
       ),
     )
   }
   for (const [r, y, h] of [
-    [0.34, 1.46, 0.07],
-    [0.78, 1.53, 0.1],
-    [0.62, 1.63, 0.08],
-    [0.42, 1.71, 0.07],
+    [0.3, 1.2, 0.06],
+    [0.68, 1.26, 0.06],
+    [0.12, 1.32, 0.04],
+    [0.59, 1.35, 0.06],
+    [0.12, 1.41, 0.03],
+    [0.42, 1.43, 0.07],
+    [0.05, 1.5, 0.06],
   ])
     parts.push(
       painted(
@@ -476,7 +480,7 @@ function centrepiece() {
         tone,
       ),
     )
-  parts.push(painted(new T.SphereGeometry(0.17, 20, 14).translate(0, 1.95, 0), 0xe9e4d8))
+  parts.push(painted(new T.SphereGeometry(0.153, 20, 14).translate(0, 1.7, 0), 0xe9e4d8))
   parts.push(slab(0, 0, 0, 0.75, 0.12, 0.75, tone))
   return fuse(...parts)
 }
@@ -485,7 +489,8 @@ function pergola(x: number, side: number) {
   group(x, 0, cz, side < 0 ? 180 : 0, () => {
     for (const u of [-0.57, 0.57])
       for (const v of [-1.69, 1.69]) {
-        relief('vacherot-post', post, u, 0.26, v, 1, 1, 1, 0xffffff)
+        // A45514 and A45517S together make the piers 0.41 by 0.35 m at the top.
+        relief('vacherot-post', post, u, 0.26, v, 0.945, 1, 0.806, 0xffffff)
         relief(
           'vacherot-climber',
           climber,
@@ -726,7 +731,7 @@ export function vacherot() {
         0xe6e0d3,
       ),
     cx,
-    2.13,
+    1.86,
     cz,
     1,
     1,

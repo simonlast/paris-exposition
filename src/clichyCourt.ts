@@ -186,9 +186,19 @@ export function court() {
   drum(43.6, level + 0.57, 161.55, 0.319, 0.079, stone)
   relief('clichy-seated', () => study(true), 43.6, level + 0.645, 161.55, 1.065, 1.065, 1.065, stone)
   const h = 0.112
-  box(33.21, 0, 156.56, 3.48, h, 9.88, 0x737742)
-  box(34.954, 0, 156.56, 0.105, 0.14, 9.91, stone)
-  for (const z of [151.62, 161.5]) box(33.21, 0, z, 3.45, 0.132, 0.11, stone)
+  // The lawn ends at the threshold stones that cross the court (A45590).
+  box(33.21, 0, 157.36, 3.48, h, 11.48, 0x737742)
+  box(34.954, 0, 157.36, 0.105, 0.14, 11.51, stone)
+  for (const [z, joints] of [
+    [161.76, [37.4]],
+    [162.36, [36.6, 39.3]],
+    [162.95, [38.2]],
+  ] as const) {
+    const ends = [35.02, ...joints, 40.95]
+    for (let i = 1; i < ends.length; i++)
+      box((ends[i - 1] + ends[i]) / 2, 0, z, ends[i] - ends[i - 1] - 0.012, 0.062, 0.58, 0xebe5d6)
+  }
+  for (const z of [151.62, 163.1]) box(33.21, 0, z, 3.45, 0.132, 0.11, stone)
   group(34, h, 156.3, 0, () => {
     box(0, 0, 0, 1.078, 0.133, 0.96, stone)
     relief(
