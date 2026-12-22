@@ -10,7 +10,8 @@
       "turn": 5.71,
       "size": [28.1, 5.2, 10],
       "slices": 26,
-      "lift": 3
+      "lift": 3,
+      "lantern": { "at": [201.892, 5.15, -121.474], "radius": 3.47, "through": 0.8 }
     },
     {
       "name": "L'Esprit Nouveau",

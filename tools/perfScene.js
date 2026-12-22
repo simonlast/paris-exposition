@@ -9,6 +9,8 @@ T.Object3D.prototype.add = function (...children) {
   return add.apply(this, children)
 }
 
+export const sceneOf = () => scene
+
 const city = /^(Paris houses|monument|horizon)$|^paris-/
 function part(mesh) {
   const m = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material

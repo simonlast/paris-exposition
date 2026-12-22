@@ -17,6 +17,7 @@ p.add_argument('--rect', required=True), p.add_argument('--plate', required=True
 p.add_argument('--camera', required=True), p.add_argument('--base', type=float, required=True)
 p.add_argument('--start', required=True), p.add_argument('--rows', type=int, default=260)
 p.add_argument('--lean', action='store_true'), p.add_argument('--out')
+p.add_argument('--behind', help='mask of a body in front, where this outline is not known')
 p.add_argument('--hold', default='', help='what is already known, such as z,facing')
 a = p.parse_args()
 nums = lambda s: [float(q) for q in s.split(',')]
@@ -29,6 +30,7 @@ foot = v[v[:, 1] < v[:, 1].min() + 0.03 * np.ptp(v[:, 1])]
 v = (v - [(foot[:, 0].min() + foot[:, 0].max()) / 2, v[:, 1].min(), (foot[:, 2].min() + foot[:, 2].max()) / 2]) / np.ptp(v[:, 1])
 rows, cols = a.rows, int(a.rows * rw / rh)
 want = cv2.resize(cv2.imread(a.mask, 0), (cols, rows), interpolation=cv2.INTER_AREA) > 127
+known = np.ones_like(want) if not a.behind else cv2.resize(cv2.imread(a.behind, 0), (cols, rows), interpolation=cv2.INTER_AREA) < 100
 # Rays through the centre of each cell, in the walk's camera convention.
 u = (rx + (np.arange(cols) + 0.5) / cols * rw) / W * 2 - 1
 w = 1 - (ry + (np.arange(rows) + 0.5) / rows * rh) / H * 2
@@ -63,7 +65,7 @@ def miss(k):
     k = np.array(k)
     k[held] = start[held]
     got = outline(k)
-    return 1 - (got & want).sum() / (got | want).sum()
+    return 1 - (got & want & known).sum() / ((got | want) & known).sum()
 
 
 start = np.array(nums(a.start) + [a.base])

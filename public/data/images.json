@@ -1182,7 +1182,10 @@
   "id": "A45629",
   "title": "L'Exposition des arts décoratifs, Berry Nivernais, une métairie moderne - A45629.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Berry_Nivernais%2C_une_m%C3%A9tairie_moderne_-_A45629.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A47062S",
@@ -1622,7 +1625,15 @@
   "id": "A47100",
   "title": "L'Exposition des arts décoratifs, Entrée du Pavillon de la Tunisie - A47100.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Pavillon_de_la_Tunisie_-_A47100.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Entr%C3%A9e_du_Pavillon_de_la_Tunisie_-_A47100.jpg",
+  "license": "CC0 1.0",
+  "date": "24 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-entree-du-pavillon-de-la-tunisie/617a7a42cf8b8968b337a51b",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45676S",
@@ -3434,7 +3445,15 @@
   "id": "A45405",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Afrique occidentale, cours Albert Ier - A45405.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Afrique_occidentale%2C_cours_Albert_Ier_-_A45405.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Afrique_occidentale%2C_cours_Albert_Ier_-_A45405.jpg",
+  "license": "CC0 1.0",
+  "date": "6 June 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-afrique-occidentale-cours-albert-ier/617a7a42cf8b8968b3379f1e",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A48005S",
@@ -3446,7 +3465,15 @@
   "id": "A48006S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Algérie - A48006S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie_-_A48006S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie_-_A48006S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "September 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-algerie/617a7a42cf8b8968b337ae27",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47660",
@@ -3572,7 +3599,15 @@
   "id": "A46205",
   "title": "L'exposition des arts décoratifs, Pavillon de l'horticulture - A46205.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27horticulture_-_A46205.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27horticulture_-_A46205.jpg",
+  "license": "CC0 1.0",
+  "date": "7 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-horticulture/617a7a42cf8b8968b337d28b",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A47150S",
@@ -4126,7 +4161,10 @@
   "id": "A46149",
   "title": "L'Exposition des arts décoratifs, Pavillon de Monaco, sur le Cours-la-Reine - A46149.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Monaco%2C_sur_le_Cours-la-Reine_-_A46149.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Monaco%2C_sur_le_Cours-la-Reine_-_A46149.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "28 August 1925"
  },
  {
   "id": "A45575S",
@@ -4264,7 +4302,15 @@
   "id": "A45444S",
   "title": "L'Exposition des arts décoratifs, Pavillon de Tunisie et Pavillon de l'Afrique occidentale - A45444S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Tunisie_et_Pavillon_de_l%27Afrique_occidentale_-_A45444S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Tunisie_et_Pavillon_de_l%27Afrique_occidentale_-_A45444S.jpg",
+  "license": "CC BY-SA 4.0",
+  "date": "16 June 1925",
+  "author": "Dumas Roger",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-tunisie-et-pavillon-de-l-afrique-occidentale/617a7a42cf8b8968b3379f3a",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46198",
@@ -4721,7 +4767,15 @@
   "id": "A47101S",
   "title": "L'Exposition des arts décoratifs, Porte du Pavillon du Maroc - A47101S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_du_Pavillon_du_Maroc_-_A47101S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Porte_du_Pavillon_du_Maroc_-_A47101S.jpg",
+  "license": "CC0 1.0",
+  "date": "24 September 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-porte-du-pavillon-du-maroc/617a7a42cf8b8968b337a51c",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A73294XS",
@@ -5928,6 +5982,15 @@
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"
+ },
+ {
+  "id": "pc-christofle",
+  "title": "Pavillon de Christofle et Baccarat, G. Chevalier architecte-décorateur, E. Chassaing sculpteur",
+  "collection": "National Gallery of Victoria",
+  "url": "https://www.ngv.vic.gov.au/explore/collection/work/80193",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "A.N., Paris"
  },
  {
   "id": "GARVEST-1925",

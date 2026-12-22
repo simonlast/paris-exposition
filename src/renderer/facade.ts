@@ -399,7 +399,7 @@ if(kind!=PLAIN){
         float drift=.004*sin(run*5.+luck*40.);
         joint=open*hairline(abs(gap+drift),level0?.0045:.003,px);
         float band=(1.-smoothstep(.02,.065,gap))*(1.-smoothstep(.01,.05,px));
-        tone=(dice(id+vPart.w*71.)-.5)*.10+.05*(luck-.35)*band;
+        tone=(dice(id+vPart.w*71.)-.5)*.15+.05*(luck-.35)*band;
         shift=vec2(dice(id+3.),dice(id+vPart.w*31.));
         // No two plates were hung in quite the same plane.
         bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.035;
@@ -412,7 +412,7 @@ if(kind!=PLAIN){
         // Strokes of the float, crossing, paler where the wash lay thick.
         vec3 stroke=textureGrad(facadeScans,vec3(uv.yx*.52+shift,4.),dx.yx*.52,dy.yx*.52).rgb;
         bump+=(along*(stroke.b-.5)+across*(stroke.g-.5))*.45*keep;
-        tone+=keep*((wave.r*2.-1.)*.36+(stroke.r*2.-1.)*.42);
+        tone+=keep*((wave.r*2.-1.)*.26+(stroke.r*2.-1.)*.42);
       }
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
@@ -513,7 +513,7 @@ if(kind!=PLAIN){
     if(skin==COAT) cloud*=.12;
     if(skin==MARBLE) cloud*=.05;
      if(skin==COAT) cloud*=.12;
-    if(skin==STAFF) cloud*=.5;
+    if(skin==STAFF) cloud*=.28;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.
@@ -524,12 +524,12 @@ if(kind!=PLAIN){
       float w=max(radius*(1.+3.*cloud),.8*px);
       vec2 roll=max(vec2(0.),1.-edge/w)*min(1.,radius/w);
       bump+=.85*(along*sign(spot.x)*roll.x+across*sign(spot.y)*roll.y);
-      if(skin==STAFF&&px<.02&&thin>.03){
+      if(skin==STAFF&&px<.03&&thin>.03){
         // Corners of cast plaster are knocked about and show the coarse core.
         float rim=min(edge.x,edge.y);
         float knock=textureGrad(facadeScans,vec3(uv*1.9+shift,1.),dx*1.9,dy*1.9).r*2.-1.
           +1.6*(textureGrad(wear,uv*.9+shift,dx*.9,dy*.9).g*2.-1.);
-        float chip=smoothstep(.0,.006+px,.052*smoothstep(.10,.42,knock)-rim);
+        float chip=smoothstep(.0,.006+px,.075*smoothstep(.0,.30,knock)-rim);
         diffuseColor.rgb*=1.-chip*vec3(.16,.19,.24);
         bump-=.5*chip*(along*sign(spot.x)*step(edge.x,edge.y)+across*sign(spot.y)*step(edge.y,edge.x));
       }
@@ -549,6 +549,13 @@ if(kind!=PLAIN){
       vec2 tail=vec2(6.5,.09);
       float drops=smoothstep(.06,.26,textureGrad(wear,uv*tail+.71,dx*tail,dy*tail).g*2.-1.);
       diffuseColor.rgb*=1.-upright*drops*(.05+.2*ledge)*vec3(.92,1.,1.1);
+      // Single stains with an edge: iron and damp coming through from the
+      // frame behind, each with a paler heart and a brown rim.
+      vec2 seep=vec2(.43,.27);
+      float pool=textureGrad(wear,uv*seep+shift*.3+.19,dx*seep,dy*seep).g*2.-1.
+        +.3*(textureGrad(wear,uv*2.1,dx*2.1,dy*2.1).g*2.-1.);
+      float spot0=smoothstep(.055,.075,pool);
+      diffuseColor.rgb*=1.-upright*spot0*(.06+.13*(1.-smoothstep(.07,.16,pool)))*vec3(.6,1.,1.5);
       float up=world.y-.7;
       float patchy=textureGrad(wear,uv*.31+.13,dx*.31,dy*.31).g*2.-1.;
       float damp=1.-smoothstep(.25,2.6,up-5.*patchy);

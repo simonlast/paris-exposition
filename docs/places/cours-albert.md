@@ -1,0 +1,54 @@
+# The Cours Albert I<sup>er</sup>
+
+The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the French village, the Horticulture hall and the colonial pavilions round their court. Its gate, fences and trees are on [the outline page](outline.md).
+
+## Evidence
+
+- Plans IX and XI of the [official report](https://cnum.cnam.fr/pgi/redir.php?ident=GDFOLXAE11&onglet=c) draw every wall, pew, grave, bed and stair at 1:400. They may be measured and linked, not published.
+- Every outline is traced in [`src/albert/plan.ts`](../../src/albert/plan.ts), in metres of the plate, with `toSite` and `toPlate`. Build in the frame of the plate, whose axes run along the buildings.
+- About 100 autochromes of the Musée Albert-Kahn show this bank. Ids ending in S are often one of two near-identical plates.
+
+`python3 /mnt/project-files/outline/tools/albert_plan.py` holds `crop(plate, x0, z0, x1, z1, pixels per metre, file)`, which enlarges any part north up on a metre grid.
+
+## Buildings, in the order a visitor notices them
+
+| Plan | Building | Outside views, best first | Owner |
+|---|---|---|---|
+| A140 | Horticulture hall, 61 × 22 m. **Built** | A46205 (west end, a comparison). Inside A47150S, A47151S | Outline |
+| A146 | French West and Equatorial Africa. **Built** | A45405 (west, a comparison), A45442S, A45443S, A45444S (east), A45695S, A45694S | Outline |
+| A142 | Algeria, Tunisia and Morocco. **Built** | A48006S (porch), A45444S (Tunisia), A47100 and A47101S (doors), all comparisons. A45694S, A45695S, A48005S. Inside A47660 | Outline |
+| A148 | Colonial Art, over the quay | A46139S, A46140S, A48001S, A48002S, A46203S | Outline |
+| A150 | Indochina | A46141S, A46142S, A46202 | Outline |
+| A120 E | Church, Jacques Droz | A47985, A47107, A45617, porch A47901SX to A47906S | French village |
+| A120 F | Town hall, Hector Guimard | A47117S, A47996S, A45617, A47999 | French village |
+| A120 E120 | Maison de Tous, Agache | A47987S, A47995, A45438, back A47106S | French village |
+| A120 C, B | Pharmacy and bazaar | A45698S, A45651S, A45652XS | French village |
+| A120 DD | Clog-maker's house | A45701S, A45700S | French village |
+| A120 H, G | Bourgeois house, weaver's house | A45619S, A45441, A45436X, A48011 | French village |
+| A120 I | Inn La Potée lorraine | A45621S, A45613S, A47989S | French village |
+| A120 J | Bakery Au Pain de France | A47999, A48000, A45440, A45610S | French village |
+| A120 Q | Graveyard | A45615S, A45616S | French village |
+| A132 | School, Paul Génuys | A47054S, A47053S | French village |
+| A124 | Maison de Bretagne | A45689S, A47993, A45610S | French village |
+| A128 | Village restaurant, seen between trees | None known | French village |
+| A142bis | Souks below the quay wall | None known | Outline |
+| A150bis | Maison isotherme | None known | Outline |
+
+No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A136, A136A and the Cochu glasshouse. Keep those plain, with the outline of the plan.
+
+## Built
+
+- **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
+- **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn.
+- **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. Inferred: the other three walls, the roofs behind the parapets, the hall behind the doors.
+
+## Large copies
+
+`python3 /mnt/project-files/plates/museum.py "<title>" <id> …` fetches a plate at 2000 pixels from the museum's portal. Those of this bank are in `/mnt/project-files/plates/albert`. Not found there: A45694S, A45695S, A46141S.
+
+## Traps
+
+- North is at the foot of plates IX and XI.
+- The frames of both plates are tied to our older plots by a scale of 0.079 m a pixel. Neighbours on one plate agree to about 0.2 m. The whole bank may still be several metres off along the river, up to 7 m at the Pont de l'Alma. The fences and trees use the same tie, so nothing drifts apart.
+- The plates have a fold near x = -4 (IX) and x = -20 (XI). Walls bend there on paper only.
+- The plan names the pavilions by their number in the report (A140), `src/places.json` by the number of an earlier map (123).

@@ -5,17 +5,26 @@ import { hasVersions, joinParts, movesAlone, thinsBy, trimsOnly } from '../src/r
 
 // Stands in for the card and keeps what it is asked to draw.
 function card() {
-  const drawn = []
+  const drawn = [],
+    shifts = []
   const multi = { multiDrawElementsInstancedWEBGL: (...a) => drawn.push(a.map((v) => v.slice?.() ?? v)) }
   const gl = {
     getExtension: () => multi,
     TRIANGLES: 4,
+    getUniformLocation: () => 'shift',
+    uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
     CULL_FACE: 1,
     enable() {},
     disable() {},
   }
-  return { drawn, getContext: () => gl, info: { render: { calls: 0, triangles: 0 } } }
+  return {
+    drawn,
+    shifts,
+    getContext: () => gl,
+    info: { render: { calls: 0, triangles: 0 } },
+    properties: { get: () => ({ currentProgram: { program: gl } }) },
+  }
 }
 function eye(z = 10) {
   const camera = new T.PerspectiveCamera(55, 1.5, 0.1, 1000)
@@ -66,6 +75,8 @@ test('parts of one finish become one object that keeps shape, place and colour',
   b.setColorAt(0, new T.Color(0, 0, 1))
   scene.add(a, b)
   scene.updateMatrixWorld()
+  const flat = box.toNonIndexed().attributes.position
+  const round = ball.index.count
   const { groups, prepare } = joinParts(card(), scene)
   assert.equal(groups.length, 1)
   assert.equal(scene.children.length, 1)
@@ -77,14 +88,13 @@ test('parts of one finish become one object that keeps shape, place and colour',
   const want = new T.Matrix4()
   a.getMatrixAt(0, want)
   want.elements.forEach((v, i) => assert.ok(Math.abs(v - reds[0].place.elements[i]) < 1e-6))
-  const flat = box.toNonIndexed().attributes.position
   assert.deepEqual(corners(groups[0], reds[0]).flat().map(Math.fround), Array.from(flat.array))
   assert.equal(
     corners(
       groups[0],
       found.find((c) => c.colour[2] === 1),
     ).length,
-    ball.index.count,
+    round,
   )
 })
 
@@ -190,6 +200,25 @@ test('a set filled again and a mesh on a hinge are written into the table again'
   assert.equal(copies(door)[0].place.elements[12], 3)
 })
 
+test('a large plant that stands alone is drawn whole once it has its place', () => {
+  const scene = new T.Scene()
+  // Large enough to be cut in runs, were it fixed.
+  const fir = new T.InstancedMesh(new T.SphereGeometry(1, 90, 60), finish(), 1)
+  fir.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  fir.boundingSphere = new T.Sphere(new T.Vector3(3, 0, 0), 1)
+  fir.instanceMatrix.array.fill(0)
+  scene.add(fir)
+  scene.updateMatrixWorld()
+  const { groups, prepare } = joinParts(card(), scene)
+  fir.setMatrixAt(0, new T.Matrix4().makeTranslation(3, 0, 0))
+  fir.instanceMatrix.needsUpdate = true
+  prepare(eye(), undefined, false)
+  const [plant, ...rest] = copies(groups[0])
+  assert.equal(rest.length, 0)
+  assert.equal(plant.count, fir.geometry.index.count)
+  assert.equal(plant.place.elements[12], 3)
+})
+
 test('meshes with hooks of their own, glass and numbers that change stay apart', () => {
   const scene = new T.Scene()
   const mesh = (change) => {
@@ -214,4 +243,163 @@ test('meshes with hooks of their own, glass and numbers that change stay apart',
     [scene, scene, scene],
   )
   assert.equal(trimmed.parent, null)
+})
+
+test('a shape kept in short whole numbers leaves the view when it is out of it', () => {
+  const scene = new T.Scene()
+  const g = new T.BoxGeometry(1, 1, 1)
+  const short = Int16Array.from(g.attributes.position.array, (v) => Math.round(v * 32767))
+  g.setAttribute('position', new T.BufferAttribute(short, 3, true))
+  const mesh = new T.Mesh(g, finish())
+  scene.add(mesh)
+  scene.updateMatrixWorld()
+  const joined = joinParts(card(), scene)
+  const [{ boxes, colour }] = joined.groups
+  assert.ok(Math.abs(boxes[0].max.x - 0.505) < 1e-3 && Math.abs(boxes[0].min.y + 0.505) < 1e-3)
+  joined.prepare(eye(), undefined, false)
+  assert.equal(colour.triangles, 12)
+  const away = eye()
+  away.position.x = 100
+  away.updateMatrixWorld()
+  joined.prepare(away, undefined, false)
+  assert.equal(colour.triangles, 0)
+})
+
+test('only the stretches of the lists that hold something go to the card', () => {
+  const scene = new T.Scene(),
+    material = finish()
+  for (let i = 0; i < 3000; i++) {
+    const mesh = new T.Mesh(new T.BoxGeometry(), material)
+    // The first and the last few stand before the eye, the rest behind it.
+    mesh.position.set(0, 0, i < 3 || i > 2995 ? 0 : 500)
+    scene.add(mesh)
+  }
+  scene.updateMatrixWorld()
+  const { drawn, shifts, ...renderer } = card()
+  const joined = joinParts(renderer, scene)
+  const [{ mesh }] = joined.groups
+  const camera = eye()
+  joined.prepare(camera, undefined, false)
+  mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
+  assert.deepEqual(shifts, [0, 2996])
+  assert.deepEqual(
+    drawn.map((a) => a[8]),
+    [3, 4],
+  )
+})
+
+test('a place that comes later is joined by itself and drawn once it is shown', () => {
+  const scene = new T.Scene(),
+    material = finish()
+  const shape = new T.BoxGeometry()
+  const at = (x) => {
+    const mesh = new T.Mesh(shape, material)
+    mesh.position.x = x
+    mesh.updateMatrixWorld()
+    return mesh
+  }
+  scene.add(at(1))
+  const { drawn, shifts, ...renderer } = card()
+  const joined = joinParts(renderer, scene, false, true)
+  const place = new T.Group().add(at(2), at(3))
+  const later = joined.add(place)
+  const camera = eye()
+  joined.prepare(camera, undefined, false)
+  const seen = () =>
+    joined.groups
+      .filter(({ mesh }) => mesh.parent)
+      .flatMap((group) => copies(group).map(({ place }) => place.elements[12]))
+  assert.deepEqual(seen(), [1])
+  assert.equal(place.children.length, 0)
+  // The same finish, so there is nothing to compile.
+  assert.equal(later.groups[0].mesh.material, joined.groups[0].mesh.material)
+  later.show()
+  joined.prepare(camera, undefined, false)
+  assert.deepEqual(seen(), [1, 2, 3])
+  // Nothing was let go of while more could come.
+  assert.ok(shape.attributes.position.array.length)
+  joined.forget()
+  assert.equal(shape.attributes.position.array.length, 0)
+})
+
+test('shapes go to the card a part at a time, whole and in order', () => {
+  const scene = new T.Scene()
+  scene.add(new T.Mesh(new T.SphereGeometry(1, 20, 10), finish()))
+  const { drawn, shifts, ...renderer } = card()
+  const joined = joinParts(renderer, scene)
+  const { index, attributes } = joined.groups[0].mesh.geometry
+  const wanted = [index, ...['normal', 'position', 'uv'].map((k) => attributes[k])].map((a) =>
+    Array.from(a.array),
+  )
+  const all = wanted.flat().length * 4
+  let bound
+  const own = 'the lists of whatever was drawn last'
+  let list = own
+  Object.assign(renderer.getContext(), {
+    ARRAY_BUFFER: 1,
+    ELEMENT_ARRAY_BUFFER: 2,
+    createBuffer: () => ({}),
+    getParameter: () => list,
+    bindVertexArray: (a) => (list = a),
+    bindBuffer: (target, buffer) => {
+      assert.equal(list, null)
+      bound = buffer
+      buffer.target = target
+    },
+    bufferData: (_, bytes) => (bound.data = new Uint8Array(bytes)),
+    bufferSubData: (_, at, from, start, n) =>
+      bound.data.set(new Uint8Array(from.buffer, start * 4, n * 4), at),
+  })
+  renderer.initTexture = () => {}
+  let left = joined.send(1000)
+  assert.equal(left, all - 1000)
+  while (left) {
+    const next = joined.send(1000)
+    assert.equal(next, Math.max(0, left - 1000))
+    left = next
+  }
+  assert.equal(list, own)
+  const { geometry } = joined.groups[0].mesh
+  const { normal, position, uv } = geometry.attributes
+  assert.deepEqual(
+    [geometry.index, normal, position, uv].map(({ buffer: { data, target } }, i) =>
+      Array.from(new (i ? Float32Array : Uint32Array)(data.buffer)).concat(target),
+    ),
+    wanted.map((list, i) => [...list, i ? 1 : 2]),
+  )
+})
+test('each run of a long shape has true bounds, also with a spare fourth number', () => {
+  // A row of boxes long enough to be cut in several runs.
+  const boxes = 1200
+  const box = new T.BoxGeometry(1, 1, 1)
+  const n = box.attributes.position.count
+  const bounds = (size) => {
+    const place = new Int16Array(boxes * n * size)
+    const index = []
+    for (let b = 0; b < boxes; b++) {
+      for (let i = 0; i < n; i++) {
+        const at = (b * n + i) * size
+        place[at] = Math.round(((box.attributes.position.getX(i) + b) / boxes) * 32767)
+        place[at + 1] = Math.round((box.attributes.position.getY(i) / boxes) * 32767)
+        place[at + 2] = Math.round((box.attributes.position.getZ(i) / boxes) * 32767)
+      }
+      index.push(...Array.from(box.index.array, (v) => v + b * n))
+    }
+    const g = new T.BufferGeometry()
+    g.setIndex(index)
+    g.setAttribute('position', new T.BufferAttribute(place, size, true))
+    const mesh = new T.Mesh(g, finish())
+    mesh.scale.setScalar(boxes)
+    const scene = new T.Scene()
+    scene.add(mesh)
+    scene.updateMatrixWorld()
+    return joinParts(card(), scene).groups[0].boxes
+  }
+  const [three, four] = [bounds(3), bounds(4)]
+  assert.ok(four.length > 2)
+  assert.equal(four.length, three.length)
+  four.forEach((box, i) => {
+    assert.ok(box.min.distanceTo(three[i].min) < 0.01 && box.max.distanceTo(three[i].max) < 0.01)
+  })
+  assert.ok(four[0].max.x < boxes / 2)
 })

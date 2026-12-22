@@ -6,6 +6,7 @@ import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
+import { heap } from '../flowerBeds.ts'
 import { turfed } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
@@ -324,71 +325,109 @@ function blinds() {
   return g
 }
 
-// White vase with a dome of gilt fruit and flowers, its foot at the origin.
+// White vase, its foot at the origin, heaped with cream and gold flowers. The
+// heap is wider than the bowl, open enough for deep shade between the heads, and
+// spills over the rim on one side (A45560S, A46181X).
 function urn() {
   const roll = dice(1925),
     parts: T.BufferGeometry[] = [
       vase(
         [
-          [0.2, 0],
-          [0.19, 0.06],
-          [0.1, 0.13],
-          [0.085, 0.2],
-          [0.15, 0.26],
-        ],
-        20,
-        white,
-      ),
-      turned(
-        [
-          [0.13, 0.25],
-          [0.27, 0.36],
+          [0.25, 0],
+          [0.25, 0.04],
+          [0.2, 0.09],
+          [0.12, 0.15],
+          [0.085, 0.21],
+          [0.1, 0.25],
+          [0.16, 0.28],
+          [0.27, 0.38],
           [0.35, 0.54],
-          [0.385, 0.76],
-          [0.4, 0.98],
-          [0.3, 1.02],
+          [0.385, 0.74],
+          [0.385, 0.93],
+          [0.4, 0.96],
+          [0.4, 0.99],
+          [0.36, 1.0],
         ],
-        12,
+        28,
         0xf1ece0,
       ),
+      // Dark stems and leaves behind the heads.
       vase(
         [
-          [0.41, 0.9],
-          [0.44, 1.15],
-          [0.42, 1.4],
-          [0.29, 1.62],
-          [0, 1.7],
+          [0.3, 0.9],
+          [0.4, 1.1],
+          [0.38, 1.4],
+          [0.25, 1.62],
+          [0, 1.68],
         ],
         14,
-        0xa5823f,
+        0x4d4527,
       ),
     ]
-  const tone = () => mix(0xb8954c, 0xf3e2b0, roll())
-  const out = new T.Vector3(),
-    q = new T.Quaternion(),
-    up = new T.Vector3(0, 0, 1)
-  for (let i = 0; i < 92; i++) {
-    // Golden-angle spacing over the dome, with looser fruit along the rim.
-    const v = (i + 0.5) / 92,
-      a = i * 2.39996,
-      y = v * 0.8,
-      r = 0.45 * Math.sqrt(1 - (y / 0.84) ** 2.6)
-    out.set(Math.sin(a), 0.2 + 1.2 * v * v, Math.cos(a)).normalize()
+  const q = new T.Quaternion(),
+    up = new T.Vector3(0, 0, 1),
+    out = new T.Vector3()
+  // One open head: rings of cupped petals round a darker heart.
+  const head = (size: number, tone: number, heart: number) => {
+    const petals: T.BufferGeometry[] = []
+    for (const [n, reach, lift, turn] of [
+      [6, 1, 0.12, 0],
+      [5, 0.72, 0.4, 0.5],
+      [3, 0.42, 0.62, 0.2],
+    ])
+      for (let i = 0; i < n; i++) {
+        const a = ((i + turn) / n) * Math.PI * 2 + roll() * 0.3,
+          long = size * reach * (0.88 + 0.24 * roll()),
+          wide = (size * reach * 4.4) / n
+        const c = Math.cos(a),
+          s = Math.sin(a)
+        petals.push(
+          sheet(
+            2,
+            2,
+            (u, v): V3 => {
+              const side = (u - 0.5) * wide * (0.45 + 1.1 * v - 0.5 * v * v),
+                far = long * v * (1 - 0.16 * (2 * u - 1) ** 2 * v)
+              const z = size * (lift * v + 0.55 * v * v * lift + 0.22 * (2 * u - 1) ** 2 * v)
+              return [far * c - side * s, far * s + side * c, z]
+            },
+            (x, y) => mix(heart, tone, clamp((1.5 * Math.hypot(x, y)) / size)),
+            true,
+          ),
+        )
+      }
+    return fuse(...petals)
+  }
+  const spill = 2.2
+  for (let i = 0; i < 210; i++) {
+    const v = (i + 0.5) / 210,
+      a = i * 2.39996 + roll() * 0.35
+    // The rim hangs lower where the flowers spill over.
+    const droop = 0.3 * clamp(Math.cos(a - spill)) * (1 - v) ** 3
+    const lump = 1 + 0.09 * Math.sin(a * 3 + 1) * Math.sin(v * 7 + 2) + 0.12 * (roll() - 0.5)
+    const y = 0.96 + 0.86 * v ** 0.92 - droop,
+      r = 0.53 * lump * Math.sqrt(1 - (0.985 * v) ** 2.3)
+    out.set(Math.sin(a), 0.05 + 1.5 * v * v + 0.5 * (roll() - 0.5), Math.cos(a)).normalize()
     q.setFromUnitVectors(up, out)
-    const at: V3 = [Math.sin(a) * r, 0.95 + y - 0.05 * roll() * (v < 0.12 ? 2 : 0), Math.cos(a) * r]
-    const s = 0.038 + 0.055 * roll() ** 1.5
-    const place = (g: T.BufferGeometry, c: number) =>
-      parts.push(painted(g.applyQuaternion(q).translate(...at), c))
-    if (i % 3) place(new T.SphereGeometry(s, 7, 5).scale(1, 1, 0.9), tone())
-    else {
-      // A rosette: two nested rings and a button.
-      const c = tone()
-      place(new T.TorusGeometry(s * 1.25, s * 0.34, 4, 9).scale(1, 1, 1.4), c)
-      place(
-        new T.TorusGeometry(s * 0.72, s * 0.3, 4, 8).translate(0, 0, s * 0.35),
-        mix(c, 0xf5e4b0, 0.3),
+    const gold = roll()
+    const tone = mix(gold < 0.35 ? 0xd2aa58 : 0xe8d6a0, 0xf8f1da, roll())
+    parts.push(
+      head(0.055 + 0.045 * roll(), tone, mix(0x9a7030, tone, 0.35))
+        .applyQuaternion(q)
+        .translate(Math.sin(a) * r, y, Math.cos(a) * r),
+    )
+    // A leaf shows in every third gap.
+    if (i % 3 === 0) {
+      const b = a + 0.2
+      parts.push(
+        painted(
+          new T.SphereGeometry(0.085, 5, 3)
+            .scale(0.42, 1, 0.12)
+            .applyQuaternion(q)
+            .translate(Math.sin(b) * r * 0.96, y - 0.05, Math.cos(b) * r * 0.96),
+          mix(0x4a5226, 0x7d7a3c, roll()),
+        ),
       )
-      place(new T.SphereGeometry(s * 0.35, 5, 4).translate(0, 0, s * 0.55), c)
     }
   }
   return fuse(...parts)
@@ -633,28 +672,15 @@ function ledge() {
 }
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
-  const n = Math.max(1, Math.round(w / 0.85))
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n - 0.5) * w
-    planting(
-      'box',
-      x + t,
-      y,
-      z,
-      w / n + 0.06,
-      h * (0.86 + 0.28 * ((i * 0.618) % 1)),
-      d,
-      bloom,
-      (i % 2) * 180,
-    )
-  }
-  blooms(x, y + h * 0.55, z, w, h * 0.85, d, bloom)
+  // Dark leaves close the trough and lean over it. A45551.
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
   const y = sill[1]
-  border(0, y - 0.02, wall - 0.16, 4.2, 0.3, 0.4, red)
-  border(0, y, wall - 0.36, 4.2, 0.5, 0.34, geranium)
+  border(0, y - 0.02, wall - 0.16, 4.2, 0.42, 0.4, red)
+  border(0, y, wall - 0.36, 4.2, 0.7, 0.34, geranium)
   for (let i = 0; i < 5; i++)
     planting('cone', -1.88 + i * 0.94, y, wall - 0.34, 0.48, 0.8 + 0.12 * ((i * k) % 3), 0.42)
   // Iron rail with crossed bars.
@@ -691,7 +717,7 @@ function front(k: number) {
     const x = (s * (trough.from + trough.to)) / 2,
       w = trough.to - trough.from
     box(x, trough.low, wall - 0.04, w, trough.top - trough.low, 0.37, white)
-    border(x, trough.top - 0.04, wall, w - 0.08, 0.27, 0.34, pink)
+    border(x, trough.top - 0.04, wall, w - 0.08, 0.42, 0.34, [...pink, ...red])
     box(s * 0.95, 4.62, wall - 0.04, 0.17, 0.09, 0.02, 0x3a3a36)
   }
   for (const x of [-0.045, 0.045]) box(x, 0.1, wall - 0.19, 0.05, 4.75, 0.4, white)
@@ -898,8 +924,8 @@ function garden() {
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
-      blooms(-0.28 * bedLength, 0, 0, 0.44 * bedLength, 0.5, 1.1, pale)
-      blooms(0.22 * bedLength, 0, 0, 0.56 * bedLength, 0.46, 1.1, red)
+      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, { tall: 1.5, size: 1.25, step: 0.2, dome: 0.15, colours: [...pale, 0xe0b4bd] })
+      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, { tall: 1.4, size: 1.25, step: 0.2, dome: 0.15, colours: red })
     })
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.

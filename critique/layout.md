@@ -34,8 +34,7 @@ The sheets of the last run are in the shared project folder under `aerial/layout
 | Right bank, exposition platform | Straight bank | A platform out to z -62 at x 20 and -74 at x 140, with a round corner at x 142, then back 15 m to the old wall | Missing |
 | Right bank, west of the bridge | Edge at z -27 at x -200 | z -42, with a platform from x -160 to the bridge | 10 to 15 m too narrow |
 | Pont des Invalides | Leans the wrong way: centre x -229 at the north end, -233 at the south | x -239 at the north, -229 at the south | Turn about 8° |
-| City blocks west of the esplanade | | | Move 5 to 10 m south, more towards the south |
-| City blocks east of the esplanade, south of z 280 | | | Move 4 to 8 m south and 3 to 5 m east |
+| City blocks on both sides of the esplanade | | | Moved after release 15.2, within about 1 m now. The photograph is 2% larger than the survey ([two frames](../docs/places/positions.md#the-fair-and-the-survey-are-two-frames)) |
 | Large boat moored at x -108 to -70, z -44 | None | Yes | Missing |
 
 The Invalides moat, its lawns and the south square agree within 2 m, so the city blocks are out against them and not the photograph.
