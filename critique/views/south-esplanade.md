@@ -577,7 +577,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · 
 6. The flower beds have a few white blooms and bare canes instead of masses of pink and white
 7. The veins of the red stone are flat pale shapes, sparser than on the plate, and the pale inside of the arch looks like wood
 
-**f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
 
 layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
 
