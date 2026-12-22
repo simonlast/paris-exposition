@@ -11,6 +11,8 @@ Simon: "everything looks flat and glowy vs naturally lit from the sun", and late
 - The eye opened three times in the shade of the Polish court, so that shaded white walls came out as white as the page. It now makes up for about half of the light that is missing.
 - One film for the walk and the photographs, `look` in `src/renderer/contact.ts`. Simon chose C, the rich film, from five recipes on the same places. The former curve lifted the dark parts, and a second step opened them further, as a printer does.
 - The far end of L'Esprit Nouveau's living room was dark because its low window onto the terrace was walled up.
+- Lalique's painted glass ceiling was drawn some seven times brighter than the daylight that reaches it in the trace, so its walls looked black beside it. Ceiling, plaster and vase now share one number, `loftLight`.
+- A plate's `ev` is now whole stops on top of the eye. Before, the eye took most of it back.
 
 ## Did not work
 
@@ -18,5 +20,7 @@ Simon: "everything looks flat and glowy vs naturally lit from the sun", and late
 
 ## Open
 
+- Rooms under a sheer ceiling lose light in the second pass, which asks the dim probes below for the light above the glass. Following the ray through the sheet mends it: Lalique's hall goes from .052 to .096 in a test cut out of the scene. It needs a full trace.
+- At ten in the morning a wine tower shades the roof of Lalique's hall. The plate was taken with the sun on the glass.
 - Porches, arches and the undersides of leaves still take too much soft light (`/mnt/project-files/light/outdoor/findings.md`).
 - A photograph taken at another hour gets the bounce of the walk, scaled. Its shaded walls are then half a stop too dark.

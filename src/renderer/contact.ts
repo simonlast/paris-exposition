@@ -383,7 +383,6 @@ export function contactPass() {
         opened: { value: eyes[1].texture as T.Texture },
         lapse: uniforms.lapse,
         reach: { value: 1 },
-        gain: uniforms.gain,
         meter: uniforms.meter,
         walk: uniforms.walk,
       },
@@ -392,20 +391,22 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,gain,walk,reach;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,walk,reach;
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
     vec2 sum=vec2(0.);
     for(int i=0;i<48;i++){
      vec2 u=(vec2(i%8,i/8)+.5)/vec2(8.,6.);
-     float l=gain*dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722));
+     float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722));
      vec2 q=(u-vec2(.5,.45))/vec2(.42,.38);
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.002,.8)),1.)*w;
     }
-    // The eye makes up for about half of what the light lacks, so shade outdoors
-    // stays shade, and a dark room is darker than the street but can be read.
-    float wanted=min(clamp(pow(.2/exp(sum.x/sum.y),.55),1.,12.)*reach,14.);
+    // Outdoors the exposure is fixed, so that shade stays shade. Below that the eye
+    // makes up for a good half of what the light lacks. A dark room is darker than
+    // the street but can be read: the Polish hall, at 6, matches its plate A45684S.
+    // A photographer could wait longer than the eye does. The ev of a plate comes on top.
+    float wanted=min(clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.)*reach,14.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
@@ -423,7 +424,11 @@ export function contactPass() {
   // Only the iris takes time. A jump to another place starts it afresh.
   // White rooms where the eye opens further than elsewhere, as their plates do.
   // The living room of L'Esprit Nouveau has near white walls in L2(13)42.
-  const white = [{ at: [-162.9, -205.8], size: [6.6, 12.4], reach: 2.4 }]
+  // Lalique's hall is cream from floor to ceiling in A46182S.
+  const white = [
+    { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 2.4 },
+    { at: [23.16, 467.31], size: [10, 10], reach: 2.4 },
+  ]
   function reach({ x, y, z }: T.Vector3) {
     const room = white.find(
       ({ at, size }) => y < 9 && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2,

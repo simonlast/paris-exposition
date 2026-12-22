@@ -150,7 +150,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47122S',
-    ev: 1.3,
+    ev: 1.2,
     name: 'Cour des Métiers · Gilt reliefs',
     stop: 5,
     ref: '1',
