@@ -116,6 +116,8 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
         map.colorSpace = T.SRGBColorSpace
         map.anisotropy = 8
         painted.value = map
+        // A still view is drawn once, so ask for another frame.
+        window.dispatchEvent(new Event('picture'))
       })
     }
     const now = performance.now(),

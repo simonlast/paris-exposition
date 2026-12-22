@@ -438,7 +438,17 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
 | From 4 m: pool | fail |  | White splinters where floor surfaces cut through each other. |
 | From 5 m: kiosk and flowers | fail |  | A thin line of sticks, and no kiosk. |
 
-**Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
+**c8b216f1, second critic, on the branch: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 3
+
+1. The bronze child on each arch is a bald, beaked mannequin in profile. The photograph has a child with bobbed hair and a pleated skirt, chest to us, one arm propping and one reaching along the base.
+2. The white domed kiosk at the right is missing.
+3. The urns have a ring of teeth, a beaded ring, fat scrolls and a lumpy skin. The photograph has plain drums with thin upright scrolls and fine joints.
+4. Trees at the right are low, bright and alike; the photograph has tall dark crowns. Roses are sparse, the photograph has massed pink and white bloom.
+5. The landing before the arch is one blank disc without joints or wear.
+
+**Next:** Remake the child on the arch, then the domed kiosk at the right.
 
 ## A45415
 
