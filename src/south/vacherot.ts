@@ -1408,7 +1408,7 @@ function garden() {
       if (!house) pergola()
       if (k === 1) grow('spruce', [{ x: -5.4, y: -0.05, z: 7.7, size: 0.42, height: 0.75, turn: 2.2 }])
       for (const s of both) {
-        pot(s * 1.765, court.plinth.top, 5.96)
+        pot(s * 1.765, court.plinth.top, 5.96, k)
         // A45489 shows no clipped hedge along the gallery walk. Dark loose shrubs
         // stand there, and one feathery conifer taller than the pergola.
         if (k !== 1) hedge(s * 5.35, half + 0.34, 6.8, 0.6, 1.08)
