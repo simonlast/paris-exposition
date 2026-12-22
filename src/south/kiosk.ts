@@ -228,7 +228,7 @@ function garland() {
     from[2] + (to[2] - from[2]) * t,
   ]
   for (let i = 0; i < 40; i++) parts.push(bar(at(i / 40), at((i + 1) / 40), 0.012, 0x6d6248))
-  const tones = [0x8b7b52, 0x776844, 0x998c69, 0x6b6040, 0x646540, 0x857049]
+  const tones = [0x5f594c, 0x524c40, 0x6b6557, 0x4a453a, 0x4a4b3e, 0x5c5345]
   const strands = 190
   for (let i = 0; i < strands; i++) {
     const p = at((i + 0.2 + 0.6 * roll()) / strands),
@@ -251,7 +251,7 @@ function garland() {
             p[2] + Math.sin(a) * w + 0.02 * Math.sin(v * 6 + i),
           ]
         },
-        (_x, y) => mix(tone, 0xb5a77e, Math.max(0, 0.35 * Math.sin(y * 50 + i))),
+        (_x, y) => mix(tone, 0x7d7768, Math.max(0, 0.35 * Math.sin(y * 50 + i))),
         back,
       )
     parts.push(strip(false), strip(true))
