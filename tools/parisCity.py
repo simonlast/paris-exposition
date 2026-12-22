@@ -7,15 +7,16 @@ Later buildings keep their plot and are lowered to the common cornice, since
 something of ordinary height stood there. Vertical photograph A-145_0002
 (IGN, 24 May 1925) confirms the outlines to about a metre.
 
-  pip install numpy shapely pillow
+  pip install numpy scipy shapely pillow
   python3 tools/parisCity.py .test/bdtopo
 
 The folder caches the download. Writes public/city/houses.bin (houses and
-trees, little endian, deflated) and public/city/ground.webp.
+trees, little endian, deflated), public/city/ground.webp and kerbs.webp.
 """
 import json, math, subprocess, sys, time, urllib.parse, zlib
 from pathlib import Path
 import numpy as np
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 from PIL import Image, ImageDraw, ImageFilter
 from shapely import make_valid, set_precision, transform, STRtree
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shape
@@ -325,7 +326,7 @@ def main():
 
 def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     """Red: light left by houses and trees. Green: turf and gardens.
-    Blue: distance to the nearest front, up to 20 m, for footways."""
+    Kerbs go in a picture of their own, as metres from the kerb line."""
     w, d = int((X1 - X0) / CELL), int((Z1 - Z0) / CELL)
     k = 2
     at = lambda p: [((x - X0) / CELL * k, (z - Z0) / CELL * k) for x, z in p]
@@ -362,29 +363,30 @@ def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     sun = 1 - np.asarray(light, 'f4') / 255
     red = 255 * (0.12 + 0.88 * sun) * (1 - 0.55 * np.clip(near * 1.4, 0, 1))
     turf = np.asarray(raster(green).resize((w, d), Image.BOX).filter(ImageFilter.GaussianBlur(1.2)))
-    # Chamfer distance to a front.
-    dist = np.where(np.asarray(built) > 100, 0, 99).astype('f4')
-    for _ in range(int(20 / CELL) + 1):
-        for ax in (0, 1):
-            for s in (1, -1):
-                dist = np.minimum(dist, np.roll(dist, s, ax) + CELL)
-        for s in (1, -1):
-            for t in (1, -1):
-                dist = np.minimum(dist, np.roll(np.roll(dist, s, 0), t, 1) + 1.414 * CELL)
-    blue = np.clip(dist / 20 * 255, 0, 255)
-    # In open ground the carriageways take over from the distance to a front.
+    # Carriageways: four metres off a front, or as surveyed in open ground.
+    fine = lambda polys: np.asarray(raster(polys)) > 127
+    front = distance_transform_edt(~fine([o[0] for o in inside])).astype('f4') * CELL / k
+    road = fine(list(parts(roads)))
+    lane = np.where(front < 10.5, (front > 4) & ((front < 9) | fine(list(parts(kerbs)))), road)
+    # Drop slivers, then measure in metres from the kerb, positive on the road.
+    lane = gaussian_filter(lane.astype('f4'), 1.6) > 0.5
+    outside, within = distance_transform_edt(~lane), distance_transform_edt(lane)
+    edge = gaussian_filter(((within - outside) * CELL / k).astype('f4'), 1.2)
+    edge = edge.reshape(d, k, w, k).mean(axis=(1, 3))
+    im = Image.fromarray(np.rint((edge + KERB) / (2 * KERB) * 255).clip(0, 255).astype('u1'))
+    path = ROOT / 'public/city/kerbs.webp'
+    im.save(path, quality=92, method=6)
+    print(path.name, im.size, path.stat().st_size)
     mask = lambda g: np.asarray(raster(list(parts(g))).resize((w, d), Image.BOX), 'f4') / 255
-    road, kerb = mask(roads), mask(kerbs)
-    loose = np.clip((dist - 9) / 3, 0, 1)
-    ground = 255 * (1 - kerb) + kerb * (0.08 * 255 * (1 - road) + 0.5 * 255 * road)
-    blue = blue * (1 - loose) + ground * loose
-    turf = np.maximum(turf * (1 - kerb), 255 * mask(unary_union(lawns)))
-    im = Image.fromarray(np.dstack((red, turf, blue)).clip(0, 255).astype('u1'))
+    turf = np.maximum(turf * (1 - mask(kerbs)), 255 * mask(unary_union(lawns)))
+    im = Image.fromarray(np.dstack((red, turf, red)).clip(0, 255).astype('u1'))
     path = ROOT / 'public/city/ground.webp'
     im.save(path, quality=82, method=6)
     print(path.name, im.size, path.stat().st_size)
 
 
+# Metres on either side of a kerb that the picture can tell apart.
+KERB = 6
 # Shadow of a one metre post under the walking sun of src/parisLight.ts.
 SUN = (2.6014, 0.3725)
 if __name__ == '__main__':
