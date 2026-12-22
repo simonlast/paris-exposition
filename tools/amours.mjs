@@ -1,5 +1,5 @@
-// Unfold the whole outboard wall, plus just the opposite landing end.
-// Keeping real neighbours in these strips makes the outer fans end cleanly.
+// Unfold both walls, the quay side above the river side, since the flower box is
+// open at the gangways on one side only.
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
@@ -14,6 +14,9 @@ group(-berth(boat).x, -waterLevel, -berth(boat).z, 0, () => quayBoat(boat))
 flush(scene, null)
 const support = new T.Box3().setFromObject(scene.children.find((o) => o.geometry.name === 'Amours arch'))
 support.min.x = amoursMap.start
+support.max.x = amoursMap.start + amoursMap.width
+support.min.y = amoursMap.foot
+support.max.y = amoursMap.foot + amoursMap.height
 const reach = 0.53
 const region = support.clone().expandByScalar(reach)
 region.min.z = support.max.z
@@ -28,16 +31,16 @@ for (const mesh of scene.children) {
     for (const a in g.attributes) if (a !== 'position') g.deleteAttribute(a)
     g.applyMatrix4(m)
     if (m.elements[14] < 0) g.scale(1, 1, -1)
-    else g.translate(-amoursMap.shift, 0, 0)
+    else g.translate(0, amoursMap.rise, 0)
     g.computeBoundingBox()
     if (region.intersectsBox(g.boundingBox)) parts.push(g)
   }
 }
-if (parts.length !== 13) throw Error('Expected ten full-side fans, one terminal fan and two troughs')
+if (parts.length !== 22) throw Error('Expected ten fans and a trough on each side')
 planarSky({
   file: 'src/amours-sky.png',
-  width: 3584,
-  height: 202,
+  width: 3520,
+  height: 458,
   samples: 48,
   reach,
   support,

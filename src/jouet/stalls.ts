@@ -1,4 +1,5 @@
-import { letters, type Form } from '../cours/form.ts'
+import { raised, type Form } from '../cours/form.ts'
+import { shopNames } from '../signs/jouet.ts'
 import { ends, great, stalls, type Stall } from './plan.ts'
 import { both, doll, paint } from './parts.ts'
 
@@ -9,11 +10,11 @@ const sill = 0.68,
   verge = 0.24,
   slope = 1.5,
   half = 1.42
-// Names that can be read on the plates. The others stay blank.
+// Names that can be read on the plates, drawn in src/signs/jouet.ts. The others stay blank.
 const names: Record<number, string> = {
-  5: 'MME CONSUELO FOULD - MME DEVERIN',
+  5: 'DEVERIN',
   4: 'LOUXEL',
-  7: 'MARGA VASQUEZ',
+  7: 'VASQUEZ',
   6: 'FEDERATION',
 }
 
@@ -287,9 +288,8 @@ function stall(f: Form, s: Stall, i: number) {
     f.use('metal', paint.navy)
     for (const e of both) f.box(e * 0.45, 0.11, 0, 0.008, 0.06, 0.008)
     if (names[i]) {
-      const t = names[i]
-      f.use('plaster', 0xa34a33)
-      letters(f, t, 0, 0.026, 0.012, Math.min(1.0, t.length * 0.055), 0.068, 0.0085, 0.003)
+      f.use('plaster', 0xb65c3c)
+      raised(f, shopNames[names[i]](), 0.011, 0.0135)
     }
   })
   // Two slopes of felt over blue boards, edged with a blue verge.
