@@ -15,6 +15,7 @@
 - The rows between Sweden and Czechoslovakia are 14 m tall, not 17 to 20, and the river row is narrow (A45677). The Polish lantern stands clear of them again.
 - Provence, Franche-Comté and Berry, built or moved while this was under way, moved with their row: 10 m south, and by up to 1.5 m more until their walls covered the plan. The benches behind Franche-Comté fall on the drawn ones.
 - The boards now run up to the wall of the Grand Palais.
+- The code that skips what walls hide measured shapes whose points had already been freed. It now leaves those out.
 
 ## Did not work
 
