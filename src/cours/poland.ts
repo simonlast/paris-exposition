@@ -296,14 +296,17 @@ export function hallPaintings() {
 // The ceiling height follows from the painted walls, which keep their own
 // proportions. See hallPaintings().
 const wall = 4.86,
-  beam = 4.9
-// The pillars stand 3.7 m from the middle and the beams on them reach a little
+  beam = 4.76
+// The panelling is 1.18 m high: both photographs show the floor 14 cm closer to
+// the paintings than the first measurement had it.
+const rail = 1.18
+// The pillars stand 3.65 m from the middle and the beams on them reach a little
 // inside the lantern's kerb. A73293 and A45684S agree on this within 0.16 m.
-const ring = 3.72
+const ring = 3.65
 // Black oak, raised from the Vistula after centuries under water. The section's
 // own catalogue names it for the eight columns.
 const bog = 0x191a1c,
-  limed = 0xb7a27c
+  limed = 0xa8926c
 function hall(f: Form) {
   const tan = Math.tan(Math.PI / 8)
   for (let k = 0; k < 8; k++) {
@@ -320,7 +323,7 @@ function hall(f: Form) {
       plank(f, [-long, long], [beam + 0.2, beam + 0.34], [ring - 0.49, ring - 0.15], { round: 0.005 })
       // Close the ledge between the beam and the kerb above it.
       f.use('oak', bog)
-      f.box(0, beam + 0.3, (ring + kerb) / 2 - 0.1, 2 * kerb * tan, 0.03, kerb - ring + 0.12)
+      f.box(0, beam + 0.3, (ring + kerb) / 2 - 0.1, 2 * kerb * tan, 0.17, kerb - ring + 0.12)
       f.use('plaster', 0xa5a199)
       f.quad(
         [-inner, beam + 0.12, ring - 0.2],
@@ -334,14 +337,14 @@ function hall(f: Form) {
       const back = wall + 0.1
       if (open) {
         for (const s of [-1, 1])
-          f.box((s * (outer + 1.2)) / 2, floor - lap, back, outer - 1.2, beam + 0.2 - floor + lap, 0.16)
-        f.box(0, 3.3, back, 2.4 + lap, beam + 0.2 - 3.3, 0.16)
-      } else f.box(0, floor - lap, back, 2 * outer, beam + 0.2 - floor + lap, 0.16)
+          f.box((s * (outer + 1.2)) / 2, floor - lap, back, outer - 1.2, beam + 0.34 - floor + lap, 0.16)
+        f.box(0, 3.3, back, 2.4 + lap, beam + 0.34 - 3.3, 0.16)
+      } else f.box(0, floor - lap, back, 2 * outer, beam + 0.34 - floor + lap, 0.16)
       const side = open ? half - 1.2 : 2 * half
       for (const x of open ? [half - side / 2, side / 2 - half] : [0]) {
         dado(f, x, side)
         f.use('plaster', 0x4c352c)
-        f.box(x, floor + 1.32, wall, side, beam + 0.12 - floor - 1.32, 0.04)
+        f.box(x, floor + rail, wall, side, beam + 0.12 - floor - rail, 0.04)
       }
       // The walls across from each other in the middle hold a table, not a bench.
       if (!open) f.at(0, floor, wall - 0.03, 180, () => (k % 4 === 2 ? table(f) : bench(f)))
@@ -432,7 +435,7 @@ function hall(f: Form) {
           bow: 0,
         },
       )
-    plank(f, [-0.9602, 0.9602], [3.07, 3.32], [wall - 0.068, wall + 0.05], { round: 0.004, bow: 0 })
+    plank(f, [-0.9602, 0.9602], [2.93, 3.32], [wall - 0.068, wall + 0.05], { round: 0.004, bow: 0 })
   })
   for (const s of [-1, 1])
     f.at(s * 0.95, floor + 0.03, poland.tower + wall - 0.1, s > 0 ? ajar - 180 : -ajar, () => leaf(f))
@@ -441,8 +444,8 @@ const ajar = 97
 // One leaf from its hinge along x. Two lights with slanting bars rising from
 // the middle, twice, then two rows of plain panels.
 function leaf(f: Form) {
-  const [w, h, d] = [0.9, 2.68, 0.024]
-  const rows = [0.17, 0.72, 1.32, 1.93, h - 0.17]
+  const [w, h, d] = [0.9, 2.54, 0.024]
+  const rows = [0.17, 0.71, 1.27, 1.8, h - 0.16]
   const board = (x: number[], y: number[], grain: 'x' | 'y', z = d) => {
     f.use('oak', bog, f.vary(0.12))
     plank(f, [x[0], x[1]], [y[0], y[1]], [-z, z], { grain, round: 0.003 })
@@ -470,7 +473,7 @@ function leaf(f: Form) {
   f.quad([0.105, rows[2], 0], [w - 0.105, rows[2], 0], [w - 0.105, rows[4], 0], [0.105, rows[4], 0])
   // A turned nickel knob on either side.
   f.use('metal', 0x96928a)
-  for (const s of [-1, 1]) knob(f, w - 0.055, 1.14, s * d, s)
+  for (const s of [-1, 1]) knob(f, w - 0.055, 1.01, s * d, s)
 }
 // Rings of a turned knob, standing out along z.
 function knob(f: Form, x: number, y: number, z: number, s: number) {
@@ -503,20 +506,28 @@ function dado(f: Form, x: number, side: number) {
   for (let i = 0; i < n; i++) {
     const at = (j: number) => l + (side * j) / n
     f.use('oak', bog, f.vary(0.16))
-    plank(f, [at(i) - seam, at(i + 1) + seam], [floor + 0.15, floor + 1.2], [wall - 0.03, wall], {
-      grain: 'y',
-      round: 0.002,
-      bow: 0,
-    })
+    plank(
+      f,
+      [at(i) - seam, at(i + 1) + seam],
+      [floor + 0.15, floor + rail - 0.12],
+      [wall - 0.03, wall],
+      {
+        grain: 'y',
+        round: 0.002,
+        bow: 0,
+      },
+    )
   }
   f.use('oak', bog, 0.5)
   // Close the hairs between the boards. Daylight would shine through.
-  f.box(x, floor, wall + 0.012, side, 1.3, 0.03)
+  f.box(x, floor, wall + 0.012, side, rail - 0.02, 0.03)
   f.use('oak', bog)
   f.worn(0.4, () => plank(f, [l, r], [floor, floor + 0.2], [wall - 0.055, wall], { round: 0.004 }))
-  plank(f, [l, r], [floor + 1.17, floor + 1.3], [wall - 0.055, wall], { round: 0.003 })
+  plank(f, [l, r], [floor + rail - 0.15, floor + rail - 0.02], [wall - 0.055, wall], { round: 0.003 })
   f.worn(0.65, () =>
-    plank(f, [l, r], [floor + 1.3, floor + 1.325], [wall - 0.085, wall], { round: 0.006 }),
+    plank(f, [l, r], [floor + rail - 0.02, floor + rail + 0.005], [wall - 0.085, wall], {
+      round: 0.006,
+    }),
   )
 }
 // Eight-sided shaft. A73293, A45684S and A45685S show every face cut into a row
@@ -525,9 +536,10 @@ function dado(f: Form, x: number, side: number) {
 function column(f: Form, y0: number, y1: number) {
   const R = 0.168,
     half = R * Math.sin(Math.PI / 8),
-    apothem = R * Math.cos(Math.PI / 8)
+    apothem = R * Math.cos(Math.PI / 8),
+    tan8 = Math.tan(Math.PI / 8)
   const foot = y0 + 0.31,
-    neck = y1 - 0.2,
+    neck = y1 - 0.25,
     tall = (neck - foot) / 12
   // One trunk, whittled by hand, so no crest is quite level.
   const level = Array.from(
@@ -551,29 +563,62 @@ function column(f: Form, y0: number, y1: number) {
         f.quad(spot(-w, low, 0), spot(w, low, 0), spot(w, high, 0), spot(-w, high, 0))
       f.worn(0.2, () => plain(y0, y0 + 0.05))
       f.worn(0.4, () => plain(y0 + 0.05, foot))
-      plain(neck, neck + 0.035)
-      const wide = 0.017,
-        w = half + wide * Math.tan(Math.PI / 8),
-        collar = face(i, wide)
-      plain(neck + 0.082, y1, w, collar)
-      f.quad(
-        at(-half, neck + 0.074, 0),
-        at(half, neck + 0.074, 0),
-        collar(w, neck + 0.082, 0),
-        collar(-w, neck + 0.082, 0),
-      )
-      f.worn(0.15, () => plain(neck + 0.035, neck + 0.074))
+      // The head, from the far column of A73293: a plain band, a skirt of rings
+      // that flares over it, a slimmer block, and a row of points under the beam.
+      plain(neck, neck + 0.045)
+      const course = (y: number, out: number): [XYZ, XYZ] => {
+        const w = half + out * tan8,
+          spot = face(i, out)
+        return [spot(-w, y, 0), spot(w, y, 0)]
+      }
+      const steps: [number, number][] = [
+        [0.045, 0],
+        [0.047, -0.008],
+        [0.112, -0.016],
+        [0.114, -0.007],
+        [0.124, -0.007],
+        [0.126, -0.014],
+        [0.214, -0.014],
+        [0.216, -0.034],
+        [y1 - neck, -0.034],
+      ]
+      steps.slice(1).forEach(([y, out], k) => {
+        const [y0, before] = steps[k]
+        const [a, b] = course(neck + y0, before),
+          [d, c] = course(neck + y, out)
+        f.worn(k === 1 || k > 5 ? 0.05 : 0.5, () => f.quad(a, b, c, d))
+      })
+      const top = face(i, -0.014),
+        w = half - 0.014 * tan8
+      for (let n = 0; n < 3; n++) {
+        const [l, r] = [w * ((2 * n) / 3 - 1), w * ((2 * n + 2) / 3 - 1)],
+          m = (l + r) / 2
+        const [a, b, c, d] = [
+          top(l, neck + 0.214, 0),
+          top(r, neck + 0.214, 0),
+          top(m, y1 - 0.003, 0.004),
+          top(m, neck + 0.214, 0.019),
+        ]
+        f.tri(a, b, c)
+        f.tri(b, d, c)
+        f.tri(d, a, c)
+      }
     }
   })
   // Carved rings with a bar between them, left paler than the shaft.
   f.use('oak', 0x77766f)
   f.board([0, 1, 0], () => {
     for (let i = 0; i < 8; i++) {
-      const at = face(i, 0)
+      const [low, high] = [face(i, 0.006), face(i, -0.012)]
+      const at = (u: number, v: number, w: number): XYZ => {
+        const t = (v - neck - 0.045) / 0.07,
+          [a, b] = [low(u, v, w), high(u, v, w)]
+        return [a[0] + (b[0] - a[0]) * t, v, a[2] + (b[2] - a[2]) * t]
+      }
       for (let b = 0; b < 2; b++) {
         const u = half * (b - 0.5)
-        ringlet(f, at, u, neck + 0.055, 0.019, 0.022)
-        bead(f, at, u + half / 2, neck + 0.055, 0.0042, 0.021)
+        ringlet(f, at, u, neck + 0.078, 0.02, 0.029)
+        bead(f, at, u + half / 2, neck + 0.08, 0.0044, 0.027)
       }
     }
   })
@@ -652,9 +697,9 @@ function bead(
 // not known, and neither is the width of a block. The rest is repeated by
 // symmetry, and the shapes along the axis are partly inferred.
 function hallFloor(f: Form) {
-  const y = floor + 0.02,
-    scale = 1.09
-  const g = (k: number) => 1.24 + 0.392 * k
+  // Read off both photographs, laid flat with the floor at its right height.
+  const y = floor + 0.02
+  const g = (k: number) => 1.623 + 0.427 * k
   // The benches keep daylight off the boards beneath them, and nobody sweeps
   // there either.
   const hidden = (x: number, z: number) => {
@@ -667,13 +712,17 @@ function hallFloor(f: Form) {
         front = T.MathUtils.smoothstep(0.72 - out, 0, 0.34)
       if (out > -0.1) dark = Math.max(dark, ends * front)
     }
-    return 0.5 * (1 - dark)
+    // A season of visitors has scuffed the polish in patches.
+    const scuff =
+      Math.sin(2.1 * x + 1.3 * Math.sin(1.7 * z)) * Math.sin(1.9 * z + 1.1 * Math.sin(2.3 * x)) +
+      0.6 * Math.sin(5.3 * x + 2 * z) * Math.sin(4.7 * z - 1.6 * x)
+    return (0.5 - 0.13 * T.MathUtils.smoothstep(scuff, -0.2, 0.9)) * (1 - dark)
   }
   type Field = { at: [number, number][]; lay: Laying }
   const strips = (colour: number, turn: number): Laying => ({ colour, turn, width: 0.068, length: 0.74 })
-  const pale = 0x9d937d,
-    mid = 0x6b5e4b,
-    brown = 0x594d40,
+  const pale = 0x807869,
+    mid = 0x5e564a,
+    brown = 0x4d463d,
     dark = 0x24272b
   const chequer: Laying = { colour: brown, turn: 45, width: 0.135, length: 0.135, chequer: true }
   // One eighth of the floor, from the x axis to the diagonal.
@@ -737,9 +786,9 @@ function hallFloor(f: Form) {
     },
     {
       at: [
-        [1.32, 0.62],
-        [2.34, 0.69],
-        [2.8, 1.22],
+        [1.72, 1.1],
+        [2.6, 1.05],
+        [3.15, 1.42],
         [g(2), g(0)],
       ],
       lay: strips(dark, 24),
@@ -747,74 +796,53 @@ function hallFloor(f: Form) {
     {
       at: [
         [g(2), g(0)],
-        [1.32, 0.62],
-        [1.12, 0.86],
+        [1.72, 1.1],
+        [1.45, 1.17],
       ],
       lay: strips(pale, 27),
     },
     {
       at: [
         [g(2), g(0)],
-        [1.12, 0.86],
+        [1.45, 1.17],
         [g(0), g(0)],
       ],
       lay: strips(brown, 90),
     },
     {
       at: [
-        [2.34, 0.69],
-        [2.9, 0.42],
-        [2.8, 1.22],
+        [2.6, 1.05],
+        [3.2, 0.8],
+        [3.15, 1.42],
       ],
       lay: strips(pale, 62),
     },
     {
       at: [
-        [3.68, 1.02],
-        [3.36, 0],
-        [4.0, 0],
+        [4.0, 1.1],
+        [3.66, 0],
+        [4.36, 0],
       ],
       lay: strips(pale, 90),
     },
     {
       at: [
-        [3.25, 1.45],
-        [4.08, 1.75],
-        [3.38, 1.95],
+        [3.65, 1.6],
+        [4.3, 1.75],
+        [4.4, 2.3],
+        [3.85, 2.18],
       ],
       lay: strips(dark, 18),
     },
+    // One pale band runs from column to column past the feet of each bench.
     {
       at: [
-        [3.25, 1.45],
-        [4.6, 1.42],
-        [4.08, 1.75],
-      ],
-      lay: strips(pale, 0),
-    },
-    {
-      at: [
-        [2.33, 2.36],
-        [3.31, 1.95],
-        [3.05, 2.55],
+        [2.72, 2.72],
+        [3.85, 2.18],
+        [4.4, 2.3],
+        [3.44, 3.44],
       ],
       lay: strips(pale, 157),
-    },
-    {
-      at: [
-        [2.33, 2.36],
-        [3.05, 2.55],
-        [2.9, 2.9],
-      ],
-      lay: strips(mid, 45),
-    },
-    {
-      at: [
-        [3.31, 1.95],
-        [4.4, 1.75],
-        [3.05, 2.55],
-      ],
-      lay: strips(mid, 140),
     },
   ]
   const edge = Array.from({ length: 8 }, (_, i): [number, number] => {
@@ -830,10 +858,7 @@ function hallFloor(f: Form) {
   const field = common(wedge, edge)!
   const grown = shapes.map((s) => ({
     lay: s.lay,
-    piece: common(
-      field,
-      s.at.map(([x, z]): [number, number] => [x * scale, z * scale]),
-    ),
+    piece: common(field, s.at),
   }))
   const rest = grown.reduce(
     (left, { piece }) => (piece ? without(left, [...piece]) : left),
@@ -881,7 +906,7 @@ function runner(f: Form, y: number) {
       x = half * ((2 * i) / nx - 1) + wander(z)
     return [x, lift(x, z), z]
   }
-  f.use('drugget', 0x6d6a66)
+  f.use('drugget', 0x56534f)
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
       const [a, b, c, d] = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]
@@ -1114,7 +1139,7 @@ function table(f: Form) {
 // Daab in Warsaw. Measured on A73293 and A45684S against the painted wall:
 // 2.4 m long, four faceted posts 72 cm apart, and an arch behind every post.
 function bench(f: Form) {
-  const seat = 0.455,
+  const seat = 0.4,
     posts = [-1.08, -0.36, 0.36, 1.08]
   const oak = () => f.use('oak', limed, f.vary(0.09))
   const long = 1.2
@@ -1143,7 +1168,7 @@ function bench(f: Form) {
         whittled(f, x, z, [
           [0, 0.052, 0.052, 0.03],
           [0.052, 0.08, 0.08, 0.046],
-          [seat - 0.254, 0.08, 0.08, 0.046],
+          [seat - 0.25, 0.08, 0.08, 0.046],
           [seat - 0.199, 0.054, 0.054, 0.031],
         ]),
       )
@@ -1152,14 +1177,14 @@ function bench(f: Form) {
   for (const x of posts) {
     oak()
     const rings: Ring[] = []
-    const step = 0.082
+    const step = 0.0735
     // The end posts stay square up to the arm that is let into them.
     const plain = Math.abs(x) > 1 ? 6 : 10
-    if (plain < 10) rings.push([seat, 0.056, 0.053, 0.004], [seat + 0.3, 0.056, 0.053, 0.004])
+    if (plain < 10) rings.push([seat, 0.056, 0.053, 0.004], [seat + 0.268, 0.056, 0.053, 0.004])
     for (let k = plain; k >= 0; k--) {
-      const y = seat + 0.82 - k * step + (k && k < 10 ? 0.012 * (f.random() - 0.5) : 0)
+      const y = seat + 0.735 - k * step + (k && k < 10 ? 0.012 * (f.random() - 0.5) : 0)
       const cut = 0.004 * f.random()
-      rings.push(k % 2 ? [y, 0.052 + cut, 0.049 + cut, 0.022] : [y, 0.063, 0.06, 0.004])
+      rings.push(k % 2 ? [y, 0.052 + cut, 0.049 + cut, 0.026] : [y, 0.063, 0.06, 0.004])
     }
     whittled(f, x, 0.118, rings)
   }
@@ -1168,23 +1193,27 @@ function bench(f: Form) {
     const [a, b] = [posts[k], posts[k + 1]]
     const curve = Array.from({ length: 13 }, (_, i) => {
       const t = (i / 12) * (Math.PI / 2)
-      return [0.236 * Math.sin(t), seat + 0.2 + 0.41 * Math.cos(t)]
+      return [0.236 * Math.sin(t), seat + 0.19 + 0.365 * Math.cos(t)]
     })
+    // Cut from a fork of the tree: the grain fans out from the foot on both sides.
+    const m = (a + b) / 2
     oak()
-    sawn(
-      f,
-      [
-        [a, seat + 0.7],
-        ...curve.map(([u, y]) => [a + u, y]),
-        [a + 0.236, seat],
-        [b - 0.236, seat],
-        ...curve.map(([u, y]) => [b - u, y]).reverse(),
-        [b, seat + 0.7],
-      ],
-      0.06,
-      0.042,
-      { round: 0.004 },
-    )
+    for (const s of [-1, 1]) {
+      const at = (u: number, y: number): [number, number] => [m + s * (0.36 - u), y]
+      sawn(
+        f,
+        [
+          at(0, seat + 0.63),
+          ...curve.map(([u, y]) => at(u, y)),
+          at(0.236, seat),
+          at(0.36, seat),
+          at(0.36, seat + 0.63),
+        ],
+        0.06,
+        0.042,
+        { grain: [0.2 * s, 1, 0], round: 0.0004 },
+      )
+    }
   }
   for (const s of [-1, 1]) {
     const x = s * 1.115
@@ -1192,12 +1221,12 @@ function bench(f: Form) {
     whittled(f, x, 0.52, [
       [seat, 0.036, 0.036, 0.012],
       [seat + 0.06, 0.044, 0.044, 0.02],
-      [seat + 0.16, 0.05, 0.05, 0.024],
-      [seat + 0.265, 0.033, 0.033, 0.01],
+      [seat + 0.14, 0.05, 0.05, 0.024],
+      [seat + 0.235, 0.033, 0.033, 0.01],
     ])
     oak()
     f.worn(0.95, () =>
-      plank(f, [x - 0.058, x + 0.058], [seat + 0.265, seat + 0.297], [0.105, 0.605], {
+      plank(f, [x - 0.058, x + 0.058], [seat + 0.235, seat + 0.267], [0.105, 0.605], {
         grain: 'z',
         round: 0.006,
       }),
