@@ -9,7 +9,7 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 - The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
-- The figures of the Belgian frieze are statues in the round, redrawn from plate 85 and set by their outlines on it. See [the method](../../research/atlas/belgium.md).
+- The Belgian front frieze is cut from plate 85. See [the method](../../research/atlas/belgium.md).
 - The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
 - The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
@@ -31,3 +31,4 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Polish hall: the photographs suggest that the floor lies about 0.17 m higher under the paintings, and the pillars stand at 3.6 to 3.8 m from the middle, not 3.96. A45684S also shows a painted garland beside the doors, a glazed door leaf and, in A73293, a pale console table.
 - Belgium: the procession along the west side, and the statue that stood at the entrance.
 - The figures at Poland, Sweden and the gate are stand-ins.
+- The Concorde gate: the dishes on the piers sit too high, the kerb is straight in A47212S, and a tall mast with a side arm is missing on the right.

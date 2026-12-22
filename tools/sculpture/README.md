@@ -70,16 +70,7 @@ flat paper. Average the copies first, then cut the shadows out with a clean
 edge. `bridge_casts.py` does this for the two casts of the bridge shops.
 
 A frieze with figures in very high relief (arms free of the wall) wants the
-statue route for each figure. The Belgian frieze was made that way:
-
-- Redraw each figure alone from its piece of the plate, in the sculptor's own
-  manner. Name that manner from a work of theirs that survives.
-- `outline.py` cuts it from the dark ground in two seconds.
-- `trellis.py --res 512` is enough at a distance of 10 m or more.
-- `frieze.py` skins it, and stands it where its outline lies on the plate. Its
-  skin is calmer than the one in `pack.py`. A face looks out on the side that
-  sees more sky, neighbours vote on it, and one Poisson solve goes through all.
-  A seated figure that is open underneath closes well.
+statue route for each figure, or a relief with the free parts masked.
 
 ## Statues: about 30 minutes each, mostly unattended
 
