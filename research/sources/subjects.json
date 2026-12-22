@@ -585,5 +585,12 @@
   "z": 3,
   "documented": "The halls, white blocks and gangways are seen from the air and on the plan.",
   "guessed": "Doors, windows and mouldings."
+ },
+ "salon-collectionneur": {
+  "name": "Grand salon of the Hôtel du Collectionneur",
+  "kind": "room",
+  "place": "19",
+  "documented": "Six photographs of 1925, solved together, fix the size of the room, its dome, windows, columns and nearly every piece of furniture. Two colour plates give the grey silk and the blue carpet.",
+  "guessed": "Colours outside the two plates, the backs of pieces and the parts of the carpet and dome no photograph shows. The bronzes and busts are left out."
  }
 }

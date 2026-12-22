@@ -414,13 +414,15 @@ if __name__ == '__main__':
     inner = nx * ny * site
     marks = parts.blocks(tris, albedo, leaf)
     print('scene read', round(time.time() - start), 's', flush=True)
-    kept = None if '--full' in sys.argv or '--rooms' in sys.argv else parts.load(RAYS)
+    kept = None if '--full' in sys.argv or '--rooms' in sys.argv else parts.load(RAYS, nx * ny)
     if kept:
         groups = parts.tiles(np.concatenate([centres(i) for i in np.array_split(everything, 64)]), everything >= inner)
         count, points = parts.changed(kept[0], marks)
         points = parts.shadowed(points, sun_dir, lower[1])
         seeds = parts.around(np.floor(points / parts.TILE)) if len(points) else set()
-        print(count, 'blocks of the scene changed', flush=True)
+        # A new room is traced whole.
+        seeds |= {t for t, ids in groups.items() if kept[2][ids].any()}
+        print(count, 'blocks of the scene changed,', int(kept[2].sum()), 'probes in new rooms', flush=True)
     else:
         print('Tracing everything')
     previous, raw = None, []

@@ -54,7 +54,14 @@ const fronts: Record<string, [number, number]> = {
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
+// Rooms that do not fill their box. Outer walls of the house stand in its corners.
+const shapes: Record<string, string> = {
+  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.87,4.06),d.xz/vec2(3.87,4.06))<1.',
+  // Up to the inner face of the avenue wall, and not into the boudoir beside it.
+  'Gallery of the Collectionneur': 'd.x<7.42&&d.z<2.3&&(d.x<4.8||d.z<-.4)',
+}
 const within = (name: string) => {
+  if (shapes[name]) return shapes[name] + '&&'
   if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
   const hall = halls[name]
   if (!hall) return ''

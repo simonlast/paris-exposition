@@ -17,10 +17,40 @@ KEEP = 4
 
 
 def recipe(rays):
-    """What else decides the result: the layout, the sun and the tracing itself."""
-    text = open('src/bounceGrid.json').read() + open('tools/bounce.py').read().split('\ndef trace(')[0]
+    """What else decides the result: the site's layout, the sun and the tracing itself."""
+    grid = json.load(open('src/bounceGrid.json'))
+    del grid['rooms'], grid['bounceScale']
+    text = json.dumps(grid, sort_keys=True) + open('tools/bounce.py').read().split('\ndef fill(')[0]
     sun = json.load(open('.test/bounce/scene.json'))['sun']
     return hashlib.sha256((text + str(rays) + str(sun)).encode()).hexdigest()
+
+
+def layout():
+    """The rooms in order, each with the slices it fills and what places its probes."""
+    out = []
+    for r in json.load(open('src/bounceGrid.json'))['rooms']:
+        out.append([r['slices'], json.dumps([r['at'], r['turn'], r['size'], r['slices']])])
+    return out
+
+
+def fitted(raw, was, now, layer):
+    """Kept probes in the order of the rooms as they are now, and which are missing."""
+    site = len(raw) - layer * sum(n for n, _ in was)
+    at, places = site, {}
+    for n, key in was:
+        places[key] = at
+        at += n * layer
+    out = np.zeros((site + layer * sum(n for n, _ in now), raw.shape[1]), 'f4')
+    fresh = np.zeros(len(out), bool)
+    out[:site] = raw[:site]
+    at = site
+    for n, key in now:
+        if key in places:
+            out[at : at + n * layer] = raw[places[key] : places[key] + n * layer]
+        else:
+            fresh[at : at + n * layer] = True
+        at += n * layer
+    return out, fresh
 
 
 def pack(k):
@@ -115,15 +145,18 @@ def folder(path='src/bounce.bin'):
     return os.path.join(STORE, hashlib.sha256(open(path, 'rb').read()).hexdigest()[:16])
 
 
-def load(rays):
-    """The kept bake that src/bounce.bin came from, if it was made the same way."""
+def load(rays, layer):
+    """The kept bake that src/bounce.bin came from, if it was made the same way.
+    The last part says which probes belong to rooms it did not have."""
     at = folder()
     try:
         if open(at + '/recipe').read() != recipe(rays):
             return None
         with np.load(at + '/blocks.npz') as f:
             old = {k: f[k] for k in f}
-        return old, [np.load('%s/raw%d.npy' % (at, k)).astype('f4') for k in range(2)]
+        was = json.load(open(at + '/rooms.json'))
+        both = [fitted(np.load('%s/raw%d.npy' % (at, k)), was, layout(), layer) for k in range(2)]
+        return old, [raw for raw, _ in both], both[0][1]
     except OSError:
         return None
 
@@ -135,6 +168,7 @@ def save(rays, marks, raw):
     np.savez(part + '/blocks.npz', **marks)
     for k, r in enumerate(raw):
         np.save('%s/raw%d.npy' % (part, k), r.astype('f2'))
+    json.dump(layout(), open(part + '/rooms.json', 'w'))
     open(part + '/recipe', 'w').write(recipe(rays))
     shutil.rmtree(at, ignore_errors=True)
     os.rename(part, at)

@@ -145,6 +145,11 @@ function skylight() {
     ...[-1, -0.33, 0.33, 1].map((k) => slab(0, 0.01, (k * w) / 2, w, 0.05, 0.05, 0x8e918c)),
   )
 }
+function frosted() {
+  const g = slab(0, 0, 0, 7.3, 0.03, 7.3, 0xa4aaa4)
+  g.name = 'lit frosted'
+  return g
+}
 function pavilionLalique() {
   const L = lalique,
     W = L.wing,
@@ -168,6 +173,8 @@ function pavilionLalique() {
     box(0, 0, mid, span - 0.1, floor - 0.004, W.depth - 0.1, grey)
     box(0, 0, -depth - D.depth / 2, 2 * D.half + 0.3, floor - 0.004, D.depth + 0.3, grey)
   })
+  // Behind the plaster of the hall, whose back wall stands a hand nearer the dining room.
+  const rear = 0.28
   // The hall. Its entrance wall stands round the glazed front.
   for (const s of both) {
     const w = half - door.half
@@ -177,9 +184,9 @@ function pavilionLalique() {
     wall(x, (a - deep) / 2, t, -deep - a, L.top)
     wall(x, (b - depth) / 2, t, b + depth, L.top)
     wall(x, mid, t, 2 * I.opening.side, L.top, head)
-    wall((s * (half + I.opening.back)) / 2, -depth + t / 2, half - I.opening.back, t, L.top)
+    wall((s * (half + I.opening.back)) / 2, -depth + rear / 2, half - I.opening.back, rear, L.top)
   }
-  wall(0, -depth + t / 2, 2 * I.opening.back, t, L.top, floor + I.opening.tall)
+  wall(0, -depth + rear / 2, 2 * I.opening.back, rear, L.top, floor + I.opening.tall)
   finish('plaster', () => {
     box(0, door.top, -deep / 2, 2 * door.half, L.top - door.top, deep, cement)
     // Roof, open over the glass ceiling. Inferred: the room was lit from above.
@@ -189,8 +196,8 @@ function pavilionLalique() {
     hoop([-half - L.lip, half + L.lip, -depth - L.lip, L.lip], L.soffit, 0.13, L.lip + 0.2, cement),
   )
   whole('lalique-skylight', skylight, 0, 7.82, -depth / 2)
-  // Frosted panes under its bars. The sun reaches the ceiling only as daylight.
-  backedPane(0, 7.8, -depth / 2, 7.3, 0.03, 7.3, 0xb9c0ba)
+  // Frosted panes under its bars, which let the day through to the ceiling.
+  whole('lalique-frosted', frosted, 0, 7.8, -depth / 2)
   // The wings, each with a wall of three doors at its end.
   for (const s of both) {
     const [a, b] = [half - 0.02, half + W.out]
