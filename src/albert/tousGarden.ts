@@ -1,8 +1,8 @@
 import type { Form } from '../cours/form.ts'
-import { cone, ledge, mound, sapling } from '../gardens.ts'
+import { climber, cone, ledge, mound, sapling } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { chair } from '../outer/alsace.ts'
-import { chairs, floor, loggia, porch, saw, slits, tubs, upper, wall } from './tousPlan.ts'
+import { chairs, floor, loggia, porch, river, saw, slits, tubs, upper, vases, wall } from './tousPlan.ts'
 import { timber } from './tousShell.ts'
 
 // Plants of the Maison de Tous: scarlet geraniums in every box, more in the hollows of the
@@ -25,9 +25,15 @@ export function tousGarden() {
   group(20.86, 1.22, 16.78, 0, () => box(0.55))
   // Shoots hang from the boxes in the slits (A47106S).
   for (const [l, r, foot] of slits)
-    group((l + r) / 2, foot + 0.18, wall.south - 0.02, 0, () =>
-      ledge(0, 0, 0, 0.42, { depth: 0.12, rise: 0.12, drop: 0.8, bloom: 0 }),
-    )
+    group((l + r) / 2, 0, wall.south + 0.01, 0, () => climber(0, foot - 0.22, 0, r - l, 0.5, 0.45))
+  for (const [x, z, h] of vases)
+    mound(x, z, 0.13, {
+      y: river.show.sill + h - 0.05,
+      rim: river.show.sill + h,
+      rise: 0.2,
+      drop: 0.04,
+      flowers: 'pale',
+    })
   // Hollows of the front. The plants stand toward the street.
   for (const [i, k] of [
     [2, 3],
@@ -41,9 +47,9 @@ export function tousGarden() {
       mound(at(t)(0), at(t)(1), 0.21, { y: 0.15, rim: 0.2, rise: 0.36, drop: 0.08, flowers: 'salmon' })
   }
   for (const [x, z] of tubs) {
-    sapling(x, z, 1.45, 1, 0.6)
-    sapling(x + 0.09, z - 0.07, 1.25, 1.1, 0.6)
-    sapling(x - 0.1, z + 0.05, 1.15, 1.1, 0.6)
+    sapling(x, z, 1.95, 0.62, 0.6)
+    sapling(x + 0.09, z - 0.07, 1.6, 0.6, 0.6)
+    sapling(x - 0.1, z + 0.05, 1.4, 0.65, 0.6)
   }
   cone(9.3, 4.95, 0.22, 1.15, floor.tea + 0.3)
   mound(9.32, 4.42, 0.26, { y: 0.35, rim: 0.42, rise: 0.4, drop: 0.12, flowers: 'salmon' })
@@ -54,7 +60,7 @@ export function yard(f: Form) {
   for (const [x, z] of tubs) {
     const w = 0.55,
       top = 0.72
-    f.use('oak', timber, 0.95)
+    f.use('oak', timber, 0.42)
     for (const [i, k] of [
       [-1, -1],
       [1, -1],
@@ -86,7 +92,7 @@ export function yard(f: Form) {
           return [0.17 + 0.035 * Math.sin(a), 0.5 - 0.035 * Math.cos(a), w / 2 + 0.035]
         })
         f.tube(ring, 0.007, 6)
-        f.use('oak', timber, 0.95)
+        f.use('oak', timber, 0.42)
       })
     f.use('mud', 0x43341f)
     f.box(x, 0.5, z, w - 0.05, 0.12, w - 0.05)

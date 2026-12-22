@@ -24,7 +24,7 @@ export function tousInside() {
 const west = wall.west + 0.2
 function floors(f: Form) {
   const { back, lobby, loggia } = rooms
-  f.use('stone', 0xb7a284)
+  f.use('stone', 0x7f6c54)
   const teaFloor: P[] = [...saw.slice(1), [west, entry.back + 0.05], [west, back], [saw[1][0], back]]
   deck(f, teaFloor, 0, floor.tea)
   deck(
@@ -52,6 +52,18 @@ function floors(f: Form) {
     floor.loggia,
   )
   f.use('plaster', inside, 0.95)
+  // Ceiling of the upper floor.
+  deck(
+    f,
+    [
+      [west, 4.8],
+      [wall.east - 0.3, 4.8],
+      [wall.east - 0.3, wall.south - 0.36],
+      [west, wall.south - 0.36],
+    ],
+    6.4,
+    6.44,
+  )
   // Upper floor, open over the stair.
   const { from, to, near } = stair
   deck(
@@ -299,28 +311,25 @@ function counter(f: Form) {
     }
 }
 
-// Pale curtains drawn to the sides, inside each window.
+// A curtain drawn to one side of every other window (A47987S).
 function curtains(f: Form) {
-  f.use('plaster', 0xcfc6b0)
-  for (const { point, valley, right, windows } of teeth) {
+  f.use('plaster', 0x9a907c)
+  for (const [i, { point, valley, right, windows }] of teeth.entries()) {
+    if (i % 2) continue
     const [a, b] = right ? [valley, point] : [point, valley]
     facing(f, a, b, (w) => {
-      for (const [l, r] of windows)
-        for (const [edge, s] of [
-          [l, 1],
-          [r, -1],
-        ]) {
-          const u = right ? w - edge : edge,
-            way = right ? -s : s
-          for (let k = 0; k < 5; k++) {
-            const p = (i: number) => u + way * (0.05 + i * 0.026),
-              q = (i: number) => -0.17 - (i % 2) * 0.03
-            const [x0, z0, x1, z1] =
-              way > 0 ? [p(k), q(k), p(k + 1), q(k + 1)] : [p(k + 1), q(k + 1), p(k), q(k)]
-            f.quad([x0, 0.75, z0], [x1, 0.75, z1], [x1, 2.12, z1], [x0, 2.12, z0])
-            f.quad([x1, 0.75, z1], [x0, 0.75, z0], [x0, 2.12, z0], [x1, 2.12, z1])
-          }
+      for (const [l] of windows) {
+        const u = right ? w - l : l,
+          way = right ? -1 : 1
+        for (let k = 0; k < 5; k++) {
+          const p = (i: number) => u + way * (0.05 + i * 0.026),
+            q = (i: number) => -0.17 - (i % 2) * 0.03
+          const [x0, z0, x1, z1] =
+            way > 0 ? [p(k), q(k), p(k + 1), q(k + 1)] : [p(k + 1), q(k + 1), p(k), q(k)]
+          f.quad([x0, 0.75, z0], [x1, 0.75, z1], [x1, 2.12, z1], [x0, 2.12, z0])
+          f.quad([x1, 0.75, z1], [x0, 0.75, z0], [x0, 2.12, z0], [x1, 2.12, z1])
         }
+      }
     })
   }
 }

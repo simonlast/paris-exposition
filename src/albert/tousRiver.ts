@@ -3,7 +3,7 @@ import { river, slits, wall } from './tousPlan.ts'
 import { cement, facing, flowerBox } from './tousShell.ts'
 
 const black = 0x2a292b
-const red = 0x74392a
+const red = 0x5f3426
 const enamel = 0xdcd8cc
 const south = wall.south
 
@@ -105,23 +105,6 @@ function leaf(
         box(w / 2, y, w - 0.18, h)
       box(w / 2, glass.bar + 0.04, 0.045, glass.top - glass.bar - 0.04, 0.02)
       box(w / 2, low + 0.1, w - 0.18, 0.17, 0.008, face * 0.5)
-      // Lozenge: from the middle of the head to the stiles and down to the middle of the foot.
-      const [l, r, middle] = [0.09, w - 0.09, (glass.foot + glass.bar - 0.04) / 2]
-      for (const [u, v] of [
-        [l, r],
-        [r, l],
-      ])
-        for (const [a, b] of [
-          [
-            [w / 2 + (v - w / 2) * 0.12, glass.bar - 0.05],
-            [u, middle],
-          ],
-          [
-            [u, middle],
-            [w / 2 + (v - w / 2) * 0.12, glass.foot + 0.01],
-          ],
-        ])
-          f.bar([at(a[0]), a[1], face * 0.8], [at(b[0]), b[1], face * 0.8], 0.036, 0.016)
       if (!handle) continue
       // A long plate of white enamel with pointed ends, and a round grip on two arms.
       const s = Math.sign(face),
@@ -150,6 +133,17 @@ function leaf(
         8,
       )
     }
+    // Lozenge: from the middle of the head to the stiles and down to the middle of the foot.
+    const middle = (glass.foot + glass.bar - 0.04) / 2
+    f.use('oak', Math.abs(turn) > 90 ? red : black)
+    for (const s of [-1, 1])
+      for (const y of [glass.bar - 0.05, glass.foot + 0.01])
+        f.bar(
+          [at(w / 2 - s * (w / 2 - 0.09) * 0.12), y, 0],
+          [at(w / 2 + s * (w / 2 - 0.09)), middle, 0],
+          0.026,
+          0.03,
+        )
     f.use('pane', 0xdfe6e4)
     for (const [y, t] of [
       [glass.foot, glass.bar - 0.04],
@@ -173,14 +167,14 @@ function showWindow(f: Form) {
   const post = (x: number, z: number, d: number) =>
     f.box(x, sill - 0.05, z, d, head - sill + 0.05, d, 0.003)
   for (const x of [from + 0.025, to - 0.025]) {
-    post(x, front - 0.025, 0.05)
-    post(x, south + 0.018, 0.036)
+    post(x, front - 0.02, 0.04)
+    post(x, south + 0.014, 0.028)
   }
-  for (let i = 1; i < 5; i++) post(from + (w * i) / 5, front - 0.014, 0.024)
+  for (let i = 1; i < 5; i++) post(from + (w * i) / 5, front - 0.012, 0.018)
   for (const [y, h] of [
     [sill - 0.05, 0.05],
-    [bars[0] - 0.018, 0.036],
-    [bars[1] - 0.016, 0.032],
+    [bars[0] - 0.012, 0.024],
+    [bars[1] - 0.01, 0.02],
     [head - 0.04, 0.04],
   ]) {
     f.box((from + to) / 2, y, front - 0.018, w, h, 0.04, 0.003)
@@ -232,7 +226,7 @@ function showWindow(f: Form) {
   f.quad(b, g, c, c)
   f.quad(g, b, c, c)
   f.use('metal', black)
-  const rod = (p: V, q: V) => f.bar([p[0], p[1] + 0.012, p[2]], [q[0], q[1] + 0.012, q[2]], 0.026, 0.026)
+  const rod = (p: V, q: V) => f.bar([p[0], p[1] + 0.012, p[2]], [q[0], q[1] + 0.012, q[2]], 0.02, 0.02)
   rod(d, a)
   for (let i = 0; i < 4; i++) {
     const [s, t] = [i / 4, 0.24 + i * 0.17]

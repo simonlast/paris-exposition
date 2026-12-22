@@ -16,11 +16,14 @@ import {
   wall,
 } from './tousPlan.ts'
 
-export const ochre = 0xc9ad82
+export const ochre = 0xbda98a
 export const concrete = 0xb8a88c
+// The undersides of the roofs, which every plate shows in deep shade.
+const soffit = 0x4b443b
 export const cement = 0xa8a396
 export const timber = 0x3d5378
-export const inside = 0xc9b48c
+// Every opening of the plates shows dark walls behind it. Their exact colour is inferred.
+export const inside = 0x4d3f31
 const degrees = 180 / Math.PI
 export const span = (a: P, b: P) => Math.hypot(b[0] - a[0], b[1] - a[1])
 // Work on the wall from a to b, left to right for someone outside: x along it, z outwards.
@@ -61,14 +64,18 @@ export function straight(f: Form, a: P, b: P, face: Face) {
   })
   if (lining !== false)
     facing(f, b, a, (w) => {
-      const turned = [...gaps, ...bare].map((g) => gap(w - g.to, w - g.from, g.foot(0), g.head(0)))
+      // An opening that starts nearer the corner than the lining does is cut at its edge.
+      const [l, r] = [trim[1], w - trim[0]]
+      const turned = [...gaps, ...bare].map((g) =>
+        gap(Math.max(l, w - g.to), Math.min(r, w - g.from), g.foot(0), g.head(0)),
+      )
       skin(
         { f, curve: flat, tone: even },
         'plaster',
         lining,
         gap(trim[1], w - trim[0], low, high),
         turned,
-        thick * -1,
+        thick,
       )
     })
 }
@@ -90,7 +97,7 @@ export function deck(f: Form, line: readonly P[], low: number, high: number) {
     -Math.PI / 2,
   )
 }
-const rain = (seed: number, deep = 0.05) => worn(seed, deep)
+const rain = (seed: number, deep = 0.14) => worn(seed, deep)
 
 export function shell(f: Form) {
   const { east, north, south, west } = wall
@@ -108,6 +115,7 @@ export function shell(f: Form) {
     high: roof.under,
     gaps: windows(upper.east, up),
     bare: [band],
+    trim: [0, wall.thick],
     tone: rain(31),
   })
   const northBand = gap(0.02, 0.02 + letters.wide * letters.shrink, letters.low, letters.high)
@@ -116,6 +124,7 @@ export function shell(f: Form) {
     high: roof.under,
     gaps: windows(upper.north, across),
     bare: [northBand],
+    trim: [wall.thick, 0],
     tone: rain(32),
   })
   facing(f, far, near, () => f.at(letters.from, 0, 0, 0, () => lettering(f)))
@@ -161,14 +170,15 @@ function river(f: Form) {
     low: 0.35,
     high: roof.under,
     gaps: [...openings.slice(1), ...holes],
-    tone: rain(33, 0.1),
+    tone: rain(33, 0.18),
     thick: 0.34,
   })
   straight(f, [east, south], [porch.east, south], {
     low: 0.35,
     high: porch.roofs[0].under,
     gaps: [gap(0, 0.42, slits[0][2], slits[0][3])],
-    tone: rain(34, 0.1),
+    tone: rain(34, 0.18),
+    trim: [0, 0.36],
     thick: 0.34,
   })
   f.use('stone', cement)
@@ -201,6 +211,7 @@ function porchWalls(f: Form) {
     high: top,
     gaps: [gap(u(loggia.to), u(loggia.from), 0, loggia.head)],
     tone: rain(35),
+    trim: [0.34, 0.12],
     thick: 0.36,
   })
   const edge = span([P.east, P.north], [east - 0.13, P.in])
@@ -209,6 +220,7 @@ function porchWalls(f: Form) {
     high: top,
     gaps: [gap(edge - porch.door[1], edge - porch.door[0], 0.2, 2.28)],
     tone: rain(36),
+    trim: [0.12, 0.3],
   })
   // Between the two roofs of the porch.
   const step = P.roofs[1]
@@ -226,6 +238,8 @@ function porchWalls(f: Form) {
 function roofs(f: Form) {
   f.use('stucco', concrete)
   deck(f, roofLine, roof.under, roof.top)
+  f.use('stucco', soffit)
+  deck(f, roofLine, roof.under - 0.004, roof.under + 0.004)
   // A moulding of two steps under the eaves carries a row of electric bulbs.
   const inner: P[] = [
     [wall.east, wall.south],
@@ -252,6 +266,19 @@ function roofs(f: Form) {
     )
   }
   const [low, high] = porch.roofs
+  f.use('stucco', soffit)
+  for (const r of porch.roofs)
+    deck(
+      f,
+      [
+        [wall.east, r.south - 0.004],
+        [r.east - 0.004, r.south - 0.004],
+        [r.east - 0.004, r.north + 0.004],
+        [wall.east, r.north + 0.004],
+      ],
+      r.under - 0.004,
+      r.under + 0.004,
+    )
   eaves(f, [porch.east, wall.south], [porch.east, porch.north], low.under)
   eaves(f, [porch.east, porch.north], [wall.east - 0.13, porch.in], low.under)
   eaves(f, [wall.east + 0.05, wall.south], [porch.east, wall.south], low.under)
@@ -285,7 +312,7 @@ function bulb(f: Form, x: number, y: number, z: number) {
         ],
         8,
       )
-      f.use('glaze', 0xd9d6cb)
+      f.use('glaze', 0xaaa69b)
       f.lathe(
         0,
         0,

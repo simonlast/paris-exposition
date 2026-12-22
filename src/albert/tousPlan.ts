@@ -109,6 +109,11 @@ export const river = {
   sill: { z: 17.03, y: 0.47 },
   step: { z: 17.47, y: 0.24, to: 10.75 },
 }
+// Pots of flowers in the show window: x, z, height.
+export const vases = [
+  [river.show.from + 0.15, wall.south + 0.16, 0.24],
+  [river.show.to - 0.42, wall.south - 0.1, 0.5],
+] as const
 // The bay window over the entrance, from A47996S: it steps out to the street and ends short of
 // the town hall.
 export const bay = { from: 8.95, mid: 10.25, to: 10.7, out: 0.46, low: 2.85, sill: 3.33, head: 5.9 }

@@ -19,7 +19,15 @@
 - `museum.py` saved the first picture of a page, which is a different plate. It now takes the one the page is about.
 - Tubs placed from the June plate. They had moved by September, when the glazed figures were up.
 
+- Linings of the rooms drawn with their sign turned round. They stood outside the wall by its own thickness, and light leaked in.
+
+## Critic
+
+One fresh critic saw four pairs of pictures and passed no close-up. Repaired since: greyer walls with longer runs, dark undersides of the roofs, dull bulbs, short sprays instead of a curtain of ivy, darker tubs, and one curtain in every other window.
+
 ## Open
+
+- From the critic: the glazed figures look soft, their leaf drawing breaks up, the tile bands repeat one rosette, and the glass shows too little of the sky. The fishmonger's kiosk and the end of the square are missing from the view of the town hall.
 
 - The monogram on the window panels is hard to read. M and T are a guess.
 - The upper floor is seen through its openings but cannot be walked, because the tea room lies under it.

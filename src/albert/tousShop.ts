@@ -1,6 +1,6 @@
 import type { Form } from '../cours/form.ts'
 import { doll } from '../jouet/parts.ts'
-import { river, rooms, wall } from './tousPlan.ts'
+import { river, rooms, vases, wall } from './tousPlan.ts'
 import { deck, facing } from './tousShell.ts'
 
 // The shop behind the river door. A47106S shows a dark room with a bar and its glasses, a framed
@@ -64,7 +64,7 @@ function bar(f: Form) {
   f.use('metal', 0x9a9c9b)
   f.box(x, floor + 0.71, z, 0.6, 0.05, w + 0.08, 0.012)
   // Glasses in rows upside down near the door, then bottles.
-  f.use('glaze', 0xb9c1be)
+  f.use('glaze', 0x7d8583)
   for (let i = 0; i < 9; i++)
     for (let k = 0; k < 3; k++) {
       const [gx, gz] = [x - 0.16 + k * 0.1 + 0.02 * f.random(), to - 0.12 - i * 0.092]
@@ -129,28 +129,29 @@ function goods(f: Form) {
   }
   // Dolls sit and stand in two rows.
   for (const [t, z, s, turn] of [
-    [0.2, front - 0.12, 0.4, -25],
-    [0.34, front - 0.14, 0.33, 10],
-    [0.47, front - 0.11, 0.38, -15],
-    [0.62, front - 0.13, 0.44, 5],
-    [0.8, front - 0.12, 0.36, -20],
-    [0.55, front - 0.36, 0.5, -10],
-    [0.74, front - 0.38, 0.55, -5],
-    [0.9, front - 0.34, 0.42, -30],
+    [0.24, front - 0.13, 0.5, -30],
+    [0.4, front - 0.12, 0.42, 5],
+    [0.53, front - 0.13, 0.48, -15],
+    [0.68, front - 0.12, 0.52, 0],
+    [0.86, front - 0.13, 0.46, -25],
+    [0.34, front - 0.36, 0.6, -5],
+    [0.6, front - 0.38, 0.68, -10],
+    [0.8, front - 0.36, 0.62, -20],
   ])
     doll(f, from + (to - from) * t, sill + 0.01, z, s, turn)
-  // A tall vase for the flowers (see tousGarden).
-  f.use('glaze', 0x3c4f63)
-  f.lathe(
-    from + 0.17,
-    front - 0.17,
-    [
-      [sill, 0.05],
-      [sill + 0.12, 0.062],
-      [sill + 0.42, 0.045],
-      [sill + 0.46, 0.055],
-      [sill + 0.45, 0.04],
-    ],
-    16,
-  )
+  // Two pots for the flowers (see tousGarden).
+  f.use('glaze', 0x46525c)
+  for (const [x, z, h] of vases)
+    f.lathe(
+      x,
+      z,
+      [
+        [sill, 0.045],
+        [sill + 0.1, 0.06],
+        [sill + h - 0.03, 0.04],
+        [sill + h, 0.05],
+        [sill + h - 0.01, 0.036],
+      ],
+      16,
+    )
 }
