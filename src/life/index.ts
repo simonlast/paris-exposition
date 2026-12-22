@@ -1,10 +1,12 @@
 // Movable period furniture. Everything here is placed from sites.ts, drawn in
 // the shared painted batches of kit.ts, and thinned with distance there.
+import * as T from 'three'
 import { grow } from '../bedding.ts'
 import { bush, globe, sow } from '../gardens.ts'
-import { beam, relief } from '../kit.ts'
+import { beam, placement, relief } from '../kit.ts'
 import { groundHeight } from '../model.ts'
-import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from './seating.ts'
+import { foldedChair, ironChair, slatChair } from './chairs.ts'
+import { cafeTable, parkBench } from './seating.ts'
 import { noticeBoard, signpost } from './signs.ts'
 import {
   benches,
@@ -24,15 +26,34 @@ import { chest } from './street.ts'
 const forms = {
   slat: slatChair,
   folded: foldedChair,
-  iron: () => ironChair(false),
-  arm: () => ironChair(true),
+  iron: (seed: number) => ironChair(false, seed),
+  arm: (seed: number) => ironChair(true, seed),
 }
+// Three slatted chairs with their own boards, stains and rust stand in turn.
+const makes = { slat: 3, folded: 2, iron: 2, arm: 1 }
 // Weathering differs from chair to chair.
-const wear = [0xffffff, 0xe9e2d6, 0xf4e6d0, 0xd9d2c6, 0xfff2dc]
+const wear = [0xffffff, 0xe9e2d6, 0xf4e6d0, 0xd9d2c6, 0xfff2dc, 0xcfc6b8, 0xefe9e2]
+const spot = new T.Vector3()
 
+// One movable chair. `facing` is the walking yaw of whoever sits on it. Inside
+// a group() both are in the frame of the group.
 export function chair(kind: SeatKind, x: number, z: number, facing: number, y = groundHeight(x, z)) {
-  const tint = wear[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5)) % wear.length]
-  relief('life-' + kind, forms[kind], x, y, z, 1, 1, 1, tint, facing - 180)
+  spot.set(x, 0, z).applyMatrix4(placement())
+  const roll = (k: number) => Math.abs(Math.sin(spot.x * 12.9898 + spot.z * 78.233 + k) * 43758.5) % 1
+  const make = Math.floor(roll(1.7) * makes[kind])
+  relief(
+    'life-' + kind + make,
+    () => forms[kind](make + 1),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    wear[Math.floor(roll(0) * wear.length)],
+    // Nobody sets a chair down quite straight.
+    facing - 180 + 5 * (roll(3.1) - 0.5),
+  )
 }
 
 export function life() {

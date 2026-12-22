@@ -5,10 +5,10 @@ import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
 import { stillWater, poolLayer } from './pool.ts'
 import { coursMaterials } from './materials.ts'
-import { czechLawn, czechPavilion } from './czech.ts'
+import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
-import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
+import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
@@ -43,6 +43,8 @@ import {
   lawnBlades,
   pictures,
   villageFrame,
+  cafeFrame,
+  cafeChairs,
 } from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -183,6 +185,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
+  within(frames.monaco, monacoChairs)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
   for (const frame of archFrames) within(frame(), archPapers)
@@ -190,6 +193,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(villageFrame(), lawnBlades)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
+  within(frames.czech, czechChairs)
+  within(cafeFrame(), cafeChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
     add(name, britishFrame())

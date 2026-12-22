@@ -1,3 +1,4 @@
+import { chair } from './life/index.ts'
 import { lawn, turfed } from './gardens.ts'
 import { wireChairs } from './pomoneWire.ts'
 import { gardenFinish } from './pomoneBeds.ts'
@@ -249,21 +250,7 @@ function foldingChairs() {
   for (const [x, z, bearing] of southSeats) foldingChair(x, z, bearing, southernTerrace.height)
 }
 function foldingChair(x: number, z: number, bearing: number, y: number) {
-  group(x, y, z, bearing, () => {
-    const iron = 0x4e493d,
-      ash = 0xac8861
-    for (const sign of [-1, 1]) {
-      const a = sign * 0.187
-      beam(a, 0, 0.203, a, 0.442, -0.185, 0.019, 0.022, iron)
-      beam(a, 0.439, -0.184, a, 0.813, -0.251, 0.019, 0.021, iron)
-      beam(a + sign * 0.018, 0, -0.209, a + sign * 0.018, 0.438, 0.191, 0.016, 0.022, iron)
-      box(a, 0.419, 0, 0.025, 0.019, 0.409, iron)
-      box(sign * 0.196, 0.217, 0.01, 0.044, 0.032, 0.032, iron)
-    }
-    for (let i = 0; i < 6; i++) box(0, 0.437, i * 0.069 - 0.173, 0.42, 0.016, 0.059, ash)
-    for (let i = 0; i < 2; i++)
-      box(0, 0.701 + i * 0.064, -0.222 - i * 0.012, 0.416, 0.05, 0.016, ash, 0, -0.178)
-  })
+  chair('slat', x, z, bearing + 180, y)
 }
 
 // The two diagonal courses narrow where they meet. A47153S resolves the

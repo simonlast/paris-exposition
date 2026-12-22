@@ -174,7 +174,7 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
 // with the bed run on before the Lyon hall. The later layout is kept.
 const avenue = {
   west: [
-    [352.6, 359.4],
+    [355.8, 362.4],
     [363.4, 381.2],
     [388.4, 417.3],
     [423.8, 440.8],
@@ -190,7 +190,7 @@ const avenue = {
   ],
 } as const
 const tallYews = [
-  [356.7, 3.9, 0.5],
+  [358.2, 3.9, 0.5],
   [371.6, 3.5, 0.58],
 ]
 export function avenueBeds(kerbs: { west: number; east: number }) {

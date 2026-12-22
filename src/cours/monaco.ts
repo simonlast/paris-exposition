@@ -1,7 +1,8 @@
+import { chair } from '../life/index.ts'
 import { painting } from '../paintings.ts'
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from './form.ts'
-import { } from './sweden.ts'
+import {} from './sweden.ts'
 
 // Principauté de Monaco, Julien Médecin. Fitted to A45403, the only plate in
 // reach, so the sides and rear are kept plain. x runs right across the front,
@@ -228,55 +229,10 @@ function jar(f: Form, x: number, y: number, z: number, scale: number) {
     30,
   )
 }
-// Round-backed iron garden chair, as on the left of the plate.
-export function gardenChair(f: Form, x: number, z: number, bearing: number) {
-  f.at(x, 0, z, bearing, () => {
-    f.use('metal', 0x26282a)
-    const ring = (r: number, y: number, from: number, to: number): XYZ[] =>
-      Array.from({ length: 15 }, (_, i) => {
-        const a = from + ((to - from) * i) / 14
-        return [r * Math.sin(a), y, r * Math.cos(a)]
-      })
-    f.tube(ring(0.2, 0.45, 0, 2 * Math.PI), 0.011, 5)
-    for (let i = -3; i <= 3; i++) {
-      const w = Math.sqrt(0.2 ** 2 - (i * 0.055) ** 2)
-      f.box(i * 0.055, 0.448, 0, 0.03, 0.006, 2 * w)
-    }
-    const hoop: XYZ[] = [
-      [-0.17, 0.45, -0.12],
-      [-0.2, 0.7, -0.19],
-      [-0.15, 0.85, -0.23],
-      [0, 0.89, -0.245],
-      [0.15, 0.85, -0.23],
-      [0.2, 0.7, -0.19],
-      [0.17, 0.45, -0.12],
-    ]
-    f.tube(hoop, 0.011, 5)
-    for (const u of [-0.1, -0.035, 0.035, 0.1])
-      f.tube(
-        [
-          [u * 0.9, 0.45, -0.17],
-          [u, 0.86, -0.236],
-        ],
-        0.006,
-        4,
-      )
-    for (const [u, w] of [
-      [-0.14, 0.13],
-      [0.14, 0.13],
-      [-0.14, -0.14],
-      [0.14, -0.14],
-    ])
-      f.tube(
-        [
-          [u, 0.45, w],
-          [u * 1.15, 0.2, w * 1.1],
-          [u * 1.55, 0, w * 1.5],
-        ],
-        0.01,
-        5,
-      )
-  })
+// Round-backed iron garden chairs, as on the left of the plate.
+export function monacoChairs() {
+  chair('iron', -6.35, 3.1, 205, 0)
+  chair('iron', -5.6, 3.2, 190, 0)
 }
 
 // Three gabled lights side by side behind a broad pale rim, with a dark gutter
@@ -559,7 +515,5 @@ export function monacoPavilion() {
     for (let k = 0; k < 5; k++)
       swords(f, s * (half + 0.7 + 0.35 * k), 0.05, 1.6 + 0.4 * (k % 2), 26, 0.7, 0.35)
   }
-  gardenChair(f, -6.35, 3.1, 25)
-  gardenChair(f, -5.6, 3.2, 10)
   return f
 }

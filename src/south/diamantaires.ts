@@ -74,12 +74,12 @@ function hoodGlass() {
   return clear(parts)
 }
 // Panes for the glass finish. fuse() drops the chart.
-function clear(parts: T.BufferGeometry[]) {
+export function clear(parts: T.BufferGeometry[]) {
   const g = mergeGeometries(parts)
   g.name = surface
   return g
 }
-function pane(w: number, h: number, x: number, y: number, z: number) {
+export function pane(w: number, h: number, x: number, y: number, z: number) {
   const g = new T.PlaneGeometry(w, h).toNonIndexed().translate(x, y + h / 2, z)
   painted(g, white)
   const far = Array.from({ length: 2 * g.attributes.position.count }, (_, i) => (i % 2 ? -99 : 0))

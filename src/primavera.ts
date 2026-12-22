@@ -1,3 +1,4 @@
+import { chair } from './life/index.ts'
 import { primaveraSign } from './signs/names.ts'
 import { inscribe } from './signs/relief.ts'
 import { setSmoothNormals } from './geometry/mold.ts'
@@ -433,7 +434,7 @@ function entrance() {
 }
 // Café chairs. The half-ellipse carries five narrow vertical wires. Use
 // indexed triangular tubes so the full run costs two instanced batches.
-function chair(folded: boolean) {
+function wireChair(folded: boolean) {
   const xyz: number[] = [],
     index: number[] = []
   function wire(path: number[][], r = 0.0093) {
@@ -636,25 +637,6 @@ function florets() {
   return g
 }
 
-function foldingChair(x: number, z: number, angle: number) {
-  group(x - site.x, 0, z - site.z, angle, () => {
-    const metal = 0x8a7863,
-      wood = 0x997957
-    for (const s of both) {
-      const a = 0.198 * s
-      beam(a, 0.001, 0.222, a, 0.789, -0.253, 0.014, 0.014, metal)
-      beam(a, 0.001, -0.21, a, 0.436, 0.186, 0.014, 0.014, metal)
-      beam(a, 0.773, -0.239, a * 0.84, 0.831, -0.283, 0.012, 0.014, metal)
-      beam(a, 0.408, 0.193, a, 0.408, -0.17, 0.017, 0.017, metal)
-    }
-    for (const h of [0.741, 0.669])
-      box(0, h, -0.204 - (h - 0.669) * 0.595, 0.419, 0.052, 0.025, wood, 0, -0.539)
-    for (let i = 0; i < 5; i++) box(0, 0.42, i * 0.076 - 0.137, 0.42, 0.019, 0.065, wood)
-    box(0, 0.826, -0.284, 0.338, 0.012, 0.013, metal)
-    box(0, 0.131, -0.085, 0.399, 0.016, 0.016, metal)
-  })
-}
-
 // Both the solid stem and the spray roots use this path. The MAD front
 // view places the strands in the openings under the lip. The oblique
 // also shows shorter drops on the exposed faces of the corner baskets.
@@ -692,11 +674,11 @@ function tendrils() {
 
 export function primavera() {
   for (const { x, z, angle, folded, crossed } of primaveraSeats) {
-    if (crossed) foldingChair(x, z, angle)
+    if (crossed) chair('slat', x - site.x, z - site.z, angle + 180, 0)
     else {
       relief(
         'primavera-chair' + folded,
-        () => chair(folded),
+        () => wireChair(folded),
         x - site.x,
         0,
         z - site.z,
