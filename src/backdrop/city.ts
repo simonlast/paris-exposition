@@ -1,3 +1,4 @@
+import { courtGround } from './invalidesCourt.ts'
 import * as T from 'three'
 import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -261,6 +262,7 @@ export function city(scene: T.Scene) {
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
+  add(courtGround(), streetFinish(), 'Court of the Invalides')
   // The survey stops at the edge of the site, which cuts through the palace
   // gardens. Lay their turf and shaded earth over the gravel on this side.
   const strip = (corners: readonly (readonly [number, number])[]) => {

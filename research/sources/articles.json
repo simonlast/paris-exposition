@@ -455,5 +455,18 @@
   "supports": [
    "GP"
   ]
+ },
+ "perau-invalides": {
+  "type": "book",
+  "title": "Description historique de l'Hôtel royal des Invalides",
+  "maker": "Gabriel-Louis Pérau, plates by Charles-Nicolas Cochin",
+  "date": "1756",
+  "archive": "Internet Archive, Getty Research Institute",
+  "link": "https://archive.org/details/gri_33125010838460",
+  "licence": "Public domain",
+  "shows": "Plates 3 and 13: the great gate and the whole north front of the Invalides, to scale.",
+  "supports": [
+   "view-esplanade"
+  ]
  }
 }

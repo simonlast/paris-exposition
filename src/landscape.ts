@@ -367,7 +367,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         const slab = (x0: number, x1: number, z0: number, z1: number) =>
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
         slab(-landWest, southTurn, depth, garden.z - cut)
-        slab(-landWest, southTurn, garden.z + cut, 1202)
+        // Behind the fair the streets of the city take over. The bank must end before
+        // the moat of the Invalides (backdrop/invalidesCourt.ts), which is dug into it.
+        slab(-landWest, southTurn, garden.z + cut, 542.8)
         slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
         slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
         const { half } = court,
