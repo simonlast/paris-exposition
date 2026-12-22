@@ -1,0 +1,107 @@
+import { thicket } from './bedding.ts'
+import { conifer, grassPlot, hedge } from './gardens.ts'
+import { beam, both, box, drum, oval, prism } from './kit.ts'
+import { streetLamp } from './honour/street.ts'
+import { belgianSteps } from './model.ts'
+
+// What stands on the ground south of the Belgian hall, in the hall's own frame.
+// Places are read from A47136S by dropping each foot onto the ground, and
+// A45555 confirms the hedge, the cypresses and the lamp.
+const { sideWing } = belgianSteps
+const soil = 0x40372a
+
+export function belgianGround() {
+  const { x, half, from, to } = belgianSteps.hedge
+  // A bank of grass rises from the road to the foot of the clipped hedge.
+  const low = 0.04,
+    high = 0.32
+  const edge: [number, number][] = [
+    [x, from + 0.35],
+    [12, 4.75],
+    [13.2, 4],
+    [13.95, 2.2],
+    [14.4, -3],
+    [15.3, -8.6],
+    [15.7, -15],
+    [15.6, to],
+    [x, to],
+  ]
+  grassPlot('belgian-bank', edge, (u, v) => {
+    const out = u - x - half,
+      end = v > from ? Math.max(0, 1 - (v - from) / 0.7) : 1
+    return low + (high - low) * end * Math.max(0, 1 - Math.max(0, out) / 2)
+  })
+  hedge(x, (from + to) / 2, 2 * half, from - to, 0.82, 0.2)
+  // The bed between the hall and its low wall, a tangle before each window.
+  const inner = sideWing.half
+  box(inner + 0.1, 0.7, (sideWing.front + sideWing.back) / 2, 0.24, 0.62, 9, soil)
+  const pitch = (sideWing.front - sideWing.back - 0.55) / 3
+  for (let i = 0; i < 3; i++) {
+    const z = sideWing.front - 0.32 - (i + 0.5) * pitch
+    thicket('foliage', [inner + 0.18, z + 0.85], [inner + 0.18, z - 0.85], 14, {
+      y: 1.3,
+      size: 1.35,
+      depth: 0.72,
+      uneven: 0.4,
+      shade: 0.1,
+    })
+    thicket('pelargonium', [inner + 0.3, z + 0.8], [inner + 0.3, z - 0.8], 9, {
+      y: 1.3,
+      size: 0.95,
+      depth: 0.4,
+      uneven: 0.4,
+      colours: [0xc98a86, 0xb86a62, 0xd8b2a6],
+    })
+  }
+  for (const [u, v, r, h] of [
+    [10.62, -12.75, 0.34, 3],
+    [10.5, -14.1, 0.28, 2.1],
+    [9.8, -29.6, 0.36, 2.9],
+  ])
+    conifer(u, v, r, h)
+  lamp()
+  // An ordinary street lantern at the edge of the grass, A47136S.
+  streetLamp(belgianSteps.lantern.x, belgianSteps.lantern.z)
+}
+
+// The city's double lamp: a tapering eight-sided shaft on a taller foot, with
+// two bell lanterns hung from scrolled arms.
+function lamp() {
+  const { x, z } = belgianSteps.lamp
+  const shaft = 0xb9b7ad,
+    iron = 0x6d6d68
+  prism(x, 0, z, 1.22, 0.15, 0x6f6a61)
+  prism(x, 0.12, z, 0.39, 0.34, shaft, 8, 0.97)
+  prism(x, 0.44, z, 0.375, 1.4, shaft, 8, 0.96)
+  prism(x, 1.84, z, 0.36, 0.12, shaft, 8, 0.76)
+  prism(x, 1.95, z, 0.268, 7.17, shaft, 8, 0.58)
+  drum(x, 9.1, z, 0.2, 0.1, iron, 16)
+  drum(x, 9.2, z, 0.13, 0.5, iron, 12, 0.7)
+  drum(x, 9.52, z, 0.15, 0.06, iron, 16)
+  oval(x, 9.7, z, 0.26, 0.26, 0.26, iron)
+  for (const s of both) {
+    // Out and up from the collar, over, then down to the lantern.
+    const arm = [
+      [0.08, 9.3],
+      [0.3, 9.42],
+      [0.5, 9.68],
+      [0.68, 9.9],
+      [0.88, 9.98],
+      [1.06, 9.9],
+      [1.17, 9.72],
+      [1.2, 9.5],
+      [1.2, 9.25],
+    ]
+    for (let i = 1; i < arm.length; i++) {
+      const [a, b] = [arm[i - 1], arm[i]]
+      beam(x, a[1], z + s * a[0], x, b[1], z + s * b[0], 0.055, 0.055, iron)
+      oval(x, b[1] - 0.03, z + s * b[0], 0.06, 0.06, 0.06, iron)
+    }
+    const v = z + s * 1.2
+    drum(x, 9.12, v, 0.24, 0.07, iron, 16, 0.6)
+    drum(x, 8.84, v, 0.16, 0.3, iron, 16, 0.85)
+    drum(x, 8.62, v, 0.36, 0.24, iron, 20, 0.45)
+    drum(x, 8.57, v, 0.38, 0.05, iron, 20)
+    oval(x, 8.24, v, 0.44, 0.62, 0.44, 0xe6e2d2)
+  }
+}

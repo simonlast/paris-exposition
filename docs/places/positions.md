@@ -10,7 +10,7 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 - Tall things lean away from about (62, 353) by 1/2200 of their distance for each metre of height. On the Cours-la-Reine that is about 0.2 m per metre. Read the foot, not the roof. Shadows fall north. Until 22 December this page gave a lean more than twice as large, so check positions that were corrected with it.
 - The whole scene is drawn beside it at each release. [What differs, in metres](../../critique/layout.md).
 - `plan-1925-plots-*.jpg` shows the same with our plots in red.
-- A-144_0025 (Grand Palais, Cours-la-Reine, bridge) and A-144_0046 and 0047 (esplanade) are sharp slanted views of every roof.
+- A-144_0025 (Grand Palais, Cours-la-Reine, bridge) and A-144_0046 and 0047 (esplanade) are sharp slanted views of every roof. Give `tools/airCamera.py` pixels of `public/photos/full/A-144_0025.jpg`: other copies keep the border of the scan, which moves everything 15 m.
 - More frames are at `data.geopf.fr/telechargement/resource/pva/CF0A-1445`. Ask for one a second.
 
 ## The fair and the survey are two frames

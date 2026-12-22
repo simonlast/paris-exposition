@@ -38,9 +38,9 @@ export function britishHit(x: number, z: number, pad: number) {
     if (a > hall.half - pad) return true
     for (const [cx, cz] of columns) if (Math.hypot(x - cx, z - cz) < 0.28 + pad) return true
     return (
-      block(-0.85, 1.05, -4.05, -5.15) ||
+      block(-0.85, 1.05, -4.05, -5.17) ||
       block(-2.17, -0.67, -7.59, -8.21) ||
-      Math.hypot(x - 2.62, z + 9.35) < 0.25 + pad
+      Math.hypot(x - 2.36, z + 8.62) < 0.17 + pad
     )
   }
   if (z > opening.back - pad) return a > opening.half - pad

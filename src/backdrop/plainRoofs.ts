@@ -23,7 +23,6 @@ const covers: Record<string, [Cover, number]> = {
   '63': ['long', lead],
   '67': ['hip', slate],
   '70': ['hip', rose],
-  '71': ['hip', slate],
   '72': ['hip', tile],
   '73': ['hip', lead],
   '74': ['lantern', lead],
@@ -42,13 +41,9 @@ const covers: Record<string, [Cover, number]> = {
   '97': ['terrace', zinc],
   '101': ['long', zinc],
   '103': ['hip', lead],
-  '118': ['hip', tile],
-  '119': ['hip', tile],
   '122': ['long', zinc],
-  '124': ['terrace', stone],
   '126': ['hip', tile],
   '127': ['long', tile],
-  '128': ['hip', slate],
   '131': ['long', zinc],
   '28': ['long', zinc],
   '31': ['hip', zinc],
@@ -57,7 +52,6 @@ const covers: Record<string, [Cover, number]> = {
   '35': ['hip', tile],
   '38': ['hip', lead],
   '42': ['lantern', lead],
-  '45': ['terrace', lead],
   '53': ['long', zinc],
   '59': ['long', zinc],
   '60': ['hip', lead],
@@ -183,7 +177,8 @@ function roof(m: Mass, cover: Cover, color: number, wide: number, deep: number, 
 
 // The shopping galleries carried a flat lead roof with a strip of glass.
 function strip(m: Mass, x: number, z: number, wide: number, long: number, y: number) {
-  m.box(x, y, z, wide, 0.12, long, lead, Finish.lead, Finish.lead)
+  // The deck ends inside the stone bands, a centimetre from every face of theirs.
+  m.box(x, y + 0.01, z, wide - 0.02, 0.11, long - 0.02, lead, Finish.lead, Finish.lead)
   for (const s of [-1, 1]) m.box(x + (s * (wide - 0.3)) / 2, y, z, 0.3, 0.45, long, stone)
   const n = Math.round(long / 10)
   for (let i = 0; i < n; i++)

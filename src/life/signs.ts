@@ -64,74 +64,92 @@ function plate(w: number, h: number, d: number, round: number) {
   )
 }
 
-// A47096S at full size. An octagonal white post on a flared blue foot, ten
-// round-cornered enamel boards on one face, a grey notice under them and a
-// small cap. The place and length of every line are measured. MAGASINS,
-// POSTE SECOURS with its cross, W.C., PORTE ORSAY and METRO INVALIDES can be
-// read or nearly so. The others fit the lengths, and the fourth is a guess.
-const boards: [text: string, way: -1 | 0 | 1, wide: number, off: number][] = [
-  ['GRANDS MAGASINS', 0, 0.695, -0.03],
-  ['SECTION FRANÇAISE', 0, 0.75, 0],
-  ['MAGASINS', 0, 0.46, -0.007],
-  ['PETITES BOUTIQUES', 1, 0.7, -0.01],
-  ['POSTE SECOURS', 1, 0.59, -0.047],
-  ['W.C.', 1, 0.17, -0.01],
-  ['COURS DES MÉTIERS', 1, 0.7, -0.03],
-  ['ATTRACTIONS', -1, 0.45, 0.02],
-  ['PORTE ORSAY', -1, 0.465, 0.0],
-  ['METRO INVALIDES', 1, 0.6, -0.03],
+// A47096S at full size, with A45570 and A47977S from behind and from the side. A
+// square white post on a blue foot that four struts hold up, ten enamel boards
+// set a little to one side of it, a grey notice under them and a small cap. The
+// place and length of every line are measured. MAGASINS, POSTE SECOURS with its
+// cross, W.C., ATTRACTIONS, PORTE ORSAY and METRO INVALIDES can be read or nearly
+// so. The others fit the lengths, and the fourth is a guess. The arrows are read:
+// two boards point both ways, and two point ahead at a slant.
+type Arrow = [side: -1 | 1, slant?: boolean]
+const boards: [text: string, wide: number, off: number, arrows: Arrow[]][] = [
+  ['GRANDS MAGASINS', 0.72, -0.004, []],
+  ['SECTION FRANÇAISE', 0.75, -0.007, []],
+  ['MAGASINS', 0.455, -0.027, []],
+  ['PETITES BOUTIQUES', 0.69, 0, [[-1], [1]]],
+  ['POSTE SECOURS', 0.6, -0.047, [[1]]],
+  ['W.C.', 0.165, -0.027, [[1, true]]],
+  ['COURS DES MÉTIERS', 0.69, -0.02, [[-1], [1]]],
+  ['ATTRACTIONS', 0.445, -0.014, [[-1]]],
+  ['PORTE ORSAY', 0.41, 0.007, [[-1, true]]],
+  ['METRO INVALIDES', 0.56, -0.027, [[1]]],
 ]
+// A post with its corners planed off.
+function squared(w: number, y0: number, y1: number, colour: number) {
+  const a = w / 2,
+    b = a - 0.012
+  const s = new T.Shape()
+  s.moveTo(-b, -a)
+  for (const [x, y] of [[b, -a], [a, -b], [a, b], [b, a], [-b, a], [-a, b], [-a, -b]]) s.lineTo(x, y)
+  const g = new T.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false })
+  return painted(g.rotateX(-Math.PI / 2).translate(0, y0, 0), colour)
+}
+function arrow(side: number, slant: boolean, y: number, z: number) {
+  const g = fuse(
+    slab(-0.004, -0.005, 0, 0.046, 0.01, 0.001, ink),
+    painted(new T.CircleGeometry(0.021, 3).translate(0.021, 0, 0.0005), ink),
+  )
+  const turn = slant ? 50 : 0
+  return g.rotateZ(((side > 0 ? turn : 180 - turn) * Math.PI) / 180).translate(side * 0.408, y, z)
+}
 export function signpost() {
-  const octagon = (r0: number, r1: number, y0: number, y1: number, c: number) => {
-    const g = new T.CylinderGeometry(r1, r0, y1 - y0, 8, 1).toNonIndexed()
-    g.computeVertexNormals()
-    return painted(g.rotateY(Math.PI / 8).translate(0, (y0 + y1) / 2, 0), c)
-  }
+  const thick = 0.2,
+    face = thick / 2
   const parts = [
-    octagon(0.3, 0.115, 0, 0.36, blue),
-    octagon(0.115, 0.11, 0.36, 0.6, blue),
-    octagon(0.11, 0.088, 0.6, 4.02, white),
-    painted(new T.SphereGeometry(0.095, 10, 6).translate(0, 4.06, 0), 0xd9cfae),
+    squared(thick + 0.006, 0, 0.49, blue),
+    squared(thick, 0.49, 4.2, white),
+    painted(new T.CylinderGeometry(0.088, 0.1, 0.03, 14).translate(0, 4.215, 0), 0xd9cfae),
+    painted(new T.SphereGeometry(0.088, 14, 7, 0, 6.2832, 0, 1.5708).translate(0, 4.23, 0), 0xd9cfae),
   ]
-  boards.forEach(([text, way, wide, off], i) => {
-    const y = 3.78 - i * 0.168,
-      z = 0.125,
-      paint = z + 0.0135
-    parts.push(painted(plate(0.92, 0.147, 0.024, 0.036).translate(0, y, z), white))
-    const h = 0.08
-    parts.push(words(text, off, y - h / 2, paint, wide, h, 0.0115))
-    if (text === 'POSTE SECOURS')
-      for (const [w, t] of [
-        [0.052, 0.018],
-        [0.018, 0.052],
-      ])
-        parts.push(slab(0.31, y - t / 2, paint + w / 1e3, w, t, 0.001, 0xa2382f))
-    // Arrow heads at the end that the visitor should take.
-    if (way) {
-      const x = way * 0.425
-      parts.push(
-        slab(x - way * 0.026, y - 0.005, paint, 0.05, 0.01, 0.001, ink),
-        painted(
-          new T.CircleGeometry(0.023, 3).rotateZ(way > 0 ? 0 : Math.PI).translate(x, y, paint + 0.0005),
-          ink,
-        ),
-      )
-    }
-  })
-  // A printed notice on grey card, too small to read. It stays plain rows.
-  parts.push(slab(0, 1.71, 0.112, 0.43, 0.43, 0.012, 0x8d8f8b))
-  for (let i = 0; i < 7; i++)
+  // Each strut is a wedge almost as broad as the post.
+  const strut = new T.Shape([new T.Vector2(0, 0), new T.Vector2(0.16, 0), new T.Vector2(0, 0.27)])
+  for (let k = 0; k < 4; k++)
     parts.push(
-      slab(
-        0,
-        2.075 - i * 0.052,
-        0.1185,
-        i ? 0.34 - 0.05 * ((i * 5) % 3) : 0.3,
-        i ? 0.012 : 0.026,
-        0.001,
-        0x5e615f,
+      painted(
+        new T.ExtrudeGeometry(strut, { depth: 0.13, bevelEnabled: false })
+          .translate(face, 0, -0.065)
+          .rotateY((k * Math.PI) / 2),
+        blue,
       ),
     )
+  // The boards stand off the post on two flat irons.
+  const back = face + 0.022,
+    aside = -0.075
+  for (const x of [-0.06, 0.06]) parts.push(slab(x, 2.24, face + 0.011, 0.03, 1.8, 0.022, 0x8b8c88))
+  boards.forEach(([text, wide, off, arrows], i) => {
+    const y = 3.99 - i * 0.189
+    const paint = back + 0.0085,
+      h = 0.097
+    // Enamel turned grey in different degrees.
+    const worn = [0xe4e4df, 0xdcddd8, 0xe1e0d8][(i * 2) % 3]
+    parts.push(painted(plate(0.915, 0.161, 0.014, 0.052).translate(aside, y, back), worn))
+    parts.push(words(text, aside + off, y - h / 2, paint, wide, h, 0.0135))
+    for (const [side, slant] of arrows) parts.push(arrow(side, !!slant, y, paint).translate(aside, 0, 0))
+    if (text === 'POSTE SECOURS')
+      for (const [w, t] of [
+        [0.054, 0.019],
+        [0.019, 0.054],
+      ])
+        parts.push(slab(aside + 0.3, y - t / 2, paint + w / 1e3, w, t, 0.001, 0xa2382f))
+  })
+  // A printed notice on grey card, too small to read. It stays plain rows.
+  const [wide, foot] = [0.44, 1.77]
+  parts.push(slab(0, foot, face + 0.008, wide, 0.42, 0.016, 0x8d8f8b))
+  for (let i = 0; i < 9; i++) {
+    const w = i ? 0.36 - 0.045 * ((i * 5) % 3) : 0.3
+    parts.push(slab(0, foot + 0.365 - i * 0.041, face + 0.0165, w, i ? 0.011 : 0.022, 0.001, 0x5e615f))
+  }
+  parts.push(slab(0, foot - 0.23, face + 0.006, 0.25, 0.2, 0.012, 0xb9b6a6))
   return fuse(...parts)
 }
 

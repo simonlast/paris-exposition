@@ -7,7 +7,7 @@ import { africa, beasts, beds, frieze, masks, porch, vases } from './africaPlan.
 // The north and south sides carry the same parapet and plinth. Traces of
 // carving on the north wall in A45405 are too slanted to copy and are left out.
 // x runs east and z south, in metres of the plate.
-const mud = 0x7c6154
+const mud = 0x634a3e
 const both = [-1, 1]
 type P2 = readonly [number, number]
 type Hole = readonly [u0: number, u1: number, y0: number, y1: number]
@@ -83,7 +83,7 @@ function wall(f: Form, a: P2, b: P2, { y0 = 0, base, horns, holes = [], thick = 
   const normal = (u: number, y: number) =>
     new Vector3((out(u - 0.05, y) - out(u + 0.05, y)) / 0.1, (out(u, y - 0.05) - out(u, y + 0.05)) / 0.1, 1).normalize()
   f.at(a[0], 0, a[1], bearing, () => {
-    f.use('roughcast', mud, tone)
+    f.use('mud', mud, tone)
     const us = cuts(0, long, 0.36, holes.flatMap((h) => [h[0], h[1]])),
       ys = cuts(y0, y1, 0.36, holes.flatMap((h) => [h[2], h[3]]))
     const p = (u: number, y: number): XYZ => [u, y, out(u, y)]
@@ -140,6 +140,15 @@ function wall(f: Form, a: P2, b: P2, { y0 = 0, base, horns, holes = [], thick = 
         if (u) f.tri(line[0], line[k], line[k - 1])
         else f.tri(line[0], line[k - 1], line[k])
     }
+    // Mud is rounded by hand where two walls meet, which also closes the joint.
+    f.tube([[0, y0, -0.015], [0, (y0 + base) / 2, -0.015], [0, base - 0.02, -0.015]], 0.035, 8)
+    // Two parapets meet in a blunt cone, thicker than either.
+    const corner = (horns ?? []).find((h) => h[0] === 0)
+    if (corner && thick > 0.4) {
+      const [, peak] = corner,
+        rise = peak - base
+      f.lathe(0.25, -0.25, [[base - 0.5, 0.3], [base, 0.31], [base + 0.35 * rise, 0.27], [base + 0.7 * rise, 0.22], [peak - 0.1, 0.17], [peak + 0.01, 0.12], [peak + 0.05, 0.02]], 14)
+    }
   })
 }
 // Flat ring between two openings that share a foot, for stepped door frames.
@@ -182,7 +191,7 @@ function westPorch(f: Form) {
   wall(f, [22, z0], [x, z0], { base: 10.55, roof: 9.9, horns: [[0.05, 11.3, 0.9], [2.85, 12.1, 1.25]] })
   wall(f, [x, z1], [22, z1], { base: 10.55, roof: 9.9, horns: [[0.05, 12, 1.25], [2.85, 11.3, 0.9]] })
   f.at(x, 0, axis, 90, () => {
-    f.use('roughcast', mud, 0.98)
+    f.use('mud', mud, 0.98)
     for (const b of sunk) niche(f, hole(b, 0), 0, 0.2)
     // Three fascias step back to the carved band, three more to the doorway.
     const step = porch.step
@@ -299,7 +308,7 @@ function eastFront(f: Form) {
   wall(f, [44.2, z0], [x, z0], { base: 8.3, roof: 8 })
   wall(f, [x, z1], [37, z1], { base: 10.42, roof: 9.8, horns: [[0.05, 11.3, 1.2], [4.6, 11, 1]] })
   f.at(x, 0, 0, 270, () => {
-    f.use('roughcast', mud, 0.98)
+    f.use('mud', mud, 0.98)
     for (const b of sunk) niche(f, hole(b, 0), 0, 0.17)
     for (const b of signs) niche(f, hole(b, 0), 0, 0.05)
     // Door: a lintel band and three plain frames between tapered posts.
@@ -325,7 +334,7 @@ function eastFront(f: Form) {
     f.box(0, africa.floor - 0.05, -1.7, 5, 0.05, 3)
     f.at(0, 0, 0, 0, () => stairs(f, 0.86, 0.07, 0.27, 1.45))
     // Two little gables and the bar between them roof the carved frieze.
-    f.use('roughcast', mud, 1.02)
+    f.use('mud', mud, 1.02)
     const roof = (cx: number) => {
       const w = 0.8,
         eave = 8.22,
@@ -378,14 +387,14 @@ function drum(f: Form) {
           peak = 11.75
         f.use('plaster', 0x2c1c15)
         f.tri([u - w, foot, 0.03], [u + w, foot, 0.03], [u, peak, 0.03])
-        f.use('roughcast', mud, 0.92)
+        f.use('mud', mud, 0.92)
         for (const e of both) f.tube([[u + e * (w + 0.02), foot, 0.02], [u + e * w * 0.5, (foot + peak) / 2, 0.03], [u, peak + 0.08, 0.02]], 0.09, 7)
         f.use('wood', 0x8a6a52)
         for (const e of [-0.42, -0.1, 0.3]) f.tube([[u + e * w * 1.5, foot, 0.07], [u + e * 0.12, peak - 0.35 - 0.5 * Math.abs(e), 0.06]], 0.045, 6)
       }
     })
   })
-  f.use('roughcast', mud, 0.85)
+  f.use('mud', mud, 0.85)
   f.at(0, 12.6, 0, 0, () => {
     const mid: XYZ = [(l + r) / 2, 0, (n + s) / 2]
     line.forEach((a, i) => {
@@ -395,7 +404,7 @@ function drum(f: Form) {
   })
 }
 function spout(f: Form, u: number, y: number, long: number) {
-  f.use('wood', 0x9a7a62, f.vary(0.12))
+  f.use('wood', 0x54423a, f.vary(0.15))
   const r = 0.075
   const end = [u + 0.05 * (f.random() - 0.5), y + 0.02, long] as XYZ
   f.tube([[u, y, -0.1], [u, y + 0.01, long * 0.5], end], (t) => r * (1.12 - 0.22 * t), 9)
@@ -411,7 +420,7 @@ function spout(f: Form, u: number, y: number, long: number) {
 
 // Dome of the great mosque type: a tall egg with drooping ribs and pegs.
 // Half widths read from both sides.
-const egg: P2[] = [[12.4, 3.85], [13.6, 3.78], [14.8, 3.58], [16.2, 3.22], [17.4, 2.86], [18.4, 2.48], [19.2, 2.1], [19.9, 1.68], [20.4, 1.28], [20.8, 0.9], [21.1, 0.58], [21.32, 0.3], [21.45, 0.17], [21.6, 0.17], [21.72, 0.13], [21.8, 0.02]]
+const egg: P2[] = [[12.4, 3.4], [13.6, 3.32], [14.8, 3.18], [16.2, 2.95], [17.4, 2.74], [18.4, 2.48], [19.2, 2.17], [19.9, 1.84], [20.4, 1.5], [20.8, 1.1], [21.1, 0.66], [21.32, 0.32], [21.45, 0.18], [21.6, 0.17], [21.72, 0.13], [21.8, 0.02]]
 const radius = (y: number) => {
   const i = Math.max(1, egg.findIndex(([h]) => h >= y)),
     [a, r] = egg[i - 1],
@@ -421,33 +430,43 @@ const radius = (y: number) => {
 function dome(f: Form) {
   const x = 30.9,
     z = -0.35
-  f.use('roughcast', mud, 0.97)
+  f.use('mud', mud, 0.97)
   // Smooth the profile, and let the wall wander a little by hand.
   const section: number[][] = []
   for (let y = 12.4; y < 21; y += 0.3) section.push([y, (radius(y - 0.15) + 2 * radius(y) + radius(y + 0.15)) / 4 + 0.03 * Math.sin(y * 5)])
   section.push(...egg.filter(([y]) => y > 21).map((p) => [...p]))
   f.lathe(x, z, section, 44, 0.008, 5)
   const at = (a: number, y: number, up: number): XYZ => [x + (radius(y) + up) * Math.sin(a), y, z + (radius(y) + up) * Math.cos(a)]
+  // Rolls of mud with round ends, laid on in rows (A45405, A45444S).
   const rows = [
     // Foot, length, how many, turn, thickness.
-    [19.75, 0.75, 11, 0, 0.15],
-    [18.05, 1.5, 12, 0.5, 0.15],
-    [16.75, 1.45, 13, 0, 0.16],
-    [15.05, 1.45, 14, 0.5, 0.17],
-    [13.2, 2.1, 14, 0, 0.2],
+    [20.05, 0.5, 13, 0, 0.17],
+    [18.35, 1.5, 15, 0.5, 0.165],
+    [17.05, 1.6, 15, 0, 0.17],
+    [15.2, 1.45, 16, 0.5, 0.18],
+    [13.1, 2.2, 16, 0, 0.2],
   ]
   for (const [foot, long, n, turn, r] of rows)
     for (let i = 0; i < n; i++) {
-      const a = ((i + turn + 0.16 * (f.random() - 0.5)) / n) * 2 * Math.PI,
-        low = foot + 0.35 * (f.random() - 0.5),
-        high = Math.min(20.7, low + long * f.vary(0.2)),
-        wide = r * f.vary(0.12)
-      const line: XYZ[] = []
-      const m = 12
-      for (let k = 0; k <= m; k++) line.push(at(a, high + ((low - high) * k) / m, 0.25 * wide * Math.min(1, (2 * k) / m) - 0.02))
-      f.use('roughcast', mud, 0.97 * f.vary(0.05))
-      // Each rib swells out of the wall and ends in a round drop.
-      f.tube(line, (t) => wide * Math.min(1, 0.25 + 2.2 * t) * (t > 0.88 ? Math.sqrt(Math.max(0.0004, 1 - ((t - 0.88) / 0.12) ** 2)) : 1), 9)
+      const a = ((i + turn + 0.3 * (f.random() - 0.5)) / n) * 2 * Math.PI,
+        low = foot + 0.5 * (f.random() - 0.5),
+        high = Math.min(20.75, low + long * f.vary(0.25)),
+        wide = r * f.vary(0.12),
+        lean = 0.05 * (f.random() - 0.5)
+      const line: XYZ[] = [],
+        size: number[] = []
+      const cap = wide / (high - low + 2 * wide)
+      // Close steps in the round ends, longer ones along the roll.
+      const steps = [0, 0.03, 0.12, 0.27, 0.48, 0.73, 1].map((k) => k * cap)
+      const all = [...steps, 0.3, 0.5, 0.7, ...steps.map((k) => 1 - k).reverse()]
+      for (const t of all) {
+        const y = high + wide + (low - high - 2 * wide) * t,
+          e = Math.min(t, 1 - t) / cap
+        line.push(at(a + lean * t, y, 0.3 * wide))
+        size.push(wide * (e < 1 ? Math.sqrt(Math.max(0.0004, 1 - (1 - e) ** 2)) : 1 + 0.08 * Math.sin(9 * t + i)))
+      }
+      f.use('mud', mud, 0.97 * f.vary(0.05))
+      f.tube(line, (t) => size[Math.round(t * (size.length - 1))], 12)
     }
   const pegs = [
     [20.15, 9, 0.5],
@@ -464,8 +483,10 @@ function dome(f: Form) {
         long = 0.72 * f.vary(0.2)
       const p = at(a, h, -0.1),
         d = 0.12 * (f.random() - 0.5)
-      f.use('wood', 0x7d6350, f.vary(0.18))
-      f.tube([p, [p[0] + long * Math.sin(a + d), p[1] + 0.16 * f.vary(0.9), p[2] + long * Math.cos(a + d)]], (t) => 0.036 * (1.1 - 0.25 * t), 6)
+      f.use('wood', 0x3d3129, f.vary(0.22))
+      const rise = 0.16 * f.vary(0.9),
+        bend = 0.05 * (f.random() - 0.5)
+      f.tube([p, [p[0] + 0.55 * long * Math.sin(a + d) + bend, p[1] + 0.55 * rise + bend, p[2] + 0.55 * long * Math.cos(a + d) - bend], [p[0] + long * Math.sin(a + d), p[1] + rise, p[2] + long * Math.cos(a + d)]], (t) => 0.043 * (1.1 - 0.3 * t), 7)
     }
 }
 
@@ -494,7 +515,7 @@ function body(f: Form) {
       horns: [[s < 0 ? 3.35 : 0.05, 10.5, 1.05]],
       holes: s > 0 ? [[0.6, 1.54, 6.72, 7.64], [0.3, 2.02, 1.25, 2.47]] : [],
     })
-    f.use('roughcast', mud, 0.98)
+    f.use('mud', mud, 0.98)
     for (const [X, b, sides] of [
       [24.8, 90, both],
       [37, 270, [1]],
@@ -516,7 +537,7 @@ function body(f: Form) {
   wall(f, [44.3, 8.4], [44.3, 4.2], { base: 9, roof: 8.5, horns: [[0.05, 9.5, 0.6]] })
   wall(f, [37, 8.4], [44.3, 8.4], { base: 9, roof: 8.5, horns: [[7.25, 9.5, 0.6]] })
   // Flat roofs.
-  f.use('roughcast', mud, 0.8)
+  f.use('mud', mud, 0.8)
   const flat = (x0: number, x1: number, z0: number, z1: number, y: number) => f.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0])
   flat(19.2, 22.3, -6.5, 5.2, 9.9)
   flat(37, 45.6, -8.4, 4.2, 9.8)
@@ -538,7 +559,7 @@ function plinth(f: Form) {
       l = Math.hypot(d[0], d[1])
     const [ux, uz] = [d[0] / l, d[1] / l]
     const at = (t: number): P2 => [a[0] + ux * t - uz * out, a[1] + uz * t + ux * out]
-    const run = (t0: number, t1: number) => t1 - t0 > 0.05 && wall(f, at(t0), at(t1), { base: 1.17, thick: 0.3, roof: 0.9, tone: 0.97 })
+    const run = (t0: number, t1: number) => t1 - t0 > 0.05 && wall(f, at(t0), at(t1), { y0: -0.12, base: 1.17, thick: 0.3, roof: 0.9, tone: 0.97 })
     const gap = (lo: number, hi: number) => {
       const [p, q] = [(lo - a[1]) / uz, (hi - a[1]) / uz].sort((s, t) => s - t)
       run(-out, p)
@@ -609,9 +630,9 @@ export function candelabrum(f: Form, x: number, z: number, h: number) {
   f.at(x, 0, z, 0, () => {
     f.use('metal', 0x2c2a26)
     f.lathe(0, 0, [[0, 0.33], [0.07, 0.33], [0.09, 0.29], [0.2, 0.28], [0.22, 0.24], [0.34, 0.2], [0.4, 0.15], [0.46, 0.17], [0.5, 0.17], [0.54, 0.125]].map(([y, r]) => [y * k, r * slim]), 24)
-    f.lathe(0, 0, [[0.54, 0.118], [1.15, 0.112]].map(([y, r]) => [y * k, r * slim]), 28, 0.03, 14)
+    f.lathe(0, 0, [[0.54, 0.118], [1.15, 0.112]].map(([y, r]) => [y * k, r * slim]), 84, 0.045, 14)
     f.lathe(0, 0, [[1.15, 0.13], [1.18, 0.135], [1.32, 0.13], [1.35, 0.115]].map(([y, r]) => [y * k, r * slim]), 20)
-    f.lathe(0, 0, [[1.35, 0.098], [3, 0.08]].map(([y, r]) => [y * k, r * slim]), 28, 0.05, 14)
+    f.lathe(0, 0, [[1.35, 0.098], [3, 0.08]].map(([y, r]) => [y * k, r * slim]), 84, 0.06, 14)
     f.lathe(0, 0, [[3, 0.095], [3.03, 0.1], [3.06, 0.082], [3.1, 0.082], [3.27, 0.11], [3.3, 0.16], [3.34, 0.16], [3.36, 0.06], [3.45, 0.045], [3.52, 0.07], [3.56, 0.11], [3.6, 0.12]].map(([y, r]) => [y * k, r * slim]), 20)
     for (let i = 0; i < 8; i++)
       f.at(0, 0, 0, i * 45, () => {

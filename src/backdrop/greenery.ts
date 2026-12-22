@@ -2,7 +2,7 @@ import * as T from 'three'
 import { palaceGarden } from '../outer/plan.ts'
 import type { FoliageTextures, Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
-import { closeCity, reflectedCity } from '../kit.ts'
+import { cityShade, closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
@@ -194,6 +194,14 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     stand,
     120,
   )
+  const shade = new T.InstancedMesh(stand, new T.MeshStandardMaterial(), sites.length)
+  sites.forEach((t, i) => shade.setMatrixAt(i, place(t)))
+  shade.computeBoundingSphere()
+  shade.name = 'Shade of trees'
+  shade.userData.customFinish = true
+  shade.layers.set(cityShade)
+  shade.castShadow = true
+  scene.add(shade)
   const blocks = new Map<string, typeof sites>()
   for (const t of sites) {
     const court = inCourt(t)

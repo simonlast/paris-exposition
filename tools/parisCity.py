@@ -543,6 +543,26 @@ def main():
     outskirts(out, green, roads)
 
 
+def straighten(kerb):
+    """In 1925 the kerb ran straight in front of the Porte de la Concorde, a pace
+    before the statue (A47212S). Today it bulges out there. The same line is
+    `concordeGLSL` in src/ground/layout.ts."""
+    p = np.array(kerb['line'], float).reshape(-1, 3)[:, :2]
+    x, z = p[:, 0] - 338.3, p[:, 1] + 155.3
+    out, along = 0.995 * x - 0.0995 * z, 0.995 * z + 0.0995 * x
+    bulge = np.flatnonzero((out > 17.3) & (out < 40) & (along > -17) & (along < 24.7))
+    if kerb['closed'] or not len(bulge):
+        return kerb
+    a, b = bulge[0], bulge[-1] + 1
+    turn = np.radians(np.arange(0, 91, 15))
+    new = [(17.3 + 2 * np.sin(t), along[a] + 2 - 2 * np.cos(t)) for t in turn] + [(19.3, 24.5)]
+    new = [(338.3 + 0.995 * u + 0.0995 * v, -155.3 - 0.0995 * u + 0.995 * v) for u, v in new]
+    line = LineString([*p[:a], *new, *p[b:]])
+    n = round(line.length)
+    stones = [line.interpolate(k / n, normalized=True) for k in range(n + 1)]
+    return {'closed': False, 'line': [v for k, q in enumerate(stones) for v in (round(q.x, 2), round(q.y, 2), k)]}
+
+
 def kerbstones(roads):
     """Stones of the kerbs round the Place de la Concorde: x, z and the number
     of metre stones from the start, with the road on the right."""
@@ -560,6 +580,7 @@ def kerbstones(roads):
                 n = round(run.length)
                 stones = [run.interpolate(k / n, normalized=True) for k in range(n + 1)]
                 out.append({'closed': bool(run.is_ring), 'line': [v for k, p in enumerate(stones) for v in (round(p.x, 2), round(p.y, 2), k)]})
+    out = [straighten(k) for k in out]
     path = ROOT / 'src/ground/concordeKerbs.json'
     path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print(path.name, len(out), sum(len(k['line']) // 3 for k in out))

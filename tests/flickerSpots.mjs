@@ -23,6 +23,9 @@ export const climbs = [
 export const walks = [
   { name: 'porte d’honneur', from: [0.4, -225], to: [0.4, -184], stops: [38, 20, 8] },
   { name: 'bridge shops', from: [0, -95], to: [8.5, -20], stops: [70, 35, 12] },
+  // Along the river windows, and across the street towards the shops opposite.
+  { name: 'river windows', from: [17.6, -4], to: [14, -23], stops: [18, 10, 5], up: 1.7 },
+  { name: 'street windows', from: [-4, -44], to: [8.5, -30], stops: [17, 10, 5], up: 1.8 },
   { name: 'pomone', from: [2, 100], to: [40, 111], stops: [36, 24, 14] },
   // The roofs of the stair towers once lay in several sheets.
   {
@@ -43,6 +46,10 @@ export const walks = [
     up: 0.25,
     limit: 4,
   },
+  // The shrubs behind the trellis change mesh at 14.5 and 24 m, where they once
+  // became other plants. Run this one with --returns too. The tub of flowers close
+  // by at the first stop needs the extra room.
+  { name: 'gant shrubs', from: [9, 167.8], to: [24, 147], stops: [24, 14.5], up: 1.8, limit: 3 },
   { name: 'esplanade', from: [0, 90], to: [0, 266], stops: [170, 110, 60, 30] },
   { name: 'sèvres garden', from: [0, 296], to: [0, 266], stops: [28, 18, 10], up: 0.5 },
   { name: 'south avenue', from: [0, 480], to: [0, 391], stops: [85, 50, 20] },

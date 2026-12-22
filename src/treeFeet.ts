@@ -8,10 +8,11 @@ import { Crowd } from './renderer/crowd.ts'
 // crumbs, for a soft edge would look like a stain.
 function heap() {
   const rings = [
-    [0, 0.15],
-    [0.34, 0.1],
-    [0.68, 0.03],
-    [1, 0.006],
+    [0, 0.13],
+    [0.24, 0.1],
+    [0.42, 0.055],
+    [0.7, 0.022],
+    [1, 0.008],
   ]
   const n = 12
   const p: number[] = [],
@@ -45,9 +46,6 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
     roughness: 1,
     transparent: true,
     depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
   })
   material.customProgramCacheKey = () => 'tree-feet'
   material.onBeforeCompile = (s) => {
@@ -70,10 +68,12 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
         `#include <color_fragment>
         float px=length(fwidth(vFoot.xy));
         vec2 at=mod(vFoot.xy,97.);
-        float broad=grit(at*3.1), fine=mix(grit(at*23.),.5,smoothstep(.02,.06,px)), crumb=mix(grit(at*71.),.5,smoothstep(.006,.02,px));
+        float broad=grit(at*3.1), fine=mix(grit(at*23.),.5,smoothstep(.02,.06,px)), crumb=mix(grit(at*71.),.5,smoothstep(.006,.02,px)), sand=mix(grit(at*260.+9.),.5,smoothstep(.002,.006,px));
         // Moist and dark at the bark, dry crumbs further out, a few dead leaves.
-        diffuseColor.rgb=mix(vec3(.052,.037,.024),vec3(.15,.115,.078),smoothstep(.15,.95,vFoot.z+.35*(broad-.5)));
-        diffuseColor.rgb*=.55+.5*fine+.4*crumb;
+        diffuseColor.rgb=mix(vec3(.085,.064,.043),vec3(.16,.125,.086),smoothstep(.15,.95,vFoot.z+.35*(broad-.5)));
+        diffuseColor.rgb*=(.6+.35*fine+.3*crumb+.5*(sand-.5))*mix(.62,1.,smoothstep(.2,.42,crumb+.3*(sand-.5)));
+        // Small stones sit on the soil.
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.27,.22)*(.7+.5*sand),smoothstep(.8,.84,crumb+.12*(sand-.5)));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.045),.8*smoothstep(.8,.86,fine)*step(.45,broad));
         // Crumbs too small to see even out.
         float loose=.45*(fine-.5)+.55*(crumb-.5), soft=mix(.05,.2,smoothstep(.004,.03,px));

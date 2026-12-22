@@ -79,7 +79,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Belgique | A47136S, A47137S | Square letters cut deep. Depth inferred | Done |
 | Studium-Louvre, door and eight boards | A45551, A45506, A46181X, A45560S | Pale raised letters on a rail, painted boards | Done |
 | Place Clichy | A45499S, A45571X | Dark strips standing off the plaster. The west face is too oblique to read and repeats another | Done |
-| Primavera | A47102S | Raised, pale on pale discs | Done |
+| Primavera | A47102S | Raised, pale on pale discs. Over the entrance warm letters 28 cm high on a brown board | Done |
 | Poland, front and gate | A45677, A45411S | Dark on the front, cut and gilded on the gate | Done |
 | Czechoslovakia | A45401S | Pale raised letters | Done, with the kiosk (A46201) |
 | Pavillon du Gant | A47967S, A47968S | Thin plaster letters | Done. The line over the stair is inferred |
@@ -92,5 +92,8 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
 | L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/outer/espritNouveau.ts` |
 | Wine tower, avenue shops | A46215S | Black blocks on a brown board | Done. GRILL under RESTAURANT is inferred from its first and last letters |
-| Tourisme | | | Missing |
+| Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
+| Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Four of the ten lines only fit the lengths |
+| Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
+| Alsace, Bretagne, Pomone's side doors | See `src/outer/`, `src/pomone.ts` | Flat letters from `letters`, with no shadow of their own | Next |
 | Monaco | A45403 | | With the murals thread |

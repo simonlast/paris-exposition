@@ -1,9 +1,10 @@
 import * as T from 'three'
+import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { closeCity } from '../kit.ts'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
+import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { houseMaterial } from './houses.ts'
@@ -29,6 +30,9 @@ const streets = `
     plate=vec2(min(1.,wide.r*2.3),wide.g);
     road=mix(-3.,3.,wide.b);
   }
+  float square=concorde(vGround);
+  road=max(road,square);
+  plate.g*=1.-step(0.,square);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.
   vec2 askew=mat2(.82,.57,-.57,.82)*vGround, other=mat2(.36,.93,-.93,.36)*vGround;
@@ -191,6 +195,13 @@ export function city(scene: T.Scene) {
     mesh.scale.setScalar(0.1)
     mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
+    const shade = mesh.clone()
+    shade.name = 'Shade of houses'
+    shade.userData = { customFinish: true }
+    shade.layers.set(cityShade)
+    shade.castShadow = true
+    shade.receiveShadow = false
+    scene.add(shade)
   }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const streetFinish = (overSite = false) => {
@@ -233,6 +244,8 @@ export function city(scene: T.Scene) {
         turfGLSL +
         pulseGLSL +
         tramRails +
+        concordeGLSL +
+        '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
           .replace(
