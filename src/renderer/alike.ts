@@ -97,7 +97,14 @@ const bare = new WeakMap<T.BufferGeometry, T.BufferGeometry>()
 function colourless(g: T.BufferGeometry) {
   let copy = bare.get(g)
   if (!copy) {
-    copy = new T.BufferGeometry()
+    // A box stays a box. cover.ts and occluders.ts look for them, and without
+    // them nothing behind a wall is left out of the frame.
+    if (g instanceof T.BoxGeometry) {
+      const { width, height, depth } = g.parameters
+      copy = new T.BoxGeometry(width, height, depth)
+      for (const name of Object.keys(copy.attributes)) copy.deleteAttribute(name)
+      copy.clearGroups()
+    } else copy = new T.BufferGeometry()
     copy.name = g.name
     copy.setIndex(g.index)
     for (const [name, a] of Object.entries(g.attributes))
