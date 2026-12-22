@@ -13,7 +13,7 @@ export const record = new URL('../critique/statues/rounds.json', import.meta.url
 // Repeated ornament with no figure in it, and plain masses for pieces that no plate shows
 // clearly. A figure never goes here.
 const ornament =
-  /^(arcade-fruit|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
+  /^(arcade-fruit|petit-(fruit|band|arch|horn|crest)|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
 // Carving that a wall closes off behind. Seen from the front half only.
 const walls = /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|petit-|belgian-(craftsman|hooded|seated)$)/
 export const wall = (cast) => walls.test(cast)

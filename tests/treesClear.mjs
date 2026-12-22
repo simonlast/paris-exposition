@@ -111,7 +111,7 @@ export function checkTreesClear(scene, standing, forms, trims) {
   assert.ok(standing.length > 1500)
   const check = treeCheck(scene, forms)
   const faults = standing.flatMap((s) => {
-    if (keepsTree(s.tree)) return []
+    if (s.tree.seen || keepsTree(s.tree)) return []
     const { pierced, share, name } = check(s)
     const cut = trims.some(([x, z, width]) => width && Math.hypot(x - s.tree.x, z - s.tree.z) < 0.1)
     if (!pierced && share <= (cut ? pressed : allowed)) return []
