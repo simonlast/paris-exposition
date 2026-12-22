@@ -66,7 +66,7 @@ export function flagstones() {
           if(level&&fract(vWhich*13.)>.66){
             vec2 q=vStone.xz; if(vHalf.z>vHalf.x) q=q.yx;
             float way=fract(vWhich*29.)-.5;
-            float line=q.x-way*max(vHalf.x,vHalf.z)-way*1.6*q.y-.34*(texture2D(wearMap,vec2(q.y*.35,vWhich)).b-.5)-.005*(fine.g-.5);
+            float line=q.x-way*max(vHalf.x,vHalf.z)-way*1.6*q.y-.34*(texture2D(wearMap,vec2(q.y*.35,vWhich)).b-.5)-.006*(quick.g-.5);
             crack=(1.-smoothstep(.0015,.004+foot,abs(line)))*min(1.,.007/foot);
             rock*=1.-.6*crack;
           }
@@ -87,7 +87,7 @@ export function flagstones() {
           {
             vec3 grain=level?vec3(g.tilt.x,0.,g.tilt.y):vec3(g.tilt.x,g.tilt.y,g.tilt.x)*.7;
             normal=normalize(normal+(viewMatrix*vec4(grain,0.)).xyz*.55);
-            float rise=(-.007*chip-.004*crack-.007*(1.-smoothstep(0.,.018,edge)))*(1.-smoothstep(.006,.03,foot));
+            float rise=(-.007*chip-.007*(1.-smoothstep(0.,.018,edge)))*(1.-smoothstep(.006,.03,foot));
             vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition);
             vec3 r1=cross(dpy,normal), r2=cross(normal,dpx);
             float area=dot(dpx,r1);

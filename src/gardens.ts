@@ -853,6 +853,8 @@ function turfMaterial(map: T.Texture) {
         float steep=smoothstep(.25,.8,abs(dot(normalize(vNormal),normalize(vViewPosition))));
         vec4 tuft=tussock(vTurf);
         vec2 mown=mownTurf(vTurf,dFdx(vTurf),dFdy(vTurf),tuft.x);
+        // Single blades run together a few metres away.
+        mown.x=mix(mown.x,1.,.6*smoothstep(2.5,7.,away));
         // Between the standing blades the turf is a little darker.
         vec3 thatch=mix(vec3(.112,.136,.055),vec3(.134,.162,.066),tuft.x)*grassTone(tuft,.8);
         // Where no blades stand, the same grass from afar, in the same light.

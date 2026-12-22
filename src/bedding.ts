@@ -649,7 +649,7 @@ function rough(w: Weave) {
     w.index.push(v, v + 1, v + 2, v + 2, v + 1, v + 3, v + 2, v + 3, v + 4)
   }
   const inside = (v: number) => Math.min(0.31, Math.max(-0.31, v))
-  const count = 1800
+  const count = 2800
   for (let i = 0; i < count * share(w); i++) {
     const tuft = tufts[Math.floor(w.rnd() * tufts.length)]
     const loose = w.rnd() < 0.3
@@ -658,7 +658,7 @@ function rough(w: Weave) {
     const at = loose
       ? V(w.jit(0.31), -0.006, w.jit(0.31))
       : V(inside(tuft.x + reach * Math.cos(way)), -0.006, inside(tuft.z + reach * Math.sin(way)))
-    const h = (0.045 + 0.045 * w.rnd()) * (loose ? 0.75 : tuft.tall)
+    const h = (0.034 + 0.036 * w.rnd()) * (loose ? 0.75 : tuft.tall)
     const bend = V(Math.cos(tuft.way), 0, Math.sin(tuft.way))
       .multiplyScalar(loose ? 0.006 : tuft.lean)
       .add(V(w.jit(0.024), 0, w.jit(0.024)))
@@ -1323,7 +1323,7 @@ function beddingMaterial(clock: { value: number }) {
           vPlant.x*=mix(1.,mix(.85,1.,tuft.x)*mix(.78,1.,tone.w),mix(.4,1.,mown));
           // One blade is only a glint at a distance. Close in on the mean.
           vec3 mean=mix(vec3(.17,.2,.09),vec3(.33,.385,.17),mown)*mix(.72,1.08,tone.w);
-          vTone=mix(vTone,mean,.75*smoothstep(5.,26.,away));
+          vTone=mix(vTone,mean,.8*smoothstep(2.5,13.,away));
           vTone*=mix(.34,1.12,grove.r);
           // Uncut grass stays deep green in the shade of the trees (A45691).
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown));
