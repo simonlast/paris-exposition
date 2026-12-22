@@ -45,6 +45,14 @@ function exposure(id: string) {
     case 'A45525':
     case 'A46137S':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // Low winter sun from the left. The great cornice throws its corner about
+    // 2.2 m along the wall and 0.8 m down it.
+    case 'A47919S':
+      return { sun: paris(309, 9), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // The cornice shadow falls straight down the front, about as far as it
+    // projects, which puts a summer sun square to the building.
+    case 'A45523S':
+      return { sun: paris(165, 8.5), haze: 0.34, strength: 4.2, sky: 0.8, environment: 0.7 }
     // The camera studies below take their hour from the lit faces and cast
     // shadows in each plate, and the cloud from its sky. All are estimates.
     // Belgium: the south side is lit and the west porch is in half shade.
@@ -100,6 +108,9 @@ function exposure(id: string) {
       return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
+    // White roof and a bright path under veiled sun, soft shade below the floor.
+    case 'A47063S':
+      return { sun: paris(261, 12.4), haze: 0.8, strength: 2.6, sky: 1, environment: 0.9 }
     case 'A45712S':
       return { sun: paris(198, 10), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
     // The shadow of each pier climbs its neighbour from the left.
