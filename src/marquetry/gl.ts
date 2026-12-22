@@ -1,0 +1,2345 @@
+// Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
+// the same on its first day, then its costly parts can go straight to the card one by one.
+// It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { toVulkan, type Reflection } from './glsl.ts'
+
+/** Turns one stage, as `toVulkan` writes it, into WGSL. */
+export type Compile = (text: string, stage: 'vertex' | 'fragment') => string
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Any = any
+
+type Room = {
+  id: number
+  gpu?: GPUBuffer
+  size: number
+  used: number
+  version: number
+  bytes?: Uint8Array
+}
+type Kind = '2d' | '2d-array' | 'cube' | '3d'
+type Picture = {
+  id: number
+  kind: Kind
+  gpu?: GPUTexture
+  format: GPUTextureFormat
+  w: number
+  h: number
+  d: number
+  levels: number
+  samples: number
+  used: number
+  set: Record<number, number>
+  views: Map<string, GPUTextureView>
+  ids: Map<string, number>
+}
+type Side = { picture: Picture; level: number; layer: number }
+type Frame = {
+  color: (Side | undefined)[]
+  depth?: Side
+  draws: boolean[]
+  read: number
+  clear?: { color: (number[] | undefined)[]; depth?: number; stencil?: number }
+}
+type Attribute = {
+  on: boolean
+  buffer?: Room
+  size: number
+  type: number
+  normal: boolean
+  whole: boolean
+  stride: number
+  offset: number
+  divisor: number
+}
+type Vertices = { id: number; at: Attribute[]; index?: Room; version: number }
+type Place = {
+  stage: number
+  offset: number
+  stride: number
+  count: number
+  rows: number
+  columns: number
+}
+type Location = { program: Program; places: Place[]; picture?: string; whole: boolean }
+type Program = {
+  id: number
+  shaders: Shader[]
+  asked: Map<string, number>
+  about?: Reflection
+  sources: string[]
+  stages: Map<string, GPUShaderModule>
+  data: { f: Float32Array; i: Int32Array; dirty: boolean; at: number }[]
+  units: Map<string, number>
+  active: { name: string; size: number; type: number }[]
+  locations: Map<string, Location>
+  points: number[]
+  groups: Map<string, GPUBindGroup>
+  numbers?: GPUBindGroupLayout
+  loose?: GPUBindGroup
+  failed?: string
+}
+type Shader = { type: number; text: string }
+
+const C: Any = {}
+if (typeof WebGL2RenderingContext !== 'undefined')
+  for (const k in WebGL2RenderingContext)
+    if (typeof (WebGL2RenderingContext as Any)[k] === 'number') C[k] = (WebGL2RenderingContext as Any)[k]
+
+const formats: Record<string, GPUTextureFormat> = {
+  R8: 'r8unorm',
+  RG8: 'rg8unorm',
+  RGB8: 'rgba8unorm',
+  RGBA8: 'rgba8unorm',
+  RGB: 'rgba8unorm',
+  RGBA: 'rgba8unorm',
+  RED: 'r8unorm',
+  RG: 'rg8unorm',
+  SRGB8: 'rgba8unorm-srgb',
+  SRGB8_ALPHA8: 'rgba8unorm-srgb',
+  R16F: 'r16float',
+  RG16F: 'rg16float',
+  RGB16F: 'rgba16float',
+  RGBA16F: 'rgba16float',
+  R32F: 'r32float',
+  RG32F: 'rg32float',
+  RGB32F: 'rgba32float',
+  RGBA32F: 'rgba32float',
+  R11F_G11F_B10F: 'rg11b10ufloat',
+  RGB9_E5: 'rgb9e5ufloat',
+  RGB10_A2: 'rgb10a2unorm',
+  R8UI: 'r8uint',
+  RG8UI: 'rg8uint',
+  RGBA8UI: 'rgba8uint',
+  R16UI: 'r16uint',
+  RG16UI: 'rg16uint',
+  RGBA16UI: 'rgba16uint',
+  R32UI: 'r32uint',
+  RG32UI: 'rg32uint',
+  RGBA32UI: 'rgba32uint',
+  R32I: 'r32sint',
+  RGBA32I: 'rgba32sint',
+  DEPTH_COMPONENT: 'depth32float',
+  DEPTH_COMPONENT16: 'depth32float',
+  DEPTH_COMPONENT24: 'depth32float',
+  DEPTH_COMPONENT32F: 'depth32float',
+  DEPTH24_STENCIL8: 'depth24plus-stencil8',
+  DEPTH32F_STENCIL8: 'depth24plus-stencil8',
+  DEPTH_STENCIL: 'depth24plus-stencil8',
+}
+const channels = (format: GPUTextureFormat) =>
+  /^(rgba|bgra)/.test(format) ? 4 : /^rg\d+[a-z]/.test(format) && !/^rg11/.test(format) ? 2 : 1
+const isDepth = (format: GPUTextureFormat) => format.startsWith('depth')
+const texelBytes = (format: GPUTextureFormat) =>
+  /^(rg11|rgb)/.test(format) && !/^rgba/.test(format)
+    ? 4
+    : (channels(format) * +(format.match(/\d+/)?.[0] ?? 32)) / 8
+
+export async function glOver(
+  canvas: HTMLCanvasElement,
+  compile: Compile,
+  say: (text: string) => void = console.warn,
+) {
+  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
+  if (!adapter) throw Error('This browser has no WebGPU')
+  const features = (
+    ['float32-filterable', 'float32-blendable', 'rg11b10ufloat-renderable'] as GPUFeatureName[]
+  ).filter((f) => adapter.features.has(f))
+  const limits: Record<string, number> = {}
+  for (const k of [
+    'maxTextureDimension2D',
+    'maxTextureArrayLayers',
+    'maxBufferSize',
+    'maxStorageBufferBindingSize',
+    'maxSampledTexturesPerShaderStage',
+    'maxSamplersPerShaderStage',
+    'maxVertexBuffers',
+    'maxVertexAttributes',
+    'maxInterStageShaderVariables',
+    'maxUniformBufferBindingSize',
+  ] as const)
+    limits[k] = adapter.limits[k]
+  const device = await adapter.requestDevice({ requiredFeatures: features, requiredLimits: limits })
+  const { queue } = device
+  const told = new Set<string>()
+  const once = (text: string) => {
+    if (!told.has(text) && told.add(text).size < 60) say(text)
+  }
+  void device.lost.then((e) => say('The card was lost: ' + e.message))
+  device.addEventListener('uncapturederror', (e) => once((e as GPUUncapturedErrorEvent).error.message))
+  const has = (f: string) => device.features.has(f as GPUFeatureName)
+  const shows = canvas.getContext('webgpu')!
+  const shown = navigator.gpu.getPreferredCanvasFormat()
+  shows.configure({ device, format: shown, alphaMode: 'opaque' })
+
+  let ids = 0,
+    epoch = 1,
+    encoder: GPUCommandEncoder | undefined,
+    pass: GPURenderPassEncoder | undefined,
+    passOf: Frame | undefined
+  const doomed: { destroy(): void }[] = []
+  const later: (() => void)[] = []
+  const count = { draws: 0, passes: 0, submits: 0, pipelines: 0, groups: 0 }
+
+  // Numbers for the programs, one after another in one buffer.
+  const ringSize = 8 << 20,
+    ring = new Uint8Array(ringSize),
+    ringCard = device.createBuffer({
+      size: ringSize,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    })
+  let ringAt = 0
+  const programs = new Set<Program>()
+
+  const questions = 1024
+  const asks = device.createQuerySet({ type: 'occlusion', count: questions })
+  const answers = device.createBuffer({
+    size: questions * 8,
+    usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
+  })
+  let asked: Any[] = [],
+    asking: Any
+
+  const begin = () => {
+    if (!encoder) {
+      encoder = device.createCommandEncoder()
+      void Promise.resolve().then(present)
+    }
+    return encoder
+  }
+  const endPass = () => {
+    if (!pass) return
+    pass.end()
+    pass = passOf = undefined
+  }
+  function submit() {
+    settleClears()
+    endPass()
+    if (!encoder) return
+    if (asked.length) {
+      const list = asked
+      asked = []
+      encoder.resolveQuerySet(asks, 0, list.length, answers, 0)
+      const back = device.createBuffer({
+        size: list.length * 8,
+        usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+      })
+      encoder.copyBufferToBuffer(answers, 0, back, 0, list.length * 8)
+      later.push(() =>
+        back.mapAsync(GPUMapMode.READ).then(() => {
+          const got = new BigUint64Array(back.getMappedRange())
+          list.forEach((q, i) => {
+            q.result = got[i] > 0n
+            q.ready = true
+          })
+          back.destroy()
+        }),
+      )
+    }
+    if (ringAt) queue.writeBuffer(ringCard, 0, ring, 0, ringAt)
+    queue.submit([encoder.finish()])
+    count.submits++
+    encoder = undefined
+    ringAt = 0
+    epoch++
+    for (const p of programs) for (const d of p.data) d.dirty = true
+    for (const d of doomed.splice(0)) d.destroy()
+    for (const f of later.splice(0)) f()
+  }
+  const drop = (thing?: { destroy(): void }) => thing && (encoder ? doomed.push(thing) : thing.destroy())
+
+  // ---------------------------------------------------------------- pictures
+  const pictureOf = (kind: Kind): Picture => ({
+    id: ++ids,
+    kind,
+    format: 'rgba8unorm',
+    w: 0,
+    h: 0,
+    d: 1,
+    levels: 1,
+    samples: 1,
+    used: 0,
+    set: {
+      [C.TEXTURE_MIN_FILTER]: C.NEAREST_MIPMAP_LINEAR,
+      [C.TEXTURE_MAG_FILTER]: C.LINEAR,
+      [C.TEXTURE_WRAP_S]: C.REPEAT,
+      [C.TEXTURE_WRAP_T]: C.REPEAT,
+      [C.TEXTURE_WRAP_R]: C.REPEAT,
+      [C.TEXTURE_COMPARE_MODE]: C.NONE,
+      [C.TEXTURE_COMPARE_FUNC]: C.LEQUAL,
+      [C.TEXTURE_BASE_LEVEL]: 0,
+      [C.TEXTURE_MAX_LEVEL]: 1000,
+      [C.TEXTURE_MIN_LOD]: -1000,
+      [C.TEXTURE_MAX_LOD]: 1000,
+    },
+    views: new Map(),
+    ids: new Map(),
+  })
+  const renderable = (f: GPUTextureFormat) =>
+    !/snorm|rgb9/.test(f) && (f !== 'rg11b10ufloat' || has('rg11b10ufloat-renderable'))
+  function allot(
+    p: Picture,
+    format: GPUTextureFormat,
+    w: number,
+    h: number,
+    d: number,
+    levels: number,
+    samples = 1,
+  ) {
+    drop(p.gpu)
+    Object.assign(p, { format, w, h, d, levels, samples })
+    p.views.clear()
+    p.ids.clear()
+    p.id = ++ids
+    p.gpu = device.createTexture({
+      size: [Math.max(1, w), Math.max(1, h), Math.max(1, d)],
+      format,
+      mipLevelCount: levels,
+      sampleCount: samples,
+      dimension: p.kind === '3d' ? '3d' : '2d',
+      usage:
+        GPUTextureUsage.TEXTURE_BINDING |
+        (samples === 1 ? GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC : 0) |
+        (renderable(format) ? GPUTextureUsage.RENDER_ATTACHMENT : 0),
+    })
+  }
+  const formatOf = (name: number, type?: number): GPUTextureFormat => {
+    if (type === C.FLOAT) {
+      if (name === C.RGBA) return 'rgba32float'
+      if (name === C.RED) return 'r32float'
+    }
+    if (type === C.HALF_FLOAT && name === C.RGBA) return 'rgba16float'
+    for (const k in formats) if (C[k] === name) return formats[k]
+    throw Error('No WebGPU format for ' + name)
+  }
+  const sideView = ({ picture: p, level, layer }: Side) => {
+    if (level >= p.levels)
+      once(`Step ${level} of ${p.levels}, ${p.w} by ${p.h} ${p.format} ${new Error().stack}`)
+    const key = `side ${level} ${layer}`
+    let v = p.views.get(key)
+    if (!v)
+      p.views.set(
+        key,
+        (v = p.gpu!.createView({
+          dimension: '2d',
+          baseMipLevel: level,
+          mipLevelCount: 1,
+          baseArrayLayer: layer,
+          arrayLayerCount: 1,
+        })),
+      )
+    return v
+  }
+  const wrap = (n: number): GPUAddressMode =>
+    n === C.REPEAT ? 'repeat' : n === C.MIRRORED_REPEAT ? 'mirror-repeat' : 'clamp-to-edge'
+  const mipped = (n: number) => n !== C.NEAREST && n !== C.LINEAR
+  const compares = (n: number): GPUCompareFunction =>
+    (
+      [
+        'never',
+        'less',
+        'equal',
+        'less-equal',
+        'greater',
+        'not-equal',
+        'greater-equal',
+        'always',
+      ] as const
+    )[n - C.NEVER]
+  const samplers = new Map<string, { id: number; gpu: GPUSampler }>()
+  function samplerOf(p: Picture, compare: boolean, rough: boolean) {
+    const s = p.set,
+      min = s[C.TEXTURE_MIN_FILTER],
+      soft =
+        !rough &&
+        (min === C.LINEAR || min === C.LINEAR_MIPMAP_LINEAR || min === C.LINEAR_MIPMAP_NEAREST),
+      mag = !rough && s[C.TEXTURE_MAG_FILTER] === C.LINEAR,
+      between = !rough && (min === C.LINEAR_MIPMAP_LINEAR || min === C.NEAREST_MIPMAP_LINEAR),
+      most = soft && mag && between && !compare ? Math.max(1, s[0x84fe] ?? 1) : 1,
+      low = mipped(min) ? Math.max(0, s[C.TEXTURE_MIN_LOD]) : 0,
+      // A view without steps still tells nearer from farther, for the two filters.
+      high = mipped(min) ? Math.max(low, Math.min(32, s[C.TEXTURE_MAX_LOD])) : 0.25
+    const sides = [s[C.TEXTURE_WRAP_S], s[C.TEXTURE_WRAP_T], s[C.TEXTURE_WRAP_R]]
+    const key = [soft, mag, between, most, low, high, sides, compare && s[C.TEXTURE_COMPARE_FUNC]].join()
+    let found = samplers.get(key)
+    if (!found) {
+      const gpu = device.createSampler({
+        minFilter: soft ? 'linear' : 'nearest',
+        magFilter: mag ? 'linear' : 'nearest',
+        mipmapFilter: between ? 'linear' : 'nearest',
+        addressModeU: wrap(sides[0]),
+        addressModeV: wrap(sides[1]),
+        addressModeW: wrap(sides[2]),
+        maxAnisotropy: most,
+        lodMinClamp: low,
+        lodMaxClamp: high,
+        ...(compare ? { compare: compares(s[C.TEXTURE_COMPARE_FUNC]) } : {}),
+      })
+      samplers.set(key, (found = { id: ++ids, gpu }))
+    }
+    return found
+  }
+
+  // Small programs of our own: copying, halving, resolving and clearing.
+  const helpers = new Map<string, GPURenderPipeline>()
+  const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
+    @vertex fn v(@builtin(vertex_index) i:u32)->V{let q=vec2f(f32((i<<1u)&2u),f32(i&2u));return V(vec4f(q*2.-1.,0.,1.),vec2f(q.x,1.-q.y));}`
+  const helper = (key: string, fragment: string, more: Partial<GPURenderPipelineDescriptor>) => {
+    let made = helpers.get(key)
+    if (!made) {
+      const module = device.createShaderModule({ code: whole + fragment })
+      const { targets } = more.fragment as { targets?: GPUColorTargetState[] } & GPUFragmentState
+      made = device.createRenderPipeline({
+        layout: 'auto',
+        ...more,
+        vertex: { module },
+        fragment: { module, targets: targets ?? [] },
+      })
+      helpers.set(key, made)
+    }
+    return made
+  }
+  const smooth = device.createSampler({ minFilter: 'linear', magFilter: 'linear' }),
+    sharp = device.createSampler()
+  // Draws one picture into a rectangle of another; `from` and `to` are x, y, w, h.
+  function paint(from: Side, a: number[], to: Side, b: number[], soft: boolean) {
+    const format = to.picture.format
+    const kind =
+      /float32|32float/.test(from.picture.format) && !has('float32-filterable') ? 'load' : 'soft'
+    const pipeline = helper(
+      `paint ${format} ${kind}`,
+      `@group(0) @binding(0) var t:texture_2d<f32>;@group(0) @binding(1) var s:sampler;@group(0) @binding(2) var<uniform> r:vec4f;
+      @fragment fn f(i:V)->@location(0) vec4f{let uv=vec2f(i.uv.x,i.uv.y)*r.zw+r.xy;return ${kind === 'soft' ? 'textureSampleLevel(t,s,uv,0.)' : 'textureLoad(t,vec2i(uv*vec2f(textureDimensions(t))),0)'};}`,
+      { fragment: { targets: [{ format }] } as Any },
+    )
+    const w = Math.max(1, from.picture.w >> from.level),
+      h = Math.max(1, from.picture.h >> from.level)
+    const uniform = device.createBuffer({
+      size: 16,
+      usage: GPUBufferUsage.UNIFORM,
+      mappedAtCreation: true,
+    })
+    new Float32Array(uniform.getMappedRange()).set([a[0] / w, a[1] / h, a[2] / w, a[3] / h])
+    uniform.unmap()
+    const p = begin().beginRenderPass({
+      colorAttachments: [{ view: sideView(to), loadOp: 'load', storeOp: 'store' }],
+    })
+    p.setPipeline(pipeline)
+    p.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: sideView(from) },
+          ...(kind === 'soft' ? [{ binding: 1, resource: soft ? smooth : sharp }] : []),
+          { binding: 2, resource: { buffer: uniform } },
+        ],
+      }),
+    )
+    p.setViewport(b[0], b[1], b[2], b[3], 0, 1)
+    p.draw(3)
+    p.end()
+    doomed.push(uniform)
+    from.picture.used = to.picture.used = epoch
+  }
+  function copy(
+    from: Side,
+    x: number,
+    y: number,
+    to: Side,
+    tx: number,
+    ty: number,
+    w: number,
+    h: number,
+  ) {
+    const base = (f: string) => f.replace('-srgb', '')
+    if (base(from.picture.format) === base(to.picture.format) && from.picture !== to.picture) {
+      begin().copyTextureToTexture(
+        { texture: from.picture.gpu!, mipLevel: from.level, origin: [x, y, from.layer] },
+        { texture: to.picture.gpu!, mipLevel: to.level, origin: [tx, ty, to.layer] },
+        [w, h, 1],
+      )
+      from.picture.used = to.picture.used = epoch
+    } else paint(from, [x, y, w, h], to, [tx, ty, w, h], false)
+  }
+  /** Makes room for the smaller steps of a picture that was made without. */
+  function deepen(p: Picture) {
+    const most = 1 + Math.floor(Math.log2(Math.max(p.w, p.h, 1)))
+    if (p.levels > 1 || most === 1) return
+    const old = p.gpu!
+    rest()
+    p.gpu = undefined
+    allot(p, p.format, p.w, p.h, p.d, most)
+    begin().copyTextureToTexture({ texture: old }, { texture: p.gpu! }, [p.w, p.h, p.d])
+    p.used = epoch
+    doomed.push(old)
+  }
+  function halve(p: Picture) {
+    if (!p.gpu) return
+    deepen(p)
+    if (p.kind === '3d' || !renderable(p.format) || /uint|sint/.test(p.format))
+      return once('No smaller steps for ' + p.kind + ' ' + p.format)
+    for (let layer = 0; layer < p.d; layer++)
+      for (let level = 1; level < p.levels; level++) {
+        const w = Math.max(1, p.w >> level),
+          h = Math.max(1, p.h >> level)
+        paint(
+          { picture: p, level: level - 1, layer },
+          [0, 0, Math.max(1, p.w >> (level - 1)), Math.max(1, p.h >> (level - 1))],
+          { picture: p, level, layer },
+          [0, 0, w, h],
+          true,
+        )
+      }
+  }
+
+  // ---------------------------------------------------------------- state
+  const ground: Frame = { color: [], draws: [true], read: C.COLOR_ATTACHMENT0 }
+  const makeGround = () => {
+    const w = canvas.width,
+      h = canvas.height
+    if (ground.color[0]?.picture.w === w && ground.color[0].picture.h === h) return
+    const color = ground.color[0]?.picture ?? pictureOf('2d'),
+      depth = ground.depth?.picture ?? pictureOf('2d')
+    allot(color, 'rgba8unorm', w, h, 1, 1)
+    allot(depth, 'depth32float', w, h, 1, 1)
+    ground.color = [{ picture: color, level: 0, layer: 0 }]
+    ground.depth = { picture: depth, level: 0, layer: 0 }
+  }
+  const newVertices = (): Vertices => ({
+    id: ++ids,
+    version: ++ids,
+    at: Array.from({ length: 16 }, () => ({
+      on: false,
+      size: 4,
+      type: C.FLOAT,
+      normal: false,
+      whole: false,
+      stride: 0,
+      offset: 0,
+      divisor: 0,
+    })),
+  })
+  const on = new Set<number>([C.DITHER])
+  const s = {
+    viewport: [0, 0, canvas.width, canvas.height],
+    scissor: [0, 0, canvas.width, canvas.height],
+    color: [0, 0, 0, 0],
+    depth: 1,
+    stencil: 0,
+    mask: [true, true, true, true],
+    depthMask: true,
+    depthFunc: C.LESS as number,
+    cull: C.BACK as number,
+    front: C.CCW as number,
+    blend: [C.ONE, C.ZERO, C.ONE, C.ZERO] as number[],
+    equation: [C.FUNC_ADD, C.FUNC_ADD] as number[],
+    constant: [0, 0, 0, 0],
+    offset: [0, 0],
+    stencilFunc: [C.ALWAYS, 0, 0xffffffff] as number[],
+    stencilOp: [C.KEEP, C.KEEP, C.KEEP] as number[],
+    stencilMask: 0xffffffff,
+    draw: ground,
+    read: ground,
+    unit: 0,
+    program: undefined as Program | undefined,
+    vertices: newVertices(),
+    store: {} as Record<number, Any>,
+    buffers: new Map<number, Room>(),
+    points: [] as ({ room: Room; offset: number; size?: number } | undefined)[],
+    renderbuffer: undefined as Picture | undefined,
+  }
+  const plainVertices = s.vertices
+  let changed = true
+  const units: Record<string, Picture | undefined>[] = Array.from({ length: 64 }, () => ({}))
+  const kinds: Record<number, Kind> = {
+    [C.TEXTURE_2D]: '2d',
+    [C.TEXTURE_2D_ARRAY]: '2d-array',
+    [C.TEXTURE_CUBE_MAP]: 'cube',
+    [C.TEXTURE_3D]: '3d',
+  }
+  const targetOf = (t: number): [Kind, number] =>
+    t >= C.TEXTURE_CUBE_MAP_POSITIVE_X && t < C.TEXTURE_CUBE_MAP_POSITIVE_X + 6
+      ? ['cube', t - C.TEXTURE_CUBE_MAP_POSITIVE_X]
+      : [kinds[t], 0]
+  const boundTo = (t: number) => units[s.unit][targetOf(t)[0]]
+
+  const targetsOf = (f: Frame) => f.color.map((c, i) => (c && f.draws[i] !== false ? c : undefined))
+  function openPass(f: Frame) {
+    if (pass && passOf === f && !f.clear) return pass
+    endPass()
+    if (f === ground) makeGround()
+    const { clear } = f
+    f.clear = undefined
+    const colors = targetsOf(f)
+    while (colors.length && !colors[colors.length - 1]) colors.pop()
+    for (const c of [...colors, f.depth]) if (c) c.picture.used = epoch
+    count.passes++
+    const { depth } = f
+    pass = begin().beginRenderPass({
+      colorAttachments: colors.map((c, i) => {
+        if (!c) return null
+        const value = clear?.color[i]
+        return {
+          view: sideView(c),
+          loadOp: value ? 'clear' : 'load',
+          clearValue: value,
+          storeOp: 'store',
+        }
+      }),
+      occlusionQuerySet: asks,
+      ...(depth
+        ? {
+            depthStencilAttachment: {
+              view: sideView(depth),
+              depthLoadOp: clear?.depth !== undefined ? 'clear' : 'load',
+              depthClearValue: clear?.depth ?? 1,
+              depthStoreOp: 'store',
+              ...(depth.picture.format.includes('stencil')
+                ? {
+                    stencilLoadOp: clear?.stencil !== undefined ? 'clear' : 'load',
+                    stencilClearValue: clear?.stencil ?? 0,
+                    stencilStoreOp: 'store',
+                  }
+                : {}),
+            },
+          }
+        : {}),
+    } as GPURenderPassDescriptor)
+    passOf = f
+    set = {}
+    return pass
+  }
+  // What the open pass was last told.
+  let set: {
+    pipeline?: GPURenderPipeline
+    view?: string
+    scissor?: string
+    index?: string
+    vertex?: string[]
+    numbers?: string
+    pictures?: GPUBindGroup
+    constant?: string
+    stencil?: number
+    listed?: boolean
+  } = {}
+  const cleared = new Set<Frame>()
+  function settleClears() {
+    for (const f of cleared) if (f.clear) openPass(f)
+    cleared.clear()
+  }
+  // Before a picture is read, written or let go, what was asked for so far must be in it.
+  const rest = () => {
+    settleClears()
+    endPass()
+  }
+  const sizeOf = (f: Frame) => {
+    if (f === ground) makeGround()
+    const side = f.color.find((c) => c) ?? f.depth
+    return side
+      ? [Math.max(1, side.picture.w >> side.level), Math.max(1, side.picture.h >> side.level)]
+      : [1, 1]
+  }
+  const boxIn = ([x, y, w, h]: number[], [W, H]: number[]) => {
+    const a = Math.min(W, Math.max(0, x)),
+      b = Math.min(H, Math.max(0, y))
+    return [a, b, Math.max(0, Math.min(W, x + w) - a), Math.max(0, Math.min(H, y + h) - b)]
+  }
+
+  function clear(mask: number, value?: number[]) {
+    const f = s.draw,
+      size = sizeOf(f),
+      box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
+    const all = box[0] === 0 && box[1] === 0 && box[2] === size[0] && box[3] === size[1]
+    const paints = !!(mask & C.COLOR_BUFFER_BIT) && s.mask.some((m) => m),
+      deep = !!(mask & C.DEPTH_BUFFER_BIT) && s.depthMask && !!f.depth
+    const stencil = !!(mask & C.STENCIL_BUFFER_BIT) && !!f.depth?.picture.format.includes('stencil')
+    if (all && s.mask.every((m) => m)) {
+      if (!paints && !deep && !stencil) return
+      const c = f.clear ?? { color: [] }
+      if (paints)
+        f.color.forEach(
+          (side, i) => side && f.draws[i] !== false && (c.color[i] = value ?? [...s.color]),
+        )
+      if (deep) c.depth = Math.min(1, Math.max(0, s.depth))
+      if (stencil) c.stencil = s.stencil
+      if (pass && passOf === f) endPass()
+      f.clear = c
+      cleared.add(f)
+      return
+    }
+    if (!box[2] || !box[3]) return
+    const colors = targetsOf(f)
+    const p = openPass(f)
+    const samples = (f.color.find((c) => c) ?? f.depth)!.picture.samples
+    const names = colors.map((c) => c?.picture.format)
+    const writes = s.mask.reduce((n, m, i) => n + (m ? 1 << i : 0), 0)
+    const outs = names
+      .map((n, i) => (n ? `@location(${i}) c${i}:vec4<${/uint/.test(n) ? 'u32' : 'f32'}>,` : ''))
+      .join('')
+    const pipeline = helper(
+      ['clear', names, f.depth?.picture.format, samples, writes, paints, deep].join(),
+      `struct O{${outs}@builtin(frag_depth) d:f32};@group(0) @binding(0) var<uniform> u:array<vec4f,2>;
+      @fragment fn f(i:V)->O{var o:O;${names.map((n, i) => (n ? `o.c${i}=vec4<${/uint/.test(n) ? 'u32' : 'f32'}>(u[0]);` : '')).join('')}o.d=u[1].x;return o;}`,
+      {
+        fragment: {
+          targets: names.map((n) => (n ? { format: n, writeMask: paints ? writes : 0 } : null)),
+        } as Any,
+        multisample: { count: samples },
+        depthStencil: f.depth
+          ? { format: f.depth.picture.format, depthWriteEnabled: deep, depthCompare: 'always' }
+          : undefined,
+      },
+    )
+    const at = room(32)
+    new Float32Array(ring.buffer, at, 8).set([...(value ?? s.color), s.depth, 0, 0, 0])
+    p.setPipeline(pipeline)
+    p.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [{ binding: 0, resource: { buffer: ringCard, offset: at, size: 32 } }],
+      }),
+    )
+    p.setViewport(0, 0, size[0], size[1], 0, 1)
+    p.setScissorRect(box[0], box[1], box[2], box[3])
+    p.draw(3)
+    set = {}
+  }
+  function room(size: number) {
+    const at = ringAt
+    if (at + size > ringSize) return -1
+    ringAt = Math.ceil((at + size) / 256) * 256
+    return at
+  }
+
+  // ---------------------------------------------------------------- programs
+  const typeNames: Record<string, number> = {
+    float: C.FLOAT,
+    vec2: C.FLOAT_VEC2,
+    vec3: C.FLOAT_VEC3,
+    vec4: C.FLOAT_VEC4,
+    int: C.INT,
+    ivec2: C.INT_VEC2,
+    ivec3: C.INT_VEC3,
+    ivec4: C.INT_VEC4,
+    uint: C.UNSIGNED_INT,
+    uvec2: C.UNSIGNED_INT_VEC2,
+    uvec3: C.UNSIGNED_INT_VEC3,
+    uvec4: C.UNSIGNED_INT_VEC4,
+    bool: C.BOOL,
+    mat2: C.FLOAT_MAT2,
+    mat3: C.FLOAT_MAT3,
+    mat4: C.FLOAT_MAT4,
+    sampler2D: C.SAMPLER_2D,
+    sampler3D: C.SAMPLER_3D,
+    samplerCube: C.SAMPLER_CUBE,
+    sampler2DShadow: C.SAMPLER_2D_SHADOW,
+    sampler2DArray: C.SAMPLER_2D_ARRAY,
+    sampler2DArrayShadow: C.SAMPLER_2D_ARRAY_SHADOW,
+    samplerCubeShadow: C.SAMPLER_CUBE_SHADOW,
+    isampler2D: C.INT_SAMPLER_2D,
+    usampler2D: C.UNSIGNED_INT_SAMPLER_2D,
+    isampler2DArray: C.INT_SAMPLER_2D_ARRAY,
+    usampler2DArray: C.UNSIGNED_INT_SAMPLER_2D_ARRAY,
+    isampler3D: C.INT_SAMPLER_3D,
+    usampler3D: C.UNSIGNED_INT_SAMPLER_3D,
+  }
+  const kindOfSampler = (t: string): Kind =>
+    t.includes('Cube') ? 'cube' : t.includes('3D') ? '3d' : t.includes('Array') ? '2d-array' : '2d'
+  // Whether what a stage does ever comes to this name.
+  function reached(text: string) {
+    const parts = new Map<string, string>()
+    for (const part of text.split(/\n(?=(?:@\w+(?:\([^)]*\))?\s*)*fn )/).slice(1)) {
+      const name = part.match(/fn (\w+)/)?.[1]
+      if (name) parts.set(name, part)
+    }
+    const seen = new Set<string>(),
+      next = ['main']
+    while (next.length)
+      for (const [word] of parts.get(next.pop()!)!.matchAll(/[A-Za-z_]\w*/g))
+        if (!seen.has(word)) {
+          seen.add(word)
+          if (parts.has(word)) next.push(word)
+        }
+    return seen
+  }
+  function link(p: Program) {
+    const [vertex, fragment] = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
+      (t) => p.shaders.find((x) => x.type === t)!.text,
+    )
+    const { stages, reflection } = toVulkan(vertex, fragment)
+    p.about = reflection
+    p.sources = [vertex, fragment]
+    // glslang tells only what is really used, as WebGL does.
+    const wgsl = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
+    const seen = wgsl.map(reached)
+    for (const x of reflection.pictures) {
+      x.stages = 0
+      wgsl.forEach((text, i) => {
+        const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`))?.[1]
+        if (v && seen[i].has(v)) x.stages |= 1 << i
+      })
+    }
+    reflection.pictures = reflection.pictures.filter((x) => x.stages)
+    p.stages.set('fragment', shaderOf(wgsl[1]))
+    p.stages.set('', shaderOf(wgsl[0]))
+    p.data = reflection.loose.map(({ size }) => {
+      const f = new Float32Array(size / 4)
+      return { f, i: new Int32Array(f.buffer), dirty: true, at: 0 }
+    })
+    reflection.loose.forEach(({ list }, stage) => {
+      for (const l of list) {
+        let known = p.locations.get(l.name)
+        if (!known) {
+          p.active.push({ name: l.name, size: l.count, type: typeNames[l.type] })
+          p.locations.set(
+            l.name,
+            (known = { program: p, places: [], whole: !/^(float|vec|mat)/.test(l.type) }),
+          )
+          if (l.name.endsWith('[0]')) p.locations.set(l.name.slice(0, -3), known)
+        }
+        const columns = l.type.startsWith('mat') ? +l.type[3] : 1
+        known.places.push({
+          stage,
+          ...l,
+          columns,
+          rows: columns > 1 ? columns : +(l.type.match(/\d/)?.[0] ?? 1),
+        })
+      }
+    })
+    for (const x of reflection.pictures) {
+      p.active.push({ name: x.name, size: 1, type: typeNames[x.type] })
+      p.locations.set(x.name, { program: p, places: [], picture: x.name, whole: true })
+      p.units.set(x.name, 0)
+    }
+    p.numbers = device.createBindGroupLayout({
+      entries: [
+        ...reflection.loose.map((_, i) => ({
+          binding: i,
+          visibility: 1 << i,
+          buffer: { hasDynamicOffset: true },
+        })),
+        ...reflection.blocks.map((b) => ({ binding: b.binding, visibility: b.stages, buffer: {} })),
+      ],
+    })
+  }
+  const shaderOf = (code: string) => {
+    const module = device.createShaderModule({ code: 'diagnostic(off,derivative_uniformity);\n' + code })
+    void module.getCompilationInfo().then((i) => {
+      const e = i.messages.find((m) => m.type === 'error')
+      if (e) once('WGSL: ' + e.message + '\n' + code.split('\n')[e.lineNum - 2])
+    })
+    return module
+  }
+  const vertexStage = (p: Program, cast: string[]) => {
+    const key = cast.join()
+    let made = p.stages.get(key)
+    if (!made) {
+      const { stages } = toVulkan(p.sources[0], p.sources[1], new Set(cast))
+      p.stages.set(key, (made = shaderOf(compile(stages[0], 'vertex'))))
+    }
+    return made
+  }
+
+  // ---------------------------------------------------------------- attributes
+  const card = GPUBufferUsage
+  const nothing = device.createBuffer({ size: 64, usage: card.VERTEX | card.COPY_DST })
+  const bytesOf = (type: number) =>
+    type === C.FLOAT || type === C.INT || type === C.UNSIGNED_INT
+      ? 4
+      : type === C.BYTE || type === C.UNSIGNED_BYTE
+        ? 1
+        : 2
+  const vertexFormat = (a: Attribute): GPUVertexFormat => {
+    if (a.type === C.FLOAT) return (a.size > 1 ? 'float32x' + a.size : 'float32') as GPUVertexFormat
+    const wide = bytesOf(a.type) === 4 ? a.size : a.size === 3 ? 4 : a.size
+    const tail = wide > 1 ? 'x' + wide : ''
+    if (a.type === C.HALF_FLOAT) return ('float16' + tail) as GPUVertexFormat
+    const signed = a.type === C.BYTE || a.type === C.SHORT || a.type === C.INT,
+      bits = 8 * bytesOf(a.type)
+    const start =
+      a.normal && !a.whole ? (signed ? 'snorm' : 'unorm') : a.whole && !signed ? 'uint' : 'sint'
+    // Whole numbers that the program wants as fractions come as signed ones, so
+    // unsigned ones are told apart here.
+    return ((start === 'sint' && !signed ? 'uint' : start) + bits + tail) as GPUVertexFormat
+  }
+  let packer: GPUComputePipeline | undefined
+  const packed = new Map<string, { version: number; gpu: GPUBuffer }>()
+  // WebGPU wants every step between points to be four bytes long, WebGL does not.
+  function repack(b: Room, a: Attribute, stride: number, bytes: number) {
+    const key = [b.id, a.offset, stride, bytes].join()
+    const known = packed.get(key)
+    if (known?.version === b.version) return known.gpu
+    drop(known?.gpu)
+    const n = Math.floor((b.size - a.offset - bytes) / stride) + 1,
+      to = Math.ceil(bytes / 4) * 4
+    packer ??= device.createComputePipeline({
+      layout: 'auto',
+      compute: {
+        module: device.createShaderModule({
+          code: `@group(0) @binding(0) var<storage,read> a:array<u32>;@group(0) @binding(1) var<storage,read_write> b:array<u32>;@group(0) @binding(2) var<uniform> u:vec4u;
+          fn at(i:u32)->u32{return (a[i/4u]>>(8u*(i%4u)))&255u;}
+          @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){let k=g.x+g.y*4194240u;if(k>=arrayLength(&b)){return;}let w=u.w/4u;let v=k/w;let o=u.x+v*u.y+4u*(k%w);var r=0u;for(var i=0u;i<4u;i++){if(4u*(k%w)+i<u.z){r|=at(o+i)<<(8u*i);}}b[k]=r;}`,
+        }),
+      },
+    })
+    rest()
+    const gpu = device.createBuffer({ size: Math.max(16, n * to), usage: card.VERTEX | card.STORAGE })
+    const about = device.createBuffer({ size: 16, usage: card.UNIFORM, mappedAtCreation: true })
+    new Uint32Array(about.getMappedRange()).set([a.offset, stride, bytes, to])
+    about.unmap()
+    const p = begin().beginComputePass()
+    p.setPipeline(packer)
+    p.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: packer.getBindGroupLayout(0),
+        entries: [b.gpu!, gpu, about].map((buffer, binding) => ({ binding, resource: { buffer } })),
+      }),
+    )
+    const groups = Math.ceil((n * to) / 4 / 64)
+    p.dispatchWorkgroups(Math.min(65535, groups), Math.ceil(groups / 65535))
+    p.end()
+    b.used = epoch
+    doomed.push(about)
+    packed.set(key, { version: b.version, gpu })
+    return gpu
+  }
+  type Feed = {
+    layout: (GPUVertexBufferLayout & { attributes: GPUVertexAttribute[] })[]
+    from: { gpu: GPUBuffer; offset: number; room?: Room }[]
+    cast: string[]
+    key: string
+    version: number
+    rooms: [Room, number][]
+  }
+  const feeds = new Map<string, Feed>()
+  function feedOf(p: Program, v: Vertices): Feed {
+    const name = p.id + ' ' + v.id
+    const known = feeds.get(name)
+    if (known?.version === v.version && known.rooms.every(([r, n]) => r.version === n)) return known
+    const feed: Feed = { layout: [], from: [], cast: [], key: '', version: v.version, rooms: [] }
+    const groups = new Map<string, number>()
+    let blank = -1
+    const add = (
+      attribute: GPUVertexAttribute,
+      gpu: GPUBuffer,
+      stride: number,
+      step: GPUVertexStepMode,
+      base: number,
+      r?: Room,
+    ) => {
+      const key = [r?.id ?? 'made' + feed.from.length, stride, step, base].join()
+      let at = groups.get(key)
+      if (at === undefined) {
+        groups.set(key, (at = feed.layout.length))
+        feed.layout.push({ arrayStride: stride, stepMode: step, attributes: [] })
+        feed.from.push({ gpu, offset: base, room: r })
+      }
+      feed.layout[at].attributes.push(attribute)
+    }
+    for (const { name: n, type, location } of p.about!.attributes) {
+      const columns = type.startsWith('mat') ? +type[3] : 1
+      for (let k = 0; k < columns; k++) {
+        const shaderLocation = location + k,
+          a = v.at[shaderLocation]
+        if (!a.on || !a.buffer?.gpu) {
+          if (blank < 0) {
+            blank = feed.layout.length
+            feed.layout.push({ arrayStride: 0, stepMode: 'vertex', attributes: [] })
+            feed.from.push({ gpu: nothing, offset: 0 })
+          }
+          const format = /^u/.test(type) ? 'uint32x4' : /^i/.test(type) ? 'sint32x4' : 'float32x4'
+          feed.layout[blank].attributes.push({ shaderLocation, offset: 0, format })
+          continue
+        }
+        const each = bytesOf(a.type) * a.size,
+          stride = a.stride || each,
+          step = a.divisor ? 'instance' : 'vertex'
+        if (!a.whole && !a.normal && a.type !== C.FLOAT && a.type !== C.HALF_FLOAT) {
+          feed.cast.push(
+            n +
+              (a.type === C.UNSIGNED_BYTE || a.type === C.UNSIGNED_SHORT || a.type === C.UNSIGNED_INT
+                ? '+'
+                : ''),
+          )
+        }
+        const format = vertexFormat(a)
+        feed.rooms.push([a.buffer, a.buffer.version])
+        const taken = bytesOf(a.type) * (bytesOf(a.type) < 4 && a.size === 3 ? 4 : a.size)
+        if (stride % 4 || a.offset % 4 || (a.offset % stride) + taken > stride)
+          add(
+            { shaderLocation, offset: 0, format },
+            repack(a.buffer, a, stride, each),
+            Math.ceil(each / 4) * 4,
+            step,
+            0,
+          )
+        else {
+          const offset = a.offset % stride
+          add(
+            { shaderLocation, offset, format },
+            a.buffer.gpu,
+            stride,
+            step,
+            a.offset - offset,
+            a.buffer,
+          )
+        }
+      }
+    }
+    // Copies made by us depend on what is in the buffer, the rest only on the buffer.
+    const own = feed.from.some((f) => !f.room && f.gpu !== nothing)
+    if (!own) feed.rooms = feed.rooms.map(([r]) => [r, r.version])
+    feed.key = JSON.stringify([feed.layout, feed.cast])
+    feeds.set(name, feed)
+    return feed
+  }
+
+  // ---------------------------------------------------------------- drawing
+  const factor = (n: number): GPUBlendFactor =>
+    (
+      ({
+        [C.ZERO]: 'zero',
+        [C.ONE]: 'one',
+        [C.SRC_COLOR]: 'src',
+        [C.ONE_MINUS_SRC_COLOR]: 'one-minus-src',
+        [C.SRC_ALPHA]: 'src-alpha',
+        [C.ONE_MINUS_SRC_ALPHA]: 'one-minus-src-alpha',
+        [C.DST_COLOR]: 'dst',
+        [C.ONE_MINUS_DST_COLOR]: 'one-minus-dst',
+        [C.DST_ALPHA]: 'dst-alpha',
+        [C.ONE_MINUS_DST_ALPHA]: 'one-minus-dst-alpha',
+        [C.CONSTANT_COLOR]: 'constant',
+        [C.SRC_ALPHA_SATURATE]: 'src-alpha-saturated',
+      }) as Record<number, GPUBlendFactor>
+    )[n]
+  const operation = (n: number): GPUBlendOperation =>
+    n === C.FUNC_SUBTRACT
+      ? 'subtract'
+      : n === C.FUNC_REVERSE_SUBTRACT
+        ? 'reverse-subtract'
+        : n === C.MIN
+          ? 'min'
+          : n === C.MAX
+            ? 'max'
+            : 'add'
+  const stencilOperation = (n: number): GPUStencilOperation =>
+    (
+      ({
+        [C.KEEP]: 'keep',
+        [C.ZERO]: 'zero',
+        [C.REPLACE]: 'replace',
+        [C.INVERT]: 'invert',
+        [C.INCR]: 'increment-clamp',
+        [C.DECR]: 'decrement-clamp',
+        [C.INCR_WRAP]: 'increment-wrap',
+        [C.DECR_WRAP]: 'decrement-wrap',
+      }) as Record<number, GPUStencilOperation>
+    )[n]
+  const pipelines = new Map<string, GPURenderPipeline>()
+  const layouts = new Map<string, { group: GPUBindGroupLayout; whole: GPUPipelineLayout }>()
+  const blanks = new Map<string, Picture>()
+  const blankOf = (kind: Kind, type: string) => {
+    const format: GPUTextureFormat = type.endsWith('Shadow')
+      ? 'depth32float'
+      : type.startsWith('u')
+        ? 'rgba32uint'
+        : type.startsWith('i')
+          ? 'rgba32sint'
+          : 'rgba8unorm'
+    let p = blanks.get(kind + format)
+    if (!p) {
+      blanks.set(kind + format, (p = pictureOf(kind)))
+      allot(p, format, 1, 1, kind === 'cube' ? 6 : 1, 1)
+      if (format === 'rgba8unorm')
+        for (let i = 0; i < p.d; i++)
+          queue.writeTexture(
+            { texture: p.gpu!, origin: [0, 0, i] },
+            new Uint8Array([0, 0, 0, 255]),
+            {},
+            [1, 1],
+          )
+    }
+    return p
+  }
+  const sampled = (p: Picture, type: string): [GPUTextureView, number, string] => {
+    const shadow = type.endsWith('Shadow')
+    const base = Math.min(p.set[C.TEXTURE_BASE_LEVEL], p.levels - 1),
+      last = Math.min(p.set[C.TEXTURE_MAX_LEVEL], p.levels - 1)
+    const key = `${base} ${last}`
+    let v = p.views.get(key),
+      id = p.ids.get(key)
+    if (!v) {
+      v = p.gpu!.createView({
+        dimension: p.kind,
+        baseMipLevel: base,
+        mipLevelCount: Math.max(1, last - base + 1),
+        aspect: isDepth(p.format) ? 'depth-only' : 'all',
+      })
+      p.views.set(key, v)
+      p.ids.set(key, (id = ++ids))
+    }
+    const how = shadow
+      ? 'depth'
+      : /uint/.test(p.format)
+        ? 'uint'
+        : /sint/.test(p.format)
+          ? 'sint'
+          : isDepth(p.format) || (/32float/.test(p.format) && !has('float32-filterable'))
+            ? 'unfilterable-float'
+            : 'float'
+    return [v, id!, how]
+  }
+  let feed: Feed, pipeline: GPURenderPipeline, pipelineKey: string
+
+  function ready(mode: number) {
+    const p = s.program!
+    const f = s.draw
+    if (p.failed || !p.about) return
+    // Pictures first, as what they are decides the layout.
+    const { about } = p
+    const entries: GPUBindGroupEntry[] = []
+    let how = '',
+      which = ''
+    for (const x of about.pictures) {
+      const kind = kindOfSampler(x.type)
+      let t = units[p.units.get(x.name)!][kind]
+      const shadow = x.type.endsWith('Shadow')
+      if (!t?.gpu || (shadow && !isDepth(t.format)) || /^u/.test(x.type) !== /uint/.test(t.format))
+        t = blankOf(kind, x.type)
+      const [view, id, type] = sampled(t, x.type)
+      const sampler = samplerOf(t, shadow, type !== 'float' && type !== 'depth')
+      how += type + ','
+      which += id + ' ' + sampler.id + ','
+      t.used = epoch
+      entries.push(
+        { binding: x.binding, resource: view },
+        { binding: x.binding + 1, resource: sampler.gpu },
+      )
+      for (const w of cleared)
+        if (w.clear && [...w.color, w.depth].some((c) => c?.picture === t)) openPass(w)
+    }
+    feed = feedOf(p, s.vertices)
+    if (feed.layout.length > device.limits.maxVertexBuffers) {
+      once(`${feed.layout.length} buffers for one draw`)
+      return
+    }
+    // Numbers. When the room for them is full, what is there goes to the card first.
+    let need = 0
+    for (const d of p.data) need += d.f.byteLength + 256
+    if (ringAt + need > ringSize) submit()
+    const pass = openPass(f)
+    for (const d of p.data)
+      if (d.dirty) {
+        d.at = room(d.f.byteLength)
+        ring.set(new Uint8Array(d.f.buffer), d.at)
+        d.dirty = false
+      }
+    const colors = targetsOf(f)
+    while (colors.length && !colors[colors.length - 1]) colors.pop()
+    if (changed) {
+      stateKey = JSON.stringify([
+        on.has(C.CULL_FACE) && s.cull,
+        s.front,
+        on.has(C.DEPTH_TEST) && [s.depthMask, s.depthFunc],
+        on.has(C.BLEND) && [s.blend, s.equation],
+        s.mask,
+        on.has(C.POLYGON_OFFSET_FILL) && s.offset,
+        on.has(C.STENCIL_TEST) && [s.stencilFunc[0], s.stencilFunc[2], s.stencilOp, s.stencilMask],
+        on.has(C.SAMPLE_ALPHA_TO_COVERAGE),
+      ])
+      changed = false
+    }
+    const samples = (f.color.find((c) => c) ?? f.depth)!.picture.samples
+    const key = `${p.id}|${mode}|${how}|${stateKey}|${feed.key}|${samples}|${f.depth?.picture.format}|${colors.map((c) => c?.picture.format)}`
+    if (key !== pipelineKey || !pipeline) {
+      let made = pipelines.get(key)
+      if (!made) pipelines.set(key, (made = pipelineOf(p, mode, how, colors, f, samples)))
+      pipeline = made
+      pipelineKey = key
+    }
+    if (set.pipeline !== pipeline) pass.setPipeline((set.pipeline = pipeline))
+    if (!set.listed) {
+      pass.setBindGroup(2, listGroup, [0])
+      set.listed = true
+    }
+    const layout = layouts.get(p.id + how)!
+    p.loose ??= about.blocks.length
+      ? undefined
+      : device.createBindGroup({
+          layout: p.numbers!,
+          entries: p.data.map((d, i) => ({
+            binding: i,
+            resource: { buffer: ringCard, size: d.f.byteLength },
+          })),
+        })
+    const loose =
+      p.loose ??
+      device.createBindGroup({
+        layout: p.numbers!,
+        entries: [
+          ...p.data.map((d, i) => ({
+            binding: i,
+            resource: { buffer: ringCard, size: d.f.byteLength },
+          })),
+          ...about.blocks.map((b, i) => {
+            const at = s.points[p.points[i] ?? 0]!
+            at.room.used = epoch
+            return {
+              binding: b.binding,
+              resource: { buffer: at.room.gpu!, offset: at.offset, size: at.size },
+            }
+          }),
+        ],
+      })
+    const numbers = p.id + ' ' + p.data.map((d) => d.at)
+    if (set.numbers !== numbers || about.blocks.length) {
+      pass.setBindGroup(
+        0,
+        loose,
+        p.data.map((d) => d.at),
+      )
+      set.numbers = numbers
+    }
+    let group = p.groups.get(how + which)
+    if (!group) {
+      if (p.groups.size > 4000) p.groups.clear()
+      p.groups.set(how + which, (group = device.createBindGroup({ layout: layout.group, entries })))
+      count.groups++
+    }
+    if (set.pictures !== group) pass.setBindGroup(1, (set.pictures = group))
+    set.vertex ??= []
+    feed.from.forEach(({ gpu, offset, room: r }, i) => {
+      if (r) r.used = epoch
+      const key = (r?.id ?? 'own' + feed.key.length + i + (gpu as Any).label) + ' ' + offset
+      if (r && set.vertex![i] === key) return
+      pass.setVertexBuffer(i, gpu, offset)
+      set.vertex![i] = key
+    })
+    const size = sizeOf(f),
+      view = s.viewport.join()
+    if (set.view !== view) {
+      const [x, y, w, h] = s.viewport
+      pass.setViewport(x, y, w, h, 0, 1)
+      set.view = view
+    }
+    const box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
+    if (set.scissor !== box.join()) {
+      pass.setScissorRect(box[0], box[1], box[2], box[3])
+      set.scissor = box.join()
+    }
+    if (on.has(C.BLEND) && set.constant !== s.constant.join()) {
+      pass.setBlendConstant(s.constant as Any)
+      set.constant = s.constant.join()
+    }
+    if (on.has(C.STENCIL_TEST) && set.stencil !== s.stencilFunc[1])
+      pass.setStencilReference((set.stencil = s.stencilFunc[1]))
+    count.draws++
+    return pass
+  }
+  let stateKey = ''
+  // Numbers from nought on, one for each draw of a list.
+  const listMost = 8192
+  const listed = device.createBuffer({
+    size: 256 * listMost,
+    usage: card.UNIFORM,
+    mappedAtCreation: true,
+  })
+  const listNumbers = new Int32Array(listed.getMappedRange())
+  for (let i = 0; i < listMost; i++) listNumbers[64 * i] = i
+  listed.unmap()
+  const listing = device.createBindGroupLayout({
+    entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { hasDynamicOffset: true } }],
+  })
+  const listGroup = device.createBindGroup({
+    layout: listing,
+    entries: [{ binding: 0, resource: { buffer: listed, size: 16 } }],
+  })
+  function drawList(
+    p: GPURenderPassEncoder,
+    type: number,
+    counts: Any,
+    ca: number,
+    offsets: Any,
+    oa: number,
+    copies: Any,
+    na: number,
+    n: number,
+  ) {
+    indexed(p, type)
+    const wide = wideOf(type)
+    const own = s.program!.about!.lists && feed.layout.some((l) => l.stepMode === 'instance')
+    if (own && n > listMost) once('A list of more draws than there are numbers for')
+    for (let i = 0; i < n; i++) {
+      if (!counts[ca + i]) continue
+      if (own) p.setBindGroup(2, listGroup, [256 * i])
+      p.drawIndexed(
+        counts[ca + i],
+        copies ? copies[na + i] : 1,
+        offsets[oa + i] / wide,
+        0,
+        own ? 0 : (i << 16) >>> 0,
+      )
+    }
+    if (own) p.setBindGroup(2, listGroup, [0])
+  }
+  function pipelineOf(
+    p: Program,
+    mode: number,
+    how: string,
+    colors: (Side | undefined)[],
+    f: Frame,
+    samples: number,
+  ) {
+    count.pipelines++
+    const about = p.about!
+    const types = how.split(',')
+    let layout = layouts.get(p.id + how)
+    if (!layout) {
+      const group = device.createBindGroupLayout({
+        entries: about.pictures.flatMap((x, i): GPUBindGroupLayoutEntry[] => [
+          {
+            binding: x.binding,
+            visibility: x.stages,
+            texture: {
+              sampleType: types[i] as GPUTextureSampleType,
+              viewDimension: kindOfSampler(x.type),
+            },
+          },
+          {
+            binding: x.binding + 1,
+            visibility: x.stages,
+            sampler: {
+              type:
+                types[i] === 'depth'
+                  ? 'comparison'
+                  : types[i] === 'float'
+                    ? 'filtering'
+                    : 'non-filtering',
+            },
+          },
+        ]),
+      })
+      layout = {
+        group,
+        whole: device.createPipelineLayout({ bindGroupLayouts: [p.numbers!, group, listing] }),
+      }
+      layouts.set(p.id + how, layout)
+    }
+    const deep = on.has(C.DEPTH_TEST),
+      topology = (
+        {
+          [C.TRIANGLES]: 'triangle-list',
+          [C.TRIANGLE_STRIP]: 'triangle-strip',
+          [C.LINES]: 'line-list',
+          [C.LINE_STRIP]: 'line-strip',
+          [C.POINTS]: 'point-list',
+        } as Record<number, GPUPrimitiveTopology>
+      )[mode],
+      solid = topology.startsWith('triangle'),
+      off = on.has(C.POLYGON_OFFSET_FILL) && solid
+    const depth = f.depth?.picture.format
+    const face: GPUStencilFaceState = on.has(C.STENCIL_TEST)
+      ? {
+          compare: compares(s.stencilFunc[0]),
+          failOp: stencilOperation(s.stencilOp[0]),
+          depthFailOp: stencilOperation(s.stencilOp[1]),
+          passOp: stencilOperation(s.stencilOp[2]),
+        }
+      : {}
+    const part = (i: number): GPUBlendComponent => {
+      const name = (n: number) => {
+        const x = factor(n)
+        return i && !x.includes('alpha')
+          ? (x.replace('src', 'src-alpha').replace('dst', 'dst-alpha') as GPUBlendFactor)
+          : x
+      }
+      const op = operation(s.equation[i])
+      return op === 'min' || op === 'max'
+        ? { operation: op, srcFactor: 'one', dstFactor: 'one' }
+        : { operation: op, srcFactor: name(s.blend[2 * i]), dstFactor: name(s.blend[2 * i + 1]) }
+    }
+    const writes = s.mask.reduce((n, m, i) => n + (m ? 1 << i : 0), 0)
+    const written = new Set(
+      [...p.sources[1].matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
+    )
+    if (!written.size) written.add(0)
+    return device.createRenderPipeline({
+      layout: layout.whole,
+      vertex: { module: vertexStage(p, feed.cast), entryPoint: 'main', buffers: feed.layout },
+      primitive: {
+        topology,
+        // Pictures are kept upside down for WebGPU, so what turned left turns right.
+        frontFace: s.front === C.CCW ? 'cw' : 'ccw',
+        cullMode: on.has(C.CULL_FACE) && solid ? (s.cull === C.FRONT ? 'front' : 'back') : 'none',
+        ...(topology.endsWith('strip') ? { stripIndexFormat: 'uint32' as const } : {}),
+      },
+      multisample: {
+        count: samples,
+        alphaToCoverageEnabled: samples > 1 && on.has(C.SAMPLE_ALPHA_TO_COVERAGE) && !!colors[0],
+      },
+      depthStencil: depth
+        ? {
+            format: depth,
+            depthWriteEnabled: deep && s.depthMask,
+            depthCompare: deep ? compares(s.depthFunc) : 'always',
+            depthBias: off ? Math.round(s.offset[1]) : 0,
+            depthBiasSlopeScale: off ? s.offset[0] : 0,
+            ...(depth.includes('stencil')
+              ? {
+                  stencilFront: face,
+                  stencilBack: face,
+                  stencilReadMask: s.stencilFunc[2],
+                  stencilWriteMask: s.stencilMask,
+                }
+              : {}),
+          }
+        : undefined,
+      fragment: {
+        module: p.stages.get('fragment')!,
+        entryPoint: 'main',
+        targets: colors.map((c, i) => {
+          if (!c) return null
+          const { format } = c.picture
+          const mixes =
+            !/uint|sint/.test(format) && (!/32float/.test(format) || has('float32-blendable'))
+          return {
+            format,
+            writeMask: written.has(i) ? writes : 0,
+            blend: on.has(C.BLEND) && mixes ? { color: part(0), alpha: part(1) } : undefined,
+          }
+        }),
+      },
+    })
+  }
+  function indexed(pass: GPURenderPassEncoder, type: number) {
+    const b = s.vertices.index!
+    b.used = epoch
+    const key = b.id + ' ' + type
+    if (set.index === key) return
+    pass.setIndexBuffer(b.gpu!, type === C.UNSIGNED_INT ? 'uint32' : 'uint16')
+    set.index = key
+  }
+  const wideOf = (type: number) => (type === C.UNSIGNED_INT ? 4 : 2)
+
+  const back = device.createShaderModule({
+    code: `@group(0) @binding(0) var t:texture_2d<f32>;
+    @vertex fn v(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{return vec4f(vec2f(f32((i<<1u)&2u),f32(i&2u))*2.-1.,0.,1.);}
+    @fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f{let s=vec2i(textureDimensions(t));return vec4f(textureLoad(t,vec2i(i32(p.x),s.y-1-i32(p.y)),0).rgb,1.);}`,
+  })
+  let presenter: GPURenderPipeline | undefined
+  function present() {
+    if (!encoder) return
+    rest()
+    if (ground.color[0]?.picture.used === epoch) {
+      presenter ??= device.createRenderPipeline({
+        layout: 'auto',
+        vertex: { module: back },
+        fragment: { module: back, targets: [{ format: shown }] },
+      })
+      const p = encoder.beginRenderPass({
+        colorAttachments: [
+          { view: shows.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' },
+        ],
+      })
+      p.setPipeline(presenter)
+      p.setBindGroup(
+        0,
+        device.createBindGroup({
+          layout: presenter.getBindGroupLayout(0),
+          entries: [{ binding: 0, resource: sideView(ground.color[0]) }],
+        }),
+      )
+      p.draw(3)
+      p.end()
+    }
+    submit()
+  }
+
+  // ---------------------------------------------------------------- sending pictures
+  const isView = ArrayBuffer.isView
+  const store = (k: number, usual = 0) => s.store[k] ?? usual
+  function send(
+    p: Picture,
+    layer: number,
+    level: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    format: number,
+    type: number,
+    from: Any,
+    start = 0,
+  ) {
+    if (!from || !w || !h || !d) return
+    if (p.used === epoch) submit()
+    const flip = !!store(C.UNPACK_FLIP_Y_WEBGL),
+      times = !!store(C.UNPACK_PREMULTIPLY_ALPHA_WEBGL)
+    const origin: [number, number, number] = [x, y, z + layer]
+    const skipRows = store(C.UNPACK_SKIP_ROWS),
+      skip = store(C.UNPACK_SKIP_PIXELS)
+    if (!isView(from)) {
+      const bitmap = typeof ImageBitmap !== 'undefined' && from instanceof ImageBitmap
+      queue.copyExternalImageToTexture(
+        { source: from, origin: [skip, skipRows], flipY: flip && !bitmap },
+        { texture: p.gpu!, mipLevel: level, origin, premultipliedAlpha: times && !bitmap },
+        [w, h, 1],
+      )
+      return
+    }
+    const parts =
+      format === C.RED || format === C.RED_INTEGER || format === C.DEPTH_COMPONENT
+        ? 1
+        : format === C.RG || format === C.RG_INTEGER
+          ? 2
+          : format === C.RGB || format === C.RGB_INTEGER
+            ? 3
+            : 4
+    const packedType =
+      type === C.UNSIGNED_INT_10F_11F_11F_REV ||
+      type === C.UNSIGNED_INT_5_9_9_9_REV ||
+      type === C.UNSIGNED_INT_2_10_10_10_REV
+    const one = packedType ? 4 : bytesOf(type),
+      texel = packedType ? 4 : one * parts
+    const align = store(C.UNPACK_ALIGNMENT, 4),
+      across = store(C.UNPACK_ROW_LENGTH) || w,
+      row = Math.ceil((across * texel) / align) * align
+    let bytes = new Uint8Array(
+      from.buffer,
+      from.byteOffset + start * ((from as Any).BYTES_PER_ELEMENT ?? 1),
+    )
+    const high = store(C.UNPACK_IMAGE_HEIGHT) || h
+    let offset = skipRows * row + skip * texel + store(C.UNPACK_SKIP_IMAGES) * row * high
+    const want = texelBytes(p.format)
+    let bytesPerRow = row,
+      rowsPerImage = high
+    if (parts === 3 || flip || times || want !== texel) {
+      const out = new Uint8Array(w * h * d * want),
+        full =
+          parts === 3
+            ? type === C.FLOAT
+              ? new Uint8Array(new Float32Array([1]).buffer)
+              : type === C.HALF_FLOAT
+                ? new Uint8Array(new Uint16Array([0x3c00]).buffer)
+                : new Uint8Array(one).fill(255)
+            : undefined
+      if (want !== (parts === 3 ? 4 * one : texel))
+        once(`Pictures of ${texel} bytes a point do not fit ${p.format}`)
+      for (let k = 0; k < d; k++)
+        for (let j = 0; j < h; j++) {
+          const a = offset + k * row * high + (flip ? h - 1 - j : j) * row,
+            b = (k * h + j) * w * want
+          if (parts !== 3) out.set(bytes.subarray(a, a + w * texel), b)
+          else
+            for (let i = 0; i < w; i++) {
+              out.set(bytes.subarray(a + i * texel, a + (i + 1) * texel), b + i * want)
+              out.set(full!, b + i * want + texel)
+            }
+          if (times && texel === 4 && one === 1)
+            for (let i = b; i < b + w * 4; i += 4)
+              for (let c = 0; c < 3; c++) out[i + c] = (out[i + c] * out[i + 3] + 127) / 255
+        }
+      bytes = out
+      offset = 0
+      bytesPerRow = w * want
+      rowsPerImage = h
+    }
+    if (isDepth(p.format)) return once('Depth cannot be sent from memory')
+    queue.writeTexture(
+      { texture: p.gpu!, mipLevel: level, origin },
+      bytes,
+      { offset, bytesPerRow, rowsPerImage },
+      [w, h, d],
+    )
+  }
+
+  // Reading back takes a while with WebGPU: the buffer fills when the card is done.
+  const waiting = new Set<Promise<unknown>>()
+  function readBack(
+    side: Side,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    done: (rows: Uint8Array) => void,
+  ) {
+    rest()
+    const texel = texelBytes(side.picture.format),
+      row = Math.ceil((w * texel) / 256) * 256
+    const buffer = device.createBuffer({ size: row * h, usage: card.COPY_DST | card.MAP_READ })
+    begin().copyTextureToBuffer(
+      { texture: side.picture.gpu!, mipLevel: side.level, origin: [x, y, side.layer] },
+      { buffer, bytesPerRow: row },
+      [w, h, 1],
+    )
+    side.picture.used = epoch
+    const all = new Promise<void>((ok, no) =>
+      later.push(() =>
+        buffer.mapAsync(GPUMapMode.READ).then(() => {
+          const from = new Uint8Array(buffer.getMappedRange()),
+            out = new Uint8Array(w * h * texel)
+          for (let j = 0; j < h; j++) out.set(from.subarray(j * row, j * row + w * texel), j * w * texel)
+          buffer.destroy()
+          done(out)
+          ok()
+        }, no),
+      ),
+    )
+    waiting.add(all)
+    void all.finally(() => waiting.delete(all))
+    return all
+  }
+  const half = (n: number) => {
+    const e = (n >> 10) & 31,
+      m = n & 1023,
+      v = e ? (e === 31 ? (m ? NaN : Infinity) : 2 ** (e - 15) * (1 + m / 1024)) : (2 ** -14 * m) / 1024
+    return n >> 15 ? -v : v
+  }
+  // What the card kept, in the form that was asked for.
+  function asAsked(rows: Uint8Array, kept: GPUTextureFormat, format: number, type: number) {
+    const n = channels(kept),
+      want = format === C.RED || format === C.RED_INTEGER ? 1 : format === C.RG ? 2 : 4,
+      bits = 8 * (texelBytes(kept) / n)
+    if (n === want && bits === 8 * bytesOf(type)) return rows
+    const from =
+      bits === 8 ? rows : bits === 16 ? new Uint16Array(rows.buffer) : new Float32Array(rows.buffer)
+    const size = from.length / n
+    const out =
+      type === C.FLOAT
+        ? new Float32Array(size * want)
+        : type === C.HALF_FLOAT
+          ? new Uint16Array(size * want)
+          : new Uint8Array(size * want)
+    for (let i = 0; i < size; i++)
+      for (let c = 0; c < want; c++) {
+        const v =
+          c < n
+            ? from[i * n + c]
+            : c === 3
+              ? type === C.HALF_FLOAT
+                ? 0x3c00
+                : type === C.FLOAT
+                  ? 1
+                  : 255
+              : 0
+        out[i * want + c] = c < n && bits === 16 && type === C.FLOAT ? half(v) : v
+      }
+    return new Uint8Array(out.buffer)
+  }
+
+  // ---------------------------------------------------------------- the context
+  const attach = (attachment: number, side: Side | undefined, target: number) => {
+    const f = target === C.READ_FRAMEBUFFER ? s.read : s.draw
+    rest()
+    if (attachment >= C.COLOR_ATTACHMENT0 && attachment < C.COLOR_ATTACHMENT0 + 16)
+      f.color[attachment - C.COLOR_ATTACHMENT0] = side
+    else f.depth = side
+  }
+  const bufferOf = (target: number) =>
+    target === C.ELEMENT_ARRAY_BUFFER ? s.vertices.index : s.buffers.get(target)
+  const makeBuffer = (b: Room, size: number) => {
+    if (b.gpu && b.size === size && b.used !== epoch) return
+    drop(b.gpu)
+    b.size = size
+    b.version = ++ids
+    b.id = ++ids
+    b.gpu = device.createBuffer({
+      size: Math.max(16, Math.ceil(size / 4) * 4),
+      usage: card.VERTEX | card.INDEX | card.UNIFORM | card.STORAGE | card.COPY_DST | card.COPY_SRC,
+    })
+  }
+  const fill = (b: Room, at: number, data: Uint8Array) => {
+    if (b.used === epoch) submit()
+    b.version = ++ids
+    const size = data.byteLength
+    if (at % 4) return once('A write that does not start on four bytes')
+    const even = size & ~3
+    if (even) queue.writeBuffer(b.gpu!, at, data as Any, 0, even)
+    if (size > even) {
+      if (at + size < b.size) once('A write that does not end on four bytes')
+      const tail = new Uint8Array(4)
+      tail.set(data.subarray(even))
+      queue.writeBuffer(b.gpu!, at + even, tail)
+    }
+  }
+  const view = (data: Any, at = 0, length = 0) =>
+    data instanceof ArrayBuffer
+      ? new Uint8Array(data)
+      : new Uint8Array(
+          data.buffer,
+          data.byteOffset + at * (data.BYTES_PER_ELEMENT ?? 1),
+          length
+            ? length * (data.BYTES_PER_ELEMENT ?? 1)
+            : data.byteLength - at * (data.BYTES_PER_ELEMENT ?? 1),
+        )
+  const setNumbers = (l: Location | null, v: ArrayLike<number>, from = 0, length = v.length) => {
+    if (!l) return
+    if (l.picture) {
+      l.program.units.set(l.picture, v[from])
+      return
+    }
+    for (const { stage, offset, stride, count: n, rows, columns } of l.places) {
+      const d = l.program.data[stage],
+        to: Float32Array | Int32Array = l.whole ? d.i : d.f
+      let i = from
+      for (let k = 0; k < n && i < from + length; k++)
+        for (let c = 0; c < columns; c++)
+          for (let r = 0; r < rows; r++) to[(offset + k * stride) / 4 + c * 4 + r] = v[i++]
+      d.dirty = true
+    }
+  }
+  const pointer = (
+    i: number,
+    size: number,
+    type: number,
+    normal: boolean,
+    stride: number,
+    offset: number,
+    whole: boolean,
+  ) => {
+    Object.assign(s.vertices.at[i], {
+      buffer: s.buffers.get(C.ARRAY_BUFFER),
+      size,
+      type,
+      normal,
+      stride,
+      offset,
+      whole,
+    })
+    s.vertices.version = ++ids
+  }
+  const extensions: Record<string, Any> = {
+    EXT_color_buffer_float: {},
+    EXT_color_buffer_half_float: {},
+    OES_texture_float_linear: has('float32-filterable') ? {} : null,
+    EXT_float_blend: has('float32-blendable') ? {} : null,
+    EXT_texture_filter_anisotropic: {
+      TEXTURE_MAX_ANISOTROPY_EXT: 0x84fe,
+      MAX_TEXTURE_MAX_ANISOTROPY_EXT: 0x84ff,
+    },
+    KHR_parallel_shader_compile: { COMPLETION_STATUS_KHR: 0x91b1 },
+    WEBGL_multi_draw: {
+      multiDrawElementsWEBGL(
+        mode: number,
+        counts: Any,
+        ca: number,
+        type: number,
+        offsets: Any,
+        oa: number,
+        n: number,
+      ) {
+        const p = ready(mode)
+        if (p) drawList(p, type, counts, ca, offsets, oa, undefined, 0, n)
+      },
+      multiDrawElementsInstancedWEBGL(
+        mode: number,
+        counts: Any,
+        ca: number,
+        type: number,
+        offsets: Any,
+        oa: number,
+        copies: Any,
+        na: number,
+        n: number,
+      ) {
+        const p = ready(mode)
+        if (p) drawList(p, type, counts, ca, offsets, oa, copies, na, n)
+      },
+    },
+  }
+  const L = device.limits
+  const state = (k: number, v: () => Any) => [k, v] as const
+  const parameters = new Map<number, () => Any>([
+    state(C.MAX_TEXTURE_IMAGE_UNITS, () => Math.min(32, L.maxSampledTexturesPerShaderStage)),
+    state(C.MAX_VERTEX_TEXTURE_IMAGE_UNITS, () => Math.min(32, L.maxSampledTexturesPerShaderStage)),
+    state(C.MAX_COMBINED_TEXTURE_IMAGE_UNITS, () => 64),
+    state(C.MAX_TEXTURE_SIZE, () => L.maxTextureDimension2D),
+    state(C.MAX_CUBE_MAP_TEXTURE_SIZE, () => L.maxTextureDimension2D),
+    state(C.MAX_3D_TEXTURE_SIZE, () => L.maxTextureDimension3D),
+    state(C.MAX_ARRAY_TEXTURE_LAYERS, () => L.maxTextureArrayLayers),
+    state(C.MAX_RENDERBUFFER_SIZE, () => L.maxTextureDimension2D),
+    state(C.MAX_VERTEX_ATTRIBS, () => 16),
+    state(C.MAX_VERTEX_UNIFORM_VECTORS, () => 4096),
+    state(C.MAX_FRAGMENT_UNIFORM_VECTORS, () => 4096),
+    state(C.MAX_VARYING_VECTORS, () => L.maxInterStageShaderVariables),
+    state(C.MAX_UNIFORM_BUFFER_BINDINGS, () => 24),
+    state(C.MAX_SAMPLES, () => 4),
+    state(C.SAMPLES, () => 0),
+    state(C.MAX_DRAW_BUFFERS, () => 8),
+    state(C.MAX_COLOR_ATTACHMENTS, () => 8),
+    state(0x84ff, () => 16),
+    state(C.VERSION, () => 'WebGL 2.0 (Marquetry over WebGPU)'),
+    state(C.SHADING_LANGUAGE_VERSION, () => 'WebGL GLSL ES 3.00'),
+    state(C.VENDOR, () => 'Marquetry'),
+    state(C.RENDERER, () => 'WebGPU'),
+    state(C.SCISSOR_BOX, () => new Int32Array(s.scissor)),
+    state(C.VIEWPORT, () => new Int32Array(s.viewport)),
+    state(C.VERTEX_ARRAY_BINDING, () => (s.vertices === plainVertices ? null : s.vertices)),
+    state(C.IMPLEMENTATION_COLOR_READ_FORMAT, () => C.RGBA),
+    state(C.IMPLEMENTATION_COLOR_READ_TYPE, () => C.UNSIGNED_BYTE),
+    state(C.CURRENT_PROGRAM, () => s.program ?? null),
+    state(C.ACTIVE_TEXTURE, () => C.TEXTURE0 + s.unit),
+    state(C.DRAW_FRAMEBUFFER_BINDING, () => (s.draw === ground ? null : s.draw)),
+    state(C.READ_FRAMEBUFFER_BINDING, () => (s.read === ground ? null : s.read)),
+    state(C.TEXTURE_BINDING_2D, () => units[s.unit]['2d'] ?? null),
+    state(C.ARRAY_BUFFER_BINDING, () => s.buffers.get(C.ARRAY_BUFFER) ?? null),
+    state(C.ELEMENT_ARRAY_BUFFER_BINDING, () => s.vertices.index ?? null),
+  ])
+  const change =
+    <A extends Any[]>(f: (...a: A) => void) =>
+    (...a: A) => {
+      f(...a)
+      changed = true
+    }
+  const none = () => {}
+
+  const gl: Any = {
+    ...C,
+    canvas,
+    get drawingBufferWidth() {
+      return canvas.width
+    },
+    get drawingBufferHeight() {
+      return canvas.height
+    },
+    drawingBufferColorSpace: 'srgb',
+    unpackColorSpace: 'srgb',
+    getContextAttributes: () => ({
+      alpha: false,
+      antialias: false,
+      depth: true,
+      stencil: false,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    }),
+    isContextLost: () => false,
+    getExtension: (name: string) => extensions[name] ?? null,
+    getSupportedExtensions: () => Object.keys(extensions).filter((k) => extensions[k]),
+    getParameter(k: number) {
+      if (parameters.has(k)) return parameters.get(k)!()
+      if (k in s.store) return s.store[k]
+      once('Nothing known about parameter 0x' + k.toString(16))
+      return null
+    },
+    getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
+    getError: () => 0,
+    getInternalformatParameter: () => new Int32Array([4]),
+    makeXRCompatible: async () => {},
+
+    enable: change((k: number) => void on.add(k)),
+    disable: change((k: number) => void on.delete(k)),
+    isEnabled: (k: number) => on.has(k),
+    hint: none,
+    lineWidth: none,
+    pixelStorei: (k: number, v: Any) => void (s.store[k] = v),
+    viewport: (...v: number[]) => void (s.viewport = v),
+    scissor: (...v: number[]) => void (s.scissor = v),
+    clearColor: (...v: number[]) => void (s.color = v),
+    clearDepth: (v: number) => void (s.depth = v),
+    clearStencil: (v: number) => void (s.stencil = v),
+    colorMask: change((...v: boolean[]) => void (s.mask = v)),
+    depthMask: change((v: boolean) => void (s.depthMask = v)),
+    depthFunc: change((v: number) => void (s.depthFunc = v)),
+    depthRange: none,
+    cullFace: change((v: number) => void (s.cull = v)),
+    frontFace: change((v: number) => void (s.front = v)),
+    polygonOffset: change((...v: number[]) => void (s.offset = v)),
+    blendFunc: change((a: number, b: number) => void (s.blend = [a, b, a, b])),
+    blendFuncSeparate: change((...v: number[]) => void (s.blend = v)),
+    blendEquation: change((v: number) => void (s.equation = [v, v])),
+    blendEquationSeparate: change((...v: number[]) => void (s.equation = v)),
+    blendColor: (...v: number[]) => void (s.constant = v),
+    stencilFunc: change((...v: number[]) => void (s.stencilFunc = v)),
+    stencilOp: change((...v: number[]) => void (s.stencilOp = v)),
+    stencilMask: change((v: number) => void (s.stencilMask = v)),
+    sampleCoverage: none,
+
+    clear: (mask: number) => clear(mask),
+    clearBufferuiv(buffer: number, i: number, v: ArrayLike<number>) {
+      const f = s.draw
+      f.clear ??= { color: [] }
+      if (pass && passOf === f) endPass()
+      f.clear.color[i] = Array.from(v)
+      cleared.add(f)
+    },
+
+    createBuffer: (): Room => ({ id: ++ids, size: 0, used: 0, version: 0 }),
+    isBuffer: (b: Room) => !!b,
+    deleteBuffer(b: Room | null) {
+      drop(b?.gpu)
+      if (b) b.gpu = undefined
+    },
+    bindBuffer(target: number, b: Room | null) {
+      if (target === C.ELEMENT_ARRAY_BUFFER) s.vertices.index = b ?? undefined
+      else if (b) s.buffers.set(target, b)
+      else s.buffers.delete(target)
+    },
+    bindBufferBase(target: number, i: number, b: Room | null) {
+      s.points[i] = b ? { room: b, offset: 0 } : undefined
+    },
+    bindBufferRange(target: number, i: number, b: Room, offset: number, size: number) {
+      s.points[i] = { room: b, offset, size }
+    },
+    bufferData(target: number, data: Any, usage: number, at = 0, length = 0) {
+      const b = bufferOf(target)!
+      if (target === C.PIXEL_PACK_BUFFER) {
+        b.size = typeof data === 'number' ? data : data.byteLength
+        b.bytes = new Uint8Array(b.size)
+        return
+      }
+      const bytes = typeof data === 'number' ? undefined : view(data, at, length)
+      makeBuffer(b, bytes ? bytes.byteLength : data)
+      if (bytes) fill(b, 0, bytes)
+    },
+    bufferSubData(target: number, to: number, data: Any, at = 0, length = 0) {
+      fill(bufferOf(target)!, to, view(data, at, length))
+    },
+    getBufferSubData(target: number, at: number, to: Any, start = 0, length = 0) {
+      const v = view(to, start, length),
+        from = bufferOf(target)!.bytes!
+      v.set(from.subarray(at, at + v.length))
+    },
+
+    createVertexArray: newVertices,
+    deleteVertexArray(v: Vertices | null) {
+      if (v) for (const k of feeds.keys()) if (k.endsWith(' ' + v.id)) feeds.delete(k)
+    },
+    bindVertexArray: (v: Vertices | null) => void (s.vertices = v ?? plainVertices),
+    enableVertexAttribArray(i: number) {
+      s.vertices.at[i].on = true
+      s.vertices.version = ++ids
+    },
+    disableVertexAttribArray(i: number) {
+      s.vertices.at[i].on = false
+      s.vertices.version = ++ids
+    },
+    vertexAttribDivisor(i: number, n: number) {
+      s.vertices.at[i].divisor = n
+      s.vertices.version = ++ids
+    },
+    vertexAttribPointer: (
+      i: number,
+      size: number,
+      type: number,
+      normal: boolean,
+      stride: number,
+      offset: number,
+    ) => pointer(i, size, type, normal, stride, offset, false),
+    vertexAttribIPointer: (i: number, size: number, type: number, stride: number, offset: number) =>
+      pointer(i, size, type, false, stride, offset, true),
+
+    createShader: (type: number): Shader => ({ type, text: '' }),
+    shaderSource: (x: Shader, text: string) => void (x.text = text),
+    getShaderSource: (x: Shader) => x.text,
+    compileShader: none,
+    deleteShader: none,
+    getShaderParameter: () => true,
+    getShaderInfoLog: () => '',
+    createProgram(): Program {
+      const p: Program = {
+        id: ++ids,
+        shaders: [],
+        asked: new Map(),
+        sources: [],
+        stages: new Map(),
+        data: [],
+        units: new Map(),
+        active: [],
+        locations: new Map(),
+        points: [],
+        groups: new Map(),
+      }
+      programs.add(p)
+      return p
+    },
+    attachShader: (p: Program, x: Shader) => void p.shaders.push(x),
+    detachShader: none,
+    bindAttribLocation: none,
+    linkProgram(p: Program) {
+      try {
+        link(p)
+      } catch (e) {
+        p.failed = String((e as Error).message)
+        once('Program: ' + p.failed.slice(0, 600))
+      }
+    },
+    validateProgram: none,
+    deleteProgram: (p: Program | null) => void (p && programs.delete(p)),
+    useProgram: (p: Program | null) => void (s.program = p ?? undefined),
+    getProgramInfoLog: (p: Program) => p.failed ?? '',
+    getProgramParameter: (p: Program, k: number) =>
+      k === C.ACTIVE_UNIFORMS
+        ? p.active.length
+        : k === C.ACTIVE_ATTRIBUTES
+          ? (p.about?.attributes.length ?? 0)
+          : k === C.LINK_STATUS
+            ? !p.failed
+            : true,
+    getActiveUniform: (p: Program, i: number) => p.active[i],
+    getActiveAttrib(p: Program, i: number) {
+      const a = p.about!.attributes[i]
+      return { name: a.name, size: 1, type: typeNames[a.type] }
+    },
+    getAttribLocation: (p: Program, name: string) =>
+      p.about?.attributes.find((a) => a.name === name)?.location ?? -1,
+    getUniformLocation: (p: Program, name: string) => p.locations.get(name) ?? null,
+    getUniformBlockIndex: (p: Program, name: string) => {
+      const i = p.about!.blocks.findIndex((b) => b.name === name)
+      return i < 0 ? C.INVALID_INDEX : i
+    },
+    uniformBlockBinding: (p: Program, i: number, point: number) => void (p.points[i] = point),
+
+    createTexture: () => ({ ...pictureOf('2d'), kind: undefined }),
+    isTexture: (p: Picture | null) => !!p?.gpu,
+    deleteTexture(p: Picture | null) {
+      if (!p?.gpu) return
+      drop(p.gpu)
+      p.gpu = undefined
+      for (const u of units) for (const k in u) if (u[k] === p) u[k] = undefined
+    },
+    activeTexture: (n: number) => void (s.unit = n - C.TEXTURE0),
+    bindTexture(target: number, p: Picture | null) {
+      const [kind] = targetOf(target)
+      if (p) p.kind ??= kind
+      units[s.unit][kind] = p ?? undefined
+    },
+    texParameteri: (t: number, k: number, v: number) => void (boundTo(t)!.set[k] = v),
+    texParameterf: (t: number, k: number, v: number) => void (boundTo(t)!.set[k] = v),
+    getTexParameter: (t: number, k: number) => boundTo(t)!.set[k] ?? (k === 0x84fe ? 1 : null),
+    generateMipmap(t: number) {
+      rest()
+      halve(boundTo(t)!)
+    },
+    texStorage2D(t: number, levels: number, format: number, w: number, h: number) {
+      const p = boundTo(t)!
+      allot(p, formatOf(format), w, h, p.kind === 'cube' ? 6 : 1, levels)
+    },
+    texStorage3D: (t: number, levels: number, format: number, w: number, h: number, d: number) =>
+      allot(boundTo(t)!, formatOf(format), w, h, d, levels),
+    texImage2D(t: number, level: number, inside: number, ...a: Any[]) {
+      const p = boundTo(t)!,
+        [, layer] = targetOf(t)
+      const short = a.length < 6
+      const from = short ? a[2] : a[5],
+        w = short ? from.width : a[0],
+        h = short ? from.height : a[1],
+        format = short ? a[0] : a[3],
+        type = short ? a[1] : a[4]
+      if (!level && (!p.gpu || p.w !== w || p.h !== h || !layer))
+        if (!(p.kind === 'cube' && layer))
+          allot(p, formatOf(inside, type), w, h, p.kind === 'cube' ? 6 : 1, 1)
+      if (level >= p.levels) deepen(p)
+      if (level >= p.levels) return once('A step of a picture without room')
+      send(p, layer, level, 0, 0, 0, w, h, 1, format, type, from, a[6])
+    },
+    texImage3D(
+      t: number,
+      level: number,
+      inside: number,
+      w: number,
+      h: number,
+      d: number,
+      _b: number,
+      format: number,
+      type: number,
+      from: Any,
+    ) {
+      const p = boundTo(t)!
+      if (!level) allot(p, formatOf(inside, type), w, h, d, 1)
+      send(p, 0, level, 0, 0, 0, w, h, d, format, type, from)
+    },
+    texSubImage2D(t: number, level: number, x: number, y: number, ...a: Any[]) {
+      const p = boundTo(t)!,
+        [, layer] = targetOf(t)
+      if (a.length < 5) send(p, layer, level, x, y, 0, a[2].width, a[2].height, 1, a[0], a[1], a[2])
+      else send(p, layer, level, x, y, 0, a[0], a[1], 1, a[2], a[3], a[4], a[5])
+    },
+    texSubImage3D: (
+      t: number,
+      level: number,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      format: number,
+      type: number,
+      from: Any,
+      at?: number,
+    ) => send(boundTo(t)!, 0, level, x, y, z, w, h, d, format, type, from, at),
+    copyTexSubImage2D(
+      t: number,
+      level: number,
+      tx: number,
+      ty: number,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+    ) {
+      rest()
+      const from = s.read.color[s.read === ground ? 0 : s.read.read - C.COLOR_ATTACHMENT0]!
+      copy(from, x, y, { picture: boundTo(t)!, level, layer: targetOf(t)[1] }, tx, ty, w, h)
+    },
+    copyTexSubImage3D(
+      t: number,
+      level: number,
+      tx: number,
+      ty: number,
+      tz: number,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+    ) {
+      rest()
+      const from = s.read.color[s.read === ground ? 0 : s.read.read - C.COLOR_ATTACHMENT0]!
+      copy(from, x, y, { picture: boundTo(t)!, level, layer: tz }, tx, ty, w, h)
+    },
+
+    createRenderbuffer: () => pictureOf('2d'),
+    isRenderbuffer: (p: Any) => !!p,
+    deleteRenderbuffer(p: Picture | null) {
+      drop(p?.gpu)
+      if (p) p.gpu = undefined
+    },
+    bindRenderbuffer: (_t: number, p: Picture | null) => void (s.renderbuffer = p ?? undefined),
+    renderbufferStorage: (_t: number, format: number, w: number, h: number) =>
+      allot(s.renderbuffer!, formatOf(format), w, h, 1, 1),
+    renderbufferStorageMultisample: (
+      _t: number,
+      samples: number,
+      format: number,
+      w: number,
+      h: number,
+    ) => allot(s.renderbuffer!, formatOf(format), w, h, 1, 1, samples > 1 ? 4 : 1),
+    createFramebuffer: (): Frame => ({ color: [], draws: [true], read: C.COLOR_ATTACHMENT0 }),
+    isFramebuffer: (f: Any) => !!f,
+    deleteFramebuffer(f: Frame | null) {
+      if (!f) return
+      if (passOf === f) endPass()
+      f.clear = undefined
+      if (s.draw === f) s.draw = ground
+      if (s.read === f) s.read = ground
+    },
+    bindFramebuffer(target: number, f: Frame | null) {
+      if (target !== C.READ_FRAMEBUFFER) s.draw = f ?? ground
+      if (target !== C.DRAW_FRAMEBUFFER) s.read = f ?? ground
+    },
+    checkFramebufferStatus: () => C.FRAMEBUFFER_COMPLETE,
+    framebufferTexture2D: (t: number, at: number, side: number, p: Picture | null, level: number) =>
+      attach(at, p ? { picture: p, level, layer: targetOf(side)[1] } : undefined, t),
+    framebufferTextureLayer: (t: number, at: number, p: Picture | null, level: number, layer: number) =>
+      attach(at, p ? { picture: p, level, layer } : undefined, t),
+    framebufferRenderbuffer: (t: number, at: number, _r: number, p: Picture | null) =>
+      attach(at, p ? { picture: p, level: 0, layer: 0 } : undefined, t),
+    drawBuffers(list: number[]) {
+      const f = s.draw
+      const now = f.color.map((_, i) => list[i] !== undefined && list[i] !== C.NONE)
+      if (f !== ground) {
+        if (passOf === f && now.join() !== f.draws.join()) rest()
+        f.draws = list.map((n) => n !== C.NONE)
+      }
+    },
+    readBuffer: (n: number) => void (s.read.read = n),
+    invalidateFramebuffer: none,
+    blitFramebuffer(
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+      a0: number,
+      b0: number,
+      a1: number,
+      b1: number,
+      mask: number,
+      filter: number,
+    ) {
+      rest()
+      const { read, draw } = s
+      if (read === ground || draw === ground) makeGround()
+      if (mask & C.COLOR_BUFFER_BIT) {
+        const from = read.color[read === ground ? 0 : read.read - C.COLOR_ATTACHMENT0]
+        const same = x1 - x0 === a1 - a0 && y1 - y0 === b1 - b0
+        if (from)
+          for (const to of targetsOf(draw)) {
+            if (!to) continue
+            if (from.picture.samples > 1) {
+              const p = begin().beginRenderPass({
+                colorAttachments: [
+                  {
+                    view: sideView(from),
+                    resolveTarget: sideView(to),
+                    loadOp: 'load',
+                    storeOp: 'store',
+                  },
+                ],
+              })
+              p.end()
+              from.picture.used = to.picture.used = epoch
+            } else if (same) copy(from, x0, y0, to, a0, b0, x1 - x0, y1 - y0)
+            else
+              paint(
+                from,
+                [x0, y0, x1 - x0, y1 - y0],
+                to,
+                [a0, b0, a1 - a0, b1 - b0],
+                filter === C.LINEAR,
+              )
+          }
+      }
+      if (mask & C.DEPTH_BUFFER_BIT && read.depth && draw.depth) {
+        const from = read.depth,
+          to = draw.depth
+        if (
+          from.picture.samples === 1 &&
+          from.picture.format === to.picture.format &&
+          from.picture.w === to.picture.w &&
+          from.picture.h === to.picture.h
+        )
+          begin().copyTextureToTexture({ texture: from.picture.gpu! }, { texture: to.picture.gpu! }, [
+            to.picture.w,
+            to.picture.h,
+            1,
+          ])
+        else {
+          const many = from.picture.samples > 1,
+            format = to.picture.format
+          const pipeline = helper(
+            `depth ${many} ${format}`,
+            `@group(0) @binding(0) var t:texture_depth_${many ? 'multisampled_' : ''}2d;
+            @fragment fn f(i:V)->@builtin(frag_depth) f32{return textureLoad(t,vec2i(i.p.xy),0);}`,
+            {
+              fragment: { targets: [] } as Any,
+              depthStencil: { format, depthWriteEnabled: true, depthCompare: 'always' },
+            },
+          )
+          const p = begin().beginRenderPass({
+            colorAttachments: [],
+            depthStencilAttachment: {
+              view: sideView(to),
+              depthLoadOp: 'load',
+              depthStoreOp: 'store',
+              ...(format.includes('stencil')
+                ? { stencilLoadOp: 'load' as const, stencilStoreOp: 'store' as const }
+                : {}),
+            },
+          })
+          p.setPipeline(pipeline)
+          p.setBindGroup(
+            0,
+            device.createBindGroup({
+              layout: pipeline.getBindGroupLayout(0),
+              entries: [
+                {
+                  binding: 0,
+                  resource: from.picture.gpu!.createView({ aspect: 'depth-only' }),
+                },
+              ],
+            }),
+          )
+          p.draw(3)
+          p.end()
+        }
+        from.picture.used = to.picture.used = epoch
+      }
+    },
+    readPixels(x: number, y: number, w: number, h: number, format: number, type: number, to: Any) {
+      const f = s.read
+      if (f === ground) makeGround()
+      const from = f.color[f === ground ? 0 : f.read - C.COLOR_ATTACHMENT0]!
+      const pack = s.buffers.get(C.PIXEL_PACK_BUFFER)
+      if (!pack) once('A picture is read at once, which WebGPU cannot do: it arrives later')
+      const out = pack ? pack.bytes!.subarray(to ?? 0) : view(to)
+      void readBack(from, x, y, w, h, (rows) => {
+        const got = asAsked(rows, from.picture.format, format, type)
+        out.set(got.subarray(0, out.length))
+      })
+    },
+
+    fenceSync() {
+      submit()
+      const sync = { done: false }
+      void Promise.all([...waiting, queue.onSubmittedWorkDone()]).then(() => (sync.done = true))
+      return sync
+    },
+    clientWaitSync: (x: { done: boolean }) => (x.done ? C.ALREADY_SIGNALED : C.TIMEOUT_EXPIRED),
+    getSyncParameter: (x: { done: boolean }) => (x.done ? C.SIGNALED : C.UNSIGNALED),
+    deleteSync: none,
+    flush: submit,
+    finish: submit,
+    createQuery: () => ({ ready: false, result: false }),
+    deleteQuery: none,
+    beginQuery(_t: number, q: Any) {
+      if (asked.length >= questions) submit()
+      q.ready = false
+      q.result = false
+      asking = q
+      openPass(s.draw).beginOcclusionQuery(asked.length)
+      asked.push(q)
+    },
+    endQuery() {
+      if (pass && asking) pass.endOcclusionQuery()
+      asking = undefined
+    },
+    getQueryParameter: (q: Any, k: number) => (k === C.QUERY_RESULT_AVAILABLE ? q.ready : q.result),
+
+    drawArrays(mode: number, first: number, n: number) {
+      if (n) ready(mode)?.draw(n, 1, first)
+    },
+    drawArraysInstanced(mode: number, first: number, n: number, copies: number) {
+      if (n && copies) ready(mode)?.draw(n, copies, first)
+    },
+    drawElements: (mode: number, n: number, type: number, offset: number) =>
+      gl.drawElementsInstanced(mode, n, type, offset, 1),
+    drawElementsInstanced(mode: number, n: number, type: number, offset: number, copies: number) {
+      if (!n || !copies) return
+      const p = ready(mode)
+      if (!p) return
+      indexed(p, type)
+      p.drawIndexed(n, copies, offset / wideOf(type))
+    },
+  }
+  for (const [n, size] of [
+    ['1', 1],
+    ['2', 2],
+    ['3', 3],
+    ['4', 4],
+  ] as const)
+    for (const t of ['f', 'i', 'ui']) {
+      gl[`uniform${n}${t}`] = (l: Location | null, ...v: number[]) => setNumbers(l, v)
+      gl[`uniform${n}${t}v`] = (
+        l: Location | null,
+        v: ArrayLike<number>,
+        from?: number,
+        length?: number,
+      ) => setNumbers(l, v, from, length || undefined)
+      if (t === 'f' && size > 1)
+        gl[`uniformMatrix${n}fv`] = (l: Location | null, _t: boolean, v: ArrayLike<number>) =>
+          setNumbers(l, v)
+      gl[`vertexAttrib${n}fv`] = none
+    }
+  /** The picture on the page, the lowest row first. */
+  const read = async () => {
+    makeGround()
+    const { w, h } = ground.color[0]!.picture
+    let out: Uint8Array | undefined
+    const done = readBack(ground.color[0]!, 0, 0, w, h, (rows) => (out = rows))
+    submit()
+    await done
+    return { w, h, rows: out! }
+  }
+  return {
+    gl: gl as WebGL2RenderingContext,
+    device,
+    count,
+    read,
+    idle: () => queue.onSubmittedWorkDone(),
+  }
+}

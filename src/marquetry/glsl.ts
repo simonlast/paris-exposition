@@ -131,6 +131,8 @@ export type Reflection = {
   pictures: { name: string; type: string; binding: number; stages: number }[]
   blocks: { name: string; binding: number; stages: number }[]
   outputs: number
+  /** Whether it asks which draw of a list it is. */
+  lists: boolean
 }
 const plain = (type: string) => type.replace(/^([iu]?)sampler/, '$1texture').replace(/Shadow$/, '')
 const samplerOf = (type: string) => (type.endsWith('Shadow') ? 'samplerShadow' : 'sampler')
@@ -235,9 +237,17 @@ const isDeep = (text: string, at: number) => {
   return deep > 0
 }
 
-/** Both stages of a program as Vulkan would have them, and what they ask for. */
-export function toVulkan(vertex: string, fragment: string) {
-  const reflection: Reflection = { attributes: [], loose: [], pictures: [], blocks: [], outputs: 1 }
+/** Both stages of a program as Vulkan would have them, and what they ask for. The
+ *  attributes in `whole` arrive as whole numbers and become fractions here. */
+export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<string> = new Set()) {
+  const reflection: Reflection = {
+    attributes: [],
+    loose: [],
+    pictures: [],
+    blocks: [],
+    outputs: 1,
+    lists: false,
+  }
   // Places of what goes from one stage to the next.
   const between = new Map<string, number>()
   let next = 0
@@ -321,14 +331,12 @@ export function toVulkan(vertex: string, fragment: string) {
             return `${plain(type)} ${name}_t,${samplerOf(type)} ${name}_s`
           },
         )
-        const all = new Map(
-          [...maps].filter(
-            ([n]) => !own.has(n) && !RegExp(`\\b(float|int|[iu]?vec\\d)\\s+${n}\\b`).test(text),
-          ),
-        )
+        const all = new Map([...maps].filter(([n]) => !own.has(n)))
         for (const [n, type] of own) all.set(n, type)
         for (const [name, type] of all) {
           if (!text.includes(name)) continue
+          // A number of the same name somewhere in it: only what reads a picture is one.
+          const alone = own.has(name) || !RegExp(`\\b(float|int|[iu]?vec\\d)\\s+${name}\\b`).test(text)
           text = text
             .replace(
               RegExp(`\\b(texelFetch|texelFetchOffset|textureSize)\\s*\\(\\s*${name}\\b`, 'g'),
@@ -339,7 +347,8 @@ export function toVulkan(vertex: string, fragment: string) {
               (all, call: string) =>
                 call === 'textureSize' ? all : `${call}(${type}(${name}_t,${name}_s)`,
             )
-            .replace(
+          if (alone)
+            text = text.replace(
               RegExp(`([(,]\\s*)${name}(?:\\[\\s*0\\s*\\])?(?=\\s*[,)])`, 'g'),
               `$1${name}_t,${name}_s`,
             )
@@ -362,6 +371,8 @@ export function toVulkan(vertex: string, fragment: string) {
     const passing = (kind: string, way: string, type: string, list: string) =>
       names(list)
         .map((n) => {
+          // Nothing sends it, so nothing reads it either.
+          if (stage && !between.has(bare(n))) return `${type} ${n};`
           const name = bare(n),
             columns = wide[type] ?? 1,
             array = n.includes('['),
@@ -428,10 +439,12 @@ export function toVulkan(vertex: string, fragment: string) {
       s.replace(/\bvoid\s+main\s*\(\s*(void)?\s*\)/, 'void joined_main()') +
       `\nvoid main(){${before.join('')}joined_main();${after.join('')}}`
     // One number says which draw of a list it is and which copy.
+    const lists = /\bgl_DrawID\b/.test(s)
+    if (lists) reflection.lists = true
     s = s
       .replace(/\bgl_VertexID\b/g, 'gl_VertexIndex')
-      .replace(/\bgl_InstanceID\b/g, '(gl_InstanceIndex&65535)')
-      .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16)')
+      .replace(/\bgl_InstanceID\b/g, lists ? '(gl_InstanceIndex&65535)' : 'gl_InstanceIndex')
+      .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16|listed)')
     reflection.loose.push(layOut(loose, structs))
     const block = loose.length
       ? `layout(std140,set=0,binding=${stage}) uniform Loose{\n${loose
@@ -442,7 +455,10 @@ export function toVulkan(vertex: string, fragment: string) {
           .join('\n')}\n`
       : ''
     const structsFirst = [...head].sort((a, b) => +/^struct/.test(b) - +/^struct/.test(a))
-    return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${structsFirst.join('\n')}\n${block}${s}`
+    // Which draw it is comes from here when copies have attributes of their own, as
+    // those are then counted from the first.
+    const number = lists ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : ''
+    return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
   const stages = [convert(vertex, 0), convert(fragment, 1)]
   return { stages, reflection }
