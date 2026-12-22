@@ -67,3 +67,10 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape: "A Primavera", 3D scan by [Artur Coelho](https://sketchfab.com/3d-models/a-primavera-5a6f22b007d9470eb018b75b7e6ad8d4), 4 December 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: levelled, scaled to the museum's depth, cut to its slab, fine carving added from photographs, horns, one fingertip and one opening rebuilt.
 - Fine carving: six photographs by Mike Steele, 11 April 2018, Wikimedia Commons, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Their numbers are in `research/sources/esplanade.json`.
 - Seen: all sides. Inferred: the horns' rings between the photographs, the depth of the finest lines, and how strong the paint was in 1925. The plate shows it faint.
+
+## Figure with the garland, decorators' court
+
+- Plates: A47966S (2000 pixels, the figure about 600 high) and A47965S from the same spot. Sculptor not known yet.
+- Shape: `tools/sculpture/court/`. Body from the sharpened photograph, head and raised hand from a restored crop of it, roses carved at 39 places read off the photograph.
+- Seen: the outline from the west, her pose, the cap of hair with its lit edge, the raised hand with its fold, the garland in three swags of roses with fluted bands, the plinth of two blocks. Inferred: the features of the face, which is in shade, the lowered hand, the far side, the whole back, and every rose that the camera did not see.
+- Place, from the ground line of the plinth in A47965S: about 0.3 m nearer the camera than the air photograph gave. Height 1.95 m on a plinth of 0.51 m.

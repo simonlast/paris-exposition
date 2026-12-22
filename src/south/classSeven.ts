@@ -16,7 +16,7 @@ import { solid } from '../signs/solid.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { decorators } from './towerSites.ts'
 
-const { north, south, slabs, plinths, fences } = decorators
+const { north, south, slabs, plinths, figures, fences } = decorators
 const plaster = 0xf6efe2,
   gilt = 0xb99a5c
 
@@ -274,6 +274,23 @@ function garden() {
   relief('decorators-paving', paving, 0, 0, 0, 1, 1, 1, white)
   for (const [x, z, w, d] of slabs) relief('decorators-marble', marble, x, 0.05, z, w, 0.095, d, white)
   for (const [x, z, w, h, d, y] of plinths) relief('decorators-plinth', plinth, x, y, z, w, h, d, white)
+  for (const { x, z, foot, height, facing, blocks } of figures) {
+    const c = Math.cos((facing * Math.PI) / 180),
+      n = Math.sin((facing * Math.PI) / 180)
+    for (const [u, v, w, d] of blocks)
+      relief(
+        'decorators-plinth',
+        plinth,
+        x + u * c + v * n,
+        foot,
+        z - u * n + v * c,
+        w,
+        height,
+        d,
+        0xdfe2e3,
+        -facing,
+      )
+  }
   for (const [a, b, c, d] of [
     [-7, 3.2, -2.5, 15.4],
     [-2.5, 3.2, -2.02, 5.7],

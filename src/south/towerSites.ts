@@ -57,13 +57,29 @@ export const decorators = {
     [-2.45, 0.42, 0.52, 0.83, 0.52, 0.05],
     [2.55, 0.42, 0.52, 0.86, 0.52, 0.05],
     [-4.06, 6.79, 0.44, 0.5, 0.44, 0.14],
-    [-3.94, 10.7, 0.5, 0.6, 0.5, 0.14],
     [5.35, 1.95, 0.42, 0.6, 0.42, 0.14],
     [6.35, 2.95, 0.42, 0.6, 0.42, 0.14],
     [5.35, 3.95, 0.42, 0.6, 0.42, 0.14],
     [5.35, 13.45, 0.42, 0.6, 0.42, 0.14],
     [6.35, 14.45, 0.42, 0.6, 0.42, 0.14],
     [5.35, 15.45, 0.42, 0.6, 0.42, 0.14],
+  ],
+  // Figures on two blocks each, one set forward under the feet (A47966S). Every
+  // block is x, z, width and depth in the figure's own frame, front at +z.
+  figures: [
+    {
+      cast: 'court-garland',
+      x: -4.14,
+      z: 10.98,
+      foot: 0.14,
+      height: 0.51,
+      scale: 0.975,
+      facing: -106,
+      blocks: [
+        [0, -0.06, 1.1, 0.33],
+        [-0.15, 0.15, 0.58, 0.2],
+      ],
+    },
   ],
   // Low wire fences along the lawns, with the bay in the western one.
   fences: [
