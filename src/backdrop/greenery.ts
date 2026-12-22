@@ -1,14 +1,13 @@
 import * as T from 'three'
-import { distantTree, treeScale, type FoliageTextures } from '../foliage.ts'
+import type { FoliageTextures, Planting } from '../foliage.ts'
 import { inCanopy } from '../canopy.ts'
 import { closeCity } from '../kit.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
-// Trees beyond the paths. Those within about 200 m of the grounds take the
-// distant version of the site's own chestnuts and elms. Farther out a lumpy
-// crown with a shaded core stands in for a whole tree.
+// Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
+// whole tree. Those within about 120 m of the grounds are `parkTrees`.
 function crown(seed: number, detail: number) {
   const random = lcg(seed)
   const lobes = Array.from({ length: 11 }, () => {
@@ -66,11 +65,12 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
   }
 })
 
-export function greenery(scene: T.Scene, foliage: FoliageTextures) {
+// The surveyed trees: x, z, height and a random share.
+function cityTrees() {
   const plan = surveyed()
-  if (!plan) return
-  const random = lcg(7919)
   const sites: [number, number, number, number][] = []
+  if (!plan) return sites
+  const random = lcg(7919)
   for (let i = 0; i < plan.trees.length; i += 3) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
@@ -78,6 +78,21 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
+  return sites
+}
+const nearby = ([x, z]: number[]) => away(x, z) <= 120
+
+// A visitor can walk up to these, so they join the fully modelled trees.
+export const parkTrees = (): Planting[] =>
+  cityTrees()
+    .filter(nearby)
+    // Postcard 696 shows the crowns of a row meeting.
+    .map(([x, z, height, r]) => ({ x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: true }))
+
+export function greenery(scene: T.Scene, foliage: FoliageTextures) {
+  // The sky and geometry tools plant no grown trees.
+  const sites = foliage.trees.length ? cityTrees().filter((t) => !nearby(t)) : cityTrees()
+  if (!sites.length) return
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })
   material.customProgramCacheKey = () => 'paris-trees'
   material.onBeforeCompile = (s) => {
@@ -111,18 +126,10 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
         .replace('#include <opaque_fragment>', distantAir())
   }
   const stand = crown(5, 1)
-  // The sky and geometry tools plant no grown trees.
-  const grown = foliage.trees.length ? [0, 1, 2].map((form) => distantTree(foliage, form)) : []
-  // The rows read darker than the pavilions in postcard 696.
-  for (const { material } of grown) material.color.setScalar(0.62)
-  const bole = new T.CylinderGeometry(0.02, 0.034, 0.5, 6, 1, true).translate(0, 0.25, 0)
-  const bark = new T.MeshStandardMaterial({ color: 0x4a4137, roughness: 0.95 })
   const groups = new Map<string, typeof sites>()
   for (const t of sites) {
-    const far = away(t[0], t[1]) > 120
     const mirrored = Math.abs(t[1] - banks(t[0])) < 180 ? 1 : 0
-    const form = far || !grown.length ? 3 : t[3] < 0.4 ? 0 : t[3] < 0.75 ? 1 : 2
-    const key = [form, mirrored, Math.floor(t[0] / 520), Math.floor(t[1] / 520)].join()
+    const key = [mirrored, Math.floor(t[0] / 520), Math.floor(t[1] / 520)].join()
     const list = groups.get(key)
     if (list) list.push(t)
     else groups.set(key, [t])
@@ -131,33 +138,18 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     q = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0)
   for (const [key, list] of groups) {
-    const add = (
-      geometry: T.BufferGeometry,
-      finish: T.Material,
-      size: (h: number, r: number) => [number, number],
-      name = 'Paris trees',
-    ) => {
-      const mesh = new T.InstancedMesh(geometry, finish, list.length)
-      list.forEach(([x, z, h, r], i) => {
-        const [w, tall] = size(h, r)
-        m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, tall, w))
-        mesh.setMatrixAt(i, m)
-      })
-      mesh.computeBoundingSphere()
-      mesh.name = name
-      mesh.userData.customFinish = true
-      mesh.receiveShadow = true
-      if (key[2] === '0') mesh.layers.set(closeCity)
-      scene.add(mesh)
-    }
-    const tree = grown[Number(key[0])]
-    if (!tree) add(stand, material, (h, r) => [h * (0.62 + 0.25 * r), h])
-    else {
-      // Postcard 696 shows the crowns of a row meeting.
-      const width = (h: number, r: number) => treeScale(h) * (1.15 + 0.3 * r)
-      add(tree.geometry, tree.material, (h, r) => [width(h, r), treeScale(h)])
-      add(bole, bark, (h) => [h, h], 'Paris tree trunks')
-    }
+    const mesh = new T.InstancedMesh(stand, material, list.length)
+    list.forEach(([x, z, h, r], i) => {
+      const w = h * (0.62 + 0.25 * r)
+      m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
+      mesh.setMatrixAt(i, m)
+    })
+    mesh.computeBoundingSphere()
+    mesh.name = 'Paris trees'
+    mesh.userData.customFinish = true
+    mesh.receiveShadow = true
+    if (key[0] === '0') mesh.layers.set(closeCity)
+    scene.add(mesh)
   }
 }
 
