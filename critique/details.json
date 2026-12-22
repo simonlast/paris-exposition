@@ -4462,5 +4462,86 @@
    ],
    "walk": 3
   }
+ ],
+ "A45629": [
+  {
+   "name": "Door front with its shutters",
+   "box": [
+    0.22,
+    0.44,
+    0.52,
+    0.78
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Fence, low wall and gate",
+   "box": [
+    0.24,
+    0.72,
+    0.66,
+    0.99
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Dovecote, roof and nest boxes",
+   "box": [
+    0.7,
+    0.0,
+    1,
+    0.52
+   ]
+  },
+  {
+   "name": "Washing machine and trough",
+   "box": [
+    0.74,
+    0.5,
+    1,
+    0.86
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Roof tiles, chimney and pergola",
+   "box": [
+    0.4,
+    0.3,
+    0.76,
+    0.62
+   ]
+  }
+ ],
+ "CNAM-II-55": [
+  {
+   "name": "South front and its windows",
+   "box": [
+    0.02,
+    0.5,
+    0.34,
+    0.84
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Tree guard and grating",
+   "box": [
+    0.38,
+    0.6,
+    0.6,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Dovecote and arches",
+   "box": [
+    0.62,
+    0.2,
+    0.82,
+    0.72
+   ]
+  }
  ]
 }

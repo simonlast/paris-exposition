@@ -7,6 +7,7 @@ import { grow, type Species } from '../bedding.ts'
 import { boxEdge, heap, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
 import { cone, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
+import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
 import {
