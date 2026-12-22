@@ -116,7 +116,25 @@ export const survey: (Match & { scope: string })[] = [
     fov: 45.2651,
     shift: 0.2706,
     aspect: wide,
-    scope: 'Dutch gable, door and tower · mural is a new composition',
+    scope: 'Dutch gable, door and tower · mural copied from the plates',
+  },
+  // Solved from the wall alone, twelve points within 4 px of a 2048 px scan.
+  {
+    id: 'A46154',
+    name: 'Le Poète · Fresco by Jean Adler',
+    stop: 4,
+    ref: '8',
+    x: -68.1256,
+    z: 334.005,
+    y,
+    eye: 1.5084,
+    yaw: 60.7617,
+    pitch: 0.3256,
+    roll: -0.0928,
+    fov: 43.0391,
+    shift: 0.2562,
+    aspect: tall,
+    scope: 'Fresco and gable · the carved panels are still a new composition',
   },
   // The two pavilions of diamantaires.ts and goldscheider.ts were measured from
   // these plates, at a camera height of about 1.6 m.

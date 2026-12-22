@@ -11,10 +11,10 @@ export type Finish =
   | 'weave'
   | 'tile'
   | 'metal'
+  | 'zinc'
   | 'glass'
   | 'lattice'
   | 'leaf'
-  | 'mural'
   | 'lawn'
 type Part = {
   count: number

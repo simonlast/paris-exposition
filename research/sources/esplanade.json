@@ -1,0 +1,62 @@
+{
+ "A45415": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ],
+  "shows": "West court from the garden, with the painted wall in full.",
+  "files": [
+   "paintings/adler.webp"
+  ]
+ },
+ "A46154": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ]
+ },
+ "A47109S": {
+  "supports": [
+   "7"
+  ],
+  "files": [
+   "south/gallery.webp"
+  ]
+ },
+ "A47152S": {
+  "supports": [
+   "48"
+  ],
+  "shows": "The front stair, the painted panels and the glazing.",
+  "files": [
+   "src/pomoneGold.png"
+  ]
+ },
+ "A47175S": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ]
+ },
+ "A47176S": {
+  "supports": [
+   "8",
+   "mural-wine-court"
+  ]
+ },
+ "CNAM-II-33": {
+  "supports": [
+   "10"
+  ]
+ },
+ "CNAM-II-40": {
+  "supports": [
+   "11"
+  ]
+ },
+ "CNAM-II-48": {
+  "supports": [
+   "13"
+  ]
+ }
+}
