@@ -149,7 +149,7 @@ function weathered(kind: Stuff, maps?: Maps) {
           // Pits and grain of a weathered casting, seen only from close to.
           float grit=mix(.5,castNoise(castSite*330.),1.-smoothstep(.0008,.0026,castWidth));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.55*(mottle-.5)+.45*(fine-.5)),0.,1.);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.2*(mottle-.5)+.45*(fine-.5)),0.,1.);
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
           diffuseColor.rgb*=.86+.28*mix(grit,fine,.35);
