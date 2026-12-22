@@ -386,8 +386,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       }
       if (s > 0)
         for (const [a, b] of [
-          [-landWest, westApron.start],
-          [eastApron.underHall, turn],
+          // The wall's ends stand 2 cm out from the ground behind them.
+          [-landWest, westApron.start + 0.02],
+          [eastApron.underHall - 0.02, turn],
         ])
           quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : -72.58,
