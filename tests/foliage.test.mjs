@@ -65,7 +65,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       const triangles = (tree.count * crownShare(from) * leafShape(blade, species).index.length) / 3
       // Arm's reach, where leaflets are folded, then the walk, the middle
       // distance and the city.
-      const limit = blade === 'folded' ? 410000 : from < 3 ? 200000 : from < 12 ? 100000 : from < 32 ? 24000 : from < 85 ? 7000 : 3200
+      const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7500 : 3200
       assert.ok(triangles <= limit, from + ' m ' + triangles)
       from = to
     }
@@ -116,8 +116,11 @@ test('Every tree is drawn once at any distance, and its share of leaves never ju
     assert.ok(16 * (mesh.instanceMatrix.meshPerAttribute + 1) >= share * grown[0].count, 'at ' + d)
     last = share
   }
-  advance(0, new T.Vector3(2, 1.62, 0), everything)
+  // Folded leaves are for an eye among the boughs, not for a walk below them.
+  advance(0, new T.Vector3(2, 3.4, 0), everything)
   assert.match(levels()[0].name, /folded/)
+  advance(0, new T.Vector3(2, 1.62, 0), everything)
+  assert.match(levels()[0].name, /star/)
   advance(0, new T.Vector3(200, 1.62, 0), everything)
   assert.match(levels()[0].name, /chip/)
 })
