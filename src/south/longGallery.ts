@@ -73,7 +73,11 @@ function porch() {
   // Pale slabs, two to a bay, with a kerb along the path.
   for (const i of both)
     for (let k = 0; k < 3; k++)
-      parts.push(slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) => paving(x + i * 7, z + k * 3)))
+      parts.push(
+        slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) =>
+          paving(x + i * 7, z + k * 3),
+        ),
+      )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
   parts.push(slab(0, ceiling, -2.0, L, 0.1, 3.7, 0xffffff), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
   // A shallow beam from each post to the wall.
@@ -449,7 +453,9 @@ function screen() {
   const parts: T.BufferGeometry[] = []
   for (let i = 0; i <= 16; i++) {
     const stout = i % 2 === 0
-    parts.push(slab((i - 8) * 0.31, 0, 0, stout ? 0.06 : 0.04, stout ? 1.76 : 1.6, stout ? 0.06 : 0.04, pale))
+    parts.push(
+      slab((i - 8) * 0.31, 0, 0, stout ? 0.06 : 0.04, stout ? 1.76 : 1.6, stout ? 0.06 : 0.04, pale),
+    )
   }
   for (const y of [0.32, 0.63, 0.94, 1.25]) parts.push(slab(0, y, 0.004, screenWidth, 0.04, 0.035, pale))
   parts.push(slab(0, 1.54, 0.004, screenWidth + 0.06, 0.075, 0.05, pale))
@@ -461,7 +467,10 @@ const cast = 0xd9cfbe
 function bench() {
   const grain = (x: number, y: number, z: number) =>
     shade(cast, 0.9 + 0.13 * cloud(x * 3 + z * 2, y * 4) + 0.05 * cloud(x * 23, y * 19 + z * 17))
-  const arch = (r: number) => (t: number) => [0.98 * r * Math.sin(t), 1.12 + (0.35 + 0.98 * (r - 1)) * Math.cos(t)]
+  const arch = (r: number) => (t: number) => [
+    0.98 * r * Math.sin(t),
+    1.12 + (0.35 + 0.98 * (r - 1)) * Math.cos(t),
+  ]
   const back = new T.Shape()
   back.moveTo(-1.42, 0)
   back.lineTo(1.42, 0)
@@ -498,7 +507,13 @@ function bench() {
   }
   parts.push(
     painted(
-      new T.ExtrudeGeometry(ribbon, { depth: 0.03, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 }).translate(0, 0, -0.25),
+      new T.ExtrudeGeometry(ribbon, {
+        depth: 0.03,
+        bevelEnabled: true,
+        bevelSize: 0.008,
+        bevelThickness: 0.008,
+        bevelSegments: 2,
+      }).translate(0, 0, -0.25),
       grain,
     ),
   )
@@ -508,7 +523,14 @@ function bench() {
   }
   for (const i of both) {
     const arm = new T.ExtrudeGeometry(
-      new T.Shape([[-0.17, 0], [0.17, 0], [0.17, 0.8], [-0.17, 0.8]].map(([x, y]) => new T.Vector2(x, y))),
+      new T.Shape(
+        [
+          [-0.17, 0],
+          [0.17, 0],
+          [0.17, 0.8],
+          [-0.17, 0.8],
+        ].map(([x, y]) => new T.Vector2(x, y)),
+      ),
       { depth: 0.74, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 },
     )
     parts.push(painted(arm.translate(i * 1.3, 0, -0.4), grain))
@@ -516,14 +538,18 @@ function bench() {
     for (const x of both)
       for (const y of both)
         parts.push(slab(i * 1.3 + x * 0.034, 0.665 + y * 0.034, 0.353, 0.055, 0.055, 0.006, 0x5d6a84))
-    for (let k = 0; k < 5; k++) parts.push(slab(i * 1.3 + (k - 2) * 0.05, 0.2, 0.353, 0.04, 0.04, 0.006, 0x7b765f))
+    for (let k = 0; k < 5; k++)
+      parts.push(slab(i * 1.3 + (k - 2) * 0.05, 0.2, 0.353, 0.04, 0.04, 0.006, 0x7b765f))
   }
   parts.push(slab(0, 0, -0.03, 2.3, 0.42, 0.52, grain), slab(0, 0.42, 0, 2.3, 0.035, 0.58, 0x6f685b))
   parts.push(slab(0, 0.455, 0, 2.3, 0.075, 0.6, grain))
   // The seat's edge is a strip of small pale tiles.
   const roll = dice(12)
   for (let k = 0; k < 74; k++)
-    for (const y of [0.462, 0.49]) parts.push(slab((k - 36.5) * 0.031, y, 0.301, 0.026, 0.023, 0.005, mix(0xb9ad97, 0xefe7d8, roll())))
+    for (const y of [0.462, 0.49])
+      parts.push(
+        slab((k - 36.5) * 0.031, y, 0.301, 0.026, 0.023, 0.005, mix(0xb9ad97, 0xefe7d8, roll())),
+      )
   return fuse(...parts)
 }
 // The mask fountain of A47055S, 2.5 m high with a basin.
@@ -559,7 +585,8 @@ const picture = (i: number) => (i % 2 ? 'door' : i % 4 ? 'flowers' : 'women')
 // other piers follow the mosaics beside them. Figures are seen at 12 and 14,
 // and the one of A47113, right of the flowers, fits only post 15.
 const figures = [12, 14, 15]
-const pier = (i: number) => (i % 3 === 2 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery')
+const pier = (i: number) =>
+  i % 3 === 2 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery'
 
 // The wall of one bay.
 function front(side: Side, i: number) {
@@ -682,8 +709,7 @@ function sculptureCourt(width: number) {
     // The palisade makes a small enclosure behind the western bench.
     for (let i = 0; i < 3; i++) relief('gallery-rail', rail, -4.9 + i * 2.2, 0.05, -20.8, 1, 1, 1, white)
     for (const x of [-6, 0.6])
-      for (const z of [-17.4, -19.7])
-        relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
+      for (const z of [-17.4, -19.7]) relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
     box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
     hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
     lawn(-2.7, -17.45, 5.6, 5.7, 0.09)
@@ -750,25 +776,26 @@ export function longGallery(side: Side) {
         if (!north) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
-          if (north) sized(dutchScale, () => {
-            // "Le Poète", fresco by Jean Adler, copied from four autochromes.
-            const { mural, foot, side, peak } = dutch
-            painting(
-              'adler',
-              [
-                [-mural, foot],
-                [mural, foot],
-                [mural, side],
-                [0, peak],
-                [-mural, side],
-              ],
-              0,
-              0,
-              0.02,
-              { tone: 0xc9c3be },
-            )
-            relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
-          })
+          if (north)
+            sized(dutchScale, () => {
+              // "Le Poète", fresco by Jean Adler, copied from four autochromes.
+              const { mural, foot, side, peak } = dutch
+              painting(
+                'adler',
+                [
+                  [-mural, foot],
+                  [mural, foot],
+                  [mural, side],
+                  [0, peak],
+                  [-mural, side],
+                ],
+                0,
+                0,
+                0.02,
+                { tone: 0xc9c3be },
+              )
+              relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
+            })
           else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
         })
       })

@@ -38,8 +38,7 @@ export function tile(
   const [u, v, U, V] = atlas[name]
   const g = new T.PlaneGeometry(w, h).translate(x, y + h / 2, z)
   const uv = g.attributes.uv
-  for (let i = 0; i < 4; i++)
-    uv.setXY(i, u + U * (uv.getX(i) ? b : a), v + V * (uv.getY(i) ? d : c))
+  for (let i = 0; i < 4; i++) uv.setXY(i, u + U * (uv.getX(i) ? b : a), v + V * (uv.getY(i) ? d : c))
   return g
 }
 export function polished(parts: T.BufferGeometry[]) {
@@ -66,7 +65,18 @@ export function eastPicture(kind: Bay) {
   else {
     // Breccia opened like a book about the door.
     for (const i of both) {
-      parts.push(tile('breche', (i * third) / 4, 3.42, third / 2, y2 - 3.42, 0.012, i < 0 ? [0, 1] : flip, [0.75, 1]))
+      parts.push(
+        tile(
+          'breche',
+          (i * third) / 4,
+          3.42,
+          third / 2,
+          y2 - 3.42,
+          0.012,
+          i < 0 ? [0, 1] : flip,
+          [0.75, 1],
+        ),
+      )
       parts.push(tile('breche', i * 1.09, y0, 0.77, 3.42 - y0, 0.026, i < 0 ? [0, 1] : flip, [0, 0.75]))
     }
   }
@@ -77,8 +87,13 @@ export function eastPicture(kind: Bay) {
 export function eastPier(kind: Pier) {
   const h = y2 + (y3 - y2) - y1
   const parts: T.BufferGeometry[] = []
-  const add = (name: Panel, x: number, w: number, turn: [number, number] = [0, 1], up: [number, number] = [0, 1]) =>
-    parts.push(tile(name, x, y1, w, h, 0.016, turn, up))
+  const add = (
+    name: Panel,
+    x: number,
+    w: number,
+    turn: [number, number] = [0, 1],
+    up: [number, number] = [0, 1],
+  ) => parts.push(tile(name, x, y1, w, h, 0.016, turn, up))
   if (kind === 'onyx') {
     add('onyxLeft', -side + 0.63, 1.26)
     add('column', -0.13, 0.64)
@@ -97,7 +112,9 @@ export function eastPier(kind: Pier) {
       [side - 0.45, 0.9],
     ])
       for (let k = 0; k < 2; k++)
-        parts.push(tile('antique', x, y1 + k * tall, w, tall, 0.016, x > 0 ? flip : [0, 1], k ? flip : [0, 1]))
+        parts.push(
+          tile('antique', x, y1 + k * tall, w, tall, 0.016, x > 0 ? flip : [0, 1], k ? flip : [0, 1]),
+        )
     add('breche', (-side - 0.86) / 2, side - 0.86)
     add('breche', (side - 0.9) / 2, side - 0.9, flip)
   }
@@ -122,7 +139,13 @@ export function eastCorner(way: 1 | -1) {
 }
 export const eastCornerBack = (way: 1 | -1) => slab(-way * 0.2, y0, -0.1, 0.39, 5.1, 0.2, 0x57463c)
 
-const frame = (points: [number, number][], hole: [number, number][], depth: number, z: number, paint: number) => {
+const frame = (
+  points: [number, number][],
+  hole: [number, number][],
+  depth: number,
+  z: number,
+  paint: number,
+) => {
   const q = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
   q.holes.push(new T.Path(hole.map(([x, y]) => new T.Vector2(x, y)).reverse()))
   return painted(new T.ExtrudeGeometry(q, { depth, bevelEnabled: false }).translate(0, 0, z), paint)
@@ -138,11 +161,16 @@ const eight = (w: number, h: number, flat: number, y = 0): [number, number][] =>
   [-w, y - 0.08],
   [-w, y + 0.08],
 ]
-export const windowHeight = { women: y2 - 0.368 * (y2 - y1), flowers: y2 - 0.512 * (y2 - y1), west: 2.42 }
+export const windowHeight = {
+  women: y2 - 0.368 * (y2 - y1),
+  flowers: y2 - 0.512 * (y2 - y1),
+  west: 2.42,
+}
 
 function lattice(y: number, z: number, paint: number, k = 1) {
   // Leading read from A47109S: a large pane inside a border of small ones.
-  const bar = (x: number, Y: number, w: number, h: number) => slab(k * x, y + Y - h / 2, z, k * w, h, 0.035, paint)
+  const bar = (x: number, Y: number, w: number, h: number) =>
+    slab(k * x, y + Y - h / 2, z, k * w, h, 0.035, paint)
   return [
     ...both.flatMap((i) => [
       bar(i * 0.51, 0, 0.035, 1.34),
@@ -175,7 +203,10 @@ export const eastPane = (y: number) => {
   return g
 }
 function transom() {
-  const parts = [slab(0, y2 - 0.035, 0.05, third + 0.05, 0.07, 0.09, bronze), slab(0, y3 - 0.03, 0.05, third + 0.05, 0.05, 0.09, bronze)]
+  const parts = [
+    slab(0, y2 - 0.035, 0.05, third + 0.05, 0.07, 0.09, bronze),
+    slab(0, y3 - 0.03, 0.05, third + 0.05, 0.05, 0.09, bronze),
+  ]
   for (let i = -2; i <= 2; i++) parts.push(slab((i * third) / 4, y2, 0.04, 0.055, y3 - y2, 0.07, bronze))
   return parts
 }
@@ -203,10 +234,14 @@ export function eastDoor() {
   ]
   for (let i = -3; i <= 3; i++) parts.push(slab(i * 0.17, 2.7, 0.05, 0.04, 0.18, 0.04, grey))
   for (const i of both) {
-    parts.push(slab(i * 0.6, 0.1, 0.05, 0.09, 2.55, 0.06, grey), slab(i * 0.05, 0.1, 0.05, 0.09, 2.55, 0.06, grey))
+    parts.push(
+      slab(i * 0.6, 0.1, 0.05, 0.09, 2.55, 0.06, grey),
+      slab(i * 0.05, 0.1, 0.05, 0.09, 2.55, 0.06, grey),
+    )
     parts.push(slab(i * 0.32, 0.25, 0.075, 0.36, 0.62, 0.02, shade(grey, 1.12)))
     parts.push(slab(i * 0.1, 1.12, 0.12, 0.025, 0.24, 0.04, 0xb39a62))
-    for (let k = 0; k < 5; k++) parts.push(slab(i * 0.33, 1.05 + k * 0.38, 0.05, 0.48, 0.035, 0.05, grey))
+    for (let k = 0; k < 5; k++)
+      parts.push(slab(i * 0.33, 1.05 + k * 0.38, 0.05, 0.48, 0.035, 0.05, grey))
     for (const x of [0.24, 0.41]) parts.push(slab(i * x, 1.05, 0.05, 0.028, 1.55, 0.045, grey))
   }
   return fuse(...parts)
@@ -257,11 +292,15 @@ export function basketGirl() {
   for (let i = 0; i < 17; i++) {
     const a = i * 2.4,
       r = 0.17 * Math.sqrt(i / 17)
-    basket.push(ball([r * 1.15 * Math.cos(a), 0.69 + 0.05 * (1 - i / 17), 0.17 + 0.6 * r * Math.sin(a)], 0.046))
+    basket.push(
+      ball([r * 1.15 * Math.cos(a), 0.69 + 0.05 * (1 - i / 17), 0.17 + 0.6 * r * Math.sin(a)], 0.046),
+    )
   }
-  const white = (x: number, y: number, z: number) => mix(0xd8d2c5, 0xf5f1e8, 0.6 + 2 * z + 0.2 * cloud(x * 9, y * 9))
+  const white = (x: number, y: number, z: number) =>
+    mix(0xd8d2c5, 0xf5f1e8, 0.6 + 2 * z + 0.2 * cloud(x * 9, y * 9))
   const folds = (x: number, y: number, z: number) =>
-    field(x, y, z) + (y < 0.9 ? 0.009 * Math.sin(x * 62 + 3 * Math.sin(y * 3)) * Math.min(1, (0.9 - y) * 3) : 0)
+    field(x, y, z) +
+    (y < 0.9 ? 0.009 * Math.sin(x * 62 + 3 * Math.sin(y * 3)) * Math.min(1, (0.9 - y) * 3) : 0)
   return fuse(
     model(folds, [-0.36, -0.02, -0.3], [0.36, 1.4, 0.32], 58, white),
     model(blend(0.018, ...basket), [-0.28, 0.56, 0], [0.28, 0.82, 0.34], 30, white),
@@ -311,7 +350,9 @@ export function postBands(kind: 'west' | 'east') {
   const dark = kind === 'west' ? 0x2c3034 : 0x2b2322
   if (kind === 'east')
     return fuse(
-      ...[1.05, 2, 3.8].map((y) => slab(0, y - 0.02, 0, y < 1.5 ? 0.37 : 0.348, 0.04, y < 1.5 ? 0.37 : 0.348, dark)),
+      ...[1.05, 2, 3.8].map((y) =>
+        slab(0, y - 0.02, 0, y < 1.5 ? 0.37 : 0.348, 0.04, y < 1.5 ? 0.37 : 0.348, dark),
+      ),
       slab(0, 4.7, 0, 0.352, 0.03, 0.352, dark),
       slab(0, 4.72, 0, 0.378, 0.14, 0.378, 0x4a2f2a),
     )
@@ -345,14 +386,13 @@ export function westWall() {
   )
   for (const i of both) {
     parts.push(slab(i * 0.2, y - 1.18, 0.05, 0.03, 2.36, 0.03, 0xb9bbb8))
-    for (let k = -2; k <= 2; k++) parts.push(slab(i * 0.29, y + k * 0.4, 0.05, 0.42, 0.028, 0.03, 0xb9bbb8))
+    for (let k = -2; k <= 2; k++)
+      parts.push(slab(i * 0.29, y + k * 0.4, 0.05, 0.42, 0.028, 0.03, 0xb9bbb8))
   }
   return fuse(...parts, ...transom())
 }
 export function westGlass() {
-  const g = fuse(
-    sashGlass(0.58, 1.2, 0.36, windowHeight.west, 0.035),
-  )
+  const g = fuse(sashGlass(0.58, 1.2, 0.36, windowHeight.west, 0.035))
   g.name = 'glazed gallery west'
   return g
 }
@@ -360,9 +400,25 @@ export function westMarble() {
   // Strips of veined marble, book-matched up the doorcase.
   const n = 6
   return polished(
-    Array.from({ length: n }, (_, i) => tile('grey', ((i + 0.5) / n - 0.5) * third, y0, third / n, y2 - y0, 0.028, i % 2 ? flip : [0, 1], [i * 0.02, 0.86 + i * 0.02])).concat(
+    Array.from({ length: n }, (_, i) =>
+      tile('grey', ((i + 0.5) / n - 0.5) * third, y0, third / n, y2 - y0, 0.028, i % 2 ? flip : [0, 1], [
+        i * 0.02,
+        0.86 + i * 0.02,
+      ]),
+    ).concat(
       // Four lights of veined stone above the window, thin enough to glow.
-      [0, 1, 2, 3].map((i) => tile('alabaster', ((i - 1.5) * third) / 4, y2, third / 4, y3 - y2, 0.022, i % 2 ? flip : [0, 1], i > 1 ? flip : [0, 1])),
+      [0, 1, 2, 3].map((i) =>
+        tile(
+          'alabaster',
+          ((i - 1.5) * third) / 4,
+          y2,
+          third / 4,
+          y3 - y2,
+          0.022,
+          i % 2 ? flip : [0, 1],
+          i > 1 ? flip : [0, 1],
+        ),
+      ),
     ),
   )
 }
@@ -371,11 +427,42 @@ export function westMarble() {
 export function downpipe() {
   const dark = 0x25282b,
     r = 0.036
-  const parts = [turned([[r, 0.1], [r, 4.62], [0, 4.62]], 10, dark)]
-  for (const y of [0.16, 1.3, 2.32, 3.9]) parts.push(turned([[0, y - 0.05], [r + 0.012, y - 0.05], [r + 0.012, y + 0.05], [0, y + 0.05]], 10, dark))
+  const parts = [
+    turned(
+      [
+        [r, 0.1],
+        [r, 4.62],
+        [0, 4.62],
+      ],
+      10,
+      dark,
+    ),
+  ]
+  for (const y of [0.16, 1.3, 2.32, 3.9])
+    parts.push(
+      turned(
+        [
+          [0, y - 0.05],
+          [r + 0.012, y - 0.05],
+          [r + 0.012, y + 0.05],
+          [0, y + 0.05],
+        ],
+        10,
+        dark,
+      ),
+    )
   // Iron clips at the bands, longer than the pipe is wide.
   for (const y of [1.05, 2, 3.8]) parts.push(slab(0, y - 0.018, -0.02, 0.15, 0.036, 0.13, dark))
-  const bend: V3[] = [[0, 4.6, 0], [0, 4.74, 0.01], [0, 4.83, 0.07], [0, 4.87, 0.2], [0, 4.89, 0.42], [0, 4.93, 0.55], [0, 5.02, 0.59], [0, 5.1, 0.59]]
+  const bend: V3[] = [
+    [0, 4.6, 0],
+    [0, 4.74, 0.01],
+    [0, 4.83, 0.07],
+    [0, 4.87, 0.2],
+    [0, 4.89, 0.42],
+    [0, 4.93, 0.55],
+    [0, 5.02, 0.59],
+    [0, 5.1, 0.59],
+  ]
   const curve = new T.CatmullRomCurve3(bend.map((p) => new T.Vector3(...p)))
   parts.push(painted(new T.TubeGeometry(curve, 24, r, 8), dark))
   return fuse(...parts)

@@ -53,7 +53,16 @@ export function awning() {
       web.holes.push(tip)
     }
   }
-  add(painted(new T.ExtrudeGeometry(web, { depth: 0.05, curveSegments: 4, bevelEnabled: false }).translate(0, 4.915, 0.115), iron))
+  add(
+    painted(
+      new T.ExtrudeGeometry(web, { depth: 0.05, curveSegments: 4, bevelEnabled: false }).translate(
+        0,
+        4.915,
+        0.115,
+      ),
+      iron,
+    ),
+  )
   // Dark boards close the beam behind the web.
   add(slab(0, 4.91, 0.05, L, 0.34, 0.02, 0x2a2623))
   // A plain block over each post.
@@ -81,7 +90,15 @@ export function awning() {
     q.lineTo(0.955, 5.04)
     q.closePath()
     const b = new T.ExtrudeGeometry(q, { depth: 0.16, curveSegments: 5, bevelEnabled: false })
-    add(painted(b.translate(0, 0, -0.08).rotateY(-Math.PI / 2).translate(x, 0, 0), 0x4b4038))
+    add(
+      painted(
+        b
+          .translate(0, 0, -0.08)
+          .rotateY(-Math.PI / 2)
+          .translate(x, 0, 0),
+        0x4b4038,
+      ),
+    )
     // Small frosted lamp in a dark cup under the bracket's nose.
     add(
       painted(new T.CylinderGeometry(0.03, 0.03, 0.02, 8).translate(x, 4.94, 0.915), 0x2d2723),
@@ -92,7 +109,17 @@ export function awning() {
   add(slab(0, 4.9, 0.955, L, 0.135, 0.02, 0x3a2219))
   for (let i = 0; i < 2 * n; i++) {
     const t = cloud(i * 3.1, 2)
-    add(slab((i - n + 0.5) * (L / 2 / n), 4.9, 0.972, L / 2 / n - 0.018, 0.135, 0.028, mix(0xad9a8c, 0xcbb9aa, t)))
+    add(
+      slab(
+        (i - n + 0.5) * (L / 2 / n),
+        4.9,
+        0.972,
+        L / 2 / n - 0.018,
+        0.135,
+        0.028,
+        mix(0xad9a8c, 0xcbb9aa, t),
+      ),
+    )
   }
   // Brown cornice in three fillets.
   slope(0.985, 5.035, 1.0, 5.055, 0x4a3a30)
@@ -121,7 +148,11 @@ export function awning() {
               // The lower end is rounded over.
               e = v < 0.3 ? 0.72 + 0.28 * Math.sin((v / 0.3) * (Math.PI / 2)) : 1 - 0.12 * v,
               up = v * 0.19
-            return [x + Math.sin(a) * r * e, y + up + Math.cos(a) * 0.035 * e, o - up * 0.62 + Math.cos(a) * 0.055 * e]
+            return [
+              x + Math.sin(a) * r * e,
+              y + up + Math.cos(a) * 0.035 * e,
+              o - up * 0.62 + Math.cos(a) * 0.055 * e,
+            ]
           },
           (_x, Y) => mix(mix(0xfffaf0, 0xd9cfbf, t * t), 0x8d8474, Math.max(0, 0.45 - (Y - y) * 9)),
         ),
@@ -136,12 +167,23 @@ export function awning() {
     ])
       add(
         painted(
-          new T.IcosahedronGeometry(r, 1).translate((i - (m - 1) / 2) * pitch, y + 0.02 * (cloud(i * 3.7, y) - 0.5), o),
+          new T.IcosahedronGeometry(r, 1).translate(
+            (i - (m - 1) / 2) * pitch,
+            y + 0.02 * (cloud(i * 3.7, y) - 0.5),
+            o,
+          ),
           mix(0xfffaf0, 0xddd3c4, cloud(i * 1.9, o * 7)),
         ),
       )
   // Flat tiles run back from the lip under the roses.
   slope(0.86, 5.5, 0.72, roofAt(0.72), 0xd5cbbb)
-  slope(0.72, roofAt(0.72), -0.9, roofAt(-0.9), (x, _y, z) => mix(0xd9cfbf, 0xa79d8c, cloud(x * 3, z * 5)), 40)
+  slope(
+    0.72,
+    roofAt(0.72),
+    -0.9,
+    roofAt(-0.9),
+    (x, _y, z) => mix(0xd9cfbf, 0xa79d8c, cloud(x * 3, z * 5)),
+    40,
+  )
   return fuse(...parts)
 }

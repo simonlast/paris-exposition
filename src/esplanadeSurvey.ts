@@ -350,7 +350,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 33.154,
     shift: 0.1918,
     aspect: wide,
-    scope: 'Front, avenue side and Janniot group · murals are new compositions',
+    scope: 'Front, avenue side and Janniot group',
   },
   {
     id: 'A46723S',

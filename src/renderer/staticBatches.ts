@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { deckHidesBox, riverMirrors } from './riverCamera.ts'
+import { eyeCover, type Cover } from './cover.ts'
 import { paneMasks } from './paneMask.ts'
 import type { shopOccluders } from './occluders.ts'
 
@@ -236,6 +237,56 @@ function candidates(scene: T.Scene) {
   return list
 }
 
+// Everything else that stays where it is, for the walls before the eye to hide.
+type Standing = { mesh: T.Mesh; bounds: T.Box3; placed: number }
+const standing = new WeakMap<T.Scene, Standing[]>()
+const part = new T.Box3(),
+  place = new T.Matrix4()
+function enclose({ mesh, bounds }: Standing) {
+  const shape = mesh.geometry.boundingBox!
+  if (mesh instanceof T.InstancedMesh) {
+    bounds.makeEmpty()
+    for (let i = 0; i < mesh.instanceMatrix.count; i++) {
+      mesh.getMatrixAt(i, place)
+      if (place.elements[15]) bounds.union(part.copy(shape).applyMatrix4(place))
+    }
+  } else bounds.copy(shape)
+  // Room for what sways in the wind.
+  if (!bounds.isEmpty()) bounds.applyMatrix4(mesh.matrixWorld).expandByScalar(0.3)
+}
+function still(scene: T.Scene) {
+  let list = standing.get(scene)
+  if (list) return list
+  list = []
+  const known = new Set(
+    candidates(scene)
+      .filter((c) => !c.pose)
+      .map((c) => c.mesh),
+  )
+  scene.traverse((mesh) => {
+    if (!(mesh instanceof T.Mesh) || known.has(mesh) || mesh.children.length) return
+    const { geometry } = mesh
+    // A shader may place these anywhere.
+    if (!mesh.frustumCulled || geometry instanceof T.InstancedBufferGeometry) return
+    if (!geometry.hasAttribute('position')) return
+    if (mesh instanceof T.InstancedMesh && mesh.instanceMatrix.usage === T.DynamicDrawUsage) return
+    if (!geometry.boundingBox) geometry.computeBoundingBox()
+    list!.push({ mesh, bounds: new T.Box3(), placed: -1 })
+  })
+  standing.set(scene, list)
+  return list
+}
+// Whether nothing of it can show. Something placed again is measured again.
+function unseen(item: Standing, frustum: T.Frustum, cover: Cover) {
+  const { mesh, bounds } = item
+  const version = mesh instanceof T.InstancedMesh ? mesh.instanceMatrix.version : 0
+  if (item.placed !== version) {
+    enclose(item)
+    item.placed = version
+  }
+  return !bounds.isEmpty() && (!frustum.intersectsBox(bounds) || cover.hidden(bounds))
+}
+
 const view = new T.Frustum()
 const projection = new T.Matrix4()
 export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
@@ -250,6 +301,17 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       // The same opaque linings that trim shop interiors can hide a
       // complete fixed batch. Mirrors do not share the eye's blockers.
       const walls = eyeOccluders(scene, camera, view)
+      const cover =
+        camera.layers.isEnabled(3) && camera instanceof T.PerspectiveCamera
+          ? eyeCover(scene, camera)
+          : undefined
+      if (cover)
+        for (const item of still(scene)) {
+          const { mesh } = item
+          if (!mesh.visible || !mesh.layers.test(camera.layers) || !unseen(item, view, cover)) continue
+          restore.push(mesh)
+          mesh.visible = false
+        }
       // Both rows render their opaque supports in the river. Use the
       // reflected near plane on the water, never the eye's clipping plane.
       const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
@@ -267,6 +329,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
           (backings && backing && covered(backing, camera, view.planes[5])) ||
           (walls && backing && walls.hiddenCast(backing.footprint)) ||
           (walls && walls.hidden(bounds)) ||
+          cover?.hidden(bounds) ||
           (water && deckHidesBox(camera.position, bounds)) ||
           (visible && !visible(bounds))
         ) {

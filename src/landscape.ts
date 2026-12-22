@@ -3,13 +3,15 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
-import { quayRoadTrees } from './backdrop/greenery.ts'
+import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
+import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
+import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -339,6 +341,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         quayBox(-47.25, -9, (depth + 3.3) / 2, 35.5, 3.015, depth - 3.3, 0xa99880)
         quayBox(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
         quayBox(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
+        // The parapet of the western walk (A45420S) runs on to the pylon.
+        // No plate shows this stretch, but the drop below it is 6 m.
+        const from = westApron.end,
+          to = -26.4
+        box((from + to) / 2, -0.29, depth - 0.1, to - from, 0.29, 0.4, stone)
+        box((from + to) / 2, 0, depth, to - from, 1, 0.53, stone)
+        for (let i = from + 7; i < to; i += 8) box(i, 0, depth, 0.75, 1.35, 0.75, cream)
       } else {
         for (const [a, b] of [
           [-landWest, -68],
@@ -381,7 +390,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if ((i > 0 && i < end) || (s < 0 && i > -117.15 && i < -101.24)) continue
-        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
+        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
@@ -534,19 +543,23 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   backdrop(scene, leaves)
   concorde()
   forecourtGarden()
+  coursBeds()
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
-  const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const measured = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
+  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
+  // Trees fitted to the view up the river from the bridge stay as they are.
+  const fitted = [...Object.values(upstreamRow), upstreamCrown]
+  const cours = [
+    ...measured,
+    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+  ]
   const kept = trees
     .concat(quayRoadTrees)
-    .filter(
-      (t) =>
-        !inGrove(t.x, t.z) &&
-        !outerClearing(t.x, t.z) &&
-        cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5),
-    )
+    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
+  trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.

@@ -5,7 +5,13 @@ import type { Move, Solid } from './solid.ts'
 export const pitch = 6.36
 // Centres of the towers. The northwest one stands farther out than its pair:
 // A45489 and the vertical air photograph agree to half a metre.
-export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: { west: 295.3, east: 297.6 }, south: 486.2 }
+export const tower = {
+  reach: 8.55,
+  west: -52.8,
+  east: 52.19,
+  north: { west: 295.3, east: 297.6 },
+  south: 486.2,
+}
 // Post line, and the first post of the northern tower's gallery on each side.
 // The eastern start centres the row between its towers. The western one puts
 // the middle of the sculpture court on the axis of the garden opposite, which

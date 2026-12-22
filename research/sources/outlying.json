@@ -1,1 +1,50 @@
-{}
+{
+ "A45692S": {
+  "supports": [
+   "gate-orsay"
+  ],
+  "shows": "The same view a moment apart.",
+  "files": [
+   "paintings/voguet.webp"
+  ]
+ },
+ "A45693S": {
+  "supports": [
+   "gate-orsay"
+  ],
+  "shows": "The gate from the town side, with the whole canvas.",
+  "files": [
+   "paintings/voguet.webp"
+  ]
+ },
+ "A46138S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The western screens from inside, with the dancers over the second gateway.",
+  "files": [
+   "sculpture/honour-dance-normal.webp",
+   "sculpture/honour-dance-shade.webp"
+  ]
+ },
+ "A46338S": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The gate from the river side, with the craftsmen over the first gateways.",
+  "files": [
+   "sculpture/honour-trades-normal.webp",
+   "sculpture/honour-trades-shade.webp"
+  ]
+ },
+ "CNAM-III-5": {
+  "supports": [
+   "H"
+  ],
+  "shows": "The last gateway, walled up, with seven carved figures.",
+  "files": [
+   "sculpture/honour-seven-normal.webp",
+   "sculpture/honour-seven-shade.webp"
+  ]
+ }
+}

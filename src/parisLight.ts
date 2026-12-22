@@ -45,6 +45,16 @@ function exposure(id: string) {
     case 'A45525':
     case 'A46137S':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // A veiled July sky over the quay. The front has no cast shadow.
+    case 'A45693S':
+      return { sun: paris(198, 9.5), haze: 0.88, strength: 1.3, sky: 0.92, environment: 0.76 }
+    // Summer morning. The hoods throw their shadow down to the left.
+    case 'A46338S':
+      return { sun: paris(195, 9.9), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // 5 November, about noon. South faces and the cut corners beside them are
+    // lit, and faces along the avenue are just out of the sun.
+    case 'A47920':
+      return { sun: paris(309, 12.1), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
@@ -224,6 +234,9 @@ function exposure(id: string) {
     case 'A47172':
     case 'A47125S':
     case 'A73775XS':
+    case 'A73293':
+    case 'A45684S':
+    case 'GARVEST-1925':
       return { sun: paris(id < 'A4716' ? 272 : 280, 13), haze: 0.97, strength: 0.6, sky: 1.1, environment: 0.95 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
@@ -239,9 +252,20 @@ function exposure(id: string) {
       return { sun: paris(180, 11.5), haze: 0.35, strength: 4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-48':
       return { sun: paris(180, 8.8), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Low autumn sun over the river. Each letter of the sign throws its shade
+    // about 30 mm to the left and 12 mm down for 65 mm of depth.
+    case 'CH-Simultane':
+      return { sun: paris(285, 15.2), haze: 0.86, strength: 1.5, sky: 1.35, environment: 1.2 }
+    // The cut edges of the letters are dark at the top and left, under a bright
+    // even sky: a veiled morning sun from the south-east.
+    case 'CNAM-XI-17':
+      return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
+    // The passage lies in open shade. The plate shows no cast shadow at all.
+    case 'CNAM-XI-10':
+      return { sun: paris(200, 11), haze: 0.93, strength: 1.2, sky: 1.75, environment: 1.5 }
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.
-      return { sun: paris(june18, 17.5), haze: 0, strength: 5.4, sky: 0.6, environment: 0.62 }
+      return { sun: paris(june18, 17), haze: 0, strength: 5.4, sky: 0.6, environment: 0.62 }
   }
 }

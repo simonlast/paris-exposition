@@ -41,19 +41,21 @@ const at = (x: number, near: number, far: number, w: number): Solid => ({
 })
 const { front, back, half, round, porch, group, garden } = salon
 const plan: Solid[] = [
-    at(0, front[2], back, 2 * half[3]),
-    ...garden.map(([w, z]) => at(0, back, z, 2 * w)),
-    { x: 0, z: round.z - salon.z, r: round.r + 0.1 },
-    at(0, 305.75, front[2], 2 * porch),
-    ...[-1, 1].map((s) => at((s * (porch + half[3])) / 2, 304.3, front[2], half[3] - porch + 0.5)),
-    at(group.x, group.z, group.z + group.d, group.w),
-    // Entrance steps on the avenue side.
-    at(half[3] + 0.55, 313.3, 316.4, 1.1),
+  at(0, front[2], back, 2 * half[3]),
+  ...garden.map(([w, z]) => at(0, back, z, 2 * w)),
+  { x: 0, z: round.z - salon.z, r: round.r + 0.1 },
+  at(0, 305.75, front[2], 2 * porch),
+  ...[-1, 1].map((s) => at((s * (porch + half[3])) / 2, 304.3, front[2], half[3] - porch + 0.5)),
+  at(group.x, group.z, group.z + group.d, group.w),
+  // Entrance steps on the avenue side.
+  at(half[3] + 0.55, 313.3, 316.4, 1.1),
 ]
 const k = site.scale
 export const solids: Record<string, Solid[]> = {
   '19': plan.map((q) =>
-    'r' in q ? { x: q.x * k, z: q.z * k, r: q.r * k } : { ...q, x: q.x * k, z: q.z * k, w: q.w * k, d: q.d * k },
+    'r' in q
+      ? { x: q.x * k, z: q.z * k, r: q.r * k }
+      : { ...q, x: q.x * k, z: q.z * k, w: q.w * k, d: q.d * k },
   ),
 }
 export const moves: Record<string, Move> = {
