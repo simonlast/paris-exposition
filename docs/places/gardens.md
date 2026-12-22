@@ -37,8 +37,8 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
 - A45499S puts La Maîtrise's garden figure near (36.4, 202.8). The scene has it at (35.98, 208.12). That garden may stand about 5 m too far south.
+- The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
 - The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
-- The mannequins in the Ganterie windows are simple up close. Swap in the full-size ones of the bridge shops when they are ready. The windows on the garden side are copies, because no photograph shows them.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.
 - La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in. A47095 asks for the pavilion and the arcade to stand about 1.9 m farther apart in x.
 - Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S.

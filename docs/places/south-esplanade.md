@@ -48,6 +48,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees belong in the two lawns north of Roubaix, at about x 16.5 and 30, z 331 and 338.
+- The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
 - Differences from the air photograph, not yet built: the domes of Fontaine and Lyon, Mulhouse 17 m wide.
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
 - Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.

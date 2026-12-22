@@ -91,7 +91,15 @@ function service() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   const z = 8.45
-  add(slab(0, 0, 8.05, 10.6, 5.9, 0.8, wall), slab(0, 0, 8.1, 10.76, 0.7, 0.86, shade(wall, 0.86)))
+  add(slab(0, 0, 8.05, 10.6, 5.9, 0.8, wall))
+  // The plinth stops at the doors. Drawn through, it lay in the plane of the leaves.
+  for (const [a, b] of [
+    [-5.38, -3.774],
+    [-1.774, -1],
+    [1, 1.774],
+    [3.774, 5.38],
+  ])
+    add(slab((a + b) / 2, 0, 8.1, b - a, 0.7, 0.86, shade(wall, 0.86)))
   const prof: [number, number][] = [
     [0, 5.5],
     [0.1, 5.56],

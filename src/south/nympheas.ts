@@ -416,7 +416,8 @@ export function nympheas() {
           1,
           grit,
         )
-      box(0, 0, ring, 2 * open, 0.2, thick, pale)
+      // The threshold stands a little proud of the steps that meet under it.
+      box(0, 0, ring, 2 * open, 0.208, thick - 0.012, pale)
       // Two slack chains close the threshold.
       for (const [y, sag] of [
         [0.98, 0.34],
