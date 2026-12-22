@@ -1,19 +1,20 @@
 import stored from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
-import { jobs, needsFresh, receive } from './jobs.ts'
+import { jobs, later, needsFresh, receive } from './jobs.ts'
 
 // Heavy pavilions come ready-made with the build (tools/shapes.mjs). Spare cores
 // unpack them while the pictures load, and build whatever has no file. Await
 // `unpacked` before promenade() and `done` before pavilions(), whose builders then
 // find their shapes ready. If a worker cannot start or a job fails, they build that
-// part themselves.
-export function openWorkshop() {
+// part themselves. With `open`, some work is left for grow(), after the first view.
+export function openWorkshop(open = false) {
   const ready = new Set(stored.flatMap((file) => file.jobs))
   const files = stored.slice()
   let closed = stored.length
   let unpack = () => {}
   const unpacked = new Promise<void>((resolve) => (unpack = resolve))
   const queue = jobs.filter((_, i) => !ready.has(i))
+  if (!open) queue.unshift(...later)
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
   const bench = (): Promise<void> =>
     new Promise<void>((resolve) => {
@@ -63,5 +64,14 @@ export function openWorkshop() {
   const done = all.then(() => {})
   // Files hold shapes for the bridge too, which is built first. There is nothing to
   // wait for without files, or once no worker is left to open them.
-  return { unpacked: stored.length ? Promise.race([unpacked, done]) : Promise.resolve(), done }
+  return {
+    unpacked: stored.length ? Promise.race([unpacked, done]) : Promise.resolve(),
+    done,
+    // The visitor is walking by now, so leave most cores to the picture.
+    async grow() {
+      await done
+      queue.push(...later)
+      await Promise.all([bench(), bench()])
+    },
+  }
 }
