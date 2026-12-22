@@ -1881,6 +1881,17 @@ layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · be
 4. Pavilion front clips to white and loses its faint relief
 5. Missing: square piers with chains, entrance sign, broad steps
 
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The bronzes are featureless wax with a beak and no hands, all kneeling with bowed heads; the photograph's large one leans back, head up, with an arm stretched out
+2. The pavilion has a hard upright corner behind the right arch where the photograph has one continuous wall, and its plaster is stained like cloud noise
+3. The scrolls on the urns are blank slabs with faceted edges, and the drums look like lumpy clay
+4. The veins in the red marble are stamped, evenly scattered worms without slab joints
+5. The ENTRÉE sign is missing, a black slab stands behind the post, and the tower's window is lost
+6. The bushes are thickets of bare canes that hide the steps of the right arch, and the road is smooth and empty
+
 **Next:** The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
 
 ## A46215S

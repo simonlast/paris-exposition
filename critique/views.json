@@ -14494,6 +14494,30 @@
      "Missing: square piers with chains, entrance sign, broad steps"
     ],
     "holds": "Without walking views. Won against release 12: marble now reads red-brown, shrubs have real leaves."
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The bronzes are featureless wax with a beak and no hands, all kneeling with bowed heads; the photograph's large one leans back, head up, with an arm stretched out",
+     "The pavilion has a hard upright corner behind the right arch where the photograph has one continuous wall, and its plaster is stained like cloud noise",
+     "The scrolls on the urns are blank slabs with faceted edges, and the drums look like lumpy clay",
+     "The veins in the red marble are stamped, evenly scattered worms without slab joints",
+     "The ENTRÉE sign is missing, a black slab stands behind the post, and the tower's window is lost",
+     "The bushes are thickets of bare canes that hide the steps of the right arch, and the road is smooth and empty"
+    ],
+    "holds": "The blank pavilion wall, square piers with hanging chains, red-brown arches with rounded steps and pale insides, urns and flag follow the photograph"
    }
   ],
   "pictures": [
