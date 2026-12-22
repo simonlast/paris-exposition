@@ -185,6 +185,12 @@ function exposure(id: string) {
       return { sun: paris(245, 15), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
+    case 'CNAM-II-65':
+      return { sun: paris(200, 12.5), haze: 0.8, strength: 2.2, sky: 0.95, environment: 0.8 }
+    case 'A45626S':
+      return { sun: paris(182, 9.6), haze: 0.4, strength: 3.6, sky: 0.9, environment: 0.7 }
+    case 'CNAM-II-51':
+      return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':
       return { sun: paris(180, 11), haze: 0.8, strength: 2.4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-40':

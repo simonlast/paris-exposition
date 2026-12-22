@@ -9,6 +9,7 @@ import { survey as esplanade2 } from './esplanadeSurvey2.ts'
 import { survey as plates } from './esplanadePlates.ts'
 import { survey as cours } from './coursSurvey.ts'
 import { survey as shops } from './shopSurvey.ts'
+import { survey as outer } from './outer/survey.ts'
 import { survey as archive } from './archiveSurvey.ts'
 import { survey as italy } from './italy/survey.ts'
 import type { Match } from './matches.ts'
@@ -63,6 +64,7 @@ export const survey: (Match & { scope: string })[] = [
   ...maitrise,
   ...amours,
   ...archive,
+  ...outer,
   {
     ...mayQuay,
     stop: 0,

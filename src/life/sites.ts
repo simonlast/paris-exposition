@@ -18,6 +18,12 @@ function row(a: [number, number], b: [number, number], n: number, facing: number
 }
 
 export const seats: Seat[] = [
+  // A45626S. Along the shrubs before the Halte-relais.
+  [-151.2, -150.16, 252],
+  [-150.6, -149.75, 262],
+  [-150.1, -149.0, 240],
+  [-149.6, -148.5, 256],
+  [-149.1, -147.8, 248],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.67, 144.58, 205],
   [11.74, 142.14, 196],
@@ -119,12 +125,12 @@ export const tables = Array.from({ length: 10 }, (_, i) => ({
   x: [136.1, 138.5, 140.9, 145.2, 147.5][i % 5] + 0.12 * Math.sin(i * 5.1),
   z: -140.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
 }))
-// Cnum plate II-51. Two files of tables before the open café of the
+// Cnum plate II-51. Two files of tables under the balcony of the
 // Halte-relais, from the stair to the far end, set out by floor rays.
 for (let i = 0; i < 13; i++) {
   const u = 7 + (i % 7) * 1.75 + (i > 6 ? 0.8 : 0) + 0.2 * Math.sin(i * 4.3),
-    v = (i > 6 ? 3.55 : 1.2) + 0.25 * Math.sin(i * 2.9)
-  tables.push({ x: -161.8 + 0.6997 * u + 0.7145 * v, z: -170.2 - 0.7145 * u + 0.6997 * v })
+    v = (i > 6 ? 4.2 : 1.6) + 0.25 * Math.sin(i * 2.9)
+  tables.push({ x: -162.78 + 0.6997 * u + 0.7145 * v, z: -169.2 - 0.7145 * u + 0.6997 * v })
 }
 for (const [i, { x, z }] of tables.entries())
   for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
