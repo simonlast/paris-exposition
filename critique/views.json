@@ -18471,9 +18471,73 @@
  "A45706S": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "A black slab stands in the left reveal of the great window, like a hole in the model; the photograph has plain roughcast there",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 3,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "finds": [
+     "A black slab stands in the left reveal of the great window, like a hole in the model; the photograph has plain roughcast there",
+     "The tree at the left has a thick forked trunk, bare branches and ragged leaves; the photograph has a slim trunk and a dense canopy of broad chestnut leaves",
+     "The curved reveals and arch are fans of flat, smooth facets and the wall relief is coarse like embossed paper; the photograph has fine, stained roughcast on continuous curves",
+     "The climbers are thick green columns and the shrubs balls of square chips; the photograph has sparse strands on mostly bare wall and dense, loose bushes",
+     "The ridges are smooth pipes and the tiles too large with black gaps; the photograph has humped, overlapping ridge tiles and small pale tiles",
+     "A second tiled slope meets the main roof in a valley at the left that the photograph does not have",
+     "The room behind the great window is a grey blur; the photograph shows a pale panel with a picture, and furniture",
+     "The bed edge is a thin line of daisies instead of a broad leafy band with small yellow flowers"
+    ],
+    "holds": "The house, great arch, iron arch with its lettering, oval opening, roofs and beds stand where the photograph has them, in soft true light",
+    "close": [
+     {
+      "name": "01 great arched window",
+      "real": false,
+      "true": false,
+      "worst": "black slab in the reveal"
+     },
+     {
+      "name": "02 iron arch and stairs",
+      "real": false,
+      "true": false,
+      "worst": "flat facets"
+     },
+     {
+      "name": "03 oval opening",
+      "real": false,
+      "true": false,
+      "worst": "metal stars for flowers"
+     },
+     {
+      "name": "04 pent roof",
+      "real": false,
+      "true": false,
+      "worst": "pipe for a ridge"
+     },
+     {
+      "name": "05 steep roof and gable",
+      "real": false,
+      "true": false,
+      "worst": "extra valley"
+     },
+     {
+      "name": "06 beds before the wall",
+      "real": false,
+      "true": false,
+      "worst": "thin line of daisies"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-16",

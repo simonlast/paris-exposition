@@ -1138,6 +1138,39 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
 
+## A45706S
+
+**Maison d’Alsace · Haug** · matters 3 of 5
+
+| Photograph | release 16 | release 17 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45706S.webp" width="300" alt="Photograph A45706S"> | <img src="../../critique/pictures/A45706S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45706S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 56 | 57 |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 1.5 · beauty 2
+
+1. A black slab stands in the left reveal of the great window, like a hole in the model; the photograph has plain roughcast there
+2. The tree at the left has a thick forked trunk, bare branches and ragged leaves; the photograph has a slim trunk and a dense canopy of broad chestnut leaves
+3. The curved reveals and arch are fans of flat, smooth facets and the wall relief is coarse like embossed paper; the photograph has fine, stained roughcast on continuous curves
+4. The climbers are thick green columns and the shrubs balls of square chips; the photograph has sparse strands on mostly bare wall and dense, loose bushes
+5. The ridges are smooth pipes and the tiles too large with black gaps; the photograph has humped, overlapping ridge tiles and small pale tiles
+6. A second tiled slope meets the main roof in a valley at the left that the photograph does not have
+7. The room behind the great window is a grey blur; the photograph shows a pale panel with a picture, and furniture
+8. The bed edge is a thin line of daisies instead of a broad leafy band with small yellow flowers
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 great arched window | fail | fail | black slab in the reveal |
+| 02 iron arch and stairs | fail | fail | flat facets |
+| 03 oval opening | fail | fail | metal stars for flowers |
+| 04 pent roof | fail | fail | pipe for a ridge |
+| 05 steep roof and gable | fail | fail | extra valley |
+| 06 beds before the wall | fail | fail | thin line of daisies |
+
+**Next:** A black slab stands in the left reveal of the great window, like a hole in the model; the photograph has plain roughcast there
+
 ## A45702S
 
 **L’Art en Alsace · Front** · matters 3 of 5
@@ -1508,12 +1541,3 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-gate-above/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-gate-above/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-gate-above/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/pc-gate-above/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 49 | 51 | 52 | 55 | 55 | 55 |
-
-## A45706S
-
-**Maison d’Alsace · Haug** · matters 3 of 5
-
-| Photograph | release 16 | release 17 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45706S.webp" width="300" alt="Photograph A45706S"> | <img src="../../critique/pictures/A45706S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45706S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 56 | 57 |
