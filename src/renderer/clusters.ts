@@ -583,7 +583,17 @@ let seen = new Uint32Array(1024),
  * Starts at the simplest pieces, so the work follows what is drawn.
  */
 export function cut(
-  { step, steps, begin, from, top }: Clusters,
+  {
+    step,
+    steps,
+    begin,
+    from,
+    top,
+    here,
+  }: Pick<Clusters, 'step' | 'steps' | 'begin' | 'from' | 'top'> & {
+    /** Whether what a step replaces has come, for a shape that is still on its way. */
+    here?: Uint8Array
+  },
   x: number,
   y: number,
   z: number,
@@ -597,7 +607,7 @@ export function cut(
   while (stack.length) {
     const i = stack.pop()!
     const s = step[i]
-    if (s >= 0) {
+    if (s >= 0 && (!here || here[s])) {
       const a = 5 * s
       const u = steps[a] - x,
         v = steps[a + 1] - y,
