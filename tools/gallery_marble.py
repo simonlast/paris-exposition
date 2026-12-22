@@ -138,6 +138,9 @@ def unband(p):
 
 for name in ('noir', 'griotte', 'breche'):
     panels[name] = even(panels[name])
+# The orange soffit warms this wall, so the stone itself must be cooler.
+for name in ('onyxLeft', 'onyxRight', 'column'):
+    panels[name] = np.clip(panels[name] * np.float32([1.1, 1.24, 1.5]), 0, 1)
 # Colours read from the sunlit wall at the left of A45594S and A45557S.
 panels['rouge'] = ramp(panels['rouge'], (118, 66, 52), (214, 190, 170))
 panels['frieze'] = ramp(panels['frieze'], (118, 66, 52), (214, 190, 170))
@@ -244,6 +247,20 @@ panels.update(pavilions(load, clean, linear))
 
 # Pack. Each panel keeps a border of its own edge for the smaller mip levels.
 W, H, pad = 2048, 3072, 8
+def even(p):
+    """Lift the broad shade out of a panel and keep the figure of the stone."""
+    tone = cv2.GaussianBlur(p.mean(2), (0, 0), p.shape[1] * .28)
+    return np.clip(p * np.clip(.2 / tone, .8, 2.6)[..., None] ** .8, 0, 1)
+# A45594S was taken in warm light and gives the onyx too much brown. A45557S
+# and A45595S show it greyer, so half of its colour is taken out.
+for name in ('onyxLeft', 'onyxRight', 'drapery'):
+    grey = panels[name].mean(2, keepdims=True) * np.float32([1.02, 1, .95])
+    panels[name] = panels[name] * .48 + grey * .52
+grey = panels['column'].mean(2, keepdims=True) * np.float32([1.06, 1, .9])
+panels['column'] = panels['column'] * .45 + grey * .55
+# The lamps' shade at the head of the onyx is not in the stone.
+for name in ('onyxLeft', 'onyxRight'):
+    panels[name] = even(panels[name])
 sheet = np.zeros((H, W, 3), 'f4')
 spots = {}
 rows = [['women', 'flowers', 'noir'], ['onyxLeft', 'onyxRight', 'breche', 'griotte', 'drapery', 'column', 'rose'],

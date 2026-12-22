@@ -48,7 +48,10 @@ export const panel: [number, number][] = [
   [-0.87, 4.27],
 ]
 
-export function dutchGable() {
+// Every sculpture court had such an end wall. Without the painting it is plain:
+// a flat hood that stands well out, and panels of dark marble in stepped frames
+// (A45557S for the first eastern court, A47965S and A47983 for the last).
+export function dutchGable(plain = false) {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   const q = new T.Shape()
@@ -78,7 +81,9 @@ export function dutchGable() {
     return a > 7.95 ? 9.92 : a > 7.85 ? 9.99 : 12.45 - (a / 7.85) * 2.39
   }
   const foot = (x: number) =>
-    Math.abs(x) > dutch.mural ? 5.2 : dutch.peak + 0.02 - (Math.abs(x) / dutch.mural) * (dutch.peak - dutch.side)
+    plain || Math.abs(x) > dutch.mural
+      ? 6.6
+      : dutch.peak + 0.02 - (Math.abs(x) / dutch.mural) * (dutch.peak - dutch.side)
   add(
     sheet(
       360,
@@ -96,7 +101,7 @@ export function dutchGable() {
     ),
   )
   // The painting lies a little behind the plaster, whose cut edge draws a line.
-  const rim = fresco()
+  const rim = plain ? [] : fresco()
   for (let i = 0; i < rim.length; i++) {
     const [a, b] = [rim[i], rim[(i + 1) % rim.length]]
     if (Math.abs(a[0] - door) <= 2 && Math.abs(b[0] - door) <= 2) continue
@@ -105,7 +110,7 @@ export function dutchGable() {
   const grit = (x: number, y: number) => mix(0xb9b0a0, 0xcfc6b5, cloud(x * 2.3, y * 3))
   for (const i of both) {
     // Two waved lines drawn down each shoulder, hardly raised.
-    for (const x of [8.2, 8.4])
+    for (const x of plain ? [] : [8.2, 8.4])
       add(
         sheet(
           2,
@@ -129,12 +134,22 @@ export function dutchGable() {
     run(door + i * 2.165, X - i * field)
     run(X + i * field, i * half)
     // The panel's carving is hung in front of this slab, between plain borders.
-    add(slab(X, 0.98, 0.006, 1.74, 3.29, 0.01, 0xd0ae82))
-    for (const e of both) add(slab(X + e * 1.085, 0.94, 0.03, 0.43, 3.33, 0.06, pale))
+    if (plain)
+      for (const e of both)
+        add(
+          slab(X + e * 0.66, 0.94, 0.02, 0.3, 3.33, 0.04, pale),
+          slab(X + e * 0.98, 0.94, 0.045, 0.34, 3.33, 0.09, pale),
+          slab(X + e * 1.225, 0.94, 0.07, 0.15, 3.33, 0.14, pale),
+        )
+    else {
+      add(slab(X, 0.98, 0.006, 1.74, 3.29, 0.01, 0xd0ae82))
+      for (const e of both) add(slab(X + e * 1.085, 0.94, 0.03, 0.43, 3.33, 0.06, pale))
+    }
     add(slab(X, 0.94, 0.035, 1.78, 0.06, 0.06, 0xc9a97f), slab(X, 4.27, 0.07, 2.6, 0.045, 0.16, pale))
-    add(...tilePanel(X, 0.42, 0.04, i < 0))
+    if (!plain) add(...tilePanel(X, 0.42, 0.04, i < 0))
     // Door surround and its name plate, PAYS BAS in thin tall capitals.
     add(slab(door + i * 1.89, 0, 0.06, 0.55, head, 0.12, pale))
+    if (plain) continue
     add(slab(door + i * 1.89, 2.36, 0.13, 0.52, 0.26, 0.025, 0xeae3d5))
     add(...name(door + i * 1.89 - 0.21, 2.41, 0.146))
   }
@@ -143,7 +158,13 @@ export function dutchGable() {
   add(slab(door, 6.55, 0.08, 4.34, 0.44, 0.18, pale), slab(door, 6.2, 0.15, 5.4, 0.34, 0.3, 0xb3a996))
   // Ten veined slabs form the hood. Each swells a little at the front, so that
   // its edge is scalloped against the sky and in its own shadow (A47175S).
-  for (let k = 0; k < 10; k++) {
+  if (plain)
+    add(
+      slab(door, 6.2, 0.46, 5.4, 0.36, 0.92, (x, y, z) =>
+        mix(0xcfc5b4, 0xf5efe2, cloud(x * 2 + z, y * 6 + z * 3)),
+      ),
+    )
+  for (let k = 0; k < (plain ? 0 : 10); k++) {
     const x = door + (k - 4.5) * 0.546
     const marble = (X: number, y: number, z: number) => {
       const vein = Math.abs(cloud(X * 2.6 + k * 3.1 + y, y * 4 + z * 2.2 + 0.7 * X) - 0.5)
@@ -180,6 +201,41 @@ export function dutchGable() {
 }
 
 // Letters as strokes on a grid one wide and two high.
+// Arched niche in the marble of a plain front. A45557S shows a pale figure in it,
+// a few grains wide. It is left out until a photograph shows what it was.
+export function niche() {
+  const parts: T.BufferGeometry[] = []
+  const arch = (r: number, foot: number, top: number) => {
+    const s = new T.Path()
+    s.moveTo(-r, foot)
+    s.lineTo(r, foot)
+    s.lineTo(r, top)
+    s.absarc(0, top, r, 0, Math.PI, false)
+    s.lineTo(-r, foot)
+    return s
+  }
+  const ring = new T.Shape(arch(0.4, 0.98, 2.88).getPoints(24))
+  ring.holes.push(arch(0.33, 1.05, 2.88))
+  parts.push(
+    painted(
+      new T.ExtrudeGeometry(ring, { depth: 0.05, bevelEnabled: false, curveSegments: 24 }).translate(
+        0,
+        0,
+        0.01,
+      ),
+      0xc9bfae,
+    ),
+  )
+  const hollow = new T.ShapeGeometry(new T.Shape(arch(0.34, 1.0, 2.88).getPoints(24)))
+  parts.push(
+    painted(hollow.translate(0, 0, 0.018), (x, y) =>
+      mix(0x8a7a6c, 0xb9ab99, 0.5 + x + 0.2 * cloud(x * 6, y * 5)),
+    ),
+  )
+  parts.push(slab(0, 0.98, 0.08, 0.9, 0.1, 0.16, pale))
+  return fuse(...parts)
+}
+
 const strokes: Record<string, number[][][]> = {
   P: [
     [
@@ -297,7 +353,10 @@ function vine(w: number, h: number, turns: number, paint: number) {
       const t = (k / 7) * Math.PI * 2,
         X = a * Math.cos(t),
         Y = b * Math.sin(t) * (0.75 + 0.25 * Math.cos(t))
-      const c = [x + X * Math.cos(turn) - Y * Math.sin(turn), y + X * Math.sin(turn) + Y * Math.cos(turn)]
+      const c = [
+        x + X * Math.cos(turn) - Y * Math.sin(turn),
+        y + X * Math.sin(turn) + Y * Math.cos(turn),
+      ]
       if (k) p.lineTo(c[0], c[1])
       else p.moveTo(c[0], c[1])
     }
@@ -495,7 +554,7 @@ const lattice = 0xf6f0e4
 export function gatePier() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-    for (const x of both)
+  for (const x of both)
     for (const z of both) add(slab(x * 0.175, 0, z * 0.175, 0.08, 1.9, 0.08, lattice))
   const face = (y: number, h: number, t: number) => {
     for (const i of both)
