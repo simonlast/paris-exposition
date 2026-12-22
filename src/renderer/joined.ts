@@ -563,9 +563,10 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
           else ball.copy(g.boundingSphere!).applyMatrix4(e.fromArray(matrix, run.copies[0] * 16))
           spheres.push(...ball.center.toArray(), ball.radius)
         }
-        // The cuts of one shape stand in the same place.
+        // The cuts of one shape stand in the same place. A set that is filled again
+        // has no place yet, even with room for a single plant.
         const { cuts } = whole[0]
-        const single = run.copies.length === 1 && cuts.length > 1 && !cells
+        const single = run.copies.length === 1 && cuts.length > 1 && !cells && !part.refills
         for (const [k, piece] of (single ? cuts : [{ start: 0, count, box: run.box }]).entries()) {
           if (k) pieces.push(pieces[pieces.length - 1])
           const bounds = single ? copyBox(piece.box, matrix, run.copies[0]) : piece.box
