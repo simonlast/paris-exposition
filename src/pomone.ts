@@ -46,7 +46,7 @@ export function insidePomone({ x, y, z }: { x: number; y: number; z: number }) {
   if (y > 9.44) return y < 12.15 && long < 4.93 && long + side < 7.6
   if (long < 6.97 || (y < 5.78 && long < 9.76 && side < 4.12 && z < 6.97)) return true
   // The stairs in the two front towers, clear of their cut corners.
-  return y < 6 && x > 3.13 && x < 6.2 && z > 0 && z < 9.6 && x + z < 15.6
+  return y < 6 && x > 3.13 && x < 6.2 && z > 0 && z < 9.6 && x + z < 15.6 && z - x < 6.3
 }
 const insideGLSL = `
 bool insidePomone(vec3 p){
@@ -54,7 +54,7 @@ bool insidePomone(vec3 p){
   if(p.y<1.46) return false;
   if(p.y>9.44) return p.y<12.15&&deep<4.93&&deep+side<7.6;
   if(deep<6.97||(p.y<5.78&&deep<9.76&&side<4.12&&p.z<6.97)) return true;
-  return p.y<6.&&x>3.13&&x<6.2&&p.z>0.&&p.z<9.6&&x+p.z<15.6;
+  return p.y<6.&&x>3.13&&x<6.2&&p.z>0.&&p.z<9.6&&x+p.z<15.6&&p.z-x<6.3;
 }
 `
 type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomonePaint' | 'sky' | 'diningField'> & {
@@ -839,10 +839,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // vary less than the first ink drawing. Retain the faint diagonals
         // and compress the contrast of the darkest edges on the bevels.
         if(abs(vStairFace+1.)<.5 || abs(vStairFace-2.)<.5) field*=1.23-.43*abs(field);
-        // Twin fine chevrons and the short pendant at each low point.
-        float t=abs(fract(vPanel.x/1.24+.5)-.5)*1.24;
-        float band=abs(vPanel.y-(9.158+.29*t));
-        float d=min(abs(band-.043)-.008,length(vec2(t,(vPanel.y-9.068)*.55))-.014);
+        // A47152S. Twelve waves to a wall, with a low point at each corner. The
+        // field above the lower line is painted buff. The upper line swings half
+        // as far and meets the lower one at the peaks.
+        float t=2.*abs(fract(vPanel.x*12./14.+.5)-.5);
+        float rise=vPanel.y-(9.082+.2*t);
+        float d=min(abs(rise)*.945-.0085,abs(rise-.096*(1.-t))*.98-.0065);
+        float buff=smoothstep(-e,e,rise)*smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w);
         // The chart repeats, so its strength drifts along the wall. A47152S,
         // in even light, shows the lines crisp. A45587S pales them in full sun.
         field*=.84+.2*sin(vPanel.x*.83+1.7*sin(vPanel.y*.61))*sin(vPanel.y*.97+vPanel.x*.31);
@@ -880,6 +883,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           if(vStairFace>5.5 && vStairFace<6.5 && coverage<0.) enamel=vec3(.72,.69,.64);
           coverage=abs(coverage);
         }
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,.99,.86),buff);
         diffuseColor.rgb*=mix(vec3(1.),enamel,coverage);
       }
       vec2 beadSlope=vec2(0.);
@@ -1337,7 +1341,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     }
     // Preserve the plan's central void with a pair of chamfered returns.
     // A45587S & 88S. One plane crosses the box join. The upper
-    // chevron remains on its original unscaled chart at 9.158 m.
+    // chevron remains on its original unscaled chart at 9.082 m.
     const garden = [-4.2, -9.46, 1, 1]
     tile(0, 1.42, -5.835, 14, 8.04, 2.33, 0.51, 0.57, 0, -1, 0, garden)
     const returnHead = 4.171
@@ -2219,9 +2223,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     // Butt the front strip against the inner edges of the side returns.
     beadCourse(0, 5.752, 9.946, 2 * (4.223 - 0.052 / 2), 0.073, 0.07)
+    // A45587S. The same row runs under the whole of the upper coping.
+    beadCourse(0, 8.185, 8.142, 2 * (2.83 - 0.075 / 2), 0.055, 0.05)
     for (const side of both) {
       beadCourse(side * 4.223, 5.752, 8.476, 2.94, 0.073, 0.052, -90 * side)
       box(side * 3.53, 8.244, 7.018, 1.34, 0.152, 0.076, lip)
+      beadCourse(side * 3.5275, 8.189, 7.012, 1.32, 0.055, 0.05)
       beadCourse(side * 2.83, 8.185, 7.598, 1.188, 0.055, 0.075, -90 * side)
     }
     if (side === 180) letters('AU BON MARCHE', 4.815, 4.72, 0.225, 9.94, 0.024, 0xc9bfac)
