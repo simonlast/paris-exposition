@@ -36,7 +36,7 @@ test('A shrub or hedge shows the same leaves on both sides of every change of me
     const [near, far] = [steady[i - 1], steady[i]]
     if (near.kind !== far.kind || near.form !== far.form) continue
     const { fall } = habit(near.kind)
-    const at = { '': near.level.until, ' · middle': 24, ' · distant': 50 }[near.level.name]
+    const at = { ' · fine': near.level.until, '': near.level.until, ' · middle': 24, ' · distant': 50 }[near.level.name]
     const a = leaves(near.g, near.level, fall, at),
       b = leaves(far.g, far.level, fall, at)
     const what = `${near.kind} at ${at} m`

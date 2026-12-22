@@ -9,10 +9,11 @@
 - The roofs of the court slope up from the street and carry long glass panels.
 - Two roofs were drawn facing down, so they took no light from the sky. That was the dark stain on the library, seen from the air.
 - The Invalides gate: its lodges have banded corners, the iron arch has shoulders and a crest, and the two heavy guns have wheels, a cradle and split trails.
+- The four pedestals at the rue de Grenelle gates get their stepped tops, 7.7 m high. They were known only from a drawing.
 
 ## Did not work
 - Reading the ground level from this photograph alone. It came out 1.9 m higher at the street than at the towers. IGN's heights give about 0.8 m today. The scene stays flat here.
 
 ## Open
-- The gate shelters on both sides, and the round arch beside the library.
+- The round arch beside the library, and what stands on top of the gate pedestals.
 - The sky light has not been baked for the new shape.
