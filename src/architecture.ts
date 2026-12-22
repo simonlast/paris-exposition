@@ -95,7 +95,7 @@ function pavilion(p: Place) {
   if (p.d > 20 && ref === '76') {
     tamise()
     // Stern 8 m short of the stair, a metre off the quay.
-    group(-6.6, -8, 19, -2, houseboat)
+    group(-6.6, -8, 19.7, 0, houseboat)
     return
   }
   // These have models of their own in cours/.

@@ -630,8 +630,9 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     [-28, -75.4],
     [-31.4, -75],
     [-30, -73.4],
-    [-68.2, -71.32],
-    [-69.5, -71.14],
+    // West of the stair the back of La Tamise stands at the street wall.
+    [-68.2, -74.3],
+    [-69.5, -74.2],
   ]) {
     assert.ok(walkable(x, z), 'Blocked upper walk at ' + [x, z])
     const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -0.1, z))
@@ -680,7 +681,9 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   // Along-bank and inland coordinates of the return and the upper walk.
   for (const [a, d] of [
     [29, 14.65],
-    [38, 17.4],
+    [32.6, 17.4],
+    // Past the stairs the street parapet stands further back.
+    [50, 21.4],
     [63, 21.4],
   ]) {
     for (const offset of [-3, 0, 1.6]) {

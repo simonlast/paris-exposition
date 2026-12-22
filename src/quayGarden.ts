@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { bush, sward, turfed } from './gardens.ts'
 import { box, cream, drum, group, groundBox, quayBox, relief, stone, trim } from './kit.ts'
-import { eastApron, quaySteps } from './model.ts'
+import { eastApron, quaySteps, westApron } from './model.ts'
 
 // The two flights from the bridge pylons to the lower quays, and the garden
 // under the western one. Plan V of the official report (sheet 22) draws both.
@@ -169,15 +169,58 @@ export function quayGarden() {
     bush(a, d, 0.8, 1.15, ground)
 }
 
+// Levels across the low western quay at one place along it: a drainage dip and
+// a rising strip behind. The crossfall and the break at 16 m interpolate
+// recent levels, not dated steps.
+const rising = [
+  [westApron.start - 0.01, -4.16],
+  [-130, -4.16],
+  [-115, -4.73],
+  [-105, -5.18],
+  [-100, -5.4],
+  [-85, -5.91],
+  [westApron.end + 0.01, -5.88],
+] as const
+export const westStations = rising.map(([a]) => a)
+export function westSection(a: number): [number, number][] {
+  const { start, end, back } = westApron
+  const dip = T.MathUtils.lerp(-6.21, -6.32, (a - start) / (end - start))
+  const i = Math.max(
+    1,
+    rising.findIndex(([b]) => b >= a),
+  )
+  const [[from, low], [to, high]] = [rising[i - 1], rising[i]]
+  const level = T.MathUtils.mapLinear(a, from, to, low, high)
+  return [
+    [0, -5.88],
+    [0.5, -6.04],
+    [5, dip + 0.02],
+    [6, dip],
+    [7, dip + 0.02],
+    [12, -6.04],
+    [13, -6.02],
+    [16, level],
+    [back + 0.01, level],
+  ]
+}
+function westGrade(a: number, d: number) {
+  const row = westSection(a)
+  const i = Math.max(
+    1,
+    row.findIndex(([e]) => e >= d),
+  )
+  return T.MathUtils.mapLinear(d, row[i - 1][0], row[i][0], row[i - 1][1], row[i][1])
+}
+
 // A45420S has tall loose trees on the lower quay itself, before the dark wall,
 // and more along the street above. The straight-down photograph gives the
 // canopy: x -137 to -98 over the whole quay, then one row by the wall to -76.
 export const quayGrove: Planting[] = [
-  { d: 8.4, from: -137, to: -99, step: 7, lift: -6.1 },
-  { d: 14.2, from: -134, to: -96, step: 6.6, lift: -5.9 },
-  { d: 17.6, from: -93, to: -76, step: 6.2, lift: -5.9 },
-  { d: 24.3, from: -136, to: -76, step: 8, lift: 0 },
-].flatMap(({ d, from, to, step, lift }, row) =>
+  { d: 8.4, from: -137, to: -99, step: 7, low: true },
+  { d: 14.2, from: -134, to: -96, step: 6.6, low: true },
+  { d: 17.6, from: -93, to: -76, step: 6.2, low: true },
+  { d: 24.3, from: -136, to: -76, step: 8, low: false },
+].flatMap(({ d, from, to, step, low }, row) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => {
     const r = (i * 0.618 + row * 0.37) % 1,
       q = (i * 0.414 + row * 0.23) % 1
@@ -187,10 +230,10 @@ export const quayGrove: Planting[] = [
     return {
       x,
       z: 56 + inland * Math.sqrt(1.01) - 0.1 * x,
-      height: lift ? 16.5 + 4 * q : 11 + 3 * q,
+      height: low ? 16.5 + 4 * q : 11 + 3 * q,
       angle: i * 2.4 + row * 1.1,
       width: 0.78 + 0.2 * r,
-      lift,
+      lift: low ? westGrade(a, inland) - 0.02 : 0,
     }
   }),
 )

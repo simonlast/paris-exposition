@@ -216,6 +216,10 @@ export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back
 // East of the low platform the old river wall ran straight on to the Concorde,
 // 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
 export const farBank = { start: 144.5, back: 17.4 }
+// West of the bridge the low platform ran on in one line as far as the Pont
+// des Invalides, with the street wall behind it. A45418 and the photograph
+// from the air of 24 May 1925. The wall is set to meet the head of the stairs.
+export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
   const t = Math.max(0, Math.min(1, (a - start) / (head - start)))
@@ -481,7 +485,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
-    const half = depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+    const half =
+      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -701,6 +706,13 @@ export function walkable(x: number, z: number) {
   // North stair and landing fall away from the upper footway.
   const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
   if (z < 0 && northX > -68.3 && x < -19 && u > railOffset - 0.665 && -b < (x < -33 ? 78.5 : 76))
+    return false
+  if (
+    z < 0 &&
+    northX > farWest.start - 0.8 &&
+    northX < farWest.end &&
+    river < 56 + farWest.back * Math.sqrt(1.01) + 0.8
+  )
     return false
   if (z < 0 && northX > northApron.start - 0.8 && northX < northApron.end + 0.8) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)

@@ -1,18 +1,19 @@
 import { riverBehindBank, waterLevel } from '../src/renderer/riverCamera.ts'
-import { landEast, landWest, southTurn, waterPlane } from '../src/bridgeSurvey.ts'
+import { landWest, southTurn, waterPlane } from '../src/bridgeSurvey.ts'
+import { farBank } from '../src/model.ts'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 // Call in geometry.mjs on the assembled district. The four inside planes
 // use a 30 mm setback on the high wall faces and clear every opening.
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
-    [-68, 52.8],
+    [-216, 52.8],
     [-140, 85.77],
   ])
   checkBankCoverage(scene)
   const runs = openings.flatMap(([west, east], i) => [
     landWest + west,
-    (i ? southTurn : landEast) - east,
+    (i ? southTurn : farBank.start) - east,
   ])
   const slabs = []
   const m = new T.Matrix4(),
@@ -35,7 +36,7 @@ export function checkBankShadows(scene, openings) {
     const [west, east] = openings[side < 0 ? 0 : 1]
     for (const [a, b] of [
       [1.01 - landWest, west - 0.01],
-      [east + 0.01, side > 0 ? southTurn - 1 : landEast - 1.01],
+      [east + 0.01, side > 0 ? southTurn - 1 : farBank.start - 1.01],
     ]) {
       // A convex box containing all four corners contains the rectangle.
       const corners = []
