@@ -82,6 +82,7 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
   const hollow = new T.Color(s.hollow),
     bloom = new T.Color(s.bloom)
   m.onBeforeCompile = (shader) => {
+    shader.uniforms.weathering = { value: s.weather }
     shader.uniforms.hollowTone = { value: hollow }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
@@ -92,7 +93,7 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
       )
     shader.fragmentShader =
       `varying vec3 castSite;
-      uniform vec3 hollowTone, bloomTone;
+      uniform vec3 hollowTone, bloomTone; uniform float weathering;
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
         vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -114,7 +115,7 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
           float broad=castNoise(castSite*2.7), runs=castNoise(castSite*vec3(17.,2.3,17.));
           float fine=mix(.5,castNoise(castSite*61.),1.-smoothstep(.004,.016,castWidth));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(${s.weather.toFixed(2)}*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.3*(fine-.5)),0.,1.);
+          castBloom=clamp(weathering*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.3*(fine-.5)),0.,1.);
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));`,
         )
@@ -129,7 +130,7 @@ function weathered(kind: Stuff, maps?: { normals: T.Texture; shade: T.Texture })
           metalnessFactor*=1.-.8*castBloom;`,
         )
   }
-  m.customProgramCacheKey = () => 'sculpture-' + s.weather
+  m.customProgramCacheKey = () => 'sculpture'
   m.name = 'sculpture ' + kind
   return m
 }

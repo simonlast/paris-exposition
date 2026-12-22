@@ -99,7 +99,7 @@ export async function exportScene() {
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null
-    const albedo = mat.userData.albedo ?? painted[mat.customProgramCacheKey()]
+    const albedo = mat.userData.albedo ?? painted[mat.name] ?? painted[mat.customProgramCacheKey()]
     const paper = mean(mat.map)
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count

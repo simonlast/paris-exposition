@@ -729,9 +729,15 @@ function gallery(scene: T.Scene, court: T.Texture) {
       )
     }
     const glass = new T.MeshStandardMaterial({ roughness: 0.224, metalness: 0.093, color: 0x4e4b46 })
-    glass.customProgramCacheKey = () => 'garden-gallery-' + offset
+    glass.customProgramCacheKey = () => 'garden-gallery'
     glass.onBeforeCompile = (s) => {
       s.uniforms.court = { value: court }
+      s.uniforms.bayStart = { value: first }
+      s.uniforms.wallX = { value: x }
+      s.uniforms.arcade = { value: new T.Vector2(scale, datum) }
+      s.uniforms.sill = { value: returned ? 0.634 : 0.8 }
+      s.uniforms.eyePoint = { value: new T.Vector2(probe[0], probe[1]) }
+      s.uniforms.firstPicture = { value: offset }
       s.vertexShader =
         'varying vec3 port;\n' +
         s.vertexShader.replace(
@@ -743,7 +749,7 @@ function gallery(scene: T.Scene, court: T.Texture) {
         )
       s.fragmentShader =
         `varying vec3 port;
-    uniform sampler2D court;
+    uniform sampler2D court; uniform float bayStart, wallX, sill, firstPicture; uniform vec2 arcade, eyePoint;
     vec2 fromCourt(vec3 v){
       return vec2(-v.z/2.8,v.y)*(.5/max(.01,-v.x))+.5;
     }
@@ -753,24 +759,24 @@ function gallery(scene: T.Scene, court: T.Texture) {
         `
     vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
     // Back-project the reflection through the actual piers and canopy lip.
-    float depth=port.x-float(${x});
+    float depth=port.x-wallX;
     float span=depth/max(.008,-ray.x);
     vec3 at=port+span*ray;
     float pitch=${pomoneArcade.pitch};
-    float lateral=abs(mod(at.z-float(${first})+.5*pitch,pitch)-.5*pitch);
+    float lateral=abs(mod(at.z-bayStart+.5*pitch,pitch)-.5*pitch);
     float footprint=clamp(.021*span+.5*fwidth(at.z),.022,.51);
-    float post=${scale}*(.355+abs(ray.z)*.315*span/depth);
+    float post=arcade.x*(.355+abs(ray.z)*.315*span/depth);
     float view=smoothstep(post-footprint,post+footprint,lateral);
-    view*=smoothstep(-footprint,footprint,${4.19 * scale + datum}-at.y);
-    view*=smoothstep(-footprint,footprint,at.y-${returned ? 0.634 : 0.8});
+    view*=smoothstep(-footprint,footprint,4.19*arcade.x+arcade.y-at.y);
+    view*=smoothstep(-footprint,footprint,at.y-sill);
     // First locate the coarse depth at the reflected sight line. Use it
     // for one correction into the fixed probe. Limit the range to the
     // courtyard to suppress silhouette stretch across depth discontinuities.
-    float i=floor((port.z-float(${first}))/pitch);
-    vec3 offset=port-vec3(${probe[0]},${probe[1]},float(${first})+pitch*(i+.5));
+    float i=floor((port.z-bayStart)/pitch);
+    vec3 offset=port-vec3(eyePoint,bayStart+pitch*(i+.5));
     vec3 slope=ray/max(.003,-ray.x);
     vec2 coarse=fromCourt(offset+slope*(offset.x+18.));
-    i+=${offset}.;
+    i+=firstPicture;
     vec2 lo=vec2(.02,i+.045),hi=vec2(.98,i+.955);
     float field=textureLod(court,clamp(coarse+vec2(0.,i),lo,hi)/vec2(1.,${total}.),3.).a;
     float range=clamp(10.*field/max(.01,1.-field),14.,30.);
@@ -785,7 +791,7 @@ function gallery(scene: T.Scene, court: T.Texture) {
     // shelter and indirect light, so add it after scene occlusion.
     float film=2.*F/(1.+F);
     float mask=smoothstep(.02,.05,diffuseColor.r);
-    float v=(port.y-(${datum}))/${scale};
+    float v=(port.y-arcade.y)/arcade.x;
     float framed=mask*smoothstep(1.378,1.406,v)*(1.-smoothstep(3.008,3.031,v));
     vec3 backing=mix(vec3(.014,.012,.011),vec3(.031,.029,.024),framed)*(1.-film);
     reflectedLight.directDiffuse*=.042+.054*framed;
