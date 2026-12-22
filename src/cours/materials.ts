@@ -238,7 +238,7 @@ const shades = `
     float wall=1.-smoothstep(.4,.8,vUp);
     float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
     diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*(1.-tone.y)*wall*(run-.35)-(.09+.1*tone.y)*(cloud-.35);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*(.75-.6*tone.y));
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
   // Thrown mortar dries in patches, washes out below the eaves and takes up
