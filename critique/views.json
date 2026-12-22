@@ -17720,9 +17720,64 @@
  "A45689S": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The walls are smooth cloudy cream; the photograph shows coarse, pitted grey-buff roughcast",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-22",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The walls are smooth cloudy cream; the photograph shows coarse, pitted grey-buff roughcast",
+     "A huge tree covers the end of the roof and a plank fence stands at the left; the photograph shows open sky, the gable and the lettered communal post office next door",
+     "The relief is melted wax without face, hands or folds, and the granite blocks look like wavy putty",
+     "The road is grey asphalt with a uniform kerb and a row of about ten chairs; the photograph has worn pale setts, a broken stone kerb and rough grass",
+     "The eaves sit high with pale undersides, and the windows and doorway are flat dark boxes without reflections or a door"
+    ],
+    "holds": "The long dormer, the awning, the shutters, the granite frames and the chamfered corner are all there",
+    "close": [
+     {
+      "name": "Long dormer and slates",
+      "real": false,
+      "true": false,
+      "worst": "Roof slates run into a grey box where dark glass should reflect trees"
+     },
+     {
+      "name": "Porch, awning and door",
+      "real": false,
+      "true": false,
+      "worst": "Two flat brown-black planes instead of a deep doorway with its glazed door"
+     },
+     {
+      "name": "Carved stone and steps",
+      "real": false,
+      "true": false,
+      "worst": "The relief is a melted lump"
+     },
+     {
+      "name": "Shuttered window and granite",
+      "real": false,
+      "true": false,
+      "worst": "A thin wavy slab instead of a deep granite lintel"
+     },
+     {
+      "name": "Chamfer window with curtains",
+      "real": false,
+      "true": false,
+      "worst": "Smooth cream wall with vertical seams"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-17",

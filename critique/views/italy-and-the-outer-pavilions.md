@@ -795,6 +795,35 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 
 **Next:** The openings are pale, blank recesses and brown boards. The photograph shows deep, dark doors and windows, with grilles in the arches and several striped steps.
 
+## A45689S
+
+**Bretagne · Ti Breiz** · matters 3 of 5
+
+| Photograph | release 17 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45689S.webp" width="300" alt="Photograph A45689S"> | <img src="../../critique/pictures/A45689S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 43 |
+
+**release 22, round 1: 2.5 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The walls are smooth cloudy cream; the photograph shows coarse, pitted grey-buff roughcast
+2. A huge tree covers the end of the roof and a plank fence stands at the left; the photograph shows open sky, the gable and the lettered communal post office next door
+3. The relief is melted wax without face, hands or folds, and the granite blocks look like wavy putty
+4. The road is grey asphalt with a uniform kerb and a row of about ten chairs; the photograph has worn pale setts, a broken stone kerb and rough grass
+5. The eaves sit high with pale undersides, and the windows and doorway are flat dark boxes without reflections or a door
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Long dormer and slates | fail | fail | Roof slates run into a grey box where dark glass should reflect trees |
+| Porch, awning and door | fail | fail | Two flat brown-black planes instead of a deep doorway with its glazed door |
+| Carved stone and steps | fail | fail | The relief is a melted lump |
+| Shuttered window and granite | fail | fail | A thin wavy slab instead of a deep granite lintel |
+| Chamfer window with curtains | fail | fail | Smooth cream wall with vertical seams |
+
+**Next:** The walls are smooth cloudy cream; the photograph shows coarse, pitted grey-buff roughcast
+
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5
@@ -1001,15 +1030,6 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|---|
 | <img src="../../public/photos/thumbs/A48013.webp" width="300" alt="Photograph A48013"> | <img src="../../critique/pictures/A48013/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48013/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 48 | 35 |
-
-## A45689S
-
-**Bretagne · Ti Breiz** · matters 3 of 5
-
-| Photograph | release 17 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45689S.webp" width="300" alt="Photograph A45689S"> | <img src="../../critique/pictures/A45689S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 43 |
 
 ## A48012
 
