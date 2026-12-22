@@ -13,6 +13,8 @@ export const forms = [
   { species: 0, seed: 11, radius: 4.35, base: 2.75, bole: 2.5, domes: 58, twigs: 1750, shape: 0.62 },
   { species: 0, seed: 29, radius: 4.05, base: 3.05, bole: 2.9, domes: 52, twigs: 1650, shape: 0.54 },
   { species: 1, seed: 47, radius: 3.85, base: 3.0, bole: 3.1, domes: 56, twigs: 1750, shape: 0.44 },
+  // Sheared into a wall along the avenue, as in A45526. The row runs along x.
+  { species: 0, seed: 83, radius: 3.7, base: 2.5, bole: 2.6, domes: 84, twigs: 1800, shape: 0.6, wall: { along: 3.5, half: 2.05, top: 11.7 } },
 ]
 
 function random(seed) {
@@ -32,7 +34,7 @@ const unit = (a) => {
   return [a[0] / l, a[1] / l, a[2] / l]
 }
 
-export function grow({ seed, radius, base, bole, domes, twigs, shape }) {
+export function grow({ seed, radius, base, bole, domes, twigs, shape, wall }) {
   const rnd = random(seed)
   const top = 12
   const middle = base + (top - base) * shape * 0.62
@@ -54,6 +56,23 @@ export function grow({ seed, radius, base, bole, domes, twigs, shape }) {
     const a = i * 2.39996 + (rnd() - 0.5) * 0.8
     const y = base + 0.75 + (top - base - 1.5) * Math.pow(t, 0.86) + skirt(a) * Math.pow(1 - t, 3)
     const size = 0.72 + 0.86 * rnd()
+    if (wall) {
+      // Even cover over both long faces, the ends and the top.
+      const end = i % 7 === 0,
+        side = i % 2 ? 1 : -1,
+        r = 0.62 + 0.3 * rnd(),
+        u = ((i * 0.618034) % 1) * 2 - 1
+      const over = t > 0.86
+      clumps.push({
+        p: [
+          end ? side * (wall.along - r * 0.5) : u * (wall.along - 0.3),
+          over ? wall.top - r * 0.75 : base + 0.55 + (wall.top - base - 1.1) * (t / 0.86) + 0.35 * (rnd() - 0.5),
+          over || end ? (rnd() * 2 - 1) * (wall.half - 0.4) : side * (wall.half - r * 0.62),
+        ],
+        r,
+      })
+      continue
+    }
     const lost = rnd() < 0.09 && t < 0.85
     const reach = Math.max(0, envelope(Math.max(base + 0.5, y)) - size * 0.72) * lobe(a, y) * (0.82 + 0.28 * rnd())
     if (lost) continue
@@ -135,6 +154,12 @@ export function grow({ seed, radius, base, bole, domes, twigs, shape }) {
     const out = unit(sub(c.p, [0, middle - 1.4, 0]))
     const d = unit(add([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5].map((v) => v * 2), out, 0.55))
     const p = add(c.p, d, c.r * (0.62 + 0.42 * Math.sqrt(rnd())))
+    if (wall) {
+      // The shears leave a flat face that has grown out a little since.
+      const grown = 0.1 * Math.sin(1.9 * p[0] + 1.3 * p[1]) + 0.16 * rnd() ** 3
+      const q = [wall.along + 0.4, wall.top, wall.half]
+      for (const k of [0, 1, 2]) if (Math.abs(p[k]) > q[k] + grown) p[k] = Math.sign(p[k]) * (q[k] + grown - 0.12 * rnd())
+    }
     // Room to walk beneath the lowest boughs.
     if (p[1] < 2.3) continue
     let near = Infinity,
