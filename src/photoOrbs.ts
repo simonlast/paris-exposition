@@ -27,6 +27,8 @@ function buildings() {
   for (const place of places) {
     if (fittedCours(place)) continue
     const { kind, x, z, w, d, h, rot } = place
+    // The gardens around the basins are open to view from every side.
+    if (kind === 'pool') continue
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue
