@@ -115,14 +115,18 @@ const pebbles = () =>
             dy = y - j - b - hash(p, q + 600)
           const d = Math.hypot(dx * c + dy * s, (dy * c - dx * s) * 1.5) / r
           if (d > 1) continue
-          const h = tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
+          const h =
+            tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
           if (h > height) [height, tint] = [h, hash(p, q + 900)]
         }
     }
     const sand = noise(u, v, 210, 210, 8),
       crust = noise(u, v, 88, 88, 3)
     const relief = 0.14 + 0.6 * height + 0.13 * sand + 0.17 * crust
-    return [0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5), relief]
+    return [
+      0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5),
+      relief,
+    ]
   })
 // Cells in one repeat, share of them that are filled, height, and the start of the dice.
 const clots = [
@@ -171,6 +175,9 @@ function leading() {
 function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) {
   for (const [name, material] of Object.entries(materials)) {
     const patch = material.onBeforeCompile
+    material.name ||= 'cours-' + name
+    // The light bake reads the paint without the shader. Tell it that these are roots.
+    material.userData.roots = true
     if (material.userData.program !== shared) material.customProgramCacheKey = () => 'cours-' + name
     material.onBeforeCompile = (s, renderer) => {
       patch.call(material, s, renderer)
@@ -304,7 +311,17 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget', 'thrown']
+  const kinds: Look['kind'][] = [
+    'plain',
+    'lime',
+    'toned',
+    'tile',
+    'zinc',
+    'print',
+    'timber',
+    'drugget',
+    'thrown',
+  ]
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -317,6 +334,16 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
       ...options,
     })
     m.userData.program = shared
+    // What the shader below makes of the paint on average, for the light bake.
+    // Lime, tiles and zinc only stray about their own mean.
+    m.userData.shade = ([r, g]: number[]) =>
+      kind === 'print'
+        ? undefined
+        : kind === 'timber'
+          ? (4 * g * g) ** tone[0]
+          : kind === 'toned' || kind === 'drugget' || kind === 'thrown'
+            ? tone[0] + tone[1] * r
+            : 1
     m.customProgramCacheKey = () => shared
     m.onBeforeCompile = (s) => {
       s.uniforms.weather = { value: finishes.smudge }

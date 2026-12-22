@@ -15,6 +15,8 @@ export function flagstones() {
   const mat = new T.MeshStandardMaterial({ roughness: 0.86 })
   mat.name = 'Flagstones'
   mat.userData.bankShadow = true
+  // What the shader leaves of the paint, for the light bake.
+  mat.userData.shade = 0.75
   mat.customProgramCacheKey = () => 'flagstones'
   mat.onBeforeCompile = (s) => {
     for (const [name, value] of Object.entries(scans.maps!)) s.uniforms[name] = { value }
