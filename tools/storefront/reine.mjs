@@ -369,10 +369,10 @@ origin = pair.shops[0]
   {
     const z = -2.2
     const o = part('cloth', 'curtain', { frame: at(0, 0, z), tint: 0.95 })
-    grid(o, 90, 6, (u, v) => {
+    grid(o, 90, 5, (u, v) => {
       const x = mix(-1.68, -0.56, u)
       return [x, mix(2.98, floor + 0.02, v), (0.02 + 0.014 * v) * Math.sin(x * 34 + 1.4 * Math.sin(x * 9)) + 0.006 * Math.sin(x * 71 + 3 * v)] // prettier-ignore
-    }, (u, v) => [u * 2.2, v * 4.9]) // prettier-ignore
+    }, (u, v) => [u * 2, v * 5]) // prettier-ignore
     o.done()
     bar(-1.7, -0.5, 2.96, 3.03, z - 0.05, z + 0.05, 'plain')
     bar(-0.56, -0.5, floor, 3.0, z - 0.05, z + 0.05, 'plain')
@@ -518,7 +518,7 @@ const pelt = (sim, kind, o) => shells(sim, kind, { n: 5, pile: 0.013, su: 6, sv:
   const arms = [[[0.13, 1.39, -0.01, 0.075], [0.2, 1.3, -0.005, 0.088], [0.235, 1.13, 0.02, 0.088], [0.2, 1.03, 0.11, 0.094], [0.12, 1.02, 0.185, 0.1]], [[-0.13, 1.39, -0.01, 0.075], [-0.2, 1.3, -0.01, 0.088], [-0.235, 1.12, 0, 0.09], [-0.225, 0.97, 0.05, 0.098], [-0.19, 0.9, 0.09, 0.1]]] // prettier-ignore
   for (const [i, a] of arms.entries()) {
     const s = hose(f, a, { sag: 0.15, seed: i })
-    emit(s, 'embroidery', (u, v) => [u * 1.4, v * 1.2 + 0.2 * i], { tint: 1.2, fill: 0.2 })
+    emit(s, 'embroidery', (u, v) => [u * 2, v * 2 + 0.2 * i], { tint: 1.2, fill: 0.2 })
     const cuff = { ...s, ny: 4, p: [] }
     for (let j = 0; j <= 4; j++) for (let k = 0; k < s.nx; k++) cuff.p.push(s.p[s.id(k, s.ny - 4 + j)].clone()) // prettier-ignore
     pelt(cuff, 'sable', { su: 6, sv: 1, pile: 0.016, tint: 1.6 })
@@ -798,7 +798,7 @@ const table = 1.125
   for (const s of [-1, 1]) sheet(at(s * l, 0.42, s < 0 ? -0.33 : z1, 0, -s * (Math.PI / 2)), -z1 - 0.33, 2.64, 'curtain', 0.5, { finish: 'cloth', tint: 1.1, fill: 0.1 }) // prettier-ignore
   // Figured silk hangs behind the left window, plain velvet behind the right.
   for (const [s, region, uv, tint] of [
-    [-1, 'curtain', [1.8, 5.2], 1.35],
+    [-1, 'curtain', [2, 5], 1.35],
     [1, 'plain', [2, 1], 1.0],
   ]) {
     // prettier-ignore

@@ -216,9 +216,12 @@ for y, long, tall in rows:
     x = 200 - long / 2
     while x < 200 + long / 2:
         word = rng.uniform(12, 34)
-        q = np.linspace(0, 1, int(word))
-        pts = np.stack([x + word * q, y + tall * np.sin(q * word * 0.9 + rng.uniform(0, 6)) * rng.uniform(0.6, 1, len(q))], 1)
-        cv2.polylines(s, [np.int32(pts * k * 16)], False, 255, 3, cv2.LINE_AA, 4)
+        # Written with a pen: small loops of uneven height, now and then a tall one.
+        q = np.linspace(0, 1, int(word) * 4)
+        turn = np.cumsum(0.42 + 0.1 * cv2.GaussianBlur(rng.normal(size=(1, len(q))), (0, 0), 6)[0] * 6)
+        high = 0.62 + 0.5 * np.abs(cv2.GaussianBlur(rng.normal(size=(1, len(q))), (0, 0), 9)[0]) * 6
+        pts = np.stack([x + word * q + 0.32 * tall * np.sin(turn + 1.1), y - tall * high * np.sin(turn) * 0.8], 1)
+        cv2.polylines(s, [np.int32(pts * k * 16)], False, 255, 2, cv2.LINE_AA, 4)
         x += word + 8
 im = over(im, cv2.resize(s, (400, 560), interpolation=cv2.INTER_AREA) * 0.85, (92, 76, 70))
 for cx, c in ((182, (160, 52, 44)), (212, (60, 76, 120))):
