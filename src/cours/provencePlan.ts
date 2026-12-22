@@ -162,6 +162,8 @@ function libraryHit(x: number, z: number, pad: number) {
   const { half, deep, plinth, reach, scale } = provence.library
   pad /= scale
   const [u, v] = shelves(x, z)
+  // The board of the Lyon fair on its low wall (src/cours/reims.ts).
+  if (u > -6.38 - pad && u < -half && v > -0.78 - pad && v < -0.56 + pad) return true
   if (v > reach + pad || v < -deep - pad || Math.abs(u) > plinth + pad) return false
   // The steps and the porch are open, the doors are shut.
   if (v > 0) return Math.abs(u) > 2.7 - pad

@@ -409,7 +409,7 @@ export const survey: (Match & { scope: string })[] = [
     stop: 6,
     ref: '69',
     x: 256.185,
-    z: -146.140,
+    z: -146.14,
     y: 1.72,
     eye: 1.64,
     yaw: 355.29,
@@ -456,8 +456,7 @@ export const survey: (Match & { scope: string })[] = [
     shift: 0.264,
     aspect: 902 / 712,
     preview: true,
-    scope:
-      'House and well within 10 cm, the library of Reims to about 5% · the sign for Lyon is missing',
+    scope: 'House and well within 10 cm, the library of Reims to about 5%',
   },
   {
     id: 'A46128S',

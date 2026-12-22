@@ -18,6 +18,8 @@ export function solid(forms: Form[], back: number, front: number) {
       }
     for (const [a, b, c] of T.ShapeUtils.triangulateShape(contours[0], contours.slice(1)))
       index.push(start + a, start + b, start + c)
+    // Paint and shallow cutting have no sides to draw.
+    if (back === front) continue
     for (const c of contours) {
       const n = c.length
       const side = c.map((p, i) => {
