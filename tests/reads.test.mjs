@@ -1,28 +1,32 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { readsOf } from '../src/renderer/reads.ts'
+import { readsOf, slots } from '../src/renderer/reads.ts'
 import { levelFor, stretches } from '../src/renderer/keep.ts'
 
 const { vertexShader, fragmentShader } = T.ShaderLib.physical
-const read = (more, vertex = '') =>
-  readsOf({
-    vertexShader: vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n' + vertex),
-    fragmentShader: fragmentShader.replace(
-      '#include <map_fragment>',
-      '#include <map_fragment>\n' + more,
-    ),
-  })
+const read = (more, slot = 'map', vertex = '') =>
+  readsOf(
+    {
+      vertexShader: vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n' + vertex),
+      fragmentShader: fragmentShader.replace(
+        '#include <map_fragment>',
+        '#include <map_fragment>\n' + more,
+      ),
+    },
+    slot,
+  )
 
 test('a plain finish reads each picture once over', () => {
-  const found = read('')
-  assert.equal(Object.keys(found).length, 7)
-  for (const [slot, list] of Object.entries(found))
+  for (const slot of slots) {
+    const list = read('', slot)
+    assert.ok(list.length)
     for (const one of list) assert.deepEqual(one, { by: slot, times: 1 })
+  }
 })
 
 test('a finish that repeats a picture, or reads it by another, is understood', () => {
-  const { map } = read('x*=texture2D(map,vMapUv*2.5+vec2(.43,-.27)).r*texture2D(map,vNormalMapUv/4.).r;')
+  const map = read('x*=texture2D(map,vMapUv*2.5+vec2(.43,-.27)).r*texture2D(map,vNormalMapUv/4.).r;')
   assert.deepEqual(map, [
     { by: 'map', times: 1 },
     { by: 'map', times: 2.5 },
@@ -39,11 +43,11 @@ test('what cannot be told is not guessed', () => {
     'x=texture2D(map,vMapUv,-1.).r;',
     'x=float(textureSize(map,0).x);',
   ])
-    assert.equal(read(more).map, undefined, more)
-  assert.equal(read('', 'vMapUv=position.xz;').map, undefined)
-  assert.equal(read('', 'vMapUv*=3.;').map, undefined)
+    assert.equal(read(more), undefined, more)
+  assert.equal(read('', 'map', 'vMapUv=position.xz;'), undefined)
+  assert.equal(read('', 'map', 'vMapUv*=3.;'), undefined)
   // A shift changes no size.
-  assert.ok(read('', 'vMapUv+=vec2(.3);').map)
+  assert.ok(read('', 'map', 'vMapUv+=vec2(.3);'))
 })
 
 test('a picture may shrink with distance, and is whole near by', () => {

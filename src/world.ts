@@ -170,7 +170,10 @@ export async function world(
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
   const kept = opening && keepPictures(renderer)
+  probe?.begin('pictures')
   kept?.look(scene)
+  probe?.end()
+  probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart
@@ -187,6 +190,7 @@ export async function world(
       if (core === 'ready') await refined
     }
   }
+  probe?.end()
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.

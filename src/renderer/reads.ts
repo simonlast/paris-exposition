@@ -15,11 +15,12 @@ export type Slot = (typeof slots)[number]
 /** The slot whose coordinates are used, and how many times over. */
 export type Read = { by: Slot; times: number }
 export type Reads = {
-  /** Nothing for a slot that is read in a way that cannot be told. */
-  slots: Partial<Record<Slot, Read[]>>
+  /** How a slot is read, or nothing if that cannot be told. */
+  how: (slot: Slot) => Read[] | undefined
   /** Pictures that the finish brings itself. */
   others: Set<T.Texture>
 }
+type Code = { vertexShader: string; fragmentShader: string }
 
 const varying = (slot: Slot) =>
   slot === 'map' ? 'vMapUv' : `v${slot[0].toUpperCase()}${slot.slice(1)}Uv`
@@ -64,45 +65,33 @@ function timesOf(text: string): Read | undefined {
   return { by, times }
 }
 
-export function readsOf({
-  vertexShader,
-  fragmentShader,
-}: {
-  vertexShader: string
-  fragmentShader: string
-}) {
+// Coordinates that a finish makes itself.
+function own(vertex: string, fragment: string, name: string) {
+  const set = [...vertex.matchAll(new RegExp(`\\b${name}(?:\\.\\w+)?\\s*([-+*/]?)=([^;]*);`, 'g'))]
+  return (
+    /#define\s+uv\b|\b(?:vec2|vec3)\s+uv\s*=/.test(vertex) ||
+    set.some(([, how, what]) => how !== '+' && !/^\s*\(\s*\w+Transform\s*\*\s*vec3\(/.test(what)) ||
+    new RegExp(`\\b${name}(?:\\.\\w+)?\\s*[-+*/]?=[^=]`).test(fragment)
+  )
+}
+export function readsOf({ vertexShader, fragmentShader }: Code, slot: Slot): Read[] | undefined {
   const vertex = plain(whole(vertexShader)),
     fragment = plain(whole(fragmentShader))
-  const found: Reads['slots'] = {}
-  // Coordinates that a finish makes itself.
-  const moved = new Set(
-    slots.filter((slot) => {
-      const name = varying(slot)
-      const set = [...vertex.matchAll(new RegExp(`\\b${name}(?:\\.\\w+)?\\s*([-+*/]?)=([^;]*);`, 'g'))]
-      return (
-        /#define\s+uv\b|\b(?:vec2|vec3)\s+uv\s*=/.test(vertex) ||
-        set.some(([, how, what]) => how !== '+' && !/^\s*\(\s*\w+Transform\s*\*\s*vec3\(/.test(what)) ||
-        new RegExp(`\\b${name}(?:\\.\\w+)?\\s*[-+*/]?=[^=]`).test(fragment)
-      )
-    }),
+  const named = new RegExp(`\\b${slot}\\b`, 'g')
+  if (named.test(vertex)) return
+  const text = without(fragment, slot).replace(
+    new RegExp(`uniform\\s+(?:\\w+\\s+)?sampler2D\\s+${slot}\\s*;`, 'g'),
+    '',
   )
-  for (const slot of slots) {
-    const text = without(fragment, slot).replace(
-      new RegExp(`uniform\\s+(?:\\w+\\s+)?sampler2D\\s+${slot}\\s*;`, 'g'),
-      '',
-    )
-    const list: Read[] = []
-    let known = !new RegExp(`\\b${slot}\\b`).test(plain(vertex))
-    for (const { index, 0: word } of text.matchAll(new RegExp(`\\b${slot}\\b`, 'g'))) {
-      const call = /\btexture(?:2D)?\s*\(\s*$/.exec(text.slice(0, index))
-      const rest = text.slice(index + word.length)
-      const read = call && /^\s*,/.test(rest) && timesOf(closed(rest.replace(/^\s*,/, ''), 0))
-      if (!read || moved.has(read.by)) known = false
-      else list.push(read)
-    }
-    if (known) found[slot] = list
+  const list: Read[] = []
+  for (const { index } of text.matchAll(named)) {
+    const call = /\btexture(?:2D)?\s*\(\s*$/.exec(text.slice(Math.max(0, index - 40), index))
+    const rest = /^\s*,/.exec(text.slice(index + slot.length, index + slot.length + 40))
+    const read = call && rest && timesOf(closed(text, index + slot.length + rest[0].length))
+    if (!read || own(vertex, fragment, varying(read.by))) return
+    list.push(read)
   }
-  return found
+  return list
 }
 
 const told = new WeakMap<T.Material, Reads>()
@@ -114,14 +103,18 @@ export function reads(material: T.Material): Reads {
     for (const { value } of Object.values(uniforms))
       for (const one of [value].flat()) if (one instanceof T.Texture) others.add(one)
   }
-  answer = { slots: {}, others }
+  answer = { how: () => undefined, others }
   if (material instanceof T.ShaderMaterial) take(material.uniforms)
   else if (material instanceof T.MeshStandardMaterial) {
     const { vertexShader, fragmentShader } = T.ShaderLib.physical
     const shader = { vertexShader, fragmentShader, uniforms: {}, defines: {} }
     material.onBeforeCompile(shader as never, undefined as never)
     take(shader.uniforms)
-    answer.slots = readsOf(shader)
+    const known = new Map<Slot, Read[] | undefined>()
+    answer.how = (slot) => {
+      if (!known.has(slot)) known.set(slot, readsOf(shader, slot))
+      return known.get(slot)
+    }
   }
   told.set(material, answer)
   return answer

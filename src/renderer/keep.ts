@@ -176,10 +176,12 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         const map = material[slot]
         if (!map) continue
         const kept = keptOf(map)
-        const list = told.slots[slot]
-        if (!list || odd || !originOf(map)) kept.whole = true
-        if (kept.whole) continue
-        for (const { by, times } of list!) {
+        const list = kept.whole || odd || !originOf(map) ? undefined : told.how(slot)
+        if (!list) {
+          kept.whole = true
+          continue
+        }
+        for (const { by, times } of list) {
           const guide = material[by] ?? map
           const channel = guide.channel ? 'uv' + guide.channel : 'uv'
           const key = mesh.geometry.uuid + channel
