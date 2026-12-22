@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
+import { officeCourtGLSL } from './ground/layout.ts'
 import { cell, meadow } from './meadow.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { needles } from './sprigs.ts'
@@ -1514,6 +1515,7 @@ function beddingMaterial(clock: { value: number }) {
        varying vec3 vTone; varying vec4 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
+      officeCourtGLSL +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -1538,6 +1540,7 @@ function beddingMaterial(clock: { value: number }) {
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
             cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
+            if(officeCourt(root.xz)) cover=0.;
           }
           stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
           // At the far end they sink in no order, into the turf.

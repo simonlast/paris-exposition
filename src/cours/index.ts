@@ -55,6 +55,9 @@ import { turquie } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
+import { commissariat } from '../outer/commissariat.ts'
+import { commissariatGarden, commissariatKerbs } from '../outer/commissariatGarden.ts'
+import { commissariatSalon } from '../outer/commissariatSalon.ts'
 import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
@@ -258,6 +261,9 @@ export const coursForms = {
   Berry: () => berryFarm(),
   URSS: () => ussr(),
   Espagne: () => espagne(),
+  Commissariat: () => commissariat(),
+  'Commissariat salon': () => commissariatSalon(),
+  'Commissariat garden': () => commissariatKerbs(),
   Pharmacie: () => pharmacie(),
   'Pharmacie inside': () => pharmacieInside(),
   Poissonnerie: () => poissonnerie(),
@@ -459,6 +465,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  add('Commissariat salon', outerFrames.Commissariat())
+  add('Commissariat garden', outerFrames.Commissariat())
+  within(outerFrames.Commissariat(), commissariatGarden)
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Club(), clubGarden)
   add('Eglise inside', outerFrames.Eglise())
@@ -512,4 +521,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     new T.Matrix4().makeTranslation((x0 + x1) / 2, y, (z0 + z1) / 2).premultiply(frames.monaco),
   )
   scene.add(basin)
+  // The round basin before the Commissariat. Its square of water ends under the stepped rim.
+  const round = stillWater(4.8, 4.8, { corner: 0.7, reach: 16 })
+  round.applyMatrix4(new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()))
+  scene.add(round)
 }
