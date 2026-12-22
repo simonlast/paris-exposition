@@ -52,7 +52,10 @@ export const westNear = -20.5,
   westFar = -39.4
 function westAnnex(v: number): [number, number] {
   const near = 10.5 + Math.max(0, v + 21.9) + 1.2 * Math.max(0, -23.2 - v)
-  return [v < annexFar ? 25.2 : near, Math.min(36.8, 30.2 + 0.805 * (westNear - v))]
+  // The cut corner is the flower bed before the Copenhagen pavilion, which has
+  // its own kerb. See copenhagenSites.ts.
+  if (v < annexFar) return [25.2, 37.2]
+  return [near, 30.5 + 0.946 * Math.max(0, -21.8 - v)]
 }
 // In the east the second lawn is the southern end of the great octagon that
 // wraps the glove pavilion. The aerial photograph of 24 May 1925 gives its
@@ -234,9 +237,9 @@ export const trellis: Run[] = [
 
 export function inLambert(x: number, z: number) {
   if (z < 122 || z > 213 || Math.abs(x) > 39) return false
-  // CNAM-II-74 was taken from the grass at the south end of the western annex.
-  // Half a metre of the border can be stepped on, so its view can be left.
-  if (z > 198.1 && Math.abs(x + 31.33) < 0.6) return false
+  // CNAM-II-74 was taken from the grass behind Goldscheider's shop. A strip
+  // from there to the edge can be stepped on, so its view can be left.
+  if (z > 198.1 && z < 201 && x < -30.7) return false
   for (const g of gardens) {
     const [u, v] = locate(g, x, z)
     if (Math.abs(v) < half + 0.35) {
