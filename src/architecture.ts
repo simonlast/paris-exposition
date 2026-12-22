@@ -7,7 +7,6 @@ import { clichy } from './clichy.ts'
 import { tourism } from './tourism.ts'
 import { corne, tamise } from './restaurants.ts'
 import { belgium } from './belgium.ts'
-import { italy } from './italy.ts'
 import { Shape, ExtrudeGeometry } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
@@ -293,11 +292,9 @@ export function architecture(chosen: (p: Place) => boolean = () => true) {
   for (const p of places)
     if (p.kind !== 'shops' && chosen(p))
       group(p.x, 0, p.z, p.rot, () => {
-        if (p.ref !== '83') return pavilion(p)
-        // The hipped end meets the provisional western wing. Keep one
-        // pavilion call so the rest of the district retains its colour seed.
-        const span = p.w / 2 + 9.94
-        group((span - p.w) / 2, 0, 0, 0, () => pavilion({ ...p, w: span }))
-        italy()
+        // Italy is cast on its own, see src/italy. Its one draw keeps the
+        // colours of every later pavilion.
+        if (p.ref === '83') rnd()
+        else pavilion(p)
       })
 }

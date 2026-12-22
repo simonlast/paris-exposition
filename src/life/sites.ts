@@ -60,14 +60,14 @@ export const seats: Seat[] = [
   [28.1, 226.7, 40],
   [28.9, 227.2, 318],
   // A45525. Along the foot of the Italian front.
-  [-19.49, -129.35, 86],
-  [-20.1, -128.55, 98],
-  [-20.95, -130.1, 78],
-  [-20.98, -130.8, 104],
-  [-20.8, -131.45, 60],
-  [-23.45, -131.29, 88],
-  [-23.75, -131.95, 92],
-  [-23.86, -132.7, 40, 'folded'],
+  [-20.29, -132.22, 86],
+  [-20.90, -131.42, 98],
+  [-21.75, -132.97, 78],
+  [-21.78, -133.67, 104],
+  [-21.60, -134.32, 60],
+  [-24.25, -134.16, 88],
+  [-24.55, -134.82, 92],
+  [-24.66, -135.57, 40, 'folded'],
   // A47136S. On the grass strip and round the lamp by the Belgian portal.
   [24.4, -124.6, 236],
   [24.95, -124.0, 230],
@@ -157,12 +157,12 @@ export const troughs = { x: 56.02, step: 0.62, width: 0.8, height: 0.36 }
 // A45525. Clipped heads on bare stems, in small round tubs along the Italian
 // front. They flank the steps and leave the door clear.
 export const standards = [
-  { x: -24.4, z: -114.9, top: 2.3, width: 0.72 },
-  { x: -22.4, z: -118.01, top: 2.2, width: 0.62 },
-  { x: -23.55, z: -119.2, top: 2.45, width: 0.6 },
-  { x: -23.95, z: -125.45, top: 2.45, width: 0.62 },
-  { x: -22.95, z: -125.65, top: 2.2, width: 0.62 },
-  { x: -25.75, z: -129.3, top: 2.35, width: 0.68 },
+  { x: -25.20, z: -117.77, top: 2.3, width: 0.72 },
+  { x: -23.20, z: -120.88, top: 2.2, width: 0.62 },
+  { x: -24.35, z: -122.07, top: 2.45, width: 0.6 },
+  { x: -24.75, z: -128.32, top: 2.45, width: 0.62 },
+  { x: -23.75, z: -128.52, top: 2.2, width: 0.62 },
+  { x: -26.55, z: -132.17, top: 2.35, width: 0.68 },
 ]
 
 // A47096S, A45570 and A47977S see one signpost beside the last trellis panel.

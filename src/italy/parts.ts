@@ -1,0 +1,163 @@
+import { along, curve, lobe, run, type Mason, type Point } from './mould.ts'
+import { level } from './plan.ts'
+
+// Travertine reads warm grey with cloudy patches, the mouldings paler.
+export const tones = {
+  pier: 0xc9bfae,
+  wall: 0xc4baa9,
+  niche: 0xaea595,
+  tuff: 0x9d9280,
+  shadow: 0x978d7e,
+  trim: 0xe0d9cb,
+  tablet: 0xdcd6c9,
+  column: 0xddd5c6,
+  step: 0xd5cdbf,
+  course: 0xddd5c5,
+  boss: 0xb3a895,
+  ribbon: 0xe6e2d8,
+}
+const half = (y: number, r: number, o: number): Point[] =>
+  Array.from({ length: 8 }, (_, i): Point => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 7
+    return [o + r * Math.cos(a), y + r + r * Math.sin(a)]
+  })
+export const bead = (y: number, o: number, r: number) => half(y - r, r, o)
+const l = level
+// Sections shared by the front, flanks and wing. [projection, height].
+export const stone: Record<string, Point[]> = {
+  footing: [
+    [0.42, 0],
+    [0.42, 0.62],
+    [0.36, 0.66],
+    [0.36, l.footing],
+  ],
+  torus: half(l.footing, (l.torus - l.footing) / 2, 0.34),
+  // The bell-shaped foot of the wall, hollow above and full below.
+  bell: [
+    [0.36, l.torus],
+    [0.37, l.torus + 0.05],
+    ...curve([0.385, l.torus + 0.09], [0.33, 2.0], -0.22, 4),
+    ...curve([0.3, 2.06], [0.12, l.cyma], 0.17, 6),
+  ],
+  band: [
+    [0.12, l.cyma],
+    [0.2, l.cyma + 0.03],
+    [0.2, l.band - 0.02],
+    [0.18, l.band],
+    [-0.1, l.band + 0.01],
+  ],
+  base: [
+    [0, l.dado - 0.02],
+    [0.05, l.dado],
+    [0.05, l.dado + 0.19],
+    ...curve([0.05, l.dado + 0.2], [0, l.base], -0.45, 5),
+  ],
+  string: [
+    [0, l.frieze - 0.02],
+    [0.045, l.frieze],
+    [0.045, l.frieze + 0.29],
+    [0.085, l.frieze + 0.31],
+    [0.12, l.frieze + 0.35],
+    [0.12, l.string - 0.08],
+    [0, l.string],
+  ],
+  fillet: [
+    [0, l.fillet - 0.01],
+    [0.05, l.fillet],
+    [0.05, l.fillet + 0.055],
+    [0, l.fillet + 0.065],
+  ],
+  roll: half(14.79, 0.045, 0.02),
+  middle: [
+    [0, l.middle - 0.12],
+    [0.05, l.middle - 0.1],
+    [0.05, l.middle],
+    [0.07, l.middle + 0.02],
+    ...curve([0.07, l.middle + 0.02], [0.24, l.middle + 0.3], -0.16, 6),
+    [0.27, l.middle + 0.33],
+    [0.36, l.middle + 0.34],
+    [0.36, l.middle + 0.47],
+    ...curve([0.38, l.middle + 0.48], [0.46, l.middleLip - 0.03], 0.2, 4),
+    [0.46, l.middleLip],
+  ],
+  upper: [
+    [0, l.meander],
+    [0.02, l.meander + 0.01],
+    [0.02, l.egg - 0.01],
+    [0.06, l.egg + 0.02],
+    ...curve([0.06, l.egg + 0.03], [0.16, l.egg + 0.27], -0.18, 5),
+    [0.18, l.egg + 0.29],
+    [0.28, l.egg + 0.3],
+    [0.28, l.egg + 0.4],
+    ...curve([0.3, l.egg + 0.41], [0.36, l.lip - 0.03], 0.2, 4),
+    [0.36, l.lip],
+  ],
+  // Lead-coloured streaks gather under this projecting coping in A47919S.
+  attic: [
+    [0, l.attic - 0.02],
+    [0.03, l.attic],
+    [0.03, l.attic + 0.17],
+    ...curve([0.05, l.attic + 0.18], [0.11, l.attic + 0.24], -0.3, 3),
+    [0.11, l.attic + 0.27],
+    [0.07, l.attic + 0.28],
+    [0.07, l.coping],
+    [0.1, l.coping + 0.02],
+    ...curve([0.1, l.coping + 0.04], [0.33, l.crown - 0.07], 0.12, 5),
+    [0.36, l.crown - 0.06],
+    [0.36, l.crown],
+    [0, l.crown + 0.08],
+    [0, l.eave],
+  ],
+}
+export const corona = stone.middle
+
+// Egg and dart on the swelling member of a cornice.
+export function egg(f: Mason, path: Point[], y: number, o: number, pitch: number, h: number, closed = false) {
+  along(
+    f,
+    path,
+    y,
+    o,
+    pitch,
+    () => {
+      lobe(f, 0, 0, -0.015, pitch * 0.3, h, 0.062, 8, 2)
+      // Leaf-shaped dart between neighbouring eggs.
+      const w = pitch * 0.1,
+        x = pitch / 2
+      f.tri([x - w, h, 0], [x, -h, 0.012], [x, h, 0.045])
+      f.tri([x, h, 0.045], [x, -h, 0.012], [x + w, h, 0])
+    },
+    closed,
+  )
+}
+// Greek key cut as raised fillets, one unit to a pitch.
+export function meander(f: Mason, path: Point[], y: number, h: number, o: number, pitch: number) {
+  along(f, path, y, o, pitch, () => {
+    const t = h * 0.13,
+      w = pitch / 2,
+      d = 0.02
+    const bar = (l: number, b: number, r: number, T: number) => {
+      f.quad([l, b, d], [r, b, d], [r, T, d], [l, T, d])
+      f.quad([l, b, 0], [r, b, 0], [r, b, d], [l, b, d])
+      f.quad([l, b, 0], [l, b, d], [l, T, d], [l, T, 0])
+      f.quad([r, b, d], [r, b, 0], [r, T, 0], [r, T, d])
+    }
+    bar(-w, 0, w, t)
+    bar(-w, t, -w + t, h)
+    bar(-w + t, h - t, w * 0.62, h)
+    bar(w * 0.62 - t, h * 0.3, w * 0.62, h - t)
+    bar(-w * 0.35, h * 0.3, w * 0.62 - t, h * 0.3 + t)
+    bar(-w * 0.35, h * 0.3 + t, -w * 0.35 + t, h * 0.64)
+  })
+}
+// Three-petalled bronze lilies on the plinth band.
+export function lily(f: Mason) {
+  f.use('gilt', 0xc9b48a)
+  for (const s of [-1, 0, 1])
+    f.at(0, 0, 0, 0, () => lobe(f, s * 0.075, s ? 0.03 : 0.055, 0, s ? 0.06 : 0.035, s ? 0.03 : 0.075, 0.035, 7, 2))
+  lobe(f, 0, -0.05, 0, 0.03, 0.05, 0.03, 6, 2)
+  f.use('marble', tones.trim)
+}
+export function moulded(f: Mason, path: Point[], names: (keyof typeof stone)[], closed = false) {
+  for (const name of names) run(f, path, stone[name], closed)
+}

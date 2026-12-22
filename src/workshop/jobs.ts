@@ -3,6 +3,7 @@ import { architecture } from '../architecture.ts'
 import { castForm, coursForms, keepCastings, type CoursForm } from '../cours/index.ts'
 import { keepMurals } from '../cours/materials.ts'
 import { murals } from '../cours/murals.ts'
+import { castItaly, keepItaly } from '../italy/index.ts'
 import { harvest, reliefTemplate } from '../kit.ts'
 import { keepTiers, tierShapes } from '../renderer/tiers.ts'
 import { onEsplanade } from '../south/index.ts'
@@ -16,13 +17,14 @@ import { Packer, portable, unpack, type Pack } from './pack.ts'
 const shares = 3
 export const needsFresh = (job: Job) => job.kind === 'esplanade'
 export type Job =
-  { kind: 'esplanade'; share: number } | { kind: 'cours'; name: CoursForm } | { kind: 'murals' }
+  { kind: 'esplanade'; share: number } | { kind: 'cours'; name: CoursForm } | { kind: 'murals' } | { kind: 'italy' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
   { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
+  { kind: 'italy' },
   { kind: 'murals' },
   ...(Object.keys(coursForms) as CoursForm[])
     .filter((name) => name !== 'Sweden' && name !== 'Poland')
@@ -33,6 +35,7 @@ type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
 export type Result =
   | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
+  | { kind: 'italy'; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'murals'; data: Uint8Array<ArrayBuffer> }
 
 export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
@@ -41,11 +44,14 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     return { result: { kind: 'murals', data }, transfer: [data.buffer] }
   }
   const packer = new Packer()
-  if (job.kind === 'cours') {
-    const castings = castForm(job.name).map(({ finish, geometry, matrix }) => {
+  if (job.kind === 'cours' || job.kind === 'italy') {
+    const made = job.kind === 'italy' ? castItaly() : castForm(job.name)
+    const castings = made.map(({ finish, geometry, matrix }) => {
       packer.add(geometry)
       return { finish, matrix: matrix.toArray() }
     })
+    if (job.kind === 'italy')
+      return { result: { kind: 'italy', pack: packer.pack, castings }, transfer: packer.buffers() }
     return {
       result: { kind: 'cours', name: job.name, pack: packer.pack, castings },
       transfer: packer.buffers(),
@@ -75,6 +81,14 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
 export function receive(result: Result) {
   if (result.kind === 'murals') return keepMurals(result.data)
   const shapes = unpack(result.pack)
+  if (result.kind === 'italy')
+    return keepItaly(
+      result.castings.map(({ finish, matrix }, i) => ({
+        finish: finish as ReturnType<typeof castItaly>[number]['finish'],
+        geometry: shapes[i],
+        matrix: new T.Matrix4().fromArray(matrix),
+      })),
+    )
   if (result.kind === 'cours')
     return keepCastings(
       result.name,
