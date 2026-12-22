@@ -12,7 +12,6 @@ import {
 } from '../joinery.ts'
 import { marbleFace } from './marble.ts'
 import { crown, eagle } from './polishCourtRelief.ts'
-import { sculpt, standing } from './figure.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
 import { group } from '../kit.ts'
 import { painting } from '../paintings.ts'
@@ -1192,38 +1191,7 @@ function court(f: Form) {
         up(block[(k + 1) % 8], 0.9),
         up(block[(k + 2) % 8], 0.9),
       )
-    f.use('stone', 0xf3ecdd)
-    f.box(0, 0.9, 0, 0.86, 0.15, 0.72, 0.012)
-    // Weight on one hip, head bowed to the raised hand. The cloth hangs from
-    // one arm, crosses the shins in deep swags and pools at the feet.
-    const pose = standing(
-      [
-        [-0.15, 0.655, 0.03],
-        [0.155, 0.675, 0.02],
-      ],
-      [
-        [-0.035, 0.8, 0.085],
-        [0.1, 0.885, 0.045],
-      ],
-      0.018,
-      0.02,
-      1.27,
-    )
-    pose.push(
-      [[0.0, 0.25, 0.0], [0.0, 0.03, 0.005], 0.1, 0.075],
-      [[0.13, 0.66, 0.02], [0.14, 0.38, 0.005], 0.024, 0.042],
-      [[0.14, 0.38, 0.005], [0.06, 0.05, 0.01], 0.05, 0.05],
-    )
-    for (let i = 0; i < 3; i++)
-      pose.push([[0.1 + i * 0.022, 0.73, 0.05], [0.125 + i * 0.018, 0.4, 0.05], 0.012, 0.014])
-    sculpt(f, pose, [0, 1.05, 0], 2.54, 0.0115, {
-      hem: 0.03,
-      top: 0.4,
-      rise: 1.1,
-      sag: 2.6,
-      count: 21,
-      depth: 0.02,
-    })
+    // She stands on it, cast from A45678S: sculptureSites.ts.
   })
   // Tubs of the laurels planted in polandGarden.ts.
   for (const [x, z] of [
