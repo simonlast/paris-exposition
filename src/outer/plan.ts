@@ -32,7 +32,7 @@ export const outer = {
   // The church of the French village, from the middle of its front on plate IX.
   Eglise: { x: -353.2, z: -50.68, bearing: -5.54 },
   // The town hall of the village, from the middle of its front, which looks north to the street.
-  Mairie: { x: -387.67, z: -58.49, bearing: 174.46 },
+  Mairie: { x: -387.77, z: -59.49, bearing: 174.46 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
