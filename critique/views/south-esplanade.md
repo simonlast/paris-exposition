@@ -3292,7 +3292,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47208.webp" width="300" alt="Photograph A47208"> |  |
 | Outline score |  |
 
-**Next:** The basin and its arches stand about a metre too far north. An air photograph of May 1925 shows the same.
+**Next:** The marble is redder and cleaner than in the low autumn sun.
 
 ## A47976
 

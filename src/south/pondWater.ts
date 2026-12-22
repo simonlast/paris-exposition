@@ -93,7 +93,7 @@ export function pondWater() {
          }
          // The four floats just beside.
          for(int k=0;k<4;k++){
-           float t=pondBox(o,d,vec3(k<2?1.07:-1.07,.07,k==0||k==2?1.07:-1.07),vec3(.09,.1,.09));
+           float t=pondBox(o,d,vec3(k<2?1.07:-1.07,${f(0.04 + basin.floor)},k==0||k==2?1.07:-1.07),vec3(.09,.1,.09));
            if(t<near){near=t;way=vec3(0.);tone=vec3(.07,.068,.064);}
          }
          // The low wall, and rose bushes with light between them.
@@ -107,7 +107,7 @@ export function pondWater() {
            else{
              float clump=abs(fract(turn/11.6+.5)-.5)*2.;
              vec2 leaf=vec2(turn+400.,p.y*10.);
-             float ragged=1.02-.55*clump*clump+.5*(pondNoise(leaf*vec2(.8,.6))-.5)+.25*(pondNoise(leaf*2.1)-.5);
+             float ragged=${f(0.99 + basin.floor)}-.55*clump*clump+.5*(pondNoise(leaf*vec2(.8,.6))-.5)+.25*(pondNoise(leaf*2.1)-.5);
              if(off>16.&&p.y<ragged) veil=smoothstep(0.,.22,ragged-p.y)*smoothstep(.18,.5,pondNoise(leaf*1.3)*.6+pondNoise(leaf*3.1)*.4+.1);
            }
          }

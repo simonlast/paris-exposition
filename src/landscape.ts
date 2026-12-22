@@ -12,6 +12,7 @@ import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
 import { clearStems, oldTree } from './outer/oldTree.ts'
 import { court } from './south/gardenSites.ts'
+import { lilies } from './south/sevresSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -369,7 +370,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           cut = court.half * (Math.cos(turn) + Math.sin(turn))
         const slab = (x0: number, x1: number, z0: number, z1: number) =>
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
-        slab(-landWest, southTurn, depth, garden.z - cut)
+        // The lily garden is sunk too, in an eight-sided hole inside its kerb.
+        const pond = new T.Vector3(lilies.x, 0, lilies.z).applyMatrix4(placement().invert()),
+          round = lilies.hole * (Math.cos(turn) + Math.sin(turn))
+        // Half a millimetre over the wall, so that rounding opens no crack at its edge.
+        slab(-landWest, southTurn, depth - 0.0005, pond.z - round)
+        slab(-landWest, pond.x - round, pond.z - round, pond.z + round)
+        slab(pond.x + round, southTurn, pond.z - round, pond.z + round)
+        slab(-landWest, southTurn, pond.z + round, garden.z - cut)
         // Behind the fair the streets of the city take over. The bank must end before
         // the moat of the Invalides (backdrop/invalidesCourt.ts), which is dug into it.
         slab(-landWest, southTurn, garden.z + cut, 542.8)
@@ -378,6 +386,17 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         const { half } = court,
           reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
           wide = reach - half
+        group(pond.x, 0, pond.z, 5.71059, () => {
+          const a = lilies.hole,
+            out = 1.7
+          groundBox(0, -1.3, 0, 2 * a + 0.8, 1, 2 * a + 0.8, bankTones)
+          for (const s of both) {
+            groundBox(0, -1.004, s * (a + out / 2), 2 * (a + out), 1, out, bankTones)
+            groundBox(s * (a + out / 2), -1.004, 0, out, 1, 2 * a, bankTones)
+          }
+          for (const b of [45, 135, 225, 315])
+            group(0, 0, 0, b, () => groundBox(0, -1.008, a + 1.6, 6.2, 1, 3.2, bankTones))
+        })
         group(garden.x, 0, garden.z, 5.71059, () => {
           for (const s of both) {
             groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)

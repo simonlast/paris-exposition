@@ -64,6 +64,8 @@ node tools/matchScore.mjs --size=1400 --out=.test/record --shard=1/2 & wait
 npm run record -- release-9 --from=.test/record
 ```
 
+**Lettering missing from cloud pictures.** The software renderer in our containers takes no texture longer than 8,192 pixels. Since release 28 or 29 the shared lettering drawing is 8,276 long, so pictures drawn there lack carved and painted lettering outside the bridge shops. Visitors see it. Do not record it as a fault, in a walk, a verdict or a note, and do not draw the record of a release until the drawing fits again. Keep every shared texture at or below 8,192 pixels a side.
+
 Then draw the site from above and update [the layout check](layout.md), and [walk the site](#walking-the-site). Only views that the release changed get a new picture. Last, the record names every changed view whose note nobody has read again, by owner. Tell them. If the pages conflict in a merge, take either side and run `npm run record`. `views.json` also takes Simon's comments on a view, under the release he saw.
 
 ## Walking the site
