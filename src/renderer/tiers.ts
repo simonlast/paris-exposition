@@ -222,6 +222,8 @@ export class Tiers extends T.LOD {
   takeParts(): Part[] {
     const parts = this.forms.map(({ meshes, matrix, color, sphere }) => ({
       mesh: meshes[0],
+      copied: true,
+      vanishes: true,
       shapes: meshes.map((m) => m.geometry),
       cells,
       matrix,

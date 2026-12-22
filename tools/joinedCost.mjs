@@ -47,10 +47,7 @@ try {
     )
     await page.goto(server.resolvedUrls.local[0] + 'perf.html')
     const { load, renderer } = await page.evaluate(openWalk)
-    const { buffers } = await page.evaluate(() => window.meter.memory())
-    console.log(
-      `${way}: loaded in ${(load / 1000).toFixed(1)} s, ${buffers.toFixed(0)} MB of shapes, ${renderer}`,
-    )
+    console.log(`${way}: loaded in ${(load / 1000).toFixed(1)} s on ${renderer}`)
   }
   const rows = {}
   for (const { name, pose } of views) {
@@ -69,6 +66,10 @@ try {
     for (const way of ['apart', 'joined']) row[way + ' ms'] = +median(times[way]).toFixed(1)
   }
   console.table(rows)
+  for (const [way, page] of Object.entries(pages)) {
+    const { buffers } = await page.evaluate(() => window.meter.memory())
+    console.log(`${way}: ${buffers.toFixed(0)} MB of shapes on the card after these views`)
+  }
 } finally {
   await browser.close()
   await server.close()

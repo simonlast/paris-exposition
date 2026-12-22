@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { thinsBy } from '../renderer/joined.ts'
 import { within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
@@ -59,12 +60,12 @@ export const planting = { near: 45, least: 0.12 }
 function thin(mesh: T.Mesh) {
   const total = mesh.geometry.index!.count / 3
   const centre = new T.Vector3()
+  const kept = (distance: number) =>
+    Math.min(1, Math.max(planting.least, planting.near / Math.max(1, distance)))
+  thinsBy(mesh, kept)
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
-    const share = Math.min(
-      1,
-      Math.max(planting.least, planting.near / Math.max(1, centre.distanceTo(camera.position))),
-    )
+    const share = kept(centre.distanceTo(camera.position))
     mesh.geometry.setDrawRange(0, 3 * Math.ceil(total * share))
   }
 }

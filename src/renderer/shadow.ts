@@ -1,5 +1,6 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
+import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { eastApron, farBank, northApron, westApron, type View } from '../model.ts'
 
@@ -15,6 +16,8 @@ const omitOpaqueMap: T.Mesh['onBeforeShadow'] = (_renderer, _scene, _eye, _sun, 
   if (depth instanceof T.MeshDepthMaterial && depth.alphaTest === 0 && !depth.alphaHash) depth.map = null
 }
 
+trimsOnly(omitOpaqueMap)
+
 // compileAsync on the colour scene omits Three's shadow materials. Both
 // ordinary and instanced casters can first enter the sun's frustum during
 // a walk. Prepare one representative per depth shader with the real lights.
@@ -26,6 +29,18 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
     if (!(mesh instanceof T.Mesh) || !mesh.castShadow) return
     const m = mesh.material
     if (!(m instanceof T.MeshStandardMaterial)) return
+    if (mesh.customDepthMaterial) {
+      const { customDepthMaterial: own } = mesh
+      if (variants.has(own.uuid)) return
+      variants.add(own.uuid)
+      const like = new (mesh instanceof T.InstancedMesh ? T.InstancedMesh : T.Mesh)(
+        mesh.geometry,
+        own,
+        1,
+      )
+      group.add(like)
+      return
+    }
     // drawAlike turns some single meshes into sets of one.
     const instanced = !!(mesh as T.InstancedMesh).isInstancedMesh
     const { instanceColor } = mesh as T.InstancedMesh
