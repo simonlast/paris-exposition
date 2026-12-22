@@ -1,4 +1,4 @@
-// What the planting of a view costs. Takes one kind of thing out of the frame at
+// What a view costs, by kind of work and by kind of thing. Takes one kind of thing out of the frame at
 // a time, in turn, so that a drifting machine affects all alike.
 // node tools/greenCost.mjs [--gpu] [--views=garden,esplanade]
 import { chromium } from 'playwright'
@@ -26,19 +26,44 @@ const server = await createServer({
 })
 await server.listen()
 // Runs before the page's own scripts.
-function installSamples() {
+function installSwitches() {
   const gl = WebGL2RenderingContext.prototype
   const make = gl.renderbufferStorageMultisample
   window.samples = 4
   gl.renderbufferStorageMultisample = function (target, samples, ...rest) {
     return make.call(this, target, samples && window.samples, ...rest)
   }
+  // The share of each draw's triangles to keep, at least one.
+  window.keep = 1
+  const cut = (n) =>
+    window.keep === 1 || n < 9 ? n : Math.max(3, 3 * Math.floor((n * window.keep) / 3))
+  const at = { drawElements: 1, drawArrays: 2, drawElementsInstanced: 1, drawArraysInstanced: 2 }
+  for (const [name, k] of Object.entries(at)) {
+    const draw = gl[name]
+    gl[name] = function (...a) {
+      if (!window.keep) return
+      a[k] = cut(a[k])
+      return draw.apply(this, a)
+    }
+  }
+  const find = gl.getExtension
+  gl.getExtension = function (name) {
+    const found = find.call(this, name)
+    if (name === 'WEBGL_multi_draw' && found && !found.cut) {
+      found.cut = true
+      const draw = found.multiDrawElementsInstancedWEBGL
+      found.multiDrawElementsInstancedWEBGL = function (mode, counts, ...rest) {
+        if (window.keep) return draw.call(this, mode, counts.map(cut), ...rest)
+      }
+    }
+    return found
+  }
 }
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 932 }, deviceScaleFactor: 2 })
   page.setDefaultTimeout(900000)
   page.on('pageerror', (e) => console.error(e.message))
-  await page.addInitScript(installSamples)
+  await page.addInitScript(installSwitches)
   await page.addInitScript(installMeter)
   await page.route('**/perf.html', (r) =>
     r.fulfill({
@@ -57,12 +82,12 @@ try {
         const pixel = new Uint8Array(4)
         const median = (list) => list.sort((a, b) => a - b)[list.length >> 1]
         let step = 0
-        const frame = (share) => {
+        const frame = (share, turn = step % 2 ? 0.04 : -0.04) => {
           step++
           window.renderProbe.walkPixels = pixels * share
-          window.draw({ x, z, y, yaw: yaw + (step % 2 ? 0.04 : -0.04), pitch }, step * 33)
+          window.draw({ x, z, y, yaw: yaw + turn, pitch }, step * 33)
         }
-        const run = ({ hide, share = 1, samples = 4, discard = false }) => {
+        const run = ({ hide, share = 1, samples = 4, keep = 1, still = false }) => {
           window.samples = samples
           // Another size makes the targets again, with these samples.
           if (samples !== 4) share *= 0.98
@@ -70,31 +95,34 @@ try {
           const masks = hide ? meshes().filter((m) => hide.test(m.kind)) : []
           for (const m of masks) m.mesh.layers.mask = 0
           frame(share)
-          const taken = []
+          const taken = [],
+            cpu = []
+          window.keep = keep
+          if (still) frame(share, 0)
           for (let i = 0; i < frames; i++) {
-            if (discard) gl.enable(gl.RASTERIZER_DISCARD)
             const began = performance.now()
-            frame(share)
+            frame(share, still ? 0 : undefined)
+            cpu.push(performance.now() - began)
             gl.finish()
             gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
             taken.push(performance.now() - began)
-            if (discard) gl.disable(gl.RASTERIZER_DISCARD)
           }
           const triangles = window.meter.triangles
           for (const m of masks) m.mesh.layers.mask = m.mask
           window.samples = 4
-          return [median(taken), triangles / 1e6]
+          window.keep = 1
+          return [median(taken), triangles / 1e6, median(cpu)]
         }
         const kinds = {
           'whole frame': {},
-          'nothing rasterised': { discard: true },
+          'standing still': { still: true },
+          'no draws': { keep: 0 },
+          'one triangle a draw': { keep: 1e-9 },
+          'half the triangles of each draw': { keep: 0.5 },
+          'a fiftieth of the pixels': { share: 1 / 50 },
           'half the pixels': { share: 1 / 2 },
-          'two samples a pixel': { samples: 2 },
           'no more than one sample': { samples: 0 },
           'without leaves of trees': { hide: /^tree-leaf/ },
-          'without trunks': { hide: /^plant-bark/ },
-          'without grass': { hide: /Bedding · (sward|turf|meadow|lawn|grass)/ },
-          'without beds and shrubs': { hide: /Bedding · (?!sward|turf|meadow|lawn|grass)/ },
           'without any planting': { hide: /Bedding|^tree-|^plant-/ },
           'without anything else': { hide: /^(?!.*(Bedding|tree-|plant-))/ },
           'nothing but sky and screen passes': { hide: /./ },
@@ -109,6 +137,7 @@ try {
               k,
               {
                 ms: +median(all.slice()).toFixed(1),
+                'before the card': +median(list.map((v) => v[2])).toFixed(1),
                 least: +Math.min(...all).toFixed(1),
                 'M triangles': +list[0][1].toFixed(2),
               },

@@ -54,10 +54,12 @@ jobs:
           VIEWS: ${{ inputs.views }}
         run: |
           { echo '```'; node tools/perfPasses.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: What the planting costs
+      - name: What a view costs by kind of work
         if: inputs.measure == 'green'
+        env:
+          VIEWS: ${{ inputs.views }}
         run: |
-          { echo '```'; node tools/greenCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; node tools/greenCost.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What a frame waits for
         if: inputs.measure == 'frame'
         run: |
