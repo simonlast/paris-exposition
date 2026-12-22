@@ -14,15 +14,15 @@ import { columns, floor, gallery, hall, lights, opening } from './britishPlan.ts
 const F = floor
 const both = [-1, 1]
 const lime = 0xd3ccbf,
-  pale = 0xdcd6cb,
+  pale = 0xeeebdf,
   ink = 0x27343c,
   teal = 0x4f7d75,
-  sage = 0x9aa69a,
+  sage = 0xacb9ac,
   chalk = 0xf0eadb,
   tan = 0xb6967c,
-  salmon = 0xc39a85,
-  rust = 0x90583f,
-  ochre = 0xa87547,
+  salmon = 0xedbba2,
+  rust = 0xa56548,
+  ochre = 0xc98c55,
   shaft = 0x8a807a,
   slate = 0x4d5a66
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -970,7 +970,7 @@ export function britishTent() {
         F + y0 + ((y1 - y0) * a) / long + ny * h * (ny < 0 ? 1 : -1),
         z,
       ]
-      glow(k === 1 ? 0xc0925c : k === 2 ? 0x9f7044 : 0xab7a4b)
+      glow(k === 1 ? 0xd6a468 : k === 2 ? 0xbd8452 : 0xc78e58)
       const steps = 8
       for (let i = 0; i < steps; i++) {
         const [z0, z1] = [near - ((near - far) * i) / steps, near - ((near - far) * (i + 1)) / steps]
