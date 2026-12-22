@@ -1,10 +1,12 @@
 import * as T from 'three'
 import { along, Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
+import { leaf, sheet } from './calendula.ts'
 import { umbel } from './flowers.ts'
 
 // Flowers of the Vacherot garden, grown as in flowers.ts. A45514.
 const stalk: Rgb = [0.16, 0.2, 0.09]
 const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
+const up = V(0, 1, 0)
 const pale = (w: Weave, dim = 0.25): Rgb => {
   const c = 1 - dim * w.rnd()
   return [c, c, c]
@@ -172,6 +174,119 @@ export function bushDahlia(w: Weave, { heads = 3, bloom = 0.018, spread = 0.013 
           wide,
           curl,
         })
+    }
+  }
+}
+
+// One leaf of a rose: five or seven leaflets on a thin rib that hangs a little,
+// the last one largest.
+function roseLeaf(w: Weave, key: readonly number[], at: T.Vector3, b: number, long: number, c: Rgb, access: number) {
+  const pairs = w.rnd() < 0.3 ? 3 : 2
+  // The lowest leaves stand off the soil.
+  const rise = 0.45 + w.jit(0.6) + 0.7 * Math.max(0, 1 - at.y / 0.25),
+    droop = 0.5 + 0.5 * w.rnd()
+  const rib = [0, 0.33, 0.66, 1].map((t) => at.clone().add(bearing(b, rise * t - droop * t * t).multiplyScalar(long * t)))
+  if (w.coarse < 2) w.stem(rib, w.fine ? 0.0011 : 0.0016, 0.0008, [0.15, 0.14, 0.07], access, 0.6)
+  for (let j = 0; j <= 2 * pairs; j++) {
+    if (w.part(...key, j) >= 1) continue
+    const last = j === 2 * pairs,
+      t = last ? 1 : 0.42 + (0.4 * (j >> 1)) / (pairs - 1),
+      hand = last ? 0 : j % 2 ? 1 : -1
+    const e = b + hand * (1 + w.jit(0.25))
+    const size = long * (last ? 0.5 : 0.36 + 0.07 * (j >> 1)) * (0.9 + 0.2 * w.rnd())
+    const face = bearing(e, 1.15).add(V(w.jit(1.5) + 0.5 * Math.cos(b), 0, w.jit(1.5) + 0.5 * Math.sin(b))).normalize()
+    leaf(w, along(rib, t).p, bearing(e, w.jit(0.9) - 0.1).normalize(), face, size, (0.48 + 0.16 * w.rnd()) * size, 0.45, c, access)
+  }
+}
+// A loose garden rose, 5 cm across: broad petals in three rows that cup and
+// roll back at the rim, or a bud.
+function rose(w: Weave, at: T.Vector3, face: T.Vector3, open: number) {
+  const size = 0.018 + 0.007 * open
+  if (w.coarse > 1) return w.floret(at, face, (size * (w.coarse > 9 ? 0.75 : 0.85)) / w.grown, pale(w, 0.15), 0.95, 0.8, { curl: 0.45 })
+  if (w.plain) {
+    // A cup within a cup, its heart in shade.
+    const [r, g, b] = pale(w, 0.15)
+    w.floret(at, face, 0.85 * size, [r, g, b], 0.9, 0.8, { curl: 0.42 })
+    w.floret(at.clone().addScaledVector(face, 0.003), face, 0.52 * size, [0.9 * r, 0.84 * g, 0.7 * b], 0.75, 0.8, { curl: 1.1 })
+    return
+  }
+  const side = V(face.y, -face.x, 0.01).normalize(),
+    other = V(0, 0, 0).crossVectors(face, side)
+  // The heart stays closed: its petals stand up and fold over one another.
+  const rows = w.fine ? 4 : 3
+  for (let row = 0; row < rows; row++)
+    for (let i = 0; i < 5; i++) {
+      const a = (i + 0.38 * row) * 1.2566 + w.jit(0.3)
+      const out = side.clone().multiplyScalar(Math.cos(a)).addScaledVector(other, Math.sin(a))
+      const heart = (w.fine ? row : 1.4 * row) / 3
+      const up = 1.05 * heart + 0.7 * (1 - open) * (1 - heart) + w.jit(0.16),
+        light = 0.78 + 0.22 * w.rnd()
+      sheet(w, at.clone().addScaledVector(out, 0.002).addScaledVector(face, 0.0015 * row), out, face, size * (1 - 0.42 * heart), size * (0.98 - 0.3 * heart), {
+        outline: (t) => 0.5 * Math.sin(Math.PI * (0.07 + 0.58 * t)) ** 0.9,
+        turn: (t) => 0.3 + up + 0.75 * heart * t - 0.9 * open * (1 - heart) * t * t,
+        hollow: (u, t) => (0.13 + 0.2 * heart) * u * u * (1 - 0.4 * t),
+        teeth: (u) => -0.16 * u * u,
+        tint: (_, t) => {
+          // Warmer and deeper at the heart.
+          const k = light * (0.7 + 0.3 * t) * (1 - 0.12 * heart)
+          return [k, k * (0.92 + 0.08 * t), k * (0.74 + 0.26 * t)]
+        },
+        kind: Kind.petal,
+        access: (t) => 0.35 + 0.65 * smooth(1.3 * t),
+        swing: 0.8,
+        rows: w.fine ? 5 : 2,
+        across: w.fine ? 4 : 2,
+      })
+    }
+}
+// A young rose tied up a thin stick, 1.05 m: one or two wiry canes that wind
+// round it, leaves from the ankle to the tip, and a flower or two. A45492.
+export function tiedRose(w: Weave) {
+  w.limp = true
+  const dark: Rgb = [0.05, 0.064, 0.038],
+    fresh: Rgb = [0.158, 0.175, 0.11],
+    bark: Rgb = [0.13, 0.12, 0.06]
+  w.part(0)
+  const post = 0.92 + 0.12 * w.rnd()
+  w.stem([V(0, -0.03, 0), V(w.jit(0.012), 0.5 * post, w.jit(0.012)), V(0, post, 0)], 0.0055, 0.0045, [0.19, 0.155, 0.105], 0.8, 0.05)
+  const canes = 3
+  for (let k = 0; k < canes; k++) {
+    w.part(1, k)
+    const tall = (k ? 0.55 + 0.4 * w.rnd() : 1) * 1.05,
+      phase = 6.3 * w.rnd(),
+      loose = 0.012 + 0.045 * w.rnd()
+    const path = Array.from({ length: 9 }, (_, i) => {
+      const t = i / 8,
+        r = loose + 0.05 * (1 - smooth(4 * t)) + 0.09 * Math.max(0, t - 0.8)
+      return V(r * Math.cos(phase + 5 * t), tall * t, r * Math.sin(phase + 5 * t))
+    })
+    w.stem(path, 0.0036, 0.0016, bark, 0.65, 0.3)
+    const leaves = Math.round(25 * tall)
+    for (let i = 0; i < leaves; i++) {
+      w.part(2, k, i)
+      // The foot is nearly bare, so the sticks show there.
+      const t = 0.13 + 0.87 * ((i + 0.8 * w.rnd()) / leaves) ** 0.72
+      const { p } = along(path, t)
+      const b = i * 2.39996 + phase + w.jit(0.6)
+      const access = 0.12 + 0.88 * smooth(0.05 + 0.85 * t + w.jit(0.3))
+      // Young leaves at the tip are bronze.
+      const c = mix(mix(dark, fresh, 0.8 * w.rnd() ** 1.3), [0.2, 0.125, 0.075], 0.7 * smooth(6 * t - 5) * w.rnd())
+      roseLeaf(w, [3, k, i], p, b, (0.072 + 0.04 * w.rnd()) * (1.1 - 0.35 * t), c, access)
+    }
+    // Flowers on short side shoots, mostly in the upper half.
+    for (let i = 0; i < 2; i++) {
+      w.part(4, k, i)
+      if (w.rnd() > 0.46) continue
+      const t = 0.35 + 0.65 * w.rnd() ** 0.8,
+        b = 6.3 * w.rnd(),
+        open = 0.75 * w.rnd() ** 0.6
+      const { p } = along(path, t)
+      const end = p.clone().add(bearing(b, 1.1 + 0.8 * w.rnd()).multiplyScalar(0.055 + 0.04 * w.rnd()))
+      if (w.coarse < 9) w.stem([p, p.clone().lerp(end, 0.5).add(V(0, 0.008, 0)), end], 0.0014, 0.0011, bark, 0.8, 0.6)
+      const face = bearing(b, 0.9 + w.rnd()).normalize()
+      if (w.coarse < 2)
+        for (let j = 0; j < 5; j++) w.oval(end, bearing(j * 1.2566, 0.5).normalize(), up, 0.015, 0.005, fresh, 0.7, 0.8)
+      rose(w, end, face, open)
     }
   }
 }

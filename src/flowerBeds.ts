@@ -2,7 +2,7 @@ import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
 import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet } from './gardens.ts'
 import { noise } from './south/plumet.ts'
-import { beam, box, group, relief } from './kit.ts'
+import { box, group, relief } from './kit.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
 // are read from the vertical air photograph of 24 May 1925, good to half a
@@ -641,44 +641,49 @@ export function looseRow(long: number, deep: number, y: number) {
   }
 }
 
-// A clump of roses on canes in its own square of soil, `long` along x. The
-// canes stand a hand apart, and some have grown past the rest. A45492.
+// A clump of young roses in its own square of soil, `long` along x. Each is tied
+// to a thin stick, three rows of them, set by hand at every angle. Some have
+// grown past their stick and some have hardly started. A45492.
 export function roseClump(seed: number, y: number, z: number, long = 0.52, deep = 0.4) {
   const r = dice(seed, z)
-  const vigour = 0.85 + 0.25 * r()
-  // They are tied to thin canes that stand a little above them.
-  for (let i = 0; i < 4; i++) {
-    const x = ((i + 0.5 + 0.4 * (r() - 0.5)) / 4 - 0.5) * long,
-      at = z + 0.4 * (r() - 0.5) * deep,
-      tall = vigour * (1.12 + 0.2 * r())
-    beam(
-      x,
-      y - 0.02,
-      at,
-      x + 0.07 * (r() - 0.5),
-      y + tall,
-      at + 0.07 * (r() - 0.5),
-      0.011,
-      0.011,
-      0x7d6b48,
-    )
-  }
+  // No two clumps are alike: some full, some thin enough to see through, some
+  // with a gap where plants failed and only their sticks stand.
+  const vigour = 0.88 + 0.28 * r(),
+    across = 5 + Math.floor(3 * r()),
+    gap = r() < 0.5 ? 1.2 * (r() - 0.5) : 9
+  const rows = 3
+  // Mostly one colour to a clump, as each was planted. A45492.
+  const kinds = [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
+  const own = Math.floor(3 * r())
   grow(
-    'caneRose',
-    Array.from({ length: 16 }, (_, i) => {
-      const size = 1.1 + 0.4 * r()
+    'tiedRose',
+    Array.from({ length: across * rows }, (_, i) => {
+      const u = ((i % across) + 0.5 + 0.7 * (r() - 0.5)) / across - 0.5,
+        v = (Math.floor(i / across) + 0.5 + 0.6 * (r() - 0.5)) / rows - 0.5
+      const weak = r() < 0.12 || Math.abs(u - gap) < 0.16
+      const tall = weak ? 0.5 + 0.2 * r() : 0.86 + 0.4 * r()
       return {
-        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 8 - 0.5) * 1.2 * long,
+        x: u * 1.14 * long,
         y,
-        z: z + ((i % 2) - 0.5) * 0.5 * deep + 0.1 * (r() - 0.5),
-        size,
-        height: vigour * (0.78 + 0.4 * r()),
+        z: z + v * 1.05 * deep,
+        size: (weak ? 0.75 : 0.95) + 0.3 * r(),
+        height: vigour * tall,
         turn: 6.3 * r(),
-        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.2 * (r() - 0.5)).normalize(),
-        // One colour to a clump, as each was planted.
-        colour: seed % 3 ? 0xf0ead6 : 0xe6cf74,
+        tilt: new T.Vector3(0.14 * u + 0.3 * (r() - 0.5), 1, 0.14 * v + 0.2 * (r() - 0.5)).normalize(),
+        colour: kinds[r() < 0.25 ? Math.floor(4 * r()) : own],
       }
     }),
+  )
+  // Crumbs and dry bits on the soil.
+  grow(
+    'crumbs',
+    Array.from({ length: 16 }, (_, i) => ({
+      x: (((i % 4) + r()) / 4 - 0.5) * 0.6,
+      y: y + 0.004,
+      z: z + ((Math.floor(i / 4) + r()) / 4 - 0.5) * 0.34,
+      size: 0.7 + 0.5 * r(),
+      turn: 6.3 * r(),
+    })),
   )
 }
 

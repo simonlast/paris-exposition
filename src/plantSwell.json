@@ -79,5 +79,9 @@
   "nasturtium · far": [1.78,1],
   "edged · middle": [1.56,1],
   "edged · distant": [1.83,1],
-  "edged · far": [1.25,1]
+  "edged · far": [1.25,1],
+  "tiedRose · middle": [1.16,1.22],
+  "tiedRose · distant": [1.46,1.34],
+  "tiedRose · far": [1.47,1.26],
+  "tiedRose · plain": [1.09,1.26]
 }
