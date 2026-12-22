@@ -35,7 +35,7 @@ The coping stands at 19.7 m, scaled from the 16.4 m front of the 1:50 plan in A4
 
 Brick courses repeat every 4.4 to 4.7 cm in the spectrum of both plates. The horizontal repeat near 36 cm is taken as one stretcher. In June sun the raked joints and set-back bricks cast shadows, in November the wall looks nearly flat. The material computes that relief from the direction of the sun.
 
-The tubs of A45525 fit within 4 px when seated on successive steps, and two of them only on a ledge 0.75 m up. A47919S and A45523S show the same ledge, a continuation of the two upper steps along the whole front.
+The tubs of A45525 fit within 5 px when seated on successive steps, and two of them only on a ledge 0.75 m up. A47919S and A45523S show the same ledge, a continuation of the two upper steps along the whole front.
 
 ## Not documented
 
