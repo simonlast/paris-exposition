@@ -850,6 +850,38 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.
 
+## A47245S
+
+**Garden and north arch of the toy village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47245S.webp" width="300" alt="Photograph A47245S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.
+2. A huge salmon and cream roof edge covers the lamp at the top right, which stands clear in the photograph.
+3. The pickets of the white fence are far too wide, with narrow gaps. The photograph's are slim, with gaps wider than the slats.
+4. The flowers on the arch are coarse blobs and its inner face is nearly bare. The photograph shows fine ringed blossoms in loose sprays on both.
+5. The hut on the left is a pleated tent with a sausage for a rim; in the photograph it is a smooth, swelling dome like thatch.
+6. The oval painting on the gable is a stained blur; the photograph shows crisp rows of small figures on white. The cut-out children have flat paint, and one shoe floats clear of its leg.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 cut-out children | fail | fail | A shoe floats clear of the leg |
+| 02 painted arch | fail | fail | Royal-blue band on both feet |
+| 03 medallion | fail | fail | Thick bars for the slender monogram |
+| 04 gable | fail | fail | The oval painting is a stained blur |
+| 05 lamps | fail | fail | Thick lantern bars, no visible glass |
+| 06 white fence | fail | fail | Pickets far too wide |
+| 07 grass | fail | fail | Pale squiggles on a flat sheet |
+
+**Next:** Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.
+
 ## A47247
 
 **Mill of the toy village** · matters 3 of 5
@@ -881,6 +913,38 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 07 lamp foot bin and gravel | fail | fail | Straight drum with bent spikes for a bin |
 
 **Next:** A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
+
+## A47249S
+
+**Porte Saint-Dominique-Fabert** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47249S.webp" width="300" alt="Photograph A47249S"> |  |
+| Outline score |  |
+
+**release 21, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 2.5 · materials 3.5 · planting 3 · light 2.5 · beauty 2.5
+
+1. The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.
+2. A large branch with near-black cut-out leaves hides the upper left of the wall; the photograph has none there. The tree with a dark trunk that stood before the fence on the right is missing.
+3. The lower doors carry sparse flat shields on thin wires, behind fat, blunt rods. The photograph shows a dense net of modelled gilt tulips and slim tubes bent over in hoops.
+4. The base is flat brick-red paint. The photograph shows dark brown, speckled and veined slabs with a polish.
+5. The bars end loose against the vault. A heavy dark frame follows the arch in the photograph, with deep shade behind; the scene shows a plain brown box with a hard ceiling line.
+6. A hard diagonal crease runs from the grille to the side door, where the photograph's wall turns softly into the vault; the pattern is too orange and blurred.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 great door with rings | fail | fail | Bars end loose, brown box behind |
+| 02 lattice at the foot of the door | fail | fail | Flat shields on thin wires |
+| 03 inside of the arch | fail | fail | Hard diagonal crease |
+| 04 small side doors | fail | fail | Bundle of matt rods in front of the opening |
+| 05 rough outer wall | fail | fail | Smooth cream instead of pebbled render |
+| 06 brown base | fail | fail | Flat red paint |
+| 07 edge fence and trees | fail | fail | The trunk before the fence is missing |
+
+**Next:** The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.
 
 ## A45675S
 

@@ -14447,5 +14447,157 @@
    }
   ],
   "pictures": []
+ },
+ "A47249S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-21",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 2.5,
+     "materials": 3.5,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.",
+     "A large branch with near-black cut-out leaves hides the upper left of the wall; the photograph has none there. The tree with a dark trunk that stood before the fence on the right is missing.",
+     "The lower doors carry sparse flat shields on thin wires, behind fat, blunt rods. The photograph shows a dense net of modelled gilt tulips and slim tubes bent over in hoops.",
+     "The base is flat brick-red paint. The photograph shows dark brown, speckled and veined slabs with a polish.",
+     "The bars end loose against the vault. A heavy dark frame follows the arch in the photograph, with deep shade behind; the scene shows a plain brown box with a hard ceiling line.",
+     "A hard diagonal crease runs from the grille to the side door, where the photograph's wall turns softly into the vault; the pattern is too orange and blurred."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 great door with rings",
+      "real": false,
+      "true": false,
+      "worst": "Bars end loose, brown box behind"
+     },
+     {
+      "name": "02 lattice at the foot of the door",
+      "real": false,
+      "true": false,
+      "worst": "Flat shields on thin wires"
+     },
+     {
+      "name": "03 inside of the arch",
+      "real": false,
+      "true": false,
+      "worst": "Hard diagonal crease"
+     },
+     {
+      "name": "04 small side doors",
+      "real": false,
+      "true": false,
+      "worst": "Bundle of matt rods in front of the opening"
+     },
+     {
+      "name": "05 rough outer wall",
+      "real": false,
+      "true": false,
+      "worst": "Smooth cream instead of pebbled render"
+     },
+     {
+      "name": "06 brown base",
+      "real": false,
+      "true": false,
+      "worst": "Flat red paint"
+     },
+     {
+      "name": "07 edge fence and trees",
+      "real": false,
+      "true": false,
+      "worst": "The trunk before the fence is missing"
+     }
+    ]
+   }
+  ],
+  "pictures": []
+ },
+ "A47245S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.",
+     "A huge salmon and cream roof edge covers the lamp at the top right, which stands clear in the photograph.",
+     "The pickets of the white fence are far too wide, with narrow gaps. The photograph's are slim, with gaps wider than the slats.",
+     "The flowers on the arch are coarse blobs and its inner face is nearly bare. The photograph shows fine ringed blossoms in loose sprays on both.",
+     "The hut on the left is a pleated tent with a sausage for a rim; in the photograph it is a smooth, swelling dome like thatch.",
+     "The oval painting on the gable is a stained blur; the photograph shows crisp rows of small figures on white. The cut-out children have flat paint, and one shoe floats clear of its leg."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 cut-out children",
+      "real": false,
+      "true": false,
+      "worst": "A shoe floats clear of the leg"
+     },
+     {
+      "name": "02 painted arch",
+      "real": false,
+      "true": false,
+      "worst": "Royal-blue band on both feet"
+     },
+     {
+      "name": "03 medallion",
+      "real": false,
+      "true": false,
+      "worst": "Thick bars for the slender monogram"
+     },
+     {
+      "name": "04 gable",
+      "real": false,
+      "true": false,
+      "worst": "The oval painting is a stained blur"
+     },
+     {
+      "name": "05 lamps",
+      "real": false,
+      "true": false,
+      "worst": "Thick lantern bars, no visible glass"
+     },
+     {
+      "name": "06 white fence",
+      "real": false,
+      "true": false,
+      "worst": "Pickets far too wide"
+     },
+     {
+      "name": "07 grass",
+      "real": false,
+      "true": false,
+      "worst": "Pale squiggles on a flat sheet"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

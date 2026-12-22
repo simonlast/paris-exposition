@@ -286,3 +286,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46172S, court with paintings, bronzes and fountains | release 20            | first critique  |               |                | 3: coffers, steps and the carved fountain missing                            |
 | A47172, east wall of the Cour des Métiers            | release 20            | first critique  |               |                | 3: hedge hides the basin, jar too high, waxy pillar reliefs                  |
 | A47198S, the garden of the toy village               | release 20            | first critique  |               |                | 3: clay eave, repeated toys, thick wire edging                               |
+| A47249S, the gate on the rue Fabert                  | release 21            | first critique  |               |                | 3: smooth wall, branch in the way, sparse lattice                            |
+| A47245S, the painted arch of the toy village         | release 20            | first critique  |               |                | 3: blue bands on the arch, roof edge over the lamp, wide pickets             |
