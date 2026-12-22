@@ -63,7 +63,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A45693S',
     name: 'Porte d’Orsay · Boileau',
-    scope: 'Piers, canvas and canopy · cart and kerb beside the booths missing',
+    scope: 'Piers, canvas and canopy · horse and lettering of the stops missing',
     stop: 0,
     x: 159.684,
     y: 1.62,
