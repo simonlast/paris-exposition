@@ -3,12 +3,13 @@
 // esplanade, and four short flights lead down to it. A47058S and A46722S look
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
-import { grow, type Species } from '../bedding.ts'
+import { grow, type Seedling, type Species } from '../bedding.ts'
 import { boxEdge, heap, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
 import { cone, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
+import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
-import { both, box, drum, group, relief } from '../kit.ts'
+import { both, box, drum, group, placement, relief } from '../kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
 import {
   ball,
@@ -45,31 +46,75 @@ const speck = (seed: number, tone = granite) => {
 // Mosaic post, 2.6 m tall including the three-row chequer cap.
 function post() {
   const parts: T.BufferGeometry[] = []
-  const tone = speck(3)
+  const grain = speck(3)
+  // Rain has run down from the cap, damp climbs from the ground, and each sweep
+  // of the float dried a shade of its own.
+  const tone = (x: number, y: number, z: number) => {
+    const a = Math.atan2(x, z)
+    const run =
+      Math.max(0, Math.sin(5 * a + 2) * Math.sin(17 * a + 0.5 * Math.sin(3 * y)) * Math.sin(3 * a + 0.8 * y) - 0.22) *
+      Math.max(0, Math.min(1, (y - 0.7 - 0.6 * Math.sin(7 * a)) / 1.4))
+    const foot = 0.3 + 0.1 * Math.sin(5 * a) + 0.05 * Math.sin(17 * a),
+      damp = Math.max(0, Math.min(1, (foot - y) / 0.26 + 0.12))
+    const sweep = Math.sin(9 * a + 5 * y + 2 * Math.sin(4 * y - 3 * a)) * Math.sin(6.5 * y - 4 * a)
+    return new T.Color(grain())
+      .lerp(new T.Color(0x6f695c), Math.min(0.62, 0.95 * run))
+      .lerp(new T.Color(0x77705a), 0.62 * damp)
+      .multiplyScalar(1 + 0.075 * sweep)
+      .getHex()
+  }
   const half = (y: number) => 0.262 - 0.045 * (y / 2.6)
-  // One rough skin round all four sides, so the arrises close. Pits and lumps
-  // are those of a hand-floated render.
+  // One skin round all four sides, so the arrises close. The render is nearly
+  // true. It is marked by the joints of its three lifts and by chipped arrises.
   const rough = (a: number, y: number) =>
-    0.0035 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(31 * y + 4 * Math.sin(7 * a)) +
-    0.0025 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y)
+    0.0011 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(31 * y + 4 * Math.sin(7 * a)) +
+    0.0009 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y) +
+    0.0016 * Math.pow(0.5 + 0.5 * Math.sin(17 * y + 6 * Math.sin(3 * a) + 3 * a), 9)
+  const joints = [0.6, 1.19, 1.77]
+  const joint = (y: number) => (joints.some((q) => Math.abs(q - y) < 0.003) ? 1 : 0)
+  // 0 in the middle of a face, 1 on the arris.
+  const arris = (a: number) => Math.pow(Math.abs(Math.sin(2 * a)), 14)
+  const chip = (a: number, y: number) => {
+    const corner = Math.floor((2 * a) / Math.PI)
+    const bite = cloud(y * 6.5 + 17 * corner, 3 + corner) + 0.35 * cloud(y * 23, 9 * corner)
+    return arris(a) * clamp((bite - 0.97) * 7)
+  }
+  const worn = (x: number, y: number, z: number) => {
+    const a = (Math.atan2(x, z) + 2 * Math.PI) % (2 * Math.PI)
+    const c = new T.Color(tone(x, y, z)).lerp(new T.Color(0xcdc4ae), 0.75 * chip(a, y))
+    // Dirt sits in the joints and runs a little way below them.
+    const under = joints.reduce((s, q) => Math.max(s, y < q + 0.004 ? clamp(1 - (q - y) / 0.13) : 0), 0)
+    return c
+      .lerp(new T.Color(0x5f594c), Math.max(0.6 * joint(y), 0.34 * under * cloud(9 * a, 2 * y)))
+      .getHex()
+  }
   const grit = dice(5)
-  const pits = Array.from({ length: 73 * 111 }, () => 0.005 * Math.pow(grit(), 3))
+  const around = 80
+  const rows = [
+    ...Array.from({ length: 117 }, (_, i) => (i * 2.32) / 116).filter((y) =>
+      joints.every((q) => Math.abs(q - y) > 0.011),
+    ),
+    ...joints.flatMap((q) => [q - 0.007, q, q + 0.007]),
+  ].sort((p, q) => p - q)
+  const pits = Array.from({ length: around * rows.length }, () => 0.0035 * Math.pow(grit(), 3))
   parts.push(
     sheet(
-      72,
-      110,
+      around,
+      rows.length - 1,
       (u, v) => {
-        const a = 2 * Math.PI * u,
+        // Closer together toward the arrises, where the chips are.
+        const a = 2 * Math.PI * u + 0.13 * Math.sin(8 * Math.PI * u),
           c = Math.cos(a),
           s = Math.sin(a),
-          y = v * 2.32,
-          i = Math.round(u * 72) % 72,
-          pit = pits[i + 73 * Math.round(v * 110)]
-        const r = half(y) / Math.pow(Math.pow(Math.abs(c), 14) + Math.pow(Math.abs(s), 14), 1 / 14)
-        const q = r + rough(a, y) * Math.min(1, 8 * v) - pit
+          row = Math.round(v * (rows.length - 1)),
+          y = rows[row],
+          pit = pits[(Math.round(u * around) % around) + around * row]
+        const r = half(y) / Math.pow(Math.pow(Math.abs(c), 22) + Math.pow(Math.abs(s), 22), 1 / 22)
+        const q =
+          r + rough(a, y) * Math.min(1, 4 * y) - pit - 0.006 * joint(y) - 0.017 * chip(a % (2 * Math.PI), y)
         return [s * q, y, c * q]
       },
-      tone,
+      worn,
     ),
   )
   for (let k = 0; k < 4; k++) {
@@ -1263,6 +1308,12 @@ function pergola() {
     )
   })
 }
+// A45514 sees the carving of the near pot through a gap in the leaves. This is
+// the direction of its camera from a place in the current frame.
+function toView(x: number, z: number) {
+  const eye = new T.Vector3(-25.79, 0, 327.48).applyMatrix4(placement().invert())
+  return Math.atan2(eye.z - z, eye.x - x)
+}
 function pot(x: number, y: number, z: number, arm: number) {
   const turn = x * 90 + z * 37
   // A45514 looks over a wide moulded pot on the Collectionneur side. A47055S has
@@ -1270,7 +1321,7 @@ function pot(x: number, y: number, z: number, arm: number) {
   if (arm === 2) {
     const u = x - 0.1 * Math.sign(x)
     relief('vacherot-moulded', mouldedPot, u, y, z, 1, 1, 1, 0xffffff, turn)
-    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true })
+    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true, bare: toView(u, z) })
     return
   }
   relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)

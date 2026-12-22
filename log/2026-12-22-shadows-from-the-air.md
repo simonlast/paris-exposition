@@ -17,6 +17,7 @@
 - The fine light of the Polish hall reached past its walls and drew a hard warm and blue seam on the gallery of the court. `halls` in `src/renderer/bounce.ts` now limits it to the hall and its hallway.
 - Tree trunks in shade got about seven times the light that a path trace gives, from a fixed glow in the bark. Without it they are dark, as in the plates.
 - The scales of the Polish crown (A45678S) showed near-black bands under their lips. A gentler curl, and more light from the sunlit court in that photograph, removes them.
+- The statue in the Polish court threw a blocky, striped shadow on a wall that the sun only grazes. To soften a shadow, the whole filter was moved off the surface, by up to 10 cm, which slides the shadow far along such a wall. Each sample is now compared with the depth of the surface at its own spot (`slope` in `sunShadow`), and the false shadow is gone. Leaves keep the old step. The unbumped normal is used, so gravel no longer shifts its own shadow.
 - 35 covered places can be walked into. A room was open to the sky for 7 cm over the Polish street door and 1 cm along the foot of the Tourism vestibule: both are closed. Slits behind the bridge shop fronts at x 60.8 went to the thread that is rebuilding them. Open pavilions such as Nancy give harmless hits beside columns, so only ten closed rooms are in the check.
 
 ## Did not work
@@ -24,4 +25,6 @@
 - A paler sun and stronger light in photographs, as in release 14, lost blind judgings of CNAM-III-5 and A46147S.
 
 ## Open
+- Single bright dashes near eye height on walls, in renders from a cloud container: a level surface behind the wall, seen exactly edge-on, wins the depth test. Haze, light and shadow were each ruled out. Probably only the software renderer; look for it on a real card before working on it.
+
 See [Light and exposure](../docs/light.md#open).

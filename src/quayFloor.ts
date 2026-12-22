@@ -6,6 +6,10 @@ import baked from './quayWalk.json' with { type: 'json' }
 const { cell, west, near, across, deep, base, rise } = baked
 const south = unpack(baked.south),
   north = unpack(baked.north)
+// Beside the bridge the lower floor is kept a second time, on its own. There the
+// street and the bridge pass over it.
+const southUnder = unpack(baked.southUnder),
+  northUnder = unpack(baked.northUnder)
 
 // Runs of equal cells: twice the level, plus one where a visitor has room.
 function unpack(runs: number[]) {
@@ -14,19 +18,23 @@ function unpack(runs: number[]) {
   for (let i = 0; i < runs.length; i += 2) cells.fill(runs[i], at, (at += runs[i + 1]))
   return cells
 }
-function code(x: number, z: number) {
+function code(x: number, z: number, below = false) {
   const inland = z + 0.1 * x
   const i = Math.floor((x - west) / cell),
     j = Math.floor((Math.abs(inland) - near) / cell)
   if (i < 0 || j < 0 || i >= across || j >= deep) return 0
-  return (inland > 0 ? south : north)[i * deep + j]
+  const cells = below ? (inland > 0 ? southUnder : northUnder) : inland > 0 ? south : north
+  return cells[i * deep + j]
 }
 // Height of the paving, a little way past its edges too. Undefined elsewhere.
 export function quayHeight(x: number, z: number) {
-  const c = code(x, z)
-  return c > 1 ? base + ((c >> 1) - 1) * rise : undefined
+  return levelOf(code(x, z))
 }
 export const quayRoom = (x: number, z: number) => (code(x, z) & 1) === 1
+const levelOf = (c: number) => (c > 1 ? base + ((c >> 1) - 1) * rise : undefined)
+// The same for the passages under the bridge, whatever lies above.
+export const underHeight = (x: number, z: number) => levelOf(code(x, z, true))
+export const underRoom = (x: number, z: number) => (code(x, z, true) & 1) === 1
 
 // How deep the quays lie, softened over several metres, for an eye that crosses
 // their edge in low flight.

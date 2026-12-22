@@ -21,10 +21,11 @@ That a room was open to the public is inferred for most of them, from its use as
 
 ## Gardens by the bridge
 
-| Plot | Building     | Room                           | Photographs          | Now                                         |
-| ---- | ------------ | ------------------------------ | -------------------- | ------------------------------------------- |
-| 47   | Primavera    | Show rooms                     | Primavera-371        | Closed                                      |
-| GP   | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
+| Plot | Building | Room | Photographs | Now |
+|---|---|---|---|---|
+| 48 | Pomone, Au Bon Marché | Hall with fountain and gallery, then salon, dining room, study and two small rooms behind ropes | Hall photograph (link only), official report IV, plates 30 and 31 | Walk in through the left door of the front |
+| 47 | Primavera | Show rooms | Primavera-371 | Closed |
+| GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
 
 ## Cours-la-Reine
 

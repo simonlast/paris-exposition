@@ -80,10 +80,11 @@ Photograph: Rapport général, vol. XI, pl. XXIII, Cnam, [CNAM-XI-23](https://cn
 
 ### Le Batik Français, whole front
 
-| Photograph | 2 · best | 1 · beaten |
-| --- | --- | --- |
-| ![Le Batik Français, whole front, photograph](pictures/batik/photo.jpg) | ![Le Batik Français, whole front, version 2](pictures/batik/2.jpg) | ![Le Batik Français, whole front, version 1](pictures/batik/1.jpg) |
+| Photograph | 3 · waiting | 2 · best | 1 · beaten |
+| --- | --- | --- | --- |
+| ![Le Batik Français, whole front, photograph](pictures/batik/photo.jpg) | ![Le Batik Français, whole front, version 3](pictures/batik/3.jpg) | ![Le Batik Français, whole front, version 2](pictures/batik/2.jpg) | ![Le Batik Français, whole front, version 1](pictures/batik/1.jpg) |
 
+- **3, 2026-12-22.** Figure measured off a large print, lit crescents on the ironwork, cloth patterns redrawn from the plate, dark prints for dark iron. Shape 0.62, detail 0.42, crisp 1.34.
 - **2, 2026-12-22.** Ironwork and letters traced from the frontal photograph, display read through the fitted camera. Shape 0.56, detail 0.43, crisp 1.54. Every bar, flower and letter lies on the plate, and the lady, the cloths and the reflection stand where it shows them. Neck and hanging dress are still simple.
 - **1, 2026-12-22.** Drawn bars, stroke letters and stock figures. Shape 0.22, detail 0.25, crisp 1.32. Sign too low, thin ironwork, and a display that is not the one in the plate.
 

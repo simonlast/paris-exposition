@@ -482,6 +482,13 @@ export async function streetMaterials(
     }),
     // Veneer in walnut, waxed.
     wood: new T.MeshStandardMaterial({ map: veneer, roughness: 0.42, vertexColors: true }),
+    // Brown bronze under a coat of wax.
+    cast: new T.MeshStandardMaterial({
+      map: casePrints,
+      roughness: 0.44,
+      metalness: 0.55,
+      vertexColors: true,
+    }),
     crystal: closing(true),
     clear: closing(false),
   }

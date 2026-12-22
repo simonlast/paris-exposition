@@ -453,16 +453,19 @@ export function pomoneReliefs(side: number) {
   const deep = 0.085
   // Gilding rubbed bright on the high parts and brown in the hollows.
   const wear = dice(77)
-  return sheet(
+  const g = sheet(
     nu,
     nv,
     (u, v) => {
       return [(u - 0.5) * 2.357, v * 0.992, deep * rise(u * width, (1 - v) * height)]
     },
     (_x, _y, z) => {
-      const k = clamp(0.2 + 0.85 * (z / deep) + 0.1 * (wear() - 0.5))
+      const k = clamp(0.28 + 0.6 * (z / deep) ** 1.4 + 0.16 * (wear() - 0.5))
       const f = (dark: number, bright: number) => Math.round(dark + (bright - dark) * k)
-      return (f(0x58, 0xb4) << 16) | (f(0x42, 0x8e) << 8) | f(0x28, 0x54)
+      return (f(0x26, 0x8c) << 16) | (f(0x1c, 0x69) << 8) | f(0x12, 0x3a)
     },
   )
+  // Old gold leaf glints along every fold.
+  g.name = 'glazed dancers'
+  return g
 }

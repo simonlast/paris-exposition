@@ -1,0 +1,124 @@
+// Joined drawing against every part drawn by itself (src/renderer/joined.ts):
+// no part may be lost or drawn twice, and the pictures must match, shadows
+// included. Takes about three minutes without a graphics card.
+// node tests/joinedScene.mjs [garden,gant]
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { chromium } from 'playwright'
+import { PNG } from 'pngjs'
+import { createServer } from 'vite'
+import { openWalk } from '../tools/perfPage.mjs'
+import { views } from '../tools/perfModel.mjs'
+
+const [width, height] = [900, 580]
+const poses = Object.fromEntries(views.map(({ name, pose }) => [name, pose]))
+Object.assign(poses, { gant: [7.16, 171.17, 1.72, 31, 0], above: [0, 60, 45, 180, -25] })
+const chosen = (process.argv[2] ?? 'garden,gant,avenue,above').split(',')
+const local = '/opt/pw-browsers/chromium'
+const browser = await chromium.launch({
+  ...(existsSync(local) ? { executablePath: local } : {}),
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+})
+const server = await createServer({
+  cacheDir: '.test/joined-scene',
+  logLevel: 'error',
+  server: { host: '127.0.0.1', hmr: false, watch: null },
+})
+await server.listen()
+
+async function open(apart) {
+  const page = await browser.newPage({ viewport: { width, height } })
+  page.setDefaultTimeout(600000)
+  page.on('pageerror', (e) => console.error(e.message))
+  await page.addInitScript((apart) => {
+    const still = () => {}
+    window.renderProbe = { begin: still, end: still, frame: still, present: still, apart }
+  }, apart)
+  await page.route('**/perf.html', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: `<body style="margin:0"><canvas id="view" style="width:${width}px;height:${height}px"></canvas></body>`,
+    }),
+  )
+  await page.goto(server.resolvedUrls.local[0] + 'perf.html')
+  await page.evaluate(() => import('/tools/perfScene.js'))
+  await page.evaluate(openWalk)
+  // Every part, wherever it is drawn: its finish, shape, place and copies. Crowds
+  // and tiers share their copies out in another way. The pictures tell of those.
+  const parts = await page.evaluate(async () => {
+    const { meshes } = await import('/tools/perfScene.js')
+    const shared = ({ isInstancedMesh, instanceMatrix, frustumCulled }) =>
+      isInstancedMesh && !frustumCulled && instanceMatrix.usage === 35048
+    return meshes()
+      .filter(({ mesh }) => mesh.geometry && !shared(mesh))
+      .map(({ mesh, kind }) => {
+        const g = mesh.geometry
+        const place = Array.from(mesh.matrixWorld.elements.slice(12, 15), (v) => v.toFixed(2))
+        const count = (g.index ?? g.attributes.position)?.count
+        const copies = mesh.isInstancedMesh ? mesh.instanceMatrix.count : 0
+        const finish = kind.replace(/\s+/g, ' ').slice(-60)
+        return `${finish} | ${count} corners, ${copies} copies at ${place}`
+      })
+  })
+  const pictures = {}
+  for (const name of chosen)
+    pictures[name] = await page.evaluate(async ([x, z, y, yaw, pitch]) => {
+      const canvas = document.querySelector('#view')
+      // The river's mirror waits for an answer from the card.
+      for (let i = 0; i < 2; i++) {
+        window.draw({ x, z, y, yaw, pitch }, 0)
+        if (i < 1) await new Promise((go) => setTimeout(go, 50))
+      }
+      return canvas.toDataURL()
+    }, poses[name])
+  await page.close()
+  return { parts, pictures }
+}
+
+// The square of twenty pixels where two pictures differ most.
+function worst(a, b) {
+  const side = 20
+  let most = { difference: 0 }
+  for (let y = 0; y + side <= a.height; y += side)
+    for (let x = 0; x + side <= a.width; x += side) {
+      let sum = 0
+      for (let j = y; j < y + side; j++)
+        for (let i = x; i < x + side; i++) {
+          const at = 4 * (j * a.width + i)
+          sum += Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[at + k] - b.data[at + k])))
+        }
+      if (sum / side ** 2 > most.difference) most = { difference: sum / side ** 2, x, y }
+    }
+  return most
+}
+
+let failed = false
+try {
+  const [apart, joined] = await Promise.all([open(true), open(false)])
+  const left = new Map()
+  for (const part of apart.parts) left.set(part, (left.get(part) ?? 0) + 1)
+  for (const part of joined.parts) left.set(part, (left.get(part) ?? 0) - 1)
+  const wrong = [...left].filter(([, n]) => n)
+  console.log(`${apart.parts.length} parts, ${wrong.length} lost or drawn twice when joined`)
+  for (const [part, n] of wrong.slice(0, 10)) console.log(n > 0 ? 'lost ' : 'twice', part)
+  if (wrong.length) failed = true
+  const out = '.test/joined-scene-pictures'
+  mkdirSync(out, { recursive: true })
+  for (const name of chosen) {
+    const [a, b] = [apart, joined].map(({ pictures }, i) => {
+      const bytes = Buffer.from(pictures[name].split(',')[1], 'base64')
+      writeFileSync(`${out}/${name}-${i ? 'joined' : 'apart'}.png`, bytes)
+      return PNG.sync.read(bytes)
+    })
+    const { difference, x, y } = worst(a, b)
+    // A finer step kept a little longer reaches about 10. A lost plant, over 30.
+    const same = difference < 20
+    console.log(
+      `${same ? 'same   ' : 'DIFFERS'} ${name}: at most ${difference.toFixed(1)} at ${x}, ${y}`,
+    )
+    if (!same) failed = true
+  }
+} finally {
+  await browser.close()
+  await server.close()
+}
+if (failed) process.exitCode = 1

@@ -6,7 +6,10 @@
       "id": "simultane",
       "name": "Boutique Simultané, quay window",
       "photo": "CH-Simultane",
-      "size": [620, 760],
+      "size": [
+        620,
+        760
+      ],
       "versions": [
         {
           "n": 1,
@@ -37,7 +40,9 @@
           "crisp": 1.21,
           "result": "best",
           "why": "Objects, screen and sign now fall where the photograph has them, and the letters are fine strips with shadows. Shape reads lower because the older window had a bright cloth where the photograph has reflected sky.",
-          "lost": ["shape"]
+          "lost": [
+            "shape"
+          ]
         }
       ]
     },
@@ -45,7 +50,10 @@
       "id": "weil",
       "name": "Fourrures Weil, whole front",
       "photo": "CNAM-XI-10",
-      "size": [760, 600],
+      "size": [
+        760,
+        600
+      ],
       "versions": [
         {
           "n": 1,
@@ -66,7 +74,9 @@
           "crisp": 0.63,
           "result": "best",
           "why": "Five different carvings, reeded wood and the real sign. Each fur is a mantle on a figure. The plate's print screen counts as crisp detail.",
-          "lost": ["crisp"]
+          "lost": [
+            "crisp"
+          ]
         }
       ]
     },
@@ -74,7 +84,10 @@
       "id": "emailles",
       "name": "Fers émaillés, display window",
       "photo": "CNAM-XI-17",
-      "size": [760, 690],
+      "size": [
+        760,
+        690
+      ],
       "versions": [
         {
           "n": 1,
@@ -102,7 +115,10 @@
       "id": "max",
       "name": "Fourrures MAX, whole front",
       "photo": "CNAM-XI-23",
-      "size": [640, 770],
+      "size": [
+        640,
+        770
+      ],
       "versions": [
         {
           "n": 1,
@@ -130,7 +146,10 @@
       "id": "batik",
       "name": "Le Batik Français, whole front",
       "photo": "CNAM-XI-15",
-      "size": [640, 799],
+      "size": [
+        640,
+        799
+      ],
       "versions": [
         {
           "n": 1,
@@ -151,6 +170,16 @@
           "crisp": 1.54,
           "result": "best",
           "why": "Every bar, flower and letter lies on the plate, and the lady, the cloths and the reflection stand where it shows them. Neck and hanging dress are still simple."
+        },
+        {
+          "n": 3,
+          "date": "2026-12-22",
+          "method": "Figure measured off a large print, lit crescents on the ironwork, cloth patterns redrawn from the plate, dark prints for dark iron",
+          "shape": 0.62,
+          "detail": 0.42,
+          "crisp": 1.34,
+          "result": "waiting",
+          "why": ""
         }
       ]
     },
@@ -158,7 +187,10 @@
       "id": "herbst",
       "name": "René Herbst, whole front",
       "photo": "CNAM-XI-30",
-      "size": [640, 928],
+      "size": [
+        640,
+        928
+      ],
       "versions": [
         {
           "n": 1,

@@ -51,7 +51,16 @@ export function boxEdge(
 // of it. `yews` are places along z with height and radius. `thick` hedges are
 // leafy to the ground. With `pale` the bed is mostly large cream and grey-green
 // leaves, with many small red heads over them. A47222.
-export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z: number, h: number, radius: number][], pale = false, thick = false } = {}) {
+export function kerbBorder(
+  z0: number,
+  z1: number,
+  {
+    deep = 4.3,
+    yews = [] as [z: number, h: number, radius: number][],
+    pale = false,
+    thick = false,
+  } = {},
+) {
   const verge = 0.95,
     front = -verge - 0.18,
     back = -deep + 0.45
@@ -105,21 +114,8 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z
       const height = (0.95 + 0.42 * inward + 0.13 * here) * (0.88 + 0.26 * r())
       const light = r() < (pale ? 0.05 : 0.15 + 0.14 * here)
       const set = light ? petals.white : petals.scarlet
-      const kind = pale
-        ? r() < 0.24
-          ? 'pallid'
-          : 'cream'
-        : r() < 0.26
-          ? 'foliage'
-          : r() < 0.2
-            ? 'pallid'
-            : 'pelargonium'
-      plants[kind].push({
-        ...plant,
-        size: pale ? 1.12 * size : size,
-        height: pale ? 1.55 * height : height,
-        colour: set[Math.floor(set.length * r())],
-      })
+      const kind = pale ? (r() < 0.2 ? 'pallid' : r() < 0.5 ? 'cream' : 'pelargonium') : r() < 0.26 ? 'foliage' : r() < 0.2 ? 'pallid' : 'pelargonium'
+      plants[kind].push({ ...plant, size: pale ? 1.12 * size : size, height: pale ? 1.22 * height : height, colour: set[Math.floor(set.length * r())] })
       if (i < 2 && r() < 0.22)
         plants.lobelia.push({ ...plant, x: x + 0.13, size: 1.05, height: 1.2, colour: 0x5160b2 })
     }
@@ -239,8 +235,12 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
       if (side === 'west') {
         // A tall narrow yew stands alone in each of the first two beds before
         // a thick hedge. A47222 and A45522S.
-        const yews = tallYews.filter(([z]) => z > z0 && z < z1).map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
-        group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }))
+        const yews = tallYews
+          .filter(([z]) => z > z0 && z < z1)
+          .map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
+        group(kerbs.west, 0.1, z0, 0, () =>
+          kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }),
+        )
       } else {
         const yews =
           z1 < 365
@@ -685,17 +685,13 @@ const buffs = [0xe8d3a8, 0xe0be82, 0xe9dcc0, 0xd9a866, 0xe3c49a, 0xd08f58]
 const shells = [0xeee6e2, 0xdcc3cc, 0xc7b2d2, 0xd9a5ae, 0xf1ece4]
 
 // Petunias heaped in a pot with nasturtium leaves trailing over its lip.
-// `radius` is that of the soil and `rim` the top of the lip. A45514.
+// `radius` is that of the soil and `rim` the top of the lip. No leaves hang in
+// the direction `bare`, in radians from x toward z. A45514.
 export function petuniaPot(
   x: number,
   z: number,
   radius: number,
-  {
-    y,
-    rim,
-    colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1],
-    trail = true,
-  }: { y: number; rim: number; colours?: number[]; trail?: boolean },
+  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true, bare }: { y: number; rim: number; colours?: number[]; trail?: boolean; bare?: number },
 ) {
   const r = dice(x + y, z)
   const ring = (n: number, out: number, tilt: number, size: number, from = y): Seedling[] =>
@@ -714,10 +710,7 @@ export function petuniaPot(
       }
     })
   const k = radius / 0.3
-  grow('petunia', [
-    ...ring(1, 0, 0, 0.95 + 0.25 * k),
-    ...ring(Math.round(3 + 3 * k), 0.6, 0.35, 0.8 + 0.2 * k),
-  ])
+  grow('petunia', [...ring(1, 0, 0, 0.95 + 0.25 * k), ...ring(Math.round(3 + 3 * k), 0.6, 0.35, 0.8 + 0.2 * k)])
   if (!trail) return
   const n = Math.round(9 * k + 3)
   grow(
@@ -733,6 +726,10 @@ export function petuniaPot(
         height: 0.9 + 0.5 * r(),
         turn: Math.atan2(Math.cos(a), Math.sin(a)) + 0.5 * (r() - 0.5),
       }
+    }).filter(({ x: u, z: v }) => {
+      if (bare === undefined) return true
+      const off = Math.atan2(v - z, u - x) - bare
+      return Math.cos(off) < 0.72
     }),
   )
 }

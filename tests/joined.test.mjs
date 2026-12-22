@@ -66,6 +66,8 @@ test('parts of one finish become one object that keeps shape, place and colour',
   b.setColorAt(0, new T.Color(0, 0, 1))
   scene.add(a, b)
   scene.updateMatrixWorld()
+  const flat = box.toNonIndexed().attributes.position
+  const round = ball.index.count
   const { groups, prepare } = joinParts(card(), scene)
   assert.equal(groups.length, 1)
   assert.equal(scene.children.length, 1)
@@ -77,14 +79,13 @@ test('parts of one finish become one object that keeps shape, place and colour',
   const want = new T.Matrix4()
   a.getMatrixAt(0, want)
   want.elements.forEach((v, i) => assert.ok(Math.abs(v - reds[0].place.elements[i]) < 1e-6))
-  const flat = box.toNonIndexed().attributes.position
   assert.deepEqual(corners(groups[0], reds[0]).flat().map(Math.fround), Array.from(flat.array))
   assert.equal(
     corners(
       groups[0],
       found.find((c) => c.colour[2] === 1),
     ).length,
-    ball.index.count,
+    round,
   )
 })
 
@@ -233,4 +234,24 @@ test('meshes with hooks of their own, glass and numbers that change stay apart',
     [scene, scene, scene],
   )
   assert.equal(trimmed.parent, null)
+})
+
+test('a shape kept in short whole numbers leaves the view when it is out of it', () => {
+  const scene = new T.Scene()
+  const g = new T.BoxGeometry(1, 1, 1)
+  const short = Int16Array.from(g.attributes.position.array, (v) => Math.round(v * 32767))
+  g.setAttribute('position', new T.BufferAttribute(short, 3, true))
+  const mesh = new T.Mesh(g, finish())
+  scene.add(mesh)
+  scene.updateMatrixWorld()
+  const joined = joinParts(card(), scene)
+  const [{ boxes, colour }] = joined.groups
+  assert.ok(Math.abs(boxes[0].max.x - 0.505) < 1e-3 && Math.abs(boxes[0].min.y + 0.505) < 1e-3)
+  joined.prepare(eye(), undefined, false)
+  assert.equal(colour.triangles, 12)
+  const away = eye()
+  away.position.x = 100
+  away.updateMatrixWorld()
+  joined.prepare(away, undefined, false)
+  assert.equal(colour.triangles, 0)
 })

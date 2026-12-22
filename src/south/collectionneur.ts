@@ -15,7 +15,6 @@ import { dancers } from './bernard.ts'
 import { salon } from './hotelSites.ts'
 import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
-import { janniot } from './janniot.ts'
 import { mix, noise } from './plumet.ts'
 
 const white = 0xf6f1e4,
@@ -325,6 +324,18 @@ const balconet = () =>
       loop(s * 0.16, 0.58, 0.13, 4.6, s > 0 ? 3 : 1.6),
     ]),
   )
+
+// The sculptor's name, cut in thin strokes under the top course. Read from A46723S.
+function signature() {
+  const right = salon.group.w / 2 - 0.022
+  const edges = [
+    0, 0.026, 0.03, 0.068, 0.075, 0.11, 0.119, 0.152, 0.162, 0.168, 0.174, 0.217, 0.222, 0.255,
+  ]
+  const forms = [...'JANNIOT'].flatMap((c, i) =>
+    letter(c, right - 0.262 + edges[2 * i], right - 0.262 + edges[2 * i + 1], 0, 0.046, 0.0034),
+  )
+  return painted(solid(forms, -0.001, 0.0025), 0x97917f)
+}
 
 // Roof sign: open letters of thin tube in a wire frame.
 function sign() {
@@ -910,11 +921,26 @@ export function collectionneur(_: Place) {
     whole('sign', sign, -0.1, 10.52, 311.5, 180)
     whole('sign', sign, half[0] - 0.12, 10.52, 314.4, -90)
     const { x, z, w, d, h } = salon.group
-    finish('stone', () => {
-      box(x, 0, z + d / 2, w, h - 0.13, d, white)
-      box(x, h - 0.13, z + d / 2, w + 0.01, 0.13, d + 0.01, pale)
+    // One plain block under a course of three stones (A46723S).
+    finish('coat', () => {
+      box(x, 0, z + d / 2, w, h - 0.13, d, pale)
+      const cuts = [-0.5, -0.137, 0.197, 0.5]
+      for (let i = 0; i < 3; i++) {
+        const stone = (cuts[i + 1] - cuts[i]) * (w + 0.01)
+        box(
+          x + ((cuts[i] + cuts[i + 1]) / 2) * (w + 0.01),
+          h - 0.13,
+          z + d / 2,
+          stone - 0.003,
+          0.127,
+          d + 0.01,
+          pale,
+        )
+      }
+      box(x, h - 0.135, z + d / 2, w - 0.02, 0.12, d - 0.02, 0x9b9384)
     })
-    whole('janniot', janniot, x, h, z + d / 2, 180)
+    whole('janniotName', signature, x, h - 0.189, z, 180)
+    // Janniot's group itself is a cast, set on this block in sculptureSites.ts.
     forecourt()
   })
 }

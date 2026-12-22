@@ -130,6 +130,23 @@ const clots = [
   [47, 0.55, 0.62, 3000],
   [96, 0.6, 0.36, 7000],
 ] as const
+// Mud render thrown on and dragged with a trowel: short ragged ridges a few
+// centimetres long. One repeat covers 1.7 m. Mean height .245, as the lime scan.
+const daub = () =>
+  field(512, (u, v) => {
+    const a = u + 0.03 * (noise(u, v, 9, 9, 7) - 0.5),
+      b = v + 0.03 * (noise(u, v, 8, 10, 8) - 0.5)
+    const ridge = (nx: number, ny: number, salt: number) => {
+      const n = 1 - Math.abs(2 * noise(a + 1, b + 1, nx, ny, salt) - 1)
+      return n * n
+    }
+    const swell = noise(a + 1, b + 1, 15, 17, 9),
+      coarse = noise(a + 1, b + 1, 38, 41, 12),
+      drag = ridge(46, 52, 10),
+      grit = noise(u, v, 150, 150, 11)
+    const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
+    return [h, 0.245 + 0.6 * (h - 0.42)]
+  })
 // Diamond leading, in blue.
 function leading() {
   const size = 256,
@@ -336,7 +353,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
-            if(finish==2||finish==7||finish==8) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
+            if(finish==2||finish==7||finish==8||(finish==1&&relief>0.)) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
             if(finish==6){
               // Turn the slope from the board's axes into the view, using how
               // both change across the screen.
@@ -358,9 +375,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   // Lime finish shared with the street, sampled in metres. The scan averages
   // .245 in linear light, so subtract it before applying the local paint.
-  const render = (scale: number, mottling: number, strength: number, roughness: number) => {
+  const render = (scale: number, mottling: number, strength: number, roughness: number, rough = {}) => {
     const m = finish(
-      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0] },
+      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0], ...rough },
       { normalScale: new T.Vector2(strength, strength), roughness },
     )
     m.color.setScalar(0.8)
@@ -371,6 +388,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbles(), scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
   )
+  // Coarse mud render, trowelled on by hand.
+  const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -439,6 +458,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   return packed({
     plaster,
     roughcast,
+    mud,
     stone,
     wood,
     oak,

@@ -139,6 +139,20 @@ export function herbst(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.B
     -Math.PI / 2,
   )
 
+  // The polished porch floor. Like the panes it mirrors what stands over it.
+  put(
+    plane,
+    m.secondaryGlass,
+    0xffffff,
+    0,
+    lift + 0.003,
+    -(porch + 0.045) / 2,
+    2 * half,
+    porch - 0.045,
+    1,
+    -Math.PI / 2,
+  )
+
   put(herbstName(), m.stone, 0x2a231e, 0, lift + head, 0.004, 1, 1, 1)
   for (const { geometry, material } of m.herbst) put(geometry, material, 0xffffff, 0, lift, 0, 6, 6, 6)
   put(voile(), m.herbstVeil, 0xf6eee1, 0, 0, 0, 1, 1, 1)
