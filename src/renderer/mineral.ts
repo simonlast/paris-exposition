@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
-import { flagCourt, gravelCourt, sandCourt, slabCourt } from '../ground/layout.ts'
+import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
@@ -101,17 +101,50 @@ ${flags}
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
             }
             g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
+            if(!raked){
+              // Trodden gravel is a mid grey, darker than the paving beside it, and
+              // pitted by heels (A45594S, A45595S, A45557S).
+              float trodden=(1.-patio)*(1.-smoothstep(0.,.3,smoothed)), px=length(fwidth(p));
+              g.colour*=mix(vec3(1.),vec3(.76,.78,.82),trodden);
+              // The walk before the French gallery lay darkest.
+              g.colour*=1.-.16*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
+              // Each size is left out where it has faded from sight.
+              if(px<.11&&trodden>0.){
+                vec3 pits=heelMarks(p)*vec3(1.15,1.15,.5)*(1.-smoothstep(.03,.11,px))*(.4+.8*midWear.g);
+                // Clods and toe marks, under half the size, in drifts.
+                if(px<.05) pits+=heelMarks(p.yx*2.7+9.4).yxz*(1.-smoothstep(.014,.05,px))*(.35+1.1*midWear.b);
+                pits*=trodden;
+                g.tilt+=pits.xy;
+                g.colour*=1.-.42*clamp(pits.z,-.5,1.);
+                if(px<.03) g.colour=mix(g.colour,vec3(.56,.53,.47),.85*paleStone(p,px)*trodden*(1.-smoothstep(.006,.03,px)));
+              }
+            }
             earth=g;
             }
             if(smoothed<=0.) g=earth;
             else if(smoothed>=1.) g=cement;
             else {
               // Stray grains lie on the smooth ground before they cover it.
-              float t=smoothstep(-.25,.25,earth.height*.9-smoothed*1.4+.35+.5*(fine_-.5));
+              // Feet carry the dirt over the edge, so the two tones meet halfway.
+              float t=smoothstep(-.42,.42,earth.height*.9-smoothed*1.4+.35+.35*(fine_-.5));
+              float meet=1.-smoothstep(.35,1.,smoothed);
+              cement.colour=mix(cement.colour,earth.colour*dot(cement.colour,vec3(.33))/max(dot(earth.colour,vec3(.33)),.05),.6*meet)*(.96-.16*meet);
               g.colour=mix(cement.colour,earth.colour,t); g.tilt=mix(cement.tilt,earth.tilt,t); g.height=mix(cement.height,earth.height,t);
             }
             groundRough=.94;
           }`
+
+// The village lies off the chart: open ground, a few metres from any road.
+const [cosine, sine] = [Math.cos, Math.sin].map((f) =>
+  f((villageCourt.bearing * Math.PI) / 180).toFixed(5),
+)
+const village = `
+        float village=0.;
+        if(surfacePoint.x<-288.){
+          vec2 from=surfacePoint.xz-vec2(${villageCourt.x.toFixed(2)},${villageCourt.z.toFixed(2)});
+          vec2 plan=vec2(dot(from,vec2(${cosine},${sine})),dot(from,vec2(${(-Number(sine)).toFixed(5)},${cosine})));
+          if(all(greaterThan(plan,vec2(${villageCourt.from.map((v) => v.toFixed(1))})))&&all(lessThan(plan,vec2(${villageCourt.to.map((v) => v.toFixed(1))})))) { zone=vec3(3.2,8.,3.); village=1.; }
+        }`
 
 // Tiles of 21 cm in the Clichy court, measured on A45499S, A45568S and A45572S
 // laid flat. The joints that run north to south are long and crisp. Those across
@@ -149,6 +182,55 @@ const slabs = `
               g.tilt=mix(g.tilt,rubble.tilt*.8,bare); g.height=mix(g.height,rubble.height,bare); groundRough=mix(groundRough,.94,bare);
             }`
 
+// Dents and small heaps about the size of a heel, one to a cell of 17 cm, each
+// with its own place, size and depth. Slope in xy, depth in z. And pale stones
+// of one to two centimetres, scattered few and far between.
+const trampled = `
+vec3 dice3(vec2 c){
+  vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);
+  return fract((q.xxy+q.yzz)*q.zyx);
+}
+vec3 heelMarks(vec2 at){
+  vec2 p=at/.17, base=floor(p-.5); vec3 sum=vec3(0.);
+  for(int i=0;i<4;i++){
+    vec2 cell=base+vec2(i&1,i>>1);
+    vec3 roll=dice3(cell), more=dice3(cell+71.7);
+    vec2 d=p-cell-.5-.7*(roll.xy-.5);
+    float turn=6.283*more.x, c=cos(turn), s=sin(turn);
+    vec2 long_=vec2(c,s); d-=long_*dot(d,long_)*mix(.05,.55,more.y);
+    float r=mix(.16,.42,roll.z*roll.z), q=dot(d,d)/(r*r), e=exp(-q*q);
+    float deep=(more.z>.3?1.:-.6)*mix(.3,1.,more.y);
+    sum+=deep*e*vec3(-.8*q*d/r,1.);
+  }
+  return sum;
+}
+float paleStone(vec2 at,float px){
+  vec2 p=at/.21, cell=floor(p); vec3 roll=dice3(cell+13.3);
+  if(roll.z>.34) return 0.;
+  float r=mix(.022,.055,fract(roll.z*17.)); vec2 d=p-cell-.15-.7*roll.xy; d.x*=1.35;
+  return 1.-smoothstep(.8*r,r+px*2.4,length(d));
+}
+// Pale lines left by tyres on dry dust, about 10 cm wide and in pairs. Measured
+// on A45486 and A45522S laid flat: they run nearly along the road, wander, and
+// cross at a few degrees. 'at' is metres across and along, dx and dy its slopes
+// on the screen. Lines finer than a pixel keep their mean shade.
+float tyreTracks(vec2 at,vec2 dx,vec2 dy){
+  const vec4 lean_=vec4(-.075,.031,.108,-.013), wide=vec4(2.9,3.7,4.7,5.9), wave=vec4(.071,.047,.033,.093);
+  float sum=0.;
+  for(int k=0;k<4;k++){
+    float phase=at.y*wave[k]+float(k)*2.1;
+    float q=at.x+lean_[k]*at.y+.6*sin(phase), slope=lean_[k]+.6*wave[k]*cos(phase);
+    float w=abs(dx.x+slope*dx.y)+abs(dy.x+slope*dy.y);
+    float cell=floor(q/wide[k]); vec3 roll=dice3(vec2(cell,float(k)*17.3+5.));
+    float r=.022+.028*roll.y, e=abs(abs(q-(cell+.5+.45*(roll.x-.5))*wide[k])-.7);
+    float line=(1.-smoothstep(r,r+.03+w,e))*min(1.,(2.*r+.03)/max(w,2.*r+.03));
+    float seen=smoothstep(-.4,.6,sin(at.y*(.05+.07*roll.z)+40.*roll.x));
+    sum+=line*seen*mix(.3,1.,roll.z)*(roll.y>.8?-.8:1.);
+  }
+  return sum;
+}
+`
+
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
 // Every mineral surface reads the same scans in world metres, so the deck,
@@ -166,7 +248,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
   const mat = new T.MeshStandardMaterial({ roughness: 1 })
   // The shader sets the colour. The light bake reads this mean instead.
   mat.userData.albedo =
-    edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.295, 0.283, 0.257]
+    edge || border ? [0.36, 0.345, 0.31] : bank ? [0.36, 0.325, 0.265] : [0.37, 0.345, 0.303]
   mat.vertexColors = deck
   mat.customProgramCacheKey = () => 'ground-' + (deck ? 'deck' : kind)
   mat.onBeforeCompile = (s) => {
@@ -185,9 +267,9 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       )
     s.fragmentShader =
       `varying vec3 surfacePoint;
-      ${border ? 'varying vec4 course;' : ''}
+      ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${hexTiling}
+      ${groundPars}${hexTiling}${trampled}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},SETTS=${layer('setts')},GRANITE=${layer('granite')};
@@ -206,6 +288,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         if(upright) p=vec2(surfacePoint.x+surfacePoint.z,surfacePoint.y);
         vec2 dx=dFdx(p),dy=dFdy(p);
         vec3 zone=zoneAt(surfacePoint.xz);
+${village}
         // Far off, one round footprint costs less than a long one.
         // Setts keep theirs, or their courses blur away.
         if(range>12.&&zone.y>.1){
@@ -249,18 +332,30 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
           if(out_<.30){
             vec2 q=vec2(course.x,out_+surfacePoint.y);
             g=hexGround(q,dFdx(q),dFdy(q),GRANITE);
-            // One stone per metre. Joints are dark, open by about 8 mm.
-            float stone=floor(course.x),part=fract(course.x);
-            float gap=min(part,1.-part),fw=fwidth(course.x);
-            float joint=(1.-smoothstep(.004,.009+fw,gap))*min(1.,.012/max(fw,.012));
-            float tone=.86+.24*fract(sin(stone*78.233)*437.58);
-            float foot=smoothstep(.01,.075,surfacePoint.y);
+            // Stones of 0.9 to 2.1 m, as the uneven joints in A45551 show.
+            float cell=floor(course.x/1.5),at=course.x-1.5*(cell+.3+.4*kerbDice(cell));
+            float stone=cell-step(at,0.),fw=fwidth(course.x);
+            // Joints are hairlines. At one in three a corner is knocked off.
+            float edgeNear=1.-smoothstep(.0,.035,abs(out_-.03));
+            float chip=.02*edgeNear*step(.66,kerbDice(cell+31.))*(.4+midWear.r);
+            float gap=abs(at)-chip;
+            float joint=(1.-smoothstep(.0015,.004+fw,gap))*min(1.,.005/max(fw,.005));
+            float tone=.94+.1*kerbDice(stone);
             // Dressed stone is far smoother than the walk behind it. Sand
             // packs into the back joint.
             g.colour=mix(vec3(.45,.436,.402),g.colour,.42);
             g.tilt*=.5;
             float back=smoothstep(.262,.292,out_+.012*(midWear.g-.5));
-            g.colour*=tone*mix(.5,1.,foot)*(1.-.68*joint)*(1.-.42*back);
+            // Hubs and boots rub the edge pale. Dirt stays on the face.
+            float face=1.-smoothstep(.095,.112,surfacePoint.y);
+            g.colour*=tone*(1.-.62*joint)*(1.-.42*back)*(1.+.1*edgeNear)*(1.-face*(.1+.22*midWear.b));
+            // Road sand lies against the foot in low drifts, with a dark crack
+            // where it has fallen away (A45551).
+            float drift=.05*smoothstep(.35,.8,midWear.g)+.018*midWear.r;
+            float sand=1.-smoothstep(drift,drift+.012,surfacePoint.y);
+            float crack=(1.-smoothstep(.012,.035,surfacePoint.y))*(1.-smoothstep(.42,.62,midWear.g));
+            g.colour=mix(g.colour,vec3(.47,.44,.385)*(.85+.3*midWear.b),sand*face);
+            g.colour*=1.-.62*crack;
             g.tilt=course.zw*g.tilt.x*.6;
             groundRough=.8;
           } else {
@@ -302,7 +397,7 @@ ${slabs}
               bank
                 ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with
             // single pale ones (A45523S, A45525, A46338S, A47920, A45693S).
-            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+141.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
+            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+137.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
               vec2 at=surfacePoint.xz;
               vec3 way=crossing(at,length(fwidth(at)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
               g.colour*=way.z;
@@ -331,12 +426,13 @@ ${slabs}
             vec3 dust=vec3(.33,.3,.253)*(.62+.38*min(grain,2.));
             float cover=clamp(.6+.5*traffic.g+.3*(midWear.b-.5)+.25*track,0.,1.);
             g.colour=mix(g.colour*1.5,dust,cover*.94);
-            g.colour*=(1.+.34*track)*(.74+.2*traffic.g+.16*midWear.g+.18*slowWear.g);
+            // The dust itself is even. Tone varies slowly and little.
+            g.colour*=(1.+.12*track)*(.87+.1*traffic.g+.07*midWear.g+.1*slowWear.g);
             // Asphalt shows faintly where the dust is thin (A45486).
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
-                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-168.,-154.,surfacePoint.z+7.*(midWear.b-.5));
+                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-163.,-149.,surfacePoint.z+7.*(midWear.b-.5));
             if(rolled>0.){
               Ground stones=plainGround(p*1.3,dx*1.3,dy*1.3,GRAVEL);
               // Pale limestone. Stretch the contrast between stones.
@@ -356,25 +452,29 @@ ${slabs}
             vec4 along=texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17);
             along.rb=.5+.5*sin(surfacePoint.xz*mat2(.113,.071,-.093,.157)+.8*sin(surfacePoint.zx*.049));
             float wheels=wheelLines(-zone.x,along,length(fwidth(surfacePoint.xz)));
-            g.colour*=1.-.34*wheels;`
+            g.colour*=1.-.2*wheels;
+            // Round the southern garden traffic runs north to south on every side.
+            bool east=abs(surfacePoint.x)>14.&&surfacePoint.z<200.;
+            float turn_=surfacePoint.z<200.?smoothstep(.3,2.5,abs(abs(surfacePoint.x)-14.)):1.;
+            vec2 sx=dFdx(surfacePoint.xz), sy=dFdy(surfacePoint.xz);
+            if(east){ sx=vec2(sx.y+.1*sx.x,sx.x); sy=vec2(sy.y+.1*sy.x,sy.x); }
+            g.colour*=1.+.12*turn_*tyreTracks(east?vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x):surfacePoint.xz,sx,sy);`
                 : ''
             }
-            // The dust has flaked off in places, in crisp dark patches that run with
-            // the traffic and keep together (A45486, A47154). Few near the kerb.
+            // Dust lies thicker here and thinner there, without an edge. Close by there
+            // are shallow scuffs and small pale stones (753, A45520S). The crisp dark
+            // patches in A45486 are damp left by the hose, and this road is dry.
             float px=length(fwidth(surfacePoint.xz));
-            // Layers of unlike length, turned a little, so that no comb shows from above.
-            vec4 flakeA=texture2D(wearMap,lane*vec2(.283,.077)+.03*midWear.rg), flakeB=texture2D(wearMap,mat2(.98,.17,-.17,.98)*lane*vec2(.93,.29)+.6);
-            float bare=.5*flakeA.b+.38*flakeB.b+.12*g.height;
-            float herd=smoothstep(.5,.72,texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.7+.3*slowWear.r);
-            float edge_=mix(.72,.575,herd), rag=.012+.5*px;
-            float flaked=smoothstep(edge_-rag,edge_+rag,bare)*(.3+.6*herd)*mix(.55,1.1,flakeB.g)*(1.-.55*smoothstep(.02,.07,px));
-            // The road round the esplanade kept its dust (A45551), but for a few
-            // loose bands of patches (A45486).
-            flaked*=mix(1.,smoothstep(.65,1.,herd),smoothstep(110.,150.,surfacePoint.z));
-            g.colour=mix(g.colour,g.colour*vec3(.66,.67,.7),flaked);
-            g.height-=.25*flaked*close;
+            float thin=texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.6+slowWear.r*.25+midWear.b*.15;
+            g.colour*=1.03-.1*smoothstep(.35,.8,thin);
+            if(px<.05){
+              vec3 pits=heelMarks(surfacePoint.zx*4.3)*(1.-smoothstep(.008,.03,px))*smoothstep(.3,.7,midWear.g);
+              g.tilt+=.5*pits.yx; g.colour*=1.-.13*clamp(pits.z,-.5,1.);
+              float stones=max(paleStone(surfacePoint.xz*.62,px*.62),paleStone(surfacePoint.zx*1.1+3.7,px*1.1));
+              g.colour*=1.+.5*stones*(1.-smoothstep(.015,.05,px))*smoothstep(.2,.6,midWear.b);
+            }
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
-            g.colour*=mix(.84,1.,smoothstep(.2,.44,torn));
+            g.colour*=mix(.92,1.,smoothstep(.2,.44,torn));
             g.tilt*=.75;
             groundRough=.93-.12*abs(track);
             }
@@ -407,6 +507,8 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
+        // No light is baked this far west, so the warmth that the pale walls throw back is in the paint.
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.8),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
       `,
         )

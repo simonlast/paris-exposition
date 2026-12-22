@@ -23,7 +23,7 @@ Code in `src/outer/porteOrsay.ts`, camera in `src/outer/survey.ts`, [evidence](.
 - Position along the quay is good to about 2 m. The canvas is a copy of two autochromes, made by `tools/voguet.py`.
 - The town's ground from x 150 lies 3 cm above the bank. Setts and rails step up there.
 - The city survey plants trees of today. Look for them in the 1925 roads: three hid the canvas until December 2026.
-- Open: the market stalls to the north, and the back of the canvas, which no photograph shows.
+- Two booths stand on the north pavement (`stall` in `porteOrsay.ts`). Open: the kerb and signs beside them, and the back of the canvas, which no photograph shows.
 
 ## Italy (plot 83)
 
@@ -92,11 +92,11 @@ Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretag
 A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/outer/berryCourt.ts`. [Measurements](../../research/atlas/berry.md).
 
 - Three cameras were solved on the farmhouse, and plan VI of the report agrees to 20 cm. The roofs are planes that meet, so change them together at the head of `berry.ts`.
-- The place comes from that plan and from the row of trees along the avenue. The slanted air photograph A-144_0025 puts the farm 8 m further south, which would leave no room for the row.
-- Both photographers stood on the avenue at about x 207, z -146. Keep that ground open (`outerClearing`).
+- The place comes from that plan, measured from Franche-Comté and Provence next door. It stood 12 m further east until 22 December, inside the plot of Franche-Comté. The whole row moved 10 m south with the north bank, and the farm's walls now cover those of plan VI.
+- Both photographers stood on the avenue at about x 196, z -134. Keep that ground open (`outerClearing`).
 - `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
 - Rope and dark rooms: visitors looked in from the door, so nobody enters.
-- Open: the walls of the house across the court, which no photograph shows; the neighbours, Franche-Comté and Le Clos normand, are still plain blocks.
+- Open: the walls of the house across the court, which no photograph shows; the neighbour to the west, Le Clos normand, is still a plain block.
 
 ## Transformer tower and the lower quay (plot 136)
 
@@ -124,7 +124,9 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - A white house round a patio, with a wing either side of the porch, terraces under beams and four towers. The printed plan is the wrong way round: the side door is to the west.
 - `cityLamp` is the great cast iron lamp of the avenues, measured on the Rijksmuseum print. Use it wherever a photograph shows that kind.
 - The young tree in its guard and the one on the axis of the porch are fixed by plates. The architect complained of the second.
-- Open: the stone animals on the lawns, the upper storey, and the hedged garden behind.
+- ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
+- Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
+
 ## Plans from the official report
 
 The report's plans show the walls of every pavilion. They are for measuring and are not published here. On plan VII, turned 180 degrees, one metre is 12.74 pixels and north leans 6.5 degrees. The two north pylons of the bridge tie it to the scene to about 1.5 m.

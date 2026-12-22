@@ -12,6 +12,7 @@
 - The dormers sit at the corners of the hub, turned toward them. Both plates see their faces, which no square setting allows.
 
 ## Inferred
+- The posts of the curved walks at the Cour des Métiers now stand on low stone footings. They had gone straight into the gravel, which a site walk found (walk-54-b, release-19-03-b). Plan II has the road running between them, so the paving of the galleries was not carried on.
 - The north side repeats the front and the east side repeats the west. The notch in the north-east corner is on the air photograph.
 
 ## Open

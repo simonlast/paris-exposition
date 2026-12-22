@@ -592,7 +592,7 @@ function walls(extra: Extras) {
     for (const s of both) {
       box(s * 5.96, 0, 4.1, 1.98, 3.85, 0.16, plaster)
       box(s * 5.06, 0, 3.6, 0.12, 3.3, 1.1, plaster)
-      box(s * 6.9, 0, 5.6, 0.12, 3.85, 3, plaster)
+      box(s * 6.9, 0, 5.53, 0.12, 3.85, 2.86, plaster)
       box(s * 2.8, 0, 6.84, 0.42, 3.85, 0.16, plaster)
       box(s * 5.62, 0, 6.88, 2.5, 3.85, 0.1, plaster)
       box(s * 3.7, 3.0, 6.84, 1.42, 0.85, 0.16, plaster)

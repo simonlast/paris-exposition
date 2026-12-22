@@ -394,6 +394,20 @@
    "paintings/pays-bas-west.webp"
   ]
  },
+ "A46160": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The court with Joseph Bernard’s dancers from the porch: its front, trellis piers, bench and fence, and the long porch to the north.",
+  "files": [
+   "paintings/bernard-left.webp",
+   "paintings/bernard-middle.webp",
+   "paintings/bernard-right.webp",
+   "paintings/bernard-plaque-west.webp",
+   "paintings/bernard-plaque-east.webp",
+   "paintings/bernard-post.webp"
+  ]
+ },
  "A46166S": {
   "supports": [
    "1",
@@ -847,6 +861,90 @@
    "village-jouet"
   ],
   "shows": "The show cases under their canopy, seen from the lane on the south side."
+ },
+ "A47227S": {
+  "supports": [
+   "53",
+   "glass-mer"
+  ],
+  "shows": "La Mer, a second exposure.",
+  "files": [
+   "paintings/vitrail-mer.webp"
+  ]
+ },
+ "A47229S": {
+  "supports": [
+   "53",
+   "glass-mer"
+  ],
+  "shows": "La Mer by Léon-Paul Fargue with Georges Bastard: fish among weed and coral.",
+  "files": [
+   "paintings/vitrail-mer.webp"
+  ]
+ },
+ "A47232S": {
+  "supports": [
+   "53",
+   "glass-titania"
+  ],
+  "shows": "Titania by Émile and Henri-Charles Tournel, with their name above.",
+  "files": [
+   "paintings/vitrail-titania.webp",
+   "paintings/vitrail-titania-name.webp"
+  ]
+ },
+ "A47233S": {
+  "supports": [
+   "53",
+   "glass-titania"
+  ],
+  "shows": "Titania, a second exposure.",
+  "files": [
+   "paintings/vitrail-titania.webp"
+  ]
+ },
+ "A47238S": {
+  "supports": [
+   "53",
+   "glass-assomption"
+  ],
+  "shows": "L'Assomption, a second exposure.",
+  "files": [
+   "paintings/vitrail-assomption.webp"
+  ]
+ },
+ "A47239S": {
+  "supports": [
+   "53",
+   "glass-assomption"
+  ],
+  "shows": "L'Assomption by Jacques Gruber, three lights and the cards below.",
+  "files": [
+   "paintings/vitrail-assomption.webp",
+   "paintings/vitrail-assomption-cloth.webp"
+  ]
+ },
+ "A47240S": {
+  "supports": [
+   "53",
+   "glass-peche"
+  ],
+  "shows": "La Pêche by Jacques Gruber in its dark hall, with the bars, the lit cloth and the cards below.",
+  "files": [
+   "paintings/vitrail-peche.webp",
+   "paintings/vitrail-peche-cloth.webp",
+   "paintings/vitrail-peche-label.webp"
+  ]
+ },
+ "A47241S": {
+  "supports": [
+   "53",
+   "glass-peche"
+  ],
+  "shows": "La Pêche, a second exposure.",
+  "files": [
+   "paintings/vitrail-peche.webp"
+  ]
  },
  "A47245S": {
   "supports": [

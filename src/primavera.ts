@@ -29,6 +29,7 @@ const eaves = 9.55
 // from pale tan to opal. Their precise tint and optical depth are unknown.
 function opal() {
   const mat = new T.MeshStandardMaterial({ roughness: 0.16 })
+  mat.userData.albedo = [0.39, 0.37, 0.34]
   mat.customProgramCacheKey = () => 'primavera-opal'
   mat.onBeforeCompile = (s) => {
     s.vertexShader =

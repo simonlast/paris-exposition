@@ -18,6 +18,7 @@ import { survey as archive } from './archiveSurvey.ts'
 import { survey as general } from './generalSurvey.ts'
 import { survey as aerial } from './aerialSurvey.ts'
 import { survey as located } from './locatedSurvey.ts'
+import { survey as vitrail } from './vitrail/survey.ts'
 import type { Match } from './matches.ts'
 
 // A provisional survey camera tests a specific sightline. Keep these
@@ -40,8 +41,8 @@ export const mayQuay = {
 }
 export const belgianAvenue = {
   id: 'A47136S',
-  x: -5.554795,
-  z: -97.068084,
+  x: -5.254795,
+  z: -92.368084,
   y: 1.62,
   eye: 2.179401 - groundHeight(-5.554795, -97.068084),
   yaw: 48.058572,
@@ -86,15 +87,15 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Poiret · gangway',
     stop: 0,
     flight: true,
-    x: -21.88198,
-    z: 38.13373,
-    y: 1.62,
-    eye: 1.59832 - groundHeight(-21.88198, 38.13373),
-    yaw: -113.64837,
-    pitch: -3.19545,
-    roll: -1.15616,
-    fov: 34.10853,
-    shift: -0.00283,
+    x: -20.63976,
+    z: 35.74877,
+    y: 1.72,
+    eye: 1.52653 - groundHeight(-20.63976, 35.74877),
+    yaw: -114.50776,
+    pitch: -2.45136,
+    roll: -0.58687,
+    fov: 31.44905,
+    shift: 0,
     aspect: 2560 / 1900,
     scope: 'Balcony, mast and skyline · gangway position uncertain',
   },
@@ -102,4 +103,5 @@ export const survey: (Match & { scope: string })[] = [
   ...general,
   ...aerial,
   ...located,
+  ...vitrail,
 ]

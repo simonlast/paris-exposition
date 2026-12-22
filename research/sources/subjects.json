@@ -169,7 +169,22 @@
  "glass-peche": {
   "name": "La Pêche · Gruber",
   "kind": "glass",
-  "place": "1"
+  "place": "53"
+ },
+ "glass-assomption": {
+  "name": "L'Assomption · Gruber",
+  "kind": "glass",
+  "place": "53"
+ },
+ "glass-mer": {
+  "name": "La Mer · Fargue and Bastard",
+  "kind": "glass",
+  "place": "53"
+ },
+ "glass-titania": {
+  "name": "Titania · Tournel",
+  "kind": "glass",
+  "place": "53"
  },
  "mosaic-classe-7": {
   "name": "Mosaics of Class VII",
@@ -526,5 +541,13 @@
   "kind": "fence",
   "documented": "Its line comes from the official plans, its boards, frames and bills from two photographs.",
   "guessed": "The frames away from those two views."
+ },
+ "120a": {
+  "documented": "The tower, porch and west side follow three colour photographs, the choir a plate of the official report, the walls plan IX.",
+  "guessed": "The vault over the seats, the glass, the colours inside, and most of the two side chapels."
+ },
+ "120f": {
+  "documented": "Both long fronts, hood, tower, roof and ironwork follow colour photographs and published plates, the rooms a plan with dimensions and one picture of the wedding hall.",
+  "guessed": "Colours inside, the mayor's room, the lobby behind the river door, and all of the ground floor. Paintings and the frieze of vultures are left out."
  }
 }

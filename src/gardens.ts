@@ -857,6 +857,8 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
 
 function turfMaterial(map: T.Texture) {
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })
+  // The shader sets the colour. The light bake reads this mean of mown grass.
+  material.userData.albedo = [0.06, 0.085, 0.03]
   material.onBeforeCompile = (shader) => {
     shader.uniforms.tussocks = { value: tussocks() }
     shader.uniforms.turfMap = { value: map }

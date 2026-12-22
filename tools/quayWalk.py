@@ -14,7 +14,7 @@ from collections import deque
 import numpy as np
 
 cell = 0.25
-west, east = -240, 200
+west, east = -240, 326
 # Metres inland from the middle of the river, along lines parallel to its banks.
 near, far = 40.0, 86.0
 bottom, top, bin_ = -7.0, 2.6, 0.04
@@ -23,6 +23,9 @@ step, head, body = 0.32, 1.9, 0.25
 under = 45
 # On open paving: x, bank, metres from the middle of the river, height.
 seeds = [(-60, 1, 60, -6.05), (60, 1, 60, -6.05), (-36, -1, 60, -5.95), (-150, -1, 63, -5.98), (40, -1, 60, -5.97)]
+
+# A raised deck that hides the quay below it: a visitor walks on top.
+decks = [(-148.2, 1, 67.5, -2.85)]
 
 across = round((east - west) / cell)
 deep = round((far - near) / cell)
@@ -68,7 +71,7 @@ def mark(full, t):
             full[(k[:, 0] * deep + k[:, 2]) * bins + k[:, 1]] = True
 
 
-def flood(full, starts, ceiling=top):
+def flood(full, starts, ceiling=top, raised=()):
     tall = round(head / bin_)
     # Free headroom above a bin, skipping the thickness of the floor itself.
     skip = 3
@@ -115,7 +118,33 @@ def flood(full, starts, ceiling=top):
             if len(found):
                 height[a, b] = bottom + (lo + found[-1] + 1) * bin_
                 over.append((a, b))
+    # From a deck, down its stairs until they meet the quay.
+    for i, j, k in raised:
+        height[i, j] = bottom + (k + 1) * bin_
+    over = deque((i, j) for i, j, _ in raised)
+    while over:
+        i, j = over.popleft()
+        k = round((height[i, j] - bottom) / bin_) - 1
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            a, b = i + di, j + dj
+            if not (0 <= a < across and 0 <= b < deep):
+                continue
+            lo = max(0, k - reach)
+            found = np.nonzero(stand[a, b, lo : k + reach + 1])[0]
+            if len(found):
+                found = bottom + (lo + found[-1] + 1) * bin_
+                if not height[a, b] > found - 0.1:
+                    height[a, b] = found
+                    over.append((a, b))
     return height
+
+
+def brink(height):
+    """Beside a drop from a deck there is no room, above or below."""
+    drop = np.zeros(height.shape, bool)
+    for i, j in disc(body):
+        drop |= np.abs(height - shift(height, i, j, np.nan)) > 1.5
+    return drop
 
 
 def disc(r):
@@ -200,8 +229,17 @@ for side, name in ((1, 'south'), (-1, 'north')):
     for x, s, v, y in seeds:
         if s == side:
             starts.append((round((x - west) / cell), round((v - near) / cell), round((y - bottom) / bin_)))
-    height = off_rails(flood(full, starts))
-    room = roomy(np.isfinite(height))
+    raised = [
+        (round((x - west) / cell), round((v - near) / cell), round((y - bottom) / bin_) - 1)
+        for x, s, v, y in decks
+        if s == side
+    ]
+    height = off_rails(flood(full, starts, raised=raised))
+    on = np.isfinite(height)
+    for i, _, _ in raised:
+        about = slice(i - 140, i + 60)
+        on[about] &= ~brink(height[about])
+    room = roomy(on)
     # The bridge and its head have rules of their own, in src/model.ts.
     x = np.abs(west + (np.arange(across) + 0.5) * cell)[:, None]
     inland = near + (np.arange(deep) + 0.5) * cell

@@ -10,6 +10,9 @@ export const close = [
   ['sevres-pool', [-3.6, 296.8, 1.7, 45, -30]],
   ['polish-floor', [199.06, -124.3, 1.6, 175, -35]],
   ['polish-bench', [199.06, -122.4, 1.5, 160, -8]],
+  // Under the old elms (A45415) and close to the shrubs of the Gant garden.
+  ['elms', [-68.13, 355.05, 1.61, 11.4, 8]],
+  ['shrubs', [21.2, 150.2, 1.7, 40, 0]],
 ].map(([name, pose]) => ({ name, view: view(pose) }))
 
 const between = (from, to, count) =>
