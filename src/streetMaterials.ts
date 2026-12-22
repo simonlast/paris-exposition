@@ -905,7 +905,7 @@ export async function streetMaterials(
     bent,
     probes,
     daylight,
-    facade,
+    facade: { ...facade, stone: stoneScans },
     jambStone,
     linaStock,
     simultane,

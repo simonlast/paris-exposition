@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type { Place } from '../model.ts'
-import { both, box, group, relief, sized } from '../kit.ts'
-import { dice, ease, fuse, painted, sheet, slab, turned, vase } from '../southKit.ts'
+import { both, box, finish, group, relief, sized } from '../kit.ts'
+import { dice, ease, fuse, jointed, painted, sheet, slab, turned, vase } from '../southKit.ts'
 import { back, fit, garden, urns } from './sevresSites.ts'
 import { sevresFlags, sevresHall, sevresTerrace } from './sevresHalls.ts'
 import { mix, noise, streaked, white } from './faience.ts'
@@ -75,7 +75,7 @@ function urn() {
   const tiles = 18
   const joint = (a: number, n: number) => {
     const t = (a / tau) * n
-    return Math.abs(t - Math.round(t)) * (tau / n) * 1.38 < 0.009 ? 0.012 : 0
+    return Math.abs(t - Math.round(t)) * (tau / n) * 1.38 < 0.009 ? 0.004 : 0
   }
   const skin = (
     y0: number,
@@ -85,23 +85,22 @@ function urn() {
     tint: (a: number, y: number) => number = () => 0,
     N = 252,
   ) =>
-    sheet(
-      N,
-      rows,
-      (u, v) => {
-        const a = u * tau,
-          y = y0 + (y1 - y0) * v,
-          r = radius(a, y)
-        return [r * Math.sin(a), y, r * Math.cos(a)]
-      },
-      (x, y, z) => {
-        const a = (Math.atan2(x, z) + tau) % tau
-        return mix(
-          white,
-          0x9c9587,
-          (joint(a, tiles) ? 0.24 : 0) + tint(a, y) + 0.25 * noise(a * 6 + 20, y * 5) ** 2,
-        )
-      },
+    jointed(
+      sheet(
+        N,
+        rows,
+        (u, v) => {
+          const a = u * tau,
+            y = y0 + (y1 - y0) * v,
+            r = radius(a, y)
+          return [r * Math.sin(a), y, r * Math.cos(a)]
+        },
+        (x, y, z) => {
+          const a = (Math.atan2(x, z) + tau) % tau
+          return mix(white, 0x9c9587, tint(a, y))
+        },
+      ),
+      (_p, i) => [((i % (N + 1)) / N) * tiles, (tau * 1.38) / tiles, 0.5, 9],
     )
   // Foot of three bands, each a net of small square studs with a bead above.
   const net = (r: number, y0: number, y1: number, rows: number) =>
@@ -364,7 +363,9 @@ function urn() {
   ]
   tier(4, 0.2, 0.24, 0.93, 5.68, 0.19, [1.27, 5.19], low)
   for (const e of both) tier(4, 0.2 + e * 0.31, 0.2, 1.06, 5.5, 0.15, [1.31, 5.18], low)
-  return fuse(...parts)
+  const whole = fuse(...parts)
+  whole.name = 'jointed urn'
+  return whole
 }
 // Local +z faces the avenue.
 function plinth() {
@@ -374,18 +375,16 @@ function plinth() {
       const half = (i % 2 ? d : w) / 2,
         out = (i % 2 ? w : d) / 2
       parts.push(
-        sheet(
-          34,
-          14,
-          (u, v) => [(u - 0.5) * 2 * half, y + h * v ** 0.7, out],
-          (x, q) => {
-            const seam = Math.abs(x - half * 0.42) < 0.02 || Math.abs(x + half * 0.5) < 0.02
-            return mix(
-              streaked(x + seed + i * 7, y + h - q),
-              0x9d968a,
-              seam ? 0.35 : 0.32 * ease(0.35, 0, q),
-            )
-          },
+        jointed(
+          sheet(
+            34,
+            14,
+            (u, v) => [(u - 0.5) * 2 * half, y + h * v ** 0.7, out],
+            (x, q) => {
+              return mix(white, streaked(x + seed + i * 7, y + h - q), 0.4)
+            },
+          ),
+          ([x]) => [x / 0.94 + 0.55 + 0.13 * i, 0.94, 0.5, 9],
         ).rotateY((a * Math.PI) / 2),
       )
     }
@@ -393,7 +392,9 @@ function plinth() {
   }
   block(2 * garden.plinth, 2 * garden.foot, 0, 1.93, 3)
   block(2.0, 1.95, 1.93, 0.2, 12)
-  return fuse(...parts)
+  const whole = fuse(...parts)
+  whole.name = 'jointed plinth'
+  return whole
 }
 
 function court() {
@@ -488,7 +489,7 @@ function court() {
 
 export function sevres(p: Place): boolean {
   if (p.ref === '37a') {
-    sized(fit.scale, court)
+    finish('cast', () => sized(fit.scale, court))
     sevresTerrace()
     sevresFlags()
   } else if (p.ref === '37b') sized(fit.scale, nympheas)

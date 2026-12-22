@@ -55,6 +55,9 @@ const own = new Set<T.Material>([glazing, quay, flags])
 // painted curtain or room behind a polished surface.
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
+// A name beginning 'jointed' has joints between its pieces. See southKit.ts.
+const paintedJoints = paint.clone()
+paintedJoints.userData.jointed = true
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
 // Panes with their dark room painted on them.
 const paintedWindow = houseWindow(
@@ -411,7 +414,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
                   ? paintedMetal
                   : shape.name.startsWith('lit')
                     ? paintedLight
-                    : paint
+                    : shape.name.startsWith('jointed')
+                      ? paintedJoints
+                      : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

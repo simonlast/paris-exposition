@@ -19,6 +19,8 @@ export const finishes = {
   marble: 11,
   // Large cast plates of staff on a timber frame, jointed and washed by hand.
   staff: 12,
+  // White cast cement and staff with the pores, joints and rain of a scan.
+  cast: 13,
 } as const
 export type Finish = keyof typeof finishes
 
