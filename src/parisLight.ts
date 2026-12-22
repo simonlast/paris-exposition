@@ -227,7 +227,14 @@ function exposure(id: string): {
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
       // Early sun across the walk: the posts throw level bars over its floor.
-      return { sun: paris(243, 8.2), haze: 0.5, strength: 5.2, sky: 0.92, environment: 0.62, bounce: 3.2 }
+      return {
+        sun: paris(243, 8.2),
+        haze: 0.5,
+        strength: 5.2,
+        sky: 0.92,
+        environment: 0.62,
+        bounce: 3.2,
+      }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
     // White roof and a bright path under veiled sun, soft shade below the floor.
@@ -420,6 +427,7 @@ function exposure(id: string): {
     case 'A47165S':
     case 'A47169S':
     case 'A47170':
+    case 'A46179S':
     case 'A47171':
     case 'A47172':
     case 'A47125S':

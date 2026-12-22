@@ -8,6 +8,7 @@ import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
 import { clearStems, oldTree } from './outer/oldTree.ts'
+import { axis, frames, yard } from './south/courtSites.ts'
 import { court } from './south/gardenSites.ts'
 import { lowerQuay } from './albert/quay.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
@@ -372,26 +373,30 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const depth = s > 0 ? eastApron.back : northApron.back
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        // The slab stops round the Collectionneur's sunken garden. The hole is square
-        // to the river, so four strips square to the garden close its corners.
-        const garden = new T.Vector3(court.x, 0, court.z).applyMatrix4(placement().invert()),
-          turn = 5.71059 * (Math.PI / 180),
-          cut = court.half * (Math.cos(turn) + Math.sin(turn))
+        // The slab stops round the Collectionneur's sunken garden, and round the pool of
+        // the metalworkers' court, whose water lies below the street. The holes are square
+        // to the river, so four strips square to each place close its corners.
+        const turn = 5.71059 * (Math.PI / 180)
         const slab = (x0: number, x1: number, z0: number, z1: number) =>
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
-        slab(-landWest, southTurn, depth, garden.z - cut)
-        slab(-landWest, southTurn, garden.z + cut, 1202)
-        slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
-        slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
-        const { half } = court,
-          reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
-          wide = reach - half
-        group(garden.x, 0, garden.z, 5.71059, () => {
-          for (const s of both) {
-            groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)
-            groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * half, bankTones)
-          }
-        })
+        let from = depth
+        for (const { x, z, half } of [court, { x: axis, z: frames.yard.z, half: yard.well }]) {
+          const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
+            cut = half * (Math.cos(turn) + Math.sin(turn))
+          slab(-landWest, southTurn, from, garden.z - cut)
+          slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
+          slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
+          from = garden.z + cut
+          const reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
+            wide = reach - half
+          group(garden.x, 0, garden.z, 5.71059, () => {
+            for (const s of both) {
+              groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)
+              groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * half, bankTones)
+            }
+          })
+        }
+        slab(-landWest, southTurn, from, 1202)
         groundBox(
           (southTurn + landEast) / 2,
           -10,
@@ -682,7 +687,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
     const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
     // Beyond the plate they grow back to the height of the rest.
-    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    const height = T.MathUtils.lerp(
+      Math.min(seen, t.height),
+      t.height,
+      T.MathUtils.smoothstep(t.z, 472, 495),
+    )
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
   const oldElm = (t: Planting): Planting => {

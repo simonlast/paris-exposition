@@ -215,7 +215,7 @@ export function departureHeight(m: Match) {
 function standpoint({ x, z, eye }: Match) {
   const lens = eye + groundHeight(x, z)
   if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.02) return eye
-  let low = eye,
+  let low = eye - 1,
     high = eye + 8
   for (let i = 0; i < 40; i++) {
     const y = (low + high) / 2
