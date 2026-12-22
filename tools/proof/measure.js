@@ -96,11 +96,11 @@ export function ledger(rounds) {
       whole,
     }
   }
-  const passes = Object.keys(rounds[0]).filter((k) => k.startsWith('pass '))
+  const passes = Object.keys(rounds[0]).filter((k) => k === 'pictures' || k.startsWith('pass '))
   const each = (list) => ({
     parts: split(list),
     passes: Object.fromEntries(
-      passes.map((k) => [k.slice(5), of('', 'all', list) - of(k, 'all', list)]),
+      passes.map((k) => [k.replace(/^pass /, ''), of('', 'all', list) - of(k, 'all', list)]),
     ),
   })
   // Draw the rounds again and again with repeats, to see how far each part may be off.

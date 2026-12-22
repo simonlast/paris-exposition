@@ -13,7 +13,7 @@ import {
   slowest,
 } from '../tools/proof/measure.js'
 import { clips, flights, places, stills, surprises } from '../tools/proof/views.mjs'
-import { summary } from '../tools/proof/score.mjs'
+import { costs, summary } from '../tools/proof/score.mjs'
 import { page } from '../tools/proof/scorePage.mjs'
 
 const order = ['old', 'new', 'new', 'old', 'old', 'new', 'new', 'old']
@@ -215,4 +215,19 @@ test('the parts of a frame add up to the whole of it', () => {
   assert.deepEqual(Object.keys(passes), ['scene'])
   assert.ok(Math.abs(passes.scene - 70) < 1e-9 && Math.abs(parts.sending - 3) < 1e-9)
   assert.ok(off.parts.whole > 0 && off.parts.whole < 3)
+})
+
+test('where a frame goes joins the attempt it measured', () => {
+  const side = { parts: { whole: 5 }, passes: {}, off: {}, rounds: 3 }
+  const entry = costs({
+    old: 'abc',
+    new: 'abc?core=new',
+    places: { garden: { old: side, new: side }, map: { old: side } },
+  })
+  assert.equal(entry.id, 'abc?core=new')
+  assert.deepEqual(
+    entry.costs.map((p) => p.name),
+    ['garden'],
+  )
+  assert.match(page([entry]), /"whole":5/)
 })

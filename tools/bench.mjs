@@ -4,13 +4,14 @@
 //   node tools/bench.mjs [commit] [--new='?core=new']        minutes, without a Mac
 //   node tools/bench.mjs [commit] --gpu                      everything, on a Mac
 //   node tools/bench.mjs --add=<folder> [--note='...']       put a result in the history
+//                        [--expected='...']                what it was meant to do
 //   node tools/bench.mjs --page                              rebuild docs/bench.html
 import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
-import { summary } from './proof/score.mjs'
+import { costs, summary } from './proof/score.mjs'
 import { page } from './proof/scorePage.mjs'
 
 const root = resolve(import.meta.dirname, '..')
@@ -72,8 +73,10 @@ async function shrink(from, to) {
   await browser.close()
 }
 if (option('add')) {
-  const entry = read(join(option('add'), 'bench.json'))
-  if (option('note')) entry.note = option('note')
+  // A run that says where a frame goes (proof.mjs cost) joins the attempt it measured.
+  const spent = read(join(option('add'), 'report.json'))
+  const entry = read(join(option('add'), 'bench.json')) ?? costs(spent)
+  for (const k of ['note', 'expected']) if (option(k)) entry[k] = option(k)
   delete entry.text
   const pictures = join(option('add'), 'pictures')
   if (existsSync(pictures)) await shrink(pictures, join(root, 'docs/bench'))

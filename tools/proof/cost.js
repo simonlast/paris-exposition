@@ -79,6 +79,7 @@ export function installCosts() {
     }
     return found
   }
+  real.image = gl.texImage2D
   // Data on its way to the card. Leaving it out would spoil the scene for good, so
   // send it twice instead: the frame then takes longer by what sending costs.
   for (const name of ['bufferData', 'bufferSubData', 'texSubImage2D', 'texImage2D']) {
@@ -86,12 +87,90 @@ export function installCosts() {
     gl[name] = function (...a) {
       const data = a.findLast((v) => ArrayBuffer.isView(v))
       if (data) {
-        const rows = name === 'bufferSubData' && a[4] ? a[4] * data.BYTES_PER_ELEMENT : data.byteLength
+        const one = data.BYTES_PER_ELEMENT
+        // Part of a list, or a rectangle of a table, of which only that much travels.
+        const channels = { [this.RED]: 1, [this.RED_INTEGER]: 1, [this.RG]: 2, [this.RG_INTEGER]: 2 }
+        const rows =
+          name === 'bufferSubData'
+            ? (a[4] || data.length - (a[3] ?? 0)) * one
+            : name === 'texSubImage2D'
+              ? a[4] * a[5] * (channels[a[6]] ?? 4) * one
+              : data.byteLength
         sent.times++
         sent.bytes += rows
         if (without === 'nothing, sent twice') send.apply(this, a)
       }
       return send.apply(this, a)
+    }
+  }
+  // Large pictures of the scene, each swapped for a single dot while it is bound. The
+  // card then needs none of them, which tells whether they still fit in its memory.
+  // Tables of numbers and targets of the scene's own drawing stay.
+  const large = new WeakSet(),
+    held = new Map()
+  let unit = 0
+  const twoD = gl.TEXTURE_2D ?? WebGL2RenderingContext.TEXTURE_2D
+  const bind = gl.bindTexture,
+    activate = gl.activeTexture
+  const dots = new WeakMap()
+  const dot = (g) => {
+    let t = dots.get(g)
+    if (t) return t
+    dots.set(g, (t = g.createTexture()))
+    bind.call(g, twoD, t)
+    const flip = g.getParameter(g.UNPACK_FLIP_Y_WEBGL)
+    g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false)
+    real.image.call(
+      g,
+      twoD,
+      0,
+      g.RGBA,
+      1,
+      1,
+      0,
+      g.RGBA,
+      g.UNSIGNED_BYTE,
+      new Uint8Array([140, 130, 120, 255]),
+    )
+    g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, flip)
+    g.texParameteri(twoD, g.TEXTURE_MIN_FILTER, g.NEAREST)
+    return t
+  }
+  const instead = (g, t) => (without === 'pictures' && t && large.has(t) ? dot(g) : t)
+  gl.activeTexture = function (which) {
+    unit = which
+    return activate.call(this, which)
+  }
+  gl.bindTexture = function (target, t) {
+    context = this
+    if (target !== twoD) return bind.call(this, target, t)
+    held.set(unit, t)
+    const use = instead(this, t)
+    return bind.call(this, target, use)
+  }
+  const isLarge = (w, h) => w * h >= 256 * 256
+  const store = gl.texStorage2D
+  gl.texStorage2D = function (target, levels, format, w, h) {
+    const made = store.call(this, target, levels, format, w, h)
+    // Drawn into, or filled with numbers: not a picture with smaller versions.
+    if (target === twoD && levels > 1 && isLarge(w, h)) large.add(held.get(unit))
+    return made
+  }
+  const packed = gl.compressedTexImage2D
+  gl.compressedTexImage2D = function (target, level, format, w, h, ...rest) {
+    if (target === twoD && isLarge(w, h)) large.add(held.get(unit))
+    return packed.call(this, target, level, format, w, h, ...rest)
+  }
+  // What arrives in the meantime still goes to the picture itself.
+  for (const name of ['texSubImage2D', 'compressedTexSubImage2D', 'texImage2D', 'generateMipmap']) {
+    const fill = gl[name]
+    gl[name] = function (...a) {
+      const t = held.get(unit)
+      if (a[0] !== twoD || instead(this, t) === t) return fill.apply(this, a)
+      bind.call(this, twoD, t)
+      const done = fill.apply(this, a)
+      bind.call(this, twoD, dot(this))
+      return done
     }
   }
   // The scene asks the card whether water shows. Without draws the answer would be no,
@@ -125,6 +204,12 @@ export function installCosts() {
       without = kind
       // The scene does not repeat what it thinks is set already.
       for (const name of ['viewport', 'scissor']) if (context) context[name](...asked[name])
+      if (!context) return
+      for (const [which, t] of held) {
+        activate.call(context, which)
+        bind.call(context, twoD, instead(context, t))
+      }
+      activate.call(context, unit || context.TEXTURE0)
     },
     start() {
       sent = { times: 0, bytes: 0 }

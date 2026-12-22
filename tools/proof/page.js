@@ -158,6 +158,7 @@ window.proof = {
       'triangles',
       'draws',
       'nothing, sent twice',
+      'pictures',
       ...passes.map((p) => 'pass ' + p),
     ]
     const rounds = []

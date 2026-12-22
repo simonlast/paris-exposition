@@ -82,6 +82,27 @@ export function summary({ sha, now, next, gpu, looks, speed, date }) {
   return { ...entry, text: table(entry) }
 }
 
+// Where a frame goes, from proof.mjs cost, as part of the attempt it measured.
+export function costs({ new: name, old, date, places }) {
+  const [sha, query] = name.split('?')
+  const next = query ? '?' + query : ''
+  const [, was] = old.split('?')
+  const keep = ({ parts, passes, off, own, draws, sent, triangles, calls, pipelines, visits }) => ({
+    ...{ parts, passes, off, own, draws, sent, triangles, calls, pipelines, visits },
+  })
+  const entry = { id: sha + next, date, sha, now: was ? '?' + was : '', next, mac: true }
+  const total = { now: {}, next: {} }
+  return Object.assign(entry, {
+    total,
+    places: [],
+    flights: [],
+    flicker: [],
+    costs: Object.entries(places)
+      .filter(([, p]) => p.old && p.new)
+      .map(([place, p]) => ({ name: place, now: keep(p.old), next: keep(p.new) })),
+  })
+}
+
 export const measures = [
   ['ms', 'Usual frame', 'ms'],
   ['slow', 'Slow frames, moving', 'ms'],

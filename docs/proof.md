@@ -47,3 +47,9 @@ Cuts every triangle into 4, 9 or 25 before the renderer sees it and moves each n
 - The line `drawAlike(scene)` after everything is in the scene. Finer shapes go in just before it.
 - If the picture goes on improving after it opens, a promise from `draw.settled()`. Looks and speed are measured after it, and the wait is reported.
 - A drawn picture that can be read from the canvas in the same task as `draw`.
+
+## Where a frame goes
+
+`node tools/proof.mjs cost --old=2afa05e1 --new='2afa05e1?core=new' --bench --only=map,river --gpu` takes one kind of work away at a time and times what is left: hardly any pixels, one triangle for each draw, no draws. The differences are the parts of the frame and add up to the whole of it. Data is sent twice instead of not at all, because leaving it out would spoil the scene. On top of that it leaves out one pass at a time, and swaps the large pictures for a dot, which shows whether they fit in the card's memory.
+
+All of it is measured in turn on one page, in a new order every round, so this is far steadier than two visits. It works on the calls to WebGL and needs nothing from the renderer. `node tools/bench.mjs --add=<folder>` puts the bars on the benchmark page.

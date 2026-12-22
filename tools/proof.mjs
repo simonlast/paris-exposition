@@ -241,7 +241,14 @@ async function footprint(browser) {
   return sum
 }
 
-const report = { mode, old: sides.old.name, new: sides.new.name, window: [width, height], gpu }
+const report = {
+  date: new Date().toISOString(),
+  mode,
+  old: sides.old.name,
+  new: sides.new.name,
+  window: [width, height],
+  gpu,
+}
 const save = () => writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1))
 const lines = []
 const write = (...text) => {
@@ -471,7 +478,7 @@ async function cost() {
     line('**Whole frame**', 'parts', 'whole')
     for (const [k, what] of Object.entries(kinds)) line(what, 'parts', k)
     for (const k of new Set([...Object.keys(old.passes), ...Object.keys(next.passes)]))
-      line('Pass: ' + k, 'passes', k)
+      line(k === 'pictures' ? 'Large pictures replaced by a dot' : 'Pass: ' + k, 'passes', k)
     const plain = (what, of) => write(`| ${what} | ${of(old)} | ${of(next)} |`)
     plain('Million triangles', (s) => (s.triangles / 1e6).toFixed(2))
     plain('Draw calls', (s) => s.calls)
