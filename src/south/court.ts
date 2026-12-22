@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
+import { turfed } from '../gardens.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief } from '../kit.ts'
 import {
   blooms,
@@ -15,7 +16,8 @@ import {
   turned,
   vase,
 } from '../southKit.ts'
-import { bronzes, braid, crafts, jar, mural, muse, niche, prism, stagger } from './courtArt.ts'
+import { bronzes, braid, crafts, jar, muse, niche, prism, stagger } from './courtArt.ts'
+import { painting } from '../paintings.ts'
 import { front, sides, yard } from './courtSites.ts'
 import { lalique } from './lalique.ts'
 
@@ -402,14 +404,9 @@ const sunk = (t: number) =>
   (t > 0.09 && t < 0.13) || (t > 0.45 && t < 0.55) || (t > 0.87 && t < 0.91) ? 1 : 0
 const soffit = (t: number) => 5.6 + 0.97 * Math.sin((t * Math.PI) / 2)
 // One side of the cloister in its own frame: wall along x, court toward +z.
-function cloister(
-  run: number,
-  murals: { key: Parameters<typeof mural>[0]; w: number; take?: number }[],
-  key: string,
-  open: [boolean, boolean],
-) {
+function cloister(run: number, murals: string[], key: string, open: [boolean, boolean]) {
   const { canopy } = yard
-  box(0, 0.4, 0.02, run, 1.56, 0.12, 0xb9ac96)
+  box(0, 0.4, 0.02, run, 1.56, 0.12, 0xe4dccb)
   box(0, 1.92, 0.05, run, 0.08, 0.2, shade)
   box(0, 0.4, -0.12, run, 6.2, 0.2, shade)
   // Mitred at the corners where the two canopies meet.
@@ -471,8 +468,7 @@ function cloister(
   box(mid, 9.13, -0.74, l + r, 0.12, 0.62, shade)
   const piers = murals.length + 1,
     pier = 2.09,
-    free = run - piers * pier,
-    total = murals.reduce((a, m) => a + m.w, 0)
+    w = (run - piers * pier) / murals.length
   let x = -run / 2
   for (let i = 0; i < piers; i++) {
     const c = x + pier / 2
@@ -484,18 +480,21 @@ function cloister(
     x += pier
     const m = murals[i]
     if (!m) break
-    const w = (m.w / total) * free,
-      q = x + w / 2
-    relief(
-      'court-mural-' + m.key + (m.take ?? ''),
-      () => mural(m.key, 7, 3.57, m.key.length * 919 + m.key.charCodeAt(0) + 77 * (m.take ?? 0)),
+    const q = x + w / 2,
+      half = w / 2 - 0.05
+    // Oil on canvas, glued to the wall, with its patterned border.
+    painting(
+      m,
+      [
+        [-half, 0],
+        [half, 0],
+        [half, 3.57],
+        [-half, 3.57],
+      ],
       q,
       1.96,
-      0.02,
-      (w - 0.1) / 7,
-      1,
-      1,
-      0xffffff,
+      0.035,
+      { tone: 0x8d8371, oil: true },
     )
     // Bronze rail with a lower bar, turned ends and thin posts.
     for (const [y, z] of [
@@ -504,7 +503,8 @@ function cloister(
     ] as const)
       box(q, y, z, w, 0.045, 0.045, iron)
     for (const s of both) oval(q + (s * w) / 2, 1.9, 1, 0.11, 0.11, 0.11, iron)
-    for (const u of [-0.42, 0, 0.42]) drum(q + u * w, 0.4, 1, 0.024, 1.55, iron, 6)
+    // Four posts, as in the straight views of each panel (A47127S, A47131S).
+    for (const u of [-0.5, -1 / 6, 1 / 6, 0.5]) drum(q + u * w, 0.4, 1, 0.024, 1.55, iron, 6)
     x += w
   }
 }
@@ -980,6 +980,15 @@ function forecourt() {
     seat(x, z < 508.5 && Math.abs(x) < 17 && z > 508 ? 0.02 : 0, z, a)
   // Two lawns behind the fountain, inside a thin iron edging.
   for (const s of both) {
+    turfed(
+      [
+        [axis + s * 4.6, 499.2],
+        [axis + s * 15.4, 499.2],
+        [axis + s * 6.6, 489.6],
+        [axis + s * 4.6, 490.6],
+      ],
+      () => 0.05,
+    )
     relief(
       'court-lawn' + s,
       () => {
@@ -1040,40 +1049,13 @@ export function court(p: Place): boolean {
     const side = yard.south - yard.cut - yard.north - 0.4
     const mid = yard.north + 0.4 + side / 2
     group(axis + yard.half, 0, mid, 90, () =>
-      cloister(
-        side,
-        [
-          { key: 'harvest', w: 7 },
-          { key: 'building', w: 6.95 },
-          { key: 'workshop', w: 7.1 },
-        ],
-        'E',
-        [true, false],
-      ),
+      cloister(side, ['enseignement', 'architecture', 'mobilier'], 'E', [true, false]),
     )
     group(axis - yard.half, 0, mid, -90, () =>
-      cloister(
-        side,
-        [
-          { key: 'workshop', w: 7 },
-          { key: 'building', w: 7 },
-          { key: 'harvest', w: 6 },
-        ],
-        'W',
-        [false, true],
-      ),
+      cloister(side, ['transports', 'sports', 'rue'], 'W', [false, true]),
     )
     group(axis, 0, yard.south, 180, () =>
-      cloister(
-        2 * (yard.half - yard.cut),
-        [
-          { key: 'workshop', w: 7.1 },
-          { key: 'garden', w: 6.3, take: 1 },
-          { key: 'garden', w: 7.1 },
-        ],
-        'S',
-        [false, false],
-      ),
+      cloister(2 * (yard.half - yard.cut), ['theatre', 'parure', 'jardins'], 'S', [false, false]),
     )
     flank(1, 12.5)
     flank(-1, 10.5)

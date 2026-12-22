@@ -1,0 +1,103 @@
+// node tests/flicker.mjs [folder] • does the picture hold still on the way up?
+// Draws three frames a hair apart at each height. A steady scene changes evenly
+// from one to the next. Surfaces that fight for the same depth, or parts that
+// switch, change and change back, which shows as a large second difference.
+import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+const root = process.argv[2] ?? process.cwd()
+const out = process.env.QA_DIR || '.test/flicker'
+mkdirSync(out, { recursive: true })
+const server = await createServer({
+  root,
+  server: { host: '127.0.0.1', hmr: false, watch: null, fs: { strict: false } },
+  optimizeDeps: { exclude: ['three'] },
+  logLevel: 'error',
+})
+await server.listen()
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+try {
+  const page = await browser.newPage({ viewport: { width: 720, height: 450 } })
+  page.setDefaultTimeout(300000)
+  await page.route('**/flicker.html', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: '<body style="margin:0"><canvas id="view" style="width:100vw;height:100vh;display:block"></canvas>',
+    }),
+  )
+  await page.goto(server.resolvedUrls.local[0] + 'flicker.html')
+  await page.evaluate(async () => {
+    const { world } = await import('/src/world.ts')
+    const { climb, tilt } = await import('/src/flight.ts')
+    const canvas = document.getElementById('view')
+    const draw = await world(canvas)
+    const gl = canvas.getContext('webgl2')
+    const grab = (start, y) => {
+      const v = { ...start, y, pitch: tilt(y) }
+      draw(v, 0)
+      const w = canvas.width,
+        h = canvas.height,
+        data = new Uint8Array(4 * w * h),
+        grey = new Float32Array(w * h)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data)
+      for (let i = 0; i < grey.length; i++)
+        grey[i] = 0.21 * data[4 * i] + 0.72 * data[4 * i + 1] + 0.07 * data[4 * i + 2]
+      return grey
+    }
+    window.probe = (start, y, step) => {
+      grab(start, y - step)
+      const [a, b, c] = [y - step, y, y + step].map((h) => grab(start, h))
+      let sum = 0,
+        jumps = 0
+      // The frame, darkened, with every restless pixel in red.
+      const { width: w, height: h } = canvas
+      const picture = new ImageData(w, h)
+      for (let i = 0; i < a.length; i++) {
+        const d = Math.abs(a[i] - 2 * b[i] + c[i])
+        sum += d
+        const k = 4 * ((h - 1 - Math.floor(i / w)) * w + (i % w))
+        picture.data.fill(b[i] * 0.6, k, k + 3)
+        picture.data[k + 3] = 255
+        if (d > 40) {
+          jumps++
+          picture.data[k] = 255
+        }
+      }
+      const plain = new OffscreenCanvas(w, h)
+      plain.getContext('2d').putImageData(picture, 0, 0)
+      const copy = document.createElement('canvas')
+      copy.width = w
+      copy.height = h
+      copy.getContext('2d').drawImage(plain, 0, 0)
+      return {
+        mean: sum / a.length,
+        jumps: (100 * jumps) / a.length,
+        picture: copy.toDataURL('image/png'),
+      }
+    }
+  })
+  const starts = {
+    gate: { x: 0.4, z: -220, yaw: 180 },
+    garden: { x: 0, z: 300, yaw: 0 },
+  }
+  const rows = []
+  for (const [name, start] of Object.entries(starts))
+    for (const y of [6, 16, 30, 60, 90, 130, 200, 300, 430, 600]) {
+      // About a tenth of a pixel of movement near the middle of the view.
+      const { picture, ...row } = await page.evaluate(
+        ([s, y, d]) => window.probe(s, y, d),
+        [start, y, y * 0.0004],
+      )
+      writeFileSync(`${out}/${name}-${y}.png`, Buffer.from(picture.split(',')[1], 'base64'))
+      rows.push({ name, y, ...row })
+      console.log(name, y, 'mean', row.mean.toFixed(3), 'jumps', row.jumps.toFixed(3) + '%')
+    }
+  writeFileSync(out + '/report.json', JSON.stringify(rows, null, 1))
+  if (process.argv[2]) process.exit(0)
+  for (const r of rows) assert.ok(r.jumps < 0.8, `${r.name} at ${r.y} m flickers over ${r.jumps}%`)
+} finally {
+  await browser.close()
+  await server.close()
+}

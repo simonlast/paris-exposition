@@ -1,5 +1,7 @@
 # Italy and the outer pavilions
 
+What to take next, with the Porte d'Honneur, Tourisme and Britain, is in [the record](../../critique/views/italy-and-the-outer-pavilions.md).
+
 ## Italy (plot 83)
 
 Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and the ranked list of gaps](../../research/atlas/italy.md).
@@ -7,6 +9,11 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 - It stands at x -27.37, z -126.6. The plan, A45536 and A45525 agree. The two views from the river alone would put it 4.5 m further south. Do not move it back to suit them.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
 - Missing: the letters round the capitals, the figures and garlands on the side panels, and the entrance hall with its mosaic vault (A47910).
+
+## Porte d'Honneur
+
+- A tall orange and blue mast with pennants stands in the views CNAM-II-6, CNAM-II-80 and A47136S. None of the photographs has it there.
+- From inside (CNAM-II-10) the Grand Palais dome seems to float, with sky under it.
 
 ## The outer pavilions
 

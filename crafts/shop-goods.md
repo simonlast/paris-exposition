@@ -27,8 +27,8 @@ There is no proven method yet for faces or shoes.
 
 ### Boutique Simultané, quay window
 
-| Photograph                                                                   | 3 · best                                                                | 2 · beaten                                                              | 1 · beaten                                                              |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Photograph | 3 · best | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- |
 | ![Boutique Simultané, quay window, photograph](pictures/simultane/photo.jpg) | ![Boutique Simultané, quay window, version 3](pictures/simultane/3.jpg) | ![Boutique Simultané, quay window, version 2](pictures/simultane/2.jpg) | ![Boutique Simultané, quay window, version 1](pictures/simultane/1.jpg) |
 
 - **3, 2026-12-22.** Every object placed again with a refitted camera, letters as strips on edge with their own shadow. Shape 0.44, detail 0.34, crisp 1.21. Lost: shape. Objects, screen and sign now fall where the photograph has them, and the letters are fine strips with shadows. Shape reads lower because the older window had a bright cloth where the photograph has reflected sky.
@@ -39,8 +39,8 @@ Photograph: Photo Rep, René Herbst, plate 18, [CH-Simultane](https://www.cooper
 
 ### Fourrures Weil, whole front
 
-| Photograph                                                          | 2 · best                                                       | 1 · beaten                                                     |
-| ------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
 | ![Fourrures Weil, whole front, photograph](pictures/weil/photo.jpg) | ![Fourrures Weil, whole front, version 2](pictures/weil/2.jpg) | ![Fourrures Weil, whole front, version 1](pictures/weil/1.jpg) |
 
 - **2, 2026-12-22.** Panels traced part by part, reeded wood from its profile, fur in shells, figures from soft solids. Shape 0.83, detail 0.41, crisp 0.63. Lost: crisp. Five different carvings, reeded wood and the real sign. Each fur is a mantle on a figure. The plate's print screen counts as crisp detail.
@@ -50,8 +50,8 @@ Photograph: Rapport général, vol. XI, pl. X, Cnum - Conservatoire numérique d
 
 ### Fers émaillés, display window
 
-| Photograph                                                                | 2 · best                                                             | 1 · beaten                                                           |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
 | ![Fers émaillés, display window, photograph](pictures/emailles/photo.jpg) | ![Fers émaillés, display window, version 2](pictures/emailles/2.jpg) | ![Fers émaillés, display window, version 1](pictures/emailles/1.jpg) |
 
 - **2, 2026-12-22.** Outline, place and pattern of every pot read through the fitted camera, cloth from the solver. Shape 0.53, detail 0.28, crisp 0.92. All 21 pots stand where the plate has them, with their own outline, facets and pattern, in a rumpled cloth.

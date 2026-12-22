@@ -15,6 +15,8 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 
 ## Open
 
+The order to take these in is in [the record](../../critique/views/bridge.md).
+
 - Fourrures Weil: the ragged white strips high in both windows are not explained. Colours and species are inferred.
 - Boutique Simultané: the front of the window is darker than in the photograph.
 - Window contents are rebuilt one shop at a time, best photographed first. Simultané, Weil and Fers émaillés are done. Cécil is next.
