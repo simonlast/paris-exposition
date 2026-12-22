@@ -113,6 +113,14 @@ Release 13 against release 12, and branches against the release that they were b
 | A45492, Nymphéas basin               | light 50c9c7c8           | new      | new    | kept                                                                              |
 | A46147S, Sweden                      | light 50c9c7c8           | new      | new    | kept, narrowly; brown stains on the gravel                                        |
 | CNAM-XI-30, René Herbst              | shops b5f40955           | new      | new    | kept, 3.5 to 2.5                                                                  |
+| A47963, Diamond pavilion             | esplanade 3eb74533       | new      | new    | kept, 2.5 to 2, against the live site                                             |
+| A45420S, blue barge                  | murals e591b53d          | new      | new    | kept, 3 to 2.5; timber got block joints, since corrected                          |
+| A45557S, French gallery              | esplanade 3eb74533       | new      | new    | kept, 3 to 2.5; only the chairs changed                                           |
+| A47222, Mulhouse                     | esplanade 3eb74533       | new      | new    | kept, 3.5 to 2.5, against the live site                                           |
+| A46722S, child on the ball           | esplanade 3eb74533       | new      | new    | kept, 3.5 to 2.5, all twenty pictures                                             |
+| A47099, arcade                       | arcade 00b22229          | new      | old    | not kept; closer in every picture, but the sky turned blank white                 |
+| A47095, La Maîtrise                  | release 16               | new      | new    | kept, 3 to 2.5                                                                    |
+| A47136S, Belgium                     | release 16               | new      | new    | kept, 3.5 to 2.5                                                                  |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
@@ -136,3 +144,5 @@ Lessons from release 15:
 - The drawing tool counted fetched pictures but not plain images, so Italy's hall was drawn with bare walls and a white bowl. `tools/closeups.mjs` now waits for both. Before believing that a painting is missing, look at the close-ups of the same drawing.
 - A place can lose without anyone working on it. The main gate lost to its own branch because a tree and a lamp moved in the same release. Judge the joined release as well as the branch.
 - What fails first is nearly always a figure: the archer, the welcome statue, the Dutch reliefs and Britain's arms each hold a whole picture back.
+- A blank white sky loses a picture that is closer in everything else. The plates are pale because of the emulsion. Match the softness of their light on the building, and keep a sky with depth.
+- Compare the two drawings by eye before a judging. The arcade branch changed nothing that A45590 sees, so it was not judged.
