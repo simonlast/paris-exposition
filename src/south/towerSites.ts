@@ -85,7 +85,14 @@ for (const [key, side, x] of [
         })
     if (r.kind === 'hall') continue
     for (let i = r.from; i <= r.to; i++)
-      list.push({ x: (key.endsWith('W') ? side.post + courtAt : side.wall) - x, z: side.start + i * pitch - z, r: 0.25 })
+      list.push({
+        x: (key.endsWith('W') ? side.post + courtAt : side.wall) - x,
+        z: side.start + i * pitch - z,
+        r: 0.25,
+      })
+    // Trough, fences and piers either side of the passage in the first eastern court.
+    if (key === '7NE' && r.from === 3)
+      for (const i of [-1, 1]) list.push({ x: side.post + 5.45 - x, z: mid + i * 5.9, w: 2.5, d: 6.4 })
     if (key === '8NW' && r.from === 3) {
       // The two fences with the hedges about them, either side of the gate.
       for (const i of [-1, 1]) {
@@ -99,7 +106,9 @@ for (const [key, side, x] of [
       // The Dutch gable where it crosses the porch, a totem and its bench.
       list.push({ x: -45.72 - x, z: 326.5 - z, w: 1.7, d: 0.4 })
       list.push({ x: -63.47 - x, z: 339.3 - z, r: 0.3 })
-      list.push({ x: -63.1 - x, z: 336.5 - z, w: 1, d: 3 })
+      list.push({ x: -63.83 - x, z: 337.45 - z, w: 1, d: 3 })
+      list.push({ x: -62.83 - x, z: 330.8 - z, r: 0.3 })
+      list.push({ x: -60.75 - x, z: 339.9 - z, w: 5.8, d: 0.8 })
     }
     // Hedge and rail closing the back of each court.
     else {

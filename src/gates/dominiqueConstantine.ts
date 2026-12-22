@@ -19,12 +19,19 @@ export const patio = {
   half: 8.3,
   end: -48.6,
 }
+// Four beds of plan 16, two against the hall and two against the screen.
+export const patioBeds = [1, -1].flatMap((s) =>
+  [
+    [patio.hall + 1.0, patio.hall + 3.15],
+    [patio.screen - 2.35, patio.screen - 0.1],
+  ].map(([a, b]) => ({ x: s * 3.95, z: (a + b) / 2, w: 1.44, d: b - a })),
+)
+// Posts of the gate on the kerb, and its two ticket boxes.
+export const kerbGate = { z: 3.4, posts: [3.8, -3.6], boxes: [1.1, -1.9], w: 1.35, d: 1.2 }
 const white = 0xe6e0d0,
   brown = 0x7d5137,
   brick = 0x8f6440,
-  ochre = 0xb0834e,
-  leaf = [0x3e5a2c, 0x4d6b35, 0x5d7a3f, 0x36502a],
-  coleus = [0x5e2a26, 0x733430, 0x4a2622, 0x8a4a3c]
+  ochre = 0xb0834e
 const eave = 4.2,
   rise = 0.38
 const roofline = (x: number) => eave + rise * (patio.half - Math.abs(x))
@@ -95,10 +102,9 @@ export function patioMosaic() {
         else index.push(a, b + 1, a + 1, a, b, b + 1)
       }
   }
-  // Rounded kerb of broken tiles, 34 cm wide, swept round each pool.
-  for (const s of both) {
-    const line = keyhole(s),
-      n = line.length,
+  // Rounded kerb of broken tiles swept along a closed line.
+  const kerb = (line: Point[], half: number, high: number) => {
+    const n = line.length,
       rows: [number, number, number, number, number][][] = []
     let run = 0
     for (let i = 0; i <= n; i++) {
@@ -112,8 +118,14 @@ export function patioMosaic() {
       rows.push(
         Array.from({ length: 11 }, (_, k) => {
           const t = (k / 10) * Math.PI,
-            o = 0.17 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.7
-          return [x + nx * o, 0.29 * Math.sin(t) ** 0.62 - 0.02, z + nz * o, run / 2, k / 5]
+            o = half * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.7
+          return [
+            x + nx * o,
+            high * Math.sin(t) ** 0.62 - 0.02,
+            z + nz * o,
+            run / 2,
+            ((k / 5) * half) / 0.17,
+          ]
         }),
       )
     }
@@ -130,6 +142,29 @@ export function patioMosaic() {
       }
       return o
     })
+  }
+  for (const s of both) kerb(keyhole(s), 0.17, 0.29)
+  for (const { x, z, w, d } of patioBeds) {
+    // Points every 12 cm, with a small radius at each corner.
+    const r = 0.06,
+      line: Point[] = []
+    for (const [a, b, turn] of [
+      [1, 1, 0],
+      [-1, 1, 1],
+      [-1, -1, 2],
+      [1, -1, 3],
+    ]) {
+      for (let i = 0; i <= 3; i++) {
+        const t = ((turn + i / 3) * Math.PI) / 2
+        line.push([x + a * (w / 2 - r) + r * Math.cos(t), z + b * (d / 2 - r) + r * Math.sin(t)])
+      }
+      const long = turn % 2 ? d - 2 * r : w - 2 * r,
+        n = Math.round(long / 0.12),
+        t = ((turn + 2) * Math.PI) / 2,
+        [px, pz] = line[line.length - 1]
+      for (let i = 1; i < n; i++) line.push([px + (Math.cos(t) * long * i) / n, pz + (Math.sin(t) * long * i) / n])
+    }
+    kerb(line, 0.085, 0.16)
   }
   paper('mosaic-rim', at.splice(0), uv.splice(0), index.splice(0), glaze)
   const turned = (section: Point[], x: number, z: number, round: number, v0: number, v1: number) => {
@@ -191,58 +226,6 @@ function band(f: Form, l: number, r: number, y: number, z: number, h = 0.085) {
     f.box(l + ((i + 0.5) * (r - l)) / n, y + h * 0.18, z + 0.006, 0.085, h * 0.64, 0.02, 0.004)
   }
 }
-const up = new Vector3(0, 1, 0)
-// Loose climbing foliage in a box, thinning upwards, with a few blossoms.
-function hedge(
-  f: Form,
-  l: number,
-  r: number,
-  y: number,
-  z: number,
-  h: number,
-  d: number,
-  count: number,
-) {
-  for (let i = 0; i < count; i++) {
-    const t = f.random() ** 1.3,
-      clump = 0.72 + 0.28 * Math.sin((l + i) * 0.7)
-    const p = [l + f.random() * (r - l), y + t * h * clump, z + (f.random() - 0.5) * d] as const
-    f.leaf(p, new Vector3(f.random() - 0.5, 0.5, f.random() - 0.3), 0.075 + 0.05 * f.random(), leaf)
-  }
-  for (let i = 0; i < count / 22; i++) {
-    const p = [
-      l + f.random() * (r - l),
-      y + 0.1 + 0.3 * f.random() * h,
-      z + (f.random() - 0.35) * d,
-    ] as const
-    f.leaf(p, up, 0.07, [0xeadfd6, 0xe2b9b4, 0xf2ece0])
-  }
-}
-// Trailer hanging over the face of a beam.
-function trailer(f: Form, x: number, y: number, z: number, length: number, count: number) {
-  // Two or three stems drift apart and thin out as they fall.
-  const stems = [0, 1, 2].map(() => ({
-    lean: (f.random() - 0.5) * 0.35,
-    bend: f.random() * 6,
-    long: 0.45 + 0.55 * f.random(),
-  }))
-  for (let i = 0; i < count; i++) {
-    const { lean, bend, long } = stems[i % 3],
-      t = f.random() ** 1.3 * long,
-      wide = 0.24 * (1.1 - t)
-    f.leaf(
-      [
-        x + lean * t + 0.04 * Math.sin(t * 9 + bend) + (f.random() - 0.5) * wide,
-        y - t * length,
-        z + 0.03 + 0.09 * f.random() * (1.2 - t),
-      ],
-      new Vector3(f.random() - 0.5, 0.1, 1),
-      0.06 + 0.03 * f.random(),
-      leaf,
-    )
-  }
-}
-
 function beams(f: Form) {
   const { hall, screen, beam, soffit, top } = patio
   const l = hall,
@@ -274,12 +257,9 @@ function beams(f: Form) {
         f.at(e * 0.31, 0, mid, -e * 90, () => {
           band(f, -w / 2, w / 2, 3.12, 0)
           band(f, -w / 2, w / 2, 3.6, 0)
-          for (let i = 0; i < 7; i++) {
-            const x = -w / 2 + 0.35 + (i * (w - 0.7)) / 6 + 0.2 * (f.random() - 0.5)
-            trailer(f, x, top + 0.05, 0, 0.6 + 0.5 * f.random(), 90)
-          }
         })
-      f.at(0, 0, mid, 90, () => hedge(f, -w / 2, w / 2, top - 0.02, 0, 0.85, 0.5, 2300))
+      f.use('stone', 0x3d3024)
+      f.box(0, top, mid, 0.58, 0.025, w)
     })
 }
 
@@ -516,25 +496,31 @@ function planter(f: Form, x: number, z: number, s: number) {
       ],
       24,
     )
-    const spill = (n: number, paint: number[], size: number, fn: () => [number, number, number]) => {
-      for (let i = 0; i < n; i++)
-        f.leaf(fn(), new Vector3(f.random() - 0.5, 0.6, f.random()), size, paint)
-    }
-    spill(420, [0x587a3c, 0x7d9654, 0x9caf73, 0x47662f], 0.08, () => {
-      const a = f.random() * 6.283,
-        r = 0.36 + 0.24 * f.random(),
-        t = f.random()
-      return [
-        r * Math.sin(a) * 1.15,
-        1.42 - t * (0.35 + 0.4 * (Math.sin(3 * a + s) * 0.5 + 0.5)),
-        -0.05 + r * Math.cos(a),
-      ]
-    })
-    spill(260, [0x7c2f38, 0x99404a, 0x5e2730, 0x4c6233], 0.075, () => {
-      const a = f.random() * 6.283,
-        r = 0.4 * Math.sqrt(f.random())
-      return [r * Math.sin(a), 1.4 + 0.42 * f.random() * (1 - r), -0.05 + r * Math.cos(a)]
-    })
+    // Soil, and a smaller bowl standing in it.
+    f.use('stone', 0x3d3024)
+    f.lathe(
+      0,
+      -0.05,
+      [
+        [1.33, 0.4],
+        [1.345, 0],
+      ],
+      20,
+    )
+    f.use('tile', 0xb9c3cc)
+    f.lathe(
+      0,
+      -0.05,
+      [
+        [1.3, 0.14],
+        [1.36, 0.2],
+        [1.44, 0.28],
+        [1.465, 0.28],
+        [1.45, 0.24],
+        [1.43, 0],
+      ],
+      24,
+    )
   })
 }
 // Tiles end on in two rows along the slope of a gable.
@@ -622,15 +608,12 @@ function screen(f: Form) {
     f.box(s * (half + 2.7), 2.05, mid, 5.4, 0.1, 0.5, 0.02)
     f.use('plaster', brown)
     f.box(s * (half + 2.7), 0, mid, 5.42, 0.45, 0.4)
-    hedge(f, s > 0 ? half : -half - 5.4, s > 0 ? half + 5.4 : -half, 2.1, mid, 0.45, 0.4, 420)
   }
 }
 
 function garden(f: Form) {
   const { hall, screen } = patio
   const mid = (hall + screen) / 2
-  f.use('stone', 0xa3988a)
-  f.box(0, -0.02, mid, 34, 0.045, screen - hall)
   for (const s of both) {
     // Round garden end behind a low wall on short piers.
     const c = s * bowlX,
@@ -744,34 +727,10 @@ function garden(f: Form) {
           f.box(0, 1.2 + j * 0.038, 0, 0.05, 0.034, 0.03, 0.006),
         )
       }
-    // Beds of dark coleus edged with a pale silvery plant and mosaic kerbs.
-    for (const [z0, z1] of [
-      [hall + 1.0, hall + 3.15],
-      [screen - 2.35, screen - 0.1],
-    ]) {
-      const zc = (z0 + z1) / 2,
-        zw = z1 - z0,
-        xc = s * 3.95
-      f.use('tile', 0x9aa9b6)
-      for (const e of both) {
-        f.box(xc + e * 0.72, 0, zc, 0.16, 0.13, zw, 0.045)
-        f.box(xc, 0, zc + (e * zw) / 2, 1.56, 0.13, 0.16, 0.045)
-      }
-      f.use('stone', 0x4a392b)
-      f.box(xc, 0, zc, 1.3, 0.09, zw - 0.1)
-      for (let i = 0; i < 620; i++) {
-        const x = xc + (f.random() - 0.5) * 1.22,
-          z = zc + (f.random() - 0.5) * (zw - 0.12),
-          edge = Math.abs(x - xc) > 0.48 || Math.abs(z - zc) > zw / 2 - 0.2
-        f.leaf(
-          [x, 0.1 + f.random() * (edge ? 0.14 : 0.32), z],
-          new Vector3(f.random() - 0.5, 1, f.random() - 0.5),
-          edge ? 0.06 : 0.09,
-          edge ? [0xb9c0ac, 0x9aa88c, 0xccd0c0] : coleus,
-        )
-      }
-    }
   }
+  // The kerb is mosaic, see patioMosaic, and the plants are in patioBeds.ts.
+  f.use('stone', 0x4a392b)
+  for (const { x, z, w, d } of patioBeds) f.box(x, 0, z, w - 0.08, 0.075, d - 0.08)
 }
 
 function hallBody(f: Form) {
@@ -829,20 +788,6 @@ function hallBody(f: Form) {
         f.use('stone', brick)
         f.bar([s * (a + 0.02), 3.16, za], [s * (b + 0.02), 3.16, zb], 0.07, 0.05)
         f.bar([s * (a + 0.02), 3.64, za], [s * (b + 0.02), 3.64, zb], 0.07, 0.05)
-      }
-      // Planting along the foot of the wall.
-      for (let k = 0; k < 170; k++) {
-        const t = f.random()
-        f.leaf(
-          [
-            s * (half + 0.55 + 0.4 * f.random()),
-            0.05 + 0.5 * f.random() ** 1.4,
-            z + 0.6 + t * (bay - 1.2),
-          ],
-          new Vector3(s, 1, f.random() - 0.5),
-          0.1,
-          leaf,
-        )
       }
     }
     // Low roof of round tiles.
@@ -940,11 +885,60 @@ function hallBody(f: Form) {
   })
 }
 
+// The gate on the kerb line. Plan 16 draws its two piers, and the air
+// photograph of 24 May 1925 shows two white boxes between them, about 2.4 m
+// high by their shadows. Their openings are inferred, so all is plain.
+function kerbSide(f: Form) {
+  const { z, posts, boxes, w, d } = kerbGate
+  for (const x of posts) {
+    f.use('plaster', white)
+    f.box(x, 0, z, 1.5, 2.45, 0.5, 0.015)
+    f.use('stone', 0xb9ae98)
+    f.box(x, 0, z, 1.54, 0.3, 0.54, 0.012)
+    f.box(x, 2.45, z, 1.62, 0.09, 0.62, 0.02)
+  }
+  for (const x of boxes)
+    f.at(x, 0, z - 0.8, 0, () => {
+      const t = 0.05,
+        sill = 1.05,
+        head = 1.95,
+        high = 2.36
+      f.use('stone', 0x9b9382)
+      f.box(0, 0, 0, w + 0.05, 0.1, d + 0.05, 0.01)
+      f.use('plaster', 0xeeeae0)
+      // Back with its door, sides, and a front open above the counter.
+      for (const e of both) f.box(e * (w / 2 - t / 2), 0.1, 0, t, high - 0.1, d)
+      f.box(0, 0.1, -d / 2 + t / 2, w - 2 * t, high - 0.1, t)
+      f.box(0, 0.1, d / 2 - t / 2, w - 2 * t, sill - 0.1, t)
+      f.box(0, head, d / 2 - t / 2, w - 2 * t, high - head, t)
+      // Frames of the panels, and the leaf of the door.
+      f.use('plaster', 0xe2dccd)
+      for (const y of [0.1, sill - 0.09]) f.box(0, y, d / 2 + 0.008, w, 0.09, 0.018, 0.003)
+      for (const e of both) {
+        f.box(e * (w / 2 - 0.045), 0.1, d / 2 + 0.008, 0.09, high - 0.1, 0.018, 0.003)
+        for (const y of [0.1, sill - 0.09, high - 0.1]) f.box(e * (w / 2 + 0.008), y, 0, 0.018, 0.09, d, 0.003)
+        for (const k of both) f.box(e * (w / 2 + 0.008), 0.1, k * (d / 2 - 0.045), 0.018, high - 0.1, 0.09, 0.003)
+        f.box(e * 0.4, 0.12, -d / 2 - 0.008, 0.07, 1.95, 0.018, 0.003)
+      }
+      for (const y of [0.12, 0.98, 2.0]) f.box(0, y, -d / 2 - 0.008, 0.87, 0.07, 0.018, 0.003)
+      f.use('metal', 0x5d564a)
+      f.box(0.3, 1.08, -d / 2 - 0.035, 0.025, 0.1, 0.04, 0.008)
+      f.use('wood', 0x8a7355)
+      f.box(0, sill, d / 2 + 0.04, w - 0.12, 0.035, 0.36, 0.008)
+      // Flat roof with a little fall to the back.
+      f.use('plaster', 0xe2dccd)
+      f.box(0, high, 0.02, w + 0.24, 0.07, d + 0.3, 0.012)
+      f.use('zinc', 0xaaa79c)
+      f.box(0, high + 0.07, 0.02, w + 0.27, 0.015, d + 0.33, 0.006)
+    })
+}
+
 export function porteDominiqueConstantine() {
   const f = new Form(411)
   front(f)
   beams(f)
   screen(f)
+  kerbSide(f)
   garden(f)
   hallBody(f)
   return f

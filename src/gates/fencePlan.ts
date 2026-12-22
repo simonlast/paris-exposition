@@ -46,10 +46,10 @@ export const runs = {
   ],
   'Fence Constantine south': [
     [120.6, 508],
-    [120.4, 418.4],
+    [120.4, 417.6],
   ],
   'Fence Constantine middle': [
-    [120.4, 404.2],
+    [120.4, 408.8],
     [120.2, 313.5],
     [117, 310],
   ],

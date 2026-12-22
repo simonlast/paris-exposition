@@ -4,7 +4,7 @@
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
-import { boxEdge, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
+import { boxEdge, heap, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
 import { cone, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { cloud } from './plumet.ts'
@@ -1255,18 +1255,8 @@ function planted(n: number) {
     ])
       leaves('sage', x, turf(x, z) - 0.02, z, k, 360 * roll())
   else
-    beds(
-      'rose',
-      [
-        [2.95, 4.35, 0.75, 0.52],
-        [3.35, 4.7, 0.8, 0.56],
-        [2.75, 4.75, 0.7, 0.5],
-        [4.35, 2.95, 0.75, 0.52],
-        [4.7, 3.35, 0.8, 0.56],
-        [4.75, 2.75, 0.7, 0.5],
-      ],
-      [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
-    )
+    for (const [x, z] of [[2.95, 4.35], [3.35, 4.75], [2.7, 4.8], [4.35, 2.95], [4.75, 3.35], [4.8, 2.7]])
+      heap('caneRose', x, z, 0.62, 0.56, { y: turf(x, z) - 0.01, tall: 0.6, size: 1.15, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
   grow(
     'spruce',
     [
@@ -1410,10 +1400,9 @@ function corner() {
         14,
       )
     }
-    leaves('potted', 0.02, 1.55, 0.16, 0.6, 120, 0.44)
-    leaves('potted', -0.27, 1.55, 0.16, 0.55, 40, 0.42)
-    leaves('potted', 0.3, 1.55, 0.16, 0.55, 210, 0.4)
-    for (const s of both) leaves('trail', s * 0.4, 1.68, 0.3, 0.45, 90 * s, 0.35)
+    // Yellow and orange heads heaped in the bowl, with leaves over its lip.
+    heap('marigold', 0, 0.18, 0.95, 0.34, { y: 1.55, tall: 0.75, size: 0.8, step: 0.13, power: 3, lean: 0.8, colours: [0xe8c24a, 0xd98a3a, 0xefd88a] })
+    heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.6, step: 0.16, power: 8, lean: 1.2 })
     // Young thujas on both sides and a drooping one behind.
     const grown = (u: number, v: number, r: number, h: number) =>
       grow('spruce', [

@@ -222,3 +222,18 @@ What was filled or guessed:
 - Berries and spokes at the bridge end, finer than a slanted view can show. They are borrowed from the same flowers nearer the camera.
 - The lamps' brackets on the west half, mirrored.
 - In the photographs the paint runs almost to the water. The scene keeps a plain blue band of hull below it, because the deck height follows other plates.
+
+## Flowers over the door of the Horticulture hall
+
+- Plate: Auguste Léon, A46205, 7 September 1925. The 2000 pixel copy of the museum's portal.
+- Method: `tools/horticulture.py` solves the panel's four corners from the camera, lays it flat, evens the light and takes out the plate's grain. No line was drawn and nothing was sharpened.
+- Seen: the whole panel and the word HORTICULTURE. Smaller than about 2 cm the plate shows only colour, so petals are patches.
+
+## Tiles and doors of the North Africa pavilion
+
+- Plates: A47100 and A47101S, Auguste Léon, 24 September 1925. A45444S, Roger Dumas, 16 June 1925. A48006S, Roger Dumas, September 1925. The museum's 2000 pixel copies.
+- Method: `tools/maghreb.py` lays each piece flat from its corners and takes out the plate's grain.
+- Tunisia's door: the left column is copied and mirrored, because the right one lies half in shadow. The roundel of the name board is copied from the right. The seven letters are redrawn on strokes measured between the leaves.
+- Tunisia's window: as photographed, except the foot, which palms hide. An inscription there is lost. Small squares from the clear corner stand in for it.
+- Algeria's tile: redrawn from the average of twelve tiles and their mirror images. Its finer lines are lost in the plate.
+- Morocco's bronze door: as photographed, without the scratch and with even light.

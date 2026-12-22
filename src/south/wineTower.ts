@@ -211,14 +211,15 @@ export function wineTower(avenue: number, gallery: number) {
         relief('tower-entrance', entrance, 0, 0, 0, 1, 1, 1, 0xffffff)
         relief('tower-entrance-glass', entranceGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
         relief('gallery-awning-' + (avenue === 90 ? 'east' : 'west'), () => awning(1, avenue === 90), 0, 0, 12.84, 10.7 / 6.36, 1, 1, 0xffffff)
-        ledge(0, 6.42, 12.4, 10.6, { depth: 0.3, rise: 0.4, drop: 0.7, flowers: 'salmon', bloom: 0.35 })
+        // Dark, low and trailing, with hardly a flower. A45486.
+        ledge(0, 6.42, 12.4, 10.6, { depth: 0.3, rise: 0.4, drop: 0.7, flowers: 'salmon', bloom: 0.06 })
         for (const i of both) {
           ledge(i * 7.2, 6.45, 12.5, 1.8, {
             depth: 0.3,
             rise: 0.35,
             drop: 0.4,
             flowers: 'salmon',
-            bloom: 0.35,
+            bloom: 0.06,
           })
           planting('ball', i * 5.9, 7.12, 12.84, 1.2, 1.45, 1.2)
         }

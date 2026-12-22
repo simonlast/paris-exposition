@@ -45,7 +45,11 @@ function exposure(id: string): {
     // The plants throw their shadow up to the right on a south wall in full
     // sun, which puts it in the south-west, early in the afternoon.
     case 'A47095':
-      return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+      return { sun: paris(267, 13.4), haze: 0.1, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // The same day, later: the sun rakes the front, so every bead casts its own
+    // small shadow. The plate's sky is blank; the clouds are ours.
+    case 'A47099':
+      return { sun: paris(267, 14.6), haze: 0.05, strength: 2.5, sky: 0.6, environment: 0.66 }
     case 'A47206S':
       return { sun: paris(267, 14.6), haze: 0.4, strength: 3.7, sky: 0.92, environment: 0.76 }
     case 'A45587S':
@@ -63,8 +67,9 @@ function exposure(id: string): {
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
-    case 'A45525':
     case 'A46137S':
+      return { sun: paris(june18, 7), haze: 0.9, strength: 2.7, sky: 0.9, environment: 0.7 }
+    case 'A45525':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
     // A veiled July sky over the quay. The front has no cast shadow.
     case 'A45693S':
@@ -78,7 +83,7 @@ function exposure(id: string): {
       return { sun: paris(309, 12.1), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
     // The entrance hall: sun from the south window reaches the bowl.
     case 'A47910':
-      return { sun: paris(306, 9.8), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+      return { sun: paris(313, 9.7), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
     // The front faces the morning. The plate has it in soft sun from the left,
     // the south slope of the roof lit and the north slope in blue shade.
     case 'A47222':
@@ -90,7 +95,7 @@ function exposure(id: string): {
     // The cornice shadow falls straight down the front, about as far as it
     // projects, which puts a summer sun square to the building.
     case 'A45523S':
-      return { sun: paris(165, 8.5), haze: 0.34, strength: 4.2, sky: 0.8, environment: 0.7 }
+      return { sun: paris(165, 8.5), haze: 0.34, strength: 3.6, sky: 0.8, environment: 0.7 }
     // The camera studies below take their hour from the lit faces and cast
     // shadows in each plate, and the cloud from its sky. All are estimates.
     // Belgium: the south side is lit and the west porch is in half shade.
@@ -139,6 +144,8 @@ function exposure(id: string): {
         strength: 1.7,
         sky: 0.95,
         environment: 0.8,
+        // The court lies in the morning sun and lights the walls around it.
+        ...(id === 'A45678S' && { bounce: 1.6 }),
       }
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
@@ -146,6 +153,10 @@ function exposure(id: string): {
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+    // 28 August. The wall towards the morning is lit under thin cloud, and the
+    // eave throws only a narrow shadow.
+    case 'A46149':
+      return { sun: paris(240, 9.3), haze: 0.5, strength: 3.8, sky: 0.7, environment: 0.6 }
     // 17 July under thin cloud. The jambs of the arch shade softly to the right.
     case 'A45702S':
     case 'A45706S':
@@ -312,7 +323,7 @@ function exposure(id: string): {
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-65':
-      return { sun: paris(200, 12.5), haze: 0.8, strength: 2.2, sky: 0.95, environment: 0.8 }
+      return { sun: paris(200, 12.5), haze: 0.8, strength: 2.9, sky: 0.98, environment: 0.95 }
     case 'A45626S':
       return { sun: paris(182, 9.6), haze: 0.4, strength: 3.6, sky: 0.9, environment: 0.7 }
     // Ti Breiz. An even grey day, a veiled one, a clear morning that lights the east
@@ -325,6 +336,12 @@ function exposure(id: string): {
       return { sun: paris(182, 8.8), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-60':
       return { sun: paris(180, 14.6), haze: 0.4, strength: 3.4, sky: 0.9, environment: 0.75 }
+    // The farm of Berry. In A45629 the sun stands high and rakes both fronts, late in the
+    // morning. In the plate the door front is bright and the south front dull: earlier.
+    case 'A45629':
+      return { sun: paris(182, 9.9), haze: 0.3, strength: 3.8, sky: 0.85, environment: 0.7 }
+    case 'CNAM-II-55':
+      return { sun: paris(182, 10.6), haze: 0.3, strength: 4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':

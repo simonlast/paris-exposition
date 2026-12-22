@@ -9,6 +9,7 @@ import {
   tuftLOD,
   tussockGLSL,
   tussocks,
+  turfGLSL,
   type Seedling,
 } from './bedding.ts'
 
@@ -92,10 +93,10 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
 
 // A lawn that follows its own ground. The shape is in the coordinates of the
 // surrounding group(), and gardens that name the same key share it.
-const swards = new Map<string, { shape: T.BufferGeometry; at: T.Matrix4[] }>()
-export function sward(key: string, make: () => T.BufferGeometry) {
+const swards = new Map<string, { shape: T.BufferGeometry; at: T.Matrix4[]; wild?: boolean }>()
+export function sward(key: string, make: () => T.BufferGeometry, wild = false) {
   let lot = swards.get(key)
-  if (!lot) swards.set(key, (lot = { shape: make(), at: [] }))
+  if (!lot) swards.set(key, (lot = { shape: make(), at: [], wild }))
   lot.at.push(placement())
 }
 // Tiles of blades, 57 cm square, for a lawn of any outline.
@@ -222,11 +223,15 @@ export function grassPlot(
   height: (x: number, z: number) => number,
   options: { wild?: boolean; tile?: number } = {},
 ) {
-  grassGround(key, line, height)
+  grassGround(key, line, height, options.wild)
   turfed(line, height, options)
 }
-export const grassGround = (key: string, line: Ring, height: (x: number, z: number) => number) =>
-  sward(key, () => sheet(line, height, 0.8))
+export const grassGround = (
+  key: string,
+  line: Ring,
+  height: (x: number, z: number) => number,
+  wild = false,
+) => sward(key, () => sheet(line, height, 0.8), wild)
 // Grass that the scythe has not seen for weeks: a hand high, in swells, with
 // seed heads. It hangs over the sides named in `spill`. A45691.
 export function roughGrass(
@@ -322,7 +327,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x1a2210)
+  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -483,17 +488,18 @@ export function ball(x: number, z: number, y: number, size = 1) {
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
-export function bush(x: number, z: number, radius: number, h: number, y = 0) {
+export function bush(x: number, z: number, radius: number, h: number, y = 0, fine = false) {
   const r = dice(x, z)
-  // No two neighbours are of a kind.
-  const [kind, tall, wide] = (
-    [
+  // No two neighbours are of a kind. A `fine` thicket has small leaves only.
+  const mix = fine
+    ? ([['screen', 2.4, 0.9], ['privet', 0.98, 0.56]] as const)
+    : ([
       ['privet', 0.98, 0.56],
       ['laurel', 2.35, 0.95],
       ['privet', 0.98, 0.56],
       ['olive', 3.7, 1.35],
-    ] as const
-  )[Math.floor(4 * r())]
+    ] as const)
+  const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
     kind,
@@ -802,12 +808,17 @@ export function flowerBed(
 }
 
 export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
-  const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs }
+  const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs, wild: false }
+  // Below uncut grass the turf lies in deep shade.
+  const deep = new T.Color(0.46, 0.62, 0.44)
   const material = turfMaterial(textures.turf)
-  for (const { shape, at } of [flat, ...swards.values()]) {
+  for (const { shape, at, wild } of [flat, ...swards.values()]) {
     if (!at.length) continue
     const mesh = new T.InstancedMesh(shape, material, at.length)
-    at.forEach((m, i) => mesh.setMatrixAt(i, m))
+    at.forEach((m, i) => {
+      mesh.setMatrixAt(i, m)
+      if (wild) mesh.setColorAt(i, deep)
+    })
     mesh.receiveShadow = true
     mesh.userData.customFinish = true
     mesh.name = 'Garden · turf'
@@ -820,9 +831,10 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
 }
 
 function turfMaterial(map: T.Texture) {
-  const material = new T.MeshStandardMaterial({ map, roughness: 0.95 })
+  const material = new T.MeshStandardMaterial({ roughness: 0.95 })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.tussocks = { value: tussocks() }
+    shader.uniforms.turfMap = { value: map }
     shader.vertexShader =
       'varying vec2 vTurf;\n' +
       shader.vertexShader.replace(
@@ -833,6 +845,7 @@ function turfMaterial(map: T.Texture) {
       'varying vec2 vTurf;\n' +
       tuftLOD('length(fwidth(vTurf))') +
       tussockGLSL +
+      turfGLSL +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -841,17 +854,16 @@ function turfMaterial(map: T.Texture) {
         // From above the gaps are too fine to see much sooner.
         float steep=smoothstep(.25,.8,abs(dot(normalize(vNormal),normalize(vViewPosition))));
         vec4 tuft=tussock(vTurf);
-        float strewn=shoots(vTurf,dFdx(vTurf),dFdy(vTurf));
-        // Seen between the blades: shorter shoots, dead stalks and moss.
-        vec3 scan=texture2D(map,vTurf/.62).rgb/textureLod(map,vTurf,9.).rgb;
-        float litter=dot(scan,vec3(.3,.5,.2));
-        vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),tuft.x)*grassTone(tuft,.8)*strewn*mix(1.,litter,.25);
+        vec2 mown=mownTurf(vTurf,dFdx(vTurf),dFdy(vTurf),tuft.x);
+        // Single blades run together a few metres away.
+        mown.x=mix(mown.x,1.,.6*smoothstep(2.5,7.,away));
+        // Between the standing blades the turf is a little darker.
+        vec3 thatch=mix(vec3(.112,.136,.055),vec3(.134,.162,.066),tuft.x)*grassTone(tuft,.8);
         // Where no blades stand, the same grass from afar, in the same light.
-        vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,tuft.x)*mix(1.,litter,.5*(1.-smoothstep(30.,70.,away)));
-        crown*=grassTone(tuft,1.)*mix(1.,strewn/SHOOTS,.8);
+        vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,tuft.x)*grassTone(tuft,1.);
         // It lightens with distance as the blades do.
         float turfAway=smoothstep(1.5,mix(11.,17.,steep),away);
-        diffuseColor.rgb=muted(mix(thatch,crown,turfAway));`,
+        diffuseColor.rgb=muted(dried(mix(thatch,crown,turfAway),mown.y))*mown.x;`,
         )
         .replace(
           '#include <lights_fragment_end>',
