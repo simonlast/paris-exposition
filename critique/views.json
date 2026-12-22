@@ -2235,6 +2235,33 @@
      "The striped mast carries strings of small pennants; the plate shows one long hanging flag."
     ],
     "holds": "The stepped piers, doors, screens, clock tower, umbrella and brick hall stand in the right places."
+   },
+   {
+    "release": "italy 67cd3e64",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Chariot group: mannequins with tube-like capes and blank heads, rubber horses with muzzles thrown up where the plate has an arched neck and lowered head, a large exposed spoked wheel the plate does not show",
+     "Door reliefs melt together, with sooty black outlines like a filter and no faces or fingers",
+     "The palace is plain beige blocks with drawn-on joints and a crude slab for the carved cartouche: no carving, stains or weathering",
+     "The metal screen is a clean repeated module with thick pale reveals and faceted ribs; the plate has near-black gaps between thin ribs and smaller, more varied arches",
+     "The brick hall is too pale and crisp with a broad white frieze, and stands too far right and too low",
+     "A large shadow without a visible source lies across the empty road",
+     "The lamp is too big and stands in the grass with blades through its base; the plate has it on the paving",
+     "Strings of small pennants on the mast where the plate has one long hanging flag; the flag pole before the hall is missing",
+     "The hedge is light separate leaves; the plate's is dark, dense and clipped. The rate board has dashes for writing"
+    ],
+    "holds": "Two figures and rearing horses on the palace, garlanded dark urns, compact stepped tops, dark readable reliefs and warm sun: closer in all eleven pictures."
    }
   ],
   "pictures": [

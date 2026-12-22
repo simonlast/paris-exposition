@@ -45,76 +45,6 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 2 · light 2.5 · beauty
 
 **Next:** The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
 
-## A46137S
-
-**Tourisme · Across the gate** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 45 | 43 | 49 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Right side: the photograph has a thin, feathery tree through which the stone palace, its columns, balustrade and urns show clearly. The scene has a dense, large-leaved tree that hides the palace and most of the last screen.
-2. The openwork screens: the photograph has thick, tightly packed overlapping arcs like fish scales, filling the panel evenly. The scene has thin, sparse stems with branching fronds and large gaps, so it reads as a different pattern.
-3. The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 3
-
-1. A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
-2. Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.
-3. Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.
-4. Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.
-5. Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Metal screen | fail | fail | Thick stone-like slabs for thin bright ribbons |
-| Door and its relief | fail | fail | Pale, shallow, melted relief |
-| Chariot on the palace | fail | fail | No face, paddles for wings, a wobbling wheel |
-| Feathery tree, balustrade and urns | fail | fail | Wrong kind of tree, square blocks for balusters |
-| Stepped tops and the brick hall | fail | fail | Light and dark reversed |
-| Hedge, posts, lamp and stall | fail | fail | The lamp looks like a toy |
-| Screen, a few steps away | fail |  | Arches are visibly made of straight pieces, bars end in mid-air |
-| Relief, a few steps away | fail |  | Pitted, blistered plateaus |
-
-**river f535e562, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · beauty 2
-
-1. The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.
-2. The horses of the chariot look melted.
-3. A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it.
-
-**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. The chariot on the palace is a smooth blob group: horses without manes, a driver with plank wings and no face, too large and too far right. The plate shows a figure with a raised arm, a second beside it, and rearing horses.
-2. The door reliefs are melted wax and nearly invisible from afar; the plate has them dark and deeply cut.
-3. The plaster of pylons and doors is one even cold grey. The plate is light throughout, with dark reliefs.
-4. The screen has thick pale ribbons, short bars that end in the air and joints that do not meet.
-5. Urns are plain turnings without garlands and columns have no volutes or fluting. The brick hall is too pale; the plate has warm, darker brick.
-6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
-
-**release 15, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. Release 15 made this view worse than the gate branch it came from. The front tree is taller and thinner and now covers the chariot's horses, and the street lamp is too big, too far right and stands against the umbrella board. Put both back where the branch 15113be5 had them. The new grass verge under the tree is right and should stay.
-2. The door reliefs are pale melted blobs with no faces or folds; the plate shows dark, deep carving.
-3. The chariot on the palace is a shapeless green mass with a tube for a driver and plank wings; the plate has a driver with a raised arm and a second figure beside it.
-4. The metal of the gate is slate blue in shade, and the openings are filled with grey; the plate has near-black openings behind pale rims. Close up the curves are faceted and their ends do not join.
-5. The brick hall is pale with bright white bands; the plate has warm brown brick.
-6. The balustrade has plain faceted urns, box brackets and bare columns; the plate has dark carved urns and Ionic capitals.
-7. The hedge is leaves stuck on a dark box; the plate has a dense clipped hedge with ornate posts and a swagged chain.
-8. The striped mast carries strings of small pennants; the plate shows one long hanging flag.
-
-**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
-
 ## CNAM-II-10
 
 **Porte d’honneur · From inside** · matters 5 of 5
@@ -318,6 +248,90 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 7. The long building under the dome has faded to a flat slab almost without windows. The road is a smear.
 
 **Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+
+## A46137S
+
+**Tourisme · Across the gate** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 | 43 | 49 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Right side: the photograph has a thin, feathery tree through which the stone palace, its columns, balustrade and urns show clearly. The scene has a dense, large-leaved tree that hides the palace and most of the last screen.
+2. The openwork screens: the photograph has thick, tightly packed overlapping arcs like fish scales, filling the panel evenly. The scene has thin, sparse stems with branching fronds and large gaps, so it reads as a different pattern.
+3. The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 3
+
+1. A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+2. Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.
+3. Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.
+4. Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.
+5. Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Metal screen | fail | fail | Thick stone-like slabs for thin bright ribbons |
+| Door and its relief | fail | fail | Pale, shallow, melted relief |
+| Chariot on the palace | fail | fail | No face, paddles for wings, a wobbling wheel |
+| Feathery tree, balustrade and urns | fail | fail | Wrong kind of tree, square blocks for balusters |
+| Stepped tops and the brick hall | fail | fail | Light and dark reversed |
+| Hedge, posts, lamp and stall | fail | fail | The lamp looks like a toy |
+| Screen, a few steps away | fail |  | Arches are visibly made of straight pieces, bars end in mid-air |
+| Relief, a few steps away | fail |  | Pitted, blistered plateaus |
+
+**river f535e562, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · beauty 2
+
+1. The new urns are smooth, with seams across them, and one stands before the chariot. The photograph has carved urns with handles.
+2. The horses of the chariot look melted.
+3. A dense chestnut hides the palace. The photograph has a feathery tree that shows the columns through it.
+
+**main gate 15113be5, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The chariot on the palace is a smooth blob group: horses without manes, a driver with plank wings and no face, too large and too far right. The plate shows a figure with a raised arm, a second beside it, and rearing horses.
+2. The door reliefs are melted wax and nearly invisible from afar; the plate has them dark and deeply cut.
+3. The plaster of pylons and doors is one even cold grey. The plate is light throughout, with dark reliefs.
+4. The screen has thick pale ribbons, short bars that end in the air and joints that do not meet.
+5. Urns are plain turnings without garlands and columns have no volutes or fluting. The brick hall is too pale; the plate has warm, darker brick.
+6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
+
+**release 15, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Release 15 made this view worse than the gate branch it came from. The front tree is taller and thinner and now covers the chariot's horses, and the street lamp is too big, too far right and stands against the umbrella board. Put both back where the branch 15113be5 had them. The new grass verge under the tree is right and should stay.
+2. The door reliefs are pale melted blobs with no faces or folds; the plate shows dark, deep carving.
+3. The chariot on the palace is a shapeless green mass with a tube for a driver and plank wings; the plate has a driver with a raised arm and a second figure beside it.
+4. The metal of the gate is slate blue in shade, and the openings are filled with grey; the plate has near-black openings behind pale rims. Close up the curves are faceted and their ends do not join.
+5. The brick hall is pale with bright white bands; the plate has warm brown brick.
+6. The balustrade has plain faceted urns, box brackets and bare columns; the plate has dark carved urns and Ionic capitals.
+7. The hedge is leaves stuck on a dark box; the plate has a dense clipped hedge with ornate posts and a swagged chain.
+8. The striped mast carries strings of small pennants; the plate shows one long hanging flag.
+
+**italy 67cd3e64, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. Chariot group: mannequins with tube-like capes and blank heads, rubber horses with muzzles thrown up where the plate has an arched neck and lowered head, a large exposed spoked wheel the plate does not show
+2. Door reliefs melt together, with sooty black outlines like a filter and no faces or fingers
+3. The palace is plain beige blocks with drawn-on joints and a crude slab for the carved cartouche: no carving, stains or weathering
+4. The metal screen is a clean repeated module with thick pale reveals and faceted ribs; the plate has near-black gaps between thin ribs and smaller, more varied arches
+5. The brick hall is too pale and crisp with a broad white frieze, and stands too far right and too low
+6. A large shadow without a visible source lies across the empty road
+7. The lamp is too big and stands in the grass with blades through its base; the plate has it on the paving
+8. Strings of small pennants on the mast where the plate has one long hanging flag; the flag pole before the hall is missing
+9. The hedge is light separate leaves; the plate's is dark, dense and clipped. The rate board has dashes for writing
+
+**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 
 ## A45525
 
