@@ -34,6 +34,16 @@
    "mural-collectionneur-west"
   ]
  },
+ "A45593S": {
+  "supports": [
+   "garden-lambert"
+  ],
+  "shows": "The eastern garden from the south, with the bronze mother and child in front.",
+  "files": [
+   "sculpture/lambert-mother-normal.webp",
+   "sculpture/lambert-mother-shade.webp"
+  ]
+ },
  "A46154": {
   "supports": [
    "8",
@@ -360,4 +370,3 @@
   ]
  }
 }
-
