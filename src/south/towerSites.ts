@@ -141,15 +141,20 @@ for (const [end, north] of [
 // Piers of the avenue entrance, from its middle. The two of a pair stand at the
 // corners of one block: A46215S and A47981S.
 export const gate = { inner: 4.85, outer: 8.05 }
-const flank = (gate.inner + gate.outer) / 2
+// The gallery's walk passes through both blocks, between a back and a front wall.
+const sides = (east: 1 | -1): Solid[] =>
+  [-1, 1].flatMap((s) => [
+    { x: east * 9.2, z: (s * (gate.inner + gate.outer)) / 2, w: 1.6, d: 4.1 },
+    { x: east * 12.75, z: (s * (gate.inner + gate.outer)) / 2, w: 1.3, d: 4.1 },
+  ])
 export const solids: Record<string, Solid[]> = {
   '6W': [
     { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...[-1, 1].map((s) => ({ x: 10.85, z: s * flank, w: 4.9, d: 4.1 })),
+    ...sides(1),
   ],
   '6E': [
     { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...[-1, 1].map((s) => ({ x: -10.95, z: s * flank, w: 5.1, d: 4.1 })),
+    ...sides(-1),
   ],
 }
 // The plan's southern plots keep their map rectangles. The northern one

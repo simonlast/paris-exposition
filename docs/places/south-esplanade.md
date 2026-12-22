@@ -46,6 +46,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - The first eastern court ends in a plain gable with a door between two niches (`plainEnd` in `longGallery.ts`). The eave balls are white on both sides.
 - The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S. To measure there, redraw the plates square on or from above; in A47983 take the lawn 17 cm higher than it is built.
 - The southern western court is that of Joseph Bernard's dancers (`bernardCourt.ts`, places in `bernard` in `towerSites.ts`). A46160 gives its front and porch, the air photograph the four hedges. The dancers and two small pictures come from `tools/bernard_court.py`. Its porch edge has round tiles and no roses.
+- The gallery's walk passes through framed doorways beside each wine tower's porch (A46163S). They are the wings in `wineTower.ts`.
 - The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
 - After adding or moving a building run `tools/bounce.mjs`, `tools/bounce.py`, `npm run shelter` and `tools/groundZones.mjs`.
 - Large Albert-Kahn scans sit behind the `data-url` on the museum's document page.
