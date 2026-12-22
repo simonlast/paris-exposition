@@ -14,6 +14,13 @@ Pale pelargoniums break over both troughs of Primavera and creeper wraps the cor
 columns. Tubs heap up and spill as in A47096S. Grass leans over the curbs. Crowns
 have lobes, gaps and a skirt that hangs lower on one side, as in A45403 and A45526.
 
+![A45403 and A45526 beside the scene](planting/cours.jpg)
+
+Two rows of 29 chestnuts now line the Cours-la-Reine ([coursTrees.ts](../../src/coursTrees.ts)).
+Two trunks are measured in A45403. The rest are extrapolated. The avenue row is
+clipped into a wall in A45526, which the scene does not show yet. The renders include
+the pavilions of a separate branch.
+
 ## How it works
 
 - [grow.mjs](../../tools/plants/grow.mjs) grows two horse chestnuts and an elm offline. [treeMesh.ts](../../src/treeMesh.ts) turns them into bark, separate leaves, twigs and boughs.

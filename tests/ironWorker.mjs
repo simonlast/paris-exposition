@@ -77,9 +77,11 @@ async function checkBuild(site) {
     if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
   })
   const workers = [],
+    builders = [],
     transcoders = []
   page.on('worker', (w) => {
     if (w.url().startsWith('blob:')) transcoders.push(w)
+    else if (w.url().includes('build.worker-')) builders.push(w.url())
     else workers.push(w.url())
   })
   async function start() {
@@ -105,10 +107,24 @@ async function checkBuild(site) {
   assert.equal(workers.length, 2)
   assert.ok(workers[0].startsWith(site + 'assets/cast.worker-'), workers[0])
   assert.equal(workers[0], workers[1])
+  assert.ok(builders.length >= 4, 'The workshop did not open')
   assert.ok(cold > 0)
   assert.equal(warm, 0)
   console.log('Cold and warm worker transfers at simulated ten-minute cache lifetime', cold, warm)
   await page.close()
+  // The walk must survive without the pavilion workers, only more slowly.
+  const alone = await browser.newPage(options)
+  alone.setDefaultTimeout(90000)
+  let refused = 0
+  await alone.route('**/build.worker-*.js', (r) => {
+    refused++
+    return r.abort()
+  })
+  await alone.goto(site)
+  await alone.waitForFunction(() => document.querySelector('#load')?.hidden)
+  assert.ok(refused > 0)
+  console.log('Started without the pavilion workers')
+  await alone.close()
   const failure = await browser.newPage(options)
   let intercepted = false
   await failure.route('**/cast.worker-*.js', (r) => {

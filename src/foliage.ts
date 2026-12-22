@@ -1,5 +1,7 @@
+import { Pictures } from './renderer/pictures.ts'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
+import { file } from './files.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
@@ -16,7 +18,7 @@ async function loadBark(renderer: T.WebGLRenderer) {
   try {
     const [init, scan] = await Promise.allSettled([
       loader.init(),
-      loader.loadAsync('./bridge/bark.ktx2'),
+      loader.loadAsync(file('./bridge/bark.ktx2')),
     ])
     if (init.status === 'rejected') throw init.reason
     if (scan.status === 'rejected') throw scan.reason
@@ -29,10 +31,10 @@ async function loadBark(renderer: T.WebGLRenderer) {
 }
 
 export async function foliageTexture(renderer: T.WebGLRenderer) {
-  const loader = new T.TextureLoader()
+  const loader = new Pictures()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
   const [atlas, bark, slopes, plants, trees] = await Promise.all([
-    loader.loadAsync('./bridge/foliage.png?v=3'),
+    loader.loadAsync('./bridge/foliage.png'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
     plantTextures(),
