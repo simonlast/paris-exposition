@@ -196,7 +196,7 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 | Urns, a few steps away | fail |  | Black core in the conifer |
 | Flower bed, a few steps away | fail |  | No bed at all |
 
-**Next:** The bed at the left should be deep red, orange and white between dark hedges, with at least eight chairs.
+**Next:** The bed at the left should be deep red, orange and white between dark hedges.
 
 ## A47981S
 
@@ -1199,7 +1199,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 | 06 roof and its edge | fail | fail | Separate white pegs for a fringe |
 | 07 hedges and channels | fail | fail | Hedge block hides the basin rim |
 
-**Next:** The water is flat grey. The photograph mirrors the pillar in it.
+**Next:** The edge of the roof is a row of pegs, instead of a fine, uneven fringe.
 
 ## A47092S
 
@@ -1302,7 +1302,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 | 06 fountain pillar | fail | fail | Carved capital missing |
 | 07 hedge and paving | fail | fail | Steps and basins missing |
 
-**Next:** The near fountain is a plain post. The photograph shows a carved dark capital and interlaced carving on the rim.
+**Next:** The bronzes in the niches stand in other poses. The middle one should be hunched, with its hands to its chest.
 
 ## A46205
 
@@ -1916,7 +1916,7 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 6. The broad sandy path between the two beds is only a thin slab, and the sign stands too far left
 7. The lawn is strokes on a flat green sheet, the kerb a smooth strip with dark slots in its face, and the road is blank and smeared
 
-**Next:** The dormers are still blue boxes with crude openings, and the ridges thick white tubes.
+**Next:** The ridges of the roof are thick white tubes.
 
 ## A47963
 
@@ -3099,7 +3099,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 2. Planting: the photograph has a dense, narrow clipped cone tree, an uneven hedge with stems showing, and a dark low bed at the right edge. The scene has a thin, ragged tree, a box-like hedge, flat green grass, and a long bed of bright red flowers reaching across in front of the right wall.
 3. Walls and light: in the photograph the left wall is in bright sun, so its lettering almost vanishes, while the right wall is shaded with a rough, darker base. The scene lights both walls nearly alike, with equally dark brown lettering and little change at the base. *Does not count: which wall is in sun.*
 
-**Next:** The dome needs many close raised seams, a wavy joint, patchy metal and its lumpy ornament.
+**Next:** The metal of the dome is too even.
 
 ## CNAM-II-40
 

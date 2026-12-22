@@ -1,7 +1,7 @@
 ---
-seen: 2026-12-22T22:32Z
+seen: 2026-12-22T22:44Z
 expect: 7
-why: Raised seams on the dome and an uneven hedge would nearly close the gap.
+why: Uneven metal on the dome and an uneven hedge would nearly close the gap.
 ---
 
 # The museum of contemporary art
@@ -20,7 +20,7 @@ The outline follows the plate of the official report. The pavilion also closes t
 
 ## What still differs
 
-- The dome needs many close raised seams, a wavy joint, patchy metal and its lumpy ornament.
+- The metal of the dome is too even.
 - The hedge should be uneven, with stems showing, and the bed at the right dark and low.
 - In the photograph the left wall is in such bright sun that its letters almost vanish.
 

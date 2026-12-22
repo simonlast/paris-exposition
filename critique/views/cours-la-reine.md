@@ -223,7 +223,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 5. Stone is over-even with ruler-sharp blocks, the forecourt burnt out white, windows black without reflections
 6. The right tree hides more of the tower than in the photograph
 
-**Next:** The tall, dark mass of trees at the left is one small tree, so a dome and a glazed wing show.
+**Next:** The side frieze is a few smooth figures. The photograph has one crowded, interlocked relief with a wreath.
 
 ## CNAM-II-23
 

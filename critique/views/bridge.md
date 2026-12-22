@@ -589,4 +589,4 @@ layout 1.5 · shape 2 · art 3 · materials 3 · light 2 · beauty 1.5
 2. Shop frame: the photograph has rounded green posts on each side, set in a broad raised plaster surround. The scene has thin black and pale strips, a brown bar across the top, no green posts and only a flat wall.
 3. Relief above the door: the photograph has a crisp, crowded carving in the same warm tone as the wall. The scene's relief is cold grey against a beige wall, with softer, rubbery edges and dark outlines, and some small parts are lost.
 
-**Next:** The pavement should be pale, with streaks and a low stone step across the whole width.
+**Next:** The outer left light lies under glare here, so its painting is less sure.
