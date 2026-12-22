@@ -5,7 +5,7 @@ import { closeCity, reflectedCity } from '../src/kit.ts'
 import { lampShadow } from '../src/bridgeLights.ts'
 import { treeLight } from '../src/treeLight.ts'
 import { woodGeometry } from '../src/treeMesh.ts'
-import { crownGeometry, crownLevels, crownShare, distantCrown, habitOf, leafShape, speciesOf, speciesShare } from '../src/treeCrown.ts'
+import { crownGeometry, crownLevels, crownShare, distantCrown, habitOf, leafShape, speciesOf } from '../src/treeCrown.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -65,15 +65,16 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
     const species = speciesOf(form)
     let from = 0
     for (const { to, blade } of crownLevels) {
-      const triangles = (tree.count * speciesShare(species, from) * leafShape(blade, species).index.length) / 3
+      const triangles = (tree.count * crownShare(from) * leafShape(blade, species).index.length) / 3
       // Arm's reach, where leaflets are folded, then the walk, the middle
       // distance and the city.
-      const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7800 : 3200
-      // A leaf far off has three slim leaflets, half again the two triangles
-      // of a plain blade, which looked like a flat plate against the sky.
+      const limit = blade === 'folded' ? 700000 : blade === 'round' ? 350000 : from < 3 ? 182000 : from < 12 ? 126000 : from < 20 ? 48000 : from < 32 ? 37000 : from < 50 ? 25000 : from < 85 ? 14000 : from < 150 ? 10500 : from < 210 ? 6200 : 3700
+      // A leaf far off is two slivers. Many small leaves cost more than a few
+      // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
-      // A leaflet of a chestnut takes two triangles, or its end looks cut off.
-      assert.ok(triangles <= limit * (species ? 3 : blade === 'plate' ? 1 : blade === 'chip' ? 1.5 : 2), form + ' at ' + from + ' m ' + triangles)
+      // A leaflet of a chestnut takes two triangles near by, or its end looks
+      // cut off, and the leaf has a stalk.
+      assert.ok(triangles <= limit * (species ? 3 : blade === 'pair' ? 1 : blade === 'chip' || blade === 'hand' ? 1.5 : 2), form + ' at ' + from + ' m ' + triangles)
       from = to
     }
     const p = new T.Vector3()
@@ -87,7 +88,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
   }
   for (const [least, coarse, limit] of [
     [0.0125, false, 30000],
-    [0.024, false, 12000],
+    [0.024, false, 13000],
     [0.055, true, 1500],
   ])
     for (const tree of grown) {
@@ -127,9 +128,11 @@ test('Every tree is drawn once at any distance, and its share of leaves never ju
   advance(0, new T.Vector3(2, 3.4, 0), everything)
   assert.match(levels()[0].name, /folded/)
   advance(0, new T.Vector3(2, 1.62, 0), everything)
+  assert.match(levels()[0].name, /round/)
+  advance(0, new T.Vector3(8, 1.62, 0), everything)
   assert.match(levels()[0].name, /star/)
   advance(0, new T.Vector3(200, 1.62, 0), everything)
-  assert.match(levels()[0].name, /chip/)
+  assert.match(levels()[0].name, /pair/)
 })
 
 test('Every tree bends its own way, except those fitted to a photograph or a wall', () => {
@@ -198,7 +201,7 @@ test('Ground tiles cover every affected footprint, including dense crossings ove
 
 test('Every shape of a leaf turns its upper face to the sky', () => {
   for (const species of [0, 1, 2, 3])
-    for (const blade of ['folded', 'star', 'fan', 'chip', 'plate']) {
+    for (const blade of ['folded', 'round', 'star', 'fan', 'hand', 'chip', 'pair', 'plate']) {
       const { position: p, index } = leafShape(blade, species)
       const blades = index.length - (blade === 'folded' ? 3 : 0)
       for (let i = 0; i < blades; i += 3) {
@@ -215,16 +218,17 @@ test('A leaf keeps its place on the twig in every shape', () => {
       const { position: p, index } = leafShape(blade, species)
       let area = 0
       const at = [0, 0]
-      for (let i = 0; i < index.length - (blade === 'folded' ? 3 : 0); i += 3) {
+      for (let i = 0; i < index.length - (blade === 'folded' || (!species && /round|star/.test(blade)) ? 3 : 0); i += 3) {
         const [a, b, c] = index.slice(i, i + 3).map((k) => 3 * k)
-        const share = Math.abs((p[b] - p[a]) * (p[c + 1] - p[a + 1]) - (p[b + 1] - p[a + 1]) * (p[c] - p[a]))
+        const [d, e] = [b, c].map((k) => [0, 1, 2].map((j) => p[k + j] - p[a + j]))
+        const share = Math.hypot(d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0])
         area += share
         for (const k of [0, 1]) at[k] += (share * (p[a + k] + p[b + k] + p[c + k])) / 3
       }
       return at.map((v) => v / area)
     }
     const near = middle('folded')
-    for (const blade of ['star', 'fan', 'chip', 'plate'])
+    for (const blade of ['round', 'star', 'fan', 'hand', 'chip', 'pair', 'plate'])
       middle(blade).forEach((v, k) => assert.ok(Math.abs(v - near[k]) < 0.02, species + ' ' + blade + ' ' + v + ' for ' + near[k]))
   }
 })

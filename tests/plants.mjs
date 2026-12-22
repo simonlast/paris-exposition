@@ -24,7 +24,7 @@ export function plot(trees) {
 // Every leaf of a form as two triangles. The scene reads them from a texture.
 const crowns = []
 const crown = (form) => (crowns[form] ??= crownGeometry(grown[form], grown[form].count, leafShape('chip', speciesOf(form))))
-export const leafy = (mesh) => /^Trees \d · (folded|star|fan|chip|plate)$/.test(mesh.name)
+export const leafy = (mesh) => /^Trees \d · (folded|round|star|fan|hand|chip|pair|plate)$/.test(mesh.name)
 
 // World triangles of every drawn instance. A crown yields all its leaves.
 export function* drawn(scene, filter = () => true) {

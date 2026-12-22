@@ -390,9 +390,12 @@ export function grow(form) {
   live.forEach((n, i) => {
     if (i < 10 || form.habit) return
     const last = 20 - n.born
-    // A rosette closes every shoot, in pairs at right angles, and the
-    // joints of the last two summers still carry a leaf or two.
-    const count = form.airy || form.loose ? (n.tip ? 7 : last < 9 && n.r < 0.02 ? 4 : 0) : n.tip ? 12 + Math.floor(rnd() * 4) : last < 7 && n.r < 0.02 ? 3 : 0
+    // A chestnut shoot ends in a rosette of four or five pairs at right
+    // angles. The lowest pair has the longest stalks and the largest leaves, so
+    // each tier reaches out from under the one above it like a parasol. The
+    // joints of the last summers still carry a leaf or two.
+    const chestnut = !form.airy && !form.loose
+    const count = chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? 7 : last < 9 && n.r < 0.02 ? 4 : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -404,8 +407,9 @@ export function grow(form) {
       // Stalks turn until the blade finds the sky, so the leaves of a shoot
       // settle in one loose layer.
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
-      const stalk = 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const span = (form.airy ? 0.14 : form.loose ? 0.17 : n.tip ? 0.215 : 0.185) + 0.095 * rnd()
+      const tier = Math.floor(j / 2) / Math.max(3, count / 2 - 1)
+      const stalk = chestnut ? (n.tip ? 0.05 + 0.23 * tier : 0.14) + 0.06 * rnd() : 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
+      const span = chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.14 : 0.17) + 0.095 * rnd()
       const p = add(add(n.at, axis, -0.035 * Math.floor(j / 2)), out, stalk)
       const blade = unit([out[0], out[1] - 0.18 - 0.4 * rnd(), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
@@ -430,7 +434,7 @@ export function grow(form) {
     density.fill(0)
     total = 0
     for (const l of leaves) {
-      l.area = (form.airy || form.habit ? 0.16 : 0.33) * l.span ** 2
+      l.area = (form.airy || form.habit ? 0.16 : form.loose ? 0.33 : 0.44) * l.span ** 2
       total += l.area
       const k = slot(...l.p)
       if (k >= 0) density[k] += l.area / cell ** 3
