@@ -19,3 +19,6 @@ Each has its measures written in. They show the method; they are not general too
 10. `cast.py` thins, unwraps and writes the files. `far.py` makes the distant copy from a coarse solid.
 11. `heavy.py`, `flutes.py`: corrections after the critic, made on the finished shape. `toes.py`: tiptoe feet that follow a round base.
 12. `face.py`: a weak face read as a height above a plane, evened left to right, then given lids and lips.
+13. `bareback.py`: a back for a figure seen only from the front, after `solid.py` one folder up has closed the shape. Put a floor
+    plate under the raw shape first. Two plates of the same view can also be aligned and averaged (`cv2.findTransformECC`), which
+    halves the grain and invents nothing.

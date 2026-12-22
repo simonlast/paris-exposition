@@ -173,6 +173,16 @@ export const sites: Site[] = [
     facing: 90,
     reach: 45,
   },
+  {
+    // Henryk Kuna's marble « Rytm », on the octagonal block in cours/poland.ts.
+    name: 'Pologne · Rytm',
+    cast: 'kuna-rytm',
+    stuff: 'white',
+    x: 215.773,
+    y: 0.9,
+    z: -122.283,
+    facing: 91.2,
+  },
   ...gatePanels(),
   ...hallCasts(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
