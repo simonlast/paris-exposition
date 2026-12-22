@@ -3665,6 +3665,30 @@
      "Deck mesh screens became thin rails, the white dog at the stairhead is missing, far too few chairs"
     ],
     "holds": "Without walking views. Won against 9bb5d5d3 on both counts: the carousel, green pavilion, tower and sign now close the view."
+   },
+   {
+    "release": "58dabd0e",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The bridge behind the restaurants is smooth and even; the photograph shows a carved ornament on its pier, and the large tree behind the restaurants is missing.",
+     "The quay wall beside the steps is plain cream. In the photograph it is a dark wall of coursed blocks.",
+     "The painted side of the blue barge is a blurred smear, with a brown plank band below it that the photograph does not show.",
+     "The decks are blank cream with too few chairs, and the mesh panels of the rails are missing.",
+     "The foliage is a harsh, even green; the hedge is a row of identical bright tufts.",
+     "The Lévy house has glaring cream slits in the side windows and a brace that ends in mid-air."
+    ],
+    "holds": "holds"
    }
   ],
   "pictures": [

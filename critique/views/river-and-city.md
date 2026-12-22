@@ -348,6 +348,17 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beau
 7. Steps burn out; box balls are all the same with oversized leaves
 8. Deck mesh screens became thin rails, the white dog at the stairhead is missing, far too few chairs
 
+**58dabd0e, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The bridge behind the restaurants is smooth and even; the photograph shows a carved ornament on its pier, and the large tree behind the restaurants is missing.
+2. The quay wall beside the steps is plain cream. In the photograph it is a dark wall of coursed blocks.
+3. The painted side of the blue barge is a blurred smear, with a brown plank band below it that the photograph does not show.
+4. The decks are blank cream with too few chairs, and the mesh panels of the rails are missing.
+5. The foliage is a harsh, even green; the hedge is a row of identical bright tufts.
+6. The Lévy house has glaring cream slits in the side windows and a brace that ends in mid-air.
+
 **Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
 
 ## 751
