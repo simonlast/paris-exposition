@@ -6,7 +6,7 @@
 
 ## A-145_0002
 
-**The whole site · Straight down** · matters 5 of 5
+**Esplanade · From straight above** · matters 5 of 5
 
 | Photograph | release 9 |
 |---|---|
@@ -38,6 +38,28 @@ layout 2.5 · planting 3
 2. The camera is misplaced: it seems to stand too far out over the river. The quay should fill the lower right half, but in the scene it is a thin strip at the right edge, and the bridge shows its full span to the right bank.
 3. At right the photograph has large dark tree trunks with bare branches, a lamp post, rubble and a stone wall, with scaffolding and a stone pier behind. The scene has a clean wall with a glazed building above it, and no trunks, pier or scaffolding. *Does not count: the bare trees, rubble and scaffolding. The pier behind still counts.*
 
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 2.5 · art 2 · materials 2.5 · planting 3.5 · light 2 · beauty 2.5
+
+1. The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
+2. The great forked tree at the right, leaning over the track, with a row of trees above the wall. The scene has empty sky and a scrap of leaves.
+3. The retaining wall: worn courses of large blocks with open joints. The scene has streaked, tile-like cladding under two pavilions.
+4. A coursed stone pier projects into the river before the bridge. The scene has none, and a row of black blocks that the photograph does not show.
+5. The river has marbled swirls near the camera and stair-stepped speckle near the bridge. The photograph has fine broken ripples and long reflections.
+6. The Eiffel Tower is a flat beige cut-out with coarse holes and no lit or shaded side.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bridge and its columns | fail | fail | The Eiffel Tower is a flat, evenly coloured cut-out. |
+| Tram | fail | fail | Open river where the tracks and the stone pier should be. |
+| Tracks and gravel | fail | fail | None of the track, sleepers, kerb or railing is there. |
+| Water and the tug | fail | fail | A large blank quay wall that changes material at a straight line. |
+| Tree and rubble wall | fail | fail | The great tree is missing, and the wall is streaked like stretched cladding. |
+| Railing and kerb | fail | fail | No railing and no kerb, only water with oily swirls. |
+
+**Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
+
 ## A45418
 
 **La Tamise and La Corne d’Or** · matters 3 of 5
@@ -52,6 +74,28 @@ layout 2.5 · planting 3
 1. Left and centre, on the water: the photograph is filled by a large white houseboat with a ribbed dome, plus a smaller boat behind. The scene has only empty water and bare quay.
 2. The building under the two towers: the photograph shows a white block with a striped awning, a long flower-edged balcony and a solid base down to the quay. The scene shows a grey hall with arched windows on a timber trestle against a bare stone wall.
 3. The restaurant on the right: the photograph has a draped, painted awning with a scalloped edge, open bays with planted balconies, wavy lines on the wall and parasols under the arch. The scene has a stiff ribbed roof, a dark window grid, blank walls and an empty arch; it is also backlit and dull where the photograph is in bright sun.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
+2. The tent roof: painted striped cloth with scrolling ornament on the corner panels and a scalloped valance in blue, white and yellow waves. The scene has a stiff beige slab with battens.
+3. The white restaurant: a striped awning over an open terrace, a red flower band, a stepped upper storey and white walls down to the quay. The scene has a grey box with arched windows on a high stone embankment, with a timber scaffold below.
+4. The restaurant front under the tent: wavy dark lines on the wall, blue boxes full of plants, a scalloped ochre trim and open white windows. The scene has a blank grey wall, a brown grid and two lidded boxes.
+5. The arch: a vault painted with framed medallions, coloured parasols, a blue band under a dense railing, and yellow panels with wave crests. The scene has an empty beige arch and a few thick posts.
+6. The quay is one continuous pale wall past the arch. The scene steps back at a corner and changes to another, brown and grey stone.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Minarets and white restaurant | fail | fail | No awning or open terrace, and pyramid caps where the plate has bell-shaped domes. |
+| Striped tent roof | fail | fail | A rigid slab with battens and no painted ornament. |
+| Stair and round arch | fail | fail | The vault is bare and the terrace is empty. |
+| Houseboat | fail | fail | The boat is missing. |
+| Terrace, windows and flower boxes | fail | fail | Closed boxes without plants, and an opaque grid for windows. |
+| Quay wall and water | fail | fail | The quay steps back at a square corner that is not in the photograph. |
+
+**Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
 
 ## A73765X
 

@@ -134,6 +134,13 @@ export function setts(x: number, z: number) {
   return Math.min(box(x, z, -15, 15, 501, 511), box(x, z, -26, 36, -166, -116))
 }
 
+// The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
+// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+export const quaySettsGLSL = `
+float quaySetts(vec2 p){
+  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+}`
+
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up
 // to the steps, the fences and the ironwork of the gate (A46151S, A45525,

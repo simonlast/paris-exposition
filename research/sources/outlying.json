@@ -1,4 +1,22 @@
 {
+ "A45692S": {
+  "supports": [
+   "gate-orsay"
+  ],
+  "shows": "The same view a moment apart.",
+  "files": [
+   "paintings/voguet.webp"
+  ]
+ },
+ "A45693S": {
+  "supports": [
+   "gate-orsay"
+  ],
+  "shows": "The gate from the town side, with the whole canvas.",
+  "files": [
+   "paintings/voguet.webp"
+  ]
+ },
  "A46138S": {
   "supports": [
    "H"

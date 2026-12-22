@@ -32,7 +32,9 @@ import printsURL from './simultane.webp?url'
 import { weilSetback } from './weilPlan.ts'
 import weilURL from './weil.bin?url'
 import weilPrintsURL from './weil.webp?url'
-import { loadStock, weilFinishes } from './shopStock.ts'
+import enamelURL from './enamel.bin?url'
+import enamelPrintsURL from './enamel.webp?url'
+import { enamelFinishes, loadStock, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -41,6 +43,7 @@ import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
+import { cathedralGlass } from './south/cathedralGlass.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
@@ -91,8 +94,7 @@ function pavementReturn(source: T.MeshStandardMaterial) {
 export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
-  display?: ReturnType<typeof loadStock>,
-  furs?: ReturnType<typeof loadStock>,
+  displays: Partial<Record<'simultane' | 'weil' | 'emailles', ReturnType<typeof loadStock>>> = {},
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true) {
@@ -147,8 +149,10 @@ export async function streetMaterials(
     facade,
     galleryStone,
     brickwork,
+    liftwork,
     simultane,
     weil,
+    emailles,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -180,8 +184,10 @@ export async function streetMaterials(
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
-    display ?? loadStock(loader, stockURL, printsURL),
-    furs ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
+    loader.loadAsync('./south/lifts.webp'),
+    displays.simultane ?? loadStock(loader, stockURL, printsURL),
+    displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
+    displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -397,6 +403,14 @@ export async function streetMaterials(
     bumpMap: brickwork,
     bumpScale: 0.6,
   })
+  liftwork.colorSpace = T.SRGBColorSpace
+  liftwork.anisotropy = 8
+  const lifts = new T.MeshStandardMaterial({
+    map: liftwork,
+    roughness: 0.84,
+    bumpMap: liftwork,
+    bumpScale: 0.6,
+  })
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,
@@ -534,6 +548,13 @@ export async function streetMaterials(
     }),
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
     // The river window faces the bridge railing, 6.3 m away.
+    // The pane of Fers émaillés looks east over the river.
+    emailles: showcase(14.1, -24.7, {
+      exposure: 0.66,
+      folded: smudge,
+      fade: true,
+      facing: 20.3,
+    }),
     simultane: showcase(-14.2, simultaneZ, {
       exposure: 1.2,
       folded: smudge,
@@ -554,6 +575,7 @@ export async function streetMaterials(
     linaStock,
     simultane,
     weil,
+    emailles,
     linaSky,
     fanSky,
     deckSky,
@@ -567,6 +589,8 @@ export async function streetMaterials(
     marble,
     gallery,
     brick,
+    lifts,
+    amber: cathedralGlass(),
     valance,
     enamel,
     inlay,
@@ -716,7 +740,7 @@ export function showcase(
     passage?: { height: number; opposite?: number }
     /** Texels along each cube face. */
     size?: number
-    /** World x of the surface reflected by a pane that looks west. */
+    /** World x of the surface that the pane reflects. */
     facing?: number
     exposure: number
     blur?: number
@@ -738,7 +762,9 @@ export function showcase(
       : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
     : westPane
       ? '(8.5-p.x)/max(.001,r.x)'
-      : `(p.x+${(-(facing ?? -8.5)).toFixed(2)})/max(.001,-r.x)`
+      : facing !== undefined && facing > x
+        ? `(${facing.toFixed(2)}-p.x)/max(.001,r.x)`
+        : `(p.x+${(-(facing ?? -8.5)).toFixed(2)})/max(.001,-r.x)`
   const camera = new T.CubeCamera(0.1, curved ? 2500 : westPane ? 77 : 220, target)
   camera.position.set(x, passage ? deck(x, z) + passage.height : curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(reflectedGround)
