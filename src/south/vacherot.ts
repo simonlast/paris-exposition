@@ -29,7 +29,7 @@ import {
   type V3,
 } from '../southKit.ts'
 
-const timber = 0x68503f,
+const timber = 0x6b3c2d,
   granite = 0xb9b2a2,
   concrete = 0xd5cfbf
 
@@ -1265,6 +1265,21 @@ function planted(n: number) {
   else
     for (const [x, z] of [[2.95, 4.35], [3.35, 4.75], [2.7, 4.8], [4.35, 2.95], [4.75, 3.35], [4.8, 2.7]])
       heap('caneRose', x, z, 0.62, 0.56, { y: turf(x, z) - 0.01, tall: 0.6, size: 1.15, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
+  // A46722S has low roses with labels here in June. By late summer, in A45514,
+  // they had gone out of flower between the pale bushes.
+  if (avenue)
+    for (const [x, z] of [[2.35, 4.0], [2.62, 4.75], [4.0, 2.35], [4.75, 2.62]])
+      heap('caneRose', x, z, 0.5, 0.46, { y: turf(x, z) - 0.01, tall: 0.5, size: 1, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
+  // A bank of big leaves closes the border against the hedge. A46722S.
+  const leafy = [
+    ...run(2.7, 7.7, 0.34, 7.72, 0.2, 1.5, 1.45),
+    ...run(2.9, 7.4, 0.36, 7.4, 0.2, 1.25, 1.15),
+  ]
+  beds('broadleaf', leafy)
+  beds(
+    'broadleaf',
+    leafy.map(([x, z, size, tall]) => [z, x, size, tall]),
+  )
   grow(
     'spruce',
     [
@@ -1313,6 +1328,26 @@ function pergola() {
         tilt: new T.Vector3(1.6 * Math.sign(u), 1, 1.2 * Math.sin(7 * v)).normalize(),
         colour: 0xe9d9c4,
       })),
+    )
+    // Yellow climbers hang in clusters over the sides and ends. A45578S, A45549S.
+    const gold = [0xf2c638, 0xeeb02e, 0xf4d664, 0xe99a2c]
+    grow(
+      'spray',
+      Array.from({ length: 30 }, (_, i) => {
+        const v = -2 + (4.1 * ((i * 0.618) % 1)),
+          u = i % 2 ? 0.72 : -0.72
+        const bunch = Math.sin(3.4 * v + (i % 2 ? 0 : 2)) > -0.25
+        return {
+          x: u + 0.08 * Math.sin(i * 5.3),
+          y: 3.32 - 0.28 * ((i * 0.37) % 1),
+          z: v,
+          size: bunch ? 0.6 : 0.36,
+          height: bunch ? 0.55 : 0.35,
+          turn: 2.4 * i,
+          tilt: new T.Vector3(Math.sign(u), -0.5 + 0.9 * Math.sin(i * 3.1), 0.5 * Math.sin(i * 1.7)).normalize(),
+          colour: gold[i % 4],
+        }
+      }),
     )
   })
 }
@@ -1411,7 +1446,9 @@ function corner() {
     // Yellow and orange heads heaped in the bowl, with leaves over its lip.
     heap('marigold', 0, 0.18, 0.95, 0.34, { y: 1.55, tall: 0.75, size: 0.8, step: 0.13, power: 3, lean: 0.8, colours: [0xe8c24a, 0xd98a3a, 0xefd88a] })
     heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.6, step: 0.16, power: 8, lean: 1.2 })
-    // Young thujas on both sides and a drooping one behind.
+    // Young thujas on both sides and a drooping one behind. Those of the two
+    // corners by the avenue stand further back, see `cedars`.
+    if (placement().elements[12] > court.x) return
     const grown = (u: number, v: number, r: number, h: number) =>
       grow('spruce', [
         {
@@ -1430,7 +1467,24 @@ function corner() {
 }
 export function vacherot() {
   group(court.x, 0, court.z, 0, garden)
+  cedars()
   avenueBeds()
+}
+// Weeping cedars behind the two fountains by the avenue, taller than the
+// pergola. Each was found where the sight lines of A47222, A45549S and A45578S cross.
+function cedars() {
+  const at = [
+    [-18, 344.8, 3.1],
+    [-19, 344.3, 3.7],
+    [-20, 344.7, 3.1],
+    [-17, 328.3, 3.55],
+    [-18, 327.75, 3.55],
+    [-19, 326.95, 3.15],
+  ]
+  grow(
+    'spruce',
+    at.map(([x, z, h]) => ({ x, y: -0.03, z, size: h / 7.4, height: h / 6, turn: 5 * x + z })),
+  )
 }
 function garden() {
   const { floor, half } = court
@@ -1593,7 +1647,7 @@ function avenueBeds() {
           y: 0,
           z: from + 0.07 + 0.25 * i,
           size: 1,
-          height: 1 + 0.035 * r(5.7),
+          height: 0.92 + 0.035 * r(5.7),
           // Along the avenue, either way round.
           turn: Math.PI / 2 + (r(7.9) > 0 ? Math.PI : 0) + 0.12 * r(9.3),
         }
@@ -1605,7 +1659,7 @@ function avenueBeds() {
       middle + (middle < court.z ? 0.45 : 0),
       0.4,
       long + (middle < court.z ? 0.7 : -0.2),
-      1.02,
+      0.94,
     )
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
@@ -1614,7 +1668,8 @@ function avenueBeds() {
     for (const end of [from + 0.07, to - 0.07]) boxEdge([-11.33, end], [-14.85, end])
     verge(-10.58, middle, 0.76, long + 1.7, 0.19)
     verge(-13.1, from - 0.45, 4.3, 0.8)
-    paleBed([-14.95, -11.4], [from + 0.3, to - 0.3])
+    // The bed before Mulhouse is far redder than its neighbour. A45578S.
+    paleBed([-14.95, -11.4], [from + 0.3, to - 0.3], middle > court.z)
   }
   // Broad and small leaves mixed, heaped above the clipped hedge.
   const mixed = both
@@ -1625,7 +1680,7 @@ function avenueBeds() {
       z: court.z + v + 0.2 * Math.cos(i * 3.7),
       turn: i * 2.4,
       broad: i % 2,
-      tall: 1.35 + 0.2 * Math.sin(i * 4.3),
+      tall: 1.75 + 0.25 * Math.sin(i * 4.3),
     }))
   grow(
     'laurel',

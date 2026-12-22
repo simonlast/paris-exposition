@@ -2,12 +2,15 @@
 // the pergola and the open sky in it. Every pixel follows its reflected ray to
 // the pergolas and hedges, which are simple boxes here, or else to the sky, so
 // the garden is not drawn a second time. The lily pool before the Sèvres
-// pavilion mirrors its arches, roses and great urns the same way (A45501S).
+// pavilion mirrors its arches, roses and great urns the same way (A45501S). It is
+// worked out in the frame of the garden's plan, before `fit` enlarges it.
 import * as T from 'three'
 import { court } from './gardenSites.ts'
-import { axis, basin, garden as sevres, urns } from './sevresSites.ts'
+import { basin, fit, garden as sevres, hall, urns } from './sevresSites.ts'
 
 const f = (x: number) => x.toFixed(4)
+// Middle of the lily pool on the ground.
+const lily = [fit.x, fit.z + fit.scale * (basin.z - sevres.z)].map(f)
 export function pondWater() {
   const m = new T.MeshStandardMaterial({ roughness: 0.05, vertexColors: true })
   m.customProgramCacheKey = () => 'pond water'
@@ -45,7 +48,7 @@ export function pondWater() {
          return t>0.&&y>low&&y<top?vec4(t,normalize(vec3(q.x+t*d.x,0.,q.y+t*d.z))):vec4(1e5);
        }
        // The lily pool's surroundings. Gives the light that comes back along the ray.
-       bool lilyPool(vec3 at){ return length(at.xz-vec2(${f(axis)},${f(basin.z)}))<${f(basin.pool + 0.4)}; }
+       bool lilyPool(vec3 at){ return length(at.xz-vec2(${lily.join()}))<${f(fit.scale * (basin.pool + 0.4))}; }
        vec4 pondSevres(vec3 o,vec3 d,out vec3 way,out float veil){
          float near=1e5; vec3 tone=vec3(0.); way=vec3(0.,1.,0.); veil=0.;
          ${urns
@@ -63,9 +66,9 @@ export function pondWater() {
            .join('\n')}
          // Garnitures and halls of the pavilion, east and west.
          for(int k=0;k<2;k++){
-           vec3 c=vec3(k==0?20.2:-20.2,3.,${f(sevres.z - basin.z)});
-           float t=pondBox(o,d,c,vec3(8.4,3.,7.6));
-           if(t<near){near=t;vec3 p=o+t*d-c;way=abs(p.x)>8.39?vec3(sign(p.x),0.,0.):vec3(0.,0.,sign(p.z));tone=vec3(.60,.57,.50);}
+           vec3 c=vec3(k==0?${f(hall.out / fit.scale)}:${f(-hall.out / fit.scale)},${f(3.05 / fit.scale)},${f(sevres.z - basin.z + hall.z / fit.scale)});
+           float t=pondBox(o,d,c,vec3(${[hall.long / 2, 3.05, hall.deep / 2].map((v) => f(v / fit.scale))}));
+           if(t<near){near=t;vec3 p=o+t*d-c;way=abs(p.x)>${f(hall.long / 2 / fit.scale - 0.01)}?vec3(sign(p.x),0.,0.):vec3(0.,0.,sign(p.z));tone=vec3(.60,.57,.50);}
          }
          // Four stepped arches.
          for(int k=0;k<4;k++){
@@ -115,7 +118,7 @@ export function pondWater() {
            bool garden=max(abs(from.x),abs(from.z))<8.4,lilies=lilyPool(pondAt);
            vec3 way=vec3(0.); float veil=0.;
            if(lilies){
-             vec4 h=pondSevres(pondAt-vec3(${f(axis)},0.,${f(basin.z)}),ray,way,veil);
+             vec4 h=pondSevres((pondAt-vec3(${lily.join(',0.,')}))/${f(fit.scale)},ray,way,veil);
              near=h.w; tone=h.rgb;
              // Beyond the garden stand trees and pale fronts.
              float rise=ray.y/length(ray.xz),turn=atan(ray.x,ray.z);
