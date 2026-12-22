@@ -1225,7 +1225,7 @@ function planted(n: number) {
   for (const line of banks(n)) {
     mixedBorder(line, { ...bank, walled: n > 1 })
     // The large scan shows no edging here: the lawn ends in a lip of long grass.
-    fringe(line, turf, -0.45, true, (x, z) => inside(line, x, z) < -0.1)
+    fringe(line, turf, -0.3, true)
   }
   // Pale-leaved bushes near the point of the pool on the avenue side, low roses
   // on the other.
@@ -1305,11 +1305,11 @@ function pot(x: number, y: number, z: number, arm: number) {
   if (arm === 2) {
     const u = x - 0.1 * Math.sign(x)
     relief('vacherot-moulded', mouldedPot, u, y, z, 1, 1, 1, 0xffffff, turn)
-    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true, bare: toView(u, z) })
+    petuniaPot(u, z, 0.25, { y: y + 0.435, rim: y + 0.5, soil: 0.263, lush: 0.95, bare: toView(u, z) })
     return
   }
   relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)
-  petuniaPot(x, z, 0.33, { y: y + 0.5, rim: y + 0.55, trail: true })
+  petuniaPot(x, z, 0.28, { y: y + 0.42, rim: y + 0.49, soil: 0.264, lush: 1.1 })
 }
 // Wall fountain in one corner, facing the centre, with its channel and pool.
 function corner() {
@@ -1440,7 +1440,8 @@ function garden() {
         pot(s * 1.765, court.plinth.top, 5.96, k)
         // A45489 shows no clipped hedge along the gallery walk. Dark loose shrubs
         // stand there, and one feathery conifer taller than the pergola.
-        if (k !== 1) hedge(s * 5.35, half + 0.34, 6.8, 0.6, 1.08)
+        // Its foot hides the cut edge of the ground round the sunken garden.
+        if (k !== 1) hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.32, -0.24)
         // South of the pergola the piers stand open to the ground.
         else if (s < 0)
           grow(

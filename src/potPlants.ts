@@ -61,27 +61,29 @@ function trumpet(w: Weave, neck: T.Vector3, face: T.Vector3, size: number, light
   // back one by one.
   const age = w.rnd()
   const open = age < 0.3 ? 0.5 + 1.4 * age : 1,
-    limp = smooth(2 * age - 0.7)
-  const ruffle = 0.055 + 0.05 * w.rnd() + 0.035 * limp,
+    limp = smooth(2 * age - 0.5)
+  const ruffle = 0.055 + 0.06 * w.rnd() + 0.05 * limp,
     fall = 0.06 + 0.12 * w.rnd() + 0.22 * limp,
     lean = w.jit(0.2)
   const folds = Array.from({ length: 5 }, () => (w.rnd() - 0.4) * (0.22 + 0.4 * limp))
   const uneven = Array.from({ length: 5 }, () => 0.94 + 0.12 * w.rnd())
   fan(w, mouth, side, face, size, {
     rings: w.fine ? 6 : w.plain || w.coarse > 1 ? 2 : 3,
-    rim: w.fine ? 45 : w.plain ? 15 : w.coarse > 1 ? 7 : 25,
+    rim: w.fine ? 60 : w.plain ? 15 : w.coarse > 1 ? 7 : 25,
     form: (a, t) => {
       const lobe = Math.abs(Math.cos(2.5 * a)),
         which = Math.floor((((a / (2 * Math.PI)) * 5 + 0.5) % 5) + 5) % 5,
         own = uneven[which]
       const edge = t * t * t
-      const reach = (0.075 + 0.925 * t ** 1.55) * (1 - edge * (0.17 * (1 - lobe) ** 2 + (1 - own) * lobe) + 0.014 * edge * Math.sin(13 * a + p[0]))
+      const reach = (0.075 + 0.925 * t ** 1.55) * (1 - edge * (0.27 * (1 - lobe) ** 1.7 + (1 - own) * lobe) + 0.014 * edge * Math.sin(13 * a + p[0]))
       const deep = -0.55 * (1 - smooth(2.3 * t))
-      const wave = ruffle * edge * (Math.sin(4 * a + p[1]) + 0.8 * Math.sin(7 * a + p[2]) + 0.45 * Math.sin(11 * a + p[3]))
+      const wave = ruffle * t ** 1.9 * (Math.sin(4 * a + p[1]) + 0.8 * Math.sin(7 * a + p[2]) + 0.45 * Math.sin(11 * a + p[3]))
+      // The very edge is frilled.
+      const frill = w.fine ? 0.035 * t ** 7 * (Math.sin(19 * a + p[4]) + 0.7 * Math.sin(26 * a + p[1])) : 0
       const back = folds[which] * edge * smooth(1.6 * lobe)
       return [
         reach * (1 - (1 - open) * t) * (1 - 0.5 * Math.abs(back)),
-        deep + (0.16 + 0.75 * (1 - open)) * t - fall * open * edge - back + wave + lean * t * Math.cos(a) - 0.07 * lobe ** 6 * t * (1.4 - t),
+        deep + (0.16 + 0.75 * (1 - open)) * t - fall * open * edge - back + wave + frill + lean * t * Math.cos(a) - 0.07 * lobe ** 6 * t * (1.4 - t),
       ]
     },
     tint: (a, t) => {
@@ -123,17 +125,17 @@ function furled(w: Weave, neck: T.Vector3, face: T.Vector3, long: number, dead: 
   const side = V(face.y, -face.x, 0.013).normalize()
   const turn = 2 + 2 * w.rnd(),
     phase = 6.3 * w.rnd()
-  const tone: Rgb = dead ? [0.24, 0.14, 0.2] : [0.16, 0.08, 0.19]
+  const tone: Rgb = dead ? [0.24, 0.14, 0.2] : [0.23, 0.14, 0.26]
   fan(w, neck, side, face, long, {
     rings: w.fine ? 6 : w.plain ? 2 : 4,
-    rim: w.fine ? 15 : w.plain ? 5 : 10,
+    rim: w.fine ? 25 : w.plain ? 7 : 15,
     // Five folds wound round the axis.
     form: (a, t) => {
       const body = dead ? (0.05 + 0.1 * Math.sin(2.7 * t) + 0.02 * Math.sin(9 * t + phase)) : 0.06 + 0.12 * t * (1.75 - 1.5 * t)
       return [body * (1 + 0.17 * smooth(3 * t) * Math.cos(5 * a + turn * t + phase)) * (t > 0.99 && !dead ? 0.3 : 1), t]
     },
     tint: (a, t) => {
-      const k = 0.92 + 0.13 * Math.cos(5 * a + turn * t + phase)
+      const k = 0.95 + 0.08 * Math.cos(5 * a + turn * t + phase)
       return mix([0.24, 0.24, 0.15], [tone[0] * k, tone[1] * k, tone[2] * k], smooth(2.2 * t))
     },
     mark: (a) => [Math.cos(5 * a), 0],
@@ -149,13 +151,42 @@ export function petunia(w: Weave) {
   w.limp = true
   const dark: Rgb = [0.05, 0.078, 0.028],
     fresh: Rgb = [0.155, 0.205, 0.075]
-  for (let k = 0; k < 11; k++) {
+  const open: { at: T.Vector3; size: number }[] = []
+  const shoots = Array.from({ length: 11 }, (_, k) => {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.4),
       out = k ? 0.35 + 0.75 * w.rnd() : 0.1
     const long = (k ? 0.24 + 0.16 * w.rnd() : 0.42) * (1.1 - 0.15 * out)
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.03), bearing(a, 1 / out), long, 7, 0.17, 0.05)
     w.stem(path, 0.0034, 0.0018, stalk, 0.6, 0.4)
+    return { path, a }
+  })
+  for (const [k, { path, a }] of shoots.entries()) {
+    for (let i = 0; i < 6; i++) {
+      w.part(3, k, i)
+      if (i > 1 && w.rnd() < 0.55) continue
+      const { p, d } = along(path, 1 - 0.12 * i)
+      const b = a + w.jit(1.8),
+        face = bearing(b, -0.15 + 1.1 * w.rnd()).normalize()
+      const size = 0.029 + 0.019 * w.rnd()
+      // Turn a flower that would cut through its neighbour, or leave it out.
+      let clear = false
+      for (let go = 0; go < 9 && !clear; go++) {
+        if (go) face.copy(bearing(b + w.jit(1.5), -0.3 + 1.6 * w.rnd()).normalize())
+        const mouth = p.clone().addScaledVector(d, 0.018).addScaledVector(face, 0.022 + 0.7 * size)
+        clear = open.every((o) => o.at.distanceTo(mouth) > 0.82 * (o.size + size))
+        if (clear) open.push({ at: mouth, size })
+      }
+      if (!clear) continue
+      const state = i ? w.rnd() : 0.5 * w.rnd() + 0.35
+      const bent = p.clone().addScaledVector(d, 0.018).addScaledVector(face, 0.022)
+      if (w.coarse === 1) w.stem([p, p.clone().addScaledVector(d, 0.013).addScaledVector(face, 0.008), bent], 0.0013, 0.0014, stalk, 0.8, 0.5)
+      if (state < 0.13) furled(w, bent, bearing(b, -1.6 + 0.7 * w.rnd()).normalize(), 0.028 + 0.012 * w.rnd(), true)
+      else if (state > 0.8) furled(w, bent, face.addScaledVector(d, 0.6).normalize(), 0.035 + 0.022 * w.rnd(), false)
+      else trumpet(w, bent, face, size, 0.84 + 0.16 * w.rnd(), 1)
+    }
+  }
+  for (const [k, { path }] of shoots.entries()) {
     for (let i = 0; i < 17; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.06 + (0.92 * i) / 17,
@@ -164,20 +195,9 @@ export function petunia(w: Weave) {
       const size = (0.055 + 0.025 * w.rnd()) * (1.15 - 0.5 * t)
       const way = bearing(b, 0.35 + w.jit(0.55)).normalize()
       const face = V(-way.x * way.y, 1 - way.y * way.y, -way.z * way.y).normalize()
+      const middle = p.clone().addScaledVector(way, 0.6 * size)
+      if (open.some((o) => o.at.distanceTo(middle) < 0.85 * o.size)) continue
       leaf(w, p, way, face, size, 0.52 * size, 0.46, mix(dark, fresh, w.rnd() * 0.7 + 0.3 * t), 0.25 + 0.75 * smooth(t + 1.4 * Math.hypot(p.x, p.z) - 0.1))
-    }
-    for (let i = 0; i < 6; i++) {
-      w.part(3, k, i)
-      if (i > 2 && w.rnd() < 0.45) continue
-      const { p, d } = along(path, 1 - 0.12 * i)
-      const b = a + w.jit(1.8),
-        face = bearing(b, -0.15 + 1.1 * w.rnd()).normalize()
-      const state = i ? w.rnd() : 0.5 * w.rnd() + 0.35
-      const bent = p.clone().addScaledVector(d, 0.018).addScaledVector(face, 0.022)
-      if (w.coarse === 1) w.stem([p, p.clone().addScaledVector(d, 0.013).addScaledVector(face, 0.008), bent], 0.0013, 0.0014, stalk, 0.8, 0.5)
-      if (state < 0.09) furled(w, bent, bearing(b, -1.6 + 0.7 * w.rnd()).normalize(), 0.028 + 0.012 * w.rnd(), true)
-      else if (state > 0.8) furled(w, bent, face.addScaledVector(d, 0.6).normalize(), 0.035 + 0.022 * w.rnd(), false)
-      else trumpet(w, bent, face, 0.029 + 0.019 * w.rnd(), 0.84 + 0.16 * w.rnd(), 1)
     }
   }
 }

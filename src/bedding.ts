@@ -1016,7 +1016,7 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  petunia: { grow: petunia, fine: 1.5, near: 2.3, plain: 9, coarse: 2.4, forms: 3 },
+  petunia: { grow: petunia, fine: 2, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
   // Shoots with broad leaves that break from old wood. CNAM-II-65.
   shoot: {
     grow: (w: Weave) =>
@@ -1045,7 +1045,7 @@ const species = {
   potTrail: { grow: potTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 3 },
   marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
-  lowLeaves: { grow: lowLeaves, fine: 1.2, near: 1.6, plain: 3, coarse: 3, forms: 4 },
+  lowLeaves: { grow: lowLeaves, fine: 1.2, near: 1.9, plain: 3.2, coarse: 2.2, forms: 4 },
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
@@ -1593,7 +1593,7 @@ function beddingMaterial(clock: { value: number }) {
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
             // Whole round leaves are smooth, with faint veins.
-            if(vPlant.y>4.5) net*=vec4(.75,1.,.8,.4);
+            if(vPlant.y>4.5) net*=vec4(1.1,1.,1.,.5);
             if(vPlant.y>.5){
               float r=length(vPlant.zw), way=atan(vPlant.z,vPlant.w);
               // The horseshoe of a zonal leaf follows its lobes.
@@ -1602,6 +1602,11 @@ function beddingMaterial(clock: { value: number }) {
               tissue*=.9+.17*r;
             }
             tissue=mix(tissue,tissue*1.22+vec3(.02,.026,.008),.75*net.x*(vPlant.y>.5 ? 1. : 1.15));
+            // A few leaves are scarred: small dry flecks, pale round the edge.
+            vec2 spot=vPlant.zw*2.6+vec2(41.*vTone.r,67.*vTone.b), at=fract(spot)-.5;
+            float luck=fract(sin(dot(floor(spot),vec2(12.99,78.23)))*43758.5), hole=length(at+.25*(luck-.5));
+            float scar=step(.955,luck)*(1.-smoothstep(.06,.17,hole))*(1.-smoothstep(.1,.4,fwidth(spot.x)));
+            tissue=mix(tissue,mix(vec3(.23,.17,.07),vec3(.3,.29,.12),smoothstep(.05,.12,hole)),.8*scar);
             // Tissue between the veins is uneven in age and wax.
             tissue*=1.+(vPlant.y>.5 ? .1 : .16)*net.z;
           } else if(abs(vPlant.y-2.)<.5 && vPlant.w<-.05){
@@ -1614,9 +1619,11 @@ function beddingMaterial(clock: { value: number }) {
             float seen=1.-smoothstep(.25,.9,fwidth(line));
             // They wander and fork a little on their way out.
             line+=.45*sin(7.*along+2.3*line)+.3*sin(15.*along-1.1*line);
+            // Halfway out each line is joined by a finer one.
+            float rib=max(pow(.5+.5*cos(6.283*line),2.),.7*smoothstep(.35,.6,along)*pow(.5-.5*cos(6.283*line),6.));
             // No two lines are equally deep, and none runs the whole way.
             float vary=.55+.45*sin(1.7*line+5.*along+31.*vTone.r);
-            tissue*=(1.-mix(.42,.07,smoothstep(.15,.75,along))*seen*vary*(.5+.5*cos(6.283*line)))*mix(.62,1.05,smoothstep(0.,.6,along));
+            tissue*=(1.-mix(.42,.14,smoothstep(.15,.75,along))*seen*vary*rib)*mix(.62,1.05,smoothstep(0.,.6,along));
             // The blade is folded in shallow grooves between them.
             float fold=vPlant.z*2.6, near=1.-smoothstep(.12,.5,fwidth(fold));
             net=vec4(0.,near,0.,cos(6.283*fold)*smoothstep(0.,.25,along));
@@ -1647,7 +1654,7 @@ function beddingMaterial(clock: { value: number }) {
             float leaf=sqrt(length(cross(dx,dy))/max(abs(px.x*py.y-px.y*py.x),1e-9));
             // A blade seen nearly edge-on has too few pixels to show relief.
             float facing=smoothstep(.12,.5,abs(dot(normal,normalize(vViewPosition))));
-            float scale=(petal>.5 ? .003*leaf : blade>.5 ? min(.0005,.012*leaf) : .0008)*net.y*facing;
+            float scale=(petal>.5 ? .002*leaf : blade>.5 ? min(.0005,.012*leaf) : .0008)*net.y*facing;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,

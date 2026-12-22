@@ -231,7 +231,7 @@ export class Weave {
       }
     }
     // Broad leaves round out where they are seen close.
-    if (this.coarse === 1 && width > 0.42 * length) {
+    if (this.coarse === 1 && (this.plain || width > 0.42 * length)) {
       if (length < 0.05) {
         const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
         for (const hand of [-1, 1])
