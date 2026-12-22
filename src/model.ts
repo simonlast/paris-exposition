@@ -1,4 +1,5 @@
 import { boutiqueHeight } from './south/brickSites.ts'
+import { copenhagenHeight } from './south/copenhagenSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inFair } from './fair.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
@@ -435,6 +436,8 @@ export function groundHeight(x: number, z: number) {
   }
   const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico > 0) return portico
+  const danish = copenhagenHeight(x, z)
+  if (danish !== undefined) return danish
   const shops = boutiqueHeight(x, z)
   if (shops > 0) return shops
   const gallery = galerieHeight(x, z)

@@ -83,13 +83,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "CNAM-II-74",
-   "score": 85,
-   "guess": "x -36, z 204, looking north-north-west (yaw -27). Rough: near shop at left, second shop with the Danish flag at right; could be the opposite direction",
-   "why": "The Copenhagen shops. No located photograph of them yet",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47087S",
    "score": 85,
    "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
@@ -102,13 +95,6 @@
    "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
    "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A45571X",
-   "score": 84,
-   "guess": "x 53, z 168, looking north-west (yaw -50). Fair: Primavera and Gant show through the posts",
-   "why": "Place Clichy gallery from under cover, with terrace, chairs and flowers",
-   "owner": "Gardens by the bridge"
   },
   {
    "id": "CNAM-II-26",
@@ -129,13 +115,6 @@
    "score": 82,
    "guess": "x 47, z -222, about 20 m up on the Petit Palais corner, yaw -125, looking south-west. Fair: Italy, the tourism tower with the Eiffel Tower beside it, and the Grand Palais line up",
    "why": "The gate from above in a new direction. Gives a strict check of Italy, the tower and the gate against the Eiffel Tower",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "pc-esplanade-gate",
-   "score": 82,
-   "guess": "x 36, z -262, yaw -158, looking south-south-west from the foot of the Petit Palais steps. Fair: Petit Palais statue on the left, Italy and the tower in the middle, the Grand Palais on the right",
-   "why": "Eye-level view of the whole gate from outside, with the lawn, cedar and road. The located one is from above",
    "owner": "Italy and the outer pavilions"
   },
   {
