@@ -683,6 +683,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
+  // The rows between the quay and the station. A47096S has open sky over the
+  // gallery roof in front of them, and one crown at its left end.
+  const stationRow = (t: Planting): Planting => {
+    if (t.x < 60 || t.x > 122 || t.z < 83 || t.z > 100) return t
+    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
+    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
+    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.137 : 0.08) * far) }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -705,7 +713,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
     ...measured,
-    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+    ...canopyTrees().map(stationRow).filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
   ]
   const kept = trees
     .concat(quayRoadTrees)
