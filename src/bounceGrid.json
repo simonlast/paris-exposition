@@ -83,6 +83,26 @@
       "lift": 2,
       "size": [2.6, 3.5, 3.7],
       "slices": 18
+    },
+    {
+      "name": "Grand salon of the Collectionneur",
+      "at": [-25.626, 0.2, 312.84],
+      "turn": 0,
+      "gain": 7,
+      "tint": [1.12, 1.06, 0.82],
+      "lift": 2,
+      "size": [7.9, 7.7, 7.4],
+      "slices": 24
+    },
+    {
+      "name": "Gallery of the Collectionneur",
+      "at": [-24.2, 0.2, 317.75],
+      "turn": 0,
+      "gain": 4.5,
+      "tint": [1.12, 1.03, 0.9],
+      "lift": 2,
+      "size": [15.1, 5.1, 4.5],
+      "slices": 14
     }
   ],
   "bounceScale": 6,

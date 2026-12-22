@@ -54,6 +54,10 @@ const own = new Set<T.Material>([glazing, quay, flags])
 // painted curtain or room behind a polished surface.
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
+// A name beginning 'indoors' is smooth plaster or cloth in a room, which no
+// weather has touched, so it keeps its paint as it is.
+const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
+paintedRoom.userData.smooth = true
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
 // A name beginning 'cast' is bronze: dark, with small hard lights on it.
 const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
@@ -403,7 +407,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
                 ? paintedMetal
                 : shape.name.startsWith('lit')
                   ? paintedLight
-                  : paint
+                  : shape.name.startsWith('indoors')
+                    ? paintedRoom
+                    : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)
@@ -423,6 +429,8 @@ export function flush(scene: T.Scene, ground: T.Material) {
     bounds(mesh)
     mesh.castShadow = true
     mesh.receiveShadow = true
+    // Cloth behind a window, which shades nothing and lets the day through.
+    if (bin.shape.name.endsWith(' sheer')) mesh.userData.sheer = true
     if (bin.shape === paints.get('o')) {
       const small = new T.InstancedMesh(distantOval, mesh.material, mesh.count)
       small.instanceMatrix = mesh.instanceMatrix

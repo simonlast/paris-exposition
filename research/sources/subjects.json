@@ -541,5 +541,12 @@
   "kind": "fence",
   "documented": "Its line comes from the official plans, its boards, frames and bills from two photographs.",
   "guessed": "The frames away from those two views."
+ },
+ "salon-collectionneur": {
+  "name": "Grand salon of the Hôtel du Collectionneur",
+  "kind": "room",
+  "place": "19",
+  "documented": "Six photographs of 1925, solved together, fix the size of the room, its dome, windows, columns and nearly every piece of furniture. Two colour plates give the grey silk and the blue carpet.",
+  "guessed": "Colours outside the two plates, the backs of pieces and the parts of the carpet and dome no photograph shows. The bronzes and busts are left out."
  }
 }
