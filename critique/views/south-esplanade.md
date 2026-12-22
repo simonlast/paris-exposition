@@ -8,10 +8,10 @@
 
 **Mulhouse · The gable** · matters 5 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> | <img src="../../critique/pictures/A47222/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 33 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> | <img src="../../critique/pictures/A47222/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47222/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 33 | 33 |
 
 **release 11, first look: 3 of 4 off**
 
@@ -44,14 +44,55 @@ layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty
 
 **Next:** Rebuild the front from this plate: patterned panels, two eight-sided doors, tall glass bay and white steps.
 
+## A45504S
+
+**The avenue from its south end** · matters 5 of 5
+
+| Photograph | release 13 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> | <img src="../../critique/pictures/A45504S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 29 |
+
+**release 12, first look: 3 of 4 off**
+
+1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
+2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
+3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
+4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
+2. The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.
+3. The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.
+4. The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.
+5. The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.
+6. The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Dome and corner pavilion | fail | fail | A blank wall with drawn joints where the glazed corner door should be |
+| Wine tower and stepped gallery | fail | fail | A smooth green barrel roof in place of two tiers of windows |
+| Lamp and evergreens | fail | fail | Black cores inside sparse oversized leaves |
+| Stacked chairs and gravel | fail | fail | No chairs or tables at all |
+| Giant urns and the Grand Palais | fail | fail | Fused lobes like melted wax; bare dark cones without leaves |
+| East side of the avenue | fail | fail | A tall white front and a blank slab hide the low pavilion |
+| Road | fail | fail | A blurred sheet with a few faint lines |
+| Dome, a few steps away | fail |  | The dark letters look like stickers on cardboard |
+| Road, a few steps away | fail |  | A patch of fine stripes on the edge of the shadow |
+
+**Next:** Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.
+
 ## A45522S
 
 **The east row from the avenue** · matters 5 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> | <img src="../../critique/pictures/A45522S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 41 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> | <img src="../../critique/pictures/A45522S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45522S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 41 | 41 |
 
 **release 11, first look: 2 of 4 off**
 
@@ -88,10 +129,10 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **The avenue in November** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47957S.webp" width="300" alt="Photograph A47957S"> | <img src="../../critique/pictures/A47957S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47957S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47957S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 49 | 49 | 46 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47957S.webp" width="300" alt="Photograph A47957S"> | <img src="../../critique/pictures/A47957S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47957S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47957S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47957S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 49 | 49 | 46 | 46 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -128,10 +169,10 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Nymphéas basin · To the Invalides** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45492.webp" width="300" alt="Photograph A45492"> | <img src="../../critique/pictures/A45492/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45492/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45492/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 57 | 57 | 56 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45492.webp" width="300" alt="Photograph A45492"> | <img src="../../critique/pictures/A45492/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45492/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45492/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45492/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 57 | 57 | 56 | 57 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -193,55 +234,14 @@ layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · 
 
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
-## A45504S
-
-**The avenue from its south end** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45504S.webp" width="300" alt="Photograph A45504S"> |  |
-| Outline score |  |
-
-**release 12, first look: 3 of 4 off**
-
-1. Süe et Mare is a many-sided grey block with its name on the south side. The photograph has bright white walls, a tall door to the south and the name on the avenue side.
-2. The first lamp on the left stands about 10 metres too close. In the photograph the first post is farther along the kerb.
-3. The lantern of Lyon is too small and stands too far east. The photograph shows two tiers of windows rising clear above the roofs.
-4. A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.
-2. The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.
-3. The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.
-4. The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.
-5. The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.
-6. The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Dome and corner pavilion | fail | fail | A blank wall with drawn joints where the glazed corner door should be |
-| Wine tower and stepped gallery | fail | fail | A smooth green barrel roof in place of two tiers of windows |
-| Lamp and evergreens | fail | fail | Black cores inside sparse oversized leaves |
-| Stacked chairs and gravel | fail | fail | No chairs or tables at all |
-| Giant urns and the Grand Palais | fail | fail | Fused lobes like melted wax; bare dark cones without leaves |
-| East side of the avenue | fail | fail | A tall white front and a blank slab hide the low pavilion |
-| Road | fail | fail | A blurred sheet with a few faint lines |
-| Dome, a few steps away | fail |  | The dark letters look like stickers on cardboard |
-| Road, a few steps away | fail |  | A patch of fine stripes on the edge of the shadow |
-
-**Next:** Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.
-
 ## A47058S
 
 **Vacherot garden · Collectionneur door** · matters 5 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47058S.webp" width="300" alt="Photograph A47058S"> | <img src="../../critique/pictures/A47058S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 22 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47058S.webp" width="300" alt="Photograph A47058S"> | <img src="../../critique/pictures/A47058S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47058S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 22 | 23 |
 
 **release 11, first look: 4 of 4 off**
 
@@ -301,10 +301,10 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Cour des Métiers · Lalique fountain** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45486.webp" width="300" alt="Photograph A45486"> | <img src="../../critique/pictures/A45486/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45486/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45486/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 65 | 65 | 64 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45486.webp" width="300" alt="Photograph A45486"> | <img src="../../critique/pictures/A45486/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45486/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45486/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45486/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 65 | 65 | 64 | 65 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -363,10 +363,10 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 
 **Nymphéas garden · On the axis** · matters 4 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 34 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45520S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 34 | 34 |
 
 **release 11, first look: 2.5 of 4 off**
 
@@ -403,10 +403,10 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beau
 
 **Vacherot garden · Fountain of balance** · matters 4 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46722S.webp" width="300" alt="Photograph A46722S"> | <img src="../../critique/pictures/A46722S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 36 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46722S.webp" width="300" alt="Photograph A46722S"> | <img src="../../critique/pictures/A46722S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46722S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 36 | 36 |
 
 **release 11, first look: 3 of 4 off**
 
@@ -420,10 +420,10 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beau
 
 **Nymphéas garden · Two arches in line** · matters 4 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45501S.webp" width="300" alt="Photograph A45501S"> | <img src="../../critique/pictures/A45501S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 44 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45501S.webp" width="300" alt="Photograph A45501S"> | <img src="../../critique/pictures/A45501S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45501S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 44 | 43 |
 
 **release 11, first look: 3 of 4 off**
 
@@ -461,10 +461,10 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
 
 **Wine tower · Sculpture court** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45415/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 38 | 43 | 47 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45415/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45415/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 38 | 43 | 47 | 48 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -515,10 +515,10 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Le Poète · Fresco by Jean Adler** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46154.webp" width="300" alt="Photograph A46154"> | <img src="../../critique/pictures/A46154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46154/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46154/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 40 | 40 | 47 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46154.webp" width="300" alt="Photograph A46154"> | <img src="../../critique/pictures/A46154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46154/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46154/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46154/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 40 | 40 | 47 | 48 |
 
 - **Simon, release 8:** The shapes are right. It needs more detail and stronger colour, and it looks dirty. The tree shadows are nice but too sharp.
 
@@ -565,10 +565,10 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 
 **Collectionneur · Janniot group** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46723S.webp" width="300" alt="Photograph A46723S"> | <img src="../../critique/pictures/A46723S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46723S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46723S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 55 | 56 | 55 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46723S.webp" width="300" alt="Photograph A46723S"> | <img src="../../critique/pictures/A46723S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46723S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46723S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46723S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 55 | 56 | 55 | 55 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -606,10 +606,10 @@ layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beau
 
 **French gallery · Porch in marble** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45595S.webp" width="300" alt="Photograph A45595S"> | <img src="../../critique/pictures/A45595S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45595S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45595S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 57 | 57 | 54 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45595S.webp" width="300" alt="Photograph A45595S"> | <img src="../../critique/pictures/A45595S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45595S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45595S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45595S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 57 | 57 | 54 | 54 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -617,14 +617,55 @@ layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beau
 2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
 3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
 
+## A47970
+
+**Goldscheider · La Stèle and L’Évolution** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47970.webp" width="300" alt="Photograph A47970"> | <img src="../../critique/pictures/A47970/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47970/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47970/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47970/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 51 | 55 | 58 | 58 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Huge beige slabs and an open frame float above and behind the roof across most of the picture. The photograph has only cloudy sky there.
+2. The light and wall tone are wrong. The photograph has bright white walls with crisp sunlit edges and soft reflections in pale glass; the scene has dull grey, stained walls and dark blue-grey glass.
+3. The entrance at right lacks depth and detail. The photograph shows hanging fabrics and depth inside the doorway and thin fine slates above; the scene has a flat black rectangle and coarse horizontal ribs for the roof, and the two white chairs beside it are missing.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
+2. The side entrance: a doorway with a room behind it, crisp carved relief, wide squared letters and a pale carved figure on the outer corner. The scene has a black rectangle, a blurred print and thin modern letters, and no figure.
+3. The gate: every triangle is packed with fine scrolls and arcs. The scene has about ten thick, loose rings a leaf and dashes that join nothing.
+4. The left porch: a white wall with a tall opening and a large jar, a stepped pylon with the sign on its face, and rows of light curved chairs. The scene has a stub of wall, a plain slab with the sign over its edge and one row of brown folding chairs.
+5. The flower beds: low mounds of round pale blooms with a shaggy grass border, set back from the kerb. The scene has large bright leaves, square paper petals, no border, and beds almost on the kerb.
+6. The porch roof has small dark slates. The scene has hard black and white stripes. The beam end is a loose box beside a gap.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gate and glass wall | fail | fail | Sparse thick rings with stepped edges, and no reflection. |
+| Sign La Stèle and pylon | fail | fail | The opening and the jar beside the pylon cannot be seen. |
+| Sign L’Évolution and pylon | fail | fail | A dark box hangs beside the wall with a gap. |
+| Side entrance and its relief | fail | fail | A flat black rectangle for a door. |
+| Flower beds | fail | fail | Flat white and pink squares. |
+| Louvre terrace at left | fail | fail | Flat doors with a blue grid and a blotchy gold post. |
+| Near the gate | fail |  | Boards for upper panes, open holes for lower ones. |
+| Near the right pylon | fail |  | A plain slab with a gap beside it. |
+| Near the side entrance | fail |  | Light leaks along the foot of the recess. |
+| Near the beds | fail |  | Leaves hang over bare paving with no soil. |
+
+**Next:** The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
+
 ## A45560S
 
 **Louvre · From the avenue** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45560S.webp" width="300" alt="Photograph A45560S"> | <img src="../../critique/pictures/A45560S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45560S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45560S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 55 | 44 | 46 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45560S.webp" width="300" alt="Photograph A45560S"> | <img src="../../critique/pictures/A45560S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45560S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45560S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45560S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 55 | 44 | 46 | 59 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -681,96 +722,14 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 
 **Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
 
-## A47970
-
-**Goldscheider · La Stèle and L’Évolution** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47970.webp" width="300" alt="Photograph A47970"> | <img src="../../critique/pictures/A47970/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47970/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47970/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 51 | 55 | 58 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Huge beige slabs and an open frame float above and behind the roof across most of the picture. The photograph has only cloudy sky there.
-2. The light and wall tone are wrong. The photograph has bright white walls with crisp sunlit edges and soft reflections in pale glass; the scene has dull grey, stained walls and dark blue-grey glass.
-3. The entrance at right lacks depth and detail. The photograph shows hanging fabrics and depth inside the doorway and thin fine slates above; the scene has a flat black rectangle and coarse horizontal ribs for the roof, and the two white chairs beside it are missing.
-
-**release 11, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
-2. The side entrance: a doorway with a room behind it, crisp carved relief, wide squared letters and a pale carved figure on the outer corner. The scene has a black rectangle, a blurred print and thin modern letters, and no figure.
-3. The gate: every triangle is packed with fine scrolls and arcs. The scene has about ten thick, loose rings a leaf and dashes that join nothing.
-4. The left porch: a white wall with a tall opening and a large jar, a stepped pylon with the sign on its face, and rows of light curved chairs. The scene has a stub of wall, a plain slab with the sign over its edge and one row of brown folding chairs.
-5. The flower beds: low mounds of round pale blooms with a shaggy grass border, set back from the kerb. The scene has large bright leaves, square paper petals, no border, and beds almost on the kerb.
-6. The porch roof has small dark slates. The scene has hard black and white stripes. The beam end is a loose box beside a gap.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Gate and glass wall | fail | fail | Sparse thick rings with stepped edges, and no reflection. |
-| Sign La Stèle and pylon | fail | fail | The opening and the jar beside the pylon cannot be seen. |
-| Sign L’Évolution and pylon | fail | fail | A dark box hangs beside the wall with a gap. |
-| Side entrance and its relief | fail | fail | A flat black rectangle for a door. |
-| Flower beds | fail | fail | Flat white and pink squares. |
-| Louvre terrace at left | fail | fail | Flat doors with a blue grid and a blotchy gold post. |
-| Near the gate | fail |  | Boards for upper panes, open holes for lower ones. |
-| Near the right pylon | fail |  | A plain slab with a gap beside it. |
-| Near the side entrance | fail |  | Light leaks along the foot of the recess. |
-| Near the beds | fail |  | Leaves hang over bare paving with no soil. |
-
-**Next:** The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
-
-## A45551
-
-**Studium Louvre · South-east front** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45551.webp" width="300" alt="Photograph A45551"> | <img src="../../critique/pictures/A45551/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45551/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45551/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 65 | 64 | 67 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The neighbour at left is the wrong building. The photograph shows a richly patterned tile and mosaic pavilion with steps up to its doors; the scene has a large tree and a plain beige hall with a grey roof.
-2. The Louvre pavilion walls are too dark and streaky. The photograph shows creamy white walls with soft shallow steps around the windows; the scene has grey, dirty walls with hard black grooves and extra vertical ribs.
-3. The entrance and upper terrace are off. The photograph shows large pale letters standing clear, one door beside a pale recess with an arched opening, and an open terrace with tall bushy plants; the scene has thin gold letters lost on a gold band, two flat dark doors, a black wall upstairs and a low trimmed flower strip.
-
-**release 11, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2.5
-
-1. The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
-2. The great urns: pale gold bouquets of packed carved flowers on lobed white bowls. The scene has brown cones with balls and discs stuck on faceted bowls.
-3. The entrance: one glazed door beside a deep opening with cut corners and a gilt border, and the sign on a dark patterned gilt panel. The scene has two black doors, a smeared gold strip and the letters on grey stone.
-4. The corner windows: slim figures, one in a striped coat and cloche, one in blue and one seated in pink and violet, behind reflecting glass and fine gilt metalwork. The scene has faceless lumps in the wrong windows, no glass and swollen tubes.
-5. The foreground: a continuous kerb, a wide gravel walk with chairs on it and clipped balls. The scene has grass on both sides of the kerb, chairs in the road and a flat green sliver in the road.
-6. The front is creamy and calm. The scene has a grey one, over-grooved, with black slots.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Great urns and terrace | fail | fail | Brown cones with stuck-on balls before a flat charcoal wall. |
-| Sign and door | fail | fail | A smeared gilt strip between black doors. |
-| Corner window | fail | fail | Faceless lumps and no glass. |
-| Roof and lantern | fail | fail | A flat dark board where the plate looks into a deep room. |
-| Tiled building at left | fail | fail | The glazed doors are flat black boards. |
-| Lawn, chairs and kerb | fail | fail | Grass on both sides of the kerb. |
-| Near the urns | fail |  | Balls and discs stuck on a cone. |
-| Near the sign and door | fail |  | A smeared gilt strip. |
-| Near the corner window | fail |  | A figure with a blank face, and dotted curtains. |
-| Near the lawn | fail |  | A flat green sheet pokes through the kerb. |
-
-**Next:** The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
-
 ## A45489
 
 **Foreign gallery · Wine tower** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45489.webp" width="300" alt="Photograph A45489"> | <img src="../../critique/pictures/A45489/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45489/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45489/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 64 | 64 | 69 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45489.webp" width="300" alt="Photograph A45489"> | <img src="../../critique/pictures/A45489/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45489/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45489/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45489/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 64 | 64 | 69 | 68 |
 
 - **Simon, release 8:** Too much grey concrete where the real one is darker. The curved window cuts oddly into the wall, the grating has the wrong shapes, and the foliage is unrealistic.
 
@@ -805,14 +764,55 @@ layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3 · light 2 · be
 
 **Next:** Right foreground: a four-pillar chequered pergola and a tall, dark, feathery conifer stand close and complete. The scene pushes the pergola to the edge, has no conifer and adds a bright box hedge.
 
+## A45551
+
+**Studium Louvre · South-east front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45551.webp" width="300" alt="Photograph A45551"> | <img src="../../critique/pictures/A45551/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45551/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45551/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45551/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 65 | 64 | 67 | 68 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The neighbour at left is the wrong building. The photograph shows a richly patterned tile and mosaic pavilion with steps up to its doors; the scene has a large tree and a plain beige hall with a grey roof.
+2. The Louvre pavilion walls are too dark and streaky. The photograph shows creamy white walls with soft shallow steps around the windows; the scene has grey, dirty walls with hard black grooves and extra vertical ribs.
+3. The entrance and upper terrace are off. The photograph shows large pale letters standing clear, one door beside a pale recess with an arched opening, and an open terrace with tall bushy plants; the scene has thin gold letters lost on a gold band, two flat dark doors, a black wall upstairs and a low trimmed flower strip.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2.5
+
+1. The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
+2. The great urns: pale gold bouquets of packed carved flowers on lobed white bowls. The scene has brown cones with balls and discs stuck on faceted bowls.
+3. The entrance: one glazed door beside a deep opening with cut corners and a gilt border, and the sign on a dark patterned gilt panel. The scene has two black doors, a smeared gold strip and the letters on grey stone.
+4. The corner windows: slim figures, one in a striped coat and cloche, one in blue and one seated in pink and violet, behind reflecting glass and fine gilt metalwork. The scene has faceless lumps in the wrong windows, no glass and swollen tubes.
+5. The foreground: a continuous kerb, a wide gravel walk with chairs on it and clipped balls. The scene has grass on both sides of the kerb, chairs in the road and a flat green sliver in the road.
+6. The front is creamy and calm. The scene has a grey one, over-grooved, with black slots.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Great urns and terrace | fail | fail | Brown cones with stuck-on balls before a flat charcoal wall. |
+| Sign and door | fail | fail | A smeared gilt strip between black doors. |
+| Corner window | fail | fail | Faceless lumps and no glass. |
+| Roof and lantern | fail | fail | A flat dark board where the plate looks into a deep room. |
+| Tiled building at left | fail | fail | The glazed doors are flat black boards. |
+| Lawn, chairs and kerb | fail | fail | Grass on both sides of the kerb. |
+| Near the urns | fail |  | Balls and discs stuck on a cone. |
+| Near the sign and door | fail |  | A smeared gilt strip. |
+| Near the corner window | fail |  | A figure with a blank face, and dotted curtains. |
+| Near the lawn | fail |  | A flat green sheet pokes through the kerb. |
+
+**Next:** The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
+
 ## A46163S
 
 **Foreign gallery · Painted gable** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46163S.webp" width="300" alt="Photograph A46163S"> | <img src="../../critique/pictures/A46163S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46163S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46163S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 43 | 42 | 24 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46163S.webp" width="300" alt="Photograph A46163S"> | <img src="../../critique/pictures/A46163S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46163S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46163S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46163S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 43 | 42 | 24 | 24 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -850,10 +850,10 @@ layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beau
 
 **Nymphéas garden · From the south-west** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45583S.webp" width="300" alt="Photograph A45583S"> | <img src="../../critique/pictures/A45583S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 37 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45583S.webp" width="300" alt="Photograph A45583S"> | <img src="../../critique/pictures/A45583S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45583S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 37 | 37 |
 
 **release 11, first look: 2.5 of 4 off**
 
@@ -890,10 +890,10 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · be
 
 **Sèvres · Urns and court** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46334S.webp" width="300" alt="Photograph A46334S"> | <img src="../../critique/pictures/A46334S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46334S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46334S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 40 | 41 | 42 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46334S.webp" width="300" alt="Photograph A46334S"> | <img src="../../critique/pictures/A46334S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46334S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46334S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46334S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 40 | 41 | 42 | 41 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -930,10 +930,10 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 3 · light 2.5 · 
 
 **Foreign gallery · Dutch entrance** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47175S.webp" width="300" alt="Photograph A47175S"> | <img src="../../critique/pictures/A47175S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47175S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47175S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 62 | 62 | 55 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47175S.webp" width="300" alt="Photograph A47175S"> | <img src="../../critique/pictures/A47175S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47175S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47175S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47175S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 62 | 62 | 55 | 57 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -970,10 +970,10 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Mulhouse and Lyon** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45578S.webp" width="300" alt="Photograph A45578S"> | <img src="../../critique/pictures/A45578S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45578S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45578S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 50 | 50 | 42 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45578S.webp" width="300" alt="Photograph A45578S"> | <img src="../../critique/pictures/A45578S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45578S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45578S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45578S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 50 | 50 | 42 | 42 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -985,10 +985,10 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Diamond pavilion · Exit side** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47963/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 46 | 51 | 52 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47963.webp" width="300" alt="Photograph A47963"> | <img src="../../critique/pictures/A47963/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47963/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47963/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47963/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 46 | 51 | 52 | 52 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -1054,10 +1054,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Collectionneur · From the Nymphéas** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45494.webp" width="300" alt="Photograph A45494"> | <img src="../../critique/pictures/A45494/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45494/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45494/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 59 | 59 | 58 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45494.webp" width="300" alt="Photograph A45494"> | <img src="../../critique/pictures/A45494/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45494/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45494/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45494/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 59 | 59 | 58 | 58 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -1069,10 +1069,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Art appliqué aux métiers** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47971S.webp" width="300" alt="Photograph A47971S"> | <img src="../../critique/pictures/A47971S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47971S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47971S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 59 | 60 | 62 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47971S.webp" width="300" alt="Photograph A47971S"> | <img src="../../critique/pictures/A47971S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47971S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47971S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47971S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 59 | 60 | 62 | 62 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -1084,10 +1084,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Studium Louvre · Entrance side** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45506.webp" width="300" alt="Photograph A45506"> | <img src="../../critique/pictures/A45506/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45506/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45506/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 62 | 62 | 64 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45506.webp" width="300" alt="Photograph A45506"> | <img src="../../critique/pictures/A45506/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45506/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45506/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45506/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 62 | 62 | 64 | 64 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -1099,10 +1099,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Sèvres · The great urns** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46215S.webp" width="300" alt="Photograph A46215S"> | <img src="../../critique/pictures/A46215S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46215S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46215S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 36 | 33 | 35 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46215S.webp" width="300" alt="Photograph A46215S"> | <img src="../../critique/pictures/A46215S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46215S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46215S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46215S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 36 | 33 | 35 | 35 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -1114,10 +1114,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Vacherot garden · From the avenue** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45517S.webp" width="300" alt="Photograph A45517S"> | <img src="../../critique/pictures/A45517S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45517S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45517S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 48 | 48 | 42 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45517S.webp" width="300" alt="Photograph A45517S"> | <img src="../../critique/pictures/A45517S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45517S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45517S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45517S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 48 | 48 | 42 | 42 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -1129,10 +1129,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Vacherot garden · Wall fountain** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47055S.webp" width="300" alt="Photograph A47055S"> | <img src="../../critique/pictures/A47055S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47055S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47055S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 53 | 53 | 43 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47055S.webp" width="300" alt="Photograph A47055S"> | <img src="../../critique/pictures/A47055S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47055S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47055S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47055S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 53 | 53 | 43 | 43 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -1144,10 +1144,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Diamond pavilion · Workshop windows** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47092S.webp" width="300" alt="Photograph A47092S"> | <img src="../../critique/pictures/A47092S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47092S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47092S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 51 | 52 | 52 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47092S.webp" width="300" alt="Photograph A47092S"> | <img src="../../critique/pictures/A47092S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47092S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47092S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47092S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 51 | 52 | 52 | 52 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -1161,10 +1161,10 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 
 **Mulhouse · Flower border** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45549S.webp" width="300" alt="Photograph A45549S"> | <img src="../../critique/pictures/A45549S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45549S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45549S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 52 | 52 | 53 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45549S.webp" width="300" alt="Photograph A45549S"> | <img src="../../critique/pictures/A45549S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45549S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45549S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45549S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 52 | 52 | 53 | 53 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -1172,14 +1172,65 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 1.5 · light 2 · be
 2. The flower bed runs on to the right edge of the photograph, with a grass strip between its box edging and the kerb. In the scene the bed stops short at mid-frame, the grass strip is missing, and bare pale paving fills the bottom right.
 3. The roof has thin, regular bands of dark tiles and slender dormers. The scene's bands are broken into large dark clumps, and the dormers are bigger with coarse jagged black windows. The second, lower pergola to its right is missing from its place.
 
+## A47122S
+
+**Cour des Métiers · Gilt reliefs** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47122S.webp" width="300" alt="Photograph A47122S"> | <img src="../../critique/pictures/A47122S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47122S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47122S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47122S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 60 | 58 | 61 | 55 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Pool at lower left: the photograph has dark, clear water reflecting the wall and niche, inside a rim of fine, dense mosaic with several borders. The scene has flat, milky blue water with no reflection, a plain grey inner edge and sparse blue dashes on the rim.
+2. Carved panel on the pillar: the photograph shows a finely modelled nude with real anatomy, flowing hair and cloth, filling the panel. The scene has a crude, melted-looking figure in what seems a long skirt on flat olive ground.
+3. Painted walls and paving: the photograph has light, detailed park scenes with many small figures, and small dark paving stones. The scene has different, coarse orange and purple pictures, and large, pale tan slabs with thick broken joints. The arcade is also much darker than in the photograph.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
+2. The pool is an opaque pale sheet inside a blank white slab with scattered blue chips. The plate has dark clear water that mirrors pier and bronze, and a rim wholly covered in fine scale mosaic with yellow lines and a band of dark links.
+3. The beds are a mixed pink and white bouquet on a green board. The plate has a mound of dark red-brown foliage with a broad yellow-green ribbon, and rough grass over the kerb.
+4. The paving is huge raised beige slabs with black gaps. The plate has small, flush, mottled brown slabs and a broad pale border.
+5. The covered walk is under a dead grey-brown veil, with blank ceiling sheets and fat rolls. The plate has pale plaster in framed panels with fine stepped mouldings.
+6. The black vase is an egg with dashes; the plate has broad shoulders, a neck, a flared lip and zigzag bands. The two bronzes in the corner are other statues, the lamp dome is a pitted boulder, and the gate has plain rods for scrolls.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gilt relief on its pillar | fail | fail | A melted mannequin on an empty flat ground |
+| Painting in the walk | fail | pass | One dead grey-brown veil over painting, wall and rail |
+| Mosaic edge and pool | fail | fail | Sparse blue chips cut off by a blank white slab |
+| Small bronzes and niches | fail | fail | Faceless black silhouettes of other statues |
+| Ceiling and beams | fail | fail | Blank brown sheets between fat soft rolls |
+| Black vase and hedge | fail | fail | Another vase, and hedges that are black boxes with leaves stuck on |
+| Beds and paving | fail | fail | Giant slabs like loose boards, and grass like a painted board |
+| Mosaic edge and pool, a few steps away | fail |  | Chips cut in half, water without reflection |
+| Small bronzes and niches, a few steps away | fail |  | A ceiling rib ends in a loose spike in mid-air |
+
+**release 13, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The gilt relief is a faceless wax figure, far too gold. The plate has a finely cut nude, close in tone to its stone.
+2. The pool rim has sparse blue chips and a blank white kerb. The plate has close-set outlined drops over the whole slope, yellow lines and a patterned inner border.
+3. The water is a blank slate sheet with blurred brown blotches; the plate mirrors pier and bronze sharply.
+4. The beds have loose clumps with white flowers. The plate has a dense dark red mass with a broad continuous yellow-green border.
+5. Grass is pale and spiky and grows out of the stone kerbs, whose clean pale line is strong in the plate. The paving is large raised slabs; the plate is flat, dark and small.
+6. Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche.
+
+**Next:** The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
+
 ## A45514
 
 **Vacherot garden · Pergola** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45514.webp" width="300" alt="Photograph A45514"> | <img src="../../critique/pictures/A45514/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45514/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45514/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 57 | 56 | 56 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45514.webp" width="300" alt="Photograph A45514"> | <img src="../../critique/pictures/A45514/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45514/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45514/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45514/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 57 | 56 | 56 | 56 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -1225,65 +1276,14 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
 
-## A47122S
-
-**Cour des Métiers · Gilt reliefs** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47122S.webp" width="300" alt="Photograph A47122S"> | <img src="../../critique/pictures/A47122S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47122S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47122S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 60 | 58 | 61 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Pool at lower left: the photograph has dark, clear water reflecting the wall and niche, inside a rim of fine, dense mosaic with several borders. The scene has flat, milky blue water with no reflection, a plain grey inner edge and sparse blue dashes on the rim.
-2. Carved panel on the pillar: the photograph shows a finely modelled nude with real anatomy, flowing hair and cloth, filling the panel. The scene has a crude, melted-looking figure in what seems a long skirt on flat olive ground.
-3. Painted walls and paving: the photograph has light, detailed park scenes with many small figures, and small dark paving stones. The scene has different, coarse orange and purple pictures, and large, pale tan slabs with thick broken joints. The arcade is also much darker than in the photograph.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 1.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
-2. The pool is an opaque pale sheet inside a blank white slab with scattered blue chips. The plate has dark clear water that mirrors pier and bronze, and a rim wholly covered in fine scale mosaic with yellow lines and a band of dark links.
-3. The beds are a mixed pink and white bouquet on a green board. The plate has a mound of dark red-brown foliage with a broad yellow-green ribbon, and rough grass over the kerb.
-4. The paving is huge raised beige slabs with black gaps. The plate has small, flush, mottled brown slabs and a broad pale border.
-5. The covered walk is under a dead grey-brown veil, with blank ceiling sheets and fat rolls. The plate has pale plaster in framed panels with fine stepped mouldings.
-6. The black vase is an egg with dashes; the plate has broad shoulders, a neck, a flared lip and zigzag bands. The two bronzes in the corner are other statues, the lamp dome is a pitted boulder, and the gate has plain rods for scrolls.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Gilt relief on its pillar | fail | fail | A melted mannequin on an empty flat ground |
-| Painting in the walk | fail | pass | One dead grey-brown veil over painting, wall and rail |
-| Mosaic edge and pool | fail | fail | Sparse blue chips cut off by a blank white slab |
-| Small bronzes and niches | fail | fail | Faceless black silhouettes of other statues |
-| Ceiling and beams | fail | fail | Blank brown sheets between fat soft rolls |
-| Black vase and hedge | fail | fail | Another vase, and hedges that are black boxes with leaves stuck on |
-| Beds and paving | fail | fail | Giant slabs like loose boards, and grass like a painted board |
-| Mosaic edge and pool, a few steps away | fail |  | Chips cut in half, water without reflection |
-| Small bronzes and niches, a few steps away | fail |  | A ceiling rib ends in a loose spike in mid-air |
-
-**release 13, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. The gilt relief is a faceless wax figure, far too gold. The plate has a finely cut nude, close in tone to its stone.
-2. The pool rim has sparse blue chips and a blank white kerb. The plate has close-set outlined drops over the whole slope, yellow lines and a patterned inner border.
-3. The water is a blank slate sheet with blurred brown blotches; the plate mirrors pier and bronze sharply.
-4. The beds have loose clumps with white flowers. The plate has a dense dark red mass with a broad continuous yellow-green border.
-5. Grass is pale and spiky and grows out of the stone kerbs, whose clean pale line is strong in the plate. The paving is large raised slabs; the plate is flat, dark and small.
-6. Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche.
-
-**Next:** The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
-
 ## A46166S
 
 **Cour des Métiers · South walk** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46166S.webp" width="300" alt="Photograph A46166S"> | <img src="../../critique/pictures/A46166S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46166S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46166S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 66 | 65 | 65 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46166S.webp" width="300" alt="Photograph A46166S"> | <img src="../../critique/pictures/A46166S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46166S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46166S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46166S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 66 | 65 | 65 | 67 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -1295,10 +1295,10 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 
 **French gallery · Looking north** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45557S.webp" width="300" alt="Photograph A45557S"> | <img src="../../critique/pictures/A45557S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45557S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45557S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 53 | 52 | 51 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45557S.webp" width="300" alt="Photograph A45557S"> | <img src="../../critique/pictures/A45557S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45557S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45557S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45557S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 53 | 52 | 51 | 50 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -1346,10 +1346,10 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 
 **Collectionneur · Round salon** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45579S.webp" width="300" alt="Photograph A45579S"> | <img src="../../critique/pictures/A45579S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45579S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45579S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 51 | 51 | 51 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45579S.webp" width="300" alt="Photograph A45579S"> | <img src="../../critique/pictures/A45579S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45579S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45579S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45579S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 51 | 51 | 51 | 51 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -1361,10 +1361,10 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 
 **French gallery · Looking south** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45594S.webp" width="300" alt="Photograph A45594S"> | <img src="../../critique/pictures/A45594S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45594S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45594S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 55 | 58 | 52 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45594S.webp" width="300" alt="Photograph A45594S"> | <img src="../../critique/pictures/A45594S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45594S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45594S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45594S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 55 | 58 | 52 | 52 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -1414,10 +1414,10 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Studium Louvre · Corner case** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46181X.webp" width="300" alt="Photograph A46181X"> | <img src="../../critique/pictures/A46181X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46181X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46181X/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 50 | 56 | 55 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46181X.webp" width="300" alt="Photograph A46181X"> | <img src="../../critique/pictures/A46181X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46181X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46181X/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46181X/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 50 | 56 | 55 | 55 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -1429,10 +1429,10 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Pavillon Lalique · Avenue front** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-33.webp" width="300" alt="Photograph CNAM-II-33"> | <img src="../../critique/pictures/CNAM-II-33/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-33/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-33/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 64 | 64 | 65 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-33.webp" width="300" alt="Photograph CNAM-II-33"> | <img src="../../critique/pictures/CNAM-II-33/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-33/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-33/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-33/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 64 | 64 | 65 | 64 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -1444,10 +1444,10 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Cour des Métiers · East doorway** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45561S.webp" width="300" alt="Photograph A45561S"> | <img src="../../critique/pictures/A45561S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45561S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45561S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 59 | 59 | 59 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45561S.webp" width="300" alt="Photograph A45561S"> | <img src="../../critique/pictures/A45561S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45561S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45561S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45561S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 59 | 59 | 59 | 63 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -1459,10 +1459,10 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Musée d’Art contemporain** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-48.webp" width="300" alt="Photograph CNAM-II-48"> | <img src="../../critique/pictures/CNAM-II-48/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-48/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-48/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 40 | 40 | 41 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-48.webp" width="300" alt="Photograph CNAM-II-48"> | <img src="../../critique/pictures/CNAM-II-48/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-48/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-48/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-48/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 40 | 40 | 41 | 39 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -1474,10 +1474,10 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Art et Décoration · Shops** · matters 2 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-40.webp" width="300" alt="Photograph CNAM-II-40"> | <img src="../../critique/pictures/CNAM-II-40/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-40/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-40/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 58 | 58 | 59 |
+| Photograph | release 8 | release 9 | release 12 | release 13 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-40.webp" width="300" alt="Photograph CNAM-II-40"> | <img src="../../critique/pictures/CNAM-II-40/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-40/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-40/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CNAM-II-40/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 58 | 58 | 59 | 59 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -1489,115 +1489,133 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 
 **Roubaix-Tourcoing · From the avenue** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46200.webp" width="300" alt="Photograph A46200"> | <img src="../../critique/pictures/A46200/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 31 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46200.webp" width="300" alt="Photograph A46200"> | <img src="../../critique/pictures/A46200/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46200/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 31 | 32 |
 
 ## A47125S
 
 **Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 43 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 43 | 42 |
 
 ## A73775XS
 
 **Cour des Métiers · Marret’s paintings lit at night** · matters 3 of 5
 
-| Photograph | release 12 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A73775XS.webp" width="300" alt="Photograph A73775XS"> | <img src="../../critique/pictures/A73775XS/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73775XS/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 43 | 46 |
+
+## A47172
+
+**Cour des Métiers · East wall over the garden** · matters 3 of 5
+
+| Photograph | release 13 |
 |---|---|
-| <img src="../../public/photos/thumbs/A73775XS.webp" width="300" alt="Photograph A73775XS"> | <img src="../../critique/pictures/A73775XS/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 43 |
+| <img src="../../public/photos/thumbs/A47172.webp" width="300" alt="Photograph A47172"> | <img src="../../critique/pictures/A47172/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 48 |
 
 ## pc-esplanade-day
 
 **Esplanade · From the Invalides roof** · matters 4 of 5
 
-| Photograph | release 9 | release 12 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 52 | 52 |
+| Photograph | release 9 | release 12 | release 13 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 52 | 52 | 52 |
+
+## A46172S
+
+**Cour des Métiers · South-west corner** · matters 3 of 5
+
+| Photograph | release 13 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46172S.webp" width="300" alt="Photograph A46172S"> | <img src="../../critique/pictures/A46172S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 53 |
 
 ## A46211S
 
 **Roubaix-Tourcoing · Gallery side** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 58 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46211S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 58 | 58 |
 
 ## A46213S
 
 **Nancy · Avenue front** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 58 |
-
-## A47127S
-
-**Les Sports · Painting by Henri Marret** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47127S.webp" width="300" alt="Photograph A47127S"> | <img src="../../critique/pictures/A47127S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 67 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46213S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 58 | 58 |
 
 ## A47169S
 
 **La Parure · Painting by Octave Guillonnet** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47169S.webp" width="300" alt="Photograph A47169S"> | <img src="../../critique/pictures/A47169S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 68 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47169S.webp" width="300" alt="Photograph A47169S"> | <img src="../../critique/pictures/A47169S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47169S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 68 | 66 |
 
-## A47171
+## A47127S
 
-**L’Enseignement · Painting by Henri Rapin** · matters 3 of 5
+**Les Sports · Painting by Henri Marret** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47171.webp" width="300" alt="Photograph A47171"> | <img src="../../critique/pictures/A47171/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 72 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47127S.webp" width="300" alt="Photograph A47127S"> | <img src="../../critique/pictures/A47127S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47127S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 67 | 67 |
 
 ## A47170
 
 **Les Transports · Painting by Henri Marret** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 75 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47170/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 75 | 73 |
+
+## A47171
+
+**L’Enseignement · Painting by Henri Rapin** · matters 3 of 5
+
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47171.webp" width="300" alt="Photograph A47171"> | <img src="../../critique/pictures/A47171/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47171/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 72 | 73 |
 
 ## A47973
 
 **Nancy · Ironworkers over the portal** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 77 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 77 | 77 |
 
 ## A47131S
 
 **L’Architecture · Painting by Henri Marret** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 79 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 79 | 78 |
 
 ## A47165S
 
 **Les Jardins · Painting by Octave Guillonnet** · matters 3 of 5
 
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47165S.webp" width="300" alt="Photograph A47165S"> | <img src="../../critique/pictures/A47165S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 84 |
+| Photograph | release 12 | release 13 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47165S.webp" width="300" alt="Photograph A47165S"> | <img src="../../critique/pictures/A47165S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47165S/release-13.webp" width="300" alt="Scene, release-13"> |
+| Outline score | 84 | 83 |

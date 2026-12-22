@@ -139,6 +139,10 @@
    {
     "release": "release-12",
     "score": 43
+   },
+   {
+    "release": "release-13",
+    "score": 44
    }
   ]
  },
@@ -236,6 +240,10 @@
    {
     "release": "release-12",
     "score": 13
+   },
+   {
+    "release": "release-13",
+    "score": 12
    }
   ]
  },
@@ -268,6 +276,10 @@
    },
    {
     "release": "release-12",
+    "score": 67
+   },
+   {
+    "release": "release-13",
     "score": 67
    }
   ]
@@ -380,6 +392,10 @@
    {
     "release": "release-12",
     "score": 27
+   },
+   {
+    "release": "release-13",
+    "score": 27
    }
   ]
  },
@@ -413,6 +429,10 @@
    {
     "release": "release-12",
     "score": 57
+   },
+   {
+    "release": "release-13",
+    "score": 58
    }
   ]
  },
@@ -445,6 +465,10 @@
    },
    {
     "release": "release-12",
+    "score": 55
+   },
+   {
+    "release": "release-13",
     "score": 55
    }
   ]
@@ -479,6 +503,10 @@
    {
     "release": "release-12",
     "score": 46
+   },
+   {
+    "release": "release-13",
+    "score": 44
    }
   ]
  },
@@ -596,6 +624,10 @@
    {
     "release": "release-12",
     "score": 73
+   },
+   {
+    "release": "release-13",
+    "score": 73
    }
   ]
  },
@@ -710,6 +742,10 @@
    {
     "release": "release-12",
     "score": 67
+   },
+   {
+    "release": "release-13",
+    "score": 68
    }
   ]
  },
@@ -871,6 +907,10 @@
    {
     "release": "release-12",
     "score": 46
+   },
+   {
+    "release": "release-13",
+    "score": 59
    }
   ]
  },
@@ -988,6 +1028,10 @@
    {
     "release": "release-12",
     "score": 51
+   },
+   {
+    "release": "release-13",
+    "score": 51
    }
   ]
  },
@@ -1028,6 +1072,10 @@
    },
    {
     "release": "release-12",
+    "score": 58
+   },
+   {
+    "release": "release-13",
     "score": 58
    }
   ]
@@ -1180,6 +1228,10 @@
    {
     "release": "release-12",
     "score": 58
+   },
+   {
+    "release": "release-13",
+    "score": 57
    }
   ]
  },
@@ -1316,6 +1368,10 @@
    },
    {
     "release": "release-12",
+    "score": 60
+   },
+   {
+    "release": "release-13",
     "score": 60
    }
   ]
@@ -1491,6 +1547,10 @@
    {
     "release": "release-12",
     "score": 33
+   },
+   {
+    "release": "release-13",
+    "score": 33
    }
   ]
  },
@@ -1594,6 +1654,10 @@
    },
    {
     "release": "release-12",
+    "score": 51
+   },
+   {
+    "release": "release-13",
     "score": 51
    }
   ]
@@ -1713,6 +1777,10 @@
    {
     "release": "release-12",
     "score": 33
+   },
+   {
+    "release": "release-13",
+    "score": 34
    }
   ]
  },
@@ -1748,6 +1816,10 @@
    },
    {
     "release": "release-12",
+    "score": 51
+   },
+   {
+    "release": "release-13",
     "score": 51
    }
   ]
@@ -1897,6 +1969,10 @@
    {
     "release": "release-12",
     "score": 49
+   },
+   {
+    "release": "release-13",
+    "score": 53
    }
   ]
  },
@@ -2025,6 +2101,10 @@
    {
     "release": "release-12",
     "score": 47
+   },
+   {
+    "release": "release-13",
+    "score": 48
    }
   ]
  },
@@ -2058,6 +2138,10 @@
    {
     "release": "release-12",
     "score": 42
+   },
+   {
+    "release": "release-13",
+    "score": 43
    }
   ]
  },
@@ -2168,6 +2252,10 @@
    {
     "release": "release-12",
     "score": 55
+   },
+   {
+    "release": "release-13",
+    "score": 55
    }
   ]
  },
@@ -2200,6 +2288,10 @@
    },
    {
     "release": "release-12",
+    "score": 63
+   },
+   {
+    "release": "release-13",
     "score": 63
    }
   ]
@@ -2370,6 +2462,10 @@
    {
     "release": "release-12",
     "score": 15
+   },
+   {
+    "release": "release-13",
+    "score": 16
    }
   ]
  },
@@ -2402,6 +2498,10 @@
    },
    {
     "release": "release-12",
+    "score": 43
+   },
+   {
+    "release": "release-13",
     "score": 43
    }
   ]
@@ -2506,6 +2606,10 @@
    {
     "release": "release-12",
     "score": 43
+   },
+   {
+    "release": "release-13",
+    "score": 43
    }
   ]
  },
@@ -2538,6 +2642,10 @@
    },
    {
     "release": "release-12",
+    "score": 57
+   },
+   {
+    "release": "release-13",
     "score": 57
    }
   ]
@@ -2641,6 +2749,10 @@
    {
     "release": "release-12",
     "score": 52
+   },
+   {
+    "release": "release-13",
+    "score": 56
    }
   ]
  },
@@ -2819,6 +2931,10 @@
    {
     "release": "release-12",
     "score": 56
+   },
+   {
+    "release": "release-13",
+    "score": 57
    }
   ]
  },
@@ -2851,6 +2967,10 @@
    },
    {
     "release": "release-12",
+    "score": 64
+   },
+   {
+    "release": "release-13",
     "score": 64
    }
   ]
@@ -2890,6 +3010,10 @@
    {
     "release": "release-12",
     "score": 65
+   },
+   {
+    "release": "release-13",
+    "score": 64
    }
   ]
  },
@@ -2923,6 +3047,10 @@
    {
     "release": "release-12",
     "score": 51
+   },
+   {
+    "release": "release-13",
+    "score": 52
    }
   ]
  },
@@ -2956,6 +3084,10 @@
    {
     "release": "release-12",
     "score": 55
+   },
+   {
+    "release": "release-13",
+    "score": 56
    }
   ]
  },
@@ -3063,6 +3195,10 @@
    {
     "release": "release-12",
     "score": 30
+   },
+   {
+    "release": "release-13",
+    "score": 30
    }
   ]
  },
@@ -3095,6 +3231,10 @@
    },
    {
     "release": "release-12",
+    "score": 60
+   },
+   {
+    "release": "release-13",
     "score": 60
    }
   ]
@@ -3230,6 +3370,10 @@
    {
     "release": "release-12",
     "score": 61
+   },
+   {
+    "release": "release-13",
+    "score": 55
    }
   ]
  },
@@ -3266,6 +3410,10 @@
    {
     "release": "release-12",
     "score": 67
+   },
+   {
+    "release": "release-13",
+    "score": 68
    }
   ]
  },
@@ -3362,6 +3510,10 @@
    },
    {
     "release": "release-12",
+    "score": 62
+   },
+   {
+    "release": "release-13",
     "score": 62
    }
   ]
@@ -3506,6 +3658,10 @@
    {
     "release": "release-12",
     "score": 56
+   },
+   {
+    "release": "release-13",
+    "score": 56
    }
   ]
  },
@@ -3538,6 +3694,10 @@
    },
    {
     "release": "release-12",
+    "score": 53
+   },
+   {
+    "release": "release-13",
     "score": 53
    }
   ]
@@ -3664,6 +3824,10 @@
    {
     "release": "release-12",
     "score": 54
+   },
+   {
+    "release": "release-13",
+    "score": 54
    }
   ]
  },
@@ -3789,6 +3953,10 @@
    {
     "release": "release-12",
     "score": 60
+   },
+   {
+    "release": "release-13",
+    "score": 59
    }
   ]
  },
@@ -3821,6 +3989,10 @@
    },
    {
     "release": "release-12",
+    "score": 62
+   },
+   {
+    "release": "release-13",
     "score": 62
    }
   ]
@@ -3961,6 +4133,10 @@
    {
     "release": "release-12",
     "score": 52
+   },
+   {
+    "release": "release-13",
+    "score": 52
    }
   ]
  },
@@ -4074,6 +4250,10 @@
    {
     "release": "release-12",
     "score": 42
+   },
+   {
+    "release": "release-13",
+    "score": 41
    }
   ]
  },
@@ -4107,6 +4287,10 @@
    {
     "release": "release-12",
     "score": 62
+   },
+   {
+    "release": "release-13",
+    "score": 61
    }
   ]
  },
@@ -4240,6 +4424,10 @@
    {
     "release": "release-12",
     "score": 49
+   },
+   {
+    "release": "release-13",
+    "score": 49
    }
   ]
  },
@@ -4275,6 +4463,10 @@
    },
    {
     "release": "release-12",
+    "score": 66
+   },
+   {
+    "release": "release-13",
     "score": 66
    }
   ]
@@ -4312,6 +4504,10 @@
    {
     "release": "release-12",
     "score": 14
+   },
+   {
+    "release": "release-13",
+    "score": 14
    }
   ]
  },
@@ -4344,6 +4540,10 @@
    },
    {
     "release": "release-12",
+    "score": 54
+   },
+   {
+    "release": "release-13",
     "score": 54
    }
   ]
@@ -4378,6 +4578,10 @@
    {
     "release": "release-12",
     "score": 52
+   },
+   {
+    "release": "release-13",
+    "score": 53
    }
   ]
  },
@@ -4542,6 +4746,10 @@
    {
     "release": "release-12",
     "score": 64
+   },
+   {
+    "release": "release-13",
+    "score": 65
    }
   ]
  },
@@ -4656,6 +4864,10 @@
    {
     "release": "release-12",
     "score": 69
+   },
+   {
+    "release": "release-13",
+    "score": 68
    }
   ]
  },
@@ -4688,6 +4900,10 @@
    },
    {
     "release": "release-12",
+    "score": 58
+   },
+   {
+    "release": "release-13",
     "score": 58
    }
   ]
@@ -4722,6 +4938,10 @@
    {
     "release": "release-12",
     "score": 59
+   },
+   {
+    "release": "release-13",
+    "score": 63
    }
   ]
  },
@@ -4853,6 +5073,10 @@
    {
     "release": "release-12",
     "score": 47
+   },
+   {
+    "release": "release-13",
+    "score": 47
    }
   ]
  },
@@ -4889,6 +5113,10 @@
    {
     "release": "release-12",
     "score": 50
+   },
+   {
+    "release": "release-13",
+    "score": 51
    }
   ]
  },
@@ -4921,6 +5149,10 @@
    },
    {
     "release": "release-12",
+    "score": 62
+   },
+   {
+    "release": "release-13",
     "score": 62
    }
   ]
@@ -4955,6 +5187,10 @@
    {
     "release": "release-12",
     "score": 39
+   },
+   {
+    "release": "release-13",
+    "score": 39
    }
   ]
  },
@@ -4987,6 +5223,10 @@
    },
    {
     "release": "release-12",
+    "score": 73
+   },
+   {
+    "release": "release-13",
     "score": 73
    }
   ]
@@ -5021,6 +5261,10 @@
    {
     "release": "release-12",
     "score": 66
+   },
+   {
+    "release": "release-13",
+    "score": 67
    }
   ]
  },
@@ -5054,6 +5298,10 @@
    {
     "release": "release-12",
     "score": 33
+   },
+   {
+    "release": "release-13",
+    "score": 33
    }
   ]
  },
@@ -5086,6 +5334,10 @@
    },
    {
     "release": "release-12",
+    "score": 60
+   },
+   {
+    "release": "release-13",
     "score": 60
    }
   ]
@@ -5221,6 +5473,10 @@
    {
     "release": "release-12",
     "score": 39
+   },
+   {
+    "release": "release-13",
+    "score": 38
    }
   ]
  },
@@ -5331,6 +5587,10 @@
    {
     "release": "release-12",
     "score": 24
+   },
+   {
+    "release": "release-13",
+    "score": 24
    }
   ]
  },
@@ -5364,6 +5624,10 @@
    {
     "release": "release-12",
     "score": 65
+   },
+   {
+    "release": "release-13",
+    "score": 67
    }
   ]
  },
@@ -5396,6 +5660,10 @@
    },
    {
     "release": "release-12",
+    "score": 43
+   },
+   {
+    "release": "release-13",
     "score": 43
    }
   ]
@@ -5574,6 +5842,10 @@
    {
     "release": "release-12",
     "score": 52
+   },
+   {
+    "release": "release-13",
+    "score": 52
    }
   ]
  },
@@ -5688,6 +5960,10 @@
    {
     "release": "release-12",
     "score": 58
+   },
+   {
+    "release": "release-13",
+    "score": 58
    }
   ]
  },
@@ -5726,6 +6002,10 @@
    {
     "release": "release-12",
     "score": 66
+   },
+   {
+    "release": "release-13",
+    "score": 66
    }
   ]
  },
@@ -5759,6 +6039,10 @@
    {
     "release": "release-12",
     "score": 22
+   },
+   {
+    "release": "release-13",
+    "score": 19
    }
   ]
  },
@@ -5791,6 +6075,10 @@
    },
    {
     "release": "release-12",
+    "score": 42
+   },
+   {
+    "release": "release-13",
     "score": 42
    }
   ]
@@ -5841,6 +6129,10 @@
    {
     "release": "release-12",
     "score": 59
+   },
+   {
+    "release": "release-13",
+    "score": 57
    }
   ]
  },
@@ -5873,6 +6165,10 @@
    },
    {
     "release": "release-12",
+    "score": 71
+   },
+   {
+    "release": "release-13",
     "score": 71
    }
   ]
@@ -6007,6 +6303,10 @@
    {
     "release": "release-12",
     "score": 51
+   },
+   {
+    "release": "release-13",
+    "score": 50
    }
   ]
  },
@@ -6043,6 +6343,10 @@
    {
     "release": "release-12",
     "score": 42
+   },
+   {
+    "release": "release-13",
+    "score": 42
    }
   ]
  },
@@ -6076,6 +6380,10 @@
    {
     "release": "release-12",
     "score": 54
+   },
+   {
+    "release": "release-13",
+    "score": 54
    }
   ]
  },
@@ -6108,6 +6416,10 @@
    },
    {
     "release": "release-12",
+    "score": 51
+   },
+   {
+    "release": "release-13",
     "score": 51
    }
   ]
@@ -6225,6 +6537,10 @@
    },
    {
     "release": "release-12",
+    "score": 46
+   },
+   {
+    "release": "release-13",
     "score": 46
    }
   ]
@@ -6387,6 +6703,10 @@
    {
     "release": "release-12",
     "score": 37
+   },
+   {
+    "release": "release-13",
+    "score": 38
    }
   ]
  },
@@ -6481,6 +6801,10 @@
    {
     "release": "release-12",
     "score": 53
+   },
+   {
+    "release": "release-13",
+    "score": 42
    }
   ]
  },
@@ -6517,6 +6841,10 @@
    {
     "release": "release-12",
     "score": 65
+   },
+   {
+    "release": "release-13",
+    "score": 64
    }
   ]
  },
@@ -6549,6 +6877,10 @@
    },
    {
     "release": "release-12",
+    "score": 52
+   },
+   {
+    "release": "release-13",
     "score": 52
    }
   ]
@@ -6605,6 +6937,10 @@
    },
    {
     "release": "release-12",
+    "score": 14
+   },
+   {
+    "release": "release-13",
     "score": 14
    }
   ]
@@ -6747,6 +7083,10 @@
    {
     "release": "release-12",
     "score": 47
+   },
+   {
+    "release": "release-13",
+    "score": 48
    }
   ]
  },
@@ -6779,6 +7119,10 @@
    },
    {
     "release": "release-12",
+    "score": 42
+   },
+   {
+    "release": "release-13",
     "score": 42
    }
   ]
@@ -6813,6 +7157,10 @@
    {
     "release": "release-12",
     "score": 59
+   },
+   {
+    "release": "release-13",
+    "score": 59
    }
   ]
  },
@@ -6846,6 +7194,10 @@
    {
     "release": "release-12",
     "score": 44
+   },
+   {
+    "release": "release-13",
+    "score": 43
    }
   ]
  },
@@ -6878,6 +7230,10 @@
    },
    {
     "release": "release-12",
+    "score": 55
+   },
+   {
+    "release": "release-13",
     "score": 55
    }
   ]
@@ -6912,6 +7268,10 @@
    {
     "release": "release-12",
     "score": 35
+   },
+   {
+    "release": "release-13",
+    "score": 35
    }
   ]
  },
@@ -6944,6 +7304,10 @@
    },
    {
     "release": "release-12",
+    "score": 52
+   },
+   {
+    "release": "release-13",
     "score": 52
    }
   ]
@@ -6978,6 +7342,10 @@
    {
     "release": "release-12",
     "score": 49
+   },
+   {
+    "release": "release-13",
+    "score": 50
    }
   ]
  },
@@ -7010,6 +7378,10 @@
    },
    {
     "release": "release-12",
+    "score": 68
+   },
+   {
+    "release": "release-13",
     "score": 68
    }
   ]
@@ -7121,6 +7493,10 @@
    {
     "release": "release-12",
     "score": 55
+   },
+   {
+    "release": "release-13",
+    "score": 57
    }
   ]
  },
@@ -7153,6 +7529,10 @@
    },
    {
     "release": "release-12",
+    "score": 59
+   },
+   {
+    "release": "release-13",
     "score": 59
    }
   ]
@@ -7190,6 +7570,10 @@
    {
     "release": "release-12",
     "score": 41
+   },
+   {
+    "release": "release-13",
+    "score": 39
    }
   ]
  },
@@ -7206,6 +7590,10 @@
    },
    {
     "release": "release-12",
+    "score": 43
+   },
+   {
+    "release": "release-13",
     "score": 43
    }
   ]
@@ -7240,6 +7628,10 @@
    {
     "release": "release-12",
     "score": 54
+   },
+   {
+    "release": "release-13",
+    "score": 50
    }
   ]
  },
@@ -7256,6 +7648,10 @@
    },
    {
     "release": "release-12",
+    "score": 69
+   },
+   {
+    "release": "release-13",
     "score": 69
    }
   ]
@@ -7274,6 +7670,10 @@
    {
     "release": "release-12",
     "score": 69
+   },
+   {
+    "release": "release-13",
+    "score": 70
    }
   ]
  },
@@ -7290,6 +7690,10 @@
    },
    {
     "release": "release-12",
+    "score": 52
+   },
+   {
+    "release": "release-13",
     "score": 52
    }
   ]
@@ -7308,6 +7712,10 @@
    {
     "release": "release-12",
     "score": 51
+   },
+   {
+    "release": "release-13",
+    "score": 52
    }
   ]
  },
@@ -7428,6 +7836,10 @@
    {
     "release": "release-12",
     "score": 50
+   },
+   {
+    "release": "release-13",
+    "score": 50
    }
   ]
  },
@@ -7530,6 +7942,10 @@
    {
     "release": "release-12",
     "score": 34
+   },
+   {
+    "release": "release-13",
+    "score": 34
    }
   ]
  },
@@ -7555,6 +7971,10 @@
    {
     "release": "release-12",
     "score": 49
+   },
+   {
+    "release": "release-13",
+    "score": 50
    }
   ]
  },
@@ -7661,6 +8081,10 @@
    {
     "release": "release-12",
     "score": 44
+   },
+   {
+    "release": "release-13",
+    "score": 43
    }
   ]
  },
@@ -7815,6 +8239,10 @@
    {
     "release": "release-12",
     "score": 22
+   },
+   {
+    "release": "release-13",
+    "score": 23
    }
   ]
  },
@@ -7917,6 +8345,10 @@
    {
     "release": "release-12",
     "score": 37
+   },
+   {
+    "release": "release-13",
+    "score": 37
    }
   ]
  },
@@ -7941,6 +8373,10 @@
   "pictures": [
    {
     "release": "release-12",
+    "score": 36
+   },
+   {
+    "release": "release-13",
     "score": 36
    }
   ]
@@ -8044,6 +8480,10 @@
    {
     "release": "release-12",
     "score": 33
+   },
+   {
+    "release": "release-13",
+    "score": 33
    }
   ]
  },
@@ -8146,6 +8586,10 @@
    {
     "release": "release-12",
     "score": 41
+   },
+   {
+    "release": "release-13",
+    "score": 41
    }
   ]
  },
@@ -8245,7 +8689,12 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-13",
+    "score": 46
+   }
+  ]
  },
  "A45504S": {
   "owner": "South esplanade",
@@ -8343,7 +8792,12 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-13",
+    "score": 29
+   }
+  ]
  },
  "A46338S": {
   "owner": "Italy and the outer pavilions",
@@ -8355,6 +8809,10 @@
    {
     "release": "release-12",
     "score": 52
+   },
+   {
+    "release": "release-13",
+    "score": 50
    }
   ]
  },
@@ -8368,6 +8826,10 @@
    {
     "release": "release-12",
     "score": 56
+   },
+   {
+    "release": "release-13",
+    "score": 55
    }
   ]
  },
@@ -8381,6 +8843,10 @@
    {
     "release": "release-12",
     "score": 31
+   },
+   {
+    "release": "release-13",
+    "score": 32
    }
   ]
  },
@@ -8393,6 +8859,10 @@
   "pictures": [
    {
     "release": "release-12",
+    "score": 58
+   },
+   {
+    "release": "release-13",
     "score": 58
    }
   ]
@@ -8407,6 +8877,10 @@
    {
     "release": "release-12",
     "score": 58
+   },
+   {
+    "release": "release-13",
+    "score": 58
    }
   ]
  },
@@ -8419,6 +8893,10 @@
   "pictures": [
    {
     "release": "release-12",
+    "score": 77
+   },
+   {
+    "release": "release-13",
     "score": 77
    }
   ]
@@ -8433,6 +8911,10 @@
    {
     "release": "release-12",
     "score": 67
+   },
+   {
+    "release": "release-13",
+    "score": 67
    }
   ]
  },
@@ -8446,6 +8928,10 @@
    {
     "release": "release-12",
     "score": 79
+   },
+   {
+    "release": "release-13",
+    "score": 78
    }
   ]
  },
@@ -8459,6 +8945,10 @@
    {
     "release": "release-12",
     "score": 84
+   },
+   {
+    "release": "release-13",
+    "score": 83
    }
   ]
  },
@@ -8472,6 +8962,10 @@
    {
     "release": "release-12",
     "score": 68
+   },
+   {
+    "release": "release-13",
+    "score": 66
    }
   ]
  },
@@ -8485,6 +8979,10 @@
    {
     "release": "release-12",
     "score": 75
+   },
+   {
+    "release": "release-13",
+    "score": 73
    }
   ]
  },
@@ -8498,6 +8996,10 @@
    {
     "release": "release-12",
     "score": 72
+   },
+   {
+    "release": "release-13",
+    "score": 73
    }
   ]
  },
@@ -8511,6 +9013,10 @@
    {
     "release": "release-12",
     "score": 43
+   },
+   {
+    "release": "release-13",
+    "score": 42
    }
   ]
  },
@@ -8524,6 +9030,10 @@
    {
     "release": "release-12",
     "score": 43
+   },
+   {
+    "release": "release-13",
+    "score": 46
    }
   ]
  },
@@ -8536,6 +9046,10 @@
   "pictures": [
    {
     "release": "release-12",
+    "score": 33
+   },
+   {
+    "release": "release-13",
     "score": 33
    }
   ]
@@ -8550,6 +9064,10 @@
    {
     "release": "release-12",
     "score": 36
+   },
+   {
+    "release": "release-13",
+    "score": 36
    }
   ]
  },
@@ -8562,6 +9080,10 @@
   "pictures": [
    {
     "release": "release-12",
+    "score": 34
+   },
+   {
+    "release": "release-13",
     "score": 34
    }
   ]
@@ -8576,6 +9098,10 @@
    {
     "release": "release-12",
     "score": 26
+   },
+   {
+    "release": "release-13",
+    "score": 23
    }
   ]
  },
@@ -8589,6 +9115,10 @@
    {
     "release": "release-12",
     "score": 45
+   },
+   {
+    "release": "release-13",
+    "score": 44
    }
   ]
  },
@@ -8602,6 +9132,10 @@
    {
     "release": "release-12",
     "score": 33
+   },
+   {
+    "release": "release-13",
+    "score": 31
    }
   ]
  },
@@ -8615,6 +9149,36 @@
    {
     "release": "release-12",
     "score": 42
+   },
+   {
+    "release": "release-13",
+    "score": 42
+   }
+  ]
+ },
+ "A46172S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-13",
+    "score": 53
+   }
+  ]
+ },
+ "A47172": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-13",
+    "score": 48
    }
   ]
  }

@@ -265,6 +265,9 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A45607S: near-copy of A45608S
 - A47996S: near-copy of A47997S
 - A45617: near-copy of A47997S
+- A47225S: near-copy of A47224S
+- A47187S: near-copy of A47186S
+- A47189S: near-copy of A47188S
 - A45564S: near-copy of A45563S
 - A45529: near-copy of A45528
 - A47895S: near-copy of A47896S
@@ -323,6 +326,3 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A47197S: near-copy of A47196S
 - A47199S: near-copy of A47198S
 - A47246S: near-copy of A47245S
-- A47189S: near-copy of A47188S
-- A47187S: near-copy of A47186S
-- A47225S: near-copy of A47224S
