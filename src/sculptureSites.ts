@@ -253,24 +253,25 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
-  // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
+  // Runs of pale glaze over a dark body: the elephants of the court (A46203S). The runs are
+  // in each cast's tone map (tools/sculpture/plate/glaze.py), so nothing is added here.
   drip: {
-    colour: 0x5b6461,
-    bloom: 0xa3a89f,
+    colour: 0x95a3a4,
+    bloom: 0x95a3a4,
     hollow: 0x1d2323,
     roughness: 0.3,
     metalness: 0,
-    weather: 1,
-    runs: 0.85,
+    weather: 0,
+    runs: 0.001,
   },
   treacle: {
-    colour: 0x2a1911,
-    bloom: 0x4b4138,
+    colour: 0x5a4a3c,
+    bloom: 0x5a4a3c,
     hollow: 0x120c08,
     roughness: 0.18,
     metalness: 0,
-    weather: 1,
-    runs: 0.3,
+    weather: 0,
+    runs: 0.001,
   },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
@@ -310,6 +311,8 @@ export const toned = new Set<string>([
   'clichy-sword',
   'lawn-nude',
   'clichy-marble',
+  'court-elephant',
+  'court-elephant-tusks',
 ])
 // Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
 const FRONT: [string, number, number][] = [

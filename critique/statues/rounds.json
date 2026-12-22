@@ -193,10 +193,11 @@
   },
   "clichy-sword": {
     "shape": "03a6a23c34ebbe42",
-    "verdict": "pass",
-    "bad": 1.5,
-    "worst": "3: ankles pinched, feet barely settle on the dome",
-    "date": "2026-12-22"
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "head about a quarter too big against A45568S; 3: ankles pinched",
+    "date": "2026-12-22",
+    "before": "03a6a23c34ebbe42"
   },
   "colonial-gable": {
     "shape": "6df0522197bbcef4",
@@ -223,33 +224,39 @@
     "before": "6bc994e85f749f93"
   },
   "court-elephant": {
-    "shape": "71c5764ad7ac37b9",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "3: blotches run over the whole animal like smeared paint",
+    "shape": "c836b4aeee6151f6",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "4: small head, the ear sits like a plate over the neck; two critics, no joint fault",
     "date": "2026-12-22",
-    "before": "71c5764ad7ac37b9"
+    "animal": true
   },
   "court-elephant-tusks": {
-    "shape": "c7e220af6c90fcb2",
-    "verdict": "fail",
+    "shape": "e9897718ff34a0ec",
+    "verdict": "pass",
     "bad": 2,
-    "worst": "2: the ear is a small paddle apart from the head",
+    "worst": "4: the tusk is a small peg on the cheek; two critics, no joint fault",
     "date": "2026-12-22",
-    "before": "c7e220af6c90fcb2"
+    "animal": true
   },
   "court-garland": {
-    "shape": "7c25051c23d6756e",
-    "verdict": "pass",
-    "bad": 2.5,
-    "worst": "14: the raised fist shows its fingers only close up",
+    "shape": "ba82e42906dd87ee",
+    "verdict": "fail",
+    "human": true,
+    "ratios": {
+      "plate": "A47965S",
+      "head": [14.4, 14.3],
+      "headWidth": [12.9, 13.3]
+    },
+    "bad": 3.5,
+    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
     "date": "2026-12-22"
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "14: staring uneven eyes, thin boneless arms, hem open from below",
+    "bad": 2,
+    "worst": "14: staring uneven eyes, thin wavy arms; one of three critics put her before the mother and child",
     "date": "2026-12-22",
     "before": "a4287313c9cec331"
   },
@@ -306,13 +313,14 @@
     "verdict": "pass",
     "bad": 1,
     "worst": "10: the bent leg ends in a point of cloth",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "ce748304d330a1eb"
   },
   "janniot-goujon": {
     "shape": "ffc6a3b621fbfaaf",
     "verdict": "fail",
     "bad": 4,
-    "worst": "7: the middle figure has no back, a hole through the head with the raised arm",
+    "worst": "7: the middle woman reads as a hood from behind, sky shows beside the raised arm, torn thin base",
     "date": "2026-12-22",
     "before": "ffc6a3b621fbfaaf"
   },
@@ -329,7 +337,8 @@
     "verdict": "pass",
     "bad": 2,
     "worst": "8: the child's raised arm hangs like a bag, heels are round knobs",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "e415cb0a889e64a7"
   },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",
