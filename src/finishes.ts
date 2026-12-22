@@ -35,9 +35,9 @@ const named = new Map<number, Finish>([
   [0xd8d2c5, 'coat'],
   // Belgium. La Construction moderne calls its walls large plates of staff on
   // a timber frame, with no imitation of stone.
-  [0xd6d1c7, 'staff'],
-  [0xdedad1, 'staff'],
-  [0xcac5ba, 'staff'],
+  [0xdad0bf, 'staff'],
+  [0xe2dac9, 'staff'],
+  [0xcdc3b1, 'staff'],
   [0xa39b8e, 'stone'],
 ])
 

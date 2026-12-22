@@ -7,9 +7,9 @@ import { backedPane, both, box, group, relief } from './kit.ts'
 // stepped crown. Heights and widths come from plate 85 of La Construction
 // moderne, 28 February 1926, a front view at about 50 pixels to the metre.
 // Depths and the long sides come from the full scan of A47136S.
-const face = 0xd6d1c7,
-  cap = 0xdedad1,
-  bed = 0xcac5ba,
+const face = 0xdad0bf,
+  cap = 0xe2dac9,
+  bed = 0xcdc3b1,
   shade = 0x6b6257,
   ink = 0x433e38
 export const upperHall = {
