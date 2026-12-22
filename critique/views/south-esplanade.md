@@ -573,6 +573,17 @@ layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 5. Road has hard-edged grey patches like peeling paint
 6. Blue globes in the arches are missing
 
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward
+2. The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated
+3. The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs
+4. The shrubs are thin and dark with bare canes; the photograph has a flowery mass
+5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
+6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
+
 **Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
 
 ## A45501S

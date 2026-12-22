@@ -13905,6 +13905,30 @@
      "Blue globes in the arches are missing"
     ],
     "holds": "Without walking views. Won against release 12 through planting and light; the planting close-up nearly passes."
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward",
+     "The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated",
+     "The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs",
+     "The shrubs are thin and dark with bare canes; the photograph has a flowery mass",
+     "The ground is smooth, streaky and empty, with a flat grey band of shadow across it",
+     "The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers"
+    ],
+    "holds": "Arches, low wall, urns, curved pavilions, posts with chains, sign, bowl of flowers and flagpole all stand where the photograph has them, in warm red marble against pale stone"
    }
   ],
   "pictures": [
