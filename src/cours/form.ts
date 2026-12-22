@@ -110,7 +110,7 @@ export class Form {
     return part
   }
   // Project onto the dominant plane when no chart is supplied.
-  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[]) {
+  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[], tints?: XYZ[]) {
     const part = this.target()
     ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
@@ -127,6 +127,7 @@ export class Form {
     const list = [a, b, c]
     for (let i = 0; i < 3; i++) {
       const [u, v] = uv ? [uv[2 * i], uv[2 * i + 1]] : chart(list[i])
+      if (tints) this.tint.setRGB(...tints[i])
       this.vertex(part, list[i], normals?.[i] ?? face, u, v)
     }
   }

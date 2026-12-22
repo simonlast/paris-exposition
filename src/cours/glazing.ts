@@ -28,7 +28,9 @@ export const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
 type Shader = { vertexShader: string; fragmentShader: string }
 
 // Small lozenges in leads. The map holds the leads in blue, one lozenge a unit
-// along each diagonal. Bright facets are the ones the maker left clear.
+// along each diagonal. The vertex colour is not a colour. Red and blue count the
+// iron ribs in either direction, one at each third. Green falls to 0 where a
+// facet meets the zinc.
 export function leadedGlass(s: Shader) {
   s.fragmentShader =
     paneChance +
@@ -41,25 +43,54 @@ export function leadedGlass(s: Shader) {
          vec2 pane=floor(lozenge),within=lozenge-pane-.5;
          float grain=max(length(dFdx(lozenge)),length(dFdy(lozenge)));
          // Beyond a few pixels a lozenge, its own character averages out.
-         float near=1.-smoothstep(.22,.75,grain);
+         float near=1.-smoothstep(.16,.5,grain);
+         // Bevels and rounded leads are far narrower, so they go first.
+         float fine=1.-smoothstep(.04,.14,grain);
          vec3 chance=mix(vec3(.5),paneChance(pane),near);
          vec3 field=paneChance(floor(lozenge/4.)+7.);
-         float clear=smoothstep(.2,.4,vColor.g);
+         // A facet square to the eye lets the sky through. One at a slant shows
+         // its leads and its edges, and turns dark. Height plays no part, so the
+         // glass stays clear overhead.
+         vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
+         vec3 flat3=cross(dFdx(vViewPosition),dFdy(vViewPosition)),sight=vViewPosition;
+         flat3-=up*dot(up,flat3);
+         sight-=up*dot(up,sight);
+         float clear=smoothstep(.82,.96,abs(dot(normalize(flat3),normalize(sight))));
+         // A rib 48 mm wide. Below a pixel it keeps its width and turns paler.
+         // The bars along the zinc are drawn the same way, since as geometry a
+         // thin sunlit edge would break up into sparks.
+         float metre=max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition)));
+         vec3 across=fwidth(vColor.rbg)+1e-5,broad=.024*across/metre,shown=max(broad,.6*across);
+         vec3 off=vec3(abs(vColor.rb-round(vColor.rb*3.)/3.),vColor.g*.6);
+         vec3 bar=clamp((shown-off)/across+.5,0.,1.)*broad/shown;
+         float rib=1.-(1.-bar.x)*(1.-bar.y)*(1.-bar.z);
+         lead=max(lead,rib);
          // Dust gathers in the lower corner of each lozenge and along the leads.
-         float dust=smoothstep(.1,.5,max(abs(within.x),abs(within.y)))*(.5+.5*chance.y);
+         float dust=smoothstep(.1,.5,max(abs(within.x),abs(within.y)));
+         dust=mix(.45,dust,near)*(.5+.5*chance.y);
+         // Seen through the near glass, the leads of the far side blur. Two sharp
+         // sets of leads would weave rings. The far side is drawn in its own pass,
+         // turned over, so gl_FrontFacing cannot tell.
+         #ifdef FLIP_SIDED
+           lead*=.15;
+         #endif
+         // On dark facets some panes catch a little more light than others.
+         float fleck=paneChance(pane+31.).x;
+         diffuseColor.rgb*=mix(vec3(.095,.103,.106),vec3(.402,.451,.407),clear);
+         diffuseColor.rgb*=1.+4.*(1.-clear)*near*fleck*fleck*fleck;
          diffuseColor.rgb*=mix(vec3(.62,.68,.7),vec3(1.12,1.1,1.07),chance.z);
-         diffuseColor.a=mix(mix(.36,.74,chance.x*.85+field.x*.15)+.12*dust,mix(.22,.5,chance.x),clear);
+         diffuseColor.a=mix(mix(.66,.9,chance.x*.85+field.x*.15)+.12*dust,mix(.22,.5,chance.x),clear);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.021,.021),lead);
          diffuseColor.a=mix(diffuseColor.a,.97,lead);`,
       )
-      .replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(vColor.rgb,vec3(1.),lead);')
+      .replace('#include <color_fragment>', '')
       .replace(
         '#include <normal_fragment_maps>',
         `{
-           vec2 wave=sin(lozenge.yx*vec2(3.1,2.7)+chance.xy*6.3)*.014;
-           vec2 bevel=sign(within)*smoothstep(.3,.36,abs(within))*.16*near;
+           vec2 wave=sin(lozenge.yx*vec2(3.1,2.7)+chance.xy*6.3)*.014*near;
+           vec2 bevel=sign(within)*smoothstep(.3,.36,abs(within))*.16*fine;
            vec2 tilt=(chance.xy-.5)*.11+(field.xy-.5)*.05+wave+bevel;
-           vec2 round=sign(within)*smoothstep(.42,.5,abs(within))*.75;
+           vec2 round=sign(within)*smoothstep(.42,.5,abs(within))*.75*fine;
            tilt=mix(tilt,round,lead);
            normal=paneTilt(normal,vViewPosition,vMapUv,vec2(tilt.x+tilt.y,(tilt.x-tilt.y)*.57)*mix(.4,1.,near));
          }`,
@@ -69,14 +100,14 @@ export function leadedGlass(s: Shader) {
         `// Bevels and dust throw sunlight about, so a facet turned to the sun
          // goes white while its neighbours only dim what stands behind them.
          float struck=dot(reflectedLight.directDiffuse,vec3(.3,.5,.2))/max(.02,dot(diffuseColor.rgb,vec3(.3,.5,.2)));
-         float white=(1.-lead)*smoothstep(.11,.21,struck*(.8+.4*chance.z));
+         float white=clear*(1.-lead)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
          diffuseColor.a=mix(diffuseColor.a,.93,white);
-         totalDiffuse=reflectedLight.directDiffuse*(1.+2.2*white)+reflectedLight.indirectDiffuse*mix(.45,1.,white);
+         totalDiffuse=reflectedLight.directDiffuse*(1.+2.9*white)+reflectedLight.indirectDiffuse*mix(.45,1.,white);
          ${thinGlass}`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
-        '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor+.1*dust,.6,lead);',
+        '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor+.1*dust+.12*(1.-fine)+.2*(1.-near),.6,lead);',
       )
 }
 
