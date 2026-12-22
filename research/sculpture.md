@@ -80,3 +80,16 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Plates: A47122S and A47125S, two faces of the pylon with the same carving, about 160 by 535 plate pixels each. Sculptor not known to us.
 - Shape: `tools/court_builder.py` lays both flat, fits one to the other and averages them. `relief.py` sharpens the mean with Swin2SR (Apache 2.0), takes surface directions from Marigold (OpenRAIL++) and fits the heights. `panel.py` cuts the mesh.
 - Seen: the whole figure, a nude with a mallet in the raised hand and a tool in the other, hair and drapery blown back. Inferred: the depth, 6 cm, and that all four faces carry it.
+
+## Fruit and flowers, Galerie des boutiques
+
+- Photographs: Cadé's square-on plate in *La Construction moderne*, 6 September 1925, p. 577 (link only), which gives the place of every large piece on three piers; A47099, which gives depth, edges and colour; A45587S, from the garden.
+- Shape: `tools/sculpture/arcade_fruit.py`, then `pack.py --still`.
+- Seen: gourds, larger blooms, hanging bunches, outline of the heap, flowers over and under the grille. Inferred: the small fruit between, the undersides, and the kinds of flower.
+
+## Figure with the garland, decorators' court
+
+- Plates: A47966S (2000 pixels, the figure about 600 high) and A47965S from the same spot. Sculptor not known yet.
+- Shape: `tools/sculpture/court/`. Body from the sharpened photograph, head and raised hand from a restored crop of it, roses and leaves carved over the planed garland and cut deeper where the photograph shows a hollow.
+- Seen: the outline from the west, her pose, the cap of hair with its lit edge, the raised hand with its fold, the garland in three swags of roses with fluted bands, the plinth of two blocks. Inferred: the features of the face, which is in shade, the lowered hand, the far side, the whole back, and every rose that the camera did not see.
+- Place, from the ground line of the plinth in A47965S: about 0.3 m nearer the camera than the air photograph gave. Height 1.95 m with the slab under the feet, on a plinth of 0.51 m.

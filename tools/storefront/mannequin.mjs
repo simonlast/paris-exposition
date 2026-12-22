@@ -46,6 +46,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       bob = true,
       knot = false,
       sleek = false,
+      ripple = 1,
       crop = -0.19,
       cell = 0.0048,
     } = {},
@@ -123,7 +124,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     // Waved hair, close to the skull, with a roll at the nape.
     // Or combed flat and drawn back to a knot, or flat with curls at the nape.
     const wave = knot
-      ? (p) => 0.0007 * Math.sin((p.y - 0.55 * p.z) * 420 + 40 * p.x)
+      ? (p) => 0.0007 * ripple * Math.sin((p.y - 0.55 * p.z) * 420 + 40 * p.x)
       : (p) => (sleek ? 0.1 : 1) * 0.0022 * Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
     const shell = blend(
       sleek ? 0.006 : 0.014,
@@ -183,21 +184,22 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       region = 'hose',
       shoe = 'shoe',
       cell = 0.0095,
+      slim = 1,
       shod,
     } = {},
   ) {
     for (const [i, [fx, fz, yaw]] of feet.entries()) {
       const f = on(frame, fx, 0, fz, 0, yaw)
       const leg = blend(
-        0.034,
-        capsule(V(0, 0.09, -0.012), V(0, 0.2, -0.016), 0.0255, 0.0315),
-        capsule(V(0, 0.2, -0.016), V(0, 0.33, -0.014), 0.0315, 0.0465),
-        capsule(V(0, 0.33, -0.014), V(0, 0.46, 0.002), 0.046, 0.044),
-        capsule(V(0, 0.46, 0.002), V(0, knee + 0.3, 0.004), 0.0465, 0.066),
-        egg(V(0, 0.335, -0.034), V(0.04, 0.1, 0.031)),
+        slim < 1 ? 0.02 : 0.034,
+        capsule(V(0, 0.09, -0.012), V(0, 0.2, -0.016), 0.0255 * slim, 0.0315 * slim),
+        capsule(V(0, 0.2, -0.016), V(0, 0.33, -0.014), 0.0315 * slim, 0.0465 * slim),
+        capsule(V(0, 0.33, -0.014), V(0, 0.46, 0.002), 0.046 * slim, 0.044 * slim),
+        capsule(V(0, 0.46, 0.002), V(0, knee + 0.3, 0.004), 0.0465 * slim, 0.066 * slim),
+        egg(V(0, 0.335, -0.034 * slim), V(0.04 * slim, 0.1, 0.031 * slim)),
         egg(V(0, 0.475, 0.018), V(0.03, 0.05, 0.022)),
         capsule(V(0, 0.082, -0.004), V(0, 0.036, 0.084), 0.03, 0.026),
-        egg(V(0.0, 0.09, -0.012), V(0.034, 0.018, 0.026)),
+        egg(V(0.0, 0.09, -0.012), V(0.034 * slim, 0.018, 0.026)),
       )
       solid(leg, V(-0.09, 0.03, -0.11), V(0.09, crop, 0.13), region, {
         frame: f,
@@ -245,7 +247,12 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       )
     }
   }
-  function hand(frame, wrist, tip, { spread = 1, region = 'wax', cell = 0.005, stub = 0.12 } = {}) {
+  function hand(
+    frame,
+    wrist,
+    tip,
+    { spread = 1, region = 'wax', cell = 0.005, stub = 0.12, root = 0.027 } = {},
+  ) {
     const dir = tip.clone().sub(wrist).normalize(),
       side = V(0, 1, 0).cross(dir).normalize(),
       lift = dir.clone().cross(side)
@@ -254,7 +261,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     // The palm is one soft mass. Fingers keep the gaps between them.
     const palm = blend(
       0.012,
-      capsule(f(-stub, 0, 0), f(0, 0, 0), 0.027, 0.0205),
+      capsule(f(-stub, 0, 0), f(0, 0, 0), root, 0.0205),
       capsule(f(0, 0.009, 0), f(0.052, 0.011, 0), 0.0155, 0.0145),
       capsule(f(0, -0.009, 0), f(0.052, -0.011, 0), 0.015, 0.014),
     )

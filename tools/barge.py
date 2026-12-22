@@ -2,13 +2,13 @@
 
 The plate is laid flat with its fitted camera and twelve corners of the window
 frames. Film grain is taken out and nothing is sharpened. The painting repeats
-every three windows, 6 m, so one repeat covers the whole side.
+every three windows, 5.4 m (6 m in the early fit used here), so one repeat covers the whole side.
 
 A couple on the quay hides part of one bay, and the edge of the quay hides the
 feet of the flowers. Those parts are filled from the same flowers elsewhere on
 the boat, and no flower is drawn.
 
-python3 tools/barge.py    write public/paintings/delices.webp
+python3 tools/barge.py    write public/paintings/delices.webp and delices-lace.webp
 
 Needs scipy and bm3d.
 """
@@ -22,7 +22,8 @@ from restore import quiet
 
 plate = root / 'public/photos/full/A73765X.jpg'
 rad = np.pi / 180
-# mayQuay in src/survey.ts: x, eye, z, yaw, pitch, roll, field of view, shift.
+# An early fit of the camera: x, eye, z, yaw, pitch, roll, field of view, shift.
+# lay_flat() takes up what it lacks. The camera in use is mayQuay in src/survey.ts.
 camera = -134.421926, -2.361486, 80.779505, 24.8221758, 0.5198351, 0.4749385, 33.010564, -0.0492752
 # Outer corners of the frames: middle of the window along the boat, side, and
 # whether it is the top or the shoulder below it. Then its place on the plate.
@@ -146,8 +147,28 @@ def complete(a):
     return np.where(frames[..., None], soft(a, 2.5), a)
 
 
+def lace(lab):
+    """The curtain of the second window: 81 x 73 cm of it, laid flat. The scene
+    repeats it in the mirror, so no seam shows."""
+    seen = np.float32([[743, 1562.4], [864, 1554.4], [864, 1668], [743, 1683]])
+    size = 243, 219
+    at = cv2.getPerspectiveTransform(seen - np.float32([80, 1380]), np.float32([[0, 0], [size[0], 0], size, [0, size[1]]]))
+    flat = cv2.warpPerspective(lab, at, size, flags=cv2.INTER_CUBIC)
+    # Even out the shade of the window's head, and match the pale frame beside it.
+    light = flat[..., 0]
+    light = light - soft(light, 45) + light.mean()
+    frame = np.percentile(lab[200:280, 809:822, 0], 60)
+    print('lace', round(float(light.mean()), 1), 'beside the frame', round(float(frame), 1))
+    show = linear(cv2.cvtColor(np.float32(np.dstack([light, flat[..., 1:] * 0.4])), cv2.COLOR_LAB2RGB).clip(0, 1))
+    show *= 0.86 / linear(cv2.cvtColor(np.float32([[[frame, 0, 0]]]), cv2.COLOR_LAB2RGB)).mean()
+    path = root / 'public/paintings/delices-lace.webp'
+    out = np.uint8(np.clip(screen(np.float32(show)), 0, 1) * 255 + 0.5)[..., ::-1]
+    cv2.imwrite(str(path), out, [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
 if __name__ == '__main__':
     lab = clean(cv2.imread(str(plate))[1380:1780, 80:1330])
+    lace(lab)
     place = lay_flat() @ np.float64([[1, 0, 80], [0, 1, 1380], [0, 0, 1]])
     flat = cv2.warpPerspective(lab, place, (wide, high), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     light = lambda a: linear(np.clip(cv2.cvtColor(np.float32(a), cv2.COLOR_LAB2RGB), 0, 1))

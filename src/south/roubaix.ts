@@ -8,6 +8,8 @@ import { lawn } from '../gardens.ts'
 import { martelTrees } from './martelTrees.ts'
 import { privets } from './privets.ts'
 import { fuse, painted, sheet, slab } from '../southKit.ts'
+import { roubaixName } from '../signs/provinces.ts'
+import { solid } from '../signs/solid.ts'
 import { words } from './gardenPavilions.ts'
 import { courses, lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
@@ -169,7 +171,7 @@ function dressings(f: Front) {
   parts.push(slab(0, low, 0.07, 2 * half, high - low, 0.14, 0xeae4d7))
   parts.push(
     ...[
-      ...words('ROUBAIX-TOURCOING', 0, 3.93, 2.9, 0.23, 0.05, 0x55534f),
+      painted(solid(roubaixName(3.93, 0.23), -0.004, 0), 0x55534f),
       ...words("TAPIS, ÉTOFFES D'AMEUBLEMENT", 0, 3.53, 2.9, 0.135, 0.024, 0x5b5955),
     ].map((g) => g.translate(0, 0, 0.165)),
   )

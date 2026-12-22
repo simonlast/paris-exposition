@@ -590,7 +590,8 @@ function sign() {
   })
 }
 
-// The green hut with a tent roof at the stern of the last barge.
+// The green hut with a tent roof (A45420S). It stands on the stern of Délices,
+// see flowerBoat.ts.
 function tent() {
   const s = new Skin()
   const [w, h, n] = [2.35, 0.78, 6]
@@ -618,15 +619,11 @@ function tent() {
 }
 function hut() {
   const a = -151,
-    d = -5.9
-  finish('timber', () => {
-    box(a, -8.4, d, 5.4, 1.5, 5, tar)
-    for (let i = 0; i < 22; i++) box(a - 2.6 + i * 0.247, -6.9, d, 0.235, 0.05, 5, plank)
-  })
+    d = -6.15
   finish('paint', () => {
-    box(a, -6.85, d, 3.9, 3.4, 3.9, 0x8d9a8a)
+    box(a, -7.42, d, 3.9, 3.97, 3.9, 0x8d9a8a)
     for (const s of [-1, 1])
-      for (const e of [-1, 1]) box(a + s * 1.96, -6.85, d + e * 1.96, 0.12, 3.42, 0.12, 0x6d7a6b)
+      for (const e of [-1, 1]) box(a + s * 1.96, -7.42, d + e * 1.96, 0.12, 3.99, 0.12, 0x6d7a6b)
     box(a + 1.98, -5.55, d + 0.1, 0.06, 1.15, 1.6, 0x7a5b45)
     for (const e of [-1, 1])
       for (const f of [0, 1])

@@ -197,10 +197,10 @@ export const seats: Seat[] = [
   [34.08, 368.05, 97],
   [34.0, 355.5, 92],
   [34.12, 354.85, 80],
-  // A45489. Loose chairs under and before the foreign gallery.
+  // A45489. Loose chairs under and before the foreign gallery. One more stood by the
+  // seat on 18 June. A46163S of 31 August is clear there, and so is the walk here.
   [-41.17, 338.8, 238, 'arm'],
   [-40.62, 338.2, 262, 'arm'],
-  [-44.72, 339.6, 118],
   [-45.67, 330.5, 78],
   [-42.77, 325.6, 180],
   [-37.07, 328.1, 176],

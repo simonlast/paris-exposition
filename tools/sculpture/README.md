@@ -252,6 +252,24 @@ beside the photograph, a masked second pass for any limb that moved, `cut.py`,
 more than about ten metres. For a face or hand the visitor can walk up to, go on
 with the steps above.
 
+### A restored head on a whole figure
+
+A whole figure gives a face only some 130 pixels, so the shape comes back bald
+and blank. The garland figure of the decorators' court (`court/`) shows the way
+round it, about two hours with the waiting:
+
+1. Take the haze out of the cut-out first (local contrast, soft shoulders). A
+   flat grey cut-out gives a blocky, faceted shape.
+2. Shape the whole figure from the sharpened photograph. `solid.py`, then
+   `camera.py` finds the photographer's place from the outline and `beside.py`
+   shows both from there. Four per cent of outline error is a good shape.
+3. Crop head and hand, restore only that crop with `paint.py`, shape it alone.
+4. Find its camera too. Both looked at the same photograph, so one can be laid
+   over the other (`court/lay.py`, `slide.py`), then joined on distances
+   (`court/graft.py`).
+5. Patterned carving, such as roses, comes out as cracked rock. Read each
+   rose's place off the enlarged photograph and carve it (`court/roses.py`).
+
 ### What failed, so nobody tries it again
 
 | Tried | What went wrong |

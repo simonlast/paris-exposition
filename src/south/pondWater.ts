@@ -55,6 +55,10 @@ export function pondWater() {
        bool lilyPool(vec3 at){ return length(at.xz-vec2(${lily.join()}))<${f(fit.scale * (basin.pool + 0.4))}; }
        vec4 pondSevres(vec3 o,vec3 d,out vec3 way,out float veil){
          float near=1e5; vec3 tone=vec3(0.); way=vec3(0.,1.,0.); veil=0.;
+         // Steeper than this a ray clears the arches and the urns. Both stand far enough
+         // off, and the urns and halls all lie north of the pool.
+         bool low=d.y<.95*length(d.xz);
+         if(low&&d.z<0.){
          ${urns
            .filter((u) => u.s > 0)
            .map(({ x, z }) => {
@@ -74,8 +78,9 @@ export function pondWater() {
            float t=pondBox(o,d,c,vec3(${[hall.long / 2, 3.05, hall.deep / 2].map((v) => f(v / fit.scale))}));
            if(t<near){near=t;vec3 p=o+t*d-c;way=abs(p.x)>${f(hall.long / 2 / fit.scale - 0.01)}?vec3(sign(p.x),0.,0.):vec3(0.,0.,sign(p.z));tone=vec3(.60,.57,.50);}
          }
+         }
          // Four stepped arches.
-         for(int k=0;k<4;k++){
+         if(low) for(int k=0;k<4;k++){
            vec2 r=vec2(k<2?.7071:-.7071,k==0||k==3?.7071:-.7071);
            vec2 u=vec2(r.y,-r.x);
            float t=(${f(basin.ring - basin.thick / 2)}-dot(o.xz,r))/dot(d.xz,r);
@@ -92,7 +97,7 @@ export function pondWater() {
            if(t<near){near=t;way=vec3(0.);tone=vec3(.07,.068,.064);}
          }
          // The low wall, and rose bushes with light between them.
-         for(int k=0;k<2;k++){
+         if(low) for(int k=0;k<2;k++){
            float R=k==0?5.45:${f(basin.ring - 0.12)},a=dot(d.xz,d.xz),b=dot(o.xz,d.xz);
            float t=(-b+sqrt(max(0.,b*b-a*(dot(o.xz,o.xz)-R*R))))/a;
            vec3 p=o+t*d;
