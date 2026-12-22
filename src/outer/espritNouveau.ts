@@ -81,7 +81,8 @@ function eastWall(f: Form) {
       low: P = [1.07, 3.97]
     const holes: P[][] = []
     const span = (i: number): P => [i ? i * bay + 0.1 + post : 0.18, (i + 1) * bay + 0.1 - post]
-    for (let i = 0; i < 2; i++) for (const [b, t] of [high, low]) holes.push(rect(span(i)[0], b, span(i)[1], t))
+    for (let i = 0; i < 2; i++)
+      for (const [b, t] of [high, low]) holes.push(rect(span(i)[0], b, span(i)[1], t))
     holes.push(rect(span(2)[0], low[0], span(2)[1], low[1]))
     holes.push(rect(span(3)[0], low[0], span(3)[1], low[1]))
     holes.push(rect(span(4)[0], foot + 0.3, 15.25, low[1]))
@@ -103,7 +104,8 @@ function eastWall(f: Form) {
     // The letters, two storeys high behind the frame.
     f.use('plaster', field)
     for (let i = 0; i < 2; i++)
-      for (const [b, t] of [high, low]) f.slab(rect(span(i)[0] - 0.02, b - 0.02, span(i)[1] + 0.02, t + 0.02), -0.075, 0)
+      for (const [b, t] of [high, low])
+        f.slab(rect(span(i)[0] - 0.02, b - 0.02, span(i)[1] + 0.02, t + 0.02), -0.075, 0)
     const E: P[] = [
       [0.36, 1.24],
       [2.46, 1.24],
@@ -181,7 +183,8 @@ function front(f: Form) {
   // Coping, soffit of the slab and the short piles under it.
   f.box(width / 2, foot - 0.24, -8, width - 0.5, 0.24, 15)
   f.use('stone', 0xb3aa9b)
-  for (const x of [0.2, 4.2, 8, width - 0.2]) for (const z of [-0.22, -6.2, -12.4]) f.box(x, 0, z, 0.32, foot, 0.32)
+  for (const x of [0.2, 4.2, 8, width - 0.2])
+    for (const z of [-0.22, -6.2, -12.4]) f.box(x, 0, z, 0.32, foot, 0.32)
   f.use('stone', 0x575148)
   f.box(width / 2, 0, -8, width - 1.4, foot - 0.2, 14.2)
   // Rail over the hanging garden, with three panels between open bays.
@@ -293,22 +296,37 @@ function loggiaRoom(f: Form) {
   f.quad([0.22, ceiling, -9.3], [0.22, ceiling, -0.28], [0.22, 7.65, -0.28], [0.22, 7.65, -9.3])
 
   // Ceiling with its round eye for the tree, and the roof above.
-  f.at(0, ceiling, 0, 0, () => {
-    // Turned so that the slab lies flat: outline y runs north.
-    const eye = ring(hole.x, -hole.z, hole.r, 64)
-    const flat: P[] = [
-      [0.1, 0.1],
-      [room, 0.1],
-      [room, 9.4],
-      [column.x, 9.4],
-      [column.x, 6.4],
-      [0.1, 6.4],
-    ]
-    f.use('plaster', soffit)
-    f.slab(flat, 0, 0.36, [eye], true)
-  }, -Math.PI / 2)
+  f.at(
+    0,
+    ceiling,
+    0,
+    0,
+    () => {
+      // Turned so that the slab lies flat: outline y runs north.
+      const eye = ring(hole.x, -hole.z, hole.r, 64)
+      const flat: P[] = [
+        [0.1, 0.1],
+        [room, 0.1],
+        [room, 9.4],
+        [column.x, 9.4],
+        [column.x, 6.4],
+        [0.1, 6.4],
+      ]
+      f.use('plaster', soffit)
+      f.slab(flat, 0, 0.36, [eye], true)
+    },
+    -Math.PI / 2,
+  )
   f.use('plaster', bright)
-  f.lathe(column.x, column.z, [[floor, 0.16], [ceiling, 0.16]], 24)
+  f.lathe(
+    column.x,
+    column.z,
+    [
+      [floor, 0.16],
+      [ceiling, 0.16],
+    ],
+    24,
+  )
   f.use('stone', 0x8f897d)
   f.box((loggia + width) / 2, 7.55, -7.7, width - loggia, 0.12, 15.2)
   f.box(4, 7.55, -12.4, 7.6, 0.12, 6)
@@ -371,7 +389,16 @@ function loggiaRoom(f: Form) {
   f.at(0, 1.78, 0, 0, () => f.slab(half, 0, 0.07, [], true), -Math.PI / 2)
   f.box(6.35, 1.8, -1.3, 0.75, 0.05, 1.3)
   f.use('metal', 0xdcd8cd)
-  for (const x of [6.05, 6.65]) for (const z of [-0.75, -1.85]) f.tube([[x, floor, z], [x, 1.8, z]], 0.018, 8)
+  for (const x of [6.05, 6.65])
+    for (const z of [-0.75, -1.85])
+      f.tube(
+        [
+          [x, floor, z],
+          [x, 1.8, z],
+        ],
+        0.018,
+        8,
+      )
   gardenChair(f, 5.55, -1.5, 70)
   gardenChair(f, 6.4, -2.5, 170)
   gardenChair(f, 4.2, -2.1, 40)
@@ -401,7 +428,16 @@ function gardenChair(f: Form, x: number, z: number, bearing: number) {
       return [0.2 * Math.sin(a), 0.44, 0.19 * Math.cos(a)]
     })
     f.tube(seat, 0.011, 6)
-    f.lathe(0, 0, [[0.435, 0.19], [0.445, 0.19], [0.445, 0]], 18)
+    f.lathe(
+      0,
+      0,
+      [
+        [0.435, 0.19],
+        [0.445, 0.19],
+        [0.445, 0],
+      ],
+      18,
+    )
     const hoop = (w: number, h: number, lean: number): XYZ[] =>
       Array.from({ length: 13 }, (_, i) => {
         const a = (i * Math.PI) / 12
@@ -415,9 +451,33 @@ function gardenChair(f: Form, x: number, z: number, bearing: number) {
     })
     f.tube(arm, 0.01, 6)
     for (const s of [-1, 1]) {
-      f.tube([[s * 0.16, 0.44, 0.12], [s * 0.19, 0.2, 0.17], [s * 0.21, 0, 0.21]], 0.011, 6)
-      f.tube([[s * 0.15, 0.44, -0.13], [s * 0.18, 0.2, -0.18], [s * 0.2, 0, -0.23]], 0.011, 6)
-      f.tube([[s * 0.17, 0.44, 0.13], [s * 0.25, 0.55, 0.15], [s * 0.26, 0.66, 0.1]], 0.009, 6)
+      f.tube(
+        [
+          [s * 0.16, 0.44, 0.12],
+          [s * 0.19, 0.2, 0.17],
+          [s * 0.21, 0, 0.21],
+        ],
+        0.011,
+        6,
+      )
+      f.tube(
+        [
+          [s * 0.15, 0.44, -0.13],
+          [s * 0.18, 0.2, -0.18],
+          [s * 0.2, 0, -0.23],
+        ],
+        0.011,
+        6,
+      )
+      f.tube(
+        [
+          [s * 0.17, 0.44, 0.13],
+          [s * 0.25, 0.55, 0.15],
+          [s * 0.26, 0.66, 0.1],
+        ],
+        0.009,
+        6,
+      )
     }
   })
 }
@@ -447,13 +507,23 @@ function living(f: Form) {
     f.use('plaster', 0xe8e4d9)
     f.box(x, y, z, w, 0.75, 0.38, 0.004)
     f.use('metal', 0x17191b)
-    for (let i = 0; i * 0.75 < w - 0.1; i++) f.box(x - w / 2 + 0.375 + i * 0.75, y + 0.035, z + 0.185, 0.69, 0.68, 0.02)
+    for (let i = 0; i * 0.75 < w - 0.1; i++)
+      f.box(x - w / 2 + 0.375 + i * 0.75, y + 0.035, z + 0.185, 0.69, 0.68, 0.02)
   }
   casing(9.4, floor + 0.75, -3.4, 1.5)
   casing(9.4, floor, -6.6, 1.5)
   casing(9.4, floor + 0.75, -6.6, 1.5)
   f.use('metal', 0xc9ccca)
-  for (const x of [8.75, 10.05]) for (const z of [-3.25, -3.55]) f.tube([[x, floor, z], [x, floor + 0.75, z]], 0.014, 8)
+  for (const x of [8.75, 10.05])
+    for (const z of [-3.25, -3.55])
+      f.tube(
+        [
+          [x, floor, z],
+          [x, floor + 0.75, z],
+        ],
+        0.014,
+        8,
+      )
   // Two leather club chairs.
   for (const [x, z, turn, c] of [
     [11.3, -2.6, 200, 0x2a211c],
@@ -486,7 +556,12 @@ function dioramaHall(f: Form) {
     }
     const ledge = (y: number, out: number, up: boolean) => {
       const [a, c, A, C] = [at(i), at(i + 1), at(i, out), at(i + 1, out)]
-      const q: XYZ[] = [[A[0], y, A[1]], [C[0], y, C[1]], [c[0], y, c[1]], [a[0], y, a[1]]]
+      const q: XYZ[] = [
+        [A[0], y, A[1]],
+        [C[0], y, C[1]],
+        [c[0], y, c[1]],
+        [a[0], y, a[1]],
+      ]
       if (up) f.quad(q[0], q[1], q[2], q[3])
       else f.quad(q[3], q[2], q[1], q[0])
     }
@@ -530,7 +605,12 @@ export function espritNouveau() {
   f.at(0, 0, -depth, 180, () => f.slab(rect(-width, foot, 0, 7.65), 0, 0))
   f.at(0, 0, 0, 90, () => f.slab(rect(-depth, foot, -9.3, 7.65), 0, 0))
   f.box(width - 0.11, top - 0.02, -depth / 2, 0.22, 0.02, depth)
-  f.quad([width - 0.22, 7.6, -depth], [width - 0.22, 7.6, 0], [width - 0.22, top, 0], [width - 0.22, top, -depth])
+  f.quad(
+    [width - 0.22, 7.6, -depth],
+    [width - 0.22, 7.6, 0],
+    [width - 0.22, top, 0],
+    [width - 0.22, top, -depth],
+  )
   f.quad([width - 0.2, 7.6, -0.28], [0.22, 7.6, -0.28], [0.22, top, -0.28], [width - 0.2, top, -0.28])
   // Plinth of the statue on the lawn. The figure by Lipchitz waits for its scan.
   f.use('stone', 0xcfc8ba)
