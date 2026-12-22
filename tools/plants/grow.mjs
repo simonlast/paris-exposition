@@ -385,6 +385,7 @@ function shaped({ seed, habit }) {
 export function grow(form) {
   cell = form.cell ?? 0.3
   const { live, rnd, leaves = [] } = form.habit ? shaped(form) : growWood(form)
+  const chestnut = !form.airy && !form.loose && !form.habit
   const kids = live.map(() => 0)
   live.forEach((n) => n.parent >= 0 && kids[n.parent]++)
   live.forEach((n, i) => {
@@ -394,7 +395,6 @@ export function grow(form) {
     // angles. The lowest pair has the longest stalks and the largest leaves, so
     // each tier reaches out from under the one above it like a parasol. The
     // joints of the last summers still carry a leaf or two.
-    const chestnut = !form.airy && !form.loose
     const count = chestnut ? (n.tip ? 8 + 2 * Math.floor(rnd() * 2) : last < 6 && n.r < 0.02 ? 2 : 0) : n.tip ? 7 : last < 9 && n.r < 0.02 ? 4 : 0
     if (!count) return
     const from = live[n.parent].at
@@ -417,6 +417,15 @@ export function grow(form) {
       leaves.push({ p, blade, up, span, tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.3 * Math.sin(i * 1.7) * (n.tip ? 1 : 0.5) })
     }
   })
+  if (chestnut && !form.wall) {
+    // Sprays part from each other. Air stands between the tiers of a bough and
+    // the next, which shows as holes and dark bands from across the street.
+    const [a, b, c] = [rnd() * 9, rnd() * 9, rnd() * 9]
+    const air = ([x, y, z]) => Math.sin(1.9 * x + 1.1 * Math.sin(1.3 * z + a) + a) + Math.sin(3.1 * y + 1.2 * Math.sin(1.1 * x + b) + 0.8 * Math.sin(1.2 * z + c)) + Math.sin(1.9 * z + 1.1 * Math.sin(1.4 * x + c) + b)
+    const kept = leaves.filter((l) => air(l.p) + 0.5 * (rnd() - 0.5) > -0.95)
+    leaves.length = 0
+    leaves.push(...kept)
+  }
   if (form.wall) {
     // The shears leave a flat face that has grown out a little since.
     const { along, half } = form.wall

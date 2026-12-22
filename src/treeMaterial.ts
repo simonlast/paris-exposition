@@ -70,7 +70,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // keeps to it. The bark darkens into the ground it stands in.
         float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));
         diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.385,.31),splash*splash);
-        diffuseColor.rgb=mix(vec3(.07,.061,.046)*(.6+1.1*barkTone),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
+        diffuseColor.rgb=mix(vec3(.1,.088,.068)*(.6+1.1*barkTone),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
         )
         .replace(
           '#include <normal_fragment_maps>',

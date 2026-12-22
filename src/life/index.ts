@@ -2,7 +2,7 @@
 // the shared painted batches of kit.ts, and thinned with distance there.
 import * as T from 'three'
 import { grow } from '../bedding.ts'
-import { bush, globe, sow } from '../gardens.ts'
+import { bush, conifer, globe, sow } from '../gardens.ts'
 import { beam, placement, relief } from '../kit.ts'
 import { eastern, turf } from '../lambertSites.ts'
 import { groundHeight } from '../model.ts'
@@ -65,8 +65,9 @@ export function life() {
     const y = groundHeight(x, z)
     relief('life-crate', crate, x, y, z, size, size * 0.98, size, 0xffffff)
     const soil = y + size * 0.93
-    if (plant === 'conifer')
-      grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
+    // Young cypresses left to grow, feathery and pointed. A47096S has daylight
+    // between the boughs, and the thin one shows its stem.
+    if (plant === 'conifer') conifer(x, z, (z > 145 ? 0.235 : 0.17 + 0.02 * Math.sin(z * 9)) * (top - soil + y), top - soil + y, soil)
     else if (plant === 'fir')
       grow('spruce', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
