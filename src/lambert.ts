@@ -400,7 +400,7 @@ export function lambertPlanting() {
     shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: east ? 0.62 : 0.4, depth: 0.3, uneven: 0.3 })
     // A47096S, behind the annex and round the recess: airy shrubs of three
     // to four metres, olive to the west and reddish in the middle.
-    const [behind, screen] = [-25.35, -24.75]
+    const [behind, screen] = [-25.45, -25.1]
     tall('olive', [
       [18.9, -26, 0.8, 0.86],
       [19.5, -26, 0.9, 1.04],
@@ -418,7 +418,7 @@ export function lambertPlanting() {
       [26.6, behind, 1, 0.98],
     ])
     shrubs('laurel', [22.9, screen], [29.3, screen], 16, { size: 1.12, depth: 0.3, uneven: 0.14 })
-    shrubs('laurel', [22.8, -24.35], [29.1, -24.35], 13, { size: 0.86, depth: 0.2, uneven: 0.18 })
+    shrubs('laurel', [22.8, -24.85], [29.1, -24.85], 13, { size: 0.8, depth: 0.2, uneven: 0.18 })
     shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
     shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
       size: 1.25,

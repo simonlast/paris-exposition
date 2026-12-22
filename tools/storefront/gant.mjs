@@ -9,11 +9,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js'
+import { ShapeUtils, Vector2 } from 'three'
 import { V, drape, ellipsoid, floor } from './cloth.mjs'
 import { blend, capsule, egg, mesh } from './figure.mjs'
+import { animals, loops, merged, outline } from '../gant/animals.mjs'
 
 // The plate that carries the animals, from the middle of the name.
-const gantPanel = { half: 2.0325, low: -0.182, high: 2.077 }
+const gantPanel = { half: 2.0325, low: -0.182, high: 2.014 }
 const { PNG } = createRequire(import.meta.url)('pngjs')
 const here = (name) => new URL('./' + name, import.meta.url)
 const frames = JSON.parse(readFileSync(here('gant.json')))
@@ -943,64 +945,86 @@ function thin({ p, n, c, index }, error) {
   return out
 }
 
-// The carved panels above the windows. The plate gives the shading of the
-// carving, and the depth follows it: what is darker lies deeper.
+// The carved panels above the windows: flat floors with crisp edges, cut into
+// a plain wall and a shade darker than it, as in the plate.
 function panel(name) {
-  const tone = PNG.sync.read(readFileSync(here(`../gant/${name}.png`)))
-  const [half, low, high] = [gantPanel.half, gantPanel.low, gantPanel.high]
-  const sample = (x, y) => {
-    const u = (x + 1.75) * 400,
-      v = (1.95 - y) * 400
-    if (u < 1 || v < 1 || u > tone.width - 2 || v > tone.height - 2) return 1
-    const [i, j] = [Math.floor(u), Math.floor(v)],
-      [f, g] = [u - i, v - j]
-    const at = (a, b) => tone.data[(b * tone.width + a) * 4] / 230
-    return (
-      (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) +
-      (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g
+  const { half, low, high } = gantPanel
+  const out = { p: [], n: [], c: [], index: [] }
+  const shade = (t) => {
+    const v = t ** 2.1
+    return [v, v * (0.93 + 0.07 * t), v * (0.84 + 0.16 * t)]
+  }
+  const front = V(0, 0, 1)
+  // `floor` gives the height and tone at a point.
+  const flat = (rim, holes, floor, normal = front) => {
+    const k = out.p.length,
+      [a, ...b] = [rim, ...holes].map((ring) => ring.map(([x, y]) => new Vector2(x, y)))
+    for (const { x, y } of [a, ...b].flat()) {
+      const [z, tone] = floor(x, y)
+      out.p.push(V(x, y, z))
+      out.n.push(normal)
+      out.c.push(shade(tone))
+    }
+    for (const t of ShapeUtils.triangulateShape(a, b)) out.index.push(...t.map((i) => k + i))
+  }
+  const wall = () => [0, 1]
+  const pieces = animals[name].map((piece) => ({ ...piece, ring: outline(piece) }))
+  const edges = merged(pieces.map((piece) => piece.ring))
+  const rim = [
+    [-half, low],
+    [half, low],
+    [half, high],
+    [-half, high],
+  ]
+  // Lines that run the other way enclose wall left standing inside a piece.
+  const lines = loops(edges).map((line) => line.map(([x, y]) => new Vector2(x, y)))
+  const holes = lines.filter((line) => !ShapeUtils.isClockWise(line))
+  flat(
+    rim,
+    holes.map((line) => line.map(({ x, y }) => [x, y])),
+    wall,
+  )
+  for (const line of lines)
+    if (ShapeUtils.isClockWise(line))
+      flat(
+        line.map(({ x, y }) => [x, y]),
+        [],
+        wall,
+      )
+  // A chisel goes in deep along one side of a figure and comes out shallow at
+  // the other. In the plate each is dark on its upper left and fades from there.
+  pieces.forEach(({ ring, deep, tone }, i) => {
+    const across = ring.map(([x, y]) => 0.8 * y - 0.6 * x),
+      [low, high] = [Math.min(...across), Math.max(...across)]
+    const slope = (0.007 * deep) / (high - low)
+    flat(
+      ring,
+      [],
+      (x, y) => {
+        const s = (0.8 * y - 0.6 * x - low) / (high - low)
+        return [-0.01 * deep * (0.3 + 0.7 * s) - i * 0.00013, tone + 0.1 * (0.6 - s)]
+      },
+      V(-0.6 * slope, 0.8 * slope, 1).normalize(),
     )
+  })
+  const deep = -0.0275
+  for (const [[ax, ay], [bx, by]] of edges) {
+    const k = out.p.length,
+      side = V(ay - by, bx - ax, 0).normalize()
+    out.p.push(V(ax, ay, deep), V(bx, by, deep), V(bx, by, 0), V(ax, ay, 0))
+    out.n.push(side, side, side, side)
+    // The foot of a cut sees less of the sky than its lip.
+    out.c.push(shade(0.74), shade(0.74), shade(0.96), shade(0.96))
+    out.index.push(k, k + 2, k + 1, k, k + 3, k + 2)
   }
-  const nx = 520,
-    ny = 280
-  const p = [],
-    c = [],
-    index = []
-  // The fine grid covers the carving, and its rim stretches to the panel's edge.
-  const span = (i, n, a, b, from, to) =>
-    i === 0 ? from : i === n ? to : a + ((b - a) * (i - 1)) / (n - 2)
-  for (let j = 0; j <= ny; j++)
-    for (let i = 0; i <= nx; i++) {
-      const x = span(i, nx, -1.68, 1.68, -half, half),
-        y = span(j, ny, 1.6, 0.06, high, low)
-      const t = sample(x, y),
-        s = Math.max(0, Math.min(1, (0.99 - t) / 0.27))
-      p.push(V(x, y, -0.021 * s ** 0.8))
-      const v = Math.min(1, 0.985 * Math.min(1, t) ** 0.95) ** 2.2
-      c.push([v, v * (0.93 + 0.07 * t), v * (0.84 + 0.16 * t)])
-    }
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const a = j * (nx + 1) + i,
-        b = a + nx + 1
-      index.push(a, b, b + 1, a, b + 1, a + 1)
-    }
-  const n = p.map(() => V(0, 0, 0)),
-    u = V(0, 0, 0),
-    w = V(0, 0, 0)
-  for (let k = 0; k < index.length; k += 3) {
-    const [r, s, t] = [index[k], index[k + 1], index[k + 2]]
-    u.subVectors(p[s], p[r]).cross(w.subVectors(p[t], p[r]))
-    for (const q of [r, s, t]) n[q].add(u)
-  }
-  n.forEach((v) => v.normalize())
-  return { p, n, c, index }
+  return out
 }
 
 // Kept as whole numbers: positions in 8192nds of a metre.
 const chunks = [Uint32Array.of(0x444e4147)]
 for (const side of ['south', 'north', 'leap', 'ridge']) {
   const carved = side === 'leap' || side === 'ridge'
-  const g = thin(carved ? panel(side) : display(side), carved ? 0.0009 : 0.002),
+  const g = carved ? panel(side) : thin(display(side), 0.002),
     n = g.p.length
   const position = new Int16Array(n * 4),
     normal = new Int8Array(n * 4),
