@@ -348,6 +348,18 @@ function exposure(id: string): {
     // the west walk to about the foot of the paintings.
     case 'A46172S':
       return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
+    // Inside the hall most light comes off sunlit floors and walls. A strong sky
+    // mirrored in the black oak turned it grey.
+    case 'A73293':
+    case 'A45684S':
+      return {
+        sun: paris(id < 'A4716' ? 272 : 280, 13),
+        haze: 0.7,
+        strength: 2.6,
+        sky: 0.95,
+        environment: 0.55,
+        bounce: 1.8,
+      }
     // The painted walls under a covered sky. No plate shows a cast shadow.
     case 'A47127S':
     case 'A47131S':
@@ -358,8 +370,6 @@ function exposure(id: string): {
     case 'A47172':
     case 'A47125S':
     case 'A73775XS':
-    case 'A73293':
-    case 'A45684S':
     case 'GARVEST-1925':
       return {
         sun: paris(id < 'A4716' ? 272 : 280, 13),

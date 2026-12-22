@@ -310,7 +310,7 @@ const shades = `
     float smear=texture2D(weather,vSite.xz*1.7+vSite.y*vec2(1.3,.7)).r-.35;
     float grime=max(0.,-touched);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.27,.25),grime*clamp(.85+smear,0.,1.));
-    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.10*max(0.,touched),.16,1.);
+    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched),.16,1.);
     // Open pores and raised fibre, then the slow waves a plane leaves.
     float close=1.-smoothstep(.0008,.003,px);
     vec2 stepX=vec2(0.,.0011),stepZ=vec2(.002,0.);
