@@ -1,5 +1,7 @@
 # Proving that one version is better
 
+Marquetry is the name of the new renderer core, switched on with `?core=new`. Its scores are kept in the [benchmark](bench.md).
+
 Simon, 22 December 2026, about the new renderer: "You should be able to prove it's superior with basically no perceptual" trade-offs. This is how. It compares any two versions of the scene and knows nothing about how they draw.
 
     node tools/proof.mjs speed --old=36675529 --new=911b34e1

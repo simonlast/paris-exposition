@@ -1,4 +1,4 @@
-// The benchmark of the renderer: today's drawing and the new core at the same places of
+// The benchmark of the renderer: today's drawing and Marquetry, the new core, at the same places of
 // the same scene, by speed and by closeness to full detail. See docs/bench.md.
 //
 //   node tools/bench.mjs [commit] [--new='?core=new']        minutes, without a Mac

@@ -1,6 +1,6 @@
 # The renderer's benchmark
 
-Simon, 22 December 2026: pick a number of places in the simulation, and draw them "very fast and also high quality, as close as possible to if you were rendering everything in full detail all the time." The scene in them may change as it gets better, which tests the renderer by itself. So every run draws the same scene twice, as today and with the new core, and holds both against full detail of that same scene.
+Simon, 22 December 2026: pick a number of places in the simulation, and draw them "very fast and also high quality, as close as possible to if you were rendering everything in full detail all the time." The scene in them may change as it gets better, which tests the renderer by itself. So every run draws the same scene twice, as today and with Marquetry, the new renderer core (`?core=new`), and holds both against full detail of that same scene.
 
     node tools/bench.mjs                  the current commit, without a Mac
     node tools/bench.mjs 2afa05e1 --gpu   everything, on a Mac

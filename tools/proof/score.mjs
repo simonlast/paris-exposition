@@ -100,7 +100,7 @@ export function table(entry) {
   return [
     `Benchmark ${entry.sha}${entry.next}, ${entry.mac ? entry.visits + ' visits on a Mac' : 'quick, without a Mac'}`,
     '',
-    '| | Today | New |',
+    '| | Today | Marquetry |',
     '|---|---:|---:|',
     ...measures
       .filter(([k]) => entry.total.now[k] !== undefined)
@@ -109,7 +109,7 @@ export function table(entry) {
           `| ${name} | ${show(entry.total.now[k], u)} | ${show(entry.total.next[k], u)} |`,
       ),
     '',
-    '| Place | Today, ms | New, ms | Today, triangles | New, triangles | Today, from full detail | New, from full detail | Apart |',
+    '| Place | Today, ms | Marquetry, ms | Today, triangles | Marquetry, triangles | Today, from full detail | Marquetry, from full detail | Apart |',
     '|---|---:|---:|---:|---:|---:|---:|---:|',
     ...entry.places.map(({ name, now, next, apart }) =>
       [

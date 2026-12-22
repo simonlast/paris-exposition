@@ -7,7 +7,7 @@ export const page = (history) => `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Renderer benchmark</title>
-<meta name="claude:search" content="Benchmark of the renderer of a walkable 1925 Paris exposition. Compares today's drawing with a new core at fixed places, by frame time and by closeness to full detail, with a chart of every attempt.">
+<meta name="claude:search" content="Benchmark of the renderer of a walkable 1925 Paris exposition. Compares today's drawing with Marquetry, the new renderer core, at fixed places, by frame time and by closeness to full detail, with a chart of every attempt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Inter:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#16202b,#edf1f5);--soft:light-dark(#5a6672,#a3afbb);--rule:light-dark(#d9dee4,#2b343f);--band:light-dark(#10355a,#0b2743);--now:light-dark(#f47230,#e76624);--next:light-dark(#257de0,#338ced)}
@@ -47,7 +47,7 @@ footer{height:60px}
 </head>
 <body>
 <header><div><h1 id="title"></h1><p id="lead"></p>
-<div class="key"><span><i></i>Today's drawing</span><span><i class="next"></i>New core</span></div>
+<div class="key"><span><i></i>Today's drawing</span><span><i class="next"></i>Marquetry</span></div>
 <div class="heads" id="heads"></div></div></header>
 <main>
 <section><h2>Place by place</h2><p id="placing"></p><div class="grid" id="places"></div></section>
@@ -71,7 +71,7 @@ if (last) {
   const parts = []
   if (now.ms) parts.push(than(now.ms, next.ms, 'faster', 'slower', 'as fast as today\\'s drawing'))
   if (now.worst) parts.push(than(now.worst, next.worst, 'closer to full detail', 'further from full detail', 'as close to full detail as today\\'s drawing'))
-  $('title').textContent = 'The new core is ' + (parts.join(' and ') || 'not measured yet')
+  $('title').textContent = 'Marquetry is ' + (parts.join(' and ') || 'not measured yet')
   $('lead').textContent = 'Newest attempt: ' + day(last) + ', version ' + last.sha + (last.mac ? ', on a hosted Mac.' : ', a quick run without a Mac, which cannot tell speed.') + (last.note ? ' ' + last.note : '')
   $('heads').innerHTML = measures.filter(([k]) => ['ms', 'slow', 'longest', 'worst', 'flicker', 'ready', 'shapes', 'triangles'].includes(k) && now[k] != null)
     .map(([k, n, u]) => '<div><small>' + n + '</small><b class="n">' + say(next[k], u) + '</b><small>today ' + say(now[k], u) + '</small></div>').join('')
@@ -99,7 +99,7 @@ if (last) {
       ['now', 'next'].map((s, j) => {
         const p = list.map((e, i) => [x(i), y(e.total[s][k])]), c = 'var(--' + s + ')'
         return '<polyline fill="none" stroke-width="2" stroke-linejoin="round" stroke="' + c + '" points="' + p.join(' ') + '"/>' +
-          p.map(([a, b], i) => '<circle cx="' + a + '" cy="' + b + '" r="5" fill="' + c + '" stroke="var(--bg)" stroke-width="2"><title>' + safe(day(list[i]) + ', ' + (j ? 'new core ' : 'today ') + say(list[i].total[s][k], u)) + '</title></circle>').join('') +
+          p.map(([a, b], i) => '<circle cx="' + a + '" cy="' + b + '" r="5" fill="' + c + '" stroke="var(--bg)" stroke-width="2"><title>' + safe(day(list[i]) + ', ' + (j ? 'Marquetry ' : 'today ') + say(list[i].total[s][k], u)) + '</title></circle>').join('') +
           '<text x="' + (p.at(-1)[0] + 12) + '" y="' + (ends[j] + 4 + (close ? (j ? -up : up) * 8 : 0)) + '">' + list.at(-1).total[s][k] + '</text>'
       }).join('') + '<text x="0" y="' + (h - 4) + '">' + safe(day(list[0])) + '</text>'
   })
