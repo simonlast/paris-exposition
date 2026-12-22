@@ -90,7 +90,8 @@ function roofDeck(f: Form) {
     [x - z, y + up + ridge, 0],
   ]
   const foot = (a: number, b: number): XYZ => [a, y + up, b]
-  f.use('glass', 0x9aa3a4)
+  // Clear panes. The milky glass of the ceiling lies under them.
+  f.use('pane', 0x9aa3a4)
   f.quad(foot(-x, z), foot(x, z), top[1], top[0])
   f.quad(foot(x, -z), foot(-x, -z), top[0], top[1])
   f.tri(foot(x, z), foot(x, -z), top[1])

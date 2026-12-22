@@ -57,7 +57,7 @@ import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
 import { commissariat } from '../outer/commissariat.ts'
 import { commissariatGarden, commissariatKerbs } from '../outer/commissariatGarden.ts'
-import { commissariatSalon } from '../outer/commissariatSalon.ts'
+import { commissariatGlass, commissariatSalon } from '../outer/commissariatSalon.ts'
 import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
@@ -263,6 +263,7 @@ export const coursForms = {
   Espagne: () => espagne(),
   Commissariat: () => commissariat(),
   'Commissariat salon': () => commissariatSalon(),
+  'Commissariat glass': () => commissariatGlass(),
   'Commissariat garden': () => commissariatKerbs(),
   Pharmacie: () => pharmacie(),
   'Pharmacie inside': () => pharmacieInside(),
@@ -328,9 +329,14 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   // Glass and white cloth under a ribbed roof: about a third of the daylight above comes through,
   // so from below the ceiling itself is the brightest thing in the room, as photographed.
   const dayCloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: 0xfff6e8, emissiveIntensity: 0.55, side: T.DoubleSide })
+  // Milky glass under a roof light. The bake lets the day through it, and it is drawn as bright as
+  // that day makes it.
+  const dayGlass = dayCloth.clone()
+  dayGlass.emissiveIntensity = 0.3
+  dayGlass.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
   const add = (name: CoursForm, frame: T.Matrix4, mirrored = false) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
-      const mesh = new T.Mesh(geometry, name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish])
+      const mesh = new T.Mesh(geometry, name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : name === 'Commissariat glass' ? dayGlass : materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
@@ -466,6 +472,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
   add('Commissariat salon', outerFrames.Commissariat())
+  add('Commissariat glass', outerFrames.Commissariat())
   add('Commissariat garden', outerFrames.Commissariat())
   within(outerFrames.Commissariat(), commissariatGarden)
   within(outerFrames.Espagne(), espagneFlag)

@@ -149,6 +149,7 @@ Code in `src/outer/commissariat*.ts`, measures in `commissariatPlan.ts`. [Measur
 - The slanted air photograph is about 10 m off here. Trust plate VII.
 - The survey of the city lays today's lawns over this spot. `officeCourtGLSL` in `src/ground/layout.ts` cuts them out down to the gravel of the fair.
 - The photographs may only be linked, so there is no comparison.
+- The day comes in by the clear roof light and the milky glass under it, a form of its own (`Commissariat glass`), and by the open door. Both rooms have their own probes.
 - Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling, and the Halte-relais, which plate VII puts 8 to 10 m further north-west.
 
 ## The pavilion of the Serbs, Croats and Slovenes (plot 86)
