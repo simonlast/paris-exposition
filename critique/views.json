@@ -19245,5 +19245,69 @@
    }
   ],
   "pictures": []
+ },
+ "A47229S": {
+  "owner": "River and city",
+  "matters": 3,
+  "next": "The wall round the window is a ruler-straight grid of dark tiles; the photograph shows a plain dark surround without joints, uneven in tone",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 1.5,
+     "art": 1,
+     "materials": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "finds": [
+     "The wall round the window is a ruler-straight grid of dark tiles; the photograph shows a plain dark surround without joints, uneven in tone",
+     "The bars are thin and stand in ragged, sooty black fringes printed on the glass; the photograph's are broad, solid and crisp",
+     "The whites are burnt out: anemones, white coral and the water at the left lose their drawn lines",
+     "The glass is smooth, blurred blots like a lit print; the photograph has a fine, lively grain and panes of different brightness",
+     "Carp and weed are lemon and acid green, the coral orange; the photograph has ochre, olive and brick red",
+     "Damage of the plate is copied into the glass: green specks by the carp and on the dark fish, a grey scribble by the upper fish",
+     "Rows of white dots cross the dark wall at both sides, light leaking through a seam"
+    ],
+    "holds": "The window is the real one, copied from the photograph: both fish, coral, weeds, sea floor and the grid of twenty panes match line for line",
+    "close": [
+     {
+      "name": "01 golden carp",
+      "real": false,
+      "true": false,
+      "worst": "sooty fringe along the bars"
+     },
+     {
+      "name": "02 dark fish and coral",
+      "real": false,
+      "true": false,
+      "worst": "water bleached milky at the left"
+     },
+     {
+      "name": "03 water plants and lead lines",
+      "real": false,
+      "true": false,
+      "worst": "crumbly black bands eat into the picture"
+     },
+     {
+      "name": "04 sea floor",
+      "real": false,
+      "true": false,
+      "worst": "whites burnt out"
+     },
+     {
+      "name": "05 frame and wall",
+      "real": false,
+      "true": false,
+      "worst": "grid of identical tiles"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

@@ -399,6 +399,37 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 2. Right end of the bridge parapet: the photograph shows a dark sculpture of a figure on a sea creature beside the big lamp group. It is missing in the scene, leaving bare balustrade and a shop front.
 3. Under the bridge and on the water: the photograph has near-black shade beneath the arch and crisp small ripples. The scene is an even murky brown-green with weak shade and smeared ripples, so the arch loses its depth.
 
+## A47229S
+
+**Pavillon du Vitrail · La Mer** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47229S.webp" width="300" alt="Photograph A47229S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 1 · shape 1.5 · art 1 · materials 2.5 · light 2 · beauty 1.5
+
+1. The wall round the window is a ruler-straight grid of dark tiles; the photograph shows a plain dark surround without joints, uneven in tone
+2. The bars are thin and stand in ragged, sooty black fringes printed on the glass; the photograph's are broad, solid and crisp
+3. The whites are burnt out: anemones, white coral and the water at the left lose their drawn lines
+4. The glass is smooth, blurred blots like a lit print; the photograph has a fine, lively grain and panes of different brightness
+5. Carp and weed are lemon and acid green, the coral orange; the photograph has ochre, olive and brick red
+6. Damage of the plate is copied into the glass: green specks by the carp and on the dark fish, a grey scribble by the upper fish
+7. Rows of white dots cross the dark wall at both sides, light leaking through a seam
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 golden carp | fail | fail | sooty fringe along the bars |
+| 02 dark fish and coral | fail | fail | water bleached milky at the left |
+| 03 water plants and lead lines | fail | fail | crumbly black bands eat into the picture |
+| 04 sea floor | fail | fail | whites burnt out |
+| 05 frame and wall | fail | fail | grid of identical tiles |
+
+**Next:** The wall round the window is a ruler-straight grid of dark tiles; the photograph shows a plain dark surround without joints, uneven in tone
+
 ## A-144_0047
 
 **Esplanade · From the air** · matters 4 of 5
