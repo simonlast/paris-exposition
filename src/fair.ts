@@ -40,8 +40,9 @@ export const outline: readonly Point[] = [
   [178, -253],
   [287, -210],
   [336, -191],
-  [396, -191],
-  [396, -128],
+  // Out to where A47212S was taken, before the ring of piers
+  [404, -191],
+  [404, -128],
   [355, -118],
   // Across the river, and the quay below the Pavillon du Vitrail
   [186, 36],
@@ -73,9 +74,9 @@ export const outline: readonly Point[] = [
   [-125.4, 278],
   [-125.4, 226],
   [-124, 224],
-  [-124, 146],
+  [-124, 148.4],
   // Round the toy village
-  [-147, 141],
+  [-147, 141.7],
   [-199, 147],
   [-208, 140],
   // Left bank to the Pont de l'Alma, and back across the river

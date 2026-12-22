@@ -53,6 +53,16 @@
   ],
   "image": "photos/A-145_0002.jpg"
  },
+ "A45418": {
+  "supports": [
+   "76",
+   "78"
+  ],
+  "files": [
+   "paintings/river.webp"
+  ],
+  "shows": "La Tamise with its painted tent and stair, the houseboat being fitted out, and La Corne d’Or."
+ },
  "afgc-bridge": {
   "type": "article",
   "title": "Pont Alexandre III · Structure",

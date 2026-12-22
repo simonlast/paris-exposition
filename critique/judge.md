@@ -16,6 +16,6 @@ Assume that both are fake. Open every picture, and find the worst detail in A an
 
 **4. Losses.** Anything that is worse in the one you prefer, and anything in either that the photograph does not support.
 
-**5. Close-ups that still look plainly fake** in the better one, by name. Say "none" only after listing what you inspected.
+**5. Close-ups that still look plainly fake** in the better one, by name. Say "none" only after listing what you inspected. Go through the plain fails in what counts, stone and figures first. Being better than the other one does not help it here.
 
-**6. Grades** from 0 to 4 in half steps for A and for B, with the table in what counts: layout, shape, art, materials, planting, light, beauty, and the whole.
+**6. Grades** from 0 to 4 in half steps for A and for B, with the table in what counts and its plain fails. Grade each against a photograph of the real place, never against the other one: layout, shape, art, materials, planting, light, beauty, and the whole.

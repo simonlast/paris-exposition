@@ -38,6 +38,8 @@ export const walks = [
   { name: 'nancy', from: [2, 420], to: [24, 391], stops: [34, 22, 14] },
   { name: 'cour des métiers', from: [0, 480], to: [0, 540], stops: [58, 40, 25] },
   { name: 'poland', from: [165, -121], to: [204, -122], stops: [38, 30, 24], up: 5 },
+  // The hall floor once lay in two sheets.
+  { name: 'polish hall', from: [197.5, -121.1], to: [207, -121.9], stops: [9.5, 6, 4], up: 0 },
   { name: 'cours west', from: [-60, -100], to: [-160, -110], stops: [95, 55, 25] },
   { name: 'italy', from: [5, -140], to: [-27, -126], stops: [34, 22, 14], up: 5 },
 ]

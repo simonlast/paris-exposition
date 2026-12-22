@@ -53,7 +53,7 @@ function clip(sprouts: Sprout[]) {
 }
 
 // Local seeds leave the shared layout sequence in kit.ts untouched.
-function dice(x: number, z: number) {
+export function dice(x: number, z: number) {
   const p = new T.Vector3(x, 0, z).applyMatrix4(placement())
   let a =
     Math.imul(Math.round(p.x * 100) ^ 0x5bd1e995, 0x9e3779b1) ^
@@ -114,6 +114,7 @@ export function blades(
   at: [x: number, z: number][],
   height: (x: number, z: number) => number,
   wild = false,
+  size = 0.96,
 ) {
   grow(
     wild ? 'rough' : 'sward',
@@ -121,7 +122,7 @@ export function blades(
       x,
       y: height(x, z),
       z,
-      size: 0.96,
+      size,
       height: uneven(x, z),
       turn: quarter(x, z),
       // Lie along the slope, or half of a tile would sink into it.
@@ -137,7 +138,7 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52 } = {},
+  { wild = false, tile = 0.52, trim = false } = {},
 ) {
   const inside = (x: number, z: number) => {
     let odd = false
@@ -151,6 +152,26 @@ export function turfed(
     zs = line.map((p) => p[1])
   const r = 0.2 * tile
   const at: [number, number][] = []
+  // Trimmed: whole tiles in the middle and quarter tiles along the edge, so that
+  // the blades end where the outline does.
+  if (trim) {
+    const fine: [number, number][] = []
+    const clear = (x: number, z: number, r: number) =>
+      [-r, 0, r].every((a) => [-r, 0, r].every((b) => inside(x + a, z + b)))
+    const half = tile / 2,
+      quarter = tile / 4
+    for (let x = Math.min(...xs) + half; x < Math.max(...xs) + half; x += tile)
+      for (let z = Math.min(...zs) + half; z < Math.max(...zs) + half; z += tile)
+        if (clear(x, z, 0.58 * tile)) at.push([x, z])
+        else
+          for (const a of [-quarter, quarter])
+            for (const b of [-quarter, quarter]) {
+              const small: [number, number] = [x + a, z + b]
+              if (clear(...small, 0.17 * tile)) fine.push(small)
+            }
+    blades(fine, height, wild, 0.96 * 0.5 * (tile / 0.52))
+    return blades(at, height, wild)
+  }
   for (let x = Math.min(...xs) + tile / 2; x < Math.max(...xs); x += tile)
     for (let z = Math.min(...zs) + tile / 2; z < Math.max(...zs); z += tile)
       if ([-r, r].every((a) => [-r, r].every((b) => inside(x + a, z + b)))) at.push([x, z])
@@ -992,19 +1013,25 @@ function turfMaterial(map: T.Texture) {
         // Seen between the blades: shorter shoots, dead stalks and moss.
         vec3 scan=texture2D(map,vTurf/.62).rgb/textureLod(map,vTurf,9.).rgb;
         float litter=dot(scan,vec3(.3,.5,.2));
-        vec3 thatch=mix(vec3(.09,.092,.038),vec3(.112,.13,.05),tuft.x)*grassTone(tuft,.8)*shoots(vTurf)*mix(1.,litter,.5);
+        vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),tuft.x)*grassTone(tuft,.8)*shoots(vTurf)*mix(1.,litter,.25);
         // Where no blades stand, the same grass from afar, in the same light.
         vec3 crown=vec3(.147,.158,.07)*mix(.86,1.12,tuft.x)*mix(1.,litter,.5*(1.-smoothstep(30.,70.,away)));
         crown*=grassTone(tuft,1.);
-        float turfAway=smoothstep(mix(24.,8.,steep),mix(42.,24.,steep),away);
-        diffuseColor.rgb=mix(thatch,crown,turfAway);`,
+        // It lightens with distance as the blades do.
+        float turfAway=smoothstep(3.,mix(17.,24.,steep),away);
+        diffuseColor.rgb=muted(mix(thatch,crown,turfAway));`,
         )
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
         reflectedLight.directDiffuse*=.44;
-        reflectedLight.indirectDiffuse*=mix(.78,1.,turfAway);`,
+        reflectedLight.indirectDiffuse*=vec3(1.36,1.2,.96);`,
+        )
+        // After the bounced light, which replaces the ambient light above.
+        .replace(
+          '#include <aomap_fragment>',
+          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=mix(.78,1.,turfAway);',
         )
   }
   return material

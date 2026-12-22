@@ -51,12 +51,19 @@ export const localVisibility = `
           }
 `
 export const masonryLayer = 13
+// By the end of a finish's key, a way to give another finish the same code
+// with the light switched off. See drawAlike.
+export const unlit = new Map<string, (material: T.Material) => void>()
 // A close map resolves self-shadow within one small, static assembly. The
 // scene shadow still supplies long-range occlusion from nearby buildings.
 export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, leftGutter = 0) {
   const resolution = 1024
   const field = sunlight(centre, extent, masonryLayer, resolution, leftGutter)
   const halfWidth = (extent * (resolution + leftGutter)) / resolution
+  const suffix = '-local-sun-' + extent + '-' + halfWidth
+  // Everything lies outside the light's map.
+  const outside = new T.Matrix4().set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 1)
+  unlit.set(suffix, (material) => receive(material, outside))
   // Only the first mesh in each group casts. Its siblings share the
   // same surface and transform across camera, LOD and reflection passes.
   for (const group of groups) {
@@ -66,10 +73,18 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, 
     const mat = source.clone()
     const key = source.customProgramCacheKey(),
       configure = source.onBeforeCompile
-    mat.customProgramCacheKey = () => key + '-local-sun-' + extent + '-' + halfWidth
+    mat.customProgramCacheKey = () => key
+    mat.onBeforeCompile = configure
+    receive(mat, field.matrix)
+    for (const mesh of group) mesh.material = mat
+  }
+  function receive(mat: T.Material, matrix: T.Matrix4) {
+    const key = mat.customProgramCacheKey(),
+      configure = mat.onBeforeCompile
+    mat.customProgramCacheKey = () => key + suffix
     mat.onBeforeCompile = (s, renderer) => {
       configure.call(mat, s, renderer)
-      s.uniforms.sunMatrix = { value: field.matrix }
+      s.uniforms.sunMatrix = { value: matrix }
       s.uniforms.sunDepth = { value: field.depth }
       s.vertexShader =
         'uniform mat4 sunMatrix; centroid varying vec3 lightUV;\n' +
@@ -104,7 +119,6 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, 
       `,
         )
     }
-    for (const mesh of group) mesh.material = mat
   }
   return field
 }

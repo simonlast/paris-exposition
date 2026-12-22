@@ -254,18 +254,52 @@ function aisles(m: Mass) {
       foot = -92.5 + side * 29.3
     const from = side > 0 ? -166 : -374,
       to = side > 0 ? -374 : -166
-    const mid = wall + (foot - wall) * 0.42
+    // The sheets round each end start along a line from (wall, 104) to
+    // (foot, 76.2) and rise evenly. Stop the long slopes on that line, or the
+    // two lie in one plane and flicker.
+    const share = 0.42,
+      mid = wall + (foot - wall) * share,
+      sign = Math.sign(to - from)
+    const stop = (t: number, end: number) => -270 + end * sign * (104 - 27.8 * t)
+    const edge = 17.65 + 4.75 * share
     // A flat lead gutter walk, a step, then the long slope with its rooflights.
-    m.quad([wall, 17.6, from], [wall, 17.6, to], [mid, 18.4, to], [mid, 18.4, from], zinc, Finish.lead)
-    m.quad([mid, 18.4, from], [mid, 18.4, to], [mid, 19.7, to], [mid, 19.7, from], 0x4c4d4a, Finish.lead)
     m.quad(
-      [mid, 19.7, from],
-      [mid, 19.7, to],
-      [foot, 22.4, to],
-      [foot, 22.4, from],
+      [wall, 17.6, stop(0, -1)],
+      [wall, 17.6, stop(0, 1)],
+      [mid, 18.4, stop(share, 1)],
+      [mid, 18.4, stop(share, -1)],
+      zinc,
+      Finish.lead,
+    )
+    m.quad(
+      [mid, 18.4, stop(share, -1)],
+      [mid, 18.4, stop(share, 1)],
+      [mid, edge, stop(share, 1)],
+      [mid, edge, stop(share, -1)],
+      0x4c4d4a,
+      Finish.lead,
+    )
+    m.quad(
+      [mid, edge, stop(share, -1)],
+      [mid, edge, stop(share, 1)],
+      [foot, 22.4, stop(1, 1)],
+      [foot, 22.4, stop(1, -1)],
       glazing,
       Finish.glassRoof,
     )
+    // The ends of the gutter walk, seen from both sides.
+    for (const end of [-1, 1])
+      for (const [a, b] of [
+        [0, share],
+        [share, 0],
+      ]) {
+        const at = (t: number, high: boolean): [number, number, number] => [
+          wall + (foot - wall) * t,
+          high ? 17.65 + 4.75 * t : 17.6 + (0.8 * t) / share,
+          stop(t, end),
+        ]
+        m.quad(at(a, false), at(b, false), at(b, true), at(a, true), 0x5c5d59, Finish.lead)
+      }
   }
 }
 

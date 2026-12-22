@@ -120,14 +120,48 @@ const jets = [
 export const opening = { half: 4.24, foot: 1.74, head: 6.94 }
 const pitch = 0.834,
   tier = 2.6
-// Rounded towards the avenue, broad and flat behind.
+// A narrow front edge that catches the light, and thin sides running back.
 const rib = [
-  [-0.024, 0.05],
-  [0, 0.072],
-  [0.024, 0.05],
-  [0.035, -0.09],
-  [-0.035, -0.09],
+  [-0.014, 0.066],
+  [0.014, 0.066],
+  [0.024, -0.09],
+  [-0.024, -0.09],
 ].reverse()
+// A curve through the traced points, with a new corner only where it has
+// turned by twelve degrees, so that arches are round and straight runs cheap.
+function curve(points: number[][]) {
+  const at = (i: number) => points[Math.min(points.length - 1, Math.max(0, i))]
+  const fine: number[][] = []
+  for (let i = 1; i < points.length; i++) {
+    const [a, b, c, d] = [at(i - 2), at(i - 1), at(i), at(i + 1)]
+    for (let k = 0; k < 6; k++) {
+      const t = k / 6
+      fine.push(
+        [0, 1].map(
+          (j) =>
+            0.5 *
+            (2 * b[j] +
+              (c[j] - a[j]) * t +
+              (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t +
+              (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3),
+        ),
+      )
+    }
+  }
+  fine.push(points[points.length - 1])
+  const way = (i: number) => Math.atan2(fine[i][1] - fine[i - 1][1], fine[i][0] - fine[i - 1][0])
+  const kept = [fine[0]]
+  let last = way(1)
+  for (let i = 1; i < fine.length - 1; i++) {
+    const turn = Math.abs(Math.atan2(Math.sin(way(i + 1) - last), Math.cos(way(i + 1) - last)))
+    if (turn < 0.21) continue
+    kept.push(fine[i])
+    last = way(i + 1)
+  }
+  kept.push(fine[fine.length - 1])
+  return kept
+}
+const sprays = jets.map(curve)
 
 export function fountains() {
   const g = new Shape()
@@ -162,7 +196,7 @@ export function fountains() {
     for (let k = -2; k < 3; k++) {
       const y = 4.93 + k * tier + (i % 2 ? 0 : -tier / 2)
       if (y > head + 1 || y + 2 < foot) continue
-      for (const path of jets)
+      for (const path of sprays)
         for (const s of [-1, 1])
           draw(s > 0 ? path.map(([u, v]) => [x + u, y + v]) : path.map(([u, v]) => [x - u, y + v]))
       if (Math.abs(x) > half - 0.03) continue
@@ -185,10 +219,10 @@ export function fountains() {
             ].reverse(),
           )
       }
-      stem(y, y + 1.32, 0.042, 0.1)
-      stem(y - 0.63, y, 0.052, 0.075)
+      stem(y, y + 1.32, 0.03, 0.1)
+      stem(y - 0.63, y, 0.04, 0.09)
       if (y > foot && y < head - 0.05)
-        g.at(x, y - 0.018, 0.01, 0, () => g.block(0, 0, 0, 0.27, 0.036, 0.22))
+        g.at(x, y - 0.018, 0.01, 0, () => g.block(0, 0, 0, 0.19, 0.05, 0.2))
     }
   }
   return g.geometry()

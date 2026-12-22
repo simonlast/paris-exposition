@@ -2,6 +2,7 @@ import { boutiqueHeight } from './south/brickSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inFair } from './fair.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
+import { galerie, galerieHeight, inGalerie, walk } from './galerie/layout.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
 import {
   bows,
@@ -22,12 +23,18 @@ import {
   waterLevel,
   northBollard,
 } from './bridgeSurvey.ts'
-import { orsayHit } from './outer/plan.ts'
+import { gardenHeight, orsayHit } from './outer/plan.ts'
+import { fenceHit } from './gates/fencePlan.ts'
+import { gatesHit } from './gates/plan.ts'
+import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
+import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
+import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { deckHeight } from './south/ironGateSites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
@@ -136,7 +143,9 @@ export const clockGrove = [
   { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83, exact: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
-export const honourGate = { inner: 7.12, pitch: 6.72, run: 11.09 }
+// CNAM-III-5 and the detailed plan show the last gateway of each side wider.
+export const honourGate = { inner: 7.12, pitch: 6.72, last: 8.09, run: 11.09 }
+export const honourWidth = (k: number) => (k === 3 ? honourGate.last : honourGate.pitch)
 const gateFront = -167.1
 export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
@@ -144,12 +153,16 @@ export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 export const forecourt = {
   // On the island, then either side of the gate (A47920, A46138S).
   masts: [
-    { x: -8.3, z: -141.8, h: 12.8, r: 0.5, banded: false },
+    // Two tall street lamps on round islands in the drive: A45523S, A45525, the
+    // detailed plan, the air view of May 1925 and 696.
+    { x: -15.04, z: -137.08, h: 9.37, r: 1.75, banded: false },
+    { x: 13.6, z: -138.3, h: 9.37, r: 1.75, banded: false },
     { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
-    { x: -6, z: -206.5, r: 0.4 },
+    // A46138S, by its foot on the pavement.
+    { x: -9.6, z: -202.9, r: 0.4 },
     { x: 12.9, z: -201.1, r: 0.4 },
     { x: -6, z: -232, r: 0.4 },
     { x: 12.9, z: -227, r: 0.4 },
@@ -163,6 +176,13 @@ const forecourtStems = [
   ...forecourt.lamps,
   forecourt.cedar,
   ...forecourt.piers,
+  // The board with its parasol, the postcards and the other lamp.
+  { x: -13.05, z: -199.5, r: 0.7 },
+  { x: -13.6, z: -203.6, r: 0.85 },
+  { x: 36.9, z: -209.4, r: 0.4 },
+  // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
   // The shut leaves between them.
   ...[-3.2, -2.6, -2, -1.4, 6, 6.5, 7, 7.5, 8].map((x) => ({ x, z: gateFront, r: 0.4 })),
 ]
@@ -170,9 +190,9 @@ const forecourtStems = [
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
-  if (p.kind === 'honour') return { ...p, ...honourPlace, w: 70.2, d: 35.6, h: 12.64 }
-  // The 22 x 9 m hall stands behind a separate entrance and clock tower.
-  if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
+  if (p.kind === 'honour') return { ...p, ...honourPlace, w: 73, d: 35.6, h: 12.64 }
+  // Hall, entrance and coach stand together, about the clock tower in outer/plan.ts.
+  if (p.kind === 'tourism') return { ...p, x: -34.8, z: -173.5, w: 14.4, d: 33.2, h: 29.1, rot: 0 }
   // Keep the original plan separately from the measured display positions.
   if (p.ref === '44') {
     const bow = bows[p.z < 170 ? 0 : 1]
@@ -256,9 +276,10 @@ export const pomoneSteps = {
   terrace: 0.634,
   north: 128.05,
   south: 141.62,
-  back: 57.6,
+  back: galerie.x,
   pad: 0.45,
 }
+const british = places.find((p) => p.ref === '76' && p.w > 40)!
 const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
@@ -334,64 +355,44 @@ function onFrontStair(r: number, d: number, pad: number) {
   if (d + pad >= halfHead + Math.max(0, r - throat - (Math.SQRT2 - 1) * pad)) return false
   return d + pad < widths[k] / 2
 }
-// Section units follow the original rectified bay. June and September
-// triangulate the pier spacing, October fixes the northernmost pier.
-const section = 1.3
-export const pomoneArcade = {
-  bays: 5,
-  x: 58,
-  first: 109.63,
-  pitch: 4.54 * section,
-  halfPier: 0.65 * section,
-  endHeel: 0.095 * section,
-  pierHeel: 0.205 * section,
-  recess: 2.778 * section,
-  scale: section,
-  datum: -0.45,
-  start: 108.48,
-  turn: 59.16,
-  end: 139.61,
-  rear: 61.67,
-  probe: [57.36, 2.61],
-}
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
   [46.54, 211.78, -120],
   [45.97, 211.46, 93],
 ]
+// A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
-  board: { x: 57.1, z: 222.2 },
-  post: { x: 56.1, z: 229.69 },
-  cases: [3, 4, 5],
-  offset: 1.53,
-  halfWidth: 0.645,
-  depth: 0.755,
-}
-export const maitriseArcade = {
-  ...pomoneArcade,
-  x: 56.8,
-  turn: 57.96,
-  rear: 60.47,
-  bays: 6,
-  first: 235.15 - 6 * pomoneArcade.pitch,
-  start: 198.65,
-  end: 235.96,
-  probe: [56.16, 2.78],
+  board: { x: 56.4, z: 219.6 },
+  post: { x: 56.1, z: 231.4 },
 }
 
 // Ease the eye down where the footway meets the embankment. The pier
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
-  if (x > 21 && x < 62 && z > 190 && z < 250) {
+  if (x > 21 && x < 62 && z >= walk.south && z < 250) {
     const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - 40.9, z - 228.89))
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
+  if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
+  if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
+    return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
-  const portico = coursHeight(x, z)
+  if (x > -61 && x < -24 && z > -103 && z < -80) {
+    const c = Math.cos(british.rot * rad),
+      s = Math.sin(british.rot * rad)
+    const step = britishHeight(
+      (x - british.x) * s - (z - british.z) * c,
+      (x - british.x) * c + (z - british.z) * s - british.w / 2 + 1.75,
+    )
+    if (step > 0) return step
+  }
+  const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico > 0) return portico
   const shops = boutiqueHeight(x, z)
   if (shops > 0) return shops
+  const gallery = galerieHeight(x, z)
+  if (gallery > 0) return gallery
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 15 && x < 25 && z > -148 && z < -123) {
@@ -430,11 +431,11 @@ export function groundHeight(x: number, z: number) {
     // Interpolate through the centres of the five treads. Fade inside
     // the perimeter collision buffer so an aerial camera also crosses smoothly.
     const { foot, tread, count, terrace, north, south, pad } = pomoneSteps
-    const wall = z > pomoneArcade.end ? pomoneSteps.back : pomoneArcade.x + pomoneArcade.recess
+    const wall = z > south ? walk.west : galerie.wall
     const progress = (x - foot + tread / 2) / (count * tread)
     return (
       terrace *
-      Math.max(0, Math.min(1, progress, (wall - x) / pad, (z - north) / pad, (south - z) / pad))
+      Math.max(0, Math.min(1, progress, (wall - x) / pad, (z - north) / pad, x > walk.west ? 1 : (south - z) / pad))
     )
   }
   const edge = Math.max(
@@ -482,7 +483,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
-    const half = depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+    const half =
+      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -506,14 +508,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       (dz > 3.2 - pad && dz < 7.75 + pad && u > front && u < front + 2.42 + pad)
     )
   }
-  if (
-    p.ref === '76' &&
-    p.w > 40 &&
-    dx < p.w / 2 + pad &&
-    (x - p.x) * c + (z - p.z) * s > p.w / 2 - 12 - pad &&
-    dz < 7.5 + pad
-  )
-    return true
+  // Britain is open to the public. Behind its gallery the building is closed.
+  if (p.ref === '76' && p.w > 40) {
+    const u = (x - p.x) * c + (z - p.z) * s - p.w / 2,
+      side = (x - p.x) * s - (z - p.z) * c
+    if (u > pad || u < -p.w - pad || dz > (u > -12 - pad ? 7.5 : p.d / 2) + pad) return false
+    return u < -32.4 || britishHit(side, u + 1.75, pad)
+  }
   if (p.kind === 'pomone' || p.kind === 'primavera') {
     const u = p.kind === 'pomone' ? p.x - x : x - p.x
     const r = (u - (z - p.z)) / Math.SQRT2,
@@ -534,49 +535,18 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     )
   }
   if (p.ref === '50') {
-    if (z > maitriseArcade.start - pad) {
-      const { x: axis, recess, pitch, first, end, bays, halfPier, scale } = maitriseArcade
-      if (z > end + pad || x > p.x + p.w / 2 + 0.31 + 0.79 / 2 + pad) return false
-      if (x > axis + recess - 0.195 * scale - pad) return true
-      // Projecting display boxes constrict three bays along the rear wall.
-      const details = endFixtures
-      if (x > axis + recess - details.depth - pad)
-        for (const bay of details.cases)
-          if (Math.abs(z - first - (bay - 0.5) * pitch - details.offset) < details.halfWidth + pad)
-            return true
-      if (
-        x > axis - 0.38 - pad &&
-        (z < first + 0.352 * scale + pad || z > first + bays * pitch - 0.352 * scale - pad)
-      )
-        return true
-      const i = Math.round((z - first) / pitch)
-      const dx = Math.max(0, axis - 0.4 * scale - x, x - axis - maitriseArcade.pierHeel)
-      const dz = Math.max(0, Math.abs(z - first - i * pitch) - halfPier)
-      return i >= 0 && i <= bays && dx * dx + dz * dz < pad * pad
-    }
-    // Three square turrets project past the walls. The north-west corner
-    // opens onto the terrace instead, with its own passable bays below.
-    if (
-      (x > p.x || z > p.z) &&
-      Math.abs(dx - p.w * 0.48) < 1.3 + pad &&
-      Math.abs(dz - p.d * 0.48) < 1.3 + pad
-    )
-      return true
-    // Keep a continuous walking edge along the projecting gallery piers.
-    const reach = 0.31 + 0.79 / 2 + pad
-    if (dx >= p.w / 2 + reach || z >= p.z + p.d / 2 + reach) return false
-    if (z < pomoneArcade.end - pad) return x > pomoneArcade.rear - pad && z > pomoneArcade.start - pad
-    return true
+    return x > galerie.wall && inGalerie(x, z, pad)
   }
   if (p.kind === 'honour') {
     if (!inBounds) return false
     const { inner, pitch, run } = honourGate
     for (let k = 0; k < 4; k++) {
-      const side = dx - inner - k * pitch
+      const side = dx - inner - k * pitch,
+        wide = honourWidth(k)
       const front = z - p.z - (1.5 - k) * run
       if (
         Math.abs(front) < 0.98 + pad &&
-        (Math.abs(side - 0.52) < 1.31 + pad || Math.abs(side - pitch + 0.52) < 1.31 + pad)
+        (Math.abs(side - 0.52) < 1.31 + pad || Math.abs(side - wide + 0.52) < 1.31 + pad)
       )
         return true
       // Booths before the first two gateways, and the iron pier in each.
@@ -589,8 +559,9 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
         return true
       // Visitors turn sideways past the pier, or no way through is left.
       if (Math.abs(side - pitch / 2) < 0.33 + pad / 2 && Math.abs(front + 0.3) < 0.33 + pad) return true
-      // The last gateway is walled up.
-      if (k === 3 && side > 0 && side < pitch && Math.abs(front + 0.2) < 0.2 + pad) return true
+      // Behind the last gateway is a closed recess, open to the north.
+      if (k === 3 && Math.abs(side - wide / 2) < 3.1 + pad && front > -0.4 - pad && front < 4.6 + pad)
+        return true
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch
@@ -610,7 +581,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   return inBounds
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
-export const extent = { west: -840, east: 392 }
+export const extent = { west: -840, east: 402 }
 // Links may also open at the stations of the photographs taken from the air.
 export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 1050 }
 // The working station of the Invalides, on both sides of the gardens.
@@ -622,17 +593,22 @@ export function clearGround(x: number, z: number) {
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (z < -105 && Math.abs(x) < 20)
+  if (z < -105 && x > -20 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||
     inClichy(x, z) ||
+    inGalerie(x, z) ||
     inLambert(x, z) ||
     hitsBritishForecourt(x, z) ||
     hitsPomoneGarden(x, z) ||
     hitsPrimavera(x, z) ||
     hitsLife(x, z) ||
-    orsayHit(x, z, 0.35)
+    orsayHit(x, z, 0.35) ||
+    gatesHit(x, z, 0.35) ||
+    jouetHit(x, z, 0.3) ||
+    cafeHit(x, z, 0.3) ||
+    fenceHit(x, z, 0.35)
   )
     return false
   if (
@@ -648,7 +624,7 @@ export function clearGround(x: number, z: number) {
   if (x > 45 && x < 47.5 && z > 210.5 && z < 212.6)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
   // The two small freestanding fixtures in the June arcade.
-  if (x > 55 && x < 58 && z > 221 && z < 231) {
+  if (x > 55 && x < 58 && z > 218 && z < 233) {
     const { board, post } = endFixtures
     if (
       (Math.abs(x - board.x) < 0.46 && Math.abs(z - board.z) < 0.74) ||
@@ -659,27 +635,9 @@ export function clearGround(x: number, z: number) {
   // Pomone's terrace has one entrance, between the two planted banks.
   if (x > 41 && x < 69 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
-    const { x: arcade, first, pitch, recess, scale, start, end, halfPier } = pomoneArcade
-    if (x > pomoneSteps.back - pad && z > start - pad && z < end + pad) {
-      if (
-        x > arcade + recess - 0.195 * scale - pad ||
-        z < north + pad ||
-        z > first + 5 * pitch - 0.352 * scale - pad
-      )
-        return false
-    }
-    const bay = Math.round((z - first) / pitch)
-    if (bay >= 0 && bay <= 5) {
-      // Round the clearance around the plinth so the outer path
-      // clears the back of the end support as it leaves the terrace.
-      const heel = bay === 5 ? pomoneArcade.endHeel : pomoneArcade.pierHeel
-      const dx = Math.max(0, arcade - 0.4 * scale - x, x - arcade - heel)
-      const dz = Math.max(0, Math.abs(z - first - bay * pitch) - halfPier)
-      if (dx * dx + dz * dz < pad * pad) return false
-    }
     if (x > foot - pad - 0.05 && x < pomoneSteps.back + pad && z > north - pad && z < south + pad) {
-      if (x > pomoneSteps.back - pad && z > first + 5 * pitch - 0.352 * scale - pad) return false
-      if (z < north + pad || z > south - pad) return false
+      // Open to the south only where the raised walk continues.
+      if (z < north + pad || (z > south - pad && x < walk.west + 0.2 + pad)) return false
       // The raised curb runs 84 cm behind the steps and carries the vases and rails.
       if (x < foot + count * tread + 0.84 + pad && Math.abs(z - center) > width / 2 - pad) return false
     }
@@ -922,7 +880,7 @@ export const stops = [
     'Esplanade des Invalides',
     '19',
     'A45494',
-    'A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. The stepped tiers, Bernard’s frieze and Janniot’s group are fitted to three 1925 plates. The porch paintings are new compositions, the west side repeats the east, and only the exterior is represented.',
+    'A curved central salon anchored this showcase for Émile-Jacques Ruhlmann. The stepped tiers, Bernard’s frieze, Janniot’s group and the garden front are fitted to 1925 plates. The porch paintings are new compositions, and only the exterior is represented.',
     2,
     305,
     2,

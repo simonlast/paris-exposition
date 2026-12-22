@@ -214,6 +214,19 @@
   ],
   "licence": "Link only"
  },
+ "levard-grenelle": {
+  "type": "drawing",
+  "title": "Porte de Grenelle",
+  "maker": "Alfred Levard",
+  "date": "1925",
+  "archive": "Worldfairs",
+  "link": "https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2898",
+  "licence": "Link only",
+  "shows": "The architect’s drawing: stepped pedestals with tall figures, panelled piers and iron gates. The only view of the gates found.",
+  "supports": [
+   "gate-grenelle"
+  ]
+ },
  "noyer-set": {
   "type": "photograph",
   "title": "Exposition des arts décoratifs · 20 photographies",
@@ -251,6 +264,17 @@
   "shows": "A survey of French decorative art, published in the year of the exhibition.",
   "supports": [
    "*"
+  ],
+  "licence": "Link only"
+ },
+ "stryjenska-seasons": {
+  "type": "article",
+  "title": "Dwa spojrzenia: Pory roku Zofii Stryjeńskiej",
+  "archive": "Sztuka dwa razy",
+  "link": "https://sztukadwarazy.substack.com/p/dwa-spojrzenia-pory-roku-zofii-stryjenskiej",
+  "shows": "Whole pictures of May and June and of September and October in black and white, and fragments in colour.",
+  "supports": [
+   "mural-stryjenska"
   ],
   "licence": "Link only"
  },

@@ -9,7 +9,7 @@ The numbers locate concessions on [Plan V](plan-v.md). Stock and colour are inte
 | WNEnd2 | A tapered central light between a dark coat and folded samples |
 | WNStreet7 | Shallow vitrines with four framed geometric studies |
 | WNRiver7 | A low cabinet of vessels and bound volumes |
-| WNStreet6 | A pale cape and a dark coat flanking a pierced MAX sign |
+| WNStreet6 | A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign |
 | WNRiver6 | A long dark coat beside the view through to the avenue |
 | WNStreet5 | Three pale coupes below the projecting shade |
 | WNRiver5 | Two mounted prints behind small bound volumes |

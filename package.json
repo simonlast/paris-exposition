@@ -38,6 +38,7 @@
     "bench": "node tests/benchmark.mjs",
     "test:shops": "node tests/orbs.mjs",
     "test:orbs": "node tests/orbs.mjs",
+    "test:stale": "node tests/stale.mjs",
     "test:flicker": "node tests/flicker.mjs",
     "test:west": "node tests/westSweep.mjs",
     "test:shadow": "node tests/shadow-walk.mjs",
