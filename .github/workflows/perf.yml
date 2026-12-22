@@ -28,6 +28,10 @@ on:
       new:
         description: For a comparison, the other version
         type: string
+      mac:
+        description: For a comparison, the hosted Mac to use, when one kind is short
+        type: string
+        default: macos-15
       extra:
         description: For a comparison, more options, such as --only=garden --minutes=30
         type: string
@@ -60,7 +64,7 @@ permissions:
   contents: read
 concurrency:
   # On main a running measurement finishes, and only the newest release waits.
-  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}-${{ inputs.proof }}-${{ inputs.old }}-${{ inputs.new }}-${{ inputs.extra }}
+  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}-${{ inputs.proof }}-${{ inputs.old }}-${{ inputs.new }}-${{ inputs.extra }}-${{ inputs.mac }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   gpu:
@@ -170,7 +174,7 @@ jobs:
   # Two versions in turn on one machine. See docs/proof.md.
   proof:
     if: inputs.proof && inputs.proof != 'no'
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
