@@ -1,16 +1,17 @@
 // What kind of work a frame waits for. Repeats the same view while one kind of
 // work is taken away, in turn, so that a drifting machine affects all alike.
-// node tools/frameCost.mjs [--gpu] [--views=delza,garden] [--parts] [--kinds=whole,out of view]
+// node tools/frameCost.mjs [--gpu] [--views=delza,garden] [--parts] [--kinds=whole,out of view] [--core]
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync } from 'node:fs'
 import { installMeter, openWalk } from './perfPage.mjs'
 import { views } from './perfModel.mjs'
 
-const gpu = process.argv.includes('--gpu')
+// One option may hold several, as the hosted run passes on only one.
+const args = process.argv.slice(2).flatMap((a) => a.split(/ (?=--)/))
+const gpu = args.includes('--gpu')
 const chosen = (
-  process.argv.find((a) => a.startsWith('--views='))?.slice(8) ??
-  'delza,crossing,garden,esplanade,gallery'
+  args.find((a) => a.startsWith('--views='))?.slice(8) ?? 'delza,crossing,garden,esplanade,gallery'
 ).split(',')
 const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
@@ -230,13 +231,15 @@ try {
   page.on('pageerror', (e) => console.error(e.message))
   await page.addInitScript(installSwitches)
   await page.addInitScript(installMeter)
-  await page.route('**/perf.html', (r) =>
+  await page.route('**/perf.html*', (r) =>
     r.fulfill({
       contentType: 'text/html',
       body: '<body style="margin:0"><canvas id="view" style="width:1440px;height:932px"></canvas></body>',
     }),
   )
-  await page.goto(server.resolvedUrls.local[0] + 'perf.html')
+  await page.goto(
+    server.resolvedUrls.local[0] + 'perf.html' + (args.includes('--core') ? '?core=ready' : ''),
+  )
   await page.evaluate(() => import('/tools/perfScene.js'))
   console.log(await page.evaluate(openWalk))
   for (const { name, pose } of views.filter((v) => chosen.includes(v.name))) {
@@ -344,9 +347,9 @@ try {
         pose,
         pixels: gpu ? 2400000 : 200000,
         frames: gpu ? 6 : 1,
-        rounds: gpu ? (process.argv.some((a) => a.startsWith('--kinds=')) ? 9 : 5) : 1,
-        byPart: process.argv.includes('--parts'),
-        brief: process.argv
+        rounds: gpu ? (args.some((a) => a.startsWith('--kinds=')) ? 9 : 5) : 1,
+        byPart: args.includes('--parts'),
+        brief: args
           .find((a) => a.startsWith('--kinds='))
           ?.slice(8)
           .split(','),

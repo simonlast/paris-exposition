@@ -30,10 +30,54 @@ export type Clusters = {
   from: Uint32Array
   /** The simplest pieces, which nothing replaces. */
   top: Uint32Array
+  /** Vertices beyond those given: which one each is like, and where it stands. */
+  like: Uint32Array
+  stand: Float32Array
 }
 
 type Piece = { index: Uint32Array; ball: number[]; step: number; replaced: boolean }
 type Step = { ball: number[]; error: number; from: Piece[] }
+
+// The vertices of a shape and those that its simpler steps add.
+class Vertices {
+  position: Float32Array
+  extra: Float32Array
+  place: Uint32Array
+  count: number
+  readonly given: number
+  readonly size: number
+  readonly like: number[] = []
+  constructor(position: Float32Array, extra: Float32Array, size: number) {
+    this.position = position
+    this.extra = extra
+    this.size = size
+    this.given = this.count = position.length / 3
+    this.place = MeshoptSimplifier.generatePositionRemap(position, 3)
+  }
+  private grow() {
+    const wider = <A extends Float32Array | Uint32Array>(old: A): A => {
+      const list = new (old.constructor as new (n: number) => A)(2 * old.length)
+      list.set(old)
+      return list
+    }
+    this.position = wider(this.position)
+    this.extra = wider(this.extra)
+    this.place = wider(this.place)
+  }
+  /** One like `v`, further from the middle of its part. */
+  add(v: number, middle: number[], by: number, places: Map<number, number>) {
+    if (3 * this.count >= this.position.length) this.grow()
+    const { position, extra, size } = this
+    const to = this.count++
+    for (let k = 0; k < 3; k++) position[3 * to + k] = middle[k] + by * (position[3 * v + k] - middle[k])
+    extra.copyWithin(size * to, size * v, size * (v + 1))
+    const at = this.place[v]
+    if (!places.has(at)) places.set(at, to)
+    this.place[to] = places.get(at)!
+    this.like.push(v < this.given ? v : this.like[v - this.given])
+    return to
+  }
+}
 
 // The usual length of a side, measured where most of the surface is.
 function side(index: Uint32Array, p: Float32Array) {
@@ -218,6 +262,113 @@ function rims(index: Uint32Array, p: Float32Array, place: Uint32Array) {
   return found
 }
 
+function areaOf(index: Uint32Array, t: number, p: Float32Array) {
+  const [a, b, c] = [3 * index[t], 3 * index[t + 1], 3 * index[t + 2]]
+  const [ux, uy, uz] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]]
+  const [vx, vy, vz] = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]]
+  return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2
+}
+
+// Leaves, petals, beads and bars that touch nothing else cannot be simplified by
+// moving their corners: each needs a few triangles, however small it is. So once
+// they are too small to be told apart, some are left out at random and the others
+// grow, so that they cover as much as all did before. After Cook, Halstead, Planck
+// and Ryu, "Stochastic Simplification of Aggregate Detail", SIGGRAPH 2007.
+//
+// A part this many times longer than an error that shows may be left out.
+const apart = 4
+function thin(index: Uint32Array, goal: number, held: Uint8Array, vertices: Vertices, worst: number) {
+  const { place } = vertices
+  const parent = new Map<number, number>()
+  const find = (i: number) => {
+    let at = i
+    while (parent.get(at) !== at) at = parent.get(at)!
+    while (parent.get(i) !== at) {
+      const next = parent.get(i)!
+      parent.set(i, at)
+      i = next
+    }
+    return at
+  }
+  for (const v of index) if (!parent.has(place[v])) parent.set(place[v], place[v])
+  for (let t = 0; t < index.length; t += 3) {
+    const a = find(place[index[t]])
+    parent.set(find(place[index[t + 1]]), a)
+    parent.set(find(place[index[t + 2]]), a)
+  }
+  type Bit = { from: number[]; lo: number[]; hi: number[]; stays: boolean }
+  const bits = new Map<number, Bit>()
+  const p = vertices.position
+  for (let t = 0; t < index.length; t += 3) {
+    const at = find(place[index[t]])
+    let bit = bits.get(at)
+    if (!bit) {
+      const lo = [Infinity, Infinity, Infinity],
+        hi = [-Infinity, -Infinity, -Infinity]
+      bits.set(at, (bit = { from: [], lo, hi, stays: false }))
+    }
+    bit.from.push(t)
+    for (let j = 0; j < 3; j++) {
+      const v = index[t + j]
+      if (held[v]) bit.stays = true
+      for (let k = 0; k < 3; k++) {
+        bit.lo[k] = Math.min(bit.lo[k], p[3 * v + k])
+        bit.hi[k] = Math.max(bit.hi[k], p[3 * v + k])
+      }
+    }
+  }
+  const long = ({ lo, hi }: Bit) => Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])
+  // Parts of about one size stand in for each other, the smallest first.
+  const loose = [...bits.values()].filter(({ stays }) => !stays).sort((a, b) => long(a) - long(b))
+  const out: number[] = []
+  let left = index.length,
+    error = 0
+  const gone = new Set<Bit>(),
+    grown = new Map<Bit, number>()
+  // Eight at a time, of which every other one goes.
+  for (let i = 0; i + 1 < loose.length && left > goal; i += 8) {
+    const some = loose.slice(i, i + 8)
+    const most = long(some[some.length - 1])
+    const area = (bit: Bit) => bit.from.reduce((sum, t) => sum + areaOf(index, t, p), 0)
+    some.sort((a, b) => a.from[0] - b.from[0])
+    const all = some.reduce((sum, bit) => sum + area(bit), 0)
+    const stay = some.filter((_, k) => (k + i / 8) % 2)
+    const kept = stay.reduce((sum, bit) => sum + area(bit), 0)
+    if (!kept) continue
+    const by = Math.sqrt(all / kept)
+    // One that would grow out of proportion shows.
+    if (by > 2) continue
+    for (const bit of some)
+      if (stay.includes(bit)) grown.set(bit, by)
+      else {
+        gone.add(bit)
+        left -= 3 * bit.from.length
+      }
+    error = Math.max(error, most / apart)
+    if (error >= worst) return
+  }
+  if (!gone.size) return
+  for (const bit of bits.values()) {
+    if (gone.has(bit)) continue
+    const by = grown.get(bit)
+    const middle = bit.lo.map((n, k) => (n + bit.hi[k]) / 2)
+    const made = new Map<number, number>(),
+      places = new Map<number, number>()
+    for (const t of bit.from)
+      for (let j = 0; j < 3; j++) {
+        const v = index[t + j]
+        if (!by) {
+          out.push(v)
+          continue
+        }
+        let to = made.get(v)
+        if (to === undefined) made.set(v, (to = vertices.add(v, middle, by, places)))
+        out.push(to)
+      }
+  }
+  return { index: new Uint32Array(out), error }
+}
+
 /**
  * Pieces and simpler steps of a shape. `extra` holds `size` further numbers a
  * vertex, such as normal and colour. `weights` says what a change of one is
@@ -230,8 +381,10 @@ export function clusters(
   extra: Float32Array,
   weights: number[],
   shades: number[] = weights.map(() => 0),
+  mayThin = true,
 ): Clusters {
-  const place = MeshoptSimplifier.generatePositionRemap(position, 3)
+  const vertices = new Vertices(position, extra, weights.length)
+  let { place } = vertices
   const rim = rims(index, position, place)
   const steps: Step[] = []
   let level: Piece[] = split(index, position, place).map((index) => ({
@@ -241,11 +394,11 @@ export function clusters(
     replaced: false,
   }))
   const all = [...level]
-  const owner = new Int32Array(position.length / 3)
   while (level.length > 1 || level[0].index.length > 3 * least) {
     const joined = groups(level, place)
     // A place used by two groups must stay where it is.
-    owner.fill(-1)
+    ;({ position, extra, place } = vertices)
+    const owner = new Int32Array(vertices.count).fill(-1)
     joined.forEach((group, g) => {
       for (const i of group)
         for (const v of level[i].index) {
@@ -253,8 +406,13 @@ export function clusters(
           owner[at] = owner[at] === -1 || owner[at] === g ? g : -2
         }
     })
-    const held = new Uint8Array(owner.length)
-    for (let v = 0; v < held.length; v++) held[v] = owner[place[v]] === -2 || rim[place[v]] ? 1 : 0
+    const held = new Uint8Array(owner.length),
+      shared = new Uint8Array(owner.length)
+    for (let v = 0; v < held.length; v++) {
+      shared[v] = owner[place[v]] === -2 ? 1 : 0
+      held[v] = shared[v] || rim[place[v]] ? 1 : 0
+    }
+    const sofar = vertices.count
     const above: Piece[] = []
     const kept: Piece[] = []
     for (const group of joined) {
@@ -265,39 +423,46 @@ export function clusters(
         whole.set(index, at)
         at += index.length
       }
-      const [less, error] = MeshoptSimplifier.simplifyWithAttributes(
+      const goal = 3 * Math.floor(whole.length / 6)
+      const moved = MeshoptSimplifier.simplifyWithAttributes(
         whole,
-        position,
+        position.subarray(0, 3 * sofar),
         3,
-        extra,
+        extra.subarray(0, weights.length * sofar),
         weights.length,
         weights.map((w, i) => w + shades[i] * side(whole, position)),
         held,
-        3 * Math.floor(whole.length / 6),
+        goal,
         1e9,
-        // Small loose parts may vanish, but not one that closes a neighbour's rim.
+        // A wrong tone is no worse than a hole of the same size. Small loose parts
+        // may vanish, but not one that closes a neighbour's rim.
         [
           'Sparse',
           'ErrorAbsolute',
+          'ErrorClamped',
           'Permissive',
-          ...(whole.some((v) => held[v]) ? [] : ['Prune' as const]),
+          ...(mayThin || whole.some((v) => held[v]) ? [] : ['Prune' as const]),
         ],
       )
-      const parted =
-        less.length && less.length <= 0.85 * whole.length
-          ? split(new Uint32Array(less), position, place)
-          : []
+      let [less, error]: [Uint32Array, number] = [new Uint32Array(moved[0]), moved[1]]
+      const enough = (n: number) => n > 0 && n <= 0.85 * whole.length
+      if (mayThin && (!enough(less.length) || error > 0)) {
+        const other = thin(whole, goal, shared, vertices, enough(less.length) ? error : Infinity)
+        if (other && enough(other.index.length)) ({ index: less, error } = other)
+        ;({ position, extra, place } = vertices)
+      }
+      const parted = enough(less.length) ? split(less, position, place) : []
       // Never more pieces than before, so a list for the finest is always long enough.
       if (!parted.length || parted.length > parts.length) {
         // Try again beside other neighbours, or its rim would open.
         kept.push(...parts)
         continue
       }
-      // Errors add up from step to step, so a simpler step never claims to be better.
+      // A simpler step never claims to be better than what it was made from.
       const before = parts.map(({ step }) => steps[step])
       const made = steps.push({
         ball: around(parts.map(({ ball }, i) => before[i]?.ball ?? ball)),
-        error: error + Math.max(...before.map((step) => step?.error ?? 0)),
+        error: Math.max(error, ...before.map((step) => step?.error ?? 0)),
         from: parts,
       })
       for (const part of parts) part.replaced = true
@@ -319,6 +484,8 @@ export function clusters(
     begin: new Uint32Array(steps.length + 1),
     from: Uint32Array.from(steps.flatMap(({ from }) => from.map((piece) => number.get(piece)!))),
     top: Uint32Array.from(all.keys()).filter((i) => !all[i].replaced),
+    like: Uint32Array.from(vertices.like),
+    stand: vertices.position.slice(3 * vertices.given, 3 * vertices.count),
   }
   let at = 0
   all.forEach(({ index }, i) => {
@@ -329,6 +496,31 @@ export function clusters(
   })
   steps.forEach(({ from }, i) => (out.begin[i + 1] = out.begin[i] + from.length))
   return out
+}
+
+/**
+ * Every piece with vertices of its own, so that it can be kept or dropped alone:
+ * where they come from, where those of each piece begin, and the corners by them.
+ */
+export function ofTheirOwn({ index, first, count }: Clusters) {
+  const from: number[] = []
+  const begin = new Uint32Array(first.length)
+  const corner = new Uint16Array(index.length)
+  const seen = new Map<number, number>()
+  first.forEach((start, i) => {
+    seen.clear()
+    begin[i] = from.length
+    for (let k = start; k < start + count[i]; k++) {
+      const v = index[k]
+      let own = seen.get(v)
+      if (own === undefined) {
+        seen.set(v, (own = seen.size))
+        from.push(v)
+      }
+      corner[k] = own
+    }
+  })
+  return { from, begin, corner }
 }
 
 /** How much of a shape is loose bits such as leaves, which cannot be simplified this way. */

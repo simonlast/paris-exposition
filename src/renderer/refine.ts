@@ -52,7 +52,9 @@ export async function cutShape({ index: list, from, count, numbers, scale }: Job
   const position = plain(place)
   const n = position.length / 3
   const index = Uint32Array.from({ length: count }, (_, i) => (list ? list[from + i] : from + i))
-  if (loose(position, index) > 0.3) return
+  // Where a place is kept in other numbers, no vertex can be added.
+  const mayThin = place.most === 1 && !place.half
+  if (!mayThin && loose(position, index) > 0.3) return
   const size = others.reduce((sum, { size }) => sum + size, 0)
   if (size > 32) return
   const extra = new Float32Array(n * size)
@@ -75,7 +77,7 @@ export async function cutShape({ index: list, from, count, numbers, scale }: Job
       shades.push(shade[a.name] ?? 0)
     }
   }
-  return clusters(position, index, extra, weights, shades)
+  return clusters(position, index, extra, weights, shades, mayThin)
 }
 // Metres of surface for one step across a picture.
 function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: number) {
@@ -91,8 +93,9 @@ function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: nu
 
 // A few workers that take one shape after another. A page that is walked in
 // needs the rest of the machine.
-export function cutters() {
-  const count = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 3))
+export function cutters(alone = false) {
+  const cores = navigator.hardwareConcurrency || 4
+  const count = alone ? cores : Math.max(1, Math.min(4, cores - 3))
   type Task = { job: Job; done: (c: Clusters | undefined) => void; failed: (e: Error) => void }
   const waiting: Task[] = []
   const free: Worker[] = []

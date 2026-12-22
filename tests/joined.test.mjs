@@ -34,11 +34,10 @@ function eye(z = 10) {
 }
 const finish = () => new T.MeshStandardMaterial()
 // Every copy that a group draws for the eye, as the shader would find it.
-function copies({ mesh, colour }) {
+function copies({ mesh, first, colour }) {
   const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
   mesh.material.onBeforeCompile(shader)
   const { data } = shader.uniforms.joinedTable.value.image
-  const first = mesh.geometry.attributes.joinedFirst.getX(0)
   const list = []
   colour.counts.forEach((count, piece) => {
     if (!count) return
@@ -312,8 +311,7 @@ test('only the pieces that hold something go to the card', () => {
   const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
   mesh.material.onBeforeCompile(shader)
   const { joinedOrder, joinedTable } = shader.uniforms
-  const first = mesh.geometry.attributes.joinedFirst.getX(0)
-  const [{ colour }] = joined.groups
+  const [{ colour, first }] = joined.groups
   const chosen = [...colour.counts.keys()].filter((i) => colour.counts[i])
   chosen.forEach((i, k) => {
     assert.deepEqual(
@@ -325,7 +323,7 @@ test('only the pieces that hold something go to the card', () => {
   // Whoever chooses while it draws sends stretches of the full lists.
   joined.done()
   draw()
-  assert.deepEqual(shifts, [-1, 0, 2996])
+  assert.deepEqual(shifts, [-1, first, first + 2996])
   assert.deepEqual(
     drawn.map((a) => a[8]),
     [7, 3, 4],
