@@ -3,12 +3,12 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
-
-const label = (licence) => licences[licence]?.label ?? licence
 import { comparisonViews } from '../src/matches.ts'
 import { places as plots } from '../src/model.ts'
 
 const check = process.argv.includes('--check')
+// The archive's own name already stands beside its terms.
+const label = (licence) => licences[licence]?.label ?? licence
 const root = new URL('../', import.meta.url)
 const at = (path) => new URL(path, root)
 const read = (path) => JSON.parse(readFileSync(at(path), 'utf8'))
@@ -27,7 +27,6 @@ const line = (s, place, w, h) =>
     date: s.date ?? '',
     archive: s.archive ?? '',
     link: s.link,
-    // The archive's own name already stands beside its terms.
     licence: label(s.licence),
     colour: !!s.colour,
     place,

@@ -3,23 +3,6 @@ import type { Target } from './future.ts'
 // Colour plates from the source catalogue. Only the reduced picture is held.
 export const archiveSources: Target[] = [
   {
-    id: 'A47919S',
-    title: 'Italy · The whole front',
-    kind: 'Period photograph',
-    source:
-      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Italie_-_A47919S.jpg',
-    credit: 'Auguste Léon, 5 November 1925 · Musée départemental Albert-Kahn',
-    locator: 'A47919S',
-    question:
-      'Do the ledges meet the columns at the same heights, and how much narrower is the attic than the wall below?',
-    related: '751',
-    preview: 'photos/A47919S.jpg',
-    full: 'photos/A47919S.jpg',
-    size: '593 × 800',
-    license: 'CC0 1.0',
-    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-  },
-  {
     id: 'A45560S',
     title: 'Studium Louvre and the Bourgogne tower',
     kind: 'Period photograph',

@@ -98,10 +98,8 @@ function exposure(id: string) {
       return { sun: paris(200, 10), haze: 0.7, strength: 2.2, sky: 0.95, environment: 0.8 }
     case 'CNAM-II-23':
       return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
-    // November sun on Italy's front, low and from the left. The June plates
-    // of the Louvre and the gallery gable are veiled with few shadows.
-    case 'A47919S':
-      return { sun: paris(332, 9.6), haze: 0.4, strength: 3.6, sky: 0.86, environment: 0.7 }
+    // The Louvre in June and the gallery gable in September, both under a veiled
+    // sky with few shadows.
     case 'A45560S':
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
