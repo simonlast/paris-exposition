@@ -165,6 +165,121 @@
     "date": "2026-12-22",
     "before": "b3aa1c5851875025"
   },
+  "belgian-front-elders": {
+    "shape": "379fc8de65451b4b",
+    "verdict": "fail",
+    "human": true,
+    "ratios": {
+      "plate": "A48040S and A48041S, centimetres",
+      "head": [
+        18.7,
+        19.1
+      ],
+      "headWidth": [
+        31.1,
+        30.4
+      ]
+    },
+    "bad": 2,
+    "worst": "12: his side is a plain mass",
+    "date": "2026-12-22",
+    "instead": {
+      "shape": "191dc5ec7f9a4573",
+      "bad": 3.5
+    }
+  },
+  "belgian-front-greeting": {
+    "shape": "3f7bfd600e2fc69c",
+    "verdict": "fail",
+    "human": true,
+    "ratios": {
+      "plate": "A48040S and A48041S, centimetres",
+      "head": [
+        32,
+        32.9
+      ],
+      "headWidth": [
+        28.6,
+        30
+      ]
+    },
+    "bad": 2,
+    "worst": "2: the lower arm drops, in the plate it is pushed out at the elbow",
+    "date": "2026-12-22",
+    "instead": {
+      "shape": "0d7099076e55a381",
+      "bad": 3.5
+    }
+  },
+  "belgian-front-labourers": {
+    "shape": "d2553dbc5b5bbf36",
+    "verdict": "fail",
+    "human": true,
+    "ratios": {
+      "plate": "A48040S and A48041S, centimetres",
+      "head": [
+        32,
+        30.3
+      ],
+      "headWidth": [
+        22.9,
+        23.7
+      ]
+    },
+    "bad": 2,
+    "worst": "below, 60 degrees off: neighbouring bodies pile into each other",
+    "date": "2026-12-22",
+    "instead": {
+      "shape": "6912597baa4f9cbb",
+      "bad": 3.5
+    }
+  },
+  "belgian-front-reclining": {
+    "shape": "fbff936e892c8f8e",
+    "verdict": "fail",
+    "human": true,
+    "ratios": {
+      "plate": "A48040S and A48041S, centimetres",
+      "head": [
+        34.5,
+        35
+      ],
+      "headWidth": [
+        29,
+        29.2
+      ]
+    },
+    "bad": 2,
+    "worst": "from 60 degrees: hair and shoulder are plain at the side",
+    "date": "2026-12-22",
+    "instead": {
+      "shape": "a15492aad0d828e3",
+      "bad": 3.5
+    }
+  },
+  "belgian-front-seated": {
+    "shape": "1f3205a502ca373c",
+    "verdict": "fail",
+    "human": true,
+    "ratios": {
+      "plate": "A48040S and A48041S, centimetres",
+      "head": [
+        45.9,
+        46.6
+      ],
+      "headWidth": [
+        36.9,
+        37.3
+      ]
+    },
+    "bad": 2,
+    "worst": "from below: the raised knee reads as a club",
+    "date": "2026-12-22",
+    "instead": {
+      "shape": "a1050ee8af25aca4",
+      "bad": 3.5
+    }
+  },
   "belgian-greeting": {
     "shape": "0d7099076e55a381",
     "verdict": "fail",
@@ -320,10 +435,22 @@
     "animal": true
   },
   "court-garland": {
-    "shape": "7c25051c23d6756e",
+    "shape": "ba82e42906dd87ee",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "1: the head is far too small for the body (Simon)",
+    "human": true,
+    "ratios": {
+      "plate": "A47965S",
+      "head": [
+        14.4,
+        14.3
+      ],
+      "headWidth": [
+        12.9,
+        13.3
+      ]
+    },
+    "bad": 3.5,
+    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
     "date": "2026-12-22"
   },
   "dejean-accueil": {
@@ -359,8 +486,14 @@
     "human": true,
     "ratios": {
       "plate": "A46138S",
-      "head": [13.2, 13.5],
-      "headWidth": [11.4, 10.8]
+      "head": [
+        13.2,
+        13.5
+      ],
+      "headWidth": [
+        11.4,
+        10.8
+      ]
     }
   },
   "honour-seven": {
@@ -372,8 +505,14 @@
     "human": true,
     "ratios": {
       "plate": "CNAM-III-5",
-      "head": [15.3, 15.8],
-      "headWidth": [12.5, 12.5]
+      "head": [
+        15.3,
+        15.8
+      ],
+      "headWidth": [
+        12.5,
+        12.5
+      ]
     },
     "instead": {
       "shape": "d99cf49d485a2861",
@@ -389,8 +528,14 @@
     "human": true,
     "ratios": {
       "plate": "A46338S",
-      "head": [12.2, 12.2],
-      "headWidth": [11.0, 11.2]
+      "head": [
+        12.2,
+        12.2
+      ],
+      "headWidth": [
+        11.0,
+        11.2
+      ]
     },
     "instead": {
       "shape": "7f04fc0ce9a3039a",

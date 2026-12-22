@@ -131,6 +131,35 @@
    "italy/frieze.webp"
   ]
  },
+ "A48040S": {
+  "supports": [
+   "75"
+  ],
+  "shows": "The front frieze square on during demolition, with every figure clear of the recess.",
+  "files": [
+   "sculpture/belgian-front-labourers.bin",
+   "sculpture/belgian-front-labourers-normal.webp",
+   "sculpture/belgian-front-labourers-shade.webp",
+   "sculpture/belgian-front-reclining.bin",
+   "sculpture/belgian-front-reclining-normal.webp",
+   "sculpture/belgian-front-reclining-shade.webp",
+   "sculpture/belgian-front-seated.bin",
+   "sculpture/belgian-front-seated-normal.webp",
+   "sculpture/belgian-front-seated-shade.webp",
+   "sculpture/belgian-front-greeting.bin",
+   "sculpture/belgian-front-greeting-normal.webp",
+   "sculpture/belgian-front-greeting-shade.webp",
+   "sculpture/belgian-front-elders.bin",
+   "sculpture/belgian-front-elders-normal.webp",
+   "sculpture/belgian-front-elders-shade.webp"
+  ]
+ },
+ "A48041S": {
+  "supports": [
+   "75"
+  ],
+  "shows": "The same frieze from a step to the side. Averaged with A48040S for the carving."
+ },
  "A73293": {
   "supports": [
    "66",
