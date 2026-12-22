@@ -21,8 +21,10 @@ import { lampShadow } from './bridgeLights'
 import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
+import { glimpse } from './renderer/glimpse'
 import { riverSurface } from './renderer/river'
 import {
+  riverInView,
   reflectCamera,
   riverBehindBank,
   riverBehindDeck,
@@ -143,7 +145,6 @@ export async function world(
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
-  const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
   // Geometry is static. Wind and water use uniforms, and lamp selection
@@ -180,6 +181,9 @@ export async function world(
   renderer.setRenderTarget(null)
   probe?.end()
   let mirrorTime = -Infinity
+  // Whether the last frame went without a mirror for the river.
+  let unmirrored = false
+  const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
 
@@ -318,11 +322,13 @@ export async function world(
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
     // even when the eye rests. A plate or reduced-motion view holds time at 0.
+    const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
+    const hides = reflects && !lens && !riverGlimpse.likely(camera)
+    water.material.uniforms.indirect.value = hides
     if (
-      (moved || relit || Math.abs(seconds - mirrorTime) >= 0.5) &&
-      frustum.intersectsBox(river) &&
-      !riverBehindBank(camera) &&
-      !riverBehindDeck(camera, true) &&
+      reflects &&
+      !hides &&
+      (moved || relit || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5) &&
       reflectCamera(camera, reflection)
     ) {
       mirrorTime = seconds
@@ -352,6 +358,8 @@ export async function world(
       water.visible = true
       probe?.end()
     }
+    unmirrored = hides
+    if (!lens) riverGlimpse.watch(camera)
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     contact(
@@ -365,6 +373,7 @@ export async function world(
       1 - air.uniforms.cloudCover.value,
       time,
     )
+    riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     prepareRest?.()
