@@ -44,6 +44,10 @@ export class Weave {
   coarse: number
   // For plants within arm's reach: scalloped leaves and separate petals.
   fine: boolean
+  // For plants a few steps off: every petal and leaf in its place, but flat.
+  plain = false
+  // Thin stalks keep their bends until a level thins the plant out.
+  limp = false
   seed: number
   // Where each vertex's own leaf is rooted, and the rank of that leaf from 0 to
   // 1, for plants that lose their leaves one by one with distance. Stalks have
@@ -327,8 +331,12 @@ export class Weave {
       if (path.length > 3) path = [path[0], path[path.length >> 1], path[path.length - 1]]
     }
     // Only the closest plants show that a stalk is round and bent.
-    const sides = this.coarse > 1 || (from < 0.0032 && !this.fine) ? 2 : 3
-    if (from < 0.0032 && !this.fine && path.length > 2) path = [path[0], path[path.length - 1]]
+    // A flat one vanishes from the side, and its flower would float.
+    const sides = this.coarse > 1 || (from < (this.limp ? 0.0017 : 0.0032) && !this.fine) ? 2 : 3
+    if (from < 0.0032 && !this.fine && path.length > 2) {
+      const last = path.length - 1
+      path = this.limp && this.coarse === 1 ? (this.plain || last < 4 ? [0, 0.5, 1] : [0, 0.3, 0.65, 1]).map((t) => path[Math.round(t * last)]) : [path[0], path[last]]
+    }
     for (const [i, p] of path.entries()) {
       const t = i / (path.length - 1)
       const d = (path[i + 1] ?? p)
@@ -488,6 +496,30 @@ export class Weave {
         [this.coarse > 1 ? 0 : i % 2 ? 0.8 : -0.8, 1],
       )
       this.index.push(heart, heart + 1 + i, heart + 1 + ((i + 1) % n))
+    }
+  }
+  // Grow every petal and leaf about its own middle, to make up for those that a
+  // lighter level leaves out.
+  swell(petals: number, leaves: number) {
+    if (petals === 1 && leaves === 1) return
+    const n = this.position.length / 3
+    const chief = Array.from({ length: n }, (_, i) => i)
+    const find = (i: number): number => (chief[i] === i ? i : (chief[i] = find(chief[i])))
+    for (let i = 0; i < this.index.length; i += 3)
+      for (const k of [1, 2]) chief[find(this.index[i + k])] = find(this.index[i])
+    const middles = new Map<number, [x: number, y: number, z: number, count: number]>()
+    for (let i = 0; i < n; i++) {
+      const m = middles.get(find(i)) ?? [0, 0, 0, 0]
+      for (let k = 0; k < 3; k++) m[k] += this.position[3 * i + k]
+      m[3]++
+      middles.set(find(i), m)
+    }
+    for (let i = 0; i < n; i++) {
+      const kind = Math.round(this.data[4 * i + 2] / 32)
+      if (kind === Kind.stem) continue
+      const by = kind === Kind.petal ? petals : leaves,
+        m = middles.get(find(i))!
+      for (let k = 0; k < 3; k++) this.position[3 * i + k] = m[k] / m[3] + by * (this.position[3 * i + k] - m[k] / m[3])
     }
   }
   geometry(name: string) {

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { cell, meadow } from './meadow.ts'
 import { closeCity, placement, reflectedCity } from './kit.ts'
@@ -21,7 +22,11 @@ import {
   salvia,
   standardRose,
 } from './flowers.ts'
-import { boxShoot, bushDahlia, marigold, petunia, phlox, pillarRose, potTrail } from './borderFlowers.ts'
+// By how much each lighter level enlarges what it keeps, so that a bed has as
+// much colour far away as near. Written by tools/plants/coverage.mjs.
+import swell from './plantSwell.json' with { type: 'json' }
+import { boxShoot, bushDahlia, pillarRose } from './borderFlowers.ts'
+import { petunia, potTrail } from './potPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -962,14 +967,16 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  petunia: { grow: petunia, fine: 3, near: 9, coarse: 2.4, forms: 3 },
+  petunia: { grow: petunia, fine: 1.5, near: 2.3, plain: 9, coarse: 2.4, forms: 3 },
   bushDahlia: { grow: (w: Weave) => bushDahlia(w), fine: 2.2, near: 7, coarse: 3, forms: 3 },
   // Fewer and fuller heads, 6 to 13 cm across, deep in dark leaves. A47970.
   aster: { grow: (w: Weave) => bushDahlia(w, { heads: 1, bloom: 0.034, spread: 0.034 }), fine: 2.6, near: 8, coarse: 3, forms: 3 },
-  potTrail: { grow: potTrail, fine: 3, near: 10, coarse: 2.4, forms: 3 },
-  marigold: { grow: marigold, fine: 3, near: 9, coarse: 2.6, forms: 3 },
+  potTrail: { grow: potTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 3 },
+  marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
-  phlox: { grow: phlox, fine: 2.4, near: 7, coarse: 3, forms: 2 },
+  lowLeaves: { grow: lowLeaves, fine: 1.2, near: 1.6, plain: 3, coarse: 3, forms: 4 },
+  crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
+  phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
@@ -1013,7 +1020,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'boxShoot'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1044,6 +1051,8 @@ const small = new Set<Species>([
   'potTrail',
   'marigold',
   'phlox',
+  'crumbs',
+  'lowLeaves',
   'caneRose',
   'spray',
 ])
@@ -1483,6 +1492,15 @@ function beddingMaterial(clock: { value: number }) {
         }`,
         )
         .replace('#include <color_vertex>', '')
+        // The sun sees the sketch of a plant, whose leaves lie across the real
+        // ones and would draw steps on them. Shade falls from 5 cm away.
+        .replace(
+          '#include <shadowmap_vertex>',
+          `#include <shadowmap_vertex>
+          #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+            if(vPlant.y<3.5 || vPlant.y>4.5) vDirectionalShadowCoord[0].z-=.05*length(vec3(directionalShadowMatrix[0][0].z,directionalShadowMatrix[0][1].z,directionalShadowMatrix[0][2].z));
+          #endif`,
+        )
     shader.fragmentShader =
       'varying vec2 vStrand;\n' +
       veins +
@@ -1507,7 +1525,7 @@ function beddingMaterial(clock: { value: number }) {
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
             // Whole round leaves are smooth, with faint veins.
-            if(vPlant.y>4.5) net*=vec4(.4,1.,.6,.3);
+            if(vPlant.y>4.5) net*=vec4(.75,1.,.8,.4);
             if(vPlant.y>.5){
               float r=length(vPlant.zw), way=atan(vPlant.z,vPlant.w);
               // The horseshoe of a zonal leaf follows its lobes.
@@ -1522,7 +1540,14 @@ function beddingMaterial(clock: { value: number }) {
             // Fine lines run out from the claw, where the colour is deepest.
             float along=.5+.5*vPlant.w, line=vPlant.z*(1.3+along)*9.;
             float seen=1.-smoothstep(.25,.9,fwidth(line));
-            tissue*=(1.-.13*seen*(.5+.5*cos(6.283*line)))*mix(.7,1.05,smoothstep(0.,.55,along));
+            // They wander and fork a little on their way out.
+            line+=.45*sin(7.*along+2.3*line)+.3*sin(15.*along-1.1*line);
+            // No two lines are equally deep, and none runs the whole way.
+            float vary=.55+.45*sin(1.7*line+5.*along+31.*vTone.r);
+            tissue*=(1.-mix(.42,.07,smoothstep(.15,.75,along))*seen*vary*(.5+.5*cos(6.283*line)))*mix(.62,1.05,smoothstep(0.,.6,along));
+            // The blade is folded in shallow grooves between them.
+            float fold=vPlant.z*2.6, near=1.-smoothstep(.12,.5,fwidth(fold));
+            net=vec4(0.,near,0.,cos(6.283*fold)*smoothstep(0.,.25,along));
           }
           // Undersides are paler and duller.
           if(!gl_FrontFacing) tissue=mix(tissue,tissue*vec3(1.2,1.15,1.35)+.012,blade);
@@ -1534,14 +1559,17 @@ function beddingMaterial(clock: { value: number }) {
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
           if(abs(vPlant.y-3.)>.5 && abs(vPlant.y-3.)<1.5) normal*=faceDirection;
-          if(blade>.5 && net.y>.001){
+          if(petal+blade>.5 && net.y>.001){
             // The blade puffs up between sunken veins.
             vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
             vec3 r1=cross(dy,normal), r2=cross(normal,dx);
             float det=dot(dx,r1);
             // A small leaf puffs up less than a large one.
-            float leaf=length(dx)/max(length(dFdx(vPlant.zw)),1e-5);
-            float scale=min(.0022,.05*leaf)*net.y;
+            vec2 px=dFdx(vPlant.zw), py=dFdy(vPlant.zw);
+            float leaf=sqrt(length(cross(dx,dy))/max(abs(px.x*py.y-px.y*py.x),1e-9));
+            // A blade seen nearly edge-on has too few pixels to show relief.
+            float facing=smoothstep(.12,.5,abs(dot(normal,normalize(vViewPosition))));
+            float scale=(petal>.5 ? .003*leaf : min(.0005,.012*leaf))*net.y*facing;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,
@@ -1597,7 +1625,7 @@ export function habit(kind: Species) {
   return habits.get(kind)!
 }
 // Metres from which a mesh serves, where its share of the leaves is complete.
-type Level = { name: string; coarse: number; fine?: boolean; until: number; from?: number }
+type Level = { name: string; coarse: number; fine?: boolean; plain?: boolean; until: number; from?: number }
 const ladder = (kind: Species): Level[] => {
   const steady = habit(kind)
   if (steady) {
@@ -1614,12 +1642,14 @@ const ladder = (kind: Species): Level[] => {
   }
   // The others are drawn leaf by leaf, then with a few larger leaves for each
   // group. Species with a `fine` distance have one more level for plants
-  // within arm's reach.
-  const row: { near: number; coarse: number; fine?: number } = species[kind]
-  const { near, coarse, fine } = row
+  // within arm's reach. Those with a `plain` distance draw flat petals and
+  // leaves from `near` up to there, before they begin to thin out.
+  const row: { near: number; coarse: number; fine?: number; plain?: number } = species[kind]
+  const { near, coarse, fine, plain } = row
   return [
     ...(fine ? [{ name: ' · fine', coarse: 1, fine: true, until: fine }] : []),
     { name: '', coarse: 1, until: near },
+    ...(plain ? [{ name: ' · plain', coarse: 1, plain: true, until: plain }] : []),
     { name: ' · middle', coarse, until: Infinity },
     { name: ' · distant', coarse: Math.max(10, 4 * coarse), until: Infinity },
     ...(grasses.has(kind)
@@ -1636,7 +1666,10 @@ function shape(kind: Species, form: number, level: Level) {
   if (!shapes.has(key)) {
     const w = new Weave(form * 7919 + kind.length * 131 + 17, level.coarse, level.fine)
     w.steady = !!habit(kind)
+    w.plain = !!level.plain
     species[kind].grow(w)
+    const [petals, leaves] = (swell as Record<string, number[]>)[kind + level.name] ?? [1, 1]
+    w.swell(petals, leaves)
     shapes.set(key, w.geometry('Bedding · ' + kind))
   }
   return shapes.get(key)!

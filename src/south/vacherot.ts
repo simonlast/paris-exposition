@@ -4,8 +4,8 @@
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
 import { grow, type Species } from '../bedding.ts'
-import { boxEdge, heap, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
-import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
+import { boxEdge, heap, inside, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
+import { cone, fringe, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
@@ -944,6 +944,16 @@ const quarterLine: [number, number][] = [
   [1.62, 5.9],
 ]
 const turf = lawnHeight
+// The two summer borders of a quarter. Beside the house its terrace, 2.5 m from
+// the middle, comes forward over the corner where they would begin.
+const banks = (n: number): [number, number][][] => [
+  n === 2
+    ? [[2.05, 6.28], [4.75, 6.28], [5.5, 7.3], [5.6, 8.05], [2.95, 8.05], [2.47, 7.8], [2.47, 6.97], [2.05, 6.97]]
+    : [[2.05, 6.28], [4.75, 6.28], [5.5, 7.3], [5.6, 8.05], [2.95, 8.05], [2.05, 7.5]],
+  n === 3
+    ? [[6.28, 2.05], [6.97, 2.05], [6.97, 2.47], [7.8, 2.47], [8.05, 2.95], [8.05, 5.6], [7.3, 5.5], [6.28, 4.75]]
+    : [[6.28, 2.05], [7.5, 2.05], [8.05, 2.95], [8.05, 5.6], [7.3, 5.5], [6.28, 4.75]],
+]
 function planted(n: number) {
   const roll = dice(700 + n)
   const beds = (
@@ -983,15 +993,13 @@ function planted(n: number) {
     [5.02, 2.68],
   ])
     leaves('column', x, turf(x, z) - 0.02, z, 1, 360 * roll())
-  // A pale clipped edging, then a loose summer border up to the hedge.
-  for (const [x, z] of run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
-    leaves('edging', x, turf(x, z) - 0.01, z, 1, 180 * Math.round(roll()))
-    leaves('edging', z, turf(x, z) - 0.01, x, 1, 90 + 180 * Math.round(roll()))
-  }
   // A45514 looks across this bank: buff and orange heads over white and mauve.
   const bank = { y: turf(3.4, 7.1) - 0.01, front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7 }
-  mixedBorder([[2.05, 6.28], [4.75, 6.28], [5.5, 7.3], [5.6, 8.05], [2.95, 8.05], [2.05, 7.5]], bank)
-  mixedBorder([[6.28, 2.05], [7.5, 2.05], [8.05, 2.95], [8.05, 5.6], [7.3, 5.5], [6.28, 4.75]], bank)
+  for (const line of banks(n)) {
+    mixedBorder(line, { ...bank, walled: n > 1 })
+    // The large scan shows no edging here: the lawn ends in a lip of long grass.
+    fringe(line, turf, -0.45, true, (x, z) => inside(line, x, z) < -0.1)
+  }
   // Low roses near the point of the pool.
   for (const [x, z] of [[2.95, 4.35], [3.35, 4.75], [2.7, 4.8], [4.35, 2.95], [4.75, 3.35], [4.8, 2.7]])
     heap('caneRose', x, z, 0.62, 0.56, { y: turf(x, z) - 0.01, tall: 0.6, size: 1.15, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
@@ -1135,7 +1143,7 @@ function garden() {
       turfed(
         quarterLine.map(([x, z]) => [x, z] as const),
         turf,
-        { tile: 0.42, trim: true },
+        { tile: 0.42, trim: true, bare: banks(k) },
       )
       planted(k)
       corner()

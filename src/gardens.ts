@@ -127,9 +127,10 @@ export function blades(
 export function turfed(
   line: readonly (readonly [x: number, z: number])[],
   height: (x: number, z: number) => number,
-  { wild = false, tile = 0.52, trim = false } = {},
+  // No grass grows inside the outlines in `bare`.
+  { wild = false, tile = 0.52, trim = false, bare = [] as readonly Ring[] } = {},
 ) {
-  const inside = (x: number, z: number) => {
+  const within = (line: Ring, x: number, z: number) => {
     let odd = false
     line.forEach(([a, b], i) => {
       const [c, d] = line[(i + 1) % line.length]
@@ -137,6 +138,7 @@ export function turfed(
     })
     return odd
   }
+  const inside = (x: number, z: number) => within(line, x, z) && !bare.some((bed) => within(bed, x, z))
   const xs = line.map((p) => p[0]),
     zs = line.map((p) => p[1])
   const r = 0.2 * tile
@@ -271,6 +273,8 @@ export function fringe(
   height: (x: number, z: number) => number,
   inset = 0.02,
   wild = false,
+  // No tuft stands where this says no.
+  free: (x: number, z: number) => boolean = () => true,
 ) {
   const next = (i: number) => line[(i + 1) % line.length]
   const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
@@ -299,7 +303,7 @@ export function fringe(
           return Math.hypot(px - cx - t * (dx - cx), pz - cz - t * (dz - cz)) < inset - 0.02
         })
       })
-      if (crosses) continue
+      if (crosses || !free(x, z)) continue
       const over = 0.05 + 0.03 * Math.sin(3.1 * (x + z))
       sod.push({
         x,
