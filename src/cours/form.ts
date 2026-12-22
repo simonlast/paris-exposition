@@ -94,6 +94,13 @@ export class Form {
     fn()
     this.calm = undefined
   }
+  // Everything drawn so far grows about the origin, and its surface with it.
+  enlarge(k: number) {
+    for (const part of this.parts.values()) {
+      for (let i = 0; i < part.count * 3; i++) part.p[i] *= k
+      for (let i = 0; i < part.count * 2; i++) part.uv[i] *= k
+    }
+  }
   private vertex(part: Part, p: XYZ, n: T.Vector3, u: number, v: number) {
     const e = this.frame.elements,
       [x, y, z] = p
@@ -155,8 +162,15 @@ export class Form {
   }
   // y is the base, x and z the centre. A small arris catches the light.
   box(x: number, y: number, z: number, w: number, h: number, d: number, arris = 0) {
+    const before = this.upright
     this.upright = this.finish === 'wood' && h > Math.max(w, d)
     this.block(x, y, z, w, h, d, arris)
+    this.upright = before
+  }
+  // Boards that stand on end, drawn by any primitive that has no chart.
+  standing(fn: () => void) {
+    this.upright = true
+    fn()
     this.upright = false
   }
   private block(x: number, y: number, z: number, w: number, h: number, d: number, arris: number) {

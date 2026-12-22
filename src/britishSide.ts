@@ -180,92 +180,17 @@ function bay(m: Colours, glass: Mold, centre: number, plane: number) {
   }
 }
 
-// The crown over the empty fountain has two distinct recesses. A45536
-// fixes the outline, the August pair separates the blue scallops and slots.
+// The niche of the fountain. Its hood and frame are plaster and stand in
+// britishBody.ts. The gilded slats at the back are here.
 export const fountainSill = { centre: -6.8, plane: 7.5, half: 1.343, inset: 0.358 }
 
 function niche(m: Colours) {
   const at = frame(fountainSill.centre, fountainSill.plane)
-  const wall = layer(m, plaster),
-    rim = layer(m, pale),
-    bronze = layer(m, brass),
-    blue = layer(m, 0x3c5276),
-    darkBlue = layer(m, 0x233458)
-  const gold = layer(m, 0xb3965f),
+  const gold = layer(m, 0xc9a465),
     inside = layer(m, 0x604420)
   const rx = 1.259,
     spring = 5.85,
     ry = 2.065
-  const arch = (t: number, w: number, h: number, d: number) =>
-    at(w * Math.sin(Math.PI * (t - 0.5)), spring + h * Math.cos(Math.PI * (t - 0.5)), d)
-  const intervals = 55
-  const ring = (b: Mold, w0: number, h0: number, d0: number, w1: number, h1: number, d1: number) => {
-    b.span(intervals, (k) => [arch(k / intervals, w0, h0, d0), arch(k / intervals, w1, h1, d1)])
-  }
-  // The inner reveal is deep cobalt at the front, ochre at the back.
-  ring(inside, rx, ry, -0.355, rx, ry, -0.243)
-  ring(blue, rx, ry, -0.243, rx, ry, 0.077)
-  ring(bronze, rx, ry, 0.077, rx + 0.025, ry + 0.043, 0.098)
-  ring(rim, rx + 0.025, ry + 0.043, 0.098, rx + 0.092, ry + 0.127, 0.156)
-  ring(blue, rx + 0.092, ry + 0.127, 0.156, rx + 0.13, ry + 0.19, 0.075)
-  for (const s of signs) {
-    const border = [
-      [rx, -0.355],
-      [rx, -0.243],
-      [rx, 0.077],
-      [rx + 0.025, 0.098],
-      [rx + 0.092, 0.156],
-      [rx + 0.13, 0.075],
-      [rx + 0.13, -0.003],
-    ]
-    for (const [j, part] of [inside, blue, bronze, rim, blue, blue].entries()) {
-      const v = (k: number, y: number) => at(s * border[k][0], y, border[k][1])
-      part.span(1, (i) => [v(i + j, 1), v(i + j, j === 5 ? spring - 0.94 : spring)], s < 0)
-    }
-    // Turn down and inward at each spring. The eased tangent matches
-    // the hood and continues against the vertical reveal below it.
-    const turn = (t: number) => t * t * (3 - 2 * t)
-    const height = (t: number) => spring - 0.94 * (1 - t)
-    const p = (t: number) => at(s * (rx + 0.13 + 0.451 * turn(t)), height(t), 0.075 + turn(t) * 0.411)
-    const q = (t: number) => at(s * (rx + 0.13), height(t), 0.075)
-    const shoulder = (t: number) => {
-      const v = q(t).lerp(p(t), 0.59)
-      v.x += 0.106 * turn(t) * Math.sin(t * Math.PI)
-      return v
-    }
-    const low = layer(m, 0x557188)
-    for (const [j, part] of [low, darkBlue].entries()) {
-      const a = j ? shoulder : q,
-        b = j ? p : shoulder
-      part.span(12, (i) => [a((i + 1) / 13), b((i + 1) / 13)], s > 0)
-      part.indices.push(
-        part.vertex(q(0)),
-        part.vertex((s > 0 ? b : a)(1 / 13)),
-        part.vertex((s > 0 ? a : b)(1 / 13)),
-      )
-    }
-    // Each moulding meets the same edge on its upper and lower returns.
-    const bead = (t: number) => at(s * (rx + 0.13 + 0.481 * turn(t)), height(t), 0.038 + turn(t) * 0.453)
-    const edge = (t: number) => at(s * (rx + 0.13 + 0.51 * turn(t)), height(t), -0.003 + turn(t) * 0.434)
-    bronze.span(13, (i) => [p(i / 13), bead(i / 13)], s > 0)
-    rim.span(13, (i) => [bead(i / 13), edge(i / 13)], s > 0)
-    const reveal = (t: number) =>
-      at(s * (rx + 0.13 + 0.499 * turn(t)), height(t), -0.006 + turn(t) * 0.392)
-    inside.span(13, (i) => [edge(i / 13), reveal(i / 13)], s > 0)
-    wall.span(
-      13,
-      (i) => [reveal(i / 13), at(s * (rx + 0.13 + 0.499 * turn(i / 13)), height(i / 13), -0.009)],
-      s > 0,
-    )
-  }
-  // Close the flat cutout behind the raised arch, including both shoulders.
-  wall.span(intervals, (i) => [
-    arch(i / intervals, rx, ry, -0.001),
-    at(rx * Math.sin(Math.PI * (i / intervals - 0.5)), 8.014, -0.001),
-  ])
-  // A continuous backing inside the ceramic shell closes the narrow seams
-  // between the lobes. It starts behind the inner arched trim.
-  ring(darkBlue, rx + 0.105, ry + 0.112, 0.009, 1.858, 3.142, 0.033)
   // Gold panel with thirteen actual recessed channels. Each groove widens
   // toward the head and is interrupted by the two continuous cross-bands.
   const deep = -0.34,
@@ -324,97 +249,6 @@ function niche(m: Colours) {
       }
     }
   }
-  // Splayed ceramic hood. Each fluted shell has an arched outer edge,
-  // hollow centre and a smaller pale rim toward the inner opening.
-  const shells = 11
-  const location = (t: number, r: number, h: number) =>
-    arch(t, rx + 0.13 + 0.451 * r, ry + 0.19 + 0.845 * r, 0.075 + 0.411 * r + h)
-  for (let j = 0; j < shells; j++) {
-    const shell = layer(m, [0x557188, 0x718891, 0x394c72][Math.min(j, shells - 1 - j) % 3])
-    const petal = (k: number, u: number) => {
-      const p = k / 10,
-        t = (j + p) / shells,
-        wave = Math.sin(p * Math.PI)
-      const r = u < 0 ? 1 : u * (0.59 + 0.388 * wave)
-      return location(t, r, -0.22 * wave * Math.sin(Math.PI * Math.max(0, u)))
-    }
-    for (let k = 0; k < 7; k++) shell.span(10, (i) => [petal(i, k / 7), petal(i, (k + 1) / 7)])
-    darkBlue.span(10, (i) => [petal(i, 1), petal(i, -1)])
-    bronze.cord(
-      path(10, (t) => petal(t * 10, 1)),
-      0.012,
-      4,
-    )
-    for (let k = 0; k < 2; k++) {
-      const v = (i: number, h: number) =>
-        location((j + (k + i / 6) / 2) / shells, h * (0.078 + 0.1 * Math.sin((i * Math.PI) / 6)), 0.024)
-      rim.span(6, (i) => [v(i, 0), v(i, 1)])
-    }
-  }
-  ring(bronze, 1.84, 3.1, 0.486, 1.87, 3.138, 0.491)
-  ring(rim, 1.87, 3.138, 0.491, 1.899, 3.173, 0.431)
-  ring(inside, 1.899, 3.173, 0.431, 1.888, 3.16, 0.386)
-  ring(wall, 1.888, 3.16, 0.386, 1.888, 3.16, -0.009)
-  // A46153S, beneath the stepped fountain pedestal. Nine shallow blue
-  // scallops are visible along the lip. The sculpture remains deferred.
-  for (let j = -4; j <= 4; j++) {
-    const scale = 0.143,
-      x = j * scale * 2
-    const point = (k: number, h: number) => at(x + scale * Math.cos((k * Math.PI) / 7), 0.886 + h, 0.094)
-    const strip = layer(m, 0xa8b3a8)
-    strip.span(7, (k) => [point(k, 0), point(k, 0.014 + 0.089 * Math.sin((k * Math.PI) / 7))], true)
-    strip.span(
-      7,
-      (k) => [
-        point(k, 0.014 + 0.089 * Math.sin((k * Math.PI) / 7)),
-        at(x + scale * Math.cos((k * Math.PI) / 7), 0.9 + 0.089 * Math.sin((k * Math.PI) / 7), 0.08),
-      ],
-      true,
-    )
-  }
-  const foot = [
-    [0.857, 0.023],
-    [0.896, 0.084],
-    [1, 0.084],
-    [1, -fountainSill.inset],
-  ]
-  for (let i = 0; i < foot.length - 1; i++) {
-    const p = (k: number, j: number) => at((2 * k - 1) * fountainSill.half, foot[j][0], foot[j][1])
-    rim.span(1, (k) => [p(k, i), p(k, i + 1)])
-  }
-}
-
-// The low wave border turns from the entrance to the niche and
-// continues beyond the other mast. A45536 and the lower edge of A46152S.
-function lowerWaves(m: Colours) {
-  const metal = layer(m, 0x504337)
-  const turn = 2.2 + (1.3 * Math.PI) / 2
-  const onWall = (u: number, y: number) => {
-    const a = Math.max(0, Math.min(Math.PI / 2, (u - 2.2) / 1.3))
-    return new T.Vector3(
-      -Math.min(6.2, 4 + u) - 1.302 * Math.sin(a),
-      y,
-      -3.1 + 1.302 * Math.cos(a) - Math.max(0, u - turn),
-    )
-  }
-  for (const [start, end, n] of [
-    [0, turn + 2.356, 11],
-    [turn + 5.044, turn + 7.4, 4],
-  ]) {
-    const step = (end - start) / n
-    for (let j = 0; j < n; j++) {
-      const u = start + j * step
-      const strand = path(6, (t) =>
-        onWall(u + t * step, 1.035 + 0.138 * (1 - t) ** 2 - 0.031 * Math.sin(t * Math.PI)),
-      )
-      for (let k = 1; k <= 9; k++) {
-        const a = ((k - 5) * Math.PI) / 5
-        const r = 0.09 - 0.0084 * k
-        strand.push(onWall(u + step - r * Math.sin(a), 1.125 + r * Math.cos(a)))
-      }
-      metal.cord(strand, 0.015, 3)
-    }
-  }
 }
 
 export function britishSide(scene: T.Scene) {
@@ -422,7 +256,6 @@ export function britishSide(scene: T.Scene) {
     glass = new Mold()
   for (const z of bays) bay(m, glass, z, britishSite.d / 2)
   niche(m)
-  lowerWaves(m)
   // A45536 and the August views show two contrasting wavy flutes on
   // the lower reaches of the south masts. Hidden profiles are inferred.
   for (const s of signs) {

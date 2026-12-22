@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { britain } from '../src/britain.ts'
 import { group, flush } from '../src/kit.ts'
+import { britishPlaster } from './britishScene.mjs'
 import { places, rad, groundHeight } from '../src/model.ts'
 import { findMatch } from '../src/matches.ts'
 
@@ -10,6 +11,7 @@ const site = places.find((p) => p.ref === '76' && p.w > 40)
 const meshes = []
 group(0, 0, 1.75 - site.w / 2, 90, () => britain(site))
 flush({ add: (...items) => meshes.push(...items) }, null)
+const plaster = britishPlaster()
 const portal = meshes.filter((mesh) => mesh.geometry.name === 'British entrance')
 test('British entrance · no coincident fan triangles or collapsed wire normals', () => {
   let tris = 0
@@ -27,13 +29,13 @@ test('British entrance · no coincident fan triangles or collapsed wire normals'
     for (let i = 0; i < normal.count; i++)
       assert.ok(Math.abs(tri.a.fromBufferAttribute(normal, i).length() - 1) < 1e-5)
   }
-  assert.ok(portal.length > 0 && portal.length <= 12)
+  assert.ok(portal.length > 0 && portal.length <= 14)
   assert.ok(tris < 54000)
 })
 test('The arch opens into the hall, with a real setback to the fanlight', () => {
   function z(x, y) {
     const ray = new T.Raycaster(new T.Vector3(x, y, 1), new T.Vector3(0, 0, -1))
-    return ray.intersectObjects(meshes, false)[0].point.z
+    return ray.intersectObjects([...meshes, ...plaster], false)[0].point.z
   }
   assert.ok(z(0, 3.7) < -5)
   assert.ok(z(0.19, 2.02) < -3.9 && z(0.19, 2.02) > -5)

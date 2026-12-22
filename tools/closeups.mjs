@@ -66,13 +66,40 @@ const url = server.resolvedUrls.local[0] + 'closeups.html'
 await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
 )
+// A painting is fetched and decoded when it is first drawn, so count both.
+await page.addInitScript(() => {
+  window.asked = window.busy = 0
+  for (const name of ['fetch', 'createImageBitmap']) {
+    const plain = window[name].bind(window)
+    window[name] = (...args) => {
+      window.asked++
+      window.busy++
+      return plain(...args).finally(() => window.busy--)
+    }
+  }
+})
+const asked = () => page.evaluate(() => window.asked)
+const settled = async () => {
+  for (let calm = 0, wait = 0; calm < 3 && wait < 200; wait++) {
+    await page.waitForTimeout(100)
+    calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
+  }
+}
 await page.goto(url)
 await page.evaluate(async () => {
   const { start } = await import('/tools/locatePage.js')
   window.locate = await start(document.querySelector('#view'))
 })
+await settled()
 const draw = async (view, size, file) => {
-  const r = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
+  const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
+  let before = await asked(),
+    r = await take()
+  for (let i = 0; i < 3 && before !== (await asked()); i++) {
+    before = await asked()
+    await settled()
+    r = await take()
+  }
   writeFileSync(file, Buffer.from(r.picture.split(',')[1], 'base64'))
   return r
 }

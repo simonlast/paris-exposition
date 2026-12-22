@@ -21,8 +21,16 @@ import { bicycle, chest, fountain } from '../src/life/street.ts'
 
 test('Furniture stands clear of buildings and of the camera stations', () => {
   const things = [...seats.map(([x, z]) => ({ x, z })), ...crates, ...signposts, ...kiosks, ...chests]
+  // Six tables stand in the shade under the back of the Halte-relais, whose
+  // upper floor covers them.
+  const under = (p, x, z) => {
+    const u = (x + 162.78) * 0.6997 - (z + 169.2) * 0.7145,
+      v = (x + 162.78) * 0.7145 + (z + 169.2) * 0.6997
+    return p.name === 'Halte-relais' && v < -6 && v > -9.5 && u > 7 && u < 19
+  }
   for (const { x, z } of things) {
-    for (const p of places) assert.ok(!inside(p, x, z, 0.05), `${p.name} covers ${x}, ${z}`)
+    for (const p of places)
+      if (!under(p, x, z)) assert.ok(!inside(p, x, z, 0.05), `${p.name} covers ${x}, ${z}`)
     assert.ok(hitsLife(x, z))
   }
   // These tubs stand on the Italian steps and ledge, checked in italy.test.mjs.
