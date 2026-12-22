@@ -2618,7 +2618,7 @@
  "A46147S": {
   "owner": "Cours-la-Reine",
   "matters": 2,
-  "next": "",
+  "next": "The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.",
   "simon": [],
   "verdicts": [
    {
@@ -2634,6 +2634,77 @@
     "aside": {
      "3": "the fallen leaves."
     }
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "finds": [
+     "The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.",
+     "About ten folding chairs along the lawn, the low leafy border with its corner, and the bench by the entrance are missing. The lawn is empty, with a ruler-straight edge.",
+     "The chestnuts are a near-black ceiling of sharp triangular fans with long bare limbs, and hide the capitals and the eave. The plate has rounded, drooping leaflets in gold and olive with light coming through.",
+     "The big left trunk stands at a seventh of the width; in the plate it is at a third, straight and bare. The gap shows a small extra tree, distant buildings and a pale new wall. The crooked lamp is missing.",
+     "The building is flat pale sheets with ruled lines. The plate has grainy, uneven plaster and a deep dark entrance. The urns are faceted cones; the plate has broad vessels with knotted handles.",
+     "The basin is a blank white sheet; the plate has dark water with broken reflections of the trees."
+    ],
+    "holds": "The building, its blue portico, the basin and the entrance are recognisable and roughly in place.",
+    "close": [
+     {
+      "name": "Bronze group and flower",
+      "real": false,
+      "true": false,
+      "worst": "Another sculpture: an egg for a head on coils that hang in the air"
+     },
+     {
+      "name": "Column and portico",
+      "real": false,
+      "true": false,
+      "worst": "A black mass of leaves hides capitals and eave"
+     },
+     {
+      "name": "Chestnut leaves against the wall",
+      "real": false,
+      "true": false,
+      "worst": "Near-black fans of sharp triangles, the same stamp repeated"
+     },
+     {
+      "name": "Curved entrance and urn",
+      "real": false,
+      "true": false,
+      "worst": "A low-polygon cone with a bent-pipe handle"
+     },
+     {
+      "name": "Chairs, grass edge and path",
+      "real": false,
+      "true": false,
+      "worst": "No chairs at all"
+     },
+     {
+      "name": "Trunks and the basin",
+      "real": false,
+      "true": false,
+      "worst": "A black slab juts out under the trunk; the water is a white sheet"
+     },
+     {
+      "name": "Bronze, a few steps away",
+      "real": false,
+      "worst": "From the side the torso is a tube and the tail a stack of rings"
+     },
+     {
+      "name": "Grass edge, a few steps away",
+      "real": false,
+      "worst": "A straight cut with a black fringe, and a grid pattern in the gravel shadows"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -6490,7 +6561,7 @@
  "A45520S": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "Make the arches of real pink marble with white veins, and carve the seated figures.",
+  "next": "The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.",
   "simon": [],
   "verdicts": [
    {
@@ -6503,6 +6574,83 @@
      "The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain."
     ],
     "holds": "Arches, urns and both pavilions line up on the axis."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.",
+     "The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.",
+     "The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.",
+     "The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.",
+     "The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.",
+     "A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers."
+    ],
+    "holds": "Arches and urns stand roughly in place, and the symmetry of the view is there.",
+    "close": [
+     {
+      "name": "Left arch and its bronze",
+      "real": false,
+      "true": false,
+      "worst": "A bulb head with a snout, turned the wrong way, and crates hanging inside the arch"
+     },
+     {
+      "name": "Giant urn with figures",
+      "real": false,
+      "true": false,
+      "worst": "Seams, dents, beads and flutes that the plate does not show"
+     },
+     {
+      "name": "Right arches",
+      "real": false,
+      "true": false,
+      "worst": "Marble like rusty sheet metal"
+     },
+     {
+      "name": "Beds and plants",
+      "real": false,
+      "true": false,
+      "worst": "Bare poles with leaf chips floating round them"
+     },
+     {
+      "name": "Low marble wall",
+      "real": false,
+      "true": false,
+      "worst": "Blurred brown fog under a black rubber-like band"
+     },
+     {
+      "name": "Forecourt behind",
+      "real": false,
+      "true": false,
+      "worst": "A toy-like green fountain in place of the lettered tablet and its flowers"
+     },
+     {
+      "name": "Ground",
+      "real": false,
+      "true": false,
+      "worst": "A granite kerb and grey streaked road that are not in the plate"
+     },
+     {
+      "name": "Right arches, a few steps away",
+      "real": false,
+      "worst": "A white jagged star on the platform like a drawing fault"
+     },
+     {
+      "name": "Beds and plants, a few steps away",
+      "real": false,
+      "worst": "Striped cubes on the pool, and leaves that touch no stem"
+     }
+    ]
    }
   ],
   "pictures": []
@@ -6756,7 +6904,7 @@
  "A45583S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "Make the arches of real pink marble with white veins, and lower the plants.",
+  "next": "The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.",
   "simon": [],
   "verdicts": [
    {
@@ -6769,6 +6917,83 @@
      "The front of the west Sèvres pavilion is another design: the scene has dark square pillars and barred windows, the photograph a plain white wall over a low row of square posts with hedge and chains between them."
     ],
     "holds": "All five urns and the four arches fall where the plate has them."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.",
+     "The marble of arches and low wall is murky brown-black with blurred smudges. The plate has red-brown stone covered with crisp white veins, the strongest pattern in the picture. The step ends stand up like trays, and a black rail runs along the wall top.",
+     "The plants are tall poles with floating chips that hide the right arch. The plate has low, rounded, separate leafy bushes at a third to half that height, with gaps and small flowers.",
+     "The pavilion behind recedes steeply and has a barred window, a strip of dark panes and hedges on its roof. The plate has a long blank wall almost parallel to the picture, a thin cornice and a clean white roof block, and a regular row of square piers with slung chains and a lettered ENTRÉE board.",
+     "The urns have dented panels, rings of equal teeth and heavy fluting. The plate has smooth drums with faint joints and slim drooping crown pieces with deep gaps.",
+     "A wide grey apron and a fat kerb cross the foreground. In the plate the pale step meets the road directly."
+    ],
+    "holds": "The arches and urns stand about right.",
+    "close": [
+     {
+      "name": "Large arch and its bronze",
+      "real": false,
+      "true": false,
+      "worst": "A mannequin with an egg for a head and a beak for a face, in another pose"
+     },
+     {
+      "name": "Right arch",
+      "real": false,
+      "true": false,
+      "worst": "Loose angular chips round bare poles cover a third of the arch"
+     },
+     {
+      "name": "Giant urns with figures",
+      "real": false,
+      "true": false,
+      "worst": "Soft grooves and one pitted panel, like dough"
+     },
+     {
+      "name": "Pavilion behind",
+      "real": false,
+      "true": false,
+      "worst": "A barred window and a strip of panes where the wall is blank"
+     },
+     {
+      "name": "Low marble wall and plants",
+      "real": false,
+      "true": false,
+      "worst": "Cloudy brown without veins, under a black rail"
+     },
+     {
+      "name": "Tall post at the right",
+      "real": false,
+      "true": false,
+      "worst": "The long reclining body is missing; the edge is a stack of trays"
+     },
+     {
+      "name": "Ground",
+      "real": false,
+      "true": false,
+      "worst": "An extra pavement and kerb"
+     },
+     {
+      "name": "Right arch, a few steps away",
+      "real": false,
+      "worst": "Poles rise from bare paving, and striped cubes sit on the pool"
+     },
+     {
+      "name": "Ground, a few steps away",
+      "real": false,
+      "worst": "The kerb hovers over the road on the curve"
+     }
+    ]
    }
   ],
   "pictures": []
