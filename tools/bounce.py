@@ -10,6 +10,10 @@ reads the same layout. Rooms follow last: turned boxes with much closer probes
 and more rays, because daylight enters them through a few small openings.
 python tools/bounce.py --rooms traces only the rooms again, from the last run.
 python tools/bounce.py --pack traces nothing and packs the last run again.
+Several machines can share a full trace (.github/workflows/light.yml):
+--pass=0 --part=3/12 traces the fourth twelfth of the first pass, and
+--join=12 puts all parts together. Every probe sends the same rays wherever it
+is traced, so the result is the same.
 
 Each probe stores two linear spherical harmonic fields as irradiance:
   sky    fraction of an open, uniform sky that reaches the point (scalar)
@@ -378,6 +382,44 @@ def settle(field):
         field[layers] = v
 
 
+def jobs(yard, room):
+    """The work of a pass in small pieces. Rooms use more rays, so theirs are
+    smaller, and no piece holds probes of both kinds."""
+    todo = [yard[a : a + 2048] for a in range(0, len(yard), 2048)]
+    return todo + [room[a : a + 512] for a in range(0, len(room), 512)]
+
+
+def traced(todo, k, previous):
+    begin = time.time()
+    with mp.get_context('fork').Pool() as pool:
+        work_list = [(i, ids, k, previous) for i, ids in enumerate(todo)]
+        for done, (i, out) in enumerate(pool.imap_unordered(work, work_list)):
+            yield todo[i], out
+            if done and done % 200 == 0:
+                print('pass', k, round(done / len(todo), 2), round(time.time() - begin), 's', flush=True)
+
+
+def share(k, previous):
+    """Trace every nth piece of pass k and leave it for the machine that joins them."""
+    ids = np.arange(total)
+    inner = nx * ny * site
+    low, high, _ = pillars(ids[inner:])
+    todo = jobs(ids[:inner], np.unique(np.concatenate([low, high])))[PART::SPLIT]
+    found = {int(piece[0]): out for piece, out in traced(todo, k, previous)}
+    os.makedirs('.test/bounce/parts', exist_ok=True)
+    np.save('.test/bounce/parts/%d-%d.npy' % (k, PART), np.concatenate([found[int(p[0])] for p in todo]))
+
+
+def collect(field, k, todo):
+    """Read a pass that several machines have traced."""
+    for i in range(SPLIT):
+        part, at = np.load('.test/bounce/parts/%d-%d.npy' % (k, i)), 0
+        for ids in todo[i::SPLIT]:
+            field[ids] = part[at : at + len(ids)]
+            at += len(ids)
+        assert at == len(part), 'part %d of pass %d does not fit this grid' % (i, k)
+
+
 def trace(field, k, previous, ids):
     """Trace these probes of pass k and put them in field."""
     inner = nx * ny * site
@@ -385,16 +427,13 @@ def trace(field, k, previous, ids):
     yard, wanted = ids[ids < inner], ids[ids >= inner]
     low, high, share = pillars(wanted)
     room = np.unique(np.concatenate([low, high]))
-    # Rooms use more rays, so their jobs are smaller and never straddle.
-    jobs = [(yard[a : a + 2048], k, previous) for a in range(0, len(yard), 2048)]
-    jobs += [(room[a : a + 512], k, previous) for a in range(0, len(room), 512)]
-    begin = time.time()
+    todo = jobs(yard, room)
     print('pass', k, len(yard), 'probes,', len(room), 'in rooms', flush=True)
-    with mp.get_context('fork').Pool() as pool:
-        for done, (i, out) in enumerate(pool.imap_unordered(work, [(i, *j) for i, j in enumerate(jobs)])):
-            field[jobs[i][0]] = out
-            if done and done % 200 == 0:
-                print('pass', k, round(done / len(jobs), 2), round(time.time() - begin), 's', flush=True)
+    if SPLIT:
+        collect(field, k, todo)
+    else:
+        for ids, out in traced(todo, k, previous):
+            field[ids] = out
     for a in range(0, len(wanted), 1 << 18):
         b = slice(a, a + (1 << 18))
         between = field[low[b]] * (1 - share[b]) + field[high[b]] * share[b]
@@ -440,13 +479,20 @@ def spread(field, kept, k, previous, groups, seeds):
     return differ
 
 
+def option(name):
+    return next((a.split('=')[1] for a in sys.argv if a.startswith('--%s=' % name)), None)
+
+
+# Which part of how many, when several machines share the work.
+PART, SPLIT = [int(n) for n in (option('part') or '0/' + (option('join') or '0')).split('/')]
+
 if __name__ == '__main__':
     start = time.time()
     everything = np.arange(total)
     inner = nx * ny * site
-    marks = parts.blocks(tris, albedo, leaf)
+    marks = None if option('part') else parts.blocks(tris, albedo, leaf)
     print('scene read', round(time.time() - start), 's', flush=True)
-    kept = None if '--full' in sys.argv or '--rooms' in sys.argv or '--pack' in sys.argv else parts.load(RAYS, nx * ny)
+    kept = None if SPLIT or '--full' in sys.argv or '--rooms' in sys.argv or '--pack' in sys.argv else parts.load(RAYS, nx * ny)
     if kept:
         groups = parts.tiles(np.concatenate([centres(i) for i in np.array_split(everything, 64)]), everything >= inner)
         count, points = parts.changed(kept[0], marks)
@@ -461,6 +507,9 @@ if __name__ == '__main__':
     if '--pack' in sys.argv:
         field = fill(np.load('.test/bounce/raw%d.npy' % (PASSES - 1)))
     for k in range(0 if '--pack' in sys.argv else PASSES):
+        if option('pass') == str(k):
+            share(k, previous)
+            sys.exit()
         field = np.empty((total, 11), 'f4')
         if kept:
             seeds = seeds | spread(field, kept[1][k], k, previous, groups, seeds)
