@@ -58,10 +58,14 @@
  },
  "A45444S": {
   "supports": [
-   "125",
-   "124"
+   "124",
+   "125"
   ],
-  "shows": "The same view from a few steps further, in clearer colour."
+  "shows": "The same view from a few steps further, in clearer colour.",
+  "files": [
+   "paintings/tunis-window.webp",
+   "photos/A45444S.jpg"
+  ]
  },
  "A45494": {
   "supports": [
@@ -280,6 +284,27 @@
   "files": [
    "south/lifts.webp"
   ]
+ },
+ "A47100": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/tunis-court.webp",
+   "paintings/tunis-door.webp",
+   "photos/A47100.jpg"
+  ],
+  "shows": "Tunisia's entrance: the tile frame, the horseshoe arch and the court."
+ },
+ "A47101S": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/maroc-door.webp",
+   "photos/A47101S.jpg"
+  ],
+  "shows": "Morocco's bronze door between two plaster brackets."
  },
  "A47109S": {
   "supports": [
@@ -594,6 +619,16 @@
   "files": [
    "south/lifts.webp"
   ]
+ },
+ "A48006S": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/algerie-tile.webp",
+   "photos/A48006S.jpg"
+  ],
+  "shows": "Algeria's porch from the west: columns, tile bands, green roof, and Morocco's front beyond."
  },
  "A48046S": {
   "supports": [

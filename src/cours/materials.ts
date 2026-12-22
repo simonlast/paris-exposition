@@ -81,10 +81,10 @@ const daub = () =>
       const n = 1 - Math.abs(2 * noise(a + 1, b + 1, nx, ny, salt) - 1)
       return n * n
     }
-    const swell = noise(a + 1, b + 1, 13, 19, 9),
-      coarse = noise(a + 1, b + 1, 34, 47, 12),
-      drag = ridge(38, 61, 10),
-      grit = noise(u, v, 128, 150, 11)
+    const swell = noise(a + 1, b + 1, 15, 17, 9),
+      coarse = noise(a + 1, b + 1, 38, 41, 12),
+      drag = ridge(46, 52, 10),
+      grit = noise(u, v, 150, 150, 11)
     const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
     return [h, 0.245 + 0.6 * (h - 0.42)]
   })
@@ -237,7 +237,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
   // Coarse mud render, trowelled on by hand.
-  const roughcast = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 3 })
+  const roughcast = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },

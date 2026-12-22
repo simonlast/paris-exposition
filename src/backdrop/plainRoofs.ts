@@ -44,7 +44,6 @@ const covers: Record<string, [Cover, number]> = {
   '118': ['hip', tile],
   '119': ['hip', tile],
   '122': ['long', zinc],
-  '124': ['terrace', stone],
   '126': ['hip', tile],
   '127': ['long', tile],
   '128': ['hip', slate],

@@ -2,7 +2,7 @@
 
 <!-- Written by npm run record. Edit the JSON beside it instead. -->
 
-We hold 799 pictures that may be shown. 153 are located. 466 of the rest look outdoors at something we could place, and the best 61 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
+We hold 799 pictures that may be shown. 157 are located. 466 of the rest look outdoors at something we could place, and the best 61 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
 
 The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong.
 
@@ -317,7 +317,7 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A45695S: near-copy of A45694S
 - A48008S: near-copy of A48009S
 - A48007S: near-copy of A48009S
-- A48006S: near-copy of A48005S
+- A48005S: near-copy of A48006S
 - A48036S: near-copy of A48037S
 - A47902S: near-copy of A47901SX
 - ign-A-144_0032: near-copy of ign-A-144_0048

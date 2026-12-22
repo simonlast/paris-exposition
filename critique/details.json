@@ -3282,5 +3282,220 @@
     0.5
    ]
   }
+ ],
+ "A48006S": [
+  {
+   "name": "Corner of the porch",
+   "box": [
+    0.17,
+    0.33,
+    0.5,
+    0.62
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Capital and column",
+   "box": [
+    0.2,
+    0.6,
+    0.4,
+    0.88
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Tile dado",
+   "box": [
+    0.08,
+    0.74,
+    0.26,
+    0.9
+   ]
+  },
+  {
+   "name": "Pantiles and cornice",
+   "box": [
+    0.05,
+    0.17,
+    0.55,
+    0.42
+   ]
+  },
+  {
+   "name": "Name board of tiles",
+   "box": [
+    0.27,
+    0.52,
+    0.6,
+    0.66
+   ]
+  },
+  {
+   "name": "Morocco front",
+   "box": [
+    0.76,
+    0.5,
+    0.95,
+    0.8
+   ],
+   "walk": 7
+  },
+  {
+   "name": "Bare wall",
+   "box": [
+    0.25,
+    0.13,
+    0.5,
+    0.3
+   ]
+  }
+ ],
+ "A45444S": [
+  {
+   "name": "Tile framed window",
+   "box": [
+    0.79,
+    0.58,
+    0.97,
+    0.87
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Arcade and pergola",
+   "box": [
+    0.55,
+    0.24,
+    0.77,
+    0.55
+   ]
+  },
+  {
+   "name": "Creeper on the shelf",
+   "box": [
+    0.52,
+    0.46,
+    0.74,
+    0.74
+   ]
+  },
+  {
+   "name": "Palms",
+   "box": [
+    0.6,
+    0.76,
+    0.98,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Entrance",
+   "box": [
+    0.6,
+    0.55,
+    0.72,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "West Africa carving",
+   "box": [
+    0.26,
+    0.4,
+    0.48,
+    0.8
+   ]
+  }
+ ],
+ "A47100": [
+  {
+   "name": "Name and peacock",
+   "box": [
+    0.27,
+    0.24,
+    0.62,
+    0.42
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Tile column and amphora",
+   "box": [
+    0.27,
+    0.6,
+    0.36,
+    0.94
+   ]
+  },
+  {
+   "name": "Horseshoe arch and court",
+   "box": [
+    0.33,
+    0.38,
+    0.8,
+    0.93
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Blue rails",
+   "box": [
+    0.0,
+    0.68,
+    0.26,
+    0.97
+   ]
+  },
+  {
+   "name": "Balcony",
+   "box": [
+    0.02,
+    0.02,
+    0.98,
+    0.25
+   ]
+  }
+ ],
+ "A47101S": [
+  {
+   "name": "Name plate and studs",
+   "box": [
+    0.2,
+    0.19,
+    0.82,
+    0.4
+   ]
+  },
+  {
+   "name": "Knocker",
+   "box": [
+    0.32,
+    0.48,
+    0.68,
+    0.62
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Bracket",
+   "box": [
+    0.78,
+    0.02,
+    0.92,
+    0.32
+   ]
+  },
+  {
+   "name": "Mat and step",
+   "box": [
+    0.26,
+    0.87,
+    0.82,
+    0.99
+   ]
+  }
  ]
 }

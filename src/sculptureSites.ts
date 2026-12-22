@@ -52,9 +52,9 @@ export const stuffs = {
   },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
-    colour: 0x7c5f55,
-    bloom: 0x8d7066,
-    hollow: 0x38241d,
+    colour: 0x664b40,
+    bloom: 0x775a4e,
+    hollow: 0x2c1c16,
     roughness: 0.96,
     metalness: 0,
     weather: 0.4,

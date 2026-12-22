@@ -16,7 +16,7 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 |---|---|---|---|
 | A140 | Horticulture hall, 61 × 22 m. **Built** | A46205 (west end, a comparison). Inside A47150S, A47151S | Outline |
 | A146 | French West and Equatorial Africa. **Built** | A45405 (west, a comparison), A45442S, A45443S, A45444S (east), A45695S, A45694S | Outline |
-| A142 | Algeria, Tunisia and Morocco | A45695S, A48005S, A48006S, A47100, A47101S. Inside A47660 | Outline |
+| A142 | Algeria, Tunisia and Morocco. **Built** | A48006S (porch), A45444S (Tunisia), A47100 and A47101S (doors), all comparisons. A45694S, A45695S, A48005S. Inside A47660 | Outline |
 | A148 | Colonial Art, over the quay | A46139S, A46140S, A48001S, A48002S, A46203S | Outline |
 | A150 | Indochina | A46141S, A46142S, A46202 | Outline |
 | A120 E | Church, Jacques Droz | A47985, A47107, A45617, porch A47901SX to A47906S | French village |
@@ -40,6 +40,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A1
 
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
 - **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn.
+- **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. Inferred: the other three walls, the roofs behind the parapets, the hall behind the doors.
 
 ## Large copies
 
