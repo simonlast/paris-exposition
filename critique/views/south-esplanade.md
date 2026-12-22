@@ -100,6 +100,23 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
+## A47222
+
+**Mulhouse · The gable** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47222.webp" width="300" alt="Photograph A47222"> |  |
+| Outline score |  |
+
+**release 11, first look: 3 of 4 off**
+
+1. The wall under the gable is plain grey plaster with slanted beams. The photograph has panels of small patterned tiles between straight blue beams.
+2. The doors are missing. The photograph has two tall eight-sided doors on both sides of a wide bay of patterned glass, and a white fountain with steps in front.
+3. The front is in deep shade with small conifers along it. The photograph has one tall clipped cone, low hedges, a broad bed of pale and red flowers and a pale path to the door.
+
+**Next:** Rebuild the front from this plate: patterned panels, two eight-sided doors, tall glass bay and white steps.
+
 ## A46154
 
 **Le Poète · Fresco by Jean Adler** · matters 4 of 5
@@ -179,6 +196,23 @@ layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · 
 3. The small round domed building at the right is missing, and the pool lies behind floating cubes and cones. The photograph has a dark pool full of lily leaves and a flat edge of black and white stones.
 
 **Next:** Make the arches of real pink marble with white veins, and carve the seated figures.
+
+## A46722S
+
+**Collectionneur garden · Towards the avenue** · matters 4 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46722S.webp" width="300" alt="Photograph A46722S"> |  |
+| Outline score |  |
+
+**release 11, first look: 3 of 4 off**
+
+1. The house at left is a white box with a white roof edge. The photograph has steep grey gables with carved points and a balcony.
+2. The fountain ring is flat green paint with bright geraniums and a high kerb. The photograph has real turf, dark-leaved bushes and a basin with three rounded steps on stone paving.
+3. The pergola is bright red and thick, with orange flowers on it. The photograph has thin, dark brown beams and almost bare tops.
+
+**Next:** Rebuild the two houses behind the garden: steep grey gables at left, brick with skylights at right.
 
 ## A45557S
 
@@ -359,6 +393,23 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
 
 **Next:** Make the arches of real pink marble with white veins, and carve the seated figures.
+
+## A45522S
+
+**The east row from the avenue** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45522S.webp" width="300" alt="Photograph A45522S"> |  |
+| Outline score |  |
+
+**release 11, first look: 2 of 4 off**
+
+1. One of our lamp posts stands in front of Mulhouse. The photograph has it farther on, by the Collectionneur.
+2. The gable of Mulhouse towards the avenue is glass and blue timber in the photograph. The scene shows mostly roof there.
+3. The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies.
+
+**Next:** Move the lamp off the front of Mulhouse and give it its glazed gable.
 
 ## A46334S
 
@@ -601,6 +652,23 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 1. The near vase at left is wrong. The photograph has a broad-shouldered vase with fine gold and dark zigzags, a band of diamonds and vertical ribs below, its base hidden by the hedge; the scene has a barrel shape with blurred white waves on a fully exposed grey plinth.
 2. The wall paintings are different pictures. The large one should be packed with cranes, a white tower and tangled machinery, and the next should show an arch and interior scenes; the scene has blurry rows of blocky figures under flat sky or a purple wall.
 3. The garden and ironwork are simplified. The photograph has solid beds of dark red foliage edged in yellow, a dark sunken pool and gates with ornate diamonds; the scene has loose pink and white flowers on flat green, pale blue water and gates with a plain V.
+
+## A45583S
+
+**Nymphéas garden · From the south-west** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45583S.webp" width="300" alt="Photograph A45583S"> |  |
+| Outline score |  |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins.
+2. Tall plants stand all round inside the wall and hide the basin. The photograph has small low bushes, set apart.
+3. The front of the west Sèvres pavilion is another design: the scene has dark square pillars and barred windows, the photograph a plain white wall over a low row of square posts with hedge and chains between them.
+
+**Next:** Make the arches of real pink marble with white veins, and lower the plants.
 
 ## A45579S
 
