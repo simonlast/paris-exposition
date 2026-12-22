@@ -1,5 +1,8 @@
+import sitePlan from '../places.json' with { type: 'json' }
 import { africaHit } from '../albert/africaPlan.ts'
 import { maghrebHeight, maghrebHit } from '../albert/maghrebPlan.ts'
+import { asieHit } from '../albert/asiePlan.ts'
+import { colonialHit } from '../albert/colonialPlan.ts'
 import { hall as horticulture, hallHit } from '../albert/hallPlan.ts'
 import type { Place } from '../model.ts'
 import { outerHit, outerPlots } from '../outer/plan.ts'
@@ -11,7 +14,12 @@ import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 const turn = (-5.71 * Math.PI) / 180,
   cos = Math.cos(turn),
   sin = Math.sin(turn)
-export const japanSite = { x: 23.7, z: -88.2 }
+// Plot centres of the site plan, so that a pavilion moves with its plot.
+const at = (ref: string): [number, number] => {
+  const { x, z } = sitePlan.find((p) => p.ref === ref)!
+  return [x, z]
+}
+export const japanSite = { x: 28.3, z: -93.1 }
 export const forecourt = { gap: 27.2, shift: -0.2 }
 // Sizes before the enlargement by `scale`, as fitted to A47212S.
 export const gateRing = {
@@ -210,7 +218,7 @@ function gate(x: number, z: number, pad: number) {
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
   p.ref in outerPlots ||
-  ['123', '124', '125', '64', '65', '66', '67', '68'].includes(p.ref) ||
+  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -218,12 +226,12 @@ function local(x: number, z: number, cx: number, cz: number) {
 }
 // Poland faces west along its plot. Sweden looks back at it.
 function polish(x: number, z: number) {
-  const [u, v] = local(x, z, 204.45, -121.73)
+  const [u, v] = local(x, z, ...at('66'))
   return [v, -(u + 38.54 / 2)]
 }
 // The Dutch front looks back at Poland, z = 0 at its front wall.
 function dutch(x: number, z: number) {
-  const [u, v] = local(x, z, 250.51, -127.37)
+  const [u, v] = local(x, z, ...at('67'))
   return [v, 34.31 / 2 - holland.east - u]
 }
 const swedish = ([px, pz]: number[]) => [forecourt.shift - px, forecourt.gap - pz]
@@ -236,11 +244,11 @@ export function coursHeight(x: number, z: number) {
   // Its booking hall lies level with the porch.
   if (x > -36.8 && x < -31.9 && z > -190.2 && z <= -164.7) return 0.13
   if (x < -520 && x > -600 && z > -80 && z < 0) return maghrebHeight(x, z)
-  if (x > 236 && x < 270 && z > -133 && z < -119) {
+  if (x > 223.5 && x < 257.5 && z > -124 && z < -110) {
     const [u, v] = dutch(x, z)
     return hollandHeight(u, v)
   }
-  if (x < 150 || x > 232 || z < -136 || z > -106) return 0
+  if (x < 148 || x > 230 || z < -128 || z > -98) return 0
   const p = polish(x, z)
   const ramp = (v: number, high: number, low: number) =>
     Math.min(1, Math.max(0, (low - v) / (low - high)))
@@ -257,6 +265,8 @@ export function coursHeight(x: number, z: number) {
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '124') return maghrebHit(x, z, pad)
+  if (p.ref === '126') return asieHit(x, z, pad)
+  if (p.ref === '127') return colonialHit(x, z, pad)
   if (p.ref === '125') return africaHit(x, z, pad)
   if (p.ref === '123') return hallHit(x, z, pad)
   if (p.ref in outerPlots) return outerHit(p.ref, x, z, pad)
@@ -289,7 +299,7 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
   h,
   rot: -5.71,
 })
-const plot = [204.45, -121.73],
+const plot = [...at('66')],
   japan0 = [japanSite.x, japanSite.z]
 const hallWall = { x: horticulture.box.x, z: horticulture.box.z, w: horticulture.long, d: 2 * horticulture.half, h: 5, rot: horticulture.bearing }
 export const coursWalls = [
@@ -302,11 +312,11 @@ export const coursWalls = [
   ]),
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
   // The Dutch hall, open at the porch.
-  ...[-1, 1].map((s) => solid([250.51, -127.37], 9.5, s * 3.3, 12, 4.4, 9.5)),
-  solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
-  solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),
-  solid([124.08, -112.8], 0, -2.35, 12.2, 7.5, 7.8),
-  solid([124.08, -112.8], 0, 2.5, 12, 2.2, 3.9),
+  ...[-1, 1].map((s) => solid([...at('67')], 9.5, s * 3.3, 12, 4.4, 9.5)),
+  solid([...at('68')], -5.3, 0, 24.5, 10.4, 8.9),
+  solid([...at('68')], 10.7, 0, 7.5, 7.2, 9.1),
+  solid([...at('64')], 0, -2.35, 12.2, 7.5, 7.8),
+  solid([...at('64')], 0, 2.5, 12, 2.2, 3.9),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),
   solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
   solid(japan0, 11.2, -5.3, 10.7, 5.8, 3.5),

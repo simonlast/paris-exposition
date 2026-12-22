@@ -7,7 +7,7 @@ import { pantiles } from './pantiles.ts'
 import { creeper } from './creeper.ts'
 import { climb, tunisCourt, tunisTiles } from './tunisCourt.ts'
 import { arcade, columns, crown, dome, doorway, hall, lampPost, lancets, maghreb, patio, porch, porchEnds } from './maghrebPlan.ts'
-import { candelabrum } from './africa.ts'
+import { candelabrum } from './court.ts'
 
 // Algeria, Tunisia and Morocco (A142 on plate XI). The river front follows
 // A48005S, A48006S, A45694S, A45444S, A47100 and A47101S. No photograph is

@@ -1,6 +1,7 @@
 import { Matrix4, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
-import { africa, beasts, beds, frieze, masks, porch, vases } from './africaPlan.ts'
+import { africa, beasts, frieze, masks, porch } from './africaPlan.ts'
+import { label } from './court.ts'
 
 // French West and Equatorial Africa, Germain Olivier's mud-built palace. Plan
 // from plate XI, west side from A45405, east side from A45442S to A45444S.
@@ -113,7 +114,10 @@ function wall(f: Form, a: P2, b: P2, { y0 = 0, base, horns, holes = [], thick = 
         n: new Vector3(-s * ny, ny, nz).normalize(),
       })
       return [
-        at(0, y1, 1, 0),
+        // A lip behind the wall below. Its corners fall elsewhere, and light
+        // came through the seam in single dots.
+        at(-0.01, y1 - 0.06, 1, 0),
+        at(-0.002, y1, 1, 0),
         at(0, (y1 + h - r) / 2, 1, 0),
         at(0, h - r, 1, 0.1),
         at(-0.3 * r, h - 0.3 * r, 0.7, 0.7),
@@ -571,143 +575,6 @@ function plinth(f: Form) {
   })
 }
 
-// The terrace before the west front (A45405): brick-edged beds, glazed vases
-// on tiled piers, benches, and the timbers shown by the forests service.
-function terrace(f: Form) {
-  for (const { line, piers } of beds) {
-    for (let i = 1; i < line.length; i++) {
-      const [a, b] = [line[i - 1], line[i]]
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1])
-      f.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, () => {
-        // Pale blocks with open joints below, a course of brick on top.
-        f.use('stone', 0x4d443c)
-        f.box(0, 0, 0, l, 0.24, 0.1)
-        const n = Math.max(1, Math.round(l / 0.24))
-        for (let k = 0; k < n; k++)
-          for (const row of [0, 1]) {
-            f.use('stone', 0xc6b9a6, f.vary(0.1))
-            const w = l / n
-            f.box(-l / 2 + (k + 0.5) * w, 0.01 + row * 0.12, 0, row ? w - 0.012 : w * 0.72, 0.112, 0.16, 0.008)
-          }
-        const m = Math.max(1, Math.round(l / 0.22))
-        for (let k = 0; k < m; k++) {
-          f.use('stone', 0xb9826a, f.vary(0.12))
-          f.box(-l / 2 + ((k + 0.5) * l) / m, 0.25, 0, l / m - 0.008, 0.06, 0.2, 0.008)
-        }
-      })
-    }
-    for (const [x, z] of piers) {
-      f.use('stone', 0xb79683, f.vary(0.04))
-      f.box(x, 0, z, 0.62, 0.62, 0.62, 0.014)
-      for (const b of [0, 90, 180, 270])
-        f.at(x, 0, z, b, () => {
-          f.use('plaster', 0x33403c)
-          f.box(0, 0.17, 0.3, 0.3, 0.3, 0.028, 0.004)
-          f.use('tile', 0x9fb4b0)
-          // Eight-pointed star of the tile.
-          for (const t of [0, 45]) {
-            const c = [0, 1, 2, 3].map((k) => ((t + 45 + 90 * k) * Math.PI) / 180)
-            const p = c.map((q) => [0.115 * Math.cos(q), 0.32 + 0.115 * Math.sin(q)])
-            const o = c.map((q) => [0.085 * Math.cos(q), 0.32 + 0.085 * Math.sin(q)])
-            f.slab(p, 0.312, 0.006, [o])
-          }
-          f.slab([[-0.035, 0.32], [0, 0.285], [0.035, 0.32], [0, 0.355]], 0.312, 0.006)
-        })
-    }
-  }
-  for (const [x, z] of vases) {
-    f.use('tile', 0x44585b)
-    const v = [[0, 0.2], [0.02, 0.21], [0.12, 0.27], [0.28, 0.345], [0.44, 0.385], [0.56, 0.385], [0.66, 0.35], [0.73, 0.295], [0.755, 0.265], [0.775, 0.275], [0.79, 0.27], [0.79, 0.225], [0.7, 0.22], [0.5, 0.33]]
-    f.lathe(x, z, v.map(([y, r]) => [0.62 + y, r]), 36)
-  }
-}
-
-// Cast-iron gas candelabrum of the Paris streets, fluted, with a leafy
-// capital under the lantern.
-export function candelabrum(f: Form, x: number, z: number, h: number) {
-  const k = h / 4.45,
-    slim = h < 5 ? 0.76 * k : k
-  f.at(x, 0, z, 0, () => {
-    f.use('metal', 0x2c2a26)
-    f.lathe(0, 0, [[0, 0.33], [0.07, 0.33], [0.09, 0.29], [0.2, 0.28], [0.22, 0.24], [0.34, 0.2], [0.4, 0.15], [0.46, 0.17], [0.5, 0.17], [0.54, 0.125]].map(([y, r]) => [y * k, r * slim]), 24)
-    f.lathe(0, 0, [[0.54, 0.118], [1.15, 0.112]].map(([y, r]) => [y * k, r * slim]), 84, 0.045, 14)
-    f.lathe(0, 0, [[1.15, 0.13], [1.18, 0.135], [1.32, 0.13], [1.35, 0.115]].map(([y, r]) => [y * k, r * slim]), 20)
-    f.lathe(0, 0, [[1.35, 0.098], [3, 0.08]].map(([y, r]) => [y * k, r * slim]), 84, 0.06, 14)
-    f.lathe(0, 0, [[3, 0.095], [3.03, 0.1], [3.06, 0.082], [3.1, 0.082], [3.27, 0.11], [3.3, 0.16], [3.34, 0.16], [3.36, 0.06], [3.45, 0.045], [3.52, 0.07], [3.56, 0.11], [3.6, 0.12]].map(([y, r]) => [y * k, r * slim]), 20)
-    for (let i = 0; i < 8; i++)
-      f.at(0, 0, 0, i * 45, () => {
-        f.tube([[0, 3.09 * k, 0.09 * slim], [0, 3.2 * k, 0.115 * slim], [0, 3.27 * k, 0.155 * slim], [0, 3.245 * k, 0.175 * slim]], (t) => (0.026 - 0.012 * t) * k, 5)
-      })
-    // Lantern: eight panes that widen upwards, a crown and a tin cap.
-    const [y0, y1, r0, r1] = [3.62 * k, 4.03 * k, 0.125 * k, 0.21 * k]
-    for (let i = 0; i < 8; i++) {
-      const [a, b] = [i, i + 1].map((j) => (j * Math.PI) / 4)
-      const p = (t: number, r: number, y: number): XYZ => [r * Math.sin(t), y, r * Math.cos(t)]
-      f.use('metal', 0x2c2a26)
-      f.bar(p(a, r0, y0), p(a, r1, y1), 0.016 * k)
-      f.bar(p(a, r1, y1), p(b, r1, y1), 0.03 * k)
-      f.bar(p(a, r0, y0), p(b, r0, y0), 0.022 * k)
-      f.bar(p(a, r1, y1), p(a, r1 * 1.1, y1 + 0.075 * k), 0.022 * k)
-      f.use('pane', 0xd5dcd8)
-      f.quad(p(a, r0, y0), p(b, r0, y0), p(b, r1, y1), p(a, r1, y1))
-    }
-    f.use('zinc', 0x9b9a92)
-    f.lathe(0, 0, [[4.04, 0.2], [4.1, 0.19], [4.2, 0.135], [4.26, 0.08], [4.27, 0.055]].map(([y, r]) => [y * k, r * k]), 20)
-    f.use('metal', 0x2c2a26)
-    f.lathe(0, 0, [[4.26, 0.07], [4.29, 0.075], [4.31, 0.05], [4.35, 0.045], [4.37, 0.065], [4.4, 0.05], [4.45, 0.004]].map(([y, r]) => [y * k, r * k]), 12)
-    // Mantle and its glass.
-    f.use('plaster', 0xe9e4d4)
-    f.lathe(0, 0, [[3.66, 0.02], [3.78, 0.028], [3.86, 0.018], [3.9, 0.002]].map(([y, r]) => [y * k, r * k]), 8)
-  })
-}
-// Oak bench with a swept back, its splats pierced by ovals. It faces +z.
-function bench(f: Form, x: number, z: number, bearing: number, tag: boolean) {
-  const W = 0.93,
-    oak = 0x46301f
-  f.at(x, 0, z, bearing, () => {
-    const wood = () => f.use('wood', oak, f.vary(0.12))
-    for (const s of both) {
-      wood()
-      f.box(s * W, 0, 0.24, 0.065, 0.64, 0.065, 0.006)
-      f.bar([s * W, 0, -0.27], [s * W, 0.98, -0.36], 0.065, 0.065)
-      f.lathe(s * W, -0.36, [[0.97, 0.03], [0.99, 0.042], [1.02, 0.045], [1.05, 0.03], [1.06, 0.002]], 10)
-      f.tube([[s * W, 0.67, 0.3], [s * W, 0.665, 0.18], [s * W, 0.64, 0], [s * W, 0.66, -0.31]], 0.034, 8)
-      f.box(s * W, 0.14, 0, 0.035, 0.05, 0.5, 0.004)
-      f.box(s * W, 0.36, 0, 0.04, 0.07, 0.5, 0.004)
-    }
-    wood()
-    f.box(0, 0.14, -0.02, 2 * W, 0.045, 0.035, 0.004)
-    for (const v of [0.23, -0.25]) f.box(0, 0.345, v, 2 * W, 0.085, 0.03, 0.005)
-    for (let i = 0; i < 4; i++) {
-      wood()
-      f.box(0, 0.43, 0.2 - i * 0.135, 2 * W - (i ? 0.02 : -0.04), 0.024, 0.128, 0.005)
-    }
-    f.at(0, 0.45, -0.29, 0, () => {
-      wood()
-      f.box(0, 0.06, 0, 2 * W - 0.05, 0.06, 0.03, 0.004)
-      // Back rail, higher in the middle.
-      const top = (u: number) => 0.55 + 0.1 * Math.cos((u / W) * Math.PI) ** 1
-      const low = 0.4
-      const line: number[][] = [[-W + 0.03, low], [W - 0.03, low]]
-      for (let i = 0; i <= 20; i++) {
-        const u = (W - 0.03) * (1 - i / 10)
-        line.push([u, top(u)])
-      }
-      f.slab(line, -0.018, 0.036, [], true)
-      for (let i = 0; i < 6; i++) {
-        const u = -W + (2 * W * (i + 1)) / 7
-        wood()
-        const oval = Array.from({ length: 12 }, (_, k) => [u + 0.024 * Math.cos((k * Math.PI) / 6), 0.26 + 0.072 * Math.sin((k * Math.PI) / 6)])
-        f.slab([[u - 0.052, 0.11], [u + 0.052, 0.11], [u + 0.052, low + 0.01], [u - 0.052, low + 0.01]], -0.009, 0.018, [oval], true)
-      }
-      if (tag) label(f, 0, 0.55, 0.022, 0.072, 0.06)
-    }, -0.1)
-  })
-}
-const label = (f: Form, x: number, y: number, z: number, w: number, h: number) => {
-  f.use('plaster', 0xe6e4da)
-  f.slab(Array.from({ length: 18 }, (_, k) => [x + w * Math.cos((k * Math.PI) / 9), y + h * Math.sin((k * Math.PI) / 9)]), z - 0.004, 0.006)
-}
 // Samples of African timber against the slanting wall: a squared trunk on the
 // ground, and stumps whose upper halves are planed and oiled.
 function timbers(f: Form) {
@@ -771,15 +638,6 @@ function timbers(f: Form) {
     })
   }, -0.08)
 }
-// Three-legged pot of flowers on the pier by the road.
-function tripod(f: Form, [x, z]: P2) {
-  f.use('tile', 0x5d6a6c)
-  for (let i = 0; i < 3; i++) {
-    const a = (i * 2 * Math.PI) / 3 + 0.3
-    f.tube([[x + 0.15 * Math.sin(a), 0.62, z + 0.15 * Math.cos(a)], [x + 0.145 * Math.sin(a), 0.85, z + 0.145 * Math.cos(a)], [x + 0.06 * Math.sin(a), 1.05, z + 0.06 * Math.cos(a)]], (t) => 0.075 + 0.055 * t, 10)
-  }
-  f.lathe(x, z, [[0.95, 0.1], [1.02, 0.2], [1.12, 0.235], [1.2, 0.22], [1.24, 0.19], [1.25, 0.21], [1.27, 0.2], [1.24, 0.17], [1.18, 0.02]], 20)
-}
 // White granite base of a statue between the pavilions, on a round of turf.
 // The marble man on it is not made yet.
 function statueBase(f: Form) {
@@ -810,13 +668,7 @@ export function africaPavilion() {
   drum(f)
   dome(f)
   plinth(f)
-  terrace(f)
   timbers(f)
-  tripod(f, beds[0].piers[0])
   statueBase(f)
-  bench(f, 9.55, -10.72, 186, true)
-  bench(f, 14.35, -5.7, 90, false)
-  bench(f, 14.35, 6.4, 90, false)
-  for (const [x, z, h] of [[13.2, -9.5, 4.45], [6.35, -18.05, 6.4], [53, 8.2, 4.45]]) candelabrum(f, x, z, h)
   return f
 }

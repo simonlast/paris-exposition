@@ -4,6 +4,7 @@
 import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
 import { hallWay } from '../italy/plan.ts'
+import { espagneHit } from './espagnePlan.ts'
 import { ussrHit } from './ussrPlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
@@ -13,25 +14,29 @@ export const outer = {
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
   // By the Cours-la-Reine, west of the bridge. Its front looks east.
-  "Maison d'Alsace": { x: -299.44, z: -68.71, bearing: -95.71 },
+  "Maison d'Alsace": { x: -298.84, z: -60.24, bearing: -95.71 },
   // Across the court from it, looking back west.
-  "L'Art en Alsace": { x: -289.44, z: -69.71, bearing: 84.29 },
+  "L'Art en Alsace": { x: -288.84, z: -61.24, bearing: 84.29 },
   // Ti Breiz stands on the quay side of the avenue. Its door looks west.
-  Bretagne: { x: -445.2, z: -63.9, bearing: 84.29 },
+  Bretagne: { x: -445.2, z: -59.9, bearing: 84.29 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
-  Berry: { x: 195.1, z: -151.95, bearing: -5.71 },
+  Berry: { x: 184.6, z: -141.45, bearing: -5.71 },
   // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
-  URSS: { x: -104.4, z: -126.1, bearing: -6 },
+  URSS: { x: -102.4, z: -120.5, bearing: -6 },
+  // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
+  Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
+  // The church of the French village, from the middle of its front on plate IX.
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
-  Transformer: { x: -439.09, z: -34.9, bearing: -5.54 },
+  Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
-  'Lower quay': { x: -389.9, z: -67.4, bearing: -5.54 },
-  'Maison Carde': { x: -389.9, z: -67.4, bearing: -5.54 },
+  'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
+  'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
   '71': 'Berry',
   '84': 'URSS',
+  '87': 'Espagne',
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
@@ -198,6 +203,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '84') return ussrHit(u, v, pad)
+  if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -357,15 +363,23 @@ export function outerClearing(x: number, z: number) {
   // The estimated rows stood where the lower quay is.
   if (belowAvenue(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
-  if (x > 184 && x < 218 && z > -153 && z < -139) return true
+  if (x > 173.5 && x < 207.5 && z > -142.5 && z < -128.5) return true
   // The avenue before the Soviet pavilion, open in all of its photographs.
-  if (x > -123 && x < -104 && z > -130 && z < -109) return true
+  if (x > -121 && x < -102 && z > -124.4 && z < -103.4) return true
   {
     const { x: X, z: Z, bearing } = outer.URSS
     const a = (bearing * Math.PI) / 180,
       u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
+  }
+  // The garden of the Spanish pavilion, whose own trees are listed below.
+  {
+    const { x: X, z: Z, bearing } = outer.Espagne
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -19 && u < 21 && v > -18 && v < 13) return true
   }
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
@@ -411,7 +425,7 @@ export const outerTrees: {
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
   // Right of the Soviet pavilion, at the edge of its three photographs.
-  { x: -95.4, z: -109.2, height: 14.4, angle: 1.2, width: 0.9 },
+  { x: -93.4, z: -103.6, height: 14.4, angle: 1.2, width: 0.9 },
   // Behind the Halte-relais and beside its path. A45626S shows only their
   // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
   { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
@@ -486,6 +500,29 @@ export const outerTrees: {
       width,
     }
   }),
+  // Round the Spanish pavilion: the young tree in its iron guard and the one on the axis
+  // of the porch, both fixed on plates, then the crowns that hang into three of the views.
+  ...(
+    [
+      [-6.35, 1.85, 5.9, 1.1, 0.8, 1.7],
+      [-0.1, 3.4, 9.6, 4.2, 0.84, 3.2],
+      [-15.6, 3.6, 12.6, 5.1, 0.74],
+      [-17.5, 9.1, 13.4, 2.3, 0.85],
+      [-18.2, -14.8, 13, 0.6, 0.85],
+      [13.4, -16.6, 12.6, 3.7, 0.8],
+    ] as [number, number, number, number, number, number?][]
+  ).map(([u, v, height, angle, width, lift]) => {
+    const { x, z, bearing } = outer.Espagne
+    const a = (bearing * Math.PI) / 180
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      height,
+      angle,
+      width,
+      ...(lift && { lift }),
+    }
+  }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
   // plate. Those behind the house in A45689S and plate II-60 are in the rows of the
   // avenue, src/gates/albertTrees.ts.
@@ -532,7 +569,7 @@ function breizHeight(u: number, v: number) {
   return rise * Math.min(count, 1 + Math.floor((u - first) / tread))
 }
 export function gardenHeight(x: number, z: number) {
-  if (x < -435 && x > -455 && z < -45 && z > -70) {
+  if (x < -435 && x > -455 && z < -41 && z > -66) {
     const { x: X, z: Z, bearing } = outer.Bretagne
     const a = (bearing * Math.PI) / 180
     return breizHeight(
@@ -540,7 +577,7 @@ export function gardenHeight(x: number, z: number) {
       (z - Z) * Math.cos(a) - (x - X) * Math.sin(a),
     )
   }
-  if (x < -270 && x > -300 && z < -45 && z > -85) {
+  if (x < -270 && x > -300 && z < -37 && z > -77) {
     const { x: X, z: Z, bearing } = outer["L'Art en Alsace"]
     const a = (bearing * Math.PI) / 180
     return galleryHeight(

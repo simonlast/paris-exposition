@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { nursery, raisePlants } from '../src/bedding.ts'
-import { framed, leavesOf, NearLeaves, reached } from '../src/nearLeaves.ts'
+import { framed, leavesOf, NearLeaves, reached, sprigged } from '../src/nearLeaves.ts'
 
 const area = (position, index, from, to) => {
   let sum = 0
@@ -48,5 +48,32 @@ test('Shrub leaves within reach are the ones their shrub leaves out, each in its
       assert.ok(new T.Vector3().fromBufferAttribute(g.attributes.normal, place * size + 9 * 7 + 3).normalize().dot(up) > 0.5)
     }
     if (left.length) assert.ok(Math.abs(after / before - 1) < 0.08, `area ${after / before}`)
+  }
+})
+
+test('Conifer sprigs within reach turn into single needles of the same area', () => {
+  const plants = raisePlants()
+  for (const species of ['yew', 'cypress', 'spruce']) {
+    const shape = plants[nursery.findIndex(({ kind, level }) => kind === species && level.fine)]
+    const { first, root } = leavesOf(shape, true)
+    const { position } = shape.attributes
+    for (let i = 0; i < first.length; i += 7)
+      for (let k = 0; k < 3; k++) assert.ok(Math.abs(position.getComponent(first[i], k) - root[3 * i + k]) < 0.0002)
+    const near = new NearLeaves(new T.Scene(), new T.MeshBasicMaterial())
+    const matrix = new Float32Array(new T.Matrix4().elements)
+    near.sort(new T.Vector3(root[0], root[1], root[2]), [{ shape, matrix, at: 0, shade: 0, needled: true }])
+    assert.ok(near.held.size > 50)
+    const g = near.mesh.geometry
+    const perLeaf = g.index.count / 900
+    const starts = new Map()
+    for (let i = 0; i < shape.index.count; i += 3) starts.set(shape.index.array[i], [...(starts.get(shape.index.array[i]) ?? []), i])
+    let before = 0,
+      after = 0
+    for (const [key, place] of [...near.held].slice(0, 100)) {
+      const v = Number(key.split(',')[2])
+      after += area(g.attributes.position, g.index, place * perLeaf, (place + 1) * perLeaf)
+      for (let k = v; k < v + sprigged; k++) for (const i of starts.get(k) ?? []) before += area(position, shape.index, i, i + 3)
+    }
+    assert.ok(Math.abs(after / before - 1) < 0.08, `${species} area ${after / before}`)
   }
 })

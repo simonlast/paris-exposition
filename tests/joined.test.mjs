@@ -245,6 +245,26 @@ test('meshes with hooks of their own, glass and numbers that change stay apart',
   assert.equal(trimmed.parent, null)
 })
 
+test('the normal map of a statue turns with its own piece', () => {
+  const scene = new T.Scene()
+  const statue = new T.Mesh(new T.BoxGeometry(), finish())
+  statue.rotation.y = 1.2
+  scene.add(statue)
+  scene.updateMatrixWorld(true)
+  joinParts(card(), scene)
+  const [mesh] = scene.children
+  const { vertexShader, fragmentShader } = T.ShaderLib.standard
+  const shader = { vertexShader, fragmentShader, uniforms: {} }
+  mesh.material.onBeforeCompile(shader)
+  // Three turns this kind of map in the pixel, where its own normalMatrix is
+  // that of the whole joined object.
+  assert.match(shader.vertexShader, /joinedTurn=joinedNormal/)
+  assert.match(
+    shader.fragmentShader,
+    /#define normalMatrix joinedTurn\s+#endif\s+#include <normal_fragment_maps>\s+#undef normalMatrix/,
+  )
+})
+
 test('a shape kept in short whole numbers leaves the view when it is out of it', () => {
   const scene = new T.Scene()
   const g = new T.BoxGeometry(1, 1, 1)

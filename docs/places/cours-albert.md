@@ -17,8 +17,8 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A140 | Horticulture hall, 61 × 22 m. **Built** | A46205 (west end, a comparison). Inside A47150S, A47151S | Outline |
 | A146 | French West and Equatorial Africa. **Built** | A45405 (west, a comparison), A45442S, A45443S, A45444S (east), A45695S, A45694S | Outline |
 | A142 | Algeria, Tunisia and Morocco. **Built** | A48006S (porch), A45444S (Tunisia), A47100 and A47101S (doors), all comparisons. A45694S, A45695S, A48005S. Inside A47660 | Outline |
-| A148 | Colonial Art, over the quay | A46139S, A46140S, A48001S, A48002S, A46203S | Outline |
-| A150 | Indochina | A46141S, A46142S, A46202 | Outline |
+| A148 | Colonial Art, over the quay, and the flower court. **Built** | A46139S, A48001S, A46203S (comparisons), A46140S, A48002S, A46204S | Outline |
+| A150 | Indochina. **Built** | A45449 (a comparison), A45446S, A45445S, A45447S, A48004S, A46202 | Outline |
 | A120 E | Church, Jacques Droz | A47985, A47107, A45617, porch A47901SX to A47906S | French village |
 | A120 F | Town hall, Hector Guimard | A47117S, A47996S, A45617, A47999 | French village |
 | A120 E120 | Maison de Tous, Agache | A47987S, A47995, A45438, back A47106S | French village |
@@ -48,12 +48,23 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 - **Low quay** (`src/albert/lowQuay.ts`, parapet in `quayParapet.ts`, lines and stairs in `quayPlan.ts`, the tower and the house beside it in `quay.ts`). The parapet, 66 cm high without posts, is that of plate CNAM-II-42. Plates IX and XI draw a parapet, a planted strip, its wall and a quay about 16 m wide with nine flights of stairs. A-144_0048 puts the quay 2.5 to 2.7 m below the avenue. The strip is 1.28 m down, counted from the treads. Inferred: the parapet's form, what grows on the strip apart from the hedge below Horticulture.
 - **Souks** (`src/albert/souks.ts`, numbers in `souksPlan.ts`). Seen in A-144_0048: flat pale roofs, white piers with dark stalls between them, the pale court. Read from the plan: counters, partition, windows to the river, three steps down from the avenue. Inferred: mouldings, glazing bars, the wooden boards.
 - **Insulated house** (`src/albert/insulated.ts`). Outline, entrance bay, terrace and stairs from the plan. Two floors, flat roof and windows are inferred.
+- **Indochina** (`src/albert/asie.ts`, numbers in `asiePlan.ts`, carvings by `tools/asie.py`). Seen: the east front with its porch, reliefs, roofs and vases, and part of both side wings. Inferred: the back and the rooms.
+- **Colonial Art** (`src/albert/colonial.ts`, numbers in `colonialPlan.ts`, carvings by `tools/colonial.py`). Seen: the entrance block and what the poplars leave open of the wings. Inferred: the river side, the short ends and the sides of the belt.
+- **Flower court** (`src/albert/court.ts`, `courtPlants.ts`, numbers in `courtPlan.ts`, glazes by `tools/court.py`). Seen: bed, basin, vase, two carp, nine elephants, jars, borders, benches, lamps and the north shoots. Inferred: the standing log, cut by the edge of two plates and perhaps something else, the far two carp, the piers along the walk's north side that hold nothing.
 
 ## Large copies
 
 `python3 /mnt/project-files/plates/museum.py "<title>" <id> …` fetches a plate at 2000 pixels from the museum's portal. Those of this bank are in `/mnt/project-files/plates/albert`. Not found there: A45694S, A45695S, A46141S.
 
+## Settled where photographs disagree
+
+- The oak bench of A45405 stands at the bed's corner. In A48001S that spot is free, and A45446S and the plan have it a few metres east. The scene follows those two.
+- The jar by the road is blue in A48001S and green in A45446S. The scene takes the middle.
+
 ## Traps
+
+- Read ground positions only through a camera that also fits the foot of a wall (see the log of Indochina).
+- Colonial Art, the flower bed and the poplars stand 0.5 to 0.75 m east of the place where plate XI draws them.
 
 - A136 and A136A have each other's number on plate IX. The big one is the house of Carde, the small one the transformer.
 - North is at the foot of plates IX and XI.
