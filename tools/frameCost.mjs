@@ -166,6 +166,7 @@ try {
           share = 1,
           ballast = false,
           discard = false,
+          extra = 0,
           only,
           hide,
         }) => {
