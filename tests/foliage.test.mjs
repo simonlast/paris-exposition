@@ -16,8 +16,11 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 5)
-  for (const tree of grown) {
+  assert.equal(grown.length, 7)
+  for (const [form, tree] of grown.entries()) {
+    // A visitor walks beneath a crown without touching it. The cedar hangs over
+    // its lawn and the clipped yew starts at the ground.
+    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
     const at = Array.from({ length: n }, (_, i) => new T.Vector3().fromArray(nodes, 6 * i))
@@ -31,8 +34,7 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
     const light = []
     for (let i = 0; i < count; i++) {
       const y = place(tree, i)[1]
-      // A visitor walks beneath the crown without touching it.
-      assert.ok(y > 2.2 && y < 12.95)
+      assert.ok(y > lowest && y < 12.95)
       light.push(sky(tree, i))
     }
     for (let i = 0; i < count; i += 40) {
@@ -67,8 +69,8 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // Arm's reach, where leaflets are folded, then the walk, the middle
       // distance and the city.
       const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7800 : 3200
-      // Feathered leaves have twice the leaflets, and few trees carry them.
-      assert.ok(triangles <= limit * (species === 2 ? 3 : 1), form + ' at ' + from + ' m ' + triangles)
+      // Feathers and sprigs have twice the leaflets, and few trees carry them.
+      assert.ok(triangles <= limit * (species > 1 ? 3 : 1), form + ' at ' + from + ' m ' + triangles)
       from = to
     }
     const p = new T.Vector3()

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { beam, box, closeCity, group, oval, placement, relief } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
+import type { Planting } from './foliage.ts'
 import { atlasUV, type PlantTextures } from './plantAtlas.ts'
 import { leafMaterial } from './treeMaterial.ts'
 import { grow, plantBedding, type Seedling } from './bedding.ts'
@@ -329,99 +330,18 @@ function boxwood(x: number, z: number, w: number, d: number, h: number, y: numbe
 }
 
 // Clipped cones of yew beside the doors and along the avenue.
+export const topiary: Planting[] = []
 export function cone(x: number, z: number, radius: number, h: number, y = 0) {
-  const r = dice(x, z)
-  relief(
-    'yew-heart',
-    () => new T.ConeGeometry(1, 1, 12).translate(0, 0.5, 0),
-    x,
-    y + 0.05,
-    z,
-    radius * 0.72,
-    h * 0.86,
-    radius * 0.72,
-    0x10150a,
-  )
-  const n = Math.round(radius * h * 62)
-  grow(
-    'yew',
-    Array.from({ length: n }, (_, i) => {
-      const t = 1 - Math.sqrt(1 - (i + 0.5) / n)
-      const a = i * 2.39996 + 0.3 * r()
-      const lump = 1 + 0.16 * swell(x + 2 * Math.cos(a), 3 * t, z + 2 * Math.sin(a))
-      const reach = radius * Math.pow(1 - t, 0.86) * (0.8 + 0.12 * r()) * lump
-      return {
-        x: x + Math.cos(a) * reach,
-        y: y + t * (h - 0.16) + 0.06,
-        z: z + Math.sin(a) * reach,
-        size: (1.05 - 0.45 * t) * (0.9 + 0.3 * r()),
-        height: 0.95 + 0.6 * r(),
-        turn: r() * 6.3,
-        tilt: new T.Vector3(Math.cos(a), 0.5 + 0.7 * t + 0.4 * r(), Math.sin(a)).normalize(),
-        shade: 0.2 * (1 - t),
-      }
-    }),
-  )
+  const place = placement()
+  const p = new T.Vector3(x, y, z).applyMatrix4(place)
+  // The grown yew is 12.9 m high and 2.3 m in radius.
+  topiary.push({ x: p.x, z: p.z, lift: p.y, height: (h * 14.5) / 12.9, width: (radius / h) * (12.9 / 2.3), angle: 7 * p.x + p.z, clipped: true })
 }
 
 // A young spruce or thuja left to grow: open whorls of unequal reach, some
 // bare gaps and a thin leader. A47095 shows five beside La Maîtrise.
 export function conifer(x: number, z: number, radius: number, h: number, y = 0) {
   grow('cypress', [{ x, y, z, size: radius / 0.5, height: h / 2, turn: 7 * x + z }])
-}
-
-// A young cedar in postcard 696. Level tiers of foliage around one trunk,
-// wider than the tree is high, with daylight between them.
-export function cedar(x: number, z: number, radius: number, h: number) {
-  const r = dice(x, z)
-  const bark = 0x4a4034
-  const sprays: Seedling[] = []
-  beam(x, 0, z, x + 0.12, h * 0.96, z - 0.08, 0.3, 0.3, bark)
-  const tiers = 7
-  for (let k = 0; k < tiers; k++) {
-    const t = k / (tiers - 1)
-    const y = h * (0.2 + 0.77 * t)
-    const reach = radius * Math.pow(1 - 0.9 * t, 0.85)
-    const limbs = Math.max(3, Math.round(7 - 3 * t))
-    for (let i = 0; i < limbs; i++) {
-      const a = i * (6.283 / limbs) + k * 2.4 + 0.7 * r()
-      const long = reach * (0.5 + 0.62 * r())
-      const level = y + 0.75 * (r() - 0.5)
-      const c = Math.cos(a),
-        s = Math.sin(a)
-      // Limbs rise from the trunk and level out at their tips.
-      const height = (u: number) => level - 0.05 * long + 0.1 * long * Math.sin(1.9 * u)
-      beam(
-        x,
-        height(0) - 0.16,
-        z,
-        x + c * long * 0.8,
-        height(0.8) - 0.05,
-        z + s * long * 0.8,
-        0.075,
-        0.075,
-        bark,
-      )
-      const n = Math.round(9 * long + 3)
-      for (let j = 0; j < n; j++) {
-        const u = 0.16 + 0.84 * Math.sqrt((j + r()) / n)
-        const half = long * 0.3 * Math.sin(Math.PI * Math.min(0.97, 0.16 + 0.75 * u))
-        const v = half * (2 * r() - 1)
-        const size = 1.35 + 0.6 * r()
-        sprays.push({
-          x: x + c * long * u - s * v,
-          y: height(u) + 0.16 * (r() - 0.5) - 0.12 * Math.abs(v),
-          z: z + s * long * u + c * v,
-          size,
-          height: size * 0.9,
-          turn: r() * 6.3,
-          // Sprays lie nearly flat and point outwards.
-          tilt: new T.Vector3(c * 1.5 - s * v, 0.35 + 0.7 * r(), s * 1.5 + c * v).normalize(),
-        })
-      }
-    }
-  }
-  grow('yew', sprays)
 }
 
 // Clipped box around the rim of a terrace, `t` wide, breaking over the edge.

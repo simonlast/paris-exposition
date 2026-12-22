@@ -27,9 +27,14 @@ const locust: Leaflet[] = Array.from({ length: 15 }, (_, i) => {
   const pair = Math.ceil(i / 2)
   return [0, i ? 0.82 - 0.115 * pair : 0.8, i ? (i % 2 ? 1.12 : -1.12) : 0, 0.21 + 0.012 * pair, 0.21]
 })
-const leaflets = [chestnut, elm, locust]
+// A sprig of yew or cedar, needles in flat ranks that shorten to the tip.
+const needles: Leaflet[] = Array.from({ length: 15 }, (_, i) => {
+  const pair = Math.ceil(i / 2)
+  return [0, i ? 0.78 - 0.1 * pair : 0.72, i ? (i % 2 ? 0.85 : -0.85) : 0, 0.24 + 0.016 * pair, 0.13]
+})
+const leaflets = [chestnut, elm, locust, needles]
 // Leaf area as a share of the square of its length.
-const leafArea = [0.33, 0.33, 0.16]
+const leafArea = [0.33, 0.33, 0.16, 0.16]
 export function leafShape(kind: Blade, species: number): Shape {
   const s: Shape = { position: [], normal: [], rib: [], along: [], index: [] }
   const put = (x: number, y: number, z: number, nx: number, ny: number, rib: number, along = 0.5) => {
@@ -51,8 +56,8 @@ export function leafShape(kind: Blade, species: number): Shape {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
       folded: [15, 1, 1],
-      star: species === 2 ? [9, 1.5, 1] : [7, 1.2, 1],
-      fan: [[5, 1.5, 1.25], [3, 1.64, 1], [7, 1.9, 0.9]][species],
+      star: species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
+      fan: [[5, 1.5, 1.25], [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
     }[kind]
     for (const [px, py, a, length, slim] of leaflets[species].slice(0, many)) {
       const flip = s.rib.length % 2 ? 1 : -1
@@ -61,7 +66,7 @@ export function leafShape(kind: Blade, species: number): Shape {
       const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
-      if (kind === 'folded') {
+      if (kind === 'folded' && species < 3) {
         // Each half is a lamina with a shoulder, folded up from the midrib.
         const root = put(px, py, 0, 0, 0, 0, 0)
         const tip = put(px + x * length, py + y * length, -drop, x * hang, y * hang, 0, 1)
@@ -396,10 +401,11 @@ export const crownLevels = [
 // Share of the leaves drawn. A leaf then keeps about the same size on screen.
 export const crownShare = (distance: number) => T.MathUtils.clamp((4.4 / Math.max(1, distance)) ** 0.92, 0.0095, 1)
 
-// Elms are the third form and the locust is the fifth.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2][form]
+// The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
+// locust, a cedar and a yew.
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3][form]
 // Small leaves need more of them to look small from afar.
-export const speciesShare = (species: number, distance: number) => Math.min(1, crownShare(distance) * (species === 2 ? 1 + 0.75 * T.MathUtils.smoothstep(distance, 4, 20) : 1))
+export const speciesShare = (species: number, distance: number) => Math.min(1, crownShare(distance) * (species > 1 ? 1 + 0.75 * T.MathUtils.smoothstep(distance, 4, 20) : 1))
 const crownOf = (tree: Tree) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), 0)
 
 // The same buffers with room for attributes of another set of instances.
@@ -420,8 +426,8 @@ export function distantCrown(tree: Tree, form: number, leaves = 240) {
 }
 
 // Trees whose outline was fitted to a photograph keep the form as grown.
-export const habitOf = ({ x, z, exact, garden, lean, wall }: Planting) =>
-  exact || garden || lean || wall ? 0 : 0.05 + 0.95 * T.MathUtils.euclideanModulo(x * 0.3183 + z * 0.1171, 1)
+export const habitOf = ({ x, z, exact, garden, lean, wall, clipped }: Planting) =>
+  exact || garden || lean || wall || clipped ? 0 : 0.05 + 0.95 * T.MathUtils.euclideanModulo(x * 0.3183 + z * 0.1171, 1)
 // The sun must see the same bent tree.
 const crownDepth = new T.MeshDepthMaterial({ side: T.DoubleSide })
 crownDepth.onBeforeCompile = (shader) => {
@@ -430,7 +436,7 @@ crownDepth.onBeforeCompile = (shader) => {
 crownDepth.customProgramCacheKey = () => 'tree-depth'
 
 // Trees inside a grove stand behind their neighbours on every side.
-type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; reach: number; low: number; hidden: number; habit: number }
+type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; reach: number; low: number; hidden: number; habit: number; size: number }
 export function plantCrowns(
   scene: T.Scene,
   grown: Tree[],
@@ -439,7 +445,7 @@ export function plantCrowns(
   clock: { value: number },
   matrixOf: (site: Planting) => T.Matrix4,
 ) {
-  const all = rows.flat()
+  const all = rows.flat().filter((t) => !t.clipped)
   const deep = (t: Planting) => all.reduce((n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10), 0) > 7
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
@@ -457,6 +463,8 @@ export function plantCrowns(
         low: tree.base * matrix.elements[5],
         hidden: deep(t) ? 5 : t.within ? 2.6 : 1,
         habit: habitOf(t),
+        // The same leaves on a small plant are small, so judge it as if near.
+        size: t.clipped ? matrix.elements[5] : 1,
       }
     })
     const map = leafTexture(tree)
@@ -479,7 +487,7 @@ export function plantCrowns(
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1, false, per)
       habits.setUsage(T.DynamicDrawUsage)
       geometry.setAttribute('habit', habits)
-      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, batches: per, leaves: count, veins: blade === 'folded' || (blade === 'star' && !speciesOf(form)) }), sites.length)
+      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, batches: per, leaves: count, veins: (blade === 'folded' && speciesOf(form) < 3) || (blade === 'star' && !speciesOf(form)) }), sites.length)
       if (!limbs.has(wood)) limbs.set(wood, woodGeometry(tree, wood, coarse, skip))
       const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
       const stemHabits = new T.InstancedBufferAttribute(habits.array, 1)
@@ -541,8 +549,8 @@ export function plantCrowns(
   return (distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number, eye: T.Vector3) => {
     for (const { sites, batches, species } of forms) {
       const counts = batches.map(() => 0), moved = batches.map(() => false)
-      for (const { matrix, box, centre, reach, low, hidden, habit } of sites) {
-        const actual = distanceTo(box, centre, reach, low)
+      for (const { matrix, box, centre, reach, low, hidden, habit, size } of sites) {
+        const actual = distanceTo(box, centre, reach, low) / size
         // Also skips a frame whose camera is not yet a number.
         if (!(actual >= 0)) continue
         // From the ground, the edge of a grove hides most of what is behind.

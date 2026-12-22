@@ -503,7 +503,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // Between the kerb, 10 m from the axis on Plumet's plan, and the
       // gallery fronts. A47957S.
       bed(11.9 * s, z, 1.5, 19, 'scarlet')
-      for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
+      // Narrow yews, well apart. None stand before the urns on the west side.
+      if (s > 0 || z > 440) for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.44, 2.9 + 0.12 * Math.sin(z + t), 0.08)
     }
     for (const x of [-67, -52, -42, 42, 52, 67]) {
       const z = banks(x) + s * 66
