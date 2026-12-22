@@ -14371,5 +14371,81 @@
    }
   ],
   "pictures": []
+ },
+ "A47198S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.",
+     "Every stall repeats the same toy horses, skittles and dolls in flat grey boxes. The photograph shows large costumed dolls, hanging gold strands and slender figurines, different in each shop.",
+     "On the left the photograph shows a shaded pier and the edge of a door; the scene shows a wide lettered shopfront with a counter.",
+     "The wire edging of the lawn is one row of thick black hoops. The photograph has tall, fine, pale, overlapping arches with crimped wires; the terrace beside it has dappled leaf shade.",
+     "The lamp post hides the medallion of the lady in a crinoline, which is in full view in the photograph, and its paint is too dark and violet.",
+     "The painted figure's arm ends in a red fork instead of a pale hand, and its face is a black block instead of a round cheek with a dark eye."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 lamp",
+      "real": false,
+      "true": false,
+      "worst": "Clean empty boxes with bare white bulbs"
+     },
+     {
+      "name": "02 eave and column",
+      "real": false,
+      "true": false,
+      "worst": "Smooth clay instead of wrinkled cloth"
+     },
+     {
+      "name": "03 gables",
+      "real": false,
+      "true": false,
+      "worst": "Blurred medallions, one hidden by the lamp"
+     },
+     {
+      "name": "04 painted figure",
+      "real": false,
+      "true": false,
+      "worst": "Arm ends in a red fork"
+     },
+     {
+      "name": "05 fence",
+      "real": false,
+      "true": false,
+      "worst": "Identical grey pickets"
+     },
+     {
+      "name": "06 shop goods",
+      "real": false,
+      "true": false,
+      "worst": "The same toys in every stall"
+     },
+     {
+      "name": "07 grass and paving",
+      "real": false,
+      "true": false,
+      "worst": "Thick black hoops for the wire edging"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

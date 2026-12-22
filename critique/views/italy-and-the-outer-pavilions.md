@@ -786,6 +786,38 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
 
+## A47198S
+
+**Garden of the toy village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47198S.webp" width="300" alt="Photograph A47198S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.
+2. Every stall repeats the same toy horses, skittles and dolls in flat grey boxes. The photograph shows large costumed dolls, hanging gold strands and slender figurines, different in each shop.
+3. On the left the photograph shows a shaded pier and the edge of a door; the scene shows a wide lettered shopfront with a counter.
+4. The wire edging of the lawn is one row of thick black hoops. The photograph has tall, fine, pale, overlapping arches with crimped wires; the terrace beside it has dappled leaf shade.
+5. The lamp post hides the medallion of the lady in a crinoline, which is in full view in the photograph, and its paint is too dark and violet.
+6. The painted figure's arm ends in a red fork instead of a pale hand, and its face is a black block instead of a round cheek with a dark eye.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 lamp | fail | fail | Clean empty boxes with bare white bulbs |
+| 02 eave and column | fail | fail | Smooth clay instead of wrinkled cloth |
+| 03 gables | fail | fail | Blurred medallions, one hidden by the lamp |
+| 04 painted figure | fail | fail | Arm ends in a red fork |
+| 05 fence | fail | fail | Identical grey pickets |
+| 06 shop goods | fail | fail | The same toys in every stall |
+| 07 grass and paving | fail | fail | Thick black hoops for the wire edging |
+
+**Next:** The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.
+
 ## A47224S
 
 **Show cases of the toy village** · matters 3 of 5
