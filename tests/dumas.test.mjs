@@ -4,7 +4,7 @@ import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 import { dumas, dumasZ } from '../src/dumas.ts'
 import { workshop } from '../src/boutiques.ts'
-import { herbstZ } from '../src/herbstShell.ts'
+import { decorator } from '../src/herbstPlan.ts'
 import { deck, places } from '../src/model.ts'
 
 const front = new T.MeshBasicMaterial({ transparent: true })
@@ -30,7 +30,7 @@ frame
   .setPosition(row.z - dumasZ, deck(0, row.z) - deck(0, dumasZ), 8.5 - row.x)
 frame.scale(new T.Vector3(1, 0.82, 1))
 workshop(put, finishes).core(row, 0, [
-  [herbstZ, 1.32],
+  [decorator.z, 1.74],
   [dumasZ, 1.6],
 ])
 

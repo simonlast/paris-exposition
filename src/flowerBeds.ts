@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
-import { cone, dice, grassPlot, lawn, looseHedge } from './gardens.ts'
+import { cone, dice, grassPlot, hedge, lawn, looseHedge } from './gardens.ts'
 import { beam, box, group, relief } from './kit.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
@@ -51,16 +51,7 @@ export function boxEdge(
 // of it. `yews` are places along z with height and radius. `thick` hedges are
 // leafy to the ground. With `pale` the bed is mostly large cream and grey-green
 // leaves, with many small red heads over them. A47222.
-export function kerbBorder(
-  z0: number,
-  z1: number,
-  {
-    deep = 4.3,
-    yews = [] as [z: number, h: number, radius: number][],
-    pale = false,
-    thick = false,
-  } = {},
-) {
+export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z: number, h: number, radius: number][], pale = false, thick = false } = {}) {
   const verge = 0.95,
     front = -verge - 0.18,
     back = -deep + 0.45
@@ -147,18 +138,21 @@ export function kerbBorder(
   )
   const whips = Math.round((long - 0.7) / 0.2)
   if (thick) looseHedge(back - 0.16, z0 + 0.35, z1 - 0.35, 0.62, 1.02)
-  else
+  // Leafy to the ground between the whips. A47222.
+  else {
+    hedge(back - 0.12, middle, 0.44, long - 0.8, 0.84)
     grow(
-      'quickset',
-      Array.from({ length: whips }, (_, i) => ({
-        x: back - 0.12 + 0.05 * (r() - 0.5),
-        y: 0,
-        z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
-        size: 1,
-        height: 0.86 + 0.05 * r(),
-        turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
-      })),
-    )
+    'quickset',
+    Array.from({ length: whips }, (_, i) => ({
+      x: back - 0.12 + 0.05 * (r() - 0.5),
+      y: 0,
+      z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
+      size: 1,
+      height: 0.86 + 0.05 * r(),
+      turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
+    })),
+  )
+  }
   for (const [z, h, radius] of yews) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
 }
 
@@ -231,7 +225,7 @@ const avenue = {
   ],
 } as const
 const tallYews = [
-  [358.2, 3.65, 0.4],
+  [358.55, 3.55, 0.4],
   [371.6, 3.5, 0.58],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
@@ -245,12 +239,8 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
       if (side === 'west') {
         // A tall narrow yew stands alone in each of the first two beds before
         // a thick hedge. A47222 and A45522S.
-        const yews = tallYews
-          .filter(([z]) => z > z0 && z < z1)
-          .map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
-        group(kerbs.west, 0.1, z0, 0, () =>
-          kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }),
-        )
+        const yews = tallYews.filter(([z]) => z > z0 && z < z1).map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
+        group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }))
       } else {
         const yews =
           z1 < 365
@@ -631,10 +621,10 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
   }
   grow(
     'caneRose',
-    Array.from({ length: 10 }, (_, i) => {
-      const size = 0.95 + 0.35 * r()
+    Array.from({ length: 16 }, (_, i) => {
+      const size = 1.1 + 0.4 * r()
       return {
-        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 5 - 0.5) * 1.1 * long,
+        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 8 - 0.5) * 1.2 * long,
         y,
         z: z + ((i % 2) - 0.5) * 0.5 * deep + 0.1 * (r() - 0.5),
         size,
@@ -828,7 +818,7 @@ export function maitriseBank(
       })
     }
   grow('bushDahlia', flowers)
-  for (const [a, b] of cones) clippedCone(a, b, 0.37, 1.5)
+  for (const [a, b] of cones) clippedCone(a, b, 0.4, 1.72)
 }
 // A dwarf yew or box clipped to a blunt cone, small leaves over a dark heart.
 function clippedCone(x: number, z: number, radius: number, high: number) {
@@ -863,4 +853,53 @@ function clippedCone(x: number, z: number, radius: number, high: number) {
       }
     }),
   )
+}
+
+// A loose drift of one kind on a rounded plot, highest in the middle, with its
+// outer plants leaning out. `power` squares the plot: 2 is an oval.
+export function heap(
+  kind: Species,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  {
+    y = 0.03,
+    tall = 1,
+    size = tall,
+    step = 0.3,
+    colours = [0xffffff],
+    power = 6,
+    dome = 0.3,
+    lean = 0.45,
+    wave = 0.12,
+    shade = 0,
+  }: { y?: number; tall?: number; size?: number; step?: number; colours?: readonly number[]; power?: number; dome?: number; lean?: number; wave?: number; shade?: number } = {},
+) {
+  const r = dice(x + y, z)
+  const plants: Seedling[] = []
+  const along = Math.max(1, Math.round(w / step)),
+    across = Math.max(1, Math.round(d / step))
+  for (let i = 0; i < along; i++)
+    for (let j = 0; j < across; j++) {
+      const u = (2 * (i + 0.1 + 0.8 * r())) / along - 1,
+        v = (2 * (j + 0.1 + 0.8 * r())) / across - 1
+      const edge = (Math.abs(u) ** power + Math.abs(v) ** power) ** (1 / power)
+      if (edge > 1) continue
+      const px = x + (u * w) / 2,
+        pz = z + (v * d) / 2
+      const out = lean * edge ** 4
+      plants.push({
+        x: px,
+        y,
+        z: pz,
+        size: size * (0.88 + 0.24 * r()),
+        height: tall * (1 - dome * edge ** 3 + wave * drift(2 * px, 2 * pz)) * (0.88 + 0.24 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(out * u + 0.25 * (r() - 0.5), 1, out * v + 0.25 * (r() - 0.5)).normalize(),
+        colour: colours[Math.floor(colours.length * r())],
+        shade,
+      })
+    }
+  grow(kind, plants)
 }

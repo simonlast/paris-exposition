@@ -49,6 +49,53 @@ export class Carver {
     }
     this.open = this.size
   }
+  // The same stretch as the knife leaves it: every facet stands alone, tilted
+  // most of the way to its own plane, and no two take quite the same tone.
+  chisel(share: number, roll: () => number) {
+    const { p, n, t, c, i, open } = this
+    this.smooth()
+    const start = i.findIndex((v) => v >= open)
+    if (start < 0) return
+    const old = i.splice(start),
+      count = this.size
+    const a = new T.Vector3(),
+      b = new T.Vector3(),
+      o = new T.Vector3()
+    for (let k = 0; k < old.length; ) {
+      const quad = old[k + 3] === old[k] && old[k + 4] === old[k + 2]
+      const ids = quad ? [old[k], old[k + 1], old[k + 2], old[k + 5]] : [old[k], old[k + 1], old[k + 2]]
+      k += quad ? 6 : 3
+      const far = ids[ids.length - 1] * 3
+      o.fromArray(p, ids[0] * 3)
+      if (quad) {
+        // Across both diagonals, for a bent face.
+        a.fromArray(p, ids[2] * 3).sub(o)
+        b.fromArray(p, far).sub(o.fromArray(p, ids[1] * 3))
+      } else {
+        a.fromArray(p, ids[1] * 3).sub(o)
+        b.fromArray(p, far).sub(o)
+      }
+      const flat = a.cross(b).normalize()
+      const tone = 0.76 + 0.3 * roll()
+      const fresh = ids.map((v) => {
+        p.push(p[v * 3], p[v * 3 + 1], p[v * 3 + 2])
+        t.push(t[v * 2], t[v * 2 + 1])
+        for (let q = 0; q < 3; q++) c.push(Math.min(1, c[v * 3 + q] * tone))
+        b.fromArray(n, v * 3).lerp(flat, share).normalize()
+        n.push(b.x, b.y, b.z)
+        return this.size - 1
+      })
+      this.face(...fresh)
+    }
+    // Drop the shared vertices that nothing uses any more.
+    const gone = count - open
+    p.splice(open * 3, gone * 3)
+    n.splice(open * 3, gone * 3)
+    c.splice(open * 3, gone * 3)
+    t.splice(open * 2, gone * 2)
+    for (let k = start; k < i.length; k++) i[k] -= gone
+    this.open = this.size
+  }
   // A flat board facing one way, showing part of a tile.
   board(a: P, b: P, c: P, d: P, tile: Tile, color = 0xffffff, from = [0, 0], to = [1, 1]) {
     const ids = [
@@ -93,6 +140,9 @@ export class Carver {
   }
 }
 
+// The front hangs in the same haze as the walls: silvery, never white. A47099.
+const weathered = 0xbfc0c0,
+  trellis = 0x9d9b96
 // The chart alone, for any stretch of the front. Far bays need no more.
 export function drawn(k: Carver, from: number, to: number) {
   for (let u = from; u < to - 1e-6; ) {
@@ -101,7 +151,7 @@ export function drawn(k: Carver, from: number, to: number) {
     const n: P = [0, 0, 1]
     k.face(
       ...([[u, low], [v, low], [v, high], [u, high]] as const).map(([a, b]) =>
-        k.vertex([a, b, 0], chart(a, b), 0xffffff, 1, n),
+        k.vertex([a, b, 0], chart(a, b), weathered, 1, n),
       ),
     )
     u = v
@@ -115,8 +165,8 @@ export function raised(k: Carver, from: number, to: number) {
   let loose = false
   const at = (u: number, y: number, d: number) =>
     loose
-      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0xd6ccb4, 1, n)
-      : k.vertex([u, y, d], chart(u, y), 0xffffff, 1, n)
+      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0x9c9688, 1, n)
+      : k.vertex([u, y, d], chart(u, y), weathered, 1, n)
   // Bare trellis behind. Tiles start on a stud and a rod.
   const { low, high } = field,
     w = (bay / 72) * 9,
@@ -127,7 +177,7 @@ export function raised(k: Carver, from: number, to: number) {
         b = Math.min(to, u + w),
         top = Math.min(high, y + h)
       const q = (x: number, v: number) =>
-        k.vertex([x, v, 0], spot('strip', (x - u) / w, (v - y) / h), 0xffffff, 1, n)
+        k.vertex([x, v, 0], spot('strip', (x - u) / w, (v - y) / h), trellis, 1, n)
       k.face(q(a, y), q(b, y), q(b, top), q(a, top))
     }
   const { level } = tie
@@ -135,7 +185,7 @@ export function raised(k: Carver, from: number, to: number) {
   const dark: P[] = [[0, 1, 0], [0, -1, 0]]
   for (const [j, y] of [tie.high, tie.low].entries()) {
     const uv = chart(0.6 * bay, (tie.low + tie.high) / 2)
-    const e = (u: number, d: number) => k.vertex([u, y, d], uv, 0xffffff, 1, dark[j])
+    const e = (u: number, d: number) => k.vertex([u, y, d], uv, weathered, 1, dark[j])
     if (j) k.face(e(from, 0), e(to, 0), e(to, level), e(from, level))
     else k.face(e(from, level), e(to, level), e(to, 0), e(from, 0))
   }
@@ -198,11 +248,16 @@ export class Florist {
   // Colour in the hollows, and how fine the forms are cut.
   deep: number
   fine: boolean
+  private roll = dice(47099)
   constructor(k: Carver, color: number, deep: number, fine = true) {
     this.k = k
     this.color = color
     this.deep = deep
     this.fine = fine
+  }
+  private cut() {
+    if (this.fine) this.k.chisel(0.8, this.roll)
+    else this.k.smooth()
   }
   private put(at: T.Vector3, q: T.Quaternion, x: number, y: number, z: number, uv: [number, number], depth: number) {
     v.set(x, y, z).applyQuaternion(q).add(at)
@@ -230,7 +285,7 @@ export class Florist {
         for (let j = 1; j < row.length; j++) k.face(last[j - 1], row[j - 1], row[j], last[j])
       last = row
     }
-    k.smooth()
+    this.cut()
   }
   // A full bloom: two or three tiers round a small domed heart.
   bloom(at: T.Vector3, axis: T.Vector3, r: number, petals: number, spin: number, tiers = 3) {
@@ -264,7 +319,7 @@ export class Florist {
         }
         last = ring
       }
-    this.k.smooth()
+    this.cut()
   }
   // A plump petal, half an almond lying along `way`: the rounded shape that all
   // the carving takes in the close plates.
@@ -289,12 +344,12 @@ export class Florist {
       if (last.length) for (let j = 1; j < row.length; j++) this.k.face(last[j - 1], row[j - 1], row[j], last[j])
       last = row
     }
-    this.k.smooth()
+    this.cut()
   }
   gourd(at: T.Vector3, axis: T.Vector3, r: number) {
     const q = turnTo(axis, 0.4),
-      n = this.fine ? 28 : 9,
-      rows = this.fine ? 6 : 3,
+      n = this.fine ? 28 : 16,
+      rows = this.fine ? 6 : 4,
       uv = spot('plain', 0.5, 0.5)
     let last: number[] = []
     for (let j = 0; j <= rows; j++) {
@@ -308,7 +363,7 @@ export class Florist {
       if (last.length) for (let i = 1; i <= n; i++) this.k.face(last[i - 1], row[i - 1], row[i], last[i])
       last = row
     }
-    this.k.smooth()
+    this.cut()
   }
   // A full rosette of plump petals, tier on tier.
   rose(at: T.Vector3, axis: T.Vector3, r: number, petals: number, spin: number, tiers = 3) {
@@ -348,14 +403,15 @@ export class Florist {
       if (last.length) for (let j = 1; j < 3; j++) k.face(last[j - 1], row[j - 1], row[j], last[j])
       last = row
     }
-    k.smooth()
+    this.cut()
   }
 }
 const V = (u: number, y: number, d: number) => new T.Vector3(u, y, d)
-const cream = 0xf1e6cb,
-  creamDeep = 0x6d5437,
-  leafGold = 0xeadfc2,
-  goldDeep = 0x5e4a2c
+// Weathered whitewash over gilding: A47099 shows it greyer than the sunlit walls.
+const cream = 0xb4b1a8,
+  creamDeep = 0x3f362b,
+  leafGold = 0xb3ad9b,
+  goldDeep = 0x352b1e
 // The chest is half an octagon under the spray, wider at its lip.
 export const chest = { low: 3.31, high: 3.72 }
 export function chestRing(y: number): [number, number][] {
@@ -372,8 +428,8 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
     roll = dice(1925)
   // Profile of the heap: half width and reach at a height.
   const reach = (y: number) => {
-    const t = Math.max(0, Math.min(1.25, (4.21 - y) / 0.5))
-    return { w: 0.04 + 0.44 * t ** 0.8, d: 0.07 + 0.33 * t ** 0.8 }
+    const t = Math.max(0, Math.min(1.25, (4.27 - y) / 0.58))
+    return { w: 0.05 + 0.42 * t ** 0.62, d: 0.08 + 0.33 * t ** 0.62 }
   }
   const on = (y: number, a: number) => {
     const { w, d } = reach(y)
@@ -413,10 +469,10 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
   for (const [y, a, r, n, tiers] of blooms) {
     // The plates carry the heap well down over the front of the chest.
     const low = 4.2 - (4.2 - y) * 1.28
-    f.rose(on(low, a), out(low, a), r * 1.2, n, roll() * 6, fine ? tiers : 2)
+    f.rose(on(low, a), out(low, a), r * 0.98, n, roll() * 6, fine ? tiers : 2)
   }
   // Ribbed gourds among them, plain in the plate on the shoulders of the heap.
-  for (const [y, a, r] of [[3.98, 0.85, 0.115], [3.95, -0.85, 0.105], [3.78, 0.2, 0.1]]) f.gourd(on(y, a), out(y, a), r)
+  for (const [y, a, r] of [[3.97, 0.72, 0.15], [3.99, -0.62, 0.14], [3.86, 0.05, 0.145], [4.13, 0.15, 0.1], [3.77, 1.2, 0.12], [3.79, -1.2, 0.12]]) f.gourd(on(y, a), out(y, a), r)
   // Plump leaves packed between, all sweeping down and out.
   const many = fine ? 92 : 26
   for (let i = 0; i < many; i++) {
@@ -435,11 +491,11 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
   }
   // Clusters over the lip: a pair at the angles, a shorter one left of centre.
   const strands: [u: number, d: number, top: number, end: number, wide: number][] = [
-    [-0.47, 0.17, 3.74, 3.36, 0.085],
-    [-0.38, 0.27, 3.72, 3.45, 0.07],
-    [0.05, 0.41, 3.66, 3.42, 0.07],
-    [0.47, 0.19, 3.74, 3.34, 0.095],
-    [0.38, 0.29, 3.72, 3.46, 0.075],
+    [-0.44, 0.19, 3.76, 3.36, 0.115],
+    [-0.35, 0.3, 3.74, 3.47, 0.09],
+    [0.02, 0.41, 3.68, 3.5, 0.08],
+    [0.44, 0.21, 3.76, 3.31, 0.125],
+    [0.33, 0.33, 3.74, 3.42, 0.1],
   ]
   for (const [u, d, top, end, wide] of strands) {
     // Named as cubes in print. The plates show them worn round, like berries.
@@ -453,6 +509,15 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
       const way = V(Math.cos(a) * 0.8 + u * 0.8, 0.15, Math.max(0.1, Math.sin(a)) + 0.6)
       f.dome(c, turnTo(way, i), w, w * 1.2)
     }
+    // Leaves lap over the berries like scales, ending in a point.
+    if (fine)
+      for (let i = 0; i < 15; i++) {
+        const t = (i + 0.5) / 15,
+          a = i * 2.4 + u * 9,
+          q = wide * 0.95 * (1 - t) ** 0.55
+        const e = V(u + q * Math.cos(a), top + 0.05 - (top - end) * t, d + 0.02 + Math.abs(q * Math.sin(a)) * 0.9)
+        f.pod(e, V(Math.cos(a) * 0.35, -1, 0.12), V(Math.cos(a) * 0.8, 0.25, 0.7), 0.085 - 0.02 * t, 0.062 - 0.015 * t, 0.026)
+      }
     for (const s of [-1, 1])
       f.pod(V(u + s * 0.02, top + 0.04, d + 0.03), V(s * 0.4, -1, 0.15), V(s * 0.3, 0.2, 1), 0.17, 0.075, 0.035)
   }
@@ -503,11 +568,11 @@ export function panel(k: Carver, fine: boolean, color = leafGold, deep = goldDee
   ]
   for (const [u, y, r, n, tiers] of blooms)
     f.rose(V(u, y, lie + 0.012), axis((roll() - 0.5) * 0.5, 0.15 + 0.2 * roll()), r * 1.18, r > 0.11 ? n + 4 : n, roll() * 6, fine ? 3 : tiers - 1)
-  const n = fine ? 124 : 26
+  const n = fine ? 190 : 26
   for (let i = 0; i < n; i++) {
     const upper = i % 2 === 0
     const u = (((i * 0.7549) % 1) - 0.5) * 2 * (half - 0.03),
-      y = upper ? 2.8 + 0.4 * ((i * 0.5698) % 1) : 1.33 + 0.5 * ((i * 0.5698) % 1)
+      y = upper ? 2.72 + 0.5 * ((i * 0.5698) % 1) : 1.31 + 0.6 * ((i * 0.5698) % 1)
     const a = roll() * 6.3,
       l = 0.075 + 0.04 * roll()
     const du = l * Math.cos(a)

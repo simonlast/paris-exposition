@@ -40,6 +40,17 @@ const shift = (nx - 2) * cell[0]
 // Move the lookup into the first room that holds the surface. A room takes a
 // shorter step off the wall, because its probes stand closer together.
 let first = site
+// A room with hallways is wide only between two points along x. The court
+// beside them is outside, and must not take light from the room.
+const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
+  'Polish painted hall': { from: -2.75, to: 7.85, neck: 1.9, end: 13.2 },
+}
+const within = (name: string) => {
+  const hall = halls[name]
+  if (!hall) return ''
+  const { from, to, neck, end } = hall
+  return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
+}
 const rooms = grid.rooms
   .map((r) => {
     const a = (r.turn * Math.PI) / 180,
@@ -51,17 +62,35 @@ const rooms = grid.rooms
     vec3 d=p-${vec(r.at)};
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
-    if(abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
+    if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
       vec3 m=n;
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
-      edge=1.;
+      edge=1.;${skylight(r)}
       lift=${(1 / r.lift).toFixed(4)};
     }
   }`
   })
   .join('')
+
+// A room under a glass lantern. The probes only know that the sky is up there
+// somewhere, so a polished face would shine the same whichever way it is cut.
+// Follow the reflected ray to the opening instead. Its edge softens with the
+// roughness of the surface and its distance.
+function skylight(r: { turn: number; lantern?: { at: number[]; radius: number; through: number } }) {
+  if (!r.lantern) return ''
+  const { at, radius, through } = r.lantern
+  return `
+      if(p.y<${at[1].toFixed(2)}){
+        float rise=(${at[1].toFixed(4)}-p.y)/max(gaze.y,.02);
+        vec2 o=turn*(p.xz+gaze.xz*rise-${`vec2(${at[0].toFixed(4)},${at[2].toFixed(4)})`});
+        o=abs(o);
+        float past=max(max(o.x,o.y),(o.x+o.y)*.7071)-${radius.toFixed(3)};
+        float soft=rise*(.02+1.1*rough*rough);
+        lantern=${through.toFixed(2)}*smoothstep(soft,-soft,past)*smoothstep(.02,.1,gaze.y);
+      }`
+}
 
 function vec(v: number[]) {
   return `vec3(${v.map((x) => x.toFixed(4)).join(',')})`
@@ -83,7 +112,7 @@ vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
   return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
 }
-vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
+vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};
   // Change over between two columns of probes that both blocks hold.
@@ -92,6 +121,7 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   float west=step(p.x,0.);
   float across=wing>0. ? ${(half + shift).toFixed(4)}-aside : max(${half.toFixed(4)}-aside,min(rest,6.));
   float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
+  float lantern=-1.;
   edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,min(q.y,${(grid.extent[1] + 1).toFixed(4)}-q.y));
   vec3 cellAt=q/${vec(cell)};
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
@@ -109,6 +139,7 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   // What a reflection meets. Walls and paving stand in for the sky that the
   // ray cannot reach, as a share of the open sky's own light.
   float clear=clamp(a.a+dot(open,gaze),0.,1.);
+  if(lantern>=0.) clear=lantern;
   vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));
   // Lacquer in the darkest corner still shows a glint.
   mirrored=.06+.94*clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});

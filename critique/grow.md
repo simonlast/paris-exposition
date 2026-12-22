@@ -2,7 +2,7 @@
 
 <!-- Written by npm run record. Edit the JSON beside it instead. -->
 
-We hold 799 pictures that may be shown. 156 are located. 466 of the rest look outdoors at something we could place, and the best 61 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
+We hold 799 pictures that may be shown. 162 are located. 466 of the rest look outdoors at something we could place, and the best 61 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
 
 The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong.
 

@@ -5,7 +5,7 @@ import { lens } from '../tools/lens.mjs'
 import { matches } from '../src/matches.ts'
 import { walkable, groundHeight, pomoneSteps, rad } from '../src/model.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
-import { pomoneHedge, pomoneBorder } from '../src/pomoneSeats.ts'
+import { pomoneHedge } from '../src/pomoneSeats.ts'
 import { airLight } from '../src/renderer/air.ts'
 import { flush } from '../src/kit.ts'
 import { seedlings } from '../src/bedding.ts'
@@ -27,7 +27,10 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   const meshes = [],
     slabs = [],
     urns = []
-  pomoneGarden(new T.Scene(), new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
+  pomoneGarden(new T.Scene(), new T.MeshStandardMaterial(), {
+    map: new T.Texture(),
+    relief: new T.Texture(),
+  })
   flush({ add: (...items) => meshes.push(...items) }, null)
   for (const mesh of meshes) {
     const g = mesh.geometry
@@ -157,14 +160,16 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   assert.ok(rms < 2560 * 0.01 && max < 2560 * 0.015, errors.join(', '))
 })
 // Plants of the garden as they were sown, in the coordinates of the site.
-const planted = () => seedlings().flatMap(({ species, plants }) => plants.map((p) => ({ species, ...p })))
+const planted = () =>
+  seedlings().flatMap(({ species, plants }) => plants.map((p) => ({ species, ...p })))
 
 test('Pomone · jars, banks and the stone troughs are planted', () => {
   const before = planted().length
   const scene = new T.Scene()
   pomoneGarden(scene, new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   const plants = planted().slice(before)
-  for (const p of plants) for (const v of [p.x, p.y, p.z, p.size, p.height]) assert.ok(Number.isFinite(v))
+  for (const p of plants)
+    for (const v of [p.x, p.y, p.z, p.size, p.height]) assert.ok(Number.isFinite(v))
   // Every jar holds a full spray, rooted below its rim.
   for (const z of [129.06, 133.23, 139.3]) {
     const jar = plants.filter((p) => p.species === 'spray' && Math.hypot(p.x - 44.645, p.z - z) < 0.27)
@@ -174,7 +179,9 @@ test('Pomone · jars, banks and the stone troughs are planted', () => {
   // Mauve below, dark red above, on both banks beside the stair. A45587S.
   for (const side of [-1, 1]) {
     const band = (kind) =>
-      plants.filter((p) => p.species === kind && side * (p.z - pomoneSteps.center) > pomoneSteps.width / 2)
+      plants.filter(
+        (p) => p.species === kind && side * (p.z - pomoneSteps.center) > pomoneSteps.width / 2,
+      )
     const mauve = band('ageratum'),
       red = band('bloodleaf')
     assert.ok(mauve.length > 8 && red.length > 15)
@@ -207,7 +214,9 @@ test('Pomone · jars, banks and the stone troughs are planted', () => {
   assert.ok(wires > 0 && wires <= 5580, 'wire triangles ' + wires)
   checkHedge(
     stones,
-    plants.filter((p) => p.species === 'bay' && Math.hypot(p.x - pomoneHedge.x, p.z - pomoneHedge.z) < 2.4),
+    plants.filter(
+      (p) => p.species === 'bay' && Math.hypot(p.x - pomoneHedge.x, p.z - pomoneHedge.z) < 2.4,
+    ),
   )
 })
 

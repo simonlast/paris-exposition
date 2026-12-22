@@ -1,6 +1,7 @@
 // Maison de Mulhouse. The ridge runs east to west over a cross wing. The flare,
 // bands, dormers and stepped lights follow A45549S and A45578S.
 import * as T from 'three'
+import { heap } from '../flowerBeds.ts'
 import { backedPane, beam, box, drum, relief } from '../kit.ts'
 import { clamp, dice, fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { front, room } from './mulhouseFront.ts'
@@ -12,7 +13,7 @@ const cz = 351.82,
   timber = 0x8c9aa1,
   plaster = 0xeee9da
 // Cream and grey-white tiles lie in about equal numbers. A45578S.
-const field = [0xe9e3cb, 0xe6e0c4, 0xebe6d3, 0xe4dfc9, 0xe8e6da, 0xe5e3d6, 0xe7dfba, 0xe9e4ce]
+const field = [0xe9e4d2, 0xe6e1cd, 0xebe7d8, 0xe4e0d0, 0xe8e6dc, 0xe5e3d8, 0xe6e0c8, 0xe9e5d5]
 const pale = [0xe8e7dd, 0xe0e2dc, 0xecebe1, 0xdadedb, 0xe6e4d8]
 
 function profile(points: [number, number][]) {
@@ -505,5 +506,5 @@ export function house() {
   ])
     planting('cone', x, 0, z, w, h, w)
   for (let x = -21.2; x < -18.6; x += 0.8)
-    planting('mound', x, 0, 347.6, 0.9, 0.7, 0.8, [0xd9803a, 0xe8c34a])
+    heap('marigold', x, 347.6, 1.1, 1, { y: 0, tall: 1.3, step: 0.2, power: 2, colours: [0xd9803a, 0xe8c34a] })
 }

@@ -1,19 +1,20 @@
 import * as T from 'three'
-import { uvSpan, type Finish } from './form.ts'
+import { treeSpan, uvSpan, type Finish } from './form.ts'
 import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
 import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
-// height used for shading. Nothing here is traced from a photograph.
-function field(size: number, at: (u: number, v: number) => [number, number]) {
+// height used for shading, blue a slow mark of its own where one is given. Nothing here is traced from a photograph.
+function field(size: number, at: (u: number, v: number) => [number, number, number?]) {
   const data = new Uint8Array(size * size * 4)
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
-      const [tone, height] = at(i / size, j / size)
+      const [tone, height, mark = 0] = at(i / size, j / size)
       const k = 4 * (j * size + i)
       data[k] = 255 * Math.min(1, Math.max(0, tone))
       data[k + 1] = 255 * Math.min(1, Math.max(0, height))
+      data[k + 2] = 255 * Math.min(1, Math.max(0, mark))
       data[k + 3] = 255
     }
   return texture(data, size)
@@ -72,31 +73,63 @@ const wicker = () =>
     const tone = (over ? 0.58 : 0.4) + 0.2 * fibre
     return [tone * (0.45 + 0.55 * edge) + 0.03 * Math.sin(along), edge * (0.35 + 0.6 * crown)]
   })
-// Coarse gravel thrown on with a trowel, as on the Alsatian house. One repeat is
-// 77 cm, the lumps are one to two centimetres across.
-const pebbles = () =>
-  field(512, (u, v) => {
-    const n = 44
-    const x = (u + 0.012 * noise(u, v, 30, 30, 6)) * n,
-      y = (v + 0.012 * noise(u, v, 30, 30, 7)) * n
-    const [i, j] = [Math.floor(x), Math.floor(y)]
-    let height = 0,
-      tint = 0.5
-    for (let b = -1; b <= 1; b++)
-      for (let a = -1; a <= 1; a++) {
-        const [p, q] = [(i + a + n) % n, (j + b + n) % n]
-        const r = 0.3 + 0.55 * hash(p, q + 700)
-        const d = Math.hypot(x - i - a - hash(p, q + 500), y - j - b - hash(p, q + 600)) / r
-        const h = Math.sqrt(Math.max(0, 1 - d * d)) * (0.5 + 0.5 * hash(p, q + 800))
-        if (h > height) [height, tint] = [h, hash(p, q + 900)]
-      }
-    const sand = noise(u, v, 170, 170, 8)
-    const broad = noise(u, v, 5, 5, 9) - 0.5
+// Twilled wool, thick threads over a coarse warp. One repeat is 24 cm.
+// Slow marks run with u, the way people walk on it.
+const druggetField = () =>
+  field(1024, (u, v) => {
+    const n = 96
+    const lean = (((u * n + v * n) % 1) + 1) % 1
+    const rib = Math.sin(Math.PI * lean)
+    const fuzz = noise(u, v, 256, 256, 7)
+    const yarn = noise(u, v, 24, 96, 8)
+    const mark = 0.6 * noise(u, v, 9, 9, 9) + 0.4 * noise(u, v, 23, 23, 10)
     return [
-      0.3 + 0.36 * height + 0.12 * (tint - 0.5) + 0.12 * sand + 0.1 * broad,
-      0.12 + 0.72 * height + 0.12 * sand,
+      0.42 + 0.2 * rib + 0.2 * (fuzz - 0.5) + 0.16 * (yarn - 0.5),
+      0.3 + 0.4 * rib + 0.25 * fuzz,
+      mark,
     ]
   })
+// Lime mortar with gravel in it, thrown at the wall and left. One repeat is 90 cm. Clots
+// of three sizes lie over one another, thick in some places and thin in others, and
+// their edges are torn. Between them shows the sandy coat below.
+const pebbles = () =>
+  field(512, (u, v) => {
+    const tear = 0.016 * (noise(u, v, 61, 61, 6) - 0.5) + 0.007 * (noise(u, v, 149, 149, 5) - 0.5)
+    const rip = 0.016 * (noise(u, v, 61, 61, 7) - 0.5) + 0.007 * (noise(u, v, 149, 149, 4) - 0.5)
+    const cover = noise(u, v, 7, 7, 11)
+    let height = 0,
+      tint = 0.5
+    for (const [n, share, tall, salt] of clots) {
+      const x = (u + tear) * n,
+        y = (v + rip) * n
+      const [i, j] = [Math.floor(x), Math.floor(y)]
+      for (let b = -1; b <= 1; b++)
+        for (let a = -1; a <= 1; a++) {
+          const p = ((i + a + n) % n) + salt,
+            q = (j + b + n) % n
+          if (hash(p, q + 300) > share * (0.5 + cover)) continue
+          const r = 0.34 + 0.6 * hash(p, q + 700) ** 2
+          const turn = 3.14 * hash(p, q + 400),
+            [c, s] = [Math.cos(turn), Math.sin(turn)]
+          const dx = x - i - a - hash(p, q + 500),
+            dy = y - j - b - hash(p, q + 600)
+          const d = Math.hypot(dx * c + dy * s, (dy * c - dx * s) * 1.5) / r
+          if (d > 1) continue
+          const h = tall * (1 - d ** 3) * (0.55 + 0.45 * hash(p, q + 800)) * (0.8 + 0.4 * (dx * s + dy * c))
+          if (h > height) [height, tint] = [h, hash(p, q + 900)]
+        }
+    }
+    const sand = noise(u, v, 210, 210, 8),
+      crust = noise(u, v, 88, 88, 3)
+    const relief = 0.14 + 0.6 * height + 0.13 * sand + 0.17 * crust
+    return [0.27 + 0.22 * height + 0.2 * (tint - 0.5) + 0.16 * sand + 0.14 * crust + 0.14 * (cover - 0.5), relief]
+  })
+// Cells in one repeat, share of them that are filled, height, and the start of the dice.
+const clots = [
+  [23, 0.4, 1, 0],
+  [47, 0.55, 0.62, 3000],
+  [96, 0.6, 0.36, 7000],
+] as const
 // Diamond leading, in blue.
 function leading() {
   const size = 256,
@@ -148,7 +181,24 @@ const shades = `
     diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
   }
-  if(finish==2) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  // Thrown mortar dries in patches, washes out below the eaves and takes up
+  // earth at the foot of the wall.
+  if(finish==8){
+    float coat=mix(texture2D(map,vMapUv).r,texture2D(map,vMapUv.yx*.43+.31).r,.3);
+    float damp=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y)*.21).r;
+    float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
+    float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
+    diffuseColor.rgb*=tone.x+tone.y*coat;
+    float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
+    diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
+  }
+  // A season of shoes: long marks the way people walk, and dust between them.
+  if(finish==7){
+    float tread=texture2D(map,vMapUv*vec2(.29,.041)).b*.6+texture2D(map,vMapUv*vec2(.11,.023)+.3).b*.4;
+    diffuseColor.rgb*=1.1-.42*smoothstep(.42,.78,tread);
+  }
   if(finish==5) diffuseColor.rgb*=texture2D(map,vMapUv).rgb;
   if(finish==3){
     float ash=texture2D(map,vMapUv).g-.245;
@@ -163,20 +213,81 @@ const shades = `
     float runs=texture2D(weather,vMapUv*vec2(.09,1.7)).r-.35;
     diffuseColor.rgb*=1.+.5*spangle+.55*bloom-.42*runs;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.41,.40),clamp(.9*bloom+.12,0.,.4));
+  }
+  float timberRough=0.;
+  float joint=0.;
+  vec3 timberSlope=vec3(0.);
+  if(finish==6){
+    // Every part is cut from a tree: x runs up the trunk, y and z across it.
+    vec3 tree=vTree.xyz*${treeSpan}.;
+    vec3 treeX=dFdx(tree),treeY=dFdy(tree);
+    vec3 cut=normalize(cross(treeX,treeY)+1e-12);
+    float px=max(length(treeX),length(treeY));
+    bool flat0=abs(cut.y)>abs(cut.z);
+    float id=vTree.w;
+    vec2 size=vec2(1./1.83,1./.915);
+    vec2 at=vec2(tree.x,flat0?tree.z:tree.y)*size;
+    at.y*=fract(id*7.)<.5?-1.:1.;
+    at+=vec2(id*13.,id*29.);
+    vec2 atX=vec2(treeX.x,flat0?treeX.z:treeX.y)*size,atY=vec2(treeY.x,flat0?treeY.z:treeY.y)*size;
+    vec3 figure=textureGrad(map,at,atX,atY).rgb;
+    figure*=4.*figure;
+    // Boards of one stack differ in depth of colour, and each a little along it.
+    float drift=texture2D(weather,vec2(tree.x*.23+id*5.,tree.y*.9+id*3.)).r-.35;
+    diffuseColor.rgb*=pow(max(figure,vec3(.02)),vec3(tone.x))*(1.+.22*(fract(id*41.)-.5)+.22*drift);
+    float pore=clamp(1.-figure.g,-.4,.6);
+    // Sawn across: rings about the heart, darker and duller than the face.
+    float sawn=smoothstep(.45,.75,abs(cut.x));
+    if(sawn>0.){
+      vec2 p=tree.yz;
+      float wander=texture2D(weather,p*2.1+id).r;
+      float ring=(length(p)+.006*wander)/.0031;
+      float early=smoothstep(.35,.0,fract(ring))*(1.-smoothstep(.0007,.002,px));
+      float ray=texture2D(map,vec2(length(p)*.3,atan(p.y,p.x)*3.)).g*2.;
+      vec3 across=vec3(.62,.56,.50)*(1.-.42*early)*(.55+.45*ray);
+      diffuseColor.rgb*=mix(vec3(1.),across/max(pow(max(figure,vec3(.02)),vec3(tone.x)),vec3(.05)),sawn);
+      pore=mix(pore,.35+.3*early,sawn);
+    }
+    // Joints between blocks of parquet. uv is the place within one block.
+    if(vMapUv.y>=7.5){
+      vec2 block=vec2(vMapUv.x,vMapUv.y-8.);
+      vec2 bx=dFdx(block),by=dFdy(block);
+      vec2 step1=vec2(length(vec2(bx.x,by.x)),length(vec2(bx.y,by.y)));
+      vec2 metres=vec2(length(vec2(treeX.x,treeY.x)),length(flat0?vec2(treeX.z,treeY.z):vec2(treeX.y,treeY.y)))/max(step1,vec2(1e-7));
+      vec2 edge=min(block,1.-block)*metres;
+      vec2 wide=max(vec2(.0005),.6*step1*metres);
+      vec2 line=(1.-smoothstep(wide*.6,wide*1.4,edge))*.0005/wide;
+      joint=max(line.x,line.y);
+      diffuseColor.rgb*=1.-.8*joint;
+    }
+    // Hands and clothes polish the wood, dust and old wax dull the corners.
+    float touched=vColor.a*2.-1.;
+    float smear=texture2D(weather,vSite.xz*1.7+vSite.y*vec2(1.3,.7)).r-.35;
+    float grime=max(0.,-touched);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.27,.25),grime*clamp(.85+smear,0.,1.));
+    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.10*max(0.,touched),.16,1.);
+    // Open pores and raised fibre, then the slow waves a plane leaves.
+    float close=1.-smoothstep(.0008,.003,px);
+    vec2 stepX=vec2(0.,.0011),stepZ=vec2(.002,0.);
+    float here=figure.g;
+    float over=textureGrad(map,at+stepX,atX,atY).g;
+    over*=4.*over;
+    float slant=(over-here)*relief*close*(1.-sawn);
+    timberSlope=(flat0?vec3(0.,0.,1.):vec3(0.,1.,0.))*slant*(fract(id*7.)<.5?1.:-1.);
   }`
 export type CoursMaterials = Record<Finish, T.Material>
 export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print'
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget' | 'thrown'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print']
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget', 'thrown']
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -197,7 +308,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
       s.uniforms.tone = { value: new T.Vector2(...tone) }
       s.uniforms.relief = { value: relief }
       s.vertexShader =
-        'uniform vec2 repeats;varying vec3 vSite;varying float vUp;\n' +
+        'attribute vec4 grain;uniform vec2 repeats;varying vec4 vTree;varying vec3 vSite;varying float vUp;\n' +
         s.vertexShader
           .replace(
             '#include <uv_vertex>',
@@ -205,10 +316,10 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           )
           .replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\nvSite=(modelMatrix*vec4(position,1.)).xyz;vUp=abs(normal.y);',
+            '#include <begin_vertex>\nvSite=(modelMatrix*vec4(position,1.)).xyz;vUp=abs(normal.y);vTree=grain;',
           )
       s.fragmentShader =
-        'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec3 vSite;varying float vUp;\n' +
+        'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec4 vTree;varying vec3 vSite;varying float vUp;\n' +
         s.fragmentShader
           .replace(
             'void main() {',
@@ -225,12 +336,22 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
-            if(finish==2) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);`,
+            if(finish==2||finish==7||finish==8) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
+            if(finish==6){
+              // Turn the slope from the board's axes into the view, using how
+              // both change across the screen.
+              vec3 du=dFdx(vTree.xyz)*${treeSpan}.,dv=dFdy(vTree.xyz)*${treeSpan}.;
+              vec3 pu=dFdx(-vViewPosition),pv=dFdy(-vViewPosition);
+              float uu=dot(du,du),uv0=dot(du,dv),vv=dot(dv,dv),det=max(uu*vv-uv0*uv0,1e-20);
+              float a=dot(du,timberSlope),b=dot(dv,timberSlope);
+              normal=normalize(normal-(pu*(vv*a-uv0*b)+pv*(uu*b-uv0*a))/det);
+            }`,
           )
           .replace(
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
-            if(finish==4) roughnessFactor=clamp(roughnessFactor+.4*bloom+.3*spangle,.56,.9);`,
+            if(finish==4) roughnessFactor=clamp(roughnessFactor+.4*bloom+.3*spangle,.56,.9);
+            if(finish==6) roughnessFactor=timberRough;`,
           )
     }
     return m
@@ -247,7 +368,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
   const roughcast = finish(
-    { kind: 'toned', map: pebbles(), scale: [1.3, 1.3], tone: [0.62, 0.62], relief: 1.7 },
+    { kind: 'thrown', map: pebbles(), scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
   )
   const stone = render(1.7, 1.15, 0.55, 0.86)
@@ -255,9 +376,19 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
     { roughness: 0.82 },
   )
+  // Solid oak, plain or black from centuries in a river. The paint gives the
+  // colour, the scan its figure. See Form.board for how a part gets its grain.
+  const oak = finish(
+    { kind: 'timber', map: finishes.oak, tone: [0.45, 0.42], relief: 0.35 },
+    { roughness: 0.5 },
+  )
   const weave = finish(
     { kind: 'toned', map: wicker(), scale: [2.1, 2.1], tone: [0.2, 1.35], relief: 1.6 },
     { roughness: 0.78 },
+  )
+  const drugget = finish(
+    { kind: 'drugget', map: druggetField(), scale: [4.2, 4.2], tone: [0.15, 1.75], relief: 1.2 },
+    { roughness: 1 },
   )
   const tile = finish({ kind: 'tile', scale: [2.3, 2.3] }, { roughness: 0.52, metalness: 0.02 })
   const metal = finish({ kind: 'plain' }, { roughness: 0.55, metalness: 0.35 })
@@ -310,7 +441,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     roughcast,
     stone,
     wood,
+    oak,
     weave,
+    drugget,
     tile,
     metal,
     zinc,

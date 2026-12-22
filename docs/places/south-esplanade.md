@@ -4,28 +4,6 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 
 ## Settled positions (x, z), from the air photograph
 
-<<<<<<< HEAD
-| What                     | Where                                                                                                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Diamantaires (36)        | -50.5, 267.5                                                                                                                                                                                |
-| Iron gateways west of it | Near jambs at (-61.2, 263.4) and (-61.45, 249), on low terraces. `ironGateSites.ts`                                                                                                         |
-| Goldscheider (41)        | -20, 206.3, front to the avenue                                                                                                                                                             |
-| Copenhagen               | -46, 189.3 and -46, 155.8                                                                                                                                                                   |
-| Plot 45                  | -20, 137.6                                                                                                                                                                                  |
-| French gallery (7)       | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 42.98. The eave reaches 1 m past the posts                                                                                             |
-| Foreign gallery (8)      | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
-| Nancy (14)               | 23.49, 392. The round hall is open from front to back                                                                                                                                       |
-| Roubaix-Tourcoing (16)   | 23.6, 351.8, an octagon 16.44 across                                                                                                                                                        |
-| Collectionneur (19)      | Centre line x -26.63, garden front z 326.4. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-1.87, 4.01)                                                                   |
-| Vacherot's garden        | Centre (-26.63, 335.79), paving at -0.458, square 16.4 across. All in `gardenSites.ts`                                                                                                      |
-| Avenue lamps             | x ±12.6, z 315, 349, 383, 417, 451. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together                                    |
-| Cour des Métiers         | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3                                                                             |
-| Painted walls            | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open                              |
-| Lalique fountain         | (-0.1, 490.8), 13.3 m high, pool 12.8 across inside an iron-edged octagon of 15.7                                                                                                           |
-| Mulhouse                 | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S                                                                                                |
-| Vacherot's garden        | (-26.63, 335.79), pergolas 7.65 m from its centre. A45514, A47055S, A47058S                                                                                                                 |
-| Theatre and library      | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts`                                                                                                                        |
-=======
 | What | Where |
 |---|---|
 | Diamantaires (36) | -50.5, 267.5 |
@@ -39,6 +17,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -26.63, garden front z 326.4. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-1.87, 4.01) |
 | Vacherot's garden | Centre (-26.63, 335.79), paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
+| Refreshment stand by the Louvre | (-50.2, 248), roof 3.4 m square, from A45560S and A47963 |
 | Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart. Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
@@ -46,7 +25,6 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Mulhouse | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S |
 | Vacherot's garden | (-26.63, 335.79), pergolas 7.65 m from its centre. A45514, A47055S, A47058S |
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
->>>>>>> 3eb74533db609ae59aa1651907f0a06c636c7df5
 
 ## Methods
 

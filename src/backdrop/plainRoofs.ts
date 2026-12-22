@@ -17,16 +17,16 @@ const tile = 0x8c5a40,
   lead = 0x868d90,
   zinc = 0x9a9f9f,
   glazing = 0xa3a39b,
-  stone = 0xd8ccb5
+  stone = 0xd8ccb5,
+  cream = 0xd6ccb8
 const covers: Record<string, [Cover, number]> = {
   '63': ['long', lead],
   '67': ['hip', slate],
   '70': ['hip', rose],
-  '71': ['hip', slate],
   '72': ['hip', tile],
   '73': ['hip', lead],
   '74': ['lantern', lead],
-  '78': ['dome', lead],
+  '78': ['dome', cream],
   '79': ['terrace', zinc],
   '80': ['hip', rose],
   '81': ['hip', slate],
@@ -47,7 +47,6 @@ const covers: Record<string, [Cover, number]> = {
   '125': ['terrace', rose],
   '126': ['hip', tile],
   '127': ['long', tile],
-  '128': ['hip', slate],
   '131': ['long', zinc],
   '28': ['long', zinc],
   '31': ['hip', zinc],
@@ -135,33 +134,46 @@ function roof(m: Mass, cover: Cover, color: number, wide: number, deep: number, 
     if (color === tile) m.roof(0, y + 2.35, 0, w + 0.7, d * 0.25, d + 0.7, d * 0.35, tile, Finish.slate)
     else skylight(0, 0, w * 0.6, d * 0.6, y + 2.3)
   } else {
-    const r = deep * 0.4
-    m.box(0, y, 0, r * 2.15, 1.3, r * 2.15, stone)
+    // Turkey: an eight-sided cream dome over the western half and a flat
+    // roof over the other. Size and place from the air and from A45418.
+    const at = -wide * 0.3,
+      off = 1.4,
+      r = deep * 0.26
+    m.box(at, y, 0, wide * 0.45, 0.9, deep, stone)
+    m.box(at, y + 0.9, off, r * 2.2, 0.5, r * 2.2, cream)
+    m.box(at, y + 1.4, off, r * 2.34, 0.16, r * 2.34, cream)
     m.turned(
-      0,
-      0,
+      at,
+      off,
       [
-        [r, y + 1.3],
-        [r * 0.97, y + 1.3 + r * 0.25],
-        [r * 0.86, y + 1.3 + r * 0.5],
-        [r * 0.64, y + 1.3 + r * 0.74],
-        [r * 0.34, y + 1.3 + r * 0.9],
-        [0.05, y + 1.3 + r * 0.95],
+        [r, y + 1.5],
+        [r * 0.985, y + 1.5 + r * 0.3],
+        [r * 0.9, y + 1.5 + r * 0.6],
+        [r * 0.74, y + 1.5 + r * 0.84],
+        [r * 0.5, y + 1.5 + r * 1.02],
+        [r * 0.22, y + 1.5 + r * 1.12],
+        [0.1, y + 1.5 + r * 1.17],
       ],
-      24,
-      lead,
-      Finish.lead,
+      8,
+      color,
+      Finish.stone,
+      false,
     )
+    const top = y + 1.5 + r * 1.15
     m.turned(
-      0,
-      0,
+      at,
+      off,
       [
-        [0.14, y + 1.2 + r * 0.95],
-        [0.1, y + 3.6 + r],
-        [0, y + 3.8 + r],
+        [0.16, top],
+        [0.07, top + 0.2],
+        [0.2, top + 0.42],
+        [0.2, top + 0.56],
+        [0.05, top + 0.76],
+        [0.1, top + 0.9],
+        [0, top + 1.25],
       ],
-      6,
-      lead,
+      8,
+      0xb98f3e,
       Finish.lead,
     )
   }
