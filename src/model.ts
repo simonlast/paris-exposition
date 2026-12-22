@@ -167,8 +167,8 @@ export const forecourt = {
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
-    // Its foot on the pavement in A46137S and 696, which agree to 2 m.
-    { x: -7, z: -205, r: 0.4 },
+    // Its foot on the pavement in A46137S. 696 puts it 2 to 3 m nearer the road.
+    { x: -9.6, z: -202.9, r: 0.4 },
     { x: 12.9, z: -201.1, r: 0.4 },
     { x: -6, z: -232, r: 0.4 },
     { x: 12.9, z: -227, r: 0.4 },
@@ -183,8 +183,8 @@ const forecourtStems = [
   forecourt.cedar,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
-  { x: -10, z: -201.8, r: 0.7 },
-  { x: -11.5, z: -204.3, r: 0.85 },
+  { x: -13.05, z: -199.5, r: 0.7 },
+  { x: -13.6, z: -203.6, r: 0.85 },
   { x: 36.9, z: -209.4, r: 0.4 },
   { x: -24.8, z: -138.9, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).

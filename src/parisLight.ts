@@ -63,8 +63,9 @@ function exposure(id: string): {
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
-    case 'A45525':
     case 'A46137S':
+      return { sun: paris(june18, 7), haze: 0.8, strength: 3.2, sky: 0.82, environment: 0.7 }
+    case 'A45525':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
     // A veiled July sky over the quay. The front has no cast shadow.
     case 'A45693S':
@@ -78,7 +79,7 @@ function exposure(id: string): {
       return { sun: paris(309, 12.1), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
     // The entrance hall: sun from the south window reaches the bowl.
     case 'A47910':
-      return { sun: paris(306, 9.8), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+      return { sun: paris(313, 9.7), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
