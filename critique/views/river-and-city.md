@@ -145,7 +145,7 @@ layout 4 · shape 2.5 · art 2 · materials 3 · planting 3.5 · light 2 · beau
 
 layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beauty 3
 
-1. The gravel is sparse black pyramids on flat sand; the plate has dense pale ballast. It is the first thing one sees and cost the picture its beauty
+1. The gravel is sparse black pyramids on flat sand; the plate has dense pale ballast. It is the first thing one sees and cost the picture its beauty. In src/river/tramway.ts the stones face up and are coloured grey, so they are probably drawn black by the sky shade read just under the ground; there are also far too few of them (640 on about 9 by 3 m)
 2. A tall wall of random orange and grey blocks with a building above hides the right half of the bridge; the plate has a low quay spur
 3. Tree trunks are a thin fused bundle; the plate has one massive fork
 4. Paved strip at the right where the plate has a slope of rubble

@@ -1339,6 +1339,18 @@ layout 1 · shape 1.5 · art 2 · materials 3 · planting 2 · light 1.5 · beau
 4. Paving is a smooth beige sheet with a ruler-sharp kerb
 5. A white urn by the terrace is not in the plate; the kiosk is more hidden
 
+**esplanade c3936dff, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 1.5 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. Relief discs are soft one-tone clay
+2. Roof bars are one even olive grey; the plate has a pale sunlit rib on the left hip
+3. Roof panels are far whiter than the plate's grey, with brushed streaks
+4. Hexagon mesh is lost on the inner faces of the front points
+5. A second white urn beside the lamp post is not in the plate
+6. Window is flat and streaked, without reflections
+7. Ground is smooth beige; a stray dashed light streak lies in the shade
+
 **Next:** Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.
 
 ## A45494

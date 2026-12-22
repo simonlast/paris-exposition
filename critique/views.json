@@ -260,7 +260,7 @@
     },
     "kept": true,
     "finds": [
-     "The gravel is sparse black pyramids on flat sand; the plate has dense pale ballast. It is the first thing one sees and cost the picture its beauty",
+     "The gravel is sparse black pyramids on flat sand; the plate has dense pale ballast. It is the first thing one sees and cost the picture its beauty. In src/river/tramway.ts the stones face up and are coloured grey, so they are probably drawn black by the sky shade read just under the ground; there are also far too few of them (640 on about 9 by 3 m)",
      "A tall wall of random orange and grey blocks with a building above hides the right half of the bridge; the plate has a low quay spur",
      "Tree trunks are a thin fused bundle; the plate has one massive fork",
      "Paved strip at the right where the plate has a slope of rubble",
@@ -2515,6 +2515,30 @@
      "Feathery tree is pale and see-through; the plate has a dark dense one"
     ],
     "holds": "Won narrowly against 9bb5d5d3 on the palace horses and urns."
+   },
+   {
+    "release": "fbe34ee9",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Chariot group is smooth green clay with a spike for an arm and horses without muzzles",
+     "Door reliefs are melted bodies without faces",
+     "Metal screens are now pierced but still thick and pale, and grey surfaces show behind many openings",
+     "Front tree is thin, lime green, on wire-like loops; the plate has a dark forked one",
+     "Palace stone and urns are one even tone",
+     "Lamp too large and too far forward, plain box base; pennants on the mast instead of a hanging flag"
+    ],
+    "holds": "Without walking views. Won against 804dbd7b: open screens and deeper shade."
    }
   ],
   "pictures": [
@@ -7833,6 +7857,31 @@
      "A white urn by the terrace is not in the plate; the kiosk is more hidden"
     ],
     "holds": "Won against 9bb5d5d3, without walking views: gates, flags, chairs and the top of the roof now sit as in the plate."
+   },
+   {
+    "release": "esplanade c3936dff",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 1.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Relief discs are soft one-tone clay",
+     "Roof bars are one even olive grey; the plate has a pale sunlit rib on the left hip",
+     "Roof panels are far whiter than the plate's grey, with brushed streaks",
+     "Hexagon mesh is lost on the inner faces of the front points",
+     "A second white urn beside the lamp post is not in the plate",
+     "Window is flat and streaked, without reflections",
+     "Ground is smooth beige; a stray dashed light streak lies in the shade"
+    ],
+    "holds": "Without walking views. Won against 804dbd7b on the dark roof bars, two ties apart from one picture."
    }
   ],
   "pictures": [

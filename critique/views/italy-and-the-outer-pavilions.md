@@ -375,6 +375,17 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 4. Lamp base, board and stall are plain boxes and dashes
 5. Feathery tree is pale and see-through; the plate has a dark dense one
 
+**fbe34ee9, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. Chariot group is smooth green clay with a spike for an arm and horses without muzzles
+2. Door reliefs are melted bodies without faces
+3. Metal screens are now pierced but still thick and pale, and grey surfaces show behind many openings
+4. Front tree is thin, lime green, on wire-like loops; the plate has a dark forked one
+5. Palace stone and urns are one even tone
+6. Lamp too large and too far forward, plain box base; pennants on the mast instead of a hanging flag
+
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 
 ## A45525
