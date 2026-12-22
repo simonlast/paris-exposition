@@ -1,3 +1,4 @@
+import { leaves } from './leaves.ts'
 import { turfed } from '../gardens.ts'
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
@@ -43,6 +44,22 @@ const chair = () => {
     }),
   )
   return fuse(...bars, ...back, ...legs)
+}
+// A trough's plants along x, from its front edge at z down over the face.
+function hanging(run: number, y: number, z: number) {
+  const n = Math.round(run / 0.46)
+  for (let i = 0; i < n; i++) {
+    const k = (i * 0.618) % 1
+    leaves(
+      'hanging',
+      ((i + 0.5) / n - 0.5) * run,
+      y,
+      z,
+      0.95 + 0.25 * k,
+      k > 0.5 ? 6 : -7,
+      0.75 + 0.5 * k,
+    )
+  }
 }
 function seat(x: number, y: number, z: number, bearing: number) {
   relief('court-chair', chair, x, y, z, 1, 1, 1, 0xffffff, bearing)
@@ -236,17 +253,7 @@ function doorway(x: number, seed: number) {
   box(x, lip + 0.05, z - 0.14, run + 0.06, 0.08, 0.84, pale)
   group(x, 0, z - 0.5, 180, () => {
     lamps(0, lip - 0.02, 0, run, 0.26)
-    for (const k of [0, 1])
-      blooms(
-        k * 0.3 - 0.15,
-        lip + 0.52,
-        -0.5 - k * 0.12,
-        run - 0.3,
-        0.62 + 0.2 * k,
-        0.7,
-        [0x7a4a30, 0xb4573a],
-        true,
-      )
+    hanging(run - 0.3, lip + 0.79, -0.66)
   })
   box(x, lip + 0.13, z + 0.34, run, 0.66, 0.5, shade)
   box(x, 0, 509.6, 5.6, floor, 1.6, 0xd5cbb8)
@@ -344,17 +351,7 @@ function peristyle() {
   box(axis, head + 0.79, z - 0.36, 2 * half - 0.2, 0.1, 2.05, pale)
   group(axis, 0, z - 1.36, 180, () => {
     lamps(0, head + 0.7, 0, 2 * half - 0.4, 0.27)
-    for (const k of [0, 1])
-      blooms(
-        k * 0.35 - 0.17,
-        head + 1.22,
-        -0.4 - k * 0.14,
-        2 * half - 0.9,
-        0.55 + 0.25 * k,
-        0.72,
-        [0x7a4a30],
-        true,
-      )
+    hanging(2 * half - 0.9, head + 1.36, -0.72)
   })
   box(axis, head + 0.86, z - 0.2, 2 * half - 0.4, 0.5, 0.8, 0xc9c0b0)
   // The hall roof stands back behind the trough.
@@ -843,14 +840,6 @@ function forecourt() {
     [-5.8, 508.3, 200],
     [-8.2, 507.6, 90],
     [-12.4, 508.2, 175],
-    // On the island round the Lalique fountain, A45486.
-    [1.9, 482.35, 14],
-    [-0.7, 482.3, 350],
-    [-2.3, 482.4, 24],
-    [-3.5, 482.6, 336],
-    [-5.9, 484.3, 40],
-    [-6.8, 485.0, 118],
-    [-8.25, 487.8, 75],
     [-22.8, 508.4, 180],
     [-24.6, 508.3, 160],
   ])
@@ -859,6 +848,23 @@ function forecourt() {
 export function court(p: Place): boolean {
   if (p.ref === '9') {
     lalique()
+    // On the paving inside the low iron edging, A45486.
+    for (const [x, z, a] of [
+      [-7.0, -2.4, 60],
+      [-6.2, -3.7, 100],
+      [-5.2, -4.8, 20],
+      [-3.6, -7.0, 350],
+      [-1.7, -7.1, 14],
+      [0.4, -7.05, 182],
+      [1.5, -7.1, 350],
+      [3.4, -6.95, 40],
+      [4.4, -5.75, 220],
+      [5.2, -5.0, 300],
+      [5.9, -4.2, 24],
+      [7.1, -2.6, 120],
+      [7.05, -1.0, 80],
+    ])
+      seat(x, 0.02, z, a)
     return true
   }
   // The theatre, library and wings are drawn with the court they enclose.

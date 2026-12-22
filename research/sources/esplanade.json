@@ -9,6 +9,12 @@
    "paintings/adler.webp"
   ]
  },
+ "A45488": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The foreign gallery looking south, with doors and windows in sun and Lyon opposite."
+ },
  "A45494": {
   "supports": [
    "19",
@@ -66,6 +72,11 @@
   "supports": [
    "8",
    "mural-wine-court"
+  ],
+  "shows": "The Dutch front from the side in colour, with its door, seats, pots and carved terracottas.",
+  "files": [
+   "paintings/pays-bas-east.webp",
+   "paintings/pays-bas-west.webp"
   ]
  },
  "A46166S": {
@@ -386,6 +397,10 @@
   "supports": [
    "8",
    "mural-wine-court"
+  ],
+  "shows": "The Dutch front square on, with the gate and fences before it.",
+  "files": [
+   "paintings/pays-bas-east.webp"
   ]
  },
  "A47176S": {

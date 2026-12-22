@@ -164,7 +164,7 @@ panels['breche'] = p * (1 - m) + np.roll(p, 130, 0) * m
 rose = clean(linear(load('A45594S')), 6)
 rose = lift(rose, [(167, 660), (229, 660), (212, 1685), (140, 1685)], 100, 960)
 lo, hi = np.percentile(rose.reshape(-1, 3), (4, 99.3), 0)
-rose = np.clip((rose - lo) / (hi - lo), 0, 1.05) * np.float32([.66, .62, .58]) + np.float32([.035, .016, .013])
+rose = np.clip((rose - lo) / (hi - lo), 0, 1.05) * np.float32([.74, .69, .64]) + np.float32([.085, .041, .032])
 panels['rose'] = unband(rose)
 # The west posts and window lights come from a sharp night postcard of 1925,
 # printed in one ink. Its drawing is kept, and the tint is that of A45489.
@@ -192,7 +192,7 @@ def clouds(quad, w, h):
 
 
 def stone(quad, cloud):
-    p, tint = drawn(quad, 124, 960, (.155, .17, .195), (.70, .695, .68), 34)
+    p, tint = drawn(quad, 124, 960, (.24, .255, .28), (.78, .775, .755), 34)
     # Bronze bands at 3.75 and 1.9 m are modelled, so the stone above fills
     # them, and at the head the stone below. Seams are blended.
     fade = np.clip(np.minimum(np.arange(76), np.arange(76)[::-1]) / 14, 0, 1)[:, None]
@@ -202,7 +202,7 @@ def stone(quad, cloud):
     lo, hi = np.percentile(p, (1.5, 97))
     t = np.clip((p - lo) / (hi - lo), 0, 1.05)
     c = clouds(cloud, 124, 960)
-    return (tint(t[..., None]) * c[..., None] ** 1.3)[:, 6:118].copy()
+    return (tint(t[..., None]) * c[..., None] ** .75)[:, 6:118].copy()
 
 
 near, third = [(568, 698), (619, 696), (625, 1313), (574, 1313)], [(406, 887), (436, 887), (437, 1281), (407, 1281)]
