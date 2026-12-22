@@ -18,7 +18,6 @@ const { half, eave, peak, post } = kiosk
 function roof() {
   const parts: T.BufferGeometry[] = []
   const pale = [0xd8d4c8, 0xcfcabd, 0xe0dccf, 0xc6c2b6, 0xdad3c2]
-  const top: V3 = [0, peak, 0]
   const corner = (k: number): V3 => {
     const a = Math.PI / 4 + (k * Math.PI) / 2
     return [Math.SQRT2 * half * Math.sin(a), eave, Math.SQRT2 * half * Math.cos(a)]

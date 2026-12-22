@@ -2,13 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lens } from '../tools/lens.mjs'
-import { checkBloomContacts } from './gardenContacts.mjs'
 import { matches } from '../src/matches.ts'
 import { walkable, groundHeight, pomoneSteps, rad } from '../src/model.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
 import { pomoneHedge, pomoneBorder } from '../src/pomoneSeats.ts'
 import { airLight } from '../src/renderer/air.ts'
 import { flush } from '../src/kit.ts'
+import { seedlings } from '../src/bedding.ts'
 
 test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1900 plate', () => {
   const m = matches.find((m) => m.id === 'A45587S')
@@ -27,7 +27,7 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   const meshes = [],
     slabs = [],
     urns = []
-  pomoneGarden(new T.Scene(), new T.Texture(), new T.MeshStandardMaterial(), {
+  pomoneGarden(new T.Scene(), new T.MeshStandardMaterial(), {
     map: new T.Texture(),
     relief: new T.Texture(),
   })
@@ -159,37 +159,34 @@ test('A45587S · Pomone garden nosings and urns register with the full 2560 × 1
   // Allow 1.5% of the width for a single obscured corner.
   assert.ok(rms < 2560 * 0.01 && max < 2560 * 0.015, errors.join(', '))
 })
-test('Pomone flowering strips use a bounded set of instanced batches', () => {
+// Plants of the garden as they were sown, in the coordinates of the site.
+const planted = () =>
+  seedlings().flatMap(({ species, plants }) => plants.map((p) => ({ species, ...p })))
+
+test('Pomone · jars, banks and the stone troughs are planted', () => {
+  const before = planted().length
   const scene = new T.Scene()
-  pomoneGarden(scene, new T.Texture(), new T.MeshStandardMaterial(), {
-    map: new T.Texture(),
-    relief: new T.Texture(),
-  })
-  const m = new T.Matrix4()
-  const plants = scene.children.filter((mesh) => mesh.name === 'Garden')
-  assert.equal(plants.length, 3)
-  const detail = scene.children.filter((mesh) => mesh.name === 'Pomone · tub flowers')
-  assert.equal(detail.length, 1)
-  const [flowers] = detail
-  assert.ok(flowers.count > 0 && flowers.count <= 16 + 75)
-  checkBloomContacts(
-    plants.find((m) => m.geometry instanceof T.CylinderGeometry),
-    flowers,
-  )
-  for (const mesh of [...plants, flowers]) {
-    assert.ok(mesh.receiveShadow && mesh.userData.customFinish)
-    assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+  pomoneGarden(scene, new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
+  const plants = planted().slice(before)
+  for (const p of plants)
+    for (const v of [p.x, p.y, p.z, p.size, p.height]) assert.ok(Number.isFinite(v))
+  // Every jar holds a full spray, rooted below its rim.
+  for (const z of [129.06, 133.23, 139.3]) {
+    const jar = plants.filter((p) => p.species === 'spray' && Math.hypot(p.x - 44.645, p.z - z) < 0.27)
+    assert.equal(jar.length, 6)
+    assert.ok(jar.every((p) => p.y > 1.7 && p.y < 1.9))
   }
-  const sprays = plants.find((mesh) => mesh.geometry instanceof T.PlaneGeometry)
-  assert.ok(sprays.material.alphaTest > 0.3 && !sprays.material.transparent)
-  const tips = [0, 0, 0]
-  for (let i = 0; i < sprays.count; i++) {
-    sprays.getMatrixAt(i, m)
-    const { x, y, z } = new T.Vector3().setFromMatrixPosition(m)
-    for (const [j, t] of [129.06, 133.23, 139.3].entries())
-      if (y > 1.95 && Math.hypot(x - 44.645, z - t) < 0.54) tips[j]++
+  // Mauve below, dark red above, on both banks beside the stair. A45587S.
+  for (const side of [-1, 1]) {
+    const band = (kind) =>
+      plants.filter(
+        (p) => p.species === kind && side * (p.z - pomoneSteps.center) > pomoneSteps.width / 2,
+      )
+    const mauve = band('ageratum'),
+      red = band('bloodleaf')
+    assert.ok(mauve.length > 8 && red.length > 15)
+    assert.ok(Math.max(...mauve.map((p) => p.x)) < Math.min(...red.map((p) => p.x)) + 0.05)
   }
-  assert.ok(tips.every((n) => n >= 20))
   flush(
     {
       add: (...items) => {
@@ -198,56 +195,35 @@ test('Pomone flowering strips use a bounded set of instanced batches', () => {
     },
     null,
   )
-  let wires = 0,
-    border = 0
-  const hedge = []
+  let wires = 0
+  const stones = []
   const p = new T.Vector3()
   const mWorld = new T.Matrix4()
   scene.traverse((m) => {
-    // Account for each addition independently from the established garden.
     if (!m.geometry) return
     const cost = (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
     if (['Pomone · wire frame', 'Pomone · round seat'].includes(m.geometry.name)) wires += m.count * cost
-    const box = m.geometry.type === 'BoxGeometry'
-    if (box || plants.includes(m) || m === flowers) {
-      for (let i = 0; i < m.count; i++) {
-        m.getMatrixAt(i, mWorld)
-        p.setFromMatrixPosition(mWorld)
-        if (Math.hypot(p.x - pomoneHedge.x, p.z - pomoneHedge.z) < 2.65) {
-          hedge.push({ mesh: m, matrix: mWorld.clone(), cost })
-        }
-        const d = Math.hypot(p.x - pomoneBorder.x, p.z - pomoneBorder.z)
-        // Include the six low masonry and fill pieces, excluding chair legs.
-        if (d < (box ? pomoneBorder.length / 2 : 1.2) && (!box || p.y < pomoneBorder.rim)) border += cost
-      }
+    if (m.geometry.type !== 'BoxGeometry') return
+    for (let i = 0; i < m.count; i++) {
+      m.getMatrixAt(i, mWorld)
+      p.setFromMatrixPosition(mWorld)
+      if (Math.hypot(p.x - pomoneHedge.x, p.z - pomoneHedge.z) < 2.65) stones.push(mWorld.clone())
     }
   })
   assert.ok(wires > 0 && wires <= 5580, 'wire triangles ' + wires)
-  // Six boxes, 90 three-sided stalks, 285 leaves, 75 cupped blooms.
-  assert.ok(border > 0 && border <= 6 * 12 + 90 * 6 + 285 * 2 + 75 * 35, 'border triangles ' + border)
-  checkHedge(hedge)
-  const rows = hedge.reduce((sum, h) => sum + h.cost, 0)
-  assert.equal(rows, 5 * 12 + 32 * 6 + 224 * 2)
+  checkHedge(
+    stones,
+    plants.filter(
+      (p) => p.species === 'bay' && Math.hypot(p.x - pomoneHedge.x, p.z - pomoneHedge.z) < 2.4,
+    ),
+  )
 })
 
-// A47152S/53. The tall return meets the shorter stair planter. Check
-// actual support, opaque leaf attachment, skyline and both walking edges.
-function checkHedge(hedge) {
-  const boxes = [],
-    shoots = [],
-    sprays = []
+// A47152S/53. The tall return meets the shorter stair planter. Check the
+// trough against the plate, the roots, the skyline and both walking edges.
+function checkHedge(boxes, shrubs) {
   const camera = lens('A47152S')
-  for (const { mesh, matrix } of hedge) {
-    const g = mesh.geometry
-    if (g instanceof T.BoxGeometry) boxes.push(matrix)
-    else if (g instanceof T.CylinderGeometry) {
-      shoots.push(new T.Line3(new T.Vector3(0, -0.5, 0), new T.Vector3(0, 0.5, 0)).applyMatrix4(matrix))
-    } else {
-      assert.ok(g instanceof T.PlaneGeometry)
-      sprays.push({ matrix, uv: g.attributes.uv })
-    }
-  }
-  assert.deepEqual([boxes.length, shoots.length, sprays.length], [5, 32, 224])
+  assert.equal(boxes.length, 5)
   const soil = boxes.find((m) => Math.abs(m.elements[5] - 0.401) < 0.001)
   const rails = boxes.filter((m) => Math.abs(m.elements[5] - 0.42) < 0.001)
   assert.equal(rails.length, 2)
@@ -263,28 +239,16 @@ function checkHedge(hedge) {
   }
   const inv = soil.clone().invert()
   const p = new T.Vector3()
-  for (const stem of shoots) {
-    p.copy(stem.start).applyMatrix4(inv)
+  assert.ok(shrubs.length >= 24)
+  for (const plant of shrubs) {
+    // The roots stand in the soil and not on the path.
+    p.set(plant.x, plant.y, plant.z).applyMatrix4(inv)
     assert.ok(Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) < 0.5)
-    assert.ok(!walkable(stem.start.x, stem.start.z))
+    assert.ok(!walkable(plant.x, plant.z))
   }
-  const tops = Array(8).fill(Infinity)
-  const attachments = new Set()
-  for (const { matrix, uv } of sprays) {
-    const foot = new T.Vector3(
-      (257.5 / 1024 - uv.getX(0)) / (uv.getX(1) - uv.getX(0)) - 0.5,
-      (17 / 1024 - uv.getY(2)) / (uv.getY(0) - uv.getY(2)) - 0.5,
-      0,
-    ).applyMatrix4(matrix)
-    const plant = shoots.find((s) => s.closestPointToPoint(foot, true, p).distanceTo(foot) < 0.0001)
-    assert.ok(plant, 'leaf off stem')
-    attachments.add(plant)
-    p.set(0, 0.48, 0).applyMatrix4(matrix).project(camera)
-    const k = Math.floor((1280 * (1 + p.x) - 90) / 42)
-    if (k >= 0 && k < tops.length) tops[k] = Math.min(tops[k], 950 * (1 - p.y))
-  }
-  assert.equal(attachments.size, shoots.length)
-  for (const y of tops) assert.ok(Math.abs(y - 1463) < 9, 'hedge crown ' + tops)
+  // The plate shows a level crown about 1.15 m above the path.
+  const crown = shrubs.reduce((sum, q) => sum + q.y + q.height, 0) / shrubs.length
+  assert.ok(Math.abs(crown - 1.15) < 0.06, 'hedge crown ' + crown)
   for (const u of [-12, -11, -10, -9, -8]) {
     for (const r of [4.95, 7.1]) {
       const x = 41.28 - (r + u) / Math.SQRT2,

@@ -8,6 +8,7 @@ import { solid } from '../signs/solid.ts'
 export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
+  | 'roughcast'
   | 'stone'
   | 'wood'
   | 'weave'
@@ -18,6 +19,7 @@ export type Finish =
   | 'lattice'
   | 'leaf'
   | 'pane'
+  | 'cloth'
 type Part = {
   count: number
   room: number

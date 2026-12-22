@@ -29,6 +29,8 @@ Work from the ranked faults of critique round 1. South esplanade thread.
   about the diagonal at (2.45, 5.10). The near flower pot does not fit this
   camera: it would have to stand 0.36 m further in. It was moved by 0.1 m only,
   to stay on its plinth.
+- Its climbers, borders and petunias are those of the flower thread, joined
+  here. An earlier set of our own was dropped for them.
 - `pondWater.ts` follows each reflected ray to a few boxes for the pergolas,
   hedges and house, or to the sky. This costs one shader and no second drawing
   of the scene. It mirrors only those masses, not plants or lamps.

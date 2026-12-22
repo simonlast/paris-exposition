@@ -51,11 +51,12 @@ try {
       const g = o.geometry,
         n = g.index?.count ?? p.count
       // Leaves and blades of grass.
-      if (o.isInstancedMesh && (o.count > 3000 || n > 30000)) return
+      const many = !!o.getMatrixAt
+      if (many && (o.count > 3000 || n > 30000)) return
       g.computeBoundingSphere()
-      for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
+      for (let k = 0; k < (many ? o.count : 1); k++) {
         m.copy(o.matrixWorld)
-        if (o.isInstancedMesh) {
+        if (many) {
           o.getMatrixAt(k, one)
           m.multiply(one)
         }
