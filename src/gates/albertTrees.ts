@@ -1,3 +1,5 @@
+import { levels } from '../albert/quayLevels.ts'
+
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
 // official report draw every trunk. 170 were read from the scans, and 29 fill
 // the places in a regular row where a trunk was hidden by other lines. The
@@ -46,9 +48,12 @@ const river: readonly Point[] = [
   [-602.4, -19.2], [-607.4, -18.8], [-612.4, -18.5], [-617.4, -18.2], [-622.5, -17.9], [-627.6, -17.7],
   [-632.7, -17.3], [-637.8, -17], [-642.8, -16.7], [-647.9, -16.4],
 ]
+// The river row stands on the strip below the parapet. A-144_0048 shows it as
+// slim young trees about 8 m tall.
 export const albertTrees = [street, walk, river].flatMap((row, k) =>
   row.map(([x, z], i) => {
     const r = (i * 0.618 + k * 0.29) % 1
+    if (k === 2) return { x, z, height: 7.2 + 2.2 * r, angle: i * 2.4, width: 0.6 + 0.14 * ((i * 0.37) % 1), lift: levels.strip }
     return { x, z, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width: 0.82 + 0.2 * ((i * 0.37) % 1) }
   }),
 )

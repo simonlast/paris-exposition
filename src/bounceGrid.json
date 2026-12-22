@@ -56,6 +56,15 @@
       "lift": 1,
       "size": [9.9, 5.8, 9.9],
       "slices": 20
+    },
+    {
+      "name": "Hall of Algeria",
+      "gain": 2.6,
+      "at": [-558.305, 0, -39.978],
+      "turn": 4.06,
+      "size": [24.2, 7.7, 13],
+      "slices": 28,
+      "lift": 3
     }
   ],
   "bounceScale": 6,

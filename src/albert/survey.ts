@@ -46,7 +46,7 @@ export const survey: (Match & { scope: string })[] = [
     x: -573.329,
     y: 1.62,
     z: -23.085,
-    eye: 1.465,
+    eye: 1.915, // from the court, 45 cm below the avenue
     yaw: 59.819,
     pitch: -0.615,
     roll: 0.953,
@@ -63,7 +63,7 @@ export const survey: (Match & { scope: string })[] = [
     x: -559.304,
     y: 1.62,
     z: -24.198,
-    eye: 1.945,
+    eye: 2.395, // from the court, 45 cm below the avenue
     yaw: 285.694,
     pitch: -1.149,
     roll: 0.096,
@@ -74,7 +74,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A47100',
     name: 'Tunisian doorway',
-    scope: 'Tiles, court and barriers · the far door is a flat picture',
+    scope: 'Tiles, court and barriers',
     stop: 0,
     ref: '124',
     x: -577.331,
@@ -104,5 +104,22 @@ export const survey: (Match & { scope: string })[] = [
     fov: 45.954,
     shift: 0.0358,
     aspect: 1520 / 2048,
+  },
+  {
+    id: 'A47660',
+    name: 'Hall of Algeria',
+    scope: 'Arches, lantern, paintings and rugs · the walls behind the camera are inferred',
+    stop: 0,
+    ref: '124',
+    x: -547.2,
+    y: 1.62,
+    z: -46.23,
+    eye: 1.238, // from the raised floor
+    yaw: 248.7,
+    pitch: 5.0,
+    roll: 0.2,
+    fov: 32.6,
+    shift: 0,
+    aspect: 2000 / 1484,
   },
 ]

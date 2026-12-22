@@ -211,11 +211,11 @@ export function departureHeight(m: Match) {
   return m.flight ? Math.max(Math.min(m.eye, airspace.top - 1), flightFloor(m.x, m.z)) : walkingEye
 }
 // A camera height counts from the street. Over the river stairs a visitor's height
-// counts from the tread, so find the one that puts the eye where the lens was.
+// counts from the tread and beside a kerb from a softened slope, so find the one that puts the eye where the lens was.
 function standpoint({ x, z, eye }: Match) {
   const lens = eye + groundHeight(x, z)
   if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.1) return eye
-  let low = eye,
+  let low = eye - 1,
     high = eye + 8
   for (let i = 0; i < 40; i++) {
     const y = (low + high) / 2

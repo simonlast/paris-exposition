@@ -1,5 +1,7 @@
 import { flowers, horticulture } from '../albert/horticulture.ts'
+import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { soukCourt } from '../albert/souks.ts'
 import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
@@ -146,6 +148,8 @@ export const coursForms = {
   Afrique: africaPavilion,
   Maghreb: maghrebPavilion,
   'Maghreb green': maghrebGreen,
+  Souks: soukCourt,
+  'Maison isotherme': insulatedHouse,
   'Fence stretch': fenceStretch,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
@@ -244,6 +248,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Afrique', africaFrame())
   add('Maghreb', maghrebFrame())
   add('Maghreb green', maghrebFrame())
+  add('Souks', maghrebFrame())
+  add('Maison isotherme', maghrebFrame())
+  within(maghrebFrame(), insulatedBeds)
   within(maghrebFrame(), maghrebTiles)
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())

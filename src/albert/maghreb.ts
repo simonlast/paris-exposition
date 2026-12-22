@@ -1,11 +1,12 @@
 import { Matrix4 } from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 import { painting, paper } from '../paintings.ts'
+import { algeriaHall, algeriaPictures, skylights } from './algeriaHall.ts'
 import { capital } from './capital.ts'
 import { pantiles } from './pantiles.ts'
 import { creeper } from './creeper.ts'
 import { climb, tunisCourt, tunisTiles } from './tunisCourt.ts'
-import { arcade, columns, crown, dome, doorway, lancets, maghreb, patio, porch, porchEnds } from './maghrebPlan.ts'
+import { arcade, columns, crown, dome, doorway, hall, lancets, maghreb, patio, porch, porchEnds } from './maghrebPlan.ts'
 
 // Algeria, Tunisia and Morocco (A142 on plate XI). The river front follows
 // A48005S, A48006S, A45694S, A45444S, A47100 and A47101S. No photograph is
@@ -145,21 +146,30 @@ function roofs(f: Form) {
   const y = maghreb.roof
   f.use('zinc', 0x8d8b84)
   const [x0, x1, z0, z1] = [west + 0.3, east - 0.3, north + 0.3, south - 0.3]
-  const lid = (a: number, b: number, c: number, d: number, h = y) => f.quad([a, h, d], [b, h, d], [b, h, c], [a, h, c])
-  lid(patio.x1, x1, z0, z1)
+  const lid = (a: number, b: number, c: number, d: number, h: number = y) => f.quad([a, h, d], [b, h, d], [b, h, c], [a, h, c])
+  lid(patio.x1, hall.x0 - 0.15, z0, z1)
+  lid(hall.x1 + 0.15, x1, z0, z1)
+  // The hall of Algeria is higher, and has a skylight at each end.
+  const high = 7.74,
+    [w, e] = skylights
+  for (const [a, b] of [[hall.x0 - 0.16, w[0]], [w[1], e[0]], [e[1], hall.x1 + 0.16]]) lid(a, b, z0, z1, high)
+  for (const [a, b, c, d] of skylights) {
+    lid(a, b, z0, c, high)
+    lid(a, b, d, z1, high)
+  }
   lid(x0, patio.x0, z0, z1)
   lid(patio.x0, patio.x1, z0, patio.z0)
   // The dome stands on a low ring over the middle of Algeria's hall.
   f.use('limewash', lime, 1.02)
   const { x, z, r, y: c } = dome
-  const line: number[][] = [[y, r + 0.05], [c - 0.3, r]]
+  const line: number[][] = [[high, r + 0.05], [c - 0.3, r]]
   for (let i = 0; i <= 14; i++) {
     const a = (i / 14) * (Math.PI / 2)
     line.push([c + r * Math.sin(a) * 1.02, Math.max(0.001, r * Math.cos(a))])
   }
   f.lathe(x, z, line, 56)
   f.use('limewash', lime)
-  f.box(x, y - 0.05, z, 2 * r + 0.7, 1.9, 2 * r + 0.7, 0.03)
+  f.box(x, high, z, 2 * r + 0.7, 0.87, 2 * r + 0.7, 0.03)
 }
 
 // One shelf runs the whole front and bows out over the door.
@@ -512,36 +522,6 @@ function innerFront(f: Form) {
   dado(porchEnds[0] + 0.1, b0 - 0.05)
   dado(b1 + 0.05, porchEnds[1] - 0.1)
 }
-// The hall of Algeria as far as the doors show it (A47660): dark hangings to
-// head height, white above, four groups of white columns under the dome.
-function hall(f: Form) {
-  const [l, r, b, t] = [76.25, 100.3, north + thick, south - thick],
-    top = 6.4,
-    y = 0.32
-  f.use('tile', 0x6f6961)
-  f.quad([l, y, t], [r, y, t], [r, y, b], [l, y, b])
-  const wall = (a: XYZ, c: XYZ) => {
-    const up = (p: XYZ, h: number): XYZ => [p[0], h, p[2]]
-    f.use('weave', 0x2a201c)
-    f.quad(up(a, y), up(c, y), up(c, 3.3), up(a, 3.3))
-    f.use('plaster', 0xbdb6a6)
-    f.quad(up(a, 3.3), up(c, 3.3), up(c, top), up(a, top))
-  }
-  wall([l, 0, b], [r, 0, b])
-  wall([r, 0, b], [r, 0, t])
-  wall([l, 0, t], [l, 0, b])
-  f.use('plaster', 0xbdb6a6)
-  f.quad([l, top, b], [r, top, b], [r, top, t], [l, top, t])
-  for (const x of [84.95, 91.65])
-    for (const z of [-8.55, -2.05]) {
-      f.use('limewash', lime)
-      f.box(x, y, z, 0.62, top - y, 0.62, 0.02)
-      for (const [dx, dz] of [[0.52, 0], [-0.52, 0], [0, 0.52], [0, -0.52]]) {
-        f.lathe(x + dx, z + dz, [[y, 0.2], [y + 0.12, 0.2], [y + 0.2, 0.13], [2.6, 0.12], [2.62, 0.15], [2.9, 0.22], [3, 0.24]], 14)
-        f.box(x + dx, 3, z + dz, 0.5, 0.35, 0.5, 0.01)
-      }
-    }
-}
 // Windows either side of the porch, under a curved hood.
 function hallWindows(f: Form) {
   for (const u of halls) {
@@ -772,7 +752,7 @@ export function maghrebPavilion() {
   tunisia(f)
   barriers(f)
   algeria(f)
-  hall(f)
+  algeriaHall(f)
   hallWindows(f)
   morocco(f)
   for (const x of [columns[0] - 1.9, columns[5] + 0.9]) hoops(f, x - (x > A ? 0 : 0.9), x + (x > A ? 6.5 : 1.2), south + 0.95)
@@ -825,6 +805,7 @@ export function maghrebTiles() {
   for (const e of both) painting('tunis-window', pane, T + e * tiled.out, tiled.y, south + 0.012, { tone: 0x3c4152, ...glaze })
   painting('maroc-door', [[-1.06, 0], [1.06, 0], [1.06, 3.3], [-1.06, 3.3]], M, 0.05, south - 0.06, { tone: 0x5f5f4c, ...glaze })
   tunisTiles()
+  algeriaPictures()
   // Bands of Algeria's tiles.
   const p: number[] = [],
     uv: number[] = [],

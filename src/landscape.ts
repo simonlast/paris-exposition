@@ -3,6 +3,8 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { albertQuay } from './albert/quay.ts'
+import { belowAvenue, reach } from './albert/quayPlan.ts'
 import { albertTrees } from './gates/albertTrees.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
@@ -324,6 +326,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (let i = 2; i < 116; i++) rnd()
   }
 
+  albertQuay()
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
     group(0, 0, s * 56, -5.71059, () => {
@@ -362,15 +365,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           bankTones,
         )
       } else
-        groundBox(
-          (landEast - landWest) / 2,
-          -10,
-          -(601 + depth / 2),
-          landEast + landWest,
-          10,
-          1202 - depth,
-          bankTones,
-        )
+        // Between two of these ends the bank has its own low quay, see albert/quay.ts.
+        for (const [a, b, d] of [
+          [-landWest, reach.west, depth],
+          [reach.west, reach.east, 55],
+          [reach.east, landEast, depth],
+        ])
+          groundBox((a + b) / 2, -10, -(601 + d / 2), b - a, 10, 1202 - d, bankTones)
       bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.
       groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, bankTones)
@@ -402,7 +403,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         for (let i = from + 7; i < to; i += 8) box(i, 0, depth, 0.75, 1.35, 0.75, cream)
       } else {
         for (const [a, b] of [
-          [-landWest, farWest.start],
+          [-landWest, reach.west],
+          [reach.east, farWest.start],
           [northApron.end, farBank.start],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
@@ -437,11 +439,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : farWest.start,
         end = s > 0 ? eastApron.underHall : northApron.end
-      box((start - landWest) / 2, 0, 0, landWest + start, 1, 0.53, stone)
+      for (const [a, b] of s > 0 ? [[-landWest, start]] : [[-landWest, reach.west], [reach.east, start]]) box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       const last = s > 0 ? turn : farBank.start
       box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if (i > 0 && i < end) continue
+        if (s < 0 && i > reach.west && i < reach.east) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, s < 0 && i > farBank.start ? -farBank.back : 0, 0.75, 1.35, 0.75, cream)
       }
@@ -635,8 +638,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 204) || Math.hypot(t.x - 357, t.z - 103) < 2 || Math.hypot(t.x - 200, t.z - 489) < 2
   // Nor in the way of a gate whose place is known.
   const barring = (t: { x: number; z: number }) => gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
-  const spare = (t: { x: number; z: number }) =>
+  const spare = (t: Planting) =>
     !housed(t) &&
+    (t.lift !== undefined || !belowAvenue(t.x, t.z)) &&
     !barring(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))

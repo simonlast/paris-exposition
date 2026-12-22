@@ -28,6 +28,7 @@ import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { africa } from './albert/africaPlan.ts'
 import { maghreb } from './albert/maghrebPlan.ts'
+import { bankHeight, bankHit } from './albert/quayPlan.ts'
 import { hall } from './albert/hallPlan.ts'
 import { gatesHit } from './gates/plan.ts'
 import { besideVictor } from './gates/victorPlan.ts'
@@ -433,8 +434,10 @@ export function groundHeight(x: number, z: number) {
     )
     if (step > 0) return step
   }
+  const low = bankHeight(x, z)
+  if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
-  if (portico > 0) return portico
+  if (portico) return portico
   const shops = boutiqueHeight(x, z)
   if (shops > 0) return shops
   const gallery = galerieHeight(x, z)
@@ -696,7 +699,8 @@ export function clearGround(x: number, z: number) {
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||
-    fenceHit(x, z, 0.35)
+    fenceHit(x, z, 0.35) ||
+    bankHit(x, z, 0.35)
   )
     return false
   if (

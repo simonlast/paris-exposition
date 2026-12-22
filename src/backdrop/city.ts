@@ -322,10 +322,10 @@ export function city(scene: T.Scene) {
       [371, 52],
     ]),
     worn([
-      [-700, -2],
+      [-700, -14],
       [-700, -48],
       [-692, -41.8],
-      [-692, -2.8],
+      [-692, -14.6],
     ]),
   ])
   add(strips, streetFinish(true), 'Palace lawns').position.y = 0.03

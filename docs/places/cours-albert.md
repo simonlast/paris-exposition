@@ -31,8 +31,8 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A132 | School, Paul Génuys | A47054S, A47053S | French village |
 | A124 | Maison de Bretagne | A45689S, A47993, A45610S | French village |
 | A128 | Village restaurant, seen between trees | None known | French village |
-| A142bis | Souks below the quay wall | None known | Outline |
-| A150bis | Maison isotherme | None known | Outline |
+| A142bis | Souks on a deck over the low quay. **Built** | Air photograph A-144_0048 only | Interface thread |
+| A150bis | Maison isotherme, on the low quay. **Built** | None known | Interface thread |
 
 No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A136, A136A and the Cochu glasshouse. Keep those plain, with the outline of the plan.
 
@@ -40,7 +40,10 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A1
 
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
 - **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn.
-- **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. Inferred: the other three walls, the roofs behind the parapets, the hall behind the doors.
+- **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. The hall of Algeria (`algeriaHall.ts`) stands as in A47660, whose camera was solved on its four piers; Cauvy's paintings, the rugs and the lantern are copied from it by `tools/algerie_hall.py`. Inferred: the other three walls, the roofs behind the parapets, the south wall of the hall and what hangs there.
+- **Low quay** (`src/albert/quay.ts`, lines and stairs in `quayPlan.ts`). Plates IX and XI draw a parapet, a planted strip, its wall and a quay about 16 m wide with nine flights of stairs. A-144_0048 puts the quay 2.5 to 2.7 m below the avenue. The strip is 1.28 m down, counted from the treads. Inferred: the parapet's form, what grows on the strip apart from the hedge below Horticulture.
+- **Souks** (`src/albert/souks.ts`, numbers in `souksPlan.ts`). Seen in A-144_0048: flat pale roofs, white piers with dark stalls between them, the pale court. Read from the plan: counters, partition, windows to the river, three steps down from the avenue. Inferred: mouldings, glazing bars, the wooden boards.
+- **Insulated house** (`src/albert/insulated.ts`). Outline, entrance bay, terrace and stairs from the plan. Two floors, flat roof and windows are inferred.
 
 ## Large copies
 
@@ -51,4 +54,6 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A1
 - North is at the foot of plates IX and XI.
 - The frames of both plates are tied to our older plots by a scale of 0.079 m a pixel. Neighbours on one plate agree to about 0.2 m. The whole bank may still be several metres off along the river, up to 7 m at the Pont de l'Alma. The fences and trees use the same tie, so nothing drifts apart.
 - The plates have a fold near x = -4 (IX) and x = -20 (XI). Walls bend there on paper only.
+- The slanted air photograph A-144_0048 reaches as far west as the souks. `/mnt/project-files/outline/albert/air/camera_0048.py` holds its camera. In it, heights and the distance from the river trade against each other, so fix one from the plan before reading the other.
+- Both plates stand about 6 m too far south and 3 m too far east by that camera. Everything here is built in the frame of its plate, so changing `frames` in `plan.ts` moves it all.
 - The plan names the pavilions by their number in the report (A140), `src/places.json` by the number of an earlier map (123).
