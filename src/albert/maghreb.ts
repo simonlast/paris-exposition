@@ -6,7 +6,8 @@ import { capital } from './capital.ts'
 import { pantiles } from './pantiles.ts'
 import { creeper } from './creeper.ts'
 import { climb, tunisCourt, tunisTiles } from './tunisCourt.ts'
-import { arcade, columns, crown, dome, doorway, hall, lancets, maghreb, patio, porch, porchEnds } from './maghrebPlan.ts'
+import { arcade, columns, crown, dome, doorway, hall, lampPost, lancets, maghreb, patio, porch, porchEnds } from './maghrebPlan.ts'
+import { candelabrum } from './africa.ts'
 
 // Algeria, Tunisia and Morocco (A142 on plate XI). The river front follows
 // A48005S, A48006S, A45694S, A45444S, A47100 and A47101S. No photograph is
@@ -82,7 +83,7 @@ const inner = { step: 2.4, w: 1.78, top: 3.2 } // doors under the porch
 
 function frontWall(f: Form) {
   const top: number[][] = []
-  for (let u = east; u > west; u -= u < 81.2 && u > 79.5 ? 0.09 : u < 96.3 && u > 94.7 ? 0.09 : 0.8) top.push([u, crown(u)])
+  for (let u = east; u > west; u -= Math.abs(Math.abs(u - A) - 7) < 0.8 ? 0.03 : 0.8) top.push([u, crown(u)])
   const outline = [[west, -0.15], [east, -0.15], ...top, [west, crown(west)]]
   const holes: number[][][] = []
   holes.push(rect(T, 2 * doorway.half, 0.03, doorway.top + 0.04))
@@ -401,11 +402,22 @@ function algeria(f: Form) {
   run(band[1] + 0.015, 0.05, 0.035)
   run(band[1] + 0.27, 0.025, 0.025)
   run(band[1] + 0.4, 0.025, 0.03)
-    run(upper - 0.03, 0.05, 0.1)
   // Ceiling of the porch.
   f.use('limewash', lime)
   f.quad([x0, 5, south], [x1, 5, south], [x1, 5, front - 2 * half], [x0, 5, front - 2 * half])
   const out = 0.27
+  // The cove carries the overhang of the tiles on three sides and hides their beds.
+  const cove = Array.from({ length: 6 }, (_, k): P2 => {
+    const a = (k / 5) * (Math.PI / 2)
+    return [0.02 + (out - 0.035) * (1 - Math.cos(a)), band[1] + 0.42 + (eave - band[1] - 0.445) * Math.sin(a)]
+  })
+  for (let k = 1; k < cove.length; k++) {
+    const [[a, y], [b, h]] = [cove[k - 1], cove[k]]
+    f.use('limewash', lime, 0.97)
+    f.quad([x0 - a, y, front + a], [x1 + a, y, front + a], [x1 + b, h, front + b], [x0 - b, h, front + b])
+    f.quad([x1 + a, y, front + a], [x1 + a, y, south], [x1 + b, h, south], [x1 + b, h, front + b])
+    f.quad([x0 - a, y, south], [x0 - a, y, front + a], [x0 - b, h, front + b], [x0 - b, h, south])
+  }
   pantiles(f, { left: x0 - out, right: x1 + out, eave, ridge: porch.ridge, front: front + out, wall: south })
   innerFront(f)
 }
@@ -758,7 +770,11 @@ export function maghrebPavilion() {
   for (const x of [columns[0] - 1.9, columns[5] + 0.9]) hoops(f, x - (x > A ? 0 : 0.9), x + (x > A ? 6.5 : 1.2), south + 0.95)
   hoops(f, M + 2, east - 0.2, south + 0.95)
   // Iron chairs of the park, where the plates show them.
-  for (const [x, z, turn] of [[M - 1.75, south + 0.75, 5], [97.6, 6.1, 200], [98.3, 5.4, 250], [97.1, 5.2, 120], [98.9, 6.2, 310]]) foldingChair(f, x, z, turn)
+  for (const [x, z, turn] of [[M - 1.75, south + 0.75, 5], [97.6, 6.1, 200], [98.3, 5.4, 250], [97.1, 5.2, 120], [98.9, 6.2, 310],
+    // Round the lamp in A45444S, and along the wall of West Africa behind it.
+    [67.9, 9.3, 262], [68.45, 9.05, 12], [65.2, 8.65, 350], [68.6, 9.45, 165], [56.7, 9.75, 275], [69.4, 9.9, 95], [65.8, 9.8, 280], [66.3, 9.35, 150],
+    [40.3, 5.95, 86], [39.6, 4.6, 92], [39.8, 3.9, 85], [43.9, 7.6, 120]]) foldingChair(f, x, z, turn)
+  candelabrum(f, lampPost[0], lampPost[1], 4.95)
   return f
 }
 export function maghrebGreen() {

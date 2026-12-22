@@ -114,7 +114,7 @@ export const survey: (Match & { scope: string })[] = [
     x: -547.2,
     y: 1.62,
     z: -46.23,
-    eye: 1.238, // from the raised floor
+    eye: 1.558,
     yaw: 248.7,
     pitch: 5.0,
     roll: 0.2,

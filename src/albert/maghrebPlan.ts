@@ -24,16 +24,22 @@ export const maghreb = {
 } as const
 export const fromMaghreb = (u: number, v: number) => toSite('XI', u, v)
 
-// Top of the front wall. It steps up in a scoop behind the porch.
+// Top of the front wall. It stands higher behind the porch and comes down at both ends
+// in a chamfer, a slope and a short upright, as A48006S shows for the eastern one.
+const shoulder = [[94.51, 8.85], [94.86, 8.76], [95.33, 8.53], [95.83, 8.4], [95.86, 8.12]] as const
 export function crown(u: number) {
-  const ramp = (a: number, b: number, from: number, to: number) => {
-    const t = Math.min(1, Math.max(0, (u - a) / (b - a)))
-    return from + (to - from) * (1 - Math.sqrt(1 - t * t))
+  const west = u < maghreb.algeria
+  const v = west ? 2 * maghreb.algeria - u : u
+  const [low, deep] = west ? [7.7, 1.15 / 0.73] : [8.1, 1]
+  for (let k = 1; k < shoulder.length; k++) {
+    const [[a, p], [b, q]] = [shoulder[k - 1], shoulder[k]]
+    if (v < b) return 8.85 - (8.85 - p - ((q - p) * Math.max(0, v - a)) / (b - a)) * deep
   }
-  if (u < 81) return ramp(79.7, 81, 7.7, 8.85)
-  if (u > 94.8) return 8.18 + (8.85 - 8.18) * (1 - Math.sqrt(1 - Math.min(1, Math.max(0, (96.1 - u) / 1.3)) ** 2))
-  return 8.85
+  return low
 }
+// Gas lamp of the avenue beside Tunisia, from A45444S.
+export const lampPost = [68.87, 9.95] as const
+
 export const porch = {
   bay: 2.39,
   z: 3.2, // of the columns
@@ -62,6 +68,7 @@ export const patio = { x0: 64.5, x1: 71.3, z0: -5.65, z1: -0.58 }
 // Inside the walls, at a column or behind the rails of the entrance.
 export function maghrebHit(px: number, pz: number, pad: number) {
   const [u, v] = toPlate('XI', px, pz)
+  if (Math.hypot(u - lampPost[0], v - lampPost[1]) < 0.2 + pad) return true
   if (v > 7) return soukHit(px, pz, pad)
   if (inDoor(u, v, pad)) return false
   if (inHall(u, v, pad)) return hallHit(u, v, pad)

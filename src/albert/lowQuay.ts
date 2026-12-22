@@ -52,7 +52,7 @@ export function albertQuay() {
             // The two plates are not quite parallel.
             if (a === (plate === 'XI' ? cuts.at(-2) : west))
               groundSheet(0, 0, -22.5, long + 3, 39, gravel)
-            quayBox(0, -9, 0.06, long + 0.02, 8.98, 0.2, pale)
+            if (!court) quayBox(0, -9, 0.06, long + 0.02, 8.98, 0.2, pale)
           })
         // Planted strip, held by its own wall.
         if (!court && !jump && !open) {

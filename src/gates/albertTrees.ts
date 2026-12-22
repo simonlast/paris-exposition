@@ -52,6 +52,8 @@ const river: readonly Point[] = [
 // middling height (CNAM-II-42). The plate leaves no room for a trunk inside the tower,
 // and plan IX none on the steps beside the house.
 const young: Record<number, { height?: number; width?: number }> = {
+  // The nearest tree in A45444S reaches over the avenue, above the lamp.
+  [-577.3]: { height: 12.6, width: 0.74 },
   [-440.1]: { height: 4.4, width: 0.7 },
   [-429.8]: { height: 19.5, width: 0.78 },
   [-445.2]: { height: 8.5, width: 0.85 },
