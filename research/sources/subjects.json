@@ -597,5 +597,9 @@
  "120n": {
   "documented": "The front, the south-east corner, the name, the panel with a fish and the glass roof follow three colour photographs. The place follows two of them, whose cameras are solved, and plan IX.",
   "guessed": "The west end, the closed back, the open door and the room."
+ },
+ "concorde-towns": {
+  "name": "Towns of the Place de la Concorde",
+  "kind": "statue"
  }
 }
