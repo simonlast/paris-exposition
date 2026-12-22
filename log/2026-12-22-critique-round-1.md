@@ -210,3 +210,8 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A46137S, main gate                             | 9bb5d5d3           | new           | new, narrowly | kept, still 2.5: better palace horses and urns |
 | A45514, pergola garden                         | 9bb5d5d3           | new, narrowly | new           | kept, still 2.5 by this judge                  |
 | A47212S, Porte de la Concorde                  | release 15         | new           | new           | kept, 3 to 2.5, all eight pictures             |
+| A45492, Sèvres water garden                    | light 50c9c7c8     | new           | new           | kept, 3 to 2.5                                 |
+| A47971S, applied arts pavilion                 | release 15         | new           | new           | kept, 3 to 2.5                                 |
+| A45501S, Sèvres arch                           | release 11         | new, narrowly | new           | kept, 3.5 to 3 by this judge                   |
+| A45678S, Polish court                          | light 50c9c7c8     | new           | new           | kept, 3.5 to 3 by this judge                   |
+| 750, the bridge from the river                 | release 11         | old, narrowly | new, narrowly | split: the right quay ends in open water       |

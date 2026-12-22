@@ -6730,5 +6730,103 @@
     1
    ]
   }
+ ],
+ "CNAM-XI-21": [
+  {
+   "name": "Letters on the left window",
+   "box": [
+    0,
+    0.15,
+    0.48,
+    0.42
+   ]
+  },
+  {
+   "name": "Awning and right window",
+   "box": [
+    0.6,
+    0.2,
+    1,
+    0.46
+   ]
+  },
+  {
+   "name": "Lit case with shoes and boot",
+   "box": [
+    0.48,
+    0.47,
+    0.73,
+    0.73
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Shoe and boot silhouettes",
+   "box": [
+    0,
+    0.44,
+    0.45,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Carving and moulding above",
+   "box": [
+    0,
+    0,
+    1,
+    0.22
+   ]
+  }
+ ],
+ "CNAM-Jourdain": [
+  {
+   "name": "Name in iron letters",
+   "box": [
+    0.03,
+    0.08,
+    0.95,
+    0.32
+   ]
+  },
+  {
+   "name": "Pots at the left",
+   "box": [
+    0.03,
+    0.44,
+    0.5,
+    0.75
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Pots at the right and lamp in the glass",
+   "box": [
+    0.45,
+    0.3,
+    0.8,
+    0.72
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Door with its name",
+   "box": [
+    0.77,
+    0.3,
+    0.97,
+    0.72
+   ]
+  },
+  {
+   "name": "Base and pavement",
+   "box": [
+    0,
+    0.7,
+    1,
+    1
+   ]
+  }
  ]
 }

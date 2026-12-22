@@ -132,6 +132,15 @@ layout 3.5 · shape 2.5 · art 2 · materials 2.5 · planting 3.5 · light 2 · 
 | Tree and rubble wall | fail | fail | The great tree is missing, and the wall is streaked like stretched cladding. |
 | Railing and kerb | fail | fail | No railing and no kerb, only water with oily swirls. |
 
+**804dbd7b, round 1 blind judge: 3.5 of 4 off, new version kept**
+
+layout 4 · shape 2.5 · art 2 · materials 3 · planting 3.5 · light 2 · beauty 2
+
+1. The whole right foreground is missing: two tracks on sleepers and gravel, tram, braced iron railing, kerb and the great forked tree
+2. The right quay now stops in a sawn-off block standing in open water; in release 11 it reached the foreground
+3. Far bank has a saw-toothed shadow edge and blank shop openings
+4. Retaining wall is streaked like wood veneer; the plate has worn coursed blocks
+
 **Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
 
 ## A45420S

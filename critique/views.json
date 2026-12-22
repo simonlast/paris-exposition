@@ -222,6 +222,28 @@
       "worst": "No railing and no kerb, only water with oily swirls."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 3.5,
+    "parts": {
+     "layout": 4,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The whole right foreground is missing: two tracks on sleepers and gravel, tram, braced iron railing, kerb and the great forked tree",
+     "The right quay now stops in a sawn-off block standing in open water; in release 11 it reached the foreground",
+     "Far bank has a saw-toothed shadow edge and blank shop openings",
+     "Retaining wall is streaked like wood veneer; the plate has worn coursed blocks"
+    ],
+    "holds": "Without walking views. Split against release 11: old narrowly on accuracy because of the quay, new narrowly on beauty and on the Eiffel Tower."
    }
   ],
   "pictures": [
@@ -3588,6 +3610,29 @@
      "The arch steps carry jutting dark boxes with scattered triangles, and the steps below are yellow like wood."
     ],
     "holds": "The avenue now has a hedge, flower band, grass verge and clipped evergreens leading to the dome, with the right lamps, and the light is warmer. The win is release 15's planting and the light together."
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Arches and low wall are one blurred chocolate brown; the plate has red-brown marble with crisp pale squiggles and panel joints",
+     "Bald wax figures in the wrong poses; the right one sits with its legs to one side and has hair",
+     "Shrubs are too wide and merged and hide the pool; the plate has separate upright staked clumps with water between",
+     "Pool water is opaque grey without reflections",
+     "Thick black double chains; the plate has thin ones"
+    ],
+    "holds": "Without walking views. Won against light 50c9c7c8: shrubs, concrete trees, and the dome behind the obelisk."
    }
   ],
   "pictures": [
@@ -6645,6 +6690,30 @@
       "worst": "Loose leaves over a black void."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Gable coping is a smooth tube without the deep hood and its shadow",
+     "Monogram is closed rings instead of a looping line",
+     "Balcony flowers are folded paper stars; the bands on the basket are eight-sided nuts",
+     "Ribs and plaster are one clean tone without wear",
+     "Roof is pale and shows no slates; saw-toothed shadows under eave and sill",
+     "The tricolour is not in the plate"
+    ],
+    "holds": "Without walking views. Won against release 15."
    }
   ],
   "pictures": [
@@ -7040,6 +7109,29 @@
      "The door shows a bright passage; the plate a dark opening, a mat and one low step."
     ],
     "holds": "The torn, saw-toothed light on the door and gallery corner is gone, and the shaded walls and gravel are warm again."
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "Statue: faceless mannequin with a ribbed skirt and blocky mesh faults; the plate has a nude with a bowed head and one falling cloth",
+     "Dark panel with engraved plants by the gallery is missing",
+     "Eagle relief has torn, stepped edges and lost its feathers",
+     "Crown shading is sooty with jagged gold edges",
+     "Plinth marble is pixelated blotches"
+    ],
+    "holds": "Without walking views. Won against its earlier light version: crown, doorway, mat and closed plinth."
    }
   ],
   "pictures": [
@@ -10566,6 +10658,30 @@
       "worst": "A thin line of sticks, and no kiosk."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "Figure on the arch is a bald mannequin with a duck-bill face; the plate has a child with bobbed hair, a pleated skirt and one arm reaching out",
+     "Marble is blurred smears without crisp cream veins; pale arch lining is missing",
+     "Domed kiosk at the right is missing",
+     "Thick double black ropes in place of a fine chain",
+     "Lime trees are too pale, with chalky trunks; the plate has a dark mass",
+     "Pool water has no reflections"
+    ],
+    "holds": "Without walking views. Won against release 11 through planting, lilies and light only."
    }
   ],
   "pictures": [

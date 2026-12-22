@@ -158,6 +158,16 @@ layout 2 · shape 3.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · be
 6. The end wall of the side gallery is blank; the plate has a dark panel full of scrolling plants.
 7. The door shows a bright passage; the plate a dark opening, a mat and one low step.
 
+**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
+
+1. Statue: faceless mannequin with a ribbed skirt and blocky mesh faults; the plate has a nude with a bowed head and one falling cloth
+2. Dark panel with engraved plants by the gallery is missing
+3. Eagle relief has torn, stepped edges and lost its feathers
+4. Crown shading is sooty with jagged gold edges
+5. Plinth marble is pixelated blotches
+
 **Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
 
 ## A45403
