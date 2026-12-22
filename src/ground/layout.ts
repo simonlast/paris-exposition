@@ -528,8 +528,8 @@ float gateFloor(vec2 p){
 // 1925 (plate VII, notice 00159175). GLSL, true on the court, in the frame of `outer.Commissariat`.
 export const officeCourtGLSL = `
 bool officeCourt(vec2 p){
-  vec2 q=p-vec2(-185.91,-175.06);
-  vec2 plan=vec2(dot(q,vec2(.7022,-.712)),dot(q,vec2(.712,.7022)));
+  vec2 q=p-vec2(-181.61,-164.45);
+  vec2 plan=vec2(dot(q,vec2(.6984,-.7157)),dot(q,vec2(.7157,.6984)));
   // The edge wanders a little, as trodden turf does.
   plan+=.5*sin(plan.yx*1.3)+.25*sin(plan.yx*3.7+1.)+.08*sin(plan.yx*17.);
   return all(lessThan(abs(plan-vec2(-6.,11.)),vec2(20.,27.)));
