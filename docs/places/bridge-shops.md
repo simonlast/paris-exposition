@@ -27,7 +27,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |         8 | A. Leroy, Fourrures MAX                       | Photo    | CNAM-XI-23. L'Illustration: ermine cape                     | **done**      |
 |  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29                                      | first version |
 |   9 river | Le Bas Erès                                   | None     | Herbst 34                                                   | empty         |
-| 10 avenue | M. E. Duranton Fils                           | None     |                                                             | empty         |
+| 10 avenue | M. E. Duranton Fils                           | Partly   | Postcard Blog-Dufrene: the divided front, at an angle       | front only    |
 |  10 river | E. Donion, prints                             | None     |                                                             | empty         |
 |        11 | Révillon, furs                                | Partly   | L'Illustration: papered interior with two figures by Imans  | empty         |
 | 12 avenue | Rustica on the plan, GIMEL on the sign        | Partly   | A45530. Herbst 13                                           | front only    |
@@ -50,7 +50,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 | 25 avenue | Gants Alexandre                               | Photo    | MAD-Alexandre. Herbst 24                                    | first version |
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                             | empty         |
 | 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                       | first version |
-|  26 river | Paul-René                                     | None     |                                                             | empty         |
+|  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                    | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                           | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel                                   | first version |
 |        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                        | first version |
@@ -58,7 +58,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6                                        | first version |
 |  31 river | Mannati                                       | None     | Herbst 10                                                   | empty         |
 | 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive   | empty         |
-|  32 river | Devambez, prints                              | None     |                                                             | empty         |
+|  32 river | Devambez, prints                              | Partly   | Postcard CAR-2023.0.1486: front and name, a curtain         | front only    |
 | 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                             | empty         |
 |  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8                                     | first version |
 |        34 | Pierre Imans, wax mannequins                  | Partly   | At an angle in MAD-Avenue. A trade card. Herbst 30          | empty         |
@@ -68,13 +68,17 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        38 | Manteaux Salf                                 | None     |                                                             | empty         |
 |        40 | Redfern                                       | Partly   | A73764X. Herbst 28. Mannequins by Imans                     | empty         |
 
-So 22 shops have a usable photo, 8 are partly seen and 20 have none.
+So 22 shops have a usable photo, 11 are partly seen and 17 have none.
 
 "Herbst" with a number is a plate of René Herbst's album _Devantures, vitrines, installations de magasins à l'Exposition internationale des arts décoratifs_, 1925. We know the list of plates and hold only 18, 32 and 37. **A scan of that album is the most useful thing to find.** It would add pictures of at least five shops that have none or only a partial one.
 
 L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des Boutiques or elsewhere. They are not bridge shops.
 
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
+
+The river side of the western row is on a postcard at the Musée Carnavalet ([CAR-2023.0.1486](https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/vue-panoramique-du-pont-alexandre-iii), 3000 pixels wide). It shows more than has been used: Becker's river window (24), the pale front of 30, and what stands in Devambez's middle light behind the visitors. `src/quayFronts.ts` holds the fronts read from it.
+
+Leads not yet found: a photograph of Albert Cheuret's stand (33) went with a mirror sold at Drouot, by a search summary of [this article](https://www.gazette-drouot.com/en/article/au-sommet-de-l-art-deco/4433), which we could not open. The card "La Rue des Boutiques du Pont Alexandre III" by A. Noyer is listed on cparama.com, which refuses us. A sharper copy of Blog-Dufrene would show the panels of 10.
 
 Look in books on the craft as well as in books on shops. Kiss's display was in a book on ironwork.
 
