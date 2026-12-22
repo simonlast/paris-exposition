@@ -108,6 +108,12 @@ export function pondWater() {
         '#include <opaque_fragment>',
         `#if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
          {
+           // Lily leaves lie on the water. Their wax throws back the sky, nearly white
+           // from low down in A45501S.
+           if(vColor.g>.09){
+             float low=1.-clamp(normalize(cameraPosition-pondAt).y,0.,1.);
+             outgoingLight=totalDiffuse+getIBLIrradiance(normal)*RECIPROCAL_PI*(.04+.75*low*low*low*low);
+           }else{
            // A breath of air on the surface.
            float stir=lilyPool(pondAt)?.0018:.006;
            vec3 up=normalize(vec3(stir*sin(pondAt.x*21.+2.*sin(pondAt.z*13.)),1.,stir*sin(pondAt.z*24.+2.*sin(pondAt.x*11.))));
@@ -168,6 +174,7 @@ export function pondWater() {
            if(lilies) mirror*=mix(.62,1.,exp(-1.4*dot(mirror,vec3(.33))));
            float grazing=1.-clamp(-dot(look,up),0.,1.);
            outgoingLight=totalDiffuse*.45+mirror*(.09+.91*pow(grazing,4.));
+           }
          }
          #endif
          #include <opaque_fragment>`,

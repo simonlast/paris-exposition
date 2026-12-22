@@ -409,7 +409,7 @@ export function sevresMarble(veins: T.Texture) {
               // Blue-black marble. One in three is plain.
               vec2 w=vec2(f,v)*vec2(15.,11.)+own*40.; w+=1.5*(vec2(marbleNoise(w*.7),marbleNoise(w*.7+9.))-.5);
               float vein=smoothstep(.055,.0,abs(marbleNoise(w)-.5)*(1.+marbleNoise(w*2.+3.)))+smoothstep(.70,.80,marbleNoise(w*.8+21.));
-              vec3 night=mix(vec3(.021,.021,.025)*(1.+1.2*soft),vec3(.60,.59,.56),clamp(vein,0.,1.)*step(.33,own));
+              vec3 night=mix(vec3(.021,.021,.025)*(1.+1.2*soft),vec3(.60,.59,.56),clamp(vein,0.,1.)*step(.1,own));
               stone=mix(night,stone,smoothstep(.066-px*.5,.066+px*.5,a));
               stone*=1.-.5*max(marbleLine(a-.066,.0025,px),marbleLine(a-.1,.002,px));
               marbleRough=mix(.25,.55,step(.066,a));

@@ -69,21 +69,20 @@ function water() {
 function pads() {
   const roll = dice(414)
   const parts: T.BufferGeometry[] = []
-  for (let i = 0; i < 210; i++) {
+  for (let i = 0; i < 460; i++) {
     const cluster = i % 13,
       a = cluster * 2.4 + (roll() - 0.5) * 1.1,
       d = Math.min(pool - 0.25, pool * (0.2 + 0.17 * (cluster % 5)) + (roll() - 0.5) * 0.7)
     const x = d * Math.sin(a),
       z = d * Math.cos(a)
     const leaf = new T.CircleGeometry(0.045 + 0.06 * roll(), 14, roll() * 6, 5.9).rotateX(-Math.PI / 2)
-    // Wax on the leaves throws back the sky: nearly white from low down in A45501S.
     parts.push(
       painted(
         leaf.translate(x, 0.006 + roll() * 0.006, z),
-        [0x6f7d55, 0xa3ab8b, 0x5a6b47, 0xb4b89d, 0x8d8a63, 0x93a07c][i % 6],
+        [0x6f7d55, 0x87926c, 0x5a6b47, 0x7d8a5f, 0x8d8a63, 0x76865a][i % 6],
       ),
     )
-    if (i % 15) continue
+    if (i % 32) continue
     // Two rings of pointed petals, the inner one steeper.
     const p: number[] = []
     for (let k = 0; k < 16; k++) {
@@ -115,7 +114,10 @@ function pads() {
     lily.setIndex(Array.from({ length: p.length / 3 }, (_, k) => k))
     parts.push(painted(lily, 0xf3ece2))
   }
-  return fuse(...parts)
+  // Drawn by the pond's material, which knows their wax.
+  const g = fuse(...parts)
+  g.name = 'glazed-water leaves'
+  return g
 }
 export function nympheas() {
   const pale = 0xe4dbc8

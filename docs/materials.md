@@ -9,6 +9,7 @@ How wood, wool and plaster are drawn, and how to use them on another building.
 - `plank` is a sawn board with worn edges. `sawn` is a board with a cut outline. `whittled` is a post trimmed with a drawknife. `hollow` is one sunk pyramid. `parquet` lays blocks inside any convex shape.
 - `f.board(axis, …)` cuts everything inside it from one piece of tree. Figure runs along the axis, end grain shows where the piece is sawn across, and no two boards repeat.
 - `f.worn(0…1, …)` polishes what hands touch and dulls what they do not. 0.5 is neutral.
+- `parquet` also gets a film of grit across its joints, scratches and blocks that lie a little uneven. Nothing on the floor of a public hall was clean.
 - The paint colour is the colour of the wood. The scan only adds figure and pores. `tools/timber.py` packs it from a CC0 scan of oak.
 
 ## Veined marble

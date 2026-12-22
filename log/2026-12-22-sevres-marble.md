@@ -11,7 +11,11 @@
 
 - The lily pool now mirrors the arches, the great urns, the roses and its floats, worked out per pixel in `pondWater.ts` like Vacherot's pools. Nothing is drawn twice.
 - Its rim follows A45501S: 60 buff blocks with dark veined marble and a band of mosaic between them. Four dotted floats stand in a square, where A45501S and A45492 agree once the water is taken 15 cm lower than ours.
+- Lily leaves are drawn by the pond's material. Their wax throws back the sky, so from low down they are nearly white, as in A45501S, and green from above. Twice as many, in rafts.
+- Everything is worked out in the frame of the garden's plan, so it followed when the garden was found to be 1.19 times larger.
 - A blind judge chose the new marble over release 19.1 in every picture that shows it (3 against 3.5 for the whole view, held back by the bronze child, the urns and the missing kiosk).
+
+- A second critic, on the larger garden, counted the marble as accurate, up from a fail, and still gave the view a 3 for the child, the missing kiosk and the urns.
 
 ## Did not work
 - Flat pale veins, and soft blots between them: a critic called it cut paper and camouflage. Real veins have a dark rim and red ground showing inside.

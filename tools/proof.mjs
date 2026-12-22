@@ -24,7 +24,7 @@ import {
 } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { installMeter } from './perfPage.mjs'
-import { stills, flights, clips } from './proof/views.mjs'
+import { stills, close, flights, clips } from './proof/views.mjs'
 import { compare, median, slowest } from './proof/measure.js'
 import { patch } from './proof/patch.mjs'
 
@@ -37,7 +37,8 @@ if (!['speed', 'looks', 'scale', 'load'].includes(mode) || !option('old') || !op
 }
 const gpu = args.includes('--gpu')
 const only = option('only')?.split(',')
-const wanted = (list) => list.filter((v) => !only || only.includes(v.name))
+const wanted = (list) =>
+  only ? [...list, ...(list === stills ? close : [])].filter((v) => only.includes(v.name)) : list
 const root = realpathSync(resolve(import.meta.dirname, '..'))
 const out = join(root, '.test/proof', option('name') ?? mode)
 rmSync(out, { recursive: true, force: true })
