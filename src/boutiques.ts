@@ -3,14 +3,18 @@ import { linaNameY, linaWindow } from './lina.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import type { Finishes } from './streetMaterials'
-import type { Place } from './model'
+import { galleryAt, type Place } from './model.ts'
 import type { Put } from './street'
 import { inscription, delzaMark } from './lettering.ts'
 import { drapery, delzaFrame } from './drapery.ts'
 import { delzaRail, delzaWindow } from './delza.ts'
 import { both } from './kit.ts'
 
-export const acropoleZ = -24.125
+// Plan V puts L'Acropole at 23, the first bay south of the central passage
+// and opposite Becker. Maciet 309-20-39 shows it beside Alexandre.
+export const twinShift = 0.15
+const { piers: southPiers } = galleryAt(1, 1)
+export const acropoleZ = (3 * southPiers[0] + southPiers[1]) / 4 + twinShift
 
 function bentWire(p: T.Vector3[], radius: number) {
   const n = p.length === 2 ? 1 : (p.length > 5 ? 3 : 2) * (p.length - 1)
@@ -242,15 +246,26 @@ export function workshop(put: Put, m: Finishes) {
   // Local coordinates of a row. The east shops open to the west, so
   // the deeper L’Acropole display requires a recess on the negative X
   // side. Retain the full backing on both adjoining stretches.
-  function core(p: Place, wall: number, passages: [number, number][] = []) {
+  function core(p: Place, wall: number, passages: [number, number][] = [], step = -Infinity) {
     const half = p.d / 2 - 2.26
     const z = acropoleZ - p.z
+    // North of the step the roof drops by 1.07 m.
     function fill(a: number, b: number, bottom = -0.292) {
-      const top = 5.76
       if (b <= a) throw new Error('Overlapping gallery cuts')
+      if (b - a < 0.02) return
+      if (a < step && b > step) {
+        fill(a, step, bottom)
+        return fill(step, b, bottom)
+      }
+      const top = b <= step ? 4.69 : 5.76
       put(cube, stucco, wall, 0, (top + bottom) / 2, (a + b) / 2, 1.86, top - bottom, b - a)
     }
+    const pocket = p.x > 0 && Math.abs(z) < half ? 1.91 : 0
     let start = -half
+    if (pocket) {
+      fill(start, z - pocket)
+      start = z + pocket
+    }
     // Through rooms have a window at each end. Carry the backing
     // over their ceilings and keep the adjoining rooms solid.
     for (const [axis, radius] of passages) {
@@ -259,13 +274,11 @@ export function workshop(put: Put, m: Finishes) {
       fill(centre - radius, centre + radius, 3.9)
       start = centre + radius
     }
-    if (p.x < 0 || Math.abs(z) > half) return fill(start, half)
-    const radius = 1.91
-    fill(start, z - radius)
-    fill(z + radius, half)
+    fill(start, half)
+    if (!pocket) return
     // A 3.04 m pocket leaves 64 cm before the opposite display.
-    put(cube, stucco, wall, 0.61, 2.734, z, 0.64, 6.052, 2 * radius)
-    put(cube, stucco, wall, -0.32, 4.88, z, 1.22, 1.76, 2 * radius)
+    put(cube, stucco, wall, 0.61, 2.734, z, 0.64, 6.052, 2 * pocket)
+    put(cube, stucco, wall, -0.32, 4.88, z, 1.22, 1.76, 2 * pocket)
   }
   function room(w: number, h: number, velvet: number, lining = 0x563b28, floorFront = 0.04) {
     put(cube, stone, 0x1d1615, 0, h / 2, -1.75, w, h, 0.09)

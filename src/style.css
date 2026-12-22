@@ -514,16 +514,6 @@ dt {
   max-height: 63dvh;
   margin: auto;
 }
-#lightbox .shop-detail {
-  position: relative;
-  margin: auto;
-  overflow: hidden;
-}
-#lightbox .shop-detail img {
-  position: absolute;
-  max-width: none;
-  max-height: none;
-}
 #lightbox section {
   padding: 20px 28px;
   max-width: 870px;

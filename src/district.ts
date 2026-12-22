@@ -12,6 +12,7 @@ import { britishLantern } from './britishLantern.ts'
 import * as T from 'three'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
+import { coursLaReine } from './cours/index.ts'
 import { flush } from './kit'
 import { probe } from './renderer/profiling'
 import { facadeFinish } from './renderer/facade.ts'
@@ -50,6 +51,8 @@ export function district(
   britishSide(scene)
   britishCrown(scene)
   probe?.mark?.('Britain')
+  coursLaReine(scene, finishes)
+  probe?.mark?.('Cours-la-Reine')
   pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.court)
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')

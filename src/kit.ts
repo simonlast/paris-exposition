@@ -1,6 +1,8 @@
 import { staticBatches } from './renderer/staticBatches.ts'
+import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { rad } from './model.ts'
+import { quayStone } from './backdrop/quayStone.ts'
 import { classify, tag, type Finish } from './finishes.ts'
 
 export const cream = 0xf3e6cd,
@@ -34,17 +36,23 @@ base.userData.finishes = metal.userData.finishes = true
 // Distant, backed glazing. Reflections from the sky and district environment
 // are enough here. No second camera, transparency pass or depth sorting.
 const glazing = new T.MeshStandardMaterial({ roughness: 0.18 })
-const bins = new Map<
-  string,
-  {
-    shape: T.BufferGeometry
-    ground: boolean
-    finish: T.Material
-    matrix: T.Matrix4[]
-    colors: T.Color[]
-    finishes: Finish[]
-  }
->()
+const quay = quayStone()
+// Templates with their own vertex paint. A name beginning 'glazed' puts the
+// painted curtain or room behind a polished surface.
+const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
+paint.userData.bankShadow = true
+const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+// The sun's stand-in layer, shared with the bridge lamps.
+const lampShadow = 11
+type Bin = {
+  shape: T.BufferGeometry
+  ground: boolean
+  finish: T.Material
+  matrix: T.Matrix4[]
+  colors: T.Color[]
+  finishes: Finish[]
+}
+const bins = new Map<string, Bin>()
 let root = new T.Matrix4()
 let chosen: Finish | undefined
 // Where a constructor currently stands, for parts drawn outside the batches.
@@ -105,7 +113,7 @@ function place(
     bins.set(id, {
       shape: paints.get(key)!,
       ground: key === 'ground',
-      finish: key === 'pane' ? glazing : shiny ? metal : base,
+      finish: key === 'pane' ? glazing : key === 'quay' ? quay : shiny ? metal : base,
       matrix: [],
       colors: [],
       finishes: [],
@@ -162,6 +170,19 @@ export function backedPane(
   color: number,
 ) {
   place('pane', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, color)
+}
+// Coursed embankment walls. See backdrop/quayStone.ts.
+export function quayBox(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  c: number,
+  ry = 0,
+) {
+  place('quay', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
@@ -241,16 +262,37 @@ export const closeCity = 8,
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export function flush(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
+  // Painted forms are pooled over the whole ground and drawn by distance.
+  // Forms with a chart or a name of their own are finished in district.ts.
+  const pools = new Map<T.BufferGeometry, Bin>()
+  for (const [id, bin] of bins) {
+    const g = bin.shape
+    if (bin.finish !== base || !g.hasAttribute('color') || g.hasAttribute('uv') || !g.index) continue
+    const pool = pools.get(g)
+    if (pool) {
+      pool.matrix.push(...bin.matrix)
+      pool.colors.push(...bin.colors)
+    } else pools.set(g, bin)
+    bins.delete(id)
+  }
+  if (pools.size) {
+    const tiers = new Tiers(closeCity)
+    for (const { shape, matrix, colors } of pools.values()) {
+      const material = shape.name.startsWith('glazed') ? paintedGlass : paint
+      tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
+    }
+    scene.add(tiers)
+  }
   for (const bin of bins.values()) {
     const mesh = new T.InstancedMesh(bin.shape, bin.ground ? ground : bin.finish, bin.matrix.length)
     // A local diffuse field needs its own program even when the finish is shared.
     if (bin.shape.hasAttribute('skyDiffuse')) mesh.material = bin.finish.clone()
-    if (bin.finish === glazing) mesh.userData.customFinish = true
+    if (bin.finish === glazing || bin.finish === quay) mesh.userData.customFinish = true
     bin.matrix.forEach((m, i) => {
       mesh.setMatrixAt(i, m)
       const color = bin.colors[i]
       mesh.setColorAt(i, color)
-      if (bin.finish !== glazing && !bin.ground)
+      if (bin.finish !== glazing && bin.finish !== quay && !bin.ground)
         mesh.instanceColor!.setX(i, tag(color.r, bin.finishes[i], bin.shape instanceof T.BoxGeometry))
     })
     bounds(mesh)

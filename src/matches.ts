@@ -21,6 +21,10 @@ export type Match = View & {
   ev?: number
   // Centre the sun map on the subject when it lies beyond the foreground.
   shadowTarget?: [x: number, z: number]
+  // A photograph cropped from a printed sheet. The value names its holder.
+  plate?: string
+  // Only the reduced preview is held here, with no full scan.
+  preview?: boolean
 }
 export const matches: Match[] = [
   {
@@ -29,21 +33,21 @@ export const matches: Match[] = [
     ev: 0.42,
     name: 'L’Acropole',
     x: 1.339,
-    z: -24.007,
+    z: 10.468,
     y: 1.72,
     yaw: 89.026,
     pitch: 0.116,
     aspect: 1520 / 2048,
     fov: 53.801,
     shift: 0.1,
-    eye: 1.657,
+    eye: 1.660894,
   },
   {
     stop: 0,
     id: 'A45530',
     name: 'Delza',
     x: 18.58577694,
-    z: 8.55266177,
+    z: 7.43266177,
     y: 1.72,
     yaw: -21.48683042,
     pitch: 0.77162308,
@@ -51,7 +55,7 @@ export const matches: Match[] = [
     aspect: 2560 / 1900,
     fov: 37.43524855,
     shift: 0.25819103,
-    eye: 1.47723006,
+    eye: 1.45398144,
   },
   {
     stop: 1,
@@ -192,6 +196,8 @@ export const comparisonViews: Match[] = [
     ),
   ...survey,
 ]
+export const photoPath = (m: Match, full = false) =>
+  './photos/' + (m.plate ? 'plates/' : full && !m.preview ? 'full/' : '') + m.id + '.jpg'
 export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id === id)
 
 // Free-flight clearance can differ from the original lens height at

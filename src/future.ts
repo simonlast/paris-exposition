@@ -16,7 +16,6 @@ export type Target = {
   locator: string
   question: string
   related: string
-  detail?: [x: number, y: number, width: number, height: number, sourceWidth: number]
   preview?: string
   full?: string
   size?: string
@@ -239,7 +238,6 @@ export const future: Target[] = [
     preview: './photos/753.jpg',
     full: './photos/full/753.jpg',
     size: '8461 × 6108',
-    detail: [3860, 1820, 1080, 510, 8461],
     license: 'Public domain',
     licenseUrl: 'https://gallica.bnf.fr/ark:/12148/btv1b53145516f',
   },
@@ -257,7 +255,6 @@ export const future: Target[] = [
     preview: './photos/A73232XS.jpg',
     full: './photos/full/A73232XS.jpg',
     size: '2560 × 1899',
-    detail: [355, 1190, 355, 210, 2560],
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },

@@ -1,8 +1,7 @@
-import { shopPhotos } from './shopPhotos'
-import { showSheet } from './references'
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
-import { comparisonViews, departureHeight, type Match } from './matches'
-import { groundHeight, honourGate, places, pylons, rad, redfernSite } from './model'
+import { coursWalls, fittedCours } from './cours/plan'
+import { comparisonViews, departureHeight, photoPath, type Match } from './matches'
+import { groundHeight, honourGate, places, pylons, rad, landingAt } from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
@@ -18,11 +17,16 @@ function buildings() {
     }
   }
   const walls = pylons.map(({ x, z, w, d, h, rot }) => wall(x, z, w, d, h, rot))
-  // Plot 40 projects beyond the ordinary row. Without its two wings,
-  // the gangway marker shines through the western display case.
-  const { x, z, half, sideEnd } = redfernSite
-  walls.push(wall(x, (z + sideEnd) / 2, half * 2, z - sideEnd, 5.95, 0))
-  for (const { kind, x, z, w, d, h, rot } of places) {
+  // Plots 39 and 40 project beyond the ordinary rows. Without the two
+  // wings, the gangway marker shines through the western display case.
+  for (const side of [-1, 1]) {
+    const { x, z, half, sideEnd } = landingAt(side)
+    walls.push(wall(x, (z + sideEnd) / 2, half * 2, z - sideEnd, 5.95, 0))
+  }
+  for (const { x, z, w, d, h, rot } of coursWalls) walls.push(wall(x, z, w, d, h, rot))
+  for (const place of places) {
+    if (fittedCours(place)) continue
+    const { kind, x, z, w, d, h, rot } = place
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue
@@ -59,47 +63,36 @@ function buildings() {
   }
 }
 
-function marker(
-  id: string,
-  name: string,
-  point: Vector3,
-  action: string,
-  previewUrl: string | undefined,
-  open: () => void,
-  normal?: { nx: number; nz: number },
-) {
+function marker(id: string, name: string, point: Vector3, previewUrl: string, open: () => void) {
   const button = document.createElement('button')
   button.className = 'photo-orb'
   button.dataset.photo = id
   button.hidden = true
-  button.setAttribute('aria-label', `${action} · ${name} · ${id}`)
+  button.setAttribute('aria-label', `Compare photograph · ${name} · ${id}`)
   const preview = document.createElement('span')
   preview.className = 'orb-preview'
   preview.setAttribute('aria-hidden', 'true')
-  if (previewUrl) {
-    const image = new Image()
-    image.alt = ''
-    image.decoding = 'async'
-    preview.append(image)
-    const load = () => {
-      if (!image.src) image.src = previewUrl
-    }
-    button.onpointerenter = (e) => {
-      if (e.pointerType !== 'touch') load()
-    }
-    button.onfocus = load
+  const image = new Image()
+  image.alt = ''
+  image.decoding = 'async'
+  preview.append(image)
+  const load = () => {
+    if (!image.src) image.src = previewUrl
   }
+  button.onpointerenter = (e) => {
+    if (e.pointerType !== 'touch') load()
+  }
+  button.onfocus = load
   const title = document.createElement('strong')
   title.textContent = name
   const label = document.createElement('small')
-  label.textContent = '1925 · ' + action
+  label.textContent = '1925 · Compare photograph'
   preview.append(title, label)
   button.append(preview)
   button.onclick = open
   return {
     button,
     point,
-    normal,
     checked: new Vector3(Infinity, 0, 0),
     blocked: false,
     distance: 0,
@@ -118,33 +111,10 @@ export function photoOrbs(open: (m: Match) => void) {
       m.id,
       m.name,
       new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
-      'Compare photograph',
-      './photos/' + m.id + '.jpg',
+      photoPath(m),
       () => open(m),
     ),
   )
-  for (const { target: t, x, z, normal } of shopPhotos) {
-    const action = t.full
-      ? 'View photograph'
-      : t.source.includes('#page=')
-        ? 'Photograph · PDF ↗'
-        : 'Museum photograph ↗'
-    const visit = () => {
-      if (t.full) showSheet(t)
-      else window.open(t.source, '_blank', 'noopener,noreferrer')
-    }
-    orbs.push(
-      marker(
-        t.id,
-        t.title,
-        new Vector3(x, groundHeight(x, z) + 1.62, z),
-        action,
-        t.preview,
-        visit,
-        normal,
-      ),
-    )
-  }
   layer.append(...orbs.map((o) => o.button))
   document.querySelector('#explore')!.prepend(layer)
   const blocked = buildings()
@@ -176,15 +146,7 @@ export function photoOrbs(open: (m: Match) => void) {
     visible.length = 0
     for (const orb of orbs) {
       const { button, point, distance } = orb
-      const n = orb.normal
-      const radius = n ? 12 : reach
-      // Local sources disappear at grazing angles and through the back
-      // of their shop. Keep the longer reach for measured cameras.
-      if (
-        distance < 0.7 ||
-        distance > radius ||
-        (n && (eye.x - point.x) * n.nx + (eye.z - point.z) * n.nz < 0.24 * distance)
-      ) {
+      if (distance < 0.7 || distance > reach) {
         if (!button.hidden) button.hidden = true
         continue
       }
@@ -219,7 +181,7 @@ export function photoOrbs(open: (m: Match) => void) {
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
       button.style.setProperty(
         '--light',
-        String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / radius)),
+        String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / reach)),
       )
       button.style.setProperty('--offset', Math.max(112 - px, Math.min(0, width - px - 112)) + 'px')
       button.classList.toggle('below', y < Math.min(top + 190, height / 2))
