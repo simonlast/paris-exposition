@@ -32,7 +32,7 @@ function slab(x0, x1, y0, y1, z0, z1, region = 'wood', finish = 'wood', tint = 1
 }
 
 // A flat bar hammered across, from a to b in the plane of the front.
-function ribbed(a, b, { width = 0.032, z = 0, thick = 0.009, tint = 0.44 } = {}) {
+function ribbed(a, b, { width = 0.032, z = 0, thick = 0.009, tint = 0.6 } = {}) {
   const [ax, ay] = a,
     [bx, by] = b
   const l = Math.hypot(bx - ax, by - ay),
@@ -78,9 +78,9 @@ function ribbed(a, b, { width = 0.032, z = 0, thick = 0.009, tint = 0.44 } = {})
     [0.497, 0.668],
     [1.418, 1.57],
   ]
-  for (const [a, b] of blocks) slab(a, b, 0.05, plinth, -0.08, 0.004, 'beaten', 'goods', 0.3, 0.004)
+  for (const [a, b] of blocks) slab(a, b, 0.05, plinth, -0.08, 0.004, 'beaten', 'wood', 0.8, 0.004)
   for (let i = 0; i < 3; i++)
-    slab(blocks[i][1], blocks[i + 1][0], 0.05, plinth - 0.004, -0.08, -0.006, 'wood', 'wood', 0.56)
+    slab(blocks[i][1], blocks[i + 1][0], 0.05, plinth - 0.004, -0.08, -0.006, 'wood', 'wood', 0.3)
   // Outer case with its mitred front, then the sashes.
   for (const s of [-1, 1]) {
     slab(
@@ -145,7 +145,7 @@ function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } 
   petals = Math.round(petals * own(0.08))
   const f = pose(x, y, z, 0.07 * (2 * random() - 1), 0.07 * (2 * random() - 1))
   const rim = own(0.07)
-  const collar = part('gloss', 'iron', { frame: f, tint: 0.7 * own(0.14) })
+  const collar = part('goods', 'iron', { frame: f, tint: 0.85 * own(0.14) })
   const n = petals * 2
   const wavy = petals < 20
   const ring = (radius, h, wave = 0, notch = 0) =>
@@ -183,13 +183,13 @@ function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } 
     [
       [0.0, 0.0035],
       [0.57 * rim, 0.0035],
-      [0.6 * rim, 0.0095],
-      [0.63 * rim, 0.0112],
-      [0.665 * rim, 0.0112],
+      [0.6 * rim, 0.007],
+      [0.63 * rim, 0.0085],
+      [0.665 * rim, 0.0085],
       [0.7 * rim, 0.006],
     ],
-    'silver',
-    0.62 * own(0.2),
+    'iron',
+    0.7,
   )
   // The floor of the outer cup lies in shade.
   cup(0, [[0, 0.0045], [0.575, 0.0045]], 'dark', 1.1) // prettier-ignore
@@ -198,8 +198,8 @@ function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } 
     [
       [0, 0.007],
       [0.36, 0.007],
-      [0.41, 0.0135],
-      [0.455, 0.0142],
+      [0.41, 0.0095],
+      [0.455, 0.0105],
       [0.475, 0.0085],
       [0.47, 0.004],
     ],
@@ -207,6 +207,23 @@ function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } 
     1.05,
   )
   cup(0.17, [[0, 0.008], [0.345, 0.008]], 'dark', 1.3) // prettier-ignore
+  // Turned up on the side away from the bead, where they catch the light.
+  for (const [d, q, thick, h] of [
+    [0, 0.64 * rim, 0.0034, 0.0102],
+    [0.11, 0.43, 0.0062, 0.0125],
+  ]) {
+    const [cx, cy, from] = [c * d * r, s * d * r, Math.atan2(-s, -c) + 0.3 * (random() - 0.5)]
+    const span = 2.0 + 0.5 * random()
+    tube(
+      Array.from({ length: 25 }, (_, i) => {
+        const t = from + span * (i / 12 - 1)
+        return V(cx + q * r * Math.cos(t), cy + q * r * Math.sin(t), h)
+      }),
+      (t) => (0.0006 + thick * Math.sin(Math.PI * t) ** 0.8) * Math.min(1, r / 0.05),
+      'silver',
+      { frame: f, finish: 'glaze', sides: 6, tint: 0.62 * own(0.15) },
+    )
+  }
   bead(x + c * 0.36 * r, y + s * 0.36 * r, r * 0.29 * own(0.12), z + 0.009, star)
 }
 // Cast beads with flat facets, or a small six-rayed star on top.
@@ -303,6 +320,47 @@ for (const [x0, x1, a, b, words] of [
       rosette(X(0.069), Y(0.065), 0.0575, aim)
       rosette(X(0.142), Y(0.046), 0.039, aim, { petals: 13, z: 0.002 })
       leaf(X(0.213), Y(0.035), sx, -sy)
+      // Small cut petals fill what the flowers leave open, and short rays
+      // stand out behind the large one.
+      const curl = (u, v, turn, long, wide) => {
+        const t = turn + 0.3 * (random() - 0.5)
+        tube(
+          Array.from({ length: 9 }, (_, i) => {
+            const q = i / 8
+            const b = t + 0.9 * (q - 0.5)
+            return V(
+              X(u + long * (q - 0.5) * Math.cos(b)),
+              Y(v + long * (q - 0.5) * Math.sin(b)),
+              0.0065 + 0.004 * Math.sin(Math.PI * q),
+            )
+          }),
+          (q) => 0.0008 + wide * Math.sin(Math.PI * Math.min(1, q * 1.1)) ** 0.7,
+          'silver',
+          { finish: 'goods', sides: 6, tint: 0.3 + 0.16 * random() },
+        )
+      }
+      for (const [u, v, turn, long, wide] of [
+        [0.037, 0.011, -0.15, 0.03, 0.0048],
+        [0.108, 0.026, 1.25, 0.034, 0.0052],
+        [0.112, 0.071, 1.7, 0.032, 0.0044],
+        [0.15, 0.009, -0.2, 0.034, 0.0034],
+        [0.181, 0.022, 0.9, 0.026, 0.0034],
+        [0.183, 0.063, 2.2, 0.026, 0.0032],
+        [0.092, 0.113, 2.6, 0.036, 0.0036],
+        [0.056, 0.128, 0.4, 0.024, 0.003],
+        [0.263, 0.03, 1.4, 0.03, 0.0036],
+        [0.245, 0.055, 2.7, 0.03, 0.003],
+      ])
+        curl(u, v, turn, long, wide)
+      for (let i = 0; i < 6; i++) {
+        const t = 2.75 + i * 0.17
+        const at = (q) => V(X(0.069 + q * Math.cos(t)), Y(0.065 + q * Math.sin(t)), 0.0025)
+        tube([at(0.054), at(0.0655 + 0.004 * random())], (q) => 0.0019 - 0.001 * q, 'silver', {
+          finish: 'goods',
+          sides: 5,
+          tint: 0.42,
+        })
+      }
       for (const [u, v, r] of [
         [0.014, 0.012, 0.0135],
         [0.109, 0.008, 0.0095],
@@ -575,15 +633,15 @@ for (const [x0, x1, inner] of [
     }
   }
   const mat = on(base, -0.03, 0.021, 0.1, Math.PI / 2)
-  box(mat, 1.17, 0.76, 0.038, 'mat', 'mat', 0.009, 'wood', 0.8, [1.2, 0.8])
+  box(mat, 1.17, 0.76, 0.038, 'mat', 'mat', 0.009, 'wood', 0.46, [1.2, 0.8])
   // Bound with a darker braid all round.
   for (const [x, y, w, h] of [
     [-0.565, 0, 0.04, 0.76],
     [0.565, 0, 0.04, 0.76],
   ])
-    box(on(mat, x, y, 0.0015), w, h, 0.038, 'mat', 'mat', 0.006, 'wood', 0.5, [0.1, 0.8])
+    box(on(mat, x, y, 0.0015), w, h, 0.038, 'mat', 'mat', 0.006, 'wood', 0.3, [0.1, 0.8])
   for (const y of [0, 0.72])
-    box(on(mat, 0, y, 0.0015), 1.09, 0.04, 0.038, 'mat', 'mat', 0.006, 'wood', 0.5, [1.1, 0.1])
+    box(on(mat, 0, y, 0.0015), 1.09, 0.04, 0.038, 'mat', 'mat', 0.006, 'wood', 0.3, [1.1, 0.1])
 }
 
 since('The room: board')
@@ -672,10 +730,15 @@ for (const s of [-1, 1]) {
   if (s > 0)
     for (let j = 0; j <= ny; j++)
       p.splice(j * (nx + 1), nx + 1, ...p.slice(j * (nx + 1), (j + 1) * (nx + 1)).reverse())
-  emit({ p, nx, ny, w: nx + 1, id: (i, j) => j * (nx + 1) + i }, 'spots', (u, v) => [u * 1.6, v * 3.6], {
-    tint: 1.12,
-    fill: 0.3,
-  })
+  emit(
+    { p, nx, ny, w: nx + 1, id: (i, j) => j * (nx + 1) + i },
+    s > 0 ? 'spots' : 'sparse',
+    (u, v) => [u * 1.6, v * 3.6],
+    {
+      tint: 1.12,
+      fill: 0.3,
+    },
+  )
   tube(
     Array.from({ length: 13 }, (_, i) => {
       const t = i / 12
@@ -828,7 +891,7 @@ since('Panther cotton')
       },
     ],
   })
-  emit(sim, 'panther', (u, v) => [u * 1.6, v * 1.3], { tint: 1.1, fill: 0.15 })
+  emit(sim, 'banded', (u, v) => [u * 1.6, v * 1.3], { tint: 1.1, fill: 0.15 })
   lathe(pose(c.x, floor, c.z), [[0.12, 0], [0.12, 0.02], [0.03, 0.05], [0.03, 0.36], [0.16, 0.4]], 'wood', 20, 'gloss') // prettier-ignore
 }
 
@@ -890,6 +953,26 @@ since('Bolster in the')
     (u, v) => [u * 1.55, v * 1.35],
     { tint: 1.2, fill: 0.2 },
   )
+  // The lining is turned out over the left end, as the plate shows.
+  {
+    const o = part('cloth', 'ivory', { tint: 1.1, fill: 0.3 })
+    grid(
+      o,
+      m,
+      6,
+      (u, v) => {
+        const j = Math.round(u * m)
+        const t = v * 0.115
+        const q = p[j * (n + 1)].clone().lerp(p[j * (n + 1) + Math.ceil(t * n)], v)
+        const mid = a.clone().lerp(b, t)
+        const k =
+          1 + 0.07 * Math.sin(Math.PI * Math.min(1, v * 1.15)) + 0.022 * Math.sin(9 * u * tau) * v
+        return [q.x, mid.y + (q.y - mid.y) * k, mid.z + (q.z - mid.z) * k]
+      },
+      (u, v) => [u * 2, v],
+    )
+    o.done()
+  }
   for (const [i, s] of [
     [0, -1],
     [n, 1],
@@ -1097,7 +1180,7 @@ box(pose(0.775, floor + 0.06, -0.44, -0.42, 0.12, -0.17), 0.2, 0.19, 0.012, 'dar
       },
     ],
   })
-  emit(sim, 'panther', (u, v) => [u * 1.4, v * 0.9], { tint: 1.12, fill: 0.2 })
+  emit(sim, 'banded', (u, v) => [u * 1.4, v * 0.9], { tint: 1.12, fill: 0.2 })
 }
 
 since('The lady in the')
@@ -1166,8 +1249,8 @@ since('The lady in the')
     const a = Math.abs(Math.atan2(p.x, p.z)),
       l = Math.hypot(p.x, p.z)
     const under = Math.max(0, Math.min(1, (a - 0.6) / 0.14)) * Math.min(1, Math.max(0, (1.34 - p.y) * 9))
-    p.x *= 1 - (0.013 * under) / l
-    p.z *= 1 - (0.013 * under) / l
+    p.x *= 1 - (0.021 * under) / l
+    p.z *= 1 - (0.021 * under) / l
   })
   gown.p.forEach((p) => p.applyMatrix4(g))
   // Printed in one piece: one repeat of the lattice for every tenth of the hem.

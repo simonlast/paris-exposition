@@ -177,21 +177,6 @@ place('spots', pebbles(620, 300, 620, (240, 232, 210), (120, 104, 84), 11), 522,
 place('honey', pebbles(420, 200, 300, (232, 218, 186), (62, 46, 38), 12, fill=0.8), 826, 0)
 
 
-# Panther spots drawn large, dark on cream, for the cloth over the stool.
-def panther(h, w):
-    near, edge, which, size = cells(h, w, 130, 21)
-    r = np.sqrt(h * w / 130 / np.pi)
-    wob = 0.24 * r * noise(h, w, 4)
-    body = np.clip((r * 0.86 + wob - near) / 1.2 + 0.5, 0, 1) * np.clip((edge - 2.6) / 1.4, 0, 1)
-    heart = np.clip((r * 0.42 + 0.6 * wob - near) / 1.2 + 0.5, 0, 1) * (np.random.default_rng(21).random(130)[which] > 0.3)
-    im = rgb(236, 222, 188) * (1 - body[..., None]) + rgb(52, 34, 28) * body[..., None]
-    im = im * (1 - heart[..., None]) + rgb(196, 142, 78) * heart[..., None]
-    return im * crackle(h, w, 90, 5) * silk(h, w)
-
-
-place('panther', panther(420, 300), 1030, 0)
-
-
 def flower(m, k, x, y, r, n, turn, inner=0.38):
     """An open flower with n round petals."""
     p = []
@@ -203,6 +188,45 @@ def flower(m, k, x, y, r, n, turn, inner=0.38):
     if inner:
         cv2.circle(m, (round(x * k), round(y * k)), round(r * inner * k), 0, -1, cv2.LINE_AA)
         cv2.circle(m, (round(x * k), round(y * k)), round(r * inner * 0.45 * k), 255, -1, cv2.LINE_AA)
+
+
+# The cloth over the stool, read off the plate: broad ivory bands strewn with
+# dark open flowers and sprigs, round dark fields. The bands are torn at the
+# edge, as wax breaks.
+def banded(h, w):
+    own = np.random.default_rng(37)
+    x, y = np.arange(w)[None], np.arange(h)[:, None]
+    off = lambda q, step: np.abs((q + step / 2) % step - step / 2)
+    ragged = 2.6 * noise(h, w, 2.2) + 4 * noise(h, w, 9)
+    band = np.maximum(20 - off(x, w / 2), 24 - off(y, h / 3)) + ragged
+    im = over(rgb(46, 33, 32) * np.ones((h, w, 1), np.float32), np.clip(band + 0.5, 0, 1) * 255, ivory)
+    # A narrow broken line runs inside every field.
+    line = np.clip(1.6 - np.abs(band + 9) + 0.4 * noise(h, w, 3), 0, 1)
+    im = over(im, line * 230, (176, 116, 62))
+    spots = []
+    for _ in range(6000):
+        p = own.random(2) * (w, h)
+        r = 5.5 + 5 * own.random() ** 1.6
+        if band[int(p[1]), int(p[0])] > r * 0.55 and all((a - p[0]) ** 2 + (b - p[1]) ** 2 > (r + c + 2) ** 2 for a, b, c in spots):
+            spots.append((*p, r))
+    im = over(im, drawn(h, w, lambda m, k: [flower(m, k, a, b, r, 5 + i % 3, 2 * i, 0.46) for i, (a, b, r) in enumerate(spots)]), (58, 40, 38))
+    im = over(im, drawn(h, w, lambda m, k: [cv2.circle(m, (round(a * k), round(b * k)), round(r * 0.2 * k), 255, -1, cv2.LINE_AA) for a, b, r in spots[::2]]), (150, 66, 44))
+
+    def sprigs(m, k):
+        for _ in range(170):
+            p = own.random(2) * (w, h)
+            if not -30 < band[int(p[1]), int(p[0])] < 4:
+                continue
+            a = own.random() * 6.28
+            for b in (a - 0.7, a, a + 0.7):
+                e = p + 5 * np.array([np.cos(b), np.sin(b)])
+                cv2.ellipse(m, (round(e[0] * k), round(e[1] * k)), (round(4.2 * k), round(1.5 * k)), np.degrees(b), 0, 360, 255, -1, cv2.LINE_AA)
+
+    im = over(im, drawn(h, w, sprigs), ivory)
+    return im * crackle(h, w, 120, 5) * silk(h, w)
+
+
+place('banded', banded(420, 300), 1030, 0)
 
 
 # A dense figured length: sprays in black and rust on ivory.
@@ -274,7 +298,8 @@ def border(h, w):
 place('border', border(620, 180), 1862, 0)
 
 
-# The bolster: hexagons one within the other, white on black, 13 cm across.
+# The bolster: hexagons one within the other, white on black, 13 cm across, the outer
+# line heaviest.
 def hexagons(h, w):
     k = 2
     im = np.broadcast_to(rgb(34, 27, 27), (h, w, 3)).copy()
@@ -284,12 +309,12 @@ def hexagons(h, w):
     for i in range(-1, int(w / s) + 2):
         for j in range(-1, 4):
             c = np.float32([i * s * 0.98, (j + 0.5 * (i % 2)) * s])
-            for r, t, m in ((0.46, 5, ring), (0.31, 4, gold), (0.18, 5, ring)):
+            for r, t, m in ((0.45, 8, ring), (0.33, 3, gold), (0.22, 5, ring)):
                 p = [c + r * s * np.float32([np.cos(a), np.sin(a)]) + rng.normal(0, 0.5, 2) for a in np.arange(6) * np.pi / 3]
                 cv2.polylines(m, [np.int32(np.float32(p) * k)], True, 255, t * k, cv2.LINE_AA)
             cv2.circle(ring, tuple(np.int32(c * k)), round(0.05 * s * k), 255, -1, cv2.LINE_AA)
     down = lambda m: cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)
-    im = over(im, down(gold), (184, 120, 58))
+    im = over(im, down(gold), (140, 86, 46))
     im = over(im, down(ring), ivory)
     return im * crackle(h, w, 120, 10, 0.3) * silk(h, w)
 
@@ -365,7 +390,7 @@ def ribs(h, w):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     lean = xx + 1.4 * noise(h, w, 9)
     im = cv2.remap(np.repeat(line[None], h, 0), np.clip(lean, 0, w - 1), yy, cv2.INTER_LINEAR)
-    return rgb(134, 128, 118) * (im * (1 + 0.05 * noise(h, w, 1.1) + 0.05 * noise(h, w, 24)))[..., None]
+    return rgb(88, 82, 74) * (im * (1 + 0.05 * noise(h, w, 1.1) + 0.05 * noise(h, w, 24)))[..., None]
 
 
 place('ribs', ribs(32, 1000), 0, 1064)
@@ -379,7 +404,7 @@ def plain(name, colour, grain, spread, x, y, w=120, h=120, long=None):
 near, edge, which, size = cells(290, 176, 340, 31)
 r = np.sqrt(290 * 176 / 340 / np.pi)
 yy, xx = np.gradient(blur(np.minimum(near / r, 1.1) ** 2, 1.0))
-place('beaten', rgb(112, 104, 94) * np.clip(1 + 4.2 * yy + 2.6 * xx + 0.05 * noise(290, 176, 1), 0.45, 1.6)[..., None], 0, 1100)
+place('beaten', rgb(58, 52, 46) * np.clip(1 + 4.2 * yy + 2.6 * xx + 0.05 * noise(290, 176, 1), 0.45, 1.6)[..., None], 0, 1100)
 
 # Walnut, straight in the grain.
 grain = 0.10 * noise(400, 260, 1.0, 60) + 0.10 * noise(400, 260, 5, 120) + 0.05 * noise(400, 260, 0.6, 6)
@@ -397,7 +422,7 @@ worn = np.clip(noise(500, 300, 0.8, 26) - 1.7, 0, 1.5)
 place('deck', rgb(198, 187, 166) * (1 + 0.7 * grain - 0.2 * worn)[..., None], 900, 1536)
 
 plain('silver', (244, 239, 224), 0.035, 3, 850, 1100)
-plain('iron', (114, 109, 101), 0.07, 2.2, 974, 1100)
+plain('iron', (80, 75, 68), 0.07, 2.2, 974, 1100)
 plain('dark', (46, 40, 37), 0.09, 2, 1098, 1100)
 plain('stone', (190, 180, 160), 0.05, 1.2, 1222, 1100)
 plain('plaster', (214, 202, 178), 0.02, 2, 1346, 1100)

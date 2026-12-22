@@ -99,9 +99,9 @@ Two photographs: the [report plate XV](https://cnum.cnam.fr/pgi/sresrech.php?4XA
 | Ribbed bars, struts, six plaques, corner flowers, beads               | Documented        | Straightened EALP 0 223, scaled to the 3.18 m opening                                             |
 | Three names and the hanging flower                                    | Documented        | Outlines traced from the same picture (`batik_iron.py`)                                           |
 | Walnut frame, hammered plinth blocks, awning case                     | Documented        | EALP 0 223. Our lintel is 17 cm lower, so the awning case is squeezed                             |
-| Lattice dress, open waistcoat with corded edges, gauze sleeves        | Documented        | Plate XV through the fitted camera. Her head is turned away and fair, the face is inferred        |
+| Lattice dress, open waistcoat with corded edges, gauze sleeves        | Documented        | Plate XV through the fitted camera. Her head is plain, turned to her raised hand, hair in a knot  |
 | Spotted side curtains, bolster with hexagons, note card, framed study | Documented        | Shape, place and motif from plate XV. The writing cannot be read                                  |
-| Cloths over the rail, panther cloth, jacket, dark beaded dress        | Partly documented | Place and outline. Small prints are inferred                                                      |
+| Cloths over the rail, banded stool cloth, jacket, beaded dress        | Partly documented | Place and outline. Small prints are inferred                                                      |
 | Deck boards and doormat                                               | Partly documented | Both photographs show the boards in front of the shop. Their reach across the passage is inferred |
 | Colours                                                               | Inferred          |                                                                                                   |
 
