@@ -95,6 +95,43 @@ layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 
+## 696
+
+**Porte d’honneur · From above** · matters 5 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 42 | 44 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Pillars of the gate, both rows: the photograph shows slender shafts with deep fluting and bright, glassy stepped tops made of separate tiers with light and dark between them. The scene has heavier shafts with blunt, solid grey stone caps and weak, streaky fluting.
+2. Middle left, beyond the gate: the photograph shows the open avenue running on past the left trees to the bridge, lined with small buildings. In the scene the left trees spread further right and hide it, and pale blocks and river wall show where the avenue should be.
+3. Foreground planting: the photograph has a broad, dark, layered conifer at bottom centre and a tall feathery one in front of the right-hand screens. The scene has a small sparse tree with a bare trunk, and a round leafy ball on a stick at right; the lawn is flat bright green.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+2. The bronze horses and a corner of the Grand Palais fill the right edge, melted into one smooth mass. The photograph has only trees, roofs and sky there.
+3. Two large, dark, layered conifers frame the forecourt. The scene has a see-through stick tree and a small round broadleaf.
+4. The gates: dark recessed or barred openings under deep, wide figure panels. The nearest gate in the scene is a blank grey slab with a black square, and the others are empty holes under small blurred reliefs.
+5. Dense dark walls of foliage on both sides make the pale pillars stand out. The scene has a few round crowns with bare ground below, and cold grey pillars on whitish paving.
+6. The Italian pavilion has a large side doorway and a long flag draped across the front. The scene hides one behind a tree and lacks the other, and striped masts stand where the photograph has a thin pole.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bridge, shops and dome | fail | fail | Smooth pale units without the deep shadows between the uprights. |
+| Italian pavilion | fail | fail | A tree covers the side doorway, and the brick is a fine printed streak. |
+| Clock tower | fail | fail | Melted bronze horses where the photograph has sky. |
+| Right row of pillars and screens | fail | fail | Both gateways are empty holes. |
+| Left pillars and frieze | fail | fail | The nearest gate is a flat grey slab with a black square. |
+| Conifer, road and lawn | fail | fail | Giant flat green polygons. |
+
+**Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+
 ## CNAM-II-10
 
 **Porte d’honneur · From inside** · matters 5 of 5
@@ -132,21 +169,6 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · 
 | Right pillars, a few steps away | fail |  | The lattice reads as bent plastic pipe with loose ends |
 
 **Next:** Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
-
-## 696
-
-**Porte d’honneur · From above** · matters 5 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 42 | 44 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Pillars of the gate, both rows: the photograph shows slender shafts with deep fluting and bright, glassy stepped tops made of separate tiers with light and dark between them. The scene has heavier shafts with blunt, solid grey stone caps and weak, streaky fluting.
-2. Middle left, beyond the gate: the photograph shows the open avenue running on past the left trees to the bridge, lined with small buildings. In the scene the left trees spread further right and hide it, and pale blocks and river wall show where the avenue should be.
-3. Foreground planting: the photograph has a broad, dark, layered conifer at bottom centre and a tall feathery one in front of the right-hand screens. The scene has a small sparse tree with a bare trunk, and a round leafy ball on a stick at right; the lawn is flat bright green.
 
 ## A45525
 
