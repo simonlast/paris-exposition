@@ -4763,6 +4763,31 @@
      "Lawn looks like scattered straw"
     ],
     "holds": "Without walking views. Won against 804dbd7b: two steps, the right pot on its wall, the sloping pool spout with shrubs, leaves over the pot rim."
+   },
+   {
+    "release": "esplanade 6f66714b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Pink flowered shrubs hide the steps and dot the far lawn; the plate keeps both open",
+     "Yellow bloom on the pergola is now a heavy garland; the plate has sparse tufts",
+     "Red blocks under the beams are too saturated",
+     "Pillars are smeared and even, steps one tone with ruler-sharp edges, basin wall blank",
+     "Pot rosettes are soft swollen lumps",
+     "Foreground daisies are too big on bare wire stems; lawn like scattered clippings",
+     "Near cypress should be slim and ragged; the white notice on the pillar is missing"
+    ],
+    "holds": "Without walking views. Against c3936dff: a tie on accuracy, narrowly better on beauty. This judge graded both 2.5."
    }
   ],
   "pictures": [
