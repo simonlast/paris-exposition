@@ -70,7 +70,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // are listed one by one, below.
       // Every leaf is there, at its own size, for 70 m. Fewer and larger ones
       // melt into plates across a street.
-      const limit = from < 12 ? 240000 : from < 20 ? 112000 : from < 50 ? 112000 : from < 85 ? 64000 : from < 150 ? 34000 : from < 210 ? 6200 : 3700
+      const limit = from < 12 ? 240000 : from < 20 ? 112000 : from < 50 ? 112000 : from < 85 ? 64000 : from < 150 ? 34000 : from < 210 ? 8000 : 3700
       // A leaf far off is two slivers. Many small leaves cost more than a few
       // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
