@@ -76,6 +76,8 @@ export const skyExposure = `
       reflectedLight.indirectDiffuse=mix(legacyDiffuse,indirect,covered*indirectScale.w);
       // A ceiling or a porch reflects the lit walls and paving around it.
       reflectedLight.indirectSpecular*=mix(vec3(mix(exposureSky,1.,.16-.12*basin)),mirrored*min(1.,tracedDetail),covered*indirectScale.w);
+      // The glass over a room. Clear sky near the sun is brighter than its mean.
+      if(roomSky>0.) reflectedLight.indirectSpecular+=1.7*roomSky*plainSky(${openSky})*RECIPROCAL_PI*indirectScale.y*EnvironmentBRDF(normal,geometryViewDir,material.specularColor,material.specularF90,material.roughness);
     #else
       reflectedLight.indirectDiffuse=legacyDiffuse;
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);

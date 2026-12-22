@@ -295,6 +295,16 @@ function exposure(id: string): {
     case 'CNAM-II-94':
     case 'A45540S':
       return { sun: paris(169, 14.2), haze: 0.6, strength: 2.4, sky: 0.95, environment: 0.85 }
+    // Bright haze from the south-west on the front and the side door.
+    case 'RP-F-2012-96-156':
+    case 'A45542S':
+      return { sun: paris(169, 14.6), haze: 0.95, strength: 0.95, sky: 2.5, environment: 2.3 }
+    case 'CNAM-II-75':
+    case 'A45634S':
+      return { sun: paris(172, 15.2), haze: 0.55, strength: 2.9, sky: 1.05, environment: 1.0 }
+    // Morning sun rakes the garden side from the south-east.
+    case 'A45645S':
+      return { sun: paris(172, 10.2), haze: 0.4, strength: 3.4, sky: 0.95, environment: 0.85 }
     // Hours read from the shadows. The report plates carry no date, so theirs
     // is a guess at late June.
     case 'A45494':
@@ -357,6 +367,18 @@ function exposure(id: string): {
     // the west walk to about the foot of the paintings.
     case 'A46172S':
       return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
+    // Inside the hall most light comes off sunlit floors and walls. A strong sky
+    // mirrored in the black oak turned it grey.
+    case 'A73293':
+    case 'A45684S':
+      return {
+        sun: paris(id < 'A4716' ? 272 : 280, 13),
+        haze: 0.7,
+        strength: 2.6,
+        sky: 0.95,
+        environment: 0.55,
+        bounce: 1.8,
+      }
     // The painted walls under a covered sky. No plate shows a cast shadow.
     case 'A47127S':
     case 'A47131S':
@@ -367,8 +389,6 @@ function exposure(id: string): {
     case 'A47172':
     case 'A47125S':
     case 'A73775XS':
-    case 'A73293':
-    case 'A45684S':
     case 'GARVEST-1925':
       return {
         sun: paris(id < 'A4716' ? 272 : 280, 13),
@@ -429,6 +449,23 @@ function exposure(id: string): {
     // The passage lies in open shade. The plate shows no cast shadow at all.
     case 'CNAM-XI-10':
       return { sun: paris(200, 11), haze: 0.93, strength: 1.2, sky: 1.75, environment: 1.5 }
+    // The Cours Albert Ier. In A45446S a lamp throws its shadow on Indochina's
+    // wall: the sun is 25 degrees high and almost due east. The other hours are
+    // read from which walls are lit; only the museum's order of numbers dates them.
+    case 'A45446S':
+      return { sun: paris(190, 7), haze: 0.45, strength: 4.4, sky: 0.86, environment: 0.7 }
+    case 'A45449':
+      return { sun: paris(190, 8.4), haze: 0.4, strength: 4.2, sky: 0.86, environment: 0.7 }
+    case 'A45444S':
+      return { sun: paris(190, 9), haze: 0.4, strength: 3.8, sky: 0.86, environment: 0.7 }
+    case 'A48004S':
+      return { sun: paris(280, 9.4), haze: 0.72, strength: 3.2, sky: 0.86, environment: 0.7 }
+    case 'A48001S':
+      return { sun: paris(280, 13.6), haze: 0.78, strength: 2.6, sky: 0.95, environment: 0.8 }
+    case 'A46139S':
+      return { sun: paris(247, 15), haze: 0.7, strength: 2.8, sky: 0.95, environment: 0.8 }
+    case 'A46203S':
+      return { sun: paris(249, 14.5), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.

@@ -1,5 +1,9 @@
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { asieFrame, asieFront, asiePavilion, asiePictures } from '../albert/asie.ts'
+import { asie } from '../albert/asiePlan.ts'
+import { colonialFrame, colonialGlass, colonialPavilion } from '../albert/colonial.ts'
+import { court, courtFrame, courtGlazes } from '../albert/court.ts'
 import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
@@ -32,6 +36,8 @@ import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
+import { espagne } from '../outer/espagne.ts'
+import { espagneGarden } from '../outer/espagneGarden.ts'
 import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { berryFarm } from '../outer/berry.ts'
@@ -173,6 +179,9 @@ export const coursForms = {
   'Porte Albert Ier': porteAlbert,
   // The Cours Albert Ier, see src/albert.
   Horticulture: horticulture,
+  Asie: asiePavilion,
+  Colonial: colonialPavilion,
+  'Flower court': court,
   Afrique: africaPavilion,
   Maghreb: maghrebPavilion,
   'Maghreb green': maghrebGreen,
@@ -192,6 +201,7 @@ export const coursForms = {
   Bretagne: () => bretonHouse(),
   Berry: () => berryFarm(),
   URSS: () => ussr(),
+  Espagne: () => espagne(),
   Transformer: () => transformer(),
   'Lower quay': () => lowerQuayWalls(),
   'Maison Carde': () => cardeHouse(),
@@ -233,6 +243,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       }
       if (name === 'Britain ridge') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
+      mesh.userData.shopGlass = finish === 'pane'
       if (mirrored) mesh.layers.enable(poolLayer)
       const reach = goodsReach[name] ?? (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
@@ -285,6 +296,13 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
   add('Horticulture', hallFrame())
   add('Afrique', africaFrame())
+  add('Asie', asieFrame())
+  within(asieFrame(), asiePictures)
+  within(asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)), asieFront)
+  add('Colonial', colonialFrame())
+  within(colonialFrame(), colonialGlass)
+  add('Flower court', courtFrame())
+  within(courtFrame(), courtGlazes)
   add('Maghreb', maghrebFrame())
   add('Maghreb green', maghrebFrame())
   within(maghrebFrame(), maghrebTiles)
@@ -327,6 +345,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames["L'Art en Alsace"](), artAlsaceGarden)
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
+  within(outerFrames.Espagne(), espagneGarden)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
