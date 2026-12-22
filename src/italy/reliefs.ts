@@ -1,0 +1,57 @@
+import * as T from 'three'
+import { uvSpan } from '../cours/form.ts'
+
+// The carved pictures of the front: two medallions of children at work and the
+// flying Victories. Taken from A47919S and A45523S, see research/sculpture.md.
+// Each panel is a reduced mesh in the axes of the front, with the normals and
+// hollows of the full height field.
+// Medallions, Victories, their axes and ribbons, lion heads. The heads were
+// gilded, and read as a pale worn gold in A47919S.
+export const paints = [0xe8e4db, 0xe8e4db, 0xe0dcd3, 0xf4e6c4, 0xe2d6b6]
+export type Relief = { geometry: T.BufferGeometry; matrix: T.Matrix4 }
+export function decodeReliefs(data: ArrayBuffer): Relief[] {
+  const view = new DataView(data)
+  let at = 4
+  const pad = () => (at += -at & 3)
+  const out = Array.from({ length: view.getUint32(0, true) }, (_, k) => {
+    const stone = new T.Color(paints[k]).toArray()
+    const count = view.getUint32(at, true),
+      faces = view.getUint32(at + 4, true)
+    const [x, y, z, unit] = [8, 12, 16, 20].map((o) => view.getFloat32(at + o, true))
+    at += 24
+    const site = new Int16Array(data.slice(at, (at += count * 6)))
+    const normal = new Int8Array(data.slice(at, (at += count * 3)))
+    const access = new Uint8Array(data.slice(at, (at += count)))
+    pad()
+    const index = new Uint16Array(data.slice(at, (at += faces * 6)))
+    pad()
+    const uv = new Float32Array(count * 2),
+      tint = new Uint8Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      uv[i * 2] = (x + site[i * 3] * unit) / uvSpan
+      uv[i * 2 + 1] = (y + site[i * 3 + 1] * unit) / uvSpan
+      // Colours are stored as square roots.
+      const open = 0.12 + (0.88 * access[i]) / 255
+      for (let j = 0; j < 3; j++) tint[i * 3 + j] = Math.round(255 * Math.sqrt(stone[j] * open))
+    }
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.BufferAttribute(site, 3))
+    g.setAttribute('normal', new T.BufferAttribute(normal, 3, true))
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2))
+    g.setAttribute('color', new T.BufferAttribute(tint, 3, true))
+    g.setIndex(new T.BufferAttribute(index, 1))
+    return { geometry: g, matrix: new T.Matrix4().makeScale(unit, unit, unit).setPosition(x, y, z) }
+  })
+  if (at !== data.byteLength) throw Error('Trailing bytes in the Italian reliefs')
+  return out
+}
+let kept: Relief[] | undefined
+export const keptReliefs = () => kept
+let load: Promise<void> | undefined
+// The walk waits for these with its other carvings, then builds in one go.
+export function loadReliefs() {
+  return (load ??= fetch(new URL('./reliefs.bin', import.meta.url)).then(async (response) => {
+    if (!response.ok) throw Error('Cannot load the Italian reliefs')
+    kept = decodeReliefs(await response.arrayBuffer())
+  }))
+}

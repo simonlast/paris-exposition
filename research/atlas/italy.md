@@ -37,6 +37,23 @@ Brick courses repeat every 4.4 to 4.7 cm in the spectrum of both plates. The hor
 
 The tubs of A45525 fit within 5 px when seated on successive steps, and two of them only on a ledge 0.75 m up. A47919S and A45523S show the same ledge, a continuation of the two upper steps along the whole front.
 
+## Carving and lettering
+
+Made by `tools/italyReliefs`, held in `src/italy/reliefs.bin`.
+
+| Piece | From the photographs | Inferred |
+| --- | --- | --- |
+| Medallions | Bodies, gaps, frame, titles IVVENTVS IN ARTE (left) and VIS IN LABORE (right). The figures are about 100 photo pixels across, so faces and hands are not resolved | Projection, about 8 cm |
+| Victories | Outline of heads, wings, arms, drapery, fasces, axes and ribbons. Both plates agree on the outline only 45 cm in front of the wall, which also moved the inscription slab | Feathers, folds, faces, depth |
+| Lion heads | Six on the front, their size and places; two of the flank heads | Mane, and the rest of the flanks |
+
+La Construction moderne (1 November 1925) gives gilded lion heads on gilded squares, ITALIA in red letters, statues by Zanelli. It calls the ground of the medallions gilded, but both June and November plates show pale stone, so it is left pale. It also swaps the two titles.
+
+The inscription reads: QVAS A MAIORIBVS / TRADITAS / DIVTVRNO AMORE / EXCOLVIT ARTES / NE BELLI QVIDEM / TEMPORE / INTERMISSAS / **NVNC PACE** FELICITER / REDVCTA / PATRIAE FINIBVS / RESTITVTIS / ITALA GENS / RENOVATIS VIRIBVS / ADGREDITVR / SELECTAQVE OPERVM / EXEMPLA / VICTORIO EMMANVELE III / FORTISSIMO REGE / FAVENTE / HOSPITIBVS AMICISQVE / LIBENTI ANIMO / OSTENDIT / ANNO MCMXXV.
+
+- NVNC PACE is a guess. The start of that line is illegible; the article's French has "la paix heureuse est enfin revenue".
+- OPERVM, and HOSPITIBVS AMICISQVE, LIBENTI and OSTENDIT, are partly legible and completed from the same translation.
+
 ## Not documented
 
 - North flank below the string course is taken from the south flank.
@@ -47,9 +64,9 @@ The tubs of A45525 fit within 5 px when seated on successive steps, and two of t
 
 ## Still to do, most visible first
 
-1. Two statues beside the inscription, the two flying Victories above it and the two roundel reliefs, from A47919S and A45523S.
-2. Lion masks along the coping, and the letters round both capitals.
-3. The Latin inscription and ITALIA over the door.
+1. Two statues beside the inscription, from A47919S. The statues thread is making them.
+2. The letters round both capitals.
+3. The full-size pattern of the roof edge: antefixes were gilded.
 4. Festoons, figures and dedications in the flank panels.
 5. The entrance hall behind an open door leaf, from A47910: vault and walls in patterned mosaic, Carrara niche and glass basin.
 6. The double-armed avenue lamp in front of the right pier, near X −16.5, Z −135.5.

@@ -1,4 +1,4 @@
-import type { XYZ } from '../cours/form.ts'
+import { letters, type Form, type XYZ } from '../cours/form.ts'
 import { column, hall, ledge, level, platform, steps } from './plan.ts'
 import { along, arc, cap, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { bead, egg, meander, stone, tones } from './parts.ts'
@@ -468,7 +468,7 @@ function canopy(f: Mason) {
   ]
   f.use('marble', tones.trim)
   // Frieze between the two imposts.
-  f.box(0, 14.8, 0.12, 3.9, 1.32, 0.3)
+  f.box(0, 14.8, panel / 2, 3.9, 1.32, panel)
   const under: Point[] = [
     [0, 16.06],
     [0.03, 16.09],
@@ -555,6 +555,38 @@ export function antefix(f: Mason, r: number) {
 }
 // The inscribed stone between two statue niches. The statues and the
 // flying figures wait for the carving method.
+// The two plates agree on the lettering and the Victories only when both lie
+// this far in front of the wall.
+export const panel = 0.45
+// [text, height of its middle, height of the letters, width]. Read from
+// A47919S and A45523S. research/atlas/italy.md says which words are inferred.
+const inscription: [string, number, number, number][] = [
+  ['QVAS A MAIORIBVS', 14.81, 0.125, 1.66],
+  ['TRADITAS', 14.57, 0.12, 0.8],
+  ['DIVTVRNO AMORE', 14.31, 0.125, 1.65],
+  ['EXCOLVIT ARTES', 14.07, 0.125, 1.68],
+  ['NE BELLI QVIDEM', 13.82, 0.125, 1.92],
+  ['TEMPORE', 13.59, 0.12, 0.84],
+  ['INTERMISSAS', 13.37, 0.12, 1.16],
+  ['NVNC PACE FELICITER', 13.16, 0.09, 1.34],
+  ['REDVCTA', 12.96, 0.11, 0.75],
+  ['PATRIAE FINIBVS', 12.76, 0.105, 1.38],
+  ['RESTITVTIS', 12.58, 0.105, 0.93],
+  ['ITALA GENS', 12.38, 0.105, 0.98],
+  ['RENOVATIS VIRIBVS', 12.17, 0.1, 1.42],
+  ['ADGREDITVR', 11.98, 0.105, 1.11],
+  ['SELECTAQVE OPERVM', 11.79, 0.095, 1.42],
+  ['EXEMPLA', 11.61, 0.1, 0.74],
+  ['VICTORIO EMMANVELE III', 11.43, 0.085, 1.49],
+  ['FORTISSIMO REGE', 11.26, 0.085, 1.22],
+  ['FAVENTE', 11.09, 0.09, 0.66],
+  ['HOSPITIBVS AMICISQVE', 10.91, 0.08, 1.4],
+  ['LIBENTI ANIMO', 10.75, 0.09, 1.05],
+  ['OSTENDIT', 10.57, 0.09, 0.68],
+  ['ANNO MCMXXV', 10.4, 0.09, 1.09],
+]
+const cut = (f: Mason, text: string, x: number, y: number, z: number, w: number, h: number) =>
+  letters(f as unknown as Form, text, x, y - h / 2, z - 0.002, w, h, h * 0.13, 0.006)
 function tablet(f: Mason) {
   const base = 10.12,
     head = 13.22
@@ -576,36 +608,46 @@ function tablet(f: Mason) {
     f.use('marble', tones.trim)
     const m = (l + r) / 2
     const lip: Point[] = [
-      [0, 13.2],
-      [0.03, 13.3],
-      [0.12, 13.36],
-      [0.12, 13.43],
-      [0, 13.45],
+      [0, 13.1],
+      [0.03, 13.18],
+      [0.1, 13.24],
+      [0.1, 13.31],
+      [0, 13.33],
     ]
     const edge: Point[] = [
       [m - 0.5, 0],
-      [m - 0.5, 0.06],
-      [m + 0.5, 0.06],
+      [m - 0.5, 0.4],
+      [m + 0.5, 0.4],
       [m + 0.5, 0],
     ]
     run(f, edge, lip)
-    for (let i = 0; i < 3; i++) f.box(m + s * 0.02 + (i - 1) * 0.1, 13.2, 0.1, 0.05, 0.07, 0.06)
-    f.box(m, 13.45, 0.05, 0.86, 0.38, 0.12, 0.012)
-    f.at(s * 1.06, 13.62, 0.1, 0, () => scroll(f, 0.17, 0.08, -s))
+    for (let i = 0; i < 3; i++) f.box(m + s * 0.02 + (i - 1) * 0.1, 13.1, 0.42, 0.05, 0.07, 0.06)
+    f.box(m, 13.33, 0.19, 0.86, 0.38, 0.38, 0.012)
+    f.at(s * 1.06, 13.5, 0.38, 0, () => scroll(f, 0.17, 0.08, -s))
   }
   // Inscription slab, broader above the figures than between them.
   f.use('marble', tones.tablet)
   const outline = [
     [-0.89, base + 0.14],
     [0.89, base + 0.14],
-    [0.89, 13.84],
-    [1.24, 13.84],
-    [1.24, 15.13],
-    [-1.24, 15.13],
-    [-1.24, 13.84],
-    [-0.89, 13.84],
+    [0.89, 13.71],
+    [1.24, 13.71],
+    [1.24, 15],
+    [-1.24, 15],
+    [-1.24, 13.71],
+    [-0.89, 13.71],
   ]
-  f.slab(outline, 0, 0.12)
+  f.slab(outline, 0, panel + 0.02)
+  f.use('marble', 0x8d867b)
+  for (const [text, y, h, w] of inscription) cut(f, text, -0.05, y, panel + 0.02, w, h)
+  // Titles of the medallions, on the flat field below the children.
+  cut(f, 'IVVENTVS', -7.23, 5.2, 0.071, 0.62, 0.075)
+  cut(f, 'IN ARTE', -7.23, 5.08, 0.071, 0.42, 0.075)
+  cut(f, 'VIS', 7.25, 5.215, 0.071, 0.17, 0.075)
+  cut(f, 'IN LABORE', 7.25, 5.09, 0.071, 0.56, 0.075)
+  // Red letters, by La Construction moderne of 1 November 1925.
+  f.use('marble', 0x9c4a3a)
+  letters(f as unknown as Form, 'ITALIA', -0.03, 7.075, 0.199, 1.72, 0.17, 0.02, 0.008)
   // Dado under the niches, with the four fluted consoles between.
   f.use('marble', tones.trim)
   const die: Point[] = [
