@@ -168,6 +168,7 @@ export function leafMaterial({ map, slope, clock, crown, round = 0.5, extinction
   })
   material.defines = {
     ...material.defines,
+    SUN_TAPS: 5,
     BLADE: '',
     CROWN: round.toFixed(3),
     EXTINCTION: extinction.toFixed(3),

@@ -1,3 +1,4 @@
+import { summit } from './flight.ts'
 import {
   airspace,
   extent,
@@ -29,16 +30,18 @@ export function parseBookmark(hash: string) {
   const [pose, ...options] = hash.slice(1).split('&')
   const parts = pose.split(',')
   const [index, x, z, y, yaw, pitch, f, p] = parts.slice(0, 8).map(Number)
+  // Only a photograph taken from an aeroplane may stand above the map.
+  const sky = options.some((o) => o.startsWith('match=')) ? airspace : undefined
   if (
     parts.length !== 9 ||
     !stops[index] ||
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
-    x < (f ? airspace : extent).west ||
+    x < (sky ?? extent).west ||
     x > extent.east ||
-    z < airspace.north ||
-    z > (f ? airspace.south : 640) ||
+    z < -424 ||
+    z > (sky?.south ?? 640) ||
     y < (f ? Math.min(walkingEye, flightFloor(x, z)) : walkingEye) ||
-    y > airspace.top ||
+    y > (sky?.top ?? summit.y) ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))

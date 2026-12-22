@@ -120,7 +120,6 @@ function turf() {
   return texture(data, size)
 }
 
-export const lawnDepth = 0.045
 // Restore the compact attributes that Form.geometry writes. Each finish keys
 // its own program, because several share one patch with different constants.
 function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) {

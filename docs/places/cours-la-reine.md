@@ -18,6 +18,8 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 
 ## Open
 
+The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
+
 - The ironwork of the Polish garden gate is too solid. A second mast is missing beside the Swedish pool (A45526).
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Belgium: the procession along the west side, and the statue that stood at the entrance.
