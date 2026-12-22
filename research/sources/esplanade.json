@@ -9,6 +9,31 @@
    "paintings/adler.webp"
   ]
  },
+ "A45494": {
+  "supports": [
+   "19",
+   "mural-collectionneur-east",
+   "mural-collectionneur-west"
+  ]
+ },
+ "A45579S": {
+  "supports": [
+   "19",
+   "mural-collectionneur-east",
+   "mural-collectionneur-west"
+  ],
+  "files": [
+   "paintings/collectionneur-east.webp",
+   "paintings/collectionneur-west.webp"
+  ]
+ },
+ "A45580S": {
+  "supports": [
+   "19",
+   "mural-collectionneur-east",
+   "mural-collectionneur-west"
+  ]
+ },
  "A46154": {
   "supports": [
    "8",
@@ -335,3 +360,4 @@
   ]
  }
 }
+
