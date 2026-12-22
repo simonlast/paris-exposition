@@ -12644,9 +12644,49 @@
  "CNAM-II-51": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows",
+     "All leaves are flat angular chips like confetti; the plate has deep soft masses on the stair, trailing tresses under the window box and ragged vines that swallow the pergola posts",
+     "Terrace is nearly empty; the plate is crowded with light chairs and tables, left of the stair too",
+     "Parasol is broken black and white checks; the plate has broad concentric stripes",
+     "Curtains are a sparse grid of equal squares; the plate has dense interlocking ones. Panes hardly reflect",
+     "Lawn hoops are a tall fence of pointed arches; the plate has low wide overlapping hoops",
+     "White and orange walls are smooth and spotless with ruler-sharp edges; tiles are a perfect grid",
+     "Two brown beams under the canopy cross the word CAFE; the curved rail of the landing is missing"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Path, lawn and bushes",
+      "real": false,
+      "true": false,
+      "worst": "shrub missing, folded polygon beds"
+     },
+     {
+      "name": "Window box and flowers",
+      "real": false,
+      "true": false,
+      "worst": "leaves like confetti"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",

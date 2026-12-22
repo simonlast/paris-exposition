@@ -664,6 +664,35 @@ layout 3 · shape 2 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 
 **Next:** The carved figure on its block in the middle of the lawn is missing: only a bare low slab
 
+## CNAM-II-51
+
+**Halte-relais · Café and terrace** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-51.webp" width="300" alt="Photograph CNAM-II-51"> | <img src="../../critique/pictures/CNAM-II-51/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 |
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
+2. All leaves are flat angular chips like confetti; the plate has deep soft masses on the stair, trailing tresses under the window box and ragged vines that swallow the pergola posts
+3. Terrace is nearly empty; the plate is crowded with light chairs and tables, left of the stair too
+4. Parasol is broken black and white checks; the plate has broad concentric stripes
+5. Curtains are a sparse grid of equal squares; the plate has dense interlocking ones. Panes hardly reflect
+6. Lawn hoops are a tall fence of pointed arches; the plate has low wide overlapping hoops
+7. White and orange walls are smooth and spotless with ruler-sharp edges; tiles are a perfect grid
+8. Two brown beams under the canopy cross the word CAFE; the curved rail of the landing is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Path, lawn and bushes | fail | fail | shrub missing, folded polygon beds |
+| Window box and flowers | fail | fail | leaves like confetti |
+
+**Next:** The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
+
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5
@@ -787,15 +816,6 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 33 |
-
-## CNAM-II-51
-
-**Halte-relais · Café and terrace** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-51.webp" width="300" alt="Photograph CNAM-II-51"> | <img src="../../critique/pictures/CNAM-II-51/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 45 |
 
 ## pc-gate-above
 
