@@ -64,12 +64,36 @@ paintedRoom.userData.smooth = true
 const glasslit = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
 glasslit.userData.smooth = true
 glasslit.onBeforeCompile = (s) => {
-  s.fragmentShader = s.fragmentShader.replace(
-    '#include <emissivemap_fragment>',
-    `#include <emissivemap_fragment>
-    totalEmissiveRadiance += vColor.rgb*(1.-vColor.a)*vec3(.5,.44,.33);
-    diffuseColor.a = 1.;`,
-  )
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vCast;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCast = position;')
+  s.fragmentShader = s.fragmentShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+      varying vec3 vCast;
+      float castAt(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+      float castCloud(vec3 p){
+        vec3 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+        return mix(mix(mix(castAt(i),castAt(i+vec3(1,0,0)),f.x),mix(castAt(i+vec3(0,1,0)),castAt(i+vec3(1,1,0)),f.x),f.y),
+          mix(mix(castAt(i+vec3(0,0,1)),castAt(i+vec3(1,0,1)),f.x),mix(castAt(i+vec3(0,1,1)),castAt(i+vec3(1,1,1)),f.x),f.y),f.z);
+      }`,
+    )
+    // Cast plaster is never one tone: soft clouds, and a grain that fades out
+    // before it is finer than a pixel.
+    .replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      float castGrain=length(fwidth(vCast));
+      diffuseColor.rgb*=1.+.1*(castCloud(vCast*9.)-.5)+.12*(castCloud(vCast*47.)-.5)*(1.-smoothstep(.006,.02,castGrain))
+        +.16*(castCloud(vCast*210.)-.5)*(1.-smoothstep(.0014,.005,castGrain));`,
+    )
+    .replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      totalEmissiveRadiance += diffuseColor.rgb*(1.-vColor.a)*vec3(.5,.44,.33);
+      diffuseColor.a = 1.;`,
+    )
 }
 glasslit.customProgramCacheKey = () => 'glasslit'
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })

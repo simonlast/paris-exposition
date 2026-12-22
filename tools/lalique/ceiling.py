@@ -51,8 +51,8 @@ edges = [
 W = 11
 middle = [
     ([(815, 498), (860, 494), (911, 490), (960, 493), (1010, 501)], 5),
-    ([(842, 497), (868, 474), (884, 448)], 4),
-    ([(985, 497), (958, 480), (938, 462), (926, 440)], 4),
+    ([(842, 497, 5), (858, 484, 4), (867, 473, 2)], 4),
+    ([(985, 497, 5), (962, 483, 4), (948, 472, 2)], 4),
     ([(812, 520), (850, 538), (885, 558), (918, 583), (945, 622), (965, 665), (985, 725), (1016, 800)], 10),
     ([(1010, 531), (965, 542), (935, 556), (915, 576), (893, 612), (871, 660), (853, 715), (840, 765), (822, 822)], 10),
     ([(812, 603), (850, 622), (880, 641), (915, 650), (955, 635), (1014, 610)], 9),
@@ -242,7 +242,42 @@ def everything():
     ring = 463 + 2 * ROW
     lines += [(np.column_stack([m[:, 0] + 900, np.minimum(ring, m[:, 1] + ROW), m[:, 2]]), False) for m in inner]
     lines.append((np.array([(X0 + k * 50, ring, 13) for k in range(37)], float), False))
-    return lines
+    return tied(lines)
+
+
+def tied(lines):
+    """Ends every branch on another one. Where the pattern starts again the lines
+    of both run past each other, and their loose ends would show as knobs."""
+    from scipy.spatial import cKDTree
+
+    dense, owner = [], []
+    for i, (line, _) in enumerate(lines):
+        n = np.maximum(1, np.hypot(*np.diff(line[:, :2], axis=0).T) // 2).astype(int)
+        fine = np.vstack([a + (b - a) * np.linspace(0, 1, k, endpoint=False)[:, None] for a, b, k in zip(line, line[1:], n)])
+        for shift in (-QUARTER, 0, QUARTER):
+            dense.append(fine + [shift, 0, 0])
+            owner.append(np.full(len(fine), 3 * i + shift // QUARTER + 1))
+    dense, owner = np.vstack(dense), np.concatenate(owner)
+    tree = cKDTree(dense[:, :2])
+
+    def meets(p, own, room):
+        near = np.array(tree.query_ball_point(p[:2], 40), int)
+        near = near[(owner[near] != own)]
+        return len(near) and (np.hypot(*(dense[near, :2] - p[:2]).T) - dense[near, 2]).min() < room
+
+    out = []
+    for i, (line, stout) in enumerate(lines):
+        if not stout and len(line) > 12:
+            for _ in range(2):
+                line = line[::-1]
+                if line[-1, 1] < 1000:
+                    continue
+                back = next((k for k in range(len(line) - 1, len(line) // 2, -1) if meets(line[k], 3 * i + 1, -4)), None)
+                if back:
+                    line = line[: back + 1].copy()
+                    line[-5:, 2] = np.minimum(line[-5:, 2], [9, 8, 7, 6, 5])
+        out.append((line, stout))
+    return out
 
 
 def leaves():
@@ -346,7 +381,7 @@ def foliage(web):
         reach = np.hypot(np.ptp(rows), np.ptp(cols)) / 2 + r
         along = (b - a) / np.hypot(*(b - a))
         across = np.array([-along[1], along[0]])
-        size = 0.44 * r * (1.25 if a[1] > 1300 else 1)
+        size = 0.56 * r * (1.25 if a[1] > 1300 else 1)
         for i in range(int(-reach / size), int(reach / size) + 1):
             for j in range(int(-reach / size), int(reach / size) + 1):
                 s = (i + 0.5 * (j % 2)) * 1.45 * size + rng.normal(0, 0.22 * size)
@@ -356,7 +391,7 @@ def foliage(web):
                 if not (0 <= row < wide.shape[0] and 0 <= col < wide.shape[1]) or open_[row, col] != pane:
                     continue
                 big = size * rng.uniform(0.8, 1.3)
-                if rng.random() < 0.16 or wide[row, col] < rng.uniform(0.2, 1.1) * big:
+                if rng.random() < 0.08 or wide[row, col] < rng.uniform(0.45, 1.2) * big:
                     continue
                 lean = np.arctan2(along[1], along[0]) + np.clip(t / reach, -1, 1) * 0.9 + rng.normal(0, 0.2)
                 out.append((x, y, lean, big, rng.random()))
@@ -368,7 +403,7 @@ def height(web, groove, body):
     s = -web
     at = [-3.5, -1.5, 0, 1.5, 3, 5, 9, 13, 20]
     high = [-9, 1.5, 6.5, 10.5, 13.4, 15.4, 16.7, 17.2, 17.4]
-    full = np.interp(s, at, high) + body - 1.3 * np.exp(-((groove / 2.2) ** 2))
+    full = np.interp(s, at, high) + body - 1.9 * np.exp(-((groove / 2.2) ** 2))
     # Over the walls the mouldings are shallow.
     y = np.arange(TOP, TOP + web.shape[0])[:, None]
     return np.where(full > 0, full * (0.55 + 0.45 * np.clip((y - 395) / 75, 0, 1)), full)
@@ -493,7 +528,7 @@ def mesh():
     # last number is how much of the pane each point sees: `glow` in the scene.
     deep = np.clip((blur(np.maximum(high, 0), 5) - high) / 9, 0, 1)
     side = np.clip((at(web) + 4.5) / 3.5, 0, 1)
-    glazed = np.clip((y - 440) / 25, 0, 1)
+    glazed = np.clip((y - np.where(np.abs(x - AXIS) < 325, 490, 440)) / 25, 0, 1)
     groove_ = np.exp(-((at(groove) / 2.4) ** 2)) * (at(web) < -4)
     shade = 0.92 - 0.12 * at(deep) * (1 - side) - 0.08 * groove_ - 0.05 * side
     glow = side**1.5 * glazed * np.clip((3 - at(web)) / 4, 0.45, 1)

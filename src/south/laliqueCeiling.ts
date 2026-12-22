@@ -209,8 +209,8 @@ const ochre = 0x735423
 // edge falls into shade.
 const around = 8
 const rings = [
-  { r: 0, high: 1.8, deep: 0.05 },
-  { r: 0.66, high: 2.4, deep: 0.08 },
+  { r: 0, high: 1.1, deep: 0.05 },
+  { r: 0.66, high: 1.5, deep: 0.08 },
   { r: 1.06, high: 0.2, deep: 0.86 },
 ]
 function foliage(leaves: Float32Array) {
@@ -237,7 +237,7 @@ function foliage(leaves: Float32Array) {
         const [X, Y, Z] = glass(
           x + p * c - q * w,
           y + p * w + q * c,
-          high + 1.6 * own + 1.4 * r * (1 - far),
+          high + 1.1 * own + 0.9 * r * (1 - far),
         )
         place.set([X, Y, Z], at * 3)
         const thick = clamp(deep * (r > 0.7 ? 0.35 + 0.9 * far : 1) + rib + 0.22 * (own - 0.4))
