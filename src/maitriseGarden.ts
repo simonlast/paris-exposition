@@ -1,4 +1,5 @@
 import { galerie, walk } from './galerie/layout.ts'
+import { bankHeight } from './ground/bank.ts'
 // World metres. The gallery terrace is independent of the pavilion's
 // three entrance flights. June stair A45572S, reverse A45532S. A47095
 // constrains the south flight. The northern end is provisional.
@@ -75,6 +76,11 @@ export const pointLawn: [x: number, z: number][] = [
   [20.6, 242.4],
   [16.4, 239.6],
 ]
+// Both rise from the gravel in a low shoulder. At the chairs of A47095 it is
+// about half as high as before the Studium Louvre.
+const rise = 0.1
+export const frontTurf = (x: number, z: number) => bankHeight(frontPlot, x, z, rise, 0.6)
+export const pointTurf = (x: number, z: number) => bankHeight(pointLawn, x, z, rise, 0.6)
 export const lawnPlot = { west: 38.3, east: 44.9, back: 236, deep: 4.1 }
 export const fountain = { x: 42.3, z: 240.2 }
 // Shrubs fill the square, set back behind a strip of grass on the south side.
@@ -104,6 +110,7 @@ export function terraceEdge(z: number) {
   return dz <= 2.15 ? 51.38 : Math.min(50.9, 55.05 - dz)
 }
 export function maitriseGardenHeight(x: number, z: number) {
+  if (z > 239 && x > 26 && x < 37) return frontTurf(x, z)
   if (
     x > rear ||
     x < head - run - tread ||

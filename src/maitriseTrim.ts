@@ -1,17 +1,20 @@
 import { grow, thicket, type Seedling } from './bedding.ts'
 import { maitriseBank } from './flowerBeds.ts'
 import { bush, conifer, grassPlot, mound, turfed } from './gardens.ts'
+import { ragged, type Corner } from './ground/bank.ts'
 import {
   bowed,
   figureLawn,
   fountain,
   frontPlot,
+  frontTurf,
   gardenEnds,
   inFrontShrubs,
   lawnEdge,
   lawnPlot,
   maitriseAt,
   pointLawn,
+  pointTurf,
   roseBeds,
   terrace,
   terraceEdge,
@@ -532,9 +535,11 @@ function planting() {
   }
   shrubbery()
 }
-function apron(key: string, line: [number, number][], y: number) {
+function apron(key: string, line: Corner[], y: number, bank?: (x: number, z: number) => number) {
   const [x0, z0] = line[0]
-  relief(
+  // Earth shows only where the turf stands in a kerb. On the gravel it was a
+  // brown rim that no plate has.
+  if (y > 0.05) relief(
     key,
     () =>
       new ExtrudeGeometry(new Shape(line.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
@@ -554,7 +559,8 @@ function apron(key: string, line: [number, number][], y: number) {
     grassPlot(
       key + '-turf',
       line.map(([x, z]): [number, number] => [x - x0, z - z0]),
-      () => y,
+      bank ? (x, z) => y + bank(x + x0, z + z0) : () => y,
+      bank && { fine: 0.3 },
     ),
   )
 }
@@ -567,7 +573,7 @@ function southLawn() {
     line.push([x, lawnEdge(x)])
   }
   line.push([east, back])
-  apron('maitrise-south-lawn', line, 0.025)
+  apron('maitrise-south-lawn', ragged(line), 0.025)
 }
 // Smooth closed line through a few surveyed points.
 function smooth(points: [number, number][], out = 0) {
@@ -686,8 +692,8 @@ function shrubbery() {
   roses()
   figureGround()
 
-  apron('maitrise-front-plot', trimmed(frontPlot, 0), 0.025)
-  apron('maitrise-point-lawn', trimmed(pointLawn, 0), 0.025)
+  apron('maitrise-front-plot', ragged(trimmed(frontPlot, 0)), 0.025, frontTurf)
+  apron('maitrise-point-lawn', ragged(trimmed(pointLawn, 0)), 0.025, pointTurf)
   const plants: Seedling[] = []
   let k = 0
   for (let px = 26.8; px < 35.9; px += 0.46)

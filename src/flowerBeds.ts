@@ -3,7 +3,8 @@ import { grow, type Seedling, type Species } from './bedding.ts'
 import { cone, dice, grassPlot, hedge, lawn, looseHedge, sheet, shorn } from './gardens.ts'
 import { post } from './maitriseGoods.ts'
 import { noise } from './south/plumet.ts'
-import { box, group, relief } from './kit.ts'
+import { beam, box, group, relief } from './kit.ts'
+import { inside, type Corner } from './ground/bank.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
 // are read from the vertical air photograph of 24 May 1925, good to half a
@@ -320,21 +321,7 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
     }
 }
 
-type Corner = readonly [x: number, z: number]
-// How far a point lies inside an outline. Negative outside.
-export function inside(outline: readonly Corner[], x: number, z: number) {
-  let near = Infinity,
-    odd = false
-  outline.forEach(([ax, az], i) => {
-    const [bx, bz] = outline[(i + 1) % outline.length]
-    const dx = bx - ax,
-      dz = bz - az
-    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
-    near = Math.min(near, Math.hypot(ax + dx * t - x, az + dz * t - z))
-    if (az > z !== bz > z && x < ax + (dx * (z - az)) / dz) odd = !odd
-  })
-  return odd ? near : -near
-}
+export { inside }
 
 // A carpet bed in a lawn: a dark red heart, knee high, in a close band of
 // yellow-green. `outline` is the edge of the lawn. A47172 and A47173.
