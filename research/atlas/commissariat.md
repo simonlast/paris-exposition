@@ -43,4 +43,3 @@ The plan gives every wall. The camera of 00159175 was solved on the basin, the k
 - The swallows on the glass of the ceiling. The glass is milky with its bars.
 - The tall group by the Martel brothers in the basin. Its square base stands in the water. The fountain waits as well.
 
-The plan sets the Halte-relais 8 to 10 m further north-west than it now stands. It hides part of the front from the south-east.

@@ -53,6 +53,7 @@ import { turquie } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
+import { roseraie, roseraieGarden } from '../outer/roseraie.ts'
 import { commissariat } from '../outer/commissariat.ts'
 import { commissariatGarden, commissariatKerbs } from '../outer/commissariatGarden.ts'
 import { commissariatSalon } from '../outer/commissariatSalon.ts'
@@ -255,6 +256,7 @@ export const coursForms = {
   Berry: () => berryFarm(),
   URSS: () => ussr(),
   Espagne: () => espagne(),
+  Roseraie: () => roseraie(),
   Commissariat: () => commissariat(),
   'Commissariat salon': () => commissariatSalon(),
   'Commissariat garden': () => commissariatKerbs(),
@@ -455,6 +457,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  within(outerFrames.Roseraie(), roseraieGarden)
   add('Commissariat salon', outerFrames.Commissariat())
   add('Commissariat garden', outerFrames.Commissariat())
   within(outerFrames.Commissariat(), commissariatGarden)

@@ -489,21 +489,21 @@ export function groundHeight(x: number, z: number) {
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  if (x > -183 && x < -168 && z > -176 && z < -158) {
+  if (x > -179 && x < -163 && z > -166 && z < -147) {
     const { x: X, z: Z, bearing } = outer.Commissariat
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = commissariatLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  if (x > -236 && x < -209 && z > -127 && z < -96) {
+  if (x > -232 && x < -203 && z > -119 && z < -86) {
     const { x: X, z: Z, bearing } = outer.Postes
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = postesLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  if (x > -194 && x < -191 && z > -82 && z < -78) {
+  if (x > -189 && x < -185 && z > -75 && z < -69) {
     const { x: X, z: Z, bearing } = outer['Central téléphonique']
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)

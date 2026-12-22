@@ -140,15 +140,24 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
 - Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
 
+## Rose garden of Luxembourg (plot 88)
+
+Code in `src/outer/roseraie.ts`, measures in `roseraiePlan.ts`. [Measurements](../../research/atlas/roseraie.md).
+
+- One porch, over the east way. Plate VII draws two others that were never built, so do not add them.
+- Its place hangs together with the post office and Spain, on plate VII.
+- The photographs may only be linked, so there is no comparison.
+- Open: the lion on the name panel, for which a sharper print is needed.
+
 ## Commissariat général (plot 114)
 
 Code in `src/outer/commissariat*.ts`, measures in `commissariatPlan.ts`. [Measurements](../../research/atlas/commissariat.md).
 
 - Walls and garden come from plate VII, heights from two solved cameras. Everything agrees within 30 cm, so do not move one part alone.
-- The slanted air photograph is about 10 m off here. Trust plate VII.
+- Its place comes from plate VII in the frame of [positions.md](positions.md).
 - The survey of the city lays today's lawns over this spot. `officeCourtGLSL` in `src/ground/layout.ts` cuts them out down to the gravel of the fair.
 - The photographs may only be linked, so there is no comparison.
-- Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling, and the Halte-relais, which plate VII puts 8 to 10 m further north-west.
+- Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling.
 
 ## Post office (plot 89)
 

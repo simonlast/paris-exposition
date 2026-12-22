@@ -545,7 +545,7 @@
   "archive": "Médiathèque du patrimoine et de la photographie",
   "link": "https://pop.culture.gouv.fr/notice/memoire/00159162",
   "licence": "Link only",
-  "shows": "A porch and the tiled wall of the rose garden, with the whole east front of the post office behind.",
+  "shows": "The porch and the tiled wall of the rose garden, with the whole east front of the post office behind.",
   "supports": [
    "88",
    "89"
@@ -634,6 +634,19 @@
   "shows": "The hall: laid table, gallery with slots, sideboard, hanging lamp and the bay from inside.",
   "supports": [
    "120h"
+  ]
+ },
+ "pop-00159272": {
+  "type": "photograph",
+  "title": "Roseraie luxembourgeoise",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159272",
+  "licence": "Link only",
+  "shows": "The rose bed and the porch of the rose garden from the west, with the side of the Spanish pavilion behind.",
+  "supports": [
+   "88",
+   "87"
   ]
  },
  "pop-00159515": {
