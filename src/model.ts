@@ -165,8 +165,8 @@ const forecourtStems = [
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
   if (p.kind === 'honour') return { ...p, x: 1.44, z: -181.1, w: 70.2, d: 35.6, h: 12.2 }
-  // The 22 x 9 m hall stands behind a separate entrance and clock tower.
-  if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
+  // Hall, entrance and coach stand together, about the clock tower in outer/plan.ts.
+  if (p.kind === 'tourism') return { ...p, x: -34.8, z: -173.5, w: 14.4, d: 33.2, h: 29.1, rot: 0 }
   // Keep the original plan separately from the measured display positions.
   if (p.ref === '44') {
     const bow = bows[p.z < 170 ? 0 : 1]

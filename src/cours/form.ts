@@ -500,7 +500,7 @@ const arc = (x: number, y: number, rx: number, ry: number, from: number, to: num
     return [x + rx * Math.cos(a), y + ry * Math.sin(a)]
   })
 const { PI } = Math
-const strokes: Record<string, [number, number[][][]]> = {
+export const strokes: Record<string, [number, number[][][]]> = {
   A: [
     0.86,
     [

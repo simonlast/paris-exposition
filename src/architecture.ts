@@ -4,7 +4,6 @@ import { maitriseTrim } from './maitriseTrim.ts'
 import { honour } from './honour.ts'
 import { gant } from './gant.ts'
 import { clichy } from './clichy.ts'
-import { tourism } from './tourism.ts'
 import { corne, tamise } from './restaurants.ts'
 import { belgium } from './belgium.ts'
 import { Shape, ExtrudeGeometry } from 'three'
@@ -84,7 +83,7 @@ function roundHouse(w: number, h: number, c: number, louvre: boolean) {
 function pavilion(p: Place) {
   const { kind, w, d, h, ref } = p
   // Added later, and built in outer/. It must not disturb the shared chance.
-  if (ref === '112') return
+  if (ref === '112' || ref === '106') return
   if (['53', '131'].includes(ref) && Math.abs(p.z) < 80) box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (south(p)) return
@@ -92,7 +91,6 @@ function pavilion(p: Place) {
   if (p.d > 20 && ref === '76') return tamise()
   // These have models of their own in cours/.
   if (fittedCours(p)) return
-  if (kind === 'tourism') return tourism()
   if (ref === '46') return gant(p)
   if (ref === '40') {
     maitrise()

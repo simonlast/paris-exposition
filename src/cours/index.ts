@@ -15,6 +15,7 @@ import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteRelais } from '../outer/halteRelais.ts'
+import { tourism } from '../outer/tourism.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -78,6 +79,7 @@ export const coursForms = {
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
+  Tourisme: () => tourism(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
