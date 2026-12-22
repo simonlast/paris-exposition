@@ -1,13 +1,30 @@
 # Statues and carvings from photographs
 
-Never model a figure or a carving by hand. Take the form from the photograph,
-bake it to files in `public/sculpture`, and place it in `src/sculptureSites.ts`.
+Never model a figure or a carving by hand from simple volumes. Take the form from
+a photograph, bake it to files in `public/sculpture`, and place it in `src/sculptureSites.ts`.
 There are two routes. Use the relief route for anything carved on a wall, and
 the statue route for anything seen from more than one side.
 
-Both need a Python with torch (CPU), numpy, scipy, scikit-image,
-opencv-python-headless, trimesh, embreex, xatlas, fast-simplification, pillow
-and safetensors. The relief route also needs diffusers and transformers.
+### Setting up
+
+Python on the CPU, 16 GB of memory. Versions that work together: torch 2.16.0+cpu,
+torchvision 0.29.2+cpu, transformers 5.27.1, diffusers 0.43.0, accelerate 1.16.0,
+timm 1.0.32, safetensors 0.8.0, huggingface_hub 2.8.0, numpy 2.5.5, scipy 1.18.1,
+scikit-image 0.26.0, opencv-python-headless 5.1.0.95, trimesh 5.2.6, embreex
+4.4.0.post1, xatlas 0.0.11, fast-simplification 0.2.0, pillow 13.0.0.
+
+Weights, all on Hugging Face, safetensors only, no remote code:
+
+| For | Repository and file | Saved as |
+|---|---|---|
+| `trellis.py`, in `TRELLIS_CKPT` | `microsoft/TRELLIS.2-4B`, `ckpts/`: `ss_flow_img_dit_1_3B_64_bf16`, `slat_flow_img2shape_dit_1_3B_512_bf16`, `slat_flow_img2shape_dit_1_3B_1024_bf16`, `shape_dec_next_dc_f16c32_fp16` | same names |
+| | `microsoft/TRELLIS-image-large`, `ckpts/ss_dec_conv3d_16l8_fp16` | `ssdec` |
+| | `timm/vit_large_patch16_dinov3.lvd1689m`, `model` | `dino` |
+| `paint.py`, in `KLEIN` | `black-forest-labs/FLUX.2-klein-4B`, the whole folder (15 GB) | |
+| `sharpen.py`, `cut.py`, `relief.py` | `caidas/swin2SR-realworld-sr-x4-64-bsrgan-psnr`, `facebook/sam-vit-large`, `prs-eth/marigold-normals-v1-1` | the usual cache |
+
+`paint.py` and `trellis.py` each want most of the memory and all four cores.
+Run one at a time.
 
 ## First: name the piece
 
@@ -68,57 +85,81 @@ plate, and the sharpened plate's own tone is laid over the stone.
 A frieze with figures in very high relief (arms free of the wall) wants the
 statue route for each figure, or a relief with the free parts masked.
 
-## Statues: about 30 minutes each, mostly unattended
+## Statues: about two hours each, mostly unattended
 
-1. Take the best picture there is: a surviving cast if one was found, or the
-   plate after `sharpen.py`. Average two exposures first with `average.py` if
-   they exist. Lift a near-black bronze so its forms read. Cut the figure out
-   with a few points on it and around it, and look at `cut-check.png`:
+This is the route behind the Lambert mother and child, the first statue to hold
+from every side. Simon on it: "I think this is the sort of quality we should be
+aiming for all the statues in the entire simulation."
 
-       python tools/sculpture/cut.py crop.png out/cut.png --on "x,y;x,y" --off "x,y"
-2. `python tools/sculpture/trellis.py out/cut.png out/raw.npz` runs Microsoft's
-   TRELLIS.2 (MIT) on the CPU. It writes the 512 mesh on the way. Judge that
-   with `look.py` before waiting for the rest, and change `--seed` if the pose
-   is wrong. From one view the far side is invented, and can be badly wrong: the
-   child grew a third arm. Giving the coarse stage several views in turn tangles
-   the limbs, because each view brings its own idea of the front. Build each view
-   alone and compare. Weights: `microsoft/TRELLIS.2-4B`, safetensors only, plus a DINOv3
-   ViT-L/16, in the folder named by `TRELLIS_CKPT`.
-3. Pack the 512 mesh once for a closed skin, then the fine one over it. The
-   guide covers holes, which otherwise double the surface:
+**The pass rule.** Look at plain clay from 12 sides, then the face, hands and
+feet close up in raking light, then the same in the scene. One bad view fails
+it. A 99% match with the photograph proves only the photograph's own side.
 
-       python tools/sculpture/pack.py out/raw-512.npz out/coarse --height 1.7 --clean out/c512.npz
-       python tools/sculpture/pack.py out/raw.npz public/sculpture/name --height 1.7 \
-         --cells 1000 --clean out/c1024.npz --guide out/c512.npz
+**What decides the result is a sharp picture.** From a blurred plate TRELLIS
+gives a blurred body, and bending that mesh to the plate afterwards spoils the
+face, hip and hands from the side. From a sharp photograph of a surviving cast
+the first run is sound all round. So spend the time on finding the photograph.
+If none exists, sharpen the plate and let `paint.py` restore the detail first.
 
-   A good result says `closed True`, about 24000 faces and about 1000 charts.
-4. `fit.py` finds height and position from the outline in a registered plate.
-   One plate cannot separate distance from size. Hold what the plan or plinth
-   already gives: `--hold z` or `--hold z,facing`.
-   Facing can be anything, so try starts all round (`--start`, `--hold facing`)
-   and keep the best overlap. Use `--behind` where another body hides an edge.
-5. `plate.py outline` moves the skin until its outline falls on the photograph's
-   and, with `--facing`, bends the near side to the slopes read from it. Expect
-   99% overlap. It prints the new `--at`. Where the mesh has a gap between two
-   limbs that touch in the photograph, fill the gap first or the skin crumples.
-   `heal.py` mends what is left.
-6. `pack.py --clean` that skin, then `plate.py tone` lays the photograph's own
-   light, shade and surface directions over the side it shows. Add the name to
-   `toned` in `src/sculptureSites.ts`.
-7. Look at it from six sides with `look.py`, then in the scene beside the plate.
+1. **Cut out and even the tone.** `cut.py`, or a mask drawn by hand. Lift dark
+   bronze, take out glare, and keep the outline smooth and clean: ragged edges
+   come back as a rough hip and notched arms. Put the figure on a square canvas
+   of about 1536, filling 92% of the height.
+2. **One body at a time.** Two that touch melt together. Give each its own
+   cut-out. Paint what the other body hid: rough it in by hand from nearby
+   pixels, let `paint.py --mask` (STR 0.7 to 0.8) make it real, and put the
+   photograph's own pixels back everywhere else.
+3. **Build.** `trellis.py cut.png body.npz --res 512`, 5 to 10 minutes. 512 is
+   enough here; 1024 mostly adds noise. Try two or three seeds and choose with
+   `look.py` from 12 sides, not from the front.
+4. **Mend.** `membrane.py` lays a smooth patch over a dent or a bump. Patch, do
+   not blur: blurring the whole body gives the sanded look.
+5. **Pose in the photograph.** `pose.py out.npz mother.npz mother.png child.npz
+   child.png --yaw 0,0`. Each mesh is turned and scaled, never bent. 93% or more
+   is right. Depth between bodies comes from contact: slide the smaller one
+   until its feet stand on the base (`--slide`).
+6. **Head and hands apart, at full resolution.** This is what makes a close-up
+   hold. A face that is 80 pixels in the photograph gets a few hundred triangles
+   from the body run, and no features.
+   - Crop the photograph round the part, or render the coarse part with
+     `soft.py` from the side that matters.
+   - `paint.py` over all of it with STR 0.75: "close-up photograph of a pale
+     stone sculpture...", with the pose, gaze, hair and fingers in words. 0.55
+     changes nothing; at 0.8 it starts to invent, so check the result against
+     every photograph. It has given us a cap instead of hair and a second thumb.
+     Paint those out and run again.
+   - `trellis.py` on that picture. A part often comes out lying down: `spin.py`
+     finds which way round it is from the outline and the shading.
+   - Fit it on the body: a head by outline and then closest points on neck and
+     skull (`lambert/headfit.py`); a hand by four landmarks (`landmarks.py`),
+     because closest points let a round arm spin. Stop an open arm with
+     `plug.py`, or packing makes a glove of it.
+7. **Join as distances, not as triangles.** `field.py` turns each closed skin
+   into distances on one grid (step 0.0011 of the height). Blend a head or hand
+   in over a short stretch of neck or wrist, take the smaller distance between
+   bodies, round the base block, and draw one skin through zero.
+   `lambert/asm.py` does the whole statue in about a minute and a half. A
+   small local blur of the distances mends rough finger edges.
+8. **Pack** with `pack.py x name --clean joined.npz --map 2048 --faces 39000`.
+   `--clean` uses that file as it is, so delete an old one of the same name.
+9. **Place.** `fit.py` against a registered plate, trying every facing. A cast
+   and the garden copy, photographed from different spots, agree to about 85%.
+10. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
 
-### Two bodies that touch
+`lambert/` holds the scripts as they were run for this statue. They carry its
+own file names and numbers: read them as a worked example and copy what you need.
 
-Build them apart. From one cut-out TRELLIS melts a leg into the child standing
-before it, and the photograph's angle hides that.
+### What failed, so nobody tries it again
 
-- Paint what each body hides on the other: legs carried on behind the child,
-  hands closed off. Blend the paint into the photograph (Poisson, a little
-  mottling). Flat paint comes out faceted. If it does, keep that run's coarse
-  form (`-ss.npz`) and rerun with `--ss` and the original cut-out for the detail.
-- Fit and bend each body alone, with its own mask.
-- `join.py` seats them along the line of sight, measures how much of one lies
-  inside the other, and pushes the rest out. A good result leaves under 2 mm.
+| Tried | What went wrong |
+|---|---|
+| Bending the mesh to the plate's outline (`plate.py`, `heal.py`) | Right from the front, ruined from the side |
+| Several views at once in the coarse stage | Tangled limbs, a third arm |
+| Both bodies from one cut-out | The child melts into her leg |
+| Letting the image model redraw a face it can see | Another person's face |
+| Hair with strong highlights in the input | A knob on the forehead |
+| Closest-point fitting for a hand | It spins round the wrist |
+| The photograph's light laid on as tone (`plate.py tone`) | Two suns, and a seam round the side |
 
 ## What to record
 

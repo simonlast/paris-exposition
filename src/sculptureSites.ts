@@ -6,9 +6,9 @@ import { honourGate, honourPlace } from './model.ts'
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
-    colour: 0x8f9593,
-    bloom: 0xd3d5cf,
-    hollow: 0x464a48,
+    colour: 0xa3a9a6,
+    bloom: 0xe0e2dc,
+    hollow: 0x545856,
     roughness: 0.5,
     metalness: 0.1,
     weather: 0.7,
