@@ -1471,12 +1471,14 @@
    "44"
   ],
   "files": [
+   "sculpture/clichy-marble-normal.webp",
+   "sculpture/clichy-marble-shade.webp",
+   "sculpture/clichy-marble-tone.webp",
+   "sculpture/clichy-marble.bin",
    "sculpture/clichy-sword-normal.webp",
    "sculpture/clichy-sword-shade.webp",
    "sculpture/clichy-sword-tone.webp",
-   "sculpture/clichy-sword.bin",
-   "sculpture/court-fountain-normal.webp",
-   "sculpture/court-fountain-shade.webp"
+   "sculpture/clichy-sword.bin"
   ]
  },
  "A45569S": {

@@ -43,6 +43,7 @@ Simon, 22 December 2026, on the first finished statue: the finish is right, but 
 | Bronze children round the lamp standards (`bridgeCandelabrum.ts`, `ronde.ts`) | Henri Gauquié, 1858 to 1927 | 696, 750, 751 | They stand today | 2 | open |
 | Quadrigas on the Grand Palais (`backdrop/sculpture.ts`) | Georges Récipon, 1860 to 1920 | 696, A46137S | They stand today | 3 | open |
 | White statue of a man in a long coat on the empty pedestal between Tunisia and West Africa (missing; its surroundings are on claude/project-thread-5a204p) | Not known | A45444S | A45444S | 3 | statues B |
+| Small marble fountain beside her, a girl under a scroll of flowers over a round basin (`sculptureSites.ts`, cast `clichy-marble`) | Not known | A45568S (her right side, about 800 pixels high), A45590 (behind) | A45568S from the museum's page | with the critic | statues B |
 
 ## Carving on walls
 
