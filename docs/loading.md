@@ -28,4 +28,6 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 
 - Containers share four cores and hide gains from background work. Judge loading with the "Performance on a Mac GPU" workflow. A push to main cancels a run in progress there, but not one started on a branch. When starting it by hand, `measure` can be set to only the shaders, the passes of a frame or the steps of the first view.
 - The browser pane in the Claude desktop app is capped near 30 frames per second, so it cannot show headroom.
+- The host lets a browser keep any file for four hours. Everything in `public/` except the photographs therefore gets an address that changes with its contents (`vite.config.mjs`). Ask for it through `file()` in `src/files.ts` or through `Pictures`, never by its plain name.
+- Before publishing, run `npm run test:stale <last release>` on the build. It opens the site as someone who still holds the last release's files.
 - To share a new release, link it as `?v=<commit>`. Older cached copies may last a few hours.
