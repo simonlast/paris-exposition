@@ -1,6 +1,7 @@
 import { thicket } from './bedding.ts'
 import { conifer, grassPlot, hedge } from './gardens.ts'
 import { beam, both, box, drum, oval, prism } from './kit.ts'
+import { streetLamp } from './honour/street.ts'
 import { belgianSteps } from './model.ts'
 
 // What stands on the ground south of the Belgian hall, in the hall's own frame.
@@ -37,14 +38,14 @@ export function belgianGround() {
   const pitch = (sideWing.front - sideWing.back - 0.55) / 3
   for (let i = 0; i < 3; i++) {
     const z = sideWing.front - 0.32 - (i + 0.5) * pitch
-    thicket('foliage', [inner + 0.18, z + 1.1], [inner + 0.18, z - 1.1], 13, {
+    thicket('foliage', [inner + 0.18, z + 0.85], [inner + 0.18, z - 0.85], 14, {
       y: 1.3,
-      size: 1.15,
-      depth: 0.5,
+      size: 1.35,
+      depth: 0.72,
       uneven: 0.4,
       shade: 0.1,
     })
-    thicket('pelargonium', [inner + 0.3, z + 1], [inner + 0.3, z - 1], 9, {
+    thicket('pelargonium', [inner + 0.3, z + 0.8], [inner + 0.3, z - 0.8], 9, {
       y: 1.3,
       size: 0.95,
       depth: 0.4,
@@ -59,6 +60,8 @@ export function belgianGround() {
   ])
     conifer(u, v, r, h)
   lamp()
+  // An ordinary street lantern at the edge of the grass, A47136S.
+  streetLamp(belgianSteps.lantern.x, belgianSteps.lantern.z)
 }
 
 // The city's double lamp: a tapering eight-sided shaft on a taller foot, with
@@ -67,7 +70,7 @@ function lamp() {
   const { x, z } = belgianSteps.lamp
   const shaft = 0xb9b7ad,
     iron = 0x6d6d68
-  drum(x, 0, z, 1.24, 0.15, 0x99948a, 24)
+  prism(x, 0, z, 1.22, 0.15, 0x6f6a61)
   prism(x, 0.12, z, 0.39, 0.34, shaft, 8, 0.97)
   prism(x, 0.44, z, 0.375, 1.4, shaft, 8, 0.96)
   prism(x, 1.84, z, 0.36, 0.12, shaft, 8, 0.76)

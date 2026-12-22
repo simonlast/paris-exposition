@@ -297,6 +297,7 @@ export const belgianSteps = {
   // Clipped hedge along the south side, and the lamp before it.
   hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
   lamp: { x: 20.5, z: 0.68 },
+  lantern: { x: 15, z: -9.2 },
   gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
 const italy = places.find((p) => p.ref === '83')!
@@ -493,7 +494,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
     const across = (z - p.z) * c - (x - p.x) * s
-    const { hedge, lamp, gallery } = belgianSteps
+    const { hedge, lamp, lantern, gallery } = belgianSteps
     if (
       Math.abs(across - hedge.x) < hedge.half + pad &&
       depth > -hedge.from - pad &&
@@ -501,6 +502,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     )
       return true
     if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
+    if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
     const half =
       depth < -sideWing.front - pad
         ? 4.75

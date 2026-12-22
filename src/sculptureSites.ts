@@ -39,6 +39,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Dark bronze of the groups on the Belgian tower.
+  bronze: {
+    colour: 0x453a30,
+    bloom: 0x6c6857,
+    hollow: 0x17130f,
+    roughness: 0.5,
+    metalness: 0.45,
+    weather: 1.05,
+  },
 } as const
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -64,8 +73,7 @@ const FRONT: [string, number, number][] = [
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
 // the low openings, where A47136S shows about three robed heads in each.
-const SIDE: [string, number, number, number?][] = [
-]
+const SIDE: [string, number, number, number?][] = []
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
@@ -139,5 +147,32 @@ function belgianFrieze(): Site[] {
       ...(scale && { scale }),
     })),
   )
-  return [...front, ...sides]
+  return [...front, ...sides, ...towerGroups()]
+}
+
+// Marcel Wolfers' bronzes on the tower are about 25 pixels wide in the best
+// plate: draped figures close together. The robed pairs of the frieze stand in
+// for them, so all but their height and place is inferred.
+function towerGroups(): Site[] {
+  const turn = -84.29 * (Math.PI / 180)
+  const at = (cast: string, x: number, y: number, z: number, yaw: number, scale: number): Site => ({
+    name: 'Belgique · tower group',
+    cast: 'belgian-' + cast,
+    stuff: 'bronze',
+    x: 21.954 + x * Math.cos(turn) + z * Math.sin(turn),
+    y,
+    z: -133.373 - x * Math.sin(turn) + z * Math.cos(turn),
+    facing: -84.29 + yaw,
+    scale,
+    reach: 30,
+  })
+  const [front, back] = [-34.45, -38.93]
+  return [
+    at('mantle', -4.3, 24.65, front, -8, 1.72),
+    at('walkers', 4.3, 24.65, front, 8, 1.72),
+    at('walkers', -4.3, 24.65, back, 188, 1.72),
+    at('mantle', 4.3, 24.65, back, 172, 1.72),
+    at('mantle', -6.7, 25.4, -36.69, -90, 1.25),
+    at('walkers', 6.7, 25.4, -36.69, 90, 1.25),
+  ]
 }
