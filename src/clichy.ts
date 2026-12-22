@@ -5,10 +5,13 @@ import {
   ExtrudeGeometry,
   Shape,
   Vector2,
+  Vector3,
   BoxGeometry,
 } from 'three'
 import { backedPane, beam, both, box, drum, group, relief } from './kit.ts'
 import { bows, depth, figure, gallery, level, pylon, terrace, turn, width } from './clichySites.ts'
+import { grow, thicket } from './bedding.ts'
+import { sward } from './gardens.ts'
 import { inscription } from './clichySigns.ts'
 import { turned } from './turned.ts'
 
@@ -211,7 +214,7 @@ function vase() {
 // leaded glass. A white blade wall carries the taller one back over the roof.
 // A45499S and A45568S. The open finial is seen nearly edge-on in June. In
 // A45571X its outline is square-shouldered with two clipped upper corners.
-const fins = { x: 0.2, wide: 0.92, deep: 0.98, tall: 6.72, low: 5.95, gap: 2.35 }
+const fins = { x: -0.02, wide: 0.92, deep: 0.98, tall: 6.72, low: 5.95, gap: 2.35 }
 function fin(z: number, high: number) {
   const { x, wide, deep } = fins
   box(x, 0, z, wide, high, deep, bronze)
@@ -341,59 +344,28 @@ function spray() {
   g.computeVertexNormals()
   return g
 }
-function florets() {
-  return turned(
-    'Flower',
-    [
-      [0, 0],
-      [0.042, 0.034],
-      [0.055, 0.061],
-      [0.032, 0.052],
-      [0, 0.027],
-    ],
-    6,
-  )
-}
 function border(x: number, a: number, b: number, wide: number, level = gallery.count * gallery.rise) {
   const z = 0.5 * (a + b),
     d = b - a
   box(x, level, z, wide, 0.132, d, base)
   box(x, level + 0.132, z, wide - 0.094, 0.018, d - 0.094, 0x594333)
-  const n = Math.floor(d / 0.176)
-  for (let i = 0; i < n; i++) {
-    const v = a + ((i + 0.5) * d) / n,
-      u = x + 0.107 * Math.sin(i * 2.05)
-    for (const s of both) {
-      const scale = 0.814 + 0.242 * Math.sin(1.65 * i + 0.88 * s)
-      relief(
-        'clichy-leaf',
-        spray,
-        x + s * 0.111,
-        level + 0.143,
-        v,
-        1,
-        scale,
-        1,
-        s === 1 ? 0x535633 : 0x414b2a,
-        s * 60 + i * 53,
-      )
-    }
-    if (i % 4 !== 2) {
-      const y = level + 0.354 + 0.06 * Math.sin(1.65 * i)
-      beam(u, level + 0.145, v, u + 0.022, y + 0.02, v, 0.011, 0.013, 0x52562d)
-      relief(
-        'clichy-corolla',
-        florets,
-        u + 0.022,
-        y,
-        v,
-        1,
-        1,
-        1,
-        [0x8d3928, 0xae5742, 0xe0bba1, 0x993021, 0xb78274][i % 5],
-      )
-    }
-  }
+  // Pelargoniums of every red and pink, uneven and spilling over the edge,
+  // with leafier plants among them. A45571X and A47098.
+  const mixed = [0x9c2f24, 0xb8462f, 0xd9a090, 0xe6d3c4, 0xa83a3a, 0xc9776c]
+  const lie = { y: level + 0.13, shade: 0.1 }
+  thicket('pelargonium', [x, a + 0.05], [x, b - 0.05], Math.ceil(d / 0.2), {
+    ...lie,
+    size: 0.7,
+    depth: wide * 0.75,
+    uneven: 0.35,
+    colours: mixed,
+  })
+  thicket('foliage', [x, a + 0.1], [x, b - 0.1], Math.ceil(d / 0.6), {
+    ...lie,
+    size: 0.6,
+    depth: wide * 0.6,
+    uneven: 0.4,
+  })
 }
 function grass() {
   const g = new BoxGeometry(1, 1, 1),
@@ -402,40 +374,67 @@ function grass() {
   g.computeVertexNormals()
   return g
 }
-function stairs(west: boolean) {
+// Turf on a slope, from the foot at x to the head at X.
+function slope(key: string, x: number, X: number, z: number, d: number, low: number, high: number) {
+  sward(key, () => {
+    const g = new BufferGeometry(),
+      a = z - d / 2,
+      b = z + d / 2
+    g.setAttribute(
+      'position',
+      new Float32BufferAttribute([x, low, a, x, low, b, X, high, a, X, high, b], 3),
+    )
+    g.setIndex(x < X ? [0, 1, 2, 2, 1, 3] : [0, 2, 1, 2, 3, 1])
+    g.computeVertexNormals()
+    return g
+  })
+  const n = Math.max(1, Math.round(d / 0.56)),
+    m = Math.max(1, Math.round(Math.abs(X - x) / 0.56))
+  const lean = new Vector3(low - high, X - x, 0).normalize()
+  if (lean.y < 0) lean.negate()
+  grow(
+    'sward',
+    Array.from({ length: n * m }, (_, i) => {
+      const t = ((i % m) + 0.5) / m,
+        v = z - d / 2 + ((Math.floor(i / m) + 0.5) * d) / n
+      return {
+        x: x + (X - x) * t,
+        y: low + (high - low) * t,
+        z: v,
+        height: 0.9 + 0.25 * Math.sin(i * 1.7),
+        turn: (i * 7 * Math.PI) / 2,
+        tilt: lean,
+      }
+    }),
+  )
+}
+function steps() {
   const g = gallery,
-    center = west ? g.entry : g.exit,
-    s = west ? 1 : -1,
-    inner = west ? g.edge : g.back,
+    center = g.entry,
     span = g.tread * g.count,
-    x = inner - s * span,
+    x = g.edge - span,
     w = g.half * 2
   for (let i = 0; i < g.count; i++) {
-    box(x + s * (i + 0.5) * g.tread, 0, center, g.tread, (i + 1) * g.rise, w, plaster)
-    box(x + s * (i * g.tread - 0.007), (i + 1) * g.rise - 0.029, center, 0.017, 0.029, w, edge)
+    box(x + (i + 0.5) * g.tread, 0, center, g.tread, (i + 1) * g.rise, w, plaster)
+    box(x + i * g.tread - 0.007, (i + 1) * g.rise - 0.029, center, 0.017, 0.029, w, edge)
   }
   for (const l of both) {
     const z = center + l * (g.half + 0.1)
-    relief('clichy-grade', grass, (x + inner) / 2, 0, z, span, level, 0.2, plaster, west ? 0 : 180)
+    relief('clichy-grade', grass, (x + g.edge) / 2, 0, z, span, level, 0.2, plaster)
     const a = l < 0 ? g.north : center + g.half + 0.2,
       b = l < 0 ? center - g.half - 0.2 : g.south
     const side = (a + b) * 0.5
-    relief('clichy-grade', grass, (x + inner) / 2, 0, side, span, 0.616, b - a, 0x757c43, west ? 0 : 180)
-    box(x - s * 0.05, 0, side, 0.13, 0.153, b - a, base)
-    box(inner + s * 0.069, level - 0.04, z, 0.139, 0.202, 0.2, edge)
+    slope('clichy-slope' + l, x, g.edge, side, b - a, 0.13, level + 0.03)
+    box(x - 0.05, 0, side, 0.13, 0.153, b - a, base)
+    box(g.edge + 0.069, level - 0.04, z, 0.139, 0.202, 0.2, edge)
     box(x, 0, z, 0.23, 0.212, 0.2, edge)
   }
-}
-function chair(x: number, z: number) {
-  const wood = 0x987455
-  for (const s of both) {
-    const a = x + s * 0.167
-    beam(a, level, z - 0.217, a, level + 0.467, z + 0.177, 0.018, 0.021, lead)
-    beam(a, level, z + 0.191, a, level + 0.443, z - 0.16, 0.018, 0.021, lead)
-    beam(a, level + 0.43, z - 0.159, a, level + 0.81, z - 0.21, 0.021, 0.019, lead)
+  // Towards the river the steps run the full length of the platform.
+  const length = g.south - g.north
+  for (let i = 0; i < g.count; i++) {
+    const u = g.back + span - (i + 0.5) * g.tread
+    box(u, 0, (g.north + g.south) / 2, g.tread, (i + 1) * g.rise, length, plaster)
   }
-  for (const h of [0.702, 0.799]) box(x, level + h - 0.046, z - 0.202, 0.395, 0.057, 0.02, wood)
-  for (let i = -2; i <= 2; i++) box(x, level + 0.448, z + i * 0.071, 0.406, 0.021, 0.06, wood)
 }
 function arcade() {
   const g = gallery,
@@ -445,8 +444,18 @@ function arcade() {
     w = g.east - g.west,
     h = 3.238
   box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level, d, 0xd4cbb9)
-  stairs(true)
-  stairs(false)
+  steps()
+  const wing = bows[0].x + width
+  for (const v of [g.north + 0.1, g.south - 0.1])
+    box(
+      (wing + g.back + g.tread * g.count) / 2,
+      0,
+      v,
+      g.back + g.tread * g.count - wing,
+      level + 0.42,
+      0.2,
+      plaster,
+    )
   // Continuous roof. A45571X gives the high east fascia, A45590 the opposing
   // device on a much shorter raised strip.
   box(center, h + 0.194, z, w + 0.35, 0.361, d, plaster)
@@ -531,10 +540,7 @@ function arcade() {
     [g.north, g.entry - g.half],
     [g.entry + g.half, g.south],
   ])
-    box(g.edge + lawn / 2, level, (a + b) / 2, lawn, 0.03, b - a, 0x757c43)
-  // A45571X, with their backs to the flowers.
-  for (const v of [167, 167.6, 168.2, 168.9, 174.2, 175.9, 176.5])
-    group(g.east - 0.95, 0, v, 90, () => chair(0, 0))
+    slope('clichy-strip' + a, g.edge, g.edge + lawn, (a + b) / 2, b - a, level + 0.03, level + 0.03)
 }
 // Two ends replace both generic towers. The open arcade is emitted once.
 export function clichy() {
@@ -550,7 +556,7 @@ export function clichy() {
     front = x - 1.526
   box((x + east) / 2, 0, mid, east - x, high, d, base)
   box((x + east) / 2, high - 0.03, mid, east - x + 0.03, 0.041, d + 0.03, edge)
-  relief('clichy-grade', grass, x - 0.763, 0, mid, 1.526, 0.686, d, 0x727838)
+  slope('clichy-terrace', front, x, mid, d, 0.13, high - 0.05)
   for (const v of [z + 0.05, south - 0.05])
     relief('clichy-grade', grass, x - 0.763, 0, v, 1.526, 0.709, 0.1, plaster)
   box(front - 0.04, 0, mid, 0.13, 0.153, d, base)

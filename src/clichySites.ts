@@ -23,7 +23,8 @@ export const gallery = {
   porch: 45.36,
   porches: [165.4, 177.4],
   edge: 44.42,
-  back: 50.7,
+  // The paving runs on to the river road, level with the gallery. A45571X.
+  back: 53,
   tread: 0.385,
   rise: 0.125,
   count: 6,
@@ -61,7 +62,10 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   if (x < g.edge - span - pad || x > g.back + span + pad) return false
   // Inclined turf on either side of the steps, then the flower edges.
   if (x < g.west - 0.2 + pad && Math.abs(z - g.entry) > g.half - pad) return true
-  if (x > g.east - 0.59 - pad && Math.abs(z - g.exit) > g.half - pad) return true
+  if (x > g.east - 0.59 - pad && x < g.east + 0.72 + pad && Math.abs(z - g.exit) > g.half - pad)
+    return true
+  // A low wall closes either end of the platform beyond the pavilions.
+  if (x > bows[0].x + width && Math.min(z - g.north, g.south - z) < 0.2 + pad) return true
   if (x > g.west - 0.2 - pad && x < g.east + 0.2 + pad)
     for (const pier of g.piers)
       if (

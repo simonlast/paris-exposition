@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, beam, group, relief, drum } from './kit.ts'
 import { level } from './clichySites.ts'
 import { eastern, turf } from './lambertSites.ts'
+import { carvedFigure } from './maitriseFigure.ts'
 import { turned } from './turned.ts'
 
 // Separate silhouette studies. A45568S and A45571X show opposite
@@ -156,8 +157,8 @@ export function seated(x: number, z: number) {
   relief('clichy-seated', () => study(true), x, level + 0.645, z, 1.065, 1.065, 1.065, stone)
 }
 // The archer stands at the edge of Lambert's lawn, on the axis of his garden.
-// A45590 and A45568S put him at (36.4, 170.3), the aerial at (36, 171.5).
-export const archer = { x: 36.2, z: 170.9 }
+// A45590 and A45568S put him at (36.4, 170.3), the aerial at (36.0, 171.5).
+export const archer = { x: 36.42, z: 170.3 }
 export function court() {
   // Threshold stones cross the court from the lawn to the foot of the slope.
   for (const [z, joints] of [
@@ -169,6 +170,9 @@ export function court() {
     for (let i = 1; i < ends.length; i++)
       box((ends[i - 1] + ends[i]) / 2, 0, z, ends[i] - ends[i - 1] - 0.012, 0.062, 0.58, 0xebe5d6)
   }
+  // A smaller version of the carved figure before La Maîtrise.
+  const small = { x: 36.55, z: 173.6 }
+  group(small.x, turf(small.x - eastern.x, small.z - eastern.z), small.z, 0, () => carvedFigure(0.42))
   const h = turf(archer.x - eastern.x, archer.z - eastern.z) - 0.02
   group(archer.x, h, archer.z, 0, () => {
     box(0, 0, 0, 1.078, 0.133, 0.96, stone)
