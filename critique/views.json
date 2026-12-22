@@ -9939,6 +9939,34 @@
      "The door openings show too much inside; in the plate they are nearly black."
     ],
     "holds": "It is now the building in the plate: ringed panels between blue timbers, the glass bay, two eight-sided doors with signs, the stepped fountain, stairs, path and flower beds."
+   },
+   {
+    "release": "esplanade 3eb74533",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Basin, steps and pier: one grey tone, ruler-sharp edges, no joints or chips, the same diagonal streak on every slab, and dead flat water",
+     "The front sits in dull grey shade under a nearly white sky, and the road is a burnt-out sheet; the plate has the front in soft sun",
+     "The circles on the gable are clean sparse targets; the plate has a dense, fine, irregular pattern. Bargeboards are thick blank slabs with cube brackets",
+     "Glass barely reflects, so the bay reads beige and empty where the plate is dark and glinting; the hanging cloth is a corrugated sheet and the sign is two rows of blank squares",
+     "The rooms behind the doors are flat, bright and empty where the plate is nearly black",
+     "Holes and floating pieces at the right eave: sky through the join, a side roof cutting through brackets, a splintered roof corner",
+     "Tiles are equal scallops with a smooth tube for a ridge; the plate has a toothed ridge",
+     "The evergreen is too wide and covers half the left door; the hedge is leggy where the plate's is clipped; pale geranium leaves are sparse",
+     "Climbers on the pergola are thin strings of flat chips where the plate has dense masses",
+     "A lamp post stands at the right edge and a blue mural on the far gable that the plate does not show"
+    ],
+    "holds": "The real front is there: canted glass bay, two eight-sided doors with boards, patterned panels, paired casements, fluted basin and steps."
    }
   ],
   "pictures": [

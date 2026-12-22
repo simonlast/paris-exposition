@@ -364,6 +364,21 @@ layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2.5 · be
 10. A blue mural fills the gable of the building at the right; the plate shows it plain and pale from here.
 11. The door openings show too much inside; in the plate they are nearly black.
 
+**esplanade 3eb74533, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. Basin, steps and pier: one grey tone, ruler-sharp edges, no joints or chips, the same diagonal streak on every slab, and dead flat water
+2. The front sits in dull grey shade under a nearly white sky, and the road is a burnt-out sheet; the plate has the front in soft sun
+3. The circles on the gable are clean sparse targets; the plate has a dense, fine, irregular pattern. Bargeboards are thick blank slabs with cube brackets
+4. Glass barely reflects, so the bay reads beige and empty where the plate is dark and glinting; the hanging cloth is a corrugated sheet and the sign is two rows of blank squares
+5. The rooms behind the doors are flat, bright and empty where the plate is nearly black
+6. Holes and floating pieces at the right eave: sky through the join, a side roof cutting through brackets, a splintered roof corner
+7. Tiles are equal scallops with a smooth tube for a ridge; the plate has a toothed ridge
+8. The evergreen is too wide and covers half the left door; the hedge is leggy where the plate's is clipped; pale geranium leaves are sparse
+9. Climbers on the pergola are thin strings of flat chips where the plate has dense masses
+10. A lamp post stands at the right edge and a blue mural on the far gable that the plate does not show
+
 **Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
 
 ## A45486
