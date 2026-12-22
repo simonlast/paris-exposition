@@ -229,8 +229,10 @@
    "PP"
   ],
   "files": [
-   "sculpture/petit-tympanum-normal.webp",
-   "sculpture/petit-tympanum-shade.webp",
+   "sculpture/petit-tympanum-low-normal.webp",
+   "sculpture/petit-tympanum-low-shade.webp",
+   "sculpture/petit-tympanum-high-normal.webp",
+   "sculpture/petit-tympanum-high-shade.webp",
    "sculpture/petit-cherubs-0-normal.webp",
    "sculpture/petit-cherubs-0-shade.webp",
    "sculpture/petit-cherubs-1-normal.webp",

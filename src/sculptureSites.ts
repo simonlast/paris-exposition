@@ -537,7 +537,8 @@ function petitCasts(): Site[] {
   for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
   // Beside and over the door.
   for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
-  all.push(at('tympanum', 0, 12.65, 12.2))
+  // In two pieces, so that each keeps its detail.
+  all.push(at('tympanum-low', 0, 12.65, 12.2), at('tympanum-high', 0, 12.65 + 4.254, 12.2))
   // The arms of Paris fill both gables, nine groups of children and nudes the
   // piers over the windows of each wing.
   for (const s of [-1, 1]) {
@@ -548,7 +549,7 @@ function petitCasts(): Site[] {
   // A reclining nude wraps round the hollow between wing and porch.
   for (const s of [-1, 1]) {
     const back = 2.3 * (1 - Math.SQRT1_2)
-    all.push(at('corner', s * (porch.side + back), 11.1, wing.wall + 0.4 + back, s * 45))
+    all.push(at('corner', s * (porch.side + back), 11.13, wing.wall + 0.4 + back, s * 45))
   }
   // Horns of plenty spill from the ends of the pediment on both bows.
   for (const s of [-1, 1])
@@ -556,7 +557,7 @@ function petitCasts(): Site[] {
       const a = (k * 11.4 * Math.PI) / 180
       const out = bowRadius - 0.42
       // Seen from outside, k turns right on the south bow and left on the north.
-      all.push(at(s * k > 0 ? 'horn-left' : 'horn-right', s * (pavilion.axis + bowCentre + out * Math.cos(a)), 17.2, out * Math.sin(a), s * 90 - s * k * 11.4))
+      all.push(at(s * k > 0 ? 'horn-left' : 'horn-right', s * (pavilion.axis + bowCentre + out * Math.cos(a)), 17.213, out * Math.sin(a), s * 90 - s * k * 11.4))
     }
   for (const s of [-1, 1]) {
     for (let k = 0; k < 4; k++) all.push(at(s < 0 ? 'band' : 'band-right', s * 5.155, 6 + k * 2.6, 12.98, 0, { scale: 0.963, wide: 1.038 }))

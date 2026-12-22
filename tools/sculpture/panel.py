@@ -105,6 +105,10 @@ def turn(n, x, y):
 
 v, f = sheet(h)
 lv, lf = fast_simplification.simplify(v, f, target_count=a.faces, agg=3)
+# One run can stop short of the target on rough carving.
+for agg in (3, 5, 7, 9):
+    if len(lf) > a.faces:
+        lv, lf = fast_simplification.simplify(lv, lf, target_count=a.faces, agg=agg)
 small = max(1, round((2 * R * C / a.far / 12) ** 0.5))
 fv, ff = fast_simplification.simplify(*sheet(cv2.resize(h, (C // small, R // small), interpolation=cv2.INTER_AREA)), target_count=a.far, agg=7)
 log('reduced', len(f), len(lf), len(ff), 'depth', round(float(h.max() - a.back), 3), 'm')
@@ -135,6 +139,12 @@ edge = lv[:, 2] < a.back * 0.5
 g = n[np.clip((uv[:, 1] * R).astype(int), 0, R - 1), np.clip((uv[:, 0] * C).astype(int), 0, C - 1)]
 write.normals = turn(np.where(edge[:, None], ln, g), lv[:, 0], lv[:, 1])
 lv, fv = bend(lv), bend(fv)
+# A cut outline can start above the panel's foot. Stand it on its lowest point.
+foot = float(lv[:, 1].min())
+lv[:, 1] -= foot
+fv[:, 1] -= fv[:, 1].min()
+if foot > 0.005:
+    log('raise it by', round(foot, 3), 'm')
 if a.mirror and a.arch:
     lf, ff = lf[:, ::-1], ff[:, ::-1]
 write(a.out + '.bin', lv, uv, lf, (fv, ff))
