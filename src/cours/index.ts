@@ -25,6 +25,15 @@ import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConsta
 import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
 import { porteFabert } from '../gates/fabert.ts'
 import { porteGrenelle } from '../gates/grenelle.ts'
+import {
+  archFrames,
+  archPapers,
+  jouetForms,
+  jouetFrames,
+  lawnBlades,
+  pictures,
+  villageFrame,
+} from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -97,6 +106,8 @@ export const coursForms = {
   'Porte Grenelle-Constantine': () => porteGrenelle(92),
   'Métro Invalides': metroEntrance,
   'Lamps Fabert': fabertLamps,
+  // The Village du jouet, see src/jouet.
+  ...jouetForms,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
 }
 export type CoursForm = keyof typeof coursForms
@@ -138,11 +149,15 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
+  for (const frame of archFrames) within(frame(), archPapers)
+  within(villageFrame(), pictures)
+  within(villageFrame(), lawnBlades)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  for (const [name, frame] of Object.entries(jouetFrames)) add(name as CoursForm, frame())
   const { x, z, hang } = bills()
   within(
     streetFrames['Fence Fabert middle']().multiply(

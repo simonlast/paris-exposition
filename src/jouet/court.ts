@@ -1,0 +1,792 @@
+import { letters, type Form, type XYZ } from '../cours/form.ts'
+import { turfed } from '../gardens.ts'
+import { paper } from '../paintings.ts'
+import { arch, archPapers, leaf, shutters } from './arches.ts'
+import { column, toadstool, windmill } from './mill.ts'
+import {
+  arches,
+  columns,
+  ends,
+  great,
+  lamps,
+  mill,
+  pickets as fences,
+  platform,
+  stalls,
+} from './plan.ts'
+import { both, cut, deck, hoops, paint, pickets, rounded, smooth } from './parts.ts'
+import { gaps } from './stalls.ts'
+
+const ink = 0x3c4660
+
+// Blue tapered mast with four yellow arms (A47247).
+function lamp(f: Form, x: number, z: number) {
+  f.at(x, 0, z, 0, () => {
+    const mast = (y0: number, y1: number, a: number, b: number, colour: number) => {
+      f.use('wood', colour)
+      const p = (s: number, y: number, i: number): XYZ => {
+        const k = [
+          [-1, 1],
+          [1, 1],
+          [1, -1],
+          [-1, -1],
+        ][i % 4]
+        return [(k[0] * s) / 2, y, (k[1] * s) / 2]
+      }
+      for (let i = 0; i < 4; i++) f.quad(p(a, y0, i), p(a, y0, i + 1), p(b, y1, i + 1), p(b, y1, i))
+    }
+    f.use('wood', 0xd8cda2)
+    f.box(0, 0, 0, 0.66, 0.16, 0.66, 0.012)
+    f.use('wood', paint.yellow)
+    for (const [y, w] of [
+      [0.16, 0.42],
+      [0.25, 0.37],
+      [0.34, 0.42],
+      [0.42, 0.35],
+    ])
+      f.box(0, y, 0, w, 0.085, w, 0.018)
+    mast(0.5, 3.24, 0.29, 0.215, 0x6885b4)
+    mast(3.36, 4.78, 0.205, 0.165, 0x6885b4)
+    mast(4.92, 5.3, 0.15, 0.13, 0x596f97)
+    mast(5.3, 5.5, 0.13, 0.0, 0x596f97)
+    f.use('wood', paint.yellow)
+    for (const y of [3.2, 3.29, 3.38])
+      f.box(0, y, 0, y === 3.29 ? 0.25 : 0.29, 0.07, y === 3.29 ? 0.25 : 0.29, 0.016)
+    for (const y of [4.74, 4.83, 4.92])
+      f.box(0, y, 0, y === 4.83 ? 0.2 : 0.235, 0.07, y === 4.83 ? 0.2 : 0.235, 0.014)
+    for (let k = 0; k < 4; k++)
+      f.at(0, 0, 0, k * 90, () => {
+        // Arm sawn from a board: up from the mast, over, and down in a scroll.
+        const line = smooth(
+          [
+            [0.07, 4.93],
+            [0.2, 5.14],
+            [0.42, 5.13],
+            [0.58, 4.86],
+            [0.74, 4.63],
+            [0.94, 4.6],
+            [1.1, 4.62],
+          ],
+          2,
+          true,
+        )
+        const top: number[][] = [],
+          low: number[][] = []
+        line.forEach(([x, y], i) => {
+          const a = line[Math.max(0, i - 1)],
+            b = line[Math.min(line.length - 1, i + 1)],
+            l = Math.hypot(b[0] - a[0], b[1] - a[1])
+          const nx = -(b[1] - a[1]) / l,
+            ny = (b[0] - a[0]) / l,
+            t = 0.062 - (0.022 * i) / line.length
+          top.push([x + nx * t, y + ny * t])
+          low.push([x - nx * t, y - ny * t])
+        })
+        cut(f, paint.yellow, [...low, ...top.reverse()], -0.03, 0.06)
+        f.use('wood', paint.yellow, 1.05)
+        const ball = Array.from({ length: 9 }, (_, i) => {
+          const a = -Math.PI / 2 + (i * Math.PI) / 8
+          return [4.72 + 0.055 * Math.sin(a), 0.055 * Math.cos(a)]
+        })
+        f.lathe(1.0, 0, ball, 12)
+        // Lantern: dark hipped lid, yellow frame, clear glass.
+        const X = 1.0,
+          t = 4.5,
+          w = 0.33,
+          h = 0.3
+        f.use('zinc', 0x3e4146)
+        const lid: XYZ[] = [
+          [X - 0.27, t, 0.27],
+          [X + 0.27, t, 0.27],
+          [X + 0.27, t, -0.27],
+          [X - 0.27, t, -0.27],
+        ]
+        for (let i = 0; i < 4; i++) f.tri(lid[i], lid[(i + 1) % 4], [X, t + 0.13, 0])
+        f.quad(lid[3], lid[2], lid[1], lid[0])
+        f.use('wood', paint.yellow)
+        for (const y of [t - 0.03, t - h - 0.02]) {
+          for (const e of both) {
+            f.box(X, y, (e * w) / 2, w + 0.03, 0.03, 0.03)
+            f.box(X + (e * w) / 2, y, 0, 0.03, 0.03, w)
+          }
+        }
+        for (const a of both)
+          for (const b of both) f.box(X + (a * w) / 2, t - h, (b * w) / 2, 0.026, h, 0.026)
+        f.use('zinc', 0x8d8d86)
+        f.box(X, t - h - 0.02, 0, w, 0.012, w)
+        f.lathe(
+          X,
+          0,
+          [
+            [t - h, 0.012],
+            [t - h + 0.1, 0.012],
+          ],
+          6,
+        )
+        f.use('glass', 0xe8e3d2)
+        f.lathe(
+          X,
+          0,
+          [
+            [t - h + 0.1, 0.02],
+            [t - h + 0.15, 0.04],
+            [t - h + 0.2, 0.03],
+            [t - h + 0.225, 0],
+          ],
+          10,
+        )
+        f.use('pane', 0xeef0ea)
+        const g = w / 2 - 0.004
+        for (let i = 0; i < 4; i++)
+          f.at(X, 0, 0, i * 90, () =>
+            f.quad([-g, t - h, g], [g, t - h, g], [g, t - 0.03, g], [-g, t - 0.03, g]),
+          )
+      })
+  })
+}
+
+// Show cases of the Société française des bébés et jouets and of Jumeau, on a
+// low platform under one felt roof.
+const cases = { left: 9.7, right: 16.9, far: -1.65, near: 3.3 }
+function pavilion(f: Form) {
+  const { left, right, far, near, y } = platform
+  f.use('stone', 0xc0b8a4)
+  deck(f, rounded(left, right, far, near, 0.25, 3), 0, y)
+  deck(f, rounded(left - 0.32, right + 0.18, far - 0.32, near + 0.32, 0.3, 3), 0, y / 2)
+  const under = 3.44
+  const bands = [
+    [y + 0.12, y + 0.42, 0x7f93ab],
+    [y + 0.42, y + 0.52, 0xb8664c],
+    [y + 0.6, y + 0.68, 0xd3bd6c],
+    [under - 0.5, under - 0.3, 0xb7ab54],
+    [under - 0.56, under - 0.52, 0x8b97a4],
+  ].sort((a, b) => a[0] - b[0])
+  for (const [x, z] of columns) column(f, x, z, 0.45, y, under, bands)
+  toadstool(
+    f,
+    rounded(left - 0.75, right + 0.75, far - 0.75, near + 0.75, 2.1, 8),
+    [11.85, 0.8],
+    under,
+    [
+      [0.1, 0, 4.32],
+      [0.2, 0, 4.7],
+      [0.34, 0, 5.15],
+      [0.52, 0, 5.52],
+      [0.72, 0, 5.74],
+      [0.88, 0, 5.82],
+      [1, 0, 5.84],
+    ],
+  )
+  const c = cases,
+    mid = (c.far + c.near) / 2
+  // Banded piers at the corners of the middle block.
+  const pier = (x: number, z: number) => {
+    let q = y
+    for (const [a, b, colour] of [
+      [y + 0.02, y + 0.4, 0x5b6f94],
+      [y + 0.4, y + 0.5, 0xe2dccb],
+      [y + 0.5, y + 0.66, 0xb8664c],
+      [y + 0.72, y + 0.8, 0xd8b56a],
+      [2.78, 2.98, 0xb8664c],
+      [3.04, 3.24, 0x4c5f86],
+    ]) {
+      f.use('plaster', paint.cream, 1.05)
+      f.box(x, q, z, 0.42, a - q, 0.42)
+      f.use('plaster', colour)
+      f.box(x, a, z, 0.42, b - a, 0.42)
+      q = b
+    }
+    f.use('plaster', paint.cream, 1.05)
+    f.box(x, q, z, 0.42, under - q, 0.42)
+  }
+  for (const x of [14.45]) for (const z of [c.far - 0.02, c.near + 0.02]) pier(x, z)
+  const side = (x: number, z: number, turn: number, w: number, lights: number) =>
+    f.at(x, 0, z, turn, () => {
+      f.use('plaster', paint.cream)
+      f.box(0, y, -0.08, w, 1.12 - y, 0.16)
+      f.box(0, 2.5, -0.08, w, under - 2.5, 0.16)
+      f.use('wood', 0xeee6cf)
+      f.box(0, 1.12, -0.05, w, 0.05, 0.2, 0.006)
+      for (let i = 0; i <= lights; i++)
+        f.box(-w / 2 + (w * i) / lights, 1.12, -0.06, 0.13, 1.4, 0.13, 0.006)
+      f.use('pane', 0xeef2ee)
+      f.quad([-w / 2, 1.15, -0.03], [w / 2, 1.15, -0.03], [w / 2, 2.52, -0.03], [-w / 2, 2.52, -0.03])
+      f.use('weave', 0x55504a)
+      f.box(0, 1.12, -0.45, w - 0.1, 0.03, 0.7)
+    })
+  const wide = 4.5,
+    x0 = c.left + wide / 2,
+    x1 = (14.7 + c.right) / 2
+  for (const [z, turn] of [
+    [c.near, 0],
+    [c.far, 180],
+  ] as const) {
+    side(x0, z, turn, wide, 2)
+    side(x1, z, turn, c.right - 14.7, 1)
+    f.use('wood', 0x8d5a45)
+    f.at(x0, 0, z, turn, () =>
+      letters(f, 'SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS', 0, 2.88, 0.004, 3.7, 0.21, 0.02, 0.006),
+    )
+    f.at(x1, 0, z, turn, () => {
+      letters(f, 'BÉBÉ JUMEAU', 0, 3.08, 0.004, 1.2, 0.17, 0.018, 0.006)
+      letters(f, 'FABRIQUE DE BÉBÉS', 0, 2.82, 0.004, 1.6, 0.14, 0.015, 0.006)
+    })
+  }
+  side(c.left, mid, 90, c.near - c.far, 2)
+  side(c.right, mid, -90, c.near - c.far, 2)
+  // Dolls and soft animals in rows on the shelf.
+  const coats = [0xd8b9a4, 0xb9c4cf, 0xe5dcc8, 0xbd7f6d, 0x8fa088, 0xd9c27c]
+  const doll = (x: number, z: number, s: number) => {
+    f.use('weave', coats[Math.floor(f.random() * 6)], f.vary(0.1))
+    f.lathe(
+      x,
+      z,
+      [
+        [1.15, 0.13 * s],
+        [1.15 + 0.1 * s, 0.11 * s],
+        [1.15 + 0.24 * s, 0.05 * s],
+        [1.15 + 0.3 * s, 0.045 * s],
+        [1.15 + 0.31 * s, 0],
+      ],
+      12,
+      0.12,
+      7,
+    )
+    f.use('wood', 0xe6c2a4)
+    const h = 1.15 + 0.38 * s
+    const ball = (r: number, a0 = -Math.PI / 2) =>
+      Array.from({ length: 8 }, (_, i) => {
+        const a = a0 + ((Math.PI / 2 - a0) * i) / 7
+        return [h + r * Math.sin(a), Math.max(0, r * Math.cos(a))]
+      })
+    f.lathe(x, z, ball(0.075 * s), 12)
+    f.use('weave', [0x5a3d28, 0xc49a52, 0x2f2926, 0xe9e0cc][Math.floor(f.random() * 4)])
+    f.lathe(x, z, ball(0.084 * s, 0.05), 12)
+  }
+  for (const [l, r] of [
+    [c.left + 0.25, 14.1],
+    [14.8, c.right - 0.25],
+  ])
+    for (const [z0, o] of [
+      [c.near - 0.32, -1],
+      [c.far + 0.32, 1],
+    ])
+      for (const [row, s] of [
+        [0, 0.75],
+        [0.3, 1.15],
+      ])
+        for (let x = l + 0.08; x < r; x += 0.24 + 0.14 * f.random())
+          doll(x, z0 + o * row, s * f.vary(0.2))
+}
+
+// Figures sawn from board and painted, traced from A47245S and A47198S.
+type Shape = readonly [colour: number, points: string]
+const read = (s: string) => s.split(' ').map((p) => p.split(',').map(Number))
+type Check = { pale: number; dark: number; points: string; lean: number }
+const chequer = (pale: number, dark: number, points: string, lean: number): Check => ({
+  pale,
+  dark,
+  points,
+  lean,
+})
+const walker: Shape[] = [
+  [0xb5a93f, '472,1152 505,1168 440,1250 467,1300 455,1306 398,1252'],
+  [0xb5a93f, '560,1172 595,1155 640,1280 688,1268 692,1290 640,1312 622,1312'],
+  [0xd9dde0, '488,1090 530,1090 548,1105 508,1168 470,1142'],
+  [0xd9dde0, '526,1088 580,1090 598,1152 560,1172'],
+  [0xd6b98a, '418,1040 434,1056 400,1084 388,1076'],
+  [0xd6b98a, '664,1044 697,1080 684,1101 650,1072'],
+  [
+    0x57804a,
+    '478,965 470,975 415,1038 432,1056 462,1028 458,1082 624,1093 624,1040 652,1068 664,1042 620,990 612,955 590,920 560,903 522,903 498,922',
+  ],
+  [0xe6ddcc, '512,864 571,860 570,886 552,902 530,902 514,888'],
+  [0xb0603a, '512,864 545,861 528,882 516,884'],
+  [ink, '513,797 556,795 560,850 584,848 584,859 514,862'],
+]
+const girl: Shape[] = [
+  [0xd6b98a, '920,988 934,990 975,1048 960,1064 936,1040'],
+  [0xd6b98a, '1064,1132 1128,1178 1118,1200 1050,1158'],
+  [0xd6b98a, '880,1232 894,1248 874,1268 856,1256'],
+  [0xd6b98a, '1032,1262 1058,1288 1040,1308 1016,1280'],
+  [0xd9c96b, '848,1252 872,1268 906,1306 878,1328 822,1282'],
+  [0xd9c96b, '1086,1258 1112,1278 1112,1300 1072,1334 1040,1312 1070,1290'],
+  [ink, '940,1142 1046,1238 1018,1282 966,1236 912,1266 886,1230 924,1192 916,1180'],
+  [0xe2d2a8, '1000,1050 1022,1034 1046,1036 1061,1056 1060,1082 1042,1102 1016,1100 1000,1078'],
+  [0xcfae4e, '1000,1072 1000,1050 1022,1034 1048,1037 1058,1052 1034,1064 1020,1058 1010,1076'],
+]
+const boy: Shape[] = [
+  [0xd6b98a, '1346,1140 1348,1164 1274,1172 1268,1154'],
+  [0xd6b98a, '1484,1158 1552,1184 1546,1206 1476,1180'],
+  [0xb56a42, '1384,1212 1450,1212 1528,1258 1508,1302 1414,1254 1312,1296 1294,1254'],
+  [0x8a9cb8, '1264,1258 1294,1246 1304,1272 1276,1280'],
+  [0x8a9cb8, '1512,1284 1534,1292 1526,1318 1504,1306'],
+  [0xd9c96b, '1230,1270 1262,1256 1300,1328 1294,1342 1258,1338'],
+  [0xd9c96b, '1546,1260 1580,1258 1592,1290 1586,1326 1560,1352 1524,1340 1546,1316'],
+  [0xdcb878, '1379,1080 1394,1060 1424,1057 1444,1076 1445,1102 1430,1122 1396,1122 1381,1106'],
+  [0xb0653c, '1379,1086 1392,1062 1416,1056 1432,1062 1412,1086 1398,1090 1404,1122 1390,1118'],
+]
+const holes: Shape[] = [
+  [0x3a3a30, '876,1276 888,1290 874,1304 862,1290'],
+  [0x3a3a30, '1078,1276 1090,1290 1078,1304 1064,1290'],
+  [0x3a3a30, '1282,1290 1296,1302 1276,1308 1268,1298'],
+]
+function figure(f: Form, shapes: Shape[], place: (p: number[]) => number[], z: number) {
+  shapes.forEach(([colour, s], i) => cut(f, colour, read(s).map(place), z, 0.014 + i * 0.0012))
+}
+// Checks and stripes lie on their own thin boards.
+function checks(
+  f: Form,
+  { pale, dark, points, lean }: Check,
+  place: (p: number[]) => number[],
+  z: number,
+) {
+  const outline = read(points)
+  cut(f, dark, outline.map(place), z, 0.022)
+  const inside = (x: number, y: number) => {
+    let odd = false
+    outline.forEach(([a, b], i) => {
+      const [c, d] = outline[(i + 1) % outline.length]
+      if (b > y !== d > y && x < a + ((c - a) * (y - b)) / (d - b)) odd = !odd
+    })
+    return odd
+  }
+  const xs = outline.map((p) => p[0]),
+    ys = outline.map((p) => p[1])
+  const m = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
+  f.use('wood', pale)
+  for (let i = -9; i <= 9; i++)
+    for (let j = -9; j <= 9; j++) {
+      const co = Math.cos(lean),
+        si = Math.sin(lean),
+        p = (a: number, b: number) => [m[0] + a * co - b * si, m[1] + a * si + b * co],
+        s = 13.5,
+        h = 4.3
+      const q = [
+        p(i * s - h, j * s - h),
+        p(i * s + h, j * s - h),
+        p(i * s + h, j * s + h),
+        p(i * s - h, j * s + h),
+      ]
+      if (q.every(([x, y]) => inside(x, y))) f.slab(q.map(place), z + 0.0205, 0.0035)
+    }
+}
+function gardenFences(f: Form) {
+  for (const [i, { from, to }] of fences.entries()) {
+    const l = Math.hypot(to[0] - from[0], to[1] - from[1])
+    const turn = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
+    f.at((from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2, turn, () =>
+      pickets(f, -l / 2, l / 2, i ? 1.3 : 1.05, i ? 0.19 : 0.19, 0.105),
+    )
+  }
+  // 1,000 px of A47245S span 2.7 m at the fence, and the grass is at y 1310.
+  const s = 0.0027
+  f.at(1.45, 0, 1.86, -1, () => {
+    const place = ([x, y]: number[]) => [(x - 940) * s, (1318 - y) * s]
+    figure(f, walker, place, 0.02)
+    figure(f, girl, place, 0.02)
+    figure(f, boy, place, 0.02)
+    checks(
+      f,
+      chequer(
+        0xeae2d2,
+        0xb96a3e,
+        '978,1064 1008,1096 1060,1136 1046,1158 1022,1146 986,1184 944,1142 972,1112 956,1080',
+        0.72,
+      ),
+      place,
+      0.02,
+    )
+    checks(
+      f,
+      chequer(
+        0xe8e6de,
+        0x8398bb,
+        '1346,1140 1384,1130 1392,1122 1440,1122 1448,1140 1484,1156 1476,1178 1450,1168 1450,1212 1384,1212 1384,1164 1348,1162',
+        0,
+      ),
+      place,
+      0.02,
+    )
+    figure(f, holes, place, 0.024)
+    f.use('wood', 0x7d95b8)
+    for (const [a, b] of [
+      [
+        [494, 1094],
+        [476, 1134],
+      ],
+      [
+        [508, 1096],
+        [488, 1148],
+      ],
+      [
+        [522, 1098],
+        [500, 1158],
+      ],
+      [
+        [538, 1096],
+        [564, 1164],
+      ],
+      [
+        [552, 1094],
+        [576, 1160],
+      ],
+      [
+        [566, 1094],
+        [588, 1154],
+      ],
+    ]) {
+      const [p, q] = [place(a), place(b)]
+      f.bar([p[0], p[1], 0.036], [q[0], q[1], 0.036], 0.012, 0.012)
+    }
+    // Seams of the coat and gilt lines on the hat.
+    for (const [a, b, c, w] of [
+      [[545, 925], [618, 996], 0x2f3b2a, 0.006],
+      [[526, 948], [626, 1048], 0x2f3b2a, 0.006],
+      [[470, 975], [462, 1028], 0x2f3b2a, 0.006],
+      [[535, 797], [534, 836], 0xc7a63a, 0.007],
+      [[516, 836], [558, 834], 0xc7a63a, 0.007],
+    ] as const) {
+      f.use('wood', c)
+      const [p, q] = [place([...a]), place([...b])]
+      f.bar([p[0], p[1], 0.05], [q[0], q[1], 0.05], 0.006, w)
+    }
+  })
+  // The man with the slate and his geese. The plate shows the
+  // fence at 43 degrees, so its pixels are wider than they are high.
+  f.at(20.55, 0, -0.36, 5.5, () => {
+    const k = 0.0032
+    const at =
+      (x0: number, y0: number, sx: number, sy: number) =>
+      ([x, y]: number[]) => [(x - x0) * sx, (y0 - y) * sy]
+    const man = at(820, 1318, 0.0043, 0.0033)
+    figure(
+      f,
+      [
+        [0xb9a43a, '787,1282 862,1282 862,1318 787,1326'],
+        [0x3f4a72, '804,1210 822,1210 822,1290 804,1290'],
+        [0xe4ded0, '776,975 776,830 790,812 830,812 846,880 906,903 818,970'],
+        [
+          0xb0603a,
+          '776,976 860,972 868,920 888,922 888,1030 912,1080 896,1098 876,1072 886,1222 778,1204',
+        ],
+        [ink, '802,970 860,970 862,1010 854,1054 882,1100 884,1196 802,1188'],
+        [0xe4ded0, '798,782 836,776 846,792 836,816 826,820 826,836 802,834'],
+        [0x3b3228, '796,788 818,780 814,798 800,802'],
+        [0xd3b95c, '757,802 784,768 786,700 804,686 828,704 832,752 868,768'],
+      ],
+      man,
+      0.02,
+    )
+    f.use('wood', 0x7f92b8)
+    for (const [x, y] of [
+      [790, 846],
+      [816, 862],
+      [788, 896],
+      [842, 868],
+      [792, 936],
+      [812, 924],
+      [838, 836],
+    ]) {
+      const p = Array.from({ length: 10 }, (_, i) =>
+        man([x + 9 * Math.cos((i * Math.PI) / 5), y + 12 * Math.sin((i * Math.PI) / 5)]),
+      )
+      f.slab(p, 0.034, 0.004)
+    }
+    f.use('wood', 0x7f92b8)
+    for (const y of [1222, 1242, 1262])
+      f.slab(
+        [
+          [792, y],
+          [820, y],
+          [820, y + 11],
+          [792, y + 11],
+        ].map(man),
+        0.036,
+        0.003,
+      )
+    f.use('wood', 0x2f2d2c)
+    for (const [a, b] of [
+      [
+        [798, 855],
+        [820, 922],
+      ],
+      [
+        [820, 922],
+        [848, 902],
+      ],
+      [
+        [778, 880],
+        [818, 970],
+      ],
+      [
+        [818, 970],
+        [906, 903],
+      ],
+    ]) {
+      const [p, q] = [man(a), man(b)]
+      f.bar([p[0], p[1], 0.04], [q[0], q[1], 0.04], 0.006, 0.006)
+    }
+    // Goose traced once, the second on the plate being the clearest.
+    const body = smooth(
+      read(
+        '1300,1274 1330,1290 1380,1296 1440,1284 1480,1240 1504,1180 1520,1140 1530,1124 1552,1122 1562,1140 1550,1172 1532,1210 1520,1270 1500,1340 1470,1390 1420,1412 1370,1400 1330,1350',
+      ),
+      2,
+    )
+    for (const x of [1.05, 2.15, 3.2]) {
+      const goose = at(1420 - x / k, 1450, k, 0.0025)
+      cut(f, 0xe2ddce, body.map(goose), 0.05, 0.02)
+      cut(f, 0xb9963c, read('1549,1130 1588,1164 1540,1174').map(goose), 0.052, 0.022)
+      cut(
+        f,
+        0xb9963c,
+        read('1392,1372 1412,1376 1410,1430 1454,1440 1450,1452 1390,1446').map(goose),
+        0.052,
+        0.022,
+      )
+      f.use('wood', 0x4b5c78)
+      const p = goose([1530, 1143])
+      f.slab(
+        Array.from({ length: 10 }, (_, i) => [
+          p[0] + 0.022 * Math.cos((i * Math.PI) / 5),
+          p[1] + 0.028 * Math.sin((i * Math.PI) / 5),
+        ]),
+        0.07,
+        0.003,
+      )
+    }
+  })
+}
+const lawns = {
+  west: rounded(-1.35, 4.6, -2.2, 5.2, 1, 5),
+  east: rounded(19.2, 25.6, -2.5, 3.3, 1, 5),
+}
+const bank = (x: number, z: number) => {
+  const d = Math.max(mill.far - z, z - mill.near)
+  return Math.max(0.02, Math.min(mill.y - 0.03, mill.y * (1 - (d - 0.05) / 1.0)))
+}
+const banks = [
+  [-14.4, -4.6, mill.far - 1, mill.far - 0.02],
+  [-14.4, -4.6, mill.near + 0.02, mill.near + 1],
+] as const
+export function lawnBlades() {
+  for (const line of Object.values(lawns)) turfed(line, () => 0.05)
+  for (const [l, r, a, b] of banks)
+    turfed(
+      [
+        [l, a],
+        [r, a],
+        [r, b],
+        [l, b],
+      ],
+      bank,
+      { tile: 0.34 },
+    )
+}
+
+export function court(f: Form) {
+  pavilion(f)
+  for (const [x, z] of lamps) lamp(f, x, z)
+  f.use('stone', 0x59643a)
+  for (const line of Object.values(lawns)) deck(f, line, -0.05, 0.05)
+  for (const [l, r, a, b] of banks) {
+    const north = b < 0
+    const p = (x: number, y: number, z: number): XYZ => [x, y, z]
+    const [zl, zh] = north ? [a, b] : [b, a]
+    if (north) f.quad(p(r, 0, zl), p(l, 0, zl), p(l, mill.y - 0.04, zh), p(r, mill.y - 0.04, zh))
+    else f.quad(p(l, 0, zl), p(r, 0, zl), p(r, mill.y - 0.04, zh), p(l, mill.y - 0.04, zh))
+    for (const x of [l, r]) {
+      const e = x === r ? 1 : -1
+      if (e > 0 === north) f.tri(p(x, 0, zh), p(x, 0, zl), p(x, mill.y - 0.04, zh))
+      else f.tri(p(x, 0, zl), p(x, 0, zh), p(x, mill.y - 0.04, zh))
+    }
+    hoops(
+      f,
+      [
+        [l, zl],
+        [r, zl],
+      ],
+      0.36,
+      0.14,
+    )
+  }
+  for (const line of Object.values(lawns)) hoops(f, [...line, line[0]])
+  gardenFences(f)
+}
+
+export function entrances(f: Form) {
+  const { north, east } = arches
+  f.at(north.x, 0, north.z, north.turn, () => {
+    arch(f)
+    shutters(f)
+  })
+  f.at(east.x, 0, east.z, east.turn, () => {
+    arch(f)
+    // Way in on the left and way out on the right, with a fence between them.
+    for (const [x, word] of [
+      [-1.47, 'ENTRÉE'],
+      [1.32, 'SORTIE'],
+    ] as const) {
+      leaf(f, x, -0.42, 0.9, 2.1)
+      f.use('wood', 0xb9583c)
+      const plate = (e: number) => [
+        [e * 0.3, 1.53],
+        [e * 0.36, 1.62],
+        [e * 0.36, 1.7],
+        [e * 0.3, 1.79],
+      ]
+      f.slab(
+        [...plate(1), ...plate(-1).reverse()].map(([a, b]) => [x + a, b]),
+        -0.4,
+        0.02,
+      )
+      f.use('wood', 0xf0e9da)
+      letters(f, word, x, 1.603, -0.378, 0.52, 0.12, 0.021, 0.004)
+      for (const e of both) f.box(x + e * 0.32, 1.653, -0.378, 0.02, 0.02, 0.004)
+    }
+    f.at(0.5, 0, -1.25, 65, () => pickets(f, -0.8, 0.8, 1.15, 0.155, 0.08))
+  })
+  // Name on the wall beside the way in (A45675S).
+  f.at(30.62, 0, 0, -90, () => {
+    f.use('wood', 0xa9573c)
+    letters(f, 'VILLAGE DU', 8.45, 2.83, 0.012, 1.75, 0.21, 0.05, 0.02)
+    letters(f, 'JOUET', 8.25, 2.3, 0.012, 2.45, 0.42, 0.09, 0.02)
+  })
+  // Iron railing on a stone kerb along the pavement.
+  const line = [
+    [31.2, -4.25],
+    [31.3, -6.4],
+    [31.2, -8.2],
+    [30.7, -10],
+    [29.6, -11.8],
+  ]
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = line[i - 1],
+      [c, d] = line[i],
+      l = Math.hypot(c - a, d - b)
+    f.at((a + c) / 2, 0, (b + d) / 2, (Math.atan2(d - b, c - a) * 180) / Math.PI, () => {
+      f.use('stone', 0xb8b0a0)
+      f.box(0, 0, 0, l + 0.05, 0.16, 0.34, 0.012)
+      f.use('metal', 0x2c2c2c)
+      for (const y of [0.24, 0.92, 1.08]) f.box(0, y, 0, l, 0.026, 0.03)
+      const n = Math.round(l / 0.13)
+      for (let k = 0; k <= n; k++) {
+        const x = -l / 2 + (l * k) / n,
+          tall = k % 3 === 0
+        f.box(x, 0.16, 0, 0.018, tall ? 1.02 : 0.93, 0.018)
+        if (tall)
+          f.lathe(
+            x,
+            0,
+            [
+              [1.17, 0.012],
+              [1.2, 0.022],
+              [1.22, 0.012],
+              [1.32, 0],
+            ],
+            6,
+          )
+        else if (k % 3 === 1)
+          f.tube(
+            Array.from({ length: 11 }, (_, m) => {
+              const t = (m / 10) * 1.6 * Math.PI,
+                r = 0.055 - 0.003 * m
+              return [x + 0.065 + r * Math.cos(t), 0.99 + r * Math.sin(t), 0] as const
+            }),
+            0.006,
+            4,
+          )
+      }
+    })
+  }
+}
+export { windmill }
+
+// Pictures cut from one sheet, 1,024 px square: painted medallions, the shop
+// displays, the scrolls on the end gables and the flower of the passages.
+const sheet = (x: number, y: number, w: number, h: number) =>
+  [x / 1024, 1 - (y + h) / 1024, (x + w) / 1024, 1 - y / 1024] as const
+const medal = [0, 1, 2, 3, 4].map((i) => sheet(i * 204 + 1, 1, 198, 282))
+const view = [0, 1, 2, 3, 5].map((i) =>
+  sheet((i % 2) * 404 + 2, 292 + Math.floor(i / 2) * 244, 396, 236),
+)
+const scroll = sheet(814, 292, 196, 196),
+  flower = sheet(814, 496, 196, 196)
+// Medallions seen on the plates by shop. The other shops repeat them.
+const seen: Record<number, number> = { 5: 0, 4: 1, 3: 2, 1: 3, 7: 4 }
+const shown: Record<number, number> = { 5: 0, 4: 2, 3: 3, 6: 1 }
+export function pictures() {
+  const at: number[] = [],
+    uv: number[] = [],
+    index: number[] = []
+  // Middle of a picture on a front whose frame is x, z and turn.
+  const hang = (
+    s: { x: number; z: number; turn: number },
+    x: number,
+    y: number,
+    z: number,
+    outline: number[][],
+    [u0, v0, u1, v1]: readonly number[],
+  ) => {
+    const b = (s.turn * Math.PI) / 180,
+      co = Math.cos(b),
+      si = Math.sin(b)
+    const w = Math.max(...outline.map((p) => p[0])),
+      h = Math.max(...outline.map((p) => p[1]))
+    const from = at.length / 3
+    for (const [p, q] of outline) {
+      const X = x + p
+      at.push(s.x + X * co - z * si, y + q, s.z + X * si + z * co)
+      uv.push(u0 + ((u1 - u0) * (p / w + 1)) / 2, v0 + ((v1 - v0) * (q / h + 1)) / 2)
+    }
+    for (let i = 1; i < outline.length - 1; i++) index.push(from, from + i, from + i + 1)
+  }
+  const oval = Array.from({ length: 36 }, (_, i) => [
+    0.34 * Math.cos((i * Math.PI) / 18),
+    0.53 * Math.sin((i * Math.PI) / 18),
+  ])
+  const box = (w: number, h: number) => [
+    [-w / 2, -h / 2],
+    [w / 2, -h / 2],
+    [w / 2, h / 2],
+    [-w / 2, h / 2],
+  ]
+  stalls.forEach((s, i) => {
+    const wide = s === great
+    hang(s, 0, 3.48, -0.193, oval, medal[seen[i] ?? (i * 3 + (i >> 2)) % 5])
+    const v = view[shown[i] ?? (i * 2 + (i >> 1)) % 5]
+    if (wide) for (const e of both) hang(s, e * 1.05, 1.52, -0.6, box(2.05, 1.66), view[e > 0 ? 2 : 1])
+    else hang(s, 0, 1.52, -0.6, box(s.w - 0.25, 1.66), v)
+  })
+  for (const g of gaps) hang(g, 0.02, 1.17, -0.026, box(0.31, 0.31), flower)
+  for (const s of ends) {
+    // Back wall of the end shops, on the street.
+    const b = (s.turn * Math.PI) / 180
+    const o = {
+      x: s.x + Math.sin(b) * (s.d + 0.1),
+      z: s.z - Math.cos(b) * (s.d + 0.1),
+      turn: s.turn + 180,
+    }
+    hang(o, 0, 3.03, 0.046, box(0.72, 0.72), scroll)
+  }
+  for (const [z, turn] of [
+    [-8.3, 0],
+    [10.35, 180],
+  ])
+    for (const e of [-1, 0, 1])
+      hang({ x: -10, z, turn }, e * 1.68, 1.68, -0.09, box(1.5, 1.36), view[(e + 2 + turn / 90) % 5])
+  // Displays in the show cases, back to back on a board down the middle.
+  for (const [z, turn] of [
+    [cases.near - 0.8, 0],
+    [cases.far + 0.8, 180],
+  ])
+    for (const [x, w, k] of [
+      [10.85, 2.1, 0],
+      [13.05, 2.1, 2],
+      [15.8, 2, 3],
+    ])
+      hang({ x, z, turn }, 0, 1.83, 0, box(w, 1.4), view[k])
+  paper('jouet-1', at, uv, index, { tone: 0x8f8a80 })
+}
+export { archPapers }

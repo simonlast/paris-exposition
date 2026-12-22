@@ -1,0 +1,143 @@
+// The Village du jouet, plan I.127 of the official report, between the porte
+// de Latour-Maubourg and the station. Eight Auguste Léon plates solved
+// together give the heights. See docs/places/toy-village.md.
+// Lengths run in the frame of the village: x along its long axis, z to the south.
+export const village = { x: -175, z: 132.5, bearing: -6.2 }
+// Middle of each shop front. The bearing turns its +z, the way out to the
+// visitor, clockwise from the south.
+export type Stall = { x: number; z: number; turn: number; w: number; d: number }
+const row = (xs: number[], z: number, turn: number): Stall[] =>
+  xs.map((x) => ({ x, z, turn, w: 2.45, d: 2.65 }))
+export const north = row(
+  [4.45, 7.5, 10.62, 13.75, 16.85, 19.97, 23.05, -5.1, -15.2, -18.3, -21.4],
+  -8.3,
+  0,
+)
+export const south = row(
+  [-21.4, -18.2, -14.9, -5.1, -2.1, 1.05, 4.1, 7.3, 10.4, 13.5, 16.6, 19.7, 22.6],
+  10.35,
+  180,
+)
+export const turned: Stall[] = [
+  { x: 26.55, z: -7.39, turn: 36, w: 2.45, d: 2.2 },
+  { x: 25.59, z: 8.75, turn: 139, w: 2.25, d: 2.4 },
+  { x: -24.78, z: -7.38, turn: -28, w: 2.45, d: 2.5 },
+  { x: -27.31, z: -5.64, turn: -43.5, w: 2.4, d: 2.3 },
+  { x: -29.13, z: -3.37, turn: -63, w: 2.4, d: 2.3 },
+  { x: -29.15, z: 4.84, turn: -114, w: 2.4, d: 2.3 },
+  { x: -27.22, z: 7.42, turn: -135, w: 2.35, d: 2.3 },
+  { x: -24.62, z: 9.31, turn: -158, w: 2.4, d: 2.5 },
+]
+// These two show their backs to the street, on either side of the east arch.
+export const ends: Stall[] = [
+  { x: 27.5, z: -4.36, turn: 90, w: 2.45, d: 2.9 },
+  { x: 27.3, z: 5.4, turn: 90, w: 2.45, d: 2.8 },
+]
+export const great: Stall = { x: -29.5, z: 0.55, turn: -90, w: 4.5, d: 2.7 }
+export const stalls = [...north, ...south, ...turned, ...ends, great]
+
+// Middle and front of the arches. The larger opening of the north arch faces
+// the village and that of the east arch faces the street.
+export const arches = {
+  north: { x: 0.45, z: -8.02, turn: 0 },
+  east: { x: 30.88, z: 0.39, turn: -90 },
+}
+// Wall round the back of the stalls, clockwise from the north arch.
+export const ring: readonly (readonly [number, number])[][] = [
+  [
+    [3.9, -11.35],
+    [25.4, -11.35],
+    [27.4, -11.2],
+    [29.2, -10.7],
+    [30.2, -10.1],
+    [30.55, -9.6],
+    [30.55, -5.75],
+  ],
+  [
+    [30.2, 6.8],
+    [30, 9],
+    [28.9, 11.6],
+    [26.6, 13.2],
+    [23.6, 13.5],
+    [-22, 13.5],
+    [-26.8, 12.4],
+    [-30.6, 9.3],
+    [-32.8, 5],
+    [-33.2, 0.4],
+    [-32.5, -4.3],
+    [-30, -8.5],
+    [-26.4, -10.9],
+    [-22, -11.35],
+    [-3, -11.35],
+  ],
+]
+// Lamps, solved from five plates.
+export const lamps = [
+  [4.51, -3.61],
+  [-3.04, -3.41],
+  [-22.47, -3.8],
+  [4.96, 5.23],
+  [-1.58, 5.37],
+  [20.08, -3.4],
+] as const
+export const platform = { left: 4.7, right: 18.75, far: -2.5, near: 4.1, y: 0.29 }
+export const mill = { x: -9.05, z: 0.9, left: -14.8, right: -4.4, far: -2.4, near: 4.3, y: 0.62 }
+export const columns = [
+  [5.42, -1.75],
+  [18.28, -1.8],
+  [5.45, 3.4],
+  [18.28, 3.35],
+] as const
+// Picket fences of the two lawns, with their cut-out figures.
+export const pickets = [
+  { from: [-1.25, 1.8], to: [4.5, 1.7] },
+  { from: [18.95, -0.38], to: [24.9, -0.9] },
+] as const
+
+type Box = readonly [l: number, r: number, far: number, near: number]
+const boxes: readonly Box[] = [
+  [9.6, 17, -1.7, 3.35],
+  [mill.left - 4.2, mill.right, mill.far, mill.near],
+  [-13, -7, -11, -7.3],
+  [-13, -7, 9.4, 13],
+  // Legs and leaves of the arches.
+  [-2.95, -1.45, -9.7, -8],
+  [2.35, 3.85, -9.7, -8],
+  [-1.5, 2.4, -9.4, -9],
+  [29.3, 30.9, -2.95, -1.5],
+  [29.3, 30.9, 2.3, 3.7],
+  [30.35, 30.6, -1.5, -0.75],
+  [30.35, 30.6, 1.65, 2.3],
+  // The two lawns.
+  [-1.35, 4.6, -2.2, 5.2],
+  [19.2, 25.6, -2.5, 3.3],
+  // Railing on the street.
+  [30.4, 31.4, -10, -4.4],
+]
+export function jouetHit(x: number, z: number, pad: number) {
+  const dx = x - village.x,
+    dz = z - village.z
+  if (Math.abs(dx) > 37 || Math.abs(dz) > 18) return false
+  const a = (village.bearing * Math.PI) / 180
+  const u = dx * Math.cos(a) + dz * Math.sin(a),
+    v = dz * Math.cos(a) - dx * Math.sin(a)
+  for (const [l, r, far, near] of boxes)
+    if (u > l - pad && u < r + pad && v > far - pad && v < near + pad) return true
+  for (const s of stalls) {
+    const b = (s.turn * Math.PI) / 180,
+      p = (u - s.x) * Math.cos(b) + (v - s.z) * Math.sin(b),
+      q = (v - s.z) * Math.cos(b) - (u - s.x) * Math.sin(b)
+    // The rail stands 0.7 m before the front.
+    if (Math.abs(p) < s.w / 2 + 0.33 + pad && q > -s.d - pad && q < 0.72 + pad) return true
+  }
+  for (const [p, q] of [...lamps, ...columns]) if (Math.hypot(u - p, v - q) < 0.42 + pad) return true
+  for (const line of ring)
+    for (let i = 1; i < line.length; i++) {
+      const [p, q] = line[i - 1],
+        e = line[i][0] - p,
+        g = line[i][1] - q
+      const t = Math.max(0, Math.min(1, ((u - p) * e + (v - q) * g) / (e * e + g * g)))
+      if (Math.hypot(u - p - e * t, v - q - g * t) < pad + 0.12) return true
+    }
+  return false
+}
