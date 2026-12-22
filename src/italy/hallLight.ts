@@ -26,15 +26,15 @@ float arched(vec2 q,float soft){
 vec3 hallShade(vec3 albedo,vec3 p,vec3 n,vec3 eye){
   const vec3 sky=vec3(1.,.985,.95),amber=vec3(1.,.86,.62);
   vec3 e=vec3(0.);
-  for(float s=-1.;s<2.;s+=2.)e+=2.9*sky*opening(p,n,vec3(s*${n(window - 0.3)},3.9,${n(middle)}),vec3(-s,0.,0.),6.);
+  for(float s=-1.;s<2.;s+=2.)e+=2.15*sky*opening(p,n,vec3(s*${n(window - 0.3)},3.9,${n(middle)}),vec3(-s,0.,0.),6.);
   e+=.5*mix(sky,amber,.35)*opening(p,n,vec3(0.,8.6,${n(V.back + 0.1)}),vec3(0.,0.,1.),8.);
-  e+=2.1*ajar*sky*opening(p,n,vec3(0.,2.2,${n(V.door.back)}),vec3(0.,0.,-1.),6.);
+  e+=1.5*ajar*sky*opening(p,n,vec3(0.,2.2,${n(V.door.back)}),vec3(0.,0.,-1.),6.);
   // The walls send back a soft, slightly warm light, weaker down in the niches.
   float deep=smoothstep(.1,1.6,${n(V.back)}-p.z)+smoothstep(.1,1.6,p.z-${n(V.front)});
-  e+=vec3(.088,.087,.084)*(.8+.2*n.y)*mix(1.,.62,min(1.,deep));
+  e+=vec3(.06,.06,.059)*(.8+.2*n.y)*mix(1.,.62,min(1.,deep));
   // Corners see less of the room.
   vec3 w=1.-abs(n),gap=vec3(${n(V.half)}-abs(p.x),p.y,min(abs(p.z-(${n(V.back)})),abs(${n(V.front)}-p.z)));
-  vec3 nook=1.-vec3(.42,.3,.42)*w*exp(-1.3*max(gap,vec3(0.)));
+  vec3 nook=1.-vec3(.5,.34,.5)*w*exp(-1.*max(gap,vec3(0.)));
   e*=nook.x*nook.y*nook.z;
   // Little daylight finds its way through the two arches at the end.
   float hidden=smoothstep(0.,.9,${n(V.back - 0.05)}-p.z)*step(3.,abs(p.x));
@@ -71,8 +71,12 @@ vec3 hallShade(vec3 albedo,vec3 p,vec3 n,vec3 eye){
     float across=abs(abs(h.x)-${n(V.clere.pitch)}*step(${n(V.clere.pitch / 2)},abs(h.x)));
     float upper=step(sun.z,-1e-3)*step(0.,high)*smoothstep(-dim,dim,${n(V.clere.half)}-across)*smoothstep(-dim,dim,h.y-${n(V.clere.sill)})*smoothstep(-dim,dim,${n(V.clere.head)}-h.y);
     beam+=upper*vec3(1.,.8,.5)*max(0.,dot(n,sun))*2.3;
-    // The patch of sun warms the room around it.
-    e+=vec3(.05,.042,.03);
+    // The patch of sun warms the room around it. When it falls before the
+    // steps it lights what stands near.
+    vec3 patch0=vec3(-.6,.3,-10.6),pool=patch0-p;float away=dot(pool,pool);
+    vec3 pane=patch0+sun*max(0.,(side*${n(window)}-patch0.x)/(abs(sun.x)<1e-3?1e-3:sun.x));
+    float lands=step(.03,sun.y)*arched(vec2(pane.z-${n(middle)},pane.y),.3);
+    e+=vec3(.03,.026,.02)+lands*vec3(.62,.55,.43)*max(0.,(dot(n,pool)*inversesqrt(away+.01)+.25)/1.25)/(1.6+away);
   #endif
   // Reflections: each opening is traced along the mirrored ray.
   vec3 r=reflect(-eye,n);
@@ -91,7 +95,7 @@ vec3 hallShade(vec3 albedo,vec3 p,vec3 n,vec3 eye){
     shine+=1.6*ajar*smoothstep(-b,b,${n(V.door.half)}-abs(q.x))*smoothstep(-b,b,${n(V.door.top)}-q.y)*smoothstep(-b,b,q.y)/(1.+gloss*gloss*9.);
   }
   shine*=1.-hidden;
-  float room=(.13+.06*r.y)*(1.-.8*hidden);
+  float room=(.1+.05*r.y)*(1.-.8*hidden);
   float edge=pow(1.-max(0.,dot(eye,n)),5.);
   vec3 f0=mix(vec3(.04),albedo,metal);
   vec3 f=f0+(max(vec3(1.-gloss),f0)-f0)*edge;
@@ -131,7 +135,7 @@ export const hallPatches: Record<HallFinish, Patch> = {
     vec2 q=vPlan+.35*vec2(texture2D(weather,vPlan*.21).r,texture2D(weather,vPlan*.19+.4).r);
     float vein=abs(texture2D(weather,q*vec2(.31,.47)).r-.42);
     float cloud=texture2D(weather,q*.13+.2).r-.35;
-    diffuseColor.rgb*=1.-.12*smoothstep(.05,0.,vein)-.1*cloud;gloss=.34;`,
+    diffuseColor.rgb*=1.-.2*smoothstep(.05,0.,vein)-.13*cloud;gloss=.34;`,
   },
   // Yellow marble of Siena with violet brown veins.
   sienna: {
@@ -174,7 +178,7 @@ export const hallPatches: Record<HallFinish, Patch> = {
     vec3 c=mod(cell.x+cell.y,2.)<.5?mix(vec3(.27,.255,.22),vec3(.35,.325,.275),pick):mix(vec3(.13,.137,.13),vec3(.2,.19,.165),pick);
     c=mix(c*(.92+.16*hash21(cell+5.)),vec3(.25,.24,.21),far);
     diffuseColor.rgb=c*mix(1.,mix(1.35,1.,cut.x*cut.y),1.-far)*(1.+.7*(texture2D(grain,vPlan*1.4).g-.245));
-    gloss=.14+.08*hash21(cell+3.)*(1.-far);`,
+    gloss=.2+.08*hash21(cell+3.)*(1.-far);`,
   },
   // Milky painted glass, lit from inside.
   bowl: {
@@ -182,7 +186,11 @@ export const hallPatches: Record<HallFinish, Patch> = {
     vec3 leaf=texture2D(painted,1.-(1.-vPlan/32.)*vec2(1.,2./3.)).rgb;
     leaf=mix(leaf,vec3(.92,.89,.8),.6);diffuseColor.rgb=leaf;emitted=leaf*leaf*vec3(1.,.93,.8)*.16;gloss=.12;`,
   },
-  pool: { map: 'gloss=.03;emitted=vec3(.3,.3,.24);' },
+  pool: {
+    map: `
+    float ripple=texture2D(weather,vPlan*.06).r-.35;
+    diffuseColor.rgb*=.3+.2*ripple;gloss=.03;emitted=vec3(.055,.062,.05)*(1.+.8*ripple);`,
+  },
   glaze: { map: 'gloss=.1;' },
   // Leaded glass. Pale quarries between dark cames, with a coloured border.
   glow: {

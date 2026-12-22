@@ -17,7 +17,7 @@ const white = 0xeeebe4,
   // Yellow marble of Siena at the foot of the walls, and the pale veined marble
   // of the steps.
   yellow = 0xbfae98,
-  step = 0xf0e6d3
+  step = 0xe9dcc6
 const rect = (l: number, b: number, r: number, t: number) => [
   [l, b],
   [r, b],
@@ -880,6 +880,8 @@ function corridor(f: Mason) {
   )
   f.use('plaster', white)
   f.quad([-r, 1.72, d], [r, 1.72, d], [r, spring, d], [-r, spring, d])
+  f.use('velvet', 0x3f4039)
+  f.quad([-r, 0, d], [r, 0, d], [r, 1.72, d], [-r, 1.72, d])
   // Folded velvet, hung on a rod.
   f.use('velvet', 0x77796f)
   skin(
@@ -1762,7 +1764,7 @@ export const profile: Point[] = [
 function bowl(f: Mason) {
   const { a, b, z } = V.bowl,
     base = V.dais[1].top
-  const wave = (u: number) => 0.012 * Math.sin(u * 48)
+  const wave = (u: number) => 0.012 * Math.sin(u * 24)
   const point = (u: number, k: number, y: number): XYZ => [
     a * k * Math.sin(u),
     y,
@@ -1801,21 +1803,34 @@ function bowl(f: Mason) {
       f.tri(A.p, C.p, D.p, [A.n, C.n, D.n], [...A.c, ...C.c, ...D.c])
     }
   f.use('glaze', 0xe9e4d2)
-  // Broad lip with a scalloped edge, inner slope and the water.
-  const m2 = 192
-  for (let i = 0; i < m2; i++) {
-    const [u, U] = [(i / m2) * 2 * Math.PI, ((i + 1) / m2) * 2 * Math.PI]
-    const y = (t: number) => 1.31 + wave(t)
-    const hem = (t: number) => y(t) - 0.03 - 0.016 * Math.abs(Math.sin(t * 24))
-    const ring = (k: number, h: (t: number) => number, K: number, H: (t: number) => number) =>
-      f.quad(point(u, k, h(u)), point(U, k, h(U)), point(U, K, H(U)), point(u, K, H(u)))
-    const top = (t: number) => y(t) + 0.03
-    ring(1.03, hem, 1.035, y)
-    ring(1.035, y, 1.02, top)
-    ring(1.02, top, 0.965, top)
-    ring(0.965, top, 0.9, () => 1.22)
-    f.quad(point(U, 1.03, hem(U)), point(u, 1.03, hem(u)), point(u, 0.99, y(u) - 0.01), point(U, 0.99, y(U) - 0.01))
-  }
+  // Broad lip with a scalloped edge, rolled over and down to the water. Each
+  // point of the section has its height, and the way it faces out and up.
+  const lip: [number, (t: number) => number, number, number][] = [
+    [0.99, () => 1.3, -0.3, -1],
+    [1.022, (t) => 1.272 - 0.018 * Math.abs(Math.sin(t * 24)), 0.5, -0.9],
+    [1.036, (t) => 1.29 - 0.012 * Math.abs(Math.sin(t * 24)), 1, 0],
+    [1.034, () => 1.325, 1, 0.35],
+    [1.02, () => 1.342, 0.5, 0.9],
+    [0.995, () => 1.345, 0, 1],
+    [0.968, () => 1.335, -0.6, 0.8],
+    [0.945, () => 1.3, -0.85, 0.5],
+    [0.9, () => 1.22, -0.8, 0.6],
+  ]
+  const turns = 384
+  for (let i = 0; i < turns; i++)
+    for (let j = 1; j < lip.length; j++) {
+      const corner = (p: number, q: number) => {
+        const u = (p / turns) * 2 * Math.PI,
+          [k, y, o, h] = lip[q]
+        return {
+          p: point(u, k, y(u) + (q > 2 && q < 7 ? 0.35 * wave(u) : 0)),
+          n: new T.Vector3(o * Math.sin(u), h, o * Math.cos(u)).normalize(),
+        }
+      }
+      const [A, B, C, D] = [corner(i, j - 1), corner(i + 1, j - 1), corner(i + 1, j), corner(i, j)]
+      f.tri(A.p, B.p, C.p, [A.n, B.n, C.n])
+      f.tri(A.p, C.p, D.p, [A.n, C.n, D.n])
+    }
   leading(f, (x, h, out) => {
     const [k, y] = on(1 - h)
     return point(x, k + out, y - out)
