@@ -22,8 +22,8 @@ const edges: [string, number, number][] = [
   ['T', 1.36, 1.525],
 ]
 const cut: Cut = {
-  s: 0.033,
-  t: 0.029,
+  s: 0.028,
+  t: 0.025,
   corner: 0.02,
   own: {
     L: (_w, h, s) => [rect(0, 0, s, h * 1.5)],
@@ -38,6 +38,6 @@ const cut: Cut = {
   },
 }
 const name = (): Form[] => edges.flatMap(([c, l, r]) => block(c, l, r, -0.1, 0.18, cut))
-export const gantName = (): Sign => ({ forms: name(), depth: 0.034 })
+export const gantName = (): Sign => ({ forms: name(), depth: 0.03 })
 // Over the stair the same line is narrower. Its size is inferred.
-export const gantStair = (): Sign => ({ forms: shift(name(), 0, 0, 0.669, 1), depth: 0.034 })
+export const gantStair = (): Sign => ({ forms: shift(name(), 0, 0, 0.669, 1), depth: 0.03 })

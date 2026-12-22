@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { grassPlot } from '../gardens.ts'
 import { ironPot } from '../cours/sweden.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 
@@ -596,11 +597,9 @@ function dioramaHall(f: Form) {
 
 // Lawn up to a gravel walk 7 m before the front, and shrubs along the oval, by
 // floor rays through plate II-65.
-function garden(f: Form) {
-  const [l, r, n, s] = [-16, 15.2, 0.75, 7]
+const plot = (() => {
+  const [l, r, n, s] = [-16, 15.2, 0.75, 7] // west, east, north and south edges
   const curve = (x: number) => s + 0.35 * Math.sin(x * 0.21 + 0.4)
-  const cols = 26,
-    slices = 11
   // Oval first, then the straight front of the cell.
   const near = (x: number) => {
     const q = 1 - ((x - diorama.x) / (diorama.rx + 0.15)) ** 2
@@ -610,20 +609,22 @@ function garden(f: Form) {
         ? n
         : -6
   }
+  return { l, r, curve, near }
+})()
+export function espritLawn() {
+  const { l, r, curve, near } = plot
+  const xs = Array.from({ length: 53 }, (_, i) => l + ((r - l) * i) / 52)
+  grassPlot(
+    'esprit-lawn',
+    [...xs.map((x) => [x, curve(x)] as const), ...xs.reverse().map((x) => [x, near(x)] as const)],
+    () => 0.06,
+  )
+}
+function garden(f: Form) {
+  const { l, r, curve, near } = plot
+  const cols = 26
   for (let k = 0; k < cols; k++) {
     const [a, b] = [l + ((r - l) * k) / cols, l + ((r - l) * (k + 1)) / cols]
-    f.use('lawn', 0xffffff)
-    for (let i = 0; i < slices; i++) {
-      const y = 0.05 + (i / (slices - 1)) * 0.06
-      f.level(i / (slices - 1))
-      f.quad(
-        [a, y, curve(a)],
-        [b, y, curve(b)],
-        [b, y, near(b)],
-        [a, y, near(a)],
-        [a, curve(a), b, curve(b), b, near(b), a, near(a)],
-      )
-    }
     f.use('stone', 0x59643a)
     f.quad([a, 0.045, curve(a)], [b, 0.045, curve(b)], [b, 0.045, near(b)], [a, 0.045, near(a)])
     f.quad([a, -0.1, curve(a)], [b, -0.1, curve(b)], [b, 0.05, curve(b)], [a, 0.05, curve(a)])

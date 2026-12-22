@@ -77,14 +77,14 @@ Every sign, ranked by how visible it is and how wrong it was.
 |---|---|---|---|
 | La Maîtrise | A47095, A45532S | Cut 3 cm into the wall | Done |
 | Belgique | A47136S, A47137S | Square letters cut deep. Depth inferred | Done |
-| Studium-Louvre, door and eight boards | A45551, A45506, A46181X | Pale raised letters on a rail, painted boards | Done |
+| Studium-Louvre, door and eight boards | A45551, A45506, A46181X, A45560S | Pale raised letters on a rail, painted boards | Done |
 | Place Clichy | A45499S, A45571X | Dark strips standing off the plaster. The west face is too oblique to read and repeats another | Done |
 | Primavera | A47102S | Raised, pale on pale discs | Done |
 | Poland, front and gate | A45677, A45411S | Dark on the front, cut and gilded on the gate | Done |
 | Czechoslovakia | A45401S | Pale raised letters | Done, with the kiosk (A46201) |
 | Pavillon du Gant | A47967S, A47968S | Thin plaster letters | Done. The line over the stair is inferred |
 | Goldscheider | A47970 | White on black boxes | Done |
-| Diamond workshop | A47092S | White on glass | With the south esplanade thread, in `src/south/diamantaires.ts` |
+| Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. The glass is with the south esplanade thread, in `src/south/diamantaires.ts` |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
 | Pomone, Au Bon Marché | A47152S, A45587S | Slim metal, some letters set with bulbs | Done |
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Next |
