@@ -12,6 +12,7 @@
 - Hands and feet built finger by finger and toe by toe from capsules (`lambert/hand.py`, `lambert/feet.py`). The first fresh critic failed the shaped hands as lumps.
 - Laying the mesh's outline over the 1937 photograph. Her head was too high and narrow, her shoulders too high, and the child's head faced the wrong way. Moving those did more than any surface work.
 - The child's head as a form of its own (`lambert/headturn.py`): cut free, turned to match the ear and outline in the 1937 photograph, his face lifted to look up at her, then joined again on true distances.
+- Filling hollows and calming whole regions on true distances (`lambert/fuller.py`): breasts grow out of the chest, no step at the waist, the child's back is one long curve. Gentle and wide works (4 to 7 mm per metre, fading over 60 to 80 mm). Strong and narrow leaves a seam at its own edge.
 - Folds drawn as strokes on the photograph and pressed into the form (`lambert/planes.py`).
 
 ## Did not work
@@ -21,7 +22,6 @@
 - Easing the child's jaw into his chest over a long distance: it wiped away his nose and mouth, and showed only from the far side. Commit 834b8f3d has that fault; do not use it.
 
 ## Open
-- Four fresh critics have failed it, each on a version that was then repaired. The fourth passed 2 of 24 views and answered: "The pose is Guénot's; the modelling is a generic body." After it the child's head was turned, resized and given short hair, a shoulder seam and a step at the waist were eased, and her hair was made less even. No critic has seen that.
-- Named by the fourth critic and still open: the grip of her left hand with his fist, the child's back and heels, and hair that breaks up behind her left ear.
+- Five fresh critics have failed it, each on a version that was then repaired. The fifth found the breasts stuck on, a line like a belt, hair too deeply grooved, the joined hands and the child's legs wrong. Version 8 answers those.
 - The bronze has a small support under her raised heel. Left out: in the garden light it read as a high heel.
 - Her back, the knot of hair, the child's face, his front and the cut of his hair are inferred. No photograph shows them.

@@ -594,6 +594,9 @@
  "CNAM-XI-21": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/cecil.webp"
   ]
  },
  "CNAM-XI-23": {
