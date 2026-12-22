@@ -22,13 +22,15 @@ Only the work of makers who died before 1956, at least 70 years ago.
 | L'Assomption                    | A47218S, A47219S, A47238S, A47239S | Jacques Gruber                                               | Hung         |
 | La Mer                          | A47226S to A47229S                 | Léon-Paul Fargue, died 1947, with Georges Bastard, died 1939 | Hung         |
 | Titania                         | A47232S, A47233S                   | Émile and Henri-Charles Tournel, died 1935 and 1942          | Hung         |
-| The Calvary and the Last Supper | A47204S, A47205S                   | Damon, with a Jac. Galland not yet identified                | Dates needed |
+| The Calvary and the Last Supper | A47204S, A47205S                   | Signed M. Damon, formerly the house of Louis-Jacques Galland | Dates needed |
 | Three windows of fruit          | A47230S, A47231S                   | Schneider, after L. Woog                                     | Dates needed |
 | St George                       | A47202S, A47203S                   | Marcel Imbs and A. Gerrer                                    | Dates needed |
 | L'Apocalypse                    | A47179, A47221                     | J.-K. Ray and A. Chanson                                     | Dates needed |
 | L'Adoration des mages           | A47178, A47220                     | Barillet's workshop. Le Chevallier died in 1987              | Leave out    |
 | Paysans normands                | A47180, A47234S, A47235S           | Raphaël Lardeur, died 1967                                   | Leave out    |
 | Small windows                   | A47236S, A47237S                   | Hébert-Stevens, Peugniez and Rinuy. Peugniez died in 1987    | Leave out    |
+
+Galland lived from 1855 to 1922 and Alfred Damon took over his workshop at 13 rue Verniquet. One inventory guesses that M. Damon is Marthe Damon, without dates. The glass dealer Louis Damon is someone else. No dates were found for Imbs, Gerrer, Ray, Chanson, Schneider or Woog, so their windows stay plain leaded glass.
 
 ## How it works
 

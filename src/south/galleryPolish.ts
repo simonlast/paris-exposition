@@ -21,7 +21,7 @@ const body = /* glsl */ `
   float west = side < 0. ? 1. : 0.;
   p.x *= side; r.x *= side;
   if (r.x < -.05) {
-    float grain = .005 + .06 * roughness * roughness;
+    float grain = .002 + .06 * roughness * roughness;
     float line = mix(${f(line.east.post)}, ${f(-line.west.post)}, west);
     float open = 1.;
     // Posts, one a bay.
@@ -53,28 +53,34 @@ const body = /* glsl */ `
       floorLight += .6 * directionalLights[0].color * max(0., dot(up, directionalLights[0].direction));
     #endif
     #if NUM_HEMI_LIGHTS > 0
-      lit += getHemisphereLightIrradiance(hemisphereLights[0], front);
+      // The plates show fronts in the shade shining almost as white as the sky.
+      lit += 3.4 * getHemisphereLightIrradiance(hemisphereLights[0], front);
       floorLight += getHemisphereLightIrradiance(hemisphereLights[0], up);
     #endif
     // White walls all along but for the brick octagon, with hedges at their foot.
-    vec3 stone = q < 8.2 ? vec3(.5, .42, .33) : z < 343. ? vec3(.3) : vec3(.8, .78, .72);
+    vec3 stone = q < 8.2 ? vec3(.5, .42, .33) : z < 343. ? vec3(.3) : vec3(.8, .8, .77);
+    // They are white in the plates, whatever colour the ground throws on them.
+    lit = mix(lit, vec3(dot(lit, vec3(.3, .59, .11))), .75);
+    // The line of shade under a cornice.
+    stone *= 1. - .3 * smoothstep(-w, w, y - top + .95) * smoothstep(-w, w, top - .7 - y);
     float hedge = (1. - smoothstep(1.4 - w, 1.4 + w, y)) * step(1.9, o) * step(o, 20.);
     stone = mix(stone, vec3(.07, .09, .04), hedge);
     vec3 seen = mix(1.4 * stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
     // A little above bare stone: these slabs were waxed.
-    float shine = .08 + .92 * pow(1. - facing, 4.);
+    float shine = .08 + .92 * pow(1. - facing, 3.);
     reflectedLight.indirectSpecular *= mix(.12, 1. - built, open);
     reflectedLight.indirectSpecular += seen * shine * built * open;
   }
 }`
 
-export function mirrorStreet(material: T.MeshStandardMaterial) {
+export function mirrorStreet(material: T.MeshStandardMaterial, deepen = true) {
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <lights_fragment_end>',
       '#include <lights_fragment_end>\n' + body,
     )
+    if (!deepen) return
     // The plates were taken through haze and glare off the stone itself, so the
     // eastern marbles get back the depth which a wet or waxed slab shows.
     s.fragmentShader = s.fragmentShader.replace(
@@ -83,10 +89,10 @@ export function mirrorStreet(material: T.MeshStandardMaterial) {
       if (cameraPosition.x - (vec4(vViewPosition, 0.) * viewMatrix).x > 0.) {
         vec3 c = diffuseColor.rgb;
         float grey = dot(c, vec3(.3, .59, .11));
-        diffuseColor.rgb = max(vec3(.004), mix(vec3(grey), c, 1.15) * vec3(1.12, 1., .9) * smoothstep(-.16, .5, grey));
+        diffuseColor.rgb = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
       }`,
     )
   }
-  material.customProgramCacheKey = () => 'gallery-polish'
+  material.customProgramCacheKey = () => 'gallery-polish' + deepen
   return material
 }

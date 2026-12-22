@@ -7,9 +7,9 @@ import { frameLog } from './frameLog.mjs'
 // The check that every release waits for. It draws in software, so it runs on any
 // machine: open the build, enter, walk, and look at each part of the fair.
 // Pictures go to .test/walk.
-// Opening takes most of the time, so a release runs four parts side by side: 1 is
+// Opening takes most of the time, so a release runs five parts side by side: 1 is
 // the entrance and the first steps, and the others open a link to their places.
-//   npm run build && npm run check:walk [1, 2, 3 or 4]
+//   npm run build && npm run check:walk [1, 2, 3, 4 or 5]
 const places = {
   bridge: '#0,0,-40,1.62,180,0,0,-1,explore',
   esplanade: '#0,0,300,1.62,180,0,0,-1,explore',
@@ -22,9 +22,10 @@ const part = Number(process.argv[2]) || 0
 const share = [
   Object.keys(places),
   [],
-  ['bridge', 'esplanade', 'court'],
+  ['bridge'],
   ['cours', 'photograph'],
   ['map'],
+  ['esplanade', 'court'],
 ][part]
 const out = '.test/walk'
 mkdirSync(out, { recursive: true })

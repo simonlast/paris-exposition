@@ -63,12 +63,12 @@ for (let k = 0; k < 4; k++) {
   })
 }
 for (const [from, to] of [
-  [321.4, 333.6],
+  [322.9, 334.2],
   [338.3, 350.6],
   [355.8, 362.4],
 ])
-  garden.push({ x: -13.7, z: (from + to) / 2, w: 3.9, d: to - from })
-garden.push({ x: -17.1, z: 327.9, w: 1.9, d: 9.4 })
+  garden.push({ x: from < 355 ? -14.25 : -13.7, z: (from + to) / 2, w: 3.9, d: to - from })
+garden.push({ x: -16.9, z: 328.8, w: 1.5, d: 9.4 })
 // The round hall of Nancy is open from front to back, between its columns.
 const hall: Solid[] = [{ x: 0, z: 0, r: 1.7 }]
 for (const s of [-1, 1]) {
@@ -92,7 +92,7 @@ export const solids: Record<string, Solid[]> = {
   '17': [
     // Closed back and wing, then the walls of the room, which opens on the terrace
     // through two doors beside the bay. See mulhouseFront.ts.
-    own(-1.665, 0, 4.53, 7.1),
+    own(-3.3, 0, 7.8, 7.1),
     own(4.4, 0, 0.6, 3.3),
     own(3.8, 0.1, 0.62, 1.5),
     own(6.95, -3.83, 0.3, 1.56),
@@ -119,7 +119,8 @@ export const solids: Record<string, Solid[]> = {
       ...[-1, 1].map((t) => ({ x: t * 6.86, z: s * 24.1, w: 0.5, d: 0.5 })),
       ...[-1, 0, 1].map((t) => ({ x: t * 2.75, z: s * 26, r: 0.6 })),
     ]),
-    { x: 13, z: -15.3, w: 5.4, d: 21.8 },
+    // The grass before this bed is open: nine chairs stand on it in A45522S.
+    { x: 12.285, z: -15.3, w: 3.97, d: 21.8 },
     { x: 13, z: 14.3, w: 5.4, d: 20.8 },
   ],
 }

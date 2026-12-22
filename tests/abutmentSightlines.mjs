@@ -5,6 +5,7 @@ import { lens } from './galleryRoof.mjs'
 import { approach, places, standHeight, walkable, walkStep } from '../src/model.ts'
 import { onHall, quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
+import { outer } from '../src/outer/plan.ts'
 import { survey as amours } from '../src/amoursSurvey.ts'
 import { inRail, railPoint } from './railAxis.mjs'
 
@@ -439,19 +440,10 @@ export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
     assert.ok(!river || river.y <= -7.9, 'Bank too far out at ' + v)
     assert.ok(land && Math.abs(land.y + 5.73) < 0.002, 'Missing coping at ' + v)
   }
-  // The provisional eastern mass of plot 62 has closed gables on both faces.
-  for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan' && p.w < 35)) {
-    const k = Math.hypot(1, 0.1)
-    for (const side of [-1, 1]) {
-      for (const offset of [0, 0.1, -0.1, 0.3, -0.3]) {
-        const y = 6.12 + w * (0.18 - Math.abs(offset) * 0.435)
-        const face = (a) =>
-          new T.Vector3(x + (offset * w + 0.1 * a) / k, y, z + (-0.1 * offset * w + a) / k)
-        const p = first(face(side * (d / 2 + 2)), face(side * (d / 2 - 0.1)))?.point
-        assert.ok(p, 'Gable gap ' + [w, d, offset, side])
-      }
-    }
-  }
+  // The Japanese restaurant stands where the provisional mass of plot 62 was.
+  const { x: tableX, z: tableZ } = outer['Restaurant japonais']
+  const roof = first(new T.Vector3(tableX, 14, tableZ), new T.Vector3(tableX, 0.5, tableZ))
+  assert.ok(roof && roof.point.y > 3, 'The Japanese restaurant has no roof')
   const at = (name, ...xyz) => scene.getObjectByName(name).localToWorld(new T.Vector3(...xyz))
   // Each bottom rim must enter its support slightly, including the side
   // of the sign straddling the joint in the graded paving.

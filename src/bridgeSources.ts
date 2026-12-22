@@ -322,8 +322,7 @@ export const bridgeSources: Target[] = [
     source: 'https://dr.madparis.fr/IMG/jpg/maciet-309-20-34-expo-1925-dumas.jpg',
     locator: 'Boutique 29 · Dumas · Maciet 309-20-34',
     size: '2000 × 1734',
-    question:
-      'Check the chevron pitch and central opening. Can the lamp seen through the store locate it along the bridge?',
+    question: 'Does a coloured sample of the checked or the flowered print survive?',
     related: 'A47154',
   },
   {

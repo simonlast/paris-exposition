@@ -3,7 +3,7 @@ import * as T from 'three'
 
 // Surveyed lantern axis and scale of the original Girault profile.
 // The same transform applies to stone, metal and slate in every view.
-export const petitRoof = { x: 55.48, z: -269.2, width: 0.96, height: 0.93 }
+export const petitRoof = { x: 55.9, z: -268, width: 0.96, height: 0.93 }
 
 // Petit Palais, Girault PPGC24 and PPGC36, checked against Rol 100132.
 // These are silhouette masses. The caryatids have no invented facial detail.

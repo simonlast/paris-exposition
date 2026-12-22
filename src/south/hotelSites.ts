@@ -27,30 +27,176 @@ export const salon = {
   group: { x: -0.046, z: 301.538, w: 2.3, d: 1.34, h: 1.015 },
 } as const
 
+// Inside of the round salon and of the gallery behind it, solved from six
+// photographs of 1925 (see grandSalon.ts). Local to the middle of the salon,
+// heights from its floor. The gallery lies one step higher, level with the
+// avenue door and the boudoir.
+export const grand = {
+  x: 0,
+  y: 0.21,
+  z: 311.05,
+  a: 3.74,
+  b: 3.93,
+  step: 0.17,
+  plinth: 0.32,
+  frieze: 4.01,
+  cornice: 4.57,
+  // Head of the window frames, and the height of the dome over the cornice.
+  frame: 4.93,
+  dome: 2.8,
+  // Angles from north: the windows, the flat stretch with the hearth and the
+  // lacquer cabinet, the end of the silk and of the pilaster beside it.
+  windows: { half: 11.2, side: 37.2, wide: 11.8 },
+  panel: { from: 72.5, to: 107 },
+  opening: { silk: 132.6, edge: 138.4, column: { x: 1.48, z: 3.66, r: 0.25 } },
+  gallery: {
+    side: 3.05,
+    back: 7.05,
+    low: 6.05,
+    end: 6.02,
+    ceiling: 4.95,
+    soffit: 2.55,
+    door: { z: 3.78 },
+    light: { half: 2.55, inner: 1.75, sill: 4.0, low: 2.62, head: 4.77 },
+  },
+  passage: {
+    x: 8.77,
+    north: 2.5,
+    south: 4.33,
+    high: 3.2,
+    door: { near: 3.28, far: 4.3, head: 3.12 },
+    boudoir: { from: 6.84, to: 7.92, head: 2.64 },
+  },
+} as const
+
 const at = (x: number, near: number, far: number, w: number): Solid => ({
   x,
   z: (near + far) / 2 - salon.z,
   w,
   d: far - near,
 })
-const { front, back, half, round, porch, group, garden } = salon
+const { front, back, half, porch, group, garden } = salon
 // The fits above keep their own coordinates. The air photograph and plan III of the
 // official report draw this part of the esplanade about 2 m south of our Sèvres
 // garden and wine tower. A45494 shows the house behind the arches of the basin,
 // A47981S its statue before the urns and the tower: together they fix it to them.
 export const moved = { x: -0.87, z: 1.79 }
+// The way in from the avenue as points, for whoever is sent there by a click.
+export const salonWay = [
+  [12, 3.8],
+  [8.8, 3.8],
+  [5.5, 3.78],
+  [4.2, 4.9],
+  [2.25, 4.7],
+  [2.25, 3.2],
+  [1.5, 2.2],
+].map(([x, z]) => ({ x: salon.x + moved.x + grand.x + x, z: grand.z + moved.z + z }))
+// Everything a visitor cannot walk through, room by room.
+function rooms(): Solid[] {
+  const list: Solid[] = []
+  const block = (x: number, X: number, z: number, Z: number) =>
+    list.push({ x: (x + X) / 2, z: grand.z + (z + Z) / 2 - salon.z, w: X - x, d: Z - z })
+  const { a, b, gallery: g, passage: p, opening } = grand
+  const wide = half[3],
+    top = front[2] - grand.z,
+    foot = back - grand.z
+  // The body of the house round the rooms.
+  block(a + 0.3, wide, top, p.north)
+  // The jambs stand back a little, or a visitor would have to thread the door.
+  block(p.x, wide, p.north, p.door.near - 0.14)
+  block(p.x, wide, p.door.far + 0.14, foot)
+  block(g.end, wide, p.south, foot)
+  block(g.side, wide, g.low, foot)
+  block(-g.side, g.side, g.back, foot)
+  block(-wide, -g.side, g.low, foot)
+  block(-wide, -g.end, top, foot)
+  block(-wide, -a - 0.3, top, 2.45)
+  // The oval wall, in short straight pieces.
+  const n = 20
+  for (let i = 0; i < n; i++) {
+    const t = ((i + 0.5) / n - 0.5) * 2 * 128 * (Math.PI / 180)
+    const x = (a + 0.16) * Math.sin(t),
+      z = -(b + 0.16) * Math.cos(t)
+    list.push({
+      x,
+      z: grand.z + z - salon.z,
+      w: 1.02,
+      d: 0.34,
+      turn: Math.atan2(b * Math.sin(t), a * Math.cos(t)),
+    })
+  }
+  // Columns and furniture stand a little slimmer than they are, so that the way
+  // between them stays open for a visitor's full breadth.
+  const { x, z } = opening.column
+  for (const s of [-1, 1]) {
+    list.push({ x: s * x, z: grand.z + z - salon.z, r: 0.1 })
+    block(s > 0 ? 2.98 : -3.35, s > 0 ? 3.35 : -2.98, 2.4, 3.2)
+  }
+  // Brandt's closed doors, the open leaf of the avenue door and the boudoir,
+  // which visitors looked into from its doorway.
+  block(-x, x, g.door.z - 0.06, g.door.z + 0.06)
+  block(p.x - 0.95, p.x + 0.1, p.door.near - 0.2, p.door.near - 0.14)
+  block(p.boudoir.from, p.boudoir.to, p.south, p.south + 0.3)
+  // The two cases of pots in the gallery.
+  block(-g.end, -g.end + 0.3, 3.6, 5.1)
+  block(-5.2, -3.7, g.low - 0.3, g.low)
+  for (const [px, pz, w, d, turn] of furnished) {
+    const c = (turn * Math.PI) / 180
+    list.push({
+      x: px,
+      z: grand.z + pz - salon.z,
+      w: Math.max(0.1, w - 0.4),
+      d: Math.max(0.1, d - 0.4),
+      turn: c,
+    })
+  }
+  return list
+}
+// Middle, size and bearing of what stands in the salon.
+const furnished: [x: number, z: number, w: number, d: number, turn: number][] = [
+  [1.7, -2.05, 1.4, 1.55, 128],
+  [-2.35, -1.62, 1.7, 0.75, -58],
+  [0.05, 2.82, 2, 0.9, 0],
+  [2.85, -0.03, 0.6, 1.45, 0],
+  [1.98, 1.52, 0.7, 0.7, 62],
+  [1.72, 0.42, 0.55, 0.55, 58],
+  [0.86, 1.55, 0.7, 0.7, 45],
+  [-2.35, 1.75, 0.65, 0.65, 55],
+  [-0.72, -2.82, 0.65, 0.65, 0],
+  [-1.45, 0.85, 0.35, 0.35, 45],
+  [-1.55, -2.62, 0.75, 0.45, -30],
+  [0.42, -0.98, 0.45, 0.5, 38],
+  [-3.35, -0.03, 0.6, 2.4, 0],
+]
 export const solids: Record<string, Solid[]> = {
   '19': [
-    at(0, front[2], back, 2 * half[3]),
+    ...rooms(),
     ...garden.map(([w, z]) => at(0, back, z, 2 * w)),
-    { x: 0, z: round.z - salon.z, r: round.r + 0.1 },
-    at(0, 305.75, front[2], 2 * porch),
+    at(0, 305.75, grand.z - grand.b, 2 * porch),
+    ...[-1, 1].map((s) => at(s * 4.7, 306.8, front[2], 2 * (porch - 4.7))),
     ...[-1, 1].map((s) => at((s * (porch + half[3])) / 2, 304.3, front[2], half[3] - porch + 0.5)),
     at(group.x, group.z, group.z + group.d, group.w),
-    // Entrance steps on the avenue side.
-    at(half[3] + 0.55, 313.3, 316.4, 1.1),
   ],
 }
 export const moves: Record<string, Move> = {
   '19': { x: salon.x + moved.x, z: salon.z + moved.z, w: 17.9, d: 15.6, h: 10.2 },
+}
+
+// Floor of the hotel's rooms and of the steps toward the avenue, 0 outside.
+export function hotelFloor(x: number, z: number) {
+  const u = x - salon.x - moved.x,
+    v = z - moved.z - grand.z
+  const { a, b, y, step, passage: p, gallery: g } = grand
+  const high = y + step
+  if (u > half[3]) {
+    // Three broad steps, crossed as a slope from every side.
+    const out = Math.max(u - half[3] - 1.1, Math.abs(v - (p.door.near + p.door.far) / 2) - 1)
+    return high * Math.max(0, Math.min(1, 1 - out / 0.72))
+  }
+  if (u < -g.end - 0.3 || v > g.back + 0.3 || v < -b - 0.3) return 0
+  const inset = 0.52
+  if (Math.hypot(u / (a - inset), v / (b - inset)) < 1) return y
+  // Under the windows the salon's floor runs to the wall.
+  if (v < 2.6 && Math.abs(u) < a + 0.2 && Math.hypot(u / a, v / b) < 1.06) return y
+  return v > p.north - 0.3 ? high : 0
 }

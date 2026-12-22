@@ -453,7 +453,7 @@ function block(
       for (let k = -1; k <= 1; k++)
         put(column, stucco, wall, i * 0.738, 6.7 - neck / 2, k * 0.19 - 0.28, 0.036, 2.8 - neck, 0.09)
     put(cap, stucco, ivory, 0, 8.425 - neck, 0.024, 0.88, 1, 0.79)
-    put(crest, stucco, 0xc7b89d, 0, 8.953, 0.04, 1, 1, 1)
+    put(crest, stucco, 0xe3dbcd, 0, 8.953, 0.04, 1, 1, 1)
     for (const i of both) {
       put(cube, stucco, 0xc6bca7, i * 0.705, 3.727, 0.568, 0.127, 7.49, 0.149)
       pierLamp(put, m, cube, socket, bead, i, neck)
@@ -728,7 +728,7 @@ function block(
       put(cube, bronze, iron, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
       if (!outer) {
         at(x, deck(0, z), z, -Math.PI / 2)
-        dumas(put, m, cube, plane, column)
+        dumas(put, m, cube, plane)
       }
       return
     }
@@ -793,7 +793,7 @@ function block(
       put(cube, stucco, 0xd3c6b4, mid, 0.229, -d / 2, width + 0.048, 0.458, d + 0.054)
       put(cube, stucco, ivory, mid, 0.472, -d / 2, width + 0.066, 0.061, d + 0.074)
       put(cap, stucco, ivory, mid, 5.93, -d / 2, width / 2 + 0.108, 0.87, d / 2 + 0.102)
-      put(crest, stucco, 0xcebfaa, mid, 6.382, -d / 2, 1.03, 1, 1.03)
+      put(crest, stucco, 0xe3dbcd, mid, 6.382, -d / 2, 1.03, 1, 1.03)
       // Five flutes run down to the head of the panel, on the front and round
       // the outer side. The plate puts that head at 4.22 m.
       const outer = sign * half

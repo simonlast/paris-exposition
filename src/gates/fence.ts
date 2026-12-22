@@ -334,16 +334,19 @@ export function bills() {
 // Cast iron gas lamp of the Paris streets, after the two nearest cameras in
 // A47114 and the two on the rue Fabert in A48046S. The heights are solved.
 export function streetLamp(f: Form, x: number, z: number, h = 3.36) {
-  const iron = 0x25282a
+  // Grey paint gone dull in the weather (A48046S).
+  const iron = 0x43474a
   f.at(x, 0, z, 0, () => {
     f.use('metal', iron)
     f.lathe(
       0,
       0,
       [
-        [0, 0.215],
-        [0.05, 0.215],
-        [0.07, 0.185],
+        [0, 0.24],
+        [0.03, 0.245],
+        [0.045, 0.225],
+        [0.06, 0.215],
+        [0.075, 0.19],
         [0.13, 0.18],
         [0.62, 0.125],
         [0.84, 0.115],
@@ -363,12 +366,24 @@ export function streetLamp(f: Form, x: number, z: number, h = 3.36) {
       ],
       16,
     )
-    // Leaves cast on the foot.
-    for (let i = 0; i < 8; i++)
-      f.at(0, 0, 0, i * 45, () => {
-        f.bar([0, 0.14, 0.18], [0, 0.6, 0.128], 0.028, 0.02)
-        f.bar([0, 0.95, 0.118], [0, 1.1, 0.088], 0.03, 0.02)
-      })
+    // Leaves cast on the foot and on its neck. Each lies on the turned face,
+    // broad below and pointed above, with a raised rib.
+    const leaf = (turn: number, y0: number, y1: number, r0: number, r1: number, wide: number) => {
+      const at = (t: number, u: number): [number, number, number] => {
+        const half = wide * Math.sqrt(1 - t ** 2.6) * (0.82 + 0.18 * Math.sin(3.1 * t + 0.4))
+        const r = r0 + (r1 - r0) * t + 0.011 * (1 - u * u) + 0.006 * Math.max(0, 1 - Math.abs(u) * 5) - 0.002
+        const a = turn + (u * half) / (r0 + (r1 - r0) * t)
+        return [r * Math.sin(a), y0 + (y1 - y0) * t, r * Math.cos(a)]
+      }
+      const across = [-1, -0.6, -0.2, 0, 0.2, 0.6, 1]
+      for (let i = 0; i < 7; i++)
+        for (let k = 0; k < 6; k++)
+          f.quad(at(i / 7, across[k]), at(i / 7, across[k + 1]), at((i + 1) / 7, across[k + 1]), at((i + 1) / 7, across[k]))
+    }
+    for (let i = 0; i < 8; i++) {
+      leaf((i * Math.PI) / 4, 0.13, 0.6, 0.18, 0.128, 0.058)
+      leaf(((i + 0.5) * Math.PI) / 4, 0.94, 1.1, 0.12, 0.085, 0.04)
+    }
     // Four curved arms carry a tapering glass lantern.
     const y0 = h - 0.74,
       y1 = h - 0.24
@@ -423,6 +438,9 @@ export function streetLamp(f: Form, x: number, z: number, h = 3.36) {
 }
 
 // Entrance of the Métro Invalides beside the Porte Université-Constantine.
+// Lamps on the rue de Constantine are 4.2 m high. Only at that size do both of
+// A47114 stand on a kerb, which the photograph from the air fixes.
+export const tall = 1.25
 // Railing, sign and lamps are placed by the solved camera of A47114.
 export function metroEntrance() {
   const f = new Form(83),
@@ -586,7 +604,7 @@ export function metroEntrance() {
     })
   for (const [i, [x, z]] of lamps.entries()) {
     if (x < 0) continue
-    streetLamp(f, X(x), Z(z))
+    f.at(X(x), 0, Z(z), 0, () => streetLamp(f, 0, 0), 0, tall)
     f.at(X(x), 0, Z(z), -90, () => {
       if (!i) return f.at(0, 0, 0, 180, () => board(0.44, 0.08))
       for (const t of [0, 180])
@@ -595,7 +613,7 @@ export function metroEntrance() {
           f.use('tile', 0x22303a, 0.8)
           f.quad([-0.43, 2.13, -0.16], [-0.29, 2.13, 0.16], [-0.29, 2.5, 0.16], [-0.43, 2.5, -0.16])
         })
-    })
+    }, 0, tall)
   }
   return f
 }
@@ -612,5 +630,19 @@ function lettered(f: Form, edges: Pt[], y: number, h: number, stroke: number, z:
 export function fabertLamps() {
   const f = new Form(84)
   for (const [x, z] of lamps) if (x < 0) streetLamp(f, x + 126, z - 300, 3.36)
+  // Two mouths of the sewer under the kerb, from the solved camera of A48046S.
+  f.use('metal', 0x0b0b0b)
+  for (const z of [311.08, 295.72]) {
+    const edge = Array.from({ length: 17 }, (_, i): [number, number] => {
+      const a = (i * Math.PI) / 16
+      return [z - 300 + 0.575 * Math.cos(a), 0.034 + 0.072 * Math.sin(a) ** 0.6]
+    })
+    for (let i = 0; i < 16; i++) {
+      const [[p, y], [q, w]] = [edge[i], edge[i + 1]]
+      // On the face of the stone, and the worn hollow in the gutter before it.
+      f.tri([-0.712, 0.034, z - 300], [-0.712, y, p], [-0.712, w, q])
+      f.tri([-0.7, 0.036, z - 300], [-0.7 - 2.2 * (w - 0.034), 0.036, q], [-0.7 - 2.2 * (y - 0.034), 0.036, p])
+    }
+  }
   return f
 }

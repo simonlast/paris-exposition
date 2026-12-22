@@ -46,6 +46,9 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       bob = true,
       knot = false,
       sleek = false,
+      flat = false,
+      slick = false,
+      slender = 1,
       ripple = 1,
       crop = -0.19,
       cell = 0.0048,
@@ -65,16 +68,23 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       mirrored(E(0.033, -0.026, -0.02, 0.02, 0.018, 0.018)),
       mirrored(C([0.012, 0.02, 0.006], [0.043, 0.015, -0.013], 0.0075, 0.0065)),
     )
+    // Slick heads have a long straight nose with the mouth close under it.
+    const long = slick ? 0.0065 : 0
     const nose = blend(
       0.007,
-      C([0, 0.013, 0.006], [0, -0.024, 0.024], 0.0048, 0.0058),
-      E(0, -0.0272, 0.0225, 0.0066, 0.0062, 0.0082),
-      mirrored(E(0.0088, -0.0285, 0.0095, 0.0052, 0.0052, 0.0062)),
+      C(
+        [0, slick ? 0.03 : 0.013, slick ? 0.009 : 0.006],
+        [0, -0.024 - long, slick ? 0.0275 : 0.024],
+        0.0048,
+        0.0058,
+      ),
+      E(0, -0.0272 - long, slick ? 0.026 : 0.0225, 0.0066, 0.0062, 0.0082),
+      mirrored(E(0.0088, -0.0285 - long, 0.0095, 0.0052, 0.0052, 0.0062)),
     )
     const mouth = blend(
       0.0035,
-      mirrored(C([0.002, -0.0482, 0.0118], [0.0165, -0.0512, 0.0035], 0.0036, 0.0018)),
-      C([-0.007, -0.0562, 0.0098], [0.007, -0.0562, 0.0098], 0.0045),
+      mirrored(C([0.002, -0.0482 - long, 0.0118], [0.0165, -0.0512 - long, 0.0035], 0.0036, 0.0018)),
+      C([-0.007, -0.0562 - long, 0.0098], [0.007, -0.0562 - long, 0.0098], 0.0045),
     )
     const lids = mirrored(
       painted
@@ -89,16 +99,17 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     )
     const neck = blend(
       0.03,
-      C([0, -0.06, -0.066], [0, -0.17, -0.078], 0.043, 0.047),
+      C([0, -0.06, -0.066], [0, -0.17, -0.078], 0.043 * slender, 0.047 * slender),
       ...(crop < -0.15 ? [C([0, -0.17, -0.078], [0, -0.24, -0.07], 0.05, 0.09)] : []),
     )
     // An ear shows only when the hair is drawn back.
+    const [ey, ez] = slick ? [-0.016, -0.026] : [0, 0]
     const shellOfEar = blend(
       0.004,
-      mirrored(E(0.0685, -0.004, -0.0735, 0.0125, 0.0245, 0.0165)),
-      mirrored(E(0.0665, -0.0285, -0.0665, 0.007, 0.0085, 0.0075)),
+      mirrored(E(0.0685, ey - 0.004, ez - 0.0735, 0.0125, 0.0245, 0.0165)),
+      mirrored(E(0.0665, ey - 0.0285, ez - 0.0665, 0.007, 0.0085, 0.0075)),
     )
-    const conch = mirrored(E(0.0815, -0.0035, -0.0705, 0.0095, 0.0165, 0.0098))
+    const conch = mirrored(E(0.0815, ey - 0.0035, ez - 0.0705, 0.0095, 0.0165, 0.0098))
     const ear = (p) => Math.max(shellOfEar(p), -conch(p))
     const flesh = (p) => {
       const a = blend(0.009, skull, nose)(p)
@@ -118,35 +129,51 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
           () => mouth(p),
         ),
         () => neck(p),
-        ...(knot ? [ear] : []),
+        ...(knot || slick ? [ear] : []),
       )(p)
     }
     // Waved hair, close to the skull, with a roll at the nape.
     // Or combed flat and drawn back to a knot, or flat with curls at the nape.
-    const wave = knot
-      ? (p) => 0.0007 * ripple * Math.sin((p.y - 0.55 * p.z) * 420 + 40 * p.x)
-      : (p) => (sleek ? 0.1 : 1) * 0.0022 * Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
+    // Slick, it is pressed close with one long wave from the crown to the temple.
+    const wave = slick
+      ? (p) => {
+          const d = p.y - 0.024 - 0.57 * (-p.z - 0.054)
+          const back = Math.min(1, Math.max(0, (-0.022 - p.z) / 0.03))
+          return back * 0.0055 * Math.exp(-((d / 0.009) ** 2)) - back * 0.002 * Math.exp(-(((d - 0.017) / 0.012) ** 2)) + 0.0004 * Math.sin((p.y - 0.57 * p.z) * 700) // prettier-ignore
+        }
+      : knot
+        ? (p) => 0.0007 * ripple * Math.sin((p.y - 0.55 * p.z) * 420 + 40 * p.x)
+        : (p) =>
+            (sleek || flat ? 0.1 : 1) *
+            0.0022 *
+            Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
     const shell = blend(
       sleek ? 0.006 : 0.014,
       E(0, 0.028, -0.079, 0.0765, 0.098, 0.0965),
-      mirrored(E(0.064, -0.02, -0.056, 0.0155, bob ? 0.044 : 0.03, 0.034)),
-      ...(sleek
+      mirrored(E(0.064, slick ? 0.01 : -0.02, -0.056, 0.0155, bob ? 0.044 : 0.03, 0.034)),
+      ...(sleek && !slick
         ? [-0.05, -0.03, -0.01, 0.012, 0.034, 0.053].flatMap((x, i) => [
             E(x, -0.052 - 0.006 * (i % 2), -0.158 + 5 * x * x, 0.0125, 0.0135, 0.0125),
             E(x + 0.008, -0.073 + 0.007 * (i % 2), -0.15 + 5 * x * x, 0.0115, 0.0125, 0.0115),
           ])
-        : [C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02)]),
+        : flat || slick
+          ? []
+          : [C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02)]),
       E(0, -0.03, -0.12, 0.066, 0.058, 0.05),
       ...(knot ? [E(0, -0.035, -0.187, 0.044, 0.04, 0.034)] : []),
     )
     // The hairline, as how far forward the hair reaches at each height. Drawn
     // back, it leaves the lobe of the ear free. A bob falls over the cheek in a
     // wave that ends in a point.
-    const edge = knot
+    const edge = slick
+      ? curve([[-0.12, -0.13], [-0.05, -0.124], [-0.022, -0.121], [-0.012, -0.108], [-0.005, -0.086], [0.004, -0.064], [0.018, -0.046], [0.036, -0.024], [0.054, 0], [0.07, 0.026], [0.084, 0.055]]) // prettier-ignore
+      : knot
       ? curve([[-0.12, -0.112], [-0.05, -0.1], [-0.018, -0.092], [0.004, -0.084], [0.017, -0.06], [0.045, -0.037], [0.062, -0.018], [0.073, 0.004], [0.084, 0.05]]) // prettier-ignore
       : curve([[-0.12, -0.11], [-0.075, -0.082], [-0.052, -0.052], [-0.034, -0.028], [-0.014, -0.03], [0.008, -0.037], [0.024, -0.03], [0.036, -0.012], [0.045, 0.006], [0.056, 0.05]]) // prettier-ignore
     const covered = (p) => {
-      const line = 0.8 * (p.z - edge(p.y) + (knot ? 0.1 : 0.2) * Math.abs(p.x))
+      let line = 0.8 * (p.z - edge(p.y) + (knot ? 0.1 : 0.2) * Math.abs(p.x))
+      // Shingled hair ends in a clean line above the nape.
+      if (flat) line = Math.max(line, 0.8 * (-0.024 - 0.25 * Math.max(0, p.z + 0.07) - p.y))
       return Math.max(shell(p) + 0.008 * Math.exp(line / 0.011), line)
     }
     solid(flesh, V(-0.1, -0.235, -0.18), V(0.1, 0.13, 0.034), painted ? 'face' : 'wax', {
@@ -169,8 +196,10 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     solid((p) => covered(p) + wave(p), V(-0.1, -0.1, knot ? -0.235 : -0.2), V(0.1, 0.15, 0.03), hair, {
       frame,
       cell: cell * 1.15,
-      finish: 'wax',
-      uv: (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * (sleek ? 0.7 : 5.2)],
+      finish: slick ? 'gloss' : 'wax',
+      uv: slick
+        ? (p) => [(p.y + 0.57 * p.z) * 7 + 0.5, p.z * 0.8]
+        : (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * (sleek || flat ? 0.7 : 5.2)],
     })
   }
   // Legs in silk and strapped shoes. Feet are given as [x, z, turn].
