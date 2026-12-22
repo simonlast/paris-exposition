@@ -15,11 +15,11 @@ export function shopLighting(scene: T.Scene, m: Finishes, binary: ArrayBuffer) {
       mat.roughnessMap = m.satin
       mat.roughness = source === m.gold ? 0.59 : 0.73
       mat.envMapIntensity = 2.3
-      m.glass.delza.metals.push(mat)
+      m.probes.delza.metals.push(mat)
     }
     if (source === m.pleats) {
       mat.envMapIntensity = 2.05
-      m.glass.delza.metals.push(mat)
+      m.probes.delza.metals.push(mat)
     }
     if (source === m.stucco) mat.normalScale.setScalar(0.7)
     const baseFinish = source.onBeforeCompile.bind(source)

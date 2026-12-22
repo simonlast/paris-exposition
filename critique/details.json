@@ -4414,5 +4414,122 @@
    ],
    "walk": 3
   }
+ ],
+ "A73293": [
+  {
+   "name": "Near column",
+   "box": [
+    0.6,
+    0.5,
+    0.82,
+    0.93
+   ],
+   "walk": 1.5
+  },
+  {
+   "name": "Top of the far column",
+   "box": [
+    0.1,
+    0.02,
+    0.42,
+    0.3
+   ]
+  },
+  {
+   "name": "Bench",
+   "box": [
+    0.35,
+    0.63,
+    0.88,
+    0.88
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Seat and foot",
+   "box": [
+    0.36,
+    0.7,
+    0.66,
+    0.86
+   ]
+  },
+  {
+   "name": "Floor",
+   "box": [
+    0.04,
+    0.78,
+    0.66,
+    0.95
+   ],
+   "walk": 1.5
+  },
+  {
+   "name": "Painted wall",
+   "box": [
+    0.4,
+    0.24,
+    0.7,
+    0.62
+   ]
+  }
+ ],
+ "CNAM-XI-17": [
+  {
+   "name": "Window and what it reflects",
+   "box": [
+    0.38,
+    0.32,
+    0.86,
+    0.94
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Left shelves",
+   "box": [
+    0.42,
+    0.5,
+    0.62,
+    0.9
+   ]
+  },
+  {
+   "name": "Upper glass and curtain",
+   "box": [
+    0.38,
+    0.31,
+    0.86,
+    0.6
+   ]
+  },
+  {
+   "name": "Pots on the cloth",
+   "box": [
+    0.42,
+    0.8,
+    0.86,
+    0.94
+   ]
+  },
+  {
+   "name": "Door",
+   "box": [
+    0.18,
+    0.32,
+    0.38,
+    0.98
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Name",
+   "box": [
+    0.2,
+    0.02,
+    0.8,
+    0.3
+   ]
+  }
  ]
 }

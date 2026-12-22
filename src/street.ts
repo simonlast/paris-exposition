@@ -36,7 +36,6 @@ import {
 import { pairedShop, pairOffset } from './westShops.ts'
 import { registerSolid } from './renderer/occluders.ts'
 import { registerBacking } from './renderer/staticBatches'
-import { mirrorFrame } from './renderer/paneMask.ts'
 import { jamb as carvedJamb, returnFlutes, returnSetback } from './jamb'
 import { bridgeGround } from './ground'
 import { detailSet, folding } from './renderer/detail'
@@ -57,7 +56,7 @@ import {
   centralAt,
   sideCenterAt,
 } from './model'
-import { shopGlass, type Finishes } from './streetMaterials'
+import type { Finishes } from './streetMaterials'
 import { both } from './kit'
 
 // A47154 resolves four 0.52 m intervals after the plain corner return.
@@ -444,7 +443,8 @@ function block(
     const plain = { along: 0, half: 1.7845 * fit, bottom: 0.23, top: 3.685, pane: 0 }
     if (side > 0) {
       const arched = sign < 0 && outer && index === 0
-      return arched ? { ...plain, along: -0.45, half: 1.37, top: 3.4, pane: eastPane } : plain
+      // A hair inside the returns of the front, which end in the same plane.
+      return arched ? { ...plain, along: -0.45, half: 1.364, top: 3.4, pane: eastPane } : plain
     }
     if (sign < 0) return !outer && index === 2 ? { ...plain, along: -0.45, half: 1.955 } : plain
     const along = outer ? quayShift(index) : shopShift(index)
@@ -1264,18 +1264,13 @@ export function street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
   const detail = detailSet(scene)
   const grid = portalGrids()
-  const frame = mirrorFrame(scene)
-  // Only one face of the eastern row is visible at a time.
-  const outer = shopGlass(1, frame, { x: 14 + eastPane, left: -20, right: -12 })
-  const mirrors = both.map((side) => {
+  for (const side of both) {
     const b = batch(scene, side > 0 ? 1 : 2, detail)
-    const glass = shopGlass(side, frame, undefined, side > 0 ? outer.target : undefined)
     const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
-    block(side, m, b, glass.material, outer.material, facade, grid)
+    block(side, m, b, m.secondaryGlass, m.secondaryGlass, facade, grid)
     facade.flush()
     b.flush()
-    return glass
-  })
+  }
   // Goods behind glass are too fine to read from afar. The woodwork, signs
   // and panes of each front stay in every view.
   const displays = [
@@ -1305,19 +1300,11 @@ export function street(scene: T.Scene, m: Finishes) {
       stock: m.weil.filter((s) => !/wood|gloss/.test(s.geometry.name)),
     },
   ]
-  return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, frustum: T.Frustum, fixed = false) => {
+  return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, fixed = false) => {
     for (const { site, stock } of displays) {
       const near = camera.position.distanceTo(site) < displayRange
       for (const { material } of stock) material.visible = near
     }
     detail.select(camera, renderer.domElement.height, fixed)
-    const visible =
-      Math.abs(camera.position.x) < 8.49 && Math.abs(camera.position.z) < 88 && camera.position.y < 14
-    outer.material.visible = camera.position.x > 14 + eastPane && frustum.intersectsBox(outer.panes)
-    if (outer.material.visible) outer.render(renderer, scene, camera)
-    for (const mirror of mirrors) {
-      mirror.material.visible = visible && frustum.intersectsBox(mirror.panes)
-      if (mirror.material.visible) mirror.render(renderer, scene, camera)
-    }
   }
 }

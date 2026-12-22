@@ -1,4 +1,4 @@
-import { walkable } from './model.ts'
+import { standHeight, walkable } from './model.ts'
 import type { Ground } from './flight.ts'
 import { passages } from './outer/plan.ts'
 
@@ -16,8 +16,16 @@ function free(i: number, j: number) {
 // Whether a straight line stays on open ground.
 export function direct(a: Ground, b: Ground) {
   const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5)
-  for (let i = 1; i <= steps; i++)
-    if (!walkable(a.x + ((b.x - a.x) * i) / steps, a.z + ((b.z - a.z) * i) / steps)) return false
+  let height = standHeight(a.x, a.z)
+  for (let i = 1; i <= steps; i++) {
+    const x = a.x + ((b.x - a.x) * i) / steps,
+      z = a.z + ((b.z - a.z) * i) / steps
+    if (!walkable(x, z)) return false
+    // From the street to the quay leads only the stairs.
+    const next = standHeight(x, z)
+    if (Math.abs(next - height) > 1) return false
+    height = next
+  }
   return true
 }
 const around = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j])).filter(([i, j]) => i || j)
@@ -103,6 +111,7 @@ function search(from: Ground, to: Ground, limit: number): Ground[] | undefined {
     for (const [di, dj] of around) {
       const i = s.i + di,
         j = s.j + dj
+      if (Math.abs(standHeight(i * cell, j * cell) - standHeight(s.i * cell, s.j * cell)) > 2.2) continue
       if (!free(i, j) || (di && dj && !(free(s.i + di, s.j) && free(s.i, s.j + dj)))) continue
       const cost = s.cost + Math.hypot(di, dj),
         k = key(i, j)

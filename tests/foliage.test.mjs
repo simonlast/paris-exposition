@@ -69,9 +69,11 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // Arm's reach, where leaflets are folded, then the walk, the middle
       // distance and the city.
       const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7800 : 3200
+      // A leaf far off has three slim leaflets, half again the two triangles
+      // of a plain blade, which looked like a flat plate against the sky.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
       // A leaflet of a chestnut takes two triangles, or its end looks cut off.
-      assert.ok(triangles <= limit * (species ? 3 : blade === 'star' || blade === 'fan' ? 2 : 1), form + ' at ' + from + ' m ' + triangles)
+      assert.ok(triangles <= limit * (species ? 3 : blade === 'plate' ? 1 : blade === 'chip' ? 1.5 : 2), form + ' at ' + from + ' m ' + triangles)
       from = to
     }
     const p = new T.Vector3()
@@ -196,7 +198,7 @@ test('Ground tiles cover every affected footprint, including dense crossings ove
 
 test('Every shape of a leaf turns its upper face to the sky', () => {
   for (const species of [0, 1, 2, 3])
-    for (const blade of ['folded', 'star', 'fan', 'chip']) {
+    for (const blade of ['folded', 'star', 'fan', 'chip', 'plate']) {
       const { position: p, index } = leafShape(blade, species)
       const blades = index.length - (blade === 'folded' ? 3 : 0)
       for (let i = 0; i < blades; i += 3) {
@@ -222,7 +224,7 @@ test('A leaf keeps its place on the twig in every shape', () => {
       return at.map((v) => v / area)
     }
     const near = middle('folded')
-    for (const blade of ['star', 'fan', 'chip'])
+    for (const blade of ['star', 'fan', 'chip', 'plate'])
       middle(blade).forEach((v, k) => assert.ok(Math.abs(v - near[k]) < 0.02, species + ' ' + blade + ' ' + v + ' for ' + near[k]))
   }
 })

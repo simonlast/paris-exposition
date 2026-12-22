@@ -42,6 +42,7 @@ import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
+import { quayDepth, quayHeight, quayRoom } from './quayFloor.ts'
 export { portals }
 
 // Eye above the local walking surface. Bookmarks and photographic lenses own their heights.
@@ -452,7 +453,16 @@ export function groundHeight(x: number, z: number) {
     const progress = (x - foot + tread / 2) / (count * tread)
     return (
       terrace *
-      Math.max(0, Math.min(1, progress, (wall - x) / pad, (z - north) / pad, x > walk.west ? 1 : (south - z) / pad))
+      Math.max(
+        0,
+        Math.min(
+          1,
+          progress,
+          (wall - x) / pad,
+          (z - north) / pad,
+          x > walk.west ? 1 : (south - z) / pad,
+        ),
+      )
     )
   }
   const edge = Math.max(
@@ -758,7 +768,16 @@ export function clearGround(x: number, z: number) {
   return !places.some((p) => p.ref !== '44' && inside(p, x, z))
 }
 // Where a visitor can stand. Beyond the fence the city is only scenery.
-export const walkable = (x: number, z: number) => inFair(x, z) && clearGround(x, z)
+export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))
+// Height of what a visitor stands on. Where a street runs over the quay, as at
+// the bridge, it is the street. Photographs count from groundHeight instead.
+export function standHeight(x: number, z: number) {
+  const quay = quayHeight(x, z)
+  return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
+}
+// A stride never leads up or down a wall.
+export const inStride = (a: { x: number; z: number }, x: number, z: number) =>
+  Math.abs(standHeight(x, z) - standHeight(a.x, a.z)) < 1
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
 // stuck in a narrowing lane even when there is no obstruction ahead.
 export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
@@ -771,13 +790,14 @@ export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
   }
   // Try the actual step before sliding. Testing X first can steer a legal
   // diagonal stride away from a sloping boundary at low refresh rates.
-  if (walkable(v.x + dx, v.z + dz)) {
+  const open = (x: number, z: number) => walkable(x, z) && inStride(v, x, z)
+  if (open(v.x + dx, v.z + dz)) {
     v.x += dx
     v.z += dz
     return
   }
-  if (walkable(v.x + dx, v.z)) v.x += dx
-  if (walkable(v.x, v.z + dz)) v.z += dz
+  if (open(v.x + dx, v.z)) v.x += dx
+  if (open(v.x, v.z + dz)) v.z += dz
 }
 // The plan and photographed berth differ. Apply the same local transform
 // to the model and the low camera route along each restaurant's aisle.
@@ -820,22 +840,35 @@ const stride = 0.6,
 export function footing(x: number, z: number) {
   let sum = 0,
     total = 0
+  // A wall within reach is another level, not a step.
+  const here = standHeight(x, z)
   for (let i = Math.ceil((x - stride) / lattice); i * lattice < x + stride; i++)
     for (let k = Math.ceil((z - stride) / lattice); k * lattice < z + stride; k++) {
       const px = i * lattice,
         pz = k * lattice
       const near = 1 - ((px - x) ** 2 + (pz - z) ** 2) / stride ** 2
       if (near <= 0) continue
-      sum += near * near * groundHeight(px, pz)
+      const height = standHeight(px, pz)
+      if (Math.abs(height - here) > 1) continue
+      sum += near * near * height
       total += near * near
     }
-  return sum / total
+  return total ? sum / total : here
 }
 // Height of the eye above the datum. Steps and terraces lift a visitor on foot.
 // From the air they no longer do, or the view would jolt while passing over.
 export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
   const u = Math.max(0, Math.min(1, (y - 12) / 48))
-  return u < 1 ? y + footing(x, z) * (1 - u * u * (3 - 2 * u)) : y
+  if (u === 1) return y
+  // Below eye level a height is a flight over the river, counted from the street.
+  if (y < 1) return y + groundHeight(x, z)
+  // Leaving the ground, the edge of the quay softens from a wall to a slope.
+  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3)),
+    soar = t * t * (3 - 2 * t)
+  const ground =
+    (soar < 1 ? footing(x, z) * (1 - soar) : 0) +
+    (soar > 0 ? (groundHeight(x, z) + quayDepth(x, z)) * soar : 0)
+  return y + ground * (1 - u * u * (3 - 2 * u))
 }
 export function flightFloor(x: number, z: number) {
   if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
