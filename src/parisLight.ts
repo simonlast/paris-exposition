@@ -559,6 +559,11 @@ function exposure(id: string): {
       return { sun: paris(247, 15), haze: 0.7, strength: 2.8, sky: 0.95, environment: 0.8 }
     case 'A46203S':
       return { sun: paris(249, 14.5), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Hours read from the shadows on the plates.
+    case 'A45607S':
+      return { sun: paris(182, 10.7), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+    case 'A45501S':
+      return { sun: paris(june18, 8.4), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
     default:
       // 28 August, ten in the morning by the clocks of 1925, sun 37 degrees up.
       // Of the hours tried it puts the most walls in sight into the sun: 31 percent
