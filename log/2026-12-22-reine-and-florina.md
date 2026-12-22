@@ -1,0 +1,26 @@
+# À la Reine d'Angleterre and Florina
+
+22 December 2026 · Bridge shops
+
+## Worked
+
+- Solving the lens before anything else. The two fronts alone left the focal length open. The balusters of the bridge, seen through the shop, closed it. All 44 readings then fell within about a pixel.
+- Tracing both signs, the ironwork of the door and the panel straight into metres, and cutting the letters as strips with mitred corners.
+- Copying the painted panel in two steps: outlines of its tones at ten depths, then a dark and a light colour for each part of the picture. Drawn by hand shape by shape it looked like a picture book.
+- Placing about sixty perfume bottles, dolls and boxes one by one at the spots the plate gives.
+- Fur in shells with a fine, even print. Tufts in the print look like bark from close by.
+- Lifting the lintel by 14 cm. The bands of the two shops are separate, with the pier running up between them.
+
+## Did not work
+
+- The dark wheel and the car body behind the figures are a street reflection. They are not in the shop.
+- Black joinery. On the plate it is clearly lighter than the shadows inside.
+
+## Inferred
+
+- Every colour. No colour photograph shows this pair closer than 44 metres.
+- The screen, the side walls and the back rooms.
+
+## Open
+
+- A colour source for either front.

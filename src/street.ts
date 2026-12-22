@@ -577,7 +577,6 @@ function block(
       put(salonWall, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
       put(salonCap, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
       put(salonLip, stucco, 0xe5dcca, 0, 0, -0.068, 1, 1, 0.354)
-      put(cube, stucco, wall, 0, 3.862, -0.33, 10.04, 0.324, 0.842)
       for (const i of both) {
         const cut = westCuts[2]
         const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 4.98, -0.003))
@@ -591,7 +590,7 @@ function block(
           put(bead, stone, ivory, i * u, h, 0.13, 0.023, 0.032, 0.023)
         }
       }
-      reinePair(put, m, cube, plane, glass)
+      reinePair(put, m, cube, plane, wall)
       return
     }
     if (side < 0 && sign > 0 && pair === 0) {

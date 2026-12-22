@@ -23,9 +23,9 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |         4 | Charles Bernel                                | None     |                                                              | empty         |
 |         5 | Fourrures Weil                                | Photo    | CNAM-XI-10                                                   | **done**      |
 |         6 | Jungmann and T. Corby                         | Photo    | CNAM-III-9. L'Illustration: interior with mirror. Herbst 12  | first version |
-|         7 | À la Reine d'Angleterre                       | Photo    | MAD Paris. L'Illustration: window with sign                  | first version |
+|         7 | À la Reine d'Angleterre                       | Photo    | MAD-Florina. L'Illustration window. Rebuilt 22 December      | **done**      |
 |         8 | A. Leroy, Fourrures MAX                       | Photo    | CNAM-XI-23. L'Illustration: ermine cape                      | **done**      |
-|  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29                                       | first version |
+|  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29. Rebuilt 22 December                  | **done**      |
 |   9 river | Le Bas Erès                                   | None     | Herbst 34                                                    | empty         |
 | 10 avenue | M. E. Duranton Fils                           | Photo    | Postcard Blog-Dufrene: whole front. A45530: shade, dark room | front only    |
 |  10 river | E. Donion, prints                             | None     |                                                              | empty         |

@@ -39,6 +39,8 @@ import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
 import beckerURL from './becker.bin?url'
 import beckerPrintsURL from './becker.webp?url'
+import reineURL from './reine.bin?url'
+import reinePrintsURL from './reine.webp?url'
 import pleyelURL from './pleyel.bin?url'
 import pleyelPrintsURL from './pleyel.webp?url'
 import herbstURL from './herbst.bin?url'
@@ -58,6 +60,7 @@ import {
   jourdainFinishes,
   beckerFinishes,
   pleyelFinishes,
+  reineFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -109,6 +112,7 @@ export async function streetMaterials(
       | 'jourdain'
       | 'becker'
       | 'pleyel'
+      | 'reine'
       | 'kiss',
       ReturnType<typeof loadStock>
     >
@@ -181,6 +185,7 @@ export async function streetMaterials(
     jourdain,
     becker,
     pleyel,
+    reine,
     kiss,
     castNormals,
     castTone,
@@ -233,6 +238,7 @@ export async function streetMaterials(
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
     displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
+    displays.reine ?? loadStock(loader, reineURL, reinePrintsURL, 'Reine', reineFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -910,6 +916,7 @@ export async function streetMaterials(
     jourdain,
     becker,
     pleyel,
+    reine,
     kiss,
     linaSky,
     fanSky,
