@@ -54,10 +54,6 @@ const streets = `
   float gutter=smoothstep(-.02,.02+px,road)*(1.-smoothstep(.15,.6+px,road));
   vec3 pale=vec3(.285,.268,.238)*(.78+.4*grain);
   vec3 setts=vec3(.128,.128,.127)*(.72+.5*grain)*(.86+.28*patches);
-  // The rue Fabert and the rue de Constantine run half on this ground and half on
-  // that of the fair, so both halves have one tone.
-  float fair=(1.-smoothstep(170.,215.,abs(vGround.x)))*smoothstep(70.,100.,vGround.y)*(1.-smoothstep(600.,680.,vGround.y));
-  setts=mix(setts,vec3(.165,.141,.108)*(.9+.2*patches),fair);
   float away=length(vViewPosition);
   vec2 gx=dFdx(vGround), gy=dFdy(vGround);
   float close=1.-smoothstep(18.,45.,away);
@@ -69,10 +65,10 @@ const streets = `
       pale*=mix(1.,.7+.3*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
       groundTilt=laid.tilt*.6*close;
     } else {
-      // The stones of the fair's own streets, darker away from it.
+      // The stones of the fair's own streets, in the darker tone of the town.
       float drift=texture2D(wearMap,vGround*.0171+.37).b*.6+texture2D(wearMap,vGround.yx*.083).b*.4;
       Ground stones=settBed(vGround,gx,gy,.1+.45*drift,vec3(.215,0.,0.));
-      setts=mix(setts,stones.colour*mix(vec3(.5),vec3(.61,.54,.42),fair),close);
+      setts=mix(setts,stones.colour*.5,close);
       groundTilt=stones.tilt*close;
     }
   }
@@ -168,7 +164,7 @@ ${walks('vGround')}
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
     // Only where a visitor can stand beside it.
-    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870.)) {
+    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870. || vGround.y>-140. && vGround.y<-30. && vGround.x<-280. && vGround.x>-720.)) {
       bare=garden*(1.-smoothstep(20.,45.,away-45.*raked));
       Ground stones=hexGround(vGround,gx,gy,PEBBLES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
       float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
@@ -333,9 +329,7 @@ export function city(scene: T.Scene) {
           )
           .replace(
             '#include <aomap_fragment>',
-            // The fair's ground has traced sky light and warmer sun. These factors were
-            // measured in sun and in shade, so that the rue Fabert has one tone.
-            '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=groundCavity*mix(vec3(1.),vec3(3.5,3.8,4.5),fair*(1.-walk));',
+            '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=groundCavity;',
           )
           .replace('#include <opaque_fragment>', distantAir())
     }
@@ -408,7 +402,6 @@ export function city(scene: T.Scene) {
       [374, -156],
     ]),
     strip(northCorner()),
-    quay(-700, -285, -114, -107),
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],
