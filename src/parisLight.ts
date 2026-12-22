@@ -257,7 +257,7 @@ function exposure(id: string): {
     case 'A45595S':
       return { sun: paris(173, 12.9), haze: 0.9, strength: 1.8, sky: 1.5, environment: 1.3 }
     case 'A45557S':
-      return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.7 }
+      return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.72, bounce: 0.5 }
     // Mulhouse. The roof slope toward the avenue is lit.
     case 'A45578S':
       return { sun: paris(172, 9.5), haze: 0.74, strength: 3, sky: 0.86, environment: 0.7 }
@@ -342,6 +342,10 @@ function exposure(id: string): {
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    // The shadows of the porch posts, 111 degrees round and 30 up, are those of
+    // the museum's own date, 31 August.
+    case 'A46160':
+      return { sun: paris(243, 8.4), haze: 0.5, strength: 5.6, sky: 0.92, environment: 0.8, bounce: 1.7 }
     // The hood's shadow gives the same sun in both plates: 124 degrees round and
     // 28 up, a morning late in September.
     case 'A47983':
