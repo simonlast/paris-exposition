@@ -2,7 +2,7 @@ import * as T from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { maitrise } from '../src/maitrise.ts'
-import { maitriseHeight, maitriseHit, sideCentre, glassX } from '../src/maitriseSites.ts'
+import { maitriseHeight, maitriseHit, sideCentre, glassX, vestibule } from '../src/maitriseSites.ts'
 import { flush } from '../src/kit.ts'
 import { seedlings } from '../src/bedding.ts'
 
@@ -58,27 +58,37 @@ test('Free headroom and measured rises on the three Galeries Lafayette approache
     }
   }
 })
-test('Angled lintels stop short of the west light and the display shelves sit above the steps', () => {
-  for (let i = -9; i <= 9; i++)
-    for (const y of [4.215, 4.813, 5.509]) {
-      const x = hit(-12, y, i * 0.177, 1, 0, 0).x
-      assert.ok(x > glassX - 0.22 && x < glassX, `Portal blocked at ${x}`)
+test('The great door opens into a lobby and cases sit above the steps', () => {
+  for (let i = -5; i <= 5; i++)
+    for (const y of [3.2, 4.215, 5.2]) {
+      const x = hit(-12, y, i * 0.13, 1, 0, 0).x
+      assert.ok(x > glassX + 0.6 && x < glassX + 1.4, `Door closed at ${x}`)
     }
-  near(hit(-10, 8.55, 0, 1, 0, 0).x, glassX - 0.256)
   for (const s of [-1, 1]) {
-    for (const x of [-8.454, -7.798, -7.01]) {
-      const nose = hit(x, 2.132, 0, 0, 0, s)
-      assert.ok(nose && Math.abs(nose.z) > 2.682 && Math.abs(nose.z) < 2.766)
-      const below = hit(x, 2.102, nose.z, 0, -1, 0)
-      assert.ok(below && below.y < 1.995)
+    for (const x of [-8.1, -7.7, -7.4]) {
+      // The back of the case is behind the face of the wall, over the treads.
+      const inside = hit(x, 2.6, 0, 0, 0, s)
+      assert.ok(inside && Math.abs(inside.z) > 2.87 && Math.abs(inside.z) < 3.3)
     }
   }
 })
-test('June triptych and inset planter stay distinct from the single south light', () => {
+test('Each side porch leads up into its lobby', () => {
+  for (const s of [-1, 1])
+    for (let d = 0.8; d > vestibule.back + 0.4; d -= 0.1)
+      for (const a of [-0.5, 0, 0.5]) {
+        const x = (-sideCentre * 2 - d * Math.SQRT2) / 2 + a / Math.SQRT2,
+          z = s * (-x + a * Math.SQRT2)
+        assert.ok(!maitriseHit(x, z), `blocked at ${d}, ${a}`)
+        near(maitriseHeight(x, z), hit(x, 3.2, z, 0, -1, 0)?.y ?? 0, 0.1)
+      }
+})
+test('Three northern lights and a lozenge, one broad southern light', () => {
+  // The painted panes are pooled apart, so look for the frames round them.
   const face = (x, z, y) => Math.abs(hit(x, y, z, 0, 0, -Math.sign(z)).z)
-  for (const x of [-1.28, 0, 1.28, 3]) assert.ok(face(x, -11, 2.443) > 10.03)
+  for (const x of [-1.478, -1.062, -0.85, 0.85, 1.062, 1.478, 2.57, 3.43])
+    assert.ok(face(x, -11, 2.443) > 10.03, x)
   for (const x of [-1.28, 1.62, 3]) near(face(x, 11, 2.443), 10)
-  assert.ok(face(0.272, 11, 2.443) > 10.03)
+  for (const x of [-0.68, 1.28]) assert.ok(face(x, 11, 2.443) > 10.03, x)
   for (const z of [-11, 11]) {
     near(face(3.145, z, 5.461), 10)
     // Soil in the trough, below its lip.

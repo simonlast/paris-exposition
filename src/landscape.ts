@@ -503,7 +503,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     // A47970 shows none on the west side.
     if (s > 0) flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
-    if (s > 0) bed(15, 226, 9, 16)
+    // La Maîtrise has beds of its own there now. See maitriseTrim.ts.
+    if (s > 0) bed(15, 226, 9, 16, 'mixed', false)
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
