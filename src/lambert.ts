@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { box, drum, group, relief } from './kit.ts'
+import { box, drum, flagstone, group, relief } from './kit.ts'
 import { beaconForm, lambertStand } from './lambertStand.ts'
 import {
   grow,
@@ -9,7 +9,8 @@ import {
   type Seedling,
   type Species,
 } from './bedding.ts'
-import { fringe, sward } from './gardens.ts'
+import { blades, sward } from './gardens.ts'
+import { moulding, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
   annexFar,
@@ -37,7 +38,8 @@ const each = (fn: (g: Garden) => void) => {
 
 // A lawn as rows across it, close together where its edge turns.
 function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
-  const steps = [0, 0.02, 0.05, 0.1, 0.17, 0.25, 0.34, 0.45, 0.6, 0.8, 1]
+  // Fine enough that the surface never rises over the blades.
+  const steps = Array.from({ length: 49 }, (_, i) => i / 48)
   const xyz: number[] = [],
     index: number[] = []
   const n = steps.length
@@ -63,6 +65,12 @@ function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
 const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.3, 4.9, 4, 2]
 const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
 const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
+const closer = (rows: number[]) =>
+  rows.flatMap((v, i) => {
+    if (!i) return [v]
+    const n = Math.ceil((v - rows[i - 1]) / 0.25)
+    return Array.from({ length: n }, (_, k) => rows[i - 1] + ((v - rows[i - 1]) * (k + 1)) / n)
+  })
 
 // Straight sections of the double kerb, with the lawn on their right.
 const kerbRun = (rows: number[], edge: (v: number) => Point): Point[] => {
@@ -70,19 +78,50 @@ const kerbRun = (rows: number[], edge: (v: number) => Point): Point[] => {
     far = rows.map((v): Point => [edge(v)[1], v])
   return [...near, ...far, near[0]]
 }
-function kerb(line: Point[]) {
-  for (const [i, b] of line.slice(1).entries()) {
-    const a = line[i]
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1])
-    if (length < 0.05) continue
-    const bearing = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
-    // The lawn lies on the +z side of each run in its own frame.
-    group((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, bearing, () => {
-      box(0, -0.015, 0.05, length + 0.1, 0.167, 0.19, cream)
-      box(0, -0.015, -0.1, length + 0.1, 0.13, 0.13, cream)
-    })
-    fringe(a, b, turf, a[0] < 20 && b[0] < 20 ? 3.4 : 0.5)
+// The grass meets a broad coping. Below it a hollow runs down to a plinth.
+// A47096S, measured through its camera. Metres out from the edge of the soil.
+const lip = 0.32
+const kerbSection: Section = [
+  [-lip, 0.16],
+  [-lip, 0.228],
+  [-lip + 0.012, 0.234],
+  [0.1, 0.234],
+  [0.122, 0.228],
+  [0.13, 0.216],
+  [0.133, 0.206],
+  [0.152, 0.19],
+  [0.19, 0.177],
+  [0.245, 0.169],
+  [0.31, 0.166],
+  [0.318, 0.16],
+  [0.415, 0.157],
+  [0.43, 0.15],
+  [0.436, -0.03],
+]
+const pale = 0xc8c7bf,
+  tones = [0xcbcac2, 0xc3c1b8, 0xd2d0c7]
+// Corners closer together than a stone are left out of the kerb.
+const kerb = (key: string, line: Point[]) => {
+  const run = line.filter(
+    (p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 0.05,
+  )
+  relief('flag-' + key, () => moulding(run, kerbSection, 1.75), 0, 0, 0, 1, 1, 1, pale)
+}
+// Blades over the whole lawn, up to the coping.
+function mow(from: number, to: number, edge: (v: number) => Point) {
+  const tile = 0.57,
+    inset = lip + tile / 2 - 0.03
+  const sod: [number, number][] = []
+  const n = Math.round((to - from - 2 * inset) / tile)
+  for (let j = 0; j <= n; j++) {
+    const v = from + inset + ((to - from - 2 * inset) * j) / n
+    const ends = [edge(v - tile / 2), edge(v + tile / 2)]
+    const a = Math.max(ends[0][0], ends[1][0]) + inset,
+      b = Math.min(ends[0][1], ends[1][1]) - inset
+    const m = Math.max(1, Math.round((b - a) / tile))
+    for (let i = 0; i <= m; i++) sod.push([a + ((b - a) * i) / m, v])
   }
+  blades(sod, turf)
 }
 
 // A46194S. Eight planks to a box, painted dark, with one terracotta tooth on
@@ -165,17 +204,56 @@ const step = 0.31,
 export function lambert() {
   each((garden) => {
     const edge = (v: number) => lawnEdge(v, garden.kerb)
-    relief('lambert-soil-' + garden.name, () => ground(rows, edge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
-    relief('lambert-annex', () => ground(annexRows, annexEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
-    sward('lambert-' + garden.name, () => ground(rows, edge))
-    sward('lambert-annex', () => ground(annexRows, annexEdge))
-    kerb(kerbRun(rows, edge))
-    kerb(kerbRun([annexFar, annexNear], annexEdge))
-    // A raised stone walk, one metre wide, follows the avenue side. A47096S.
-    for (let v = -half + 1.6, i = 0; v < half - 1.7; v += 1.9, i++) {
-      const tone = [0xebe5d6, 0xe3dccb, 0xe8e0cf][(i * 5) % 3]
-      box(garden.kerb - 0.66, -0.015, v + 0.95, 0.98, 0.09, 1.888, tone)
+    relief(
+      'lambert-soil-' + garden.name,
+      () => ground(closer(rows), edge, 0.012),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0x4a452c,
+    )
+    relief(
+      'lambert-annex',
+      () => ground(closer(annexRows), annexEdge, 0.012),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0x4a452c,
+    )
+    sward('lambert-' + garden.name, () => ground(closer(rows), edge))
+    sward('lambert-annex', () => ground(closer(annexRows), annexEdge))
+    kerb('lambert-kerb-' + garden.name, kerbRun(rows, edge))
+    kerb('lambert-kerb-annex', kerbRun([annexFar, annexNear], annexEdge))
+    mow(-half, half, edge)
+    mow(annexFar, annexNear, annexEdge)
+    // A walk of long slabs, a little uneven, lies between the street kerb
+    // and the lawn. A47096S.
+    const lay = (from: number, to: number, stone: number, u: number, w: number, y: number) => {
+      const n = Math.round((to - from) / stone)
+      let v = from
+      for (let i = 0; i < n; i++) {
+        const next = i === n - 1 ? to : from + ((to - from) * (i + 1 + 0.36 * Math.sin(i * 2.7 + u))) / n
+        const shift = 0.004 * Math.sin(i * 5.1 + u)
+        flagstone(
+          u + shift,
+          -0.05,
+          (v + next) / 2,
+          w,
+          0.05 + y + shift,
+          next - v - 0.009,
+          tones[(i * 5 + n) % 3],
+        )
+        v = next
+      }
     }
+    const foot = garden.kerb - 0.436
+    lay(-half - 1.7, half + 1.7, 2.15, foot - 0.44, 0.86, 0.119)
     for (const { u, v } of tubs[garden.name])
       relief('lambert-planter', planter, u, turf(u, v) - 0.02, v, 1, 1, 1, 0xffffff)
     for (const { u, v, h } of shafts) {

@@ -1,11 +1,14 @@
 import { Shape } from 'three'
 import { Finish, Mass } from './mass.ts'
+import { flat, ring } from './petitPalais.ts'
 import { chariot, place } from './sculpture.ts'
 
 const stone = 0xcdbfa5,
   pale = 0xd9ccb3,
   rib = 0xa3a39b,
-  bronze = 0x65716a
+  bronze = 0x65716a,
+  zinc = 0x63645f,
+  glazing = 0x8f938f
 
 // Retain the measured roof section from A73765X, A45530 and the IGN survey.
 const section: [number, number][] = [
@@ -58,8 +61,8 @@ function vault(m: Mass, half: number) {
   for (let i = 1; i < rows.length; i++) {
     const rise = Math.hypot(section[i][0] - section[i - 1][0], section[i][1] - section[i - 1][1])
     // The lowest two courses are a stone and zinc attic, the rest is glass.
-    const finish = i === 1 ? Finish.stone : i === 2 ? Finish.lead : Finish.glassRoof
-    const color = i === 1 ? stone : i === 2 ? 0x8d979b : rib
+    const finish = i < 3 ? Finish.lead : Finish.glassRoof
+    const color = i < 3 ? zinc : rib
     let along = 0
     for (let k = 0; k < count; k++) {
       const next = (k + 1) % count
@@ -111,6 +114,9 @@ function facade(m: Mass, length: number, porch: boolean) {
     m.column(x + bay / 2, 3.1, -0.2, 0.62, 12, pale, 10)
   }
   m.box(0, 15.1, -2.3, length, 1.5, 6, pale)
+  // Boxes have no underside, and the street looks up into the colonnade.
+  soffit(m, length, 15.1, -5.3, 0.7)
+  soffit(m, length + 1.4, 16.6, -5.5, 1.5)
   m.box(0, 16.6, -2, length + 1.4, 0.55, 7, stone)
   // Balustrade with vases over the columns.
   m.box(0, 17.1, 0.4, length, 0.24, 0.6, stone)
@@ -176,44 +182,265 @@ function quadriga(m: Mass, x: number, y: number, z: number, bearing: number) {
   })
 }
 
-export function grandPalais(m: Mass) {
-  m.at(-99, 0, -271, 0, () => {
-    m.box(0, 0, 0, 79, 16.4, 204, stone)
-    vaultPair(m)
-    for (const side of [-1, 1]) {
-      m.at(side * 43.4, 0, 0, side < 0 ? 90 : -90, () => facade(m, 206, true))
-      // The curved returns facing the river and the Champs-Élysées.
-      m.at(0, 0, side * 106.8, side < 0 ? 180 : 0, () => facade(m, 80, false))
-      for (const end of [-1, 1]) {
-        m.box(side * 41.5, 0, end * 104, 10, 19.4, 10, pale)
-        m.box(side * 41.5, 19.4, end * 104, 11.2, 0.8, 11.2, stone)
-        const bearing = side > 0 ? -90 - end * -45 : 90 - end * 45
-        if (side > 0) quadriga(m, side * 41.5, 20.2, end * 104, bearing)
-        else {
-          m.box(side * 41.5, 20.2, end * 104, 3.4, 2.2, 3.4, pale)
-          m.figure(side * 41.5, 22.4, end * 104, 5, stone)
-        }
-      }
+// Outline from IGN BD TOPO, walked with the building on the right hand.
+// Roofs behind the nave from A-144_0025 through its fitted camera.
+type Point = [x: number, z: number]
+const cornice = 17.15
+const outline: Point[] = [
+  [-43.6, -170],
+  [-43.6, -371],
+  [-54, -383],
+  [-73.5, -386.2],
+  [-92, -388.6],
+  [-110.5, -386.2],
+  [-130, -381.5],
+  [-135.2, -371],
+  [-135.2, -321.4],
+  [-199, -321.4],
+  [-200.5, -340],
+  [-234.3, -340.6],
+  [-244.6, -333],
+  [-240.2, -280.6],
+  [-243.6, -276.9],
+  [-241, -253],
+  [-236.8, -250],
+  [-232.1, -204.5],
+  [-229.5, -195.6],
+  [-195, -195.4],
+  [-186, -200.5],
+  [-187.5, -218.7],
+  [-135.2, -218.7],
+  [-135.2, -168],
+  [-130, -157.2],
+  [-111, -153.4],
+  [-92, -150.6],
+  [-73, -154],
+  [-54, -157],
+]
+
+// Zinc slopes rise from the parapet to the foot of the glass nave and close
+// round both of its ends.
+function aisles(m: Mass) {
+  const steps = 9
+  const foot = (t: number): Point => {
+    const c = Math.cos(t),
+      s = Math.sin(t),
+      r = 1 / Math.pow(Math.abs(c) ** 5 + Math.abs(s) ** 5, 0.2)
+    return [29.3 * r * c, 29.3 * r * s]
+  }
+  for (const end of [-1, 1]) {
+    const inner = Array.from({ length: steps + 1 }, (_, i): Point => {
+      const [x, z] = foot((i / steps) * Math.PI)
+      return [-92.5 + x, -270.2 + end * (76.2 + z)]
+    })
+    const outer = inner.map(([x], i): Point => {
+      const t = (x + 90) / 42
+      return [
+        -89.4 + 44 * Math.cos((i / steps) * Math.PI),
+        -270 + end * (104 + 14 * Math.max(0, 1 - t * t)),
+      ]
+    })
+    for (let i = 1; i <= steps; i++) {
+      const low = (k: number): [number, number, number] => [outer[k][0], cornice + 0.5, outer[k][1]]
+      const high = (k: number): [number, number, number] => [inner[k][0], 22.4, inner[k][1]]
+      const [a, b] = end > 0 ? [i - 1, i] : [i, i - 1]
+      m.quad(low(b), low(a), high(a), high(b), i % 2 ? zinc : 0x5c5d59, Finish.lead, i * 9)
     }
+  }
+  for (const side of [-1, 1]) {
+    const wall = side > 0 ? -45.4 : -133.4,
+      foot = -92.5 + side * 29.3
+    const from = side > 0 ? -166 : -374,
+      to = side > 0 ? -374 : -166
+    const mid = wall + (foot - wall) * 0.42
+    // A flat lead gutter walk, a step, then the long slope with its rooflights.
+    m.quad([wall, 17.6, from], [wall, 17.6, to], [mid, 18.4, to], [mid, 18.4, from], zinc, Finish.lead)
+    m.quad([mid, 18.4, from], [mid, 18.4, to], [mid, 19.7, to], [mid, 19.7, from], 0x4c4d4a, Finish.lead)
+    m.quad(
+      [mid, 19.7, from],
+      [mid, 19.7, to],
+      [foot, 22.4, to],
+      [foot, 22.4, from],
+      glazing,
+      Finish.glassRoof,
+    )
+  }
+}
+
+// The Palais d'Antin and the wings that tie it to the nave.
+function west(m: Mass) {
+  for (const [z, s] of [
+    [-218.7, 1],
+    [-321.4, -1],
+  ]) {
+    // Rooflights in a row above the cornice, then a pitched glass roof.
+    for (let x = -183; x < -138; x += 6.2)
+      m.box(x + 2.6, 17.4, z - s * 4.6, 5, 0.9, 5.4, 0x8b9294, Finish.lead, Finish.glassRoof)
+    m.box(-161, 17.2, z - s * 14.8, 51, 1.8, 13.4, zinc, Finish.lead)
+    m.roof(-161, 19, z - s * 14.8, 51.6, 3.4, 14, 2, glazing, Finish.glassRoof)
+  }
+  // Great hall between the rotunda and the nave.
+  m.box(-178.3, 17.2, -268.8, 20, 8.8, 60, 0x8b8472, Finish.stone)
+  m.at(-178.3, 0, -268.8, 90, () => {
+    m.roof(0, 25.9, 0, 62, 5, 21.6, 8.5, zinc, Finish.lead)
+    m.roof(0, 27.4, 0, 52, 3.8, 14.4, 5.4, glazing, Finish.glassRoof)
   })
-  // Palais d'Antin, the west wing.
-  m.at(-172, 0, -277, 0, () => {
-    m.box(0, 0, 0, 58, 16, 75, stone, Finish.facade)
-    m.box(0, 16, 0, 59, 1.2, 76, pale)
-    const pitch = new Shape()
-    pitch.moveTo(-29, 17)
-    pitch.lineTo(-6, 31)
-    pitch.lineTo(6, 31)
-    pitch.lineTo(29, 17)
-    pitch.closePath()
-    m.slab(pitch, 0, 75, 0x7e8a8a, Finish.lead)
-    m.box(0, 31, 0, 11, 0.3, 74, rib, Finish.glassRoof, Finish.glassRoof)
-    m.at(-29.5, 0, 0, 90, () => facade(m, 75, false))
+  // The painting galleries, one on each side of the rotunda.
+  for (const [x, z, long, bearing] of [
+    [-212.6, -229, 40, 85],
+    [-219.4, -307, 42, 85],
+  ])
+    m.at(x, 0, z, bearing, () => {
+      m.roof(0, 17.4, 0, long + 6, 6.6, 38, 4, zinc, Finish.lead)
+      for (const s of [-1, 1])
+        m.quad(
+          [-s * (long / 2 - 3), 19.4, s * 12.8],
+          [s * (long / 2 - 3), 19.4, s * 12.8],
+          [s * (long / 2 - 4), 22.9, s * 3.8],
+          [-s * (long / 2 - 4), 22.9, s * 3.8],
+          glazing,
+          Finish.glassRoof,
+        )
+      m.box(0, 23.2, 0, long, 1.5, 6, zinc, Finish.lead, Finish.glassRoof)
+    })
+  // The rotunda carries a low lead dome with a glass crown.
+  m.turned(
+    -215,
+    -267.5,
+    [
+      [19.6, 17.2],
+      [19.6, 19.4],
+      [18.6, 20.2],
+      [15.6, 21.6],
+      [15.4, 24.2],
+      [15.7, 24.6],
+      [15.2, 25.6],
+      [14.4, 28.6],
+      [12.9, 31.2],
+      [11.2, 32.9],
+      [11.3, 33.6],
+    ],
+    40,
+    0x6a6b65,
+    Finish.lead,
+  )
+  m.turned(
+    -215,
+    -267.5,
+    [
+      [11, 33.4],
+      [6, 35.1],
+      [0.9, 36],
+    ],
+    32,
+    rib,
+    Finish.glassRoof,
+  )
+  for (let i = 0; i < 12; i++) {
+    const t = (i / 12) * 2 * Math.PI
+    m.at(-215 + 15.2 * Math.sin(t), 0, -267.5 + 15.2 * Math.cos(t), (-t * 180) / Math.PI, () =>
+      m.box(0, 21.4, 0, 1.5, 4.6, 1, 0x8a9090, Finish.lead),
+    )
+  }
+  m.turned(
+    -215,
+    -267.5,
+    [
+      [0.9, 35.8],
+      [1.1, 36.6],
+      [0.4, 37.4],
+      [0.1, 39],
+    ],
+    10,
+    zinc,
+    Finish.lead,
+  )
+  // Eight-sided domes over the entrances at both ends.
+  for (const [x, z] of [
+    [-208.9, -206],
+    [-221.6, -329.5],
+  ]) {
+    m.turned(
+      x,
+      z,
+      [
+        [9.4, 17.2],
+        [9.2, 19.6],
+        [8.6, 20],
+        [7.9, 23],
+        [6.4, 25.6],
+        [4.7, 26.8],
+        [4.8, 27.4],
+      ],
+      8,
+      0x55575a,
+      Finish.slate,
+    )
+    m.turned(
+      x,
+      z,
+      [
+        [4.6, 27.2],
+        [1.2, 28.8],
+        [0.5, 30],
+        [0.1, 31.4],
+      ],
+      8,
+      glazing,
+      Finish.glassRoof,
+    )
+    for (const s of [-1, 1]) {
+      m.box(x + s * 10.6, 17.2, z, 4, 2.6, 4, pale)
+      m.figure(x + s * 10.6, 19.8, z, 4, stone)
+    }
+  }
+}
+
+function soffit(m: Mass, long: number, y: number, back: number, front: number) {
+  const x = long / 2
+  m.quad([-x, y, back], [x, y, back], [x, y, front], [-x, y, front], pale, Finish.stone)
+}
+
+export function grandPalais(m: Mass) {
+  flat(m, [ring(outline)], cornice, zinc, Finish.lead)
+  outline.forEach(([x, z], i) => {
+    const [u, v] = outline[(i + 1) % outline.length]
+    const long = Math.hypot(u - x, v - z),
+      bearing = (Math.atan2(v - z, u - x) * 180) / Math.PI
+    // The outline turns with the building inside, so its left hand is the street.
+    m.at((x + u) / 2, 0, (z + v) / 2, bearing, () => {
+      if (long > 15) facade(m, long, i === 0)
+      else {
+        m.box(0, 0, -3, long + 0.6, cornice, 6, stone)
+        m.box(0, 15.1, -2.7, long + 1.4, 1.5, 7, pale)
+        soffit(m, long + 1.4, 15.1, -6.2, 0.8)
+        m.box(0, 17.1, 0.1, long, 1.15, 0.7, pale)
+      }
+    })
   })
+  aisles(m)
+  west(m)
+  m.at(-99, 0, -271, 0, () => vaultPair(m))
+  // Stone piers at the four corners of the nave carry the bronze chariots on
+  // the avenue and seated groups on the garden side.
+  for (const [x, z, bearing, bronzes] of [
+    [-48.6, -163.4, -45, true],
+    [-48.6, -377, -135, true],
+    [-131.4, -163, 45, false],
+    [-131.4, -377.4, 135, false],
+  ] as const) {
+    m.box(x, 0, z, 9.4, 19.4, 9.4, pale)
+    m.box(x, 19.4, z, 10.4, 0.8, 10.4, stone)
+    if (bronzes) quadriga(m, x, 20.2, z, bearing)
+    else {
+      m.box(x, 20.2, z, 3.4, 2.2, 3.4, pale)
+      m.figure(x, 22.4, z, 5, stone)
+    }
+  }
 }
 function vaultPair(m: Mass) {
   m.at(6.5, 0, 0.75, 0, () => vault(m, 76.25))
-  m.at(-12.5, 0, 1, 90, () => vault(m, 27))
+  m.at(-9.2, 0, 1, 90, () => vault(m, 30.4))
   // The low dome over the crossing, its lantern and the flagstaff.
   const shell = Array.from({ length: 12 }, (_, i): [number, number] => {
     const t = (i / 11) * 1.45

@@ -1,3 +1,4 @@
+import { turfed } from '../gardens.ts'
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
 import { Form, type XYZ } from './form.ts'
@@ -585,27 +586,40 @@ function bowl(f: Form, x: number, y: number, z: number) {
   )
   f.ball(x, y + 0.34, z, 0.22, 170, [0x4d5f33, 0x647444, 0xa5516a, 0xb98a9a], 0.075, 0.45)
 }
+// Outline of the pointed bed, each side drawn in a little.
+function bed(): [number, number][] {
+  const { x, z } = czechSite.fountain
+  return Array.from({ length: 24 }, (_, i) => {
+    const t = (i % 6) / 6,
+      a = (Math.floor(i / 6) * Math.PI) / 2,
+      b = a + Math.PI / 2,
+      r = czechSite.lawn * (1 - 0.1 * Math.sin(Math.PI * t))
+    return [
+      x + r * (Math.sin(a) * (1 - t) + Math.sin(b) * t),
+      z + r * (Math.cos(a) * (1 - t) + Math.cos(b) * t),
+    ]
+  })
+}
+const rise = 0.45
+export function czechLawn() {
+  const { x, z } = czechSite.fountain
+  const edge = bed()
+  // The bank falls evenly from the basin to the outline.
+  const height = (px: number, pz: number) => {
+    const a = (Math.atan2(px - x, pz - z) + 2 * Math.PI) % (Math.PI / 2)
+    const reach = (czechSite.lawn * Math.SQRT1_2 * 0.93) / Math.cos(a - Math.PI / 4)
+    return 0.075 + rise * Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
+  }
+  turfed(edge, height)
+}
 function lawn(f: Form) {
   const { x, z } = czechSite.fountain
-  const [reach, slices] = [czechSite.lawn, 11]
-  // Pointed bed, each side drawn in a little and banked up to the basin.
-  const rise = 0.45
-  const edge: [number, number][] = []
-  for (let k = 0; k < 4; k++)
-    for (let i = 0; i < 6; i++) {
-      const t = i / 6,
-        a = (k * Math.PI) / 2,
-        b = a + Math.PI / 2,
-        r = reach * (1 - 0.1 * Math.sin(Math.PI * t))
-      edge.push([
-        x + r * (Math.sin(a) * (1 - t) + Math.sin(b) * t),
-        z + r * (Math.cos(a) * (1 - t) + Math.cos(b) * t),
-      ])
-    }
+  const slices = 3
+  const edge = bed()
   f.use('lawn', 0xffffff)
   for (let i = 0; i < slices; i++) {
-    const y = 0.06 + (i / (slices - 1)) * 0.045
-    f.level(i / (slices - 1))
+    const y = 0.055 + i * 0.005
+    f.level(i / 4)
     for (let k = 0; k < edge.length; k++) {
       const [a, b] = [edge[k], edge[(k + 1) % edge.length]]
       f.tri([x, y + rise, z], [a[0], y, a[1]], [b[0], y, b[1]], undefined, [

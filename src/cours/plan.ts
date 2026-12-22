@@ -1,4 +1,5 @@
 import type { Place } from '../model.ts'
+import { outerHit } from '../outer/plan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -29,6 +30,9 @@ const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: numbe
 const gateway = { x: -0.26, z: -38.1, half: 1.0, rise: 0.56 }
 function poland(x: number, z: number, pad: number) {
   if (box(x, z, -4.7, 4.7, -1, 1.2, pad)) return true
+  // Foot of the mast by the gate, and the box balls beside the front, whose outer twigs give way.
+  if (Math.hypot(x + 5.26, z + 42.36) < 1.7 + pad) return true
+  if (Math.hypot(x + 6.1, z + 0.7) < 0.45 + pad || Math.hypot(x - 6.1, z + 0.6) < 0.45 + pad) return true
   if (!box(x, z, -5.35, 5.35, -40, -0.6, pad)) return false
   // Hall, side wall, posts of the covered walk and the wall by the gate.
   if (z > -28.1 - pad || x < -4.6 + pad || x > 3.55 - pad) {
@@ -140,7 +144,9 @@ function gate(x: number, z: number, pad: number) {
   })
 }
 export const fittedCours = (p: Place) =>
-  p.kind === 'gate' || ['64', '65', '66', '68'].includes(p.ref) || (p.ref === '62' && p.w > 35)
+  p.kind === 'gate' ||
+  ['110', '112', '64', '65', '66', '68'].includes(p.ref) ||
+  (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
   return [(x - cx) * cos + (z - cz) * sin, (z - cz) * cos - (x - cx) * sin]
@@ -167,6 +173,7 @@ export function coursHeight(x: number, z: number) {
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
+  if (p.ref === '110' || p.ref === '112') return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)

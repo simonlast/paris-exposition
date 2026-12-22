@@ -35,6 +35,7 @@ import { loadStock, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
+import { scans } from './ground/masonry.ts'
 import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
@@ -143,6 +144,7 @@ export async function streetMaterials(
     paper,
     facade,
     galleryStone,
+    brickwork,
     simultane,
     weil,
     castNormals,
@@ -174,6 +176,7 @@ export async function streetMaterials(
     loader.loadAsync(paperURL),
     coats,
     loader.loadAsync('./south/gallery.webp'),
+    loader.loadAsync('./south/brick.webp'),
     display ?? loadStock(loader, stockURL, printsURL),
     furs ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
@@ -383,6 +386,14 @@ export async function streetMaterials(
     roughness: 0.3,
     envMapIntensity: 0.45,
   })
+  brickwork.colorSpace = T.SRGBColorSpace
+  brickwork.anisotropy = 8
+  const brick = new T.MeshStandardMaterial({
+    map: brickwork,
+    roughness: 0.82,
+    bumpMap: brickwork,
+    bumpScale: 0.6,
+  })
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,
@@ -445,6 +456,7 @@ export async function streetMaterials(
   `,
     )
   }
+  scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')
   const paving = mineral(groundMaps, front, 'walk')
   const bank = mineral(groundMaps, front, 'bank')
@@ -551,6 +563,7 @@ export async function streetMaterials(
     smudge,
     marble,
     gallery,
+    brick,
     valance,
     enamel,
     inlay,

@@ -243,7 +243,7 @@ export function grow(form) {
     const last = 20 - n.born
     // A rosette closes every shoot, in pairs at right angles, and the
     // joints of the last two summers still carry a leaf or two.
-    const count = n.tip ? 7 + Math.floor(rnd() * 3) : last < 7 && n.r < 0.02 ? 2 : 0
+    const count = n.tip ? 12 + Math.floor(rnd() * 4) : last < 7 && n.r < 0.02 ? 3 : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -255,9 +255,9 @@ export function grow(form) {
       // Stalks turn until the blade finds the sky, so the leaves of a shoot
       // settle in one loose layer.
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
-      const stalk = 0.1 + 0.13 * rnd() + 0.03 * Math.floor(j / 2)
-      const span = (n.tip ? 0.29 : 0.25) + 0.12 * rnd()
-      const p = add(add(n.at, axis, -0.05 * Math.floor(j / 2)), out, stalk)
+      const stalk = 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
+      const span = (n.tip ? 0.215 : 0.185) + 0.095 * rnd()
+      const p = add(add(n.at, axis, -0.035 * Math.floor(j / 2)), out, stalk)
       const blade = unit([out[0], out[1] - 0.18 - 0.4 * rnd(), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
       up = unit(add(up, blade, -dot(up, blade)))
@@ -307,8 +307,8 @@ export function grow(form) {
   }
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
-  const wanted = 14000
-
+  const wanted = 24000
+  console.log(leaves.length, 'grown')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
   leaves.sort((a, b) => b.worth - a.worth)
   leaves.length = Math.min(leaves.length, wanted)

@@ -42,16 +42,18 @@ export function annexEdge(v: number): [number, number] {
 }
 
 // The turf climbs from the kerb to the trellis. Each step of the kerb, the
-// plinths and the feet of the trellis were read as separate heights.
+// plinths and the feet of the trellis were read as separate heights. The
+// lawn lies about a hand above the walk, which is level with the street kerb.
+const sill = 0.205
 const smooth = (t: number) => {
   const k = Math.min(1, Math.max(0, t))
   return k * k * (3 - 2 * k)
 }
 export function turf(u: number, v: number) {
-  if (v < -half - 2) return 0.137 + 0.36 * smooth((annexNear - 0.2 - v) / 1.6)
+  if (v < -half - 2) return sill + 0.36 * smooth((annexNear - 0.2 - v) / 1.6)
   // Behind the trellis it falls back to the court of plot 44. A45568S.
   const climb = 0.04 * Math.min(11, Math.max(0, u - 12.1)) * (1 - smooth((u - 30.5) / 4))
-  return 0.137 + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
+  return sill + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
 }
 
 // Octagonal boxes along the avenue side.

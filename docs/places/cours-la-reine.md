@@ -16,6 +16,8 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 
 ## Open
 
+The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
+
 - Poland, from Simon on 22 December: the large pillar on the right of the photograph is missing, and the glass looks fake beside it, perhaps in its reflections.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - The Belgian frieze, by Pierre Braecke. The best source is La Construction moderne, 28 February 1926, plates 85 and 86. It may be studied but not published.
