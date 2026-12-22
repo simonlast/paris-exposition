@@ -130,13 +130,14 @@ export class Weave {
       twist = 0.35 * own(4),
       worn = Math.max(0, 6 * own(12) - 5)
     const rows = [
-      [0.08, 0.07],
-      [0.15, 0.4],
-      [0.27, 0.83],
-      [0.42, 1.1],
-      [0.58, 1.1],
-      [0.73, 0.85],
-      [0.87, 0.45],
+      [0.1, 0.045],
+      [0.17, 0.4],
+      [0.28, 0.84],
+      [0.42, 1.12],
+      [0.57, 1.13],
+      [0.71, 0.9],
+      [0.84, 0.52],
+      [0.94, 0.17],
     ]
     const point = (t: number, across: number) =>
       at
@@ -153,8 +154,8 @@ export class Weave {
           .addScaledVector(side, -x * fold * 1.2 - twist * t)
           .normalize(),
         // The stalk is paler. A few leaves are browned at the tip or the rim.
-        t < 0.1 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], worn * smooth(1.6 * t - 0.75 + 0.35 * Math.abs(x))),
-        access * (t < 0.1 ? 0.8 : 1),
+        t < 0.12 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], worn * smooth(1.6 * t - 0.75 + 0.35 * Math.abs(x))),
+        access * (t < 0.12 ? 0.8 : 1),
         swing,
         Kind.leaf,
         [x, 2 * t - 1],
