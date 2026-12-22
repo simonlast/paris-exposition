@@ -343,7 +343,7 @@ if(kind!=PLAIN){
       // One block of marble through the whole building, so veins pass round
       // corners and from flute to flute. They lie aslant, as in plate 194.
       vec3 bed=world-vec3(40.,0.,228.);
-      vec3 q=bed-.66*vec3(.46,.76,.46)*dot(bed,vec3(.46,.76,.46));
+      vec3 q=bed-.86*vec3(.46,.76,.46)*dot(bed,vec3(.46,.76,.46));
       // Rough the bed at several sizes so that veins break and fork.
       float drift=grain3(q*1.3+7.);
       float rough=.55*grain3(bed*6.+3.)+.3*grain3(bed*13.+9.)+.15*grain3(bed*29.);
@@ -353,7 +353,7 @@ if(kind!=PLAIN){
         float broad=crease(grain3(q*3.4+1.5*drift+.62*rough),.02+.07*swell);
         float fine=crease(grain3(q*8.7+1.6*drift+1.1*rough+11.),.05);
         float smoke=smoothstep(.45,.9,grain3(q*4.4+1.2*drift+.8*rough+31.));
-        diffuseColor.rgb*=1.-vec3(.27,.25,.22)*broad*(.35+.65*swell)-vec3(.15,.14,.12)*fine*mix(.4,1.,close)*(1.-.6*swell)-vec3(.13,.12,.105)*smoke;
+        diffuseColor.rgb*=1.-vec3(.19,.175,.15)*broad*(.2+.8*swell)-vec3(.08,.074,.062)*fine*mix(.4,1.,close)*(1.-.6*swell)-vec3(.09,.083,.07)*smoke;
         if(box){
           // Slabs about 1.4 m long.
           vec2 count=max(vec2(1.),floor(2.*reach/vec2(1.4,.95)+.5));

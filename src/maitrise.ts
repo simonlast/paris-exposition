@@ -187,7 +187,7 @@ function centre() {
       hem(4.16, 5.06, 0.4145)
     })
     // Shoulder below the narrowing top flight.
-    box(-6.277, 0, s * 2.841, 2.268, 1.564, 0.664, marble)
+    box(-6.277, 0, s * 2.841, 2.268, 1.48, 0.664, marble)
   }
   frontGlass()
 }

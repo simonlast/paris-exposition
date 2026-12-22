@@ -1,7 +1,7 @@
 // Curtains, figured glass, parasols, pots and clipped posts of La Maîtrise.
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
-import { beam, box, both, drum, relief } from './kit.ts'
+import { beam, box, both, drum, group, relief } from './kit.ts'
 import { clamp, dice, fuse, painted, sheet, vase } from './southKit.ts'
 
 type P3 = readonly [x: number, y: number, z: number]
@@ -400,7 +400,7 @@ function shelfOfPots(w: number, y: number, room: number, seed: number) {
     x += half * (1.1 + 0.55 * r())
   }
 }
-// The north porch shows big things: a ribbed white crock and round trays.
+// The north porch shows big things: white boxes, a wide bowl and a ribbed crock.
 function crock() {
   return painted(
     new T.LatheGeometry(
@@ -427,14 +427,19 @@ export function showcase(w: number, h: number, seed: number, big = false) {
     box(0, s < 0 ? 0 : h - 0.016, -0.18, w, 0.016, 0.34, 0xe2dccb)
   }
   if (big) {
-    relief('maitrise-crock', crock, 0.16 * w, 0.03, -0.18, 0.95, 0.95, 0.72, 0xffffff)
-    relief('maitrise-crock', crock, -0.34 * w, 0.03, -0.2, 0.6, 0.66, 0.6, 0xe2cda4)
-    for (const [x, size, lift] of [
-      [-0.2, 2.1, 0.3],
-      [0.38, 1.5, 0.05],
-      [-0.02, 1.2, 0.02],
+    // A47206S shows white boxes in a stack at the right and a low pale shape at
+    // the left. Lids and the bowl are inferred.
+    for (const [x, y, wide, tall, turn, color] of [
+      [0.2, 0.03, 0.5, 0.27, 4, 0xf0e9da],
+      [0.19, 0.31, 0.44, 0.2, -7, 0xe9dfce],
+      [0.43, 0.03, 0.2, 0.17, -12, 0xc99a84],
     ])
-      relief('maitrise-ware-6', ware[6], x * w, lift, -0.11, size, size, size, 0xf2e3c8)
+      group(x * w, y, -0.19, turn, () => {
+        box(0, 0, 0, wide, tall, 0.24, color)
+        box(0, tall * 0.72, 0, wide + 0.014, tall * 0.28 + 0.006, 0.254, 0xf4eee1)
+      })
+    relief('maitrise-ware-1', ware[1], -0.27 * w, 0.03, -0.17, 1.75, 1.5, 1.05, 0xf6efe0)
+    relief('maitrise-crock', crock, -0.08 * w, 0.03, -0.24, 0.42, 0.56, 0.36, 0xded3bd)
     return
   }
   const shelves = h > 1.4 ? 4 : 3

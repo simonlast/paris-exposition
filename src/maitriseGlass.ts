@@ -304,8 +304,8 @@ export function frontGlass() {
     box(0, top + 0.413, -0.148, 4.769, 0.349, 0.849, white)
     // The door stands open. Three more steps climb into a dark hall, past a
     // lit rail and a pale lamp. A47206S. The hall itself is not built yet.
-    const dark = 0x14110e
-    box(0, foyer, -1.27, 2.7, 2.75, 0.06, 0x0b0a09)
+    const dark = 0x0b0a08
+    box(0, foyer, -1.27, 2.7, 2.75, 0.06, 0x0b0a08)
     for (const s of both) {
       box(s * 1.33, foyer, -0.66, 0.05, 2.75, 1.2, dark)
       box(s * 0.98, foyer, -1.2, 0.05, 2.7, 0.05, 0x4a3d28)

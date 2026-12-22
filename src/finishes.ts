@@ -36,6 +36,8 @@ const named = new Map<number, Finish>([
   // La Maîtrise: stairs, columns and parapets, then the backs of the porches.
   [0xf0ece2, 'marble'],
   [0xcfc6b4, 'marble'],
+  // The dark hall behind its open door. Any gloss would catch the low sun.
+  [0x0b0a08, 'coat'],
 ])
 
 export function classify(color: number): Finish {
