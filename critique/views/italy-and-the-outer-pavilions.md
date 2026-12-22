@@ -655,6 +655,19 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 5. The winged figures over the portal are soap with ribbons like yellow tubes
 6. The door's marble surround is a printed blotch under thin wire loops, and the tram rails are blurred pale stripes
 
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The left statue is a bare-chested man where the photograph shows a draped figure holding something gilt; both are waxy
+2. The round medallion is soft swellings without figures
+3. The door's marble surround is blotchy like camouflage under a thin white chain; the photograph has a blue-grey carved band
+4. The panel over the door is blank
+5. The lamp is too small and stands too far right
+6. Ball trees in tubs and rows of domed bollards are not in the photograph
+7. The balcony's gilt scaled brackets are three separate cones
+8. Brick is flatter and pinker than the photograph's light and dark mix
+
 **Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
 
 ## A45525
