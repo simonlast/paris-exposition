@@ -17,7 +17,9 @@ import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
-import { gateFrames, type Gate } from '../gates/frames.ts'
+import { bills, fabertLamps, fence, metroEntrance } from '../gates/fence.ts'
+import { fenceRuns, type FenceRun } from '../gates/fencePlan.ts'
+import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
 import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
 import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
@@ -90,6 +92,9 @@ export const coursForms = {
   'Porte Université-Fabert': () => porteFabert(),
   'Porte Saint-Dominique-Fabert': porteDominiqueFabert,
   'Porte Saint-Dominique-Constantine': porteDominiqueConstantine,
+  'Métro Invalides': metroEntrance,
+  'Lamps Fabert': fabertLamps,
+  ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -133,6 +138,14 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
+  for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  const { x, z, hang } = bills()
+  within(
+    streetFrames['Fence Fabert middle']().multiply(
+      new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(x, 0, z),
+    ),
+    hang,
+  )
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
