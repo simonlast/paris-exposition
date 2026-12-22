@@ -101,8 +101,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       const mesh = new T.Mesh(geometry, materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
-      mesh.castShadow =
-        finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
+      mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
       // The lantern's own bars and roofs would blot the glass with shadow. In
       // the photographs a facet turned to the sun is evenly bright.
       mesh.receiveShadow = finish !== 'lattice'
