@@ -39,7 +39,7 @@ export const moves: Record<string, Move> = {
   '14': { x: nancy.x, z: nancy.z, w: 17.4, d: 50.6, h: 11.4 },
   '15': { x: lyon.x, z: lyon.z, w: 2 * lyon.side, d: 2 * lyon.half, h: 12 },
   '16': { x: roubaix.x, z: roubaix.z, w: 16.4, d: 16.4, h: 9 },
-  '17': { x: seat.x, z: seat.z, w: 8.8, d: 13, h: 10.2 },
+  '17': { x: seat.x, z: seat.z, w: 8.8, d: 14, h: 10.2 },
 }
 // Vacherot's garden has no plot of its own, so its posts and basins follow 17.
 const garden: Solid[] = [{ x: court.x, z: court.z, r: 2.0 }]
@@ -101,7 +101,7 @@ export const solids: Record<string, Solid[]> = {
     own(5.5, -4.6, 2.9, 0.1),
     own(5.5, 4.3, 2.9, 0.1),
     ...[-1, 1].flatMap((s) => [
-      own(-0.2, s * 4.82, 4.6, 2.55),
+      own(-0.2, s * 5.095, 4.6, 3.1),
       own(2.315, s * 3.485, 3.43, 0.2),
       own(4.02, s * 1.895, 0.2, 0.55),
       own(4.02, s * 3.575, 0.2, 0.55),
