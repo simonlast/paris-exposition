@@ -113,6 +113,16 @@ Photograph: Rapport général, vol. XI, pl. XXX, Cnum - Conservatoire numérique
 
 Photograph: Rapport général, vol. XI, pl. XXI, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-21](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0107), Non-commercial.
 
+### Francis Jourdain, pottery on the shelves
+
+| Photograph | 1 · best |
+| --- | --- |
+| ![Francis Jourdain, pottery on the shelves, photograph](pictures/jourdain/photo.jpg) | ![Francis Jourdain, pottery on the shelves, version 1](pictures/jourdain/1.jpg) |
+
+- **1, 2026-12-22.** Each piece turned from its own outline, read off the plate laid flat, then moved along its line of sight to its depth. Shape 0.55, detail 0.24, crisp 0.84. Nearly every piece of the plate can be found, in its place and with its own outline. Black pots look greyer than in the plate.
+
+Photograph: Rapport général, Rue et jardin, XI, pl. XXXI, Cnam, [CNAM-Jourdain](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/127/100/314/67/289#ill-32), Non-commercial.
+
 <!-- /pieces -->
 
 The low `detail` number has a known cause. The photograph is mostly a reflection of the street, which the scene does not repeat.

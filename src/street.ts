@@ -14,7 +14,8 @@ import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
-import { gloveShop, jourdainShop } from './eastStock.ts'
+import { jourdain } from './eastJourdain.ts'
+import { gloveShop } from './eastStock.ts'
 import { herbst as herbstShop } from './herbst.ts'
 import { decorator } from './herbstPlan.ts'
 import { pleyelDisplay } from './pleyelDisplay.ts'
@@ -685,7 +686,7 @@ function block(
     const herbst = southEast && index === 2
     if (!herbst && !furrierBack && !bare) room(3.72, 3.72, 0x443d36)
     if (southEast && !outer && index === 1) gloveShop(put, m, cube)
-    if (southEast && outer && index === 5) jourdainShop(put, m, cube)
+    if (southEast && outer && index === 5) return jourdain(put, m, plane)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)

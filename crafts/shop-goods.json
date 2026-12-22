@@ -254,6 +254,27 @@
           "why": "Boot, shoes, card and lamp stand where the plate has them, and read as real leather from every side. Dark leaves behind the boot are left out."
         }
       ]
+    },
+    {
+      "id": "jourdain",
+      "name": "Francis Jourdain, pottery on the shelves",
+      "photo": "CNAM-Jourdain",
+      "size": [
+        900,
+        724
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Each piece turned from its own outline, read off the plate laid flat, then moved along its line of sight to its depth",
+          "shape": 0.55,
+          "detail": 0.24,
+          "crisp": 0.84,
+          "result": "best",
+          "why": "Nearly every piece of the plate can be found, in its place and with its own outline. Black pots look greyer than in the plate."
+        }
+      ]
     }
   ]
 }
