@@ -4,9 +4,7 @@ import './style.css'
 import { archive } from './archive'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
-import { file } from './files.ts'
 import {
-  clearance,
   climb,
   confine,
   entrance,
@@ -14,7 +12,9 @@ import {
   landing,
   look,
   mapHeight,
+  openGround,
   overWater,
+  sink,
   summit,
   type Flight,
 } from './flight'
@@ -57,21 +57,18 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v,
 // planned path, and a scroll eases towards a height.
 let flying: (Flight & { time: number }) | undefined
 let saved = 0
-let height: number | undefined, aim: { x: number; z: number } | undefined
-// The last place on foot, to return to from the map.
-let ground: View = { ...entrance }
+let height: number | undefined
 let before: { view: View; air: boolean; screen: string } | undefined
 
+// Above eye level, or low over the river.
+const aloft = (v: View) => Math.abs(v.y - walkingEye) > 0.001 || !walkable(v.x, v.z)
 function halt() {
-  flying = height = aim = undefined
+  flying = height = undefined
 }
 function settle() {
   halt()
-  air = view.y > walkingEye + 0.001
-  if (!air) {
-    view.y = walkingEye
-    ground = { ...view }
-  }
+  air = aloft(view)
+  if (!air) view.y = walkingEye
   stride.stop()
   dirty = true
   nearest()
@@ -81,7 +78,6 @@ function fly(to: View) {
   change('explore')
   halt()
   stride.stop()
-  if (to.y === walkingEye) ground = { ...to }
   if (reduceMotion.matches) {
     view = { ...to }
     settle()
@@ -97,8 +93,8 @@ function tabs() {
   const page = screen === 'archive' ? screen : high() ? 'map' : 'explore'
   if (document.body.dataset.page === page) return
   document.body.dataset.page = page
-  for (const n of ['explore', 'map', 'archive'])
-    el(n + 'Btn').setAttribute('aria-pressed', String(page === n))
+  for (const n of ['explore', 'archive'])
+    el(n + 'Btn').setAttribute('aria-pressed', String((page === 'archive') === (n === 'archive')))
 }
 function change(name: string) {
   screen = name
@@ -192,12 +188,19 @@ const land = (p: ReturnType<typeof look>) => {
   site = p.place
   fly(to)
 }
+// Straight down, or to the nearest path, still facing the same way.
 function touchDown() {
-  land({ x: view.x, z: view.z, place: undefined })
+  const spot = openGround(view.x, view.z)
+  if (spot) fly({ ...spot, y: walkingEye, yaw: view.yaw, pitch: 0 })
+}
+function rise(to: number) {
+  const top = { ...view }
+  climb(top, to)
+  fly(top)
 }
 // Scroll by a distance in pixels. The step grows with height, so the ground
 // approaches at an even pace.
-function rise(pixels: number, at?: { x: number; y: number }) {
+function scroll(pixels: number) {
   if (matched || screen !== 'explore' || !pixels) return
   if (flying) {
     halt()
@@ -212,7 +215,6 @@ function rise(pixels: number, at?: { x: number; y: number }) {
     overWater(view.x, view.z) ? flightFloor(view.x, view.z) : walkingEye,
     summit.y,
   )
-  if (pixels < 0) aim = at ? under(at) : undefined
   tabs()
 }
 function advance(dt: number) {
@@ -225,25 +227,18 @@ function advance(dt: number) {
   }
   if (height === undefined) return
   let y = view.y + (height - view.y) * (1 - Math.exp(-dt * 9))
-  const done = Math.abs(height - y) < 0.004 * Math.max(2, height)
-  if (done) y = height
-  if (y < view.y && !overWater(view.x, view.z)) {
-    // Come straight down over open ground. Over a roof or a hedge, glide to
-    // the nearest path instead.
-    const open = walkable(view.x, view.z)
-    if ((!open || height < 12) && y < Math.max(9, clearance(view.x, view.z))) {
-      if (!open) {
-        touchDown()
-        return
-      }
-      // Close to the ground there is only one place to go.
-      if (height < 4) height = walkingEye
-      aim = undefined
+  if (Math.abs(height - y) < 0.004 * Math.max(2, height)) y = height
+  if (y < view.y) {
+    // Close to the ground there is only one place to go.
+    if (height < 4 && !overWater(view.x, view.z)) height = walkingEye
+    sink(view, y)
+    if (view.y > y) {
+      dirty = true
+      return
     }
-  }
-  climb(view, y, aim)
+  } else climb(view, y)
   dirty = true
-  if (done) settle()
+  if (y === height) settle()
 }
 
 function update(dt: number) {
@@ -252,7 +247,7 @@ function update(dt: number) {
   const f = axis('w', 's'),
     r = axis('d', 'a'),
     up = axis('e', 'q')
-  if (up) rise(up * dt * 900)
+  if (up) scroll(up * dt * 900)
   if (!f && !r) {
     stride.stop()
     return
@@ -269,13 +264,11 @@ function update(dt: number) {
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
     dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
   if (air) {
-    aim = undefined
     if (view.y >= flightFloor(view.x + dx, view.z)) view.x += dx
     if (view.y >= flightFloor(view.x, view.z + dz)) view.z += dz
     confine(view)
   } else {
     walkStep(view, dx, dz)
-    ground = { ...view }
   }
   dirty = true
   nearest()
@@ -295,32 +288,10 @@ function save() {
     plates.save(params)
   }
   const at = flying ? flying.to : view
-  const hash = bookmark(
-    { index, view: at, site, screen, air: matched ? air : at.y > walkingEye + 0.001 },
-    params,
-  )
+  const hash = bookmark({ index, view: at, site, screen, air: matched ? air : aloft(at) }, params)
   if (hash !== location.hash) history.replaceState(null, '', location.search + hash)
 }
 window.addEventListener('pagehide', save)
-
-const marker = el('mini').querySelector('i')!
-// The small picture spans these metres. See tools/overhead.mjs.
-const span = { x: -320, z: -330, w: 700, d: 980 }
-function mark() {
-  const u = clamp((view.x - span.x) / span.w, 0.02, 0.98),
-    v = clamp((view.z - span.z) / span.d, 0.02, 0.98)
-  marker.style.transform = `translate(${(u * el('mini').clientWidth).toFixed(1)}px,${(v * el('mini').clientHeight).toFixed(1)}px) rotate(${view.yaw.toFixed(1)}deg)`
-}
-el('mini').onclick = (e) => {
-  const b = el('mini').getBoundingClientRect()
-  // A key press has no position, so it opens the whole map.
-  if (!e.detail) return fly(summit)
-  land({
-    x: span.x + ((e.clientX - b.left) / b.width) * span.w,
-    z: span.z + ((e.clientY - b.top) / b.height) * span.d,
-    place: undefined,
-  })
-}
 
 let lastTime: number | undefined,
   renderTime = -1e4
@@ -344,7 +315,6 @@ function frame(time: number) {
     if (dirty || (motion && (sky || water) && time - renderTime >= idleMs)) {
       draw(view, motion ? time : 0, matched, matched && plates.crop())
       if (dirty) {
-        mark()
         tabs()
         remember()
       }
@@ -363,20 +333,23 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 
-const toMap = () => fly(summit)
 function toGround() {
   if (screen === 'archive') return change('explore')
   if (matched) return leavePair()
-  if (high()) fly(ground)
+  if (high()) touchDown()
 }
 bindKeys(keys, {
   exploring: () => screen === 'explore',
   home: () => fly(entrance),
-  map: () => (high() && screen === 'explore' ? fly(ground) : toMap()),
+  map() {
+    if (matched) leavePair()
+    if (high() && screen === 'explore') touchDown()
+    else rise(summit.y)
+  },
   lift() {
     if (matched) leavePair()
     else if (air) touchDown()
-    else fly({ ...view, y: 36, pitch: -24 })
+    else rise(36)
   },
   step(by) {
     if (matched) align(plates.step(by))
@@ -386,7 +359,7 @@ bindKeys(keys, {
     if (matched) closePair()
     else if (screen === 'archive') change('explore')
     else if (document.body.classList.contains('immersive')) document.body.classList.remove('immersive')
-    else if (high()) fly(ground)
+    else if (high()) touchDown()
   },
 })
 stick(el('stick'), keys)
@@ -403,7 +376,6 @@ drag(canvas, {
       view.x += a.x - b.x
       view.z += a.z - b.z
       confine(view)
-      aim = undefined
       nearest()
     } else {
       view.yaw -= (to.x - from.x) * 0.19
@@ -411,7 +383,7 @@ drag(canvas, {
     }
     dirty = true
   },
-  pinch: (ratio, at) => rise(-Math.log(ratio) * 900, at),
+  pinch: (ratio) => scroll(-Math.log(ratio) * 900),
   tap(at) {
     if (!matched && air && view.y > 12) land(under(at))
   },
@@ -420,12 +392,11 @@ canvas.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault()
-    rise(lift(e), { x: e.clientX, y: e.clientY })
+    scroll(lift(e))
   },
   { passive: false },
 )
 el('exploreBtn').onclick = toGround
-el('mapBtn').onclick = toMap
 el('archiveBtn').onclick = () => {
   if (matched) leavePair()
   if (flying) {
@@ -437,7 +408,7 @@ el('archiveBtn').onclick = () => {
 el('brand').onclick = () => fly(entrance)
 
 // After a click, give Space back to the scene. Keyboard focus stays put.
-for (const b of document.querySelectorAll<HTMLButtonElement>('header button, #mini'))
+for (const b of document.querySelectorAll<HTMLButtonElement>('header button'))
   b.addEventListener('click', (e) => e.detail && b.blur())
 
 function restore() {
@@ -494,7 +465,6 @@ function displayError(text: string) {
 canvas.addEventListener('webglcontextlost', () =>
   displayError('3D connection lost. Reload to restart the exhibition.'),
 )
-el<HTMLImageElement>('mini').querySelector('img')!.src = file('./ground/overhead.jpg')
 import('./world')
   .then(async ({ world }) => {
     draw = await world(canvas, photoOrbs(align), undefined, view)

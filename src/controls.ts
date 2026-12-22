@@ -84,7 +84,7 @@ export function drag(
   on: {
     start: () => void
     move: (from: Point, to: Point) => void
-    pinch: (ratio: number, at: Point) => void
+    pinch: (ratio: number) => void
     tap: (at: Point) => void
   },
 ) {
@@ -114,7 +114,7 @@ export function drag(
     if (other) {
       const before = Math.max(20, Math.hypot(from.x - other.x, from.y - other.y)),
         after = Math.max(20, Math.hypot(to.x - other.x, to.y - other.y))
-      on.pinch(after / before, { x: (to.x + other.x) / 2, y: (to.y + other.y) / 2 })
+      on.pinch(after / before)
     } else on.move(from, to)
     fingers.set(e.pointerId, to)
   }
