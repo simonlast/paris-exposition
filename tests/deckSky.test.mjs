@@ -26,6 +26,21 @@ test('Poiret · the deck bake places a local contact at every chair foot and tab
     }
     let chairs = 0,
       tables = 0
+    // The new furniture of the blue boat lists its feet. Most of it stands on
+    // the raised steps, which the bake does not cover.
+    for (const mesh of scene.children)
+      for (let i = 0; i < mesh.count && mesh.geometry.userData.feet; i++) {
+        mesh.getMatrixAt(i, m)
+        for (const f of mesh.geometry.userData.feet) {
+          const p = new T.Vector3(...f).applyMatrix4(m)
+          ray.set(p.clone().addScaledVector(down, -0.2), down)
+          const [hit] = ray.intersectObject(deck)
+          if (!hit || Math.abs(hit.distance - 0.2) > 0.01) continue
+          assert.ok(light(p) < 0.85, 'No contact under ' + mesh.geometry.name + ' ' + p.toArray())
+          if (/table/.test(mesh.geometry.name)) tables++
+          else chairs++
+        }
+      }
     for (const mesh of scene.children) {
       for (let i = 0; i < mesh.count; i++) {
         mesh.getMatrixAt(i, m)

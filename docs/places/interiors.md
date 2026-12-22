@@ -37,22 +37,22 @@ That a room was open to the public is inferred for most of them, from its use as
 
 ## Italy and the outer pavilions
 
-| Plot | Building            | Room                                   | Photographs                       | Now                                                                       |
-| ---- | ------------------- | -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------- |
-| 71   | Berry-Nivernais     | Rooms of the farm                      | None found                        | A rope hangs across the open door, as in A45629. The rooms are dark       |
-| 76   | Grande-Bretagne     | Salon d'honneur, hall of religious art | A47908, A47909                    | Hall and gallery can be walked. The hall of religious art is closed       |
-| 83   | Italie              | Entrance hall                          | A47910                            | Walk in from the avenue                                                   |
-| 83   | Italie              | Office of the commissioner             | A47911                            | Closed. Not a public room                                                 |
-| 84   | Soviet Union        | Two halls and the way through          | Lower room only through A45540S   | Walk up the stair and across, into the upper room of the south hall, and in at the west door. Rooms inferred |
-| 87   | Espagne             | Andalusian patio                       | A45637                            | Closed                                                                    |
-| 106  | Tourisme            | Main hall                              | cca-tourism-hall, salvany-tourism | Can be walked                                                             |
-| 112  | L'Esprit Nouveau    | Hanging garden and living room         | Search the catalogue              | Walk in from the garden                                                   |
-| 118  | L'Art en Alsace     | Passage with shops, gallery            | A45702S                           | Passage and gallery can be walked, the hall upstairs is closed            |
-| 119  | Maison d'Alsace     | Court and ground floor                 | A45706S, A48012                   | Can be walked                                                             |
-| 136  | Transformer tower   | Machine room                           | None found                        | Closed, as in the plate. Not a public room                                |
-| 128  | Maison de Bretagne  | Rooms of the house                     | None found                        | The steps can be climbed to the open door, the rooms are dark             |
-| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Closed                                                                    |
-| 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
+| Plot | Building | Room | Photographs | Now |
+|---|---|---|---|---|
+| 76 | Grande-Bretagne | Salon d'honneur, hall of religious art | A47908, A47909 | Hall and gallery can be walked. The hall of religious art is closed |
+| 83 | Italie | Entrance hall | A47910 | Walk in from the avenue |
+| 83 | Italie | Office of the commissioner | A47911 | Closed. Not a public room |
+| 87 | Espagne | Andalusian patio | A45637 | Closed |
+| 106 | Tourisme | Main hall | cca-tourism-hall, salvany-tourism | Can be walked |
+| 118 | L'Art en Alsace | Passage with shops, gallery | A45702S | Passage and gallery can be walked, the hall upstairs is closed |
+| 119 | Maison d'Alsace | Court and ground floor | A45706S, A48012 | Can be walked |
+| 112 | L'Esprit Nouveau | Hanging garden and living room | Search the catalogue | Walk in from the garden |
+| 128 | Maison de Bretagne | Rooms of the house | None found | The steps can be climbed to the open door, the rooms are dark |
+| 124 | Afrique du Nord | Algerian hall | A47660 | Closed |
+| 126 | Indochine | Central hall and upper gallery | A47141, A47144, A47145 | Closed |
+| 71 | Berry-Nivernais | Rooms of the farm | None found | A rope hangs across the open door, as in A45629. The rooms are dark |
+| 84 | Soviet Union | Two halls and the way through | Lower room only through A45540S | Walk up the stair and across, into the upper room of the south hall, and in at the west door. Rooms inferred |
+| 136 | Transformer tower | Machine room | None found | Closed, as in the plate. Not a public room |
 
 ## Shop windows
 

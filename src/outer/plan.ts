@@ -368,8 +368,8 @@ export function outerClearing(x: number, z: number) {
 }
 
 // Old trees of the Grand Palais garden that L'Esprit Nouveau was built among.
-// The first rises through the round eye of its roof. Its bare trunk is part
-// of the pavilion's own model, and `lift` sets the crown on top of it. The others follow the
+// The first rises through the round eye of its roof. Its bare trunk is in
+// oldTree.ts, and `lift` sets the crown on top of it. The others follow the
 // crowns in the photographs and the rows of today, with heights inferred.
 export const outerTrees: {
   x: number
@@ -381,7 +381,7 @@ export const outerTrees: {
   lift?: number
 }[] = [
   ...[
-    { x: 2.64, z: -4.1, height: 13, angle: 0.7, width: 1.05, lift: 5.6 },
+    { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
     // second leans away, so that no branch enters the building.
     { x: 14.2, z: 5.5, height: 25, angle: 5.2, width: 0.5, lean: -0.09 },
@@ -513,7 +513,7 @@ const ease = (t: number) => {
   return u * u * (3 - 2 * u)
 }
 export const walk = (x: number) => 6 + 0.3 * Math.sin(x * 0.21 + 0.4) - 1.4 * ease((x - 14) / 3)
-export const side = 17
+export const side = 16.4
 export const rise = (x: number, z: number) =>
   0.12 +
   0.27 *
@@ -555,8 +555,8 @@ export function gardenHeight(x: number, z: number) {
   const floor = 1.1,
     ramp = (t: number) => Math.min(1, Math.max(0, t))
   const lane = ramp((u + 1.2) / 0.3) * ramp((v + 1.9) / 0.3)
-  if (u > -1.2 && u < 0.3 && v > -1.9 && v < 0.5)
-    return Math.max(lawn, lawn + (floor - lawn) * lane * ramp((0.3 - v) / 0.9))
+  if (u > -1.2 && u < 0.3 && v > -1.9 && v < 0.8)
+    return Math.max(lawn, lawn + (floor - lawn) * lane * ramp((0.5 - v) / 1))
   const within =
     ramp((v < -0.6 && v > -1.6 ? 1 : u) / 0.4) *
     ramp((12.95 - u) / 0.4) *

@@ -77,12 +77,15 @@ export async function start(canvas) {
     }
     const middle = seen[3].points
     const heat = new Uint8Array(w * h)
-    let count = 0
+    const stand = seen[3].position
+    let count = 0,
+      close = 0
     for (let i = 0; i < heat.length; i++) {
       if (!middle[4 * i + 3]) continue
       const x = middle[4 * i],
         y = middle[4 * i + 1],
         z = middle[4 * i + 2]
+      if (Math.hypot(x - stand.x, y - stand.y, z - stand.z) < 1.5) close++
       let lower,
         upper,
         up = 0,
@@ -193,6 +196,7 @@ export async function start(canvas) {
     pictures['-rest'] = rest.toDataURL('image/jpeg', 0.92)
     return {
       restless: (100 * count) / heat.length,
+      close: +((100 * close) / heat.length).toFixed(1),
       sharp: fine / full,
       trail: (100 * trail) / still.length,
       worst,

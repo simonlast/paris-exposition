@@ -24,6 +24,11 @@ export const seats: Seat[] = [
   [-150.1, -149.0, 240],
   [-149.6, -148.5, 256],
   [-149.1, -147.8, 248],
+  // By L'Esprit Nouveau, in the garden view of the Fondation Le Corbusier: one
+  // at the edge of the walk, two face to face past the shrubs at the far corner.
+  [-151.05, -203.5, 205],
+  [-156.9, -212.5, 160],
+  [-156.5, -213.9, 336],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
   [12.2, 151.3, 196],
@@ -203,7 +208,10 @@ for (const [i, { x, z }] of tables.entries())
       r = 0.64 + 0.12 * Math.sin(i + k * 2)
     const c = Math.sin(a),
       d = Math.cos(a)
-    seats.push([x + c * r, z + d * r, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
+    // No chair stands half on the kerb of the back terrace, z -171.88.
+    const back = z + d * r,
+      clear = Math.abs(back + 171.88) < 0.3 ? -171.56 : back
+    seats.push([x + c * r, clear, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
   }
 
 // A45691. Green city benches on the far footway, facing the basin.

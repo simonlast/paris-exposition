@@ -1,14 +1,15 @@
 import * as T from 'three'
+import { thinsBy } from '../renderer/joined.ts'
 import { within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
 import { stillWater, poolLayer } from './pool.ts'
 import { coursMaterials } from './materials.ts'
-import { czechLawn, czechPavilion } from './czech.ts'
+import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
-import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
+import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
@@ -60,6 +61,8 @@ import {
   lawnBlades,
   pictures,
   villageFrame,
+  cafeFrame,
+  cafeChairs,
 } from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -103,12 +106,12 @@ export const planting = { near: 45, least: 0.12 }
 function thin(mesh: T.Mesh) {
   const total = mesh.geometry.index!.count / 3
   const centre = new T.Vector3()
+  const kept = (distance: number) =>
+    Math.min(1, Math.max(planting.least, planting.near / Math.max(1, distance)))
+  thinsBy(mesh, kept)
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
-    const share = Math.min(
-      1,
-      Math.max(planting.least, planting.near / Math.max(1, centre.distanceTo(camera.position))),
-    )
+    const share = kept(centre.distanceTo(camera.position))
     mesh.geometry.setDrawRange(0, 3 * Math.ceil(total * share))
   }
 }
@@ -213,6 +216,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
+  within(frames.monaco, monacoChairs)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
   for (const frame of archFrames) within(frame(), archPapers)
@@ -220,6 +224,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(villageFrame(), lawnBlades)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
+  within(frames.czech, czechChairs)
+  within(cafeFrame(), cafeChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
     add(name, britishFrame())

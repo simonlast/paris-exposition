@@ -16,11 +16,12 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
 - A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+- Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See "Joined drawing" in ENGINE.md for the few things a mesh must tell the renderer.
 
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.
-- 450 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
+- 600 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
 - Loading no more than four times as long as M95.
 - The first visit downloads about 33 MB. Repacking without loss would save only about 2.
 

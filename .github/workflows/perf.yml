@@ -18,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, or what flickers on a walk
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, or what the planting costs
         type: choice
-        options: [all, shaders, passes, frame, first, comparisons, restless]
+        options: [all, shaders, passes, frame, first, comparisons, restless, draws, joined, green]
         default: all
       views:
         description: For the passes of a frame, the views to time
@@ -31,8 +31,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: perf-${{ github.ref }}-${{ inputs.measure }}
-  cancel-in-progress: true
+  # On main a running measurement finishes, and only the newest release waits.
+  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   gpu:
     runs-on: macos-15
@@ -62,6 +63,12 @@ jobs:
           VIEWS: ${{ inputs.views }}
         run: |
           { echo '```'; node tools/perfPasses.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What a view costs by kind of work
+        if: inputs.measure == 'green'
+        env:
+          VIEWS: ${{ inputs.views }}
+        run: |
+          { echo '```'; node tools/greenCost.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What a frame waits for
         if: inputs.measure == 'frame'
         run: |
@@ -70,6 +77,14 @@ jobs:
         if: inputs.measure == 'first'
         run: |
           { echo '```'; node tools/firstView.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Ways to draw
+        if: inputs.measure == 'draws'
+        run: |
+          { echo '```'; node tools/drawCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Joined drawing
+        if: inputs.measure == 'joined'
+        run: |
+          { echo '```'; node tools/joinedCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Each photo comparison
         if: inputs.measure == 'comparisons'
         run: |

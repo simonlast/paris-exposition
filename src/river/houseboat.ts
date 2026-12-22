@@ -50,6 +50,21 @@ function hull(s: Sheet) {
         const p = [at(i + 1, low), at(i, low), at(i, high), at(i + 1, high)]
         s.quad(p, plain ? 'hull' : look, undefined, side < 0)
       }
+  // Seams between the planks, following the sheer of the hull.
+  for (const side of both)
+    for (const y of [-0.12, 0.09, 0.27, 0.53, 0.79, 1.03, 1.27, 1.52, 1.7])
+      for (let i = 0; i < n; i++) {
+        const at = (j: number, h: number): Point => {
+          const flare = 0.86 + 0.14 * Math.min(1, Math.max(0, h) / 1.2)
+          return [x(j) + (x(j) > -1.6 ? 0.18 * (h / 2) : 0), h, side * (breadth(x(j)) * flare + 0.006)]
+        }
+        s.quad(
+          [at(i + 1, y), at(i, y), at(i, y + 0.016), at(i + 1, y + 0.016)],
+          'seam',
+          undefined,
+          side < 0,
+        )
+      }
   // Deck and the raised rim round the stern.
   for (let i = 0; i < n; i++) {
     const [a, b] = [x(i), x(i + 1)]
@@ -345,7 +360,7 @@ export function houseboat() {
     oval(x - 0.06, y + 0.1, 0, 0.55, 0.42, 0.3, brown)
     oval(x + 0.16, y + 0.34, 0, 0.26, 0.42, 0.22, brown, -0.4)
   }
-  // Rowing boat alongside.
+  // Tarred rowing boat alongside.
   group(-9.2, 0, 4.4, 4, () => {
     const b = new Sheet()
     for (const k of both)
@@ -360,12 +375,12 @@ export function houseboat() {
         },
         12,
         2,
-        'shade',
+        'tar',
         { back: k > 0 },
       )
     b.hang(true)
-    box(0, 0.05, 0, 3, 0.03, 0.9, 0x8f8577)
-    for (const x of [-0.9, 0.3, 1.2]) box(x, 0.22, 0, 0.24, 0.04, 1, 0xa79b8a)
+    box(0, 0.05, 0, 3, 0.03, 0.9, 0x5d5140)
+    for (const x of [-0.9, 0.3, 1.2]) box(x, 0.22, 0, 0.24, 0.04, 1, 0x7a6a52)
   })
   // Railed gangway to the quay.
   group(-3, 0, -3.9, 90, () => {

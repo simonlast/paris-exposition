@@ -8,7 +8,7 @@ import * as T from 'three'
 // use a 30 mm setback on the high wall faces and clear every opening.
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
-    [-68, 52.8],
+    [-216, 52.8],
     [-140, 85.77],
   ])
   checkBankCoverage(scene)

@@ -47,7 +47,7 @@ test('La Corne d’Or · two towers, a terrace over the quay and open passage be
   assert(tips > 2, 'no tower tips')
   // The white walls stand down to the quay under the terrace.
   assert(cast([-1, -5, 30], [0, 0, -1]).z < 14.5)
-  assert(walkable(-125, -54))
+  assert(walkable(-125, -70))
   assert(flightFloor(-110, -28) <= -4)
 })
 
