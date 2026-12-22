@@ -37,9 +37,16 @@
   "licence": "Public domain",
   "shows": "An eight-sided pavilion lit from inside, with the bridge entrance behind.",
   "supports": [
-   "view-esplanade"
+   "view-esplanade",
+   "39",
+   "43",
+   "44",
+   "45",
+   "46",
+   "47",
+   "48"
   ],
-  "image": "photos/archive/bridge-end-night.jpg"
+  "image": "photos/pc-bridge-end-night.jpg"
  },
  "pc-champagne-tower": {
   "type": "photograph",
@@ -137,9 +144,17 @@
   "shows": "Lit roofs and towers, with the glass roofs of the galleries.",
   "supports": [
    "view-esplanade",
-   "6"
+   "6",
+   "7",
+   "8",
+   "9",
+   "12",
+   "13",
+   "14",
+   "15",
+   "17"
   ],
-  "image": "photos/archive/esplanade-night.jpg"
+  "image": "photos/pc-esplanade-night.jpg"
  },
  "pc-esplanade-night-2": {
   "type": "photograph",
@@ -151,9 +166,14 @@
   "licence": "Public domain",
   "shows": "The lit pavilions and wet roads after dark.",
   "supports": [
-   "view-esplanade"
+   "view-esplanade",
+   "40",
+   "42",
+   "44",
+   "48",
+   "50"
   ],
-  "image": "photos/archive/esplanade-night-2.jpg"
+  "image": "photos/pc-esplanade-night-2.jpg"
  },
  "pc-formose": {
   "type": "photograph",

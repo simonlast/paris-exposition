@@ -12,6 +12,7 @@ import { gardenPavilions } from './gardenPavilions.ts'
 import { louvre } from './louvre.ts'
 import { diamantaires } from './diamantaires.ts'
 import { christofle } from './christofle.ts'
+import { number42 } from './number42.ts'
 import { goldscheider } from './goldscheider.ts'
 
 const builders: Record<string, (p: Place) => boolean> = {
@@ -42,6 +43,7 @@ const builders: Record<string, (p: Place) => boolean> = {
   '19': hotels,
   '36': diamantaires,
   '41': goldscheider,
+  '42': number42,
   '45': christofle,
   '39': louvre,
   '43': (p) => {

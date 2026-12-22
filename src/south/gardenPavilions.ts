@@ -3,6 +3,7 @@
 // The first three follow plates XXXIII, XL and XLVIII of the 1925 report, seen
 // from one side each. Backs repeat the seen fronts. The colours are guesses from
 // grey plates. The Maison Fontaine has no picture and is kept plain.
+import { avenueLamp } from '../honour/street.ts'
 import { chair } from '../life/index.ts'
 import * as T from 'three'
 import type { Place } from '../model.ts'
@@ -12,8 +13,9 @@ import { spread } from '../signs/block.ts'
 import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
 import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
+import { fontaineGarden, museumGarden } from './jardins.ts'
 import { mix, noise } from './plumet.ts'
-import { border, fontaine, lalique, musee, outline, revue } from './gardenPavilionSites.ts'
+import { border, court, fontaine, lalique, lamps, musee, outline, revue } from './gardenPavilionSites.ts'
 
 const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) =>
   relief('garden-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
@@ -332,6 +334,8 @@ function display(w: number) {
   g.scale(1, 1, 0.35)
   return g
 }
+// The square hall of the review: middle and depth behind the entrance wall.
+const square = { z: -8.55, w: 9.94, d: 8.4, ledge: 6.85, top: 8.75 }
 function review() {
   const { half, shop, wing, shoulder, hall, soffit, roof, over, base, door } = revue
   walls(outline, (length, i) => {
@@ -340,10 +344,11 @@ function review() {
     finish('plaster', () => box(0, shop, -0.15, length + 0.02, wing - shop, 0.3, chalk))
     finish('paint', () => box(0, wing - 0.06, -0.13, length + 0.12, 0.1, 0.42, ebony))
     finish('plaster', () => box(0, 0, -0.33, length - 0.1, shop, 0.2, 0x6c6358))
-    // Shop windows on the two street sides and the cut corners. The rear is plain.
-    if (i === 2 || i === 3) finish('plaster', () => box(0, 0, -0.12, length, shop, 0.24, chalk))
-    else shopWall(length, 2)
-    if (i === 0 || i === 5) {
+    // Shop windows on the streets and, by pc-esplanade-night, on the garden side.
+    // Only the wall toward the gallery is plain, which is a guess.
+    if (i === 2) finish('plaster', () => box(0, 0, -0.12, length, shop, 0.24, chalk))
+    else shopWall(length, i === 4 ? 3 : i % 2 ? 1 : 2)
+    if (i === 0 || i === 6) {
       const left = i === 0
       whole(
         left ? 'rouard' : 'puiforcat',
@@ -354,8 +359,13 @@ function review() {
       )
     }
   })
-  const flat = outline.map(([x, z]): [number, number] => [x + 24.6, z - 467.2])
-  whole('review-roof', () => cap(flat, 0x8f8a80), -24.6, wing - 0.05, 467.2)
+  const flat = outline.map(([x, z]): [number, number] => [x - court.x, z - court.z])
+  whole('review-roof', () => cap(flat, 0x5f5c55), court.x, wing - 0.05, court.z)
+  // Hedges on the closed sides, and a round shrub by each back corner. Plan II.
+  hedge(court.x - court.half - 0.9, 0, court.z, 0.75, 1.15, 10.4)
+  hedge(court.x - 0.2, 0, court.z - court.half - 0.75, 4.8, 1.05, 0.6)
+  for (const s of both)
+    planting('ball', court.x + s * 4.85, 0, court.z - court.half - 0.8, 0.95, 0.95, 0.95)
   group(revue.x, 0, revue.z, revue.bearing, () => {
     // Entrance wall, stepped at the shoulders, round a tall doorway.
     finish('plaster', () => {
@@ -365,15 +375,21 @@ function review() {
       }
       box(0, door.top, -0.15, 2 * half, shoulder - door.top, 0.3, chalk)
       box(0, shoulder, -0.15, 2 * hall, soffit - shoulder, 0.3, chalk)
-      // The hall behind it steps up to an attic.
-      box(-0.35, wing - 0.1, -4.45, 10.4, 6.6 - wing, 8.3, chalk)
-      box(0, 6.5, -2.0, 2 * hall, soffit - 6.5, 3.4, chalk)
-      box(0, 6.8, -7.4, 10.2, 2.0, 7.6, chalk)
+      box(0, 6.5, -2.5, 2 * hall, soffit - 6.5, 4.4, chalk)
+      box(0, wing - 0.1, -2.2, 2 * hall, 6.6 - wing, 4.3, chalk)
+      // The square hall behind it, with a dark ledge below its attic.
+      box(0, wing - 0.1, square.z, square.w, square.ledge - wing + 0.1, square.d, chalk)
+      box(0, square.ledge, square.z, square.w, square.top - square.ledge, square.d, chalk)
+      // Low parapet round the sunk roof, bright on the air photograph.
+      for (const s of both) {
+        box(s * (square.w / 2 - 0.14), square.top, square.z, 0.28, 0.24, square.d, chalk)
+        box(0, square.top, square.z + s * (square.d / 2 - 0.14), square.w - 0.56, 0.24, 0.28, chalk)
+      }
     })
     finish('paint', () => {
-      box(0, soffit, (over - 3.4) / 2, 2 * (hall + over), roof - soffit, over + 3.4, ebony)
-      box(-0.85, 6.6, -4.4, 11.6, 0.3, 7.8, ebony)
-      box(0, 8.8, -7.4, 10.35, 0.12, 7.75, ebony)
+      box(0, soffit, (over - 4.2) / 2, 2 * (hall + over), roof - soffit, over + 4.2, ebony)
+      box(-0.5, square.ledge, square.z + 0.02, square.w + 1.12, 0.26, square.d + 0.12, ebony)
+      box(0, square.top, square.z, square.w - 0.56, 0.03, square.d - 0.56, 0x5f5c55)
     })
     for (const s of both) shopWall(0, 1, s > 0 ? door.half : -half, s > 0 ? half : -door.half)
     // Doorway: a black band laid with staggered white bricks.
@@ -624,6 +640,27 @@ const grille = () =>
     },
   )
 function contemporary() {
+  domed(true)
+  hedge(-musee.half - 0.95, 0, 0, 0.75, 1.15, 9.4)
+  // Hedge, flowers and turf between the building and the avenue.
+  group(musee.half, 0, 0, 0, () => {
+    const { from, to, out, kerb } = border
+    const mid = (from + to) / 2,
+      long = to - from,
+      inner = out - 0.45,
+      wide = kerb - inner
+    finish('plain', () => box(inner + wide / 2, 0, mid, wide, 0.05, long, 0x66743c))
+    lawn(inner + wide / 2, mid, wide, long, 0.053)
+    hedge(out, 0, mid, 0.8, 1.25, long)
+    for (let z = from + 0.7; z < to - 0.3; z += 1.45)
+      blooms(out + 1, 0.02, z, 1.0, 0.34, 1.35, [0xf0ead9, 0xe7d9c0])
+    planting('cone', out + 0.35, 0, -1.3, 1.0, 4.25, 1.0)
+    // A second yew further south, from A45503S.
+    planting('cone', out + 0.35, 0, 6.7, 1.0, 4, 1.0)
+  })
+}
+// The eight-sided walls, cornice and lead dome that both houses share.
+function domed(museum: boolean) {
   const { half, cut, string: line, soffit, top } = musee
   finish('plaster', () => {
     block(half - 0.02, cut, 0, 1.1, 0xe2d6be)
@@ -645,6 +682,7 @@ function contemporary() {
           for (let k = 0; k < 44; k++)
             box((k - 21.5) * (long / 44), soffit - 0.1, 0.06, 0.11, 0.09, 0.1, lime)
         })
+        if (!museum) return
         for (const s of both) whole('basket', grille, s * 2.78, 2.31, 0.03)
         whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0x3a3329), 0, 0, 0.004)
       })
@@ -667,18 +705,6 @@ function contemporary() {
         })
       })
     })
-  // Hedge, flowers and turf between the building and the avenue.
-  group(half, 0, 0, 0, () => {
-    const { from, to, out } = border
-    const mid = (from + to) / 2,
-      long = to - from
-    finish('plain', () => box(3.3, 0, mid - 0.2, 3.9, 0.05, long + 0.4, 0x66743c))
-    lawn(3.3, mid - 0.2, 3.9, long + 0.4, 0.053)
-    hedge(out, 0, mid, 0.8, 1.25, long)
-    for (let z = from + 0.7; z < to - 0.3; z += 1.45)
-      blooms(out + 1, 0.02, z, 1.0, 0.34, 1.35, [0xf0ead9, 0xe7d9c0])
-    planting('cone', out + 0.35, 0, -1.3, 1.0, 4.25, 1.0)
-  })
 }
 const blank = (w: number) =>
   finish('stone', () => {
@@ -726,62 +752,29 @@ function doorway() {
 }
 
 // ------------------------------------------------------------ Maison Fontaine
-// Conjecture on the plan's outline: the same cut corners as its neighbour,
-// facing the gap that the plan leaves in the hedge on the avenue.
+// pc-esplanade-night looks down on it and A-144_0047 shows it by day: the same
+// eight sides, dome and size as the museum across the avenue, with plain walls.
+// The door is in the corner on the right as you face it. That the far corner
+// matches it is inferred.
 function house() {
-  const { half, cut, top } = fontaine
-  finish('stone', () => {
-    block(half + 0.06, cut, 0, 0.55, 0xb9ad98)
-    block(half, cut, 0.55, top - 0.9, lime)
-    block(half + 0.22, cut + 0.09, top - 0.35, 0.28, 0xf1e9d8)
-    block(half - 1.3, cut, top - 0.07, 0.95, lime)
-    block(half - 1.18, cut, top + 0.8, 0.12, 0xf1e9d8)
-  })
-  const bronze = 0x6b5532
-  for (const [i, bearing] of [0, 90, 180, 270].entries())
-    group(0, 0, 0, bearing, () =>
-      group(0, 0, half, 0, () => {
-        const entry = i === 1
-        for (const x of [-4.2, -2.1, 0, 2.1, 4.2]) {
-          const door = entry && !x
-          const y = door ? 0.3 : 1.15,
-            h = 4.9 - y
-          finish('stone', () => {
-            for (const s of both) box(x + s * 0.72, y - 0.1, 0.05, 0.16, h + 0.2, 0.14, 0xf1e9d8)
-            box(x, y + h, 0.05, 1.6, 0.14, 0.16, 0xf1e9d8)
-            if (!door) box(x, y - 0.16, 0.08, 1.6, 0.12, 0.22, 0xf1e9d8)
-          })
-          box(x, y, 0.015, 1.28, h, 0.04, glass)
-          finish('gilt', () => {
-            for (const u of [-0.62, 0, 0.62]) box(x + u, y, 0.05, 0.045, h, 0.05, bronze)
-            for (let k = 0; k <= 5; k++)
-              box(x, y + (k * (h - 0.05)) / 5, 0.05, 1.28, 0.045, 0.05, bronze)
-          })
-        }
-        if (entry) {
-          whole(
-            'fontaine-name',
-            () => fuse(...words('FONTAINE', 0, 0, 3.6, 0.42, 0.07, 0x5a4726)),
-            0,
-            5.22,
-            0.01,
-          )
-          finish('stone', () => {
-            for (const k of [0, 1])
-              box(0, 0, 0.45 + 0.17 * k, 2.4 + 0.5 * k, 0.3 - 0.15 * k, 0.9 + 0.34 * k, 0xe4dac7)
-          })
-        }
-        for (const s of both) if (entry) hedge(s * 4.6, 0, 1.6, 5.4, 0.8, 0.6)
-      }),
-    )
+  domed(false)
+  // A hedge on the side of the gallery, as plan III draws it.
+  hedge(musee.half + 0.95, 0, 0, 0.75, 1.15, 7.4)
 }
 
 export function gardenPavilions(p: Place): boolean {
   if (p.ref === '10') {
+    avenueLamp(lamps.east.x - p.x, lamps.east.z - p.z)
     group(lalique.x - p.x, 0, lalique.z - p.z, lalique.bearing, pavilionLalique)
-  } else if (p.ref === '11') group(-p.x, 0, -p.z, 0, review)
-  else if (p.ref === '12') house()
-  else if (p.ref === '13') contemporary()
-  else return false
+  } else if (p.ref === '11') {
+    avenueLamp(lamps.west.x - p.x, lamps.west.z - p.z)
+    group(-p.x, 0, -p.z, 0, review)
+  } else if (p.ref === '12') {
+    house()
+    group(-p.x, 0, -p.z, 0, fontaineGarden)
+  } else if (p.ref === '13') {
+    contemporary()
+    group(-p.x, 0, -p.z, 0, museumGarden)
+  } else return false
   return true
 }

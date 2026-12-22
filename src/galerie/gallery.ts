@@ -553,8 +553,34 @@ export function boutiques(scene: T.Scene, charts: Chart) {
       drop = levels[0]
     // Shops are 3.2 m deep in front of a solid rear range.
     const solid = back - face - 6.45
-    box(mid, -drop, -6.45 - solid / 2, l - 0.06, 7.1, solid, 0xd8ccb4)
-    box(mid, top - 0.16, -(back - face) / 2 - 0.06, l - 0.02, 0.16, back - face - 0.1, 0x8b877c)
+    // The roof is sunk behind the fascia: from the wine tower the station's windows
+    // show right over its edge (pc-esplanade-night-2). The skylights are measured
+    // on the vertical air photograph.
+    const sunk = 1,
+      wide = back - face
+    box(mid, -drop, -6.45 - solid / 2, l - 0.06, top - sunk - 0.1, solid, 0xd8ccb4)
+    box(mid, top - sunk - 0.16, -wide / 2 - 0.06, l - 0.06, 0.16, wide - 0.16, 0x625f58)
+    box(mid, top - sunk - 0.1, -0.26, l - 0.1, sunk + 0.08, 0.18, 0xb9b2a3)
+    for (const u of [-end, bays * pitch + end])
+      box(u - Math.sign(u) * 0.2, top - sunk - 0.1, -wide / 2, 0.18, sunk + 0.08, wide - 0.2, 0xb9b2a3)
+    for (const [z0, z1] of [
+      [115.2, 125.8],
+      [132.6, 137.8],
+      [139.4, 145],
+      [146.2, 151],
+      [162.4, 168],
+      [174.4, 181.4],
+      [186, 197.4],
+      [204.6, 227.2],
+    ]) {
+      const long = z1 - z0,
+        u = (z0 + z1) / 2 - first,
+        n = Math.round(long / 1.1)
+      box(u, top - sunk, -6.25, long, 0.22, 3.2, 0xa9a598)
+      box(u, top - sunk + 0.22, -6.25, long - 0.12, 0.03, 3.08, 0x9fa9a6)
+      box(u, top - sunk + 0.22, -6.25, long, 0.06, 0.09, 0x77756e)
+      for (let k = 1; k < n; k++) box(u + (k / n - 0.5) * long, top - sunk + 0.22, -6.25, 0.05, 0.05, 3.1, 0x77756e)
+    }
     // Lacquered cheeks close both ends of the shops, 25 cm thick.
     for (const s of [-1, 1]) {
       const u = s < 0 ? -end + 0.13 : bays * pitch + end - 0.13,
