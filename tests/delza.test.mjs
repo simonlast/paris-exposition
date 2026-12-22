@@ -4,7 +4,7 @@ import * as T from 'three'
 import { workshop } from '../src/boutiques.ts'
 import { delzaFrame } from '../src/drapery.ts'
 import { matches } from '../src/matches.ts'
-import { deck, groundHeight, rad } from '../src/model.ts'
+import { deck, eastAxis, eastCentral, groundHeight, rad } from '../src/model.ts'
 import { refine } from '../src/renderer/surfaces.ts'
 
 const parts = []
@@ -34,7 +34,7 @@ test('A45530 · warm strips and intervening pale roll project behind the round s
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()
-  const origin = new T.Vector3(11.25, deck(0, -6.75), delzaFrame.z)
+  const origin = new T.Vector3(11.25, deck(0, eastAxis - eastCentral.half), delzaFrame.z)
   const ray = new T.Raycaster()
   function at(x) {
     ray.setFromCamera({ x: x / 1280 - 1, y: 1 - 1359 / 950 }, camera)

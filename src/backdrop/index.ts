@@ -1,4 +1,5 @@
 import type * as T from 'three'
+import type { FoliageTextures } from '../foliage.ts'
 import { city } from './city.ts'
 import { greenery, hills } from './greenery.ts'
 import { grandPalais } from './grandPalais.ts'
@@ -8,9 +9,9 @@ import { Mass, massMaterial } from './mass.ts'
 
 // Everything beyond the exhibition that a visitor sees but cannot reach.
 // Views in one direction submit only the monuments that stand there.
-export function backdrop(scene: T.Scene) {
+export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
   city(scene)
-  greenery(scene)
+  greenery(scene, foliage)
   hills(scene)
   const near = massMaterial(),
     far = massMaterial('horizon', 0.00042)

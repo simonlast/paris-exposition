@@ -1,4 +1,4 @@
-import { galleryAt, redfernSite, places, rad, type View } from './model.ts'
+import { galleryAt, landingAt, places, rad, type View } from './model.ts'
 import { register } from './shopRegister.ts'
 
 export type ShopFace = {
@@ -15,15 +15,15 @@ export type ShopFace = {
 
 const entries = new Map(register.map((row) => [row[0], row]))
 function tenant(key: string, river: boolean) {
-  const row = entries.get(key === 'WS7' ? 'WSEnd4' : key)
+  const row = entries.get(key === 'WS7' || key === 'ES7' ? key.slice(0, 2) + 'End4' : key)
   if (row) return { number: String(row[1]), name: river && row[3] ? row[3] : row[2] }
   // The short side cases sit between two named end rooms. Their division
-  // is unknown in the north. Both south-east returns belong to D.I.M.
+  // is unknown in the north.
   const [, , a] = entries.get(key.slice(0, 2) + 'End4')!
   const [, , b] = entries.get(key.slice(0, 2) + 'End3')!
   return {
-    number: key === 'ES7' ? '37 + 39' : key === 'EN7' ? '1 + 3' : '2 + 4',
-    name: a === b ? a : a + ' / ' + b,
+    number: key === 'EN7' ? '1 + 3' : '2 + 4',
+    name: a + ' / ' + b,
   }
 }
 
@@ -35,6 +35,7 @@ for (const p of places) {
   const block = (sx < 0 ? 'W' : 'E') + (sz < 0 ? 'N' : 'S')
   const { piers, edges } = galleryAt(p.z, p.x)
   const long = p.d > 20
+  const site = landingAt(p.x)
   for (const direction of [-1, 1]) {
     const i = (long ? 0 : 2) + (direction > 0 ? 1 : 0)
     const id = block + 'End' + (i + 1)
@@ -42,30 +43,22 @@ for (const p of places) {
       id,
       ...tenant(id, false),
       side: i === 3 ? (sz > 0 ? 'South landing' : 'North landing') : 'Cross passage',
-      x: id === 'WSEnd4' ? redfernSite.x : p.x,
+      x: i === 3 && sz > 0 ? site.x : p.x,
       z: sz * edges[i],
       nx: 0,
       nz: direction * sz,
       half: 2.65,
     })
   }
-  const sw = !long && block === 'WS'
+  const south = !long && sz > 0
   for (let i = long ? 0 : 6; i < (long ? 6 : 7); i++) {
     const j = long ? Math.floor(i / 2) : 4
-    const span = sw
-      ? redfernSite.sideEnd - redfernSite.sideStart
+    const span = south
+      ? site.sideEnd - site.sideStart
       : long
         ? (piers[j + 1] - piers[j]) / 2
-        : sz < 0
-          ? p.d - 5.72
-          : piers[5] - piers[4]
-    const z = sw
-      ? redfernSite.sideStart + span / 2
-      : long
-        ? sz * (piers[j] + span * ((i % 2) + 0.5))
-        : sz < 0
-          ? p.z
-          : (piers[4] + piers[5]) / 2
+        : p.d - 5.72
+    const z = south ? site.sideStart + span / 2 : long ? sz * (piers[j] + span * ((i % 2) + 0.5)) : p.z
     for (const river of [false, true]) {
       const nx = river ? sx : -sx
       const id = block + (river ? 'River' : 'Street') + (i + 1)
@@ -86,7 +79,7 @@ for (const p of places) {
 // Only the nearest opening on the sightline can be read. Use the same
 // ground-relative coordinates as walking. Never search scene triangles.
 export function shopInView(v: View) {
-  if (Math.abs(v.x) > 21 || v.z < -72 || v.z > redfernSite.z + 10 || v.y > 3) return
+  if (Math.abs(v.x) > 21 || v.z < -72 || v.z > landingAt(v.x).z + 10 || v.y > 3) return
   const dx = Math.sin(v.yaw * rad),
     dz = -Math.cos(v.yaw * rad),
     slope = Math.tan(v.pitch * rad)

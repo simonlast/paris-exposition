@@ -10,6 +10,10 @@ Each building is drawn in its own frame, with its front on +z, in `src/cours/`. 
 | Japan | A45712S, A46150S | The Belgian tower behind the house in A46150S |
 | Porte de la Concorde | A47212S | The spacing of the piers around the ring |
 
+## Comparison cameras
+
+Nine cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The others compare against the 960 pixel preview until a larger copy can be fetched. A47214S repeats A47212S and is left out. A45411S was taken 17 m behind the Polish gate, inside the west end of the Dutch plot, so the stand-in for the Dutch pavilion now starts further east. The light for each plate is an estimate from its faint shadows.
+
 ## Read from the plates
 
 - **Poland:** the faceted lantern, stepped gable, lettering, court and iron gate.
