@@ -123,14 +123,22 @@ for (const [end, north] of [
   ] as const)
     moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
 const shaft = 5.9
+// Both sides of the two doorways through which the gallery's walk passes a tower.
+const frames = (east: 1 | -1): Solid[] =>
+  [-7.2, 7.2].flatMap((z) => [
+    { x: east * 9.4, z, w: 1.2, d: 1.8 },
+    { x: east * 12.25, z, w: 0.3, d: 1.8 },
+  ])
 export const solids: Record<string, Solid[]> = {
   '6W': [
     { x: 0, z: 0, w: 17.1, d: 17.1 },
     ...[-1, 1].map((s) => ({ x: 12.84, z: s * shaft, w: 0.95, d: 0.95 })),
+    ...frames(1),
   ],
   '6E': [
     { x: 0, z: 0, w: 17.1, d: 17.1 },
     ...[-1, 1].map((s) => ({ x: -13.05, z: s * shaft, w: 0.95, d: 0.95 })),
+    ...frames(-1),
   ],
 }
 // The plan's southern plots keep their map rectangles. The northern one

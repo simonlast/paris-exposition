@@ -42,7 +42,23 @@ function entrance() {
       slab(i * 7.2, 5.6, 12.5, 1.9, 0.12, 0.24, pale),
     )
     // Wings return to the shafts beside each pier.
-    add(slab(i * 7.2, 0, 10.6, 1.8, 5.85, 3.6, wall), slab(i * 7.2, 5.85, 10.7, 2, 0.6, 4, pale))
+    // The gallery's walk runs on through them, framed at both ends (A46163S).
+    add(
+      slab(i * 7.5, 0, 11.05, 1.4, 0.12, 2.1, 0xd9cfbc),
+      slab(i * 7.2, 0, 9.4, 1.8, 5.4, 1.2, wall),
+      slab(i * 7.2, 0, 12.25, 1.8, 5.4, 0.3, wall),
+      slab(i * 7.2, 5.4, 10.6, 1.8, 0.45, 3.6, wall),
+      slab(i * 7.2, 5.85, 10.7, 2, 0.6, 4, pale),
+    )
+    for (const e of both) {
+      const x = i * 7.2 + e * 0.92
+      add(
+        slab(x, 0, 9.89, 0.08, 5.52, 0.22, pale),
+        slab(x, 0, 12.19, 0.08, 5.52, 0.18, pale),
+        slab(x, 5.3, 11.04, 0.08, 0.22, 2.12, pale),
+        slab(x - e * 0.01, 0, 9.36, 0.06, 0.5, 0.84, shade(wall, 0.86)),
+      )
+    }
     add(
       slab(i * 7.2, 0.9, 12.41, 1.15, 2.85, 0.04, 0x2b3434),
       slab(i * 7.2, 3.75, 12.5, 1.2, 0.16, 0.2, pale),
