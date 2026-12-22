@@ -744,6 +744,40 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 
 **Next:** The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
 
+## A45405
+
+**French West Africa** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45405.webp" width="300" alt="Photograph A45405"> |  |
+| Outline score |  |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3.5 · planting 2 · light 2.5 · beauty 2.5
+
+1. The walls are smooth, cloudy orange in front and coarse like bark on the shaded sides, with a hard change at the corner; the photograph has one gritty, stained plaster on every side
+2. The porch is a flat brown blank crossed by blocky, stepped shadows, and its side door opens on daylight; the photograph has a deep, dark room with a patterned border
+3. The carving is melted: leaves become pitted lumps, the mask has black holes for eyes, the hippopotamus is bloated
+4. The ribs of the dome are long, smooth sausages and the front horn a square-topped slab; the photograph's are short, worn and tapering, with knobs round the crown
+5. The ground is blue-grey, streaked paving instead of pale gravel
+6. The lamp close to the building and the second bench with oval openings are missing, and the front bench is a narrow armchair
+7. The timber samples are square boxes with printed grain instead of rough trunks, and the dark foliage at the upper left hides the left tower's horns
+8. The upper tower has upright posts where the photograph has triangular openings
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 carved doorway | fail | fail | blank porch with stepped shadows |
+| 02 whale and serpent | fail | fail | leaves melted to lumps |
+| 03 dome | fail | fail | smooth sausages for ribs |
+| 04 parapets and mask | fail | fail | bark-like sides |
+| 05 hippopotamus and timbers | fail | fail | square printed boxes |
+| 06 benches, beds and vases | fail | fail | second bench missing, grey paving |
+| 07 bare render | fail | fail | blurred tint without relief |
+
+**Next:** The walls are smooth, cloudy orange in front and coarse like bark on the shaded sides, with a hard change at the corner; the photograph has one gritty, stained plaster on every side
+
 ## A45611S
 
 **Bretagne · Tea terrace** · matters 3 of 5

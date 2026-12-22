@@ -19555,5 +19555,83 @@
    }
   ],
   "pictures": []
+ },
+ "A45405": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The walls are smooth, cloudy orange in front and coarse like bark on the shaded sides, with a hard change at the corner; the photograph has one gritty, stained plaster on every side",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3.5,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The walls are smooth, cloudy orange in front and coarse like bark on the shaded sides, with a hard change at the corner; the photograph has one gritty, stained plaster on every side",
+     "The porch is a flat brown blank crossed by blocky, stepped shadows, and its side door opens on daylight; the photograph has a deep, dark room with a patterned border",
+     "The carving is melted: leaves become pitted lumps, the mask has black holes for eyes, the hippopotamus is bloated",
+     "The ribs of the dome are long, smooth sausages and the front horn a square-topped slab; the photograph's are short, worn and tapering, with knobs round the crown",
+     "The ground is blue-grey, streaked paving instead of pale gravel",
+     "The lamp close to the building and the second bench with oval openings are missing, and the front bench is a narrow armchair",
+     "The timber samples are square boxes with printed grain instead of rough trunks, and the dark foliage at the upper left hides the left tower's horns",
+     "The upper tower has upright posts where the photograph has triangular openings"
+    ],
+    "holds": "The mass of the building, its dome with pegs, the horned parapets, carved door frame, vases, timbers and beds are all in the photograph's arrangement",
+    "close": [
+     {
+      "name": "01 carved doorway",
+      "real": false,
+      "true": false,
+      "worst": "blank porch with stepped shadows"
+     },
+     {
+      "name": "02 whale and serpent",
+      "real": false,
+      "true": false,
+      "worst": "leaves melted to lumps"
+     },
+     {
+      "name": "03 dome",
+      "real": false,
+      "true": false,
+      "worst": "smooth sausages for ribs"
+     },
+     {
+      "name": "04 parapets and mask",
+      "real": false,
+      "true": false,
+      "worst": "bark-like sides"
+     },
+     {
+      "name": "05 hippopotamus and timbers",
+      "real": false,
+      "true": false,
+      "worst": "square printed boxes"
+     },
+     {
+      "name": "06 benches, beds and vases",
+      "real": false,
+      "true": false,
+      "worst": "second bench missing, grey paving"
+     },
+     {
+      "name": "07 bare render",
+      "real": false,
+      "true": false,
+      "worst": "blurred tint without relief"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
