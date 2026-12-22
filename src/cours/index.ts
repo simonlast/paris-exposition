@@ -53,6 +53,12 @@ import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
+import { pharmacie } from '../albert/pharmacie.ts'
+import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
+import { pharmacieInside } from '../albert/pharmacieRooms.ts'
+import { tous } from '../albert/tous.ts'
+import { tousGarden } from '../albert/tousGarden.ts'
+import { tousInside } from '../albert/tousRooms.ts'
 import { eglise, egliseInside } from '../albert/eglise.ts'
 import { egliseArt } from '../albert/egliseArt.ts'
 import { egliseGarden } from '../albert/egliseYard.ts'
@@ -226,6 +232,10 @@ export const coursForms = {
   Berry: () => berryFarm(),
   URSS: () => ussr(),
   Espagne: () => espagne(),
+  Pharmacie: () => pharmacie(),
+  'Pharmacie inside': () => pharmacieInside(),
+  Tous: () => tous(),
+  'Tous inside': () => tousInside(),
   Mairie: () => mairie(),
   'Mairie inside': () => mairieInside(),
   Eglise: () => eglise(),
@@ -390,6 +400,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Espagne(), espagneGarden)
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
+  add('Pharmacie inside', outerFrames.Pharmacie())
+  within(outerFrames.Pharmacie(), pharmacieGarden)
+  add('Tous inside', outerFrames.Tous())
+  within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
   within(outerFrames.Eglise(), egliseGarden)
   within(outerFrames.Grèce(), greceGarden)

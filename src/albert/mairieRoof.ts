@@ -183,7 +183,8 @@ function canopyRoof(f: Form) {
 // Gable walls that rise above the tiles in small steps, with a post at each end.
 function gables(f: Form) {
   const steps = 15
-  const above = 0.34
+  // Just over the tiles: A47996S sees the pointed roofs beyond them.
+  const above = 0.08
   for (const s of both) {
     const line: number[][] = [[back, 0]]
     const side: number[][] = []
@@ -215,7 +216,7 @@ function gables(f: Form) {
       }
       // Cladding round the foot of the wall.
       f.use('plaster', 0xa5a29a)
-      f.box(s > 0 ? 6 : -6, 0, 0, 12, 1.36, 0.03)
+      f.box((s * -back) / 2, 0, 0, -back, 1.36, 0.03)
     })
     for (const z of [-0.12, back + 0.12]) {
       f.at(s * (half - 0.12), 0, z, 0, () => {
@@ -392,17 +393,18 @@ function downpipe(f: Form, x: number, z: number) {
     )
   })
 }
-// A little pointed roof over a loft light, on each side of the tower.
+// A little pointed roof over a loft light, on each side of the tower. Its ridge runs level from
+// the main slope and reaches out over the light like a beak (A47996S from the side).
 function dormer(f: Form, s: number) {
   const z = -1.5
   f.at(s * 4.08, roofAt(z) - 0.1, z, 0, () => {
-    const [w, h, d] = [0.78, 1.05, 1.25]
+    const [w, h, d] = [0.78, 1.22, 1.45]
     // Two slopes with a sagging edge, dark beneath.
     for (const t of both) {
       const out: XYZ[] = [
-        [0, h, 0.34],
-        [t * w * 0.62, h * 0.42, 0.3],
-        [t * w, 0.12, 0.16],
+        [0, h, 1.12],
+        [t * w * 0.62, h * 0.44, 0.86],
+        [t * w, 0.12, 0.5],
       ]
       for (let i = 1; i < out.length; i++) {
         const [p, q] = [out[i - 1], out[i]]
@@ -413,8 +415,8 @@ function dormer(f: Form, s: number) {
           const list: XYZ[] = [
             at(p, k / n, 0.02),
             at(q, k / n, 0.02),
-            at(q, (k + 1) / n, 0),
-            at(p, (k + 1) / n, 0),
+            at(q, (k + 1.12) / n, 0),
+            at(p, (k + 1.12) / n, 0),
           ]
           if (t > 0) f.quad(list[0], list[1], list[2], list[3])
           else f.quad(list[3], list[2], list[1], list[0])
