@@ -113,3 +113,4 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
 - The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51).
+- Its signs are drawn letter by letter in `src/signs/relais.ts`. A surface that ends in the plane of a wall flickers there, so roof floors and side walls stop 2 to 5 cm short.

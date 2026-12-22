@@ -2,6 +2,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
+import { frameLog } from './frameLog.mjs'
 
 // The check that every release waits for. It draws in software, so it runs on any
 // machine: open the build, enter, walk, and look at each part of the fair.
@@ -36,13 +37,16 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({ viewport: { width: 480, height: 300 }, reducedMotion: 'reduce' })
-  page.setDefaultTimeout(300000)
+  // A slow hosted machine took 390 s for the first picture of the bridge, twice what
+  // another took for the same work.
+  page.setDefaultTimeout(600000)
+  await frameLog(page)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('response', (r) => r.status() >= 400 && errors.push(r.status() + ' ' + r.url()))
   const see = async (name) => {
-    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 300000 })
+    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 600000 })
     console.log(name)
   }
   const site = server.resolvedUrls.local[0]
@@ -69,6 +73,7 @@ try {
   } else {
     await page.goto(site + places[share[0]])
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    console.log('open')
   }
   for (const name of share) {
     await page.evaluate((h) => (location.hash = h), places[name])

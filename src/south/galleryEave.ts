@@ -66,6 +66,8 @@ function beam(part: number) {
   )
   // Dark boards close the beam behind the web.
   add(slab(0, 4.91, 0.05, L, 0.34, 0.02, 0x2a2623))
+  // The head of the beam meets the ceiling, so that no light comes between.
+  add(slab(0, 5.2, 0.06, L, 0.14, 0.2, 0x3a3631))
   // A plain block over each post.
   for (const i of both) add(slab(i * (L / 2 - 0.09), 4.91, 0.09, 0.18, 0.34, 0.17, 0x6b655e))
   return parts
@@ -116,7 +118,7 @@ export function awning(part = 1, brown = false) {
   // On the west it is a broad red-brown roll, twice as wide to the eye, and the
   // whole edge above it is slighter and sits higher (A45488, A45489).
   const up = brown ? 0 : 0.19
-  if (brown) slope(0.165, 5.28, 0.7, 4.98, (x, y) => mix(0xc08a30, 0xa06a1e, cloud(x * 1.3, y * 4)), 24)
+  if (brown) slope(0.165, 5.28, 0.7, 4.98, (x, y) => mix(0x9c6428, 0x7c4a1c, cloud(x * 1.3, y * 4)), 24)
   else {
     const roll: [number, number][] = [
       [0.165, 5.25],
@@ -172,7 +174,7 @@ export function awning(part = 1, brown = false) {
     // Small frosted lamp in a dark cup under the bracket's nose.
     add(
       painted(new T.CylinderGeometry(0.03, 0.03, 0.02, 8).translate(x, 4.94 + up, 0.915), 0x2d2723),
-      painted(new T.CylinderGeometry(0.024, 0.02, 0.045, 8).translate(x, 4.912 + up, 0.915), 0xc9bca6),
+      painted(new T.CylinderGeometry(0.024, 0.02, 0.045, 8).translate(x, 4.912 + up, 0.915), brown ? 0x857a6b : 0xa79b87),
     )
   }
   // Fascia of terracotta slabs, their joints left open.
@@ -205,7 +207,7 @@ export function awning(part = 1, brown = false) {
   // The western ones are smaller and more broken still.
   const m = brown ? 2 * n : 3 * n,
     pitch = L / m,
-    size = brown ? 1 : 0.66
+    size = brown ? 1 : 0.74
   for (let k = 0; k < (brown ? 4 : 3); k++)
     for (let i = 0; i < m; i++) {
       const t = cloud(i * 2.7 + 9 * k, k * 3.3 + 1),
@@ -213,7 +215,7 @@ export function awning(part = 1, brown = false) {
         // Alternate courses break joint.
         x = (i - (m - 1) / 2) * pitch + (k % 2 ? 0.25 : -0.25) * pitch + 0.03 * (t - 0.5)
       const o = 1.03 - 0.06 * k + 0.03 * (s - 0.5),
-        y = 5.15 + up + 0.092 * (brown ? 1 : 0.76) * k + 0.03 * (t - 0.5),
+        y = 5.15 + up + 0.092 * (brown ? 1 : 1.12) * k + 0.03 * (t - 0.5),
         r = (0.082 + 0.016 * s) * size,
         lean = (brown ? 0.12 : 0.3) * (s - 0.5)
       add(
@@ -223,7 +225,7 @@ export function awning(part = 1, brown = false) {
           (u, v): V3 => {
             const a = (u - 0.5) * Math.PI,
               e = v < 0.3 ? 0.8 + 0.2 * Math.sin((v / 0.3) * (Math.PI / 2)) : 1 - 0.1 * v,
-              rise = v * 0.135 * (brown ? 1 : 0.8)
+              rise = v * 0.135
             return [
               x + Math.sin(a) * r * e + lean * rise,
               y + rise + Math.cos(a) * 0.022 * e,
@@ -240,16 +242,17 @@ export function awning(part = 1, brown = false) {
       )
     }
   slope(1.0, 5.15 + up, 0.8, 5.52 + up / 4, 0x5f564a)
-  // Dark knobs along the foot of the tiles, one to each.
+  // White balls stand along the eastern edge against the sky (A45557S). In the
+  // west (A45489) the foot of each tile ends in a small shaded stud instead.
   for (let i = 0; i < m; i++)
     add(
       painted(
-        new T.IcosahedronGeometry(brown ? 0.026 : 0.015, 1).translate(
+        new T.IcosahedronGeometry(brown ? 0.031 : 0.015, 1).translate(
           (i - (m - 1) / 2) * pitch,
           5.165 + up + 0.012 * (cloud(i * 3.7, 5) - 0.5),
           1.05,
         ),
-        0x3c2c24,
+        brown ? 0xf4eee2 : 0x9a8c7a,
       ),
     )
   // Flat tiles run back from the lip under the roses.
