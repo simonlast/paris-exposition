@@ -306,7 +306,8 @@ export function carving(kind: 'panel' | 'scroll' | 'repeat' = 'panel') {
       const dist = Math.min(v - 19 * (1 - u * u), 292 + 116 * (1 - Math.sqrt(2 * u - u * u)) - v)
       pos.setZ(i, pos.getZ(i) * Math.min(1, Math.max(0, 0.6 + dist * 0.1)))
     }
-    const recess = repeat ? 0.246 : pointed ? 0.21 : floral ? 0.145 : 0.096
+    // The plate's own tone already darkens the panel's creases.
+    const recess = repeat ? 0.246 : pointed ? 0.21 : floral ? 0.145 : 0.05
     const ao = (1 - recess * shade) * (repeat || pointed ? 1 : 0.76 + 0.24 * Math.min(1, edge * 0.33))
     if (floral) colors.setXYZ(i, ao, ao, ao)
     else colors.setX(i, ao)

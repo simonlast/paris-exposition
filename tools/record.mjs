@@ -53,6 +53,9 @@ if (release) {
   console.log(`${changed.length} of ${jobs.length} views changed in ${release}`)
 }
 
+// The parts that critique/rules.md grades.
+const parts = ['layout', 'shape', 'art', 'materials', 'planting', 'light', 'beauty']
+
 // What is left to gain: how much a view matters, times how far off it still is.
 const off = (v) => v.verdicts.at(-1)?.off ?? null
 const gain = (v) => (off(v) === null ? -1 : v.matters * off(v))
@@ -74,6 +77,18 @@ for (const [id, v] of Object.entries(views)) {
     need(
       j.release && j.by && j.off >= 0 && j.off <= 4 && j.finds?.length,
       'a verdict needs release, by, off and finds',
+    )
+  for (const j of v.verdicts)
+    need(
+      (j.close ?? []).every(
+        (c) => c.name && [c.real, c.true ?? true].every((x) => typeof x === 'boolean'),
+      ),
+      'a close-up needs a name, "real" and, beside a photograph, "true"',
+    )
+  for (const j of v.verdicts)
+    need(
+      Object.entries(j.parts ?? {}).every(([part, n]) => parts.includes(part) && n >= 0 && n <= 4),
+      `grade these parts from 0 to 4: ${parts.join(', ')}`,
     )
 }
 for (const g of grow.photos) {
@@ -132,7 +147,22 @@ for (const owner of owners) {
           const kept =
             j.kept === undefined ? '' : j.kept ? ', new version kept' : ', new version dropped'
           const title = `**${j.release.replace('-', ' ')}, ${j.by}: ${j.off} of 4 off${kept}**`
-          return [title, '', ...j.finds.map((f, i) => `${i + 1}. ${f}`)].join('\n')
+          const graded = Object.entries(j.parts ?? {}).map(([part, n]) => `${part} ${n}`)
+          // A find that critique/rules.md no longer counts stays readable, with the reason.
+          const finds = j.finds.map((f, i) => {
+            const why = j.aside?.[i + 1]
+            return `${i + 1}. ${f}${why ? ` *Does not count: ${why}*` : ''}`
+          })
+          // Up close: would it pass for a photograph, and is it the same thing?
+          const close = (j.close ?? []).map(
+            (c) =>
+              `| ${cell(c.name)} | ${c.real ? 'pass' : 'fail'} | ${c.true === undefined ? '' : c.true ? 'pass' : 'fail'} | ${cell(c.worst)} |`,
+          )
+          if (close.length)
+            close.unshift('| Up close | Real | Accurate | Worst detail |', '|---|---|---|---|')
+          return [title, graded.join(' · '), finds.join('\n'), close.join('\n')]
+            .filter(Boolean)
+            .join('\n\n')
         })
         .join('\n\n'),
       v.next ? `**Next:** ${v.next}` : '',
@@ -159,8 +189,8 @@ pages['critique/grow.md'] = [
 ]
 
 mkdirSync(at('critique/views'), { recursive: true })
-for (const [path, parts] of Object.entries(pages)) {
-  const text = parts.filter(Boolean).join('\n\n') + '\n'
+for (const [path, blocks] of Object.entries(pages)) {
+  const text = blocks.filter(Boolean).join('\n\n') + '\n'
   if (!check) writeFileSync(at(path), text)
   else if (!existsSync(at(path)) || readFileSync(at(path), 'utf8') !== text)
     faults.push(`${path} is out of date. Run npm run record`)

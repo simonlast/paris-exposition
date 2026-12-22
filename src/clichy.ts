@@ -12,14 +12,15 @@ import { backedPane, beam, both, box, drum, group, relief } from './kit.ts'
 import { bows, depth, figure, gallery, level, pylon, terrace, turn, width } from './clichySites.ts'
 import { grow, thicket } from './bedding.ts'
 import { sward } from './gardens.ts'
-import { inscription } from './clichySigns.ts'
+import { clichySign, type ClichyFace } from './signs/clichy.ts'
+import { inscribe } from './signs/relief.ts'
 import { turned } from './turned.ts'
 
 const plaster = 0xe6dec8,
   edge = 0xf0e9d6,
   base = 0xbeb6a6,
   lead = 0x55504b,
-  ink = 0x26272a,
+  ink = 0x191b22,
   bronze = 0x947043,
   sill = 0.816,
   head = 3.27
@@ -53,14 +54,8 @@ function course(y: number, h: number, out: number, c: number) {
     c,
   )
 }
-function lettering(
-  face: Parameters<typeof inscription>[0],
-  x: number,
-  y: number,
-  z: number,
-  bearing = 0,
-) {
-  relief('clichy-' + face, () => inscription(face), x, y, z, 1, 1, 1, ink, bearing)
+function lettering(face: ClichyFace, x: number, y: number, z: number, bearing = 0) {
+  inscribe('clichy-' + face, clichySign(face), x, y, z, ink, bearing)
 }
 // A45499S has an open lozenge above a much darker hanging. The
 // figured surface reads clearly, its pattern and use are uncertain.
@@ -301,6 +296,8 @@ function pavilion() {
         wall(3, w)
       } else if (i < 2 || i === 5) showcase(w, i === 5 ? 6 : i)
       else wall(0, w)
+      // The west face carries three lines too. Too oblique to read, so they repeat.
+      if (i === 0) lettering('front', 0.1, head, 0)
       if (i === 1) lettering('corner', 0, head, 0)
       if (i === 2) lettering('front', 1.5 - w / 2, head, 0)
     })

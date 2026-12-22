@@ -106,6 +106,8 @@ export class Mass {
     this.quad([b, y, d], [b, y, c], [b, e, c], [b, e, d], color, finish, 0, y)
     this.quad([a, y, c], [a, y, d], [a, e, d], [a, e, c], color, finish, 0, y)
     this.quad([a, e, d], [b, e, d], [b, e, c], [a, e, c], color, top)
+    // Anything that starts above the street can be looked at from below.
+    if (y > 3) this.quad([a, y, c], [b, y, c], [b, y, d], [a, y, d], color, finish)
   }
   // A roof with its ridge along x, hipped by `hip` metres at both ends.
   roof(
@@ -336,7 +338,7 @@ const paint = `
   }
   diffuseColor=vec4(tint,1.);
 `
-export function massMaterial(name = 'monument', perMetre?: number) {
+export function massMaterial(name = 'monument', perMetre?: number, tall = false) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9 })
   mat.name = name
   mat.customProgramCacheKey = () => name
@@ -354,7 +356,7 @@ export function massMaterial(name = 'monument', perMetre?: number) {
         .replace('#include <color_fragment>', paint)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93,.08,gloss);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metal;')
-        .replace('#include <opaque_fragment>', distantAir(perMetre))
+        .replace('#include <opaque_fragment>', distantAir(perMetre, tall))
   }
   return mat
 }

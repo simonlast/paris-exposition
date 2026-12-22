@@ -5,6 +5,8 @@
 export const outer = {
   "L'Esprit Nouveau": { x: -165.2, z: -199.9, bearing: 0 },
   'Halte-relais': { x: -162.78, z: -169.2, bearing: -45.6 },
+  // Across the Quai d'Orsay. Its front looks east, up the quay.
+  "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
 }
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
@@ -22,6 +24,21 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       Math.hypot(u - 5.6, v - 11.4) < 1 + pad
     )
   return on(-0.1, 12.95, -15.5, 0.5) || Math.hypot((u + 6.5) / (8.2 + pad), (v + 7.4) / (7.7 + pad)) < 1
+}
+
+// Piers, iron grille, plank gates and fences of the Porte d'Orsay. The way
+// through is the open leaf on the north side.
+export function orsayHit(x: number, z: number, pad: number) {
+  const { x: X, z: Z, bearing } = outer["Porte d'Orsay"]
+  if (Math.abs(x - X) > 16 || Math.abs(z - Z) > 16) return false
+  const a = (bearing * Math.PI) / 180,
+    u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+    v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+  const side = Math.abs(u)
+  if (side < 3.6) return v > -0.05 - pad && v < 1.3 + pad
+  if (side < 4.9 + pad) return Math.abs(v) < 1.92 + pad
+  if (side > 12.6 + pad) return false
+  return (u < 0 || u > 6.95 - pad) && Math.abs(v) < 0.09 + pad
 }
 
 // The estimated rows of the Cours-la-Reine give way to the open view of plate
@@ -57,4 +74,20 @@ export const outerTrees: {
   { x: -164.4, z: -185.6, height: 16.2, angle: 0.4, width: 0.85 },
   { x: -176.4, z: -176.6, height: 18.6, angle: 5.7, width: 0.95 },
   { x: -170, z: -160.6, height: 18.2, angle: 1.9, width: 1 },
+  // The planes of the Quai d'Orsay outside the gate, from A45693S and plate
+  // II-49. Their feet follow the kerbs, spacing and heights are estimates.
+  ...[-1, 1].flatMap((side) =>
+    [3.5, 10.5, 17.5, 24.5, 31.5, 38.5].map((out, i) => {
+      const { x, z, bearing } = outer["Porte d'Orsay"]
+      const a = (bearing * Math.PI) / 180,
+        u = side < 0 ? -9.2 - 0.6 * (i % 2) : 9.8 + 0.7 * (i % 2)
+      return {
+        x: x + u * Math.cos(a) - out * Math.sin(a),
+        z: z + u * Math.sin(a) + out * Math.cos(a),
+        height: 16.4 + ((i * 2.3 + side + 1) % 3.6),
+        angle: (i * 2.1 + side * 0.8 + 6) % 6.28,
+        width: 0.86,
+      }
+    }),
+  ),
 ]

@@ -72,9 +72,17 @@ function porch() {
   // Pale slabs, two to a bay, with a kerb along the path.
   for (const i of both)
     for (let k = 0; k < 3; k++)
-      parts.push(slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) => paving(x + i * 7, z + k * 3)))
+      parts.push(
+        slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) =>
+          paving(x + i * 7, z + k * 3),
+        ),
+      )
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
-  parts.push(slab(0, 5.5, -2.0, L, 0.1, 3.7, 0xffffff), slab(0, 5.02, -0.2, L, 0.48, 0.03, 0x2a2724), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
+  parts.push(
+    slab(0, 5.5, -2.0, L, 0.1, 3.7, 0xffffff),
+    slab(0, 5.02, -0.2, L, 0.48, 0.03, 0x2a2724),
+    slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4),
+  )
   // A shallow beam from each post to the wall.
   parts.push(slab(-L / 2, 4.95, -1.9, 0.3, 0.26, 3.7, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
@@ -630,8 +638,7 @@ function sculptureCourt(width: number) {
   for (const z of [-20.8, -6.6])
     for (let i = 0; i < 3; i++) relief('gallery-rail', rail, -4.9 + i * 2.2, 0.05, z, 1, 1, 1, white)
   for (const x of [-6, 0.6])
-    for (const z of [-17.4, -19.7])
-      relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
+    for (const z of [-17.4, -19.7]) relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
   box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
   hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
   box(-2.7, 0.05, -17.45, 5.6, 0.06, 5.7, 0x6a7d45)
@@ -704,25 +711,26 @@ export function longGallery(side: Side) {
         if (!north) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
-          if (north) sized(dutchScale, () => {
-            // "Le Poète", fresco by Jean Adler, copied from four autochromes.
-            const { mural, foot, side, peak } = dutch
-            painting(
-              'adler',
-              [
-                [-mural, foot],
-                [mural, foot],
-                [mural, side],
-                [0, peak],
-                [-mural, side],
-              ],
-              0,
-              0,
-              0.02,
-              { tone: 0xc9c3be },
-            )
-            relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
-          })
+          if (north)
+            sized(dutchScale, () => {
+              // "Le Poète", fresco by Jean Adler, copied from four autochromes.
+              const { mural, foot, side, peak } = dutch
+              painting(
+                'adler',
+                [
+                  [-mural, foot],
+                  [mural, foot],
+                  [mural, side],
+                  [0, peak],
+                  [-mural, side],
+                ],
+                0,
+                0,
+                0.02,
+                { tone: 0xc9c3be },
+              )
+              relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
+            })
           else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
         })
       })

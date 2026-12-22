@@ -197,6 +197,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47058S',
+    ev: 0.9,
     name: 'Vacherot garden · Collectionneur door',
     stop: 4,
     ref: '17',
@@ -226,7 +227,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0.5284,
     fov: 36.8813,
     shift: -0.0857,
-    aspect: wide,
+    aspect: 2000 / 1483,
     scope: 'Fountain, east pergola and beds',
   },
   {
@@ -384,7 +385,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 33.154,
     shift: 0.1918,
     aspect: wide,
-    scope: 'Front, avenue side and Janniot group · murals are new compositions',
+    scope: 'Front, avenue side and Janniot group',
   },
   {
     id: 'A46723S',

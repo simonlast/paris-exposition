@@ -212,96 +212,11 @@ const shapes: Record<string, () => T.BufferGeometry> = {
         at: [Math.sin(t) * r, y, Math.cos(t) * r],
         out: [Math.sin(t) * (0.4 + q), 0.7, Math.cos(t) * (0.4 + q)],
         size: 0.024 + 0.018 * roll(),
-        tone: from([0x5e2c2d, 0x6e3634, 0x482426, 0x7c4540, 0x553a2c], roll()),
+        tone: from([0x4a2a27, 0x57302b, 0x3b2220, 0x653c33, 0x4a3a28], roll()),
         light: 0.55 + 1.35 * y,
       })
     }
     return spread(leaves, 252)
-  },
-  // Young cypress with drooping sprays, 3.4 m.
-  cypress() {
-    const roll = dice(211),
-      leaves: Leaf[] = [],
-      wood: T.BufferGeometry[] = [
-        painted(new T.CylinderGeometry(0.012, 0.05, 3.3, 6).translate(0, 1.65, 0), 0x4d3b2b),
-      ]
-    for (let i = 0; i < 74; i++) {
-      const y = 0.25 + 3 * Math.pow(i / 74, 0.95),
-        t = i * 2.4,
-        reach = (0.82 * (1 - y / 3.6) + 0.1) * (0.75 + 0.45 * roll())
-      const point = (s: number): V3 => [
-        Math.sin(t) * reach * s,
-        y + reach * (0.35 * s - 0.6 * s * s),
-        Math.cos(t) * reach * s,
-      ]
-      for (let j = 0; j < 40; j++) {
-        const s = 0.18 + 0.82 * Math.sqrt(roll()),
-          q = point(s),
-          w = 0.13 * reach * (1.2 - s * 0.6) + 0.02
-        const side = (roll() - 0.5) * 2 * w * 1.8
-        leaves.push({
-          at: [
-            q[0] + Math.cos(t) * side,
-            q[1] - Math.abs(side) * 0.5 - 0.08 * roll() * s,
-            q[2] - Math.sin(t) * side,
-          ],
-          out: [Math.sin(t) * 0.5, 0.8, Math.cos(t) * 0.5],
-          size: 0.032 + 0.018 * roll(),
-          kind: 'needle',
-          rise: -0.45,
-          tone: from([0x4a5f45, 0x586f4d, 0x3b4f37, 0x6a7d55], roll()),
-          light: 0.75 + 0.35 * s,
-        })
-      }
-    }
-    return fuse(...wood, spread(leaves, 212))
-  },
-  // A 1.3 m bay of tall shrub hedge. Bare stems below, pale young growth above.
-  shrub() {
-    const roll = dice(221),
-      leaves: Leaf[] = [],
-      wood: T.BufferGeometry[] = [
-        painted(new T.BoxGeometry(0.8, 0.5, 0.1).translate(0, 0.58, 0), 0x1c2612),
-      ]
-    for (let i = 0; i < 46; i++) {
-      const x = (roll() - 0.5) * 1.3,
-        z = (roll() - 0.5) * 0.62
-      const g = new T.CylinderGeometry(0.006, 0.011, 0.95, 4, 1, true)
-        .rotateZ((roll() - 0.5) * 0.4)
-        .rotateX((roll() - 0.5) * 0.4)
-      wood.push(painted(g.translate(x, 0.46, z), 0x6b6045))
-    }
-    for (let i = 0; i < 2100; i++) {
-      const y = 1.28 * Math.pow(roll(), 0.62),
-        top = y > 0.98
-      const s = roll() < 0.5 ? -1 : 1,
-        x = (roll() - 0.5) * 1.36,
-        z = top ? (roll() - 0.5) * 0.92 : s * (0.3 + 0.17 * roll())
-      if (!top && roll() < 0.2) {
-        // Leaves across the ends close a bay where the hedge stops.
-        const out: V3 = [Math.sign(x), 0.4, 0]
-        const tone = from([0x465c2c, 0x566d35, 0x68803f], roll())
-        leaves.push({
-          at: [Math.sign(x) * (0.56 + 0.1 * roll()), y, z * 1.6 * roll()],
-          out,
-          size: 0.045,
-          tone,
-          light: 0.7,
-        })
-        continue
-      }
-      leaves.push({
-        at: [x, y + (top ? 0.09 * Math.sin(x * 9 + z * 4) : 0), z],
-        out: top ? [roll() - 0.5, 1, roll() - 0.5] : [(roll() - 0.5) * 0.7, 0.5, s],
-        size: 0.029 + 0.019 * roll(),
-        tone: from(
-          top ? [0x8a9b4a, 0x74883f, 0x9aa75a, 0x5f7535] : [0x465c2c, 0x566d35, 0x384c25, 0x68803f],
-          roll(),
-        ),
-        light: 0.62 + 0.42 * (y / 1.28),
-      })
-    }
-    return fuse(...wood, spread(leaves, 222))
   },
   // Nasturtium mound, 1.2 m across, big round pale leaves.
   nasturtium() {

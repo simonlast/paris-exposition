@@ -85,8 +85,8 @@ export const seats: Seat[] = [
   [-24.72, -136.52, 92],
   [-24.83, -137.27, 40, 'folded'],
   // A47136S. On the grass strip and round the lamp by the Belgian portal.
-  [24.4, -124.6, 236],
-  [24.95, -124.0, 230],
+  [23.5, -118.9, 236],
+  [24.05, -118.3, 230],
   [23.22, -121.2, 228],
   [24.27, -121.2, 246],
   [26.54, -117.56, 262],
@@ -109,9 +109,12 @@ export const seats: Seat[] = [
   [-44.5, 343.35, 118],
   [-45.55, 342.2, 160],
   [-45.87, 332.23, 78],
-  [-35.0, 335.5, 262],
-  [-35.2, 336.55, 288],
-  [-35.3, 338.6, 250, 'folded'],
+  [-36.6, 334.9, 262],
+  [-36.75, 336.3, 288],
+  [-36.4, 338.6, 250, 'folded'],
+  // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
+  // the paving below, which A47058S and A46722S show clear.
+  [-28.2, 326.9, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [157.5, -103.8, 84, 'arm'],
   [154.2, -104.05, 98, 'arm'],

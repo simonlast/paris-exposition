@@ -3,10 +3,9 @@
 // esplanade, and four short flights lead down to it. A47058S and A46722S look
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
-import { grow, thicket, type Seedling, type Species } from '../bedding.ts'
-import { hedge, turfed } from '../gardens.ts'
+import { grow, type Seedling, type Species } from '../bedding.ts'
+import { hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
-import { conifer } from '../gardens.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
 import {
@@ -859,13 +858,13 @@ function centrepiece() {
     const a = 0.32 + (k * Math.PI) / 2
     parts.push(
       painted(
-        new T.CylinderGeometry(0.066, 0.066, 1.4, 20).translate(
+        new T.CylinderGeometry(0.066, 0.066, 1.4, 20, 40).translate(
           Math.sin(a) * 0.152,
           0.3,
           Math.cos(a) * 0.152,
         ),
         // Lime and rust climb the foot of each shaft.
-        (x, y, z) => (y < -0.2 + 0.05 * Math.sin(40 * x + 30 * z) ? 0xa08e66 : 0xe0dacb),
+        (x, y, z) => (y < -0.3 + 0.05 * Math.sin(40 * x + 30 * z) ? 0xa99a78 : 0xe2dccd),
       ),
     )
   }
@@ -1086,7 +1085,13 @@ function planted(n: number) {
     ],
     [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
   )
-  for (const [x, z, r, h] of twin([[2.5, 8.0, 0.36, 1.35]])) conifer(x, z, r, h!, turf(x, z) - 0.05)
+  grow(
+    'spruce',
+    [
+      [2.5, 8],
+      [8, 2.5],
+    ].map(([x, z]) => ({ x, y: turf(x, z) - 0.05, z, size: 0.26, height: 0.24, turn: x + n })),
+  )
 }
 function pergola() {
   const { at, deep, span } = court.pergola
@@ -1187,7 +1192,9 @@ function corner() {
     for (const s of both) leaves('trail', s * 0.4, 1.68, 0.3, 0.45, 90 * s, 0.35)
     // Young thujas on both sides and a drooping one behind.
     const grown = (u: number, v: number, r: number, h: number) =>
-      conifer(u, v, r, h, turf(at, at) - court.pool - 0.05)
+      grow('spruce', [
+        { x: u, y: turf(at, at) - court.pool - 0.05, z: v, size: r / 1.75, height: h / 6, turn: 7 * u + v },
+      ])
     grown(-1.12, -0.4, 0.6, 2.75)
     grown(1.14, -0.45, 0.62, 2.7)
     grown(0.1, -0.85, 0.5, 2.5)
@@ -1284,33 +1291,43 @@ const ring = () => {
   )
 }
 function avenueBeds() {
-  // Avenue border: a tall uneven hedge with bare stems, pale geraniums with
-  // lobelia between, and box edging. A45549S.
-  // Plan III has one bed on each side of the garden's east entrance.
-  for (const [from, to] of [
-    [322.7, 332.7],
-    [337.6, 350.8],
-  ]) {
-    const middle = (from + to) / 2,
-      long = to - from
-    box(-13.55, 0, middle, 2.9, 0.05, long, 0x3d3325)
-    thicket('privet', [-15.2, from + 0.2], [-15.2, to - 0.2], Math.round(long * 2.8), {
-      size: 1.42,
-      depth: 0.45,
-      uneven: 0.09,
-    })
-    hedge(-12.16, middle, 0.32, long, 0.31)
-    for (const z of [from + 0.1, to - 0.1]) hedge(-13.55, z, 2.5, 0.32, 0.31)
+  // Avenue border, measured in A45549S: a strip of grass along the kerb, box
+  // edging, pale geraniums with lobelia between, and behind them a clipped
+  // hedge that shows its bare stems. The near bed runs from z 322.4 to 332.4.
+  for (const middle of [327.4, 342.95]) {
+    box(-13.45, 0, middle, 4.8, 0.05, 9.9, 0x3d3325)
+    grow(
+      'quickset',
+      // The near hedge runs on past its bed towards the pergola.
+      Array.from({ length: middle < court.z ? 44 : 40 }, (_, i) => {
+        const r = (n: number) => (Math.sin((i + middle) * n) * 9137.31) % 1
+        return {
+          x: -15.42 + 0.05 * r(3.1),
+          y: 0,
+          z: middle - 4.88 + 0.25 * i,
+          size: 1,
+          height: 1 + 0.035 * r(5.7),
+          // Along the avenue, either way round.
+          turn: Math.PI / 2 + (r(7.9) > 0 ? Math.PI : 0) + 0.12 * r(9.3),
+        }
+      }),
+    )
+    // Bare soil under the hedge and the shrubs behind it.
+    box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)
+    if (middle < court.z) box(-15.42, 0, 333, 0.75, 0.045, 1.2, 0x3d3325)
+    hedge(-11.13, middle, 0.34, 10, 0.27)
+    for (const end of [-1, 1]) hedge(-13.05, middle + end * 4.83, 3.6, 0.34, 0.27)
+    verge(-10.58, middle, 0.76, 11.6, 0.19)
+    verge(-13.1, middle - 5.4, 4.3, 0.8)
     const carpet: Seedling[] = [],
-      blue: Seedling[] = [],
-      rows = Math.floor((long - 0.8) / 0.335)
-    for (let i = 0; i < 7; i++)
-      for (let j = 0; j < rows; j++) {
-        const t = i * 27 + j
+      blue: Seedling[] = []
+    for (let i = 0; i < 11; i++)
+      for (let j = 0; j < 28; j++) {
+        const t = i * 28 + j
         const plant = {
-          x: -14.52 + 0.335 * i + 0.09 * Math.sin(t * 3.1),
+          x: -14.85 + 0.335 * i + 0.09 * Math.sin(t * 3.1),
           y: 0.04,
-          z: from + 0.5 + 0.335 * j + 0.09 * Math.cos(t * 2.3),
+          z: middle - 4.5 + 0.335 * j + 0.09 * Math.cos(t * 2.3),
           turn: t * 2.4,
         }
         const height = 0.92 + 0.14 * Math.sin(t * 1.7)
@@ -1326,7 +1343,23 @@ function avenueBeds() {
     grow('carpet', carpet)
     grow('daisy', blue)
   }
-  // Tall shrubs fill the corner between the house and the first bed.
-  for (const x of [-17.6, -16.5])
-    thicket('laurel', [x, 323.4], [x - 0.2, 332.4], 6, { size: 0.75, depth: 0.7 })
+  // Broad and small leaves mixed, heaped above the clipped hedge.
+  const mixed = both
+    .flatMap((s) => [3.8, 4.8, 5.7, 6.6, 7.4, 8.3].map((v) => s * v))
+    .map((v, i) => ({
+      x: -16.75 + 0.2 * Math.sin(i * 5.1),
+      y: 0,
+      z: court.z + v + 0.2 * Math.cos(i * 3.7),
+      turn: i * 2.4,
+      broad: i % 2,
+      tall: 1.35 + 0.2 * Math.sin(i * 4.3),
+    }))
+  grow(
+    'laurel',
+    mixed.filter((p) => p.broad).map((p) => ({ ...p, size: 0.75, height: p.tall / 2.3 })),
+  )
+  grow(
+    'privet',
+    mixed.filter((p) => !p.broad).map((p) => ({ ...p, size: 1.15, height: p.tall / 0.98 })),
+  )
 }
