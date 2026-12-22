@@ -176,9 +176,9 @@ function japan(x: number, z: number, pad: number) {
 }
 function czech(x: number, z: number, pad: number) {
   const { fountain: q, kiosk: k } = czechSite
-  if (box(x, z, -5.2, 5.2, -33.6, -9, pad) || box(x, z, -7.1, 7.1, -9.2, -3.7, pad)) return true
+  if (box(x, z, -5.2, 5.2, -31.6, -9, pad) || box(x, z, -7.1, 7.1, -9.2, -3.7, pad)) return true
   // Porch posts at the west end of the hall.
-  if (z < -34.5 && [2.5, 0.95].some((q) => Math.hypot(Math.abs(x) - q, z + 35.4) < 0.25 + pad))
+  if (z < -32.5 && [2.5, 0.95].some((q) => Math.hypot(Math.abs(x) - q, z + 33.4) < 0.25 + pad))
     return true
   // Wedge of the prow over its square plinth.
   if (box(x, z, -3.62, 3.62, -5, -0.55, pad)) return true
@@ -368,7 +368,7 @@ export const coursWalls = [
   solid(plot, -31.89 - polishFront, -forecourt.shift, 10.5, 9.1, 5.9),
   // The Dutch hall, open at the porch.
   ...[-1, 1].map((s) => solid([...at('67')], 9.5, s * 3.3, 12, 4.4, 9.5)),
-  solid([...at('68')], -5.3, 0, 24.5, 10.4, 8.9),
+  solid([...at('68')], -4.3, 0, 22.5, 10.4, 8.9),
   solid([...at('68')], 10.7, 0, 7.5, 7.2, 9.1),
   solid([...at('64')], 0, -2.35, 12.2, 7.5, 7.8),
   solid([...at('64')], 0, 2.5, 12, 2.2, 3.9),
