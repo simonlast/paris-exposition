@@ -31,6 +31,7 @@ import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
+import { trimmed } from './treeTrim.ts'
 import { britishPots } from './britainGarden.ts'
 import { pomonePots, pomoneTree, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
@@ -752,7 +753,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
-  const allTrees = trees.concat(gardens)
+  const allTrees = trimmed(trees.concat(gardens))
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)

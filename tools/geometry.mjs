@@ -4,9 +4,11 @@ import * as T from 'three'
 import { assemble } from './assemble.mjs'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
 import { checkTreeCapacity } from '../tests/treeCapacity.mjs'
+import { checkTreesClear } from '../tests/treesClear.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
@@ -43,6 +45,14 @@ try {
   checkPalais(full)
   checkStandardSeats(full)
   checkGardenRoots(full, plants)
+  const { readTrees } = await mod('treeMesh')
+  const packed = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
+  checkTreesClear(
+    full,
+    (await mod('foliage')).standing,
+    readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)),
+    JSON.parse(await readFile(new URL('../src/treeTrim.json', import.meta.url), 'utf8')),
+  )
   checkTreeCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
