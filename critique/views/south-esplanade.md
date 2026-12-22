@@ -492,6 +492,18 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
 6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
 
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
+2. The bowl of flowers in the middle has moved left against a pier
+3. The edges of the pavilion's piers have a saw-toothed, beaded fringe
+4. The insides of the arches are flat beige; the photograph's are reddish stone
+5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
+6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
+7. The ENTRÉE lettering can hardly be read; the trees should be tall and narrow, not round
+
 **Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
 
 ## A45501S
