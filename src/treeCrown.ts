@@ -323,7 +323,7 @@ const light = `
   #ifdef USE_ENVMAP
     // From below, a leaf shows the sky it lets through.
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.3,.4,.13)*envMapIntensity*smoothstep(.1,1.,beneath)*mix(.75,1.3,vLeaf.x);
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.16,.22,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*mix(.75,1.3,vLeaf.x);
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,2.6)*(gl_FrontFacing?1.5:.5);
@@ -333,7 +333,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
   material.defines = {
     ...material.defines,
     SUN_TAPS: 5,
-    CROWN_LIGHT: '.46',
+    CROWN_LIGHT: '.38',
     ...(pull && { PULL: '' }),
   }
   material.onBeforeCompile = (shader) => {

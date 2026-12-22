@@ -194,7 +194,7 @@ export function leafMaterial({ map, slope, clock, crown, round = 0.5, extinction
 
 export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: number }) {
   const material = new T.MeshStandardMaterial({ map, normalMap: slope, roughness: 1 })
-  material.defines = { ...material.defines, CROWN_LIGHT: '.55' }
+  material.defines = { ...material.defines, CROWN_LIGHT: '.36' }
   material.normalScale.setScalar(2.2)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock

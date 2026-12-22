@@ -80,6 +80,4 @@ Simon has not seen version 2 of the chestnuts yet.
 - Grass with texture and depth. It came up first in the Gant garden.
 - Plants on and around the wine towers.
 - The hedge and flower bed in A45549S.
-- Trees of the city within reach of a walker, which are still the light distant version.
-- Roots and soil where a trunk meets the ground.
 - Hollyhocks and lawns in the Lambert garden.
