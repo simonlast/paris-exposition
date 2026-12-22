@@ -230,7 +230,8 @@ function roof(f: Form) {
       up ? -Math.PI / 2 : Math.PI / 2,
     )
   flat(s2, soffit + 0.9, true)
-  f.use('plaster', pale, 0.96)
+  // The gravel throws warm light on it, which the plate does not show.
+  f.use('plaster', 0xbcc4cd, 0.96)
   flat(root, soffit, false)
 }
 
@@ -523,7 +524,7 @@ function medallion(f: Form, x: number, y: number) {
 function stencil(f: Form, a: P, b: P, z: number, w = 0.13) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     [ux, uy] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
-  f.use('plaster', white)
+  f.use('plaster', white, 0.72)
   const [nx, ny] = [-uy, ux]
   const at = (t: number, h: number, d: number): XYZ => [
     a[0] + ux * t + nx * h,
@@ -543,10 +544,10 @@ function stencil(f: Form, a: P, b: P, z: number, w = 0.13) {
 // Under the gallery: piers, the stencilled posts and the shop fronts of the two halves.
 function passage(f: Form) {
   // The bake of the sky does not reach this far west, so the paint carries the shade.
-  const shade = 0x9c9a92
-  f.use('stone', 0xc6c2b6)
+  const shade = 0x6d6c68
+  f.use('stone', 0x8d887b)
   f.box(0, 0, back / 2, 2 * inner, 0.03, -back + 0.2)
-  f.use('plaster', shade, 0.9)
+  f.use('plaster', 0x5f6468)
   f.box(0, slab, back / 2 - 0.05, 2 * inner, 0.06, -back - 0.1)
   // Beams across, one over each pair of piers.
   for (const z of [-0.65, -3.2, -7, -11.5]) f.box(0, slab - 0.22, z, 2 * inner, 0.24, 0.24, 0.012)

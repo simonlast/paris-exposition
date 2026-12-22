@@ -1289,5 +1289,212 @@
     1
    ]
   }
+ ],
+ "A45706S": [
+  {
+   "name": "Great arched window with leaded panels",
+   "box": [
+    0.1,
+    0.55,
+    0.41,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Iron arch, stairs and flower boxes",
+   "box": [
+    0.6,
+    0.58,
+    0.76,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Oval opening with its iron basket and climbers",
+   "box": [
+    0.44,
+    0.6,
+    0.62,
+    0.95
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Tiled pent roof on stepped brackets",
+   "box": [
+    0.48,
+    0.4,
+    0.86,
+    0.66
+   ]
+  },
+  {
+   "name": "Steep roof and gable with penthouses",
+   "box": [
+    0.5,
+    0,
+    0.98,
+    0.62
+   ]
+  },
+  {
+   "name": "Beds before the wall",
+   "box": [
+    0.05,
+    0.82,
+    0.7,
+    1
+   ]
+  }
+ ],
+ "A48012": [
+  {
+   "name": "Great window and the panelling behind it",
+   "box": [
+    0.03,
+    0.55,
+    0.26,
+    0.9
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Iron arch and the stair of the court",
+   "box": [
+    0.45,
+    0.6,
+    0.6,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Street lamp",
+   "box": [
+    0.82,
+    0.1,
+    0.92,
+    0.95
+   ]
+  },
+  {
+   "name": "Roof, verge and loft window",
+   "box": [
+    0.4,
+    0.05,
+    0.78,
+    0.45
+   ]
+  },
+  {
+   "name": "Climbers, bushes and beds",
+   "box": [
+    0.25,
+    0.6,
+    0.75,
+    0.95
+   ]
+  }
+ ],
+ "A48013": [
+  {
+   "name": "Open porch, its post and climbers",
+   "box": [
+    0.45,
+    0.5,
+    0.88,
+    0.95
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Front in the shade with gateway and climbers",
+   "box": [
+    0.13,
+    0.48,
+    0.48,
+    0.86
+   ]
+  },
+  {
+   "name": "Roof and gable from the north",
+   "box": [
+    0.12,
+    0.15,
+    0.42,
+    0.6
+   ]
+  },
+  {
+   "name": "Window with its flower box",
+   "box": [
+    0.4,
+    0.3,
+    0.62,
+    0.5
+   ]
+  }
+ ],
+ "A45702S": [
+  {
+   "name": "Curved steps, newel and coping",
+   "box": [
+    0.1,
+    0.58,
+    0.56,
+    1
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Loggia with door and medallion",
+   "box": [
+    0.12,
+    0.1,
+    0.55,
+    0.62
+   ]
+  },
+  {
+   "name": "Bowed centre with the gilded name",
+   "box": [
+    0.55,
+    0.25,
+    0.85,
+    0.76
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Passage under the hall",
+   "box": [
+    0.53,
+    0.7,
+    0.86,
+    0.97
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Sign tower with globes",
+   "box": [
+    0.33,
+    0,
+    0.62,
+    0.24
+   ]
+  },
+  {
+   "name": "Columns and their cups",
+   "box": [
+    0.5,
+    0.28,
+    0.68,
+    0.95
+   ],
+   "walk": 4
+  }
  ]
 }

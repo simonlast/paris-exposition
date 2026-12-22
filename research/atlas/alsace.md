@@ -1,0 +1,35 @@
+# Alsace: the house (plot 119) and L'Art en Alsace (plot 118)
+
+[Atlas](README.md) · code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`, positions and floors in `src/outer/plan.ts`, cameras in `src/outer/survey.ts`
+
+## Evidence
+
+- [A45706S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_d%27Alsace_-_A45706S.jpg) and A45704S, Auguste Léon, 17 July 1925, CC0: the front of the Maison d'Alsace by the architect Haug.
+- [A48012](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-village-francais-maison-d-alsace-architecte-haug/617a7a42cf8b8968b337ae2d) and [A48013](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-village-francais-maison-d-alsace-architecte-haug/617a7a42cf8b8968b337ae2e), Roger Dumas, September 1925, CC BY-SA 4.0: the same front in sun, and from the north with the open porch.
+- [A45702S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pavillon_de_l%27Art_en_Alsace_-_A45702S.jpg), Auguste Léon, 17 July 1925, CC0: the front of L'Art en Alsace.
+- Report, plan IX, A. 124: both ground plans. For measuring only.
+- A-144_0024, 24 May 1925: both roofs from the air, and the rows of trees.
+
+## Position
+
+The cameras of the four plates were solved with the plan. The two fronts face each other, parallel and 10.05 m apart. The street lamp of A48012 stands where rays from two plates cross, and confirms the distance. The house front has its middle at x -302.14, z -64.66 and the hall front at x -292.14, z -65.66.
+
+## Sizes
+
+| House | m | Hall | m |
+|---|---|---|---|
+| Crown of the gateway | 3.74 | Half width at the outer columns | 10.36 |
+| Half width of the gateway | 1.8 | Floor of the gallery | 2.95 |
+| Crown of the great window | 3.24 | Riser of the front stairs, 18 in all | 0.166 |
+| Ridge of the south roof | 14.5 | Soffit of the eaves | 7.39 |
+| Tile gauge | 0.152 | Radius of the lowest step | 4.2 |
+
+The lower steps of the hall are quarter ovals. They start behind a low outer newel that stands forward of the corner column, and curve round to the coping of the parapet.
+
+## Read and inferred
+
+- Of the iron arch, the plates give "…ON·D·A…". The rest of MAISON·D·ALSACE follows from the even spacing.
+- The sign tower reads L'ART EN ALSACE on the front. The same words on the sides are seen in part.
+- Leaded panels, iron baskets and flower boxes are drawn from A45706S. The panelling behind the great window comes from A48012, and its picture is left as a tone because nobody can read it.
+- Inferred: the west and rear walls, taken from the openings in the plan; the rooms beyond the panelling; the shops in the passage, seen only as dark windows in stencilled frames; the underside of the porch; the north stair of the hall, which mirrors the south one.
+- Not built: the figure in the octagonal medallion of the loggia, which is too dark to read; the two brass lamps and the carpets of the market in A48012 and A48013.

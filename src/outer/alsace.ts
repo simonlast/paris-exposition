@@ -16,7 +16,7 @@ const boards = 0xd9d2c0
 const zinc = 0x8d918e
 const iron = 0x9aa3a6
 const black = 0x2c2d2b
-const tiles = [0xb9b2a1, 0xada695, 0xc4bdab, 0xa29b8b, 0xb5ac98, 0xbfb6aa, 0xaa9f8b]
+const tiles = [0xaeaca0, 0xa7a598, 0xb4b1a4, 0xa29f92, 0xafaa9c, 0xb0aea5, 0xa8a294]
 
 // Where the axes of the two wings run, and how far the storeys reach.
 const wing = { south: -7, north: 7, half: 2.8, jetty: 0.24 }
@@ -161,7 +161,7 @@ function course(
     if (r - l < 0.03) continue
     const lift = 0.021 + 0.007 * f.random(),
       tail = s - 0.012 - 0.01 * f.random()
-    f.use('tile', tiles[Math.floor(f.random() * tiles.length)], f.vary(0.09))
+    f.use('tile', tiles[Math.floor(f.random() * tiles.length)], f.vary(0.05))
     const g = 0.004
     const top = [place(l + g, s + gauge + 0.03, 0.002), place(r - g, s + gauge + 0.03, 0.002)]
     const edge = round
@@ -853,22 +853,22 @@ function leaded(f: Form, x: number, y: number, z: number, turn: number) {
   f.quad([x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z])
 }
 // Arched shop window with its stepped plaster reveal. Centre x, facing +z at z = 0.
-function greatWindow(f: Form, x: number, thick: number) {
+function greatWindow(f: Form, x: number, thick: number, shade = 1) {
   const outer = arch(x, 1.62, 0.73, 1.97, 3.24),
     step = arch(x, 1.46, 0.73, 1.97, 3.13),
     frame = arch(x, 1.3, 0.87, 1.97, 3.01)
-  f.use('roughcast', ochre)
+  f.use('roughcast', ochre, shade)
   reveal(f, outer, outer, 0, -0.13, true)
   for (let i = 1; i < outer.length - 1; i++) {
     const [a, b, c, d] = [outer[i], outer[i + 1], step[i + 1], step[i]]
     f.quad([a[0], a[1], -0.13], [b[0], b[1], -0.13], [c[0], c[1], -0.13], [d[0], d[1], -0.13])
   }
-  f.use('plaster', pale, 0.96)
+  f.use('plaster', pale, 0.96 * shade)
   reveal(f, step, frame, -0.13, -0.3, true)
   reveal(f, frame, frame, -0.3, -thick, true)
-  f.use('plaster', white)
+  f.use('plaster', white, shade)
   f.box(x, 0.73, -0.14, 3.3, 0.14, 0.5, 0.015)
-  f.use('wood', white)
+  f.use('wood', white, shade)
   const inner = arch(x, 1.235, 0.935, 1.97, 2.945)
   rim(f, frame, inner, -0.27, 0.09)
   const top = (u: number) => 1.97 + 1.04 * Math.sqrt(Math.max(0, 1 - (u / 1.3) ** 2))
@@ -1274,16 +1274,23 @@ export function alsace(f = new Form(119)) {
     ),
   )
   f.at(9.32, 0, porch, 90, () => wall(f, cut, 0.15, 0.3))
-  f.use('wood', boards, 0.8)
+  // Nothing bakes the shade of the porch this far west, so its paint carries it.
+  const dusk = 0.38
+  f.use('roughcast', ochre, dusk)
+  f.box(4.7, 0, (porch - 0.4) / 2, 0.03, 3.5, -porch - 0.4)
+  f.use('wood', boards, dusk)
   for (let x = 4.75; x < 9.1; x += 0.2) f.box(x + 0.095, 3.52, porch / 2 - 0.2, 0.19, 0.03, -porch - 0.4)
-  f.use('plaster', 0xe9e5d8)
+  f.use('plaster', 0xe9e5d8, 0.62)
   f.box(4.72, 0.62, porch / 2 - 0.1, 0.03, 2.4, 3.6)
-  f.use('stone', 0xc9c1ad)
+  f.use('stone', 0xc9c1ad, 0.6)
   f.box(7.1, 0, porch / 2, 4.85, 0.03, -porch)
+  // Its end shows on the north side, in daylight.
+  f.use('roughcast', ochre)
+  f.box(9.495, 0, porch - 0.2, 0.05, cornice.foot, 0.4)
   f.at(7.3, 0, porch, 0, () => {
-    f.use('roughcast', ochre)
-    wall(f, rect(-2.6, 0, 2.22, 3.75), 0, thick, [arch(0, 1.62, 0.73, 1.97, 3.24)])
-    greatWindow(f, 0, thick)
+    f.use('roughcast', ochre, dusk)
+    wall(f, rect(-2.6, 0, 2.17, 3.75), 0, thick, [arch(0, 1.62, 0.73, 1.97, 3.24)])
+    greatWindow(f, 0, thick, dusk)
   })
 
   sides(f)
@@ -1381,10 +1388,11 @@ function sides(f: Form) {
       [7.6, 13.86, 5],
     ]),
   )
-  f.at(north, 0, porchBack, -90, () =>
-    run(porchBack - back, [
-      [1.2, 3.1, 2],
-      [4.9, 9.4, 4],
+  // It starts behind the end of the porch wall.
+  f.at(north, 0, porchBack - 0.4, -90, () =>
+    run(porchBack - back - 0.4, [
+      [0.8, 2.7, 2],
+      [4.5, 9, 4],
     ]),
   )
   f.at(north, 0, back, 180, () =>
@@ -1445,23 +1453,25 @@ function rooms(f: Form) {
     lights(f, [-1.5, 4.9, 1.5, 7.2], -0.15, { transom: 6.3 })
     for (const x of [-3.6, 3.7]) lights(f, [x - 0.4, 4, x + 0.4, 6.1], -0.15, { cols: 1, bars: [1, 3] })
   })
+  // The bake of the sky does not reach this far west, so the paint of the rooms
+  // carries their shade.
   const ceiling = 3.55
   // Floors and ceilings.
-  f.use('wood', 0x75603f)
+  f.use('wood', 0x4d3f29)
   for (const [x, w, z, d] of [
     [0, 18.3, -10.6, 8.5],
     [-6.9, 4.6, -3.35, 5.95],
   ]) {
     const n = Math.round(w / 0.16)
     for (let i = 0; i < n; i++) {
-      f.paint(0x75603f, f.vary(0.1))
+      f.paint(0x4d3f29, f.vary(0.1))
       f.box(x - w / 2 + ((i + 0.5) * w) / n, 0, z, w / n - 0.003, 0.035, d)
     }
-    f.use('plaster', 0x8f8b80)
+    f.use('plaster', 0x5e5b54)
     f.box(x, ceiling, z, w, 0.06, d)
-    f.use('wood', 0x75603f)
+    f.use('wood', 0x4d3f29)
   }
-  const cream = 0xa8a294
+  const cream = 0x6e6a61
   // The south room: its north wall is panelled, as seen through the great window.
   f.use('plaster', cream)
   f.box(-9.15, 0, -7.4, 0.03, ceiling, 0.01)
@@ -1471,15 +1481,15 @@ function rooms(f: Form) {
     [-8.55, -5.2],
     [-7.1, -6.4],
   ]) {
-    f.use('wood', 0x3c2f22)
+    f.use('wood', 0x271f16)
     f.box(x, 0, z, 1.15, 2.15, 0.5, 0.012)
     f.box(x, 2.15, z, 1.25, 0.09, 0.58, 0.015)
     for (const s of [-1, 1]) {
       f.box(x + s * 0.28, 0.14, z + 0.255, 0.5, 0.75, 0.02, 0.008)
       f.box(x + s * 0.28, 1.0, z + 0.255, 0.5, 1.05, 0.02, 0.008)
     }
-    f.use('metal', 0xb9a468)
-    for (const s of [-1, 1]) f.ball(x + s * 0.07, 1.06, z + 0.28, 0.018, 0, [0xb9a468])
+    f.use('metal', 0x7a6c44)
+    for (const s of [-1, 1]) f.ball(x + s * 0.07, 1.06, z + 0.28, 0.018, 0, [0x7a6c44])
   }
   // Dividing walls beside the passage, with the wide openings of the plan.
   f.use('plaster', cream)
@@ -1487,13 +1497,13 @@ function rooms(f: Form) {
   f.box(4.95, 0, -13.2, 0.18, ceiling, 3.9)
   for (const x of [-2.4, 2.4]) {
     f.box(x, 0, -8.2, 0.5, ceiling, 0.5, 0.015)
-    f.use('wood', 0x5d4a2f)
+    f.use('wood', 0x3d301f)
     f.box(x, 0, -8.2, 0.54, 0.16, 0.54, 0.008)
     f.use('plaster', cream)
   }
   f.box(0, 3.05, -8.2, 9.6, 0.5, 0.42, 0.01)
   // Plain benches under the windows. The show itself was not photographed.
-  f.use('wood', 0x6a5535)
+  f.use('wood', 0x453822)
   for (const [x, z, w, d] of [
     [0, back + 1, 4, 0.45],
     [-8.75, -11.5, 0.45, 4],
@@ -1516,28 +1526,28 @@ function rooms(f: Form) {
 function panelling(f: Form, length: number) {
   const n = 3,
     w = length / n
-  f.use('plaster', 0x9f9989)
+  f.use('plaster', 0x68645a)
   f.box(-length / 2, 0, -0.03, length, 3.55, 0.06)
   for (let i = 0; i < n; i++) {
     const x = -w * (i + 0.5)
-    f.use('wood', 0x4c3f2f)
+    f.use('wood', 0x32291f)
     f.box(x + w / 2 - 0.04, 0, 0.02, 0.09, 3.55, 0.05)
-    f.use('plaster', 0xaaa595)
+    f.use('plaster', 0x706c62)
     f.box(x, 0.82, 0.015, w - 0.2, 0.06, 0.05, 0.01)
     f.box(x, 2.92, 0.015, w - 0.2, 0.06, 0.05, 0.01)
     f.box(x, 3.3, 0.015, w - 0.2, 0.05, 0.05, 0.01)
     const [frame, inside] = [arch(x, 0.62, 1.02, 2.25, 2.78), arch(x, 0.55, 1.09, 2.25, 2.71)]
     rim(f, frame, inside, 0.035, 0.03)
     const [border, picture] = [arch(x, 0.45, 1.19, 2.22, 2.58), arch(x, 0.42, 1.22, 2.22, 2.55)]
-    f.use('wood', 0x7f6c40)
+    f.use('wood', 0x53472a)
     rim(f, border, picture, 0.04, 0.03)
-    f.use('plaster', 0x77725f)
+    f.use('plaster', 0x4e4b3e)
     f.slab(
       picture.map((p) => [...p]),
       0.012,
       0,
     )
-    f.use('leaf', 0x7d7c5a)
+    f.use('leaf', 0x52513b)
     for (const s of [-1, 1])
       for (let k = 0; k < 40; k++) {
         const t = k / 39
@@ -1545,10 +1555,10 @@ function panelling(f: Form, length: number) {
           [x + s * (0.74 - 0.02 * Math.sin(t * 20)), 1.1 + 1.75 * t, 0.012],
           new Vector3(0, 0.2, 1),
           0.05,
-          [0x8a8762, 0xa79a6a, 0xa87f62],
+          [0x5b5940, 0x6e6545, 0x6e5340],
         )
       }
-    f.use('plaster', 0x948c78)
+    f.use('plaster', 0x615c4f)
     const oval = ellipse(x, 0.42, 0.13, 0.2, 24)
     rim(f, oval, ellipse(x, 0.42, 0.11, 0.18, 24), 0.03, 0.02)
   }
@@ -1579,19 +1589,21 @@ export function alsaceGarden() {
         flowers: 'scarlet',
         bloom: 0.8,
       })
-  // Virginia creeper, one season old, in single strands up the plaster.
+  // Virginia creeper in single strands up to the brackets, as far as it had grown by
+  // September (A48012). In July it was about half as high.
   for (const [x, w, h, cover] of [
-    [-9.15, 0.8, 2.7, 0.42],
-    [-5.0, 0.7, 2.1, 0.5],
-    [-4.1, 0.5, 2.5, 0.45],
-    [-2.55, 0.75, 2.9, 0.62],
-    [-2.05, 0.4, 2.2, 0.5],
-    [2.15, 0.6, 2.9, 0.62],
-    [2.75, 0.35, 2.3, 0.5],
-    [4.0, 0.7, 2.8, 0.6],
+    [-9.15, 0.8, 2.9, 0.42],
+    [-5.0, 0.7, 2.6, 0.5],
+    [-4.35, 0.5, 4.1, 0.5],
+    [-2.72, 0.6, 4.2, 0.6],
+    [-2.2, 0.4, 2.9, 0.5],
+    [2.15, 0.6, 4.2, 0.6],
+    [2.7, 0.35, 2.9, 0.5],
+    [3.75, 0.55, 4.1, 0.55],
+    [4.3, 0.5, 2.8, 0.55],
   ])
     climber(x, 0.05, 0.0, w, h, cover)
-  pier(9.21, 0.05, -0.31, 0.64, 2.1, 0.55)
+  pier(9.21, 0.05, -0.31, 0.64, 2.9, 0.6)
   // Clipped box at either side of the ovals and the gate.
   for (const [x, z, w, h] of [
     [-4.75, 0.42, 0.72, 1.12],

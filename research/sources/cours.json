@@ -41,6 +41,15 @@
    "mural-stryjenska"
   ]
  },
+ "A47908": {
+  "supports": [
+   "76"
+  ],
+  "shows": "The hall of honour, the painted arms over the opening and the gallery behind it.",
+  "files": [
+   "paintings/elizabeth-arms.webp"
+  ]
+ },
  "A47910": {
   "supports": [
    "83"

@@ -38,10 +38,12 @@ That a room was open to the public is inferred for most of them, from its use as
 
 | Plot | Building | Room | Photographs | Now |
 |---|---|---|---|---|
-| 76 | Grande-Bretagne | Salon d'honneur, hall of religious art | A47908, A47909 | Closed |
+| 76 | Grande-Bretagne | Salon d'honneur, hall of religious art | A47908, A47909 | Hall and gallery can be walked. The hall of religious art is closed |
 | 83 | Italie | Entrance hall, office of the commissioner | A47910, A47911 | Closed |
 | 87 | Espagne | Andalusian patio | A45637 | Closed |
-| 106 | Tourisme | Main hall | cca-tourism-hall, salvany-tourism | Closed |
+| 106 | Tourisme | Main hall | cca-tourism-hall, salvany-tourism | Can be walked |
+| 118 | L'Art en Alsace | Passage with shops, gallery | A45702S | Passage and gallery can be walked, the hall upstairs is closed |
+| 119 | Maison d'Alsace | Court and ground floor | A45706S, A48012 | Can be walked |
 | 112 | L'Esprit Nouveau | The house was open to visitors | Search the catalogue | Closed |
 | 124 | Afrique du Nord | Algerian hall | A47660 | Closed |
 | 126 | Indochine | Central hall and upper gallery | A47141, A47144, A47145 | Closed |
