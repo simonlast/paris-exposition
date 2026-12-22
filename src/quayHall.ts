@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { beam as strut, both, box as part, drum, finish, group, placement } from './kit.ts'
+import { albertLevy } from './signs/levy.ts'
+import { solid } from './signs/solid.ts'
 
 // Éditions Albert Lévy, plot 55, a wooden house on tall posts over the low
 // quay. One solution fits its front in A45420S, its west side in A73764X and
@@ -30,51 +32,11 @@ function box(...a: Parameters<typeof part>) {
 const beam = (...a: Parameters<typeof strut>) => finish('timber', () => strut(...a))
 const plain = (...a: Parameters<typeof part>) => finish('paint', () => part(...a))
 
-// A45420S x=150…536, y=535…619. Condensed block capitals, without
-// accents on the photographic lettering. Units are twentieths of cap height.
-const glyphs: Record<string, string> = {
-  E: '0,0 11,0 11,4 5,4 5,8 10,8 10,12 5,12 5,16 11,16 11,20 0,20',
-  D: '0,0 7,0 11,2 13,6 13,14 11,18 7,20 0,20;5,4 5,16 7,16 8,14 8,6 7,4',
-  I: '0,0 5,0 5,20 0,20',
-  T: '4,0 9,0 9,16 13,16 13,20 0,20 0,16 4,16',
-  O: '0,6 2,2 5,0 9,0 12,2 14,6 14,14 12,18 9,20 5,20 2,18 0,14;5,6 5,14 6,16 8,16 9,14 9,6 8,4 6,4',
-  N: '0,0 4,0 4,10 9,0 13,0 13,20 9,20 9,10 4,20 0,20',
-  S: '0,2 4,0 9,0 12,3 12,8 5,14 5,15 6,16 11,15 12,19 9,20 4,20 0,17 0,12 7,6 7,5 6,4 1,5',
-  A: '0,0 5,0 6,4 10,4 11,0 16,0 11,20 5,20;6,8 8,16 10,8',
-  L: '0,0 11,0 11,4 5,4 5,20 0,20',
-  B: '0,0 9,0 13,3 13,8 11,11 13,13 13,17 10,20 0,20;5,4 5,8 8,8 8,4;5,12 5,16 8,16 8,12',
-  R: '0,0 5,0 5,7 9,0 14,0 10,8 13,11 13,17 10,20 0,20;5,12 5,16 8,16 8,12',
-  V: '5,0 11,0 16,20 11,20 8,8 5,20 0,20',
-  Y: '5,0 10,0 10,8 15,20 10,20 7.5,14 5,20 0,20 5,8',
-}
 function heading(scene: T.Scene) {
-  const shapes: T.Shape[] = []
-  let x = 0
-  for (const ch of 'EDITIONS ALBERT LEVY') {
-    if (ch === ' ') {
-      x += 5
-      continue
-    }
-    const [contour, ...holes] = glyphs[ch].split(';').map((path) =>
-      path.split(' ').map((pair) => {
-        const [u, v] = pair.split(',').map(Number)
-        return new T.Vector2(u + x, v)
-      }),
-    )
-    const shape = new T.Shape(contour)
-    for (const hole of holes) shape.holes.push(new T.Path(hole))
-    shapes.push(shape)
-    x = Math.max(...contour.map((p) => p.x)) + 1.6
-  }
-  const g = new T.ExtrudeGeometry(shapes, {
-    depth: 1.2,
-    bevelSegments: 1,
-    bevelSize: 0.12,
-    bevelThickness: 0.14,
-  })
-  g.center().scale(9.5 / x, 0.0345, 0.042)
+  // 10 cm deep, as the shaded sides show in A45420S.
+  const g = solid(albertLevy(), 0.005, 0.105)
   const mesh = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xdcd8d0, roughness: 0.65 }))
-  const at = new T.Matrix4().makeRotationY(Math.PI).setPosition(0.08, 4.965, -0.02)
+  const at = new T.Matrix4().makeRotationY(Math.PI).setPosition(4.88, 4.58, 0.08)
   mesh.applyMatrix4(placement().multiply(at))
   mesh.castShadow = mesh.receiveShadow = true
   scene.add(mesh)
