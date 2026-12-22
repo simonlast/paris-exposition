@@ -13,7 +13,8 @@ ear=np.minimum(*[np.linalg.norm((gg-e)*[1,.8,1],axis=-1) for e in([-.0055,-.066,
 for _ in range(7):Fc=Fc*(1-nw)+nd.gaussian_filter(Fc,.0050/h)*nw
 K[sl]=Fc
 from hands import fit_hands
-from hand import her_left,her_right,smin as sm_
+from hold import her_hand,his_arm,SHO,ELB,MID,A as ARM
+from hand import her_right,smin as sm_
 from fist import fist
 M=fit_hands(M,g,lo,Q['n'],h,bare=True)
 def put(F,c_,r_,fn,k_):
@@ -21,8 +22,12 @@ def put(F,c_,r_,fn,k_):
 # her left forearm stays whole down to the wrist: no ring where the hand begins
 M0_=np.load('fM0.npy',mmap_mode='r');i0=((np.array([.080,-.03,.045])-lo)/h).astype(int);i1=((np.array([.175,.13,.140])-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));xx,yy,zz=np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij')
 ax=np.interp(yy,[.02,.05,.08,.10,.13],[.1267,.1233,.1190,.1155,.1105]);az=np.interp(yy,[.02,.05,.08,.10,.13],[.0931,.0920,.0892,.0875,.0850]);M[sl]=np.where(np.hypot(xx-ax,zz-az)<.034,np.maximum(M0_[sl],(.020-yy)/h),M[sl])
-M=put(M,(.133,-.005,.09),.075,her_left,.0065);M=put(M,(-.055,.025,.07),.075,lambda P:her_right(P+[0,.0130,0]),.010)
+M=put(M,(.133,-.005,.09),.075,her_hand,.0065);M=put(M,(-.055,.025,.07),.075,lambda P:her_right(P+[0,.0130,0]),.010)
 K=put(K,(-.066,.006,.053),.045,lambda P:fist(P,np.array([-.0655,.0085,.0535]),np.array([-.02,1.,.12]),np.array([.25,0,1.])),.006)
+# his left arm, from the elbow on, and his fist in her palm
+i0=((np.array([-.02,-.18,.05])-lo)/h).astype(int);i1=np.minimum(((np.array([.18,.02,.18])-lo)/h).astype(int),K.shape);sl=tuple(slice(p,q) for p,q in zip(i0,i1));P_=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1)
+stub=np.maximum(K[sl],((P_-(SHO+.15*(ELB-SHO)))@ARM)/h)<0;stub=nd.distance_transform_edt(~stub)-nd.distance_transform_edt(stub);stub=nd.gaussian_filter(stub.astype('f4'),.0030/h)   # whole distances: the join is wide
+K[sl]=np.where((P_-SHO)@ARM>-.012,np.clip(sm_(stub,his_arm(P_)/h,.022/h),-5,5),K[sl])
 np.save('fM2.npy',M)
 hisL,hisR=np.array([.006,.064]),np.array([.027,.124]);K=feet(K,g,lo,h,top,[(hisR,(.92,-.30),1),(hisL,(-.80,-.55),-1)],hisL-hisR)
 M[:,:int((top+.022-lo[1])/h)]=5;M=raised(M,g,lo,h,top,(.108,0.),(-.68,.73),-1,np.radians(18),peg=False);M=raised(M,g,lo,h,top,(-.045,-.026),(-.95,.31),1,np.radians(21),peg=False)

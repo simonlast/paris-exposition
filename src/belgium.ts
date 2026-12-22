@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { belgianCrown } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
-import { both, box, backedPane, drum, group, oval, relief } from './kit.ts'
+import { both, box, backedPane, drum, group, relief } from './kit.ts'
 import { belgianSteps } from './model.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three
@@ -331,7 +331,6 @@ function belfry() {
             box(s * u, 22.9, -1.1 - d / 2, w, top - 22.9, d, u % 0.7 > 0.35 ? cap : face)
           box(s * 4.3, 22.9, -1.7, 1.3, 1.75, 1.6, face)
           box(s * 4.3, 22.9, -2.6, 1.3, 3.2, 0.6, face)
-          bronzes(s * 4.3, 24.65, -1.35, 1.12)
         }
       }),
     )
@@ -351,7 +350,6 @@ function belfry() {
         [-1.35, 0.5, 24.4],
       ])
         box(u, 23, -0.55, w, top - 23, 0.9, face)
-      bronzes(0, 25.4, -0.55, 0.8)
     })
   // Low gabled roof, its boarded end towards the avenue.
   box(0, 22.9, mid - 0.4, 6.4, 3.2, 5.3, 0x55483c)
@@ -387,23 +385,6 @@ const gable = () => {
   g.computeVertexNormals()
   return g
 }
-// Wolfers' groups are about 25 pixels wide in the best plate: three draped
-// figures close together, the middle one tallest. Everything else is inferred.
-function bronzes(x: number, y: number, z: number, size = 1) {
-  const metal = 0x4a4038
-  for (const [dx, dz, h] of [
-    [-0.3, 0.08, 1.85],
-    [0.02, -0.05, 2.25],
-    [0.32, 0.06, 1.75],
-  ]) {
-    const [u, v] = [x + dx * size, z + dz * size]
-    drum(u, y, v, 0.27 * size, h * 0.55 * size, metal, 9, 0.72)
-    drum(u, y + h * 0.54 * size, v, 0.2 * size, h * 0.28 * size, metal, 9, 1.08)
-    drum(u, y + h * 0.82 * size, v, 0.215 * size, h * 0.05 * size, metal, 9, 0.4)
-    oval(u, y + h * 0.86 * size, v, 0.21 * size, 0.27 * size, 0.23 * size, metal)
-  }
-}
-
 // Low galleries between hall and tower, and the block that rises behind them.
 // Only the first three windows and one panel show in A47136S; the rest repeats.
 function galleries() {

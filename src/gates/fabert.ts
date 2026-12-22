@@ -1,4 +1,5 @@
-import { Form, letters } from '../cours/form.ts'
+import { Form, letters, raised } from '../cours/form.ts'
+import { fabertBands, fabertTitle } from '../signs/fabert.ts'
 import { both, plume, roof, turnstile } from './parts.ts'
 
 // The Porte Université-Fabert, on the rue Fabert. Two towers with timber
@@ -297,34 +298,30 @@ function title(f: Form) {
       return [x, y(x)]
     })
   const crown = arc(4.12, -4.12, (x) => 10.12 - 0.031 * x * x, 16)
-  f.slab([[-4.12, 6.4], [4.12, 6.4], ...crown], z - 0.7, 0.74, [], true)
+  const gable = [[-4.12, 6.4], [4.12, 6.4], ...crown]
+  f.slab(gable, z - 0.7, 0.705, [], true)
   for (const s of both) {
-    const low = arc(4.12, 8, (x) => 8.1 + 0.8 * ((8 - x) / 3.88) ** 1.6, 10)
+    const low = arc(4.12, 8, (x) => 8.1 + 0.95 * ((8 - x) / 3.88) ** 1.6, 10)
     f.slab(
-      [[s * 4.1, 6.4], [s * 8, 6.4], ...low.reverse().map(([x, y]) => [s * x, y])],
+      [[s * 4.12, 6.4], [s * 8, 6.4], ...low.reverse().map(([x, y]) => [s * x, y])],
       z - 0.6,
-      0.58,
+      0.64,
       [],
       true,
     )
   }
-  const bold = (t: string, x: number, y: number, w: number, h: number) =>
-    letters(f, t, x, y, z + 0.05, w, h, 0.085, 0.07)
-  bold('EXPOZITION', -1.85, 8.72, 3.3, 0.32)
-  bold('INTERNATIONALE', 1.88, 8.72, 3.55, 0.32)
-  bold('DEZ', -1.95, 8.29, 0.85, 0.32)
-  bold('ARTZ', -0.72, 8.29, 1.2, 0.32)
-  bold('DECORATIFZ', 1.42, 8.29, 2.65, 0.32)
-  bold('ET', -3.05, 7.86, 0.45, 0.32)
-  bold('INDUZTRIELZ', -0.98, 7.86, 3.1, 0.32)
-  bold('MODERNEZ', 2.1, 7.86, 2.55, 0.32)
-  for (const [l, r, y] of [
-    [-3.55, -2.5, 8.3],
-    [2.9, 3.6, 8.3],
-    [-3.6, -3.38, 7.87],
-    [3.5, 3.65, 7.87],
-  ])
-    for (let i = 0; i < 3; i++) f.box((l + r) / 2, y + i * 0.13, z + 0.045, r - l, 0.035, 0.04)
+  // The face of the gable, cut open for the three bands of the title.
+  f.slab(
+    gable,
+    z + 0.005,
+    0.035,
+    fabertBands.map((b) => b.map(([x, y]) => [x, y])),
+  )
+  f.use('plaster', 0xb8b0a1)
+  for (const [[l, y], [r], [, top]] of fabertBands)
+    f.quad([l, y, z + 0.007], [r, y, z + 0.007], [r, top, z + 0.007], [l, top, z + 0.007])
+  f.use('plaster', white)
+  raised(f, fabertTitle(), z + 0.007, z + 0.041)
   // Cornice across the whole front.
   f.box(0, 6.44, z - 0.2, 15.9, 0.12, 0.7, 0.02)
   f.box(0, 6.56, z - 0.2, 15.9, 0.2, 0.9, 0.025)

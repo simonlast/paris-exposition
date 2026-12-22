@@ -45,4 +45,4 @@ from the plates. The position across the Quai d'Orsay (x 107, z 79.5, turned 6.5
 - Inferred: the inner side, which repeats the outer one with bare linen behind the picture, the depth of the piers, the
   pattern at the foot of the grille and the length of the fences.
 - One leaf of the north gate stands open so that a visitor can pass. Plate II-49 shows a cart there.
-- Missing: the market stalls to the north, stop signs and notice boards.
+- Missing: the kerb, horse cart, stop signs and notice boards by the booths to the north.
