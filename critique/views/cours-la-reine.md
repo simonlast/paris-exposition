@@ -4,38 +4,6 @@
 
 [All views](../climb.md)
 
-## GARVEST-1925
-
-**Poland · Painted hall toward the court** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/GARVEST-1925/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/GARVEST-1925/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/GARVEST-1925/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 34 | 34 | 35 | 34 |
-
-**release 20, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 3 · materials 3 · light 3 · beauty 3
-
-1. The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.
-2. The white statue is not visible: a tunnel with an off-centre exit stands where the photograph opens almost directly onto the court, with the statue in the middle.
-3. The end wall is bare boards. The photograph shows painted flowers and a garland round the door.
-4. The upper room has dark beams and faint triangles. The photograph has a pale ceiling, a lamp and bold pale triangles.
-5. The floor is a dead grey slab with streaks. The photograph has small, pale, worn blocks that carry the daylight inward.
-6. Both paintings are blurred and murky, with yellow spilling over the outlines of the carter and the cart.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 left painting | fail | fail | Faces and bodies smeared black and white |
-| 02 right painting | fail | fail | Blurred and sunk in brown murk |
-| 03 door and hood | fail | fail | The glazed hood and lattice doors are missing |
-| 04 statue | fail | fail | No statue visible |
-| 05 benches | fail | fail | Short plank for an armrest, square feet |
-| 06 posts and ceiling | fail | fail | Dark soffit instead of a pale ceiling, faint triangles |
-| 07 floor | fail | fail | Smooth grey slab with streaks |
-
-**Next:** The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.
-
 ## A45403
 
 **Monaco · North front** · matters 4 of 5
@@ -252,6 +220,49 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beau
 | 05 paving and setts | fail | fail | Blank asphalt, no rails |
 
 **Next:** The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.
+
+## GARVEST-1925
+
+**Poland · Painted hall toward the court** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/GARVEST-1925.webp" width="300" alt="Photograph GARVEST-1925"> | <img src="../../critique/pictures/GARVEST-1925/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/GARVEST-1925/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/GARVEST-1925/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/GARVEST-1925/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 34 | 34 | 35 | 34 |
+
+**release 20, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 3 · materials 3 · light 3 · beauty 3
+
+1. The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.
+2. The white statue is not visible: a tunnel with an off-centre exit stands where the photograph opens almost directly onto the court, with the statue in the middle.
+3. The end wall is bare boards. The photograph shows painted flowers and a garland round the door.
+4. The upper room has dark beams and faint triangles. The photograph has a pale ceiling, a lamp and bold pale triangles.
+5. The floor is a dead grey slab with streaks. The photograph has small, pale, worn blocks that carry the daylight inward.
+6. Both paintings are blurred and murky, with yellow spilling over the outlines of the carter and the cart.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 left painting | fail | fail | Faces and bodies smeared black and white |
+| 02 right painting | fail | fail | Blurred and sunk in brown murk |
+| 03 door and hood | fail | fail | The glazed hood and lattice doors are missing |
+| 04 statue | fail | fail | No statue visible |
+| 05 benches | fail | fail | Short plank for an armrest, square feet |
+| 06 posts and ceiling | fail | fail | Dark soffit instead of a pale ceiling, faint triangles |
+| 07 floor | fail | fail | Smooth grey slab with streaks |
+
+**release 26, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3.5 · shape 2.5 · art 3 · materials 2.5 · light 2.5 · beauty 2.5
+
+1. The middle of the photograph is missing: a glazed, pointed hood with radiating bars over open lattice doors. Ours is a plank panel over a long off-axis passage
+2. The white statue framed by the doorway is not visible, only a corner of its plinth beside the right post
+3. The end wall is bare boards; the photograph has painted flowers and a garland round the door
+4. The floor is a stretched, smeared grey runner; the photograph has small, pale, worn blocks
+5. Both paintings are smeared like an enlarged print, the left one under a dark veil
+6. The bold pale triangles of the ceiling are almost invisible, and the posts look like blue-grey metal
+
+**Next:** The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.
 
 ## A45526
 

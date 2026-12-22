@@ -16671,6 +16671,29 @@
       "worst": "Smooth grey slab with streaks"
      }
     ]
+   },
+   {
+    "release": "release-26",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The middle of the photograph is missing: a glazed, pointed hood with radiating bars over open lattice doors. Ours is a plank panel over a long off-axis passage",
+     "The white statue framed by the doorway is not visible, only a corner of its plinth beside the right post",
+     "The end wall is bare boards; the photograph has painted flowers and a garland round the door",
+     "The floor is a stretched, smeared grey runner; the photograph has small, pale, worn blocks",
+     "Both paintings are smeared like an enlarged print, the left one under a dark veil",
+     "The bold pale triangles of the ceiling are almost invisible, and the posts look like blue-grey metal"
+    ],
+    "holds": "The benches have the photograph's short chamfered feet and flared, figured grain, the lamp hangs in place, and the court beyond has shade and green"
    }
   ],
   "pictures": [
