@@ -8,6 +8,8 @@ export interface RenderProbe {
   walkPixels?: number
   // Draw every part by itself, to compare with joined drawing.
   apart?: boolean
+  // Send pieces that are out of view as well, to compare with lists of the view.
+  loose?: boolean
   frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }

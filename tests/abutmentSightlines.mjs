@@ -317,7 +317,7 @@ function checkWestBank(meshes, ray, trees, plants) {
 
   // A supported shoe sits about 32 mm above the section, including
   // at the rear toe just short of the d=0.50 m change of grade.
-  for (const a of [-126.2, -114.8, -112.8, -83.02, -84.6744]) {
+  for (const a of [-112.8, -106.4, -104.4, -83.02, -84.6744]) {
     for (const d of [0.135, 0.46]) {
       const [x, z] = at(a, d)
       const level = -5.88 - 0.32 * d
@@ -340,20 +340,20 @@ function checkWestBank(meshes, ray, trees, plants) {
       )
     }
   }
-  // A45420S. The double rail stops at the three gangways. Check
-  // endpoints across the usable width and the solid rails either side.
-  for (const [a, edge] of [
-    [-62.325, -3.1],
-    [-75.47, -1.376],
-    [-113.81, -0.315],
+  // The double rail stops at the gangways of the blue and the white barge.
+  // Check the rail beside each opening and the usable width between.
+  for (const [a, edge, from, to] of [
+    [-62.325, -3.1, -63.2, -61.45],
+    [-81.05, -0.592, -83.02, -79.9],
+    [-105.4, -0.315, -106.4, -104.4],
   ]) {
-    for (const offset of [-1.3, -0.67, 0, 0.67, 1.3]) {
-      const [x, z] = at(a + offset, edge + 1.2)
+    for (const u of [from - 0.4, from + 0.2, a, to - 0.2, to + 0.4]) {
+      const [x, z] = at(u, edge + 1.2)
       for (const y of [-5.32, -4.92]) {
         ray.set(p.set(x, y, z), new T.Vector3(-0.1, 0, -1).normalize())
         ray.far = 0.86
         const [hit] = ray.intersectObjects(meshes, false)
-        assert.equal(Boolean(hit), Math.abs(offset) > 1, 'West rail opening at ' + [a, offset, y])
+        assert.equal(Boolean(hit), u < from || u > to, 'West rail opening at ' + [u, y])
       }
     }
     for (const side of [-0.35, 0.35]) {

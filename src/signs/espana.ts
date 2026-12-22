@@ -1,6 +1,6 @@
 import { setLine } from './block.ts'
 import { roman } from './roman.ts'
-import { arc, line, poly, rect, type Form, type Pt } from './pen.ts'
+import { arc, line, poly, rect, smooth, type Form } from './pen.ts'
 
 // ESPAÑA over the porch of the Spanish pavilion, every edge from A45542S with the camera taken
 // out. Metres from the axis of the porch, foot of the letters at zero.
@@ -28,25 +28,6 @@ function a(l: number, r: number): Form[] {
     rect(mid - inside(0.02) - 0.01, 0.022, mid + inside(0.02) + 0.01, 0.062),
   ]
 }
-function smooth(knots: Pt[], steps: number): Pt[] {
-  const at = (i: number) => knots[Math.min(knots.length - 1, Math.max(0, i))]
-  const out: Pt[] = []
-  for (let i = 0; i < knots.length - 1; i++)
-    for (let j = 0; j < steps; j++) {
-      const t = j / steps,
-        [p, q, r, s] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
-      const go = (k: 0 | 1) =>
-        q[k] +
-        0.5 *
-          t *
-          (r[k] -
-            p[k] +
-            t * (2 * p[k] - 5 * q[k] + 4 * r[k] - s[k] + t * (3 * (q[k] - r[k]) + s[k] - p[k])))
-      out.push([go(0), go(1)])
-    }
-  return [...out, knots[knots.length - 1]]
-}
-
 export function espana(): Form[] {
   return [
     // E: three heavy bars, the middle one high and short.

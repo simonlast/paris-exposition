@@ -13,6 +13,7 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 - **Figure seen from several sides.** Start from the sharpest photograph of the real piece. Build each body alone, then the head and hands alone at full resolution, pose them in the photograph without bending them, and join them into one skin. About two hours, mostly unattended.
 - **Pass rule.** Plain clay from 12 sides, close-ups of face, hands and feet, then the same in the scene. One bad view fails it. Matching the photograph proves only the photograph's side.
 - **Reading a repeat through the grain.** Lay every repeat of a pattern over one another, folding mirrored halves, and average them. Then compare the result between photographs. It shows relief that no single repeat does. First used on the Gant tiles, then on the arches and piers of the bridge (`tools/sculpture/bridge_casts.py`).
+- **Heaps of fruit and flowers.** When a plate is too small to solve, measure where each large piece sits and join simple forms as distances in a fine grid (`tools/sculpture/arcade_fruit.py`). The fillets and the wear make it one casting. For ornament only, never for a figure.
 - **Tone.** Laying the plate's own local tone lightly over the stone made the largest single gain in a carving's crispness.
 
 The full recipe is in `tools/sculpture/README.md`.

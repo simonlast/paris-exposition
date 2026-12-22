@@ -164,7 +164,7 @@ function mallEdge(x: number, z: number) {
     return t * t * (3 - 2 * t)
   }
   const beside = ramp(130, 156) - ramp(189, 215)
-  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 262)
+  return box(x, z, mallKerbs[0] + 0.74 * beside, mallKerbs[1] + 0.36 * beside, 86, 240)
 }
 
 // Rue Fabert and rue de Constantine run past the outer fence. Kerbs come from
@@ -238,6 +238,85 @@ const sevresIsland: [number, number][] = [
   [-27.8, 256.6],
 ]
 
+// The carriageway round the Sèvres garden, traced from the air photograph of
+// 24 May 1925. A46334S alone gives the same line in the south-west to 0.2 m.
+// South of z 300 the photograph lies 1.1 m west of our avenue and basin, so the
+// line is eased across.
+const circus = eased([
+  [-10.7, 226],
+  [-10.7, 231],
+  [-11.2, 234],
+  [-12.2, 236.6],
+  [-14, 239.5],
+  [-16.3, 242],
+  [-19, 243.9],
+  [-22.5, 245.6],
+  [-28, 247.6],
+  [-33.4, 250],
+  [-37.2, 253.4],
+  [-40.7, 258.1],
+  [-42.6, 262.7],
+  [-43.4, 267.7],
+  [-42.4, 272.7],
+  [-40.3, 277.8],
+  [-36.9, 282.8],
+  [-33, 286.2],
+  [-28.8, 288.2],
+  [-25.3, 288.9],
+  [-22.2, 290.3],
+  [-20.4, 292.4],
+  [-19.4, 295.1],
+  [-18.2, 299.8],
+  [-17.1, 303.5],
+  [-15.5, 307],
+  [-13, 309.6],
+  [-11.4, 311.7],
+  [-10.9, 314],
+  [-10.9, 320],
+  [9.2, 320],
+  [9.2, 314],
+  [10, 311.7],
+  [12.5, 309.3],
+  [14.5, 306.3],
+  [16.2, 303],
+  [17.1, 299.8],
+  [17, 295.5],
+  [17.7, 292.4],
+  [19.5, 290.1],
+  [22.2, 288.6],
+  [26.8, 288.2],
+  [30.7, 286.6],
+  [34.9, 283.2],
+  [38, 278.9],
+  [40.1, 273.9],
+  [41.3, 268.9],
+  [41.1, 264.2],
+  [39.8, 259.2],
+  [36.9, 253.8],
+  [33, 249.6],
+  [28.4, 247.6],
+  [23, 245.8],
+  [19.5, 244.8],
+  [16, 242.9],
+  [13.2, 240.4],
+  [11, 237.6],
+  [9.6, 234.5],
+  [8.9, 231],
+  [8.9, 226],
+])
+// Cut the corners of a traced outline twice, into a smooth curve.
+function eased(line: [number, number][]): [number, number][] {
+  for (let turn = 0; turn < 2; turn++)
+    line = line.flatMap(([x, z], i) => {
+      const [u, w] = line[(i + 1) % line.length]
+      return [
+        [0.75 * x + 0.25 * u, 0.75 * z + 0.25 * w],
+        [0.25 * x + 0.75 * u, 0.25 * z + 0.75 * w],
+      ] as [number, number][]
+    })
+  return line
+}
+
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
 export function roadway(x: number, z: number) {
@@ -257,13 +336,12 @@ export function roadway(x: number, z: number) {
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden. The step of the Nymphéas
   // basin stands on the road itself, without a kerb round it (A45520S).
-  const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
-  const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
-  const south = box(x, z, -10, 10.3, 296, 478)
+  // The aerial and A45582 agree on both kerbs of the avenue south of it.
+  const south = box(x, z, -10.9, 9.2, 312, 478)
   // Its kerb runs before the urns and tapers to the ends of the two halls, as
   // the aerial shows it. The basin has no kerb round it.
   const garden = polygon(x, z, sevresIsland)
-  const middle = Math.max(sweep(sweep(sweep(avenue, oval, 8), mouth, 6), south, 6), -garden)
+  const middle = Math.max(Math.min(avenue, polygon(x, z, circus), south), -garden)
   // It forks in front of the Cour des Métiers. The island keeps its point.
   const east = lane(
     x,
@@ -311,10 +389,10 @@ export function setts(x: number, z: number) {
 }
 
 // The town end of the Quai d'Orsay is laid with setts, with the tram tracks in
-// them (A45693S). It runs past the edge of the chart. GLSL, signed metres.
+// them (A45693S), from kerb to kerb. It runs past the edge of the chart. GLSL, signed metres.
 export const quaySettsGLSL = `
 float quaySetts(vec2 p){
-  return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
+  return max(abs(p.y+.1*p.x-90.75)/1.005-7.05,111.-p.x);
 }`
 
 // A tramway crosses the setts to the steps of Italy: two rails with the current
