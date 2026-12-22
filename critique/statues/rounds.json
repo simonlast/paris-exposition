@@ -56,52 +56,70 @@
     "animal": true
   },
   "asie-beast": {
-    "shape": "f7508b62433d19b0",
+    "shape": "56dcf8e6fddd0c86",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "6: legs vanish into the ground mass",
+    "bad": 2,
+    "worst": "15: smudged muzzle, a smooth body without detail",
     "date": "2026-12-22",
-    "before": "f7508b62433d19b0"
+    "instead": {
+      "shape": "f7508b62433d19b0",
+      "bad": 2.5
+    }
   },
   "asie-beast-south": {
-    "shape": "50ad922aa522aeb7",
+    "shape": "fa9e6f6d911aaa91",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "6: legs melt into the ground, a straight mirror of the other",
+    "bad": 2,
+    "worst": "15: smudged muzzle, a smooth body without detail",
     "date": "2026-12-22",
-    "before": "50ad922aa522aeb7"
+    "instead": {
+      "shape": "50ad922aa522aeb7",
+      "bad": 2.5
+    }
   },
   "asie-dragon": {
-    "shape": "cd14ad36ed0ed867",
+    "shape": "e07fbdb02b8025b9",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "15: crumpled foil, no dragon to read",
+    "bad": 2.5,
+    "worst": "15: the upper figures are soft and flat beside the sharp studs",
     "date": "2026-12-22",
-    "before": "cd14ad36ed0ed867"
+    "instead": {
+      "shape": "cd14ad36ed0ed867",
+      "bad": 3.5
+    }
   },
   "asie-porch-middle": {
-    "shape": "108e7cbcf83445f0",
+    "shape": "ec28853ac38c2ae0",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "6: lumps and holes, no animals to read",
+    "bad": 2.5,
+    "worst": "15: heads and bodies dissolve into blurred shapes close up",
     "date": "2026-12-22",
-    "before": "108e7cbcf83445f0"
+    "instead": {
+      "shape": "108e7cbcf83445f0",
+      "bad": 3.5
+    }
   },
   "asie-porch-north": {
-    "shape": "7a1de04aa2fd0457",
+    "shape": "cf7ef3bc63988b43",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "6: only noise",
+    "bad": 3,
+    "worst": "15: smooth mounds, nothing to identify",
     "date": "2026-12-22",
-    "before": "7a1de04aa2fd0457"
+    "instead": {
+      "shape": "7a1de04aa2fd0457",
+      "bad": 4
+    }
   },
   "asie-porch-south": {
-    "shape": "bae986cb5c59ce6d",
+    "shape": "3940834a601b004b",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "6: no body or limb to read",
+    "bad": 2,
+    "worst": "15: the figure reads but is blurred",
     "date": "2026-12-22",
-    "before": "bae986cb5c59ce6d"
+    "instead": {
+      "shape": "bae986cb5c59ce6d",
+      "bad": 3.5
+    }
   },
   "asie-ridge-beast": {
     "shape": "5b77eb48567e2e00",
@@ -249,7 +267,8 @@
     "verdict": "pass",
     "bad": 2,
     "worst": "15: the heads of the two beasts are soft and run into the scrolls",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "animal": true
   },
   "colonial-lion": {
     "shape": "cb20e23ccb27bccf",

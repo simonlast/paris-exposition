@@ -380,7 +380,6 @@ function walls(f: Form) {
         g.slab(rect(c - 1.16, c + 1.16, 0.99, 5.67), -0.35, 0.29, [rect(c - 0.9, c + 0.9, 0.99, 4.5), rect(c - 0.9, c + 0.9, 4.785, 5.45)])
         g.quad([c - 0.92, 0.95, -0.12], [c + 0.92, 0.95, -0.12], [c + 0.92, 5.5, -0.12], [c - 0.92, 5.5, -0.12])
         g.box(c, 5.665, 0.012, 2.36, 0.035, 0.05, 0.006)
-        studs(g, c, 0.99)
       },
     })
     const door = 1.62 // from the front corner
@@ -450,24 +449,6 @@ function roofs(f: Form) {
 }
 
 // The entrance: four carved posts, a beam, glazed reliefs and a roof of its own.
-// The glazed panel beside each door: two rows of studs broken by six square bosses, measured
-// on four plates. The dragon in its field can't be read in them, so the field is plain.
-function studs(f: Form, c: number, foot: number) {
-  const [w, h, back] = [1.8, 3.512, -0.1]
-  f.use('tile', 0x3a514b)
-  f.slab(rect(c - w / 2, c + w / 2, foot, foot + h), back, 0.035)
-  const bosses = [[0, 3.366], [-0.777, 2.774], [0.777, 2.774], [-0.777, 0.789], [0.777, 0.789], [0, 0.158]]
-  for (const [x, y] of bosses) f.box(c + x, foot + y - 0.12, back + 0.045, 0.24, 0.24, 0.05, 0.012)
-  for (let i = 0; i < 12; i++)
-    for (let j = 0; j < 23; j++) {
-      if (i > 1 && i < 10 && j > 1 && j < 21) continue
-      const x = -0.831 + (i * 1.662) / 11,
-        y = 0.081 + (j * 3.35) / 22
-      if (bosses.some(([u, v]) => Math.abs(x - u) < 0.169 && Math.abs(y - v) < 0.154)) continue
-      f.at(c + x, foot + y, back + 0.035, 0, () => f.lathe(0, 0, [[-0.06, 0.001], [-0.045, 0.04], [0, 0.056], [0.045, 0.04], [0.06, 0.001]], 12))
-    }
-}
-
 function porch(f: Form) {
   f.at(F, 0, 0, 270, () => {
     const { floor } = heights
@@ -482,10 +463,6 @@ function porch(f: Form) {
     const reliefs = [0, 1, 2].map((i) => rect((posts[i] + posts[i + 1]) / 2 - 0.99, (posts[i] + posts[i + 1]) / 2 + 0.99, 5.02, 6))
     f.use('stone', ash)
     f.slab(line.slice(1), Z - 0.36, 0.36, reliefs, true)
-    // Glazed country scenes filled these. The plates are too coarse to read them, so the
-    // panels are plain (critique/statues, asie-porch-*).
-    f.use('tile', 0x5a594b)
-    for (const r of reliefs) f.slab(r, Z - 0.2, 0.08)
     for (const [i, u] of posts.entries()) {
       // Moulded foot, as broad as two hands on each side.
       f.use('stone', ash, 1.04)
