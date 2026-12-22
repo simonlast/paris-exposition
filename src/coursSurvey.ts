@@ -37,7 +37,7 @@ export const survey: (Match & { scope: string })[] = [
     shift: 0.2793,
     aspect: 500 / 674,
     preview: true,
-    scope: 'Gate, court wall and lantern · lamp post in front not modelled',
+    scope: 'Gate, court wall and lantern · red mast on the right, its top guessed',
   },
   {
     id: 'A45678S',
