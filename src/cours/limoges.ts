@@ -15,7 +15,7 @@ import { Form, type XYZ } from './form.ts'
 const { floor, hall, rear, pier, porch, stair, basin, lawn, island, bays, balls, peacock } = limoges
 const lime = 0xefe5cf
 const foot = 0xe9ddbf
-const timber = 0x7d4d3c
+const timber = 0x8c7060
 const iron = 0x2c2a28
 const kerb = 0xd8cfbd
 type P = [number, number]
@@ -68,8 +68,20 @@ function walls(f: Form) {
       ]),
     ])
     // The lower wall stands 4 cm forward of the band under the crest.
-    for (const s of sides) f.box(s * 3.44, 0, 0.02, 4.3, 5.6, 0.04, 0.006)
-    f.box(0, 3.48, 0.02, 2.58, 2.12, 0.04, 0.006)
+    f.slab(
+      mirror([
+        [-4.9, 0],
+        [-1.27, 0],
+        [-1.27, 3.47],
+        [1.27, 3.47],
+        [1.27, 0],
+        [5.2, 0],
+        [5.2, 5.6],
+        [-4.9, 5.6],
+      ]),
+      0,
+      0.04,
+    )
     f.use('zinc', 0x8f9294)
     for (const [a, b] of [
       [-4.6, -2.07],
@@ -98,11 +110,11 @@ function walls(f: Form) {
   for (const s of sides) {
     f.use('pane', 0x5f6a6e)
     const p = (u: number, y: number, v: number): XYZ => [s * (u - mid) + mid, y, s * v]
-    f.quad(p(a, h, w), p(b, h, w), p(b, h + 0.62, 0), p(a, h + 0.62, 0))
+    f.quad(p(a, h, w), p(b, h, w), p(b, h + 0.24, 0), p(a, h + 0.24, 0))
     f.use('metal', 0x545a5c)
     for (let i = 0; i <= 14; i++) {
       const u = a + ((b - a) * i) / 14
-      f.bar(p(u, h + 0.015, w), p(u, h + 0.635, 0), 0.035, 0.03)
+      f.bar(p(u, h + 0.015, w), p(u, h + 0.255, 0), 0.035, 0.03)
     }
   }
   f.use('zinc', 0x8b9093)
@@ -112,7 +124,7 @@ function walls(f: Form) {
         [
           [-w, h],
           [w, h],
-          [0, h + 0.62],
+          [0, h + 0.24],
         ],
         0,
         0.02,
@@ -184,7 +196,7 @@ function backRoom(f: Form) {
   }
   f.use('zinc', 0x8b9093)
   const top = ring.map(([u, v]): XYZ => [u, high + 0.03, v])
-  for (let i = 1; i < 5; i++) f.tri(top[0], top[i], top[i + 1])
+  for (let i = 1; i < 5; i++) f.tri(top[0], top[i + 1], top[i])
   // The lantern of the air photograph.
   f.at((x0 + hall.x0) / 2, 0, 0, 0, () => {
     f.use('zinc', 0x858a8d)
@@ -295,16 +307,23 @@ function doors(f: Form, wide: number, y0: number, y1: number, drawn = true) {
       ],
     ] as [P[], number][])
       f.tube(q.map(p), r, 5)
-    for (const [x, y, l, lean] of [
-      [0.12, 0.44, 0.16, 0.5],
-      [0.26, 0.42, 0.2, 0.4],
-      [0.42, 0.38, 0.22, 0.3],
-      [0.7, 0.26, 0.16, 0.6],
-      [0.86, 0.3, 0.16, 0.5],
-    ]) {
-      const [c, d] = [p([x, y]), p([x + l * lean, y - l])]
-      f.tri(c, [d[0] - 0.035, (c[1] + d[1]) / 2, 0.012], d)
-      f.tri(c, d, [d[0] + 0.03, (c[1] + d[1]) / 2 + 0.05, 0.012])
+    // Long leaves hang from the first stem, close together, each with a bent tip.
+    for (let k = 0; k < 9; k++) {
+      const t = 0.12 + 0.085 * k,
+        long = 0.13 + 0.09 * Math.sin(Math.PI * t)
+      const [x, y] = [0.62 * t, 0.72 - 0.5 * t]
+      const at = (e: number): XYZ => p([x + 0.2 * e + 0.1 * e * e, y - long * e])
+      for (let e = 0; e < 5; e++) {
+        const [a, b] = [at(e / 5), at((e + 1) / 5)]
+        const w = (q: number) => 0.022 * Math.sin(Math.PI * Math.min(1, 0.08 + 0.92 * q))
+        const [v, u] = [w(e / 5), w((e + 1) / 5)]
+        f.quad(
+          [b[0] - u, b[1], b[2]],
+          [b[0] + u, b[1], b[2]],
+          [a[0] + v, a[1], a[2]],
+          [a[0] - v, a[1], a[2]],
+        )
+      }
     }
     for (let k = 0; k < 6; k++) {
       const x = 0.08 + 0.15 * k
@@ -437,13 +456,12 @@ function porches(f: Form) {
       const outline: number[][] = [
         [hall.x1 - 0.02, 4.12],
         [0.06, 4.12],
-        [0.58, 4.2],
       ]
       for (let i = 0; i <= 12; i++) {
         const a = ((-100 + (i / 12) * 260) * Math.PI) / 180
         outline.push([tip - 0.125 + 0.125 * Math.cos(a), 4.335 + 0.125 * Math.sin(a)])
       }
-      outline.push([0.44, 4.31], [0, 4.28], [hall.x1 - 0.02, 4.28])
+      outline.push([0.45, 4.34], [0.1, 4.28], [hall.x1 - 0.02, 4.28])
       f.slab(outline, s * v - 0.036, 0.072, [], true)
     }
     // The wall behind: a pilaster at the corner, and two mouldings round the painting.
@@ -614,9 +632,11 @@ function fountainFaces() {
   }
   face([end + 0.004, half], [end + 0.004, -half], 0.376, 0)
   let from = 0
-  for (const [to, y] of steps) {
-    face([from, half + 0.004], [to, half + 0.004], y - 0.034, from + 1)
-    face([to, -half - 0.004], [from, -half - 0.004], y - 0.034, 5.3 - to)
+  for (const [i, [to, y]] of steps.entries()) {
+    // Each length of the side takes its own part of the picture of the front.
+    const start = [0.2, 1.2, 2.45][i]
+    face([from, half + 0.004], [to, half + 0.004], y - 0.034, start)
+    face([to, -half - 0.004], [from, -half - 0.004], y - 0.034, 1.4 - start / 2)
     from = to
   }
   const g = new T.BufferGeometry()
