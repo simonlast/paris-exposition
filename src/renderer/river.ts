@@ -2,6 +2,7 @@ import { skew, drift, railOffset, waterPlane } from '../bridgeSurvey'
 import { halfSpan, crown, rise } from '../bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
+import { viewTarget } from './viewTarget.ts'
 import { airGLSL, type airLight } from './air'
 import { slopeRange, waveMap } from './riverWaves'
 
@@ -179,7 +180,7 @@ void main(){
     r.y=abs(r.y);
     vec3 light;
     if(indirect) light=horizonLight(r);
-    else light=textureLod(mirror,landing(m,r,v,dist),blur).rgb;
+    else light=min(textureLod(mirror,landing(m,r,v,dist),blur).rgb,1.);
     water+=w*mix(body,light,f);
     total+=w;
   }
@@ -202,8 +203,7 @@ void main(){
 }`
 
 export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
-  const mirror = new T.WebGLRenderTarget(640, 384)
-  mirror.texture.colorSpace = T.SRGBColorSpace
+  const mirror = new T.WebGLRenderTarget(640, 384, viewTarget)
   mirror.texture.generateMipmaps = true
   mirror.texture.minFilter = T.LinearMipmapLinearFilter
   mirror.depthTexture = new T.DepthTexture(640, 384)

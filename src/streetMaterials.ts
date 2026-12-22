@@ -31,6 +31,7 @@ import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
+import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
 import {
@@ -510,12 +511,7 @@ export async function streetMaterials(
 }
 export type Finishes = Awaited<ReturnType<typeof streetMaterials>>
 // Mirrors sample only the resolved colour and clear every time they render.
-const glassSamples = {
-  samples: 4,
-  resolveDepthBuffer: false,
-  storeMultisampledColorBuffer: false,
-  storeMultisampledDepthBuffer: false,
-}
+const glassSamples = { ...viewTarget, resolveDepthBuffer: false }
 // One planar reflection serves the whole run of coplanar panes on each side.
 // The reflected camera sees the opposite row, never its own windows.
 export function shopGlass(
@@ -529,7 +525,6 @@ export function shopGlass(
     new T.Vector3(x, 0, outer?.left ?? -62),
     new T.Vector3(x, 6, outer?.right ?? 62),
   )
-  target.texture.colorSpace = T.SRGBColorSpace
   const camera = new T.PerspectiveCamera()
   const projection = new T.Matrix4()
   const material = new T.ShaderMaterial({
@@ -551,7 +546,7 @@ export function shopGlass(
    vec3 v=normalize(cameraPosition-pos);
 
    uv+=${mirrorRipple}*vec2(sin(pos.z*8.+pos.y),sin(pos.y*4.+pos.z));
-   vec3 r=texture2D(reflection,uv).rgb;
+   vec3 r=min(texture2D(reflection,uv).rgb,1.);
    // Two uncoated glass-air interfaces with internal reflections.
    float face=.042+.958*pow(1.-abs(v.x),5.);
    float sheet=2.*face/(1.+face);
@@ -816,7 +811,6 @@ function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels,
       ...glassSamples,
       generateMipmaps: true,
       minFilter: T.LinearMipMapLinearFilter,
-      colorSpace: T.SRGBColorSpace,
     })
   const full = capture(1),
     small = capture(8)
@@ -844,7 +838,7 @@ function crossGlass(smudge: T.Texture, { x, y, z, width, height, facing, pixels,
       float drawn=texture2D(surface,pt*.55,3.).r;
       vec2 ripple=vec2(sin(st.y*18.+st.x*13.),sin(st.x*12.+st.y*9.))*.00125;
       ripple+=.004*vec2(drawn-.23,sin(pt.y*12.+pt.x*7.)*.46);
-      vec3 reflected=texture2D(reflection,st+ripple,1.15+marks*2.).rgb;
+      vec3 reflected=min(texture2D(reflection,st+ripple,1.15+marks*2.).rgb,1.);
       gl_FragColor=vec4(vec3(.009,.012,.018)+reflected*vec3(.113,.124,.157)+.032*marks,.76);
       #include <colorspace_fragment>
     }`,
