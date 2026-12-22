@@ -8304,6 +8304,33 @@
      "The front wall is one white tone with ruler-sharp ribs, no joints and no chips; the doorway is flat black."
     ],
     "holds": "The two stepped fronts, their names, the shaft and the patterned corner are in the right places, and the main window now holds a real display."
+   },
+   {
+    "release": "27ba17b3",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Plaster walls are one tone with ruler-sharp edges and faint cloudy stains; no chips, tool marks or change from block to block",
+     "Carved animals are soft airbrushed swellings with a smoky halo and no crisp cut planes; the plants below are loose chips",
+     "Window mannequins have wax bodies, painted faces and boneless arms behind a grey-green veil; the plate has strong darks in coats and backdrop",
+     "The cloth in the window is coarse faceted lumps, worse than before",
+     "Tall tubbed trees are smooth cones of identical folded-card sprays with black gaps; the plate has feathery ragged conifers",
+     "The corner conifer is built in tiers with a visible break halfway up",
+     "The kerb by the bed is rough broken slabs where the plate has a smooth curved step",
+     "The big shrub hides much of the pink fence and its round trellis ornament; the shaft is smooth plastic with tube ropes",
+     "The cap over the outer pier stops short where the plate carries it on to the right"
+    ],
+    "holds": "The corner has its planted bed, conifer, bowl of pink flowers and patterned porch, with thin letters and globes of the right size."
    }
   ],
   "pictures": [

@@ -520,81 +520,6 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
 3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
 
-## A47967S
-
-**Pavillon du Gant · Avenue windows** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../../critique/pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47967S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47967S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 45 | 40 | 37 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The panels above the windows are flat brown cut-outs with broken, empty shapes. The photograph shows pale raised relief full of leaves and animals, the same colour as the wall.
-2. The two display windows are blank brown rectangles. The photograph shows glass with figures, drapery and gloves arranged inside.
-3. The garden at the right corner is missing: the photograph has a raised curved lawn edge with a large tub of pink flowers and thick shrubs, the scene has bare paving and steps. The boxed trees are sparse and spiky where the photograph has full ones, and the white balls on the stepped parapets are absent.
-
-**signs 1df20fed, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3.5 · light 2 · beauty 2.5
-
-1. The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
-2. The tall evergreens: dense, dark, feathery columns, full almost to the tub. The scene has bare poles with a few large flat blades and the wall showing through, and one branch passes straight through a clipped bush.
-3. The animal reliefs: separate flat-faced animals and jagged peaks with crisp edges on a plain wall. The scene has one swollen, creased patch, with spikes running out into the bare wall.
-4. The glove window: slim, light figures and a bright heap of goods. The scene has grey dummies with helmet hair, tube arms and loose forearms standing upright in the cloth, and no reflection in the glass.
-5. The tops of the two bays: one flat wall whose outline steps up, with a short cap on each step and the globes tucked behind. The scene stacks slabs like a cake, each cap running the full width, with the globes balanced on the ends.
-6. The panel above the windows: fine upright lines over nearly its whole width. The scene has separate clusters of three ribs with wide blank gaps.
-7. The plaster is one smooth cream sheet with no joint, stain or chip, and the pierced wall repeats one tile in a grid with black joints.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Carved animals and wall | fail | fail | Animals, peaks and plants melt into one swollen, creased patch. |
-| Window with the glove display | fail | fail | Clay dummies with helmet hair, and loose forearms standing in the cloth. |
-| Small window and clipped trees | fail | fail | The tall trees are see-through poles with large flat blades. |
-| Corner, porch and pierced wall | fail | fail | The whole planted bed is missing. |
-| Stepped roof edge | fail | fail | Stacked slabs instead of one wall with a stepped outline. |
-| Carved shaft and gallery behind | fail | fail | A few bushes of huge folded paper leaves where a deep green bank should be. |
-| From 5 m: carved animals | fail |  | The reliefs look pressed into soft wax and fade into the wall. |
-| From 2.5 m: glove window | fail |  | Two figures are limbless sacks with a head on top. |
-| From 3 m: small window and trees | fail |  | A tree branch passes straight through the clipped bush. |
-| From 4 m: corner and porch | fail |  | The doorway is a flat black rectangle, and the same tile repeats in every row. |
-
-**signs 6f27a36d, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 2.5 · materials 3 · planting 3 · light 1.5 · beauty 2
-
-1. The animal relief is a flat stencil cut to one depth. The plate has denser foliage, small peaks and modelled bodies.
-2. The window figures are clay: blank faces, tube arms, severed forearms standing in the display.
-3. Plaster is one smooth cream tone with ruler-sharp edges; the pierced tiles are soft, repeated and polygonal close up.
-4. The firs are large flat blades on bare trunks. The plate has fine dense foliage down to the tub, and tight dark egg-shaped clipped trees.
-5. The bed before the porch is missing: a big pink flowering bush, low planting and a curved kerb. Our tree stands in a tub on open paving.
-6. The fence is bleached pink where the plate is redder.
-
-**signs 20c00f79, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 1.5 · beauty 2
-
-1. The window figures are still clay: blank eye sockets, tube necks, a collar like stacked tyres, sausage sleeves, an armless brown shape at the right, and a pale cone nobody can read.
-2. The front pair is darker than the pale pair of the plate and sinks into the background.
-3. The cloth on the window floor and the curtain in the small window look like melted wax.
-4. The rest of the photo is as it was: stencil relief, smooth plaster, folded-paper conifers, no flower bed before the porch.
-
-**signs bc19a233, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. Split: the new version won on beauty and the one before on accuracy, so by the rule the old one stays. The new glove window won clearly on both: the figures have eyes and mouths, the fur reads as fur and the gloves are legible. Keep the new window.
-2. The balls on the parapet are too large and as smooth as billiard balls; the older ones had the size of the plate.
-3. The carved animals are thin incised outlines; the plate has broad dark planes for necks and bodies, and the older ones had more of them.
-4. The figures in the window are still wax: tube arms, no cut folds, and a floor cloth like whipped cream.
-5. The pierced wall reads as printed: faceted hollows, smudged bosses, one repeated block.
-6. The conifers are folded-paper blades on bare trunks; the plate has dense dark cones, and tight smooth clipped shrubs.
-7. At the porch a tub stands on bare paving where the plate has a planted bed against the wall and a mass of pink flowers in front. The lamp post beside the shaft is missing.
-8. The front wall is one white tone with ruler-sharp ribs, no joints and no chips; the doorway is flat black.
-
-**Next:** The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
-
 ## A47099
 
 **Galerie des boutiques** · matters 3 of 5
@@ -714,6 +639,95 @@ layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 1. The scalloped backdrop and flower stand are a heavy flat brick red. The photograph shows a pale pink-cream fan with fine ribs and a pale stand with white pots; the posts are also too dark and too evenly red.
 2. The two statues are smooth simplified dolls. The photograph shows draped figures with folds, a clear pose and a natural outline; the scene has egg-like heads and tube-shaped bodies.
 3. The background is wrong. The photograph has dark trees behind the posts, and the round tea pavilion stands large and clear before the tower; the scene has bare blocky buildings, few trees, extra beige roofs at the left and a smaller, lower pavilion.
+
+## A47967S
+
+**Pavillon du Gant · Avenue windows** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../../critique/pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47967S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47967S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 | 40 | 37 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The panels above the windows are flat brown cut-outs with broken, empty shapes. The photograph shows pale raised relief full of leaves and animals, the same colour as the wall.
+2. The two display windows are blank brown rectangles. The photograph shows glass with figures, drapery and gloves arranged inside.
+3. The garden at the right corner is missing: the photograph has a raised curved lawn edge with a large tub of pink flowers and thick shrubs, the scene has bare paving and steps. The boxed trees are sparse and spiky where the photograph has full ones, and the white balls on the stepped parapets are absent.
+
+**signs 1df20fed, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
+2. The tall evergreens: dense, dark, feathery columns, full almost to the tub. The scene has bare poles with a few large flat blades and the wall showing through, and one branch passes straight through a clipped bush.
+3. The animal reliefs: separate flat-faced animals and jagged peaks with crisp edges on a plain wall. The scene has one swollen, creased patch, with spikes running out into the bare wall.
+4. The glove window: slim, light figures and a bright heap of goods. The scene has grey dummies with helmet hair, tube arms and loose forearms standing upright in the cloth, and no reflection in the glass.
+5. The tops of the two bays: one flat wall whose outline steps up, with a short cap on each step and the globes tucked behind. The scene stacks slabs like a cake, each cap running the full width, with the globes balanced on the ends.
+6. The panel above the windows: fine upright lines over nearly its whole width. The scene has separate clusters of three ribs with wide blank gaps.
+7. The plaster is one smooth cream sheet with no joint, stain or chip, and the pierced wall repeats one tile in a grid with black joints.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Carved animals and wall | fail | fail | Animals, peaks and plants melt into one swollen, creased patch. |
+| Window with the glove display | fail | fail | Clay dummies with helmet hair, and loose forearms standing in the cloth. |
+| Small window and clipped trees | fail | fail | The tall trees are see-through poles with large flat blades. |
+| Corner, porch and pierced wall | fail | fail | The whole planted bed is missing. |
+| Stepped roof edge | fail | fail | Stacked slabs instead of one wall with a stepped outline. |
+| Carved shaft and gallery behind | fail | fail | A few bushes of huge folded paper leaves where a deep green bank should be. |
+| From 5 m: carved animals | fail |  | The reliefs look pressed into soft wax and fade into the wall. |
+| From 2.5 m: glove window | fail |  | Two figures are limbless sacks with a head on top. |
+| From 3 m: small window and trees | fail |  | A tree branch passes straight through the clipped bush. |
+| From 4 m: corner and porch | fail |  | The doorway is a flat black rectangle, and the same tile repeats in every row. |
+
+**signs 6f27a36d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 3 · light 1.5 · beauty 2
+
+1. The animal relief is a flat stencil cut to one depth. The plate has denser foliage, small peaks and modelled bodies.
+2. The window figures are clay: blank faces, tube arms, severed forearms standing in the display.
+3. Plaster is one smooth cream tone with ruler-sharp edges; the pierced tiles are soft, repeated and polygonal close up.
+4. The firs are large flat blades on bare trunks. The plate has fine dense foliage down to the tub, and tight dark egg-shaped clipped trees.
+5. The bed before the porch is missing: a big pink flowering bush, low planting and a curved kerb. Our tree stands in a tub on open paving.
+6. The fence is bleached pink where the plate is redder.
+
+**signs 20c00f79, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 1.5 · beauty 2
+
+1. The window figures are still clay: blank eye sockets, tube necks, a collar like stacked tyres, sausage sleeves, an armless brown shape at the right, and a pale cone nobody can read.
+2. The front pair is darker than the pale pair of the plate and sinks into the background.
+3. The cloth on the window floor and the curtain in the small window look like melted wax.
+4. The rest of the photo is as it was: stencil relief, smooth plaster, folded-paper conifers, no flower bed before the porch.
+
+**signs bc19a233, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Split: the new version won on beauty and the one before on accuracy, so by the rule the old one stays. The new glove window won clearly on both: the figures have eyes and mouths, the fur reads as fur and the gloves are legible. Keep the new window.
+2. The balls on the parapet are too large and as smooth as billiard balls; the older ones had the size of the plate.
+3. The carved animals are thin incised outlines; the plate has broad dark planes for necks and bodies, and the older ones had more of them.
+4. The figures in the window are still wax: tube arms, no cut folds, and a floor cloth like whipped cream.
+5. The pierced wall reads as printed: faceted hollows, smudged bosses, one repeated block.
+6. The conifers are folded-paper blades on bare trunks; the plate has dense dark cones, and tight smooth clipped shrubs.
+7. At the porch a tub stands on bare paving where the plate has a planted bed against the wall and a mass of pink flowers in front. The lamp post beside the shaft is missing.
+8. The front wall is one white tone with ruler-sharp ribs, no joints and no chips; the doorway is flat black.
+
+**27ba17b3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. Plaster walls are one tone with ruler-sharp edges and faint cloudy stains; no chips, tool marks or change from block to block
+2. Carved animals are soft airbrushed swellings with a smoky halo and no crisp cut planes; the plants below are loose chips
+3. Window mannequins have wax bodies, painted faces and boneless arms behind a grey-green veil; the plate has strong darks in coats and backdrop
+4. The cloth in the window is coarse faceted lumps, worse than before
+5. Tall tubbed trees are smooth cones of identical folded-card sprays with black gaps; the plate has feathery ragged conifers
+6. The corner conifer is built in tiers with a visible break halfway up
+7. The kerb by the bed is rough broken slabs where the plate has a smooth curved step
+8. The big shrub hides much of the pink fence and its round trellis ornament; the shaft is smooth plastic with tube ropes
+9. The cap over the outer pier stops short where the plate carries it on to the right
+
+**Next:** The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
 
 ## A47102S
 
