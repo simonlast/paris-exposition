@@ -4,6 +4,7 @@ import { door, lastDoor } from './honour/door.ts'
 import { casts as colonialCasts, colonial, fromColonial } from './albert/colonialPlan.ts'
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
+import { tousCasts } from './albert/tousCasts.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
@@ -105,6 +106,16 @@ export const stuffs = {
     roughness: 0.92,
     metalness: 0,
     weather: 0.3,
+    painted: true,
+  },
+  // Glazed tiles of the Maison de Tous, with the figures in ochre render.
+  tousTile: {
+    colour: 0x6f6d80,
+    bloom: 0x9c9a9c,
+    hollow: 0x20263c,
+    roughness: 0.42,
+    metalness: 0,
+    weather: 0.1,
     painted: true,
   },
   // White stone, little weathered, of the nude on the lawn (A45499S).
@@ -220,14 +231,15 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 export const sites: Site[] = [
+  ...tousCasts,
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
   {
     name: 'Village church · West side of the porch',
     cast: 'eglise-west',
     stuff: 'faience',
-    x: -355.045,
+    x: -355.161,
     y: 0.1,
-    z: -50.541,
+    z: -51.735,
     facing: 55.24,
     reach: 40,
   },
@@ -235,9 +247,9 @@ export const sites: Site[] = [
     name: 'Village church · East side of the porch',
     cast: 'eglise-east',
     stuff: 'faience',
-    x: -351.363,
+    x: -351.479,
     y: 0.1,
-    z: -50.898,
+    z: -52.092,
     facing: -44.16,
     reach: 40,
   },
@@ -245,9 +257,9 @@ export const sites: Site[] = [
     name: 'Village church · Cross of the tower',
     cast: 'eglise-cross',
     stuff: 'carvedLime',
-    x: -353.2,
+    x: -353.316,
     y: 11.16,
-    z: -50.68,
+    z: -51.874,
     facing: 5.54,
     reach: 70,
   },

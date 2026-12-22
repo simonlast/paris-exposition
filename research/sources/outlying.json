@@ -1,4 +1,10 @@
 {
+ "A45438": {
+  "supports": [
+   "120e"
+  ],
+  "shows": "The same house in June before its glazed figures were hung, with two roofs over the porch, tubs and folding chairs."
+ },
  "A45611S": {
   "supports": [
    "128"
@@ -82,6 +88,12 @@
    "sculpture/honour-trades-shade.webp"
   ]
  },
+ "A47106S": {
+  "supports": [
+   "120e"
+  ],
+  "shows": "The river side of the Maison de Tous: folding doors with one red leaf open, a glazed show window with dolls, three tall windows, stepped slits with trailing plants, and the bulbs under the eaves."
+ },
  "A47107": {
   "supports": [
    "120a"
@@ -161,11 +173,59 @@
    "sculpture/eglise-cross.bin"
   ]
  },
+ "A47987S": {
+  "supports": [
+   "120e"
+  ],
+  "shows": "The river end of the Maison de Tous: porch with its glazed panel of three women, stepped slits, name in glazed letters, folded tea room front, tubs and steps.",
+  "files": [
+   "sculpture/tous-letters-colour.webp",
+   "sculpture/tous-letters-normal.webp",
+   "sculpture/tous-letters-shade.webp",
+   "sculpture/tous-letters.bin",
+   "sculpture/tous-three-colour.webp",
+   "sculpture/tous-three-normal.webp",
+   "sculpture/tous-three-shade.webp",
+   "sculpture/tous-three.bin"
+  ]
+ },
  "A47993": {
   "supports": [
    "128"
   ],
   "shows": "The stone gables to the road, curtains and a row of chairs in September."
+ },
+ "A47995": {
+  "supports": [
+   "120e"
+  ],
+  "shows": "The street side of the Maison de Tous close to: glazed panel of two porters, moulded flowers over the folded windows, tiled column, name and electric bulbs under the eaves.",
+  "files": [
+   "sculpture/tous-frieze-colour.webp",
+   "sculpture/tous-frieze-long-colour.webp",
+   "sculpture/tous-frieze-long-normal.webp",
+   "sculpture/tous-frieze-long-shade.webp",
+   "sculpture/tous-frieze-long.bin",
+   "sculpture/tous-frieze-normal.webp",
+   "sculpture/tous-frieze-shade.webp",
+   "sculpture/tous-frieze.bin",
+   "sculpture/tous-letters-colour.webp",
+   "sculpture/tous-letters-normal.webp",
+   "sculpture/tous-letters-shade.webp",
+   "sculpture/tous-letters.bin",
+   "sculpture/tous-pair-colour.webp",
+   "sculpture/tous-pair-normal.webp",
+   "sculpture/tous-pair-shade.webp",
+   "sculpture/tous-pair.bin",
+   "sculpture/tous-ring-colour.webp",
+   "sculpture/tous-ring-low-colour.webp",
+   "sculpture/tous-ring-low-normal.webp",
+   "sculpture/tous-ring-low-shade.webp",
+   "sculpture/tous-ring-low.bin",
+   "sculpture/tous-ring-normal.webp",
+   "sculpture/tous-ring-shade.webp",
+   "sculpture/tous-ring.bin"
+  ]
  },
  "A47996S": {
   "supports": [
