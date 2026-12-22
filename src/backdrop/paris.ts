@@ -314,15 +314,33 @@ function faces(plots: Plot[]) {
         raised.push(front)
         sides[i] = front
       })
-      // Where a house stands a little forward of the next, its front turns the corner.
+      // Where a house stands a little forward of the next, its stone turns the corner.
       side.forEach((kind, i) => {
+        if (sides[i] || kind < 2) return
         const [a, b] = ends(i)
-        const beside = sides[(i + 1) % n] ?? sides[(i + n - 1) % n]
-        if (sides[i] || kind < 2 || !beside || Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.6) return
-        const { eaves, tone, plaster, rustic, bands, cornice } = beside
-        const front = { from: a, to: b, eaves, tone, plaster, rustic, bands, cornice, bays: [], rows: [] }
-        raised.push(front)
-        sides[i] = front
+        const long = Math.hypot(a[0] - b[0], a[1] - b[1])
+        for (const [front, start] of [
+          [sides[(i + 1) % n], true],
+          [sides[(i + n - 1) % n], false],
+        ] as const) {
+          if (!front) continue
+          const deep = Math.min(1.2, long)
+          const [tx, tz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+          // Just clear of the bare wall behind it.
+          const spot = (u: number) => [a[0] + tx * u - tz * 0.02, a[1] + tz * u + tx * 0.02] as const
+          const { eaves, tone, plaster, rustic } = front
+          raised.push({
+            from: spot(start ? 0 : long - deep),
+            to: spot(start ? deep : long),
+            eaves,
+            tone,
+            plaster,
+            rustic,
+            cornice: { high: 0.02, out: 0.01 },
+            bays: [],
+            rows: [],
+          })
+        }
       })
       // Mouldings run on round every corner where two of these fronts meet.
       sides.forEach((front, i) => {
