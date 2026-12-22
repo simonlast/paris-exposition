@@ -16,21 +16,21 @@ function walk(points) {
 // Points in the model of the Polish front, whose axis runs west to the basin.
 const site = (x, z) => {
   const a = (-5.71 * Math.PI) / 180,
-    u = -(z + 19.27) * size.poland,
+    u = -(z + 15.02) * size.poland,
     v = x * size.poland
-  return [199.91 + u * Math.cos(a) - v * Math.sin(a), -113.49 + v * Math.cos(a) + u * Math.sin(a)]
+  return [195.91 + u * Math.cos(a) - v * Math.sin(a), -113.09 + v * Math.cos(a) + u * Math.sin(a)]
 }
 test('Poland · the open gate leads round the marble into the court', () => {
-  walk([site(-0.26, -46), site(-0.26, -36), site(-1.6, -33), site(-1.6, -29.5)])
-  assert.ok(!walkable(...site(0.61, -30.46)))
-  assert.ok(!walkable(...site(2.5, -38.2)))
-  assert.ok(groundHeight(...site(-0.26, -38.2)) > 0.5)
+  walk([site(-0.26, -37.5), site(-0.26, -27.5), site(-1.6, -25.5), site(-1.6, -22.2)])
+  assert.ok(!walkable(...site(0.61, -23.14)))
+  assert.ok(!walkable(...site(2.5, -29.7)))
+  assert.ok(groundHeight(...site(-0.26, -29.7)) > 0.5)
 })
 test('Poland · the painted hall is open from the front door to the court', () => {
-  walk([site(0, 3), site(0, -4), site(0, -16.7), site(1.6, -13.8), site(0, -16.7), site(0, -29)])
-  assert.ok(Math.abs(groundHeight(...site(0, -16.7)) - 0.34 * size.poland) < 0.01)
-  assert.ok(!walkable(...site(4.2, -16.7)))
-  assert.ok(!walkable(...site(3, -5)))
+  walk([site(0, 3), site(0, -4), site(0, -11), site(1.6, -8.1), site(0, -11), site(0, -21.7)])
+  assert.ok(Math.abs(groundHeight(...site(0, -11)) - 0.34 * size.poland) < 0.01)
+  assert.ok(!walkable(...site(4.2, -11)))
+  assert.ok(!walkable(...site(3, -4)))
 })
 test('Sweden · the steps rise to the portico and the basin stays closed', () => {
   walk([site(-3.6, 20), site(-3.6, 25.8), site(-0.2, 25.9), site(-0.2, 28)])
