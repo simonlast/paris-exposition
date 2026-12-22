@@ -557,7 +557,7 @@ export function eastBay(
   if (sign < 0 && outer && index < 2) {
     // N1/2 have their own glazed aperture, deep door and head rail in
     // eastShops.ts. Keep the N1 arch and its single central leaf free.
-    const base = index === 0 ? 0.21 : 0.48
+    const base = 0.21
     const stand = (x: number, w: number, h: number, c: number) => {
       put(cube, m.stone, wood, x, base + h / 2, -0.185, w, h, 0.803)
       put(cube, m.bronze, brass, x, base + h + 0.024, -0.185, w + 0.022, 0.048, 0.835)
@@ -573,42 +573,11 @@ export function eastBay(
         put(cube, m.stone, i ? ivory : wood, u, top + 0.57, -0.379, w * 0.166, 0.54, 0.009)
       }
     }
+    // Paul Kiss brings his own display in kiss.ts.
     if (index === 0) {
       // Folios and broad display covers flank the fitted arched entrance.
       stand(0.038, 0.592, 0.499, 0x394d42)
       stand(1.929, 0.664, 0.653, 0x8f493b)
-    } else {
-      // P. Kiss, ironwork. Two larger central medallion fields and narrow
-      // flanking lozenges are characteristic of Rapport III, plate LIII.
-      for (let i = 0; i < 4; i++) {
-        const x = -2.022 + i,
-          tone = 0x42372f
-        put(cube, m.stone, 0xcebb9e, x, 1.457, -0.26, 0.933, 1.954, 0.05)
-        for (const a of pair) {
-          put(cube, m.bronze, tone, x + a * 0.414, 1.408, 0.035, 0.043, 1.856, 0.056)
-          put(cube, m.bronze, tone, x, 1.409 + a * 0.846, 0.038, 0.86, 0.043, 0.058)
-        }
-        for (const j of [-1, 0, 1]) {
-          const y = 1.411 + j * 0.526
-          for (const a of pair)
-            for (const b of pair)
-              put(
-                cube,
-                m.bronze,
-                tone,
-                x + a * 0.157,
-                y + b * 0.13,
-                0.039,
-                0.432,
-                0.033,
-                0.041,
-                0,
-                -a * b * 0.691,
-              )
-          put(cube, m.bronze, tone, x, y, 0.033, 0.037, 0.516, 0.045)
-          for (const a of pair) put(cube, m.bronze, brass, x + a * 0.365, y, 0.033, 0.142, 0.037, 0.038)
-        }
-      }
     }
     return
   }
