@@ -35,7 +35,7 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3.5 · light 1.5 · be
 | 05 small trees and climbers | fail | fail | bent spokes |
 | 06 shutter and wall | fail | fail | corrugated glass |
 
-**Next:** The fountain has no statue: the photograph has a life-size crouching nude with one foot over the front, and a horned mask with scrolls in the panel; ours is a bare box with an empty recess
+**Next:** A life-size crouching nude and a horned mask that spouts water are missing.
 
 ## A47224S
 
@@ -67,7 +67,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 | 06 steps | fail | fail | Smooth blue-grey slabs without joints |
 | 07 path and fence | fail | fail | Timber steps and the red-wheeled cart missing |
 
-**Next:** The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.
+**Next:** The dolls are copies with ball heads. The photograph has a crowded, uneven group.
 
 ## A47196S
 
@@ -99,7 +99,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 round kiosk | fail | fail | Crumpled roof rim with gaps |
 | 07 path and grass | fail | fail | Smooth grey ground |
 
-**Next:** The pavilion on the left is a low smooth cone with a rim like a sausage. The photograph shows swollen, sculpted thatch with an arched dormer and rounded humps, an arched window, the oval sign Le Jouet de Paris, and a second thatched pavilion behind.
+**Next:** The pavilion at the left is a low, smooth cone. The photograph shows swollen, sculpted thatch.
 
 ## A48046S
 
@@ -131,7 +131,7 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 06 lamp and trees | fail | fail | Plain black pole for the fluted lamp |
 | 07 street | fail | fail | Black slab across the paving |
 
-**Next:** The corner plumes of the lanterns are giant faceted strips, and loose dark sticks pierce them. The photograph shows slim plumes of similar height with tight round curls, over a thin beam with a close fringe.
+**Next:** The bills on the fence are scraps. The photograph shows the blue words of the wine merchant Nicolas over fine print.
 
 ## A47245S
 
@@ -163,7 +163,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 | 06 white fence | fail | fail | Pickets far too wide |
 | 07 grass | fail | fail | Pale squiggles on a flat sheet |
 
-**Next:** Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.
+**Next:** Both feet of the arch carry a bright blue band. In the photograph the left foot has none.
 
 ## A47188S
 
@@ -195,7 +195,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | 06 rail and low wall | fail | fail | Separate hoops with gaps |
 | 07 path and far end | fail | fail | Drooping roof on the round pavilion |
 
-**Next:** The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
+**Next:** The windows all repeat the same toys. The photograph has another display in each.
 
 ## A47198S
 
@@ -227,7 +227,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | 06 shop goods | fail | fail | The same toys in every stall |
 | 07 grass and paving | fail | fail | Thick black hoops for the wire edging |
 
-**Next:** The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.
+**Next:** The rolled eave is smooth brown clay and too large.
 
 ## A47247
 
@@ -259,7 +259,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 thatched roof and kiosk | fail | fail | Smooth pink clay instead of thatch |
 | 07 lamp foot bin and gravel | fail | fail | Straight drum with bent spikes for a bin |
 
-**Next:** A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
+**Next:** A massive striped column covers the right side, where the photograph has an open view under the eave.
 
 ## A47114
 
@@ -291,7 +291,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 | 06 metro lamp and sign | fail | fail | Sign buried in leaves |
 | 07 trees and street | fail | fail | Blank pale patch for the pavement |
 
-**Next:** Foliage on the left covers half of the wine tower and buries the red METRO sign with its globe lamp. The photograph shows both turrets and the sign clear.
+**Next:** Leaves cover half of the wine tower and bury the red Métro sign.
 
 ## A47186S
 
@@ -323,7 +323,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 lane of gravel | fail | fail | Smeared sheet without stones |
 | 07 steps | fail | fail | Smooth pale kerbs |
 
-**Next:** The roof over the shop is a low, almost straight slope with a sagging clay rim. The photograph shows a tall, lumpy dome that swells above a straighter, rough, stained rim.
+**Next:** The roof over the shop is a low, straight slope. The photograph shows a tall, lumpy dome.
 
 ## A45673S
 
@@ -355,7 +355,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · be
 | 06 beam overhead | fail | fail | Evenly spaced tufts look pasted on |
 | 07 left wall and fountain | fail | fail | Three stacked discs instead of a mosaic dome |
 
-**Next:** The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.
+**Next:** The water is a matt sheet near the rim. In the photograph it lies low and mirrors the white wall.
 
 ## A47249S
 
@@ -387,7 +387,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3.5 · planting 3 · light 2.5 · 
 | 06 brown base | fail | fail | Flat red paint |
 | 07 edge fence and trees | fail | fail | The trunk before the fence is missing |
 
-**Next:** The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.
+**Next:** The wall is smooth cream. The photograph shows coarse, pebbled render.
 
 ## A45553
 
@@ -420,7 +420,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 | 05 loggia arches | fail | fail | faceted arches |
 | 06 bed at the foot | fail | fail | same rosettes |
 
-**Next:** The relief is made of balls and sausages with a double-ball head, a mitten hand and no face; the photograph's is a shallow, continuous figure whose drapery runs to the feet
+**Next:** The relief is made of round lumps. The photograph shows a shallow, carved figure.
 
 ## A47916S
 
@@ -453,7 +453,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 05 near trunk and boughs | fail | fail | thin column |
 | 06 ground chairs and shrubs | fail | fail | folded chairs |
 
-**Next:** The trees are thin straight poles with boughs from one point; the photograph's are massive trunks that fork low into heavy limbs, one across the right edge of the door
+**Next:** Hanging leaves still cover the right half of the painted group and the arcade.
 
 ## CNAM-II-73
 
@@ -487,7 +487,7 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 | 05 leaves overhead | fail | fail | vertical strings |
 | 06 ground and tub | fail | fail | dark ground |
 
-**Next:** White pixels leak along the edges: down the left side of the door, across the bands, along the corner and in the ground
+**Next:** The walls are flush, straight stripes. The photograph has ridged courses, each with its own line of shadow.
 
 ## CNAM-II-79
 
@@ -520,7 +520,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 | 05 side with the roof edge | fail | fail | mannequin relief |
 | 06 trees and mast at the left | fail | fail | see-through crown |
 
-**Next:** The climber at the corner is sparse angular chips on bare parallel canes; the photograph has a dense dark mass, thick at the foot and over the low wall
+**Next:** The climber at the corner is sparse, on bare canes.
 
 ## A45675S
 
@@ -552,7 +552,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | 06 cypresses and trees | fail | fail | Wide symmetrical cut-outs |
 | 07 paving | fail | fail | Even beige mosaic without wear |
 
-**Next:** The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.
+**Next:** The paving lacks its courses of setts with worn joints.
 
 ## A73233X
 
@@ -584,7 +584,7 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 | 06 tower walls | fail | fail | Raised frame for a shallow recess |
 | 07 street fence poster | fail | fail | Pale strip splits the road |
 
-**Next:** The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.
+**Next:** The plumes of both lanterns are flat strips like bent card.
 
 ## pc-esplanade-gate
 
@@ -594,3 +594,5 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/pc-esplanade-gate.webp" width="300" alt="Photograph pc-esplanade-gate"> | <img src="../../critique/pictures/pc-esplanade-gate/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score | 49 |
+
+**Next:** The tall lamp and the seated stone group on the left are not made as the photograph shows them.

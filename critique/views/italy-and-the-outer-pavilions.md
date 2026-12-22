@@ -54,7 +54,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 5. Concrete is smooth and even with ruler-sharp edges
 6. Vertical TOURISME, potted trees and bollard are not in the plate
 
-**Next:** The board with eight lines of capitals beside the tower foot is missing: RENSEIGNEMENTS DE TOURISME, CHANGE, BILLETS DE CH. DE FER, NAVIGATION, BANQUE.
+**Next:** A lamp post cuts across the porch. The photograph has a thin, dark pole farther left.
 
 ## 696
 
@@ -126,7 +126,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 6. The road is even grey and rather blank, and the hedges are sharp boxes
 7. A parasol with a notice, a bench and a dark screen in the first gate are not in the photograph
 
-**Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+**Next:** The figures of the frieze are soft, in panels that are too narrow.
 
 ## CNAM-III-5
 
@@ -205,7 +205,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 3 · light 1.5 · beau
 6. The long dark hedge along the avenue is broken into small shrubs.
 7. The lamp has plaster for glass and a crown cut from card.
 
-**Next:** Find out which gate, and which side, the photograph shows.
+**Next:** The relief has bodies without faces, hands or folds.
 
 ## CNAM-II-10
 
@@ -270,7 +270,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 5. The ticket booth is a blank grey box with weak contact with the ground, and the slatted dark gate and small stand beside it are missing.
 6. The plaster is one even tone without joints, stains or chips.
 
-**Next:** Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
+**Next:** The figures of the reliefs lack eyes, fingers and cut folds.
 
 ## A46137S
 
@@ -410,7 +410,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 1.5 · 
 6. Pylons are clean and razor-edged, without stains or chips, and the brick of the hall is too pale and stripy
 7. A flag hangs on the mast in the photograph, ours has strings of bunting; the notice board has dashes instead of writing
 
-**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+**Next:** The feathery tree is a dense dome. In the photograph its crown is open, and one can see the gate through it.
 
 ## A47919S
 
@@ -466,7 +466,7 @@ layout 2.5 · shape 2 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. The medallion is melted relief with no readable figures, and the winged figures on the pediment are waxy with gold squiggles.
 6. The sky has a hard vertical break.
 
-**Next:** Both life-size draped figures beside the inscription are missing, so the centre of the front is two dark brick holes over blank pedestals.
+**Next:** The medallion has no readable figures.
 
 ## A45536
 
@@ -508,7 +508,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | Clipped trees, blue tubs and chairs | fail | fail | A bleached white ground. |
 | Restaurant tower and side windows | fail | fail | A brown bell for a seamed metal spire. |
 
-**Next:** The plaster walls fill most of the picture and are smooth cream with soft gradients. The plate has rough, stained, uneven render with streaks, marks and a dirty foot.
+**Next:** The niche is empty. The photograph has a tall golden nude with raised arms under a blue draped canopy.
 
 ## A45525
 
@@ -548,7 +548,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 | Trees and spire behind | fail | fail | Thin separate trees where a dark mass stands |
 | Paving | fail | fail | A stone block in the corner, one even tone |
 
-**Next:** The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.
+**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours splits into brown strips.
 
 ## A45534
 
@@ -590,7 +590,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | Flags and ship | fail | fail | A banner that twists into a rope. |
 | Lamp, trees and ground | fail | fail | The stone lion and obelisk are missing. |
 
-**Next:** The walls are smooth pale yellow sheets with regular faint streaks. The plate has warm grainy plaster with patches, dirt under the ledges and softened edges. It is the largest surface in the picture.
+**Next:** The walls are smooth yellow sheets. The photograph has warm, grainy plaster with patches.
 
 ## A47996S
 
@@ -620,7 +620,7 @@ layout 3.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 | 02 brick front windows and names | fail | fail | grey plaster |
 | 03 door steps and chairs | fail | fail | hidden door |
 
-**Next:** The left foreground is a blank beige box with a giant grid window; the photograph has an ochre house with a dark blue bay window, deep eaves, a balcony and plants
+**Next:** The curved front is smooth, grey plaster. The photograph has pale brick across nearly all of it.
 
 ## A45523S
 
@@ -695,7 +695,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 5. The winged figures over the portal are soap with ribbons like yellow tubes
 6. The door's marble surround is a printed blotch under thin wire loops, and the tram rails are blurred pale stripes
 
-**Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
+**Next:** The statue at the left is the wrong figure. The photograph has a draped one.
 
 ## CNAM-II-80
 
@@ -711,6 +711,8 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
 2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
+
+**Next:** A striped flagpole of ours cuts across the side wall.
 
 ## A48013
 
@@ -740,7 +742,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty
 | 03 roof and gable | fail | fail | fish scales |
 | 04 window with flower box | fail | fail | trunk across the window |
 
-**Next:** Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above
+**Next:** Two full trunks stand across the front. The photograph has an open view, framed only by boughs.
 
 ## A45626S
 
@@ -769,7 +771,7 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty
 | Sign tower | fail | fail | broken parasol |
 | Building behind the trees | fail | fail | plain wall |
 
-**Next:** The ornate white building with its oval cartouche, arched window and low canopied entrance that closes the path is missing; a plain beige wall stands behind leaves
+**Next:** The ornate white building that closes the path, with its oval cartouche, is missing.
 
 ## CNAM-II-65
 
@@ -797,7 +799,7 @@ layout 3 · shape 2 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 | Terrace tree | fail | fail | leaves wrapped round a bare trunk |
 | Statue place | fail | fail | statue missing |
 
-**Next:** The carved figure on its block in the middle of the lawn is missing: only a bare low slab
+**Next:** The carved figure is missing.
 
 ## CNAM-II-51
 
@@ -826,7 +828,7 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 | Path, lawn and bushes | fail | fail | shrub missing, folded polygon beds |
 | Window box and flowers | fail | fail | leaves like confetti |
 
-**Next:** The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
+**Next:** The huge shrub of the left foreground is missing, and a hanging tree hides part of the front instead.
 
 ## A46338S
 
@@ -858,7 +860,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 04 avenue between the gates | fail | fail | toy houses |
 | 05 road paving | fail | fail | flat dashes |
 
-**Next:** Both friezes are one dark grey, rounded and waxy with blank faces; the photograph has pale figures with lit edges and deep cuts
+**Next:** The friezes are one dark grey with blank faces. The photograph has pale figures with lit edges.
 
 ## A45405
 
@@ -892,7 +894,7 @@ layout 2 · shape 2.5 · art 2.5 · materials 3.5 · planting 2 · light 2.5 · 
 | 06 benches, beds and vases | fail | fail | second bench missing, grey paving |
 | 07 bare render | fail | fail | blurred tint without relief |
 
-**Next:** The walls are smooth, cloudy orange in front and coarse like bark on the shaded sides, with a hard change at the corner; the photograph has one gritty, stained plaster on every side
+**Next:** The porch is a flat brown blank with stepped shadows.
 
 ## A45444S
 
@@ -925,7 +927,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 05 entrance | fail | fail | plain slab ajar |
 | 06 West Africa carving | fail | fail | melted relief |
 
-**Next:** A huge tree fills the left third and hides the tower's left side, the parapet and the front; the photograph has only a slim edge of leaves there
+**Next:** A huge tree fills the left third. The photograph has only a slim edge of leaves there.
 
 ## A45446S
 
@@ -957,7 +959,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | 04 left elephant | fail | fail | glaze like wood |
 | 05 right elephant and bench | fail | fail | zebra streaks |
 
-**Next:** All the relief carving is melted: the three panels over the porch, the ridge dragons, the frieze and the green dragon panel are lumps with black hollows where the photograph has readable figures
+**Next:** The panels and the frieze look melted.
 
 ## A45611S
 
@@ -987,7 +989,7 @@ layout 3 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beau
 | Stone gables and low roof | fail | fail | A flat pale wall where the deep recess and round opening should be |
 | Porch to the road and turf | fail | fail | A blank grey wall closes the porch |
 
-**Next:** The brick piers in front look like bevelled tile with ruled joints; the photograph shows rough brick under thick limewash, with ragged courses, broken edges and stains
+**Next:** The piers look like bevelled tile. The photograph shows rough brick under thick limewash.
 
 ## A45634S
 
@@ -1016,7 +1018,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 | 02 side door | fail | fail | stencilled brown doors |
 | 03 terrace and pergola | fail | fail | mustard tubes |
 
-**Next:** The heavy roof of chestnut leaves over the upper half of the photograph is missing, so the tower and upper arcade stand bare
+**Next:** The heavy roof of chestnut leaves over the upper half is missing.
 
 ## A46203S
 
@@ -1048,7 +1050,7 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 05 door case | fail | fail | spongy panels |
 | 06 kerb and gravel | fail | fail | pink plastic kerb |
 
-**Next:** The four elephants are smooth balloons with grey streaks laid over them; the photograph's have a browband, cut folds, large flat ears, a saddlecloth with a border and glaze that runs with the form
+**Next:** The geraniums stop in a level band. The photograph's broad leaves trail over the dark ring.
 
 ## A47100
 
@@ -1079,7 +1081,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3.5 · light 3 · be
 | 04 blue rails | fail | fail | no grass, black blotches |
 | 05 balcony | fail | fail | sticks and squares |
 
-**Next:** The creeper on the balcony is a hedge of straight sticks and floating square chips; the photograph has open bays with a sparse, tangled vine and two large jars behind it
+**Next:** The creeper on the balcony is a hedge of straight sticks.
 
 ## A47117S
 
@@ -1108,7 +1110,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 | 02 balcony and its railing | fail | fail | cut off by a wall |
 | 03 grilles sills and the open door | fail | fail | door hidden |
 
-**Next:** A blank cream building stands across the right side and hides the dark rounded door, half of the balcony, the ornamented downpipe and all but one letter of MAIRIE
+**Next:** A blank cream building stands across the right side and hides the rounded door, half of the balcony and the ornamented downpipe.
 
 ## A48001S
 
@@ -1139,7 +1141,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 04 belt, window and canopy | fail | fail | zigzag folds |
 | 05 poplar before the wing | fail | fail | short dense tree |
 
-**Next:** A brown bench stands across the blue jar and its pier in the lower left; the photograph has nothing in front of them. Move it out of this view
+**Next:** That bench crosses the lower part of the jar in this view.
 
 ## A48006S
 
@@ -1171,7 +1173,7 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 | 06 morocco front | fail | fail | Pale blank windows |
 | 07 bare wall | fail | fail | Ruler-straight edge with white slivers |
 
-**Next:** The openings are pale, blank recesses and brown boards. The photograph shows deep, dark doors and windows, with grilles in the arches and several striped steps.
+**Next:** The openings are too pale. The photograph shows them deep and dark.
 
 ## A45689S
 
@@ -1200,7 +1202,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 | Shuttered window and granite | fail | fail | A thin wavy slab instead of a deep granite lintel |
 | Chamfer window with curtains | fail | fail | Smooth cream wall with vertical seams |
 
-**Next:** The walls are smooth cloudy cream; the photograph shows coarse, pitted grey-buff roughcast
+**Next:** The walls are smooth cream. The photograph shows coarse, pitted, grey-buff roughcast.
 
 ## A48012
 
@@ -1231,7 +1233,7 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 04 roof verge and loft window | fail | fail | fish scales |
 | 05 climbers, bushes and beds | fail | fail | separate balls |
 
-**Next:** The left tree has a thick dark trunk that crosses the great window and many bare branches; the photograph has a slim pale trunk at the edge and a dense crown of large leaves
+**Next:** The left tree crosses the great window with a thick, dark trunk.
 
 ## A47910
 
@@ -1312,7 +1314,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 5. A blank grey slab fills the left quarter of the floor crop
 6. Lit candle flames, a pleated curtain and a raised tube round the apse arch are not in the plate
 
-**Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
+**Next:** The dark bronze figures on the columns are missing, one with an arm raised.
 
 ## A45706S
 
@@ -1345,7 +1347,7 @@ layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 1.5 · beau
 | 05 steep roof and gable | fail | fail | extra valley |
 | 06 beds before the wall | fail | fail | thin line of daisies |
 
-**Next:** A black slab stands in the left reveal of the great window, like a hole in the model; the photograph has plain roughcast there
+**Next:** A black slab stands in the left side of the great window.
 
 ## A45702S
 
@@ -1378,7 +1380,7 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 05 sign tower | fail | fail | rimless curved roof, globe misplaced |
 | 06 columns | fail | fail | one-tone cups with identical tabs |
 
-**Next:** The steps are thin, ruler-sharp slabs over one-tone risers; the photograph has thick solid blocks with upright joints and worn edges
+**Next:** The steps are thin slabs. The photograph has thick, solid blocks with worn edges.
 
 ## A45449
 
@@ -1410,7 +1412,7 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 | 05 Colonial Art beyond | fail | fail | flat scales, blind doorway |
 | 06 bench, border and turf | fail | fail | solid border |
 
-**Next:** All carving is melted: the crest should be two maned dragons facing a rayed sun with open gaps, the panels over the porch undercut figures, the guardian beast a low, finely cut animal
+**Next:** The walls are one even cream. The photograph's render is mottled.
 
 ## A45542S
 
@@ -1453,7 +1455,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 5. The yellow round the inner window is a small box, where the photograph has a tall band rising into the arch; the vault is blank with a hard seam.
 6. A large blank parapet stands above the beams of the loggia, and the flag is a stiff folded strip.
 
-**Next:** Bright lime foliage covers the eave, the arms and the right lion, and an extra tree hides the left wall with its urn and mask. The photograph has one dark mass at the upper right and leaves the arms clear.
+**Next:** The coat of arms is loose shards. The photograph has a tall, narrow, stepped mass.
 
 ## A45629
 
@@ -1484,7 +1486,7 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beau
 | 04 machine and trough | fail | fail | black wall behind |
 | 05 roof, chimney and pergola | fail | fail | tubes for mortar |
 
-**Next:** The near tree is a thick, pale, forking trunk with bare limbs and drooping clumps; the photograph has a slim dark trunk under a dense roof of broad chestnut leaves
+**Next:** The near tree is thick and pale. The photograph has a slim dark trunk.
 
 ## A45645S
 
@@ -1514,7 +1516,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 03 bay trees and hedge | fail | fail | balls of confetti |
 | 04 tower and gallery | fail | fail | dark stepped screens |
 
-**Next:** The leaded windows are loose white wires over a black void; the photograph has complete pictures in closed cells, with panes of different tone
+**Next:** The leaded windows are loose wires over black. The photograph has whole pictures in closed cells.
 
 ## A46139S
 
@@ -1547,7 +1549,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2.5 · beauty
 | 05 bed, elephants and vase | fail | fail | blue ground |
 | 06 jars, hedge and bench | fail | fail | plastic-looking bench |
 
-**Next:** The forecourt is a smooth blue-grey sheet like water; the photograph has pale, warm, grained gravel
+**Next:** The ground is a smooth blue-grey sheet. The photograph has pale, warm gravel.
 
 ## A47101S
 
@@ -1576,7 +1578,7 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 | 03 bracket | fail | fail | overhanging bars |
 | 04 mat and step | fail | fail | basketweave for cord |
 
-**Next:** The brackets are separate, identical bevelled bars that overhang, on stacked blocks; the photograph has shallow, wavering ridges between plain borders on one tapered foot
+**Next:** The door is a flat picture without relief, with marks of the old photograph on it.
 
 ## A47920
 
@@ -1607,7 +1609,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 05 barrier post and flag | fail | fail | Fat plastic orange posts |
 | 06 road and small things | fail | fail | No setts, no rails, chairs missing |
 
-**Next:** The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.
+**Next:** The screens are thin, curled ribbons. The photograph has flat, broad-stemmed arcs.
 
 ## A47993
 
@@ -1637,7 +1639,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | 03 curtained window | fail | fail | blank charcoal panes |
 | 04 chairs, turf and kerb | fail | fail | mesh fence missing, chairs too large |
 
-**Next:** The gables are smooth cream slabs with ruler-sharp edges; the photograph has coarse, stained render with worn edges
+**Next:** The gables are smooth slabs. The photograph has coarse, stained render with worn edges.
 
 ## A45693S
 
@@ -1673,6 +1675,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 7. Missing: pole signs at both sides, braced double gate at the left, the booth's arm, heavy turnstiles, the row of slim trunks at the right
 8. Pale columns and a low building at the right are not in the plate
 
+**Next:** The setts are too large and blurred, and the rails lack grooves and wear.
+
 ## CNAM-II-60
 
 **Bretagne · Garden side** · matters 3 of 5
@@ -1681,6 +1685,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/CNAM-II-60.webp" width="300" alt="Photograph CNAM-II-60"> | <img src="../../critique/pictures/CNAM-II-60/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 2 |
+
+**Next:** Nobody has judged this view yet. On the front, smooth walls and soft reliefs were the weak points.
 
 ## A46149
 
@@ -1691,6 +1697,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 | <img src="../../public/photos/thumbs/A46149.webp" width="300" alt="Photograph A46149"> | <img src="../../critique/pictures/A46149/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score | 50 |
 
+**Next:** Nobody has judged this view yet.
+
 ## pc-gate-above
 
 **Porte d’honneur · From the Petit Palais** · matters 5 of 5
@@ -1699,6 +1707,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-gate-above/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-gate-above/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-gate-above/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/pc-gate-above/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 49 | 51 | 52 | 55 | 55 | 55 |
+
+**Next:** Nobody has judged this view yet.
 
 ## A48004S
 
@@ -1709,6 +1719,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 | <img src="../../public/photos/thumbs/A48004S.webp" width="300" alt="Photograph A48004S"> | <img src="../../critique/pictures/A48004S/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score | 64 |
 
+**Next:** Nobody has judged this view yet. Closer views of the same front show that its carving is still too soft.
+
 ## CNAM-II-55
 
 **Berry-Nivernais · Farmhouse** · matters 3 of 5
@@ -1717,6 +1729,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/CNAM-II-55.webp" width="300" alt="Photograph CNAM-II-55"> | <img src="../../critique/pictures/CNAM-II-55/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
+
+**Next:** Nobody has judged this view yet. In A45629 the corner stones, roof edges and near tree were the weak points.
 
 ## CNAM-II-75
 
@@ -1727,6 +1741,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 | <img src="../../public/photos/thumbs/CNAM-II-75.webp" width="300" alt="Photograph CNAM-II-75"> | <img src="../../critique/pictures/CNAM-II-75/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
+**Next:** Nobody has judged this view yet. In A45634S the side door and the beasts on the columns were the weak points.
+
 ## CNAM-II-94
 
 **The Soviet pavilion from the road** · matters 3 of 5
@@ -1735,6 +1751,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/CNAM-II-94.webp" width="300" alt="Photograph CNAM-II-94"> | <img src="../../critique/pictures/CNAM-II-94/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
+
+**Next:** Nobody has judged this view yet.
 
 ## RP-F-2012-96-156
 
@@ -1745,6 +1763,8 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 | <img src="../../public/photos/thumbs/RP-F-2012-96-156.webp" width="300" alt="Photograph RP-F-2012-96-156"> | <img src="../../critique/pictures/RP-F-2012-96-156/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
+**Next:** Nobody has judged this view yet.
+
 ## RP-F-2012-96-158
 
 **Pavilion of the Soviet Union** · matters 3 of 5
@@ -1753,3 +1773,5 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/RP-F-2012-96-158.webp" width="300" alt="Photograph RP-F-2012-96-158"> | <img src="../../critique/pictures/RP-F-2012-96-158/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
+
+**Next:** Nobody has judged this view yet.
