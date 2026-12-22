@@ -3,6 +3,7 @@ import { reflectedCity } from '../kit.ts'
 import { reflectedGround } from '../ground.ts'
 import { reflectedRow } from './detail.ts'
 import { paneMasks } from './paneMask.ts'
+import { takePanes } from './panes.ts'
 import { renderStatic } from './staticBatches.ts'
 import { viewTarget } from './viewTarget.ts'
 
@@ -120,11 +121,18 @@ function describe(mesh: T.InstancedMesh, index: number) {
 }
 
 // Sort every pane of a scene into planes, once it is built. `glass` is the
-// material that shops give their panes.
+// material that shops give their panes. A mesh marked `shopGlass` joins them,
+// whether it holds one pane an instance or many sheets in one shape.
 export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Texture, daylight: T.Color) {
   const sheets: Sheet[] = []
-  for (const mesh of [...scene.children]) {
-    if (!(mesh instanceof T.InstancedMesh) || mesh.material !== glass) continue
+  const taken = scene.children.flatMap((o) =>
+    o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.userData.shopGlass ? takePanes(o) : [],
+  )
+  const loose = new T.InstancedMesh(new T.PlaneGeometry(), glass, taken.length)
+  taken.forEach((place, i) => loose.setMatrixAt(i, place))
+  for (const mesh of [...scene.children, loose]) {
+    if (!(mesh instanceof T.InstancedMesh)) continue
+    if (mesh.material !== glass && !mesh.userData.shopGlass) continue
     for (let i = 0; i < mesh.count; i++) {
       const { facing, pane } = describe(mesh, i)
       const offset = pane.corners[0].dot(facing)

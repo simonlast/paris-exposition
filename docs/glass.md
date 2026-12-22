@@ -10,6 +10,7 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 
 - Put a flat pane with `put(plane, m.secondaryGlass, 0xffffff, …)`, facing outwards. It finds its own reflection. Anything else in the scene can hold panes too: an `InstancedMesh` of that material at the top level is enough.
 - A pane seen from both sides needs one for each side.
+- The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights, arched panes and skylights keep the plain glass of `src/cours/glazing.ts`.
 - Leave out cube probes, `envMap` tricks and tinted glass. For bent glass add a `bentGlass` in `streetMaterials.ts`.
 - `npm run test:geometry` counts the panes and fails when a clear pane on the bridge has no reflection.
 

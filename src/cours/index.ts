@@ -182,6 +182,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       }
       if (name === 'Britain ridge') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
+      mesh.userData.shopGlass = finish === 'pane'
       if (mirrored) mesh.layers.enable(poolLayer)
       const reach = goodsReach[name] ?? (nailNames.has(name) ? nailReach : 0)
       if (!reach) {

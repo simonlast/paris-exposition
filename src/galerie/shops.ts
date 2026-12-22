@@ -513,8 +513,7 @@ export function fronts(levels: number[]) {
       }
     })
 }
-// Every sheet of glass in one draw. It adds the reflected sky and garden to
-// what stands behind it, and takes a tenth of the light away.
+// Every sheet of glass. See src/renderer/glass.ts for what it mirrors.
 export function panes(levels: number[]) {
   const list: T.Matrix4[] = []
   const pane = (i: number, u: number, y: number, d: number, W: number, H: number, turn = 0) =>
@@ -539,14 +538,11 @@ export function panes(levels: number[]) {
     }
     if (kind === 'shelf') for (const e of [-1, 0, 1]) pane(i, mid + (e * w) / 3.12, 0.57, front - 0.06, w / 3.12 - 0.17, 2.76)
   }
-  const material = new T.MeshStandardMaterial({ color: 0x6c7175, metalness: 1, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false })
-  material.blending = T.CustomBlending
-  material.blendSrc = T.OneFactor
-  material.blendDst = T.OneMinusSrcAlphaFactor
-  const mesh = new T.InstancedMesh(new T.PlaneGeometry(), material, list.length)
+  // Only a stand-in. The panes get the true mirrors of every shop window.
+  const mesh = new T.InstancedMesh(new T.PlaneGeometry(), new T.MeshBasicMaterial(), list.length)
   list.forEach((m, i) => mesh.setMatrixAt(i, m))
   mesh.name = 'Galerie des boutiques · glass'
-  mesh.userData.customFinish = true
+  mesh.userData.shopGlass = true
   mesh.computeBoundingSphere()
   return mesh
 }
