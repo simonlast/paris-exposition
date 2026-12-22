@@ -1,9 +1,10 @@
 // Roubaix-Tourcoing by De Feure, Coulomb and Lacourrège, in metres. A46200,
 // A46211S and plate LII of the official report were fitted together (median 3
-// to 4 px at 2000 px). The air photograph of May 1925 sets the size and place.
+// to 4 px at 2000 px). The air photograph of May 1925 sets the
+// size, and with A45557S the place.
 export const roubaix = {
   x: 23.6,
-  z: 352.71,
+  z: 351.8,
   half: 8.22,
   cut: 2.94,
   // Heights: striped band, wall head, foot and head of the lantern.

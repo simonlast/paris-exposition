@@ -41,6 +41,12 @@ export const walkProbes = [
     layout: 'camera',
   },
   {
+    id: 'max',
+    eye: { x: -3.6, y: 1.72, z: -35.6, yaw: -90, pitch: 0 },
+    smooth: true,
+    layout: 'camera',
+  },
+  {
     id: 'pomone',
     eye: { x: 29.8, y: 1.72, z: 100.64, yaw: 135, pitch: 22 },
     layout: 'camera',

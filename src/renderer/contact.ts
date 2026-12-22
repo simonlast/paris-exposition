@@ -199,7 +199,9 @@ export function contactPass() {
      vec3 side=.25*(squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb)+squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb)
       +squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb)+squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb));
      vec3 c=squeeze(source);
-     source=expand(clamp(c+crisp*(c-side),vec3(0.),vec3(.975)));
+     // Paintings, letters and carving take more than grass, which would sparkle.
+     float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
+     source=expand(clamp(c+crisp*fine*(c-side),vec3(0.),vec3(.975)));
     }
     vec3 rgb=source;
     if(strength>0.){
@@ -398,12 +400,15 @@ export function contactPass() {
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.004,.8)),1.)*w;
     }
-    float wanted=clamp(pow(.27/exp(sum.x/sum.y),.8),1.,4.6);
+    float asked=pow(.27/exp(sum.x/sum.y),.8);
+    // A room lit by one window stays dim, and only the darkest open the eye
+    // further.
+    float wanted=clamp(asked,1.,4.6)*clamp(pow(asked/12.,1.4),1.,2.6);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
     // Eyes take longer to open than to close.
-    float pace=lapse<0.||!(before>=.4&&before<=8.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
+    float pace=lapse<0.||!(before>=.4&&before<=13.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
