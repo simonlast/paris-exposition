@@ -7,7 +7,8 @@ import { arched, box, cut, joints, leads, plate, worn } from './espagneTile.ts'
 // Inside the Spanish pavilion: a patio on four columns with a round pool, and a room to each
 // side. The patio follows its plate in La Construction moderne: dark tiles to shoulder height,
 // pale walls, brackets, beams and hanging lanterns. The glazed ceiling is told of in the
-// text, but not drawn, so it is plain leaded glass here. The west room is inferred.
+// text, but not drawn, so it is plain leaded glass here. The same plate looks into the east room.
+// No picture shows the west room, so curtains close its doors.
 const wall = 0xcfc8b6
 const tile = 0x23303f
 const dado = 1.72
@@ -222,6 +223,7 @@ function walls(f: Form) {
       cut(f, [-w, low, w, 4.4], holes, 0, worn(7 + s, low), 0x8f836f)
     })
   }
+  for (const [a, b] of ways.west) drape(f, a, b)
   // The back wall with its broad window in a recess behind a flat arch.
   f.at(0, 0, back, 0, () => {
     const opening: P[] = [[1.72, 1.86], [1.72, 3.35], [1.6, 3.35], [1.6, 3.75], [1.3, 4.05], [0.8, 4.25], [0, 4.32], [-0.8, 4.25], [-1.3, 4.05], [-1.6, 3.75], [-1.6, 3.35], [-1.72, 3.35], [-1.72, 1.86]]
@@ -359,6 +361,18 @@ function above(f: Form) {
   })
 }
 
+// A heavy dark curtain that hangs in a way to the west room, from z = a to z = b.
+function drape(f: Form, a: number, b: number) {
+  f.use('plaster', 0x4a2c26)
+  const x = -patio.half - thick / 2
+  const n = Math.round((b - a) / 0.03)
+  const fold = (i: number): number => x + 0.035 * Math.sin(i * 1.1) + 0.012 * Math.sin(i * 0.37)
+  for (let i = 0; i < n; i++) {
+    const [p, q] = [b - ((b - a) * i) / n, b - ((b - a) * (i + 1)) / n]
+    f.quad([fold(i), floor + 0.01, p], [fold(i + 1), floor + 0.01, q], [fold(i + 1), 3.45, q], [fold(i), 3.45, p])
+  }
+}
+
 // The rooms at the sides: dark hangings, a flat ceiling and the back of the outer walls.
 function rooms(f: Form) {
   for (const s of [-1, 1] as const) {
@@ -366,12 +380,12 @@ function rooms(f: Form) {
     f.at(s * (half - thick), 0, side.mid, s < 0 ? -90 : 90, () => {
       const opening = s < 0 ? box(-0.68, floor, 0.68, 3.3) : box(-0.68, 0.95, 0.68, 3.3)
       cut(f, [-3.5, floor, 3.5, 4.4], [opening, ...[-side.window, side.window].map((x) => box(x - 0.25, 1.35, x + 0.25, 3.25))], 0.04, worn(30 + s, floor), colour, 0xb9b2a1)
-      scallops(f, 3.45)
+      if (s > 0) scallops(f, 3.45)
     })
     for (const [z, turn] of [[back + thick, 0], [-wing.deep - 0.04, 180]])
       f.at(s * 5.6, 0, z, turn, () => {
         cut(f, [-1.75, floor, 1.75, 4.4], [], 0, worn(33 + s, floor), colour)
-        scallops(f, 1.7)
+        if (s > 0) scallops(f, 1.7)
       })
     f.use('plaster', 0x9b9281)
     const [l, r] = [Math.min(s * 3.85, s * 7.4), Math.max(s * 3.85, s * 7.4)]
@@ -441,6 +455,6 @@ function shown(f: Form) {
     }
   }
   // Large jars on the floor under the east windows.
-  for (const [x, z, h, k] of [[6.95, -7.6, 0.72, 0], [6.9, -5.2, 0.66, 1], [6.9, -3.5, 0.5, 3], [-4.35, -8.55, 0.7, 0], [3.2, -6.5 + 2.1, 0.42, 3]] as const)
+  for (const [x, z, h, k] of [[6.95, -7.6, 0.72, 0], [6.9, -5.2, 0.66, 1], [6.9, -3.5, 0.5, 3], [3.2, -6.5 + 2.1, 0.42, 3]] as const)
     pot(f, x, floor, z, h, k, ware[k])
 }

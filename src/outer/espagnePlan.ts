@@ -43,7 +43,8 @@ const run = (x0: number, x1: number, from: number, to: number, gaps: readonly (r
 // The side door stays shut, as in every photograph of it. Visitors come in by the porch.
 run(-half, -half + thick, back, -wing.deep, [])
 run(half - thick, half, back, -wing.deep, [])
-run(-patio.half - thick, -patio.half, back, -2.8, ways.west)
+// Curtains close the ways to the west room, which no picture shows.
+run(-patio.half - thick, -patio.half, back, -2.8, [])
 run(patio.half, patio.half + thick, back, -2.8, ways.east)
 for (const s of [-1, 1]) {
   const across = (a: number, b: number, z0: number, z1: number) =>
@@ -61,7 +62,6 @@ walls.push([-patio.half - thick, patio.half + thick, bay.z, patio.rear])
 export const cases = [
   { x: 5.55, z: -7.55, w: 0.62, d: 1.5 },
   { x: 5.55, z: -5.5, w: 0.62, d: 1.5 },
-  { x: -6.2, z: -8.6, w: 1.5, d: 0.62 },
   { x: 2.4, z: -9.72, w: 1.1, d: 0.42 },
   { x: -2.4, z: -9.72, w: 1.1, d: 0.42 },
 ] as const
