@@ -113,6 +113,14 @@ for (const s of all) {
   const small = thumb(s)
   if (small) need(existsSync(at('public/' + small)), 'no thumbnail. Run npm run sources')
 }
+// One photograph listed under two names would appear twice in the archive.
+// Several pictures can come from one PDF.
+const first = new Map()
+for (const s of all) {
+  if (s.type !== 'photograph' || !s.link || /\.pdf/.test(s.link)) continue
+  if (first.has(s.link)) faults.push(s.id + ' · already listed as ' + first.get(s.link))
+  else first.set(s.link, s.id)
+}
 for (const [id, s] of known)
   if (s.place && !known.has(s.place)) faults.push('Subject ' + id + ' · unknown place ' + s.place)
 for (const m of comparisonViews)

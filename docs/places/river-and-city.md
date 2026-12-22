@@ -1,0 +1,17 @@
+# River, city, sky and the view from above
+
+Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/reviews/sky.md).
+
+## How it is made
+
+- `tools/parisCity.py` bakes the city in `public/city/` from IGN's open survey of today, checked against the 1925 air photographs. To clear trees or streets from a plot, add its box to `keep` and `SITE` in that script. To hide a surveyed building that has its own model, add a box to `OWN`.
+- Plain pavilions get a roof from the table in `src/backdrop/plainRoofs.ts`. Delete the line when the pavilion gets its own model. The shapes were read by eye.
+- `tools/skyPlate.py` packs two sky scans, one for the walk and one for overcast photographs. Tell the release thread if the average sky light changes, so that it can retrace the bounce.
+- After moving buildings or roofs, check them from above too. The map is the scene itself.
+
+## Open
+
+- From Simon on 22 December: the city stops abruptly at the south in a grey mass, and the streets don't look good from above.
+- The esplanade's side groves were closed canopy. The Petit Palais is a half ring round a garden. Most pavilions had domes, skylights or hipped tiles.
+- The railway beside the Invalides ran in a cutting in 1925. The scene has it at ground level.
+- A45534 is too bright. Rooftop statues share two poses. Very wide and tall screens have not been checked from above.
