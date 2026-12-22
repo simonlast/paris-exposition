@@ -8,9 +8,13 @@
 - The dots left pits all over the first shape. The whole figure was read as one field and smoothed, much on body and dress and little on the head (`smooth.py`). The sculptor's own surface is sleek, so nothing of his was lost.
 - Hands, foot, eyes, mouth and hair were a few pixels wide in the plate and came out as lumps. They were built again at the plate's own places, finger by finger and toe by toe (`tools/sculpture/plate/welcome`).
 
+- A first critic failed her: the arms had grown into the body, the dress was a closed tube and the head too wide. The gaps under both arms, the deep hollow beside the leading leg and the bright edge of the hem are now cut along the plate's own lines (`body.py`).
+
 ## Did not work
 
 - Eyeballs set into the face. They matched the plate from in front and bulged like goggles from the side. Heights drawn over the face follow its curve.
+
+- Smoothing one ball at a time. Each left a hair-thin seam that only showed in the finished scene. Read the whole figure once more as one surface at the end (`one.py`).
 
 ## Inferred
 

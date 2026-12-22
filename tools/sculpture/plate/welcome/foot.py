@@ -14,4 +14,5 @@ pts=np.array([(-.052,-.436,.075),(-.014,-.405,.112)]);c=np.array([-.03,-.42,.09]
 M=put(M,bx((-.075,-.46,.079),(-.002,-.400,.14)),foot,pts,(c,.001),k=.004,h=.0010,pad=.018,sig=1)
 from soften import soften
 for c_ in((-.058,-.432,.076),(-.058,-.415,.076)): M=soften(M,c_,.016,3.)
+for c_,r_,g_ in(((-.0095,.333,0),.052,2.4),((.168,.066,.005),.03,3.),((-.178,.066,.0),.03,3.)): M=soften(M,c_,r_,g_)
 M=M.trim_by_plane([0,1,0],Y0);M=max(M.decompose(),key=lambda k:k.volume());g=M.to_mesh();np.savez(sys.argv[2],v=np.asarray(g.vert_properties)[:,:3],f=np.asarray(g.tri_verts),up=1);print(M.status(),M.num_tri())
