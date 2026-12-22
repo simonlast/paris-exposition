@@ -374,7 +374,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
             ? pond
             : shape.name.startsWith('glazed')
               ? paintedGlass
-              : paint
+              : shape.name.startsWith('cast')
+                ? paintedMetal
+                : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

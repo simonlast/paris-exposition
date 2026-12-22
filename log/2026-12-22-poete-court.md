@@ -13,6 +13,8 @@ In A45415 only the mural matched. The posts, bronzes, relief, piers, side wall a
 - Hedge and yews made of small dull leaves with daylight between them. No dark core.
 - Leaving out most of the distance field away from the surface builds each figure two to five times faster.
 
+- Joining with the galleries' own rebuilt court (222f080c). Its Dutch front, photographed relief panels, fences and mosaic seat are better evidenced and stay. This side adds what stands along the path. The second bronze stays although A46154 and A47175S, from other days, lack it.
+
 ## Did not work
 
 - Reliefs as rounded lumps. The critic saw melted chocolate. Flat outlined planes, one over another, are closer to the plate.
@@ -20,6 +22,6 @@ In A45415 only the mural matched. The posts, bronzes, relief, piers, side wall a
 
 ## Open
 
-- Two fresh critics failed it. The mural scored 7 and 8 of 10, posts, seat and hedge 6 and 7. The bronzes went from 2 and 3 to 3 and 4 and the relief from 3 and 3 to 3 and 4: fine from the path, simple close up. Eave, piers, palisade, hall end and relief were changed once more after the second critic, not judged since.
-- The bronzes' backs, the relief behind the front post and the robe's lower half are estimates. No nearer photograph is known.
+- Two fresh critics failed it. The mural scored 7 and 8 of 10, posts, seat and hedge 6 and 7. The bronzes went from 2 and 3 to 3 and 4 and the relief from 3 and 3 to 3 and 4: fine from the path, simple close up. Eave, piers and hall end were changed after the second critic, and the relief and palisade replaced in the join. Not judged since.
+- The bronzes' backs are estimates. No nearer photograph is known.
 - The plate shows a flat canopy to the left of the side wall, across the path. It is not built.
