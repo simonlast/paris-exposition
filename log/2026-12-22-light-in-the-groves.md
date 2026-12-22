@@ -5,7 +5,7 @@
 ## Worked
 - The walk of release 9 found the esplanade groves nearly black. The baked bounce volume holds the same crowns, so every leaf was shaded twice, and its own baked share of the sky was thrown away. Materials with `CROWN_LIGHT` skip the volume. Leaves seen from below now pass some sky.
 - The surveyed trees by both palaces were single sheets of 300 leaves. Those within 120 m of the grounds are now `parkTrees` and join the grown trees, which draw few leaves when far away. Frame time did not change.
-- The shadow map draws palmate leaves instead of four-sided chips. The cost is paid only when the shadow map is redrawn.
+- The shadow map draws palmate leaves at about two thirds of the area of the crown, so sun flecks reach the ground. The cost is paid only when the shadow map is redrawn.
 - Every level and species of leaf shares one program. `round`, veins and counts are uniforms.
 - The bole spreads into six uneven roots over its last half metre.
 

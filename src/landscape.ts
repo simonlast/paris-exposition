@@ -542,12 +542,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
-  const cours = [...measured, ...canopyTrees().filter((t) => !near(measured, t) && !near(fitted, t))]
+  const cours = [...measured, ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t))]
   const kept = trees
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
-  trees.push(...parkTrees().filter((t) => !near(trees, t)))
+  trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.
