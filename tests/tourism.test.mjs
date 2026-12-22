@@ -40,7 +40,7 @@ test('Tourisme · the model stops at the top of the clock and stands on the grou
   assert(Math.abs(box.min.y) < 0.05, `${box.min.y}`)
 })
 
-test('Tourisme · open porch between the feet, solid walls, clear ground around', () => {
+test('Tourisme · open porch and booking hall, solid walls and counters', () => {
   for (const [px, pz] of [
     [-26, -152],
     [-12, -136],
@@ -49,14 +49,17 @@ test('Tourisme · open porch between the feet, solid walls, clear ground around'
     [x - 1, z + 1.2],
     [x + 1, z - 1.2],
     [-38, -160],
+    // Straight in under the tower and down the hall between the counters.
+    ...[-1, -4, -6, -9, -15, -21, -27].map((d) => [x - 0.3, z + d]),
   ])
     assert(walkable(px, pz), `${px} ${pz}`)
   for (const [px, pz] of [
     [x - 1.8, z],
     [x, z + 2.1],
     [x - 2.3, z],
-    [x + 4.1, z - 15],
-    [x, z - 15],
+    [x + 3, z - 15],
+    [x - 4, z - 15],
+    [x, z - 28],
   ])
     assert(!walkable(px, pz), `${px} ${pz}`)
 })

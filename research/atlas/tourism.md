@@ -25,7 +25,16 @@ The plate and the air photograph were solved together, with the walls of the pla
 - Arms of the cross: 2.17 m east and west, 2.5 m north and south, 0.2 m thick. The clock slabs are 2.48 m wide and the ring of studs has a radius of 0.95 m.
 - Platforms over the entrance have their upper sides at 2.8, 3.78 and 4.74 m. The board stands on the highest, 2.14 m wide and 3.1 m high.
 
+## The booking hall
+
+It was public, so you can walk in under the tower through the middle pair of doors.
+
+- From the plan: the room itself, a long counter on each side with a flap near the door, the vestibule, the lean-to and the far lobby.
+- From written accounts: the skylight that ran the length of the hall, and the band of glass.
+
 ## Inferred
+
+- Inside the hall: the fronts of the counters, the slim posts, the lamps and the colours. The photographs we know of are links only and we have not copied anything from them.
 
 - The frieze of glass by Barillet, Le Chevallier and Hanssen is plain leaded glass here. None of the pictures that we can see shows its subjects. The [interior and the relief by the Martels](https://www.cca.qc.ca/en/search/details/collection/object/5055) are at the Canadian Centre for Architecture, as links only.
 - The four low reflectors on the lower platforms are only outlines in the plate.
@@ -34,4 +43,4 @@ The plate and the air photograph were solved together, with the walls of the pla
 
 ## Checks
 
-`node --test tests/tourism.test.mjs` compares corners of the model with corners read on the plate, and walks through the porch. For close views use `tourismDoor`, `tourismClock` and `tourismReturn` in `tests/snapshots.mjs`.
+`node --test tests/tourism.test.mjs` compares corners of the model with corners read on the plate, and walks through the porch and down the hall. For close views use `tourismDoor`, `tourismClock` and `tourismReturn` in `tests/snapshots.mjs`.
