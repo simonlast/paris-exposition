@@ -69,6 +69,34 @@ const within = (name: string) => {
   const { from, to, neck, end } = hall
   return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
 }
+// A house whose box also holds its own fronts, porches and court. Only what faces the air
+// inside its walls takes light from the room, and over its ceiling only what stands in the
+// six-sided drum. The outline is in the frame of the box. A point counts by the walls to its right.
+type Inside = { ceiling: number; drum: { at: number[]; apothem: number }; outline: number[][] }
+const enclosed = (house: Inside | undefined, box: string) => {
+  if (!house) return ''
+  const { ceiling, drum, outline } = house
+  const walls = outline.flatMap(([a, b], i) => {
+    const [c, d] = outline[(i + 1) % outline.length]
+    if (Math.abs(b - d) < 1e-6) return []
+    return `if((q.y<${b.toFixed(4)})!=(q.y<${d.toFixed(4)})&&q.x<${a.toFixed(4)}+(q.y-${wrapped(b)})*${wrapped((c - a) / (d - b))}) inside=!inside;`
+  })
+  return `
+    if(${box}){
+      vec3 o=n;
+      o.xz=turn*o.xz;
+      vec2 q=d.xz+o.xz*.1-vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
+      // Skirtings and floors end on the very line of the wall.
+      q-=normalize(q)*.1;
+      if(d.y+o.y*.1>${ceiling.toFixed(2)}) inside=max(abs(q.y),abs(q.x)*.866+abs(q.y)*.5)<${(drum.apothem + 0.1).toFixed(2)};
+      else {
+        inside=false;
+        q+=vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
+        ${walls.join('\n        ')}
+      }
+    }`
+}
+const wrapped = (v: number) => (v < 0 ? `(${v.toFixed(5)})` : v.toFixed(5))
 // How far the middle of each side stands from the centre of a lantern, and the seven parts it is taken in.
 // `beam` is the inner edge and the underside of the beams that carry it, which keep
 // the light off the top of the walls.
@@ -85,6 +113,7 @@ const boxes = grid.rooms.map((r) => {
   first += r.slices
   const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
   const reach = Math.hypot(r.size[0], r.size[2]) / 2
+  const box = `abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}`
   return {
     x: r.at[0],
     z: r.at[2],
@@ -95,7 +124,8 @@ const boxes = grid.rooms.map((r) => {
     if(dot(d.xz,d.xz)<${(reach * reach).toFixed(2)}){
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
-    if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
+    bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
+    if(inside&&${within(r.name)}${box}){
       vec3 m=n;
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};

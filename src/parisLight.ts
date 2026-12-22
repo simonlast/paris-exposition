@@ -216,9 +216,10 @@ function exposure(id: string): {
     // September. The shadow of the lamp gives a sun 30 degrees short of south.
     case 'A48012':
       return { sun: paris(258, 10.6), haze: 0.5, strength: 3.9, sky: 0.85, environment: 0.7 }
-    // The same day about noon. Light runs along the front, the porch lies in shade.
+    // The same day, a little earlier. The shadow of the eaves ends 0.7 m down the
+    // creeper, so the sun stood well before the front. The porch lies in shade.
     case 'A48013':
-      return { sun: paris(258, 12.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
+      return { sun: paris(258, 10.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
     // Inside the hall, where the long exposure opened up the shade.
     case 'A47908':
       return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
@@ -304,7 +305,8 @@ function exposure(id: string): {
         bounce: 1.6,
       }
     case 'A47957S':
-      return { sun: paris(306, 9.8), haze: 0.78, strength: 2.6, sky: 0.86, environment: 0.7 }
+      // The urns throw their shadows on the wall just beside them: early sun.
+      return { sun: paris(306, 8.5), haze: 0.5, strength: 4, sky: 0.8, environment: 0.66 }
     case 'A45514':
       return { sun: paris(170, 10), haze: 0.76, strength: 2.8, sky: 0.86, environment: 0.7 }
     case 'A47055S':
@@ -329,6 +331,9 @@ function exposure(id: string): {
     // Low morning sun along the street of the village, its fronts to the north in shade.
     case 'A47996S':
       return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // A pale morning haze over the river, and shade under the chestnut.
+    case 'A45700S':
+      return { sun: paris(198, 9.5), haze: 0.85, strength: 1.2, sky: 1.05, environment: 1 }
     // An even light under the chestnuts in the middle of July.
     case 'A45698S':
       return { sun: paris(198, 13.5), haze: 0.9, strength: 1.1, sky: 1.05, environment: 1 }

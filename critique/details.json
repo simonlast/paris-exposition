@@ -6215,5 +6215,191 @@
     0.54
    ]
   }
+ ],
+ "A45700S": [
+  {
+   "name": "Shop sign and flowers",
+   "box": [
+    0.6,
+    0.44,
+    0.87,
+    0.6
+   ]
+  },
+  {
+   "name": "Toy case and posters",
+   "box": [
+    0.43,
+    0.58,
+    0.86,
+    0.9
+   ]
+  },
+  {
+   "name": "East windows and gutter",
+   "box": [
+    0.28,
+    0.34,
+    0.44,
+    0.86
+   ]
+  },
+  {
+   "name": "Carved clog-maker and corner post",
+   "box": [
+    0.42,
+    0.36,
+    0.63,
+    0.64
+   ]
+  },
+  {
+   "name": "North windows, green slabs and shoes",
+   "box": [
+    0.8,
+    0.35,
+    0.96,
+    0.88
+   ]
+  }
+ ],
+ "A45607S": [
+  {
+   "name": "Carved panels and doors",
+   "box": [
+    0.2,
+    0.42,
+    0.66,
+    0.72
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Fountain porch",
+   "box": [
+    0.7,
+    0.22,
+    0.96,
+    0.74
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Forked tree and hall",
+   "box": [
+    0.3,
+    0.03,
+    0.66,
+    0.74
+   ]
+  },
+  {
+   "name": "Tiled tub, chairs and flowers",
+   "box": [
+    0.31,
+    0.66,
+    0.6,
+    0.77
+   ]
+  },
+  {
+   "name": "Steps, hedge and gravel",
+   "box": [
+    0.33,
+    0.76,
+    0.97,
+    0.95
+   ],
+   "walk": 3
+  }
+ ],
+ "A45586": [
+  {
+   "name": "Fountain",
+   "box": [
+    0.53,
+    0.62,
+    0.92,
+    0.96
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Palms and ivy",
+   "box": [
+    0.04,
+    0.03,
+    0.97,
+    0.33
+   ]
+  },
+  {
+   "name": "Niche with hydrangeas",
+   "box": [
+    0.04,
+    0.22,
+    0.23,
+    0.92
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Way through to the court",
+   "box": [
+    0.25,
+    0.25,
+    0.72,
+    0.8
+   ]
+  },
+  {
+   "name": "Niche with the cut-off gable",
+   "box": [
+    0.75,
+    0.31,
+    0.97,
+    0.83
+   ]
+  }
+ ],
+ "A47655S": [
+  {
+   "name": "Medallion with bird and basket",
+   "box": [
+    0.3,
+    0.23,
+    0.69,
+    0.66
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Marbled glass at the left",
+   "box": [
+    0.11,
+    0.14,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "name": "Marbled glass at the right",
+   "box": [
+    0.6,
+    0.14,
+    0.88,
+    0.8
+   ]
+  },
+  {
+   "name": "Radiator before the window",
+   "box": [
+    0.26,
+    0.72,
+    0.74,
+    0.92
+   ],
+   "walk": 1.5
+  }
  ]
 }

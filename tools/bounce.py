@@ -9,6 +9,7 @@ the same width and follow the main block as extra slices in z. src/renderer/boun
 reads the same layout. Rooms follow last: turned boxes with much closer probes
 and more rays, because daylight enters them through a few small openings.
 python tools/bounce.py --rooms traces only the rooms again, from the last run.
+python tools/bounce.py --pack traces nothing and packs the last run again.
 
 Each probe stores two linear spherical harmonic fields as irradiance:
   sky    fraction of an open, uniform sky that reaches the point (scalar)
@@ -43,8 +44,9 @@ SKY = np.array(grid['sky'], 'f4')
 tris = np.memmap('.test/bounce/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
 albedo = np.memmap('.test/bounce/colours.bin', 'u1', 'r').reshape(-1, 3)
 leaf = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
-# A leaf passes about as much light as it reflects, yellower in colour.
-PASS = np.array([1.1, 1.3, 0.6], 'f4')
+# A leaf passes about as much light as it reflects, yellower in colour. Leaded
+# glass passes what its picture shows.
+PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1]], 'f4')
 scene = embreeMesh.open_scene(tris)
 scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 
@@ -66,6 +68,7 @@ for r in grid['rooms']:
     size = np.array(r['size'])
     rooms.append(dict(
         first=nz, slices=r['slices'], lift=r['lift'], at=np.array(r['at']), size=size,
+        inside=r.get('inside'),
         cell=size / [nx, ny, r['slices']],
         stride=int(np.clip(0.35 / (size[0] / nx), 1, 6)),
         # World to room. The transpose turns back.
@@ -182,7 +185,7 @@ def onward(point, n, chance):
         thin = leaf[prim[on]] > 0
         past = thin & (chance[who, 3 * step + 2] < 0.5)
         paint[thin] *= 2
-        paint[past] *= PASS
+        paint[past] *= PASS[leaf[prim[on[past]]]]
         n[past] *= -1
         point = (point[on] + d[on] * hit['tfar'][on, None] + n * 0.02).astype('f4')
         n = n.astype('f4')
@@ -240,7 +243,7 @@ def work(job):
     thin = np.flatnonzero(leaf[prim[h]] > 0)
     if len(thin):
         far = gather(field, point[thin] - 0.04 * n[thin], -n[thin], None if chance is None else chance[thin])
-        rad[h[thin]] += paint[thin] * PASS / np.pi * far
+        rad[h[thin]] += paint[thin] * PASS[leaf[prim[h[thin]]]] / np.pi * far
     # Distant ground below the horizon that the model doesn't contain.
     under = ~ok & (dirs[:, 1] <= 0)
     rad[under] = 0.35 / np.pi * (SUN * sun_dir[1] + SKY)
@@ -295,8 +298,29 @@ def fill(field):
     field = field.copy()
     field[: nx * ny * site][indoors(), 10] = 1
     field = field.reshape(nz, ny, nx, 11)
+    for r in rooms:
+        if r['inside']:
+            field[r['first'] : r['first'] + r['slices'], ..., 10][outside(r)] = 1
     edges = [0, site] + [r['first'] + r['slices'] for r in rooms]
     return np.concatenate([fill_block(field[a:b]) for a, b in zip(edges, edges[1:])]).reshape(-1, 11)
+
+
+def outside(r):
+    """The probes of a room that stand in the walls or out of doors. They would
+    carry daylight through the wall to the probes beside them."""
+    z, y, x = np.meshgrid(*[np.arange(n) + 0.5 for n in (r['slices'], ny, nx)], indexing='ij')
+    x = x * r['cell'][0] - r['size'][0] / 2
+    y = y * r['cell'][1]
+    z = z * r['cell'][2] - r['size'][2] / 2
+    line = r['inside']['outline']
+    within = np.zeros(x.shape, bool)
+    for (a, b), (c, d) in zip(line, line[1:] + line[:1]):
+        if b != d:
+            within ^= ((z < b) != (z < d)) & (x < a + (z - b) * (c - a) / (d - b))
+    drum = r['inside']['drum']
+    u, w = np.abs(x - drum['at'][0]), np.abs(z - drum['at'][1])
+    over = np.maximum(w, 0.866 * u + 0.5 * w) < drum['apothem']
+    return ~np.where(y > r['inside']['ceiling'], over, within)
 
 
 def fill_block(field):
@@ -422,7 +446,7 @@ if __name__ == '__main__':
     inner = nx * ny * site
     marks = parts.blocks(tris, albedo, leaf)
     print('scene read', round(time.time() - start), 's', flush=True)
-    kept = None if '--full' in sys.argv or '--rooms' in sys.argv else parts.load(RAYS, nx * ny)
+    kept = None if '--full' in sys.argv or '--rooms' in sys.argv or '--pack' in sys.argv else parts.load(RAYS, nx * ny)
     if kept:
         groups = parts.tiles(np.concatenate([centres(i) for i in np.array_split(everything, 64)]), everything >= inner)
         count, points = parts.changed(kept[0], marks)
@@ -434,7 +458,9 @@ if __name__ == '__main__':
     else:
         print('Tracing everything')
     previous, raw = None, []
-    for k in range(PASSES):
+    if '--pack' in sys.argv:
+        field = fill(np.load('.test/bounce/raw%d.npy' % (PASSES - 1)))
+    for k in range(0 if '--pack' in sys.argv else PASSES):
         field = np.empty((total, 11), 'f4')
         if kept:
             seeds = seeds | spread(field, kept[1][k], k, previous, groups, seeds)
@@ -465,6 +491,6 @@ if __name__ == '__main__':
     packed = gzip.compress(data, 9, mtime=0)
     open('src/bounce.bin', 'wb').write(packed)
     print(len(data), len(packed), round(time.time() - start), 's')
-    if '--rooms' not in sys.argv:
+    if '--rooms' not in sys.argv and '--pack' not in sys.argv:
         parts.save(RAYS, marks, raw)
     sys.exit(subprocess.call(['node', 'tools/roomLight.mjs', '--since=HEAD']))
