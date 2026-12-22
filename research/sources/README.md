@@ -1,0 +1,63 @@
+# Source catalogue
+
+Every photograph, plan, plate, article, scan and asset pack behind the reconstruction has one entry. The scene reads this catalogue to show sources beside each building, artwork and garden, and to fill the archive.
+
+Entries live in one JSON file per area. Each file is an object keyed by source id.
+
+| File | Area |
+|---|---|
+| `bridge.json` | Pont Alexandre III, its shops, the river and the boats |
+| `esplanade.json` | Esplanade des Invalides, both ends |
+| `cours.json` | Cours-la-Reine, both banks of the approach, Grand and Petit Palais |
+| `outlying.json` | Village français, quai d’Orsay, toy village and the rest |
+| `general.json` | Site plans, reports, films, journals |
+| `materials.json` | Texture, plant and geometry packs |
+
+## An entry
+
+```json
+"A45415": {
+  "type": "photograph",
+  "title": "Wine tower court",
+  "maker": "Auguste Léon",
+  "date": "9 June 1925",
+  "archive": "Musée départemental Albert-Kahn",
+  "link": "https://collections.albert-kahn.hauts-de-seine.fr/document/…",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "West court from the garden, with the painted wall in full.",
+  "supports": ["6", "mural-wine-court"],
+  "image": "photos/A45415.jpg",
+  "files": ["bridge/salons.jpg"]
+}
+```
+
+- `type`: `photograph`, `film`, `plan`, `plate`, `article`, `scan`, `material` or `drawing`.
+- `licence`: a key of `licences.json`. That file also says whether the scene may show the picture. For a photograph that may only be linked, leave `image` out.
+- `supports`: ids from `subjects.json`, or a plan number from `src/places.json`. A general source can use `"*"`.
+- `image`: the picture under `public/`. Thumbnails are made from it.
+- `files`: anything else in `public/` made from the source, such as a texture cut from it.
+- `shows`: one plain sentence on what can be seen. Say what it settles, not what it suggests.
+
+**Do not repeat a fact that is already recorded.** For an id in `public/data/images.json`, or one listed in `src/future.ts`, the title, maker, date, link, licence and picture are read from there. The entry then needs only `supports`, and `shows` if it helps.
+
+## A subject
+
+`subjects.json` names things smaller than a plan number: a statue, mural, garden, gate or view.
+
+```json
+"mural-wine-court": {
+  "name": "Wine tower court mural",
+  "kind": "mural",
+  "x": -52, "z": 300, "place": "6",
+  "documented": "What a source shows directly.",
+  "guessed": "What was filled in without one."
+}
+```
+
+A plan number can have an entry here too, to give its `documented` and `guessed` lines.
+
+## Commands
+
+- `npm run sources` sorts the files, makes missing thumbnails and builds the scene's copy.
+- `npm run check:sources` fails when an entry has no licence or link, when a comparison view, picture or texture in the scene has no entry, or when a picture is shown that may only be linked.

@@ -2,105 +2,17 @@ import { icon, escape, plain, el, button } from './icons'
 import { findMatch, type Match } from './matches'
 import { future, type Target } from './future'
 import { stops, places } from './model'
+import general from '../research/sources/general.json'
+import type { Entry } from './sources/catalogue'
+import type { Sources } from './sources/panel'
 
-export const sources = [
-  [
-    'The master plan',
-    'Charles Plumet · Steedman Architectural Library',
-    'https://cdm17210.contentdm.oclc.org/digital/collection/steedman/id/145',
-    'South-up site plan and numbered key. The basis for the model and interactive map.',
-  ],
-  [
-    'Plan d’ensemble · High-resolution scan',
-    'Steedman Architectural Library · Plate 1',
-    'https://cdm17210.contentdm.oclc.org/iiif/2/steedman:145/full/full/0/default.jpg',
-    'Open the original 3,129 × 2,521 image to inspect the plots and plate numbers.',
-  ],
-  [
-    'Paris 1925 · L’Art déco et ses architectes',
-    'Cité de l’architecture et du patrimoine · p. 16',
-    'https://www.citedelarchitecture.fr/sites/default/files/documents/2025-10/dossier_pedagogique_paris_1925_lart_deco_et_ses_architectes.pdf#page=16',
-    'A second reading of the site plan and a selection of architectural projects.',
-  ],
-  [
-    'Les boutiques du pont Alexandre III',
-    'Musée des Arts Décoratifs · Paris',
-    'https://dr.madparis.fr/les-boutiques-du-pont-alexandre-iii',
-    'Numbered shop fronts, window displays, furnishings and retail design.',
-  ],
-  [
-    'The bridge as a street of shops',
-    'Camille Napolitano · École nationale des chartes · p. 9',
-    'https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-23-02-2026.pdf#page=9',
-    'A visitor guide describes 44 shops, two 5.5 m galleries and 11 m pylons. Compare this account with the photographs.',
-  ],
-  [
-    'Pont Alexandre III · Structure',
-    'Association française de génie civil',
-    'https://www.afgc.asso.fr/history-heritage/pont-alexandre-iii-a-paris/',
-    'Engineering reference for the 160 m crossing, 40 m deck and 17 m piers.',
-  ],
-  [
-    'La Science et la Vie · May 1925',
-    'Conservatoire numérique des Arts et Métiers',
-    'https://cnum.cnam.fr/pgi/redir.php?ident=SCVIE.095&onglet=c',
-    'Contemporary account of the construction and the four 30 m wine towers.',
-  ],
-  [
-    'Les Sources de France',
-    'Musée Lalique',
-    'https://www.musee-lalique.com/decouvrir/expositions-temporaires/2025-rene-lalique-architecte-et-decorateur/2025-contenus-additionnels/statuettes-sources-de-france/',
-    'Structure, figure count and height of the glass fountain.',
-  ],
-  [
-    'The exhibition in motion',
-    'Musée des Arts Décoratifs · Film',
-    'https://dr.madparis.fr/video-l-exposition-de-1925',
-    'Moving images for checking silhouettes, scale and public life.',
-  ],
-  [
-    'Inauguration de la péniche-aquarium',
-    'CNRS Images · Film',
-    'https://images.cnrs.fr/video/6535',
-    'The exhibition viewed from the river, including a floating exhibit.',
-  ],
-  [
-    'Pont Alexandre III at night',
-    'Paris Musées · Collections',
-    'https://parismuseescollections.paris.fr/de/node/1021108',
-    'Night view for a future lighting study.',
-  ],
-  [
-    'Exposition des Arts Décoratifs · Vue de nuit',
-    'Paris Musées · Collections',
-    'https://parismuseescollections.paris.fr/en/node/337348',
-    'A second nighttime reference from a Paris album.',
-  ],
-  [
-    'The exhibition collection',
-    'Musée des Arts Décoratifs · Research portal',
-    'https://dr.madparis.fr/L-exposition-internationale-des-Arts-Decoratifs-et-industriels-modernes-de',
-    'Photographs, publications and archival documents grouped by subject.',
-  ],
-  [
-    'The exhibition in 1925',
-    'Wikimedia Commons · Catalogue',
-    'https://commons.wikimedia.org/wiki/Category:Exposition_internationale_des_Arts_d%C3%A9coratifs_et_industriels_modernes',
-    'Image sources include the Musée Albert-Kahn, BnF and Rijksmuseum. Individual files carry separate terms.',
-  ],
-  [
-    'Rapport général · Section artistique et technique',
-    'Cnum · Official report',
-    'https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i',
-    'Use the Plates tab for individual entries from volumes 1 through 13.',
-  ],
-  [
-    'Survey notes and credits',
-    'Reconstruction project · GitHub',
-    'https://github.com/simonlast/paris-exposition/blob/main/research/README.md',
-    'Registration checks, uncertainties, credits and research methods. Modern controls © OpenStreetMap contributors.',
-  ],
-]
+// Plans, reports, films and reading, straight from the catalogue.
+export const sources = Object.values(general as Record<string, Entry>).map((s) => [
+  s.title!,
+  [s.maker, s.archive].filter((t, i, all) => t && all.indexOf(t) === i).join(' · '),
+  s.link!,
+  s.shows!,
+])
 export type Photo = {
   id: string
   title: string
@@ -155,6 +67,8 @@ export function photoDialog(
   const dialog = el<HTMLDialogElement>('lightbox')
   const stop = stops.findIndex((s) => s.photo === p.id),
     site = places.findIndex((s) => s.photo === p.id)
+  dialog.className = ''
+  dialog.onkeydown = null
   dialog.innerHTML = `${button('closePhoto', 'Close photograph', 'X')}<img src="./photos/${p.id}.jpg" alt="${escape(p.title)}"><section><h3>${escape(clean(p.title))}</h3>${credit(p)}${m ? '<button class="solid" id="matchPhoto">' + (m.scope ? 'Camera study' : 'Match photo') + ' · ' + m.name + ' ' + icon('Frame') + '</button>' : stop >= 0 || site >= 0 ? '<button class="solid" id="goPhoto">Visit location ' + icon('ArrowUpRight') + '</button>' : ''}</section>`
   el('closePhoto').onclick = () => dialog.close()
   if (m)
@@ -187,21 +101,29 @@ function targetRow(t: Target) {
     <button data-related="${escape(t.related)}">Related view · ${escape(t.related)}</button></div></div></article>`
 }
 
-export function archive(data: Records, open: (p: Photo) => void, align: (m: Match) => void) {
+export function archive(
+  data: Records,
+  open: (p: Photo) => void,
+  align: (m: Match) => void,
+  load: () => Promise<Sources>,
+) {
   const gallery = data.images
     .filter((p) => p.license)
     .sort(
       (a, b) =>
         Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)) || Number(!!b.scan) - Number(!!a.scan),
     )
-  const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources', 'Research targets']
-  const counts = [gallery.length, data.images.length, data.plates.length, sources.length, future.length]
-  let tab = 0,
+  const tabs = ['Photographs', 'Image index', 'Report plates', 'Sources', 'Research targets', 'By place']
+  // Older links number the first five tabs, so the opening one is added last.
+  const placed = 5
+  const shown = [placed, 0, 1, 2, 3, 4]
+  const counts = [gallery.length, data.images.length, data.plates.length, sources.length, future.length, 0]
+  let tab = placed,
     page = 0
   el('archive').innerHTML =
     `<div class="wrap"><div class="intro"><div><div class="eyebrow">Research collection</div><h2>Historical archive</h2></div>
  <label class="search">${icon('Search')}<input type="search" id="query" placeholder="Search the archive" aria-label="Search the archive"></label></div>
- <div class="tabs">${tabs.map((t, i) => `<button data-tab="${i}">${t} <small>${counts[i].toLocaleString('en-US')}</small></button>`).join('')}</div>
+ <div class="tabs">${shown.map((i) => `<button data-tab="${i}">${tabs[i]} <small>${counts[i] ? counts[i].toLocaleString('en-US') : ''}</small></button>`).join('')}</div>
  <p id="scope"></p><section id="results"></section><div id="pages"></div></div>`
   const query = el<HTMLInputElement>('query')
   function display() {
@@ -209,7 +131,20 @@ export function archive(data: Records, open: (p: Photo) => void, align: (m: Matc
     const match = (s: string) => q.every((part) => plain(s).includes(part))
     document
       .querySelectorAll<HTMLElement>('[data-tab]')
-      .forEach((b, i) => b.setAttribute('aria-pressed', String(i === tab)))
+      .forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.tab) === tab)))
+    if (tab === placed) {
+      el('scope').textContent =
+        'Every source behind the scene, grouped by the building, artwork or garden it supports. Pictures marked Compare open beside the matching view.'
+      el('pages').innerHTML = ''
+      el('results').className = 'byPlace'
+      void load().then((s) => {
+        if (tab !== placed) return
+        const count = document.querySelector(`[data-tab="${placed}"] small`)
+        if (count) count.textContent = s.total.toLocaleString('en-US')
+        s.places(el('results'), query.value, '')
+      })
+      return
+    }
     const records =
       tab === 0
         ? gallery
@@ -283,9 +218,9 @@ export function archive(data: Records, open: (p: Photo) => void, align: (m: Matc
     el('archive').scrollTop = 0
   }
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach(
-    (b, i) =>
+    (b) =>
       (b.onclick = () => {
-        tab = i
+        tab = Number(b.dataset.tab)
         page = 0
         display()
       }),
@@ -294,9 +229,11 @@ export function archive(data: Records, open: (p: Photo) => void, align: (m: Matc
     page = 0
     display()
   }
-  display()
+  // The catalogue is read when the archive is first opened.
+  if (document.body.dataset.page === 'archive') display()
 
   return {
+    display,
     save(params: URLSearchParams) {
       params.set('tab', String(tab))
       params.set('page', String(page))
@@ -305,7 +242,7 @@ export function archive(data: Records, open: (p: Photo) => void, align: (m: Matc
     restore(params: URLSearchParams) {
       const t = Number(params.get('tab')),
         n = Number(params.get('page'))
-      tab = tabs[t] ? t : 0
+      tab = params.has('tab') && tabs[t] ? t : placed
       page = Number.isInteger(n) && n >= 0 ? n : 0
       query.value = (params.get('q') || '').slice(0, 140)
       display()

@@ -6,6 +6,7 @@ import { photoOrbs } from './photoOrbs'
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import './sources/sources.css'
 import { directoryUI } from './directory'
 import { file } from './files.ts'
 import { bookmark, parseBookmark, revision } from './bookmark'
@@ -35,13 +36,16 @@ import {
   type Place,
 } from './model'
 import { chart } from './chart'
+import { pick, towards, type Ray } from './sources/pick'
+import type { Sources } from './sources/panel'
+import type { Subject } from './sources/catalogue'
+import type { PerspectiveCamera } from 'three'
 import {
   archive,
   credit,
   photoDialog,
   plateSource,
   link,
-  sources,
   type Photo,
   type Records,
 } from './references'
@@ -70,6 +74,46 @@ const message = (s: string) => {
   timer = window.setTimeout(() => (el('toast').hidden = true), 2900)
 }
 const preview = (p: Photo) => photoDialog(p, go, (i) => visit(places[i]), align)
+// The catalogue is fetched once the scene is up, or on the first request.
+let sources: Sources | undefined, fetching: Promise<Sources> | undefined
+let focus: string | undefined
+let eye: PerspectiveCamera | undefined
+function loadSources() {
+  fetching ??= Promise.all([import('./sources/panel'), records]).then(([{ createSources }, { images }]) => {
+    sources = createSources(images, {
+      align,
+      show: (id) => {
+        if (screen !== 'explore') change('explore')
+        inspect(id)
+      },
+      visit: seeSubject,
+    })
+    countSources()
+    return sources
+  })
+  return fetching
+}
+function subjectHere() {
+  return focus ?? site?.ref ?? (matched && sources?.all.find((s) => s.id === matched!.id)?.supports[0]) ?? stops[index].ref
+}
+function countSources() {
+  if (!sources) return
+  const n = sources.list(subjectHere()).length
+  el('sourceCount').textContent = n ? String(n) : ''
+}
+function inspect(id: string) {
+  focus = id
+  showNotes()
+}
+function seeSubject(s: Subject) {
+  const p = places.find((q) => q.ref === s.id) ?? places.find((q) => q.ref === s.place)
+  if (p) visit(p)
+  else if (s.x !== undefined && s.z !== undefined) {
+    change('explore')
+    view = { x: s.x, z: s.z, y: walkingEye, yaw: 0, pitch: 0 }
+  }
+  inspect(s.id)
+}
 const getPhoto = (id: string) => data?.images.find((p) => p.id === id && p.license)
 function togglePanel(id: string, visible: boolean) {
   el(id).hidden = !visible
@@ -79,7 +123,9 @@ function resizePair() {
   if (!matched) return
   const stacked = innerWidth < innerHeight * 0.92
   const top = el('pair').getBoundingClientRect().top
-  const width = innerWidth - 24,
+  // An open source panel sits beside the pair, never over it.
+  const beside = !stacked && !el('notes').hidden ? el('notes').offsetWidth + 24 : 0
+  const width = innerWidth - 24 - beside,
     height = innerHeight - top - 76
   const w = Math.floor(
     Math.min(
@@ -88,7 +134,7 @@ function resizePair() {
     ),
   )
   const h = Math.round(w / matched.aspect)
-  const x = Math.round((innerWidth - (stacked ? w : 2 * w + 12)) / 2),
+  const x = Math.round((innerWidth - beside - (stacked ? w : 2 * w + 12)) / 2),
     y = Math.round(top + height / 2 - (stacked ? h + 16 : h / 2) + 12)
   for (const [i, pane] of [el('original'), canvas].entries()) {
     const left = x + (stacked ? 0 : i * (w + 12)),
@@ -103,6 +149,7 @@ function resizePair() {
 }
 function leavePair() {
   if (!matched) return
+  if (!el('notes').hidden) closeNotes()
   if (view.x === matched.x && view.z === matched.z)
     Object.assign(view, walkingAxis(matched), {
       y: departureHeight(matched),
@@ -129,6 +176,7 @@ function align(m: Match) {
     ? 'Provisional · ' + m.scope.split(' · ').at(-1)
     : 'Reconstruction · estimated camera'
   view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
+  focus = undefined
   el('notes').hidden = true
   el('pair').hidden = false
   const img = el<HTMLImageElement>('original')
@@ -154,6 +202,7 @@ const screens = ['explore', 'map', 'archive', 'comparisons']
 function change(name: string) {
   leavePair()
   endComparison()
+  hidePointed()
   el('toast').hidden = true
   document.body.classList.remove('immersive')
   if (screen === 'comparisons' && name !== screen) gallery.close()
@@ -166,6 +215,7 @@ function change(name: string) {
     el(n + 'Btn').setAttribute('aria-pressed', String(name === n))
   }
   canvas.hidden = name !== 'explore'
+  if (name === 'archive') catalogue?.display()
   if (name === 'map') {
     if (!hasMap) {
       map.fit()
@@ -245,6 +295,8 @@ function describe() {
       : icon('Bird', 21) + 'Aerial view'
     el('hint').textContent = air ? 'Drag to look · Scroll for altitude' : 'WASD to move · Drag to look'
   }
+  focus = undefined
+  countSources()
   if (!el('notes').hidden) showNotes()
 }
 function go(i: number) {
@@ -298,22 +350,61 @@ function shopEvidence(shop: ShopFace) {
     '</div>'
   )
 }
+function closeNotes() {
+  el('notes').hidden = true
+  focus = undefined
+  countSources()
+  if (matched) {
+    resizePair()
+    dirty = true
+  }
+}
+// A place chosen in the scene or beside a comparison shows its sources
+// without moving the visitor.
+function showSubject() {
+  const id = subjectHere()
+  const host = el('notes')
+  const place = places.find((p) => p.ref === id)
+  const fill = (s: Sources) => {
+    const subject = s.known.get(id)
+    const near = matched || (place && dist(place, view) < Math.max(place.w, place.d) / 2 + 14)
+    host.innerHTML = `${button('closeNotes', 'Close sources', 'X')}<div class="eyebrow">Sources${place ? ' · Plan nº ' + escape(id) : ''}</div><h2>${escape(subject?.name ?? 'Sources')}</h2>${place && !near ? '<button id="goThere">' + icon('Footprints', 16) + ' Go there</button>' : ''}<div id="evidence"></div>`
+    el('closeNotes').onclick = closeNotes
+    if (place && !near) el('goThere').onclick = () => visit(place)
+    s.evidence(el('evidence'), id)
+    host.scrollTop = 0
+  }
+  host.hidden = false
+  if (sources) fill(sources)
+  else {
+    host.innerHTML = '<div class="eyebrow">Sources</div>'
+    void loadSources().then((s) => {
+      if (!host.hidden && subjectHere() === id) fill(s)
+    })
+  }
+  countSources()
+  if (matched) {
+    resizePair()
+    dirty = true
+  }
+}
 function showNotes() {
+  if (focus || matched) {
+    showSubject()
+    return
+  }
   const shop = facingShop()
   const s = stops[index],
     photo = getPhoto(shop ? localViews[shop.id] : site?.photo || s.photo)
   const ref = site?.ref || s.ref
-  const more = ref === '61' ? [3, 4, 5] : ref === '9' ? [7] : ref === '6' ? [6] : [2]
   el('notes').innerHTML =
     `${button('closeNotes', 'Close field notes', 'X')}<div class="eyebrow">Field notes · ${shop ? 'Boutique ' + shop.number : ref}</div><h2>${shop ? escape(shop.name) : site?.name || s.name}</h2>
  ${photo ? `<button id="enlarge" aria-label="Enlarge photograph"><img src="./photos/${photo.id}.jpg" alt="${escape(photo.title)}">${icon('Maximize2')}</button>${credit(photo)}<button id="compare">${icon('Frame')} Compare with scene</button>` : ''}
  ${
    shop
      ? '<p>' + escape(displays[shop.id]) + '.</p>' + shopEvidence(shop)
-     : `<p>${site ? 'The plan footprint is represented by an approximate ' + Math.round(site.w) + ' × ' + Math.round(site.d) + ' m envelope. ' + (photo ? 'The linked photograph provides a comparison for this location.' : 'The exterior is a provisional study based on the plot.') : s.note}</p>
- <div class="eyebrow">Evidence</div><p>Plan-based position · Simplified exterior</p>
- <div class="links">${[0, ...more].map((i) => link(sources[i][2], sources[i][0])).join('')}</div>`
- }`
+     : `<p>${site ? 'The plot measures about ' + Math.round(site.w) + ' × ' + Math.round(site.d) + ' m on the plan.' : s.note}</p>`
+ }<div id="evidence"></div>`
   if (photo) {
     el('enlarge').onclick = () => preview(photo)
     el('compare').onclick = () => {
@@ -328,8 +419,12 @@ function showNotes() {
       el('comparison').hidden = false
     }
   }
-  el('closeNotes').onclick = () => (el('notes').hidden = true)
+  el('closeNotes').onclick = closeNotes
   el('notes').hidden = false
+  const host = el('evidence')
+  void loadSources().then((all) => {
+    if (host.isConnected) all.evidence(host, ref, shop?.id)
+  })
 }
 el('closeCompare').onclick = endComparison
 function mode() {
@@ -454,7 +549,7 @@ bindKeys(keys, {
       choose()
       return
     }
-    el('notes').hidden = true
+    closeNotes()
     change('explore')
   },
 })
@@ -463,7 +558,57 @@ drag(canvas, (dx, dy) => {
   view.yaw -= dx * 0.19
   view.pitch = clamp(view.pitch + dy * 0.18, -85, 84)
   dirty = true
+  hidePointed()
+}, (x, y) => {
+  const found = matched ? undefined : pointAt(x, y)
+  if (!found) return
+  const p = places.find((q) => q.ref === found.id)
+  // A tap on a shop front keeps its own notes when the visitor faces it.
+  if (p?.kind === 'shops' && facingShop()) {
+    focus = undefined
+    showNotes()
+  } else inspect(found.id)
 })
+function pointAt(x: number, y: number) {
+  if (!eye || !sources || screen !== 'explore') return
+  const e = eye.matrixWorld.elements,
+    inverse = eye.projectionMatrixInverse.elements
+  const u = (x / canvas.clientWidth) * 2 - 1,
+    v = 1 - (y / canvas.clientHeight) * 2
+  const a = u * inverse[0] + inverse[12],
+    b = v * inverse[5] + inverse[13]
+  const length = Math.hypot(a, b, 1)
+  const turn = (i: number) => (e[i] * a + e[4 + i] * b - e[8 + i]) / length
+  const ray: Ray = { x: e[12], y: e[13], z: e[14], dx: turn(0), dy: turn(1), dz: turn(2) }
+  const shop = air ? undefined : shopInView({ ...view, ...towards(ray) })
+  const id = shop ? '61' : pick(ray, gardens())
+  const subject = id && sources.known.get(id)
+  return subject ? { id, subject, shop } : undefined
+}
+let plots: Subject[] | undefined
+const gardens = () =>
+  (plots ??= [...sources!.known.values()].filter((s) => s.kind === 'garden' && s.x !== undefined))
+const hidePointed = () => {
+  el('pointed').hidden = true
+  canvas.style.cursor = ''
+}
+let pointing = 0
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || e.buttons || pointing) return
+  pointing = requestAnimationFrame(() => {
+    pointing = 0
+    const found = matched || !el('notes').hidden ? undefined : pointAt(e.offsetX, e.offsetY)
+    if (!found) return hidePointed()
+    const n = sources!.list(found.id).length
+    const tag = el('pointed')
+    tag.textContent =
+      (found.shop ? found.shop.name : found.subject.name) + (n ? ' · ' + n + (n === 1 ? ' source' : ' sources') : ' · from the plan only')
+    tag.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 290)}px,${e.clientY + 18}px)`
+    tag.hidden = false
+    canvas.style.cursor = 'pointer'
+  })
+})
+canvas.addEventListener('pointerleave', hidePointed)
 canvas.onwheel = (e) => {
   e.preventDefault()
   altitude(clamp(e.deltaY * 0.041, -9, 9))
@@ -473,8 +618,9 @@ for (const n of screens) el(n + 'Btn').onclick = () => change(n)
 el('details').onclick = () => {
   endComparison()
   if (el('notes').hidden) showNotes()
-  else el('notes').hidden = true
+  else closeNotes()
 }
+el('pairSources').onclick = () => (el('notes').hidden ? showNotes() : closeNotes())
 el('next').onclick = () => go(index + 1)
 el('prev').onclick = () => go(index - 1)
 el('brand').onclick = () => go(0)
@@ -521,6 +667,7 @@ function shareURL() {
   if (screen === 'archive') catalogue?.save(params)
   if (screen === 'explore') {
     if (matched) params.set('match', matched.id)
+    if (focus) params.set('sources', focus)
     if (!el('notes').hidden) params.set('notes', '1')
     if (!el('comparison').hidden) params.set('opacity', el<HTMLInputElement>('opacity').value)
   }
@@ -551,7 +698,16 @@ function restore() {
   const params = state.options
   if (screen === 'comparisons') gallery.restore(params)
   const match = findMatch(params.get('match'))
-  if (screen === 'explore' && match) return align(match)
+  if (screen === 'explore' && match) {
+    align(match)
+    if (params.has('notes')) showNotes()
+    return
+  }
+  const chosen = params.get('sources')
+  if (screen === 'explore' && chosen) {
+    void loadSources().then((s) => s.known.has(chosen) && inspect(chosen))
+    return
+  }
   if (screen === 'map') {
     const [x, z, scale, i] = (params.get('map') || '').split(',').map(Number)
     if ([x, z, scale].every(Number.isFinite) && scale > 0 && scale <= 12) {
@@ -575,10 +731,12 @@ window.addEventListener('resize', () => {
   if (screen === 'map') renderMap()
 })
 restore()
-Promise.all(['images', 'plates'].map((name) => fetch(file('./data/' + name + '.json')).then((r) => r.json())))
-  .then(([images, plates]) => {
-    data = { images, plates }
-    catalogue = archive(data, preview, align)
+const records: Promise<Records> = Promise.all(['images', 'plates'].map((name) => fetch(file('./data/' + name + '.json')).then((r) => r.json())))
+  .then(([images, plates]) => ({ images, plates }))
+records
+  .then((loaded) => {
+    data = loaded
+    catalogue = archive(data, preview, align, loadSources)
     if (location.hash) restore()
     else if (!el('notes').hidden) showNotes()
   })
@@ -595,9 +753,15 @@ canvas.addEventListener('webglcontextlost', () =>
 )
 import('./world')
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align))
+    const orbs = photoOrbs(align)
+    draw = await world(canvas, (camera) => {
+      eye = camera
+      orbs(camera)
+    })
     el('load').hidden = true
     frame(performance.now())
+    // Wait until the first views have settled before reading the catalogue.
+    setTimeout(() => void loadSources(), 1500)
   })
   .catch((e) => {
     console.error(e)

@@ -1,0 +1,383 @@
+{
+ "679": {
+  "supports": [
+   "61",
+   "47"
+  ]
+ },
+ "680": {
+  "supports": [
+   "61"
+  ]
+ },
+ "681": {
+  "supports": [
+   "view-river",
+   "GP"
+  ]
+ },
+ "696": {
+  "supports": [
+   "H",
+   "61",
+   "83"
+  ]
+ },
+ "750": {
+  "supports": [
+   "61",
+   "lamps-bridge"
+  ]
+ },
+ "751": {
+  "supports": [
+   "61",
+   "view-river",
+   "83",
+   "106"
+  ],
+  "shows": "The bridge and north bank from the western quay on 21 April, a week before the opening."
+ },
+ "753": {
+  "supports": [
+   "61"
+  ]
+ },
+ "790": {
+  "supports": [
+   "61",
+   "lamps-bridge"
+  ]
+ },
+ "804": {
+  "supports": [
+   "56"
+  ]
+ },
+ "18A": {
+  "supports": [
+   "lamps-bridge"
+  ]
+ },
+ "27A": {
+  "supports": [
+   "lamps-bridge"
+  ]
+ },
+ "41A": {
+  "supports": [
+   "lamps-bridge"
+  ]
+ },
+ "A45530": {
+  "supports": [
+   "61"
+  ],
+  "shows": "Delza’s round sign, recessed door and bowed window.",
+  "files": [
+   "src/soffitPaint.webp"
+  ]
+ },
+ "A47195": {
+  "supports": [
+   "61"
+  ],
+  "shows": "Two recessed doors between three projecting cases.",
+  "files": [
+   "src/acropole.webp"
+  ]
+ },
+ "Cade-577": {
+  "supports": [
+   "50"
+  ],
+  "licence": "Link only"
+ },
+ "CH-Simultane": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-II-6": {
+  "supports": [
+   "106"
+  ]
+ },
+ "CNAM-II-10": {
+  "supports": [
+   "H"
+  ]
+ },
+ "CNAM-II-80": {
+  "supports": [
+   "83"
+  ]
+ },
+ "CNAM-III-5": {
+  "supports": [
+   "H"
+  ]
+ },
+ "CNAM-III-9": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-IX-20": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Non-commercial · Cnum"
+ },
+ "CNAM-Jourdain": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-V-21": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Non-commercial · Cnum"
+ },
+ "CNAM-V-22": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Non-commercial · Cnum"
+ },
+ "CNAM-XI-10": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-XI-12": {
+  "supports": [
+   "61",
+   "lamps-bridge"
+  ]
+ },
+ "CNAM-XI-15": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-XI-17": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-XI-21": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-XI-23": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-XI-26": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-XI-30": {
+  "supports": [
+   "61"
+  ]
+ },
+ "Collas-Becker": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only"
+ },
+ "Esther-Bridge": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only"
+ },
+ "Esther-Pleyel": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only"
+ },
+ "Herbst-32": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only"
+ },
+ "Herbst-37": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only"
+ },
+ "Jarvis-486B": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only"
+ },
+ "MAD-Acropole": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Alexandre": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Approach": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Avenue": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Bank": {
+  "supports": [
+   "61",
+   "view-river"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Batik": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Cascade": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Dumas": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Florina": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Herbst69a": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Herbst69b": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Herbst71a": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Herbst71b": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Herbst71c": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Herbst74": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-NightBridge": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-NightRiver": {
+  "supports": [
+   "61",
+   "view-river"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Pleyel": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Siegel": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Simultane": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "MAD-Tetard": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only · MAD Paris"
+ },
+ "Maumejean-54": {
+  "supports": [
+   "54"
+  ],
+  "licence": "Link only"
+ },
+ "PC26": {
+  "supports": [
+   "56"
+  ],
+  "licence": "Link only"
+ },
+ "PH2641": {
+  "supports": [
+   "view-river"
+  ]
+ },
+ "Primavera-371": {
+  "supports": [
+   "47"
+  ],
+  "licence": "Link only"
+ },
+ "UB-Simultane": {
+  "supports": [
+   "61"
+  ],
+  "licence": "Link only"
+ }
+}
