@@ -411,10 +411,10 @@ const placed: Site[] = [
     cast: 'court-builder',
     stuff: 'courtGilt',
     x: axis + pylonFace * Math.sin((facing * Math.PI) / 180),
-    y: 1.16 * courtFrames.yard.k,
+    y: 0.98 * courtFrames.yard.k,
     z: courtFrames.yard.z + pylonFace * Math.cos((facing * Math.PI) / 180),
     facing,
-    scale: 1.015,
+    scale: 1.05,
     reach: 30,
   })),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
