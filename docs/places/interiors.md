@@ -61,6 +61,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 120f | Town hall of the village | Vestibule, stair, wedding hall, mayor's room | Two published views and ministry notice 00159194 of the wedding hall with the mayor's room, and a plan, link only | Walk in at the street door, up two flights and into the wedding hall and the mayor's room. Colours inferred. The exhibition room below had no picture and is shut |
 | 120c | Pharmacy of the village | Shop | Only its windows, A45698S and A45652XS | Door shut. The windows keep the goods and shelves that the plates show, with darkness behind |
 | 120d | Clog-maker's house | Shoe shop, orthopaedic shop | None | Doors shut, dark or curtained behind the glass. The porch can be entered |
+| 120b | Bazaar of the village | Shop | None | Door shut. The three things its photograph shows in a window stand before darkness |
 | 120n | Fishmonger's kiosk | Shop | None | Door shut, dark behind the glass, as in A47987S |
 | 120e | Maison de Tous | Tea room, stair, shop on the river side | Only through the glass of A47987S and A47995, and the open door of A47106S | Closed. Armchairs, tables and curtains stand behind the windows and the bar behind the open leaves, as in the plates. The porch steps can be climbed |
 | 84 | Soviet Union | The way through; two halls | Lower room only through A45540S | Walk up the stair, across and down. Both halls are shut, with the racks of A45540S behind the great window |

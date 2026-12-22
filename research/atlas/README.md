@@ -47,6 +47,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Town hall of the village](mairie.md) | [September · A47996S](../../public/photos/A47996S.jpg) | [26 September · A47117S](../../public/photos/A47117S.jpg) |
 | [Fishmonger's kiosk](poissonnerie.md) | [Behind the Maison de Tous · A47987S](../../public/photos/A47987S.jpg) | [September, from the street · A47996S](../../public/photos/A47996S.jpg) |
 | [Clog-maker's house](sabotier.md) | [Corner with porch and balcony · A45700S](../../public/photos/A45700S.jpg) | [A45701S](../../public/photos/A45701S.jpg) |
+| [Bazaar of the Magasins réunis](bazar.md) | None that may be shown | [Notice 00159188](https://pop.culture.gouv.fr/notice/memoire/00159188), link only |
 | [Village pharmacy](pharmacie.md) | [Shop corner · A45698S](../../public/photos/A45698S.jpg) | [Morning, with the house behind · A45652XS](../../public/photos/A45652XS.jpg) |
 | [Maison de Tous](tous.md) | [September · A47987S](../../public/photos/A47987S.jpg) and [A47995](../../public/photos/A47995.jpg) | [24 September, river side · A47106S](../../public/photos/A47106S.jpg) |
 | [Bretagne](bretagne.md) | [8 July · A45689S](../../public/photos/A45689S.jpg) and [A47993](../../public/photos/A47993.jpg) | [Tea terrace · A45611S](../../public/photos/A45611S.jpg) |

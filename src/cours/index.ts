@@ -48,6 +48,8 @@ import { pharmacie } from '../albert/pharmacie.ts'
 import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
 import { pharmacieInside } from '../albert/pharmacieRooms.ts'
 import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
+import { bazar } from '../albert/bazar.ts'
+import { bazarGarden } from '../albert/bazarGarden.ts'
 import { sabotier } from '../albert/sabotier.ts'
 import { sabotierGarden, sabotierPrints } from '../albert/sabotierGoods.ts'
 import { tous } from '../albert/tous.ts'
@@ -229,6 +231,7 @@ export const coursForms = {
   Poissonnerie: () => poissonnerie(),
   'Poissonnerie inside': () => poissonnerieInside(),
   Sabotier: () => sabotier(),
+  Bazar: () => bazar(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Mairie: () => mairie(),
@@ -388,6 +391,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Poissonnerie inside', outerFrames.Poissonnerie())
   within(outerFrames.Sabotier(), sabotierPrints)
   within(outerFrames.Sabotier(), sabotierGarden)
+  within(outerFrames.Bazar(), bazarGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
