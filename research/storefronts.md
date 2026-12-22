@@ -73,3 +73,36 @@ Two scans of the report plate were aligned and averaged, which removes most of t
 | Colours of wood, fur and velvet                | Inferred          | Tone from the plate. The report names varnished wood                |
 
 Run `weil_prints.py` for the atlas and `weil.mjs` for the display.
+
+## Fourrures MAX
+
+The [report plate](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/111/100/314/67/289#ill-24) looks straight through the shop to the river balustrade. The scan has lost everything between black and white, so outlines are good and tones are not.
+
+| Object                                                 | Standing          | Basis                                                                                       |
+| ------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------- |
+| Posts, door, transom, bars that spell M A X            | Documented        | Fitted camera                                                                               |
+| Wrought sign with woman and deer                       | Partly documented | Outline traced on the plate (`max_sign.py`). Thin strokes are thicker than they were        |
+| White cape and coat, braid, ball collar, spotted cap   | Documented        | Outline and folds from the plate. Named ermine and skunk in L'Illustration, 31 October 1925 |
+| Dark coat with deep fur hem                            | Partly documented | Outline only. The front is not seen                                                         |
+| Figure at the river front                              | Partly documented | Seen from behind. Her face, hands and jacket are inferred                                   |
+| Velvet curtains, carpet, stages, turntables, show card | Partly documented | Positions and main shapes. The small letters on the card cannot be read                     |
+| Colours                                                | Inferred          |                                                                                             |
+
+Run `max_sign.py` for the sign, `max_prints.py` for the atlas and `max.mjs` for the display.
+
+## Paul Kiss
+
+Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.
+
+| Object                                                              | Standing          | Basis                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FERRONNERIE and PAUL KISS, posts, transom, kick panels, pale handle | Documented        | A45530, straightened at the glass. Good to 6 cm across                                                                                                                                                                                                                                                           |
+| Orange-brown clusters at the ends of the upper line                 | Partly documented | Colour and outline on A45530. That they are iron roses is inferred                                                                                                                                                                                                                                               |
+| Grille with bathers, lilies and pheasants                           | Documented        | Clouzot, _La ferronnerie moderne_, 1925, plate 32, in the [museum's PDF, page 25](https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf), and [report III, plate LIII](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.3/169/100/318/29/289). Rods traced on both and on the museum's photograph (`kiss_trace.py`) |
+| Size of the grille                                                  | Inferred          | 3.5 m, to suit the opening                                                                                                                                                                                                                                                                                       |
+| Two stands, round table, mottled vase                               | Documented        | Clouzot, plate 32, captioned "ensemble de la boutique du pont Alexandre III". Fine ornament is simplified                                                                                                                                                                                                        |
+| Bowl and stepped lamp on the stands                                 | Partly documented | The plate cuts them off just above their feet                                                                                                                                                                                                                                                                    |
+| Wall lights and chandelier                                          | Inferred here     | Real works of 1925 from Clouzot, plate 33. Nothing shows that they hung in this shop                                                                                                                                                                                                                             |
+| Arrangement, floor, colours                                         | Inferred          | One pale object at the height of a stand's marble top shows in the left light on A45530                                                                                                                                                                                                                          |
+
+Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.

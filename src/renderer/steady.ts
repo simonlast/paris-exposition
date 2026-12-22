@@ -112,7 +112,9 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.
-      crisp = known && !before.equals(view) ? sharpen : crisp < 0.02 ? 0 : crisp * 0.85
+      // Neither is the first one after a cut.
+      if (!known || crisp < 0.02) crisp = 0
+      crisp = known && !before.equals(view) ? sharpen : crisp * 0.85
       before.copy(view)
       eye.copy(camera.position)
       known = true

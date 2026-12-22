@@ -9,6 +9,8 @@ import { quayWorks } from '../src/quayWorks.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { quayBoat, blueCoping, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
+import { ballRadius, seedlings } from '../src/bedding.ts'
+import { carnationWindows } from '../src/carnations.ts'
 
 const invalides = cameraAt('A73764X')
 function project(p) {
@@ -75,7 +77,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   console.log('Poiret', triangles, 'triangles', meshes.length, 'batches')
   // PC26 resolves two additional planted treads, the side rails and three apertures per flank.
   // The two recessed faces share one additional visibility-mapped batch.
-  assert.ok(triangles <= 68600 && meshes.length <= 36, 'Poiret geometry budget')
+  // A47155S and A45420S add eight hooked lamps a side to the blue boat, and its painted skin.
+  assert.ok(triangles <= 75400 && meshes.length <= 38, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -256,6 +259,7 @@ test('Rol and Léon · one quay sign shares a footing, ten boards and a dome', (
 test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed stair screens', () => {
   const p = places.find((p) => p.kind === 'boat' && p.x > -70)
   const meshes = []
+  const before = seedlings().length
   group(p.x, 0, p.z, p.rot, () => quayBoat(p))
   flush({ add: (item) => meshes.push(item) }, null)
   // Derive a common stair frame from a rendered tread.
@@ -304,46 +308,20 @@ test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed st
     .filter(({ size }) => Math.abs(size.y - 0.25) < 0.001 && Math.abs(size.z - 0.235) < 0.001)
     .map(bounds)
   assert.equal(pots.length, 4 * stairs.length)
-  // Each clipped topiary must reach its tub despite the variation in
-  // profile, phase and height. Use vertices rather than enclosing spheres.
-  const crowns = meshes.find((o) => o.geometry.name === 'Poiret topiary' && o.count === pots.length)
-  const crown = crowns.geometry.attributes.position
-  // First two rings are the square leader. Every cut spray should meet
-  // that wood at the centre of its lower edge and flex only at the tip.
-  const { bend, uv } = crowns.geometry.attributes
-  assert.equal(crowns.geometry.index.count, 80 * 3)
-  assert.equal(crown.count, 10 + 36 * 4)
-  const point = (i) => new T.Vector3().fromBufferAttribute(crown, i)
-  for (let i = 10; i < crown.count; i += 4) {
-    const root = point(i).lerp(point(i + 1), 0.5)
-    assert.ok(Math.hypot(root.x, root.z) < 0.001 && root.y > point(0).y && root.y < point(5).y)
-    const tip = point(i + 2).lerp(point(i + 3), 0.5)
-    // Centre the atlas stem at its actual join and avoid stretched strips.
-    assert.ok(Math.abs((((uv.getX(i) + uv.getX(i + 1)) * 0.5) % 0.5) - 0.2515) < 0.00002)
-    assert.ok(
-      root.distanceTo(tip) <= point(i).distanceTo(point(i + 1)) + point(i + 2).distanceTo(point(i + 3)),
-    )
-    for (const j of [i, i + 1]) {
-      assert.equal(bend.getW(j), 0)
-      assert.ok(bend.getW(j + 2) > 0 && bend.getW(j + 2) < 0.03)
-      assert.ok(uv.getY(j) > 0.5 && uv.getY(j + 2) > 0.98)
-    }
-  }
+  // Every clipped ball sits in its own tub and rests on its rim.
+  const balls = seedlings()
+    .slice(before)
+    .filter((o) => o.species === 'ball')
+    .flatMap((o) => o.plants)
   const planted = new Set()
-  for (let i = 0; i < crowns.count; i++) {
-    const m = new T.Matrix4()
-    crowns.getMatrixAt(i, m)
-    m.premultiply(local)
-    const p = new T.Vector3()
-    let soil
-    for (let j = 0; j < 4; j++) {
-      p.fromBufferAttribute(crown, j).applyMatrix4(m)
-      soil ??= pots.find((b) => b.containsPoint(p))
-      assert.ok(soil?.containsPoint(p), 'stem base outside tub')
-    }
-    assert.ok(soil && !planted.has(soil), 'detached or doubled clipped shrub')
-    planted.add(soil)
+  for (const { x, y, z, size } of balls) {
+    const middle = new T.Vector3(x, y, z).applyMatrix4(local)
+    const tub = pots.find((b) => b.containsPoint(middle.clone().setY(b.max.y)))
+    assert.ok(tub && !planted.has(tub), 'detached or doubled clipped ball')
+    assert.ok(Math.abs(middle.y - ballRadius * size - tub.max.y) < 0.03, 'ball off the rim of its tub')
+    planted.add(tub)
   }
+  assert.equal(planted.size, pots.length)
   const supports = boxes.filter(({ size }) => size.z > 2.55 && size.z < 2.6 && size.y > 0.01).map(bounds)
   for (const tread of stairs) {
     const under = supports.filter(
@@ -1716,4 +1694,50 @@ test('Rol 751 · the low flight crosses the blue bow and clears its standards', 
     }
   }
   assert.equal(seats, 2)
+})
+
+test('A47155S and A45420S · the blue barge has two windows, three together, and two', () => {
+  const middle = -4.8
+  assert.equal(carnationWindows.length, 7)
+  carnationWindows.forEach(([a, b], i) => {
+    const [c, d] = carnationWindows[6 - i]
+    assert.ok(
+      Math.abs(a + d - 2 * middle) < 1e-9 && Math.abs(b + c - 2 * middle) < 1e-9,
+      'even about the middle',
+    )
+  })
+  const gaps = carnationWindows.slice(1).map(([a], i) => a - carnationWindows[i][1])
+  // Only thin posts part the three in the middle.
+  assert.deepEqual(
+    gaps.map((g) => g < 0.2),
+    [false, false, true, true, false, false],
+  )
+
+  const boat = places.find((p) => p.kind === 'boat' && berth(p).blue)
+  const meshes = []
+  group(boat.x, 0, boat.z, boat.rot, () => quayBoat(boat))
+  flush({ add: (...items) => meshes.push(...items) }, null)
+  const skin = meshes.filter((o) => o.geometry.name === 'Carnation paint')
+  assert.equal(skin.length, 1)
+  const { position, uv, normal } = skin[0].geometry.attributes
+  for (let i = 0; i < position.count; i++) {
+    assert.ok(
+      uv.getX(i) >= 0 && uv.getX(i) <= 1 && uv.getY(i) >= 0 && uv.getY(i) <= 1,
+      'inside the picture',
+    )
+    assert.equal(Math.sign(position.getZ(i)), normal.getZ(i), 'faces outward')
+  }
+  // The paint leaves every window open.
+  const frame = new T.Matrix4()
+  skin[0].getMatrixAt(0, frame)
+  for (const [a, b] of carnationWindows)
+    for (const side of [-1, 1]) {
+      const look = (x, y) => {
+        const from = new T.Vector3(x, y, side * 4).applyMatrix4(frame)
+        const way = new T.Vector3(0, 0, -side).transformDirection(frame)
+        return new T.Raycaster(from, way, 0, 2).intersectObject(skin[0]).length
+      }
+      assert.equal(look((a + b) / 2, 1.5), 0)
+      assert.equal(look((a + b) / 2, 0.8), 1)
+    }
 })

@@ -183,6 +183,9 @@ lozenge = blur(lozenge, 0.9)[..., None]
 cloth = np.float32((232, 218, 186)) * lozenge + np.float32((44, 26, 24)) * (1 - lozenge)
 place('harlequin', cloth * (1 + 0.05 * noise(400, 300, 0.7, 5))[..., None], 1732, 1004)
 
+# Browsers lose the colour of clear texels, which drew a dark line round every hair.
+# The cut-off is at half, so this floor keeps the colour and stays unseen.
+atlas[..., 3] = np.maximum(atlas[..., 3], 72)
 Image.fromarray(atlas).save(root / 'src/weil.webp', quality=88, method=6, alpha_quality=80)
 (root / 'tools/storefront/weil.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'

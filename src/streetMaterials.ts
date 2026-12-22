@@ -21,7 +21,7 @@ import pomoneRoomsURL from './pomone/rooms.webp?url'
 import fasciaURL from './galerie/fascia.webp?url'
 import fasciaReliefURL from './galerie/fascia-relief.webp?url'
 import { aisleChart } from './pomoneSeats.ts'
-import { floorSky } from './renderer/floorSky.ts'
+import { floorSky, pavementReturn } from './renderer/roomLight.ts'
 import aisleSkyURL from './aisle-sky.png?url'
 import landingSkyURL from './landing-sky.png?url'
 import silkURL from './poiretSilk.svg?url'
@@ -36,7 +36,12 @@ import weilURL from './weil.bin?url'
 import weilPrintsURL from './weil.webp?url'
 import enamelURL from './enamel.bin?url'
 import enamelPrintsURL from './enamel.webp?url'
-import { enamelFinishes, loadStock, weilFinishes } from './shopStock.ts'
+import kissURL from './kiss.bin?url'
+import kissPrintsURL from './kiss.webp?url'
+import maxURL from './max.bin?url'
+import maxPrintsURL from './max.webp?url'
+import { salon } from './maxPlan.ts'
+import { enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -46,6 +51,7 @@ import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
+import { mirrorStreet } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
@@ -63,40 +69,12 @@ import { delzaFrame } from './drapery'
 import { acropoleZ } from './boutiques'
 import { pomoneReceiver } from './walkProbes.ts'
 
-// Direct sun returned from paving through the sides of the central portal.
-// The existing shelter field supplies diffuse sky and ambient fill. Its
-// scalar visibility cannot see sun on the paving below a downward face.
-function pavementReturn(source: T.MeshStandardMaterial) {
-  const material = source.clone()
-  const configure = source.onBeforeCompile
-  const key = source.customProgramCacheKey()
-  material.customProgramCacheKey = () => key + '-pavement'
-  material.onBeforeCompile = (shader, renderer) => {
-    configure.call(material, shader, renderer)
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <aomap_fragment>',
-      `
-      #include <aomap_fragment>
-      #if NUM_DIR_LIGHTS > 0
-        vec3 incoming = directionalLights[0].direction * mat3(viewMatrix);
-        float floorCosine = max(0., -(geometryNormal * mat3(viewMatrix)).y);
-        // About .19 cosine-weighted paving at the 42 degree springing,
-        // or .25 on the horizontal. Grazing rays lose part of the sun patch.
-        float opening = saturate(1. - .31 * abs(incoming.z) / max(.01, abs(incoming.x)));
-        vec3 paving = vec3(.584,.527,.423) * RECIPROCAL_PI * max(0., incoming.y);
-        reflectedLight.indirectDiffuse += material.diffuseColor * directionalLights[0].color
-          * paving * (.25 * floorCosine * opening);
-      #endif
-    `,
-    )
-  }
-  return material
-}
-
 export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
-  displays: Partial<Record<'simultane' | 'weil' | 'emailles', ReturnType<typeof loadStock>>> = {},
+  displays: Partial<
+    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss', ReturnType<typeof loadStock>>
+  > = {},
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true) {
@@ -155,6 +133,8 @@ export async function streetMaterials(
     simultane,
     weil,
     emailles,
+    max,
+    kiss,
     castNormals,
     castTone,
     mosaicFloor,
@@ -192,6 +172,8 @@ export async function streetMaterials(
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
+    displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
+    displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
     loader.loadAsync(pomoneFloorURL),
@@ -219,23 +201,25 @@ export async function streetMaterials(
   // UVs in metres across each casting, independent of the batch dimensions.
   stucco.color.setRGB(0.89, 0.91, 0.93)
   stucco.aoMapIntensity = 0.32
-  stucco.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace(
-      '#include <uv_vertex>',
-      `
+  stucco.onBeforeCompile = function (this: T.Material, s) {
+    s.uniforms.charted = { value: this === relief }
+    s.vertexShader =
+      'uniform bool charted;\n' +
+      s.vertexShader.replace(
+        '#include <uv_vertex>',
+        `
    #include <uv_vertex>
    vec3 span=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
    // Only the relief carries vertex colours. Its fixed casting chart
    // keeps steep adjacent faces on one axis across the entire triangle.
-   #ifdef USE_COLOR
-     vec2 sheet=uv*span.xy;
-   #else
+   vec2 sheet=uv*span.xy;
+   if(!charted) {
      vec3 local=position*span,n=abs(normal);
-     vec2 sheet=n.x>.8?local.zy:(n.y>.8?local.xz:local.xy);
-   #endif
+     sheet=n.x>.8?local.zy:(n.y>.8?local.xz:local.xy);
+   }
    vMapUv=sheet*1.38+vec2(instanceMatrix[3].z,instanceMatrix[3].y)*.23;
    vNormalMapUv=vMapUv;vAoMapUv=vMapUv;vRoughnessMapUv=vMapUv;`,
-    )
+      )
     s.uniforms.wear = { value: facade.wear }
     s.fragmentShader =
       'uniform sampler2D wear;\n' +
@@ -307,6 +291,7 @@ export async function streetMaterials(
   fold.customProgramCacheKey = () => 'carved-grid'
   fold.onBeforeCompile = (s, r) => {
     stoneFinish(s, r)
+    s.uniforms.charted.value = true
     s.vertexShader =
       'attribute float handoff;attribute vec2 collapse;attribute vec4 target;\n' +
       s.vertexShader
@@ -401,11 +386,9 @@ export async function streetMaterials(
   // Photographed marbles and mosaics of the French gallery, still polished.
   galleryStone.colorSpace = T.SRGBColorSpace
   galleryStone.anisotropy = 8
-  const gallery = new T.MeshStandardMaterial({
-    map: galleryStone,
-    roughness: 0.3,
-    envMapIntensity: 0.45,
-  })
+  const gallery = mirrorStreet(
+    new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.2, envMapIntensity: 0.6 }),
+  )
   brickwork.colorSpace = T.SRGBColorSpace
   brickwork.anisotropy = 8
   const brick = new T.MeshStandardMaterial({
@@ -566,6 +549,13 @@ export async function streetMaterials(
       fade: true,
       facing: 20.3,
     }),
+    // Fourrures MAX looks east across the avenue.
+    max: showcase(-8.5 + salon.pane, -(quay[2] + 3 * quay[3]) / 4, {
+      exposure: 0.5,
+      folded: smudge,
+      fade: true,
+      size: 512,
+    }),
     simultane: showcase(-14.2, simultaneZ, {
       exposure: 1.2,
       folded: smudge,
@@ -587,6 +577,8 @@ export async function streetMaterials(
     simultane,
     weil,
     emailles,
+    max,
+    kiss,
     linaSky,
     fanSky,
     deckSky,

@@ -7,7 +7,7 @@
 - The camera of the hall photograph was solved first (37.85, 111.445, eye 1.31, lens 52.3 degrees). Everything was measured against it, and the plan by Roux-Spitz gave the rooms it does not show.
 - The outside is untouched. The old shell was solid, so its shader now skips what lies inside the rooms (`insidePomone`), and `cover.ts` no longer lets those blocks hide what stands behind them.
 - Four room volumes in the bounced light. The rooms sit behind blinds and are far darker than the lens can follow, so a room may now have a `gain`.
-- Bright spots of sun left streaks on the walls. `tools/bounce.py` now blurs each room by 20 cm along its densest axis, which is far below the spacing of the other two.
+- The rooms bake with 256 rays or more. With fewer, spots of sun leave streaks on the walls.
 
 ## Did not work
 - Cutting the rooms out of the shell's geometry: it broke the tests of the outside and still left the sides of blocks standing in the rooms.

@@ -1,22 +1,26 @@
-"""Recover the two paintings behind the porches of the Hôtel du Collectionneur.
+"""Recover Henri Marret's two frescoes behind the porches of the Hôtel du
+Collectionneur.
 
-Nothing is drawn or generated but a faint tooth of brush. The columns hide part
-of each painting, and a different part from each side, so A45494 fills in what
-A45579S and A45580S miss. What no plate shows is continued from the paint beside
-it, without any figure. It stands behind a column for most visitors.
+Three plates are averaged and joined band by band, so no seam shows. Only film
+grain is taken out, and nothing is sharpened. The columns hide part of each
+fresco, and a different part from each side, so A45494 fills in most of what
+A45579S and A45580S miss. What no plate shows is filled with pieces of paint
+from the same fresco. That part is a guess.
 
 python3 tools/porch.py PLATES    PLATES holds the 2000 px scans
+
+Needs scipy and bm3d.
 """
 import sys
 from pathlib import Path
 
+import bm3d
 import cv2
 import numpy as np
+from scipy.spatial import cKDTree
 
-from paintings import guided, linear, root, screen, soft
-from sgraffiti import along_the_pen
+from paintings import guided, root, soft
 
-folder = Path(sys.argv[1])
 fine = 320  # pixels per metre
 wide, high = int(4.4 * fine), int(2.8 * fine)
 wall_z, centre, porch, top = 308.2, -24.756, 7.18, 3.7
@@ -32,42 +36,12 @@ cameras = {
 near = ((246, 124, 458, 511), (576, 124, 786, 432), (745, 432, 786, 511))
 panels = {
     'east': dict(side=1, box=(205, 822, 126, 507), wall=(300, 440), near=near,
-                 far=((684, 130, 820, 515), (480, 220, 536, 512))),
+                 far=((684, 130, 820, 515), (425, 122, 546, 515))),
     'west': dict(side=-1, box=(150, 770, 121, 499), wall=(170, 290), near=((152, 120, 297, 501), (440, 120, 625, 501)),
                  far=((300, 120, 374, 360), (322, 360, 374, 501), (537, 120, 700, 501))),
 }
 sift = cv2.SIFT_create(9000, contrastThreshold=0.008)
 rad = np.pi / 180
-
-
-def brush(a, size, tooth=1):
-    """Draw the wall larger with crisp lines and a faint tooth of lime and brush."""
-    a = cv2.resize(np.float32(a), size, interpolation=cv2.INTER_CUBIC)
-    light = a[..., 0]
-    pen = light + 0.8 * (along_the_pen(light / 100, 5, 1.2, 3.2, 0.16) * 100 - light)
-    pen = pen + 0.6 * (pen - soft(pen, 2.2))
-    wide, high = size
-    random = np.random.default_rng(1925)
-
-    def noise(s):
-        n = soft(np.float32(random.standard_normal((high, wide))), s)
-        return n / n.std()
-
-    # Fine noise drawn out along the forms, and slanted where the paint is flat.
-    base = soft(light, 5)
-    gx, gy = cv2.Sobel(base, cv2.CV_32F, 1, 0), cv2.Sobel(base, cv2.CV_32F, 0, 1)
-    turn = 0.5 * np.arctan2(2 * (soft(gx * gy, 14) + 0.2), soft(gx * gx, 14) - soft(gy * gy, 14))
-    yy, xx = np.mgrid[0:high, 0:wide].astype(np.float32)
-    grain, stroke = noise(1), 0
-    for d in range(-10, 11, 2):
-        moved = cv2.remap(grain, np.float32(xx - np.sin(turn) * d), np.float32(yy + np.cos(turn) * d),
-                          cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        stroke = stroke + (1 - abs(d) / 12) * moved
-    stroke /= stroke.std()
-    wash = cv2.resize(noise(3)[: high // 4, : wide // 4], size, interpolation=cv2.INTER_CUBIC)
-    a[..., 0] = pen + tooth * ((1 + 0.35 * noise(20)) * stroke * 0.5 + noise(1.1) * 0.45 + wash * 0.5)
-    a[..., 2] += 0.3 * wash
-    return np.clip(cv2.cvtColor(np.float32(a), cv2.COLOR_LAB2RGB), 0, 1)
 
 
 def project(camera, points):
@@ -126,49 +100,134 @@ def recover(spec, plates, to_second):
     shift = max(((dy, dx) for dy in steps for dx in steps),
                 key=lambda s: np.corrcoef(np.roll(b, s, (0, 1))[both], a[both])[0, 1])
     flat['A45494'] = np.roll(flat['A45494'], shift, (0, 1))
-    paint = {n: linear(np.float32(q)[..., ::-1] / 255) for n, q in flat.items()}
-    total = count = 0
-    for n, weight in (('A45579S', 1), ('A45580S', 0.8), ('A45494', 0.35)):
-        p = paint[n]
-        if n != 'A45579S':
-            both = seen['A45579S'] * seen[n] > 0
-            a, b = blurred(p, 5)[both], blurred(paint['A45579S'], 5)[both]
-            far = n == 'A45494'
-            gain = float(np.clip((b.std(0) / a.std(0)).mean(), 0.4, 1.5 if far else 3.2))
-            d = p - a.mean(0)
-            tone = d.mean(2)
-            hue = blurred(d - tone[..., None], 9 if far else 3) * (0.8 if far else 1)
-            p = (soft(tone, 2.5 if far else 0.6)[..., None] + hue) * gain + b.mean(0)
-        edge = np.clip(cv2.distanceTransform(np.uint8(seen[n]), cv2.DIST_L2, 5) / 14, 0, 1) * weight
-        total, count = total + p * edge[..., None], count + edge
-    a = (total / np.maximum(count, 1e-4)[..., None])[y0:y1, x0:x1]
-    hole = np.uint8(count[y0:y1, x0:x1] < 0.3)
-    # The bare wall beside it stands in the same shade and is painted white.
-    left, right = (int(q * unit) for q in spec['wall'])
-    white = paint['A45579S'][int(40 * unit):int(100 * unit), left:right].reshape(-1, 3).mean(0)
-    lightest = np.percentile(a[hole == 0].mean(1), 98)
-    white = white * max(1, lightest / white.mean())
-    black = 0.9 * np.percentile(a[hole == 0].mean(1), 1)
-    a = np.clip((a - black) / (white - black), 0, 1.1) * np.float32([0.8, 0.785, 0.745]) + 0.015
-    a = np.uint8(np.clip(screen(a), 0, 1) * 255)
-    # Beyond the last paint, run each colour on and let it settle to the mean.
-    known = np.float32(1 - hole)
-    mean = blurred(a * known[..., None], 60) / np.maximum(soft(known, 60), 1e-3)[..., None]
-    deep = np.clip(cv2.distanceTransform(hole, cv2.DIST_L2, 5) / 70, 0, 1)[..., None]
-    a = cv2.inpaint(a, hole, 9, cv2.INPAINT_NS) * (1 - deep) + mean * deep
-    # Soften the join on both sides.
-    seam = np.clip(1 - np.abs(cv2.distanceTransform(hole, cv2.DIST_L2, 5)
-                              - cv2.distanceTransform(1 - hole, cv2.DIST_L2, 5)) / 9, 0, 1)[..., None]
-    a = a * (1 - seam) + blurred(np.float32(a), 6) * seam
-    lab = cv2.cvtColor(np.float32(a) / 255, cv2.COLOR_RGB2LAB)
-    light = cv2.fastNlMeansDenoising(np.uint8(lab[..., 0] * 2.55), None, 11, 7, 25) / np.float32(2.55)
-    light = 0.85 * light + 0.15 * soft(lab[..., 0], 1)
-    light = light + 0.9 * (soft(light, 0.8) - soft(light, 4))
-    hue = [guided(light / 100, lab[..., i], 12, 6e-4) * 1.1 for i in (1, 2)]
-    return brush(np.dstack([light, *hue]), (1536, 944))
+    paint = {n: np.float32(q)[..., ::-1] / 255 for n, q in flat.items()}
+    crop = slice(y0, y1), slice(x0, x1)
+    paint = {n: q[crop] for n, q in paint.items()}
+    seen = {n: q[crop] for n, q in seen.items()}
+    # The shade differs from plate to plate. Give all of them the tones and
+    # colours of the June plate, compared where both see the paint.
+    first = 'A45579S'
+    for n in ('A45580S', 'A45494'):
+        both = seen[first] * seen[n] > 0
+        s = 1.5 if n == 'A45494' else 1
+        a, b = blurred(paint[n], s), blurred(paint[first], s)
+        steps = np.linspace(1, 99, 25)
+        paint[n] = np.dstack([matched(paint[n][..., i], np.percentile(a[both][:, i], steps),
+                                      np.percentile(b[both][:, i], steps)) for i in range(3)])
+    near = seen[first]
+    pair = paint[first] * 0.6 + paint['A45580S'] * 0.4
+    a = joined(pair, paint['A45494'], near, seen['A45494'])
+    hole = np.uint8((near + seen['A45494']) == 0)
+    a = quiet(filled(a, cv2.dilate(hole, np.ones((9, 9), np.uint8))))
+    return graded(a, 1 - hole)
+
+
+def matched(a, low, high):
+    """A tone curve through matched percentiles, carried on beyond the ends."""
+    low = np.maximum.accumulate(low + np.arange(len(low)) * 1e-5)
+    ends = (high[-1] - high[0]) / (low[-1] - low[0])
+    out = np.interp(a, low, high)
+    return np.float32(out + np.minimum(a - low[0], 0) * ends + np.maximum(a - low[-1], 0) * ends)
+
+
+def spread(a, m):
+    """Carry the paint on past the mask, so blurs do not drag the columns in."""
+    out = np.zeros_like(a)
+    for s in (90, 25, 8, 3):
+        k = soft(m, s)[..., None]
+        out = out * (1 - np.clip(k * 20, 0, 1)) + blurred(a * m[..., None], s) / np.maximum(k, 1e-4) * np.clip(k * 20, 0, 1)
+    return np.where(m[..., None] > 0, a, out)
+
+
+def joined(a, b, near, far):
+    """Blend each band of detail over its own width (Burt and Adelson, 1983)."""
+    edge = np.ones((15, 15), np.uint8)
+    near, far = cv2.erode(near, edge, borderValue=1), cv2.erode(far, edge, borderValue=1)
+    a, b = spread(a, near), spread(b, far)
+    want = np.where(near > 0, 1.0, np.where(far > 0, 0.0, 0.5)).astype(np.float32)
+    out = 0
+    for s in (2, 5, 12, 30):
+        la, lb = blurred(a, s), blurred(b, s)
+        w = soft(want, s)[..., None]
+        out = out + (a - la) * w + (b - lb) * (1 - w)
+        a, b = la, lb
+    w = soft(want, 45)[..., None]
+    return np.clip(out + a * w + b * (1 - w), 0, 1)
+
+
+def filled(a, hole, levels=(16, 8, 4, 2)):
+    """Fill the hole with patches of the paint around it, coarse to fine
+    (Wexler, Shechtman and Irani, 2007)."""
+    size, half = 9, 4
+    guess = None
+    for level in levels:
+        shape = a.shape[1] // level, a.shape[0] // level
+        small = cv2.resize(a, shape, interpolation=cv2.INTER_AREA)
+        gone = cv2.resize(np.float32(hole), shape, interpolation=cv2.INTER_AREA) > 0.01
+        now = spread(small, np.float32(~gone)) if guess is None else cv2.resize(guess, shape, interpolation=cv2.INTER_CUBIC)
+        now = np.where(gone[..., None], now, small)
+        whole = cv2.erode(np.uint8(~gone), np.ones((size, size), np.uint8), borderValue=0) > 0
+        sy, sx = np.nonzero(whole)
+        padded = np.pad(gone, half)
+        for _ in range(8 if level > 4 else 4):
+            wrap = np.pad(now, ((half, half), (half, half), (0, 0)), 'reflect')
+            view = np.lib.stride_tricks.sliding_window_view(wrap, (size, size), (0, 1))
+            book = view[sy, sx].reshape(len(sy), -1)
+            touch = cv2.dilate(np.uint8(gone), np.ones((size, size), np.uint8)) > 0
+            ty, tx = np.nonzero(touch)
+            ask = view[ty, tx].reshape(len(ty), -1)
+            code = PCA(book, 20)
+            # A patch should come from about the same height, so that sky stays up.
+            tall = 0.15 * size / small.shape[0]
+            _, best = cKDTree(np.c_[code(book), tall * sy]).query(np.c_[code(ask), tall * ty])
+            total, count = np.zeros_like(wrap), np.zeros(wrap.shape[:2], np.float32)
+            pick = view[sy[best], sx[best]]
+            for dy in range(size):
+                for dx in range(size):
+                    # The middle of a patch counts most, which keeps the paint's own texture.
+                    w = np.exp(-((dy - half) ** 2 + (dx - half) ** 2) / 2.0)
+                    np.add.at(total, (ty + dy, tx + dx), pick[:, :, dy, dx] * w)
+                    np.add.at(count, (ty + dy, tx + dx), w)
+            mean = (total / np.maximum(count, 1e-6)[..., None])[half:-half, half:-half]
+            now = np.where(gone[..., None], mean, small)
+        guess = np.float32(now)
+    full = cv2.resize(guess, a.shape[1::-1], interpolation=cv2.INTER_CUBIC)
+    m = np.clip(soft(np.float32(cv2.dilate(hole, np.ones((13, 13), np.uint8))), 7), 0, 1)[..., None]
+    return a * (1 - m) + full * m
+
+
+def PCA(rows, n):
+    mean = rows.mean(0)
+    axes = np.linalg.svd((rows - mean)[:: max(1, len(rows) // 4000)], full_matrices=False)[2][:n].T
+    return lambda q: (q - mean) @ axes
+
+
+def quiet(a):
+    """Take out film grain and nothing else. Colour is known more coarsely."""
+    lab = cv2.cvtColor(np.float32(np.clip(a, 0, 1)), cv2.COLOR_RGB2LAB)
+    light = lab[..., 0]
+    lab[..., 0] = bm3d.bm3d(light / 100, 0.045) * 100
+    for i in (1, 2):
+        lab[..., i] = guided(lab[..., 0] / 100, soft(lab[..., i], 3), 14, 1e-3)
+    return cv2.cvtColor(np.float32(lab), cv2.COLOR_LAB2RGB)
+
+
+def graded(a, known):
+    """The fresco out of the haze and the porch's shade, never full white."""
+    lab = cv2.cvtColor(np.float32(np.clip(a, 0, 1)), cv2.COLOR_RGB2LAB)
+    low, high_ = np.percentile(lab[..., 0][known > 0], (1, 99))
+    x = np.clip((lab[..., 0] - low) / (high_ - low), 0, 1.05)
+    lab[..., 0] = 25 + 65 * x**0.8
+    for i, aim in ((1, 1.5), (2, 6.5)):
+        lab[..., i] = (lab[..., i] - np.median(lab[..., i])) * 1.5 + aim
+    a = cv2.resize(cv2.cvtColor(np.float32(lab), cv2.COLOR_LAB2RGB), (1536, 944), interpolation=cv2.INTER_CUBIC)
+    lime = np.random.default_rng(1925).normal(0, 1, a.shape[:2]).astype(np.float32)
+    lime = soft(lime, 1.1) * 0.022 + soft(lime, 5) * 0.05
+    return np.clip(a * (1 + lime[..., None]), 0, 1)
 
 
 if __name__ == '__main__':
+    folder = Path(sys.argv[1])
     plates = {n: cv2.imread(str(folder / (n + '.jpg'))) for n in ('A45579S', 'A45580S', 'A45494')}
     to_second = same_tripod(plates['A45579S'], plates['A45580S'])
     for name, spec in panels.items():
