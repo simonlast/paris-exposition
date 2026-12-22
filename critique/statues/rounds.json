@@ -460,6 +460,20 @@
     "worst": "16: face smears, staff thins to a wire; ranked above the mother and child; proportions not measured yet, so it rests",
     "date": "2026-12-22"
   },
+  "petit-tympanum-high": {
+    "shape": "10f11ae3bd0b62fe",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "4: figures drawn out of the wall as torn sheets; the draped figure right of the middle has no readable head",
+    "date": "2026-12-22"
+  },
+  "petit-tympanum-low": {
+    "shape": "6b202551e3af9afe",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "12: a thin sheet from the side, the lower leg breaks into slivers; the left arm is not joined at the elbow",
+    "date": "2026-12-22"
+  },
   "petit-venus": {
     "shape": "3e1370a30008a11c",
     "verdict": "fail",
