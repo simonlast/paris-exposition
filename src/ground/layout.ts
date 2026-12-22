@@ -163,6 +163,16 @@ float quaySetts(vec2 p){
   return max(abs(p.y+.1*p.x-89.5)/1.005-7.4,104.-p.x);
 }`
 
+// The Place de la Concorde is one open road up to a long straight kerb, a pace
+// before the statue at the gate, worn pale (A47212S, A47214S). GLSL, metres
+// from that kerb, positive on the road.
+export const concordeKerb = 19.3
+export const concordeGLSL = `
+float concorde(vec2 p){
+  vec2 q=p-vec2(338.3,-155.3);
+  return min(min(.995*q.x-.0995*q.y-${concordeKerb.toFixed(1)},110.-q.x),62.-abs(.995*q.y+.0995*q.x));
+}`
+
 // Smooth pale footways follow the kerb along the avenue (A47096S, A47957S).
 // North of the river the whole square was trodden as smooth as the road, up
 // to the steps, the fences and the ironwork of the gate (A46151S, A45525,

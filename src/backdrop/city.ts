@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { cityShade, closeCity } from '../kit.ts'
 import { tussockGLSL, tussocks } from '../bedding.ts'
+import { concordeGLSL } from '../ground/layout.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
@@ -22,6 +23,9 @@ const streets = `
     plate=vec2(min(1.,wide.r*2.3),wide.g);
     road=mix(-3.,3.,wide.b);
   }
+  float place=concorde(vGround);
+  road=max(road,place);
+  plate.g*=1.-step(0.,place);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.
   vec2 askew=mat2(.82,.57,-.57,.82)*vGround, other=mat2(.36,.93,-.93,.36)*vGround;
@@ -37,6 +41,7 @@ const streets = `
   setts*=1.-.20*train(vGround.x/.19+.5*floor(vGround.y/.14),0.,.13,px/.19);
   vec3 pale=vec3(.285,.268,.238)*(.78+.4*grain);
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
+  setts*=mix(vec3(1.),vec3(1.95,1.86,1.68),smoothstep(0.,3.,place));
   setts*=1.-.3*gutter;
   // Wheels keep to lines beside the kerb.
   float line=road+.9*noise2(other*.07)+.25*grain;
@@ -107,7 +112,8 @@ export function city(scene: T.Scene) {
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGround=position.xz;')
     s.fragmentShader =
       'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
-      'float soft;\n#define TUFT_LOD(s) max(0.,log2(soft*256./(s)))\n' +
+      concordeGLSL +
+      '\nfloat soft;\n#define TUFT_LOD(s) max(0.,log2(soft*256./(s)))\n' +
       tussockGLSL +
       pulseGLSL +
       s.fragmentShader
