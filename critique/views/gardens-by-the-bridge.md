@@ -4,23 +4,6 @@
 
 [All views](../climb.md)
 
-## A45587S
-
-**Pomone · garden** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45587S.webp" width="300" alt="Photograph A45587S"> | <img src="../../critique/pictures/A45587S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45587S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 2 | 61 |
-
-**release 8, first look: 4 of 4 off**
-
-1. A huge close-up of dark wooden posts and panels covers the right two thirds of the scene. The photograph has an open view there; the camera seems to be inside or right against a structure.
-2. Everything on that side is lost: the right half of the white building, the wide steps, the three big jars, the red railing and the black pavilion with its ringed frieze.
-3. In the part still visible, the walls are pale and sunlit with very faint shallow relief. The scene shows them dull grey with a bold, plainly repeating pattern, and its flower boxes are thin and spotted with large white blooms instead of full and bushy.
-
-**Next:** A Clichy display stands right against the camera. The move of the displays in release 9 may clear it. Draw it again first.
-
 ## A45593S
 
 **Pavillon du Gant · Lambert garden** · matters 5 of 5
@@ -53,6 +36,30 @@
 2. Frieze: the photograph shows dense, lace-like overlapping rings of beads, shells and petals, nearly filling the band. The scene has thin, angular, polygon-sided loops with coarse teeth and large empty areas of grid between them.
 3. Pillars and shopfronts: the photograph shows glossy black lacquer with bright reflections, creamy clusters of small rounded shells, and lit display cases. The scene has matt black posts, spiky faceted lumps for shells, and blank dark panels with nothing on show.
 
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
+2. The shops are black boards. The photograph has lit interiors, patterned walls, a framed glass case with cards and a showcase with bottles.
+3. Capitals and pilasters: dense, rounded white fruit and flowers. The scene has sharp shards and grey pebbles.
+4. Fascia: round, lace-like rings of beads and veined leaves over a flat band. The scene has kinked cords and blank tabs, with a marbled beam pushed through them.
+5. Lacquer: fluted, glossy black columns with slim copper bands. The scene has matt brown tubes with angular red bands.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Scrolls on the fascia | fail | fail | Straight segments, blank tabs for leaves |
+| Flower capital and pierced pilaster | fail | fail | Broken shells for flowers |
+| Planter | fail | fail | Two small plants at one side, bare soil |
+| Glass case | fail | fail | The case is missing |
+| Shop front behind | fail | fail | A blank black wall |
+| Row to the far end | fail | fail | Another building |
+| Capital, a few steps away | fail |  | Shards with no petal or fruit |
+| Planter, a few steps away | fail |  | Mostly bare soil, cuts into the column foot |
+| Shop front, a few steps away | fail |  | Blank charcoal boards |
+
+**Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
+
 ## A47095
 
 **La Maîtrise · From the south** · matters 4 of 5
@@ -82,6 +89,44 @@
 1. The column's crowning figure is a tall, angular, faceted pale group on a tiered scaly base. The scene has a smooth, rounded seated doll in tan on a ring of plain blocks.
 2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground. *Does not count: the damp marks.*
 3. The black pavilion's frieze is a dense chain of thick overlapping rings covered in pale studs. In the scene the rings are thin, dull and widely spaced, so the band reads mostly as plain brown. The roof hedges are also shaggy and too thick instead of neatly clipped.
+
+## A45587S
+
+**Pomone · garden** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45587S.webp" width="300" alt="Photograph A45587S"> | <img src="../../critique/pictures/A45587S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45587S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 2 | 61 |
+
+**release 8, first look: 4 of 4 off**
+
+1. A huge close-up of dark wooden posts and panels covers the right two thirds of the scene. The photograph has an open view there; the camera seems to be inside or right against a structure.
+2. Everything on that side is lost: the right half of the white building, the wide steps, the three big jars, the red railing and the black pavilion with its ringed frieze.
+3. In the part still visible, the walls are pale and sunlit with very faint shallow relief. The scene shows them dull grey with a bold, plainly repeating pattern, and its flower boxes are thin and spotted with large white blooms instead of full and bushy.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 3 · light 2 · beauty 2.5
+
+1. Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.
+2. Planting: deep, closed, bushy masses bulge along every terrace, and a loose twiggy bush spills over the grass at left. The scene has thin sprigs with gaps, and a clipped block.
+3. Arcade: broad overlapping discs of several bead rows over deep, open shade. The scene has thin hoops on flat brown, above closed grey panels.
+4. The large jar at right is dark, blue-grey and lumpy. In the photograph all three jars are the same pale stone.
+5. Windows and sign: pale panes set back behind thin ochre bars, and small shallow letters darker than the wall. The scene has thick white bars and chunky white letters.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Planted terraces | fail | fail | A thin row of separate sprigs, the wall shows through |
+| Lettering and windows | fail | fail | Flat grey panels with thick white bars |
+| Jars and steps | fail | fail | The right jar looks like cast lead |
+| Arcade with scrolls | fail | fail | Thin hoops with empty brown between them |
+| Hedge at the foot of the wall | fail | fail | The lawn is a green sheet with leaf scraps on it |
+| Windows, a few steps away | fail |  | The plinth is a black void |
+| Steps, a few steps away | fail |  | The paving is blurred like cardboard |
+| Hedge, a few steps away | fail |  | Bare green plastic with a black seam |
+
+**Next:** Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.
 
 ## A45590
 

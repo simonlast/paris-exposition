@@ -269,7 +269,7 @@
  "A45560S": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.",
   "simon": [],
   "verdicts": [
    {
@@ -296,6 +296,76 @@
      "The dense trees between the tower and Studium Louvre are thin."
     ],
     "holds": "The flower beds, chairs and the domed kiosk are there now."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.",
+     "Camera: the Louvre pavilion looms and is cut off, the kerb runs steeply across. In the photograph it stands back with its whole roof, and the kerb is almost level.",
+     "Middle distance: tall dark trees, two white lattice posts with a garland, a small kiosk with a pointed roof and a pale lamp. The scene has low trees, apartment houses with torn roof edges, and none of the small things.",
+     "Louvre doors: a deep dark entrance with a gleaming column. The scene has flat gridded boards, a loose white stick across each door, a melted gold post, and ENTREE on both doors.",
+     "The bays hold crude dummies with egg heads. In the photograph pale panels close them."
+    ],
+    "holds": "The wine tower, the letters of STUDIUM LOUVRE and the panels over the bays.",
+    "close": [
+     {
+      "name": "Sign and entrance",
+      "real": false,
+      "true": false,
+      "worst": "Floating sticks, a smeared gold post"
+     },
+     {
+      "name": "Terrace, vases and roof letters",
+      "real": false,
+      "true": false,
+      "worst": "The bouquet is a mustard egg with balls on it"
+     },
+     {
+      "name": "Diamond pavilion",
+      "real": false,
+      "true": false,
+      "worst": "No awnings, roof edges of the houses stick out as loose blades"
+     },
+     {
+      "name": "Wine tower",
+      "real": false,
+      "true": false,
+      "worst": "Windows like printed wallpaper"
+     },
+     {
+      "name": "Trees and small stands",
+      "real": false,
+      "true": false,
+      "worst": "The lamp post hides everything"
+     },
+     {
+      "name": "Chairs and ground",
+      "real": false,
+      "true": false,
+      "worst": "Chairs cloned into a fence, blotched ground"
+     },
+     {
+      "name": "Entrance, a few steps away",
+      "real": false,
+      "worst": "The sticks hang in front of the doors"
+     },
+     {
+      "name": "Diamond pavilion, a few steps away",
+      "real": false,
+      "worst": "A blank grey board for a window"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -415,7 +485,7 @@
  "A47136S": {
   "owner": "Cours-la-Reine",
   "matters": 4,
-  "next": "",
+  "next": "Judged on the old front. Draw it again when the rebuilt front and frieze are released.",
   "simon": [],
   "verdicts": [
    {
@@ -428,6 +498,81 @@
      "The setting on the right is empty. The photograph shows a hedge and grass along the wall, bare-branched trees in front of the tower and a lower stage at its foot; the scene has open sand, a bare smooth tower wall and a long row of extra windows."
     ],
     "holds": "The main masses, the porch with its square pillars and the front frieze panel are in the right places."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 2.5,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "Carving: a long row of figures on the side, small reliefs below it and statues on the tower. The scene has blank brown boards, and on the front a lump with a stepped pixel edge.",
+     "Skyline: a drum with an ornamented edge over receding tiers, broken by blocks and slabs. The scene has a plain box with a lid.",
+     "Garden: hedge, grass, flower boxes under three windows, a slim evergreen, a white lattice and trees before the tower. The scene has bare paving.",
+     "The left wing with its grilled window, the great mast with a furled flag, and the tall double lamp are missing.",
+     "Windows and doors are black sheets with thin bars. The photograph has patterned iron grilles and stepped jambs."
+    ],
+    "holds": "The main masses and the lettering of BELGIQUE.",
+    "close": [
+     {
+      "name": "Frieze and name",
+      "real": false,
+      "true": false,
+      "worst": "Melted slab with a pixel edge on black board"
+     },
+     {
+      "name": "Porch and steps",
+      "real": false,
+      "true": false,
+      "worst": "The left wing is missing"
+     },
+     {
+      "name": "Crown and side frieze",
+      "real": false,
+      "true": false,
+      "worst": "Three blank boards for a row of figures"
+     },
+     {
+      "name": "Tower",
+      "real": false,
+      "true": false,
+      "worst": "Boxes for statues"
+     },
+     {
+      "name": "Double lamp and trees",
+      "real": false,
+      "true": false,
+      "worst": "The lamp is missing"
+     },
+     {
+      "name": "Windows, hedge and lattice",
+      "real": false,
+      "true": false,
+      "worst": "The garden is missing"
+     },
+     {
+      "name": "Frieze, a few steps away",
+      "real": false,
+      "worst": "Lumps like melted soap"
+     },
+     {
+      "name": "Porch, a few steps away",
+      "real": false,
+      "worst": "Tiles look glued on, doors are brown sheets"
+     },
+     {
+      "name": "Windows, a few steps away",
+      "real": false,
+      "worst": "Black panes, light leaking down a joint"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -444,7 +589,7 @@
  "CNAM-III-5": {
   "owner": "Italy and the outer pavilions",
   "matters": 5,
-  "next": "",
+  "next": "Find out which gate, and which side, the photograph shows.",
   "simon": [],
   "verdicts": [
    {
@@ -460,6 +605,76 @@
     "aside": {
      "3": "the bare trees and which side the sun is on."
     }
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 2,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "This may be another gate, or the other side of this one. The photograph has seven slim figures in the relief, a wide opening, a two-storey building with a balcony and a Paris street lamp at left, and trees behind. The scene has five heavy figures, a narrow opening, a palace colonnade and no trees there. Settle the place before building anything.",
+     "The trees at left and in the opening are metre-wide flat shapes.",
+     "The striped mast with pennants stands in front of the third and fourth gates. The photograph has a clear row shrinking into the distance.",
+     "A long dark band, a hedge or a fence, ties the feet of all the pillars together. It is missing.",
+     "The cornice is a stack of several mouldings. The scene has one plain slab with small slots."
+    ],
+    "holds": "The type of gate and the rhythm of the pillars.",
+    "close": [
+     {
+      "name": "Relief over the door",
+      "real": false,
+      "true": false,
+      "worst": "Another relief, and melted"
+     },
+     {
+      "name": "Pillar and its stepped top",
+      "real": false,
+      "true": false,
+      "worst": "Organ pipes and a smooth bullet on top"
+     },
+     {
+      "name": "Cornice and trees behind",
+      "real": false,
+      "true": false,
+      "worst": "Every tree is missing"
+     },
+     {
+      "name": "Opening",
+      "real": false,
+      "true": false,
+      "worst": "Too narrow, with a tree of giant flat shapes in it"
+     },
+     {
+      "name": "Second pair and the avenue",
+      "real": false,
+      "true": false,
+      "worst": "Striped mast in front of the gates"
+     },
+     {
+      "name": "Lamp and neighbour",
+      "real": false,
+      "true": false,
+      "worst": "Another place: no lamp, no building, no notice"
+     },
+     {
+      "name": "Relief, a few steps away",
+      "real": false,
+      "worst": "Shallow pillows, blank faces"
+     },
+     {
+      "name": "Opening, a few steps away",
+      "real": false,
+      "worst": "The booth is an empty box of thin sheets"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -566,7 +781,7 @@
  "A46137S": {
   "owner": "Italy and the outer pavilions",
   "matters": 5,
-  "next": "",
+  "next": "A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.",
   "simon": [],
   "verdicts": [
    {
@@ -579,6 +794,76 @@
      "The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe."
     ],
     "holds": "The rhythm of pylons, gateways and screens and the clock tower are close to the right places, though the fence sits slightly high."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.",
+     "Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.",
+     "Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.",
+     "Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.",
+     "Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers."
+    ],
+    "holds": "Piers, doors and screens line up with the photograph.",
+    "close": [
+     {
+      "name": "Metal screen",
+      "real": false,
+      "true": false,
+      "worst": "Thick stone-like slabs for thin bright ribbons"
+     },
+     {
+      "name": "Door and its relief",
+      "real": false,
+      "true": false,
+      "worst": "Pale, shallow, melted relief"
+     },
+     {
+      "name": "Chariot on the palace",
+      "real": false,
+      "true": false,
+      "worst": "No face, paddles for wings, a wobbling wheel"
+     },
+     {
+      "name": "Feathery tree, balustrade and urns",
+      "real": false,
+      "true": false,
+      "worst": "Wrong kind of tree, square blocks for balusters"
+     },
+     {
+      "name": "Stepped tops and the brick hall",
+      "real": false,
+      "true": false,
+      "worst": "Light and dark reversed"
+     },
+     {
+      "name": "Hedge, posts, lamp and stall",
+      "real": false,
+      "true": false,
+      "worst": "The lamp looks like a toy"
+     },
+     {
+      "name": "Screen, a few steps away",
+      "real": false,
+      "worst": "Arches are visibly made of straight pieces, bars end in mid-air"
+     },
+     {
+      "name": "Relief, a few steps away",
+      "real": false,
+      "worst": "Pitted, blistered plateaus"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -716,7 +1001,7 @@
  "CNAM-II-10": {
   "owner": "Italy and the outer pavilions",
   "matters": 5,
-  "next": "",
+  "next": "Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.",
   "simon": [],
   "verdicts": [
    {
@@ -729,6 +1014,76 @@
      "The screens and lower gates: the photograph has dense overlapping arcs, dark gates closing the whole opening, and white booths by the far gateway. The scene has sparse branching stems, only two short gate pieces with a wide gap, and no booths."
     ],
     "holds": "The stepped pylons and their receding order are recognisable and roughly in place."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 2,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.",
+     "Palace behind the gate: the dome has a crested top platform, finials and a sculpted face, and the roof a row of small finials over a dark colonnade. The scene has a bare dome with visible flat facets, too large and too far right, on a plain cream wall.",
+     "Reliefs over the doors: sharp, deeply cut figures in strong shade. The scene has soft, faceless, swollen bodies.",
+     "The low iron fence runs almost unbroken across the gap, with fine infill. The scene has two short pieces, and the slatted gate and small barred stand by the left pillar are missing.",
+     "Pillar crown: ragged tiers with one deep dark cleft almost to the tip. The scene has tidy rows of round tubes with a smooth capsule on top."
+    ],
+    "holds": "Pillars, screens and doors stand in the right order and nothing floats behind them any more.",
+    "close": [
+     {
+      "name": "Pillar and its stepped top",
+      "real": false,
+      "true": false,
+      "worst": "Round pipes in neat tiers and a capsule as finial"
+     },
+     {
+      "name": "Relief over the door",
+      "real": false,
+      "true": false,
+      "worst": "Bodies melt together, no faces, an arm runs into the head"
+     },
+     {
+      "name": "Far gate and the palace dome",
+      "real": false,
+      "true": false,
+      "worst": "Dome is a bare lid of flat facets"
+     },
+     {
+      "name": "Right pillars",
+      "real": false,
+      "true": false,
+      "worst": "Booths are grey blocks, the ironwork beside them is missing"
+     },
+     {
+      "name": "Foot of the left pillar, fence and kerb",
+      "real": false,
+      "true": false,
+      "worst": "The booth looks carved from the pillar and stands on tiny feet"
+     },
+     {
+      "name": "Ground",
+      "real": false,
+      "true": false,
+      "worst": "One even mosaic, no wear, smeared in the shade"
+     },
+     {
+      "name": "Relief, a few steps away",
+      "real": false,
+      "worst": "Same soft edge everywhere, no undercutting"
+     },
+     {
+      "name": "Right pillars, a few steps away",
+      "real": false,
+      "worst": "The lattice reads as bent plastic pipe with loose ends"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -861,7 +1216,7 @@
  "A45492": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "",
+  "next": "Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.",
   "simon": [],
   "verdicts": [
    {
@@ -874,6 +1229,82 @@
      "Light and distance: the photograph has dark, crisp towers and a dark Invalides dome and roofs. In the scene they fade to pale cream and white, with little contrast, and the road is a blank white sheet."
     ],
     "holds": "Layout, camera, lamps, stepped arches and the tiled-roof house on the right are all recognisable and close to position."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.",
+     "Planting round the pool: full, fine-leaved bushes. The scene has sticks with loose square chips, many hanging in the air.",
+     "Pool: dark water that mirrors plants and wall, scattered with many small pads. The scene has a flat grey-green sheet without reflections.",
+     "The two gilt statues are different figures with hair, bent limbs and drapery. The scene has the same bald, kneeling dummy twice.",
+     "Invalides: a great arched bay under a curved slate roof, a richly worked dome, tall chimneys. The scene has a blank pale half-disc, stripes for a dome and no chimneys, all bleached."
+    ],
+    "holds": "The axis, the lamps and the main masses on both sides.",
+    "close": [
+     {
+      "name": "Left mosaic arch",
+      "real": false,
+      "true": false,
+      "worst": "A smooth bald doll, seen from behind"
+     },
+     {
+      "name": "Right mosaic arch",
+      "real": false,
+      "true": false,
+      "worst": "The same doll, and a chain that ends in mid-air"
+     },
+     {
+      "name": "Pool, lilies and tall plants",
+      "real": false,
+      "true": false,
+      "worst": "Water like painted board"
+     },
+     {
+      "name": "Facing of the low wall",
+      "real": false,
+      "true": false,
+      "worst": "One blurred brown smear, no slabs"
+     },
+     {
+      "name": "Invalides at the end",
+      "real": false,
+      "true": false,
+      "worst": "A blank half-disc stuck before the drum"
+     },
+     {
+      "name": "Wine tower at left",
+      "real": false,
+      "true": false,
+      "worst": "The slanted brick planes and the pier are missing"
+     },
+     {
+      "name": "Lyon roof and tower at right",
+      "real": false,
+      "true": false,
+      "worst": "Scales too large, a dormer that is not in the plate"
+     },
+     {
+      "name": "Arch, a few steps away",
+      "real": false,
+      "worst": "Boxes show below the curve, the chain holds on to nothing"
+     },
+     {
+      "name": "Pool, a few steps away",
+      "real": false,
+      "worst": "Flat square leaves, a blank platform"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -1255,7 +1686,7 @@
  "A45587S": {
   "owner": "Gardens by the bridge",
   "matters": 4,
-  "next": "A Clichy display stands right against the camera. The move of the displays in release 9 may clear it. Draw it again first.",
+  "next": "Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.",
   "simon": [],
   "verdicts": [
    {
@@ -1268,6 +1699,75 @@
      "In the part still visible, the walls are pale and sunlit with very faint shallow relief. The scene shows them dull grey with a bold, plainly repeating pattern, and its flower boxes are thin and spotted with large white blooms instead of full and bushy."
     ],
     "holds": "The left strip of the white building lines up well, with its steps, cornices and planted ledges at the right size."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.",
+     "Planting: deep, closed, bushy masses bulge along every terrace, and a loose twiggy bush spills over the grass at left. The scene has thin sprigs with gaps, and a clipped block.",
+     "Arcade: broad overlapping discs of several bead rows over deep, open shade. The scene has thin hoops on flat brown, above closed grey panels.",
+     "The large jar at right is dark, blue-grey and lumpy. In the photograph all three jars are the same pale stone.",
+     "Windows and sign: pale panes set back behind thin ochre bars, and small shallow letters darker than the wall. The scene has thick white bars and chunky white letters."
+    ],
+    "holds": "Layout: masses, steps, jars, chairs and arcade stand where they should.",
+    "close": [
+     {
+      "name": "Planted terraces",
+      "real": false,
+      "true": false,
+      "worst": "A thin row of separate sprigs, the wall shows through"
+     },
+     {
+      "name": "Lettering and windows",
+      "real": false,
+      "true": false,
+      "worst": "Flat grey panels with thick white bars"
+     },
+     {
+      "name": "Jars and steps",
+      "real": false,
+      "true": false,
+      "worst": "The right jar looks like cast lead"
+     },
+     {
+      "name": "Arcade with scrolls",
+      "real": false,
+      "true": false,
+      "worst": "Thin hoops with empty brown between them"
+     },
+     {
+      "name": "Hedge at the foot of the wall",
+      "real": false,
+      "true": false,
+      "worst": "The lawn is a green sheet with leaf scraps on it"
+     },
+     {
+      "name": "Windows, a few steps away",
+      "real": false,
+      "worst": "The plinth is a black void"
+     },
+     {
+      "name": "Steps, a few steps away",
+      "real": false,
+      "worst": "The paving is blurred like cardboard"
+     },
+     {
+      "name": "Hedge, a few steps away",
+      "real": false,
+      "worst": "Bare green plastic with a black seam"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -1675,7 +2175,7 @@
  "A47099": {
   "owner": "Gardens by the bridge",
   "matters": 3,
-  "next": "",
+  "next": "The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.",
   "simon": [],
   "verdicts": [
    {
@@ -1688,6 +2188,81 @@
      "Pillars and shopfronts: the photograph shows glossy black lacquer with bright reflections, creamy clusters of small rounded shells, and lit display cases. The scene has matt black posts, spiky faceted lumps for shells, and blank dark panels with nothing on show."
     ],
     "holds": "The nearest pillar, its red bands, lattice strip and octagonal planter are in roughly the right place."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "finds": [
+     "The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.",
+     "The shops are black boards. The photograph has lit interiors, patterned walls, a framed glass case with cards and a showcase with bottles.",
+     "Capitals and pilasters: dense, rounded white fruit and flowers. The scene has sharp shards and grey pebbles.",
+     "Fascia: round, lace-like rings of beads and veined leaves over a flat band. The scene has kinked cords and blank tabs, with a marbled beam pushed through them.",
+     "Lacquer: fluted, glossy black columns with slim copper bands. The scene has matt brown tubes with angular red bands."
+    ],
+    "holds": "The structure of one bay: pier, rolled beam, pilaster, planter.",
+    "close": [
+     {
+      "name": "Scrolls on the fascia",
+      "real": false,
+      "true": false,
+      "worst": "Straight segments, blank tabs for leaves"
+     },
+     {
+      "name": "Flower capital and pierced pilaster",
+      "real": false,
+      "true": false,
+      "worst": "Broken shells for flowers"
+     },
+     {
+      "name": "Planter",
+      "real": false,
+      "true": false,
+      "worst": "Two small plants at one side, bare soil"
+     },
+     {
+      "name": "Glass case",
+      "real": false,
+      "true": false,
+      "worst": "The case is missing"
+     },
+     {
+      "name": "Shop front behind",
+      "real": false,
+      "true": false,
+      "worst": "A blank black wall"
+     },
+     {
+      "name": "Row to the far end",
+      "real": false,
+      "true": false,
+      "worst": "Another building"
+     },
+     {
+      "name": "Capital, a few steps away",
+      "real": false,
+      "worst": "Shards with no petal or fruit"
+     },
+     {
+      "name": "Planter, a few steps away",
+      "real": false,
+      "worst": "Mostly bare soil, cuts into the column foot"
+     },
+     {
+      "name": "Shop front, a few steps away",
+      "real": false,
+      "worst": "Blank charcoal boards"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -2026,7 +2601,7 @@
  "A47963": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "Remove the old plain roof of plot 36, which still floats over the new model.",
+  "next": "Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.",
   "simon": [],
   "verdicts": [
    {
@@ -2039,6 +2614,81 @@
      "The kiosk's materials and light are off. The photograph has pale dome panels in bright sun with soft muted gable undersides and one string of discs per post; the scene has blue-grey glass, saturated orange undersides and doubled strings of discs in flat grey light."
     ],
     "holds": "The kiosk itself is close in shape: faceted dome, pointed gables, dark oval medallions and patterned frieze."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Left foreground: two tall metal gate frames with pierced panels and pennants, a stepped terrace and folding chairs. The scene has empty paving.",
+     "Windows and door: pale, luminous panes and things behind the grille. The scene has black boards between grey gradients, with open gaps to the sky at the edges.",
+     "Honeycomb points: thin, grey-gold, see-through glass. The scene has opaque orange boards in thick wooden frames.",
+     "Columns: tall oval grooved medallions that touch like a chain. The scene has round buttons set apart, cut off by the base.",
+     "Middle distance: a tall lamp mast and a small shingled kiosk are missing, and the corner of the Louvre pavilion has another ground floor."
+    ],
+    "holds": "The crystal roof, its panels and the points have the right outline.",
+    "close": [
+     {
+      "name": "Crystal roof",
+      "real": false,
+      "true": false,
+      "worst": "Bars like wood trim, smeared shadows on the panes"
+     },
+     {
+      "name": "Patterned points and medallions",
+      "real": false,
+      "true": false,
+      "worst": "Opaque orange honeycomb"
+     },
+     {
+      "name": "Doors and twisted columns",
+      "real": false,
+      "true": false,
+      "worst": "Discs like buttons, a near-black window"
+     },
+     {
+      "name": "Pavilion at left",
+      "real": false,
+      "true": false,
+      "worst": "The gate frames and the terrace are missing"
+     },
+     {
+      "name": "Louvre terrace beyond",
+      "real": false,
+      "true": false,
+      "worst": "Another ground floor"
+     },
+     {
+      "name": "Ground and shade",
+      "real": false,
+      "true": false,
+      "worst": "Smeared sideways in long streaks"
+     },
+     {
+      "name": "Points, a few steps away",
+      "real": false,
+      "worst": "Sky shows through a slit in the wall"
+     },
+     {
+      "name": "Doors, a few steps away",
+      "real": false,
+      "worst": "You can see through the building beside the column"
+     },
+     {
+      "name": "Left pavilion, a few steps away",
+      "real": false,
+      "worst": "Bricks look printed, windows are black sheets"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -2369,7 +3019,7 @@
  "A47957S": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "",
+  "next": "Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.",
   "simon": [],
   "verdicts": [
    {
@@ -2385,6 +3035,87 @@
     "aside": {
      "3": "the wet road. Tyre tracks still count."
     }
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.",
+     "Carved relief on the wall: a wide, shallow, finely worked shield that grows out of the wall. The scene has a swollen lump of tubes and spikes on a pasted slab.",
+     "Row of urns: seven different vessels in clear view. The scene hides the middle of the row behind a wide conifer with a black core, and the urns are faceted.",
+     "Road: worn, with fine wheel tracks, patches and grain. The scene has a smooth beige fog over more than a third of the picture.",
+     "Far end: one long high wall with figures on top at right. The scene has a low pavilion with windows, and bright orange statues on the bridge."
+    ],
+    "holds": "Wine tower, Lyon roof and lamps line up.",
+    "close": [
+     {
+      "name": "Carved arms on the wall",
+      "real": false,
+      "true": false,
+      "worst": "Foam rolls and torn dough, sides pulled into ribs"
+     },
+     {
+      "name": "Wine tower and pergola roof",
+      "real": false,
+      "true": false,
+      "worst": "Pergola is a comb of loose sticks"
+     },
+     {
+      "name": "Row of urns",
+      "real": false,
+      "true": false,
+      "worst": "A conifer hides the row"
+     },
+     {
+      "name": "Flower bed and kerb",
+      "real": false,
+      "true": false,
+      "worst": "The bed is missing"
+     },
+     {
+      "name": "Lamps down the avenue",
+      "real": false,
+      "true": false,
+      "worst": "Conifers show a black spike inside"
+     },
+     {
+      "name": "Far end",
+      "real": false,
+      "true": false,
+      "worst": "Another building at right"
+     },
+     {
+      "name": "Road",
+      "real": false,
+      "true": false,
+      "worst": "Could be a studio floor"
+     },
+     {
+      "name": "Relief, a few steps away",
+      "real": false,
+      "worst": "No arm, hand or leaf can be named"
+     },
+     {
+      "name": "Urns, a few steps away",
+      "real": false,
+      "worst": "Black core in the conifer"
+     },
+     {
+      "name": "Flower bed, a few steps away",
+      "real": false,
+      "worst": "No bed at all"
+     }
+    ]
    }
   ],
   "pictures": [
