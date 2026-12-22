@@ -78,7 +78,8 @@ def shapes(features):
 # Monuments and pavilions with their own models. x0, z0, x1, z1.
 OWN = unary_union([box(*b) for b in [
     (-134, 60, 128, 592),  # Esplanade and its station
-    (-150, 592, 150, 1090),  # Hôtel des Invalides
+    (-110, 725, 102, 861),  # Hôtel des Invalides
+    (-38, 861, 28, 1000),  # Its two churches
     (-250, -385, -48, -150),  # Grand Palais
     (30, -345, 140, -195),  # Petit Palais
     (384, 128, 394, 146),  # Portico of the Palais Bourbon
@@ -95,6 +96,18 @@ def slant(a, b, near, far):
     return Polygon([(a, near - 0.1 * a), (b, near - 0.1 * b), (b, far - 0.1 * b), (a, far - 0.1 * a)])
 
 
+# The forecourt of the Invalides from A-145_0002: a moat, and lawns fanning out
+# from the gate. The plan is even about x = -1.8.
+def pair(*corners):
+    return [Polygon(corners), Polygon([(-3.6 - x, z) for x, z in corners])]
+
+
+MOAT = pair((-112.8, 722), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 613), (-15.3, 617),
+            (-43.5, 617), (-43.5, 623), (-104.3, 633), (-104.3, 722))
+FORECOURT = box(-104.3, 617, 100.7, 727)
+LAWNS = (pair((-92, 647), (-31.3, 637.2), (-29, 642.4), (-92, 714))
+         + pair((-20, 647), (-55.6, 718), (-86, 718)) + pair((-9.8, 650), (-9.8, 718), (-50.6, 718)))
+
 # The exposition's own ground, and the river with the quays modelled there.
 WEST, EAST_END = -1000, 472
 SITE = unary_union([
@@ -105,6 +118,7 @@ SITE = unary_union([
     slant(-840, 374, 50, 70),
     slant(-150, 150, 50, 100),
     box(-132, 60, 128, 588),
+    *MOAT,
 ])
 
 
@@ -121,14 +135,14 @@ def main():
             continue
         line = transform(shape(f['geometry']), local, include_z=False)
         ways.append(line.buffer(max(3.5, 0.62 * (q['largeur_de_chaussee'] or 6))))
-    roads = unary_union(ways)
-    kerbs = roads.buffer(4.5)
+    roads = unary_union(ways).difference(FORECOURT)
+    kerbs = roads.buffer(4.5).difference(FORECOURT)
     # Lawns of the avenue and the court of the Petit Palais (A-144_0025).
     lawns = [box(x * 31 - 7, z - 11, x * 31 + 7, z + 11) for x in (-1, 1) for z in (-328,)]
     lawns += [box(39.5, a, 43.2, b) for a, b in ((-313, -283), (-253, -223))]
     court = Point(66, -268).buffer(22).intersection(box(68, -300, 100, -240))
     paths = unary_union([LineString([(60, -268), (100, -268)]).buffer(2), Point(80, -268).buffer(3.4)])
-    lawns += list(parts(court.difference(paths)))
+    lawns += list(parts(court.difference(paths))) + LAWNS
     out = []
     for p, q in houses:
         c = p.centroid
@@ -238,7 +252,7 @@ def main():
     print('far blocks', len(blocks), sum(len(x) for b in blocks for x in b[0]))
 
     # Trees stand inside the surveyed canopy at a mature pitch.
-    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100)])
+    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-112.8, 606, 109.2, 728)])
     spots = []
     for g in green:
         if g.centroid.x**2 + g.centroid.y**2 > 2150**2:
@@ -306,10 +320,10 @@ def main():
     path.write_bytes(zlib.compress(bytes(data), 9))
     print(path.name, len(data), '->', path.stat().st_size, 'corners', len(corners))
 
-    paint(out, filled, green + lawns, water, bare, roads, kerbs)
+    paint(out, filled, green, water, bare, roads, kerbs, lawns)
 
 
-def paint(out, filled, green, water, trees, roads, kerbs):
+def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     """Red: light left by houses and trees. Green: turf and gardens.
     Blue: distance to the nearest front, up to 20 m, for footways."""
     w, d = int((X1 - X0) / CELL), int((Z1 - Z0) / CELL)
@@ -364,7 +378,7 @@ def paint(out, filled, green, water, trees, roads, kerbs):
     loose = np.clip((dist - 9) / 3, 0, 1)
     ground = 255 * (1 - kerb) + kerb * (0.08 * 255 * (1 - road) + 0.5 * 255 * road)
     blue = blue * (1 - loose) + ground * loose
-    turf = turf * (1 - kerb)
+    turf = np.maximum(turf * (1 - kerb), 255 * mask(unary_union(lawns)))
     im = Image.fromarray(np.dstack((red, turf, blue)).clip(0, 255).astype('u1'))
     path = ROOT / 'public/city/ground.webp'
     im.save(path, quality=82, method=6)
