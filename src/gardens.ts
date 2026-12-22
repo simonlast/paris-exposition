@@ -186,6 +186,50 @@ export function conifer(x: number, z: number, radius: number, h: number, y = 0) 
   plant('yew', sprouts)
 }
 
+// A young cedar in postcard 696. Level tiers of foliage around one trunk,
+// wider than the tree is high, with daylight between them.
+export function cedar(x: number, z: number, radius: number, h: number) {
+  const r = dice(x, z)
+  const bark = 0x4a4034
+  const sprouts: Sprout[] = []
+  beam(x, 0, z, x + 0.12, h * 0.96, z - 0.08, 0.3, 0.3, bark)
+  const tiers = 7
+  for (let k = 0; k < tiers; k++) {
+    const t = k / (tiers - 1)
+    const y = h * (0.2 + 0.77 * t)
+    const reach = radius * Math.pow(1 - 0.9 * t, 0.85)
+    const limbs = Math.max(3, Math.round(7 - 3 * t))
+    for (let i = 0; i < limbs; i++) {
+      const a = i * (6.283 / limbs) + k * 2.4 + 0.7 * r()
+      const long = reach * (0.5 + 0.62 * r())
+      const level = y + 0.75 * (r() - 0.5)
+      const c = Math.cos(a),
+        s = Math.sin(a)
+      // Limbs rise from the trunk and level out at their tips.
+      const height = (u: number) => level - 0.05 * long + 0.1 * long * Math.sin(1.9 * u)
+      beam(x, height(0) - 0.16, z, x + c * long * 0.8, height(0.8) - 0.05, z + s * long * 0.8, 0.075, 0.075, bark)
+      const n = Math.round(23 * long + 6)
+      for (let j = 0; j < n; j++) {
+        const u = 0.16 + 0.84 * Math.sqrt((j + r()) / n)
+        const half = long * 0.3 * Math.sin(Math.PI * Math.min(0.97, 0.16 + 0.75 * u))
+        const v = half * (2 * r() - 1)
+        const size = 0.95 + 0.6 * r()
+        sprouts.push({
+          x: x + c * long * u - s * v,
+          y: height(u) + 0.16 * (r() - 0.5) - 0.12 * Math.abs(v),
+          z: z + s * long * u + c * v,
+          w: size,
+          h: size * 0.9,
+          turn: r() * 6.3,
+          // Sprays lie nearly flat and point outwards.
+          tilt: new T.Vector3(c * 1.5 - s * v, 0.35 + 0.7 * r(), s * 1.5 + c * v).normalize(),
+        })
+      }
+    }
+  }
+  plant('yew', sprouts)
+}
+
 // Clipped box around the rim of a terrace, `t` wide, breaking over the edge.
 export function parapet(x: number, y: number, z: number, w: number, d: number, h: number, t = 0.42) {
   for (const s of [-1, 1]) {

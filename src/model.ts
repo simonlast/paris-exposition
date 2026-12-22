@@ -133,6 +133,32 @@ export const clockGrove = [
   { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83 },
 ]
 export const honourGate = { inner: 7.45, pitch: 6.74, run: 11.4 }
+// Standing things around the gate, read off postcard 696 through its fitted
+// camera. Expect about two metres of error. Radius is the walking clearance.
+export const forecourt = {
+  // On the island, then before Belgium and Italy.
+  masts: [
+    { x: -8.3, z: -141.8, h: 12.8, r: 0.5, banded: false },
+    { x: 13.7, z: -113.4, h: 16.4, r: 0.95, banded: true },
+    { x: -13.5, z: -108.7, h: 14.4, r: 0.95, banded: true },
+  ],
+  lamps: [
+    { x: -6, z: -206.5, r: 0.4 },
+    { x: 12.9, z: -201.1, r: 0.4 },
+    { x: -6, z: -232, r: 0.4 },
+    { x: 12.9, z: -227, r: 0.4 },
+  ],
+  cedar: { x: 17, z: -200.6, r: 0.7 },
+  piers: [-5.05, 1.35, 5.55].map((x) => ({ x, z: -164.4, r: 0.45 })),
+}
+const forecourtStems = [
+  ...forecourt.masts,
+  ...forecourt.lamps,
+  forecourt.cedar,
+  ...forecourt.piers,
+  // The closed leaves of the middle entrance.
+  ...[2, 2.6, 3.2, 3.8, 4.4, 5].map((x) => ({ x, z: -164.4, r: 0.45 })),
+]
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
@@ -528,7 +554,10 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
         (Math.abs(side - 0.48) < 1.14 + pad || Math.abs(side - pitch + 0.48) < 1.14 + pad)
       )
         return true
-      if (k < 3 && Math.abs(side - pitch) < 0.49 + pad && front < pad && front > -run - pad) return true
+      // Clipped hedges stand against both faces of the ironwork, except in
+      // the passage beside the tourist office.
+      const bare = k === 2 && x < p.x && side > pitch
+      if (k < 3 && Math.abs(side - pitch) < (bare ? 0.49 : 1.12) + pad && front < pad && front > -run - pad) return true
     }
     return false
   }
@@ -542,6 +571,8 @@ export const extent = { west: -840, east: 392 }
 export function walkable(x: number, z: number) {
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
+  if (z < -105 && Math.abs(x) < 20)
+    for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||
     inClichy(x, z) ||
