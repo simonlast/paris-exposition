@@ -1,19 +1,23 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { defineConfig } from 'vite'
 
 // The site's host caches every file for four hours, whatever its contents.
-// Files in public/ keep their names between releases, so give the ones the
-// scene loads an address that changes with their contents. See src/files.ts.
+// Files in public/ keep their names between releases, so give them an address
+// that changes with their contents. See src/files.ts. A folder left out here
+// once paired a new release with an old city, and the site did not start.
 function contents(root) {
   const marks = {}
-  for (const dir of ['bridge', 'data', 'ground', 'plants'])
-    for (const name of readdirSync(join(root, 'public', dir)))
-      marks[dir + '/' + name] = createHash('sha256')
-        .update(readFileSync(join(root, 'public', dir, name)))
-        .digest('hex')
-        .slice(0, 10)
+  const base = join(root, 'public')
+  for (const entry of readdirSync(base, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue
+    const path = join(entry.parentPath, entry.name)
+    const name = relative(base, path).replaceAll(sep, '/')
+    // The archive's photographs keep their contents, and there are thousands.
+    if (name.startsWith('photos/')) continue
+    marks[name] = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 10)
+  }
   return marks
 }
 
