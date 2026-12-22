@@ -206,7 +206,8 @@ export function postesHit(x: number, z: number, pad = 0) {
     for (let i = 1; i < counter.length; i++)
       if (near(x, z, counter[i - 1], counter[i]) < 0.06 + p) return true
     // The writing shelf along the windows, and two benches.
-    if (x > 2.2 - p && z > -3.4 - p && z < 4.6 + p) return true
+    if (x > 2.2 - p && z > -1.65 - p && z < 4.6 + p) return true
+    if (Math.abs(x - chest.x) < 0.4 + p && Math.abs(z - chest.z) < 0.3 + p) return true
     return benches.some(([a, b, turn]) => {
       const [c, s] = [Math.cos(turn), Math.sin(turn)]
       const [u, v] = [(x - a) * c + (z - b) * s, -(x - a) * s + (z - b) * c]
@@ -220,10 +221,12 @@ export function postesHit(x: number, z: number, pad = 0) {
     if (near(x, z, body[i], body[(i + 1) % body.length]) < 0.05 + p) return true
   return x < -17.3 && x > -18.6 - p && z > -1.6 - p && z < 2.9 + p
 }
+// A low chest with papers on it stands beside the second bench.
+export const chest = { x: 0.45, z: 3.3 }
 // Benches of slats in the hall: middle, and the turn of their length in radians.
 export const benches: readonly (readonly [number, number, number])[] = [
   [0.15, 4.9, 1.25],
-  [0.75, -2.6, 1.57],
+  [-0.3, 2.1, 1.25],
 ]
 const near = (x: number, z: number, [a, b]: P, [c, d]: P) => {
   const [u, v] = [c - a, d - b]

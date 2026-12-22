@@ -5,6 +5,7 @@ import type { P } from './alsace.ts'
 import {
   bays,
   benches,
+  chest,
   counter,
   door,
   floor,
@@ -47,6 +48,8 @@ export function postesHall() {
   bar(f)
   screen(f)
   desks(f)
+  deskEnd(f)
+  papers(f)
   booths(f)
   writing(f)
   for (const [x, z, turn] of benches) f.at(x, floor, z, (turn * 180) / Math.PI, () => bench(f))
@@ -172,13 +175,13 @@ function toNorth(f: Form, l: number, r: number) {
   })
   f.use('stone', 0xb3a997)
   f.quad([l, floor, 0], [r, floor, 0], [r, floor, back], [l, floor, back])
-  f.use('plaster', 0xd2cab6)
+  f.use('plaster', 0xe2dac8)
   f.box((l + r) / 2, 3.5, back / 2, r - l, 0.4, -back - 0.02, 0.006)
   frame(f, [l, r, floor, 3.9], 0.07, 0.03)
 }
 // The dark opening in the north-west corner, shut by a pair of plain doors.
 function staff(f: Form, x: number) {
-  f.use('oak', dark, 0.95)
+  f.use('oak', wood, 0.72)
   for (const e of [-1, 1]) {
     f.board([0, 1, 0], () => {
       f.box(x + e * 0.55, floor, -0.13, 1.1, 2.72, 0.04, 0.004)
@@ -257,7 +260,7 @@ function niche(f: Form, x: number) {
 }
 // The desk under the windows: a shelf with a ledge behind, panels between the places, and blotters.
 function desks(f: Form) {
-  const [north, south] = [-3.15, 4.5]
+  const [north, south] = [-1.5, 4.5]
   facing(f, [2.83, north], [2.83, south], (long) => {
     f.use('oak', dark, 1.1)
     f.board([1, 0, 0], () => {
@@ -266,7 +269,7 @@ function desks(f: Form) {
       f.box(long / 2, 0.92, 0.56, long, 0.14, 0.03, 0.006)
       f.box(long / 2, floor, 0.03, long, 0.76, 0.03, 0.004)
     })
-    const places = 6
+    const places = 5
     for (let i = 0; i <= places; i++) {
       const x = 0.03 + ((long - 0.06) * i) / places
       f.use('oak', wood)
@@ -289,6 +292,28 @@ function desks(f: Form) {
         [1.2, 0],
       ])
     }
+  })
+}
+// The desk ends in a stout post.
+function deskEnd(f: Form) {
+  f.use('oak', dark)
+  f.board([0, 1, 0], () => {
+    f.box(2.53, floor, -1.56, 0.56, 0.86, 0.14, 0.012)
+    f.box(2.3, floor, -1.56, 0.15, 1.02, 0.18, 0.016)
+  })
+  f.box(2.3, 1.33, -1.56, 0.19, 0.05, 0.22, 0.014)
+}
+function papers(f: Form) {
+  const { x, z } = chest
+  f.at(x, floor, z, 12, () => {
+    f.use('oak', dark, 1.05)
+    f.board([1, 0, 0], () => {
+      f.box(0, 0.07, 0, 0.68, 0.38, 0.44, 0.01)
+      f.box(0, 0.45, 0, 0.74, 0.03, 0.5, 0.008)
+    })
+    for (const u of [-0.29, 0.29]) for (const v of [-0.17, 0.17]) f.box(u, 0, v, 0.05, 0.08, 0.05, 0.006)
+    f.use('drugget', 0xcfc7b4)
+    f.at(0.04, 0.481, 0.05, -9, () => f.box(0, 0, 0, 0.32, 0.006, 0.2, 0.002))
   })
 }
 const pairs = (line: readonly P[], fn: (a: P, b: P, i: number) => void) =>
@@ -344,35 +369,51 @@ const globe = (f: Form, x: number, y: number, z: number, r: number) =>
     }),
     18,
   )
-// The offices behind the counter are closed by glazed doors with an octagon of glass over each.
+// Glazed doors close the offices behind the counter. Over each stands a pane with cut corners.
 function screen(f: Form) {
   const x = -7.12
   facing(f, [x, wayWest.to], [x, wayWest.from], (long) => {
-    f.use('glass', 0x4a4a42)
+    f.use('glass', 0x6f6f64)
     f.quad(
       [0, floor, -0.12],
       [long, floor, -0.12],
       [long, wayWest.head, -0.12],
       [0, wayWest.head, -0.12],
     )
-    f.use('oak', dark)
-    const stops = [0, 2.35, 5, long]
-    f.board([0, 1, 0], () => {
-      for (const p of [-0.06, ...stops.slice(1, 3), long + 0.06])
-        f.box(p, floor, -0.04, 0.16, wayWest.head - floor, 0.2, 0.01)
-    })
-    stops.slice(1).forEach((r, i) => {
-      const l = stops[i]
-      f.use('oak', wood, 0.85)
-      f.board([1, 0, 0], () => {
-        f.box((l + r) / 2, floor, -0.09, r - l, 0.95, 0.05, 0.006)
-        for (const y of [2.12, wayWest.head - 0.1]) f.box((l + r) / 2, y, -0.08, r - l, 0.1, 0.08, 0.006)
+    const n = 8,
+      w = long / n
+    for (let k = 0; k < n; k++) {
+      const [l, r, m] = [k * w, (k + 1) * w, (k + 0.5) * w]
+      const rect = (a: number, b: number, c: number, d: number) => [
+        [a, b],
+        [c, b],
+        [c, d],
+        [a, d],
+      ]
+      const [a, b, c, d] = [m - 0.35, 2.22, m + 0.35, 2.72]
+      const pane = [
+        [a + 0.15, b],
+        [c - 0.15, b],
+        [c, b + 0.13],
+        [c, d - 0.13],
+        [c - 0.15, d],
+        [a + 0.15, d],
+        [a, d - 0.13],
+        [a, b + 0.13],
+      ]
+      f.use('oak', wood, 0.72 + 0.08 * f.random())
+      f.board([0, 1, 0], () => {
+        f.slab(rect(l, floor, r, wayWest.head), -0.1, 0.05, [rect(m - 0.29, 1.25, m + 0.29, 2.02), pane])
+        f.box(m, floor + 0.14, -0.045, 0.56, 0.68, 0.02, 0.008)
       })
-      const n = 4
-      for (let k = 1; k < n; k++)
-        f.board([0, 1, 0], () =>
-          f.box(l + ((r - l) * k) / n, floor, -0.08, 0.06, wayWest.head - floor, 0.06, 0.005),
-        )
+      f.use('oak', dark)
+      f.board([1, 0, 0], () => f.box(m, 2.07, -0.04, w, 0.09, 0.07, 0.008))
+      f.board([0, 1, 0], () => f.box(m, 1.25, -0.085, 0.03, 0.77, 0.03, 0.004))
+    }
+    f.use('oak', dark)
+    f.board([0, 1, 0], () => {
+      for (const p of [-0.06, 2 * w, 4 * w, 6 * w, long + 0.06])
+        f.box(p, floor, -0.04, 0.16, wayWest.head - floor, 0.2, 0.01)
     })
   })
   frameWest(f)
@@ -536,9 +577,9 @@ function writing(f: Form) {
     for (let k = 0; k < 5; k++)
       for (const z of [-12.92, -12.33]) f.box(-5.85 + 1.475 * k, floor, z, 0.06, 0.7, 0.06, 0.008)
   })
-  for (let k = 0; k < 8; k++)
+  for (let k = 0; k < 10; k++)
     f.at(
-      -5.5 + 0.73 * k + 0.05 * (f.random() - 0.5),
+      -5.6 + 0.58 * k + 0.05 * (f.random() - 0.5),
       floor,
       -12.12 + 0.05 * f.random(),
       8 * (f.random() - 0.5),
@@ -558,8 +599,7 @@ function chair(f: Form) {
     f.box(0, 0.43, 0, 0.43, 0.035, 0.42, 0.01)
     for (const y of [0.18, 0.24]) f.box(0, y, 0.2, 0.36, 0.022, 0.022, 0.005)
     f.at(0, 0, 0.235, 0, () => {
-      f.box(0, 0.6, -0.02, 0.36, 0.06, 0.018, 0.005)
-      f.box(0, 0.76, 0, 0.4, 0.12, 0.022, 0.008)
+      f.box(0, 0.52, -0.012, 0.4, 0.34, 0.024, 0.01)
     })
   })
 }

@@ -78,9 +78,9 @@ export function masonry(
 ) {
   skin({ f, curve: () => 0, tone: blocks }, 'plaster', colour, gap(0, long, y0, y1), gaps)
   backing(f, gaps, y0, y1)
-  f.use('plaster', colour, 0.8)
   for (let k = Math.ceil(y0 / course + 0.1); k * course < y1 - 0.02; k++) {
     const y = k * course
+    f.use('plaster', colour, 0.8)
     let from = 0
     const cut = gaps
       .filter((g) => y > g.foot((g.from + g.to) / 2) - 0.02 && y < g.head((g.from + g.to) / 2) + 0.02)
@@ -95,7 +95,8 @@ export function masonry(
         )
       from = Math.max(from, g.to)
     }
-    // Upright joints, broken from one course to the next.
+    // Upright joints, broken from one course to the next. The photographs hardly show them.
+    f.use('plaster', colour, 0.92)
     const step = 1.02
     for (let x = step * (k % 2 ? 0.5 : 1); x < long - 0.1; x += step) {
       if (y + course > y1 || cut.some((g) => x > g.from - 0.03 && x < g.to + 0.03)) continue
@@ -150,7 +151,8 @@ function tall(f: Form) {
       if (i === 1 || i === 3)
         cuts.push(gap(long / 2 - door.outer, long / 2 + door.outer, 0, door.head + 0.16))
       if (i === 2) for (const z of bays.z) cuts.push(gap(s(z) - 0.62, s(z) + 0.62, 1.5, 2.95))
-      masonry(f, long, free ? 0 : 4.7, eave.low + 0.02, cuts)
+      // Behind the cabins the wall of the hall comes down to their roof.
+      masonry(f, long, free ? 0 : i ? 4.7 : 3, eave.low + 0.02, cuts)
       for (const pane of panes) {
         f.use('plaster', pale, 0.97)
         reveal(f, pane, 0.2)
@@ -202,9 +204,9 @@ function gables(f: Form) {
       ]
       f.use('plaster', pale, 1.06)
       f.slab(house(0, plinth), 0.001, out, [hole])
-      for (let k = 1; k < 4; k++) {
+      for (let k = 1; k < 3; k++) {
         f.use('plaster', pale, 1.05 - 0.02 * k)
-        f.slab(house(k, 3.18), 0.001, out - 0.105 * k)
+        f.slab(house(k * 1.45, 3.18), 0.001, out - 0.17 * k)
       }
       f.at(0, 0, out - 0.13, 0, () => sash(f, l, r, y0, y1))
       // Its own piece of the granite foot.
@@ -252,12 +254,12 @@ const parts = (line: readonly P[], fn: (a: P, b: P, i: number) => void) =>
 // Windows of the lower rooms: from, to, sill and head along a wall.
 export type Light = [number, number, number, number]
 export const lights: Record<string, Light[]> = {
-  s1: [[0.5, 2.7, 1.1, 2.86]],
+  s1: [[0.5, 2.7, plinth, 2.94]],
   s2: [
-    [0.75, 3.05, 1.1, 2.86],
-    [5.02, 7.6, 1.1, 2.86],
+    [0.75, 3.05, plinth, 2.94],
+    [4.9, 7.32, plinth, 2.94],
   ],
-  s3: [[0.42, 2.3, 1.1, 2.86]],
+  s3: [[0.46, 2.72, plinth, 2.94]],
   n2: [[0.45, 1.85, 1.65, 3.77]],
   n5: [
     [1.32, 3.5, 1.65, 3.77],
@@ -351,7 +353,8 @@ export function wide(f: Form, l: number, r: number, y0: number, y1: number, room
   const n = Math.max(r - l < 0.5 ? 1 : 2, Math.round((r - l) / 0.62))
   const bar = y0 + (y1 - y0) * 0.68
   f.board([0, 1, 0], () => {
-    for (let i = 0; i <= n; i++) f.box(l + ((r - l) * i) / n, y0, z + 0.03, 0.06, y1 - y0, 0.07, 0.006)
+    for (let i = 0; i <= n; i++)
+      f.box(l + ((r - l) * i) / n, y0, z + 0.03, room ? 0.1 : 0.06, y1 - y0, 0.07, 0.006)
   })
   f.board([1, 0, 0], () => {
     for (const y of [y0, bar, y1 - 0.06]) f.box((l + r) / 2, y, z + 0.03, r - l, 0.06, 0.066, 0.006)
@@ -439,32 +442,20 @@ function phones(f: Form) {
     0,
     plinth,
   )
-  // The wall over them, and its side towards the door.
-  facing(f, [-4.75, 9.97], [0.5, 9.97], (long) => masonry(f, long, y1, low.top))
-  facing(f, [0.5, 9.97], [0.5, 9.0], (long) => masonry(f, long, plinth, low.top))
+  // Its side towards the door.
+  facing(f, [0.5, 9.97], [0.5, 9.0], (long) => masonry(f, long, plinth, y1 + 0.05))
+  // The end of the taller wing, beside the roof of the cabins.
+  facing(f, [-4.75, 9.97], [-4.75, 9], (long) => masonry(f, long, y1, low.top))
   f.use('plaster', pale, 1.06)
-  f.box(-2.12, low.top, 9.86, 5.27, 0.05, 0.26, 0.01)
-  f.box(0.39, low.top, 9.5, 0.26, 0.05, 0.95, 0.01)
-  f.use('zinc', 0x7b7b78)
-  deck(
-    f,
-    [
-      [-4.75, 9.9],
-      [0.45, 9.9],
-      [0.45, 9],
-      [-4.75, 9],
-    ],
-    low.top - 0.3,
-    low.top - 0.26,
-  )
+  f.box(-4.86, low.top, 9.5, 0.26, 0.05, 0.95, 0.01)
   f.use('plaster', pale, 1.04)
   deck(
     f,
     [
-      [-4.75, 9.97],
+      [-4.75, 9],
       [-4.75, 10.75],
       [0.75, 10.75],
-      [0.85, 9.97],
+      [0.75, 9],
     ],
     y1 + 0.001,
     y1 + low.thick,
@@ -509,15 +500,12 @@ function masts(f: Form) {
     const [w, d, y0, y1] = [0.44, 0.38, plinth + 0.03, 10.8]
     f.use('plaster', pale, 1.06)
     f.box(x, y0, z, w, y1 - y0, d, 0.03)
-    f.box(x, y1, z, w - 0.1, 0.1, d - 0.1, 0.05)
+    // A rounded tip.
+    for (const [k, by] of [0.06, 0.15, 0.27].entries())
+      f.box(x, y1 - 0.02 + 0.045 * k, z, w - by, 0.065, d - by, 0.03)
     f.use('metal', 0x191a1b)
     for (let y = 1.86; y < 10.5; y += 0.965)
-      for (const e of [-1, 1]) {
-        f.box(x + (e * w) / 2, y, z, 0.012, 0.23, 0.14, 0.003)
-        f.box(x, y, z + (e * d) / 2, 0.14, 0.23, 0.012, 0.003)
-      }
-    f.use('plaster', pale, 0.9)
-    for (let y = 1.82; y < 10.5; y += 0.965) f.box(x, y, z, w + 0.03, 0.035, d + 0.03, 0.006)
+      for (const e of [-1, 1]) f.box(x + (e * w) / 2, y, z, 0.012, 0.23, 0.14, 0.003)
   }
 }
 function ground(f: Form) {

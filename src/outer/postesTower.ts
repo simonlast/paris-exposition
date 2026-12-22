@@ -19,7 +19,8 @@ export function clockTower(f: Form) {
   f.use('plaster', pale, 1.05)
   cube(12.5, 14.77, 1.05)
   f.use('plaster', pale, 1.08)
-  cube(14.75, 15.05, 1.17, 0.015)
+  cube(14.6, 14.77, 1.1, 0.012)
+  cube(14.75, 15.05, 1.19, 0.015)
   for (let k = 0; k < 4; k++)
     f.at(at.x, 0, at.z, k * 90, () => {
       f.use('plaster', pale, 1.04)
@@ -58,14 +59,13 @@ function clock(f: Form) {
   }
   for (let i = 0; i < 60; i++) {
     const t = (i / 60) * Math.PI * 2
-    if (i % 5) mark(t, 0.8, 0.84, 0.007, 1.058)
-    else mark(t, 0.62, 0.84, 0.034, 1.058)
+    if (i % 5 === 0) mark(t, 0.6, 0.86, 0.048, 1.058)
   }
   // Sixteen minutes to eleven, as in the photograph.
   const minute = (44 / 60) * Math.PI * 2
-  mark((10 * Math.PI * 2 + minute) / 12, -0.1, 0.47, 0.045, 1.075)
-  mark(minute, -0.14, 0.74, 0.03, 1.09)
-  f.slab(ring(0.075, 16), 1.075, 0.035)
+  mark((10 * Math.PI * 2 + minute) / 12, -0.1, 0.46, 0.06, 1.075)
+  mark(minute, -0.14, 0.7, 0.042, 1.09)
+  f.slab(ring(0.13, 16), 1.075, 0.035)
 }
 // Four iron legs carry the hoops round a bell and meet in a ball. Notice 00159162 shows them whole.
 function bell(f: Form) {
