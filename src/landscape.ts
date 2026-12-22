@@ -3,10 +3,10 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
-import { parkTrees, quayCanopy, quayRoadTrees } from './backdrop/greenery.ts'
+import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
-import { quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
+import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
@@ -213,28 +213,8 @@ function southwestLanding() {
       const p: number[] = [],
         indices: number[] = []
       let stride = 0
-      const sections = [
-        [start - 0.01, -4.16],
-        [-130, -4.16],
-        [-115, -4.73],
-        [-105, -5.18],
-        [-100, -5.4],
-        [-85, -5.91],
-        [end + 0.01, -5.88],
-      ]
-      for (const [x, level] of sections) {
-        const dip = T.MathUtils.lerp(-6.21, -6.32, (x - start) / width)
-        const row = [
-          [0, -5.88],
-          [0.5, -6.04],
-          [5, dip + 0.02],
-          [6, dip],
-          [7, dip + 0.02],
-          [12, -6.04],
-          [13, -6.02],
-          [16, level],
-          [back + 0.01, level],
-        ]
+      for (const x of gradeRuns) {
+        const row = gradeRow(x)
         const n = row.length
         stride = 3 * n
         for (const [i, [z, y]] of row.entries()) {
@@ -577,11 +557,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
-  trees.push(
-    ...[...quayGrove, ...quayCanopy].filter(
-      (t) => !inGrove(t.x, t.z) && trees.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 4.5),
-    ),
-  )
+  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.

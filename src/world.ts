@@ -357,7 +357,7 @@ export async function world(
       !lens,
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
-      seconds,
+      time,
     )
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)

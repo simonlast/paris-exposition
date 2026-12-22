@@ -680,7 +680,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   // Along-bank and inland coordinates of the return and the upper walk.
   for (const [a, d] of [
     [29, 14.65],
-    [38, 17.4],
+    [32.6, 17.4],
     [63, 21.4],
   ]) {
     for (const offset of [-3, 0, 1.6]) {
@@ -694,6 +694,15 @@ export function checkAbutmentSightlines(scene, updateLamps) {
         'SE guard or footing at ' + [a, d, offset],
       )
     }
+  }
+  // Plan V: past the walk the stairs go down, and their wall falls with them.
+  {
+    const [a, d] = [38, 17.27]
+    const x = (a + 0.1 * d) / Math.sqrt(1.01),
+      z = 56 + (d - 0.1 * a) / Math.sqrt(1.01)
+    const cap = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
+    assert.ok(cap && Math.abs(cap.point.y + 1.17) < 0.12, 'SE stair wall at ' + cap?.point.y)
+    assert.ok(!walkable(x, z + 1.6), 'SE stairs open to walkers')
   }
   // At A73764X a broad end wall used to interrupt the water just below
   // the bridge. Plot 54 still stands to the right of this sightline.
