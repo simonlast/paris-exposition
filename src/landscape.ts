@@ -79,7 +79,7 @@ import { lamp } from './bridge'
 import { carrousel, carrouselDrum } from './river/carrousel.ts'
 import { ledgeTrees, tramway } from './river/tramway.ts'
 import { arm, middle, toSite } from './vitrail/plan.ts'
-import { mallKerbs } from './ground/layout.ts'
+import { mallKerbs, roadway } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
@@ -93,6 +93,8 @@ const outerClearing = (x: number, z: number) =>
   // (A-144_0024).
   (x > -300 && x < -244 && z > -150 && z < -92) ||
   onPlan(x, z) ||
+  // Nor on its roadway.
+  (x < -228 && z < -60 && roadway(x, z) < 0.6) ||
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)

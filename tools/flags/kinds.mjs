@@ -48,10 +48,12 @@ export const kinds = {
   streamer: roped({
     long: 8.4,
     hoist: 1.9,
-    nx: 176,
-    ny: 40,
+    // The folds run down the cloth, so the net is finer across than along.
+    nx: 160,
+    ny: 52,
+    thick: 0.04,
     r: 0.07,
-    wind: summer(1, 11),
+    wind: summer(0.55, 11),
     seconds,
   }),
   // Long pointed pennants that hang almost still along their masts: Poland,

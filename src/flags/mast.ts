@@ -80,11 +80,9 @@ export function pole(
   }
   if (cleat !== undefined) {
     // Two falls of the rope: one free, one that carries the cloth.
-    // The free one hangs slack on the far side of the pole.
-    const free = (y: number, s: number): V3 => {
-      const slack = 0.07 * Math.sin((Math.PI * (y - cleat)) / (h - cleat))
-      return s > 0 ? [-0.3 * at(y) - slack * 0.6, y, at(y) + 0.012 + slack] : [at(y) + 0.012, y, -0.018]
-    }
+    // The free one is hauled tight down the far side, inside the reach of the cloth.
+    const free = (y: number, s: number): V3 =>
+      s > 0 ? [-at(y) - 0.007, y, 0.01] : [at(y) + 0.012, y, -0.018]
     const run = (from: number, to: number, s: number) =>
       parts.push(
         cord(

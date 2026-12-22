@@ -59,7 +59,7 @@ function refuge([x0, z0, x1, z1, r]: (typeof refuges)[number]) {
       )
     }
   line.push(line[0], line[1], 2 * (half + long))
-  const top: Section = [...section.slice(0, 5), [kerbWidth, 0.116, 0, 10], [r - 0.005, 0.121, 0, 10]]
+  const top: Section = [...section.slice(0, 5), [kerbWidth, 0.116, 0, 10], [r - 0.005, 0.119, 0, 10]]
   return { closed: true, line, side: 1, across: top }
 }
 

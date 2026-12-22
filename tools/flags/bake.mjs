@@ -77,8 +77,9 @@ function soften(out, nx, ny, passes) {
 function separate(p, nx, ny) {
   const across = nx + 1,
     n = across * (ny + 1)
-  const wide =
-    0.78 * Math.hypot(p[3 * across] - p[0], p[3 * across + 1] - p[1], p[3 * across + 2] - p[2])
+  // The longer side of a mesh.
+  const side = (k) => Math.hypot(p[3 * k] - p[0], p[3 * k + 1] - p[1], p[3 * k + 2] - p[2])
+  const wide = 0.78 * Math.max(side(across), side(1))
   const cells = new Int32Array(1 << 14).fill(-1),
     next = new Int32Array(n)
   const key = (x, y, z) => ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & (cells.length - 1)
