@@ -53,20 +53,32 @@ function compile(
   return renderer.compileAsync(group, camera, scene)
 }
 
-// Compile every surface, those of the opening view first. The promise settles
-// when they can be drawn. The others finish behind the first frames, so a
-// visitor who turns at once may wait for one, but nobody waits for them all.
-export function prepareSurfaces(
+// Compile the surfaces of the opening view. The promise settles when they can
+// be drawn, with a function that compiles the others. Call that after the first
+// frame: the driver works through its queue in order, and the first frame would
+// wait for programs it does not draw. A visitor who turns at once may wait for
+// one of them, but nobody waits for them all.
+export async function prepareSurfaces(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
   camera: T.Camera,
   opening?: View,
 ) {
-  if (!opening) return renderer.compileAsync(scene, camera)
+  if (!opening) {
+    await renderer.compileAsync(scene, camera)
+    return () => {}
+  }
+  // A program also depends on the kind of target it draws to.
+  const target = renderer.getRenderTarget()
   const { near, far } = sort(scene, opening)
-  const ready = compile(renderer, scene, camera, near)
-  void compile(renderer, scene, camera, far).then(() => settle(renderer))
-  return ready
+  await compile(renderer, scene, camera, near)
+  return () => {
+    const bound = renderer.getRenderTarget()
+    renderer.setRenderTarget(target)
+    const rest = compile(renderer, scene, camera, far)
+    renderer.setRenderTarget(bound)
+    void rest.then(() => settle(renderer))
+  }
 }
 
 // Linking is not the end. The first uniform lookup checks the driver's log and

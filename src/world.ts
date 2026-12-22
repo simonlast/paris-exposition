@@ -1,4 +1,5 @@
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
+import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
@@ -157,14 +158,14 @@ export async function world(
   const restoreLight = install?.(renderer, finishes.glass)
   restoreLight?.()
   const ready = Promise.all([
-    prepareCasterPrograms(renderer, scene, camera),
     prepareSurfaces(renderer, scene, camera, opening),
+    prepareCasterPrograms(renderer, scene, camera),
   ])
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  await ready
+  let [prepareRest]: [(() => void) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
@@ -275,7 +276,9 @@ export async function world(
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
-    advanceTrees(seconds, camera.position, frustum, eyeOccluders(scene, camera, frustum)?.hidden)
+    const walls = eyeOccluders(scene, camera, frustum),
+      cover = eyeCover(scene, camera)
+    advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -331,6 +334,8 @@ export async function world(
     contact(renderer, scene, camera, 1, lens?.ev, !lens)
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
+    prepareRest?.()
+    prepareRest = undefined
   }
   return draw
 }
