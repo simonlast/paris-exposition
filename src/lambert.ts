@@ -248,7 +248,7 @@ export function lambert() {
       const ring: Point[] = [[near, annexNear], [near, annexFar], ...kerbRun(courtRows, courtEdge).slice(0, -1), [far, annexNear], [near, annexNear]]
       const at = (v: number) => ring.map((p) => p[1]).lastIndexOf(v)
       kerb('lambert-kerb-court', ring.slice(0, at(openKerb[0]) + 1))
-      kerb('lambert-kerb-corner', ring.slice(at(openKerb[1])))
+      kerb('lambert-kerb-court-end', ring.slice(at(openKerb[1])))
       mow(courtFar, annexFar, courtEdge)
       relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
       sward('lambert-corner', () => ground(cornerRows, cornerEdge))
