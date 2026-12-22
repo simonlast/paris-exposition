@@ -25,6 +25,7 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - The Invalides dome takes its proportions from A45486 and A45492. The shell is 14.7 m high on a 9.3 m attic and the cross ends at 98 m. Published heights of 101 to 107 m differ; two older cameras also found the former 107 m too high.
 - Ground floors of town houses (shops, street doors, flats) are drawn in the shader of `src/backdrop/houses.ts`. Which house gets what is inferred.
 - The southern quay stairs, garden and lower trees are in `src/quayGarden.ts`.
+- The left bank's low quay east of the bridge runs to 355 m along the bank and is in `src/eastQuay.ts`. A-144_0029 and the straight-down photograph fix the kerb, the fence, the hut and the white boards, plan V the lines inland. Nothing may stand at street level between the river and the parapet there: `hanging` in `src/landscape.ts` drops such trees.
 - A house closes the end of its own roof where it meets a neighbour (`raise` in `src/backdrop/paris.ts`). A strip along the slope is not enough: the sky shows through beneath it.
 - The columns and vases of both palaces are in `src/backdrop/orders.ts`.
 - Outside the fair, only improve what shows from inside it.
