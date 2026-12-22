@@ -31,7 +31,29 @@ export function contactPass() {
     magFilter: T.NearestFilter,
     depthBuffer: false,
   })
+  // Contact, and one over the depth to tell faces apart when it is smoothed.
+  const shade = new T.WebGLRenderTarget(1, 1, {
+    format: T.RGFormat,
+    type: T.HalfFloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
+  // The glare the eye has settled to, and the slower closing of the iris.
+  const settled = [0, 1].map(
+    () =>
+      new T.WebGLRenderTarget(1, 1, {
+        type: T.HalfFloatType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthBuffer: false,
+      }),
+  )
   const uniforms = {
+    meter: { value: settled[0].texture },
+    // Share of the way to go this frame, for the glare and for the iris.
+    haste: { value: new T.Vector2(1, 1) },
+    shade: { value: shade.texture },
     coarse: { value: coarse.texture },
     frame: { value: target.texture },
     zBuffer: { value: target.depthTexture },
@@ -57,7 +79,7 @@ export function contactPass() {
       depthTest: false,
       depthWrite: false,
       vertexShader: `varying vec2 st;uniform sampler2D frame;
-  uniform float walk; uniform sampler2D zBuffer; uniform vec4 sun,ray;
+  uniform float walk; uniform highp sampler2D meter;
   flat out float iris,glare;
   // The eye opens in deep shade. Read a coarse copy of the frame once per
   // vertex. Cap bright sky so one patch of it does not close the iris.
@@ -70,80 +92,35 @@ export function contactPass() {
     }
     return clamp(pow(.16/exp(sum/20.),.55),1.,2.6);
   }
-  // How much of the sun shows between leaves and roofs. The samples reach a
-  // little past its rim, so it slips behind an edge instead of going out.
-  float unveiled(){
-    if(sun.z>-.02)return 0.;
-    vec2 at=(sun.xy/-sun.z-ray.zw)/ray.xy, wide=vec2(.0085)/ray.xy;
-    float seen=0.;
-    for(int i=0;i<28;i++){
-      float r=sqrt((float(i)+.5)/28.),a=float(i)*2.39996;
-      vec2 u=at+wide*r*vec2(cos(a),sin(a));
-      seen+=textureLod(zBuffer,clamp(u,.001,.999),0.).x>=1.?1.:0.;
-    }
-    // Light still enters the lens for a while after the sun leaves the frame.
-    vec2 past=max(vec2(0.),abs(at-.5)-.5);
-    return seen/28.*sun.w*(1.-smoothstep(0.,.16,length(past)));
-  }
-  void main(){ iris=walk>0.?adapt():1.;glare=walk>0.?unveiled():0.;iris*=1.-.42*glare;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  void main(){ iris=walk>0.?adapt():1.;vec2 seen=texelFetch(meter,ivec2(0),0).xy;glare=walk>0.?seen.x:0.;if(walk>0.)iris*=1.-.42*seen.y;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
-   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain,walk;uniform vec4 sun;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
    }
-   vec3 distant(vec2 u){
-    ivec2 cell=clamp(ivec2(u/(4.*pixels)),ivec2(0),textureSize(coarse,0)-1);
-    vec2 at=(vec2(cell)*4.+${reach}.5)*pixels;
-    return vec3(ray.xy*at+ray.zw,-1.)*texelFetch(coarse,cell,0).x;
-   }
-   vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
-   float contact(vec3 p,float seed){
-    if(p.z< -160.)return 1.;
-    vec2 ex=vec2(pixels.x,0.),ey=vec2(0.,pixels.y);
-    vec3 x=closer(point(st+ex)-p,p-point(st-ex));
-    vec3 y=closer(point(st+ey)-p,p-point(st-ey));
-    vec3 n=normalize(cross(x,y));
-    float radius=clamp(-p.z*.033,.072,.47),wide=1.7,sum=0.,room=0.;
-    vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
-    mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
-    float span=radius*focal/-p.z;
-    // The small reveals fade out at 34 m.
-    if(p.z> -34.){
-    #pragma unroll_loop_start
-    for ( int i = 0; i < 12; i ++ ) {
-    {
-     const float angle=2.39996323 * float(UNROLLED_LOOP_INDEX);
-     vec2 dir=basis*vec2(cos(angle),sin(angle));
-     float r=(float(UNROLLED_LOOP_INDEX)+.75)/12.;
-     // The depth sampler is nearest. Reconstruct at the centre of the
-     // selected texel, or oblique flat walls occlude themselves.
-     vec2 u=st+pixels*round(dir*max(1.75,r*r*span));
-     vec3 delta=point(u)-p;
-     float d=length(delta);
-     sum+=max(0.,(dot(n,delta)-.001)/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
+   // Average the block of four by four in which every turn of the samples occurs
+   // once. On a flat face one over the depth is linear across the screen. A pixel
+   // off the plane of this one lies on another face and stays out.
+   float settled(){
+    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(shade,0)-1;
+    vec2 here=texelFetch(shade,at,0).xy;
+    if(here.y<1./160.)return 1.;
+    float l=here.y-texelFetch(shade,max(at-ivec2(1,0),ivec2(0)),0).y;
+    float r=texelFetch(shade,min(at+ivec2(1,0),last),0).y-here.y;
+    float d=here.y-texelFetch(shade,max(at-ivec2(0,1),ivec2(0)),0).y;
+    float u=texelFetch(shade,min(at+ivec2(0,1),last),0).y-here.y;
+    vec2 slope=vec2(abs(l)<abs(r)?l:r,abs(d)<abs(u)?d:u);
+    float sum=here.x,count=1.;
+    for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){
+     if(x==0&&y==0)continue;
+     vec2 other=texelFetch(shade,clamp(at+ivec2(x,y),ivec2(0),last),0).xy;
+     float same=step(abs(other.y-here.y-dot(slope,vec2(x,y))),.006*here.y);
+     sum+=other.x*same;count+=same;
     }
-    }
-    #pragma unroll_loop_end
-    }
-    // Eaves, corners, steps and furniture. Too small for the light probes.
-    span=min(wide*focal/-p.z,.22/pixels.y);
-    #pragma unroll_loop_start
-    for ( int i = 0; i < 14; i ++ ) {
-    {
-     const float turn=2.39996323 * float(UNROLLED_LOOP_INDEX) + .7;
-     float r=(float(UNROLLED_LOOP_INDEX)+fract(seed*7.31)+.2)/14.;
-     vec2 u=st+pixels*basis*vec2(cos(turn),sin(turn))*max(4.,r*span);
-     vec3 delta=distant(u)-p;
-     float d=length(delta);
-     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d));
-    }
-    }
-    #pragma unroll_loop_end
-    float near=1.-min(.66,sum*.1827)*(1.-smoothstep(18.,34.,-p.z));
-    return near*(1.-min(.6,room*.15)*(1.-smoothstep(90.,160.,-p.z)));
+    return sum/count;
    }
    // About four percent of the light spreads widely around bright sky and
    // sunlit stone. Four rotated taps hide the blocks of each small level.
@@ -179,7 +156,11 @@ export function contactPass() {
     // Fine lashes of light, never a star.
     float lash=.5*ripple(turn,14./3.1416*2.,3.)+.5*ripple(turn,37./3.1416*2.,8.);
     lash=1.+(lash-.5)*1.1*smoothstep(.5,2.,away)*(1.-smoothstep(5.,16.,away));
-    float core=90.*exp(-away*away/1.4);
+    // The burnt core breaks up into glints where leaves stand before it.
+    float open=0.;
+    if(away<5.)for(int i=0;i<4;i++)
+     open+=textureLod(zBuffer,st+pixels*(vec2(i&1,i>>1)*2.-1.),0.).x>=1.?.25:0.;
+    float core=90.*exp(-away*away/1.4)*mix(.06,1.,open);
     float skirt=150./pow(1.+away*away/3.,1.7)*lash;
     float veil=.42/(1.+away*away/130.);
     return glare*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
@@ -195,7 +176,7 @@ export function contactPass() {
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=mix(contact(point(st),seed),1.,lit*.7);
+     rgb*=mix(settled(),1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
@@ -222,6 +203,82 @@ export function contactPass() {
     }),
   )
   quad.frustumCulled = false
+  const occlude = new T.Mesh(
+    quad.geometry,
+    new T.ShaderMaterial({
+      uniforms,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `varying vec2 st;uniform sampler2D zBuffer;
+   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal;
+   vec3 point(vec2 u){
+    float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
+    return vec3(ray.xy*u+ray.zw,-1.)*z;
+   }
+   vec3 distant(vec2 u){
+    ivec2 cell=clamp(ivec2(u/(4.*pixels)),ivec2(0),textureSize(coarse,0)-1);
+    vec2 at=(vec2(cell)*4.+${reach}.5)*pixels;
+    return vec3(ray.xy*at+ray.zw,-1.)*texelFetch(coarse,cell,0).x;
+   }
+   vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
+   float contact(vec3 p,float seed,float start){
+    if(p.z< -160.)return 1.;
+    vec2 ex=vec2(pixels.x,0.),ey=vec2(0.,pixels.y);
+    vec3 x=closer(point(st+ex)-p,p-point(st-ex));
+    vec3 y=closer(point(st+ey)-p,p-point(st-ey));
+    vec3 n=normalize(cross(x,y));
+    float radius=clamp(-p.z*.033,.072,.47),wide=1.7,sum=0.,room=0.;
+    vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
+    mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
+    float span=radius*focal/-p.z;
+    // The small reveals fade out at 34 m.
+    if(p.z> -34.){
+    #pragma unroll_loop_start
+    for ( int i = 0; i < 8; i ++ ) {
+    {
+     const float angle=2.39996323 * float(UNROLLED_LOOP_INDEX);
+     vec2 dir=basis*vec2(cos(angle),sin(angle));
+     float r=(float(UNROLLED_LOOP_INDEX)+.75)/8.;
+     // The depth sampler is nearest. Reconstruct at the centre of the
+     // selected texel, or oblique flat walls occlude themselves.
+     vec2 u=st+pixels*round(dir*max(1.75,r*r*span));
+     vec3 delta=point(u)-p;
+     float d=length(delta);
+     sum+=max(0.,(dot(n,delta)-.001)/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
+    }
+    }
+    #pragma unroll_loop_end
+    }
+    // Eaves, corners, steps and furniture. Too small for the light probes.
+    span=min(wide*focal/-p.z,.22/pixels.y);
+    #pragma unroll_loop_start
+    for ( int i = 0; i < 8; i ++ ) {
+    {
+     const float turn=2.39996323 * float(UNROLLED_LOOP_INDEX) + .7;
+     float r=(float(UNROLLED_LOOP_INDEX)+start)/8.;
+     vec2 u=st+pixels*basis*vec2(cos(turn),sin(turn))*max(4.,r*span);
+     vec3 delta=distant(u)-p;
+     float d=length(delta);
+     room+=max(0.,dot(n,delta)/max(.0001,d)-.09)*(1.-smoothstep(.35*wide,wide,d));
+    }
+    }
+    #pragma unroll_loop_end
+    float near=1.-min(.66,sum*.274)*(1.-smoothstep(18.,34.,-p.z));
+    return near*(1.-min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
+   }
+   void main(){
+    // Sixteen turns, each once in every block of four by four.
+    ivec2 at=ivec2(gl_FragCoord.xy)&3;
+    int cell=at.x+at.y*4;
+    int order[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
+    float turn=float(order[cell]);
+    vec3 p=point(st);
+    gl_FragColor=vec4(contact(p,turn/16.,(mod(turn*7.,16.)+.5)/16.),-1./p.z,0.,1.);
+   }`,
+    }),
+  )
+  occlude.frustumCulled = false
   const reduce = new T.Mesh(
     quad.geometry,
     new T.ShaderMaterial({
@@ -237,6 +294,69 @@ export function contactPass() {
     }),
   )
   reduce.frustumCulled = false
+  // Leaves cover and uncover the sun many times a second as one walks. The
+  // eye follows more slowly, so the glare swells and fades instead.
+  const watch = new T.Mesh(
+    quad.geometry,
+    new T.ShaderMaterial({
+      uniforms: {
+        meter: uniforms.meter,
+        haste: uniforms.haste,
+        zBuffer: uniforms.zBuffer,
+        ray: uniforms.ray,
+        sun: uniforms.sun,
+      },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `uniform sampler2D zBuffer; uniform vec4 sun,ray;
+  flat out float seen;
+  // How much of the sun shows between leaves and roofs. The samples reach a
+  // little past its rim, so it slips behind an edge instead of going out.
+  float unveiled(){
+    if(sun.z>-.02)return 0.;
+    vec2 at=(sun.xy/-sun.z-ray.zw)/ray.xy, wide=vec2(.0085)/ray.xy;
+    float share=0.;
+    for(int i=0;i<28;i++){
+      float r=sqrt((float(i)+.5)/28.),a=float(i)*2.39996;
+      vec2 u=at+wide*r*vec2(cos(a),sin(a));
+      share+=textureLod(zBuffer,clamp(u,.001,.999),0.).x>=1.?1.:0.;
+    }
+    // Light still enters the lens for a while after the sun leaves the frame.
+    vec2 past=max(vec2(0.),abs(at-.5)-.5);
+    // Glare rises faster than linearly so that a few open leaves give a glint.
+    return pow(share/28.,1.4)*sun.w*(1.-smoothstep(0.,.16,length(past)));
+  }
+  void main(){ seen=unveiled();gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `uniform highp sampler2D meter;uniform vec2 haste;
+   flat in float seen;
+   void main(){
+    vec2 last=texelFetch(meter,ivec2(0),0).xy;
+    gl_FragColor=vec4(mix(last,vec2(seen),haste),0.,1.);
+   }`,
+    }),
+  )
+  watch.frustumCulled = false
+  const stood = new T.Vector3(),
+    faced = new T.Quaternion()
+  let then = 0,
+    dazzled = false
+  // A jump to another place starts afresh. Otherwise the glare takes about a
+  // third of a second to follow and the iris most of a second.
+  function haste(camera: T.PerspectiveCamera, time: number) {
+    const dt = (time - then) / 1000
+    const jumped =
+      !dazzled ||
+      dt <= 0 ||
+      dt > 1 ||
+      stood.distanceTo(camera.position) > 4 ||
+      faced.angleTo(camera.quaternion) > 0.6
+    then = time
+    dazzled = true
+    stood.copy(camera.position)
+    faced.copy(camera.quaternion)
+    if (jumped) return uniforms.haste.value.set(1, 1)
+    return uniforms.haste.value.set(1 - Math.exp(-dt / 0.3), 1 - Math.exp(-dt / 0.8))
+  }
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -248,6 +368,7 @@ export function contactPass() {
     walk = true,
     sun?: T.Vector3,
     clear = 1,
+    time = 0,
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -280,7 +401,17 @@ export function contactPass() {
       coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
       renderer.setRenderTarget(coarse)
       renderer.render(reduce, screen)
+      shade.setSize(width, height)
+      renderer.setRenderTarget(shade)
+      renderer.render(occlude, screen)
     }
+    if (sun && walk) {
+      haste(camera, time)
+      renderer.setRenderTarget(settled[1])
+      renderer.render(watch, screen)
+      settled.reverse()
+      uniforms.meter.value = settled[0].texture
+    } else dazzled = false
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)
     probe?.end()
