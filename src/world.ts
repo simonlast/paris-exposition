@@ -18,6 +18,7 @@ import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
+import { sunOnly } from './renderer/cast'
 import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
@@ -114,6 +115,7 @@ export async function world(
   skyLight.layers.enable(masonryLayer)
   skyLight.layers.enable(shopField.layer)
   sun.layers.enable(skyline)
+  sun.layers.enable(sunOnly)
   skyLight.layers.enable(skyline)
   sun.castShadow = true
   const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 4096

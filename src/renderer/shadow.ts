@@ -1,5 +1,6 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
+import { castShadows } from './cast.ts'
 import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
@@ -145,12 +146,10 @@ function siteSun(light: T.DirectionalLight) {
   const { shadow } = new T.DirectionalLight()
   const position = new T.Vector3(),
     centre = new T.Vector3()
-  // Three only draws a shadow map from inside a scene render. Borrow the
-  // sun for one, seen by a camera with nothing in front of it.
-  const blind = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
-  blind.position.set(0, 3000, 0)
-  blind.updateMatrixWorld()
-  const speck = new T.WebGLRenderTarget(1, 1)
+  // Parts that change with distance are as they look from high up.
+  const high = new T.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02)
+  high.position.set(0, 3000, 0)
+  high.updateMatrixWorld()
   const uniforms = {
     siteMap: { value: null as T.Texture | null },
     siteMatrix: { value: new T.Matrix4() },
@@ -185,8 +184,6 @@ function siteSun(light: T.DirectionalLight) {
     const near = light.shadow
     position.copy(light.position)
     centre.copy(light.target.position)
-    const target = renderer.getRenderTarget()
-    renderer.setRenderTarget(speck)
     light.shadow = shadow
     camera.layers.mask = layers.mask
     for (const { corners, matrix, texel, from, height } of parts) {
@@ -216,10 +213,9 @@ function siteSun(light: T.DirectionalLight) {
       viewport.set(0, from, 1, height)
       map.scissor.set(0, from * siteSize, siteSize, height * siteSize)
       renderer.shadowMap.needsUpdate = true
-      renderer.render(scene, blind)
+      castShadows(renderer, scene, high)
       matrix.value.copy(shadow.matrix)
     }
-    renderer.setRenderTarget(target)
     light.shadow = near
     light.position.copy(position)
     light.target.position.copy(centre)

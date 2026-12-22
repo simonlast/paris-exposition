@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { sunOnly } from './cast.ts'
 import { cut as cutTo, type Clusters } from './clusters.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { jobOf, smallest, type Cutter } from './refine.ts'
@@ -994,6 +995,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       mesh.updateMatrix()
       mesh.matrixAutoUpdate = false
       mesh.layers.enableAll()
+      mesh.layers.disable(sunOnly)
       mesh.customDepthMaterial = model.customDepthMaterial
         ? finishOf(key + 'depth', () => finishFrom(model.customDepthMaterial!, table, copied, own))
         : copied
