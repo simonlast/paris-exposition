@@ -6634,5 +6634,135 @@
       "box": [0.26, 0.72, 0.74, 0.92],
       "walk": 1.5
     }
+  ],
+  "A47065X": [
+    {
+      "name": "Tower with belvederes",
+      "box": [0.6, 0.09, 0.95, 0.46]
+    },
+    {
+      "name": "Great urns on their piers",
+      "box": [0.3, 0.36, 0.66, 0.7]
+    },
+    {
+      "name": "Clipped balls and yew cones",
+      "box": [0.03, 0.64, 0.38, 0.94]
+    },
+    {
+      "name": "Pool rim of blue tiles",
+      "box": [0.36, 0.82, 0.96, 0.97]
+    },
+    {
+      "name": "Fountain and red flowers",
+      "box": [0.42, 0.62, 0.74, 0.84]
+    },
+    {
+      "name": "Hall front, medallion and vase",
+      "box": [0.62, 0.52, 0.97, 0.8]
+    }
+  ],
+  "A47066": [
+    {
+      "name": "Fountain bowl and flowers",
+      "box": [0.36, 0.42, 0.52, 0.62]
+    },
+    {
+      "name": "Stepped walls with drawn figures",
+      "box": [0.2, 0.54, 0.7, 0.82]
+    },
+    {
+      "name": "Medallion and blue vase, left",
+      "box": [0.09, 0.34, 0.3, 0.62]
+    },
+    {
+      "name": "Tower and great urn",
+      "box": [0.58, 0.03, 0.92, 0.5]
+    },
+    {
+      "name": "Paving",
+      "box": [0.3, 0.78, 0.95, 0.98]
+    },
+    {
+      "name": "Chains, hedge and yew",
+      "box": [0.66, 0.44, 0.98, 0.66]
+    }
+  ],
+  "A47087S": [
+    {
+      "name": "Great urn",
+      "box": [0.3, 0.14, 0.5, 0.5]
+    },
+    {
+      "name": "Flowers in the bowl",
+      "box": [0.27, 0.46, 0.46, 0.68]
+    },
+    {
+      "name": "Stepped walls and basin",
+      "box": [0.06, 0.62, 0.64, 0.92]
+    },
+    {
+      "name": "Bridge and pavilions behind",
+      "box": [0.05, 0.34, 0.34, 0.6]
+    },
+    {
+      "name": "Hall wall, medallion and vase",
+      "box": [0.78, 0.2, 0.98, 0.6]
+    },
+    {
+      "name": "Yew, clipped balls and pool",
+      "box": [0.48, 0.48, 0.95, 0.72]
+    }
+  ],
+  "A47088S": [
+    {
+      "name": "Medallion and blue vase",
+      "box": [0.12, 0.22, 0.32, 0.68]
+    },
+    {
+      "name": "Fluted wall and doorway",
+      "box": [0.28, 0.16, 0.66, 0.6]
+    },
+    {
+      "name": "Water, lilies and reflections",
+      "box": [0.03, 0.66, 0.42, 0.97]
+    },
+    {
+      "name": "Blue tiled rim",
+      "box": [0.36, 0.64, 0.7, 0.97]
+    },
+    {
+      "name": "Clipped balls and yew cone",
+      "box": [0.42, 0.5, 0.8, 0.88]
+    },
+    {
+      "name": "Stone snail and carved shell",
+      "box": [0.68, 0.62, 0.95, 0.97]
+    }
+  ],
+  "A47976": [
+    {
+      "name": "Glass canopy and lantern",
+      "box": [0.72, 0.04, 0.97, 0.5]
+    },
+    {
+      "name": "Column of spirals and door",
+      "box": [0.79, 0.42, 0.97, 0.95]
+    },
+    {
+      "name": "Hall front with its medallion",
+      "box": [0.5, 0.48, 0.82, 0.88]
+    },
+    {
+      "name": "Row of great urns",
+      "box": [0.35, 0.48, 0.53, 0.84]
+    },
+    {
+      "name": "Mosaic front across the road",
+      "box": [0.05, 0.5, 0.35, 0.8]
+    },
+    {
+      "name": "Road, kerb and chains",
+      "box": [0.03, 0.78, 0.8, 0.97]
+    }
   ]
 }
