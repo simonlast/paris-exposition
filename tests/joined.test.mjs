@@ -15,13 +15,12 @@ function card() {
     uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
     CULL_FACE: 1,
-    enable() {},
-    disable() {},
   }
   return {
     drawn,
     shifts,
     getContext: () => gl,
+    state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
     properties: { get: () => ({ currentProgram: { program: gl } }) },
   }
