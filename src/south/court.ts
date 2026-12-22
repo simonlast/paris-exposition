@@ -332,13 +332,16 @@ function peristyle() {
       box(axis + s * x, 8.37, 520.6, 0.24, 0.12, 11.6, pale)
     }
 }
-// The ceiling of the canopy, measured on A46172S along the ribs of two piers: it
-// climbs in two flat slopes from the head of the paintings to a rounded beam at
-// `rail`, runs on to a second at `brow`, and ends in a plain strip at the lip.
-const rail = 3.2,
+// The ceiling of the canopy. Beams and lip were measured on A46172S along the ribs
+// of two piers. Next to the wall, A47125S, A47127S and A47131S together give a
+// carved cornice that leans out to `cove`, a narrow face, and then a ceiling almost
+// flat to a rounded beam at `rail`. It runs on to a second at `brow` and ends in a
+// plain strip at the lip.
+const cove = 0.52,
+  rail = 3.2,
   brow = 4.45
 const ceiling = (z: number) =>
-  z < rail ? 5.62 + 0.125 * z : z < brow ? 6.02 + 0.19 * (z - rail) : 6.257 + 0.42 * (z - brow)
+  z < rail ? 5.95 + 0.026 * (z - cove) : z < brow ? 6.02 + 0.19 * (z - rail) : 6.257 + 0.42 * (z - brow)
 const rib = () => {
   // One bracket, bowed near the wall and straight from the first beam on.
   const p = new Shape()
@@ -372,7 +375,7 @@ function coffers(run: number, at: number[]) {
       },
       (x, _, z) => (Math.sin(x * 9.1 + z * 4) * Math.sin(x * 2.3 - z * 7) > 0.7 ? 0xf8f2e6 : 0xfffaf0),
     )
-  const parts = [cloth(0, rail), cloth(rail, brow), cloth(brow, canopy)]
+  const parts = [cloth(cove, rail), cloth(rail, brow), cloth(brow, canopy)]
   // A bar along the run, resting on the slope at depth z.
   const bar = (x0: number, x1: number, z: number, w: number, h: number, tone: number, sink = 0) => {
     const g = slab((x0 + x1) / 2, ceiling(z) - h + sink, z, x1 - x0, h, w, tone)
@@ -396,7 +399,7 @@ function coffers(run: number, at: number[]) {
   )
   for (let i = 0; i + 1 < edges.length; i++)
     for (const [near, far] of [
-      [0.1, rail - 0.11],
+      [cove, rail - 0.11],
       [rail + 0.11, brow - 0.08],
     ]) {
       const left = edges[i] + 0.12,
@@ -405,7 +408,7 @@ function coffers(run: number, at: number[]) {
         [0.11, 0.05, 0.03, 0xe2d8c4],
         [0.24, 0.028, 0.018, 0xd2c7b0],
       ]) {
-        const z0 = near + inset * (near < 1 ? 2.2 : 1),
+        const z0 = near + inset,
           z1 = far - inset,
           x0 = Math.max(left + inset, -half(z1)),
           x1 = Math.min(right - inset, half(z1))
@@ -418,20 +421,95 @@ function coffers(run: number, at: number[]) {
         )
       }
     }
-  // A shallow band of leaves lies on the ceiling along the wall.
-  for (let i = 0; i < run / 0.3; i++) {
-    const x = -run / 2 + 0.15 + i * 0.3
+  // The cornice in section, from the head of the paintings to the ceiling.
+  const section = [
+    [0.03, 5.5],
+    [0.03, 5.64],
+    [0.05, 5.645],
+    [0.065, 5.665],
+    [0.05, 5.685],
+    [0.085, 5.69],
+    [0.095, 5.71],
+    [0.09, 5.722],
+    [0.12, 5.735],
+    [0.5, 5.885],
+    [cove, 5.89],
+    [cove, 5.955],
+  ]
+  for (let i = 0; i + 1 < section.length; i++) {
+    const [z0, y0] = section[i],
+      [z1, y1] = section[i + 1]
     parts.push(
-      painted(
-        new T.SphereGeometry(0.1, 7, 4)
-          .scale(1, 0.12, 0.62)
-          .rotateY(i % 2 ? 0.6 : -0.6)
-          .translate(x, ceiling(0.2) - 0.004, 0.2),
-        0xe9e0cd,
+      sheet(
+        2,
+        1,
+        (u, v) => {
+          const z = z0 + v * (z1 - z0)
+          return [(2 * u - 1) * half(z), y0 + v * (y1 - y0), z]
+        },
+        () => 0xfdf8ec,
       ),
     )
   }
   return fuse(...parts)
+}
+// One repeat of the carving on the cornice: three roses, and between the clusters a
+// bud with crossed blades. It is the mean of thirty repeats in A47127S, A47131S and
+// A47169S, which lifts it out of the grain. The turns inside a rose are seen in only a
+// few of them, so their number is inferred. x along the wall, y up the slope.
+const rosette = { step: 0.585, rise: 0.4 }
+const roses = () => {
+  const { step, rise } = rosette
+  const blade = (x: number, y: number, a: [number, number], b: [number, number], w: number) => {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      long = Math.hypot(dx, dy),
+      t = ((x - a[0]) * dx + (y - a[1]) * dy) / long ** 2,
+      off = Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / long,
+      wide = w * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2))
+    return off < wide ? 0.012 * (1 - (off / wide) ** 2) + 0.005 * Math.min(1, off / 0.01) : 0
+  }
+  const rose = (x: number, y: number, r: number) => {
+    const q = Math.hypot(x, y) / r
+    if (q > 1) return 0
+    const turn = Math.sin(6.2832 * (2.6 * q - Math.atan2(y, x) / 6.2832))
+    return 0.024 * Math.sqrt(1 - q ** 4) + 0.0045 * turn * (1 - q ** 3)
+  }
+  const high = (u: number, y: number) => {
+    // The cluster stands in the middle of the piece, half a bud at either end.
+    const x = Math.abs(u),
+      e = x - step / 2
+    const cluster = Math.max(
+      rose(u + 0.092, y + 0.08, 0.098),
+      rose(u - 0.092, y + 0.08, 0.098),
+      rose(u, y - 0.078, 0.104),
+    )
+    const bud = Math.max(0, 1 - Math.abs(e) / 0.066 - Math.abs(y + 0.055) / 0.075)
+    return Math.max(
+      cluster,
+      0.02 * Math.min(1, bud * 3) -
+        (Math.abs(y + 0.03 + 0.9 * Math.abs(e)) < 0.008 && bud > 0.1 ? 0.007 : 0),
+      blade(e, y, [0.03, -0.13], [-0.13, 0.15], 0.02),
+      blade(-e, y, [0.03, -0.13], [-0.13, 0.15], 0.02),
+      blade(e, y, [0.0, -0.02], [-0.07, 0.165], 0.022),
+      blade(-e, y, [0.0, -0.02], [-0.07, 0.165], 0.022),
+    )
+  }
+  // Up the slope of the cornice, facing down and out.
+  const long = Math.hypot(0.38, 0.15),
+    c = 0.38 / long,
+    q = 0.15 / long
+  return sheet(
+    46,
+    32,
+    (u, v) => {
+      const x = (u - 0.5) * step,
+        y = (v - 0.5) * rise,
+        h = high(x, y) + 0.001
+      return [x, 5.81 + y * q - h * c, 0.31 + y * c + h * q]
+    },
+    (x, y, z) => (high(x, (z - 0.31) * c + (y - 5.81) * q) > 0.003 ? 0xfffaf0 : 0xeee6d5),
+  )
 }
 // One side of the cloister in its own frame: wall along x, court toward +z.
 // The side toward the avenue has the same piers with nothing between them.
@@ -449,6 +527,9 @@ function cloister(run: number, murals: string[], key: string) {
   )
   // Mitred at the corners where the two canopies meet.
   relief('court-ceiling' + (open ? 'N' : ''), () => coffers(run, spots), 0, 0, 0, 1, 1, 1, 0xfffdf9)
+  const clusters = Math.floor((run + 2 * yard.cut - 1) / rosette.step)
+  for (let i = 0; i < clusters; i++)
+    relief('court-roses', roses, (i - (clusters - 1) / 2) * rosette.step, 0, 0, 1, 1, 1, 0xfffdf9)
   relief(
     'court-lip' + key,
     () => {
