@@ -266,8 +266,7 @@ export function lambert() {
       const at = (v: number) => ring.map((p) => p[1]).lastIndexOf(v)
       kerb('lambert-kerb-court', ring.slice(0, at(openKerb[0]) + 1))
       kerb('lambert-kerb-court-end', ring.slice(at(openKerb[1])))
-      // One row more, over the seam between the two lawns.
-      mow(courtFar, annexFar + 0.57, courtEdge)
+      mow(courtFar, annexFar, courtEdge)
       relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
       sward('lambert-corner', () => ground(cornerRows, cornerEdge))
       kerb('lambert-kerb-corner', kerbRun(cornerRows, cornerEdge))
