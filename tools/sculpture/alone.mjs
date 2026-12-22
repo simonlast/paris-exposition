@@ -50,7 +50,9 @@ const picture = await page.evaluate(
     for (const o of scene.children) if (o.isLOD && o.name !== site.name) o.visible = false
     const at = new T.Vector3(site.x, site.y, site.z)
     const sun = new T.DirectionalLight(0xfff0d8, 3.6)
-    sun.position.copy(at).add(new T.Vector3(-6, 9, 7))
+    // Turns and sun are counted from the way the statue faces.
+    const front = (site.facing * Math.PI) / 180
+    sun.position.copy(at).add(new T.Vector3(-6, 9, 7).applyAxisAngle(new T.Vector3(0, 1, 0), front))
     sun.target.position.copy(at).y += 0.8
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
@@ -60,7 +62,7 @@ const picture = await page.evaluate(
     views.forEach(([turn, away, eye, aim, fov], i) => {
       const c = new T.PerspectiveCamera(fov, 1, 0.05, 400)
       c.layers.enable(closeCity)
-      const a = (turn * Math.PI) / 180
+      const a = (turn * Math.PI) / 180 + front
       c.position.copy(at).add(new T.Vector3(away * Math.sin(a), eye, away * Math.cos(a)))
       c.lookAt(at.x, at.y + aim, at.z)
       r.setViewport(i * size, 0, size, size)
