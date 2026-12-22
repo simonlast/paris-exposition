@@ -19,7 +19,12 @@
 12. **Pots and vessels** (`enamel.mjs`). Read the width at six or seven heights through the fitted camera and turn that outline. Press it to flat sides where the plate shows facets. Paint each pattern on its own unrolled strip, with the middle facing the photographer.
 13. **A flat front** straightens into a picture in metres. Read every bar, joint and letter from it.
 
-There is no proven method yet for faces or shoes.
+14. **Large mannequins** (`max.mjs`: `head`, `legs`, `hand`, `yoke`). Legs, shoes and hands are soft solids, the coat comes from the cloth solver, the face is painted on a fitted oval. Aim each hand along the forearm or it floats off the wrist. Where one garment covers another, sink the lower one by 14 mm.
+15. **White fur** is a smooth solid with fine noise in its picture. Shells of strands look like torn paper in white.
+
+16. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
+
+Faces and shoes still give a mannequin away within 2 m.
 
 ## Test pieces
 
@@ -58,6 +63,17 @@ Photograph: Rapport général, vol. XI, pl. X, Cnum - Conservatoire numérique d
 - **1, 2026-12-22.** Plain turned pots with striped overlays, flat floor. Shape 0.31, detail 0.2, crisp 0.63. Pots of the right kind in the wrong shapes and places, on a bare floor.
 
 Photograph: Rapport général, vol. XI, pl. XVII, Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr, [CNAM-XI-17](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0099), Non-commercial.
+
+### Fourrures MAX, whole front
+
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Fourrures MAX, whole front, photograph](pictures/max/photo.jpg) | ![Fourrures MAX, whole front, version 2](pictures/max/2.jpg) | ![Fourrures MAX, whole front, version 1](pictures/max/1.jpg) |
+
+- **2, 2026-12-22.** Front, sign and garments read through the fitted camera, open to the river. Shape 0.66, detail 0.42, crisp 1.17. Every main object stands where the plate has it, with real folds, hands and shoes, and the river shows through. The sign is still too thick.
+- **1, 2026-12-22.** Railings, cut-out figures and a bare box. Shape 0.31, detail 0.27, crisp 0.71. The right objects as rough lumps, with no interior and no view through.
+
+Photograph: Rapport général, vol. XI, pl. XXIII, Cnam, [CNAM-XI-23](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/111/100/314/67/289#ill-24), Non-commercial.
 
 <!-- /pieces -->
 

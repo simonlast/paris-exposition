@@ -1,63 +1,65 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { places, groundHeight, rad, walkable } from '../src/model.ts'
-import { tourism } from '../src/tourism.ts'
-import { group, flush } from '../src/kit.ts'
-import { mayQuay } from '../tools/studies.mjs'
+import { survey } from '../src/generalSurvey.ts'
+import { groundHeight, rad, walkable } from '../src/model.ts'
+import { tourism, tourist } from '../src/outer/tourism.ts'
+import { outer } from '../src/outer/plan.ts'
 
-test('Tourisme · south dial, four open fins and independent May skyline limit', () => {
-  const p = places.find((p) => p.ref === '106')
-  const scene = new T.Scene()
-  group(p.x, 0, p.z, p.rot, tourism)
-  flush(scene, new T.MeshStandardMaterial())
-  scene.updateMatrixWorld()
-  const ray = new T.Raycaster()
-  function plate(lens, w, h) {
-    const c = new T.PerspectiveCamera(lens.fov, lens.aspect, 0.12, 2500)
-    c.position.set(lens.x, lens.eye + groundHeight(lens.x, lens.z), lens.z)
-    c.rotation.set(lens.pitch * rad, -lens.yaw * rad, (lens.roll ?? 0) * rad, 'YXZ')
-    c.projectionMatrix.elements[9] = 2 * lens.shift
-    c.projectionMatrixInverse.copy(c.projectionMatrix).invert()
-    c.updateMatrixWorld()
-    return (x, y) => {
-      ray.setFromCamera(new T.Vector2((2 * x) / w - 1, 1 - (2 * y) / h), c)
-      return ray.intersectObjects(scene.children)[0]?.point
-    }
-  }
-  const rol = plate(
-    matches.find((l) => l.id === '751'),
-    8470,
-    6167,
-  )
-  assert(!rol(752, 1924))
-  assert(rol(752, 1940)?.y > 28.5)
-  assert(rol(751, 1979)?.z > -160.98)
-  for (const x of [693, 814]) {
-    for (const y of [1973, 2010, 2048, 2086]) {
-      assert(Array.from({ length: 17 }, (_, i) => rol(x, y - 8 + i)).some(Boolean), [x, y].join())
-      assert(!rol(x, y - 18))
-    }
-  }
-  // May sightline falls in the existing openwork skyline feature.
-  // Test only the isolated outline, without requiring a visible clock.
-  const may = plate(mayQuay, 2560, 1899)
-  assert(may(1164, 517)?.y > 27)
-  for (const x of [1110, 1228]) assert(!may(x, 517))
+const { x, z } = outer.Tourisme
 
-  for (const [x, z] of [
+test('Tourisme · the tower meets its corners in plate CNAM-II-6', () => {
+  const lens = survey.find((m) => m.id === 'CNAM-II-6')
+  const c = new T.PerspectiveCamera(lens.fov, lens.aspect, 0.12, 2500)
+  c.position.set(lens.x, lens.eye + groundHeight(lens.x, lens.z), lens.z)
+  c.rotation.set(lens.pitch * rad, -lens.yaw * rad, (lens.roll ?? 0) * rad, 'YXZ')
+  c.projectionMatrix.elements[9] = 2 * lens.shift
+  c.updateMatrixWorld()
+  const { blade, clock, eaves, porch } = tourist
+  // Corners read on the plate, as shares of its width and height from the top left.
+  for (const [name, at, u, v] of [
+    ['clock, upper left', [-clock.half, clock.top, clock.plane], 0.477, 0.005],
+    ['clock, upper right', [clock.half, clock.top, clock.plane], 0.574, -0.006],
+    ['east tip', [blade.half, blade.east, 0], 0.629, 0.15],
+    ['left end of the top platform', [porch.left - 0.2, eaves[2], porch.front], 0.413, 0.77],
+  ]) {
+    const p = new T.Vector3(x + at[0], at[1], z + at[2]).project(c)
+    const [a, b] = [(p.x + 1) / 2, (1 - p.y) / 2]
+    assert(Math.hypot(a - u, b - v) < 0.012, `${name} ${a.toFixed(3)} ${b.toFixed(3)}`)
+  }
+})
+
+test('Tourisme · the model stops at the top of the clock and stands on the ground', () => {
+  const f = tourism()
+  const box = new T.Box3()
+  for (const finish of f.parts.keys()) {
+    const { geometry, matrix } = f.geometry(finish)
+    box.union(geometry.boundingBox.clone().applyMatrix4(matrix))
+  }
+  assert(Math.abs(box.max.y - tourist.clock.top) < 0.05, `${box.max.y}`)
+  assert(Math.abs(box.min.y) < 0.05, `${box.min.y}`)
+})
+
+test('Tourisme · open porch and booking hall, solid walls and counters', () => {
+  for (const [px, pz] of [
     [-26, -152],
     [-12, -136],
     [-21, -191],
-    [-38, -172],
+    [-33, -157.5],
+    [x - 1, z + 1.2],
+    [x + 1, z - 1.2],
+    [-38, -160],
+    // Straight in under the tower and down the hall between the counters.
+    ...[-1, -4, -6, -9, -15, -21, -27].map((d) => [x - 0.3, z + d]),
   ])
-    assert(walkable(x, z))
-  for (const [x, z] of [
-    [-33.3, -161.2],
-    [-37.15, -174],
-    [-28.32, -174],
-    [-33, -187.6],
+    assert(walkable(px, pz), `${px} ${pz}`)
+  for (const [px, pz] of [
+    [x - 1.8, z],
+    [x, z + 2.1],
+    [x - 2.3, z],
+    [x + 3, z - 15],
+    [x - 4, z - 15],
+    [x, z - 28],
   ])
-    assert(!walkable(x, z))
+    assert(!walkable(px, pz), `${px} ${pz}`)
 })

@@ -78,6 +78,24 @@
    "src/soffitPaint.webp"
   ]
  },
+ "A47155S": {
+  "supports": [
+   "56"
+  ],
+  "shows": "The painted quay side of Poiret's blue barge, with its windows, lattice and lamps.",
+  "files": [
+   "paintings/carnations.webp"
+  ]
+ },
+ "A47156S": {
+  "supports": [
+   "56"
+  ],
+  "shows": "The same side of the blue barge, a second plate from the same place.",
+  "files": [
+   "paintings/carnations.webp"
+  ]
+ },
  "A47195": {
   "supports": [
    "61"
@@ -87,6 +105,15 @@
    "src/acropole.webp",
    "sculpture/acropole-normal.webp",
    "sculpture/acropole-shade.webp"
+  ]
+ },
+ "A73765X": {
+  "supports": [
+   "56"
+  ],
+  "shows": "The painted side of Poiret's barge Délices, close from the quay.",
+  "files": [
+   "paintings/delices.webp"
   ]
  },
  "BGC-Delaunay-tissus": {
@@ -115,6 +142,22 @@
   ],
   "shows": "Boutique Simultané, shop 16. The quay window in full: the album, four patterned cloths, bags and scarves, with the shelves in the side recess."
  },
+ "Clouzot-32": {
+  "type": "plate",
+  "title": "Stèles, guéridon, grille d'intérieur, ensemble de la boutique du pont Alexandre III",
+  "maker": "Henri Clouzot, La ferronnerie moderne, plate 32. Photograph Chevojon",
+  "date": "1925",
+  "archive": "Musée des Arts décoratifs",
+  "link": "https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf",
+  "licence": "Link only",
+  "shows": "The ironwork Paul Kiss showed in his shop on the bridge. Page 25 of the PDF.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/kiss.webp"
+  ]
+ },
  "CNAM-II-6": {
   "supports": [
    "106"
@@ -136,6 +179,19 @@
   ]
  },
  "CNAM-III-9": {
+  "supports": [
+   "61"
+  ]
+ },
+ "CNAM-III-53": {
+  "type": "plate",
+  "title": "Grille en fer forgé par P. Kiss",
+  "maker": "Rapport général, volume III, plate LIII. Photograph Chevojon",
+  "date": "1925",
+  "archive": "Cnum, Conservatoire national des arts et métiers",
+  "link": "https://cnum.cnam.fr/pgi/fpage.php?4XAE94.3/169/100/318/29/289",
+  "licence": "Link only",
+  "shows": "The grille of Paul Kiss's shop, with pheasants in the two middle leaves.",
   "supports": [
    "61"
   ]
@@ -198,6 +254,9 @@
  "CNAM-XI-23": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/max.webp"
   ]
  },
  "CNAM-XI-26": {
@@ -239,6 +298,19 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "HP-Illustration-fourreurs": {
+  "type": "plate",
+  "title": "Un groupe de fourreurs parisiens au Pont Alexandre-III",
+  "maker": "L'Illustration",
+  "date": "31 October 1925",
+  "archive": "Hprints",
+  "link": "https://hprints.com/en/item/49225/La-Fourrure-a-lExposition-internationale-des-Arts-decoratifs-et-industriels-modernes-1925-Fur-Coats",
+  "licence": "Link only",
+  "shows": "Furs photographed in the bridge shops of Blondell, À la Reine d'Angleterre, Corby, Jungmann, MAX, Vergne, Révillon and Heim. Names the MAX cape as ermine and skunk.",
+  "supports": [
+   "61"
+  ]
  },
  "Jarvis-486B": {
   "supports": [

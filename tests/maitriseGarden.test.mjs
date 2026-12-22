@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Scene, Vector3, MeshBasicMaterial, Matrix4, Raycaster } from 'three'
 import { group, flush } from '../src/kit.ts'
 import { maitriseTrim } from '../src/maitriseTrim.ts'
-import { maitriseGardenHeight, inMaitriseGarden } from '../src/maitriseGarden.ts'
+import { maitriseGardenHeight, inMaitriseGarden, terrace } from '../src/maitriseGarden.ts'
 
 const scene = new Scene()
 group(40.9, 0, 228.89, 0, maitriseTrim)
@@ -15,7 +15,7 @@ function surface(x, z, y = 2) {
   down.set(new Vector3(x, y, z), new Vector3(0, -1, 0))
   return down.intersectObject(scene)[0]?.point.y ?? 0
 }
-test('The six edges of the garden stair and both ends of the terrace support the walking path', () => {
+test('The six edges of the garden stair and the south flight support the walking path', () => {
   function verify(x, z) {
     assert.ok(!inMaitriseGarden(x, z), `blocked at ${x},${z}`)
     const floor = surface(x, z)
@@ -25,9 +25,9 @@ test('The six edges of the garden stair and both ends of the terrace support the
   for (const z of [206, 208.1, 210.2]) {
     for (let i = 0; i < 6; i++)
       assert.ok(Math.abs(verify(43.57 + 0.3 * i, z) - ((i + 1) * 0.8) / 6) < 1e-4)
-    for (let x = 43.12; x < 60.19; x += 0.137) verify(x, z)
+    for (let x = 43.12; x < terrace.rear - 0.1; x += 0.137) verify(x, z)
   }
-  for (const x of [52.3, 54.9]) for (let z = 194.5; z < 238; z += 0.13) verify(x, z)
+  for (const x of [52.3, 54.9]) for (let z = 199.2; z < 238; z += 0.13) verify(x, z)
   for (const z of [198, 212, 215, 220, 233, 235.1]) assert.ok(Math.abs(verify(58.55, z) - 0.8) < 1e-5)
 })
 test('June urns sit on closed plinths outside the stair. Rails and planting remain solid', () => {
