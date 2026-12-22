@@ -240,6 +240,19 @@
    "gate-grenelle"
   ]
  },
+ "Marcilhac-Lepage": {
+  "type": "photograph",
+  "title": "Femme de Marrakech, by Céline Lepage",
+  "maker": "Unknown",
+  "supports": [
+   "pavilion-goldscheider"
+  ],
+  "licence": "Link only",
+  "date": "about 1925",
+  "archive": "Galerie Marcilhac, Paris",
+  "link": "https://marcilhacgalerie.com/artists/105-celine-lepage/works/108-celine-lepage-femme-de-marrakech-c.-1925/",
+  "shows": "A bronze cast, 78 cm high, stamped La Stèle, from the front and from one side. The gallery records that the model of 1921 was published by Goldscheider and shown at the fair."
+ },
  "martel-trees-maquette-met": {
   "type": "article",
   "title": "Maquette for the concrete trees",
@@ -292,6 +305,19 @@
   "supports": [
    "48"
   ]
+ },
+ "Primardeco-Lepage": {
+  "type": "photograph",
+  "title": "Femme de Marrakech, by Céline Lepage",
+  "maker": "Unknown",
+  "supports": [
+   "pavilion-goldscheider"
+  ],
+  "licence": "Link only",
+  "date": "1925",
+  "archive": "Primardeco, Toulouse",
+  "link": "https://www.primardeco.com/sculptures/celine-lepage-femme-de-marrakech-1925-sculpture-en-ceramique-le-48825",
+  "shows": "The edition in white crackled faience, 73 cm high, with its mottled blue foot, from the front and the back."
  },
  "quenioux": {
   "type": "article",
