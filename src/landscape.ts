@@ -2,6 +2,7 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
@@ -62,7 +63,12 @@ import { avenueLamps } from './south/avenueLamps.ts'
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
 const outerClearing = (x: number, z: number) =>
-  outerGround(x, z) || jouetClearing(x, z) || maubourgClearing(x, z) || victorClearing(x, z)
+  outerGround(x, z) ||
+  jouetClearing(x, z) ||
+  maubourgClearing(x, z) ||
+  victorClearing(x, z) ||
+  // Estimated trunks do not stand in the boards round the gardens.
+  (z < 0 && fenceHit(x, z, 0.45))
 const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
 
 function bed(

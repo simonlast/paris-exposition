@@ -34,7 +34,13 @@ function boards(f: Form, l: number, r: number) {
         [x0, y1, z],
         [y0 + cut, x0, y0 + cut, x1, y1 + cut, x1, y1 + cut, x0],
       )
-      f.quad([x1, y0, -0.012], [x0, y0, -0.012], [x0, y1, -0.012], [x1, y1, -0.012])
+      f.quad(
+        [x1, y0, -0.012],
+        [x0, y0, -0.012],
+        [x0, y1, -0.012],
+        [x1, y1, -0.012],
+        [y0 - cut, x1, y0 - cut, x0, y1 - cut, x0, y1 - cut, x1],
+      )
     }
     face(a, b, 0.1, notch)
     face(a + gap, b - gap, notch, up)
@@ -49,6 +55,12 @@ function boards(f: Form, l: number, r: number) {
       [b + 0.004, 0.2, z + 0.005],
       [b + 0.004, notch, z + 0.005],
       [b - 0.004, notch, z + 0.005],
+    )
+    f.quad(
+      [b + 0.004, 0.1, -0.016],
+      [b - 0.004, 0.1, -0.016],
+      [b - 0.004, notch, -0.016],
+      [b + 0.004, notch, -0.016],
     )
   }
   f.use('wood', board, 0.96)
@@ -92,7 +104,38 @@ function bay(f: Form, l: number, r: number) {
   frame(f, x, 0.55, 1.95, w - 0.42, -0.1)
 }
 
-type Feature = { at: number; width: number; kind: 'frame' | 'bay' | 'wide' }
+// Two leaves of plank for carts, ledged and braced on the street side, with a
+// bar across. From the pair beside the Porte d'Orsay in A45693S.
+function leaves(f: Form, l: number, r: number) {
+  const w = (r - l) / 2,
+    x = (l + r) / 2,
+    h = 2.2
+  for (const e of both) {
+    const c = x + (e * w) / 2,
+      n = Math.round(w / 0.16)
+    for (let i = 0; i < n; i++) {
+      f.use('wood', board, f.vary(0.13))
+      f.box(c - w / 2 + ((i + 0.5) * w) / n, 0.07, 0, w / n - 0.006, h + 0.05 * f.random(), 0.026)
+      // Pales run up past the top rail, with gaps between them.
+      if (i % 2) f.box(c - w / 2 + ((i + 0.5) * w) / n, h, 0, w / n - 0.03, 0.26, 0.022)
+    }
+    f.use('wood', board, 0.9)
+    for (const y of [0.14, 1.02, 1.98]) f.box(c, y, 0.03, w - 0.04, 0.12, 0.036, 0.005)
+    for (const [a, b] of [
+      [0.26, 1.02],
+      [1.14, 1.98],
+    ])
+      f.bar([x + e * (w - 0.08), a, 0.031], [x + e * 0.1, b, 0.031], 0.034, 0.09)
+    f.use('wood', board, 0.8)
+    f.box(x + e * (w - 0.02), 0, -0.02, 0.16, 2.5, 0.16, 0.012)
+  }
+  f.use('wood', board, 0.72)
+  f.box(x, 1.17, 0.075, w * 1.1, 0.075, 0.05, 0.006)
+  f.use('metal', 0x2b2a28)
+  for (const e of both) f.box(x + e * 0.3, 1.11, 0.08, 0.05, 0.2, 0.075, 0.004)
+}
+
+type Feature = { at: number; width: number; kind: 'frame' | 'bay' | 'wide' | 'leaves' }
 // Metres along the run, for the lengths that the photographs show.
 const seen: Partial<Record<FenceRun, Feature[]>> = {
   'Fence Fabert middle': [
@@ -101,12 +144,18 @@ const seen: Partial<Record<FenceRun, Feature[]>> = {
     { at: 7.9, width: 1.36, kind: 'bay' },
     { at: 10.05, width: 1.25, kind: 'bay' },
   ],
+  // Gaps that plan VII leaves in the line of boards, closed with cart gates.
+  'Fence Grand Palais': [{ at: 9.3, width: 2.4, kind: 'leaves' }],
+  'Fence Victor-Emmanuel III': [{ at: 78.9, width: 3.6, kind: 'leaves' }],
+  'Fence nº 89': [{ at: 6.7, width: 3.6, kind: 'leaves' }],
 }
 function features(k: FenceRun, length: number): Feature[] {
   const list = [...(seen[k] ?? [])]
   // Blank framed panels by twos with a door bay after every third pair.
   let i = 0
-  for (let s = seen[k] ? 19 : 3.2; s < length - 4; s += 7.3) {
+  const gates = list.filter((q) => q.kind === 'leaves')
+  for (let s = seen[k] && !gates.length ? 19 : 3.2; s < length - 4; s += 7.3) {
+    if (gates.some((q) => Math.abs(q.at - s) < q.width / 2 + 1.2)) continue
     list.push(
       i % 6 === 5
         ? { at: s, width: 1.4, kind: 'bay' }
@@ -152,6 +201,10 @@ export function fence(k: FenceRun) {
         if (q.kind === 'bay') {
           close(q.at - q.width / 2)
           bay(f, q.at - q.width / 2, q.at + q.width / 2)
+          x = q.at + q.width / 2
+        } else if (q.kind === 'leaves') {
+          close(q.at - q.width / 2)
+          leaves(f, q.at - q.width / 2, q.at + q.width / 2)
           x = q.at + q.width / 2
         } else
           frame(
