@@ -1285,6 +1285,31 @@
      "The diamond pavilion lacks its orange awnings and the pale lamp in front; its shop window is a flat blurred picture."
     ],
     "holds": "The view now matches the plate: the whole pavilion with its lantern, both vases and signs, and the sweep of the kerb."
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The road is a smeared single tone without cracks or patches, the largest surface in the picture",
+     "The sign over the entrance is grey on grey; the photograph's letters are bright gold",
+     "The stone of the wine tower is flat, without joints, chips or stains, and its panes are white where the photograph's are dark",
+     "The gilded ornament round the door is soft and swollen like piped icing, and the blinds are blank",
+     "The leaves of the trees glow neon green before a pale blank wall, and the garland is almost invisible",
+     "The bouquets in the vases are oversized paper flowers, solid scarlet beds stand where the photograph has thin, mixed planting, and a sprig floats above the roof",
+     "The loose chairs and tables at the right are missing"
+    ],
+    "holds": "Kiosk, both gate posts, slim lamp with one lantern, awnings on the diamond pavilion, blank blinds and the line of the kerb all stand where the photograph has them"
    }
   ],
   "pictures": [
