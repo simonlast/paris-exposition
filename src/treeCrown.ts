@@ -322,8 +322,11 @@ const light = `
   reflectedLight.indirectDiffuse*=open*green;
   #ifdef USE_ENVMAP
     // From below, a leaf shows the sky it lets through.
+    // Single leaves glow yellow against it, and layers of them close up dark.
+    float layer=smoothstep(.06,.62,vLeaf.x)*(.55+.9*vLeaf.w);
+    vec3 through=mix(vec3(.3,.34,.3),vec3(3.4,3.3,2.),layer*layer)*(1.-.3*crownDetail.y*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.16,.22,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*mix(.75,1.3,vLeaf.x);
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.16,.22,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,2.6)*(gl_FrontFacing?1.5:.5);
