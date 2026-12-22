@@ -20,7 +20,7 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.
-- 300 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
+- 450 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
 - Loading no more than four times as long as M95.
 - The first visit downloads about 33 MB. Repacking without loss would save only about 2.
 
