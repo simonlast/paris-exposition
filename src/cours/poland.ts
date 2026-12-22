@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import { sculpt, standing } from './figure.ts'
+import { capping, flashing, zinc, zincDeck } from './roof.ts'
 import { Form, letters, type XYZ } from './form.ts'
 
 // République polonaise, Józef Czajkowski. Fitted jointly to A45677 (avenue
@@ -103,7 +104,8 @@ function scales(f: Form, count: number, pitch: number, y: number, z: number, h: 
   }
   const w = count * pitch
   f.use('plaster', shade)
-  f.box(0, y, z - 0.22, w - 0.05, h - 0.03, 0.38)
+  f.box(0, y, z - 0.22, w - 0.05, h - 0.06, 0.38)
+  capping(f, 0, y + h - 0.045, z - 0.25, w - 0.09, 0.32)
 }
 
 // Paired casements. Gathered voile hangs behind with two woven chevrons.
@@ -196,6 +198,122 @@ const circle = (r: number, a: number, y: number): XYZ => [
   y,
   r * Math.cos((a * Math.PI) / 180),
 ]
+// The lantern stands on a lead kerb over an open well, so the hall shows
+// through the glass from above. Its floor and walls are a plain stand-in.
+const kerb = 3.96
+// IGN's oblique aerial of 24 May 1925 (A-144_0025) shows two pale grey slopes
+// meeting on a ridge and a light kerb round the lantern, with nothing else on it.
+function roof(f: Form, inside: number, from: number, to: number, rim: number) {
+  const c = poland.tower,
+    corner = kerb * Math.tan(Math.PI / 8)
+  zincDeck(f, {
+    half: inside,
+    from,
+    to,
+    y: 5.1,
+    opening: {
+      at: (z) => {
+        const d = Math.abs(z - c)
+        return d > kerb ? 0 : Math.min(kerb, kerb + corner - d)
+      },
+      turns: [kerb, corner, -corner, -kerb].map((d) => c + d),
+    },
+  })
+  for (const s of [-1, 1])
+    capping(f, s * (inside + rim / 2), 5.27, (from + to) / 2, rim, from - to + 2 * rim)
+  for (const z of [from + rim / 2, to - rim / 2]) capping(f, 0, 5.27, z, 2 * inside - 0.05, rim)
+  for (let k = 0; k < 8; k++)
+    f.at(0, 0, c, k * 45, () => {
+      f.use('zinc', flashing, f.vary(0.05))
+      f.box(0, 5.12, kerb - 0.1, 2 * corner, 0.52, 0.2, 0.012)
+      f.use('zinc', zinc)
+      f.box(0, 5.64, kerb - 0.13, 2 * corner + 0.02, 0.035, 0.34, 0.01)
+      // Apron dressed over the first rolls.
+      f.quad(
+        [-corner, 5.56, kerb + 0.002],
+        [-corner - 0.1, 5.36, kerb + 0.24],
+        [corner + 0.1, 5.36, kerb + 0.24],
+        [corner, 5.56, kerb + 0.002],
+      )
+    })
+  hall(f)
+}
+
+// The salon d'honneur below the lantern, from A45684S, A45685S and A73293:
+// black faceted columns under the corners of the tower, an aisle with a grey
+// ceiling on black beams, dark panelling and a floor of large triangles.
+// Zofia Stryjeńska's painted panels above the dado are not copied yet.
+function hall(f: Form) {
+  const black = 0x24262a,
+    wall = 4.86,
+    beam = 4.42,
+    tan = Math.tan(Math.PI / 8)
+  for (let k = 0; k < 8; k++) {
+    f.at(0, 0, poland.tower, k * 45, () => {
+      const half = wall * tan,
+        inner = kerb * tan,
+        open = k % 4 === 0
+      // Kerb seen from below, then the stepped beam between two columns.
+      f.use('plaster', shade)
+      f.box(0, beam + 0.34, kerb - 0.3, 2 * inner - 0.09, 5.2 - beam - 0.34, 0.2)
+      f.use('wood', black)
+      f.box(0, beam, kerb - 0.31, 2 * inner - 0.1, 0.2, 0.26, 0.006)
+      f.box(0, beam + 0.2, kerb - 0.32, 2 * inner - 0.1, 0.14, 0.34, 0.006)
+      f.use('plaster', 0x8d8a83)
+      f.quad(
+        [-inner, beam + 0.12, kerb - 0.2],
+        [inner, beam + 0.12, kerb - 0.2],
+        [half, beam + 0.12, wall],
+        [-half, beam + 0.12, wall],
+      )
+      f.use('wood', black)
+      const side = open ? half - 1.2 : 2 * half
+      for (const x of open ? [half - side / 2, side / 2 - half] : [0]) {
+        f.box(x, floor, wall, side, 1.32, 0.05)
+        f.box(x, floor, wall - 0.04, side, 0.2, 0.04, 0.008)
+        f.box(x, floor + 1.26, wall - 0.05, side, 0.09, 0.07, 0.01)
+        for (let q = 0; q < Math.round(side / 0.5); q++)
+          f.box(x - side / 2 + (q + 0.5) * 0.5, floor + 0.2, wall - 0.03, 0.05, 1.06, 0.02)
+        f.use('plaster', 0x4c352c)
+        f.box(x, floor + 1.32, wall, side, beam + 0.12 - floor - 1.32, 0.04)
+        f.use('wood', black)
+      }
+      if (open) f.box(0, 3.3, wall, 2.4, beam + 0.12 - 3.3, 0.05)
+      f.bar([half, beam + 0.05, wall], [inner, beam + 0.05, kerb - 0.2], 0.16, 0.14)
+      f.box(half - 0.05, floor, wall - 0.05, 0.14, beam - floor, 0.14)
+      const [a, b, y] = [wall, half, floor + 0.02]
+      f.use('stone', 0x9d988d)
+      f.tri([0, y, 0], [-b, y, a], [b, y, a])
+      f.use('stone', 0x33373b)
+      f.tri([0, y + 0.004, 0], [-b * 0.42, y + 0.004, a * 0.42], [0, y + 0.004, a * 0.7])
+      f.tri([-b * 0.55, y + 0.004, a], [0, y + 0.004, a * 0.74], [0, y + 0.004, a])
+      f.use('stone', 0x6c6a66)
+      f.tri([0, y + 0.004, 0], [0, y + 0.004, a * 0.7], [b * 0.42, y + 0.004, a * 0.42])
+      f.tri([0, y + 0.004, a], [0, y + 0.004, a * 0.74], [b * 0.55, y + 0.004, a])
+    })
+    const turn = ((k + 0.5) * Math.PI) / 4,
+      r = (kerb - 0.3) / Math.cos(Math.PI / 8)
+    faceted(f, r * Math.sin(turn), poland.tower + r * Math.cos(turn), floor, beam, black)
+  }
+}
+// Octagonal post cut into tall pyramids that alternate from face to face.
+function faceted(f: Form, x: number, z: number, y0: number, y1: number, colour: number) {
+  const n = Math.round((y1 - y0 - 0.16) / 0.29)
+  const at = (k: number, i: number): XYZ => {
+    const r = (k + i) % 2 ? 0.145 : 0.2,
+      a = (i * Math.PI) / 4
+    return [x + r * Math.sin(a), y0 + ((y1 - y0 - 0.16) * k) / n, z + r * Math.cos(a)]
+  }
+  f.use('wood', colour)
+  for (let k = 0; k < n; k++)
+    for (let i = 0; i < 8; i++) {
+      const [a, b, c, d] = [at(k, i), at(k, i + 1), at(k + 1, i + 1), at(k + 1, i)]
+      if ((k + i) % 2) (f.tri(a, b, c), f.tri(a, c, d))
+      else (f.tri(a, b, d), f.tri(b, c, d))
+    }
+  f.box(x, y1 - 0.16, z, 0.36, 0.16, 0.36, 0.02)
+}
+
 // Three folded storeys on an octagon of posts. The valleys sit inside the
 // line of posts, so every bay is two leaning triangles and a clear diamond.
 function tower(f: Form) {
@@ -250,9 +368,9 @@ function tower(f: Form) {
         // Zinc fall from each valley to the storey above.
         const apex = circle(above.r, a, above.foot)
         const next = circle(above.r, a + 45, above.foot)
-        f.use('metal', leaded, 0.95 + 0.1 * f.random())
+        f.use('zinc', leaded, 0.95 + 0.1 * f.random())
         f.tri(ends[0][1], v, apex)
-        f.use('metal', leaded, 0.95 + 0.1 * f.random())
+        f.use('zinc', leaded, 0.95 + 0.1 * f.random())
         f.tri(v, ends[1][1], next)
         f.tri(v, next, apex)
         f.use('metal', 0x424b47)
@@ -262,11 +380,11 @@ function tower(f: Form) {
         finial(f, ends[0][1][0], ends[0][1][1] - 0.18, ends[0][1][2], [1.55, 1.2, 0.95][i])
       }
     }
-    f.use('metal', leaded)
+    f.use('zinc', leaded)
     for (let k = 0; k < 8; k++) {
       const p = circle(0.46, k * 45 + 22.5, 21.36),
         q = circle(0.46, k * 45 + 67.5, 21.36)
-      f.use('metal', leaded, k % 2 ? 0.92 : 1.06)
+      f.use('zinc', leaded, k % 2 ? 0.92 : 1.06)
       f.tri(p, q, [0, 23.56, 0])
     }
     finial(f, 0, 23.36, 0, 1.85)
@@ -279,12 +397,20 @@ function front(f: Form) {
   f.use('plaster', plaster)
   const long = -poland.court - 0.84
   const deep = 4.4
-  f.box(0, 0, -0.84 - deep - (long - deep) / 2, 2 * half, 5.12, long - deep, 0.02)
+  for (const s of [-1, 1])
+    f.box(s * (half - 0.15), 0, -0.84 - deep - (long - deep) / 2, 0.3, 5.12, long - deep, 0.02)
+  f.box(0, 0, -0.84 - deep - 0.15, 2 * half, 5.12, 0.3)
+  f.box(0, 0, poland.court + 0.15, 2 * half, 5.12, 0.3)
   for (const s of [-1, 1])
     f.box((s * (half + 1.7)) / 2, 0, -0.84 - deep / 2, half - 1.7, 5.12, deep, 0.02)
   f.box(0, head, -0.84 - deep / 2, 3.42, 5.12 - head, deep)
   f.use('plaster', bright)
-  f.box(0, 5.06, -0.84 - long / 2, 2 * half + 0.12, 0.2, long + 0.12, 0.02)
+  const rim = 0.42
+  for (const s of [-1, 1])
+    f.box(s * (half + 0.06 - rim / 2), 5.06, -0.84 - long / 2, rim, 0.2, long + 0.12, 0.02)
+  for (const z of [-0.78 - rim / 2, poland.court - 0.06 + rim / 2])
+    f.box(0, 5.06, z, 2 * (half + 0.06 - rim), 0.2, rim, 0.02)
+  roof(f, half + 0.06 - rim, -0.78 - rim, poland.court - 0.06 + rim, rim)
   f.use('stone', shade)
   f.box(0, 0, -0.84 - long / 2, 2 * half + 0.14, 0.36, long + 0.14, 0.015)
   for (const s of [-1, 1]) {
@@ -421,6 +547,7 @@ function court(f: Form) {
     f.box(s * (edge + 0.12), 0, z, 0.24, 4.6, length)
     f.use('plaster', bright)
     f.box(s * (edge + 0.08), 4.6, z, 0.44, 0.12, length, 0.012)
+    capping(f, s * (edge + 0.08), 4.74, z, 0.4, length)
     for (let i = 0; i < 4; i++) {
       // Dark painted panels with pale flowering stems.
       const c = z + (i - 1.5) * 2.7
@@ -441,6 +568,7 @@ function court(f: Form) {
   f.use('plaster', bright)
   f.box(4.38, 3.66, z, 1.6, 0.36, length, 0.012)
   for (let i = 0; i < 5; i++) f.box(3.75, 0.14, poland.court - 0.01 - i * 1.81, 0.32, 3.56, 0.32, 0.012)
+  capping(f, 4.36, 4.045, z, 1.56, length, 0.7)
   f.use('stone', 0x8c867c)
   f.box(4.4, 0, z, 1.7, 0.14, length, 0.01)
   // Henryk Kuna's marble Rhythm on its octagonal block.
