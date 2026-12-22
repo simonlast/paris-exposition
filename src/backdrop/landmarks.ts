@@ -94,9 +94,53 @@ export function leftBank(m: Mass) {
   })
 }
 
+// The eight towns on their pavilions stand where IGN's survey has them. The
+// balustrade beside each runs along the edge of its refuge to a pedestal, read
+// from A-144_0005 as in tools/parisCity.py. The masses are simplified.
+const towns: [x: number, z: number, toX: number, toZ: number][] = [
+  [432.9, -153.5, 474, -136.5],
+  [428.9, -191, 455, -258],
+  [493.5, -353.5, 471.5, -300],
+  [522.2, -378, 562, -361],
+  [648.2, -328, 603, -344],
+  [652.4, -290.6, 624, -224],
+  [587.9, -127.9, 612, -198],
+  [559.3, -103.3, 522, -118],
+]
+const fountains = [
+  [517, -181.3],
+  [564.3, -299.9],
+]
+
+function town(m: Mass, [x, z, toX, toZ]: (typeof towns)[number]) {
+  const run = Math.hypot(toX - x, toZ - z)
+  m.at(x, 0, z, (Math.atan2(x - toX, toZ - z) * 180) / Math.PI, () => {
+    m.box(0, 0, 0, 5.4, 0.9, 5.4, stone)
+    m.box(0, 0.9, 0, 4.5, 4.4, 4.5, stone)
+    for (const [px, pz] of [
+      [2.27, 0],
+      [-2.27, 0],
+      [0, 2.27],
+      [0, -2.27],
+    ])
+      m.box(px, 1.3, pz, px ? 0.1 : 1.3, 2.9, px ? 1.3 : 0.1, 0x6f6352)
+    m.box(0, 5.3, 0, 5.3, 0.5, 5.3, pale)
+    m.box(0, 5.8, 0, 3.4, 0.9, 3.4, stone)
+    m.figure(0, 6.7, 0, 3.6, pale)
+    // Plinth, dies and coping, with the gaps between balusters in shade.
+    const from = 2.8,
+      length = run - from
+    m.box(0, 0, from + length / 2, 0.6, 0.3, length, stone)
+    m.box(0, 0.3, from + length / 2, 0.26, 0.6, length, grey)
+    for (let d = from; d < run; d += 3.4) m.box(0, 0.3, d, 0.5, 0.6, 0.7, stone)
+    m.box(0, 0.9, from + length / 2, 0.56, 0.18, length, pale)
+    m.box(0, 0, run + 0.6, 1.5, 1.5, 1.5, stone)
+  })
+}
+
 export function concordeSquare(m: Mass) {
-  const { x, z } = locate(48.8655, 2.3212)
-  m.at(x, 0, z, 0, () => {
+  for (const t of towns) town(m, t)
+  m.at(540.7, 0, -240.6, 21, () => {
     m.box(0, 0, 0, 6, 1.6, 6, grey)
     m.box(0, 1.6, 0, 3.6, 6.6, 3.6, grey)
     m.at(0, 0, 0, 45, () =>
@@ -112,30 +156,30 @@ export function concordeSquare(m: Mass) {
         0xc99a78,
       ),
     )
-    for (const s of [-1, 1])
-      m.at(s * 4, 0, s * 62, 0, () => {
-        m.turned(
-          0,
-          0,
-          [
-            [8.2, 0],
-            [8.2, 0.8],
-            [7.7, 0.8],
-            [1.4, 0.9],
-            [1.2, 4],
-            [3.4, 4.6],
-            [1, 4.9],
-            [0.8, 7],
-            [1.9, 7.5],
-            [0.2, 8],
-            [0, 9],
-          ],
-          20,
-          0x4c5a50,
-          Finish.iron,
-        )
-      })
   })
+  for (const [x, z] of fountains)
+    m.at(x, 0, z, 0, () => {
+      m.turned(
+        0,
+        0,
+        [
+          [8.2, 0],
+          [8.2, 0.8],
+          [7.7, 0.8],
+          [1.4, 0.9],
+          [1.2, 4],
+          [3.4, 4.6],
+          [1, 4.9],
+          [0.8, 7],
+          [1.9, 7.5],
+          [0.2, 8],
+          [0, 9],
+        ],
+        20,
+        0x4c5a50,
+        Finish.iron,
+      )
+    })
   // Gabriel's two fronts, either side of the rue Royale.
   const north = locate(48.8673, 2.3225)
   m.at(north.x, 0, north.z, 22, () => {
