@@ -69,13 +69,6 @@
    "owner": "Gardens by the bridge"
   },
   {
-   "id": "A46338S",
-   "score": 90,
-   "guess": "x 2, z -140, yaw 0, looking north through the gate. Fair: the Grand Palais horses are on the left, a Petit Palais dome on the right and the trees of the Champs-Élysées behind",
-   "why": "First view straight out through the main opening. Shows the gap, both gate halves and the two palaces behind",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "CNAM-II-94",
    "score": 90,
    "guess": "x -114, z -146, yaw 155, looking south-south-east. Rough: the right end is nearer, trees stand to the right; the north side is inferred from the shaded front in A45540S",
@@ -493,13 +486,6 @@
    "score": 68,
    "guess": "x -170, z 125, looking west (yaw -90). Rough: inside the toy village, past the arch; direction is a guess",
    "why": "Clear view down the main path of the toy village, with lamp, mill and stalls",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47920",
-   "score": 67,
-   "guess": "x 28, z -152, yaw -52, looking north-west. Fair: the Grand Palais glass roof runs behind the gate, with its dome to the right",
-   "why": "The gate piers and ironwork close up from inside, against the Grand Palais roof, with a striped mast",
    "owner": "Italy and the outer pavilions"
   },
   {
