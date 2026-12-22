@@ -35,6 +35,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
 - Real stone, mosaic and carving are lifted from photographs into one picture, `public/south/gallery.webp`, by `tools/gallery_marble.py`.
 - `tools/esplanade_lifts.py` does the same for Roubaix, Nancy and the Diamantaires' workshop, into `public/south/lifts.webp`. Pieces are placed with `lift()` in `lifts.ts`.
+- The marble of the Jardin des Nymphéas (37b) is traced from A45501S by `tools/sevres_marble.py` into `public/south/sevres.webp`. `sevresMarble.ts` lays it on the arches and the low wall, and also makes their kerb, steps and chain. Wall 44 cm high, slabs 4.5 cm thick with a dark beaded channel between them. See [the log](../../log/2026-12-22-sevres-marble.md).
 - `cathedralGlass.ts` is see-through amber wire glass. Its shadow drops every other texel, so half the sun comes through.
 - The Diamantaires' frieze is traced as real relief in `diamantaireFrieze.ts`, from faces squared up at 500 px a metre.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.
@@ -80,6 +81,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
+- Beds of the Cour des Métiers (A47172, A47173): the golden band runs all the way round, and the dark red inside is about twice as high. Avenue beds by Mulhouse (A45549S, A45578S): heads crowd towards the hedge, lobelia between the leaves. See [the log](../../log/2026-12-22-avenue-and-court-beds.md).
 - Lyon was solved on 22 December from A45578S, A47957S, A45503S and A45488 with the air photograph: centre (-26.3, 392.6), 16.3 by 50.2 m, walls 4.96 m. It stands 2 m west of where plan III has it, as Mulhouse does. Those four plates put the avenue lamps near z 344.5, 377, 409 and 441. See [the log](../../log/2026-12-22-lyon.md).
 - Plan III against ours, still to move: plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2).
 - Theatre and library: only the faces toward the street are photographed (pc-esplanade-day). The doors on the other sides, their hoods and mouldings are inferred. A tall round arch stands beside the library there and is missing here.

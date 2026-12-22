@@ -271,3 +271,7 @@ For every piece, in `research/sculpture.md`: photograph, artist if known,
 licence, size and how it was found, and which parts are inferred. The side away
 from the camera is always inferred on the statue route. The projection is
 always inferred on the relief route unless a second view fixes it.
+
+## The coarse shape
+
+Every cast file holds two shapes. Beyond the `reach` of its site the coarse one is drawn, so it needs looking at as well. `python far.py --check` compares the outlines of the two for every cast; good ones score 0.95 or more. `python far.py <cast> --faces 6000` makes it again from the full one. Rock or hems folded flat can use up all the triangles and leave shards for the body.
