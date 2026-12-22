@@ -774,7 +774,7 @@ const species = {
         flower: 0.017,
       }),
     near: 10,
-    coarse: 2.4,
+    coarse: 3.4,
     forms: 3,
   },
   // Knee to waist high, with long pointed leaves in loose whorls, before the
@@ -1546,7 +1546,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
       // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'box' ? 3.5 : grasses.has(kind) ? 6 : small.has(kind) ? 16 : 11
+      const wide = kind === 'box' ? 8 : grasses.has(kind) ? 6 : 16
       const form =
         (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
         species[kind].forms
