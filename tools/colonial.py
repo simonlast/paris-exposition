@@ -58,7 +58,7 @@ def gable():
     inside = cv2.erode(mask, np.ones((9, 9), np.uint8))
     a = cv2.resize(cv2.inpaint(np.uint8(np.clip(a, 0, 255)), 1 - inside, 7, cv2.INPAINT_TELEA), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     mask = cv2.resize(mask, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
-    colour = seen(np.float32(a), 150, 132)
+    colour = np.uint8(np.clip(seen(np.float32(a), 150, 112) * np.array([0.86, 1.03, 1.0]), 0, 255))
     save('gable', 0.015 + calm(colour, 2 * ppm, 0.045), w / ppm, np.ones(mask.shape), mask, colour)
 
 

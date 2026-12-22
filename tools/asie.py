@@ -229,6 +229,7 @@ def calm(colour, ppm, deep=0.026):
     painting does.
     """
     tone = np.float32(colour).mean(2)
+    tone *= 110 / tone.mean()
     broad, small = blur(tone, 0.02 * ppm), blur(tone, 0.008 * ppm)
     rise = np.clip((broad - blur(tone, 0.16 * ppm)) / 40, -1, 1)
     return deep / 2 * (1 + rise) + 0.004 * np.clip((small - broad) / 25, -1, 1)
@@ -239,7 +240,7 @@ def panels():
     others = ['A45446S', 'A45445S', 'A45447S', 'A46141S']
     for name, u0, u1 in (('porch-south', -3.7, -1.72), ('porch-middle', -0.9, 1.09), ('porch-north', 1.93, 3.9)):
         a = np.mean(stack(['A45449', *others], front, u0 - 0.2, u1 + 0.2, 4.9, 6.1, 300), 0)
-        colour = seen(a[36:-30, 60:-60], 70)
+        colour = seen(a[36:-30, 60:-60], 70, 84)
         save(name, 0.012 + calm(colour, 300), colour.shape[1] / 300, np.ones(colour.shape[:2]), colour=colour)
 
 
@@ -254,7 +255,7 @@ def dragon():
     gone = np.zeros(a.shape[:2], np.uint8)
     cv2.ellipse(gone, (138, 890), (62, 72), 0, 0, 360, 1, -1)
     a = cv2.inpaint(np.uint8(np.clip(a, 0, 255)), gone, 5, cv2.INPAINT_TELEA)
-    colour = seen(np.float32(a), 110, 84)
+    colour = seen(np.float32(a), 110, 64)
     # Glazed dark, the dragon is only a little lighter than its ground in the haze of the plate.
     field = np.float32(colour[y0:y1, x0:x1])
     colour[y0:y1, x0:x1] = np.clip(field + 0.6 * (blur(field, 1.5) - blur(field, 60)), 0, 255)
