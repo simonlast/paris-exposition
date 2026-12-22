@@ -15,6 +15,7 @@ import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteRelais } from '../outer/halteRelais.ts'
+import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -78,6 +79,7 @@ export const coursForms = {
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
+  "Porte d'Orsay": () => porteOrsay(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -114,6 +116,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
+  within(outerFrames["Porte d'Orsay"](), orsayCanvas)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
