@@ -105,14 +105,7 @@ export const stuffs = {
     weather: 0.45,
   },
   // The same coat as the front of the architects' club, warm grey in A45607S.
-  clubRender: {
-    colour: 0xd8ceb9,
-    bloom: 0xe2d9c6,
-    hollow: 0x968b76,
-    roughness: 0.92,
-    metalness: 0,
-    weather: 0.45,
-  },
+  clubRender: { colour: 0xd8ceb9, bloom: 0xe2d9c6, hollow: 0x968b76, roughness: 0.92, metalness: 0, weather: 0.45 },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
@@ -264,75 +257,17 @@ export const stuffs = {
     weather: 0.45,
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
-  limewash: {
-    colour: 0xcbc1a7,
-    bloom: 0xd8cfb7,
-    hollow: 0x9c8f74,
-    roughness: 0.92,
-    metalness: 0,
-    weather: 0.35,
-  },
-  moss: {
-    colour: 0x8a8868,
-    bloom: 0xa7a489,
-    hollow: 0x47462f,
-    roughness: 0.42,
-    metalness: 0,
-    weather: 0.4,
-  },
-  olive: {
-    colour: 0x716f58,
-    bloom: 0xa09c84,
-    hollow: 0x47463a,
-    roughness: 0.27,
-    metalness: 0,
-    weather: 0.5,
-  },
-  celadon: {
-    colour: 0x4a625d,
-    bloom: 0x93a8a2,
-    hollow: 0x1a2927,
-    roughness: 0.34,
-    metalness: 0,
-    weather: 0.6,
-  },
+  limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
+  moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
+  olive: { colour: 0x716f58, bloom: 0xa09c84, hollow: 0x47463a, roughness: 0.27, metalness: 0, weather: 0.5 },
+  celadon: { colour: 0x4a625d, bloom: 0x93a8a2, hollow: 0x1a2927, roughness: 0.34, metalness: 0, weather: 0.6 },
   // Colonial Art: green glaze and the dark timber (A46139S).
-  jade: {
-    colour: 0x646c55,
-    bloom: 0x8a9078,
-    hollow: 0x2b3125,
-    roughness: 0.36,
-    metalness: 0,
-    weather: 0.4,
-  },
+  jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: {
-    colour: 0x4b5555,
-    bloom: 0xbcc2bc,
-    hollow: 0x1a2022,
-    roughness: 0.25,
-    metalness: 0,
-    weather: 1,
-    runs: 0.8,
-  },
+  drip: { colour: 0x4b5555, bloom: 0xbcc2bc, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
-  wornGilt: {
-    colour: 0x6e6238,
-    bloom: 0x94864f,
-    hollow: 0x211f14,
-    roughness: 0.42,
-    metalness: 0.25,
-    weather: 0.5,
-  },
-  treacle: {
-    colour: 0x20150f,
-    bloom: 0x565a56,
-    hollow: 0x0e0a07,
-    roughness: 0.2,
-    metalness: 0,
-    weather: 1,
-    runs: 0.5,
-  },
+  wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
+  treacle: { colour: 0x20150f, bloom: 0x565a56, hollow: 0x0e0a07, roughness: 0.2, metalness: 0, weather: 1, runs: 0.5 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x5c4a40,
@@ -611,24 +546,8 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge')
-      ? 'moss'
-      : cast === 'dragon'
-        ? 'celadon'
-        : cast.startsWith('porch')
-          ? 'olive'
-          : 'limewash'
-    return {
-      name: 'Indochina · ' + cast,
-      cast: 'asie-' + cast,
-      stuff,
-      x,
-      y,
-      z,
-      facing: -bearing - asie.bearing,
-      reach: 60,
-      mirrored,
-    }
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Silvestre's three panels over the doors of the architects' club.
   ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
@@ -767,14 +686,7 @@ function hallCasts(): Site[] {
 // album. Places are in the coordinates of its front (petit/plan.ts), and `look`
 // turns from the avenue towards the Seine.
 function petitCasts(): Site[] {
-  const at = (
-    cast: string,
-    x: number,
-    y: number,
-    z: number,
-    look = 0,
-    more: Partial<Site> = {},
-  ): Site => ({
+  const at = (cast: string, x: number, y: number, z: number, look = 0, more: Partial<Site> = {}): Site => ({
     name: 'Petit Palais · ' + cast,
     cast: 'petit-' + cast,
     stuff: 'sooty',
@@ -790,12 +702,9 @@ function petitCasts(): Site[] {
   const ready = ['petit-lance', 'petit-venus']
   // Moncel's Venus with the child faces the Seine, the woman with the lance the
   // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
-  for (const s of [-1, 1])
-    all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
+  for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
   // Beside and over the door.
-  for (const s of [-1, 1])
-    for (const k of [0, 1])
-      all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
+  for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
   return all.filter((a) => ready.includes(a.cast))
 }
 
