@@ -72,26 +72,24 @@ test('Every inscription stands clear of the upper cornice on its own face', () =
     assert.equal(count, { west: 1, east: 1, corner: 2, front: 4 }[face])
   }
 })
-test('Six risers at both sides, grade follows the visible treads and excludes sloped turf', () => {
+test('Six risers toward the avenue, grade follows the visible treads and excludes sloped turf', () => {
   assert.equal(g.count, 6)
-  for (const west of [true, false]) {
-    const dir = west ? 1 : -1,
-      edge = west ? g.edge : g.back,
-      z = west ? g.entry : g.exit
+  {
+    const edge = g.edge,
+      z = g.entry
     for (let j = 0; j < g.count; j++) {
-      const x = edge - dir * (g.count - j - 0.5) * g.tread
+      const x = edge - (g.count - j - 0.5) * g.tread
       for (const side of [-1, 1]) {
         const v = z + side * 0.306
         assert.ok(walkable(x, v))
-        // The river steps are open along their whole length. A45571X.
-        assert.equal(walkable(x, z + side * (g.half + 0.352)), !west)
+        assert.ok(!walkable(x, z + side * (g.half + 0.352)))
         near(first(x, 1.8, v, 0, -1, 0).point.y, (j + 1) * 0.125)
         near(groundHeight(x, v), (j + 1) * 0.125)
       }
     }
   }
 })
-test('Continuous foot route between the two streets and along the full gallery', () => {
+test('Continuous foot route from the avenue, along the gallery and out onto the walk before the arcade', () => {
   const axis = 49 // past the seated figure
   const v = { x: 39.31, z: g.entry }
   for (const [X, Z] of [
@@ -99,8 +97,8 @@ test('Continuous foot route between the two streets and along the full gallery',
     [axis, g.north + 0.57],
     [axis, g.south - 0.55],
     [axis, g.exit],
+    [g.back - 1, g.exit],
     [g.back + 1.5, g.exit],
-    [g.back + 1.5, g.north + 0.9],
     [g.back + 3, g.north + 0.9],
   ]) {
     const n = Math.ceil(Math.hypot(X - v.x, Z - v.z) / 0.061)
@@ -115,7 +113,8 @@ test('Continuous foot route between the two streets and along the full gallery',
       assert.ok(Math.abs(h - prev) < 0.025)
       if (i % 4) continue
       const floor = first(x, h + 1.62, z, 0, -1, 0)
-      near(floor?.point.y ?? 0, h, 0.07)
+      // Past the platform the paving belongs to the arcade, tested with it.
+      if (x < g.back) near(floor?.point.y ?? 0, h, 0.07)
       const ceiling = first(x, h + 0.06, z, 0, 1, 0)
       if (x > g.west - 0.1 && x < g.east + 0.1) assert.ok(ceiling && ceiling.point.y - level > 2.27)
       if (ceiling) assert.ok(ceiling.point.y - h > 2.18)

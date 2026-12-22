@@ -1,3 +1,4 @@
+import { galerie, walk } from './galerie/layout.ts'
 // World metres. The gallery terrace is independent of the pavilion's
 // three entrance flights. June stair A45572S, reverse A45532S. A47095
 // constrains the south flight. The northern end is provisional.
@@ -8,7 +9,7 @@ export const terrace = {
   half: 2.77,
   urn: 3.525,
   height: 0.8,
-  rear: 60.47,
+  rear: galerie.wall,
   north: 196.5,
   south: 235.8,
   // Extend the aisle just past the footing of the last pier at Z235.995.
@@ -23,10 +24,9 @@ export const terrace = {
 export const frontPlot = { x: 31.4, z: 243.6, w: 7, d: 3.6 }
 const { north, south, head, axis, half, height, rear, tread, count, wall, turf, west } = terrace
 const run = (count - 1) * tread
-export const gardenEnds = [
-  { z: north, sign: -1, left: 51.7, right: 55.6 },
-  { z: south, sign: 1, left: 48.27, right: 55.6 },
-]
+// A flight closes the south end. To the north the terrace runs on, level, into
+// the walk before the arcade.
+export const gardenEnds = [{ z: south, sign: 1, left: 48.27, right: 55.6 }]
 // East outline of the octagon at ground level.
 export function terraceEdge(z: number) {
   if (z <= wall) return head
@@ -38,7 +38,7 @@ export function maitriseGardenHeight(x: number, z: number) {
   const rise = (d: number) => height * Math.max(0, Math.min(1, 1 + (d - tread / 2) / (count * tread)))
   for (const e of gardenEnds)
     if (x >= e.left && x <= e.right && (z - e.z) * e.sign > -tread) return rise((e.z - z) * e.sign)
-  if (z < north || z > (x >= gardenEnds[1].right ? terrace.aisleEnd : south)) return 0
+  if (z < north || z > (x >= gardenEnds[0].right ? terrace.aisleEnd : south)) return 0
   if (Math.abs(z - axis) <= half) return rise(x - head)
   return x >= terraceEdge(z) ? height : 0
 }
@@ -58,8 +58,10 @@ export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
   if (x > rear + pad || x < west - pad || z < north - run - 0.5 - pad || z > south + run + 0.5 + pad)
     return false
   if (z > turf - pad && z < wall + pad && x < head + 0.18 + pad) return true
-  if (z > terrace.aisleEnd - 0.16 - pad && z < terrace.aisleEnd + pad && x > gardenEnds[1].right - pad)
+  if (z > terrace.aisleEnd - 0.16 - pad && z < terrace.aisleEnd + pad && x > gardenEnds[0].right - pad)
     return true
+  // The railing along the north edge, up to the walk.
+  if (Math.abs(z - north) < 0.16 + pad && x > head - pad && x < walk.west + pad) return true
   const flank = Math.abs(z - axis)
   if (z > north - pad && z < wall + pad && flank > half - pad) {
     if (x > head - run - 0.25 - pad && x < head + 0.18 + pad) return true

@@ -4,18 +4,17 @@ import * as T from 'three'
 import { flush } from '../src/kit.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
 import {
-  maitriseArcade as a,
   endFixtures as fixtures,
   southSeats,
   groundHeight,
   walkable,
 } from '../src/model.ts'
 
-test('A45572S gallery cases meet the wall and the four freestanding pieces bear on the landing', () => {
+test('A45572S · the four freestanding pieces bear on the landing', () => {
   const scene = new T.Scene(),
     stone = new T.MeshStandardMaterial(),
     matrix = new T.Matrix4()
-  pomoneGarden(scene, new T.Texture(), stone, new T.Texture())
+  pomoneGarden(scene, new T.Texture(), stone, { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, stone)
   const boxes = []
   for (const mesh of scene.children) {
@@ -46,14 +45,4 @@ test('A45572S gallery cases meet the wall and the four freestanding pieces bear 
     top = Math.max(top, box.max.y)
   }
   assert.ok(top > 3.8 && !walkable(x, z))
-  for (const i of [3, 4, 5]) {
-    const u = a.first + (i - 0.5) * a.pitch + fixtures.offset
-    // Body and two brackets reach the recessed backing between the mullions.
-    const at = (x, y, z) => boxes.some((p) => p.box.containsPoint(new T.Vector3(x, y, z)))
-    for (const dz of [-0.4, 0.4]) {
-      for (let j = 0; j <= 60; j++)
-        assert.ok(at(a.x + a.recess - 0.6 + 0.01 * j, 2.42, u + dz), 'Unsupported wall case')
-    }
-    assert.ok(!walkable(a.x + a.recess - fixtures.depth, u))
-  }
 })
