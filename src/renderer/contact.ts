@@ -69,6 +69,8 @@ export function contactPass() {
     // The city beyond the fair recedes as the eye climbs.
     outside: { value: surroundings() },
     recession: { value: 0 },
+    solarDirection: { value: new T.Vector3(0, 1, 0) },
+    cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
     eye: { value: new T.Vector3() },
   }
@@ -180,8 +182,8 @@ export function contactPass() {
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
-     source=recede(source,metres,recession);
-     rgb=recede(rgb,metres,recession);
+     source=recede(source,metres,eye,recession);
+     rgb=recede(rgb,metres,eye,recession);
     }
     // A common photographic response keeps the same middle grey as contact
     // shading fades. Compress highlights and keep dark shop details legible.
@@ -373,6 +375,8 @@ export function contactPass() {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
       uniforms.sun.value.set(d.x, d.y, d.z, clear)
+      uniforms.solarDirection.value.copy(sun)
+      uniforms.cloudCover.value = 1 - clear
     } else uniforms.sun.value.set(0, 0, 1, 0)
     uniforms.walk.value = Number(walk)
     uniforms.recession.value = walk ? risen(camera.position.y) : 0

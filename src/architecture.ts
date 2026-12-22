@@ -9,11 +9,12 @@ import { corne } from './river/corne.ts'
 import { houseboat } from './river/houseboat.ts'
 import { tamise } from './river/tamise.ts'
 import { belgium } from './belgium.ts'
-import { Shape, ExtrudeGeometry } from 'three'
+import { ExtrudeGeometry, LatheGeometry, Shape, Vector2 } from 'three'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from './petitDome.ts'
 import { quayBoat } from './quayBoat'
 import { primavera } from './primavera'
 import {
+  finish,
   box,
   group,
   drum,
@@ -123,8 +124,32 @@ function pavilion(p: Place) {
   if (kind === 'boat') return quayBoat(p)
   if (kind === 'honour') return honour()
   if (kind === 'fountain' || kind === 'pool') {
-    drum(0, 0.02, 0, w * 0.51, 0.46, stone, 32)
-    drum(0, 0.48, 0, w * 0.48, 0.15, 0x589594, 32)
+    // A hollow kerb with dark water a hand below its lip.
+    const r = w * 0.51
+    relief(
+      'basin-' + r.toFixed(2),
+      () =>
+        new LatheGeometry(
+          [
+            [r, 0],
+            [r, 0.4],
+            [r + 0.03, 0.46],
+            [r, 0.5],
+            [r - 0.3, 0.5],
+            [r - 0.34, 0.46],
+            [r - 0.34, 0.1],
+          ].map(([x, y]) => new Vector2(x, y)),
+          64,
+        ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      stone,
+    )
+    finish('window', () => drum(0, 0.05, 0, r - 0.33, 0.24, 0x1b231c, 48))
     if (kind === 'fountain') {
       drum(0, 0.63, 0, 2.86, 1.39, cream, 8)
       for (let j = 0; j < 17; j++) {
