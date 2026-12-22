@@ -4,7 +4,7 @@
 // the north one, and the back, which no plate shows, is plain.
 import * as T from 'three'
 import type { Place } from '../model.ts'
-import { both, group, relief, sized } from '../kit.ts'
+import { both, box, group, relief, sized } from '../kit.ts'
 import { fuse, painted, slab, turned, type V3 } from '../southKit.ts'
 import { heap } from '../flowerBeds.ts'
 import { cloud, mix, shade } from './plumet.ts'
@@ -407,17 +407,18 @@ export function goldscheider(_p: Place) {
         whole('porch', porchStone, x, 0, z, i > 0 ? 315 : 45)
         whole('porch-door', porchDoor, x, 0.1, z, i > 0 ? 315 : 45)
         // A bank of round pale heads against each pylon, low towards the street,
-        // in a shaggy rim of grass. A47970 shows heads 5 to 8 cm across. China
+        // in a shaggy rim of grass. A47970 shows heads 5 to 13 cm across. China
         // asters or dwarf dahlias, too small in the plate to tell.
         const asters = [0xf1ece6, 0xe9e2ec, 0xf4efe6, 0xe2d3df, 0xefe4e0]
-        heap('bushDahlia', i * 2.42, 0.86, 2.5, 0.95, { y: 0.06, tall: 0.68, size: 0.62, step: 0.25, colours: asters })
-        heap('bushDahlia', i * 2.42, 1.42, 2.6, 0.42, { y: 0.05, tall: 0.42, size: 0.52, step: 0.23, colours: asters })
+        box(i * 2.42, 0, 1, 2.9, 0.07, 1.36, 0x33291c)
+        heap('aster', i * 2.42, 0.86, 2.3, 0.95, { y: 0.06, tall: 0.92, size: 0.85, step: 0.27, power: 3, dome: 0.45, colours: asters })
+        heap('aster', i * 2.42, 1.4, 2.5, 0.42, { y: 0.05, tall: 0.5, size: 0.7, step: 0.25, power: 3, colours: asters })
         for (const [w, d, v] of [
-          [3.3, 0.34, 1.76],
-          [0.34, 1.3, 1.0],
+          [3.3, 0.42, 1.72],
+          [0.42, 1.3, 1.0],
         ] as const)
           for (const s of w > 1 ? [0] : [-1, 1])
-            heap('rough', i * 2.42 + s * 1.5, v, w, d, { y: 0.04, tall: 0.5, size: 0.62, step: 0.17, dome: 0.2 })
+            heap('rough', i * 2.42 + s * 1.5, v, w, d, { y: 0.04, tall: 1.25, size: 0.8, step: 0.12, dome: 0.2 })
       }
     }),
   )

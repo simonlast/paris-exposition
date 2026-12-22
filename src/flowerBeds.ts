@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
-import { cone, dice, grassPlot, lawn, looseHedge } from './gardens.ts'
+import { cone, dice, lawn, looseHedge } from './gardens.ts'
 import { beam, box, group, relief } from './kit.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
@@ -512,10 +512,10 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
   }
   grow(
     'caneRose',
-    Array.from({ length: 10 }, (_, i) => {
-      const size = 0.95 + 0.35 * r()
+    Array.from({ length: 16 }, (_, i) => {
+      const size = 1.1 + 0.4 * r()
       return {
-        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 5 - 0.5) * 1.1 * long,
+        x: ((Math.floor(i / 2) + 0.5 + 0.5 * (r() - 0.5)) / 8 - 0.5) * 1.2 * long,
         y,
         z: z + ((i % 2) - 0.5) * 0.5 * deep + 0.1 * (r() - 0.5),
         size,
@@ -674,7 +674,7 @@ export function maitriseBank({ x, z, w, d }: { x: number; z: number; w: number; 
       })
     }
   grow('bushDahlia', flowers)
-  for (const [a, b] of cones) clippedCone(a, b, 0.37, 1.5)
+  for (const [a, b] of cones) clippedCone(a, b, 0.4, 1.72)
 }
 // A dwarf yew or box clipped to a blunt cone, small leaves over a dark heart.
 function clippedCone(x: number, z: number, radius: number, high: number) {

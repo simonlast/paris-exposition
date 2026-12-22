@@ -2,12 +2,12 @@
 // with halls behind it and two planted courts. Bays run along x, avenue at +z,
 // and the post line is z = 0. A45489, A45557S, A45594S and A47055S.
 import * as T from 'three'
+import { mixedBorder } from '../flowerBeds.ts'
 import { box, group, relief, both, sized } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import {
   ball,
   blend,
-  blooms,
   clamp,
   dice,
   figure,
@@ -679,7 +679,22 @@ function court(width: number) {
   lawn(0, mid - 0.6, width - 4.6, 11.2, 0.09)
   hedge(0, 0.05, back + 0.7, width - 0.8, 2.3, 0.9)
   for (const i of both) hedge(i * (width / 2 - 1.8), 0.05, mid - 0.8, 0.6, 0.75, 9.8)
-  blooms(0, 0.08, mid + 4.5, width - 6, 0.5, 0.8, [0xc8432f, 0xe7a54a, 0xe8dccb], false)
+  // No plate shows these courts. The border follows the one of A45514.
+  const z = mid + 4.5,
+    end = width / 2 - 3
+  mixedBorder(
+    [
+      [-end, z - 0.5],
+      [-end * 0.3, z - 0.72],
+      [end * 0.4, z - 0.45],
+      [end, z - 0.62],
+      [end, z + 0.42],
+      [end * 0.2, z + 0.62],
+      [-end * 0.5, z + 0.4],
+      [-end, z + 0.55],
+    ],
+    { y: 0.08, front: (_x, v) => 0.75 - Math.abs(v - z) },
+  )
   relief('gallery-fountain', fountain, 0, 0.05, back + 3.2, 1.25, 1.25, 1.25, 0xffffff)
   for (const i of both) {
     planting('cone', i * 2.3, 0.05, back + 2.4, 1.1, 3.4, 1.1)

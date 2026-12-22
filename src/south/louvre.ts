@@ -686,8 +686,8 @@ function ledge() {
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
   // Dark leaves close the trough and lean over it. A45551.
-  heap('foliage', x, z, w, d * 1.05, { y, tall: h / 0.42, size: 0.8, step: 0.17, power: 12, lean: 0.75, dome: 0.15, shade: 0.4 })
-  heap('pelargonium', x, z, w, d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
