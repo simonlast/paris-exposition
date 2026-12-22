@@ -6,6 +6,7 @@ import * as T from 'three'
 const plantVertex = `
 attribute vec4 leaf;
 varying vec4 vLeaf;
+varying vec4 vBark;
 uniform float summerTime;
 `
 // Four grown trees stand for a thousand. Each site bends its trunk, throws its
@@ -29,11 +30,34 @@ vec3 bent(vec3 p){
   return q;
 }
 `
+// Leaves throw shadows on each other that are finer than the shadow map. Along
+// a ray of the sun the same flecks fall on every leaf. 'open' is the chance of
+// sun, and leaves too small for flecks take the mean.
+export const dapple = `
+float fleck(vec2 p){ return fract(sin(dot(mod(p,997.),vec2(127.1,311.7)))*43758.5453); }
+float flecks(vec2 p){
+  vec2 i=floor(p), f=p-i; f*=f*(3.-2.*f);
+  return mix(mix(fleck(i),fleck(i+vec2(1,0)),f.x),mix(fleck(i+vec2(0,1)),fleck(i+1.),f.x),f.y);
+}
+float dapple(vec3 view, vec3 sun, float open){
+  vec3 at=cameraPosition-view*mat3(viewMatrix), ray=sun*mat3(viewMatrix);
+  vec3 u=normalize(cross(ray,vec3(.31,.2,.93))), v=cross(ray,u);
+  vec2 q=vec2(dot(at,u),dot(at,v));
+  float wide=length(fwidth(q)), limit=mix(.66,.3,open);
+  float d=.68*flecks(13.*q)+.32*flecks(31.*q+7.);
+  // Shade from a leaf close by is crisp, from one far above it is soft.
+  float soft=mix(.03,.12,flecks(3.*q+40.))+6.*wide;
+  float lit=smoothstep(limit-soft,limit+soft,d);
+  return mix(lit,.53,smoothstep(.012,.04,wide));
+}
+`
 const plantBegin = `
   vec3 transformed=bent(position);
   // A crown set on a stem of its own has no roots: its foot closes inside the stem.
   if(instanceMatrix[3].y>1.) transformed.xz*=smoothstep(.3,.75,position.y);
   vLeaf=leaf;
+  // Its own place on the tree, and which tree.
+  vBark=vec4(position+habit*vec3(37.,0.,23.),habit);
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
   // Metres above the ground.
@@ -55,15 +79,24 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
     shader.vertexShader =
       plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
-      'varying vec4 vLeaf;\n' +
+      `varying vec4 vLeaf; varying vec4 vBark;
+      float lump(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+      float lumps(vec3 p){
+        vec3 i=floor(p), f=p-i; f*=f*(3.-2.*f);
+        vec4 a=vec4(lump(i),lump(i+vec3(1,0,0)),lump(i+vec3(0,1,0)),lump(i+vec3(1,1,0)));
+        vec4 b=vec4(lump(i+vec3(0,0,1)),lump(i+vec3(1,0,1)),lump(i+vec3(0,1,1)),lump(i+vec3(1,1,1)));
+        a=mix(a,b,f.z); a.xy=mix(a.xy,a.zw,f.y); return mix(a.x,a.y,f.x);
+      }\n` +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
           `
         // Two offset patches hide the repeat on a tall bole.
         float patchwork=smoothstep(-.5,.5,sin(vMapUv.y*2.3+sin(vMapUv.x*6.283)*.8));
-        vec2 other=vMapUv+vec2(.43,.27);
-        diffuseColor.rgb*=mix(texture2D(map,vMapUv).rgb,texture2D(map,other).rgb,patchwork);
+        // No two trees show the same stretch of it.
+        vec2 shift=fract(vBark.w*vec2(17.3,43.7));
+        vec2 other=vMapUv+shift+vec2(.43,.27);
+        diffuseColor.rgb*=mix(texture2D(map,vMapUv+shift).rgb,texture2D(map,other).rgb,patchwork);
         // Plain young bark on the small branches.
         // Grey the scan towards the lichened bark of a street tree.
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
@@ -73,6 +106,16 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // Limbs keep a smoother, paler and greyer skin than the old trunk.
         float aged=smoothstep(.9,1.,vLeaf.w);
         diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.16,.15,.128)*(.7+.9*barkTone),.4),diffuseColor.rgb,aged);
+        // Old bark lifts in long plates, each weathered in its own way. Pale
+        // lichen spots the ridges, and green algae the side away from the sun.
+        float plates=lumps(vBark.xyz*vec3(9.,2.6,9.)+1.5*lumps(vBark.xyz*vec3(5.,3.,5.)));
+        diffuseColor.rgb*=mix(1.,mix(.62,1.42,smoothstep(.25,.75,plates)),.35+.65*aged);
+        float coat=lumps(vBark.xyz*1.7+9.)+.35*(vBark.w-.5);
+        float spots=lumps(vBark.xyz*vec3(21.,17.,21.));
+        float lichen=smoothstep(.62,.72,.55*coat+.45*spots+.12*(barkTone-.3))*smoothstep(.4,1.6,vLeaf.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.285,.22)*(.6+barkTone),.6*lichen);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.86,1.08,.62),.7*smoothstep(.45,.75,coat)*(1.-smoothstep(1.,4.,vLeaf.y)));
+        diffuseColor.rgb*=mix(vec3(.84,.86,.9),vec3(1.14,1.08,.98),fract(vBark.w*7.7));
         // Rain splashes soil up the foot, higher in the furrows, and moss
         // keeps to it. The bark darkens into the ground it stands in.
         float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));
@@ -82,7 +125,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         .replace(
           '#include <normal_fragment_maps>',
           `
-        vec3 barkScan=mix(texture2D(normalMap,vNormalMapUv).rgb,texture2D(normalMap,vNormalMapUv+vec2(.43,.27)).rgb,patchwork);
+        vec3 barkScan=mix(texture2D(normalMap,vNormalMapUv+shift).rgb,texture2D(normalMap,vNormalMapUv+shift+vec2(.43,.27)).rgb,patchwork);
         vec2 barkSlope=(barkScan.xy*2.-1.)*normalScale*mix(.6,1.,aged);
         normal=normalize(tbn*vec3(barkSlope,1.));
         roughnessFactor=clamp(barkScan.b,.55,1.);`,

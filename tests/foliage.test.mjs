@@ -75,7 +75,8 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // A leaflet of a chestnut takes two triangles near by, or its end looks
       // cut off, and the leaf has a stalk. From 12 to 20 m each leaflet still has
       // both its halves, for the few trees that stand so near.
-      assert.ok(triangles <= limit * (species ? 3 : blade === 'pair' ? 1 : blade === 'chip' || blade === 'hand' ? 1.5 : whole ? 4 : 2), form + ' at ' + from + ' m ' + triangles)
+      // An elm leaflet within a few steps is an oval of four triangles.
+      assert.ok(triangles <= limit * (species === 1 && blade === 'star' ? 4 : species ? 3 : blade === 'pair' ? 1 : blade === 'chip' || blade === 'hand' ? 1.5 : whole ? 4 : 2), form + ' at ' + from + ' m ' + triangles)
       from = to
     }
     const p = new T.Vector3()

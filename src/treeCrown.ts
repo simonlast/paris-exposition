@@ -3,7 +3,7 @@ import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
-import { treeHabit } from './treeMaterial.ts'
+import { dapple, treeHabit } from './treeMaterial.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
@@ -170,7 +170,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
       star: species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
-      fan: [[5, 1.5, 1.25], [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
+      fan: [[5, 1.5, 1.25], whole ? [5, 1.3, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
     }[kind]
     // The end leaflet and pairs spaced evenly down the stalk.
     const pairs = (leaflets[species].length - 1) / 2, some = Math.min(pairs, (many - 1) / 2)
@@ -182,6 +182,19 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
+      if (species === 1 && (kind === 'star' || whole)) {
+        // An elm leaf is oval with a point, folded along its midrib.
+        const at = (t: number, w: number) => {
+          const side = Math.sign(w), fold = 0.3 * half * Math.abs(w)
+          return put(px + x * length * t + y * half * w, py + y * length * t - x * half * w, fold - drop * t * t, x * hang * t - 0.4 * side * y, y * hang * t + 0.4 * side * x, side, t)
+        }
+        const root = at(0, 0), tip = at(1, 0)
+        for (const side of [1, -1]) {
+          const rim = [root, ...(kind === 'star' ? [at(0.3, 0.92 * side), at(0.68, 0.8 * side)] : [at(0.42, side)]), tip]
+          for (let i = 1; i + 1 < rim.length; i++) side > 0 ? s.index.push(root, rim[i], rim[i + 1]) : s.index.push(root, rim[i + 1], rim[i])
+        }
+        continue
+      }
       const root = put(px, py, 0, 0, 0, 0.3)
       const right = put(px + x * length * 0.6 + y * half, py + y * length * 0.6 - x * half, -0.4 * drop, y * 0.35 + x * hang, -x * 0.35 + y * hang, 0.7)
       const left = put(px + x * length - y * half * 0.35, py + y * length + x * half * 0.35, -drop, -y * 0.3 + x * hang, x * 0.3 + y * hang, 0.7)
@@ -456,7 +469,7 @@ const paint = `
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.042,.084,.024), young=vec3(.11,.18,.034);
+  vec3 old=vec3(.042,.084,.024), young=vec3(.098,.168,.038);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
   diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
@@ -513,6 +526,7 @@ const light = `
     // the few that are drawn stand for many.
     float chance=.04+.46*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
     float beamed=mix(.03,1.,mix(smoothstep(chance-.06,chance+.06,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
+    beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam),near*step(vLeaf.y,1.5));
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
@@ -520,16 +534,21 @@ const light = `
     reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
     reflectedLight.directSpecular*=beamed*.6;
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.5,1.75,.45);
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.8+.06+.9*glow*behind);
+    vec3 passing=diffuseColor.rgb*vec3(1.25,1.6,.45);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.35+.06+.8*glow*behind);
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
-  reflectedLight.indirectDiffuse*=open*green;
+  // In the shade a leaf takes its light from the gap it faces, and its foot
+  // lies under the next leaf, so that no two layers are of one green.
+  float upward=(vec4(normal,0.)*viewMatrix).y;
+  float apart=mix(.5,1.45,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
+  reflectedLight.indirectDiffuse*=open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
-    float layer=smoothstep(.06,.62,vLeaf.x)*(.55+.9*vLeaf.w);
-    vec3 through=mix(vec3(.7,.9,.36),vec3(5.2,5.8,1.9),layer*layer)*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
+    // Across a street no single leaf stands out from its cluster.
+    float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
+    vec3 through=mix(vec3(.7,.9,.36),mix(vec3(2.7,3.3,1.3),vec3(4.4,5.2,1.8),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.205,.205,.09)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
@@ -569,6 +588,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     if (!shader.vertexShader.includes('vec3 objectNormal')) shader.vertexShader = shader.vertexShader.replace('mat3 place=', startNormal + 'mat3 place=')
     shader.fragmentShader =
       'uniform float fixedRoundness, veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n' +
+      dapple +
       shader.fragmentShader
         .replace('#include <map_fragment>', paint)
         .replace('#include <normal_fragment_maps>', bend)
@@ -753,7 +773,7 @@ export function plantCrowns(
       const geometry = bunchGeometry(leafShape(blade, speciesOf(form), 'whole' in level), bunch)
       // Matrix in four texels, then the share of leaves and the habit.
       const trees = new T.DataTexture(new Float32Array(sites.length * 24), 6, sites.length, T.RGBAFormat, T.FloatType)
-      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, 0, { map, trees, batches: per, leaves: count, veins: blade === 'star' && !speciesOf(form) }), sites.length)
+      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, 0, { map, trees, batches: per, leaves: count, veins: blade === 'star' && speciesOf(form) < 2 }), sites.length)
       if (!limbs.has(wood)) limbs.set(wood, woodGeometry(tree, wood, coarse, skip))
       const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
