@@ -21,7 +21,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.3889,
     fov: 32.0907,
     shift: 0.1617,
-    aspect: wide,
+    aspect: 2000 / 1483,
     scope: 'Gables, lantern and flower beds. The far gallery and chairs are approximate',
   },
   {
@@ -38,7 +38,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 1.1926,
     fov: 45.133,
     shift: 0.1998,
-    aspect: wide,
+    aspect: 2000 / 1483,
     scope: 'East gable, closed door and the corner of the Nancy pavilion',
   },
   {
@@ -55,7 +55,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.1174,
     fov: 35.9519,
     shift: 0.1241,
-    aspect: wide,
+    aspect: 2000 / 1483,
     scope: 'Portal, frieze, pylons and north wing. The wine tower stands behind',
   },
   {
