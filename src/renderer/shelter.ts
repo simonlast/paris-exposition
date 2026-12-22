@@ -75,5 +75,7 @@ export const skyExposure = `
     #else
       reflectedLight.indirectDiffuse=legacyDiffuse;
     #endif
-    reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
+    // Deep in a room almost no surface mirrors the open sky.
+    float roomSky=mix(1.,.12+.88*smoothstep(.03,.22,openness),skyMix);
+    reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin)*roomSky;
    `

@@ -69,7 +69,8 @@ export function contactPass() {
   uniform float walk; uniform sampler2D zBuffer; uniform vec4 sun,ray;
   flat out float iris,glare;
   // The eye opens in deep shade. Read a coarse copy of the frame once per
-  // vertex. Cap bright sky so one patch of it does not close the iris.
+  // vertex. Cap bright sky so one patch of it does not close the iris. Only
+  // rooms far from a door get past 3 times (the British gallery).
   float adapt(){
     float level=log2(float(textureSize(frame,0).x))-3.;
     float sum=0.;
@@ -77,7 +78,7 @@ export function contactPass() {
       vec2 u=(vec2(i%5,i/5)+.5)/vec2(5.,4.);
       sum+=log(clamp(dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722)),.004,.8));
     }
-    return clamp(pow(.16/exp(sum/20.),.55),1.,2.6);
+    return clamp(pow(.16/exp(sum/20.),.55),1.,7.);
   }
   // How much of the sun shows between leaves and roofs. The samples reach a
   // little past its rim, so it slips behind an edge instead of going out.
