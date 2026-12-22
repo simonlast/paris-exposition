@@ -6,6 +6,7 @@
 Writes the same three files as pack.py. The panel faces +z, its foot is at y 0,
 its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
+ground below 1 darkens what faces down, fine doubles the map of shade.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame,
 and --mask takes one from a picture (white is kept).
 --repeat lays copies on top of each other first. --mirror swaps left and right.
@@ -34,6 +35,8 @@ p.add_argument('--mask'), p.add_argument('--repeat', type=int, default=1), p.add
 p.add_argument('--arch', type=float), p.add_argument('--hollow', type=float)
 p.add_argument('--cut', action='store_true'), p.add_argument('--round', type=float, default=0)
 p.add_argument('--bend', type=float, default=0)
+# For carving that stands in the shade: light from above, and its map as fine as the normals.
+p.add_argument('--ground', type=float, default=1), p.add_argument('--fine', action='store_true')
 a = p.parse_args()
 d = dict(np.load(a.relief))
 if a.mask:
@@ -141,18 +144,22 @@ mw, mh = (a.map, max(4, round(a.map * R / C / 4) * 4)) if C >= R else (max(4, ro
 fit = lambda t, w, k: cv2.resize(t.astype(np.float32), (w, k), interpolation=cv2.INTER_AREA)
 gx, gy = np.meshgrid(((np.arange(mw) + 0.5) / mw - 0.5) * W, (1 - (np.arange(mh) + 0.5) / mh) * H)
 Image.fromarray(np.round((turn(fit(n, mw, mh), gx, gy) * 0.5 + 0.5) * 255).astype(np.uint8)).save(a.out + '-normal.webp', quality=90, method=6)
-x, y = np.meshgrid((np.arange(mw // 2) + 0.5) / (mw // 2), (np.arange(mh // 2) + 0.5) / (mh // 2))
-z = fit(h, mw // 2, mh // 2)
+sw, sh = (mw, mh) if a.fine else (mw // 2, mh // 2)
+x, y = np.meshgrid((np.arange(sw) + 0.5) / (sw), (np.arange(sh) + 0.5) / (sh))
+z = fit(h, sw, sh)
 q = np.stack([(x - 0.5) * W, (1 - y) * H, z], -1).reshape(-1, 3)
 flat = lv
 if a.bend:
     q, v, lv, fv = bent(q), bent(v), bent(lv), bent(fv)
-m = fit(n, mw // 2, mh // 2).reshape(-1, 3)
+m = fit(n, sw, sh).reshape(-1, 3)
 m /= np.linalg.norm(m, axis=1, keepdims=True)
-s = shade([caster(v, f)], q + m * cell, m, reach=H).reshape(mh // 2, mw // 2)
+s = shade([caster(v, f)], q + m * cell, m, reach=H, ground=a.ground).reshape(sh, sw)
+if a.ground < 1:
+    # A bare upright wall comes out at 0.85, so that ledges can be lighter than it.
+    s = np.clip(s * 1.7 / (1 + a.ground), 0, 1)
 s = ndimage.gaussian_filter(s, 0.6)
 if 'tone' in d:
-    s = s * np.clip((fit(d['tone'], mw // 2, mh // 2) - 0.62) / 0.36, 0.1, 1)
+    s = s * np.clip((fit(d['tone'], sw, sh) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
 if 'colour' in d:
     paint = cv2.resize(d['colour'], (mw, mh), interpolation=cv2.INTER_CUBIC)

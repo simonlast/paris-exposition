@@ -141,8 +141,11 @@ def normals(v, f):
     return np.asarray(trimesh.Trimesh(v, f, process=False).vertex_normals)
 
 
-def shade(high, p, n, rays=112, reach=0.35, lift=0.0016):
+def shade(high, p, n, rays=112, reach=0.35, lift=0.0016, ground=1.0):
     """Share of the sky dome each point can see.
+
+    ground is how bright the lower half of the world is beside the sky. Below 1,
+    a ledge is lighter on top than underneath, as in the shade outdoors.
 
     lift must stay well under the depth of the finest cut, or cuts come out as bright as the skin.
     """
@@ -157,7 +160,7 @@ def shade(high, p, n, rays=112, reach=0.35, lift=0.0016):
         r = np.sqrt(u)
         d = t * (r * np.cos(a))[:, None] + b * (r * np.sin(a))[:, None] + n * np.sqrt(1 - u)[:, None]
         tri = high[0].intersects_first(p + n * lift, d)
-        seen += tri < 0
+        seen += (tri < 0) * (ground + (1 - ground) * np.clip(d[:, 1] * 2 + 0.5, 0, 1))
     return seen / rays
 
 
