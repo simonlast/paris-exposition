@@ -1,7 +1,7 @@
 import { Finish, type Mass } from './mass.ts'
 
-const stone = 0xaba28f,
-  pale = 0xb8af9b
+const stone = 0x88847a,
+  pale = 0x938e84
 
 // A scroll lying across the wall: a stepped drum on a level axis along z.
 function volute(m: Mass, x: number, y: number, z: number, r: number, deep: number) {

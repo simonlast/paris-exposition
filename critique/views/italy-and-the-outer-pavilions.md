@@ -1658,6 +1658,15 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 | <img src="../../public/photos/thumbs/CNAM-II-60.webp" width="300" alt="Photograph CNAM-II-60"> | <img src="../../critique/pictures/CNAM-II-60/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 2 |
 
+## A46149
+
+**Monaco · Garden and east windows** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46149.webp" width="300" alt="Photograph A46149"> | <img src="../../critique/pictures/A46149/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 50 |
+
 ## pc-gate-above
 
 **Porte d’honneur · From the Petit Palais** · matters 5 of 5
@@ -1666,3 +1675,57 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-gate-above/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-gate-above/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-gate-above/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/pc-gate-above/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 49 | 51 | 52 | 55 | 55 | 55 |
+
+## A48004S
+
+**Indochina porch in autumn** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A48004S.webp" width="300" alt="Photograph A48004S"> | <img src="../../critique/pictures/A48004S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 64 |
+
+## CNAM-II-55
+
+**Berry-Nivernais · Farmhouse** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-55.webp" width="300" alt="Photograph CNAM-II-55"> | <img src="../../critique/pictures/CNAM-II-55/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## CNAM-II-75
+
+**The Spanish pavilion from the west** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-75.webp" width="300" alt="Photograph CNAM-II-75"> | <img src="../../critique/pictures/CNAM-II-75/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## CNAM-II-94
+
+**The Soviet pavilion from the road** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-94.webp" width="300" alt="Photograph CNAM-II-94"> | <img src="../../critique/pictures/CNAM-II-94/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## RP-F-2012-96-156
+
+**Pavilion of Spain** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/RP-F-2012-96-156.webp" width="300" alt="Photograph RP-F-2012-96-156"> | <img src="../../critique/pictures/RP-F-2012-96-156/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## RP-F-2012-96-158
+
+**Pavilion of the Soviet Union** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/RP-F-2012-96-158.webp" width="300" alt="Photograph RP-F-2012-96-158"> | <img src="../../critique/pictures/RP-F-2012-96-158/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |

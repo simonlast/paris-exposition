@@ -36,7 +36,7 @@ The side door is shut in all of its photographs, so it is shut here. Visitors en
 
 ## Inferred
 
-- The upper storey of the patio, its ceiling, and the two side rooms. One plate shows the patio.
+- The upper storey of the patio, and its ceiling. One plate shows the patio and looks into the east room. The west room is left out, behind curtains.
 - Pots and glass in the showcases, after the kinds of ware the article names.
 - The rear between the two blind arches, apart from its window.
 - The panels of the side door, read from a coarse plate.

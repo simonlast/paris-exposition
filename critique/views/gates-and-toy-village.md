@@ -585,3 +585,12 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 | 07 street fence poster | fail | fail | Pale strip splits the road |
 
 **Next:** The plumes of both lanterns are flat, faceted strips with tips like bent card, and loose black rods pierce them. The photograph shows rounded, swelling feathers with tightly rolled ball tips.
+
+## pc-esplanade-gate
+
+**Porte d’honneur · From the Petit Palais steps** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/pc-esplanade-gate.webp" width="300" alt="Photograph pc-esplanade-gate"> | <img src="../../critique/pictures/pc-esplanade-gate/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 49 |

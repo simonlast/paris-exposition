@@ -69,6 +69,19 @@ function skin(right: number, boxes: number[][]) {
     paint(x, a, carnationSill, carnationHead)
     x = b
   }
+  // The end wall, behind the gallery round the stern.
+  const k = position.length / 3
+  for (const [z, y] of [
+    [-2.4, foot],
+    [2.4, foot],
+    [2.4, head],
+    [-2.4, head],
+  ]) {
+    position.push(left - 0.056, y, z)
+    normal.push(-1, 0, 0)
+    uv.push((z + 2.4) / 20.3, ((y - foot) / (head - foot)) * (wall - 0.002))
+  }
+  index.push(k, k + 1, k + 2, k, k + 2, k + 3)
   for (const [a, b] of boxes) sheet(a, b, 2.575, 2.81, 2.677, wall + 0.004, 0.998)
   const g = new T.BufferGeometry()
   g.name = 'Carnation paint'

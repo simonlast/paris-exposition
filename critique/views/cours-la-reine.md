@@ -964,3 +964,39 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 1. The upper windows are half hidden by a long row of hanging bamboo blinds. The photograph shows tall glazed windows, open to view along the whole side, with pale panes and reflections; the scene's visible panes are flat black.
 2. The surroundings are wrong. The photograph has dark trees at left, a statue and conifer at right, and a thick black and white banded mast at the corner; the scene has a large plain gabled building at left, open street at right and no mast.
 3. The wall and fence patterns are too coarse and uniform. The photograph has dark boards in separate upright panels below the windows and a gridded bamboo gate; the scene has a loud continuous orange-brown herringbone, basket weave and a plain plank gate.
+
+## A45414S
+
+**Netherlands · The back and its lion** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45414S.webp" width="300" alt="Photograph A45414S"> | <img src="../../critique/pictures/A45414S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45545
+
+**Netherlands · The corner of the box** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45545.webp" width="300" alt="Photograph A45545"> | <img src="../../critique/pictures/A45545/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45546
+
+**Netherlands · Porch, letters and lilies** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45546.webp" width="300" alt="Photograph A45546"> | <img src="../../critique/pictures/A45546/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45631S
+
+**Netherlands · Across the pools** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45631S.webp" width="300" alt="Photograph A45631S"> | <img src="../../critique/pictures/A45631S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |

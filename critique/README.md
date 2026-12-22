@@ -13,18 +13,19 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 - To grow, take new places and new directions first, with terms that let us show the picture. Skip near-copies of views we have.
 - Spend most of the time climbing. Grow when a place has no photograph to judge it by, or when the top of the first list is taken.
 
-| Page                                                 | What it holds                                                                                                                                   |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| [What counts](rules.md)                              | What to ignore, which version we chose where photographs disagree, and how to grade                                                             |
-| [Climb](climb.md)                                    | All located photographs, the most left to gain first                                                                                            |
-| [Grow](grow.md)                                      | Photographs to locate, the most useful first                                                                                                    |
-| [Layout](layout.md)                                  | The site from straight above beside the air photograph, with every offset in metres                                                             |
-| [Walk](walk.md)                                      | What breaks the illusion away from the photographs, with a link to each spot                                                                    |
-| [Critic](critic.md), [judge](judge.md)               | The two briefs. Every thread uses them unchanged                                                                                                |
+| Page | What it holds |
+|---|---|
+| [What counts](rules.md) | What to ignore, which version we chose where photographs disagree, and how to grade |
+| [Climb](climb.md) | All located photographs, the most left to gain first |
+| [Grow](grow.md) | Photographs to locate, the most useful first |
+| [Layout](layout.md) | The site from straight above beside the air photograph, with every offset in metres |
+| [Walk](walk.md) | What breaks the illusion away from the photographs, with a link to each spot |
+| [Critic](critic.md), [judge](judge.md) | The two briefs. Every thread uses them unchanged |
 | [Five things that make a picture look real](five.md) | Light, exposure, surfaces, shape and foliage, air and imperfection, each scored on its own on ten test views at every release that changes them |
-| `details.json`                                       | The close-ups of each photograph, and what to walk up to                                                                                        |
-| `views/`, one page an owner                          | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next                    |
-| `views.json`, `grow.json`                            | The lists behind those pages. Edit these, then run `npm run record`                                                                             |
+| [Statues from every side](statues/README.md) | The all-round check that every statue has to pass, and what fails now |
+| `details.json` | The close-ups of each photograph, and what to walk up to |
+| `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
+| `views.json`, `grow.json` | The lists behind those pages. Edit these, then run `npm run record` |
 
 ## One round
 

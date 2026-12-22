@@ -27,6 +27,6 @@ The ridge of the house beside it lies 4.8 m above the pavement and its eave 2.45
 ## Inferred
 
 - The south and east sides. They repeat the west and north sides without the door.
-- The lower quay lies 2.3 m below the Cours, from the thirteen steps the plan draws beside the house. The photograph hides its ground.
+- The house beside it stands about 2.7 m below the Cours, halfway to the low quay, from the thirteen steps the plan draws beside the house. The photograph hides its ground.
 - Everything of the house below its eaves. Openings, terrace and steps follow the plan, heights and frames are plain guesses.
 - Colours. The plate is black and white: pale cement, black letters.

@@ -4,11 +4,13 @@ import { door, lastDoor } from './honour/door.ts'
 import { casts as colonialCasts, colonial, fromColonial } from './albert/colonialPlan.ts'
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
+import { tousCasts } from './albert/tousCasts.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { rhythm, size } from './cours/plan.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -99,6 +101,24 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Kuna's marble: white, with warm brown stains where rain dries in the folds (A45678S).
+  marble: {
+    colour: 0xece6d9,
+    bloom: 0xf3eee3,
+    hollow: 0xa98a58,
+    roughness: 0.72,
+    metalness: 0,
+    weather: 0.6,
+  },
+  // Patinated stone of the Welcome before the Porte de la Concorde (CNAM-II-23, A45416S).
+  welcome: {
+    colour: 0xcbc0a8,
+    bloom: 0xddd4c0,
+    hollow: 0x6f6450,
+    roughness: 0.74,
+    metalness: 0,
+    weather: 0.7,
+  },
   // Glazed ware of the village church by Dhomme. Its colours come with each cast, and this
   // blue is the mean of them, for the reduced shape.
   faience: {
@@ -120,23 +140,15 @@ export const stuffs = {
     weather: 0.3,
     painted: true,
   },
-  // Kuna's marble: white, with warm brown stains where rain dries in the folds (A45678S).
-  marble: {
-    colour: 0xece6d9,
-    bloom: 0xf3eee3,
-    hollow: 0xa98a58,
-    roughness: 0.72,
+  // Glazed tiles of the Maison de Tous, with the figures in ochre render.
+  tousTile: {
+    colour: 0x6f6d80,
+    bloom: 0x9c9a9c,
+    hollow: 0x20263c,
+    roughness: 0.42,
     metalness: 0,
-    weather: 0.6,
-  },
-  // Patinated stone of the Welcome before the Porte de la Concorde (CNAM-II-23, A45416S).
-  welcome: {
-    colour: 0xcbc0a8,
-    bloom: 0xddd4c0,
-    hollow: 0x6f6450,
-    roughness: 0.74,
-    metalness: 0,
-    weather: 0.7,
+    weather: 0.1,
+    painted: true,
   },
   // White stone, little weathered, of the nude on the lawn (A45499S).
   white: {
@@ -156,6 +168,24 @@ export const stuffs = {
     metalness: 0.62,
     weather: 0.9,
   },
+  // Milles's triton: dark bronze under a blue-green bloom (A46147S, A45691).
+  seaBronze: {
+    colour: 0x7b8f87,
+    bloom: 0xb3c2bb,
+    hollow: 0x1f2926,
+    roughness: 0.38,
+    metalness: 0.6,
+    weather: 0.6,
+  },
+  // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
+  pondBronze: {
+    colour: 0x8b8672,
+    bloom: 0xc2bda8,
+    hollow: 0x444237,
+    roughness: 0.4,
+    metalness: 0.45,
+    weather: 0.6,
+  },
   // Painted plaster on the piers of the arcade: cream, with old gold left in the hollows (A47099).
   gilt: {
     colour: 0xb7b09c,
@@ -164,15 +194,6 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
-  },
-  // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
-  pondBronze: {
-    colour: 0x857650,
-    bloom: 0xbab292,
-    hollow: 0x3a3423,
-    roughness: 0.4,
-    metalness: 0.62,
-    weather: 0.6,
   },
   // Its back, toward the shops: greyer fruit over flowers of a bright red.
   giltRed: {
@@ -203,20 +224,22 @@ export const stuffs = {
     weather: 0.45,
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
-  limewash: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.35 },
-  moss: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.4 },
-  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.4 },
-  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.55 },
+  limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
+  moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
+  olive: { colour: 0x716f58, bloom: 0xa09c84, hollow: 0x47463a, roughness: 0.27, metalness: 0, weather: 0.5 },
+  celadon: { colour: 0x4a625d, bloom: 0x93a8a2, hollow: 0x1a2927, roughness: 0.34, metalness: 0, weather: 0.6 },
   // Colonial Art: green glaze and the dark timber (A46139S).
-  jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
+  jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: { colour: 0x5b6461, bloom: 0xa3a89f, hollow: 0x1d2323, roughness: 0.3, metalness: 0, weather: 1, runs: 0.85 },
-  treacle: { colour: 0x2a1911, bloom: 0x4b4138, hollow: 0x120c08, roughness: 0.18, metalness: 0, weather: 1, runs: 0.3 },
+  drip: { colour: 0x4b5555, bloom: 0xbcc2bc, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },
+  // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
+  wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
+  treacle: { colour: 0x20150f, bloom: 0x565a56, hollow: 0x0e0a07, roughness: 0.2, metalness: 0, weather: 1, runs: 0.5 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
-    colour: 0x664b40,
-    bloom: 0x775a4e,
-    hollow: 0x2c1c16,
+    colour: 0x5c4a40,
+    bloom: 0x6b584c,
+    hollow: 0x33271f,
     roughness: 0.96,
     metalness: 0,
     weather: 0.4,
@@ -234,6 +257,8 @@ export type Site = {
   // Degrees about the upright. A cast faces +z at 0.
   facing: number
   scale?: number
+  // Left and right changed over.
+  mirrored?: boolean
   // Stretch along the wall.
   wide?: number
   // Distance in metres at which the reduced shape takes over.
@@ -246,8 +271,10 @@ export const toned = new Set<string>([
   'nympheas-girl',
   'dejean-accueil',
   'kuna-rytm',
+  'sweden-triton',
   'clichy-sword',
   'lawn-nude',
+  'clichy-marble',
 ])
 // Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
 const FRONT: [string, number, number][] = [
@@ -257,7 +284,8 @@ const FRONT: [string, number, number][] = [
   ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
   ['seated', -0.025, 0.042],
-  ['greeting', 1.177, 0.07],
+  ['beckoning', 1.195, 0.105],
+  ['boy', 1.6, 0.351],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
 ]
@@ -312,15 +340,16 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   scale: 1.08,
   reach: 30,
 }))
-export const sites: Site[] = [
+const placed: Site[] = [
+  ...tousCasts,
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
   {
     name: 'Village church · West side of the porch',
     cast: 'eglise-west',
     stuff: 'faience',
-    x: -355.045,
+    x: -355.161,
     y: 0.1,
-    z: -50.541,
+    z: -51.735,
     facing: 55.24,
     reach: 40,
   },
@@ -328,9 +357,9 @@ export const sites: Site[] = [
     name: 'Village church · East side of the porch',
     cast: 'eglise-east',
     stuff: 'faience',
-    x: -351.363,
+    x: -351.479,
     y: 0.1,
-    z: -50.898,
+    z: -52.092,
     facing: -44.16,
     reach: 40,
   },
@@ -338,9 +367,9 @@ export const sites: Site[] = [
     name: 'Village church · Cross of the tower',
     cast: 'eglise-cross',
     stuff: 'carvedLime',
-    x: -353.2,
+    x: -353.316,
     y: 11.16,
-    z: -50.68,
+    z: -51.874,
     facing: 5.54,
     reach: 70,
   },
@@ -369,6 +398,18 @@ export const sites: Site[] = [
     ...swordBearer,
     facing: 89.5,
     reach: 45,
+  },
+  {
+    // A girl under a scroll of flowers, over a small basin. Sculptor not known. Turned, sized
+    // and placed from A45568S and A45590 together.
+    name: 'Place Clichy · Marble fountain',
+    cast: 'clichy-marble',
+    stuff: 'marble',
+    x: 37.36,
+    y: 0.24,
+    z: 172.745,
+    facing: 98,
+    reach: 30,
   },
   {
     name: 'Jardin Lambert · Mother and child',
@@ -402,16 +443,26 @@ export const sites: Site[] = [
     reach: 45,
   },
   {
-    // Henryk Kuna's marble « Rytm », on the octagonal block in cours/poland.ts.
+    // A triton blowing a conch, very likely by Carl Milles (1875 to 1955). Every joint is
+    // measured in three plates. The block is in cours/sweden.ts.
+    name: 'Sweden · Triton',
+    cast: 'sweden-triton',
+    stuff: 'seaBronze',
+    x: 157.07,
+    y: 0.773,
+    z: -115.944,
+    facing: 85,
+    reach: 30,
+  },
+  {
+    // Henryk Kuna's marble « Rytm », on the octagonal block in cours/poland.ts. She
+    // moves and shrinks with the pavilion.
     name: 'Pologne · Rytm',
     cast: 'kuna-rytm',
     stuff: 'marble',
-    // On her block, at the size of the pavilion (`size.poland`, cours/plan.ts).
-    x: 203.187,
-    y: 0.85,
-    z: -113.268,
+    ...rhythm,
+    scale: size.poland,
     facing: 91.2,
-    scale: 0.945,
   },
   ...pondGirls,
   welcome,
@@ -434,24 +485,70 @@ export const sites: Site[] = [
   }),
   ...colonialCasts.map(({ cast, stuff, u, v, y, bearing }): Site => {
     const [x, z] = fromColonial(u, v)
-    return { name: 'Colonial Art · ' + cast, cast: 'colonial-' + cast, stuff, x, y, z, facing: -bearing - colonial.bearing, reach: 60 }
+    return {
+      name: 'Colonial Art · ' + cast,
+      cast: 'colonial-' + cast,
+      stuff,
+      x,
+      y,
+      z,
+      facing: -bearing - colonial.bearing,
+      reach: 60,
+    }
   }),
-  ...asieCasts.map(({ cast, u, v, y, bearing }): Site => {
+  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast === 'crest' ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
-    return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60 }
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).
   ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
-  ...piers.filter((p) => p.holds === 'elephant').map((p): Site => elephant('court-elephant-tusks', p.z > -15 ? 'treacle' : 'drip', p.x, p.z, 0.45, 90, 1.2)),
-  ...strays.map((p): Site => elephant(p.dark ? 'court-elephant-tusks' : 'court-elephant', p.dark ? 'treacle' : 'drip', p.x, p.z, p.y, p.turn, p.scale)),
+  ...piers
+    .filter((p) => p.holds === 'elephant')
+    .map((p): Site =>
+      elephant('court-elephant-tusks', p.z > -15 ? 'treacle' : 'drip', p.x, p.z, 0.45, 90, 1.2),
+    ),
+  ...strays.map((p): Site =>
+    elephant(
+      p.dark ? 'court-elephant-tusks' : 'court-elephant',
+      p.dark ? 'treacle' : 'drip',
+      p.x,
+      p.z,
+      p.y,
+      p.turn,
+      p.scale,
+    ),
+  ),
   ...belgianFrieze(),
 ]
 
-function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: number, turn: number, scale: number): Site {
+// Not good enough from every side yet (critique/round.md), so their places stay
+// empty. tools/sculpture/round.mjs still draws them.
+const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble', 'belgian-beckoning', 'belgian-boy'])
+export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
+
+function elephant(
+  cast: string,
+  stuff: Site['stuff'],
+  u: number,
+  v: number,
+  y: number,
+  turn: number,
+  scale: number,
+): Site {
   const [x, z] = toSite('XI', u, v)
-  return { name: 'Flower court · elephant', cast, stuff, x, y, z, facing: turn - frames.XI.bearing, scale, reach: 25 }
+  return {
+    name: 'Flower court · elephant',
+    cast,
+    stuff,
+    x,
+    y,
+    z,
+    facing: turn - frames.XI.bearing,
+    scale,
+    reach: 25,
+  }
 }
 
 // A man with a mantle and a draped youth, beside the inscription on Italy's
@@ -459,7 +556,12 @@ function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: n
 function nicheStatues(): Site[] {
   const turn = (-italyBearing * Math.PI) / 180
   const { x: out, z, sill, foot } = nicheStatue
-  return ([['left', -out - 0.08, 10], ['right', out, 0]] as const).map(([side, x, look]) => ({
+  return (
+    [
+      ['left', -out - 0.08, 10],
+      ['right', out, 0],
+    ] as const
+  ).map(([side, x, look]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
     cast: 'italy-niche-' + side,
     stuff: 'travertine',
@@ -476,7 +578,9 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures
+    .filter((f) => f.ready)
+    .map(({ cast, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
     stuff: 'greystone',
