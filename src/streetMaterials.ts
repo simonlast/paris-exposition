@@ -41,6 +41,7 @@ import kissPrintsURL from './kiss.webp?url'
 import caseGlassURL from './cases-glass.webp?url'
 import caseReliefURL from './cases-relief.webp?url'
 import casePrintsURL from './cases-prints.webp?url'
+import caseObjectsURL from './cases-objects.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
@@ -122,6 +123,7 @@ export async function streetMaterials(
     caseGlass,
     caseRelief,
     casePrints,
+    caseObjects,
     groundMaps,
     sky,
     painted,
@@ -163,6 +165,7 @@ export async function streetMaterials(
     loader.loadAsync(caseGlassURL),
     loader.loadAsync(caseReliefURL),
     loader.loadAsync(casePrintsURL),
+    loader.loadAsync(caseObjectsURL),
     groundTextures(),
     image('skies'),
     loader.loadAsync(acropoleURL),
@@ -381,9 +384,9 @@ export async function streetMaterials(
   }
   // The display cases stand in the same light. Moulded glass, printed sheets,
   // and clear glass that closes towards its outline.
-  caseGlass.colorSpace = casePrints.colorSpace = T.SRGBColorSpace
+  caseGlass.colorSpace = casePrints.colorSpace = caseObjects.colorSpace = T.SRGBColorSpace
   caseGlass.wrapS = caseRelief.wrapS = T.RepeatWrapping
-  for (const t of [caseGlass, caseRelief, casePrints]) t.anisotropy = 8
+  for (const t of [caseGlass, caseRelief, casePrints, caseObjects]) t.anisotropy = 8
   // The bright shop window behind the visitor, mirrored in polished glass.
   const windowGlint = `vec3 back=reflect(-normalize(vViewPosition),normalize(normal));
         vec2 frame=abs(back.xy-vec2(-.12,.42));
@@ -404,13 +407,18 @@ export async function streetMaterials(
       // pane only turns denser at a slant.
       const body = cut
         ? `float side=min(min(vUv.x-10.,11.-vUv.x),min(vUv.y,1.-vUv.y));
-        float flatFace=step(9.,vUv.x);
+        // The edge of a thick slab, polished: light and dark lie along it in bands.
+        float slab=step(19.,vUv.x);
+        float flatFace=step(9.,vUv.x)*(1.-slab);
         float rim=max(slant,flatFace*.85*(1.-smoothstep(0.,max(.3,fwidth(side)*1.6),side)));
         // The thick foot of the bowl, and every ground edge, are faintly blue.
-        float deep=(1.-flatFace)*smoothstep(.8,.97,vUv.y);
+        float deep=(1.-flatFace)*(1.-slab)*smoothstep(.8,.97,vUv.y);
         float pale=smoothstep(.35,.72,rim),dark=smoothstep(.74,.96,rim);
         vec3 glass=diffuseColor.rgb*mix(1.25,.16,dark)*mix(vec3(1.),vec3(.5,.68,.82),deep);
-        float cover=.03+.07*flatFace+.13*pale+.5*dark+.34*deep;`
+        float cover=.03+.07*flatFace+.13*pale+.5*dark+.34*deep;
+        float band=.5+.5*sin(vUv.y*9.+normal.x*5.+normal.y*7.);
+        glass=mix(glass,mix(vec3(.05,.09,.085),vec3(.62,.72,.69),band*band),slab);
+        cover=mix(cover,.78-.3*band,slab);`
         : `vec3 glass=diffuseColor.rgb*.8;
         float cover=.02+.3*slant*slant*slant*slant;`
       s.fragmentShader = s.fragmentShader.replace(
@@ -451,6 +459,20 @@ export async function streetMaterials(
       metalness: 0.55,
       vertexColors: true,
     }),
+    // Polished silver, and black lacquer over a print. Both mirror the room.
+    silver: new T.MeshStandardMaterial({ color: 0, roughness: 1, vertexColors: true }),
+    lacquer: new T.MeshStandardMaterial({
+      map: caseObjects,
+      roughness: 0.5,
+      envMapIntensity: 0,
+      vertexColors: true,
+    }),
+    card: new T.MeshStandardMaterial({
+      map: caseObjects,
+      roughness: 0.85,
+      envMapIntensity: 0.4,
+      vertexColors: true,
+    }),
     crystal: closing(true),
     clear: closing(false),
   }
@@ -462,12 +484,14 @@ export async function streetMaterials(
     [bareRoom.floor, 'floor', '', given],
     [displayCase.body, 'cloth', '', given],
     [displayCase.print, 'print', '', given],
+    [displayCase.card, 'card', '', given],
     // Uneven lime plaster: broad clouds and a fine tooth, both without colour.
     [
       bareRoom.plaster,
       'plaster',
       `float cloud=texture2D(tone,vNormalMapUv*.13+.37).g,tooth=texture2D(tone,vNormalMapUv*.9).g;
-      diffuseColor.rgb*=1.+.34*(cloud-toneMean)+.3*(tooth-toneMean);`,
+      float hand=texture2D(tone,vNormalMapUv.yx*.047+.61).g;
+      diffuseColor.rgb*=1.+.5*(cloud-toneMean)+.55*(hand-toneMean)+.36*(tooth-toneMean);`,
       given,
     ],
     [
@@ -513,6 +537,83 @@ export async function streetMaterials(
             '#include <roughnessmap_fragment>' +
               (name === 'vase' ? '\nroughnessFactor=mix(.6,.3,step(.5,vMapUv.y));' : ''),
           )
+    }
+  }
+  // What a polished piece mirrors: the pane and the street behind the visitor,
+  // plaster on the other sides, planks, and the grey cloth it stands on. The
+  // shop is a box in the frame of the case, the same for every shop.
+  displayCase.silver.defines = { ...displayCase.silver.defines, USE_UV: '' }
+  for (const [material, silver] of [
+    [displayCase.silver, true],
+    [displayCase.lacquer, false],
+  ] as const) {
+    material.customProgramCacheKey = () => (silver ? 'room-in-silver' : 'room-in-lacquer')
+    material.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSpot,vFace,vEye;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          mat4 shop=modelMatrix;
+          #ifdef USE_INSTANCING
+            shop=modelMatrix*instanceMatrix;
+          #endif
+          vSpot=position;vFace=normal;vEye=(inverse(shop)*vec4(cameraPosition,1.)).xyz;`,
+        )
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vSpot,vFace,vEye;
+          vec3 roomSeen(vec3 p,vec3 d,float above){
+            const vec3 low=vec3(-2.1,.2,-2.7),high=vec3(2.1,3.8,0.);
+            vec3 t=max((low-p)/d,(high-p)/d);
+            float far=min(t.x,min(t.y,t.z));
+            vec3 q=p+d*far;
+            // Plaster is bright beside the window and dim at the back.
+            vec3 seen=vec3(.36,.345,.31)*(.2+1.1*exp(q.z*1.5));
+            if(t.y<=far)seen=d.y<0.?vec3(.17,.115,.07)*(.35+1.1*exp(q.z*1.3)):seen*.8;
+            if(t.z<=far&&d.z>0.){
+              // The avenue: a pale pavement with soft shadows across it, the
+              // shops on the other side with dark windows, and the sky.
+              float side=d.x*3.+q.x*.6;
+              float bars=.5+.32*sin(side*1.7+.9)+.18*sin(side*3.9);
+              float houses=.12+.04*sin(side*2.3)+.03*sin(side*5.1);
+              vec3 street=mix(vec3(.46,.425,.36)*(.3+.85*bars),vec3(.3,.285,.24)*(.12+1.1*smoothstep(.25,.75,1.-bars)),smoothstep(-.09,-.02,d.y));
+              vec3 sky=mix(vec3(1.05,1.06,1.05),vec3(.62,.75,.95),smoothstep(.1,.8,d.y));
+              street=mix(street,sky,smoothstep(houses-.04,houses+.04,d.y));
+              // The wall round the window has its back to the light.
+              float open=smoothstep(1.62,1.38,abs(q.x))*smoothstep(.2,.36,q.y)*smoothstep(3.72,3.55,q.y);
+              seen=mix(vec3(.17,.16,.14),street,open);
+            }
+            // The two bronze uprights of the case nearest to the street.
+            float post=abs(abs(d.x)/max(d.z,.01)-1.15);
+            seen*=1.-.5*smoothstep(.17,.03,post);
+            if(d.y<0.&&above>-.01){
+              float run=max(above,0.)/-d.y;
+              // Daylight from the window lies across the cloth in front, broken by
+              // the posts of the case and by whatever stands beside.
+              float lie=.5+.32*sin(d.x*6.2+1.1)+.18*sin(d.x*13.+.4);
+              vec3 cloth=vec3(.045,.047,.047)*(.3+.7*smoothstep(0.,.05,run))*(.35+4.2*lie*lie*lie*max(0.,d.z+.25));
+              seen=mix(cloth,seen*mix(.35,1.,smoothstep(.17,.3,run*length(d.xz))),smoothstep(.06,.3,run*length(d.xz)));
+            }
+            return seen;
+          }`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `// No sheet of beaten silver is quite flat.
+          vec3 wave=${silver ? '.0028' : '.0015'}*(sin(vSpot.yzx*vec3(83.,57.,71.))+.6*sin(vSpot.zxy*vec3(131.,149.,97.)+1.7))${silver ? '+.007*sin(vSpot.zxy*vec3(43.,37.,31.)+.6)' : ''};
+          vec3 look=normalize(vSpot-vEye),face=normalize(vFace+wave);
+          vec3 back=reflect(look,face);
+          float slant=pow(1.-max(0.,dot(-look,face)),5.);
+          ${
+            silver
+              ? `outgoingLight=roomSeen(vSpot,back,vUv.x)*mix(vec3(.93,.9,.84),vec3(1.),slant)*vColor.rgb;`
+              : `outgoingLight+=diffuseColor.rgb*.45+roomSeen(vSpot,back,-1.)*(.016+.6*slant);`
+          }
+          #include <opaque_fragment>`,
+        )
     }
   }
   const paintedGlass = new T.MeshStandardMaterial({
