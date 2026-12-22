@@ -1,7 +1,17 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { coursWalls, fittedCours } from './cours/plan'
 import { comparisonViews, departureHeight, photoPath, type Match } from './matches'
-import { groundHeight, honourGate, honourWidth, places, pylons, rad, landingAt } from './model'
+import { vestibule } from './italy/plan'
+import {
+  groundHeight,
+  honourGate,
+  honourWidth,
+  italySteps,
+  places,
+  pylons,
+  rad,
+  landingAt,
+} from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
@@ -29,6 +39,33 @@ function buildings() {
     const { kind, x, z, w, d, h, rot } = place
     // The gardens around the basins are open to view from every side.
     if (kind === 'pool') continue
+    // The Italian hall is open to view through its door.
+    if (place.ref === '83') {
+      const a = rot * rad,
+        [c, s] = [Math.cos(a), Math.sin(a)],
+        { front: f } = italySteps,
+        { back, front, half, door } = vestibule
+      const part = (from: number, to: number, l: number, r: number) =>
+        walls.push(
+          wall(
+            x + (c * (from + to)) / 2 - (s * (l + r)) / 2,
+            z + (s * (from + to)) / 2 + (c * (l + r)) / 2,
+            to - from,
+            r - l,
+            h,
+            rot,
+          ),
+        )
+      part(-w / 2, f + back, -d / 2, d / 2)
+      for (const [l, r, far] of [
+        [-d / 2, -half, back],
+        [half, d / 2, back],
+        [-half, -door.half, front + 0.1],
+        [door.half, half, front + 0.1],
+      ])
+        part(f + far, f, l, r)
+      continue
+    }
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue
@@ -109,7 +146,11 @@ export function photoOrbs(open: (m: Match) => void) {
       marker(
         m.id,
         m.name,
-        new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+        new Vector3(
+          m.x + (m.aside ?? 0),
+          groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55),
+          m.z,
+        ),
         photoPath(m),
         () => open(m),
       ),

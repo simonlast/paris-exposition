@@ -9,7 +9,7 @@ The Italy thread also owns the main gate. Tourisme, Britain, Alsace, Bretagne, B
 Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [measurements](../../research/atlas/honour.md).
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
-- The pair of banded masts stands beside the gate, on the detailed plan too. Two tall double-armed street lamps, 9.4 m high, stand on round islands in the drive (A45523S, A45525).
+- The pair of banded masts stands beside the gate, on the detailed plan too. Tall double-armed street lamps, 7.8 m high, stand on the paved island and by the west kerb (A45523S, A45525, 696). One photograph alone put the first 5 m too far west; always sight from two.
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
@@ -30,7 +30,11 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 - It stands at x -27.37, z -126.6. The plan, A45536 and A45525 agree. The two views from the river alone would put it 4.5 m further south. Do not move it back to suit them.
 - Each capital has a lettered drum. ITA and SAC can be read in A47919S; the rest of the words, ITALIA and SACRA, is a guess.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
-- Missing: the figures and garlands on the side panels, and the entrance hall with its mosaic vault (A47910).
+- The entrance hall is in `src/italy/hall.ts`, its light in `src/italy/hallLight.ts`. Sizes were solved from A47910 and the front's plan together. The doors swing open as you come up the steps, and the hall is drawn only then. Walking limits are `hallOpen` in `plan.ts`.
+- The silver frieze is copied from A47910 by `tools/italyFrieze.py`. Raise the number in its address in `src/italy/index.ts` whenever it changes.
+- The hall has its own light, traced from its windows. The sun map does not reach in. A tree crown or a piece of the front that enters the room shows up black.
+- Inferred in the hall: the side with the door, the vases by Chini, the copy of the frieze over the vaults and the colours of the leaded glass.
+- Missing: the figures and garlands on the side panels, the four bronzes by Cataldi on the hall's columns, the commissioner's office (A47911), the octagonal hall and the rear porch.
 
 ## Porte d'Honneur from inside
 

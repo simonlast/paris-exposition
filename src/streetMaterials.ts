@@ -34,10 +34,12 @@ import weilURL from './weil.bin?url'
 import weilPrintsURL from './weil.webp?url'
 import enamelURL from './enamel.bin?url'
 import enamelPrintsURL from './enamel.webp?url'
+import kissURL from './kiss.bin?url'
+import kissPrintsURL from './kiss.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
-import { enamelFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
+import { enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -47,6 +49,7 @@ import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
+import { mirrorStreet } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
@@ -68,7 +71,7 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
-    Record<'simultane' | 'weil' | 'emailles' | 'max', ReturnType<typeof loadStock>>
+    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss', ReturnType<typeof loadStock>>
   > = {},
 ) {
   const loader = new Pictures()
@@ -129,6 +132,7 @@ export async function streetMaterials(
     weil,
     emailles,
     max,
+    kiss,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -165,6 +169,7 @@ export async function streetMaterials(
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
+    displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -370,11 +375,9 @@ export async function streetMaterials(
   // Photographed marbles and mosaics of the French gallery, still polished.
   galleryStone.colorSpace = T.SRGBColorSpace
   galleryStone.anisotropy = 8
-  const gallery = new T.MeshStandardMaterial({
-    map: galleryStone,
-    roughness: 0.3,
-    envMapIntensity: 0.45,
-  })
+  const gallery = mirrorStreet(
+    new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.2, envMapIntensity: 0.6 }),
+  )
   brickwork.colorSpace = T.SRGBColorSpace
   brickwork.anisotropy = 8
   const brick = new T.MeshStandardMaterial({
@@ -564,6 +567,7 @@ export async function streetMaterials(
     weil,
     emailles,
     max,
+    kiss,
     linaSky,
     fanSky,
     deckSky,

@@ -40,8 +40,8 @@ export const outline: readonly Point[] = [
   [178, -253],
   [287, -210],
   [336, -191],
-  [396, -191],
-  [396, -128],
+  [402, -191],
+  [402, -128],
   [355, -118],
   // Across the river, and the quay below the Pavillon du Vitrail
   [186, 36],

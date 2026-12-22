@@ -14,7 +14,7 @@ Armando Brasini, architect. The pavilion is a tall hall facing the avenue with a
 | [POP 00159502](https://pop.culture.gouv.fr/notice/memoire/00159502) | Front and side together | Link only |
 | IGN aerials, 24 May 1925 | Hipped roofs, tiled ledge of the attic, wing on the axis | Licence Ouverte 2.0 |
 | [Rol 751](https://gallica.bnf.fr/ark:/12148/btv1b53145086f), A73765X | Roof and south flank from the river | Public domain, CC0 |
-| A47910, A47911, Léon, November 1925 | Entrance hall and a furnished room. Not modelled yet | CC0 |
+| A47910, A47911, Léon, November 1925 | Entrance hall, built from it with a camera solved to a few pixels, and a furnished room, not modelled yet | CC0 |
 
 All Léon images courtesy Musée départemental Albert-Kahn, Département des Hauts-de-Seine.
 
@@ -68,7 +68,7 @@ The inscription reads: QVAS A MAIORIBVS / TRADITAS / DIVTVRNO AMORE / EXCOLVIT A
 2. The rest of the letters round both capitals. Only ITA (left) and SAC (right) are legible; ITALIA and SACRA are guesses.
 3. The full-size pattern of the roof edge: antefixes were gilded.
 4. Festoons, figures and dedications in the flank panels.
-5. The entrance hall behind an open door leaf, from A47910: vault and walls in patterned mosaic, Carrara niche and glass basin.
+5. The commissioner's office in A47911, and the four bronzes on the columns of the entrance hall.
 6. Done: the double-armed avenue lamp, X −15.04, Z −137.08, 9.37 m to the top.
 7. The setts and tram rails of the avenue in A45523S.
 

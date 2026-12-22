@@ -17,7 +17,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader'],
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 480, height: 300 } })
+  const page = await browser.newPage({ viewport: { width: 480, height: 300 }, reducedMotion: 'reduce' })
   const errors = [],
     held = [],
     asked = new Set()
