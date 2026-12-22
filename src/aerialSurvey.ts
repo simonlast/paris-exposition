@@ -3,8 +3,8 @@ import type { Match } from './matches.ts'
 // The vertical plate A-145_0002 is turned north up by a homography about its own
 // station, so nothing in it is moved. The oblique plates of 24 May 1925 share one long lens, 2.08 plate widths.
 // A-144_0047 was set against the vertical plate of the same flight (44 marks on
-// the ground, median miss 0.1% of its width) and A-144_0025 against 13 marks and
-// the surveyed corners of both palaces.
+// the ground, median miss 0.1% of its width) and A-144_0025 against the caps
+// of the four bridge pylons. It then meets the surveyed walls of both palaces.
 export const survey: (Match & { scope: string })[] = [
   {
     // Straight down, turned so that north is up. The same lens as the oblique plates
@@ -53,17 +53,17 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Bridge and Grand Palais · From the air',
     stop: 1,
     ref: 'H',
-    scope: 'Ground marks from the vertical plate · roofs read by eye',
+    scope: 'Solved on the four bridge pylons · pavilions of the right bank stand 4 to 9 m too far north',
     near: 100,
-    x: -502.208,
-    y: 774.738,
-    z: 593.387,
-    eye: 774.738,
-    yaw: 34.814,
-    pitch: -44.069,
-    roll: 2.439,
+    x: -487.363,
+    y: 762.645,
+    z: 605.409,
+    eye: 762.645,
+    yaw: 33.464,
+    pitch: -43.6036,
+    roll: 1.3478,
     fov: 19.0885,
-    shift: 0.00267,
+    shift: 0,
     aspect: 3600 / 2634,
   },
   {

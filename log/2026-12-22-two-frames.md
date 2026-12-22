@@ -15,7 +15,9 @@ The outline thread found both palaces about 9 m too far south, though they match
 - Matching one house at a time. Party walls and courts give false matches. A tile of a whole block does not.
 - Trusting the tile at the front of the Invalides. Its shaded foot paired with the edge of the lawns.
 
+- Moving the palaces, the clock tower and L'Esprit Nouveau 6 m north, to meet the pavilions. A camera solved on the bridge pylons alone puts the palaces on their surveyed walls, so they are right (`tools/airCamera.py`). With the move the clock left its place in A46137S and 696, those two scores fell from 51 to 48 and from 45 to 43, and none of nine rose.
+
 ## Open
 
-- The right bank. The palaces, the Porte d'Honneur, L'Esprit Nouveau and their cameras have to move north together.
+- The pavilions of the Cours-la-Reine and the Porte d'Honneur stand 4 to 9 m too far north against the bridge and the palaces ([table](../docs/places/positions.md#how-far-the-right-bank-is-out)). Each is to be moved, with its cameras, when it is rebuilt.
 - The Invalides is still paler than in A45492.
