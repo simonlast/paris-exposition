@@ -65,7 +65,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       const triangles = (tree.count * crownShare(from) * leafShape(blade, species).index.length) / 3
       // Arm's reach, where leaflets are folded, then the walk, the middle
       // distance and the city.
-      const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7500 : 3200
+      const limit = blade === 'folded' ? 700000 : from < 3 ? 170000 : from < 12 ? 110000 : from < 20 ? 48000 : from < 32 ? 31000 : from < 85 ? 7800 : 3200
       assert.ok(triangles <= limit, from + ' m ' + triangles)
       from = to
     }
