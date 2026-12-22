@@ -21,6 +21,7 @@ import { drag, bindKeys } from './controls'
 import { createStride } from './stride'
 import { icon, button, el, escape } from './icons'
 import {
+  extent,
   flightFloor,
   places,
   rad,
@@ -393,7 +394,7 @@ function update(dt: number) {
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
     dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
   if (air) {
-    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, -840, 374)
+    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, extent.west, extent.east)
     if (view.y >= flightFloor(view.x, view.z + dz)) view.z = clamp(view.z + dz, -424, 631)
   } else walkStep(view, dx, dz)
   dirty = true

@@ -536,6 +536,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     return Math.hypot(dx, dz) < p.w * 0.48 + pad
   return inBounds
 }
+// East and west ends of the grounds, on foot, in the air and in shared links.
+export const extent = { west: -840, east: 392 }
 export function walkable(x: number, z: number) {
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
@@ -550,7 +552,7 @@ export function walkable(x: number, z: number) {
     return false
   if (
     x < -834 ||
-    x > (z < -130 && z > -190 ? 392 : 366) ||
+    x > (z < -130 && z > -190 ? extent.east : 366) ||
     z > 625 ||
     z < -412 ||
     (z - banks(x) > 146 && Math.abs(x) > 145) ||

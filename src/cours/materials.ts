@@ -291,7 +291,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
          float patches=texture2D(weather,plot*.11).r-.35;
          float worn=texture2D(weather,plot*.43+.3).r-.35;
          if(level>.01&&blade.r<level+.1*worn)discard;
-         vec3 cool=vec3(.045,.085,.02),warm=vec3(.13,.17,.045);
+         vec3 cool=vec3(.078,.115,.032),warm=vec3(.21,.235,.075);
          diffuseColor.rgb=mix(cool,warm,clamp(blade.g*.75+.5*patches+.1,0.,1.));
          diffuseColor.rgb*=mix(.4,1.18,level)*(1.+.5*patches);`,
         )
