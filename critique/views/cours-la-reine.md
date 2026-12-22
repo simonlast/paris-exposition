@@ -274,6 +274,47 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
 3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
 
+## A47212S
+
+**Porte de la Concorde · Ring of piers** · matters 2 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47212S.webp" width="300" alt="Photograph A47212S"> | <img src="../../critique/pictures/A47212S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47212S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47212S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 49 | 49 | 50 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Trees: the photograph has a full tree directly behind the statue and between the towers, and light, twiggy autumn crowns on both sides. The scene leaves bare sky behind the statue and has solid, dark green masses at the sides. *Does not count: the autumn crowns. The missing tree still counts.*
+2. Low gate posts on both sides: the photograph shows close ranks of stone posts with several tall blocks overlapping at right. The scene has a thin, evenly spaced single row with black railings and far fewer tall blocks; the tall ornate street lamp at right is also missing.
+3. Foreground: the photograph shows one plain, even road up to a straight kerb. The scene has a pale curved path between two dark grey areas with hard edges, which draws the eye and is not in the photograph.
+
+**release 15, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The statue of welcome is a tan mannequin: a blank ball for a head, mitten hands, wide hips and a rippled skirt. The plate has a slim pale figure with a modelled face, a hem at the hips and open palms.
+2. The pedestal carries loose grey spikes and rows of blank tiles; the plate has a fine shallow relief inside a diagonal.
+3. The trees are missing where they matter: a big dark one behind the statue, others between the piers, a round one before the left gates and a large one at the right edge. We have a low even bank far behind.
+4. Two flat dark grey shapes with curved borders lie in the foreground, and the kerb is missing. The plate has one continuous road ending at a long straight kerb.
+5. The pier caps are flat lids on square frames over a heavy boxed band; the plate has shallow rimmed dishes set low over the balusters, above fine dentils.
+6. The pier shafts are one cream tone with vertical smears and perfect edges, with no joints, repairs or run-off stains.
+7. The booths are bare boxes with a flat black panel; the plate has a domed bush on top or shrubs beside them, notices and a darker base.
+8. The tall mast with its side arm at the right and the pale stepped tower beside the pier are missing. At the left five equal blocks stand where two are clear in the plate.
+9. The flower pots are smooth garden pots; the plate shows straighter faceted tubs on broad bases.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Statue of welcome | fail | fail | A blank ball for a head and knobs for hands. |
+| Tops of the piers | fail | fail | A flat lid for a rimmed dish. |
+| Face of a near pier | fail | fail | One cream tone from top to bottom. |
+| Left piers and pots | fail | fail | Stacked blank boxes for the booth. |
+| Hedges and low walls at the left | fail | fail | A green bank behind for a tree in front. |
+| Right pier and what lies beyond | fail | fail | The mast and the large tree are missing. |
+| Ground | fail | fail | Dark curved shapes and no kerb. |
+
+**Next:** The statue of welcome is a tan mannequin: a blank ball for a head, mitten hands, wide hips and a rippled skirt. The plate has a slim pale figure with a modelled face, a hem at the hips and open palms.
+
 ## A45691
 
 **Sweden · Along the basin** · matters 3 of 5
@@ -350,21 +391,6 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 1. The upper windows are half hidden by a long row of hanging bamboo blinds. The photograph shows tall glazed windows, open to view along the whole side, with pale panes and reflections; the scene's visible panes are flat black.
 2. The surroundings are wrong. The photograph has dark trees at left, a statue and conifer at right, and a thick black and white banded mast at the corner; the scene has a large plain gabled building at left, open street at right and no mast.
 3. The wall and fence patterns are too coarse and uniform. The photograph has dark boards in separate upright panels below the windows and a gridded bamboo gate; the scene has a loud continuous orange-brown herringbone, basket weave and a plain plank gate.
-
-## A47212S
-
-**Porte de la Concorde · Ring of piers** · matters 2 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47212S.webp" width="300" alt="Photograph A47212S"> | <img src="../../critique/pictures/A47212S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47212S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47212S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 49 | 49 | 50 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Trees: the photograph has a full tree directly behind the statue and between the towers, and light, twiggy autumn crowns on both sides. The scene leaves bare sky behind the statue and has solid, dark green masses at the sides. *Does not count: the autumn crowns. The missing tree still counts.*
-2. Low gate posts on both sides: the photograph shows close ranks of stone posts with several tall blocks overlapping at right. The scene has a thin, evenly spaced single row with black railings and far fewer tall blocks; the tall ornate street lamp at right is also missing.
-3. Foreground: the photograph shows one plain, even road up to a straight kerb. The scene has a pale curved path between two dark grey areas with hard edges, which draws the eye and is not in the photograph.
 
 ## A45411S
 

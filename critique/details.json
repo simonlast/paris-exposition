@@ -4823,5 +4823,1655 @@
    ],
    "walk": 2.5
   }
+ ],
+ "A46200": [
+  {
+   "name": "Roubaix gable and its door",
+   "box": [
+    0.17,
+    0.22,
+    0.36,
+    0.7
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Right gable and brick drum",
+   "box": [
+    0.38,
+    0.2,
+    0.78,
+    0.55
+   ]
+  },
+  {
+   "name": "Wine tower beyond",
+   "box": [
+    0.22,
+    0.08,
+    0.52,
+    0.3
+   ]
+  },
+  {
+   "name": "Rose bed and ivy column",
+   "box": [
+    0.28,
+    0.4,
+    0.97,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Nancy pavilion at the edge",
+   "box": [
+    0.74,
+    0.22,
+    0.97,
+    0.72
+   ]
+  },
+  {
+   "name": "Sign over the door",
+   "box": [
+    0.2,
+    0.47,
+    0.3,
+    0.6
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Bench, path and kerb",
+   "box": [
+    0.01,
+    0.6,
+    0.4,
+    0.98
+   ]
+  }
+ ],
+ "A46211S": [
+  {
+   "name": "Stepped gable",
+   "box": [
+    0.36,
+    0.05,
+    0.6,
+    0.5
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Sign and relief over the door",
+   "box": [
+    0.36,
+    0.45,
+    0.52,
+    0.62
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Wooden doors and glass",
+   "box": [
+    0.32,
+    0.58,
+    0.58,
+    0.9
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Brick wall and white bands",
+   "box": [
+    0.5,
+    0.3,
+    0.97,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Lined roof edge",
+   "box": [
+    0.55,
+    0.1,
+    0.97,
+    0.4
+   ]
+  },
+  {
+   "name": "Nancy dome behind",
+   "box": [
+    0.01,
+    0.42,
+    0.3,
+    0.82
+   ]
+  },
+  {
+   "name": "Clipped hedges and ground",
+   "box": [
+    0.15,
+    0.72,
+    0.7,
+    0.98
+   ],
+   "walk": 3
+  }
+ ],
+ "A46213S": [
+  {
+   "name": "Portal and ironworkers",
+   "box": [
+    0.45,
+    0.33,
+    0.7,
+    0.75
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Carved panel at the right",
+   "box": [
+    0.68,
+    0.2,
+    0.86,
+    0.7
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Dome and its band",
+   "box": [
+    0.52,
+    0.02,
+    0.97,
+    0.24
+   ]
+  },
+  {
+   "name": "Low wing and windows",
+   "box": [
+    0.03,
+    0.48,
+    0.44,
+    0.75
+   ]
+  },
+  {
+   "name": "Wine tower beyond",
+   "box": [
+    0.07,
+    0.22,
+    0.33,
+    0.44
+   ]
+  },
+  {
+   "name": "Flower bed and hedge",
+   "box": [
+    0.4,
+    0.55,
+    0.98,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Road and kerb",
+   "box": [
+    0.03,
+    0.7,
+    0.7,
+    0.98
+   ]
+  }
+ ],
+ "A47973": [
+  {
+   "name": "Ironworkers frieze",
+   "box": [
+    0.11,
+    0.2,
+    0.88,
+    0.42
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Name over the portal",
+   "box": [
+    0.24,
+    0.05,
+    0.74,
+    0.16
+   ]
+  },
+  {
+   "name": "Fountain in the middle",
+   "box": [
+    0.38,
+    0.4,
+    0.64,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Left columns",
+   "box": [
+    0.11,
+    0.4,
+    0.4,
+    0.86
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Glass behind the columns",
+   "box": [
+    0.27,
+    0.46,
+    0.75,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Right columns and door jamb",
+   "box": [
+    0.6,
+    0.4,
+    0.92,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Floor and threshold",
+   "box": [
+    0.08,
+    0.76,
+    0.92,
+    0.98
+   ]
+  }
+ ],
+ "A73293": [
+  {
+   "name": "Riders and wheat, main painting",
+   "box": [
+    0.45,
+    0.22,
+    0.92,
+    0.64
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Peasant with a sheaf",
+   "box": [
+    0.76,
+    0.2,
+    0.94,
+    0.42
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Flower panels",
+   "box": [
+    0.25,
+    0.36,
+    0.47,
+    0.64
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left painting",
+   "box": [
+    0.02,
+    0.26,
+    0.2,
+    0.64
+   ]
+  },
+  {
+   "name": "Carved bench",
+   "box": [
+    0.36,
+    0.63,
+    0.86,
+    0.86
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Notched posts and beams",
+   "box": [
+    0.17,
+    0.02,
+    0.8,
+    0.35
+   ]
+  },
+  {
+   "name": "Floor in the light",
+   "box": [
+    0.02,
+    0.78,
+    0.94,
+    0.97
+   ]
+  }
+ ],
+ "A45684S": [
+  {
+   "name": "Harvest painting",
+   "box": [
+    0.32,
+    0.27,
+    0.71,
+    0.63
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Hat and sheaf, centre",
+   "box": [
+    0.38,
+    0.4,
+    0.6,
+    0.62
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Flower panels at the left",
+   "box": [
+    0.04,
+    0.3,
+    0.26,
+    0.64
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Carved bench",
+   "box": [
+    0.3,
+    0.62,
+    0.74,
+    0.83
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Notched posts",
+   "box": [
+    0.23,
+    0.03,
+    0.34,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Beam and dark ceiling",
+   "box": [
+    0.28,
+    0.01,
+    0.95,
+    0.3
+   ]
+  },
+  {
+   "name": "Floor in the light",
+   "box": [
+    0.03,
+    0.78,
+    0.94,
+    0.97
+   ]
+  }
+ ],
+ "GARVEST-1925": [
+  {
+   "name": "Left painting",
+   "box": [
+    0.02,
+    0.14,
+    0.33,
+    0.7
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Right painting",
+   "box": [
+    0.73,
+    0.14,
+    0.98,
+    0.7
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Door and its pointed hood",
+   "box": [
+    0.4,
+    0.22,
+    0.64,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Statue in the court",
+   "box": [
+    0.48,
+    0.45,
+    0.6,
+    0.82
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Benches at the left",
+   "box": [
+    0.01,
+    0.68,
+    0.3,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Notched posts and star ceiling",
+   "box": [
+    0.13,
+    0.01,
+    0.88,
+    0.3
+   ]
+  },
+  {
+   "name": "Floor",
+   "box": [
+    0.2,
+    0.8,
+    0.82,
+    0.99
+   ]
+  }
+ ],
+ "A45693S": [
+  {
+   "name": "Painted banner",
+   "box": [
+    0.38,
+    0.25,
+    0.62,
+    0.58
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Posts and crossbar",
+   "box": [
+    0.33,
+    0.2,
+    0.7,
+    0.68
+   ]
+  },
+  {
+   "name": "Name and gate",
+   "box": [
+    0.36,
+    0.58,
+    0.66,
+    0.74
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left tree and railings",
+   "box": [
+    0.02,
+    0.05,
+    0.36,
+    0.74
+   ]
+  },
+  {
+   "name": "Right trees and kiosks",
+   "box": [
+    0.68,
+    0.08,
+    0.97,
+    0.76
+   ]
+  },
+  {
+   "name": "Tram rails and paving",
+   "box": [
+    0.05,
+    0.74,
+    0.95,
+    0.96
+   ]
+  }
+ ],
+ "A47908": [
+  {
+   "name": "Royal arms",
+   "box": [
+    0.27,
+    0.1,
+    0.59,
+    0.28
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Right column and its jar",
+   "box": [
+    0.73,
+    0.02,
+    0.9,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Pillars with zigzags",
+   "box": [
+    0.37,
+    0.4,
+    0.7,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Curtains and case",
+   "box": [
+    0.17,
+    0.55,
+    0.41,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Painted ceiling",
+   "box": [
+    0.18,
+    0.28,
+    0.71,
+    0.57
+   ]
+  },
+  {
+   "name": "Tub tree",
+   "box": [
+    0.86,
+    0.6,
+    1,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Left column, case and carving",
+   "box": [
+    0.0,
+    0.08,
+    0.25,
+    0.98
+   ]
+  }
+ ],
+ "A73233X": [
+  {
+   "name": "Iron lantern on the right tower",
+   "box": [
+    0.66,
+    0.03,
+    0.88,
+    0.33
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left lantern",
+   "box": [
+    0.09,
+    0.12,
+    0.31,
+    0.4
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Raised lettering over the porch",
+   "box": [
+    0.36,
+    0.46,
+    0.72,
+    0.6
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Curved porch and its ceiling",
+   "box": [
+    0.22,
+    0.56,
+    0.72,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Door and ticket desks",
+   "box": [
+    0.24,
+    0.7,
+    0.86,
+    0.9
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Smooth tower walls",
+   "box": [
+    0.1,
+    0.36,
+    0.3,
+    0.8
+   ]
+  },
+  {
+   "name": "Street, fence and poster",
+   "box": [
+    0.02,
+    0.76,
+    0.98,
+    0.98
+   ]
+  }
+ ],
+ "A48046S": [
+  {
+   "name": "Tall lantern",
+   "box": [
+    0.42,
+    0.02,
+    0.64,
+    0.3
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left lantern",
+   "box": [
+    0.2,
+    0.18,
+    0.36,
+    0.42
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Round porch from the side",
+   "box": [
+    0.2,
+    0.52,
+    0.8,
+    0.76
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Curved drum with lettering",
+   "box": [
+    0.6,
+    0.4,
+    0.88,
+    0.6
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Fence, posters and the walkers' sign",
+   "box": [
+    0.44,
+    0.7,
+    0.98,
+    0.88
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lamp post and trees",
+   "box": [
+    0.72,
+    0.28,
+    0.98,
+    0.88
+   ]
+  },
+  {
+   "name": "Street",
+   "box": [
+    0.03,
+    0.8,
+    0.97,
+    0.96
+   ]
+  }
+ ],
+ "A47249S": [
+  {
+   "name": "Great door with rings",
+   "box": [
+    0.38,
+    0.18,
+    0.62,
+    0.74
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lattice at the foot of the door",
+   "box": [
+    0.38,
+    0.7,
+    0.62,
+    0.92
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Inside of the arch",
+   "box": [
+    0.58,
+    0.18,
+    0.84,
+    0.75
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Small side doors",
+   "box": [
+    0.26,
+    0.56,
+    0.36,
+    0.92
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Rough outer wall",
+   "box": [
+    0.05,
+    0.08,
+    0.4,
+    0.7
+   ]
+  },
+  {
+   "name": "Brown base",
+   "box": [
+    0.22,
+    0.68,
+    0.86,
+    0.95
+   ]
+  },
+  {
+   "name": "Edge, fence and trees",
+   "box": [
+    0.84,
+    0.25,
+    0.97,
+    0.95
+   ]
+  }
+ ],
+ "A45673S": [
+  {
+   "name": "Pool with its rough rim",
+   "box": [
+    0.2,
+    0.7,
+    0.84,
+    0.98
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Tall arched window",
+   "box": [
+    0.3,
+    0.3,
+    0.54,
+    0.66
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Flower pots",
+   "box": [
+    0.3,
+    0.45,
+    0.56,
+    0.66
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Planted beam at the back",
+   "box": [
+    0.52,
+    0.36,
+    0.92,
+    0.64
+   ]
+  },
+  {
+   "name": "Flower beds round the paving",
+   "box": [
+    0.38,
+    0.6,
+    0.92,
+    0.78
+   ]
+  },
+  {
+   "name": "Beam and leaves overhead",
+   "box": [
+    0.1,
+    0.02,
+    0.96,
+    0.3
+   ]
+  },
+  {
+   "name": "Left wall and bench",
+   "box": [
+    0.1,
+    0.3,
+    0.34,
+    0.8
+   ]
+  }
+ ],
+ "A45675S": [
+  {
+   "name": "Painted arch",
+   "box": [
+    0.32,
+    0.3,
+    0.62,
+    0.68
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Small mill on the arch",
+   "box": [
+    0.48,
+    0.28,
+    0.62,
+    0.46
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Village sign",
+   "box": [
+    0.62,
+    0.42,
+    0.93,
+    0.66
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Fence and doorway",
+   "box": [
+    0.36,
+    0.48,
+    0.56,
+    0.66
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Kiosk at the left",
+   "box": [
+    0.02,
+    0.18,
+    0.3,
+    0.7
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Cypresses and trees",
+   "box": [
+    0.68,
+    0.05,
+    0.98,
+    0.5
+   ]
+  },
+  {
+   "name": "Paving",
+   "box": [
+    0.04,
+    0.64,
+    0.94,
+    0.97
+   ]
+  }
+ ],
+ "A47188S": [
+  {
+   "name": "Nearest gable and its medallion",
+   "box": [
+    0.5,
+    0.08,
+    0.96,
+    0.48
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Row of gables",
+   "box": [
+    0.2,
+    0.26,
+    0.6,
+    0.62
+   ]
+  },
+  {
+   "name": "Shop windows and toys",
+   "box": [
+    0.44,
+    0.5,
+    0.84,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Painted flowers on the pier",
+   "box": [
+    0.8,
+    0.5,
+    0.97,
+    0.9
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Striped ridge",
+   "box": [
+    0.5,
+    0.04,
+    0.96,
+    0.26
+   ]
+  },
+  {
+   "name": "Rail and low wall",
+   "box": [
+    0.22,
+    0.66,
+    0.86,
+    0.96
+   ]
+  },
+  {
+   "name": "Path and far end",
+   "box": [
+    0.04,
+    0.24,
+    0.36,
+    0.95
+   ]
+  }
+ ],
+ "A47198S": [
+  {
+   "name": "Lamp with four lanterns",
+   "box": [
+    0.54,
+    0.04,
+    0.82,
+    0.3
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Rounded eave and column",
+   "box": [
+    0.03,
+    0.04,
+    0.56,
+    0.5
+   ]
+  },
+  {
+   "name": "Gables and medallions",
+   "box": [
+    0.44,
+    0.24,
+    0.98,
+    0.54
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Painted figure and birds on the fence",
+   "box": [
+    0.36,
+    0.44,
+    0.7,
+    0.93
+   ],
+   "walk": 3
+  },
+  {
+   "name": "White fence",
+   "box": [
+    0.26,
+    0.58,
+    0.98,
+    0.97
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Shop goods",
+   "box": [
+    0.44,
+    0.52,
+    0.92,
+    0.68
+   ]
+  },
+  {
+   "name": "Grass and paving",
+   "box": [
+    0.04,
+    0.6,
+    0.5,
+    0.98
+   ]
+  }
+ ],
+ "A47245S": [
+  {
+   "name": "Cut-out children on the fence",
+   "box": [
+    0.22,
+    0.54,
+    0.78,
+    0.94
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Painted arch",
+   "box": [
+    0.38,
+    0.18,
+    0.84,
+    0.64
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Medallion on the mill",
+   "box": [
+    0.36,
+    0.02,
+    0.56,
+    0.3
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Gable at the left",
+   "box": [
+    0.2,
+    0.32,
+    0.4,
+    0.62
+   ]
+  },
+  {
+   "name": "Lamps",
+   "box": [
+    0.18,
+    0.08,
+    0.36,
+    0.6
+   ]
+  },
+  {
+   "name": "White fence",
+   "box": [
+    0.03,
+    0.58,
+    0.98,
+    0.93
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Grass",
+   "box": [
+    0.03,
+    0.88,
+    0.98,
+    0.99
+   ]
+  }
+ ],
+ "A47196S": [
+  {
+   "name": "Lamp",
+   "box": [
+    0.16,
+    0.04,
+    0.42,
+    0.82
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Mill and its house",
+   "box": [
+    0.03,
+    0.02,
+    0.3,
+    0.7
+   ]
+  },
+  {
+   "name": "Painted arch at the right",
+   "box": [
+    0.8,
+    0.1,
+    0.96,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Thatched roofs",
+   "box": [
+    0.28,
+    0.28,
+    0.48,
+    0.66
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Gables at the back",
+   "box": [
+    0.44,
+    0.44,
+    0.72,
+    0.68
+   ]
+  },
+  {
+   "name": "Round kiosk at the right",
+   "box": [
+    0.6,
+    0.36,
+    0.84,
+    0.76
+   ]
+  },
+  {
+   "name": "Path and grass",
+   "box": [
+    0.05,
+    0.66,
+    0.94,
+    0.97
+   ]
+  }
+ ],
+ "A47247": [
+  {
+   "name": "Mill cap and sails",
+   "box": [
+    0.3,
+    0.08,
+    0.62,
+    0.44
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Near lamp and lanterns",
+   "box": [
+    0.52,
+    0.14,
+    0.82,
+    0.42
+   ],
+   "walk": 4
+  },
+  {
+   "name": "House, door and red base",
+   "box": [
+    0.46,
+    0.42,
+    0.68,
+    0.7
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Far lamp and cypresses",
+   "box": [
+    0.22,
+    0.34,
+    0.5,
+    0.76
+   ]
+  },
+  {
+   "name": "White fence and cut-out child",
+   "box": [
+    0.66,
+    0.58,
+    0.98,
+    0.78
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Thatched roof and kiosk",
+   "box": [
+    0.76,
+    0.28,
+    0.98,
+    0.7
+   ]
+  },
+  {
+   "name": "Lamp foot, bin and gravel",
+   "box": [
+    0.02,
+    0.66,
+    0.98,
+    0.92
+   ]
+  }
+ ],
+ "A47224S": [
+  {
+   "name": "Toys in the case",
+   "box": [
+    0.42,
+    0.46,
+    0.67,
+    0.72
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lettering over the case",
+   "box": [
+    0.42,
+    0.36,
+    0.98,
+    0.52
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Rounded eave",
+   "box": [
+    0.2,
+    0.04,
+    0.92,
+    0.5
+   ]
+  },
+  {
+   "name": "Banded pier and column",
+   "box": [
+    0.66,
+    0.24,
+    0.97,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Mill at the left",
+   "box": [
+    0.08,
+    0.14,
+    0.36,
+    0.66
+   ]
+  },
+  {
+   "name": "Steps",
+   "box": [
+    0.18,
+    0.72,
+    0.8,
+    0.98
+   ]
+  },
+  {
+   "name": "Path and fence",
+   "box": [
+    0.03,
+    0.55,
+    0.5,
+    0.9
+   ]
+  }
+ ],
+ "A47186S": [
+  {
+   "name": "Case and its lettering",
+   "box": [
+    0.2,
+    0.42,
+    0.42,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Shell of the roof",
+   "box": [
+    0.05,
+    0.02,
+    0.62,
+    0.5
+   ]
+  },
+  {
+   "name": "Mill and lamps",
+   "box": [
+    0.48,
+    0.18,
+    0.74,
+    0.75
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Banded pier",
+   "box": [
+    0.04,
+    0.38,
+    0.2,
+    0.86
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Shops at the right",
+   "box": [
+    0.72,
+    0.5,
+    0.98,
+    0.76
+   ]
+  },
+  {
+   "name": "Lane of gravel",
+   "box": [
+    0.3,
+    0.7,
+    0.98,
+    0.95
+   ]
+  },
+  {
+   "name": "Steps",
+   "box": [
+    0.04,
+    0.72,
+    0.62,
+    0.95
+   ]
+  }
+ ],
+ "A46172S": [
+  {
+   "name": "Paintings under the roof",
+   "box": [
+    0.6,
+    0.26,
+    0.98,
+    0.6
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Figures between the paintings",
+   "box": [
+    0.4,
+    0.4,
+    0.76,
+    0.64
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left painting and door",
+   "box": [
+    0.06,
+    0.38,
+    0.58,
+    0.66
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Coffered roof",
+   "box": [
+    0.38,
+    0.02,
+    0.98,
+    0.34
+   ]
+  },
+  {
+   "name": "Striped jar and beds",
+   "box": [
+    0.03,
+    0.6,
+    0.36,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Fountain pillar",
+   "box": [
+    0.72,
+    0.5,
+    0.96,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Hedge and paving",
+   "box": [
+    0.05,
+    0.68,
+    0.8,
+    0.97
+   ]
+  }
+ ],
+ "A47172": [
+  {
+   "name": "Striped jar",
+   "box": [
+    0.44,
+    0.62,
+    0.62,
+    0.95
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Pillar in the basin",
+   "box": [
+    0.1,
+    0.38,
+    0.26,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Long painting in the middle",
+   "box": [
+    0.42,
+    0.3,
+    0.7,
+    0.56
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Left painting",
+   "box": [
+    0.14,
+    0.3,
+    0.4,
+    0.52
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Coloured beds and grass",
+   "box": [
+    0.38,
+    0.62,
+    0.84,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Roof and its edge",
+   "box": [
+    0.04,
+    0.08,
+    0.96,
+    0.34
+   ]
+  },
+  {
+   "name": "Hedges and channels",
+   "box": [
+    0.02,
+    0.6,
+    0.4,
+    0.97
+   ]
+  }
+ ],
+ "A47114": [
+  {
+   "name": "Left obelisk",
+   "box": [
+    0.29,
+    0.04,
+    0.4,
+    0.46
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Right obelisk",
+   "box": [
+    0.7,
+    0.08,
+    0.8,
+    0.5
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Row of brackets over the door",
+   "box": [
+    0.24,
+    0.62,
+    0.72,
+    0.74
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Door and ticket desk",
+   "box": [
+    0.36,
+    0.7,
+    0.74,
+    0.84
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Wine tower beyond",
+   "box": [
+    0.16,
+    0.36,
+    0.54,
+    0.6
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Metro lamp and sign",
+   "box": [
+    0.02,
+    0.6,
+    0.26,
+    0.84
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Trees and street",
+   "box": [
+    0.02,
+    0.28,
+    0.98,
+    0.97
+   ]
+  }
  ]
 }

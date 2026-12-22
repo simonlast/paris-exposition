@@ -526,3 +526,12 @@ layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 |---|---|
 | <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 56 |
+
+## A47910
+
+**Italy · Entrance hall** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47910.webp" width="300" alt="Photograph A47910"> |  |
+| Outline score |  |
