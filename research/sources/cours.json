@@ -26,6 +26,15 @@
    "src/banner.webp"
   ]
  },
+ "A47908": {
+  "supports": [
+   "76"
+  ],
+  "shows": "The arms of Queen Elizabeth over the door of the hall of honour.",
+  "files": [
+   "paintings/elizabeth-arms.webp"
+  ]
+ },
  "A45684S": {
   "supports": [
    "66",

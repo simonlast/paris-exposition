@@ -195,6 +195,13 @@
    "owner": "Cours-la-Reine"
   },
   {
+   "id": "A45488",
+   "score": 79,
+   "guess": "x -37, z 352, looking south (yaw 188). Good: foreign gallery at right, Lyon back wall at left, tower and Invalides dome",
+   "why": "The lane behind Lyon, looking the other way from A45489. Solved at x -35.55, z 337.42 in d26705e0, but that now lies in the sunken garden's low wall: settle which is right first",
+   "owner": "South esplanade"
+  },
+  {
    "id": "A46160",
    "score": 78,
    "guess": "x -41, z 457, looking north-north-west (yaw -22). Fair: long gallery running away at right, patio at left as in A46163S",
