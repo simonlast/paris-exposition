@@ -81,7 +81,7 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
       }
     // Wood never thins at a stroke, and its joints are bends rather than corners.
     for (let j = rings.length - 2; j >= (rooted ? 8 : 0); j--) rings[j].r = Math.min(rings[j].r, 1.3 * rings[j + 1].r + 0.003)
-    if (skip === 1 && !coarse && thick > 0.012)
+    if (skip === 1 && !coarse && (thick > 0.012 || !least))
       for (let j = rings.length - 2; j >= 1; j--) {
         const [o, a, b, c] = [rings[j - 1], rings[j], rings[j + 1], rings[Math.min(j + 2, rings.length - 1)]]
         if (a.p.distanceTo(b.p) < 0.14) continue

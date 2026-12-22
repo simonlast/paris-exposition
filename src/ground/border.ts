@@ -3,6 +3,7 @@ import kerbs from './kerbs.json' with { type: 'json' }
 import concorde from './concordeKerbs.json' with { type: 'json' }
 import { albertKerbs } from '../albert/kerbs.ts'
 import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
+import { settle } from '../renderer/settle.ts'
 
 // Kerb and verge in one section, metres out from the road edge. The road runs
 // up to the stone, as in A46138S, A47096S and A47967S.
@@ -91,9 +92,7 @@ function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number }[]) 
 
 export function border(scene: T.Scene, material: T.MeshStandardMaterial) {
   // The feather edges lie almost on the bank. Settle them in depth.
-  material.polygonOffset = true
-  material.polygonOffsetFactor = -1
-  material.polygonOffsetUnits = -6
+  settle(material, 0.001)
   const mesh = new T.Mesh(borderGeometry(), material)
   mesh.name = 'Road borders'
   mesh.receiveShadow = true
