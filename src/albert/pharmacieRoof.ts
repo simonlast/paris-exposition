@@ -14,7 +14,7 @@ type Tiling = { wide: number; long: number; colours: readonly number[] }
 const flat: Tiling = { wide: 0.23, long: 0.29, colours: silver }
 
 // Tiles between two limits, cut where they meet a hip or a valley.
-function tiles(
+export function tiles(
   f: Form,
   at: Slope,
   left: Limit,

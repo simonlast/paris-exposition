@@ -172,9 +172,10 @@
   "archive": "Cité de l’architecture et du patrimoine",
   "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-03/pagesdefrapn02_com_1925-1926_020192607pavillond_espagneetmaisondusabotier_compressed.pdf",
   "licence": "Link only",
-  "shows": "Dimensioned ground plan, main elevation, side front and patio. Also the clog maker’s house in the French village.",
+  "shows": "Dimensioned ground plan, main elevation, side front and patio. The same number has the clog-maker's house: plates 79 and 80, the carved sign in profile, and a text on its colours, tiles and third front.",
   "supports": [
-   "87"
+   "87",
+   "120d"
   ]
  },
  "cm-italie": {

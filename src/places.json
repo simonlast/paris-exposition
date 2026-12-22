@@ -1573,6 +1573,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "120d",
+  "name": "Maison du sabotier",
+  "x": -329.58,
+  "z": -56.79,
+  "w": 13,
+  "d": 6.7,
+  "h": 8,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A45700S",
+  "evidence": "plan"
+ },
+ {
   "ref": "120n",
   "name": "Poissonnerie du village",
   "x": -377.64,
