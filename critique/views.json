@@ -5354,6 +5354,31 @@
      "The terrace planting is a thin string of bright leaves; the plate has a dense dark mass."
     ],
     "holds": "The arcade, the recessed windows and the pale jars are right in kind."
+   },
+   {
+    "release": "release-20",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "One upper wall panel is blown to pure white with a jagged black edge under the cornice, like a hole to the sky; the same fault shows on the crown in A47152S",
+     "A bald flat strip runs through the lawn, the grass is pale wormlike blades",
+     "The bush in front is too big and lime green and hides most of the pale block",
+     "Windows are blank white panels, interiors too bright; the plate is nearly black there",
+     "Blossom clusters in the arcade are bunches of grey balls",
+     "Zigzag relief under the upper cornice and the dark railing at the right end of the hedge are missing",
+     "Jars are visibly polygonal; wall ornament reads as printed"
+    ],
+    "holds": "Without walking views. Won against arcade e27785af on both counts for its planting: full terraces, loose hedge and flower bands."
    }
   ],
   "pictures": [
@@ -9889,6 +9914,31 @@
       "worst": "sparse dark chairs"
      }
     ]
+   },
+   {
+    "release": "release-20",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The white restaurant across the river lost its four pointed arches, balustrade and timber stage: an awning, red rail and blank plinth stand there. Release 11 had the arches",
+     "Gangway, tall mast, mooring lines, bollards and the crowd of pale chairs are missing; a timber barrier and a dark green box stand on the quay",
+     "The blue and yellow boat hides the far quay and part of the tent building",
+     "Mural on the hull is blurred with an upright seam; flowers too bright and repeated",
+     "Black cut-out leaves hang at the top edge",
+     "Column stone is one even tone, the gilded group waxy",
+     "Parasols are smooth shells without fringe or weave"
+    ],
+    "holds": "Without walking views. Won against release 11 on both counts: the painted hull, the tent roof with its dragons and the warm light."
    }
   ],
   "pictures": [

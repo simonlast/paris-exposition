@@ -113,6 +113,18 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 | Gangway and quay | fail | fail | barrier in place of the gangway |
 | Deck chairs and parasols | fail | fail | sparse dark chairs |
 
+**release 20, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The white restaurant across the river lost its four pointed arches, balustrade and timber stage: an awning, red rail and blank plinth stand there. Release 11 had the arches
+2. Gangway, tall mast, mooring lines, bollards and the crowd of pale chairs are missing; a timber barrier and a dark green box stand on the quay
+3. The blue and yellow boat hides the far quay and part of the tent building
+4. Mural on the hull is blurred with an upright seam; flowers too bright and repeated
+5. Black cut-out leaves hang at the top edge
+6. Column stone is one even tone, the gilded group waxy
+7. Parasols are smooth shells without fringe or weave
+
 **Next:** Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there
 
 ## 750

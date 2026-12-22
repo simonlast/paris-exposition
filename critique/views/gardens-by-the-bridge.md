@@ -508,6 +508,18 @@ layout 1 · shape 1.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 4. The large jar has a visible polygon outline.
 5. The terrace planting is a thin string of bright leaves; the plate has a dense dark mass.
 
+**release 20, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 1.5
+
+1. One upper wall panel is blown to pure white with a jagged black edge under the cornice, like a hole to the sky; the same fault shows on the crown in A47152S
+2. A bald flat strip runs through the lawn, the grass is pale wormlike blades
+3. The bush in front is too big and lime green and hides most of the pale block
+4. Windows are blank white panels, interiors too bright; the plate is nearly black there
+5. Blossom clusters in the arcade are bunches of grey balls
+6. Zigzag relief under the upper cornice and the dark railing at the right end of the hedge are missing
+7. Jars are visibly polygonal; wall ornament reads as printed
+
 **Next:** Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.
 
 ## A45590
