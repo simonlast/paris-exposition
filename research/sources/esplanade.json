@@ -7,5 +7,20 @@
   "files": [
    "src/pomoneGold.png"
   ]
+ },
+ "CNAM-II-33": {
+  "supports": [
+   "10"
+  ]
+ },
+ "CNAM-II-40": {
+  "supports": [
+   "11"
+  ]
+ },
+ "CNAM-II-48": {
+  "supports": [
+   "13"
+  ]
  }
 }

@@ -154,9 +154,9 @@ for (const s of all)
   if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s, label(s.licence))))
     faults.push(s.id + ' · the built list is out of date. Run npm run sources')
 for (const id of listed.keys()) if (!byId.has(id)) faults.push(id + ' · still in the built list')
-const count = (f) => all.filter(f).length
+const count = (f) => all.filter((s) => s.title && f(s)).length
 console.log(
-  `${all.length} sources: ${count((s) => s.colour)} colour photographs, ${count((s) => s.type === 'plate')} plates, ` +
+  `${count(() => true)} sources: ${count((s) => s.colour)} colour photographs, ${count((s) => s.type === 'plate')} plates, ` +
     `${count((s) => s.type === 'material')} surface scans. ${count((s) => !licences[s.licence]?.show)} are linked only.`,
 )
 if (waiting.length) console.log('Waiting for their records:', waiting.join(', '))
