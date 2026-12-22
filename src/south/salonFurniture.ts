@@ -46,6 +46,9 @@ const polished = (...parts: T.BufferGeometry[]) => named('glazed wood', fuse(...
 // Black lacquer and varnish, brushed downwards, which mirror the room.
 const gloss = (x: number, y: number, z: number) =>
   shade(0x24221f, 0.75 + 0.3 * cloud((x + z) * 30, y * 1.4) + 0.12 * Math.sin((x + z) * 60))
+// Hollows and reeds of lacquer catch the windows in long streaks.
+const flute = (x: number, y: number, z: number) =>
+  shade(0x33302c, 0.8 + 0.4 * cloud((x + z) * 40, y * 0.8))
 const mirrored = (...parts: T.BufferGeometry[]) => named('glazed lacquer', fuse(...parts))
 const cloth = (...parts: T.BufferGeometry[]) => named('indoors', fuse(...parts))
 // Tapering leg from its head down to a thin silvered foot.
@@ -58,10 +61,11 @@ function leg(
   paint: Paint = ebony,
   lean: [number, number] = [0, 0],
   shoe = 0.06,
+  flare = 0,
 ) {
   const at = (y: number) => {
     const t = 1 - y / h
-    return [w + (W - w) * t, x + lean[0] * t * t, z + lean[1] * t * t]
+    return [w + (W - w) * t + flare * (1 - t) ** 9, x + lean[0] * t * t, z + lean[1] * t * t]
   }
   const part = (y: number, Y: number, tone: Paint, n: number) =>
     sheet(
@@ -79,7 +83,7 @@ function leg(
       },
       tone,
     )
-  return shoe ? [part(shoe, h, paint, 5), part(0, shoe, silver, 1)] : [part(0, h, paint, 5)]
+  return shoe ? [part(shoe, h, paint, flare ? 24 : 5), part(0, shoe, silver, 1)] : [part(0, h, paint, 5)]
 }
 // Cushion with round edges.
 function cushion(
@@ -142,18 +146,31 @@ const tier = (r: number, y: number, Y: number, strands: number, sweep = Math.PI 
     }
   return frames
 }
-const beads = (frames: T.Matrix4[], size = 1, lit = false) =>
-  named(
-    lit ? 'lit crystal' : 'glazed crystal',
-    sown(
-      new T.OctahedronGeometry(0.0082 * size, 0).scale(1, 1.6, 1),
-      frames,
-      (_x, _y, _z, k) =>
-        (lit ? [0x8f8675, 0x645d50, 0x3f3a32, 0x7a7263] : [0xfaf5ea, 0xe9e4d8, 0xcfcabf, 0xf4ecdc])[
-          (k * 7 + (k >> 3)) % 4
-        ],
-    ),
+const drop = (() => {
+  // Six sides and two shoulders: round at a step's distance, and still light.
+  const g = new T.LatheGeometry(
+    [
+      [0, -1],
+      [0.82, -0.42],
+      [0.9, 0.3],
+      [0, 1],
+    ].map(([x, y]) => new T.Vector2(x, y)),
+    6,
   )
+  g.deleteAttribute('uv')
+  return g
+})()
+const beads = (frames: T.Matrix4[], size = 1, lit = false) => {
+  const tones = lit ? [0xa39a86, 0x857c6b, 0x686052, 0x958c78] : [0xfaf5ea, 0xe9e4d8, 0xcfcabf, 0xf4ecdc]
+  const h = 0.0135 * size
+  return named(
+    lit ? 'lit crystal' : 'glazed crystal',
+    sown(drop.clone().scale(0.0092 * size, h, 0.0092 * size), frames, (_x, y, _z, k) => {
+      const up = (y - frames[k].elements[13]) / h
+      return shade(tones[(k * 7 + (k >> 3)) % 4], lit ? 0.62 + 0.55 * ease(-0.9, 0.7, up) : 1)
+    }),
+  )
+}
 const hoop = (r: number, y: number, h = 0.012, sweep = Math.PI * 2) =>
   sheet(
     Math.ceil(40 * Math.max(0.5, r / 0.4) * (sweep / 6.3) + 8),
@@ -188,13 +205,18 @@ const veil = (r: number, y: number, Y: number, sweep = Math.PI * 2) => {
         q = r + (Math.round(u * n) % 2 ? 0.006 : -0.006)
       return [q * Math.sin(g), y + (Y - y) * v, q * Math.cos(g)]
     },
-    (x, h, z) => (Math.hypot(x, z) > r ? 0xcfc9bb : mix(0x5c5850, 0x8a857a, ease(y, Y, h))),
+    (x, h, z) => (Math.hypot(x, z) > r ? 0xcfc9bb : mix(0x7a7365, 0x9a9281, ease(y, Y, h))),
   )
 }
 function chandelier() {
   put('chandelier beads', () =>
     beads(
-      tiers.flatMap(([r, y, Y, n]) => tier(r, y, Y, Math.round(n * 1.45))),
+      tiers.flatMap(([r, y, Y, n]) => [
+        ...tier(r, y, Y, Math.round(n * 1.45)),
+        // A close row round the top and the foot of every tier.
+        ...tier(r + 0.008, Y - 0.012, Y + 0.012, Math.round(n * 2.6), Math.PI * 2, 0.024),
+        ...tier(r + 0.004, y - 0.03, y, Math.round(n * 2.2), Math.PI * 2, 0.03),
+      ]),
       1,
       true,
     ),
@@ -205,7 +227,7 @@ function chandelier() {
     named(
       'cast silver',
       fuse(
-        ...tiers.flatMap(([r, y, Y]) => [hoop(r + 0.004, Y), hoop(r + 0.003, y - 0.004, 0.006)]),
+        ...tiers.map(([r, , Y]) => hoop(r + 0.002, Y, 0.007)),
         painted(new T.CylinderGeometry(0.02, 0.02, 2.6, 8).translate(0, 5.9, 0), 0x8c7a58),
         ...[0, 1, 2].map((i) =>
           painted(
@@ -227,15 +249,14 @@ function chandelier() {
     ),
   )
   put('chandelier ball', () =>
-    named('lit ball', painted(new T.SphereGeometry(0.045, 20, 14).translate(0, 2.53, 0), 0xb9b09c)),
+    named('glazed ball', painted(new T.SphereGeometry(0.045, 28, 20).translate(0, 2.53, 0), 0x7d7768)),
   )
 }
 function sconces() {
   const parts: [number, number, number, number][] = [
     [0.075, 2.7, 2.82, 10],
-    [0.17, 2.24, 2.68, 22],
-    [0.13, 2.16, 2.4, 17],
-    [0.09, 2.06, 2.3, 12],
+    [0.19, 2.3, 2.7, 26],
+    [0.13, 2.14, 2.42, 18],
   ]
   for (const s of both)
     for (const t of [18.3, 57.4, 122])
@@ -265,7 +286,7 @@ function sconces() {
               'cast silver',
               fuse(
                 ...parts.map(([r, , Y]) => hoop(r + 0.004, Y, 0.012, Math.PI * 1.05)),
-                painted(new T.CylinderGeometry(0.018, 0.018, 0.16, 10).translate(0, 1.99, 0.07), silver),
+                painted(new T.CylinderGeometry(0.02, 0.02, 0.26, 12).translate(0, 2.05, 0.07), silver),
                 painted(new T.ConeGeometry(0.02, 0.1, 10).translate(0, 2.88, 0.03), silver),
               ),
             ),
@@ -830,7 +851,7 @@ function reededCabinet() {
       0.4 + 0.025 * Math.abs(Math.sin(u * 6 * Math.PI)) - 0.12 * Math.abs(u * 2 - 1) ** 4,
     ]
     return mirrored(
-      sheet(96, 2, (u, v) => [face(u)[0], 0.16 + 1.14 * v, face(u)[2]], gloss),
+      sheet(96, 2, (u, v) => [face(u)[0], 0.16 + 1.14 * v, face(u)[2]], flute),
       sheet(30, 1, (u, v) => [face(u)[0], 1.3, v ? 0 : face(u)[2]], gloss),
       ...both.map((s) => slab(s * (w / 2 - 0.01), 0.16, 0.14, 0.02, 1.14, 0.28, gloss)),
       ...both.flatMap((s) => leg(s * (w / 2 - 0.06), 0.25, 0.16, 0.05, 0.035, gloss)),
@@ -904,14 +925,14 @@ function lacquerCabinet() {
           2,
           (u, v) => {
             const t = s > 0 ? u : 1 - u
-            const x = p.half + 0.02 + t * 3 * bay
+            const x = p.half - 0.01 + t * (3 * bay + 0.03)
             return [
               s * x,
               foot + (top - foot) * v,
               d + 0.02 - 0.045 * Math.abs(Math.sin(t * 3 * Math.PI)) - 0.05 * ease(0.75, 1, t),
             ]
           },
-          gloss,
+          flute,
         ),
         plank(s * (w / 2 - 0.005), foot, d / 2 - 0.03, 0.02, top - foot, d - 0.05, gloss),
         // Scrolled feet with silver bands.
@@ -1034,9 +1055,9 @@ function piano() {
   put('piano', () => {
     const veneer = (x: number, y: number, z: number) =>
       mix(
-        0x211913,
-        0x57483a,
-        clamp(0.4 + 0.5 * cloud((x + z) * 30, y * 3) + 0.12 * Math.sin((x - z) * 70)),
+        0x2b2119,
+        0x65533f,
+        clamp(0.45 + 0.45 * cloud((x + z) * 22, y * 16) + 0.25 * cloud((x - z) * 60, y * 50)),
       )
     // Where the back of the case lies, west to east.
     const line = outline.slice(1).map(([x, z]) => [x, z])
@@ -1053,7 +1074,7 @@ function piano() {
       path.add(new T.LineCurve(new T.Vector2(x, z), new T.Vector2(X, Z)))
     })
     const around = path.getSpacedPoints(420)
-    const rim = (y: number, Y: number, out: number) =>
+    const rim = (y: number, Y: number, out: number, paint: Paint = veneer) =>
       sheet(
         420,
         1,
@@ -1061,11 +1082,13 @@ function piano() {
           const p = around[Math.round(u * 420)]
           return [p.x * (1 + out), y + (Y - y) * v, p.y * (1 + out)]
         },
-        veneer,
+        paint,
       )
     const parts: T.BufferGeometry[] = [
-      rim(0.62, 0.91, 0),
-      rim(0.915, 0.9485, 0.008),
+      rim(0.632, 0.91, 0),
+      // Dark lines along both edges of the case.
+      rim(0.62, 0.634, 0.004, 0x0f0d0c),
+      rim(0.915, 0.9485, 0.008, 0x15110f),
       // The lid, its grain running back from the keys.
       sheet(
         130,
@@ -1082,12 +1105,21 @@ function piano() {
       slab(0, 0.66, 0.17, w - 0.19, 0.035, 0.16, 0xe6dfcc),
       painted(
         new T.BoxGeometry(w - 0.18, 0.2, 0.02, 84, 14, 1).rotateX(-0.12).translate(0, 0.81, 0.045),
-        burr,
+        veneer,
+      ),
+      // The maker's round badge.
+      painted(
+        new T.CylinderGeometry(0.02, 0.02, 0.004, 24)
+          .rotateX(Math.PI / 2 - 0.12)
+          .translate(0.53, 0.83, 0.058),
+        ivory,
       ),
       plank(0, 0.655, 0.27, w - 0.18, 0.03, 0.03, veneer),
       painted(
         new T.BoxGeometry(0.78, 0.32, 0.016, 70, 8, 1).rotateX(-0.28).translate(0, 1.1, -0.18),
-        veneer,
+        // Macassar ebony, its stripes upright.
+        (x, y) =>
+          mix(0x17100c, 0x5a4230, ease(-0.5, 0.7, Math.sin(x * 110 + 2.2 * cloud(x * 9, y * 2)))),
       ),
     ]
     for (let i = 0; i < 52; i++) {
@@ -1101,7 +1133,7 @@ function piano() {
       [w / 2 - 0.09, 0.05],
       [-0.4, -long + 0.22],
     ])
-      parts.push(...leg(x, z, 0.62, 0.13, 0.045, veneer, [0, 0], 0.09))
+      parts.push(...leg(x, z, 0.64, 0.085, 0.036, veneer, [0, 0], 0.09, 0.13))
     return polished(...parts)
   })
   put('piano lyre', () => {
@@ -1120,7 +1152,7 @@ function piano() {
     return named(
       'cast silver',
       fuse(
-        painted(arcOf(0.56, 0.47), silver),
+        painted(arcOf(0.56, 0.47), 0x2b2723),
         ...both.map((s) =>
           painted(
             new T.CylinderGeometry(0.01, 0.01, 0.5, 8)
@@ -1135,6 +1167,7 @@ function piano() {
     )
   })
   group(-0.42, 0.95, -0.5, 0, () => pleatedLamp(0.25, 0.5))
+  group(0.6, 0.95, -0.16, 0, () => pleatedLamp(0.095, 0.24))
   put('music books', () =>
     cloth(
       slab(-0.42, 0.947, -0.78, 0.3, 0.03, 0.24, 0x6e5a44),

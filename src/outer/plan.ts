@@ -4,6 +4,7 @@
 import { moves } from '../south/sevresSites.ts'
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
+import { salonWay } from '../south/hotelSites.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { ussrHit } from './ussrPlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -186,6 +187,7 @@ export const passages = [
     [9.5, -6.9],
   ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
   hallWay,
+  salonWay,
   // Through the northwest arch of the water-lily garden. It lies askew to the
   // grid of the search.
   [
@@ -198,11 +200,7 @@ export const passages = [
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   // The tower is part of the quay it stands on.
   if (ref === '136') return quayHit(x, z, pad)
-  const {
-    x: X,
-    z: Z,
-    bearing,
-  } = outer[outerPlots[ref]]
+  const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
@@ -360,8 +358,9 @@ export function orsayHit(x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   if (v > 13)
     return (
-      stalls.out.some((out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad) ||
-      Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad
+      stalls.out.some(
+        (out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad,
+      ) || Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad
     )
   const side = Math.abs(u)
   if (side < 3.6) return v > -0.05 - pad && v < 1.3 + pad

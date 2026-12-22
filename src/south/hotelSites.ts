@@ -81,6 +81,16 @@ const { front, back, half, porch, group, garden } = salon
 // garden and wine tower. A45494 shows the house behind the arches of the basin,
 // A47981S its statue before the urns and the tower: together they fix it to them.
 export const moved = { x: -0.87, z: 1.79 }
+// The way in from the avenue as points, for whoever is sent there by a click.
+export const salonWay = [
+  [12, 3.8],
+  [8.8, 3.8],
+  [5.5, 3.78],
+  [4.2, 4.9],
+  [2.25, 4.7],
+  [2.25, 3.2],
+  [1.5, 2.2],
+].map(([x, z]) => ({ x: salon.x + moved.x + grand.x + x, z: grand.z + moved.z + z }))
 // Everything a visitor cannot walk through, room by room.
 function rooms(): Solid[] {
   const list: Solid[] = []
@@ -92,8 +102,9 @@ function rooms(): Solid[] {
     foot = back - grand.z
   // The body of the house round the rooms.
   block(a + 0.3, wide, top, p.north)
-  block(p.x, wide, p.north, p.door.near)
-  block(p.x, wide, p.door.far, foot)
+  // The jambs stand back a little, or a visitor would have to thread the door.
+  block(p.x, wide, p.north, p.door.near - 0.14)
+  block(p.x, wide, p.door.far + 0.14, foot)
   block(g.end, wide, p.south, foot)
   block(g.side, wide, g.low, foot)
   block(-g.side, g.side, g.back, foot)
@@ -124,8 +135,11 @@ function rooms(): Solid[] {
   // Brandt's closed doors, the open leaf of the avenue door and the boudoir,
   // which visitors looked into from its doorway.
   block(-x, x, g.door.z - 0.06, g.door.z + 0.06)
-  block(p.x - 0.95, p.x + 0.1, p.door.near - 0.03, p.door.near + 0.03)
+  block(p.x - 0.95, p.x + 0.1, p.door.near - 0.2, p.door.near - 0.14)
   block(p.boudoir.from, p.boudoir.to, p.south, p.south + 0.3)
+  // The two cases of pots in the gallery.
+  block(-g.end, -g.end + 0.3, 3.6, 5.1)
+  block(-5.2, -3.7, g.low - 0.3, g.low)
   for (const [px, pz, w, d, turn] of furnished) {
     const c = (turn * Math.PI) / 180
     list.push({

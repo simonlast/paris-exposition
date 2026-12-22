@@ -12,6 +12,7 @@ import { solid } from '../signs/solid.ts'
 import { letter } from '../signs/sticks.ts'
 import { clamp, ease, fuse, painted, sheet, slab, sown, turned, type V3 } from '../southKit.ts'
 import { grand } from './hotelSites.ts'
+import { clear } from './laliqueHall.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { salonFurniture } from './salonFurniture.ts'
 
@@ -271,7 +272,7 @@ const net = (wide: number) =>
     'lit net',
     sheet(
       110,
-      10,
+      90,
       (u, v) => [
         (u * 2 - 1) * (wide - 0.06),
         0.01 + (frame + 0.18) * v,
@@ -283,7 +284,10 @@ const net = (wide: number) =>
           0.86 +
             0.07 * Math.sin(x * 74 + 1.4 * Math.sin(x * 23)) +
             0.07 * cloud(x * 9, y * 0.4) +
-            0.03 * (y / 5),
+            0.03 * (y / 5) -
+            // The bar of the window and the green of the garden show through.
+            0.2 * Math.exp(-(((y - 2.36) / 0.035) ** 2)) -
+            0.3 * (1 - ease(0.7, 1.7, y + 0.16 * cloud(x * 4, 3))),
         ),
     ),
   )
@@ -656,6 +660,112 @@ const widths: Record<string, number> = {
   S: 0.42,
   T: 0.5,
 }
+// ------------------------------------------------------- cases in the gallery
+// ruhlmann-1925-51 shows tall cases on dark plinths at the west end, with bowls
+// and vases on glass shelves. The pots are too small in it to be named: these
+// are plain stoneware shapes of the time.
+const showcase = { w: 1.7, d: 0.42, foot: 0.24, head: 1.98 }
+function caseFrame() {
+  const { w, d, foot, head } = showcase
+  const dark = 0x1c1a18
+  const parts = [
+    slab(0, 0, 0, w + 0.05, 0.1, d + 0.05, dark),
+    slab(0, 0.1, 0, w, foot - 0.1, d, 0x282421),
+    slab(0, head, 0, w, 0.025, d, 0x8d8a82),
+  ]
+  for (const x of both)
+    for (const z of both)
+      parts.push(
+        slab(x * (w / 2 - 0.009), foot, z * (d / 2 - 0.009), 0.018, head - foot, 0.018, 0x8d8a82),
+      )
+  return named('glazed case', fuse(...parts))
+}
+function casePots() {
+  const parts: T.BufferGeometry[] = []
+  const pot = (x: number, y: number, r: number, h: number, kind: number, tone: number) => {
+    const line: [number, number][] =
+      kind === 0 // open bowl on a small foot
+        ? [
+            [0.36, 0],
+            [0.36, 0.1],
+            [0.62, 0.25],
+            [0.88, 0.6],
+            [1, 1],
+            [0.95, 1],
+            [0.8, 0.6],
+            [0, 0.2],
+          ]
+        : kind === 1 // full round vase
+          ? [
+              [0.45, 0],
+              [0.8, 0.18],
+              [1, 0.48],
+              [0.86, 0.78],
+              [0.5, 0.92],
+              [0.54, 1],
+              [0.46, 1],
+              [0.4, 0.9],
+            ]
+          : [
+              [0.6, 0],
+              [0.72, 0.3],
+              [0.95, 0.72],
+              [0.9, 0.9],
+              [0.7, 1],
+              [0.62, 0.97],
+            ]
+    const fine = new T.CatmullRomCurve3(line.map(([q, u]) => new T.Vector3(q * r, u * h, 0)))
+    parts.push(
+      turned(
+        fine.getPoints(28).map((p) => [Math.max(0, p.x), p.y] as [number, number]),
+        36,
+        (px, py, pz) => shade(tone, 0.86 + 0.16 * cloud((px + pz) * 40, py * 26)),
+      ).translate(x, y, 0.01),
+    )
+  }
+  const clay = [0x6f5f4c, 0x8f8a7a, 0x4b5550, 0x77503c, 0xa59b86, 0x39404a]
+  for (const [i, y] of [0.25, 0.71, 1.15, 1.56].entries())
+    for (let k = 0; k < 4; k++) {
+      const n = i * 4 + k,
+        kind = (n * 5 + i) % 3
+      pot(
+        -0.6 + k * 0.4 + 0.05 * Math.sin(n * 2.7),
+        y,
+        kind === 0 ? 0.105 : 0.075,
+        kind === 0 ? 0.085 : 0.17 + 0.04 * Math.sin(n),
+        kind,
+        clay[(n * 7 + i) % 6],
+      )
+    }
+  return named('glazed pots', fuse(...parts))
+}
+function cases() {
+  const { gallery } = grand
+  const { w, d, foot, head } = showcase
+  for (const [x, z, turn] of [
+    [-gallery.end + 0.26, 4.35, 90],
+    [-4.45, gallery.low - 0.25, 180],
+  ])
+    group(x, step, z, turn, () => {
+      put('case', caseFrame)
+      put('case pots', casePots)
+      put('case glass', () =>
+        clear([
+          [0, foot, d / 2 - 0.004, w - 0.03, head - foot],
+          [-w / 2 + 0.004, foot, 0, d - 0.03, head - foot, -Math.PI / 2],
+          [w / 2 - 0.004, foot, 0, d - 0.03, head - foot, Math.PI / 2],
+        ]),
+      )
+      put('case shelves', () =>
+        named(
+          'glazed shelves',
+          fuse(
+            ...[0.7, 1.14, 1.55].map((y) => slab(0, y - 0.003, 0, w - 0.03, 0.008, d - 0.04, 0xa9b3ae)),
+          ),
+        ),
+      )
+    })
+}
 function names() {
   const cap = 0.082,
     pitch = 0.112,
@@ -944,12 +1054,8 @@ function doorFrame() {
   bar(-450, -72, 450, -50, 0.07)
   for (let x = -440; x < 445; x += 12) parts.push(bead(x, -50, 7, 18))
   bar(-420, -96, 420, -76, 0.05, 0x3a342b)
-  // Handle, a little ribbed shell.
-  parts.push(
-    fan(0, 0, 26, 34)
-      .rotateZ(-1.35)
-      .translate(48 * px, -742 * px, 0.03),
-  )
+  // The pale lever handle.
+  for (const e of both) parts.push(slab(0.075, -742 * px, e * 0.035, 0.1, 0.018, 0.016, 0xb9ae95))
   // Crest: the scalloped ribbon and the scrolls under it.
   const outline: [number, number][] = [
     [-385, -128],
@@ -1174,14 +1280,14 @@ function firebox() {
     const row = Math.floor(y / 0.032),
       n = Math.sin(row * 12.99 + Math.floor((x + z) * 7 + (row % 2) * 0.5) * 78.2) * 43758.5
     const joint = ((y / 0.032) % 1) + 0
-    return shade(joint < 0.14 ? 0x7f756a : 0x9b7762, 0.82 + 0.25 * (n - Math.floor(n)))
+    return shade(joint < 0.14 ? 0x5f574e : 0xa87f68, 0.72 + 0.4 * (n - Math.floor(n)))
   }
   const c = -0.045
   for (const s of both)
     parts.push(
       sheet(
-        8,
-        100,
+        12,
+        250,
         (u, v) => {
           const q = s > 0 ? u : 1 - u
           return [c + s * (0.695 - 0.13 * (1 - q)), 0.8 * v, 0.16 - 0.44 * (1 - q)]
@@ -1192,14 +1298,14 @@ function firebox() {
   // Soldier bricks across the head, sloping back.
   parts.push(
     sheet(
-      96,
+      240,
       2,
       (u, v) => [c + (u - 0.5) * 1.39, 0.69 + 0.14 * v, 0.02 + 0.13 * v],
       (x) => {
         const k = Math.floor((x + 5) / 0.058),
           n = Math.sin(k * 91.3) * 43758.5
         return shade(
-          ((x + 5) / 0.058) % 1 < 0.14 ? 0x7f756a : 0xa07f6a,
+          ((x + 5) / 0.058) % 1 < 0.14 ? 0x5f574e : 0xa07f6a,
           0.85 + 0.2 * (n - Math.floor(n)),
         )
       },
@@ -1217,14 +1323,14 @@ function firebox() {
     ),
     // Bronze lamp over the picture.
     painted(
-      new T.CylinderGeometry(0.032, 0.032, 1.42, 16).rotateZ(Math.PI / 2).translate(-0.18, 3.3, 0.2),
+      new T.CylinderGeometry(0.032, 0.032, 1.42, 16).rotateZ(Math.PI / 2).translate(-0.18, 3.225, 0.17),
       0x3a3631,
     ),
     ...both.map((s) =>
       painted(
         new T.CylinderGeometry(0.008, 0.008, 0.2, 8)
           .rotateX(Math.PI / 2)
-          .translate(-0.18 + s * 0.4, 3.32, 0.1),
+          .translate(-0.18 + s * 0.4, 3.22, 0.09),
         0x3a3631,
       ),
     ),
@@ -1263,6 +1369,7 @@ export function grandSalon() {
     group(side - 0.001, 4.03, 5.2, 90, () => put('names', names))
   })
   doors()
+  cases()
   hearth()
   salonFurniture()
 }
