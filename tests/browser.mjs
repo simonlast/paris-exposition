@@ -70,6 +70,7 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     if (sceneFile(r.url(), url)?.marked === false) errors.push('No content mark: ' + r.url())
     if (r.status() >= 400 && r.url().startsWith(url)) errors.push(r.status() + ' ' + r.url())
   })
+  const asked = []
   const name = mobile ? 'touch' : 'desktop'
   console.log(name, part, 'starting')
   const click = (selector) => (mobile ? page.tap(selector) : page.click(selector))
@@ -101,6 +102,7 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     assert.equal(await address(page), link)
     return link
   }
+  await writeNotes()
   await page.goto(url)
   await ready()
   // The poster stays until a click, and only a plain visit shows it.
@@ -114,10 +116,102 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     'starts on foot outside the gate',
   )
   await shot('initial')
-  if (part !== 'archive') await move()
-  if (part !== 'tour') await browse()
+  if (!['archive', 'notes'].includes(part)) await move()
+  if (part !== 'tour') {
+    if (part !== 'notes') await browse()
+    await readNotes()
+  }
   await page.close()
   console.log(name, part, 'passed')
+
+  // Two notes that exist only here, one about a photograph without a comparison.
+  async function writeNotes() {
+    const long = 'The garden is as full as in the photograph. '.repeat(60)
+    const written = {
+      A45530: {
+        sections: [
+          { title: 'What it shows', text: 'One.\n\nTwo, see [the page](https://example.org/a).' },
+          { title: 'What we changed', text: long + '\n\nThe lamp follows [[A47154]], not [[A47231S]].' },
+        ],
+        scores: [{ name: 'Match', now: 6.5, expected: 7.5, why: 'New trees.' }],
+        history: [{ release: '28', text: 'First try.' }],
+      },
+      A47154: { sections: [], mentionedBy: [{ id: 'A45530', text: 'The lamp follows [[A47154]].' }] },
+    }
+    await page.route(/\/data\/sources\.json/, async (r) => {
+      const response = await r.fetch()
+      const all = await response.json()
+      for (const s of all) s.notes = written[s.id] && '0123456789'
+      await r.fulfill({ response, json: all })
+    })
+    await page.route(/\/data\/notes\//, (r) => {
+      asked.push(r.request().url())
+      return r.fulfill({ json: written[/([^/]+)\.json/.exec(r.request().url())[1]] })
+    })
+  }
+  async function readNotes() {
+    const at = (id) => page.waitForSelector('#pair[data-photo="' + id + '"]')
+    const top = () => page.locator('#notes').evaluate((n) => n.scrollTop)
+    await page.evaluate(() => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=A45530'))
+    await at('A45530')
+    // Closed at first, and nothing is fetched before someone asks.
+    await page.waitForSelector('#openNotes')
+    assert.ok(await page.isHidden('#notes'))
+    assert.deepEqual(asked, [])
+    await click('#openNotes')
+    await page.waitForSelector('#notes .mention')
+    const text = await page.innerText('#notes')
+    assert.match(
+      text,
+      /What it shows[^]*Two, see the page\.[^]*Match 6\.5, expected 7\.5[^]*Release 28\. First/,
+    )
+    const box = async (s) => (await page.locator(s).boundingBox()) ?? assert.fail(s)
+    const [panel, photo, scene, footer] = await Promise.all(
+      ['#notes', '#frame', '#view', '#pair footer'].map(box),
+    )
+    const apart = (a, b) =>
+      a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+    for (const other of [photo, scene, footer])
+      assert.ok(apart(panel, other), JSON.stringify([panel, other]))
+    assert.ok(photo.width > 150 && panel.height > 250)
+    await shot('notes')
+    // A mention opens the other photograph. Going back returns to the same line.
+    const link = '#notes .mention[data-photo="A47154"]'
+    await page.locator(link).scrollIntoViewIfNeeded()
+    const line = await top()
+    assert.ok(line > 0)
+    await click(link)
+    await at('A47154')
+    await page.waitForSelector('#notes .mention[data-photo="A45530"]')
+    assert.match(await page.innerText('#notes'), /The lamp follows this photograph\./)
+    assert.match(await address(page), /match=A47154&notes=1/)
+    await page.goBack()
+    await at('A45530')
+    await page.waitForSelector(link)
+    assert.ok(Math.abs((await top()) - line) < 2, 'same line')
+    await click(link)
+    await at('A47154')
+    await click('#backNotes')
+    await at('A45530')
+    await page.waitForSelector(link)
+    // One without a comparison opens over it, and both ways out lead back.
+    for (const leave of [() => click('#closePhoto'), () => page.goBack()]) {
+      await click('#notes .mention[data-photo="A47231S"]')
+      await page.waitForSelector('#lightbox[open] img')
+      await leave()
+      await page.waitForSelector('#lightbox', { state: 'hidden' })
+      await at('A45530')
+      assert.ok(await page.isVisible(link))
+    }
+    await click('#openNotes')
+    assert.ok(await page.isHidden('#notes'))
+    // A photograph without notes has no control.
+    await click('#otherPlate')
+    await click('#otherPlate')
+    await page.waitForSelector('#openNotes', { state: 'hidden' })
+    await click('#closePair')
+    await page.waitForSelector('#pair', { state: 'hidden' })
+  }
 
   // What floats over the scene must not hold up a scroll or a drag.
   async function overlays() {
@@ -451,13 +545,16 @@ try {
   const options = process.argv.slice(2).filter((x) => !['--live', '--quick'].includes(x))
   assert.ok(
     options.length <= 1 &&
-      (!options.length || ['--desktop', '--touch', '--tour', '--archive'].includes(options[0])),
+      (!options.length ||
+        ['--desktop', '--touch', '--tour', '--archive', '--notes'].includes(options[0])),
   )
   const [suite] = options
   const runs = []
-  if (suite !== '--touch')
-    runs.push([false, suite === '--tour' ? 'tour' : suite === '--archive' ? 'archive' : 'all'])
+  const part = ['--tour', '--archive', '--notes'].includes(suite) ? suite.slice(2) : 'all'
+  if (suite !== '--touch') runs.push([false, part])
   if (!suite || suite === '--touch') runs.push([true])
+  // Its pages differ on a phone, so this part runs on both.
+  if (part === 'notes') runs.push([true, part])
   if (quick) await Promise.all(runs.map((r) => exercise(...r)))
   else for (const r of runs) await exercise(...r)
   assert.deepEqual(errors, [])
