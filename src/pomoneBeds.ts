@@ -37,9 +37,11 @@ export function gardenFinish(scene: T.Scene, stucco: T.MeshStandardMaterial) {
   }
   // Dark shrubs stand to the top of the salon plinth behind the folding
   // chairs, with red and pink flowers before them.
-  group(pomoneReturn.x, 0, pomoneReturn.z, 135, () =>
-    shrubRow(pomoneReturn.length - 0.2, pomoneReturn.width, 0.34, { rise: 0.85, flowers: true }),
-  )
+  group(pomoneReturn.x, 0, pomoneReturn.z, 135, () => {
+    shrubRow(pomoneReturn.length - 0.2, pomoneReturn.width, 0.34, { rise: 0.85, flowers: true })
+    // The bed turns a corner at its far end.
+    group(-1.278, 0, 1.062, 90, () => shrubRow(1.18, 0.4, 0.34, { rise: 0.7, flowers: true }))
+  })
   group(pomoneHedge.x, 0, pomoneHedge.z, 135, () =>
     shrubRow(pomoneHedge.length - 0.2, pomoneHedge.width, pomoneHedge.rim - soilDepth, { rise: 0.75 }),
   )

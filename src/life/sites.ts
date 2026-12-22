@@ -24,6 +24,11 @@ export const seats: Seat[] = [
   [-150.1, -149.0, 240],
   [-149.6, -148.5, 256],
   [-149.1, -147.8, 248],
+  // By L'Esprit Nouveau, in the garden view of the Fondation Le Corbusier: one
+  // at the edge of the walk, two face to face past the shrubs at the far corner.
+  [-151.05, -203.5, 205],
+  [-156.9, -212.5, 160],
+  [-156.5, -213.9, 336],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
   [12.2, 151.3, 196],

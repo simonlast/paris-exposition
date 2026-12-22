@@ -126,14 +126,116 @@ export const runs = {
     [-223.6, -95],
     [-220.5, -92.2],
   ],
+  // The banks west of the Pont des Invalides, plans IX to XI. The long straight
+  // lengths between these are in `reaches`.
+  'Fence Albert east end': [
+    [-275.5, -85.6],
+    [-280, -90.6],
+  ],
+  'Fence Albert first street': [
+    [-450, -71.5],
+    [-452.2, -68.2],
+    [-457.9, -67.7],
+    [-460.7, -70.4],
+  ],
+  'Fence Albert second street': [
+    [-524.4, -63.1],
+    [-526.7, -60.7],
+    [-530.7, -60.3],
+    [-532.7, -62],
+  ],
+  'Fence Albert west end': [
+    [-660.2, -54],
+    [-659.7, -46.9],
+    [-666, -45.4],
+    [-681, -45.7],
+    [-692.8, -34.8],
+    [-691.6, -15.1],
+  ],
+  'Fence Albert gate east': [
+    [-580.3, -58.9],
+    [-582.4, -58.2],
+  ],
+  'Fence Albert gate west': [
+    [-605.9, -56.5],
+    [-608.8, -57.1],
+  ],
+  'Fence Alma': [
+    [-863, 157],
+    [-861, 179],
+    [-855, 194],
+    [-848, 196],
+  ],
+  'Fence Invalides quay': [
+    [-315, 143],
+    [-311, 141],
+    [-302, 142],
+    [-245, 137.5],
+    [-243, 133],
+    [-243.4, 126.5],
+  ],
 } as const satisfies Record<string, readonly Point[]>
 export type FenceRun = keyof typeof runs
 export const fenceRuns = Object.keys(runs) as FenceRun[]
 
+// Straight lengths of the far banks. One stretch of boards is drawn over and over.
+export const reaches: readonly (readonly [Point, Point])[] = [
+  [
+    [-280, -90.6],
+    [-351.7, -82.3],
+  ],
+  [
+    [-351.7, -82.3],
+    [-450, -71.5],
+  ],
+  [
+    [-460.7, -70.4],
+    [-524.4, -63.1],
+  ],
+  [
+    [-532.7, -62],
+    [-580.3, -58.9],
+  ],
+  [
+    [-608.8, -57.1],
+    [-660.2, -54],
+  ],
+  [
+    [-848, 196],
+    [-705, 181],
+  ],
+  [
+    [-705, 181],
+    [-549, 165],
+  ],
+  [
+    [-549, 165],
+    [-385, 149],
+  ],
+  [
+    [-385, 149],
+    [-315, 143],
+  ],
+]
+export const stretch = 24
+// Where each copy starts, which way it runs and how far it is drawn out.
+export const copies = reaches.flatMap(([[x, z], [X, Z]]) => {
+  const l = Math.hypot(X - x, Z - z),
+    n = Math.round(l / stretch)
+  return Array.from({ length: n }, (_, i) => ({
+    x: x + ((X - x) * i) / n,
+    z: z + ((Z - z) * i) / n,
+    bearing: (Math.atan2(Z - z, X - x) * 180) / Math.PI,
+    scale: l / n / stretch,
+  }))
+})
+
 export function fenceHit(x: number, z: number, pad: number) {
-  if (Math.abs(x) < 60 || (z < 220 && z > 74) || (z < 38 && z > -91)) return false
-  for (const k of fenceRuns) {
-    const line: readonly Point[] = runs[k]
+  if (Math.abs(x) < 60 || (x > -240 && ((z < 220 && z > 74) || (z < 38 && z > -91)))) return false
+  if (x < -240 && z > -10 && z < 120) return false
+  const lines: readonly (readonly Point[])[] =
+    x < -240 ? [...Object.values(runs), ...reaches] : Object.values(runs)
+  for (const line of lines) {
     for (let i = 1; i < line.length; i++) {
       const [a, b] = line[i - 1],
         dx = line[i][0] - a,

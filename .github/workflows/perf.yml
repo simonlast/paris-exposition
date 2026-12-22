@@ -31,7 +31,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: perf-${{ github.ref }}-${{ inputs.measure }}
+  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}
   cancel-in-progress: true
 jobs:
   gpu:

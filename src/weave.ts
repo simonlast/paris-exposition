@@ -443,12 +443,18 @@ export class Weave {
     }
     const r = radius * this.grown
     const heart = this.vertex(at, face, c, access * 0.8, swing, Kind.petal, [0, -1])
+    // Drawn from the flower itself, or a shrub would take other leaves at the
+    // next level of detail.
+    const chance = (i: number) => {
+      const x = Math.sin(12.9898 * (i + 1) + 78.233 * turn) * 43758.5453
+      return x - Math.floor(x)
+    }
     // A large flower a few steps away still shows the notches between its petals.
     if (this.coarse === 1 && petals < 9 && radius > 0.016) {
       for (let i = 0; i < 3 * petals; i++) {
         const side = [-0.29, 0.29, 0.5][i % 3]
         const out = way(turn + (2 * Math.PI * (Math.floor(i / 3) + side)) / petals)
-        const reach = side === 0.5 ? 0.68 * r : r * (0.95 + 0.1 * this.rnd())
+        const reach = side === 0.5 ? 0.68 * r : r * (0.95 + 0.1 * chance(i))
         this.vertex(
           at
             .clone()
@@ -472,7 +478,7 @@ export class Weave {
       const a = turn + (this.coarse > 1 ? (i * 2 * Math.PI) / n : (2 * Math.PI * (Math.floor(i / 2) + (i % 2 ? 0.31 : -0.31))) / petals)
       const out = way(a)
       // Many narrow petals leave notches between their tips.
-      const reach = ragged ? r * (0.76 + 0.3 * this.rnd()) : petals > 8 && this.coarse <= 1 && i % 2 ? 0.8 * r : r
+      const reach = ragged ? r * (0.76 + 0.3 * chance(i)) : petals > 8 && this.coarse <= 1 && i % 2 ? 0.8 * r : r
       this.vertex(
         at
           .clone()
