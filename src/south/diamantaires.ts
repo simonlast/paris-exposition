@@ -381,29 +381,36 @@ function column() {
   const pitch = 0.262,
     a = 0.084,
     b = pitch / 2 - 0.001
-  const oval = (side: number, k: number) =>
-    sheet(
+  // Each was pressed and set by hand, so none quite repeats its neighbour.
+  const oval = (side: number, k: number) => {
+    const n = 7 * k + 3 * side,
+      lean = 0.05 * Math.sin(n * 1.9),
+      fat = 1 + 0.05 * Math.sin(n * 2.7)
+    return sheet(
       36,
       section.length - 1,
       (u, v): V3 => {
         const [q, h] = section[Math.round(v * (section.length - 1))]
         const t = -u * 2 * Math.PI,
           c = Math.cos(t),
-          s = Math.sin(t)
+          s = Math.sin(t),
+          cut = 1 + (v > 0 && v < 1 ? 0.03 * Math.sin(3 * t + n) + 0.015 * Math.sin(9 * t + 2 * n) : 0)
         const e = q / (Math.abs(c) ** 2.5 + Math.abs(s) ** 2.5) ** 0.4
-        const turn = side + (a * e * c) / shaft
+        const turn = side + (a * fat * cut * e * c + lean * b * e * s) / shaft
         return [
           (shaft + h) * Math.sin(turn),
-          0.291 + pitch * (k + 0.5) + b * e * s,
+          0.291 + pitch * (k + 0.5) + b * cut * e * s,
           (shaft + h) * Math.cos(turn),
         ]
       },
       (x, y, z) =>
         shade(
           Math.hypot(x, z) < shaft + 0.013 ? 0x9d988b : 0xeeeae0,
-          0.93 + 0.1 * cloud(x * 20 + z * 9, y * 14),
+          (0.84 + 0.2 * cloud(x * 20 + z * 9, y * 14)) *
+            (cloud(x * 61 + z * 47, y * 58) > 0.78 ? 0.78 : 1),
         ),
     )
+  }
   for (const i of both) for (let k = 0; k < 10; k++) parts.push(oval(i * 0.99, k))
   return fuse(...parts)
 }
@@ -497,7 +504,8 @@ function domeGlass(side: number, shaded: boolean) {
       for (const g of parts.slice(-5)) {
         // Matt and a shade under white, each pane still a little its own.
         const tint = g.attributes.color.array
-        for (let i = 0; i < tint.length; i += 4) for (let c = 0; c < 3; c++) tint[i + c] = 118 + 0.6 * tint[i + c]
+        for (let i = 0; i < tint.length; i += 4)
+          for (let c = 0; c < 3; c++) tint[i + c] = 118 + 0.6 * tint[i + c]
         const n = g.attributes.normal
         const v = new T.Vector3()
         for (let i = 0; i < n.count; i++) {
@@ -532,7 +540,10 @@ function domeRibs(shaded: boolean) {
       const n = g.attributes.normal,
         v = new T.Vector3()
       for (let i = 0; i < n.count; i++) {
-        v.fromBufferAttribute(n, i).normalize().lerp(new T.Vector3(0, 1, 0), 0.6).normalize()
+        v.fromBufferAttribute(n, i)
+          .normalize()
+          .lerp(new T.Vector3(0, 1, 0), 0.6)
+          .normalize()
         n.setXYZ(i, v.x, v.y, v.z)
       }
     }
@@ -673,7 +684,11 @@ function awning() {
       (u, v): V3 => {
         const x = (u - 0.5) * 2 * half,
           slack = 0.035 * Math.sin(Math.PI * v) * (1 + 0.35 * Math.cos(u * 19))
-        return [x, blindTop + (blindFoot - blindTop) * v - slack - side * 0.004, from + (blindOut - 0.1) * v]
+        return [
+          x,
+          blindTop + (blindFoot - blindTop) * v - slack - side * 0.004,
+          from + (blindOut - 0.1) * v,
+        ]
       },
       (x, y) => {
         const seam = Math.abs((((x + 5) / 0.38) % 1) - 0.5) > 0.47 ? 0.86 : 1
@@ -690,7 +705,12 @@ function awning() {
   )
   for (const i of both)
     parts.push(
-      bar([i * (half + 0.02), 1.98, wall + 0.08], [i * (half + 0.02), blindFoot - 0.02, wall + blindOut], 0.022, 0x2f2d2b),
+      bar(
+        [i * (half + 0.02), 1.98, wall + 0.08],
+        [i * (half + 0.02), blindFoot - 0.02, wall + blindOut],
+        0.022,
+        0x2f2d2b,
+      ),
     )
   return fuse(...parts)
 }
