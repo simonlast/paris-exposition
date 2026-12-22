@@ -1073,6 +1073,18 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 5. Trees show through slits in the gallery roof
 6. The paving has wood-like streaks and swirling tyre marks, and the kerb is too thick
 
+**south esplanade d9930200, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 1.5 · beauty 2
+
+1. The figures on the arches are glossy, faceless dolls; on the small arch the photograph has a seated figure with legs out and a textured skirt, not a kneeling one
+2. The relief round the salon is soft and swollen, without cut edges, and the curtain stripes are thick and regular
+3. Three garden chairs stand in front of the plinth of Janniot's group, where the photograph has none
+4. The roof of the gallery at the right breaks into slats with leaves showing through
+5. The inside of the near arch is blank beige; the photograph shows the reddish stone
+6. The veins of the red stone are one squiggle repeated, too large and even
+7. The road is a large blank surface
+
 **Next:** The child in each arch is a big bald doll; the plate has small clothed children with bobbed hair and faces
 
 ## A46722S
