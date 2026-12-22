@@ -492,6 +492,36 @@ layout 1.5 · shape 2 · art 1 · materials 3 · light 2 · beauty 1.5
 
 **Next:** One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall
 
+## A47240S
+
+**Pavillon du Vitrail · La Pêche** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47240S.webp" width="300" alt="Photograph A47240S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 1 · shape 1.5 · art 1 · materials 3 · light 2 · beauty 1.5
+
+1. The iron bars are thin, ruler-straight grey-brown strips with pale edges laid over the picture; the photograph's are black and merge with the leads
+2. The glass is a smoothed, lit print: the sharp glints in the rippled waves are milky smudges, and the white panes under the boat have lost their grey-blue mottling
+3. A hard black frame and a strip of panes surround the window; in the photograph it fades into the dark above and ends almost directly on the plaster below
+4. The dark panes of the wall are one flat brown-black with ruled joints, and no light from the window falls across them
+5. The small panels below have blurred edges and barely stand off the wall, whose plaster is soft and cloudy
+6. The lettering sits on a hard-edged black plaque instead of straight on the wall
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 figures hauling the net | fail | fail | grey strips for bars |
+| 02 net and light | fail | fail | smooth washes, soft leads |
+| 03 fish and waves | fail | fail | glints blurred to smudges |
+| 04 border | fail | fail | hard frame, flat panes |
+| 05 small panels below | fail | fail | black frame, blurred mounts |
+
+**Next:** The iron bars are thin, ruler-straight grey-brown strips with pale edges laid over the picture; the photograph's are black and merge with the leads
+
 ## A-144_0047
 
 **Esplanade · From the air** · matters 4 of 5

@@ -19442,5 +19442,68 @@
    }
   ],
   "pictures": []
+ },
+ "A47240S": {
+  "owner": "River and city",
+  "matters": 3,
+  "next": "The iron bars are thin, ruler-straight grey-brown strips with pale edges laid over the picture; the photograph's are black and merge with the leads",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 1.5,
+     "art": 1,
+     "materials": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "finds": [
+     "The iron bars are thin, ruler-straight grey-brown strips with pale edges laid over the picture; the photograph's are black and merge with the leads",
+     "The glass is a smoothed, lit print: the sharp glints in the rippled waves are milky smudges, and the white panes under the boat have lost their grey-blue mottling",
+     "A hard black frame and a strip of panes surround the window; in the photograph it fades into the dark above and ends almost directly on the plaster below",
+     "The dark panes of the wall are one flat brown-black with ruled joints, and no light from the window falls across them",
+     "The small panels below have blurred edges and barely stand off the wall, whose plaster is soft and cloudy",
+     "The lettering sits on a hard-edged black plaque instead of straight on the wall"
+    ],
+    "holds": "The window is the real one, copied from the photograph: the men hauling the net, the lamp, fish, waves and border match pane by pane",
+    "close": [
+     {
+      "name": "01 figures hauling the net",
+      "real": false,
+      "true": false,
+      "worst": "grey strips for bars"
+     },
+     {
+      "name": "02 net and light",
+      "real": false,
+      "true": false,
+      "worst": "smooth washes, soft leads"
+     },
+     {
+      "name": "03 fish and waves",
+      "real": false,
+      "true": false,
+      "worst": "glints blurred to smudges"
+     },
+     {
+      "name": "04 border",
+      "real": false,
+      "true": false,
+      "worst": "hard frame, flat panes"
+     },
+     {
+      "name": "05 small panels below",
+      "real": false,
+      "true": false,
+      "worst": "black frame, blurred mounts"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
