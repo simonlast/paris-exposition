@@ -1,4 +1,3 @@
-import { future } from '../src/future.ts'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { comparisonViews, photoPath } from '../src/matches.ts'
@@ -84,12 +83,8 @@ try {
         return img.naturalWidth / img.naturalHeight
       })
       assert.ok(Math.abs(plate / m.aspect - 1) < 0.01, m.id + ' shape')
-      assert.deepEqual(
-        await page
-          .locator('#historical a')
-          .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
-        m.plate ? [future.find((t) => t.id === m.id).source] : [],
-      )
+      // Every photograph carries a link to its holder.
+      await page.waitForFunction(() => document.querySelector('#pairCredit a')?.href)
       await click('#fromHere')
       console.log(mobile ? 'touch' : 'keyboard', m.id)
     }

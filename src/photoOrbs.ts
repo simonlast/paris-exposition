@@ -83,11 +83,6 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
     if (e.pointerType !== 'touch') load()
   }
   button.onfocus = load
-  const title = document.createElement('strong')
-  title.textContent = name
-  const label = document.createElement('small')
-  label.textContent = '1925 · Compare photograph'
-  preview.append(title, label)
   button.append(preview)
   button.onclick = open
   return {
@@ -138,9 +133,11 @@ export function photoOrbs(open: (m: Match) => void) {
     height = innerHeight
     const eye = camera.position
     const reach = Math.min(150, 89 + 2 * eye.y)
-    const compact = width <= 760
-    const top = compact && height > 530 ? 143 : 103
-    const bottom = Math.min(height * 0.31, compact ? 215 : 164)
+    // Keep clear of the tabs, and of the small map in the lower right corner.
+    const compact = width <= 600
+    const top = 74,
+      right = width - (compact ? 98 : 140) - 23,
+      low = height - (compact ? 118 : 168) - 43
     for (const orb of orbs) orb.distance = orb.point.distanceTo(eye)
     orbs.sort((a, b) => a.distance - b.distance)
     visible.length = 0
@@ -160,7 +157,8 @@ export function photoOrbs(open: (m: Match) => void) {
         x < 23 ||
         x > width - 23 ||
         y < top ||
-        y > height - bottom ||
+        y > height - 23 ||
+        (x > right && y > low) ||
         visible.some((o) => Math.hypot(x - o.x, y - o.y) < 48)
       ) {
         if (!button.hidden) button.hidden = true
