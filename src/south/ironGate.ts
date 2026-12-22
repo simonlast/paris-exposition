@@ -11,8 +11,8 @@ import { blocks, decks, gates } from './ironGateSites.ts'
 const iron = 0x71544a,
   dark = 0x4b3b39,
   pale = 0xd8d2c4
-const high = 3.48,
-  lintel = 2.58
+const high = 4,
+  lintel = 2.95
 // Open channel with its web at `x`, flanges reaching towards `s`.
 function channel(x: number, z: number, s: number, paint: Paint, h: number) {
   return [
@@ -93,8 +93,8 @@ function gateway(wide: number) {
 }
 // Slanting staff with a long two-coloured pennant.
 function pennant() {
-  const root: V3 = [-0.36, 2.58, 0.18],
-    end: V3 = [1.24, 4.56, 0.36]
+  const root: V3 = [-0.4, 3.02, 0.18],
+    end: V3 = [1.36, 5.2, 0.36]
   const at = (t: number): V3 => root.map((v, k) => v + (end[k] - v) * t) as V3
   // The cloth is laced to the upper part of the staff. It is gathered close there
   // and hangs loose only at its lower end, where two points of it droop.
@@ -118,7 +118,7 @@ function pennant() {
       },
       (x, y, z) =>
         shade(
-          mix(0xe6e1d5, 0x5f7087, Math.min(1, Math.max(0, (x + y - 3.92) * 14))),
+          mix(0xe6e1d5, 0x5f7087, Math.min(1, Math.max(0, (x + y - 4.44) * 14))),
           0.86 + 0.2 * cloud(x * 16 + z * 30, y * 14),
         ),
       true,
@@ -145,12 +145,12 @@ function head() {
 export function ironGates() {
   for (const [w, e, n, s, h] of decks) box((w + e) / 2, 0, (n + s) / 2, e - w, h, s - n, 0xcfc7b7)
   for (const [w, e, n, s, h] of blocks) box((w + e) / 2, 0, (n + s) / 2, e - w, h, s - n, 0xc4bcab)
-  gates.forEach(({ x, y, z, wide }, n) =>
+  gates.forEach(({ x, y, z, wide, tall }, n) =>
     group(x, y, z, 0, () => {
       // A round-headed pale board stands on the near jamb of the farther gate.
-      if (n) relief('iron-gate-head', head, 0, high + 0.02, -0.17, 1, 1, 1, 0xffffff)
-      relief('iron-gate' + wide, () => gateway(wide), 0, 0, 0, 1, 1, 1, 0xffffff)
-      relief('iron-gate-pennant', pennant, 0, 0, 0, 1, 1, 1, 0xffffff)
+      if (n) relief('iron-gate-head', head, 0, tall * high + 0.02, -0.17, 1, 1, 1, 0xffffff)
+      relief('iron-gate' + wide, () => gateway(wide), 0, 0, 0, 1, tall, 1, 0xffffff)
+      relief('iron-gate-pennant', pennant, 0, (tall - 1) * high, 0, 1, 1, 1, 0xffffff)
     }),
   )
 }
