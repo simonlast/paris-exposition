@@ -664,27 +664,6 @@ layout 3 · shape 2 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 
 **Next:** The carved figure on its block in the middle of the lawn is missing: only a bare low slab
 
-## A45693S
-
-**Porte d’Orsay · Boileau** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 42 |
-
-**italy 73d15237, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. A long plank fence fills the right side; the plate has kiosks, trunks and kerb there
-2. Posts are smooth tan boxes with even saw-teeth; the plate shows weathered blocky courses
-3. Setts are an oversized checkered patchwork like pixels, rails look painted on
-4. Name lettering is thin and widely spaced; the booth lacks its side arm
-5. White sign posts at the left are missing; a picket fence stands where the plate has a braced plank gate
-6. Leaf clumps repeat and droop, with a milky haze at the left
-7. Pale columns and buildings at the right are not in the plate
-
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5
@@ -765,6 +744,40 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 6. Lit candle flames, a pleated curtain and a raised tube round the apse arch are not in the plate
 
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
+
+## A45693S
+
+**Porte d’Orsay · Boileau** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 42 |
+
+**italy 73d15237, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. A long plank fence fills the right side; the plate has kiosks, trunks and kerb there
+2. Posts are smooth tan boxes with even saw-teeth; the plate shows weathered blocky courses
+3. Setts are an oversized checkered patchwork like pixels, rails look painted on
+4. Name lettering is thin and widely spaced; the booth lacks its side arm
+5. White sign posts at the left are missing; a picket fence stands where the plate has a braced plank gate
+6. Leaf clumps repeat and droop, with a milky haze at the left
+7. Pale columns and buildings at the right are not in the plate
+
+**italy a8b4e540, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Setts are oversized blurred blocks like a printed pattern; rails lack grooves, wear and metal
+2. Posts are one even tan with thin pale rings; the plate has broad worn bands and blocky courses, and no saw-teeth this crisp
+3. Name is a plain modern sans; the plate has thick-and-thin letters
+4. Kiosks are clean black boxes without the patterned lower panel, pictures or goods, and stand on open paving without the kerb
+5. Leaves at the left are large, drooping and a little too vivid; fan-shaped cut-outs at the right
+6. Canvas is paler and browner than the plate's deep blue; battens too straight
+7. Missing: pole signs at both sides, braced double gate at the left, the booth's arm, heavy turnstiles, the row of slim trunks at the right
+8. Pale columns and a low building at the right are not in the plate
 
 ## A45626S
 

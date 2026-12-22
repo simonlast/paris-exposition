@@ -257,3 +257,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45568S, the archer and Primavera                   | lambert 68e6dcfc      | release 15     | new           | new            | kept, 3.5 to 3: fence, chairs and sky; the archer still fails       |
 | A45494, the Collectionneur from the Nymphéas garden | release 20            | first critique |               |                | 3: the children in the arches are bald dolls                        |
 | A45532S, La Maîtrise, north side                    | release 20            | first critique |               |                | 3: a wall across the garden, wrong jars, few roses                  |
+| A45693S, Porte d'Orsay                              | italy a8b4e540        | italy 73d15237 | new           | new            | kept, 3 to 2: the two booths, clear dark trees                      |

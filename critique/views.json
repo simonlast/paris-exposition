@@ -12697,6 +12697,32 @@
      "Pale columns and buildings at the right are not in the plate"
     ],
     "holds": "Without walking views. Won directly against last night (36675529) on both counts: the painted canvas is whole and clear, and the painting itself holds up close to."
+   },
+   {
+    "release": "italy a8b4e540",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Setts are oversized blurred blocks like a printed pattern; rails lack grooves, wear and metal",
+     "Posts are one even tan with thin pale rings; the plate has broad worn bands and blocky courses, and no saw-teeth this crisp",
+     "Name is a plain modern sans; the plate has thick-and-thin letters",
+     "Kiosks are clean black boxes without the patterned lower panel, pictures or goods, and stand on open paving without the kerb",
+     "Leaves at the left are large, drooping and a little too vivid; fan-shaped cut-outs at the right",
+     "Canvas is paler and browner than the plate's deep blue; battens too straight",
+     "Missing: pole signs at both sides, braced double gate at the left, the booth's arm, heavy turnstiles, the row of slim trunks at the right",
+     "Pale columns and a low building at the right are not in the plate"
+    ],
+    "holds": "Without walking views. Won against 73d15237 on both counts: the booths stand in place and the haze over the trees is gone."
    }
   ],
   "pictures": [
