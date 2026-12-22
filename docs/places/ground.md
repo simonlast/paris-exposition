@@ -16,7 +16,7 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 - Setts are only on the apron of the Cour des Métiers (A45561S).
 - Lawns: `grassPlot` for ground and blades together, `turfed` for blades on an outline, `roughGrass` for uncut grass (A45691). Never shade grass by tile or swap whole plots with distance ([why](../../log/2026-12-22-grass-stone-and-even-ground.md)). Paving in separate stones: `flagstone` and `moulding`.
 - No painted green sheet under `turfed`: it stands above the short blades. `grassPlot` brings its own ground. The gain on the grass's sky light belongs after `aomap_fragment` in `bedding.ts` and `gardens.ts`; earlier it is overwritten ([log](../../log/2026-12-22-lawns-in-shade.md)).
-- The lawns before the Studium Louvre stand 1.5 m behind the kerb, with gravel between (A45551). The road there is even and dusty, with a few loose bands of flaked patches (A45486).
+- The lawns before the Studium Louvre stand 1.5 m behind the kerb, with gravel between (A45551). The road there is even and dusty. The crisp dark patches in A45486 are damp from the hose: leave them out.
 - Street kerbs beside the Lambert gardens are at x 9.26 and -9.96 (A47096S, A46194S). Elsewhere on the avenue they are at 8.9 and -10.7.
 - Inside the site this owner sets road edges, kerbs, paving and tone. The same shader and pictures draw the streets outside, from `tools/parisCity.py`. The river owner places what stands on them.
 

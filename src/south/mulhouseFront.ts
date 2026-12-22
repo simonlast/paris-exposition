@@ -10,8 +10,8 @@ import { clear, pane } from './diamantaires.ts'
 import { leaves } from './leaves.ts'
 
 const cz = 351.82,
-  timber = 0x65757e,
-  lit = 0x9fb0b4,
+  timber = 0x66727a,
+  lit = 0x90999b,
   white = 0xe9e8dc,
   plaster = 0xeee9da,
   board = 0xcccdc2,
@@ -40,11 +40,30 @@ function worn(
   d: number,
   tone: number,
   r = 0.014,
-) {
+): T.BufferGeometry {
+  // Long pieces are laid as separate stones with an open joint between them.
+  const n0 = Math.round(d / 0.62)
+  if (n0 > 1) {
+    const l = d / n0
+    return fuse(
+      ...Array.from({ length: n0 }, (_, i) =>
+        worn(
+          x,
+          y,
+          z - d / 2 + (i + 0.5) * l,
+          w,
+          h,
+          l - 0.006,
+          new T.Color(tone).multiplyScalar(0.96 + 0.06 * hash(i, 7 * z + 3 * y)).getHex(),
+          r,
+        ),
+      ),
+    )
+  }
   const q = Math.min(r, w / 3, h / 3, d / 3)
-  const nx = Math.max(2, Math.min(14, Math.round(w / 0.09))),
-    ny = Math.max(2, Math.min(14, Math.round(h / 0.09))),
-    nz = Math.max(2, Math.min(30, Math.round(d / 0.09)))
+  const nx = Math.max(2, Math.min(24, Math.round(w / 0.035))),
+    ny = Math.max(2, Math.min(26, Math.round(h / 0.035))),
+    nz = Math.max(2, Math.min(24, Math.round(d / 0.035)))
   const g = new T.BoxGeometry(w, h, d, nx, ny, nz),
     p = g.attributes.position,
     n = g.attributes.normal,
@@ -73,7 +92,17 @@ function worn(
       0.0016 * Math.sin(31 * (v.x + x) + 17 * (v.z + z)) * Math.sin(27 * (v.y + y) + 9 * (v.z + z))
     p.setXYZ(i, v.x + x + lump, v.y + y + h / 2, v.z + z + lump)
   }
-  return painted(g, (_px, py, pz) => weathered(c.setHex(tone), py, pz).getHex())
+  // Sand in the cast shows as fine grain, with a darker pit here and there.
+  return painted(g, (px, py, pz) => {
+    const q = hash(px * 311 + py * 173, pz * 257)
+    return weathered(c.setHex(tone), py, pz)
+      .multiplyScalar(q > 0.94 ? 0.82 : 0.95 + 0.08 * q)
+      .getHex()
+  })
+}
+const hash = (a: number, b: number) => {
+  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453
+  return v - Math.floor(v)
 }
 function weathered(c: T.Color, y: number, s: number) {
   const streak =
@@ -125,7 +154,7 @@ function rosettes(
     index: number[] = [],
     tone: number[] = []
   const placed: [number, number, number][] = []
-  const colours = [0xa9543c, 0xb8683f, 0xc08a3c, 0x9a4a3a, 0x8c8a5c, 0x7b8a86]
+  const colours = [0xa9643f, 0xb07a42, 0xb8924a, 0x9a5a42, 0x8c8a5c, 0x8f8a6a]
   const ring = (s: number, y: number, r: number, R: number, paint: number, wave: number) => {
     const n = R > 0.05 ? 24 : R > 0.025 ? 16 : 7,
       k = p.length / 3
@@ -141,11 +170,11 @@ function rosettes(
     }
   }
   const [s0, s1, y0, y1] = box
-  const tries = Math.round((s1 - s0) * (y1 - y0) * 1500)
+  const tries = Math.round((s1 - s0) * (y1 - y0) * 5000)
   for (let t = 0; t < tries; t++) {
     const s = s0 + (s1 - s0) * roll(),
       y = y0 + (y1 - y0) * roll(),
-      r = [0.085, 0.062, 0.04, 0.026, 0.017][Math.min(4, Math.floor(roll() * 9))] * (0.85 + 0.3 * roll())
+      r = [0.085, 0.062, 0.045, 0.032, 0.02][Math.min(4, Math.floor(roll() * 7))] * (0.85 + 0.3 * roll())
     const paint = colours[Math.floor(roll() * colours.length)],
       other = colours[Math.floor(roll() * colours.length)]
     if (![0, 1.57, 3.14, 4.71].every((a) => inside(s + r * Math.cos(a), y + r * Math.sin(a)))) continue
@@ -169,7 +198,7 @@ function rosettes(
   const cloth = new T.Color(0xe6dcc6)
   tone.forEach((h, i) => {
     // Printed thinly, so the ground shows through.
-    c.setHex(h).lerp(cloth, 0.3)
+    c.setHex(h).lerp(cloth, 0.36)
     colour.set([c.r * 255, c.g * 255, c.b * 255, 255], i * 4)
   })
   g.setAttribute('color', new T.BufferAttribute(colour, 4, true))
@@ -515,6 +544,18 @@ function bayGlass() {
       )
     }
   }
+  // The broad windows of the wing, beside the front.
+  for (const s of both)
+    for (const [z, w] of [
+      [5.42, 0.6],
+      [4.68, 0.6],
+      [3.96, 0.56],
+    ])
+      parts.push(
+        pane(w, 1.66, 0, 0.99, 0)
+          .rotateY(Math.PI / 2)
+          .translate(-20.876, 0, cz + s * z),
+      )
   return clear(parts)
 }
 
@@ -532,7 +573,7 @@ function interior() {
     const out = Math.abs(v + 0.095) < 1.05 ? 0.58 : 0.02
     parts.push(slab(mid + out / 2, deck - 0.06, cz + v + 0.095, long + out, 0.06, 0.184, c))
   }
-  const cream = 0x5c5a52
+  const cream = 0x262c2e
   const panel = (g: (y: number, h: number, t: number, c: number) => T.BufferGeometry, top: number) => {
     parts.push(
       g(deck, 0.95, 0.05, 0x293a42),
@@ -598,7 +639,7 @@ function interior() {
   // The pale curtain hangs in folds at one side of the middle light.
   parts.push(fold(-18.62, cz - 0.12, 0.13, deck + 1.05, 3.95, 0x8f9696, 3))
   // Lengths of cotton on the back wall.
-  const cloths = [0x4a3a3a, 0x54503f, 0x33444d, 0x5d5f5a, 0x404a42, 0x4e3f3b]
+  const cloths = [0x2a2126, 0x2b2b24, 0x1d2a35, 0x30393a, 0x202a2a, 0x282127]
   cloths.forEach((c, i) =>
     parts.push(fold(back + 0.16, cz + (i - 2.5) * 0.56, 0.5, deck + 0.3, 4.7, c, 6)),
   )
@@ -733,7 +774,12 @@ function fountain() {
     [-1.26, 0.86],
     [-1.52, 0.6],
   ]
-  parts.push(cut(back, x + 0.05, 0.26, (_x, y, z) => weathered(new T.Color(cast), y, z).getHex()))
+  parts.push(cut(back, x + 0.042, 0.25, (_x, y, z) => weathered(new T.Color(0xc9c2b0), y, z).getHex()))
+  for (const [half, y, h] of [
+    [1.51, 0, 0.4],
+    [1.27, 0.405, 0.425],
+  ])
+    parts.push(worn(x - 0.02, y, cz, 0.14, h, 2 * half, cast, 0.008))
   // Coping along the outline.
   for (let i = 2; i < 9; i++) {
     const [a, y] = back[i],

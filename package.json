@@ -23,6 +23,7 @@
     "check:assets": "npm run check:sources && npm run check:crafts && npm run check:log && npm run check:record && node tools/groundZones.mjs --check && node tools/architectureForms.mjs --check && node tools/fascia.mjs --check && node tools/amours.mjs --check && node tools/boatDecks.mjs --check && node tools/landingSky.mjs --check && node tools/aisleSky.mjs --check && node tools/plants/grow.mjs --check && node tools/postSky.mjs --check && node tools/balusterSky.mjs --check && node tools/vault.mjs --check && node tools/iron.mjs --check && node tools/keyAccess.mjs --check && node tools/keyViews.mjs --check && node tools/daylight.mjs --check && node tools/roomLight.mjs --check && npm run shelter -- --check",
     "check:quick": "npm run build && node tests/browser.mjs --quick",
     "join": "node tools/publish/join.mjs",
+    "check:ready": "node tests/readyShapes.mjs",
     "check:joined": "node tests/joinedScene.mjs",
     "check:walk": "node tests/walk.mjs",
     "test:stale": "node tests/stale.mjs",
@@ -91,6 +92,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
+    "meshoptimizer": "1.1.1",
     "playwright": "^1.66.1",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.3",

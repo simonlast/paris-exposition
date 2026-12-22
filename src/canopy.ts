@@ -110,6 +110,11 @@ const open = (x: number, z: number) =>
     clearGround(x + 1.2 * Math.cos(k * 1.0472), z + 1.2 * Math.sin(k * 1.0472)),
   )
 
+// Crowns that the photographs show slimmer: those beside Italy, and the rows
+// along the tramway at the Porte d'Orsay, which leave its canvas free (A45693S).
+const narrow = (x: number, z: number) =>
+  (x > -50 && x < -26 && z > -120 && z < -108) || (x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 12.5)
+
 export function canopyTrees(): Planting[] {
   const trees: Planting[] = []
   for (const { at, runs, low } of canopy)
@@ -125,7 +130,7 @@ export function canopyTrees(): Planting[] {
           z,
           height: 16.2 + 3 * wave(k + 9),
           // Boughs beside the Italian hall were kept off its walls.
-          width: (0.92 + 0.14 * wave(k + 3)) * (x > -50 && x < -26 && z > -120 && z < -108 ? 0.56 : 1),
+          width: (0.92 + 0.14 * wave(k + 3)) * (narrow(x, z) ? 0.56 : 1),
           angle: 6.283 * wave(k + 7),
           within: true,
           lift: low ? -5.98 : 0,

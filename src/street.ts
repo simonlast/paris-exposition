@@ -46,7 +46,7 @@ import { carving, hanging } from './carving'
 import { delzaFrame } from './drapery'
 import { boards, displayCase, shopCases } from './displayCases'
 import { friezeField, landingFrieze, rolledHead, rolledPierHead } from './landingFrieze.ts'
-import { emptyRoom, emptyBays, plainFrame } from './emptyShop.ts'
+import { emptyRoom, emptyBays, emptyTones, plainFrame } from './emptyShop.ts'
 import { workshop, acropoleZ, twinShift } from './boutiques'
 import * as T from 'three'
 import {
@@ -486,17 +486,25 @@ function block(
       return { left, right, bottom: o.bottom, top: o.top }
     }
     const [left, right] = across(room.low, room.high)
-    const lit = emptyRoom(put, m, {
-      left,
-      right,
-      floor: boards,
-      ceiling: 3.7,
-      depth: room.depth,
-      opening: opening(room.near),
-      far: room.far && opening(room.far),
-      pier: 0.762,
-      pane: room.near.pane,
-    })
+    const lit = emptyRoom(
+      put,
+      m,
+      {
+        left,
+        right,
+        floor: boards,
+        ceiling: 3.7,
+        depth: room.depth,
+        opening: opening(room.near),
+        far: room.far && opening(room.far),
+        pier: 0.762,
+        pane: room.near.pane,
+      },
+      emptyTones[bayName(index, sign, outer)],
+    )
+    // Two shops back to back: a solid wall between them, which stops the sun.
+    if (!room.far && emptyBays[bayName(index, sign, !outer)])
+      put(cube, m.stone, 0x8a8072, (left + right) / 2, 1.85, -room.depth - 0.03, right - left, 3.7, 0.04)
     const stand = shopCases[bayName(index, sign, outer)]
     if (stand) {
       const [a, b] = across(room.near.along, room.near.along)

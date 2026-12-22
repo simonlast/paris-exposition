@@ -20,10 +20,7 @@ function project(lens) {
 
 test('Pomone · both guards are seated, keep clear of the vessels and retain the right opening', () => {
   const meshes = []
-  pomoneGarden(new T.Scene(), new T.MeshStandardMaterial(), {
-    map: new T.Texture(),
-    relief: new T.Texture(),
-  })
+  pomoneGarden(new T.Scene(), new T.MeshStandardMaterial(), { map: new T.Texture(), relief: new T.Texture() })
   flush({ add: (...items) => meshes.push(...items) }, null)
   const bars = [],
     curbs = [],

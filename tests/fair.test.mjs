@@ -10,7 +10,8 @@ test('The outline is one simple ring', () => {
     for (let j = i + 2; j < n; j++) {
       if (i === 0 && j === n - 1) continue
       const [a, b, c, d] = [outline[i], outline[i + 1], outline[j], outline[(j + 1) % n]]
-      const meet = cross(a, b, c) > 0 !== cross(a, b, d) > 0 && cross(c, d, a) > 0 !== cross(c, d, b) > 0
+      const meet =
+        cross(a, b, c) > 0 !== cross(a, b, d) > 0 && cross(c, d, a) > 0 !== cross(c, d, b) > 0
       assert.ok(!meet, `sides ${i} and ${j} cross`)
     }
 })

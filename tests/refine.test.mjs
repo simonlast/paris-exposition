@@ -15,11 +15,10 @@ test('a shape that is exchanged for its pieces is drawn whole near by, in its pl
     getUniformLocation: () => 'shift',
     uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
-    enable() {},
-    disable() {},
   }
   const card = {
     getContext: () => gl,
+    state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
     properties: { get: () => ({ currentProgram: { program: gl } }) },
   }

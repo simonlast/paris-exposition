@@ -468,7 +468,8 @@ function display(side) {
           sleeve(p) -
             0.005 * near(p) -
             0.008 *
-              (1 - Math.abs(Math.sin(p.y * 43 + p.x * 35 + 30 * p.z + 2.6 * noise(p.x * 2, p.y * 2)))) **
+              (1 -
+                Math.abs(Math.sin(p.y * 43 + p.x * 35 + 30 * p.z + 2.6 * noise(p.x * 2, p.y * 2)))) **
                 1.5 -
             0.009 * near(p) * (1 - Math.abs(Math.sin(p.y * 88 - p.x * 60 + 45 * p.z))) ** 1.4,
           p.distanceTo(wrist) < p.distanceTo(shoulder) ? beyond(p, cuff) : -1,
