@@ -311,6 +311,8 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
   veins.anisotropy = 8
   const m = new T.MeshStandardMaterial({ roughness: 0.42 })
   m.name = 'Sèvres marble'
+  // The mean of the red stone and its veins, for the light bake.
+  m.userData.albedo = [0.32, 0.24, 0.18]
   m.customProgramCacheKey = () => 'sevres-marble'
   m.onBeforeCompile = (s) => {
     s.uniforms.marbleVeins = { value: veins }

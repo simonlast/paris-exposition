@@ -470,14 +470,14 @@ function walls() {
 function wingRoom() {
   const parts: T.BufferGeometry[] = []
   const paint = (x: number, y: number, z: number) =>
-    shade(mix(0xcdbd98, 0xd8c9a6, cloud((x + z) * 0.6, y * 0.5)), 0.96)
+    mix(0xd6ccb8, plaster, cloud((x + z) * 0.6, y * 0.5))
   const [a, b] = [lalique.half + 0.02, end]
   for (const s of both)
     parts.push(
       sheet(8, 9, (u, v) => [s > 0 ? a + (b - a) * (1 - u) : a + (b - a) * u, low * v, s * room], paint),
     )
   parts.push(
-    sheet(10, 14, (u, v) => [a + (b - a) * u, low, -room + 2 * room * v], shade(0xd8c9a6, 0.92)),
+    sheet(10, 14, (u, v) => [a + (b - a) * u, low, -room + 2 * room * v], shade(plaster, 0.96)),
   )
   // Round the opening to the hall, on this side of its wall.
   const o = opening.side
