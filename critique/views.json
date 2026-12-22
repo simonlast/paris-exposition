@@ -1387,6 +1387,94 @@
     "holds": "The flower tubs are very convincing, and the post, trellis, stepped building and doorway sit in the right places."
    },
    {
+    "release": "signs 1df20fed",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.",
+     "The terraced building: brilliant white, finely mottled walls with tan trim and a thick dark clipped hedge on each terrace. The scene has a grey-brown block with large repeating stamped shapes and a thin row of spiky plants.",
+     "The shaft: a pale pink post with a slim ribbed bud, a carved collar and thick moulded garlands. The scene has flat orange with a straight colour change, a faceted striped balloon on brown balls, and thin loose cords.",
+     "Right side: a raised roof sign with rounded uprights and a figure panel, a tall lamp post, a glowing gold frieze of packed rings and orange blinds. The scene has no sign or lamp, thin brown rings and empty grey glass, and a green statue and an orange bed stand where the photograph has hedge and lawn.",
+     "The pierced wall: a fine, dense plant relief that runs on from block to block. The scene repeats one coarse tile of a bean-shaped hole and two blank ovals, boxed in by black joints.",
+     "The tubs: long straight fronts with about six small zigzags in view, under one dense mound of small pointed leaves. The scene has rounded bowls with a few large zigzags, balls of flat star-shaped paper petals and big round leaves.",
+     "The garden kerb: a tall moulded stone edge with a clear upright face and a crisp corner. The scene has a low, soft ramp almost level with the slabs, with joints that bend."
+    ],
+    "holds": "The porch, the shaft, the terraces and the two tubs line up with the plate.",
+    "close": [
+     {
+      "name": "Porch and pierced wall",
+      "real": false,
+      "true": false,
+      "worst": "One coarse tile, stamped over the whole wall with black joints."
+     },
+     {
+      "name": "Flower tub, near",
+      "real": false,
+      "true": false,
+      "worst": "Tight balls of flat star-shaped paper petals, nearly all one size."
+     },
+     {
+      "name": "Flower tub, far",
+      "real": false,
+      "true": false,
+      "worst": "A rounded bowl with about four big zigzags instead of a straight front with six."
+     },
+     {
+      "name": "Carved shaft and rosette screen",
+      "real": false,
+      "true": false,
+      "worst": "The rosettes are loops of wire instead of solid scaled medallions."
+     },
+     {
+      "name": "Terraced building",
+      "real": false,
+      "true": false,
+      "worst": "Grey-brown walls with large stamped shapes instead of mottled white."
+     },
+     {
+      "name": "Gallery and signpost",
+      "real": false,
+      "true": false,
+      "worst": "The raised roof sign and the lamp post are missing."
+     },
+     {
+      "name": "Kerb, path and lawn",
+      "real": false,
+      "true": false,
+      "worst": "The kerb is a low, melted ramp instead of a tall cut stone."
+     },
+     {
+      "name": "From 4 m: porch",
+      "real": false,
+      "worst": "A pure black doorway with no depth, and steps without joints or wear."
+     },
+     {
+      "name": "From 2.5 m: near tub",
+      "real": false,
+      "worst": "Flower balls hang in the air clear of the leaves."
+     },
+     {
+      "name": "From 4 m: shaft and screen",
+      "real": false,
+      "worst": "Rosettes like piped icing, and garlands that barely touch the shaft."
+     },
+     {
+      "name": "From 2.5 m: kerb",
+      "real": false,
+      "worst": "A ragged black line between slabs and kerb, and no cut edge."
+     }
+    ]
+   },
+   {
     "release": "signs 6f27a36d",
     "by": "round 1 blind judge",
     "off": 2.5,
@@ -1438,8 +1526,8 @@
     "holds": "The tubs, carved shaft, screen and stepped kerb are the right things in the right places."
    },
    {
-    "release": "release-11",
-    "by": "round 1",
+    "release": "release-20",
+    "by": "round 2 critic",
     "off": 2.5,
     "parts": {
      "layout": 2.5,
@@ -2749,7 +2837,7 @@
     "holds": "The pavilion's angular shape, tiled pier, flagpole and basin sit almost exactly where they should."
    },
    {
-    "release": "release-11",
+    "release": "release-20",
     "by": "round 1",
     "off": 3,
     "parts": {
@@ -2954,7 +3042,7 @@
     "holds": "Building shape, camera, bay windows, steps, doors and café chairs match closely."
    },
    {
-    "release": "release-11",
+    "release": "release-20",
     "by": "round 1",
     "off": 2.5,
     "parts": {
@@ -6189,6 +6277,87 @@
     }
    },
    {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.",
+     "The road: compact fine gravel with crossing and curved wheel tracks. The scene has a cream sheet with airbrushed streaks.",
+     "The skyline: a long dark slate roof with chimneys, and a large dark dome centred behind the fountain. The scene has no roof and a pale dome pushed to the right.",
+     "Both lawns behind the low rail are flat white sheets with a fringe of grass along the front edge.",
+     "The planting: low dark trailing growth in pale troughs and dense, smooth clipped cones. The scene has red card flowers and ragged shrubs, one with its black core exposed.",
+     "The base: crisp rows of curling waves over water. The scene has a blurred, repeating smear and a dry, streaked basin floor. The kerb is made of straight pieces with a sliver of gravel outside it."
+    ],
+    "holds": "The main blocks and the rhythm of the columns.",
+    "close": [
+     {
+      "name": "Glass fountain",
+      "real": false,
+      "true": false,
+      "worst": "Opaque plaster with no sign of glass."
+     },
+     {
+      "name": "Colonnade",
+      "real": false,
+      "true": false,
+      "worst": "A thick hedge of red chips before charcoal boards."
+     },
+     {
+      "name": "Left gate",
+      "real": false,
+      "true": false,
+      "worst": "A black cone in loose leaves."
+     },
+     {
+      "name": "Right gate",
+      "real": false,
+      "true": false,
+      "worst": "Red cards and melted reliefs."
+     },
+     {
+      "name": "Road",
+      "real": false,
+      "true": false,
+      "worst": "Airbrushed streaks."
+     },
+     {
+      "name": "Base",
+      "real": false,
+      "true": false,
+      "worst": "A smeared wave pattern."
+     },
+     {
+      "name": "From 5 m: fountain",
+      "real": false,
+      "worst": "Faceless figures and corrugated panels."
+     },
+     {
+      "name": "From 6 m: colonnade",
+      "real": false,
+      "worst": "A blurred, stair-stepped wave picture."
+     },
+     {
+      "name": "From 2.5 m: road",
+      "real": false,
+      "worst": "The grit fades to a blur."
+     },
+     {
+      "name": "From 3 m: base",
+      "real": false,
+      "worst": "A kerb of straight pieces and white sheets for lawns."
+     }
+    ]
+   },
+   {
     "release": "south esplanade 9e9b609a",
     "by": "round 1 blind judge",
     "off": 2.5,
@@ -6236,8 +6405,8 @@
     "holds": "The paler shaft and the pool give the square its centre, and the invented hedge is gone."
    },
    {
-    "release": "release-11",
-    "by": "round 1",
+    "release": "release-20",
+    "by": "round 2 critic",
     "off": 3,
     "parts": {
      "layout": 2,
@@ -6523,7 +6692,7 @@
     "holds": "The white pavilion's steps, drum, tall windows and porches are convincing in shape and position."
    },
    {
-    "release": "release-11",
+    "release": "release-20",
     "by": "round 1",
     "off": 3,
     "parts": {
@@ -7270,7 +7439,7 @@
     "holds": "The stepped building with hedges, the white tower with three capped piers and the gilt figures on columns are all recognisable."
    },
    {
-    "release": "release-11",
+    "release": "lambert 68e6dcfc",
     "by": "round 1",
     "off": 3,
     "parts": {
@@ -8156,6 +8325,87 @@
    {
     "release": "release-11",
     "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.",
+     "The side entrance: a doorway with a room behind it, crisp carved relief, wide squared letters and a pale carved figure on the outer corner. The scene has a black rectangle, a blurred print and thin modern letters, and no figure.",
+     "The gate: every triangle is packed with fine scrolls and arcs. The scene has about ten thick, loose rings a leaf and dashes that join nothing.",
+     "The left porch: a white wall with a tall opening and a large jar, a stepped pylon with the sign on its face, and rows of light curved chairs. The scene has a stub of wall, a plain slab with the sign over its edge and one row of brown folding chairs.",
+     "The flower beds: low mounds of round pale blooms with a shaggy grass border, set back from the kerb. The scene has large bright leaves, square paper petals, no border, and beds almost on the kerb.",
+     "The porch roof has small dark slates. The scene has hard black and white stripes. The beam end is a loose box beside a gap."
+    ],
+    "holds": "The slanting front, the panes, both signs and both beds are in the right order.",
+    "close": [
+     {
+      "name": "Gate and glass wall",
+      "real": false,
+      "true": false,
+      "worst": "Sparse thick rings with stepped edges, and no reflection."
+     },
+     {
+      "name": "Sign La Stèle and pylon",
+      "real": false,
+      "true": false,
+      "worst": "The opening and the jar beside the pylon cannot be seen."
+     },
+     {
+      "name": "Sign L’Évolution and pylon",
+      "real": false,
+      "true": false,
+      "worst": "A dark box hangs beside the wall with a gap."
+     },
+     {
+      "name": "Side entrance and its relief",
+      "real": false,
+      "true": false,
+      "worst": "A flat black rectangle for a door."
+     },
+     {
+      "name": "Flower beds",
+      "real": false,
+      "true": false,
+      "worst": "Flat white and pink squares."
+     },
+     {
+      "name": "Louvre terrace at left",
+      "real": false,
+      "true": false,
+      "worst": "Flat doors with a blue grid and a blotchy gold post."
+     },
+     {
+      "name": "Near the gate",
+      "real": false,
+      "worst": "Boards for upper panes, open holes for lower ones."
+     },
+     {
+      "name": "Near the right pylon",
+      "real": false,
+      "worst": "A plain slab with a gap beside it."
+     },
+     {
+      "name": "Near the side entrance",
+      "real": false,
+      "worst": "Light leaks along the foot of the recess."
+     },
+     {
+      "name": "Near the beds",
+      "real": false,
+      "worst": "Leaves hang over bare paving with no soil."
+     }
+    ]
+   },
+   {
+    "release": "release-20",
+    "by": "round 2 critic",
     "off": 3,
     "parts": {
      "layout": 2,
@@ -8510,7 +8760,7 @@
     "holds": "The front is bright now, and the murals and names read clearly."
    },
    {
-    "release": "release-11",
+    "release": "release-20",
     "by": "round 1",
     "off": 2.5,
     "parts": {
@@ -9526,7 +9776,7 @@
  "A73765X": {
   "owner": "River and city",
   "matters": 4,
-  "next": "Right foreground: a broad sloping gangway with rope netting, the mast and a moored white boat. The scene has none of them, but a timber barrier and a dark box stand on the quay.",
+  "next": "Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there",
   "simon": [],
   "verdicts": [
    {
@@ -9598,6 +9848,45 @@
       "real": false,
       "true": false,
       "worst": "No gangway, and a barrier in its place."
+     }
+    ]
+   },
+   {
+    "release": "release-20",
+    "by": "round 2 critic",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there",
+     "Deck has about a dozen mostly dark green chairs; the plate has dozens of pale slatted ones, crowded at all angles",
+     "White restaurant across the river: a pink awning over black rectangles; the plate has four tall pointed-arch windows and a solid parapet",
+     "A blue and yellow houseboat hides the stair and openings of the tent building; its arch lacks the decorated central pier",
+     "Hull sits low and to the right, its mural is blurred with a hard seam; lace curtains and fluted frames are plain",
+     "Column stone is one clean pale grey; the plate is weathered and streaked",
+     "Parasols are smooth shells with toothed edges, without the long fringe",
+     "A blank dark green box stands on the quay, black leaf shards hang at the top edge"
+    ],
+    "holds": "Critique on release 20, without walking views.",
+    "close": [
+     {
+      "name": "Gangway and quay",
+      "real": false,
+      "true": false,
+      "worst": "barrier in place of the gangway"
+     },
+     {
+      "name": "Deck chairs and parasols",
+      "real": false,
+      "true": false,
+      "worst": "sparse dark chairs"
      }
     ]
    }
@@ -12632,7 +12921,7 @@
   "simon": [],
   "verdicts": [
    {
-    "release": "release-11",
+    "release": "release-20",
     "by": "round 1",
     "off": 3,
     "parts": {
@@ -12684,7 +12973,7 @@
   "simon": [],
   "verdicts": [
    {
-    "release": "release-11",
+    "release": "release-20",
     "by": "round 1",
     "off": 3,
     "parts": {

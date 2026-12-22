@@ -95,7 +95,25 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 | Deck, chairs and parasols | fail | fail | A nearly empty deck with the wrong chairs. |
 | Gangway and quay | fail | fail | No gangway, and a barrier in its place. |
 
-**Next:** Right foreground: a broad sloping gangway with rope netting, the mast and a moored white boat. The scene has none of them, but a timber barrier and a dark box stand on the quay.
+**release 20, round 2 critic: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there
+2. Deck has about a dozen mostly dark green chairs; the plate has dozens of pale slatted ones, crowded at all angles
+3. White restaurant across the river: a pink awning over black rectangles; the plate has four tall pointed-arch windows and a solid parapet
+4. A blue and yellow houseboat hides the stair and openings of the tent building; its arch lacks the decorated central pier
+5. Hull sits low and to the right, its mural is blurred with a hard seam; lace curtains and fluted frames are plain
+6. Column stone is one clean pale grey; the plate is weathered and streaked
+7. Parasols are smooth shells with toothed edges, without the long fringe
+8. A blank dark green box stands on the quay, black leaf shards hang at the top edge
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gangway and quay | fail | fail | barrier in place of the gangway |
+| Deck chairs and parasols | fail | fail | sparse dark chairs |
+
+**Next:** Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there
 
 ## 750
 

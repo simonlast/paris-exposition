@@ -27,7 +27,7 @@ light 1.5 · art 1.5 · planting 2
 2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
 3. The big agaves and flowers in the pots are missing.
 
-**release 11, round 1: 2.5 of 4 off**
+**release 20, round 1: 2.5 of 4 off**
 
 layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
 
@@ -228,7 +228,7 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 2. The fountain statue: the photograph shows a twisting body with bent legs and a broad mass of hair and arms overhead. The scene has a stiff, straight, faceless doll with holes between arms and head, on a thicker, blockier pedestal.
 3. The pavilion front: the photograph has small, uneven, deep-red tiles and a dense, curling heraldic lion. The scene has large, flat, bright orange tiles and a thin, sprawling lion that is hard to recognise.
 
-**release 11, round 1: 3 of 4 off**
+**release 20, round 1: 3 of 4 off**
 
 layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 3
 

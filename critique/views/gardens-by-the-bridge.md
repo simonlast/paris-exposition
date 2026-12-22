@@ -131,6 +131,32 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 2. The white buildings are too grey and dull. The photograph shows bright sunlit walls with pale marble veining and crisp shade; the scene has flat beige-grey walls with little sun, and its posts are a stronger orange-red than the faded pink ones.
 3. The ground in front differs. The photograph shows one broad, worn stone kerb with a rounded edge and real grass blades; the scene has two thin sharp steps, a smooth blotchy lawn and an extra row of chairs at left.
 
+**signs 1df20fed, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
+2. The terraced building: brilliant white, finely mottled walls with tan trim and a thick dark clipped hedge on each terrace. The scene has a grey-brown block with large repeating stamped shapes and a thin row of spiky plants.
+3. The shaft: a pale pink post with a slim ribbed bud, a carved collar and thick moulded garlands. The scene has flat orange with a straight colour change, a faceted striped balloon on brown balls, and thin loose cords.
+4. Right side: a raised roof sign with rounded uprights and a figure panel, a tall lamp post, a glowing gold frieze of packed rings and orange blinds. The scene has no sign or lamp, thin brown rings and empty grey glass, and a green statue and an orange bed stand where the photograph has hedge and lawn.
+5. The pierced wall: a fine, dense plant relief that runs on from block to block. The scene repeats one coarse tile of a bean-shaped hole and two blank ovals, boxed in by black joints.
+6. The tubs: long straight fronts with about six small zigzags in view, under one dense mound of small pointed leaves. The scene has rounded bowls with a few large zigzags, balls of flat star-shaped paper petals and big round leaves.
+7. The garden kerb: a tall moulded stone edge with a clear upright face and a crisp corner. The scene has a low, soft ramp almost level with the slabs, with joints that bend.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Porch and pierced wall | fail | fail | One coarse tile, stamped over the whole wall with black joints. |
+| Flower tub, near | fail | fail | Tight balls of flat star-shaped paper petals, nearly all one size. |
+| Flower tub, far | fail | fail | A rounded bowl with about four big zigzags instead of a straight front with six. |
+| Carved shaft and rosette screen | fail | fail | The rosettes are loops of wire instead of solid scaled medallions. |
+| Terraced building | fail | fail | Grey-brown walls with large stamped shapes instead of mottled white. |
+| Gallery and signpost | fail | fail | The raised roof sign and the lamp post are missing. |
+| Kerb, path and lawn | fail | fail | The kerb is a low, melted ramp instead of a tall cut stone. |
+| From 4 m: porch | fail |  | A pure black doorway with no depth, and steps without joints or wear. |
+| From 2.5 m: near tub | fail |  | Flower balls hang in the air clear of the leaves. |
+| From 4 m: shaft and screen | fail |  | Rosettes like piped icing, and garlands that barely touch the shaft. |
+| From 2.5 m: kerb | fail |  | A ragged black line between slabs and kerb, and no cut edge. |
+
 **signs 6f27a36d, round 1 blind judge: 2.5 of 4 off, new version kept**
 
 layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
@@ -156,7 +182,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 7. A mass of trees hides the roof frame behind the gallery and the tall lamp post in front of it is missing. The gallery frieze is thin and dark beside bold pale overlapping rings.
 8. A green faceless statue, an orange bed and a gilded figure are in view that the plate does not show.
 
-**release 11, round 1: 2.5 of 4 off**
+**release 20, round 2 critic: 2.5 of 4 off**
 
 layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
 
@@ -554,7 +580,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 2. The two corner urns beside the steps: the photograph shows pale blue-green, translucent glass with frosted points. The scene has opaque beige boxes with thick, solid points.
 3. Walls and planting: the photograph's walls are pale grey with fine, sharp veining and the trees are dark, dense domes. The scene's walls are browner and darker with smudged veining, and the trees are bright green with a see-through outer shell of leaves.
 
-**release 11, round 1: 2.5 of 4 off**
+**release 20, round 1: 2.5 of 4 off**
 
 layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
 
@@ -589,7 +615,7 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
 3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
 
-**release 11, round 1: 3 of 4 off**
+**lambert 68e6dcfc, round 1: 3 of 4 off**
 
 layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
 

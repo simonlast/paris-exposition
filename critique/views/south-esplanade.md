@@ -99,6 +99,30 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 2. Dome behind the fountain: the photograph shows a narrow, dark blue-grey dome mostly hidden by the column, with a dark roofline and many chimneys beside it. The scene's dome is wider, brown on a bright cream drum, and the chimneys are missing.
 3. Road and forecourt: the photograph shows a gritty surface with crisp curved wheel tracks, damp patches and a dark gutter. The scene is a smooth, blurred cream sheet with faint smears, filling the lower third of the picture. *Does not count: the damp patches. Tracks and grit still count.*
 
+**release 11, round 1: 3 of 4 off**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.
+2. The road: compact fine gravel with crossing and curved wheel tracks. The scene has a cream sheet with airbrushed streaks.
+3. The skyline: a long dark slate roof with chimneys, and a large dark dome centred behind the fountain. The scene has no roof and a pale dome pushed to the right.
+4. Both lawns behind the low rail are flat white sheets with a fringe of grass along the front edge.
+5. The planting: low dark trailing growth in pale troughs and dense, smooth clipped cones. The scene has red card flowers and ragged shrubs, one with its black core exposed.
+6. The base: crisp rows of curling waves over water. The scene has a blurred, repeating smear and a dry, streaked basin floor. The kerb is made of straight pieces with a sliver of gravel outside it.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass fountain | fail | fail | Opaque plaster with no sign of glass. |
+| Colonnade | fail | fail | A thick hedge of red chips before charcoal boards. |
+| Left gate | fail | fail | A black cone in loose leaves. |
+| Right gate | fail | fail | Red cards and melted reliefs. |
+| Road | fail | fail | Airbrushed streaks. |
+| Base | fail | fail | A smeared wave pattern. |
+| From 5 m: fountain | fail |  | Faceless figures and corrugated panels. |
+| From 6 m: colonnade | fail |  | A blurred, stair-stepped wave picture. |
+| From 2.5 m: road | fail |  | The grit fades to a blur. |
+| From 3 m: base | fail |  | A kerb of straight pieces and white sheets for lawns. |
+
 **south esplanade 9e9b609a, round 1 blind judge: 2.5 of 4 off, new version dropped**
 
 layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · beauty 2
@@ -120,7 +144,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 6. The clipped trees are loose and spiky with a hard cone inside; the plate has tight, smooth cones.
 7. The road is a pale, almost empty sheet with smears.
 
-**release 11, round 1: 3 of 4 off**
+**release 20, round 2 critic: 3 of 4 off**
 
 layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
 
@@ -403,7 +427,7 @@ layout 3 · shape 3 · art 4 · materials 3.5 · planting 2 · light 2 · beauty
 2. Crouching figures on the arches: the photograph shows modelled, natural bodies, the near one curled with its head bent well down. The scene has smooth gold dolls with ball heads and sausage limbs, sitting upright.
 3. Drum frieze and statue group on the white pavilion: the photograph shows low, delicate, crowded carving and slim, graceful standing figures. The scene's frieze has fewer, thicker, cut-out figures with gaps between them, and the group is squat and lumpy.
 
-**release 11, round 1: 3 of 4 off**
+**release 20, round 1: 3 of 4 off**
 
 layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2.5
 
@@ -438,7 +462,31 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 2. The light and wall tone are wrong. The photograph has bright white walls with crisp sunlit edges and soft reflections in pale glass; the scene has dull grey, stained walls and dark blue-grey glass.
 3. The entrance at right lacks depth and detail. The photograph shows hanging fabrics and depth inside the doorway and thin fine slates above; the scene has a flat black rectangle and coarse horizontal ribs for the roof, and the two white chairs beside it are missing.
 
-**release 11, round 1: 3 of 4 off**
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The glass wall: one tall reflecting surface with clouds in it and dark depth behind. The scene has opaque grey boards cut off on a straight line above a pale, shallow curtain.
+2. The side entrance: a doorway with a room behind it, crisp carved relief, wide squared letters and a pale carved figure on the outer corner. The scene has a black rectangle, a blurred print and thin modern letters, and no figure.
+3. The gate: every triangle is packed with fine scrolls and arcs. The scene has about ten thick, loose rings a leaf and dashes that join nothing.
+4. The left porch: a white wall with a tall opening and a large jar, a stepped pylon with the sign on its face, and rows of light curved chairs. The scene has a stub of wall, a plain slab with the sign over its edge and one row of brown folding chairs.
+5. The flower beds: low mounds of round pale blooms with a shaggy grass border, set back from the kerb. The scene has large bright leaves, square paper petals, no border, and beds almost on the kerb.
+6. The porch roof has small dark slates. The scene has hard black and white stripes. The beam end is a loose box beside a gap.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gate and glass wall | fail | fail | Sparse thick rings with stepped edges, and no reflection. |
+| Sign La Stèle and pylon | fail | fail | The opening and the jar beside the pylon cannot be seen. |
+| Sign L’Évolution and pylon | fail | fail | A dark box hangs beside the wall with a gap. |
+| Side entrance and its relief | fail | fail | A flat black rectangle for a door. |
+| Flower beds | fail | fail | Flat white and pink squares. |
+| Louvre terrace at left | fail | fail | Flat doors with a blue grid and a blotchy gold post. |
+| Near the gate | fail |  | Boards for upper panes, open holes for lower ones. |
+| Near the right pylon | fail |  | A plain slab with a gap beside it. |
+| Near the side entrance | fail |  | Light leaks along the foot of the recess. |
+| Near the beds | fail |  | Leaves hang over bare paving with no soil. |
+
+**release 20, round 2 critic: 3 of 4 off**
 
 layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
 

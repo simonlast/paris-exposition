@@ -645,7 +645,7 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 | <img src="../../public/photos/thumbs/CNAM-II-65.webp" width="300" alt="Photograph CNAM-II-65"> | <img src="../../critique/pictures/CNAM-II-65/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 26 |
 
-**release 11, round 1: 3 of 4 off**
+**release 20, round 1: 3 of 4 off**
 
 layout 3 · shape 2 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
 
@@ -673,7 +673,7 @@ layout 3 · shape 2 · art 4 · materials 3 · planting 3 · light 2.5 · beauty
 | <img src="../../public/photos/thumbs/CNAM-II-51.webp" width="300" alt="Photograph CNAM-II-51"> | <img src="../../critique/pictures/CNAM-II-51/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 45 |
 
-**release 11, round 1: 3 of 4 off**
+**release 20, round 1: 3 of 4 off**
 
 layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
 
