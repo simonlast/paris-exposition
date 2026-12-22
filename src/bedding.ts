@@ -1485,7 +1485,7 @@ const species = {
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
-  quickset: { grow: quickset, near: 15, coarse: 3, forms: 4 },
+  quickset: { grow: quickset, near: 7, coarse: 3, forms: 4 },
   spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
 }

@@ -155,7 +155,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
         .replace('#include <opaque_fragment>', distantAir())
   }
   const stand = crown(5, 1)
-  const ragged = [crown(5, 1, 110), crown(11, 1, 110), crown(23, 1, 110)]
+  const ragged = [crown(5, 1, 90), crown(11, 1, 90), crown(23, 1, 90)]
   // The river's mirror takes whole blocks. The eye chooses among small clusters.
   const cell = ([x, z]: (typeof sites)[number], size: number) =>
     [Math.floor(x / size), Math.floor(z / size)].join()
