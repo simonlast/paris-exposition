@@ -244,7 +244,7 @@ function front(f: Form, dressed: boolean) {
     return word.length === 1 ? block(word, l, r, 2.936, h, cut) : setLine(word, l, r, 2.936, h, cut, 0.26)
   })
   f.use('plaster', cream, 0.6)
-  for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) words(shift(drawn, x * 0.006, y * 0.006), bed, 0.002)
+  for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) words(shift(drawn, x * 0.006, y * 0.006), bed + 0.002, 0)
   f.use('plaster', cream, 0.99)
   words(drawn, bed, 0.012)
 }
