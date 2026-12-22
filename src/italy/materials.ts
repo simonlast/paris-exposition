@@ -1,0 +1,203 @@
+import * as T from 'three'
+import { uvSpan } from '../cours/form.ts'
+import type { Finishes } from '../streetMaterials.ts'
+import type { ItalianFinish } from './mould.ts'
+
+// Marks shared by every wall. vPlan is metres on the face, vSite the world.
+const common = `
+uniform sampler2D grain,weather;varying vec2 vPlan;varying vec3 vSite;varying float vUp;
+float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+// Dark, soot-tinged runs below the copings and a pale splash line at the foot.
+vec3 aged(vec3 c,float porous){
+  float wall=1.-smoothstep(.35,.8,abs(vUp));
+  float h=vSite.x*.1+vSite.z*.995+(vSite.x*.995-vSite.z*.1)*.73;
+  float run=texture2D(weather,vec2(h*.62,vSite.y*.045)).r;
+  float cloud=texture2D(weather,vec2(h,vSite.y)*.083).r;
+  float drip=smoothstep(.42,.85,run);
+  float coping=smoothstep(18.55,19.55,vSite.y)*step(vSite.y,19.85);
+  float under=smoothstep(15.2,16.3,vSite.y)*(1.-smoothstep(16.6,17.,vSite.y));
+  c*=1.-wall*drip*(.1*porous+.5*coping+.12*under);
+  c*=1.-.16*porous*(cloud-.35);
+  float splash=wall*(1.-smoothstep(.05,.5+.35*cloud,vSite.y));
+  c*=mix(vec3(1.),vec3(.78,.73,.66),splash*.8);
+  // Dust and lichen settle on ledges.
+  c*=mix(vec3(1.),vec3(.82,.8,.74),smoothstep(.6,.95,vUp)*(.35+.6*cloud));
+  return c;
+}
+`
+type Patch = { map: string; rough?: string; pars?: string }
+const patches: Record<ItalianFinish, Patch> = {
+  // The piers and walls are floated smooth in the photographs, a grey stone
+  // finish with cloudy patches and hardly a joint.
+  travertine: {
+    map: `
+    vec2 bed=vPlan/vec2(1.32,.545);bed.x+=.5*mod(floor(bed.y),2.);
+    vec2 cell=floor(bed),part=fract(bed),fw=fwidth(bed);
+    float tone=hash21(cell);
+    vec2 edge=min(part,1.-part)/max(fw,vec2(1e-4));
+    float wide=clamp(1.6-3.*max(fw.x,fw.y*.5),0.,1.);
+    float joint=(1.-smoothstep(.3,1.5,min(edge.x+step(.5,vUp)*9.,edge.y+step(.5,vUp)*9.)))*wide;
+    float fine=texture2D(grain,vPlan*vec2(.55,1.9)+tone*7.).g-.245;
+    float broad=texture2D(grain,vPlan*.19+tone).g-.245;
+    float cloud=texture2D(weather,vPlan*vec2(.21,.27)+tone*3.).r-.35;
+    float veins=texture2D(weather,vec2(vPlan.x*.12+tone*5.,vPlan.y*1.35)).r;
+    float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
+    vec3 c=diffuseColor.rgb*(1.+.035*(tone-.5)+.9*fine+.8*broad-.34*cloud);
+    c*=mix(vec3(1.03,1.,.95),vec3(.93,.94,.96),smoothstep(.2,.6,veins));
+    c*=1.-.16*pit;c*=1.-.07*joint;
+    diffuseColor.rgb=aged(c,1.);`,
+  },
+  // Fine white stone of the mouldings, joined every metre and a half.
+  marble: {
+    map: `
+    float fine=texture2D(grain,vPlan*1.3).g-.245;
+    float broad=texture2D(grain,vPlan*.23+.37).g-.245;
+    float fw=fwidth(vPlan.x);
+    float j=abs(fract(vPlan.x/1.46)-.5)*1.46;
+    float joint=(1.-smoothstep(fw*.3,fw*1.4,.73-j))*clamp(1.5-fw*30.,0.,1.)*(1.-smoothstep(.4,.8,abs(vUp)));
+    float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
+    vec3 c=diffuseColor.rgb*(1.+.55*fine+.55*broad-.12*vein);
+    c*=1.-.2*joint;
+    diffuseColor.rgb=aged(c,.55);`,
+  },
+  // Long Roman bricks, 4.45 cm to a course and about 36 cm to a stretcher by
+  // the spectrum of both plates. Cream, straw and rose, they stand proud of raked
+  // joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
+  // The sun's angle to the wall decides where the joints and set-back bricks
+  // lie in the shadow of their neighbours.
+  brick: {
+    pars: `
+const vec2 brickSize=vec2(.36,.0445);
+vec3 laid(vec2 p,out vec2 part){
+  vec2 bed=p/brickSize;float row=floor(bed.y);
+  bed.x+=.5*mod(row,2.)+.2*(hash21(vec2(row,3.))-.5);
+  part=fract(bed);
+  return vec3(floor(bed.x),row,step(hash21(vec2(floor(bed.x),row)+41.),.2));
+}
+// One where a brick stands at the face, nought in a joint or a set-back brick.
+float proud(vec2 p,vec2 soft){
+  vec2 part;vec3 cell=laid(p,part);
+  vec2 near=min(part,1.-part)*brickSize;
+  vec2 cut=smoothstep(vec2(.003,.0045)-soft*.5,vec2(.003,.0045)+soft*.5,near);
+  return cut.x*cut.y*(1.-cell.z);
+}`,
+    map: `
+    vec2 part,fw=max(fwidth(vPlan),vec2(1e-5));
+    vec3 cell=laid(vPlan,part);
+    float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
+    float far=smoothstep(.3,1.1,max(fw.x/brickSize.x,fw.y/brickSize.y));
+    vec3 straw=vec3(.63,.56,.47),cream=vec3(.74,.685,.59),rose=vec3(.57,.465,.4),umber=vec3(.44,.385,.34);
+    vec3 fired=(pick<.42?cream:pick<.72?straw:pick<.92?rose:umber)*(.86+.28*tone);
+    fired=mix(fired,vec3(.645,.575,.49),far);
+    vec2 edge=min(part,1.-part)*brickSize;
+    vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
+    float body=mix(cut.x*cut.y,.78,far);
+    float raised=proud(vPlan,fw);
+    float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
+    float broad=texture2D(weather,vPlan*.12).r-.35;
+    vec3 c=mix(vec3(.5,.455,.39)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    #if NUM_DIR_LIGHTS > 0
+      vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
+      vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);
+      float area=ux.x*uy.y-ux.y*uy.x;
+      vec3 along=(px*uy.y-py*ux.y)/area,up=(py*ux.x-px*uy.x)/area;
+      vec3 sunward=directionalLights[0].direction;
+      float facing=dot(sunward,normalize(vNormal));
+      if(facing>.02&&abs(area)>1e-12){
+        vec2 lean=vec2(dot(sunward,along),dot(sunward,up))/facing*.02;
+        lean*=min(1.,.06/max(length(lean),1e-4));
+        float hidden=max(proud(vPlan+lean*.5,fw),proud(vPlan+lean,fw));
+        float shade=(1.-raised)*hidden;
+        shade=mix(shade,.38*min(1.,length(lean)/.03),far);
+        c*=1.-.56*shade;
+      }
+    #endif
+    c*=diffuseColor.rgb*(1.-.15*broad)*mix(.8+.2*raised,.93,far);
+    diffuseColor.rgb=aged(c,.7);`,
+    rough: 'roughnessFactor=mix(.96,.86,body);',
+  },
+  tile: {
+    map: `
+    float ash=texture2D(grain,vPlan*1.9).g-.245;
+    float kiln=texture2D(weather,vPlan*.19).r-.35;
+    diffuseColor.rgb*=1.+1.1*ash-.35*kiln;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.19,.15),.3*smoothstep(.45,.8,texture2D(weather,vPlan*.61).r));`,
+  },
+  // Green-grey Greek marble, with waves of darker mica.
+  cipollino: {
+    map: `
+    float bend=texture2D(weather,vPlan*.6).r;
+    float wave=.5+.5*sin(22.*(vPlan.x*.35+vPlan.y+1.3*bend));
+    float fine=texture2D(grain,vPlan*1.7).g-.245;
+    diffuseColor.rgb*=mix(vec3(.74,.76,.78),vec3(1.08,1.07,1.05),smoothstep(.15,.85,wave))*(1.+.6*fine);`,
+  },
+  walnut: {
+    map: `
+    float ring=texture2D(weather,vec2(vPlan.x*3.1,vPlan.y*.22)).r;
+    float fibre=texture2D(grain,vec2(vPlan.x*9.,vPlan.y*.5)).g-.245;
+    diffuseColor.rgb*=.78+.62*ring+1.2*fibre;`,
+  },
+  // Dull patina. The rubbed relief stays browner than the hollows.
+  bronze: {
+    map: `
+    float patch0=texture2D(weather,vPlan*1.1).r;
+    float fine=texture2D(grain,vPlan*2.6).g-.245;
+    diffuseColor.rgb*=1.+.9*fine;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.095,.06),.55*smoothstep(.35,.75,patch0));`,
+  },
+  gilt: { map: '' },
+  iron: { map: '' },
+  shade: { map: '' },
+}
+const surface: Record<ItalianFinish, { roughness: number; metalness?: number; bump?: number }> = {
+  travertine: { roughness: 0.9, bump: 0.5 },
+  marble: { roughness: 0.74, bump: 0.22 },
+  brick: { roughness: 0.9, bump: 0.45 },
+  tile: { roughness: 0.82, bump: 0.4 },
+  cipollino: { roughness: 0.34 },
+  walnut: { roughness: 0.52, bump: 0.2 },
+  bronze: { roughness: 0.5, metalness: 0.55 },
+  gilt: { roughness: 0.36, metalness: 0.8 },
+  iron: { roughness: 0.6, metalness: 0.4 },
+  shade: { roughness: 0.4 },
+}
+export function italianMaterials(finishes: Finishes) {
+  const make = (finish: ItalianFinish) => {
+    const { roughness, metalness = 0, bump = 0 } = surface[finish]
+    const { map, rough = '', pars = '' } = patches[finish]
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness, metalness })
+    if (bump) {
+      m.normalMap = finishes.stucco.normalMap
+      m.normalScale = new T.Vector2(bump, bump)
+    }
+    if (finish === 'gilt') m.color.set(0xc9b07c)
+    m.customProgramCacheKey = () => 'italy-' + finish
+    m.onBeforeCompile = (s) => {
+      s.uniforms.grain = { value: finishes.stucco.map }
+      s.uniforms.weather = { value: finishes.smudge }
+      s.vertexShader =
+        'varying vec2 vPlan;varying vec3 vSite;varying float vUp;\n' +
+        s.vertexShader
+          .replace('void main() {', `#define uv (uv*${uvSpan}.)\nvoid main() {`)
+          .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb=color.rgb*color.rgb;')
+          .replace(
+            '#include <uv_vertex>',
+            '#include <uv_vertex>' + (bump ? '\nvNormalMapUv=uv*1.35;' : ''),
+          )
+          .replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\nvPlan=uv;vSite=(modelMatrix*vec4(position,1.)).xyz;vUp=normal.y;',
+          )
+      s.fragmentShader =
+        common +
+        s.fragmentShader
+          .replace('#include <color_fragment>', '#include <color_fragment>\n' + map)
+          .replace('void main() {', pars + '\nvoid main() {')
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + rough)
+    }
+    return m
+  }
+  return Object.fromEntries(
+    (Object.keys(patches) as ItalianFinish[]).map((k) => [k, make(k)]),
+  ) as Record<ItalianFinish, T.MeshStandardMaterial>
+}
