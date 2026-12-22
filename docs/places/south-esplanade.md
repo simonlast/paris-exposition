@@ -22,6 +22,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
 | Restaurant and club of the press (33) | One building round the trunks of the trees, x -122 to -87, z 243 to 278. Outline plan IV (I 109), walls and windows A73233X, roofs over the gate A48046S. `src/outer/pressePlan.ts` |
+| Restaurant de l'Écureuil (28) | I 45 on plan II, x 90.9 to 119, z 531 to 553. Only the plan shows it. Bend round the large floor at (108.9, 543.6). `src/outer/ecureuilPlan.ts` |
 | Offices of the station (34) | Low row, x -115 to -73, z 225 to 234. Plan IV and the edge of A73233X. `src/outer/officesPlan.ts` |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
 | Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |

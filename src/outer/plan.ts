@@ -2,7 +2,9 @@
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 import { cresHit } from './cresPlan.ts'
+import { ecureuilHit } from './ecureuilPlan.ts'
 import { officesHit } from './officesPlan.ts'
+import { parkHallHit } from './parkHallPlan.ts'
 import { presseHit } from './pressePlan.ts'
 import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
@@ -86,7 +88,10 @@ export const outer = {
   Crès: { x: 0, z: 0.55, bearing: 0 },
   // So that the trunks of esplanadeTrees.json stand in its piers.
   'Restaurant de la Presse': { x: 0.6, z: 0.15, bearing: 0 },
+  // West of the Pont des Invalides, through the camera of A-144_0048.
+  'Hall of the park': { x: -306.1, z: 116.35, bearing: -5.71 },
   'Station offices': { x: 0.6, z: 0.15, bearing: 0 },
+  Écureuil: { x: 0.6, z: 0.15, bearing: 0 },
   'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
@@ -101,6 +106,8 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '42': 'Crès',
   '33': 'Restaurant de la Presse',
   '34': 'Station offices',
+  '28': 'Écureuil',
+  '60': 'Hall of the park',
   '62b': 'Restaurant japonais',
   '63': 'Autriche',
   '63b': 'Autriche',
@@ -303,6 +310,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '136') return quayHit(x, z, pad)
   if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
   if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
+  if (ref === '28') return ecureuilHit(x - outer.Écureuil.x, z - outer.Écureuil.z, pad)
   if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
   const {
     x: X,
@@ -324,6 +332,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120h') return bourgeoisHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
+  if (ref === '60') return parkHallHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '62b') return japonHit(u, v, pad)
