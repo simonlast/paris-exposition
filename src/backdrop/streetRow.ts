@@ -589,14 +589,14 @@ const place: Front[] = [
 export const changed: readonly {
   at: readonly [x: number, z: number]
   eaves: number
-  metal?: boolean
+  alone?: boolean
 }[] = [
   { at: [-139.6, 239.5], eaves: 0 },
   { at: [-138, 479.9], eaves: 20 },
   { at: [-146.9, 583.3], eaves: 21 },
   { at: [-152.1, 608.2], eaves: 17 },
-  // Its tiles came later. The plate shows the seams of a zinc roof.
-  { at: [-346.7, -129.3], eaves: 27.4, metal: true },
+  // It stood alone above the garden, bare walled, under a zinc roof whose seams show.
+  { at: [-346.7, -129.3], eaves: 27.4, alone: true },
   { at: [-360.6, -132.7], eaves: 0 },
   { at: [-363.3, -156.4], eaves: 0 },
 ]

@@ -75,7 +75,17 @@ export function buildCity(data: ArrayBuffer): Built {
     const other = changed.find(
       ({ at }) => p.detailed && x.some((v, i) => Math.hypot(v - at[0], z[i] - at[1]) < 0.15),
     )
-    return !other ? p : other.eaves ? { ...p, eaves: other.eaves, mark: other.metal ? 0 : p.mark } : []
+    if (!other) return p
+    if (!other.eaves) return []
+    if (!other.alone) return { ...p, eaves: other.eaves }
+    // Walls towards the lower house at its left are blank, and only its light wells have windows.
+    const n = x.length
+    const [ring, ...yards] = p.rings
+    const side = ring.side.map((kind, i) => {
+      const [dx, dz] = [x[(i + 1) % n] - x[i], z[(i + 1) % n] - z[i]]
+      return kind === 1 && dz < -0.7 * Math.hypot(dx, dz) ? 5 : kind
+    })
+    return { ...p, eaves: other.eaves, mark: 0, rings: [{ ...ring, side }, ...yards] }
   })
   for (const { corners, eaves } of gone) plots.push(mansion(corners, eaves))
   const { of, packs } = faces(plots)
