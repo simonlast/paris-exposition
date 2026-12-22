@@ -1560,6 +1560,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "120c",
+  "name": "Pharmacie du village",
+  "x": -327.91,
+  "z": -50.47,
+  "w": 11.9,
+  "d": 6.1,
+  "h": 9,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A45698S",
+  "evidence": "plan"
+ },
+ {
   "ref": "120e",
   "name": "Maison de Tous",
   "x": -375.33,

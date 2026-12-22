@@ -301,6 +301,12 @@ function exposure(id: string): {
     // Low morning sun along the street of the village, its fronts to the north in shade.
     case 'A47996S':
       return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // An even light under the chestnuts in the middle of July.
+    case 'A45698S':
+      return { sun: paris(198, 13.5), haze: 0.9, strength: 1.1, sky: 1.05, environment: 1 }
+    // A low sun from the right reaches the show window between the leaves.
+    case 'A45652XS':
+      return { sun: paris(182, 9.5), haze: 0.4, strength: 2, sky: 1, environment: 0.85 }
     // Morning sun along the river front of the Maison de Tous, through the chestnuts.
     case 'A47987S':
       return { sun: paris(262, 9.4), haze: 0.6, strength: 1.9, sky: 1, environment: 0.9 }
