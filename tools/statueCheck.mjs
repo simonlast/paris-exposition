@@ -46,9 +46,13 @@ export function offRatios(ratios) {
 }
 
 // A carving that was already there and failing may give way to one that still fails, when a
-// critic who doesn't know which is which finds the new one less bad. Not for human figures.
+// critic who doesn't know which is which finds the new one less bad (Simon, 22 December 2026:
+// "feel free to ship anything that's a step up"). A human figure must also have the plate's proportions.
 export const gains = (row) =>
-  !!row.instead?.shape && !row.human && row.instead.shape !== row.shape && row.bad < row.instead.bad
+  !!row.instead?.shape &&
+  (!row.human || !offRatios(row.ratios).length) &&
+  row.instead.shape !== row.shape &&
+  row.bad < row.instead.bad
 
 // Each fault is one line that says what to do about it.
 export function faults(casts, all, shapeOf, hasSheet) {

@@ -41,6 +41,10 @@ import linaURL from './lina.bin?url'
 import linaPrintsURL from './lina.webp?url'
 import beckerPrintsURL from './becker.webp?url'
 import reineURL from './reine.bin?url'
+import acropoleGoodsURL from './acropole.bin?url'
+import acropolePrintsURL from './acropoleGoods.webp?url'
+import alexandreURL from './alexandre.bin?url'
+import alexandrePrintsURL from './alexandre.webp?url'
 import dumasURL from './dumas.bin?url'
 import dumasPrintsURL from './dumas.webp?url'
 import siegelURL from './siegel.bin?url'
@@ -69,6 +73,8 @@ import {
   reineFinishes,
   siegelFinishes,
   dumasFinishes,
+  alexandreFinishes,
+  acropoleFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -124,6 +130,8 @@ export async function streetMaterials(
       | 'reine'
       | 'siegel'
       | 'dumas'
+      | 'alexandre'
+      | 'acropole'
       | 'kiss',
       ReturnType<typeof loadStock>
     >
@@ -200,6 +208,8 @@ export async function streetMaterials(
     pleyel,
     siegel,
     dumas,
+    alexandre,
+    acropole,
     reine,
     kiss,
     castNormals,
@@ -257,6 +267,10 @@ export async function streetMaterials(
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
     displays.dumas ?? loadStock(loader, dumasURL, dumasPrintsURL, 'Dumas', dumasFinishes),
+    displays.alexandre ??
+      loadStock(loader, alexandreURL, alexandrePrintsURL, 'Alexandre', alexandreFinishes),
+    displays.acropole ??
+      loadStock(loader, acropoleGoodsURL, acropolePrintsURL, 'Acropole', acropoleFinishes),
     displays.reine ?? loadStock(loader, reineURL, reinePrintsURL, 'Reine', reineFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
@@ -779,10 +793,11 @@ export async function streetMaterials(
   }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
+    color: 0xd2d2d2,
     roughness: 0.35,
     emissiveMap: painted,
-    emissive: 0xffddaf,
-    emissiveIntensity: 0.21,
+    emissive: 0xfff4e4,
+    emissiveIntensity: 0.08,
   })
   const ceramic = new T.MeshStandardMaterial({ roughness: 0.19, metalness: 0.18, envMapIntensity: 1.6 })
   const opal = new T.MeshStandardMaterial({
@@ -996,6 +1011,8 @@ export async function streetMaterials(
     pleyel,
     siegel,
     dumas,
+    alexandre,
+    acropole,
     reine,
     kiss,
     linaSky,
