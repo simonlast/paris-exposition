@@ -32,8 +32,8 @@ export const stuffs = {
   },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
-    colour: 0xcfcabf,
-    bloom: 0xbdb7aa,
+    colour: 0xd6ccbb,
+    bloom: 0xc6bba7,
     hollow: 0x6d685e,
     roughness: 0.93,
     metalness: 0,
@@ -57,6 +57,14 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
+// Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
+const FRONT: [string, number, number][] = [
+  ['rock', 0.0, 0.05],
+  ['seated', 0.001, 0.119],
+]
+// Figure, depth behind the front and metres up.
+const SIDE: [string, number, number][] = [
+]
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
@@ -69,17 +77,7 @@ export const sites: Site[] = [
     scale: 0.95,
   },
   ...gatePanels(),
-  {
-    // Pierre Braecke's frieze. Its origin is the front of the upper hall.
-    name: 'Belgique · frieze over the entrance',
-    cast: 'braecke-front',
-    stuff: 'hallStaff',
-    x: 23.317,
-    y: 10.676,
-    z: -133.509,
-    facing: -84.29,
-    reach: 90,
-  },
+  ...belgianFrieze(),
 ]
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
@@ -103,4 +101,39 @@ function gatePanels(): Site[] {
       })),
     ),
   )
+}
+
+// Pierre Braecke's lost frieze. Positions on the front are read from plate 85.
+// A47136S shows robed figures in the openings of the side, too small to tell
+// apart, so which one stands where is inferred there.
+function belgianFrieze(): Site[] {
+  // Front of the upper hall, on its axis, in world metres.
+  const x = 23.317,
+    y = 10.676,
+    z = -133.509,
+    turn = -84.29
+  const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
+    const a = (turn + side) * (Math.PI / 180),
+      [half, middle] = side ? [5.55, 7.14] : [0, 0]
+    // Along the front, then round the corner on to one of the long sides.
+    const b = turn * (Math.PI / 180),
+      s = Math.sign(side)
+    const u = s * half,
+      v = -middle
+    return {
+      name: 'Belgique · frieze',
+      cast: 'belgian-' + cast,
+      stuff: 'hallStaff',
+      x: x + u * Math.cos(b) + v * Math.sin(b) + across * Math.cos(a) + out * Math.sin(a),
+      y: y + up,
+      z: z - u * Math.sin(b) + v * Math.cos(b) - across * Math.sin(a) + out * Math.cos(a),
+      facing: turn + side,
+      reach: 45,
+    }
+  }
+  const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
+  const sides = [-90, 90].flatMap((side) =>
+    SIDE.map(([cast, depth, up]) => site(cast, Math.sign(side) * (depth - 7.14), up, 0, side)),
+  )
+  return [...front, ...sides]
 }

@@ -28,6 +28,7 @@ export const upperHall = {
   ],
 }
 const { half, front, back, recess, opening, notch, sideOpenings } = upperHall
+const ground = 0x1c1916
 const deep = front - back,
   middle = (front + back) / 2
 
@@ -85,8 +86,8 @@ function frontWall() {
   // Name panel with its sunk letters and the device at each end.
   block(-2.35, 2.37, 9.88, 10.75, z + 0.07, z - 0.1, cap)
   inscribe('belgique', belgique, 0.02, 10.205, z + 0.071)
-  // Dark back of the recess, the beam over it and the main cornice.
-  block(-o, o, notch.sill, head + 0.4, in_ + 0.03, in_ - 0.05, shade)
+  // The ground behind the figures is almost black in both plates.
+  block(-o, o, notch.sill, head + 0.4, in_ + 0.03, in_ - 0.05, ground)
   block(-4.4, 4.4, head, 12.95, z - 0.42, in_ - 0.02, bed)
   dentils(-3.7, 3.68, 11, 0.35, 12.58, 0.21, z - 0.2, 0.5)
   block(-4.4, 4.4, 12.92, 13.17, z + 0.62, in_, face)
@@ -105,7 +106,7 @@ function sideWall() {
     // A lower row of small openings holds ornament that no plate shows clearly.
     block(at(a), at(b), 9.6, 9.98, 0, -recess, face)
     block(at(a), at(b), 9.98, 10.72, -0.28, -recess, bed)
-    block(at(a), at(b), sill, head + 0.4, -recess + 0.03, -recess - 0.05, shade)
+    block(at(a), at(b), sill, head + 0.4, -recess + 0.03, -recess - 0.05, ground)
     block(at(a), at(b), head, 12.95, -0.42, -recess - 0.02, bed)
     const long = at(b) - at(a),
       n = Math.max(2, Math.round(long / 0.72))

@@ -170,7 +170,7 @@ def bake(low, uv, idx, high, size):
     d, i = cKDTree(hv).query(p, k=6, workers=-1)
     w = 1 / (d + 1e-6)
     n = (hn[i] * w[..., None]).sum(1)
-    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     q = (hv[i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
     log('texels', len(p))
     ao = shade([caster(hv, hf)], q, n, reach=np.ptp(hv[:, 1]))
