@@ -18622,9 +18622,60 @@
  "A48013": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above",
+     "The leaves overhead hang as dark, folded rags; the photograph has spread chestnut fans that glow with sun",
+     "The climbers are thin broken strips and flat sheets that stop short, over four clipped balls; the photograph has thick untidy vines up to the eaves and loose pale shrubs",
+     "The right foreground lacks the striped awning, the ornate lamp and the hanging lantern",
+     "The roof is large outlined fish scales with a smooth gutter pipe; the photograph has small tight courses with separate edge tiles",
+     "The arched window of the porch has two childlike flower baskets and extra bars; the photograph has two tall uprights and bright reflections",
+     "A thin black line drops down the wall from the moulding under the gable"
+    ],
+    "holds": "The house, its porch, gateway, roofs and flower box stand where the photograph has them",
+    "close": [
+     {
+      "name": "01 open porch",
+      "real": false,
+      "true": false,
+      "worst": "flat sheets of leaves"
+     },
+     {
+      "name": "02 front, gateway and climbers",
+      "real": false,
+      "true": false,
+      "worst": "four clipped balls"
+     },
+     {
+      "name": "03 roof and gable",
+      "real": false,
+      "true": false,
+      "worst": "fish scales"
+     },
+     {
+      "name": "04 window with flower box",
+      "real": false,
+      "true": false,
+      "worst": "trunk across the window"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-16",

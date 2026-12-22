@@ -658,6 +658,36 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
+## A48013
+
+**Maison d’Alsace · Porch** · matters 3 of 5
+
+| Photograph | release 16 | release 17 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A48013.webp" width="300" alt="Photograph A48013"> | <img src="../../critique/pictures/A48013/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48013/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 48 | 35 |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above
+2. The leaves overhead hang as dark, folded rags; the photograph has spread chestnut fans that glow with sun
+3. The climbers are thin broken strips and flat sheets that stop short, over four clipped balls; the photograph has thick untidy vines up to the eaves and loose pale shrubs
+4. The right foreground lacks the striped awning, the ornate lamp and the hanging lantern
+5. The roof is large outlined fish scales with a smooth gutter pipe; the photograph has small tight courses with separate edge tiles
+6. The arched window of the porch has two childlike flower baskets and extra bars; the photograph has two tall uprights and bright reflections
+7. A thin black line drops down the wall from the moulding under the gable
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 open porch | fail | fail | flat sheets of leaves |
+| 02 front, gateway and climbers | fail | fail | four clipped balls |
+| 03 roof and gable | fail | fail | fish scales |
+| 04 window with flower box | fail | fail | trunk across the window |
+
+**Next:** Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above
+
 ## A45626S
 
 **Halte-relais · Café and sign tower** · matters 3 of 5
@@ -1536,15 +1566,6 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|
 | <img src="../../public/photos/thumbs/CNAM-II-60.webp" width="300" alt="Photograph CNAM-II-60"> | <img src="../../critique/pictures/CNAM-II-60/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 2 |
-
-## A48013
-
-**Maison d’Alsace · Porch** · matters 3 of 5
-
-| Photograph | release 16 | release 17 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A48013.webp" width="300" alt="Photograph A48013"> | <img src="../../critique/pictures/A48013/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48013/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 48 | 35 |
 
 ## A46338S
 
