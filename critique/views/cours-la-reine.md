@@ -115,41 +115,6 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beau
 
 **Next:** The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.
 
-## A46201
-
-**Czechoslovakia · Garden in September** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46201.webp" width="300" alt="Photograph A46201"> | <img src="../../critique/pictures/A46201/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46201/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46201/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46201/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46201/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46201/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46201/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 39 | 41 | 42 | 43 | 48 | 48 | 47 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Right half: the photograph has a deep, continuous mass of dark chestnut trees with many trunks and shade below. The scene has one tall tree and a few small ones, leaving open sky, a big brown roof and a long windowed hall in view.
-2. The fountain statue: the photograph shows a twisting body with bent legs and a broad mass of hair and arms overhead. The scene has a stiff, straight, faceless doll with holes between arms and head, on a thicker, blockier pedestal.
-3. The pavilion front: the photograph has small, uneven, deep-red tiles and a dense, curling heraldic lion. The scene has large, flat, bright orange tiles and a thin, sprawling lion that is hard to recognise.
-
-**release 20, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 3
-
-1. The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame
-2. Fountain figure is an upright wax doll with tube legs, no face and no hands; the plate has a twisting draped nude on clustered shafts with full capitals
-3. Lion relief is a thin lizard with sausage limbs; the plate has a broad heraldic lion that fills its panel. The pier covers its head
-4. Statue on the prow is a faceless mannequin with ball knees; the plate has one slim continuous bow with the legs together
-5. Red cladding is a few large flat orange trays; the plate has many fine uneven mottled courses
-6. Lawn is a raised slab with a dark cut edge and pixel-edged green patches spill over the gravel
-7. Flowers are flat pink and green squares, some through the bowls
-8. Kiosk opening is a flat black rectangle; the plate shows goods hanging and on the counter
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Fountain figure | fail | fail | wax doll |
-| Lion relief | fail | fail | lizard-like animal |
-
-**Next:** The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame
-
 ## A45526
 
 **Sweden · Portico and urn** · matters 3 of 5
@@ -417,6 +382,53 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 7. The lawn is flat green felt, and the lettered post at the right edge is missing
 
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
+
+## A46201
+
+**Czechoslovakia · Garden in September** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46201.webp" width="300" alt="Photograph A46201"> | <img src="../../critique/pictures/A46201/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46201/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46201/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46201/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46201/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46201/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46201/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 39 | 41 | 42 | 43 | 48 | 48 | 47 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Right half: the photograph has a deep, continuous mass of dark chestnut trees with many trunks and shade below. The scene has one tall tree and a few small ones, leaving open sky, a big brown roof and a long windowed hall in view.
+2. The fountain statue: the photograph shows a twisting body with bent legs and a broad mass of hair and arms overhead. The scene has a stiff, straight, faceless doll with holes between arms and head, on a thicker, blockier pedestal.
+3. The pavilion front: the photograph has small, uneven, deep-red tiles and a dense, curling heraldic lion. The scene has large, flat, bright orange tiles and a thin, sprawling lion that is hard to recognise.
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 3
+
+1. The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame
+2. Fountain figure is an upright wax doll with tube legs, no face and no hands; the plate has a twisting draped nude on clustered shafts with full capitals
+3. Lion relief is a thin lizard with sausage limbs; the plate has a broad heraldic lion that fills its panel. The pier covers its head
+4. Statue on the prow is a faceless mannequin with ball knees; the plate has one slim continuous bow with the legs together
+5. Red cladding is a few large flat orange trays; the plate has many fine uneven mottled courses
+6. Lawn is a raised slab with a dark cut edge and pixel-edged green patches spill over the gravel
+7. Flowers are flat pink and green squares, some through the bowls
+8. Kiosk opening is a flat black rectangle; the plate shows goods hanging and on the counter
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain figure | fail | fail | wax doll |
+| Lion relief | fail | fail | lizard-like animal |
+
+**cours 9f41322a, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. The white figure on the fountain is a faceless wax woman with fused legs, standing straight; the photograph has a bent knee and a swaying body. She gives the view away at once
+2. The golden figure on the prow is a jointed mannequin with its legs apart; the photograph shows one long sinuous curve
+3. The lion is a thin, inflated lizard instead of the broad, shaggy lion of the photograph
+4. The red tiles are far too large and clean
+5. The flowers are flat paper squares, some piercing their bowls, and the stone of the basin has none of the photograph's stains
+6. The near tree is too large and cut by the frame, with too many bare pale branches
+7. The kiosk is an empty black opening where the photograph shows a display, and the lawn ends in a hard slab edge
+
+**Next:** The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame
 
 ## A45401S
 

@@ -3358,6 +3358,31 @@
       "worst": "lizard-like animal"
      }
     ]
+   },
+   {
+    "release": "cours 9f41322a",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The white figure on the fountain is a faceless wax woman with fused legs, standing straight; the photograph has a bent knee and a swaying body. She gives the view away at once",
+     "The golden figure on the prow is a jointed mannequin with its legs apart; the photograph shows one long sinuous curve",
+     "The lion is a thin, inflated lizard instead of the broad, shaggy lion of the photograph",
+     "The red tiles are far too large and clean",
+     "The flowers are flat paper squares, some piercing their bowls, and the stone of the basin has none of the photograph's stains",
+     "The near tree is too large and cut by the frame, with too many bare pale branches",
+     "The kiosk is an empty black opening where the photograph shows a display, and the lawn ends in a hard slab edge"
+    ],
+    "holds": "The chestnuts form one deep wall that rises to the right, with shade beneath and dappled light on clear gravel, and the pavilion, prow and fountain stand where the photograph has them"
    }
   ],
   "pictures": [
