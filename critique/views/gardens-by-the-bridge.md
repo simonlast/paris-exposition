@@ -4,51 +4,6 @@
 
 [All views](../climb.md)
 
-## A47096S
-
-**Pavillon du Gant · Across to Pomone** · matters 5 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47096S.webp" width="300" alt="Photograph A47096S"> | <img src="../../critique/pictures/A47096S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47096S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 59 | 58 |
-
-- **Simon, release 8:** Definitely better. The grass is completely flat, the paving is one grey mass without slabs, and the roof on the left is wrong.
-
-**release 8, first look: 1.5 of 4 off**
-
-1. The right side is blocked. The photograph shows a clear view of the dark building with bold gold scrolls and a raised sign panel on the roof; the scene puts a brown pylon, a wall, a green statue and an orange flower bed there, and the building behind is dim with its sign missing.
-2. The white buildings are too grey and dull. The photograph shows bright sunlit walls with pale marble veining and crisp shade; the scene has flat beige-grey walls with little sun, and its posts are a stronger orange-red than the faded pink ones.
-3. The ground in front differs. The photograph shows one broad, worn stone kerb with a rounded edge and real grass blades; the scene has two thin sharp steps, a smooth blotchy lawn and an extra row of chairs at left.
-
-**signs 1df20fed, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
-2. The terraced building: brilliant white, finely mottled walls with tan trim and a thick dark clipped hedge on each terrace. The scene has a grey-brown block with large repeating stamped shapes and a thin row of spiky plants.
-3. The shaft: a pale pink post with a slim ribbed bud, a carved collar and thick moulded garlands. The scene has flat orange with a straight colour change, a faceted striped balloon on brown balls, and thin loose cords.
-4. Right side: a raised roof sign with rounded uprights and a figure panel, a tall lamp post, a glowing gold frieze of packed rings and orange blinds. The scene has no sign or lamp, thin brown rings and empty grey glass, and a green statue and an orange bed stand where the photograph has hedge and lawn.
-5. The pierced wall: a fine, dense plant relief that runs on from block to block. The scene repeats one coarse tile of a bean-shaped hole and two blank ovals, boxed in by black joints.
-6. The tubs: long straight fronts with about six small zigzags in view, under one dense mound of small pointed leaves. The scene has rounded bowls with a few large zigzags, balls of flat star-shaped paper petals and big round leaves.
-7. The garden kerb: a tall moulded stone edge with a clear upright face and a crisp corner. The scene has a low, soft ramp almost level with the slabs, with joints that bend.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Porch and pierced wall | fail | fail | One coarse tile, stamped over the whole wall with black joints. |
-| Flower tub, near | fail | fail | Tight balls of flat star-shaped paper petals, nearly all one size. |
-| Flower tub, far | fail | fail | A rounded bowl with about four big zigzags instead of a straight front with six. |
-| Carved shaft and rosette screen | fail | fail | The rosettes are loops of wire instead of solid scaled medallions. |
-| Terraced building | fail | fail | Grey-brown walls with large stamped shapes instead of mottled white. |
-| Gallery and signpost | fail | fail | The raised roof sign and the lamp post are missing. |
-| Kerb, path and lawn | fail | fail | The kerb is a low, melted ramp instead of a tall cut stone. |
-| From 4 m: porch | fail |  | A pure black doorway with no depth, and steps without joints or wear. |
-| From 2.5 m: near tub | fail |  | Flower balls hang in the air clear of the leaves. |
-| From 4 m: shaft and screen | fail |  | Rosettes like piped icing, and garlands that barely touch the shaft. |
-| From 2.5 m: kerb | fail |  | A ragged black line between slabs and kerb, and no cut edge. |
-
-**Next:** The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
-
 ## A45591S
 
 **Lambert garden · Towards the south** · matters 5 of 5
@@ -147,6 +102,63 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · be
 1. The statue at right is a crude dummy and too large. The photograph shows a slim bronze mother with a bent head, hair, face and modelled limbs leaning to her child; the scene has an upright blob with an egg head, no face and no hands.
 2. The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost. *Does not count: the row of chairs, which we chose to leave out.*
 3. The display at right is wrong. The photograph shows a wide bank of potted flowers and dense bushes covering the wall, below a lighter scalloped shell with raised ribs; the scene has a narrower heap, bare flat red wall and a dark flat shell.
+
+## A47096S
+
+**Pavillon du Gant · Across to Pomone** · matters 5 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47096S.webp" width="300" alt="Photograph A47096S"> | <img src="../../critique/pictures/A47096S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47096S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 59 | 58 |
+
+- **Simon, release 8:** Definitely better. The grass is completely flat, the paving is one grey mass without slabs, and the roof on the left is wrong.
+
+**release 8, first look: 1.5 of 4 off**
+
+1. The right side is blocked. The photograph shows a clear view of the dark building with bold gold scrolls and a raised sign panel on the roof; the scene puts a brown pylon, a wall, a green statue and an orange flower bed there, and the building behind is dim with its sign missing.
+2. The white buildings are too grey and dull. The photograph shows bright sunlit walls with pale marble veining and crisp shade; the scene has flat beige-grey walls with little sun, and its posts are a stronger orange-red than the faded pink ones.
+3. The ground in front differs. The photograph shows one broad, worn stone kerb with a rounded edge and real grass blades; the scene has two thin sharp steps, a smooth blotchy lawn and an extra row of chairs at left.
+
+**signs 1df20fed, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
+2. The terraced building: brilliant white, finely mottled walls with tan trim and a thick dark clipped hedge on each terrace. The scene has a grey-brown block with large repeating stamped shapes and a thin row of spiky plants.
+3. The shaft: a pale pink post with a slim ribbed bud, a carved collar and thick moulded garlands. The scene has flat orange with a straight colour change, a faceted striped balloon on brown balls, and thin loose cords.
+4. Right side: a raised roof sign with rounded uprights and a figure panel, a tall lamp post, a glowing gold frieze of packed rings and orange blinds. The scene has no sign or lamp, thin brown rings and empty grey glass, and a green statue and an orange bed stand where the photograph has hedge and lawn.
+5. The pierced wall: a fine, dense plant relief that runs on from block to block. The scene repeats one coarse tile of a bean-shaped hole and two blank ovals, boxed in by black joints.
+6. The tubs: long straight fronts with about six small zigzags in view, under one dense mound of small pointed leaves. The scene has rounded bowls with a few large zigzags, balls of flat star-shaped paper petals and big round leaves.
+7. The garden kerb: a tall moulded stone edge with a clear upright face and a crisp corner. The scene has a low, soft ramp almost level with the slabs, with joints that bend.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Porch and pierced wall | fail | fail | One coarse tile, stamped over the whole wall with black joints. |
+| Flower tub, near | fail | fail | Tight balls of flat star-shaped paper petals, nearly all one size. |
+| Flower tub, far | fail | fail | A rounded bowl with about four big zigzags instead of a straight front with six. |
+| Carved shaft and rosette screen | fail | fail | The rosettes are loops of wire instead of solid scaled medallions. |
+| Terraced building | fail | fail | Grey-brown walls with large stamped shapes instead of mottled white. |
+| Gallery and signpost | fail | fail | The raised roof sign and the lamp post are missing. |
+| Kerb, path and lawn | fail | fail | The kerb is a low, melted ramp instead of a tall cut stone. |
+| From 4 m: porch | fail |  | A pure black doorway with no depth, and steps without joints or wear. |
+| From 2.5 m: near tub | fail |  | Flower balls hang in the air clear of the leaves. |
+| From 4 m: shaft and screen | fail |  | Rosettes like piped icing, and garlands that barely touch the shaft. |
+| From 2.5 m: kerb | fail |  | A ragged black line between slabs and kerb, and no cut edge. |
+
+**signs 6f27a36d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Plaster is one even tone with razor edges and no joints, stains or chips; the pierced relief is a soft repeating stamp.
+2. The rosettes are pale solid discs at last, but lumpy, inflated and all alike. The plate has crisp overlapping scallops.
+3. A bank of trees behind the dark gallery hides its portal. The plate has open sky and one small tree.
+4. Flower heads are balls of cut-paper stars; shrub leaves are large folded polygons; the conifer is plastic.
+5. The terraced building is grey-brown with a stamped pattern. The plate is pale and veined, with dense clipped hedges on the terraces.
+6. The kerb is a shallow soft wave. The plate has a tall crisp moulding.
+7. Missing: the tall lamp before the gallery, the flowering bush left of the porch, the bright mosaic of the frieze.
+
+**Next:** The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
 
 ## A47095
 
@@ -297,48 +309,6 @@ layout 1 · shape 1.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 2. The lawns are flat, smooth green sheets with no blades. The dense dark flower border under the colonnade has become a sparse row of large separate plants with red cups, and the shrubs behind the left railing are missing.
 3. The left side has the wrong objects: the short carved stone post on the lawn is missing, and a tall white signpost stands behind the statue that the photograph does not show. The walls are also dull beige with orange undersides instead of bright sunlit white.
 
-## A47967S
-
-**Pavillon du Gant · Avenue windows** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../../critique/pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47967S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 45 | 40 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The panels above the windows are flat brown cut-outs with broken, empty shapes. The photograph shows pale raised relief full of leaves and animals, the same colour as the wall.
-2. The two display windows are blank brown rectangles. The photograph shows glass with figures, drapery and gloves arranged inside.
-3. The garden at the right corner is missing: the photograph has a raised curved lawn edge with a large tub of pink flowers and thick shrubs, the scene has bare paving and steps. The boxed trees are sparse and spiky where the photograph has full ones, and the white balls on the stepped parapets are absent.
-
-**signs 1df20fed, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3.5 · light 2 · beauty 2.5
-
-1. The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
-2. The tall evergreens: dense, dark, feathery columns, full almost to the tub. The scene has bare poles with a few large flat blades and the wall showing through, and one branch passes straight through a clipped bush.
-3. The animal reliefs: separate flat-faced animals and jagged peaks with crisp edges on a plain wall. The scene has one swollen, creased patch, with spikes running out into the bare wall.
-4. The glove window: slim, light figures and a bright heap of goods. The scene has grey dummies with helmet hair, tube arms and loose forearms standing upright in the cloth, and no reflection in the glass.
-5. The tops of the two bays: one flat wall whose outline steps up, with a short cap on each step and the globes tucked behind. The scene stacks slabs like a cake, each cap running the full width, with the globes balanced on the ends.
-6. The panel above the windows: fine upright lines over nearly its whole width. The scene has separate clusters of three ribs with wide blank gaps.
-7. The plaster is one smooth cream sheet with no joint, stain or chip, and the pierced wall repeats one tile in a grid with black joints.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Carved animals and wall | fail | fail | Animals, peaks and plants melt into one swollen, creased patch. |
-| Window with the glove display | fail | fail | Clay dummies with helmet hair, and loose forearms standing in the cloth. |
-| Small window and clipped trees | fail | fail | The tall trees are see-through poles with large flat blades. |
-| Corner, porch and pierced wall | fail | fail | The whole planted bed is missing. |
-| Stepped roof edge | fail | fail | Stacked slabs instead of one wall with a stepped outline. |
-| Carved shaft and gallery behind | fail | fail | A few bushes of huge folded paper leaves where a deep green bank should be. |
-| From 5 m: carved animals | fail |  | The reliefs look pressed into soft wax and fade into the wall. |
-| From 2.5 m: glove window | fail |  | Two figures are limbless sacks with a head on top. |
-| From 3 m: small window and trees | fail |  | A tree branch passes straight through the clipped bush. |
-| From 4 m: corner and porch | fail |  | The doorway is a flat black rectangle, and the same tile repeats in every row. |
-
-**Next:** The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
-
 ## A45568S
 
 **Place Clichy · Archer** · matters 3 of 5
@@ -394,6 +364,59 @@ layout 3 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beau
 1. The camera is misplaced, too far back and off to one side. The big jars and railings that frame the photograph are small and distant, and an empty floor, extra railing posts and steps fill the foreground.
 2. At right the photograph has dense dark shrubs and tall trees behind the jar and the carved pillar. The scene has almost no planting there, with a large extra building at the right edge and city roofs and chimneys on the skyline.
 3. The left building is weaker close up. The tall window panel has a dense pattern of jagged leaded shapes, but the scene has one plain diamond; the thick climbers hanging from the pergola are thin, and the two bushy conifers are sparse, large-leaved saplings.
+
+## A47967S
+
+**Pavillon du Gant · Avenue windows** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../../critique/pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47967S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 45 | 40 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The panels above the windows are flat brown cut-outs with broken, empty shapes. The photograph shows pale raised relief full of leaves and animals, the same colour as the wall.
+2. The two display windows are blank brown rectangles. The photograph shows glass with figures, drapery and gloves arranged inside.
+3. The garden at the right corner is missing: the photograph has a raised curved lawn edge with a large tub of pink flowers and thick shrubs, the scene has bare paving and steps. The boxed trees are sparse and spiky where the photograph has full ones, and the white balls on the stepped parapets are absent.
+
+**signs 1df20fed, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
+2. The tall evergreens: dense, dark, feathery columns, full almost to the tub. The scene has bare poles with a few large flat blades and the wall showing through, and one branch passes straight through a clipped bush.
+3. The animal reliefs: separate flat-faced animals and jagged peaks with crisp edges on a plain wall. The scene has one swollen, creased patch, with spikes running out into the bare wall.
+4. The glove window: slim, light figures and a bright heap of goods. The scene has grey dummies with helmet hair, tube arms and loose forearms standing upright in the cloth, and no reflection in the glass.
+5. The tops of the two bays: one flat wall whose outline steps up, with a short cap on each step and the globes tucked behind. The scene stacks slabs like a cake, each cap running the full width, with the globes balanced on the ends.
+6. The panel above the windows: fine upright lines over nearly its whole width. The scene has separate clusters of three ribs with wide blank gaps.
+7. The plaster is one smooth cream sheet with no joint, stain or chip, and the pierced wall repeats one tile in a grid with black joints.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Carved animals and wall | fail | fail | Animals, peaks and plants melt into one swollen, creased patch. |
+| Window with the glove display | fail | fail | Clay dummies with helmet hair, and loose forearms standing in the cloth. |
+| Small window and clipped trees | fail | fail | The tall trees are see-through poles with large flat blades. |
+| Corner, porch and pierced wall | fail | fail | The whole planted bed is missing. |
+| Stepped roof edge | fail | fail | Stacked slabs instead of one wall with a stepped outline. |
+| Carved shaft and gallery behind | fail | fail | A few bushes of huge folded paper leaves where a deep green bank should be. |
+| From 5 m: carved animals | fail |  | The reliefs look pressed into soft wax and fade into the wall. |
+| From 2.5 m: glove window | fail |  | Two figures are limbless sacks with a head on top. |
+| From 3 m: small window and trees | fail |  | A tree branch passes straight through the clipped bush. |
+| From 4 m: corner and porch | fail |  | The doorway is a flat black rectangle, and the same tile repeats in every row. |
+
+**signs 6f27a36d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 3 · light 1.5 · beauty 2
+
+1. The animal relief is a flat stencil cut to one depth. The plate has denser foliage, small peaks and modelled bodies.
+2. The window figures are clay: blank faces, tube arms, severed forearms standing in the display.
+3. Plaster is one smooth cream tone with ruler-sharp edges; the pierced tiles are soft, repeated and polygonal close up.
+4. The firs are large flat blades on bare trunks. The plate has fine dense foliage down to the tub, and tight dark egg-shaped clipped trees.
+5. The bed before the porch is missing: a big pink flowering bush, low planting and a curved kerb. Our tree stands in a tub on open paving.
+6. The fence is bleached pink where the plate is redder.
+
+**Next:** The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.
 
 ## A46194S
 

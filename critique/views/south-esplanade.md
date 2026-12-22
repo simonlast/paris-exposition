@@ -404,6 +404,18 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 | From 3 m: posts and relief | fail |  | The orange relief has blunt stumps for heads and beans for leaves. |
 | From 3 m: seat and hedge | fail |  | Single leaves pasted on a black block, some floating on the trough. |
 
+**release 13, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The posts are smooth pink tubes with a turned collar. The plate has rough, mottled, faceted trunks with draped women, arms raised to the head.
+2. White balls on a slab stand where the plate has tall carved domed piers and a high white rail.
+3. The door relief is a clay figure with sausage limbs. The plate has a robed figure with turned head and cut drapery.
+4. The mural is well drawn now, but its sky is slate grey. The plate is a clear periwinkle, and the left woman has a blue bodice. It goes soft from a few steps away.
+5. The side wall has pilasters and slatted panels where the plate is plain under tiled eaves. The big wall at the right cuts off the end of the mural.
+6. The leaves at the left are hard black cut-outs with sky holes.
+7. The hedge is a black box with leaves stuck on, and leaves float on its trough.
+
 **Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
 
 ## A45560S
@@ -858,46 +870,6 @@ layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beau
 
 **Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
 
-## A47122S
-
-**Cour des Métiers · Gilt reliefs** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47122S.webp" width="300" alt="Photograph A47122S"> | <img src="../../critique/pictures/A47122S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47122S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 60 | 58 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Pool at lower left: the photograph has dark, clear water reflecting the wall and niche, inside a rim of fine, dense mosaic with several borders. The scene has flat, milky blue water with no reflection, a plain grey inner edge and sparse blue dashes on the rim.
-2. Carved panel on the pillar: the photograph shows a finely modelled nude with real anatomy, flowing hair and cloth, filling the panel. The scene has a crude, melted-looking figure in what seems a long skirt on flat olive ground.
-3. Painted walls and paving: the photograph has light, detailed park scenes with many small figures, and small dark paving stones. The scene has different, coarse orange and purple pictures, and large, pale tan slabs with thick broken joints. The arcade is also much darker than in the photograph.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 1.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
-2. The pool is an opaque pale sheet inside a blank white slab with scattered blue chips. The plate has dark clear water that mirrors pier and bronze, and a rim wholly covered in fine scale mosaic with yellow lines and a band of dark links.
-3. The beds are a mixed pink and white bouquet on a green board. The plate has a mound of dark red-brown foliage with a broad yellow-green ribbon, and rough grass over the kerb.
-4. The paving is huge raised beige slabs with black gaps. The plate has small, flush, mottled brown slabs and a broad pale border.
-5. The covered walk is under a dead grey-brown veil, with blank ceiling sheets and fat rolls. The plate has pale plaster in framed panels with fine stepped mouldings.
-6. The black vase is an egg with dashes; the plate has broad shoulders, a neck, a flared lip and zigzag bands. The two bronzes in the corner are other statues, the lamp dome is a pitted boulder, and the gate has plain rods for scrolls.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Gilt relief on its pillar | fail | fail | A melted mannequin on an empty flat ground |
-| Painting in the walk | fail | pass | One dead grey-brown veil over painting, wall and rail |
-| Mosaic edge and pool | fail | fail | Sparse blue chips cut off by a blank white slab |
-| Small bronzes and niches | fail | fail | Faceless black silhouettes of other statues |
-| Ceiling and beams | fail | fail | Blank brown sheets between fat soft rolls |
-| Black vase and hedge | fail | fail | Another vase, and hedges that are black boxes with leaves stuck on |
-| Beds and paving | fail | fail | Giant slabs like loose boards, and grass like a painted board |
-| Mosaic edge and pool, a few steps away | fail |  | Chips cut in half, water without reflection |
-| Small bronzes and niches, a few steps away | fail |  | A ceiling rib ends in a loose spike in mid-air |
-
-**Next:** The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
-
 ## A47175S
 
 **Foreign gallery · Dutch entrance** · matters 3 of 5
@@ -1236,6 +1208,57 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 6. White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps.
 
 **Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
+
+## A47122S
+
+**Cour des Métiers · Gilt reliefs** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47122S.webp" width="300" alt="Photograph A47122S"> | <img src="../../critique/pictures/A47122S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47122S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 60 | 58 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Pool at lower left: the photograph has dark, clear water reflecting the wall and niche, inside a rim of fine, dense mosaic with several borders. The scene has flat, milky blue water with no reflection, a plain grey inner edge and sparse blue dashes on the rim.
+2. Carved panel on the pillar: the photograph shows a finely modelled nude with real anatomy, flowing hair and cloth, filling the panel. The scene has a crude, melted-looking figure in what seems a long skirt on flat olive ground.
+3. Painted walls and paving: the photograph has light, detailed park scenes with many small figures, and small dark paving stones. The scene has different, coarse orange and purple pictures, and large, pale tan slabs with thick broken joints. The arcade is also much darker than in the photograph.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
+2. The pool is an opaque pale sheet inside a blank white slab with scattered blue chips. The plate has dark clear water that mirrors pier and bronze, and a rim wholly covered in fine scale mosaic with yellow lines and a band of dark links.
+3. The beds are a mixed pink and white bouquet on a green board. The plate has a mound of dark red-brown foliage with a broad yellow-green ribbon, and rough grass over the kerb.
+4. The paving is huge raised beige slabs with black gaps. The plate has small, flush, mottled brown slabs and a broad pale border.
+5. The covered walk is under a dead grey-brown veil, with blank ceiling sheets and fat rolls. The plate has pale plaster in framed panels with fine stepped mouldings.
+6. The black vase is an egg with dashes; the plate has broad shoulders, a neck, a flared lip and zigzag bands. The two bronzes in the corner are other statues, the lamp dome is a pitted boulder, and the gate has plain rods for scrolls.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gilt relief on its pillar | fail | fail | A melted mannequin on an empty flat ground |
+| Painting in the walk | fail | pass | One dead grey-brown veil over painting, wall and rail |
+| Mosaic edge and pool | fail | fail | Sparse blue chips cut off by a blank white slab |
+| Small bronzes and niches | fail | fail | Faceless black silhouettes of other statues |
+| Ceiling and beams | fail | fail | Blank brown sheets between fat soft rolls |
+| Black vase and hedge | fail | fail | Another vase, and hedges that are black boxes with leaves stuck on |
+| Beds and paving | fail | fail | Giant slabs like loose boards, and grass like a painted board |
+| Mosaic edge and pool, a few steps away | fail |  | Chips cut in half, water without reflection |
+| Small bronzes and niches, a few steps away | fail |  | A ceiling rib ends in a loose spike in mid-air |
+
+**release 13, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The gilt relief is a faceless wax figure, far too gold. The plate has a finely cut nude, close in tone to its stone.
+2. The pool rim has sparse blue chips and a blank white kerb. The plate has close-set outlined drops over the whole slope, yellow lines and a patterned inner border.
+3. The water is a blank slate sheet with blurred brown blotches; the plate mirrors pier and bronze sharply.
+4. The beds have loose clumps with white flowers. The plate has a dense dark red mass with a broad continuous yellow-green border.
+5. Grass is pale and spiky and grows out of the stone kerbs, whose clean pale line is strong in the plate. The paving is large raised slabs; the plate is flat, dark and small.
+6. Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche.
+
+**Next:** The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.
 
 ## A46166S
 
