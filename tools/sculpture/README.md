@@ -2,7 +2,7 @@
 
 Never model a figure or a carving by hand from simple volumes. Take the form from
 a photograph, bake it to files in `public/sculpture`, and place it in `src/sculptureSites.ts`.
-There are two routes. Use the relief route for anything carved on a wall, and
+For a piece that exists as an open 3D scan, see [scan](scan/README.md). Otherwise there are two routes. Use the relief route for anything carved on a wall, and
 the statue route for anything seen from more than one side.
 
 ### Setting up

@@ -13,6 +13,7 @@ Simon, 22 December 2026, on the first finished statue: the finish is right, but 
 | Piece | Artist | Photographs | Best source | Fake | Who |
 |---|---|---|---|---|---|
 | Diana, two nymphs and antelope, "Hommage à Jean Goujon", before the Collectionneur (`south/janniot.ts`) | Alfred Janniot, 1889 to 1969 | A46723S, A46724S | The original, Gulbenkian Museum, Lisbon, inv. 2333, limestone, 220 × 235 × 129 cm. Open photographs on Commons. Scan "A Primavera", CC BY 4.0, Sketchfab, needs a login | 4 | statues B, 2nd |
+| Four dark bronzes on the columns of Italy's entrance hall (`pillar()` in `italy/hall.ts`), missing. Second from the left: a draped standing woman, one arm raised to her head. Two others are dim | Amleto Cataldi, 1882 to 1930, *check* | A47910 | A47910. Look for casts in Rome first | missing | statues B |
 | "Rytm", nude in the Polish court (`cours/poland.ts`) | Henryk Kuna, 1879 to 1945 | A45678S, A45679S | Casts: bronze in the National Museum in Warsaw, and Skaryszewski Park, Warsaw. Open photographs on Commons | 4 | statues B, 1st |
 | Gilded groups on La Maîtrise's two columns, not a pair (`maitriseCrest.ts`) | Not known | A45572S, A47206S, A47095, pc-lafayette | The plates, 250 pixels high at best | 4 | statues B, 3rd |
 | White draped figure before La Maîtrise, and its northern neighbour (`maitriseFigure.ts`) | Not known | A45572S, A45532S, A45499S | A45572S | 4 | statues B, 3rd |

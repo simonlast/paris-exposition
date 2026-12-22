@@ -7,6 +7,7 @@
 Never model a figure or a carving by hand. Take the form from the photograph, bake it to files and place it.
 
 - **Look for the real piece first.** Name the work and the sculptor. A surviving cast or an open scan beats any reconstruction.
+- **A scan is a true shape with a blank face.** Keep it for the broad form and add the sculptor's fine carving from sharp close-ups, as directions, never as a redrawn picture. `tools/sculpture/scan` does it. First used on Janniot's group. It is the surest way to keep a sculptor's own style.
 - **Carving on a wall.** `tools/sculpture/relief.py` solves a height for every point from the light and shade in the largest square-on plate, then `panel.py` packs it. It takes about a minute and wants 500 photo pixels or more across the panel.
 - **Figure seen from several sides.** Start from the sharpest photograph of the real piece. Build each body alone, then the head and hands alone at full resolution, pose them in the photograph without bending them, and join them into one skin. About two hours, mostly unattended.
 - **Pass rule.** Plain clay from 12 sides, close-ups of face, hands and feet, then the same in the scene. One bad view fails it. Matching the photograph proves only the photograph's side.
@@ -69,6 +70,5 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 
 - Sharpen both test pieces and compare again.
 - Then Italy's two niche figures, the other Lambert figures, the Belgian frieze and Weil.
-- Later: the Dutch door terracottas (A46154), the Janniot group, La Maîtrise, the bridge groups, Kuna's marble and the Lalique fountain.
-- A scan of Janniot's “Hommage à Jean Goujon” exists under CC BY 4.0 on Sketchfab, as “A Primavera”.
+- Later: the Dutch door terracottas (A46154), La Maîtrise, the bridge groups, Kuna's marble and the Lalique fountain.
 - One plate leaves the depth of a relief open. Find an oblique view or a cast shadow for L’Acropole.

@@ -1,5 +1,6 @@
 import { door, lastDoor } from './honour/door.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
@@ -21,6 +22,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.7,
   },
+  // Fine pale limestone, still white from the workshop in A46723S.
+  limestone: {
+    colour: 0xf0ebdf,
+    bloom: 0xf7f4ec,
+    hollow: 0xb5ab97,
+    roughness: 0.82,
+    metalness: 0,
+    weather: 0.4,
+  },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
     colour: 0xd3d5d0,
@@ -38,6 +48,15 @@ export const stuffs = {
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
+  },
+  // Plaster under worn gold leaf, pale in the shade and warm on the ridges (A47206S).
+  gilded: {
+    colour: 0xd8cdb0,
+    bloom: 0xe3cc8e,
+    hollow: 0x8d7a55,
+    roughness: 0.58,
+    metalness: 0.12,
+    weather: 0.6,
   },
 } as const
 export type Stuff = keyof typeof stuffs
@@ -59,7 +78,7 @@ export type Site = {
 }
 // Casts with name-tone.webp, the photograph's own light and shade on the side it
 // shows, from tools/sculpture/plate.py.
-export const toned = new Set<string>()
+export const toned = new Set<string>(['janniot-goujon'])
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
@@ -70,6 +89,16 @@ export const sites: Site[] = [
     z: 181.29,
     facing: 3,
     scale: 0.99,
+  },
+  {
+    // Janniot's « Hommage à Jean Goujon », from a scan of the original in Lisbon.
+    name: 'Collectionneur · Hommage à Jean Goujon',
+    cast: 'janniot-goujon',
+    stuff: 'limestone',
+    x: salon.x + moved.x + salon.group.x,
+    y: salon.group.h,
+    z: moved.z + salon.group.z + salon.group.d / 2,
+    facing: 180,
   },
   ...gatePanels(),
   {
@@ -84,6 +113,28 @@ export const sites: Site[] = [
     reach: 90,
   },
 ]
+
+// The four gilded groups on La Maîtrise's columns, north to south, no two alike.
+// Each stands on its column's cap with the pleated tiers its robes run into.
+function columnGroups(): Site[] {
+  return (
+    [
+      ['cloak', 37.62, 219.59],
+      ['wing', 31.6, 225.39],
+      ['seated', 31.6, 232.39],
+      ['raised', 37.62, 238.19],
+    ] as const
+  ).map(([name, x, z]) => ({
+    name: 'La Maîtrise · group on a column, ' + name,
+    cast: 'maitrise-' + name,
+    stuff: 'gilded',
+    x,
+    y: 6.356,
+    z,
+    facing: -90,
+    reach: 45,
+  }))
+}
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
 // Craftsmen over the first gateway, dancers and players over the second, and
