@@ -12,7 +12,7 @@ New detail should not make anyone wait at the main gate. For pictures this happe
 4. What joins the scene after opening must be shown to `kept.look()` once it has its shape.
 5. Give two pictures different file names in `src`. Two of one name always come in full.
 
-Shapes do not have this yet. Until they do, put what is large and far from the gate behind a lighter form, as below.
+For shapes there is one queue, `lateShapes` in `src/renderer/late.ts`. It knows nothing about statues or plants, which both use it. Give it, for each shape, where it stands (`ball`), from how far away its lighter form is drawn anyway (`reach`), how to fetch it (`ready`) and how to put it in place (`show`). It fetches what a visitor would miss most first, by distance, size and view, and changes a shape only where nobody sees it. The lighter form must be in the scene from the start. A new statue needs nothing for this.
 
 ## Where the wait comes from
 
@@ -39,10 +39,11 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/files.ts`.
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
-- What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. Plants do this: see `openWithoutFinePlants` in `src/bedding.ts`. So do statues: see `lateStatues` in `src/sculpture.ts`. A new statue needs nothing for it.
+- What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. See the queue above. Statues (`lateStatues` in `src/sculpture.ts`) and plants (`lateBeds` in `src/bedding.ts`) are examples.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
 - A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+- What the opening view can do without for a moment must not be drawn in the first frame. A mirror draws the fair again and sends all that it shows, so small, distant window mirrors wait until the rest has arrived.
 - Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See "Joined drawing" in ENGINE.md for the few things a mesh must tell the renderer.
 
 ## Limits
@@ -54,6 +55,7 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 
 ## Judging it
 
+- Every release is timed by itself on one kind of hosted Mac: see [opening times](opening-times.md).
 - Containers share four cores and hide gains from background work. Judge loading with the "Performance on a Mac GPU" workflow. A push to main cancels a run in progress there, but not one started on a branch. When starting it by hand, `measure` can be set to only the shaders, the passes of a frame or the steps of the first view.
 - The browser pane in the Claude desktop app is capped near 30 frames per second, so it cannot show headroom.
 - The host lets a browser keep any file for four hours. Everything in `public/` except the photographs therefore gets an address that changes with its contents (`vite.config.mjs`). Ask for it through `file()` in `src/files.ts` or through `Pictures`, never by its plain name.
