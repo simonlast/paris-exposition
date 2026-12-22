@@ -10,11 +10,12 @@ import { bar } from './life/seating.ts'
 import { ball, blend, fuse, limb, model, painted, slab, type Field, type V3 } from './southKit.ts'
 
 // Faded salmon, as in A47096S.
-const orange = 0xd9b5a4,
-  shade = 0xbd9886,
-  pink = 0xddc6b8,
+const orange = 0xdac0b2,
   cream = 0xe8dfc8,
-  blue = 0xb4bfd6
+  blue = 0x9db1dc
+// The lattice in June, A45499S and A45568S. By September it had bleached.
+const terracotta = 0xc58a68,
+  burnt = 0xb47656
 const turn = Math.PI * 2
 
 // Vertex paint in the same packed layout as painted().
@@ -188,7 +189,7 @@ export function beaconForm(h: number, tall: boolean) {
   return fuse(...parts)
 }
 
-// Plaster medallions of overlapping domed scales, each with a thin raised lip:
+// Plaster medallions of overlapping domed scales in a warm grey, each with a white raised lip:
 // a boss, then three rings of eight that grow outwards, over a scalloped rim.
 // Read from the full scan of A47096S.
 export function rosetteForm() {
@@ -214,15 +215,15 @@ function medallion(fine: number) {
     covers.push({ x, y, z, r: r * 0.9 * Math.cos(Math.PI / n), before: index.length })
     const section = [
       [1, -0.022],
-      [1, 0.009],
-      [0.925, 0.012],
-      [0.89, 0.001],
+      [1, 0.011],
+      [0.9, 0.015],
+      [0.86, 0.001],
       [0.45, dome * 0.8],
     ]
     for (const [k, h] of section)
       for (let i = 0; i < n; i++) {
         const a = angle + (i * turn) / n
-        lip.push(k > 0.88)
+        lip.push(k > 0.85)
         at.push(x + Math.sin(a) * r * k, y + Math.cos(a) * r * k, z + h)
       }
     const crown = at.length / 3
@@ -266,26 +267,26 @@ function medallion(fine: number) {
   g.setIndex(seen)
   // The back closes on one plain disc.
   return fuse(
-    toned(g, (i) => (lip[i] ? 0xfaf6ec : 0xd9d1bb)),
-    painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.004), 0xd6cfbe),
+    toned(g, (i) => (lip[i] ? 0xfdfaf2 : 0xa69b82)),
+    painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.004), 0x9a907a),
   )
 }
 
-// One run of open lattice, front +z. Posts of the darker orange carry a ball.
+// One run of open lattice, front +z. The openings are square. Darker posts carry a ball.
 function lattice(length: number) {
   const parts: T.BufferGeometry[] = []
   const high = 1.37
   for (const s of [-1, 1]) {
-    parts.push(slab((s * length) / 2, 0, 0, 0.13, high + 0.1, 0.13, orange))
+    parts.push(slab((s * length) / 2, 0, 0, 0.15, high + 0.1, 0.15, burnt))
     parts.push(
       painted(new T.SphereGeometry(0.078, 10, 7).translate((s * length) / 2, high + 0.165, 0), 0x8d8472),
     )
   }
-  parts.push(slab(0, high - 0.03, 0, length, 0.11, 0.09, shade))
-  for (const y of [0.12, 0.43, 0.74, 1.05]) parts.push(slab(0, y, 0, length, 0.075, 0.05, orange))
-  const n = Math.round(length / 0.24)
+  parts.push(slab(0, high - 0.03, 0, length, 0.1, 0.09, terracotta))
+  for (const y of [0.12, 0.43, 0.74, 1.05]) parts.push(slab(0, y, 0, length, 0.08, 0.05, terracotta))
+  const n = Math.max(2, Math.round(length / 0.31))
   for (let i = 1; i < n; i++)
-    parts.push(slab((i / n - 0.5) * length, 0.14, 0, 0.06, high - 0.15, 0.04, pink))
+    parts.push(slab((i / n - 0.5) * length, 0.14, 0, 0.08, high - 0.15, 0.035, terracotta))
   return fuse(...parts)
 }
 

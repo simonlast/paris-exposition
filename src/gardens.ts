@@ -510,13 +510,16 @@ export function bush(x: number, z: number, radius: number, h: number, y = 0, fin
   const r = dice(x, z)
   // No two neighbours are of a kind. A `fine` thicket has small leaves only.
   const mix = fine
-    ? ([['screen', 2.4, 0.9], ['privet', 0.98, 0.56]] as const)
+    ? ([
+        ['screen', 2.4, 0.9],
+        ['privet', 0.98, 0.56],
+      ] as const)
     : ([
-      ['privet', 0.98, 0.56],
-      ['laurel', 2.35, 0.95],
-      ['privet', 0.98, 0.56],
-      ['olive', 3.7, 1.35],
-    ] as const)
+        ['privet', 0.98, 0.56],
+        ['laurel', 2.35, 0.95],
+        ['privet', 0.98, 0.56],
+        ['olive', 3.7, 1.35],
+      ] as const)
   const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
