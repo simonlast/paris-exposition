@@ -45,7 +45,7 @@ function exposure(id: string): {
     // The plants throw their shadow up to the right on a south wall in full
     // sun, which puts it in the south-west, early in the afternoon.
     case 'A47095':
-      return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+      return { sun: paris(267, 13.4), haze: 0.1, strength: 3.4, sky: 0.8, environment: 0.7 }
     // The same day, later: the sun rakes the front, so every bead casts its own
     // small shadow. The plate's sky is blank; the clouds are ours.
     case 'A47099':
