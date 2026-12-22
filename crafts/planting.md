@@ -4,9 +4,9 @@
 
 ## Best method
 
-- **Trees.** `tools/plants/grow.mjs` grows limbs that compete for light, so the clear trunk, the layered boughs and the gaps are results and not drawings. Each tree has 14,000 solid leaves. Every leaf knows how much sky and sun reaches it, which makes the inside of a crown almost black. Distant trees draw fewer, larger leaves from the same tree.
+- **Trees.** `tools/plants/grow.mjs` grows limbs that compete for light, so the clear trunk, the layered boughs and the gaps are results and not drawings. Each tree has 24,000 solid leaves, folded and veined up close, and `treeHabit` bends every tree differently. Every leaf knows how much sky and sun reaches it, which makes the inside of a crown almost black. Distant trees draw fewer, larger leaves from the same tree.
 - **Beds and shrubs.** Work from the photograph plant by plant. Model each leaf and flower at its real size, mix species, vary the height, and leave dark gaps. Let growth hang over edges.
-- **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925.
+- **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925. Closed canopy goes in `src/canopy.ts` as rows and spans, then check the photographs taken from the ground for trunks that block a building.
 - **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `cone`, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
 - **Cost.** Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
 
@@ -78,8 +78,8 @@ Simon has not seen version 2 of the chestnuts yet.
 ## Next
 
 - Grass with texture and depth. It came up first in the Gant garden.
-- Softer leaf shadows. The sun is half a degree wide, so a shadow cast from 10 m up should have an edge about 9 cm soft.
 - Plants on and around the wine towers.
-- Give every tree its own shape, and add veins to leaves seen from close by.
-- Clip the avenue row by Sweden into a flat wall of leaves, as in its photograph.
+- The hedge and flower bed in A45549S.
+- Trees of the city within reach of a walker, which are still the light distant version.
+- Roots and soil where a trunk meets the ground.
 - Hollyhocks and lawns in the Lambert garden.

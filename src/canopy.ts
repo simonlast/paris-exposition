@@ -15,9 +15,10 @@ export const canopy: { at: number; runs: [number, number][] }[] = [
   { at: -130, runs: [[65, 232]] },
   // Between the pavilions and the quay road.
   { at: -97, runs: [[61, 77]] },
-  // Our pavilions stand up to 3 m nearer the river than on the photograph.
-  { at: -93.5, runs: [[97, 178], [184, 232]] },
-  { at: -87.5, runs: [[165, 178], [195, 201], [216, 226]] },
+  // Our pavilions stand up to 3 m nearer the river than on the photograph, and
+  // A45677 and A45691 keep the ground beside the Polish and Swedish basins open.
+  { at: -92, runs: [[97, 143]] },
+  { at: -86.5, runs: [[150, 232]] },
   // Our drive lies some 3 m nearer the river than on the photograph, so the
   // rows south of it give way.
   // Downstream: north of the drive, between the drive and the first
