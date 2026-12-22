@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 d = np.load(sys.argv[1])
 out = sys.argv[2]
-FACES = int(os.environ.get('FACES', '60000'))
+FACES = int(os.environ.get('FACES', '39800'))
 S = int(os.environ.get('MAP', '3072'))
 v, f = d['v'].astype(float), d['f']
 n = d['n'].astype(float)
@@ -19,7 +19,7 @@ n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 tone = d['tone'].astype(float) if 'tone' in d else np.full(len(v), 0.8)
 lv, lf = fast_simplification.simplify(v.astype('f4'), f.astype('i4'), target_count=FACES, agg=4)
 fv, ff = fast_simplification.simplify(
-    lv.astype('f4'), lf.astype('i4'), target_count=int(os.environ.get('FAR', '6000')), agg=5
+    lv.astype('f4'), lf.astype('i4'), target_count=int(os.environ.get('FAR', '4800')), agg=5
 )
 pack.log('reduced', len(lf), len(ff))
 tree = cKDTree(v)

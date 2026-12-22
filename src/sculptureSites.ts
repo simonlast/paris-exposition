@@ -59,15 +59,6 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
-  // Plaster under worn gold leaf, pale in the shade and warm on the ridges (A47206S).
-  gilded: {
-    colour: 0xd8cdb0,
-    bloom: 0xe3cc8e,
-    hollow: 0x8d7a55,
-    roughness: 0.58,
-    metalness: 0.12,
-    weather: 0.6,
-  },
 } as const
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -123,28 +114,6 @@ export const sites: Site[] = [
     reach: 90,
   },
 ]
-
-// The four gilded groups on La Maîtrise's columns, north to south, no two alike.
-// Each stands on its column's cap with the pleated tiers its robes run into.
-function columnGroups(): Site[] {
-  return (
-    [
-      ['cloak', 37.62, 219.59],
-      ['wing', 31.6, 225.39],
-      ['seated', 31.6, 232.39],
-      ['raised', 37.62, 238.19],
-    ] as const
-  ).map(([name, x, z]) => ({
-    name: 'La Maîtrise · group on a column, ' + name,
-    cast: 'maitrise-' + name,
-    stuff: 'gilded',
-    x,
-    y: 6.356,
-    z,
-    facing: -90,
-    reach: 45,
-  }))
-}
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
 // Craftsmen over the first gateway, dancers and players over the second, and

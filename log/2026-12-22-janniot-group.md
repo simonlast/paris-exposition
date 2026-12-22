@@ -18,3 +18,5 @@
 ## Open
 - The tops of the heads and the inner sides behind the figures come from the scan alone and are a little soft.
 - Joseph Bernard's frieze above is still the old one and looks poor beside it.
+- Not passed yet. A blind judge preferred it to the hand-made one from the front, the sides and, narrowly, the back (22 December). Three fresh looks still fail it: the garland's flowers, the feet where they meet the slab, and the back are softer than cut stone, and the block's face is too even.
+- The brown form behind the antelope's neck is lit warm by the sun behind it. The plate shows it pale.
