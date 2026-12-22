@@ -25,7 +25,7 @@ M=put(M,(.133,-.005,.09),.075,her_left,.0065);M=put(M,(-.055,.025,.07),.075,lamb
 K=put(K,(-.066,.006,.053),.045,lambda P:fist(P,np.array([-.0655,.0085,.0535]),np.array([-.02,1.,.12]),np.array([.25,0,1.])),.006)
 np.save('fM2.npy',M)
 hisL,hisR=np.array([.006,.064]),np.array([.027,.124]);K=feet(K,g,lo,h,top,[(hisR,(.92,-.30),1),(hisL,(-.80,-.55),-1)],hisL-hisR)
-M[:,:int((top+.022-lo[1])/h)]=5;M=raised(M,g,lo,h,top,(.108,0.),(-.68,.73),-1,np.radians(18),peg=False);M=raised(M,g,lo,h,top,(-.045,-.026),(-1,.04),1,np.radians(21),peg=False)
+M[:,:int((top+.022-lo[1])/h)]=5;M=raised(M,g,lo,h,top,(.108,0.),(-.68,.73),-1,np.radians(18),peg=False);M=raised(M,g,lo,h,top,(-.045,-.026),(-.95,.31),1,np.radians(21),peg=False)
 # the edge of the hollow at her throat was a crest, like a collar: soften it to a collarbone, and leave the chin alone
 ln=low([[-.040,.338,.080],[-.012,.349,.079],[.001,.356,.076],[.011,.362,.066],[.024,.362,.050],[.036,.358,.030]]);i0=((ln.min(0)-.04-lo)/h).astype(int);i1=((ln.max(0)+.04-lo)/h).astype(int);sl=tuple(slice(p,q) for p,q in zip(i0,i1));gg=np.stack(np.meshgrid(*[g[j][sl[j]] for j in range(3)],indexing='ij'),-1);dl=np.full(gg.shape[:3],9.)
 for p,q in zip(ln[:-1],ln[1:]):t_=np.clip((gg-p)@(q-p)/((q-p)@(q-p)),0,1);dl=np.minimum(dl,np.linalg.norm(gg-p-t_[...,None]*(q-p),axis=-1))
@@ -113,12 +113,12 @@ c_=np.array([-.077,.452,.092])+dd_;pad=.075;i0=((c_-pad-lo)/h).astype(int);i1=((
 d_=np.full(G_.shape[:3],9.)
 for p,q in zip(PART[:-1],PART[1:]):t_=np.clip((G_-p)@(q-p)/((q-p)@(q-p)),0,1);d_=np.minimum(d_,np.linalg.norm(G_-p-t_[...,None]*(q-p),axis=-1))
 G_=G_-dd_;a_=np.radians(-20);u_=(G_[...,0]+.0800)*np.cos(a_)-(G_[...,2]-.105)*np.sin(a_);w_=S((G_[...,1]-.4165)/.008)*S((G_[...,2]-.050)/.016)
-M[sl]=np.clip(M[sl]-.0021*np.exp(-(d_/.0105)**2)*S((G_[...,1]-.414)/.008)/h,-5,5).astype('f4')
+M[sl]=np.clip(M[sl]-.0013*np.exp(-(d_/.0105)**2)*S((G_[...,1]-.414)/.008)/h,-5,5).astype('f4')
 ease(sl,w_,.0042,9)
 # three broad waves that run right across, each with a soft crest and a step under it; a faint line for the parting
 fw_=(G_[...,0]+.075)*np.sin(a_)+(G_[...,2]-.050)*np.cos(a_);ph_=np.degrees(np.arctan2(G_[...,1]-.432,fw_))+9*(u_/.045)**2
 t_=((ph_+16)/26.)%1.;wv_=np.where(t_<.22,S(t_/.22),1-S((t_-.22)/.78)*.999)-.5
-M[sl]=np.clip(M[sl]-(nd.gaussian_filter(wv_*.0014*S((np.where(u_>0,.046,.054)-np.abs(u_))/.034)*w_,1.3)+nd.gaussian_filter(-np.abs(np.sin(np.pi*(ph_+16+1.5*np.sin(ph_*.19+u_*40)+.9*np.sin(ph_*.47+2))/6.4))**.8*(.00065+.0003*np.sin(ph_*.13+1))*S((.056-np.abs(u_))/.026)*S((np.abs(u_)-.002)/.010)*w_,.5)-.0004*np.exp(-(d_/.0040)**2)*w_)/h,-5,5).astype('f4')
+M[sl]=np.clip(M[sl]-(nd.gaussian_filter(wv_*.0010*S((np.where(u_>0,.046,.054)-np.abs(u_))/.034)*w_,1.3)+nd.gaussian_filter(-np.abs(np.sin(np.pi*(ph_+16+1.5*np.sin(ph_*.19+u_*40)+.9*np.sin(ph_*.47+2))/6.4))**.8*(.00026+.00016*np.sin(ph_*.13+1))*S((.056-np.abs(u_))/.026)*S((np.abs(u_)-.002)/.010)*w_,.5)-.0004*np.exp(-(d_/.0040)**2)*w_)/h,-5,5).astype('f4')
 # seam where her left arm met the shoulder, front and back; and the shelf at her waist
 HD=lambda p:np.asarray(p,float)
 sl,d_,G_=along([[.028,.335,.075],[.045,.350,.050],[.055,.345,.020],[.060,.330,-.010]],.06);ease(sl,S((.040-d_)/.022),.0050,7)
@@ -134,7 +134,7 @@ def fillet(F,M,K):
     for c_,r0,r1 in(((.135,-.045,.085),.030,.045),((-.085,.0,.075),.040,.055)):
         sl,w_=ball(c_,r0,r1);k_=.0016/h;q_=np.clip(k_-abs(M[sl]-K[sl]),0,None)/k_;F[sl]=F[sl]-q_*q_*k_*.25*w_;F[sl]=F[sl]*(1-w_)+nd.gaussian_filter(F[sl],.0006/h)*w_
     return F
-np.save('fK2.npy',K)
+np.save('fK2.npy',K);np.save('fM3.npy',M)
 B=np.load('base.npy');B=np.pad(B,[(0,K.shape[i]-B.shape[i]) for i in range(3)],mode='edge')
 F=nd.gaussian_filter(np.minimum(fillet(np.minimum(M,K),M,K),B),.6);p,q,_,_=marching_cubes(F,0);mm=trimesh.Trimesh(p*h+lo,q[:,::-1],process=False);sp_=mm.split(only_watertight=False);mm=max(sp_,key=lambda e:e.area)
 if mm.volume<0:mm.invert()
