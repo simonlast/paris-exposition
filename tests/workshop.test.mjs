@@ -55,7 +55,7 @@ test('Shapes from the workshop match shapes built in place', { timeout: 120000 }
       receive(structuredClone(result, { transfer }))
       await own?.close()
     }
-    assert.ok(reliefs > 180, 'Too few shapes were prepared: ' + reliefs)
+    assert.ok(reliefs > 165, 'Too few shapes were prepared: ' + reliefs)
     const [a, b] = [await build(plain), await build(ahead)]
     assert.equal(b.next, a.next, 'The seeded sequence moved')
     assert.equal(b.meshes.length, a.meshes.length)

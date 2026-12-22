@@ -94,7 +94,7 @@ export function lambert() {
       x = (west + east) / 2,
       z = (north + south) / 2
     box(x, -0.018, z, w - 0.382, turf + 0.01, d - 0.382, 0x4a452c)
-    lawn(x, z, w - 0.382, d - 0.382, turf, 0)
+    lawn(x, z, w - 0.382, d - 0.382, turf)
     for (const sign of [-1, 1]) {
       box(x + sign * (w / 2 - 0.096), -0.015, z, 0.193, cap + 0.015, d, cream)
       box(x, -0.015, z + sign * (d / 2 - 0.096), w - 0.384, cap + 0.013, 0.193, cream)
@@ -118,13 +118,6 @@ export function lambert() {
 // Read plant by plant from the two plates. Heights follow from the fitted
 // cameras; species are inferred from habit, leaf and flower.
 export function lambertPlanting() {
-  for (const { west, east, north, south } of plots) {
-    const sod: { x: number; y: number; z: number; turn: number; height: number }[] = []
-    for (let x = west + 0.5; x < east - 0.4; x += 0.55)
-      for (let z = north + 0.5; z < south - 0.4; z += 0.55)
-        sod.push({ x, y: turf, z, turn: Math.floor(x * 7.3 + z * 3.1) * 1.571, height: 0.85 + 0.3 * Math.sin(x * 1.7 + z) })
-    grow('sward', sod)
-  }
   for (const [x, z] of tubs) pelargoniumTub(x, z, 0.87, { y: soil, rim: soil + 0.03 })
   pottedPelargoniums(
     cups.map(([x, z]) => ({ x: freestanding + x, y: cupTop, z: spires[0] + z, radius: 0.085 })),

@@ -4,11 +4,11 @@ import assert from 'node:assert/strict'
 import { maitrise } from '../src/maitrise.ts'
 import { maitriseHeight, maitriseHit, sideCentre, glassX } from '../src/maitriseSites.ts'
 import { flush } from '../src/kit.ts'
-import { planted } from '../src/gardens.ts'
+import { seedlings } from '../src/bedding.ts'
 
 const scene = new T.Scene()
 maitrise()
-const plants = planted().flatMap(({ sprouts }) => sprouts)
+const plants = seedlings().flatMap(({ plants }) => plants)
 flush(scene, new T.MeshBasicMaterial())
 scene.updateMatrixWorld()
 const ray = new T.Raycaster()

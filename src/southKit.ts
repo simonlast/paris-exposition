@@ -3,7 +3,8 @@
 // panels, modelled figures and planting attached to a façade.
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { relief } from './kit.ts'
+import { grow, type Seedling } from './bedding.ts'
+import { cone, globe, hedge as clipped } from './gardens.ts'
 
 export type V3 = [x: number, y: number, z: number]
 type Paint = number | ((x: number, y: number, z: number) => number)
@@ -310,112 +311,8 @@ export function frieze(w: number, h: number, count: number, seed: number) {
     return r
   }
 }
-
-// Planting fixed to buildings. Leaves are small bent cards with the outward
-// normal of the whole plant, which keeps clipped forms soft under a hard sun.
-const greens = [0x3e5228, 0x4c622f, 0x5b7337, 0x33471f, 0x6d8341]
-type Clip = 'box' | 'ball' | 'cone' | 'mound' | 'flowers' | 'trailing'
-function plant(kind: Clip, bloom: number[]) {
-  const roll = dice(kind.length * 977 + bloom.length * 31 + (bloom[0] ?? 0))
-  const n = kind === 'box' || kind === 'cone' ? 1500 : 1000
-  const p: number[] = [],
-    normal: number[] = [],
-    color: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  const o = new T.Vector3(),
-    out = new T.Vector3(),
-    a = new T.Vector3(),
-    b = new T.Vector3(),
-    q = new T.Vector3()
-  for (let i = 0; i < n; i++) {
-    const t = roll() * Math.PI * 2,
-      u = roll()
-    if (kind === 'box') {
-      const side = roll()
-      if (side < 0.42) (out.set(roll() - 0.5, 1, roll() - 0.5), o.set(roll() - 0.5, 0.98, roll() - 0.5))
-      else {
-        const s = side < 0.71 ? 1 : -1,
-          across = roll() - 0.5,
-          face = roll() < 0.8
-        o.set(face ? across : s * 0.5, u, face ? s * 0.5 : across)
-        out.set(face ? 0 : s, 0.25, face ? s : 0)
-      }
-    } else if (kind === 'cone') {
-      const v = 1 - Math.sqrt(u)
-      o.set(0.5 * (1 - v) * Math.sin(t), v, 0.5 * (1 - v) * Math.cos(t))
-      out.set(Math.sin(t), 0.35, Math.cos(t))
-    } else if (kind === 'ball') {
-      const y = 2 * u - 1,
-        r = Math.sqrt(1 - y * y)
-      out.set(r * Math.sin(t), y, r * Math.cos(t))
-      o.copy(out).multiplyScalar(0.48)
-      o.y += 0.5
-    } else {
-      const r = Math.sqrt(u) * 0.5
-      const hang = kind === 'trailing' && roll() < 0.45
-      o.set(
-        r * Math.sin(t) * 2 * 0.5,
-        hang ? -0.8 * roll() : (1 - 3.4 * r * r) * (0.55 + 0.45 * roll()),
-        hang ? 0.45 : r * Math.cos(t),
-      )
-      out.set(Math.sin(t) * r * 1.6, 0.8, Math.cos(t) * r * 1.6)
-    }
-    out.normalize()
-    const flower = bloom.length > 0 && roll() < (kind === 'flowers' ? 0.42 : 0.24)
-    tone.setHex(
-      flower ? bloom[Math.floor(roll() * bloom.length)] : greens[Math.floor(roll() * greens.length)],
-    )
-    const size = (flower ? 0.045 : 0.05) * (0.7 + 0.6 * roll())
-    a.set(roll() - 0.5, roll() - 0.5, roll() - 0.5)
-      .cross(out)
-      .normalize()
-    b.crossVectors(out, a)
-      .addScaledVector(out, 0.7 * (roll() - 0.3))
-      .normalize()
-    const light = 0.75 + 0.35 * roll()
-    const first = p.length / 3
-    for (const [s, v] of [
-      [0, 0],
-      [0.5, 0.65],
-      [0, 1.4],
-      [-0.5, 0.65],
-    ]) {
-      q.copy(o)
-        .addScaledVector(a, s * size * (flower ? 1.7 : 1))
-        .addScaledVector(b, (v - 0.6) * size)
-      // A slight fold along the midrib catches the sun on one half.
-      if (s) q.addScaledVector(out, size * 0.16)
-      p.push(q.x, q.y, q.z)
-      normal.push(out.x + a.x * s, out.y + a.y * s, out.z + a.z * s)
-      color.push(tone.r * light, tone.g * light, tone.b * light)
-    }
-    // Both sides, so a leaf seen from below does not vanish.
-    for (const j of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) index.push(first + j)
-  }
-  const leaves = new T.BufferGeometry()
-  leaves.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  leaves.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
-  leaves.setIndex(index)
-  leaves.setAttribute(
-    'color',
-    new T.BufferAttribute(
-      Uint8Array.from(color.flatMap((c, i) => (i % 3 === 2 ? [c * 255, 255] : [c * 255]))),
-      4,
-      true,
-    ),
-  )
-  const core =
-    kind === 'box'
-      ? new T.BoxGeometry(0.93, 0.95, 0.93).translate(0, 0.475, 0)
-      : kind === 'cone'
-        ? new T.ConeGeometry(0.46, 0.96, 9).translate(0, 0.48, 0)
-        : new T.SphereGeometry(kind === 'ball' ? 0.45 : 0.42, 9, 6)
-            .scale(1, kind === 'ball' ? 1 : 0.8, 1)
-            .translate(0, kind === 'ball' ? 0.5 : 0.18, 0)
-  return fuse(painted(core, 0x26331a), leaves)
-}
-// Size is the overall box. Long hedges repeat in bays of about their height.
+type Clip = 'ball' | 'cone' | 'mound' | 'flowers' | 'trailing'
+// Size is the overall box. The plants themselves are modelled in bedding.ts.
 export function planting(
   kind: Clip,
   x: number,
@@ -427,37 +324,35 @@ export function planting(
   bloom: number[] = [],
   bearing = 0,
 ) {
-  relief(
-    'south-' + kind + bloom.join('.'),
-    () => plant(kind, bloom),
-    x,
-    y,
-    z,
-    w,
-    h,
-    d,
-    0xffffff,
-    bearing,
-  )
+  if (kind === 'cone') return cone(x, z, w / 2, h, y)
+  if (kind === 'ball') return globe(x, z, w, h, y)
+  const roll = dice(Math.round(Math.abs(x * 31 + z * 57 + y * 13) * 10) + bearing)
+  const mound = kind === 'mound',
+    trailing = kind === 'trailing'
+  const n = Math.max(3, Math.round(w * d * (mound ? 11 : 17)))
+  const flowering: Seedling[] = [],
+    leafy: Seedling[] = []
+  for (let i = 0; i < n; i++) {
+    const t = Math.sqrt((i + 0.5) / n),
+      a = i * 2.39996 + 0.4 * roll()
+    const dx = Math.sin(a) * t,
+      dz = Math.cos(a) * t
+    // The front of a window box spills over its edge.
+    const fall = trailing && dz > 0.2 ? 0.7 + 1.1 * roll() : 0.45 * t * t
+    const tall = (h / 0.43) * (mound ? 1.15 - 0.45 * t * t : 0.95) * (0.82 + 0.3 * roll())
+    const plant = {
+      x: x + dx * w * 0.36, y, z: z + dz * d * 0.36,
+      size: Math.min(1.2, Math.max(0.6, tall * 0.7 + 0.25)), height: tall, turn: roll() * 6.3,
+      tilt: new T.Vector3(trailing ? 0.3 * (roll() - 0.5) : dx * fall, 1, trailing ? fall : dz * fall).normalize(),
+    }
+    if (bloom.length && roll() < 0.72) flowering.push({ ...plant, colour: bloom[Math.floor(roll() * bloom.length)] })
+    else leafy.push(plant)
+  }
+  grow('pelargonium', flowering)
+  grow('foliage', leafy)
 }
 export function hedge(x: number, y: number, z: number, w: number, h: number, d: number) {
-  const along = w >= d,
-    run = along ? w : d,
-    n = Math.max(1, Math.round(run / 1.1))
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n - 0.5) * run
-    planting(
-      'box',
-      x + (along ? t : 0),
-      y,
-      z + (along ? 0 : t),
-      run / n + 0.03,
-      h,
-      along ? d : w,
-      [],
-      along ? (i % 2) * 180 : 90 + (i % 2) * 180,
-    )
-  }
+  clipped(x, z, w, d, h, y)
 }
 // A window box or bed of flowers along x.
 export function blooms(

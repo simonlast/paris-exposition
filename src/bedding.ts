@@ -74,7 +74,19 @@ class Weave {
       w = width * this.grown * 0.5
     const drop = 0.16 * l
     // Broad leaves round out where they are seen close.
-    if (this.coarse === 1 && width > 0.4 * length) {
+    if (this.coarse === 1 && width > 0.42 * length) {
+      if (length < 0.05) {
+        const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, 0)
+        for (const hand of [-1, 1])
+          for (const t of [0.3, 0.72])
+            this.vertex(
+              at.clone().addScaledVector(along, t * l).addScaledVector(side, hand * (1.1 - 0.3 * t) * w).addScaledVector(n, 0.3 * w - drop * t * t),
+              n.clone().addScaledVector(side, -0.34 * hand).normalize(), c, access, swing, Kind.leaf, 1,
+            )
+        const end = this.vertex(at.clone().addScaledVector(along, l).addScaledVector(n, -drop), n, c, access, swing, Kind.leaf, 0.6)
+        this.index.push(spine, spine + 3, spine + 4, spine, spine + 4, end, spine, end, spine + 2, spine, spine + 2, spine + 1)
+        return
+      }
       const points = [[0.24, 0.36], [0.56, 0.5], [0.82, 0.3]]
       const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, 0)
       for (const hand of [-1, 1])
@@ -194,9 +206,9 @@ const along = (path: V[], t: number) => {
 }
 
 // Zonal pelargonium, about 45 cm across and 40 cm high before scaling.
-function pelargonium(w: Weave, heads = 4) {
-  const dark: Rgb = [0.065, 0.11, 0.042],
-    fresh: Rgb = [0.23, 0.315, 0.135]
+function pelargonium(w: Weave, heads = 4, pale = 0) {
+  const dark = mix([0.065, 0.11, 0.042], [0.17, 0.23, 0.11], pale),
+    fresh = mix([0.23, 0.315, 0.135], [0.42, 0.48, 0.29], pale)
   const shoots = 6
   for (let k = 0; k < shoots; k++) {
     const a = k * 2.39996 + w.jit(0.4)
@@ -232,7 +244,8 @@ function pelargonium(w: Weave, heads = 4) {
   }
 }
 function umbel(w: Weave, at: V, axis: V, size: number, florets: number) {
-  const n = w.coarse > 1 ? 5 : florets
+  // From across a lawn a head is a single spot of colour.
+  const n = w.coarse > 9 ? 1 : w.coarse > 1 ? 5 : florets
   const q = new T.Quaternion().setFromUnitVectors(up, axis)
   for (let i = 0; i < n; i++) {
     const y = 1 - (1.42 * (i + 0.5)) / n,
@@ -243,7 +256,7 @@ function umbel(w: Weave, at: V, axis: V, size: number, florets: number) {
     const c = 0.72 + 0.28 * w.rnd()
     const face = d.clone().add(V(w.jit(0.75), 0.25 + w.jit(0.75), w.jit(0.75))).normalize()
     // Lower florets are a little shaded by the upper ones.
-    w.floret(p, face, w.coarse > 1 ? size * 0.42 : 0.0115 + 0.0055 * w.rnd(), [c, c, c], 0.62 + 0.38 * smooth(0.5 + 0.6 * y), 0.7)
+    w.floret(p, face, w.coarse > 9 ? 0.012 : w.coarse > 1 ? size * 0.42 : 0.0115 + 0.0055 * w.rnd(), [c, c, c], 0.62 + 0.38 * smooth(0.5 + 0.6 * y), 0.7)
   }
 }
 
@@ -323,19 +336,21 @@ function hollyhock(w: Weave) {
     w.stem(path, 0.0085, 0.0035, [0.2, 0.25, 0.1], 0.8, 0.6)
     const leaves = 13
     for (let i = 0; i < leaves; i++) {
+      const keep = w.keep()
       const t = 0.05 + (0.78 * (i + 0.7 * w.rnd())) / leaves
       const b = i * 2.39996 + a
       const { p } = along(path, t)
       const stalk = 0.17 * (1 - t) * (0.6 + 0.6 * w.rnd()) + 0.03
       const at = p.clone().add(V(Math.cos(b) * stalk, 0.4 * stalk, Math.sin(b) * stalk))
       if (w.coarse === 1) w.stem([p, at], 0.003, 0.002, dull, 0.6)
+      if (!keep) continue
       const face = V(Math.cos(b) * 0.7 + w.jit(0.35), 0.9, Math.sin(b) * 0.7 + w.jit(0.35)).normalize()
       w.disc(at, V(Math.cos(b), -0.25, Math.sin(b)).normalize(), face, (0.08 * (1 - t) + 0.032) * (0.8 + 0.4 * w.rnd()), mix(dull, pale, w.rnd()), 0.34 + 0.66 * smooth(p.y / 0.5), 0.4, { rim: 15, lobes: 5, cup: -0.12, kind: Kind.leaf })
     }
     // Spire. Buds crowd the top, open flowers sit below them.
     const buds = 17
     for (let i = 0; i < buds; i++) {
-      if (w.coarse > 1 && i % 2) continue
+      if (w.coarse > 1 && i % (w.coarse > 9 ? 6 : 2)) continue
       const t = 0.42 + (0.58 * i) / buds
       const { p } = along(path, t)
       const b = i * 2.1 + a + w.jit(0.5)
@@ -368,7 +383,7 @@ function nasturtium(w: Weave) {
     const face = V(Math.cos(a) * 0.5 + w.jit(0.4), 1, Math.sin(a) * 0.5 + w.jit(0.4)).normalize()
     w.disc(at, V(Math.cos(a), 0, Math.sin(a)), face, 0.024 + 0.018 * w.rnd(), mix(mid, pale, w.rnd()), 0.2 + 0.8 * smooth(h / 0.17), 0.5, { rim: 8, cup: 0.12, kind: Kind.leaf })
   }
-  const flowers = w.coarse > 1 ? 8 : 16
+  const flowers = w.coarse > 9 ? 3 : w.coarse > 1 ? 8 : 16
   for (let i = 0; i < flowers; i++) {
     const a = i * 2.39996 + 1,
       r = 0.2 * Math.sqrt((i + 0.5) / flowers)
@@ -415,6 +430,95 @@ function cypress(w: Weave) {
   }
 }
 
+// A tile of clipped box, 34 cm across, lying in the plane of the cut. Tiles
+// are turned to face out from the hedge. Shoots have grown out unevenly since
+// the shears passed.
+function box(w: Weave) {
+  const dark: Rgb = [0.045, 0.075, 0.025],
+    fresh: Rgb = [0.23, 0.29, 0.1]
+  const shoots = 44
+  for (let i = 0; i < shoots; i++) {
+    const a = i * 2.39996,
+      r = 0.18 * Math.sqrt((i + 0.5) / shoots)
+    const x = Math.cos(a) * r + w.jit(0.015),
+      z = Math.sin(a) * r + w.jit(0.015)
+    const stray = w.rnd() < 0.1 ? 0.035 : 0
+    const tall = 0.045 + 0.03 * w.rnd() + stray
+    const dir = V(w.jit(0.5), 1, w.jit(0.5)).normalize()
+    const young = w.rnd()
+    for (let j = 0; j < 9; j++) {
+      if (!w.keep()) continue
+      const t = (j + w.rnd()) / 9
+      const b = j * 2.4 + i
+      const out = V(Math.cos(b), 0.5 + 0.6 * t, Math.sin(b)).normalize()
+      const at = V(x, -0.03, z).addScaledVector(dir, (tall + 0.03) * t)
+      w.oval(at, out, V(w.jit(0.5) - 0.4 * Math.cos(b), 1, w.jit(0.5) - 0.4 * Math.sin(b)).normalize(), 0.021 + 0.007 * w.rnd(), 0.0125, mix(dark, fresh, 0.55 * t * young + 0.45 * w.rnd() * t), 0.2 + 0.8 * t, 0.12 * t)
+    }
+  }
+}
+// A tile of yew or thuja, 40 cm across: short feathery sprays, all rising.
+function yew(w: Weave) {
+  const deep: Rgb = [0.024, 0.048, 0.022],
+    fresh: Rgb = [0.11, 0.155, 0.055]
+  const sprays = 17
+  for (let i = 0; i < sprays; i++) {
+    const a = i * 2.39996,
+      r = 0.2 * Math.sqrt((i + 0.5) / sprays)
+    const from = V(Math.cos(a) * r, -0.05, Math.sin(a) * r)
+    const dir = V(w.jit(0.6), 1, w.jit(0.6)).normalize()
+    const l = 0.1 + 0.09 * w.rnd()
+    const side = V(dir.z, 0.3, -dir.x).cross(dir).normalize().applyAxisAngle(dir, w.jit(3))
+    for (let j = 0; j < 13; j++) {
+      if (!w.keep()) continue
+      const t = (j + 0.6 * w.rnd()) / 13
+      const out = dir.clone().addScaledVector(side, (j % 2 ? 1 : -1) * (1 - 0.5 * t)).normalize()
+      w.oval(from.clone().addScaledVector(dir, l * t), out, V(w.jit(0.6), 1, w.jit(0.6)).normalize(), 0.052 * (1.2 - 0.5 * t), 0.0125, mix(deep, fresh, t * (0.35 + 0.6 * w.rnd())), 0.15 + 0.85 * t, 0.25 * t)
+    }
+  }
+}
+// Ivy or creeper on a wall that faces +z: leaves overlap like tiles, hang
+// from their stalks and leave gaps. 60 cm high.
+function ivy(w: Weave) {
+  const dark: Rgb = [0.045, 0.08, 0.03],
+    fresh: Rgb = [0.17, 0.225, 0.095]
+  for (let k = 0; k < 4; k++) {
+    const path = shoot(w, V(w.jit(0.16), 0, 0.01), V(w.jit(0.35), 1, 0.02), 0.6, 5, 0.3, 0)
+    for (const p of path) p.z = Math.max(0.01, p.z * 0.35)
+    if (w.coarse < 3) w.stem(path, 0.004, 0.002, [0.1, 0.08, 0.05], 0.5, 0.05)
+    for (let i = 0; i < 15; i++) {
+      if (!w.keep()) continue
+      const t = (i + w.rnd()) / 15
+      const { p } = along(path, t)
+      const at = p.clone().add(V(w.jit(0.085), w.jit(0.03), 0.02 + 0.06 * w.rnd()))
+      const young = w.rnd()
+      w.disc(at, V(w.jit(0.6), -1, 0.35).normalize(), V(w.jit(0.45), 0.45 + w.jit(0.3), 1).normalize(), 0.024 + 0.019 * w.rnd(), mix(dark, fresh, young * young), 0.4 + 0.6 * smooth((at.z - 0.02) / 0.06), 0.25, { rim: 10, lobes: 5, cup: -0.1, kind: Kind.leaf })
+    }
+  }
+}
+// Marguerites: a ferny clump under open white flowers with yellow eyes.
+function daisy(w: Weave) {
+  const dark: Rgb = [0.07, 0.11, 0.04],
+    fresh: Rgb = [0.24, 0.31, 0.13]
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.39996,
+      r = 0.05 + 0.13 * w.rnd()
+    const top = V(Math.cos(a) * r, 0.24 + 0.16 * w.rnd(), Math.sin(a) * r)
+    const path = [V(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03), top.clone().multiplyScalar(0.55).add(V(w.jit(0.02), 0.02, w.jit(0.02))), top]
+    if (w.coarse < 9) w.stem(path, 0.0025, 0.0014, dark, 0.6, 0.4)
+    for (let j = 0; j < 9; j++) {
+      if (!w.keep()) continue
+      const t = 0.1 + (0.8 * j) / 9,
+        b = j * 2.4 + i
+      const { p } = along(path, t)
+      w.oval(p, V(Math.cos(b), 0.5, Math.sin(b)).normalize(), V(w.jit(0.6), 1, w.jit(0.6)).normalize(), 0.055, 0.013, mix(dark, fresh, w.rnd()), 0.2 + 0.8 * smooth(p.y / 0.24), 0.4)
+    }
+    if (i % 2 || (w.coarse > 9 && i % 8)) continue
+    const face = V(Math.cos(a) * 0.4 + w.jit(0.3), 1, Math.sin(a) * 0.4 + w.jit(0.3)).normalize()
+    w.floret(top, face, 0.024, [0.95, 0.94, 0.9], 1, 0.7, 0.86)
+    if (w.coarse < 9) w.floret(top.clone().addScaledVector(face, 0.007), face, 0.006, [0.8, 0.52, 0.08], 1, 0.7, 0.9)
+  }
+}
+
 // Mown turf, 60 cm square. It is drawn only near the eye, over the scan.
 function sward(w: Weave) {
   w.low = 1
@@ -437,9 +541,15 @@ const olive: Habit = {
   dark: [0.11, 0.135, 0.07], fresh: [0.3, 0.33, 0.19], bare: 0.1, upright: 0.8, depth: 0.45,
 }
 const species = {
-  pelargonium: { grow: (w: Weave) => pelargonium(w), near: 15, coarse: 4.5, forms: 3 },
+  pelargonium: { grow: (w: Weave) => pelargonium(w), near: 13, coarse: 4.5, forms: 2 },
   // Between flushes, and the fringe that hangs over a rim.
-  foliage: { grow: (w: Weave) => pelargonium(w, 1), near: 15, coarse: 4.5, forms: 2 },
+  foliage: { grow: (w: Weave) => pelargonium(w, 1), near: 13, coarse: 4.5, forms: 2 },
+  // The pale-leaved carpet of A45549S, seen from the kerb.
+  carpet: { grow: (w: Weave) => pelargonium(w, 1, 1), near: 11, coarse: 4.5, forms: 2 },
+  daisy: { grow: daisy, near: 11, coarse: 3, forms: 2 },
+  box: { grow: box, near: 6, coarse: 4.5, forms: 3 },
+  yew: { grow: yew, near: 8, coarse: 3, forms: 3 },
+  ivy: { grow: ivy, near: 9, coarse: 3.4, forms: 3 },
   olive: { grow: (w: Weave) => shrub(w, olive), near: 13, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
   bronze: {
@@ -484,6 +594,7 @@ export type Seedling = {
   // Light lost to neighbours, from 0 in the open to 1.
   shade?: number
 }
+const tiles = new Set<Species>(['sward', 'box', 'yew', 'ivy', 'foliage'])
 const sown: { species: Species; plants: Required<Seedling>[] }[] = []
 export const seedlings = (): readonly { species: Species; plants: readonly Required<Seedling>[] }[] => sown
 
@@ -667,7 +778,7 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*.7;
             reflectedLight.directDiffuse+=(1.-step(1.5,vPlant.y)*(1.-petal))*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
-          float sky=mix(.05,1.,open*open);
+          float sky=mix(.09,1.,open*open);
           reflectedLight.indirectDiffuse*=sky*mix(vec3(.88,1.05,.7),vec3(1.),open);
           reflectedLight.indirectSpecular*=sky*sky*.5;`,
         )
@@ -683,9 +794,10 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   let count = 0
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
-      const form = count++ % species[kind].forms
       // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'sward' ? 4 : 9
+      const wide = kind === 'sward' ? 6 : 11
+      // Small tiles look alike at any angle, so a plot needs only one form.
+      const form = (tiles.has(kind) ? Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide)) : count++) % species[kind].forms
       const key = [kind, form, Math.floor(p.x / wide), Math.floor(p.z / wide)].join()
       const plot = plots.get(key)
       if (plot) plot.plants.push(p)
@@ -693,69 +805,75 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     }
   sown.length = 0
   const shapes = new Map<string, T.BufferGeometry>()
-  const shape = (kind: Species, form: number, far: boolean) => {
-    const key = kind + form + far
+  // Leaf by leaf, then a few larger leaves for each group, then a sketch.
+  const shape = (kind: Species, form: number, level: number) => {
+    const key = kind + form + level
     if (!shapes.has(key)) {
-      const w = new Weave(form * 7919 + kind.length * 131 + 17, far ? species[kind].coarse : 1)
+      const { coarse } = species[kind]
+      const w = new Weave(form * 7919 + kind.length * 131 + 17, [1, coarse, Math.max(10, 4 * coarse)][level])
       species[kind].grow(w)
       shapes.set(key, w.geometry('Bedding · ' + kind))
     }
     return shapes.get(key)!
   }
-  const drawn: { near: T.InstancedMesh; far?: T.InstancedMesh; swap: number }[] = []
+  const drawn: { levels: T.InstancedMesh[]; swap: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
     lean = new T.Quaternion(),
+    at = V(0, 0, 0),
+    size = V(0, 0, 0),
     colour = new T.Color()
   for (const { kind, form, plants } of plots.values()) {
-    const [near, far] = (kind === 'sward' ? [false] : [false, true]).map((light): T.InstancedMesh | undefined => {
-      // Instances carry their own light, so each plot has its own shell
-      // around the shared buffers.
-      const g = new T.BufferGeometry()
-      g.boundingSphere = shape(kind, form, light).boundingSphere
-      for (const [k, a] of Object.entries(shape(kind, form, light).attributes)) g.setAttribute(k, a)
-      g.setIndex(shape(kind, form, light).index)
+    // Instances carry their own light, so each plot has its own shell
+    // around the shared buffers.
+    const levels = (kind === 'sward' ? [0] : [0, 1, 2]).map((level) => {
+      const g = new T.BufferGeometry(),
+        whole = shape(kind, form, level)
+      g.boundingSphere = whole.boundingSphere
+      for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
+      g.setIndex(whole.index)
       return new T.InstancedMesh(g, material, plants.length)
-    }) as [T.InstancedMesh, T.InstancedMesh?]
+    })
+    const [near] = levels
     const dim = new T.InstancedBufferAttribute(new Uint8Array(plants.map((p) => 255 * p.shade)), 1, true)
     plants.forEach((p, i) => {
       turn.setFromAxisAngle(up, p.turn).premultiply(lean.setFromUnitVectors(up, p.tilt))
-      near.setMatrixAt(i, matrix.compose(V(p.x, p.y, p.z), turn, V(p.size, p.height, p.size)))
+      near.setMatrixAt(i, matrix.compose(at.set(p.x, p.y, p.z), turn, size.set(p.size, p.height, p.size)))
       near.setColorAt(i, colour.setHex(p.colour))
     })
     near.computeBoundingSphere()
     near.boundingSphere!.radius += 0.05
-    if (far) {
-      far.instanceMatrix = near.instanceMatrix
-      far.instanceColor = near.instanceColor
-      far.boundingSphere = near.boundingSphere
-    }
-    for (const mesh of [near, far]) {
-      if (!mesh) continue
+    for (const [i, mesh] of levels.entries()) {
+      mesh.instanceMatrix = near.instanceMatrix
+      mesh.instanceColor = near.instanceColor
+      mesh.boundingSphere = near.boundingSphere
       mesh.geometry.setAttribute('dim', dim)
       mesh.receiveShadow = true
       mesh.userData.customFinish = true
       mesh.layers.set(closeCity)
-      mesh.name = 'Bedding · ' + kind + (mesh === far ? ' · distant' : '')
+      mesh.name = 'Bedding · ' + kind + ['', ' · middle', ' · distant'][i]
       scene.add(mesh)
     }
-    // The sun and the mirrors only need the lighter plant.
-    if (far) {
-      far.castShadow = true
-      far.layers.enable(reflectedCity)
-      far.layers.enable(lampShadow)
+    // The sun and the mirrors only need the lightest plant.
+    if (levels[2]) {
+      // Clipped tiles lie on a core that already casts.
+      levels[2].castShadow = kind !== 'box' && kind !== 'yew'
+      levels[2].layers.enable(reflectedCity)
+      levels[2].layers.enable(lampShadow)
     }
-    drawn.push({ near, far, swap: species[kind].near })
+    drawn.push({ levels, swap: species[kind].near })
   }
   return (eye: T.Vector3) => {
-    for (const { near, far, swap } of drawn) {
-      const { center, radius } = near.boundingSphere!
-      const distance = eye.distanceTo(center)
-      near.visible = distance < swap + radius
-      if (!far) continue
-      far.visible = distance < 230 + radius
-      if (near.visible) far.layers.disable(closeCity)
-      else far.layers.enable(closeCity)
+    for (const { levels, swap } of drawn) {
+      const { center, radius } = levels[0].boundingSphere!
+      const distance = eye.distanceTo(center) - radius
+      const level = distance < swap ? 0 : distance < 26 ? 1 : 2
+      levels[0].visible = level === 0
+      if (!levels[2]) continue
+      levels[1].visible = level === 1
+      levels[2].visible = distance < 180
+      if (level < 2) levels[2].layers.disable(closeCity)
+      else levels[2].layers.enable(closeCity)
     }
   }
 }
