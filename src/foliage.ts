@@ -53,6 +53,8 @@ export type Planting = {
   width: number
   garden?: boolean
   lean?: number
+  // The outline is fitted to a photograph and must not vary.
+  exact?: boolean
   // Sheared into a wall that runs along the local x axis.
   wall?: boolean
 }
@@ -341,11 +343,10 @@ export function grove(
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
     const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
     // Measure to the edge of the crown, where its closest leaves are.
-    const distanceTo = (box: T.Box3, centre: T.Vector3) => {
+    const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
-      const reach = 0.5 * (box.max.x - box.min.x)
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
-      return Math.max(0, Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y))) * zoom
+      return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
     showTrees(distanceTo, eye)
   }

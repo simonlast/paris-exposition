@@ -3,6 +3,7 @@ import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
+import { treeHabit } from './treeMaterial.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
@@ -11,22 +12,24 @@ import { woodGeometry, type Tree } from './treeMesh.ts'
 // al. 2007): leaves come in an order whose every prefix covers the crown. A
 // tree draws the first share and enlarges it to keep the area of the whole.
 // Leaves hidden inside the crown come last, so the rest grow a little less.
-type Shape = { position: number[]; normal: number[]; rib: number[]; index: number[] }
+// `rib` runs from the midrib to the edge and `along` from the root to the tip.
+type Shape = { position: number[]; normal: number[]; rib: number[]; along: number[]; index: number[] }
 type Blade = 'folded' | 'star' | 'fan' | 'chip'
 // Leaflets of one leaf in its own plane: y leaves the stalk, z faces the sky.
 // Root, direction, length and half width as a share of length. A horse
 // chestnut spreads seven from one point, widest beyond the middle. An elm
 // carries small leaves in two ranks along a twig.
 type Leaflet = [number, number, number, number, number]
-const chestnut: Leaflet[] = [[0, 0.64], [0.56, 0.58], [-0.56, 0.58], [1.16, 0.46], [-1.16, 0.46], [1.95, 0.3], [-1.95, 0.3]].map(([a, l]) => [0, 0, a, l, 0.22])
+const chestnut: Leaflet[] = [[0, 0.64], [0.56, 0.58], [-0.56, 0.58], [1.16, 0.46], [-1.16, 0.46], [1.95, 0.3], [-1.95, 0.3]].map(([a, l]) => [0, 0, a, l, 0.195])
 const elm: Leaflet[] = [0.1, 1, -1, 0.95, -0.95, 0.9, -0.9].map((a, i) => [0, 0.62 - 0.21 * Math.ceil(i / 2), a, 0.4, 0.3])
 export function leafShape(kind: Blade, species: number): Shape {
-  const s: Shape = { position: [], normal: [], rib: [], index: [] }
-  const put = (x: number, y: number, z: number, nx: number, ny: number, rib: number) => {
+  const s: Shape = { position: [], normal: [], rib: [], along: [], index: [] }
+  const put = (x: number, y: number, z: number, nx: number, ny: number, rib: number, along = 0.5) => {
     s.position.push(x, y, z)
     const l = Math.hypot(nx, ny, 1)
     s.normal.push(nx / l, ny / l, 1 / l)
     s.rib.push(rib)
+    s.along.push(along)
     return s.rib.length - 1
   }
   if (kind === 'chip') {
@@ -46,12 +49,25 @@ export function leafShape(kind: Blade, species: number): Shape {
       const drop = 0.24 * length
       const hang = 0.42
       if (kind === 'folded') {
-        const at = (species ? 0.45 : 0.64) * length
-        const root = put(px, py, 0, 0, 0, 0)
-        const right = put(px + x * at + y * half, py + y * at - x * half, -0.35 * drop, y * 0.42 + x * hang * 0.5, -x * 0.42 + y * hang * 0.5, 1)
-        const tip = put(px + x * length, py + y * length, -drop, x * hang, y * hang, 0)
-        const left = put(px + x * at - y * half, py + y * at + x * half, -0.35 * drop, -y * 0.42 + x * hang * 0.5, x * 0.42 + y * hang * 0.5, 1)
-        s.index.push(root, right, tip, root, tip, left)
+        // Each half is a lamina with a shoulder, folded up from the midrib.
+        const root = put(px, py, 0, 0, 0, 0, 0)
+        const tip = put(px + x * length, py + y * length, -drop, x * hang, y * hang, 0, 1)
+        const [low, high] = species ? [0.25, 0.62] : [0.46, 0.76]
+        for (const side of [1, -1]) {
+          const edge = [[low, species ? 0.88 : 0.74], [high, species ? 0.8 : 1]].map(([at, w]) =>
+            put(
+              px + x * at * length + side * y * half * w,
+              py + y * at * length - side * x * half * w,
+              -drop * at * at + 0.16 * half,
+              x * hang * at - side * y * 0.42,
+              y * hang * at + side * x * 0.42,
+              1,
+              at,
+            ),
+          )
+          if (side > 0) s.index.push(root, edge[0], edge[1], root, edge[1], tip)
+          else s.index.push(root, edge[1], edge[0], root, tip, edge[1])
+        }
       } else {
         const root = put(px, py, 0, 0, 0, 0.3)
         const right = put(px + x * length * 0.6 + y * half, py + y * length * 0.6 - x * half, -0.4 * drop, y * 0.35 + x * hang, -x * 0.35 + y * hang, 0.7)
@@ -60,10 +76,18 @@ export function leafShape(kind: Blade, species: number): Shape {
       }
     }
   }
+  const blades = s.index.length
+  if (kind === 'folded') {
+    // The stalk, back towards the twig.
+    const a = put(0.014, 0, 0, 0, 0, 2),
+      b = put(-0.014, 0, 0, 0, 0, 2),
+      c = put(0, -0.55, 0.12, 0, 0, 2)
+    s.index.push(a, b, c)
+  }
   // Every shape covers the same area as the full leaf.
   let area = 0
   const p = s.position
-  for (let i = 0; i < s.index.length; i += 3) {
+  for (let i = 0; i < blades; i += 3) {
     const [a, b, c] = [3 * s.index[i], 3 * s.index[i + 1], 3 * s.index[i + 2]]
     area += 0.5 * Math.abs((p[b] - p[a]) * (p[c + 1] - p[a + 1]) - (p[b + 1] - p[a + 1]) * (p[c] - p[a]))
   }
@@ -85,7 +109,8 @@ function bunchGeometry(shape: Shape) {
     for (let i = 0; i < n; i++) {
       for (let c = 0; c < 3; c++) data[4 * (n * k + i) + c] = Math.round(127 * shape.normal[3 * i + c])
       seat[4 * (n * k + i)] = k
-      seat[4 * (n * k + i) + 1] = 255 * shape.rib[i]
+      seat[4 * (n * k + i) + 1] = 100 * shape.rib[i]
+      seat[4 * (n * k + i) + 2] = 255 * shape.along[i]
     }
     shape.index.forEach((v, i) => (index[shape.index.length * k + i] = v + n * k))
   }
@@ -182,7 +207,7 @@ const startNormal = `
     float rank=(float(blade)+.5)/LEAVES;
     int w1=int(b1.w), w2=int(b2.w);
     vec4 beam=vec4(w1>>16,w2&63,(w2>>6)&63,w2>>12)/63.;
-    vec4 leaf=vec4(float(w1&255)/255.,seat.y/255.,rank,float((w1>>8)&255)/255.);
+    vec4 leaf=vec4(float(w1&255)/255.,seat.y/100.,rank,float((w1>>8)&255)/255.);
     mat3 frame=mat3(cross(along,sky),along,sky);
     vec3 objectNormal=frame*normal;
   #else
@@ -209,11 +234,13 @@ const begin = `
       float nod=quick*gust*.22*sin(4.1*summerTime+own), roll=quick*gust*.2*sin(5.3*summerTime+own*1.7);
       blade3+=vec3(0.,-blade3.z*nod,blade3.y*nod+blade3.x*roll);
     }
-    vec3 transformed=bud+frame*blade3;
-    vLeaf.z=share;
+    vec3 transformed=bent(bud)+frame*blade3;
+    vLeaf.z=seat.z/255.;
   #else
-    vec3 transformed=position;
+    vec3 transformed=bent(position);
   #endif
+  // Trees differ in vigour.
+  vLeaf.w+=.5*fract(habit*17.3)-.25*step(.0001,habit);
   vec3 fromCentre=transformed-vec3(0.,crown.x-.35*crown.y,0.);
   vCrown=normalize(normalMatrix*(place*(fromCentre/stretch)));
   // The crown was lit from four sides when it was baked. Blend the two
@@ -241,6 +268,18 @@ const paint = `
   vec3 old=vec3(.036,.068,.027), young=vec3(.078,.122,.032);
   diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
   diffuseColor.rgb*=1.+.35*smoothstep(.16,0.,vLeaf.y)*RIB;
+  #ifdef VEINS
+    // Side veins leave the midrib in pairs, bend towards the tip and lie
+    // sunken, so the lamina swells a little between them.
+    if(vLeaf.y<1.5){
+      float vein=11.*(vLeaf.z-.12*vLeaf.y);
+      float sharp=1.-smoothstep(.2,.6,fwidth(vein));
+      float f=fract(vein), line=max(smoothstep(.1,.0,abs(f-.5)),smoothstep(.07,.02,vLeaf.y));
+      diffuseColor.rgb*=1.+sharp*(.55*line+.26*(f-.5)*sign(f-.5)-.09);
+      // The rim is a little worn and dry by June.
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,vLeaf.y));
+    } else diffuseColor.rgb=vec3(.095,.11,.04);
+  #endif
   if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.062),.55);
 `
 const bend = `
@@ -265,12 +304,13 @@ const light = `
   reflectedLight.indirectDiffuse*=open*green;
   reflectedLight.indirectSpecular*=open*open*.7;
 `
-function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: { map: T.DataTexture; batches: number; leaves: number }) {
+function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: { veins: boolean; map: T.DataTexture; batches: number; leaves: number }) {
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
   material.defines = {
     ...material.defines,
     ROUND: round.toFixed(3),
     RIB: round < 0.3 ? '1.' : '0.',
+    ...(pull?.veins && { VEINS: '' }),
     ...(pull && { PULL: pull.batches, LEAVES: pull.leaves.toFixed(1) }),
   }
   material.onBeforeCompile = (shader) => {
@@ -279,6 +319,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     if (pull) shader.uniforms.blades = { value: pull.map }
     shader.vertexShader =
       head +
+      treeHabit +
       shader.vertexShader
         .replace('#include <beginnormal_vertex>', startNormal)
         .replace('#include <begin_vertex>', begin)
@@ -298,7 +339,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
 // Eye distances at the walking field of view, the shape a leaf takes and the
 // finest wood drawn.
 export const crownLevels = [
-  { to: 3, blade: 'folded', wood: 0.0085, coarse: false, skip: 1, round: 0.12 },
+  { to: 2.6, blade: 'folded', wood: 0.0085, coarse: false, skip: 1, round: 0.12 },
   { to: 7, blade: 'star', wood: 0.014, coarse: false, skip: 1, round: 0.15 },
   { to: 12, blade: 'star', wood: 0.014, coarse: false, skip: 1, round: 0.18 },
   { to: 20, blade: 'fan', wood: 0.022, coarse: false, skip: 2, round: 0.22 },
@@ -310,11 +351,21 @@ export const crownLevels = [
   { to: Infinity, blade: 'chip', wood: 0.1, coarse: true, skip: 4, round: 0.6 },
 ] as const
 // Share of the leaves drawn. A leaf then keeps about the same size on screen.
-export const crownShare = (distance: number) => T.MathUtils.clamp((5 / Math.max(1, distance)) ** 0.8, 0.022, 1)
+export const crownShare = (distance: number) => T.MathUtils.clamp((6 / Math.max(1, distance)) ** 0.88, 0.016, 1)
 
 // Elms are the third form.
 const speciesOf = (form: number) => (form === 2 ? 1 : 0)
 const crownOf = (tree: Tree) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), 0)
+
+// The same buffers with room for attributes of another set of instances.
+function shell(whole: T.BufferGeometry) {
+  const g = new T.BufferGeometry()
+  for (const [name, attribute] of Object.entries(whole.attributes)) g.setAttribute(name, attribute)
+  g.setIndex(whole.index)
+  g.boundingBox = whole.boundingBox
+  g.boundingSphere = whole.boundingSphere
+  return g
+}
 
 // For belts of trees nobody walks up to: crown only, and no wind. Scale an
 // instance by treeScale(height). Instance matrices must be in world space,
@@ -323,8 +374,18 @@ export function distantCrown(tree: Tree, form: number, leaves = 300) {
   return { geometry: crownGeometry(tree, leaves, leafShape('chip', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree), 0.55) }
 }
 
+// Trees whose outline was fitted to a photograph keep the form as grown.
+export const habitOf = ({ x, z, exact, garden, lean, wall }: Planting) =>
+  exact || garden || lean || wall ? 0 : 0.05 + 0.95 * T.MathUtils.euclideanModulo(x * 0.3183 + z * 0.1171, 1)
+// The sun must see the same bent tree.
+const crownDepth = new T.MeshDepthMaterial({ side: T.DoubleSide })
+crownDepth.onBeforeCompile = (shader) => {
+  shader.vertexShader = treeHabit + shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=bent(position);')
+}
+crownDepth.customProgramCacheKey = () => 'tree-depth'
+
 // Trees inside a grove stand behind their neighbours on every side.
-type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; deep: boolean }
+type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; reach: number; low: number; deep: boolean; habit: number }
 export function plantCrowns(
   scene: T.Scene,
   grown: Tree[],
@@ -340,10 +401,18 @@ export function plantCrowns(
     const { count } = tree
     const shape = (kind: Blade) => leafShape(kind, speciesOf(form))
     const crown = crownOf(tree)
-    const reach = new T.Box3(new T.Vector3(-tree.radius - 0.9, 0, -tree.radius - 0.9), new T.Vector3(tree.radius + 0.9, tree.top + 0.5, tree.radius + 0.9))
+    const reach = new T.Box3(new T.Vector3(-tree.radius - 1.6, 0, -tree.radius - 1.6), new T.Vector3(tree.radius + 1.6, tree.top + 0.5, tree.radius + 1.6))
     const sites: Site[] = rows[form].map((t) => {
       const matrix = matrixOf(t)
-      return { matrix, box: reach.clone().applyMatrix4(matrix), centre: new T.Vector3(t.x, t.height * 0.55, t.z), deep: deep(t) }
+      return {
+        matrix,
+        box: reach.clone().applyMatrix4(matrix),
+        centre: new T.Vector3(t.x, t.height * 0.55, t.z),
+        reach: tree.radius * matrix.getMaxScaleOnAxis(),
+        low: tree.base * matrix.elements[5],
+        deep: deep(t),
+        habit: habitOf(t),
+      }
     })
     const map = leafTexture(tree)
     let last = 0
@@ -358,9 +427,15 @@ export function plantCrowns(
       const share = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1, false, per)
       share.setUsage(T.DynamicDrawUsage)
       geometry.setAttribute('share', share)
-      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, batches: per, leaves: count }), sites.length)
-      const stems = new T.InstancedMesh(limbs.get(wood) ?? woodGeometry(tree, wood, coarse, skip), bark, sites.length)
-      limbs.set(wood, stems.geometry)
+      const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1, false, per)
+      habits.setUsage(T.DynamicDrawUsage)
+      geometry.setAttribute('habit', habits)
+      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, batches: per, leaves: count, veins: blade === 'folded' }), sites.length)
+      if (!limbs.has(wood)) limbs.set(wood, woodGeometry(tree, wood, coarse, skip))
+      const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
+      const stemHabits = new T.InstancedBufferAttribute(habits.array, 1)
+      stemHabits.setUsage(T.DynamicDrawUsage)
+      stems.geometry.setAttribute('habit', stemHabits)
       leaves.instanceMatrix.meshPerAttribute = per
       stems.instanceMatrix.array = leaves.instanceMatrix.array
       for (const mesh of [stems, leaves]) {
@@ -376,7 +451,7 @@ export function plantCrowns(
       }
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
-      return { leaves, stems, share, slots: new Array<T.Matrix4 | undefined>(sites.length) }
+      return { leaves, stems, share, habits: [habits, stemHabits], slots: new Array<T.Matrix4 | undefined>(sites.length) }
     })
     const blocks = new Map<string, Site[]>()
     for (const site of sites) {
@@ -396,7 +471,9 @@ export function plantCrowns(
       ] as const) {
         const shown = g === mirrored ? group.filter((site) => !site.deep) : group
         if (!shown.length) continue
-        const mesh = new T.InstancedMesh(g, m, shown.length)
+        const mesh = new T.InstancedMesh(shell(g), m, shown.length)
+        mesh.geometry.setAttribute('habit', new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1))
+        mesh.customDepthMaterial = crownDepth
         shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
         mesh.layers.disableAll()
         for (const layer of layers) mesh.layers.enable(layer)
@@ -411,20 +488,21 @@ export function plantCrowns(
     return [{ sites, batches }]
   })
 
-  return (distanceTo: (box: T.Box3, centre: T.Vector3) => number, eye: T.Vector3) => {
+  return (distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number, eye: T.Vector3) => {
     for (const { sites, batches } of forms) {
       const counts = batches.map(() => 0), moved = batches.map(() => false)
-      for (const { matrix, box, centre, deep } of sites) {
-        const actual = distanceTo(box, centre)
+      for (const { matrix, box, centre, reach, low, deep, habit } of sites) {
+        const actual = distanceTo(box, centre, reach, low)
         if (actual < 0) continue
         // From the ground, the edge of a grove hides most of what is behind.
         const distance = deep && eye.y < 8 ? actual * T.MathUtils.lerp(1, 5, T.MathUtils.smoothstep(actual, 25, 60)) : actual
         const i = crownLevels.findIndex(({ to }) => distance <= to)
-        const { leaves, share, slots } = batches[i]
+        const { leaves, share, habits, slots } = batches[i]
         const slot = counts[i]++
         if (slots[slot] !== matrix) {
           slots[slot] = matrix
           leaves.setMatrixAt(slot, matrix)
+          habits[0].array[slot] = habit
           moved[i] = true
         }
         const f = Math.fround(crownShare(distance))
@@ -433,11 +511,11 @@ export function plantCrowns(
           share.needsUpdate = true
         }
       }
-      for (const [i, { leaves, stems }] of batches.entries()) {
+      for (const [i, { leaves, stems, habits }] of batches.entries()) {
         stems.count = counts[i]
         leaves.count = counts[i] * leaves.instanceMatrix.meshPerAttribute
         leaves.visible = stems.visible = counts[i] > 0
-        if (moved[i]) leaves.instanceMatrix.needsUpdate = stems.instanceMatrix.needsUpdate = true
+        if (moved[i]) for (const a of [leaves.instanceMatrix, stems.instanceMatrix, ...habits]) a.needsUpdate = true
       }
     }
   }
