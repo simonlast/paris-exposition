@@ -10,6 +10,7 @@ import {
   pickets,
   postcards,
   streetLamp,
+  tallLamp,
   trefoil,
   writtenBoard,
 } from './honour/street.ts'
@@ -175,9 +176,7 @@ export function forecourtGarden() {
     else {
       drum(m.x, 0, m.z, 1.75, 0.13, 0xb9b2a4, 40)
       drum(m.x, 0.13, m.z, 1.5, 0.02, 0x9d978b, 40)
-      drum(m.x, 0, m.z, 0.42, 0.5, silver, 12, 0.8)
-      drum(m.x, 0.4, m.z, 0.1, m.h - 0.4, silver, 10, 0.55)
-      oval(m.x, m.h, m.z, 0.24, 0.24, 0.24, 0xb99a54)
+      tallLamp(m.x, m.z)
     }
   for (const { x, z } of forecourt.lamps) avenueLamp(x, z)
   streetLamp(36.9, -209.4)

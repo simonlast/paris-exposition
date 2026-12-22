@@ -145,10 +145,10 @@ export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 export const forecourt = {
   // On the island, then either side of the gate (A47920, A46138S).
   masts: [
-    // Two plain ones on round islands in the drive, on the detailed plan, in
-    // the air view of May 1925 and in 696.
-    { x: -15, z: -137.8, h: 12.8, r: 1.75, banded: false },
-    { x: 13.6, z: -138.3, h: 12.8, r: 1.75, banded: false },
+    // Two tall street lamps on round islands in the drive: A45523S, A45525, the
+    // detailed plan, the air view of May 1925 and 696.
+    { x: -15.04, z: -137.08, h: 9.37, r: 1.75, banded: false },
+    { x: 13.6, z: -138.3, h: 9.37, r: 1.75, banded: false },
     { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],

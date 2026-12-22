@@ -338,3 +338,52 @@ export function postcards(x: number, z: number, bearing: number) {
       )
   })
 }
+
+// The great lamp before Italy: a tapering eight-sided concrete post on a taller
+// foot, a double swan neck and two bell lamps. Heights and widths were read
+// from A45523S, 0.42 m of the spread from A45525.
+export function tallLamp(x: number, z: number) {
+  const post = 0xbdb7a9,
+    bell = 0x5a4a34,
+    pale = 0xc9c5b8
+  group(x, 0, z, 4, () => {
+    drum(0, 0.13, 0, 0.31, 2.05, post, 8, 0.9)
+    drum(0, 2.18, 0, 0.279, 0.12, post, 8, 0.66)
+    drum(0, 2.3, 0, 0.178, 6.35, post, 8, 0.7)
+    drum(0, 8.65, 0, 0.1, 0.42, pale, 12, 0.6)
+    drum(0, 8.62, 0, 0.15, 0.06, pale, 12)
+    oval(0, 9.19, 0, 0.18, 0.18, 0.18, pale)
+    relief('honour-swan', swan, 0, 0, 0, 1, 1, 1, pale)
+    for (const s of both)
+      group(s * 0.6, 0, 0, 0, () => {
+        drum(0, 8.76, 0, 0.022, 0.24, pale, 8)
+        drum(0, 8.66, 0, 0.07, 0.1, bell, 16, 0.5)
+        drum(0, 8.46, 0, 0.135, 0.2, bell, 20, 0.62)
+        drum(0, 8.43, 0, 0.15, 0.03, bell, 20)
+        drum(0, 8.32, 0, 0.215, 0.11, bell, 20, 0.66)
+        drum(0, 8.29, 0, 0.235, 0.03, bell, 24, 0.92)
+        oval(0, 8.03, 0, 0.35, 0.42, 0.35, 0xf0ecdc)
+      })
+  })
+}
+// Two arms that rise from the post, bend over and hang down to the lamps.
+function swan() {
+  const g = new Mold()
+  for (const s of both) {
+    const arch = Array.from({ length: 15 }, (_, i): [number, number, number] => {
+      const a = (i / 14) * Math.PI
+      return [s * (0.35 - 0.25 * Math.cos(a)), 8.98 + 0.33 * Math.sin(a), 0]
+    })
+    g.line([[s * 0.06, 8.7, 0], ...arch], 0.026, 8)
+    // A small curl fills the bend.
+    g.line(
+      Array.from({ length: 13 }, (_, i): [number, number, number] => {
+        const a = (i / 12) * 1.7 * Math.PI
+        return [s * (0.24 + 0.09 * Math.cos(a)), 8.98 + 0.09 * Math.sin(a), 0]
+      }),
+      0.011,
+      6,
+    )
+  }
+  return g.geometry()
+}

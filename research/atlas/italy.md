@@ -65,11 +65,11 @@ The inscription reads: QVAS A MAIORIBVS / TRADITAS / DIVTVRNO AMORE / EXCOLVIT A
 ## Still to do, most visible first
 
 1. Two statues beside the inscription, from A47919S. The statues thread is making them.
-2. The letters round both capitals.
+2. The rest of the letters round both capitals. Only ITA (left) and SAC (right) are legible; ITALIA and SACRA are guesses.
 3. The full-size pattern of the roof edge: antefixes were gilded.
 4. Festoons, figures and dedications in the flank panels.
 5. The entrance hall behind an open door leaf, from A47910: vault and walls in patterned mosaic, Carrara niche and glass basin.
-6. The double-armed avenue lamp in front of the right pier, near X −16.5, Z −135.5.
+6. Done: the double-armed avenue lamp, X −15.04, Z −137.08, 9.37 m to the top.
 7. The setts and tram rails of the avenue in A45523S.
 
 Comparisons: [front, former and new](../reviews/italy/front.jpg), [June](../reviews/italy/june.jpg), [avenue](../reviews/italy/avenue.jpg).
