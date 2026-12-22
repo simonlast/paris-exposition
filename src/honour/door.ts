@@ -1,0 +1,134 @@
+import { Shape } from './shape.ts'
+
+// One gateway between two shafts, centred on its opening. South is +z.
+// The wall folds back in six leaves from each shaft towards the carving.
+// A46338S and A47920 fix the south side. The north one repeats it, which
+// A46138S supports.
+export const door = { half: 2.58, relief: 1.75, open: 1.53, lintel: 4.67, sill: 5.17, head: 6.93, middle: -0.2 }
+
+export function doorway() {
+  const g = new Shape()
+  const { half, relief, open, lintel, sill, head } = door
+  for (const turn of [0, 180])
+    g.at(0, 0, door.middle, turn, () => {
+      for (const s of [-1, 1]) {
+        // Strip of folded leaves against the shaft.
+        const a = s > 0 ? half - 0.005 : -half - 0.19,
+          b = s > 0 ? half + 0.19 : -half + 0.005
+        g.at(0, 0, 0.42, 0, () => g.zigzag(a, b, 0.24, 7, 38, 0.04))
+        g.block((a + b) / 2, 0, 0.22, b - a, 7.36, 0.4)
+        const n = 6,
+          w = (half - relief) / n
+        for (let i = 0; i < n; i++) {
+          const x0 = half - i * w,
+            x1 = x0 - w,
+            z = 0.42 - i * 0.055
+          const [p, q] = s > 0 ? [x1, x0] : [-x0, -x1]
+          // Each leaf turns a little, with a dark joint at its step.
+          const zp = s > 0 ? z - 0.02 : z,
+            zq = s > 0 ? z : z - 0.02
+          g.quad([p, 0, zp], [q, 0, zq], [q, 7, zq], [p, 7, zp])
+          if (s > 0) g.quad([p, 0, z - 0.055], [p, 0, zp], [p, 7, zp], [p, 7, z - 0.055])
+          else g.quad([q, 0, zq], [q, 0, z - 0.055], [q, 7, z - 0.055], [q, 7, zq])
+        }
+        // Reeded jamb below the lintel.
+        g.at(0, 0, 0.135, 0, () => {
+          const [p, q] = s > 0 ? [open, relief] : [-relief, -open]
+          g.reeds(p, q, 0, lintel, 3, 0.03, 0.2)
+        })
+        g.block((s * (open + relief)) / 2, 0, 0.0675, relief - open, lintel, 0.135)
+        // Frame of the carving, level with the last leaf.
+        const [p, q] = s > 0 ? [relief - 0.02, relief] : [-relief, -relief + 0.02]
+        g.quad([p, sill, 0.11], [q, sill, 0.11], [q, head, 0.11], [p, head, 0.11])
+      }
+      // Lintel with its row of slots.
+      const l = relief
+      g.at(0, 0, 0.15, 0, () => {
+        g.quad([-l, lintel, 0], [l, lintel, 0], [l, 5, 0], [-l, 5, 0])
+        g.quad([-l, 5, 0], [-l + 0.17, 5, 0], [-l + 0.17, 5.1, 0], [-l, 5.1, 0])
+        g.quad([l - 0.17, 5, 0], [l, 5, 0], [l, 5.1, 0], [l - 0.17, 5.1, 0])
+        g.slots(-l + 0.17, l - 0.17, 5, 5.1, 40, 0.42, 0.035)
+        g.quad([-l, 5.1, 0], [l, 5.1, 0], [l, sill, 0], [-l, sill, 0])
+        g.quad([-l, sill, 0], [l, sill, 0], [l, sill, -0.1], [-l, sill, -0.1])
+      })
+      g.quad([l, lintel, 0], [l, lintel, 0.15], [-l, lintel, 0.15], [-l, lintel, 0])
+    })
+  g.block(0, lintel, door.middle, 2 * relief, head - lintel + 0.05, 0.2)
+  // Reeded reveals.
+  for (const s of [-1, 1])
+    g.at(s * open, 0, door.middle, s * 90, () => {
+      g.reeds(-0.15, 0.15, 0, lintel, 5, 0.022, 0.2)
+    })
+  // Hood. Its corners are cut on both sides.
+  const plan = (o: number) => [
+    [-1.86 - o * 0.4, 0.89 + o],
+    [1.86 + o * 0.4, 0.89 + o],
+    [half - 0.08 + o, 0.51 + o * 0.4],
+    [half - 0.08 + o, -0.51 - o * 0.4],
+    [1.86 + o * 0.4, -0.89 - o],
+    [-1.86 - o * 0.4, -0.89 - o],
+    [-half + 0.08 - o, -0.51 - o * 0.4],
+    [-half + 0.08 - o, 0.51 + o * 0.4],
+  ]
+  g.at(0, 0, door.middle, 0, () => {
+    g.prism(plan(-0.03), 6.93, 7, true)
+    g.prism(plan(-0.035), 7, 7.12)
+    g.prism(plan(0), 7.12, 7.3, true)
+    g.prism(plan(-0.03), 7.3, 7.35)
+    const p = plan(0)
+    p.forEach((v, i) => {
+      const w = p[(i + 1) % p.length]
+      const dx = w[0] - v[0],
+        dz = w[1] - v[1],
+        l = Math.hypot(dx, dz)
+      const turn = (-Math.atan2(-dz, dx) * 180) / Math.PI
+      g.at((v[0] + w[0]) / 2, 0, (v[1] + w[1]) / 2, turn, () =>
+        g.slots(-l / 2, l / 2, 7, 7.12, Math.max(4, Math.round(l / 0.062)), 0.36, 0.03),
+      )
+    })
+  })
+  return g.geometry()
+}
+
+// White booth in front of a jamb, open towards the passage on its +x side.
+export function booth(mirror = false) {
+  const g = new Shape()
+  const m = mirror ? -1 : 1
+  const w = 0.96,
+    d = 0.92,
+    h = 1.93
+  for (const x of [-w / 2 + 0.05, w / 2 - 0.05])
+    for (const z of [-d / 2 + 0.05, d / 2 - 0.05]) g.block(x, 0, z, 0.08, 0.05, 0.08)
+  g.block(0, 0.05, d / 2 - 0.02, w, h, 0.04)
+  g.block(0, 0.05, -d / 2 + 0.02, w, h, 0.04)
+  g.block(m * (-w / 2 + 0.02), 0.05, 0, 0.04, h, d - 0.08)
+  // The open side keeps a sill board and one jamb.
+  g.block(m * (w / 2 - 0.02), 0.05, 0, 0.04, 0.82, d - 0.08)
+  g.block(m * (w / 2 - 0.02), 0.05, -d / 2 + 0.1, 0.04, h, 0.12)
+  g.block(0.02, 0.86, 0, w - 0.1, 0.03, d - 0.08)
+  const roof = (x0: number, x1: number, y: number, t: number) =>
+    g.prism(
+      [
+        [x0, d / 2 + 0.05],
+        [x1, d / 2 + 0.05],
+        [x1, -d / 2 - 0.05],
+        [x0, -d / 2 - 0.05],
+      ],
+      y,
+      y + t,
+      true,
+    )
+  roof(-w / 2 - (mirror ? 0.3 : 0.06), w / 2 + (mirror ? 0.06 : 0.3), 1.98, 0.035)
+  // Bracket boards under the flap.
+  for (const z of [-d / 2 + 0.02, d / 2 - 0.02])
+    for (const f of [1, -1]) {
+      const p = [
+        [(m * w) / 2, 1.98, z + f * 0.012],
+        [m * (w / 2 + 0.28), 1.98, z + f * 0.012],
+        [(m * w) / 2, 1.76, z + f * 0.012],
+      ]
+      if (f * m > 0) g.tri(p[0], p[2], p[1])
+      else g.tri(p[0], p[1], p[2])
+    }
+  return g.geometry()
+}
