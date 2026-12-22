@@ -42,7 +42,8 @@ function polishRooms(x: number, z: number, pad: number) {
       const a = (k * Math.PI) / 4,
         out = x * Math.sin(a) + d * Math.cos(a),
         b = a + Math.PI / 8
-      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad) return false
+      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad)
+        return false
       // The benches stand 65 cm out from six of the walls.
       if (k % 4 && out > hall.wall - 0.65 - pad * 0.5) return false
     }
@@ -170,7 +171,7 @@ function gate(x: number, z: number, pad: number) {
 }
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
-  ['106', '110', '112', '64', '65', '66', '68'].includes(p.ref) ||
+  ['106', '110', '112', '118', '119', '64', '65', '66', '68'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -206,7 +207,7 @@ export function coursHeight(x: number, z: number) {
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
-  if (p.ref === '106' || p.ref === '110' || p.ref === '112') return outerHit(p.ref, x, z, pad)
+  if (['106', '110', '112', '118', '119'].includes(p.ref)) return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)

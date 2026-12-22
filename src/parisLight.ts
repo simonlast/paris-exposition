@@ -115,6 +115,16 @@ function exposure(id: string) {
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
     // Inside the hall, where the long exposure opened up the shade.
+    // 17 July under thin cloud. The jambs of the arch shade softly to the right.
+    case 'A45702S':
+    case 'A45706S':
+      return { sun: paris(198, 9.6), haze: 0.85, strength: 2.4, sky: 1, environment: 0.85 }
+    // September. The shadow of the lamp gives a sun 30 degrees short of south.
+    case 'A48012':
+      return { sun: paris(258, 10.6), haze: 0.5, strength: 3.9, sky: 0.85, environment: 0.7 }
+    // The same day about noon. Light runs along the front, the porch lies in shade.
+    case 'A48013':
+      return { sun: paris(258, 12.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
     case 'A47908':
       return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
     // The low prow is lit from its left in June and from ahead in September.

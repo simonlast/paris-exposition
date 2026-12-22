@@ -219,6 +219,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     return m
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
+  // Coarse gravel thrown on with a trowel, as on the Alsatian house.
+  const roughcast = render(4.6, 1.5, 1.7, 0.95)
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -266,5 +268,5 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   })
   pane.onBeforeCompile = plateGlass
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
-  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf })
+  return packed({ plaster, roughcast, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf })
 }

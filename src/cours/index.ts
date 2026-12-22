@@ -13,6 +13,8 @@ import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
+import { alsace, alsaceGarden } from '../outer/alsace.ts'
+import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
@@ -86,6 +88,8 @@ export const coursForms = {
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
   Tourisme: () => tourism(),
+  "Maison d'Alsace": () => alsace(),
+  "L'Art en Alsace": () => artAlsace(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -140,6 +144,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   for (const name of ['Britain', 'Britain inside', 'Britain tent'] as const) add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)
   within(britishFrame(), britishLawn)
+  within(outerFrames["Maison d'Alsace"](), alsaceGarden)
+  within(outerFrames["L'Art en Alsace"](), artAlsaceGarden)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
