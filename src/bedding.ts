@@ -2,6 +2,7 @@ import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { cell, meadow } from './meadow.ts'
+import type { Late } from './renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { needles } from './sprigs.ts'
 import { closeCity, placement, reflectedCity } from './kit.ts'
@@ -1847,10 +1848,26 @@ export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1, fine?: 
 // stands in until its bed has them.
 let finePlantsLater = false
 export const openWithoutFinePlants = () => void (finePlantsLater = true)
-// Call when they have grown. `prepare` gets one, to have its shader ready.
-type Prepare = (mesh: T.Mesh) => Promise<unknown>
-let admit: ((prepare: Prepare) => Promise<void>) | undefined
-export const showFinePlants = (prepare: Prepare) => admit?.(prepare)
+// The beds that wait for them, for the queue of late shapes. Call it when they have
+// grown. `prepare` gets one, to have its shader ready.
+type Bed = { bed: Close; ball: T.Sphere; build: () => T.InstancedMesh }
+let beds: Bed[] = []
+export function lateBeds(prepare: (mesh: T.Mesh) => Promise<unknown>): Late[] {
+  let first: Promise<unknown> | undefined
+  return beds.splice(0).map(({ bed, ball, build }) => {
+    let mesh: T.InstancedMesh
+    return {
+      ball,
+      reach: 1.12 * bed.until[0],
+      async ready() {
+        await new Promise((resolve) => setTimeout(resolve))
+        mesh = build()
+        await (first ??= prepare(mesh))
+      },
+      show: () => bed.take(mesh),
+    }
+  })
+}
 // Those that no worker could grow, one at a time between frames.
 export async function finishFinePlants() {
   for (const { kind, form, level } of nursery) {
@@ -1886,20 +1903,10 @@ class Close {
   hide() {
     for (const mesh of this.levels) if (mesh) mesh.visible = false
   }
-  // Take the finest plants once none stands so near that a visitor could see it
-  // change, or while the visitor moves too fast to.
-  take(mesh: T.InstancedMesh, eye: T.Vector3, zoom: number) {
-    const { matrices } = this.whole
-    const reach = (1.12 * this.until[0]) / zoom
-    const seen = this.own.some((k) => {
-      const o = 16 * k
-      return Math.hypot(matrices[o + 12] - eye.x, matrices[o + 13] - eye.y, matrices[o + 14] - eye.z) < reach
-    })
-    if (seen && eye.distanceTo(this.last) < 1) return false
+  take(mesh: T.InstancedMesh) {
     this.levels[0] = mesh
     this.last.setScalar(Infinity)
     this.chosen.fill(-1)
-    return true
   }
   show(eye: T.Vector3, zoom: number) {
     // Nothing changes until the visitor has taken part of a step.
@@ -1986,8 +1993,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   sown.length = 0
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)
-  const waiting: { bed: Close; ball: T.Sphere; build: () => T.InstancedMesh; mesh?: T.InstancedMesh }[] = []
-  let ready = 0
+  beds = []
   const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; away: Away }[] = []
   // From the air a bed is a few pixels deep. There every third plant stands for
   // its neighbours too, and all plots of one kind in a wide cell are one mesh.
@@ -2103,7 +2109,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         own,
         needled.has(kind),
       )
-      if (late) waiting.push({ bed, ball, build: () => build(nearby[0]) })
+      if (late) beds.push({ bed, ball, build: () => build(nearby[0]) })
       return bed
     }).filter(({ own }) => own.length)
     drawn.push({ near, sketches, ball, away: away(kind, plants) })
@@ -2143,16 +2149,6 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
   const show = (eye: T.Vector3, zoom = 1) => {
     roam(eye)
-    // Once their plants have grown: the beds round the visitor, then a few others a frame.
-    for (let i = ready - 1, others = 0; i >= 0; i--) {
-      const next = waiting[i]
-      const far = zoom * (eye.distanceTo(next.ball.center) - next.ball.radius) >= close
-      if (far && !next.mesh && ++others > 6) continue
-      next.mesh ??= next.build()
-      if (!next.bed.take(next.mesh, eye, zoom)) continue
-      waiting.splice(i, 1)
-      ready--
-    }
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
       const level = grassLevel(eye.distanceTo(center) - radius)
@@ -2180,11 +2176,6 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       for (const { near } of drawn) for (const close of near) close.within(plants)
       within.sort(eye, plants)
     }
-  }
-  admit = async (prepare) => {
-    if (!waiting.length) return
-    await prepare((waiting[0].mesh = waiting[0].build()))
-    ready = waiting.length
   }
   return show
 }
