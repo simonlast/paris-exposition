@@ -20756,5 +20756,69 @@
    }
   ],
   "pictures": []
+ },
+ "CNAM-II-42": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "The tower walls and fins are one smooth beige skin; the photograph has blotched, stained render with drips and chipped edges",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 1,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The tower walls and fins are one smooth beige skin; the photograph has blotched, stained render with drips and chipped edges",
+     "The photograph's tree crowns frame the tower at the left, behind the roof and far in from the right; ours leave open sky behind and a sliver at the right",
+     "The left foreground has our yellow folding chairs and a pale angular strip; the photograph has a curved bed with a low hooped fence in dappled shade",
+     "The brick grille is a regular checker of tan and brown; the photograph's is much darker with small irregular holes",
+     "The stair blocks, steps and parapet are clean speckled boxes; the photograph's are stained, chipped and worn",
+     "The lamp on the tower has thin straight bars and clear panes; the photograph has a dark round body under the hood between two stout curved arms"
+    ],
+    "holds": "The tower, its name in the right words, lines and place, the steps, the gas lamp and the raking light match",
+    "close": [
+     {
+      "name": "01 fins, lights and flat roof",
+      "real": false,
+      "true": false,
+      "worst": "smooth beige skin"
+     },
+     {
+      "name": "02 name on the tower",
+      "real": false,
+      "true": false,
+      "worst": "thin wrong lamp"
+     },
+     {
+      "name": "03 brick grille",
+      "real": false,
+      "true": false,
+      "worst": "regular checker"
+     },
+     {
+      "name": "04 steps, posts and rails",
+      "real": false,
+      "true": false,
+      "worst": "clean slabs"
+     },
+     {
+      "name": "05 gas lamp and parapet",
+      "real": false,
+      "true": false,
+      "worst": "pasted ivy leaves"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

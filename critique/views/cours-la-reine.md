@@ -475,6 +475,36 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** At the right edge the photograph has dense, dark leaves over the sign down to mid-height; we show blank white sky and a pale building
 
+## CNAM-II-42
+
+**Transformer tower of the Compagnie générale d’électricité** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-42.webp" width="300" alt="Photograph CNAM-II-42"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 1 · materials 3 · planting 2.5 · light 1.5 · beauty 2
+
+1. The tower walls and fins are one smooth beige skin; the photograph has blotched, stained render with drips and chipped edges
+2. The photograph's tree crowns frame the tower at the left, behind the roof and far in from the right; ours leave open sky behind and a sliver at the right
+3. The left foreground has our yellow folding chairs and a pale angular strip; the photograph has a curved bed with a low hooped fence in dappled shade
+4. The brick grille is a regular checker of tan and brown; the photograph's is much darker with small irregular holes
+5. The stair blocks, steps and parapet are clean speckled boxes; the photograph's are stained, chipped and worn
+6. The lamp on the tower has thin straight bars and clear panes; the photograph has a dark round body under the hood between two stout curved arms
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 fins, lights and flat roof | fail | fail | smooth beige skin |
+| 02 name on the tower | fail | fail | thin wrong lamp |
+| 03 brick grille | fail | fail | regular checker |
+| 04 steps, posts and rails | fail | fail | clean slabs |
+| 05 gas lamp and parapet | fail | fail | pasted ivy leaves |
+
+**Next:** The tower walls and fins are one smooth beige skin; the photograph has blotched, stained render with drips and chipped edges
+
 ## A73293
 
 **Poland · Painted hall, March to June** · matters 3 of 5
