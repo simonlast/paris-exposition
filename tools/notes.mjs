@@ -57,7 +57,12 @@ export function parse(text) {
       const [, release, text] = line.match(/^• ([\d.]+): (.+)$/) ?? []
       return { release, text }
     })
-  return { heading: title.replace(/^# /, '').trim(), facts, history, sections: parts.filter((p) => p !== past) }
+  return {
+    heading: title.replace(/^# /, '').trim(),
+    facts,
+    history,
+    sections: parts.filter((p) => p !== past),
+  }
 }
 
 // Sentences that name a photograph, for the note of the one they name.
@@ -87,7 +92,8 @@ const number = (release) => Number(release.replace('release-', ''))
 const isRelease = (release) => /^release-[\d.]+$/.test(release)
 // The judges give the gap that is left. A visitor reads how much is reached, out of ten.
 export function scored(id, view, realism = {}) {
-  const verdicts = view?.verdicts ?? []
+  // A first look was quick and mild. It is no yardstick for the later judgings.
+  const verdicts = (view?.verdicts ?? []).filter((v) => v.by !== 'first look')
   const match = (v) => half(10 * (1 - v.off / 4))
   const rows = []
   if (verdicts.length)
@@ -102,7 +108,9 @@ export function scored(id, view, realism = {}) {
       rows.push({ name, now: all.at(-1), best: Math.max(...all) })
     }
   const byRelease = new Map(
-    verdicts.filter((v) => isRelease(v.release)).map((v) => [v.release.replace('release-', ''), match(v)]),
+    verdicts
+      .filter((v) => isRelease(v.release))
+      .map((v) => [v.release.replace('release-', ''), match(v)]),
   )
   return { rows, byRelease }
 }
@@ -118,7 +126,16 @@ export function due(seen, pictures, releases) {
 }
 
 const day = (seen) => /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(seen ?? '')
-const compass = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']
+const compass = [
+  'north',
+  'north-east',
+  'east',
+  'south-east',
+  'south',
+  'south-west',
+  'west',
+  'north-west',
+]
 
 function run(args) {
   const files = existsSync(at('notes'))
@@ -139,7 +156,9 @@ function run(args) {
   const realism = existsSync(at('critique/five.json')) ? load('critique/five.json') : {}
   const sources = new Map(catalogue(load('public/data/images.json')).map((s) => [s.id, s]))
   const cameras = new Map(comparisonViews.map((m) => [m.id, m]))
-  const notes = new Map(files.map((f) => [f.slice(0, -3), parse(readFileSync(at('notes/' + f), 'utf8'))]))
+  const notes = new Map(
+    files.map((f) => [f.slice(0, -3), parse(readFileSync(at('notes/' + f), 'utf8'))]),
+  )
   const waiting = [...notes].filter(([id, n]) => due(n.facts.seen, views[id]?.pictures, releases))
   const byOwner = Object.groupBy(waiting, ([id]) => views[id].owner)
   const remind = () => {
@@ -170,10 +189,16 @@ function run(args) {
     for (const s of sections) {
       need(titles.includes(s.title), `has a part "${s.title}". Use ${titles.join(', ')} or History`)
       need(s.text, `"${s.title}" is empty. Leave the part out`)
-      need(!/\b(cmsg_|Claude|thread|prompt|agent)\b/i.test(s.text), `"${s.title}" speaks of our own work`)
+      need(
+        !/\b(cmsg_|Claude|thread|prompt|agent)\b/i.test(s.text),
+        `"${s.title}" speaks of our own work`,
+      )
     }
     const order = sections.map((s) => titles.indexOf(s.title))
-    need(order.every((n, i) => !i || n > order[i - 1]), `keeps its parts in this order: ${titles.join(', ')}`)
+    need(
+      order.every((n, i) => !i || n > order[i - 1]),
+      `keeps its parts in this order: ${titles.join(', ')}`,
+    )
     for (const h of note.history) need(h.release, 'a line of History starts with the release, "- 27: …"')
 
     const { rows, byRelease } = scored(id, views[id], realism)
@@ -187,7 +212,10 @@ function run(args) {
     }
     // Two judges can differ by half a step, which is 1.5 out of ten once rounded.
     if (match && match.best - match.now > 1.5)
-      need(facts.lower, `scores ${match.now}, below its best of ${match.best}. Say why in "lower", or go back`)
+      need(
+        facts.lower,
+        `scores ${match.now}, below its best of ${match.best}. Say why in "lower", or go back`,
+      )
     if (facts.lower && match) match.why = [facts.lower, match.why].filter(Boolean).join(' ')
 
     const s = sources.get(id),
@@ -209,7 +237,10 @@ function run(args) {
       text: h.text,
     }))
     pages.set(id, {
-      sections: [...sections, ...(about.length ? [{ title: 'The photograph', text: about.join('\n\n') }] : [])],
+      sections: [
+        ...sections,
+        ...(about.length ? [{ title: 'The photograph', text: about.join('\n\n') }] : []),
+      ],
       ...(back.has(id) ? { mentionedBy: back.get(id) } : {}),
       ...(rows.length ? { scores: rows } : {}),
       ...(history.length ? { history } : {}),
@@ -228,17 +259,28 @@ function run(args) {
     else if (!existsSync(path) || readFileSync(path, 'utf8') !== text)
       faults.push(`${id}: the built note is out of date. Run npm run notes`)
   }
-  if (!check) stamp(notes)
+  if (!check) stamp()
   else
     for (const { id, notes: mark } of load('public/data/sources.json'))
-      if (mark !== noteMark(id)) faults.push(`${id}: its mark in sources.json is out of date. Run npm run notes`)
+      if (mark !== noteMark(id))
+        faults.push(`${id}: its mark in sources.json is out of date. Run npm run notes`)
   if (faults.length) {
     console.error(faults.join('\n'))
     process.exitCode = 1
   }
   const bare = comparisonViews.filter((m) => !notes.has(m.id)).length
-  console.log(`${notes.size} notes, ${bare} comparisons still without one, ${waiting.length} to read again`)
+  console.log(
+    `${notes.size} notes, ${bare} comparisons still without one, ${waiting.length} to read again`,
+  )
   if (waiting.length) remind()
+}
+
+// The largest difference that a note still names.
+export function nextStep(id) {
+  const path = at(`notes/${id}.md`)
+  if (!existsSync(path)) return undefined
+  const part = parse(readFileSync(path, 'utf8')).sections.find((s) => s.title === 'What still differs')
+  return part?.text.split('\n')[0].replace(/^• /, '').replaceAll(linked, '$1')
 }
 
 // Ten digits that change with the file, so that nobody is shown an old note.

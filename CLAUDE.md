@@ -19,7 +19,8 @@ Read these before you start. They are short.
 3. [The page for the place](docs/README.md#places) you are changing. It lists settled positions, traps and what is open.
 4. [Climb and grow](critique/README.md): which photograph to improve or locate next, and how each view has changed.
 5. [What counts in a comparison](critique/rules.md): what to ignore in a photograph, which version we chose where photographs disagree, and how we grade.
-6. Search what was tried: `grep -ril <word> log docs crafts research LOG.md`.
+6. [The note of every photograph](notes/README.md) that shows the place: why it looks as it does, and what must not be lost.
+7. Search what was tried: `grep -ril <word> log docs crafts research LOG.md`.
 
 ## Rules
 
@@ -28,6 +29,7 @@ Read these before you start. They are short.
 - No invented art. Paintings, patterns and figures come from the photographs or from surviving pieces. No AI upscaling that invents detail.
 - No people in the scene. Statues, furniture and plants are fine.
 - Keep the interface minimal. Do not add buttons, labels, captions or instructions.
+- When you change a scene or a comparison, reread the [note](notes/README.md) of every photograph that shows it. Correct it, or confirm it with `npm run notes -- seen A45501S`. A photograph without one gets one when you work on it.
 - Bring a short note in [log](log/README.md) with every branch that changes `src` or `public`, and update the page you worked from.
 - Do your own work yourself. No subagents, except critics and blind judges: they see only the pictures and the brief, and try to prove that the scene is fake.
 - Simon never has to test, approve or run anything. Check your own work, hand it over and move on.
@@ -45,6 +47,7 @@ Read these before you start. They are short.
 | `npm run join -- <branch>` | Merge main and finished branches, check, and remake only the baked files that no longer fit ([publishing](docs/publishing.md)) |
 | `npm run shelter` | Rebake sky light after changing static geometry |
 | `npm run record` | Rebuild the record of every photo comparison |
+| `npm run notes` | Rebuild the photo notes for the site. `-- seen <ids>` confirms them, `-- due` lists what to reread |
 | `npm run sources` | Rebuild the source list and thumbnails |
 
 `node tools/matchScore.mjs A45530 --size=1400` draws one photo comparison to `.test/match-scores`. In a cloud container set `CHROME=/opt/pw-browsers/chromium`.

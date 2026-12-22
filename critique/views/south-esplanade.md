@@ -156,7 +156,7 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 | 07 tiled wall and paving | fail | fail | paving burnt white |
 | 08 gallery | fail | fail | sky through the roof |
 
-**Next:** Both large reclining nudes are missing: the plinth by the pool is empty and there is nothing white behind the clipped balls
+**Next:** The statue in the porch of the west hall is missing.
 
 ## A47957S
 
@@ -909,7 +909,7 @@ layout 1.5 · shape 2 · art 1 · materials 3 · planting 1.5 · light 2 · beau
 5. The near lamp at the left stands well left of its place
 6. The Invalides is a flat brown-grey front with pasted windows, and Lyon's roof scales repeat
 
-**Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
+**Next:** The marble runs on over the arch without joints between its blocks.
 
 ## A45551
 
@@ -1668,7 +1668,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 5. The drum and scrolls of the tower are evenly stamped and over-smooth; the rear wall is a murky grey-brown
 6. The bulging front step is much larger than in the photograph, and the lamp post is a pale double lantern where the photograph has a dark, square-headed post
 
-**Next:** Remake the child on the arch, then the domed kiosk at the right.
+**Next:** The bed and hedge are almost without flowers, where the photograph has masses of pink and white.
 
 ## A45560S
 
@@ -2686,7 +2686,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 5. The scale relief on the urns looks stamped and is stronger than in the photograph; the scrolls are faceted
 6. The bronze on the post is brassy and upright; the photograph's leans forward
 
-**Next:** The bronzes are one bald, beaked doll turned to four sides. The plate has four different nudes with normal heads and hair: one leans back on an arm, one faces us with arms spread, one lies at length on the right post, and the left one sits compactly.
+**Next:** The road is flat and blank.
 
 ## A45549S
 
@@ -3163,7 +3163,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
 | Outline score |  |
 
-**Next:** The cones are broader than in the plate, and the pools have no lilies yet.
+**Next:** The wine tower stands about 3 m too far to one side and is about 2.5 m too low.
 
 ## A47066
 
@@ -3196,7 +3196,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
 | Outline score |  |
 
-**Next:** Water lilies in the pools, and the brown border round each cone.
+**Next:** The tiles are a little bluer than the grey-blue of the photograph.
 
 ## A47125S
 
@@ -3243,7 +3243,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47208.webp" width="300" alt="Photograph A47208"> |  |
 | Outline score |  |
 
-**Next:** Move the pool about 1 m south with its cameras, and make the shrubs round and full.
+**Next:** The basin and its arches stand about a metre too far north. An air photograph of May 1925 shows the same.
 
 ## A47976
 
@@ -3265,7 +3265,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/CNAM-II-12.webp" width="300" alt="Photograph CNAM-II-12"> |  |
 | Outline score |  |
 
-**Next:** The near vase stands in front of the pots, the photograph shows it at the edge. The plate has no ram on the base behind the pots, while A47088S has it.
+**Next:** The large blue vase at the left stands in front of the pots. In the plate it is at the very edge.
 
 ## pc-christofle
 

@@ -124,7 +124,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beau
 6. The flower border is thin and stalky at its near end instead of a dense low mound
 7. Both pylons lack the seated figure at the base
 
-**Next:** The tall plants at lower left are cut-out star leaves, thin sticks and flat discs, and stop well short. The plate has a deep pale thicket of budded spikes that reaches the middle of the picture, in soil.
+**Next:** The mother and child look like pale plaster instead of dark, mottled bronze.
 
 ## A45572S
 
@@ -302,7 +302,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 6. The shaft is plastic-clean and its rosettes swirl like pinwheels
 7. A gold figure at the far left, a blue-green statue at the right and an orange bed are not in the photograph
 
-**Next:** Both flower tubs: large pale scalloped discs and white balls on stalks; the plate has a dense mass of small dark pointed leaves with loose pink-mauve clusters
+**Next:** Both tubs spill low and to one side over their zigzag band, which the photograph shows clear.
 
 ## A47095
 
