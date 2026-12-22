@@ -23,13 +23,26 @@ const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
   return v - Math.floor(v)
 }
+// A pointed leaf, folded along its rib and curling away from the lead behind.
+function leaf(f: Mason, x: number, y: number, z: number, a: number, long: number, wide: number, lift: number) {
+  const [c, s] = [Math.cos(a), Math.sin(a)]
+  const at = (u: number, v: number, w: number): XYZ => [x + u * c - v * s, y + u * s + v * c, z + w]
+  const root = at(0, 0, 0)
+  const rib = at(long * 0.5, 0, lift * 0.75)
+  const tip = at(long, 0, lift * 0.55)
+  for (const k of sides) {
+    const edge = at(long * 0.42, k * wide, lift * 0.2)
+    if (k > 0) f.tri(root, rib, edge), f.tri(edge, rib, tip)
+    else f.tri(root, edge, rib), f.tri(edge, tip, rib)
+  }
+}
 // A tuft of leaves and berries, facing +z.
 function tuft(f: Mason, x: number, y: number, z: number, r: number, seed: number) {
-  for (let k = 0; k < 5; k++) {
-    const a = k * 1.257 + wave(seed) * 3
-    lobe(f, x + r * 0.55 * Math.cos(a), y + r * 0.55 * Math.sin(a), z + 0.02, r * (0.42 + 0.2 * wave(seed + k)), r * 0.34, r * 0.4, 6, 1)
-  }
-  lobe(f, x, y, z + r * 0.3, r * 0.3, r * 0.3, r * 0.3, 6, 1)
+  const turn = wave(seed) * 6.3
+  for (let k = 0; k < 7; k++)
+    leaf(f, x, y, z, turn + k * 0.9 + 0.3 * wave(seed + k), r * (1.05 + 0.5 * wave(seed + 3 * k)), r * 0.36, r * (0.5 + 0.5 * wave(seed + k * 5)))
+  for (let k = 0; k < 2; k++)
+    lobe(f, x + r * 0.3 * Math.cos(turn + 3 * k), y + r * 0.3 * Math.sin(turn + 3 * k), z + r * 0.45, r * 0.24, r * 0.24, r * 0.24, 6, 1)
 }
 
 function face(f: Mason, end: boolean) {
@@ -40,16 +53,16 @@ function face(f: Mason, end: boolean) {
     for (let i = 1; i < rows.length; i++) {
       const [a, b] = [slope(end, rows[i - 1]), slope(end, rows[i])]
       const at = (q: typeof a, y: number, w: number): XYZ => [s * (q.wide - w), y, q.out + 0.05]
-      const c = [at(a, rows[i - 1], 1.15), at(a, rows[i - 1], -0.05), at(b, rows[i], -0.05), at(b, rows[i], 1.15)]
+      const c = [at(a, rows[i - 1], 1.35), at(a, rows[i - 1], -0.05), at(b, rows[i], -0.05), at(b, rows[i], 1.35)]
       if (s > 0) f.quad(c[0], c[1], c[2], c[3])
       else f.quad(c[1], c[0], c[3], c[2])
-      for (const w of [1.15, 0.12]) f.bar(at(a, rows[i - 1], w), at(b, rows[i], w), 0.09)
+      for (const w of [1.35, 0.12]) f.bar(at(a, rows[i - 1], w), at(b, rows[i], w), 0.09)
     }
-    // Garland from knee height to the crown.
-    for (let i = 0; i < 27; i++) {
-      const y = 20.9 + i * 0.225
+    // Garland from the shoulder to the crown.
+    for (let i = 0; i < 20; i++) {
+      const y = 22.6 + i * 0.225
       const { out, wide, lean } = slope(end, y)
-      f.at(s * (wide - 0.62), y, out + 0.07, 0, () => tuft(f, 0, 0, 0, 0.19 + 0.05 * Math.sin((i / 26) * Math.PI), i + (s > 0 ? 40 : 0)), -lean)
+      f.at(s * (wide - 0.7), y, out + 0.07, 0, () => tuft(f, 0, 0, 0, 0.19 + 0.05 * Math.sin((i / 19) * Math.PI), i + (s > 0 ? 40 : 0)), -lean)
     }
   }
   // Two swags under the platform, tied in the middle and at the hips.
@@ -94,10 +107,26 @@ function face(f: Mason, end: boolean) {
       f.at(s * 0.68, -0.55, 0.66, 0, () => curl(f, 0, 0, 0.2, 1.4, -Math.PI / 2, s, 0.06, 16))
     }
     for (let i = 0; i < 4; i++) tuft(f, 0, 1.2 + i * 0.17, 0.72, 0.26 - i * 0.03, i)
-    for (let i = 0; i < 7; i++) tuft(f, 0, -0.98 - i * 0.19, 0.5 + i * 0.03, 0.3 - i * 0.034, i + 9)
-  })
+  }, 0, 0.74)
+  for (let i = 0; i < 8; i++) {
+    const low = y - 0.72 - i * 0.14
+    const { out, lean } = slope(end, low)
+    f.at(0, low, out + 0.05, 0, () => tuft(f, 0, 0, 0, 0.27 - i * 0.026, i + 9), -lean)
+  }
 }
 
+// A petal from its narrow root to a round end.
+function petal(root: [number, number], end: [number, number], thin: number, round: number): [number, number][] {
+  const a = Math.atan2(end[1] - root[1], end[0] - root[0])
+  const [c, s] = [Math.cos(a), Math.sin(a)]
+  const out: [number, number][] = [[root[0] + thin * s, root[1] - thin * c]]
+  for (let i = 0; i <= 14; i++) {
+    const t = a - 1.95 + (i / 14) * 3.9
+    out.push([end[0] + round * Math.cos(t), end[1] + round * Math.sin(t)])
+  }
+  out.push([root[0] - thin * s, root[1] + thin * c])
+  return out
+}
 // Bracketed foot, vase, four fleurs-de-lis back to back and a spike.
 function finial(f: Mason, x: number, y: number, z: number) {
   f.at(x, y, z, 0, () => {
@@ -142,7 +171,7 @@ function finial(f: Mason, x: number, y: number, z: number) {
         [5.2, 0.045],
         [5.28, 0.09],
         [5.36, 0.04],
-        [6.4, 0.008],
+        [5.75, 0.008],
       ],
       16,
       0.03,
@@ -150,11 +179,12 @@ function finial(f: Mason, x: number, y: number, z: number) {
     )
     for (let q = 0; q < 4; q++)
       f.at(0, 0, 0, q * 90, () => {
-        // Outer petal, then the tall one that rolls over at the top.
-        f.tube([[0.3, 2.7, 0], [0.55, 2.86, 0], [0.76, 3.12, 0], [0.74, 3.42, 0], [0.5, 3.52, 0]] as XYZ[], (t) => 0.1 - 0.04 * t, 6)
-        curl(f, 0.62, 3.2, 0.22, 1.2, Math.PI / 2, -1, 0.05, 14)
-        f.tube([[0.16, 2.75, 0], [0.24, 3.3, 0], [0.4, 3.75, 0], [0.56, 4.02, 0]] as XYZ[], (t) => 0.12 - 0.04 * t, 6)
-        curl(f, 0.4, 4.06, 0.24, 1.5, 0, 1, 0.07, 18)
+        // Two flat petals: the low one leans out, the tall one ends in a roll.
+        f.slab(petal([0.12, 2.68], [0.72, 3.16], 0.13, 0.27), 0.04, 0.08, [], true)
+        f.slab(petal([0.1, 2.8], [0.42, 4.0], 0.12, 0.23), 0.05, 0.1, [], true)
+        curl(f, 0.72, 3.16, 0.22, 1.2, Math.PI / 2, -1, 0.045, 14)
+        curl(f, 0.42, 4.0, 0.19, 1.4, Math.PI / 2, -1, 0.05, 16)
+        for (let k = 0; k < 4; k++) leaf(f, 0.3 + k * 0.05, 2.75 + k * 0.1, 0.05, 1.1 - k * 0.35, 0.32, 0.09, 0.1)
         lobe(f, 0, 3.0, 0.2, 0.16, 0.34, 0.12, 8, 2)
       })
   })
@@ -192,12 +222,18 @@ export function crowns(f: Mason) {
         for (const q of sides) {
           f.at(p * u, h, q * v, p * q > 0 ? (p > 0 ? 45 : -135) : p > 0 ? 135 : -45, () => {
             for (const w of [-0.16, 0, 0.16])
-              f.at(w, 0.02, 0.1, 90, () => curl(f, 0, 0, 0.48, 1.35, Math.PI * 0.9, 1, 0.1, 24))
-            f.at(0, -0.72, 0.22, 0, () => {
-              for (let k = 0; k < 5; k++) lobe(f, (k - 2) * 0.17, 0.05 - Math.abs(k - 2) * 0.05, 0, 0.12, 0.28, 0.12, 7, 2)
-            })
+              f.at(w, 0.02, 0.1, 90, () => curl(f, 0, -0.1, 0.62, 1.35, Math.PI * 0.9, 1, 0.12, 24))
           })
         }
-      for (const q of sides) finial(f, 0, h + 0.2, q * (a - 1.7))
+      // Acanthus spreads along both faces from every corner.
+      for (let q = 0; q < 4; q++) {
+        const [half, out] = q % 2 ? [v, u] : [u, v]
+        f.at(0, y + 0.42, 0, q * 90, () => {
+          for (const p of sides)
+            for (let k = 0; k < 6; k++)
+              leaf(f, p * (half - 0.3 - k * 0.14), 0, out - 0.13, Math.PI / 2 + p * (0.1 + k * 0.17), 0.62 - k * 0.05, 0.15, 0.2)
+        })
+      }
+      for (const q of sides) f.at(0, h + 0.2, q * (a - 1.7), 0, () => finial(f, 0, 0, 0), 0, 1.08)
     })
 }

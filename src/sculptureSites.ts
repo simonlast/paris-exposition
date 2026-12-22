@@ -330,7 +330,7 @@ function petitCasts(): Site[] {
   })
   const [middle, r] = [pavilion.axis + bowCentre, bowRadius - 0.36]
   const all: Site[] = []
-  const ready = ['petit-lance']
+  const ready = ['petit-lance', 'petit-venus']
   // Moncel's Venus with the child faces the Seine, the woman with the lance the
   // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
   for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
