@@ -10,6 +10,7 @@ import { survey as plates } from './esplanadePlates.ts'
 import { survey as cours } from './coursSurvey.ts'
 import { survey as shops } from './shopSurvey.ts'
 import { survey as italy } from './italy/survey.ts'
+import { survey as aerial } from './aerialSurvey.ts'
 import type { Match } from './matches.ts'
 
 // A provisional survey camera tests a specific sightline. Keep these
@@ -86,4 +87,5 @@ export const survey: (Match & { scope: string })[] = [
     scope: 'Balcony, mast and skyline · gangway position uncertain',
   },
   ...shops,
+  ...aerial,
 ]

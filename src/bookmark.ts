@@ -1,4 +1,14 @@
-import { extent, flightFloor, places, stops, walkable, walkingEye, type Place, type View } from './model'
+import {
+  airspace,
+  extent,
+  flightFloor,
+  places,
+  stops,
+  walkable,
+  walkingEye,
+  type Place,
+  type View,
+} from './model'
 
 export const revision = import.meta.env.VITE_BUILD?.slice(0, 12) || 'local'
 type State = { view: View; index: number; site?: Place; air: boolean; screen: string }
@@ -28,12 +38,12 @@ export function parseBookmark(hash: string) {
     parts.length !== 9 ||
     !stops[index] ||
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
-    x < extent.west ||
+    x < (f ? airspace : extent).west ||
     x > extent.east ||
-    z < -424 ||
-    z > 631 ||
+    z < airspace.north ||
+    z > (f ? airspace.south : 631) ||
     y < (f ? flightFloor(x, z) : walkingEye) ||
-    y > 620 ||
+    y > airspace.top ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))

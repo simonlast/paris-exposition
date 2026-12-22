@@ -568,6 +568,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
 export const extent = { west: -840, east: 392 }
+// Links may also open at the stations of the photographs taken from the air.
+export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 850 }
 // The working station of the Invalides, on both sides of the gardens.
 export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||

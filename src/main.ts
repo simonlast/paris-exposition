@@ -373,7 +373,7 @@ function nearest() {
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
 function altitude(d: number) {
   if (!air) return
-  view.y = clamp(view.y + d, flightFloor(view.x, view.z), 620)
+  view.y = clamp(view.y + d, flightFloor(view.x, view.z), Math.max(620, view.y))
   dirty = true
 }
 function update(dt: number) {
@@ -395,8 +395,8 @@ function update(dt: number) {
   const dx = (Math.sin(a) * f + Math.cos(a) * r) * step,
     dz = (-Math.cos(a) * f + Math.sin(a) * r) * step
   if (air) {
-    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, extent.west, extent.east)
-    if (view.y >= flightFloor(view.x, view.z + dz)) view.z = clamp(view.z + dz, -424, 631)
+    if (view.y >= flightFloor(view.x + dx, view.z)) view.x = clamp(view.x + dx, Math.min(extent.west, view.x), extent.east)
+    if (view.y >= flightFloor(view.x, view.z + dz)) view.z = clamp(view.z + dz, -424, Math.max(631, view.z))
   } else walkStep(view, dx, dz)
   dirty = true
   nearest()

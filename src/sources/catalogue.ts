@@ -5,6 +5,7 @@ import cours from '../../research/sources/cours.json' with { type: 'json' }
 import outlying from '../../research/sources/outlying.json' with { type: 'json' }
 import general from '../../research/sources/general.json' with { type: 'json' }
 import materials from '../../research/sources/materials.json' with { type: 'json' }
+import press from '../../research/sources/press.json' with { type: 'json' }
 import licenceFile from '../../research/sources/licences.json' with { type: 'json' }
 import subjectFile from '../../research/sources/subjects.json' with { type: 'json' }
 import { future, type Target } from '../future.ts'
@@ -69,6 +70,7 @@ export const files: Record<string, Record<string, Entry>> = {
   'albert-kahn': kahn as Record<string, Entry>,
   bridge: bridge as Record<string, Entry>,
   esplanade: esplanade as Record<string, Entry>,
+  press: press as Record<string, Entry>,
   cours: cours as Record<string, Entry>,
   outlying: outlying as Record<string, Entry>,
   general: general as Record<string, Entry>,
