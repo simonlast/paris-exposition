@@ -26,8 +26,8 @@ export const seats: Seat[] = [
   [-149.1, -147.8, 248],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
-  [12.04, 149.7, 196],
-  [13.13, 147.4, 212],
+  [12.2, 151.3, 196],
+  [13.75, 148.1, 212],
   [14.06, 147.96, 108],
   [12.63, 155.66, 214],
   [13.32, 156.27, 128],
@@ -38,8 +38,8 @@ export const seats: Seat[] = [
   [25.47, 155.65, 302],
   [33.38, 148.3, 210],
   [33.98, 147.9, 150],
-  // A47967S. Three on the edge of the footway beyond the porch.
-  ...row([10.95, 148.8], [11.1, 150.1], 3, 262),
+  // A47967S. On the edge of the footway beyond the bed at the porch.
+  ...row([10.95, 151], [11.05, 151.8], 2, 262),
   // A45593S has a June row along the kerb of the lawn. A47096S, from
   // September, shows the walk clear. We follow September, so its slabs show.
   // A46194S. Left about on the paving north of the western garden.
@@ -223,8 +223,7 @@ export const crates: Crate[] = [
   { x: 9.6, z: 138.15, size: 0.46, plant: 'clipped', top: 1.44 },
   { x: 9.5, z: 142.5, size: 0.46, plant: 'clipped', top: 1.38 },
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
-  // Either side of the porch in A47096S and A45593S.
-  { x: 11.8, z: 145.6, size: 0.54, plant: 'conifer', top: 2.95 },
+  // East of the porch in A47096S and A45593S. The western one is rooted in its bed.
   { x: 18.05, z: 145.6, size: 0.54, plant: 'conifer', top: 2.85 },
 ]
 

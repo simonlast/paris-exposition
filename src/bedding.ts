@@ -21,6 +21,7 @@ import {
   salvia,
   standardRose,
 } from './flowers.ts'
+import { bushDahlia, marigold, petunia, phlox, pillarRose, potTrail } from './borderFlowers.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -720,26 +721,18 @@ const species = {
   },
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
+  // Broad dark red leaves in low tufts, probably iresine. A47058S.
+  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.05, 0.016, 0.018], fresh: [0.105, 0.034, 0.03] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: {
-    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }),
-    fine: 2.8,
-    near: 7.5,
-    coarse: 2.6,
-    forms: 4,
-  },
-  pallid: {
-    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }),
-    fine: 2.8,
-    near: 7.5,
-    coarse: 2.6,
-    forms: 4,
-  },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  // Many small heads over the same leaves. A47222.
+  cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
   lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
-  bloodleaf: { grow: bloodleaf, near: 8, coarse: 4, forms: 3 },
+  bloodleaf: { grow: bloodleaf, near: 8, coarse: 2.6, forms: 3 },
   feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
@@ -849,6 +842,54 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
+  // The close bushy row on Pomone's terraces: small leaves on every shoot and
+  // single warm flowers among them. A45587S.
+  garland: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.6,
+        spread: 0.52,
+        leaders: 9,
+        shoots: 12,
+        leaves: 14,
+        length: 0.046,
+        width: 0.021,
+        dark: [0.07, 0.1, 0.035],
+        fresh: [0.18, 0.225, 0.085],
+        tip: [0.23, 0.26, 0.11],
+        bare: 0.04,
+        upright: 0.6,
+        sag: 0.05,
+        bloom: 0.15,
+        flower: 0.017,
+      }),
+    near: 10,
+    coarse: 3.4,
+    forms: 3,
+  },
+  // Knee to waist high, with long pointed leaves in loose whorls, before the
+  // plinth of Pomone's salon. A45587S.
+  bay: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 1,
+        spread: 0.62,
+        leaders: 10,
+        shoots: 11,
+        leaves: 10,
+        length: 0.1,
+        width: 0.031,
+        dark: [0.07, 0.1, 0.05],
+        fresh: [0.23, 0.28, 0.14],
+        tip: [0.33, 0.38, 0.2],
+        bare: 0.05,
+        upright: 0.9,
+        sag: 0.03,
+      }),
+    near: 10,
+    coarse: 1.7,
+    forms: 3,
+  },
   // Climbing rose: a few long arching canes, dark leaves in threes and fives,
   // and open flowers near the ends. A45489, along the gallery roofs.
   rose: {
@@ -874,6 +915,61 @@ const species = {
     coarse: 2.6,
     forms: 3,
   },
+  // Roses trained on canes round the lily pool: upright, leafy to the ground
+  // and as high as the wall behind. A45492.
+  caneRose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 1.1,
+        spread: 0.19,
+        leaders: 7,
+        shoots: 18,
+        leaves: 11,
+        length: 0.027,
+        width: 0.017,
+        dark: [0.055, 0.08, 0.035],
+        fresh: [0.165, 0.205, 0.1],
+        tip: [0.2, 0.23, 0.12],
+        bare: 0.05,
+        sag: 0.02,
+        upright: 0.75,
+        bloom: 0.075,
+        flower: 0.024,
+      }),
+    near: 10,
+    coarse: 2.2,
+    forms: 3,
+  },
+  // Looser, with smaller flowers: the jars on Pomone's steps. A45587S.
+  spray: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.72,
+        spread: 0.7,
+        leaders: 5,
+        shoots: 9,
+        leaves: 8,
+        length: 0.042,
+        width: 0.024,
+        dark: [0.06, 0.085, 0.035],
+        fresh: [0.21, 0.26, 0.11],
+        tip: [0.27, 0.3, 0.14],
+        bare: 0.12,
+        sag: 0.1,
+        upright: 0.5,
+        bloom: 0.34,
+        flower: 0.019,
+      }),
+    near: 12,
+    coarse: 2.6,
+    forms: 2,
+  },
+  petunia: { grow: petunia, fine: 3, near: 9, coarse: 2.4, forms: 3 },
+  bushDahlia: { grow: bushDahlia, fine: 2.2, near: 7, coarse: 3, forms: 3 },
+  potTrail: { grow: potTrail, fine: 3, near: 10, coarse: 2.4, forms: 3 },
+  marigold: { grow: marigold, fine: 3, near: 9, coarse: 2.6, forms: 3 },
+  phlox: { grow: phlox, fine: 2.4, near: 7, coarse: 3, forms: 2 },
+  pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -907,6 +1003,7 @@ const singles = new Set<Species>([
   'olive',
   'bronze',
   'hollyhock',
+  'pillarRose',
   'cypress',
   'rose',
   'leggy',
@@ -915,19 +1012,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>([
-  'pelargonium',
-  'foliage',
-  'carpet',
-  'pallid',
-  'salvia',
-  'dahlia',
-  'edging',
-  'feather',
-  'broadleaf',
-  'begonia',
-  'bloodleaf',
-])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -939,6 +1024,8 @@ const small = new Set<Species>([
   'ivy',
   'foliage',
   'carpet',
+  'claret',
+  'cream',
   'daisy',
   'privet',
   'screen',
@@ -949,6 +1036,14 @@ const small = new Set<Species>([
   'lobelia',
   'ageratum',
   'bloodleaf',
+  'dahlia',
+  'bushDahlia',
+  'petunia',
+  'potTrail',
+  'marigold',
+  'phlox',
+  'caneRose',
+  'spray',
 ])
 const sown: { species: Species; plants: Required<Seedling>[] }[] = []
 export const seedlings = (): readonly { species: Species; plants: readonly Required<Seedling>[] }[] =>
@@ -1459,7 +1554,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(mix(.3,1.,open*open)),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.35,1.5,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(mix(.3,1.,open*open)),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -1580,7 +1675,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
       // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'box' ? 3.5 : grasses.has(kind) ? 6 : 11
+      const wide = kind === 'box' ? 8 : grasses.has(kind) ? 6 : 16
       const form =
         (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
         species[kind].forms
