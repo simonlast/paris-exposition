@@ -9,7 +9,7 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - `npm run test:flicker` rises at six places and walks towards thirteen things, and fails where the picture is restless. Add a place in one line in `tests/flickerSpots.mjs`. While moving, `src/renderer/steady.ts` blends each frame with the last. Aloft, the near plane must rise with the eye, or distant surfaces lose their depth.
 - When a solid patch flickers, `node tools/sharedPlanes.mjs x,y,z` names the faces that share a plane there.
 - “Go here” opens at the photograph's own spot, height, direction and lens. The lens widens to the usual view with the first movement.
-- Every photo orb opens the same viewer: photograph on the left, scene on the right. Orbs are flat, faint circles with no shading, and the photograph opens 16 px clear of them. Simon turned down glowing balls, glass bubbles, shaded balls and a white ring.
+- Every photo orb opens the same viewer: photograph on the left, scene on the right. Orbs are flat, see-through circles with no shading, at least 20 px wide (15 was too subtle), and the photograph opens 16 px clear of them. Simon turned down glowing balls, glass bubbles, shaded balls and a white ring.
 - A plain visit opens on the 1925 poster in `index.html` (`tools/posterFoot.py` adds the bottom border the original never had), and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.
 - Visitors stay on the ground of the fair, the outline in `src/fair.ts`. Movement reads it through `walkable()`. Move its points to move the edge. Planting asks `clearGround()`, which does not know the edge.
 - Visits start on foot in front of the Porte d'Honneur.
