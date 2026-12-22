@@ -23,6 +23,8 @@ export const basin = {
   ring: 6.1,
   pool: 2.9,
   kerb: 7.15,
+  // Half disc before each arch, round the middle of the wall.
+  disc: 1.95,
   arch: 45,
   open: 1.035,
   leg: 1.673,

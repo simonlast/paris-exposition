@@ -29,10 +29,10 @@ The window under the terrace is shut, as in A45553. The plate shows it open. The
 ## Inferred
 
 - The height of the flagstaff.
-- The words beside the arms over the porch. The plate shows the size of the letters, not which they are.
 - The west side beyond the fountain, the upper south windows behind the leaves, and the slopes of the roof.
 - The inside. The doors are shut.
 
 ## Unknown
 
+- The words beside the arms over the porch. The plate shows five upright strokes on each side, so five strokes are built.
 - The figure of the fountain and the carving on its block stand empty until they can be carved from the plate.

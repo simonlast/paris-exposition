@@ -232,5 +232,15 @@ export function forecourtTrees(): Planting[] {
   trees.push({ x: -16.4, z: -192.3, height: 14.6, width: 1.02, angle: 1.1, airy: true })
   // The cedar that spreads over the lawn in 696.
   trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
+  // Plan VI stops short of the gate here. Postcard 696 shows one dark mass of
+  // crowns from the pavilions up to the pillars, A46338S the same crowns behind
+  // the right-hand pillars. The trunks are inferred.
+  for (const [x, z, height, angle] of [
+    [33, -169.5, 17.6, 0.4],
+    [33.5, -180.5, 15.2, 4.1],
+    [40.5, -175, 18.8, 2.3],
+    [39.6, -186.2, 16.8, 5.2],
+  ])
+    trees.push({ x, z, height, angle, width: 0.92 })
   return trees
 }

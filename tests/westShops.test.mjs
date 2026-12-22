@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { pairedShop } from '../src/westShops.ts'
 import { workshop } from '../src/boutiques.ts'
-import { beckerStock } from '../tools/storefront/stock.mjs'
+import { beckerStock, siegelStock } from '../tools/storefront/stock.mjs'
 import { deck, galleryAt, portals, westNorthCenter } from '../src/model.ts'
 import { lens as camera } from './galleryRoof.mjs'
 const cube = new T.BoxGeometry(),
@@ -12,10 +12,9 @@ const glass = new T.MeshStandardMaterial({ transparent: true })
 const bronze = new T.MeshStandardMaterial()
 const stone = new T.MeshStandardMaterial()
 const secondaryGlass = glass.clone()
-const rearGlass = glass.clone()
 const m = {
-  glass: { siegel: { material: rearGlass } },
   becker: beckerStock,
+  siegel: siegelStock,
   secondaryGlass,
   ceramic: stone,
   stone,
@@ -125,21 +124,20 @@ for (const [sign, id] of [
       // Use its front jambs to check the outer edge projection.
       // The four panes of Becker come first.
       const panes = scene.filter((o) => o.material === secondaryGlass).slice(4)
-      assert.equal(panes.length, 2)
-      const [leftCase, rightCase] = panes
-      const rear = scene.find((o) => o.material === rearGlass)
+      assert.equal(panes.length, 3)
+      const [rear, leftCase, rightCase] = panes
       assert.ok(bounds(rear).max.x < -9.8)
       for (const frame of [leftCase, rightCase]) {
         const b = bounds(frame)
         assert.ok(b.min.x > -9.55 && b.max.x < -8.75)
       }
-      // Local x on the left case runs towards the back of the shop.
-      // Three plain stands meet the plinth behind the recessed pane.
-      const display = scene.find((o) => o.geometry.name === 'Herbst 32')
-      const forms = bounds(display)
-      assert.ok(forms.max.x < bounds(rear).min.x)
+      // The figure, her couch and the wall behind stand in back of the pane.
+      const flesh = scene.find((o) => o.material === siegelStock[2].material)
+      assert.ok(bounds(flesh).max.x < bounds(rear).min.x)
       const support = scene.find((o) => o.material === stone && Math.abs(o.scale.y - 0.25) < 0.0001)
-      assert.ok(bounds(support).intersectsBox(forms))
+      const dress = scene.find((o) => o.material === siegelStock[4].material)
+      const gap = bounds(dress).min.y - bounds(support).max.y
+      assert.ok(gap > -0.003 && gap < 0.05, 'hem ' + gap)
       const corners = [...coords(leftCase, -0.5, 0.5), ...coords(leftCase, 0.5, -0.5)]
       assert.ok(
         corners.every((v, i) => Math.abs(v - [1081, 1241, 1129, 1341][i]) < 12),
@@ -257,7 +255,7 @@ for (const [sign, id] of [
     for (const m of scene) {
       assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
       assert.ok(m.geometry.attributes.normal.array.every(Number.isFinite))
-      if (!m.geometry.name.startsWith('Becker'))
+      if (!/^(Becker|Siégel)/.test(m.geometry.name))
         triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
     }
     assert.ok(triangles < (sign > 0 ? 4200 : 1800))

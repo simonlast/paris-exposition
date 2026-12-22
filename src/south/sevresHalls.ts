@@ -348,50 +348,70 @@ function swag() {
 function board(z: number) {
   const y = garden.floor * fit.scale
   box(0, y, z, 1.5, 0.95, 0.09, 0xe8e2d5)
-  for (const [text, line, w, h] of [
-    ['MANUFACTURE NATIONALE', 0.8, 1.16, 0.065],
-    ['DE', 0.7, 0.08, 0.05],
-    ['SEVRES', 0.57, 0.36, 0.07],
-    ['ENTREE', 0.4, 0.5, 0.1],
-    ['PAR', 0.28, 0.13, 0.05],
-    ['LE PAVILLON DE DROITE', 0.14, 1.12, 0.065],
-  ] as const)
-    relief(
-      'sevres-word-' + text,
-      () => painted(inscription(text), 0x3d3a35),
-      0,
-      y + line,
-      z + 0.047,
-      w,
-      h,
-      0.012,
-      0xffffff,
+  // One shape for the whole text: single words are too small to be drawn from
+  // the far side of the lily pool, where A45520S reads them.
+  const text = () => {
+    const words = (
+      [
+        ['MANUFACTURE NATIONALE', 0.8, 1.16, 0.065],
+        ['DE', 0.7, 0.08, 0.05],
+        ['SEVRES', 0.57, 0.36, 0.07],
+        ['ENTREE', 0.4, 0.5, 0.1],
+        ['PAR', 0.28, 0.13, 0.05],
+        ['LE PAVILLON DE DROITE', 0.14, 1.12, 0.065],
+      ] as const
+    ).map(([word, line, w, h]) => inscription(word).scale(w, h, 0.012).translate(0, line, 0))
+    // Accents of SÈVRES and ENTRÉE.
+    const accent = (x: number, line: number, w: number, lean: number) =>
+      new T.BoxGeometry(w, 0.012, 0.01).rotateZ(lean).translate(x, line, 0)
+    return fuse(
+      ...[...words, accent(-0.1, 0.615, 0.03, -0.5), accent(0.12, 0.462, 0.04, 0.5)].map((g) =>
+        painted(g, 0x3d3a35),
+      ),
     )
-  // Accents of SÈVRES and ENTRÉE.
-  box(-0.1, y + 0.615, z + 0.047, 0.03, 0.01, 0.01, 0x3d3a35, 0, 0, -0.5)
-  box(0.12, y + 0.462, z + 0.047, 0.04, 0.012, 0.01, 0x3d3a35, 0, 0, 0.5)
+  }
+  relief('sevres-board-text', text, 0, y, z + 0.047, 1, 1, 1, 0xffffff)
 }
-// The two rows of piers. Their cheeks are ribbed across, which makes the toothed
-// corners of A45505. The fronts are smooth.
+// The two rows of piers. Their fronts end in a fine saw edge that stands out
+// past the cheeks, as the sunlit corners of A45505 show. The cheeks are smooth.
 function pier() {
   const w = 0.55,
     h = 1.9,
-    ribs = 36
+    teeth = 36,
+    out = 0.015,
+    lip = 0.022
   const tone = (q: number, y: number) => wash(q + 1, y, h)
-  const front = sheet(8, 12, (u, v) => [(u - 0.5) * w, h * v, w / 2], tone)
+  // Each tooth slants out going up and drops back at its head.
+  const saw = (v: number) => {
+    const t = (v * teeth) % 1
+    return out * (t < 0.7 ? t / 0.7 : (1 - t) / 0.3)
+  }
+  const rows = teeth * 10
+  const front = sheet(6, rows, (u, v) => [(u - 0.5) * (w + 2 * saw(v)), h * v, w / 2], tone)
+  // From the edge of the front back to the cheek.
+  const edge = (i: number) =>
+    sheet(
+      1,
+      rows,
+      (u, v) => {
+        const k = i > 0 ? 1 - u : u
+        return [i * (w / 2 + k * saw(v)), h * v, w / 2 - lip * (1 - k)]
+      },
+      tone,
+    )
+  const face = fuse(front, edge(1), edge(-1))
   const cheek = sheet(
     1,
-    ribs * 6,
-    (u, v) => [(u - 0.5) * w, h * v, w / 2 + 0.012 * Math.abs(Math.sin(Math.PI * v * ribs)) ** 0.7],
-    (q, y) =>
-      mix(wash(q + 5, y, h), 0x8d8778, Math.abs(Math.sin((Math.PI * y * ribs) / h)) < 0.3 ? 0.3 : 0),
+    12,
+    (u, v) => [(u - 0.5) * w, h * v, w / 2],
+    (q, y) => wash(q + 5, y, h),
   )
   return fuse(
-    front,
-    front.clone().rotateY(Math.PI),
+    face,
+    face.clone().rotateY(Math.PI),
     cheek.clone().rotateY(Math.PI / 2),
     cheek.rotateY(-Math.PI / 2),
-    slab(0, h - 0.006, 0, w + 0.02, 0.014, w, 0xe9e4d8),
+    slab(0, h - 0.006, 0, w + 0.01, 0.014, w, 0xe9e4d8),
   )
 }
 // Everything on the raised floor. Its middle is the group's.

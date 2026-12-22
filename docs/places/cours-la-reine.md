@@ -23,6 +23,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - A pale oak table stands under the March painting (A73293) and another across from it (A45684S). Only one end shows, so their length and depth are inferred.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
+- Belgium's tower stands right, 33 m behind the front, by A47136S and A-144_0025. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
 
 ## Traps
 
@@ -50,4 +51,4 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.
 - Belgium: the statue that stood at the entrance, and the ornament of the small openings below the frieze.
-- Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The figures at Sweden and the gate are stand-ins.
+- Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The triton by the Swedish basin is cast from three plates since 22 December 2026; his back is inferred ([log](../../log/2026-12-22-sweden-triton.md)). The figures over the Swedish door are stand-ins.

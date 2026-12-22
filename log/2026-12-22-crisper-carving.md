@@ -7,6 +7,7 @@
 - `pack.py` started its rays 8 mm above the skin, so every cut shallower than that was as bright as the surface. They now start at 1.6 mm. Fingers, hair and petals shade themselves. Any statue packed before today gains from being packed again with `--shade 1`.
 - Fine carving goes into the pictures only. Keep the vertices from before the carving as `base` in the solid, and `pack.py` builds the triangles from those: a clean outline, and 743 texels per metre instead of a map broken up at every petal.
 - Stone grain no longer follows the axes, which looked like a square weave on a bare arm. Pits are round now, not L-shaped.
+- Bronze has no pits and little grain, asked for by the thread that rebuilds the other statues.
 
 ## Did not work
 

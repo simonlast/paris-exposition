@@ -5,6 +5,7 @@
 // pavilion mirrors its arches, roses and great urns the same way (A45501S). It is
 // worked out in the frame of the garden's plan, before `fit` enlarges it.
 import * as T from 'three'
+import { fountain } from './courtSites.ts'
 import { court } from './gardenSites.ts'
 import { basin, fit, garden as sevres, hall, middle, piers, pools, urns, walk } from './sevresSites.ts'
 
@@ -122,6 +123,18 @@ export function pondWater() {
            // A breath of air on the surface.
            float stir=lilyPool(pondAt)?.0018:.006;
            vec3 up=normalize(vec3(stir*sin(pondAt.x*21.+2.*sin(pondAt.z*13.)),1.,stir*sin(pondAt.z*24.+2.*sin(pondAt.x*11.))));
+           // The glass fountain stirs its pool: rings that run out from the shaft and
+           // break up in small waves without a pattern.
+           vec2 round=pondAt.xz-vec2(${f(fountain.x)},${f(fountain.z)});
+           bool jets=length(round)<${f(fountain.rim * 1.1)};
+           if(jets){
+             float r=length(round),e=.03,far=1./(1.+.004*dot(pondAt-cameraPosition,pondAt-cameraPosition));
+             vec2 q=pondAt.xz*3.1+1.3*vec2(pondNoise(pondAt.zx*.9),pondNoise(pondAt.xz*.8+7.));
+             float n=pondNoise(q)+.5*pondNoise(q*2.3+5.);
+             vec2 swell=vec2(pondNoise(q+vec2(e,0.))+.5*pondNoise(q*2.3+5.+vec2(2.3*e,0.)),pondNoise(q+vec2(0.,e))+.5*pondNoise(q*2.3+5.+vec2(0.,2.3*e)))-n;
+             float ring=.012*sin(r*17.+3.*pondNoise(round*.7))*exp(-.35*r);
+             up=normalize(vec3(-.036*swell/e*far+round/max(r,.1)*ring*far,1.).xzy);
+           }
            vec3 look=normalize(pondAt-cameraPosition),ray=reflect(look,up);
            ray+=vec3(1e-5);
            vec3 from=pondAt-vec3(${f(court.x)},0.,${f(court.z)});
@@ -134,6 +147,13 @@ export function pondWater() {
              // Beyond the garden stand trees and pale fronts.
              float rise=ray.y/length(ray.xz),turn=atan(ray.x,ray.z);
              if(near>9e4&&rise<.13+.035*sin(turn*7.)+.02*sin(turn*23.)){near=60.;way=vec3(-ray.x,0.,-ray.z)/length(ray.xz);tone=mix(vec3(.10,.115,.07),vec3(.34,.32,.28),smoothstep(-.2,.5,sin(turn*5.+1.)));}
+           }else if(jets){
+             // Its cross of four arms and the shaft, mirrored.
+             vec3 o=vec3((round.x+round.y)*.7071,pondAt.y,(round.x-round.y)*.7071),d=vec3((ray.x+ray.z)*.7071,ray.y,(ray.x-ray.z)*.7071);
+             float t=min(pondBox(o,d,vec3(0.,.55,0.),vec3(4.7,.52,.44)),pondBox(o,d,vec3(0.,.55,0.),vec3(.44,.52,4.7)));
+             if(t<near){near=t;vec3 p=o+t*d;tone=mix(vec3(.09,.11,.13),vec3(.3,.3,.28),step(4.65,max(abs(p.x),abs(p.z))));}
+             vec4 h=pondDrum(o,d,vec2(0.),.95,1.08,13.6);
+             if(h.x<near){near=h.x;float y=o.y+h.x*d.y;tone=mix(vec3(.25,.29,.28),vec3(.42,.44,.41),smoothstep(.75,1.,abs(fract(y/.8)*2.-1.)));}
            }else if(abs(pondAt.x-(${f(fit.x)}))<9.6&&abs(pondAt.z-(${f(fit.z)}))<7.){
              // The four pools of Sèvres: the two halls, with their ledge, over them.
              for(int k=0;k<2;k++){

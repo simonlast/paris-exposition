@@ -4,17 +4,17 @@ Armando Brasini, architect. The pavilion is a tall hall facing the avenue with a
 
 ## Sources
 
-| Source | Settles | Terms |
-|---|---|---|
-| [Brasini's drawings, 1924](https://collezionistoriche.polito.it/it//oggetti/3468-esposizione-di-parigi-1925-padiglione-italiano), Politecnico di Torino MC.176. Dimensioned 1:50 plan and rear elevation online | Every plan width and depth, west front | Link only |
-| [A47919S](../../public/photos/full/A47919S.jpg), [A47918S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-italie/617a7a42cf8b8968b337acbd), Léon, 5 November 1925 | Heights, mouldings and foot of the front in low sun | CC0 |
-| [A45523S](../../public/photos/full/A45523S.jpg), A45524S, Léon, 14 June 1925 | Brickwork, cornice, door, capitals | CC0 |
-| [A45525](../../public/photos/full/A45525.jpg), Léon, 14 June 1925 | North flank, neighbours, tubs, kiosk | CC0 |
-| [Lombardy print](https://www.lombardiabeniculturali.it/fotografie/schede/IMM-6m030-0001617/) | South flank: windows, panels, roundels, dedication “Venetia et Histria” | Link only |
-| [POP 00159502](https://pop.culture.gouv.fr/notice/memoire/00159502) | Front and side together | Link only |
-| IGN aerials, 24 May 1925 | Hipped roofs, tiled ledge of the attic, wing on the axis | Licence Ouverte 2.0 |
-| [Rol 751](https://gallica.bnf.fr/ark:/12148/btv1b53145086f), A73765X | Roof and south flank from the river | Public domain, CC0 |
-| A47910, A47911, Léon, November 1925 | Entrance hall, built from it with a camera solved to a few pixels, and a furnished room, not modelled yet | CC0 |
+| Source                                                                                                                                                                                                                       | Settles                                                                                                   | Terms               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------- |
+| [Brasini's drawings, 1924](https://collezionistoriche.polito.it/it//oggetti/3468-esposizione-di-parigi-1925-padiglione-italiano), Politecnico di Torino MC.176. Dimensioned 1:50 plan and rear elevation online              | Every plan width and depth, west front                                                                    | Link only           |
+| [A47919S](../../public/photos/full/A47919S.jpg), [A47918S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-italie/617a7a42cf8b8968b337acbd), Léon, 5 November 1925 | Heights, mouldings and foot of the front in low sun                                                       | CC0                 |
+| [A45523S](../../public/photos/full/A45523S.jpg), A45524S, Léon, 14 June 1925                                                                                                                                                 | Brickwork, cornice, door, capitals                                                                        | CC0                 |
+| [A45525](../../public/photos/full/A45525.jpg), Léon, 14 June 1925                                                                                                                                                            | North flank, neighbours, tubs, kiosk                                                                      | CC0                 |
+| [Lombardy print](https://www.lombardiabeniculturali.it/fotografie/schede/IMM-6m030-0001617/)                                                                                                                                 | South flank: windows, panels, roundels, dedication “Venetia et Histria”                                   | Link only           |
+| [POP 00159502](https://pop.culture.gouv.fr/notice/memoire/00159502)                                                                                                                                                          | Front and side together                                                                                   | Link only           |
+| IGN aerials, 24 May 1925                                                                                                                                                                                                     | Hipped roofs, tiled ledge of the attic, wing on the axis                                                  | Licence Ouverte 2.0 |
+| [Rol 751](https://gallica.bnf.fr/ark:/12148/btv1b53145086f), A73765X                                                                                                                                                         | Roof and south flank from the river                                                                       | Public domain, CC0  |
+| A47910, A47911, Léon, November 1925                                                                                                                                                                                          | Entrance hall, built from it with a camera solved to a few pixels, and a furnished room, not modelled yet | CC0                 |
 
 All Léon images courtesy Musée départemental Albert-Kahn, Département des Hauts-de-Seine.
 
@@ -44,8 +44,8 @@ Made by `tools/italyReliefs`, held in `src/italy/reliefs.bin`.
 | Piece | From the photographs | Inferred |
 | --- | --- | --- |
 | Medallions | Bodies, gaps, frame, titles IVVENTVS IN ARTE (left) and VIS IN LABORE (right). The figures are about 100 photo pixels across, so faces and hands are not resolved | Projection, about 8 cm |
-| Victories | Outline of heads, wings, arms, drapery, fasces, axes and ribbons. Both plates agree on the outline only 45 cm in front of the wall, which also moved the inscription slab | Feathers, folds, faces, depth |
-| Lion heads | Six on the front, their size and places; two of the flank heads | Mane, and the rest of the flanks |
+| Victories | Outline of heads, wings, arms, drapery, fasces, axes and ribbons. Both plates agree on the outline only 45 cm in front of the wall, which also moved the inscription slab | Feathers, folds, faces, hair, hands, feet, depth. Drawn by FLUX.2-klein over the outline read from the plates |
+| Lion heads | Six on the front, their size and places; two of the flank heads. Outline, muzzle, eyes and 0.2 m projection from A45523S and A47919S | Number of locks in the mane, and the rest of the flanks |
 
 La Construction moderne (1 November 1925) gives gilded lion heads on gilded squares, ITALIA in red letters, statues by Zanelli. It calls the ground of the medallions gilded, but both June and November plates show pale stone, so it is left pale. It also swaps the two titles.
 
@@ -75,3 +75,5 @@ The inscription reads: QVAS A MAIORIBVS / TRADITAS / DIVTVRNO AMORE / EXCOLVIT A
 Comparisons: [front, former and new](../reviews/italy/front.jpg), [June](../reviews/italy/june.jpg), [avenue](../reviews/italy/avenue.jpg).
 
 Run `node --test tests/italy.test.mjs` to check the outline in all three photographs, heights and depths, the steps and the tubs.
+
+Ornament read again on 22 December 2026: eggs of the upper cornice every 14 cm, the key under it every 16 cm and nearly flat, a plain pale course of 25 cm between brick and coping, and a tile strip under the antefixes. The ridge is 22.45 m high. The outline survey found it 1.5 m too high from the air, but ridge, eaves and front keep the proportions of postcard 696, so it stays.

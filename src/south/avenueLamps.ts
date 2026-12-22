@@ -10,7 +10,24 @@ import { prism } from './courtArt.ts'
 
 // The second lamp is a middle way: A45514 and A46722S put it at 348, A47222 and
 // A45578S nearer 347.
-export const lampLine = { x: 12.6, z: [316.7, 347.6, 379.3, 410.6, 441.9] }
+// The eastern row is nearer the axis of the avenue and stands some three metres
+// farther north: A45582, A45504S and the feet on the air photograph.
+export const lampLine = {
+  west: [
+    [-12.6, 316.7],
+    [-12.6, 347.4],
+    [-12.4, 378.8],
+    [-12.3, 409.8],
+    [-12.3, 440.8],
+  ],
+  east: [
+    [11, 314.3],
+    [11, 345.2],
+    [11, 376.2],
+    [11, 407.2],
+    [11, 438.4],
+  ],
+}
 // Two more in line with the Sèvres garden. The air photograph shows them with
 // their shadows, and A46215S the eastern one.
 const crossing = [
@@ -297,11 +314,8 @@ export function avenueLamps() {
     relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff)
     relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff)
   }
-  for (const s of arms)
-    for (const [i, row] of lampLine.z.entries()) {
-      // The first in the east stands at the kerb, by its height in A45582 and by
-      // its foot in the air photograph.
-      const [x, z] = i === 0 && s > 0 ? [11.1, 314.3] : [s * lampLine.x, row]
+  for (const row of [lampLine.west, lampLine.east])
+    for (const [x, z] of row) {
       relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff, 90)
       relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff, 90)
     }
