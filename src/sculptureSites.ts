@@ -321,7 +321,8 @@ const FRONT: [string, number, number][] = [
   ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
   ['seated', -0.025, 0.042],
-  ['greeting', 1.177, 0.07],
+  ['beckoning', 1.195, 0.105],
+  ['boy', 1.6, 0.351],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
 ]

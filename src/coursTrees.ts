@@ -22,6 +22,9 @@ const gate: [number, number, number, number][] = [
   [356, -127.7, 8.4, 1.05],
   [359.2, -122.8, 8.2, 1.05],
   [356.3, -172.5, 12.1, 0.95],
+  // The dark one that sets off the statue. CNAM-II-23 and A47212S give its
+  // height and place together, 1.6 m from a trunk on plan VI.
+  [352.7, -148.2, 11, 0.9],
 ]
 export function coursTrees(): Planting[] {
   // The third trunk before Monaco, where the sight lines of A45403 and A46149 cross.

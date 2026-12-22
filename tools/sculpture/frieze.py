@@ -8,6 +8,7 @@ Every shape is written in one frame: x across the opening, y up from a line
 figure's own outline in the restored picture gives its place and size.
 """
 import argparse, json
+from pathlib import Path
 import numpy as np, trimesh, xatlas, fast_simplification
 from PIL import Image
 from scipy import fft, ndimage
@@ -163,36 +164,80 @@ def figure(spec):
     return v, f
 
 
+def ground(under, x, z):
+    """Height of the ground the figures stand on, and how far it comes forward.
+
+    Each figure brings a slab of rock of its own. Their low parts are taken as
+    one ground, filled in under the figures and across the gaps between them."""
+    step = x[1] - x[0]
+    high = np.full((len(z), len(x)), -9.0)
+    front = np.full(len(x), -9.0)
+    rng = np.random.default_rng(0)
+    for path, across, up in under:
+        v, f = far.read(Path(path))['near']
+        t = np.asarray(v, float)[np.asarray(f).reshape(-1, 3)]
+        area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1)
+        u = np.sort(rng.random((400000, 2)), 1)
+        w = np.stack([u[:, 0], u[:, 1] - u[:, 0], 1 - u[:, 1]], 1)[..., None]
+        q = (t[rng.choice(len(t), len(w), p=area / area.sum())] * w).sum(1) + [across, up, 0]
+        i = ((q[:, 0] - x[0]) / step).round().astype(int).clip(0, len(x) - 1)
+        k = ((q[:, 2] - z[0]) / step).round().astype(int).clip(0, len(z) - 1)
+        top = np.full(high.shape, -9.0)
+        np.maximum.at(top, (k, i), q[:, 1])
+        # Higher than this it is a figure, not the ground.
+        top[top > up + 0.2] = -9
+        high = np.maximum(high, top)
+        low = q[:, 1] < up + 0.1
+        np.maximum.at(front, i[low], q[low, 2])
+    known = high > -1
+    # Feet and hems lie on the ground, so the lower half of what is near counts.
+    floor = np.where(known, high, 9.0)
+    floor = ndimage.percentile_filter(floor, 25, size=int(0.1 / step))
+    known = floor < 5
+    out, seen = np.zeros(high.shape), np.zeros(high.shape)
+    for blur in (0.03, 0.09, 0.27, 0.8):
+        weight = ndimage.gaussian_filter(known * 1.0, blur / step) + 1e-9
+        fill = ndimage.gaussian_filter(np.where(known, floor, 0), blur / step) / weight
+        share = (1 - seen) * np.clip(weight * 2.5, 0, 1)
+        out, seen = out + share * fill, seen + share
+    out = out / np.maximum(seen, 1e-6)
+    front = ndimage.grey_closing(front, int(0.7 / step))
+    front = ndimage.gaussian_filter1d(ndimage.maximum_filter1d(np.maximum(front, 0.1), int(0.12 / step)), 0.06 / step)
+    return out, front
+
+
 def rock(spec):
     """Broken ground under the figures: flat faces at odd angles, softened by the clay."""
     rng = np.random.default_rng(5)
-    X, Y = 1540, 200
+    X, Y = 1540, 260
     x = np.linspace(-3.86, 3.86, X)
-    edge = np.interp(x, *zip(*[metres(u, v) for u, v in spec['top']]))
+    z0 = np.arange(-0.8, 0.45, x[1] - x[0])
+    high, front = ground(spec['under'], x, z0)
+    front = np.clip(front + 0.015, 0.1, 0.34)
     base = np.interp(x, [-2.45, -2.35, 2.35, 2.45], [0.3, 0.05, 0.05, 0.3])
     t = np.linspace(0, 1, Y)[:, None]
     # t runs up the face and then back over the top.
-    up = np.clip(t / 0.55, 0, 1)
-    back = np.clip((t - 0.45) / 0.55, 0, 1)
-    y = base + (edge - base) * np.sin(up * np.pi / 2)
-    # Higher ground at the back, as a seat for each figure.
+    # It starts under the overhang, so no gap shows from the street.
+    under = np.clip(1 - t / 0.06, 0, 1)
+    up = np.clip((t - 0.06) / 0.24, 0, 1)
+    back = np.clip((t - 0.3) / 0.7, 0, 1)
+    z = front + (-0.79 - front) * back - 0.03 * (1 - np.cos(up * np.pi / 2)) * (1 - back) - 0.3 * under
+    column = np.broadcast_to(np.arange(X), z.shape)
+    y = ndimage.map_coordinates(high, [(z - z0[0]) / (z0[1] - z0[0]), column], order=1, mode='nearest')
     y = y + sum(h * np.exp(-(((x - c) / w) ** 4)) for c, w, h in spec['seats']) * np.clip((back - 0.35) / 0.3, 0, 1)
-    z = 0.1 - 0.16 * up**2 - 0.72 * back**1.2
-    z = np.broadcast_to(z, y.shape)
+    y = base + np.maximum(y - base, 0.03) * np.sin(up * np.pi / 2)
     pts = np.stack([np.broadcast_to(x, y.shape).ravel(), y.ravel(), z.ravel()], 1)
     lump = np.zeros(len(pts))
-    for cell, high in ((0.5, 0.11), (0.2, 0.05), (0.07, 0.014)):
+    for cell, size in ((0.55, 0.12), (0.26, 0.07), (0.09, 0.02)):
         n = int(7.7 * 1.2 / cell**2 * 1.4)
-        c = rng.uniform([-4, -0.2, -1], [4, 1.3, 0.3], (n, 3))
+        c = rng.uniform([-4, -0.2, -1], [4, 1.3, 0.4], (n, 3))
         tilt = rng.normal(0, 0.34, (n, 3))
         i = cKDTree(c).query(pts)[1]
-        lump += high * rng.uniform(-0.5, 0.5, n)[i] + np.clip(((pts - c[i]) * tilt[i]).sum(1), -0.2 * cell, 0.2 * cell) * 0.6
-    lump = ndimage.gaussian_filter(lump.reshape(y.shape), 1.3)
-    lump += 0.004 * ndimage.gaussian_filter(rng.normal(size=y.shape), 2) * 6
-    lump *= np.clip(np.minimum(t, 1 - t) / 0.05, 0, 1)
-    y = np.maximum(y + lump * 0.8 * (0.35 + 0.65 * back), base + 0.02 * t)
-    z = z + lump * (1 - 0.5 * back)
-    z = np.where(z > 0.08, 0.08 + 0.1 * np.tanh((z - 0.08) / 0.1), z)
+        lump += size * rng.uniform(-0.5, 0.5, n)[i] + np.clip(((pts - c[i]) * tilt[i]).sum(1), -0.2 * cell, 0.2 * cell) * 0.55
+    lump = ndimage.gaussian_filter(lump.reshape(y.shape), (3.5, 2.5))
+    lump *= np.clip(np.minimum(t - 0.06, 1 - t) / 0.05, 0, 1)
+    y = np.maximum(y + (lump * 0.5 + 0.012) * back.clip(0, 0.1) * 10, base + 0.02 * t)
+    z = z + lump * (1 - back) ** 3
     v = np.stack([np.broadcast_to(x, y.shape), y, np.maximum(z, -0.79 - 0.01 * t)], -1).reshape(-1, 3)
     i = np.arange(X * Y).reshape(Y, X)
     q = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
