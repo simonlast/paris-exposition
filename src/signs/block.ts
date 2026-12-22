@@ -260,14 +260,7 @@ function plain(
     case '.':
       return [rect(0, 0, s, s)]
     case ',':
-      return [
-        [
-          [0, -s],
-          [s, 0],
-          [s, s],
-          [0, s],
-        ],
-      ]
+      return [trace(0, -h * 0.16, w, h * 0.32, [0.3, 0, 0.45, 1, 1, 1, 0.75, 0])]
     case '·':
       return [rect((w - s) / 2, h * 0.42, (w + s) / 2, h * 0.42 + s)]
   }

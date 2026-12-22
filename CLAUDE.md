@@ -23,6 +23,7 @@ Read these before you start. They are short.
 - No people in the scene. Statues, furniture and plants are fine.
 - Keep the interface minimal. Do not add buttons, labels, captions or instructions.
 - Bring a short note in [log](log/README.md) with every branch that changes `src` or `public`, and update the page you worked from.
+- Do your own work yourself. No subagents, except critics and blind judges: they see only the pictures and the brief, and try to prove that the scene is fake.
 - Simon never has to test, approve or run anything. Check your own work, hand it over and move on.
 - This repository is public. Leave out anything personal, and do not publish [link-only sources](research/sources/README.md).
 
