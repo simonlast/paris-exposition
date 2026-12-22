@@ -2,6 +2,8 @@
 
 Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 15.2, 22 December 2026.
 
+A room without evidence of its inside stays closed, and that is not a fault. See [don't make things up](../README.md#dont-make-things-up).
+
 That a room was open to the public is inferred for most of them, from its use as an exhibition hall. Correct a line when a source says otherwise.
 
 ## South esplanade

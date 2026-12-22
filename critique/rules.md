@@ -12,6 +12,14 @@ Every critic, judge and improver gets this page whole. It says what to ignore, w
 
 The most beautiful dry summer day of 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet.
 
+## Made-up things
+
+Nothing in the scene may be invented where it could have been left out. See [don't make things up](../docs/README.md#dont-make-things-up).
+
+- A painting, relief, sign, statue, ornament or piece of furniture that the photograph shows is bare there is a fault in layout or art, however pretty.
+- A closed door, a dark room or an empty wall is not a fault when no photograph shows what belongs there.
+- An unseen side that plainly repeats the seen one is not a fault. A new feature on it is.
+
 ## What does not count
 
 Never call these a difference, in either direction, and never add them to the scene.
