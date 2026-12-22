@@ -4,6 +4,23 @@
 
 [All views](../climb.md)
 
+## A47058S
+
+**Collectionneur · The garden front** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47058S.webp" width="300" alt="Photograph A47058S"> |  |
+| Outline score |  |
+
+**release 11, first look: 4 of 4 off**
+
+1. The garden front is another design. The photograph has a white wall with a tall recessed screen, a carved panel over one ornate metal door, wide steps, two stepped balconies and four narrow windows on each side. The scene has plain grey steps of wall with large curtained windows.
+2. The child on the ball is a stick figure with raised arms. The photograph has a round-limbed standing child with its hands in front.
+3. The grass ring is flat green paint with bright flowers in it. The photograph has real turf with six low dark-leaved bushes, and a white basin with three rounded steps.
+
+**Next:** Rebuild the garden front from this plate.
+
 ## A47957S
 
 **The avenue in November** · matters 5 of 5
@@ -145,6 +162,23 @@ layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · 
 | Diamond pavilion, a few steps away | fail |  | A blank grey board for a window |
 
 **Next:** A plain green lamp post stands right in front of the camera and cuts the picture in two. The photograph has a slim lamp near the Louvre door.
+
+## A45501S
+
+**Nymphéas garden · Two arches in line** · matters 4 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45501S.webp" width="300" alt="Photograph A45501S"> |  |
+| Outline score |  |
+
+**release 11, first look: 3 of 4 off**
+
+1. The seated child on the near arch has a ball for a head and no face. In the photograph it is a finely modelled child that leans on one hand and looks at us.
+2. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins, and a pale stone lining inside the arch.
+3. The small round domed building at the right is missing, and the pool lies behind floating cubes and cones. The photograph has a dark pool full of lily leaves and a flat edge of black and white stones.
+
+**Next:** Make the arches of real pink marble with white veins, and carve the seated figures.
 
 ## A45557S
 
@@ -308,6 +342,23 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 1. Glass fountain, centre: the photograph shows a pale, silvery, shining column with fine bright ribs and light tiers. The scene has a dark green-grey column, dull and opaque, so the main object has the wrong tone and material.
 2. Dome behind the fountain: the photograph shows a narrow, dark blue-grey dome mostly hidden by the column, with a dark roofline and many chimneys beside it. The scene's dome is wider, brown on a bright cream drum, and the chimneys are missing.
 3. Road and forecourt: the photograph shows a gritty surface with crisp curved wheel tracks, damp patches and a dark gutter. The scene is a smooth, blurred cream sheet with faint smears, filling the lower third of the picture. *Does not count: the damp patches. Tracks and grit still count.*
+
+## A45520S
+
+**Nymphéas garden · On the axis** · matters 4 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> |  |
+| Outline score |  |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
+2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
+3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
+
+**Next:** Make the arches of real pink marble with white veins, and carve the seated figures.
 
 ## A46334S
 

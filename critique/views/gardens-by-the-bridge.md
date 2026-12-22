@@ -143,6 +143,23 @@ layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 3 · light 2 · be
 2. The lawns are flat, smooth green sheets with no blades. The dense dark flower border under the colonnade has become a sparse row of large separate plants with red cups, and the shrubs behind the left railing are missing.
 3. The left side has the wrong objects: the short carved stone post on the lawn is missing, and a tall white signpost stands behind the statue that the photograph does not show. The walls are also dull beige with orange undersides instead of bright sunlit white.
 
+## A47206S
+
+**La Maîtrise · The west front** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47206S.webp" width="300" alt="Photograph A47206S"> |  |
+| Outline score |  |
+
+**release 11, first look: 2 of 4 off**
+
+1. The way in is wrong. The photograph has an open hall under the sunburst with a rope across it and long glass panels down to the steps. The scene has a pair of plain wooden doors.
+2. The figures on the four columns are smooth lumps on yellow blocks. The photograph has crisp white groups that stand on the fluted shaft.
+3. The ground in front is another garden. The photograph has a broad pale path straight to the steps, rose beds and folding tables on both sides, and clipped cones. The scene has one flower bed across the whole front.
+
+**Next:** Open the stair hall behind the sunburst and put the finished statues on the four columns.
+
 ## A45568S
 
 **Place Clichy · Archer** · matters 3 of 5
@@ -219,6 +236,23 @@ layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 3 · light 2 · be
 1. The right side is blocked. The photograph shows a clear view of the dark building with bold gold scrolls and a raised sign panel on the roof; the scene puts a brown pylon, a wall, a green statue and an orange flower bed there, and the building behind is dim with its sign missing.
 2. The white buildings are too grey and dull. The photograph shows bright sunlit walls with pale marble veining and crisp shade; the scene has flat beige-grey walls with little sun, and its posts are a stronger orange-red than the faded pink ones.
 3. The ground in front differs. The photograph shows one broad, worn stone kerb with a rounded edge and real grass blades; the scene has two thin sharp steps, a smooth blotchy lawn and an extra row of chairs at left.
+
+## A45547
+
+**Lambert garden · The west row from the avenue** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45547.webp" width="300" alt="Photograph A45547"> |  |
+| Outline score |  |
+
+**release 11, first look: 1.5 of 4 off**
+
+1. The tops of the shafts are closed buds. The photograph shows open bundles of leaves with gaps between them.
+2. The arched niche is a dark red disc with a few plants. The photograph has a high bank of pale flowers in it, and the arch is lighter, orange red.
+3. The ground of the avenue is smeared in long streaks. The big trees behind the garden are missing. The second statue is hidden in the bushes.
+
+**Next:** Cut the shaft tops as open leaves and fill the niche with its bank of flowers.
 
 ## A47102S
 
