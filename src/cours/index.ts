@@ -10,7 +10,6 @@ import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
-import { weld } from '../geometry/weld.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -77,7 +76,7 @@ export function castForm(name: CoursForm): Casting[] {
   const form = coursForms[name]()
   return [...form.parts.keys()].map((finish) => {
     const { geometry, matrix } = form.geometry(finish)
-    return { finish, geometry: geometry.index ? geometry : weld(geometry), matrix }
+    return { finish, geometry, matrix }
   })
 }
 const cast = new Map<CoursForm, Casting[]>()
@@ -91,7 +90,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       const mesh = new T.Mesh(geometry, materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
-      mesh.castShadow = finish !== 'lattice' && finish !== 'glass' && finish !== 'lawn'
+      mesh.castShadow =
+        finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
       mesh.receiveShadow = true
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)

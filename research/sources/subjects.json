@@ -1,0 +1,424 @@
+{
+ "1": {
+  "documented": "The front, turrets and fountain court follow colour photographs from June to September.",
+  "guessed": "The interior of the hall and most of its painted panels."
+ },
+ "6": {
+  "documented": "The tower profile and the west sculpture court follow colour photographs.",
+  "guessed": "The marble pattern and the rear faces."
+ },
+ "7": {
+  "documented": "The porch rhythm follows two photographs that look opposite ways along the gallery.",
+  "guessed": "Shop fronts between the porches."
+ },
+ "8": {
+  "documented": "The porch follows one photograph with the northwest tower behind it.",
+  "guessed": "The marble pattern and most of the length of the gallery."
+ },
+ "9": {
+  "documented": "The place, height and figure count of the glass fountain are published by the Musée Lalique. Its outline is seen in front of the Cour des Métiers.",
+  "guessed": "The individual glass figures."
+ },
+ "15": {
+  "documented": "The front and lantern follow a photograph along the avenue.",
+  "guessed": "The sides and rear."
+ },
+ "17": {
+  "documented": "The tiled roof, pergola and flower border follow two photographs from opposite sides.",
+  "guessed": "The rear and the interior."
+ },
+ "18": {
+  "documented": "The south front follows one photograph.",
+  "guessed": "The other three sides."
+ },
+ "37": {
+  "documented": "The great urns, arches and court follow two exposures from the avenue.",
+  "guessed": "Glaze colours in shade and the rear of the wings."
+ },
+ "37a": {
+  "documented": "The basin, arches and long axis follow a photograph towards the Invalides.",
+  "guessed": "Planting species."
+ },
+ "40": {
+  "documented": "The north terrace, pergola, south wing and lettering follow four photographs.",
+  "guessed": "The hidden rear and some terrace planting."
+ },
+ "44": {
+  "documented": "The angled windows, lettering and west steps follow several photographs of both wings.",
+  "guessed": "The depth of the gallery and the goods inside."
+ },
+ "46": {
+  "documented": "The avenue windows, stepped crowns and garden door follow four photographs.",
+  "guessed": "The goods in the windows and the roof crest."
+ },
+ "47": {
+  "documented": "The roof, glass lentils and planting follow a photograph of 24 September. A published plan gives its shape.",
+  "guessed": "Plaster colour and plant species."
+ },
+ "48": {
+  "documented": "The front, glazing and garden side follow photographs of June, September and October.",
+  "guessed": "The exact glass and metal finishes, and the forecourt pots behind the seats."
+ },
+ "56": {
+  "documented": "The hulls, canopy and gangway follow several quay photographs.",
+  "guessed": "Fittings out of sight, and the exact place of the gangway."
+ },
+ "61": {
+  "documented": "The official plan names the tenant of each numbered plot. Several fronts are fitted to photographs.",
+  "guessed": "Many displays, most colours and a few tenants at the ends. Each shop says which applies."
+ },
+ "62": {
+  "documented": "The house, porch, fences and garden wing follow two photographs.",
+  "guessed": "Planting and the rear."
+ },
+ "64": {
+  "documented": "The north front, doors and jars follow one photograph.",
+  "guessed": "The drawn panels are simplified."
+ },
+ "65": {
+  "documented": "The portico, reliefs, urn and basin follow two photographs.",
+  "guessed": "The figures are simplified."
+ },
+ "66": {
+  "documented": "The hall, lantern, basin, court and rear gate follow three photographs.",
+  "guessed": "The roofs out of sight."
+ },
+ "75": {
+  "documented": "The portals, side wing and tower follow a photograph of 29 September.",
+  "guessed": "Relief depth, the rear tower’s ornament and the unseen faces."
+ },
+ "76": {
+  "documented": "The front, side, banners and lamps follow photographs of June.",
+  "guessed": "The fourth banner motif and the reverse of the cloth."
+ },
+ "78": {
+  "documented": "The outline and tent are visible from the quay.",
+  "guessed": "Most surface detail and the lower terrace."
+ },
+ "83": {
+  "documented": "The portico corners, roof and clock line up in three photographs.",
+  "guessed": "The other façades and the brick pattern."
+ },
+ "106": {
+  "documented": "The tower, clock and hall follow a report plate and long views across the gate.",
+  "guessed": "The panes and rear wall. Published heights of 35 to 36 m do not agree with the photographs."
+ },
+ "H": {
+  "documented": "The two stepped wings, their openings and the relief follow a postcard, report plates and photographs.",
+  "guessed": "The surface finish, and small differences between the portals."
+ },
+ "C": {
+  "documented": "The ring of piers and its statue follow one photograph.",
+  "guessed": "The trees and the rear."
+ },
+ "GP": {
+  "documented": "The palace still stands. Its roof is checked against the May 1925 river view.",
+  "guessed": "Small ornament is simplified."
+ },
+ "PP": {
+  "documented": "The palace still stands and its position is surveyed.",
+  "guessed": "Small ornament is simplified."
+ },
+ "mural-wine-court": {
+  "name": "Le Poète · sculpture court mural",
+  "kind": "mural",
+  "x": -66,
+  "z": 322,
+  "place": "6",
+  "documented": "The complete composition is visible in A45415. The official report names Jean Adler.",
+  "guessed": "Fine detail below the resolution of the autochrome."
+ },
+ "mural-sports": {
+  "name": "Les Sports · Marret",
+  "kind": "mural",
+  "place": "1"
+ },
+ "mural-parure": {
+  "name": "La Parure · Guillonnet",
+  "kind": "mural",
+  "place": "1"
+ },
+ "mural-jardins": {
+  "name": "Les Jardins · Guillonnet",
+  "kind": "mural",
+  "place": "1"
+ },
+ "mural-architecture": {
+  "name": "L’Architecture",
+  "kind": "mural",
+  "place": "1"
+ },
+ "mural-metiers": {
+  "name": "Painted panels · Rapin, Marret and Guillonnet",
+  "kind": "mural",
+  "place": "1"
+ },
+ "mural-perruches": {
+  "name": "Les Perruches · Dupas",
+  "kind": "mural",
+  "place": "19"
+ },
+ "glass-peche": {
+  "name": "La Pêche · Gruber",
+  "kind": "glass",
+  "place": "1"
+ },
+ "mosaic-classe-7": {
+  "name": "Mosaics of Class VII",
+  "kind": "mosaic",
+  "place": "7"
+ },
+ "relief-bouchon": {
+  "name": "Monaco · sgraffiti by Joseph Bouchon",
+  "kind": "mural",
+  "x": 124.08,
+  "z": -119,
+  "place": "64"
+ },
+ "relief-darde": {
+  "name": "Fireplace · Dardé",
+  "kind": "relief",
+  "place": "69"
+ },
+ "relief-blondat": {
+  "name": "L’Air and La Terre · Blondat",
+  "kind": "relief",
+  "place": "37"
+ },
+ "statue-eveil": {
+  "name": "L’Éveil du printemps",
+  "kind": "statue"
+ },
+ "statue-miroir": {
+  "name": "Le Premier Miroir · Peyre",
+  "kind": "statue"
+ },
+ "statue-goujon": {
+  "name": "Hommage à Jean Goujon · Janniot",
+  "kind": "statue",
+  "place": "19"
+ },
+ "statue-bernard": {
+  "name": "Figure by Joseph Bernard",
+  "kind": "statue",
+  "place": "19"
+ },
+ "statue-kuna": {
+  "name": "Rhythm · Henryk Kuna",
+  "kind": "statue",
+  "place": "66"
+ },
+ "statue-sartorio": {
+  "name": "Faun and nymph · Sartorio",
+  "kind": "statue",
+  "place": "69"
+ },
+ "statue-heuvelmans": {
+  "name": "Group · Lucienne Heuvelmans",
+  "kind": "statue",
+  "place": "94"
+ },
+ "fountain-bouc": {
+  "name": "Goat fountain",
+  "kind": "fountain"
+ },
+ "fountain-britain": {
+  "name": "British faience fountain",
+  "kind": "fountain",
+  "place": "76"
+ },
+ "gate-or": {
+  "name": "Porte d’Or · Siclis",
+  "kind": "gate",
+  "place": "7"
+ },
+ "garden-lambert": {
+  "name": "Garden of Jacques Lambert",
+  "kind": "garden",
+  "x": 12,
+  "z": 157,
+  "place": "46",
+  "documented": "The lawn, tubs, clipped screen and lamp shafts are placed from two photographs taken in June and September.",
+  "guessed": "The rear of the screen, plant species and the far edge of the lawn."
+ },
+ "garden-lambert-west": {
+  "name": "Garden of Jacques Lambert, west",
+  "kind": "garden",
+  "x": -15,
+  "z": 172,
+  "place": "36",
+  "documented": "The May 1925 aerial shows a lawn mirroring the eastern one. Six colour photographs show its shafts, statues and flower stand.",
+  "guessed": "Not built in the scene yet."
+ },
+ "garden-vacherot": {
+  "name": "Garden of Vacherot and Riousse",
+  "kind": "garden",
+  "x": -26,
+  "z": 334,
+  "place": "19",
+  "documented": "The pergola, basin and wall fountain follow two photographs.",
+  "guessed": "Most planting between them."
+ },
+ "garden-sevres": {
+  "name": "Sèvres court and its fountain · Rapin and Bouchard",
+  "kind": "garden",
+  "place": "37"
+ },
+ "garden-greber": {
+  "name": "Garden of Jacques Gréber",
+  "kind": "garden"
+ },
+ "garden-guevrekian": {
+  "name": "Garden of water and light · Guévrékian",
+  "kind": "garden"
+ },
+ "garden-oiseaux": {
+  "name": "Garden of the birds",
+  "kind": "garden"
+ },
+ "garden-moser": {
+  "name": "Garden of Moser",
+  "kind": "garden",
+  "place": "96"
+ },
+ "gate-orsay": {
+  "name": "Porte d’Orsay",
+  "kind": "gate"
+ },
+ "gate-affaires": {
+  "name": "Porte des Affaires étrangères",
+  "kind": "gate"
+ },
+ "gate-universite": {
+  "name": "Porte Université-Fabert",
+  "kind": "gate"
+ },
+ "gate-dominique": {
+  "name": "Portes Saint-Dominique",
+  "kind": "gate"
+ },
+ "pavilion-alpes": {
+  "name": "Alpes-Maritimes and Nice",
+  "kind": "pavilion"
+ },
+ "pavilion-limoges": {
+  "name": "Limoges",
+  "kind": "pavilion"
+ },
+ "pavilion-fontanis": {
+  "name": "Parfums Fontanis",
+  "kind": "pavilion"
+ },
+ "pavilion-saint-pons": {
+  "name": "Marbreries de Saint-Pons",
+  "kind": "pavilion"
+ },
+ "pavilion-quotidien": {
+  "name": "Le Quotidien",
+  "kind": "pavilion"
+ },
+ "pavilion-home": {
+  "name": "Home du Jour",
+  "kind": "pavilion"
+ },
+ "pavilion-berry": {
+  "name": "Berry-Nivernais",
+  "kind": "pavilion"
+ },
+ "pavilion-renaissance": {
+  "name": "La Renaissance de l’art français",
+  "kind": "pavilion"
+ },
+ "pavilion-asturienne": {
+  "name": "Asturienne des Mines",
+  "kind": "pavilion"
+ },
+ "pavilion-commissariat": {
+  "name": "Commissariat général",
+  "kind": "pavilion"
+ },
+ "pavilion-presse": {
+  "name": "Cercle de la Presse",
+  "kind": "pavilion"
+ },
+ "pavilion-reims": {
+  "name": "Reims",
+  "kind": "pavilion"
+ },
+ "pavilion-oratoire": {
+  "name": "Alsatian oratory",
+  "kind": "pavilion"
+ },
+ "pavilion-nimes": {
+  "name": "École de Nîmes",
+  "kind": "pavilion"
+ },
+ "pavilion-goldscheider": {
+  "name": "Arthur Goldscheider",
+  "kind": "pavilion"
+ },
+ "village-jouet": {
+  "name": "Toy village",
+  "kind": "pavilion"
+ },
+ "montagnes-russes": {
+  "name": "Roller coaster",
+  "kind": "ride"
+ },
+ "view-esplanade": {
+  "name": "Along the Esplanade",
+  "kind": "view"
+ },
+ "view-river": {
+  "name": "Along the Seine",
+  "kind": "view",
+  "x": 0,
+  "z": 0
+ },
+ "76-tamise": {
+  "name": "La Tamise restaurant boat",
+  "kind": "pavilion",
+  "x": -62.51,
+  "z": -59.22,
+  "place": "76"
+ },
+ "lamps-bridge": {
+  "name": "Bridge lamps",
+  "kind": "detail",
+  "x": 0,
+  "z": 0,
+  "place": "61",
+  "documented": "The standing lamps are the bridge’s own. Later photographs resolve their profile.",
+  "guessed": "The 1925 glazing."
+ },
+ "ground": {
+  "name": "Paving, roads and paths",
+  "kind": "surface"
+ },
+ "planting": {
+  "name": "Trees and planting",
+  "kind": "surface"
+ },
+ "sky": {
+  "name": "Sky and weather",
+  "kind": "surface"
+ },
+ "surfaces": {
+  "name": "Walls, stone and metal",
+  "kind": "surface"
+ },
+ "gate-grenelle": {
+  "name": "Porte Grenelle-Fabert",
+  "kind": "gate"
+ },
+ "view-cours": {
+  "name": "Along the Cours-la-Reine",
+  "kind": "view",
+  "x": 100,
+  "z": -140
+ },
+ "view-demolition": {
+  "name": "Taking the exhibition down",
+  "kind": "view"
+ }
+}
