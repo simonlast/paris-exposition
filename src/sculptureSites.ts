@@ -12,7 +12,7 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { decorators } from './south/towerSites.ts'
+import { decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
@@ -165,6 +165,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.3,
     painted: true,
+  },
+  // New white marble under the awning of the French gallery, matt and never rained on (A47113).
+  galleryMarble: {
+    colour: 0xf0ece3,
+    bloom: 0xf6f3ec,
+    hollow: 0xc2b8a6,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.3,
   },
   // Glazed tiles of the Maison de Tous, with the figures in ochre render.
   tousTile: {
@@ -335,6 +344,7 @@ export const toned = new Set<string>([
   'clichy-marble',
   'court-elephant',
   'court-elephant-tusks',
+  'gallery-basket-girl',
 ])
 // The front as one carving in five pieces: metres right of the axis and metres up.
 // Made by tools/belgium from A48040S and A48041S.
@@ -535,6 +545,18 @@ const placed: Site[] = [
     ...rhythm,
     scale: size.poland,
     facing: 91.2,
+  },
+  {
+    // White marble before the wall of the French gallery (A47113, and from her side in
+    // A45594S and A45595S, which place her). Sculptor not known.
+    name: 'French gallery · Girl with a flower basket',
+    cast: 'gallery-basket-girl',
+    stuff: 'galleryMarble',
+    x: line.east.wall - galleryStatues.out,
+    y: galleryStatues.height,
+    z: line.east.start + 14 * pitch + galleryStatues.along,
+    facing: -90,
+    reach: 30,
   },
   ...pondGirls,
   welcome,
