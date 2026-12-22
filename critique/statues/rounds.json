@@ -248,11 +248,10 @@
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "14: staring uneven eyes, thin boneless arms, hem open from below",
-    "date": "2026-12-22",
-    "before": "a4287313c9cec331"
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "17: seen from below without her pillar the flat underside shows; thin arms, staring eyes",
+    "date": "2026-12-22"
   },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
@@ -313,7 +312,7 @@
     "shape": "ffc6a3b621fbfaaf",
     "verdict": "fail",
     "bad": 4,
-    "worst": "7: the middle figure has no back, a hole through the head with the raised arm",
+    "worst": "7: the middle woman reads as a hood from behind, sky shows beside the raised arm, torn thin base",
     "date": "2026-12-22",
     "before": "ffc6a3b621fbfaaf"
   },
