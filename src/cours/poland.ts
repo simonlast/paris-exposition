@@ -12,7 +12,6 @@ import {
 } from '../joinery.ts'
 import { marbleFace } from './marble.ts'
 import { crown, eagle } from './polishCourtRelief.ts'
-import { sculpt, standing } from './figure.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
 import { group } from '../kit.ts'
 import { polishPlan } from './plan.ts'
@@ -307,7 +306,7 @@ const ring = 3.65
 const bog = 0x191a1c,
   // The carved pillars are waxed and dusty, and show their cuts by a soft sheen.
   waxed = 0x27292d,
-  limed = 0xa8926c
+  limed = 0x9c8a6b
 function hall(f: Form) {
   const tan = Math.tan(Math.PI / 8)
   for (let k = 0; k < 8; k++) {
@@ -718,7 +717,7 @@ function hallFloor(f: Form) {
         out = wall - 0.03 - (x * Math.sin(a) + z * Math.cos(a)),
         side = Math.abs(x * Math.cos(a) - z * Math.sin(a))
       const ends = T.MathUtils.smoothstep(1.34 - side, 0, 0.32),
-        front = T.MathUtils.smoothstep(0.72 - out, 0, 0.34)
+        front = T.MathUtils.smoothstep(0.84 - out, 0, 0.3)
       if (out > -0.1) dark = Math.max(dark, ends * front)
     }
     // A season of visitors has scuffed the polish in patches.
@@ -729,9 +728,9 @@ function hallFloor(f: Form) {
   }
   type Field = { at: [number, number][]; lay: Laying }
   const strips = (colour: number, turn: number): Laying => ({ colour, turn, width: 0.068, length: 0.74 })
-  const pale = 0x807869,
-    mid = 0x5e564a,
-    brown = 0x4d463d,
+  const pale = 0x756b58,
+    mid = 0x574d40,
+    brown = 0x473e34,
     dark = 0x252422
   const chequer: Laying = { colour: brown, turn: 45, width: 0.135, length: 0.135, chequer: true }
   // One eighth of the floor, from the x axis to the diagonal.
@@ -867,14 +866,13 @@ function hallFloor(f: Form) {
     [6, 6],
   ]
   const field = common(wedge, edge)!
-  const grown = shapes.map((s) => ({
-    lay: s.lay,
-    piece: common(field, s.at),
-  }))
-  const rest = grown.reduce(
-    (left, { piece }) => (piece ? without(left, [...piece]) : left),
-    [field.slice()],
-  )
+  // Each piece gives way to those before it. Two boards in one place would flicker.
+  let rest = [field.slice()]
+  const grown = shapes.map((s) => {
+    const mine = rest.map((left) => common(left, s.at)).filter((piece) => piece !== undefined)
+    rest = without(rest, [...s.at])
+    return { lay: s.lay, pieces: mine }
+  })
   const lay = (pieces: (readonly [number, number])[][], how: Laying) => {
     for (const swap of [false, true])
       for (const sx of [1, -1])
@@ -895,7 +893,7 @@ function hallFloor(f: Form) {
           )
         }
   }
-  for (const { piece, lay: how } of grown) if (piece) lay([[...piece]], how)
+  for (const { pieces, lay: how } of grown) if (pieces.length) lay(pieces, how)
   lay(rest, chequer)
   runner(f, y)
 }
@@ -1202,7 +1200,7 @@ function bench(f: Form) {
   for (const x of posts)
     for (const z of [0.5, 0.09]) {
       oak()
-      f.worn(z > 0.3 ? 0.45 : 0.05, () =>
+      f.worn(z > 0.3 ? 0.3 : 0.05, () =>
         whittled(f, x, z, [
           [0, 0.046, 0.046, 0.026],
           [0.045, 0.067, 0.067, 0.036],
@@ -1446,38 +1444,7 @@ function court(f: Form) {
         up(block[(k + 1) % 8], 0.9),
         up(block[(k + 2) % 8], 0.9),
       )
-    f.use('stone', 0xf3ecdd)
-    f.box(0, 0.9, 0, 0.86, 0.15, 0.72, 0.012)
-    // Weight on one hip, head bowed to the raised hand. The cloth hangs from
-    // one arm, crosses the shins in deep swags and pools at the feet.
-    const pose = standing(
-      [
-        [-0.15, 0.655, 0.03],
-        [0.155, 0.675, 0.02],
-      ],
-      [
-        [-0.035, 0.8, 0.085],
-        [0.1, 0.885, 0.045],
-      ],
-      0.018,
-      0.02,
-      1.27,
-    )
-    pose.push(
-      [[0.0, 0.25, 0.0], [0.0, 0.03, 0.005], 0.1, 0.075],
-      [[0.105, 0.66, 0.02], [0.14, 0.38, 0.005], 0.024, 0.042],
-      [[0.14, 0.38, 0.005], [0.06, 0.05, 0.01], 0.05, 0.05],
-    )
-    for (let i = 0; i < 3; i++)
-      pose.push([[0.1 + i * 0.022, 0.73, 0.05], [0.125 + i * 0.018, 0.4, 0.05], 0.012, 0.014])
-    sculpt(f, pose, [0, 1.05, 0], 2.54, 0.0115, {
-      hem: 0.03,
-      top: 0.4,
-      rise: 1.1,
-      sag: 2.6,
-      count: 21,
-      depth: 0.02,
-    })
+    // She stands on it, cast from A45678S: sculptureSites.ts.
   })
   // Tubs of the laurels planted in polandGarden.ts.
   for (const [x, z] of [

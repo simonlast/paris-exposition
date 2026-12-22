@@ -11,11 +11,12 @@ That a room was open to the public is inferred for most of them, from its use as
 | 1    | Cour des Métiers                     | Court and covered walks                             | CNAM-II-43, A46166S       | Court and walks can be walked. The vestibule at the south end is closed |
 | 6    | Wine towers                          | Sculpture court under the tower, open to all        | A45415, A46163S           | Closed                                                                  |
 | 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Open from the avenue; the door is drawn, the room behind only as seen    |
-| 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Closed inside                                                           |
+| 8    | Foreign gallery, Bernard’s patio     | Patio with the dancers and its door                 | A46160                    | Open from the porch; the door is drawn, the room behind only as seen      |
+| 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Walk in from the avenue, up the steps to the open middle door of the west wing |
 | 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                                  |
 | 14   | Nancy                                | Hall                                                | CNAM-II-58                | Walk in from the garden side                                            |
 | 15   | Lyon et Saint-Étienne                | Round hall under the lantern                        | pc-lyon-inside            | Closed                                                                  |
-| 19   | Hôtel du Collectionneur              | Grand salon, study, boudoir                         | A46734S, A47061S, A47062S | Closed                                                                  |
+| 19   | Hôtel du Collectionneur              | Grand salon, study, boudoir                         | A46733S, A46734S, A47061S, A47062S | Boudoir built, seen through its window on the avenue. Salon and study still closed |
 | 36   | Diamantaires                         | Show room                                           | A47092S                   | Closed                                                                  |
 | 37   | Manufacture de Sèvres                | Salon d'honneur and the court between the two halls | A47071, A47072            | Halls closed                                                            |
 

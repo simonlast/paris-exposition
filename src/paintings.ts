@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { cameFrom } from './renderer/pictures.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { placement } from './kit.ts'
 import { file } from './files.ts'
@@ -90,6 +91,7 @@ export function picture(name: string, tone: number) {
   return map
 }
 export async function fetchPicture(map: T.Texture, url: string) {
+  cameFrom(map, url, true)
   const response = await fetch(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   const image = await createImageBitmap(await response.blob(), {
@@ -100,6 +102,7 @@ export async function fetchPicture(map: T.Texture, url: string) {
   // The stand-in has another size, so its storage cannot be reused.
   map.dispose()
   map.image = image
+  cameFrom(map, url, true, image)
   map.flipY = false
   map.needsUpdate = true
   // The decoded copy is several times the size of the file.

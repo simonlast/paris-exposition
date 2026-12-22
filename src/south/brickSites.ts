@@ -28,10 +28,7 @@ export const faience = { w: 12.4, d: 14.4, h: 5.28 }
 export function boutiqueHeight(x: number, z: number) {
   const { floor, west, wall, edge, east, top, tread, rise, count, bank, garden } = walk
   if (x < shops.x - shops.half || x > east || z < shops.north - bank || z > garden) return 0
-  if (z > top)
-    return x > west
-      ? rise * Math.max(0, count - Math.ceil((z - top) / tread))
-      : floor
+  if (z > top) return x > west ? rise * Math.max(0, count - Math.ceil((z - top) / tread)) : floor
   if (z < shops.north) return x > wall && x < edge ? (floor * (z - shops.north + bank)) / bank : 0
   if (x < edge) return floor
   // The walk widens along the south-west side of the Studium Louvre.

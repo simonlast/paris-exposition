@@ -8,6 +8,7 @@
 - Materials now carry `userData.shade` (what the shader leaves of the paint), `userData.roots` (stored as square roots) or `userData.albedo`.
 - The screens of the main gate looked flat in A47920. What shone between the ribs was their own inner sides, as bright as the fronts. A trace of the openwork gives the sides .6 of the light of the fronts, so they are drawn on their own in a darker tone. The fronts are now 6 cm wide, as at full size in A47920, and the sun stands an hour earlier and grazes them.
 - A46147S was a stop too bright in the shade. With an early sun and a third of the sky the portico is lit and the walk lies dark, as in the plate.
+- A slot 10 cm wide ran across the floor at the inner door of the Tourism pavilion. The two floors now meet. The leak check passes over it, because it looks for slivers under 5 cm. Its three marks on this scene are harmless: sky through a tree, a glass door and a window.
 
 ## Tried
 - Opening the eye further indoors. It lit L'Esprit Nouveau but also raised the Polish hall by a third, whose brightness Simon had set.

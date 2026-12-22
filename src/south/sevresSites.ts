@@ -24,8 +24,8 @@ export const basin = {
   pool: 2.9,
   kerb: 7.15,
   arch: 45,
-  open: 1.055,
-  leg: 1.69,
+  open: 1.035,
+  leg: 1.673,
   thick: 0.32,
 }
 // Depth of the raised floor on either side, where its steps begin.

@@ -56,6 +56,33 @@
       "lift": 1,
       "size": [9.9, 5.8, 9.9],
       "slices": 20
+    },
+    {
+      "name": "Lalique hall",
+      "at": [23.16, 0.45, 467.31],
+      "turn": 317,
+      "gain": 2.1,
+      "lift": 2,
+      "size": [8.95, 6, 8.95],
+      "slices": 26
+    },
+    {
+      "name": "Lalique dining room",
+      "at": [28.39, 0.45, 461.69],
+      "turn": 317,
+      "gain": 3,
+      "lift": 1,
+      "size": [8.6, 4.1, 5.9],
+      "slices": 18
+    },
+    {
+      "name": "Boudoir of the Collectionneur",
+      "at": [-18.107, 0.38, 319.12],
+      "turn": 0,
+      "gain": 5,
+      "lift": 2,
+      "size": [2.6, 3.5, 3.7],
+      "slices": 18
     }
   ],
   "bounceScale": 6,
