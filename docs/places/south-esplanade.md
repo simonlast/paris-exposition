@@ -58,7 +58,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - Middle of the court (-0.8, 266.1). Rows of urns 23.2 m apart, urns 10.47 m apart. Middle of the round basin (-0.8, 294.0).
 - The halls are eight-sided, 19.9 by 15.8 m, their short ends bowed, middles 19.5 m either side of the axis. Fascia 4.96 to 6.02 m, a projecting ledge under it, reeded plaster to 2.95 m, no windows. `src/south/sevresHalls.ts`.
 - Between urns and beds runs a row of square piers 2.07 m apart with chains and clipped evergreen. The sign in the middle gap reads "Manufacture nationale de Sèvres, entrée par le pavillon de droite".
-- Tricolours at (10, 259.4) and (12.3, 293.6), 11 m high. Avenue lamps at (27.3, 287.5) and (-30.2, 288.2).
+- Tricolours at (10, 259.4), 11 m high, and at (29.2, 296.3), 15 m high. Avenue lamps at (27.3, 287.5) and (-30.2, 288.2).
 - The northeast wine tower stands at z 295.7. The porch of the gallery runs on to it over the last 2 m.
 - Wikimedia Commons serves the plates marked S at 1920 pixels, twice the size we had: change `960px` to `1920px` in the address.
 

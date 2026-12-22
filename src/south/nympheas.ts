@@ -319,8 +319,9 @@ function wallRun(half: number) {
     )
   }
   for (const [r, y, d, h, tone] of [
-    [ring, height, 0.3, 0.035, 0x4a3a34],
-    [ring, height + 0.03, 0.11, 0.03, 0x231f1d],
+    [ring, height, 0.27, 0.014, 0x5b4a41],
+    // A pale honed coping over a dark joint, A45501S and A45583S.
+    [ring, height + 0.014, 0.3, 0.036, 0xd6c9b3],
   ])
     parts.push(
       turned(

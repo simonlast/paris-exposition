@@ -421,12 +421,13 @@ function flagpole() {
       )
   return fuse(...parts)
 }
-// Places solved from A45501S, A45520S and A45583S, and the southern one from
-// A46215S with the same height.
+// The first is solved from A45501S, A45520S and A45583S. The second lies on its
+// line of sight in A46215S where the air photograph has a mast before the wine
+// tower; that distance makes it 15 m high.
 export function sevresFlags() {
-  for (const [x, z, bearing] of [
-    [10, 259.4, 20],
-    [12.3, 293.6, 60],
+  for (const [x, z, bearing, k] of [
+    [10, 259.4, 20, 1],
+    [29.2, 296.3, 60, 1.37],
   ])
-    relief('sevres-flag', flagpole, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff, bearing)
+    relief('sevres-flag', flagpole, x - fit.x, 0, z - fit.z, k, k, k, 0xffffff, bearing)
 }
