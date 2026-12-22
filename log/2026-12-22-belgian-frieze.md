@@ -20,12 +20,10 @@ Simon on release 12: the statues inside the frieze look "very, very fake". On th
 
 ## Critic
 
-A fresh critic, shown only the pictures, does not pass it yet. Two figures pass: the labourer and the bent old woman.
+Two fresh critics, shown only the pictures, did not pass the whole front. The first passed two figures, the second four.
 
-- The reclining woman's thigh is bare and too round. The plate shows a draped knee.
-- The veiled woman in the middle is too slim, with a modern bodice. The plate shows a broad, heavy figure.
-- The figure on the right sits too upright. The plate shows a bent back.
-- Fixed since: the side openings looked empty, because depths were counted from the porch and not from the hall's front, 1.4 m further back. The tower's bronzes were too small.
+- After the first: the reclining and the veiled woman were redrawn broad and fully robed, because the plate shows heavy draped masses. The side openings were filled; depths had been counted from the porch and not from the hall's front, 1.4 m further back. The tower's bronzes grew.
+- Still open after the second: the raised arm bends too sharply and its hand is a hook, the boy beside her is too smooth, the hems of the redrawn women are torn in places, and the rock under the figures shows steps. The plate has one continuous mass.
 
 ## Also
 
