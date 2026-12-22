@@ -128,7 +128,7 @@ export type Reflection = {
   /** The loose numbers of the vertex and of the fragment stage. */
   loose: { size: number; list: Loose[] }[]
   /** Pictures. The sampler comes right after the picture. */
-  pictures: { name: string; type: string; binding: number; stages: number }[]
+  pictures: { name: string; type: string; binding: number; stages: number; list: boolean }[]
   blocks: { name: string; binding: number; stages: number }[]
   outputs: number
   /** Whether it asks which draw of a list it is. */
@@ -274,19 +274,27 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
   // Places of what goes from one stage to the next.
   const between = new Map<string, number>()
   let next = 0
-  const pictureOf = (name: string, type: string, stage: number) => {
+  const pictureOf = (name: string, type: string, stage: number, list: boolean) => {
     const { pictures } = reflection
     let found = pictures.find((p) => p.name === name)
-    if (!found) pictures.push((found = { name, type, binding: 2 * pictures.length, stages: 0 }))
+    if (!found) pictures.push((found = { name, type, binding: 2 * pictures.length, stages: 0, list }))
     found.stages |= 1 << stage
     return found.binding
   }
   const convert = (source: string, stage: number) => {
+    const lists = /^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source)
     let s = source
       .replace(/^#version.*$/m, '')
       .replace(/^\s*#extension.*$/gm, '')
       .replace(/^\s*precision\s.*;\s*$/gm, '')
-    s = preprocess(s, { GL_ES: '1', __VERSION__: '300', highp: '', mediump: '', lowp: '' })
+    s = preprocess(s, {
+      GL_ES: '1',
+      __VERSION__: '300',
+      highp: '',
+      mediump: '',
+      lowp: '',
+      ...(lists && { GL_ANGLE_multi_draw: '1' }),
+    })
     s = s.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
     const loose: Struct = [],
       known = new Set<string>(),
@@ -327,7 +335,7 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
         }
         if (many(n) > 1) throw Error('A list of pictures cannot be moved to WebGPU: ' + n)
         maps.set(name, type)
-        const at = pictureOf(name, type, stage)
+        const at = pictureOf(name, type, stage, n.includes('['))
         head.push(
           `layout(set=1,binding=${at}) uniform ${plain(type)} ${name}_t;`,
           `layout(set=1,binding=${at + 1}) uniform ${samplerOf(type)} ${name}_s;`,
@@ -450,8 +458,8 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
           .join('\n'),
       )
       // Pictures are kept as WebGL has them, the lowest row first, and only turned
-      // when the page is shown. Depth runs from 0.
-      after.push('gl_Position.y=-gl_Position.y;gl_Position.z=.5*(gl_Position.z+gl_Position.w);')
+      // when the page is shown. naga turns them, as Vulkan's are. Depth runs from 0.
+      after.push('gl_Position.z=.5*(gl_Position.z+gl_Position.w);')
     } else {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?in\s+(\w+)\s+([^;(){}]+);/g,
@@ -470,11 +478,11 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
       s.replace(/\bvoid\s+main\s*\(\s*(void)?\s*\)/, 'void joined_main()') +
       `\nvoid main(){${before.join('')}joined_main();${after.join('')}}`
     // One number says which draw of a list it is and which copy.
-    const lists = /\bgl_DrawID\b/.test(s)
-    if (lists) reflection.lists = true
+    const listing = /\bgl_DrawID\b/.test(s)
+    if (listing) reflection.lists = true
     s = s
       .replace(/\bgl_VertexID\b/g, 'gl_VertexIndex')
-      .replace(/\bgl_InstanceID\b/g, lists ? '(gl_InstanceIndex&65535)' : 'gl_InstanceIndex')
+      .replace(/\bgl_InstanceID\b/g, listing ? '(gl_InstanceIndex&65535)' : 'gl_InstanceIndex')
       .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16|listed)')
     reflection.loose.push(layOut(loose, structs))
     const block = loose.length
@@ -488,7 +496,7 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
     const structsFirst = [...head].sort((a, b) => +/^struct/.test(b) - +/^struct/.test(a))
     // Which draw it is comes from here when copies have attributes of their own, as
     // those are then counted from the first.
-    const number = lists ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : ''
+    const number = listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : ''
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
   const stages = [convert(vertex, 0), convert(fragment, 1)]

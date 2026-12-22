@@ -137,7 +137,7 @@ const texelBytes = (format: GPUTextureFormat) =>
 export async function glOver(
   canvas: HTMLCanvasElement,
   compile: Compile,
-  say: (text: string) => void = console.warn,
+  { say = console.warn, show = true }: { say?: (text: string) => void; show?: boolean } = {},
 ) {
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
   if (!adapter) throw Error('This browser has no WebGPU')
@@ -167,9 +167,10 @@ export async function glOver(
   void device.lost.then((e) => say('The card was lost: ' + e.message))
   device.addEventListener('uncapturederror', (e) => once((e as GPUUncapturedErrorEvent).error.message))
   const has = (f: string) => device.features.has(f as GPUFeatureName)
-  const shows = canvas.getContext('webgpu')!
+  // Software cannot always put its picture on the page. `read` works without.
+  const shows = show ? canvas.getContext('webgpu')! : undefined
   const shown = navigator.gpu.getPreferredCanvasFormat()
-  shows.configure({ device, format: shown, alphaMode: 'opaque' })
+  shows?.configure({ device, format: shown, alphaMode: 'opaque' })
 
   let ids = 0,
     epoch = 1,
@@ -285,6 +286,8 @@ export async function glOver(
     levels: number,
     samples = 1,
   ) {
+    // WebGL lets a count be a fraction.
+    levels = Math.floor(levels)
     drop(p.gpu)
     Object.assign(p, { format, w, h, d, levels, samples })
     p.views.clear()
@@ -808,8 +811,10 @@ export async function glOver(
       }
     })
     for (const x of reflection.pictures) {
-      p.active.push({ name: x.name, size: 1, type: typeNames[x.type] })
-      p.locations.set(x.name, { program: p, places: [], picture: x.name, whole: true })
+      const called = x.name + (x.list ? '[0]' : '')
+      p.active.push({ name: called, size: 1, type: typeNames[x.type] })
+      const at = { program: p, places: [], picture: x.name, whole: true }
+      p.locations.set(x.name, at).set(called, at)
       p.units.set(x.name, 0)
     }
     p.numbers = device.createBindGroupLayout({
@@ -1432,7 +1437,7 @@ export async function glOver(
   function present() {
     if (!encoder) return
     rest()
-    if (ground.color[0]?.picture.used === epoch) {
+    if (shows && ground.color[0]?.picture.used === epoch) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
         vertex: { module: back },
