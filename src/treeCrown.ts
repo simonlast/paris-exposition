@@ -530,7 +530,9 @@ const light = `
     // the few that are drawn stand for many.
     float chance=.04+.46*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
     float beamed=mix(.03,1.,mix(smoothstep(chance-.06,chance+.06,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
-    beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam),near*step(vLeaf.y,1.5));
+    float pixel=length(fwidth(vViewPosition));
+    // Not worth working out in the shade or far off.
+    if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
