@@ -37,13 +37,25 @@ const strokes: Record<string, string> = {
   U: '060110304146',
   V: '062046',
   Ç: '45361605010030 3041 2021',
+  X: '0046 0640',
+  Y: '0623 4623 2320',
+  '-': '0343',
+  ',': '1101',
   É: '46060040 0333 2738',
   '"': '1614 3634',
   "'": '2624',
   È: '46060040 0333 2718',
 }
 const wide = (c: string) =>
-  c === ' ' ? 0.55 : c === 'I' || c === "'" ? 0.3 : c === 'M' ? 1.1 : 'EFLS'.includes(c) ? 0.72 : 0.92
+  c === ' '
+    ? 0.55
+    : c === 'I' || c === "'" || c === ','
+      ? 0.3
+      : c === 'M'
+        ? 1.1
+        : 'EFLS'.includes(c)
+          ? 0.72
+          : 0.92
 // Flat painted strokes in one line of the given length, foot at y.
 export function words(
   text: string,

@@ -34,6 +34,7 @@ import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
+import { cathedralGlass } from './south/cathedralGlass.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
@@ -138,6 +139,7 @@ export async function streetMaterials(
     facade,
     galleryStone,
     brickwork,
+    liftwork,
     simultane,
     castNormals,
     castTone,
@@ -169,6 +171,7 @@ export async function streetMaterials(
     coats,
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
+    loader.loadAsync('./south/lifts.webp'),
     display ?? loadStock(loader, stockURL, printsURL),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -385,6 +388,14 @@ export async function streetMaterials(
     bumpMap: brickwork,
     bumpScale: 0.6,
   })
+  liftwork.colorSpace = T.SRGBColorSpace
+  liftwork.anisotropy = 8
+  const lifts = new T.MeshStandardMaterial({
+    map: liftwork,
+    roughness: 0.84,
+    bumpMap: liftwork,
+    bumpScale: 0.6,
+  })
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,
@@ -550,6 +561,8 @@ export async function streetMaterials(
     marble,
     gallery,
     brick,
+    lifts,
+    amber: cathedralGlass(),
     valance,
     enamel,
     inlay,
