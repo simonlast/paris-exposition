@@ -575,13 +575,14 @@ function front(f: Form) {
   // Both cross walls open onto the hall, on the axis of the two doors.
   const pierced = (z: number, gap: number, height: number) => {
     for (const s of [-1, 1]) f.box((s * (half + gap)) / 2, 0, z, half - gap, 5.12, 0.3)
-    f.box(0, height, z, 2 * gap, 5.12 - height, 0.3)
+    f.box(0, height + 0.05, z, 2 * gap, 5.07 - height, 0.3)
   }
   pierced(-0.84 - deep - 0.15, 1.7, head)
   pierced(poland.court + 0.15, 0.87, 3.19)
   for (const s of [-1, 1])
     f.box((s * (half + 1.7)) / 2, 0, -0.84 - deep / 2, half - 1.7, 5.12, deep, 0.02)
-  f.box(0, head, -0.84 - deep / 2, 3.42, 5.12 - head, deep)
+  // Above the hallway ceiling, whose underside would share its plane.
+  f.box(0, head + 0.05, -0.84 - deep / 2, 3.42, 5.07 - head, deep)
   f.use('plaster', bright)
   const rim = 0.42
   for (const s of [-1, 1])
