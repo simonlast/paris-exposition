@@ -152,6 +152,21 @@ export const heart = (k: FenceRun): Point => {
   return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...z) + Math.max(...z)) / 2]
 }
 
+// The nails are drawn in pieces of this many metres, each only from close by.
+export const nailPiece = 16,
+  nailReach = 18
+export const nailForms = fenceRuns.flatMap((run) => {
+  const line: readonly Point[] = runs[run]
+  const length = line
+    .slice(1)
+    .reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0)
+  return Array.from({ length: Math.ceil(length / nailPiece) }, (_, piece) => ({
+    name: `Nails ${run} ${piece}`,
+    run,
+    piece,
+  }))
+})
+
 // Gas lamps placed by the solved cameras of A47114 and A48046S.
 export const lamps: readonly Point[] = [
   [138.79, 300.66],

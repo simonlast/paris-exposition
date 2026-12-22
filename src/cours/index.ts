@@ -22,8 +22,8 @@ import { britishBody, britishLawn } from '../britishBody.ts'
 import { britishRooms, britishTent } from '../britishRooms.ts'
 import { britishFrame } from '../britishMetal.ts'
 import { outerFrames } from '../outer/frames.ts'
-import { bills, fabertLamps, fence, metroEntrance } from '../gates/fence.ts'
-import { fenceRuns, type FenceRun } from '../gates/fencePlan.ts'
+import { bills, fabertLamps, fence, fenceNails, metroEntrance } from '../gates/fence.ts'
+import { fenceRuns, nailForms, nailReach, type FenceRun } from '../gates/fencePlan.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
@@ -119,6 +119,9 @@ export const coursForms = {
   // The Village du jouet, see src/jouet.
   ...jouetForms,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
+  ...(Object.fromEntries(
+    nailForms.map(({ name, run, piece }) => [name, () => fenceNails(run, piece)]),
+  ) as Record<`Nails ${string}`, () => Form>),
   Tourisme: () => tourism(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
@@ -133,6 +136,7 @@ export function castForm(name: CoursForm): Casting[] {
     return { finish, geometry, matrix }
   })
 }
+const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
@@ -155,7 +159,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       }
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
-      const reach = goodsReach[name]
+      const reach = goodsReach[name] ?? (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
         scene.add(mesh)
         continue
@@ -191,6 +195,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  for (const { name, run } of nailForms) add(name as CoursForm, streetFrames[run]())
   for (const [name, frame] of Object.entries(jouetFrames)) add(name as CoursForm, frame())
   const { x, z, hang } = bills()
   within(

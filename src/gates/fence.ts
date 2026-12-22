@@ -1,7 +1,7 @@
 import { Form, letters } from '../cours/form.ts'
 import { painting } from '../paintings.ts'
 import { both } from './parts.ts'
-import { heart, lamps, metro, runs, type FenceRun, type Point } from './fencePlan.ts'
+import { heart, lamps, metro, nailPiece, runs, type FenceRun, type Point } from './fencePlan.ts'
 
 // The board fence that closed the esplanade along its three streets. Its line
 // comes from the official plans. The boards, frames, door bays and posters by
@@ -14,7 +14,7 @@ const top = 2.36,
 
 // One board every 17 cm. The head is cut back for a hand's breadth between
 // boards, which leaves the comb seen against the light.
-function boards(f: Form, l: number, r: number) {
+function boards(f: Form, l: number, r: number, nail: (x: number, y: number, z: number) => void) {
   const n = Math.max(1, Math.round((r - l) / 0.17)),
     w = (r - l) / n
   // Sawn boards differ in width by a finger or so, and hang a little out of true.
@@ -57,18 +57,9 @@ function boards(f: Form, l: number, r: number) {
     f.quad([p, notch, -0.012], [p, notch, z], [p, up, z], [p, up, -0.012])
     f.quad([q, notch, z], [q, notch, -0.012], [q, up, -0.012], [q, up, z])
     // Two rusty nails at each rail.
-    f.use('metal', 0x3a2d25)
     for (const y of [0.5, 1.9])
-      for (const t of [0.24, 0.76]) {
-        const x = a + (b - a) * (t + 0.1 * (f.random() - 0.5)),
-          v = y + 0.03 * (f.random() - 0.5)
-        f.quad(
-          [x - 0.005, v - 0.005, z + 0.002],
-          [x + 0.005, v - 0.005, z + 0.002],
-          [x + 0.005, v + 0.005, z + 0.002],
-          [x - 0.005, v + 0.005, z + 0.002],
-        )
-      }
+      for (const t of [0.24, 0.76])
+        nail(a + (b - a) * (t + 0.1 * (f.random() - 0.5)), y + 0.03 * (f.random() - 0.5), z + 0.002)
     // Dark joint between boards.
     f.use('wood', shade, 0.8)
     f.quad(
@@ -207,7 +198,11 @@ const along = (k: FenceRun) => {
   })
 }
 
+type Nail = { p: Point; bearing: number; at: number; x: number; y: number; z: number }
+const nailed = new Map<FenceRun, Nail[]>()
 export function fence(k: FenceRun) {
+  const nails: Nail[] = []
+  nailed.set(k, nails)
   const f = new Form(k.length * 31 + 7),
     [ox, oz] = heart(k),
     legs = along(k),
@@ -222,7 +217,7 @@ export function fence(k: FenceRun) {
       let x = 0
       const close = (r: number) => {
         if (r - x < 0.05) return
-        boards(f, x, r)
+        boards(f, x, r, (x, y, z) => nails.push({ p, bearing, at: from + x, x, y, z }))
         braces(f, x, r)
       }
       for (const q of here) {
@@ -250,6 +245,21 @@ export function fence(k: FenceRun) {
       f.use('wood', board, 0.95)
       f.box(0, 0, 0, 0.12, 2.3, 0.12, 0.01)
     })
+  return f
+}
+// The nails of one length of a run, in the frame of the run. They are apart from
+// the boards because nobody can see them from more than a few metres away.
+export function fenceNails(k: FenceRun, piece: number) {
+  if (!nailed.has(k)) fence(k)
+  const f = new Form(5),
+    [ox, oz] = heart(k),
+    d = 0.005
+  f.use('metal', 0x3a2d25)
+  for (const { p, bearing, at, x, y, z } of nailed.get(k)!)
+    if (Math.floor(at / nailPiece) === piece)
+      f.at(p[0] - ox, 0, p[1] - oz, bearing, () =>
+        f.quad([x - d, y - d, z], [x + d, y - d, z], [x + d, y + d, z], [x - d, y + d, z]),
+      )
   return f
 }
 // Bills pasted in the frames, copied from A48046S. Run in the frame of the run.
