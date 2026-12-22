@@ -6203,10 +6203,46 @@
   "author": "Agence Rol"
  },
  {
+  "id": "pc-fountain-avenue",
+  "title": "The Lalique fountain and the avenue",
+  "collection": "LIP · Paris et ses merveilles",
+  "url": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-vue_g%C3%A9n%C3%A9rale.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "LIP"
+ },
+ {
   "id": "pc-gate-above",
   "title": "The Porte d’honneur and the esplanade from above",
   "collection": "Agence Rol",
   "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b531478793.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-bridge-end-night",
+  "title": "The esplanade at night, by the bridge",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149110m.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-night-2",
+  "title": "The esplanade at night, towards the river",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149101n.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-night",
+  "title": "The esplanade des Invalides at night",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides_-_btv1b53149112h.jpg",
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"

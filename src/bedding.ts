@@ -744,8 +744,8 @@ const broad = {
   leaves: 20,
   leaf: 0.04,
   height: 0.21,
-  dark: [0.07, 0.088, 0.046],
-  fresh: [0.265, 0.28, 0.17],
+  dark: [0.08, 0.098, 0.064],
+  fresh: [0.31, 0.33, 0.235],
 } as const
 const silver = {
   shoots: 7,
