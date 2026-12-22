@@ -560,3 +560,12 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A45499S.webp" width="300" alt="Photograph A45499S"> | <img src="../../critique/pictures/A45499S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45499S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45499S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45499S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45499S/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 50 | 43 | 43 | 44 | 45 |
+
+## A45571X
+
+**Place Clichy · Through the gallery** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45571X.webp" width="300" alt="Photograph A45571X"> | <img src="../../critique/pictures/A45571X/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |

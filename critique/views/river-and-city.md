@@ -269,3 +269,39 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 |---|---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0025/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0025/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0025/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A-144_0025/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 64 | 69 | 70 | 70 | 72 | 71 |
+
+## A47239S
+
+**Pavillon du Vitrail · L'Assomption** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47239S.webp" width="300" alt="Photograph A47239S"> | <img src="../../critique/pictures/A47239S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 78 |
+
+## A47229S
+
+**Pavillon du Vitrail · La Mer** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47229S.webp" width="300" alt="Photograph A47229S"> | <img src="../../critique/pictures/A47229S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 82 |
+
+## A47232S
+
+**Pavillon du Vitrail · Titania** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47232S.webp" width="300" alt="Photograph A47232S"> | <img src="../../critique/pictures/A47232S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 83 |
+
+## A47240S
+
+**Pavillon du Vitrail · La Pêche** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47240S.webp" width="300" alt="Photograph A47240S"> | <img src="../../critique/pictures/A47240S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 84 |

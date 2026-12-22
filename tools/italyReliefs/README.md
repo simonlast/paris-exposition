@@ -10,5 +10,6 @@ folder with the Python described in `tools/sculpture/README.md`:
     python -P pack.py        # reduces all five panels and writes the file
 
 `ortho.py` straightens any box of the front from the solved cameras. `solve.py`
-needs `relief.py` from `tools/sculpture`. What is documented and what is
+needs `relief.py` from `tools/sculpture`. The Victories in the scene are
+newer, see `victories/README.md`. What is documented and what is
 inferred: `research/atlas/italy.md`.

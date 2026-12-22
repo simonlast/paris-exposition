@@ -43,7 +43,7 @@ function within(p: Flat, x: number, y: number) {
 // eave and v is the horizontal run up the slope. Each tile rolls from a
 // hollow to a crest and steps down over the course below.
 const profile = [0.004, -0.02, -0.01, 0.03, 0.02]
-function tiles(f: Form, outline: Flat, slope: number, tw = 0.265, course = 0.232) {
+export function tiles(f: Form, outline: Flat, slope: number, tw = 0.265, course = 0.232) {
   const xs = outline.map((p) => p[0]),
     vs = outline.map((p) => p[1])
   const [x0, x1, v0, v1] = [Math.min(...xs), Math.max(...xs), Math.min(...vs), Math.max(...vs)]
@@ -87,7 +87,7 @@ function tiles(f: Form, outline: Flat, slope: number, tw = 0.265, course = 0.232
     }
 }
 // Stacked ridge courses with a rolled crown.
-function ridge(f: Form, a: XYZ, b: XYZ, size = 1) {
+export function ridge(f: Form, a: XYZ, b: XYZ, size = 1) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
   const u: XYZ = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l]
   const lift = (p: XYZ, h: number): XYZ => [p[0], p[1] + h, p[2]]
@@ -108,7 +108,7 @@ function ridge(f: Form, a: XYZ, b: XYZ, size = 1) {
   }
 }
 // Moulded end tile, a cloud-scrolled face under a horned crest.
-function crest(f: Form, p: XYZ, bearing: number, size = 1) {
+export function crest(f: Form, p: XYZ, bearing: number, size = 1) {
   f.at(p[0], p[1], p[2], bearing, () => {
     f.use('tile', slate, 0.92)
     f.slab(
@@ -502,11 +502,11 @@ function screen(
   else f.use('glass', 0x3a3f3c)
   f.quad([l, b, z - 0.002], [r, b, z - 0.002], [r, t, z - 0.002], [l, t, z - 0.002])
 }
-function post(f: Form, x: number, y0: number, y1: number, z: number, w = 0.12) {
+export function post(f: Form, x: number, y0: number, y1: number, z: number, w = 0.12) {
   f.use('wood', beam, f.vary(0.06))
   f.box(x, y0, z, w, y1 - y0, w, 0.008)
 }
-function rail(f: Form, x0: number, x1: number, y: number, z: number, h = 0.13, d = 0.14) {
+export function rail(f: Form, x0: number, x1: number, y: number, z: number, h = 0.13, d = 0.14) {
   f.use('wood', beam, f.vary(0.06))
   f.box((x0 + x1) / 2, y, z, x1 - x0, h, d, 0.008)
 }

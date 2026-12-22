@@ -72,7 +72,7 @@ export function pairedShop(
     put(plane, m.secondaryGlass, 0xffffff, offset - 0.031, 2.08, -1.45, 2.089, 3.108, 1)
     metal(-0.031, 0.52, -1.451, 2.095, 0.019, 0.034)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
-    put(siegel, m.ceramic, 0xdcc3ab, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
+    put(siegel, m.ceramic, 0xe9e3d5, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
     // Cheeks, wall cases and the figure on her couch, tools/storefront/siegel.mjs
     for (const { geometry, material } of m.siegel)
       put(geometry, material, 0xffffff, 0, 0, 0, stockScale, stockScale, stockScale)
