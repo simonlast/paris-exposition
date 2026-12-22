@@ -7,15 +7,17 @@ import {
   places,
   pylons,
   rad,
-  inStride,
+  foothold,
   slide,
   walkable,
   walkingEye,
   walkStep,
   type Place,
+  type Spot,
   type View,
 } from './model.ts'
-import { quayHeight } from './quayFloor.ts'
+import { lowerWay, onQuay, wayOut } from './passage.ts'
+import { quayHeight, underHeight, underRoom } from './quayFloor.ts'
 import { beyond, edge, inFair } from './fair.ts'
 import { route } from './route.ts'
 
@@ -99,12 +101,43 @@ export function clearance(x: number, z: number, margin = 2) {
   return y
 }
 
+// Coming straight down asks about the same spot in every frame.
+let asked = { x: NaN, z: NaN, leads: false }
+function leadsHere({ x, z }: Ground) {
+  if (asked.x !== x || asked.z !== z) asked = { x, z, leads: leads(x, z) }
+  return asked.leads
+}
+// Rising under the bridge leads out from under it first.
+export function ascend(v: View, y: number) {
+  if (!v.low) return climb(v, y)
+  const way = wayOut(v) ?? []
+  let left = Math.min(0.35, (y - v.y) * 2)
+  for (const p of way.slice(1)) {
+    const d = Math.hypot(p.x - v.x, p.z - v.z)
+    if (d > left) {
+      v.x += ((p.x - v.x) * left) / d
+      v.z += ((p.z - v.z) * left) / d
+      return
+    }
+    v.x = p.x
+    v.z = p.z
+    left -= d
+  }
+  delete v.low
+}
+
 // Sink towards the nearest open ground. Above a roof the way down slides aside,
 // a little with every metre, and is over open ground before it reaches the roof.
 export function sink(v: View, y: number) {
-  if (y >= v.y || walkable(v.x, v.z) || overWater(v.x, v.z)) return climb(v, y)
-  const to = openGround(v.x, v.z)
+  if (y >= v.y || overWater(v.x, v.z) || (walkable(v.x, v.z) && leadsHere(v))) return climb(v, y)
+  // One descent keeps its goal, or two spots equally near could take turns.
+  const to = goal.x === v.x && goal.z === v.z ? goal.to : openGround(v.x, v.z)
   if (!to) return
+  settleOver(v, y, to)
+  goal = { x: v.x, z: v.z, to }
+}
+let goal: Ground & { to?: Ground } = { x: NaN, z: NaN }
+function settleOver(v: View, y: number, to: Ground) {
   const dx = to.x - v.x,
     dz = to.z - v.z,
     distance = Math.hypot(dx, dz)
@@ -113,7 +146,9 @@ export function sink(v: View, y: number) {
   if (v.y > free) {
     y = Math.max(y, free)
     if (y >= start) return climb(v, y)
-    const t = (start - y) / (start - free)
+    // Just above a cornice there is little left to sink. Move aside first.
+    const t = Math.min((start - y) / (start - free), Math.max(0.3, (v.y - y) * 0.5) / distance)
+    if (t < (start - y) / (start - free)) y = v.y
     v.x += dx * t
     v.z += dz * t
     climb(v, y)
@@ -174,7 +209,10 @@ export function look(v: View, sx: number, sy: number, fov: number, aspect: numbe
   for (let at = ground; at < ground + 7 / -d.y; at += 0.25) {
     const x = v.x + d.x * at,
       z = v.z + d.z * at
-    if (clearGround(x, z)) break
+    // Seen from the quay, the floor goes on under the bridge.
+    if (eye < -1 && underRoom(x, z) && eye + d.y * at <= underHeight(x, z)!)
+      return { x, z, away: at * flat, place: undefined, low: !onQuay(x, z) }
+    if (eye >= -1 && clearGround(x, z)) break
     const floor = quayHeight(x, z)
     if (floor !== undefined && eye + d.y * at <= floor)
       return { x, z, away: at * flat, place: undefined }
@@ -196,12 +234,12 @@ function within(x: number, z: number, y: number) {
 // the open this takes a few dozen looks.
 export function leads(x: number, z: number, far = 25) {
   const cell = 0.25
+  const start: Spot = { x, z }
   const seen = new Set([0])
-  const next = [{ i: 0, j: 0 }]
+  const next = [{ i: 0, j: 0, at: start }]
   for (let spot = next.pop(); spot; spot = next.pop()) {
-    const { i, j } = spot
+    const { i, j, at } = spot
     if (Math.hypot(i, j) * cell > far) return true
-    const at = { x: x + i * cell, z: z + j * cell }
     const ways = [
       { i: i + 1, j },
       { i: i - 1, j },
@@ -212,9 +250,8 @@ export function leads(x: number, z: number, far = 25) {
       const key = way.i * 1024 + way.j
       if (seen.has(key)) continue
       seen.add(key)
-      const px = x + way.i * cell,
-        pz = z + way.j * cell
-      if (walkable(px, pz) && inStride(at, px, pz)) next.push(way)
+      const step = foothold(at, x + way.i * cell, z + way.j * cell)
+      if (step) next.push({ ...way, at: step })
     }
   }
   return false
@@ -241,9 +278,10 @@ export function openGround(x: number, z: number): Ground | undefined {
 
 // Where a click leads: the spot itself, at eye level and facing as before. In
 // front of something nobody can stand on, a few steps back and facing it.
-export function landing(v: View, hit: { x: number; z: number; away: number }): View | undefined {
+export function landing(v: View, hit: Spot & { away: number }): View | undefined {
   const { x, z, away } = hit
   const pitch = clamp(v.y > 4 ? 0 : v.pitch, -8, 14)
+  if (hit.low) return { x, z, y: walkingEye, yaw: v.yaw, pitch, low: true }
   if (walkable(x, z) && leads(x, z)) return { x, z, y: walkingEye, yaw: v.yaw, pitch }
   const back = Math.min(5, away * 0.5) / Math.max(1e-6, away)
   const spot = openGround(mix(x, v.x, back), mix(z, v.z, back))
@@ -254,6 +292,8 @@ export function landing(v: View, hit: { x: number; z: number; away: number }): V
   const yaw = aside > 0.5 ? v.yaw + turn(v.yaw, Math.atan2(x - spot.x, spot.z - z) / rad) : v.yaw
   return { ...spot, y: walkingEye, yaw, pitch }
 }
+
+const below = (v: View) => v.low === true || onQuay(v.x, v.z)
 
 export type Flight = { duration: number; at: (seconds: number) => View; to: View }
 // Close on the target sideways only while above every roof on the way. The
@@ -276,13 +316,31 @@ function descend(from: View, to: View, roof: number) {
   }
 }
 export function flight(from: View, to: View): Flight {
+  const lower = from.y < 4 && below(from) && below(to) && lowerWay(from, to)
+  if (lower) return walk(from, to, lower)
+  if (from.low) {
+    // Out from under the bridge first, then as from anywhere else.
+    const way = wayOut(from)
+    const mouth = way?.at(-1) ?? from
+    const gate = { x: mouth.x, z: mouth.z, y: walkingEye, yaw: from.yaw, pitch: from.pitch }
+    const first = walk(from, gate, way ?? [from, gate]),
+      then = flight(gate, to)
+    return {
+      duration: first.duration + then.duration,
+      to,
+      at: (s) => (s < first.duration ? first.at(s) : then.at(s - first.duration)),
+    }
+  }
   const low = from.y < 4 && walkable(from.x, from.z)
   return (low && standing(to) && stroll(from, to)) || soar(from, to)
 }
 // Between two spots on the ground, a fast walk around whatever is in the way.
 function stroll(from: View, to: View): Flight | undefined {
   const way = route(from, to)
-  if (!way) return
+  return way && walk(from, to, way)
+}
+function walk(from: View, to: View, way: Ground[]): Flight {
+  const lower = below(from) && below(to)
   const lengths = [0]
   for (let i = 1; i < way.length; i++)
     lengths.push(lengths[i - 1] + Math.hypot(way[i].x - way[i - 1].x, way[i].z - way[i - 1].z))
@@ -299,9 +357,12 @@ function stroll(from: View, to: View): Flight | undefined {
       let i = 1
       while (i < way.length - 1 && lengths[i] < gone) i++
       const u = (gone - lengths[i - 1]) / Math.max(1e-6, lengths[i] - lengths[i - 1])
+      const x = mix(way[i - 1].x, way[i].x, u),
+        z = mix(way[i - 1].z, way[i].z, u)
       return {
-        x: mix(way[i - 1].x, way[i].x, u),
-        z: mix(way[i - 1].z, way[i].z, u),
+        x,
+        z,
+        ...((from.low || to.low || lower) && !onQuay(x, z) && { low: true }),
         y: mix(from.y, to.y, e),
         yaw: from.yaw + turn(from.yaw, to.yaw) * e,
         pitch: mix(from.pitch, to.pitch, e),
@@ -362,7 +423,7 @@ export function lowest(x: number, z: number) {
   const low = flightFloor(x, z)
   return low < walkingEye ? low : Math.max(4, clearance(x, z, 0.5))
 }
-export const standing = (v: View) => v.y < walkingEye + 0.05 && walkable(v.x, v.z)
+export const standing = (v: View) => v.y < walkingEye + 0.05 && (v.low === true || walkable(v.x, v.z))
 // Move across. Near the ground walls and edges stop the way, higher up they pass
 // below. Speed grows with height, from a brisk walk to the whole site, and picks
 // up quickly on leaving the ground. `held` is how long the key has been down, in
@@ -386,8 +447,16 @@ export function move(v: View, dx: number, dz: number) {
 function glide(v: View, dx: number, dz: number) {
   // Whoever is already below a roof line may always leave.
   const from = { x: v.x, z: v.z }
+  const was = { ...v }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
+  const eye = v.y < walkingEye + 3.1 && v.y > 1 && !overWater(v.x, v.z) ? eyeLevel(v) : undefined
   slide(v, dx, dz, (x, z) => lowest(x, z) <= floor)
+  // Low over the edge of a quay the ground drops away or rises like a wall. The
+  // eye keeps its level over the drop, and stops at the wall.
+  if (eye !== undefined && v.y > 1 && Math.abs(eyeLevel(v) - eye) > 0.5) {
+    for (let i = 0; i < 8; i++) v.y -= eyeLevel(v) - eye
+    if (v.y < walkingEye) Object.assign(v, was)
+  }
   confine(v, from)
 }
 // Over the river there is no ground to reach.

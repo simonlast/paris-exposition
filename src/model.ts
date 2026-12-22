@@ -42,7 +42,7 @@ import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
-import { quayDepth, quayHeight, quayRoom } from './quayFloor.ts'
+import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
 // Eye above the local walking surface. Bookmarks and photographic lenses own their heights.
@@ -642,6 +642,8 @@ export function clearGround(x: number, z: number) {
   for (const h of galleryHedges)
     if (Math.abs(x - h.x) < h.w / 2 + 0.3 && z > h.from - 0.3 && z < h.to + 0.3) return false
   if (inStation(x, z, 0.3)) return false
+  // The court behind the Grand Palais was reached through the palace, which is closed.
+  if ((z < -250 && x < -44) || (z < -196 && x < -243)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
   if (z < -105 && x > -26 && x < 44)
@@ -796,12 +798,20 @@ export function standHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
 }
-// A stride never leads up or down a wall.
-export const inStride = (a: { x: number; z: number }, x: number, z: number) =>
-  Math.abs(standHeight(x, z) - standHeight(a.x, a.z)) < 1
+// Under both ends of the bridge a passage joins the quays, so one place has two
+// floors there. `low` is on a visitor who is on the lower one.
+export type Spot = { x: number; z: number; low?: boolean }
+export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
+// The floor that a stride leads to. It never leads up or down a wall.
+export function foothold(from: Spot, x: number, z: number): Spot | undefined {
+  if (!inFair(x, z)) return
+  const here = floorAt(from)
+  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 1) return { x, z }
+  if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 1) return { x, z, low: true }
+}
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
 // stuck in a narrowing lane even when there is no obstruction ahead.
-export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
+export function walkStep(v: Spot, dx: number, dz: number) {
   const along = transverse(v.x, v.z)
   if (Math.abs(station(v.x, v.z)) < 55 && Math.abs(along) > 18 && Math.abs(along) < railOffset) {
     const limit = railOffset - 0.665 - 0.0002
@@ -809,7 +819,13 @@ export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
     const correction = Math.max(-limit, Math.min(limit, target)) - target
     dx += correction * (1 + drift * skew)
   }
-  slide(v, dx, dz, (x, z) => walkable(x, z) && inStride(v, x, z))
+  const from = { ...v }
+  slide(v, dx, dz, (x, z) => foothold(from, x, z) !== undefined)
+  if (v.x !== from.x || v.z !== from.z) stand(v, foothold(from, v.x, v.z))
+}
+export function stand(v: Spot, floor?: Spot) {
+  if (floor?.low) v.low = true
+  else delete v.low
 }
 // Move as far as the ground is open. Against an obstacle, turn aside by the
 // smallest angle that is free, at the speed left along it. That follows a wall in
@@ -888,18 +904,18 @@ const bowCos = Math.cos(bow.local.angle * rad),
 // fixed lattice and fade to nothing at the rim, so none of them comes in with a jolt.
 const stride = 0.6,
   lattice = 0.12
-export function footing(x: number, z: number) {
+export function footing(x: number, z: number, low = false) {
   let sum = 0,
     total = 0
   // A wall within reach is another level, not a step.
-  const here = standHeight(x, z)
+  const here = floorAt({ x, z, low })
   for (let i = Math.ceil((x - stride) / lattice); i * lattice < x + stride; i++)
     for (let k = Math.ceil((z - stride) / lattice); k * lattice < z + stride; k++) {
       const px = i * lattice,
         pz = k * lattice
       const near = 1 - ((px - x) ** 2 + (pz - z) ** 2) / stride ** 2
       if (near <= 0) continue
-      const height = standHeight(px, pz)
+      const height = floorAt({ x: px, z: pz, low })
       if (Math.abs(height - here) > 1) continue
       sum += near * near * height
       total += near * near
@@ -908,7 +924,27 @@ export function footing(x: number, z: number) {
 }
 // Height of the eye above the datum. Steps and terraces lift a visitor on foot.
 // From the air they no longer do, or the view would jolt while passing over.
-export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
+// The ground as it matters to low flight. Terraces and platforms round off with
+// height, or every edge would jolt the eye while passing over.
+function rolling(x: number, z: number, reach: number) {
+  let sum = groundHeight(x, z) * 2,
+    total = 2
+  for (const [r, n] of [
+    [0.25, 6],
+    [0.5, 10],
+    [0.75, 14],
+    [1, 18],
+  ])
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n + r
+      const weight = 1.15 - r
+      sum += weight * groundHeight(x + r * reach * Math.sin(a), z + r * reach * Math.cos(a))
+      total += weight
+    }
+  return sum / total
+}
+export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
+  if (low) return y + footing(x, z, true)
   const u = Math.max(0, Math.min(1, (y - 12) / 48))
   if (u === 1) return y
   // Below eye level a height is a flight over the river, counted from the street.
@@ -918,11 +954,14 @@ export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
     soar = t * t * (3 - 2 * t)
   const ground =
     (soar < 1 ? footing(x, z) * (1 - soar) : 0) +
-    (soar > 0 ? (groundHeight(x, z) + quayDepth(x, z)) * soar : 0)
+    (soar > 0 ? (rolling(x, z, Math.min(8, y - walkingEye)) + quayDepth(x, z)) * soar : 0)
   return y + ground * (1 - u * u * (3 - 2 * u))
 }
 export function flightFloor(x: number, z: number) {
-  if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
+  // Open water, from the foot of the bridge to both ends of the drawn river.
+  const off = Math.abs(z - banks(x))
+  if (off < 42 && ((x < -21 && x > -212) || (x > 34 && x < 400) || (x < -285 && x > -840))) return -6.1
+  if (off < 35 && x > 24 && x <= 34) return -6.1
   // Clear flight across the blue landing. Approach from open water
   // between the striped standards and stop short of the planted stair.
   if (x < -33 && x > -40 && z > 45 && z < 56) {
@@ -961,7 +1000,7 @@ export function flightFloor(x: number, z: number) {
   if (x < -25 && x > -50 && z > 0 && z < 64 && (x > -30 || z - banks(x) > 53)) return -3.74
   return 1.7
 }
-export type View = { x: number; z: number; y: number; yaw: number; pitch: number }
+export type View = Spot & { y: number; yaw: number; pitch: number }
 export type Stop = View & { name: string; zone: string; ref: string; photo: string; note: string }
 function stop(
   name: string,

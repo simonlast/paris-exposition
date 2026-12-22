@@ -25,13 +25,10 @@ export const outline: readonly Point[] = [
   [-244, -88],
   // Around the Grand Palais
   [-242, -192],
-  // Close behind the palace, where no way led in from the fair
-  [-244.4, -196],
-  [-244.4, -342],
-  [-186.2, -342],
-  [-186.2, -321.8],
-  [-135.4, -321.8],
-  [-135.4, -391],
+  [-256, -196],
+  [-256, -342],
+  [-215, -353],
+  [-135, -393],
   [-47, -380],
   [-45, -292],
   // Arrival between the two palaces
