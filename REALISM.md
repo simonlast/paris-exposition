@@ -27,15 +27,15 @@ Stay on WebGL 2. Most custom shading hooks into Three's GLSL, and a WebGPU port 
 
 Each stream works on its own branch. Shared files have one owner; others ask that owner for a hook.
 
-| Stream | Work | Owns |
-| --- | --- | --- |
-| A. Light, sky and camera | Coloured spherical-harmonic probe volume baked by path tracing, replacing the grayscale volume. Near and far shadow cascades with contact hardening. Half-resolution horizon-based occlusion. Trial temporal antialiasing against 4x MSAA. Sharper sky, photographic tone curve, light glare. | `world.ts`, `parisLight.ts`, `renderer/{contact,sky,shadow,air,shelter,sunlight}.ts` |
-| B. Ground | Scanned gravel, sand, setts and asphalt with hex tiling and height blending, close-range parallax, curbs and gutters, cart tracks, damp patches, leaf litter. | `ground.ts`, `renderer/mineral.ts`, new `ground/` |
-| C. Trees and planting | Mature trees from scanned leaves and bark, light through leaves, crown self-shadowing, baked octahedral impostors at distance. Real flower beds, hedges, lawns, climbers. | `foliage.ts`, `tree*.ts`, `landscape.ts`, `quayTrees.ts`, `quayBeds.ts` |
-| D. Building surfaces | Scanned plaster, stone, timber and metal; bevels, joints, variation between panels, restrained runoff; depth behind windows. Buildings stay newly built. | `streetMaterials.ts`, the finish code in `district.ts`, `kit.ts`, `renderer/surfaces.ts` |
-| E. South esplanade | Replace boxes: Collectionneur, Studium Louvre, Lalique fountain, Cour des Metiers, the four wine towers, Sevres urns, Mulhouse, galleries. | One new file per building; its call site in `architecture.ts` |
-| F. Cours-la-Reine | Poland, Japan, Sweden, Monaco and the Concorde gate. | One new file per building; its call site in `architecture.ts` |
-| G. River and backdrop | Seine colour and ripples, quay stone, Grand Palais, skyline, Dome. | `renderer/river*.ts`, `quay*.ts`, city backdrop |
+| Stream                   | Work                                                                                                                                                                                                                                                                                          | Owns                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| A. Light, sky and camera | Coloured spherical-harmonic probe volume baked by path tracing, replacing the grayscale volume. Near and far shadow cascades with contact hardening. Half-resolution horizon-based occlusion. Trial temporal antialiasing against 4x MSAA. Sharper sky, photographic tone curve, light glare. | `world.ts`, `parisLight.ts`, `renderer/{contact,sky,shadow,air,shelter,sunlight}.ts`     |
+| B. Ground                | Scanned gravel, sand, setts and asphalt with hex tiling and height blending, close-range parallax, curbs and gutters, cart tracks, damp patches, leaf litter.                                                                                                                                 | `ground.ts`, `renderer/mineral.ts`, new `ground/`                                        |
+| C. Trees and planting    | Mature trees from scanned leaves and bark, light through leaves, crown self-shadowing, baked octahedral impostors at distance. Real flower beds, hedges, lawns, climbers.                                                                                                                     | `foliage.ts`, `tree*.ts`, `landscape.ts`, `quayTrees.ts`, `quayBeds.ts`                  |
+| D. Building surfaces     | Scanned plaster, stone, timber and metal; bevels, joints, variation between panels, restrained runoff; depth behind windows. Buildings stay newly built.                                                                                                                                      | `streetMaterials.ts`, the finish code in `district.ts`, `kit.ts`, `renderer/surfaces.ts` |
+| E. South esplanade       | Replace boxes: Collectionneur, Studium Louvre, Lalique fountain, Cour des Metiers, the four wine towers, Sevres urns, Mulhouse, galleries.                                                                                                                                                    | One new file per building; its call site in `architecture.ts`                            |
+| F. Cours-la-Reine        | Poland, Japan, Sweden, Monaco and the Concorde gate.                                                                                                                                                                                                                                          | One new file per building; its call site in `architecture.ts`                            |
+| G. River and backdrop    | Seine colour and ripples, quay stone, Grand Palais, skyline, Dome.                                                                                                                                                                                                                            | `renderer/river*.ts`, `quay*.ts`, city backdrop                                          |
 
 A lands its lighting interface first, because every other stream is judged under it. B to G can begin on geometry and assets meanwhile.
 
@@ -55,6 +55,18 @@ Fit each camera before detailing its building. Keep a second exposure back as a 
 3. The south end, towers, fountain and Cour des Metiers.
 4. Cours-la-Reine, river and backdrop.
 5. Whole-walk pass on the biggest remaining tells.
+
+## Order of work, 22 December 2026
+
+Simon's feedback after the second release, ranked. Each item merges as soon as it is ready.
+
+1. Trees and foliage rebuilt from the ground up, with the Gant garden stand.
+2. Murals taken from the photographs, and real statues.
+3. The wine towers and the galleries on the south esplanade.
+4. The Polish roof, then the Belgian frieze.
+5. An aerial pass, after the new trees.
+
+A catalogue of sources, shown in the scene, runs alongside.
 
 ## Accepting a change
 

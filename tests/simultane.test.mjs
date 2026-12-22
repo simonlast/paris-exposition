@@ -167,7 +167,7 @@ test('Simultané display stays inside the see-through stall and fits its 16-bit 
   assert.ok(triangles < 90000, triangles + ' triangles')
   const placed = faces[1].filter((o) => simultaneStock.some((s) => s.geometry === o.geometry))
   assert.equal(placed.length, 3)
-  assert.equal(faces[0].filter((o) => o.geometry.name.startsWith('Simultané')).length, 0)
+  assert.equal(faces[0].filter((o) => simultaneStock.some((s) => s.geometry === o.geometry)).length, 0)
   for (const o of placed) assert.ok(Math.abs(o.scale.x * bayScale - o.scale.y) < 1e-9)
 })
 

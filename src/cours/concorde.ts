@@ -99,7 +99,7 @@ function planter(f: Form, x: number, z: number) {
 }
 function standard(f: Form, x: number, z: number) {
   f.use('wood', 0x6a5a44)
-  f.box(x, 0, z, 0.55, 0.52, 0.55, 0.02)
+  f.box(x, 0, z, 0.62, 0.55, 0.62, 0.02)
   f.lathe(
     x,
     z,
@@ -159,6 +159,58 @@ function screen(f: Form, side: number) {
       })
   }
 }
+// Swags of drapery and leaves carved across the upper corner of the block.
+function relief(f: Form, x: number, y: number, z: number) {
+  const [w, drop] = [2.06, 1.6]
+  const inside = (u: number, v: number) => u > 0.03 && v > 0.03 && u / w + v / drop < 0.97
+  f.use('plaster', bright)
+  f.slab(
+    [
+      [x, y],
+      [x, y - drop],
+      [x + 0.05, y - drop],
+      [x + w, y - 0.04],
+      [x + w, y],
+    ],
+    z,
+    0.012,
+  )
+  for (let i = 0; i < 170; i++) {
+    const u = w * f.random(),
+      v = 0.62 * f.random() ** 0.8
+    if (!inside(u + 0.08, v + 0.06)) continue
+    const a = -0.9 + 1.5 * f.random() + 0.8 * Math.sin(u * 5),
+      l = 0.12 + 0.13 * f.random()
+    // Each leaf is folded along its middle, so it catches light on one side.
+    const [c, d] = [Math.cos(a), Math.sin(a)]
+    const at = (p: number, q: number, h: number): [number, number, number] => [
+      x + Math.min(w - 0.01, Math.max(0.01, u + p * c - q * d)),
+      y - Math.max(0.01, v - p * d - q * c),
+      z + h,
+    ]
+    const [tail, tip, left, right, ridge] = [
+      at(-l / 2, 0, 0.012),
+      at(l / 2, 0, 0.014),
+      at(0, l * 0.3, 0.012),
+      at(0, -l * 0.3, 0.012),
+      at(0, 0, 0.05),
+    ]
+    f.use('plaster', bright, f.vary(0.04))
+    f.tri(tail, right, ridge)
+    f.tri(right, tip, ridge)
+    f.tri(tip, left, ridge)
+    f.tri(left, tail, ridge)
+  }
+  f.use('plaster', shade)
+  for (let j = 0; j < 12; j++) {
+    const v = 0.68 + j * 0.072
+    for (let u = 0.06; inside(u + 0.1, v + 0.05);) {
+      const l = 0.025 + 0.02 * f.random()
+      if (f.random() > 0.16) f.box(x + u + l / 2, y - v - 0.045, z + 0.012, l, 0.042, 0.012)
+      u += l + 0.014
+    }
+  }
+}
 export function concordeGate() {
   const f = new Form(1212)
   for (const a of gateRing.angles)
@@ -167,45 +219,49 @@ export function concordeGate() {
       pier(f, gateRing.radius * Math.sin(t), gateRing.radius * Math.cos(t), -s * a)
     }
   // Louis Dejean's Welcome stands on a plain block turned on its corner.
+  // Report plate XXIII gives the stepped base, the relief and the pose.
   const [px, pz] = gateRing.statue
-  f.at(px, 0, pz, 45, () => {
-    f.use('plaster', bright)
-    f.box(0, 0, 0, 2.04, 3.46, 2.04, 0.015)
-    f.box(0, 3.46, 0, 0.62, 0.62, 0.62, 0.012)
-  })
-  f.use('stone', 0xefe9dc)
+  f.use('plaster', bright)
+  f.at(px, 0, pz, 45, () => f.box(0, 0, 0, 2.08, 3.48, 2.08, 0.012))
+  f.box(px, 3.48, pz, 0.78, 0.58, 0.78, 0.01)
+  f.box(px, 4.06, pz, 0.62, 0.22, 0.62, 0.01)
+  // The relief fills a triangle beside the front corner, foliage above and
+  // cut lines of text below.
+  f.at(px, 0, pz, -45, () => relief(f, -1.04, 3.48, 1.04))
+  f.use('stone', 0xcbc0a8)
   const pose = standing(
     [
-      [-0.155, 0.66, 0.035],
-      [0.155, 0.66, 0.035],
+      [-0.138, 0.63, 0.012],
+      [0.138, 0.63, 0.012],
     ],
     [
-      [-0.225, 0.535, 0.12],
-      [0.225, 0.535, 0.12],
+      [-0.232, 0.497, 0.085],
+      [0.232, 0.5, 0.085],
     ],
     0,
-    0.006,
-    1.02,
+    0,
+    1.06,
   )
   pose.push(
-    [[0, 0.72, -0.012], [0, 0.03, -0.004], 0.07, 0.078],
-    [[0.02, 0.5, 0.01], [0.045, 0.04, 0.02], 0.055, 0.052],
-    [[-0.02, 0.5, 0], [-0.045, 0.04, 0], 0.055, 0.052],
+    [[0, 0.66, 0], [0, 0.5, 0], 0.066, 0.1],
+    [[0, 0.5, 0], [0, 0.3, 0.004], 0.1, 0.07],
+    [[0, 0.3, 0.004], [0.008, 0.035, -0.012], 0.07, 0.045],
+    [[-0.045, 0.47, 0.012], [-0.042, 0.035, 0.034], 0.066, 0.034],
   )
-  sculpt(f, pose, [px, 4.08, pz], 2.6, 0.0135, {
+  sculpt(f, pose, [px, 4.28, pz], 2.57, 0.0115, {
     hem: 0.03,
-    top: 0.55,
+    top: 0.5,
     rise: 0,
     sag: 0,
     count: 0,
-    depth: 0.0045,
-    pleats: 24,
+    depth: 0.0025,
+    pleats: 18,
   })
   for (const s of [-1, 1]) {
     planter(f, s * 4.7, 13.4)
     planter(f, s * 10.1, 10.6)
     for (const [x, z] of [
-      [2.9, 7.4],
+      [2.55, 11.9],
       [6.5, 6.8],
       [8.6, 2.4],
     ])
