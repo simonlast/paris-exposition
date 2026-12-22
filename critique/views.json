@@ -5823,6 +5823,32 @@
      "The two capped posts behind the seat's fence are missing; the door surround is too white"
     ],
     "holds": "Entrance, seat and fence show as in the plate, broad brown eave, open pergola piers with the tall conifer, brown wall panels."
+   },
+   {
+    "release": "b2470b97",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The pergola pillars have puffy blocks with swollen joints the plate does not show, and the timber has smeared stretched grain and lost its dark red",
+     "The relief panel looks like crumpled clay with no readable figures; the wall painting is a smear",
+     "The seat has thin ruler-drawn lines the plate does not show; the two capped piers behind the trellis are missing, and the trellis is grey and thick where the plate's is thin and white",
+     "The conifer is a pale drooping cut-out with willow-like leaves on bare sticks; the plate has dark, fine, layered needles",
+     "Marble is a soft grey blur repeated on each pillar, without the plate's strong diagonal veins; the doors are blank white where the plate has streaked marble",
+     "Roof roses are too tall and lush and hide the rear turret; the plate has thin low growth",
+     "Paving is smooth and blank where the plate has coarse gravel",
+     "The clipped cone is near black with white specks"
+    ],
+    "holds": "Roses run the whole length of the roof edge, and the shrubs at the pergola have fine, believable leaves."
    }
   ],
   "pictures": [
@@ -7136,6 +7162,31 @@
      "The urn flowers are identical beige rosettes"
     ],
     "holds": "The terrace has its tall wall, balustrade and end pier, the orange awning is there, and the window bars are thinner."
+   },
+   {
+    "release": "55b7568b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The glazing bars on the dome's left face are now as pale as the panes, so the facets melt together; the version before drew the crystal in darker bars, as the plate does",
+     "The big window has soft curtain folds where the plate has a flat plain blind; no glass reflection",
+     "The garland is a dark ragged fringe, heavier than the faint swag in the plate",
+     "Relief is clean, evenly rounded discs in one putty tone; column discs are repeated copies",
+     "Door surround and sills are smooth with ruler-sharp edges, the blue base a flat painted board, and gate posts clean brown boxes with dotted rivets",
+     "A single tilted plank stands on the roof where the plate has a lower pair of pieces; a spire shows behind the tree",
+     "The Louvre terrace wall is flat grey with paper cut-out flowers and toy-like cones"
+    ],
+    "holds": "The chairs stand side on in loose receding groups with dark ones in the corner, and the planting beyond is fresh and soft."
    }
   ],
   "pictures": [
