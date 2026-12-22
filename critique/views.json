@@ -913,7 +913,7 @@
  "A47096S": {
   "owner": "Gardens by the bridge",
   "matters": 5,
-  "next": "",
+  "next": "The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.",
   "simon": [
    {
     "release": "release-8",
@@ -931,6 +931,94 @@
      "The ground in front differs. The photograph shows one broad, worn stone kerb with a rounded edge and real grass blades; the scene has two thin sharp steps, a smooth blotchy lawn and an extra row of chairs at left."
     ],
     "holds": "The flower tubs are very convincing, and the post, trellis, stepped building and doorway sit in the right places."
+   },
+   {
+    "release": "signs 1df20fed",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.",
+     "The terraced building: brilliant white, finely mottled walls with tan trim and a thick dark clipped hedge on each terrace. The scene has a grey-brown block with large repeating stamped shapes and a thin row of spiky plants.",
+     "The shaft: a pale pink post with a slim ribbed bud, a carved collar and thick moulded garlands. The scene has flat orange with a straight colour change, a faceted striped balloon on brown balls, and thin loose cords.",
+     "Right side: a raised roof sign with rounded uprights and a figure panel, a tall lamp post, a glowing gold frieze of packed rings and orange blinds. The scene has no sign or lamp, thin brown rings and empty grey glass, and a green statue and an orange bed stand where the photograph has hedge and lawn.",
+     "The pierced wall: a fine, dense plant relief that runs on from block to block. The scene repeats one coarse tile of a bean-shaped hole and two blank ovals, boxed in by black joints.",
+     "The tubs: long straight fronts with about six small zigzags in view, under one dense mound of small pointed leaves. The scene has rounded bowls with a few large zigzags, balls of flat star-shaped paper petals and big round leaves.",
+     "The garden kerb: a tall moulded stone edge with a clear upright face and a crisp corner. The scene has a low, soft ramp almost level with the slabs, with joints that bend."
+    ],
+    "holds": "The porch, the shaft, the terraces and the two tubs line up with the plate.",
+    "close": [
+     {
+      "name": "Porch and pierced wall",
+      "real": false,
+      "true": false,
+      "worst": "One coarse tile, stamped over the whole wall with black joints."
+     },
+     {
+      "name": "Flower tub, near",
+      "real": false,
+      "true": false,
+      "worst": "Tight balls of flat star-shaped paper petals, nearly all one size."
+     },
+     {
+      "name": "Flower tub, far",
+      "real": false,
+      "true": false,
+      "worst": "A rounded bowl with about four big zigzags instead of a straight front with six."
+     },
+     {
+      "name": "Carved shaft and rosette screen",
+      "real": false,
+      "true": false,
+      "worst": "The rosettes are loops of wire instead of solid scaled medallions."
+     },
+     {
+      "name": "Terraced building",
+      "real": false,
+      "true": false,
+      "worst": "Grey-brown walls with large stamped shapes instead of mottled white."
+     },
+     {
+      "name": "Gallery and signpost",
+      "real": false,
+      "true": false,
+      "worst": "The raised roof sign and the lamp post are missing."
+     },
+     {
+      "name": "Kerb, path and lawn",
+      "real": false,
+      "true": false,
+      "worst": "The kerb is a low, melted ramp instead of a tall cut stone."
+     },
+     {
+      "name": "From 4 m: porch",
+      "real": false,
+      "worst": "A pure black doorway with no depth, and steps without joints or wear."
+     },
+     {
+      "name": "From 2.5 m: near tub",
+      "real": false,
+      "worst": "Flower balls hang in the air clear of the leaves."
+     },
+     {
+      "name": "From 4 m: shaft and screen",
+      "real": false,
+      "worst": "Rosettes like piped icing, and garlands that barely touch the shaft."
+     },
+     {
+      "name": "From 2.5 m: kerb",
+      "real": false,
+      "worst": "A ragged black line between slabs and kerb, and no cut edge."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -4633,7 +4721,7 @@
  "A47967S": {
   "owner": "Gardens by the bridge",
   "matters": 3,
-  "next": "",
+  "next": "The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.",
   "simon": [],
   "verdicts": [
    {
@@ -4646,6 +4734,88 @@
      "The garden at the right corner is missing: the photograph has a raised curved lawn edge with a large tub of pink flowers and thick shrubs, the scene has bare paving and steps. The boxed trees are sparse and spiky where the photograph has full ones, and the white balls on the stepped parapets are absent."
     ],
     "holds": "The main outline, two projecting bays, window positions and lettering are right."
+   },
+   {
+    "release": "signs 1df20fed",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The planted corner is missing. The photograph has a curved, raised kerb round grass, broad pale-leaved plants, a large mound of pink flowers and a tree rooted in the bed. The scene has bare paving, a tub, a blank white block and chairs.",
+     "The tall evergreens: dense, dark, feathery columns, full almost to the tub. The scene has bare poles with a few large flat blades and the wall showing through, and one branch passes straight through a clipped bush.",
+     "The animal reliefs: separate flat-faced animals and jagged peaks with crisp edges on a plain wall. The scene has one swollen, creased patch, with spikes running out into the bare wall.",
+     "The glove window: slim, light figures and a bright heap of goods. The scene has grey dummies with helmet hair, tube arms and loose forearms standing upright in the cloth, and no reflection in the glass.",
+     "The tops of the two bays: one flat wall whose outline steps up, with a short cap on each step and the globes tucked behind. The scene stacks slabs like a cake, each cap running the full width, with the globes balanced on the ends.",
+     "The panel above the windows: fine upright lines over nearly its whole width. The scene has separate clusters of three ribs with wide blank gaps.",
+     "The plaster is one smooth cream sheet with no joint, stain or chip, and the pierced wall repeats one tile in a grid with black joints."
+    ],
+    "holds": "The building, the shaft and the gallery behind stand in the right places, and the words are right.",
+    "close": [
+     {
+      "name": "Carved animals and wall",
+      "real": false,
+      "true": false,
+      "worst": "Animals, peaks and plants melt into one swollen, creased patch."
+     },
+     {
+      "name": "Window with the glove display",
+      "real": false,
+      "true": false,
+      "worst": "Clay dummies with helmet hair, and loose forearms standing in the cloth."
+     },
+     {
+      "name": "Small window and clipped trees",
+      "real": false,
+      "true": false,
+      "worst": "The tall trees are see-through poles with large flat blades."
+     },
+     {
+      "name": "Corner, porch and pierced wall",
+      "real": false,
+      "true": false,
+      "worst": "The whole planted bed is missing."
+     },
+     {
+      "name": "Stepped roof edge",
+      "real": false,
+      "true": false,
+      "worst": "Stacked slabs instead of one wall with a stepped outline."
+     },
+     {
+      "name": "Carved shaft and gallery behind",
+      "real": false,
+      "true": false,
+      "worst": "A few bushes of huge folded paper leaves where a deep green bank should be."
+     },
+     {
+      "name": "From 5 m: carved animals",
+      "real": false,
+      "worst": "The reliefs look pressed into soft wax and fade into the wall."
+     },
+     {
+      "name": "From 2.5 m: glove window",
+      "real": false,
+      "worst": "Two figures are limbless sacks with a head on top."
+     },
+     {
+      "name": "From 3 m: small window and trees",
+      "real": false,
+      "worst": "A tree branch passes straight through the clipped bush."
+     },
+     {
+      "name": "From 4 m: corner and porch",
+      "real": false,
+      "worst": "The doorway is a flat black rectangle, and the same tile repeats in every row."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -4842,7 +5012,7 @@
  "A45415": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.",
   "simon": [],
   "verdicts": [
    {
@@ -4855,6 +5025,89 @@
      "Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark."
     ],
     "holds": "The tower's stacked balconies and pergola, the mural and the two statue posts are recognisable and nearly in place."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.",
+     "The right-hand wall is a different building. The photograph has a narrow shadowed edge with a tiled ledge, a small dark bracketed roof and a timber lattice below. The scene has a wide blank cream wall that hides the right end of the painting, the door and most of the hedge.",
+     "The trees at the left: a dense wall of small leaves with drooping twigs that reaches the tower and comes down to the path. The scene has a thin fringe of black, saw-toothed leaves with open sky and a bare building below.",
+     "The painting has the right composition, but faces are smears, the flying pair is a brown crust, and the edges look embossed. The photograph has clean contours in thin, flat paint.",
+     "The posts: faceted trunks with a mottled brown, grey and pink surface, a thicker lower part and the bronze directly on top. The scene has smooth pink pipes with an added collar.",
+     "The forecourt: a tall white lattice between stepped piers with carved panels and domed caps, an arched seat clear of the post, and a long clipped hedge. The scene has a stub of fence, faceted balls, a boxy seat cut by the post and a short square bush.",
+     "The side wall and lane: a plain rough wall under deep bracketed eaves, and a flat canopy across the lane at the tower. The scene has heavy piers with louvred bays, no brackets and no canopy."
+    ],
+    "holds": "The tower with its curved galleries is close to the photograph, and the gravel path nearly passes from the side.",
+    "close": [
+     {
+      "name": "Mural on the gable",
+      "real": false,
+      "true": false,
+      "worst": "The bronze in front is a black mummy with an egg for a head."
+     },
+     {
+      "name": "Tower galleries",
+      "real": false,
+      "true": false,
+      "worst": "Separate heavy clumps of leaves instead of an even row of small plants."
+     },
+     {
+      "name": "Carved wooden posts",
+      "real": false,
+      "true": false,
+      "worst": "Smooth pink-brown pipes with an invented collar."
+     },
+     {
+      "name": "Seat, rail and hedge",
+      "real": false,
+      "true": false,
+      "worst": "The white lattice and the carved piers are missing."
+     },
+     {
+      "name": "Leaves and dappled path",
+      "real": false,
+      "true": false,
+      "worst": "An even beige sheet, with a straight-edged slab under the seat and posts."
+     },
+     {
+      "name": "Trees at left",
+      "real": false,
+      "true": false,
+      "worst": "Black fan-shaped cut-outs with clean gaps of sky between them."
+     },
+     {
+      "name": "Tiled eaves and shed",
+      "real": false,
+      "true": false,
+      "worst": "Heavy piers and louvred bays instead of a plain wall under bracketed eaves."
+     },
+     {
+      "name": "From 6 m: gable",
+      "real": false,
+      "worst": "The painted figures read as crumpled paper, without faces."
+     },
+     {
+      "name": "From 3 m: posts and relief",
+      "real": false,
+      "worst": "The orange relief has blunt stumps for heads and beans for leaves."
+     },
+     {
+      "name": "From 3 m: seat and hedge",
+      "real": false,
+      "worst": "Single leaves pasted on a black block, some floating on the trough."
+     }
+    ]
    }
   ],
   "pictures": [

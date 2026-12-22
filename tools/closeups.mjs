@@ -66,13 +66,34 @@ const url = server.resolvedUrls.local[0] + 'closeups.html'
 await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
 )
+// A painting is fetched when it is first drawn, so draw again once it has arrived.
+let open = 0,
+  asked = 0
+page.on('request', () => (open++, asked++))
+page.on('requestfinished', () => open--)
+page.on('requestfailed', () => open--)
+const settled = async () => {
+  for (let calm = 0, wait = 0; calm < 3 && wait < 100; wait++) {
+    await page.waitForTimeout(150)
+    calm = open > 0 ? 0 : calm + 1
+  }
+}
 await page.goto(url)
 await page.evaluate(async () => {
   const { start } = await import('/tools/locatePage.js')
   window.locate = await start(document.querySelector('#view'))
 })
+await settled()
 const draw = async (view, size, file) => {
-  const r = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
+  const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
+  let before = asked,
+    r = await take()
+  await page.waitForTimeout(50)
+  for (let i = 0; i < 3 && before !== asked; i++) {
+    before = asked
+    await settled()
+    r = await take()
+  }
   writeFileSync(file, Buffer.from(r.picture.split(',')[1], 'base64'))
   return r
 }

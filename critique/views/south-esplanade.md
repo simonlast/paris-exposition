@@ -233,6 +233,48 @@ layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · be
 2. The relief panels beside the door: the photograph shows pale sandy stone with a finely carved robed figure, a smaller figure and foliage. The scene has two featureless tube-like bodies and loose bean-shaped leaves on strong orange.
 3. Door and wall foot: the photograph has an open dark door leaf, patterned metal strips between the panes, flowerpots and a tiled bench. The scene has a different closed front with pale side grilles, plain bars, and no pots or bench; the door hood also has added scallops and a dark raised edge.
 
+## A45415
+
+**Wine tower · Sculpture court** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 38 | 43 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
+2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
+3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
+2. The right-hand wall is a different building. The photograph has a narrow shadowed edge with a tiled ledge, a small dark bracketed roof and a timber lattice below. The scene has a wide blank cream wall that hides the right end of the painting, the door and most of the hedge.
+3. The trees at the left: a dense wall of small leaves with drooping twigs that reaches the tower and comes down to the path. The scene has a thin fringe of black, saw-toothed leaves with open sky and a bare building below.
+4. The painting has the right composition, but faces are smears, the flying pair is a brown crust, and the edges look embossed. The photograph has clean contours in thin, flat paint.
+5. The posts: faceted trunks with a mottled brown, grey and pink surface, a thicker lower part and the bronze directly on top. The scene has smooth pink pipes with an added collar.
+6. The forecourt: a tall white lattice between stepped piers with carved panels and domed caps, an arched seat clear of the post, and a long clipped hedge. The scene has a stub of fence, faceted balls, a boxy seat cut by the post and a short square bush.
+7. The side wall and lane: a plain rough wall under deep bracketed eaves, and a flat canopy across the lane at the tower. The scene has heavy piers with louvred bays, no brackets and no canopy.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Mural on the gable | fail | fail | The bronze in front is a black mummy with an egg for a head. |
+| Tower galleries | fail | fail | Separate heavy clumps of leaves instead of an even row of small plants. |
+| Carved wooden posts | fail | fail | Smooth pink-brown pipes with an invented collar. |
+| Seat, rail and hedge | fail | fail | The white lattice and the carved piers are missing. |
+| Leaves and dappled path | fail | fail | An even beige sheet, with a straight-edged slab under the seat and posts. |
+| Trees at left | fail | fail | Black fan-shaped cut-outs with clean gaps of sky between them. |
+| Tiled eaves and shed | fail | fail | Heavy piers and louvred bays instead of a plain wall under bracketed eaves. |
+| From 6 m: gable | fail |  | The painted figures read as crumpled paper, without faces. |
+| From 3 m: posts and relief | fail |  | The orange relief has blunt stumps for heads and beans for leaves. |
+| From 3 m: seat and hedge | fail |  | Single leaves pasted on a black block, some floating on the trough. |
+
+**Next:** The two bronzes on the posts: slim women with long pleated skirts, arms raised to a wide load, cut folds that catch the light. The scene has black, faceless dolls without folds or feet.
+
 ## A45560S
 
 **Louvre · From the avenue** · matters 4 of 5
@@ -414,21 +456,6 @@ layout 3.5 · shape 3 · art 4 · materials 2.5 · planting 3.5 · light 2.5 · 
 1. The right side is one huge blank grey wall running to the far end. The photograph shows low white buildings set back, separate tall white slabs and open sky.
 2. The dense green shrubs behind the chairs are missing. The chairs stand directly against the wall, and the far end of the path has a plain block instead of the low open colonnade.
 3. The light is wrong. The photograph has bright, even light reaching into the gallery and showing boldly veined marble; the scene has a dark gallery with dull flat panels, and a hard diagonal shadow edge down a pale path.
-
-## A45415
-
-**Wine tower · Sculpture court** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45415.webp" width="300" alt="Photograph A45415"> | <img src="../../critique/pictures/A45415/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45415/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 38 | 43 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Trees and shade: in the photograph a big tree fills the left edge and dappled shadow covers the whole path and the right wall. The scene has only a few leaves at the left edge and a bare, evenly bright path.
-2. Right foreground: the photograph shows a pale wall with a small tiled ledge and a timber lattice fence below it. The scene has a wider, blank grey block with a tall window, which hides the right end of the mural, the right tower, most of the hedge box and the white fence.
-3. Left side of the hall: the photograph shows a plain white wall with a deep eave, a blue shed at its foot and a covered link across the end of the path. The scene has a yellow-lit row of piers, no shed, and an open view to other low buildings. The statue posts are also smooth brown poles where the photograph has rough bark.
 
 ## A47963
 
