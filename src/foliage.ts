@@ -105,6 +105,9 @@ export const treeForm = ({
 // the nominal height. The grown forms stand 12.9 m, so this keeps every
 // registered skyline.
 export const treeScale = (height: number) => height / 14.5
+// Every tree of the finished scene, without the plants of the gardens, for
+// tests/treesClear.mjs.
+export const standing: { tree: Planting; form: number; matrix: T.Matrix4 }[] = []
 export const treeDepth = (angle: number) => 1 + 0.13 * Math.sin(angle * 5.8)
 export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slopes?: T.Texture) {
   const material = new T.MeshStandardMaterial({
@@ -363,6 +366,8 @@ export function grove(
     if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
     return matrix.setPosition(x, lift, z)
   }
+  standing.length = 0
+  for (const tree of trees) standing.push({ tree, form: treeForm(tree), matrix: matrixOf(tree) })
   const showTrees = plantCrowns(
     scene,
     grown,

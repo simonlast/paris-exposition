@@ -11,7 +11,7 @@ const both = [-1, 1]
 export const courtFrame = () =>
   new Matrix4().makeRotationY((-frames.XI.bearing * Math.PI) / 180).setPosition(frames.XI.x, 0, frames.XI.z)
 
-const pink = 0x9f9283
+const pink = 0x7f786e
 const ring = (r: number, n: number, from = 0, to = 2 * Math.PI) =>
   Array.from({ length: n + 1 }, (_, i): P2 => {
     const a = from + ((to - from) * i) / n
@@ -82,7 +82,7 @@ function basin(f: Form) {
       f.quad(p(a[i + 1], y0), p(b[i + 1], y0), p(b[i], y0), p(a[i], y0))
     }
   }
-  band(bed.kerb - 0.11, bed.kerb, -0.02, 0.125, 0xa39786)
+  band(bed.kerb - 0.11, bed.kerb, -0.02, 0.125, 0x8d877d)
   band(bed.rim, bed.rim + 0.13, rimTop - 0.085, rimTop, pink)
   // Earth behind the tiles, and the floor under a hand of water.
   f.use('stone', 0x2f2a22)
@@ -334,7 +334,7 @@ export function court() {
   for (const [x, z, bearing] of [[1, -1, 225], [-1, -1, 135], [-1, 1, 45], [1, 1, 315]]) carp(f, bed.x + 0.44 * x, bed.z + 0.44 * z, bearing)
   elephantPiers(f)
   standingLog(f)
-  for (const b of benches) bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x9a7443 : 0x46301f)
+  for (const b of benches) bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x9a7443 : 0x2e2118)
   for (const [x, z, h] of lamps) candelabrum(f, x, z, h)
   // Lips and dark insides of the jars.
   for (const p of piers) {

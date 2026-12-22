@@ -83,6 +83,42 @@
       "lift": 2,
       "size": [2.6, 3.5, 3.7],
       "slices": 18
+    },
+    {
+      "name": "Hall of Algeria",
+      "gain": 8,
+      "at": [-558.26, 0, -36.949],
+      "turn": 6.05,
+      "size": [24.2, 7.7, 13],
+      "slices": 28,
+      "lift": 3
+    },
+    {
+      "name": "Passage of Tunisia",
+      "at": [-577.703, 0, -31.625],
+      "turn": 6.05,
+      "gain": 1,
+      "lift": 1,
+      "size": [7.6, 5.4, 7.16],
+      "slices": 24
+    },
+    {
+      "name": "Porch of Algeria",
+      "at": [-557.09, 0, -29.369],
+      "turn": 6.05,
+      "gain": 1,
+      "lift": 1,
+      "size": [12.62, 5.2, 2.37],
+      "slices": 12
+    },
+    {
+      "name": "Porch of West Africa",
+      "at": [-622.644, 0.9, -25.373],
+      "turn": -83.95,
+      "gain": 1,
+      "lift": 1,
+      "size": [6.9, 5.2, 6.9],
+      "slices": 18
     }
   ],
   "bounceScale": 6,

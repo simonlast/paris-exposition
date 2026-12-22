@@ -80,6 +80,8 @@ export const decorators = {
   figures: [
     {
       cast: 'court-garland',
+      // Only her plinth stands until she looks right from the front too.
+      ready: false,
       x: -4.14,
       z: 10.98,
       foot: 0.14,
@@ -148,14 +150,8 @@ const sides = (east: 1 | -1): Solid[] =>
     { x: east * 12.75, z: (s * (gate.inner + gate.outer)) / 2, w: 1.3, d: 4.1 },
   ])
 export const solids: Record<string, Solid[]> = {
-  '6W': [
-    { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...sides(1),
-  ],
-  '6E': [
-    { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...sides(-1),
-  ],
+  '6W': [{ x: 0, z: 0, w: 17.1, d: 17.1 }, ...sides(1)],
+  '6E': [{ x: 0, z: 0, w: 17.1, d: 17.1 }, ...sides(-1)],
 }
 // The plan's southern plots keep their map rectangles. The northern one
 // carries the obstacles for the whole continuous porch on its side.

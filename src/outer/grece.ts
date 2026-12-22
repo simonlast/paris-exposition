@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { Form, letters, type XYZ } from '../cours/form.ts'
+import { Form, type XYZ } from '../cours/form.ts'
 import { bush, grassPlot, mound } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { chair } from '../life/index.ts'
@@ -332,22 +332,11 @@ function northSide(f: Form) {
     f.at(-9.66, 6.2, 0, 0, () => seated(f))
   })
 }
-// The arms of Greece between two words in raised letters. The plate shows five upright strokes
-// on either side and a crowned shield; the words themselves are inferred.
+// The arms of Greece. The plate shows five upright strokes on either side and a crowned shield.
+// What the strokes spell cannot be read, so they stay strokes.
 function sign(f: Form, x: number) {
   f.use('plaster', 0xf2ecdf)
-  // ΕΛΛΑΣ, stroke by stroke in a square 1 wide and 1 high.
-  const strokes: number[][][] = [
-    [[0, 0, 0, 1], [0, 1, 0.8, 1], [0, 0.5, 0.65, 0.5], [0, 0, 0.8, 0]],
-    [[0, 0, 0.5, 1], [0.5, 1, 1, 0]],
-    [[0, 0, 0.5, 1], [0.5, 1, 1, 0]],
-    [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.22, 0.36, 0.78, 0.36]],
-    [[0.85, 1, 0, 1], [0, 1, 0.5, 0.5], [0.5, 0.5, 0, 0], [0, 0, 0.85, 0]],
-  ]
-  strokes.forEach((lines, i) => {
-    for (const [a, b, c, d] of lines) f.bar([x - 1.1 + 0.135 * i + 0.09 * a, 4.45 + 0.2 * b, 0.05], [x - 1.1 + 0.135 * i + 0.09 * c, 4.45 + 0.2 * d, 0.05], 0.03, 0.05)
-  })
-  letters(f, 'GRÈCE', x + 0.8, 4.55, 0.05, 0.62, 0.24, 0.045, 0.05)
+  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) f.box(x + side * (0.52 + 0.135 * i), 4.45, 0.05, 0.035, 0.2, 0.05, 0.004)
   f.use('plaster', 0xe6dfcf)
   const shield: P[] = [[-0.24, 0.27], [0.24, 0.27], [0.24, -0.05], [0.19, -0.2], [0, -0.33], [-0.19, -0.2], [-0.24, -0.05]]
   f.at(x, 4.58, 0, 0, () => {

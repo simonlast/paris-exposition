@@ -4,8 +4,8 @@
 // (median 1.4 px at 2000 px), give the depth, the kerb line, the steps and the
 // centre fountain. The three other sides repeat the north one, as on the plan.
 export const court = {
-  x: -26.63,
-  z: 335.79,
+  x: -25.4,
+  z: 336.3,
   floor: -0.458,
   // Half the square cut out of the esplanade. Hedges stand on its rim.
   half: 8.2,
@@ -30,7 +30,7 @@ export const court = {
   aisle: 1.56,
   plinth: { from: 5.72, to: 6.2, inner: 1.56, outer: 1.97, top: 0.01 },
   // Middle of each pergola, half its depth between posts, and half its span.
-  pergola: { at: 7.65, deep: 0.5, span: 1.73 },
+  pergola: { at: 7.9, deep: 0.5, span: 1.73 },
   // Wall fountains stand on the diagonals, this far out along both axes, and
   // their pools are filled to this height.
   fountain: 6.95,

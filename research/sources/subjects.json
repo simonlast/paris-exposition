@@ -561,5 +561,41 @@
  "80": {
   "documented": "The house, gallery, stair, porch and planting follow two colour photographs and the official plan.",
   "guessed": "The west side, the slopes of the roof and the words over the porch."
+ },
+ "barge-joffre": {
+  "name": "Marshal Joffre’s barge",
+  "kind": "boat",
+  "x": -302,
+  "z": -17,
+  "documented": "The bow, the quay side and the awning follow a 1925 postcard and photographs of 1923.",
+  "guessed": "Colours, the river side and the furniture."
+ },
+ "barge-bremaud": {
+  "name": "Brémaud restaurant barge",
+  "kind": "boat",
+  "x": -487,
+  "z": 0,
+  "documented": "Hull, rooms, roof and gangway come from the official plan and the photograph from the air.",
+  "guessed": "All woodwork, colours and furniture, since no photograph from the ground is known."
+ },
+ "barge-halls": {
+  "name": "Exhibition barge",
+  "kind": "boat",
+  "x": -532,
+  "z": 3,
+  "documented": "The halls, white blocks and gangways are seen from the air and on the plan.",
+  "guessed": "Doors, windows and mouldings."
+ },
+ "120e": {
+  "documented": "The street side, the river side, the porch, glazed panels, letters, flower boxes and tubs follow four colour photographs solved in one frame, and the outline on plan IX.",
+  "guessed": "The wall under the bay window, the faces of the folded front that no plate shows, the monogram on the windows, and how the rooms lie. Chairs, curtains and the stair are seen only through openings."
+ },
+ "120c": {
+  "documented": "Both street fronts, the glazed roof, the gable and the goods in the windows follow three colour photographs, the outline follows plan IX, and the house behind follows gaps between the leaves and an air photograph.",
+  "guessed": "The room behind the windows, the open leaf of the door, and the upper openings and west side of the house behind."
+ },
+ "120n": {
+  "documented": "The front, the south-east corner, the name, the panel with a fish and the glass roof follow three colour photographs. The place follows two of them, whose cameras are solved, and plan IX.",
+  "guessed": "The west end, the closed back, the open door and the room."
  }
 }
