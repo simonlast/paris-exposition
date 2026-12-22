@@ -45,6 +45,12 @@ let first = site
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
   'Polish painted hall': { from: -3.88, to: 6.14, neck: 1.8, end: 8.93 },
 }
+// Rooms without a front wall. Between these two depths their own light gives way
+// to that of the street, and a wall further out belongs to the street alone.
+const fronts: Record<string, [number, number]> = {
+  'Passage of Tunisia': [2.4, 3.44],
+  'Porch of Algeria': [0.3, 1.16],
+}
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
@@ -81,8 +87,9 @@ const rooms = grid.rooms
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
-      edge=1.;
-      roomAir=1.;
+      ${fronts[r.name] ? `street=smoothstep(${fronts[r.name].map((v) => v.toFixed(2)).join(',')},d.z);` : ''}
+      edge=mix(1.,edge,street);
+      roomAir=1.-street;
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
     }
   }`
@@ -175,7 +182,8 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
   cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
   // Rooms hold their faint light, sky included, several times brighter.
-  float lift=1.;${rooms}
+  float lift=1.,street=0.;
+  vec3 streetAt=cellAt;${rooms}
   vec3 uvw=cellAt/${vec([nx, ny, nz])};
   vec4 a=texture(bounceColour,uvw);
   a.rgb*=sqrt(lift);
@@ -194,7 +202,15 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   walls*=1.-.75*above.y;
   // Lacquer in the darkest corner still shows a glint.
   mirrored=.06+.94*clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
-  return vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
+  vec4 light=vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
+  if(street>0.){
+    uvw=streetAt/${vec([nx, ny, nz])};
+    a=texture(bounceColour,uvw);
+    toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
+    open=(texture(skyAxis,uvw).xyz-.50196)*2.;
+    light=mix(light,vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,n)),clamp(a.a+dot(open,n),0.,1.)),street);
+  }
+  return light;
 }
 `
 export const openSky = vec(grid.sky)

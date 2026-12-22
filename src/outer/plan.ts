@@ -1,8 +1,9 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { quayHit } from '../albert/quay.ts'
+import { belowAvenue } from '../albert/quayPlan.ts'
 import { moves } from '../south/sevresSites.ts'
-import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
@@ -431,7 +432,7 @@ export function outerClearing(x: number, z: number) {
   // The tree of the low quay whose crown filled the place where A47119S was taken.
   if (x > -169 && x < -160 && z > -62 && z < -52) return true
   // The estimated rows stood where the lower quay is.
-  if (onLowerQuay(x, z)) return true
+  if (belowAvenue(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
   if (x > 173.2 && x < 207.2 && z > -141 && z < -127) return true
   // The avenue before the Soviet pavilion, open in all of its photographs.

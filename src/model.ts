@@ -25,7 +25,7 @@ import {
   northBollard,
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
-import { quayHit, quayLevel } from './albert/quay.ts'
+import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
@@ -39,6 +39,7 @@ import { africa } from './albert/africaPlan.ts'
 import { asie } from './albert/asiePlan.ts'
 import { colonial } from './albert/colonialPlan.ts'
 import { maghreb } from './albert/maghrebPlan.ts'
+import { bankHeight, bankHit, reach } from './albert/quayPlan.ts'
 import { hall } from './albert/hallPlan.ts'
 import { gatesHit } from './gates/plan.ts'
 import { besideVictor } from './gates/victorPlan.ts'
@@ -272,8 +273,8 @@ export const farBank = { start: 144.5, back: 13.2, street: 22.3, end: 406, ledge
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
-// Where the bank steps down to a lower quay behind the French village.
-export const lowerQuayRun = [-526.8, -364.6] as const
+// Where the bank steps down to a low quay along the Cours Albert Ier.
+export const lowerQuayRun = [reach.west, reach.east] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
@@ -506,10 +507,10 @@ export function groundHeight(x: number, z: number) {
     const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  const quay = quayLevel(x, z)
-  if (quay) return quay
+  const low = towerLevel(x, z) || bankHeight(x, z)
+  if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
-  if (portico > 0) return portico
+  if (portico) return portico
   const danish = copenhagenHeight(x, z)
   if (danish !== undefined) return danish
   const shops = boutiqueHeight(x, z)
@@ -776,7 +777,8 @@ export function clearGround(x: number, z: number) {
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||
-    fenceHit(x, z, 0.35)
+    fenceHit(x, z, 0.35) ||
+    bankHit(x, z, 0.35)
   )
     return false
   if (
