@@ -283,3 +283,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47247, the mill and house of the toy village        | release 20            | first critique  |               |                | 3: striped column in the way, clay for thatch, no trees behind               |
 | A73764X, the Invalides with the rebuilt Lévy house   | 58dabd0e              | release 20      | new           | tie            | 2.5: house in its right place, a tree hides half of it                       |
 | A47224S, the doll shop of the toy village            | release 20            | first critique  |               |                | 3: cloned dolls, clay eave, column bands in the wrong order                  |
+| A46172S, court with paintings, bronzes and fountains | release 20            | first critique  |               |                | 3: coffers, steps and the carved fountain missing                            |

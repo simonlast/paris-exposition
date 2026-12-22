@@ -14219,5 +14219,81 @@
    }
   ],
   "pictures": []
+ },
+ "A46172S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.",
+     "The long flight of shallow steps in the right foreground is gone, with its slabs and angular stone basins; a blank beige floor takes its place.",
+     "The near fountain is a plain post with a lumpy boulder on it. The photograph shows a carved dark capital, interlaced carving on the rim and the shaft, and a smooth dome with a turned finial.",
+     "The niche bronzes are waxy and stand in other poses. In the photograph the middle one is hunched with hands to its chest, the left one is compact and draped, and the one under the roof bows over a tall support.",
+     "The front hedge is cut into two bright boxes with a gap. In the photograph it is one dark, dense, loose mass.",
+     "The left painting is blurred with smeared faces beside a sharp border, and a pale pier splits the dark opening next to it."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 paintings under the roof",
+      "real": false,
+      "true": false,
+      "worst": "Black silhouette holding a box for a statue"
+     },
+     {
+      "name": "02 figures between the paintings",
+      "real": false,
+      "true": false,
+      "worst": "Three waxy bronzes in the wrong poses"
+     },
+     {
+      "name": "03 left painting and door",
+      "real": false,
+      "true": false,
+      "worst": "Smeared faces beside a sharp border"
+     },
+     {
+      "name": "04 coffered roof",
+      "real": false,
+      "true": false,
+      "worst": "Bare vaults and pipes instead of coffers"
+     },
+     {
+      "name": "05 striped jar and beds",
+      "real": false,
+      "true": false,
+      "worst": "Neon confetti for border plants"
+     },
+     {
+      "name": "06 fountain pillar",
+      "real": false,
+      "true": false,
+      "worst": "Carved capital missing"
+     },
+     {
+      "name": "07 hedge and paving",
+      "real": false,
+      "true": false,
+      "worst": "Steps and basins missing"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

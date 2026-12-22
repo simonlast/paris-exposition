@@ -1300,6 +1300,38 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty
 
 **Next:** Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
 
+## A46172S
+
+**Cour des Métiers · South-west corner** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46172S.webp" width="300" alt="Photograph A46172S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.
+2. The long flight of shallow steps in the right foreground is gone, with its slabs and angular stone basins; a blank beige floor takes its place.
+3. The near fountain is a plain post with a lumpy boulder on it. The photograph shows a carved dark capital, interlaced carving on the rim and the shaft, and a smooth dome with a turned finial.
+4. The niche bronzes are waxy and stand in other poses. In the photograph the middle one is hunched with hands to its chest, the left one is compact and draped, and the one under the roof bows over a tall support.
+5. The front hedge is cut into two bright boxes with a gap. In the photograph it is one dark, dense, loose mass.
+6. The left painting is blurred with smeared faces beside a sharp border, and a pale pier splits the dark opening next to it.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 paintings under the roof | fail | fail | Black silhouette holding a box for a statue |
+| 02 figures between the paintings | fail | fail | Three waxy bronzes in the wrong poses |
+| 03 left painting and door | fail | fail | Smeared faces beside a sharp border |
+| 04 coffered roof | fail | fail | Bare vaults and pipes instead of coffers |
+| 05 striped jar and beds | fail | fail | Neon confetti for border plants |
+| 06 fountain pillar | fail | fail | Carved capital missing |
+| 07 hedge and paving | fail | fail | Steps and basins missing |
+
+**Next:** The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.
+
 ## A45578S
 
 **Mulhouse and Lyon** · matters 4 of 5
