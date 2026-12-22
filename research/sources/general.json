@@ -308,22 +308,6 @@
   ],
   "image": "photos/aerial/A-145_0002.jpg"
  },
- "ign-bd-topo": {
-  "type": "plan",
-  "title": "BD TOPO · Buildings, streets, trees and river of central Paris",
-  "maker": "IGN",
-  "archive": "IGN, Géoplateforme",
-  "link": "https://geoservices.ign.fr/bdtopo",
-  "licence": "Etalab 2.0",
-  "shows": "Outlines and gutter heights of today's buildings. Those built after 1925 are lowered to the common cornice.",
-  "supports": [
-   "*"
-  ],
-  "files": [
-   "city/ground.webp",
-   "city/houses.bin"
-  ]
- },
  "ign-D-117_0024": {
   "type": "photograph",
   "title": "From the air · Bridge and north bank, October",
