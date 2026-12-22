@@ -325,7 +325,7 @@ function roofGlass() {
     )
   }
   const q = fuse(...parts)
-  q.name = 'glazed clerestory'
+  q.name = 'glazed window, clerestory'
   return q
 }
 
@@ -1099,7 +1099,7 @@ function sideGlass() {
     ),
   ]
   const q = fuse(...parts)
-  q.name = 'glazed lateral'
+  q.name = 'glazed window, lateral'
   return q
 }
 function sideEnd() {
