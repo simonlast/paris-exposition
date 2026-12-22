@@ -395,21 +395,6 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 
 **Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
 
-## CNAM-Jourdain
-
-**Francis Jourdain** · matters 2 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-Jourdain.webp" width="300" alt="Photograph CNAM-Jourdain"> | <img src="../../critique/pictures/CNAM-Jourdain/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-Jourdain/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-Jourdain/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 54 | 55 | 52 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The glass shows no reflection. In the photograph a street lamp, trees, a wall and bright sky fill the window; the scene has a flat dark back wall and looks unglazed.
-2. The light is much too dim. The photograph has a glowing white sign, pale surround and glossy black base; in the scene the sign is dull beige, the surround is dark, and the base is matt grey with an extra dark strip beneath.
-3. The display is generic. The photograph has varied striped, ribbed and patterned wares, plates and boxes, and a draped textile at the right; the scene has plain toy-like pots in flat colours on a speckled slab, and no textile.
-
 ## CNAM-XI-26
 
 **L’Acropole · Oblique** · matters 3 of 5
@@ -440,6 +425,32 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 2. Vault under the arch: the photograph shows a dark, quiet ceiling with narrow ribs, small studs and faint line drawing reaching the front edge. The scene has heavy brown beams, plain red squares and bold swirling panels, set behind a wide blank border.
 3. Carved band over the arch: the photograph shows crisp, shallow, closely packed flowers and scrolls in bright sun. The scene has large, soft, melted-looking swirls in grey shade, badly blurred at the upper right.
 
+## CNAM-Jourdain
+
+**Francis Jourdain** · matters 2 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-Jourdain.webp" width="300" alt="Photograph CNAM-Jourdain"> | <img src="../../critique/pictures/CNAM-Jourdain/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-Jourdain/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-Jourdain/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 54 | 55 | 52 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The glass shows no reflection. In the photograph a street lamp, trees, a wall and bright sky fill the window; the scene has a flat dark back wall and looks unglazed.
+2. The light is much too dim. The photograph has a glowing white sign, pale surround and glossy black base; in the scene the sign is dull beige, the surround is dark, and the base is matt grey with an extra dark strip beneath.
+3. The display is generic. The photograph has varied striped, ribbed and patterned wares, plates and boxes, and a draped textile at the right; the scene has plain toy-like pots in flat colours on a speckled slab, and no textile.
+
+**shops 766ecaac, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
+
+1. Dashed bright seams run along every frame edge
+2. Reflected lamp stands at the door; the plate has it mid-window
+3. Base is one black void and the paving lacks its joints and step
+4. Sky reflection is streaked by horizontal wood grain, with pale ghost rectangles over the shelf
+5. The fish-scale cloth is not in the plate and fights the pots
+6. JOURDAIN on the striped card is more legible than the plate allows
+
 ## CNAM-XI-21
 
 **Chaussures Cécil** · matters 2 of 5
@@ -454,6 +465,17 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 1. The left window is glass in a dark moulded frame, with strong reflections that break up the lettering. The scene shows a flat opaque cream board with complete, solid letters, a glaring white strip along the top and no dark frame.
 2. The small display case is wrong inside. The photograph has a tall light boot-like display with a shoe at left, a glowing patch of light and a pale shoe tilted at right; the scene has bare twigs, thick shelves, clumsy block-heeled shoes and hard black shadows.
 3. The wall and its surroundings are too plain and sharp. The photograph has a softly shaded wall, a broad curved overhang and a floor with visible joints; the scene has flat brown planes meeting at a hard corner, a blank base and a thin straight ledge.
+
+**shops 766ecaac, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · light 2 · beauty 1.5
+
+1. Letters on the glass are cut by a ruler-straight horizon and turn mostly black; the plate has them mainly pale
+2. Wall pattern is mirrored blotches with gold sparkle; tone jumps at the corner
+3. The awning hides the l of les
+4. Carved relief above is soft swellings and starts too far right; the plate has a deep rounded moulding and cove
+5. Plinth has stretched even grain with regular nail dots
+6. The pale drapery-like form behind the boot is missing
 
 ## CNAM-XI-17
 
