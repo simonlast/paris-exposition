@@ -61,8 +61,11 @@ test('The widened passage clears the old shadows on the pavement', () => {
     [50, 0.25],
     [47.25, 1],
     [52.5, 0.25],
-    [-47.25, 0.25],
-    [-52.5, 0.25],
+    // Its mirror image at the northeast is 54.1–45.7 m.
+    [-52.5, 1],
+    [-47.25, 1],
+    [-45.5, 0.25],
+    [-54.25, 0.25],
   ]) {
     const i = Math.round((z / height + 0.5) * heightSegments) * (widthSegments + 1) + widthSegments / 2
     assert.equal(position.getZ(i), z)

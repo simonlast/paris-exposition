@@ -26,7 +26,7 @@ function distance(limbs: Limb[], x: number, y: number, z: number) {
       py = y - a[1],
       pz = z - a[2]
     const t = Math.min(1, Math.max(0, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz)))
-    const e = Math.hypot(px - bx * t, py - by * t, pz - bz * t) - (r + (R - r) * t)
+    const e = Math.sqrt((px - bx * t) ** 2 + (py - by * t) ** 2 + (pz - bz * t) ** 2) - (r + (R - r) * t)
     const h = Math.max(blend - Math.abs(d - e), 0) / blend
     d = Math.min(d, e) - h * h * blend * 0.25
   }
@@ -44,8 +44,8 @@ export function sculpt(f: Form, limbs: Limb[], at: XYZ, height: number, cell = 0
   const n = lo.map((v, k) => Math.ceil((hi[k] - v) / cell) + 5)
   const origin = lo.map((v) => v - 2 * cell)
   const [nx, ny, nz] = n
-  const value = (x: number, y: number, z: number) => {
-    let d = distance(limbs, x, y, z)
+  const value = (x: number, y: number, z: number, near: Limb[]) => {
+    let d = distance(near, x, y, z)
     if (drape && Math.abs(d) < 0.04) {
       const edge = drape.top + drape.rise * x
       const fade = Math.min(1, Math.max(0, (edge - y) * 22), Math.max(0, (y - drape.hem) * 40))
@@ -57,10 +57,30 @@ export function sculpt(f: Form, limbs: Limb[], at: XYZ, height: number, cell = 0
   }
   const grid = new Float32Array(nx * ny * nz)
   const id = (i: number, j: number, k: number) => i + nx * (j + ny * k)
-  for (let k = 0; k < nz; k++)
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++)
-        grid[id(i, j, k)] = value(origin[0] + i * cell, origin[1] + j * cell, origin[2] + k * cell)
+  // Sample in blocks. A block far from the surface keeps one value, and the
+  // others only ask the limbs that can reach them.
+  const block = 5,
+    reach = ((block - 1) / 2) * Math.sqrt(3) * cell
+  const [bx, by] = [Math.ceil(nx / block), Math.ceil(ny / block)]
+  const nearby: Limb[][] = []
+  const blockOf = (i: number, j: number, k: number) =>
+    Math.floor(i / block) + bx * (Math.floor(j / block) + by * Math.floor(k / block))
+  for (let k = 0; k < nz; k += block)
+    for (let j = 0; j < ny; j += block)
+      for (let i = 0; i < nx; i += block) {
+        const at = (v: number, m: number) => origin[m] + (v + (block - 1) / 2) * cell
+        const centre: XYZ = [at(i, 0), at(j, 1), at(k, 2)]
+        const d = distance(limbs, ...centre)
+        const near = limbs.filter((limb) => distance([limb], ...centre) < d + 2 * (reach + cell) + blend)
+        nearby[blockOf(i, j, k)] = near
+        const far = Math.abs(d) > reach + 0.045 + cell
+        for (let c = k; c < Math.min(nz, k + block); c++)
+          for (let b = j; b < Math.min(ny, j + block); b++)
+            for (let a = i; a < Math.min(nx, i + block); a++)
+              grid[id(a, b, c)] = far
+                ? d
+                : value(origin[0] + a * cell, origin[1] + b * cell, origin[2] + c * cell, near)
+      }
   const verts = new Map<number, { p: XYZ; n: Vector3 }>()
   const e = cell * 0.7
   for (let k = 0; k < nz - 1; k++)
@@ -88,10 +108,11 @@ export function sculpt(f: Form, limbs: Limb[], at: XYZ, height: number, cell = 0
           origin[2] + (k + sum[2] / count) * cell,
         ]
         const [x, y, z] = p
+        const near = nearby[blockOf(i, j, k)]
         const normal = new Vector3(
-          value(x + e, y, z) - value(x - e, y, z),
-          value(x, y + e, z) - value(x, y - e, z),
-          value(x, y, z + e) - value(x, y, z - e),
+          value(x + e, y, z, near) - value(x - e, y, z, near),
+          value(x, y + e, z, near) - value(x, y - e, z, near),
+          value(x, y, z + e, near) - value(x, y, z - e, near),
         ).normalize()
         verts.set(id(i, j, k), {
           p: [at[0] + x * height, at[1] + y * height, at[2] + z * height],

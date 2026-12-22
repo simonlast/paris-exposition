@@ -65,15 +65,23 @@ class Ink {
   }
   // Tone from a rule in crop coordinates. Rules return ink from 0 to 1.
   fill(points: Point[], rule: (x: number, y: number) => number, soft = true) {
-    const inside = this.region(points, soft)
+    // Crossings of each row, so that a wide panel is not tested point by point.
+    const edge = (soft ? smooth(points, true) : points).map((q) => this.map(q))
     const p = points.map((q) => this.map(q)),
       s = 578 / muralPanel.width
     const [x0, x1] = [Math.min(...p.map((q) => q[0])) - 12, Math.max(...p.map((q) => q[0])) + 12]
     const [y0, y1] = [Math.min(...p.map((q) => q[1])) - 12, Math.max(...p.map((q) => q[1])) + 12]
-    for (let j = Math.floor(y0); j <= y1; j++)
-      for (let i = Math.floor(x0); i <= x1; i++)
-        if (inside(i, j))
+    for (let j = Math.floor(y0); j <= y1; j++) {
+      const cuts: number[] = []
+      for (let a = 0, b = edge.length - 1; a < edge.length; b = a++) {
+        const [u, v] = [edge[a], edge[b]]
+        if (u[1] > j !== v[1] > j) cuts.push(((v[0] - u[0]) * (j - u[1])) / (v[1] - u[1]) + u[0])
+      }
+      cuts.sort((a, b) => a - b)
+      for (let c = 0; c + 1 < cuts.length; c += 2)
+        for (let i = Math.max(Math.floor(x0), Math.ceil(cuts[c])); i < cuts[c + 1] && i <= x1; i++)
           this.put(i, j, Math.min(1, Math.max(0, rule(i * s + this.ox, j * s + this.oy))))
+    }
   }
 }
 function smooth(points: Point[], closed: boolean) {

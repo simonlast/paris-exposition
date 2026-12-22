@@ -4,11 +4,21 @@ import * as T from 'three'
 import { carving } from '../src/carving.ts'
 import { pierLamp, cap, crest, lampStations, arcProfile, archRelief } from '../src/galleryOrnament.ts'
 import { lens } from './galleryRoof.mjs'
-import { galleryAt, portals, westAxis, deck, groundHeight, rad } from '../src/model.ts'
+import {
+  centralAt,
+  eastCentral,
+  galleryAt,
+  portals,
+  westAxis,
+  deck,
+  groundHeight,
+  rad,
+} from '../src/model.ts'
 import { matches } from '../src/matches.ts'
 
 const opening = portals.central
 const profile = arcProfile(opening, -0.215)
+const eastProfile = arcProfile(eastCentral, -0.215)
 test('Curved pier courses turn all four corners form a closed shell', () => {
   for (const g of [cap, crest]) {
     const index = g.index.array,
@@ -64,8 +74,8 @@ test('A47154 · two full repeats on the vertical shoulder and a continuous metri
   assert.ok(error / 16 < 0.005, error / 16)
 })
 
-test('Lamp pitch follows the curved cornice across all three passages', () => {
-  for (const p of Object.values(portals)) {
+test('Lamp pitch follows the curved cornice across every passage', () => {
+  for (const p of [...Object.values(portals), eastCentral]) {
     const lamps = [...lampStations(arcProfile(p, -0.215))]
     for (let i = 1; i < lamps.length; i++) {
       const a = lamps[i - 1],
@@ -113,12 +123,9 @@ for (const [name, x, marks] of [
     eye.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
     eye.projectionMatrix.elements[9] = 2 * m.shift
     eye.updateMatrixWorld()
-    const points = Array.from(lampStations(profile), (l) => {
-      const p = new T.Vector3(
-        x,
-        deck(0, x < 0 ? westAxis : 0) + l.y,
-        (x < 0 ? westAxis : 0) - l.x,
-      ).project(eye)
+    const { axis } = centralAt(x)
+    const points = Array.from(lampStations(x < 0 ? profile : eastProfile), (l) => {
+      const p = new T.Vector3(x, deck(0, axis) + l.y, axis - l.x).project(eye)
       return [(p.x + 1) * 1280, (1 - p.y) * 950]
     })
     const e = marks.map(([u, v]) => Math.min(...points.map(([a, b]) => Math.hypot(u - a, v - b))))
