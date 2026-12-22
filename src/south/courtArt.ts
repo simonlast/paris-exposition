@@ -1,4 +1,7 @@
 // Bronzes and carved panels for the Cour des Métiers.
+import * as T from 'three'
+import atlas from './liftAtlas.json' with { type: 'json' }
+import { lifted } from './lifts.ts'
 import { Path, Shape, ExtrudeGeometry } from 'three'
 import {
   ball,
@@ -206,21 +209,41 @@ export function niche() {
   )
 }
 // Bird bath and big stoneware jar beside the hedges.
-export const jar = (tone: (y: number, a: number) => number) => {
-  const g = sheet(
-    72,
-    44,
-    (u, v) => {
-      const r =
-        v < 0.05
-          ? 0.13
-          : v > 0.93
-            ? 0.17 + 0.6 * (v - 0.93)
-            : 0.14 + 0.2 * Math.sin(Math.PI * Math.pow(v, 0.72)) ** 0.9
-      return [r * Math.sin(u * 6.2832), v, r * Math.cos(u * 6.2832)]
-    },
-    (x, y, z) => tone(y, Math.atan2(x, z)),
-  )
-  g.name = 'glazed jar'
-  return g
+const silhouette = [
+  [0.1, 0],
+  [0.125, 0.03],
+  [0.1, 0.06],
+  [0.15, 0.14],
+  [0.2, 0.22],
+  [0.25, 0.32],
+  [0.29, 0.42],
+  [0.318, 0.51],
+  [0.333, 0.6],
+  [0.332, 0.68],
+  [0.312, 0.755],
+  [0.262, 0.815],
+  [0.195, 0.85],
+  [0.148, 0.87],
+  [0.135, 0.9],
+  [0.14, 0.93],
+  [0.18, 0.95],
+  [0.187, 0.975],
+  [0.18, 1],
+  [0.11, 1],
+  [0.1, 0.9],
+]
+// The pattern covers half way round and turns over for the rest.
+export const jar = (corner: 'NE' | 'NW' | 'SW' | 'SE') => {
+  const n = 48,
+    g = new T.LatheGeometry(
+      silhouette.map(([r, y]) => new T.Vector2(r, y)),
+      n,
+    ),
+    [u, v, U, V] = atlas[`jar${corner}`],
+    { uv, position } = g.attributes
+  for (let i = 0; i < uv.count; i++) {
+    const t = 2 * uv.getX(i)
+    uv.setXY(i, u + U * (t > 1 ? 2 - t : t), v + V * Math.min(1, position.getY(i)))
+  }
+  return lifted([g])
 }

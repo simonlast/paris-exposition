@@ -36,6 +36,7 @@ Read these before you start. They are short.
 | `npm run check:assets` | Baked files, sources, expert areas and the log |
 | `npm run check:quick` | Every control of the interface, without drawing the scene |
 | `npm run perf:check` | Estimated frame time against main, no GPU needed ([guide](PERF.md)) |
+| `npm run join -- <branch>` | Merge main and finished branches, check, and remake only the baked files that no longer fit ([publishing](docs/publishing.md)) |
 | `npm run shelter` | Rebake sky light after changing static geometry |
 | `npm run record` | Rebuild the record of every photo comparison |
 | `npm run sources` | Rebuild the source list and thumbnails |

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { closeCity } from '../kit.ts'
+import { tussockGLSL, tussocks } from '../bedding.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
@@ -23,8 +24,10 @@ const streets = `
     road=mix(-3.,3.,wide.b);
   }
   float px=max(length(fwidth(vGround)),.001);
-  float grain=noise2(vGround*1.7)*.5+noise2(vGround*.21)*.5;
-  float patches=noise2(vGround*.045);
+  // Turn each layer another way, or the square cells of the noise line up.
+  vec2 askew=mat2(.82,.57,-.57,.82)*vGround, other=mat2(.36,.93,-.93,.36)*vGround;
+  float grain=noise2(askew*1.7)*.35+noise2(other*.61)*.25+noise2(vGround.yx*.21+askew*.03)*.4;
+  float patches=noise2(other*.045)*.65+noise2(askew*.019)*.35;
   // Footways run about four metres deep beside the carriageway.
   // Open courts and squares farther out are gravel and beaten earth.
   float walk=1.-smoothstep(-.5*px-.02,.5*px+.02,road);
@@ -36,13 +39,27 @@ const streets = `
   vec3 pale=vec3(.285,.268,.238)*(.78+.4*grain);
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
   setts*=1.-.3*gutter;
+  // Wheels keep to lines beside the kerb.
+  float line=road+.9*noise2(other*.07)+.25*grain;
+  float worn=smoothstep(.9,1.6,road)*(1.-smoothstep(4.4,5.8,road))*smoothstep(.3,.65,noise2(vGround.yx*vec2(.021,.09)));
+  setts*=1.-.22*worn*(.6*train(line/.97,.1,.38,px/.97)+.6*train(line/.41+.3*sin(line*2.),.2,.45,px/.41));
   diffuseColor.rgb=mix(setts,pale,walk);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.30),kerb*.7);
   diffuseColor.rgb=mix(diffuseColor.rgb,earth,1.-smoothstep(-5.1,-4.5,road));
   float tuft=noise2(vGround*.9)*.45+noise2(vGround*.17)*.35+noise2(vGround*4.1)*.2;
-  vec3 grass=mix(vec3(.040,.062,.020),vec3(.100,.110,.042),tuft)*(.8+.4*patches);
-  float lawn=smoothstep(.35,.62,plate.g+.12*(tuft-.5));
-  diffuseColor.rgb=mix(diffuseColor.rgb,grass,lawn);
+  // The same grass as the gardens of the site, with thatch where blades stand.
+  // Most of the city is street, so work it out only on lawns.
+  soft=px;
+  vec3 facing=normalize(vNormal);
+  if(plate.g>.2) {
+    vec4 sod=tussock(vGround);
+    float away=length(vViewPosition), steep=smoothstep(.25,.8,abs(dot(facing,normalize(vViewPosition))));
+    vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*shoots(vGround)*vec3(.72,.8,.68);
+    vec3 crown=vec3(.147,.158,.07)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
+    vec3 grass=mix(thatch,crown,smoothstep(3.,mix(17.,24.,steep),away))*grassTone(sod,1.);
+    float lawn=smoothstep(.56,.62,plate.g+.3*(sod.x-.5)+.1*(tuft-.5)+.34*(shoots(vGround)-.72));
+    diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
+  }
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
 `
 
@@ -76,6 +93,7 @@ export function city(scene: T.Scene) {
   paving.customProgramCacheKey = () => 'paris-streets'
   paving.onBeforeCompile = (s) => {
     s.uniforms.plan = { value: plan.picture }
+    s.uniforms.tussocks = { value: tussocks() }
     s.uniforms.kerbs = { value: plan.kerbs }
     s.uniforms.outskirts = { value: plan.outskirts }
     s.vertexShader =
@@ -83,6 +101,8 @@ export function city(scene: T.Scene) {
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGround=position.xz;')
     s.fragmentShader =
       'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
+      'float soft;\n#define TUFT_LOD(s) max(0.,log2(soft*256./(s)))\n' +
+      tussockGLSL +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', streets)

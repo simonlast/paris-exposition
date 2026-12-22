@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { loadDisplay } from './gantDisplay.ts'
 import { reliefTemplate } from './kit.ts'
 
 // Fixed catalogue of expensive, immutable kit shapes. All retain
@@ -70,7 +71,10 @@ export function decodeForms(data: ArrayBuffer) {
 // The procedural builders remain authoritative for research and generation.
 // A missing or invalid asset must reject the normal startup path.
 export async function loadForms() {
-  const response = await fetch(new URL('./architecture.bin', import.meta.url))
+  const [response] = await Promise.all([
+    fetch(new URL('./architecture.bin', import.meta.url)),
+    loadDisplay(),
+  ])
   if (!response.ok || !response.body) throw Error('Cannot load architecture pack')
   const bytes = await new Response(
     response.body.pipeThrough(new DecompressionStream('gzip')),

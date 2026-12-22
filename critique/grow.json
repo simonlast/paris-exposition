@@ -6,13 +6,6 @@
  },
  "photos": [
   {
-   "id": "A46172S",
-   "score": 94,
-   "guess": "Solved: x -4.75, z 521.69, eye 2.33, yaw 196.59, pitch 0.26, roll -1.48, fov 30.84, shift 0.023, near 6 (median miss 1.3%). It stands inside a wall of ours, 4 m wide, that the photograph does not have. Open that wall first",
-   "why": "The covered walk along the court. Its direction conflicts with located A46166S, see the spire",
-   "owner": "South esplanade"
-  },
-  {
    "id": "pc-esplanade-night",
    "score": 92,
    "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
@@ -31,13 +24,6 @@
    "score": 92,
    "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
    "why": "First high view over the north of the esplanade, at night. It ties five buildings and the bridge together, so it would show layout mistakes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A47172",
-   "score": 90,
-   "guess": "x -12, z 548, looking north-east to east (yaw 65). Fair: a wine tower shows over the wall at upper left",
-   "why": "East wall of the court with the car and sports paintings. The tower fixes which wall is which",
    "owner": "South esplanade"
   },
   {
@@ -675,14 +661,6 @@
    "why": "near-copy of A46175S"
   },
   {
-   "id": "A47171",
-   "why": "near-copy of A46175S"
-  },
-  {
-   "id": "A47125S",
-   "why": "near-copy of A47123S"
-  },
-  {
    "id": "A47173",
    "why": "near-copy of A47123S"
   },
@@ -823,10 +801,6 @@
    "why": "near-copy of A45568S"
   },
   {
-   "id": "A45499S",
-   "why": "near-copy of A45568S"
-  },
-  {
    "id": "A45573S",
    "why": "near-copy of A45572S"
   },
@@ -897,10 +871,6 @@
   {
    "id": "A47216S",
    "why": "near-copy of A47217S"
-  },
-  {
-   "id": "A45626S",
-   "why": "near-copy of A45625S"
   },
   {
    "id": "A45627S",
@@ -1187,10 +1157,6 @@
    "why": "near-copy of A46338S"
   },
   {
-   "id": "pc-gate-above",
-   "why": "near-copy of 696"
-  },
-  {
    "id": "A47243S",
    "why": "near-copy of A47242S"
   },
@@ -1261,6 +1227,18 @@
   {
    "id": "A45617",
    "why": "near-copy of A47997S"
+  },
+  {
+   "id": "A47225S",
+   "why": "near-copy of A47224S"
+  },
+  {
+   "id": "A47187S",
+   "why": "near-copy of A47186S"
+  },
+  {
+   "id": "A47189S",
+   "why": "near-copy of A47188S"
   },
   {
    "id": "A45564S",
@@ -1493,18 +1471,6 @@
   {
    "id": "A47246S",
    "why": "near-copy of A47245S"
-  },
-  {
-   "id": "A47189S",
-   "why": "near-copy of A47188S"
-  },
-  {
-   "id": "A47187S",
-   "why": "near-copy of A47186S"
-  },
-  {
-   "id": "A47225S",
-   "why": "near-copy of A47224S"
   }
  ]
 }

@@ -13,8 +13,8 @@ import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
-import { espritNouveau } from '../outer/espritNouveau.ts'
-import { halteRelais } from '../outer/halteRelais.ts'
+import { espritLawn, espritNouveau } from '../outer/espritNouveau.ts'
+import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { bills, fabertLamps, fence, metroEntrance } from '../gates/fence.ts'
@@ -133,9 +133,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       const mesh = new T.Mesh(geometry, materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
-      mesh.castShadow =
-        finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
-      mesh.receiveShadow = true
+      mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
+      // The lantern's own bars and roofs would blot the glass with shadow. In
+      // the photographs a facet turned to the sun is evenly bright.
+      mesh.receiveShadow = finish !== 'lattice'
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       const reach = goodsReach[name]
@@ -179,6 +180,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     ),
     hang,
   )
+  within(outerFrames["L'Esprit Nouveau"](), espritLawn)
+  within(outerFrames['Halte-relais'](), halteLawn)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
