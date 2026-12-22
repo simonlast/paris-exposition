@@ -160,6 +160,25 @@ function exposure(id: string): {
     // Its back, under an even sky.
     case 'A45414S':
       return { sun: paris(157, 9), haze: 0.8, strength: 1.8, sky: 0.95, environment: 0.8 }
+    // Provence. The house faces the morning, with its north side in shade.
+    case 'A45671S':
+      return { sun: paris(189, 9.6), haze: 0.4, strength: 4, sky: 0.72, environment: 0.58 }
+    case 'A45647S':
+      return { sun: paris(182, 10.4), haze: 0.45, strength: 3.8, sky: 0.85, environment: 0.7 }
+    // The avenue front lies under the chestnuts. The sun comes past it from the
+    // east in August and into the west jambs of the arches in September.
+    case 'A46128S':
+      return { sun: paris(233, 9.6), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
+    case 'A46192S':
+      return { sun: paris(248, 15.2), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
+    // The court under a white sky, and the fireplace on a dull day in October.
+    case 'A46145S':
+      return { sun: paris(240, 13), haze: 0.85, strength: 1.8, sky: 1.05, environment: 0.9 }
+    case 'A47900S':
+      return { sun: paris(303, 12), haze: 0.97, strength: 0.25, sky: 1.55, environment: 1.3 }
+    // Taken from the avenue into the shade of the gallery.
+    case 'A45649S':
+      return { sun: paris(182, 10.6), haze: 0.4, strength: 3.8, sky: 1, environment: 0.85 }
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }

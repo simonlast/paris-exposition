@@ -22,6 +22,11 @@ import { dutchPavilion } from './netherlands.ts'
 import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
 import { dutchHall, dutchWindows } from './netherlandsHall.ts'
 import { holland } from './netherlandsPlan.ts'
+import { provencePavilion } from './provence.ts'
+import { provenceGarden } from './provenceGarden.ts'
+import { provencePictures } from './provenceHearth.ts'
+import { provence } from './provencePlan.ts'
+import { reimsLibrary } from './reims.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
@@ -102,12 +107,22 @@ export function coursFrames() {
   // along that sight line until the tower lines up puts it here.
   const house = new T.Matrix4().makeRotationY(5.71 * rad).setPosition(japanSite.x, 0, japanSite.z)
   const gate = places.find((p) => p.kind === 'gate')!
+  const provencal = new T.Matrix4()
+    .makeRotationY(5.71 * rad)
+    .setPosition(provence.site.x, 0, provence.site.z)
+  const shelf = provence.library
+  const reims = provencal
+    .clone()
+    .multiply(new T.Matrix4().makeRotationY(-shelf.turn).setPosition(shelf.x, 0, shelf.z))
+    .multiply(new T.Matrix4().makeTranslation(shelf.half, 0, 0))
   return {
     gate: site(gate, 0, 0, -90),
     czech: site(cz, czechSite.prow, 0, -90),
     japan: house,
     poland,
     netherlands: site(nl, nl.w / 2 - holland.east, 0, 90),
+    provence: provencal,
+    reims,
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -135,6 +150,8 @@ export const coursForms = {
   Czechoslovakia: () => czechPavilion(),
   Netherlands: () => dutchPavilion(),
   'Netherlands inside': () => dutchHall(),
+  Provence: () => provencePavilion(),
+  'Library of Reims': () => reimsLibrary(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -240,6 +257,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.netherlands, dutchWindows)
   within(frames.netherlands, dutchGarden)
   within(frames.netherlands, dutchLawn)
+  add('Provence', frames.provence)
+  add('Library of Reims', frames.reims)
+  within(frames.provence, provencePictures)
+  within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco, true)
   add('Monaco garden', frames.monaco, true)
