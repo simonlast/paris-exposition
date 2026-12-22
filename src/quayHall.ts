@@ -3,14 +3,19 @@ import { both, group, box, beam } from './kit.ts'
 
 // Éditions Albert Lévy, plot 55. The sign and balcony face the river in
 // A45420S. The side elevation and undercroft are visible in A73764X.
-// Retain the plan width. Depth, structure and colours remain estimates.
+// Retain the plan width. Depth and structure remain estimates.
+// Colours are A45420S beside the white hull of the second boat. Its bare
+// posts have gone grey, the front is a cool grey board in shade, and only
+// the new wood of the rail and the cornice is still warm.
 const centre = -57.83,
   width = 11.75,
   setback = 4.18
-const frame = 0x78614a,
-  shadow = 0x332925,
+const frame = 0x958d7b,
+  shadow = 0x413c38,
   infill = 0xe9dfc9,
-  glass = 0x394146
+  board = 0xb1aca3,
+  fresh = 0xb7a588,
+  glass = 0x3c4246
 
 // A45420S x=150…536, y=535…619. Condensed block capitals, without
 // accents on the photographic lettering. Units are twentieths of cap height.
@@ -55,7 +60,7 @@ function heading(scene: T.Scene) {
     bevelThickness: 0.14,
   })
   g.center().scale(10.15 / x, 0.034, 0.042)
-  const mesh = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xeee5d2, roughness: 0.65 }))
+  const mesh = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xdcd8d0, roughness: 0.65 }))
   mesh.rotation.y = Math.PI
   mesh.position.set(centre, 4.95, 65.032 + setback)
   mesh.castShadow = mesh.receiveShadow = true
@@ -171,18 +176,18 @@ export function quayHall(scene: T.Scene) {
       for (let j = 0; j < 31; j++)
         box((j - 15) * 0.39, 6.11, 70.27 + side * 5.26, 0.108, 0.15, 0.44, 0x988771)
     }
-    box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, frame)
+    box(0, 6.26, 70.27, width + 0.72, 0.19, 11.11, fresh)
 
     // A45420S. Deep jambs around the central light, a closer pitch of
     // pale verticals in its lower half, two shorter lights by the corners.
     for (const side of both) {
-      box(side * 5.494, 0.02, 65.31, 0.445, 4.09, 0.263, infill)
-      box(side * 2.68, 0.02, 65.31, 2.11, 4.09, 0.263, infill)
+      box(side * 5.494, 0.02, 65.31, 0.445, 4.09, 0.263, board)
+      box(side * 2.68, 0.02, 65.31, 2.11, 4.09, 0.263, board)
     }
     for (const x of [-4.48, 0, 4.48]) {
       const w = x === 0 ? 3.25 : 1.54
       const h = x === 0 ? 4.09 : 2.66
-      if (x) box(x, h, 65.31, w, 4.11 - h, 0.263, infill)
+      if (x) box(x, h, 65.31, w, 4.11 - h, 0.263, board)
       box(x, 0.02, 65.421, w, h - 0.02, 0.11, glass)
       for (const side of both) box(x + side * (w / 2 - 0.074), 0.02, 65.225, 0.15, h, 0.24, shadow)
       box(x, h - 0.13, 65.225, w, 0.15, 0.24, shadow)
@@ -197,11 +202,19 @@ export function quayHall(scene: T.Scene) {
 
     // Guardrail over the Seine and short returns to the wall.
     function rail(span: number) {
-      box(0, 0.02, 0, span, 0.22, 0.19, frame)
-      box(0, 1.11, 0, span, 0.092, 0.145, 0xba9864)
+      box(0, 0.02, 0, span, 0.22, 0.19, 0xa39682)
+      box(0, 1.11, 0, span, 0.092, 0.145, fresh)
       const count = Math.round(span / 0.226)
       for (let j = 0; j <= count; j++)
-        box(span * (j / count - 0.5), 0.22, 0, 0.056, 0.9, 0.078, 0xa58756)
+        box(
+          span * (j / count - 0.5),
+          0.22,
+          0,
+          0.056,
+          0.9,
+          0.078,
+          j % 7 === 3 ? 0x9a8a72 : j % 3 ? 0xab997d : 0xb3a187,
+        )
     }
     group(0, 0, 61.1, 0, () => rail(width - 0.22))
     for (const side of both) group((side * (width - 0.22)) / 2, 0, 63.15, 90, () => rail(4.1))

@@ -14,7 +14,7 @@ import { waterLevel } from './renderer/riverCamera.ts'
 // +x toward the bridge, +z toward the left bank. Colours are estimates.
 const milk = 0xf1e9d8,
   iron = 0x536062,
-  navy = 0x3d506f,
+  navy = 0x3f4960,
   wine = 0x985437 // rust, against the white posts in A73765X
 const halfBeam = 2.5
 // Metres from the abutment wall to the edge moulding, inferred from
@@ -1052,7 +1052,7 @@ function bowLanding(start: number, end: number, cap: boolean) {
       shade.setHex(0xc6c1b3)
     } else if (Math.abs(point.x - 14.9) < 0.5 && Math.abs(point.z - 0.37) < 0.5) {
       shade.setHex(0x65594f).multiplyScalar(0.06 + (0.94 * (point.y - 0.597)) / (landing - 0.597))
-    } else shade.setHex(cap ? 0xc6c1b3 : 0x7589a2)
+    } else shade.setHex(cap ? 0xc6c1b3 : 0x616d80)
     color.setXYZ(i, shade.r, shade.g, shade.b)
   }
   g.setAttribute('color', color)
@@ -1155,7 +1155,7 @@ function bow() {
   // Cut the openings through the stair supports. Opposite reveals
   // share a solid centre. Neither photo resolves the space behind them.
   const wall = (left: number, right: number, low: number, high: number) =>
-    box((left + right) / 2, low, 0, right - left, high - low, 2.58, 0xbbbfc2)
+    box((left + right) / 2, low, 0, right - left, high - low, 2.58, 0x9b9fa4)
   for (const [index, [a, b, bottom, top]] of panels.entries()) {
     const mid = (a + b) / 2
     const left = start + Math.floor((a - start) / tread) * tread
@@ -1209,7 +1209,7 @@ function bow() {
             z,
             depth,
             raised ? 0.018 : 0.01,
-            raised ? 0x657999 : 0x9aa6af,
+            raised ? 0x4f5a72 : 0x838b95,
           )
         }
       }
@@ -1267,7 +1267,7 @@ function bow() {
     drum(x, shaftFoot, z, shaftRadius, shaftHeight, 0x78523f, 12)
     // drum() adds half a facet. Put its edge beneath the spot centres.
     group(x, 1.75, z, 180 / 16 - bearing, () => {
-      drum(0, 0, 0, cuffRadius, cuffHeight, 0x8593ae, 16)
+      drum(0, 0, 0, cuffRadius, cuffHeight, 0x727d93, 16)
       relief('boat-head', standardHead, 0, 0, 0, 1, 1, 1, milk, -180 / 16)
     })
   }
@@ -1322,7 +1322,7 @@ function terrace(y: number, white: boolean) {
       ][setting],
     )
     drum(x, y, z, 0.017, rim - y + 0.44, 0x513a26, 6)
-    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0xa45d4d : 0xe4c485, j * 11)
+    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0x945a4e : 0xd6bd8c, j * 11)
   }
 }
 // A45420S x960–1260 y1190–1300. The inclined landing runs obliquely
