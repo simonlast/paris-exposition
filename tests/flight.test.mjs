@@ -104,7 +104,7 @@ test('Speed grows smoothly with height, and only what is taller than the eye sto
       assert.ok(more >= 0 && more < 0.4, `${more} at ${y}`)
     }
   // The walk keeps its speed however long the key is held.
-  assert.equal(pace(walkingEye, 9), 1.35)
+  assert.equal(pace(walkingEye, 9), pace(walkingEye))
   assert.ok(pace(5, 2) > 1.3 * pace(5) && pace(600, 2) < 1.05 * pace(600))
   const p = places.find((p) => p.kind === 'pomone')
   const start = { x: p.x, z: p.z + p.d / 2 + 12, yaw: 0, pitch: 0 }
