@@ -82,4 +82,20 @@ export const archiveSources: Target[] = [
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
+  {
+    id: 'A45693S',
+    title: 'Porte d’Orsay · Boileau and Voguet',
+    kind: 'Period photograph',
+    source:
+      'https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-porte-d-orsay/617a7a42cf8b8968b337a4cd',
+    credit: 'Auguste Léon, 17 July 1925 · Musée départemental Albert-Kahn',
+    locator: 'A45693S · From the Quai d’Orsay, looking west',
+    question: 'Which crafts does the canvas name, and how does it hang from the beam?',
+    related: 'A45626S',
+    preview: 'photos/A45693S.jpg',
+    full: 'photos/full/A45693S.jpg',
+    size: '1484 × 2000',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
 ]

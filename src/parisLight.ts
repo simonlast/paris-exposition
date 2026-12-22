@@ -45,6 +45,9 @@ function exposure(id: string) {
     case 'A45525':
     case 'A46137S':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // A veiled July sky over the quay. The front has no cast shadow.
+    case 'A45693S':
+      return { sun: paris(198, 9.5), haze: 0.88, strength: 1.3, sky: 0.92, environment: 0.76 }
     // Summer morning. The hoods throw their shadow down to the left.
     case 'A46338S':
       return { sun: paris(195, 9.9), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.7 }

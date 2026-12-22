@@ -501,6 +501,29 @@ const arc = (x: number, y: number, rx: number, ry: number, from: number, to: num
   })
 const { PI } = Math
 const strokes: Record<string, [number, number[][][]]> = {
+  "'": [
+    0.12,
+    [
+      [
+        [0.08, 1],
+        [0.04, 0.76],
+      ],
+    ],
+  ],
+  Y: [
+    0.82,
+    [
+      [
+        [0, 1],
+        [0.41, 0.46],
+        [0.82, 1],
+      ],
+      [
+        [0.41, 0.46],
+        [0.41, 0],
+      ],
+    ],
+  ],
   A: [
     0.86,
     [

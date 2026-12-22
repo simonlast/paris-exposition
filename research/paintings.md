@@ -57,3 +57,14 @@ What was restored:
 - The upper left of the first panel stands behind a chestnut in both photographs. It is filled with palm fibre from the same panel and kept soft. A figure may have stood in its lower part. None was invented.
 - Two corners behind leaves in the second and third panels continue the sail and the sea beside them.
 - Nine spots of mould on the plate were cleared.
+
+## L'Art décoratif · Voguet
+
+Canvas 5.2 m wide and 12 m high on the Porte d'Orsay. The [official report](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0183), volume II, plate XLIX, names the painter and the title.
+
+| Plate | Date | Gives |
+|---|---|---|
+| A45692S, A45693S | 17 July 1925 | The whole canvas from one tripod, 57 scan pixels to the metre |
+| CNAM-II-49 | 1925 | A half-tone from nearer the gate. Used to check shapes only |
+
+`tools/voguet.py` averages the two autochromes, takes the clean one wherever a scratch or fleck makes them differ, removes the grain and brings back the contrast. The words LA SCULPTURE, LA MODE, LE MEUBLE, LE LIVRE, PEINTURE, FER FORGÉ, LES TISSUS, LA CÉRAMIQUE and ARCHITECTURE are as the plates give them. Small letters are at the limit of the plates and were not sharpened by hand. Absolute colour is an estimate: white is set from the lettering.
