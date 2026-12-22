@@ -34,6 +34,10 @@ At the right size the figure comes out clearly: two leaves with a deep hook, a b
 
 The garden door stands open in A47096S with a cord across it, and tiles cover the whole back wall of the porch. The brass frame built earlier is not in any plate and is gone. The blocks beside the steps are square.
 
+The shop windows open 1.7 m to the right of the name in A47967S, more than a square opening allows, so their returns are splayed. The camera of that plate sees every object in them. [gant.mjs](../../tools/storefront/gant.mjs) puts each one on its own line of sight and takes its colour from the plate. South window: a long skin drawn up to the top corner, two capped figures leaning on gloved hands, one in a dark coat with a pale front, a fourth at the end, gloves and a dark dress on a wire, dark skins and white cloth on the floor. North window: a great pale skin hung from a rail, a dark board, two busts and loose gloves. The depth of each object is a guess.
+
+The animals above them are carved from the same plate by [animals.py](../../tools/gant/animals.py): what is darker than the plaster around it lies deeper, to 21 mm. The true depth is unknown. The crown has three steps at half widths of 2.04, 1.40 and 0.82 m, about 32 cm apart.
+
 The two globes on the southern steps of each display come from A47967S. Their twins on the far side of the building, the exact glass and the northern hip bars are inferred.
 
 Run `node --test tests/gant.test.mjs` for physical first hits across both window pairs, the portal, the three flights, the curved soffit and the roof seams. The collision check covers the low mesh and preserves routes past both sides. The doors remain closed.

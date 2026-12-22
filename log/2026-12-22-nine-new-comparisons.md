@@ -12,6 +12,8 @@ The first photographs from the list in [grow](../critique/grow.md), located in t
 - Holding the plate level while solving keeps lens and distance apart. Without it, a solution with a pitch of 11 degrees fits as well and is wrong.
 - When our own lamp or tree stands in front of the lens, `near` cuts it away. Cut no further than needed, or the ground at the foot of the picture goes too.
 
+- The Louvre from the avenue (A45560S) had a camera 10 m too far west, fitted while the building stood elsewhere. A lamp post then filled the view. Solved again from twelve marks, the lamp falls where the photograph has it. When something of ours blocks a view, doubt the camera before the object.
+
 ## Did not work
 
 - The south-west corner of the Cour des Métiers (A46172S) solves well, but the camera stands inside a wall of ours, 4 m wide. The photograph has no wall there. The solved camera waits in `critique/grow.json`.

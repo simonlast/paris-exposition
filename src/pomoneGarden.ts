@@ -1,3 +1,4 @@
+import { lawn, turfed } from './gardens.ts'
 import { wireChairs } from './pomoneWire.ts'
 import { gardenFinish } from './pomoneBeds.ts'
 import {
@@ -386,6 +387,16 @@ export function pomoneGarden(
     0.018,
     9.54,
     0x556130,
+  )
+  lawn(36.017, 134.42, 1.897, 10.03, 0.03)
+  turfed(
+    [
+      [36.95, 129.47],
+      [37.53, 129.47],
+      [38.12, 139.01],
+      [36.95, 139.01],
+    ],
+    () => 0.03,
   )
   gardenFinish(scene, leaves, stucco)
 }

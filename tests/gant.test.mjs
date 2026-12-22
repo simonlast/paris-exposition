@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { gant } from '../src/gant.ts'
+import { decodeDisplay, pane } from '../src/gantDisplay.ts'
 import { gantGlass, gantRoof, roofHeight } from '../src/gantFace.ts'
 import { gantTile, gantTileSize } from '../src/gantTile.ts'
 import { flush, group } from '../src/kit.ts'
@@ -16,7 +19,7 @@ flush(scene, new T.MeshBasicMaterial())
 // Painted shapes are pooled by distance. The tests only need the roof among them.
 const meshes = scene.children.filter((o) => o.isInstancedMesh)
 const glass = new T.Mesh(gantGlass(), new T.MeshBasicMaterial())
-glass.position.set(p.x, p.h, p.z)
+glass.position.set(p.x, p.h - gantRoof.sunk, p.z)
 glass.updateMatrixWorld()
 const origin = new T.Vector3(p.x, 0, p.z)
 function hit(x, y, z, dx, dy, dz) {
@@ -32,9 +35,10 @@ test('Ganterie case recesses, open door and its cord, clipped shoulders and thre
   for (const s of [-1, 1]) {
     for (const z of [-2.943, 2.943]) {
       const limit = (y) => s * hit(s * 6, y, z, -s, 0, 0).x - half
-      near(limit(1.3), 0.133)
-      assert.ok(limit(0.835) - limit(1.3) > 0.39)
-      assert.ok(limit(2.07) - limit(1.3) > 0.4)
+      // Through the glass to the back of the hollow behind it.
+      near(limit(1.3), -0.76)
+      assert.ok(limit(0.835) - limit(1.3) > 1.2)
+      assert.ok(limit(2.07) - limit(1.3) > 1.2)
     }
     const rear = (x, y) => hit(s * x, y, 10, 0, 0, -1).z - end
     near(rear(0.19, 1.3), 0.012)
@@ -50,6 +54,26 @@ test('Ganterie case recesses, open door and its cord, clipped shoulders and thre
   }
 })
 
+test('Ganterie windows hold their goods behind the glass and inside the hollow', () => {
+  const pack = gunzipSync(readFileSync(new URL('../src/gantDisplay.bin', import.meta.url)))
+  const data = pack.buffer.slice(pack.byteOffset, pack.byteOffset + pack.byteLength)
+  const [south, north, ...panels] = decodeDisplay(data)
+  for (const [name, g] of panels) {
+    // Carved into the wall, never proud of it, and shallower than its hollow.
+    g.computeBoundingBox()
+    const { min, max } = g.boundingBox
+    assert.ok(max.z < 0.001 && min.z > -0.028, `${name} runs from ${min.z} to ${max.z}`)
+    near(max.x, 2.0325)
+  }
+  for (const [side, g] of [south, north]) {
+    g.computeBoundingBox()
+    const { min, max } = g.boundingBox
+    assert.ok(max.z < pane.z - 0.004, `${side} goods touch the glass at ${max.z}`)
+    assert.ok(min.z > -0.76 && min.x > -2.05 && max.x < 2.05, side + ' goods leave the window')
+    assert.ok(g.index.count / 3 < 40000)
+    assert.ok(g.index.array.every((i) => i < g.attributes.position.count))
+  }
+})
 test('Ganterie covered front and hipped glass roof leave no slot against sky', () => {
   const front = (y) => -hit(0, y, -10, 0, 0, 1).z - end
   near(front(0.02), 1.315)
@@ -65,11 +89,13 @@ test('Ganterie covered front and hipped glass roof leave no slot against sky', (
     near(hit(0.27, p.h - 0.05, 10 * s, 0, 0, -s).z * s, end)
     near(hit(10 * s, p.h - 0.05, 0.3, -s, 0, 0).x * s, half)
     const above = (x, z) => hit(x, 9, z, 0, -1, 0).y - p.h
-    near(above(0.12, 2.5 * s), gantRoof.rise, 0.06)
-    near(above(0.12, 6.7 * s), roofHeight(0.12, 6.7), 0.01)
-    for (const u of [0.15, 1.4, 3.6]) {
+    near(above(0.12, 2.5 * s), gantRoof.rise - gantRoof.sunk, 0.06)
+    near(above(0.12, 5.9 * s), roofHeight(0.12, 5.9) - gantRoof.sunk, 0.01)
+    // The eaves lie behind the parapet.
+    near(above(0.12, 6.6 * s), 0)
+    for (const u of [0.15, 1.4, 2.9]) {
       const field = above(u * s, 0.28)
-      near(field, roofHeight(u, 0.28), 0.014)
+      near(field, roofHeight(u, 0.28) - gantRoof.sunk, 0.014)
       const rise = above(u * s, 0) - field
       assert.ok(rise > 0.008 && rise < 0.04, `bar stands ${rise} above the glass`)
     }

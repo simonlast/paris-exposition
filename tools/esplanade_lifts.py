@@ -176,6 +176,99 @@ def lettered():
     return im
 
 
+
+def jars():
+    """The four enamelled jars of the Cour des Metiers, half way round each.
+
+    Redrawn line for line: 'jarNE' from A46168S, 'jarNW' from A46172S, 'jarSW' and
+    'jarSE' from A47172. They are too small in the plates to lift. Height runs from
+    foot to lip, as measured on each plate; the half turned away is inferred."""
+    S, W, H = 4, 300, 380
+    ground, gilt, dull, copper = (30, 33, 42), (104, 168, 194), (84, 128, 142), (56, 66, 104)
+
+    def blank():
+        im = np.zeros((H * S, W * S, 3), np.uint8)
+        im[:] = ground
+        return im
+
+    P = lambda a, v: (round(a * W * S), round((1 - v) * H * S))
+    path = lambda im, pts, tone, w: cv2.polylines(im, [np.int32([P(*p) for p in pts])], False, tone, round(w * S), cv2.LINE_AA)
+    fill = lambda im, pts, tone: cv2.fillPoly(im, [np.int32([P(*p) for p in pts])], tone, cv2.LINE_AA)
+
+    def zigzag(im, v, rise, n, tone, w, phase=0):
+        path(im, [((i + phase) / 2 / n, v + (rise if i % 2 else 0)) for i in range(-2, 2 * n + 3)], tone, w)
+
+    def wave(im, v, rise, n, tone, w):
+        path(im, [(t / 200, v + rise * np.sin(t / 200 * n * 2 * np.pi)) for t in range(201)], tone, w)
+
+    ne = blank()
+    for i in range(22): path(ne, [((i + .5) / 22, .855), ((i + .5) / 22, .905)], gilt, 3)
+    for k in range(5): zigzag(ne, .8 - .034 * k, -.05, 6, gilt if k % 2 else dull, 2.4)
+    n = 12
+    for i in range(n + 1):
+        for v, r, tone in ((.575, .03, gilt), (.545, .03, copper), (.605, .03, copper)):
+            c = (i + (0 if v == .575 else .5)) / n
+            fill(ne, [(c - .4 / n, v), (c, v + r), (c + .4 / n, v), (c, v - r)], tone)
+    zigzag(ne, .64, -.035, 12, gilt, 2)
+    for k in range(3): zigzag(ne, .5 - .03 * k, -.04, 6, dull, 2)
+    for i in range(7):
+        c = i / 6
+        path(ne, [(c, .4), (c, .08)], gilt, 2.2)
+        for v in np.arange(.12, .39, .025):
+            for q in (-1, 1): path(ne, [(c, v), (c + q * .025, v + .02)], dull, 1.6)
+
+    nw = blank()
+    for v in (.86, .885, .91): wave(nw, v, .006, 11, gilt, 3)
+    for k, v in enumerate((.815, .77, .725, .675, .62)): wave(nw, v, .009 + .002 * k, 8, gilt, 4)
+    wave(nw, .545, .016, 4, gilt, 5)
+    for c in (0, 1):
+        for i in range(-6, 7):
+            path(nw, [(c + i * .017, .56), (c + i * .017, .47)], gilt, 3.4)
+            path(nw, [(c + i * .017, .44), (c + i * .014, .3)], copper, 3)
+    for q in (0, 1):
+        g = lambda a: abs(q - a)
+        path(nw, [(g(.12), .55), (g(.24), .44), (g(.76), .44)], gilt, 3)
+    zigzag(nw, .41, .03, 8, gilt, 4)
+    fill(nw, [(0, .46), (.11, .46), (.11, .3), (0, .3)], ground)
+    fill(nw, [(1, .46), (.89, .46), (.89, .3), (1, .3)], ground)
+    for i in range(-6, 7):
+        for c in (0, 1): path(nw, [(c + i * .017, .44), (c + i * .014, .3)], copper, 2.6)
+    for i in range(6): path(nw, [(.25 + i * .1, .4), (.25 + i * .1, .07)], gilt, 3)
+
+    sw = blank()
+    zigzag(sw, .85, .04, 11, gilt, 2.6)
+    n = 8
+    for i in range(n + 1):
+        c = i / n
+        fill(sw, [(c - .014, .84), (c + .014, .84), (c + .02, .69), (c - .02, .69)], gilt)
+        fill(sw, [(c + .5 / n - .018, .7), (c + .5 / n + .018, .7), (c + .5 / n + .018, .47), (c + .5 / n - .018, .47)], dull)
+        fill(sw, [(c - .03, .66), (c + .03, .66), (c + .03, .6), (c - .03, .6)], copper)
+        fill(sw, [(c - .044, .595), (c + .044, .595), (c + .044, .515), (c - .044, .515)], gilt if i % 2 else dull)
+        fill(sw, [(c + .5 / n - .044, .505), (c + .5 / n + .044, .505), (c + .5 / n + .044, .42), (c + .5 / n - .044, .42)], dull if i % 2 else gilt)
+        fill(sw, [(c - .012, .505), (c + .012, .505), (c + .02, .42), (c - .02, .42)], copper)
+        fill(sw, [(c - .017, .41), (c + .017, .41), (c + .008, .08), (c - .008, .08)], gilt)
+
+    se = blank()
+    fill(se, [(0, .84), (1, .84), (1, .76), (0, .76)], dull)
+    for v in (.775, .795, .815): zigzag(se, v, .015, 22, ground, 2.4)
+    for k, v in enumerate((.745, .725, .705, .688)): path(se, [(0, v), (1, v)], copper if k % 2 else gilt, 3)
+    for i in range(9):
+        for v, o in ((.65, 0), (.575, .5)):
+            c = (i + o) / 8
+            fill(se, [(c - .038, v), (c, v + .036), (c + .038, v), (c, v - .036)], gilt if (i + (o > 0)) % 3 else copper)
+    for i in range(25): path(se, [(i / 24, .52), (i / 24, .4 - .16 * (i % 3 == 0))], copper if i % 3 else dull, 2.2)
+
+    roll = np.random.default_rng(5)
+    out = {}
+    for k, im in dict(NE=ne, NW=nw, SW=sw, SE=se).items():
+        im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)
+        # Hand-laid enamel: the tone drifts and each line is a little uneven.
+        g = cv2.resize(roll.normal(0, 1, (H // 5, W // 5)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+        out['jar' + k] = np.clip(im * (1 + .1 * g[..., None]), 0, 255)
+    return out
+
+
+images |= jars()
 images['letters'], images['shown'] = lettered(), workshop(1)
 images['pylon'] = pylon()
 

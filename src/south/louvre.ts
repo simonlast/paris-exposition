@@ -774,15 +774,22 @@ function entrance() {
       for (const y of [0.06, 0.75, 1.35, 1.95, 2.55, 3.28])
         box(mid, y, back + 0.03, 1.5, 0.05, 0.05, 0x2c3e55)
     })
-    whole('entree', entree, mid, 2.86, back + 0.07)
+    // A45560S reads SORTIE on the left and the start of ENTREE on the right.
+    whole(
+      s < 0 ? 'sortie' : 'entree',
+      () => doorName(s < 0 ? 'SORTIE' : 'ENTREE'),
+      mid,
+      2.86,
+      back + 0.07,
+    )
     box(mid + 0.35, 0.95, back + 0.09, 0.03, 1.0, 0.03, 0xe8e2d0, 0, 0, 0.5)
   }
   whole('jamb', jamb, 0, 0.06, back + 0.05)
 }
-const entree = () =>
+const doorName = (name: string) =>
   fuse(
     slab(0, -0.03, -0.01, 0.56, 0.17, 0.02, 0x2c2a26),
-    painted(solid(spread('ENTREE', 0, 0, 0.48, 0.11, 0.018), -0.002, 0.01), 0xd9b970),
+    painted(solid(spread(name, 0, 0, 0.48, 0.11, 0.018), -0.002, 0.01), 0xd9b970),
   )
 const jamb = () =>
   sheet(
@@ -915,13 +922,15 @@ const lawns: [number, number][][] = [
     [10.4, 11.9],
   ],
 ]
-function turf(line: [number, number][]) {
-  const curve = new T.CatmullRomCurve3(
+const rounded = (line: [number, number][]) =>
+  new T.CatmullRomCurve3(
     line.map(([x, z]) => new T.Vector3(x, 0, z)),
     true,
     'catmullrom',
     0.6,
   )
+function turf(line: [number, number][]) {
+  const curve = rounded(line)
   const cx = line.reduce((s, p) => s + p[0], 0) / line.length,
     cz = line.reduce((s, p) => s + p[1], 0) / line.length
   return sheet(
@@ -939,7 +948,14 @@ function turf(line: [number, number][]) {
 function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
-    turfed(line, () => 0.06, { wild: true })
+    turfed(
+      rounded(line)
+        .getPoints(60)
+        .slice(0, -1)
+        .map((p) => [p.x, p.z] as const),
+      () => 0.05,
+      { wild: true },
+    )
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
   // Two beds flank the entrance walk, white and then dark red.
