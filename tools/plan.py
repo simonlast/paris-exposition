@@ -74,7 +74,7 @@ for row in [
 (62,'Japon',651,368,84,30,9,'japan','A45712S'),(63,'Autriche',553,381,65,23),
 (64,'Monaco',484,390,26,26,9,'hall','A45403'),(65,'Suède',412,398,66,23,9,'colonnade','A45526'),
 (66,'Pologne',313,409,82,22,23,'poland','A45677'),(67,'Pays-Bas',215,421,73,21,12),
-(68,'Tchécoslovaquie',118,434,75,22),(69,'Provence',130,504,83,22,7,'chalet','A45402'),
+(68,'Tchécoslovaquie',118,434,75,22,10,'hall','A45401S'),(69,'Provence',130,504,83,22,7,'chalet','A45402'),
 (70,'Pavillon nº 70',262,487,64,23),(71,'Pavillon nº 71',336,479,54,21),
 (72,'Pavillon nº 72',411,468,54,20),(73,'Pavillon nº 73',480,460,25,21),
 (74,'Pavillon nº 74',545,453,75,22),(75,'Belgique',659,438,85,23,12,'hall','A47136S'),
@@ -91,7 +91,7 @@ for row in [
 (103,'Pavillon nº 103',637,539,29,56),(106,'Pavillon du tourisme',833,541,24,47,23,'tourism'),
 (110,'Pavillon nº 110',1098,546,38,32),(114,'Pavillon nº 114',1159,524,43,43,11,'octagon')]:
     cours(*row)
-add('C','Porte de la Concorde',324,-155,25,25,20,'gate',-5.71,'A47212S')
+add('C','Porte de la Concorde',338.3,-155.3,25,25,20,'gate',-5.71,'A47212S')
 add('H','Porte d’honneur',0,-184,33,6,12,'honour')
 add('GP','Grand Palais',-99,-271,88,213,42,'palace',0,'A46143S')
 add('GP','Grand Palais · transept',-172,-277,58,75,27,'palace')

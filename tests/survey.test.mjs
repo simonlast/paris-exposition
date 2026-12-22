@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { matches, comparisonViews, findMatch } from '../src/matches.ts'
 import { survey } from '../src/survey.ts'
-import { flightFloor, walkable, places, stops } from '../src/model.ts'
+import { extent, flightFloor, walkable, places, stops } from '../src/model.ts'
 import { sizeOf } from './jpeg.mjs'
 import { future } from '../src/future.ts'
 import crops from '../src/plateCrops.json' with { type: 'json' }
@@ -39,5 +39,6 @@ test('Each study can be left at the camera station, including over water', () =>
       assert.ok(Number.isFinite(m[k]), m.id + ' ' + k)
     assert.ok(stops[m.stop] && (!m.ref || places.some((p) => p.ref === m.ref)), m.id)
     assert.ok(m.flight ? m.y >= flightFloor(m.x, m.z) : walkable(m.x, m.z), m.id)
+    assert.ok(m.x > extent.west && m.x < extent.east, m.id + ' can be linked')
   }
 })
