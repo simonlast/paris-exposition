@@ -76,6 +76,10 @@ export type Front = {
   terrace?: readonly (readonly [from: number, to: number, high: number, out: number])[]
   // A garden wall stands free, this thick.
   thick?: number
+  // A railing of so many metres along the top of such a wall.
+  fence?: number
+  // Rounded gables that finish the bays below them, above the cornice.
+  crowns?: readonly (readonly [from: number, to: number, rise: number])[]
   canopies?: readonly (readonly [at: number, wide: number, y: number])[]
   // How the front turns into its neighbours at either end, so that mouldings
   // meet on the mitre: 1 for a square corner. `past` is how far the neighbour
@@ -1084,6 +1088,61 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
   if (front.parapet) {
     const p = front.parapet
     parapet(p.from ?? 0, p.to ?? long, eaves + 0.04, p.high, 0.02, p.every ?? 2.6, p.open ?? true)
+  }
+
+  if (front.fence) {
+    const o = -(front.thick ?? 0) / 2
+    rail(
+      [
+        [0, eaves, o],
+        [long, eaves, o],
+      ],
+      front.fence,
+      1,
+    )
+  }
+
+  for (const [a, b, rise] of front.crowns ?? []) {
+    const o = forward((a + b) / 2),
+      steps = 14,
+      far = -2.4
+    const base = eaves + 0.04
+    const top = (k: number, over: number): readonly [number, number] => {
+      const t = (Math.PI * k) / steps
+      const half = (b - a) / 2 + over
+      return [(a + b) / 2 - half * Math.cos(t), base + (rise + over) * Math.sin(t)]
+    }
+    for (let k = 0; k < steps; k++) {
+      const [u0, y0] = top(k, 0),
+        [u1, y1] = top(k + 1, 0),
+        [v0, z0] = top(k, 0.32),
+        [v1, z1] = top(k + 1, 0.32)
+      pack.place(at, Skin.wall, [
+        [u0, base, o],
+        [u1, base, o],
+        [u1, y1, o],
+        [u0, y0, o],
+      ])
+      // The moulding round it, then its little roof running back into the slope.
+      pack.place(at, Skin.trim, [
+        [u0, y0, o + 0.3],
+        [u1, y1, o + 0.3],
+        [v1, z1, o + 0.3],
+        [v0, z0, o + 0.3],
+      ])
+      pack.place(at, Skin.trim, [
+        [u1, y1, o],
+        [u1, y1, o + 0.3],
+        [u0, y0, o + 0.3],
+        [u0, y0, o],
+      ])
+      pack.place(at, Skin.zinc, [
+        [v0, z0, o + 0.3],
+        [v1, z1, o + 0.3],
+        [v1, z1, far],
+        [v0, z0, far],
+      ])
+    }
   }
 
   for (const [u, wide, y] of front.canopies ?? []) {

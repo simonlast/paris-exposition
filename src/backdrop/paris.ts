@@ -5,7 +5,7 @@ import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
-import { aside, changed, ordinary, streets } from './streetRow.ts'
+import { aside, changed, gone, ordinary, streets } from './streetRow.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
 // BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
@@ -72,13 +72,68 @@ export function buildCity(data: ArrayBuffer): Built {
   // Put back the heights of 1925 where a photograph shows them.
   const plots = today.flatMap((p) => {
     const { x, z } = p.rings[0]
-    const other = changed.find(({ at }) => p.detailed && x.some((v, i) => Math.hypot(v - at[0], z[i] - at[1]) < 0.15))
-    return !other ? p : other.eaves ? { ...p, eaves: other.eaves } : []
+    const other = changed.find(
+      ({ at }) => p.detailed && x.some((v, i) => Math.hypot(v - at[0], z[i] - at[1]) < 0.15),
+    )
+    if (!other) return p
+    if (!other.eaves) return []
+    if (!other.alone) return { ...p, eaves: other.eaves }
+    // Walls towards the lower house at its left are blank, and only its light wells have windows.
+    const n = x.length
+    const [ring, ...yards] = p.rings
+    const side = ring.side.map((kind, i) => {
+      const [dx, dz] = [x[(i + 1) % n] - x[i], z[(i + 1) % n] - z[i]]
+      return kind && dz < -0.7 * Math.hypot(dx, dz) ? blind : kind
+    })
+    return { ...p, eaves: other.eaves, mark: 0, rings: [{ ...ring, side }, ...yards] }
   })
+  for (const { corners, eaves } of gone) plots.push(mansion(corners, eaves))
   const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
   return { fronts: packs, houses, ...terrain(ground), river: level(river), trees }
+}
+// A side wall without any window, among the kinds of side that the survey tells apart.
+const blind = 6
+
+// A house that the survey no longer has: its front, two bare gables and a back,
+// under a steep slope to each street side and a shallow one above it.
+function mansion(corners: readonly (readonly [number, number])[], eaves: number): Plot {
+  const ring = {
+    x: Float32Array.from(corners, (p) => p[0]),
+    z: Float32Array.from(corners, (p) => p[1]),
+    side: Uint16Array.from([0, blind, 1, blind]),
+  }
+  const [a, b, c, d] = corners
+  const row = (from: readonly number[], to: readonly number[], t: number, high: number) => [
+    from[0] + (to[0] - from[0]) * t,
+    from[1] + (to[1] - from[1]) * t,
+    high,
+  ]
+  // Across the house: gutter, top of the steep slope, ridge, and down again.
+  const cut = [
+    [0, 0],
+    [0.055, 3.7],
+    [0.5, 6.4],
+    [0.945, 3.7],
+    [1, 0],
+  ]
+  const points = [...cut.map(([t, h]) => row(a, d, t, h)), ...cut.map(([t, h]) => row(b, c, t, h))]
+  const n = cut.length
+  const strips = cut.slice(1).flatMap((_, i) => [i, i + 1, n + i, i + 1, n + i + 1, n + i])
+  const ends = cut.slice(2).flatMap((_, i) => [0, i + 1, i + 2, n, n + i + 2, n + i + 1])
+  return {
+    rings: [ring],
+    eaves,
+    depth: 12,
+    mark: 0,
+    seed: 0.4,
+    detailed: true,
+    roof: {
+      corners: Int16Array.from(points.flat(), (v) => Math.round(v * 10)),
+      faces: Uint16Array.from([...strips, ...ends]),
+    },
+  }
 }
 export function geometry({ attributes, index, low, high }: Shape) {
   const g = new T.BufferGeometry()
@@ -300,7 +355,11 @@ function faces(plots: Plot[]) {
     for (const plot of plots) {
       const { x, z, side } = plot.rings[0]
       const n = x.length
-      if (!plot.detailed || Math.hypot(Math.max(west - x[0], 0, x[0] - east), Math.max(north - z[0], 0, z[0] - south)) > near + 150)
+      if (
+        !plot.detailed ||
+        Math.hypot(Math.max(west - x[0], 0, x[0] - east), Math.max(north - z[0], 0, z[0] - south)) >
+          near + 150
+      )
         continue
       const ends = (i: number): [Front['from'], Front['to']] => [
         [x[(i + 1) % n], z[(i + 1) % n]],
@@ -411,7 +470,7 @@ function raise(pack: Pack, plot: Plot, of: Faces) {
           span(ring, 0, ring, eaves),
           u,
           long,
-          lot(party ? Part.party : kind ? Part.rear : Part.front, kind ? 1 : 2),
+          lot(party ? Part.party : kind ? Part.rear : Part.front, kind === blind ? 0 : kind ? 1 : 2),
         )
       if (!detailed || !high) continue
       const ux = dx / long,
@@ -643,7 +702,10 @@ export function cutAway(shape: Shape, holes: readonly (readonly Corner[])[]): Sh
   const near = (face: readonly Corner[]) =>
     boxes.some(
       ([a, b, c, d]) =>
-        face.some(([x]) => x > a) && face.some(([x]) => x < b) && face.some(([, z]) => z > c) && face.some(([, z]) => z < d),
+        face.some(([x]) => x > a) &&
+        face.some(([x]) => x < b) &&
+        face.some(([, z]) => z > c) &&
+        face.some(([, z]) => z < d),
     )
   for (let i = 0; i < shape.index.length; i += 3) {
     const corners = [0, 1, 2].map((k) => shape.index[i + k])
@@ -682,7 +744,11 @@ export function cutAway(shape: Shape, holes: readonly (readonly Corner[])[]): Sh
   for (let i = 1; i < normal.length; i += 4) normal[i] = 127
   return {
     ...shape,
-    attributes: { ...shape.attributes, position: [Float32Array.from(points), 3], normal: [normal, 4, true] },
+    attributes: {
+      ...shape.attributes,
+      position: [Float32Array.from(points), 3],
+      normal: [normal, 4, true],
+    },
     index: Uint32Array.from(kept),
   }
 }

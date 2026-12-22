@@ -44,7 +44,7 @@ const invented = [
 ]
 
 test('Every opening, balcony and dormer fits on its front', () => {
-  for (const f of [...constantine, ...invented]) {
+  for (const f of [...streets.flatMap((s) => s.fronts), ...invented]) {
     const long = length(f)
     for (const r of f.rows) {
       const bays = r.bays ?? f.bays
@@ -65,11 +65,13 @@ test('Every opening, balcony and dormer fits on its front', () => {
   }
 })
 test('Fronts face the fair, and their shapes stay in range', () => {
-  for (const { middle, fronts } of streets) {
+  for (const { middle, box, fronts } of streets) {
     const [wall, iron] = [new FrontPack(middle), new FrontPack(middle)]
     for (const f of fronts) {
-      // The left end comes first, seen from the esplanade between them.
-      assert.ok(f.from[0] > 0 === f.to[1] > f.from[1], `${f.from}`)
+      // The left end comes first, seen from the ground where visitors stand.
+      const [dx, dz] = [f.to[0] - f.from[0], f.to[1] - f.from[1]]
+      const [ox, oz] = [(box[0] + box[1]) / 2 - f.from[0], (box[2] + box[3]) / 2 - f.from[1]]
+      assert.ok(dx * oz - dz * ox > 0, `${f.from}`)
       raiseFront(wall, iron, f)
     }
     for (const pack of [wall, iron]) {
@@ -82,7 +84,7 @@ test('Fronts face the fair, and their shapes stay in range', () => {
             p.every((v, k) => Math.abs(v - middle[k]) < 320),
             `${f.from}`,
           )
-      if (fronts.length > 5) assert.ok(high[2] - low[2] > 20000 && high[1] < 4000)
+      if (fronts === constantine) assert.ok(high[2] - low[2] > 20000 && high[1] < 4000)
       for (const v of index) assert.ok(v < at.length / 4)
       // Corners wind the way the normal points, or a face would be see-through.
       for (let i = 0; i < index.length; i += 3) {
