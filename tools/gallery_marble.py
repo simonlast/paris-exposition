@@ -15,6 +15,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from pavilion_panels import panels as pavilions
+
 plates = Path(sys.argv[1])
 K = 1520 / 1484
 
@@ -191,6 +193,8 @@ p, tint = drawn([(203, 906), (316, 925), (320, 1026), (202, 998)], 240, 180, (.1
 lo, hi = np.percentile(p, (2, 90))
 panels['alabaster'] = tint(np.clip((p - lo) / (hi - lo), 0, 1)[..., None])
 
+panels.update(pavilions(load, clean, linear))
+
 # Pack. Each panel keeps a border of its own edge for the smaller mip levels.
 W, H, pad = 2048, 3072, 8
 sheet = np.zeros((H, W, 3), 'f4')
@@ -209,6 +213,7 @@ bx, by = at['rouge']
 at['frieze'], at['white'] = (bx, by + 196), (at['veined'][0], by + 166)
 at['grey'] = (1904, 1076)
 at['greyside'], at['alabaster'] = (0, 2400), (150, 2400)
+at['silver'], at['badgeSD'], at['badge1925'], at['porch'] = (420, 2400), (1120, 2400), (1320, 2400), (1520, 2400)
 for name, (x, y) in at.items():
     p = panels[name]
     h, w = p.shape[:2]

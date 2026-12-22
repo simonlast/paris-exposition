@@ -2,18 +2,18 @@
 
 Each building is drawn in its own frame, with its front on +z, in `src/cours/`. A camera with unknown position, turn, roll, lens and rise was solved for each plate against the edges of the model. The fits used the 960 pixel previews. Full scans were not available when this was written, so fine ornament is still a reading of small images.
 
-| Building             | Plates                                | What fixes the scale                                     |
-| -------------------- | ------------------------------------- | -------------------------------------------------------- |
-| Poland               | A45677, A45411S, A45678S              | The 10.34 m width of the plot on the master plan         |
-| Sweden               | A45526, A45691                        | The basin shared with Poland, 27.2 m from front to front |
-| Monaco               | A45403                                | The width of the plot on the plan                        |
-| Japan                | A45712S, A46150S, report plate LXXXII | The Belgian tower behind the house in A46150S            |
-| Porte de la Concorde | A47212S, report plate XXIII           | The spacing of the piers around the ring                 |
-| Czechoslovakia       | A45401S, A46201, report plate XCIII   | The 10.34 m width of the plot on the master plan         |
+| Building             | Plates                                         | What fixes the scale                                     |
+| -------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| Poland               | A45677, A45411S, A45678S                       | The 10.34 m width of the plot on the master plan         |
+| Sweden               | A45526, A45691                                 | The basin shared with Poland, 27.2 m from front to front |
+| Monaco               | A45403                                         | The width of the plot on the plan                        |
+| Japan                | A45712S, A46150S, A47063S, report plate LXXXII | The Belgian tower behind the house in A46150S            |
+| Porte de la Concorde | A47212S, report plate XXIII                    | The spacing of the piers around the ring                 |
+| Czechoslovakia       | A45401S, A46201, report plate XCIII            | The 10.34 m width of the plot on the master plan         |
 
 ## Comparison cameras
 
-Thirteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The others compare against the 960 pixel preview until a larger copy can be fetched. A47214S repeats A47212S, and A45400S and plate XCIII repeat A45401S, so they are left out. The two Czechoslovak plates are 800 pixel copies from the open data portal of the Hauts-de-Seine and carry the museum's mark in one corner. A45411S was taken 17 m behind the Polish gate, inside the west end of the Dutch plot, so the stand-in for the Dutch pavilion now starts further east. The light for each plate is an estimate from its faint shadows.
+Fourteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The others compare against the 960 pixel preview until a larger copy can be fetched. A47214S repeats A47212S, and A45400S and plate XCIII repeat A45401S, so they are left out. The two Czechoslovak plates are 800 pixel copies from the open data portal of the Hauts-de-Seine and carry the museum's mark in one corner. A45411S was taken 17 m behind the Polish gate, inside the west end of the Dutch plot, so the stand-in for the Dutch pavilion now starts further east. The light for each plate is an estimate from its faint shadows.
 
 ## Read from the plates
 
@@ -35,6 +35,15 @@ Thirteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The other
 - **Poland:** two pale grey slopes meeting on a ridge, a light kerb round the lantern and nothing else. The width of the zinc sheets, the rolls between them and the gutters are too small to see and follow Paris practice. The dark edge flashing is in A45678S.
 - **The hall under the lantern** follows A45684S, A45685S and A73293: black faceted columns, stepped beam, grey ceiling, black dado and a floor of large triangles. The exact floor pattern is only partly visible. Zofia Stryjeńska's painted panels are still blank.
 - **Still to do:** Monaco has a pale rim, a dark gutter and a low skylight in four strips. Sweden has a dark ribbed roof with a round bite in each long side and two skylights.
+
+## The Japanese garden veranda
+
+A47063S and A45712S were solved together, 64 points in all, with the house held where the earlier fit put it. The mean error is about 3 pixels in each 960 pixel preview. The veranda ends 16.5 m from the corner of the house. The earlier model ran on to 25 m and missed the step forward at 11.2 m. The bays of the eastern part come out at 1.75 m.
+
+- **Read from the photographs:** the 1:2:1 panes in three rows, the nicked brackets in their corners, the boards below, the cusped transom, the short posts, the gilded alcove with the dwarf pine, the narrow windows, the gutters and the hopper.
+- **Read from the full scan of A46150S:** the pierced carving over the entrance beam, the upright slats beside the door and the split, pointed cut-outs of the upstairs railing.
+- **Inferred:** the thickness of every member, the second alcove behind the eastern part, the avenue side of the low halls and the western bay beside the house.
+- **Missing:** the gatehouse at the east end, the trees behind the roofs and the hanging bronze in the alcove.
 
 ## Still uncertain
 
