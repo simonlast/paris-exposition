@@ -37,7 +37,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
-- Place Clichy gallery: A45571X, taken from the shop side at (56.9, 177.7), makes its pillars 2.9 m from floor to beam. Ours are 2.5 m, and right on the river side (A45590). The floor may drop about 0.35 m towards the arcade.
+- Place Clichy gallery, seen from the shops in A45571X. Its pillars alone put the camera at (56.9, 177.7), but then the archer and Lambert's fence and shafts lie 40 to 150 pixels of 1200 too far right. Fence, shafts, archer and the north display together put it near (60, 178), and the two pillars beside the way through about 4 m farther east than ours, with the pair we call the eastern row behind them. The pillars are also 2.9 m or more from floor to beam, ours 2.5 m. A45590 fits the river side as built. Look for a third row, or a deeper gallery, before moving anything. Marks and solver: `/mnt/project-files/camera-fit/place-clichy`.
 - A45499S puts La Maîtrise's garden figure near (36.4, 202.8). The scene has it at (35.98, 208.12). That garden may stand about 5 m too far south.
 - The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
 - The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in _La Construction moderne_, 6 September 1925, pages 577 and 578. Measure from them and link them only.

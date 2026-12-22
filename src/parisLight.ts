@@ -146,10 +146,16 @@ function exposure(id: string): {
     // eave throws only a narrow shadow.
     case 'A46149':
       return { sun: paris(240, 9.3), haze: 0.5, strength: 3.8, sky: 0.7, environment: 0.6 }
-    // 12 May, early afternoon. The south jamb and the crown of the arch lie in shade.
+    // 12 May, middle of the afternoon. The south jamb and the crown of the arch lie in shade.
     // By the evening of the walk the houses across the street shade this front.
     case 'A47249S':
-      return { sun: paris(132, 13.3), haze: 0.55, strength: 3.6, sky: 0.85, environment: 0.7 }
+      return { sun: paris(132, 15.2), haze: 0.3, strength: 4.4, sky: 0.5, environment: 0.4 }
+    // A grey day in early summer, without shadows. The pale gate faces north.
+    case 'pc-esplanade-gate':
+      return { sun: paris(157, 9), haze: 0.85, strength: 1.6, sky: 1.05, environment: 0.95 }
+    // 22 June after rain, soft light from the open sky over the shops.
+    case 'A45571X':
+      return { sun: paris(173, 9.5), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
     // 17 July under thin cloud. The jambs of the arch shade softly to the right.
     case 'A45702S':
     case 'A45706S':

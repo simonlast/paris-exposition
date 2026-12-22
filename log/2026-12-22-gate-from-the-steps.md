@@ -15,6 +15,6 @@
 
 ## Open
 
-- The floor of the Place Clichy gallery seems to lie about 0.35 m lower on the shop side than ours: the pillars are 2.9 m from floor to beam in the photograph and 2.5 m in the scene. The river side (A45590) fits with six steps of 12.5 cm.
+- Behind the Place Clichy gallery the archer, the fence and the shafts still stand too far right. The gallery may be deeper than ours, and its pillars are at least 2.9 m high instead of 2.5 m. Details are on the [page for the gardens](../docs/places/gardens.md).
 - Beside the Petit Palais steps sits a stone group of a woman and children, under 2 m high. A plain standing figure holds its place.
 - On the round refuge before the steps stands a pale lamp post 7.7 m high with two hanging lights, at x 16.2, z -244.2. Ours are small ones elsewhere. The lawn there is a flower bed with a low edge.

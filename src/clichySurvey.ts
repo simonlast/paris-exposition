@@ -50,6 +50,6 @@ export const survey: (Match & { scope: string })[] = [
     fov: 38.475,
     shift: 0.1115,
     aspect: 960 / 712,
-    scope: 'Pillars to 0.7% across · the floor lies about 0.35 m lower in the photograph',
+    scope: 'Pillars to 0.7% across · archer and fence stand too far right, gallery depth open',
   },
 ]
