@@ -6,24 +6,34 @@ import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
-    colour: 0x566257,
-    bloom: 0xb2bcae,
-    hollow: 0x20241f,
-    roughness: 0.46,
-    metalness: 0.45,
-    weather: 1.05,
+    colour: 0xa3a9a6,
+    bloom: 0xe0e2dc,
+    hollow: 0x545856,
+    roughness: 0.5,
+    metalness: 0.1,
+    weather: 0.7,
   },
   stone: {
     colour: 0xd8cdb8,
     bloom: 0xe6dfd0,
     hollow: 0x8a7c66,
     roughness: 0.86,
+    metalness: 0,
+    weather: 0.7,
+  },
+  // Fine pale limestone, still white from the workshop in A46723S.
+  limestone: {
+    colour: 0xf0ebdf,
+    bloom: 0xf7f4ec,
+    hollow: 0xb5ab97,
+    roughness: 0.82,
     metalness: 0,
     weather: 0.7,
   },
@@ -36,14 +46,33 @@ export const stuffs = {
     metalness: 0,
     weather: 0.55,
   },
+  // The panels over the gateways are much darker than the plaster round them, with
+  // the figures in mid grey on a nearly black ground (A46137S, A46338S).
+  gatePanel: {
+    colour: 0xb3b0a5,
+    bloom: 0xbdbab0,
+    hollow: 0x3b3a34,
+    roughness: 0.62,
+    metalness: 0.15,
+    weather: 0.4,
+  },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
-    colour: 0xcfcabf,
-    bloom: 0xbdb7aa,
+    colour: 0xd6ccbb,
+    bloom: 0xc6bba7,
     hollow: 0x6d685e,
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
+  },
+  // Dark bronze of the groups on the Belgian tower.
+  bronze: {
+    colour: 0x453a30,
+    bloom: 0x6c6857,
+    hollow: 0x17130f,
+    roughness: 0.5,
+    metalness: 0.45,
+    weather: 1.05,
   },
   // Cream plaster of the Horticulture hall (A46205).
   buff: {
@@ -61,7 +90,6 @@ export const stuffs = {
   celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.55 },
   // Colonial Art: green glaze and the dark timber (A46139S).
   jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
-  bronze: { colour: 0x7d7350, bloom: 0x9a9068, hollow: 0x35301f, roughness: 0.45, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
   drip: { colour: 0x5b6461, bloom: 0xa3a89f, hollow: 0x1d2323, roughness: 0.3, metalness: 0, weather: 1, runs: 0.85 },
   treacle: { colour: 0x2a1911, bloom: 0x4b4138, hollow: 0x120c08, roughness: 0.18, metalness: 0, weather: 1, runs: 0.3 },
@@ -92,16 +120,29 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
+// Casts with name-tone.webp, the photograph's own light and shade on the side it
+// shows, from tools/sculpture/plate.py.
+export const toned = new Set<string>(['janniot-goujon'])
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
     cast: 'lambert-mother',
     stuff: 'patina',
-    x: 17.97,
-    y: 0.95,
-    z: 181.25,
-    facing: -14,
-    scale: 0.95,
+    x: 18.021,
+    y: 1.08,
+    z: 181.29,
+    facing: 3,
+    scale: 0.99,
+  },
+  {
+    // Janniot's « Hommage à Jean Goujon », from a scan of the original in Lisbon.
+    name: 'Collectionneur · Hommage à Jean Goujon',
+    cast: 'janniot-goujon',
+    stuff: 'limestone',
+    x: salon.x + moved.x + salon.group.x,
+    y: salon.group.h,
+    z: moved.z + salon.group.z + salon.group.d / 2,
+    facing: 180,
   },
   ...gatePanels(),
   ...hallCasts(),
@@ -160,13 +201,14 @@ function gatePanels(): Site[] {
       [1, -1].map((face): Site => ({
         name: 'Main gate · ' + name,
         cast: 'honour-' + name,
-        stuff: 'staff',
+        stuff: 'gatePanel',
         x: honourPlace.x + s * (inner + k * pitch + honourWidth(k) / 2),
         wide: k === 3 ? lastDoor.relief / door.relief : 1,
         y: door.sill,
         z: honourPlace.z + (1.5 - k) * run + door.middle + face * 0.1,
         facing: face > 0 ? 0 : 180,
-        reach: 40,
+        // The view along the avenue sees them from 45 m.
+        reach: 110,
       })),
     ),
   )

@@ -34,7 +34,11 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A142bis | Souks below the quay wall | None known | Outline |
 | A150bis | Maison isotherme | None known | Outline |
 
-No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A136, A136A and the Cochu glasshouse. Keep those plain, with the outline of the plan.
+No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and the Cochu glasshouse. Keep those plain, with the outline of the plan.
+
+## Built
+
+- The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
 
 ## Built
 
@@ -59,6 +63,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134, A1
 - Read ground positions only through a camera that also fits the foot of a wall (see the log of Indochina).
 - Colonial Art, the flower bed and the poplars stand 0.5 to 0.75 m east of the place where plate XI draws them.
 
+- A136 and A136A have each other's number on plate IX. The big one is the house of Carde, the small one the transformer.
 - North is at the foot of plates IX and XI.
 - The frames of both plates are tied to our older plots by a scale of 0.079 m a pixel. Neighbours on one plate agree to about 0.2 m. The whole bank may still be several metres off along the river, up to 7 m at the Pont de l'Alma. The fences and trees use the same tie, so nothing drifts apart.
 - The plates have a fold near x = -4 (IX) and x = -20 (XI). Walls bend there on paper only.

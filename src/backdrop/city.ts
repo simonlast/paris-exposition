@@ -1,9 +1,10 @@
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { cityShade, closeCity } from '../kit.ts'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
+import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { houseMaterial } from './houses.ts'
@@ -29,6 +30,9 @@ const streets = `
     plate=vec2(min(1.,wide.r*2.3),wide.g);
     road=mix(-3.,3.,wide.b);
   }
+  float square=concorde(vGround);
+  road=max(road,square);
+  plate.g*=1.-step(0.,square);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.
   vec2 askew=mat2(.82,.57,-.57,.82)*vGround, other=mat2(.36,.93,-.93,.36)*vGround;
@@ -240,6 +244,8 @@ export function city(scene: T.Scene) {
         turfGLSL +
         pulseGLSL +
         tramRails +
+        concordeGLSL +
+        '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
           .replace(

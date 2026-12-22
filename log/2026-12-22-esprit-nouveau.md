@@ -20,7 +20,14 @@
 - The walk east of the house is 5 m wide, with three folding chairs, read from the garden view.
 - The old tree is real wood in the bark of the other trees (`src/outer/oldTree.ts`). Its crown starts above the roof, so the flared foot of the grown tree does not show.
 
+- The bark of the old tree is near black, and fourteen loose shoots (`shoot` in `src/bedding.ts`) break from the trunk and limbs under the round eye. The thuja is three ragged leaders of the grown cypress. Shoots and leaders are placed by eye after the plates.
+
+- The balcony box is 1.4 m wide and 0.84 m deep. It was drawn 2 m wide and half as deep. Both front views show it as wide as the pair of lights that opens.
+- CNAM-II-65 has foliage hanging in from trees near the camera. We leave it out: a tree before the house hid it on the walk.
+
 ## Did not work
+
+- Small trees set beside the limbs as shoots. Their stems hung in the air. One small crown inside the trunk read as a ball on a stick.
 
 - Small bushes to hide the joint between trunk and crown. They read as pompoms.
 - More fine detail in the mirrored leaves of the great window. It turned into camouflage. Large soft masses in dark glass look right.

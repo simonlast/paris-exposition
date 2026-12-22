@@ -75,7 +75,20 @@
   ],
   "shows": "Delza’s round sign, recessed door and bowed window.",
   "files": [
-   "src/soffitPaint.webp"
+   "src/soffitPaint.webp",
+   "src/soffitRelief.webp"
+  ]
+ },
+ "A47154": {
+  "supports": [
+   "61"
+  ],
+  "shows": "The carved front of the middle arch and a whole hanging panel, from the street.",
+  "files": [
+   "sculpture/arch-normal.webp",
+   "sculpture/arch-shade.webp",
+   "sculpture/pier-normal.webp",
+   "sculpture/pier-shade.webp"
   ]
  },
  "A47155S": {
@@ -136,6 +149,57 @@
   ],
   "licence": "Link only"
  },
+ "CH-1938-82-106-a_d": {
+  "type": "photograph",
+  "title": "Ribbon samples: gold plumage",
+  "maker": "Herman A. Elsberg",
+  "date": "1919",
+  "archive": "Cooper Hewitt, Smithsonian Design Museum",
+  "link": "https://collection.cooperhewitt.org/view/objects/asitem/id/60310",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Silk with metal thread, woven in Lyon. Hangs in shop 30, Société cotonnière et linière du Nord. The museum pictures about half of its length.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CH-1938-82-116-a_h": {
+  "type": "photograph",
+  "title": "Ribbon samples: red with shells",
+  "maker": "Herman A. Elsberg",
+  "date": "1919",
+  "archive": "Cooper Hewitt, Smithsonian Design Museum",
+  "link": "https://collection.cooperhewitt.org/view/objects/asitem/id/60355",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Silk with metal thread, woven in Lyon. Hangs in shop 30, Société cotonnière et linière du Nord. The museum pictures about three quarters of its length.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CH-1938-82-197": {
+  "type": "photograph",
+  "title": "Textile: black velvet with scrolls",
+  "maker": "Herman A. Elsberg",
+  "date": "1919",
+  "archive": "Cooper Hewitt, Smithsonian Design Museum",
+  "link": "https://collection.cooperhewitt.org/view/objects/asitem/id/60690",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Silk with metal thread, woven in Lyon. Hangs in shop 30, Société cotonnière et linière du Nord. A cut corner is left out.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
  "CH-Simultane": {
   "supports": [
    "61"
@@ -156,6 +220,246 @@
   ],
   "files": [
    "src/kiss.webp"
+  ]
+ },
+ "CMA-1925.37": {
+  "type": "drawing",
+  "title": "The Terrace",
+  "maker": "Maurice Denis",
+  "date": "1923, published 1924",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1925.37",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "Lithograph. Shown in shop 18, Dony and Miault. Its size is that of the image at the Museum of Modern Art, New York.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-1925.967": {
+  "type": "drawing",
+  "title": "The Balcony over the Sea",
+  "maker": "Jean-Émile Laboureur",
+  "date": "1923",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1925.967",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "Engraving. Shown in shop 18, A. & P. Dony. Its size is that of the plate in other collections.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-1925.970": {
+  "type": "drawing",
+  "title": "Dinner at the Bistro",
+  "maker": "Jean-Émile Laboureur",
+  "date": "1923",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1925.970",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "Engraving. Lies in the table case of shop 10, M. E. Duranton Fils. The museum gives no size, so it is taken from Laboureur’s Balcony over the Sea.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-1925.973": {
+  "type": "drawing",
+  "title": "At the Patisserie",
+  "maker": "Jean-Émile Laboureur",
+  "date": "1924",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1925.973",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "Engraving. Lies in the table case of shop 10, M. E. Duranton Fils. The museum gives no size, so it is taken from Laboureur’s Balcony over the Sea.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-1939.193": {
+  "type": "photograph",
+  "title": "Vase, Plumes",
+  "maker": "René Lalique",
+  "date": "1920",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1939.193",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Smoked glass moulded with feathers, green stain in the hollows. Copied for the case in Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-glass.webp",
+   "src/cases-relief.webp"
+  ]
+ },
+ "CMA-1955.658": {
+  "type": "drawing",
+  "title": "Ships near the Trieux River",
+  "maker": "Paul Signac",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1955.658",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Watercolour. Shown on the river side of shop 25, L. Charrière-Térechtchenko.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-1956.263": {
+  "type": "drawing",
+  "title": "Petite rue Royale",
+  "maker": "Pierre Louis Gatier",
+  "date": "1922",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1956.263",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "Engraving. Shown on the river side of shop 10, E. Donion, a print seller. No size is published, so it is an estimate.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-1956.268": {
+  "type": "drawing",
+  "title": "Le Petit St. Eloi, La Rochelle",
+  "maker": "Gustave Leheutre",
+  "date": "1923",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1956.268",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "Etching. Shown on the river side of shop 10, E. Donion, a print seller. Its size is that of the plate in a Paris dealer’s list.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-1963.247": {
+  "type": "photograph",
+  "title": "Vase, Perruches",
+  "maker": "René Lalique",
+  "date": "Designed about 1919",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1963.247",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Opalescent glass moulded with budgerigars. Copied for the case in Lalique's shop, 2. The museum dates this cast about 1930.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-glass.webp",
+   "src/cases-relief.webp"
+  ]
+ },
+ "CMA-1985.117": {
+  "type": "photograph",
+  "title": "Versailles, Fountain of Enceladus",
+  "maker": "Eugène Atget",
+  "date": "1922–1923",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/1985.117",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "A print by Atget. Shown in shop 32, Studio Manuel Frères, a photographers’ studio. Its own prints are not free to use.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-2002.68": {
+  "type": "photograph",
+  "title": "The Park at Sceaux [April 1925, 7a.m.]",
+  "maker": "Eugène Atget",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2002.68",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "A print by Atget. Shown in shop 32, Studio Manuel Frères, a photographers’ studio. Its own prints are not free to use.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-2002.69": {
+  "type": "photograph",
+  "title": "Nymphéa",
+  "maker": "Eugène Atget",
+  "date": "1922–23",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2002.69",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "A print by Atget. Shown in shop 32, Studio Manuel Frères, a photographers’ studio. Its own prints are not free to use.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "CMA-2012.136": {
+  "type": "photograph",
+  "title": "Wine glass",
+  "maker": "René Lalique",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2012.136",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "Clear glass with an open stepped stem. Measured for the smaller glass in Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casesPlan.json"
+  ]
+ },
+ "CMA-2012.137": {
+  "type": "photograph",
+  "title": "Wine glass",
+  "maker": "René Lalique",
+  "date": "1925",
+  "archive": "The Cleveland Museum of Art",
+  "link": "https://clevelandart.org/art/2012.137",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "The larger glass of the same service. Measured for Lalique's shop, 2.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casesPlan.json"
   ]
  },
  "CNAM-II-6": {
@@ -294,6 +598,20 @@
   ],
   "licence": "Link only"
  },
+ "EMB-Baignol": {
+  "type": "photograph",
+  "title": "Présentoir de plumes métalliques Baignol et Farjon",
+  "maker": "Baignol & Farjon",
+  "date": "1920",
+  "archive": "École-Musée de Boulogne-sur-Mer",
+  "link": "https://ecolemusee.boulogne-sur-mer.fr/presentoir-plumes-metalliques-baignol-et-farjon/",
+  "licence": "Link only",
+  "colour": true,
+  "shows": "Shop 15, avenue side. Three red cards with about 240 nibs in a folding cloth case. The scene draws the print again and builds every nib from its measured outline. The photograph itself is not stored.",
+  "supports": [
+   "61"
+  ]
+ },
  "Esther-Bridge": {
   "supports": [
    "61"
@@ -336,6 +654,23 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "LOC-99613775": {
+  "type": "drawing",
+  "title": "Crédit Lyonnais. Emprunt National 1920. Terre de France",
+  "maker": "Abel Faivre",
+  "date": "1920",
+  "archive": "Library of Congress",
+  "link": "https://www.loc.gov/pictures/item/99613775/",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "A poster with the printer’s mark “Devambez, Paris” in its corner. Shown in Devambez’s own shop, 32 on the river side.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
  },
  "MAD-Acropole": {
   "supports": [
@@ -479,9 +814,95 @@
   "archive": "The Metropolitan Museum of Art",
   "link": "https://www.metmuseum.org/art/collection/search/196491",
   "licence": "CC0 1.0",
-  "shows": "A relief Hébrard cast. Made for shop 1 and kept in tools/storefront for later. Not in the scene.",
+  "shows": "A relief that Hébrard’s own foundry cast. Shown in shop 1.",
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/cases-prints.webp",
+   "src/casesPlan.json"
+  ]
+ },
+ "MIA-4725": {
+  "type": "photograph",
+  "title": "Coffee and tea service",
+  "maker": "Jean Puiforcat",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/4725",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Five pieces in silver and optical glass, together in one photograph. The proportions of the set in shop 4, Charles Bernel, are read off it and off MIA-8414.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casePieces.ts"
+  ]
+ },
+ "MIA-7098": {
+  "type": "photograph",
+  "title": "Covered vegetable dish on a tray",
+  "maker": "Tétard Frères, attributed to Valéry Bizouard",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/7098",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Silver, ivory and gilt. The museum says that it stood in the French silver section of the 1925 exhibition. Not built yet: for shop 21, Tétard Frères.",
+  "supports": [
+   "61"
+  ]
+ },
+ "MIA-7102": {
+  "type": "photograph",
+  "title": "Cocktail shaker",
+  "maker": "Jean Puiforcat",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/7102",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Silver, 28 cm high. Built from this view for shop 31, Mannati. The side turned away from the camera is inferred.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casePieces.ts"
+  ]
+ },
+ "MIA-8414": {
+  "type": "photograph",
+  "title": "Coffee pot from the service",
+  "maker": "Jean Puiforcat",
+  "date": "1925",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/8414",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "The coffee pot alone, from nearer. Its plan, its base, the glass handle and the glass on the lid were measured here.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/casePieces.ts"
+  ]
+ },
+ "MIA-40236": {
+  "type": "photograph",
+  "title": "Dressing set: tray, hand mirror and covered box",
+  "maker": "Jean Dunand",
+  "date": "1925-1930",
+  "archive": "Minneapolis Institute of Art",
+  "link": "https://collections.artsmia.org/art/40236",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "Black lacquer with crushed eggshell. Straightened from this photograph for shop 23, Bi-Oxyne.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-objects.webp"
   ]
  },
  "NYPL-Delaunay-1925": {
@@ -517,6 +938,431 @@
    "47"
   ],
   "licence": "Link only"
+ },
+ "RM-BNPAg": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1920 - No. 8, Pl. 59: Hindoustan / Robe-manteau, de Paul Poiret",
+  "maker": "Charles Martin",
+  "date": "1920",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200532593",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 38, Manteaux Salf.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-bouoB": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 6 : L'Empire du monde / Robe du soir, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533606",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-EYxTA": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 8 : La promenade extra-muros / Jaquettes en fourrure, de Max - A. Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533624",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 11, Révillon.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-fgeVT": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 7 : Le Belvédère / Robe-Manteau, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533613",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-FRyfE": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1922 - No. 9 : Symphonie automnale / Manteau, et Robe d'après-midi, de Worth",
+  "maker": "George Barbier",
+  "date": "1922",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533268",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 3, Fourrures Blondell.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-fyrHh": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton 1923, No. 5, Pl. 23: La Femme a l'Émeraude - Manteau en tigre, de Max-Leroy",
+  "maker": "Charles Martin",
+  "date": "1923",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200517198",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 11, Révillon.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-GPhjQ": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches: almanach des modes présentes, passées & futures pour 1922: L'Oiseau Cheri / Suisse XVIIIe siècle",
+  "maker": "George Barbier",
+  "date": "1921",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200535464",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 12 on the river side, L'Art de l'Installation.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-JWoLo": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches: almanach des modes présentes, passées & futures pour 1923, 2e année: La Villa d'Este / France XXe siècle",
+  "maker": "George Barbier",
+  "date": "1922",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200535446",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 17, Librairie industrielle et des arts décoratifs.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-KCNEK": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches: almanach des modes présentes, passées & futures pour 1922 : Le Langage des Fleurs / Tchéco-Slovaque XIXe siècle",
+  "maker": "George Barbier",
+  "date": "1921",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200535467",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 17, Librairie industrielle et des arts décoratifs.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-kleiy": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches: almanach des modes présentes, passées & futures pour 1922 : Papillons / France XXe siècle",
+  "maker": "George Barbier",
+  "date": "1921",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200535462",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 12 on the river side, L’Art de l’Installation.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-kSGEr": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches: Almanach des Modes Présentes, Passées et Future pour 1922: Le Jeu des Graces - FRANCE XXe siècle",
+  "maker": "George Barbier",
+  "date": "1921",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200535458",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 9 on the river side, Le Bas Erès.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-LbIHe": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches: almanach des modes présentes, passées & futures pour 1923, 2e année : Incantation",
+  "maker": "George Barbier",
+  "date": "1922",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200526376",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 17, Librairie industrielle et des arts décoratifs.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-LwKyG": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 9 : L'étoile du berger / Manteau de fourrure, de Max-A. Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533638",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-mfewB": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1924 - No. 8, Pl. 42: La rose de l'infante / Costume, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519482",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-mTtEh": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1921 - No. 1, Pl. 6: Relation / Manteau de sports, de Paul Poiret",
+  "maker": "Charles Martin",
+  "date": "1921",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200532772",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 38, Manteaux Salf.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-NDaag": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1924, No. 9, Pl. 51: Eros. Robe et manteau pour le soir, de Worth",
+  "maker": "George Barbier",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519479",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-PRcSG": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1923 - No. 5 : Mme Ida Rubinstein dans la dame aux camélias / Robe, de Worth",
+  "maker": "George Barbier",
+  "date": "1923",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533678",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 40, Redfern.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-qrqWW": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches: almanach des modes présentes, passées & futures pour 1922: La Toilette Délicieuse / France XXe siècle",
+  "maker": "George Barbier",
+  "date": "1921",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200535461",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 9 on the river side, Le Bas Erès.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-QSCjc": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1924 - No. 6 : L'hiver / Tailleur en fourrure, de Max-Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533603",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Ready for a case, not yet shown.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-SVJjO": {
+  "type": "drawing",
+  "title": "Falbalas et Fanfreluches pour 1925 : La Cruche caffée",
+  "maker": "George Barbier",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200519488",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the river side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-VXbxo": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1922 - No. 10 : Rosalinde / Robe du soir, de Worth",
+  "maker": "George Barbier",
+  "date": "1922",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533562",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 40, Redfern.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-wrMmg": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1924 - No. 7 : La Belle de chamonix / Jaquette hermine et renard blanc, de Max-A. Leroy",
+  "maker": "Charles Martin",
+  "date": "1924",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533614",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 20, H. Vergne.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-xFmnb": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1920 - No. 1, Pl. 1: Le madras jaune / Coiffure pour le soir",
+  "maker": "Charles Martin",
+  "date": "1920",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200531903",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 34, Pierre Imans.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-ZSGQe": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton, 1920 - No. 7, Pl. 49: Le chapeau en porcelaine / Modes et Manières de Torquate",
+  "maker": "Charles Martin",
+  "date": "1920",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200532562",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Shown in shop 34, Pierre Imans.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
+ },
+ "RM-ZyNDM": {
+  "type": "drawing",
+  "title": "Gazette du Bon Ton. Art- Modes & Frivolités, 1923 - No. 2 : Deux heures du matin / Manteaux, de Worth",
+  "maker": "George Barbier",
+  "date": "1923",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200533593",
+  "licence": "CC0 1.0",
+  "colour": true,
+  "shows": "A pochoir plate of the time. Lies in the table case on the avenue side of shop 14, Société des périodiques illustrés.",
+  "supports": [
+   "61"
+  ],
+  "files": [
+   "src/cases-prints.webp"
+  ]
  },
  "UB-Simultane": {
   "supports": [

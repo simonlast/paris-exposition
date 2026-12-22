@@ -4,7 +4,7 @@ Its camera is solved on the caps of the four bridge pylons alone, which LiDAR
 fixes to centimetres. It then lays the outlines of both palaces on their walls
 to about a metre, 300 m away. So it tells where things on the right bank stood.
 
-  python3 tools/airCamera.py x,y[,height] ...   pixels of the 3600 px picture
+  python3 tools/airCamera.py x,y[,height] ...   pixels of public/photos/full/A-144_0025.jpg
 
 Prints the place in metres, on the ground or at the height given. One pixel is
 0.15 m across and 0.2 m along the view.
