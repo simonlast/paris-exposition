@@ -1,4 +1,16 @@
 {
+ "A45403": {
+  "supports": [
+   "relief-bouchon",
+   "view-cours"
+  ],
+  "shows": "The whole front, with the three cut plaster panels between the trees.",
+  "files": [
+   "paintings/bouchon-1.webp",
+   "paintings/bouchon-2.webp",
+   "paintings/bouchon-3.webp"
+  ]
+ },
  "A45534": {
   "supports": [
    "76"
