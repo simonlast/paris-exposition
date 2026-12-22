@@ -16,6 +16,7 @@ def make(item):
     held = Path('public') / (item.get('image') or '-')
     cached = Path('research/raw/kahn') / (item['id'] + '.jpg')
     path = next((p for p in (held, cached) if p.is_file()), None)
+    path_held = path == held
     if path: source = path
     else:
         time.sleep(.7)
@@ -27,7 +28,9 @@ def make(item):
         # Trim the taped edge and inventory number of an autochrome plate.
         if item.get('plate'):
             w, h = im.size
-            im = im.crop((round(w * .055), round(h * .06), round(w * .945), round(h * .94)))
+            # The portal's copies carry the museum's stamp along the foot.
+            foot = .9 if 'opendata' in (item.get('large') or '') and not path_held else .94
+            im = im.crop((round(w * .055), round(h * .06), round(w * .945), round(h * foot)))
         im.thumbnail((480, 480), Image.LANCZOS)
         path = out / (item['id'] + '.webp')
         for quality in (74, 64, 54, 44, 34):
