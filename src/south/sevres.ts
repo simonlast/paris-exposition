@@ -446,7 +446,7 @@ export function sevres(p: Place): boolean {
     sevresTerrace()
     sevresFlags()
   } else if (p.ref === '37b') sized(fit.scale, nympheas)
-  else if (p.ref === '37') sevresHall(p.x > 0 ? 1 : -1, flowers)
+  else if (p.ref === '37') sevresHall(p.x > 0 ? 1 : -1)
   else if (p.ref === '18') appliedArts()
   else return false
   return true
