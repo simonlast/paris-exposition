@@ -33,6 +33,7 @@ const server = await preview({
 const gpu = process.argv.includes('--gpu')
 const browser = await chromium.launch({
   ...(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}),
+  ...(gpu ? { channel: 'chromium' } : {}),
   args: gpu
     ? ['--use-angle=metal', '--ignore-gpu-blocklist']
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -46,7 +47,7 @@ try {
     const page = await context.newPage()
     page.setDefaultTimeout(60000)
     page.on('pageerror', (e) => console.error(e.message))
-    page.on('console', (m) => m.type() === 'error' && console.error(m.text()))
+    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.error(m.text()))
     await page.addInitScript(() => {
       const row = (window.loadStages = {})
       const open = []

@@ -42,16 +42,20 @@ async function build(server) {
 test('Shapes from the workshop match shapes built in place', { timeout: 120000 }, async () => {
   const [plain, ahead, bench] = await Promise.all([open(), open(), open()])
   try {
-    const { jobs, run } = await bench.ssrLoadModule('/src/workshop/jobs.ts')
+    const { jobs, run, needsFresh } = await bench.ssrLoadModule('/src/workshop/jobs.ts')
     const { receive } = await ahead.ssrLoadModule('/src/workshop/jobs.ts')
     let reliefs = 0
     for (const job of jobs) {
-      // One worker may run every job in turn after giving its arrays away.
-      const { result, transfer } = run(job)
+      // A share gets a worker, and so its module state, to itself.
+      const own = needsFresh(job) ? await open() : undefined
+      const { result, transfer } = own
+        ? (await own.ssrLoadModule('/src/workshop/jobs.ts')).run(job)
+        : run(job)
       reliefs += result.reliefs?.length ?? 0
       receive(structuredClone(result, { transfer }))
+      await own?.close()
     }
-    assert.ok(reliefs > 100, 'Too few shapes were prepared')
+    assert.ok(reliefs > 180, 'Too few shapes were prepared: ' + reliefs)
     const [a, b] = [await build(plain), await build(ahead)]
     assert.equal(b.next, a.next, 'The seeded sequence moved')
     assert.equal(b.meshes.length, a.meshes.length)

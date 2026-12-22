@@ -1,4 +1,4 @@
-import { jobs, receive, type Result } from './jobs.ts'
+import { jobs, needsFresh, receive, type Result } from './jobs.ts'
 
 // Build the heavy pavilions on spare cores while the pictures load. Await the
 // result before district(), whose builders then find their shapes ready. If a
@@ -6,7 +6,7 @@ import { jobs, receive, type Result } from './jobs.ts'
 export async function openWorkshop() {
   const queue = jobs.slice()
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
-  const bench = () =>
+  const bench = (): Promise<void> =>
     new Promise<void>((resolve) => {
       let worker: Worker
       try {
@@ -15,11 +15,16 @@ export async function openWorkshop() {
         console.warn('Building on the main thread', error)
         return resolve()
       }
+      let fresh = true
       const next = () => {
-        const job = queue.shift()
-        if (job) return worker.postMessage(job)
+        const job = queue[0]
+        if (job && (fresh || !needsFresh(job))) {
+          fresh = false
+          return worker.postMessage(queue.shift())
+        }
         worker.terminate()
-        resolve()
+        // Hand over to a new worker if the next job must not reuse this one.
+        resolve(job ? bench() : undefined)
       }
       worker.onmessage = ({ data }: MessageEvent<Result>) => {
         receive(data)

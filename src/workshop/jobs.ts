@@ -11,15 +11,17 @@ import { Packer, portable, unpack, type Pack } from './pack.ts'
 // Work that needs no renderer. Each job runs the ordinary builder and sends
 // its finished shapes back, where the same builder finds them already made.
 // A job that is missing or fails costs time, never detail.
-// Several shares per worker even out the slow templates.
-const shares = 6
+// Some esplanade builders count as they go, so each share needs a worker that
+// has not built the esplanade before.
+const shares = 3
+export const needsFresh = (job: Job) => job.kind === 'esplanade'
 export type Job =
   { kind: 'esplanade'; share: number } | { kind: 'cours'; name: CoursForm } | { kind: 'murals' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
-  { kind: 'cours', name: 'Sweden' },
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
+  { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
   { kind: 'murals' },
   ...(Object.keys(coursForms) as CoursForm[])
