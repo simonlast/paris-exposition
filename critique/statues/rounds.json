@@ -181,7 +181,7 @@
     }
   },
   "belgian-front-reclining": {
-    "shape": "0dd16b235834a4a4",
+    "shape": "fbff936e892c8f8e",
     "verdict": "fail",
     "human": true,
     "ratios": {
@@ -196,7 +196,7 @@
       ]
     },
     "bad": 2,
-    "worst": "11: his inner shoulder stops short, the arm behind it is hidden in the plate too",
+    "worst": "from 60 degrees: hair and shoulder are plain at the side",
     "date": "2026-12-22",
     "instead": {
       "shape": "a15492aad0d828e3",

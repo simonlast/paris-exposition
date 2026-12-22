@@ -318,7 +318,7 @@ export const toned = new Set<string>([
 // Made by tools/belgium from A48040S and A48041S.
 const FRONT: [string, number, number][] = [
   ['front-labourers', -2.734, -0.021],
-  ['front-reclining', -1.214, -0.021],
+  ['front-reclining', -1.211, -0.021],
   ['front-seated', 0.164, -0.021],
   ['front-greeting', 1.266, -0.021],
   ['front-elders', 2.839, -0.021],

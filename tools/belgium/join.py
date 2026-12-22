@@ -41,6 +41,7 @@ own = dict(
         ]
     ),
 )
+seen = {}
 for k in 'AWFBR':
     if not os.path.exists(k + 'n.npy'):
         continue
@@ -86,6 +87,7 @@ for k in 'AWFBR':
     a = cv2.GaussianBlur(own[k][:, x : x + w].astype('f4') / 255, (0, 0), 4 if k != 'F' else 8)
     # a dark spot of a later part does not cut what an earlier part shows there
     a = a * np.clip((cv2.GaussianBlur(p, (0, 0), 2) - 50) / 30, 0, 1) if k in 'BR' else a
+    seen[k] = a > 0.5
     N[:, x : x + w] = N[:, x : x + w] * (1 - a[..., None]) + n * a[..., None]
     P[:, x : x + w] = P[:, x : x + w] * (1 - a) + p * a
 N /= np.linalg.norm(N, axis=2, keepdims=True)
@@ -99,8 +101,11 @@ m = np.isin(l, [i for i in range(1, c) if s[i, 4] > 8000])
 c, l, s, _ = cv2.connectedComponentsWithStats((~m).astype('u1'))
 m |= np.isin(l, [i for i in range(1, c) if s[i, 4] < (3000 if s[i, 1] > 800 else 500)])
 who = np.zeros((H, W), 'u1')
-for i, k in zip((0, 3, 4, 1, 2), 'AWFBR'):
+for i, k in zip((0, 3, 4, 1), 'AWFB'):
     who[own[k] > 0] = i
+q = own['R'] > 0
+q[:640, 1450:2154] &= seen['R'][:640] | (own['B'][:640, 1450:2154] == 0)
+who[q] = 2  # above the block only where he himself is
 q = poly([(1030, 700), (1110, 660), (1110, 1012), (860, 1012), (890, 960), (940, 900)]) > 0
 who[q & (who == 0)] = 1  # the dark gap behind the bearded man goes with the rock beside it
 m[:, :44] = 0

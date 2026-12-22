@@ -15,12 +15,12 @@ From A48040S and A48041S, taken square on in November 1925 while the pavilion ca
 
 - A sketch of the limbs in plain capsules as the start: it came back as a jointed doll.
 - The first redraws added a skull and two hands. Only our outline over the plate showed it. Two heads were 7 and 15 percent too tall and were set back.
+- Both critics saw the reclining man's shoulder sliced off. The map of which piece owns which cell gave that strip to his neighbour. Put right after the verdict, so the grades are from before.
 
 ## Still failing, so not passed (`instead`)
 
 - Seen more than about 60 degrees from the front, bodies are flat at the side. The first critic, who saw each piece alone in all twenty views, gave them 2.5 to 3.5.
 - The woman's lower arm hangs. In the plate the elbow is pushed out.
-- The reclining man's inner arm is hidden in both plates and left out.
 
 ## Open
 
