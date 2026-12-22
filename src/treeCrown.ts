@@ -14,7 +14,7 @@ import { woodGeometry, type Tree } from './treeMesh.ts'
 // Leaves hidden inside the crown come last, so the rest grow a little less.
 // `rib` runs from the midrib to the edge and `along` from the root to the tip.
 type Shape = { position: number[]; normal: number[]; rib: number[]; along: number[]; index: number[] }
-type Blade = 'folded' | 'star' | 'fan' | 'chip'
+type Blade = 'folded' | 'star' | 'fan' | 'chip' | 'plate'
 // Leaflets of one leaf in its own plane: y leaves the stalk, z faces the sky.
 // Root, direction, length and half width as a share of length. A horse
 // chestnut spreads seven from one point, widest beyond the middle. An elm
@@ -47,12 +47,20 @@ export function leafShape(kind: Blade, species: number): Shape {
     s.along.push(along)
     return s.rib.length - 1
   }
-  if (kind === 'chip' && species > 1) {
+  if (species > 1 && (kind === 'chip' || kind === 'plate')) {
     // One sliver along the sprig and one across it, for its reach both ways.
     s.index.push(put(-0.08, 0.02, 0, -0.4, 0, 0.5), put(0.09, 0.06, -0.02, 0.4, 0, 0.5), put(0.02, 1.08, -0.16, 0, 0.5, 0.5))
     s.index.push(put(-0.4, 0.72, -0.1, -0.5, 0.2, 0.5), put(0.02, 0.4, -0.02, 0, 0, 0.5), put(0.43, 0.66, -0.1, 0.5, 0.2, 0.5))
   } else if (kind === 'chip') {
-    // Two triangles with a blunt end, bent over a crease.
+    // Three slim leaflets, so that a crown at some distance is as ragged
+    // against the sky as one close by.
+    for (const [a, l] of [[0.08, 1], [1.12, 0.86], [-1.02, 0.9]]) {
+      const x = Math.sin(a), y = Math.cos(a), w = 0.27
+      const root = put(-0.04 * x, -0.04 * y, 0, 0, 0, 0.5)
+      s.index.push(root, put(0.62 * l * x + w * y, 0.62 * l * y - w * x, -0.1, 0.5 * x, 0.5 * y, 0.5), put(l * x - 0.5 * w * y, l * y + 0.5 * w * x, -0.3, 0.6 * x, 0.6 * y, 0.5))
+    }
+  } else if (kind === 'plate') {
+    // Two triangles bent over a crease, where a leaf is a few pixels.
     const a = put(0, -0.34, 0, 0, -0.2, 0.5),
       b = put(0.42, 0.2, -0.12, 0.5, 0, 0.5),
       c = put(0.14, 0.56, -0.2, 0.1, 0.55, 0.5),
@@ -453,9 +461,9 @@ export const crownLevels = [
   // those few.
   { to: 210, blade: 'chip', wood: 0.1, coarse: true, skip: 4 },
   { to: 300, blade: 'chip', wood: 0.1, coarse: true, skip: 4 },
-  { to: 430, blade: 'chip', wood: 0.1, coarse: true, skip: 4 },
-  { to: 600, blade: 'chip', wood: 0.1, coarse: true, skip: 4 },
-  { to: Infinity, blade: 'chip', wood: 0.1, coarse: true, skip: 4 },
+  { to: 430, blade: 'plate', wood: 0.1, coarse: true, skip: 4 },
+  { to: 600, blade: 'plate', wood: 0.1, coarse: true, skip: 4 },
+  { to: Infinity, blade: 'plate', wood: 0.1, coarse: true, skip: 4 },
 ] as const
 // Share of the leaves drawn. A leaf then keeps about the same size on screen.
 export const crownShare = (distance: number) => T.MathUtils.clamp((4.4 / Math.max(1, distance)) ** 0.92, 0.0095, 1)
@@ -481,7 +489,7 @@ function shell(whole: T.BufferGeometry) {
 // instance by treeScale(height). Instance matrices must be in world space,
 // because the sun's path reads them directly.
 export function distantCrown(tree: Tree, form: number, leaves = 240) {
-  return { geometry: crownGeometry(tree, leaves, leafShape('chip', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree), 0.55) }
+  return { geometry: crownGeometry(tree, leaves, leafShape('plate', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree), 0.55) }
 }
 
 // Trees whose outline was fitted to a photograph keep the form as grown.
@@ -574,7 +582,7 @@ export function plantCrowns(
     }
     const bounds = staticBatches()
     const plain = crownMaterial(clock, crown, 0.5)
-    const mirrored = crownGeometry(tree, 360, shape('chip'))
+    const mirrored = crownGeometry(tree, 360, shape('plate'))
     // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
     const flecks = crownGeometry(tree, 3000, shape('fan'), 0.64)
     for (const group of blocks.values())
