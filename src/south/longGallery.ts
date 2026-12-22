@@ -829,7 +829,7 @@ function sculptureCourt(width: number) {
       })),
     )
   })
-  // Hedges stand before and behind the fences on bare stems.
+  // Hedges stand before and behind the fences.
   const roll = dice(4717)
   for (const [z, high] of [
     [7.4, 1.36],
@@ -844,6 +844,20 @@ function sculptureCourt(width: number) {
             z: 0.3 * (roll() - 0.5),
             size: 0.75 + 0.2 * roll(),
             height: high * (0.92 + 0.16 * roll()),
+            turn: 6.3 * roll(),
+          })),
+        ),
+      )
+      // Leaves reach down to a hand above the soil (A45415), on lower shoots.
+      put(0, z, 90, () =>
+        grow(
+          'privet',
+          Array.from({ length: 44 }, (_, k) => ({
+            x: ridge + i * (1.95 + 0.55 + k * 0.1),
+            y: 0,
+            z: (k % 2 ? 1 : -1) * (0.14 + 0.1 * roll()),
+            size: 0.55 + 0.2 * roll(),
+            height: high * (k % 4 < 2 ? 0.36 + 0.14 * roll() : 0.62 + 0.16 * roll()),
             turn: 6.3 * roll(),
           })),
         ),
