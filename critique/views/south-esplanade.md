@@ -4,47 +4,6 @@
 
 [All views](../climb.md)
 
-## A47058S
-
-**Collectionneur · The garden front** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47058S.webp" width="300" alt="Photograph A47058S"> |  |
-| Outline score |  |
-
-**release 11, first look: 4 of 4 off**
-
-1. The garden front is another design. The photograph has a white wall with a tall recessed screen, a carved panel over one ornate metal door, wide steps, two stepped balconies and four narrow windows on each side. The scene has plain grey steps of wall with large curtained windows.
-2. The child on the ball is a stick figure with raised arms. The photograph has a round-limbed standing child with its hands in front.
-3. The grass ring is flat green paint with bright flowers in it. The photograph has real turf with six low dark-leaved bushes, and a white basin with three rounded steps.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
-2. The building: luminous white, with angled bays, thin shadowed canopies, small terraces stepping down and four slit windows on each side. The scene has a grey-brown stack of boxes with panel joints and framed windows, and it stops short at the right.
-3. The fountain child: a chubby, modelled child with its hands together, more than twice as tall as the ball. The scene has a small faceless dummy with its arms out and both legs fused into a post.
-4. The round bed: rough grass almost level with the paving and seven separate dark red-purple bushes. The scene has a flat green sheet in a high stone kerb with a ring of red, pink and white flowers.
-5. The fountain: thin near-white slabs, tightly clustered columns that go straight into the water, and a white moulded basin with moss. The scene has thick faceted trays, separate pipes on an added plinth and a plain brown ring.
-6. Behind the lawns: a continuous leafy bank before a solid dark hedge, dense clipped cones, and a pot on a block at each side of the steps. The scene has round mounds on black balls, bladed columns, and one giant pot in the path.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Relief, door and steps | fail | fail | No relief, door or steps. A flat wall with curtained slots. |
-| Fountain figure and dish | fail | fail | A faceless figure with its arms flung out and one leg-post. |
-| Basin, bushes and lawn | fail | fail | The grass is a smooth green sheet inside a high kerb. |
-| Left terraces and windows | fail | fail | Flat boxes with a straight ledge instead of an angled bay and thin canopies. |
-| Right terraces, lamp and hedge | fail | fail | The building ends too soon and open sky shows behind the lamp. |
-| Bed, hedge and conifers | fail | fail | Round mounds of flat discs over visible black cores. |
-| From 6 m: entrance | fail |  | A blank wall in the middle of the building. |
-| From 3 m: fountain | fail |  | The figure has no face or feet, and striped shadow faults lie on the slabs. |
-| From 4 m: basin | fail |  | The flat green disc, with no blades. |
-| From 4 m: bed | fail |  | Loose blades hover round the black core of each cypress, and flat dark sheets poke out past the small pool. |
-
-**Next:** The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
-
 ## A47957S
 
 **The avenue in November** · matters 5 of 5
@@ -215,6 +174,58 @@ layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · be
 4. The dome is pale. The photograph has a dark dome above a long dark roof with chimneys.
 
 **Next:** The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.
+
+## A47058S
+
+**Collectionneur · The garden front** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47058S.webp" width="300" alt="Photograph A47058S"> |  |
+| Outline score |  |
+
+**release 11, first look: 4 of 4 off**
+
+1. The garden front is another design. The photograph has a white wall with a tall recessed screen, a carved panel over one ornate metal door, wide steps, two stepped balconies and four narrow windows on each side. The scene has plain grey steps of wall with large curtained windows.
+2. The child on the ball is a stick figure with raised arms. The photograph has a round-limbed standing child with its hands in front.
+3. The grass ring is flat green paint with bright flowers in it. The photograph has real turf with six low dark-leaved bushes, and a white basin with three rounded steps.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
+2. The building: luminous white, with angled bays, thin shadowed canopies, small terraces stepping down and four slit windows on each side. The scene has a grey-brown stack of boxes with panel joints and framed windows, and it stops short at the right.
+3. The fountain child: a chubby, modelled child with its hands together, more than twice as tall as the ball. The scene has a small faceless dummy with its arms out and both legs fused into a post.
+4. The round bed: rough grass almost level with the paving and seven separate dark red-purple bushes. The scene has a flat green sheet in a high stone kerb with a ring of red, pink and white flowers.
+5. The fountain: thin near-white slabs, tightly clustered columns that go straight into the water, and a white moulded basin with moss. The scene has thick faceted trays, separate pipes on an added plinth and a plain brown ring.
+6. Behind the lawns: a continuous leafy bank before a solid dark hedge, dense clipped cones, and a pot on a block at each side of the steps. The scene has round mounds on black balls, bladed columns, and one giant pot in the path.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Relief, door and steps | fail | fail | No relief, door or steps. A flat wall with curtained slots. |
+| Fountain figure and dish | fail | fail | A faceless figure with its arms flung out and one leg-post. |
+| Basin, bushes and lawn | fail | fail | The grass is a smooth green sheet inside a high kerb. |
+| Left terraces and windows | fail | fail | Flat boxes with a straight ledge instead of an angled bay and thin canopies. |
+| Right terraces, lamp and hedge | fail | fail | The building ends too soon and open sky shows behind the lamp. |
+| Bed, hedge and conifers | fail | fail | Round mounds of flat discs over visible black cores. |
+| From 6 m: entrance | fail |  | A blank wall in the middle of the building. |
+| From 3 m: fountain | fail |  | The figure has no face or feet, and striped shadow faults lie on the slabs. |
+| From 4 m: basin | fail |  | The flat green disc, with no blades. |
+| From 4 m: bed | fail |  | Loose blades hover round the black core of each cypress, and flat dark sheets poke out past the small pool. |
+
+**south esplanade 896eaad6, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The child on the fountain is waxy: a swollen face without modelled eyes or mouth, mitten hands and sausage legs. It stands in the middle of the picture.
+2. The relief over the door is a blurred rectangle like crumpled paper, and ENTRÉE is out of focus.
+3. The wall is one dull even grey render with worm-like glints, and bright lines leak along the porch joints. The plate has brilliant white walls.
+4. The great window is flat blue-grey with a few curls; the plate has a dense branching pattern across it.
+5. The bushes in the bed are domes of paper leaves, the hedge is a black box with leaves on it, and grass and white pellets lie on the stone.
+6. The ledges are thick and blunt; in the plate they are thin and sharp. The lamp is too small and plain.
+
+**Next:** The entrance is missing. The photograph has a projecting white block before a wide dark window, with a shallow relief, small letters over the door, an ironwork double door, two wall lamps and a flight of steps. The scene has a flat wall with curtained slots and one low slab.
 
 ## A46154
 

@@ -6382,6 +6382,30 @@
       "worst": "Loose blades hover round the black core of each cypress, and flat dark sheets poke out past the small pool."
      }
     ]
+   },
+   {
+    "release": "south esplanade 896eaad6",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The child on the fountain is waxy: a swollen face without modelled eyes or mouth, mitten hands and sausage legs. It stands in the middle of the picture.",
+     "The relief over the door is a blurred rectangle like crumpled paper, and ENTRÉE is out of focus.",
+     "The wall is one dull even grey render with worm-like glints, and bright lines leak along the porch joints. The plate has brilliant white walls.",
+     "The great window is flat blue-grey with a few curls; the plate has a dense branching pattern across it.",
+     "The bushes in the bed are domes of paper leaves, the hedge is a black box with leaves on it, and grass and white pellets lie on the stone.",
+     "The ledges are thick and blunt; in the plate they are thin and sharp. The lamp is too small and plain."
+    ],
+    "holds": "The real front is there now: stepped blocks, narrow windows, porch, doors, lamps and steps, with the right fountain, basin and bed. The new version was closer in all 15 pictures."
    }
   ],
   "pictures": []
