@@ -1,5 +1,5 @@
 import type { Planting } from './foliage.ts'
-import { walkable } from './model.ts'
+import { clearGround } from './model.ts'
 
 // The four groves beside the esplanade. The vertical air photograph of
 // 24 May 1925 (IGN, A-145_0002) shows chestnuts in straight
@@ -31,7 +31,7 @@ export function esplanadeTrees(): Planting[] {
         const r = wave(i + 13 * j + x0)
         const x = x0 + 5.35 * i + 0.3 * (r - 0.5),
           z = 233.5 + 7 * j + 0.9 * (wave(r * 7) - 0.5)
-        const clear = [-1, 1].every((k) => walkable(x + k, z + 1) && walkable(x + k, z - 1))
+        const clear = [-1, 1].every((k) => clearGround(x + k, z + 1) && clearGround(x + k, z - 1))
         if (clear) trees.push({ x, z, height: 15 + 2 * wave(r * 23), width: 0.74 + 0.14 * wave(r * 9), angle: 6.283 * wave(r * 31) })
       }
     }

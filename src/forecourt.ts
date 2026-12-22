@@ -5,7 +5,7 @@ import { bush, cedar, hedge, lawn } from './gardens.ts'
 import { Mold } from './geometry/mold.ts'
 import { carriageGate } from './honour.ts'
 import { both, box, drum, group, oval, relief } from './kit.ts'
-import { forecourt, honourGate, places, walkable } from './model.ts'
+import { forecourt, honourGate, places, clearGround } from './model.ts'
 
 // The ground on both sides of the Porte d'honneur. Postcard 696 gives the
 // positions. A46138S shows the hedges, chains and lamp along the avenue, and
@@ -169,7 +169,7 @@ export function forecourtGarden() {
 export function forecourtTrees(): Planting[] {
   const trees: Planting[] = []
   const open = (x: number, z: number, r: number) =>
-    [0, 1, 2, 3, 4, 5, 6, 7].every((k) => walkable(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))
+    [0, 1, 2, 3, 4, 5, 6, 7].every((k) => clearGround(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))
   function row(offset: number, a: number, b: number, shift: number) {
     for (let x = a + shift, i = 0; x < b; x += 6.9, i++) {
       const seed = x * 0.37 + offset

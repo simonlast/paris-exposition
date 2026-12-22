@@ -48,7 +48,7 @@ import {
   inStation,
   northApron,
   westApron,
-  walkable,
+  clearGround,
 } from './model'
 import { lamp } from './bridge'
 import { mallKerbs } from './ground/layout.ts'
@@ -56,7 +56,7 @@ import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
-const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
+const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
   x: number,
@@ -520,7 +520,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // The previous trees stood over the landings. Keep the other
         // planted positions on the same deterministic sequence.
         for (let i = 0; i < 117; i++) rnd()
-      } else if ((s > 0 && upstreamRow[x]) || walkable(x, z)) tree(x, z, 8 + rnd() * 4)
+      } else if ((s > 0 && upstreamRow[x]) || clearGround(x, z)) tree(x, z, 8 + rnd() * 4)
     }
     for (let x = -217; x < 318; x += 9) {
       if (Math.abs(x) < 29) continue
