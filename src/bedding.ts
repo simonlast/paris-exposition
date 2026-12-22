@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { groundPicture } from './backdrop/groundPicture.ts'
+import { cell, meadow } from './meadow.ts'
 import { closeCity, placement, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 
@@ -42,7 +44,8 @@ class Weave {
   tone: number[] = []
   // Sky access, swing, kind, and the way out from the heart of a leaf.
   data: number[] = []
-  // Set for turf, which sinks into the ground with distance.
+  // Set for turf, which sinks into the ground with distance. 1 is mown, and
+  // long grass, which already has its own swells, is 0.8.
   low = 0
   index: number[] = []
   rnd: () => number
@@ -69,6 +72,21 @@ class Weave {
     this.tone.push(255 * edge)
     this.data.push(255 * Math.min(1, access), 255 * swing, 85 * kind, 255 * this.low)
     return this.position.length / 3 - 1
+  }
+  // One corner of a blade of grass, `reach` metres to its side.
+  blade(
+    p: V,
+    side: V,
+    reach: number,
+    rank: number,
+    c: Rgb,
+    access: number,
+    swing: number,
+    edge: number,
+  ) {
+    const at = p.clone().addScaledVector(side, reach)
+    const n = V(side.x * Math.sign(reach) * 0.99, rank, side.z * Math.sign(reach) * 0.99)
+    return this.vertex(at, n, c, access, swing, Kind.stem, edge)
   }
   // A leaf folded along its midrib. `along` leads from the stalk to the tip.
   oval(at: V, along: V, face: V, length: number, width: number, c: Rgb, access: number, swing: number) {
@@ -431,6 +449,119 @@ function pelargonium(w: Weave, heads = 4, pale = 0) {
     )
   }
 }
+// The same plant kept in a pot for years, as beside the Swedish basin in
+// A45691: two to four bare woody stems, broad leaves that hang from long
+// stalks, and a few heads at different stages. 62 cm high before scaling.
+function leggy(w: Weave) {
+  const dark: Rgb = [0.042, 0.068, 0.033],
+    fresh: Rgb = [0.125, 0.17, 0.085]
+  const stems = 3 + Math.floor(2 * w.rnd())
+  const first = w.rnd() * 6.3
+  for (let k = 0; k < stems; k++) {
+    const a = first + (k * 6.283) / stems + w.jit(0.5)
+    const lean = 0.12 + 0.38 * w.rnd()
+    const tall = k ? 0.26 + 0.24 * w.rnd() : 0.5 + 0.08 * w.rnd()
+    const path = shoot(
+      w,
+      V(Math.cos(a) * 0.035, 0, Math.sin(a) * 0.035),
+      V(Math.cos(a) * lean, 1, Math.sin(a) * lean),
+      tall,
+      6,
+      0.17,
+      -0.07,
+    )
+    w.stem(path, 0.0085, 0.0045, [0.13, 0.115, 0.06], 0.75)
+    const leaves = Math.round(42 * tall + 7)
+    for (let i = 0; i < leaves; i++) {
+      const keep = w.keep()
+      const t = 0.25 + (0.75 * (i + 0.7 * w.rnd())) / leaves
+      const b = i * 2.39996 + k + w.jit(0.5)
+      const { p } = along(path, t)
+      // Old leaves are the largest and hang lowest. The tip is a small tuft.
+      const age = Math.min(1, 1.45 * (1 - t) + 0.25 * w.rnd())
+      const stalk = (0.03 + 0.085 * age) * (0.75 + 0.5 * w.rnd())
+      const out = V(Math.cos(b), 0.75 - 0.75 * age + w.jit(0.25), Math.sin(b)).normalize()
+      const at = p.clone().addScaledVector(out, stalk)
+      if (!keep) continue
+      const droop = 0.35 + 0.8 * age * w.rnd() + 0.75 * age
+      const face = V(Math.cos(b) * droop + w.jit(0.3), 1, Math.sin(b) * droop + w.jit(0.3)).normalize()
+      const access = 0.42 + 0.58 * smooth(0.25 + 0.55 * t + 2.2 * Math.hypot(at.x, at.z))
+      // One in a dozen has turned yellow.
+      const c =
+        w.rnd() < 0.04 * age
+          ? ([0.23, 0.22, 0.075] as Rgb)
+          : mix(dark, fresh, 0.55 * w.rnd() + 0.45 * t * t)
+      if (w.coarse === 1)
+        w.stem(
+          [
+            p,
+            p
+              .clone()
+              .lerp(at, 0.6)
+              .add(V(0, 0.008, 0)),
+            at,
+          ],
+          0.0024,
+          0.0017,
+          [0.13, 0.17, 0.06],
+          access * 0.8,
+        )
+      w.disc(
+        at,
+        V(out.x, -0.75 * droop, out.z).normalize(),
+        face,
+        (0.025 + 0.04 * age) * (0.85 + 0.3 * w.rnd()),
+        c,
+        access,
+        0.35,
+        { rim: 15, lobes: 7, cup: 0.08 - 0.26 * age },
+      )
+    }
+    if (k === 2) continue
+    const heads = 1
+    for (let h = 0; h < heads; h++) {
+      const { p } = along(path, 0.97 - 0.2 * h)
+      const b = a + h * 2.2 + w.jit(0.6)
+      const top = p
+        .clone()
+        .add(V(Math.cos(b) * (0.05 + 0.04 * h), 0.09 + 0.05 * w.rnd(), Math.sin(b) * (0.05 + 0.04 * h)))
+      w.stem(
+        [
+          p,
+          p
+            .clone()
+            .lerp(top, 0.55)
+            .add(V(w.jit(0.012), 0.012, w.jit(0.012))),
+          top,
+        ],
+        0.003,
+        0.0024,
+        [0.16, 0.2, 0.08],
+        0.95,
+        0.7,
+      )
+      const axis = V(Math.cos(b) * 0.55, 1, Math.sin(b) * 0.55).normalize()
+      // One head is still opening: a few florets over a ring of nodding buds.
+      const open = k !== 1
+      umbel(w, top, axis, open ? 0.031 : 0.019, open ? 30 + Math.floor(12 * w.rnd()) : 9)
+      if (w.coarse === 1)
+        for (let i = 0; i < (open ? 5 : 12); i++) {
+          const q = i * 2.4 + b
+          const bud = top
+            .clone()
+            .add(V(Math.cos(q) * 0.022, -0.012 - 0.012 * w.rnd(), Math.sin(q) * 0.022))
+          w.stem(
+            [top, bud, bud.clone().add(V(0, -0.008, 0))],
+            0.0009,
+            0.0022,
+            [0.2, 0.24, 0.1],
+            0.8,
+            0.7,
+          )
+        }
+    }
+  }
+}
 function umbel(w: Weave, at: V, axis: V, size: number, florets: number) {
   // From across a lawn a head is a single spot of colour.
   const n = w.coarse > 9 ? 1 : w.coarse > 1 ? 5 : florets
@@ -477,6 +608,8 @@ type Habit = {
   upright?: number
   depth?: number
   bloom?: number
+  // Radius of a petal's tip from the heart, in metres.
+  flower?: number
 }
 // A shrub of several leaders, each with side shoots of uneven length.
 function shrub(w: Weave, h: Habit) {
@@ -539,11 +672,52 @@ function shrub(w: Weave, h: Habit) {
           w.floret(
             end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03))),
             V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize(),
-            w.coarse > 1 ? 0.026 : 0.021,
+            w.coarse > 9 && h.flower ? 0.013 : (h.flower ?? 0.021) * (w.coarse > 1 ? 1.24 : 1),
             [0.9, 0.9, 0.9],
             0.95,
             0.8,
           )
+      }
+    }
+  }
+}
+
+// Half a metre of clipped privet run to leg, 1.2 m high: many upright whips,
+// bare and grey below the knee, with a dark leafy face above and this year's
+// shoots standing over the cut. A45549S.
+function quickset(w: Weave) {
+  const dark: Rgb = [0.05, 0.075, 0.032],
+    fresh: Rgb = [0.17, 0.225, 0.085]
+  const whips = 11
+  for (let k = 0; k < whips; k++) {
+    const x = ((k + 0.5 + w.jit(0.9)) / whips - 0.5) * 0.54,
+      z = 0.36 * (((k * 0.618) % 1) - 0.5) + w.jit(0.05)
+    const tall = 1.14 + 0.07 * w.rnd() + (w.rnd() < 0.3 ? 0.09 : 0)
+    const path = shoot(w, V(x, 0, z), V(w.jit(0.13), 1, w.jit(0.13) + 0.12 * z), tall, 7, 0.05, 0)
+    w.stem(path, 0.0075 + 0.003 * w.rnd(), 0.002, [0.24, 0.215, 0.165], 0.75, 0.75)
+    const twigs = 25
+    for (let i = 0; i < twigs; i++) {
+      // A few leaves linger low down. The face closes at knee height.
+      const t = i < 1 ? 0.2 + 0.16 * w.rnd() : 0.38 + 0.62 * ((i - 1 + w.rnd()) / (twigs - 1)) ** 0.85
+      const { p } = along(path, t)
+      const b = i * 2.39996 + k * 1.3 + w.jit(0.5)
+      const reach = (0.07 + 0.13 * w.rnd()) * (1.1 - 0.45 * t)
+      const dir = V(0.8 * Math.cos(b), 0.55 + 0.7 * w.rnd() + 0.8 * t ** 6, Math.sin(b))
+      const twig = shoot(w, p, dir, reach, 2, 0.1, 0.01)
+      if (w.coarse < 3) w.stem(twig, 0.0022, 0.0011, [0.1, 0.1, 0.055], 0.55, 0.5)
+      const leaves = 10
+      for (let j = 0; j < leaves; j++) {
+        if (!w.keep()) continue
+        const at = along(twig, (j + w.rnd()) / leaves)
+        const e = j * 2.4 + i
+        const point = at.d.clone().multiplyScalar(0.9).add(V(Math.cos(e), 0.25 + w.jit(0.5), Math.sin(e))).normalize()
+        const face = V(w.jit(0.6) + 0.5 * Math.cos(b), 1, w.jit(0.6) + 0.5 * Math.sin(b)).normalize()
+        // Light reaches the two faces and the top.
+        const access = 0.1 + 0.9 * smooth(2.6 * Math.abs(at.p.z) - 0.2 + 0.75 * (at.p.y / 1.2) ** 2.5)
+        const young = w.rnd()
+        const c = mix(dark, fresh, 0.55 * young * young + 0.45 * t ** 5 * w.rnd())
+        const size = 0.8 + 0.45 * w.rnd()
+        w.oval(at.p, point, face, 0.043 * size, 0.02 * size, c, access * (w.coarse > 1 ? 0.72 : 1), 0.15 + 0.3 * t)
       }
     }
   }
@@ -687,12 +861,12 @@ function cypress(w: Weave) {
     fresh: Rgb = [0.105, 0.155, 0.06]
   const H = 2
   w.stem(shoot(w, V(0, 0, 0), up, H, 8, 0.03, 0), 0.02, 0.004, [0.1, 0.075, 0.05], 0.7, 0.2)
-  const branches = 78
+  const branches = 118
   for (let k = 0; k < branches; k++) {
     const t = (k + 0.7 * w.rnd()) / branches
     const y = 0.22 + t * (H - 0.26)
     const a = k * 2.39996 + w.jit(0.4)
-    const reach = (0.72 * Math.pow(1 - t, 0.85) + 0.06) * (0.25 + 0.95 * w.rnd())
+    const reach = (0.72 * Math.pow(1 - t, 0.85) + 0.06) * (0.45 + 0.7 * w.rnd())
     const path = shoot(
       w,
       V(0, y, 0),
@@ -714,7 +888,7 @@ function cypress(w: Weave) {
         .addScaledVector(side, hand * (0.9 - 0.5 * s))
         .add(V(w.jit(0.2), w.jit(0.25), w.jit(0.2)))
         .normalize()
-      const l = (0.055 + 0.075 * w.rnd()) * (1.1 - 0.35 * s)
+      const l = (0.07 + 0.08 * w.rnd()) * (1.1 - 0.35 * s)
       const c = mix(deep, fresh, 0.15 + 0.6 * s * w.rnd() + 0.25 * w.rnd())
       const access = 0.2 + 0.8 * smooth(s * 0.95 + 0.25 * t)
       // Each sprig is a feather of a few scale-leaved blades.
@@ -740,13 +914,173 @@ function cypress(w: Weave) {
   }
 }
 
+// A young spruce with weeping boughs, 6 m high and 3.8 m across, from
+// A45712S and A46150S. Boughs leave the trunk in loose whorls, sag under
+// their own weight and lift at the ends. Twigs hang from them in curtains, so
+// the crown is a stack of dark shelves with daylight between, not a cone.
+function spruce(w: Weave) {
+  const deep: Rgb = [0.05, 0.072, 0.046],
+    fresh: Rgb = [0.2, 0.245, 0.15]
+  const bark: Rgb = [0.1, 0.075, 0.052]
+  const H = 6
+  const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.022, 0)
+  w.stem(trunk, 0.075, 0.008, bark, 0.5, 0.15)
+  let y = 0.42,
+    k = 0
+  while (y < H - 0.3) {
+    const t = y / H
+    const arms = t > 0.8 ? 4 : 5
+    // Some years were better than others.
+    const year = 0.78 + 0.34 * w.rnd()
+    for (let i = 0; i < arms; i++) {
+      const a = (i * 6.283) / arms + k * 1.1 + w.jit(0.42)
+      const reach = (2.15 * Math.pow(1 - t, 1.05) + 0.13) * year * (0.72 + 0.42 * w.rnd())
+      const root = along(trunk, t).p.add(V(0, w.jit(0.09), 0))
+      const out = V(Math.cos(a), 0, Math.sin(a)),
+        side = V(-out.z, 0, out.x)
+      const sag = (0.42 - 0.6 * t) * reach
+      const bend = w.jit(0.16) * reach
+      const bough = (u: number) =>
+        root
+          .clone()
+          .addScaledVector(out, reach * u)
+          .addScaledVector(side, bend * u * u)
+          .add(V(0, (t > 0.6 ? 0.3 * reach * u : 0.06 * u) - sag * Math.sin(2.35 * u) * u ** 0.6, 0))
+      const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
+      w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
+      const twigs = Math.round(7 + 15 * reach)
+      for (let j = 0; j < twigs; j++) {
+        const u = 0.14 + (0.86 * (j + w.rnd())) / twigs
+        const hand = j % 2 ? 1 : -1
+        const at = bough(u)
+        const l =
+          (0.13 + 0.3 * reach * Math.sin(Math.PI * Math.min(0.96, 0.22 + 0.72 * u))) *
+          (0.65 + 0.6 * w.rnd())
+        const dir = out
+          .clone()
+          .multiplyScalar(0.62 + 0.4 * u)
+          .addScaledVector(side, hand * (1.05 - 0.55 * u))
+          .add(V(0, -0.2 - 0.5 * w.rnd() * (1 - 0.7 * t), 0))
+          .normalize()
+        const droop = 0.35 + 0.5 * w.rnd()
+        const n = Math.round(6 + 26 * l)
+        for (let q = 0; q < n; q++) {
+          if (!w.keep()) continue
+          const s = (q + w.rnd()) / n
+          const p = at
+            .clone()
+            .addScaledVector(dir, l * s)
+            .add(V(0, -droop * l * s * s, 0))
+          const flat = V(-dir.z, 0, dir.x)
+          const point = dir
+            .clone()
+            .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.75 - 0.4 * s))
+            .add(V(0, -0.25 - 0.55 * droop * s + w.jit(0.22), 0))
+            .normalize()
+          // Out at the end of a bough and up in the crown there is light.
+          const access = 0.16 + 0.84 * smooth(1.05 * u * (0.55 + 0.45 * s) + 0.35 * t - 0.12)
+          const c = mix(deep, fresh, 0.6 * w.rnd() * u + 0.4 * s * u)
+          w.oval(
+            p,
+            point,
+            V(w.jit(0.55), 1, w.jit(0.55)).normalize(),
+            0.075 + 0.05 * w.rnd(),
+            0.027,
+            c,
+            access,
+            0.25 + 0.5 * u,
+          )
+        }
+      }
+    }
+    y += 0.3 + 0.14 * w.rnd()
+    k++
+  }
+}
+
+// A stool of bamboo, 3.1 m high: canes that rise straight and nod at the top
+// under fans of narrow leaves, as along the paling in A45712S.
+function bamboo(w: Weave) {
+  const old: Rgb = [0.1, 0.13, 0.05],
+    young: Rgb = [0.27, 0.32, 0.13]
+  const canes = 13
+  for (let k = 0; k < canes; k++) {
+    const a = k * 2.39996 + w.jit(0.5),
+      r = 0.34 * Math.sqrt((k + 0.5) / canes)
+    const tall = 3.1 * (0.6 + 0.42 * w.rnd())
+    const lean = 0.05 + 0.17 * w.rnd()
+    const from = V(Math.cos(a) * r, 0, Math.sin(a) * r)
+    const nod = 0.13 + 0.2 * w.rnd()
+    const cane = (t: number) =>
+      from
+        .clone()
+        .add(
+          V(
+            Math.cos(a) * tall * (lean * t + nod * t ** 4),
+            tall * (t - 0.13 * t ** 5),
+            Math.sin(a) * tall * (lean * t + nod * t ** 4),
+          ),
+        )
+    w.stem([0, 0.35, 0.65, 0.85, 1].map(cane), 0.0085, 0.0025, [0.3, 0.31, 0.13], 0.6, 0.4)
+    const nodes = 21
+    for (let i = 0; i < nodes; i++) {
+      const t = 0.16 + (0.84 * (i + 0.6 * w.rnd())) / nodes
+      const p = cane(t)
+      const b = i * 2.6 + a + w.jit(0.7)
+      const l =
+        (0.16 + 0.32 * Math.sin(Math.PI * Math.min(0.95, 0.15 + t * 0.8))) * (0.6 + 0.7 * w.rnd())
+      const end = p.clone().add(V(Math.cos(b) * l, 0.35 * l, Math.sin(b) * l))
+      if (w.coarse < 3)
+        w.stem(
+          [
+            p,
+            p
+              .clone()
+              .lerp(end, 0.55)
+              .add(V(0, 0.05 * l, 0)),
+            end,
+          ],
+          0.002,
+          0.0009,
+          [0.22, 0.25, 0.1],
+          0.6,
+          0.5,
+        )
+      const fans = 13
+      for (let j = 0; j < fans; j++) {
+        if (!w.keep()) continue
+        const s = 0.25 + (0.75 * (j + w.rnd())) / fans
+        const at = p
+          .clone()
+          .lerp(end, s)
+          .add(V(w.jit(0.02), w.jit(0.02), w.jit(0.02)))
+        const c = b + (j % 2 ? 1 : -1) * (0.35 + 0.8 * w.rnd())
+        // Leaves hang from the tip of the twig.
+        const point = V(Math.cos(c), -0.25 - 0.75 * w.rnd(), Math.sin(c)).normalize()
+        const rim = Math.hypot(at.x, at.z) / 0.75
+        const access = 0.15 + 0.85 * smooth(0.5 * t + 0.6 * rim)
+        w.oval(
+          at,
+          point,
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          0.095 + 0.06 * w.rnd(),
+          0.019,
+          mix(old, young, w.rnd() * 0.75 + 0.25 * t),
+          access,
+          0.4 + 0.5 * t,
+        )
+      }
+    }
+  }
+}
+
 // A tile of clipped box, 34 cm across, lying in the plane of the cut. Tiles
 // are turned to face out from the hedge. Shoots have grown out unevenly since
 // the shears passed.
 function box(w: Weave) {
   const dark: Rgb = [0.045, 0.075, 0.025],
     fresh: Rgb = [0.23, 0.29, 0.1]
-  const shoots = 44
+  const shoots = 34
   for (let i = 0; i < shoots; i++) {
     const a = i * 2.39996,
       r = 0.18 * Math.sqrt((i + 0.5) / shoots)
@@ -766,8 +1100,8 @@ function box(w: Weave) {
         at,
         out,
         V(w.jit(0.5) - 0.4 * Math.cos(b), 1, w.jit(0.5) - 0.4 * Math.sin(b)).normalize(),
-        0.021 + 0.007 * w.rnd(),
-        0.0125,
+        0.0235 + 0.008 * w.rnd(),
+        0.014,
         mix(dark, fresh, 0.55 * t * young + 0.45 * w.rnd() * t),
         0.2 + 0.8 * t,
         0.12 * t,
@@ -876,13 +1210,18 @@ function daisy(w: Weave) {
   }
 }
 
-// Mown turf, 60 cm square, drawn only around the visitor over the scan. It
-// grows in tufts that lean together, some longer than others, with dry
-// blades among the green (A47096S). Farther off, fewer and broader blades
-// keep the same cover.
+// Grass, on tiles 60 cm square. Every blade has a rank from 0 to 1, and the
+// shader lets the blades down one by one as the visitor walks away, last rank
+// first, while the others broaden to keep the same cover. A coarser level is
+// the same tile without the blades that are down by then, so nothing changes
+// when the levels do. The normal carries the side of the blade and its rank.
+const swathe = { near: 1, middle: 0.21, far: 0.064 }
+const share = (w: Weave) => (w.coarse > 9 ? swathe.far : w.coarse > 1 ? swathe.middle : swathe.near)
+
+// Mown turf. It grows in tufts that lean together, some longer than others,
+// with dry blades among the green (A47096S).
 function sward(w: Weave) {
   w.low = 1
-  const far = w.coarse > 1
   const tufts = Array.from({ length: 46 }, () => ({
     x: w.jit(0.3),
     z: w.jit(0.3),
@@ -891,8 +1230,9 @@ function sward(w: Weave) {
     dry: w.rnd(),
   }))
   const shade: Rgb = [0.075, 0.085, 0.03]
-  const count = far ? 430 : 1500
-  for (let i = 0; i < count; i++) {
+  const count = 2100
+  for (let i = 0; i < count * share(w); i++) {
+    const rank = i / count
     const tuft = tufts[Math.floor(w.rnd() * tufts.length)]
     // A third stands between the tufts.
     const loose = w.rnd() < 0.34
@@ -903,21 +1243,20 @@ function sward(w: Weave) {
       ? V(w.jit(0.31), -0.004, w.jit(0.31))
       : V(inside(tuft.x + reach * Math.cos(way)), -0.004, inside(tuft.z + reach * Math.sin(way)))
     const a = w.rnd() * 6.3,
-      h = (0.02 + 0.017 * w.rnd() + 0.018 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
-    const side = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(
-      (far ? 2.3 : 1) * (0.0021 + 0.0013 * w.rnd()),
-    )
+      h = (0.024 + 0.018 * w.rnd() + 0.022 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
+    const half = 1.4 * (0.0021 + 0.0013 * w.rnd())
+    const side = V(Math.cos(a), 0, Math.sin(a))
     const tip = at
       .clone()
       .add(V(w.jit(0.017), h, w.jit(0.017)))
       .addScaledVector(tuft.lean, loose ? 0 : 1)
-    const green = mix([0.225, 0.265, 0.1], [0.54, 0.56, 0.26], w.rnd())
+    const green = mix([0.21, 0.24, 0.105], [0.52, 0.545, 0.285], w.rnd())
     const c =
-      w.rnd() < 0.1 + 0.22 * tuft.dry ? mix([0.48, 0.45, 0.25], [0.72, 0.67, 0.42], w.rnd()) : green
+      w.rnd() < 0.04 + 0.1 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
     const low = mix(c, shade, 0.4)
-    const root = w.vertex(at.clone().sub(side), up, low, 0.45, 0, Kind.stem, 0)
-    w.vertex(at.clone().add(side), up, low, 0.45, 0, Kind.stem, 0)
-    w.vertex(tip, up, c, 1, 0.1, Kind.stem, 1)
+    const root = w.blade(at, side, -half, rank, low, 0.45, 0, 0)
+    w.blade(at, side, half, rank, low, 0.45, 0, 0)
+    w.blade(tip, side, 0, rank, c, 1, 0.1, 1)
     w.index.push(root, root + 1, root + 2)
   }
 }
@@ -925,8 +1264,7 @@ function sward(w: Weave) {
 // Uncut grass on the same tiles. Blades arch over in tufts that lean together
 // and a few stalks stand above them in seed (A45691).
 function rough(w: Weave) {
-  w.low = 1
-  const far = w.coarse > 1
+  w.low = 0.8
   const tufts = Array.from({ length: 30 }, () => ({
     x: w.jit(0.3),
     z: w.jit(0.3),
@@ -936,23 +1274,24 @@ function rough(w: Weave) {
     pale: w.rnd(),
   }))
   const shade: Rgb = [0.03, 0.045, 0.014]
-  const blade = (at: T.Vector3, h: number, bend: T.Vector3, half: number, c: Rgb) => {
+  const blade = (at: T.Vector3, h: number, bend: T.Vector3, half: number, c: Rgb, rank: number) => {
     const a = Math.atan2(bend.x, bend.z) + w.jit(0.9)
-    const side = V(Math.cos(a), 0, -Math.sin(a)).multiplyScalar(half)
+    const side = V(Math.cos(a), 0, -Math.sin(a))
     const middle = at.clone().addScaledVector(bend, 0.3)
     middle.y += 0.66 * h
     const tip = at.clone().add(bend)
     tip.y += h
     const low = mix(c, shade, 0.65)
-    const v = w.vertex(at.clone().sub(side), up, low, 0.3, 0, Kind.stem, 0)
-    w.vertex(at.clone().add(side), up, low, 0.3, 0, Kind.stem, 0)
-    w.vertex(middle.clone().addScaledVector(side, -0.8), up, c, 0.8, 0.1, Kind.stem, 0.5)
-    w.vertex(middle.clone().addScaledVector(side, 0.8), up, c, 0.8, 0.1, Kind.stem, 0.5)
-    w.vertex(tip, up, mix(c, [0.5, 0.52, 0.26], 0.3), 1, 0.3, Kind.stem, 1)
+    const v = w.blade(at, side, -half, rank, low, 0.3, 0, 0)
+    w.blade(at, side, half, rank, low, 0.3, 0, 0)
+    w.blade(middle, side, -0.8 * half, rank, c, 0.8, 0.1, 0.5)
+    w.blade(middle, side, 0.8 * half, rank, c, 0.8, 0.1, 0.5)
+    w.blade(tip, side, 0, rank, mix(c, [0.5, 0.52, 0.26], 0.3), 1, 0.3, 1)
     w.index.push(v, v + 1, v + 2, v + 2, v + 1, v + 3, v + 2, v + 3, v + 4)
   }
   const inside = (v: number) => Math.min(0.31, Math.max(-0.31, v))
-  for (let i = 0; i < (far ? 300 : 1150); i++) {
+  const count = 1150
+  for (let i = 0; i < count * share(w); i++) {
     const tuft = tufts[Math.floor(w.rnd() * tufts.length)]
     const loose = w.rnd() < 0.3
     const reach = 0.085 * Math.sqrt(w.rnd()),
@@ -968,20 +1307,20 @@ function rough(w: Weave) {
       w.rnd() < 0.05
         ? mix([0.36, 0.34, 0.17], [0.52, 0.48, 0.28], w.rnd())
         : mix([0.085, 0.115, 0.045], [0.36, 0.39, 0.19], 0.45 * w.rnd() + 0.55 * tuft.pale ** 1.5)
-    blade(at, h, bend, (far ? 2.3 : 1) * (0.0017 + 0.0011 * w.rnd()), c)
+    blade(at, h, bend, 0.0017 + 0.0011 * w.rnd(), c, i / count)
   }
   // Seed heads, a loose spindle on a thin stalk.
-  for (let i = 0; i < (far ? 3 : 7); i++) {
+  if (w.coarse > 1) return
+  for (let i = 0; i < 7; i++) {
     const at = V(w.jit(0.3), 0, w.jit(0.3)),
       h = 0.11 + 0.09 * w.rnd()
     const bend = V(w.jit(0.05), 0, w.jit(0.05))
-    blade(at, h, bend, far ? 0.0016 : 0.0009, [0.36, 0.37, 0.18])
-    if (far) continue
+    blade(at, h, bend, 0.0009, [0.36, 0.37, 0.18], 0.4)
     for (let k = 0; k < 7; k++) {
       const t = 0.72 + 0.045 * k
       const seed = at.clone().addScaledVector(bend, t * t)
       seed.y += h * t
-      blade(seed, 0.016, V(w.jit(0.012), 0, w.jit(0.012)), 0.0011, [0.42, 0.38, 0.22])
+      blade(seed, 0.016, V(w.jit(0.012), 0, w.jit(0.012)), 0.0011, [0.42, 0.38, 0.22], 0.4)
     }
   }
 }
@@ -1002,6 +1341,7 @@ const olive: Habit = {
 }
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), near: 13, coarse: 4.5, forms: 2 },
+  leggy: { grow: leggy, near: 14, coarse: 3, forms: 5 },
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, 1), near: 13, coarse: 4.5, forms: 2 },
   // The pale-leaved carpet of A45549S, seen from the kerb.
@@ -1088,11 +1428,39 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
+  // Climbing rose: a few long arching canes, dark leaves in threes and fives,
+  // and open flowers near the ends. A45489, along the gallery roofs.
+  rose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.85,
+        spread: 0.75,
+        leaders: 5,
+        shoots: 9,
+        leaves: 9,
+        length: 0.052,
+        width: 0.032,
+        dark: [0.045, 0.075, 0.03],
+        fresh: [0.17, 0.22, 0.09],
+        tip: [0.2, 0.17, 0.08],
+        bare: 0.15,
+        sag: 0.09,
+        upright: 0.45,
+        bloom: 0.3,
+        flower: 0.036,
+      }),
+    near: 13,
+    coarse: 2.6,
+    forms: 3,
+  },
   hollyhock: { grow: hollyhock, near: 16, coarse: 2, forms: 3 },
   nasturtium: { grow: nasturtium, near: 14, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
+  quickset: { grow: quickset, near: 15, coarse: 3, forms: 4 },
+  spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
+  bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
 // Grass is drawn only around the visitor, near and middling.
@@ -1112,7 +1480,16 @@ export type Seedling = {
   shade?: number
 }
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
-const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress'])
+const singles = new Set<Species>([
+  'olive',
+  'bronze',
+  'hollyhock',
+  'cypress',
+  'rose',
+  'leggy',
+  'spruce',
+  'bamboo',
+])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'box',
@@ -1124,6 +1501,7 @@ const small = new Set<Species>([
   'privet',
   'bedding',
   'nasturtium',
+  'rose',
 ])
 const sown: { species: Species; plants: Required<Seedling>[] }[] = []
 export const seedlings = (): readonly { species: Species; plants: readonly Required<Seedling>[] }[] =>
@@ -1307,22 +1685,144 @@ export function thicket(
   )
 }
 
+// Mown grass is never level. Tufts a hand across stand above thin, dark
+// hollows, in the same places at every distance. The pattern repeats every
+// eight metres. x is the height from 0 to 1, yz the way the ground falls.
+export const tussockGLSL = `
+  uniform sampler2D tussocks;
+  // Height, the way the ground falls, and how lush the grass is, all from 0 to
+  // 1 but the fall. Turned layers of unlike sizes hide the repeat.
+  vec4 tussock(vec2 p){
+    vec4 a=textureLod(tussocks,p/8.,TUFT_LOD(8.));
+    vec4 b=textureLod(tussocks,mat2(.8,.6,-.6,.8)*p/11.3+.37,TUFT_LOD(11.3));
+    float wide=textureLod(tussocks,mat2(.6,-.8,.8,.6)*p/67.,TUFT_LOD(67.)).x;
+    float broad=textureLod(tussocks,mat2(.28,.96,-.96,.28)*p/211.+.61,TUFT_LOD(211.)).x;
+    vec4 t=mix(a,b,smoothstep(.25,.75,wide));
+    return vec4(t.x,t.yz-128./255.,.5*wide+.5*broad);
+  }
+  // The short shoots that close the turf between the blades: how much light
+  // each catches, evening out where they are too fine to see.
+  float shoots(vec2 p){
+    float a=textureLod(tussocks,p/.62,TUFT_LOD(.62)).x;
+    float b=textureLod(tussocks,mat2(.8,.6,-.6,.8)*p/.37,TUFT_LOD(.37)).x;
+    return mix(.12,1.66,smoothstep(.2,.8,a*.45+b*.55))*mix(.7,1.3,a*b*2.);
+  }
+  // Thin, dry places and fresh ones, and shaded hollows.
+  vec3 grassTone(vec4 t,float amount){
+    return mix(vec3(1.),mix(vec3(1.1,1.03,.86),vec3(.82,.95,.86),t.w)*mix(.84,1.1,t.x),amount);
+  }
+`
+let tufts: T.DataTexture | undefined
+export function tussocks() {
+  if (tufts) return tufts
+  const n = 256
+  const noise = (cells: number, seed: number) => {
+    const r = random(seed)
+    const h = Float32Array.from({ length: cells * cells }, r)
+    return (u: number, v: number) => {
+      const x = u * cells,
+        y = v * cells,
+        i = Math.floor(x),
+        j = Math.floor(y)
+      const s = smooth(x - i),
+        t = smooth(y - j)
+      const at = (a: number, b: number) => h[((b + cells) % cells) * cells + ((a + cells) % cells)]
+      return (
+        (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) +
+        (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t
+      )
+    }
+  }
+  const broad = noise(17, 5),
+    tuft = noise(45, 11),
+    fine = noise(104, 23)
+  const height = new Float32Array(n * n)
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      // Bend the grid so that its rows never show.
+      const u = i / n + 0.006 * Math.sin((2 * Math.PI * 11 * j) / n),
+        v = j / n + 0.006 * Math.sin((2 * Math.PI * 9 * i) / n)
+      const h = 0.5 * tuft(u, v) + 0.32 * broad(u, v) + 0.18 * fine(u, v)
+      height[j * n + i] = smooth((h - 0.2) / 0.6)
+    }
+  const data = new Uint8Array(4 * n * n)
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const h = height[j * n + i]
+      const fall = (a: number, b: number) =>
+        128 + 127 * Math.max(-1, Math.min(1, h - height[(b % n) * n + (a % n)]))
+      data.set([255 * h, fall(i + 2, j), fall(i, j + 2), 255], 4 * (j * n + i))
+    }
+  tufts = new T.DataTexture(data, n, n)
+  tufts.wrapS = tufts.wrapT = T.RepeatWrapping
+  tufts.magFilter = T.LinearFilter
+  tufts.minFilter = T.LinearMipmapLinearFilter
+  tufts.generateMipmaps = true
+  tufts.needsUpdate = true
+  return tufts
+}
+
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
+    shader.uniforms.tussocks = { value: tussocks() }
+    shader.uniforms.cityPlan = { value: groundPicture.value ?? tussocks() }
     shader.vertexShader =
       `attribute vec4 tone, data; attribute float dim; uniform float summerTime;
        varying vec3 vTone; varying vec3 vPlant;\n` +
+      '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
+      tussockGLSL +
       shader.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `#include <beginnormal_vertex>
+        vec4 tuft=vec4(.5,0.,0.,.5);
+        float stand=1.,broad=1.,away=0.;
+        vec2 grove=vec2(.79,1.);
+        if(data.w>.5) {
+          vec4 root=modelMatrix*instanceMatrix*vec4(position,1.);
+          tuft=tussock(root.xz);
+          away=distance(cameraPosition,root.xyz);
+          // The share of the blades that stands at this distance.
+          float cover=away<4. ? pow(min(1.,2.4/away),3.1) : .205*pow(min(1.,9./away),1.25);
+          float rank=normal.y, wide=min(15.,pow(cover,-.87));
+          // The palace gardens, the only grass that travels, follow the city's
+          // ground picture: grass in green, tree shade in red.
+          if(dot(abs(modelMatrix[3].xz),vec2(1.))>.5) {
+            grove=textureLod(cityPlan,(root.xz+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
+            cover=cover*smoothstep(.5,.72,grove.g+.36*(tuft.x-.5))-.004;
+          }
+          stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
+          // At the far end they sink in no order, into the turf.
+          float last=29.+11.*fract(rank*618.034);
+          stand*=1.-smoothstep(last-7.,last,away);
+          broad=stand*wide;
+          // Tufts are lit as rounded heaps.
+          objectNormal=normalize(vec3(0.,1.,0.)+vec3(tuft.y,0.,tuft.z)*mat3(instanceMatrix)*1.2);
+        }`,
+        )
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
         vPlant=vec3(data.x*(1.-.8*dim),floor(data.z*3.+.5),tone.w);
         vTone=tone.rgb*tone.rgb;
-        transformed.y-=.12*data.w*smoothstep(16.,23.,distance(cameraPosition,(modelMatrix*instanceMatrix*vec4(position,1.)).xyz));
+        if(data.w>.5) {
+          float mown=step(.9,data.w);
+          transformed.xz+=normal.xz*.0038*(broad-1.)*(1.-tone.w);
+          transformed.y*=mix(mix(.8,1.35,tuft.x),mix(.74,1.5,tuft.x),mown)*mix(.8,1.2,tuft.w)*stand;
+          transformed.y-=.012*(1.-stand);
+          transformed.xz+=.03*tone.w*tuft.yz;
+          // Roots and hollows see little sky.
+          vPlant.x*=mix(1.,mix(.8,1.,tuft.x)*mix(.66,1.,tone.w),mix(.4,1.,mown));
+          // One blade is only a glint at a distance. Close in on the mean.
+          vec3 mean=mix(vec3(.17,.2,.09),vec3(.36,.385,.175),mown)*mix(.72,1.08,tone.w);
+          vTone=mix(vTone,mean,.75*smoothstep(5.,26.,away));
+          vTone*=mix(.34,1.12,grove.r);
+          vTone*=grassTone(tuft,mix(.5,1.,mown));
+        }
         if(vPlant.y>2.5) vTone*=instanceColor;
-        else {
+        else if(data.w<.5) {
           // Plants differ in vigour.
           float vigour=fract(dot(instanceMatrix[3].xz,vec2(3.71,7.13)));
           vTone*=vec3(.86+.3*vigour,.9+.2*vigour,.92+.12*vigour);
@@ -1371,8 +1871,9 @@ function beddingMaterial(clock: { value: number }) {
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
             vec3 passing=mix(diffuseColor.rgb*vec3(1.08,1.2,.6),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
-            reflectedLight.directSpecular*=beam*(1.-.7*petal)*.7;
-            reflectedLight.directDiffuse+=(1.-step(1.5,vPlant.y)*(1.-petal))*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
+            float stalk=step(1.5,vPlant.y)*(1.-petal);
+            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
+            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
           float sky=mix(.09,1.,open*open);
           reflectedLight.indirectDiffuse*=sky*mix(vec3(.88,1.05,.7),vec3(1.),open);
@@ -1401,7 +1902,7 @@ function shape(kind: Species, form: number, level: number) {
 // Every plant the grounds can ask for, for the workshop to grow ahead.
 export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
   Array.from({ length: species[kind].forms }, (_, form) =>
-    (grasses.has(kind) ? [0, 1] : [0, 1, 2, 3]).map((level) => ({ kind, form, level })),
+    (grasses.has(kind) ? [0, 1, 2] : [0, 1, 2, 3]).map((level) => ({ kind, form, level })),
   ).flat(),
 )
 export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(kind, form, level))
@@ -1416,7 +1917,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
       // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = grasses.has(kind) || kind === 'box' ? 6 : 11
+      const wide = kind === 'box' ? 3.5 : grasses.has(kind) ? 6 : 11
       const form =
         (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
         species[kind].forms
@@ -1433,10 +1934,10 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     at = V(0, 0, 0),
     size = V(0, 0, 0),
     colour = new T.Color()
-  for (const { kind, form, plants } of plots.values()) {
+  const raise = (kind: Species, form: number, plants: Required<Seedling>[]) => {
     // Instances carry their own light, so each plot has its own shell
     // around the shared buffers.
-    const levels = (grasses.has(kind) ? [0, 1] : [0, 1, 2, 3]).map((level) => {
+    const levels = (grasses.has(kind) ? [0, 1, 2] : [0, 1, 2, 3]).map((level) => {
       const g = new T.BufferGeometry(),
         whole = shape(kind, form, level)
       g.boundingSphere = whole.boundingSphere
@@ -1467,10 +1968,14 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       mesh.visible = i === levels.length - 1
       mesh.layers.set(closeCity)
       mesh.name = 'Bedding · ' + kind + ['', ' · middle', ' · distant', ' · far'][i]
-      scene.add(mesh)
     }
+    return levels
+  }
+  for (const { kind, form, plants } of plots.values()) {
+    const levels = raise(kind, form, plants)
+    scene.add(...levels)
     // The sun and the mirrors only need the lightest plant.
-    if (levels[2]) {
+    if (levels[3]) {
       // Clipped tiles lie on a core that already casts.
       levels[2].castShadow = kind !== 'box' && kind !== 'yew'
       if (!small.has(kind)) levels[3].layers.enable(reflectedCity)
@@ -1478,14 +1983,41 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     }
     drawn.push({ levels, swap: species[kind].near, end: small.has(kind) ? 120 : 180 })
   }
+  // By these distances the shader has let down the blades a level lacks.
+  const grassLevel = (distance: number) => (distance < 4 ? 0 : distance < 23 ? 1 : distance < 40 ? 2 : 3)
+  const tiles = 11
+  const roam = meadow(
+    scene,
+    raise(
+      'sward',
+      0,
+      Array.from({ length: tiles * tiles }, (_, k) => ({
+        x: ((k % tiles) + 0.5) * (cell / tiles),
+        y: 0,
+        z: (Math.floor(k / tiles) + 0.5) * (cell / tiles),
+        size: 0.94,
+        height: 1.25,
+        turn: ((k * 7) % 4) * (Math.PI / 2),
+        tilt: up,
+        colour: 0xffffff,
+        shade: 0.15,
+      })),
+    ),
+    grassLevel,
+  )
   return (eye: T.Vector3) => {
+    roam(eye)
     for (const { levels, swap, end } of drawn) {
       const { center, radius } = levels[0].boundingSphere!
       const distance = eye.distanceTo(center) - radius
+      if (!levels[3]) {
+        const level = grassLevel(distance)
+        for (const [i, mesh] of levels.entries()) mesh.visible = i === level
+        continue
+      }
       const level = distance < swap ? 0 : distance < 24 ? 1 : distance < 50 ? 2 : 3
       levels[0].visible = level === 0
-      levels[1].visible = level === 1 && (levels.length > 2 || distance < 23)
-      if (!levels[2]) continue
+      levels[1].visible = level === 1
       // The sketches also serve the sun and the mirrors.
       for (const i of [2, 3]) {
         levels[i].visible = distance < end

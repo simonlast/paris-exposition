@@ -9,7 +9,9 @@ The Italy thread also owns the main gate, the Tourisme pavilion and Britain.
 Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [measurements](../../research/atlas/honour.md).
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
-- The pair of banded masts stands beside the gate. No photograph shows one at Italy, Tourisme or Belgium.
+- The pair of banded masts stands beside the gate, on the detailed plan too. Two plain masts stand on round islands in the drive.
+- CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
+- The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
 

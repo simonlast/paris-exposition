@@ -1,13 +1,13 @@
 // Concrete posts with two hanging lanterns along the southern avenue. Form
-// from A45494 and A45578S. A45492, A45494 and A47957S put the posts about 29 m
-// apart. A45578S and A45549S want the second one 9 m further south, so it stands
-// between the two.
+// from A45494 and A45578S. Their places come from every plate that shows one or
+// a clear stretch of kerb: A45492, A45494, A47957S, A46200 and A46213S agree on
+// posts about 32 m apart.
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three'
 import { relief } from '../kit.ts'
 import { fuse, painted, turned, vase } from '../southKit.ts'
 import { prism } from './courtArt.ts'
 
-export const lampLine = { x: 11, z: [312, 345, 370, 400.5, 450] }
+export const lampLine = { x: 11, z: [312, 344.5, 377.4, 408.5, 440.5] }
 const concrete = 0xb9b3a4,
   iron = 0x3d423f
 const arms = [-1, 1]

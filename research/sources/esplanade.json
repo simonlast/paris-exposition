@@ -9,6 +9,13 @@
    "paintings/adler.webp"
   ]
  },
+ "A45494": {
+  "supports": [
+   "19",
+   "mural-collectionneur-east",
+   "mural-collectionneur-west"
+  ]
+ },
  "A45506": {
   "supports": [
    "39",
@@ -25,6 +32,24 @@
   "shows": "The Studium Louvre, with the patterned brick pavilion at left and Copenhagen's wall at right.",
   "files": [
    "south/brick.webp"
+  ]
+ },
+ "A45579S": {
+  "supports": [
+   "19",
+   "mural-collectionneur-east",
+   "mural-collectionneur-west"
+  ],
+  "files": [
+   "paintings/collectionneur-east.webp",
+   "paintings/collectionneur-west.webp"
+  ]
+ },
+ "A45580S": {
+  "supports": [
+   "19",
+   "mural-collectionneur-east",
+   "mural-collectionneur-west"
   ]
  },
  "A45593S": {
@@ -122,6 +147,36 @@
    "1",
    "mural-mobilier",
    "mural-theatre"
+  ]
+ },
+ "A46200": {
+  "supports": [
+   "16"
+  ]
+ },
+ "A46211S": {
+  "supports": [
+   "16",
+   "14"
+  ],
+  "files": [
+   "south/lifts.webp"
+  ]
+ },
+ "A46213S": {
+  "supports": [
+   "14"
+  ],
+  "files": [
+   "south/lifts.webp"
+  ]
+ },
+ "A47092S": {
+  "supports": [
+   "36"
+  ],
+  "files": [
+   "south/lifts.webp"
   ]
  },
  "A47109S": {
@@ -337,6 +392,24 @@
   "supports": [
    "8",
    "mural-wine-court"
+  ]
+ },
+ "A47961S": {
+  "supports": [
+   "36"
+  ]
+ },
+ "A47963": {
+  "supports": [
+   "36"
+  ]
+ },
+ "A47973": {
+  "supports": [
+   "14"
+  ],
+  "files": [
+   "south/lifts.webp"
   ]
  },
  "A73775XS": {

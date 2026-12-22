@@ -126,10 +126,10 @@ export function roadway(x: number, z: number) {
     sweep(middle, west, 4),
   )
 }
-// Stone setts on the apron of the Cour des Métiers (A45561S), and before the
-// main gate from kerb to kerb (A46338S, A47920). No photograph shows a band
-// of them at the bridgeheads, and the aerial of 24 May 1925 has one even
-// surface from the bridge to the pavilions.
+// Stone setts on the apron of the Cour des Métiers (A45561S). The crossing
+// before the main gate is laid with them from kerb to kerb (A46338S, A47920).
+// No photograph shows a band at the bridgeheads, and the aerial of 24 May 1925
+// has one even surface from the bridge to the pavilions.
 export function setts(x: number, z: number) {
   return Math.min(box(x, z, -15, 15, 501, 511), box(x, z, -26, 36, -166, -116))
 }

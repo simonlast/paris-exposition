@@ -6,20 +6,6 @@
  },
  "photos": [
   {
-   "id": "A46172S",
-   "score": 94,
-   "guess": "x -13, z 519, looking south (yaw 190). Good: the Invalides spire stands over the far wall and the west walk is on the right",
-   "why": "The covered walk along the court. Its direction conflicts with located A46166S, see the spire",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A45501S",
-   "score": 93,
-   "guess": "x -10, z 298, looking north-east (yaw 53). Good: two basin arches line up, the round dome stands at 78,252",
-   "why": "Basin and arches in line. Shows No. 38 as a small round domed building; our list has a plain hall there",
-   "owner": "South esplanade"
-  },
-  {
    "id": "pc-esplanade-night",
    "score": 92,
    "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
@@ -41,32 +27,11 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45547",
-   "score": 91,
-   "guess": "x 9, z 130, looking south-south-west (yaw 208). Good: the south-west wine tower, Louvre, Goldscheider and the shafts all fit from here",
-   "why": "Whole western row in one view from the avenue. A strong check of the layout",
-   "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A47172",
-   "score": 90,
-   "guess": "x -12, z 548, looking north-east to east (yaw 65). Fair: a wine tower shows over the wall at upper left",
-   "why": "East wall of the court with the car and sports paintings. The tower fixes which wall is which",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47114",
    "score": 90,
    "guess": "x 165, z 297, looking west (yaw 270). Fair: the north-east wine tower stands behind the gate",
    "why": "New place: the Constantine gate with its two tall pylons, on the east edge of the site",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A47206S",
-   "score": 90,
-   "guess": "x -6, z 229, looking east (yaw 90). Good: square on to the west front",
-   "why": "The main front of La Maîtrise head on. We only have its north and south sides",
-   "owner": "Gardens by the bridge"
   },
   {
    "id": "CNAM-II-94",
@@ -81,13 +46,6 @@
    "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
    "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A45520S",
-   "score": 88,
-   "guess": "x 0, z 312, looking north (yaw 0). Good: arches, urns and both pavilions are even about the axis",
-   "why": "Basin, urns and both Sèvres pavilions on the axis. Checks their spacing",
-   "owner": "South esplanade"
   },
   {
    "id": "A45413S",
@@ -113,7 +71,7 @@
   {
    "id": "A47065X",
    "score": 87,
-   "guess": "x 8, z 257, looking south-west (yaw 225). Fair: west wine tower stands above the west Sèvres pavilion, Collectionneur at left",
+   "guess": "Near x 11, z 252, yaw 220, from the tower, two urns and the roof edge (0.8%), but then our urn at 4.5, 257 fills the view and the photograph has none there. Rebuild the court of the east pavilion first, with its pools, clipped trees and stepped flower stand",
    "why": "Inside the Sèvres court with its garden, fountain and urns",
    "owner": "South esplanade"
   },
@@ -123,13 +81,6 @@
    "guess": "x 324, z -182, yaw -132, looking south-west. Fair: the arcade in the sun faces east, the plain tower side north, with open light towards the river on the left",
    "why": "The Provence house with its tower and arcade. No located view of this pavilion yet",
    "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A46200",
-   "score": 86,
-   "guess": "x 0, z 370, looking north-east (yaw 45). Good: wine tower behind, corner of Nancy at right, metalwork pavilion at left",
-   "why": "Roubaix and Tourcoing in colour, with its neighbours and flower bed. No view of it is located yet",
-   "owner": "South esplanade"
   },
   {
    "id": "A45402",
@@ -143,13 +94,6 @@
    "score": 86,
    "guess": "x 0, z 745, about 30 m up, looking north (yaw 0). Good: the spacing of the near and far pairs of wine towers gives the distance. The camera stands south of the built site but looks into it",
    "why": "The south front of the Cour des Métiers and the whole axis; no located photograph shows either",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A46213S",
-   "score": 85,
-   "guess": "x 5, z 404, looking north-east (yaw 37). Good: the north-east tower at left and the Nancy doorway",
-   "why": "Nancy pavilion from the avenue, with the tower for scale. No view of it is located yet",
    "owner": "South esplanade"
   },
   {
@@ -190,7 +134,7 @@
   {
    "id": "CNAM-II-26",
    "score": 83,
-   "guess": "x 8, z 370, looking south-west (yaw 224). Good: south-west tower and dome at left, Lyon doorway in the middle",
+   "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
    "why": "Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp",
    "owner": "South esplanade"
   },
@@ -200,13 +144,6 @@
    "guess": "x -18, z 150, looking south (yaw 177). Fair: Goldscheider ahead, far south-east wine tower over the urns, shafts at right",
    "why": "Lambert's western garden looking south. Goldscheider looks smaller here than our plan makes it",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A45522S",
-   "score": 82,
-   "guess": "x -5, z 385, looking north-north-west (yaw 344). Good: Mulhouse and the north-west tower at left, Nympheas arches ahead",
-   "why": "The avenue northwards past Mulhouse, the garden and the Collector's house to the Sevres urns",
-   "owner": "South esplanade"
   },
   {
    "id": "A47976",
@@ -307,13 +244,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A46722S",
-   "score": 77,
-   "guess": "x -31, z 337, looking east (yaw 83). Good: fountain, pergola, metalwork pavilion and north-east tower",
-   "why": "The Vacherot garden looking out across the avenue",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47066",
    "score": 77,
    "guess": "x -8, z 262, looking east-south-east (yaw 110). Fair: east wine tower stands to the right of the pavilion",
@@ -326,13 +256,6 @@
    "guess": "x -180, z -205, yaw 120, looking south-east. Rough: a carved Grand Palais front with a small white entrance stands behind on the left; near number 110 or 114 on the plan",
    "why": "New ground beside the Grand Palais: the motoring rest stop with its roof terrace, stair and café. It is not the tourism pavilion it is filed under",
    "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A47058S",
-   "score": 76,
-   "guess": "x -23, z 345, looking north (yaw 0). Good: square on to the garden front, fountain in the middle",
-   "why": "South side of the Collector's house, a face no located picture shows straight on",
-   "owner": "South esplanade"
   },
   {
    "id": "CNAM-II-4",
@@ -363,13 +286,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A47222",
-   "score": 74,
-   "guess": "x 1, z 352, looking west (yaw 270). Good: square on to the glazed gable",
-   "why": "Front of Mulhouse in colour. Located pictures only show it from the north",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47088S",
    "score": 74,
    "guess": "x 6, z 273, looking west-north-west (yaw 299). Fair: the Louvre balcony shows past the right end of the wall",
@@ -382,20 +298,6 @@
    "guess": "x -124, z -97, yaw -145, looking south-west. Rough: only the shape and the trees help, so the side is not certain",
    "why": "Only view we have of the Danish brick pavilion: stepped blocks, tall door slot and stairs",
    "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A45583S",
-   "score": 73,
-   "guess": "x -12, z 306, looking north-north-east (yaw 31). Good: La Maîtrise roof shows over the east pavilion",
-   "why": "Basin with La Maîtrise lined up behind Sèvres. Checks both positions",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A46211S",
-   "score": 72,
-   "guess": "x 37, z 336, looking south-south-west (yaw 213). Fair: Nancy drum at left, brick gable at right",
-   "why": "Back of Roubaix from the French gallery side, with exact brick courses",
-   "owner": "South esplanade"
   },
   {
    "id": "A47208",
@@ -417,13 +319,6 @@
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47973",
-   "score": 71,
-   "guess": "x 4, z 390, looking east (yaw 90). Good: square on to the doorway",
-   "why": "Close view of the Nancy entrance: frieze, fluted columns and fountain inside",
-   "owner": "South esplanade"
   },
   {
    "id": "A45540S",
@@ -801,14 +696,6 @@
    "why": "near-copy of A46175S"
   },
   {
-   "id": "A47171",
-   "why": "near-copy of A46175S"
-  },
-  {
-   "id": "A47125S",
-   "why": "near-copy of A47123S"
-  },
-  {
    "id": "A47173",
    "why": "near-copy of A47123S"
   },
@@ -949,10 +836,6 @@
    "why": "near-copy of A45568S"
   },
   {
-   "id": "A45499S",
-   "why": "near-copy of A45568S"
-  },
-  {
    "id": "A45573S",
    "why": "near-copy of A45572S"
   },
@@ -1023,10 +906,6 @@
   {
    "id": "A47216S",
    "why": "near-copy of A47217S"
-  },
-  {
-   "id": "A45626S",
-   "why": "near-copy of A45625S"
   },
   {
    "id": "A45627S",
@@ -1311,10 +1190,6 @@
   {
    "id": "A46339S",
    "why": "near-copy of A46338S"
-  },
-  {
-   "id": "pc-gate-above",
-   "why": "near-copy of 696"
   },
   {
    "id": "A47243S",

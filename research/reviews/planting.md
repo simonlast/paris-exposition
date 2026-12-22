@@ -16,7 +16,7 @@ have lobes, gaps and a skirt that hangs lower on one side, as in A45403 and A455
 
 ![A45403 and A45526 beside the scene](planting/cours.jpg)
 
-Two rows of 29 chestnuts now line the Cours-la-Reine ([coursTrees.ts](../../src/coursTrees.ts)).
+Rows seen from the ground on the Cours-la-Reine are in [coursTrees.ts](../../src/coursTrees.ts). The closed canopy seen from the air is in [canopy.ts](../../src/canopy.ts).
 Two trunks are measured in A45403. The rest are extrapolated. The avenue row is
 clipped into a wall, as in A45526. The renders include
 the pavilions of a separate branch.

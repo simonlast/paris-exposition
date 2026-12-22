@@ -1,5 +1,5 @@
 import { gunzipSync } from 'node:zlib'
-import { simultaneStock } from './storefront/stock.mjs'
+import { displays } from './storefront/stock.mjs'
 import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
@@ -26,11 +26,7 @@ const tracker = trackGeometry()
 try {
   const { streetMaterials } = await mod('streetMaterials')
   const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  const m = await streetMaterials(
-    Promise.resolve(linaStock),
-    Promise.resolve(coats),
-    Promise.resolve(simultaneStock),
-  )
+  const m = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays)
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
@@ -49,6 +45,12 @@ try {
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
   for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
     reliefTemplate(key, shape)
+  const { decodeDisplay, displayKey } = await mod('gantDisplay')
+  const goods = gunzipSync(await readFile(new URL('../src/gantDisplay.bin', import.meta.url)))
+  for (const [side, shape] of decodeDisplay(
+    goods.buffer.slice(goods.byteOffset, goods.byteOffset + goods.byteLength),
+  ))
+    reliefTemplate(displayKey(side), shape)
   const { readTrees } = await mod('treeMesh')
   const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
   const { district: build } = await mod('district')

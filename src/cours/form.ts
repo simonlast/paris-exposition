@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { spread } from '../signs/block.ts'
+import { solid } from '../signs/solid.ts'
 
 // Merged geometry for one pavilion. Coordinates are metres in the frame set
 // by `at`. Faces are flat unless a primitive asks for smooth normals. UVs are
@@ -15,7 +17,6 @@ export type Finish =
   | 'glass'
   | 'lattice'
   | 'leaf'
-  | 'lawn'
   | 'pane'
 type Part = {
   count: number
@@ -71,10 +72,6 @@ export class Form {
     this.tint.set(colour).multiplyScalar(scale)
     return this
   }
-  // Lawn slices carry their height, from soil to tip, in place of a colour.
-  level(t: number) {
-    this.tint.setRGB(t, 1, 1)
-  }
   // Bearing is clockwise from above, like the kit and the site plan.
   at(x: number, y: number, z: number, bearing: number, fn: () => void, tilt = 0) {
     const previous = this.frame
@@ -113,7 +110,7 @@ export class Form {
     return part
   }
   // Project onto the dominant plane when no chart is supplied.
-  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[]) {
+  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[], tints?: XYZ[]) {
     const part = this.target()
     ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
@@ -130,6 +127,7 @@ export class Form {
     const list = [a, b, c]
     for (let i = 0; i < 3; i++) {
       const [u, v] = uv ? [uv[2 * i], uv[2 * i + 1]] : chart(list[i])
+      if (tints) this.tint.setRGB(...tints[i])
       this.vertex(part, list[i], normals?.[i] ?? face, u, v)
     }
   }
@@ -500,229 +498,7 @@ const arc = (x: number, y: number, rx: number, ry: number, from: number, to: num
     return [x + rx * Math.cos(a), y + ry * Math.sin(a)]
   })
 const { PI } = Math
-const strokes: Record<string, [number, number[][][]]> = {
-  "'": [
-    0.12,
-    [
-      [
-        [0.08, 1],
-        [0.04, 0.76],
-      ],
-    ],
-  ],
-  Y: [
-    0.82,
-    [
-      [
-        [0, 1],
-        [0.41, 0.46],
-        [0.82, 1],
-      ],
-      [
-        [0.41, 0.46],
-        [0.41, 0],
-      ],
-    ],
-  ],
-  A: [
-    0.86,
-    [
-      [
-        [0, 0],
-        [0.43, 1],
-        [0.86, 0],
-      ],
-      [
-        [0.17, 0.36],
-        [0.69, 0.36],
-      ],
-    ],
-  ],
-  B: [
-    0.56,
-    [
-      [
-        [0, 0],
-        [0, 1],
-      ],
-      [[0, 1], ...arc(0.28, 0.77, 0.23, 0.23, PI / 2, -PI / 2), [0, 0.54]],
-      [[0, 0.54], ...arc(0.28, 0.27, 0.28, 0.27, PI / 2, -PI / 2), [0, 0]],
-    ],
-  ],
-  C: [0.86, [arc(0.48, 0.5, 0.48, 0.5, 0.8, 2 * PI - 0.8, 24)]],
-  D: [0.74, [[[0, 0], [0, 1], ...arc(0.24, 0.5, 0.5, 0.5, PI / 2, -PI / 2), [0, 0]]]],
-  E: [
-    0.5,
-    [
-      [
-        [0.5, 1],
-        [0, 1],
-        [0, 0],
-        [0.5, 0],
-      ],
-      [
-        [0, 0.53],
-        [0.42, 0.53],
-      ],
-    ],
-  ],
-  H: [
-    0.7,
-    [
-      [
-        [0, 0],
-        [0, 1],
-      ],
-      [
-        [0.7, 0],
-        [0.7, 1],
-      ],
-      [
-        [0, 0.52],
-        [0.7, 0.52],
-      ],
-    ],
-  ],
-  I: [
-    0.02,
-    [
-      [
-        [0.01, 0],
-        [0.01, 1],
-      ],
-    ],
-  ],
-  L: [
-    0.5,
-    [
-      [
-        [0, 1],
-        [0, 0],
-        [0.5, 0],
-      ],
-    ],
-  ],
-  M: [
-    1,
-    [
-      [
-        [0, 0],
-        [0.14, 1],
-        [0.5, 0.12],
-        [0.86, 1],
-        [1, 0],
-      ],
-    ],
-  ],
-  N: [
-    0.76,
-    [
-      [
-        [0, 0],
-        [0, 1],
-        [0.76, 0],
-        [0.76, 1],
-      ],
-    ],
-  ],
-  J: [0.36, [[[0.36, 1], ...arc(0.16, 0.2, 0.2, 0.2, 0, -PI * 0.85)]]],
-  O: [0.98, [arc(0.49, 0.5, 0.49, 0.5, 0, 2 * PI, 28)]],
-  P: [0.54, [[[0, 0], [0, 1], ...arc(0.26, 0.73, 0.28, 0.27, PI / 2, -PI / 2), [0, 0.46]]]],
-  Q: [
-    0.98,
-    [
-      arc(0.49, 0.5, 0.49, 0.5, 0, 2 * PI, 28),
-      [
-        [0.55, 0.22],
-        [0.95, -0.1],
-      ],
-    ],
-  ],
-  R: [
-    0.6,
-    [
-      [[0, 0], [0, 1], ...arc(0.26, 0.74, 0.27, 0.26, PI / 2, -PI / 2), [0, 0.48]],
-      [
-        [0.24, 0.48],
-        [0.6, 0],
-      ],
-    ],
-  ],
-  S: [
-    0.52,
-    [
-      [
-        ...arc(0.26, 0.76, 0.24, 0.24, 0.6, PI * 1.5, 12),
-        ...arc(0.26, 0.26, 0.26, 0.26, PI / 2, -PI + 0.6, 12),
-      ],
-    ],
-  ],
-  T: [
-    0.7,
-    [
-      [
-        [0, 1],
-        [0.7, 1],
-      ],
-      [
-        [0.35, 1],
-        [0.35, 0],
-      ],
-    ],
-  ],
-  U: [0.68, [[[0, 1], ...arc(0.34, 0.32, 0.34, 0.32, PI, 2 * PI), [0.68, 1]]]],
-  F: [
-    0.48,
-    [
-      [
-        [0.48, 1],
-        [0, 1],
-        [0, 0],
-      ],
-      [
-        [0, 0.53],
-        [0.4, 0.53],
-      ],
-    ],
-  ],
-  G: [0.88, [[...arc(0.48, 0.5, 0.48, 0.5, 0.8, 2 * PI - 0.62, 24), [0.87, 0.46], [0.56, 0.46]]]],
-  X: [
-    0.74,
-    [
-      [
-        [0, 0],
-        [0.74, 1],
-      ],
-      [
-        [0, 1],
-        [0.74, 0],
-      ],
-    ],
-  ],
-  Z: [
-    0.62,
-    [
-      [
-        [0, 1],
-        [0.62, 1],
-        [0, 0],
-        [0.62, 0],
-      ],
-    ],
-  ],
-  ' ': [0.3, []],
-  V: [
-    0.8,
-    [
-      [
-        [0, 1],
-        [0.4, 0],
-        [0.8, 1],
-      ],
-    ],
-  ],
-}
-// Fit the word to a measured width. Strokes are shallow square bars.
+// Fit the word to a measured width, as flat letters with square edges.
 export function letters(
   f: Form,
   text: string,
@@ -733,31 +509,11 @@ export function letters(
   height: number,
   stroke: number,
   depth: number,
-  narrow = 1,
 ) {
-  const glyphs = [...text].map((c): (typeof strokes)[string] => {
-    const [w, lines] = strokes[c]
-    return [w * narrow, lines.map((line) => line.map(([a, b]) => [a * narrow, b]))]
-  })
-  const natural = glyphs.reduce((s, [w]) => s + w * height, 0)
-  const gap = (width - natural) / (text.length - 1)
-  let offset = x - width / 2
-  for (const [w, lines] of glyphs) {
-    for (const line of lines)
-      for (let i = 1; i < line.length; i++) {
-        const [a, b] = line[i - 1],
-          [c, d] = line[i]
-        const dx = c - a,
-          dy = d - b,
-          l = Math.hypot(dx, dy) || 1
-        const e = (stroke * 0.42) / height / l
-        f.bar(
-          [offset + (a - dx * e) * height, y + (b - dy * e) * height, z],
-          [offset + (c + dx * e) * height, y + (d + dy * e) * height, z],
-          stroke,
-          depth,
-        )
-      }
-    offset += w * height + gap
-  }
+  // Bars used to be centred on z, so the face stays where it was.
+  const g = solid(spread(text, x, y, width, height, stroke), z - depth / 2, z + depth / 2)
+  const p = g.attributes.position,
+    index = g.index!
+  const at = (i: number): XYZ => [p.getX(index.getX(i)), p.getY(index.getX(i)), p.getZ(index.getX(i))]
+  for (let i = 0; i < index.count; i += 3) f.tri(at(i), at(i + 1), at(i + 2))
 }

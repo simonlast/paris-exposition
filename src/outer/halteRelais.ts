@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { grassPlot } from '../gardens.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 
 // Marcel Bernard's café-restaurant Halte-relais, from Cnum plate II-51 and the
@@ -1145,22 +1146,29 @@ export const bed: P[] = [
   [13.3, 15.31],
   [-8.66, 19.34],
 ]
+// The middle, where the grass is a hand higher than at the hoops.
+const heart: P = [0.4, 12.2]
+export function halteLawn() {
+  // How far out a point lies, from 0 in the middle to 1 at the outline.
+  const out = (x: number, z: number) =>
+    Math.max(
+      ...bed.map((a, k) => {
+        const b = bed[(k + 1) % 4]
+        const nx = b[1] - a[1],
+          nz = a[0] - b[0]
+        return (
+          ((x - heart[0]) * nx + (z - heart[1]) * nz) / ((a[0] - heart[0]) * nx + (a[1] - heart[1]) * nz)
+        )
+      }),
+    )
+  grassPlot('halte-lawn', bed, (x, z) => 0.055 + 0.1 * Math.max(0, 1 - out(x, z)))
+}
 function garden(f: Form) {
-  const c: P = [0.4, 12.2],
-    slices = 11
+  const c = heart
   const inset = (k: number, t: number): P => [
     c[0] + (bed[k][0] - c[0]) * t,
     c[1] + (bed[k][1] - c[1]) * t,
   ]
-  f.use('lawn', 0xffffff)
-  for (let i = 0; i < slices; i++) {
-    const y = 0.05 + (i / (slices - 1)) * 0.05
-    f.level(i / (slices - 1))
-    for (let k = 0; k < 4; k++) {
-      const [a, b] = [bed[k], bed[(k + 1) % 4]]
-      f.tri([c[0], y + 0.1, c[1]], [b[0], y, b[1]], [a[0], y, a[1]], undefined, [...c, ...b, ...a])
-    }
-  }
   f.use('stone', 0x59643a)
   for (let k = 0; k < 4; k++) {
     const [a, b] = [bed[k], bed[(k + 1) % 4]]

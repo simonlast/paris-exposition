@@ -872,6 +872,7 @@ function dioramaHall(f: Form) {
   for (let i = 0; i < 3; i++) f.box(-0.51, 0, -0.48 + 0.28 * i, 0.98, 0.922 - 0.178 * i, 0.3, 0.01)
 }
 
+export const hanging = { across: [1.35, 1.8, 2.3], y: cell.floor + 0.35, z: -0.55 }
 export function espritNouveau() {
   const f = new Form(112)
   front(f)

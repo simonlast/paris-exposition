@@ -1,3 +1,5 @@
+import { hangSigns } from './signs/relief.ts'
+import { placeSigns } from './signs/places.ts'
 import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
@@ -10,6 +12,7 @@ import { britishCrown } from './britishCrown.ts'
 import { britishSide } from './britishSide.ts'
 import { britishLantern } from './britishLantern.ts'
 import * as T from 'three'
+import { paleShadow } from './south/cathedralGlass.ts'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
@@ -19,6 +22,7 @@ import { hangPaintings } from './paintings.ts'
 import { probe } from './renderer/profiling'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
+import { gantPanes } from './gantDisplay'
 import { quayHall } from './quayHall'
 import { quay } from './quay'
 import { street } from './street'
@@ -28,7 +32,36 @@ import { architecture } from './architecture'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
+import { groundLitter } from './ground'
 import { life } from './life/index.ts'
+
+type Promenade = ReturnType<typeof promenade>
+// The bridge, its shops and the quays. They draw nothing from the seeded
+// sequence and need no worker, so a walk builds them while the workers are busy.
+export function promenade(
+  scene: T.Scene,
+  finishes: Finishes,
+  gilding: Gilding,
+  iron: T.BufferGeometry[],
+  lamps?: T.BufferGeometry[],
+) {
+  probe?.begin('street')
+  const key = assembleBridge(scene, iron)
+  attachAllegories(scene, key.material, gilding.nymphs)
+  probe?.mark?.('bridge')
+  const capitalMeshes: T.Mesh[] = []
+  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
+  probe?.mark?.('lamps')
+  const first = scene.children.length
+  pylon(scene, finishes.stucco, gilding)
+  probe?.mark?.('pylon')
+  const landing = quay(scene, finishes.stucco, finishes.landingSky)
+  probe?.mark?.('quay')
+  const reflectStreet = street(scene, finishes)
+  probe?.mark?.('arcades')
+  probe?.end()
+  return { updateLamps, reflectStreet, landing, capitalMeshes, first }
+}
 
 // The offline sky integrator needs the same seeded construction order as a walk.
 export function district(
@@ -39,13 +72,20 @@ export function district(
   iron: T.BufferGeometry[],
   lamps?: T.BufferGeometry[],
 ) {
+  const built = promenade(scene, finishes, gilding, iron, lamps)
+  return { ...built, advanceTrees: pavilions(scene, finishes, leaves, built) }
+}
+
+// Everything else, in seeded order.
+export function pavilions(
+  scene: T.Scene,
+  finishes: Finishes,
+  leaves: FoliageTextures,
+  { first }: Promenade,
+) {
   probe?.begin('city')
-  const key = assembleBridge(scene, iron)
-  attachAllegories(scene, key.material, gilding.nymphs)
-  probe?.mark?.('bridge')
-  const capitalMeshes: T.Mesh[] = []
-  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
-  probe?.mark?.('lamps')
+  // The shops stay last in the scene, out of reach of the shared finish below.
+  const shops = scene.children.splice(first)
   architecture()
   probe?.mark?.('architecture')
   britishLantern(scene)
@@ -61,6 +101,7 @@ export function district(
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   life()
+  placeSigns()
   probe?.mark?.('furniture')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
   function advanceTrees(
@@ -74,8 +115,10 @@ export function district(
   }
   probe?.mark?.('landscape')
   quayHall(scene)
+  gantPanes(scene)
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
+  hangSigns(scene, 3)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
@@ -85,6 +128,7 @@ export function district(
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   })
+  const amberShadow = paleShadow()
   let canopy: ReturnType<typeof canopyFinish> | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
@@ -119,6 +163,16 @@ export function district(
     }
     if (name === 'patterned brick') {
       obj.material = finishes.brick
+      return
+    }
+    if (name === 'esplanade lifts') {
+      obj.material = finishes.lifts
+      return
+    }
+    if (name === 'cathedral glass') {
+      obj.material = finishes.amber
+      obj.customDepthMaterial = amberShadow
+      obj.userData.customFinish = true
       return
     }
     if (name === 'gallery marble') {
@@ -190,7 +244,12 @@ export function district(
     #endif
     diffuseColor.rgb*=mix(1.,shade,damp);
     float variation=clamp(1.06*pigment+.66*cloud+(.158-stain)*.205,-.37,.26);
-    diffuseColor.rgb*=1.+variation*vec3(.90,1.,1.13);
+    // Vertex paint with no alpha is a fresh lime coat. See gantTile.ts.
+    float fresh=0.;
+    #ifdef USE_COLOR_ALPHA
+      fresh=1.-vColor.a;
+    #endif
+    diffuseColor.rgb*=(1.+variation*(1.-.65*fresh)*vec3(.90,1.,1.13))*(1.-.06*fresh);
     #ifndef USE_AOMAP
     diffuseColor.rgb*=1.-(vWorld.y<.08?.135*seam:0.);
     #endif`,
@@ -206,16 +265,9 @@ export function district(
           )
     }
   })
+  scene.children.push(...shops)
+  groundLitter(scene, finishes)
   probe?.mark?.('materials')
   probe?.end()
-  probe?.begin('street')
-  pylon(scene, finishes.stucco, gilding)
-  probe?.mark?.('pylon')
-  const landing = quay(scene, finishes.stucco, finishes.landingSky)
-  probe?.mark?.('quay')
-  const reflectStreet = street(scene, finishes)
-  probe?.mark?.('arcades')
-  probe?.end()
-
-  return { updateLamps, advanceTrees, reflectStreet, landing, capitalMeshes }
+  return advanceTrees
 }

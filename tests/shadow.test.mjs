@@ -61,7 +61,7 @@ function fixture(size) {
   assert.match(shader.fragmentShader, /shadowFocus\.z\*length\(uv-shadowFocus\.xy\)/)
   assert.match(shader.fragmentShader, /farWeight\(vDirectionalShadowCoord\[ i \]\.xy\)/)
   const focus = shader.uniforms.shadowFocus.value
-  const direction = sunAt(169, 17.5, 48.863646, 2.313536, 4)
+  const direction = sunAt(169, 17, 48.863646, 2.313536, 4)
   sun.position.copy(direction).multiplyScalar(270)
   function draw(v, photo = false) {
     const refresh = update(v, photo ? v : undefined)

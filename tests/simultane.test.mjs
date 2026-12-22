@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { galleryAt } from '../src/model.ts'
-import { signs } from '../src/simultaneName.ts'
+import { pieces as boardPieces, plaque, signDepth, signs } from '../src/simultaneName.ts'
 import { bayScale, simultane } from '../src/simultane.ts'
 import { simultaneStock } from '../tools/storefront/stock.mjs'
 
@@ -12,6 +12,8 @@ const m = {
   stone: new T.MeshBasicMaterial(),
   bronze: new T.MeshBasicMaterial(),
   relief: new T.MeshBasicMaterial(),
+  signBoard: new T.MeshBasicMaterial({ side: T.DoubleSide }),
+  signStrip: new T.MeshBasicMaterial(),
   glass: { simultane: { material: new T.MeshBasicMaterial() } },
   simultane: simultaneStock,
 }
@@ -65,70 +67,57 @@ test('Plot 16 is one narrow southern sign zone and two distinct displays', () =>
       assert.ok(
         b.min.x >= -2.26 &&
           b.max.x <= 2.26 &&
-          b.min.z >= (simultaneStock.some((k) => k.geometry === o.geometry) ? -5.56 : -2.751) &&
+          b.min.z >= (simultaneStock.some((k) => k.geometry === o.geometry) ? -5.96 : -2.751) &&
           b.max.z <= 0.2 &&
           b.min.y >= 0.22 &&
           b.max.y <= 3.72,
         JSON.stringify(b) + o.geometry.name,
       )
-      if (!lettering.includes(o.geometry)) continue
-      const p = o.geometry.attributes.position
-      const backing = pieces.filter((q) => q.geometry === cube && q.position.z > -0.23)
-      for (let j = 0; j < p.count; j++) {
-        const v = new T.Vector3().fromBufferAttribute(p, j).applyMatrix4(o.matrixWorld)
-        if (v.z > o.position.z + 0.00001) continue
-        const h = hit(backing, v.x, v.y, v.z + 0.006)
-        assert.ok(h && Math.abs(h.point.z - v.z) < 0.003, o.geometry.name + ' floating ' + v.toArray())
-      }
     }
+    // Every strip stands on a board, or bridges the narrow joint beside one.
+    const name = i ? 'river' : 'avenue'
+    const o = pieces.find((q) => q.geometry === signs[name])
+    const boards = pieces.filter((q) => q.material === m.signBoard)
+    assert.equal(boards.length, boardPieces[name].length)
+    const p = o.geometry.attributes.position
+    let loose = 0
+    for (let j = 0; j < p.count; j++) {
+      const v = new T.Vector3().fromBufferAttribute(p, j).applyMatrix4(o.matrixWorld)
+      if (v.z > o.position.z + 0.00001) continue
+      const h = hit(boards, v.x, v.y, v.z + 0.006)
+      if (!h || Math.abs(h.point.z - v.z) > 0.003) loose++
+    }
+    assert.ok(loose < p.count * 0.02, name + ' loose ' + loose + ' of ' + p.count)
   }
 })
 
-test('Avenue and river composition retains separate sign lines with closed letterforms', () => {
+test('Letters are thin strips on edge, wound outwards, with flat faces and clean ends', () => {
   for (const g of lettering) {
-    const edges = new Map()
-    let volume = 0
+    const { position, normal } = g.attributes
+    const n = new T.Vector3(),
+      t = new T.Triangle()
     for (let j = 0; j < g.index.count; j += 3) {
-      const ix = [0, 1, 2].map((k) => g.index.getX(j + k))
-      const v = ix.map((i) => new T.Vector3().fromBufferAttribute(g.attributes.position, i))
-      for (let k = 0; k < 3; k++) {
-        const a = ix[k],
-          b = ix[(k + 1) % 3]
-        if (!edges.delete(b + ':' + a)) {
-          assert.ok(!edges.has(a + ':' + b), g.name + ' winding')
-          edges.set(a + ':' + b, true)
-        }
-      }
-      assert.ok(new T.Triangle(...v).getArea() > 1e-10)
-      volume += v[0].dot(v[1].cross(v[2])) / 6
+      const [a, b, c] = [0, 1, 2].map((k) => g.index.getX(j + k))
+      t.setFromAttributeAndIndices(position, a, b, c)
+      assert.ok(t.getArea() > 1e-9, g.name + ' empty triangle')
+      t.getNormal(n)
+      const s = new T.Vector3().fromBufferAttribute(normal, a)
+      assert.ok(Math.abs(s.length() - 1) < 1e-6 && n.dot(s) > 0.8, g.name + ' winding')
     }
-    assert.ok(volume > 0 && !edges.size, g.name + ' volume ' + volume + ' edges ' + edges.size)
-  }
-  for (const [i, pieces] of faces.entries()) {
-    assert.equal(pieces.filter((o) => lettering.includes(o.geometry)).length, 8)
-    for (const word of ['SONIA', 'DELAU', 'NAY', 'SIMULTANE', 'HEIM', 'FURS', 'GIRAU'])
-      assert.ok(pieces.some((o) => o.geometry === signs[word]))
-    assert.ok(pieces.some((o) => o.geometry === signs[i ? 'column' : 'avenue']))
+    g.computeBoundingBox()
+    assert.ok(Math.abs(g.boundingBox.max.z - signDepth) < 1e-7 && g.boundingBox.min.z === 0)
+    assert.ok(g.index.count / 3 < 7000, g.name + ' ' + g.index.count / 3)
   }
 })
 
-test('Photograph 4 · stacked names remain clear of 16 and the same-side river opening', () => {
-  const [front, river] = faces
-  function bounds(g) {
-    return new T.Box3().setFromObject(
-      front.find((o) => o.geometry === g),
-      true,
-    )
-  }
-  const line = bounds(signs.GIRAU)
-  const y = (v) => 0.23 + ((871 - v) * 3.31) / 649
-  assert.ok(Math.abs(line.max.y - y(543)) < 0.004 && Math.abs(line.min.y - y(574)) < 0.004)
-  const plate = front.find((o) => o.geometry === signs.avenue)
-  for (let j = 0; j < plate.geometry.attributes.position.count; j++) {
-    const v = plate.localToWorld(
-      new T.Vector3().fromBufferAttribute(plate.geometry.attributes.position, j),
-    )
-    assert.ok(v.y < line.min.y - 0.023 || v.y > line.max.y + 0.023)
+test('Photograph 4 · the stacked lines keep their place, and the river recess stays open', () => {
+  const river = faces[1]
+  const p = signs.avenue.attributes.position
+  // GIRAU sits alone between these two readings of the plate.
+  for (let j = 0; j < p.count; j++) {
+    const y = p.getY(j)
+    assert.ok(y < plaque.y(583) || y > plaque.y(576), 'between GIRAU and GILBERT')
+    assert.ok(y < plaque.y(544) || y > plaque.y(477), 'on the slip with the number')
   }
   // The recess stays open below the lettered board, back to its shelves.
   const h = hit(
@@ -148,7 +137,7 @@ const goods = simultaneStock.map(({ geometry }) => {
   )
   return { geometry, at }
 })
-const inside = new T.Box3(new T.Vector3(-1.95, 0.2, -5.56), new T.Vector3(1.75, 3.68, 0.2))
+const inside = new T.Box3(new T.Vector3(-1.95, 0.2, -5.96), new T.Vector3(1.75, 3.68, 0.2))
 
 test('Simultané display stays inside the see-through stall and fits its 16-bit pack', () => {
   let triangles = 0

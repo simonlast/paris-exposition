@@ -110,39 +110,3 @@ export function script() {
   }
   return { strip, text, geometry }
 }
-export function inscription(face: 'corner' | 'front' | 'east' | 'west') {
-  const { strip, text, geometry } = script()
-  if (face === 'west') {
-    function arc(r: number, s: number, t: number, cx = 0, cy = 0) {
-      strip(
-        Array.from({ length: 31 }, (_, i) => {
-          const a = s + ((t - s) * i) / 30
-          return [cx + r * Math.cos(a), cy + r * Math.sin(a)]
-        }),
-        0.024,
-        0.016,
-      )
-    }
-    arc(0.193, 0, Math.PI * 2)
-    arc(0.125, 0.49, Math.PI * 2 - 0.49)
-    strip(
-      [
-        [-0.032, -0.182],
-        [-0.032, 0.187],
-      ],
-      0.023,
-      0.018,
-    )
-    arc(0.078, -Math.PI * 0.5, Math.PI * 0.5, -0.032, 0.088)
-  } else if (face === 'east') {
-    text('PLACE', 0.785, 1.035, 0.637, 0.024)
-    text('CLICHY', 0.065, 1.035, 0.637, 0.024)
-  } else {
-    const words =
-      face === 'corner'
-        ? ['I.I TOILETTES MODES I.I', 'I ARTICLES DE SPORTS I', 'I.I.I AMEUBLEMENT I.I.I']
-        : ["I.I TAPIS D'ORIENT I.I", 'I.I.I AMEUBLEMENT I.I.I', 'LA MAISON DES TAPIS']
-    words.forEach((line, i) => text(line, 1.036 - i * 0.463, 2.922, 0.393, 0.019))
-  }
-  return geometry()
-}

@@ -54,6 +54,9 @@ log('reduced', len(f), len(lf), len(ff), 'depth', round(float(h.max() - a.back),
 uv = np.stack([lv[:, 0] / W + 0.5, 1 - lv[:, 1] / H], 1)
 gy, gx = np.gradient(h, cell)
 n = np.dstack([-gx, gy, np.ones_like(h)])
+if 'n' in d:
+    # The estimated normals are sharper than the height field's own.
+    n[..., :2] = d['n'][..., :2] / np.maximum(d['n'][..., 2:], 0.2) * a.depth
 n /= np.linalg.norm(n, axis=2, keepdims=True)
 # Files keep the panel's shape, rounded to 4 texels.
 mw, mh = (a.map, max(4, round(a.map * R / C / 4) * 4)) if C >= R else (max(4, round(a.map * C / R / 4) * 4), a.map)

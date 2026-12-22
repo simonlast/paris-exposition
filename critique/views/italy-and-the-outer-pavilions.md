@@ -8,10 +8,10 @@
 
 **Tourisme · Clock tower** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 22 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 22 | 24 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -19,44 +19,52 @@
 2. The building behind is wrong and the view seems shifted. The photograph has a dark ornate stone facade with columns and a slender domed lantern with a ball and spire; the scene has a huge smooth grey dome, a tree and a pale plain wall.
 3. The tourist office tower and base are poorly matched. The photograph has a bright projecting fin, bold dark slats, a tall sign of block lettering and an open porch with white canopies; the scene has a flat grey slab, faint tiny slats, no sign and a dim blank box, with the clock cut off at the top.
 
-## CNAM-II-10
-
-**Porte d’honneur · From inside** · matters 5 of 5
-
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 33 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. Behind the gate, centre: the photograph shows a long, dark, ornate palace front with a dome sitting firmly on it. In the scene the dome floats in the air with sky beneath it, among hanging urns and broken pieces of roof and wall.
-2. The near gateway at left: the photograph is sunlit, with a smooth face on the tall pylon, a separate fluted pier beside it, a curved projecting hood and a white booth at the foot. The scene is in heavy shade, with a flat lintel, a plain pier, fluting on the wrong face and no booth.
-3. The screens and lower gates: the photograph has dense overlapping arcs, dark gates closing the whole opening, and white booths by the far gateway. The scene has sparse branching stems, only two short gate pieces with a wide gap, and no booths.
-
 ## CNAM-III-5
 
-**Porte d’honneur · Outer pair** · matters 5 of 5
+**Porte d’honneur · Last gateway** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 36 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 36 | 37 |
 
 **release 8, first look: 3.5 of 4 off**
 
 1. The view through the gate is wrong. The photograph shows a dark recess closed by a wall with a darker panel, and dark low walls between the piers; the scene has an open gateway onto sky, distant trees and a lamp.
 2. The gate itself is wrong in detail. The photograph shows ribbed inner piers, a deep projecting canopy with cut corners and a wide relief of seven upright, separate figures; the scene has plain flat inner piers, a thin flat top and a narrower panel with five leaning, bloated figures, repeated on the next gate.
-3. The surroundings and light differ. The photograph shows pale, brightly lit piers, bare trees behind, and a building and lamp at left; the scene has dark grey piers in shade, a leafy branch covering the right side, and a distant hall with a horse group. The camera also seems lower and too far left, so the row of piers bunches up.
+3. The surroundings and light differ. The photograph shows pale, brightly lit piers, bare trees behind, and a building and lamp at left; the scene has dark grey piers in shade, a leafy branch covering the right side, and a distant hall with a horse group. The camera also seems lower and too far left, so the row of piers bunches up. *Does not count: the bare trees and which side the sun is on.*
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 2 · planting 3.5 · light 2 · beauty 2.5
+
+1. This may be another gate, or the other side of this one. The photograph has seven slim figures in the relief, a wide opening, a two-storey building with a balcony and a Paris street lamp at left, and trees behind. The scene has five heavy figures, a narrow opening, a palace colonnade and no trees there. Settle the place before building anything.
+2. The trees at left and in the opening are metre-wide flat shapes.
+3. The striped mast with pennants stands in front of the third and fourth gates. The photograph has a clear row shrinking into the distance.
+4. A long dark band, a hedge or a fence, ties the feet of all the pillars together. It is missing.
+5. The cornice is a stack of several mouldings. The scene has one plain slab with small slots.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Relief over the door | fail | fail | Another relief, and melted |
+| Pillar and its stepped top | fail | fail | Organ pipes and a smooth bullet on top |
+| Cornice and trees behind | fail | fail | Every tree is missing |
+| Opening | fail | fail | Too narrow, with a tree of giant flat shapes in it |
+| Second pair and the avenue | fail | fail | Striped mast in front of the gates |
+| Lamp and neighbour | fail | fail | Another place: no lamp, no building, no notice |
+| Relief, a few steps away | fail |  | Shallow pillows, blank faces |
+| Opening, a few steps away | fail |  | The booth is an empty box of thin sheets |
+
+**Next:** Find out which gate, and which side, the photograph shows.
 
 ## A46137S
 
 **Tourisme · Across the gate** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 45 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 45 | 43 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -64,14 +72,37 @@
 2. The openwork screens: the photograph has thick, tightly packed overlapping arcs like fish scales, filling the panel evenly. The scene has thin, sparse stems with branching fronds and large gaps, so it reads as a different pattern.
 3. The chariot group and street lamp at right: the photograph has a compact group of horses and figures and a slim dark lamp with a small lantern. The scene has crude horses, a figure with huge plank-like wings, and a fat green lamp with orange bands and a big globe.
 
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 3
+
+1. A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+2. Front tree: tall, airy and fine-leaved, with the piers and the palace showing through. The scene has a dense ball of large chestnut leaves that hides a pier.
+3. Chariot: a detailed bronze group with a rearing horse and two figures. The scene has a faceless winged dummy, too far left.
+4. Lamp and stall: a slim dark lamp with a CHANGE sign, a yellow umbrella and a postcard rack. The scene has a thick green cone with orange rings, and no stall.
+5. Italian pavilion: a warm brown brick mass, darker than the pale piers. The scene has a cream building lighter than the piers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Metal screen | fail | fail | Thick stone-like slabs for thin bright ribbons |
+| Door and its relief | fail | fail | Pale, shallow, melted relief |
+| Chariot on the palace | fail | fail | No face, paddles for wings, a wobbling wheel |
+| Feathery tree, balustrade and urns | fail | fail | Wrong kind of tree, square blocks for balusters |
+| Stepped tops and the brick hall | fail | fail | Light and dark reversed |
+| Hedge, posts, lamp and stall | fail | fail | The lamp looks like a toy |
+| Screen, a few steps away | fail |  | Arches are visibly made of straight pieces, bars end in mid-air |
+| Relief, a few steps away | fail |  | Pitted, blistered plateaus |
+
+**Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+
 ## 696
 
 **Porte d’honneur · From above** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 42 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 42 | 44 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -79,14 +110,74 @@
 2. Middle left, beyond the gate: the photograph shows the open avenue running on past the left trees to the bridge, lined with small buildings. In the scene the left trees spread further right and hide it, and pale blocks and river wall show where the avenue should be.
 3. Foreground planting: the photograph has a broad, dark, layered conifer at bottom centre and a tall feathery one in front of the right-hand screens. The scene has a small sparse tree with a bare trunk, and a round leafy ball on a stick at right; the lawn is flat bright green.
 
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+2. The bronze horses and a corner of the Grand Palais fill the right edge, melted into one smooth mass. The photograph has only trees, roofs and sky there.
+3. Two large, dark, layered conifers frame the forecourt. The scene has a see-through stick tree and a small round broadleaf.
+4. The gates: dark recessed or barred openings under deep, wide figure panels. The nearest gate in the scene is a blank grey slab with a black square, and the others are empty holes under small blurred reliefs.
+5. Dense dark walls of foliage on both sides make the pale pillars stand out. The scene has a few round crowns with bare ground below, and cold grey pillars on whitish paving.
+6. The Italian pavilion has a large side doorway and a long flag draped across the front. The scene hides one behind a tree and lacks the other, and striped masts stand where the photograph has a thin pole.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bridge, shops and dome | fail | fail | Smooth pale units without the deep shadows between the uprights. |
+| Italian pavilion | fail | fail | A tree covers the side doorway, and the brick is a fine printed streak. |
+| Clock tower | fail | fail | Melted bronze horses where the photograph has sky. |
+| Right row of pillars and screens | fail | fail | Both gateways are empty holes. |
+| Left pillars and frieze | fail | fail | The nearest gate is a flat grey slab with a black square. |
+| Conifer, road and lawn | fail | fail | Giant flat green polygons. |
+
+**Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+
+## CNAM-II-10
+
+**Porte d’honneur · From inside** · matters 5 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 33 | 33 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. Behind the gate, centre: the photograph shows a long, dark, ornate palace front with a dome sitting firmly on it. In the scene the dome floats in the air with sky beneath it, among hanging urns and broken pieces of roof and wall.
+2. The near gateway at left: the photograph is sunlit, with a smooth face on the tall pylon, a separate fluted pier beside it, a curved projecting hood and a white booth at the foot. The scene is in heavy shade, with a flat lintel, a plain pier, fluting on the wrong face and no booth.
+3. The screens and lower gates: the photograph has dense overlapping arcs, dark gates closing the whole opening, and white booths by the far gateway. The scene has sparse branching stems, only two short gate pieces with a wide gap, and no booths.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 2 · planting 2.5 · light 2 · beauty 2
+
+1. Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
+2. Palace behind the gate: the dome has a crested top platform, finials and a sculpted face, and the roof a row of small finials over a dark colonnade. The scene has a bare dome with visible flat facets, too large and too far right, on a plain cream wall.
+3. Reliefs over the doors: sharp, deeply cut figures in strong shade. The scene has soft, faceless, swollen bodies.
+4. The low iron fence runs almost unbroken across the gap, with fine infill. The scene has two short pieces, and the slatted gate and small barred stand by the left pillar are missing.
+5. Pillar crown: ragged tiers with one deep dark cleft almost to the tip. The scene has tidy rows of round tubes with a smooth capsule on top.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Pillar and its stepped top | fail | fail | Round pipes in neat tiers and a capsule as finial |
+| Relief over the door | fail | fail | Bodies melt together, no faces, an arm runs into the head |
+| Far gate and the palace dome | fail | fail | Dome is a bare lid of flat facets |
+| Right pillars | fail | fail | Booths are grey blocks, the ironwork beside them is missing |
+| Foot of the left pillar, fence and kerb | fail | fail | The booth looks carved from the pillar and stands on tiny feet |
+| Ground | fail | fail | One even mosaic, no wear, smeared in the shade |
+| Relief, a few steps away | fail |  | Same soft edge everywhere, no undercutting |
+| Right pillars, a few steps away | fail |  | The lattice reads as bent plastic pipe with loose ends |
+
+**Next:** Foreground: a pale pavement and a long diagonal line of rough kerb stones lead to the gate in the photograph. The scene has a small rounded island far back, and one even sheet of blocks over the lower third.
+
 ## A45525
 
 **Italy** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 56 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 56 | 53 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -98,10 +189,10 @@
 
 **Italy · Front and brickwork in June** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 60 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 60 | 60 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -113,40 +204,40 @@
 
 **Italy · Corner** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 17 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 17 | 16 |
 
 **release 8, first look: 3 of 4 off**
 
 1. A tall striped flagpole with side posts stands in the foreground and cuts across the building's side wall and window. The photograph has no such pole there, only a pale lamp post further left.
-2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky.
+2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
 ## A47919S
 
 **Italy · Front in low winter sun** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 65 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 65 | 67 |
 
 **release 8, first look: 2 of 4 off**
 
 1. The centre above the door has lost its sculpture and lettering. The photograph shows two standing statues, a long carved inscription and two winged figures; the scene has two empty dark slots and blank slabs.
 2. The two round carved reliefs low on the side walls, the row of small heads under the roofline and the word ITALIA over the door are missing, leaving plain wall.
-3. Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface.
+3. Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface. *Does not count: the bare trees and damp ground. The potted trees still count.*
 
 ## A45536
 
 **Britain · side** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 70 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 70 | 70 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -158,13 +249,22 @@
 
 **Britain · front** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 60 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 60 | 59 |
 
 **release 8, first look: 1.5 of 4 off**
 
 1. The left background is wrong. The photograph has a stone lion group on a pedestal, a boldly striped awning, a stone obelisk and two white towers; the scene has one tower, a plain ribbed roof and a balustrade.
 2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
 3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
+
+## pc-gate-above
+
+**Porte d’honneur · From the Petit Palais** · matters 5 of 5
+
+| Photograph | release 9 |
+|---|---|
+| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 49 |

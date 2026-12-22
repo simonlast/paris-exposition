@@ -50,8 +50,13 @@ export const skyExposure = `
     #ifdef LOCAL_SKY
       if(localSky>=0.) diffuseSky=localSky;
     #endif
+    #ifdef CROWN_LIGHT
+      // Each leaf and bough carries its own baked share of the sky. The volume
+      // holds the same crowns, so it must not darken them a second time.
+      diffuseSky=max(diffuseSky,CROWN_LIGHT);
+    #endif
     vec3 legacyDiffuse=reflectedLight.indirectDiffuse*diffuseSky*vec3(.975,1.02,1.11);
-    #ifdef BOUNCE
+    #if defined(BOUNCE)&&!defined(CROWN_LIGHT)
       float covered;
       vec4 traced=indirectLight(skyPoint,probeN,covered);
       // The half-metre field sharpens the coarser traced visibility.

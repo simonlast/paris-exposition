@@ -485,5 +485,26 @@
  "pavilion-esprit-nouveau": {
   "name": "Esprit Nouveau",
   "kind": "pavilion"
+ },
+ "mural-collectionneur-east": {
+  "name": "Painting behind the east porch",
+  "kind": "mural",
+  "place": "19",
+  "documented": "Copied from three photographs.",
+  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+ },
+ "mural-collectionneur-west": {
+  "name": "Painting behind the west porch",
+  "kind": "mural",
+  "place": "19",
+  "documented": "Copied from three photographs.",
+  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+ },
+ "mural-stryjenska": {
+  "name": "The Twelve Months · Zofia Stryjeńska",
+  "kind": "mural",
+  "place": "66",
+  "documented": "Copied from two colour photographs and one in black and white.",
+  "guessed": "Strips behind the columns are plain ground. November to February are known only in black and white, so they are shown without colour. No photograph found shows September and October."
  }
 }
