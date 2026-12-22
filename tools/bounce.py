@@ -18,7 +18,7 @@ traces only what changed (see bounceParts.py). Add --full to trace everything.
 Later iterations light the hit surfaces with the previous field, so light
 reflects several times. All values are for the fixed walking sun.
 """
-import gzip, json, multiprocessing as mp, os, sys, time
+import gzip, json, multiprocessing as mp, os, subprocess, sys, time
 import numpy as np
 import embreeMesh
 import bounceParts as parts
@@ -351,3 +351,4 @@ if __name__ == '__main__':
     print(len(data), len(packed), round(time.time() - start), 's')
     if '--rooms' not in sys.argv:
         parts.save(RAYS, marks, raw)
+    sys.exit(subprocess.call(['node', 'tools/roomLight.mjs', '--since=HEAD']))

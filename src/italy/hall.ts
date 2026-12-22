@@ -822,7 +822,7 @@ function lampVase(f: Mason) {
       ],
       8,
     )
-    f.use('glow', 0xffe2ae)
+    f.use('glow', 0xffe2ae, 0.22)
     f.lathe(
       0.07 * Math.sin(a),
       -0.1 + 0.07 * Math.cos(a),
@@ -1617,8 +1617,19 @@ function vault(f: Mason) {
   // The side vaults themselves, from the window wall to the groin.
   for (const s of both) {
     const wall = half + V.side.deep
-    f.use('frieze', 0xffffff)
     const n = 48
+    // A plaster bead along the groin, where the two vaults meet.
+    f.use('plaster', 0x9b9a94)
+    f.tube(
+      Array.from({ length: n + 1 }, (_, i): XYZ => {
+        const a = (i / n) * Math.PI,
+          y = V.side.spring + V.side.rise * Math.sin(a)
+        return [s * Math.min(half, spanAt(y)), y, mid - V.side.half * Math.cos(a)]
+      }),
+      0.028,
+      6,
+    )
+    f.use('frieze', 0xffffff)
     skin(
       f,
       6,
@@ -1806,9 +1817,9 @@ function bowl(f: Mason) {
   // Broad lip with a scalloped edge, rolled over and down to the water. Each
   // point of the section has its height, and the way it faces out and up.
   const lip: [number, (t: number) => number, number, number][] = [
-    [0.99, () => 1.3, -0.3, -1],
-    [1.022, (t) => 1.272 - 0.018 * Math.abs(Math.sin(t * 24)), 0.5, -0.9],
-    [1.036, (t) => 1.29 - 0.012 * Math.abs(Math.sin(t * 24)), 1, 0],
+    [0.985, () => 1.3, -0.3, -1],
+    [1.02, (t) => 1.248 - 0.024 * Math.abs(Math.sin(t * 24)), 0.5, -0.9],
+    [1.034, (t) => 1.268 - 0.018 * Math.abs(Math.sin(t * 24)), 1, 0],
     [1.034, () => 1.325, 1, 0.35],
     [1.02, () => 1.342, 0.5, 0.9],
     [0.995, () => 1.345, 0, 1],
@@ -1831,6 +1842,20 @@ function bowl(f: Mason) {
       f.tri(A.p, B.p, C.p, [A.n, B.n, C.n])
       f.tri(A.p, C.p, D.p, [A.n, C.n, D.n])
     }
+  // A waved line of lead follows the lip, with a seam at every rib.
+  f.use('inlay', 0x55504a)
+  const lipped: Wall = (x, h, out) => point(x, 1.036 + out, h)
+  stroke(
+    f,
+    lipped,
+    Array.from({ length: 577 }, (_, i) => [
+      (i / 576) * 2 * Math.PI,
+      1.288 - 0.007 * Math.sin((i / 576) * 2 * Math.PI * 48),
+    ]),
+    0.006,
+    0.002,
+  )
+  for (let i = 0; i < 28; i++) f.tube([point((i * Math.PI) / 14, 1.037, 1.262), point((i * Math.PI) / 14, 1.037, 1.33)], 0.002, 4)
   leading(f, (x, h, out) => {
     const [k, y] = on(1 - h)
     return point(x, k + out, y - out)
@@ -1872,10 +1897,10 @@ function bowl(f: Mason) {
         0.013,
         0.002,
       )
-    f.use('silver', 0xe4e0d4)
+    f.use('silver', 0xa39473)
     // Ribs over the glass, then the four great arms.
-    for (let i = 0; i < 24; i++) {
-      const u = (i / 24) * 2 * Math.PI
+    for (let i = 0; i < 28; i++) {
+      const u = (i / 28) * 2 * Math.PI
       f.tube(
         Array.from({ length: 9 }, (_, j): XYZ => {
           const [k, y] = on(j / 8)
@@ -1885,101 +1910,139 @@ function bowl(f: Mason) {
         4,
       )
     }
-    for (const q of [45, 135, 225, 315]) {
-      const u = (q * Math.PI) / 180
+    // Six feet stand round the drum. Five arms rise from them, and the one
+    // towards the door is left out: A47910 shows its foot and bare glass above.
+    for (let q = 0; q < 6; q++) {
+      const u = (q * Math.PI) / 3
       const e = (k: number, y: number, side = 0): XYZ => [
         a * k * Math.sin(u) + side * Math.cos(u),
         y,
         b * k * Math.cos(u) - side * Math.sin(u),
       ]
-      for (const side of [-0.055, 0.055]) {
+      const coil = (k: number, y: number, r: number, from: number, hand: number, turns: number, side: number, t: number) =>
+        f.tube(
+          spiral(k, y, r, from, hand, turns).map(([p, h]) => e(p, h, side)),
+          t,
+          6,
+        )
+      for (const side of [-0.062, 0.062]) {
+        // A great coil rolls on the marble, with a bead curl over its shoulder
+        // and a small coil towards the drum.
+        coil(0.43, base + 0.142, 0.142, 1.9, -1, 2.9, side, 0.0115)
+        coil(0.255, base + 0.062, 0.06, 1.2, 1, 1.9, side, 0.008)
+        coil(0.52, base + 0.315, 0.036, -2.4, 1, 1.3, side, 0.008)
+        f.tube([e(0.385, base + 0.275, side), e(0.42, base + 0.3, side), e(0.485, base + 0.295, side)], 0.011, 6)
+        f.tube([e(0.36, base + 0.27, side), e(0.32, base + 0.32, side), e(0.36, 0.71, side)], 0.011, 6)
+        if (!q) continue
         const arm = Array.from({ length: 13 }, (_, j) => {
           const [k, y] = on(1 - j / 12)
-          return e(k + 0.045, y - 0.03, side)
+          return e(k + 0.055, y - 0.035, side)
         })
-        const curl = spiral(1.0, 1.42, 0.135, -0.5, 1, 1.7).map(([k, y]) => e(k, y, side * 0.8))
-        f.tube([...arm, ...curl], 0.0135, 6)
-        // Foot scroll that rolls on the marble, and a smaller one inside it.
-        f.tube(
-          spiral(0.5, base + 0.15, 0.15, 1.9, -1, 2.2).map(([k, y]) => e(k, y, side)),
-          0.013,
-          6,
-        )
-        f.tube(
-          spiral(0.27, base + 0.085, 0.082, 1.2, 1, 1.7).map(([k, y]) => e(k, y, side)),
-          0.011,
-          6,
-        )
-        f.tube([e(0.44, base + 0.3, side), e(0.5, 0.72, side), e(0.6, 0.8, side)], 0.013, 6)
+        const roll = spiral(0.985, 1.43, 0.12, -0.5, 1, 2.6).map(([k, y]) => e(k, y, side))
+        f.tube([...arm, e(1.09, 1.33, side), ...roll], 0.0115, 6)
+        coil(0.922, 1.545, 0.026, -1.2, 1, 1.3, side, 0.006)
       }
-      for (let j = 0; j < 9; j++) {
-        const [k, y] = on(1 - (j + 0.5) / 9)
-        const ring = Array.from({ length: 11 }, (_, i): XYZ => {
-          const g = (i / 10) * 2 * Math.PI
-          return e(k + 0.045 + 0.03 * Math.sin(g), y - 0.03 + 0.045 * Math.sin(g), 0.044 * Math.cos(g))
-        })
-        f.tube(ring, 0.006, 4)
+      f.tube([e(0.43, base + 0.142, -0.066), e(0.43, base + 0.142, 0.066)], 0.012, 6)
+      if (!q) continue
+      f.tube([e(0.985, 1.43, -0.066), e(0.985, 1.43, 0.066)], 0.01, 6)
+      // Between the two bars, pairs of small coils back to back.
+      for (let j = 0; j < 11; j++) {
+        const [k, y] = on(1 - (j + 0.5) / 11)
+        const [K, Y] = on(1 - (j + 0.9) / 11.5)
+        for (const s of both)
+          f.tube(
+            spiral(0, 0, 0.029, s > 0 ? Math.PI : 0, s * (j % 2 ? 1 : -1), 1.6).map(([p, h]) => {
+              const t = h / 0.075
+              return e(k + 0.055 + (K - k) * t, y - 0.035 + (Y - y) * t, s * 0.03 + p)
+            }),
+            0.0048,
+            4,
+          )
       }
     }
   })
 }
-// Lead lines and coloured pieces on the bowl, after A47910: scrolls and leaves
-// under the rim, five waves, then a row of amber medallions. `wall` takes the
-// angle and the share of the height.
+// Lead lines and coloured pieces on the bowl, after A47910: curls and leaves
+// under the rim, five waves, then torn patches of amber. The picture behind them
+// is the plate's own. `wall` takes the angle and the share of the height.
 function leading(f: Mason, wall: Wall) {
-  const n = 24,
+  const n = 28,
     w = (2 * Math.PI) / n
-  const lead = 0x55504a
+  const lead = 0x453f38
   const round = (y: (x: number) => number, t: number) => {
-    const k = n * 16
+    const k = 576
     stroke(
       f,
       wall,
       Array.from({ length: k + 1 }, (_, i) => [(i / k) * 2 * Math.PI, y((i / k) * 2 * Math.PI)]),
       t,
-      0.003,
+      0.007,
     )
   }
   f.use('inlay', lead)
-  for (const y of [0.945, 0.7, 0.4, 0.235]) round(() => y, 0.006)
-  for (let j = 0; j < 5; j++) round((x) => 0.455 + j * 0.05 + 0.011 * Math.sin(x * n * 2), 0.0065)
+  for (const y of [0.685, 0.405, 0.15]) round(() => y, 0.005)
+  for (let j = 0; j < 5; j++) round((x) => 0.445 + j * 0.047 + 0.009 * Math.sin(x * 72), 0.0065)
+  // A leaf: pointed at both ends, bent to one side.
+  const leaf = (x: number, y: number, l: number, turn: number, fat: number) =>
+    Array.from({ length: 14 }, (_, i) => {
+      const t = i < 7 ? i / 7 : (14 - i) / 7,
+        s = i < 7 ? 1 : -0.45
+      const p = l * (t - 0.5),
+        q = l * fat * s * Math.sin(Math.PI * t) ** 0.8
+      return [x + p * Math.cos(turn) - q * Math.sin(turn), y + p * Math.sin(turn) + q * Math.cos(turn)]
+    })
+  const shades = [0x8d7654, 0x77705c, 0xa88a62, 0x6d6a5a]
   for (let i = 0; i < n; i++) {
     const x = (i + 0.5) * w,
-      s = i % 2 ? 1 : -1
-    f.use('inlay', 0xc98a55)
-    fill(f, wall, disc(x, 0.317, w * 0.36, 0.06, 18), 0.002)
-    // Two leaves beside each scroll.
-    for (const q of both)
-      fill(
-        f,
-        wall,
-        [
-          [x + q * 0.03, 0.74],
-          [x + q * 0.075, 0.75],
-          [x + q * 0.105, 0.785],
-          [x + q * 0.06, 0.78],
-        ],
-        0.0015,
-      )
+      r = () => f.random()
+    const s = r() < 0.5 ? 1 : -1
+    // Curls of unequal size grow out of one bent stem.
+    const big = 0.04 + 0.014 * r(),
+      low = 0.755 + 0.02 * r(),
+      high = 0.9 - 0.025 * r()
     f.use('inlay', lead)
-    stroke(f, wall, [...disc(x, 0.317, w * 0.36, 0.06, 18), [x + w * 0.36, 0.317]], 0.0055, 0.006)
-    stroke(f, wall, [...disc(x, 0.317, w * 0.2, 0.03, 12), [x + w * 0.2, 0.317]], 0.004, 0.006)
-    stroke(f, wall, spiral(x - s * 0.055, 0.87, 0.052, s > 0 ? 0 : Math.PI, s, 1.7), 0.0075, 0.007)
-    stroke(f, wall, spiral(x + s * 0.055, 0.78, 0.052, s > 0 ? Math.PI : 0, s, 1.7), 0.0075, 0.007)
-    for (const q of both)
-      stroke(
-        f,
-        wall,
-        [
-          [x + q * 0.03, 0.74],
-          [x + q * 0.075, 0.75],
-          [x + q * 0.105, 0.785],
-          [x + q * 0.06, 0.78],
-          [x + q * 0.03, 0.74],
-        ],
-        0.0045,
-        0.007,
+    stroke(f, wall, spiral(x - s * 0.055, low, big, s > 0 ? 0.4 : Math.PI - 0.4, s, 1.5), 0.0075, 0.008)
+    stroke(f, wall, spiral(x + s * 0.045, high - 0.02, big * 0.85, s > 0 ? Math.PI : 0, s, 1.4), 0.0075, 0.008)
+    stroke(f, wall, spiral(x + s * 0.075, low - 0.005, 0.022, s > 0 ? Math.PI / 2 : 0.6, -s, 1.2), 0.0065, 0.008)
+    stroke(
+      f,
+      wall,
+      curve([x - s * 0.02, low + 0.01], [x + s * 0.015, high - 0.03], 0.25 * s, 8).map(([p, q]) => [p, q]),
+      0.0075,
+      0.008,
+    )
+    for (let k = 0; k < 2; k++) {
+      const shape = leaf(
+        x + (k ? -s : s) * (0.03 + 0.045 * r()),
+        (k ? high : low) + 0.035 * (r() - 0.3),
+        0.1 + 0.05 * r(),
+        0.5 + 2.2 * r(),
+        0.17 + 0.1 * r(),
       )
+      f.use('inlay', shades[Math.floor(4 * r())])
+      fill(f, wall, shape, 0.003)
+      f.use('inlay', lead)
+      stroke(f, wall, [...shape, shape[0]], 0.0035, 0.007)
+    }
+    // Amber glass in torn pieces, large ones between small.
+    const large = i % 3 !== 1
+    const patch = (cx: number, cy: number, rx: number, ry: number) => {
+      const phase = 6 * r()
+      return Array.from({ length: 16 }, (_, j) => {
+        const a = (j / 16) * 2 * Math.PI,
+          k = 1 + 0.2 * Math.sin(3 * a + phase) + 0.12 * Math.sin(5 * a - 2 * phase)
+        return [cx + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)]
+      })
+    }
+    const pieces = large
+      ? [patch(x, 0.29 + 0.02 * r(), w * 0.32, 0.062)]
+      : [patch(x - w * 0.2, 0.33, w * 0.14, 0.032), patch(x + w * 0.18, 0.24, w * 0.16, 0.035)]
+    for (const p of pieces) {
+      f.use('inlay', [0xb9763f, 0xa8683c, 0xc08a52][Math.floor(3 * r())], 0.9 + 0.2 * r())
+      fill(f, wall, p, 0.003)
+      f.use('inlay', lead)
+      stroke(f, wall, [...p, p[0]], 0.004, 0.007)
+    }
   }
 }
 // Low black chair with a bent back rail, after A47910.

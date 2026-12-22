@@ -64,7 +64,7 @@ vec3 hallShade(vec3 albedo,vec3 p,vec3 n,vec3 eye){
     float rim=o2.y<0.&&d2.y>0.?-o2.y/d2.y:0.;vec3 lip=o2+d2*rim;
     float under=min(length(near)+step(0.,near.y)*9.,length(lip.xz));
     through*=1.-step(.3,max(close,rim))*step(o2.y,-.02)*smoothstep(1.03,.95,under)*.85;
-    beam=through*vec3(1.,.91,.76)*max(0.,dot(n,sun))*3.3;
+    beam=through*vec3(1.,.91,.76)*max(0.,dot(n,sun))*2.5;
     // Afternoon sun comes over the wing and through the leaded lights.
     float high=(${n(V.back - 0.22)}-p.z)/min(sun.z,-1e-3);
     vec3 h=p+sun*high;float dim=.01+.0045*high;
@@ -107,7 +107,7 @@ export const hallPatches: Record<HallFinish, Patch> = {
   plaster: {
     map: `
     float broad=texture2D(weather,vPlan*.17).r-.35;
-    diffuseColor.rgb*=1.-.05*broad+.18*(texture2D(grain,vPlan*1.1).g-.245);gloss=.85;`,
+    diffuseColor.rgb*=1.-.2*broad+.5*(texture2D(grain,vPlan*.37).g-.245)+.28*(texture2D(grain,vPlan*1.9).g-.245);gloss=.85;`,
   },
   // Costantini's branches, beaten in silver over white. Below 36 the chart is
   // the place on the sheet, above it repeats the open foliage.
@@ -125,7 +125,7 @@ export const hallPatches: Record<HallFinish, Patch> = {
     vec3 leaf=textureGrad(painted,q,gx,gy).rgb;
     float light=dot(leaf,vec3(.3,.6,.1)),chroma=max(leaf.r,max(leaf.g,leaf.b))-min(leaf.r,min(leaf.g,leaf.b));
     float foil=smoothstep(.5,.85,light)*(1.-smoothstep(.08,.2,chroma));
-    leaf=mix(vec3(light)*vec3(1.,.995,.97),leaf,smoothstep(.03,.12,chroma));
+    leaf=mix(vec3(light)*vec3(1.,.995,.97),leaf,smoothstep(.1,.28,chroma/(light+.06)));
     diffuseColor.rgb*=pow(leaf*1.2,vec3(.92))*vec3(1.01,1.,.975);
     gloss=mix(.8,.42,foil);metal=.15*foil;
     raise=light;`,
@@ -178,13 +178,13 @@ export const hallPatches: Record<HallFinish, Patch> = {
     vec3 c=mod(cell.x+cell.y,2.)<.5?mix(vec3(.27,.255,.22),vec3(.35,.325,.275),pick):mix(vec3(.13,.137,.13),vec3(.2,.19,.165),pick);
     c=mix(c*(.92+.16*hash21(cell+5.)),vec3(.25,.24,.21),far);
     diffuseColor.rgb=c*mix(1.,mix(1.35,1.,cut.x*cut.y),1.-far)*(1.+.7*(texture2D(grain,vPlan*1.4).g-.245));
-    gloss=.2+.08*hash21(cell+3.)*(1.-far);`,
+    gloss=.46+.1*hash21(cell+3.)*(1.-far);`,
   },
   // Milky painted glass, lit from inside.
   bowl: {
     map: `
     vec3 leaf=texture2D(painted,1.-(1.-vPlan/32.)*vec2(1.,2./3.)).rgb;
-    leaf=mix(leaf,vec3(.92,.89,.8),.6);diffuseColor.rgb=leaf;emitted=leaf*leaf*vec3(1.,.93,.8)*.16;gloss=.12;`,
+    leaf=mix(leaf,vec3(.92,.89,.8),.42);diffuseColor.rgb=leaf;emitted=leaf*leaf*vec3(1.,.93,.8)*.16;gloss=.12;`,
   },
   pool: {
     map: `
@@ -214,6 +214,6 @@ export const hallPatches: Record<HallFinish, Patch> = {
   },
   velvet: { map: 'gloss=.95;diffuseColor.rgb*=.8+.5*texture2D(weather,vPlan*.8).r;' },
   patina: { map: 'gloss=.4;metal=.55;diffuseColor.rgb*=.75+.6*texture2D(weather,vPlan*2.1).r;' },
-  silver: { map: 'gloss=.3;metal=.5;' },
+  silver: { map: 'gloss=.5;metal=.5;' },
   gold: { map: 'gloss=.28;metal=.9;diffuseColor.rgb*=vec3(.86,.62,.28);' },
 }

@@ -7,14 +7,16 @@
 Never model a figure or a carving by hand. Take the form from the photograph, bake it to files and place it.
 
 - **Look for the real piece first.** Name the work and the sculptor. A surviving cast or an open scan beats any reconstruction.
+- **A scan is a true shape with a blank face.** Keep it for the broad form and add the sculptor's fine carving from sharp close-ups, as directions, never as a redrawn picture. `tools/sculpture/scan` does it. First used on Janniot's group. It is the surest way to keep a sculptor's own style.
 - **Carving on a wall.** `tools/sculpture/relief.py` solves a height for every point from the light and shade in the largest square-on plate, then `panel.py` packs it. It takes about a minute and wants 500 photo pixels or more across the panel.
-- **Figure seen from several sides.** `cut.py`, `trellis.py`, `pack.py`, then `fit.py` for size and place. It takes about 30 minutes on a CPU. The far side is always a guess.
+- **Figure seen from several sides.** Start from the sharpest photograph of the real piece. Build each body alone, then the head and hands alone at full resolution, pose them in the photograph without bending them, and join them into one skin. About two hours, mostly unattended.
+- **Pass rule.** Plain clay from 12 sides, close-ups of face, hands and feet, then the same in the scene. One bad view fails it. Matching the photograph proves only the photograph's side.
 - **Reading a repeat through the grain.** Lay every repeat of a pattern over one another, folding mirrored halves, and average them. Then compare the result between photographs. It shows relief that no single repeat does. First used on the Gant tiles, then on the arches and piers of the bridge (`tools/sculpture/bridge_casts.py`).
 - **Tone.** Laying the plate's own local tone lightly over the stone made the largest single gain in a carving's crispness.
 
 The full recipe is in `tools/sculpture/README.md`.
 
-**Known weakness.** Both routes get the pose and proportions right and lose the edges. A second stage is being built: keep the solved proportions, then sharpen edges, folds and overlaps against the plate until separate bodies are separate.
+**Known weakness.** The sides no photograph shows are a good guess, not a record. Say which they are for each piece. Reliefs still come out softer than statues.
 
 ## Test pieces
 
@@ -52,6 +54,9 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 - 22 December 2026: the carved front of Belgium “needs a lot of work”, and at Weil the “carvings are not right”.
 - 22 December 2026, on the bridge: “You did a nice job on the fresco above the shops on the bridge”, but the one “on the pillar between the shops” and the one “in the big arch on the side” look “pretty bad”.
 
+- 22 December 2026, 05:35 UTC, on version 3 of the mother and child: “It needs to look aesthetically good from all the perspectives. … If they're off even a little bit, it looks pretty horrible.”
+- 22 December 2026, 08:18 UTC, on version 5, rebuilt from the Marseille photograph: “the statue's looking much better. I think this is the sort of quality we should be aiming for all the statues in the entire simulation.”
+
 ## Tried and dropped
 
 | Tried | Why it was dropped |
@@ -60,12 +65,12 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 | Figures built from simple volumes | Read at once as mannequins. Pose and proportions were wrong |
 | Tracing a carving by hand as a chart of heights | Crisp, but the drawing was wrong, and mirroring one half invented the other |
 | Shading a carving with the plate's own soft tone and a soft height | Reads as dough. Cut the shadows with a clean edge and take the shade from the cut |
-| One pass from photograph to form | Right proportions, soft edges. Needs the second stage above |
+| One pass from a blurred plate to form | Right proportions, soft edges, melted bodies |
+| Bending the mesh to the plate's outline | 99% right from the front, badly wrong from the side |
 
 ## Next
 
 - Sharpen both test pieces and compare again.
 - Then Italy's two niche figures, the other Lambert figures, the Belgian frieze and Weil.
-- Later: the Dutch door terracottas (A46154), the Janniot group, La Maîtrise, the bridge groups, Kuna's marble and the Lalique fountain.
-- A scan of Janniot's “Hommage à Jean Goujon” exists under CC BY 4.0 on Sketchfab, as “A Primavera”.
+- Later: the Dutch door terracottas (A46154), La Maîtrise, the bridge groups, Kuna's marble and the Lalique fountain.
 - One plate leaves the depth of a relief open. Find an oblique view or a cast shadow for L’Acropole.

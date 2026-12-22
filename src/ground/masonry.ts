@@ -56,7 +56,7 @@ export function flagstones() {
           rock*=mix(vec3(1.),g.colour/vec3(.45,.436,.402),.5);
           rock*=.7+.34*slow.b+.3*quick.b;
           // Worn arrises, with chips broken out of them.
-          float ragged=edge-.022*smoothstep(.55,.85,quick.g)*fine.b-.006*fine.g;
+          float ragged=edge-.012*smoothstep(.6,.85,quick.g)*fine.b-.003*fine.g;
           float chip=(1.-smoothstep(0.,.007+foot,ragged))*min(1.,.016/foot);
           rock*=1.-.55*chip;
           // Dirt creeps in from the joints.
@@ -66,7 +66,7 @@ export function flagstones() {
           if(level&&fract(vWhich*13.)>.66){
             vec2 q=vStone.xz; if(vHalf.z>vHalf.x) q=q.yx;
             float way=fract(vWhich*29.)-.5;
-            float line=q.x-way*max(vHalf.x,vHalf.z)-way*1.6*q.y-.34*(texture2D(wearMap,vec2(q.y*.35,vWhich)).b-.5)-.02*(fine.g-.5);
+            float line=q.x-way*max(vHalf.x,vHalf.z)-way*1.6*q.y-.34*(texture2D(wearMap,vec2(q.y*.35,vWhich)).b-.5)-.006*(quick.g-.5);
             crack=(1.-smoothstep(.0015,.004+foot,abs(line)))*min(1.,.007/foot);
             rock*=1.-.6*crack;
           }
@@ -87,11 +87,13 @@ export function flagstones() {
           {
             vec3 grain=level?vec3(g.tilt.x,0.,g.tilt.y):vec3(g.tilt.x,g.tilt.y,g.tilt.x)*.7;
             normal=normalize(normal+(viewMatrix*vec4(grain,0.)).xyz*.55);
-            float rise=(-.007*chip-.004*crack-.007*(1.-smoothstep(0.,.018,edge)))*(1.-smoothstep(.006,.03,foot));
+            float rise=(-.007*chip-.007*(1.-smoothstep(0.,.018,edge)))*(1.-smoothstep(.006,.03,foot));
             vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition);
             vec3 r1=cross(dpy,normal), r2=cross(normal,dpx);
             float area=dot(dpx,r1);
-            vec3 grad=sign(area)*(dFdx(rise)*r1+dFdy(rise)*r2);
+            // A step within one pixel would turn it black or white.
+            vec2 slope=clamp(vec2(dFdx(rise),dFdy(rise)),-.6*foot,.6*foot);
+            vec3 grad=sign(area)*(slope.x*r1+slope.y*r2);
             normal=normalize(abs(area)*normal-grad*.8);
           }`,
         )
