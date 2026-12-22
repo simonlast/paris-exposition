@@ -19309,5 +19309,74 @@
    }
   ],
   "pictures": []
+ },
+ "A47232S": {
+  "owner": "River and city",
+  "matters": 3,
+  "next": "Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 1.5,
+     "art": 1.5,
+     "materials": 2.5,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "finds": [
+     "Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall",
+     "The glass is smooth and smeared like a retouched print; the photograph's is streaked, grainy and different from piece to piece, clearest in Titania's dress and the robe at the left",
+     "The openings of sky beside the branch are nearly blank white",
+     "The iron bars are thinner and step where they should run straight, by the leaf fan and near the dress",
+     "Thin bright lines cross the border at the far left and lower right, unrelated to any lead",
+     "The dark panes round the window are too regular and too easy to see; the lettering is flat white instead of glowing pale yellow, and the 2 of 1925 is misshapen"
+    ],
+    "holds": "The window is the real one, copied from the photograph: figures, trees, colours, title and border match piece by piece",
+    "close": [
+     {
+      "name": "01 Titania",
+      "real": false,
+      "true": false,
+      "worst": "dress smooth and cream, sprigs smeared"
+     },
+     {
+      "name": "02 women on the left",
+      "real": false,
+      "true": false,
+      "worst": "ornament of the robe breaks into smudges"
+     },
+     {
+      "name": "03 musicians",
+      "real": false,
+      "true": false,
+      "worst": "blouse and skirt in blotches"
+     },
+     {
+      "name": "04 trees and glass",
+      "real": false,
+      "true": false,
+      "worst": "sky openings blank white"
+     },
+     {
+      "name": "05 border and lettering",
+      "real": false,
+      "true": false,
+      "worst": "panels and roundel above missing"
+     },
+     {
+      "name": "06 title and lower border",
+      "real": false,
+      "true": false,
+      "worst": "stray bright lines"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

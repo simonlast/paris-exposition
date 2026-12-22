@@ -430,6 +430,37 @@ layout 1 · shape 1.5 · art 1 · materials 2.5 · light 2 · beauty 1.5
 
 **Next:** The wall round the window is a grid of identical dark panes with hairline joints. The blackened panes are real (docs/places/vitrail.md), but this photograph shows them so dark and uneven that no joint can be made out
 
+## A47232S
+
+**Pavillon du Vitrail · Titania** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47232S.webp" width="300" alt="Photograph A47232S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 2 · shape 1.5 · art 1.5 · materials 2.5 · light 1.5 · beauty 1.5
+
+1. Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall
+2. The glass is smooth and smeared like a retouched print; the photograph's is streaked, grainy and different from piece to piece, clearest in Titania's dress and the robe at the left
+3. The openings of sky beside the branch are nearly blank white
+4. The iron bars are thinner and step where they should run straight, by the leaf fan and near the dress
+5. Thin bright lines cross the border at the far left and lower right, unrelated to any lead
+6. The dark panes round the window are too regular and too easy to see; the lettering is flat white instead of glowing pale yellow, and the 2 of 1925 is misshapen
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 Titania | fail | fail | dress smooth and cream, sprigs smeared |
+| 02 women on the left | fail | fail | ornament of the robe breaks into smudges |
+| 03 musicians | fail | fail | blouse and skirt in blotches |
+| 04 trees and glass | fail | fail | sky openings blank white |
+| 05 border and lettering | fail | fail | panels and roundel above missing |
+| 06 title and lower border | fail | fail | stray bright lines |
+
+**Next:** Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall
+
 ## A-144_0047
 
 **Esplanade · From the air** · matters 4 of 5
