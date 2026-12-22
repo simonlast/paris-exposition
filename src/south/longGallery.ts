@@ -2,7 +2,7 @@
 // with halls behind it and two planted courts. Bays run along x, avenue at +z,
 // and the post line is z = 0. A45489, A45557S, A45594S and A47055S.
 import * as T from 'three'
-import { box, group, relief, both, sized } from '../kit.ts'
+import { beam, box, group, relief, both, sized } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import {
   ball,
@@ -729,6 +729,12 @@ export function longGallery(side: Side) {
                 0.02,
                 { tone: 0xc9c3be },
               )
+              // The fresco lies in a shallow recess. Its edge draws a dark line
+              // along both slopes, and a finer one down the sides (A45415).
+              for (const i of both) {
+                beam(0, peak, 0.02, i * mural, side, 0.02, 0.03, 0.05, 0x5c5651)
+                beam(i * mural, side, 0.02, i * mural, foot, 0.02, 0.022, 0.03, 0x6b645e)
+              }
               relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
             })
           else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
