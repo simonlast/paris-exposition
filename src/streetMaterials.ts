@@ -34,10 +34,12 @@ import weilURL from './weil.bin?url'
 import weilPrintsURL from './weil.webp?url'
 import enamelURL from './enamel.bin?url'
 import enamelPrintsURL from './enamel.webp?url'
+import kissURL from './kiss.bin?url'
+import kissPrintsURL from './kiss.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
-import { enamelFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
+import { enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -69,7 +71,7 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
-    Record<'simultane' | 'weil' | 'emailles' | 'max', ReturnType<typeof loadStock>>
+    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss', ReturnType<typeof loadStock>>
   > = {},
 ) {
   const loader = new Pictures()
@@ -130,6 +132,7 @@ export async function streetMaterials(
     weil,
     emailles,
     max,
+    kiss,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -166,6 +169,7 @@ export async function streetMaterials(
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
+    displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -563,6 +567,7 @@ export async function streetMaterials(
     weil,
     emailles,
     max,
+    kiss,
     linaSky,
     fanSky,
     deckSky,
