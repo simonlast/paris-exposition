@@ -206,3 +206,23 @@ test('Every shape of a leaf turns its upper face to the sky', () => {
       }
     }
 })
+
+test('A leaf keeps its place on the twig in every shape', () => {
+  for (const species of [0, 1, 2, 3]) {
+    const middle = (blade) => {
+      const { position: p, index } = leafShape(blade, species)
+      let area = 0
+      const at = [0, 0]
+      for (let i = 0; i < index.length - (blade === 'folded' ? 3 : 0); i += 3) {
+        const [a, b, c] = index.slice(i, i + 3).map((k) => 3 * k)
+        const share = Math.abs((p[b] - p[a]) * (p[c + 1] - p[a + 1]) - (p[b + 1] - p[a + 1]) * (p[c] - p[a]))
+        area += share
+        for (const k of [0, 1]) at[k] += (share * (p[a + k] + p[b + k] + p[c + k])) / 3
+      }
+      return at.map((v) => v / area)
+    }
+    const near = middle('folded')
+    for (const blade of ['star', 'fan', 'chip'])
+      middle(blade).forEach((v, k) => assert.ok(Math.abs(v - near[k]) < 0.02, species + ' ' + blade + ' ' + v + ' for ' + near[k]))
+  }
+})
