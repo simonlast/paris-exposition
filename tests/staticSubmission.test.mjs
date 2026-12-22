@@ -22,6 +22,8 @@ test('Independent eyes restore fixed batches after skipped, failed or shadow sub
   let result
   const renderer = {
     shadowMap: { needsUpdate: false, autoUpdate: false },
+    getRenderTarget: () => null,
+    setRenderTarget() {},
     render() {
       result = states()
     },
@@ -38,6 +40,18 @@ test('Independent eyes restore fixed batches after skipped, failed or shadow sub
   check(eye, [true, false, false])
   renderer.shadowMap.needsUpdate = true
   check(back, [true, true, false])
+  // Three takes the wish back once the shadows are drawn. The eye that follows
+  // leaves out what it cannot see.
+  const { render } = renderer
+  const drawn = []
+  renderer.render = () => {
+    render()
+    drawn.push(result)
+    renderer.shadowMap.needsUpdate = false
+  }
+  check(back, [false, false, false])
+  assert.deepEqual(drawn[0], [true, true, false], 'everything that casts is there for the shadows')
+  renderer.render = render
   renderer.shadowMap.needsUpdate = false
   paneMasks.set(back, () => {
     throw Error('mask')
@@ -129,6 +143,8 @@ test('Rigid return trims the long sphere only for an unchanged eye pass', () => 
     scene.updateMatrixWorld()
     const renderer = {
       shadowMap: { needsUpdate, autoUpdate: false },
+      getRenderTarget: () => null,
+      setRenderTarget() {},
       render() {
         assert.equal(mesh.visible, visible)
       },

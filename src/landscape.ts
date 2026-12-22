@@ -70,6 +70,7 @@ import {
 import { lamp } from './bridge'
 import { carrousel, carrouselDrum } from './river/carrousel.ts'
 import { ledgeTrees, tramway } from './river/tramway.ts'
+import { arm, middle, toSite } from './vitrail/plan.ts'
 import { mallKerbs } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
 
@@ -142,10 +143,10 @@ function southeastLanding() {
   // A low stone deck meets the existing low strip below the arch.
   box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xcbbca3)
   groundBox(
-    (end + eastApron.underHall) / 2,
+    (end + eastApron.hall) / 2,
     -9,
     (back + 18.6) / 2,
-    eastApron.underHall - end,
+    eastApron.hall - end,
     9,
     back - 18.6,
     bankTones,
@@ -162,7 +163,21 @@ function southeastLanding() {
   parapet(start - 0.4, back, end, back)
   steps(1)
   parapet(end, back, end, 18.5)
+  // The stretch under the Pavillon du Vitrail: a street wall, a parapet open at
+  // its two footbridges, and the wall where the cutting ends.
+  const { hall, underHall } = eastApron,
+    [west, east] = [-1, 1].map((k) => stationOf(toSite(k * middle, 0)))
+  quayBox((hall + underHall) / 2, -9, back - 0.05, underHall - hall, 8.99, 0.3, 0xb9a482)
+  quayBox(hall + 0.05, -9, (back + 18.6) / 2, 0.3, 8.99, back - 18.6, 0xb9a482)
+  quayBox(underHall - 0.05, -9, back / 2, 0.3, 8.98, back, 0xb9a482)
+  const gap = (arm.outer - arm.inner) / 2 + 0.05
+  parapet(hall, back, west - gap, back)
+  parapet(west + gap, back, east - gap, back)
+  parapet(east + gap, back, underHall, back)
+  parapet(underHall, back, underHall, 0)
 }
+// Distance along the south bank from the axis of the bridge.
+const stationOf = ([x, z]: [number, number]) => (x - (z - 56) * 0.1) / Math.sqrt(1.01)
 
 // A73764X looks under the west side of plot 55. The trestles and the
 // open promenade in A45420S put the high edge well behind the moorings.

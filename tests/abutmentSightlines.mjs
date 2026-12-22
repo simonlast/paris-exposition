@@ -155,7 +155,15 @@ function checkWestBank(meshes, ray, trees, plants) {
       // Only the street here; tests/quayWalk.test.mjs follows the quay below.
       canWalk = walkable(x, z) && standHeight(x, z) > -1
     const mark = ' a,d ' + [a, d] + ' height ' + y
-    if (canWalk) assert.ok(Math.abs(y) < 0.08, 'SW unsupported upper walk' + mark)
+    // The bridge to the house of plot 55 crosses the cut, on boards of its own.
+    let stands = y
+    if (canWalk && y < -1) {
+      ray.set(p.set(x, 0.6, z), down)
+      ray.far = 1.2
+      const [board] = ray.intersectObjects(meshes, false)
+      if (board) stands = board.point.y
+    }
+    if (canWalk) assert.ok(Math.abs(stands) < 0.08, 'SW unsupported upper walk' + mark + ' board ' + stands)
     // The wall's end stands 2 cm into the cut, clear of the ground behind it.
     if (a > -179.975 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
