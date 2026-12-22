@@ -467,7 +467,7 @@ function cornerBed() {
   const [fu, fv] = [13.35, -27.35],
     y = turf(fu, fv)
   drum(fu, y, fv, 0.2, 0.42, 0x2f302f, 12, 1.12)
-  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.4, height: 0.45, turn: 1.1 }])
+  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.45, turn: 1.1 }])
   grow('standardRose', [
     { x: 12.95, y, z: -26.65, size: 0.62, height: 0.72, turn: 2, colour: 0xe8b8b4 },
   ])
