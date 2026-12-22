@@ -1240,7 +1240,7 @@ export async function glOver(
   }
   let stateKey = ''
   // Numbers from nought on, one for each draw of a list.
-  const listMost = 8192
+  const listMost = 65536
   const listed = device.createBuffer({
     size: 256 * listMost,
     usage: card.UNIFORM,

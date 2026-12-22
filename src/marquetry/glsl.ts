@@ -231,6 +231,28 @@ function special(text: string, pictures: Map<string, string>) {
   }
   return text
 }
+/** The names that a stage comes to from its `main`. */
+export function reached(text: string, main = 'main') {
+  const parts = new Map<string, string>()
+  const head = /\b([A-Za-z_]\w*)\s*\([^;{}()]*\)\s*\{/g
+  for (let m = head.exec(text); m; m = head.exec(text)) {
+    let to = head.lastIndex
+    for (let deep = 1; deep && to < text.length; to++)
+      deep += text[to] === '{' ? 1 : text[to] === '}' ? -1 : 0
+    // Functions may share a name.
+    parts.set(m[1], (parts.get(m[1]) ?? '') + text.slice(m.index, to))
+    head.lastIndex = to
+  }
+  const seen = new Set<string>(),
+    next = [main]
+  while (next.length)
+    for (const [word] of (parts.get(next.pop()!) ?? '').matchAll(/[A-Za-z_]\w*/g))
+      if (!seen.has(word)) {
+        seen.add(word)
+        if (parts.has(word)) next.push(word)
+      }
+  return seen
+}
 const isDeep = (text: string, at: number) => {
   let deep = 0
   for (let i = 0; i < at; i++) deep += text[i] === '{' ? 1 : text[i] === '}' ? -1 : 0
@@ -238,7 +260,8 @@ const isDeep = (text: string, at: number) => {
 }
 
 /** Both stages of a program as Vulkan would have them, and what they ask for. The
- *  attributes in `whole` arrive as whole numbers and become fractions here. */
+ *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
+ *  behind the name means that they have no sign. */
 export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<string> = new Set()) {
   const reflection: Reflection = {
     attributes: [],
@@ -403,11 +426,19 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
         (kind = '', type, list) => passing(kind, 'out', type, list),
       )
       let at = 0
+      const read = reached(s)
       outside(/(?<=^|[;}\n])\s*(?:layout\s*\([^)]*\)\s*)?in\s+(\w+)\s+([\w\s,]+);/g, (type, list) =>
         names(list)
           .map((name) => {
             const columns = wide[type]
+            if (!read.has(name)) return `${type} ${name};`
             reflection.attributes.push({ name, type, location: at })
+            const plus = whole.has(name + '+')
+            if (plus || whole.has(name)) {
+              const raw = type === 'float' ? (plus ? 'uint' : 'int') : (plus ? 'u' : 'i') + type
+              before.push(`${name}=${type}(${name}_raw);`)
+              return `${type} ${name};\nlayout(location=${at++}) in ${raw} ${name}_raw;`
+            }
             if (!columns) return `layout(location=${at++}) in ${type} ${name};`
             let text = `${type} ${name};`
             for (let k = 0; k < columns; k++) {

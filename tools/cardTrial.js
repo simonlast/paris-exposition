@@ -227,8 +227,8 @@ async function onCard({ shapes, copies }) {
     }
   })
   const S = GPUBufferUsage.STORAGE
-  const cornersMost = 60e6,
-    seenMost = 262144
+  const cornersMost = 160e6,
+    seenMost = 1048576
   const buffers = {
     pairs: put(pairs),
     table: put(table),

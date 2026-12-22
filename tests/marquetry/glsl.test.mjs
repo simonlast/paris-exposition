@@ -23,7 +23,7 @@ right
 test('a program tells where each number, picture and attribute goes', () => {
   const { stages, reflection } = toVulkan(
     `#version 300 es
-in vec3 position; in vec4 tone, data;
+in vec3 position; in vec4 tone, data, unread;
 uniform mat4 view; uniform float size; uniform vec3 at[2];
 out mat3 turn;
 void main(){turn=mat3(view);gl_Position=view*vec4(position*size+at[1]+tone.xyz+data.xyz,1.);}`,
@@ -62,4 +62,16 @@ void main(){color=texture(map,turn[0].xy)*lit(dark,turn[1]);}`,
   // A matrix passes between the stages as columns, at the same places in both.
   for (const stage of stages) assert.match(stage, /layout\(location=2\) (in|out) vec3 turn_0_2;/)
   assert.match(stages[1], /lit_dark\(vec3 p\)/)
+})
+
+test('an attribute that comes as whole numbers is made into fractions', () => {
+  const vertex = '#version 300 es\nin vec4 seat;in float turn;void main(){gl_Position=seat*turn;}'
+  const [stage] = toVulkan(
+    vertex,
+    'out vec4 c;void main(){c=vec4(1.);}',
+    new Set(['seat+', 'turn']),
+  ).stages
+  assert.match(stage, /in uvec4 seat_raw;/)
+  assert.match(stage, /in int turn_raw;/)
+  assert.match(stage, /seat=vec4\(seat_raw\);turn=float\(turn_raw\);/)
 })
