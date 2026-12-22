@@ -2,13 +2,13 @@ import { Shape } from 'three'
 import { Finish, Mass } from './mass.ts'
 
 // A45492 has the whole Hôtel far darker than the pavilions in front of it.
-const stone = 0x6d6558,
-  pale = 0x7c7365,
+const stone = 0x96876f,
+  pale = 0xa8997f,
   slate = 0x3a3f47,
   // Last regilded in 1869. Postcard 696 shows a dome darker than the sky in
   // every part, so the leaf is dull and the lead has weathered.
-  gilt = 0x544c39,
-  lead = 0x3f4142,
+  gilt = 0x8f6f3a,
+  lead = 0x4c4e4c,
   bronze = 0x4b5247,
   dark = 0x25282a
 

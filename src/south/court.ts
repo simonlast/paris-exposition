@@ -414,8 +414,8 @@ function cloister(run: number, murals: string[], key: string) {
           sunk(z / canopy)
             ? 0xffffff
             : sunk(z / canopy - 0.02) || sunk(z / canopy + 0.02)
-              ? 0xa2927a
-              : 0xe9dfcc,
+              ? 0xada491
+              : 0xf3efe8,
       ),
     0,
     0,
@@ -423,8 +423,7 @@ function cloister(run: number, murals: string[], key: string) {
     1,
     1,
     1,
-    // Cooler than the plaster, which gets warm light back from the paving.
-    0xe4eaf4,
+    0xfffdf9,
   )
   relief(
     'court-lip' + key,
