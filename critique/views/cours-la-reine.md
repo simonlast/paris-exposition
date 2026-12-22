@@ -180,6 +180,18 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 1.5 · be
 5. The forecourt is blank and pale, and the sign pylon, the kiosk and the trees before the tower are missing
 6. The road shadow is a hard dark wedge
 
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The frieze figures are whole again, but smooth like clay with doll faces, and their poses only roughly match the plate
+2. The frieze on the side is too sparse, with a large nude with raised arm and black gaps, and the wreath in the panel below is missing
+3. BELGIQUE stands on a slab that sticks out; in the photograph it is nearly flush with the wall
+4. The stone is one even beige with sharp edges and no wear, and the tower's small blocks look like pillows
+5. The crown has long slots where the photograph has separate windows
+6. Trees before the tower, the lettered post at the right and the kiosk and bench at the left are missing
+7. The foreground is pale blank paving where the photograph has a dark road, the joints of the kerb are gone, and the lawn is flat
+
 **Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## CNAM-II-23
