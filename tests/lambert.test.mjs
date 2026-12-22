@@ -2,7 +2,19 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { lambert, lambertPlanting } from '../src/lambert.ts'
-import { spires, tubs, freestanding, paired } from '../src/lambertSites.ts'
+import {
+  bronzes,
+  footPots,
+  freestanding,
+  lastSpire,
+  paired,
+  pots,
+  shelves,
+  spires,
+  standPots,
+  tubs,
+} from '../src/lambertSites.ts'
+import { beaconForm, rosetteForm } from '../src/lambertStand.ts'
 import { planted } from '../src/gardens.ts'
 import { flush } from '../src/kit.ts'
 import { walkable } from '../src/model.ts'
@@ -15,6 +27,23 @@ lambertPlanting()
 const roots = planted().filter(({ kind }) => kind === 'geranium' || kind === 'daisy')
 flush(scene, new T.MeshBasicMaterial())
 const masonry = scene.children.slice()
+// The painted forms are drawn through distance tiers, which a ray cannot
+// meet. Stand their templates in the same places.
+const stood = new T.MeshBasicMaterial()
+function stands(shape, x, y, z) {
+  const m = new T.Mesh(shape, stood)
+  m.position.set(x, y, z)
+  m.updateMatrixWorld()
+  masonry.push(m)
+}
+for (const [i, z] of spires.entries())
+  stands(
+    i ? beaconForm(7.22, 0.5, 0.41, 0.4) : beaconForm(7.54, 0.75, 0.55, 0.5),
+    i ? paired : freestanding,
+    0,
+    z,
+  )
+for (let i = 0; i < 7; i++) stands(rosetteForm(), 21.57 + i * 0.96, 1.093, 139.211)
 const downward = new T.Vector3(0, -1, 0)
 function hits(x, y, z, dir = downward) {
   return new T.Raycaster(new T.Vector3(x, y, z), dir).intersectObjects(masonry, false)
@@ -67,7 +96,8 @@ test('Lambert · seven openwork panels and the paired lamps stay clear of Septem
   const n = new T.Vector3(0, 0, -1)
   for (let i = 0; i < 7; i++) {
     const x = 21.57 + i * 0.96
-    const [rose, rail] = hits(x, 1.09, 143, n)
+    const [rose, ...behind] = hits(x, 1.09, 143, n)
+    const rail = behind.find((h) => h.point.z < 139.19)
     assert.ok(rose.point.z - rail.point.z > 0.18)
     assert.ok(rose.face.normal.z > 0.9)
     // The low square beside each rosette has no filled backing.
@@ -92,10 +122,11 @@ test('Lambert · seven openwork panels and the paired lamps stay clear of Septem
   const september = [7.9227, 1.4752, 159.4317, 31.8732, -0.0638, 36.6443, 0.0633]
   const tips = [
     [575, 330],
-    [639, 253],
-    [662, 217],
-    [756, 94],
-    [792, 49],
+    // The four paired buds are read to the pale flame, not its foot.
+    [639, 245],
+    [662, 209],
+    [756, 90],
+    [792, 36],
   ]
   assert.equal(spires.length, tips.length)
   for (const [i, z] of spires.entries()) {
@@ -125,4 +156,28 @@ test('Lambert · preserve the lateral route, both photo stations and avenue', ()
     for (let z = 137; z < 169; z += 0.2) assert.ok(walkable(x, z) || hitsLife(x, z))
   assert.ok(walkable(7.9227, 159.4317))
   assert.ok(walkable(16.1859, 174.5504))
+})
+
+test('Lambert · every pot stands on a shelf of the stand, clear of shafts and bronzes', () => {
+  assert.equal(pots.length, standPots.length + footPots.length)
+  for (const { x, y, z, r } of standPots) {
+    const shelf = shelves.find(
+      (s) =>
+        Math.abs(s.x - x) < 0.03 && z > s.north - 0.03 && z < s.south + 0.03 && y > s.y && y < s.y + 0.2,
+    )
+    assert.ok(shelf, `${x} ${y} ${z}`)
+    for (const s of [...spires.slice(1), lastSpire])
+      assert.ok(
+        Math.hypot(x - paired, z - s) > r + 0.2 || x + r < paired - 0.2,
+        `pot in a shaft ${x} ${z}`,
+      )
+  }
+  for (const { x, z } of pots) assert.ok(!walkable(x, z))
+  const g = beaconForm(7.22, 0.5, 0.41, 0.4)
+  assert.ok(g.index.count / 3 < 2600 && rosetteForm().index.count / 3 < 3000)
+})
+test('Lambert · walkers go round the plinth and trellis outside the lawns', () => {
+  const [, far] = bronzes
+  assert.ok(!walkable(far.x, far.z))
+  assert.ok(walkable(far.x - far.w / 2 - 0.6, far.z) && walkable(far.x + far.w / 2 + 0.6, far.z))
 })
