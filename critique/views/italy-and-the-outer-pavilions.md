@@ -1057,6 +1057,37 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 
 **Next:** The walls are smooth cloudy cream; the photograph shows coarse, pitted grey-buff roughcast
 
+## A48012
+
+**Maison d’Alsace · September** · matters 3 of 5
+
+| Photograph | release 16 |
+|---|---|
+| <img src="../../public/photos/thumbs/A48012.webp" width="300" alt="Photograph A48012"> | <img src="../../critique/pictures/A48012/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 47 |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The left tree has a thick dark trunk that crosses the great window and many bare branches; the photograph has a slim pale trunk at the edge and a dense crown of large leaves
+2. The bed before the house is separate dark balls, low flowers and a chair; in September the photograph has one deep, layered mass of shrubs up to the sill
+3. Behind the right side the photograph has dense layered trees above a stall with patterned rugs; ours are thin, with a plank fence and a building showing
+4. The roof is large fish scales outlined in black; the photograph has fine, almost straight pale courses and a bulky gutter
+5. The room behind the great window is murky sheets; the photograph has a pale panel with a scalloped arch and lit furnishings
+6. Walls are smooth and blotchy, and the arch reveal is faceted in strips; the photograph has coarse roughcast
+7. The street lamp is one smooth grey-green, without its badge, its joint or its door
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 great window and panelling | fail | fail | murky sheets |
+| 02 iron arch and stair | fail | fail | ball of chips |
+| 03 street lamp | fail | fail | plastic shaft |
+| 04 roof verge and loft window | fail | fail | fish scales |
+| 05 climbers, bushes and beds | fail | fail | separate balls |
+
+**Next:** The left tree has a thick dark trunk that crosses the great window and many bare branches; the photograph has a slim pale trunk at the edge and a dense crown of large leaves
+
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5
@@ -1514,15 +1545,6 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|---|
 | <img src="../../public/photos/thumbs/A48013.webp" width="300" alt="Photograph A48013"> | <img src="../../critique/pictures/A48013/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48013/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 48 | 35 |
-
-## A48012
-
-**Maison d’Alsace · September** · matters 3 of 5
-
-| Photograph | release 16 |
-|---|---|
-| <img src="../../public/photos/thumbs/A48012.webp" width="300" alt="Photograph A48012"> | <img src="../../critique/pictures/A48012/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 47 |
 
 ## A46338S
 
