@@ -120,7 +120,8 @@ function build(room: Room) {
       color: number[] = [],
       index: number[] = []
     // A flat panel in a grid fine enough for the light to fall off smoothly.
-    function panel(from: Vec, u: Vec, v: Vec, out: Vec, size = 0.22) {
+    // `dim` shades it by the share of the way along `v`.
+    function panel(from: Vec, u: Vec, v: Vec, out: Vec, size = 0.22, dim = (_: number) => 1) {
       const w = Math.hypot(...u),
         h = Math.hypot(...v)
       const n = Math.max(1, Math.ceil(w / size)),
@@ -142,7 +143,7 @@ function build(room: Room) {
             T.MathUtils.clamp(p[1], floor + 0.02, ceiling - 0.02) + out[1] * 0.01,
             Math.max(p[2], back + 0.02) + out[2] * 0.01,
           ]
-          const e = light(inner, out)
+          const e = light(inner, out) * dim(j / k)
           color.push(e, e, e)
           if (!i || !j) continue
           const q = start + j * (n + 1) + i
@@ -167,13 +168,49 @@ function build(room: Room) {
   const h = ceiling - floor,
     d = front - back,
     w = right - left
-  boards.panel([left, floor, back], [w, 0, 0], [0, 0, d], [0, 1, 0])
+  // The planks darken where they run in under the skirting.
+  const edge = 0.11,
+    dusk = (b: number) => 1 - 0.42 * (1 - b) ** 2
+  const behind = far ? 0 : edge
+  boards.panel([left + edge, floor, back + behind], [w - 2 * edge, 0, 0], [0, 0, d - behind], [0, 1, 0])
+  boards.panel([left, floor, back], [0, 0, d], [edge, 0, 0], [0, 1, 0], 0.055, dusk)
+  boards.panel([right, floor, back], [0, 0, d], [-edge, 0, 0], [0, 1, 0], 0.055, dusk)
+  if (behind)
+    boards.panel([left + edge, floor, back], [w - 2 * edge, 0, 0], [0, 0, edge], [0, 1, 0], 0.055, dusk)
+  // A wall with a picture rail, 1 m or so under the ceiling. The plaster is a
+  // little darker over the skirting and in the shade of the rail.
+  const high = 2.72
+  function wall(from: Vec, along: Vec, out: Vec) {
+    const lift = (y: number, off = 0): Vec => [from[0] + out[0] * off, floor + y, from[2] + out[2] * off]
+    const up = (a: number, b: number, size?: number, dim?: (b: number) => number) =>
+      walls.panel(lift(a), along, [0, b - a, 0], out, size, dim)
+    up(0, 0.22, 0.05, (b) => (b < 0.62 ? 0.7 : 1 - 0.3 * ((1 - b) / 0.38) ** 2))
+    up(0.22, high - 0.09)
+    up(high - 0.09, high, 0.03, (b) => 1 - 0.5 * b * b)
+    up(high, h)
+    const slope = (y: number, off: number, y1: number, off1: number, dim = 1) => {
+      const len = Math.hypot(y1 - y, off1 - off)
+      const n: Vec = [(out[0] * (y1 - y)) / len, (off - off1) / len, (out[2] * (y1 - y)) / len]
+      walls.panel(
+        lift(y, off),
+        along,
+        [out[0] * (off1 - off), y1 - y, out[2] * (off1 - off)],
+        n,
+        0.22,
+        () => dim,
+      )
+    }
+    slope(high - 0.004, 0, high, 0.014, 0.55)
+    slope(high, 0.014, high + 0.026, 0.022, 0.92)
+    slope(high + 0.026, 0.022, high + 0.036, 0.022)
+    slope(high + 0.036, 0.022, high + 0.0361, 0.0001)
+  }
   walls.panel([left, ceiling, back], [w, 0, 0], [0, 0, d], [0, -1, 0])
   for (const [s, side] of [
     [-1, left],
     [1, right],
   ]) {
-    walls.panel([side, floor, back], [0, 0, d], [0, h, 0], [-s, 0, 0])
+    wall([side, floor, back], [0, 0, d], [-s, 0, 0])
     // A plain skirting, 14 cm high, with a narrow sloped top.
     const x = side - s * 0.018
     walls.panel([x, floor, back], [0, 0, d], [0, 0.13, 0], [-s, 0, 0], 0.13)
@@ -182,7 +219,7 @@ function build(room: Room) {
     walls.panel([x, ceiling, back], [0, 0, d], [s * 0.018, -0.05, 0], [-s * 0.94, -0.34, 0], 0.22)
   }
   if (!far) {
-    walls.panel([left, floor, back], [w, 0, 0], [0, h, 0], [0, 0, 1])
+    wall([left, floor, back], [w, 0, 0], [0, 0, 1])
     walls.panel([left, floor, back + 0.018], [w, 0, 0], [0, 0.13, 0], [0, 0, 1], 0.13)
     walls.panel([left, floor + 0.13, back + 0.018], [w, 0, 0], [0, 0.012, -0.018], [0, 0.83, 0.55])
     walls.panel([left, ceiling, back + 0.018], [w, 0, 0], [0, -0.05, -0.018], [0, -0.34, 0.94])

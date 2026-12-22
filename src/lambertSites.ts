@@ -208,6 +208,9 @@ export const trellis: Run[] = [
 
 export function inLambert(x: number, z: number) {
   if (z < 122 || z > 202 || Math.abs(x) > 39) return false
+  // CNAM-II-74 was taken from the grass at the south end of the western annex.
+  // Half a metre of the border can be stepped on, so its view can be left.
+  if (z > 198.1 && Math.abs(x + 31.33) < 0.6) return false
   for (const g of gardens) {
     const [u, v] = locate(g, x, z)
     if (Math.abs(v) < half + 0.35) {

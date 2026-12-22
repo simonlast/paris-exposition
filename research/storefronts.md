@@ -90,6 +90,10 @@ The [report plate](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/111/100/314/67/2
 
 Edit `max_sign.mjs` for the sign. Run `max_prints.py` for the atlas and `max.mjs` for the display.
 
+**The awning, 22 December.** The plate shows its front edge twice: directly over the glass, and mirrored in the fanlight. The two lines together fix it at 0.55 m out and 3.42 m up, to about 4 pixels at 1,239 wide. The mirrored ends give its width, from 1.73 m left to 1.75 m right. One arm shows in the mirrored corner; its lower end is inferred. The dark shapes below it are the crowns of the shops opposite. They only show so black against the sky if the ceiling inside is dark, so it is dark now. Nothing hangs on the river front, where the plate has open sky.
+
+**Floor and discs.** Laid flat, the plate shows groups of three to five pale curved strokes, 4 to 9 cm long, on near black, both on the floor and on the discs under the figures. Their exact order is inferred. The block under the far figure has a denser pattern of its own.
+
 ## Paul Kiss
 
 Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.

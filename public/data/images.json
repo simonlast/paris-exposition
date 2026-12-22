@@ -3792,7 +3792,10 @@
   "id": "A45540S",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'URSS - A45540S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27URSS_-_A45540S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925"
  },
  {
   "id": "A45541S",
@@ -5970,6 +5973,15 @@
   "title": "The esplanade des Invalides from above",
   "collection": "Agence Rol",
   "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b53147853k.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-gate",
+  "title": "Porte d’honneur and the avenue to the esplanade",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_principale%29_-_btv1b531491023.jpg",
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"
