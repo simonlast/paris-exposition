@@ -43,7 +43,11 @@ import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne } from '../outer/espagne.ts'
+import { autriche } from '../outer/autriche.ts'
+import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
+import { suisse } from '../outer/suisse.ts'
+import { turquie } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
@@ -226,7 +230,11 @@ export const coursForms = {
   'Mairie inside': () => mairieInside(),
   Eglise: () => eglise(),
   'Eglise inside': () => egliseInside(),
+  Autriche: () => autriche(),
+  'Restaurant japonais': () => japonRestaurant(),
   Danemark: () => danemark(),
+  Suisse: () => suisse(),
+  Turquie: () => turquie(),
   Grèce: () => grece(),
   Yougoslavie: () => yougoslavie(),
   Transformer: () => transformer(),

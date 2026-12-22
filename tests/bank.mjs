@@ -8,7 +8,8 @@ import * as T from 'three'
 // use a 30 mm setback on the high wall faces and clear every opening.
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
-    [-216, 52.8],
+    // The low platform runs on under the terraces of Japan and Austria.
+    [-216, 108.3],
     // The low quay runs on past plots 54 and 53 to the Concorde.
     [-180, 355],
     // The low quay of the right bank runs from West Africa to the Pont des Invalides.
