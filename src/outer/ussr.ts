@@ -133,12 +133,16 @@ function curtain(f: Form, l: number, r: number, b: number, t: number) {
   const fold = (x: number) => 0.0022 * Math.sin(x * 17 + 2.4 * Math.sin(x * 3.1)) + 0.0008 * Math.sin(x * 43)
   const at = (i: number, j: number): XYZ => {
     const x = l + ((r - l) * i) / n,
-      hem = b + 0.05 * Math.sin(x * 2.7) + 0.02 * Math.sin(x * 9)
+      // A cut edge, almost straight in each width of cloth, that climbs a little and frays.
+      hem = b + 0.05 * (x - l) - 0.03 * Math.floor((x - l) / 0.72) + 0.008 * Math.sin(x * 31) + 0.012 * Math.sin(x * 13 + 1)
     return [x, hem + ((t - hem) * j) / m, -0.13 + fold(x) * (1.3 - (0.7 * j) / m)]
   }
   for (let i = 0; i < n; i++) {
-    const shade = 0.92 + 14 * (fold(l + ((r - l) * (i + 1)) / n) - fold(l + ((r - l) * i) / n))
-    f.use('plaster', 0xcfcbbf, Math.max(0.8, Math.min(1, shade)))
+    // Long soiled creases run down the cloth and show more than its folds.
+    const x = l + ((r - l) * i) / n
+    const crease = 0.05 * Math.sin(x * 23 + 3 * Math.sin(x * 5)) + 0.04 * Math.sin(x * 61 + 2 * Math.sin(x * 11))
+    const shade = 0.9 + crease + 14 * (fold(x + (r - l) / n) - fold(x))
+    f.use('plaster', 0xcfcbbf, Math.max(0.74, Math.min(1, shade)))
     for (let j = 0; j < m; j++) {
       f.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1))
       f.quad(at(i + 1, j), at(i, j), at(i, j + 1), at(i + 1, j + 1))
@@ -190,6 +194,12 @@ function front(f: Form) {
       plank(f, l, r, 0.22, low - 0.03)
     }
     panel(f, d1, e, 0.22, top, blue, 0.03)
+    // The wall follows the slight rise of the roof edge towards the sharp corner.
+    const rises = (x: number) => eave + 0.0125 * x + 0.035
+    for (const [l, r, colour, z] of [[0, d1, white, 0.012], [d1, e, blue, 0.03], [e, deep, white, 0.012]]) {
+      f.use('plaster', colour)
+      f.slab([[l, top - 0.01], [r, top - 0.01], [r, rises(r)], [l, rises(l)]], z - 0.13, 0.13)
+    }
     const rows = spread(sill, head, 6)
     glazing(f, { l: d0, r: d1, b: sill, t: head, xs: [(d0 + d1) / 2], ys: rows })
     glazing(f, { l: e, r: last, b: sill, t: head, xs: spread(e, last, 5), ys: rows })
@@ -199,7 +209,10 @@ function front(f: Form) {
     // Green cloth pinned across the lowest row.
     for (const [i, x] of [e, ...spread(e, last, 5)].entries()) {
       f.use('plaster', 0x93b0a0, [0.94, 1, 1.03, 0.8, 0.98][i])
-      f.box(x + (last - e) / 10, sill, -0.1, (last - e) / 5, [0.82, 0.8, 0.81, 0.77, 0.8][i], 0.012)
+      const [w, h] = [(last - e) / 5, [0.82, 0.8, 0.81, 0.77, 0.8][i]]
+      // The fourth has slipped and leans, with a dark gap over it (A45540S).
+      if (i === 3) f.slab([[x, sill], [x + w, sill], [x + w, sill + h - 0.02], [x + 0.02, sill + h - 0.1]], -0.106, 0.012)
+      else f.box(x + w / 2, sill, -0.1, w, h, 0.012)
     }
     // Lights over the door, then its two leaves, which stand open into the room.
     f.use('plaster', bar)
@@ -430,7 +443,7 @@ function lowerFlight(f: Form) {
       f.bar([s - 0.06, step0(s) + 0.84, wide - 0.06], [s - 1.02, step0(s - 1.02) + 0.05, wide - 0.06], 0.03, 0.11)
     }
     f.use('wood', iron)
-    const run: XYZ[] = [[top, step0(top) + 0.86, wide - 0.06], [5.6, step0(5.6) + 0.95, wide - 0.06], [2.35, step0(2.35) + 0.93, wide - 0.06], [2.2, step0(2.2) + 0.86, wide - 0.06], [2.17, step0(2.17) + 0.78, wide - 0.06]]
+    const run: XYZ[] = [[top, step0(top) + 0.86, wide - 0.06], [5.6, step0(5.6) + 0.95, wide - 0.06], [2.35, step0(2.35) + 0.93, wide - 0.06], [2.24, step0(2.35) + 0.9, wide - 0.06], [2.1, step0(2.35) + 0.9, wide - 0.05]]
     f.tube(run, 0.028, 8)
     // The rail on the wall goes on up the second flight.
     const high = (s: number) => level + Math.max(0, (s - top - landing) / going) * rise + 0.92
@@ -550,6 +563,15 @@ function tower(f: Form) {
   f.tube([[x, top - 1.2, z + 0.14], [x, 26.4, z + 0.14], [x, 28.4, z + 0.14]], (t) => 0.05 - 0.02 * t, 8)
   f.use('metal', 0xa08a50)
   f.lathe(x, z + 0.14, [[28.4, 0], [28.43, 0.05], [28.48, 0.06], [28.53, 0.045], [28.56, 0]], 10)
+  // A second ladder leans across the open top.
+  const lean = (k: number, side: number): XYZ => {
+    const [p, q] = [at(0, 23.6 - 6.4 * k), at(1, 23.6 - 6.4 * k)]
+    const m = 0.1 + 0.62 * k + side
+    return [p[0] + (q[0] - p[0]) * m + 0.12, p[1], p[2] + (q[2] - p[2]) * m]
+  }
+  f.use('wood', 0x5d5247)
+  for (const side of [0, 0.17]) f.bar(lean(0, side), lean(1, side), 0.04, 0.06)
+  for (let k = 0.03; k < 1; k += 0.05) f.bar(lean(k, 0), lean(k, 0.17), 0.028)
   // An iron ladder inside, close to the second post, up to the middle of the open top.
   const along = (k: number, y: number): XYZ => {
     const [p, q] = [at(1, y), at(0, y)]
@@ -596,6 +618,27 @@ const placed = (shape: Glyph[], q: number[]): Glyph[] =>
       }),
     ),
   )
+// The blade was read at some forty points. A curve through them takes the corners out, except
+// at the tip and the heel, where the line turns sharply.
+function rounded(line: number[][]) {
+  const n = line.length
+  const sharp = line.map((p, i) => {
+    const [a, b] = [line[(i + n - 1) % n], line[(i + 1) % n]]
+    const [u, v] = [Math.atan2(p[1] - a[1], p[0] - a[0]), Math.atan2(b[1] - p[1], b[0] - p[0])]
+    return Math.cos(u - v) < 0.6
+  })
+  return line.flatMap((p, i) => {
+    const q = line[(i + 1) % n]
+    const a = sharp[i] ? p : line[(i + n - 1) % n],
+      b = sharp[(i + 1) % n] ? q : line[(i + 2) % n]
+    return [0, 0.25, 0.5, 0.75].map((t) =>
+      [0, 1].map(
+        (k) =>
+          0.5 * (2 * p[k] + (q[k] - a[k]) * t + (2 * a[k] - 5 * p[k] + 4 * q[k] - b[k]) * t * t + (3 * p[k] - a[k] - 3 * q[k] + b[k]) * t ** 3),
+      ),
+    )
+  })
+}
 function name(f: Form) {
   const on = (plane: keyof typeof sign.planes, fn: () => void) => {
     const [x, y, z, bearing, lean] = sign.planes[plane]
@@ -638,7 +681,7 @@ function name(f: Form) {
   })
   on('sickle', () => {
     f.use('metal', 0x8b7f6b)
-    f.slab(sign.sickle, -0.035, 0.07, [], true)
+    f.slab(rounded(sign.sickle), -0.035, 0.07, [], true)
     // Handle and knob of the sickle.
     const { gs, ge, ball, hs, he } = sign.shaft
     f.use('wood', 0x6d5a45)
@@ -669,8 +712,8 @@ function inside(f: Form, end: 0 | 1) {
       else f.quad([0.12, y, z], [w, y, z], [u, y, Z], [0.12, y, Z])
     }
   }
-  boards(low, 0x8d7a5f, 0.75, true)
-  boards(floor - 0.14, 0x7d4a33, 0.8, false)
+  boards(low, 0x8d7a5f, 0.5, true)
+  boards(floor - 0.14, 0x7d4a33, 0.62, false)
   boards(floor, 0x94805f, 0.8, true)
   // Posts of the frame.
   for (const u of [4.3, 8.6, 12.4, 16.6].filter((q) => q < reach))
@@ -687,13 +730,13 @@ function inside(f: Form, end: 0 | 1) {
 }
 function rack(f: Form, x: number, z: number, bearing: number, w: number) {
   f.at(x, low, z, bearing, () => {
-    f.use('wood', 0xb78a4c, 0.75)
+    f.use('wood', 0x94713f, 0.62)
     const n = Math.round(w / 1.3)
     for (let i = 0; i <= n; i++)
-      for (const d of [-0.2, 0.2]) f.box(-w / 2 + (w * i) / n, 0, d, 0.05, 1.75, 0.05, 0.005)
+      for (const d of [-0.2, 0.2]) f.box(-w / 2 + (w * i) / n, 0, d, 0.034, 1.75, 0.034, 0.004)
     for (const y of [0.3, 0.85, 1.4]) {
-      f.use('wood', 0xb78a4c, 0.75)
-      f.box(0, y, 0, w, 0.03, 0.46, 0.005)
+      f.use('wood', 0x94713f, 0.62)
+      f.box(0, y, 0, w, 0.024, 0.46, 0.004)
       for (let u = -w / 2 + 0.2; u < w / 2 - 0.15; u += 0.22 + 0.25 * f.random()) {
         if (f.random() < 0.18) continue
         // Turned bowls, jars and boxes, the shapes that show through the panes.
@@ -701,10 +744,21 @@ function rack(f: Form, x: number, z: number, bearing: number, w: number) {
           h = 0.1 + 0.2 * f.random(),
           d = (f.random() - 0.5) * 0.18
         const tint = [0xa7835a, 0x7b5a3e, 0xb9aa90, 0x6d3b2a, 0x8a8f86][Math.floor(f.random() * 5)]
-        f.use('wood', tint, 0.75)
-        const b = y + 0.03
-        if (f.random() < 0.3) f.box(u, b, d, r * 1.8, h * 0.6, r * 1.5, 0.006)
-        else f.lathe(u, d, [[b, r * 0.6], [b + h * 0.45, r], [b + h * 0.8, r * 0.55], [b + h, r * 0.62], [b + h, r * 0.45], [b + h * 0.7, 0]], 12)
+        f.use('plaster', tint, 0.5)
+        const b = y + 0.024
+        if (f.random() < 0.22) {
+          // A turned box with its lid.
+          f.lathe(u, d, [[b, r], [b + h * 0.45, r], [b + h * 0.45, r * 1.05], [b + h * 0.6, r * 1.02], [b + h * 0.66, r * 0.3], [b + h * 0.72, r * 0.22], [b + h * 0.74, 0]], 22)
+          continue
+        }
+        const belly = 0.3 + 0.3 * f.random(),
+          neck = 0.3 + 0.55 * f.random()
+        const line = Array.from({ length: 12 }, (_, k): [number, number] => {
+          const t = k / 11
+          const swell = t < belly ? 0.55 + 0.45 * Math.sin((t / belly) * (Math.PI / 2)) : neck + (1 - neck) * Math.cos(((t - belly) / (1 - belly)) * (Math.PI / 2)) ** 0.9
+          return [b + h * t, r * swell]
+        })
+        f.lathe(u, d, [...line, [b + h * 1.04, r * neck * 1.15], [b + h * 1.04, r * neck * 0.9], [b + h * 0.7, 0]], 22)
       }
     }
   })

@@ -404,7 +404,7 @@ export const outerTrees: {
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
   // Right of the Soviet pavilion, at the edge of its three photographs.
-  { x: -97.5, z: -111.5, height: 14.4, angle: 1.2, width: 0.9 },
+  { x: -95.4, z: -109.2, height: 14.4, angle: 1.2, width: 0.9 },
   // Behind the Halte-relais and beside its path. A45626S shows only their
   // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
   { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
