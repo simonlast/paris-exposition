@@ -660,102 +660,6 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · be
 
 **Next:** The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
 
-## A45501S
-
-**Nymphéas garden · Two arches in line** · matters 4 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45501S.webp" width="300" alt="Photograph A45501S"> | <img src="../../critique/pictures/A45501S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45501S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45501S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45501S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45501S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 44 | 43 | 44 | 45 | 45 |
-
-**release 11, first look: 3 of 4 off**
-
-1. The seated child on the near arch has a ball for a head and no face. In the photograph it is a finely modelled child that leans on one hand and looks at us.
-2. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins, and a pale stone lining inside the arch.
-3. The small round domed building at the right is missing, and the pool lies behind floating cubes and cones. The photograph has a dark pool full of lily leaves and a flat edge of black and white stones.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
-
-1. The arch: solid red-brown marble with crisp pale, mostly level veins, rounded step corners, a smooth curve and a pale lining. The scene has near-black blurred smears, a pointed crown and raised strips on the steps, and from the side it is a thin sheet with open boxes behind.
-2. The bronze on the arch: a child with bobbed hair and a pleated skirt, one arm propping and one reaching along the base. The scene has a bald, faceless figure kneeling in profile, repeated on each arch.
-3. Right side: a white ribbed dome on a small kiosk before tall dark trees. The scene has no kiosk, only a flat-roofed wing and a row of low, even trees.
-4. The pool: dark water that mirrors the white tower, dozens of small lily pads and a neat kerb with narrow dark blocks. The scene has a flat blue-grey sheet, brown cones floating point down, striped cubes and gapped slabs.
-5. One slim chain of links hangs across the opening. The scene has two thick black bent tubes that end in the air.
-6. The beds: full, loose shrubs covered in pink and white flowers above a thin pale coping. The scene has bare sticks, ivy leaves and coloured diamonds behind a black rail.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Seated figure on the arch | fail | fail | A bald head with a snout, in another pose. |
-| Marble of the left pier | fail | fail | Blurred grey smears with stair-stepped patches on near-black brown. |
-| Inner arch, tower and wall | fail | fail | The inner arch is pale tan, and a long wing stands where the wall should end. |
-| Pool and lilies | fail | fail | Opaque blue-grey water with no reflection and floating brown cones. |
-| Left tower top | fail | fail | Fat scrolls with engraved, faceted rings where the plate has plain slim slabs. |
-| Domed kiosk, trees and flowers | fail | fail | The domed kiosk is absent. |
-| From 4 m: figure and arch | fail |  | From the side the arch is a hollow sheet with boxes hanging behind it. |
-| From 2.5 m: marble | fail |  | The pier tapers to a knife edge and the marble breaks into blocks. |
-| From 4 m: pool | fail |  | White splinters where floor surfaces cut through each other. |
-| From 5 m: kiosk and flowers | fail |  | A thin line of sticks, and no kiosk. |
-
-**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 3 · shape 3 · art 4 · materials 3.5 · planting 2 · light 2 · beauty 2.5
-
-1. Figure on the arch is a bald mannequin with a duck-bill face; the plate has a child with bobbed hair, a pleated skirt and one arm reaching out
-2. Marble is blurred smears without crisp cream veins; pale arch lining is missing
-3. Domed kiosk at the right is missing
-4. Thick double black ropes in place of a fine chain
-5. Lime trees are too pale, with chalky trunks; the plate has a dark mass
-6. Pool water has no reflections
-
-**sevres garden 61c41333, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 3 · shape 2.5 · art 4 · materials 3.5 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The seated figure is a bald clay mannequin with a beak nose and fused limbs, shown in profile; the photograph shows hair, a skirt and an outstretched arm on a full plinth
-2. The marble is blurred grey blotches with dark raised borders; the photograph shows crisp cream veins on red-brown and a pale lining to the arch
-3. The domed kiosk under the trees is missing
-4. The pool is flat, opaque grey-green water without reflections, with gaps between the kerb blocks
-5. The dense pink and white blossom is thin and paper-like
-6. The inner arch splits abruptly into a pale and a nearly black half
-
-**c8b216f1, second critic, on the branch: 3 of 4 off**
-
-layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 3
-
-1. The bronze child on each arch is a bald, beaked mannequin in profile. The photograph has a child with bobbed hair and a pleated skirt, chest to us, one arm propping and one reaching along the base.
-2. The white domed kiosk at the right is missing.
-3. The urns have a ring of teeth, a beaded ring, fat scrolls and a lumpy skin. The photograph has plain drums with thin upright scrolls and fine joints.
-4. Trees at the right are low, bright and alike; the photograph has tall dark crowns. Roses are sparse, the photograph has massed pink and white bloom.
-5. The landing before the arch is one blank disc without joints or wear.
-
-**south esplanade d9930200, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · beauty 2
-
-1. The child on the arch is a bald, beaked doll without hands or cloth; the photograph has bobbed hair, a pleated skirt and one arm stretched sideways to a mound. It gives the view away at once
-2. The step in front of the arch is too large and bulging, with another outline than in the photograph
-3. The dome of the pavilion is burnt to blank white and has a pointed cap where the plate's is flatter
-4. The pool reflects in hard-edged panels of cream, grey and salmon, and the lily pads are flat patches
-5. The scrolls and swirls on the great urns are stamped evenly and stronger than in the photograph
-6. The flower beds have a few white blooms and bare canes instead of masses of pink and white
-7. The veins of the red stone are flat pale shapes, sparser than on the plate, and the pale inside of the arch looks like wood
-
-**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The marble is pale blobs pasted on smooth brown with a ruler-sharp edge, and the inside of the arch looks like wood
-2. The bronze girl is one even dark clay tone where the photograph's is light and streaked; her hands and foot melt into the slab and a stray spike sits on her forearm
-3. The reflections in the pool are hard flat blocks of cream, grey and brick, and the lily pads are cut-outs
-4. The tower's base is turned flat-on instead of cornerwise, its scrolls are arranged wrongly and its rings are a printed pattern
-5. The round platform is too large and blank and hides the lower step
-6. The pink and white blossom is missing and the leaves are triangular shards
-
-**Next:** Remake the child on the arch, then the domed kiosk at the right.
-
 ## A47222
 
 **Mulhouse · The gable** · matters 5 of 5
@@ -1624,6 +1528,113 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 6. The canopy is a clean slab, the gold letters are too legible, and its shadow does not fall across the wall
 
 **Next:** Five statues are missing: the nude against its rough mass and the dark standing figure beside the door, and three in the garden. Bare blocks stand in their places.
+
+## A45501S
+
+**Nymphéas garden · Two arches in line** · matters 4 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45501S.webp" width="300" alt="Photograph A45501S"> | <img src="../../critique/pictures/A45501S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45501S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45501S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45501S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45501S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 44 | 43 | 44 | 45 | 45 |
+
+**release 11, first look: 3 of 4 off**
+
+1. The seated child on the near arch has a ball for a head and no face. In the photograph it is a finely modelled child that leans on one hand and looks at us.
+2. The marble is dark brown with soft smears. The photograph has warm pink stone with short, sharp white veins, and a pale stone lining inside the arch.
+3. The small round domed building at the right is missing, and the pool lies behind floating cubes and cones. The photograph has a dark pool full of lily leaves and a flat edge of black and white stones.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
+
+1. The arch: solid red-brown marble with crisp pale, mostly level veins, rounded step corners, a smooth curve and a pale lining. The scene has near-black blurred smears, a pointed crown and raised strips on the steps, and from the side it is a thin sheet with open boxes behind.
+2. The bronze on the arch: a child with bobbed hair and a pleated skirt, one arm propping and one reaching along the base. The scene has a bald, faceless figure kneeling in profile, repeated on each arch.
+3. Right side: a white ribbed dome on a small kiosk before tall dark trees. The scene has no kiosk, only a flat-roofed wing and a row of low, even trees.
+4. The pool: dark water that mirrors the white tower, dozens of small lily pads and a neat kerb with narrow dark blocks. The scene has a flat blue-grey sheet, brown cones floating point down, striped cubes and gapped slabs.
+5. One slim chain of links hangs across the opening. The scene has two thick black bent tubes that end in the air.
+6. The beds: full, loose shrubs covered in pink and white flowers above a thin pale coping. The scene has bare sticks, ivy leaves and coloured diamonds behind a black rail.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Seated figure on the arch | fail | fail | A bald head with a snout, in another pose. |
+| Marble of the left pier | fail | fail | Blurred grey smears with stair-stepped patches on near-black brown. |
+| Inner arch, tower and wall | fail | fail | The inner arch is pale tan, and a long wing stands where the wall should end. |
+| Pool and lilies | fail | fail | Opaque blue-grey water with no reflection and floating brown cones. |
+| Left tower top | fail | fail | Fat scrolls with engraved, faceted rings where the plate has plain slim slabs. |
+| Domed kiosk, trees and flowers | fail | fail | The domed kiosk is absent. |
+| From 4 m: figure and arch | fail |  | From the side the arch is a hollow sheet with boxes hanging behind it. |
+| From 2.5 m: marble | fail |  | The pier tapers to a knife edge and the marble breaks into blocks. |
+| From 4 m: pool | fail |  | White splinters where floor surfaces cut through each other. |
+| From 5 m: kiosk and flowers | fail |  | A thin line of sticks, and no kiosk. |
+
+**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 4 · materials 3.5 · planting 2 · light 2 · beauty 2.5
+
+1. Figure on the arch is a bald mannequin with a duck-bill face; the plate has a child with bobbed hair, a pleated skirt and one arm reaching out
+2. Marble is blurred smears without crisp cream veins; pale arch lining is missing
+3. Domed kiosk at the right is missing
+4. Thick double black ropes in place of a fine chain
+5. Lime trees are too pale, with chalky trunks; the plate has a dark mass
+6. Pool water has no reflections
+
+**sevres garden 61c41333, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 4 · materials 3.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The seated figure is a bald clay mannequin with a beak nose and fused limbs, shown in profile; the photograph shows hair, a skirt and an outstretched arm on a full plinth
+2. The marble is blurred grey blotches with dark raised borders; the photograph shows crisp cream veins on red-brown and a pale lining to the arch
+3. The domed kiosk under the trees is missing
+4. The pool is flat, opaque grey-green water without reflections, with gaps between the kerb blocks
+5. The dense pink and white blossom is thin and paper-like
+6. The inner arch splits abruptly into a pale and a nearly black half
+
+**c8b216f1, second critic, on the branch: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 3
+
+1. The bronze child on each arch is a bald, beaked mannequin in profile. The photograph has a child with bobbed hair and a pleated skirt, chest to us, one arm propping and one reaching along the base.
+2. The white domed kiosk at the right is missing.
+3. The urns have a ring of teeth, a beaded ring, fat scrolls and a lumpy skin. The photograph has plain drums with thin upright scrolls and fine joints.
+4. Trees at the right are low, bright and alike; the photograph has tall dark crowns. Roses are sparse, the photograph has massed pink and white bloom.
+5. The landing before the arch is one blank disc without joints or wear.
+
+**south esplanade d9930200, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. The child on the arch is a bald, beaked doll without hands or cloth; the photograph has bobbed hair, a pleated skirt and one arm stretched sideways to a mound. It gives the view away at once
+2. The step in front of the arch is too large and bulging, with another outline than in the photograph
+3. The dome of the pavilion is burnt to blank white and has a pointed cap where the plate's is flatter
+4. The pool reflects in hard-edged panels of cream, grey and salmon, and the lily pads are flat patches
+5. The scrolls and swirls on the great urns are stamped evenly and stronger than in the photograph
+6. The flower beds have a few white blooms and bare canes instead of masses of pink and white
+7. The veins of the red stone are flat pale shapes, sparser than on the plate, and the pale inside of the arch looks like wood
+
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The marble is pale blobs pasted on smooth brown with a ruler-sharp edge, and the inside of the arch looks like wood
+2. The bronze girl is one even dark clay tone where the photograph's is light and streaked; her hands and foot melt into the slab and a stray spike sits on her forearm
+3. The reflections in the pool are hard flat blocks of cream, grey and brick, and the lily pads are cut-outs
+4. The tower's base is turned flat-on instead of cornerwise, its scrolls are arranged wrongly and its rings are a printed pattern
+5. The round platform is too large and blank and hides the lower step
+6. The pink and white blossom is missing and the leaves are triangular shards
+
+**release 27, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The marble of the pier has pale blotches pasted on flat, with few fine veins and no polish
+2. The hedge and rose bed are nearly without flowers; the photograph has a mass of pink and white blossom
+3. The reflections in the pool are hard-edged flat panels, and the lamp blocks stand on black slabs
+4. The girl is waxy with soft folds and a melted hand and foot at the right
+5. The drum and scrolls of the tower are evenly stamped and over-smooth; the rear wall is a murky grey-brown
+6. The bulging front step is much larger than in the photograph, and the lamp post is a pale double lantern where the photograph has a dark, square-headed post
+
+**Next:** Remake the child on the arch, then the domed kiosk at the right.
 
 ## A45560S
 

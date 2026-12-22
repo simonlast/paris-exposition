@@ -14688,6 +14688,30 @@
      "The pink and white blossom is missing and the leaves are triangular shards"
     ],
     "holds": "The girl on the arch is now the photograph's own: bobbed hair, head turned over her shoulder, propped arm, pleated skirt and long arm reaching out; a second one repeats her through the arch"
+   },
+   {
+    "release": "release-27",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The marble of the pier has pale blotches pasted on flat, with few fine veins and no polish",
+     "The hedge and rose bed are nearly without flowers; the photograph has a mass of pink and white blossom",
+     "The reflections in the pool are hard-edged flat panels, and the lamp blocks stand on black slabs",
+     "The girl is waxy with soft folds and a melted hand and foot at the right",
+     "The drum and scrolls of the tower are evenly stamped and over-smooth; the rear wall is a murky grey-brown",
+     "The bulging front step is much larger than in the photograph, and the lamp post is a pale double lantern where the photograph has a dark, square-headed post"
+    ],
+    "holds": "The bronze girl has the right bob, dress, pose and outstretched arm; kiosk, veined arch, round steps and white towers stand in place under a clear sky"
    }
   ],
   "pictures": [
