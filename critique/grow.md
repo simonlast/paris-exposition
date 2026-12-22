@@ -153,7 +153,6 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A47125S: near-copy of A47123S
 - A47173: near-copy of A47123S
 - A47124XS: near-copy of A73775XS
-- ign-A-144_0047: near-copy of ign-A-144_0046
 - A45502S: near-copy of A45501S
 - A45548: near-copy of A45547
 - A47207S: near-copy of A47206S
