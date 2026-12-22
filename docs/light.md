@@ -38,6 +38,7 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 - A dark or orange room is usually paint standing in for missing light. Fix the light and take the plate's colour for the paint.
 - Turning shadow samples per pixel leaves dots or combs. Each block of two by two pixels now shares its samples instead.
 - One byte a channel cannot hold a one percent share of sky. Dark white walls came out in green and grey stains until rooms stored skylight together with the bounce.
+- Bark must not have a fixed share of the sky (`CROWN_LIGHT`), or trunks in shade turn pale. Leaves still do.
 
 ## Open
 

@@ -45,11 +45,11 @@ const plantBegin = `
 `
 export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: number }) {
   const material = new T.MeshStandardMaterial({ map, normalMap: slope, roughness: 1 })
-  material.defines = { ...material.defines, CROWN_LIGHT: '.36' }
   material.normalScale.setScalar(2.2)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
-    shader.vertexShader = plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
+    shader.vertexShader =
+      plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
       'varying vec4 vLeaf;\n' +
       shader.fragmentShader
@@ -63,8 +63,8 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // Plain young bark on the small branches.
         // Grey the scan towards the lichened bark of a street tree.
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.04,1.,.9),.62)*.54;
-        diffuseColor.rgb=mix(vec3(.02,.018,.0145),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
+        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.04,1.,.9),.62)*1.15;
+        diffuseColor.rgb=mix(vec3(.036,.032,.026),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
         )
         .replace(
           '#include <normal_fragment_maps>',

@@ -40,6 +40,17 @@ const shift = (nx - 2) * cell[0]
 // Move the lookup into the first room that holds the surface. A room takes a
 // shorter step off the wall, because its probes stand closer together.
 let first = site
+// A room with hallways is wide only between two points along x. The court
+// beside them is outside, and must not take light from the room.
+const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
+  'Polish painted hall': { from: -2.75, to: 7.85, neck: 1.9, end: 13.2 },
+}
+const within = (name: string) => {
+  const hall = halls[name]
+  if (!hall) return ''
+  const { from, to, neck, end } = hall
+  return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
+}
 const rooms = grid.rooms
   .map((r) => {
     const a = (r.turn * Math.PI) / 180,
@@ -51,7 +62,7 @@ const rooms = grid.rooms
     vec3 d=p-${vec(r.at)};
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
-    if(abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
+    if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
       vec3 m=n;
       m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};

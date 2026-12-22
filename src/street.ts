@@ -444,7 +444,8 @@ function block(
     const plain = { along: 0, half: 1.7845 * fit, bottom: 0.23, top: 3.685, pane: 0 }
     if (side > 0) {
       const arched = sign < 0 && outer && index === 0
-      return arched ? { ...plain, along: -0.45, half: 1.37, top: 3.4, pane: eastPane } : plain
+      // A hair inside the returns of the front, which end in the same plane.
+      return arched ? { ...plain, along: -0.45, half: 1.364, top: 3.4, pane: eastPane } : plain
     }
     if (sign < 0) return !outer && index === 2 ? { ...plain, along: -0.45, half: 1.955 } : plain
     const along = outer ? quayShift(index) : shopShift(index)

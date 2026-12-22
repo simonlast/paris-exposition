@@ -10,6 +10,8 @@
 - `tools/light/leaks.py` finds such slivers by itself.
 - Saw-toothed strips of light on narrow faces beside the Polish door are gone.
 - Shade near lawns is neutral and the walking sun warmer, measured against about 25 colour plates. Sunlit stone in photographs is held a little further below white.
+- Tree trunks in shade got about seven times the light that a path tracer gives them, and looked pale. They kept a fixed share of the open sky, although they stand under a crown. They now use the bounced light like everything else. The bark had been painted very dark to make up for it, so it is about twice as light now. It matches the dark trunks in A46147S.
+- L'Esprit Nouveau's front looks grey in the walking light and exact light agrees within a fifth of a stop. It faces south, and the sun of the walk stands in the west.
 
 ## Did not work
 - Taking the green out of the bounced light by itself turned shaded pedestals orange brown. The light now goes towards a nearly neutral grey instead.
