@@ -73,7 +73,7 @@ const enclosed = (house: Inside | undefined, box: string) => {
       o.xz=turn*o.xz;
       vec2 q=d.xz+o.xz*.1-vec2(${drum.at.map((v) => v.toFixed(4)).join(',')});
       // Skirtings and floors end on the very line of the wall.
-      q-=normalize(q)*.04;
+      q-=normalize(q)*.1;
       if(d.y+o.y*.1>${ceiling.toFixed(2)}) inside=max(abs(q.y),abs(q.x)*.866+abs(q.y)*.5)<${(drum.apothem + 0.1).toFixed(2)};
       else {
         inside=false;

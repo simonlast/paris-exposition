@@ -35,20 +35,40 @@ function opening(p: Point, q: Point, long: number, grow = 0): P[] | undefined {
   return lights(p) ? windowLine(grow) : undefined
 }
 const n6 = 6
+const lap = 0.004
+const next = (i: number, step: number) => {
+  const count = lining.length
+  let k = (i + step + count) % count
+  while (Math.hypot(lining[k][0] - lining[i][0], lining[k][1] - lining[i][1]) < 0.02) k = (k + step + count) % count
+  return lining[k]
+}
+const out = (p: Point, q: Point): Point => {
+  const l = Math.hypot(q[0] - p[0], q[1] - p[1])
+  return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]
+}
+// The corners of the lining moved out by d, with the walls still parallel.
+const grown = (d: number) =>
+  lining.map((p, i): Point => {
+    const [a, b] = [out(next(i, -1), p), out(p, next(i, 1))]
+    const k = d / Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1])
+    return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k]
+  })
 export function hallForm(f: Form) {
   const ring = hexagon(hexApothem)
   const way = entry(f)
   f.use('stone', 0xd9d6cd)
-  flat(f, lining, floor, [way])
+  // Floor, walls and ceiling run a little into each other, so no joint shows light.
+  const wide = grown(0.02)
+  flat(f, wide, floor, [way])
   paving(f)
   f.use('plaster', dark)
-  flat(f, lining, ceiling, [ring], true)
+  flat(f, wide, ceiling, [ring], true)
   lining.forEach((p, i) => {
     const q = lining[(i + 1) % lining.length]
     if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.02) return
     within(f, p, q, (long) => {
-      const [l, r] = [-long / 2, long / 2]
-      const face: P[] = [[l, floor], [r, floor], [r, ceiling], [l, ceiling]]
+      const [l, r] = [-long / 2 - lap, long / 2 + lap]
+      const face: P[] = [[l, floor - lap], [r, floor - lap], [r, ceiling + lap], [l, ceiling + lap]]
       const isWindow = lights(p)
       const hole = opening(p, q, long)
       f.use('plaster', isWindow || (p[0] > 5 && p[1] < 0) ? 0x605e59 : wall)
@@ -83,27 +103,12 @@ export function hallForm(f: Form) {
 }
 // What fills the walls between the lining and the roughcast, and the ceiling under the roof.
 // No one sees it. Without it the shadow map, coarser than a board, lets sun through at every
-// joint of the lining.
+// joint of the lining. Its inner faces stand deep in the wall, because the map keeps only
+// faces turned from the sun and forgives a hand's breadth.
 function core(f: Form) {
-  const near = 0.05,
+  const near = 0.18,
     far = 0.2
   const count = lining.length
-  const next = (i: number, step: number) => {
-    let k = (i + step + count) % count
-    while (Math.hypot(lining[k][0] - lining[i][0], lining[k][1] - lining[i][1]) < 0.02) k = (k + step + count) % count
-    return lining[k]
-  }
-  const out = (p: Point, q: Point): Point => {
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1])
-    return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]
-  }
-  // The corners of the lining moved out by d, with the walls still parallel.
-  const grown = (d: number) =>
-    lining.map((p, i): Point => {
-      const [a, b] = [out(next(i, -1), p), out(p, next(i, 1))]
-      const k = d / Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1])
-      return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k]
-    })
   const [inner, outer] = [grown(near), grown(far)]
   f.use('plaster', dark)
   lining.forEach((p, i) => {
