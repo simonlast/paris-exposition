@@ -11,6 +11,12 @@ import { prism } from './courtArt.ts'
 // The second lamp is a middle way: A45514 and A46722S put it at 348, A47222 and
 // A45578S nearer 347.
 export const lampLine = { x: 12.6, z: [316.7, 347.6, 379.3, 410.6, 441.9] }
+// Two more in line with the Sèvres garden. The air photograph shows them with
+// their shadows, and A46215S the eastern one.
+const crossing = [
+  [27.3, 287.5],
+  [-30.2, 288.2],
+] as const
 const concrete = 0xb7b2a3
 const iron = 0x6d756c,
   rust = 0x57493f,
@@ -287,6 +293,10 @@ export function avenueLamps() {
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
   relief('door-lantern', doorLantern, ...foot(gardenLamp), 0xffffff)
+  for (const [x, z] of crossing) {
+    relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff)
+    relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff)
+  }
   for (const s of arms)
     for (const z of lampLine.z) {
       relief('avenue-post', post, s * lampLine.x, 0, z, 1, 1, 1, 0xffffff, 90)
