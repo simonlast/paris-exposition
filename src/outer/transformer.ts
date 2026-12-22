@@ -14,7 +14,7 @@ const cement = 0xb9b2a3
 const iron = 0x2c2f2f
 const { w, d, cheek, front, landing, post, steps } = tower
 const roof = { y: 9.88, thick: 0.14, out: 0.83 }
-const foot = -2.4
+const foot = -2.9
 const fin = { from: 6.5, out: 0.82, thick: 0.075 }
 const loft = 8.36
 

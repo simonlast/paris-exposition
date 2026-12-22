@@ -7,6 +7,7 @@ import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
+import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
@@ -22,7 +23,7 @@ type Look = {
   runs?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
-  // Another colour below this height, in metres.
+  // Painted another colour below this height, in metres.
   low?: { under: number; colour: number }
 }
 export const stuffs = {
@@ -51,6 +52,15 @@ export const stuffs = {
     roughness: 0.82,
     metalness: 0,
     weather: 0.7,
+  },
+  // Grey limestone, darker than the plaster behind it in A47966S.
+  greystone: {
+    colour: 0xbdb6a8,
+    bloom: 0xd2ccbf,
+    hollow: 0x5f594e,
+    roughness: 0.9,
+    metalness: 0,
+    weather: 0.85,
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
@@ -365,23 +375,6 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   reach: 30,
 }))
 export const sites: Site[] = [
-  // Fruit and flowers on every pier of the arcade, one casting repeated. Made by
-  // tools/sculpture/arcade_fruit.py on the axis of the pier, its foot 1.273 m up.
-  ...[...Array(2 * galerie.bays + 2)].map((_, j): Site => {
-    const back = j > galerie.bays,
-      i = j % (galerie.bays + 1)
-    const z = galerie.first + i * galerie.pitch
-    return {
-      name: 'Galerie des boutiques · pier ' + (i + 1),
-      cast: 'arcade-fruit',
-      stuff: back ? 'giltRed' : 'gilt',
-      x: back ? galerie.heel : galerie.x,
-      y: floorAt(z) + 1.273,
-      z,
-      facing: back ? 90 : -90,
-      reach: 26,
-    }
-  }),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
   {
     name: 'Village church · West side of the porch',
@@ -413,6 +406,23 @@ export const sites: Site[] = [
     facing: 5.54,
     reach: 70,
   },
+  // Fruit and flowers on every pier of the arcade, one casting repeated. Made by
+  // tools/sculpture/arcade_fruit.py on the axis of the pier, its foot 1.273 m up.
+  ...[...Array(2 * galerie.bays + 2)].map((_, j): Site => {
+    const back = j > galerie.bays,
+      i = j % (galerie.bays + 1)
+    const z = galerie.first + i * galerie.pitch
+    return {
+      name: 'Galerie des boutiques · pier ' + (i + 1),
+      cast: 'arcade-fruit',
+      stuff: back ? 'giltRed' : 'gilt',
+      x: back ? galerie.heel : galerie.x,
+      y: floorAt(z) + 1.273,
+      z,
+      facing: back ? 90 : -90,
+      reach: 26,
+    }
+  }),
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',
@@ -492,6 +502,7 @@ export const sites: Site[] = [
   ...gatePanels(),
   ...hallCasts(),
   ...nicheStatues(),
+  ...courtFigures(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return {
@@ -605,6 +616,22 @@ function nicheStatues(): Site[] {
     // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
     scale: 0.94,
     reach: 60,
+  }))
+}
+
+// On the lawn of the Société des artistes décorateurs, A47966S.
+function courtFigures(): Site[] {
+  const { middle, north, figures } = decorators
+  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
+    name: 'Decorators · ' + cast.replace('court-', ''),
+    cast,
+    stuff: 'greystone',
+    x: middle + x,
+    y: foot + height,
+    z: north + z,
+    facing,
+    scale,
+    reach: 45,
   }))
 }
 

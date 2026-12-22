@@ -12,6 +12,7 @@ import * as diamonds from './diamantaireSites.ts'
 import * as crystal from './christofleSites.ts'
 import * as dome from './domeSites.ts'
 import * as shop from './goldscheiderSites.ts'
+import * as hut from './number42Sites.ts'
 import { copenhagenHit } from './copenhagenSites.ts'
 import * as gates from '../gates/plan.ts'
 
@@ -26,6 +27,7 @@ const all = [
   diamonds,
   dome,
   shop,
+  hut,
   crystal,
   gates,
 ]

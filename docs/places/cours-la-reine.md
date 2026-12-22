@@ -23,6 +23,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - A pale oak table stands under the March painting (A73293) and another across from it (A45684S). Only one end shows, so their length and depth are inferred.
 - Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
 - No photograph shows a door leaf in the Belgian openings, only darkness.
+- Belgium's tower stands right, 33 m behind the front, by A47136S and A-144_0025. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
 
 ## Traps
 
@@ -42,7 +43,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
 - Provence, inferred: the north side, most of the inside of the salons, and the walls beside the fireplace. No plate shows them.
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
-- The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The sign for the fair of Lyon beside it and the bronze goat on its plinth (A45402) are missing.
+- The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The yellow board of the Lyon fair and all lettering are in `src/signs/reims.ts`. The bronze goat on its plinth (A45402) is missing.
 - A45671S and A45672S show a gravel drive east of the Provence house. The city's ground picture has a lawn there.
 - Franche-Comté, inferred: the timbers of both long fronts, the goods in the hall and the screens of the terrace. A photograph of the front would settle them.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.

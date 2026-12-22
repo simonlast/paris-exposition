@@ -20,6 +20,7 @@ function card() {
     drawn,
     shifts,
     getContext: () => gl,
+    initTexture() {},
     state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
     properties: { get: () => ({ currentProgram: { program: gl } }) },
@@ -284,7 +285,7 @@ test('a shape kept in short whole numbers leaves the view when it is out of it',
   assert.equal(colour.triangles, 0)
 })
 
-test('only the stretches of the lists that hold something go to the card', () => {
+test('only the pieces that hold something go to the card', () => {
   const scene = new T.Scene(),
     material = finish()
   for (let i = 0; i < 3000; i++) {
@@ -299,12 +300,52 @@ test('only the stretches of the lists that hold something go to the card', () =>
   const [{ mesh }] = joined.groups
   const camera = eye()
   joined.prepare(camera, undefined, false)
-  mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
-  assert.deepEqual(shifts, [0, 2996])
+  const draw = () => {
+    mesh.onBeforeRender(renderer, scene, camera)
+    mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
+  }
+  draw()
+  assert.deepEqual(shifts, [-1])
+  const [[, counts, at, , starts, , copies, , many]] = drawn
+  assert.equal(many, 7)
+  // The lists of the view say what the choice says, and lead to the same places.
+  const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
+  mesh.material.onBeforeCompile(shader)
+  const { joinedOrder, joinedTable } = shader.uniforms
+  const first = mesh.geometry.attributes.joinedFirst.getX(0)
+  const [{ colour }] = joined.groups
+  const chosen = [...colour.counts.keys()].filter((i) => colour.counts[i])
+  chosen.forEach((i, k) => {
+    assert.deepEqual(
+      [counts[at + k], starts[at + k], copies[at + k]],
+      [colour.counts[i], colour.starts[i], colour.copies[i]],
+    )
+    assert.equal(joinedOrder.value.image.data[at + k], joinedTable.value.image.data[first + i])
+  })
+  // Whoever chooses while it draws sends stretches of the full lists.
+  joined.done()
+  draw()
+  assert.deepEqual(shifts, [-1, 0, 2996])
   assert.deepEqual(
     drawn.map((a) => a[8]),
-    [3, 4],
+    [7, 3, 4],
   )
+})
+
+test('neighbours in one shape go to the card as one piece', () => {
+  const scene = new T.Scene()
+  // Large enough to be kept in several cuts.
+  scene.add(new T.Mesh(new T.SphereGeometry(1, 160, 90), finish()))
+  scene.updateMatrixWorld()
+  const { drawn, ...renderer } = card()
+  const joined = joinParts(renderer, scene)
+  const [{ mesh, colour }] = joined.groups
+  const camera = eye()
+  joined.prepare(camera, undefined, false)
+  mesh.onAfterRender(renderer, scene, camera, mesh.geometry, mesh.material)
+  assert.ok(colour.counts.filter((n) => n).length > 1)
+  assert.equal(drawn[0][8], 1)
+  assert.equal(drawn[0][1][drawn[0][2]], 3 * colour.triangles)
 })
 
 test('a place that comes later is joined by itself and drawn once it is shown', () => {

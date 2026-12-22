@@ -1,7 +1,7 @@
 // Studium Louvre, the pavilion of the Grands Magasins du Louvre by Albert
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
-import { chair } from '../life/index.ts'
+import { chair as fullSize } from '../life/index.ts'
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
@@ -25,7 +25,8 @@ import {
   vase,
   type V3,
 } from '../southKit.ts'
-import { balls, bedLength, beds, form, site } from './louvreSites.ts'
+import { ragged } from '../ground/bank.ts'
+import { balls, bedLength, beds, form, lawns, site, turfHeight } from './louvreSites.ts'
 import { mix, noise } from './plumet.ts'
 
 const white = 0xf4eee0,
@@ -457,8 +458,19 @@ function sign() {
     )
   return fuse(face(false), face(true))
 }
-// One side of the canopy. Tiles lie on battens, open enough to pass light.
-const height = (d: number) => edge + (eave - d) * 0.253
+// One side of the canopy, seen from the wine tower in pc-bridge-end-night: a low
+// outer slope, a curb a hand high, then a steeper one up to the lantern. All of
+// it is grey felt in strips. Its battens show from below, and the lines come
+// from that camera to about 5 cm.
+const curb = { d: 5.7, low: 8.2, high: 8.42 } as const
+const outward = (curb.low - edge) / (eave - curb.d),
+  inward = 0.42
+const height = (d: number) =>
+  d > curb.d ? edge + (eave - d) * outward : curb.high + (curb.d - d) * inward
+const felt = (x: number, y: number, z: number) => {
+  const own = noise(Math.floor(x / 0.78) * 7.1 + (z > curb.d ? 3 : 0), 1)
+  return mix(0x6b6a66, 0x8c8a84, 0.3 * own + 0.7 * noise(x * 1.3, z * 0.8 + y))
+}
 function canopy() {
   const inner = form.drum - 0.05
   const at = (u: number, v: number, lift: number): V3 => {
@@ -476,16 +488,33 @@ function canopy() {
         return a < 0.4 || b < 0.42 ? 0x6b5946 : 0x3a3f40
       },
     ),
-    sheet(
-      40,
-      30,
-      (u, v) => at(u, v, 0.0),
-      (x, _, z) => mix(0xc9c3b4, 0xf0ebde, clamp(((z * 4.4) % 1) * 0.8 + 0.35 * noise(x * 5, z * 5))),
-      true,
+    sheet(64, 30, (u, v) => at(u, v, 0.0), felt, true),
+    // Each strip laps the next one in a dark line down the slope.
+    ...Array.from({ length: 9 }, (_, i) => (i - 4) * 0.78).flatMap((x) =>
+      [
+        [Math.max(inner, Math.abs(x) / slope), curb.d],
+        [Math.max(curb.d + 0.01, Math.abs(x) / slope), eave - 0.05],
+      ]
+        .filter(([from, to]) => to - from > 0.1)
+        .map(([from, to]) =>
+          sheet(
+            1,
+            1,
+            (u, v): V3 => {
+              const d = from + (to - from) * v
+              return [x + (u - 0.5) * 0.035, height(d) + 0.012, d]
+            },
+            0x55534f,
+            true,
+          ),
+        ),
     ),
+    // The curb and its pale metal edge.
+    slab(0, curb.low - 0.02, curb.d - 0.03, 2 * curb.d * slope, curb.high - curb.low, 0.08, 0x9b988f),
+    slab(0, curb.high - 0.02, curb.d - 0.02, 2 * curb.d * slope, 0.035, 0.16, 0xc9c6bb),
   ]
   const half = eave * slope,
-    tilt = Math.atan(0.253)
+    tilt = Math.atan(outward)
   // Exposed batten ends along the eave.
   const n = 46
   for (let i = 0; i < n; i++) {
@@ -516,24 +545,29 @@ function canopy() {
       ),
     )
   }
-  const long = Math.hypot(1, slope),
-    m = (inner + eave) / 2
-  parts.push(
-    painted(
-      new T.BoxGeometry(0.1, 0.2, (eave - inner) * long)
-        .rotateX(Math.atan(0.253 / long))
-        .rotateY(-Math.PI / 8)
-        .translate(-m * slope, height(m) - 0.13, m),
-      teal,
-    ),
-  )
+  const long = Math.hypot(1, slope)
+  for (const [from, to, fall] of [
+    [inner, curb.d, inward],
+    [curb.d, eave, outward],
+  ]) {
+    const m = (from + to) / 2
+    parts.push(
+      painted(
+        new T.BoxGeometry(0.1, 0.2, (to - from) * long)
+          .rotateX(Math.atan(fall / long))
+          .rotateY(-Math.PI / 8)
+          .translate(-m * slope, height(m) - 0.13, m),
+        teal,
+      ),
+    )
+  }
   // Plate over the capitals and the inner ring beam.
   parts.push(slab(0, capital, wall - 0.2, 2 * wall * slope, 0.16, 0.2, teal))
-  parts.push(slab(0, 8.15, 5.7, 2 * 5.7 * slope, 0.2, 0.14, teal))
+  parts.push(slab(0, 7.93, 5.7, 2 * 5.7 * slope, 0.2, 0.14, teal))
   for (const s of both)
     parts.push(
-      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 0.9, 8.2, 5.7], 0.07, teal),
-      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 2.36, 8.2, 5.7], 0.09, teal),
+      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 0.9, 7.98, 5.7], 0.07, teal),
+      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 2.36, 7.98, 5.7], 0.09, teal),
     )
   return fuse(...parts)
 }
@@ -609,13 +643,13 @@ function lantern() {
         const r = out + (0.72 - out) * v
         return [(u - 0.5) * 2 * r * slope, form.cap + 1.12 * Math.sin(v * 1.5), r]
       },
-      0xe6e0d2,
+      0x7b7973,
     ),
     sheet(
       2,
       1,
       (u, v) => [(u - 0.5) * 1.44 * slope * (1 - v), form.cap + 1.118, 0.72 * (1 - v)],
-      0xe6e0d2,
+      0x7b7973,
     ),
   )
   return fuse(...parts)
@@ -742,6 +776,20 @@ function front(k: number) {
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
   // Backing block behind the curtains and between the corner cases.
   box(0, 0, 7.55, 2 * post[1] - 0.05, sill[0], 0.92, 0xd8d0bf)
+  // A strip of grass along the foot of the wall, in all three plates.
+  grassPlot(
+    'louvre-foot',
+    ragged([
+      [-2.95, wall - 0.05],
+      [2.95, wall - 0.05],
+      [2.95, wall + 0.75],
+      [2.6, wall + 1.12],
+      [-2.6, wall + 1.12],
+      [-2.95, wall + 0.75],
+    ]),
+    (x, z) => 0.015 + 0.08 * Math.min(1, Math.max(0, (wall + 1.12 - z) / 0.6)),
+    { fine: 0.4 },
+  )
   // A45551 has only a strip of grass behind the chairs on the east side.
   if (k !== 2) hedge(0, 0, wall + 0.62, 4.0, 0.5, 0.46)
   for (const s of both) planting('cone', s * 2.42, 0, wall + 0.72, 0.54, 1.22, 0.54)
@@ -878,50 +926,18 @@ function corner(k: number) {
   }
 }
 
-// Closed lawn outline in metres east and south of the centre. A strip of gravel
-// more than a metre wide runs between them and the kerb (A45551).
-const lawns: [number, number][][] = [
-  [
-    [14.9, 4],
-    [12.6, 2.9],
-    [11.5, 0.6],
-    [11.3, -2.9],
-    [14.5, -6.1],
-    [17.7, -9],
-    [19.4, -8.3],
-    [19.9, -5],
-    [18.3, -1.7],
-    [16.2, 1.5],
-  ],
-  [
-    [9.8, 8.4],
-    [12.2, 7.2],
-    [14.2, 7.9],
-    [14.1, 9.6],
-    [14.3, 12],
-    [12.6, 13.2],
-    [10.4, 11.9],
-  ],
-]
-const rounded = (line: [number, number][]) =>
-  new T.CatmullRomCurve3(
-    line.map(([x, z]) => new T.Vector3(x, 0, z)),
-    true,
-    'catmullrom',
-    0.6,
-  )
+// A chair keeps its own size inside the scaled building.
+const chair: typeof fullSize = (kind, x, z, facing, y) =>
+  group(x, y ?? 0, z, 0, () => sized(1 / site.scale, () => fullSize(kind, 0, 0, facing, 0)))
 function garden() {
   lawns.forEach((line, i) => {
-    grassPlot(
-      'louvre-turf' + i,
-      rounded(line)
-        .getPoints(60)
-        .slice(0, -1)
-        .map((p) => [p.x, p.z] as const),
-      () => 0.015,
-    )
+    grassPlot('louvre-turf' + i, ragged(line), (x, z) => 0.015 + turfHeight(x, z), { fine: 0.3 })
   })
-  for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
+  // 0.58 m across on the main lawn and 0.66 m on the small one, leaves and all.
+  balls.forEach(([x, z], i) => {
+    const wide = i < 3 ? 0.43 : 0.49
+    planting('ball', x, turfHeight(x, z), z, wide, 1.1 * wide, wide)
+  })
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
@@ -961,13 +977,20 @@ function garden() {
   row(beds[0], 1.1, -45)
   row(beds[0], -1.1, -45)
   row(beds[1], 1.1, 135)
+  // On the gravel at the foot of the lawn, laid down through the camera of
+  // A45551. Most look at the road, the first three along the path.
   for (const [x, z, b] of [
-    [15.5, 4.9, -60],
-    [15.95, 4.4, 100],
-    [15.05, 5.4, -120],
-    [12.2, 6.3, 200],
-    [11.6, 6.0, 170],
-    [18.5, -3.0, 95],
+    [17.53, 3.4, 8],
+    [17.98, 3.03, -12],
+    [18.2, 2.68, 14],
+    [18.35, 2.1, -84],
+    [18.95, -3.15, -97],
+    [19.2, -5.2, -86],
+    [19.25, -5.65, -92],
+    [19.3, -6.55, -80],
+    [19.4, -6.98, -95],
+    [10.93, 7.02, 200],
+    [10.45, 6.7, 170],
   ])
     seat(x, z, b)
   fountain()

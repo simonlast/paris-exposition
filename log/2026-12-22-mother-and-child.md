@@ -29,3 +29,6 @@
 - Critics five and seven pull opposite ways on the waist fold (too hard, then missing), and their grades did not move from version 7 to 9 while the pictures plainly did. For the next judge, show two versions and the photograph blind and ask which is closer.
 - The bronze has a small support under her raised heel. Left out: in the garden light it read as a high heel.
 - Her back, the knot of hair, the child's face, his front and the cut of his hair are inferred. No photograph shows them.
+
+## Version 11
+- Her hair was a cap with a straight ledge. It is parted in the middle now, combed down to both sides, and its edge arches over the brow, as the lit part and the shaded edge of the 1937 photograph suggest (`lambert/fuller.py`).

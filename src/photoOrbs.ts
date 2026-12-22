@@ -121,6 +121,8 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
   image.draggable = false
   image.decoding = 'async'
   preview.append(image)
+  // The photograph opens once it has its shape.
+  image.onload = () => preview.classList.add('ready')
   const load = () => {
     if (!image.src) image.src = previewUrl
   }
@@ -138,8 +140,19 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
     distance: 0,
     x: 0,
     y: 0,
+    on: false,
+    // When its fade is over and it can leave the page.
+    gone: 0,
+    inside: true,
+    light: '',
   }
 }
+// In photoOrbs.css the fades are a little shorter.
+const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+const fade = () => (still?.matches ? 0 : 600)
+// Orbs wait this far outside the picture, so that none has to appear at its edge.
+const margin = 140
+const clamp = (v: number) => Math.max(0, Math.min(1, v))
 
 export function photoOrbs(open: (m: Match) => void) {
   const layer = document.createElement('div')
@@ -170,7 +183,27 @@ export function photoOrbs(open: (m: Match) => void) {
     projection = new Matrix4()
   let width = 0,
     height = 0
+  type Orb = (typeof orbs)[number]
+  // The style sheet does the fading. A fade that is called back halfway turns
+  // round from where it is.
+  function show(orb: Orb) {
+    orb.on = true
+    orb.button.hidden = false
+    orb.button.classList.add('on')
+  }
+  function dismiss(orb: Orb, now: number) {
+    orb.on = false
+    orb.gone = now + fade()
+    orb.button.classList.remove('on')
+    if (!fade()) orb.button.hidden = true
+    else
+      setTimeout(() => {
+        if (!orb.on && performance.now() >= orb.gone - 1) orb.button.hidden = true
+      }, fade())
+  }
   return (camera: PerspectiveCamera) => {
+    // While a photograph is open they fade where they were.
+    if (document.body.classList.contains('paired')) return
     if (
       width === innerWidth &&
       height === innerHeight &&
@@ -178,66 +211,79 @@ export function photoOrbs(open: (m: Match) => void) {
       projection.equals(camera.projectionMatrix)
     )
       return
+    const from = previous.elements
+    const jump = Math.hypot(from[12] - camera.position.x, from[14] - camera.position.z) > 2
     previous.copy(camera.matrixWorld)
     projection.copy(camera.projectionMatrix)
     width = innerWidth
     height = innerHeight
+    const now = performance.now()
     const eye = camera.position
     const reach = Math.min(150, 89 + 2 * eye.y)
-    // Keep clear of the tabs.
-    const top = 74
     const focal = (height / 2) * camera.projectionMatrix.elements[5]
     for (const orb of orbs) orb.distance = orb.point.distanceTo(eye)
-    orbs.sort((a, b) => a.distance - b.distance)
+    // Of two that meet, the nearer one stays, but not by a hair: the one that is
+    // already there has the advantage, unless the visitor is suddenly elsewhere.
+    const rank = (o: Orb) => o.distance * (o.on && !jump ? 0.88 : 1)
+    orbs.sort((a, b) => rank(a) - rank(b))
     visible.length = 0
     for (const orb of orbs) {
       const { button, point, distance } = orb
-      if (distance < 0.7 || distance > reach) {
-        if (!button.hidden) button.hidden = true
-        continue
-      }
+      if (!orb.on && now > orb.gone && (distance < 0.7 || distance > reach)) continue
       projected.copy(point).project(camera)
-      // Test overlap before rounding. Independent pixel rounding can put a
-      // separating pair back inside the threshold on the following frame.
       const x = ((projected.x + 1) * width) / 2,
         y = ((1 - projected.y) * height) / 2
-      if (
-        Math.abs(projected.z) > 1 ||
-        x < 23 ||
-        x > width - 23 ||
-        y < top ||
-        y > height - 23 ||
-        visible.some((o) => Math.hypot(x - o.x, y - o.y) < 48)
-      ) {
+      const seen =
+        Math.abs(projected.z) <= 1 &&
+        x > -margin &&
+        x < width + margin &&
+        y > -margin &&
+        y < height + margin
+      if (!seen) {
+        // Out of the picture nobody sees it go.
+        if (orb.on) dismiss(orb, now)
         if (!button.hidden) button.hidden = true
+        orb.gone = 0
         continue
       }
+      // Faint on arrival, at the end of its reach, and below the tabs.
+      const light = Math.min(
+        0.85,
+        clamp((distance - 0.7) / 1.3),
+        clamp(((reach - distance) / reach) * 6),
+        clamp((y - 48) / 40),
+      )
+      const apart = orb.on ? 42 : 48
+      let on = light > 0.03 && !visible.some((o) => Math.hypot(x - o.x, y - o.y) < apart)
       // Rotation alone cannot change visibility from this eye position.
-      if (orb.checked.distanceToSquared(eye) > 0.04) {
-        orb.checked.copy(eye)
-        orb.blocked = blocked(point, eye)
+      if (on) {
+        if (orb.checked.distanceToSquared(eye) > 0.04) {
+          orb.checked.copy(eye)
+          orb.blocked = blocked(point, eye)
+        }
+        on = !orb.blocked
       }
-      if (button.hidden !== orb.blocked) button.hidden = orb.blocked
-      if (orb.blocked) continue
-      orb.x = x
-      orb.y = y
-      visible.push(orb)
+      if (on) {
+        orb.x = x
+        orb.y = y
+        visible.push(orb)
+        if (!orb.on) show(orb)
+      } else if (orb.on) dismiss(orb, now)
+      else if (now > orb.gone) continue
+      // One that fades away keeps its place in the scene until it is gone.
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
       // A circle of 30 cm, but never too small to find or large enough to block the way.
       const across = Math.max(20, Math.min((0.3 * focal) / distance, 42))
       button.style.setProperty('--size', (across / 40).toFixed(3))
-      // The circle itself is faint. It fades further only on arrival and at the
-      // end of its reach.
-      button.style.setProperty(
-        '--light',
-        Math.max(0.12, Math.min(0.85, (distance - 0.7) / 1.3, ((reach - distance) / reach) * 6)).toFixed(
-          3,
-        ),
-      )
+      const step = light.toFixed(2)
+      if (orb.light !== step) button.style.setProperty('--light', (orb.light = step))
       button.style.setProperty('--offset', Math.max(112 - px, Math.min(0, width - px - 112)) + 'px')
-      button.classList.toggle('below', y < Math.min(top + 190, height / 2))
+      button.classList.toggle('below', y < Math.min(264, height / 2))
+      // Only those in the picture take the keyboard's focus.
+      const inside = x > 0 && x < width && y > 0 && y < height
+      if (orb.inside !== inside) button.tabIndex = (orb.inside = inside) ? 0 : -1
     }
   }
 }

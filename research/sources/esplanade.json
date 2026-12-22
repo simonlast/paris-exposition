@@ -578,7 +578,7 @@
    "124"
   ],
   "files": [
-   "paintings/tunis-court.webp",
+   "paintings/tunis-tiles.webp",
    "paintings/tunis-door.webp",
    "photos/A47100.jpg"
   ],
@@ -978,6 +978,16 @@
    "paintings/nus.webp"
   ]
  },
+ "A47660": {
+  "supports": [
+   "124"
+  ],
+  "files": [
+   "paintings/algerie-hall.webp",
+   "photos/A47660.jpg"
+  ],
+  "shows": "Inside Algeria's hall: horseshoe arches, Cauvy's wall paintings, Berber rugs, showcases and the pierced lantern."
+ },
  "A47961S": {
   "supports": [
    "36"
@@ -998,6 +1008,18 @@
    "paintings/classe-7-right.webp"
   ]
  },
+ "A47966S": {
+  "supports": [
+   "7",
+   "gate-or"
+  ],
+  "shows": "The same view at full size: both figures on the lawn, their plinths and the reliefs.",
+  "files": [
+   "sculpture/court-garland.bin",
+   "sculpture/court-garland-normal.webp",
+   "sculpture/court-garland-shade.webp"
+  ]
+ },
  "A47973": {
   "supports": [
    "14"
@@ -1012,7 +1034,8 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
-   "paintings/classe-7-left.webp"
+   "paintings/classe-7-left.webp",
+   "paintings/court-plaster.webp"
   ]
  },
  "A48001S": {

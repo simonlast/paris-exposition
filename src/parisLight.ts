@@ -226,7 +226,8 @@ function exposure(id: string): {
     case 'A45560S':
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
-      return { sun: paris(247, 12), haze: 0.75, strength: 2.6, sky: 0.9, environment: 0.78 }
+      // Early sun across the walk: the posts throw level bars over its floor.
+      return { sun: paris(243, 8.2), haze: 0.5, strength: 5.2, sky: 0.92, environment: 0.62, bounce: 3.2 }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
     // White roof and a bright path under veiled sun, soft shade below the floor.
@@ -259,10 +260,17 @@ function exposure(id: string): {
     case 'A45557S':
       return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.72, bounce: 0.5 }
     // Mulhouse. The roof slope toward the avenue is lit.
+    case 'A45504S':
+      // Walls toward the east are bright, those toward the west in shade.
+      return { sun: paris(172, 8.6), haze: 0.8, strength: 3, sky: 0.86, environment: 0.7 }
+    case 'A45522S':
+      // Southern and eastern faces both lie in sun, and the dormers shade downhill.
+      return { sun: paris(172, 9.8), haze: 0.76, strength: 3, sky: 0.9, environment: 0.75 }
     case 'A45578S':
-      return { sun: paris(172, 9.5), haze: 0.74, strength: 3, sky: 0.86, environment: 0.7 }
+      // The dormers throw their shadows down the northern slope: early morning.
+      return { sun: paris(172, 8.2), haze: 0.74, strength: 3, sky: 0.86, environment: 0.7 }
     case 'A45549S':
-      return { sun: paris(172, 9.6), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(172, 8.2), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
     // November. The east fronts are lit over a wet road.
     // The eave's shadow crosses the gallery's wall 1.9 m up, and Lyon's reaches
     // the porch: morning. The plate is so exposed that shade is pale.
@@ -326,6 +334,11 @@ function exposure(id: string): {
     case 'A45579S':
       return { sun: paris(173, 9), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
     // The statue's shadow on the grass points to 144 degrees round and 36 up.
+    case 'A45505':
+      return { sun: paris(169, 8.5), haze: 0.3, strength: 4, sky: 0.86, environment: 0.75 }
+    // Pale morning. The trees throw their shadows west across the road.
+    case 'A45582':
+      return { sun: paris(173, 9.2), haze: 0.7, strength: 4.4, sky: 0.95, environment: 0.8 }
     case 'A47981S':
       return { sun: paris(262, 9.9), haze: 0.35, strength: 4.8, sky: 0.95, environment: 0.85 }
     case 'A46723S':
@@ -432,6 +445,22 @@ function exposure(id: string): {
       return { sun: paris(258, 12.5), haze: 0.6, strength: 2.6, sky: 1, environment: 0.85 }
     case 'A45611S':
       return { sun: paris(182, 8.8), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // The outer pavilions by the river. In June the sun is still in the north-east and rakes the
+    // north wall of the Greek house. September is veiled. The Danish door has the sun straight on.
+    // The Yugoslav plate is a bright November day without shadows.
+    case 'A45553':
+      return { sun: paris(june18, 6.4), haze: 0.35, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A47119S':
+      return { sun: paris(269, 14.6), haze: 0.95, strength: 1.9, sky: 1.2, environment: 1 }
+    case 'CNAM-II-79':
+      return { sun: paris(180, 8.6), haze: 0.15, strength: 4.4, sky: 0.9, environment: 0.75 }
+    // The court of Austria on a clear afternoon. The west faces of the posts are bright.
+    case 'CNAM-II-69':
+      return { sun: paris(190, 15.2), haze: 0.15, strength: 4.4, sky: 0.9, environment: 0.75 }
+    case 'CNAM-II-73':
+      return { sun: paris(180, 7.2), haze: 0.2, strength: 4.4, sky: 0.85, environment: 0.7 }
+    case 'A47916S':
+      return { sun: paris(309, 12.2), haze: 0.9, strength: 2.2, sky: 1.15, environment: 0.95 }
     case 'CNAM-II-60':
       return { sun: paris(180, 14.6), haze: 0.4, strength: 3.4, sky: 0.9, environment: 0.75 }
     // The farm of Berry. In A45629 the sun stands high and rakes both fronts, late in the

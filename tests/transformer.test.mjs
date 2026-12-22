@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { groundHeight, walkable } from '../src/model.ts'
 import { toSite } from '../src/albert/plan.ts'
 import { lowerQuay, tower } from '../src/albert/quay.ts'
-import { lowerQuayWalls } from '../src/albert/quayWalls.ts'
+import { quayParapet } from '../src/albert/quayParapet.ts'
+import { levels } from '../src/albert/quayLevels.ts'
 import { cardeHouse } from '../src/albert/carde.ts'
 import { transformer } from '../src/outer/transformer.ts'
 
@@ -20,7 +21,8 @@ test('Lower quay · the steps lead down and every wall holds', () => {
   }
   assert.equal(groundHeight(...site(-60, 40)), lowerQuay.floor)
   assert.equal(groundHeight(...site(-60, 24)), 0)
-  for (const [u, v] of [[-60, 25.8], [-60, 28], [-20, 28.5], [-38, 32], [lowerQuay.west, 40], [lowerQuay.east, 40]])
+  assert.equal(groundHeight(...site(-60, 27.8)), levels.strip)
+  for (const [u, v] of [[-60, 26.25], [-20, 25.6], [-38, 27], [-38, 32], [-60, 47], [40, 46]])
     assert(!walkable(...site(u, v)), `wall at ${u} ${v}`)
 })
 
@@ -32,7 +34,7 @@ test('Transformer tower · up the steps to a closed door', () => {
 })
 
 test('Transformer tower · no broken point', () => {
-  for (const form of [transformer(), lowerQuayWalls(), cardeHouse()])
+  for (const form of [transformer(), quayParapet('IX'), quayParapet('XI'), cardeHouse()])
     for (const [finish, part] of form.parts)
       for (let i = 0; i < part.count * 3; i++) assert(Number.isFinite(part.p[i]), finish)
 })
