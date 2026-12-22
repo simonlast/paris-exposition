@@ -436,6 +436,32 @@
      "Awning hides the D.I.M. lettering, which the plate shows on the glass"
     ],
     "holds": "Without walking views. Release 19.1 lost to release 11 on accuracy and beauty, narrowly."
+   },
+   {
+    "release": "fbe34ee9",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 1,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The seated stone figure at the foot of the pylon and the carved group on its pedestal are missing; the carving is bent-tube U shapes",
+     "Grey stains on the road look like a peeling decal; the plate has grit, stones and two rail lines crossing",
+     "The carved frieze over the D.I.M. window has almost vanished; release 11 had it",
+     "DIM lettering on the glass is missing and an awning hangs where the plate has none",
+     "Lamp figures are mannequins without faces, hair or folds",
+     "A blank pale panel fills the doorway of the big arch",
+     "Pylon stone is in strong even stripes",
+     "Tower faces lack the fluting above the panels"
+    ],
+    "holds": "Without walking views. Judged against release 11, which had beaten 804dbd7b: narrowly better on accuracy, a tie on beauty."
    }
   ],
   "pictures": [

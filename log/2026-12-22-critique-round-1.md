@@ -236,3 +236,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47963, Diamond pavilion                | esplanade c3936dff | 804dbd7b       | new, narrowly | new, slightly  | kept, 2: dark roof bars                                             |
 | A47910, Italy's entrance hall           | fbe34ee9           | 9bb5d5d3       | tie           | new, by a hair | tie, still 2.5: the same picture                                    |
 | pc-christofle, Christofle from close by | esplanade c3936dff | first critique |               |                | 2.5: carving, porch marble and the lion group behind                |
+| 753, D.I.M. at the inauguration         | fbe34ee9           | release 11     | new, narrowly | tie            | kept, still 3: the lost ground of 19.1 is made up                   |

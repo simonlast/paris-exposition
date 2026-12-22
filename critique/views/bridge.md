@@ -113,6 +113,19 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 1.5 · light 1.5 · be
 5. Lamp children are faceted mannequins with nuts for heads
 6. Awning hides the D.I.M. lettering, which the plate shows on the glass
 
+**fbe34ee9, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1 · light 2 · beauty 2.5
+
+1. The seated stone figure at the foot of the pylon and the carved group on its pedestal are missing; the carving is bent-tube U shapes
+2. Grey stains on the road look like a peeling decal; the plate has grit, stones and two rail lines crossing
+3. The carved frieze over the D.I.M. window has almost vanished; release 11 had it
+4. DIM lettering on the glass is missing and an awning hangs where the plate has none
+5. Lamp figures are mannequins without faces, hair or folds
+6. A blank pale panel fills the doorway of the big arch
+7. Pylon stone is in strong even stripes
+8. Tower faces lack the fluting above the panels
+
 **Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
 
 ## CH-Simultane
