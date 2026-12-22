@@ -89,20 +89,20 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Lina Mouton, Siegel, Ecker, Delza, Gimel, L'Acropole, Batik, Fers Émaillés, MAX, Jourdain, Cécil, Devambez and Paul-René checked |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
-| Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
+| Concorde gate | A47212S, A47214S | Thin dark boards on the pillars | Done. The lines are measured and carry no words, because none can be read |
 | L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/outer/espritNouveau.ts` |
 | Wine tower, avenue shops | A46215S | Black blocks on a brown board | Done. GRILL under RESTAURANT is inferred from its first and last letters |
 | Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
-| Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Four of the ten lines only fit the lengths |
+| Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Three of the ten lines only fit the lengths, and one board stays bare |
 | Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
-| Bretagne | A47993, A45611S | Black letters on the lintel, and a hand-lettered card on a cord | Done. TI BREIZ under the loggia inferred |
+| Bretagne | A47993, A45611S | Black letters on the lintel, and a hand-lettered card on a cord | Done. The plate under the loggia stays bare |
 | L'Art en Alsace, tower | A45702S | Open troughs with a bulb every 4 cm | Done |
 | Porte Fabert | A73233X, A48046S | Pale letters level with the wall in three sunk bands | Done, every letter measured |
 | Porte Constantine | A47114 | White on blue enamel boards, red board on the mast, brown paint on the pylon | Done. The back of the second lamp board is inferred |
 | Horticulture | A46205 | Dark paint, and raised letters with a cut line round each | Done, name by letter, society by word |
 | Christofle and Baccarat | pc-christofle | Cut over the porch, bronze on the end walls, painted lists | Done. Half of each list cannot be read |
 | Algeria | A48006S | Dark tile on a cream tile board | Done. Four letters measured, the first three follow them |
-| Copenhagen | CNAM-II-74, La Construction moderne plates 137 and 138 | Thin gilt letters on the blue band | Done on the south pavilion. After ROYALE the wording is worked out from its length. The north pavilion's name is inferred |
+| Copenhagen | CNAM-II-74, La Construction moderne plates 137 and 138 | Thin gilt letters on the blue band | Done on the south pavilion. After ROYALE the wording is worked out from its length. The north pavilion's board cannot be read; its name is that of the 1925 report, plate LXXIV of volume 2 |
 | Spain | A45542S, the museum's 2048 pixel copy | Glazed letters in bronze and gold, 3.6 cm off the wall, S with two curls | Done. The painted signature of the architect is beside the right column. ARQUITECTO is read from its last five letters |
 | Éditions Albert Lévy | A45420S | Heavy pale letters 10 cm deep on a dark board | Done, every letter measured |
 | Toy village | A45675S, A47188S, A47198S | Orange paint with a dark edge on the wall, white on the gate plates, brush letters on the shop plates | Done. Two shop plates carry more words that cannot be read. La Pergola by the outline thread, traced |

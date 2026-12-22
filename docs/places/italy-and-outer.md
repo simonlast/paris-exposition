@@ -10,6 +10,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
 - The pair of banded masts stands beside the gate, on the detailed plan too. Tall double-armed street lamps, 7.8 m high, stand on the paved island and by the west kerb (A45523S, A45525, 696). One photograph alone put the first 5 m too far west; always sight from two.
+- Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [crafts/flags.md](../../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).

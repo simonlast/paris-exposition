@@ -22,6 +22,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
 | Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
+| Two flag masts of the Sèvres garden | (29.2, 296.3), 15 m, and (10, 259.4), 10.45 m. No flag stands on the roof by the Martel trees, see [flags](../../crafts/flags.md) |
 | Avenue lamps | Two rows that are not mirrored. West: x -12.6 to -12.3, z 316.7 to 440.8, about 31.1 m apart. East: x 11, z 314.3 to 438.4 (A45504S, A45582, air photograph). 8.7 to 8.9 m high, lanterns 1.3 m north and south of the post. `lampLine` in `avenueLamps.ts` |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |

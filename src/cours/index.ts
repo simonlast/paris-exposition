@@ -22,7 +22,7 @@ import { japanPavilion } from './japan.ts'
 import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
 import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
-import { hallPaintings, polandPavilion } from './poland.ts'
+import { hallPaintings, polandFlag, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { dutchPavilion } from './netherlands.ts'
 import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
@@ -42,7 +42,7 @@ import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
-import { espagne } from '../outer/espagne.ts'
+import { espagne, espagneFlag } from '../outer/espagne.ts'
 import { autriche, autricheRoof } from '../outer/autriche.ts'
 import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
@@ -422,6 +422,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  within(outerFrames.Espagne(), espagneFlag)
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())
@@ -436,6 +437,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Grèce(), greceGarden)
   within(outerFrames.Yougoslavie(), yougoslavieGarden)
   within(frames.poland, polandGarden)
+  within(frames.poland, polandFlag)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
   water.applyMatrix4(
