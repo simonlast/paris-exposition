@@ -13,13 +13,15 @@ python tools/bounce.py --rooms traces only the rooms again, from the last run.
 Each probe stores two linear spherical harmonic fields as irradiance:
   sky    fraction of an open, uniform sky that reaches the point (scalar)
   bounce light returned by surrounding surfaces (colour, one shared direction)
+A finished bake is kept outside the repository. The next one starts from it and
+traces only what changed (see bounceParts.py). Add --full to trace everything.
 Later iterations light the hit surfaces with the previous field, so light
 reflects several times. All values are for the fixed walking sun.
 """
 import gzip, json, multiprocessing as mp, os, sys, time
 import numpy as np
-from embreex import rtcore_scene as rtcs
-from embreex.mesh_construction import TriangleMesh
+import embreeMesh
+import bounceParts as parts
 
 grid = json.load(open('src/bounceGrid.json'))
 lower, extent = np.array(grid['lower'], 'f4'), np.array(grid['extent'], 'f4')
@@ -41,8 +43,7 @@ albedo = np.memmap('.test/bounce/colours.bin', 'u1', 'r').reshape(-1, 3)
 leaf = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
 # A leaf passes about as much light as it reflects, yellower in colour.
 PASS = np.array([1.1, 1.3, 0.6], 'f4')
-scene = rtcs.EmbreeScene()
-mesh = TriangleMesh(scene, tris)
+scene = embreeMesh.open_scene(tris)
 scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 
 
@@ -141,7 +142,7 @@ def gather(field, point, n):
 
 
 def work(job):
-    ids, seed, previous = job
+    number, ids, seed, previous = job
     field = None if previous is None else np.load(previous, mmap_mode='r')
     p = centres(ids)
     m = len(ids)
@@ -193,7 +194,7 @@ def work(job):
     out[:, 6] = sky.mean(1)
     out[:, 7:10] = 2 * (sky[..., None] * d).mean(1)
     out[:, 10] = inside.reshape(m, RAYS).mean(1)
-    return ids[0], out
+    return number, out
 
 
 def fill(field):
@@ -250,31 +251,86 @@ def settle(field):
         field[layers] = v
 
 
+def trace(field, k, previous, ids):
+    """Trace these probes of pass k and put them in field."""
+    inner = nx * ny * site
+    ids = np.sort(ids)
+    yard, room = ids[ids < inner], ids[ids >= inner]
+    # Rooms use more rays, so their jobs are smaller and never straddle.
+    jobs = [(yard[a : a + 2048], k, previous) for a in range(0, len(yard), 2048)]
+    jobs += [(room[a : a + 512], k, previous) for a in range(0, len(room), 512)]
+    begin = time.time()
+    print('pass', k, len(yard), 'probes,', len(room), 'in rooms', flush=True)
+    with mp.get_context('fork').Pool() as pool:
+        for done, (i, out) in enumerate(pool.imap_unordered(work, [(i, *j) for i, j in enumerate(jobs)])):
+            field[jobs[i][0]] = out
+            if done and done % 200 == 0:
+                print('pass', k, round(done / len(jobs), 2), round(time.time() - begin), 's', flush=True)
+
+
+def rounded(field):
+    """Probes as the shader sees them, for telling whether two are the same."""
+    solid = field[:, 10:] >= 0.25
+    f = np.concatenate([
+        np.sqrt(np.maximum(field[:, :3], 0) / scale), field[:, 3:6] / 4, field[:, 6:7], field[:, 7:10] / 2,
+    ], 1) * 255
+    return np.where(solid, 0, f), solid
+
+
+def spread(field, kept, k, previous, groups, seeds):
+    """Trace the seeds, then the tiles next to any that came out differently."""
+    field[:] = kept
+    done, front = set(), seeds & groups.keys()
+    differ = set()
+    while front:
+        ids = np.concatenate([groups[t] for t in front])
+        trace(field, k, previous, ids)
+        (a, solid), (b, was) = rounded(field[ids]), rounded(kept[ids])
+        # One ray more or less moves a stored byte by about two. Following those
+        # across the whole site changes nothing anyone can see.
+        other = (np.abs(a - b).max(1) > 3) | (solid != was)[:, 0]
+        moved = np.unique(np.floor(centres(ids[other]) / parts.TILE), axis=0)
+        done |= front
+        grown = parts.around(moved) if len(moved) else set()
+        differ |= {t for t in grown if t in groups}
+        front = (grown & groups.keys()) - done
+        print('pass', k, len(done), 'of', len(groups), 'tiles,', int(other.sum()), 'probes changed', flush=True)
+    return differ
+
+
 if __name__ == '__main__':
     start = time.time()
-    previous = None
+    everything = np.arange(total)
+    inner = nx * ny * site
+    marks = parts.blocks(tris, albedo, leaf)
+    print('scene read', round(time.time() - start), 's', flush=True)
+    kept = None if '--full' in sys.argv or '--rooms' in sys.argv else parts.load(RAYS)
+    if kept:
+        groups = parts.tiles(np.concatenate([centres(i) for i in np.array_split(everything, 64)]), everything >= inner)
+        count, points = parts.changed(kept[0], marks)
+        points = parts.shadowed(points, sun_dir, lower[1])
+        seeds = parts.around(np.floor(points / parts.TILE)) if len(points) else set()
+        print(count, 'blocks of the scene changed', flush=True)
+    else:
+        print('Tracing everything')
+    previous, raw = None, []
     for k in range(PASSES):
         field = np.empty((total, 11), 'f4')
-        begin, inner = 0, nx * ny * site
-        if '--rooms' in sys.argv:
-            begin = inner
-            field[:inner] = np.load('.test/bounce/pass%d.npy' % k, mmap_mode='r')[:inner]
-        # Rooms use more rays, so their jobs are smaller and never straddle.
-        spans = [(a, min(inner, a + 2048)) for a in range(begin, inner, 2048)]
-        spans += [(a, min(total, a + 512)) for a in range(inner, total, 512)]
-        jobs = ((np.arange(a, b), k, previous) for a, b in spans)
-        with mp.get_context('fork').Pool() as pool:
-            for done, (a, out) in enumerate(pool.imap_unordered(work, jobs)):
-                field[a : a + len(out)] = out
-                if done % 100 == 0:
-                    print('pass', k, done / len(spans), round(time.time() - start), 's', flush=True)
+        if kept:
+            seeds = seeds | spread(field, kept[1][k], k, previous, groups, seeds)
+        elif '--rooms' in sys.argv:
+            field[:inner] = np.load('.test/bounce/raw%d.npy' % k, mmap_mode='r')[:inner]
+            trace(field, k, previous, everything[inner:])
+        else:
+            trace(field, k, previous, everything)
+        np.save('.test/bounce/raw%d.npy' % k, field)
+        raw.append(field)
         buried = (field[:, 10] >= 0.25).mean()
         field = fill(field)
         previous = '.test/bounce/pass%d.npy' % k
         np.save(previous + '.new.npy', field)
         os.replace(previous + '.new.npy', previous)
         print('pass', k, 'buried', buried, 'mean bounce', field[:, :3].mean(0), 'sky', field[:, 6].mean())
-    settle(field)
     q = np.empty((3, total, 4), 'u1')
     byte = lambda a: np.clip(np.round(a * 255), 0, 255).astype('u1')
     q[0, :, 0:3] = byte(np.sqrt(field[:, 0:3] / scale))
@@ -288,3 +344,5 @@ if __name__ == '__main__':
     packed = gzip.compress(data, 9, mtime=0)
     open('src/bounce.bin', 'wb').write(packed)
     print(len(data), len(packed), round(time.time() - start), 's')
+    if '--rooms' not in sys.argv:
+        parts.save(RAYS, marks, raw)
