@@ -117,20 +117,6 @@
     "worst": "the ball has a gap all round. The open ends of its base lie hidden on the roof",
     "date": "2026-12-22"
   },
-  "belgian-beckoning": {
-    "shape": "4b0ddab289d889fc",
-    "verdict": "fail",
-    "bad": 3.5,
-    "worst": "holes under the raised arm, torn sleeve, hollow base",
-    "date": "2026-12-22"
-  },
-  "belgian-boy": {
-    "shape": "3b4cc0ad97e7f014",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "heels missing, holes in the toes, scrap between the knees",
-    "date": "2026-12-22"
-  },
   "belgian-craftsman": {
     "shape": "b3aa1c5851875025",
     "verdict": "fail",
@@ -228,11 +214,17 @@
   },
   "club-centre": {
     "shape": "1c41a886390d9510",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "14: broken face, legs tangled, a hole between them",
+    "date": "2026-12-22"
   },
   "club-elements": {
     "shape": "3de3d1e3a2a792f5",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "14: motifs dissolve into the blank band above",
+    "date": "2026-12-22"
   },
   "club-flora": {
     "shape": "6ec71c9f5e1ebc59",
@@ -290,7 +282,10 @@
   },
   "court-garland": {
     "shape": "7c25051c23d6756e",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "1: the head is far too small for the body (Simon)",
+    "date": "2026-12-22"
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
