@@ -17,7 +17,6 @@ export type Finish =
   | 'glass'
   | 'lattice'
   | 'leaf'
-  | 'lawn'
   | 'pane'
 type Part = {
   count: number
@@ -73,10 +72,6 @@ export class Form {
     this.tint.set(colour).multiplyScalar(scale)
     return this
   }
-  // Lawn slices carry their height, from soil to tip, in place of a colour.
-  level(t: number) {
-    this.tint.setRGB(t, 1, 1)
-  }
   // Bearing is clockwise from above, like the kit and the site plan.
   at(x: number, y: number, z: number, bearing: number, fn: () => void, tilt = 0) {
     const previous = this.frame
@@ -115,7 +110,7 @@ export class Form {
     return part
   }
   // Project onto the dominant plane when no chart is supplied.
-  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[]) {
+  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[], tints?: XYZ[]) {
     const part = this.target()
     ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
@@ -132,6 +127,7 @@ export class Form {
     const list = [a, b, c]
     for (let i = 0; i < 3; i++) {
       const [u, v] = uv ? [uv[2 * i], uv[2 * i + 1]] : chart(list[i])
+      if (tints) this.tint.setRGB(...tints[i])
       this.vertex(part, list[i], normals?.[i] ?? face, u, v)
     }
   }

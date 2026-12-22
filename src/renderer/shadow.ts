@@ -1,7 +1,7 @@
-import { landEast, landWest, southTurn } from '../bridgeSurvey.ts'
+import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
 import type { Match } from '../matches'
-import { eastApron, northApron, westApron, type View } from '../model.ts'
+import { eastApron, farBank, northApron, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -90,8 +90,9 @@ const bankLight = `
     float u=(p.x+sun.x*t)*1.00498756+.02985112*side;
     float y=p.y+sun.y*t;
     vec2 gap=side<0.?${northGap}:${southGap};
-    // The straight southern wall ends before the turn to Concorde.
-    float run=min(min(${(landWest - 1).toFixed(1)}+u,(side<0.?${(landEast - 1).toFixed(1)}:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
+    // The southern wall ends before the turn to Concorde, and the northern
+    // one where the bank steps back beside the low platform.
+    float run=min(min(${(landWest - 1).toFixed(1)}+u,(side<0.?${(farBank.start - 1).toFixed(1)}:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
     return 1.-smoothstep(.01,.16,min(run,min(-y,y+9.)));
   }
 `

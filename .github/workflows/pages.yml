@@ -33,51 +33,40 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build && npm run ${{ matrix.suite }}
-  # A pull request tests the merged result. When main has the identical files,
-  # those journeys already passed, so publish without waiting for a Mac.
-  tested:
-    if: github.ref == 'refs/heads/main'
+  # What a release waits for besides the core checks: the built scene opens, also
+  # for someone who still holds the last release's files, and can be walked.
+  walk:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ['check:walk', 'test:stale HEAD^1']
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      passed: ${{ steps.find.outputs.passed }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - id: find
-        run: echo "passed=$(bash tools/browser-passed.sh)" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ github.token }}
-  # The journeys spent up to nine minutes drawing in software on Linux. Standard
-  # Mac runners are free for a public repository and have a GPU.
-  # A release waits only for the short walk, about three minutes. The archive and
-  # touch suites step through every photograph and run alongside it.
-  browser:
-    needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
-      # Hosted Macs sometimes lose their network for a minute.
-      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
-      - run: npm run build
-      - run: npm run check:tour
+      - run: npm ci
+      - run: npm run build && npm run ${{ matrix.suite }}
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: ${{ !cancelled() && matrix.suite == 'check:walk' }}
         with:
-          name: browser-screenshots-tour
+          name: walk
           include-hidden-files: true
-          path: .test/*.jpg
+          path: .test/walk/*.jpg
+  # The journeys at full size need a GPU. Hosted Macs have one and are free for a
+  # public repository, but can take a long time to come. They run for a pull
+  # request beside everything else, and no release waits for them.
   sweep:
     if: github.event_name == 'pull_request'
     strategy:
       fail-fast: false
       matrix:
-        suite: [archive, touch]
+        suite: [tour, archive, touch]
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -96,24 +85,6 @@ jobs:
           name: browser-screenshots-${{ matrix.suite }}
           include-hidden-files: true
           path: .test/*.jpg
-  # When the walk passed, main can skip it for the same files.
-  passed:
-    needs: browser
-    if: ${{ !cancelled() && needs.browser.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-      - run: |
-          mkdir -p .test
-          git rev-parse 'HEAD^{tree}' | tee .test/tree
-          echo "tree=$(cat .test/tree)" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: browser-passed-${{ env.tree }}
-          include-hidden-files: true
-          path: .test/tree
-          retention-days: 3
   package:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -134,11 +105,8 @@ jobs:
         with:
           path: dist
   deploy:
-    needs: [core, tested, browser, package]
-    if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main'
-      && needs.core.result == 'success' && needs.package.result == 'success'
-      && (needs.browser.result == 'success' || needs.tested.outputs.passed == 'true') }}
+    needs: [core, walk, package]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
