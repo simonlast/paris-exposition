@@ -137,3 +137,15 @@ export function redfern(put: Put, m: Finishes, cube: T.BufferGeometry, rod: T.Bu
   ])
     put(rod, m.bronze, metal, 0, y, z, 0.023, width, 0.023, 0, Math.PI / 2)
 }
+
+// A73764X locates a low side light on the river flank of plot 40. The avenue
+// flank repeats its frame. One pane, and nothing to see behind it.
+export function redfernSide(put: Put, m: Finishes, cube: T.BufferGeometry) {
+  const iron = 0x362d29
+  put(cube, m.bronze, iron, 0, 0.39, -0.066, 5.05, 0.32, 0.094)
+  for (const s of [-1, 1]) {
+    put(cube, m.stone, 0x493836, s * 2.318, 1.74, -0.146, 0.437, 3.16, 0.357)
+    put(cube, m.bronze, iron, s * 2.088, 1.765, -0.039, 0.061, 3.11, 0.138)
+  }
+  put(cube, m.bronze, iron, 0, 3.12, -0.067, 4.206, 0.36, 0.194)
+}

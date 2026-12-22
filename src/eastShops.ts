@@ -61,9 +61,12 @@ export function eastShop(
     fill(stucco, wall, r, r + 0.48, -0.02, 4.01, 0.47, 0.606)
   }
   fill(stone, 0xb2a799, l, r, 0.06, 0.21, -1.54, 0.62)
-  fill(stone, 0x29242a, l, r, 0.14, h, -1.58, -1.51)
-  for (const x of [l, r]) fill(stone, 0x3a3233, x - 0.01, x + 0.01, 0.15, h, -1.52, 0.465)
-  fill(stone, 0x4d423b, l, r, h - 0.04, h, -1.54, 0.47)
+  // The bay behind the arched front is an empty room, see emptyShop.ts.
+  if (!first) {
+    fill(stone, 0x29242a, l, r, 0.14, h, -1.58, -1.51)
+    for (const x of [l, r]) fill(stone, 0x3a3233, x - 0.01, x + 0.01, 0.15, h, -1.52, 0.465)
+    fill(stone, 0x4d423b, l, r, h - 0.04, h, -1.54, 0.47)
+  }
   frame(l, r, h - 0.065, h, iron)
   if (first) {
     frame(l, r, 0.195, 0.236, 0x96989b)
@@ -138,7 +141,6 @@ export function eastShop(
     }
     frame(l, r, 1.885, 1.918, 0xe6e0d1, 0.602, 0.49)
     frame(a, b, 0.15, 0.242, iron, 0.19, 0.11)
-    fill(stone, 0x13141b, a, b, 0.21, 2.49, -0.07, -0.04)
     frame(a, b, 0.24, 0.62, 0x454450, 0.155, 0.09)
     frame(a, b, 0.608, 0.635, 0xa8a9a7, 0.164, 0.134)
     for (const x of [l + 0.535, r - 0.54]) {
