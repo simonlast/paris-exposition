@@ -11,6 +11,7 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - Beyond the fair's outline the city fades as you rise. Its strength is `fade` in `src/renderer/surroundings.ts`. Nothing changes at street level.
 - Surveyed trees within 14 m of the fair's edge are drawn as full trees (`fenceTrees` in `src/backdrop/greenery.ts`). Farther ones are light.
 - Ground floors of town houses (shops, street doors, flats) are drawn in the shader of `src/backdrop/houses.ts`. Which house gets what is inferred.
+- The southern quay stairs, garden and lower trees are in `src/quayGarden.ts`.
 - Outside the fair, only improve what shows from inside it.
 - After moving buildings or roofs, check them from above too. The map is the scene itself.
 
@@ -18,7 +19,8 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 
 The order to take these in is in [the record](../../critique/views/river-and-city.md).
 
-- Right bank against the straight-down photograph: the water's edge should be at z -88 at x 160 and -101 at x 280 (the scene's river is about 18 m too narrow). A platform stood out to z -62 at x 20 and -74 at x 140. A large boat lay at x -108 to -70, z -44.
+- The low platform on the right bank, x 27 to 142 (outer edge at z + 0.1x = -60, wall at -73.5), is with the Cours-la-Reine work. A large boat lay at x -108 to -70, z -44.
+- Missing on the left bank: the striped carousel of A45420S at about x -157, z 76, and the street steps into plot 55.
 - What stood above the Eiffel Tower's top gallery in 1925 has not been checked.
 - The esplanade's side groves were closed canopy. The Petit Palais is a half ring round a garden. Most pavilions had domes, skylights or hipped tiles.
 - The railway beside the Invalides ran in a cutting in 1925. The scene has it at ground level.

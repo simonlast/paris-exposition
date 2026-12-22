@@ -6,6 +6,7 @@ import { outerClearing, outerTrees } from './outer/plan.ts'
 import { quayCanopy, quayRoadTrees, fenceTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
+import { quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
@@ -83,9 +84,19 @@ const bankTones = 0xcdc8c1
 // Carry the quay edge past plots 54 and 53 without a transverse end wall.
 const lowQuay = (a: number) => 1.5 + (a - 23) * 0.0065
 
+// Carry the upper parapet around the return rather than across the exit.
+function parapet(a: number, d: number, to: number, edge: number) {
+  const width = Math.hypot(to - a, edge - d)
+  const n = Math.ceil(width / 6)
+  group(a, 0, d, (Math.atan2(edge - d, to - a) * 180) / Math.PI, () => {
+    box(width / 2, -0.11, 0, width, 1.11, 0.53, stone)
+    for (let j = 0; j < n; j++) box((j * width) / n, -0.1, 0, 0.75, 1.45, 0.75, cream)
+  })
+}
+
 // The 1925 plan shows the open quay between the bridge and plot 54.
-// IGN cross sections constrain the footprint. The stair and the diagonal
-// behind the southeast plinth are represented by solid retaining faces.
+// IGN cross sections constrain the footprint. The diagonal behind the
+// southeast plinth is represented by a solid retaining face.
 function southeastLanding() {
   const { start, turn, step, end, lip, ledge, back } = eastApron
   groundBox((start + step) / 2, -9, (back + ledge) / 2, step - start, 9, back - ledge, bankTones)
@@ -103,7 +114,7 @@ function southeastLanding() {
     rear = lip + 0.05
   quayBox((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
-  box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xa99880)
+  box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xcbbca3)
   groundBox(
     (end + eastApron.underHall) / 2,
     -9,
@@ -119,20 +130,11 @@ function southeastLanding() {
     quayBox(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
     quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
   })
-  // Carry the upper parapet around the return rather than across the exit.
-  function parapet(a: number, d: number, to: number, edge: number) {
-    const width = Math.hypot(to - a, edge - d)
-    const n = Math.ceil(width / 6)
-    group(a, 0, d, (Math.atan2(edge - d, to - a) * 180) / Math.PI, () => {
-      box(width / 2, -0.11, 0, width, 1.11, 0.53, stone)
-      for (let j = 0; j < n; j++) box((j * width) / n, -0.1, 0, 0.75, 1.45, 0.75, cream)
-    })
-  }
   box(start - 0.72, -0.11, lip, 1.46, 1.11, 0.53, stone)
   parapet(start, lip, turn, ledge)
   parapet(turn, ledge, step, ledge)
-  parapet(step, ledge, step, back)
-  parapet(step, back, end, back)
+  parapet(start - 0.4, back, end, back)
+  steps(1)
   parapet(end, back, end, 18.5)
 }
 
@@ -332,6 +334,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
+        westTerrace(depth, bankTones, parapet)
+        steps(-1)
+        quayGarden()
         quayBeds()
         // The road side of the southwest curb falls below the backing
         // slab between 0.72 and 2.98 m from the bank. Recess this strip.
@@ -566,7 +571,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     )
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   trees.push(
-    ...[...quayCanopy, ...(leaves.trees.length ? fenceTrees() : [])].filter(
+    ...[...quayGrove, ...quayCanopy, ...(leaves.trees.length ? fenceTrees() : [])].filter(
       (t) => !inGrove(t.x, t.z) && trees.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 4.5),
     ),
   )

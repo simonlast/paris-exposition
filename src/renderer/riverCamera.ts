@@ -92,7 +92,14 @@ export function riverBehindBank(eye: T.PerspectiveCamera) {
 // Inside it the southern bank turns back toward Pont de la Concorde.
 const southeast = new T.Box3(new T.Vector3(368, waterLevel, -107), new T.Vector3(1616, waterLevel, 103))
 // Past the low platform the right bank stands farther back.
-const northeast = new T.Box3(new T.Vector3(140, waterLevel, -130), new T.Vector3(1616, waterLevel, -70))
+// The boxes step with it, so that views up the avenue still skip the river.
+const northeast = [
+  [140, 200, -95],
+  [200, 300, -105],
+  [300, 480, -123],
+].map(
+  ([from, to, z]) => new T.Box3(new T.Vector3(from, waterLevel, z), new T.Vector3(to, waterLevel, -70)),
+)
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()
 export const crownHeight = 0.82
@@ -102,7 +109,7 @@ function behindCrown(eye: T.PerspectiveCamera, includeRail: boolean) {
   // Only the main eye samples this river target, even between the shops.
   if (y > 3.25 || Math.abs(z) >= 15) return false
   view.setFromProjectionMatrix(clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
-  if (view.intersectsBox(southeast) || view.intersectsBox(northeast)) return false
+  if (view.intersectsBox(southeast) || northeast.some((b) => view.intersectsBox(b))) return false
   let lo = -Infinity,
     hi = Infinity
   for (let i = 0; i < 4; i++) {

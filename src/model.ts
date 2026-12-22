@@ -190,10 +190,12 @@ export const banks = (x: number) => -x * 0.1
 // The western setback opens the view below plot 55. The last retaining
 // return on the eastern side meets plot 54.
 export const westApron = { start: -140, end: -65, back: 21.4 }
+// Stairs from the street to the lower quays, mirrored about the bridge.
+export const quaySteps = { head: 33.9, landing: [39.3, 41.4], tail: 46.8, near: 17.05, far: 21.4 }
 export const eastApron = {
   start: 27,
   turn: 31.75,
-  step: 46,
+  step: quaySteps.head,
   end: 79,
   // The parapet stops on the west side of plot 54. The lower
   // deck continues below its columns to the far side.
@@ -691,6 +693,14 @@ export function walkable(x: number, z: number) {
         : Math.min(eastApron.ledge, eastApron.lip + Math.max(0, apronX - eastApron.start + 0.32))
     if (river < 56 + edge * Math.sqrt(1.01) + 0.8) return false
   }
+  // The street parapet behind the head of the eastern stairs.
+  if (
+    z > 0 &&
+    apronX > 26 &&
+    apronX < 34.4 &&
+    Math.abs(river - 56 - eastApron.back * Math.sqrt(1.01)) < 0.75
+  )
+    return false
   if (
     z > 0 &&
     apronX > westApron.start - 0.5 &&
