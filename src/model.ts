@@ -440,8 +440,9 @@ export const southSeats = [
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
-  board: { x: 56.4, z: 219.6 },
-  post: { x: 56.1, z: 231.4 },
+  // Seen in A45572S past the open south end of the arcade, with the trees of the
+  // street behind it. A jar hides its foot, so its distance is inferred.
+  post: { x: 62, z: 238.2 },
 }
 
 // Ease the eye down where the footway meets the embankment. The pier
@@ -845,15 +846,8 @@ export function clearGround(x: number, z: number) {
     return false
   if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
-  // The two small freestanding fixtures in the June arcade.
-  if (x > 55 && x < 58 && z > 218 && z < 233) {
-    const { board, post } = endFixtures
-    if (
-      (Math.abs(x - board.x) < 0.46 && Math.abs(z - board.z) < 0.74) ||
-      Math.hypot(x - post.x, z - post.z) < 0.55
-    )
-      return false
-  }
+  // The striped post beyond the arcade.
+  if (Math.hypot(x - endFixtures.post.x, z - endFixtures.post.z) < 0.55) return false
   // Pomone's terrace has one entrance, between the two planted banks.
   if (x > 41 && x < 69 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps

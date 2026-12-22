@@ -153,8 +153,12 @@ function house(): Form[] {
   ]
 }
 export const porchTitle = (): Sign => ({ forms: spelled(), depth: -0.03 })
-export const endTitle = (): Sign => ({
-  forms: [...shift(spelled(), 0.75, 0.022, 0.966, 1.16), ...shift(house(), 2.69, -0.258)],
+// Both end walls start from the corner by the porch: the north one reads up to it
+// (A45532S, A45572S), the south one away from it (A47095).
+export const endTitle = (north: boolean): Sign => ({
+  forms: north
+    ? [...shift(spelled(), 0.75, 0.022, 0.966, 1.16), ...shift(house(), 2.74, -0.258, 0.85, 0.95)]
+    : [...shift(spelled(), -0.205, 0.022, 1.073, 1.2), ...shift(house(), -2.62, -0.258, 0.93, 0.95)],
   depth: -0.03,
 })
 // The same letters, small, over the showcases by the main flight. Inferred.

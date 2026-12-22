@@ -72,6 +72,7 @@ The exposition changed between May and October. Where two photographs show a thi
 | Pleyel on the bridge, the sign            | Open to view, no awning: MAD-Pleyel, Esther-Pleyel                                                                 | An awning let down over it: A47154                                                                                               | The awning | The autochrome is the comparison a visitor opens, and its judge missed the awning                  |
 | À la Reine d'Angleterre, river window     | Bare, with the sky behind the figures: MAD-Florina                                                                 | A canvas shade let down outside: A45530                                                                                          | The shade  | It is part of an open comparison. The canvas lets light through, so the room stays bright          |
 | Oak bench by the blue jar, colonial court | Beside the pier: A45446S, A45449 and the plan | The spot is free: A48001S | First | Two photographs have it close to the eye, one leaves it out |
+| La Maîtrise, parasols over the porches | None: A47095 | Several over both: A47206S, October, and plate 193 | North porch with, south porch without | Both are in a photograph, and on the south they would hide the stair's figured glass |
 
 Still to be chosen: the deck of the barge Amours, with turned groups of chairs in June (A45420S) and tight rows in September (A47104S).
 

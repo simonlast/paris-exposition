@@ -1,14 +1,14 @@
 // Cadé, La Construction moderne, 6 Sept 1925, 580–583. The west
 // entrance is on -X. North and south returns are mirrored in Z.
-export const glassX = -5.166,
+export const glassX = -5.72,
   wide = 2.58,
   foyer = 2.82,
   porch = 0.83
 // The open lobby behind each side porch, measured from the parapet line.
 export const vestibule = { half: 1.06, sill: 1.16, head: 3.46, back: -3.9 }
 export const mainFlight = [
-  { x: -10.306, n: 9, tread: 0.28, y: 0, dy: 1.49 / 9 },
-  { x: -7.406, n: 8, tread: 0.28, y: 1.49, dy: 1.33 / 8 },
+  { x: -10.306, n: 9, tread: 0.27, y: 0, dy: 1.49 / 9 },
+  { x: -7.876, n: 8, tread: 0.2695, y: 1.49, dy: 1.33 / 8 },
 ]
 export const sideCentre = 6.386,
   sideToe = 1,

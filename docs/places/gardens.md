@@ -66,8 +66,11 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - The small stone post beside the woman with the sword is a fountain: a girl with raised arms under a scroll of flowers, on a disc over a round basin (A45568S, A45590). It is the casting `clichy-marble`. It is not a horned mask, although it looks like one at low resolution.
 - The scales of the fence rosettes are olive inside thick white beads. From along the fence only the beads show.
 - The fruit and flowers on both sides of the arcade's piers are one casting, `arcade-fruit`. No plate shows the side toward the shops.
-- The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
+- The arcade's fascia is too bright and flat, and its lacquer too dull. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.
-- La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in. A47095 asks for the pavilion and the arcade to stand about 1.9 m farther apart in x.
+- La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in.
+- La Maîtrise's tall window stands at x -5.72 from the middle of the plot, flush with its piers, and the 17 steps end there. A47206S alone cannot show its depth; A47095 does.
+- The arcade's shops: only bays 13 to 15 (A47099), 2 (A45587S) and 19 (A45572S) are read from plates. The rest repeat the glazed door and the portal with a dark room or a drawn curtain behind. No goods, unless a plate turns up.
+- Pomone: the hall photograph shows the boudoir's divan and the smoking room's cabinet with its globe, and only those are built. No picture of the study is known, so it is behind a curtain.
 - Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S.
