@@ -259,10 +259,15 @@ function westPorch(f: Form) {
       q(d0, d1, 3.12, 3.38)
       q(d0, d1, 3.76, high)
       f.box(X - s * 0.04, 3.12, (d0 + d1) / 2, 0.1, 0.12, 1.1, 0.01)
-      f.use('plaster', 0x3c3a30)
+      // Reveals, a plain door as pale as the wall, and a dark light over it.
+      f.box(X + s * 0.1, floor, d0 - 0.1, 0.2, high - floor, 0.2)
+      f.box(X + s * 0.1, floor, d1 + 0.1, 0.2, high - floor, 0.2)
+      f.use('stone', 0xa79a86)
+      f.box(X + s * 0.1, floor - 0.1, (d0 + d1) / 2, 0.24, 0.1, 0.9)
+      f.use('wood', 0x5d4a3a)
       f.box(X + s * 0.12, floor, (d0 + d1) / 2, 0.04, 2.2, 0.82)
       f.use('plaster', 0x14130f)
-      f.box(X + s * 0.14, 3.38, (d0 + d1) / 2, 0.04, 0.4, 0.82)
+      f.box(X + s * 0.17, floor, (d0 + d1) / 2, 0.04, high - floor, 0.9)
       f.use('plaster', 0x83706a)
     }
     f.quad([-side, high, far], [side, high, far], [side, high, near], [-side, high, near])
@@ -289,19 +294,44 @@ function westPorch(f: Form) {
     }
     for (const s of both) run(38, (t, high) => [s * (iw + (high ? 0.215 : 0.045)), floor + (ih + 0.04 - floor) * t])
     run(26, (t, high) => [(iw + 0.045) * (2 * t - 1), ih + (high ? 0.215 : 0.045)])
-    // The room beyond keeps its shade.
-    f.use('plaster', 0x4a3f3a)
-    for (const s of both)
-      f.quad(...((s > 0
-        ? [[3.4, floor, -7], [3.4, floor, far - 0.3], [3.4, 6, far - 0.3], [3.4, 6, -7]]
-        : [[-3.4, floor, far - 0.3], [-3.4, floor, -7], [-3.4, 6, -7], [-3.4, 6, far - 0.3]]) as [XYZ, XYZ, XYZ, XYZ]))
-    f.quad([-3.4, floor, -7], [3.4, floor, -7], [3.4, 6, -7], [-3.4, 6, -7])
-    f.quad([-3.4, 6, -7], [3.4, 6, -7], [3.4, 6, far], [-3.4, 6, far])
+    // No photograph shows the rooms, so the door is shut. A45405 has a dark
+    // carved board over it, too dim to copy.
+    shut(f, bw, floor, bh, far - 0.2, 0.93)
     f.use('stone', 0xa79a86)
-    f.quad([-3.4, floor, far], [3.4, floor, far], [3.4, floor, -7], [-3.4, floor, -7])
+    f.quad([-bw, floor, far], [bw, floor, far], [bw, floor, far - 0.3], [-bw, floor, far - 0.3])
     f.quad([-side, floor, -0.3], [side, floor, -0.3], [side, floor, far], [-side, floor, far])
     stairs(f, 2.62, 0.3, 0.28, 0.98)
   })
+}
+// A door of two dark leaves, each of three sunk panels, with a board over it.
+function shut(f: Form, half: number, low: number, high: number, z: number, board = 0) {
+  const top = high - board,
+    stile = 0.13
+  // Nothing shows through the cracks.
+  f.use('plaster', 0x14100d)
+  f.box(0, low - 0.1, z - 0.12, 2 * half + 0.8, high - low + 0.5, 0.1)
+  if (board) {
+    f.use('wood', 0x120d09)
+    f.box(0, top, z - 0.03, 2 * half, board, 0.05)
+    f.box(0, top - 0.02, z + 0.01, 2 * half, 0.12, 0.1, 0.012)
+  }
+  for (const s of both) {
+    const a = s > 0 ? 0.004 : -half,
+      b = s > 0 ? half : -0.004
+    const rails = [low + 0.01, low + (top - low) * 0.36, low + (top - low) * 0.68, top - stile]
+    f.use('wood', 0x17110c, f.vary(0.08))
+    f.box((a + b) / 2, low, z - 0.04, b - a, top - low, 0.03)
+    for (const x of [a + stile / 2, b - stile / 2]) f.box(x, low + 0.01, z, stile, top - low - 0.01, 0.05, 0.008)
+    for (const y of rails) f.box((a + b) / 2, y, z - 0.002, b - a - 2 * stile, stile, 0.046, 0.008)
+  }
+  // Ring handles of iron.
+  f.use('metal', 0x2b2724)
+  for (const s of both) {
+    const x = s * (stile / 2 + 0.004),
+      y = low + 1.1
+    f.box(x, y - 0.03, z + 0.024, 0.05, 0.06, 0.012, 0.004)
+    f.tube(Array.from({ length: 13 }, (_, i): XYZ => [x + 0.045 * Math.sin((i * Math.PI) / 6), y - 0.045 + 0.045 * Math.cos((i * Math.PI) / 6), z + 0.042]), 0.006, 6)
+  }
 }
 // Steps that turn both corners. `half` is the width of the top one.
 function stairs(f: Form, half: number, spread: number, tread: number, front: number) {
@@ -376,15 +406,10 @@ function eastFront(f: Form) {
       }
       f.box(s * 1.62, 0, 0.42, 0.98, 0.8, 1, 0.05)
     }
-    // Leaves of the door stand open against the reveals.
-    f.use('wood', 0x3a2b20)
-    for (const s of both) f.box(s * (half - 0.04), africa.floor, -0.62, 0.05, 2.92, 0.75, 0.01)
-    f.use('plaster', 0x2a201a)
-    f.box(0, africa.floor, -3.2, 5, 4, 0.05)
-    for (const s of both) f.box(s * 2.5, africa.floor, -1.8, 0.05, 4, 2.9)
-    f.box(0, 4.9, -1.8, 5, 0.05, 2.9)
+    // Shut for the same reason. A45444S has it open on a dark room with a table.
+    shut(f, half, africa.floor, 3.92, -0.3)
     f.use('stone', 0x8f8372)
-    f.box(0, africa.floor - 0.05, -1.7, 5, 0.05, 3)
+    f.box(0, africa.floor - 0.05, -0.2, 2 * half, 0.05, 0.4)
     f.at(0, 0, 0, 0, () => stairs(f, 0.86, 0.07, 0.27, 1.45))
     // Two little gables and the bar between them roof the carved frieze.
     f.use('mud', mud, 1.02)

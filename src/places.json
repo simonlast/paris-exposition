@@ -1560,19 +1560,6 @@
   "evidence": "plan"
  },
  {
-  "ref": "122",
-  "name": "Pavillon nº 122",
-  "x": -345.92,
-  "z": -29.37,
-  "w": 31.96,
-  "d": 18.33,
-  "h": 10,
-  "kind": "hall",
-  "rot": -5.71,
-  "photo": "",
-  "evidence": "plan"
- },
- {
   "ref": "123",
   "name": "Horticulture",
   "x": -489.27,
