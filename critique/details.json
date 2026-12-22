@@ -1172,5 +1172,68 @@
    ],
    "walk": 3
   }
+ ],
+ "A45514": [
+  {
+   "name": "Flower border by the lawn",
+   "box": [
+    0.0,
+    0.68,
+    0.55,
+    1.0
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Pot of petunias at the right",
+   "box": [
+    0.62,
+    0.55,
+    1.0,
+    0.95
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Climbers on the piers",
+   "box": [
+    0.12,
+    0.3,
+    0.6,
+    0.62
+   ],
+   "walk": 3
+  }
+ ],
+ "A47206S": [
+  {
+   "name": "Flower bank at the left",
+   "box": [
+    0.0,
+    0.74,
+    0.36,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Flower bank at the right",
+   "box": [
+    0.72,
+    0.74,
+    1.0,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Planter beside the steps",
+   "box": [
+    0.3,
+    0.68,
+    0.42,
+    0.8
+   ]
+  }
  ]
 }

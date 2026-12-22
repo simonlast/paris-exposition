@@ -22,6 +22,27 @@ export const terrace = {
 }
 // The planted island before the south flight, read from A47095 to about 2 m.
 export const frontPlot = { x: 31.4, z: 243.6, w: 7, d: 3.6 }
+// Eight small rounded plots in two rows beside the way to the west steps, from
+// the air photograph of 24 May 1925. That photograph sets the whole pavilion
+// 2.3 m farther north than the scene, so the plots keep their distance from
+// its axis. A47206S agrees to half a
+// metre, and shows them grown together by summer.
+export const shrubPlots = [-5.85, 5.95].flatMap((side) =>
+  [
+    { x: 13.7, w: 2.5, d: 2.1 },
+    { x: 16.5, w: 2.6, d: 2.9 },
+    { x: 19.35, w: 2.95, d: 3.2 },
+    { x: 22.9, w: 3.5, d: 3.3 },
+  ].map((p) => ({ ...p, z: 228.89 + side })),
+)
+// A wedge of lawn between the southern row and the curve of the road.
+export const wedgeLawn: [x: number, z: number][] = [
+  [13.8, 238.3],
+  [25.6, 237.9],
+  [27.4, 239.2],
+  [21.6, 243.3],
+  [18.4, 242.2],
+]
 const { north, south, head, axis, half, height, rear, tread, count, wall, turf, west } = terrace
 const run = (count - 1) * tread
 // A flight closes the south end. To the north the terrace runs on, level, into
@@ -46,6 +67,7 @@ export function maitriseGardenHeight(x: number, z: number) {
 // approach can pass through the clear width between the stair cheeks.
 export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
   if (Math.abs(x - frontPlot.x) < frontPlot.w / 2 + pad && Math.abs(z - frontPlot.z) < frontPlot.d / 2 + pad) return true
+  if (shrubPlots.some((p) => Math.hypot((x - p.x) / (p.w / 2 + pad), (z - p.z) / (p.d / 2 + pad)) < 1)) return true
   if (
     Math.abs(x - (gardenFigure.x - 0.419)) < 1.78 + pad &&
     Math.hypot(

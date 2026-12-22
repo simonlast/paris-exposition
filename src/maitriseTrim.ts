@@ -1,3 +1,4 @@
+import { stepPlanter } from './flowerBeds.ts'
 import { bush, conifer, lawn as sward, mound, turfed } from './gardens.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import { ExtrudeGeometry, Shape, Vector2, BufferGeometry, Float32BufferAttribute } from 'three'
@@ -166,12 +167,12 @@ function lawn() {
   return g
 }
 // The shaft cuts the inside of each planter. Root in the exposed
-// crescent beyond the fluting. Pl.194 shows a low clipped mass.
-function boxwood(x: number, z: number, dx: number, dz: number) {
+// crescent beyond the fluting. A47206S and Pl.194 show a low heap.
+function footPlant(x: number, z: number, dx: number, dz: number) {
   const length = Math.hypot(dx, dz)
   dx /= length
   dz /= length
-  mound(x + 0.24 * dx, z + 0.24 * dz, 0.3, { y: 0.67, rim: 0.7, rise: 0.4, drop: 0.12, flowers: 'pale' })
+  stepPlanter(x + 0.24 * dx, 0.68, z + 0.24 * dz, 0.34)
 }
 function planting() {
   // Pair of upright trees, then lower dense forms around the centre
@@ -253,8 +254,8 @@ function planting() {
 // retain the measured separation from gallery 50 in the district grid.
 export function maitriseTrim() {
   for (const s of both) {
-    boxwood(-9.635, 3.685 * s, -0.335, 0.185 * s)
-    boxwood(-3.565, 9.57 * s, -0.285, 0.27 * s)
+    footPlant(-9.635, 3.685 * s, -0.335, 0.185 * s)
+    footPlant(-3.565, 9.57 * s, -0.285, 0.27 * s)
   }
   group(-40.9, 0, -228.89, 0, () => {
     terraceWorks()

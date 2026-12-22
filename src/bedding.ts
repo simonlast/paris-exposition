@@ -21,6 +21,7 @@ import {
   salvia,
   standardRose,
 } from './flowers.ts'
+import { bushDahlia, marigold, petunia, phlox, pillarRose, potTrail } from './borderFlowers.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -709,10 +710,10 @@ const species = {
         height: 0.6,
         spread: 0.52,
         leaders: 9,
-        shoots: 10,
-        leaves: 10,
-        length: 0.062,
-        width: 0.027,
+        shoots: 12,
+        leaves: 14,
+        length: 0.046,
+        width: 0.021,
         dark: [0.07, 0.1, 0.035],
         fresh: [0.18, 0.225, 0.085],
         tip: [0.23, 0.26, 0.11],
@@ -720,10 +721,10 @@ const species = {
         upright: 0.6,
         sag: 0.05,
         bloom: 0.15,
-        flower: 0.02,
+        flower: 0.017,
       }),
     near: 10,
-    coarse: 2.8,
+    coarse: 2.4,
     forms: 4,
   },
   // Knee to waist high, with long pointed leaves in loose whorls, before the
@@ -780,15 +781,15 @@ const species = {
     grow: (w: Weave) =>
       shrub(w, {
         height: 1.1,
-        spread: 0.26,
+        spread: 0.19,
         leaders: 7,
-        shoots: 15,
+        shoots: 18,
         leaves: 11,
-        length: 0.031,
-        width: 0.019,
+        length: 0.027,
+        width: 0.017,
         dark: [0.055, 0.08, 0.035],
-        fresh: [0.2, 0.25, 0.115],
-        tip: [0.24, 0.27, 0.14],
+        fresh: [0.165, 0.205, 0.1],
+        tip: [0.2, 0.23, 0.12],
         bare: 0.05,
         sag: 0.02,
         upright: 0.75,
@@ -823,6 +824,12 @@ const species = {
     coarse: 2.6,
     forms: 4,
   },
+  petunia: { grow: petunia, fine: 3, near: 9, coarse: 2.4, forms: 4 },
+  bushDahlia: { grow: bushDahlia, fine: 2.2, near: 7, coarse: 3, forms: 4 },
+  potTrail: { grow: potTrail, fine: 3, near: 10, coarse: 2.4, forms: 5 },
+  marigold: { grow: marigold, fine: 3, near: 9, coarse: 2.6, forms: 5 },
+  phlox: { grow: phlox, fine: 2.4, near: 7, coarse: 3, forms: 4 },
+  pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 5 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -854,6 +861,7 @@ const singles = new Set<Species>([
   'olive',
   'bronze',
   'hollyhock',
+  'pillarRose',
   'cypress',
   'rose',
   'leggy',
@@ -862,7 +870,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1323,8 +1331,14 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectDiffuse*=sky*mix(vec3(.88,1.05,.7),vec3(1.),open);
           reflectedLight.indirectSpecular*=sky*sky*.5;`,
+        )
+        // The shade between the leaves comes after the bounced light, which
+        // air.ts works out here and which replaces what was there before.
+        .replace(
+          '#include <aomap_fragment>',
+          `#include <aomap_fragment>
+          reflectedLight.indirectDiffuse*=mix(.2,1.,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'

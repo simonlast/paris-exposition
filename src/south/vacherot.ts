@@ -3,8 +3,8 @@
 // The real lawns lay a step below the pergola floor. Here the ground is level, so
 // the pergola floor rises gently to 0.28 m and the steps come down to the lawns.
 import * as T from 'three'
-import { grow, type Seedling } from '../bedding.ts'
-import { boxEdge, paleBed } from '../flowerBeds.ts'
+import { grow } from '../bedding.ts'
+import { boxEdge, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
 import { lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { backedPane, box, drum, group, relief } from '../kit.ts'
@@ -23,7 +23,6 @@ import {
   turned,
   vase,
   without,
-  type V3,
 } from '../southKit.ts'
 
 const cx = -23.15,
@@ -122,77 +121,6 @@ function frame() {
     }
   }
   return fuse(...parts)
-}
-function climber() {
-  const roll = dice(61)
-  const parts: T.BufferGeometry[] = []
-  const stems: V3[] = []
-  // Twining stems with leaves close to the post.
-  for (let n = 0; n < 5; n++) {
-    let a = roll() * 6.28,
-      y = 0,
-      last: V3 | undefined
-    while (y < 2.2 + roll()) {
-      const r = 0.27 + 0.02 * roll(),
-        q: V3 = [Math.sin(a) * r * 1.12, y, Math.cos(a) * r * 1.12]
-      if (last) {
-        const d = new T.Vector3(q[0] - last[0], q[1] - last[1], q[2] - last[2]),
-          l = d.length()
-        const g = new T.CylinderGeometry(0.006, 0.008, l, 4, 1, true)
-        g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()))
-        g.translate((q[0] + last[0]) / 2, (q[1] + last[1]) / 2, (q[2] + last[2]) / 2)
-        parts.push(painted(g, 0x5b4a34))
-      }
-      last = q
-      stems.push(q)
-      a += (roll() - 0.45) * 0.55
-      y += 0.16
-    }
-  }
-  const p: number[] = [],
-    n: number[] = [],
-    c: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  for (let i = 0; i < 1500; i++) {
-    const stem = stems[Math.floor(roll() * stems.length)],
-      y = stem[1] + (roll() - 0.4) * 0.3,
-      a = Math.atan2(stem[0], stem[2]) + (roll() + roll() - 1) * 0.75,
-      r = 0.27 + 0.13 * roll() * roll()
-    const o = new T.Vector3(Math.sin(a) * r, y, Math.cos(a) * r),
-      out = new T.Vector3(Math.sin(a), 0.4, Math.cos(a)).normalize()
-    const u = new T.Vector3(roll() - 0.5, roll() - 0.5, roll() - 0.5).cross(out).normalize(),
-      v = new T.Vector3().crossVectors(out, u)
-    const flower = y > 1.2 && roll() < 0.05,
-      size = 0.017 + 0.016 * roll()
-    tone.setHex(
-      flower
-        ? rose[Math.floor(roll() * 3)]
-        : [0x55702f, 0x6b8440, 0x425a28, 0x7d8f4b][Math.floor(roll() * 4)],
-    )
-    const first = p.length / 3
-    for (const [s, t] of [
-      [0, -1],
-      [0.7, 0],
-      [0, 1],
-      [-0.7, 0],
-    ]) {
-      const q = o
-        .clone()
-        .addScaledVector(u, s * size)
-        .addScaledVector(v, t * size)
-      p.push(q.x, q.y, q.z)
-      n.push(out.x + u.x * s * 0.6, out.y, out.z + u.z * s * 0.6)
-      c.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
-    }
-    for (const j of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) index.push(first + j)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return fuse(...parts, painted(g))
 }
 const chequer = (
   parts: T.BufferGeometry[],
@@ -494,44 +422,40 @@ function pergola(x: number, side: number) {
       for (const v of [-1.69, 1.69]) {
         // A45514 and A45517S together make the piers 0.41 by 0.35 m at the top.
         relief('vacherot-post', post, u, 0.26, v, 0.945, 1, 0.806, 0xffffff)
-        relief(
-          'vacherot-climber',
-          climber,
-          u,
-          0.26,
-          v,
-          1,
-          1,
-          1,
-          0xffffff,
-          (u > 0 ? 50 : 190) + (v > 0 ? 95 : 0),
-        )
+        rosePier(u, 0.26, v, 0.44, 0.38, u > 0 ? 3 + (v > 0 ? 1 : 0) : 6 + (v > 0 ? 1 : 0))
       }
     relief('vacherot-frame', frame, 0, 0.17, 0, 1, 1, 1, 0xffffff)
-    for (const [u, v, s] of [
-      [0.57, -1.75, 1],
-      [0.6, -1.1, 0.8],
-      [0.6, 1.4, 1.05],
-      [0.57, 0.5, 0.7],
-      [-0.57, -1.4, 1],
-      [-0.6, 0.3, 0.75],
-      [-0.57, 1.6, 0.95],
+    // Long shoots that have reached the beams and lie across them.
+    for (const [u, v, k] of [
+      [0.57, -1.75, 0.8],
+      [0.6, -1.1, 0.6],
+      [0.6, 1.4, 0.85],
+      [-0.57, -1.4, 0.8],
+      [-0.6, 0.3, 0.6],
+      [-0.57, 1.6, 0.8],
+      [0.2, -1.66, 0.65],
+      [-0.3, 1.86, 0.7],
+      [0.1, -0.6, 0.55],
     ])
-      leaves('trail', u, 3.5, v, s, 90 + v * 9)
-    for (const [u, v] of [
-      [0.2, -1.66],
-      [-0.3, 1.86],
-      [0.1, -0.6],
-      [-0.4, 0.45],
-      [0.3, 0.98],
-    ])
-      leaves('trail', u, 3.62, v, 0.8, v * 20)
+      grow('spray', [
+        {
+          x: u,
+          y: 3.38,
+          z: v,
+          size: k,
+          height: k,
+          turn: 9 * v,
+          tilt: new T.Vector3(1.6 * Math.sign(u), 1, 1.2 * Math.sin(7 * v)).normalize(),
+          colour: 0xe9d9c4,
+        },
+      ])
   })
 }
-function pot(x: number, y: number, z: number, plant: string, scale = 0.86) {
+function pot(x: number, y: number, z: number, scale = 0.86, colours?: number[]) {
   relief('vacherot-pot', potShape, x, y, z, scale, scale, scale, 0xffffff)
-  leaves(plant, x, y + 0.46 * scale, z, Math.min(scale, 1.1), x * 90)
+  petuniaPot(x, z, 0.33 * scale, { y: y + 0.5 * scale, rim: y + 0.55 * scale, colours, trail: scale > 1 })
 }
+const whites = [0xf1ece4, 0xe9e0ea, 0xf4efe9]
 
 // Lawn outline on the east side, as x and distance from the axis. The kerb
 // follows the round path about the centre basin.
@@ -559,6 +483,29 @@ function lawn(s: number) {
   return fuse(...parts)
 }
 const outline: [number, number][] = [[-15.7, 1.9], ...edge, [-15.7, 7.1]]
+const border: [number, number][] = [
+  [-17.75, 2.15],
+  [-15.75, 2.15],
+  [-15.75, 4.95],
+  [-17.35, 4.95],
+]
+const corner: [number, number][] = [
+  [-22, 6.35],
+  [-19.9, 6.55],
+  [-19.6, 7.2],
+  [-22, 7.2],
+]
+// What is left of the lawn.
+const mown: [number, number][] = [
+  [-17.8, 1.9],
+  ...edge.slice(0, -1),
+  [-22.1, 6.3],
+  [-19.7, 6.45],
+  [-19.5, 7.1],
+  [-15.7, 7.1],
+  [-15.7, 5],
+  [-17.4, 5],
+]
 export function vacherot() {
   for (const side of [1, -1]) {
     const at = (x: number) => cx + side * (x - cx)
@@ -576,7 +523,7 @@ export function vacherot() {
       side > 0 ? 0 : 180,
     )
     for (const s of [-1, 1]) {
-      pot(at(-18.15), 0.42, cz + s * 1.74, side > 0 ? 'petunia' : 'potted')
+      pot(at(-18.15), 0.42, cz + s * 1.74, 0.86, side * s > 0 ? whites : undefined)
       relief(
         'vacherot-lawn' + s * side,
         () => lawn(s * side),
@@ -590,7 +537,7 @@ export function vacherot() {
         side > 0 ? 0 : 180,
       )
       turfed(
-        outline.map(([u, v]): [number, number] => [at(u), cz + s * v]),
+        mown.map(([u, v]): [number, number] => [at(u), cz + s * v]),
         () => 0.03,
       )
       // Wall fountains sit in the four corners and face the centre.
@@ -616,8 +563,22 @@ export function vacherot() {
         turn,
       )
       water('rill', () => slab(0, -0.002, 1.5, 0.24, 0.002, 1.3, 0x3d4b43), x, z, turn)
-      leaves('trail', x, 1.6, z, 1.15, turn, 0.7)
-      leaves('potted', x, 1.44, z, 1.1, turn, 0.42)
+      // Yellow flowers fill the trough. A45514.
+      group(x, 0, z, turn, () =>
+        grow(
+          'marigold',
+          Array.from({ length: 7 }, (_, i) => ({
+            x: (i - 3) * 0.13,
+            y: 1.54,
+            z: 0.1 + 0.07 * (i % 2),
+            size: 0.8,
+            height: 0.62 + 0.1 * Math.sin(3 * i),
+            turn: 2.4 * i,
+            tilt: new T.Vector3(0.12 * (i - 3), 1, 0.35).normalize(),
+            colour: [0xe2b43c, 0xe9c860][i % 2],
+          })),
+        ),
+      )
       // Lily pads in the round pool.
       const q = (heading * Math.PI) / 180,
         px = x + Math.sin(q) * 2.55,
@@ -648,21 +609,31 @@ export function vacherot() {
           [-16.8, 4.2, 0.64],
         ].map(([u, v, k]) => ({ x: at(u), y: 0, z: cz + s * v, size: k * 1.05, height: k, turn: u * 97 + v * 41 })),
       )
-      plant('nasturtium', [
-        [-16.4, 5.2, 1.25],
-        [-16, 4, 1.15],
-        [-18.9, 7, 1.2],
-        [-20, 7.1, 1.15],
-        [-16.5, 3, 0.95],
-        [-20.9, 3.75, 0.62],
-      ])
-      plant('bedding', [
-        [-17.4, 2.5, 0.95],
-        [-16.4, 2.4, 0.95],
-        [-17.3, 3.4, 0.9],
-        [-21, 6.7, 0.95],
-        [-20.2, 6.6, 0.6],
-      ])
+      // Deep borders behind the lawn and in its far corner. A45514.
+      const bed = (line: [number, number][], front: (u: number, v: number) => number) => {
+        const [u, v] = [0, 1].map((k) => line.map((p) => p[k]))
+        const mid = (list: number[]) => (Math.min(...list) + Math.max(...list)) / 2,
+          span = (list: number[]) => Math.max(...list) - Math.min(...list)
+        box(at(mid(u)), 0, cz + s * mid(v), span(u) - 0.5, 0.045, span(v) - 0.4, 0x33291c)
+        mixedBorder(
+          line.map(([u, v]) => [at(u), cz + s * v] as const),
+          { front: (x, z) => front(cx + side * (x - cx), s * (z - cz)) },
+        )
+      }
+      bed(border, (u) => u + 17.7)
+      bed(corner, (_u, v) => v - 6.35)
+      // A soft-leaved clump by the yew at the edge of the lawn.
+      grow(
+        'broadleaf',
+        Array.from({ length: 11 }, (_, i) => ({
+          x: at(-20.75) + 0.15 * Math.sqrt(i) * Math.cos(2.4 * i),
+          y: 0.02,
+          z: cz + s * 3.75 + 0.15 * Math.sqrt(i) * Math.sin(2.4 * i),
+          size: 0.58,
+          height: 0.95 - 0.04 * i + 0.1 * Math.sin(5 * i),
+          turn: 2.4 * i,
+        })),
+      )
       // Broad and small leaves mixed, heaped above the clipped hedge.
       const mixed = [
         ...[-19.4, -18.7, -17.9, -17.2, -16.5].map((u) => [u, 8]),
@@ -686,8 +657,7 @@ export function vacherot() {
     }
   }
   // A larger pot stands where the north path leaves the lawn.
-  pot(-22.84, 0, 331.28, 'petunia', 1.45)
-  leaves('nasturtium', -22.84, 0.62, 331.28, 0.92)
+  pot(-22.84, 0, 331.28, 1.45)
   // Centre basin inside a grass ring with rose bushes.
   relief('vacherot-centre', centrepiece, cx, 0.02, cz, 1, 1, 1, 0xffffff)
   relief(

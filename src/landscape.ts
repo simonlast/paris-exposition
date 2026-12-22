@@ -5,7 +5,7 @@ import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayCanopy, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
-import { avenueBeds } from './flowerBeds.ts'
+import { avenueBeds, maitrisePlots } from './flowerBeds.ts'
 import { flowerBed, lawn } from './gardens.ts'
 import { quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
@@ -521,10 +521,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     // The street between the gardens is only paving, and this bed ends south
     // of it. Keep the samples of the longer beds that stood here before.
     for (let i = 0; i < (s < 0 ? 64 : 32); i++) rnd()
-    // A47970 shows none on the west side.
-    if (s > 0) flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
+    if (s > 0) maitrisePlots()
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
-    if (s > 0) bed(15, 226, 9, 16)
+    if (s > 0) bed(15, 226, 9, 16, 'mixed', false)
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue

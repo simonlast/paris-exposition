@@ -66,15 +66,17 @@ export const seats: Seat[] = [
   // A45572S. On the turf beside the figure.
   [36.12, 202.72, 148],
   [35.6, 202.95, 156],
-  // A47095 and A47094X. The row before the entrance hedge, and the knot of
-  // chairs at its end. Set out from the steps, since the camera is not fitted.
-  ...row([26.9, 221.2], [26.5, 225.2], 7, 268),
-  [27.2, 226.2, 238],
-  [27.0, 227.1, 214],
-  [27.7, 227.6, 306, 'iron'],
-  [28.4, 227.9, 172, 'arm'],
-  [28.1, 226.7, 40],
-  [28.9, 227.2, 318],
+  // A47095 and A47094X. The row before the southern shrubs, and the knot of
+  // chairs at its end. A47206S has more along both sides of the way in.
+  ...row([18.2, 237.3], [23.2, 237.2], 7, 180),
+  [25.3, 235.6, 238],
+  [25.1, 236.5, 214],
+  [25.8, 237, 306, 'iron'],
+  [26.5, 237.3, 172, 'arm'],
+  [26.2, 236.1, 40],
+  [27, 236.6, 318],
+  ...row([18.7, 225.4], [23.8, 225.5], 6, 176),
+  ...row([19.1, 232.4], [24.2, 232.3], 6, 5),
   // A45525. Along the foot of the Italian front.
   [-20.46, -133.92, 86],
   [-21.07, -133.12, 98],
