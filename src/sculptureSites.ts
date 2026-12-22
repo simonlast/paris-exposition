@@ -173,6 +173,8 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
+    // The panel below the bunch is a deeper gold than the bunch itself (A45572S).
+    low: { under: 2, colour: 0x8c7a56 },
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {

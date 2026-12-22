@@ -104,9 +104,9 @@ export const seats: Seat[] = [
   [26.3, 229.2, 338],
   [27.0, 229.4, 17],
   [28.7, 229.25, 44],
-  // A45572S. On the turf beside the figure.
-  [36.05, 197.75, 338],
-  [35.55, 197.95, 330],
+  // A45572S. At the edge of the turf before the figure, turned towards the steps.
+  [36.05, 198.05, 72],
+  [35.58, 197.95, 66],
   // A47095 and A47094X. The row on the grass before the shrubs, and the knot of
   // chairs at its end. Depths come from the height of a chair, since the
   // ground there lay lower than the scene has it.

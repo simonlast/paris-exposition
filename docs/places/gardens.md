@@ -68,6 +68,7 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - The scales of the fence rosettes are olive inside thick white beads. From along the fence only the beads show.
 - The fruit and flowers on both sides of the arcade's piers are one casting, `arcade-fruit`. No plate shows the side toward the shops.
 - The arcade's fascia is too bright and flat, and its lacquer too dull. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
+- La Maîtrise's upper storeys are settled from A47095, A45572S and the air photograph together (`upper()` in `src/maitrise.ts`). The piers of the arcade still lie up to 13 pixels of 1,870 off in A45572S. The jars there should be rounder and greyer, with loose roses, and the bank beside the steps is planted, not mown.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.
 - La Maîtrise: build the hall, its stair and the tea room (*La Construction moderne*, 6 September 1925, plan p. 582, plates 195 and 196) and let people in.
