@@ -1,0 +1,125 @@
+[
+ {
+  "id": "2afa05e1?core=ready quick",
+  "date": "2026-12-22T19:45:37.121Z",
+  "sha": "2afa05e1",
+  "now": "",
+  "next": "?core=ready",
+  "mac": false,
+  "total": {
+   "now": {
+    "triangles": 8.65,
+    "own": 28.4,
+    "worst": 0.3607,
+    "opens": 148.6,
+    "ready": 148.6,
+    "shapes": 1403,
+    "pictures": 1933
+   },
+   "next": {
+    "triangles": 7.69,
+    "own": 29.2,
+    "worst": 0.3613,
+    "opens": 227.5,
+    "ready": 227.5,
+    "shapes": 1765,
+    "pictures": 1938
+   }
+  },
+  "places": [
+   {
+    "name": "cours",
+    "now": {
+     "own": 50.7,
+     "triangles": 17373043,
+     "calls": 824,
+     "whole": 0.1441,
+     "worst": 0.6526
+    },
+    "next": {
+     "own": 45.5,
+     "triangles": 13454993,
+     "calls": 820,
+     "whole": 0.1441,
+     "worst": 0.6526
+    },
+    "apart": 0.0123
+   },
+   {
+    "name": "garden",
+    "now": {
+     "own": 35.7,
+     "triangles": 9571350,
+     "calls": 335,
+     "whole": 0.0363,
+     "worst": 0.3329
+    },
+    "next": {
+     "own": 30.2,
+     "triangles": 8511723,
+     "calls": 329,
+     "whole": 0.0362,
+     "worst": 0.3331
+    },
+    "apart": 0.0274
+   },
+   {
+    "name": "esplanade",
+    "now": {
+     "own": 18.3,
+     "triangles": 7928070,
+     "calls": 152,
+     "whole": 0.0492,
+     "worst": 0.3128
+    },
+    "next": {
+     "own": 26.1,
+     "triangles": 7319401,
+     "calls": 150,
+     "whole": 0.0491,
+     "worst": 0.3129
+    },
+    "apart": 0.0476
+   },
+   {
+    "name": "flower-bed-back",
+    "now": {
+     "own": 14.3,
+     "triangles": 4914062,
+     "calls": 77,
+     "whole": 0.1213,
+     "worst": 0.3867
+    },
+    "next": {
+     "own": 15.2,
+     "triangles": 4797618,
+     "calls": 77,
+     "whole": 0.1213,
+     "worst": 0.3867
+    },
+    "apart": 0.0007
+   },
+   {
+    "name": "crossing",
+    "now": {
+     "own": 39.3,
+     "triangles": 7487275,
+     "calls": 585,
+     "whole": 0.0307,
+     "worst": 0.1186
+    },
+    "next": {
+     "own": 38.8,
+     "triangles": 6696537,
+     "calls": 585,
+     "whole": 0.0307,
+     "worst": 0.121
+    },
+    "apart": 0.0133
+   }
+  ],
+  "flights": [],
+  "flicker": [],
+  "note": "First quick run"
+ }
+]

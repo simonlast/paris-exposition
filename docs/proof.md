@@ -31,7 +31,7 @@ The slow reference is the mean of 64 pictures of a view, each moved by a part of
 
 - **Difference** is [FLIP](https://research.nvidia.com/publication/2020-07_flip-difference-evaluator-alternating-images), for a 13-inch screen at half a metre. Ours gives the same numbers as NVIDIA's program to within 0.001. Look at the worst patch first. A mean hides one broken window.
 - **Flicker** is change from frame to frame that the reference does not make. Read it from the movements named "slowly", less than a pixel a frame. At full speed a wrong shape that moves across the screen counts too.
-- `zoom-<view>.png` holds the place where the versions differ most, five times enlarged: old, new, reference.
+- `zoom-<view>.png` holds the place where the versions differ most, five times enlarged: old, new, reference. The sheets in `blind/` have the reference in the middle and a version on each side. Tell the judge that, or cut the middle out: a judge who took the middle for a version spoiled two judgings.
 
 The reference is not perfect. It keeps the texture sharpness of an ordinary frame, and grass on lawns only follows its own distance rule. The report lists any rule that no longer found its line in the source ([patch.mjs](../tools/proof/patch.mjs)).
 

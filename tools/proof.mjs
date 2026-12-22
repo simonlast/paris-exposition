@@ -25,7 +25,16 @@ import {
 } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { installMeter } from './perfPage.mjs'
-import { stills, close, flights, clips } from './proof/views.mjs'
+import {
+  stills as usual,
+  close,
+  flights,
+  clips,
+  places,
+  surprises,
+  benchClips,
+  benchFlights,
+} from './proof/views.mjs'
 import { compare, median, slowest } from './proof/measure.js'
 import { patch } from './proof/patch.mjs'
 
@@ -38,8 +47,13 @@ if (!['speed', 'looks', 'scale', 'load'].includes(mode) || !option('old') || !op
 }
 const gpu = args.includes('--gpu')
 const only = option('only')?.split(',')
-const wanted = (list) =>
-  only ? [...list, ...(list === stills ? close : [])].filter((v) => only.includes(v.name)) : list
+// The places of the benchmark (docs/bench.md) instead of the usual views.
+const bench = args.includes('--bench')
+let stills = usual
+const wanted = (list) => {
+  const some = only ?? (bench && list !== stills ? [...benchFlights, ...benchClips] : undefined)
+  return some ? [...list, ...(list === usual ? close : [])].filter((v) => some.includes(v.name)) : list
+}
 const root = realpathSync(resolve(import.meta.dirname, '..'))
 const out = join(root, '.test/proof', option('name') ?? mode)
 // With --keep, slow reference pictures of still views that are there already stay.
@@ -76,6 +90,11 @@ function version(side) {
 }
 const sides = { old: version('old'), new: version('new') }
 
+if (bench) {
+  const { comparisonViews } = await import(join(sides.new.path, 'src/matches.ts'))
+  stills = [...places, ...surprises(comparisonViews, sides.new.sha)]
+}
+
 const launch = () =>
   chromium.launch({
     ...(existsSync('/opt/pw-browsers/chromium')
@@ -94,7 +113,30 @@ const launch = () =>
 // Runs before the page's own scripts.
 function prepare({ flags, finer }) {
   for (const flag of flags) window.renderProbe[flag] = true
-  if (finer) window.proofFiner = finer
+  if (finer) {
+    window.proofFiner = finer
+    // Many moved pictures a pixel can hold sharper textures than one frame may show.
+    const give = WebGL2RenderingContext.prototype.shaderSource
+    WebGL2RenderingContext.prototype.shaderSource = function (shader, text) {
+      const mark = '#define texture2D texture\n'
+      if (
+        this.getShaderParameter(shader, this.SHADER_TYPE) === this.FRAGMENT_SHADER &&
+        text.includes(mark)
+      ) {
+        const lines = text.replace(mark, '#define texture2D proofTexture\n').split('\n')
+        const at = lines.findLastIndex((l) => /^\s*precision \w+ \w+;/.test(l))
+        lines.splice(
+          at + 1,
+          0,
+          'vec4 proofTexture(highp sampler2D s, highp vec2 p) { return texture(s, p, -2.0); }',
+          'vec4 proofTexture(highp sampler2D s, highp vec2 p, highp float b) { return texture(s, p, b - 2.0); }',
+        )
+        text = lines.join('\n')
+        window.proofSharpened = (window.proofSharpened ?? 0) + 1
+      }
+      return give.call(this, shader, text)
+    }
+  }
   window.proofDevices = []
   // What each part of the first opening takes, in milliseconds.
   const open = []
@@ -149,11 +191,23 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
     if (m.type() === 'error' && !/vite|WebSocket/i.test(m.text()))
       faults[side.side].add(m.text().slice(0, 300))
   })
+  // What a place still waits for: rooms and paintings load when a visitor comes near.
+  const loading = new Set()
+  page.on('request', (r) => loading.add(r))
+  for (const end of ['requestfinished', 'requestfailed']) page.on(end, (r) => loading.delete(r))
+  page.arrive = async (view) => {
+    for (let calm = 0, i = 0; calm < 2 && i < 30; i++) {
+      await page.evaluate((v) => window.proof.visit(v), view)
+      await page.waitForTimeout(250)
+      calm = loading.size ? 0 : calm + 1
+    }
+  }
   await page.addInitScript(installMeter)
   await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer })
   const search = [plain ? '' : side.query, query].filter(Boolean).join('&')
   await page.goto(base + 'tools/proof/page.html' + (search && '?' + search))
   await page.waitForFunction(() => window.proof)
+  if (!gpu) await page.evaluate(() => (window.proofQuiet = 0))
   const info = await page.evaluate((v) => window.proof.open(v), stills[0].view)
   if (gpu && /swiftshader|llvmpipe/i.test(info.card)) throw Error('No GPU here')
   return { page, info }
@@ -246,6 +300,7 @@ async function visit(server, side, { query, views, paths } = {}) {
       flights: {},
     }
     for (const { name, view } of views) {
+      if (bench) await page.arrive(view)
       const n = gpu ? 14 : 2
       // Turning a hair each time, so that nothing is kept from the last frame.
       const frames = Array.from({ length: n }, (_, i) => ({
@@ -447,7 +502,7 @@ async function scale() {
   write(
     `## Scale: ${sides.old.name} against ${sides.new.name}`,
     '',
-    `On ${machine()}. Every triangle ${near ? 'of the shapes that reach within ' + near.split(',')[2] + ' m of ' + near.split(',').slice(0, 2) : 'of the scene'} is cut in 4, 9 or 25. In brackets: millions of triangles drawn.`,
+    `On ${machine()}. Every triangle ${near ? 'of the shapes that reach within ' + near.split(',')[2] + ' m of ' + near.split(',').slice(0, 2) : 'of the scene'} is cut in 4, 9 or 25, and leaves, petals and blades become as many smaller ones instead. In brackets: millions of triangles drawn.`,
     '',
   )
   write(
@@ -465,7 +520,7 @@ async function scale() {
         n === 1
           ? 'today'
           : detail
-            ? `×${detail.factor.toFixed(1)}, ${(detail.after / 1e6).toFixed(0)} M`
+            ? `×${detail.factor.toFixed(1)}, ${(detail.after / 1e6).toFixed(0)} M, ${((detail.leaves ?? 0) / 1e6).toFixed(0)} M of them foliage`
             : '×' + n * n
       if (!good.length)
         write(
@@ -495,7 +550,7 @@ async function looks() {
   })
   const names = {
     stills: wanted(stills),
-    clips: wanted(clips).map((c) => (gpu ? c : short(c))),
+    clips: args.includes('--stills') ? [] : wanted(clips).map((c) => (gpu ? c : short(c))),
   }
   const samples = { still: Number(option('samples') ?? 64), clip: Number(option('clipSamples') ?? 24) }
   const files = { old: {}, new: {}, 'old-true': {}, 'new-true': {} }
@@ -526,16 +581,25 @@ async function looks() {
     const base = server.resolvedUrls.local[0]
     try {
       for (const slow of side.side === 'new' && same ? [false] : [true, false]) {
-        const ready = names.stills.map(({ name }) => `${side.side}-true-${name}.png`)
-        if (slow && args.includes('--keep') && ready.every((f) => existsSync(join(out, f)))) {
-          names.stills.forEach(({ name }, i) => (files[`${side.side}-true`][name] = [ready[i]]))
+        const mine = side.side + (slow ? '-true' : '')
+        const ready = names.stills.map(({ name }) => `${mine}-${name}.png`)
+        if (
+          side.side === 'old' &&
+          args.includes('--keep') &&
+          ready.every((f) => existsSync(join(out, f)))
+        ) {
+          names.stills.forEach(({ name }, i) => (files[mine][name] = [ready[i]]))
+          if (!slow) {
+            const { width, ...kept } = JSON.parse(readFileSync(join(out, 'kept.json'), 'utf8'))
+            pictureWidth = width
+            Object.assign(report, kept)
+          }
           continue
         }
         const browser = await launch()
         // The reference is always drawn the old way, by the version's own scene.
         const { page, info } = await open(browser, base, side, slow ? { finer: 4, plain: true } : {})
         pictureWidth = info.size[0]
-        if (!gpu) await page.evaluate(() => (window.proofQuiet = 0))
         const who = side.side + (slow ? '-true' : '')
         say(who, 'open')
         if (gpu && !slow && names.stills.length)
@@ -544,6 +608,7 @@ async function looks() {
           })
         for (const { name, view } of names.stills) {
           let data
+          if (bench) await page.arrive(view)
           if (slow)
             data = await page.evaluate((o) => window.proof.slowly(o), {
               view,
@@ -551,11 +616,12 @@ async function looks() {
               samples: samples.still,
             })
           else {
-            const { picture, settled } = await page.evaluate((o) => window.proof.stand(o), {
+            const { picture, settled, ...cost } = await page.evaluate((o) => window.proof.stand(o), {
               view,
               frames: gpu ? 25 : 4,
             })
             data = picture
+            ;((report.cost ??= {})[name] ??= {})[side.side] = { ...cost, own: median(cost.own) }
             if (!settled) (report.restless ??= []).push(`${side.name}: ${name}`)
           }
           keep(who, name, data)
@@ -578,7 +644,14 @@ async function looks() {
             )
           say(who, name)
         }
+        const memory = await page.evaluate(() => window.proof.memory())
         await browser.close()
+        if (!slow) (report.opening ??= {})[side.side] = { ...info, memory }
+        if (!slow && side.side === 'old')
+          writeFileSync(
+            join(out, 'kept.json'),
+            JSON.stringify({ cost: report.cost, opening: report.opening, width: pictureWidth }),
+          )
         if (slow) report.unmatched = { ...report.unmatched, [side.side]: rules.missing() }
       }
     } finally {

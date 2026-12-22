@@ -20,7 +20,7 @@ on:
       proof:
         description: Compare two versions instead (docs/proof.md), by their speed, their looks against a slow reference, or with finer and finer shapes
         type: choice
-        options: ['no', speed, looks, scale, load]
+        options: ['no', speed, looks, scale, load, bench]
         default: 'no'
       old:
         description: For a comparison, a commit, with switches such as 36675529 or main?core=old
@@ -189,7 +189,7 @@ jobs:
   proof:
     if: inputs.proof && inputs.proof != 'no'
     runs-on: ${{ inputs.mac || 'macos-15' }}
-    timeout-minutes: 75
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
         with:
@@ -209,7 +209,8 @@ jobs:
         # Extra options are split at spaces on purpose, and never run as code.
         run: |
           set -f
-          node tools/proof.mjs "$MODE" "--old=$OLD" "--new=$NEW" --gpu --name=result $EXTRA
+          if [ "$MODE" = bench ]; then node tools/bench.mjs "$NEW" --gpu --name=../proof/result $EXTRA
+          else node tools/proof.mjs "$MODE" "--old=$OLD" "--new=$NEW" --gpu --name=result $EXTRA; fi
       - run: cat .test/proof/result/report.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v7

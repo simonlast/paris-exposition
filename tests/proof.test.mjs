@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { finer } from '../tools/proof/detail.js'
-import { compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
-import { clips, flights, stills } from '../tools/proof/views.mjs'
+import { denser, finer, loose } from '../tools/proof/detail.js'
+import { atRest, compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
+import { clips, flights, places, stills, surprises } from '../tools/proof/views.mjs'
+import { summary } from '../tools/proof/score.mjs'
+import { page } from '../tools/proof/scorePage.mjs'
 
 const order = ['old', 'new', 'new', 'old', 'old', 'new', 'new', 'old']
 const runs = (value) => order.map((side, i) => ({ side, value: value(side, i) }))
@@ -106,4 +108,84 @@ test('every view and movement has a name of its own', () => {
   assert.equal(new Set(names).size, names.length)
   for (const { frames, lead } of clips) assert.ok(frames.length > lead + 2)
   for (const { frames } of flights) assert.equal(frames.length, 48)
+})
+
+test('a scene is at rest when only its shadow and reflections still take turns', () => {
+  const turns = (i) => (i % 3 ? 5e6 : 9e6)
+  const frames = (n, count) => Array.from({ length: n }, (_, i) => count(i))
+  assert.ok(atRest(frames(60, turns), 60))
+  assert.ok(!atRest(frames(59, turns), 60))
+  assert.ok(
+    !atRest(
+      frames(60, (i) => turns(i) + i * 2e4),
+      60,
+    ),
+  )
+})
+
+test('foliage gets more and smaller leaves, not leaves cut in pieces', () => {
+  const corners = []
+  for (let i = 0; i < 50; i++) corners.push(i, 0, 0, i + 0.5, 0, 0, i, 0.5, 0)
+  const leaves = new T.BufferGeometry()
+  leaves.setAttribute('position', new T.Float32BufferAttribute(corners, 3))
+  leaves.addGroup(30, 60)
+  assert.equal(loose(new T.SphereGeometry(1, 32, 16)), undefined)
+  denser(leaves, 3)
+  assert.equal(leaves.index.count, 50 * 3 * 9)
+  assert.deepEqual([leaves.groups[0].start, leaves.groups[0].count], [270, 540])
+  assert.equal(new Set(loose(leaves)).size, 450)
+  let area = 0
+  const p = leaves.attributes.position,
+    [a, b, c] = [new T.Vector3(), new T.Vector3(), new T.Vector3()]
+  for (let i = 0; i < leaves.index.count; i += 3) {
+    ;[a, b, c].forEach((v, k) => v.fromBufferAttribute(p, leaves.index.getX(i + k)))
+    area += b.sub(a).cross(c.sub(a)).length() / 2
+  }
+  assert.ok(Math.abs(area - 50 * 0.125) < 1e-3)
+  leaves.computeBoundingBox()
+  assert.ok(leaves.boundingBox.min.x >= -1e-6 && leaves.boundingBox.max.x <= 49.5 + 1e-6)
+})
+
+test('each commit meets other places that nobody could tune for', () => {
+  const cameras = Array.from({ length: 40 }, (_, i) => ({ id: i, x: i, z: 0, y: 1.6, yaw: 0, pitch: 0 }))
+  const names = (sha) => surprises(cameras, sha).map((p) => p.name)
+  assert.deepEqual(names('2afa05e1'), names('2afa05e1'))
+  assert.notDeepEqual(names('2afa05e1'), names('49784dc5'))
+  assert.equal(new Set([...places, ...surprises(cameras, '49784dc5')].map((p) => p.name)).size, 16)
+})
+
+test('the benchmark keeps speed, closeness and freezes apart', () => {
+  const visit = (side, ms, freeze) => ({
+    side,
+    first: 9000,
+    settled: 9000,
+    memory: { buffers: 1, textures: 1 },
+    stills: { garden: { all: [ms], own: [1], triangles: 1e6, calls: 1 } },
+    flights: { rise: { all: [...Array(39).fill(ms), freeze] } },
+  })
+  const looks = {
+    stills: [
+      {
+        name: 'garden',
+        old: { mean: 0.1, worst: 0.4 },
+        new: { mean: 0.1, worst: 0.2 },
+        between: { worst: 0.1 },
+      },
+    ],
+    clips: [],
+  }
+  const speed = { visits: [visit('old', 100, 100), visit('new', 50, 6000)] }
+  const entry = summary({
+    sha: 'a',
+    now: '',
+    next: '?core=new',
+    gpu: true,
+    looks,
+    speed,
+    date: '2026-12-22T00:00:00Z',
+  })
+  assert.deepEqual([entry.total.now.ms, entry.total.next.ms], [100, 50])
+  assert.deepEqual([entry.total.now.worst, entry.total.next.worst], [0.4, 0.2])
+  assert.equal(entry.total.next.longest, 6000)
+  assert.match(page([entry]), /"longest":6000/)
 })

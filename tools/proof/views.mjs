@@ -12,6 +12,51 @@ export const close = [
   ['polish-bench', [199.06, -122.4, 1.5, 160, -8]],
 ].map(([name, pose]) => ({ name, view: view(pose) }))
 
+// The benchmark's places: what breaks a renderer, not what looks best. The scene at
+// each may change as it gets better. See docs/bench.md.
+export const places = [
+  ['cours', [-22.15, -184, 1.62, 180, 13]],
+  ['garden', [0, 94, 1.72, 176, 6]],
+  ['esplanade', [0, 150, 1.62, 180, 3]],
+  ['flower-bed', [-11.2, 402, 1.45, 262, -30]],
+  ['flower-bed-back', [-6.6, 402, 1.62, 262, -10]],
+  ['pergola', [-8.6, 336, 1.5, 270, -15]],
+  ['crossing', [13, 0, 1.72, -90, 5]],
+  ['relief', [-11.9, 70.94, 1.62, 0, 10]],
+  ['shop-glass', [11.25, 2, 1.72, 0, 17]],
+  ['italian-room', [-29.7, -132.3, 1.6, -137.4, -20]],
+  ['river', [-103, 10, 7, 92, -8]],
+  ['map', [0, 590, 620, 0, -62]],
+].map(([name, pose]) => ({ name, view: view(pose) }))
+
+// Places nobody can tune for: three cameras of photographs and one spot in the air,
+// drawn by the commit itself, so every new version meets others.
+export function surprises(cameras, sha) {
+  let seed = parseInt(sha.slice(0, 8), 16)
+  const next = () => {
+    seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0
+    return ((seed ^ (seed >>> 13)) >>> 0) / 2 ** 32
+  }
+  const list = cameras.filter((m) => !m.flight)
+  const picked = Array.from({ length: 3 }, () => list.splice(Math.floor(next() * list.length), 1)[0])
+  return [
+    ...picked.map((m) => ({
+      name: 'photo-' + m.id,
+      view: view([m.x, m.z, m.y, m.yaw, m.pitch]),
+    })),
+    {
+      name: 'air',
+      view: view([
+        next() * 60 - 30,
+        next() * 400 - 200,
+        20 + next() * 60,
+        next() * 360,
+        -10 - next() * 30,
+      ]),
+    },
+  ]
+}
+
 const between = (from, to, count) =>
   Array.from({ length: count }, (_, i) => {
     const t = i / (count - 1)
@@ -29,6 +74,8 @@ export const flights = [
   ['rise', [0, 150, 1.62, 0, 3], [0, 590, 620, 0, -62]],
   ['over', [0, -150, 35, 180, -22], [0, 380, 35, 180, -22]],
 ].map(([name, from, to]) => ({ name, frames: between(from, to, steps) }))
+
+export const benchFlights = ['gardens', 'cours', 'rise']
 
 // Short pieces of movement at 30 frames a second: 1.4 metres a second on foot, 20
 // degrees a second turning, 12 metres a second aloft. Each comes a second time at a
@@ -61,4 +108,8 @@ export const clips = [
       by.map((v) => v / 20),
     ),
   },
+])
+export const benchClips = ['walk-garden', 'walk-esplanade', 'turn-cours'].flatMap((n) => [
+  n,
+  n + '-slowly',
 ])
