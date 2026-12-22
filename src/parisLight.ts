@@ -45,6 +45,13 @@ function exposure(id: string) {
     case 'A45525':
     case 'A46137S':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // Summer morning. The hoods throw their shadow down to the left.
+    case 'A46338S':
+      return { sun: paris(195, 9.9), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // 5 November, about noon. South faces and the cut corners beside them are
+    // lit, and faces along the avenue are just out of the sun.
+    case 'A47920':
+      return { sun: paris(309, 12.1), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':

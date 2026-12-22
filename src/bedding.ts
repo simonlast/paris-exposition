@@ -1620,11 +1620,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
       // Turf comes and goes with the visitor, so its plots are smaller.
-<<<<<<< HEAD
-      const wide = grasses.has(kind) || kind === 'box' ? 6 : 11
-=======
-      const wide = kind === 'box' ? 3.5 : kind === 'sward' ? 6 : 11
->>>>>>> origin/claude/project-thread-x4vtsr
+      const wide = kind === 'box' ? 3.5 : grasses.has(kind) ? 6 : 11
       const form =
         (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
         species[kind].forms

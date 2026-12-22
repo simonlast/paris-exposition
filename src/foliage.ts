@@ -68,8 +68,8 @@ export const treeForm = ({ x, z, angle, wall }: Pick<Planting, 'x' | 'z' | 'angl
   wall
     ? 3
     : z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
-      ? 2
-      : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+    ? 2
+    : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
 // the nominal height. The grown forms stand 12.9 m, so this keeps every
 // registered skyline.
