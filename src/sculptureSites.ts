@@ -574,7 +574,7 @@ const placed: Site[] = [
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
-const resting = new Set(['sweden-triton', 'court-garland'])
+const resting = new Set(['sweden-triton'])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(
@@ -627,8 +627,7 @@ function nicheStatues(): Site[] {
 // On the lawn of the Société des artistes décorateurs, A47966S.
 function courtFigures(): Site[] {
   const { middle, north, figures } = decorators
-  return figures
-    .map(({ cast, x, z, foot, height, scale, facing }) => ({
+  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
     name: 'Decorators · ' + cast.replace('court-', ''),
     cast,
     stuff: 'greystone',
