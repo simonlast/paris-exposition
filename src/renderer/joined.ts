@@ -99,6 +99,8 @@ type Group = {
   shapes: Map<T.BufferGeometry, Place>
   // Whether the backs of its faces are left out.
   culls: boolean
+  // Whether nothing can be seen through it, and its shader moves no vertex.
+  solid: boolean
   items: Item[]
   boxes: T.Box3[]
   // The full version of each piece.
@@ -348,7 +350,7 @@ function finishFrom(
 
 // Whether a finish places a copy only as part of the whole move to the world, so
 // that a set which has been moved can be taken as copies placed there directly.
-const uses = new Map<T.Material, { movable: boolean; counts: boolean }>()
+const uses = new Map<T.Material, { movable: boolean; counts: boolean; solid: boolean }>()
 function useOf(m: T.Material) {
   let use = uses.get(m)
   if (!use) {
@@ -366,6 +368,10 @@ function useOf(m: T.Material) {
           name in { ...m.defines, ...shader.defines } ? all : '',
         )
         .includes('gl_InstanceID'),
+      // Without holes, and every vertex stands where the shape has it.
+      solid:
+        !/\bdiscard\b/.test(shader.fragmentShader) &&
+        !/\b(transformed|mvPosition|gl_Position)\b[\w.[\]]*\s*[-+*/]?=[^=]/.test(shader.vertexShader),
     }
     uses.set(m, use)
   }
@@ -653,7 +659,9 @@ const layoutOf = (g: T.BufferGeometry) =>
   vertexNames(g)
     .map((k) => k + kind(g.attributes[k]))
     .join()
-function join(members: Part[], fine: boolean) {
+// With `least`, shapes of so many triangles or more may be cut in pieces.
+function join(members: Part[], least?: number) {
+  const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
   // Several shells may share the same vertices and corners.
@@ -672,7 +680,7 @@ function join(members: Part[], fine: boolean) {
   const cuttable = (g: T.BufferGeometry) => {
     if (readyIn(g)) return true
     const { count } = g.index ?? g.attributes.position
-    return Math.min(count, g.drawRange.count) >= 3 * smallest && !makers.get(g)!.refills
+    return Math.min(count, g.drawRange.count) >= 3 * least! && !makers.get(g)!.refills
   }
   const order = [...makers.keys()]
   if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
@@ -704,7 +712,7 @@ function join(members: Part[], fine: boolean) {
       cuts: cut(g, from, count),
     }
     corners += count
-    if (fine && count >= 3 * smallest && !(count % 3) && g.attributes.position.itemSize === 3)
+    if (least && count >= 3 * least && !(count % 3) && g.attributes.position.itemSize === 3)
       place.source = { g, from, scale: e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1 }
     shapes.set(g, place)
     alike.push([g, place])
@@ -765,7 +773,7 @@ function join(members: Part[], fine: boolean) {
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
 // shapes are all in another uses the lists of that one.
-function joinAll(sets: Part[][], fine: boolean) {
+function joinAll(sets: Part[][], least?: number) {
   const made = new Map<Part[], ReturnType<typeof join>>()
   const like = new Map<string, ReturnType<typeof join>[]>()
   const all = sets.map((members) => {
@@ -785,7 +793,7 @@ function joinAll(sets: Part[][], fine: boolean) {
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, fine)
+      const own = join(members, least)
       others.push(own)
       made.set(members, own)
       continue
@@ -970,6 +978,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   let store: ReturnType<typeof storeOf> | undefined
   // With WebGPU the card itself chooses what the eye sees of the shapes in pieces.
   const card = gl.getExtension('MARQUETRY_card') as Card | null
+  // It looks at a wall of two triangles as quickly as at a piece of a statue, so all
+  // that stands still can go to it. On the processor each small shape costs too much.
+  const least = !fine ? undefined : card && !probe?.lists ? 1 : smallest
   let chooser: Chooser | undefined
   // For the eye and what renderStatic draws, for the sun, and for any other camera.
   let views: Record<'eye' | 'sun' | 'other', ReturnType<Chooser['view']>> | undefined
@@ -1271,7 +1282,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       })
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
-    const made = joinAll([...sets.values()], fine)
+    const made = joinAll([...sets.values()], least)
     // Finishes that differ in a few lines share a shader.
     const shared = share(
       new Map(
@@ -1368,7 +1379,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         })
       }
       const [{ mesh: model }] = members
-      const material = model.material as T.Material
+      const material = model.material as T.MeshStandardMaterial
       const { copied, colour, own } = members[0]
       const finish = finishOf(key, () =>
         finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
@@ -1400,6 +1411,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         sheet,
         shapes,
         culls: material.side === T.FrontSide,
+        solid: useOf(material).solid && !material.displacementMap,
         items,
         boxes,
         ...listsOf(counts, starts, copies),
@@ -1588,6 +1600,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   // Have the card choose, once the items to look at are marked.
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0) {
     const { elements: at } = eye.matrixWorld
+    const projection = eye.projectionMatrix.elements
     by.choose({
       sides: planes,
       eye: [at[12], at[13], at[14]],
@@ -1595,6 +1608,16 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: 0.2 * texel,
+      // Mirrors are small, and the sun sees nearly everything.
+      hide:
+        by === views!.eye &&
+        projection[11] === -1 &&
+        !projection[2] &&
+        !projection[6] &&
+        !eye.reversedDepth &&
+        !probe?.unhidden
+          ? { view: eye.matrixWorldInverse.elements, projection }
+          : undefined,
       shown: bits,
     })
   }
@@ -1766,6 +1789,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       for (const item of items) item.number = numbered++
       made.number = chooser.add(
         items.flatMap(({ steps, number }) => steps!.map((copy) => ({ copy, item: number! }))),
+        group.solid && group.sheet!.layout.fields[0].type === 'float',
       )
     }
     if (probe?.plain !== undefined) group.all ??= group.items

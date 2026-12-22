@@ -15,6 +15,8 @@ export interface RenderProbe {
   plain?: boolean
   // With ?gpu, still choose the pieces on the processor.
   lists?: boolean
+  // With ?gpu, also draw what stands behind something else.
+  unhidden?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // With ?gpu, how many corners a view may have at first.
