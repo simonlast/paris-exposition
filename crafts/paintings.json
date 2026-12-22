@@ -38,8 +38,21 @@
           "shape": 0.94,
           "detail": 0.7,
           "crisp": 0.82,
+          "result": "beaten",
+          "why": "Simon found it blurry close up and dingy. The cleaning had taken out the thin contours, faces and hair along with the grain."
+        },
+        {
+          "n": 4,
+          "date": "2026-12-22",
+          "method": "Grain alone taken out of the plate average, one tone curve, hue by paint",
+          "shape": 0.91,
+          "detail": 0.71,
+          "crisp": 0.85,
           "result": "best",
-          "why": "Stains and grain are gone, faces and folds stand clear, and the sky has the blue of the June plate. Detail reads 0.02 lower, partly because the old copy shared some grain with this photograph."
+          "why": "A fresh judge preferred it clearly without knowing which was new. Profiles, hair, hands and folds are back, and the green skirt has its full width. Close crops are still soft, because the best plate gives a head about 25 pixels. Shape reads 0.03 lower only at the roofline, where the sky behind is now as pale as the wall. Within the painting it holds.",
+          "lost": [
+            "shape"
+          ]
         }
       ]
     },

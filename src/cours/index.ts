@@ -9,7 +9,7 @@ import { czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
-import { polandPavilion } from './poland.ts'
+import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
@@ -110,6 +110,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     }
   }
   add('Poland', frames.poland, true)
+  within(frames.poland, hallPaintings)
   add('Sweden', frames.sweden, true)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)

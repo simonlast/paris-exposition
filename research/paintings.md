@@ -34,10 +34,13 @@ All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC
 
 `tools/restore.py` starts from the same four plates and writes the picture now on the wall.
 
-1. The lightness is split into six scales. At each one a mark is kept only as far as separate plates share it, and faint broad patches go. The finest scale agrees only 14% on average, which is mostly film grain, and the broadest 94%.
-2. Hand-drawn lines in `tools/adlerRegions.json` name nine paints: sky, white, ground, two flesh tones, madder, blue dress, green dress and hair. A random walker grows them to the drawn edges.
-3. Each paint takes one colour, with a quarter to two fifths of its own slow changes kept. The blue is the June plate's, where the sky is 0.45, 0.52, 0.80 of the cloud beside it. The autumn plates show 0.6 to 0.7 in all three, because of haze and faded dyes.
-4. The wall is drawn at 263 pixels to the metre. Lines are sharpened across and smoothed along. A faint tooth of lime and brush, about 1% in lightness, is generated and is not evidence.
+1. The grain of the average is measured on flat paint, in twelve upright strips, since it changes across the wall. BM3D then removes only what that grain explains. It runs at three strengths: the lightest on heads and hands, the strongest on open sky.
+2. Soft shading 3 to 22 pixels wide is kept only as far as separate plates share it, and never on a drawn contour. That takes out mottling. A fifth of the finest residue goes back, so the paint keeps its own surface.
+3. One curve for the whole wall lifts the haze. Hand-drawn lines in `tools/adlerRegions.json` name nine paints, and a random walker grows them to the drawn edges. They set only the hue, the evening of broad stains, and a small lift of sky and flesh. The blue is the June plate's, where the sky is 0.45, 0.52, 0.80 of the cloud beside it.
+4. The wall is drawn at 263 pixels to the metre with lines smoothed lightly along their length. A tooth of about 0.5% in lightness is generated and is not evidence.
+5. In the scene this wall stands in open shade all day. The picture is given 12 to 20% more light there, as the eye would.
+
+An earlier version kept only what plates share at every scale and gave each area one lightness. It lost the thin contours, faces and hair, and Simon found it blurry and dingy.
 
 A learned upscaler was not used. The published ones that look sharpest also invent faces, which cannot be checked here.
 
@@ -59,7 +62,7 @@ A45403, 6 June 1925, Auguste Léon, CC0 1.0, shows them from the front at 131 sc
 
 1. One homography from the nine visible corners lays all three panels flat.
 2. Sgraffito has two tones. Each point is scaled between the pale coat and the slate coat around it, which removes the shade of the trees.
-3. A coherence-enhancing shock filter smooths along each line and sharpens across it. It is mixed with a gentler threshold, because the filter alone closes eyes and fine hatching.
+3. A thin black line reaches the plate wide and grey. The tool searches for the crisp two-tone drawing that turns into the photograph when it is blurred as the scan is. Lines get back their width, and noses and lips open up. The slate is measured where it lies in broad areas, up to half a metre away. Hatching finer than the scan keeps part of its half tone, because forcing it to black and white would invent strokes.
 4. The scene cuts the lines 3 mm into the wall, so their edges catch the light. The depth is an assumption from the technique.
 
 What was restored:
@@ -103,9 +106,9 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 **Colour check.** The ratio of colour to tone does not change with haze. Measured on L’Architecture, seven plates made on three days agree within 13%, and the four distant ones within 5% of the plate used. White paint matches the plaster under it within 3% in L’Architecture and La Parure.
 
-**Cleaning, 22 December 2026.** Le Mobilier, La Rue and Le Théâtre are known only from across the court. Three quarters of their lightness is now what separate plates share, by the method of `tools/restore.py`, and the lines are sharpened across. All nine then lose some haze. Their middle tones go down by up to 6% and weak colours gain up to 42%. That amount is set by eye. It is not measured.
+**Cleaning, 22 December 2026.** Les Sports, L'Architecture, Les Jardins, La Parure and Le Théâtre lose some haze. Their middle tones go down by up to 6% and weak colours gain up to 42%. That amount is set by eye. It is not measured. In Le Théâtre, known only from across the court, three quarters of the lightness is what separate plates share. The other four stay as first drawn, because a blind comparison found the cleaned ones hardly better and Simon had approved these.
 
-**Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. On the three distant panels the whole border is, except for the title. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
+**Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
 
 ## Two paintings behind the porches of the Hôtel du Collectionneur
 
@@ -122,3 +125,24 @@ The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other h
 **Not seen in any plate:** about a quarter of each painting, behind the columns and behind the notice board in front of the east one. The paint beside it is continued there and settles to its mean colour. No figure was added.
 
 **Limit.** The plates resolve about 1 cm. Poses, limbs and drapery are the painter's. Faces are not legible.
+
+## The Twelve Months · Zofia Stryjeńska
+
+`tools/polish_hall.py` with `tools/polishHall.json`. Six of the eight walls of the hall of the Polish pavilion carried two months each, between pilasters of flowers and under garlands and triangles.
+
+| Months | Source | State |
+|---|---|---|
+| March, April | A73293, Auguste Léon, CC0 | Colour. About a third of the picture is in view |
+| May, June | A73293 | Colour. A fifth stands behind a column |
+| July, August | A45684S, Auguste Léon, CC0 | Colour. The left sixth stands behind a column |
+| November, December and January, February | Photograph credited to garvest.com, CC BY 3.0, on [zpe.gov.pl](https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx) | Black and white. 70 to 80% in view |
+| September, October | none found | Plain blue, the ground seen on the sliver in A45684S |
+
+1. The flower tiles have one layout on all walls. It gives every plate its camera, to 2 or 3 scan pixels, and with it each wall laid flat.
+2. The same tiles were painted in the same yellow, so their brightness measures the light on each wall. That is evened out.
+3. Strips behind columns get the plain ground of the picture. No figure is added.
+4. November to February stay in one warm grey, because no source records their colours.
+
+The order of the walls round the hall is partly inferred: it follows the months clockwise, and each photograph fixes two neighbours. The upper flower tiles repeat the lower ones, which are better lit. The triangles are redrawn from the photographs.
+
+The passages from the two doors to the hall are plain, because no photograph shows them.

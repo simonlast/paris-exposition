@@ -14,8 +14,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from marks import shared
 from paintings import contrast, guided, linear, screen, soft
-from restore import lab as to_lab, shared
+from restore import lab as to_lab
 from sgraffiti import along_the_pen
 
 wide, high = 2048, 1060
@@ -23,6 +24,9 @@ edge = 58  # width of the patterned border
 # The outer corners of the border, clockwise from the upper left, in the plate
 # that all others are matched to.
 panels = json.loads((Path(__file__).parent / 'metiers.json').read_text())
+# Side by side the later cleaning gained nothing on these, so they stay as this
+# tool drew them in commit 348c5632. So does the border of theatre.
+settled = 'transports', 'enseignement', 'mobilier', 'rue'
 flat = np.float32([[0, 0], [wide, 0], [wide, high], [0, high]])
 sift = cv2.SIFT_create(14000, contrastThreshold=0.012)
 yy, xx = np.mgrid[:high, :wide].astype(np.float32)
@@ -287,7 +291,7 @@ def finish(a, noise, fine):
 if __name__ == '__main__':
     folder = Path(sys.argv[1])
     out = Path(__file__).resolve().parent.parent / 'public/paintings'
-    for name in sys.argv[2:] or panels:
+    for name in sys.argv[2:] or [n for n in panels if n not in settled]:
         print(name, flush=True)
         spec = panels[name]
         mean, laid, colour = develop(folder, name, spec)
