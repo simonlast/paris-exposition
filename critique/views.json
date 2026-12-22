@@ -1253,7 +1253,7 @@
     "parts": {
      "layout": 2.5,
      "shape": 2,
-     "art": 3,
+     "art": 2.5,
      "materials": 3,
      "planting": 2,
      "light": 2.5,
@@ -1261,14 +1261,14 @@
     },
     "kept": true,
     "finds": [
-     "The three signs GRANDS MAGASINS DU LOUVRE under the roof are nearly black, so their lettering can't be read",
-     "The show windows are closed with flat cream blinds, bright like light boxes; the photograph has dark glass with a column, curtains and dressed figures",
+     "The show windows are closed with flat cream blinds; the photograph has dark glass with a column, curtains and dressed figures",
+     "The fruit on the urns reads as separate striped gourds",
      "A great urn and its pier cut off the left edge of the picture, with a round shadow on the road; the photograph shows a street lamp there",
      "The tiled front at the left is paler than before and its corner post has faded to grey",
      "The roof edge has large bright regular tile ends like a comb; the photograph a thin wavering line",
      "The road is a stretched blur without grit",
-     "Chairs stand in one even row, and a bicycle that this photograph does not show",
-     "The wall at the right has lost its words LA FAIENCE DE COPENHAGUE"
+     "Chairs stand in one even row",
+     "A bicycle, vase shelves in the entrance and a pale mass at the left that the photograph does not show; the door has lost its slanted handles"
     ],
     "holds": "Lawn, kerb, clipped balls and cones follow the photograph, the entrance has its deep reveal and arched niche, and the gilt panels are crisp"
    }

@@ -944,16 +944,16 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 
 **release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
 
-layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
 
-1. The three signs GRANDS MAGASINS DU LOUVRE under the roof are nearly black, so their lettering can't be read
-2. The show windows are closed with flat cream blinds, bright like light boxes; the photograph has dark glass with a column, curtains and dressed figures
+1. The show windows are closed with flat cream blinds; the photograph has dark glass with a column, curtains and dressed figures
+2. The fruit on the urns reads as separate striped gourds
 3. A great urn and its pier cut off the left edge of the picture, with a round shadow on the road; the photograph shows a street lamp there
 4. The tiled front at the left is paler than before and its corner post has faded to grey
 5. The roof edge has large bright regular tile ends like a comb; the photograph a thin wavering line
 6. The road is a stretched blur without grit
-7. Chairs stand in one even row, and a bicycle that this photograph does not show
-8. The wall at the right has lost its words LA FAIENCE DE COPENHAGUE
+7. Chairs stand in one even row
+8. A bicycle, vase shelves in the entrance and a pale mass at the left that the photograph does not show; the door has lost its slanted handles
 
 **Next:** The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
 
