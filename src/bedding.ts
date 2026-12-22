@@ -21,7 +21,7 @@ import {
   salvia,
   standardRose,
 } from './flowers.ts'
-import { bushDahlia, marigold, petunia, phlox, pillarRose, potTrail } from './borderFlowers.ts'
+import { boxShoot, bushDahlia, marigold, petunia, phlox, pillarRose, potTrail } from './borderFlowers.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -937,6 +937,7 @@ const species = {
   bushDahlia: { grow: bushDahlia, fine: 2.2, near: 7, coarse: 3, forms: 3 },
   potTrail: { grow: potTrail, fine: 3, near: 10, coarse: 2.4, forms: 3 },
   marigold: { grow: marigold, fine: 3, near: 9, coarse: 2.6, forms: 3 },
+  boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
   phlox: { grow: phlox, fine: 2.4, near: 7, coarse: 3, forms: 2 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
@@ -981,7 +982,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox'])
+const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'potTrail', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'boxShoot'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -993,6 +994,7 @@ const small = new Set<Species>([
   'ivy',
   'foliage',
   'carpet',
+  'boxShoot',
   'claret',
   'cream',
   'daisy',

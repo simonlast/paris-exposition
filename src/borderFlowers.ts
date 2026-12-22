@@ -167,6 +167,40 @@ export function phlox(w: Weave) {
   }
 }
 
+// A dark, fine, upright plant for boxes, 0.42 m tall: stiff shoots set with
+// narrow leaves, and a small yellow or rust head on one in four. A73765X shows
+// the habit, not the kind. Wallflower is a guess.
+export function boxShoot(w: Weave) {
+  const dark: Rgb = [0.03, 0.05, 0.022],
+    fresh: Rgb = [0.12, 0.155, 0.065]
+  for (let k = 0; k < 11; k++) {
+    w.part(1, k)
+    const a = k * 2.39996,
+      r = 0.12 * Math.sqrt((k + 0.2) / 11)
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.5 * r), bearing(a, 0.5 / r), 0.28 + 0.14 * w.rnd(), 5, 0.09, 0)
+    w.stem(path, 0.0028, 0.0014, stalk, 0.5, 0.5)
+    for (let i = 0; i < 22; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = 0.08 + (0.9 * i) / 22,
+        b = i * 2.39996 + k
+      const { p } = along(path, t)
+      const size = (0.042 + 0.02 * w.rnd()) * (1.15 - 0.6 * t)
+      w.oval(
+        p,
+        bearing(b, 0.9 + 0.8 * t).normalize(),
+        bearing(b, 1.2).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize(),
+        size,
+        0.24 * size,
+        mix(dark, fresh, 0.75 * t + 0.25 * w.rnd()),
+        0.15 + 0.85 * smooth(p.y / 0.3),
+        0.35,
+      )
+    }
+    w.part(3, k)
+    if (k % 4 === 1) umbel(w, 70 + k, path[path.length - 1], bearing(a, 2.4).normalize(), 0.3 + 0.4 * w.rnd(), 0.42)
+  }
+}
+
 // A climbing rose on one side of a stone pier that faces +z: stems lean in from
 // the ground, cross and climb, and carry their leaves in tufts, thick from the
 // knee up to head height and thin above. 2.5 m.
