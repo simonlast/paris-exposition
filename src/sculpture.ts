@@ -150,7 +150,8 @@ function weathered(kind: Stuff, maps?: Maps) {
           // Pits and grain of a weathered casting, seen only from close to.
           float grit=mix(.5,castNoise(askew.zxy*330.),1.-smoothstep(.0008,.0026,castWidth));
           // Glazed pieces keep their smooth coat.
-          float stone=glazeRuns>0.?0.:1.;
+          // Bronze is cast smooth: no pits and little grain.
+          float stone=glazeRuns>0.?0.:1.-smoothstep(.2,.5,metalness);
           float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
           // Round pits, one at most in each small cell, of every size and in clusters.
           vec3 pitAt=askew.yzx*210., pitCell=floor(pitAt);
@@ -172,7 +173,7 @@ function weathered(kind: Stuff, maps?: Maps) {
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
-          diffuseColor.rgb*=(.82+.36*mix(mix(grit,dust,.4),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
+          diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
         .replace(
