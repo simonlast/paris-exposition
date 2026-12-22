@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { groundHeight, walkable } from '../src/model.ts'
 import { outer } from '../src/outer/plan.ts'
-import { chairs, hall, riser } from '../src/albert/mairiePlan.ts'
+import { back, chairs, hall, riser } from '../src/albert/mairiePlan.ts'
 import { mairie, mairieInside } from '../src/albert/mairie.ts'
 
 const { x: X, z: Z, bearing } = outer.Mairie
@@ -27,7 +27,7 @@ test('Town hall · from the street up the stair into the wedding hall', () => {
 })
 
 test('Town hall · walls and furniture hold', () => {
-  for (const at of [[3, -0.1], [-3, -3], [5.6, -8], [0, -12], [3.5, -9.1], ...chairs])
+  for (const at of [[3, -0.1], [-3, -3], [5.6, -8], [0, back], [3.5, -9.1], ...chairs])
     assert(!walkable(...site(...at)), `open at ${at}`)
 })
 

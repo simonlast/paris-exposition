@@ -20,3 +20,27 @@ export function settle(material: T.Material, share: number) {
   }
   material.customProgramCacheKey = () => `${key()}|settled ${share}`
 }
+
+// Seen from the ground, a flat shape far off is a sliver much thinner than a
+// pixel, and its depth cannot be worked out. It then came to the front of
+// everything, as a white hairline across walls at eye level. Leave out what lies
+// wholly beyond `metres` and so close to the horizon that it cannot be seen.
+export function leaveOutSlivers(material: T.Material, metres: number) {
+  const compile = material.onBeforeCompile,
+    key = material.customProgramCacheKey.bind(material)
+  material.onBeforeCompile = function (shader, renderer) {
+    compile.call(material, shader, renderer)
+    shader.vertexShader =
+      'varying float sliver;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        sliver=step(${metres.toFixed(1)},-mvPosition.z)*step(abs(cameraPosition.y),-.01*mvPosition.z);`,
+      )
+    // It is 1 all over a shape only where every corner is that far.
+    shader.fragmentShader =
+      'varying float sliver;\n' +
+      shader.fragmentShader.replace('void main() {', 'void main() {\n  if(sliver>.999) discard;')
+  }
+  material.customProgramCacheKey = () => `${key()}|no slivers ${metres}`
+}

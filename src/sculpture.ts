@@ -212,7 +212,8 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           // Pits and grain of a weathered casting, seen only from close to.
           float grit=mix(.5,castNoise(askew.zxy*330.),1.-smoothstep(.0008,.0026,castWidth));
           // Glazed pieces keep their smooth coat.
-          float stone=glazeRuns>0.?0.:1.;
+          // Bronze is cast smooth: no pits and little grain.
+          float stone=glazeRuns>0.?0.:1.-smoothstep(.2,.5,metalness);
           float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
           // Round pits, one at most in each small cell, of every size and in clusters.
           vec3 pitAt=askew.yzx*210., pitCell=floor(pitAt);
@@ -228,14 +229,14 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
             // Thick glaze: narrow pale threads that ran down over a dark coat.
             vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
             float near=1.-smoothstep(.003,.012,castWidth);
-            float thread=mix(.5,castNoise(bend*vec3(210.,11.,210.)),near)*.55+castNoise(bend*vec3(85.,6.,85.)+7.)*.45;
+            float thread=mix(.5,castNoise(bend*vec3(410.,9.,410.)),near)*.4+mix(.5,castNoise(bend*vec3(190.,5.,190.)+7.),1.-smoothstep(.006,.02,castWidth))*.4+castNoise(bend*vec3(70.,4.,70.)+13.)*.2;
             float pool=castNoise(castSite*vec3(14.,9.,14.)+3.);
-            castBloom=glazeRuns*smoothstep(.34,.72,thread+.32*(pool-.5)+.2*up);
+            castBloom=glazeRuns*smoothstep(.22,.86,thread+.3*(pool-.5)+.22*up);
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(diffuseColor.rgb,lowPaint*(.9+.25*castBloom),castLow);
           diffuseColor.rgb=mix(mix(hollowTone,lowPaint*.22,castLow),diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
-          diffuseColor.rgb*=(.82+.36*mix(mix(grit,dust,.4),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
+          diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
         .replace(
@@ -295,7 +296,7 @@ function place(
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.setScalar(unit)
+  lod.scale.set(site.mirrored ? -unit : unit, unit, unit)
   lod.layers.set(closeCity)
   const level = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)

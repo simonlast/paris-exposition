@@ -3098,13 +3098,19 @@
   "id": "A45652XS",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Pharmacie-dispensaire - A45652XS.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45652XS.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45652XS.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A45698S",
   "title": "L'Exposition des arts décoratifs, Le Village français sous la direction de Charles Genuys, Pharmacie-dispensaire - A45698S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45698S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45698S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "17 July 1925"
  },
  {
   "id": "A45699S",
@@ -3161,7 +3167,10 @@
   "id": "A47106S",
   "title": "L'Exposition des arts décoratifs, Le Village français, la Maison de Tous vue de l'arrière, architecte D. Alfred Agache - A47106S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous_vue_de_l%27arri%C3%A8re%2C_architecte_D._Alfred_Agache_-_A47106S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous_vue_de_l%27arri%C3%A8re%2C_architecte_D._Alfred_Agache_-_A47106S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "September 1925"
  },
  {
   "id": "A47108S",
@@ -3173,7 +3182,10 @@
   "id": "A47987S",
   "title": "L'Exposition des arts décoratifs, le Village français, La Maison de Tous, architecte D. Alfred Agache - A47987S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais%2C_La_Maison_de_Tous%2C_architecte_D._Alfred_Agache_-_A47987S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais%2C_La_Maison_de_Tous%2C_architecte_D._Alfred_Agache_-_A47987S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A47988S",
@@ -3185,7 +3197,10 @@
   "id": "A47995",
   "title": "L'Exposition des arts décoratifs, Le Village français, la Maison de Tous, D. Alfred Agache - A47995.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous%2C_D._Alfred_Agache_-_A47995.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous%2C_D._Alfred_Agache_-_A47995.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A48012",
@@ -3558,7 +3573,15 @@
   "id": "A47660",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Algérie, le hall - A47660.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie%2C_le_hall_-_A47660.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie%2C_le_hall_-_A47660.jpg",
+  "license": "CC0 1.0",
+  "date": "26 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-algerie-le-hall/617a7a42cf8b8968b337ac9e",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46139S",
@@ -6195,10 +6218,46 @@
   "author": "Agence Rol"
  },
  {
+  "id": "pc-fountain-avenue",
+  "title": "The Lalique fountain and the avenue",
+  "collection": "LIP · Paris et ses merveilles",
+  "url": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-vue_g%C3%A9n%C3%A9rale.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "LIP"
+ },
+ {
   "id": "pc-gate-above",
   "title": "The Porte d’honneur and the esplanade from above",
   "collection": "Agence Rol",
   "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b531478793.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-bridge-end-night",
+  "title": "The esplanade at night, by the bridge",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149110m.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-night-2",
+  "title": "The esplanade at night, towards the river",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149101n.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-night",
+  "title": "The esplanade des Invalides at night",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides_-_btv1b53149112h.jpg",
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"

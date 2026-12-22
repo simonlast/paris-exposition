@@ -771,6 +771,9 @@
   "supports": [
    "61"
   ],
+  "files": [
+   "src/dumas.webp"
+  ],
   "licence": "Link only · MAD Paris"
  },
  "MAD-Florina": {
@@ -843,6 +846,9 @@
  "MAD-Siegel": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/siegel.webp"
   ],
   "licence": "Link only · MAD Paris"
  },

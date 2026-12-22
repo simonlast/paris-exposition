@@ -21,7 +21,7 @@ The last two rows count each picture as it is sent, also those that were let go 
 ## Did not work
 
 - Halving a picture in plain loops with small arrays took 4.5 minutes for all of them. With flat arrays it takes 20 seconds, and nothing when no picture has changed.
-- GATENOTE
+- Counting every small difference as a fault. Tree edges at the gate differed in 4,000 pixels: the version before does the same once it has drawn twelve frames instead of one, because edges are steadied over several frames. And one window of the south esplanade differs between two visits of the same version.
 
 ## Open
 

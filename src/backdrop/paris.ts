@@ -3,6 +3,7 @@ import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
 import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
+import { cutting } from '../albert/quayPlan.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
 // BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
@@ -513,6 +514,65 @@ function level(plans: Ring[][]): Shape {
   }
 }
 
+// Takes convex pieces out of level ground. Their corners run clockwise as seen
+// from above, x east and z south.
+type Corner = readonly [x: number, z: number]
+export function cutAway(shape: Shape, holes: readonly (readonly Corner[])[]): Shape {
+  const [at] = shape.attributes.position
+  const points = Array.from(at as Float32Array)
+  const height = points[1]
+  let faces: Corner[][] = []
+  const kept: number[] = []
+  const boxes = holes.map((h) => {
+    const [x, z] = [h.map((c) => c[0]), h.map((c) => c[1])]
+    return [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)]
+  })
+  const near = (face: readonly Corner[]) =>
+    boxes.some(
+      ([a, b, c, d]) =>
+        face.some(([x]) => x > a) && face.some(([x]) => x < b) && face.some(([, z]) => z > c) && face.some(([, z]) => z < d),
+    )
+  for (let i = 0; i < shape.index.length; i += 3) {
+    const corners = [0, 1, 2].map((k) => shape.index[i + k])
+    const face = corners.map((c): Corner => [points[3 * c], points[3 * c + 2]])
+    if (near(face)) faces.push(face)
+    else kept.push(...corners)
+  }
+  // The part of a face on one side of the line from p to q.
+  const part = (face: Corner[], p: Corner, q: Corner, side: number) => {
+    const off = ([x, z]: Corner) => side * ((q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]))
+    return face.flatMap((a, i): Corner[] => {
+      const b = face[(i + 1) % face.length]
+      const [s, t] = [off(a), off(b)]
+      const cross: Corner = [a[0] + ((b[0] - a[0]) * s) / (s - t), a[1] + ((b[1] - a[1]) * s) / (s - t)]
+      return [...(s >= 0 ? [a] : []), ...(s * t < 0 ? [cross] : [])]
+    })
+  }
+  for (const hole of holes)
+    faces = faces.flatMap((face) => {
+      const out: Corner[][] = []
+      let rest = face
+      hole.forEach((p, i) => {
+        const q = hole[(i + 1) % hole.length]
+        if (rest.length < 3) return
+        out.push(part(rest, p, q, -1))
+        rest = part(rest, p, q, 1)
+      })
+      return out.filter((f) => f.length > 2)
+    })
+  for (const face of faces) {
+    const first = points.length / 3
+    for (const [x, z] of face) points.push(x, height, z)
+    for (let i = 2; i < face.length; i++) kept.push(first, first + i - 1, first + i)
+  }
+  const normal = new Int8Array((points.length / 3) * 4)
+  for (let i = 1; i < normal.length; i += 4) normal[i] = 127
+  return {
+    ...shape,
+    attributes: { ...shape.attributes, position: [Float32Array.from(points), 3], normal: [normal, 4, true] },
+    index: Uint32Array.from(kept),
+  }
+}
 // The ground beyond the grounds, and the walls that hold it above the river.
 function terrain(grounds: Ring[][]) {
   const walls = new Pack()
@@ -539,5 +599,5 @@ function terrain(grounds: Ring[][]) {
         wall(i, j, 0, 1)
       }
   }
-  return { ground: level(grounds), walls: walls.shape() }
+  return { ground: cutAway(level(grounds), cutting()), walls: walls.shape() }
 }
