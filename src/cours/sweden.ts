@@ -633,7 +633,7 @@ function dressing(f: Form) {
 
 // An iron cup on a small foot. coursBeds.ts plants it.
 export const swedishPots = { x: -5.02, rows: [3.5, 5.55, 7.7, 10.1, 12.7, 14.6], soil: 0.4 }
-function ironPot(f: Form, x: number, y: number, z: number) {
+export function ironPot(f: Form, x: number, y: number, z: number) {
   f.use('metal', 0x1f1f21)
   f.lathe(
     x,
