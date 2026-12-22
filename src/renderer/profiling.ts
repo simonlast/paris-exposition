@@ -17,6 +17,10 @@ export interface RenderProbe {
   room?: number
   // Cuts shapes somewhere else, such as in a server that keeps what it cut before.
   cut?: import('../marquetry/shape.ts').Cutter
+  // With ?gpu, don't put the picture on the page, which software cannot always do.
+  unseen?: boolean
+  // What draws with WebGPU, and reads its picture back.
+  over?: Awaited<ReturnType<typeof import('../marquetry/webgpu.ts').openWebGPU>>
   frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }

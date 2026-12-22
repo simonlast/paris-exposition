@@ -67,7 +67,16 @@ export async function world(
   if (opening) openWithoutFinePlants()
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
-  const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  // Draws with WebGPU. Behind this switch until it is better everywhere.
+  const over = new URLSearchParams(location.search).has('gpu')
+    ? await (await import('./marquetry/webgpu.ts')).openWebGPU(canvas, { show: !probe?.unseen })
+    : undefined
+  if (probe) probe.over = over
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    context: over?.gl,
+    powerPreference: 'high-performance',
+  })
   probe?.end()
   probe?.begin('assets')
   const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
@@ -190,9 +199,7 @@ export async function world(
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
-      const { cut, end } = probe?.cut
-        ? { cut: probe.cut, end() {} }
-        : cutters(core === 'ready')
+      const { cut, end } = probe?.cut ? { cut: probe.cut, end() {} } : cutters(core === 'ready')
       refined = joined.refine(cut, core === 'ready').finally(end)
       if (core === 'ready') await refined
     }

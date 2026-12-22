@@ -22,6 +22,7 @@
     "check:log": "node tools/log.mjs",
     "check:leaks": "python3 tools/light/leaks.py --check",
     "check:assets": "npm run check:sources && npm run check:crafts && npm run check:statues && npm run check:log && npm run check:record && node tools/groundZones.mjs --check && node tools/architectureForms.mjs --check && node tools/fascia.mjs --check && node tools/amours.mjs --check && node tools/boatDecks.mjs --check && node tools/landingSky.mjs --check && node tools/aisleSky.mjs --check && node tools/plants/grow.mjs --check && node tools/postSky.mjs --check && node tools/balusterSky.mjs --check && node tools/vault.mjs --check && node tools/iron.mjs --check && node tools/keyAccess.mjs --check && node tools/keyViews.mjs --check && node tools/daylight.mjs --check && node tools/roomLight.mjs --check && npm run shelter -- --check",
+    "check:webgpu": "node tests/marquetry/webgpu.mjs",
     "check:quick": "npm run build && node tests/browser.mjs --quick",
     "join": "node tools/publish/join.mjs",
     "check:ready": "node tests/readyShapes.mjs",
@@ -87,8 +88,10 @@
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
+    "@webgpu/glslang": "0.0.15",
     "lucide": "^1.94.0",
     "meshoptimizer": "^1.1.1",
+    "naga-wasm": "31.1.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

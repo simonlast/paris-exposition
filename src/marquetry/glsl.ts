@@ -283,10 +283,7 @@ export function toVulkan(vertex: string, fragment: string, whole: ReadonlySet<st
   }
   const convert = (source: string, stage: number) => {
     const lists = /^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source)
-    let s = source
-      .replace(/^#version.*$/m, '')
-      .replace(/^\s*#extension.*$/gm, '')
-      .replace(/^\s*precision\s.*;\s*$/gm, '')
+    let s = source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, '')
     s = preprocess(s, {
       GL_ES: '1',
       __VERSION__: '300',

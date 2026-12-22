@@ -1489,11 +1489,19 @@ export async function glOver(
       skip = store(C.UNPACK_SKIP_PIXELS)
     if (!isView(from)) {
       const bitmap = typeof ImageBitmap !== 'undefined' && from instanceof ImageBitmap
-      queue.copyExternalImageToTexture(
-        { source: from, origin: [skip, skipRows], flipY: flip && !bitmap },
-        { texture: p.gpu!, mipLevel: level, origin, premultipliedAlpha: times && !bitmap },
-        [w, h, 1],
-      )
+      // The layers of a stack lie below one another in the picture.
+      const high = store(C.UNPACK_IMAGE_HEIGHT) || h
+      for (let k = 0; k < d; k++)
+        queue.copyExternalImageToTexture(
+          { source: from, origin: [skip, skipRows + k * high], flipY: flip && !bitmap },
+          {
+            texture: p.gpu!,
+            mipLevel: level,
+            origin: [x, y, z + layer + k],
+            premultipliedAlpha: times && !bitmap,
+          },
+          [w, h, 1],
+        )
       return
     }
     const parts =

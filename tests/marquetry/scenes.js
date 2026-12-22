@@ -1,0 +1,157 @@
+// Small scenes for tests/marquetry/webgpu.mjs, each with something else that WebGL
+// and WebGPU do differently. None of them is of the fair.
+import * as T from 'three'
+
+const wide = 320,
+  high = 200
+const full = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }'
+
+/** Draws every scene. `read` gives the picture on the canvas, the lowest row first. */
+export async function drawAll(canvas, context, read) {
+  const renderer = new T.WebGLRenderer({ canvas, context })
+  renderer.setSize(wide, high, false)
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(50, wide / high, 0.1, 100)
+  scene.background = new T.Color(0x88aacc)
+  camera.position.set(3, 2.5, 5)
+  camera.lookAt(0, 0.5, 0)
+  const pictures = {}
+  const show = async (name, what = scene, eye = camera) => {
+    renderer.render(what, eye)
+    pictures[name] = Array.from(await read(wide, high))
+  }
+  const add = (geometry, material) => {
+    const mesh = new T.Mesh(geometry, material)
+    scene.add(mesh)
+    return mesh
+  }
+  await show('sky')
+
+  const box = add(new T.BoxGeometry(), new T.MeshBasicMaterial({ color: 0xff8800 }))
+  box.position.y = 0.5
+  await show('flat')
+
+  const data = new Uint8Array(64 * 64 * 4)
+  for (let i = 0; i < 4096; i++)
+    data.set([(i % 64) * 4, (i >> 6) * 4, (((i >> 3) ^ (i >> 9)) & 1) * 255, 255], 4 * i)
+  const map = new T.DataTexture(data, 64, 64)
+  map.colorSpace = T.SRGBColorSpace
+  map.generateMipmaps = true
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.magFilter = T.LinearFilter
+  map.needsUpdate = true
+  box.material = new T.MeshBasicMaterial({ map })
+  await show('picture with steps')
+
+  const floor = add(
+    new T.PlaneGeometry(8, 8).rotateX(-Math.PI / 2),
+    new T.MeshStandardMaterial({ color: 0xcccccc }),
+  )
+  box.material = new T.MeshStandardMaterial({ map })
+  const sun = new T.DirectionalLight(0xffffff, 3)
+  sun.position.set(2, 4, 1)
+  scene.add(sun, new T.AmbientLight(0xffffff, 0.4))
+  await show('light')
+
+  renderer.shadowMap.enabled = sun.castShadow = box.castShadow = floor.receiveShadow = true
+  floor.material.needsUpdate = box.material.needsUpdate = true
+  await show('shadow')
+
+  const cones = new T.InstancedMesh(new T.ConeGeometry(0.2, 0.6, 12), new T.MeshStandardMaterial(), 9)
+  for (let i = 0; i < 9; i++) {
+    cones.setMatrixAt(
+      i,
+      new T.Matrix4().makeTranslation((i % 3) * 1.2 - 1.2, 0.3, Math.floor(i / 3) * 1.2 - 2.4),
+    )
+    cones.setColorAt(i, new T.Color().setHSL(i / 9, 1, 0.5))
+  }
+  scene.add(cones)
+  await show('copies')
+
+  const target = new T.WebGLRenderTarget(wide, high, { samples: 4, type: T.HalfFloatType })
+  const sheet = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { t: { value: target.texture } },
+      vertexShader: full,
+      fragmentShader:
+        'uniform sampler2D t; varying vec2 v; void main(){ gl_FragColor=vec4(texture2D(t,v).rgb,1.); }',
+    }),
+  )
+  const flat = new T.Scene().add(sheet)
+  renderer.setRenderTarget(target)
+  renderer.render(scene, camera)
+  renderer.setRenderTarget(null)
+  await show('soft edges', flat)
+
+  const room = new T.Scene()
+  room.background = new T.Color(0x406080)
+  room.add(
+    new T.Mesh(new T.SphereGeometry(5), new T.MeshBasicMaterial({ side: T.BackSide, color: 0xffcc88 })),
+  )
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(room).texture
+  box.material = new T.MeshStandardMaterial({ metalness: 1, roughness: 0.2 })
+  await show('reflection')
+
+  // Whole numbers as fractions, and points that don't lie on four bytes.
+  const knot = new T.TorusKnotGeometry(0.5, 0.15, 60, 10),
+    { position, normal } = knot.attributes
+  const places = new Int16Array(position.count * 4)
+  for (let i = 0; i < position.count; i++)
+    for (let k = 0; k < 3; k++) places[4 * i + k] = position.array[3 * i + k] * 1000
+  knot.setAttribute('position', new T.BufferAttribute(places, 4))
+  knot.setAttribute(
+    'normal',
+    new T.BufferAttribute(
+      Int8Array.from(normal.array, (v) => 127 * v),
+      3,
+      true,
+    ),
+  )
+  const packed = add(knot, new T.MeshStandardMaterial({ color: 0x44aa66 }))
+  packed.scale.setScalar(0.001)
+  packed.position.set(1.5, 1, 0)
+  packed.frustumCulled = false
+  await show('packed points')
+
+  const batch = new T.BatchedMesh(3, 2000, 6000, new T.MeshStandardMaterial())
+  const forms = [new T.SphereGeometry(0.2), new T.BoxGeometry(0.3, 0.3, 0.3)].map((g) =>
+    batch.addGeometry(g),
+  )
+  for (let i = 0; i < 3; i++) {
+    const at = batch.addInstance(forms[i % 2])
+    batch.setMatrixAt(at, new T.Matrix4().makeTranslation(-1.5, 0.5 + i * 0.5, 1))
+    batch.setColorAt(at, new T.Color().setHSL(i / 3, 1, 0.5))
+  }
+  scene.add(batch)
+  await show('a list of draws')
+
+  // Three layers, below one another in one picture.
+  const paper = document.createElement('canvas')
+  paper.width = 32
+  paper.height = 96
+  const pen = paper.getContext('2d')
+  ;['#f00', '#0f0', '#00f'].forEach((colour, i) => {
+    pen.fillStyle = colour
+    pen.fillRect(0, 32 * i, 32, 32)
+    pen.fillStyle = '#fff'
+    pen.fillRect(4, 32 * i + 4, 8 + 4 * i, 6)
+  })
+  const layers = new T.DataArrayTexture(await createImageBitmap(paper), 32, 32, 3)
+  layers.generateMipmaps = true
+  layers.minFilter = T.LinearMipmapLinearFilter
+  layers.magFilter = T.LinearFilter
+  layers.colorSpace = T.SRGBColorSpace
+  layers.needsUpdate = true
+  sheet.material = new T.ShaderMaterial({
+    uniforms: { t: { value: layers } },
+    vertexShader: full,
+    fragmentShader: `precision highp sampler2DArray; uniform sampler2DArray t; varying vec2 v;
+      void main(){ vec2 u=v*3.; gl_FragColor=vec4(textureGrad(t,vec3(u*3.,floor(u.x)),dFdx(u*3.),dFdy(u*3.)).rgb,1.); }`,
+  })
+  await show('layers', flat)
+
+  sheet.material = new T.MeshBasicMaterial({ map: new T.CanvasTexture(paper) })
+  await show('canvas', flat, new T.OrthographicCamera(-1, 1, 1, -1, -1, 1))
+  return pictures
+}
