@@ -15,7 +15,7 @@ export type Cutter = (job: Job) => Promise<Clusters | undefined>
 
 export const smallest = 256
 // What a change of one is worth, in lengths of the triangles it spreads over.
-const shade: Record<string, number> = { normal: 2, color: 4 }
+const shade: Record<string, number> = { normal: 6, color: 8 }
 
 export function jobOf(g: T.BufferGeometry, from: number, count: number, scale: number): Job {
   return {
