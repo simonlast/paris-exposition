@@ -25,6 +25,55 @@ export const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
   diffuseColor.a=cover;
   #include <opaque_fragment>`
 
+// A clear sheet. One tinted green, by more than a tenth, is a great window
+// among trees: from outside it mirrors their crowns and trunks against the
+// sky, on a plane 9 m before the glass, and dims the room behind.
+export function plateGlass(s: Shader) {
+  s.vertexShader =
+    'varying vec3 vSheet;\n' +
+    s.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvSheet=(modelMatrix*vec4(position,1.)).xyz;',
+    )
+  s.fragmentShader =
+    `varying vec3 vSheet;
+float speck(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+  return mix(mix(speck(i),speck(i+vec2(1.,0.)),f.x),mix(speck(i+vec2(0.,1.)),speck(i+1.),f.x),f.y);}
+` +
+    s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `if(vColor.g-vColor.r>.1){
+         diffuseColor.rgb=vec3(.02,.024,.022);
+         vec3 ray=normalize(vSheet-cameraPosition);
+         if(ray.z<0.){
+           vec2 pane=floor(vSheet.xy*vec2(1.1,1.)),lean=vec2(speck(pane),speck(pane+9.))-.5;
+           ray.xy+=lean*.03+.006*sin(vSheet.yx*vec2(5.1,4.3));
+           vec2 at=vSheet.xy+ray.xy/max(.12,-ray.z)*9.;
+           float far=length(fwidth(at));
+           float mass=drift(at*.42)*.6+drift(at*1.1+3.)*.4;
+           float fine=mix(drift(at*vec2(5.,6.5))*.6+drift(at*13.+5.)*.4,.5,smoothstep(.06,.3,far));
+           float crown=smoothstep(3.,7.,at.y)*.42+mass*.5+(fine-.5)*.5;
+           float leaf=smoothstep(.45,.53,crown);
+           float bole=0.;
+           for(int i=0;i<4;i++){
+             float x=-175.+7.3*float(i)+1.7*sin(float(i)*2.6)+.05*at.y+.12*sin(at.y*1.3+float(i));
+             bole=max(bole,1.-smoothstep(.16,.24,abs(at.x-x-floor((at.x+175.)/29.2)*29.2)));
+           }
+           bole*=1.-smoothstep(6.,10.,at.y);
+           float hedge=1.-smoothstep(.4,.8,at.y-1.3*drift(vec2(at.x*.5,2.)));
+           float lit=leaf*smoothstep(.5,.85,fine)*drift(at*.8+11.);
+           float open=(1.-leaf)*(1.-bole)*(1.-hedge)*smoothstep(1.,5.,at.y+2.*mass);
+           vec3 green=vec3(.012,.018,.007)+vec3(.085,.11,.042)*lit;
+           totalSpecular=mix(green,min(totalSpecular*2.6+.05,vec3(.75)),open);
+           diffuseColor.a=mix(.3,.7,smoothstep(3.7,4.3,vSheet.y));
+         }else diffuseColor.a=.05;
+         totalDiffuse=diffuseColor.rgb;
+       }
+       ${thinGlass}`,
+    )
+}
+
 type Shader = { vertexShader: string; fragmentShader: string }
 
 // Small lozenges in leads. The map holds the leads in blue, one lozenge a unit

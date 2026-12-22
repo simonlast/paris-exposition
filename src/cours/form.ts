@@ -733,8 +733,12 @@ export function letters(
   height: number,
   stroke: number,
   depth: number,
+  narrow = 1,
 ) {
-  const glyphs = [...text].map((c) => strokes[c])
+  const glyphs = [...text].map((c): (typeof strokes)[string] => {
+    const [w, lines] = strokes[c]
+    return [w * narrow, lines.map((line) => line.map(([a, b]) => [a * narrow, b]))]
+  })
   const natural = glyphs.reduce((s, [w]) => s + w * height, 0)
   const gap = (width - natural) / (text.length - 1)
   let offset = x - width / 2

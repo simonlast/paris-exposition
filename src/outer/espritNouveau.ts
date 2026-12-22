@@ -34,7 +34,7 @@ const lime = 0xd3d2cb,
   bright = 0xdedcd5,
   sienna = 0x51281c,
   umber = 0x4a261b,
-  soffit = 0xe9e7df,
+  soffit = 0xdfe1df,
   pale = 0xc9ced0,
   iron = 0x23272a,
   // The two letters over their brown field, after the rebuilt pavilion in Bologna.
@@ -75,6 +75,184 @@ function painted(f: Form, outline: P[], [vx, vy]: P, z: number) {
   }
   f.use('plaster', face)
   f.slab(outline, z + 0.008, 0)
+}
+
+// Black condensed capitals of the notice nailed over the frame. Cells of 6 by
+// 10, each letter a union of upright strips.
+const caps: Record<string, [number, P[][]]> = {
+  L: [5, [rect(0, 0, 2, 10), rect(2, 0, 5, 1.8)]],
+  '’': [1.6, [rect(0, 7, 1.5, 10)]],
+  E: [5, [rect(0, 0, 2, 10), rect(2, 0, 5, 1.8), rect(2, 4.2, 4.5, 5.9), rect(2, 8.2, 5, 10)]],
+  S: [
+    5.6,
+    [
+      [
+        [0, 1],
+        [1, 0],
+        [4.6, 0],
+        [5.6, 1],
+        [5.6, 1.8],
+        [0, 1.8],
+      ],
+      rect(3.6, 1.8, 5.6, 4.6),
+      rect(0, 1.8, 2, 3.1),
+      [
+        [0, 5.4],
+        [3.6, 3.9],
+        [5.6, 4.6],
+        [2, 6.2],
+      ],
+      rect(0, 5.4, 2, 8.2),
+      rect(3.6, 6.9, 5.6, 8.2),
+      [
+        [0, 8.2],
+        [5.6, 8.2],
+        [5.6, 9],
+        [4.6, 10],
+        [1, 10],
+        [0, 9],
+      ],
+    ],
+  ],
+  P: [
+    5.6,
+    [
+      rect(0, 0, 2, 10),
+      rect(2, 8.2, 4.8, 10),
+      rect(2, 3.8, 4.8, 5.5),
+      [
+        [3.6, 5.5],
+        [4.8, 3.8],
+        [5.6, 4.8],
+        [5.6, 9],
+        [4.8, 10],
+        [3.6, 8.2],
+      ],
+    ],
+  ],
+  R: [
+    5.8,
+    [
+      rect(0, 0, 2, 10),
+      rect(2, 8.2, 4.8, 10),
+      rect(2, 4.2, 4.6, 5.8),
+      [
+        [3.6, 5.8],
+        [4.6, 4.2],
+        [5.6, 5.6],
+        [5.6, 9],
+        [4.8, 10],
+        [3.6, 8.2],
+      ],
+      [
+        [2.9, 4.2],
+        [3.9, 0],
+        [5.8, 0],
+        [4.8, 4.6],
+      ],
+    ],
+  ],
+  I: [2, [rect(0, 0, 2, 10)]],
+  T: [5.2, [rect(1.6, 0, 3.6, 8.2), rect(0, 8.2, 5.2, 10)]],
+  N: [
+    6,
+    [
+      rect(0, 0, 1.9, 10),
+      rect(4.1, 0, 6, 10),
+      [
+        [0.6, 10],
+        [3.6, 0],
+        [5.4, 0],
+        [2.4, 10],
+      ],
+    ],
+  ],
+  O: [
+    5.8,
+    [
+      rect(0, 1, 2, 9),
+      rect(3.8, 1, 5.8, 9),
+      [
+        [0, 1],
+        [1, 0],
+        [4.8, 0],
+        [5.8, 1],
+        [3.8, 1.8],
+        [2, 1.8],
+      ],
+      [
+        [0, 9],
+        [2, 8.2],
+        [3.8, 8.2],
+        [5.8, 9],
+        [4.8, 10],
+        [1, 10],
+      ],
+    ],
+  ],
+  U: [
+    5.8,
+    [
+      rect(0, 1, 2, 10),
+      rect(3.8, 1, 5.8, 10),
+      [
+        [0, 1],
+        [1, 0],
+        [4.8, 0],
+        [5.8, 1],
+        [3.8, 1.8],
+        [2, 1.8],
+      ],
+    ],
+  ],
+  V: [
+    6,
+    [
+      [
+        [0, 10],
+        [2.1, 0],
+        [3.9, 0],
+        [2, 10],
+      ],
+      [
+        [4, 10],
+        [2.1, 0],
+        [3.9, 0],
+        [6, 10],
+      ],
+    ],
+  ],
+  A: [
+    6,
+    [
+      [
+        [0, 0],
+        [2, 0],
+        [3.9, 10],
+        [2.1, 10],
+      ],
+      [
+        [4, 0],
+        [6, 0],
+        [3.9, 10],
+        [2.1, 10],
+      ],
+      rect(1.6, 2, 4.4, 3.6),
+    ],
+  ],
+}
+function stencil(f: Form, text: string, x: number, y: number, z: number, height: number) {
+  const k = height / 10
+  let u = x - (([...text].reduce((w, c) => w + caps[c][0] + 1.1, 0) - 1.1) * k) / 2
+  for (const c of text) {
+    for (const part of caps[c][1])
+      f.slab(
+        part.map(([a, b]): P => [u + a * k, y + b * k]),
+        z,
+        0,
+      )
+    u += (caps[c][0] + 1.1) * k
+  }
 }
 
 function eastWall(f: Form) {
@@ -146,11 +324,13 @@ function eastWall(f: Form) {
     ])
       f.slab(rect(l, 2.73, r, 3.52), -0.052, 0.006)
     f.use('metal', 0x26201d)
-    letters(f, 'LES', 2.8, 3.17, -0.043, 0.44, 0.22, 0.062, 0.002)
-    letters(f, 'NOU', 2.8, 2.87, -0.043, 0.44, 0.22, 0.062, 0.002)
-    letters(f, 'PRIT', 3.58, 3.17, -0.043, 0.44, 0.22, 0.062, 0.002)
-    letters(f, 'VEAU', 3.58, 2.87, -0.043, 0.44, 0.22, 0.062, 0.002)
-    f.box(2.635, 3.33, -0.043, 0.025, 0.06, 0.002)
+    for (const [text, x, y] of [
+      ['L’ES', 2.8, 3.17],
+      ['PRIT', 3.62, 3.17],
+      ['NOU', 2.8, 2.87],
+      ['VEAU', 3.62, 2.87],
+    ] as const)
+      stencil(f, text, x, y, -0.044, 0.23)
     for (const [text, y, w, h] of [
       ['REVUE INTERNATIONALE', 3.24, 1.85, 0.115],
       ['DE', 3.1, 0.1, 0.05],
@@ -225,7 +405,7 @@ function front(f: Form) {
       [4.13, ceiling],
     ])
       f.box(x, b, -0.14, 0.045, t - b, 0.075)
-  f.use('pane', 0x9fb0ae)
+  f.use('pane', 0x6fae8c)
   f.slab(rect(l, 4.13, r, ceiling), -0.15, 0)
   f.slab(rect(l, sill, 9.65, 3.97), -0.15, 0)
   f.slab(rect(10.8, sill, r, 3.97), -0.15, 0)
@@ -237,7 +417,7 @@ function front(f: Form) {
       f.use('metal', iron)
       for (const i of [-1, 1]) f.box(x + i * 0.26, sill + 0.07, 0, 0.04, 0.86, 0.04)
       for (const y of [sill + 0.07, 2.88]) f.box(x, y, 0, 0.54, 0.04, 0.04)
-      f.use('pane', 0x9fb0ae)
+      f.use('pane', 0x6fae8c)
       f.slab(rect(x - 0.26, sill + 0.1, x + 0.26, 2.9), 0, 0)
     })
   // Curtains as plate II-65 shows them: drawn at the left, parted over the open
@@ -381,7 +561,7 @@ function loggiaRoom(f: Form) {
   for (let i = 0; i < 8; i++)
     for (let j = 0; j < 9; j++) {
       const w = i === 7 ? 0.4 : 1
-      f.use('stone', 0xa9a294, f.vary(0.09))
+      f.use('stone', 0xcfcabd, f.vary(0.07))
       f.box(0.24 + i + w / 2, floor - 0.06, -0.3 - j - 0.5, w - 0.012, 0.06, 0.988)
     }
 
@@ -391,20 +571,27 @@ function loggiaRoom(f: Form) {
     const corner = rect(-8.95, 4.35, -6.5, 6.25)
     f.use('plaster', sienna)
     f.slab(rect(-9.3, floor, -0.28, ceiling), 0, 0, [door, corner])
-    for (const u of [-bay, -2 * bay]) f.box(u, floor, 0.025, 0.2, ceiling - floor, 0.05)
-    f.box(-3.2, band - 0.17, 0.02, 6, 0.33, 0.04)
+    // Smooth below, two sunk panels above, with a skirting of splashed earth.
+    f.slab(rect(-9.3, floor, -0.28, band + 0.1), 0, 0.045, [rect(-1.75, floor, -0.95, 3)])
+    for (const u of [-0.36, -bay, -2 * bay])
+      f.box(u, band + 0.1, 0.0225, 0.18, ceiling - band - 0.1, 0.045)
+    f.box(-3.2, ceiling - 0.1, 0.0225, 6, 0.1, 0.045)
     glazed(f, corner, [-8.2, -7.3], 5.15)
     // Door frame and the name of the hanging garden beside it.
     f.use('metal', 0xd8d3c6)
     for (const u of [-1.75, -0.95]) f.box(u, floor, 0, 0.05, 1.9, 0.08)
     f.use('plaster', bright)
-    letters(f, 'JARDIN SUSPENDU DE', -0.62, 2.62, 0.002, 0.5, 0.034, 0.007, 0.002)
-    letters(f, 'CHAQUE VILLA DE', -0.62, 2.56, 0.002, 0.44, 0.034, 0.007, 0.002)
-    letters(f, 'L IMMEUBLE VILLAS', -0.62, 2.5, 0.002, 0.48, 0.034, 0.007, 0.002)
+    letters(f, 'JARDIN SUSPENDU DE', -0.6, 2.7, 0.047, 0.5, 0.034, 0.007, 0.002)
+    letters(f, 'CHAQUE VILLA DE', -0.6, 2.63, 0.047, 0.44, 0.034, 0.007, 0.002)
+    letters(f, 'L IMMEUBLE VILLAS', -0.6, 2.56, 0.047, 0.48, 0.034, 0.007, 0.002)
     // Planting trough along the wall.
-    f.box(-5.4, floor, 0.32, 7, 0.42, 0.06)
-    f.box(-5.4, floor, 0.15, 7, 0.34, 0.3)
-    f.box(-1.92, floor, 0.16, 0.06, 0.42, 0.34)
+    f.box(-5.45, floor, 0.72, 7.3, 0.4, 0.07)
+    f.box(-1.835, floor, 0.4, 0.07, 0.4, 0.6)
+    f.box(-0.58, floor, 0.72, 0.7, 0.4, 0.07)
+    f.box(-0.895, floor, 0.4, 0.07, 0.4, 0.6)
+    f.use('stone', 0x3a3026)
+    f.box(-5.45, floor, 0.36, 7.2, 0.33, 0.66)
+    f.box(-0.58, floor, 0.36, 0.56, 0.33, 0.66)
   })
   // Back of the court: dark wall above the gallery, bedroom windows to the right.
   f.at(0, 0, back, 0, () => {
@@ -448,7 +635,7 @@ function loggiaRoom(f: Form) {
   // Half-round shelf fixed to the parapet, white over a dark edge, with pots.
   const half = Array.from({ length: 21 }, (_, i): P => {
     const a = (i * Math.PI) / 20
-    return [1.9 + 0.74 * Math.cos(a), 0.28 + 0.6 * Math.sin(a)]
+    return [2.42 + 0.82 * Math.cos(a), 0.14 + 0.62 * Math.sin(a)]
   })
   f.use('wood', 0x3a322b)
   f.at(0, 1.8, 0, 0, () => f.slab(half, 0, 0.07, [], true), -Math.PI / 2)
@@ -481,17 +668,18 @@ function loggiaRoom(f: Form) {
       14,
     )
   }
-  pot(1.62, 1.875, -0.55, 0.105)
-  pot(2.2, 1.875, -0.62, 0.1)
-  pot(7.2, 1.85, -0.75, 0.11)
-  pot(7.25, floor, -1.95, 0.15)
+  pot(2.92, 1.875, -0.36, 0.095)
+  pot(2.24, 1.875, -0.36, 0.1)
+  pot(7.1, cell.sill, -0.5, 0.1)
+  pot(6.5, floor, -4.6, 0.13)
+  pot(6.55, floor, -3.7, 0.12)
   f.use('wood', 0x3a322b)
-  f.box(6.2, 1.8, -1.02, 0.78, 0.045, 1.5)
+  f.box(4.86, 1.8, -0.86, 0.86, 0.045, 1.36)
   f.use('plaster', 0xe6e4db)
-  f.box(6.2, 1.845, -1.02, 0.77, 0.006, 1.49)
+  f.box(4.86, 1.845, -0.86, 0.85, 0.006, 1.35)
   f.use('metal', 0x9ea39f)
-  for (const x of [5.92, 6.48])
-    for (const z of [-0.5, -1.62])
+  for (const x of [4.54, 5.18])
+    for (const z of [-0.35, -1.38])
       f.tube(
         [
           [x, floor, z],
@@ -500,9 +688,9 @@ function loggiaRoom(f: Form) {
         0.016,
         8,
       )
-  gardenChair(f, 5.35, -1.2, 70)
-  gardenChair(f, 6.3, -2.3, 170)
-  gardenChair(f, 4.1, -1.9, 40)
+  gardenChair(f, 4.05, -2.45, 60)
+  gardenChair(f, 5.3, -1.75, 10)
+  gardenChair(f, 4.2, -0.82, 75)
 }
 function glazed(f: Form, hole: P[], bars: number[], middle: number) {
   const [[l, b], , [r, t]] = hole

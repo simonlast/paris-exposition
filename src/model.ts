@@ -21,7 +21,7 @@ import {
   waterLevel,
   northBollard,
 } from './bridgeSurvey.ts'
-import { orsayHit } from './outer/plan.ts'
+import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
@@ -379,7 +379,7 @@ export function groundHeight(x: number, z: number) {
   }
   if (z > 508) return courtHeight(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
-  const portico = coursHeight(x, z)
+  const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico > 0) return portico
   const shops = boutiqueHeight(x, z)
   if (shops > 0) return shops

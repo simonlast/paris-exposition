@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { uvSpan, type Finish } from './form.ts'
-import { leadedGlass, thinGlass, windowGlass } from './glazing.ts'
+import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
@@ -292,9 +292,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     side: T.DoubleSide,
     forceSinglePass: true,
   })
-  pane.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', thinGlass)
-  }
+  pane.onBeforeCompile = plateGlass
   const leaf = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: T.DoubleSide })
   const lawn = new T.MeshStandardMaterial({
     vertexColors: true,

@@ -3,7 +3,7 @@
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
-  "L'Esprit Nouveau": { x: -165.2, z: -199.9, bearing: 0 },
+  "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
   'Halte-relais': { x: -162.78, z: -169.2, bearing: -45.6 },
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
@@ -61,23 +61,26 @@ export const outerTrees: {
   height: number
   angle: number
   width: number
+  lean?: number
   lift?: number
 }[] = [
-  { x: -162.56, z: -204, height: 11, angle: 0.7, width: 0.9, lift: 5.6 },
-  // Three trunks fixed by two photographs each, in rows that still stand.
-  { x: -151, z: -194.4, height: 21, angle: 5.2, width: 0.74 },
-  { x: -150.4, z: -206.4, height: 18, angle: 4, width: 0.85 },
-  { x: -144.6, z: -195.1, height: 18.4, angle: 5.4, width: 0.9 },
-  // Beside and behind the oval hall, and over the walk before the front.
-  { x: -180, z: -198.2, height: 16.4, angle: 3.3, width: 0.98 },
-  { x: -182, z: -211.8, height: 18.2, angle: 0.2, width: 0.95 },
-  { x: -172.4, z: -218.6, height: 18.8, angle: 1.3, width: 1 },
-  { x: -164.8, z: -219.8, height: 17.6, angle: 2.9, width: 0.95 },
-  { x: -156.6, z: -219.6, height: 18.4, angle: 5.2, width: 1 },
-  { x: -148.8, z: -217.6, height: 17, angle: 0.9, width: 0.95 },
-  { x: -170.5, z: -190.2, height: 16.4, angle: 4.4, width: 0.95 },
-  { x: -182.6, z: -190.8, height: 17.2, angle: 1.7, width: 0.95 },
-  { x: -143.6, z: -211.9, height: 16, angle: 3.7, width: 0.9 },
+  ...[
+    { x: 2.64, z: -4.1, height: 11, angle: 0.7, width: 0.9, lift: 5.6 },
+    // Three trunks fixed by two photographs each, in rows that still stand. The
+    // second leans away, so that no branch enters the building.
+    { x: 14.2, z: 5.5, height: 21, angle: 5.2, width: 0.74 },
+    { x: 15.2, z: -6.5, height: 22, angle: 4.9, width: 0.62, lean: -0.09 },
+    { x: 20.6, z: 4.8, height: 18.4, angle: 5.4, width: 0.9 },
+    // Beside the oval hall, over the walk before the front and along the palace.
+    { x: -11.6, z: 5.2, height: 16.4, angle: 3.3, width: 0.95 },
+    { x: -5.3, z: 9.7, height: 16.4, angle: 4.4, width: 0.95 },
+    { x: 20.8, z: -14.2, height: 17, angle: 0.9, width: 0.85 },
+    { x: 28.4, z: -9.8, height: 18.2, angle: 0.2, width: 0.9 },
+    { x: 31.6, z: 2.4, height: 17.6, angle: 2.9, width: 0.8 },
+  ].map((tree) => {
+    const { x, z } = outer["L'Esprit Nouveau"]
+    return { ...tree, x: tree.x + x, z: tree.z + z }
+  }),
   { x: -150.9, z: -186.6, height: 15.8, angle: 0.5, width: 0.9 },
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
@@ -106,4 +109,29 @@ export const outerTrees: {
 
 // The garden between the wings of the Grand Palais, planted above tree by
 // tree. The rougher trees of the surveyed city stay out of it.
-export const palaceGarden = (x: number, z: number) => x > -188 && x < -140 && z > -224 && z < -164
+export const palaceGarden = (x: number, z: number) => x > -192 && x < -135 && z > -219 && z < -164
+
+// Ground of that garden in L'Esprit Nouveau's own frame: gravel walks, and the
+// lawn that rises to the building. See src/outer/espritGarden.ts.
+export const oval = { x: -6.5, z: -7.4, rx: 8.2, rz: 7.7 }
+const ease = (t: number) => {
+  const u = Math.min(1, Math.max(0, t))
+  return u * u * (3 - 2 * u)
+}
+export const walk = (x: number) => 6 + 0.3 * Math.sin(x * 0.21 + 0.4) - 1.4 * ease((x - 14) / 3)
+export const side = 17
+export const rise = (x: number, z: number) =>
+  0.12 +
+  0.27 *
+    ease((walk(x) - z) / 4.4) *
+    ease((x + 18) / 4) *
+    ease((side + 0.5 - x) / 3.4) *
+    ease((z + 19) / 3) +
+  0.012 * Math.sin(1.3 * x + 0.6 * z) * Math.sin(0.9 * z - 0.4 * x)
+export function gardenHeight(x: number, z: number) {
+  if (!palaceGarden(x, z) || z > -172) return 0
+  const { x: X, z: Z } = outer["L'Esprit Nouveau"]
+  const u = x - X,
+    v = z - Z
+  return u > -16.5 && u < side && v < walk(u) ? rise(u, v) : 0.08
+}

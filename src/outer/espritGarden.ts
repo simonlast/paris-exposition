@@ -1,30 +1,16 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { bush, cone, conifer, fringe, globe, ledge, turfed } from '../gardens.ts'
+import { bush, cone, fringe, globe, turfed } from '../gardens.ts'
 import { group, groundBox } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import { salon } from './espritRoom.ts'
+import { oval, rise, side, walk } from './plan.ts'
 
 // The lawn that rises to L'Esprit Nouveau, its paths, wire hoops and shrubs.
 // Rays through five photographs of the Fondation Le Corbusier put the ground
 // under the front at 0.38 m and at 0.45 m beside the lettered wall, falling
 // to the paths. See research/atlas/outer.md. Same frame as the pavilion.
 type P = [number, number]
-export const oval = { x: -6.5, z: -7.4, rx: 8.2, rz: 7.7 }
-const smooth = (t: number) => {
-  const u = Math.min(1, Math.max(0, t))
-  return u * u * (3 - 2 * u)
-}
-export const walk = (x: number) => 6 + 0.3 * Math.sin(x * 0.21 + 0.4) - 1.4 * smooth((x - 14) / 3)
-const side = 17
-export const rise = (x: number, z: number) =>
-  0.05 +
-  0.33 *
-    smooth((walk(x) - z) / 4.4) *
-    smooth((x + 18) / 4) *
-    smooth((side + 0.5 - x) / 3.4) *
-    smooth((z + 19) / 3) +
-  0.012 * Math.sin(1.3 * x + 0.6 * z) * Math.sin(0.9 * z - 0.4 * x)
 // Northern limit of the turf in front of the hall and the cell.
 const near = (x: number) => {
   const q = 1 - ((x - oval.x) / (oval.rx + 0.1)) ** 2
@@ -44,12 +30,12 @@ const outline: P[] = [
 // The lawn across the east path, where the photographer stood for the long view.
 const across: P[] = [
   [20, 9.5],
-  [27.5, 9.5],
-  [27.5, -13],
+  [34.5, 8],
+  [34.5, -13],
   [19.6, -13],
   [19.4, -2],
 ]
-const low = (x: number, z: number) => 0.06 + 0.012 * Math.sin(1.1 * x + 0.8 * z)
+const low = (x: number, z: number) => 0.12 + 0.012 * Math.sin(1.1 * x + 0.8 * z)
 
 function soil(
   f: Form,
@@ -70,7 +56,7 @@ function soil(
         const z = n + ((s - n) * b) / rows
         return [x, height(x, z) - 0.012, z]
       }
-      f.use('leaf', 0x3d4a24, 0.92 + 0.16 * f.random())
+      f.use('leaf', 0x36421f, 0.9 + 0.2 * f.random())
       f.quad(at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j))
     }
 }
@@ -78,7 +64,7 @@ function soil(
 export function garden(f: Form) {
   soil(f, -16.5, side, -0.9, 99, rise, 44, 12)
   soil(f, 13.05, side, -18, -0.9, rise, 8, 20)
-  soil(f, 19.5, 27.5, -13, 9.5, low, 6, 12)
+  soil(f, 19.4, 34.5, -13, 9.5, low, 10, 12)
   // Trodden earth under the building.
   f.use('stone', 0x5d5344)
   f.quad([-0.3, 0.33, -0.6], [13.1, 0.33, -0.6], [13.1, 0.33, -15.8], [-0.3, 0.33, -15.8])
@@ -117,7 +103,7 @@ export function garden(f: Form) {
     fence([side - (a < -11 ? 0.4 : 0), a], [side - (b < -11 ? (b < -17 ? 1 : 0.4) : 0), b])
   // The old tree left standing in the hanging garden. Bark in ridges, a fork
   // just under the eye, and shoots from the trunk.
-  f.use('wood', 0x3a3229)
+  f.use('stone', 0x5c5144)
   const spine = (y: number): P => [2.64 + 0.05 * Math.sin(y * 0.9), -4.1 + 0.05 * Math.cos(y * 0.8)]
   const sides = 22,
     step = 0.13
@@ -127,7 +113,7 @@ export function garden(f: Form) {
       1 +
       0.05 * Math.sin(5 * a + 1.8 * Math.sin(y * 1.9)) +
       0.035 * Math.sin(11 * a + 7 * y + Math.sin(3 * y)) +
-      0.03 * Math.sin(y * 13 + 3 * a)
+      0.012 * Math.sin(y * 9 + 5 * a)
     const [x, z] = base(y)
     return {
       p: [x + r * ridge * Math.cos(a), y, z + r * ridge * Math.sin(a)],
@@ -166,36 +152,18 @@ export function garden(f: Form) {
     (y) => [2.6 - 0.28 * (y - 6.1), -4.06 + 0.1 * (y - 6.1)],
     () => 0.095,
   )
-  const green = [0x3f5a2a, 0x53703a, 0x34491f, 0x688246]
-  for (const [y, a, n] of [
-    [3.05, 2.4, 70],
-    [2.85, 0.4, 40],
-    [5.5, 0.2, 90],
-    [5.7, 2.9, 60],
-    [6.4, 5.4, 60],
-  ])
-    for (let i = 0; i < n; i++) {
-      const [x, z] = spine(y),
-        t = f.random() ** 0.7,
-        b = a + 0.7 * (f.random() - 0.5)
-      const reach = 0.2 + (y > 5 ? 1 : 0.42) * t
-      const p: XYZ = [
-        x + Math.cos(b) * reach,
-        y + 0.22 * Math.sin(3 * t) + 0.2 * (f.random() - 0.6),
-        z + Math.sin(b) * reach,
-      ]
-      f.leaf(p, new Vector3(Math.cos(b), 0.3, Math.sin(b)), 0.15, green)
-    }
 }
 
 // Shrubs, blades and pots from the shared planting, and the picture that hung
 // over the work table.
 export function espritGrounds() {
-  // Gravel walks before the front and beside the lettered wall.
-  groundBox(1.5, -0.46, 8.2, 38, 0.5, 5.4, 0xcdc8c1)
-  groundBox(18.4, -0.462, -4.5, 3.6, 0.5, 21, 0xcdc8c1)
-  turfed(outline, rise)
-  turfed(across, low)
+  // One bed of gravel for the walks. It lies above the city's own coarse ground.
+  groundBox(8.5, -0.42, 4.3, 57, 0.5, 47, 0xcdc8c1)
+  // Blades reach just past the edge of the sod.
+  const grown = (line: P[], cx: number, cz: number) =>
+    line.map(([x, z]): P => [x + 0.03 * Math.sign(x - cx), z + 0.03 * Math.sign(z - cz)])
+  turfed(grown(outline, 2, 2), rise, { tile: 0.4 })
+  turfed(grown(across, 26, -2), low, { tile: 0.44 })
   for (let i = 0; i < 6; i++) fringe([side - 0.05, 4 - 3.4 * i], [side - 0.1, 0.8 - 3.4 * i], rise, 0.5)
   const plant = (x: number, z: number, r: number, h: number) => bush(x, z, r, h, rise(x, z) - 0.02)
   // Thick laurel along the oval, the ragged thuja and its neighbours in front.
@@ -209,7 +177,8 @@ export function espritGrounds() {
     )
     if (i % 2) plant(x + 0.4, near(x) + 1.5, 0.45, 0.7 + 0.2 * Math.sin(i))
   }
-  conifer(0.55, 1.35, 0.42, 1.95, rise(0.5, 1.4))
+  cone(0.5, 1.4, 0.36, 1.05, rise(0.5, 1.4))
+  cone(0.44, 1.38, 0.31, 2.05, rise(0.5, 1.4))
   cone(-0.75, 1.75, 0.36, 1.1, rise(-0.7, 1.8))
   plant(-0.2, 1.05, 0.5, 0.95)
   plant(1.7, 1.55, 0.5, 0.62)
@@ -239,14 +208,20 @@ export function espritGrounds() {
   ])
     bush(x, z, r, h, 0.03)
   // Hanging garden: trough along the sienna wall, planter by the west door.
-  for (let i = 0; i < 9; i++)
-    bush(7.43, -2.35 - i * 0.78, 0.3, 0.62 + 0.3 * Math.abs(Math.sin(i * 2.1)), 1.44)
+  for (let i = 0; i < 10; i++)
+    bush(7.2, -2.15 - i * 0.7, 0.4, 0.5 + 0.55 * Math.abs(Math.sin(i * 2.1 + 0.8)), 1.42)
+  bush(7.2, -0.6, 0.24, 0.5, 1.42)
   for (let i = 0; i < 4; i++)
     bush(0.72, -1.95 - i * 0.42, 0.26, 0.5 + 0.35 * Math.abs(Math.sin(i * 1.9 + 1)), 1.5)
-  ledge(1.62, 2.02, -0.55, 0.3, { depth: 0.24, rise: 0.4, drop: 0.12, flowers: undefined })
-  ledge(2.2, 2.02, -0.62, 0.28, { depth: 0.24, rise: 0.36, drop: 0.12, bloom: 0.3 })
-  bush(7.2, -0.75, 0.2, 0.4, 2.0)
-  bush(7.25, -1.95, 0.24, 0.55, 1.36)
+  // A low tuft and a lanky shrub on the shelf, more pots by the trough.
+  bush(2.92, -0.36, 0.26, 0.34, 2.02)
+  bush(2.24, -0.36, 0.17, 0.95, 2.02)
+  bush(7.1, -0.5, 0.2, 0.34, 2.12)
+  bush(6.5, -4.6, 0.24, 0.42, 1.3)
+  bush(6.55, -3.7, 0.2, 0.36, 1.28)
+  // Shoots from the old trunk.
+  bush(2.5, -3.78, 0.3, 0.5, 2.8)
+  bush(3, -4, 0.5, 0.75, 5.2)
   // Le Balustre by Léger, sold from this wall in 1925.
   group(salon.east - 0.06, 0, 0, 90, () =>
     painting(
