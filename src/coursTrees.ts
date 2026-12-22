@@ -12,8 +12,8 @@ const pitch = 7.45
 // Turned so that the drawn panels show between the two trunks, as they do
 // in the plate. Their crowns start higher too.
 const measured: Record<number, Partial<Planting>> = {
-  0: { height: 19.4, width: 0.68, angle: 3.2 },
-  1: { height: 19.4, width: 0.68, angle: 1.31 },
+  0: { height: 19.4, width: 0.68, angle: 3.2, exact: true },
+  1: { height: 19.4, width: 0.68, angle: 1.31, exact: true },
 }
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
