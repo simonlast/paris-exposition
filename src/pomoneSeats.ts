@@ -1,47 +1,48 @@
-import plan from './places.json' with { type: 'json' }
-
 // Estimates from floor rays in A45587S and A47152S.
 // The upper row recedes along z.
 export const pomoneSeats = [
   // Right margin of A45587S, facing the path beside the low bed.
-  [41.02, 136.91, 104],
+  [42.22, 143.41, 104],
   // A47152S and A47153S. Two backs face the camera beside the low bed.
   // The nearer two crossed frames show their seats in profile.
-  [26.93, 107.58, 158],
-  [26.43, 107.71, 153],
-  [25.11, 105.33, -149],
-  [21.68, 101.84, -145],
-  [37.08, 130.03, -81],
-  [37.95, 123.77, -9],
-  [38.49, 123.78, -4],
-  [39.03, 123.76, 4],
-  [39.53, 123.77, 1],
-  [40.04, 123.82, 6],
-  [46.29, 122.08, 87],
-  [46.25, 122.61, 83],
-  [46.29, 123.13, 95],
-  [46.31, 123.65, 90],
-  [46.26, 124.24, 86],
+  [28.13, 114.08, 158],
+  [27.63, 114.21, 153],
+  [26.31, 111.83, -149],
+  [22.88, 108.34, -145],
+  [38.28, 136.53, -81],
+  [39.15, 130.27, -9],
+  [39.69, 130.28, -4],
+  [40.23, 130.26, 4],
+  [40.73, 130.27, 1],
+  [41.24, 130.32, 6],
+  [47.49, 128.58, 87],
+  [47.45, 129.11, 83],
+  [47.49, 129.63, 95],
+  [47.51, 130.15, 90],
+  [47.46, 130.74, 86],
 ]
 // A45587S shows a crown above the cornice and foliage in the first
 // visible opening. A47152S excludes a crown above the end fascia.
 // The two sight lines bound the depth without locating the trunk exactly.
-export const pomoneTree = { x: 63.79, z: 95.39, lean: 0.063, height: 15.07, width: 0.8, angle: 4.6 }
+export const pomoneTree = { x: 64.99, z: 101.89, lean: 0.063, height: 15.07, width: 0.8, angle: 4.6 }
 // Front right of A47152S. The visible widths, heights and sight lines
 // constrain the crowns more directly than their distance from the lens.
 // Two visible rims in the October exposures. Foot levels are obscured.
 // The soil sits below the chamfer, with the root stock inside the fill.
 export const soilDepth = 0.019
 export const pomonePots = [
-  { x: 24.55, z: 106.78, width: 1.61, height: 1.46, top: 3.76, radius: 0.51, rim: 0.97 },
-  { x: 22.17, z: 104.7, width: 1.97, height: 1.87, top: 4.075, radius: 0.51, rim: 0.865 },
+  { x: 25.75, z: 113.28, width: 1.61, height: 1.46, top: 3.76, radius: 0.51, rim: 0.97 },
+  { x: 23.37, z: 111.2, width: 1.97, height: 1.87, top: 4.075, radius: 0.51, rim: 0.865 },
 ]
 // The stair beds share a darker stone than the plaster above them.
 // Finish and hue estimated from the relative value of the two rims.
 export const bedStone = 0x908679
-const site = plan.find((p) => p.kind === 'pomone')!
+// The general plan sets the hall about 6 m too far north. This centre comes
+// from A47096S solved with the Lambert plates, and the aerial plate of 24 May
+// 1925 agrees to about half a metre. Stairs, beds and gallery follow it.
+export const pomoneSite = { x: 41.28, z: 117.42 }
 function hallPoint(u: number, r: number) {
-  return { x: site.x - (u + r) / Math.SQRT2, z: site.z + (u - r) / Math.SQRT2 }
+  return { x: pomoneSite.x - (u + r) / Math.SQRT2, z: pomoneSite.z + (u - r) / Math.SQRT2 }
 }
 // Rear hedge in A47152S and A47153S. Return the stair bed into
 // the recess against the right salon. Depth is an estimate.
@@ -60,9 +61,9 @@ export const pomoneHedge = {
 }
 // Round foreground seats, from October A47152S floor rays at y=.44 m.
 export const wireSeats = [
-  [20.027, 100.368, 59],
-  [19.655, 100.641, 93],
-  [19.017, 100.845, 119],
+  [21.227, 106.868, 59],
+  [20.855, 107.141, 93],
+  [20.217, 107.345, 119],
 ]
 // Low rim behind three wire chairs, visible through the gaps in A47152S.
 // Aligned with the tubs. Only the near edge and left end are resolved.
@@ -75,11 +76,11 @@ export const pomoneBorder = {
 }
 const borders = [pomoneHedge, pomoneReturn, pomoneBorder]
 export function hitsPomoneGarden(x: number, z: number) {
-  if (x < 18 || x > 65 || z < 94 || z > 138) return false
-  if (z < 102 && wireSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.6 ** 2)) return true
+  if (x < 19.2 || x > 66.2 || z < 100.5 || z > 144.5) return false
+  if (z < 108.5 && wireSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.6 ** 2)) return true
   if ((x - pomoneTree.x) ** 2 + (z - pomoneTree.z) ** 2 < 1.02 ** 2) return true
-  if (x > 34.32 && x < 44.55 && z > 119.72 && z < 123.2) return true
-  if (x > 33.61 && x < 36.04 && z > 122.65 && z < 133.24) return true
+  if (x > 35.52 && x < 45.75 && z > 126.22 && z < 129.7) return true
+  if (x > 34.81 && x < 37.24 && z > 129.15 && z < 139.74) return true
   for (const bed of borders) {
     const dx = x - bed.x,
       dz = z - bed.z
@@ -94,4 +95,4 @@ export function hitsPomoneGarden(x: number, z: number) {
 }
 
 // Local paving around the October seating group. Chart z decreases northward.
-export const aisleChart = { x: 17.5, z: 109.5, y: 0, width: 11, height: 11, density: 64, reach: 1.1 }
+export const aisleChart = { x: 18.7, z: 116, y: 0, width: 11, height: 11, density: 64, reach: 1.1 }

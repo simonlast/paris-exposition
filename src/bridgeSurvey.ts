@@ -10,6 +10,10 @@ export const seineFrame = { x: -21, y: 0, z: 2.2, scale: 5.25 }
 // Southern bank coordinate along the straight wall. Start of the
 // modeled transition beyond the walk, not a surveyed historical point.
 export const southTurn = 370
+// The straight banks end here. The surveyed river of backdrop/paris.ts carries
+// on, west past the Pont de l'Alma and east past the Concorde.
+export const landWest = 1005,
+  landEast = 480
 export const northBollard = { x: -30.6, z: -52.87 }
 export const surveyPitch = 3.627
 export const skew = 0.106

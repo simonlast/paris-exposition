@@ -46,7 +46,7 @@ test('three separate garden armchairs touch the path and block the walk', () => 
       assert.ok(frameTree.closestPointToGeometry(geometry, relative).distance > 0.012)
     }
   }
-  assert.ok(!hitsPomoneGarden(18, 100.5))
+  assert.ok(!hitsPomoneGarden(19.2, 107))
 })
 
 test('every bend shares a physical join with the assembly, including both arm returns', () => {

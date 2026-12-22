@@ -1,19 +1,178 @@
-// Lawn edges in Lambert's garden. The September view locates the west
-// curb and two planters. Outer extents are estimates from A45593S.
-export const plots = [
-  { west: 10.54, east: 21.8, north: 148.62, south: 167.5 },
-  { west: 20.2, east: 29.83, north: 137.27, south: 141.33 },
+// Jacques Lambert laid out two gardens that face each other across the
+// avenue. Solving six plates together with the plan photograph of 24 May 1925
+// puts every mark within half a per cent of the picture height: A45593S and
+// A47096S for the eastern garden, A46194S, A46336S, A45547 and A45591S for the
+// western one. The two agree to the centimetre when one is turned half round
+// into the other. Both are therefore set out once, in local metres:
+//   u  away from the axis of the avenue, along +x in the eastern garden
+//   v  along the avenue from the middle of the flower stand, +z in the east
+// and the western garden is drawn at a bearing of 180 degrees.
+// The kerbs beside the avenue are not quite symmetrical: `kerb` is their u.
+export type Garden = { name: 'east' | 'west'; x: number; z: number; side: 1 | -1; kerb: number }
+export const gardens: Garden[] = [
+  { name: 'east', x: -1.05, z: 172.4, side: 1, kerb: 11.9 },
+  { name: 'west', x: -1.05, z: 172.4, side: -1, kerb: 10.5 },
 ]
-export const tubs = [
-  [12.22, 151.53],
-  [12.45, 155.03],
+export const [eastern, western] = gardens
+export const place = (g: Garden, u: number, v: number): [x: number, z: number] => [
+  g.x + g.side * u,
+  g.z + g.side * v,
 ]
-export const spires = [137.84, 151.81, 154.62, 160.81, 162.22]
-export const freestanding = 20.82,
-  paired = 20.47
+export const locate = (g: Garden, x: number, z: number): [u: number, v: number] => [
+  g.side * (x - g.x),
+  g.side * (z - g.z),
+]
+
+// Outline of the great lawn, as the extent in u at each v. The corners are
+// cut, and the avenue side steps back in front of the stand.
+export const half = 13.3
+const cut = 1.4,
+  bay = 1.05
+const between = (t: number, a: number, b: number) => a + (b - a) * Math.min(1, Math.max(0, t))
+export function lawnEdge(v: number, kerb: number): [number, number] {
+  const a = Math.abs(v)
+  const near = kerb + Math.max(0, a - (half - cut)) + between((4.9 - a) / 0.9, 0, bay)
+  // The plan photograph runs on to u = 38. Stop short of the Clichy court,
+  // which still stands too far north.
+  return [near, Math.min(32, 38 - Math.max(0, a - 5.6))]
+}
+// A second lawn at the northern end in the east, behind the glove pavilion.
+// It holds one more shaft. The western one lies to the south.
+export const [annexNear, annexFar] = [-22.3, -26.4]
+export function annexEdge(v: number): [number, number] {
+  return [18.5, 30.3 + annexNear - v]
+}
+
+// The turf climbs from the kerb to the trellis. Each step of the kerb, the
+// plinths and the feet of the trellis were read as separate heights.
+const smooth = (t: number) => {
+  const k = Math.min(1, Math.max(0, t))
+  return k * k * (3 - 2 * k)
+}
+export function turf(u: number, v: number) {
+  if (v < -half - 2) return 0.137 + 0.36 * smooth((annexNear - 0.2 - v) / 1.6)
+  const climb = 0.04 * Math.min(11, Math.max(0, u - 12.1))
+  return 0.137 + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
+}
+
+// Octagonal boxes along the avenue side.
+export const tubs = {
+  east: [-10.5, -6.6, 6.6, 10.5].map((v) => ({ u: 13.35, v })),
+  west: [-11.6, -8.2, 8.2, 11.6].map((v) => ({ u: 11.75, v })),
+}
+export const tubRadius = 0.95
+
+// Shafts, with the height of the bud above the paving.
+export type Shaft = { u: number; v: number; h: number }
+export const tallShaft = 10.1,
+  lowShaft = 8
+export const shafts: Shaft[] = [
+  ...[-5.34, -2.56, 2.56, 5.34].map((v) => ({ u: 23.5, v, h: tallShaft })),
+  ...[-10.73, -7.44, 7.44, 10.73].map((v) => ({ u: 21.85, v, h: lowShaft })),
+  { u: 21.87, v: -24.75, h: lowShaft },
+]
+export const solitary = shafts[8]
+
+// The flower stand projects between the inner pair of tall shafts, with
+// splayed ends, and a wing fills the gap on either side.
+export type LambertPot = { u: number; v: number; y: number; r: number }
+type Line = [u: number, v: number][]
+export const front: Line = [
+  [22.55, -3.05],
+  [21.87, -1.75],
+  [21.87, 1.75],
+  [22.55, 3.05],
+]
+const ledge = (y: number, line: Line) => ({ y, line })
+export const shelves = [
+  ledge(2.02, front),
+  ledge(2.36, [
+    [22.85, -2.5],
+    [22.16, -1.45],
+    [22.16, 1.45],
+    [22.85, 2.5],
+  ]),
+  ledge(2.7, [
+    [22.42, -1.45],
+    [22.42, 1.45],
+  ]),
+  ledge(3.02, [
+    [22.65, -1.05],
+    [22.65, 1.05],
+  ]),
+  ledge(3.32, [
+    [22.88, -0.6],
+    [22.88, 0.6],
+  ]),
+  ...[-1, 1].flatMap((s) => [
+    ledge(2.02, [
+      [22.78, s * 3.2],
+      [22.78, s * 5.5],
+    ]),
+    ledge(2.36, [
+      [23, s * 3.15],
+      [23, s * 4.8],
+    ]),
+  ]),
+]
+export const potHeight = 0.2
+export const pots: LambertPot[] = shelves.flatMap(({ y, line }) =>
+  line.slice(1).flatMap(([u1, v1], k) => {
+    const [u0, v0] = line[k]
+    const n = Math.floor((Math.hypot(u1 - u0, v1 - v0) - 0.16) / 0.225)
+    return Array.from({ length: n + 1 }, (_, i): LambertPot => {
+      const t = 0.5 + ((i - n / 2) * 0.225) / Math.hypot(u1 - u0, v1 - v0)
+      return {
+        u: u0 + (u1 - u0) * t + 0.012 * Math.sin(i * 5.3 + y * 9),
+        v: v0 + (v1 - v0) * t + 0.014 * Math.sin(i * 3.7 + v0),
+        y: y + potHeight * 0.86,
+        r: 0.088,
+      }
+    })
+  }),
+)
+
+// Statues before the ends of the hedge. Bronzes in the east (A45593S) and
+// white figures in the west. `top` is the height of the plinth.
+export const plinths = [
+  { u: 19.02, v: -9.1, garden: 'east', name: 'dancer', top: 0.95, w: 1, d: 1.3 },
+  { u: 19.02, v: 9, garden: 'east', name: 'mother', top: 0.95, w: 1.36, d: 2 },
+  // Turned half round, the northern figure of the western pair comes last.
+  { u: 19.02, v: 9.1, garden: 'west', name: 'draped', top: 0.76, w: 1.5, d: 1.5 },
+  { u: 19.02, v: -9, garden: 'west', name: 'bowl', top: 0.76, w: 1.5, d: 1.5 },
+] as const
+
+// Trellis runs: from, to, and the centres of their rosettes along the run.
+type Run = { a: [number, number]; b: [number, number]; blooms: number[] }
+const seven = Array.from({ length: 7 }, (_, i) => 0.62 + 0.96 * i)
+export const trellis: Run[] = [
+  // Both ends of the great lawn: a short front, a recess round the last shaft
+  // and seven rosettes away from the avenue. A46194S, A45547.
+  ...[-1, 1].flatMap((s): Run[] => [
+    { a: [21.32, s * 8], b: [21.32, s * 9.92], blooms: [0.48, 1.44] },
+    { a: [21.32, s * 9.92], b: [22.65, s * 9.92], blooms: [] },
+    { a: [22.65, s * 9.92], b: [22.65, s * 11.2], blooms: [0.64] },
+    { a: [22.65, s * 11.2], b: [29.6, s * 11.2], blooms: seven },
+  ]),
+  // The recess round the solitary shaft, and its own seven. A47096S.
+  { a: [22.5, -24], b: [29.25, -24], blooms: seven },
+  { a: [22.5, -25.7], b: [22.5, -24], blooms: [0.85] },
+  { a: [20.78, -25.7], b: [22.5, -25.7], blooms: [0.42, 1.24] },
+  { a: [18.6, -25.7], b: [20.78, -25.7], blooms: [0.6, 1.58] },
+]
+
 export function inLambert(x: number, z: number) {
-  if (x < 10 || x > 31 || z < 136 || z > 169) return false
-  for (const p of plots)
-    if (x > p.west - 0.35 && x < p.east + 0.35 && z > p.north - 0.35 && z < p.south + 0.35) return true
+  if (z < 144 || z > 202 || Math.abs(x) > 39) return false
+  for (const g of gardens) {
+    const [u, v] = locate(g, x, z)
+    if (Math.abs(v) < half + 0.35) {
+      const [a, b] = lawnEdge(Math.max(-half, Math.min(half, v)), g.kerb)
+      if (u > a - 0.35 && u < b + 0.35) return true
+    }
+    if (v < annexNear + 0.35 && v > annexFar - 0.35) {
+      const [a, b] = annexEdge(v)
+      if (u > a - 0.35 && u < b + 0.35) return true
+    }
+  }
   return false
 }

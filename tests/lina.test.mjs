@@ -318,7 +318,7 @@ test('A47154 · the right display has small shoulders and opens to a bell hem', 
     for (let i = 0; i < index.count; i++) {
       const [x, y] = points[index.getX(i)]
       const [u, v] = points[index.getX(i % 3 === 2 ? i - 2 : i + 1)]
-      if ((y <= row) === (v <= row)) continue
+      if (y <= row === v <= row) continue
       const edge = x + ((row - y) * (u - x)) / (v - y)
       if (edge < 260 || edge > 371) continue
       lo = Math.min(lo, edge)

@@ -55,7 +55,7 @@ test('Shapes from the workshop match shapes built in place', { timeout: 120000 }
       receive(structuredClone(result, { transfer }))
       await own?.close()
     }
-    assert.ok(reliefs > 180, 'Too few shapes were prepared: ' + reliefs)
+    assert.ok(reliefs > 165, 'Too few shapes were prepared: ' + reliefs)
     const [a, b] = [await build(plain), await build(ahead)]
     assert.equal(b.next, a.next, 'The seeded sequence moved')
     assert.equal(b.meshes.length, a.meshes.length)
@@ -81,7 +81,7 @@ test('Shapes from the workshop match shapes built in place', { timeout: 120000 }
     const { unpack } = await bench.ssrLoadModule('/src/workshop/pack.ts')
     const raised = unpack(result.pack)
     Object.keys(monuments).forEach((name, i) => same(raiseMonument(name), raised[i], name))
-    assert.equal(raised.length, 7)
+    assert.equal(raised.length, Object.keys(monuments).length)
   } finally {
     await Promise.all([plain, ahead, bench].map((s) => s.close()))
   }

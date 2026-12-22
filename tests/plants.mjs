@@ -36,7 +36,14 @@ export function* drawn(scene, filter = () => true) {
         new T.Vector3().fromBufferAttribute(attributes.position, k).applyMatrix4(matrix),
       )
       for (let k = 0; k < index.count; k += 3)
-        yield { mesh, tri: new T.Triangle(points[index.getX(k)], points[index.getX(k + 1)], points[index.getX(k + 2)]) }
+        yield {
+          mesh,
+          tri: new T.Triangle(
+            points[index.getX(k)],
+            points[index.getX(k + 1)],
+            points[index.getX(k + 2)],
+          ),
+        }
     }
   }
 }

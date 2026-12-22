@@ -1,5 +1,6 @@
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
+import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -12,13 +13,8 @@ gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,
 // Reconstruct metric camera-space positions, including the plate's lens shift.
 export function contactPass() {
   const target = new T.WebGLRenderTarget(1, 1, {
-    samples: 4,
-    storeMultisampledColorBuffer: false,
-    storeMultisampledDepthBuffer: false,
+    ...viewTarget,
     depthTexture: new T.DepthTexture(1, 1),
-    // Linear HDR. No alpha is read after the resolve. Pack RGB into 32 bits.
-    format: T.RGBFormat,
-    type: T.UnsignedInt101111Type,
     // The small levels carry light scattered inside the lens.
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
