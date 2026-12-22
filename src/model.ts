@@ -206,6 +206,9 @@ export const eastApron = {
 // Inland from z + .1x = -56. The curved return reaches the first flight
 // at head. End lies just outside the western foundation of plot 62.
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
+// East of the low platform the old river wall ran straight on to the Concorde,
+// 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
+export const farBank = { start: 144.5, back: 17.4 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
   const t = Math.max(0, Math.min(1, (a - start) / (head - start)))
@@ -679,6 +682,8 @@ export function walkable(x: number, z: number) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
+  if (z < 0 && northX > farBank.start - 0.8 && river < 56 + farBank.back * Math.sqrt(1.01) + 0.8)
+    return false
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =
       apronX > eastApron.step - 0.75

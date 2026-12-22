@@ -45,6 +45,7 @@ import {
   eastApron,
   inStation,
   northApron,
+  farBank,
   westApron,
   walkable,
 } from './model'
@@ -349,10 +350,21 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       } else {
         for (const [a, b] of [
           [-landWest, -68],
-          [northApron.end, landEast],
+          [northApron.end, farBank.start],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
           quayBox((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
+        }
+        {
+          const { start, back } = farBank,
+            run = landEast - start
+          groundBox(start + run / 2, -10, -(depth + back) / 2, run, 10, depth - back, bankTones)
+          quayBox((start + turn) / 2, -9, -back - 0.4, turn - start, 9, 1.46, 0xb9a482)
+          // The return wall beside the end of the low platform.
+          quayBox(start - 0.4, -9, -back / 2, 1.46, 9, back, 0xb9a482)
+          box((start + turn) / 2, 0, -back, turn - start, 1, 0.53, stone)
+          box(start, 0, -back / 2, 0.53, 1, back, stone)
+          for (const z of [0, -back]) box(start, 0, z, 0.75, 1.35, 0.75, cream)
         }
         const width = northApron.end - northApron.start
         quayBox(northApron.start + width / 2, -9, -depth / 2, width, 3.015, depth + 0.02, 0xb9a482)
@@ -385,11 +397,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       if (s < 0) box(start - 0.19, 0, -0.63, 0.46, 0.98, 1.234, stone)
-      box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
+      const last = s > 0 ? turn : farBank.start
+      box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if ((i > 0 && i < end) || (s < 0 && i > -117.15 && i < -101.24)) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
-          box(i, 0, 0, 0.75, 1.35, 0.75, cream)
+          box(i, 0, s < 0 && i > farBank.start ? -farBank.back : 0, 0.75, 1.35, 0.75, cream)
       }
     })
     for (const k of both) {
@@ -416,14 +429,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
             projection(northApron.start),
             (slope * 180) / Math.PI,
             () => {
-              const run = Math.hypot(210, 5.5)
+              const run = farBank.start - northApron.start
               quayBox(run / 2, -9, -3.46, run, 3.015, 6.93, 0xb9a482)
               quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
             },
           )
         }
         for (let i = -101; i <= 103; i += 5) {
-          if (i < skip - 103) continue
+          if (i < skip - 103 || (northeast && along + i > farBank.start - 1)) continue
           if (northeast) {
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else if (upstream) {
@@ -440,7 +453,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const x = j * 15,
         // Move the three planted stations with the upper walk. Keep
         // their calls in order to preserve the other seeded crowns.
-        z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s * 62)
+        z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s < 0 && x > 140 ? -86 : s * 62)
       if (open(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
       else if (open(x, z)) lamp(x, z)
     }
