@@ -34,31 +34,16 @@
   isolation: isolate;
   opacity: var(--light);
 }
-/* A breath of warm light around the bubble, brighter under the pointer. */
+/* A soft shade behind the ball keeps it findable against pale stone. */
 .photo-orb::before {
-  inset: -8px;
-  opacity: calc(var(--light) * var(--glow, 0.4));
-  background: radial-gradient(closest-side, #ffe2ac00 62%, #ffe2ac8c 72%, #ffd99a2e 85%, #ffd99a00);
+  inset: -1px;
+  background: radial-gradient(closest-side, #3a281600 74%, #3a28162e 86%, #3a281600);
 }
-/* A bubble of clear glass, 40 px across before scaling. The scene shows through
-   the middle. The rim gathers light, more so at the upper left where the sun
-   strikes and at the lower right where it leaves. The thin shade inside and
-   outside the rim keeps it findable against pale stone. */
+/* A plain ball of milky light, 40 px across before scaling. The scene shows
+   through, and one gentle shade makes it round. No highlight, rim or glow. */
 .photo-orb::after {
   inset: 2px;
-  background:
-    radial-gradient(ellipse 17% 12% at 33% 25%, #ffffffe6 20%, #fff0),
-    radial-gradient(ellipse 34% 18% at 64% 83%, #fff1cf73, #fff1cf00),
-    radial-gradient(circle at 40% 36%, #fff0 38%, #6b431a40 65%, #6b431a00 72%),
-    radial-gradient(
-      closest-side,
-      #ffd58a1f 0,
-      #ffd58a33 55%,
-      #ffdf9f73 78%,
-      #fff6dfe0 90%,
-      #7a4d1c8c 97%,
-      #7a4d1c00
-    );
+  background: radial-gradient(circle at 40% 34%, #fffaf094, #fbeed785 45%, #e3c9a07a 85%, #cfae7e80);
 }
 .photo-orb::before,
 .photo-orb::after {
@@ -104,7 +89,6 @@
 .photo-orb:is(:hover, :focus-visible) {
   z-index: 1;
   --light: 1 !important;
-  --glow: 0.9;
 }
 .photo-orb:focus-visible .orb-preview {
   display: block;
