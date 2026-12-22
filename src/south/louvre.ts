@@ -915,13 +915,15 @@ const lawns: [number, number][][] = [
     [10.4, 11.9],
   ],
 ]
-function turf(line: [number, number][]) {
-  const curve = new T.CatmullRomCurve3(
+const rounded = (line: [number, number][]) =>
+  new T.CatmullRomCurve3(
     line.map(([x, z]) => new T.Vector3(x, 0, z)),
     true,
     'catmullrom',
     0.6,
   )
+function turf(line: [number, number][]) {
+  const curve = rounded(line)
   const cx = line.reduce((s, p) => s + p[0], 0) / line.length,
     cz = line.reduce((s, p) => s + p[1], 0) / line.length
   return sheet(
@@ -939,7 +941,14 @@ function turf(line: [number, number][]) {
 function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
-    turfed(line, () => 0.06, { wild: true })
+    turfed(
+      rounded(line)
+        .getPoints(60)
+        .slice(0, -1)
+        .map((p) => [p.x, p.z] as const),
+      () => 0.05,
+      { wild: true },
+    )
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
   // Two beds flank the entrance walk, white and then dark red.
