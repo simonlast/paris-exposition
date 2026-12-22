@@ -6,6 +6,8 @@
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { backedPane, beam, both, box, drum, finish, glass, group, relief } from '../kit.ts'
+import { spread } from '../signs/block.ts'
+import { solid } from '../signs/solid.ts'
 import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
 import { mix, noise } from './plumet.ts'
 import { border, fontaine, lalique, musee, outline, revue } from './gardenPavilionSites.ts'
@@ -13,39 +15,8 @@ import { border, fontaine, lalique, musee, outline, revue } from './gardenPavili
 const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) =>
   relief('garden-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
 
-// Sign writing. Each capital is a list of strokes on a grid four wide and six
-// high, two digits a point.
-const strokes: Record<string, string> = {
-  A: '002640 1232',
-  B: '00063645433303 43413000',
-  C: '45361605010030 3041',
-  D: '00062644422000',
-  E: '46060040 0333',
-  F: '460600 0333',
-  G: '45361605010030414323',
-  H: '0006 4046 0343',
-  I: '2026',
-  L: '060040',
-  M: '0006234640',
-  N: '00064046',
-  O: '1636454130100105 0516',
-  P: '0006364543 433303',
-  Q: '1636454130100105 0516 2240',
-  R: '00063645433303 2340',
-  S: '4536160504133342413010 1001',
-  T: '0646 2026',
-  U: '060110304146',
-  V: '062046',
-  Ç: '45361605010030 3041 2021',
-  É: '46060040 0333 2738',
-  '"': '1614 3634',
-  "'": '2624',
-  È: '46060040 0333 2718',
-}
-const wide = (c: string) =>
-  c === ' ' ? 0.55 : c === 'I' || c === "'" ? 0.3 : c === 'M' ? 1.1 : 'EFLS'.includes(c) ? 0.72 : 0.92
-// Flat painted strokes in one line of the given length, foot at y.
-export function words(
+// Letters in one line of the given length, foot at y, face at z = 0.
+export const words = (
   text: string,
   x: number,
   y: number,
@@ -53,42 +24,7 @@ export function words(
   h: number,
   line: number,
   tone: number,
-) {
-  const air = 0.3,
-    total = [...text].reduce((s, c) => s + wide(c) + air, -air),
-    k = length / total
-  const out: T.BufferGeometry[] = []
-  let at = x - length / 2
-  for (const c of text) {
-    for (const run of (strokes[c] ?? '').split(' ')) {
-      const p = (run.match(/\d\d/g) ?? []).map((q) => [
-        at + (c === 'I' || c === "'" ? 0.5 : +q[0] / 4) * wide(c) * k,
-        y + (+q[1] / 6) * h,
-      ])
-      for (let i = 1; i < p.length; i++) {
-        const [a, b] = [p[i - 1], p[i]],
-          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-        const ux = ((b[0] - a[0]) / l) * line * 0.5,
-          uy = ((b[1] - a[1]) / l) * line * 0.5
-        out.push(
-          sheet(
-            1,
-            1,
-            (u, v) => {
-              const e = u ? b : a,
-                s = u ? 1 : -1,
-                t = v ? 1 : -1
-              return [e[0] + s * ux - t * uy, e[1] + s * uy + t * ux, 0]
-            },
-            tone,
-          ),
-        )
-      }
-    }
-    at += (wide(c) + air) * k
-  }
-  return out
-}
+) => [painted(solid(spread(text, x, y, length, h, line), -0.004, 0), tone)]
 
 // Flat roof or terrace over a convex outline given clockwise from above.
 const cap = (points: [number, number][], tone: number) => {

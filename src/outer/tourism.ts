@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { Form, letters, strokes, type XYZ } from '../cours/form.ts'
+import { Form, type XYZ } from '../cours/form.ts'
 
 // Mallet-Stevens's Pavillon des Renseignements et du Tourisme. The official
 // floor plan (report, plan VII, G. 64) gives every wall and the four feet of
@@ -18,6 +18,8 @@ export const tourist = {
   // Covered stand for motor coaches beside the entrance.
   garage: { left: -6.1, front: 5.1, wall: 3, back: -2.9, top: 4.74 },
 }
+// Board of services over the entrance.
+export const notice = { left: -2.24, right: -0.1, top: 7.84, face: 2.46 }
 const { blade, clock, eaves, porch, hall, nave, garage } = tourist
 
 const white = 0xf0ece2,
@@ -84,17 +86,6 @@ function clockTower(f: Form) {
       f.at(0, 0, z, 0, () => stud(f, 0.075, 0.13))
     })
 
-  // TOURISME runs down the edge of the south and north blades.
-  for (const s of [0, 180])
-    f.at(0, 0, 0, s, () => {
-      f.use('metal', letter)
-      const h = 0.215
-      ;[...'TOURISME'].forEach((c, i) => {
-        // One letter to a line, squeezed on to the edge of the blade.
-        const w = strokes[c][0] * h
-        letters(f, c, 0, 21.4 - i * 0.306, blade.south + 0.02, w, h, 0.04, 0.04)
-      })
-    })
   // Searchlights on the four tips throw their light up at the head.
   for (const [x, z, turn] of [
     [0, blade.south - 0.22, 180],
@@ -132,57 +123,7 @@ function searchlight(f: Form) {
           const a = (i * 2 * Math.PI) / n
           return [r * Math.cos(a), r * Math.sin(a), z]
         })
-      const rows = [ring(-0.17, 0.06), ring(-0.12, 0.14), ring(0.1, 0.155), ring(0.12, 0.17), ring(0.15, 0.17)]
-      for (let k = 1; k < rows.length; k++)
-        for (let i = 0; i < n; i++) f.quad(rows[k - 1][i], rows[k - 1][i + 1], rows[k][i + 1], rows[k][i])
-      for (let i = 0; i < n; i++) f.tri([0, 0, -0.17], rows[0][i + 1], rows[0][i])
-      f.use('metal', 0xb9bcb4)
-      for (let i = 0; i < n; i++) f.tri([0, 0, 0.13], rows[4][i], rows[4][i + 1])
-    },
-    -0.85,
-  )
-}
-
-// A line of text set flush to both edges, as on the board. Dots are round.
-function line(f: Form, text: string, l: number, r: number, y: number, h: number) {
-  const words = [...text].filter((c) => c !== '·').join('')
-  const lead = text.startsWith('·') ? 0.17 : 0,
-    end = text.endsWith('·') ? 0.17 : 0
-  f.use('metal', letter)
-  // A dot inside the line stands in for the word space.
-  const inner = text.indexOf('·', 1)
-  const parts =
-    inner > 0 && inner < text.length - 1 ? [text.slice(0, inner), text.slice(inner + 1)] : [words]
-  const wide = r - l - lead - end - 0.05
-  const count = parts.reduce((n, p) => n + p.length, 0) + parts.length - 1
-  let x = l + lead + 0.025
-  for (const p of parts) {
-    const w = (wide * (p.length - 0.3 * (p.match(/[ I]/g)?.length ?? 0))) / (count - (words.match(/[ I]/g)?.length ?? 0) * 0.3)
-    letters(f, p, x + w / 2, y, 0.02, w, h, 0.052, 0.04)
-    x += w + wide / count
-    if (p !== parts[parts.length - 1])
-      f.at(x - wide / count / 2, y + h / 2, 0, 0, () => stud(f, 0.035, 0.04))
-  }
-  if (lead) f.at(l + 0.07, y + h / 2, 0, 0, () => stud(f, 0.035, 0.04))
-  if (end) f.at(r - 0.07, y + h / 2, 0, 0, () => stud(f, 0.035, 0.04))
-}
-function board(f: Form) {
-  const [l, r, b, t] = [-2.24, -0.1, eaves[2], 7.84]
-  f.use('plaster', white)
-  wall(f, l, r, b, t, 2.36, 2.46)
-  const rows = [
-    'RENSEIGNE',
-    'MENTS DE',
-    'TOURISME·',
-    '·CHANGE·',
-    'BILLETS DE',
-    'CH·DE FER',
-    'NAVIGATION',
-    '·BANQUE·',
-  ]
-  const pitch = 0.372
-  f.at(0, 0, 2.46, 0, () => rows.forEach((s, i) => line(f, s, l, r, t - 0.32 - i * pitch, 0.262)))
-}
+    }
 
 // Steel window or door: outer frame, bars and glass, over a dim room.
 function light(

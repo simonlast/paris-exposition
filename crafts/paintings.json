@@ -59,8 +59,18 @@
           "shape": 0.96,
           "detail": 0.92,
           "crisp": 1.2,
+          "result": "beaten",
+          "why": "The canvas itself, but still grey with the haze of the plate."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Haze lifted and colour strengthened",
+          "shape": 0.96,
+          "detail": 0.92,
+          "crisp": 1.29,
           "result": "best",
-          "why": "The canvas itself, down to the oars and the title. Still carries some haze and grain."
+          "why": "The same drawing with clean whites, dark shadows and fresher greens and reds."
         }
       ]
     }

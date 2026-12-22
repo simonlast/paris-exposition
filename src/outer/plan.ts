@@ -9,15 +9,19 @@ export const outer = {
 }
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
-  const { x: X, z: Z, bearing } =
-    outer[ref === '110' ? 'Halte-relais' : ref === '106' ? 'Tourisme' : "L'Esprit Nouveau"]
+  const {
+    x: X,
+    z: Z,
+    bearing,
+  } = outer[ref === '110' ? 'Halte-relais' : ref === '106' ? 'Tourisme' : "L'Esprit Nouveau"]
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '106') {
-    const foot = (x: number, z: number, w: number, d: number) => on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
+    const foot = (x: number, z: number, w: number, d: number) =>
+      on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
     return (
       on(-5.8, 4.2, -28.1, -5.4) ||
       on(-7, -5.8, -14.6, -9.1) ||
@@ -45,6 +49,8 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
 // The estimated rows of the Cours-la-Reine give way to the open view of plate
 // II-51: the café, its lawn and the ground from which it was taken.
 export function outerClearing(x: number, z: number) {
+  // Open ground round the tourist pavilion, from the road to the main gate (A-144_0025).
+  if (x > -52 && x < -28.4 && z > -193 && z < -146) return true
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),

@@ -2,13 +2,18 @@
 
 A walkable reconstruction of the 1925 Paris exposition in Three.js. The goal is that it looks real, not like a 3D model, at a steady 30 frames per second on an M5 Mac.
 
+> Remember, the end goal with our comparisons is that each one is accurate, but also incredibly beautiful and detailed. It should be like, wow, okay, this looks like it might have looked at the most beautiful day, at that time.
+>
+> Simon, 22 December 2026
+
 Read these before you start. They are short.
 
 1. [How we work](docs/README.md): the steps for every piece of work, who owns what, and what Simon keeps noticing.
 2. [Expert areas](crafts/README.md), if you make a statue, carving, painting, garment, shop display, tree or garden. Use the best method there.
 3. [The page for the place](docs/README.md#places) you are changing. It lists settled positions, traps and what is open.
 4. [Climb and grow](critique/README.md): which photograph to improve or locate next, and how each view has changed.
-5. Search what was tried: `grep -ril <word> log docs crafts research LOG.md`.
+5. [What counts in a comparison](critique/rules.md): what to ignore in a photograph, which version we chose where photographs disagree, and how we grade.
+6. Search what was tried: `grep -ril <word> log docs crafts research LOG.md`.
 
 ## Rules
 

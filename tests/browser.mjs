@@ -245,6 +245,8 @@ async function exercise(mobile, part = 'all') {
     await page.waitForSelector('#pair[data-photo="A45530"]')
     const start = comparisonViews.findIndex((m) => m.id === 'A45530')
     for (const m of [...comparisonViews.slice(start), ...comparisonViews.slice(0, start)]) {
+      // The last name printed is the view that stopped the scene.
+      process.stdout.write(m.id + ' ')
       if (m.id !== 'A45530') await click('#otherPlate')
       await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
       await page.locator('#original').evaluate((img) => img.decode())

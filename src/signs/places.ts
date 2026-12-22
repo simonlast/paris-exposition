@@ -1,0 +1,80 @@
+import { group, within } from '../kit.ts'
+import { coursFrames } from '../cours/index.ts'
+import { shop } from '../south/goldscheiderSites.ts'
+import { poland as polish } from '../cours/poland.ts'
+import { form, site } from '../south/louvreSites.ts'
+import { czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
+import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
+import { rect } from './pen.ts'
+import { salon } from '../south/hotelSites.ts'
+import { diamonds } from './esplanade.ts'
+import { dome } from '../south/diamantaireSites.ts'
+import { outerFrames } from '../outer/frames.ts'
+import { tourismBoard, tourismDown } from './tourism.ts'
+import { notice, tourist } from '../outer/tourism.ts'
+import { inscribe, type Sign } from './relief.ts'
+
+// Signs of pavilions that are built off the main thread. Only the main thread
+// can hang signs, so their walls carry no letters of their own.
+function louvre() {
+  const k = site.scale
+  group(site.x, 0, site.z, site.turn, () => {
+    for (let side = 0; side < 8; side++)
+      group(0, 0, 0, side * 45 + 180, () => {
+        inscribe('louvre-banner', louvreBanner, 0, 7.15 * k, (form.wall - 0.12) * k)
+        inscribe('louvre-banner-name', louvreBannerName, 0, 7.15 * k, (form.wall - 0.12) * k)
+        if (side === 1)
+          inscribe('louvre-name', louvreName, 0, 3.32 * k, (form.wall - 0.12) * k, 0xf4ebd2)
+      })
+  })
+}
+function goldscheider() {
+  const k = shop.scale
+  group(shop.x, 0, shop.z, 0, () =>
+    group((shop.front - shop.x) * k, 0, 0, 270, () => {
+      for (const i of [-1, 1]) {
+        // A thin film sits just off the box, on its front and both flanks.
+        const [key, make] =
+          i > 0 ? (['evolution', evolution] as const) : (['la-stele', laStele] as const)
+        const x = i * 3.44 * k,
+          y = 1.7 * k,
+          z = 0.5 * k,
+          half = 0.135 * k + 0.002
+        inscribe(key, make, x, y, z + half)
+        for (const side of [-1, 1]) inscribe(key, make, x + side * half, y, z, undefined, side * -90)
+      }
+    }),
+  )
+}
+function cours() {
+  const frames = coursFrames()
+  within(frames.czech, () => {
+    for (const s of [-1, 1]) inscribe('czech', czechName, s * 5.32, 2.55, -3.75, 0xe2dac6)
+  })
+  within(frames.poland, () => {
+    inscribe('poland-front', polandFront, 0.02, 4.63, 0)
+    group(0, 0, polish.gate, 180, () => inscribe('poland-gate', polandGate, 0.26, 4.62, 0.15))
+  })
+}
+function esplanade() {
+  group(dome.x, 0, dome.z, 0, () => {
+    for (let k = 2; k < 8; k += 4)
+      group(0, 0, 0, k * 45, () => inscribe('diamond', diamonds, 0, 1.5, dome.wall - 0.04))
+  })
+}
+function tourism() {
+  const red = 0x9a3024
+  within(outerFrames.Tourisme(), () => {
+    inscribe('tourism-board', tourismBoard, notice.left, notice.top, notice.face, red)
+    // Down the edge of the south blade, and of the north one in postcard 155.
+    inscribe('tourism-down', tourismDown, 0, 21.62, tourist.blade.south, red)
+    inscribe('tourism-down', tourismDown, 0, 21.62, -tourist.blade.north, red, 180)
+  })
+}
+export function placeSigns() {
+  tourism()
+  esplanade()
+  louvre()
+  goldscheider()
+  cours()
+}

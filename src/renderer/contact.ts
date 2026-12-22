@@ -41,6 +41,8 @@ export function contactPass() {
     strength: { value: 1 },
     gain: { value: 1 },
     walk: { value: 1 },
+    // Toward the sun in eye space, and the share of its light that clouds pass.
+    sun: { value: new T.Vector4() },
   }
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -49,8 +51,8 @@ export function contactPass() {
       depthTest: false,
       depthWrite: false,
       vertexShader: `varying vec2 st;uniform sampler2D frame;
-  uniform float walk;
-  flat out float iris;
+  uniform float walk; uniform sampler2D zBuffer; uniform vec4 sun,ray;
+  flat out float iris,glare;
   // The eye opens in deep shade. Read a coarse copy of the frame once per
   // vertex. Cap bright sky so one patch of it does not close the iris.
   float adapt(){
@@ -62,9 +64,24 @@ export function contactPass() {
     }
     return clamp(pow(.16/exp(sum/20.),.55),1.,2.6);
   }
-  void main(){ iris=walk>0.?adapt():1.;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  // How much of the sun shows between leaves and roofs. The samples reach a
+  // little past its rim, so it slips behind an edge instead of going out.
+  float unveiled(){
+    if(sun.z>-.02)return 0.;
+    vec2 at=(sun.xy/-sun.z-ray.zw)/ray.xy, wide=vec2(.0085)/ray.xy;
+    float seen=0.;
+    for(int i=0;i<28;i++){
+      float r=sqrt((float(i)+.5)/28.),a=float(i)*2.39996;
+      vec2 u=at+wide*r*vec2(cos(a),sin(a));
+      seen+=textureLod(zBuffer,clamp(u,.001,.999),0.).x>=1.?1.:0.;
+    }
+    // Light still enters the lens for a while after the sun leaves the frame.
+    vec2 past=max(vec2(0.),abs(at-.5)-.5);
+    return seen/28.*sun.w*(1.-smoothstep(0.,.16,length(past)));
+  }
+  void main(){ iris=walk>0.?adapt():1.;glare=walk>0.?unveiled():0.;iris*=1.-.42*glare;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
-   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain,walk;
+   uniform highp sampler2D coarse;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain,walk;uniform vec4 sun;
    vec3 point(vec2 u){
     float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
     return vec3(ray.xy*u+ray.zw,-1.)*z;
@@ -136,7 +153,29 @@ export function contactPass() {
    }
    // Negative and print response of Hejl and Burgess-Dawson: a soft toe,
    // steady midtones and highlights that lose colour as they saturate.
-   flat in float iris;
+   flat in float iris,glare;
+   float ripple(float a,float k,float s){
+    a*=k; float i=floor(a),f=fract(a);
+    f=f*f*(3.-2.*f);
+    return mix(fract(sin(mod(i,k*6.2832)*127.1+s)*43758.5),fract(sin(mod(i+1.,k*6.2832)*127.1+s)*43758.5),f);
+   }
+   // Light of the sun scattered in the eye, after the measurements behind
+   // Spencer's glare model: a burnt core, a steep skirt, and a veil many
+   // degrees wide. It lies over whatever stands in front of the sun.
+   vec3 dazzle(){
+    if(glare<=.001)return vec3(0.);
+    vec3 d=normalize(vec3(ray.xy*st+ray.zw,-1.));
+    float away=length(d-sun.xyz)*57.3;
+    vec2 q=(d-sun.xyz).xy;
+    float turn=atan(q.y,q.x)+3.1416;
+    // Fine lashes of light, never a star.
+    float lash=.5*ripple(turn,14./3.1416*2.,3.)+.5*ripple(turn,37./3.1416*2.,8.);
+    lash=1.+(lash-.5)*1.1*smoothstep(.5,2.,away)*(1.-smoothstep(5.,16.,away));
+    float core=90.*exp(-away*away/1.4);
+    float skirt=150./pow(1.+away*away/3.,1.7)*lash;
+    float veil=.42/(1.+away*away/130.);
+    return glare*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
+   }
    vec3 filmPrint(vec3 c){
     vec3 x=max(vec3(0.),c-.004);
     return pow((x*(6.2*x+.5))/(x*(6.2*x+1.7)+.06),vec3(2.2));
@@ -157,6 +196,7 @@ export function contactPass() {
     vec3 plate=mix(min(c,1.),printLight,.54);
     if(walk>0.){
      c=mix(c,gain*iris*min(veil(seed),vec3(2.5)),.045)*1.12;
+     c+=dazzle();
      vec2 q=st-.5;
      c*=1.-.32*dot(q,q);
      plate=mix(printLight,filmPrint(c),.72);
@@ -184,7 +224,8 @@ export function contactPass() {
     }),
   )
   reduce.frustumCulled = false
-  const screen = new T.OrthographicCamera()
+  const screen = new T.OrthographicCamera(),
+    eye = new T.Vector3()
   return (
     renderer: T.WebGLRenderer,
     scene: T.Scene,
@@ -192,7 +233,13 @@ export function contactPass() {
     strength: number,
     ev = 0,
     walk = true,
+    sun?: T.Vector3,
+    clear = 1,
   ) => {
+    if (sun) {
+      const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
+      uniforms.sun.value.set(d.x, d.y, d.z, clear)
+    } else uniforms.sun.value.set(0, 0, 1, 0)
     uniforms.walk.value = Number(walk)
     uniforms.gain.value = 2 ** ev
     uniforms.strength.value = strength

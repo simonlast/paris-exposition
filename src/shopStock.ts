@@ -1,0 +1,87 @@
+import * as T from 'three'
+import type { Pictures } from './renderer/pictures.ts'
+
+// A shop's display, cut and draped offline by the tools in tools/storefront.
+// One print atlas serves every finish of the shop.
+// SLT1: counts, then position, normal with light, uv and index per finish.
+export const stockScale = 6
+type Finish = 'cloth' | 'goods' | 'gloss' | 'wood' | 'wax' | 'fur'
+export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
+export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
+
+export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = simultaneFinishes) {
+  const words = 1 + 2 * finishes.length
+  const header = new Uint32Array(data, 0, words)
+  if (header[0] !== 0x31544c53) throw Error('Invalid shop display')
+  let at = 4 * words
+  return finishes.map((finish, i) => {
+    const count = header[1 + 2 * i],
+      corners = header[2 + 2 * i]
+    const g = new T.BufferGeometry()
+    g.name = shop + ' · ' + finish
+    const position = new T.InterleavedBuffer(new Int16Array(data, at, count * 4), 4)
+    g.setAttribute('position', new T.InterleavedBufferAttribute(position, 3, 0, true))
+    at += count * 8
+    const packed = new Int8Array(data, at, count * 4)
+    const normal = new T.InterleavedBuffer(packed, 4)
+    g.setAttribute('normal', new T.InterleavedBufferAttribute(normal, 3, 0, true))
+    // The same light on all three channels keeps the vertex format standard.
+    const light = new Uint8Array(count * 4)
+    for (let k = 0; k < count; k++) {
+      light.fill(packed[4 * k + 3] * 2, 4 * k, 4 * k + 3)
+      light[4 * k + 3] = 255
+    }
+    const shade = new T.InterleavedBuffer(light, 4)
+    g.setAttribute('color', new T.InterleavedBufferAttribute(shade, 3, 0, true))
+    at += count * 4
+    g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(data, at, count * 2), 2, true))
+    at += count * 4
+    g.setIndex(new T.BufferAttribute(new Uint16Array(data, at, corners), 1))
+    at += Math.ceil((corners * 2) / 4) * 4
+    return g
+  })
+}
+
+export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 8
+  // Shaded lamps behind the window head light the goods evenly, day and night.
+  const lit = { map, vertexColors: true, emissive: 0xffe9c8, emissiveMap: map, emissiveIntensity: 0.17 }
+  const make: Record<Finish, () => T.MeshStandardMaterial> = {
+    cloth: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
+    goods: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.62 }),
+    gloss: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
+    // Joinery on the street face takes daylight only.
+    wood: () => new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.36 }),
+    wax: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.42 }),
+    // Strands thin out from shell to shell through the alpha of the atlas.
+    fur: () =>
+      new T.MeshStandardMaterial({
+        ...lit,
+        emissiveIntensity: 0.3,
+        roughness: 0.95,
+        side: T.DoubleSide,
+        alphaTest: 0.5,
+        // Hairs shade one another from the open sky at every angle.
+        envMapIntensity: 0.6,
+      }),
+  }
+  return finishes.map((finish) => make[finish]())
+}
+
+export async function loadStock(
+  loader: Pictures,
+  mesh: string,
+  prints: string,
+  shop = 'Simultané',
+  finishes = simultaneFinishes,
+) {
+  const [map, response] = await Promise.all([loader.loadAsync(prints), fetch(mesh)])
+  if (!response.ok || !response.body) throw Error('Cannot load the display of ' + shop)
+  const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
+  const materials = stockMaterials(map, finishes)
+  return decodeStock(await new Response(stream).arrayBuffer(), shop, finishes).map((geometry, i) => ({
+    geometry,
+    material: materials[i],
+  }))
+}

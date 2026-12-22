@@ -8,13 +8,15 @@ The scene shows the work itself, copied from period photographs. Nothing is redr
 
 1. Name the work and the painter from the official report. Then look through all the plates of the site for every view of that wall, also those where it is small or at an angle.
 2. Lay every plate on the wall's true rectangle, and take out the slow bend of the lens.
-3. Match the colour of each plate to the others from patches of known paint.
-4. Average them, giving most weight to the plate that resolves each spot best. Drop a plate wherever it disagrees with the rest. This removes grain, scratches and whatever stood in front.
-5. Clean it, as `tools/restore.py` does for Le Poète. Split the lightness into scales and keep a mark only as far as separate plates share it. Grain, stains and mottling belong to one plate each, so they go.
-6. Where the painter used a few flat paints, name them with hand-drawn lines, grow those to the drawn edges, and give each paint one colour from the freshest plate. A picture with many colours needs the light evened instead, as in `tools/metiers.py`.
-7. Draw it larger, up to about 1.6 times. Sharpen across each line, smooth along it, and add a very faint tooth of brush and plaster.
-8. Leave a gap where no plate shows the wall, or cover it with what stood there. Continue plain borders only.
-9. Look at it in place. Shade can hide a good copy, as it did at Monaco.
+3. When something stands in front, look for a plate from another side. Cameras already fitted for photo comparisons lay the wall flat without hand-picked corners (`tools/porch.py`).
+4. Match the colour of each plate to the others from patches of known paint.
+5. Average them, giving most weight to the plate that resolves each spot best. Drop a plate wherever it disagrees with the rest. This removes grain, scratches and whatever stood in front.
+6. Clean it, as `tools/restore.py` does for Le Poète. Split the lightness into scales and keep a mark only as far as separate plates share it. Grain, stains and mottling belong to one plate each, so they go.
+7. Where the painter used a few flat paints, name them with hand-drawn lines, grow those to the drawn edges, and give each paint one colour from the freshest plate. A picture with many colours needs the light evened instead, as in `tools/metiers.py`.
+8. Lift the haze of the plate: middle tones down a little, weak colours up. `fresh` in `tools/metiers.py`.
+9. Draw it larger, up to about 1.6 times. Sharpen across each line, smooth along it, and add a very faint tooth of brush and plaster.
+10. Leave a gap where no plate shows the wall, or cover it with what stood there. Continue plain borders only.
+11. Look at it in place. Shade can hide a good copy, as it did at Monaco.
 
 Two-tone cut plaster has its own route, `tools/sgraffiti.py`: scale each point between its pale and dark coat, sharpen along the lines and cut them 3 mm deep.
 
@@ -36,11 +38,12 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47175S](https://
 
 ### Les Sports, by Henri Marret
 
-| Photograph | 1 · best |
-| --- | --- |
-| ![Les Sports, by Henri Marret, photograph](pictures/les-sports/photo.jpg) | ![Les Sports, by Henri Marret, version 1](pictures/les-sports/1.jpg) |
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
+| ![Les Sports, by Henri Marret, photograph](pictures/les-sports/photo.jpg) | ![Les Sports, by Henri Marret, version 2](pictures/les-sports/2.jpg) | ![Les Sports, by Henri Marret, version 1](pictures/les-sports/1.jpg) |
 
-- **1, 2026-12-22.** Three straight plates averaged, light evened by the patterned border. Shape 0.96, detail 0.92, crisp 1.2. The canvas itself, down to the oars and the title. Still carries some haze and grain.
+- **2, 2026-12-22.** Haze lifted and colour strengthened. Shape 0.96, detail 0.92, crisp 1.29. The same drawing with clean whites, dark shadows and fresher greens and reds.
+- **1, 2026-12-22.** Three straight plates averaged, light evened by the patterned border. Shape 0.96, detail 0.92, crisp 1.2. The canvas itself, but still grey with the haze of the plate.
 
 Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47127S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-des-metiers-esplanade-des-invalides-charles-plumet-panneaux-de-marret-les-sports/617a7a42cf8b8968b337a5b8), CC0 1.0.
 
@@ -68,6 +71,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47127S](https://
 
 ## Next
 
-- Clean the nine paintings of the walled garden the same way, starting with Les Sports.
+- Clean Monaco's three panels the same way.
+- Find a view behind the columns of the Collectionneur porches.
 - Add one Monaco panel as a test piece once its front is lit properly.
 - Replace the invented carved panels beside the door under Le Poète, using the [statues and carvings](statues.md) method.

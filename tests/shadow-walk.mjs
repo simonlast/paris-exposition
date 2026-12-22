@@ -118,7 +118,7 @@ async function difference(images) {
   }, images)
 }
 try {
-  const sun = sunAt(169, 17.5, 48.863646, 2.313536, 4)
+  const sun = sunAt(169, 17, 48.863646, 2.313536, 4)
   const tileZ = (9 * Math.hypot(sun.x, sun.z) - 18 * sun.z) / -sun.x
   const failures = []
   for (const [name, x, z, yaw, pitch, lateral] of [

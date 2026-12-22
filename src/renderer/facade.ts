@@ -416,8 +416,9 @@ if(kind!=PLAIN){
     vec2 wideUV=uv*.13+vPart.w*.37;
     float cloud=2.*textureGrad(wear,wideUV,dx*.13,dy*.13).g-1.;
     // A45494 and A45579S show new white walls almost uniform. Mottle on them
-    // reads as veined marble, so keep a third of it.
-    if(skin==PLASTER) cloud*=mix(1.,.33,whiteness);
+    // reads as veined marble. On the wine towers of A45489 and A45415 even a
+    // third of it looked like stained concrete, so keep a sixth.
+    if(skin==PLASTER) cloud*=mix(1.,.16,whiteness);
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
 
     // A small radius on every arris. It keeps a highlight at any distance.

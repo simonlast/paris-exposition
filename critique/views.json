@@ -21,6 +21,10 @@
    {
     "release": "release-8",
     "score": 42
+   },
+   {
+    "release": "release-9",
+    "score": 44
    }
   ]
  },
@@ -39,12 +43,19 @@
      "The camera is misplaced: it seems to stand too far out over the river. The quay should fill the lower right half, but in the scene it is a thin strip at the right edge, and the bridge shows its full span to the right bank.",
      "At right the photograph has large dark tree trunks with bare branches, a lamp post, rubble and a stone wall, with scaffolding and a stone pier behind. The scene has a clean wall with a glazed building above it, and no trunks, pier or scaffolding."
     ],
-    "holds": "The bridge with its shops, the two winged columns and the Eiffel Tower are in roughly the right order and the river surface is good."
+    "holds": "The bridge with its shops, the two winged columns and the Eiffel Tower are in roughly the right order and the river surface is good.",
+    "aside": {
+     "3": "the bare trees, rubble and scaffolding. The pier behind still counts."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 13
+   },
+   {
+    "release": "release-9",
     "score": 13
    }
   ]
@@ -71,6 +82,10 @@
    {
     "release": "release-8",
     "score": 67
+   },
+   {
+    "release": "release-9",
+    "score": 67
    }
   ]
  },
@@ -89,12 +104,19 @@
      "Carving on the same column: the photograph shows deep, tangled trophies on the shaft and a full carved group on the pedestal. The scene has simple tube-like U shapes and sprigs, and strong regular stone bands that the photograph barely shows.",
      "Ground: the photograph shows rough, gritty paving with long joint or rail lines crossing it, stones and wet patches. The scene is a smooth beige sheet with faint blurry streaks, and it fills half the picture."
     ],
-    "holds": "Camera, the row of shops with its curved tops, and the lamp line up well. The end shop has an awning where the photograph shows a DIM sign."
+    "holds": "Camera, the row of shops with its curved tops, and the lamp line up well. The end shop has an awning where the photograph shows a DIM sign.",
+    "aside": {
+     "3": "the wet patches. The gritty paving and the rails still count."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 28
+   },
+   {
+    "release": "release-9",
     "score": 28
    }
   ]
@@ -121,6 +143,10 @@
    {
     "release": "release-8",
     "score": 44
+   },
+   {
+    "release": "release-9",
+    "score": 45
    }
   ]
  },
@@ -146,6 +172,10 @@
    {
     "release": "release-8",
     "score": 56
+   },
+   {
+    "release": "release-9",
+    "score": 53
    }
   ]
  },
@@ -171,6 +201,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -196,6 +230,10 @@
    {
     "release": "release-8",
     "score": 73
+   },
+   {
+    "release": "release-9",
+    "score": 72
    }
   ]
  },
@@ -221,6 +259,10 @@
    {
     "release": "release-8",
     "score": 65
+   },
+   {
+    "release": "release-9",
+    "score": 64
    }
   ]
  },
@@ -240,12 +282,30 @@
      "The foreground is empty and different. The photograph shows a paved road with a kerb, two lamp posts, a crowd of chairs and flower beds; the scene shows a bare sandy plain with a lawn and one tidy row of chairs."
     ],
     "holds": "The tall white tower with its corner turrets, the egg-shaped kiosk and the overall layout are recognisable and roughly in place."
+   },
+   {
+    "release": "release-9",
+    "by": "release check",
+    "off": 3,
+    "parts": {
+     "layout": 3
+    },
+    "finds": [
+     "A lamp post now stands about 3 m in front of the camera and cuts the view in two. In the photograph it stands beside the door of Studium Louvre.",
+     "The Studium Louvre stands too large and too far right, so its camera or the building has moved since release 8.",
+     "The dense trees between the tower and Studium Louvre are thin."
+    ],
+    "holds": "The flower beds, chairs and the domed kiosk are there now."
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 44
    }
   ]
  },
@@ -264,13 +324,20 @@
      "The garden at left is missing its planting. The photograph shows rough grass, a big cut shrub, a hedge, dark trees and a carved white stone post in front; the scene has flat plain green, a long low fence in a different place and an open view to shops and domes.",
      "The shop windows and paving differ. The photograph shows dark reflecting glass and worn, wet, uneven paving; the scene has clear openings with a brown garment and a vase on show, and a clean regular tile grid."
     ],
-    "holds": "The lettered shop fascia, the stepped building behind and the winged group on its column match well."
+    "holds": "The lettered shop fascia, the stepped building behind and the winged group on its column match well.",
+    "aside": {
+     "3": "the wet paving. Its wear, and the glass, still count."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 46
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -294,13 +361,20 @@
      "The tall plants at lower left look like cut-outs. The photograph shows a soft, dense mass of fine pale flower spikes; the scene has bare thin stalks with large flat separate leaves and pale discs. The zigzag flower tub and row of chairs behind are lost.",
      "The display at right is wrong. The photograph shows a wide bank of potted flowers and dense bushes covering the wall, below a lighter scalloped shell with raised ribs; the scene has a narrower heap, bare flat red wall and a dark flat shell."
     ],
-    "holds": "The striped posts with ropes, the white pavilion, the bridge columns and the camera view line up well."
+    "holds": "The striped posts with ropes, the white pavilion, the bridge columns and the camera view line up well.",
+    "aside": {
+     "2": "the row of chairs, which we chose to leave out."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 56
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -331,6 +405,10 @@
    {
     "release": "release-8",
     "score": 59
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -356,6 +434,10 @@
    {
     "release": "release-8",
     "score": 52
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -374,13 +456,20 @@
      "The gate itself is wrong in detail. The photograph shows ribbed inner piers, a deep projecting canopy with cut corners and a wide relief of seven upright, separate figures; the scene has plain flat inner piers, a thin flat top and a narrower panel with five leaning, bloated figures, repeated on the next gate.",
      "The surroundings and light differ. The photograph shows pale, brightly lit piers, bare trees behind, and a building and lamp at left; the scene has dark grey piers in shade, a leafy branch covering the right side, and a distant hall with a horse group. The camera also seems lower and too far left, so the row of piers bunches up."
     ],
-    "holds": "The stepped tops of the ribbed piers and the idea of a receding row of gates are recognisable."
+    "holds": "The stepped tops of the ribbed piers and the idea of a receding row of gates are recognisable.",
+    "aside": {
+     "3": "the bare trees and which side the sun is on."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 36
+   },
+   {
+    "release": "release-9",
+    "score": 37
    }
   ]
  },
@@ -405,6 +494,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 52
+   },
+   {
+    "release": "release-9",
     "score": 52
    }
   ]
@@ -431,6 +524,10 @@
    {
     "release": "release-8",
     "score": 37
+   },
+   {
+    "release": "release-9",
+    "score": 37
    }
   ]
  },
@@ -449,12 +546,19 @@
      "The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.",
      "Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show."
     ],
-    "holds": "The stepped mass of the building, drum, windows, roof sign and camera match very well."
+    "holds": "The stepped mass of the building, drum, windows, roof sign and camera match very well.",
+    "aside": {
+     "3": "the wet ground."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 51
+   },
+   {
+    "release": "release-9",
     "score": 51
    }
   ]
@@ -481,6 +585,10 @@
    {
     "release": "release-8",
     "score": 45
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -511,6 +619,10 @@
    {
     "release": "release-8",
     "score": 40
+   },
+   {
+    "release": "release-9",
+    "score": 40
    }
   ]
  },
@@ -536,6 +648,10 @@
    {
     "release": "release-8",
     "score": 39
+   },
+   {
+    "release": "release-9",
+    "score": 41
    }
   ]
  },
@@ -561,6 +677,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -586,6 +706,10 @@
    {
     "release": "release-8",
     "score": 62
+   },
+   {
+    "release": "release-9",
+    "score": 63
    }
   ]
  },
@@ -610,6 +734,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 33
+   },
+   {
+    "release": "release-9",
     "score": 33
    }
   ]
@@ -636,6 +764,10 @@
    {
     "release": "release-8",
     "score": 43
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -661,6 +793,10 @@
    {
     "release": "release-8",
     "score": 44
+   },
+   {
+    "release": "release-9",
+    "score": 45
    }
   ]
  },
@@ -685,6 +821,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 56
+   },
+   {
+    "release": "release-9",
     "score": 56
    }
   ]
@@ -711,6 +851,10 @@
    {
     "release": "release-8",
     "score": 49
+   },
+   {
+    "release": "release-9",
+    "score": 49
    }
   ]
  },
@@ -736,6 +880,10 @@
    {
     "release": "release-8",
     "score": 57
+   },
+   {
+    "release": "release-9",
+    "score": 57
    }
   ]
  },
@@ -760,6 +908,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 62
+   },
+   {
+    "release": "release-9",
     "score": 62
    }
   ]
@@ -791,6 +943,10 @@
    {
     "release": "release-8",
     "score": 65
+   },
+   {
+    "release": "release-9",
+    "score": 65
    }
   ]
  },
@@ -816,6 +972,10 @@
    {
     "release": "release-8",
     "score": 49
+   },
+   {
+    "release": "release-9",
+    "score": 50
    }
   ]
  },
@@ -841,6 +1001,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -859,13 +1023,20 @@
      "Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.",
      "Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler."
     ],
-    "holds": "The basic arrangement of two trunks, porch, statue, pool and side door is there."
+    "holds": "The basic arrangement of two trunks, porch, statue, pool and side door is there.",
+    "aside": {
+     "3": "the fallen leaves."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 31
+   },
+   {
+    "release": "release-9",
+    "score": 32
    }
   ]
  },
@@ -890,6 +1061,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 61
+   },
+   {
+    "release": "release-9",
     "score": 61
    }
   ]
@@ -916,6 +1091,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -934,13 +1113,20 @@
      "Shop frame: the photograph has rounded green posts on each side, set in a broad raised plaster surround. The scene has thin black and pale strips, a brown bar across the top, no green posts and only a flat wall.",
      "Relief above the door: the photograph has a crisp, crowded carving in the same warm tone as the wall. The scene's relief is cold grey against a beige wall, with softer, rubbery edges and dark outlines, and some small parts are lost."
     ],
-    "holds": "The window layout, lettering, painted panels, goods on show and glass reflections are very close."
+    "holds": "The window layout, lettering, painted panels, goods on show and glass reflections are very close.",
+    "aside": {
+     "1": "the wet look. The step across the front still counts."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 66
+   },
+   {
+    "release": "release-9",
+    "score": 68
    }
   ]
  },
@@ -959,13 +1145,20 @@
      "Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have.",
      "Barges and gilding: the photograph has a near barge painted all over in pale mixed colours, dark low planting and pale, dull gold horses. The scene has a solid red hull with a few yellow rings, bright green planting and strong orange-gold statues. The column carving is also reduced to thin, simple shapes."
     ],
-    "holds": "The camera, the bridge curve, the row of shops, the columns and the barges line up very well, and the water is believable."
+    "holds": "The camera, the bridge curve, the row of shops, the columns and the barges line up very well, and the water is believable.",
+    "aside": {
+     "2": "the scaffolding."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 63
+   },
+   {
+    "release": "release-9",
+    "score": 62
    }
   ]
  },
@@ -991,6 +1184,10 @@
    {
     "release": "release-8",
     "score": 57
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -1016,6 +1213,10 @@
    {
     "release": "release-8",
     "score": 52
+   },
+   {
+    "release": "release-9",
+    "score": 52
    }
   ]
  },
@@ -1034,13 +1235,20 @@
      "The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground.",
      "The black pavilion's frieze is a dense chain of thick overlapping rings covered in pale studs. In the scene the rings are thin, dull and widely spaced, so the band reads mostly as plain brown. The roof hedges are also shaggy and too thick instead of neatly clipped."
     ],
-    "holds": "The stepped white building, stairs, two big jars, railing and standing statue are all in place and well proportioned."
+    "holds": "The stepped white building, stairs, two big jars, railing and standing statue are all in place and well proportioned.",
+    "aside": {
+     "2": "the damp marks."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 58
+   },
+   {
+    "release": "release-9",
+    "score": 54
    }
   ]
  },
@@ -1066,6 +1274,10 @@
    {
     "release": "release-8",
     "score": 2
+   },
+   {
+    "release": "release-9",
+    "score": 61
    }
   ]
  },
@@ -1091,6 +1303,10 @@
    {
     "release": "release-8",
     "score": 61
+   },
+   {
+    "release": "release-9",
+    "score": 62
    }
   ]
  },
@@ -1116,6 +1332,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -1141,6 +1361,10 @@
    {
     "release": "release-8",
     "score": 40
+   },
+   {
+    "release": "release-9",
+    "score": 41
    }
   ]
  },
@@ -1166,6 +1390,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 61
    }
   ]
  },
@@ -1191,6 +1419,10 @@
    {
     "release": "release-8",
     "score": 52
+   },
+   {
+    "release": "release-9",
+    "score": 52
    }
   ]
  },
@@ -1209,13 +1441,20 @@
      "The two round carved reliefs low on the side walls, the row of small heads under the roofline and the word ITALIA over the door are missing, leaving plain wall.",
      "Seven small potted ball-shaped trees stand along the steps where the photograph has only stacked chairs and tables. The trees at the sides are in thick dark leaf instead of bare, and the damp, marked dark ground is a blank pale surface."
     ],
-    "holds": "The facade's proportions, columns, cornices, coffered door and the shape of the cast shadows are very close."
+    "holds": "The facade's proportions, columns, cornices, coffered door and the shape of the cast shadows are very close.",
+    "aside": {
+     "3": "the bare trees and damp ground. The potted trees still count."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 65
+   },
+   {
+    "release": "release-9",
+    "score": 67
    }
   ]
  },
@@ -1234,13 +1473,20 @@
      "The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky.",
      "The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps."
     ],
-    "holds": "The building's corner view, height, stacked cornices and arched niches are well proportioned."
+    "holds": "The building's corner view, height, stacked cornices and arched niches are well proportioned.",
+    "aside": {
+     "2": "which side the sun is on. Dead grey shade still counts."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 17
+   },
+   {
+    "release": "release-9",
+    "score": 16
    }
   ]
  },
@@ -1266,6 +1512,10 @@
    {
     "release": "release-8",
     "score": 54
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -1291,6 +1541,10 @@
    {
     "release": "release-8",
     "score": 52
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -1309,12 +1563,19 @@
      "Dome behind the fountain: the photograph shows a narrow, dark blue-grey dome mostly hidden by the column, with a dark roofline and many chimneys beside it. The scene's dome is wider, brown on a bright cream drum, and the chimneys are missing.",
      "Road and forecourt: the photograph shows a gritty surface with crisp curved wheel tracks, damp patches and a dark gutter. The scene is a smooth, blurred cream sheet with faint smears, filling the lower third of the picture."
     ],
-    "holds": "Camera, colonnade, paired towers, doors and planters line up very closely."
+    "holds": "Camera, colonnade, paired towers, doors and planters line up very closely.",
+    "aside": {
+     "3": "the damp patches. Tracks and grit still count."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 65
+   },
+   {
+    "release": "release-9",
     "score": 65
    }
   ]
@@ -1346,6 +1607,10 @@
    {
     "release": "release-8",
     "score": 64
+   },
+   {
+    "release": "release-9",
+    "score": 64
    }
   ]
  },
@@ -1370,6 +1635,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 59
+   },
+   {
+    "release": "release-9",
     "score": 59
    }
   ]
@@ -1396,6 +1665,10 @@
    {
     "release": "release-8",
     "score": 59
+   },
+   {
+    "release": "release-9",
+    "score": 59
    }
   ]
  },
@@ -1421,6 +1694,10 @@
    {
     "release": "release-8",
     "score": 48
+   },
+   {
+    "release": "release-9",
+    "score": 48
    }
   ]
  },
@@ -1439,12 +1716,19 @@
      "Low gate posts on both sides: the photograph shows close ranks of stone posts with several tall blocks overlapping at right. The scene has a thin, evenly spaced single row with black railings and far fewer tall blocks; the tall ornate street lamp at right is also missing.",
      "Foreground: the photograph shows one plain, even road up to a straight kerb. The scene has a pale curved path between two dark grey areas with hard edges, which draws the eye and is not in the photograph."
     ],
-    "holds": "The ring of towers, their caps, the statue and its plinth match closely in size and spacing."
+    "holds": "The ring of towers, their caps, the statue and its plinth match closely in size and spacing.",
+    "aside": {
+     "1": "the autumn crowns. The missing tree still counts."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 49
+   },
+   {
+    "release": "release-9",
     "score": 49
    }
   ]
@@ -1471,6 +1755,10 @@
    {
     "release": "release-8",
     "score": 59
+   },
+   {
+    "release": "release-9",
+    "score": 60
    }
   ]
  },
@@ -1495,6 +1783,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 41
+   },
+   {
+    "release": "release-9",
     "score": 41
    }
   ]
@@ -1521,6 +1813,10 @@
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -1546,6 +1842,10 @@
    {
     "release": "release-8",
     "score": 54
+   },
+   {
+    "release": "release-9",
+    "score": 57
    }
   ]
  },
@@ -1571,6 +1871,10 @@
    {
     "release": "release-8",
     "score": 38
+   },
+   {
+    "release": "release-9",
+    "score": 37
    }
   ]
  },
@@ -1596,6 +1900,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 59
    }
   ]
  },
@@ -1621,6 +1929,10 @@
    {
     "release": "release-8",
     "score": 47
+   },
+   {
+    "release": "release-9",
+    "score": 48
    }
   ]
  },
@@ -1646,6 +1958,10 @@
    {
     "release": "release-8",
     "score": 43
+   },
+   {
+    "release": "release-9",
+    "score": 42
    }
   ]
  },
@@ -1671,6 +1987,10 @@
    {
     "release": "release-8",
     "score": 66
+   },
+   {
+    "release": "release-9",
+    "score": 65
    }
   ]
  },
@@ -1695,6 +2015,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 53
+   },
+   {
+    "release": "release-9",
     "score": 53
    }
   ]
@@ -1721,6 +2045,10 @@
    {
     "release": "release-8",
     "score": 46
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -1746,6 +2074,10 @@
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -1776,6 +2108,10 @@
    {
     "release": "release-8",
     "score": 56
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -1801,6 +2137,10 @@
    {
     "release": "release-8",
     "score": 22
+   },
+   {
+    "release": "release-9",
+    "score": 24
    }
   ]
  },
@@ -1826,6 +2166,10 @@
    {
     "release": "release-8",
     "score": 43
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -1845,12 +2189,32 @@
      "The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms."
     ],
     "holds": "The three bays, door positions, steps and mural drawing line up well."
+   },
+   {
+    "release": "release-9",
+    "by": "release check",
+    "off": 2,
+    "parts": {
+     "light": 1.5,
+     "art": 1.5,
+     "planting": 2
+    },
+    "finds": [
+     "The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.",
+     "The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.",
+     "The big agaves and flowers in the pots are missing."
+    ],
+    "holds": "The front is bright now, and the murals and names read clearly."
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 59
    }
   ]
  },
@@ -1875,6 +2239,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 70
+   },
+   {
+    "release": "release-9",
     "score": 70
    }
   ]
@@ -1901,6 +2269,10 @@
    {
     "release": "release-8",
     "score": 53
+   },
+   {
+    "release": "release-9",
+    "score": 52
    }
   ]
  },
@@ -1919,12 +2291,19 @@
      "The road and its edge look bare and artificial. The photograph has dark wet paving with reflections, a worn pale kerb and a grass strip beside the bed; the scene has a blank pale road, a clean block kerb and a patchwork gutter, with no grass.",
      "The house's left end is wrong. The photograph has a slim, pale curved roof edge close to a white and grey glazed front; the scene has a wide dark overhang sweeping far out to the left and heavy blue timbers. The roof also carries large blue patches where the photograph has thin even bands."
     ],
-    "holds": "The tiled roof, dormers, pergola and flower beds are in the right places and easily recognised."
+    "holds": "The tiled roof, dormers, pergola and flower beds are in the right places and easily recognised.",
+    "aside": {
+     "2": "the wet road. The kerb and grass strip still count."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 50
+   },
+   {
+    "release": "release-9",
     "score": 50
    }
   ]
@@ -1951,6 +2330,10 @@
    {
     "release": "release-8",
     "score": 57
+   },
+   {
+    "release": "release-9",
+    "score": 57
    }
   ]
  },
@@ -1976,6 +2359,10 @@
    {
     "release": "release-8",
     "score": 54
+   },
+   {
+    "release": "release-9",
+    "score": 54
    }
   ]
  },
@@ -1994,12 +2381,19 @@
      "The carving on the wall is badly wrong. The photograph shows a broad, shallow basket of flowers and fruit in low relief; the scene shows a narrow, thick lump with stretched ridges, sticking far out.",
      "The road is dry, pale and blank. In the photograph it is wet and dark, with patchy sheen, tyre tracks and reflections of the lamps and buildings."
     ],
-    "holds": "The tower, tiled roof, lamps and distant square are all recognisable and close to position."
+    "holds": "The tower, tiled roof, lamps and distant square are all recognisable and close to position.",
+    "aside": {
+     "3": "the wet road. Tyre tracks still count."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 49
+   },
+   {
+    "release": "release-9",
     "score": 49
    }
   ]
@@ -2026,6 +2420,10 @@
    {
     "release": "release-8",
     "score": 45
+   },
+   {
+    "release": "release-9",
+    "score": 40
    }
   ]
  },
@@ -2051,6 +2449,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -2069,12 +2471,19 @@
      "The lamp post in front of the right wing is missing, with the dark objects at its foot. It is a strong upright in the photograph.",
      "The clipped trees and the ground are wrong. The photograph has dense, round-topped dark cones and rough cobbles with a dark wet patch; the scene has wispy leaves around a visible black spike and a smooth blank road."
     ],
-    "holds": "The building's shape, cornice, steps, door position and view match very closely."
+    "holds": "The building's shape, cornice, steps, door position and view match very closely.",
+    "aside": {
+     "3": "the wet patch."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
+    "score": 64
+   },
+   {
+    "release": "release-9",
     "score": 64
    }
   ]
@@ -2101,6 +2510,10 @@
    {
     "release": "release-8",
     "score": 54
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -2126,6 +2539,10 @@
    {
     "release": "release-8",
     "score": 18
+   },
+   {
+    "release": "release-9",
+    "score": 17
    }
   ]
  },
@@ -2151,6 +2568,10 @@
    {
     "release": "release-8",
     "score": 38
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -2175,6 +2596,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 48
+   },
+   {
+    "release": "release-9",
     "score": 48
    }
   ]
@@ -2201,6 +2626,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 60
    }
   ]
  },
@@ -2225,6 +2654,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 47
+   },
+   {
+    "release": "release-9",
     "score": 47
    }
   ]
@@ -2251,6 +2684,10 @@
    {
     "release": "release-8",
     "score": 50
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -2276,6 +2713,10 @@
    {
     "release": "release-8",
     "score": 36
+   },
+   {
+    "release": "release-9",
+    "score": 33
    }
   ]
  },
@@ -2301,6 +2742,10 @@
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 52
    }
   ]
  },
@@ -2325,6 +2770,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 50
+   },
+   {
+    "release": "release-9",
     "score": 50
    }
   ]
@@ -2351,6 +2800,10 @@
    {
     "release": "release-8",
     "score": 67
+   },
+   {
+    "release": "release-9",
+    "score": 67
    }
   ]
  },
@@ -2375,6 +2828,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 62
+   },
+   {
+    "release": "release-9",
     "score": 62
    }
   ]
@@ -2401,6 +2858,10 @@
    {
     "release": "release-8",
     "score": 58
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -2419,13 +2880,114 @@
      "Planting: the photograph has a dense, narrow clipped cone tree, an uneven hedge with stems showing, and a dark low bed at the right edge. The scene has a thin, ragged tree, a box-like hedge, flat green grass, and a long bed of bright red flowers reaching across in front of the right wall.",
      "Walls and light: in the photograph the left wall is in bright sun, so its lettering almost vanishes, while the right wall is shaded with a rough, darker base. The scene lights both walls nearly alike, with equally dark brown lettering and little change at the base."
     ],
-    "holds": "The building's shape, the cut corner with its door, the lettering, the hedge and the camera position fit very well."
+    "holds": "The building's shape, the cut corner with its door, the lettering, the hedge and the camera position fit very well.",
+    "aside": {
+     "3": "which wall is in sun."
+    }
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 40
+   },
+   {
+    "release": "release-9",
+    "score": 40
+   }
+  ]
+ },
+ "A45499S": {
+  "owner": "Gardens by the bridge",
+  "matters": 4,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 50
+   }
+  ]
+ },
+ "A-145_0002": {
+  "owner": "River and city",
+  "matters": 5,
+  "next": "See critique/layout.md for every offset and its owner.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-9",
+    "by": "layout check",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "planting": 3
+    },
+    "finds": [
+     "The dense double rows of trees on the Cours-la-Reine and the Quai d’Orsay are mostly missing, which leaves large areas of bare sand.",
+     "The river is 10 to 21 m too narrow on its north side, and the Pont des Invalides leans the wrong way.",
+     "Four of the six planted lawns on the north avenue, the Sèvres garden and the curved walks to the Cour des Métiers are missing."
+    ],
+    "holds": "The bridge, the esplanade, its galleries and the Invalides forecourt line up within about 2 m."
+   }
+  ],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 50
+   }
+  ]
+ },
+ "A-144_0047": {
+  "owner": "River and city",
+  "matters": 4,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 68
+   }
+  ]
+ },
+ "A-144_0025": {
+  "owner": "River and city",
+  "matters": 5,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 64
+   }
+  ]
+ },
+ "pc-esplanade-day": {
+  "owner": "South esplanade",
+  "matters": 4,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 52
+   }
+  ]
+ },
+ "pc-gate-above": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 5,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 49
    }
   ]
  }
