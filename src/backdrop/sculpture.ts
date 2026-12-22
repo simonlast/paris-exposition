@@ -114,41 +114,6 @@ export function place(m: Mass, s: Skin, color: number, finish: Finish) {
     m.triangle(ids[s.index[i]], ids[s.index[i + 1]], ids[s.index[i + 2]])
 }
 
-// A horse at full stretch, about 2.6 m from chest to croup, facing +z.
-// `reach` swaps the leading foreleg so that a team does not move in step.
-function horse(reach: number): Limb[] {
-  const l = reach
-  return [
-    [[0, 0, -0.95], [0, 0.08, 0.1], 0.47, 0.42],
-    [[0, 0.08, 0.1], [0, 0.16, 0.95], 0.42, 0.48],
-    // Neck, crest, jaw and muzzle.
-    [[0, 0.4, 1.1], [0, 1.15, 1.6], 0.36, 0.23],
-    [[0, 1.2, 1.55], [0, 0.98, 2.02], 0.22, 0.15],
-    [[0, 0.98, 2.0], [0, 0.78, 2.28], 0.15, 0.11],
-    [[0.09, 1.38, 1.5], [0.11, 1.6, 1.5], 0.06, 0.02],
-    [[-0.09, 1.38, 1.5], [-0.11, 1.6, 1.5], 0.06, 0.02],
-    [[0, 1.42, 1.42], [0.16 * l, 1.25, 1], 0.12, 0.05],
-    [[0, 1.12, 1.24], [0.2 * l, 0.98, 0.78], 0.13, 0.05],
-    [[0, 0.82, 1.02], [0.18 * l, 0.72, 0.52], 0.13, 0.05],
-    // Forelegs folded and flung out.
-    [[0.24 * l, -0.05, 1.05], [0.26 * l, 0.1, 1.75], 0.2, 0.12],
-    [[0.26 * l, 0.1, 1.75], [0.26 * l, -0.45, 2.1], 0.11, 0.07],
-    [[0.26 * l, -0.45, 2.1], [0.26 * l, -0.6, 2.22], 0.1, 0.1],
-    [[-0.24 * l, -0.05, 1], [-0.27 * l, -0.42, 1.55], 0.2, 0.12],
-    [[-0.27 * l, -0.42, 1.55], [-0.27 * l, -0.85, 1.12], 0.11, 0.07],
-    [[-0.27 * l, -0.85, 1.12], [-0.27 * l, -1, 1.02], 0.1, 0.1],
-    // Hind legs driving from the plinth.
-    [[0.24, -0.1, -0.95], [0.27, -0.72, -0.72], 0.32, 0.18],
-    [[0.27, -0.72, -0.72], [0.27, -1.18, -1.22], 0.16, 0.1],
-    [[0.27, -1.18, -1.22], [0.27, -1.78, -1.02], 0.1, 0.1],
-    [[-0.24, -0.1, -0.95], [-0.27, -0.66, -1.02], 0.32, 0.18],
-    [[-0.27, -0.66, -1.02], [-0.27, -1.1, -1.6], 0.16, 0.1],
-    [[-0.27, -1.1, -1.6], [-0.27, -1.72, -1.6], 0.1, 0.1],
-    [[0, 0.28, -1.32], [0.1 * l, 0.36, -1.75], 0.12, 0.16],
-    [[0.1 * l, 0.36, -1.75], [0.22 * l, -0.3, -2.2], 0.16, 0.04],
-  ]
-}
-
 // A draped standing figure one metre high, right arm raised if asked.
 export function person(raised: boolean): Limb[] {
   const arm: Limb[] = raised
@@ -199,58 +164,143 @@ const put = (limbs: Limb[], at: T.Vector3Tuple, turn: T.Vector3Tuple, size: numb
     ),
   )
 
-// Four horses burst off the plinth ahead of a chariot. The victor stands
-// behind them and a beaten figure falls beneath the wheels.
+// One of the great bronze horses in metres, rearing towards +z, the origin in the
+// middle of the barrel. A46137S shows the near one in profile: a deep arched
+// neck, the head tucked in, both forelegs pawing. `lead` swaps the higher leg.
+function charger(lead: number): Limb[] {
+  const limbs: Limb[] = [
+    // Croup, barrel, chest.
+    [[0, 0.08, -1.75], [0, -0.05, -0.5], 0.8, 0.78],
+    [[0, -0.05, -0.5], [0, 0.05, 0.75], 0.78, 0.82],
+    [[0, 0.1, 0.75], [0, 0.42, 1.12], 0.8, 0.66],
+    // The neck narrows from the shoulders to the poll, deepest below the crest.
+    [[0, 0.62, 0.92], [0, 1.45, 1.42], 0.66, 0.47],
+    [[0, 1.45, 1.42], [0, 2.08, 1.72], 0.46, 0.32],
+    [[0, 0.75, 0.55], [0, 1.75, 1.12], 0.4, 0.27],
+    [[0, 1.75, 1.12], [0, 2.32, 1.62], 0.27, 0.2],
+    // Head: brow, cheek, long nose, nostrils and lip.
+    [[0, 2.27, 1.86], [0, 2.02, 2.16], 0.27, 0.25],
+    [[0, 1.93, 1.92], [0, 1.72, 2.08], 0.28, 0.22],
+    [[0, 2.02, 2.16], [0, 1.32, 2.42], 0.23, 0.15],
+    [[0, 1.32, 2.42], [0, 1.16, 2.43], 0.18, 0.15],
+    [[0, 1.6, 2.12], [0, 1.2, 2.3], 0.15, 0.1],
+    // Tail thrown up behind.
+    [[0, 0.5, -2.35], [0.1 * lead, 0.75, -2.85], 0.2, 0.25],
+    [[0.1 * lead, 0.75, -2.85], [0.3 * lead, -0.4, -3.35], 0.25, 0.06],
+  ]
+  for (const s of [-1, 1]) {
+    limbs.push([[0.12 * s, 2.42, 1.74], [0.17 * s, 2.72, 1.78], 0.1, 0.03])
+    limbs.push([[0.14 * s, 1.36, 2.46], [0.13 * s, 1.26, 2.5], 0.09, 0.07])
+    // Shoulder, forearm, cannon and hoof.
+    const up = s === lead ? 0.42 : 0
+    limbs.push([[0.4 * s, 0.15, 0.85], [0.47 * s, -0.32 + up * 0.5, 1.45], 0.46, 0.32])
+    limbs.push([[0.47 * s, -0.32 + up * 0.5, 1.45], [0.46 * s, -0.1 + up, 2.25], 0.3, 0.19])
+    limbs.push([[0.46 * s, -0.1 + up, 2.25], [0.44 * s, -0.72 + up, 2.62], 0.17, 0.1])
+    limbs.push([[0.44 * s, -0.72 + up, 2.62], [0.44 * s, -0.86 + up, 2.84], 0.11, 0.15])
+    // Haunch, gaskin, hock and hoof.
+    const back = s === lead ? 0.35 : 0
+    limbs.push([[0.36 * s, 0, -1.8], [0.44 * s, -0.85, -1.35 - back], 0.62, 0.38])
+    limbs.push([[0.44 * s, -0.85, -1.35 - back], [0.45 * s, -1.5, -2.05 - back], 0.32, 0.17])
+    limbs.push([[0.45 * s, -1.5, -2.05 - back], [0.45 * s, -2.25, -1.8 - back], 0.15, 0.11])
+    limbs.push([[0.45 * s, -2.25, -1.8 - back], [0.45 * s, -2.42, -1.62 - back], 0.13, 0.17])
+  }
+  // The mane flies back in locks from the whole crest.
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8
+    const y = 1.35 + 1.12 * t,
+      z = 0.62 + 0.98 * t
+    const side = (i % 2 ? 0.16 : -0.14) * (1 + 0.4 * Math.sin(i * 2.3))
+    const long = 0.5 + 0.16 * Math.sin(i * 1.7)
+    limbs.push([[0.4 * side, y, z], [side, y + 0.14, z - long * 0.6], 0.15, 0.1])
+    limbs.push([[side, y + 0.14, z - long * 0.6], [1.5 * side, y - 0.02, z - long * 1.15], 0.1, 0.03])
+  }
+  return limbs
+}
+
+// Limbs one metre tall, bare to the waist, the left arm flung up and the
+// right held out (A73794X). Hair and a scarf stream back from the head.
+const victor: Limb[] = [
+  [[0, 0.935, 0.02], [0, 0.965, 0.03], 0.055, 0.05],
+  [[0, 0.96, -0.03], [-0.06, 0.99, -0.13], 0.045, 0.014],
+  [[0.02, 0.94, -0.03], [0.06, 0.92, -0.14], 0.042, 0.012],
+  [[0, 0.83, 0], [0, 0.9, 0.01], 0.038, 0.034],
+  [[-0.085, 0.79, 0], [0.085, 0.8, 0], 0.056, 0.056],
+  [[0, 0.76, 0.012], [0, 0.6, 0], 0.095, 0.068],
+  [[0, 0.56, 0], [0.01, 0.48, 0], 0.082, 0.096],
+  [[-0.05, 0.46, 0], [-0.07, 0.25, 0.04], 0.078, 0.052],
+  [[-0.07, 0.25, 0.04], [-0.07, 0.02, -0.02], 0.05, 0.032],
+  [[0.05, 0.46, 0.01], [0.1, 0.27, 0.12], 0.078, 0.052],
+  [[0.1, 0.27, 0.12], [0.11, 0.05, 0.02], 0.05, 0.032],
+  // The raised arm bends a little at the elbow and ends in an open hand.
+  [[0.11, 0.81, 0], [0.2, 0.93, 0.03], 0.046, 0.036],
+  [[0.2, 0.93, 0.03], [0.25, 1.09, 0.03], 0.036, 0.024],
+  [[0.25, 1.09, 0.03], [0.27, 1.15, 0.05], 0.03, 0.022],
+  [[-0.11, 0.8, 0], [-0.25, 0.76, 0.05], 0.046, 0.036],
+  [[-0.25, 0.76, 0.05], [-0.4, 0.81, 0.09], 0.034, 0.026],
+  // Drapery round the hips, blown behind.
+  [[-0.08, 0.5, -0.04], [0.12, 0.46, -0.08], 0.05, 0.055],
+  [[0.12, 0.46, -0.08], [0.26, 0.34, -0.24], 0.055, 0.05],
+  [[0.26, 0.34, -0.24], [0.36, 0.33, -0.44], 0.05, 0.016],
+  [[-0.02, 0.44, -0.08], [-0.04, 0.12, -0.16], 0.08, 0.06],
+]
+
+// Four horses leap out over the corner, side by side and turned apart, the outer
+// pair lower. The victor stands in the car behind them, and beaten figures slide
+// over the edge of the stand below. Heights are read off A73794X at 44 pixels to
+// the metre and off A46137S at 54: heads at 7.4 and 8 m, the raised hand at 10.6.
 export const chariot = () =>
   once('chariot', () => {
     const parts: Limb[] = [
-      ...put(horse(1), [-2.5, 2.7, 1.9], [-0.42, -0.62, 0.12], 1.3),
-      ...put(horse(-1), [-0.85, 3.2, 2.5], [-0.72, -0.18, 0.04], 1.3),
-      ...put(horse(1), [0.85, 3, 2.7], [-0.55, 0.2, -0.04], 1.3),
-      ...put(horse(-1), [2.5, 2.6, 1.8], [-0.34, 0.66, -0.12], 1.3),
-      ...put(person(true), [0, 3.1, -1.6], [0.14, 0, 0], 4.7),
-      ...put(person(false), [1.5, 1.4, 2.6], [1.25, 0.9, 0], 3.2),
-      // Car: a curved front, two sides and the pole.
-      [[-1.1, 3, -0.7], [1.1, 3, -0.7], 0.5, 0.5],
-      [[-1.2, 3, -0.8], [-1.1, 2.7, -2.4], 0.42, 0.3],
-      [[1.2, 3, -0.8], [1.1, 2.7, -2.4], 0.42, 0.3],
-      [[0, 2.2, -1.6], [0, 2.4, 1.6], 0.4, 0.2],
-      // Cloak streaming back over the car.
-      [[0.2, 6.6, -1.6], [0.9, 6.4, -3], 0.4, 0.42],
-      [[0.9, 6.4, -3], [1.9, 5.6, -4.1], 0.42, 0.12],
-      [[-0.2, 5.4, -1.9], [-0.6, 4.6, -3.4], 0.5, 0.2],
+      ...put(charger(1), [-2.75, 4.75, 0.5], [-0.22, -0.98, 0.1], 1),
+      ...put(charger(-1), [-1.15, 5.25, 1.15], [-0.34, -0.3, 0.04], 1),
+      ...put(charger(1), [1.15, 5.2, 1.25], [-0.3, 0.32, -0.04], 1),
+      ...put(charger(-1), [2.75, 4.85, 0.5], [-0.26, 1.0, -0.1], 1),
+      ...put(victor, [-0.1, 6.2, -1.3], [0.08, 0, 0], 3.8),
+      ...put(person(false), [1.2, 5.6, -2], [0.05, 0.5, 0], 3.2),
+      // Beaten figures, one on his back and two that slide off the edge.
+      ...put(victor, [-2, 1.9, 0.7], [1.75, 0.9, 0], 3),
+      ...put(victor, [2.1, 2.1, 0.6], [1.6, -0.8, 0.3], 3),
+      ...put(person(false), [0.4, 3.5, 0.9], [2.35, 0.2, 0], 3),
+      // Car: its floor, a curved front and two sides.
+      [[-0.6, 5.95, -1.6], [0.6, 5.95, -1.6], 0.5, 0.5],
+      [[-1, 5.9, -0.6], [1, 5.9, -0.6], 0.42, 0.42],
+      [[-1.1, 6, -0.7], [-1.05, 5.8, -2.4], 0.36, 0.26],
+      [[1.1, 6, -0.7], [1.05, 5.8, -2.4], 0.36, 0.26],
     ]
-    for (const s of [-1.65, 1.65]) {
+    for (const s of [-1.6, 1.6])
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * 2 * Math.PI,
           b = ((i + 1) / 12) * 2 * Math.PI
         parts.push([
-          [s, 1.9 + 1.25 * Math.sin(a), -1.7 + 1.25 * Math.cos(a)],
-          [s, 1.9 + 1.25 * Math.sin(b), -1.7 + 1.25 * Math.cos(b)],
-          0.15,
-          0.15,
+          [s, 4.6 + 1.15 * Math.sin(a), -2 + 1.15 * Math.cos(a)],
+          [s, 4.6 + 1.15 * Math.sin(b), -2 + 1.15 * Math.cos(b)],
+          0.13,
+          0.13,
         ])
         if (i % 2 === 0)
-          parts.push([
-            [s, 1.9, -1.7],
-            [s, 1.9 + 1.2 * Math.sin(a), -1.7 + 1.2 * Math.cos(a)],
-            0.11,
-            0.09,
-          ])
+          parts.push([[s, 4.6, -2], [s, 4.6 + 1.1 * Math.sin(a), -2 + 1.1 * Math.cos(a)], 0.1, 0.08])
       }
-    }
-    // Cloud and wreckage that carry the weight down to the plinth.
-    for (let i = 0; i < 11; i++) {
+    // Rock and cloud carry the weight down to the stand.
+    for (let i = 0; i < 96; i++) {
       const a = i * 2.4,
-        r = 0.6 + 0.2 * i
+        h = i / 96,
+        r = (1.3 - 0.35 * h) * (0.9 + 0.2 * Math.sin(i * 1.7))
+      const x = 1.95 * r * Math.cos(a),
+        z = 1.2 * r * Math.sin(a) - 0.5,
+        y = 0.1 + 4.3 * h
       parts.push([
-        [r * Math.cos(a), 0.3, r * Math.sin(a) * 0.8],
-        [r * Math.cos(a) * 0.8 + 0.3, 1 + 0.7 * Math.sin(i * 1.7) ** 2, r * Math.sin(a) * 0.7 + 0.5],
-        0.75,
-        0.45,
+        [x, y, z],
+        [
+          x * 0.9 + 0.6 * Math.sin(i * 2.1),
+          y + 0.35 + 0.4 * Math.sin(i * 5.3) ** 2,
+          z + 0.5 * Math.cos(i * 1.3),
+        ],
+        0.4 - 0.08 * h,
+        0.12 + 0.14 * Math.sin(i) ** 2,
       ])
     }
-    return skin(parts, 0.15, 0.1)
+    parts.push([[0, 0.4, -0.6], [0, 4.4, -0.9], 1.3, 0.95])
+    return skin(parts, 0.1, 0.1)
   })
 
 // The stone groups on the two stands of the main entrance: a robed woman with
