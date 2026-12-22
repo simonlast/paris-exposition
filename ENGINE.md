@@ -407,3 +407,7 @@ Use the same physical face IDs for the walking captions, inventory, camera censu
 M94 used 62,753,496 upload bytes and 63,728,344 allocated bytes. The four replacement windows cost 187,137 upload bytes after removing obsolete inventory. The stage has one additional material batch for dielectric glass in direct sunlight. The earlier solar disc saturated more than four thousand pixels. Check a central frame and a lateral displacement in both directions. A distant reflection should stay fixed for constant yaw while the merchandise moves across the screen.
 
 For local source photographs, store the detail as x, y, width, height and native source width. Keep the native image unmodified and apply the framing before assigning the image URL. The test measures the source bounds from the rendered DOM at both viewport sizes. A marker refers to a source record. The evidence note can additionally name a second exposure or identify a reflection in the shop opposite.
+
+## Releases and caching
+
+The custom domain tells browsers and its own cache to keep every file for four hours. Each publish therefore writes `release.json`. [A page asks for it](src/release.ts) past every cache when it opens, and moves to `?v=` the live revision if it is older. Files in `public/` keep their names, so [their addresses carry a mark of their contents](src/files.ts). Wrap a new `fetch` of a public file in `file()`. `Pictures` already does this.
