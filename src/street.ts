@@ -133,7 +133,8 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       })
       mesh.layers.set(mat.transparent ? 3 : layer)
       mesh.receiveShadow = true
-      mesh.castShadow = !mat.transparent && shape !== bead
+      // Strokes finer than a texel of the street map draw their own shade.
+      mesh.castShadow = !mat.transparent && shape !== bead && !mat.userData.fine
       scene.add(mesh)
       if (support) registerBacking(mesh, support.frame, support.wall, support.bounds)
       if (!mat.transparent) detail.register(mesh, layer, shape === bead, cut)

@@ -1,164 +1,129 @@
-import { ShapeUtils, Vector2 } from 'three'
-import { Mold } from './geometry/mold.ts'
+import { stripSign, type Line, type Placed } from './stripSign.ts'
+import { boardPiece, type Board } from './signShadow.ts'
 
-// Plot 16. The long D is nearly semicircular, the R has a diagonal
-// kick below the bowl and the bars of the M stop well above the foot.
-// Clockwise and counterclockwise contours, in hundredths of a cap.
-const oval = [
-  [0, 51, 4, 77, 23, 94, 49, 100, 76, 94, 95, 76, 100, 49, 95, 25, 76, 6, 49, 0, 22, 6, 5, 24],
-  [17, 51, 22, 28, 34, 17, 51, 14, 68, 18, 79, 30, 83, 51, 78, 72, 66, 83, 48, 86, 32, 82, 21, 71],
-]
-const outlines: Record<string, number[][]> = {
-  A: [
-    [0, 0, 44, 100, 56, 100, 100, 0, 81, 0, 71, 23, 29, 23, 19, 0],
-    [35, 38, 65, 38, 50, 75],
-  ],
-  B: [
-    [0, 0, 0, 100, 59, 100, 84, 94, 94, 82, 93, 65, 83, 54, 96, 43, 100, 26, 94, 12, 76, 2, 60, 0],
-    [18, 57, 57, 57, 71, 62, 76, 73, 70, 82, 58, 86, 18, 86],
-    [18, 14, 60, 14, 76, 19, 81, 29, 76, 39, 61, 43, 18, 43],
-  ],
-  D: [
-    [0, 0, 0, 100, 28, 100, 61, 94, 85, 80, 98, 60, 98, 40, 85, 20, 61, 6, 28, 0],
-    [18, 14, 29, 14, 54, 19, 72, 31, 81, 49, 74, 67, 54, 80, 29, 86, 18, 86],
-  ],
-  E: [
-    [0, 0, 0, 100, 100, 100, 100, 86, 21, 86, 21, 59, 87, 59, 87, 45, 21, 45, 21, 14, 100, 14, 100, 0],
-  ],
-  F: [[0, 0, 0, 100, 100, 100, 100, 86, 21, 86, 21, 57, 89, 57, 89, 43, 21, 43, 21, 0]],
-  G: [
-    [
-      100, 52, 100, 33, 85, 10, 60, 0, 34, 2, 11, 16, 0, 44, 4, 70, 20, 91, 49, 100, 78, 94, 96, 81, 83,
-      71, 68, 82, 47, 86, 26, 76, 17, 54, 22, 30, 37, 17, 58, 14, 75, 22, 84, 39, 58, 39, 58, 52,
-    ],
-  ],
-  H: [[0, 0, 0, 100, 17, 100, 17, 57, 83, 57, 83, 100, 100, 100, 100, 0, 83, 0, 83, 43, 17, 43, 17, 0]],
-  I: [[0, 0, 0, 100, 100, 100, 100, 0]],
-  L: [[0, 0, 0, 100, 23, 100, 23, 14, 100, 14, 100, 0]],
-  M: [[0, 0, 0, 100, 13, 100, 50, 43, 88, 100, 100, 100, 100, 0, 84, 0, 84, 66, 50, 16, 16, 66, 16, 0]],
-  N: [[0, 0, 0, 100, 12, 100, 83, 30, 83, 100, 100, 100, 100, 0, 88, 0, 17, 70, 17, 0]],
-  O: oval,
-  Q: [
-    [
-      101, 50, 96, 26, 89, 17, 100, 7, 90, 0, 80, 8, 51, 0, 22, 5, 5, 25, 0, 49, 5, 75, 24, 93, 49, 100,
-      75, 94, 95, 75,
-    ],
-    [
-      17, 50, 22, 28, 34, 17, 51, 14, 67, 19, 58, 29, 69, 38, 78, 29, 84, 50, 78, 72, 66, 83, 50, 86, 33,
-      82, 21, 71,
-    ],
-  ],
-  R: [
-    [
-      0, 0, 0, 100, 52, 100, 80, 94, 93, 79, 93, 61, 82, 46, 59, 39, 100, 0, 76, 0, 34, 37, 19, 37, 19,
-      0,
-    ],
-    [19, 51, 50, 51, 67, 55, 75, 66, 72, 79, 55, 86, 19, 86],
-  ],
-  S: [
-    [
-      96, 84, 82, 94, 57, 100, 29, 97, 11, 87, 7, 71, 16, 58, 67, 38, 79, 29, 75, 19, 53, 14, 29, 18, 14,
-      29, 0, 20, 15, 7, 40, 0, 68, 2, 90, 11, 97, 26, 93, 39, 80, 48, 34, 66, 25, 75, 34, 84, 53, 86, 69,
-      82, 81, 75,
-    ],
-  ],
-  T: [[0, 100, 100, 100, 100, 86, 60, 86, 60, 0, 40, 0, 40, 86, 0, 86]],
-  U: [
-    [
-      0, 100, 17, 100, 17, 41, 20, 27, 32, 17, 49, 14, 66, 17, 79, 27, 83, 41, 83, 100, 100, 100, 100,
-      40, 95, 22, 78, 6, 50, 0, 21, 6, 5, 22, 0, 40,
-    ],
-  ],
-  Y: [[0, 100, 19, 100, 50, 59, 81, 100, 100, 100, 59, 44, 59, 0, 41, 0, 41, 44]],
-  '1': [[0, 83, 58, 100, 100, 100, 100, 0, 48, 0, 48, 81, 0, 70]],
-  '6': [
-    [
-      91, 94, 58, 100, 28, 90, 6, 65, 0, 37, 9, 13, 33, 0, 65, 0, 90, 12, 100, 33, 94, 51, 73, 64, 48,
-      66, 24, 59, 36, 77, 57, 86, 82, 82,
-    ],
-    [19, 32, 27, 19, 46, 13, 70, 18, 80, 31, 73, 46, 49, 52, 29, 47],
-  ],
-}
-function letters(word: string) {
-  const f = new Mold()
-  function glyph(c: string, x: number, y: number, w: number, h: number) {
-    const contours = outlines[c].map((xy) => {
-      const p = []
-      for (let i = 0; i < xy.length; i += 2)
-        p.push(new Vector2(x + w * 0.01 * xy[i], y + h * 0.01 * xy[i + 1]))
-      return p
-    })
-    const start = f.p.length / 3,
-      n = contours.reduce((a, p) => a + p.length, 0)
-    for (const z of [0, 0.003]) for (const p of contours) for (const v of p) f.p.push(v.x, v.y, z)
-    for (const [i, j, k] of ShapeUtils.triangulateShape(contours[0], contours.slice(1))) {
-      const a = start + i,
-        b = start + j,
-        c = start + k
-      f.indices.push(a, c, b, a + n, b + n, c + n)
-    }
-    let offset = start
-    for (const [j, p] of contours.entries()) {
-      const rev = ShapeUtils.isClockWise(p) === (j === 0)
-      for (let i = 0; i < p.length; i++) {
-        const a = offset + i,
-          b = offset + ((i + 1) % p.length)
-        if (rev) f.indices.push(b, a, a + n, b, a + n, b + n)
-        else f.indices.push(a, b, b + n, a, b + n, a + n)
-      }
-      offset += p.length
-    }
-  }
-  // Width and bearing are fitted to each line. The quay G serves both
-  // GIRAU, across the top, and GILBERT running down the left stile.
-  function line(word: string, x: number, y: number, width: number, h: number, space: number) {
-    const widths = [...word].map(
-      (c) => ({ I: 0.185, L: 0.65, E: 0.76, F: 0.76, M: 1.1, T: 0.83, S: 0.92 })[c] ?? 1,
-    )
-    const scale = (width - (word.length - 1) * space) / widths.reduce((a, b) => a + b)
-    for (const [i, c] of [...word].entries()) {
-      glyph(c, x, y, widths[i] * scale, h)
-      x += widths[i] * scale + space
-    }
-  }
-  if (word === 'column') {
-    for (const [i, c] of [...'ILBERTMAROQUINERIE'].entries()) {
-      const w = c === 'I' ? 0.021 : c === 'L' ? 0.079 : 0.123
-      glyph(
-        c,
-        0.889 - w / 2,
-        (i < 6 ? 3.136 : 1.902) - (i < 6 ? i : i - 6) * (i < 6 ? 0.167 : 0.151),
-        w,
-        i < 6 ? 0.151 : 0.14,
-      )
-    }
-  } else if (word === 'avenue') {
-    // Left-hand plaque measured against MAD image 4, 712 × 890.
-    const x = (u: number) => ((u - 353) * 3.569) / 666
-    const y = (v: number) => 0.23 + ((871 - v) * 3.31) / 649
-    for (const [text, u, w, b, h] of [
-      ['GILBERT', 47, 114, 612, 30],
-      ['MARO', 60, 89, 650, 31],
-      ['QUINERIE', 30, 149, 688, 31],
-    ] as const)
-      line(text, x(u), y(b), x(u + w) - x(u), y(b - h) - y(b), 0.014)
-    const dx = x(46),
-      dy = y(346) - 0.421
+// Plot 16. Every letter of the quay front is placed from the Cooper Hewitt plate,
+// straightened with its fitted camera (error 0.3 pixel, about 3 mm). Metres from
+// the middle of the stall and from the deck.
+export const signDepth = 0.065
+const cap = 0.156
+const row = (foot: number, text: string, ...edges: number[]): Line => ({
+  foot,
+  cap,
+  letters: [...text].map((c, i): Placed => [c, edges[2 * i], edges[2 * i + 1]]),
+})
+const stack = (x: number, first: number, pitch: number, text: string): Line[] =>
+  [...text].map((c, i) => {
+    const w =
+      { I: 0.013, L: 0.062, E: 0.068, T: 0.098, M: 0.098, A: 0.1, O: 0.1, Q: 0.1, U: 0.1 }[c] ?? 0.084
+    const left = c === 'I' ? x + 0.036 : 'LBERN'.includes(c) ? x + 0.01 : x
+    return row(first - pitch * i, c, left, left + w)
+  })
 
-    glyph('N', dx, dy + 0.421, 0.097, 0.148)
-    glyph('O', dx + 0.107, dy + 0.487, 0.054, 0.087)
-    glyph('1', dx + 0.47, dy - 0.525, 0.038, 0.163)
-    glyph('6', dx + 0.518, dy - 0.525, 0.112, 0.163)
-  } else line(word, 0, 0, word.length * 0.111, 0.17, 0.014)
-  const g = f.geometry()
-  // Normals are taken from a shallow casting before scaling the depth.
-  g.name = 'Simultané · ' + word
-  return g
-}
-
-export const signs = Object.fromEntries(
-  ['SONIA', 'DELAU', 'NAY', 'HEIM', 'FURS', 'SIMULTANE', 'GIRAU', 'column', 'avenue'].map((w) => [
-    w,
-    letters(w),
-  ]),
+export const river = stripSign(
+  'Simultané · river sign',
+  [
+    row(3.382, 'GIRAU', 0.767, 0.871, 0.905, 0.918, 0.953, 1.036, 1.054, 1.155, 1.169, 1.276),
+    row(3.112, 'SONIA', 0.985, 1.065, 1.102, 1.204, 1.237, 1.325, 1.367, 1.38, 1.411, 1.51),
+    row(2.91, 'DELAU', 0.952, 1.052, 1.095, 1.166, 1.212, 1.284, 1.309, 1.412, 1.437, 1.545),
+    row(2.708, 'NAY', 1.065, 1.158, 1.206, 1.308, 1.345, 1.435),
+    row(
+      2.511,
+      'SIMULTANE',
+      ...[0.888, 0.971, 0.982, 0.995, 1.012, 1.118, 1.13, 1.234, 1.244, 1.3],
+      ...[1.281, 1.346, 1.329, 1.431, 1.443, 1.529, 1.544, 1.6],
+    ),
+    row(2.253, 'HEIM', 1.01, 1.097, 1.154, 1.226, 1.288, 1.301, 1.36, 1.465),
+    row(2.06, 'FURS', 1.01, 1.084, 1.112, 1.217, 1.255, 1.337, 1.385, 1.463),
+    // GILBERT turns the corner after its I, which GIRAU shares.
+    ...stack(0.767, 3.171, 0.177, 'LBERT'),
+    ...stack(0.767, 2.12, 0.1536, 'MAROQUINERIE'),
+  ],
+  [
+    [1.31, 1.517, 3.46],
+    [0.781, 0.824, 2.362],
+  ],
+  signDepth,
 )
+
+// The avenue plaque, measured on image 4 of the MAD album page, 712 × 890.
+// No camera is fitted, so its letters keep the plate's own scale.
+export const plaque = {
+  x: (u: number) => (((u - 353) * 3.569) / 666) * (5.08 / 5.75),
+  y: (v: number) => 0.23 + ((871 - v) * 3.31) / 649,
+}
+const spread: Record<string, number> = { I: 0.16, L: 0.62, E: 0.68, F: 0.68, M: 1.12, T: 0.8, S: 0.84 }
+function plate(text: string, u: number, r: number, v: number, b: number): Line {
+  const [left, right, foot] = [plaque.x(u), plaque.x(r), plaque.y(b)],
+    gap = text.length > 7 ? 0.009 : 0.02
+  const widths = [...text].map((c) => spread[c] ?? 1)
+  const scale = (right - left - gap * (text.length - 1)) / widths.reduce((a, w) => a + w)
+  let x = left
+  return {
+    foot,
+    cap: plaque.y(v) - foot,
+    letters: [...text].map((c, i) => {
+      const at: Placed = [c, x, x + Math.max(0.0131, widths[i] * scale)]
+      x += widths[i] * scale + gap
+      return at
+    }),
+  }
+}
+export const avenue = stripSign(
+  'Simultané · avenue sign',
+  [
+    plate('HEIM', 56, 145, 224.5, 256),
+    plate('FURS', 57, 146, 264, 295),
+    plate('N', 46, 63, 317, 347),
+    plate('O', 65.5, 75, 317.5, 332),
+    plate('SONIA', 52, 155, 365.5, 397.5),
+    plate('DELAUNAY', 29, 176, 404, 436),
+    plate('SIMULTANE', 30.5, 177, 442.5, 474.5),
+    plate('GIRAU', 52.5, 156, 547, 575),
+    plate('GILBERT', 47.5, 166, 584.5, 615),
+    plate('MARO', 59, 152.5, 624, 652.5),
+    plate('QUINERIE', 32, 181, 661, 690),
+  ],
+  [],
+  signDepth,
+)
+export const signs = { river, avenue }
+
+export const boards: Record<'river' | 'avenue', Board> = {
+  river: { left: 0.6, right: 1.62, low: 0.32, high: 3.6, letters: [river], column: 0 },
+  avenue: { left: -1.6, right: -0.75, low: 0.32, high: 3.6, letters: [avenue], column: 1.08 },
+}
+
+const slab = (b: Board, x0: number, x1: number, y0: number, y1: number, tone: number) => ({
+  geometry: boardPiece(b, x0, x1, y0, y1, 'Simultané · board'),
+  tone,
+})
+const inlay = (u: number, r: number, v: number, b: number, tone: number) =>
+  slab(boards.avenue, plaque.x(u), plaque.x(r), plaque.y(b), plaque.y(v), tone)
+// Tones follow the two plates. Their hues are not recorded.
+const pearl = 0x7d8081,
+  ivory = 0xe9e0c8,
+  slate = 0x37333a
+export const pieces = {
+  river: [
+    slab(boards.river, 0.848, 1.577, 2.05, 3.58, pearl),
+    slab(boards.river, 0.719, 0.848, 0.4, 3.58, 0x4c494c),
+  ],
+  avenue: [
+    inlay(24, 184, 222, 227, slate),
+    inlay(24, 30, 227, 297, slate),
+    inlay(176, 184, 227, 297, slate),
+    inlay(30, 176, 227, 297, pearl),
+    inlay(24, 184, 297, 366, slate),
+    inlay(24, 30.5, 366, 443, slate),
+    inlay(177, 184, 366, 443, slate),
+    inlay(30.5, 177, 366, 443, pearl),
+    inlay(24, 184, 443, 496, slate),
+    inlay(24, 132, 496, 543.5, slate),
+    inlay(132, 179, 496, 543.5, 0xd6cdb8),
+    inlay(179, 184, 496, 543.5, slate),
+    inlay(24, 33, 543.5, 690, slate),
+    inlay(180, 184, 543.5, 690, slate),
+    inlay(33, 180, 543.5, 690, ivory),
+    inlay(24, 184, 690, 838, slate),
+  ],
+}

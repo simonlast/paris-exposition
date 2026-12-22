@@ -24,6 +24,8 @@ import landingSkyURL from './landing-sky.png?url'
 import silkURL from './poiretSilk.svg?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
+import { signFinishes } from './signShadow.ts'
+import { boards, signDepth } from './simultaneName.ts'
 import stockURL from './simultane.bin?url'
 import printsURL from './simultane.webp?url'
 import { weilSetback } from './weilPlan.ts'
@@ -479,7 +481,7 @@ export async function streetMaterials(
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
     // The river window faces the bridge railing, 6.3 m away.
     simultane: showcase(-14.2, simultaneZ, {
-      exposure: 0.92,
+      exposure: 1.2,
       folded: smudge,
       fade: true,
       facing: -20.3,
@@ -488,7 +490,10 @@ export async function streetMaterials(
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
+  const { board: signBoard, strip: signStrip } = signFinishes(Object.values(boards), signDepth)
   return {
+    signBoard,
+    signStrip,
     glass,
     facade,
     jambStone,

@@ -206,6 +206,10 @@ function exposure(id: string) {
       return { sun: paris(180, 11.5), haze: 0.35, strength: 4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-48':
       return { sun: paris(180, 8.8), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Low autumn sun over the river. Each letter of the sign throws its shade
+    // about 30 mm to the left and 12 mm down for 65 mm of depth.
+    case 'CH-Simultane':
+      return { sun: paris(285, 15.75), haze: 0.7, strength: 3, sky: 0.85, environment: 0.7 }
     default:
       // A clear evening. Direct sun carries about twice the light of the sky
       // on level ground. Match bounceGrid.json after changing any of these.
