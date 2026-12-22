@@ -104,7 +104,7 @@ ${flags}
             if(!raked){
               // Trodden gravel is a mid grey, darker than the paving beside it, and
               // pitted by heels (A45594S, A45595S, A45557S).
-              float trodden=1.-patio, px=length(fwidth(p));
+              float trodden=(1.-patio)*(1.-smoothstep(0.,.45,smoothed)), px=length(fwidth(p));
               g.colour*=mix(vec3(1.),vec3(.76,.78,.82),trodden);
               // The walk before the French gallery lay darkest.
               g.colour*=1.-.16*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
@@ -407,20 +407,18 @@ ${slabs}
             g.colour*=1.-.34*wheels;`
                 : ''
             }
-            // The dust has flaked off in places, in crisp dark patches that run with
-            // the traffic and keep together (A45486, A47154). Few near the kerb.
+            // Dust lies thicker here and thinner there, without an edge. Close by there
+            // are shallow scuffs and small pale stones (753, A45520S). The crisp dark
+            // patches in A45486 are damp left by the hose, and this road is dry.
             float px=length(fwidth(surfacePoint.xz));
-            // Layers of unlike length, turned a little, so that no comb shows from above.
-            vec4 flakeA=texture2D(wearMap,lane*vec2(.283,.077)+.03*midWear.rg), flakeB=texture2D(wearMap,mat2(.98,.17,-.17,.98)*lane*vec2(.93,.29)+.6);
-            float bare=.5*flakeA.b+.38*flakeB.b+.12*g.height;
-            float herd=smoothstep(.5,.72,texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.7+.3*slowWear.r);
-            float edge_=mix(.72,.575,herd), rag=.012+.5*px;
-            float flaked=smoothstep(edge_-rag,edge_+rag,bare)*(.3+.6*herd)*mix(.55,1.1,flakeB.g)*(1.-.55*smoothstep(.02,.07,px));
-            // The road round the esplanade kept its dust (A45551), but for a few
-            // loose bands of patches (A45486).
-            flaked*=mix(1.,smoothstep(.65,1.,herd),smoothstep(110.,150.,surfacePoint.z));
-            g.colour=mix(g.colour,g.colour*vec3(.66,.67,.7),flaked);
-            g.height-=.25*flaked*close;
+            float thin=texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.6+slowWear.r*.25+midWear.b*.15;
+            g.colour*=1.03-.1*smoothstep(.35,.8,thin);
+            if(px<.05){
+              vec3 pits=heelMarks(surfacePoint.zx*4.3)*(1.-smoothstep(.008,.03,px))*smoothstep(.3,.7,midWear.g);
+              g.tilt+=.5*pits.yx; g.colour*=1.-.13*clamp(pits.z,-.5,1.);
+              float stones=max(paleStone(surfacePoint.xz*.62,px*.62),paleStone(surfacePoint.zx*1.1+3.7,px*1.1));
+              g.colour*=1.+.5*stones*(1.-smoothstep(.015,.05,px))*smoothstep(.2,.6,midWear.b);
+            }
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
             g.colour*=mix(.84,1.,smoothstep(.2,.44,torn));
             g.tilt*=.75;
