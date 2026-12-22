@@ -21,46 +21,60 @@ import {
   vase,
   type V3,
 } from '../southKit.ts'
-import { claustra, cloud, marble, mix, shade } from './plumet.ts'
-import { awning, tufts } from './wineTower.ts'
+import { ledge } from '../gardens.ts'
+import { cloud, mix, shade } from './plumet.ts'
+import { awning } from './wineTower.ts'
+import {
+  basketGirl,
+  downpipe,
+  eastDoor,
+  eastEnd,
+  endWidth,
+  eastDoorGlass,
+  eastPane,
+  eastPicture,
+  eastPier,
+  eastTrim,
+  eastWindow,
+  plinth,
+  plinthTop,
+  postBands,
+  postStone,
+  westGlass,
+  westMarble,
+  westWall,
+  windowHeight,
+} from './galleryWall.ts'
 import { inset, line, pitch, runs } from './towerSites.ts'
 
 const L = pitch,
+  wallAt = -3.84,
+  back0 = -3.88,
   back = -21.84,
   wall = 0xefe6d6,
   pale = 0xf8f2e5,
   slate = 0x3c3f40
 type Side = 'west' | 'east'
 
-// One polished face at 4 cm, turned four times for a post.
-const postFace = (side: Side) =>
-  sheet(
-    11,
-    125,
-    (u, v): V3 => [(u - 0.5) * 0.42, 0.1 + v * 4.66, 0.21],
-    (x, y) => marble(side === 'west' ? 'grey' : 'rouge', x * 1.3 + 3.7, y),
-  )
-function collars() {
-  const parts = [0.9, 1.9, 3.85].map((y) => slab(0, y, 0, 0.445, 0.045, 0.445, 0x33383a))
-  return fuse(
-    ...parts,
-    slab(0, 0.1, 0, 0.47, 0.08, 0.47, 0x77797a),
-    slab(0, 4.74, 0, 0.47, 0.13, 0.47, slate),
-  )
-}
-function post(side: Side, z: number) {
-  relief('gallery-collars', collars, 0, 0, z, 1, 1, 1, 0xffffff)
-  for (let k = 0; k < 4; k++)
-    relief('gallery-stone-' + side, () => postFace(side), 0, 0, z, 1, 1, 1, 0xffffff, k * 90)
+function post(side: Side, z: number, i: number) {
+  const turn = i % 2 === 0
+  relief('gallery-post-' + side + turn, () => postStone(side, turn), 0, 0, z, 1, 1, 1, 0xffffff)
+  relief('gallery-bands-' + side, () => postBands(side), 0, 0, z, 1, 1, 1, 0xffffff)
 }
 
 // Structure of one bay over the porch, common to halls and courts.
 function porch() {
   const parts: T.BufferGeometry[] = []
-  parts.push(slab(0, 0, -2.3, L, 0.1, 5.2, (x, _y, z) => mix(0xe3d9c8, 0xcabfae, cloud(x * 2, z * 2))))
-  parts.push(slab(0, 0, 0.36, L, 0.105, 0.16, 0xc4b9a6))
-  parts.push(slab(0, 5.2, -2.5, L, 0.1, 5, 0xeeebe5), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
-  parts.push(slab(-L / 2, 4.93, -2.45, 0.24, 0.28, 4.8, 0xe3dfd8))
+  const paving = (x: number, z: number) => mix(0xe4ddd0, 0xcfc7b8, cloud(x * 2, z * 2))
+  parts.push(slab(0, 0, -1.8, L, 0.094, 4.1, 0x9b9384))
+  // Pale slabs, two to a bay, with a kerb along the path.
+  for (const i of both)
+    for (let k = 0; k < 3; k++)
+      parts.push(slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) => paving(x + i * 7, z + k * 3)))
+  parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
+  parts.push(slab(0, 5.2, -2.1, L, 0.1, 3.9, 0xffffff), slab(0, 4.97, -0.14, L, 0.6, 0.03, 0x2a2724), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
+  // A shallow beam from each post to the wall.
+  parts.push(slab(-L / 2, 4.95, -1.9, 0.3, 0.26, 3.7, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
   parts.push(slab(0, 6, -0.62, L, 0.34, 0.5, pale), slab(0, 6.32, -0.6, L, 0.08, 0.6, pale))
   parts.push(slab(0, 6.4, -0.62, L, 0.02, 0.44, 0x5c4c37))
@@ -160,177 +174,11 @@ function roofGlass() {
   return q
 }
 
-// A polished slab on the back wall, veined at about 6 cm.
-const slabbed = (
-  kind: 'grey' | 'rouge' | 'portor' | 'blue',
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  seed: number,
-) => {
-  const wide = kind === 'rouge' ? 0.45 : 1
-  return sheet(
-    Math.ceil(w / 0.065),
-    Math.ceil(h / 0.065),
-    (u, v): V3 => [x + (u - 0.5) * w, y + v * h, z],
-    (X, Y) => marble(kind, X * wide + seed * 5.3, Y * wide + seed),
-  )
-}
-const terracotta = (x: number, y: number, z: number, w: number, h: number) =>
-  sheet(
-    Math.ceil(w / 0.3),
-    Math.ceil(h / 0.3),
-    (u, v): V3 => [x + (u - 0.5) * w, y + v * h, z],
-    (X, Y) => mix(0x8f5f48, 0xa67a5e, cloud(X * 1.5, Y * 1.2)),
-  )
-const octagon = (
-  x: number,
-  y: number,
-  z: number,
-  rw: number,
-  rh: number,
-  inset: number,
-  paint: number,
-) => {
-  const q = new T.Shape(
-    [
-      [-1, 0.62],
-      [-1, -0.62],
-      [-0.6, -1],
-      [0.6, -1],
-      [1, -0.62],
-      [1, 0.62],
-      [0.6, 1],
-      [-0.6, 1],
-    ].map(([a, b]) => new T.Vector2(x + a * rw, y + b * rh)),
-  )
-  return painted(
-    new T.ExtrudeGeometry(q, { depth: inset, bevelEnabled: false }).translate(0, 0, z),
-    paint,
-  )
-}
-// Hall fronts. Two alternating bays on each side.
-function shopfront(side: Side, odd: boolean) {
-  const matt: T.BufferGeometry[] = [],
-    z = -4.88
-  const add = (...q: T.BufferGeometry[]) => matt.push(...q)
-  const n = odd ? 1 : 0
-  if (side === 'west') {
-    add(
-      terracotta(0, 1.45, z + 0.01, L, 3.75),
-      slab(0, 0.1, z, L, 1.3, 0.1, 0xd9cdb9),
-      slab(0, 1.4, z, L, 0.07, 0.16, 0xc4b69f),
-    )
-    add(slab(0, 4.95, z, L, 0.25, 0.12, 0xcfc3af))
-    for (const i of both) add(slab(i * (L / 2 - 0.13), 0.1, z, 0.26, 5.1, 0.16, 0xe4dac8))
-  } else {
-    add(
-      slab(0, 0.1, z, L, 5.1, 0.02, 0x5a4a40),
-      slab(0, 4.8, z, L, 0.4, 0.14, 0xb9a68d),
-      slab(0, 0.1, z, L, 0.32, 0.12, 0x26221f),
-    )
-    for (const i of both) add(slab(i * (L / 2 - 0.12), 0.1, z + 0.02, 0.24, 4.7, 0.2, 0xc7b59b))
-  }
-  // Transom frame and door furniture on the portal.
-  const w = side === 'west' ? 2.6 : 2.3,
-    c = odd ? 0.9 : -0.9
-  for (const i of both) add(slab(c + i * (w / 2 + 0.05), 0.1, z + 0.08, 0.1, 4.75, 0.16, 0xd8d0c2))
-  add(
-    slab(c, 4.12, z + 0.1, w, 0.09, 0.14, 0xd8d0c2),
-    slab(c, 4.8, z + 0.1, w + 0.2, 0.1, 0.18, 0xd8d0c2),
-  )
-  for (let i = 1; i < 4; i++)
-    add(slab(c - w / 2 + (i * w) / 4, 4.2, z + 0.1, 0.05, 0.62, 0.07, 0x39403f))
-  if (side === 'east') {
-    // White bust on a black marble plinth in every other bay.
-    const x = -c * 1.55
-    add(
-      slab(x, 0.1, z + 0.5, 0.62, 0.12, 0.62, 0x161718),
-      slab(x, 1.42, z + 0.5, 0.56, 0.07, 0.56, 0x1f2021),
-    )
-    const bust = blend(
-      0.07,
-      ball([0, 0.67, 0.02], 0.125, [0.85, 1.15, 1]),
-      limb([0, 0.38, 0], [0, 0.55, 0], 0.07),
-      limb([-0.17, 0.32, 0], [0.17, 0.32, 0], 0.1),
-      limb([0, 0.1, 0.02], [0, 0.34, 0.02], 0.12, 0.14),
-      ball([0, 0.64, 0.15], 0.024),
-      ball([0, 0.72, -0.045], 0.135),
-    )
-    if (odd)
-      add(model(bust, [-0.32, 0.02, -0.24], [0.32, 0.9, 0.24], 26, 0xe9e4da).translate(x, 1.44, z + 0.5))
-    else
-      add(
-        vase(
-          [
-            [0, 0],
-            [0.12, 0],
-            [0.09, 0.08],
-            [0.2, 0.3],
-            [0.24, 0.5],
-            [0.12, 0.7],
-            [0.17, 0.78],
-          ],
-          16,
-          0xdad2c0,
-        ).translate(x, 1.48, z + 0.5),
-      )
-  }
-  const q = fuse(...matt)
-  q.name = 'front ' + side + n
-  return q
-}
-function shopglass(side: Side, odd: boolean) {
-  const parts: T.BufferGeometry[] = [],
-    z = -4.8
-  const c = odd ? 0.9 : -0.9,
-    w = side === 'west' ? 2.6 : 2.3
-  parts.push(
-    slabbed(side === 'west' ? 'grey' : odd ? 'portor' : 'blue', c, 0.1, z, w, 4.05, odd ? 1 : 2),
-  )
-  parts.push(slab(c, 4.2, z, w, 0.62, 0.03, (x) => mix(0x9fa9a5, 0xc4cbc5, cloud(x * 2, 1))))
-  if (odd) {
-    // A pair of doors with a bronze edge.
-    parts.push(
-      slab(c, 0.12, z + 0.04, 1.5, 2.75, 0.06, 0x7e6545),
-      slab(c, 0.2, z + 0.06, 1.36, 2.6, 0.06, 0x202a2a),
-    )
-    parts.push(slab(c, 0.2, z + 0.1, 0.05, 2.6, 0.05, 0x8d7450))
-    for (const i of both) parts.push(slab(c + i * 0.09, 1.1, z + 0.13, 0.03, 0.4, 0.04, 0xb89a64))
-  } else {
-    parts.push(
-      octagon(c, 2.25, z, 0.72, 1.05, 0.06, 0x6c6250),
-      octagon(c, 2.25, z, 0.64, 0.97, 0.08, 0x28333a),
-    )
-    for (const i of both) parts.push(slab(c + i * 0.22, 1.35, z + 0.09, 0.03, 1.8, 0.03, 0x8b8168))
-    parts.push(slab(c, 2.24, z + 0.09, 1.2, 0.03, 0.03, 0x8b8168))
-  }
-  if (side === 'east') {
-    // Shop windows and mirrored panels between red marble uprights.
-    const x = -c * 1.42
-    parts.push(slabbed('rouge', x, 0.42, z, 2.9, 4.36, 3))
-    parts.push(
-      slab(x, 1.0, z + 0.01, 1.7, 3.1, 0.05, 0xcab58c),
-      slab(x, 1.08, z + 0.02, 1.54, 2.94, 0.06, (_x, y) => mix(0x4b5554, 0xa9b1ab, (y - 1) / 3)),
-    )
-    parts.push(slabbed('portor', x, 0.2, -4.12, 0.5, 1.24, 4))
-    for (const i of both) {
-      const q = slabbed('portor', 0, 0.2, 0.25, 0.5, 1.24, 6 + i)
-      parts.push(q.rotateY((i * Math.PI) / 2).translate(x, 0, -4.37))
-    }
-  }
-  const q = fuse(...parts)
-  q.name = 'glazed front'
-  return q
-}
-
 // A gable end. Outline follows the roof; front +z after it is turned.
 function gable() {
   const q = new T.Shape()
-  q.moveTo(-4.9, 0)
-  q.lineTo(-4.9, 5.9)
+  q.moveTo(back0, 0)
+  q.lineTo(back0, 5.9)
   q.lineTo(-2.7, 5.9)
   q.lineTo(-2.7, 8.5)
   q.lineTo(-12.25, 12.75)
@@ -600,12 +448,12 @@ function mural() {
 function totem() {
   const shaft = turned(
     [
-      [0.17, 0],
-      [0.18, 0.2],
-      [0.155, 0.9],
-      ...Array.from({ length: 40 }, (_, i): [number, number] => [0.15, 1 + i * 0.078]),
-      [0.22, 4.18],
-      [0.22, 4.28],
+      [0.13, 0],
+      [0.135, 0.2],
+      [0.12, 0.9],
+      ...Array.from({ length: 40 }, (_, i): [number, number] => [0.118, 1 + i * 0.078]),
+      [0.15, 4.18],
+      [0.15, 4.28],
     ],
     14,
     0x7d5a4a,
@@ -741,28 +589,63 @@ function fountain() {
   return fuse(...parts)
 }
 
+// What each bay and post of the east wall carries. The door of bay 8 is in
+// A45557S and that of bay 11 in A45594S, each with a matched onyx to its south.
+const pictures = ['women', 'flowers', 'door'] as const
+const piers = ['onyx', 'drapery', 'breche'] as const
+
+// The wall of one bay. A part bay at a hall's end keeps its proportions.
+function front(side: Side, i: number, cut = false) {
+  group(0, 0, wallAt, 0, () => {
+    if (side === 'west') {
+      const w = cut ? endWidth / L : 1
+      relief('gallery-west', westWall, 0, 0, 0, w, 1, 1, 0xffffff)
+      relief('gallery-west-marble', westMarble, 0, 0, 0, w, 1, 1, 0xffffff)
+      relief('gallery-west-glass', westGlass, 0, 0, 0, w, 1, 1, 0xffffff)
+      return
+    }
+    if (cut) {
+      relief('gallery-trim', eastTrim, 0, 0, 0, endWidth / L, 1, 1, 0xffffff)
+      relief('gallery-end', eastEnd, 0, 0, 0, 1, 1, 1, 0xffffff)
+      return
+    }
+    const kind = pictures[i % 3]
+    relief('gallery-trim', eastTrim, 0, 0, 0, 1, 1, 1, 0xffffff)
+    relief('gallery-picture-' + kind, () => eastPicture(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
+    if (kind === 'door') {
+      relief('gallery-door', eastDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-door-glass', eastDoorGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
+    } else {
+      relief('gallery-window-' + kind, () => eastWindow(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-pane', () => eastPane(0), 0, windowHeight[kind], 0, 1, 1, 1, 0xffffff)
+    }
+  })
+}
 function bay(side: Side, kind: 'hall' | 'court', i: number) {
   relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff)
   relief('gallery-porch', porch, 0, 0, 0, 1, 1, 1, 0xffffff)
-  tufts(6.4, -0.36, -L / 2, L / 2, i % 2 ? 'long' : 'short', i)
+  roses(6.3, -0.22, i)
   if (kind === 'hall') {
     // The long hall stops short of its end posts, at z = 346.9 in A45415.
-    const odd = i % 2 === 1,
-      cut = i === 6 || i === 20 ? inset / L : 0,
+    const cut = i === 6 || i === 20 ? inset / L : 0,
       w = 1 - cut
+    if (!cut) front(side, i)
     group(((i === 6) === (side === 'east') ? 1 : -1) * 0.5 * cut * L, 0, 0, 0, () => {
       relief('gallery-roof', roofBay, 0, 0, 0, w, 1, 1, 0xffffff)
       relief('gallery-roof-glass', roofGlass, 0, 0, 0, w, 1, 1, 0xffffff)
-      relief('gallery-front-' + side + odd, () => shopfront(side, odd), 0, 0, 0, w, 1, 1, 0xffffff)
-      relief('gallery-shop-' + side + odd, () => shopglass(side, odd), 0, 0, 0, w, 1, 1, 0xffffff)
-      box(0, 0, -13.4, L * w, 5.9, 16.9, wall)
+      if (cut) front(side, i, true)
+      box(0, 0, -12.95, L * w, 5.9, 17.8, wall)
       box(0, 5.9, -12.4, L * w, 2.4, 18.8, wall)
     })
   } else {
     // The court side repeats the tiled lip and trough.
-    group(0, 0, -4.9, 180, () => relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff))
-    post(side, -4.9)
+    group(0, 0, wallAt, 180, () => relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff))
   }
+}
+// Roses and creepers in the trough above the tiles, thin in A45489 and thick
+// beyond the Dutch door in A46154.
+function roses(y: number, z: number, i: number) {
+  ledge(0, y, z, L, { depth: 0.3, rise: 0.5 + 0.14 * ((i * 7) % 3), drop: 0.6, flowers: i % 3 ? 'salmon' : 'mixed', bloom: 0.35 })
 }
 
 function court(width: number) {
@@ -830,9 +713,25 @@ export function longGallery(side: Side) {
   const at = (i: number, fn: () => void) => group(q.post, 0, q.start + i * L, bearing, fn)
   for (let i = 0; i <= 27; i++)
     at(i, () => {
-      post(side, 0)
-      if (!west && i % 2) box(0, 0.1, -0.3, 0.1, 4.8, 0.1, 0x2f3132)
+      post(side, 0, i)
+      // Rainwater pipes stand on every third post in both views of each side.
+      if (i % 3 === 1) relief('gallery-pipe', downpipe, 0.28, 0, 0.12, 1, 1, 1, 0xffffff)
+      const court = runs.find((r) => r.kind === 'court' && i > r.from && i < r.to)
+      if (court && !(west && i === 4)) post(side, wallAt, i)
+      if (west || !runs.some((r) => r.kind === 'hall' && i > r.from && i < r.to)) return
+      const kind = piers[i % 3]
+      relief('gallery-pier-' + kind, () => eastPier(kind), 0, 0, wallAt, 1, 1, 1, 0xffffff)
+      if (kind === 'breche') return
+      relief('gallery-plinth', plinth, -0.1, 0, wallAt + 0.42, 1, 1, 1, 0xffffff)
+      relief('gallery-plinth-top', plinthTop, -0.1, 0, wallAt + 0.42, 1, 1, 1, 0xffffff)
+      relief('gallery-girl', basketGirl, -0.1, 1.58, wallAt + 0.4, 1, 1, 1, 0xffffff)
     })
+  // North of the sculpture court the wall runs on for one bay and ends in a
+  // pier. The postcard and A45489 both show it before the Dutch door.
+  if (west) {
+    at(3.5, () => front('west', 3))
+    at(4, () => box(0, 0.1, wallAt - 0.1, 0.42, 5.1, 0.36, pale))
+  }
   for (const r of runs) {
     for (let i = r.from; i < r.to; i++) at(i + 0.5, () => bay(side, r.kind, i))
     if (r.kind === 'court') {
@@ -844,7 +743,6 @@ export function longGallery(side: Side) {
       [r.to, true],
     ] as const) {
       const flip = south === west
-      // Local x runs north on the west side; at() already counts southward.
       const shift = i === 6 ? inset / L : i === 21 ? -inset / L : 0
       at(i + shift, () => {
         // The west and east frames run opposite ways along the esplanade.
