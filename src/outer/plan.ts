@@ -9,6 +9,8 @@ import { salonWay } from '../south/hotelSites.ts'
 import { clubHit, forked, kept, terrace as clubTerrace } from './clubPlan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { commissariatHit } from './commissariatPlan.ts'
+import { postesHit } from './postesPlan.ts'
+import { centralHit } from './centralPlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
@@ -48,6 +50,10 @@ export const outer = {
   Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
   // The office of the commissioners, from the middle of its salon. The porch faces south-east.
   Commissariat: { x: -185.911, z: -175.058, bearing: -45.4 },
+  // The post office, from plate VII. Its long front looks east.
+  Postes: { x: -218, z: -112, bearing: -5.7 },
+  // The telephone exchange, from the middle of its house on plate VII.
+  'Central téléphonique': { x: -198.02, z: -79.22, bearing: -5.7 },
   // The club of the architects beside the Petit Palais, from the middle of its six-sided hall.
   // R44 on plan VI of the official report. Its terrace looks down the Cours-la-Reine.
   Club: { x: 135.98, z: -211.7, bearing: -68.5 },
@@ -108,6 +114,8 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
   '114': 'Commissariat',
+  '89': 'Postes',
+  '82': 'Central téléphonique',
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '120a': 'Eglise',
@@ -317,6 +325,8 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '114') return commissariatHit(u, v, pad)
+  if (ref === '89') return postesHit(u, v, pad)
+  if (ref === '82') return centralHit(u, v, pad)
   if (ref === '62b') return japonHit(u, v, pad)
   // Two plots: the house on the avenue with its court, and the terrace by the river.
   if (ref === '63') return v < 19 && autricheHit(u, v, pad)

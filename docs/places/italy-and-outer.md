@@ -150,6 +150,22 @@ Code in `src/outer/commissariat*.ts`, measures in `commissariatPlan.ts`. [Measur
 - The photographs may only be linked, so there is no comparison.
 - Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling, and the Halte-relais, which plate VII puts 8 to 10 m further north-west.
 
+## Post office (plot 89)
+
+Code in `src/outer/postes*.ts`, measures in `postesPlan.ts`. [Measurements](../../research/atlas/postes.md).
+
+- Three cameras solved together on plate VII. Do not move one height alone, they are shared between the photographs.
+- The clock tower stands over the south-east door, not over the middle of the hall.
+- The photographs may only be linked, so there is no comparison.
+- Open: the picture in Gruber's windows, the sign on the shield and the words over the way to the writing room. A sharper print would settle all three.
+
+## Telephone exchange (plot 82)
+
+Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../../research/atlas/central.md).
+
+- Only the plan and a grey roof from the air are known. Everything above the ground is the plainest guess. Do not add detail without a photograph.
+- Open: any photograph of it.
+
 ## The pavilion of the Serbs, Croats and Slovenes (plot 86)
 
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
