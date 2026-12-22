@@ -614,6 +614,7 @@ function casting(near: boolean, seat: number) {
 export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding: Gilding) {
   const material = limestone.clone()
   material.vertexColors = true
+  material.userData.shade = 0.62
   material.color.setRGB(0.895, 0.862, 0.806)
   material.normalScale.setScalar(0.29)
   // Preserve the pier UVs, converting the scanned plaster albedo into

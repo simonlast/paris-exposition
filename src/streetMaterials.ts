@@ -272,6 +272,8 @@ export async function streetMaterials(
   // UVs in metres across each casting, independent of the batch dimensions.
   stucco.color.setRGB(0.89, 0.91, 0.93)
   stucco.aoMapIntensity = 0.32
+  // What the shader leaves of the paint, for the light bake. Copies inherit it.
+  stucco.userData.shade = 0.76
   stucco.onBeforeCompile = function (this: T.Material, s) {
     s.uniforms.charted = { value: this === relief }
     s.vertexShader =
