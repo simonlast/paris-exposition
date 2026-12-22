@@ -129,26 +129,26 @@ export function leaves(f: Form, l: number, r: number) {
     const c = x + (e * w) / 2,
       n = Math.round(w / 0.16)
     for (let i = 0; i < n; i++) {
-      f.use('wood', board, f.vary(0.13))
+      f.use('plaster', board, f.vary(0.13))
       f.box(c - w / 2 + ((i + 0.5) * w) / n, 0.07, 0, w / n - 0.006, h + 0.05 * f.random(), 0.026)
       // Pales run up past the top rail to uneven heights, with gaps between.
       if (f.random() < 0.62)
         f.box(c - w / 2 + ((i + 0.5) * w) / n, h, 0, w / n - 0.03, 0.14 + 0.16 * f.random(), 0.022)
     }
-    f.use('wood', board, 0.9)
+    f.use('plaster', board, 0.9)
     for (const y of [0.14, 1.02, 1.98]) f.box(c, y, 0.03, w - 0.04, 0.12, 0.036, 0.005)
     for (const [a, b] of [
       [0.26, 1.02],
       [1.14, 1.98],
     ])
       f.bar([x + e * (w - 0.08), a, 0.031], [x + e * 0.1, b, 0.031], 0.034, 0.09)
-    f.use('wood', board, 0.8)
+    f.use('plaster', board, 0.8)
     f.box(x + e * (w - 0.02), 0, -0.02, 0.16, 2.5, 0.16, 0.012)
   }
   // A pale upright covers the joint between the leaves.
-  f.use('wood', board, 1.12)
+  f.use('plaster', board, 1.12)
   f.box(x, 0.02, 0.055, 0.13, 2.2, 0.03, 0.006)
-  f.use('wood', board, 0.72)
+  f.use('plaster', board, 0.72)
   f.box(x, 1.17, 0.075, w * 1.1, 0.075, 0.05, 0.006)
   f.use('metal', 0x2b2a28)
   for (const e of [-0.55, 0, 0.62]) f.box(x + e * w, 1.1, 0.085, 0.045, 0.22, 0.075, 0.004)
