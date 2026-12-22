@@ -24,7 +24,10 @@ Guide: [docs/proof.md](../docs/proof.md). All times are from a hosted Mac (a vir
 - GitHub had no Mac free three times on 22 December, each after half an hour of waiting. The input `mac` picks another kind; macos-26 came through first.
 - Keeping every picture open while judging ends in "Failed to fetch". Close them.
 
+- Marquetry (`?core=new`, 2afa05e1) in the first full benchmark, 2 visits each on a hosted Mac: 99 to 141 ms for a usual frame, and 963 ms to 14 s for the longest one, which comes while rising to the map. An air view takes 1.4 s a frame instead of 0.13, in both visits. Closeness to full detail is the same at 15 of 16 places (the Italian room sparkles a little more, 0.088 to 0.113), and so is flicker.
+- Nine times the triangles near the garden, foliage grown denser too: Marquetry draws less than half as many (garden 28 to 14 million, crossing 20 to 9), but frames are not shorter: crossing 128 to 161 ms, garden 139 to 146, esplanade 97 to 107 (2 visits each). Shapes take 3217 MB instead of 2544. In today's drawing three times the triangles in view cost only 15 to 45% a frame, so on this Mac triangles are not what takes most of the time.
+
 ## Open
-- The new core with many times the detail, which is what it is for. Its looks in the flights.
+- Where a frame's time goes, since it is mostly not triangles. Marquetry's looks in the flights.
 - A visible change while walking is not measured, only while standing still.
 - Far versions of some trees, a clipped hedge and an esplanade flower bed have wrong shapes. Their owners know.
