@@ -193,5 +193,23 @@
   "files": [
    "paintings/leger-balustre.webp"
   ]
+ },
+ "A47996S": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
+ },
+ "A45617": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The same front on 1 July, from almost the same spot."
+ },
+ "A47117S": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The river front: tall leaded lights, cast grilles and railings, embossed downpipe, and the open door marked MAIRIE."
  }
 }

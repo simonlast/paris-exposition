@@ -167,7 +167,7 @@ export const mairieHit = (x: number, z: number, pad: number) =>
   shell.some(([l, r, far, near]) => x > l - pad && x < r + pad && z > far - pad && z < near + pad) ||
   chairs.some(
     ([a, b]) =>
-      Math.abs(x - a) < 0.21 + Math.min(pad, 0.2) && Math.abs(z - b) < 0.21 + Math.min(pad, 0.2),
+      Math.abs(x - a) < 0.21 + Math.min(pad, 0.08) && Math.abs(z - b) < 0.21 + Math.min(pad, 0.08),
   )
 // Height of the floor above the road.
 export function mairieLevel(x: number, z: number) {

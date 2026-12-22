@@ -279,6 +279,12 @@ function exposure(id: string): {
     // Morning haze behind the church tower, whose west side lies in shade.
     case 'A47985':
       return { sun: paris(262, 8.6), haze: 0.85, strength: 1.2, sky: 0.5, environment: 0.45 }
+    // Low morning sun along the street of the village, its fronts to the north in shade.
+    case 'A47996S':
+      return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // Sun through the chestnuts on the river side of the town hall.
+    case 'A47117S':
+      return { sun: paris(269, 10.6), haze: 0.4, strength: 2.1, sky: 1, environment: 0.9 }
     case 'A47107':
       return { sun: paris(267, 12.2), haze: 0.6, strength: 1.6, sky: 1.1, environment: 1 }
     // A soft grey day at the end of October.
