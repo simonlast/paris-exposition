@@ -194,7 +194,7 @@
 
 ## A45551
 
-**Studium Louvre · East front** · matters 4 of 5
+**Studium Louvre · South-east front** · matters 4 of 5
 
 | Photograph | release 8 |
 |---|---|

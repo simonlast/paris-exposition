@@ -6,13 +6,6 @@
  },
  "photos": [
   {
-   "id": "pc-esplanade-day",
-   "score": 96,
-   "guess": "x 0, z 745, about 35 m up, looking north (yaw 0). Fair: the four wine towers give the distance by their spacing",
-   "why": "The whole southern layout in one frame: towers, theatre, library, court roofs and the south gate. Best single check of the plan",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A46172S",
    "score": 94,
    "guess": "x -13, z 519, looking south (yaw 190). Good: the Invalides spire stands over the far wall and the west walk is on the right",
@@ -592,14 +585,6 @@
    "score": 10,
    "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
    "why": "Ville de Paris pavilion and the bird garden",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
-   "id": "CNAM-II-65",
-   "score": 8,
-   "guess": "Near x -150, z -190, looking north. Rough: from memory it stood by the Grand Palais; the picture shows only a corner of a large building",
-   "why": "The Esprit Nouveau pavilion by Le Corbusier",
    "owner": "Italy and the outer pavilions",
    "outside": true
   },
