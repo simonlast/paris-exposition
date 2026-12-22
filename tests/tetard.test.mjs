@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { deck, galleryAt } from '../src/model.ts'
+import { deck, eastAxis, eastCentral, galleryAt } from '../src/model.ts'
 import { delzaFrame } from '../src/drapery.ts'
 import { tetard, tetardDoor } from '../src/tetard.ts'
 
@@ -9,6 +9,7 @@ import { tetard as pose } from '../tools/studies.mjs'
 import { lens } from '../tools/lens.mjs'
 import { future } from '../src/future.ts'
 
+const wall = eastAxis + eastCentral.half
 const parts = [],
   cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
@@ -73,7 +74,7 @@ test('TETARD Fres reads in relief with open counters from the registered station
   assert.equal(source.full, undefined)
   const camera = lens(pose)
   const ray = new T.Raycaster()
-  const local = new T.Matrix4().makeRotationY(Math.PI).setPosition(11.25, deck(0, 6.75), 6.75).invert()
+  const local = new T.Matrix4().makeRotationY(Math.PI).setPosition(11.25, deck(0, wall), wall).invert()
   function first(x, y) {
     ray.setFromCamera(new T.Vector2(x / 1000 - 1, 1 - (2 * y) / 1491), camera)
     ray.ray.applyMatrix4(local)

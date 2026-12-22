@@ -16,7 +16,7 @@ async function stack(name: string, colour: boolean) {
   map.magFilter = T.LinearFilter
   map.minFilter = T.LinearMipmapLinearFilter
   map.generateMipmaps = true
-  map.anisotropy = colour ? 8 : 4
+  map.anisotropy = colour ? 4 : 2
   map.needsUpdate = !!image
   map.onUpdate = () => {
     map.onUpdate = null
@@ -34,7 +34,7 @@ export async function groundTextures() {
     loader.loadAsync(zonesURL, undefined, false),
   ])
   wearMap.wrapS = wearMap.wrapT = T.RepeatWrapping
-  wearMap.anisotropy = 8
+  wearMap.anisotropy = 2
   zoneMap.generateMipmaps = false
   zoneMap.minFilter = T.LinearFilter
   return { groundColour, groundRelief, wearMap, zoneMap }

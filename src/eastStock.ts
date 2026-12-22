@@ -73,7 +73,7 @@ type Suite = [Show, number, number, number]
 const north: (Suite | null)[] = [
   ['albums', 0x395045, 0x994a37, 0xc59151],
   ['pens', 0x473739, 0x2f5260, 0x977036],
-  null,
+  ['urns', 0x4e3941, 0x79b2af, 0xd09a55],
   ['mantles', 0x384653, 0xb99572, 0x511f29],
   null,
   null,
@@ -87,13 +87,12 @@ const northQuay: (Suite | null)[] = [
   null,
 ]
 const south: (Suite | null)[] = [
-  ['urns', 0x4e3941, 0x79b2af, 0xd09a55],
+  null,
   ['gloves', 0x362b2c, 0x80342f, 0x56767a],
   null,
   null,
   null,
   ['lighting', 0x26393b, 0xa1937d, 0xc6b291],
-  ['seating', 0xc0945a, 0x753b33, 0xcd8551],
 ]
 const southQuay: (Suite | null)[] = [
   ['tubes', 0x234149, 0x9a3735, 0xcbb684],
@@ -102,7 +101,6 @@ const southQuay: (Suite | null)[] = [
   null,
   ['prints', 0x4a3a41, 0x5e908e, 0xa86048],
   null,
-  ['writing', 0x724932, 0x8ea69e, 0xd09c67],
 ]
 function showcase(
   put: Put,
@@ -141,21 +139,9 @@ function showcase(
     put(cube, metal ? m.bronze : m.stone, c, u(x), y + h / 2, z, w * k, h, d)
   }
   function pot(g: BufferGeometry, x: number, y: number, z: number, r: number, h: number, c: number) {
-    // A bank of smaller ware fits the narrow south bay. Its parent
-    // frame already compresses the width by a further 4.125 / 5.75.
-    const compact = door > 1 && show === 'urns'
-    const radius = k * r * (compact ? 1.15 : 1)
-    put(
-      g,
-      m.stone,
-      c,
-      u(x),
-      y,
-      z,
-      radius,
-      compact ? h * 0.74 : h,
-      compact ? (radius * 4.125) / 5.75 : radius,
-    )
+    const radius = k * r
+    // The bay compresses the width of its fittings. Keep the ware round.
+    put(g, m.stone, c, u(x), y, z, radius, h, high ? radius : radius * 0.904)
   }
   const sole = 0.23,
     low = 0.46 + (version % 3) * 0.062,
@@ -371,7 +357,7 @@ function showcase(
           block(b, level + 0.041, -0.712, 0.221, 0.03, 0.142, wood)
           block(b, level + 0.071, -0.712, 0.022, h, 0.025, brass, true)
           for (const s of pair) {
-            const c = i === 0 ? accent : (a+i===0 && level>floor ? 0x403631 : ivory)
+            const c = i === 0 ? accent : a + i === 0 && level > floor ? 0x403631 : ivory
             put(glove, m.stone, c, u(b + s * 0.065), level + 0.071 + h - 0.218, -0.692, 1.04, 1, 1)
           }
           block(b, level + 0.052 + h, -0.697, 0.226, 0.049, 0.066, i === 0 ? ivory : accent)
@@ -382,7 +368,6 @@ function showcase(
         block(x - 0.16, level, -0.446, 0.264, 0.091, 0.021, ivory)
       block(x, lintel - 0.031, -0.377, 0.025, 0.032, 0.686, brass, true)
       block(x, floor + 1.668, -0.717, 1.166, 0.045, 0.68, wood)
-
     }
   } else if (show === 'mantles') {
     const count = high ? 1 : door ? 2 : 3
@@ -629,9 +614,8 @@ export function eastBay(
   }
   const suite = (sign < 0 ? (outer ? northQuay : north) : outer ? southQuay : south)[index]
   if (!suite) return
-  // The two short southern bays use a wider leaf before the parent scale.
-  const fitted = !outer && (index === 1 || index >= 3 || (sign > 0 && index === 0))
-  const door = !fitted || suite[0] === 'gloves' ? 0 : sign > 0 && index < 2 ? 1.184 : 0.985
+  const fitted = !outer && (index === 1 || index >= 3)
+  const door = !fitted || suite[0] === 'gloves' ? 0 : 0.985
   showcase(put, m, cube, suite, index * 3 + (outer ? 1 : 0) + (sign > 0 ? 4 : 0), false, door)
 }
 
@@ -641,10 +625,9 @@ const ends: Suite[] = [
 
   ['prints', 0x315662, 0xb98359, 0x567f96],
   ['writing', 0xbb9366, 0x512c20, 0x824534],
-  ['seating', 0x513931, 0x4f7376, 0xe6c78a],
 ]
 export function eastEnd(put: Put, m: Finishes, cube: BufferGeometry, z: number) {
-  const i = z < 0 ? (z < -60 ? 0 : 1) : z < 45 ? 2 : z < 55 ? 3 : 4
+  const i = z < 0 ? (z < -60 ? 0 : 1) : z < 45 ? 2 : 3
   showcase(put, m, cube, ends[i], i + (z < 0 ? 2 : 4), true)
 }
 
@@ -652,7 +635,7 @@ export function eastEnd(put: Put, m: Finishes, cube: BufferGeometry, z: number) 
 // shelves to the backplate. Its front is 323 mm behind the wall face.
 export function eastPair(put: Put, m: Finishes, cube: BufferGeometry, outer: boolean) {
   for (const a of pair) {
-    const x = a * 1.19
+    const x = a * 1.5
     put(cube, m.stone, outer ? 0x849d9b : 0xc6a975, x, 1.877, -0.319, 0.74, 3.147, 0.029)
     for (let i = 0; i < 2; i++) {
       const y = 0.716 + i * 1.02

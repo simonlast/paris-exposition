@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
+import { slabCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 
 // Open ground beside the roads, shared by the bank and the kerb verge.
@@ -9,7 +10,9 @@ const soil = `
             int depthLayer=loose>.5?GRAVEL:SAND;
             float depth=(loose>.5?.013:.006)*close;
             vec2 q=p;
-            if(close>0.){
+            // Packed sand is too flat for its depth to show.
+            bool deep=close>0.&&loose>.3;
+            if(deep){
               q=p+lean*(1.-hexHeight(p,dx,dy,depthLayer))*depth;
             }
             if(loose<.02) g=hexGround(q,dx,dy,SAND);
@@ -22,12 +25,29 @@ const soil = `
               g.tilt=mix(a.tilt,b.tilt,t);
               g.height=mix(a.height,b.height,t);
             }
-            if(close>0.)
+            if(deep)
               groundSun=1.-.8*close*smoothstep(.1,.45,hexHeight(q+sunLean*.004,dx,dy,depthLayer)-g.height-.1);
             // Feet and rakes darken and level the sand unevenly.
             g.colour*=.86+.28*drift;
             g.colour*=mix(.8,1.,smoothstep(0.,.9,zone.z+.3*midWear.g));
             groundRough=.97;`
+
+// Concrete slabs, half a metre square, scored into small pads. Each is cast
+// apart, so tone changes from slab to slab.
+const slabs = `
+            g=hexGround(p,dx,dy,GRANITE);
+            vec2 cell=p*2.,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
+            vec2 gap=min(part,1.-part);
+            vec2 open=(1.-smoothstep(vec2(.007),.018+fw,gap))*min(vec2(1.),.03/fw);
+            float joint=max(open.x,open.y);
+            vec2 pad=fract(cell*6.),fine=fw*6.;
+            vec2 cut=(1.-smoothstep(vec2(.05),.13+fine,min(pad,1.-pad)))*(1.-smoothstep(.15,.5,max(fine.x,fine.y)));
+            float score=max(cut.x,cut.y);
+            float tint=fract(sin(dot(floor(cell),vec2(12.99,78.23)))*437.58);
+            g.colour=mix(vec3(.4,.38,.335),g.colour,.35)*(.9+.16*tint)*(1.-.36*joint)*(1.-.16*score);
+            g.tilt*=.35;
+            g.height=mix(g.height,0.,max(joint,.5*score));
+            wetness=.3; groundRough=.82;`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'
 
@@ -83,8 +103,14 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         if(upright) p=vec2(surfacePoint.x+surfacePoint.z,surfacePoint.y);
         vec2 dx=dFdx(p),dy=dFdy(p);
         vec3 zone=zoneAt(surfacePoint.xz);
+        // Far off, one round footprint costs less than a long one.
+        // Setts keep theirs, or their courses blur away.
+        if(range>12.&&zone.y>.1){
+          float reach=.6*max(length(dx),length(dy));
+          dx=vec2(reach,0.); dy=vec2(0.,reach);
+        }
         groundSun=1.; groundCavity=1.;
-        float close=1.-smoothstep(5.,9.,range);
+        float close=1.-smoothstep(3.5,6.,range);
         // Eye ray across a one-metre drop, limited at grazing angles.
         vec2 lean=-toEye.xz/max(toEye.y,.24*range);
         vec2 sunLean=vec2(0.);
@@ -153,29 +179,51 @@ ${soil}
           if(upright){
             g=hexGround(p,dx,dy,GRANITE);
             groundRough=.92; paved=0.; wetness=0.;
+          } else if(all(greaterThan(p,vec2(${slabCourt[0].toFixed(2)},${slabCourt[2].toFixed(2)})))&&all(lessThan(p,vec2(${slabCourt[1].toFixed(2)},${slabCourt[3].toFixed(2)})))){
+${slabs}
           } else if(sett>.5){`
               : `paved=1.;
           if(false){`
           }
             // Courses run across the traffic.
+            // The scan has long blocks. These are close to 14 cm.
+            p*=1.8; dx*=1.8; dy*=1.8;
             float base=plainHeight(p,dx,dy,SETTS);
             vec2 q=p+lean*(1.-base)*.016*close;
             base=plainHeight(q,dx,dy,SETTS);
             q=p+lean*(1.-base)*.016*close;
             g=plainGround(q,dx,dy,SETTS);
             if(close>0.)groundSun=1.-close*smoothstep(.12,.4,plainHeight(q+sunLean*.006,dx,dy,SETTS)-g.height-.12);
-            wetness=.12; groundRough=.78; paved=1.;
+            // Dry setts are pale, with dark joints (A45561S).
+            g.colour*=1.65*mix(.45,1.,smoothstep(.15,.5,g.height));
+            wetness=.02; groundRough=.78; paved=1.;
           } else if(paved>.5){
-            g=hexGround(p,dx,dy,ASPHALT);
-            ${kind === 'walk' ? 'g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;' : road ? 'g.colour*=vec3(.74,.74,.75);' : ''}
+            g=${kind === 'walk' ? 'hexGround' : 'plainGround'}(p,dx,dy,ASPHALT);
+            ${kind === 'walk' ? 'g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;' : ''}
             float track=traffic.r-.5;
             ${kind === 'walk' ? 'track=0.;' : ''}
-            // Tyres lift the dust and leave a darker, smoother band. Iron
-            // tyres scratch it pale. Dust gathers between the wheel lines.
-            g.colour*=1.+.62*track;
+            ${
+              kind === 'walk'
+                ? `
             g.colour=mix(g.colour,vec3(.36,.327,.276),.34*smoothstep(.45,.95,drift));
-            groundRough=.86-.22*abs(track);
-            wetness=${kind === 'walk' ? '0.' : '.05'};
+            groundRough=.86;`
+                : `
+            // Dry roads were as pale as the pavements (A45486, A47154, A47967S).
+            // Packed dust covers the asphalt and thins in streaks along the
+            // traffic. Wheels leave faint pale and dark lines.
+            float grain=dot(g.colour,vec3(.33))*20.;
+            vec3 dust=vec3(.33,.3,.253)*(.62+.38*min(grain,2.));
+            float cover=clamp(.6+.5*traffic.g+.3*(midWear.b-.5)+.25*track,0.,1.);
+            g.colour=mix(g.colour*1.5,dust,cover*.94);
+            g.colour*=(1.+.24*track)*(.8+.22*traffic.g+.2*midWear.g);
+            // Bare asphalt shows where the skin of dust has torn away.
+            float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
+            g.colour*=mix(.62,1.,smoothstep(.24,.275,torn));
+            g.tilt*=.75;
+            groundRough=.93-.12*abs(track);`
+            }
+            // The crown of the avenue wears through first (A45486, A47957S).
+            wetness=${kind === 'walk' ? '0.' : '.2+.13*exp(-surfacePoint.x*surfacePoint.x*.35)'};
           } else {
 ${soil}
           }`
@@ -195,7 +243,7 @@ ${soil}
         {
           float low=mix(slowWear.g,traffic.g,.55)*.72+.28*midWear.g+.13*g.height;
           float limit=wetness*.72+.1;
-          float damp=1.-smoothstep(limit-.012,limit+.05,low);
+          float damp=1.-smoothstep(limit-.01,limit+.016,low);
           float film=(1.-smoothstep(limit-.075,limit-.045,low));
           damp*=step(.001,wetness); film*=step(.001,wetness);
           g.colour*=mix(1.,.5,damp);

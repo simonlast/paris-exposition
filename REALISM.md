@@ -59,6 +59,7 @@ Fit each camera before detailing its building. Keep a second exposure back as a 
 ## Accepting a change
 
 - Cross-reference with period photographs wherever one exists, in every stream. Before building, find the photographs that show the thing and work from them. In the review, put the photograph beside the same view and name what still differs. Where no photograph exists, say so and mark the detail as inferred.
+- No people for now, by Simon's decision on 22 December. Statues and carved figures on the buildings stay.
 - Rank remaining work by how far each view is from its photograph, not by eye alone.
 - Judge fixed walking views at full size, before and after, as well as the photo pairs. Ask first what gives it away as a render, and work on that.
 - Outline scores guard against regressions. They do not measure realism.

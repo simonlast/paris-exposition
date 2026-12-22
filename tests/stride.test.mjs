@@ -93,12 +93,12 @@ test('Shift retains the measured four metre per second departure, strafe and orb
       close(distance, metres)
     }
     const stride = createStride(),
-      v = { x: 11.25, z: -3.7 }
+      v = { x: 11.25, z: -5.5 }
     frames(clock, 4.2, (dt) => {
       const d = stride.step(dt, -1, 0, true)
       walkStep(v, -d * Math.sin((24 * Math.PI) / 180), d * Math.cos((24 * Math.PI) / 180))
     })
-    close(Math.hypot(v.x - 11.25, v.z + 3.7), 16.8)
+    close(Math.hypot(v.x - 11.25, v.z + 5.5), 16.8)
   }
 })
 

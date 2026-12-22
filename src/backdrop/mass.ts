@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { distantAir, pulseGLSL } from './haze.ts'
+import { place, statue } from './sculpture.ts'
 
 export const enum Finish {
   stone,
@@ -187,6 +188,9 @@ export class Mass {
         this.index.push(a, b, c, a, c, d)
       }
   }
+  triangle(a: number, b: number, c: number) {
+    this.index.push(a, b, c)
+  }
   face(a: number, b: number, c: number, d: number) {
     this.index.push(a, b, c, a, c, d)
   }
@@ -255,32 +259,9 @@ export class Mass {
     }
     g.dispose()
   }
-  // A small seated or winged figure group, read only as a silhouette.
+  // A draped standing figure, with an arm raised on alternate sides.
   figure(x: number, y: number, z: number, h: number, color: number, finish = Finish.stone) {
-    this.turned(
-      x,
-      z,
-      [
-        [h * 0.3, y],
-        [h * 0.33, y + h * 0.18],
-        [h * 0.2, y + h * 0.42],
-        [h * 0.23, y + h * 0.62],
-        [h * 0.09, y + h * 0.8],
-        [h * 0.1, y + h * 0.92],
-        [0, y + h],
-      ],
-      7,
-      color,
-      finish,
-    )
-    this.beam(
-      [x - h * 0.42, y + h * 0.82, z],
-      [x + h * 0.05, y + h * 0.5, z + h * 0.06],
-      h * 0.13,
-      color,
-      finish,
-    )
-    this.beam([x + h * 0.36, y + h * 0.3, z], [x, y + h * 0.58, z], h * 0.14, color, finish)
+    this.at(x, y, z, 0, () => place(this, statue(x < 0), color, finish), h)
   }
   finish(scene: T.Scene, material: T.Material, name: string) {
     const g = new T.BufferGeometry()
@@ -341,11 +322,13 @@ const paint = `
     gloss=1.-.8*min(bars,1.);
   } else if(kind==4.) {
     // Patent glazing. Weathered panes in a fine grid of green-grey bars.
-    float bars=max(train(u/.52,0.,.13,du/.52),train(y/2.2,0.,.05,dy/2.2));
-    float pane=hash2(floor(vec2(u/.52,y/2.2)));
+    // A73765X shows dark brown-grey sheets in overlapping courses about 2 m deep.
+    float bars=.45*train(u/.52,0.,.13,du/.52);
+    float lap=train(y/2.05,0.,.1,dy/2.05);
+    float pane=hash2(floor(vec2(u/1.56,y/2.05)));
     float dirt=noise2(vec2(u*.23,y*.6))*.6+noise2(vec2(u*1.3,y*.21))*.4;
-    vec3 sheet=mix(vec3(.060,.076,.080),vec3(.205,.225,.215),.75*dirt)*(.86+.28*pane);
-    tint=mix(sheet,vColor.rgb,bars);
+    vec3 sheet=mix(vec3(.050,.048,.047),vec3(.150,.146,.140),.8*dirt)*(.72+.56*pane);
+    tint=mix(sheet,vec3(.16,.158,.15),bars)*(1.-.5*lap);
     gloss=mix(.62-.32*dirt,.1,bars);
   } else if(kind==5.) {
     tint*=.85+.25*grime;

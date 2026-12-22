@@ -1,8 +1,11 @@
 name: Performance on a Mac GPU
 # Standard macOS runners cost nothing for a public repository and expose the
-# host's Apple GPU through Metal. Advisory: it never blocks a merge.
+# host's Apple GPU through Metal. Advisory. It times the
+# combined scene after each merge: hosted Macs are scarce, and pull requests
+# need them for the browser checks.
 on:
-  pull_request:
+  push:
+    branches: [main]
     paths:
       [
         'src/**',
@@ -30,18 +33,21 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npx playwright install chromium
       - run: npm run perf:check -- --gpu
-      # Loading time, for this branch and for the main it left. A fresh browser
-      # has no compiled shaders, as on a first visit.
+      # Loading time, for this revision and for the main before it.
       - name: Loading time
         if: always()
         run: |
-          git worktree add --detach "$RUNNER_TEMP/main" "$(git merge-base HEAD origin/main)"
+          base=$(git merge-base HEAD origin/main)
+          [ "$base" != "$(git rev-parse HEAD)" ] || base=$(git rev-parse HEAD^1)
+          git worktree add --detach "$RUNNER_TEMP/main" "$base"
           ln -s "$PWD/node_modules" "$RUNNER_TEMP/main/node_modules"
-          { echo '```'; echo Main; node tools/loadTime.mjs --gpu --root="$RUNNER_TEMP/main"
-            echo This branch; node tools/loadTime.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; echo Before; node tools/loadTime.mjs --gpu --root="$RUNNER_TEMP/main"
+            echo This revision; node tools/loadTime.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: node tools/perfParts.mjs --gpu
+        if: always()
       - run: cat .test/perf/report.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v7

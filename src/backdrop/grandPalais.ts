@@ -1,10 +1,11 @@
 import { Shape } from 'three'
 import { Finish, Mass } from './mass.ts'
+import { chariot, place } from './sculpture.ts'
 
 const stone = 0xcdbfa5,
   pale = 0xd9ccb3,
-  rib = 0x7f918a,
-  bronze = 0x4f6257
+  rib = 0xa3a39b,
+  bronze = 0x65716a
 
 // Retain the measured roof section from A73765X, A45530 and the IGN survey.
 const section: [number, number][] = [
@@ -46,6 +47,13 @@ function vault(m: Mass, half: number) {
     const drop = Math.hypot(a[0] - b[0], a[2] - b[2]) / Math.max(0.01, b[1] - a[1])
     return [p, [Math.cos(angle), drop, Math.sin(angle)]] as const
   }
+  // Ribs go up in pairs about a metre apart.
+  const between = (row: [number, number, number][], k: number, j: number) => {
+    const a = row[k],
+      b = row[k + 1],
+      t = 0.5 + (j - 0.5) * Math.min(0.8, 1.1 / Math.hypot(b[0] - a[0], b[2] - a[2]))
+    return [a[0] + (b[0] - a[0]) * t, a[1], a[2] + (b[2] - a[2]) * t] as [number, number, number]
+  }
   let run = 0
   for (let i = 1; i < rows.length; i++) {
     const rise = Math.hypot(section[i][0] - section[i - 1][0], section[i][1] - section[i - 1][1])
@@ -66,21 +74,21 @@ function vault(m: Mass, half: number) {
         d = vert(i, k, along, run + rise)
       m.face(a, d, c, b)
       along += length
-      if (i > 2 && k % 2 === 0) m.beam(rows[i - 1][k], rows[i][k], 0.34, rib)
+      if (i > 2 && k % arc === 3)
+        for (const j of [0, 1]) m.beam(between(rows[i - 1], k, j), between(rows[i], k, j), 0.3, rib)
     }
-    if (i > 2 && i % 2 === 0)
-      for (let k = 0; k < count; k++) m.beam(rows[i][k], rows[i][(k + 1) % count], 0.26, rib)
     run += rise
   }
   for (const side of [-1, 1])
     for (let z = 10 - half; z < half - 5; z += 8)
-      for (let i = 3; i < section.length; i++)
-        m.beam(
-          [side * section[i - 1][0], section[i - 1][1], z],
-          [side * section[i][0], section[i][1], z],
-          0.36,
-          rib,
-        )
+      for (const pair of [-0.55, 0.55])
+        for (let i = 3; i < section.length; i++)
+          m.beam(
+            [side * section[i - 1][0], section[i - 1][1], z + pair],
+            [side * section[i][0], section[i][1], z + pair],
+            0.3,
+            rib,
+          )
   // Raised ventilating roof along the ridge.
   m.box(0, 36.9, 0, 12.6, 1.3, 2 * half + 12.6, 0x75827f, Finish.glassRoof, Finish.lead)
   m.at(0, 0, 0, 90, () => m.roof(0, 38.2, 0, 2 * half + 12.6, 0.9, 12.6, 0, 0x7e8a8a, Finish.lead))
@@ -159,22 +167,12 @@ function facade(m: Mass, length: number, porch: boolean) {
     m.box(0, 0.22 * i, 9.5 - i * 0.62, 38 - i * 0.5, 0.22, 1.4 + 0.1 * i, 0xcfc0a4)
 }
 
-// Récipon's bronze chariots break out over the corners.
+// Récipon's bronze chariots break out over the two corners of the main front.
 function quadriga(m: Mass, x: number, y: number, z: number, bearing: number) {
   m.at(x, y, z, bearing, () => {
-    m.box(0, 0, -1, 6, 2.6, 6, stone)
-    for (let i = 0; i < 4; i++) {
-      const a = (i - 1.5) * 1.9
-      m.beam([a * 0.5, 4.1, -0.8], [a, 5.4, 3], 1.25, bronze)
-      m.beam([a, 5.6, 2.8], [a * 1.12, 7.4, 4.3], 0.7, bronze)
-      m.beam([a * 1.12, 7.3, 4.1], [a * 1.14, 6.8, 5.3], 0.48, bronze)
-      for (const s of [-0.35, 0.35]) {
-        m.beam([a + s, 5, 2.8], [a * 1.1 + s, 3.9, 4.7], 0.3, bronze)
-        m.beam([a * 0.5 + s, 4, -0.6], [a * 0.55 + s, 2.6, 0.1], 0.32, bronze)
-      }
-    }
-    m.box(0, 3.2, -2.6, 2.6, 1.5, 2.2, bronze, Finish.iron)
-    m.figure(0, 4.2, -2.4, 5.6, bronze, Finish.iron)
+    m.box(0, 0, -1, 7.4, 1.4, 7.4, pale)
+    m.box(0, 1.4, -1, 6.4, 1.4, 6.4, stone)
+    m.at(0, 2.8, -0.6, 0, () => place(m, chariot(), bronze, Finish.iron), 1.22)
   })
 }
 
@@ -189,7 +187,12 @@ export function grandPalais(m: Mass) {
       for (const end of [-1, 1]) {
         m.box(side * 41.5, 0, end * 104, 10, 19.4, 10, pale)
         m.box(side * 41.5, 19.4, end * 104, 11.2, 0.8, 11.2, stone)
-        quadriga(m, side * 41.5, 20.2, end * 104, side > 0 ? -90 - end * -45 : 90 - end * 45)
+        const bearing = side > 0 ? -90 - end * -45 : 90 - end * 45
+        if (side > 0) quadriga(m, side * 41.5, 20.2, end * 104, bearing)
+        else {
+          m.box(side * 41.5, 20.2, end * 104, 3.4, 2.2, 3.4, pale)
+          m.figure(side * 41.5, 22.4, end * 104, 5, stone)
+        }
       }
     }
   })
@@ -229,29 +232,44 @@ function vaultPair(m: Mass) {
   )
   m.turned(6.5, 1, shell, 48, rib, Finish.glassRoof)
   m.at(6.5, 0, 1, 0, () => {
-    for (let k = 0; k < 24; k++)
-      m.at(0, 0, 0, k * 15, () => {
-        for (let i = 1; i < shell.length; i++)
-          m.beam(
-            [0, shell[i - 1][1] + 0.08, shell[i - 1][0] + 0.06],
-            [0, shell[i][1] + 0.08, shell[i][0] + 0.06],
-            0.4,
-            rib,
-          )
+    for (let k = 0; k < 16; k++)
+      m.at(0, 0, 0, k * 22.5, () => {
+        for (const pair of [-1, 1])
+          for (let i = 1; i < shell.length; i++) {
+            const a = shell[i - 1],
+              b = shell[i]
+            m.beam(
+              [pair * Math.min(0.55, a[0] * 0.05), a[1] + 0.08, a[0] + 0.06],
+              [pair * Math.min(0.55, b[0] * 0.05), b[1] + 0.08, b[0] + 0.06],
+              0.3,
+              rib,
+            )
+          }
       })
     m.turned(
       0,
       0,
       [
-        [4.4, 45],
-        [4.5, 46],
-        [3, 46.4],
-        [3, 49.4],
-        [3.8, 50],
-        [2.2, 51.4],
-        [0.9, 53],
-        [0.35, 56],
-        [0.14, 64],
+        // Outline traced from A73765X: a flared drum, a bulb, a waist and a ball.
+        [4.6, 45],
+        [4.7, 45.7],
+        [3.7, 46.2],
+        [3.3, 49.6],
+        [3.7, 50.1],
+        [3.1, 50.7],
+        [3, 52],
+        [2.1, 53.3],
+        [1.2, 54],
+        [1.35, 54.6],
+        [0.9, 55.3],
+        [0.7, 57.2],
+        [1.2, 57.6],
+        [0.5, 58.1],
+        [0.95, 58.7],
+        [1.05, 59.3],
+        [0.6, 60],
+        [0.14, 60.3],
+        [0.1, 66],
       ],
       16,
       0x718078,
