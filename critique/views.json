@@ -1292,7 +1292,7 @@
  "CNAM-XI-30": {
   "owner": "Bridge",
   "matters": 3,
-  "next": "",
+  "next": "The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.",
   "simon": [],
   "verdicts": [
    {
@@ -1305,6 +1305,77 @@
      "The entrance and glass are wrong. The photograph shows a panelled door with a dark picture at left, a glossy floor with reflections and the lamp mirrored in the glass; the scene has a black blank side, a matt pale sill and no clear reflections. The hanging lamp is also cut off by the ceiling."
     ],
     "holds": "The lettering is nearly exact, and the shopfront frame, striped edge and camera angle fit."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3.5,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.",
+     "The room behind the glass: light and layered, with a patterned hanging with a pointed lower edge, a corner and a large bright area at the right. The scene has one dark blank wall.",
+     "The door at the left: a door leaf with frame, handle, skirting and a dark framed picture with two pale motifs. The scene has a black slab.",
+     "The furniture: a slatted wooden armchair with a raked back, a footed patterned bowl at the front and crowded shelves at the right. The scene has a bookcase, a box and a nearly empty desk, and a pleated curtain that the photograph does not show.",
+     "The recess floor is dark and polished and mirrors the window. The scene has a blank, near-white slab.",
+     "The fascia is burnt-out white with three false grey wedges and an extra dividing line, and DECORATION is too heavy: hairline strokes in the photograph.",
+     "The ceiling light: glass panes in dark bars with a long framed strip at the right. The scene has tan card, and two bars that stop in mid-air."
+    ],
+    "holds": "The name of the shop is the right design in the right place, and the striped post is close.",
+    "close": [
+     {
+      "name": "Lettering and cornice",
+      "real": false,
+      "true": false,
+      "worst": "Three soft grey wedges on the fascia that belong to no object."
+     },
+     {
+      "name": "Figure in the striped dress",
+      "real": false,
+      "true": false,
+      "worst": "The figure is missing."
+     },
+     {
+      "name": "Door and picture",
+      "real": false,
+      "true": false,
+      "worst": "A featureless black panel instead of a door with a picture."
+     },
+     {
+      "name": "Glass ceiling light",
+      "real": false,
+      "true": false,
+      "worst": "Two bars end in mid-air on tan card."
+     },
+     {
+      "name": "Armchair and table",
+      "real": false,
+      "true": false,
+      "worst": "A bookcase and a curtain where the slatted armchair stands."
+     },
+     {
+      "name": "Room behind",
+      "real": false,
+      "true": false,
+      "worst": "Two thirds of the view is one blank dark wall."
+     },
+     {
+      "name": "From 2 m: window",
+      "real": false,
+      "worst": "An empty room with a stack of plain slabs in front."
+     },
+     {
+      "name": "From 2 m: door",
+      "real": false,
+      "worst": "A black void, and a dashed bright line where light leaks between two pieces."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -1626,7 +1697,7 @@
  "A46723S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.",
   "simon": [],
   "verdicts": [
    {
@@ -1639,6 +1710,83 @@
      "The frieze above: the photograph has shallow, crowded, softly modelled figures with animals and foliage. The scene has thick, flat cut-outs with jagged edges, widely spaced on a blank ground."
     ],
     "holds": "The curved wall, windows, plinth and the overall placing of the group are right."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 4,
+    "parts": {
+     "layout": 1.5,
+     "shape": 4,
+     "art": 4,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 4
+    },
+    "finds": [
+     "The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.",
+     "The antelope: an alert, bony head bent down, leaf-shaped ears, ringed horns growing from the skull, jointed legs and hooves. The scene has an inflated tube with a ball for a nose, and horns made of loose floating blocks.",
+     "The frieze is a different relief. The photograph has large overlapping figures in shallow, finely modelled carving. The scene has a row of puffy outlines like piped icing, and the same pair appears twice in one panel.",
+     "The parts between the figures: a garland of separate flowers, discs and scrolls, a fluted support, ringed drapery under the hand and a coiled form at the left end. The scene has a spiked post, a beaked pipe, a skittle and two blobs.",
+     "The plinth: fine pale stone with fine joints in the top course, signed JANNIOT at the upper right. The scene has blurred, blotchy stone, heavy joints in the wrong places and no signature.",
+     "The window: a dark, sheer curtain with thin pale lines, crisp pale flutes beside it. The scene has bright blue stripes like corrugated metal, streaked grey flutes and a black gap beside the left one.",
+     "Bright gaps show between the frieze panels and their posts."
+    ],
+    "holds": "The drum, the windows and the plinth stand in about the right places.",
+    "close": [
+     {
+      "name": "Faces of the three figures",
+      "real": false,
+      "true": false,
+      "worst": "Three blank eggs without an eye, nose or mouth."
+     },
+     {
+      "name": "Left figure",
+      "real": false,
+      "true": false,
+      "worst": "The body is a melted tube with both legs fused."
+     },
+     {
+      "name": "Antelope and right figure",
+      "real": false,
+      "true": false,
+      "worst": "A blank wedge for a head, and horns of loose blocks."
+     },
+     {
+      "name": "Frieze above",
+      "real": false,
+      "true": false,
+      "worst": "Puffy outlines with no anatomy, and repeated figures."
+     },
+     {
+      "name": "Curtained window and pilasters",
+      "real": false,
+      "true": false,
+      "worst": "Bright, blurred stripes and dirty streaked flutes."
+     },
+     {
+      "name": "Plinth and signature",
+      "real": false,
+      "true": false,
+      "worst": "The signature is missing."
+     },
+     {
+      "name": "From 3 m: faces",
+      "real": false,
+      "worst": "Faceless heads like unfinished clay models, and horns of floating cubes."
+     },
+     {
+      "name": "From 2.5 m: antelope",
+      "real": false,
+      "worst": "A balloon animal with peg legs and no hooves."
+     },
+     {
+      "name": "From 4 m: frieze",
+      "real": false,
+      "worst": "Bright slots beside the posts, and rubbery repeated figures."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -1982,7 +2130,7 @@
  "A45420S": {
   "owner": "River and city",
   "matters": 3,
-  "next": "",
+  "next": "Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.",
   "simon": [],
   "verdicts": [
    {
@@ -1995,6 +2143,75 @@
      "Left bank: the photograph has tall, loose trees growing on the lower quay in front of a dark wall, and rough sandy ground. The scene has low, clumped trees only above the wall, a clean orange wall, flat paving and a row of identical bright bushes; the Eiffel Tower therefore shows far more than it should."
     ],
     "holds": "The Albert Levy building, its lettering, the box-lined stairs and the line of barges sit in roughly the right places, though the view is a little enlarged and shifted."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.",
+     "The blue barge: its hull is painted from end to end with large pale shapes over a small pattern, with globe lamps on curved brackets and unevenly spaced windows. The scene has plain navy paint, equal windows and a white zigzag line.",
+     "The decks: dozens of blue, yellow, red-brown and green chairs at all angles, mesh screens, pots and steps, with hardly any floor in view. The scene has about seven neat pairs of the same chair on an empty cream floor.",
+     "The quay wall: coursed blocks with open joints, stains and a round hole under a broad worn coping, with a raw timber rail on long braces. The scene has a smooth brown plane under a cream beam, and an even brown rail.",
+     "The Albert Lévy house: a pale weathered timber house on a few round, rough posts with a hanging lamp, and glass in the windows. The scene has a red-brown house on many square posts, with blank dark panels.",
+     "The trees: separate crowns of very different heights with foliage low over the trunks. The scene has an even green bank that slopes to the right above a row of bare trunks.",
+     "The ground under the house: uneven pale earth and gravel. The scene has a flat blue-grey paved sheet with a clean edge against the sand.",
+     "The potted balls: tight, round, fine-leaved box standing clear of white boxes. The scene has loose rosettes of a few large leaves."
+    ],
+    "holds": "The barges, the steps, the house and the bridge line up, the sign is right, and the open water on the right nearly passes.",
+    "close": [
+     {
+      "name": "Gangway and potted balls",
+      "real": false,
+      "true": false,
+      "worst": "Rosettes of large leaves like small cabbages instead of clipped balls."
+     },
+     {
+      "name": "Blue barge side and deck",
+      "real": false,
+      "true": false,
+      "worst": "The painted decoration of the hull is missing."
+     },
+     {
+      "name": "Quay rail and gravel",
+      "real": false,
+      "true": false,
+      "worst": "A flat blue-grey paved sheet where the plate has trodden earth."
+     },
+     {
+      "name": "Albert Lévy house",
+      "real": false,
+      "true": false,
+      "worst": "Square red-brown posts instead of rough round trunks."
+     },
+     {
+      "name": "Trees along the quay",
+      "real": false,
+      "true": false,
+      "worst": "One even bank of similar crowns over bare trunks."
+     },
+     {
+      "name": "Far restaurants and bridge",
+      "real": false,
+      "true": false,
+      "worst": "The carousel, the pavilion, the tower and the gabled row are missing."
+     },
+     {
+      "name": "Water",
+      "real": false,
+      "true": false,
+      "worst": "Pale curling streaks beside the hull and no reflection of the blue barge."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -2616,7 +2833,7 @@
  "A45572S": {
   "owner": "Gardens by the bridge",
   "matters": 4,
-  "next": "",
+  "next": "The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.",
   "simon": [],
   "verdicts": [
    {
@@ -2632,6 +2849,95 @@
     "aside": {
      "2": "the damp marks."
     }
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.",
+     "The white carved figure: one soft curve from breast to foot under many small rounded lumps. The scene has pointed scales like a pine cone, a cone for a breast and a step across the thigh, and scale tips poke through the back of the pillar.",
+     "The gilded group on the column: a tall mass of cut drapery over tiers of scallops. The scene has a bald, faceless mannequin with a giant hand beside it, on plain blocks.",
+     "The gallery front: broad, packed, overlapping coils of pale shell on near-black, over lit showcases in gold frames. The scene has thin rings with one row of beads on brown, and blank grey panes.",
+     "The windows: leaded glass in dense chevrons of many blues, and soft curtains behind glass. The scene has flat navy and black panels standing proud of the wall, and stone-grey strips.",
+     "The planting: tight dark clipped hedges, dense narrow conifers, a third small conifer, a round shrub by the steps and a flower bed under the left jar. The scene has tall shaggy hedges, open trees with large flat leaves and a bare green slope.",
+     "The stair cheeks: one solid sloping block with a moulded top. The scene has a loose plank whose end sticks up beside each jar.",
+     "The ground: small worn setts with sandy margins. The scene has large clean slabs with a second faint grid of squares inside each one."
+    ],
+    "holds": "The two buildings, the jars, the steps and the column line up with the plate, and shadows fall believably.",
+    "close": [
+     {
+      "name": "Snail frieze of the gallery",
+      "real": false,
+      "true": false,
+      "worst": "Thin beaded rings on bare brown board instead of packed, overlapping shell."
+     },
+     {
+      "name": "Great jars and steps",
+      "real": false,
+      "true": false,
+      "worst": "A loose plank for a stair cheek, with its end in the air."
+     },
+     {
+      "name": "Planted window and terraces",
+      "real": false,
+      "true": false,
+      "worst": "Shaggy hedges several times too tall, and an opaque blue panel for a window."
+     },
+     {
+      "name": "Gilded group and column",
+      "real": false,
+      "true": false,
+      "worst": "A bald mannequin with sausage fingers."
+     },
+     {
+      "name": "Carved white figure",
+      "real": false,
+      "true": false,
+      "worst": "Rows of pointed scales and a broken body."
+     },
+     {
+      "name": "Garden front and shrubs",
+      "real": false,
+      "true": false,
+      "worst": "A flat navy panel with one thin diamond where the leaded chevrons should be."
+     },
+     {
+      "name": "Paving and lawn",
+      "real": false,
+      "true": false,
+      "worst": "A smooth green disc with a dark rim, like a mat."
+     },
+     {
+      "name": "From 4 m: snail frieze",
+      "real": false,
+      "worst": "Coils made of short straight pieces with open ends."
+     },
+     {
+      "name": "From 3 m: jars and steps",
+      "real": false,
+      "worst": "A bare green strip with a dead straight edge beside the stairs."
+     },
+     {
+      "name": "From 2.5 m: white figure",
+      "real": false,
+      "worst": "The scale tips poke through the back face of the pillar."
+     },
+     {
+      "name": "From 2.5 m: paving",
+      "real": false,
+      "worst": "Two paving grids laid over each other."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -2730,6 +3036,29 @@
       "worst": "Bare green plastic with a black seam"
      }
     ]
+   },
+   {
+    "release": "arcade e27785af",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 1.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The plaster relief is almost gone and the zigzag under the cornice is missing; the old version had both, as a crude stencil.",
+     "The lawn is a flat green sheet with floating leaf clumps, a black seam and a knife edge.",
+     "The window panes are flat white cards behind bright yellow bars.",
+     "The large jar has a visible polygon outline.",
+     "The terrace planting is a thin string of bright leaves; the plate has a dense dark mass."
+    ],
+    "holds": "The arcade, the recessed windows and the pale jars are right in kind."
    }
   ],
   "pictures": [
@@ -3651,6 +3980,29 @@
       "worst": "Blank charcoal boards"
      }
     ]
+   },
+   {
+    "release": "arcade e27785af",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Broken shard garlands, spiky red flowers and wedges on the cases inside the gallery.",
+     "The flower capitals are waxy: rounded edges, one tone and no tool mark.",
+     "The frieze is one even cream, too bright against its ground; the plate has silvery rings that sink into the lattice.",
+     "The planters repeat one folded leaf on bare straight stems.",
+     "The black columns are blank and lack the streaked gloss of lacquer."
+    ],
+    "holds": "The gallery now runs unbroken to the far end, and the scroll frieze follows the plate nearly ring for ring. The new version was closer in all 13 pictures."
    }
   ],
   "pictures": [
@@ -3873,7 +4225,7 @@
  "A45678S": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.",
   "simon": [],
   "verdicts": [
    {
@@ -3886,6 +4238,83 @@
      "Surfaces are blank. The plinth should be polished dark marble with pale veins and blotches, the ground coarse gravel, and the left panel covered in plant ornament; the scene has flat brown, smooth grey ground and a few thin lines."
     ],
     "holds": "The view, doorway, wall lines, plinth outline and glass tower behind sit in about the right places."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3.5,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "finds": [
+     "The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.",
+     "The relief over the door is another picture. The photograph has one joined carved mass with rounded shoulders and curling volutes that fills its sunk panel. The scene has loose diamond studs and two bent pipes on a flat yellow board.",
+     "The crown: four tiers that run together as one rippling white skin, with nine wide gold hollows in rows of two, three and four, a wavy foot and a gold V through the cornice. The scene has five tiers of separate cards, ten small gold triangles and added spikes.",
+     "The ground is loose pale gravel, stone by stone. The scene has a smooth grey sheet like poured concrete.",
+     "The pedestal: dark polished marble with pale patches and one jagged white vein. The scene has flat purple-brown blocks, and the white slab hangs over the cut corners.",
+     "The doorway: deep shade, a patterned floor up to the sill, a thick brown mat and jointed brass hinges. The scene looks into a bright passage with a bare floor and has no mat.",
+     "The side gallery: a deep shaded bay with a tall dark panel of vases and curling plants in fine lines. The scene has a pale empty wall there, and stick drawings on the next panel."
+    ],
+    "holds": "The walls, the door, the glass tower and the tubs stand where the plate shows them, and the trees behind are believable.",
+    "close": [
+     {
+      "name": "Statue",
+      "real": false,
+      "true": false,
+      "worst": "A blank egg for a head and hands without fingers."
+     },
+     {
+      "name": "Stone plinth and gravel",
+      "real": false,
+      "true": false,
+      "worst": "Flat brown blocks on a sheet with no pebbles."
+     },
+     {
+      "name": "Scalloped crown and glass tower",
+      "real": false,
+      "true": false,
+      "worst": "Five tiers of separate cards with spikes instead of one rippling skin in four tiers."
+     },
+     {
+      "name": "Lattice relief over the door",
+      "real": false,
+      "true": false,
+      "worst": "Studs and bent pipes on a yellow board."
+     },
+     {
+      "name": "Doorway",
+      "real": false,
+      "true": false,
+      "worst": "A bright bare passage where the photograph has deep shade and a patterned floor."
+     },
+     {
+      "name": "Side gallery and shrubs",
+      "real": false,
+      "true": false,
+      "worst": "The panel of vases and plants is missing from the end bay."
+     },
+     {
+      "name": "From 2.5 m: statue",
+      "real": false,
+      "worst": "A mannequin with stump arms in a corkscrew of lumpy ridges."
+     },
+     {
+      "name": "From 2.5 m: plinth and ground",
+      "real": false,
+      "worst": "Half the picture is a blurred grey sheet without one pebble."
+     },
+     {
+      "name": "From 4 m: relief",
+      "real": false,
+      "worst": "A dotted sawtooth runs down the shaded edges of the door frame."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -3902,7 +4331,7 @@
  "A46163S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.",
   "simon": [],
   "verdicts": [
    {
@@ -3915,6 +4344,83 @@
      "The covered walk is dark grey and ends in a blank wall. In the photograph sunlight fills the floor, the walls are warm ochre and white, and an open doorway at the end shows a bright court beyond."
     ],
     "holds": "The mural on the left half of the gable is close in drawing and colour, and the banded marble pillars are the right type."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.",
+     "The garden edge is missing: a dense dark hedge in a long planter, a white railing with domed jars above it, and the carved seat with a pointed back between the two pillars. The scene has bare pale ground, a folding chair, and the seat cropped into a brown lump at the lower left.",
+     "The second pillar: capped, banded marble with strong veins. The scene has a plain beige post.",
+     "The covered walk: a pale floor, warm ochre panels over white, and a chain of openings to bright rooms at the end. The scene has a dark grey tunnel that ends in a blank wall.",
+     "The painted couple at the peak and the reaching figure read as brown mud: a body has a hole filled with sky, and faces and arms are lost. The photograph has slender drawn figures in thin paint.",
+     "The red reliefs: draped bodies among branching lines in shallow carving. The scene has clay bodies with pegs for heads and beans for leaves.",
+     "The eave: one heavy dark beam close to the ceiling, with broad brown cross-beams. The scene has an orange plane, a ribbed canopy and pale bars laid against the ceiling."
+    ],
+    "holds": "The gable, the door and the walk are the right parts in the right order, and the painting keeps its composition.",
+    "close": [
+     {
+      "name": "Painted gable",
+      "real": false,
+      "true": false,
+      "worst": "The couple at the peak are lumps of brown crust with a hole through one body."
+     },
+     {
+      "name": "Door and red reliefs",
+      "real": false,
+      "true": false,
+      "worst": "A smooth clay body under a cluster of sausage shapes."
+     },
+     {
+      "name": "Marble pillar",
+      "real": false,
+      "true": false,
+      "worst": "The second marble pillar is a plain beige post."
+     },
+     {
+      "name": "Rail, stone jars and hedge",
+      "real": false,
+      "true": false,
+      "worst": "The hedge and its long planter are missing."
+     },
+     {
+      "name": "Ceiling and beams",
+      "real": false,
+      "true": false,
+      "worst": "A thin beam, an orange plane and a ribbed canopy where one heavy beam should be."
+     },
+     {
+      "name": "Walk, end and clipped tree",
+      "real": false,
+      "true": false,
+      "worst": "The walk ends in a blank wall with a hard patch of light."
+     },
+     {
+      "name": "From 6 m: gable",
+      "real": false,
+      "worst": "The relief heads are blank pegs."
+     },
+     {
+      "name": "From 2.5 m: pillar",
+      "real": false,
+      "worst": "Plain beige with crackled bright specks along its lit edge."
+     },
+     {
+      "name": "From 3 m: rail and jars",
+      "real": false,
+      "worst": "Two faceted balls in front, and rounder jars of the same kind behind them."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -5540,7 +6046,7 @@
  "A47206S": {
   "owner": "Gardens by the bridge",
   "matters": 5,
-  "next": "Open the stair hall behind the sunburst and put the finished statues on the four columns.",
+  "next": "The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.",
   "simon": [],
   "verdicts": [
    {
@@ -5553,6 +6059,87 @@
      "The ground in front is another garden. The photograph has a broad pale path straight to the steps, rose beds and folding tables on both sides, and clipped cones. The scene has one flower bed across the whole front."
     ],
     "holds": "The mass, the sunburst, the drums, the curved porches and the lettering fall in the right places."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.",
+     "The gilded groups: tall groups of several draped figures with arched forms and deep folds, different on each column. The scene has single bald dummies with giant hands on drums of plain blocks.",
+     "The sunburst: every panel is filled with broken relief in pale metal and glass, and the two lowest rays run past the doorway to the ground. The scene has flat grey panels with stuck-on pyramids and jagged white wedges, and two loose gold sticks by the door.",
+     "The doorway: a deep, dark, open entrance with steps rising inside. The scene has a shut pair of brown plank doors.",
+     "The roof planting: thin clipped strips with flat tops, set in from the ends, with slim end posts and stepped shoulders on the central block. The scene has shaggy hedges about three times as thick that spill over the corners.",
+     "The wings: plain thin parapets, windows sunk in the wall with loose displays, and terraces crowded with pale parasols and curtains. The scene has a scalloped fringe, boxes of equal vases hung on the wall, and nearly empty terraces."
+    ],
+    "holds": "The building, its columns, stair and wing lettering stand where the plate has them, and the sky is good.",
+    "close": [
+     {
+      "name": "Sunburst grille",
+      "real": false,
+      "true": false,
+      "worst": "Flat grey card with pyramids stuck on and jagged white wedges."
+     },
+     {
+      "name": "Gilded groups on the columns",
+      "real": false,
+      "true": false,
+      "worst": "One bald dummy where the plate has a draped group."
+     },
+     {
+      "name": "Door and steps",
+      "real": false,
+      "true": false,
+      "worst": "A shut plank door in place of a deep open entrance."
+     },
+     {
+      "name": "Left wing, window and lettering",
+      "real": false,
+      "true": false,
+      "worst": "A shelf box of repeated vases hung on the wall instead of a sunk window."
+     },
+     {
+      "name": "Terraces and roof planting",
+      "real": false,
+      "true": false,
+      "worst": "Shaggy hedges that overhang the walls and corners."
+     },
+     {
+      "name": "Beds, shrubs and chairs",
+      "real": false,
+      "true": false,
+      "worst": "A three-coloured flower carpet covers the path."
+     },
+     {
+      "name": "From 6 m: sunburst and columns",
+      "real": false,
+      "worst": "The figures are smooth lumps with ball heads."
+     },
+     {
+      "name": "From 4 m: steps",
+      "real": false,
+      "worst": "The same streaks and the same scratch repeat on step after step."
+     },
+     {
+      "name": "From 4 m: stair wall",
+      "real": false,
+      "worst": "Vases with straight facets in a case without glass."
+     },
+     {
+      "name": "From 2.5 m: beds",
+      "real": false,
+      "worst": "Flower heads of flat five-pointed paper stars."
+     }
+    ]
    }
   ],
   "pictures": []

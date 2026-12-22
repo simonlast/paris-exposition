@@ -67,6 +67,47 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 
 **Next:** Replace the two statues with the draped women of the photograph and give Goldscheider its glazed lean-to and arched porch.
 
+## A47206S
+
+**La Maîtrise · The west front** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47206S.webp" width="300" alt="Photograph A47206S"> |  |
+| Outline score |  |
+
+**release 11, first look: 2 of 4 off**
+
+1. The way in is wrong. The photograph has an open hall under the sunburst with a rope across it and long glass panels down to the steps. The scene has a pair of plain wooden doors.
+2. The figures on the four columns are smooth lumps on yellow blocks. The photograph has crisp white groups that stand on the fluted shaft.
+3. The ground in front is another garden. The photograph has a broad pale path straight to the steps, rose beds and folding tables on both sides, and clipped cones. The scene has one flower bed across the whole front.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
+2. The gilded groups: tall groups of several draped figures with arched forms and deep folds, different on each column. The scene has single bald dummies with giant hands on drums of plain blocks.
+3. The sunburst: every panel is filled with broken relief in pale metal and glass, and the two lowest rays run past the doorway to the ground. The scene has flat grey panels with stuck-on pyramids and jagged white wedges, and two loose gold sticks by the door.
+4. The doorway: a deep, dark, open entrance with steps rising inside. The scene has a shut pair of brown plank doors.
+5. The roof planting: thin clipped strips with flat tops, set in from the ends, with slim end posts and stepped shoulders on the central block. The scene has shaggy hedges about three times as thick that spill over the corners.
+6. The wings: plain thin parapets, windows sunk in the wall with loose displays, and terraces crowded with pale parasols and curtains. The scene has a scalloped fringe, boxes of equal vases hung on the wall, and nearly empty terraces.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sunburst grille | fail | fail | Flat grey card with pyramids stuck on and jagged white wedges. |
+| Gilded groups on the columns | fail | fail | One bald dummy where the plate has a draped group. |
+| Door and steps | fail | fail | A shut plank door in place of a deep open entrance. |
+| Left wing, window and lettering | fail | fail | A shelf box of repeated vases hung on the wall instead of a sunk window. |
+| Terraces and roof planting | fail | fail | Shaggy hedges that overhang the walls and corners. |
+| Beds, shrubs and chairs | fail | fail | A three-coloured flower carpet covers the path. |
+| From 6 m: sunburst and columns | fail |  | The figures are smooth lumps with ball heads. |
+| From 4 m: steps | fail |  | The same streaks and the same scratch repeat on step after step. |
+| From 4 m: stair wall | fail |  | Vases with straight facets in a case without glass. |
+| From 2.5 m: beds | fail |  | Flower heads of flat five-pointed paper stars. |
+
+**Next:** The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
+
 ## A45593S
 
 **Pavillon du Gant · Lambert garden** · matters 5 of 5
@@ -126,45 +167,6 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
 
-## A47099
-
-**Galerie des boutiques** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../../critique/pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47099/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 48 | 48 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. Whole left half: the photograph shows one unbroken dark arcade with some fifteen decorated bays running to the vanishing point. The scene has two bays, then a plain cream colonnade with a red fence, and only a scrap of dark arcade far off.
-2. Frieze: the photograph shows dense, lace-like overlapping rings of beads, shells and petals, nearly filling the band. The scene has thin, angular, polygon-sided loops with coarse teeth and large empty areas of grid between them.
-3. Pillars and shopfronts: the photograph shows glossy black lacquer with bright reflections, creamy clusters of small rounded shells, and lit display cases. The scene has matt black posts, spiky faceted lumps for shells, and blank dark panels with nothing on show.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 3
-
-1. The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
-2. The shops are black boards. The photograph has lit interiors, patterned walls, a framed glass case with cards and a showcase with bottles.
-3. Capitals and pilasters: dense, rounded white fruit and flowers. The scene has sharp shards and grey pebbles.
-4. Fascia: round, lace-like rings of beads and veined leaves over a flat band. The scene has kinked cords and blank tabs, with a marbled beam pushed through them.
-5. Lacquer: fluted, glossy black columns with slim copper bands. The scene has matt brown tubes with angular red bands.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Scrolls on the fascia | fail | fail | Straight segments, blank tabs for leaves |
-| Flower capital and pierced pilaster | fail | fail | Broken shells for flowers |
-| Planter | fail | fail | Two small plants at one side, bare soil |
-| Glass case | fail | fail | The case is missing |
-| Shop front behind | fail | fail | A blank black wall |
-| Row to the far end | fail | fail | Another building |
-| Capital, a few steps away | fail |  | Shards with no petal or fruit |
-| Planter, a few steps away | fail |  | Mostly bare soil, cuts into the column foot |
-| Shop front, a few steps away | fail |  | Blank charcoal boards |
-
-**Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
-
 ## A45572S
 
 **La Maîtrise · North terrace** · matters 4 of 5
@@ -179,6 +181,35 @@ layout 3.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 1. The column's crowning figure is a tall, angular, faceted pale group on a tiered scaly base. The scene has a smooth, rounded seated doll in tan on a ring of plain blocks.
 2. The planting and ground are too bare. The photograph has a planted bank at lower left, dense shrubs along the wall, a large bush at right and worn paving with damp marks; the scene has smooth green slopes, a few thin bushes, no bush at right and blank pale ground. *Does not count: the damp marks.*
 3. The black pavilion's frieze is a dense chain of thick overlapping rings covered in pale studs. In the scene the rings are thin, dull and widely spaced, so the band reads mostly as plain brown. The roof hedges are also shaggy and too thick instead of neatly clipped.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
+2. The white carved figure: one soft curve from breast to foot under many small rounded lumps. The scene has pointed scales like a pine cone, a cone for a breast and a step across the thigh, and scale tips poke through the back of the pillar.
+3. The gilded group on the column: a tall mass of cut drapery over tiers of scallops. The scene has a bald, faceless mannequin with a giant hand beside it, on plain blocks.
+4. The gallery front: broad, packed, overlapping coils of pale shell on near-black, over lit showcases in gold frames. The scene has thin rings with one row of beads on brown, and blank grey panes.
+5. The windows: leaded glass in dense chevrons of many blues, and soft curtains behind glass. The scene has flat navy and black panels standing proud of the wall, and stone-grey strips.
+6. The planting: tight dark clipped hedges, dense narrow conifers, a third small conifer, a round shrub by the steps and a flower bed under the left jar. The scene has tall shaggy hedges, open trees with large flat leaves and a bare green slope.
+7. The stair cheeks: one solid sloping block with a moulded top. The scene has a loose plank whose end sticks up beside each jar.
+8. The ground: small worn setts with sandy margins. The scene has large clean slabs with a second faint grid of squares inside each one.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Snail frieze of the gallery | fail | fail | Thin beaded rings on bare brown board instead of packed, overlapping shell. |
+| Great jars and steps | fail | fail | A loose plank for a stair cheek, with its end in the air. |
+| Planted window and terraces | fail | fail | Shaggy hedges several times too tall, and an opaque blue panel for a window. |
+| Gilded group and column | fail | fail | A bald mannequin with sausage fingers. |
+| Carved white figure | fail | fail | Rows of pointed scales and a broken body. |
+| Garden front and shrubs | fail | fail | A flat navy panel with one thin diamond where the leaded chevrons should be. |
+| Paving and lawn | fail | fail | A smooth green disc with a dark rim, like a mat. |
+| From 4 m: snail frieze | fail |  | Coils made of short straight pieces with open ends. |
+| From 3 m: jars and steps | fail |  | A bare green strip with a dead straight edge beside the stairs. |
+| From 2.5 m: white figure | fail |  | The scale tips poke through the back face of the pillar. |
+| From 2.5 m: paving | fail |  | Two paving grids laid over each other. |
+
+**Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
 
 ## A45587S
 
@@ -216,6 +247,16 @@ layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 3 · light 2 · be
 | Steps, a few steps away | fail |  | The paving is blurred like cardboard |
 | Hedge, a few steps away | fail |  | Bare green plastic with a black seam |
 
+**arcade e27785af, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 1.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The plaster relief is almost gone and the zigzag under the cornice is missing; the old version had both, as a crude stencil.
+2. The lawn is a flat green sheet with floating leaf clumps, a black seam and a knife edge.
+3. The window panes are flat white cards behind bright yellow bars.
+4. The large jar has a visible polygon outline.
+5. The terrace planting is a thin string of bright leaves; the plate has a dense dark mass.
+
 **Next:** Walls: a luminous, near-white mass whose ornament is faint and irregular. The scene has dull grey-brown walls with one rosette and zigzag stamp repeated at even steps.
 
 ## A45590
@@ -232,23 +273,6 @@ layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 3 · light 2 · be
 1. The archer statue is slim, muscular and finely modelled, with a thin tapering bow or shaft. The scene's figure is a lumpy, swollen mannequin with no clear face or muscles, holding a thick straight rod.
 2. The lawns are flat, smooth green sheets with no blades. The dense dark flower border under the colonnade has become a sparse row of large separate plants with red cups, and the shrubs behind the left railing are missing.
 3. The left side has the wrong objects: the short carved stone post on the lawn is missing, and a tall white signpost stands behind the statue that the photograph does not show. The walls are also dull beige with orange undersides instead of bright sunlit white.
-
-## A47206S
-
-**La Maîtrise · The west front** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47206S.webp" width="300" alt="Photograph A47206S"> |  |
-| Outline score |  |
-
-**release 11, first look: 2 of 4 off**
-
-1. The way in is wrong. The photograph has an open hall under the sunburst with a rope across it and long glass panels down to the steps. The scene has a pair of plain wooden doors.
-2. The figures on the four columns are smooth lumps on yellow blocks. The photograph has crisp white groups that stand on the fluted shaft.
-3. The ground in front is another garden. The photograph has a broad pale path straight to the steps, rose beds and folding tables on both sides, and clipped cones. The scene has one flower bed across the whole front.
-
-**Next:** Open the stair hall behind the sunburst and put the finished statues on the four columns.
 
 ## A47967S
 
@@ -379,6 +403,55 @@ layout 3 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beau
 3. The ground of the avenue is smeared in long streaks. The big trees behind the garden are missing. The second statue is hidden in the bushes.
 
 **Next:** Cut the shaft tops as open leaves and fill the niche with its bank of flowers.
+
+## A47099
+
+**Galerie des boutiques** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../../critique/pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47099/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 48 | 48 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. Whole left half: the photograph shows one unbroken dark arcade with some fifteen decorated bays running to the vanishing point. The scene has two bays, then a plain cream colonnade with a red fence, and only a scrap of dark arcade far off.
+2. Frieze: the photograph shows dense, lace-like overlapping rings of beads, shells and petals, nearly filling the band. The scene has thin, angular, polygon-sided loops with coarse teeth and large empty areas of grid between them.
+3. Pillars and shopfronts: the photograph shows glossy black lacquer with bright reflections, creamy clusters of small rounded shells, and lit display cases. The scene has matt black posts, spiky faceted lumps for shells, and blank dark panels with nothing on show.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
+2. The shops are black boards. The photograph has lit interiors, patterned walls, a framed glass case with cards and a showcase with bottles.
+3. Capitals and pilasters: dense, rounded white fruit and flowers. The scene has sharp shards and grey pebbles.
+4. Fascia: round, lace-like rings of beads and veined leaves over a flat band. The scene has kinked cords and blank tabs, with a marbled beam pushed through them.
+5. Lacquer: fluted, glossy black columns with slim copper bands. The scene has matt brown tubes with angular red bands.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Scrolls on the fascia | fail | fail | Straight segments, blank tabs for leaves |
+| Flower capital and pierced pilaster | fail | fail | Broken shells for flowers |
+| Planter | fail | fail | Two small plants at one side, bare soil |
+| Glass case | fail | fail | The case is missing |
+| Shop front behind | fail | fail | A blank black wall |
+| Row to the far end | fail | fail | Another building |
+| Capital, a few steps away | fail |  | Shards with no petal or fruit |
+| Planter, a few steps away | fail |  | Mostly bare soil, cuts into the column foot |
+| Shop front, a few steps away | fail |  | Blank charcoal boards |
+
+**arcade e27785af, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Broken shard garlands, spiky red flowers and wedges on the cases inside the gallery.
+2. The flower capitals are waxy: rounded edges, one tone and no tool mark.
+3. The frieze is one even cream, too bright against its ground; the plate has silvery rings that sink into the lattice.
+4. The planters repeat one folded leaf on bare straight stems.
+5. The black columns are blank and lack the streaked gloss of lacquer.
+
+**Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
 
 ## A47102S
 

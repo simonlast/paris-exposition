@@ -66,16 +66,23 @@ const url = server.resolvedUrls.local[0] + 'closeups.html'
 await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
 )
-// A painting is fetched when it is first drawn, so draw again once it has arrived.
-let open = 0,
-  asked = 0
-page.on('request', () => (open++, asked++))
-page.on('requestfinished', () => open--)
-page.on('requestfailed', () => open--)
+// A painting is fetched and decoded when it is first drawn, so count both.
+await page.addInitScript(() => {
+  window.asked = window.busy = 0
+  for (const name of ['fetch', 'createImageBitmap']) {
+    const plain = window[name].bind(window)
+    window[name] = (...args) => {
+      window.asked++
+      window.busy++
+      return plain(...args).finally(() => window.busy--)
+    }
+  }
+})
+const asked = () => page.evaluate(() => window.asked)
 const settled = async () => {
-  for (let calm = 0, wait = 0; calm < 3 && wait < 100; wait++) {
-    await page.waitForTimeout(150)
-    calm = open > 0 ? 0 : calm + 1
+  for (let calm = 0, wait = 0; calm < 3 && wait < 200; wait++) {
+    await page.waitForTimeout(100)
+    calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
   }
 }
 await page.goto(url)
@@ -86,11 +93,10 @@ await page.evaluate(async () => {
 await settled()
 const draw = async (view, size, file) => {
   const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
-  let before = asked,
+  let before = await asked(),
     r = await take()
-  await page.waitForTimeout(50)
-  for (let i = 0; i < 3 && before !== asked; i++) {
-    before = asked
+  for (let i = 0; i < 3 && before !== (await asked()); i++) {
+    before = await asked()
     await settled()
     r = await take()
   }

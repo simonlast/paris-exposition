@@ -71,6 +71,32 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 3.5 · light 1.5 · be
 2. The stepped crest over the door has the wrong shape. The photograph has four rows of broad curved scales merging into a smooth white surface with wide gold hollows; the scene has five rows of separate flat trapezoids with pointed pyramids below small gold chips.
 3. Surfaces are blank. The plinth should be polished dark marble with pale veins and blotches, the ground coarse gravel, and the left panel covered in plant ornament; the scene has flat brown, smooth grey ground and a few thin lines.
 
+**release 12, round 1: 3.5 of 4 off**
+
+layout 2 · shape 3 · art 3.5 · materials 3.5 · planting 2 · light 2.5 · beauty 3
+
+1. The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
+2. The relief over the door is another picture. The photograph has one joined carved mass with rounded shoulders and curling volutes that fills its sunk panel. The scene has loose diamond studs and two bent pipes on a flat yellow board.
+3. The crown: four tiers that run together as one rippling white skin, with nine wide gold hollows in rows of two, three and four, a wavy foot and a gold V through the cornice. The scene has five tiers of separate cards, ten small gold triangles and added spikes.
+4. The ground is loose pale gravel, stone by stone. The scene has a smooth grey sheet like poured concrete.
+5. The pedestal: dark polished marble with pale patches and one jagged white vein. The scene has flat purple-brown blocks, and the white slab hangs over the cut corners.
+6. The doorway: deep shade, a patterned floor up to the sill, a thick brown mat and jointed brass hinges. The scene looks into a bright passage with a bare floor and has no mat.
+7. The side gallery: a deep shaded bay with a tall dark panel of vases and curling plants in fine lines. The scene has a pale empty wall there, and stick drawings on the next panel.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Statue | fail | fail | A blank egg for a head and hands without fingers. |
+| Stone plinth and gravel | fail | fail | Flat brown blocks on a sheet with no pebbles. |
+| Scalloped crown and glass tower | fail | fail | Five tiers of separate cards with spikes instead of one rippling skin in four tiers. |
+| Lattice relief over the door | fail | fail | Studs and bent pipes on a yellow board. |
+| Doorway | fail | fail | A bright bare passage where the photograph has deep shade and a patterned floor. |
+| Side gallery and shrubs | fail | fail | The panel of vases and plants is missing from the end bay. |
+| From 2.5 m: statue | fail |  | A mannequin with stump arms in a corkscrew of lumpy ridges. |
+| From 2.5 m: plinth and ground | fail |  | Half the picture is a blurred grey sheet without one pebble. |
+| From 4 m: relief | fail |  | A dotted sawtooth runs down the shaded edges of the door frame. |
+
+**Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
+
 ## A45403
 
 **Monaco · North front** · matters 4 of 5
