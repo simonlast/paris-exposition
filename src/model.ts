@@ -44,6 +44,7 @@ import { hitsBritishForecourt } from './britainGarden.ts'
 import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
+import { laliqueFloor } from './south/gardenPavilionSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
@@ -433,6 +434,10 @@ export function groundHeight(x: number, z: number) {
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
+  if (x > 11 && x < 35 && z > 455 && z < 477) {
+    const floor = laliqueFloor(x, z)
+    if (floor > 0) return floor
+  }
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)

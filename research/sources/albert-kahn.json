@@ -4659,6 +4659,9 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/cf48b541965baf3e33de51dda073df50",
   "supports": [
    "19"
+  ],
+  "files": [
+   "paintings/boudoir-screen.webp"
   ]
  },
  "A46734S": {
