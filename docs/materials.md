@@ -11,6 +11,10 @@ How wood, wool and plaster are drawn, and how to use them on another building.
 - `f.worn(0…1, …)` polishes what hands touch and dulls what they do not. 0.5 is neutral.
 - The paint colour is the colour of the wood. The scan only adds figure and pores. `tools/timber.py` packs it from a CC0 scan of oak.
 
+## Veined marble
+
+When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
+
 ## What made it look real, largest effect first
 
 1. **The right object.** The pillars were too thick with the wrong cut, and the benches had their arches in the wrong place. No texture could have saved them. Measure on two photographs first.

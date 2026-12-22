@@ -35,6 +35,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
 - Real stone, mosaic and carving are lifted from photographs into one picture, `public/south/gallery.webp`, by `tools/gallery_marble.py`.
 - `tools/esplanade_lifts.py` does the same for Roubaix, Nancy and the Diamantaires' workshop, into `public/south/lifts.webp`. Pieces are placed with `lift()` in `lifts.ts`.
+- The marble of the Jardin des Nymphéas (37b) is traced from A45501S by `tools/sevres_marble.py` into `public/south/sevres.webp`. `sevresMarble.ts` lays it on the arches and the low wall, and also makes their kerb, steps and chain. Wall 44 cm high, slabs 4.5 cm thick with a dark beaded channel between them. See [the log](../../log/2026-12-22-sevres-marble.md).
 - `cathedralGlass.ts` is see-through amber wire glass. Its shadow drops every other texel, so half the sun comes through.
 - The Diamantaires' frieze is traced as real relief in `diamantaireFrieze.ts`, from faces squared up at 500 px a metre.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.

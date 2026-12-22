@@ -6,7 +6,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { basin } from './sevresSites.ts'
 
-// Two panels of 1408 by 960 pixels at 2.5 mm: the traced face over a sheet of
+// Two panels of 1760 by 1200 pixels at 2 mm: the traced face over a sheet of
 // the same stone that repeats.
 const wide = 3.52,
   high = 4.8,
@@ -342,26 +342,26 @@ export function sevresMarble(veins: T.Texture) {
             float cloud=(t.g*255.-128.)/300.;
             float soft=marbleNoise(q*vec2(9.,16.)+4.)-.5,grit=marbleNoise(q*vec2(46.,80.))-.5,dust=marbleNoise(q*vec2(230.,330.)+9.)-.5;
             float body=clamp(1.+1.1*cloud+mid*(.34*soft+.36*grit)+close*.3*dust,.45,1.8);
-            vec3 stone=vec3(.150,.086,.066)*body;
+            vec3 stone=vec3(.168,.104,.081)*body;
             stone=mix(stone,vec3(.176,.087,.056)*body,mid*smoothstep(.0,.46,marbleNoise(q*vec2(21.,34.)+31.)-.5));
             stone=mix(stone,vec3(.112,.069,.060)*body,mid*smoothstep(.02,.42,marbleNoise(q*vec2(15.,28.)+71.)-.5));
-            stone=mix(stone,vec3(.36,.27,.22),close*.55*smoothstep(.30,.44,marbleNoise(q*vec2(120.,170.)+3.)-.5));
+            // Pale mottling, drawn out level like the veins, and dark rims round it.
+            float haze=marbleNoise(q*vec2(26.,68.)+13.)*.6+marbleNoise(q*vec2(71.,150.)+5.)*.4-.5;
+            stone=mix(stone,vec3(.33,.265,.215),mid*.5*smoothstep(.06,.30,haze));
+            stone*=1.-.22*mid*smoothstep(.02,.05,haze)*(1.-smoothstep(.05,.10,haze));
+            stone=mix(stone,vec3(.34,.27,.22),close*.35*smoothstep(.32,.45,marbleNoise(q*vec2(120.,230.)+3.)-.5));
             if(vCut.x<.5||(vCut.x>3.5&&vCut.x<4.5)){
               // Metres to the edge of the nearest traced vein, made ragged.
-              float d=(t.r*255.-128.)/12.*.0025-.0009+close*.0022*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
+              float d=(t.r*255.-128.)/12.*.002-.0004+close*.0022*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
               float edge=max(px*.7,.00025);
               // Too far off for an edge, the picture of the veins takes over.
               // Thin parts let the red through; the middle of a wide one is milky.
-              float vein=mix(smoothstep(-edge,edge,d)*(.5+.3*t.b+.2*smoothstep(0.,.005,d+.002*grit)),t.b,smoothstep(.0012,.0032,px));
-              vec3 calcite=vec3(.55,.475,.385)*(1.+close*.5*dust+mid*.45*grit+.3*soft);
+              float vein=mix(smoothstep(-edge,edge,d)*(.5+.3*t.b+.2*smoothstep(0.,.005,d+.002*grit)),t.b,smoothstep(.001,.0028,px));
+              vec3 calcite=vec3(.50,.44,.365)*(1.+close*.5*dust+mid*.45*grit+.3*soft);
               calcite=mix(calcite,vec3(.40,.27,.19),mid*smoothstep(.05,.4,marbleNoise(q*vec2(33.,60.)+50.)-.5)*.6);
               // Rust gathers along the edge of a vein.
-              stone*=1.-.28*mid*exp(-max(0.,-d)*380.);
+              stone*=1.-.42*mid*exp(-max(0.,-d)*520.);
               stone=mix(stone,calcite,vein);
-              // Hair veins, a millimetre wide.
-              vec2 w=q*vec2(3.1,7.3)+1.3*vec2(marbleNoise(q*4.),marbleNoise(q*5.+7.));
-              float hair=abs(marbleNoise(w)-.5)/7.;
-              stone=mix(stone,vec3(.38,.29,.23),.62*marbleLine(hair,.0014,px)*smoothstep(.35,.6,marbleNoise(q*3.+17.)));
               marbleDent=-.0004*vein+close*.00025*dust;
               marbleRough=mix(.40,.5,vein);
               float joint;
@@ -370,9 +370,8 @@ export function sevresMarble(veins: T.Texture) {
                 float a=abs(vCut.y);
                 joint=vCut.z<${steps[3][1].toFixed(4)}?marbleLine(a-${steps[3][0].toFixed(4)},.002,px):0.;
                 joint=max(joint,vCut.z<${steps[4][1].toFixed(4)}?marbleLine(a-${steps[4][0].toFixed(4)},.002,px):0.);
-                joint=max(joint,max(marbleLine(vCut.z-${steps[0][1].toFixed(4)},.002,px),marbleLine(vCut.z-${steps[3][1].toFixed(4)},.002,px)));
               }
-              stone*=1.-.62*joint;
+              stone*=1.-.42*joint;
               // Splashes and dust near the paving.
               stone=mix(stone,vec3(.24,.19,.145),.34*(1.-smoothstep(.17,.17+.16*(.6+marbleNoise(q*vec2(14.,6.))),vCut.z)));
             }else if(vCut.x<1.5){
@@ -450,7 +449,7 @@ export function castStep(profile: [number, number][], sides: number, from = 0, a
 
 // One slack chain of small links from jamb to jamb, as in A45501S.
 export function thresholdChain() {
-  const link = new T.TorusGeometry(0.0125, 0.0031, 5, 10).scale(1.45, 1, 1)
+  const link = new T.TorusGeometry(0.0115, 0.0024, 5, 10).scale(1.45, 1, 1)
   const y = (t: number) => 0.98 - 0.4 * 4 * t * (1 - t)
   const parts: T.BufferGeometry[] = []
   const span = 2 * open,

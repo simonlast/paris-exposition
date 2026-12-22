@@ -24,7 +24,6 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45520S',
-    preview: true,
     name: 'Nymphéas garden · On the axis',
     stop: 3,
     ref: '37a',
@@ -61,7 +60,6 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45501S',
-    preview: true,
     name: 'Nymphéas garden · Two arches in line',
     stop: 3,
     ref: '37a',
@@ -79,7 +77,6 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45583S',
-    preview: true,
     name: 'Nymphéas garden · From the south-west',
     stop: 3,
     ref: '37a',

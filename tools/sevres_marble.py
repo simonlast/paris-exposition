@@ -19,10 +19,12 @@ from plate_fit import project
 ROOT = Path(__file__).resolve().parents[1]
 CAMERA = (-8.1313, 297.2973, 1.1037, 45.2941, -.8098, -.1829, 33.618, .1437)
 AXIS, MIDDLE, RING, HALF_THICK = .3, 288.57, 6.1, .16
-# Metres per pixel, then the half width and height of the picture in metres.
+# Metres per pixel, then the height of the picture's top edge.
 # The arch stands 2 cm right of the middle that the camera fit gives it.
-PX, HALF, TOP, OFF = .0025, 1.72, 2.48, .02
-WIDE, HIGH = 1408, 960
+PX, TOP, OFF = .002, 2.48, .02
+WIDE, HIGH = 1760, 1200
+# Lengths below are in pixels of 2.5 mm.
+K = .0025 / PX
 # Outline read from the same plate: half width and top of every step.
 STEPS = [(1.64, .77), (1.555, 1.07), (1.47, 1.385), (1.34, 1.675), (1.16, 1.94), (.93, 2.17), (.67, 2.325), (.41, 2.43)]
 OPEN, SPRING, GROUND = 1.035, 1.29, .19
@@ -30,7 +32,7 @@ OPEN, SPRING, GROUND = 1.035, 1.29, .19
 
 def face():
     """The arch upright, and where it is stone."""
-    img = cv2.imread(str(ROOT / 'public/photos/A45501S.jpg'))
+    img = cv2.imread(str(ROOT / 'public/photos/full/A45501S.jpg'))
     x = (np.arange(WIDE) + .5 - WIDE / 2) * PX
     y = TOP - (np.arange(HIGH) + .5) * PX
     X, Y = np.meshgrid(x, y)
@@ -53,31 +55,31 @@ def smooth(a, mask, s):
 
 def trace(flat, stone):
     """Veins as a level that crosses a half at their edge, clouds, paleness."""
-    inner = cv2.erode(stone.astype(np.uint8), np.ones((11, 11))) > 0
+    inner = cv2.erode(stone.astype(np.uint8), np.ones((13, 13))) > 0
     light = cv2.cvtColor(flat, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32)
     # Ground first with everything, then again without what stood out.
-    ground = smooth(light, inner, 14)
+    ground = smooth(light, inner, 14 * K)
     for _ in range(4):
         quiet = inner & (light < ground + 10)
-        ground = smooth(light, quiet, 14)
-    line = smooth(light, stone, 1.35) - ground
+        ground = smooth(light, quiet, 14 * K)
+    line = smooth(light, stone, 1.2) - ground
     line[~inner] = 0
-    peak = cv2.dilate(line, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
-    peak = cv2.GaussianBlur(peak, (0, 0), 4)
+    peak = cv2.dilate(line, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17)))
+    peak = cv2.GaussianBlur(peak, (0, 0), 4 * K)
     level = line / np.maximum(peak, 66)
     n, label, stats, _ = cv2.connectedComponentsWithStats((level > .5).astype(np.uint8), connectivity=8)
     top = np.zeros(n)
     np.maximum.at(top, label.ravel(), line.ravel())
-    keep = (stats[:, 4] > 26) & (top > 40)
+    keep = (stats[:, 4] > 20) & (top > 40)
     keep[0] = True
     level[(~keep[label]) & (level > .45)] = .3
-    clouds = (smooth(light, quiet, 7) - smooth(light, quiet, 60)) * inner
+    clouds = (smooth(light, quiet, 5) - smooth(light, quiet, 60 * K)) * inner
     pale = np.clip(peak / 70, 0, 1)
     print('veins cover', round(float((level[inner] > .5).mean()), 3), 'of the face')
     return level, clouds, pale, inner
 
 
-def sew(layers, inner, block=140, lap=38, tries=900, seed=5):
+def sew(layers, inner, block=174, lap=46, tries=900, seed=5):
     """A sheet that repeats, from pieces of the face joined where they agree."""
     roll = np.random.default_rng(seed)
     # Every piece may be turned end for end: the veins run level either way.
@@ -118,7 +120,7 @@ def sew(layers, inner, block=140, lap=38, tries=900, seed=5):
                 home = (a if t < 2 else HIGH - block - a, b if t % 2 == 0 else WIDE - block - b)
                 p = turns[t][0][:, a:a + block, b:b + block]
                 e = (((p[0] - old[0]) ** 2) + ((p[1] - old[1]) / 40) ** 2)[seen][::3].sum() if seen.any() else 0
-                e += 150 * sum(abs(home[0] - q[0]) < 60 and abs(home[1] - q[1]) < 60 for q in near)
+                e += 2000 * sum(abs(home[0] - q[0]) < 75 and abs(home[1] - q[1]) < 75 for q in near)
                 if best is None or e < best[0]: best = (e, p, home)
             p = best[1]
             used[j, i] = best[2]

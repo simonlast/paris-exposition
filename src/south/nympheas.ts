@@ -215,7 +215,7 @@ export function nympheas() {
       half('nym-stair-low', 1.42, 0.1, Math.PI / 2)
       half('nym-stair-high', 1.08, 0.2, Math.PI / 2)
       // A slack chain closes the threshold.
-      relief('nym-chain', () => painted(thresholdChain(), 0x5f5548), 0, 0, ring, 1, 1, 1, 0xffffff)
+      relief('nym-chain', () => painted(thresholdChain(), 0x8a7c60), 0, 0, ring, 1, 1, 1, 0xffffff)
     })
   // Five trellised rose clumps in each interval, with a few before the pool.
   for (let q = 0; q < 4; q++)
