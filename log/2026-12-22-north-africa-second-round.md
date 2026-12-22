@@ -18,3 +18,5 @@ A fresh critic judged A48006S, A45444S, A47100 and A47660: 2.5, 3, 2.5 and 3, wh
 - Tunisia's court is lit from another hour than in A47100, which shows sun and the shadow of slats on its wall.
 - The lantern repeats four patterns. The plate shows more, too small to copy.
 - The notice in the passage that forbids smoking.
+- Three small photographs of the ministry's library, 00159214 to 00159216, show the north and east walls of Algeria's hall, which are still inferred: Cauvy's weavers at their looms, his groups of heads, cases of rugs, and a glass case on a platform.
+- 00159219 to 00159221 show the court and two rooms of Tunisia, 00159223 to 00159225 the rooms of Morocco.
