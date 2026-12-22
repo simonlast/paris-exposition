@@ -3,6 +3,7 @@
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 import { quayHit } from '../albert/quay.ts'
 import { belowAvenue } from '../albert/quayPlan.ts'
+import { moves } from '../south/sevresSites.ts'
 import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { ussrHit } from './ussrPlan.ts'
@@ -186,6 +187,12 @@ export const passages = [
     [9.5, -6.9],
   ].map(([u, v]) => ({ x: outer["L'Esprit Nouveau"].x + u, z: outer["L'Esprit Nouveau"].z + v })),
   hallWay,
+  // Through the northwest arch of the water-lily garden. It lies askew to the
+  // grid of the search.
+  [
+    { x: moves['37b'].x! - 6.6, z: moves['37b'].z! - 6.6 },
+    { x: moves['37b'].x! - 3.9, z: moves['37b'].z! - 3.9 },
+  ],
 ]
 
 // Walking limits, in metres of each building's own frame.
@@ -340,14 +347,23 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   return on(-0.1, 12.95, -15.5, 0.5) || Math.hypot((u + 6.5) / (8.2 + pad), (v + 7.4) / (7.7 + pad)) < 1
 }
 
+// The market booths up the quay from that gate, in its frame: north of the
+// middle of the road and out towards the town, to the centre of each.
+export const stalls = { north: 8.12, out: [22.1, 16.1], deep: 1.3, wide: 1.95 }
+
 // Piers, iron grille, plank gates and fences of the Porte d'Orsay. The way
 // through is the open leaf on the north side.
 export function orsayHit(x: number, z: number, pad: number) {
   const { x: X, z: Z, bearing } = outer["Porte d'Orsay"]
-  if (Math.abs(x - X) > 16 || Math.abs(z - Z) > 16) return false
+  if (Math.abs(x - X) > 28 || Math.abs(z - Z) > 28) return false
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+  if (v > 13)
+    return (
+      stalls.out.some((out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad) ||
+      Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad
+    )
   const side = Math.abs(u)
   if (side < 3.6) return v > -0.05 - pad && v < 1.3 + pad
   if (side < 4.9 + pad) return Math.abs(v) < 1.92 + pad

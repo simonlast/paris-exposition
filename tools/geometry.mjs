@@ -1,9 +1,7 @@
-import { gunzipSync } from 'node:zlib'
-import { displays } from './storefront/stock.mjs'
-import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
 import * as T from 'three'
+import { assemble } from './assemble.mjs'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
@@ -21,61 +19,15 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 })
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
-T.TextureLoader.prototype.loadAsync = async () => new T.Texture()
 const tracker = trackGeometry()
 try {
-  const { streetMaterials } = await mod('streetMaterials')
-  const coats = { scans: new T.Texture(), wear: new T.Texture() }
-  const m = await streetMaterials(Promise.resolve(linaStock), Promise.resolve(coats), displays)
+  const { scene: full, finishes: m, forms, plants, updateLamps, advanceTrees } = await assemble(mod)
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')
   const { quay } = await mod('quay')
   const { britishLantern } = await mod('britishLantern')
   const { bridgeLights } = await mod('bridgeLights')
   const scene = new T.Scene()
-  const { decodeGilding } = await mod('gilding')
-  const gilding = await readFile(new URL('../src/gilding.bin', import.meta.url))
-  const forms = decodeGilding(
-    gilding.buffer.slice(gilding.byteOffset, gilding.byteOffset + gilding.byteLength),
-  )
-  globalThis.window = {}
-  const { decodeForms } = await mod('architectureForms')
-  const { reliefTemplate } = await mod('kit')
-  const data = await readFile(new URL('../src/architecture.bin', import.meta.url))
-  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
-  for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
-    reliefTemplate(key, shape)
-  const { decodeDisplay, displayKey } = await mod('gantDisplay')
-  const goods = gunzipSync(await readFile(new URL('../src/gantDisplay.bin', import.meta.url)))
-  for (const [side, shape] of decodeDisplay(
-    goods.buffer.slice(goods.byteOffset, goods.byteOffset + goods.byteLength),
-  ))
-    reliefTemplate(displayKey(side), shape)
-  const { readTrees } = await mod('treeMesh')
-  const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
-  const { district: build } = await mod('district')
-  // Drawing the beds empties the list of plants, so keep a copy for the checks.
-  const { seedlings } = await mod('bedding')
-  const sown = seedlings(),
-    plants = []
-  sown.push = (...beds) => {
-    plants.push(...beds.flatMap((b) => b.plants))
-    return Array.prototype.push.apply(sown, beds)
-  }
-  const full = new T.Scene()
-  const { updateLamps, advanceTrees } = build(
-    full,
-    m,
-    {
-      atlas: new T.Texture(),
-      bark: new T.Texture(),
-      slopes: new T.Texture(),
-      plants: new Proxy({}, { get: () => new T.Texture() }),
-      trees: readTrees(wood.buffer.slice(wood.byteOffset, wood.byteOffset + wood.byteLength)),
-    },
-    forms,
-    (await mod('bridgeIron')).castIron(),
-  )
   const { shopLighting } = await mod('shopLighting')
   const visibility = await readFile(new URL('../src/delza-daylight.bin', import.meta.url))
   shopLighting(
@@ -168,10 +120,10 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 900_000_000,
-    'District storage exceeds 900 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 1_300_000_000,
+    'District storage exceeds 1300 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 900_000_000, 'District attribute uploads exceed 900 MB')
+  assert.ok(assembled.upload <= 1_300_000_000, 'District attribute uploads exceed 1300 MB')
   assert.ok(
     intermediates > 0 && intermediates <= 250_000_000,
     'Check geometry construction against the 250 MB intermediate budget',

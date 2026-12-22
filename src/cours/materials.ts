@@ -3,10 +3,12 @@ import { treeSpan, uvSpan, type Finish } from './form.ts'
 import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
 import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
+import { made } from '../workshop/made.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
 // height used for shading, blue a slow mark of its own where one is given. Nothing here is traced from a photograph.
-function field(size: number, at: (u: number, v: number) => [number, number, number?]) {
+type Paint = (u: number, v: number) => [number, number, number?]
+function paint(size: number, at: Paint) {
   const data = new Uint8Array(size * size * 4)
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
@@ -17,7 +19,15 @@ function field(size: number, at: (u: number, v: number) => [number, number, numb
       data[k + 2] = 255 * Math.min(1, Math.max(0, mark))
       data[k + 3] = 255
     }
-  return texture(data, size)
+  return data
+}
+const field = (size: number, at: Paint) => texture(paint(size, at), size)
+// The same for a field that takes long to draw, made by the build.
+function slowField(name: string, size: number, at: Paint) {
+  const { shapes } = made('field ' + name, () => ({
+    shapes: [new T.BufferGeometry().setAttribute('texel', new T.BufferAttribute(paint(size, at), 4))],
+  }))
+  return texture(shapes[0].attributes.texel.array as Uint8Array<ArrayBuffer>, size)
 }
 function texture(data: Uint8Array<ArrayBuffer>, size: number) {
   const map = new T.DataTexture(data, size, size)
@@ -93,7 +103,7 @@ const druggetField = () =>
 // of three sizes lie over one another, thick in some places and thin in others, and
 // their edges are torn. Between them shows the sandy coat below.
 const pebbles = () =>
-  field(512, (u, v) => {
+  slowField('pebbles', 512, (u, v) => {
     const tear = 0.016 * (noise(u, v, 61, 61, 6) - 0.5) + 0.007 * (noise(u, v, 149, 149, 5) - 0.5)
     const rip = 0.016 * (noise(u, v, 61, 61, 7) - 0.5) + 0.007 * (noise(u, v, 149, 149, 4) - 0.5)
     const cover = noise(u, v, 7, 7, 11)
@@ -336,6 +346,8 @@ const shades = `
   }`
 export type CoursMaterials = Record<Finish, T.Material>
 export function coursMaterials(finishes: Finishes): CoursMaterials {
+  // Both thrown plasters read one map.
+  const pebbled = pebbles()
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
@@ -428,7 +440,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
   const roughcast = finish(
-    { kind: 'thrown', map: pebbles(), scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
+    { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
   )
   // Coarse mud render, trowelled on by hand.
@@ -436,7 +448,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.75, 0.9] })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
   const stucco = finish(
-    { kind: 'thrown', map: pebbles(), scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
+    { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
     { roughness: 0.95 },
   )
   const stone = render(1.7, 1.15, 0.55, 0.86)

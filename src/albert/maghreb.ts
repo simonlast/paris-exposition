@@ -1,5 +1,6 @@
 import { Matrix4 } from 'three'
-import { Form, letters, type XYZ } from '../cours/form.ts'
+import { Form, letters, raised, type XYZ } from '../cours/form.ts'
+import { block } from '../signs/block.ts'
 import { painting, paper } from '../paintings.ts'
 import { algeriaHall, algeriaPictures, skylights } from './algeriaHall.ts'
 import { capital } from './capital.ts'
@@ -430,30 +431,36 @@ function innerFront(f: Form) {
     f.quad([x, y, z + up], [x + w, y, z + up], [x + w, y + h, z + up], [x, y + h, z + up])
   }
   const brown = 0x4a3528,
-    cream = 0xbcab86,
+    cream = 0xb0a68f,
     grey = 0x7b7c76
   const row = (x0: number, x1: number, y: number, h: number, c: number) => {
     const n = Math.round((x1 - x0) / 0.13)
     for (let i = 0; i < n; i++) put(x0 + ((x1 - x0) * i) / n + 0.002, y, (x1 - x0) / n - 0.004, h, c, 0.011)
   }
-  // Board of tiles over the three doors.
-  const [b0, b1] = [A - inner.step - inner.w / 2 - 0.12, A + inner.step + inner.w / 2 + 0.12],
-    [y0, y1] = [inner.top + 0.12, 4.12]
+  // Board of tiles over the three doors, laid flat from A48006S. Its right end,
+  // the last four letters and the links show through three arches. The rest is
+  // hidden by the piers and follows them.
+  const [b0, b1] = [A - 4.31, A + 4.31],
+    [y0, y1] = [3.41, 4.12]
   put(b0, y0, b1 - b0, y1 - y0, cream, 0.006)
-  for (const y of [y0 + 0.02, y0 + 0.13, y1 - 0.18, y1 - 0.06]) row(b0, b1, y, 0.05, brown)
-  const mid = (y0 + y1) / 2 - 0.01,
-    c = 0.05
-  // Links of stepped squares each side of the name.
-  const mark = (i: number, j: number) => Math.abs(i * c) < (b1 - b0) / 2 - 0.05 && put(A + i * c - c / 2, mid + j * c - c / 2, c - 0.004, c - 0.004, brown, 0.011)
-  for (const e of both)
-    for (let k = 0; k < 5; k++) {
-      const o = 19 + k * 11
-      for (let i = 0; i <= 4; i++) for (const s of both) mark(e * (o + i), s * 4)
-      for (const [i, j] of [[5, 3], [6, 2], [7, 1], [8, 0], [7, -1], [6, -2], [5, -3], [-1, 3], [-2, 2], [-1, -3], [-2, -2]]) mark(e * (o + i), j)
-      for (let i = 1; i <= 3; i++) mark(e * (o + i), 0)
-    }
+  for (const y of [3.42, 3.538, 3.957, 4.067]) row(b0, b1, y, 0.045, brown)
+  for (const e of both) for (const o of [4.285, 4.18]) for (let k = 0; k < 14; k++) put(A + e * o - 0.02, 3.415 + k * 0.05, 0.04, 0.046, brown, 0.0115)
+  // Long and short six-sided links in turn, each side of the name.
+  const mid = 3.77,
+    c = 0.036
+  const dash = (x: number, n: number) => {
+    for (let i = 0; i < n; i++) for (const s of both) put(x + (i - n / 2) * c, mid + s * 0.108 - c / 2, c - 0.003, c - 0.001, brown, 0.011)
+  }
+  const link = (x: number) => {
+    dash(x, 7)
+    for (const e of both) for (const [u, v] of [[0.153, 0.076], [0.181, 0.038], [0.21, 0], [0.239, 0.038], [0.267, 0.076]]) for (const s of v ? both : [1]) put(x + e * u - c / 2, mid + s * v - c / 2, c - 0.003, c - 0.003, brown, 0.011)
+  }
+  for (const x of [84.38, 85.12, 85.86, 86.6, 87.34, 89.93, 90.67, 91.41]) link(x)
+  for (const x of [84.75, 85.49, 86.23, 86.97, 90.3, 91.04, 91.78]) dash(x, 4)
+  dash(92.13, 5)
   f.use('plaster', 0x3a2a22)
-  letters(f, 'ALGÉRIE', A, mid - 0.2, z + 0.014, 1.5, 0.4, 0.075, 0.006)
+  const name: [string, number, number][] = [['A', 87.79, 88.03], ['L', 88.1, 88.27], ['G', 88.34, 88.57], ['É', 88.66, 88.87], ['R', 88.97, 89.17], ['I', 89.24, 89.29], ['E', 89.34, 89.5]]
+  raised(f, name.flatMap(([l, x0, x1]) => block(l, x0, x1, 3.635, 0.245, { s: 0.046, t: 0.04 })), z + 0.01, z + 0.017)
   // Doors: a dark band of tile on each jamb and a brown frame.
   for (const k of [-1, 0, 1]) {
     const x = A + k * inner.step

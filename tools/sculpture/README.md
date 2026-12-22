@@ -87,7 +87,17 @@ flat paper. Average the copies first, then cut the shadows out with a clean
 edge. `bridge_casts.py` does this for the two casts of the bridge shops.
 
 A frieze with figures in very high relief (arms free of the wall) wants the
-statue route for each figure, or a relief with the free parts masked.
+statue route for each figure. The Belgian frieze was made that way:
+
+- Redraw each figure alone from its piece of the plate, in the sculptor's own
+  manner. Name that manner from a work of theirs that survives.
+- `outline.py` cuts it from the dark ground in two seconds.
+- `trellis.py --res 512` is enough at a distance of 10 m or more.
+- `frieze.py` skins it, and stands it where its outline lies on the plate. Its
+  skin is calmer than the one in `pack.py`, and it turns a figure that
+  `trellis.py` made face the front back to the side the plate shows. A face looks out on the side that
+  sees more sky, neighbours vote on it, and one Poisson solve goes through all.
+  A seated figure that is open underneath closes well.
 
 ## Statues: about two hours each, mostly unattended
 
@@ -183,6 +193,12 @@ anatomy.
    `lambert/fist.py` a child's fist. Read the places off the photograph. Keep
    fingers nearly as thick between the joints as at them, or they look bony, and
    bend every joint the same way. This took an hour and beat every shaped hand.
+   First decide which side of the hand you see. We built her left hand with its
+   back to the camera, and seven critics called it a knob. The lit strip in the
+   1937 photograph was her thumb and the dark part the hollow of her palm: turned
+   round, it fell on the photograph's outline at once (`lambert/hold.py`). Draw
+   the outline over the photograph for one hand alone, enlarged, before you
+   judge its fingers. Two hands that touch are built together, in one frame.
 9. **Close the skin.** TRELLIS skins are double and full of fine cracks, more so
    the sharper the picture. Counting crossings then fails and leaves rough
    patches. `wrap.py` swells the points, keeps what outside air can reach and
