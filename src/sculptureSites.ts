@@ -795,9 +795,9 @@ function petitCasts(): Site[] {
 }
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
-// Craftsmen over the first gateway, dancers and players over the second, and
-// seven figures over the last. The third is too small in every photograph, so
-// it repeats the dancers.
+// Craftsmen over the first gateway, men hauling and women with bundles over the
+// second, and seven figures over the last. The third is too small in every
+// photograph, so it repeats the second.
 function gatePanels(): Site[] {
   const { inner, pitch, run } = honourGate
   return ['trades', 'dance', 'dance', 'seven'].flatMap((name, k) =>
