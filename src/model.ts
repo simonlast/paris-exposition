@@ -788,16 +788,46 @@ export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
     const correction = Math.max(-limit, Math.min(limit, target)) - target
     dx += correction * (1 + drift * skew)
   }
-  // Try the actual step before sliding. Testing X first can steer a legal
-  // diagonal stride away from a sloping boundary at low refresh rates.
-  const open = (x: number, z: number) => walkable(x, z) && inStride(v, x, z)
-  if (open(v.x + dx, v.z + dz)) {
-    v.x += dx
-    v.z += dz
-    return
+  slide(v, dx, dz, (x, z) => walkable(x, z) && inStride(v, x, z))
+}
+// Move as far as the ground is open. Against an obstacle, turn aside by the
+// smallest angle that is free, at the speed left along it. That follows a wall in
+// any direction, rounds a post, and never sticks to a slanted face.
+export function slide(
+  v: { x: number; z: number },
+  dx: number,
+  dz: number,
+  open: (x: number, z: number) => boolean,
+) {
+  const turned = (angle: number) => {
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    return [c * (dx * c - dz * s), c * (dz * c + dx * s)] as const
   }
-  if (open(v.x + dx, v.z)) v.x += dx
-  if (open(v.x, v.z + dz)) v.z += dz
+  const free = (angle: number) => {
+    const [x, z] = turned(angle)
+    return open(v.x + x, v.z + z)
+  }
+  let angle = 0
+  if (!free(0)) {
+    const turn = Math.PI / 12
+    let side = 0,
+      k = 1
+    for (; k < 6 && !side; k++) side = free(k * turn) ? 1 : free(-k * turn) ? -1 : 0
+    if (!side) return
+    // Close in on the face itself, or the walk would weave along it.
+    let near = (k - 2) * turn,
+      far = near + turn
+    for (let i = 0; i < 4; i++) {
+      const middle = (near + far) / 2
+      if (free(side * middle)) far = middle
+      else near = middle
+    }
+    angle = side * far
+  }
+  const [x, z] = turned(angle)
+  v.x += x
+  v.z += z
 }
 // The plan and photographed berth differ. Apply the same local transform
 // to the model and the low camera route along each restaurant's aisle.

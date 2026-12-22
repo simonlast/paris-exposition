@@ -7,6 +7,7 @@ import {
   places,
   pylons,
   rad,
+  slide,
   walkable,
   walkingEye,
   walkStep,
@@ -357,12 +358,7 @@ function glide(v: View, dx: number, dz: number) {
   // Whoever is already below a roof line may always leave.
   const from = { x: v.x, z: v.z }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
-  const clear = (x: number, z: number) => lowest(x, z) <= floor
-  if (clear(v.x + dx, v.z + dz)) {
-    v.x += dx
-    v.z += dz
-  } else if (clear(v.x + dx, v.z)) v.x += dx
-  else if (clear(v.x, v.z + dz)) v.z += dz
+  slide(v, dx, dz, (x, z) => lowest(x, z) <= floor)
   confine(v, from)
 }
 // Over the river there is no ground to reach.
