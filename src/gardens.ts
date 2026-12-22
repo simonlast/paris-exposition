@@ -528,6 +528,7 @@ export const petals = {
   scarlet: [0xa83426, 0x96271f, 0xb8492f, 0x8f2420],
   mixed: [0xb8372a, 0xe9e2da, 0xc0564a, 0x4c55a0, 0xe0d6d2, 0xa82c2a],
   salmon: [0xd07a58, 0xb9523c, 0xe0a080],
+  white: [0xf4f3ea, 0xe9ecdc, 0xf7f5ef, 0xdfe6cf],
   pale: [0xe9cfe0, 0xf1e6ee, 0xdcb6d0, 0xf4eef0],
 }
 type Flowers = keyof typeof petals
@@ -613,7 +614,7 @@ export function mound(
     })
   }
   // A47102S shows far more leaf than flower.
-  scatter(sprouts, r, flowers === 'pale' ? 0.3 : 0.55)
+  scatter(sprouts, r, flowers === 'pale' || flowers === 'white' ? 0.3 : 0.55)
 }
 // Some plants are always between flushes of flower.
 function scatter(sprouts: Sprout[], r: () => number, share: number) {

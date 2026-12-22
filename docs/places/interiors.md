@@ -42,7 +42,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 76 | Grande-Bretagne | Salon d'honneur, hall of religious art | A47908, A47909 | Hall and gallery can be walked. The hall of religious art is closed |
 | 83 | Italie | Entrance hall | A47910 | Walk in from the avenue |
 | 83 | Italie | Office of the commissioner | A47911 | Closed. Not a public room |
-| 87 | Espagne | Andalusian patio | A45637 | Closed |
+| 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
 | 106 | Tourisme | Main hall | cca-tourism-hall, salvany-tourism | Can be walked |
 | 118 | L'Art en Alsace | Passage with shops, gallery | A45702S | Passage and gallery can be walked, the hall upstairs is closed |
 | 119 | Maison d'Alsace | Court and ground floor | A45706S, A48012 | Can be walked |

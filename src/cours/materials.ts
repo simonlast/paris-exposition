@@ -278,6 +278,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbles(), scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
   )
+  // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
+  const stucco = finish(
+    { kind: 'thrown', map: pebbles(), scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
+    { roughness: 0.95 },
+  )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -288,6 +293,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { roughness: 0.78 },
   )
   const tile = finish({ kind: 'tile', scale: [2.3, 2.3] }, { roughness: 0.52, metalness: 0.02 })
+  // Thick wet-looking glaze that ran down in the kiln, on columns and glazed figures.
+  const glaze = finish({ kind: 'tile', scale: [6.5, 0.7] }, { roughness: 0.17, metalness: 0.02 })
   const metal = finish({ kind: 'plain' }, { roughness: 0.55, metalness: 0.35 })
   const zinc = finish({ kind: 'zinc' }, { roughness: 0.7, metalness: 0.4 })
   const glass = new T.MeshStandardMaterial({
@@ -336,10 +343,12 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   return packed({
     plaster,
     roughcast,
+    stucco,
     stone,
     wood,
     weave,
     tile,
+    glaze,
     metal,
     zinc,
     glass,

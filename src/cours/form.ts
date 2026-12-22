@@ -9,10 +9,12 @@ export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
   | 'roughcast'
+  | 'stucco'
   | 'stone'
   | 'wood'
   | 'weave'
   | 'tile'
+  | 'glaze'
   | 'metal'
   | 'zinc'
   | 'glass'

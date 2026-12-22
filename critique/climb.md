@@ -2,9 +2,9 @@
 
 <!-- Written by npm run record. Edit the JSON beside it instead. -->
 
-166 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
+171 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
 
-Not recorded yet: A45488, A45706S, A48012, A48013, A45702S, A45689S, A47993, CNAM-II-60, A45611S, A45629, CNAM-II-55, CNAM-II-42, RP-F-2012-96-158, A45540S, CNAM-II-94.
+Not recorded yet: A45488, A45706S, A48012, A48013, A45702S, A45689S, A47993, CNAM-II-60, A45611S, A45629, CNAM-II-55, CNAM-II-42, RP-F-2012-96-158, A45540S, CNAM-II-94, CNAM-II-75, RP-F-2012-96-156, A45542S, A45645S, A45634S.
 
 By owner: [Bridge](views/bridge.md) · [Cours-la-Reine](views/cours-la-reine.md) · [Gardens by the bridge](views/gardens-by-the-bridge.md) · [Gates and toy village](views/gates-and-toy-village.md) · [Italy and the outer pavilions](views/italy-and-the-outer-pavilions.md) · [River and city](views/river-and-city.md) · [South esplanade](views/south-esplanade.md)
 
