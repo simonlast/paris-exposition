@@ -134,10 +134,13 @@ function shrub(w: Weave, h: Habit) {
           0.87 *
             smooth((0.62 * at.p.y) / height + 0.45 * rim * (0.6 + 0.4 * depth) - 0.16 * depth + 0.12 * s)
         const old = w.rnd()
-        let c = mix(h.dark, h.fresh, 0.55 * young * young + 0.25 * old * old + 0.2 * s)
+        let c = mix(h.dark, h.fresh, 0.5 * young * young + 0.1 * old * old + 0.4 * s * access)
         if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.75 + 0.8 * young + w.jit(0.12)))
         const size = (0.72 + 0.62 * w.rnd()) * (1.08 - 0.4 * s ** 4) * Math.min(1, 0.6 + (0.45 * reach) / (leaves * h.width))
-        w.oval(at.p, point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
+        // The blade stands off the shoot on a stalk of its own.
+        w.stalk = (0.16 + 0.1 * old) * h.length * size
+        w.oval(at.p.addScaledVector(point, w.stalk), point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
+        w.stalk = 0
       }
       if (h.bloom && w.rnd() < h.bloom) {
         const end = twig[twig.length - 1]

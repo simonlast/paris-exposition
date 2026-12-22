@@ -72,7 +72,7 @@ export function life() {
       grow('plume', [{ x, y: soil, z, size: ((z > 145 ? 0.26 : 0.19 + 0.02 * Math.sin(z * 9)) * h) / 1.5, height: h / 6, turn: 3 * x + z }])
     }
     else if (plant === 'fir')
-      grow('spruce', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
+      grow('plume', [{ x, y: soil, z, size: 0.36, height: (top - soil + y) / 6, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {

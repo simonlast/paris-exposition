@@ -16,4 +16,3 @@
 ## Open
 
 - The bank behind the arcade in A47096S is still there. It is another row, further south.
-- Conifers by the pergola in A45489 and by the Gant porch in A47096S are too stiff and too light.
