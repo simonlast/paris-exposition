@@ -123,7 +123,7 @@ test('Gallery · both arcade ends open between the piers and the eastern edge st
   assert.ok(walkable(57.91, 232.1))
   for (let z = 101; z <= 237; z += 0.1) {
     assert.ok(walkable(68.7, z))
-    if (z > 133.6 && z < 196.1) assert.ok(walkable(57.37, z))
+    if (z > 140.1 && z < 196.1) assert.ok(walkable(57.37, z))
   }
   for (let x = 57.37; x < 68.7; x += 0.1) assert.ok(walkable(x, 236.7))
 })

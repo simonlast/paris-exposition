@@ -615,7 +615,7 @@ export function walkable(x: number, z: number) {
       return false
   }
   // Pomone's terrace has one entrance, between the two planted banks.
-  if (x > 41 && x < 69 && z > 107 && z < 143) {
+  if (x > 41 && x < 68.6 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
     const { x: arcade, first, pitch, recess, scale, start, end, halfPier } = pomoneArcade
     if (x > pomoneSteps.back - pad && z > start - pad && z < end + pad) {
