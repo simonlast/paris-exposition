@@ -112,17 +112,17 @@ ${flags}
 // apart, so tone changes from slab to slab.
 const slabs = `
             g=hexGround(p,dx,dy,GRANITE);
-            vec2 cell=p*2.,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
+            // Pale square tiles, five to the metre, with thin worn joints. A45499S
+            // and A45568S. Dirt lies in some joints more than others.
+            vec2 cell=p*5.,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
             vec2 gap=min(part,1.-part);
-            vec2 open=(1.-smoothstep(vec2(.007),.018+fw,gap))*min(vec2(1.),.03/fw);
-            float joint=max(open.x,open.y);
-            vec2 pad=fract(cell*6.),fine=fw*6.;
-            vec2 cut=(1.-smoothstep(vec2(.05),.13+fine,min(pad,1.-pad)))*(1.-smoothstep(.15,.5,max(fine.x,fine.y)));
-            float score=max(cut.x,cut.y);
+            vec2 open=(1.-smoothstep(vec2(.012),.03+fw,gap))*min(vec2(1.),.045/fw);
+            float worn=.5+.5*smoothstep(.3,.7,fract(sin(dot(floor(cell*.5),vec2(41.3,17.9)))*917.3));
+            float joint=max(open.x,open.y)*worn;
             float tint=fract(sin(dot(floor(cell),vec2(12.99,78.23)))*437.58);
-            g.colour=mix(vec3(.4,.38,.335),g.colour,.35)*(.9+.16*tint)*(1.-.36*joint)*(1.-.16*score);
+            g.colour=mix(vec3(.5,.475,.42),g.colour,.33)*(.93+.1*tint*(1.-smoothstep(.2,.8,max(fw.x,fw.y))))*(1.-.42*joint);
             g.tilt*=.35;
-            g.height=mix(g.height,0.,max(joint,.5*score));
+            g.height=mix(g.height,0.,joint);
             groundRough=.82;`
 
 type Kind = 'road' | 'walk' | 'edge' | 'bank' | 'border'

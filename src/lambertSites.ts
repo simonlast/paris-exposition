@@ -189,13 +189,21 @@ export const trellis: Run[] = [
     { a: [22.65, s * 9.92], b: [22.65, s * 11.2], blooms: [0.64] },
     { a: [22.65, s * 11.2], b: [29.6, s * 11.2], blooms: seven },
   ]),
-  // Along the far side, behind the archer. A45590 and A45568S.
+  // Along the far side, behind the archer. A45590 and A45568S. At either end
+  // it steps back round one rosette, then follows the cut corner of the lawn
+  // to join the seven. A45499S shows the southern end.
   { a: [36.15, 5.25], b: [36.15, -5.25], blooms: Array.from({ length: 10 }, (_, i) => 0.93 + 0.96 * i) },
+  ...[-1, 1].flatMap((s): Run[] => [
+    { a: [36.15, s * 5.25], b: [34.95, s * 5.25], blooms: [0.6] },
+    { a: [34.95, s * 5.25], b: [34.95, s * 6.6], blooms: [0.68] },
+    { a: [34.95, s * 6.6], b: [29.6, s * 11.2], blooms: seven.map((t) => t + 0.03) },
+  ]),
   // The recess round the solitary shaft, and its own seven. A47096S.
   { a: [22.5, -24], b: [29.25, -24], blooms: seven },
-  // It turns with the corner of the lawn, up to the hedge. A45568S.
-  { a: [29.25, -24], b: [30.8, -24.8], blooms: [0.45, 1.3] },
-  { a: [30.8, -24.8], b: [31.3, -25.6], blooms: [0.48] },
+  // It climbs the corner of the lawn in steps, up to the hedge. A45568S.
+  { a: [29.25, -24], b: [29.25, -25.4], blooms: [0.7] },
+  { a: [29.25, -25.4], b: [30.3, -25.4], blooms: [0.53] },
+  { a: [30.3, -25.4], b: [30.3, -26.8], blooms: [0.7] },
   { a: [22.5, -25.7], b: [22.5, -24], blooms: [0.85] },
   { a: [20.78, -25.7], b: [22.5, -25.7], blooms: [0.42, 1.24] },
   { a: [18.6, -25.7], b: [20.78, -25.7], blooms: [0.6, 1.58] },
