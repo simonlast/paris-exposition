@@ -13,10 +13,12 @@ export function createStride() {
   let from = 0,
     target = 0,
     elapsed = 0,
+    // Seconds since setting off without a stop or a turn back.
+    held = 0,
     oldF = 0,
     oldR = 0
   function stop() {
-    from = target = elapsed = oldF = oldR = 0
+    from = target = elapsed = held = oldF = oldR = 0
   }
 
   function step(dt: number, f: number, r: number, fast: boolean) {
@@ -27,6 +29,7 @@ export function createStride() {
     if (f * oldF + r * oldR < 0) stop()
     oldF = f
     oldR = r
+    held += dt
     const next = fast ? quick : walk
     if (next !== target) {
       const u = elapsed / ramp
@@ -43,5 +46,5 @@ export function createStride() {
     elapsed = Math.min(end, ramp)
     return distance / length
   }
-  return { step, stop }
+  return { step, stop, held: () => held }
 }

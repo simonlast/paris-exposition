@@ -1715,14 +1715,15 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         )
         // The straight return continues the top of the clipped cap.
         // Keep the inner 80 mm overhang and the narrower 55 mm outer lip.
-        box(middle - s * 0.0125, top - 0.15, (z + 7) / 2, span + 0.135, 0.15, z - 6.86, coping)
+        // Caps lie 6 mm over the walls, or the two would flicker in one plane.
+        box(middle - s * 0.0125, top - 0.15, (z + 7) / 2, span + 0.135, 0.156, z - 6.86, coping)
         // The dark head crosses the entire pale face on both upper tiers.
         // Match its outer edge to the post so the last 35 mm are covered.
         const capWidth = 2 * post + (lower ? 0.08 : 0.15)
         // Both October exposures show a single intermediate value
         // over the dark underside. Hue and surface finish are estimates.
         const fascia = 0x908478
-        box(s * x, top - 0.15, z + 0.48, capWidth, 0.15, 0.59, fascia)
+        box(s * x, top - 0.15, z + 0.48, capWidth, 0.156, 0.59, fascia)
         // A47152S and A47153S resolve two lower sills and five pitches.
         // The lower lights move towards the door within the existing posts.
         // The two short tiers share the pitch and have a continuous seat.
