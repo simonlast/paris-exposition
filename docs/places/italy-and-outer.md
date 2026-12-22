@@ -81,6 +81,7 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - Its position is good to about 1 m: the air view D-117.24 shows the east wall at x -159.7 and the north edge at z -215. Do not move it back east. The photographer of the lettered wall would then stand inside the Grand Palais.
 - Colours of walls and rail panels follow Le Corbusier's own caption to the front view: burnt sienna, white, light grey, pale ochre, blue on the inside. The two big letters follow the copy in Bologna.
 - Open to visitors on foot. Floor, furniture limits and the way in are `rooms`, `furniture` and `passages` in `src/outer/plan.ts`, checked by `tests/interiors.test.mjs`. The steps by the west door are inferred.
+- No trunk stands before the front. The photographs show it bare from the oval hall to the south-east corner, where two trees flank the walk. Keep new planting out of that view.
 - Photographs of the Fondation Le Corbusier are for study and links only.
 - The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
