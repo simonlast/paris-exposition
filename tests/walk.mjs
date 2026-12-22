@@ -6,7 +6,8 @@ import { mkdirSync } from 'node:fs'
 // The check that every release waits for. It draws in software, so it runs on any
 // machine: open the build, enter, walk, and look at each part of the fair.
 // Pictures go to .test/walk.
-//   npm run build && npm run check:walk
+// Loading takes most of the time, so 1 or 2 looks at half of the places.
+//   npm run build && npm run check:walk [1 or 2]
 const places = {
   bridge: '#0,0,-40,1.62,180,0,0,-1,explore',
   esplanade: '#0,0,300,1.62,180,0,0,-1,explore',
@@ -15,6 +16,8 @@ const places = {
   photograph: '#0,70,94,29,-37,-11,1,-1,comparisons&match=A47096S',
   map: '#0,0,590,620,0,-62,1,-1,explore',
 }
+const half = Number(process.argv[2])
+const visits = Object.entries(places).filter((_, i) => !half || i % 2 === half - 1)
 const out = '.test/walk'
 mkdirSync(out, { recursive: true })
 const server = await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 0 } })
@@ -30,7 +33,7 @@ try {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('response', (r) => r.status() >= 400 && errors.push(r.status() + ' ' + r.url()))
   const see = async (name) => {
-    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 120000 })
+    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 300000 })
     console.log(name)
   }
   await page.goto(server.resolvedUrls.local[0])
@@ -52,7 +55,7 @@ try {
   }, start)
   console.log('walked from', start, 'to', await spot())
   await see('gate')
-  for (const [name, hash] of Object.entries(places)) {
+  for (const [name, hash] of visits) {
     await page.evaluate((h) => (location.hash = h), hash)
     await page.waitForTimeout(4000)
     await see(name)

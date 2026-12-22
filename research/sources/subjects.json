@@ -60,7 +60,7 @@
   "guessed": "The exact glass and metal finishes, and the forecourt pots behind the seats."
  },
  "56": {
-  "documented": "The hulls, canopy and gangway follow several quay photographs.",
+  "documented": "The hulls, canopy and gangway follow several quay photographs. The flowers on the red and the blue barge are copied from close ones, and so are the blue barge's windows and lamps.",
   "guessed": "Fittings out of sight, and the exact place of the gangway."
  },
  "61": {
@@ -301,7 +301,8 @@
  },
  "gate-universite": {
   "name": "Porte Université-Fabert",
-  "kind": "gate"
+  "kind": "gate",
+  "place": "23"
  },
  "gate-dominique": {
   "name": "Portes Saint-Dominique",
@@ -418,8 +419,10 @@
   "kind": "surface"
  },
  "gate-grenelle": {
-  "name": "Porte Grenelle-Fabert",
-  "kind": "gate"
+  "name": "Portes de Grenelle · Alfred Levard",
+  "kind": "gate",
+  "documented": "The plan sets out the pedestals, piers and turnstiles. The architect's drawing gives the heights.",
+  "guessed": "The pattern of the iron gates. The figures on the pedestals are left out, because no photograph shows them."
  },
  "view-cours": {
   "name": "Along the Cours-la-Reine",
@@ -487,24 +490,51 @@
   "kind": "pavilion"
  },
  "mural-collectionneur-east": {
-  "name": "Painting behind the east porch",
+  "name": "Fresco behind the east porch · Henri Marret",
   "kind": "mural",
   "place": "19",
   "documented": "Copied from three photographs.",
-  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+  "guessed": "Parts stand behind columns in every photograph and are filled with patches of paint from the same fresco."
  },
  "mural-collectionneur-west": {
-  "name": "Painting behind the west porch",
+  "name": "Fresco behind the west porch · Henri Marret",
   "kind": "mural",
   "place": "19",
   "documented": "Copied from three photographs.",
-  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+  "guessed": "Parts stand behind columns in every photograph and are filled with patches of paint from the same fresco."
  },
  "mural-stryjenska": {
   "name": "The Twelve Months · Zofia Stryjeńska",
   "kind": "mural",
   "place": "66",
   "documented": "Copied from two colour photographs and one in black and white.",
-  "guessed": "Strips behind the columns are plain ground. November to February are known only in black and white, so they are shown without colour. No photograph found shows September and October."
+  "guessed": "Strips behind the columns, and the whole of September and October, carry flower pilasters, garlands and grass taken from the other walls, with no figures. The colours of November to February are a guess from the other walls, because the open photograph is black and white. Fuller pictures exist but are in copyright."
+ },
+ "gate-universite-constantine": {
+  "name": "Porte Université-Constantine · Lucien Woog",
+  "kind": "gate",
+  "place": "22",
+  "documented": "The whole street front, from one photograph and the official plan.",
+  "guessed": "The sides of the hall and everything behind it."
+ },
+ "gate-dominique-fabert": {
+  "name": "Porte Saint-Dominique-Fabert",
+  "kind": "gate",
+  "place": "21",
+  "documented": "The porch, its painted paper, the grille and the front of the hall, from one photograph and the official plan.",
+  "guessed": "The long walls and the garden end of the hall."
+ },
+ "gate-dominique-constantine": {
+  "name": "Porte Saint-Dominique-Constantine",
+  "kind": "gate",
+  "place": "20",
+  "documented": "The patio and the front of the hall, from one photograph and the official plan.",
+  "guessed": "The screen on the street, which no photograph shows, and the bas-relief by Janniot, which is left out."
+ },
+ "fence-esplanade": {
+  "name": "Board fence of the esplanade",
+  "kind": "fence",
+  "documented": "Its line comes from the official plans, its boards, frames and bills from two photographs.",
+  "guessed": "The frames away from those two views."
  }
 }

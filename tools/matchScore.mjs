@@ -164,11 +164,24 @@ const base = server.resolvedUrls.local[0]
 for (const m of comparisonViews)
   await page.evaluate(([id, path]) => window.load(id, path), [m.id, base + photoPath(m).slice(2)])
 const scores = []
-for (const m of views) {
-  const { score, picture } = await page.evaluate((m) => {
+// Paintings are fetched when a view first comes near them, so a view that
+// asks for one is drawn again once it is there.
+let asked = 0
+page.on('request', () => asked++)
+const drawn = (m) =>
+  page.evaluate((m) => {
     const { copy, picture } = window.render(m)
     return { score: window.measure(m.id, copy), picture }
   }, m)
+for (const m of views) {
+  const before = asked
+  let { score, picture } = await drawn(m)
+  await page.waitForTimeout(100)
+  if (asked > before) {
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(500)
+    ;({ score, picture } = await drawn(m))
+  }
   writeFileSync(join(out, m.id + '.jpg'), Buffer.from(picture.split(',')[1], 'base64'))
   scores.push({ id: m.id, name: m.name, score })
   console.log(String(score).padStart(4), m.id, m.name)
