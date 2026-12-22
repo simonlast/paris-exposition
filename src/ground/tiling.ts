@@ -2,13 +2,16 @@ import layers from './layers.json' with { type: 'json' }
 import { quaySettsGLSL, crossingGLSL, chart, footwayGLSL } from './layout.ts'
 
 // Mean albedo of each surface in linear light. The scans supply grain and
-// stone-to-stone variation. The plates supply the overall tone.
+// stone-to-stone variation. The plates supply the overall tone. Dust and
+// stones stay neutral here, because dust.ts tones them together.
 const albedo = {
   asphalt: [0.328, 0.314, 0.286],
   gravel: [0.44, 0.396, 0.326],
   sand: [0.44, 0.389, 0.308],
   setts: [0.29, 0.268, 0.236],
   granite: [0.45, 0.436, 0.402],
+  dust: [0.4, 0.4, 0.4],
+  stones: [0.4, 0.4, 0.4],
 }
 type Layer = keyof typeof albedo
 const vec = (v: number[]) => `vec3(${v.map((n) => n.toFixed(4)).join(',')})`
@@ -18,8 +21,8 @@ export const layer = (name: Layer) => names.indexOf(name)
 // The scans on their own, for ground beyond the site.
 export const scanPars = `
 uniform highp sampler2DArray groundColour, groundRelief;
-const float tileMetres[5]=float[5](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
-const vec3 tileTint[5]=vec3[5](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
+const float tileMetres[${names.length}]=float[${names.length}](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
+const vec3 tileTint[${names.length}]=vec3[${names.length}](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
 `
 
 export const groundPars = `
