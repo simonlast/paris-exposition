@@ -16,7 +16,7 @@ export function strayFlags() {
 // A73765X shows it again from across the river, beside the same iron tower.
 function soviet() {
   const [x, z] = posts[0]
-  within(outerFrames.URSS(), () => raise('square', 'soviet', x, 28.1, z + 0.14, 0.05, { size: 1.65, begin: 12.4 }))
+  within(outerFrames.URSS(), () => raise('square', 'soviet', x, 28.1, z + 0.14, 0.05, { size: 1.65, begin: 0.5 }))
 }
 
 // A45418: a white pole with a red band wound round it and a red flag with

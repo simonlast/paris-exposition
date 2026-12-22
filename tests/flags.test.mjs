@@ -2,17 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
-import { clothKind, decodeCloth, pose, shapes } from '../src/flags/cloth.ts'
+import { gunzipSync } from 'node:zlib'
+import { clothKind, keepCloth, unpackCloth } from '../src/flags/cloth.ts'
+import { squeeze, unsqueeze } from '../src/flags/squeeze.ts'
 import { fly, flown, hoistFlags, sheets } from '../src/flags/index.ts'
 import { designs } from '../src/flags/bunting.ts'
 import { kinds } from '../tools/flags/kinds.mjs'
 
-const file = readFileSync(new URL('../src/flags/cloth.bin', import.meta.url))
-decodeCloth(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength))
-const seconds = (kind) => kind.count / kind.fps
+const file = gunzipSync(readFileSync(new URL('../src/flags/cloth.bin', import.meta.url)))
+keepCloth(unpackCloth(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)))
 const eye = new T.Vector3(0, 1.6, 0)
-const poses = (scene) =>
-  scene.children.flatMap((m) => ['poseA', 'poseB', 'poseC', 'poseD'].flatMap((k) => [...m.geometry.attributes[k].array]))
+const poses = (scene) => scene.children.flatMap((m) => [...m.geometry.attributes.beat.array])
 
 test('Flags · every kind is baked at the size its poles are made for', () => {
   for (const [name, [long, hoist, away]] of Object.entries(sheets)) {
@@ -28,28 +28,29 @@ test('Flags · every kind is baked at the size its poles are made for', () => {
   }
 })
 
-test('Flags · the movement closes, stays small from frame to frame and differs between neighbours', () => {
+test('Flags · a packed net comes back to within its step', () => {
+  const sizes = [21, 13, 32]
+  const data = Float32Array.from({ length: 21 * 13 * 32 }, (_, i) => Math.sin(i % 21) + 0.3 * Math.cos((i / 273) | 0))
+  const back = unsqueeze(squeeze(data, sizes, 0.003), sizes, 0.003)
+  assert.ok(back.every((v, i) => Math.abs(v - data[i]) < 0.02))
+})
+
+test('Flags · the movement closes, and is that of cloth on a still day', () => {
   for (const name of Object.keys(sheets)) {
-    const kind = clothKind(name),
-      a = new Float32Array(16),
-      b = new Float32Array(16)
-    const points = (kind.nx + 1) * (kind.ny + 1)
-    let most = 0
-    for (let t = 0; t < seconds(kind) + 1; t += 1 / 30) {
-      pose(kind, t, a, 0)
-      pose(kind, t + 1 / 30, b, 0)
-      // The free corner moves most.
-      for (const i of [kind.nx, points - 1]) {
-        const step = [0, 0, 0]
-        for (let k = 0; k < shapes; k++)
-          for (let e = 0; e < 3; e++) step[e] += (b[k] - a[k]) * kind.moves[3 * (k * points + i) + e]
-        most = Math.max(most, 30 * Math.hypot(...step))
-      }
+    const { nx, ny, fps, count, places } = clothKind(name)
+    const points = (nx + 1) * (ny + 1)
+    const speeds = []
+    for (let f = 0; f < count; f++) {
+      const [a, b] = [f, (f + 1) % count].map((k) => 4 * (k * points + nx))
+      const step = [0, 1, 2].map((e) => T.DataUtils.fromHalfFloat(places[b + e]) - T.DataUtils.fromHalfFloat(places[a + e]))
+      speeds.push(fps * Math.hypot(...step))
     }
-    assert.ok(most > 0.02 && most < 5, `${name} moves at ${most} m/s`)
-    pose(kind, 3, a, 0)
-    pose(kind, 3 + seconds(kind), b, 0)
-    for (let k = 0; k < shapes; k++) assert.ok(Math.abs(a[k] - b[k]) < 1e-3)
+    // The end runs on into the beginning like any other moment.
+    assert.ok(speeds.at(-1) <= Math.max(...speeds.slice(0, -1)), name + ' jumps at its join')
+    speeds.sort((a, b) => a - b)
+    const usual = speeds[count >> 1]
+    assert.ok(usual > 0.005 && usual < 1.2, `${name} moves at ${usual} m/s`)
+    assert.ok(speeds.at(-1) < 6, `${name} flicks at ${speeds.at(-1)} m/s`)
   }
 })
 
@@ -63,13 +64,13 @@ test('Flags · a comparison always shows the same cloth, and the clock moves it'
   assert.equal(scene.children.length, 2)
   wave(0, eye)
   const still = poses(scene)
-  assert.notDeepEqual(still.slice(0, 4), still.slice(4, 8))
+  assert.notEqual(still[0], still[2])
   wave(12.3, eye)
   assert.notDeepEqual(poses(scene), still)
   wave(0, eye)
   assert.deepEqual(poses(scene), still)
-  // One program and one picture of the movement for all of them.
-  assert.equal(new Set(scene.children.map((m) => m.material)).size, 1)
+  // One program for all of them.
+  assert.equal(new Set(scene.children.map((m) => m.material.customProgramCacheKey())).size, 1)
 })
 
 test('Flags · dyes are cloth in daylight, neither black nor pure', () => {

@@ -1,12 +1,13 @@
 // node tools/flags/bake.mjs [kind ...]
 //
 // Works out how every kind of flag moves, and writes src/flags/cloth.bin. A kind
-// is run for half a minute, closed into a loop, and boiled down to its mean
-// shape and the few shapes that are added to it (principal components). The
-// page then needs only a handful of numbers for each flag and frame.
+// is run for half a minute and closed into a loop. Every moment of it is kept,
+// ten to the second, packed by src/flags/squeeze.ts to within 3 mm.
 // Give kinds by name to redo only those. Each keeps its run in .test/flags.
 // RUN=1 stops after the runs, so that several can go side by side.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import { squeeze, unsqueeze } from '../../src/flags/squeeze.ts'
 import { hang } from './cloth.mjs'
 import { kinds } from './kinds.mjs'
 
@@ -15,8 +16,13 @@ const cache = new URL('.test/flags/', root)
 mkdirSync(cache, { recursive: true })
 const redo = process.argv.slice(2)
 
-const shapes = 14
-const overlap = 4
+const overlap = 3
+// How finely places are kept, in metres, and the light that reaches them.
+const step = 0.003,
+  shadeStep = 0.04
+// Light is worked out for every fourth point and every third moment.
+const apart = 4,
+  pause = 3
 
 function run(name) {
   const at = new URL(name + '.json', cache)
@@ -26,7 +32,7 @@ function run(name) {
     return { ...rest, frames: Array.from({ length: count }, (_, k) => all.subarray((k * all.length) / count, ((k + 1) * all.length) / count)) }
   }
   const spec = kinds[name]
-  const { frames, nx, ny, fps } = hang({ stiff: 0.003, bias: 0.005, ...spec, seconds: spec.seconds + overlap })
+  const { frames, nx, ny, fps } = hang({ ...spec, loop: spec.seconds, seconds: spec.seconds + overlap })
   const all = new Float32Array(frames.length * frames[0].length)
   frames.forEach((f, k) => all.set(f, k * f.length))
   writeFileSync(new URL(name + '.f32', cache), new Uint8Array(all.buffer))
@@ -38,7 +44,7 @@ function run(name) {
 function eased(p, nx, ny) {
   const out = Float32Array.from(p)
   const id = (i, j) => 3 * (j * (nx + 1) + i)
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 9; pass++) {
     const now = Float32Array.from(out)
     for (let j = 0; j <= ny; j++)
       for (let i = 1; i <= nx; i++)
@@ -54,21 +60,6 @@ function eased(p, nx, ny) {
   return out
 }
 
-function normals(p, nx, ny) {
-  const out = new Float32Array(p.length)
-  const id = (i, j) => 3 * (j * (nx + 1) + i)
-  for (let j = 0; j <= ny; j++)
-    for (let i = 0; i <= nx; i++) {
-      const [a, b, c, d] = [id(Math.max(0, i - 1), j), id(Math.min(nx, i + 1), j), id(i, Math.max(0, j - 1)), id(i, Math.min(ny, j + 1))]
-      const u = [0, 1, 2].map((e) => p[b + e] - p[a + e]),
-        v = [0, 1, 2].map((e) => p[d + e] - p[c + e])
-      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
-      const l = Math.hypot(...n) || 1
-      for (let e = 0; e < 3; e++) out[id(i, j) + e] = n[e] / l
-    }
-  return out
-}
-
 // How much of the sky and sun the rest of the cloth leaves open to each point:
 // a mean over all directions, and which way it opens. Looked up for any sun.
 const looks = Array.from({ length: 64 }, (_, i) => {
@@ -77,7 +68,7 @@ const looks = Array.from({ length: 64 }, (_, i) => {
     a = i * 2.399963
   return [r * Math.cos(a), y, r * Math.sin(a)]
 })
-function openings(p, nx, ny) {
+function openings(p, nx, ny, points) {
   const cell = 0.035
   const low = [1e9, 1e9, 1e9],
     high = [-1e9, -1e9, -1e9]
@@ -98,8 +89,8 @@ function openings(p, nx, ny) {
           const at = (k) => (1 - t) * ((1 - s) * p[a + k] + s * p[b + k]) + t * ((1 - s) * p[c + k] + s * p[e + k])
           full[slot(at(0), at(1), at(2))] = 1
         }
-  const out = new Float32Array((p.length / 3) * 4)
-  for (let v = 0; v < p.length / 3; v++) {
+  const out = new Float32Array(points.length * 4)
+  points.forEach((v, at) => {
     let mean = 0
     const lean = [0, 0, 0]
     for (const [x, y, z] of looks) {
@@ -117,46 +108,9 @@ function openings(p, nx, ny) {
       lean[1] += (3 * open * y) / looks.length
       lean[2] += (3 * open * z) / looks.length
     }
-    out.set([...lean, mean], 4 * v)
-  }
+    out.set([...lean, mean], 4 * at)
+  })
   return out
-}
-
-// Eigenvectors of a symmetric table, by turning it bit by bit (Jacobi).
-function turnings(a, n) {
-  const v = new Float64Array(n * n)
-  for (let i = 0; i < n; i++) v[i * n + i] = 1
-  for (let sweep = 0; sweep < 12; sweep++) {
-    let off = 0
-    for (let p = 0; p < n; p++)
-      for (let q = p + 1; q < n; q++) {
-        const x = a[p * n + q]
-        off += x * x
-        if (Math.abs(x) < 1e-12) continue
-        const h = (a[q * n + q] - a[p * n + p]) / (2 * x)
-        const t = Math.sign(h || 1) / (Math.abs(h) + Math.sqrt(h * h + 1))
-        const c = 1 / Math.sqrt(t * t + 1),
-          s = t * c
-        for (let k = 0; k < n; k++) {
-          const y = a[k * n + p],
-            z = a[k * n + q]
-          a[k * n + p] = c * y - s * z
-          a[k * n + q] = s * y + c * z
-        }
-        for (let k = 0; k < n; k++) {
-          const y = a[p * n + k],
-            z = a[q * n + k]
-          a[p * n + k] = c * y - s * z
-          a[q * n + k] = s * y + c * z
-          const l = v[p * n + k],
-            m = v[q * n + k]
-          v[p * n + k] = c * l - s * m
-          v[q * n + k] = s * l + c * m
-        }
-      }
-    if (off < 1e-9) break
-  }
-  return Array.from({ length: n }, (_, i) => ({ size: a[i * n + i], row: v.subarray(i * n, i * n + n) })).sort((x, y) => y.size - x.size)
 }
 
 if (process.env.RUN) {
@@ -164,25 +118,22 @@ if (process.env.RUN) {
   process.exit()
 }
 
+// Small numbers in the first half, so that it zips well.
 const parts = [],
-  header = { shapes, kinds: {} }
+  header = { step, shadeStep, kinds: {} }
 let place = 0
-const store = (list) => {
-  const bytes = new Uint8Array(list.buffer, list.byteOffset, list.byteLength)
-  const at = place
+function store(data, sizes, by) {
+  const packed = squeeze(data, sizes, by)
+  const bytes = new Uint8Array(2 * packed.length)
+  packed.forEach((v, i) => {
+    const z = v >= 0 ? 2 * v : -2 * v - 1
+    if (z > 65535) throw Error('A step is too large to keep')
+    bytes[i] = z & 255
+    bytes[packed.length + i] = z >> 8
+  })
   parts.push(bytes)
   place += bytes.length
-  const pad = (4 - (place % 4)) % 4
-  if (pad) parts.push(new Uint8Array(pad))
-  place += pad
-  return at
-}
-// Whole numbers of 16 or 8 bits, and what one of them is worth.
-const small = (list, Kind = Int16Array) => {
-  const full = Kind === Int8Array ? 127 : 32767
-  let most = 1e-9
-  for (const v of list) most = Math.max(most, Math.abs(v))
-  return { at: store(Kind.from(list, (v) => Math.round((v / most) * full))), length: list.length, scale: most / full, bytes: Kind.BYTES_PER_ELEMENT }
+  return { at: place - bytes.length, sizes }
 }
 
 for (const name of Object.keys(kinds)) {
@@ -197,70 +148,40 @@ for (const name of Object.keys(kinds)) {
       w = t * t * (3 - 2 * t)
     return smooth[k].map((v, i) => v * w + smooth[k + count][i] * (1 - w))
   })
-  const facing = loop.map((p) => normals(p, nx, ny))
-  const size = loop[0].length
-  const mean = new Float32Array(size),
-    lean = new Float32Array(size)
-  for (const p of loop) for (let i = 0; i < size; i++) mean[i] += p[i] / count
-  for (const p of facing) for (let i = 0; i < size; i++) lean[i] += p[i] / count
-  const away = loop.map((p) => p.map((v, i) => v - mean[i]))
-  const table = new Float64Array(count * count)
-  for (let a = 0; a < count; a++)
-    for (let b = a; b < count; b++) {
-      let sum = 0
-      const x = away[a],
-        y = away[b]
-      for (let i = 0; i < size; i++) sum += x[i] * y[i]
-      table[a * count + b] = table[b * count + a] = sum
-    }
-  const found = turnings(table, count).slice(0, shapes)
-  const moves = new Float32Array(shapes * size),
-    turns = new Float32Array(shapes * size),
-    weights = new Float32Array(count * shapes)
-  found.forEach(({ row }, k) => {
-    // A weight of 1 is the usual reach of that shape.
-    const scale = Math.sqrt(count)
-    for (let f = 0; f < count; f++) {
-      const w = row[f]
-      weights[f * shapes + k] = w * scale
-      for (let i = 0; i < size; i++) {
-        moves[k * size + i] += (w / scale) * away[f][i]
-        turns[k * size + i] += (w / scale) * (facing[f][i] - lean[i])
-      }
-    }
-  })
-  // The openings change slowly, so every third moment will do.
-  const seen = loop.map((p, f) => (f % 3 ? null : openings(p, nx, ny)))
-  const wide = (size / 3) * 4
-  const open = new Float32Array(wide),
-    shades = new Float32Array(shapes * wide)
-  const some = seen.filter(Boolean).length
-  for (const o of seen) if (o) for (let i = 0; i < wide; i++) open[i] += o[i] / some
-  seen.forEach((o, f) => {
-    if (!o) return
-    for (let k = 0; k < shapes; k++) {
-      const w = weights[f * shapes + k] / some
-      for (let i = 0; i < wide; i++) shades[k * wide + i] += w * (o[i] - open[i])
-    }
-  })
-  let worst = 0,
-    sum = 0
+  const across = nx + 1,
+    all = across * (ny + 1)
   const low = [1e9, 1e9, 1e9],
     high = [-1e9, -1e9, -1e9]
-  for (let f = 0; f < count; f += 3)
-    for (let i = 0; i < size; i += 3) {
-      let d = 0
-      for (let e = 0; e < 3; e++) {
-        let v = away[f][i + e]
-        for (let k = 0; k < shapes; k++) v -= weights[f * shapes + k] * moves[k * size + i + e]
-        d += v * v
-        low[e] = Math.min(low[e], loop[f][i + e])
-        high[e] = Math.max(high[e], loop[f][i + e])
-      }
-      worst = Math.max(worst, Math.sqrt(d))
-      sum += d
-    }
-  console.log(name, nx, ny, count, 'left out', Math.sqrt(sum / ((count / 3) * (size / 3))).toFixed(4), 'm, at worst', worst.toFixed(3))
+  const mean = new Float64Array(3 * all)
+  for (const p of loop)
+    p.forEach((v, i) => {
+      mean[i] += v / count
+      low[i % 3] = Math.min(low[i % 3], v)
+      high[i % 3] = Math.max(high[i % 3], v)
+    })
+  // One list for each of x, y and z.
+  const places = [0, 1, 2].map((e) => {
+    const list = new Float32Array(count * all)
+    loop.forEach((p, f) => {
+      for (let i = 0; i < all; i++) list[f * all + i] = p[3 * i + e] - mean[3 * i + e]
+    })
+    return list
+  })
+  const sizes = [across, ny + 1, count]
+  let sum = 0
+  for (const list of places) unsqueeze(squeeze(list, sizes, step), sizes, step).forEach((v, i) => (sum += (v - list[i]) ** 2))
+  const wide = Math.ceil(nx / apart) + 1,
+    tall = Math.ceil(ny / apart) + 1
+  const points = []
+  for (let j = 0; j < tall; j++)
+    for (let i = 0; i < wide; i++) points.push(Math.round((j * ny) / (tall - 1)) * across + Math.round((i * nx) / (wide - 1)))
+  const looked = count / pause
+  const light = Array.from({ length: 4 }, () => new Float32Array(looked * points.length))
+  for (let f = 0; f < looked; f++) {
+    const o = openings(loop[f * pause], nx, ny, points)
+    for (let i = 0; i < points.length; i++) for (let e = 0; e < 4; e++) light[e][f * points.length + i] = o[4 * i + e]
+  }
+  const before = place
   header.kinds[name] = {
     nx,
     ny,
@@ -268,18 +189,14 @@ for (const name of Object.keys(kinds)) {
     count,
     low: low.map((v) => +(v - 0.05).toFixed(3)),
     high: high.map((v) => +(v + 0.05).toFixed(3)),
-    mean: small(mean),
-    lean: small(lean, Int8Array),
-    moves: small(moves),
-    turns: small(turns, Int8Array),
-    open: small(open, Int8Array),
-    shades: small(shades, Int8Array),
-    weights: small(weights),
+    mean: Array.from(mean, (v) => Math.round(v * 2000)),
+    places: places.map((list) => store(list, sizes, step)),
+    light: light.map((list) => store(list, [wide, tall, looked], shadeStep)),
   }
+  const zipped = gzipSync(Buffer.concat(parts.slice(-7))).length
+  console.log(name, nx, ny, count, 'off by', (1000 * Math.sqrt(sum / (count * all))).toFixed(1), 'mm,', (zipped / 1e6).toFixed(2), 'of', ((place - before) / 1e6).toFixed(1), 'MB')
 }
-let top = new TextEncoder().encode(JSON.stringify(header))
-top = new Uint8Array([...top, ...new Uint8Array((4 - (top.length % 4)) % 4).fill(32)])
-const out = Buffer.concat([Buffer.from(new Uint32Array([top.length]).buffer), top, ...parts])
-mkdirSync(new URL('src/flags/', root), { recursive: true })
+const top = new TextEncoder().encode(JSON.stringify(header))
+const out = gzipSync(Buffer.concat([Buffer.from(new Uint32Array([top.length]).buffer), top, ...parts]), { level: 9 })
 writeFileSync(new URL('src/flags/cloth.bin', root), out)
 console.log((out.length / 1e6).toFixed(2), 'MB')

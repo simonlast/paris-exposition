@@ -17,41 +17,83 @@ export function dice(seed) {
   }
 }
 
-// Slow gusts, and eddies that drift downwind.
-function air({ mean, gust, turn = 0, seed }) {
+// The air of a still summer day: hardly any for a while, then a breath of it that
+// comes and goes. `breaths` lists the middle, the length and the strength of each,
+// in seconds and metres a second. Eddies of every size from a hand to a house
+// drift along with it, so that a push runs down the cloth instead of moving all
+// of it. Everything repeats after `loop` seconds.
+function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
   const roll = dice(seed)
-  const slow = [0.071, 0.113, 0.19, 0.31].map((f) => [2 * PI * f, 2 * PI * roll()])
-  const eddies = Array.from({ length: 7 }, () => {
-    const size = 0.7 + 2.6 * roll()
-    const k = (2 * PI) / size
-    const tilt = PI * (roll() - 0.5)
-    return [k * cos(tilt), k * sin(tilt), k * 0.6 * (roll() - 0.5), 2 * PI * roll(), 2 * PI * roll(), 2 * PI * roll()]
-  })
+  const phase = Array.from({ length: 6 }, () => 2 * PI * roll())
+  const speedAt = (t) => {
+    let v = still * (1 + 0.35 * sin((2 * PI * 3 * t) / loop + phase[0]) + 0.25 * sin((2 * PI * 7 * t) / loop + phase[1]))
+    for (const [middle, long, strong] of breaths) {
+      const far = ((((t - middle) / loop + 0.5) % 1) + 1) % 1
+      const x = ((far - 0.5) * loop) / long
+      // It comes a little faster than it dies away.
+      if (x > -0.4 && x < 0.6) v += strong * sin((PI * (x + 0.4) ** 0.8) / 1) ** 2
+    }
+    return max(0.05, v)
+  }
+  let whole = 0
+  const ticks = Math.round(loop * 60)
+  const way = new Float64Array(ticks + 1)
+  for (let k = 0; k < ticks; k++) way[k + 1] = way[k] + speedAt((k + 0.5) / 60) / 60
+  const driftAt = (t) => {
+    const k = (t * 60) / ticks,
+      turns = floor(k),
+      at = (k - turns) * ticks
+    const i = min(ticks - 1, floor(at))
+    return turns * way[ticks] + way[i] + (at - i) * (way[i + 1] - way[i])
+  }
+  const count = 14
+  const eddies = new Float64Array(count * 8)
+  for (let k = 0; k < count; k++) {
+    const size = 0.45 * (4.2 / 0.45) ** ((k + roll()) / count)
+    // Large eddies are stronger, as in any wind.
+    const strong = size ** (1 / 3)
+    whole += strong * strong * 0.5
+    const wave = (2 * PI) / size
+    const lift = PI * (roll() - 0.5),
+      side = PI * (roll() - 0.5) * 0.7
+    const d = [cos(lift) * cos(side), sin(lift) * cos(side), sin(side)]
+    // Air cannot pile up, so it moves across the direction in which it changes.
+    const pick = [roll() - 0.5, roll() - 0.5, roll() - 0.5]
+    const m = pick[0] * d[0] + pick[1] * d[1] + pick[2] * d[2]
+    const c = pick.map((v, e) => v - m * d[e])
+    const l = hypot(...c)
+    // They also change by themselves, by a whole number of turns in a loop.
+    const passed = (wave * d[0] * way[ticks]) / (2 * PI)
+    const turns = Math.round(passed + ((roll() - 0.5) * loop * 0.2) / size) - passed
+    eddies.set([wave * d[0], wave * d[1], wave * d[2], ...c.map((v) => (strong * v) / l), 2 * PI * roll(), (2 * PI * turns) / loop], 8 * k)
+  }
+  const even = sqrt(3 / whole)
   let speed = 0,
     veer = 0,
-    drift = 0
+    drift = 0,
+    now = 0
   return {
     at(t) {
-      const wave = slow.reduce((s, [w, p], i) => s + sin(w * t + p) / (1 + 0.4 * i), 0) / 2.3
-      speed = max(0.08, mean + gust * (wave > 0 ? wave * (0.6 + wave) : 0.7 * wave))
-      veer = turn + 0.5 * sin(0.37 * t + slow[0][1]) + 0.3 * sin(0.83 * t + slow[1][1])
-      drift = (mean + 0.35 * gust) * t
+      speed = speedAt(t)
+      veer = turn + 0.3 * sin((2 * PI * 2 * t) / loop + phase[2]) + 0.2 * sin((2 * PI * 5 * t) / loop + phase[3])
+      drift = driftAt(t)
+      now = t
     },
     // Writes the wind at a point.
     read(x, y, z, out) {
       let u = 0,
         v = 0,
         w = 0
-      for (const [kx, ky, kz, a, b, c] of eddies) {
-        const p = kx * (x - drift) + ky * y + kz * z
-        u += sin(p + a)
-        v += sin(p + b)
-        w += sin(p + c)
+      for (let k = 0; k < count * 8; k += 8) {
+        const s = sin(eddies[k] * (x - drift) + eddies[k + 1] * y + eddies[k + 2] * z + eddies[k + 6] + eddies[k + 7] * now)
+        u += s * eddies[k + 3]
+        v += s * eddies[k + 4]
+        w += s * eddies[k + 5]
       }
-      const rough = 0.2 * (0.25 + speed)
-      out[0] = speed * cos(veer) + rough * u
-      out[1] = 0.6 * rough * v
-      out[2] = speed * sin(veer) + 1.15 * rough * w
+      const stir = rough * (0.2 + speed) * even
+      out[0] = speed * cos(veer) + stir * u
+      out[1] = stir * v
+      out[2] = speed * sin(veer) + stir * w
     },
   }
 }
@@ -59,7 +101,7 @@ function air({ mean, gust, turn = 0, seed }) {
 // spec.rest(u, v) lays the cloth out flat, in metres. spec.start(u, v) hangs it.
 // spec.held(i, j) says which points the rope or the bar keeps in place.
 export function hang(spec) {
-  const { nx, ny, rest, start, held, weight = 0.17, pole, seconds, settle = 7, fps = 15 } = spec
+  const { nx, ny, rest, start, held, weight = 0.17, pole, seconds, settle = 8, fps = 10 } = spec
   const n = (nx + 1) * (ny + 1)
   const id = (i, j) => j * (nx + 1) + i
   const p = new Float64Array(3 * n),
@@ -97,9 +139,14 @@ export function hang(spec) {
     to = [],
     span = [],
     give = []
-  const { stretch = 2e-6, bias = 2e-4, stiff = 6e-2 } = spec
-  const tie = (a, b, c) => {
-    const d = hypot(flat[2 * a] - flat[2 * b], flat[2 * a + 1] - flat[2 * b + 1])
+  // Wool bunting: `shear` in newtons a metre on the bias, `bend` in newton metres.
+  // It bends far more easily than one expects. Ten times these and it looks like
+  // oilcloth.
+  const { stretch = 2e-6, shear = 25, bend = 1.5e-4 } = spec
+  const bias = 1 / shear
+  const long = (a, b) => hypot(flat[2 * a] - flat[2 * b], flat[2 * a + 1] - flat[2 * b + 1])
+  const tie = (a, b, c, part = 1) => {
+    const d = part * long(a, b)
     if (d < 1e-5) return
     from.push(a)
     to.push(b)
@@ -109,22 +156,32 @@ export function hang(spec) {
   for (let j = 0; j <= ny; j++)
     for (let i = 0; i <= nx; i++) {
       const a = id(i, j)
-      const edge = i === nx || j === 0 || j === ny ? 0.25 : 1
+      const edge = i === nx || j === 0 || j === ny ? 0.2 : 1
       if (i < nx) tie(a, id(i + 1, j), stretch)
-      if (j < ny) tie(a, id(i, j + 1), stretch)
+      // A cord through the hem at the free end draws it together.
+      if (j < ny) tie(a, id(i, j + 1), stretch, i === nx ? (spec.cord ?? 1) : 1)
       if (i < nx && j < ny) {
         tie(a, id(i + 1, j + 1), bias)
         tie(id(i + 1, j), id(i, j + 1), bias)
       }
-      if (i + 2 <= nx) tie(a, id(i + 2, j), stiff * edge)
-      if (j + 2 <= ny) tie(a, id(i, j + 2), stiff * edge)
+      const wide = long(id(0, 0), id(1, 0)),
+        tall = long(id(0, 0), id(0, 1))
+      if (i + 2 <= nx) tie(a, id(i + 2, j), (wide ** 3 / (36 * bend * tall)) * edge)
+      if (j + 2 <= ny && !(spec.cord && i === nx)) tie(a, id(i, j + 2), (tall ** 3 / (36 * bend * wide)) * edge)
     }
-  const steps = spec.steps ?? 14
+  // No point can be farther from the rope than the cloth is long.
+  const leash = spec.leash === false ? null : Float64Array.from({ length: n }, (_, k) => 1.004 * flat[2 * k])
+  const steps = spec.steps ?? 12
   const dt = 1 / (60 * steps)
   const count = from.length
-  const wind = air(spec.wind)
+  const A = Int32Array.from(from),
+    B = Int32Array.from(to),
+    D = Float64Array.from(span),
+    G = Float64Array.from(give, (g) => g / (dt * dt))
+  const wind = air(spec.wind, spec.loop ?? seconds)
   const push = new Float64Array(3 * n),
     gale = [0, 0, 0]
+  const grip = spec.grip ?? 0.015
   const thick = spec.thick ?? 0.55 * (span[0] ?? 0.04)
   const cells = new Int32Array(1 << 14),
     next = new Int32Array(n)
@@ -158,7 +215,9 @@ export function hang(spec) {
       const into = rx * x + ry * y + rz * z
       const size = hypot(rx, ry, rz)
       // 1.2 kg of air to the cubic metre. A little drag along the face as well.
-      const press = 0.5 * 1.2 * 1.25 * areas[f] * size * into
+      // A plate held nearly along the wind is pushed harder than its slant.
+      const slant = abs(into) / (size + 1e-9)
+      const press = 0.5 * 1.2 * ((2 * PI) / (4 + PI * slant)) * areas[f] * size * into
       const rub = 0.5 * 1.2 * 0.06 * areas[f] * size
       for (const e of [a, b, c]) {
         push[e] += (press * x + rub * rx) / 3
@@ -208,7 +267,7 @@ export function hang(spec) {
                 // Cloth on cloth hardly slides.
               }
               for (let e = 0; e < 3; e++) {
-                const slip = 0.12 * (p[3 * k + e] - q[3 * k + e] - (p[3 * m + e] - q[3 * m + e]))
+                const slip = grip * (p[3 * k + e] - q[3 * k + e] - (p[3 * m + e] - q[3 * m + e]))
                 if (inverse[k]) p[3 * k + e] -= slip / 2
                 if (inverse[m]) p[3 * m + e] += slip / 2
               }
@@ -227,15 +286,15 @@ export function hang(spec) {
       }
     }
     for (let c = 0; c < count; c++) {
-      const a = from[c],
-        b = to[c]
+      const a = A[c],
+        b = B[c]
       const w = inverse[a] + inverse[b]
       if (!w) continue
       const dx = p[3 * a] - p[3 * b],
         dy = p[3 * a + 1] - p[3 * b + 1],
         dz = p[3 * a + 2] - p[3 * b + 2]
       const d = sqrt(dx * dx + dy * dy + dz * dz) || 1e-9
-      const r = (d - span[c]) / (w + give[c] / (dt * dt)) / d
+      const r = (d - D[c]) / (w + G[c]) / d
       const fa = -r * inverse[a],
         fb = r * inverse[b]
       p[3 * a] += fa * dx
@@ -245,6 +304,21 @@ export function hang(spec) {
       p[3 * b + 1] += fb * dy
       p[3 * b + 2] += fb * dz
     }
+    if (leash)
+      for (let j = 0; j <= ny; j++)
+        for (let i = 1; i <= nx; i++) {
+          const a = 3 * id(i, j),
+            b = 3 * id(0, j)
+          const dx = p[a] - p[b],
+            dy = p[a + 1] - p[b + 1],
+            dz = p[a + 2] - p[b + 2]
+          const d = sqrt(dx * dx + dy * dy + dz * dz),
+            r = hypot(leash[id(i, j)], flat[2 * id(i, j) + 1] - flat[2 * id(0, j) + 1])
+          if (d <= r) continue
+          p[a] = p[b] + (dx * r) / d
+          p[a + 1] = p[b + 1] + (dy * r) / d
+          p[a + 2] = p[b + 2] + (dz * r) / d
+        }
     if (k % 2 === 0) part()
     if (pole)
       for (let i = 0; i < n; i++) {

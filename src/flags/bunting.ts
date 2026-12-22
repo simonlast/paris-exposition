@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { recording, type Kind } from './cloth.ts'
 
 // What a flag is sewn from. Colours are dyed wool in daylight.
 export type Design = {
@@ -33,7 +34,8 @@ export const designNames = Object.keys(designs) as DesignName[]
 
 // One finish for every flag of the fair: wool bunting, sewn in strips, thin
 // enough that the sun shines through it. The points move in the vertex shader.
-export function buntingMaterial(moves: T.Texture) {
+export function buntingMaterial(kind: Kind) {
+  const { moves, seen, rest } = recording(kind)
   const material = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide })
   const rows = designNames.map((k) => designs[k] as Design)
   const dyes = rows.flatMap((d) => d.dyes.map((c) => new T.Color(c)))
@@ -43,30 +45,43 @@ export function buntingMaterial(moves: T.Texture) {
   material.userData.albedo = [0.3, 0.26, 0.25]
   material.onBeforeCompile = (shader) => {
     shader.uniforms.moves = { value: moves }
+    shader.uniforms.seen = { value: seen }
+    shader.uniforms.rest = { value: rest }
+    shader.uniforms.net = { value: new T.Vector3(kind.nx, kind.ny, kind.count) }
+    shader.uniforms.coarse = { value: new T.Vector3(...kind.lightSize) }
     shader.uniforms.dyes = { value: dyes }
     shader.uniforms.cuts = { value: cuts }
     shader.vertexShader =
-      `uniform highp sampler2D moves;
-      attribute vec4 poseA, poseB, poseC, poseD, sewn, open;
+      `uniform highp sampler3D moves, seen; uniform highp sampler2D rest;
+      uniform vec3 net, coarse;
+      attribute vec4 sewn; attribute vec2 beat;
       varying vec2 cloth; varying vec4 vSewn, vOpen;
-      vec4 moved(int k){ int i=int(poseD.w)+gl_VertexID*42+k; return texelFetch(moves,ivec2(i&1023,i>>10),0); }\n` +
+      ivec4 moments; vec4 share;
+      // Where a point of the cloth is now, on a smooth curve through four moments.
+      vec3 spot(ivec2 p){
+        p=clamp(p,ivec2(0),ivec2(net.xy));
+        return texelFetch(rest,p,0).xyz
+          +share.x*texelFetch(moves,ivec3(p,moments.x),0).xyz+share.y*texelFetch(moves,ivec3(p,moments.y),0).xyz
+          +share.z*texelFetch(moves,ivec3(p,moments.z),0).xyz+share.w*texelFetch(moves,ivec3(p,moments.w),0).xyz;
+      }\n` +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
-          `float w[14]=float[14](poseA.x,poseA.y,poseA.z,poseA.w,poseB.x,poseB.y,poseB.z,poseB.w,
-            poseC.x,poseC.y,poseC.z,poseC.w,poseD.x,poseD.y);
-          vec3 shiftBy=vec3(0.), objectNormal=normal; vOpen=open;
-          for(int k=0;k<14;k++){
-            shiftBy+=w[k]*moved(3*k).xyz;
-            objectNormal+=w[k]*moved(3*k+1).xyz;
-            vOpen+=w[k]*moved(3*k+2);
-          }
-          objectNormal=normalize(objectNormal);
+          `int across=int(net.x)+1, last=int(net.z);
+          ivec2 me=ivec2(gl_VertexID%across,gl_VertexID/across);
+          int now=int(beat.x); float f=beat.x-float(now);
+          moments=ivec4((now+last-1)%last,now%last,(now+1)%last,(now+2)%last);
+          share=.5*vec4(f*(f*(2.-f)-1.),f*f*(3.*f-5.)+2.,f*(f*(4.-3.*f)+1.),f*f*(f-1.));
+          vec3 moved=spot(me);
+          vec3 objectNormal=normalize(cross(spot(me+ivec2(1,0))-spot(me-ivec2(1,0)),spot(me+ivec2(0,1))-spot(me-ivec2(0,1)))+1e-9);
           cloth=uv; vSewn=sewn;
+          vec3 look=vec3((uv*(coarse.xy-1.)+.5)/coarse.xy,(beat.x*coarse.z/net.z+.5)/coarse.z);
+          vOpen=textureLod(seen,look,0.);
+          vOpen.xyz=3.*(vOpen.xyz-.5);
           // From the flag's own directions to the camera's.
-          vOpen.xyz=normalMatrix*mat3(instanceMatrix)*vOpen.xyz/poseD.z;`,
+          vOpen.xyz=normalMatrix*mat3(instanceMatrix)*vOpen.xyz/beat.y;`,
         )
-        .replace('#include <begin_vertex>', 'vec3 transformed=position+shiftBy;')
+        .replace('#include <begin_vertex>', 'vec3 transformed=moved;')
         // The kept sun map holds the mean shape. Look for the shade of buildings
         // and trees, a stride towards the sun and so clear of the flag itself.
         .replace(
@@ -78,7 +93,7 @@ export function buntingMaterial(moves: T.Texture) {
           worldPosition=modelMatrix*worldPosition;
           #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
             mat4 sunMap=directionalShadowMatrix[0];
-            worldPosition.xyz-=poseD.z*2.5*normalize(vec3(sunMap[0][2],sunMap[1][2],sunMap[2][2]));
+            worldPosition.xyz-=beat.y*2.5*normalize(vec3(sunMap[0][2],sunMap[1][2],sunMap[2][2]));
           #endif`,
         )
     shader.fragmentShader =
@@ -182,6 +197,7 @@ export function buntingMaterial(moves: T.Texture) {
           #endif`,
         )
   }
+  material.addEventListener('dispose', () => [moves, seen, rest].forEach((t) => t.dispose()))
   material.customProgramCacheKey = () => 'bunting-' + designNames.length
   return material
 }

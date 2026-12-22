@@ -2,6 +2,7 @@
 // read from the vertical air photograph of 24 May 1925. The heights and the
 // corners of the south faces come from A45501S, A45520S and A45583S solved
 // together. They agree with the plan within half a metre.
+import { windBearing } from '../flags/index.ts'
 import { mast } from '../flags/mast.ts'
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief } from '../kit.ts'
@@ -457,9 +458,10 @@ function tiledFoot() {
 // high, and its three bands 2.5, 3 and 2.9 m long. The hoists are inferred: the
 // cloth never opens in a photograph.
 export function sevresFlags() {
-  for (const [x, z, height, drop, size, begin] of [
-    [10, 259.4, 10.45, 0.55, 0.57, 14],
-    [29.2, 296.3, 15, 0.95, 1, 7.67],
+  for (const [x, z, height, drop, size, begin, bearing] of [
+    [10, 259.4, 10.45, 0.55, 0.57, 14, windBearing],
+    // The tower turns the air: in A46215S this one hangs to the south.
+    [29.2, 296.3, 15, 0.95, 1, 12.8, 30],
   ]) {
     relief('sevres-flag-foot', tiledFoot, x - fit.x, 0, z - fit.z, 1, 1, 1, 0xffffff)
     mast(
@@ -467,7 +469,7 @@ export function sevresFlags() {
       x - fit.x,
       0,
       z - fit.z,
-      { kind: 'streamer', design: 'france', drop, size, begin },
+      { kind: 'streamer', design: 'france', drop, size, begin, bearing },
     )
   }
 }

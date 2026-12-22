@@ -3,6 +3,20 @@
 // from the height 0 down.
 const pole = 0.055
 
+// The air of a nearly still summer day. Every kind breathes at the same moments
+// of its run: the middle, length and strength of each breath, for a large cloth
+// near the ground. Small cloths on roofs get more of it.
+const summer = (more, seed, still = 0.4) => ({
+  still,
+  rough: 0.85,
+  breaths: [
+    [8, 5.5, 0.55 * more],
+    [21, 4, 0.42 * more],
+  ],
+  seed,
+})
+const seconds = 28.8
+
 // A flag on a rope along the pole. The canvas edge is laced to it.
 const roped = ({ long, hoist, tip = 1, fork = 0, r = pole, open = 0.3, ...more }) => {
   // How far the free end narrows, and how deep it is cut.
@@ -16,7 +30,11 @@ const roped = ({ long, hoist, tip = 1, fork = 0, r = pole, open = 0.3, ...more }
     start: (u, v) => {
       const [x, y] = rest(u, v)
       const fall = Math.sqrt(1 - open * open)
-      return [r + 0.02 + x * open, y - hoist / 2 - x * fall, 0.04 * Math.sin(9 * u + 2 * v) * u + 0.03 * u * v]
+      return [
+        r + 0.02 + x * open,
+        y - hoist / 2 - x * fall,
+        0.04 * Math.sin(9 * u + 2 * v) * u + 0.03 * u * v,
+      ]
     },
     held: (i) => i === 0,
     pole: { r },
@@ -29,13 +47,11 @@ export const kinds = {
   streamer: roped({
     long: 8.4,
     hoist: 1.9,
-    nx: 132,
-    ny: 30,
+    nx: 176,
+    ny: 40,
     r: 0.07,
-    stiff: 0.0012,
-    bias: 0.002,
-    wind: { mean: 0.6, gust: 0.4, seed: 11 },
-    seconds: 24,
+    wind: summer(1, 11),
+    seconds,
   }),
   // Long pointed pennants that hang almost still along their masts: Poland,
   // A45411S, and Goldscheider, A47970.
@@ -43,71 +59,71 @@ export const kinds = {
     long: 6,
     hoist: 1.1,
     tip: 0.08,
-    nx: 100,
-    ny: 18,
+    nx: 128,
+    ny: 24,
     open: 0.12,
-    wind: { mean: 0.3, gust: 0.35, seed: 5 },
-    seconds: 24,
+    wind: summer(0.8, 5),
+    seconds,
   }),
   // An ordinary flag in light air.
   square: roped({
     long: 2.4,
     hoist: 1.6,
-    nx: 54,
-    ny: 36,
+    nx: 60,
+    ny: 40,
     r: 0.045,
-    wind: { mean: 0.65, gust: 0.5, seed: 23 },
-    seconds: 24,
+    wind: summer(1.45, 23, 0.4),
+    seconds,
   }),
   // The swallow tail over the Danish pavilion, CNAM-II-74.
   swallow: roped({
     long: 2.7,
     hoist: 1.35,
     fork: 0.34,
-    nx: 60,
-    ny: 30,
+    nx: 68,
+    ny: 34,
     r: 0.04,
-    wind: { mean: 0.8, gust: 0.55, seed: 8 },
-    seconds: 24,
+    wind: summer(1.45, 8, 0.4),
+    seconds,
   }),
   // Small pointed flags that stand out on roofs and boats, A45530, A73765X.
   pennon: roped({
     long: 1.5,
     hoist: 1,
     tip: 0.12,
-    nx: 42,
-    ny: 26,
+    nx: 44,
+    ny: 28,
     r: 0.025,
-    wind: { mean: 0.85, gust: 0.55, seed: 31 },
-    seconds: 20,
+    wind: summer(1.4, 31, 0.45),
+    seconds,
   }),
   // The little flags on the halyards of the main gate, A47920.
   bunt: roped({
     long: 0.55,
     hoist: 0.42,
     tip: 0.05,
-    nx: 14,
-    ny: 10,
+    nx: 16,
+    ny: 12,
     r: 0.005,
-    wind: { mean: 0.6, gust: 0.85, seed: 44 },
-    seconds: 20,
+    bend: 3e-5,
+    wind: summer(1.2, 44, 0.35),
+    seconds,
   }),
-  // Cloths that hang from a cross bar and narrow downwards, on the masts of the
   // A large ordinary flag in still air. It falls together along the pole, so that
   // the cloth next to the pole covers the rest, A47136S and A45411S.
   limp: roped({
     long: 3.9,
     hoist: 2.6,
-    nx: 78,
-    ny: 52,
+    nx: 84,
+    ny: 56,
     r: 0.05,
-    wind: { mean: 0.2, gust: 0.3, seed: 37 },
-    seconds: 24,
+    wind: summer(0.8, 37),
+    seconds,
   }),
   // A narrow cloth on a short arm to one side of the pole, A45566S.
   strip: {
-    nx: 76,
-    ny: 20,
+    nx: 104,
+    ny: 16,
     rest: (u, v) => [u * 5.1, -0.07 - v * 0.68],
     // Gathered on the arm, so that it falls in upright folds.
     start: (u, v) => [
@@ -117,9 +133,26 @@ export const kinds = {
     ],
     held: (i) => i === 0,
     pole: { r: 0.055 },
-    stiff: 0.0012,
-    bias: 0.002,
-    wind: { mean: 0.2, gust: 0.45, seed: 29 },
-    seconds: 24,
+    wind: summer(0.8, 29),
+    seconds,
+  },
+  // The banners of the British pavilion, A45534, A45536 and A45525: flat along the
+  // bar, narrower all the way down with straight sides, and in long folds below,
+  // drawn together at the end and tied
+  // to the pole with some slack, so that they belly. The bar crosses in front.
+  gonfalon: {
+    nx: 112,
+    ny: 28,
+    rest: (u, v) => [u * 5.6, (v - 0.5) * 1.2 * (1 - 0.5 * u)],
+    cord: 0.42,
+    start: (u, v) => [
+      0.14 * Math.sin(Math.PI * u) + 0.04 * Math.sin(19 * v) * u,
+      -5.4 * u,
+      (v - 0.5) * 1.2 * (1 - 0.77 * u),
+    ],
+    held: (i, j) => i === 0 || (i === 112 && Math.abs(j - 14) < 2),
+    pole: { r: 0.075, x: -0.126 },
+    wind: summer(0.75, 17),
+    seconds,
   },
 }
