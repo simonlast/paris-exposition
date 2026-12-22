@@ -58,6 +58,9 @@ import { espagneGarden } from '../outer/espagneGarden.ts'
 import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { cres } from '../outer/cres.ts'
+import { offices } from '../outer/offices.ts'
+import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { pharmacie } from '../albert/pharmacie.ts'
 import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
@@ -288,6 +291,9 @@ export const coursForms = {
   'Low quay by the souks': () => quayParapet('XI'),
   'Maison Carde': () => cardeHouse(),
   'Restaurant du village': () => villageRestaurant(),
+  Crès: () => cres(),
+  'Restaurant de la Presse': () => presse(),
+  'Station offices': () => offices(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
