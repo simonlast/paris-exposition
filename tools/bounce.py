@@ -337,6 +337,14 @@ def settle(field):
         w = np.exp(-0.5 * (reach * r['cell'][0] / 0.2) ** 2)
         padded = np.pad(v, ((0, 0), (8, 8), (0, 0)), 'edge')
         v = sum(a * padded[:, 8 + k : 8 + k + nx] for a, k in zip(w / w.sum(), reach)).reshape(-1, 11)
+        # Up and across, a third of a metre lies between two probes. A light mean of
+        # neighbours takes out the blotches that few rays through a window leave.
+        v = v.reshape(-1, ny, nx, 11)
+        for axis in (0, 1):
+            wide = np.pad(v, [(1, 1) if i == axis else (0, 0) for i in range(4)], 'edge')
+            cut = lambda a, b: tuple(slice(a, b) if i == axis else slice(None) for i in range(4))
+            v = 0.6 * v + 0.2 * (wide[cut(0, -2)] + wide[cut(2, None)])
+        v = v.reshape(-1, 11)
         warm, cool = v[:, :3] @ grey, SKY @ grey
         toward = warm[:, None] * v[:, 3:6] + cool * v[:, 7:10]
         v[:, :3] += v[:, 6:7] * SKY

@@ -106,35 +106,11 @@
       "lift": 3
     },
     {
-      "name": "Town hall of the village",
-      "at": [-387.06, 0.05, -53.885],
-      "turn": 5.54,
-      "size": [10.3, 7.6, 12.4],
-      "slices": 30,
-      "lift": 3
-    },
-    {
       "name": "Village church",
       "at": [-353.982, 0.1, -58.299],
       "turn": 5.54,
       "size": [9.4, 10, 12.2],
       "slices": 29,
-      "lift": 3
-    },
-    {
-      "name": "Spanish rooms",
-      "at": [-171.956, 0.45, -106.068],
-      "turn": 5.71,
-      "size": [14.7, 4.2, 7.3],
-      "slices": 17,
-      "lift": 3
-    },
-    {
-      "name": "Pavilion of the USSR",
-      "at": [-86.995, 0.3, -116.724],
-      "turn": 5.71,
-      "size": [29.7, 9.8, 10.4],
-      "slices": 25,
       "lift": 3
     },
     {
