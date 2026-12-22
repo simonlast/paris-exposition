@@ -669,6 +669,18 @@ layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 7. Ceiling is close to dead black; inner garlands are faceted khaki
 8. Baskets are hollow shells from the side and hang as separate dark buckets; the big window is milky fog
 
+**3abe1dfa, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. Baskets are now a mound of near-identical pellets, bunches of white bubbles down the row; the plate has a few larger segmented fruits at the centre and right among small ones
+2. The piers are matt charcoal where the plate has glossy black lacquer with sharp reflections
+3. Scrolls are flat beige cut-outs with a printed net, equal beads and broken stubby feather ends at the big scroll
+4. A stray dark block shows in the top corner of the curtain case, and the curtain's lower edge is ragged
+5. Threads are ruler straight, turn to grey noise from the side, and the case has a grey veil instead of the plate's dark reflected trees
+6. Planters are smooth clean boxes, too tall, and dark grey along the row where the plate's are all pale; planting is thin
+7. The ceiling is bright brown where the plate is near black
+
 **Next:** The gallery stops after two bays and turns into a beige building with square piers. The photograph has more than a dozen black bays running to the vanishing point.
 
 ## A45547
