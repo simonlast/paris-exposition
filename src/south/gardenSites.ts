@@ -30,7 +30,7 @@ export const court = {
   aisle: 1.56,
   plinth: { from: 5.72, to: 6.2, inner: 1.56, outer: 1.97, top: 0.01 },
   // Middle of each pergola, half its depth between posts, and half its span.
-  pergola: { at: 7.8, deep: 0.57, span: 1.69 },
+  pergola: { at: 7.65, deep: 0.5, span: 1.73 },
   // Wall fountains stand on the diagonals, this far out along both axes, and
   // their pools are filled to this height.
   fountain: 6.95,

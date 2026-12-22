@@ -680,12 +680,14 @@ function fountain() {
 // narrows to a point. Half the width at each distance from the wall.
 const channel = 0.15,
   neck = 0.95,
-  mouth = 1.86,
-  tip = 3.12
+  mouth = 2.5,
+  tip = 3.78,
+  // The pool lies this far below the channel, its kerb level with the grass.
+  drop = 0.09
 const poolEdge: [number, number][] = Array.from({ length: 17 }, (_, i) => {
   const a = (i / 16) * (Math.PI / 2)
   return [
-    0.47 * Math.pow(Math.cos(a), 0.85),
+    0.5 * Math.pow(Math.cos(a), 0.85),
     mouth + 0.06 + (tip - mouth - 0.06) * Math.pow(Math.sin(a), 0.92),
   ]
 })
@@ -776,7 +778,7 @@ function basin() {
           const t = i / 12
           return [
             channel + 0.05,
-            0.1 - 0.1 * Math.min(1, t * 2.4) ** 1.5,
+            0.1 - 0.1 * Math.min(1, t * 2.4) ** 1.5 - 0.04 * t,
             neck - 0.02 + (mouth - neck) * t,
           ]
         }),
@@ -786,19 +788,20 @@ function basin() {
     // Shoulder at the head of the pool, highest beside the spill.
     kerb(
       way([
-        [channel + 0.04, 0.02, mouth],
-        [channel + 0.1, 0.075, mouth + 0.01],
-        [channel + 0.2, 0.06, mouth + 0.03],
-        [0.47, 0.0, mouth + 0.06],
+        [channel + 0.04, -0.02, mouth],
+        [channel + 0.09, 0.06, mouth + 0.01],
+        [channel + 0.17, 0.075, mouth + 0.02],
+        [channel + 0.27, 0.0, mouth + 0.04],
+        [0.5, -drop, mouth + 0.06],
       ]),
       0.1,
     )
-    kerb(way(poolEdge.map(([x, z]): V3 => [x, 0.0, z])), 0.085)
+    kerb(way(poolEdge.map(([x, z]): V3 => [x, -drop, z])), 0.085)
   }
   // Rounded sills: one where the basin spills, one where the channel does.
   for (const [z, top, r] of [
     [neck, 0.0, 0.1],
-    [mouth + 0.02, -0.07, 0.12],
+    [mouth + 0.02, -0.085, 0.12],
   ])
     parts.push(
       sheet(
@@ -817,7 +820,7 @@ function basin() {
     )
   return fuse(...parts)
 }
-const pondTone = 0x3d4b43
+const pondTone = 0x20291f
 const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
   relief(
     'vacherot-water-' + kind,
@@ -995,9 +998,9 @@ const quarterLine: [number, number][] = [
     [0.97, 0.63],
     [0.63, 0.85],
     [0.27, 1.0],
-    [0.245, 1.8],
-    [0.37, 1.8],
-    [0.55, mouth + 0.04],
+    [0.245, mouth - 0.06],
+    [0.4, mouth - 0.06],
+    [0.58, mouth + 0.04],
     ...poolEdge
       .slice(1)
       .map(([x, z]): [number, number] => [
@@ -1172,9 +1175,12 @@ function corner() {
       'corner',
       () =>
         fuse(
-          ...[pond([[1.0, 0.02], ...front]), bowl(), rill(), pond(poolEdge).translate(0, -0.115, 0)].map(
-            (g) => painted(g, pondTone),
-          ),
+          ...[
+            pond([[1.0, 0.02], ...front]),
+            bowl(),
+            rill(),
+            pond(poolEdge).translate(0, -0.1 - drop, 0),
+          ].map((g) => painted(g, pondTone)),
         ),
       wider,
     )
@@ -1184,8 +1190,8 @@ function corner() {
         a = i * 2.4
       drum(
         r * Math.sin(a) * 0.85,
-        -0.114,
-        2.4 + r * Math.cos(a) * 1.3,
+        -0.099 - drop,
+        3.05 + r * Math.cos(a) * 1.3,
         0.04 + 0.014 * (i % 3),
         0.004,
         i % 3 ? 0x7d8a63 : 0x94996f,
