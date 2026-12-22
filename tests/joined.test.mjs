@@ -1,0 +1,217 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { hasVersions, joinParts, movesAlone, thinsBy, trimsOnly } from '../src/renderer/joined.ts'
+
+// Stands in for the card and keeps what it is asked to draw.
+function card() {
+  const drawn = []
+  const multi = { multiDrawElementsInstancedWEBGL: (...a) => drawn.push(a.map((v) => v.slice?.() ?? v)) }
+  const gl = {
+    getExtension: () => multi,
+    TRIANGLES: 4,
+    UNSIGNED_INT: 5125,
+    CULL_FACE: 1,
+    enable() {},
+    disable() {},
+  }
+  return { drawn, getContext: () => gl, info: { render: { calls: 0, triangles: 0 } } }
+}
+function eye(z = 10) {
+  const camera = new T.PerspectiveCamera(55, 1.5, 0.1, 1000)
+  camera.position.z = z
+  camera.updateMatrixWorld()
+  return camera
+}
+const finish = () => new T.MeshStandardMaterial()
+// Every copy that a group draws for the eye, as the shader would find it.
+function copies({ mesh, colour }) {
+  const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
+  mesh.material.onBeforeCompile(shader)
+  const { data } = shader.uniforms.joinedTable.value.image
+  const first = mesh.geometry.attributes.joinedFirst.getX(0)
+  const list = []
+  colour.counts.forEach((count, piece) => {
+    if (!count) return
+    const base = data[first + piece]
+    const rows = base < 0 ? 5 : 4
+    for (let k = 0; k < colour.copies[piece]; k++) {
+      const at = (Math.abs(base) + rows * k) * 4
+      const row = (i) => Array.from(data.subarray(at + i * 4, at + i * 4 + 4))
+      const place = new T.Matrix4().set(...row(0), ...row(1), ...row(2), 0, 0, 0, 1)
+      list.push({ place, colour: row(3), own: row(4), count, start: colour.starts[piece] / 4 })
+    }
+  })
+  return list
+}
+const corners = (group, { start, count }) => {
+  const { index, attributes } = group.mesh.geometry
+  return Array.from({ length: count }, (_, i) =>
+    new T.Vector3().fromBufferAttribute(attributes.position, index.array[start + i]).toArray(),
+  )
+}
+
+test('parts of one finish become one object that keeps shape, place and colour', () => {
+  const scene = new T.Scene(),
+    material = finish()
+  const box = new T.BoxGeometry(1, 2, 3),
+    ball = new T.SphereGeometry(1, 6, 5)
+  const a = new T.InstancedMesh(box, material, 2)
+  a.setMatrixAt(0, new T.Matrix4().makeRotationY(0.4).setPosition(1, 0, 0))
+  a.setMatrixAt(1, new T.Matrix4().makeTranslation(-1, 0, 0))
+  a.setColorAt(0, new T.Color(1, 0, 0))
+  a.setColorAt(1, new T.Color(0, 0.5, 0))
+  const b = new T.InstancedMesh(ball, material, 1)
+  b.setMatrixAt(0, new T.Matrix4().makeScale(2, 1, 1))
+  b.setColorAt(0, new T.Color(0, 0, 1))
+  scene.add(a, b)
+  scene.updateMatrixWorld()
+  const { groups, prepare } = joinParts(card(), scene)
+  assert.equal(groups.length, 1)
+  assert.equal(scene.children.length, 1)
+  prepare(eye(), undefined, false)
+  const found = copies(groups[0])
+  assert.equal(found.length, 3)
+  const reds = found.filter((c) => c.colour[0] === 1 && !c.colour[2])
+  assert.equal(reds.length, 1)
+  const want = new T.Matrix4()
+  a.getMatrixAt(0, want)
+  want.elements.forEach((v, i) => assert.ok(Math.abs(v - reds[0].place.elements[i]) < 1e-6))
+  const flat = box.toNonIndexed().attributes.position
+  assert.deepEqual(corners(groups[0], reds[0]).flat().map(Math.fround), Array.from(flat.array))
+  assert.equal(
+    corners(
+      groups[0],
+      found.find((c) => c.colour[2] === 1),
+    ).length,
+    ball.index.count,
+  )
+})
+
+test('what is hidden, behind or for a mirror leaves the frame, and comes back', () => {
+  const scene = new T.Scene(),
+    material = finish()
+  const [near, aside, mirror] = [0, 500, 0].map((x) => {
+    const mesh = new T.Mesh(new T.BoxGeometry(), material)
+    mesh.position.x = x
+    scene.add(mesh)
+    return mesh
+  })
+  assert.ok(aside)
+  mirror.layers.set(4)
+  scene.updateMatrixWorld()
+  const joined = joinParts(card(), scene)
+  const [group] = joined.groups
+  const count = (camera = eye(), hidden, casting = false) => {
+    joined.prepare(camera, hidden, casting)
+    return copies(group).length
+  }
+  assert.equal(count(), 1)
+  assert.equal(
+    count(eye(), () => true),
+    0,
+  )
+  near.visible = false
+  assert.equal(count(), 0)
+  assert.equal(group.mesh.visible, false)
+  count(eye(), undefined, true)
+  assert.equal(group.mesh.visible, true, 'it may still cast a shadow')
+  const back = eye()
+  back.layers.set(4)
+  assert.equal(count(back), 1)
+})
+
+test('each copy takes the version for its own distance', () => {
+  const scene = new T.Scene()
+  const shapes = [new T.SphereGeometry(1, 16, 12), new T.SphereGeometry(1, 5, 4)]
+  const mesh = new T.InstancedMesh(shapes[0], finish(), 2)
+  mesh.setMatrixAt(0, new T.Matrix4())
+  mesh.setMatrixAt(1, new T.Matrix4().makeTranslation(0, 0, -300))
+  hasVersions(mesh, { shapes, cells: [0, 0.1] })
+  scene.add(mesh)
+  scene.updateMatrixWorld()
+  const joined = joinParts(card(), scene)
+  joined.prepare(eye(), undefined, false)
+  assert.deepEqual(
+    copies(joined.groups[0]).map((c) => c.count),
+    shapes.map((g) => g.index.count),
+  )
+})
+
+test('a set that thins with distance draws the first part of its list', () => {
+  const scene = new T.Scene()
+  const mesh = new T.Mesh(new T.SphereGeometry(1, 16, 12), finish())
+  thinsBy(mesh, () => 0.25)
+  mesh.onBeforeRender = () => {}
+  scene.add(mesh)
+  scene.updateMatrixWorld()
+  const joined = joinParts(card(), scene)
+  joined.prepare(eye(), undefined, false)
+  const all = mesh.geometry.index.count
+  assert.equal(copies(joined.groups[0])[0].count, 3 * Math.ceil(all / 12))
+})
+
+test('a set filled again and a mesh on a hinge are written into the table again', () => {
+  const scene = new T.Scene()
+  const beds = new T.InstancedMesh(new T.BoxGeometry(), finish(), 3)
+  beds.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  beds.boundingSphere = new T.Sphere(new T.Vector3(), 5)
+  beds.geometry.setAttribute(
+    'dim',
+    new T.InstancedBufferAttribute(new Uint8Array(12), 4, true).setUsage(T.DynamicDrawUsage),
+  )
+  beds.count = 0
+  const hinge = new T.Group(),
+    leaf = new T.Mesh(new T.BoxGeometry(), finish())
+  hinge.add(leaf)
+  movesAlone(hinge)
+  scene.add(beds, hinge)
+  scene.updateMatrixWorld()
+  const joined = joinParts(card(), scene)
+  const bed = joined.groups.find((g) => g.items[0].mesh === beds)
+  const door = joined.groups.find((g) => g.items[0].mesh === leaf)
+  joined.prepare(eye(), undefined, false)
+  assert.equal(copies(bed).length, 0)
+  beds.count = 2
+  beds.setMatrixAt(0, new T.Matrix4().makeTranslation(1, 0, 0))
+  beds.setMatrixAt(1, new T.Matrix4().makeTranslation(2, 0, 0))
+  beds.geometry.attributes.dim.array.set([255, 0, 0, 0, 0, 255, 0, 0])
+  beds.instanceMatrix.needsUpdate = true
+  hinge.position.x = 3
+  hinge.updateMatrixWorld()
+  joined.prepare(eye(), undefined, false)
+  assert.deepEqual(
+    copies(bed).map((c) => [c.place.elements[12], ...c.own]),
+    [
+      [1, 1, 0, 0, 0],
+      [2, 0, 1, 0, 0],
+    ],
+  )
+  assert.equal(copies(door)[0].place.elements[12], 3)
+})
+
+test('meshes with hooks of their own, glass and numbers that change stay apart', () => {
+  const scene = new T.Scene()
+  const mesh = (change) => {
+    const m = new T.Mesh(new T.BoxGeometry(), finish())
+    change(m)
+    scene.add(m)
+    return m
+  }
+  const kept = [
+    mesh((m) => (m.onBeforeRender = () => {})),
+    mesh((m) => (m.material.transparent = true)),
+    mesh((m) => m.geometry.setAttribute('handoff', m.geometry.attributes.normal)),
+  ]
+  const trimmed = mesh((m) => {
+    m.onBeforeRender = () => {}
+    trimsOnly(m.onBeforeRender)
+  })
+  scene.updateMatrixWorld()
+  joinParts(card(), scene)
+  assert.deepEqual(
+    kept.map((m) => m.parent),
+    [scene, scene, scene],
+  )
+  assert.equal(trimmed.parent, null)
+})
