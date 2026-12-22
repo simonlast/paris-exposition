@@ -103,7 +103,8 @@ const pockets: Pocket[] = [
 ]
 
 // The petal and the leaf under it catch the light in the middle in every
-// plate, so they swell a little: centre, half width, half height and rise.
+// plate, so they swell a little and die away into the face. With an edge they
+// looked like loose balls: centre, half width, half height and rise.
 const swells = [
   [62, 33.4, 18, 10.6, 0.006],
   [57.6, 58.6, 13, 8.6, 0.005],
@@ -270,9 +271,9 @@ function cast(left: boolean, crown: boolean, least: number) {
         const a = (2 * Math.PI * turn) / around,
           [u, v] = [Math.cos(a), -Math.sin(a)]
         // Metres of rise for each metre along either axis of the half tile.
-        const slope = 4 * rise * r ** 3
+        const slope = 4 * rise * r * (1 - r * r)
         return {
-          at: [[x + rx * r * u, y + ry * r * v], -rise * (1 - r ** 4), 1] as [P, number, number],
+          at: [[x + rx * r * u, y + ry * r * v], -rise * (1 - r * r) ** 2, 1] as [P, number, number],
           normal: [((left ? -1 : 1) * slope * u) / ((rx / 100) * w), (-slope * v) / ((ry / 100) * h), 1],
         }
       }
