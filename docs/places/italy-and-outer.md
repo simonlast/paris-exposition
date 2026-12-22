@@ -59,6 +59,16 @@ Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/british
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
 
+## Alsace (plots 118 and 119)
+
+Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../../research/atlas/alsace.md).
+
+- The two fronts are parallel and 10.05 m apart. Four plates and the plan agree, so do not move one alone.
+- Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/outer/plan.ts`.
+- The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
+- The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
+- Open: the figure in the medallion of the loggia, the market with its brass lamps and carpets, the show inside the hall.
+
 ## Plans from the official report
 
 The report's plans show the walls of every pavilion. They are for measuring and are not published here. On plan VII, turned 180 degrees, one metre is 12.74 pixels and north leans 6.5 degrees. The two north pylons of the bridge tie it to the scene to about 1.5 m.
