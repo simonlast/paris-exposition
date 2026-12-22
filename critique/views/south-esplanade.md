@@ -124,6 +124,74 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 
 **Next:** Road fills the lower half and is a blurred cream smear; the plate has grit and crossing, curving wheel tracks
 
+## A45505
+
+**Sèvres · Inside the garden** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45505.webp" width="300" alt="Photograph A45505"> |  |
+| Outline score |  |
+
+**south esplanade f920f990, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Both large reclining nudes are missing: the plinth by the pool is empty and there is nothing white behind the clipped balls
+2. The crowns of the two urns are turned: the left one should show the plain shaft at the front, the right one a tall scroll. Scroll backs break into dark stripes and the beading at the foot into black and white fragments
+3. The clipped cone has holes that show a smooth grey-brown inner shell, and a domed top; the photograph's is closed and cut flat
+4. The floor of the court is almost pure white, without the photograph's curved and banded pattern, and spiky grass grows where it has paving
+5. Sky and leaves show through slits between the roof boards of the gallery, and its upper windows stand in pairs instead of fives
+6. The chain across the low wall in the middle is hidden by a blank slab, and the ribs on the pier edges are fat rolls instead of a fine toothed edge
+7. The pots are too tall with smeared relief, the pool's tiles a stretched blue blur, and the flower trough should be broad, grey and straight-sided
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 left urn | fail | fail | crown turned, scroll backs striped |
+| 02 right urn | fail | fail | crown turned, broken beading |
+| 03 piers and chains | fail | fail | chain hidden by a blank slab |
+| 04 clipped balls | fail | fail | pots too tall, figure missing |
+| 05 pool edge | fail | fail | empty plinth |
+| 06 clipped cone | fail | fail | inner shell shows through holes |
+| 07 tiled wall and paving | fail | fail | paving burnt white |
+| 08 gallery | fail | fail | sky through the roof |
+
+**Next:** Both large reclining nudes are missing: the plinth by the pool is empty and there is nothing white behind the clipped balls
+
+## A45582
+
+**Avenue · Laurel, Sèvres and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45582.webp" width="300" alt="Photograph A45582"> |  |
+| Outline score |  |
+
+**south esplanade 268a08c2, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The laurel's leaves are flat, folded, pointed pieces like ivy; the photograph has narrow, blunt leaves in upright sprays on a slimmer cone that narrows into the flowers
+2. A bare white path cuts behind and right of the laurel, and the grass stops in a ruler-straight cut; the photograph has unbroken planting and verge
+3. The geraniums are too many, too red and evenly scattered; pale leaves dominate in the photograph, and the airy rose bush at the left has become a flat disc of leaves on a rod
+4. At the left stand three identical young conifers and an extra cone where the photograph has a pergola thick with climbers
+5. The curved pavilion's slates are a smeared, repeated print with a pale slab behind the middle gable, its row of dark slots is blank, and the second lamp should be a single post with one round head
+6. The crowns of the great urns read as melted lumps, and the long wall is blotchy without joints or openings
+7. The wine tower's panes are opaque white or black cards, and a flag hangs before its tall windows
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 laurel | fail | fail | pointed folded leaves, too broad |
+| 02 foot and bed | fail | fail | bare white path |
+| 03 lamp | fail | fail | facets on globe and shade |
+| 04 Sèvres and bridge | fail | fail | urn crowns melted |
+| 05 curved pavilion | fail | fail | smeared slates |
+| 06 wine tower | fail | fail | opaque panes |
+| 07 roses and pavilion | fail | fail | three identical conifers |
+| 08 kerb and road | fail | fail | straight cut in the grass |
+
+**Next:** The laurel's leaves are flat, folded, pointed pieces like ivy; the photograph has narrow, blunt leaves in upright sprays on a slimmer cone that narrows into the flowers
+
 ## A47957S
 
 **The avenue in November** · matters 5 of 5
@@ -3029,28 +3097,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47131S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47131S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47131S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 79 | 78 | 78 | 78 | 78 |
-
-## A45505
-
-**Sèvres · Inside the garden** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45505.webp" width="300" alt="Photograph A45505"> |  |
-| Outline score |  |
-
-**Next:** The reclining figures on the bases at the walks.
-
-## A45582
-
-**Avenue · Laurel, Sèvres and the wine tower** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45582.webp" width="300" alt="Photograph A45582"> |  |
-| Outline score |  |
-
-**Next:** Our wine tower stands about 1 m lower than in the plate.
 
 ## A47125S
 
