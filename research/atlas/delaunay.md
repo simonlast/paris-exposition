@@ -1,5 +1,7 @@
 # Plot 16 · Boutique Simultané
 
+> **Rebuilt on 22 December 2026.** The two photographs show one see-through stall with a double-faced folding screen between its windows, not two closed rooms. The current reconstruction, its evidence and what is inferred are in [storefronts.md](../storefronts.md). The notes below record the earlier readings of the plates.
+
 **Two separate photographs identify the two faces of WN2.** [Plan V, key](https://cnum.cnam.fr/GIFS/GDFOLXAE11/0021.T.0.2185.2725.gif), [numbered locations](https://cnum.cnam.fr/GIFS/GDFOLXAE11/0022.P.5.4640.2723.gif) and the [period card, reproduced on p.100](https://guillermodeosma.com/pdf/arte_nuevo_1914_1936.pdf#page=106) put Delaunay and Heim at 16. The [Bilbao museum’s 1925 album record](https://museotik.euskadi.eus/title-sonia-delaunay-her-paintings-her-objects-her-simultaneous-fabric-her-fashions/object-album/museotik-ca-365015/webmus00-contenedor/en/) and [Bard exhibition](https://exhibitions.bgc.bard.edu/soniadelaunay/maison-sonia-marketing/) also identify leather-goods collaborator Girau-Gilbert. The reconstruction puts both lettered panels at the south end of the concession. Walk from the avenue to the quay and the lettering changes sides in the view. The arrangement of the names and the displays also changes.
 
 ## Avenue · looking west

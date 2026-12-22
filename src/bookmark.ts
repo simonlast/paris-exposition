@@ -1,3 +1,4 @@
+import { summit } from './flight.ts'
 import {
   airspace,
   extent,
@@ -8,47 +9,43 @@ import {
   walkingEye,
   type Place,
   type View,
-} from './model'
+} from './model.ts'
 
-export const revision = import.meta.env.VITE_BUILD?.slice(0, 12) || 'local'
 type State = { view: View; index: number; site?: Place; air: boolean; screen: string }
 
-// Keep the core camera tuple readable. Optional panel state lives in the same fragment.
+// The address bar always holds the current view, so copying it shares it.
+// The camera tuple stays readable. Optional state follows in the fragment.
 export function bookmark({ view, index, site, air, screen }: State, options: URLSearchParams) {
-  const url = new URL(location.pathname, location.origin)
-  if (revision !== 'local') url.searchParams.set('v', revision)
   const { x, z, y, yaw, pitch } = view
   const coords = [index, x, z, y, yaw % 360, pitch, +air, site ? places.indexOf(site) : -1, screen]
     .map((v) => (typeof v === 'number' ? +v.toFixed(4) : v))
     .join(',')
-  options.set('build', revision)
-  options.set(
-    'vp',
-    [innerWidth, innerHeight, devicePixelRatio, Number(navigator.maxTouchPoints > 0)].join('x'),
-  )
-  url.hash = coords + '&' + options.toString()
-  return url.href
+  const more = options.toString()
+  return '#' + coords + (more && '&' + more)
 }
 
 export function parseBookmark(hash: string) {
   const [pose, ...options] = hash.slice(1).split('&')
   const parts = pose.split(',')
   const [index, x, z, y, yaw, pitch, f, p] = parts.slice(0, 8).map(Number)
+  // Only a photograph taken from an aeroplane may stand above the map.
+  const sky = options.some((o) => o.startsWith('match=')) ? airspace : undefined
   if (
     parts.length !== 9 ||
     !stops[index] ||
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
-    x < (f ? airspace : extent).west ||
+    x < (sky ?? extent).west ||
     x > extent.east ||
-    z < airspace.north ||
-    z > (f ? airspace.south : 631) ||
-    y < (f ? flightFloor(x, z) : walkingEye) ||
-    y > airspace.top ||
+    z < -424 ||
+    z > (sky?.south ?? 640) ||
+    y < (f ? Math.min(walkingEye, flightFloor(x, z)) : walkingEye) ||
+    y > (sky?.top ?? summit.y) ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))
   )
     return
+  // Comparisons once had a page of their own. Its links still open.
   const screen = parts[8]
   if (!['explore', 'map', 'archive', 'comparisons'].includes(screen)) return
   return {

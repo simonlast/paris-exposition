@@ -53,8 +53,15 @@ import { avenueLamps } from './south/avenueLamps.ts'
 // draw their numbers, or every later tree would change.
 const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
 
-function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed') {
-  flowerBed(x, z, w, d, { flowers })
+function bed(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  flowers: 'scarlet' | 'mixed' = 'mixed',
+  drawn = true,
+) {
+  if (drawn) flowerBed(x, z, w, d, { flowers })
   // The former beds drew two samples a metre. Later trees depend on them.
   for (let j = 0; j < Math.min(d, 28); j++) for (let i = 0; i < 2; i++) rnd()
 }
@@ -476,14 +483,26 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         oval(x, h - 0.02, z, r * 3.6, r * 4.1, r * 3.6, 0xf0ebe1)
         drum(x, h + 0.033, z, r * 1.38, 0.064, dark, 12, 0.7)
       }
-    } else bed(-15, 156, 9, 16)
+    }
+    // The street between the gardens is only paving, and this bed ends south
+    // of it. Keep the samples of the longer beds that stood here before.
+    for (let i = 0; i < (s < 0 ? 64 : 32); i++) rnd()
+    // A47970 shows none on the west side.
+    if (s > 0) flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
-    for (const z of s < 0 ? [197] : [197, 226]) bed(15 * s, z, 9, 16)
+    if (s > 0) bed(15, 226, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
       // Between the kerb, 10 m from the axis on Plumet's plan, and the
       // gallery fronts. A47957S.
+      if (s < 0 && z === 323) {
+        // Vacherot's border takes this stretch, with turf at its end. A45549S.
+        for (let i = 0; i < 38; i++) rnd()
+        groundBox(-11.35, 0, 321.9, 2.7, 0.062, 7.2, 0x4a452c)
+        lawn(-11.35, 321.9, 2.7, 7.2, 0.064)
+        continue
+      }
       bed(11.9 * s, z, 1.5, 19, 'scarlet')
       for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
     }

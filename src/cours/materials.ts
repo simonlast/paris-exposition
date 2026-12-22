@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { muralPanel, murals } from './murals.ts'
 import { uvSpan, type Finish } from './form.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
@@ -119,10 +118,6 @@ function turf() {
   }
   return texture(data, size)
 }
-
-// The murals are the slowest drawing here. The workshop may ink them first.
-let inked: Uint8Array<ArrayBuffer> | undefined
-export const keepMurals = (data: Uint8Array<ArrayBuffer>) => void (inked = data)
 
 export const lawnDepth = 0.045
 // Restore the compact attributes that Form.geometry writes. Each finish keys
@@ -373,44 +368,5 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
         )
         .replace('#include <color_fragment>', '')
   }
-  const lines = new T.DataTexture(
-    inked ?? murals(),
-    muralPanel.width * muralPanel.count,
-    muralPanel.height,
-    T.RedFormat,
-  )
-  lines.magFilter = T.LinearFilter
-  lines.minFilter = T.LinearMipmapLinearFilter
-  lines.generateMipmaps = true
-  lines.anisotropy = 8
-  lines.unpackAlignment = 1
-  lines.needsUpdate = true
-  const mural = new T.MeshStandardMaterial({ vertexColors: true, map: lines, roughness: 0.9 })
-  mural.onBeforeCompile = (s) => {
-    s.uniforms.lime = { value: finishes.stucco.map }
-    s.fragmentShader =
-      'uniform sampler2D lime;\n' +
-      s.fragmentShader.replace('#include <map_fragment>', '').replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-           float ink=texture2D(map,vMapUv).r;
-           float skin=texture2D(lime,vMapUv*vec2(6.8,3.5)).g-.245;
-           diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.5*skin),vec3(.085,.105,.13)*(1.+skin),.93*ink);`,
-      )
-  }
-  return packed({
-    plaster,
-    stone,
-    wood,
-    weave,
-    tile,
-    metal,
-    zinc,
-    glass,
-    lattice,
-    pane,
-    leaf,
-    lawn,
-    mural,
-  })
+  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf, lawn })
 }

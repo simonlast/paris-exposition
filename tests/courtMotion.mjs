@@ -12,9 +12,9 @@ import { rad, walkable } from '../src/model.ts'
 
 // A nearby grille moves several pixels against its background. Compare
 // the same exposed patches of plaster on consecutive frames separately.
-const view = { x: 28.35, z: 102.95, yaw: 98, pitch: 12 }
-const salons = { x: 38.9, z: 126, yaw: -9, pitch: 26 }
-const cases = { x: 25.04, z: 103.25, yaw: 134, pitch: 20 }
+const view = { x: 29.55, z: 109.45, yaw: 98, pitch: 12 }
+const salons = { x: 40.1, z: 132.5, yaw: -9, pitch: 26 }
+const cases = { x: 26.24, z: 109.75, yaw: 134, pitch: 20 }
 // Test process only. ObjectBVH uses a temporary Mesh to test each instance.
 T.Mesh.prototype.raycast = acceleratedRaycast
 function wallPairs(view, panel = false) {
@@ -180,7 +180,7 @@ try {
     },
     {
       views: [
-        { name: 'garden', view: { x: 52.45, z: 128.65, yaw: 65, pitch: -4 } },
+        { name: 'garden', view: { x: 53.65, z: 135.15, yaw: 65, pitch: -4 } },
         { name: 'entrance', view, pairs: wallPairs(view) },
         { name: 'salons', view: salons, pairs: wallPairs(salons) },
         { name: 'cases', view: cases, pairs: wallPairs(cases, true) },

@@ -1,3 +1,4 @@
+import { address } from './address.mjs'
 import { execFileSync } from 'node:child_process'
 import { checkDeckLight } from './riverLight.mjs'
 import assert from 'node:assert/strict'
@@ -134,9 +135,7 @@ async function fly() {
     completed: window.walkCompleted,
   }))
   await page.keyboard.press('h')
-  await page.click('#share')
-  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
-  const camera = await page.evaluate(() => navigator.clipboard.readText())
+  const camera = await address(page)
   const x = Number(new URL(camera).hash.split(',')[1])
   assert.ok(x > -94 && x < -80, 'The camera must fly upstream over the water')
   assert.ok(!report.disjoint, 'GPU timer reset')

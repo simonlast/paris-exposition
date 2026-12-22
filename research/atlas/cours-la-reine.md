@@ -5,7 +5,7 @@ Each building is drawn in its own frame, with its front on +z, in `src/cours/`. 
 | Building             | Plates                                         | What fixes the scale                                     |
 | -------------------- | ---------------------------------------------- | -------------------------------------------------------- |
 | Poland               | A45677, A45411S, A45678S                       | The 10.34 m width of the plot on the master plan         |
-| Sweden               | A45526, A45691                                 | The basin shared with Poland, 27.2 m from front to front |
+| Sweden               | A45526, A45691, A46147S                        | The basin shared with Poland, 27.2 m from front to front |
 | Monaco               | A45403                                         | The width of the plot on the plan                        |
 | Japan                | A45712S, A46150S, A47063S, report plate LXXXII | The Belgian tower behind the house in A46150S            |
 | Porte de la Concorde | A47212S, report plate XXIII                    | The spacing of the piers around the ring                 |
@@ -13,7 +13,7 @@ Each building is drawn in its own frame, with its front on +z, in `src/cours/`. 
 
 ## Comparison cameras
 
-Fourteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The others compare against the 960 pixel preview until a larger copy can be fetched. A47214S repeats A47212S, and A45400S and plate XCIII repeat A45401S, so they are left out. The two Czechoslovak plates are 800 pixel copies from the open data portal of the Hauts-de-Seine and carry the museum's mark in one corner. A45411S was taken 17 m behind the Polish gate, inside the west end of the Dutch plot, so the stand-in for the Dutch pavilion now starts further east. The light for each plate is an estimate from its faint shadows.
+Fifteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The others compare against the 960 pixel preview until a larger copy can be fetched. A47214S repeats A47212S, and A45400S and plate XCIII repeat A45401S, so they are left out. The two Czechoslovak plates are 800 pixel copies from the open data portal of the Hauts-de-Seine and carry the museum's mark in one corner. A45411S was taken 17 m behind the Polish gate, inside the west end of the Dutch plot, so the stand-in for the Dutch pavilion now starts further east. The light for each plate is an estimate from its faint shadows.
 
 ## Read from the plates
 
@@ -34,7 +34,10 @@ Fourteen cameras are in `src/coursSurvey.ts`. A46150S has a full scan. The other
 
 - **Poland:** two pale grey slopes meeting on a ridge, a light kerb round the lantern and nothing else. The width of the zinc sheets, the rolls between them and the gutters are too small to see and follow Paris practice. The dark edge flashing is in A45678S.
 - **The hall under the lantern** follows A45684S, A45685S and A73293: black faceted columns, stepped beam, grey ceiling, black dado and a floor of large triangles. The exact floor pattern is only partly visible. Zofia Stryjeńska's painted panels are still blank.
-- **Still to do:** Monaco has a pale rim, a dark gutter and a low skylight in four strips. Sweden has a dark ribbed roof with a round bite in each long side and two skylights.
+- **Sweden:** A-144_0025 gives a building about 20 m long, a dark ribbed roof, two pale skylights and a round bite in each long side with a white parapet. A46147S and A46148S show the avenue bite from the ground, with its tall door, niche, cauldrons and steps, and A73813X shows the tall and round windows of the river wing. The chord of the bite comes from the fit of A46147S and is good to about 0.4 m. The river side is left without a door because no photograph shows one. The number and pitch of the ribs, the panels of the door and the avenue windows are inferred.
+- **Monaco:** three gabled skylights behind a broad pale rim and a dark gutter, and two tall openings in the west wall, all from A-144_0025. The bars and the whitened glass are inferred.
+- **Czechoslovakia:** a flat pale roof with one joint across it, three pale piers at the west end with two tall lights between them, and something low in front, built as a porch. Its posts and joints are inferred.
+- **Porte de la Concorde:** A-144_0005, A-144_0025 and D-117_0002 look down into the ten dishes. They are pale and hollow, with a few dark things in each, built as lamps.
 
 ## The Japanese garden veranda
 

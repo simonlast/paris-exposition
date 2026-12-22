@@ -28,12 +28,18 @@ export const monuments = {
   Horizon: [horizon],
 } satisfies Record<string, ((m: Mass) => void)[]>
 export type Monument = keyof typeof monuments
-const casting: Monument[] = ['Grand Palais', 'Petit Palais', 'Invalides station', 'Pavilion roofs']
 export function raiseMonument(name: Monument) {
   const m = new Mass()
   for (const draw of monuments[name]) draw(m)
   return m.shape()
 }
+// The buildings close enough for their shadows to be seen.
+const casting = new Set<Monument>([
+  'Grand Palais',
+  'Petit Palais',
+  'Invalides station',
+  'Pavilion roofs',
+])
 const raised = new Map<Monument, T.BufferGeometry>()
 export const keepMonument = (name: Monument, shape: T.BufferGeometry) => raised.set(name, shape)
 
@@ -51,7 +57,7 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
     const mesh = new T.Mesh(raised.get(name) ?? raiseMonument(name), distant ? far : near)
     mesh.name = name
     mesh.receiveShadow = true
-    mesh.castShadow = casting.includes(name)
+    mesh.castShadow = casting.has(name)
     scene.add(mesh)
   }
   for (const mesh of scene.children.slice(first))

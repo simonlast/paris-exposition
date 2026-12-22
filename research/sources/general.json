@@ -80,14 +80,15 @@
    "lamps-bridge"
   ]
  },
- "bdtopo": {
+ "bdtopo-ign": {
   "type": "plan",
-  "title": "BD TOPO, buildings, roads, water and woods",
+  "title": "BD TOPO · Buildings, streets and water of Paris",
   "maker": "IGN",
-  "archive": "Géoplateforme",
+  "date": "2026",
+  "archive": "IGN, Géoplateforme",
   "link": "https://geoservices.ign.fr/bdtopo",
   "licence": "Etalab 2.0",
-  "shows": "Outlines and gutter heights of the houses around the grounds. Later buildings are lowered to the old cornice.",
+  "shows": "Surveyed outlines and heights of the city around the grounds.",
   "supports": [
    "*"
   ],

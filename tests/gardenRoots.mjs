@@ -70,7 +70,7 @@ export function checkGardenRoots(scene) {
         Math.abs(m.elements[5] - (pomoneHedge.rim - soilDepth)) < 0.001
       ) {
         beds.push({ inv: m.clone().invert() })
-      } else if (x > 35 && x < 44 && z > 120 && z < 138 && y < 2) {
+      } else if (x > 36.2 && x < 45.2 && z > 126.5 && z < 144.5 && y < 2) {
         // Three circular vessel fills, the low bed attached to the
         // pavilion, and both inclined banks flanking the stair.
         const h = m.elements[5],

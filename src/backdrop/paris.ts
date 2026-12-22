@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { file } from '../files.ts'
+import { Pictures } from '../renderer/pictures.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
@@ -38,19 +40,16 @@ export async function loadCity() {
   const built = new Promise<Built>((done, fail) => {
     worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
     worker.onerror = (e) => fail(Error(e.message || 'Cannot build the city'))
-    worker.postMessage(new URL('./city/houses.bin', document.baseURI).href)
+    worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
   })
-  const pictures = new T.TextureLoader()
+  const pictures = new Pictures()
   const [city, picture, kerbs] = await Promise.all([
     built,
-    pictures.loadAsync('./city/ground.webp'),
-    pictures.loadAsync('./city/kerbs.webp'),
+    pictures.loadAsync('./city/ground.webp', undefined, false),
+    pictures.loadAsync('./city/kerbs.webp', undefined, false),
   ])
   worker.terminate()
-  for (const each of [picture, kerbs]) {
-    each.flipY = false
-    each.anisotropy = 4
-  }
+  picture.anisotropy = kerbs.anisotropy = 4
   kerbs.format = T.RedFormat
   loaded = { ...city, picture, kerbs }
 }

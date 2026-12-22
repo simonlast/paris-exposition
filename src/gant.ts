@@ -1,19 +1,43 @@
 import { backedPane, beam, both, box, drum, group, relief } from './kit.ts'
-import { gantCorners, gantHood, gantGable, gantPainting, gantTitle } from './gantFace.ts'
+import {
+  gantCorners,
+  gantHood,
+  gantGable,
+  gantLeaf,
+  gantPainting,
+  gantTile,
+  gantTitle,
+} from './gantFace.ts'
 import type { Place } from './model.ts'
 
 // A47967S, A47096S, A45593S and La Construction moderne, 4 Oct 1925.
 // Long faces look across and away from the avenue. +Z is the rear stair.
-const coffee = 0xd6b996,
-  plaster = 0xe7d9bf,
-  edge = 0xf2e4ca,
-  plasterShade = 0xc7b699
-const ochre = 0xbe9859,
-  goldLeaf = 0xedca81,
-  paint = 0x75513b,
-  joinery = 0x493c33
+// Both autochromes put the walls level with sunlit paving, so the coat is
+// near white and only the shop panels hold a trace of buff.
+const coffee = 0xe2d9c8,
+  plaster = 0xece7dc,
+  edge = 0xf4efe5,
+  plasterShade = 0xcfc8ba
+const ochre = 0xcdbb9a,
+  goldLeaf = 0xdcc798,
+  paint = 0x9a846e,
+  joinery = 0x493c33,
+  tileLine = 0xd8cfbe,
+  leafShade = 0xb3a78f
 function title(y: number, z: number, scale = 1) {
   relief('gant-title', gantTitle, 0, y, z + 0.009, scale, 1, 1, goldLeaf)
+}
+
+// Square pressed tiles between the plinth and the band, nine courses high.
+// A47096S resolves the curl, its leaf and the open joints beside the door.
+function tiles(x: number, y: number, columns: number, rows: number, w = 0.55, z = 0.004) {
+  for (let i = 0; i < columns; i++)
+    for (let j = 0; j < rows; j++) {
+      const left = i % 2 === 0
+      const at = [x + i * w, y + j * 0.53, z, w, 0.53, 1] as const
+      relief('gant-tile-' + left, () => gantTile(left), ...at, tileLine)
+      relief('gant-leaf-' + left, () => gantLeaf(left), ...at, leafShade)
+    }
 }
 
 function caseFront(north: boolean) {
@@ -150,6 +174,9 @@ export function gant(p: Place) {
       a > 0 ? coffee : plaster,
       a > 0 ? 0 : 180,
     )
+  // Fit whole tiles between each projecting bay and the corner.
+  const side = (end - 5.06) / 3,
+    rearTile = (west - 2.765) / 2
   const slope = Math.atan2(0.53, west)
   for (const a of both) {
     box(
@@ -167,9 +194,18 @@ export function gant(p: Place) {
     for (let i = -8; i <= 8; i++)
       beam(0, p.h + 0.558, i * 0.854, a * west, p.h + 0.028, i * 0.854, 0.028, 0.038, joinery)
     group(-a * west, 0, 0, 90 * a, () => {
-      for (const side of both) group(side * 2.943, 0, 0, 0, () => caseFront(side * a < 0))
+      tiles(-end + 0.02, 0.19, 3, 9, side)
+      tiles(-0.825, 0.19, 3, 9)
+      tiles(end - 0.02 - 3 * side, 0.19, 3, 9, side)
+      for (const b of both) group(b * 2.943, 0, 0, 0, () => caseFront(b * a < 0))
     })
   }
-  group(0, 0, end, 0, rear)
+  group(0, 0, end, 0, () => {
+    rear()
+    tiles(0.02 - west, 0.19, 2, 9, rearTile)
+    tiles(2.745, 0.19, 2, 9, rearTile)
+    tiles(-1.45, 0.72, 2, 5, 0.465)
+    tiles(0.52, 0.72, 2, 5, 0.465)
+  })
   group(0, 0, -end, 180, entrance)
 }

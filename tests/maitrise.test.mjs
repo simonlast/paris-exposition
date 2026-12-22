@@ -4,11 +4,11 @@ import assert from 'node:assert/strict'
 import { maitrise } from '../src/maitrise.ts'
 import { maitriseHeight, maitriseHit, sideCentre, glassX } from '../src/maitriseSites.ts'
 import { flush } from '../src/kit.ts'
-import { planted } from '../src/gardens.ts'
+import { seedlings } from '../src/bedding.ts'
 
 const scene = new T.Scene()
 maitrise()
-const plants = planted().flatMap(({ sprouts }) => sprouts)
+const plants = seedlings().flatMap(({ plants }) => plants)
 flush(scene, new T.MeshBasicMaterial())
 scene.updateMatrixWorld()
 const ray = new T.Raycaster()
@@ -84,7 +84,9 @@ test('June triptych and inset planter stay distinct from the single south light'
     // Soil in the trough, below its lip.
     assert.ok(face(0.071, z, 4.97) > 9.931)
     // A full trough stands in the recess and trails over its lip.
-    const trough = plants.filter((p) => Math.abs(p.x) < 2.4 && p.y > 4.7 && p.y < 5.2 && p.z * Math.sign(z) > 9.4)
+    const trough = plants.filter(
+      (p) => Math.abs(p.x) < 2.4 && p.y > 4.7 && p.y < 5.2 && p.z * Math.sign(z) > 9.4,
+    )
     assert.ok(trough.length > 30)
     assert.ok(trough.every((p) => p.z * Math.sign(z) < 10.2))
   }

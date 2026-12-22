@@ -45,8 +45,8 @@ test('Plot 54 · one straight head, two curved heads and a bank-aligned wall', (
   }
   assert.ok(hit('A73764X', 1446, 908).x > -w / 2 + 0.085)
   assert.ok(Math.abs(hit('A73764X', 1446, 881).x + w / 2) < 0.001)
-  assert.ok(Math.abs(hit('A45587S', 1806, 1350).x + w / 2) < 0.001)
-  assert.ok(Math.abs(hit('A45587S', 1858, 1350).z - d / 2) < 0.001)
+  // The June plate also shows a pale wall through Pomone's gallery, at x1806
+  // to x1858. It was read as this one until the aerial plan moved Pomone.
   for (const dx of [-2, 0, 3]) {
     const inside = at(dx, 0, d / 2 - 0.1)
     const outside = at(dx, 0, d / 2 + 2)
