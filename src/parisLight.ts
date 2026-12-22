@@ -342,6 +342,9 @@ function exposure(id: string): {
     // long as the tubs are high.
     case 'A45591S':
       return { sun: paris(165, 7.7), haze: 0.12, strength: 3, sky: 0.86, environment: 0.75 }
+    // The mast's shadow and the edge of the arcade's both run due west.
+    case 'A45532S':
+      return { sun: paris(169, 7.45), haze: 0.1, strength: 3.2, sky: 0.86, environment: 0.75 }
     case 'A45499S':
       return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
