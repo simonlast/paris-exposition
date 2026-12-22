@@ -47,4 +47,22 @@ vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
   // Sharp seams keep the grain crisp. A soft mean of three would grey it.
   w=pow(w,vec3(6.)); w/=w.x+w.y+w.z;
   return textureGrad(scans,p+scanDice(i),dx,dy)*w.x+textureGrad(scans,p+scanDice(b),dx,dy)*w.y+textureGrad(scans,p+scanDice(i+1.),dx,dy)*w.z;
+}
+// Threads of rain on an upright face: thin dark lines a few centimetres apart,
+// in groups, each starting and stopping at its own height (the plinths in
+// A45501S). 'at' is metres along and up, px metres to a pixel, many how thick
+// the group is from 0 to 1.
+float rainThreads(vec2 at,float px,float many){
+  float sum=0.;
+  for(int k=0;k<2;k++){
+    float pitch=k==0?.031:.083,x=at.x/pitch+float(k)*.37+.10*sin(at.y*2.3+floor(at.x*3.)); 
+    float id=floor(x);
+    vec2 roll=scanDice(vec2(id,float(k)*17.+3.)),more=scanDice(vec2(id,float(k)*29.+8.));
+    float w=mix(.0012,.0045,more.x)*(k==0?1.:1.8),wide_=max(w,.7*px);
+    float d=abs(x-id-.5-.5*(more.y-.5))*pitch;
+    float line=(1.-smoothstep(.45*wide_,1.3*wide_,d))*w/wide_;
+    float run=.5+.5*sin(at.y*mix(.7,2.1,roll.y)+roll.x*40.);
+    sum+=line*step(1.-.34*many*many,roll.x)*mix(.3,1.,more.y)*smoothstep(.25,.9,run);
+  }
+  return min(1.,sum);
 }`

@@ -83,11 +83,10 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
             diffuseColor.rgb*=1.+much*tone*vec3(.95,1.,1.06);
             diffuseColor.rgb*=(1.+.09*(own-.5))*(1.-.62*gap);
             if(upright>0.){
-              vec2 thread=vec2(5.7,.045),group=vec2(.55,.031);
-              float fine=textureGrad(wear,uv*thread+.71,dx*thread,dy*thread).g*2.-1.;
-              float many=textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.;
-              float drops=smoothstep(.05,.16,fine)*(.15+.85*smoothstep(-.05,.15,many));
-              diffuseColor.rgb*=1.-much*upright*drops*.27*vec3(.92,1.,1.1);
+              vec2 group=vec2(.55,.031);
+              float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
+              float drops=rainThreads(uv,px,.15+.85*many)+.14*many;
+              diffuseColor.rgb*=1.-much*upright*drops*.30*vec3(.92,1.,1.1);
               float up=vWorld.y;
               if(up<.9){
                 float rag=textureGrad(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;

@@ -593,12 +593,10 @@ if(kind!=PLAIN){
     if(skin==CAST&&upright>0.){
       // Rain leaves thin dark threads, close together under a ledge and here
       // and there in groups (the plinths in A45501S and A46215S).
-      vec2 thread=vec2(5.7,.045),group=vec2(.55,.031);
-      float fine=textureGrad(wear,uv*thread+.71,dx*thread,dy*thread).g*2.-1.;
-      float many=textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.;
+      vec2 group=vec2(.55,.031);
+      float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
       float under=box?exp(-(reach.y-spot.y)*1.1):.25;
-      float drops=smoothstep(.03,.2,fine)*(.12+.88*smoothstep(-.05,.2,many));
-      diffuseColor.rgb*=1.-upright*drops*(.10+.26*under)*vec3(.92,1.,1.1);
+      diffuseColor.rgb*=1.-upright*(rainThreads(uv,px,.15+.85*many)+.14*many)*(.24+.2*under)*vec3(.92,1.,1.1);
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving.
       float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
