@@ -30,6 +30,7 @@ import {
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
 import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borderFlowers.ts'
+import { spindle, woodbine } from './wallPlants.ts'
 import { petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
@@ -1084,6 +1085,15 @@ const species = {
   ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
   // The same between flushes.
   ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
+  woodbine: { grow: (w: Weave) => woodbine(w), fine: 1.9, near: 9, coarse: 2, forms: 6 },
+  woodbineTip: { grow: (w: Weave) => woodbine(w, true), fine: 1.9, near: 9, coarse: 2, forms: 4 },
+  spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
+  // The loose shrubs before it: longer leaves, close together at the shoot's end.
+  bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.045, 0.075, 0.03], fresh: [0.2, 0.245, 0.12], long: 0.24, leaf: 0.052, wide: 0.42, spread: 0.14, shoots: 9, nodes: 10 }), fine: 1.6, near: 5.5, coarse: 2.4, forms: 6 },
+  // Grey-green and soft, a hand and a half high.
+  greyleaf: { grow: (w: Weave) => spindle(w, { dark: [0.075, 0.1, 0.06], fresh: [0.27, 0.31, 0.2], long: 0.17, leaf: 0.032, spread: 0.13, wide: 0.36 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
+  // A low edging with small silver leaves.
+  silver: { grow: (w: Weave) => spindle(w, { dark: [0.2, 0.235, 0.17], fresh: [0.6, 0.62, 0.5], long: 0.1, leaf: 0.024, spread: 0.12, wide: 0.6 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
   tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
@@ -1123,6 +1133,12 @@ const singles = new Set<Species>([
   'tiedRose',
   'ivyGeranium',
   'ivyGreen',
+  'woodbine',
+  'woodbineTip',
+  'spindle',
+  'silver',
+  'bigleaf',
+  'greyleaf',
   'cypress',
   'rose',
   'leggy',
@@ -1132,7 +1148,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',

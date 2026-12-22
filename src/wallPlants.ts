@@ -1,0 +1,92 @@
+import { along, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
+import { leaf } from './calendula.ts'
+
+// Plants on and against a wall. A45706S, A48012 and A48013.
+const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
+
+// Virginia creeper on a wall that stands at z = 0: a length of 0.6 m, about
+// 0.35 m wide. Every leaf hangs from a long stalk as five pointed leaflets, one
+// over the other like slates, with their upper faces to the light. `young` is
+// the thin end of a shoot, whose leaves are small and pale.
+export function woodbine(w: Weave, young = false) {
+  const dark: Rgb = [0.036, 0.066, 0.02],
+    fresh: Rgb = [0.2, 0.26, 0.075],
+    bark: Rgb = [0.12, 0.08, 0.05],
+    red: Rgb = [0.2, 0.11, 0.06]
+  const shoots = young ? 2 : 4
+  for (let k = 0; k < shoots; k++) {
+    w.part(1, k)
+    const loose = !young && k === 3
+    const path = shoot(w, V(w.jit(young ? 0.05 : 0.1), 0, 0.012), V(w.jit(0.3), 1, loose ? 0.4 : 0.02), young ? 0.5 : 0.62, 6, 0.28, loose ? 0.22 : 0)
+    if (!loose) for (const p of path) p.z = 0.008 + 0.25 * Math.abs(p.z)
+    if (w.coarse < 9) w.stem(path, young ? 0.0022 : 0.0036, 0.0014, bark, 0.5, 0.05)
+    const leaves = young ? 11 : 18
+    for (let i = 0; i < leaves; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = (i + 0.6 * w.rnd()) / leaves
+      const { p } = along(path, t)
+      const small = young ? 1 - 0.65 * t : loose ? 1 - 0.4 * t : 1
+      const hand = (i + k) % 2 ? 1 : -1
+      const out = 0.018 + 0.085 * w.rnd() * small
+      const hub = p.clone().add(V(hand * (0.02 + 0.055 * w.rnd()) * small, 0.03 * w.rnd(), out))
+      const access = 0.24 + 0.76 * smooth((out - 0.015) / 0.06)
+      const age = w.rnd()
+      const tone = mix(dark, fresh, 0.85 * age ** 2.4 + (young ? 0.45 * t : 0))
+      if (w.coarse === 1) w.stem([p, p.clone().lerp(hub, 0.5).add(V(0, 0.008, 0)), hub], 0.0011, 0.0009, red, access * 0.8, 0.4)
+      // The leaf as a whole: which way it hangs and which way it looks.
+      const lean = w.jit(0.75)
+      const face = V(w.jit(0.75) + 0.25 * hand, 0.3 + 0.75 * w.rnd(), 1).normalize()
+      const down = V(Math.sin(lean), -Math.cos(lean), 0.28)
+      down.addScaledVector(face, -down.dot(face)).normalize()
+      const side = V(0, 0, 0).crossVectors(down, face)
+      const long = (0.05 + 0.034 * w.rnd()) * small
+      const fingers = w.coarse > 9 ? [[0, 1.1]] : [[0, 1], [-0.82, 0.9], [0.82, 0.9], [-1.72, 0.64], [1.72, 0.64]]
+      for (const [turn, size] of fingers) {
+        const a = turn + w.jit(0.13)
+        const way = down.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a))
+        // Leaflets fold back a little from the middle one.
+        const look = face.clone().addScaledVector(side, 0.3 * Math.sin(a) + w.jit(0.16)).addScaledVector(down, w.jit(0.2)).normalize()
+        const l = long * size * (0.92 + 0.16 * w.rnd())
+        const k = 0.9 + 0.2 * w.rnd()
+        const green: Rgb = [tone[0] * k, tone[1] * k, tone[2] * k]
+        if (w.coarse === 1 && !w.fine) {
+          w.oval(hub.clone().addScaledVector(way, 0.011), way, look, l, 0.425 * l, green, access, 0.4)
+          continue
+        }
+        leaf(w, hub.clone().addScaledVector(way, w.coarse > 9 ? 0.004 : 0.011), way, look, l, l * (w.coarse > 9 ? 1 : w.coarse > 1 ? 0.5 : 0.43), 0.6, green, access)
+      }
+    }
+  }
+}
+
+// Japanese spindle, the evergreen of Paris hedges: stiff shoots 0.3 m tall with
+// leathery leaves in pairs, each pair across the last, and pale new tips.
+// The small clipped blocks and the loose shrubs before them look like it, but
+// the plates do not settle the kind.
+export function spindle(
+  w: Weave,
+  { dark = [0.034, 0.062, 0.024] as Rgb, fresh = [0.2, 0.26, 0.09] as Rgb, long: tall = 0.23, leaf: blade = 0.038, wide = 0.56, spread = 0.11, shoots = 9, nodes = 12 } = {},
+) {
+  const wood: Rgb = [0.1, 0.13, 0.05]
+  for (let k = 0; k < shoots; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.4),
+      r = spread * Math.sqrt((k + 0.2) / shoots)
+    const long = tall * (1 + 0.55 * w.rnd())
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.6 * r), bearing(a, 0.32 / r), long, 5, 0.12, 0)
+    if (w.coarse < 9) w.stem(path, 0.0034, 0.0018, wood, 0.4, 0.25)
+    for (let i = 0; i < nodes; i++)
+      for (const hand of [0, Math.PI]) {
+        if (w.part(2, k, 2 * i + (hand ? 1 : 0)) >= 1) continue
+        const t = 0.14 + (0.86 * i) / (nodes - 1)
+        const { p } = along(path, t)
+        const b = k + (i % 2) * 1.5708 + hand + w.jit(0.45)
+        const tip = smooth(5 * t - 3.7)
+        const size = blade * (1 + 0.5 * w.rnd()) * (1 - 0.35 * tip)
+        const rise = 0.25 + 0.7 * t + w.jit(0.45)
+        const out = bearing(b, rise).normalize()
+        const face = bearing(b, 0).multiplyScalar(-rise).add(V(w.jit(0.5), 1.1, w.jit(0.5))).normalize()
+        leaf(w, p, out, face, size, wide * size, 0.52, mix(dark, fresh, 0.35 * w.rnd() ** 2 + 0.75 * tip * (0.4 + 0.6 * w.rnd())), 0.12 + 0.88 * smooth(1.5 * t - 0.35 + w.jit(0.12)))
+      }
+  }
+}
