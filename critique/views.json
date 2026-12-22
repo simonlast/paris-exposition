@@ -13967,5 +13967,81 @@
    }
   ],
   "pictures": []
+ },
+ "A47188S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.",
+     "The roofs are smooth grey with ruled dashed lines. The photograph shows puckered, nailed cream sheeting with fine seams, and many boards under the eaves.",
+     "The painted arch wears its blue flowers on the outside. In the photograph the outer face is pale and the flowers show only inside.",
+     "The stripes on the ridges lean the wrong way and are too wide. They should be narrow black bars leaning right toward the top, on a low tapering cap.",
+     "The rail is a row of separate hoops. In 1925 it ran over several posts, with the ends reaching past the last one; the low wall has broad plain panels, not grooves.",
+     "The painted flower on the pier sits on a visible square patch that breaks the boards, and a loose sliver pokes through the roof valley at the lower right."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 nearest gable and its medallion",
+      "real": false,
+      "true": false,
+      "worst": "Blurred medallion with a thin rim"
+     },
+     {
+      "name": "02 row of gables",
+      "real": false,
+      "true": false,
+      "worst": "Blue flowers wrap the outside of the arch"
+     },
+     {
+      "name": "03 shop windows and toys",
+      "real": false,
+      "true": false,
+      "worst": "The same toys in every window"
+     },
+     {
+      "name": "04 painted flowers on the pier",
+      "real": false,
+      "true": false,
+      "worst": "Flower on a square patch across the boards"
+     },
+     {
+      "name": "05 striped ridge",
+      "real": false,
+      "true": false,
+      "worst": "Stripes lean the wrong way"
+     },
+     {
+      "name": "06 rail and low wall",
+      "real": false,
+      "true": false,
+      "worst": "Separate hoops with gaps"
+     },
+     {
+      "name": "07 path and far end",
+      "real": false,
+      "true": false,
+      "worst": "Drooping roof on the round pavilion"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

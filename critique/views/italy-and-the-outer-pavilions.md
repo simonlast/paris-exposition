@@ -754,6 +754,38 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · be
 
 **Next:** The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.
 
+## A47188S
+
+**Toy shops, north row** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47188S.webp" width="300" alt="Photograph A47188S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
+2. The roofs are smooth grey with ruled dashed lines. The photograph shows puckered, nailed cream sheeting with fine seams, and many boards under the eaves.
+3. The painted arch wears its blue flowers on the outside. In the photograph the outer face is pale and the flowers show only inside.
+4. The stripes on the ridges lean the wrong way and are too wide. They should be narrow black bars leaning right toward the top, on a low tapering cap.
+5. The rail is a row of separate hoops. In 1925 it ran over several posts, with the ends reaching past the last one; the low wall has broad plain panels, not grooves.
+6. The painted flower on the pier sits on a visible square patch that breaks the boards, and a loose sliver pokes through the roof valley at the lower right.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 nearest gable and its medallion | fail | fail | Blurred medallion with a thin rim |
+| 02 row of gables | fail | fail | Blue flowers wrap the outside of the arch |
+| 03 shop windows and toys | fail | fail | The same toys in every window |
+| 04 painted flowers on the pier | fail | fail | Flower on a square patch across the boards |
+| 05 striped ridge | fail | fail | Stripes lean the wrong way |
+| 06 rail and low wall | fail | fail | Separate hoops with gaps |
+| 07 path and far end | fail | fail | Drooping roof on the round pavilion |
+
+**Next:** The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
+
 ## A45675S
 
 **Way in to the toy village** · matters 3 of 5
