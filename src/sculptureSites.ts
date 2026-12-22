@@ -54,12 +54,15 @@ export const stuffs = {
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.35 },
-  moss: { colour: 0xa2a27a, bloom: 0xb3b28f, hollow: 0x63654a, roughness: 0.5, metalness: 0, weather: 0.4 },
+  moss: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.4 },
   olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.4 },
   celadon: { colour: 0x72877f, bloom: 0x9aaba4, hollow: 0x2b3b39, roughness: 0.35, metalness: 0, weather: 0.4 },
   // Colonial Art: green glaze and the dark timber (A46139S).
-  jade: { colour: 0x7b8a6b, bloom: 0x9aa588, hollow: 0x3a4735, roughness: 0.4, metalness: 0, weather: 0.4 },
+  jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
   bronze: { colour: 0x7d7350, bloom: 0x9a9068, hollow: 0x35301f, roughness: 0.45, metalness: 0, weather: 0.4 },
+  // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
+  drip: { colour: 0x5c6c6a, bloom: 0xb4beb3, hollow: 0x2d3636, roughness: 0.3, metalness: 0, weather: 1.25 },
+  treacle: { colour: 0x33291f, bloom: 0x8e907c, hollow: 0x18130e, roughness: 0.22, metalness: 0, weather: 0.75 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x664b40,

@@ -12,19 +12,19 @@ import { colonial } from './colonialPlan.ts'
 // Everything stands in the frame of the front: u to the right as the court sees
 // it, z out towards the court.
 const cream = 0xd6cbb2
-const brown = 0x59382a // painted timber
-const dark = 0x3a2a22
+const brown = 0x4c362b // painted timber
+const dark = 0x362d26
 const both = [-1, 1]
 type P2 = readonly [number, number]
 const rect = (x0: number, x1: number, y0: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 const { half, front, middle, wing, back, ridge } = colonial
 const wall = front - wing // of the wings, behind the front
 const rear = front - back
-const ends = [middle - colonial.east, middle - colonial.west]
+const ends = [middle - colonial.east, middle - colonial.west] as const
 const wood = (f: Form, colour = brown, k = 1) => f.use('wood', colour, k * f.vary(0.1))
 
 // Flat brown tiles in broken bond, each with its own lift and burn.
-const burnt = [0x86705f, 0x927a68, 0x7a6556, 0x9b8472, 0x806a5b, 0x8d7261, 0x745f52]
+const burnt = [0x807063, 0x8b7a6b, 0x74665a, 0x93836f, 0x7a6b5f, 0x877364, 0x6f6156]
 type Slope = {
   rows: number
   at: (u: number, t: number) => XYZ // t runs from the top to the eave
@@ -52,23 +52,30 @@ function tiles(f: Form, { rows, at, span, up }: Slope, wide = 0.165) {
   }
   // A dark bed below, for the joints.
   f.use('tile', 0x41362f)
-  const n = 10
+  const n = 44
   for (let i = 0; i < n; i++) {
     const [t, e] = [i / n, (i + 1) / n],
       [l, r] = span(t),
       [L, R] = span(e)
-    f.quad(at(L, e), at(R, e), at(r, t), at(l, t))
+    f.quad(lift(at(L, e), -0.012), lift(at(R, e), -0.012), lift(at(r, t), -0.012), lift(at(l, t), -0.012))
   }
 }
 // Rafters under an eave, with their pale sawn ends, and the boards they carry.
-function rafters(f: Form, u0: number, u1: number, wallZ: number, eaveZ: number, high: number, low: number, pitch = 0.36) {
+// Beyond the corners `c0` and `c1` of the wall they start at the hip, not at
+// the wall. The wall goes on up to the boards.
+function rafters(f: Form, u0: number, u1: number, wallZ: number, eaveZ: number, high: number, low: number, c0 = u0, c1 = u1, pitch = 0.36) {
   const n = Math.round((u1 - u0) / pitch)
   f.use('wood', 0x3d2b22)
-  f.quad([u0, high, wallZ], [u1, high, wallZ], [u1, low, eaveZ], [u0, low, eaveZ])
+  f.quad([c0, high, wallZ], [c1, high, wallZ], [u1, low, eaveZ], [u0, low, eaveZ])
+  f.use('plaster', 0xb8ab93)
+  f.quad([c0, low - 0.35, wallZ - 0.004], [c1, low - 0.35, wallZ - 0.004], [c1, high, wallZ - 0.004], [c0, high, wallZ - 0.004])
   for (let i = 0; i <= n; i++) {
     const u = u0 + ((u1 - u0) * i) / n
-    wood(f, 0x4c3428)
-    f.bar([u, high - 0.05, wallZ], [u, low - 0.05, eaveZ - 0.05], 0.075, 0.09)
+    const t = u < c0 ? (c0 - u) / (c0 - u0) : u > c1 ? (u - c1) / (u1 - c1) : 0
+    if (t < 0.93) {
+      wood(f, 0x4c3428)
+      f.bar([u, high + (low - high) * t - 0.05, wallZ + (eaveZ - wallZ) * t], [u, low - 0.05, eaveZ - 0.05], 0.075, 0.09)
+    }
     f.use('plaster', 0xa3917d, f.vary(0.1))
     f.box(u, low - 0.105, eaveZ - 0.045, 0.07, 0.085, 0.012)
   }
@@ -187,7 +194,7 @@ function gabled(f: Form) {
     // Boards and rafters under the side eaves.
     f.at(s * half, 0, 0, -s * 90, () => {
       const [a, b] = s > 0 ? [-out, 7.2] : [-7.2, out]
-      rafters(f, a, b, 0, side - half, eave + fall * (side - half) - 0.05, eave - 0.03)
+      rafters(f, a, b, 0, side - half, eave + fall * (side - half) - 0.05, eave - 0.03, s > 0 ? 0 : a, s > 0 ? b : 0)
     })
   }
   const rise = foot - eave,
@@ -198,7 +205,7 @@ function gabled(f: Form) {
     span: (t) => [-turn - (side - turn) * t, turn + (side - turn) * t],
     up: [0, out / slant, rise / slant],
   })
-  rafters(f, -side + 0.1, side - 0.1, 0, out, foot - 0.1, eave - 0.03)
+  rafters(f, -side + 0.1, side - 0.1, 0, out, foot - 0.1, eave - 0.03, -half, half)
   // Beam of terracotta with a round boss at every half metre.
   const clay = 0x8c7468
   f.use('tile', clay)
@@ -242,17 +249,17 @@ function gabled(f: Form) {
     const n = 17
     for (let i = 0; i < n; i++) {
       const [a, b] = [i / n, (i + 1.15) / n].map((t): P2 => [s * (w + 0.12) * t, 11.26 - (11.26 - 9.55) * t])
-      f.use('tile', [0x71807a, 0x7d8a80, 0x64736e, 0x86917f][i % 4], f.vary(0.14))
+      f.use('tile', [0x7a8073, 0x868a78, 0x6d7368, 0x8d917b][i % 4], f.vary(0.14))
       f.bar([a[0], a[1] - 0.02, 0.02], [b[0], b[1] + 0.012, 0.02], 0.1, 0.3)
     }
-    f.use('tile', 0x6a7871)
+    f.use('tile', 0x70776a)
     f.tube([[0, 11.27, 0.1], [s * (w + 0.1), 9.61, 0.1]], 0.045, 8)
     // Hips of the skirt.
     f.use('tile', 0x7a675a)
     f.tube([[s * turn, foot + 0.04, 0], [s * (turn + side) * 0.5, (foot + eave) / 2 + 0.03, out / 2], [s * side, eave + 0.05, out]], 0.05, 8)
   }
   // Ridge running back into the long roof.
-  f.use('tile', 0x6f7f79)
+  f.use('tile', 0x757c6e)
   f.tube([[0, 11.27, 0], [0, 11.27, deep]], 0.1, 10)
 }
 function disc(f: Form, u: number, y: number, z: number, r: number, colour: number) {
@@ -291,7 +298,7 @@ function porch(f: Form) {
   const { l, r, y, eave, out, flare } = canopy
   const bend = (t: number) => 1.55 * t - 0.55 * t * t // steep above, easing out
   const height = (t: number, edge: number) => y - (y - eave) * bend(t) + 0.1 * t * edge ** 6
-  const lit = [0x8b9a83, 0x9aa88e, 0x7d8d7a, 0xa3a98a, 0x86957f]
+  const lit = [0x90957a, 0xa0a384, 0x838a70, 0xaaa683, 0x8b9176]
   const point = (s: number, t: number, up = 0): XYZ => {
     // s runs from -1 to 1 along each course, wider at the eave.
     const c = (l + r) / 2,
@@ -323,21 +330,21 @@ function porch(f: Form) {
     const s = -1 + pitch * (i + 0.5)
     const [x, h, z] = point(s, 1)
     const w = ((r - l) / 2 + flare) * pitch * 0.5
-    f.use('tile', 0x71807d, f.vary(0.14))
+    f.use('tile', 0x7a8172, f.vary(0.14))
     f.slab([[x - w * 0.95, h + 0.03], [x - w * 0.86, h - 0.03], [x - w * 0.5, h - 0.075], [x, h - 0.11], [x + w * 0.5, h - 0.075], [x + w * 0.86, h - 0.03], [x + w * 0.95, h + 0.03]], z - 0.01, 0.022, [], true)
     const [a, b] = point(-1 + pitch * i, 1)
-    if (i) disc(f, a, b + 0.03, z + 0.012, 0.052, 0x7f8b84)
+    if (i) disc(f, a, b + 0.03, z + 0.012, 0.052, 0x868c78)
   }
   // Yellow ridge and hips. The sides below them fall back to the wall.
-  f.use('tile', 0x9c8b52)
+  f.use('tile', 0x928455)
   f.box((l + r) / 2, y - 0.02, 0.08, r - l + 0.06, 0.15, 0.16, 0.03)
   for (const s of both) {
     const u = s < 0 ? l : r
     for (const h of [0.02, 0.105]) {
-      f.use('tile', 0x9c8b52, f.vary(0.08))
+      f.use('tile', 0x928455, f.vary(0.08))
       f.tube([[u + s * (0.08 + 0.5 * h), y + h, 0], [u + s * (0.08 + 0.5 * h), y + h, 0.17]], 0.068, 14)
     }
-    f.use('tile', 0x94854f)
+    f.use('tile', 0x8a7d50)
     const hip = Array.from({ length: 9 }, (_, i) => point(s, i / 8, 0.055))
     f.tube(hip, 0.052, 10)
     // Side slope, in the same tiles, seen only edgewise.
@@ -401,9 +408,9 @@ function doorCase(f: Form) {
     f.box(m, -0.02, 0.17, w + 0.14, 0.17, 0.42, 0.015)
     // Inner post, lighter and worn, moulded in three shallow steps.
     const [p, q] = s < 0 ? [inner[0], open[0]] : [open[1], inner[1]]
-    f.use('wood', 0x5d3f2b, 0.95)
+    f.use('wood', 0x43342a, 0.95)
     f.box((p + q) / 2, 0.02, 0.02, q - p, 2.93, 0.16, 0.012)
-    f.use('wood', 0x6b4a33, 0.95)
+    f.use('wood', 0x4c3b2f, 0.95)
     f.box((p + q) / 2, 0.02, 0.09, (q - p) * 0.62, 2.9, 0.06, 0.014)
     f.box(s < 0 ? open[0] - 0.02 : open[1] + 0.02, 0.02, 0.0, 0.05, 2.9, 0.26, 0.01)
     // Hanging bracket: a chain of turned drops under a scroll.
@@ -416,13 +423,13 @@ function doorCase(f: Form) {
   }
   // Two leaves folded back against the sides, and the stairs between dim walls.
   const deep = -7.75
-  f.use('plaster', 0x6d6153)
+  f.use('plaster', 0x4a4239)
   for (const s of both) {
     const u = s < 0 ? -0.95 : 1
     s < 0
       ? f.quad([u, 0, 0], [u, 0, deep], [u, 4, deep], [u, 4, 0])
       : f.quad([u, 0, deep], [u, 0, 0], [u, 4, 0], [u, 4, deep])
-    wood(f, 0x553727)
+    wood(f, 0x35291f)
     f.box(s < 0 ? open[0] + 0.0 : open[1] - 0.0, 0.03, -0.75, 0.05, 2.85, 0.95, 0.008)
   }
   f.use('plaster', 0x5b5147)
@@ -637,32 +644,32 @@ function longRoof(f: Form) {
         const t = i / 21
         return [top + (e - top) * t, drop(t) + 0.08 + 0.1 * Math.max(0, t - 0.8) * 5 * (t - 0.8), rz + (z - rz) * t]
       })
-      f.use('tile', 0x7c8a82)
+      f.use('tile', 0x7f8676)
       f.tube(path, 0.115, 10)
-      f.use('tile', 0x8c988c)
+      f.use('tile', 0x8d9381)
       f.tube(path.map(([x, y, q]) => [x, y + 0.1, q]), 0.06, 8)
     }
     // Post at the end of the ridge.
-    f.use('tile', 0x788680)
+    f.use('tile', 0x7b8274)
     f.box(top, 13.3, rz, 0.2, 0.5, 0.22, 0.03)
   }
   const n = Math.round((rr - rl) / 0.42)
   for (let i = 0; i < n; i++) {
-    f.use('tile', [0x74837c, 0x82907f, 0x6a7a75][i % 3], f.vary(0.13))
+    f.use('tile', [0x7a8274, 0x878d7a, 0x70786c][i % 3], f.vary(0.13))
     f.box(rl + ((rr - rl) * (i + 0.5)) / n, 13.3, rz, (rr - rl) / n - 0.008, 0.27, 0.19, 0.02)
   }
-  f.use('tile', 0x6b7a74)
+  f.use('tile', 0x71796c)
   f.tube([[rl, 13.58, rz], [rr, 13.58, rz]], 0.075, 10)
   // Eaves, seen from below.
   const high = 9.25
   f.at(0, 0, 0, 0, () => {
-    rafters(f, l + 0.1, r - 0.1, wall, near, high, level.eave - 0.04)
+    rafters(f, l + 0.1, r - 0.1, wall, near, high, level.eave - 0.04, ...ends)
   })
-  f.at(0, 0, 0, 180, () => rafters(f, -r + 0.1, -l - 0.1, -rear, -far, high, level.eave - 0.04))
+  f.at(0, 0, 0, 180, () => rafters(f, -r + 0.1, -l - 0.1, -rear, -far, high, level.eave - 0.04, -ends[1], -ends[0]))
   for (const s of both)
     f.at(s > 0 ? ends[1] : ends[0], 0, 0, -s * 90, () => {
       const [a, b] = s > 0 ? [-near, -far] : [far, near]
-      rafters(f, a + 0.1, b - 0.1, 0, over, high, level.eave - 0.04)
+      rafters(f, a + 0.1, b - 0.1, 0, over, high, level.eave - 0.04, s > 0 ? -wall : rear, s > 0 ? -rear : wall)
     })
 }
 // Short ends of the long building, plain with the same mouldings, and the

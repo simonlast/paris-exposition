@@ -8,6 +8,7 @@ import { patioPlants } from './gates/patioBeds.ts'
 import { within } from './kit.ts'
 import { maghrebPlants } from './albert/maghrebPlants.ts'
 import { africaPlants } from './albert/africaPlants.ts'
+import { courtPlants } from './albert/courtPlants.ts'
 import { hallPlants } from './albert/hallPlants.ts'
 
 // Potted flowers of Sweden and Monaco, each in the frame of its pavilion.
@@ -22,6 +23,7 @@ const lean = (x: number, z: number) => new T.Vector3(x, 1, z).normalize()
 export function coursBeds() {
   patioPlants()
   africaPlants()
+  courtPlants()
   maghrebPlants()
   hallPlants()
   const frames = coursFrames()

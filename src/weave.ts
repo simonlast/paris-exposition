@@ -252,7 +252,7 @@ export class Weave {
     c: Rgb,
     access: number,
     swing: number,
-    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned, cut = 0.1 } = {},
+    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned as number, cut = 0.1, margin = c } = {},
   ) {
     const n = face.clone().addScaledVector(along, -face.dot(along)).normalize()
     const side = V(0, 0, 0).crossVectors(along, n)
@@ -287,7 +287,7 @@ export class Weave {
           .clone()
           .addScaledVector(out, -0.75 * wave)
           .normalize(),
-        c,
+        margin,
         access,
         swing,
         kind,

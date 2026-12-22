@@ -68,18 +68,6 @@ export const beasts: (Panel & { side: 'west' | 'east'; cast: string })[] = [
 ]
 export const masks = { out: 2.8, y: 7.1, w: 0.94, h: 0.86 }
 export const frieze: Panel = { x: 0, y: 7.12, w: 4, h: 0.8 }
-// Beds of the west terrace, as drawn, moved to where A45405 shows them.
-const [dx, dz] = [0, 0.2]
-const at = (list: number[][]) => list.map(([a, b]) => [a + dx, b + dz] as [number, number])
-export const beds = [
-  {
-    line: at([[19.1, -12.9], [19.1, -12.1], [15.9, -12.1], [15.9, -11.4], [12.8, -11.4], [12.8, -10.3], [9.6, -10.3], [9.6, -8]]),
-    piers: at([[19.5, -12.8], [10.1, -8.4]]),
-  },
-  { line: at([[10.7, -8], [13.4, -5.3], [13.4, -4.2]]), piers: at([[13.75, -4.3]]) },
-  { line: at([[8.3, 9.3], [8.3, 7.9], [9.7, 7.9], [13.3, 4.3], [13.3, 3.3]]), piers: at([[8.9, 8.4], [13.7, 3.3]]) },
-]
-export const vases = at([[10.1, -8.4], [13.75, -4.3], [8.9, 8.4], [13.7, 3.3]])
 // Where the casts of tools/africa.py stand: plate metres, foot and the bearing
 // of the wall. `back` is how far the ground of the carving lies behind it. The
 // south wing's west end is hidden in every plate and repeats the north one.

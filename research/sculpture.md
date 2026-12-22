@@ -31,3 +31,22 @@ Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 - Shape: `tools/africa.py` lays each panel flat by its four corners, takes out the grain and fits heights to two signs at once: hollows are dark, and edges that face down are darker than edges that face up. `tools/sculpture/panel.py` cuts the meshes.
 - Seen: every outline and incised line of the fruit frieze, both serpents, whale, elephant, hippopotamus, mask, lion and the east band of signs. Inferred: the depth (7 to 10 cm) and the lower left corner of the lion's panel, which the statue hides.
 - The same mask and hippopotamus stand on both wings and on the east front in the plates, so one cast of each is used. The west end of the south wing is in no plate and repeats the north one. The two masks of the east front differ a little in life.
+
+## Carvings of the Indochina pavilion
+
+- Plates: A45449, A45446S, A45445S and A45447S, Musée départemental Albert-Kahn, 2000 pixels.
+- Shape: `tools/asie.py` lays each relief flat in every plate that shows it, averages them, takes out the light and fits heights to tone and slope. `tools/sculpture/panel.py` cuts the meshes.
+- Seen: both guardian beasts, the dragon panel, the crest over the porch, the fret bands and the three heads of the porch. Inferred: depths of 3 to 10 cm, and the south dragon panel, which repeats the north one.
+
+## Carvings of the Colonial Art pavilion
+
+- Plates: A46139S, A46140S, A48001S, A45449 and A48004S, solved together.
+- Shape: `tools/colonial.py`, as above. The lattice and strips are averages of their own repeats.
+- Seen: gable, belt, lattices, door tablet, strips, roof scrolls, ridge ends and lions. Inferred: depths, and the backs of the free ornaments, which mirror the fronts.
+
+## Glazed elephant of the flower court
+
+- Plates: A46203S and A46204S, averaged. The same elephant stands on four piers, so one plate shows it from the front, from both sides and from behind.
+- Shape: Microsoft TRELLIS.2-4B (MIT) with DINOv3 ViT-L/16 features, from the front elephant alone, then checked against the two side views.
+- Seen: trunk, ears, saddle cloth, pot and legs. Inferred: the far side's folds and the runs of the glaze, which are drawn by the material.
+- The larger pair by the walk (A45446S) uses the same shape in a dark brown glaze.

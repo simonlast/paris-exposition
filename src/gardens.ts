@@ -413,6 +413,9 @@ export function conifer(x: number, z: number, radius: number, h: number, y = 0) 
 export function sapling(x: number, z: number, h: number, width = 1, y = 0) {
   topiary.push({ ...planted(x, z, h, y), height: h, width, elm: true })
 }
+export function poplar(x: number, z: number, h: number, width = 1, y = 0) {
+  topiary.push({ ...planted(x, z, h, y), height: h, width, poplar: true })
+}
 
 // Clipped box around the rim of a terrace, `t` wide, breaking over the edge.
 export function parapet(x: number, y: number, z: number, w: number, d: number, h: number, t = 0.42) {

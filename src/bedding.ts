@@ -679,6 +679,15 @@ const broad = {
   dark: [0.2, 0.25, 0.165],
   fresh: [0.46, 0.515, 0.385],
 } as const
+const silver = {
+  shoots: 7,
+  leaves: 15,
+  leaf: 0.043,
+  height: 0.27,
+  dark: [0.1, 0.15, 0.065],
+  fresh: [0.24, 0.32, 0.14],
+  margin: [0.5, 0.54, 0.32],
+} as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
   leggy: { grow: leggy, fine: 4, near: 14, coarse: 3, forms: 5 },
@@ -696,6 +705,9 @@ const species = {
   // `carpet` are few, and `pallid` has none.
   carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
   pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  // Green leaves with a wide cream edge (A46203S).
+  edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
+  edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
   lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
@@ -878,7 +890,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'perilla', 'sprig', 'trailer'])
+const mixed = new Set<Species>(['pelargonium', 'edged', 'edgedLeaf', 'foliage', 'carpet', 'pallid', 'salvia', 'dahlia', 'edging', 'feather', 'broadleaf', 'begonia', 'bloodleaf', 'perilla', 'sprig', 'trailer'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -889,6 +901,8 @@ const small = new Set<Species>([
   'yew',
   'ivy',
   'foliage',
+  'edged',
+  'edgedLeaf',
   'carpet',
   'daisy',
   'privet',

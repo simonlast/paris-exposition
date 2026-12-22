@@ -28,6 +28,8 @@ const forms = [
   { seed: 3, habit: 'yew' },
   // A young feathery conifer against a wall (A47095).
   { seed: 11, habit: 'fir' },
+  // A young poplar, feathered nearly to the ground (A46139S, A46203S).
+  { seed: 29, habit: 'poplar' },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -374,10 +376,56 @@ function fir(rnd) {
   return { live, leaves }
 }
 
+// Limbs rise steeply all the way up one straight leader. Long and short ones
+// alternate, so the outline is ragged and the sky shows through near the top.
+function poplar(rnd) {
+  const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
+  const leaves = []
+  const trunk = sweep(live, 0, [0, 1, 0], 12.5, 46, 0, (d) => add(d, [rnd() - 0.5, 0.7, rnd() - 0.5], 0.09))
+  const spray = (at, thick) => {
+    const from = live[live[at].parent].p
+    for (let j = 0; j < thick; j++) {
+      const a = rnd() * 6.28
+      const out = unit([Math.cos(a) + 0.9 * live[at].d[0], 0.5 * rnd() - 0.25, Math.sin(a) + 0.9 * live[at].d[2]])
+      const p = add(add(from, add(live[at].p, from, -1), rnd()), out, 0.08 + 0.13 * rnd())
+      // Blades hang from long stalks and turn a face to the light.
+      sprig(leaves, rnd, p, add(add(out, [0, -0.45, 0]), jitter(rnd, 0.6)), add(add(out, [0, 0.9, 0]), jitter(rnd, 0.9)), 0.19 + 0.11 * rnd(), 0.3 + 0.4 * rnd() + 0.2 * Math.sin(at * 1.7))
+    }
+  }
+  const limbs = 78
+  const [pa, pb] = [rnd() * 6.28, rnd() * 6.28]
+  for (let k = 0; k < limbs; k++) {
+    const t = (k + rnd()) / limbs
+    const at = trunk[Math.min(45, Math.floor(2 + 43.5 * t))]
+    const a = k * 2.39996 + 0.7 * (rnd() - 0.5)
+    const out = [Math.cos(a), 0, Math.sin(a)], side = [-out[2], 0, out[0]]
+    // Broadest a third of the way up, then a long blunt cone.
+    const full = Math.min(1, 0.62 + 1.5 * t) * (1 - t) ** 0.62 * 1.22
+    const reach = 2.95 * full * (0.62 + 0.42 * rnd()) * (1 + 0.16 * Math.sin(3 * a + pa + 5 * t) + 0.12 * Math.sin(2 * a + pb - 9 * t)) + 0.3
+    const long = reach * 1.28
+    const n = Math.max(3, Math.round(long / 0.28))
+    const rise = 0.75 + 0.75 * t
+    const limb = sweep(live, at, add(out, [0, rise, 0]), long, n, 1, (d, u) => add(add(out, jitter(rnd, 0.5)), [0, rise + 0.45 * u - 0.35 * (1 - t) * u, 0]))
+    limb.forEach((q, i) => {
+      const u = (i + 1) / n
+      if (u < 0.16) return
+      for (const hand of [1, -1]) {
+        if (rnd() < 0.2) continue
+        const span = (0.3 + 0.3 * reach * (1 - 0.7 * u)) * (0.55 + 0.75 * rnd())
+        const twig = sweep(live, q, add(live[q].d, add(side, [0, 0.5 * rnd() - 0.1, 0]), hand * (1.15 - 0.4 * u)), span, Math.max(1, Math.round(span / 0.26)), 2, (d) => add(add(d, jitter(rnd, 0.45)), [0, 0.12, 0]))
+        for (const w of twig) spray(w, 8)
+      }
+      spray(q, 6)
+    })
+  }
+  for (const q of trunk.slice(36)) spray(q, 14)
+  return { live, leaves }
+}
+
 function shaped({ seed, habit }) {
   const rnd = random(seed)
-  const { live, leaves } = { cedar, yew, fir }[habit](rnd)
-  girth(live, habit === 'cedar' ? 0.008 : 0.006, 2.2, { cedar: 0.34, yew: 0.16, fir: 0.12 }[habit])
+  const { live, leaves } = { cedar, yew, fir, poplar }[habit](rnd)
+  girth(live, habit === 'cedar' ? 0.008 : 0.006, 2.2, { cedar: 0.34, yew: 0.16, fir: 0.12, poplar: 0.15 }[habit])
   for (const n of live) n.at = [...n.p]
   return { live, rnd, leaves }
 }
@@ -430,7 +478,7 @@ export function grow(form) {
     density.fill(0)
     total = 0
     for (const l of leaves) {
-      l.area = (form.airy || form.habit ? 0.16 : 0.33) * l.span ** 2
+      l.area = (form.airy || (form.habit && form.habit !== 'poplar') ? 0.16 : 0.33) * l.span ** 2
       total += l.area
       const k = slot(...l.p)
       if (k >= 0) density[k] += l.area / cell ** 3

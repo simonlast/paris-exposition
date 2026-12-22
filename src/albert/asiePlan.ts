@@ -41,6 +41,8 @@ export const vases: [x: number, z: number, y: number][] = [
   [-7.95, -4.81, 0.75],
   [-10.75, 1.34, 1.02],
   [-10.75, -1.47, 1.02],
+  // On the pier by the walk (A45446S).
+  [-8.1, -12.75, 0.58],
 ]
 
 // Inside the walls, or within `pad` of them. The porch is open to walk in.

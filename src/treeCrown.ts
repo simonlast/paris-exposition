@@ -426,8 +426,8 @@ export const crownLevels = [
 export const crownShare = (distance: number) => T.MathUtils.clamp((4.4 / Math.max(1, distance)) ** 0.92, 0.0095, 1)
 
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
-// locust, a cedar, a yew and a young fir.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3][form]
+// locust, a cedar, a yew, a young fir and a young poplar.
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3, 1][form]
 // Small leaves need more of them to look small from afar.
 export const speciesShare = (species: number, distance: number) => Math.min(1, crownShare(distance) * (species ? 1 + 0.75 * T.MathUtils.smoothstep(distance, 4, 20) : 1))
 const crownOf = (tree: Tree) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), 0)

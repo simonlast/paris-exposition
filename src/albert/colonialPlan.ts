@@ -1,3 +1,4 @@
+import { courtHit } from './courtPlan.ts'
 import { frames, plots, toPlate, toSite } from './plan.ts'
 
 // Colonial Art (A148), on plate XI. Plain data in metres of the plate: x east,
@@ -24,8 +25,9 @@ export const colonial = {
   outline: plots.A148.outline,
 } as const
 export const fromColonial = (u: number, v: number) => toSite('XI', u, v)
-// Walls, with the entrance open as far as the stairs.
+// Walls, with the entrance open as far as the stairs, and the flower court.
 export function colonialHit(px: number, pz: number, pad: number) {
+  if (courtHit(px, pz, pad)) return true
   const [u, v] = toPlate('XI', px, pz)
   const within = (a: number, b: number, c: number, d: number) => u > a - pad && u < b + pad && v > c - pad && v < d + pad
   const { west, east, wing, back, half, front } = colonial
