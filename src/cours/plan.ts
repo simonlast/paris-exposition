@@ -11,7 +11,15 @@ export const gateRing = {
   radius: 11.28,
   side: 2.45,
   angles: [20, 55, 90, 125, 163],
-  statue: [0.14, 12.05],
+  statue: [-0.22, 14.4],
+}
+// The prow stands at the Concorde end of plot 68, x to its right and z ahead.
+// Set back a little, so that its fountain meets the star drawn on the 1925 plan.
+export const czechSite = {
+  prow: 15.9,
+  fountain: { x: 0.27, z: 14.9 },
+  lawn: 4.7,
+  kiosk: { x: -5.1, z: 4.4 },
 }
 
 const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, pad: number) =>
@@ -59,24 +67,36 @@ function sweden(x: number, z: number, pad: number) {
   )
 }
 function japan(x: number, z: number, pad: number) {
-  if (box(x, z, -2, 9.1, -12.9, 2.95, pad)) return true
+  if (box(x, z, -5.15, 4.46, -9.8, 4.35, pad) || box(x, z, 4.4, 12, -11.9, 2.2, pad)) return true
   // Bamboo paling along the garden, taken as straight between its corners.
   const line = [
-    [9, 2.81],
+    [4.46, 4.2],
     [11.4, 2.3],
     [13.4, 1.1],
     [16, 0.1],
     [21, -0.5],
     [25.6, -0.8],
   ]
-  if (x < 9 - pad || x > 25.7 + pad || z < -12 - pad) return false
-  const u = Math.min(25.6, Math.max(9, x))
+  if (x < 4.46 - pad || x > 25.7 + pad || z < -12 - pad) return false
+  const u = Math.min(25.6, Math.max(4.46, x))
   const i = Math.max(
     1,
     line.findIndex((p) => p[0] >= u),
   )
   const [a, b] = [line[i - 1], line[i]]
   return z < a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0]) + pad
+}
+function czech(x: number, z: number, pad: number) {
+  const { fountain: q, kiosk: k } = czechSite
+  if (box(x, z, -5.2, 5.2, -33.6, -9, pad) || box(x, z, -7.1, 7.1, -9.2, -3.7, pad)) return true
+  // Wedge of the prow over its square plinth.
+  if (box(x, z, -3.62, 3.62, -5, -0.55, pad)) return true
+  const [a, b] = [x - q.x, z - q.z]
+  return (
+    Math.abs(a) + Math.abs(b) < 2.15 + 1.4 * pad ||
+    box(x, z, k.x - 1, k.x + 1, k.z - 1, k.z + 1, pad) ||
+    Math.hypot(x - k.x - 1.05, z - k.z - 2.9) < 0.75 + pad
+  )
 }
 function gate(x: number, z: number, pad: number) {
   // Coordinates turn with each pier, whose sides are radial.
@@ -94,7 +114,7 @@ function gate(x: number, z: number, pad: number) {
     return true
   if (
     [
-      [2.9, 7.4],
+      [2.55, 11.9],
       [6.5, 6.8],
       [8.6, 2.4],
     ].some(([a, b]) => Math.hypot(u - a, out - b) < 0.3 + pad)
@@ -110,7 +130,7 @@ function gate(x: number, z: number, pad: number) {
   })
 }
 export const fittedCours = (p: Place) =>
-  p.kind === 'gate' || ['64', '65', '66'].includes(p.ref) || (p.ref === '62' && p.w > 35)
+  p.kind === 'gate' || ['64', '65', '66', '68'].includes(p.ref) || (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
   return [(x - cx) * cos + (z - cz) * sin, (z - cz) * cos - (x - cx) * sin]
@@ -145,6 +165,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.kind === 'gate') return gate(u, v, pad)
   if (p.ref === '64')
     return box(u, v, -6.3, 6.3, -6.15, 6.2, pad) || box(u, v, -6.45, 6.45, -8.15, -6, pad)
+  if (p.ref === '68') return czech(-v, u - czechSite.prow, pad)
   const [px, pz] = polish(x, z)
   if (p.ref === '66') return poland(px, pz, pad)
   const [sx, sz] = swedish([px, pz])
@@ -166,7 +187,10 @@ const plot = [204.45, -121.73],
 export const coursWalls = [
   solid(plot, -5.27, 0, 27, 10.7, 6),
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
+  solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
+  solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),
   solid([124.08, -112.8], 0, 0, 12.2, 12.2, 9),
-  solid(japan0, 3.5, -5, 10.8, 15.6, 8),
+  solid(japan0, 4.5, -4.1, 9, 8.3, 8),
+  solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
   solid(japan0, 17.3, -7.5, 16.6, 8, 3.5),
 ]
