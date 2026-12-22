@@ -31,10 +31,12 @@ import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
 import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
+import { sabotierLevel } from './albert/sabotierPlan.ts'
 import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
 import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { level as clubLevel } from './outer/clubPlan.ts'
 import { danemarkLevel } from './outer/danemarkPlan.ts'
 import { autricheLevel } from './outer/autrichePlan.ts'
 import { greceLevel } from './outer/grecePlan.ts'
@@ -59,6 +61,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
+import { hotelFloor } from './south/hotelSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
@@ -440,8 +443,9 @@ export const southSeats = [
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
-  board: { x: 56.4, z: 219.6 },
-  post: { x: 56.1, z: 231.4 },
+  // Seen in A45572S past the open south end of the arcade, with the trees of the
+  // street behind it. A jar hides its foot, so its distance is inferred.
+  post: { x: 62, z: 238.2 },
 }
 
 // Ease the eye down where the footway meets the embankment. The pier
@@ -455,6 +459,10 @@ export function groundHeight(x: number, z: number) {
   if (z > 508) return courtHeight(x, z)
   if (x > 11 && x < 35 && z > 455 && z < 477) {
     const floor = laliqueFloor(x, z)
+    if (floor > 0) return floor
+  }
+  if (x > -36 && x < -14 && z > 308 && z < 321) {
+    const floor = hotelFloor(x, z)
     if (floor > 0) return floor
   }
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
@@ -483,6 +491,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > 108 && x < 168 && z > -240 && z < -170) {
+    const { x: X, z: Z, bearing } = outer.Club
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = clubLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -362 && x < -344 && z > -70 && z < -52) {
@@ -539,6 +554,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = poissonnerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -331 && x < -322 && z > -62 && z < -55) {
+    const { x: X, z: Z, bearing } = outer.Sabotier
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = sabotierLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -384 && x < -365 && z > -63 && z < -45) {
@@ -836,15 +858,8 @@ export function clearGround(x: number, z: number) {
     return false
   if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
-  // The two small freestanding fixtures in the June arcade.
-  if (x > 55 && x < 58 && z > 218 && z < 233) {
-    const { board, post } = endFixtures
-    if (
-      (Math.abs(x - board.x) < 0.46 && Math.abs(z - board.z) < 0.74) ||
-      Math.hypot(x - post.x, z - post.z) < 0.55
-    )
-      return false
-  }
+  // The striped post beyond the arcade.
+  if (Math.hypot(x - endFixtures.post.x, z - endFixtures.post.z) < 0.55) return false
   // Pomone's terrace has one entrance, between the two planted banks.
   if (x > 41 && x < 69 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps

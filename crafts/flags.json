@@ -1,0 +1,56 @@
+{
+  "name": "Flags and banners",
+  "measured": false,
+  "pieces": [
+    {
+      "id": "wine-tower-flag",
+      "name": "French colours by the wine tower",
+      "photo": "A46215S",
+      "size": [
+        400,
+        742
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Simulated wool, stiff, steady light wind",
+          "result": "beaten",
+          "why": "The cloth opens like a board. Its lobes are thick and puffy, and too little of it falls along the pole."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Softer wool that gathers in long folds, small gusts, visible ropes and seams",
+          "result": "best",
+          "why": "It gathers and swings as in the photograph, and the red end returns to the pole. The colours are cleaner than on the plate, whose dyes have shifted."
+        }
+      ]
+    },
+    {
+      "id": "soviet-flag",
+      "name": "Soviet flag over the bridge shops",
+      "photo": "A45530",
+      "size": [
+        540,
+        445
+      ],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "No flag",
+          "result": "beaten",
+          "why": "The red flag of the photograph was missing."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Simulated flag on the staff of Melnikov's tower, found by its sight line",
+          "result": "best",
+          "why": "It appears between the shops at the place and height of the photograph."
+        }
+      ]
+    }
+  ]
+}

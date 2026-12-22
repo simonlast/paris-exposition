@@ -1,5 +1,6 @@
 import { courtGround } from './invalidesCourt.ts'
 import * as T from 'three'
+import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
@@ -8,6 +9,7 @@ import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
+import { frontMaterial, railMaterial } from './frontMaterial.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
@@ -73,6 +75,48 @@ const streets = `
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
   // The Place de la Concorde was smooth, dry and pale (A47212S, A-144_0005).
   float place=smoothstep(300.,330.,vGround.x)*(1.-smoothstep(650.,700.,vGround.x))*smoothstep(-430.,-400.,vGround.y)*(1.-smoothstep(-40.,-10.,vGround.y));
+  // Rue de Constantine and rue Fabert: smooth and dark, with a fine nap along the
+  // wheels (A48046S, A47114), and footways of slabs a little
+  // under a metre square, laid in courses along the esplanade.
+  float flank=step(158.5,vGround.y)*step(vGround.y,588.)*step(-160.,vGround.x)*step(vGround.x,-124.)
+    +step(97.,vGround.y)*step(vGround.y,588.)*step(119.,vGround.x)*step(vGround.x,160.)
+    +step(284.,vGround.y)*step(vGround.y,301.)*step(111.,vGround.x)*step(vGround.x,119.);
+  if(flank>0.) {
+    vec3 smoothed=vec3(.107,.107,.11)*(.84+.2*grain)*(.84+.32*patches);
+    #ifdef SCANS
+    if(close>0. && road>0.) {
+      Ground laid=hexGround(vGround,gx,gy,ASPHALT);
+      smoothed*=mix(1.,.66+.34*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
+      groundTilt=laid.tilt*.6*close;
+    }
+    #endif
+    // Short blocks in rows across the street, only just to be seen (A48046S),
+    // with broad bands where the wheels run, old patches and dust by the kerb.
+    vec2 block=vec2(vGround.x/.215,vGround.y/.092);
+    float rank=floor(block.y), stagger=fract(sin(rank*12.99)*437.58); block.x+=stagger;
+    vec2 lot=vec2(floor(block.x),rank), at_=fract(block), rim=min(at_,1.-at_)*vec2(.215,.092);
+    float cast_=fract(sin(dot(lot,vec2(12.99,78.23)))*43758.5), other_=fract(cast_*91.7);
+    float fine_=1.-smoothstep(.02,.13,px);
+    float crack=(1.-smoothstep(.002,.007+.45*px,min(rim.x*1.6,rim.y)))*mix(.25,1.,other_);
+    float mended=smoothstep(.6,.64,noise2(floor(vGround*vec2(.55,.3)+noise2(askew*.2)*2.)*3.7+.5));
+    smoothed*=mix(1.,(.88+.24*cast_)*(1.-.42*crack),fine_*(1.-.75*mended));
+    smoothed*=mix(1.,.84+.36*noise2(askew*.6),.6)*mix(1.,.8,mended);
+    float bands=noise2(vec2(road*1.35+.5*noise2(vGround.yx*.09),vGround.y*.022));
+    smoothed*=.78+.5*smoothstep(.25,.75,bands);
+    // Black stains of oil, pale scabs and droppings of lime.
+    smoothed*=1.-.42*smoothstep(.68,.86,noise2(other*.83)*.75+.25*noise2(askew*5.));
+    smoothed=mix(smoothed,vec3(.24,.23,.21),.5*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));
+    smoothed=mix(smoothed,vec3(.23,.215,.185),(.5*(1.-smoothstep(.05,.7,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
+    groundTilt+=fine_*close*.05*vec2(cast_-.5,other_-.5);
+    setts=smoothed;
+    vec2 slab=vec2(vGround.x/.9,vGround.y/.86);
+    float course=floor(slab.x);
+    slab.y+=.5*course+.22*sin(course*2.7);
+    vec2 cell=fract(slab), inset=min(cell,1.-cell)*vec2(.9,.86);
+    float own=fract(sin(dot(vec2(course,floor(slab.y)),vec2(12.99,78.23)))*43758.5);
+    float joint=clamp((.007+.5*px-min(inset.x,inset.y))/px,0.,1.)*min(1.,.014/px);
+    pale*=(1.-.62*joint*step(road,-.3))*mix(1.,.86+.26*own,1.-smoothstep(.12,.5,px));
+  }
   // The avenue between the palaces was tarred and dusty (A-144_0025). Its
   // surface runs on from the fair's own ground and fades towards the setts.
   float avenue=(1.-smoothstep(17.,24.,abs(vGround.x)))*smoothstep(-470.,-350.,vGround.y)*step(vGround.y,-300.);
@@ -92,28 +136,35 @@ const streets = `
   // Wheels keep to lines beside the kerb.
   float line=road+.9*noise2(other*.07)+.25*grain;
   float worn=smoothstep(.9,1.6,road)*(1.-smoothstep(4.4,5.8,road))*smoothstep(.3,.65,noise2(vGround.yx*vec2(.021,.09)));
-  setts*=1.-.22*(1.-.7*place)*worn*(.6*train(line/.97,.1,.38,px/.97)+.6*train(line/.41+.3*sin(line*2.),.2,.45,px/.41));
+  setts*=1.-.22*(1.-.7*place)*(1.-.55*flank)*worn*(.6*train(line/.97,.1,.38,px/.97)+.6*train(line/.41+.3*sin(line*2.),.2,.45,px/.41));
   // Trams run along the quai past the Place de la Concorde.
   if(road>0. && vGround.x>338. && vGround.x<640. && vGround.y>-132. && vGround.y<-20.)
     setts=mix(setts,vec3(.21,.205,.195),tramRails(vGround,px));
   diffuseColor.rgb=mix(setts,pale,walk);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.30),kerb*.7);
-  diffuseColor.rgb=mix(diffuseColor.rgb,earth,1.-smoothstep(-5.1,-4.5,road));
+  diffuseColor.rgb=mix(diffuseColor.rgb,earth,(1.-smoothstep(-5.1,-4.5,road))*(1.-flank));
   // The refuges of that square are paved from kerb to kerb (A-144_0005).
   float refuge=step(405.-.3*(vGround.y+178.),vGround.x)*step(vGround.x,594.-.33*(vGround.y+90.))*step(vGround.y,-119.+.4*(vGround.x-378.))*step(-400.,vGround.y);
   if(refuge>0.) diffuseColor.rgb=mix(pale*vec3(1.2,1.18,1.12)*(.9+.2*patches),diffuseColor.rgb,max(1.-walk,kerb*.7));
   // Between the lawns of the palace gardens lie pale gravel in the open and
   // trodden dark earth with moss below the trees (A47891, A47191S).
-  float garden=(1.-smoothstep(-5.6,-5.,road))*(1.-beyond)*(1.-refuge), under=1.-smoothstep(.5,.92,plate.r);
+  float garden=(1.-smoothstep(-5.6,-5.,road))*(1.-flank)*(1.-beyond)*(1.-refuge), under=1.-smoothstep(.5,.92,plate.r);
   float bare=0., lawn=0.; vec3 tread=vec3(0.);
   if(garden>0.) {
     float damp=clamp(under*(.75+.7*noise2(other*.33))+.55*smoothstep(.12,.45,plate.g),0.,1.);
     vec3 gravel=vec3(.27,.243,.2)*(.82+.36*patches), soil=mix(vec3(.108,.086,.06),vec3(.082,.084,.046),noise2(askew*.5));
+    // The walks of the architects' club had fresh pale gravel, raked even (A45607S). They run
+    // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
+${walks('vGround')}
+    float raked=clubWalk;
+    damp*=1.-raked;
+    gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
+    soil=mix(soil,gravel*.8,raked);
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
     // Only where a visitor can stand beside it.
-    if(away<45. && vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380.) {
-      bare=garden*(1.-smoothstep(20.,45.,away));
+    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870.)) {
+      bare=garden*(1.-smoothstep(20.,45.,away-45.*raked));
       Ground stones=hexGround(vGround,gx,gy,STONES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
       float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
       vec3 near=mix(soil*sand.colour/vec3(.39,.345,.275),mix(gravel,soil*2.,.6*damp)*stones.colour/vec3(.385,.347,.285),max(strewn,1.-damp));
@@ -151,6 +202,8 @@ const streets = `
   float street=step(.5,smoothstep(284.,302.,vGround.x)+fray)*max(step(-.02,road),step(.5,smoothstep(368.,374.,vGround.x)+fray));
   // Elsewhere the footway outside gives way to the gravel in patches.
   street=max(street,step(.5,vRim+fray));
+  // One road from kerb to kerb beside the esplanade.
+  street=max(street,flank*step(-.02,road));
   if(max(street,max(lawn,garden*smoothstep(.55,.75,under+.5*(patches-.5))))<.5) discard;
   #endif
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
@@ -214,6 +267,18 @@ export function city(scene: T.Scene) {
     shade.receiveShadow = false
     scene.add(shade)
   }
+  const stone = frontMaterial(),
+    iron = railMaterial()
+  for (const row of plan.fronts)
+    for (const [shape, finish] of [
+      [row.wall, stone],
+      [row.iron, iron],
+    ] as const) {
+      const mesh = add(geometry(shape), finish, finish.name)
+      mesh.scale.setScalar(0.01)
+      mesh.position.set(row.middle[0], 0, row.middle[1])
+      mesh.layers.set(closeCity)
+    }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const streetFinish = (overSite = false) => {
     const paving = new T.MeshStandardMaterial({
@@ -306,6 +371,25 @@ export function city(scene: T.Scene) {
         [e, -196 - 0.1 * e],
       ])
     }),
+    // The rest of the two streets beside the esplanade, up to the fence.
+    strip([
+      [-132, 158.5],
+      [-126.5, 158.5],
+      [-126.5, 588],
+      [-132, 588],
+    ]),
+    strip([
+      [121.4, 97],
+      [128, 97],
+      [128, 588],
+      [121.4, 588],
+    ]),
+    strip([
+      [111.4, 284],
+      [121.4, 284],
+      [121.4, 301],
+      [111.4, 301],
+    ]),
     // Past the Porte de la Concorde the street reaches in to the gate's own
     // kerb, and over the bank between the river wall and the bridge.
     strip([
