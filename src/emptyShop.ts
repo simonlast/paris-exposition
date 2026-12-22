@@ -93,8 +93,19 @@ function daylight(room: Room) {
   })
   // Later bounces repeat the second with a steady loss.
   all.forEach((q, i) => (q.glow = (first[i] + second[i] * 1.9) * (i < walls.length ? plaster : oak)))
-  return (p: Vec, n: Vec) =>
-    gather(p, n, p[2] > front ? outside : inside, (q) => q.glow) + gather(p, n, all, (q) => q.glow)
+  // Just behind the gap its coarse patches stand edge on to the floor, and
+  // would leave a dark band. Pass over to the pane before that.
+  return (p: Vec, n: Vec) => {
+    const from = (list: Patch[]) => gather(p, n, list, (q) => q.glow)
+    const deep = T.MathUtils.smoothstep(front - p[2], 0, 2.2)
+    const direct =
+      deep >= 1
+        ? from(inside)
+        : deep <= 0
+          ? from(outside)
+          : T.MathUtils.lerp(from(outside), from(inside), deep)
+    return direct + from(all)
+  }
 }
 
 function build(room: Room) {
@@ -187,23 +198,30 @@ function build(room: Room) {
     }
     // Between the piers the plaster runs on to the frame of the window.
     const run = pier + pane - 0.06,
+      // Behind the metal edge of the window, whose inner face is level with it.
+      deep = run - 0.032,
       span = opening.right - opening.left,
       head = opening.top
     boards.panel([opening.left, floor, front], [span, 0, 0], [0, 0, run], [0, 1, 0])
-    walls.panel([opening.left, head, front], [span, 0, 0], [0, 0, run], [0, -1, 0])
-    walls.panel([opening.left, floor, front], [0, 0, run], [0, head - floor, 0], [1, 0, 0])
-    walls.panel([opening.right, floor, front], [0, 0, run], [0, head - floor, 0], [-1, 0, 0])
+    // In a through room it starts at the face that the other window sees.
+    const start = far ? front - 0.028 : front
+    const reach = deep + front - start
+    walls.panel([opening.left, head, start], [span, 0, 0], [0, 0, reach], [0, -1, 0])
+    walls.panel([opening.left, floor, start], [0, 0, reach], [0, head - floor, 0], [1, 0, 0])
+    walls.panel([opening.right, floor, start], [0, 0, reach], [0, head - floor, 0], [-1, 0, 0])
   }
-  return [walls.geometry('plaster'), boards.geometry('floor')] as const
+  return { walls: walls.geometry('plaster'), boards: boards.geometry('floor'), light }
 }
 
 const built = new Map<string, ReturnType<typeof build>>()
 export function emptyRoom(put: Put, m: Finishes, room: Room, paint = 0xfffbf2) {
   const key = JSON.stringify(room)
   if (!built.has(key)) built.set(key, build(room))
-  const [walls, boards] = built.get(key)!
+  const { walls, boards, light } = built.get(key)!
   put(walls, m.bareRoom.plaster, paint, 0, 0, 0, 1, 1, 1)
   put(boards, m.bareRoom.floor, 0xffffff, 0, 0, 0, 1, 1, 1)
+  // The light at any point of the room, for what stands in it.
+  return { key, light }
 }
 
 // The bays that stand empty: those with no picture of the shop itself. The

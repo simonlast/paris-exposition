@@ -32,7 +32,7 @@ const back = -9.3
 // dark burnt sienna, the third and the ceiling raw white, the fronts light
 // grey, the sliding sheets grey and pale yellow ochre outside and blue inside.
 const lime = 0xd3d2cb,
-  bright = 0xdedcd5,
+  bright = 0xe9e7e0,
   sienna = 0x51281c,
   umber = 0x4a261b,
   soffit = 0xdfe1df,
@@ -453,57 +453,6 @@ function front(f: Form) {
       f.use('pane', 0x6fae8c)
       f.slab(rect(x - 0.26, sill + 0.1, x + 0.26, 2.9), 0, 0)
     })
-  // Curtains as plate II-65 shows them: drawn at the left, parted over the open
-  // leaves, and the last one swept back to a tie so the room shows beside it.
-  f.use('plaster', 0xfcfaf4)
-  const lower: P = [sill + 0.01, 3.93]
-  cloth(
-    f,
-    () => l + 0.03,
-    () => 9.62,
-    lower,
-    -0.38,
-    15,
-  )
-  const part = (y: number) => Math.min(1, Math.max(0, (3.93 - y) / 0.98))
-  cloth(
-    f,
-    () => 9.63,
-    (y) => 10.2 - 0.52 * part(y) ** 0.8,
-    [2.96, 3.93],
-    -0.37,
-    6,
-    0.03,
-  )
-  cloth(
-    f,
-    (y) => 10.24 + 0.56 * part(y) ** 0.8,
-    (y) => 12.58 - 1.5 * Math.min(1, Math.max(0, (3.93 - y) / 1.9)) ** 0.62,
-    lower,
-    -0.36,
-    14,
-    0.05,
-    (t) => 0.16 * t * t,
-  )
-  const upper: P = [4.17, ceiling - 0.03]
-  cloth(
-    f,
-    () => 12.02,
-    () => r - 0.03,
-    upper,
-    -0.34,
-    7,
-    0.05,
-  )
-  cloth(
-    f,
-    () => l + 0.03,
-    () => 8.24,
-    upper,
-    -0.34,
-    4,
-    0.05,
-  )
   // Dark curtain track, and the edge of the roof slab behind the glass.
   f.use('metal', iron)
   f.box((l + r) / 2, ceiling - 0.04, -0.34, r - l, 0.03, 0.03)
@@ -564,8 +513,9 @@ function loggiaRoom(f: Form) {
       // Turned so that the slab lies flat: outline y runs north.
       const eye = ring(hole.x, -hole.z, hole.r, 64)
       const flat: P[] = [
-        [0.1, 0.1],
-        [room, 0.1],
+        // It begins behind the front, whose own underside lies at this height.
+        [0.1, 0.279],
+        [room, 0.279],
         [room, 9.4],
         [column.x, 9.4],
         [column.x, 6.4],
@@ -884,6 +834,67 @@ function dioramaHall(f: Form) {
 }
 
 export const hanging = { across: [1.35, 1.8, 2.3], y: cell.floor + 0.35, z: -0.55 }
+
+// The curtains of the great window, apart from the walls so that the light bakes
+// can let the day through them. Without that the rooms behind go black.
+export function espritCurtains() {
+  const f = new Form(113)
+  const { width, sill, ceiling, room } = cell
+  const [l, r] = [room, width - 0.26]
+  // Curtains as plate II-65 shows them: drawn at the left, parted over the open
+  // leaves, and the last one swept back to a tie so the room shows beside it.
+  f.use('plaster', 0xfcfaf4)
+  const lower: P = [sill + 0.01, 3.93]
+  cloth(
+    f,
+    () => l + 0.03,
+    () => 9.62,
+    lower,
+    -0.38,
+    15,
+  )
+  const part = (y: number) => Math.min(1, Math.max(0, (3.93 - y) / 0.98))
+  cloth(
+    f,
+    () => 9.63,
+    (y) => 10.2 - 0.52 * part(y) ** 0.8,
+    [2.96, 3.93],
+    -0.37,
+    6,
+    0.03,
+  )
+  cloth(
+    f,
+    (y) => 10.24 + 0.56 * part(y) ** 0.8,
+    (y) => 12.58 - 1.5 * Math.min(1, Math.max(0, (3.93 - y) / 1.9)) ** 0.62,
+    lower,
+    -0.36,
+    14,
+    0.05,
+    (t) => 0.16 * t * t,
+  )
+  const upper: P = [4.17, ceiling - 0.03]
+  cloth(
+    f,
+    () => 12.02,
+    () => r - 0.03,
+    upper,
+    -0.34,
+    7,
+    0.05,
+  )
+  cloth(
+    f,
+    () => l + 0.03,
+    () => 8.24,
+    upper,
+    -0.34,
+    4,
+    0.05,
+  )
+  return f
+}
+
 export function espritNouveau() {
   const f = new Form(112)
   front(f)

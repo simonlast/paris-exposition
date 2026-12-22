@@ -1,8 +1,10 @@
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { cityShade, closeCity } from '../kit.ts'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
-import { tuftLOD, tussockGLSL, tussocks } from '../bedding.ts'
+import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
+import { turfPicture } from './groundPicture.ts'
+import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { houseMaterial } from './houses.ts'
@@ -28,6 +30,9 @@ const streets = `
     plate=vec2(min(1.,wide.r*2.3),wide.g);
     road=mix(-3.,3.,wide.b);
   }
+  float square=concorde(vGround);
+  road=max(road,square);
+  plate.g*=1.-step(0.,square);
   float px=max(length(fwidth(vGround)),.001);
   // Turn each layer another way, or the square cells of the noise line up.
   vec2 askew=mat2(.82,.57,-.57,.82)*vGround, other=mat2(.36,.93,-.93,.36)*vGround;
@@ -115,11 +120,13 @@ const streets = `
   vec3 facing=normalize(vNormal);
   if(plate.g>.2) {
     vec4 sod=tussock(vGround);
-    float fallen=shoots(vGround,gx,gy);
+    vec2 mown=mownTurf(vGround,gx,gy,sod.x);
+    float fallen=.68*mown.x;
     float steep=smoothstep(.25,.8,abs(dot(facing,normalize(vViewPosition))));
-    vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*fallen*vec3(.72,.8,.68);
-    vec3 crown=vec3(.134,.159,.066)*mix(1.,fallen/SHOOTS,.8)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
+    vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*vec3(.85,.88,.8);
+    vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
     vec3 grass=mix(thatch,crown,smoothstep(1.5,mix(11.,17.,steep),away))*grassTone(sod,1.);
+    grass=dried(grass,mown.y)*mown.x;
     grass=mix(grass,tread*mix(.7,1.,fallen),.5*under*garden*(1.-smoothstep(.3,.55,sod.w)));
     lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72));
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
@@ -213,6 +220,7 @@ export function city(scene: T.Scene) {
       }
       s.uniforms.plan = { value: plan.picture }
       s.uniforms.tussocks = { value: tussocks() }
+      s.uniforms.turfMap = { value: turfPicture.value ?? tussocks() }
       s.uniforms.kerbs = { value: plan.kerbs }
       s.uniforms.outskirts = { value: plan.outskirts }
       s.vertexShader =
@@ -233,8 +241,11 @@ export function city(scene: T.Scene) {
         'float soft, groundCavity=1.; vec2 groundTilt=vec2(0.);\n' +
         tuftLOD('soft') +
         tussockGLSL +
+        turfGLSL +
         pulseGLSL +
         tramRails +
+        concordeGLSL +
+        '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
           .replace(

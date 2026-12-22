@@ -102,12 +102,32 @@ const pockets: Pocket[] = [
   ],
 ]
 
+// A curve through the corners of an opening, one new point on each longer side.
+// The plates show no straight edge or corner anywhere on the hook.
+const rounded = (pocket: Pocket): Pocket =>
+  pocket.flatMap((b, i) => {
+    const n = pocket.length,
+      [a, c, d] = [pocket[(i + n - 1) % n], pocket[(i + 1) % n], pocket[(i + 2) % n]]
+    if (Math.hypot(c[0] - b[0], c[1] - b[1]) < 3) return [b]
+    const mid = [0, 1, 2].map((k) => (9 * (b[k] + c[k]) - a[k] - d[k]) / 16)
+    return [b, [mid[0], mid[1], Math.min(deep, mid[2])] as Pocket[number]]
+  })
+
+// The same for the bottom of a groove, whose ends stay where they are.
+const flowing = (run: Groove['run']): Groove['run'] =>
+  run.flatMap((b, i) => {
+    if (i === run.length - 1) return [b]
+    const [a, c, d] = [run[Math.max(0, i - 1)], run[i + 1], run[Math.min(run.length - 1, i + 2)]]
+    const [x, y, width] = [0, 1, 2].map((k) => (9 * (b[k] + c[k]) - a[k] - d[k]) / 16)
+    return [b, [x, y, width] as Groove['run'][number]]
+  })
+
 // The petal and the leaf under it catch the light in the middle in every
 // plate, so they swell a little and die away into the face. With an edge they
 // looked like loose balls: centre, half width, half height and rise.
 const swells = [
-  [62, 33.4, 18, 10.6, 0.006],
-  [57.6, 58.6, 13, 8.6, 0.005],
+  [62, 33.4, 21, 12, 0.0035],
+  [57.6, 58.6, 16, 10, 0.003],
 ]
 
 export const gantTileSize = { front: 0.032, w: 0.4325, h: 0.5525, crown: 0.368 }
@@ -146,12 +166,18 @@ function cast(left: boolean, crown: boolean, least: number) {
         tone.push(shade[j])
       }
   }
+  // Cuts were modelled in clay, so light turns round in them without a crease.
+  const eased = new Map<number, [number, number, number]>()
+  const ease = (from: number, look: (x: number, y: number, z: number) => [number, number, number]) => {
+    for (let i = from; i < at.length; i += 3) eased.set(i / 3, look(at[i], at[i + 1], at[i + 2]))
+  }
   // Counterclockwise as seen from the front, where y runs down.
   const turned = (line: P[]) =>
     ShapeUtils.area(line.map(([x, y]) => new Vector2(x, -y))) < 0 ? [...line].reverse() : line
   const holes: P[][] = []
-  for (const { depth, run } of grooves) {
+  for (const { depth, run: drawn } of grooves) {
     if (depth < least) continue
+    const run = least < 0.005 && drawn.length > 2 ? flowing(drawn) : drawn
     const line = run.filter(([, y]) => y > top + 1)
     if (line.length < 2) continue
     const side = (s: number) =>
@@ -196,7 +222,8 @@ function cast(left: boolean, crown: boolean, least: number) {
       [two[last], 0, 0.94],
     ])
   }
-  for (const pocket of pockets) {
+  for (const drawn of pockets) {
+    const pocket = least < 0.005 ? rounded(drawn) : drawn
     if (pocket.some(([, y]) => y < top + 1)) continue
     const rim = pocket.map(([x, y]): P => [x, y])
     const ring = turned(rim)
@@ -223,7 +250,13 @@ function cast(left: boolean, crown: boolean, least: number) {
       ])
     }
     const plan = floor.map(([x, y]) => new Vector2(x, -y))
+    const first = at.length
     for (const t of ShapeUtils.triangulateShape(plan, [])) face(t.map((i) => [floor[i], z[i]]))
+    // A hollow like the bowl of a spoon: every edge of the floor looks inwards.
+    const spots = floor.map((p, i) => place(p, z[i]))
+    const [cx, cy] = [0, 1].map((k) => spots.reduce((sum, p) => sum + p[k], 0) / n)
+    const wide = Math.max(...spots.map((p) => Math.hypot(p[0] - cx, p[1] - cy)))
+    ease(first, (x, y) => [(0.75 * (cx - x)) / wide, (0.75 * (cy - y)) / wide, 1])
   }
   // The face, with a narrow arris down to each joint.
   const inset = 0.4,
@@ -301,11 +334,17 @@ function cast(left: boolean, crown: boolean, least: number) {
     const n = Math.hypot(bend[3 * i], bend[3 * i + 1], 1)
     normal.setXYZ(flat + i, bend[3 * i] / n, bend[3 * i + 1] / n, 1 / n)
   }
-  // Alpha is not opacity here. Zero keeps the weathering off fresh plaster.
+  for (const [i, [x, y, z]] of eased) {
+    const n = Math.hypot(x, y, z)
+    normal.setXYZ(i, x / n, y / n, z / n)
+  }
+  // Alpha is not opacity here, but how much the plaster has weathered: one
+  // summer in the open.
+  const weather = 110
   const c = new Uint8Array(tone.length * 4)
   for (const [i, t] of tone.entries()) {
     const v = 255 * t ** 2.2
-    c.set([v, v * (0.92 + 0.08 * t), v * (0.82 + 0.18 * t), 0], i * 4)
+    c.set([v, v * (0.92 + 0.08 * t), v * (0.82 + 0.18 * t), weather], i * 4)
   }
   g.setAttribute('color', new BufferAttribute(c, 4, true))
   g.setIndex(tone.map((_, i) => i))

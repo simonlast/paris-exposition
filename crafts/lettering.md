@@ -92,5 +92,8 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
 | L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/outer/espritNouveau.ts` |
 | Wine tower, avenue shops | A46215S | Black blocks on a brown board | Done. GRILL under RESTAURANT is inferred from its first and last letters |
-| Tourisme | | | Missing |
+| Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
+| Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Four of the ten lines only fit the lengths |
+| Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
+| Alsace, Bretagne, Pomone's side doors | See `src/outer/`, `src/pomone.ts` | Flat letters from `letters`, with no shadow of their own | Next |
 | Monaco | A45403 | | With the murals thread |

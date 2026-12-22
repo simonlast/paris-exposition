@@ -10,11 +10,14 @@ import { vestibule as V } from './plan.ts'
 // floor of the hall, in the pavilion's plan frame.
 const both = [-1, 1]
 const { back, front, half, axis, apse, greca, sill } = V
-const white = 0xf1ece1,
+const white = 0xeeebe4,
   dark = 0x20262b,
-  green = 0x5f7363,
+  green = 0x8c978d,
   ochre = 0xb98a45,
-  yellow = 0xd9c6a8
+  // Yellow marble of Siena at the foot of the walls, and the pale veined marble
+  // of the steps.
+  yellow = 0xbfae98,
+  step = 0xe9dcc6
 const rect = (l: number, b: number, r: number, t: number) => [
   [l, b],
   [r, b],
@@ -30,14 +33,21 @@ const sideAt = (y: number) =>
     ? V.side.half
     : V.side.half * Math.sqrt(Math.max(0, 1 - ((y - V.side.spring) / V.side.rise) ** 2))
 
-// Charts of the painted sheet are stored in 32nds. Above 36 the chart is in
-// metres and repeats the open foliage, folded back and forth.
+// Charts of the painted sheet are stored in 32nds of its upper square. Above 36
+// the chart is in metres and repeats the open foliage from the lower part.
 const S = 32
 const wallChart = (x: number, y: number) => [
   (S * (7.5 - Math.abs(x)) * 273.07) / 2048,
   S * (1 - ((7.298 - y) * 273.07) / 2048),
 ]
 const loose = (a: number, b: number) => [a, 42 + b]
+// The wall round the arched window lies on its side in the sheet, and the short
+// wall next to it stands beside that. Both start at the end with the bowl.
+const spot = (column: number, row: number) => [(S * column) / 2048, S * (1 - row / 2048)]
+const windowChart = (x: number, y: number) =>
+  spot(1024 + (V.greca + 5.8 - y) * 130, 1537 + (V.side.half - Math.abs(x)) * 129.4)
+const bayChart = (x: number, y: number) =>
+  spot(1787 + (V.length / 2 - Math.abs(x)) * 130, 1537 + (V.greca + 2.46 - y) * 129)
 
 // Triangles over an outline with holes, charted point by point.
 function sheet(
@@ -152,11 +162,11 @@ const disc = (x: number, y: number, r: number, h = r, n = 20) =>
 
 // The green key pattern that runs round the whole hall under the frieze.
 function key(f: Mason, wall: Wall, from: number, to: number) {
-  const n = Math.max(1, Math.round((to - from) / 0.37)),
+  const n = Math.max(1, Math.round((to - from) / 0.31)),
     w = (to - from) / n
   f.use('inlay', green)
-  const y0 = greca - 0.36,
-    h = 0.27
+  const y0 = greca - 0.31,
+    h = 0.215
   for (const y of [y0 - 0.035, y0 + h + 0.035])
     for (let i = 0; i < n; i++)
       stroke(
@@ -166,7 +176,7 @@ function key(f: Mason, wall: Wall, from: number, to: number) {
           [from + i * w, y],
           [from + (i + 1) * w, y],
         ],
-        0.011,
+        0.008,
       )
   for (let i = 0; i < n; i++) {
     const x = (u: number) => from + (i + 0.06 + u * 0.88) * w,
@@ -182,7 +192,7 @@ function key(f: Mason, wall: Wall, from: number, to: number) {
       [0.68, 0.38],
       [0.46, 0.38],
     ].map(([u, v]) => [x(u), y(v)])
-    stroke(f, wall, line, 0.0125)
+    stroke(f, wall, line, 0.0095)
     stroke(
       f,
       wall,
@@ -190,7 +200,7 @@ function key(f: Mason, wall: Wall, from: number, to: number) {
         [from + (i + 1) * w, y0 - 0.03],
         [from + (i + 1) * w, y0 + h + 0.03],
       ],
-      0.008,
+      0.006,
     )
   }
 }
@@ -347,13 +357,16 @@ const r2 = V.arch.r + 0.46
 function portal(f: Mason, hand: number) {
   const { r, spring } = V.arch
   for (const [a, b, n] of [
-    [r, r + 0.215, 46],
-    [r + 0.225, r + 0.45, 58],
-  ])
+    [r, r + 0.215, 66],
+    [r + 0.225, r + 0.45, 84],
+  ]) {
+    // Dark mortar behind the joints.
+    f.use('inlay', 0x3a352d)
+    f.slab([...arc(0, spring, b, 0, Math.PI, 48), ...arc(0, spring, a + 0.008, Math.PI, 0, 48)], 0, 0.028)
     for (let i = 0; i < n; i++) {
-      const p = ((i + 0.04) / n) * Math.PI,
+      const p = ((i + 0.07) / n) * Math.PI,
         q = ((i + 0.93) / n) * Math.PI
-      const tint = 0.86 + 0.28 * f.random()
+      const tint = 0.74 + 0.36 * f.random()
       f.use('voussoir', 0xffffff, tint)
       const z = 0.035 + 0.008 * f.random()
       const at = (e: number, u: number, d: number): XYZ => [e * Math.cos(u), spring + e * Math.sin(u), d]
@@ -363,6 +376,7 @@ function portal(f: Mason, hand: number) {
       f.quad(at(a, p, 0), at(b, p, 0), at(b, p, z), at(a, p, z))
       f.quad(at(b, q, 0), at(a, q, 0), at(a, q, z), at(b, q, z))
     }
+  }
   for (const s of both) {
     const x = s * (r + 0.23)
     f.use('carrara', white)
@@ -389,7 +403,7 @@ function portal(f: Mason, hand: number) {
   for (let i = -4; i <= 4; i++) f.box(i * 0.035, greca - 0.13, 0.004, 0.018, 0.05, 0.006)
   // One dark and one pale stone disc over the haunches.
   for (const s of both) {
-    f.use('inlay', s === -hand ? dark : 0xb8bcbb)
+    f.use('inlay', s === hand ? dark : 0xb8bcbb)
     f.at(s * 1.42, 3.05, 0, 0, () => f.slab(disc(0, 0, 0.15, 0.15, 28), 0, 0.018))
   }
 }
@@ -418,14 +432,14 @@ function pillar(f: Mason) {
     ],
     36,
   )
-  const flutes = 20,
+  const flutes = 28,
     cut = 4,
     lo = 0.62,
     hi = 4.1
   const point = (i: number, t: number): XYZ => {
     const a = (i / (flutes * cut)) * 2 * Math.PI,
       k = Math.sin((Math.PI * (i % cut)) / cut)
-    const r = 0.262 - 0.034 * t ** 1.5 - 0.018 * k * Math.min(1, 26 * t, 26 * (1 - t))
+    const r = 0.25 - 0.03 * t ** 1.5 - 0.014 * k * Math.min(1, 26 * t, 26 * (1 - t))
     return [r * Math.sin(a), lo + (hi - lo) * t, r * Math.cos(a)]
   }
   const levels = [0, 0.015, 0.04, 0.35, 0.68, 0.96, 0.985, 1]
@@ -437,7 +451,7 @@ function pillar(f: Mason) {
         point(i + 1, levels[j]),
         point(i, levels[j]),
       )
-  const w = 0.235
+  const w = 0.22
   run(
     f,
     [
@@ -452,16 +466,16 @@ function pillar(f: Mason) {
       [0.012, 4.13],
       [0, 4.14],
       [0, 4.24],
-      ...curve([0.012, 4.26], [0.16, 4.4], -0.2, 6),
-      [0.17, 4.41],
-      [0.17, 4.45],
-      [0.19, 4.46],
-      [0.19, 4.56],
+      ...curve([0.012, 4.26], [0.115, 4.39], -0.2, 6),
+      [0.125, 4.4],
+      [0.125, 4.43],
+      [0.145, 4.44],
+      [0.145, 4.56],
       [-w, 4.57],
     ],
     true,
   )
-  f.box(0, 4.56, 0, 0.56, 0.11, 0.56, 0.012)
+  f.box(0, 4.56, 0, 0.48, 0.1, 0.48, 0.012)
 }
 
 // The great niche behind the bowl.
@@ -524,7 +538,7 @@ function niche(f: Mason) {
   for (const c of bays)
     f.at(R * Math.sin(c), 0, -R * Math.cos(c), (c * 180) / Math.PI, () => {
       // A hollow of dark gilded brick with a lamp vase.
-      f.use('gilded', 0xffffff, 0.62)
+      f.use('gilded', 0xffffff, 0.36)
       skin(
         f,
         14,
@@ -612,8 +626,9 @@ function niche(f: Mason) {
       ]
     },
     [0, greca, 0.01],
+    // The outer seven degrees were not seen and fold back.
     (u, v) => [
-      (S * Math.min(0.998, Math.max(0.002, (u * 180 - 7) / 166))) / 2,
+      (S * Math.min(0.998, 0.002 + 0.996 * (1 - Math.abs(1 - Math.abs((u * 180 - 7) / 166))))) / 2,
       S * 0.5 * Math.min(0.998, Math.max(0.002, (v * 90 - 0.5) / 82)),
     ],
   )
@@ -807,7 +822,7 @@ function lampVase(f: Mason) {
       ],
       8,
     )
-    f.use('glow', 0xffe2ae)
+    f.use('glow', 0xffe2ae, 0.22)
     f.lathe(
       0.07 * Math.sin(a),
       -0.1 + 0.07 * Math.cos(a),
@@ -824,12 +839,11 @@ function lampVase(f: Mason) {
 // Grey velvet closed them.
 function corridor(f: Mason) {
   const { r, spring } = V.arch,
-    d = -1.75
-  f.use('plaster', 0xcfd6bd)
+    d = -0.8
   for (const s of both)
     for (const [colour, y, Y] of [
-      [0xcfd6bd, 0, 1.72],
-      [white, 1.72, spring],
+      [0xa9a79c, 0, 1.72],
+      [0xc9c6bc, 1.72, spring],
     ]) {
       f.use('plaster', colour)
       facing(
@@ -843,15 +857,20 @@ function corridor(f: Mason) {
         ],
       )
     }
-  f.use('frieze', 0xffffff)
+  // The barrel is lined with the thin bricks of the arch. Behind it a smaller
+  // arch frames a painted lunette.
+  f.use('gilded', 0xffffff, 0.8)
   skin(
     f,
-    20,
+    24,
     1,
     (u, v) => [-r * Math.cos(Math.PI * u), spring + r * Math.sin(Math.PI * u), -0.12 + (d + 0.12) * v],
     [0, 1, -0.8],
-    (u, v) => loose(u * 3.2, v * 1.6),
+    (u, v) => [v * 1.63, u * 3.2],
   )
+  f.use('plaster', 0xc9c6bc)
+  f.slab([...arc(0, spring, r, 0, Math.PI, 24), ...arc(0, spring, 0.84, Math.PI, 0, 24)], d, d + 0.14)
+  f.use('frieze', 0xffffff)
   sheet(
     f,
     [[-r, spring], [r, spring], ...arc(0, spring, r, 0, Math.PI, 20)],
@@ -861,6 +880,8 @@ function corridor(f: Mason) {
   )
   f.use('plaster', white)
   f.quad([-r, 1.72, d], [r, 1.72, d], [r, spring, d], [-r, spring, d])
+  f.use('velvet', 0x3f4039)
+  f.quad([-r, 0, d], [r, 0, d], [r, 1.72, d], [-r, 1.72, d])
   // Folded velvet, hung on a rod.
   f.use('velvet', 0x77796f)
   skin(
@@ -1037,14 +1058,15 @@ function windows(f: Mason) {
       f.quad([w, a, 0], [w, b, 0], [w, b, d], [w, a, d])
       f.quad([-w, b, 0], [-w, a, 0], [-w, a, d], [-w, b, d])
       f.quad([w, b, 0], [-w, b, 0], [-w, b, d], [w, b, d])
-      pane(f, rect(-w, a, w, b), d)
+      // The three upper lights are nearly dark in the plate.
+      pane(f, rect(-w, a, w, b), d, 0.16)
       f.use('patina', 0x2b2721)
       f.box(0, a, d + 0.015, 0.022, b - a, 0.02)
       for (const y of [0.33, 0.66]) f.box(0, a + (b - a) * y, d + 0.015, 2 * w, 0.02, 0.02)
     })
 }
-function pane(f: Mason, outline: number[][], z: number) {
-  f.use('glow', 0xffffff)
+function pane(f: Mason, outline: number[][], z: number, light = 1) {
+  f.use('glow', 0xffffff, light)
   sheet(
     f,
     outline,
@@ -1073,7 +1095,7 @@ function sideWall(f: Mason) {
       rect(a, greca, b, V.side.spring),
       [],
       (x, y) => [x, y, 0],
-      (x, y) => loose(x + L, y),
+      bayChart,
     )
     f.use('frieze', 0xffffff)
     const p: XYZ[] = [
@@ -1122,14 +1144,20 @@ function sideWall(f: Mason) {
   )
   for (const s of both) key(f, flat(deep), s < 0 ? -w + 0.02 : r + 0.1, s < 0 ? -r - 0.1 : w - 0.02)
   f.use('frieze', 0xffffff)
-  // The arch cuts through, so the sheet runs round it.
-  sheet(
-    f,
-    [[w, greca], ...edge, [-w, greca], [-r, greca], ...arc(0, spring, r, Math.PI, 0, 36), [r, greca]],
-    [],
-    (x, y) => [x, y, deep],
-    (x, y) => loose(x + w, y),
-  )
+  // The arch cuts through, so the sheet runs round it in two halves.
+  for (const s of both)
+    sheet(
+      f,
+      [
+        [s * w, greca],
+        ...edge.slice(0, 19).map(([x, y]) => [s * x, y]),
+        ...arc(0, spring, r, Math.PI / 2, 0, 18).map(([x, y]) => [s * x, y]),
+        [s * r, greca],
+      ],
+      [],
+      (x, y) => [x, y, deep],
+      windowChart,
+    )
   const back = deep - 0.34
   f.use('gilded', 0xffffff, 0.95)
   const rim = [[r, foot], [r, spring], ...arc(0, spring, r, 0, Math.PI, 36).slice(1), [-r, foot]]
@@ -1221,7 +1249,7 @@ function sideWall(f: Mason) {
     run(f, path, cornice(sill))
     f.box(c, sill, (deep + out) / 2, b - a, 0.012, out - deep)
     hound(f, c + s * 0.14, out, s)
-    vase(f, s * (r + 0.72), sill + 0.012, -0.2)
+    vase(f, s * (r + 0.46), sill + 0.012, -0.2)
     f.use('inlay', dark)
     f.at(s * (r + 0.2), 1.17, out, 0, () => f.slab(disc(0, 0, 0.13, 0.13, 28), 0, 0.012))
   }
@@ -1390,62 +1418,99 @@ function hound(f: Mason, x: number, z: number, hand: number) {
 // Beaten copper vase with a spray of Venetian glass.
 function vase(f: Mason, x: number, y: number, z: number) {
   f.at(x, y, z, 0, () => {
-    f.use('patina', 0x5d5a48)
+    f.use('patina', 0x6c675b)
     f.lathe(
       0,
       0,
       [
-        [0, 0.12],
-        [0.025, 0.12],
-        [0.045, 0.07],
-        [0.075, 0.055],
-        [0.1, 0.09],
-        [0.17, 0.2],
-        [0.26, 0.265],
-        [0.33, 0.275],
-        [0.345, 0.3],
-        [0.365, 0.3],
-        [0.37, 0.27],
-        [0.33, 0.24],
+        [0, 0.205],
+        [0.03, 0.21],
+        [0.05, 0.2],
+        [0.08, 0.13],
+        [0.11, 0.115],
+        [0.14, 0.14],
+        [0.2, 0.225],
+        [0.3, 0.3],
+        [0.42, 0.348],
+        [0.53, 0.366],
+        [0.56, 0.36],
+        [0.575, 0.375],
+        [0.6, 0.378],
+        [0.615, 0.392],
+        [0.645, 0.392],
+        [0.655, 0.37],
+        [0.6, 0.33],
+        [0.59, 0],
       ],
-      32,
-      0.03,
-      12,
+      48,
     )
-    for (const s of both)
+    // Handles spring from the belly and roll over the rim.
+    for (const s of both) {
       f.tube(
-        spiral(s * 0.33, 0.34, 0.09, s > 0 ? -1.6 : Math.PI + 1.6, s, 1.4).map(([u, v]): XYZ => [
-          u,
-          v,
-          0,
-        ]),
-        0.012,
-        6,
+        [
+          [s * 0.33, 0.36, 0],
+          [s * 0.4, 0.42, 0],
+          [s * 0.455, 0.52, 0],
+          ...spiral(s * 0.42, 0.62, 0.068, s > 0 ? -0.5 : Math.PI + 0.5, s, 1.5).map(([u, v]): XYZ => [
+            u,
+            v,
+            0,
+          ]),
+        ],
+        0.015,
+        8,
       )
-    const n = 9
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * 2 * Math.PI,
-        q = i % 3
-      const reach = 0.09 + 0.05 * q,
-        top = 1.28 - 0.26 * q
-      const stem = Array.from({ length: 9 }, (_, k): XYZ => {
-        const t = k / 8
-        return [reach * Math.sin(a) * t ** 0.6, 0.3 + (top - 0.3) * t, reach * Math.cos(a) * t ** 0.6]
-      })
-      f.use('glaze', 0xc9d3cb)
-      f.tube(stem, 0.007, 5)
-      // Curled leaves of glass stand off each stem, with an orange bead inside.
-      for (let k = 2; k < 8; k += 2) {
-        const [u, v, w] = stem[k]
-        f.at(u, v, w, (a * 180) / Math.PI + 90 + k * 40, () => {
-          f.use('glaze', 0xd6ddd2)
+      lobe(f, s * 0.42, 0.62, 0.01, 0.026, 0.026, 0.02, 10, 4)
+    }
+    // One stem with sheaths of narrow leaves. From each sheath four arms curl
+    // back on themselves, smaller towards the top, each round a glass bead.
+    const metal = 0x9a9484
+    f.use('patina', metal)
+    f.tube(
+      [
+        [0, 0.55, 0],
+        [0, 1.2, 0],
+        [0, 2.02, 0],
+      ],
+      (t) => 0.02 - 0.012 * t,
+      8,
+    )
+    const tiers = 7
+    for (let k = 0; k < tiers; k++) {
+      const t = k / (tiers - 1)
+      const foot = 0.66 + 1.12 * t,
+        size = 0.1 - 0.045 * t,
+        out = 0.29 - 0.15 * t
+      for (let q = 0; q < 4; q++) {
+        const turn = q * 90 + (k % 2) * 45
+        f.at(0, 0, 0, turn, () => {
+          f.use('patina', metal, 0.9 + 0.2 * f.random())
+          const curl = spiral(out, foot + 0.1, size, Math.PI * 0.85, -1, 1.55)
           f.tube(
-            spiral(0.05, 0.03, 0.05, Math.PI, -1, 0.95).map(([p, r]): XYZ => [p, r, 0]),
-            (t) => 0.009 - 0.005 * t,
-            5,
+            [
+              [0.012, foot - 0.1, 0] as XYZ,
+              [out * 0.3, foot + 0.03, 0] as XYZ,
+              ...curl.map(([u, v]): XYZ => [u, v, 0]),
+            ],
+            (e) => 0.0105 - 0.006 * e,
+            6,
           )
-          f.use('glaze', 0xb0673a)
-          lobe(f, 0.052, 0.032, -0.008, 0.016, 0.016, 0.016, 8, 3)
+          // Thin leaves stand up round the stem.
+          for (const [a, l] of [
+            [0.2, 0.15],
+            [0.42, 0.1],
+          ])
+            f.tube(
+              [
+                [0.01, foot - 0.06, 0],
+                [0.02 + a * 0.06, foot - 0.06 + l * 0.6, 0],
+                [0.03 + a * 0.18, foot - 0.06 + l, 0],
+              ],
+              (e) => 0.009 * (1 - e) + 0.001,
+              5,
+            )
+          f.use('glaze', q % 2 ? 0xb9a78a : 0xa86a40)
+          for (const g of both) lobe(f, out, foot + 0.1, 0, size * 0.27, size * 0.27, g * size * 0.27, 10, 4)
         })
       }
     }
@@ -1552,8 +1617,19 @@ function vault(f: Mason) {
   // The side vaults themselves, from the window wall to the groin.
   for (const s of both) {
     const wall = half + V.side.deep
-    f.use('frieze', 0xffffff)
     const n = 48
+    // A plaster bead along the groin, where the two vaults meet.
+    f.use('plaster', 0x9b9a94)
+    f.tube(
+      Array.from({ length: n + 1 }, (_, i): XYZ => {
+        const a = (i / n) * Math.PI,
+          y = V.side.spring + V.side.rise * Math.sin(a)
+        return [s * Math.min(half, spanAt(y)), y, mid - V.side.half * Math.cos(a)]
+      }),
+      0.028,
+      6,
+    )
+    f.use('frieze', 0xffffff)
     skin(
       f,
       6,
@@ -1612,7 +1688,7 @@ function coffer(
 }
 
 function floor(f: Mason) {
-  // Tiles everywhere, then the bands of yellow marble edged in red.
+  // Tiles everywhere, then the bands of yellow marble edged in brown.
   const X = half + V.side.deep + 0.4
   f.use('tiles', 0xffffff)
   f.quad(
@@ -1622,7 +1698,7 @@ function floor(f: Mason) {
     [-X, 0, back - 1.9],
   )
   const band = (x0: number, z0: number, x1: number, z1: number, lift = 0.004) => {
-    f.use('sienna', 0x8a4a38)
+    f.use('sienna', 0x6e6357)
     f.quad([x0, lift, z1], [x1, lift, z1], [x1, lift, z0], [x0, lift, z0])
     const e = 0.045
     f.use('sienna', yellow)
@@ -1651,7 +1727,7 @@ function floor(f: Mason) {
   for (const z of [-8.5, -6.6, -4.7])
     for (const s of both) band(s < 0 ? -ox + t : ix, z - 0.12, s < 0 ? -ix : ox - t, z + 0.12, 0.0045)
 }
-// Two steps of yellow marble with rounded ends carry the bowl.
+// Two steps of pale veined marble with rounded ends carry the bowl.
 function dais(f: Mason) {
   let foot = 0
   for (const { top, half: w, out, round } of V.dais) {
@@ -1661,11 +1737,14 @@ function dais(f: Mason) {
       ...arc(w, back + out - round, round, Math.PI / 2, 0, 8).map(([x, z]): Point => [x, z]),
       [w + round, back],
     ]
-    f.use('sienna', yellow)
+    f.use('carrara', step)
     run(f, path, [
       [-0.03, foot],
-      [-0.03, top - 0.055],
-      [-0.015, top - 0.05],
+      [-0.03, top - 0.09],
+      [-0.02, top - 0.085],
+      [-0.02, top - 0.062],
+      [-0.008, top - 0.052],
+      [-0.012, top - 0.046],
       ...Array.from({ length: 6 }, (_, i): Point => {
         const a = -Math.PI / 2 + (i / 5) * Math.PI
         return [-0.018 + 0.02 * Math.cos(a), top - 0.022 + 0.022 * Math.sin(a)]
@@ -1696,7 +1775,7 @@ export const profile: Point[] = [
 function bowl(f: Mason) {
   const { a, b, z } = V.bowl,
     base = V.dais[1].top
-  const wave = (u: number) => 0.012 * Math.sin(u * 48)
+  const wave = (u: number) => 0.012 * Math.sin(u * 24)
   const point = (u: number, k: number, y: number): XYZ => [
     a * k * Math.sin(u),
     y,
@@ -1735,29 +1814,52 @@ function bowl(f: Mason) {
       f.tri(A.p, C.p, D.p, [A.n, C.n, D.n], [...A.c, ...C.c, ...D.c])
     }
   f.use('glaze', 0xe9e4d2)
-  // Rolled lip, inner slope and the water.
-  for (let i = 0; i < n; i++) {
-    const [u, U] = [(i / n) * 2 * Math.PI, ((i + 1) / n) * 2 * Math.PI]
-    const y = (t: number) => 1.31 + wave(t)
-    f.quad(
-      point(u, 1, y(u)),
-      point(U, 1, y(U)),
-      point(U, 1.02, y(U) + 0.03),
-      point(u, 1.02, y(u) + 0.03),
-    )
-    f.quad(
-      point(u, 1.02, y(u) + 0.03),
-      point(U, 1.02, y(U) + 0.03),
-      point(U, 0.965, y(U) + 0.03),
-      point(u, 0.965, y(u) + 0.03),
-    )
-    f.quad(
-      point(u, 0.965, y(u) + 0.03),
-      point(U, 0.965, y(U) + 0.03),
-      point(U, 0.9, 1.22),
-      point(u, 0.9, 1.22),
-    )
-  }
+  // Broad lip with a scalloped edge, rolled over and down to the water. Each
+  // point of the section has its height, and the way it faces out and up.
+  const lip: [number, (t: number) => number, number, number][] = [
+    [0.985, () => 1.3, -0.3, -1],
+    [1.02, (t) => 1.248 - 0.024 * Math.abs(Math.sin(t * 24)), 0.5, -0.9],
+    [1.034, (t) => 1.268 - 0.018 * Math.abs(Math.sin(t * 24)), 1, 0],
+    [1.034, () => 1.325, 1, 0.35],
+    [1.02, () => 1.342, 0.5, 0.9],
+    [0.995, () => 1.345, 0, 1],
+    [0.968, () => 1.335, -0.6, 0.8],
+    [0.945, () => 1.3, -0.85, 0.5],
+    [0.9, () => 1.22, -0.8, 0.6],
+  ]
+  const turns = 384
+  for (let i = 0; i < turns; i++)
+    for (let j = 1; j < lip.length; j++) {
+      const corner = (p: number, q: number) => {
+        const u = (p / turns) * 2 * Math.PI,
+          [k, y, o, h] = lip[q]
+        return {
+          p: point(u, k, y(u) + (q > 2 && q < 7 ? 0.35 * wave(u) : 0)),
+          n: new T.Vector3(o * Math.sin(u), h, o * Math.cos(u)).normalize(),
+        }
+      }
+      const [A, B, C, D] = [corner(i, j - 1), corner(i + 1, j - 1), corner(i + 1, j), corner(i, j)]
+      f.tri(A.p, B.p, C.p, [A.n, B.n, C.n])
+      f.tri(A.p, C.p, D.p, [A.n, C.n, D.n])
+    }
+  // A waved line of lead follows the lip, with a seam at every rib.
+  f.use('inlay', 0x55504a)
+  const lipped: Wall = (x, h, out) => point(x, 1.036 + out, h)
+  stroke(
+    f,
+    lipped,
+    Array.from({ length: 577 }, (_, i) => [
+      (i / 576) * 2 * Math.PI,
+      1.288 - 0.007 * Math.sin((i / 576) * 2 * Math.PI * 48),
+    ]),
+    0.006,
+    0.002,
+  )
+  for (let i = 0; i < 28; i++) f.tube([point((i * Math.PI) / 14, 1.037, 1.262), point((i * Math.PI) / 14, 1.037, 1.33)], 0.002, 4)
+  leading(f, (x, h, out) => {
+    const [k, y] = on(1 - h)
+    return point(x, k + out, y - out)
+  })
   f.use('pool', 0x9fb8b0)
   sheet(
     f,
@@ -1774,18 +1876,31 @@ function bowl(f: Mason) {
       [
         [base, 0.24],
         [base + 0.03, 0.24],
-        [base + 0.05, 0.2],
-        [0.69, 0.23],
+        [base + 0.05, 0.225],
+        [0.67, 0.25],
         [0.7, 0.3],
       ],
-      32,
-      0.03,
-      16,
+      48,
     )
-    f.use('silver', 0xb4b2a6)
-    // Lead lines over the glass, then the four great arms.
-    for (let i = 0; i < 24; i++) {
-      const u = (i / 24) * 2 * Math.PI
+    f.use('inlay', 0x4a443c)
+    for (let j = 0; j < 5; j++)
+      stroke(
+        f,
+        (x, y, o) => {
+          const k = 0.228 + 0.025 * ((y - base) / 0.31) + o
+          return [k * Math.sin(x / 0.24), y, k * Math.cos(x / 0.24)]
+        },
+        Array.from({ length: 145 }, (_, i) => [
+          (i / 144) * 2 * Math.PI * 0.24,
+          base + 0.08 + j * 0.052 + 0.011 * Math.sin((i / 144) * 2 * Math.PI * 18),
+        ]),
+        0.013,
+        0.002,
+      )
+    f.use('silver', 0xa39473)
+    // Ribs over the glass, then the four great arms.
+    for (let i = 0; i < 28; i++) {
+      const u = (i / 28) * 2 * Math.PI
       f.tube(
         Array.from({ length: 9 }, (_, j): XYZ => {
           const [k, y] = on(j / 8)
@@ -1795,43 +1910,140 @@ function bowl(f: Mason) {
         4,
       )
     }
-    for (const q of [45, 135, 225, 315]) {
-      const u = (q * Math.PI) / 180
+    // Six feet stand round the drum. Five arms rise from them, and the one
+    // towards the door is left out: A47910 shows its foot and bare glass above.
+    for (let q = 0; q < 6; q++) {
+      const u = (q * Math.PI) / 3
       const e = (k: number, y: number, side = 0): XYZ => [
         a * k * Math.sin(u) + side * Math.cos(u),
         y,
         b * k * Math.cos(u) - side * Math.sin(u),
       ]
-      for (const side of [-0.055, 0.055]) {
+      const coil = (k: number, y: number, r: number, from: number, hand: number, turns: number, side: number, t: number) =>
+        f.tube(
+          spiral(k, y, r, from, hand, turns).map(([p, h]) => e(p, h, side)),
+          t,
+          6,
+        )
+      for (const side of [-0.062, 0.062]) {
+        // A great coil rolls on the marble, with a bead curl over its shoulder
+        // and a small coil towards the drum.
+        coil(0.43, base + 0.142, 0.142, 1.9, -1, 2.9, side, 0.0115)
+        coil(0.255, base + 0.062, 0.06, 1.2, 1, 1.9, side, 0.008)
+        coil(0.52, base + 0.315, 0.036, -2.4, 1, 1.3, side, 0.008)
+        f.tube([e(0.385, base + 0.275, side), e(0.42, base + 0.3, side), e(0.485, base + 0.295, side)], 0.011, 6)
+        f.tube([e(0.36, base + 0.27, side), e(0.32, base + 0.32, side), e(0.36, 0.71, side)], 0.011, 6)
+        if (!q) continue
         const arm = Array.from({ length: 13 }, (_, j) => {
           const [k, y] = on(1 - j / 12)
-          return e(k + 0.045, y - 0.03, side)
+          return e(k + 0.055, y - 0.035, side)
         })
-        const curl = spiral(1.0, 1.42, 0.135, -0.5, 1, 1.7).map(([k, y]) => e(k, y, side * 0.8))
-        f.tube([...arm, ...curl], 0.0135, 6)
-        // Foot scroll that rolls on the marble, and a smaller one inside it.
-        f.tube(
-          spiral(0.5, base + 0.15, 0.15, 1.9, -1, 2.2).map(([k, y]) => e(k, y, side)),
-          0.013,
-          6,
-        )
-        f.tube(
-          spiral(0.27, base + 0.085, 0.082, 1.2, 1, 1.7).map(([k, y]) => e(k, y, side)),
-          0.011,
-          6,
-        )
-        f.tube([e(0.44, base + 0.3, side), e(0.5, 0.72, side), e(0.6, 0.8, side)], 0.013, 6)
+        const roll = spiral(0.985, 1.43, 0.12, -0.5, 1, 2.6).map(([k, y]) => e(k, y, side))
+        f.tube([...arm, e(1.09, 1.33, side), ...roll], 0.0115, 6)
+        coil(0.922, 1.545, 0.026, -1.2, 1, 1.3, side, 0.006)
       }
-      for (let j = 0; j < 9; j++) {
-        const [k, y] = on(1 - (j + 0.5) / 9)
-        const ring = Array.from({ length: 11 }, (_, i): XYZ => {
-          const g = (i / 10) * 2 * Math.PI
-          return e(k + 0.045 + 0.03 * Math.sin(g), y - 0.03 + 0.045 * Math.sin(g), 0.044 * Math.cos(g))
-        })
-        f.tube(ring, 0.006, 4)
+      f.tube([e(0.43, base + 0.142, -0.066), e(0.43, base + 0.142, 0.066)], 0.012, 6)
+      if (!q) continue
+      f.tube([e(0.985, 1.43, -0.066), e(0.985, 1.43, 0.066)], 0.01, 6)
+      // Between the two bars, pairs of small coils back to back.
+      for (let j = 0; j < 11; j++) {
+        const [k, y] = on(1 - (j + 0.5) / 11)
+        const [K, Y] = on(1 - (j + 0.9) / 11.5)
+        for (const s of both)
+          f.tube(
+            spiral(0, 0, 0.029, s > 0 ? Math.PI : 0, s * (j % 2 ? 1 : -1), 1.6).map(([p, h]) => {
+              const t = h / 0.075
+              return e(k + 0.055 + (K - k) * t, y - 0.035 + (Y - y) * t, s * 0.03 + p)
+            }),
+            0.0048,
+            4,
+          )
       }
     }
   })
+}
+// Lead lines and coloured pieces on the bowl, after A47910: curls and leaves
+// under the rim, five waves, then torn patches of amber. The picture behind them
+// is the plate's own. `wall` takes the angle and the share of the height.
+function leading(f: Mason, wall: Wall) {
+  const n = 28,
+    w = (2 * Math.PI) / n
+  const lead = 0x453f38
+  const round = (y: (x: number) => number, t: number) => {
+    const k = 576
+    stroke(
+      f,
+      wall,
+      Array.from({ length: k + 1 }, (_, i) => [(i / k) * 2 * Math.PI, y((i / k) * 2 * Math.PI)]),
+      t,
+      0.007,
+    )
+  }
+  f.use('inlay', lead)
+  for (const y of [0.685, 0.405, 0.15]) round(() => y, 0.005)
+  for (let j = 0; j < 5; j++) round((x) => 0.445 + j * 0.047 + 0.009 * Math.sin(x * 72), 0.0065)
+  // A leaf: pointed at both ends, bent to one side.
+  const leaf = (x: number, y: number, l: number, turn: number, fat: number) =>
+    Array.from({ length: 14 }, (_, i) => {
+      const t = i < 7 ? i / 7 : (14 - i) / 7,
+        s = i < 7 ? 1 : -0.45
+      const p = l * (t - 0.5),
+        q = l * fat * s * Math.sin(Math.PI * t) ** 0.8
+      return [x + p * Math.cos(turn) - q * Math.sin(turn), y + p * Math.sin(turn) + q * Math.cos(turn)]
+    })
+  const shades = [0x8d7654, 0x77705c, 0xa88a62, 0x6d6a5a]
+  for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) * w,
+      r = () => f.random()
+    const s = r() < 0.5 ? 1 : -1
+    // Curls of unequal size grow out of one bent stem.
+    const big = 0.04 + 0.014 * r(),
+      low = 0.755 + 0.02 * r(),
+      high = 0.9 - 0.025 * r()
+    f.use('inlay', lead)
+    stroke(f, wall, spiral(x - s * 0.055, low, big, s > 0 ? 0.4 : Math.PI - 0.4, s, 1.5), 0.0075, 0.008)
+    stroke(f, wall, spiral(x + s * 0.045, high - 0.02, big * 0.85, s > 0 ? Math.PI : 0, s, 1.4), 0.0075, 0.008)
+    stroke(f, wall, spiral(x + s * 0.075, low - 0.005, 0.022, s > 0 ? Math.PI / 2 : 0.6, -s, 1.2), 0.0065, 0.008)
+    stroke(
+      f,
+      wall,
+      curve([x - s * 0.02, low + 0.01], [x + s * 0.015, high - 0.03], 0.25 * s, 8).map(([p, q]) => [p, q]),
+      0.0075,
+      0.008,
+    )
+    for (let k = 0; k < 2; k++) {
+      const shape = leaf(
+        x + (k ? -s : s) * (0.03 + 0.045 * r()),
+        (k ? high : low) + 0.035 * (r() - 0.3),
+        0.1 + 0.05 * r(),
+        0.5 + 2.2 * r(),
+        0.17 + 0.1 * r(),
+      )
+      f.use('inlay', shades[Math.floor(4 * r())])
+      fill(f, wall, shape, 0.003)
+      f.use('inlay', lead)
+      stroke(f, wall, [...shape, shape[0]], 0.0035, 0.007)
+    }
+    // Amber glass in torn pieces, large ones between small.
+    const large = i % 3 !== 1
+    const patch = (cx: number, cy: number, rx: number, ry: number) => {
+      const phase = 6 * r()
+      return Array.from({ length: 16 }, (_, j) => {
+        const a = (j / 16) * 2 * Math.PI,
+          k = 1 + 0.2 * Math.sin(3 * a + phase) + 0.12 * Math.sin(5 * a - 2 * phase)
+        return [cx + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)]
+      })
+    }
+    const pieces = large
+      ? [patch(x, 0.29 + 0.02 * r(), w * 0.32, 0.062)]
+      : [patch(x - w * 0.2, 0.33, w * 0.14, 0.032), patch(x + w * 0.18, 0.24, w * 0.16, 0.035)]
+    for (const p of pieces) {
+      f.use('inlay', [0xb9763f, 0xa8683c, 0xc08a52][Math.floor(3 * r())], 0.9 + 0.2 * r())
+      fill(f, wall, p, 0.003)
+      f.use('inlay', lead)
+      stroke(f, wall, [...p, p[0]], 0.004, 0.007)
+    }
+  }
 }
 // Low black chair with a bent back rail, after A47910.
 function chair(f: Mason) {

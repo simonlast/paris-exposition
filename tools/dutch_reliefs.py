@@ -16,7 +16,7 @@ import numpy as np
 plates = Path(sys.argv[1])
 out = Path(__file__).resolve().parent.parent / 'public/paintings'
 W, H = 464, 878
-clay = np.float32([0.64, 0.46, 0.29])  # linear, the lit clay of A46154
+clay = np.float32([0.45, 0.33, 0.245])  # linear, between the sunlit clay of A46154 and the dark one of A45489
 
 
 def linear(a):
@@ -86,7 +86,20 @@ g = even(g)
 rim = (np.abs(np.arange(H)[:, None] - edge[None]) < 5).astype('u1')
 rim[50:92, 84:120] = 1
 g = cv2.inpaint((np.clip(g, 0, 2) * 127).astype('u1'), rim, 5, cv2.INPAINT_TELEA) / 127
-save('pays-bas-west', g.astype('f4'), .85)
+# Hard sun leaves only the cuts of the carving. A47175S has the same panel in
+# soft light, which models the backs, heads and arms, so the two are multiplied.
+# The jar, its post and the fence hide the lower left there.
+soft = lift(front, [(370, 878), (539.7, 877.2), (539.7, 1161.4), (370, 1162.2)]).mean(2)
+free = np.ones((H, W), 'f4')
+cv2.fillPoly(free, [np.int32([(-9, 285), (45, 290), (100, 350), (112, 500), (160, 580), (160, H), (-9, H)])], 0)
+free[765:] = 0
+free[:, :8] = free[:, -8:] = 0
+free[:40] = 0
+cv2.rectangle(free, (318, 690), (368, H), 0, -1)
+body = cv2.GaussianBlur(even(soft, free, 60), (0, 0), 3)
+near_edge = cv2.GaussianBlur(cv2.erode(free, np.ones((25, 25))), (0, 0), 10)
+g = np.clip(g, .12, 1.7) ** .6 * np.clip(1 + 3 * (body - 1) * near_edge, .5, 1.5)
+save('pays-bas-west', g.astype('f4'), 1)
 
 # East panel. The slanting view is laid on the square one by four points of the
 # carving: two forks of the branch, a shoulder and a hand.
@@ -113,4 +126,4 @@ cv2.circle(spot, (357, 191), 12, 1, -1)
 a = cv2.inpaint((np.clip(a, 0, 2) * 127).astype('u1'), spot, 5, cv2.INPAINT_TELEA) / 127
 # The square view is flat and hazy, so its contrast is matched to the other.
 a = 1 + (a - 1) * 1.9
-save('pays-bas-east', a * seen + b * (1 - seen), 1)
+save('pays-bas-east', np.clip(a * seen + b * (1 - seen), .2, 1.7) ** .8, 1.15)

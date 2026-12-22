@@ -139,12 +139,13 @@ function pennants(h: number, odd: number) {
 }
 
 // The two lawns before the gate. The point beside the pavement and the edge
-// along it are measured in 696 and A46137S, which agree to half a metre. The
+// along it are measured in 696 and A46137S, which agree to half a metre.
+// The western lamp stands on the paving before the grass (A46137S). The
 // round end by the cedar is read from 696 alone, the far ends from the plan.
 const gateLawns: Record<string, [x: number, z: number][]> = {
   west: [
-    [-9.4, -197.3],
-    [-9.5, -237],
+    [-10.9, -198.1],
+    [-10.9, -237],
     [-28, -237],
     [-28, -214],
     [-17, -201.8],
@@ -224,9 +225,9 @@ export function forecourtGarden() {
   // By the kiosk beside Italy, in A45525.
   streetLamp(-24.8, -138.9)
   // Beside the first western lamp, as in A46137S and A46138S.
-  changeSign(-7, -205, 2.6, 38)
-  writtenBoard(-10, -201.8, 38)
-  postcards(-11.5, -204.3, 60)
+  changeSign(-9.6, -202.9, 2.6, 38)
+  writtenBoard(-13.05, -199.5, 38)
+  postcards(-13.6, -203.6, 60)
   // CNAM-III-5: a clipped box at the far foot of the last gateway and a low iron
   // fence before it. The fence ends short of the next gateway, to leave a way in.
   hedge(37.8, -202.35, 1.7, 1.25, 1, 0)
@@ -280,7 +281,7 @@ export function forecourtTrees(): Planting[] {
   // The curved end of the Grand Palais stands close behind them.
   row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
-  trees.push({ x: -11.3, z: -198.7, height: 16, width: 0.84, angle: 1.1, airy: true })
+  trees.push({ x: -13.7, z: -196.8, height: 14.6, width: 1.02, angle: 1.1, airy: true })
   // The cedar that spreads over the lawn in 696.
   trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
   return trees

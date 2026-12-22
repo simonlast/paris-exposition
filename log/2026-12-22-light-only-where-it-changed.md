@@ -10,6 +10,7 @@
 
 ## Did not work
 - Following every change of a single step out of 255. One ray that meets the new tree from 100 m away moves its probe by two steps, so the search wandered across the site and found nothing anyone could see.
+- The first version left out `settle()`, which lifts the faint light of rooms before it is stored. The Polish hall and L'Esprit Nouveau came out 87% and 93% too dark in one bake for release 17, found before it was published. The comparison with a full bake looked at the probes before rounding, so it could not see this. `tools/roomLight.mjs` now checks the stored volume.
 
 ## Open
 - Small errors could add up over many short bakes. Run `python3 tools/bounce.py 160 --full` now and then, when nothing waits for it.

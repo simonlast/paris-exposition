@@ -44,6 +44,7 @@ export const survey: (Match & { scope: string })[] = [
     scope: 'Porch, posts, lamp, door and chair',
     plate: 'Cnum',
     stop: 0,
+    ev: -0.85,
     x: 2.2557,
     z: 24.04,
     y: 1.72,

@@ -70,6 +70,8 @@ def skin(v, f, cells=900, guide=None):
     p = tri[which, 0] + r[:, :1] * (tri[which, 1] - tri[which, 0]) + r[:, 1:] * (tri[which, 2] - tri[which, 0])
     q = fn[which]
 
+    raw = caster(v, f)
+
     def facing(p, q):
         """Samples that reach open air, turned to face it."""
         wall = np.zeros(n, bool)
@@ -79,6 +81,18 @@ def skin(v, f, cells=900, guide=None):
         # then let the air back up to the skin.
         region, _ = ndimage.label(~ndimage.binary_dilation(wall, np.ones((3, 3, 3)), iterations=2))
         outside = ndimage.binary_dilation(region == region[0, 0, 0], np.ones((3, 3, 3)), iterations=2, mask=~wall)
+        # The thick wall also seals a narrow gap, such as between an arm and a
+        # hip. There, unlike inside the body, many lines of sight reach the sky.
+        near = ndimage.binary_dilation(wall[::3, ::3, ::3], iterations=3)
+        c = np.argwhere(near & ~outside[::3, ::3, ::3] & ~wall[::3, ::3, ::3]) * 3
+        free = np.zeros(len(c), np.float32)
+        for i in range(32):
+            y = 1 - (2 * i + 1) / 32
+            d = np.array([np.sqrt(1 - y * y) * np.cos(2.4 * i), y, np.sqrt(1 - y * y) * np.sin(2.4 * i)])
+            free += ~raw.intersects_any(lo + (c + 0.5) * s, np.tile(d, (len(c), 1)))
+        gap = np.zeros(n, bool)
+        gap[tuple(c[free > 32 * 0.14].T)] = True
+        outside |= ndimage.binary_dilation(gap, np.ones((3, 3, 3)), iterations=3, mask=~wall)
 
         def open_at(d):
             return outside[tuple(np.clip(((p + d * s * q - lo) / s), 0, n - 1).astype(int).T)]
@@ -144,8 +158,8 @@ def shade(high, p, n, rays=64, reach=0.35):
     return seen / rays
 
 
-def bake(low, uv, idx, high, size):
-    """Object-space normals and occlusion at every texel of the chart."""
+def raster(uv, idx, size):
+    """The face under every texel of the chart, or -1, and where it lies in it."""
     S = size
     tri = uv[idx] * S
     own = np.full((S, S), -1, np.int32)
@@ -163,6 +177,19 @@ def bake(low, uv, idx, high, size):
         ok = (u >= e) & (w >= e) & (1 - u - w >= e)
         own[y0:y1, x0:x1][ok] = k
         bary[y0:y1, x0:x1][ok] = np.stack([u, w, 1 - u - w], -1)[ok]
+    return own, bary
+
+
+def spread(at, *maps):
+    """Carry the charts' values out over the gaps between them."""
+    near = ndimage.distance_transform_edt(~at, return_distances=False, return_indices=True)
+    return [m[tuple(near)] for m in maps]
+
+
+def bake(low, uv, idx, high, size):
+    """Object-space normals and occlusion at every texel of the chart."""
+    S = size
+    own, bary = raster(uv, idx, size)
     at = own >= 0
     p = (low[idx[own[at]]] * bary[at][..., None]).sum(1)
     hv, hf = high
@@ -170,14 +197,13 @@ def bake(low, uv, idx, high, size):
     d, i = cKDTree(hv).query(p, k=6, workers=-1)
     w = 1 / (d + 1e-6)
     n = (hn[i] * w[..., None]).sum(1)
-    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     q = (hv[i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
     log('texels', len(p))
     ao = shade([caster(hv, hf)], q, n, reach=np.ptp(hv[:, 1]))
     N, A = np.zeros((S, S, 3), np.float32), np.ones((S, S), np.float32)
     N[at], A[at] = n, ao
-    near = ndimage.distance_transform_edt(~at, return_distances=False, return_indices=True)
-    return N[tuple(near)], A[tuple(near)]
+    return spread(at, N, A)
 
 
 def write(path, low, uv, idx, far):
