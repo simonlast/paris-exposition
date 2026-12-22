@@ -30,6 +30,15 @@ All four are autochromes by Auguste Léon, Musée départemental Albert-Kahn, CC
 | A47175S alone, denoised | Faces and hands close up. Blotches of colour remain, since the filter has to be twice as strong |
 | Four plates combined | Chosen. Features, folds, the lyre strings and the pencilled contours survive |
 
+### Cleaning, 22 December 2026
+
+`tools/restore.py` starts from the same four plates and writes the picture now on the wall.
+
+1. The lightness is split into six scales. At each one a mark is kept only as far as separate plates share it, and faint broad patches go. The finest scale agrees only 14% on average, which is mostly film grain, and the broadest 94%.
+2. Hand-drawn lines in `tools/adlerRegions.json` name nine paints: sky, white, ground, two flesh tones, madder, blue dress, green dress and hair. A random walker grows them to the drawn edges.
+3. Each paint takes one colour, with a quarter to two fifths of its own slow changes kept. The blue is the June plate's, where the sky is 0.45, 0.52, 0.80 of the cloud beside it. The autumn plates show 0.6 to 0.7 in all three, because of haze and faded dyes.
+4. The wall is drawn at 263 pixels to the metre. Lines are sharpened across and smoothed along. A faint tooth of lime and brush, about 1% in lightness, is generated and is not evidence.
+
 A learned upscaler was not used. The published ones that look sharpest also invent faces, which cannot be checked here.
 
 ### What was restored
@@ -37,7 +46,8 @@ A learned upscaler was not used. The published ones that look sharpest also inve
 - Where the canopy hides the wall in every plate, nothing is painted. The door surround covers it.
 - One dark blot on the seated woman’s veil and a few emulsion spots were filled from the paint around them.
 - The outermost 5 cm of the border is continued from the border beside it, because a shadow falls there.
-- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral.
+- Absolute colour is an estimate. The hues come from A45415 and A46154 with the bare cloud plaster taken as neutral. Flesh and hair are set a little warmer and darker than the plates measure.
+- Stains and streaks that sat on the wall itself by October are evened out too, since the fresco was new that spring.
 
 ## Three sgraffiti · Joseph Bouchon
 
