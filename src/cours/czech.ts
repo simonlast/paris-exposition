@@ -125,6 +125,13 @@ function prow(f: Form) {
   ]
   f.use('stone', cement, 0.97)
   prism(f, eaves, 8.18, 9.12)
+  f.use('plaster', 0xc6c2b6)
+  prism(
+    f,
+    eaves.map(([x, z]) => [x * 0.985, z * 0.97 - 0.12]),
+    9.1,
+    9.135,
+  )
   f.use('metal', 0x6f7172)
   for (let i = 0; i < 5; i++) {
     const [a, b] = [eaves[i], eaves[(i + 1) % 5]]
@@ -384,6 +391,66 @@ function gallery(f: Form) {
   }
 }
 
+// Flat pale roof and glazed west end, seen only from the air: a deep band over
+// three broad piers, two tall lights between them and a low porch in front.
+// Joints, glazing bars and the porch posts are inferred.
+function above(f: Form) {
+  const top = hall.height + 0.72,
+    pale = 0xc6c2b6,
+    w = hall.half + 0.05
+  // Mineral felt in metre-wide strips, inside a turned-up edge.
+  const strips = (x0: number, x1: number, from: number, to: number, y: number) => {
+    const n = Math.round((from - to) / 1)
+    for (let i = 0; i < n; i++) {
+      const [a, b] = [from - ((from - to) * i) / n, from - ((from - to) * (i + 1)) / n]
+      f.use('plaster', pale, f.vary(0.055))
+      const lap = 0.012
+      f.quad([x0, y + lap, a], [x1, y + lap, a], [x1, y, b], [x0, y, b])
+    }
+  }
+  const step = -14
+  strips(-w + 0.16, w - 0.16, body.back - 0.02, step, top + 0.05)
+  strips(-w + 0.16, w - 0.16, step, hall.back + 0.12, top + 0.015)
+  f.use('metal', 0x7d807f)
+  f.box(0, top, step, 2 * w - 0.3, 0.1, 0.09, 0.01)
+  for (const s of [-1, 1]) f.box(s * (w - 0.08), top - 0.01, (body.back + hall.back) / 2, 0.15, 0.12, body.back - hall.back, 0.012)
+  f.box(0, top - 0.01, hall.back + 0.06, 2 * w, 0.12, 0.15, 0.012)
+  for (const [x, z] of [
+    [-3.1, -18],
+    [2.6, -26],
+  ]) {
+    f.use('metal', 0x5b5f5f)
+    f.lathe(x, z, [[top, 0.09], [top + 0.5, 0.09], [top + 0.5, 0.16], [top + 0.56, 0.16], [top + 0.6, 0]], 14)
+  }
+  f.at(0, 0, hall.back, 180, () => {
+    const h = 7.3
+    f.use('stone', 0xc9c8c3)
+    f.box(0, h, 0.12, 2 * w, top - h - 0.02, 0.3, 0.014)
+    for (const x of [-1, 0, 1]) f.box(x * (hall.half - 0.55), 0, 0.09, 1.1, h, 0.3, 0.014)
+    const wide = hall.half - 0.55 - 1.1
+    for (const s of [-1, 1]) {
+      const x = (s * (hall.half - 0.55)) / 2
+      f.use('glass', 0x262e30)
+      f.box(x, 3.1, 0.01, wide, h - 3.1, 0.02)
+      f.use('metal', 0x5d5f5e)
+      for (let i = 0; i <= 5; i++) f.box(x + wide * (i / 5 - 0.5), 3.1, 0.04, 0.055, h - 3.1, 0.06)
+      for (let i = 0; i <= 5; i++) f.box(x, 3.1 + ((h - 3.16) * i) / 5, 0.04, wide, 0.05, 0.05)
+      coralGlass(f, x - wide / 2, x + wide / 2, foot, 2.4, 0.02)
+    }
+    // Porch.
+    f.use('stone', cement)
+    f.box(0, 2.43, 2, 9.2, 0.6, 3.7, 0.012)
+    f.use('plaster', pale)
+    f.box(0, 3.03, 2, 8.9, 0.02, 3.4)
+    f.use('metal', 0x6f7172)
+    f.box(0, 3.03, 2, 3.4, 0.06, 1.7, 0.02)
+    f.use('stone', dark)
+    for (const x of [-4.2, -1.5, 1.5, 4.2]) f.box(x, 0.14, 3.5, 0.32, 2.29, 0.32, 0.012)
+    f.use('stone', cement, 0.9)
+    f.box(0, 0, 2.1, 9.4, 0.14, 4.2, 0.012)
+  })
+}
+
 // The older fountain in front, white marble on four clustered columns.
 function fountain(f: Form) {
   const { x, z } = czechSite.fountain
@@ -620,6 +687,7 @@ export function czechPavilion() {
   genius(f)
   wings(f)
   gallery(f)
+  above(f)
   fountain(f)
   lawn(f)
   kiosk(f)

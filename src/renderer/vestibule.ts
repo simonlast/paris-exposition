@@ -58,8 +58,6 @@ export function behindDelzaReturn(eye: T.PerspectiveCamera, pane: T.Box3) {
 export function vestibule(samples: T.RenderTargetOptions) {
   const target = new T.WebGLRenderTarget(288, 480, {
     ...samples,
-    format: T.RGBFormat,
-    type: T.UnsignedInt101111Type,
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
   })

@@ -1,0 +1,148 @@
+import * as T from 'three'
+import { placement } from './kit.ts'
+import { file } from './files.ts'
+
+// Murals and canvases copied from period photographs. Each picture is the work
+// itself, straightened and cleared of light and grain by tools/paintings.py.
+// See research/paintings.md for the plates behind each one.
+type Hanging = {
+  name: string
+  // Outline in metres, anticlockwise. The picture fills its bounding box.
+  outline: [number, number][]
+  at: T.Matrix4
+  finish: Surface
+}
+type Surface = {
+  // Average colour, shown until the picture arrives.
+  tone: number
+  // The picture holds the depth of cuts through pale plaster to a dark coat.
+  cut?: boolean
+}
+const hangings: Hanging[] = []
+
+// Hang a picture facing +z in the current group.
+export function painting(
+  name: string,
+  outline: [number, number][],
+  x: number,
+  y: number,
+  z: number,
+  finish: Surface,
+) {
+  hangings.push({
+    name,
+    outline,
+    at: placement().multiply(new T.Matrix4().makeTranslation(x, y, z)),
+    finish,
+  })
+}
+
+// One pixel of the average colour. Offline tools have no canvas and draw nothing.
+function standIn(tone: number) {
+  if (typeof document === 'undefined') return undefined
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#' + tone.toString(16).padStart(6, '0')
+  ctx.fillRect(0, 0, 1, 1)
+  return canvas
+}
+async function fetchPicture(map: T.Texture, url: string) {
+  const response = await fetch(file(url))
+  if (!response.ok) throw Error('Cannot load ' + url)
+  const image = await createImageBitmap(await response.blob(), {
+    imageOrientation: 'flipY',
+    premultiplyAlpha: 'none',
+    colorSpaceConversion: 'none',
+  })
+  // The stand-in has another size, so its storage cannot be reused.
+  map.dispose()
+  map.image = image
+  map.flipY = false
+  map.needsUpdate = true
+  // The decoded copy is several times the size of the file.
+  map.onUpdate = () => {
+    map.onUpdate = null
+    image.close()
+  }
+  // A still view is drawn once, so ask for another frame.
+  window.dispatchEvent(new Event('picture'))
+}
+
+// Sgraffito. The pale coat is cut away to the slate coloured coat beneath, so
+// each line is a groove 3 mm deep with one bright and one shaded edge.
+function cutLines(s: T.WebGLProgramParametersWithUniforms, w: number, h: number) {
+  s.vertexShader =
+    'varying vec3 vAcross, vUpward;\n' +
+    s.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       vAcross=normalize((modelViewMatrix*vec4(1.,0.,0.,0.)).xyz);
+       vUpward=normalize((modelViewMatrix*vec4(0.,1.,0.,0.)).xyz);`,
+    )
+  s.fragmentShader =
+    'varying vec3 vAcross, vUpward;\n' +
+    s.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `float cut=texture2D(map,vMapUv).g;
+         diffuseColor.rgb=mix(vec3(.665,.637,.539),vec3(.112,.125,.142),cut);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+         // Compare points 4 mm apart, a little less than the finest line.
+         vec2 near=vec2(.002)/vec2(${w.toFixed(3)},${h.toFixed(3)});
+         vec2 slope=vec2(
+           texture2D(map,vMapUv+vec2(near.x,0.)).g-texture2D(map,vMapUv-vec2(near.x,0.)).g,
+           texture2D(map,vMapUv+vec2(0.,near.y)).g-texture2D(map,vMapUv-vec2(0.,near.y)).g)*(.003/.004);
+         normal=normalize(normal+slope.x*vAcross+slope.y*vUpward);`,
+      )
+}
+// Trowelled lime under the paint. The relief shows close up in raking sun and
+// the uneven coat keeps the colour from looking printed.
+export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
+  for (const { name, outline, at, finish } of hangings.splice(0)) {
+    const shape = new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y)))
+    const g = new T.ShapeGeometry(shape)
+    g.computeBoundingBox()
+    const { min, max } = g.boundingBox!
+    const p = g.attributes.position,
+      uv = g.attributes.uv
+    for (let i = 0; i < p.count; i++)
+      uv.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y))
+    const map = new T.Texture(standIn(finish.tone))
+    if (!finish.cut) map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+    map.needsUpdate = !!map.image
+    const material = new T.MeshStandardMaterial({
+      map,
+      normalMap: plaster.normalMap,
+      normalScale: new T.Vector2(0.4, 0.4),
+      roughness: 0.93,
+    })
+    material.customProgramCacheKey = () => (finish.cut ? 'sgraffito' : 'painting')
+    material.onBeforeCompile = (s) => {
+      if (finish.cut) cutLines(s, max.x - min.x, max.y - min.y)
+      s.uniforms.lime = { value: plaster.map }
+      s.vertexShader = s.vertexShader.replace(
+        '#include <uv_vertex>',
+        '#include <uv_vertex>\n vNormalMapUv=position.xy*.83;',
+      )
+      s.fragmentShader =
+        'uniform sampler2D lime;\n' +
+        s.fragmentShader.replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+           float coat=texture2D(lime,vNormalMapUv).g+.5*texture2D(lime,vNormalMapUv*3.7+.3).g;
+           diffuseColor.rgb*=.86+.16*coat;`,
+        )
+    }
+    const mesh = new T.Mesh(g, material)
+    mesh.name = 'painting ' + name
+    mesh.applyMatrix4(at)
+    mesh.receiveShadow = true
+    scene.add(mesh)
+    if (map.image) void fetchPicture(map, './paintings/' + name + '.webp').catch((e) => console.warn(e))
+  }
+}

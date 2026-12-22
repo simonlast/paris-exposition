@@ -5,9 +5,9 @@ import { pacing } from '../tools/pacing.mjs'
 test('pacing identifies a delayed gap without crossing quarter boundaries', () => {
   let time = 0
   const frames = Array.from({ length: 80 }, (_, i) => {
-    const frame = 9 + (i * i) % 11
+    const frame = 9 + ((i * i) % 11)
     const f = { time, gpu: { frame } }
-    time += 15 + ((i - 3) ** 2) % 11
+    time += 15 + ((i - 3) ** 2 % 11)
     return f
   })
   const raw = { walkStart: 0, walkEnd: time, frames: [{ time: -1 }, ...frames, { time }] }

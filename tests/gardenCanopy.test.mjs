@@ -95,8 +95,8 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
   assert.ok(rms < 30)
   // Include the fine tips with 40 cm allowance for wind and masonry.
   const portico = new T.Box3(
-    new T.Vector3(56.25, 0, 101.94),
-    new T.Vector3(67, 7.6, 133.5),
+    new T.Vector3(57.45, 0, 108.44),
+    new T.Vector3(68.2, 7.6, 140),
   ).expandByScalar(0.4)
   assert.ok(!triangles.some((t) => portico.intersectsTriangle(t)), 'arcade')
   for (const ref of ['48', '50']) {

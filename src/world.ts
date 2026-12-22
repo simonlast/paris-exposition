@@ -1,4 +1,4 @@
-import { eyeDetail } from './renderer/detail.ts'
+import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
@@ -26,6 +26,7 @@ import {
   riverFarFromDeck,
 } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
+import { finishReady, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -38,12 +39,15 @@ import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
+import { loadCity } from './backdrop/paris'
 import { rad, groundHeight, type View } from './model'
 
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
+  // Where the visitor starts. Without it, every shader is ready before the first view.
+  opening?: View,
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
@@ -63,6 +67,7 @@ export async function world(
     reverse ? null : loadLighting(),
     loadForms(),
     loadReliefs(),
+    loadCity(),
   ])
   probe?.end()
   probe?.begin('setup')
@@ -143,6 +148,7 @@ export async function world(
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
+  const selectAerialDetail = aerialDetail(scene)
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
@@ -152,8 +158,8 @@ export async function world(
   const restoreLight = install?.(renderer, finishes.glass)
   restoreLight?.()
   const ready = Promise.all([
-    renderer.compileAsync(scene, camera),
     prepareCasterPrograms(renderer, scene, camera),
+    prepareSurfaces(renderer, scene, camera, opening),
   ])
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
@@ -163,7 +169,7 @@ export async function world(
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
-  for (const program of renderer.info.programs!) program.getUniforms()
+  finishReady(renderer)
   renderer.setRenderTarget(null)
   probe?.end()
   let mirrorTime = -Infinity
@@ -226,6 +232,7 @@ export async function world(
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     selectEyeDetail(camera, !!lens)
+    selectAerialDetail(lens ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
     const relit = previousLight !== light

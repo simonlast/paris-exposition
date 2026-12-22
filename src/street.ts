@@ -768,7 +768,11 @@ function block(
               [dumasZ, 1.6],
             ]
         : side < 0 && long && s < 0
-          ? [[-(piers[2] + 3 * piers[3]) / 4, 1.68]]
+          ? [
+              [-(piers[2] + 3 * piers[3]) / 4, 1.68],
+              // Both photographs of the Boutique Simultané look through it.
+              [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
+            ]
           : side > 0 && lastSouth
             ? [[dimRoom.z, dimRoom.half]]
             : undefined,

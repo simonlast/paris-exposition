@@ -46,7 +46,15 @@ function poland(x: number, z: number, pad: number) {
   )
 }
 function sweden(x: number, z: number, pad: number) {
-  if (box(x, z, -5.5, 5.5, -14.6, -2.05, pad) || box(x, z, -6.8, -5, -14.6, -2.3, pad)) return true
+  // The rooms behind reach past the curved recess on each side.
+  if (box(x, z, -6.85, 5.3, -19.9, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
+  if (box(x, z, -5.4, 5.4, -8.55, -3.1, pad)) {
+    const [r, c] = [2.87, 6.375]
+    if (Math.hypot(Math.abs(x) - c, z + 5.8) > r - pad) return true
+  }
+  // Cauldrons beside the avenue door and the lamp on the river side.
+  if (z < -2 && [-2.9, -8.7].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
+  if (Math.hypot(x + 5.95, z + 8.08) < 0.3 + pad) return true
   // End piers of the open portico, its two shafts, bowls and lamps.
   if (z < 0.8 && Math.abs(x) > 4.7 - pad && box(x, z, -5.5, 5.5, -2.1, 0.75, pad)) return true
   if (
@@ -90,6 +98,8 @@ function japan(x: number, z: number, pad: number) {
 function czech(x: number, z: number, pad: number) {
   const { fountain: q, kiosk: k } = czechSite
   if (box(x, z, -5.2, 5.2, -33.6, -9, pad) || box(x, z, -7.1, 7.1, -9.2, -3.7, pad)) return true
+  // Porch posts at the west end of the hall.
+  if (z < -36 && [4.2, 1.5].some((q) => Math.hypot(Math.abs(x) - q, z + 37) < 0.25 + pad)) return true
   // Wedge of the prow over its square plinth.
   if (box(x, z, -3.62, 3.62, -5, -0.55, pad)) return true
   const [a, b] = [x - q.x, z - q.z]

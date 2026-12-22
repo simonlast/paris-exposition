@@ -6,7 +6,7 @@ An explorable exterior study of the Paris decorative arts exhibition. The first 
 
 The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,1.72,89.026,0.116,0,-1,explore&match=A47195) on Pont Alexandre III is the first detailed lighting and materials study. Press H to hide or restore the interface. Use `npm run repro -- 2` to revisit this viewpoint. [Bridge sources and material credits](research/bridge.md) distinguish the documented architecture from the interpretive details.
 
-[Comparisons](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,comparisons) has 22 pairs. The first ten are fixed benchmarks. The [additional camera studies](research/reviews/M88.md) including [Place Clichy](research/reviews/M91.md) and [La Maîtrise](research/reviews/M92.md) each test a particular sightline. A note above the reconstruction identifies the limits of the fit. Both sets use the current 3D scene.
+Open [Archive](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive) for the photographs. The first ones have a camera in the scene and open beside the same view of the reconstruction. The first ten are fixed benchmarks. The [additional camera studies](research/reviews/M88.md) including [Place Clichy](research/reviews/M91.md) and [La Maîtrise](research/reviews/M92.md) each test a particular sightline.
 
 Select a pair to enlarge it. Click a detail to zoom, then drag to pan the two sides together. Arrow keys change pairs and 0 resets the zoom. Use **Go to view** to walk from a camera station. Above the ground or over water, **Fly to view** keeps the camera in flight. In the world, hover over a glowing point to preview the original. Click it or press Enter to compare the scene. H hides the points with the rest of the interface.
 
@@ -31,19 +31,19 @@ Choose **Scorecard** on the quay comparison to inspect the eleven projected land
 
 ## Explore
 
-Start walking from the bridge. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the direction pad. Space changes between walking and flight. In flight, use E and Q or the wheel for altitude. To land, first fly over an open path. M toggles the plan. Home returns to the opening view.
+The visit starts on foot outside the main gate. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the thumb stick. Scroll up to rise into the air and on to the map, which is the scene itself from 620 m. Scroll down to land. Click anywhere from the air, or on the small overhead picture, to fly there. Pinch does the same as the wheel. On the map, drag to pan. Space rises or lands, E and Q change height, M toggles the map, H hides the interface and Home returns to the gate.
 
-[Walk up to Reine and Florina](https://simonlast.org/paris-exposition/#1,2.22,-38.5,1.62,90,7,0,-1,explore). Face any of the 70 openings on the bridge for its concession and field note. A glowing point beside the glazing marks a photograph. Hover to identify it, then click or tap. Eleven shop photographs open here, including three detail views with links to the whole scene. Ten more open an original image or document elsewhere. Reine and Florina share a single photograph. These sources supplement the 22 comparison views. Opening them leaves your walking camera in place.
+A glowing point marks where a period photographer stood. Click or tap it to compare the photograph with the scene. Scroll, pinch or click to enlarge both sides together, use the arrows for the next photograph, and choose **Step inside** to continue from the same spot. Escape or the cross returns to where you were.
 
-Open **Field notes** to see the corresponding record. **Compare with scene** places a photograph over the live view. Adjust the opacity and move the camera to compare silhouettes. This is a manual visual comparison. Use **Match photo** for a benchmark or **Camera study** for a provisional view matched to selected landmarks. Use **Share** to copy a view link. Open **? → Report an issue** to prepare a GitHub issue with the current view and revision. Review the link before submitting. It includes the window size and, in the archive, the current search.
+The address always holds the current view, including an open comparison and its enlargement. Copy it to share. Links from earlier versions still open.
 
-Search the map using French names or plan numbers. Several plots share a number. Choose an individual footprint to select that part of the complex. The archive searches the current tab. The 96 local photographs are a subset of the 826 linked image records. Open **Full scan** on any of the 33 high-resolution records for the original JPEG. The report plates are another catalogue, with 1,248 entries.
+The archive shows every photograph we may display, as one continuous page. Each opens with its maker, date, holder and licence. The list is built from the catalogue in [research/sources](research/sources/README.md), which also holds the link-only sources. Run `npm run overhead` to redraw the small overhead picture after changes that show from above.
 
 [Fly toward the bridge in afternoon light](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) or [walk up the garden steps at Pomone](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore).
 
 ## Reproduce a report
 
-After installing dependencies, run one command with the quoted link from the report. A temporary local server opens this checkout at the reported camera position, viewport, pixel ratio and touch setting. Panned maps, selected plots, archive tabs, searches, result pages, field notes and comparison opacity travel in the link. This captures a view, not the sequence of inputs leading to it.
+After installing dependencies, run one command with the quoted link from the report. A temporary local server opens this checkout at the reported camera position, viewport, pixel ratio and touch setting. An open comparison and its enlargement travel in the link. This captures a view, not the sequence of inputs leading to it.
 
 ```sh
 npm run repro -- '<view link>'
@@ -71,9 +71,9 @@ npm run test:live
 npm run bench
 ```
 
-After pushing, run `npm run verify:pages -- linaDisplay floatRail grid` with the GitHub CLI installed. The command waits for this commit’s Pages deployment and reopens the named links, then tests desktop and touch, both comparison layouts and a departure from each archive camera. Omit the names to check the grid alone before the browser suites. Use the resulting files under `.test/snapshots/<revision>/` to inspect and share the same view.
+After pushing, run `npm run verify:pages -- linaDisplay floatRail` with the GitHub CLI installed. The command waits for this commit’s Pages deployment and reopens the named links, then tests desktop and touch, both layouts and a departure from each archive camera. Omit the names to run the browser suites alone. Use the resulting files under `.test/snapshots/<revision>/` to inspect and share the same view.
 
-Pushing to main runs the checks on GitHub Actions. A successful run deploys only dist/ to GitHub Pages. Relative asset URLs work under the repository path. Published share links include a revision query to refresh the entry page. Recent immutable assets remain available for six hours so that cached copies of the page can still load during deployment. Photos and indexes are local. The external archive and museum links remain third-party resources.
+Pushing to main runs the checks on GitHub Actions. A successful run deploys only dist/ to GitHub Pages. Relative asset URLs work under the repository path. Recent immutable assets remain available for six hours so that cached copies of the page can still load during deployment. Photos and indexes are local. The external archive and museum links remain third-party resources.
 
 ## Architecture
 

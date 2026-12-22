@@ -8,8 +8,8 @@ export const inset = 2.2
 export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: 297.6, south: 486.2 }
 // Post line, and the first post of the northern tower's gallery on each side.
 export const line = {
-  west: { post: -39.96, start: 306.5, wall: -44.86, body: -61.8 },
-  east: { post: 39.14, start: 307.5, wall: 44.04, body: 60.98 },
+  west: { post: -39.96, start: 306.5, wall: -43.8, body: -61.8 },
+  east: { post: 39.14, start: 307.5, wall: 42.98, body: 60.98 },
 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
 export const runs = [

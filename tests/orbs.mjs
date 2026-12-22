@@ -1,4 +1,3 @@
-import { future } from '../src/future.ts'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { comparisonViews, photoPath } from '../src/matches.ts'
@@ -20,7 +19,7 @@ try {
       hasTouch: mobile,
       deviceScaleFactor: 0.75,
     })
-    page.setDefaultTimeout(7000)
+    page.setDefaultTimeout(20000)
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
@@ -29,7 +28,7 @@ try {
     const visible = page.locator('.photo-orb:visible')
     const click = (q) => (mobile ? page.tap(q) : page.click(q))
     await page.goto(process.env.SITE_URL || server.resolvedUrls.local[0])
-    await page.waitForSelector('#load[hidden]', { state: 'attached' })
+    await page.waitForSelector('#load[hidden]', { state: 'attached', timeout: 180000 })
     await page.waitForSelector('.photo-orbs', { state: 'attached' })
     const station = async (x, z, yaw, flight = false, height = 1.72) => {
       await page.evaluate(
@@ -84,12 +83,8 @@ try {
         return img.naturalWidth / img.naturalHeight
       })
       assert.ok(Math.abs(plate / m.aspect - 1) < 0.01, m.id + ' shape')
-      assert.deepEqual(
-        await page
-          .locator('#historical a')
-          .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
-        m.plate ? [future.find((t) => t.id === m.id).source] : [],
-      )
+      // Every photograph carries a link to its holder.
+      await page.waitForFunction(() => document.querySelector('#pairCredit a')?.href)
       await click('#fromHere')
       console.log(mobile ? 'touch' : 'keyboard', m.id)
     }

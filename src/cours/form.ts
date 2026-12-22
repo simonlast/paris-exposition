@@ -15,7 +15,6 @@ export type Finish =
   | 'glass'
   | 'lattice'
   | 'leaf'
-  | 'mural'
   | 'lawn'
   | 'pane'
 type Part = {

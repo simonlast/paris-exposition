@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
@@ -7,7 +8,7 @@ import { coursMaterials } from './materials.ts'
 import { czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
-import { monaco, monacoPavilion } from './monaco.ts'
+import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
@@ -111,6 +112,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  within(frames.monaco, sgraffiti)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
   water.applyMatrix4(
