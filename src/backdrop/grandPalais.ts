@@ -128,7 +128,7 @@ function aprons(m: Mass) {
   const ring = ({ east, west, end, y, round }: Row) => {
     const south: Point[] = []
     // From the middle of the avenue side round the river end to the garden.
-    south.push([cx + east, middle + 34])
+    south.push([cx + east, middle])
     for (const side of [1, -1]) {
       const half = side > 0 ? east : west,
         low = bow(half, end)

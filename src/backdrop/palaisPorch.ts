@@ -190,14 +190,9 @@ function stands(m: Mass, s: number) {
   // The low zinc roofs that run back from the stand to the glass.
   m.box(-47.4, deck, z, 7.6, 1.2, 5.6, stone)
   m.roof(-47.4, deck + 1.2, z, 8.2, 1.4, 6.2, 0, 0x6b6c66, Finish.lead)
-  m.quad(
-    [-53.2, deck, z + s * 6],
-    [-53.2, deck, z - s * 6],
-    [-61, lift(28), z - s * 6],
-    [-61, lift(28), z - s * 6],
-    0x6b6c66,
-    Finish.lead,
-  )
+  // The back of the block, over the roofs behind it.
+  m.box(-52.85, 18, s * 27.6, 0.3, deck + 0.35 - 18, 11.9, stone)
+  m.box(-52.85, 22.4, s * 34, 0.42, coping + 0.12 - 22.4, 2.3, stone)
 }
 
 // A great arched gable ends the short glass vault towards the avenue.
