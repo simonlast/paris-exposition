@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { trimsOnly } from './joined.ts'
 
 // The pane shader reads only these subregions of a full-resolution mirror.
 // Keep its actual projection, framebuffer and render order unchanged.
@@ -165,6 +166,8 @@ function castBounds(scene: T.Scene) {
       if (clipped) g.setDrawRange(0, Infinity)
       clipped = false
     }
+    trimsOnly(mesh.onBeforeRender)
+    trimsOnly(mesh.onAfterRender)
   })
 }
 

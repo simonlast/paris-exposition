@@ -2,7 +2,8 @@
 export const displays: Record<string, string> = {
   ENEnd1: 'The round DELZA sign, hanging cords and curved show window',
   ENEnd2: 'Two curved cases framing the recessed entrance to Weil',
-  ENEnd3: 'A bare room with one framed fashion plate of 1922: a coat trimmed with fur, and a greyhound',
+  ENEnd3:
+    'A bare room with one fashion plate of 1922 in a narrow case: a coat trimmed with fur, and a greyhound',
   ENEnd4: 'A bare room with one bronze relief by Degas in a frame, cast by Hébrard’s foundry in 1920',
   ENRiver1: 'The silver arched door before a bare room with a table case',
   ENRiver2: 'Paul Kiss: his wrought-iron grille with pheasants, two stands with lamps and a round table',
