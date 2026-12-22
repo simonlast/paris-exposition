@@ -4631,6 +4631,30 @@
      "An arched blue window stands where the plate has a white gabled front; the second rusticated arch is missing"
     ],
     "holds": "Without walking views. Won against release 11: warmer light, finer trees and the denser painted barge; accuracy only narrowly."
+   },
+   {
+    "release": "58dabd0e",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The columns and arch are smooth cream plaster with small stuck-on wreaths. The photograph shows dark, rough stone all over, deep carved trophies, banded masonry and a second arch.",
+     "The gilded groups are waxy and smooth.",
+     "A chestnut in front of the Lévy house hides its right half, with large leaves that look cut out; the photograph has no tree there.",
+     "The shops have blank plaster and an arched blue window, where the photograph shows a white gabled front with a dark opening.",
+     "The boat at the quay has a blank white stern without its window, the small white boat is missing, and the hedge is a row of identical pale tufts.",
+     "The dark reflection in the river ends in a hard vertical edge, and the far water is stippled."
+    ],
+    "holds": "holds"
    }
   ],
   "pictures": [

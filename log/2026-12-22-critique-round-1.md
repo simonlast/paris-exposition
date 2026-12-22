@@ -281,3 +281,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45420S, Poiret's barges with the rebuilt Lévy house | 58dabd0e              | eeb3bf64        | new, clearly  | new, narrowly  | 3 to 2.5: whole sign and round posts in place                                |
 | A47188S, the gabled toy shops                        | release 20            | first critique  |               |                | 3: same toys in every window, smooth roofs, ridge stripes lean the wrong way |
 | A47247, the mill and house of the toy village        | release 20            | first critique  |               |                | 3: striped column in the way, clay for thatch, no trees behind               |
+| A73764X, the Invalides with the rebuilt Lévy house   | 58dabd0e              | release 20      | new           | tie            | 2.5: house in its right place, a tree hides half of it                       |

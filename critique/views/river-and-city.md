@@ -71,6 +71,17 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 7. The bridge's reflection has a straight upright edge and the ripples repeat
 8. An arched blue window stands where the plate has a white gabled front; the second rusticated arch is missing
 
+**58dabd0e, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The columns and arch are smooth cream plaster with small stuck-on wreaths. The photograph shows dark, rough stone all over, deep carved trophies, banded masonry and a second arch.
+2. The gilded groups are waxy and smooth.
+3. A chestnut in front of the Lévy house hides its right half, with large leaves that look cut out; the photograph has no tree there.
+4. The shops have blank plaster and an arched blue window, where the photograph shows a white gabled front with a dark opening.
+5. The boat at the quay has a blank white stern without its window, the small white boat is missing, and the hedge is a row of identical pale tufts.
+6. The dark reflection in the river ends in a hard vertical edge, and the far water is stippled.
+
 **Next:** The shops on the bridge: brown, rough, mottled walls with pale crests, white accents and busy windows. The scene has one smooth cream mass with a small relief patch over each shop.
 
 ## A73765X
