@@ -4,6 +4,46 @@
 
 [All views](../climb.md)
 
+## 753
+
+**D.I.M. · South approach** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/753.webp" width="300" alt="Photograph 753"> | <img src="../../critique/pictures/753/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/753/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 28 | 28 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Column at right: the photograph has a large seated stone woman with a sword on the pedestal, against the shaft. The scene has no statue there at all.
+2. Carving on the same column: the photograph shows deep, tangled trophies on the shaft and a full carved group on the pedestal. The scene has simple tube-like U shapes and sprigs, and strong regular stone bands that the photograph barely shows.
+3. Ground: the photograph shows rough, gritty paving with long joint or rail lines crossing it, stones and wet patches. The scene is a smooth beige sheet with faint blurry streaks, and it fills half the picture. *Does not count: the wet patches. The gritty paving and the rails still count.*
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 2.5
+
+1. The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
+2. The road: rough, stony ground crossed by several long rails. The scene has a smooth beige sheet with soft airbrushed streaks over half the picture.
+3. The D.I.M. shop: bold white letters on a reflecting window between dark scroll-topped piers, with fluted towers and dense framed grilles. The scene has an awning instead, no name, no glass, no piers and thin clay-like palmettes.
+4. The carving of the pylon: deep cartouches and long hanging trophies on quiet large blocks. The scene has bent tubes, two horns and evenly striped stone.
+5. The lamp: a dense group of modelled children, leafy arms and a crowned lantern. From this distance the scene swaps in faceted skittles and bare pipes.
+6. The shop towers have broad, wavy crowns and fluted shafts. The scene has small brown drums set inside flat caps.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Shop towers and gables | fail | fail | Blank plaster faces where the plate has fluting and wide openwork panels. |
+| D.I.M. shop | fail | fail | No lettering, and an awning that the photograph does not have. |
+| Lamp post | fail | fail | The children are three skittles with nuts for heads. |
+| Pylon base and its stone figure | fail | fail | The seated stone woman is missing. |
+| Road surface | fail | fail | No rails, and the ground is one smooth sheet. |
+| From 6 m: shop | fail |  | The ornament looks like icing, with broken bright pixels along its stem. |
+| From 5 m: lamp | fail |  | Much better than the distant version, but smooth, blunt faces and wood-like metal. |
+| From 6 m: pylon | fail |  | The relief is a set of faceted bent tubes with cut ends. |
+| From 2.5 m: road | fail |  | Grain only in the nearest strip, then a blurred wash. |
+
+**Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
+
 ## CNAM-XI-23
 
 **Fourrures MAX** · matters 3 of 5
@@ -34,20 +74,29 @@
 2. The sign band and metalwork: the photograph has bold letters filling panels framed by dense rosettes with bright bosses, and rich clusters on the slanting bars. The scene has thin letters with a few wire curls, a sparse outline ornament at centre and simple repeated knobs.
 3. Light and frame: the photograph is brightly lit, with dark double uprights and crossbars and a pale planked floor. The scene is so dark the display barely shows, with single posts, bright flat gold strips and a plain dark ground.
 
-## 753
+**release 11, round 1: 3.5 of 4 off**
 
-**D.I.M. · South approach** · matters 4 of 5
+layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/753.webp" width="300" alt="Photograph 753"> | <img src="../../critique/pictures/753/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/753/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 28 | 28 |
+1. The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
+2. The ironwork: the sign corners, six plaques and the pendant are dense pierced scrolls and crescents with bright bosses and beads. The scene has thin hooks, three repeated rosettes on black blocks and a stick plant.
+3. The letters: tall, bright, tapering and interlocked, with a small raised ME and a small LE. The scene has thin even sticks, and LE BATIK FRANCAIS is hard to read because border rods hide the crossbars.
+4. The frame: double uprights between bays, several crossbars above and below the signs, ribbed struts and one deep dark base. The scene has single posts, rails that stop short, large blank panels and an ochre sill bar.
+5. The glass: a layered reflection of buildings, trees and a bench over the goods. The scene has an even grey film over a near-black interior.
+6. The ground: pale boards, a dark mat and a bright edge along the base. The scene has plain asphalt.
 
-**release 8, first look: 2.5 of 4 off**
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Letters MME PANGON | fail | fail | One faceted hook in each corner instead of bosses, crescents and beads. |
+| Letters LE BATIK FRANÇAIS | fail | fail | The words can hardly be read. |
+| Mannequin and window | fail | fail | A flat, headless cloth shape with blurred smudges. |
+| Middle window and ironwork | fail | fail | The pendant is a stick plant, mostly empty air. |
+| Left window | fail | fail | An almost empty brown box. |
+| Sill and pavement | fail | fail | Plain asphalt instead of boards and a mat. |
+| From 2.5 m: sign | fail |  | Bent sticks on a blank slate-grey board. |
+| From 2.5 m: window | fail |  | Three headless dummies on a bare floor behind a grey film. |
 
-1. Column at right: the photograph has a large seated stone woman with a sword on the pedestal, against the shaft. The scene has no statue there at all.
-2. Carving on the same column: the photograph shows deep, tangled trophies on the shaft and a full carved group on the pedestal. The scene has simple tube-like U shapes and sprigs, and strong regular stone bands that the photograph barely shows.
-3. Ground: the photograph shows rough, gritty paving with long joint or rail lines crossing it, stones and wet patches. The scene is a smooth beige sheet with faint blurry streaks, and it fills half the picture. *Does not count: the wet patches. The gritty paving and the rails still count.*
+**Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
 
 ## A45530
 

@@ -177,69 +177,6 @@ export function gantHood() {
   return g
 }
 
-// Half of the pressed tile, from the joint with the three flutes to the axis
-// between the two leaves, top row first. Read by laying every repeat of three
-// panels over one another, two in A47096S and one in A47967S, which clears the
-// grain of the plates. The three agree on it. 0 is the deepest cut, z the face.
-const relief = [
-  'rpokklnomlmmlikqr',
-  'kghdjoopnkjkjjkoo',
-  'ibhhpuuutqmmmljlm',
-  'iaintwwvwurqqmjij',
-  'iairvvtrsuwvuqljj',
-  'jdlvwrkegqxyvsokl',
-  'lipwtk602jvxtqron',
-  'mnsvp9000jvxrnrqp',
-  'knttk100apwyslpmk',
-  'gmuth00antwzvopjf',
-  'jputh00jsvxyuorlf',
-  'nsvsj58ntxxxslsqm',
-  'qtvsmegpvxvvqlttr',
-  'tuurnjlpststppwvu',
-  'ttsqnlloqpoolrzyw',
-  'ssqoomlqusplltzxw',
-  'tsqnnkksxwtpruxwv',
-  'ssqnmkouxxurqopst',
-  'ssqnmmqvwwvpicakp',
-  'ttrnllqttvwria5gm',
-  'ttrnkjnomptqlheim',
-  'uusokgjidgllnqpoo',
-  'uusokhifbdhjputrq',
-  'uusojhkifdgkswvss',
-  'tusnignnd4aluxwts',
-  'ttrnjhorj5aovxwts',
-  'utrmhgosqhjswxvtt',
-  'vvsnihpssqswxxvts',
-  'vxupjiprqrsuvttts',
-  'uvtpkjppnopqqmoss',
-  'rpokklnomlmmlikqr',
-]
-export const gantTileSize = { depth: 0.024 }
-export function gantTile(left: boolean) {
-  const n = relief[0].length - 1,
-    m = relief.length - 1
-  const at: number[] = [],
-    index: number[] = []
-  for (let j = 0; j <= m; j++)
-    for (let i = 0; i <= n; i++) {
-      const level = parseInt(relief[j][left ? i : n - i], 36) / 35
-      at.push(i / n - 0.5, 1 - j / m, gantTileSize.depth * level)
-      if (i < n && j < m) {
-        const a = j * (n + 1) + i,
-          b = a + n + 1
-        index.push(a, b, a + 1, a + 1, b, b + 1)
-      }
-    }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new Float32BufferAttribute(at, 3))
-  g.setIndex(index)
-  // Little daylight reaches the bottom of the cuts.
-  return painted(g, (_x, _y, z) => {
-    const v = Math.round(255 * Math.min(1, 0.7 + (0.5 * z) / gantTileSize.depth))
-    return (v << 16) | (Math.round(v * 0.985) << 8) | Math.round(v * 0.95)
-  })
-}
-
 // An upright or level bar of any section, with crisp edges.
 function solid(outline: [number, number][], length: number) {
   const g = new ExtrudeGeometry(new Shape(outline.map(([x, y]) => new Vector2(x, y))), {
@@ -272,10 +209,9 @@ export const gantPorch = () =>
 // Either side of it the wall comes forward to a blunt prow. A45593S sees both
 // faces, A47096S gives the depth. With `side`, the face towards the porch stops
 // short behind its cheek.
-export function gantProw(lip: number, height: number, side = 0) {
+export function gantProw(lip: number, height: number, side = 0, stop = 0.345) {
   const reach = 1.03 + 2 * lip,
-    front = -0.72 - lip,
-    stop = 0.4
+    front = -0.72 - lip
   const face = (s: number): [number, number][] =>
     s === -side
       ? [

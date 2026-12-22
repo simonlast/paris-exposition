@@ -196,7 +196,8 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         vec2 lane=quayside
           ? vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x)
           : surfacePoint.xz;
-        vec4 traffic=texture2D(wearMap,lane*vec2(.0625,.0218));
+        // Two layers of unlike length, so that no stain comes round again.
+        vec4 traffic=mix(texture2D(wearMap,lane*vec2(.0625,.0218)),texture2D(wearMap,lane.yx*vec2(.0137,.0531)+.43).grba,.5*smoothstep(.3,.7,slowWear.r));
         Ground g;
         float paved=0.;
 
@@ -291,6 +292,13 @@ ${slabs}
               g.colour=mix(g.colour,lime*clamp(1.+1.5*(speck-1.),.35,1.5)*(.96+.16*(traffic.g-.5)),rolled);
               g.tilt=mix(g.tilt,stones.tilt*.45,rolled); g.height=mix(g.height,.6,rolled);
             }`
+                : ''
+            }
+            ${
+              bank
+                ? `// Only roads have them, not the promenades south of the basin.
+            float wheels=wheelLines(-zone.x,texture2D(wearMap,lane*vec2(.11,.013)+.17),length(fwidth(surfacePoint.xz)));
+            g.colour*=1.-.3*wheels;`
                 : ''
             }
             float torn=traffic.g*.6+midWear.g*.34+.12*g.height;

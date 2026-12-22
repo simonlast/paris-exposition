@@ -20,7 +20,7 @@ export const czechSite = {
   prow: 15.9,
   fountain: { x: 0.27, z: 14.9 },
   lawn: 4.7,
-  kiosk: { x: -5.1, z: 4.4 },
+  kiosk: { x: -4.9, z: 4.4 },
 }
 
 const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, pad: number) =>
@@ -28,7 +28,32 @@ const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: numbe
 
 // The iron gate stands open, as in A45411S, so the court can be entered.
 const gateway = { x: -0.26, z: -38.1, half: 1.0, rise: 0.56 }
+// Through the front door, the hall under the lantern and out to the court.
+const hall = { z: -16.7, wall: 4.86, column: 3.96 }
+function polishRooms(x: number, z: number, pad: number) {
+  const u = Math.abs(x),
+    d = z - hall.z
+  // Steps and the folded leaves of the door.
+  if (z > 0.05) return z < 1.6 && u < 3.55 - pad
+  if (z > -0.95) return u < 0.76 - 0.75 * pad
+  if (z > hall.z + hall.wall + 0.2) return u < 1.62 - pad
+  if (Math.abs(d) <= hall.wall - 0.75 * pad) {
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4,
+        out = x * Math.sin(a) + d * Math.cos(a),
+        b = a + Math.PI / 8
+      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad) return false
+      // The benches stand 65 cm out from six of the walls.
+      if (k % 4 && out > hall.wall - 0.65 - pad * 0.5) return false
+    }
+    return true
+  }
+  if (z > hall.z) return u < 1.2 - pad
+  if (z > -27) return u < 1.12 - pad
+  return z > -28.8 && Math.abs(x + 0.05) < 0.87 - 0.75 * pad
+}
 function poland(x: number, z: number, pad: number) {
+  if (polishRooms(x, z, pad)) return false
   if (box(x, z, -4.7, 4.7, -1, 1.2, pad)) return true
   // Foot of the mast by the gate, and the box balls beside the front, whose outer twigs give way.
   if (Math.hypot(x + 5.26, z + 42.36) < 1.7 + pad) return true
@@ -109,7 +134,7 @@ function czech(x: number, z: number, pad: number) {
   return (
     Math.abs(a) + Math.abs(b) < 2.15 + 1.4 * pad ||
     box(x, z, k.x - 1, k.x + 1, k.z - 1, k.z + 1, pad) ||
-    Math.hypot(x - k.x - 1.05, z - k.z - 2.9) < 0.75 + pad
+    Math.hypot(x - k.x - 0.85, z - k.z - 2.9) < 0.75 + pad
   )
 }
 function gate(x: number, z: number, pad: number) {
@@ -167,6 +192,9 @@ export function coursHeight(x: number, z: number) {
   const sill = gateway.z - p[1]
   if (Math.abs(p[0] - gateway.x) < 2.8 && sill > -1.65 && sill < 1.5)
     return gateway.rise * (sill > 0 ? ramp(sill, 0.75, 1.5) : ramp(-sill, 0.87, 1.65))
+  // Three treads up to the hall and one down to the court behind it.
+  if (Math.abs(p[0]) < 5 && p[1] < 1.6 && p[1] > -28.6)
+    return 0.34 * (p[1] > -14 ? ramp(p[1], 0.95, 1.6) : ramp(-p[1], 27.7, 28.6))
   const [u, v] = swedish(p)
   if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return 0.52 * ramp(v, 0.7, 1.85)
   return 0
@@ -202,7 +230,12 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
 const plot = [204.45, -121.73],
   japan0 = [japanSite.x, japanSite.z]
 export const coursWalls = [
-  solid(plot, -5.27, 0, 27, 10.7, 6),
+  // Poland, open along its axis and in the painted hall.
+  ...[-1, 1].flatMap((s) => [
+    solid(plot, -5.27, s * 5.1, 27, 0.5, 6),
+    solid(plot, -13.1, s * 3.5, 11.3, 3.6, 6),
+    solid(plot, 5.25, s * 3.25, 5.9, 4.1, 6),
+  ]),
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),

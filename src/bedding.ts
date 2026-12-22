@@ -682,6 +682,47 @@ function shrub(w: Weave, h: Habit) {
   }
 }
 
+// Half a metre of clipped privet run to leg, 1.2 m high: many upright whips,
+// bare and grey below the knee, with a dark leafy face above and this year's
+// shoots standing over the cut. A45549S.
+function quickset(w: Weave) {
+  const dark: Rgb = [0.05, 0.075, 0.032],
+    fresh: Rgb = [0.17, 0.225, 0.085]
+  const whips = 11
+  for (let k = 0; k < whips; k++) {
+    const x = ((k + 0.5 + w.jit(0.9)) / whips - 0.5) * 0.54,
+      z = 0.36 * (((k * 0.618) % 1) - 0.5) + w.jit(0.05)
+    const tall = 1.14 + 0.07 * w.rnd() + (w.rnd() < 0.3 ? 0.09 : 0)
+    const path = shoot(w, V(x, 0, z), V(w.jit(0.13), 1, w.jit(0.13) + 0.12 * z), tall, 7, 0.05, 0)
+    w.stem(path, 0.0075 + 0.003 * w.rnd(), 0.002, [0.24, 0.215, 0.165], 0.75, 0.75)
+    const twigs = 25
+    for (let i = 0; i < twigs; i++) {
+      // A few leaves linger low down. The face closes at knee height.
+      const t = i < 1 ? 0.2 + 0.16 * w.rnd() : 0.38 + 0.62 * ((i - 1 + w.rnd()) / (twigs - 1)) ** 0.85
+      const { p } = along(path, t)
+      const b = i * 2.39996 + k * 1.3 + w.jit(0.5)
+      const reach = (0.07 + 0.13 * w.rnd()) * (1.1 - 0.45 * t)
+      const dir = V(0.8 * Math.cos(b), 0.55 + 0.7 * w.rnd() + 0.8 * t ** 6, Math.sin(b))
+      const twig = shoot(w, p, dir, reach, 2, 0.1, 0.01)
+      if (w.coarse < 3) w.stem(twig, 0.0022, 0.0011, [0.1, 0.1, 0.055], 0.55, 0.5)
+      const leaves = 10
+      for (let j = 0; j < leaves; j++) {
+        if (!w.keep()) continue
+        const at = along(twig, (j + w.rnd()) / leaves)
+        const e = j * 2.4 + i
+        const point = at.d.clone().multiplyScalar(0.9).add(V(Math.cos(e), 0.25 + w.jit(0.5), Math.sin(e))).normalize()
+        const face = V(w.jit(0.6) + 0.5 * Math.cos(b), 1, w.jit(0.6) + 0.5 * Math.sin(b)).normalize()
+        // Light reaches the two faces and the top.
+        const access = 0.1 + 0.9 * smooth(2.6 * Math.abs(at.p.z) - 0.2 + 0.75 * (at.p.y / 1.2) ** 2.5)
+        const young = w.rnd()
+        const c = mix(dark, fresh, 0.55 * young * young + 0.45 * t ** 5 * w.rnd())
+        const size = 0.8 + 0.45 * w.rnd()
+        w.oval(at.p, point, face, 0.043 * size, 0.02 * size, c, access * (w.coarse > 1 ? 0.72 : 1), 0.15 + 0.3 * t)
+      }
+    }
+  }
+}
+
 // Hollyhock: a coarse leafy foot and tall spires carrying buds and pale
 // open flowers up one side. A45593S, left foreground.
 function hollyhock(w: Weave) {
@@ -1209,10 +1250,10 @@ function sward(w: Weave) {
       .clone()
       .add(V(w.jit(0.017), h, w.jit(0.017)))
       .addScaledVector(tuft.lean, loose ? 0 : 1)
-    const green = mix([0.21, 0.24, 0.105], [0.52, 0.545, 0.285], w.rnd())
+    const green = mix([0.27, 0.31, 0.14], [0.5, 0.535, 0.28], w.rnd())
     const c =
       w.rnd() < 0.04 + 0.1 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
-    const low = mix(c, shade, 0.4)
+    const low = mix(c, shade, 0.22)
     const root = w.blade(at, side, -half, rank, low, 0.45, 0, 0)
     w.blade(at, side, half, rank, low, 0.45, 0, 0)
     w.blade(tip, side, 0, rank, c, 1, 0.1, 1)
@@ -1417,6 +1458,7 @@ const species = {
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
+  quickset: { grow: quickset, near: 15, coarse: 3, forms: 4 },
   spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
 }
@@ -1661,13 +1703,17 @@ export const tussockGLSL = `
   // The short shoots that close the turf between the blades: how much light
   // each catches, evening out where they are too fine to see.
   float shoots(vec2 p){
-    float a=textureLod(tussocks,p/.62,TUFT_LOD(.62)).x;
-    float b=textureLod(tussocks,mat2(.8,.6,-.6,.8)*p/.37,TUFT_LOD(.37)).x;
-    return mix(.12,1.66,smoothstep(.2,.8,a*.45+b*.55))*mix(.7,1.3,a*b*2.);
+    float a=textureLod(tussocks,p/.62,max(0.,TUFT_LOD(.62)-1.3)).w;
+    float b=textureLod(tussocks,mat2(.8,.6,-.6,.8)*p/.9+.21,max(0.,TUFT_LOD(.9)-1.3)).w;
+    return .5+.95*smoothstep(.12,.78,.5*max(a,b)+.25*(a+b));
   }
+  // The colour plates show greyer, quieter grass than one expects, with blue at
+  // 0.8 to 0.9 of green (A47096S, A45691). Go part of the way, since the plates
+  // veil colour.
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.9,.9,.76)); }
   // Thin, dry places and fresh ones, and shaded hollows.
   vec3 grassTone(vec4 t,float amount){
-    return mix(vec3(1.),mix(vec3(1.1,1.03,.86),vec3(.82,.95,.86),t.w)*mix(.84,1.1,t.x),amount);
+    return mix(vec3(1.),mix(vec3(1.05,1.01,.9),vec3(.88,.96,.9),t.w)*mix(.9,1.07,t.x),amount);
   }
 `
 let tufts: T.DataTexture | undefined
@@ -1703,13 +1749,36 @@ export function tussocks() {
       const h = 0.5 * tuft(u, v) + 0.32 * broad(u, v) + 0.18 * fine(u, v)
       height[j * n + i] = smooth((h - 0.2) / 0.6)
     }
+  // Short blades fallen across each other, the last ones on top. Drawn from
+  // root to tip, dark at the root. Each is about 2 cm long at the size used.
+  const lying = new Float32Array(n * n).fill(0.1)
+  const r = random(41)
+  for (let k = 0; k < 5200; k++) {
+    const [x, y, way, bright] = [r() * n, r() * n, r() * 6.3, 0.35 + 0.65 * r()]
+    const long = 9 + 11 * r(),
+      bend = (r() - 0.5) * 0.09,
+      top = 0.35 + (0.65 * k) / 5200
+    for (let t = 0; t < long; t += 0.5) {
+      const a = way + bend * t
+      const i = Math.round(x + t * Math.cos(a)),
+        j = Math.round(y + t * Math.sin(a))
+      for (const [di, dj] of t < 0.6 * long
+        ? [
+            [0, 0],
+            [1, 0],
+          ]
+        : [[0, 0]])
+        lying[((((j + dj) % n) + n) % n) * n + ((((i + di) % n) + n) % n)] =
+          top * bright * (0.35 + (0.65 * t) / long)
+    }
+  }
   const data = new Uint8Array(4 * n * n)
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
       const h = height[j * n + i]
       const fall = (a: number, b: number) =>
         128 + 127 * Math.max(-1, Math.min(1, h - height[(b % n) * n + (a % n)]))
-      data.set([255 * h, fall(i + 2, j), fall(i, j + 2), 255], 4 * (j * n + i))
+      data.set([255 * h, fall(i + 2, j), fall(i, j + 2), 255 * lying[j * n + i]], 4 * (j * n + i))
     }
   tufts = new T.DataTexture(data, n, n)
   tufts.wrapS = tufts.wrapT = T.RepeatWrapping
@@ -1772,12 +1841,12 @@ function beddingMaterial(clock: { value: number }) {
           transformed.y-=.012*(1.-stand);
           transformed.xz+=.03*tone.w*tuft.yz;
           // Roots and hollows see little sky.
-          vPlant.x*=mix(1.,mix(.8,1.,tuft.x)*mix(.66,1.,tone.w),mix(.4,1.,mown));
+          vPlant.x*=mix(1.,mix(.85,1.,tuft.x)*mix(.78,1.,tone.w),mix(.4,1.,mown));
           // One blade is only a glint at a distance. Close in on the mean.
           vec3 mean=mix(vec3(.17,.2,.09),vec3(.36,.385,.175),mown)*mix(.72,1.08,tone.w);
           vTone=mix(vTone,mean,.75*smoothstep(5.,26.,away));
           vTone*=mix(.34,1.12,grove.r);
-          vTone*=grassTone(tuft,mix(.5,1.,mown));
+          vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown)));
         }
         if(vPlant.y>2.5) vTone*=instanceColor;
         else if(data.w<.5) {
@@ -1804,7 +1873,8 @@ function beddingMaterial(clock: { value: number }) {
           '#include <map_fragment>',
           `
           float petal=step(2.5,vPlant.y), blade=1.-step(1.5,vPlant.y);
-          vec3 tissue=vTone;
+          // Thin blades overshoot between samples, which showed as white sparks.
+          vec3 tissue=clamp(vTone,0.,1.);
           // The horseshoe of a zonal leaf, a paler rim and heart.
           float zone=smoothstep(.34,.5,vPlant.z)*(1.-smoothstep(.62,.8,vPlant.z));
           if(abs(vPlant.y-1.)<.5) tissue*=1.-.34*zone;
@@ -1822,7 +1892,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
-          float open=vPlant.x;
+          float open=clamp(vPlant.x,0.,1.);
           #if NUM_DIR_LIGHTS > 0
             float beam=mix(.12,1.,smoothstep(.1,.62,open));
             float facing=dot(normal,directLight.direction);
@@ -1833,9 +1903,17 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
+          float turf=step(1.5,vPlant.y)*(1.-petal);
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectDiffuse*=sky*mix(vec3(.88,1.05,.7),vec3(1.),open);
-          reflectedLight.indirectSpecular*=sky*sky*.5;`,
+          reflectedLight.indirectDiffuse*=mix(sky*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(1.36,1.2,.96),turf);
+          reflectedLight.indirectSpecular*=mix(sky*sky*.5,.06,turf);`,
+        )
+        // The bounced light of the site replaces the ambient light above, so
+        // the shade between blades of grass has to come after it.
+        .replace(
+          '#include <aomap_fragment>',
+          `#include <aomap_fragment>
+          reflectedLight.indirectDiffuse*=mix(1.,mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'

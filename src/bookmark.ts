@@ -1,14 +1,4 @@
-import {
-  airspace,
-  extent,
-  flightFloor,
-  places,
-  stops,
-  walkable,
-  walkingEye,
-  type Place,
-  type View,
-} from './model.ts'
+import { airspace, extent, places, stops, walkable, walkingEye, type Place, type View } from './model.ts'
 
 type State = { view: View; index: number; site?: Place; screen: string }
 
@@ -37,7 +27,8 @@ export function parseBookmark(hash: string) {
     x > extent.east ||
     z < airspace.north ||
     z > (f ? airspace.south : 640) ||
-    y < (f ? Math.min(walkingEye, flightFloor(x, z)) : walkingEye) ||
+    // Not under the river. A tripod may stand lower than a visitor's eye.
+    y < (f ? -6.1 : 0) ||
     y > airspace.top ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
