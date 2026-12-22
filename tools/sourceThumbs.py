@@ -20,7 +20,7 @@ def make(item):
     if path: source = path
     else:
         time.sleep(.7)
-        r = requests.get(item['large'], timeout=60, headers={'User-Agent': 'Paris1925Atlas/0.1 (https://github.com/simonlast/paris-exposition)'})
+        r = requests.get(item['large'], timeout=60, headers={'User-Agent': 'photo-catalogue/0.1'})
         r.raise_for_status()
         source = BytesIO(r.content)
     with Image.open(source) as im:

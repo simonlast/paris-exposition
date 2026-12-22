@@ -26,6 +26,20 @@
    "lamps-bridge"
   ]
  },
+ "bhvp-stereo": {
+  "type": "photograph",
+  "title": "Photographies de l’exposition · stereo glass plates",
+  "date": "1925",
+  "archive": "Bibliothèques spécialisées de la Ville de Paris · P I/1885a",
+  "link": "https://bibliotheques-specialisees.paris.fr/in/imageReader.xhtml?id=ark:/73873/pf0001986689/0065&ark=/ark:/73873/pf0001986689/0065",
+  "licence": "Public domain",
+  "shows": "A long series of left and right views on 6 × 6 cm glass, including the Galerie des boutiques.",
+  "supports": [
+   "*",
+   "49",
+   "50"
+  ]
+ },
  "commons-category": {
   "type": "article",
   "title": "The exhibition on Wikimedia Commons",
@@ -488,20 +502,6 @@
   "supports": [
    "*",
    "61"
-  ]
- },
- "rijks-gate": {
-  "type": "photograph",
-  "title": "Porte d’honneur · oblique view",
-  "maker": "",
-  "date": "1925",
-  "archive": "Rijksmuseum · RP-F-2012-96-155",
-  "link": "https://hdl.handle.net/10934/RM0001.COLLECT.557616",
-  "licence": "CC0 1.0",
-  "shows": "Order of the gate’s returns and the open space in the Tourisme tower.",
-  "supports": [
-   "H",
-   "106"
   ]
  },
  "salvany-tourism": {

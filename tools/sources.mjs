@@ -3,6 +3,8 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
+
+const label = (licence) => licences[licence]?.label ?? licence
 import { comparisonViews } from '../src/matches.ts'
 import { places as plots } from '../src/model.ts'
 
@@ -25,7 +27,8 @@ const line = (s, place, w, h) =>
     date: s.date ?? '',
     archive: s.archive ?? '',
     link: s.link,
-    licence: s.licence,
+    // The archive's own name already stands beside its terms.
+    licence: label(s.licence),
     colour: !!s.colour,
     place,
     type: s.type,
@@ -147,9 +150,9 @@ for (const f of pictures) {
   faults.push('No source listed for ' + f)
 }
 const listed = new Map((existsSync(at(listing)) ? read(listing) : []).map((r) => [r.id, r]))
-const plain = (s) => [s.title, s.link, s.licence, s.supports.join()].join('|')
+const plain = (s, licence = s.licence) => [s.title, s.link, licence, s.supports.join()].join('|')
 for (const s of all)
-  if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s)))
+  if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s, label(s.licence))))
     faults.push(s.id + ' · the built list is out of date. Run npm run sources')
 for (const id of listed.keys()) if (!byId.has(id)) faults.push(id + ' · still in the built list')
 const count = (f) => all.filter(f).length

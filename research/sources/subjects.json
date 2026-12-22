@@ -241,6 +241,15 @@
   "documented": "The lawn, tubs, clipped screen and lamp shafts are placed from two photographs taken in June and September.",
   "guessed": "The rear of the screen, plant species and the far edge of the lawn."
  },
+ "garden-lambert-west": {
+  "name": "Garden of Jacques Lambert, west",
+  "kind": "garden",
+  "x": -15,
+  "z": 172,
+  "place": "36",
+  "documented": "The May 1925 aerial shows a lawn mirroring the eastern one. Six colour photographs show its shafts, statues and flower stand.",
+  "guessed": "Not built in the scene yet."
+ },
  "garden-vacherot": {
   "name": "Garden of Vacherot and Riousse",
   "kind": "garden",

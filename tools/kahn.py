@@ -16,7 +16,7 @@ from bs4 import BeautifulSoup
 cache = Path('research/raw/kahn')
 cache.mkdir(parents=True, exist_ok=True)
 session = requests.Session()
-session.headers.update({'User-Agent': 'Paris1925Atlas/0.1 (https://github.com/simonlast/paris-exposition)'})
+session.headers.update({'User-Agent': 'photo-catalogue/0.1'})
 portal = 'https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete'
 key = lambda s: 'A' + s.replace(' ', '').upper().lstrip('A')
 
