@@ -205,7 +205,7 @@ export function workshop(put: Put, m: Finishes) {
     put(cube, stone, 0x513629, 0, 3.73, -1.47, 3.76, 0.07, 2.94)
     const xs = [-1.76, -1.229, -0.509, 0, 0.538, 1.269, 1.766],
       zs = [0.085, -0.319, -0.319, 0.085, -0.319, -0.319, 0.085]
-    const rim = 0x413931,
+    const rim = 0x26221f,
       pale = 0xf9f7f2
     for (let j = 0; j < 6; j++) {
       const x = xs[j],

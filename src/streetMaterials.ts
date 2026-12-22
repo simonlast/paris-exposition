@@ -771,10 +771,11 @@ export async function streetMaterials(
   }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
+    color: 0xd2d2d2,
     roughness: 0.35,
     emissiveMap: painted,
-    emissive: 0xffddaf,
-    emissiveIntensity: 0.21,
+    emissive: 0xfff4e4,
+    emissiveIntensity: 0.08,
   })
   const ceramic = new T.MeshStandardMaterial({ roughness: 0.19, metalness: 0.18, envMapIntensity: 1.6 })
   const opal = new T.MeshStandardMaterial({
