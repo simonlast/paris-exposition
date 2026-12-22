@@ -6,7 +6,7 @@
 
 | Source | Shows |
 |---|---|
-| [Postcard by A. Noyer](http://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html), "Pavillon de Turquie, M. Fildier Arch.". Link only | The whole front to the garden, the drum and dome, the striped mast, an armchair, laurels in boxes and the edge of a white tent |
+| [Postcard by A. Noyer](https://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html), "Pavillon de Turquie, M. Fildier Arch.". Link only | The whole front to the garden, the drum and dome, the striped mast, an armchair, laurels in boxes and the edge of a white tent |
 | [A45418](../../public/photos/A45418.jpg), 10 June 1925 | Over the tent of the restaurant: the dome in colour, cream with seams, its dark finial, the tip of the red and white mast and the red flag with its white moon, hanging in folds |
 | Plan V of the official report. Link only | Walls, inner piers, the eight-sided room, porches to the avenue and to the river, a wide gate towards Denmark, two tents on stars of posts |
 | [Vertical air photograph](../../docs/places/positions.md), 24 May 1925 | The two tents, as round white flowers |
@@ -32,5 +32,5 @@ Six corners of the front and the top of the dome, with the lengths of plan V, gi
 
 - The three other fronts. The plan gives their piers, panels and doors. Heights and arches repeat the known front, without tiles.
 - All colours but those of the dome, the mast and the flag. The tiles use the blue, turquoise and red of Kütahya, whose tiles these followed.
-- The rooms are plain. A tiled fountain by Ali Sami Bey stood in the hall, but no picture of it was found.
+- The shut doors. A tiled fountain by Ali Sami Bey stood in the hall, but no picture shows it or the rooms, so they are not built.
 - The shape of the tents between their posts and their edge.

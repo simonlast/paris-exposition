@@ -27,6 +27,33 @@ export const porticoSteps = [
   { out: 2.43, l: 21.75, r: 24.55 },
   { out: 2.11, l: 21.75, r: 24.55 },
 ]
+// Inside the long hall: the glass fronts of its cases, twenty bays by four, with doors in the south
+// and east rows. Heights count from the sill of the front door.
+export const hallRoom = {
+  w: 0.77,
+  e: 18.65,
+  n: 0.77,
+  s: 5.07,
+  h: 4.3,
+  door: 2.15,
+  south: [1.664, 3.452],
+  east: [2.34, 3.77],
+  middle: 2.98,
+  desks: [16.5, 12.75, 9, 5.3],
+  desk: { w: 0.79, shoulder: 0.63, peak: 1.15, ridge: 0.17, long: 1.8 },
+} as const
+// The reception room, its lining and doors. Heights count from the same sill.
+export const receptionRoom = { w: 19.65, e: 26.74, n: 0.36, s: 5.49, h: 4.14, door: 23.15, half: 0.75, top: 2.22, niche: 2.4, window: [2.03, 3.82] } as const
+// The two show halls south of it, with the way out to the covered passage and the little room of
+// papers at the east end (photographs 259252, 259253, 260036 and a coloured picture). Heights
+// count from their floor, which is that of the passage. A ramp leads down from the long hall.
+export const show = {
+  w: 1.75, e: 17.2, n: 5.95, s: 11.85, h: 3.23, top: 2.95, rows: [0.13, 1, 2, 2.95], ramp: [5.07, 6.3],
+  a: 3.45, bay: 8.15 / 8, bays: 8, north: 6.55, middle: [8.2, 9.18], south: 11.25,
+  end: 13.19, six: { l: 13.9, r: 16.1, n: 6.1, s: 8.85, e: 16.8 }, corner: { w: 16.2, n: 8.95, s: 9.5, n2: 11.33 },
+  column: { x: 2.85, z: 11.45, r: 0.28 },
+  papers: { w: 17.45, e: 19.55, n: 9, s: 11.7, door: [9.62, 11.22], top: 2.08, h: 2.7 },
+} as const
 // Showcase halls and service rooms along its south side.
 export const cases = { l: 1.45, r: 27, s: 12.15, bend: 19.9, s2: 12.5 }
 export const showcase = { a: 3.45, b: 11.6, sill: 0.48, top: 3.45, posts: [5.49, 7.53, 9.56] }
@@ -143,7 +170,14 @@ export function onTerrace(x: number, z: number) {
 }
 export function autricheLevel(x: number, z: number) {
   if (onTerrace(x, z)) return floor
-  // The covered way and its two steps on each side.
+  // The long hall and the reception room lie level with the sill of the front door.
+  if (z >= 0 && z < cases.s && x > hall.l && x < hall.r) {
+    const [a, b] = show.ramp
+    if (z < a || x > show.papers.e) return front.sill
+    return z > b ? deck : front.sill + ((deck - front.sill) * (z - a)) / (b - a)
+  }
+  // The covered way, from the door of the show halls, and its two steps on each side.
+  if (x > way.l && x < way.r && z >= cases.s && z <= steps.n) return deck
   if (z > steps.n && z < terrace.n + 0.1) {
     if (x > steps.l + steps.tread && x < steps.r - steps.tread) return deck
     if (x > steps.l && x < steps.r) return step
@@ -154,11 +188,43 @@ export function autricheLevel(x: number, z: number) {
   if (z < 0) return portico.rise * porticoSteps.filter((s) => z > -s.out && x > s.l && x < s.r).length
   return 0
 }
+// Walls, cases and desks on the way from the door AUSTRIA through the reception room to the end of
+// the long hall.
+type Box = (l: number, r: number, n: number, s: number) => boolean
+function roomsHit(box: Box) {
+  const { w, e, n, s, door, half, niche } = receptionRoom
+  const [a, b] = [hallRoom.e, hallRoom.east]
+  const out = hall.s + 0.1
+  return (
+    box(hall.l, door - half + 0.1, hall.n, n) || box(door + half - 0.1, hall.r, hall.n, n) || box(a, hall.r, s, out) || box(e, hall.r, hall.n, out) ||
+    // The long hall, then the wall between the two rooms with its door.
+    box(hall.l, a, hall.n, hallRoom.n) || box(hall.l, hallRoom.south[0], hallRoom.s, out) || box(hallRoom.south[1], a, hallRoom.s, out) || box(hall.l, hallRoom.w, hall.n, out) ||
+    box(a, w, hall.n, b[0]) || box(a, w, b[1], out) ||
+    hallRoom.desks.some((d) => box(d - hallRoom.desk.long, d, hallRoom.middle - hallRoom.desk.w / 2, hallRoom.middle + hallRoom.desk.w / 2)) ||
+    [-1, 1].some((k) => box(door + k * niche - 0.5, door + k * niche + 0.5, hall.n, n + 0.43) || box(door + k * niche - 0.5, door + k * niche + 0.5, s - 0.43, out))
+  )
+}
+// The show halls: outer walls, three rows of cases, the corner cases and the room of papers.
+function showHit(box: Box) {
+  const { w, e, n, s, a, bay, bays, north, middle, south, end, six, corner, column: c, papers: p } = show
+  const far = a + bay * bays
+  return (
+    box(cases.l, w, hall.s, cases.s) || box(cases.l, hallRoom.south[0], hallRoom.s, n) || box(hallRoom.south[1], cases.bend, hallRoom.s, n) ||
+    box(cases.l, way.l + 0.28, s, cases.s) || box(way.r - 0.28, cases.bend, s, cases.s) ||
+    box(a, end, n, north) || box(a, end, middle[0], middle[1]) || box(a, far, south, s) || box(end, end + 0.2, n, middle[1]) ||
+    // Round the empty room north of the way out.
+    box(end, six.l, six.s, six.s + 0.25) || box(six.r, e, six.s, six.s + 0.25) || box(six.e, e, n, six.s) ||
+    box(corner.w, e, corner.n, corner.s) || box(corner.w, e, corner.n2, s) ||
+    box(c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r) ||
+    box(e, p.w, n, p.door[0]) || box(e, p.w, p.door[1], cases.s) || box(e, cases.bend, n, p.n + 0.12) || box(p.e - 0.35, cases.bend, n, cases.s) || box(e, cases.bend, p.s - 0.12, cases.s)
+  )
+}
 export function autricheHit(x: number, z: number, pad: number) {
   const box = (l: number, r: number, n: number, s: number) => x > l - pad && x < r + pad && z > n - pad && z < s + pad
   const wall = pad + 0.06
-  if (box(hall.l, hall.r, hall.n, hall.s + 0.1) || box(cases.l, cases.r, hall.s, cases.s) || box(cases.bend, cases.r, hall.s, cases.s2)) return true
-  if (Math.hypot(x - hall.l, z - apse.z) < apse.r + wall) return true
+  if (z < cases.s + pad && (roomsHit(box) || showHit(box))) return true
+  if (box(cases.bend, cases.r, hall.s, cases.s2)) return true
+  if (x < hallRoom.w + pad && Math.hypot(x - hall.l, z - apse.z) < apse.r + wall) return true
   for (const e of [way.l + 0.14, way.r - 0.14]) if (box(e - 0.16, e + 0.16, cases.s, way.wall)) return true
   for (const p of way.posts) for (const e of [way.l + 0.17, way.r - 0.17]) if (box(e - 0.17, e + 0.17, p - 0.17, p + 0.17)) return true
   for (const [a, b] of plinths) if (box(a, b, 14.2, 15.15)) return true

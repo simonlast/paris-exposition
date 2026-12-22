@@ -272,9 +272,49 @@
       "lift": 6,
       "size": [15, 5.1, 4.7],
       "slices": 14
+    },
+    {
+      "name": "Porch of West Africa",
+      "at": [-622.644, 0.9, -25.373],
+      "turn": -83.95,
+      "lift": 1,
+      "size": [6.9, 5.2, 6.9],
+      "slices": 18
+    },
+    {
+      "name": "Hall of Austria",
+      "at": [88.09, 0.74, -103.93],
+      "turn": 5.9,
+      "size": [19.7, 4.5, 6.1],
+      "slices": 16,
+      "lift": 3
+    },
+    {
+      "name": "Austrian reception room",
+      "at": [101.52, 0.74, -105.31],
+      "turn": 5.9,
+      "size": [7.5, 4.3, 5.6],
+      "slices": 15,
+      "lift": 3
+    },
+    {
+      "name": "Austrian show halls",
+      "at": [88.5, 0.33, -97.96],
+      "turn": 5.9,
+      "size": [15.9, 3.5, 6.3999999999999995],
+      "slices": 17,
+      "lift": 3
+    },
+    {
+      "name": "Austrian paper room",
+      "at": [97.6, 0.33, -97.44],
+      "turn": 5.9,
+      "size": [2.5999999999999996, 3.0, 3.1999999999999997],
+      "slices": 8,
+      "lift": 3
     }
   ],
   "bounceScale": 6,
   "sun": [4.9, 3.8, 2.77],
-  "sky": [1.02, 1.16, 1.42]
+  "sky": [0.541, 0.615, 0.753]
 }

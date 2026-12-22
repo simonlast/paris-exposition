@@ -27,7 +27,11 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
+import { pharmacieLevel } from './albert/pharmaciePlan.ts'
+import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
+import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
+import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
 import { danemarkLevel } from './outer/danemarkPlan.ts'
 import { autricheLevel } from './outer/autrichePlan.ts'
@@ -525,6 +529,27 @@ export function groundHeight(x: number, z: number) {
     const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > -331 && x < -318 && z > -56 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Pharmacie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = pharmacieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -381 && x < -374 && z > -71 && z < -65) {
+    const { x: X, z: Z, bearing } = outer.Poissonnerie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = poissonnerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -384 && x < -365 && z > -63 && z < -45) {
+    const { x: X, z: Z, bearing } = outer.Tous
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = tousLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
   const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
   if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
@@ -792,6 +817,7 @@ export function clearGround(x: number, z: number) {
     hitsLife(x, z) ||
     orsayHit(x, z, 0.35) ||
     quayHit(x, z, 0.35) ||
+    restaurantHit(x, z, 0.35) ||
     gatesHit(x, z, 0.35) ||
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||

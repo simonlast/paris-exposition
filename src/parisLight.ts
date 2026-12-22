@@ -13,7 +13,19 @@ export function parisLight(id: string) {
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
   const lift = id === 'walk' ? 1 : 1.25
-  return { sun, haze, strength: strength * lift, sky: sky * (1 + 0.48 * haze), environment, bounce }
+  // On a clear day with the sun at 26 degrees, level ground gets about three
+  // times as much light from the sun as from the sky (CIE clear sky, IES tables).
+  // The sky used to give twice that, and every shade looked lit from within. Thin
+  // cloud scatters more.
+  const share = 0.53 + 0.25 * haze
+  return {
+    sun,
+    haze,
+    strength: strength * lift,
+    sky: sky * (1 + 0.48 * haze) * share,
+    environment: environment * share,
+    bounce,
+  }
 }
 
 // A clouded sky carries a larger share of the light.
@@ -228,7 +240,14 @@ function exposure(id: string): {
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
       // Early sun across the walk: the posts throw level bars over its floor.
-      return { sun: paris(243, 8.2), haze: 0.5, strength: 5.2, sky: 0.92, environment: 0.62, bounce: 3.2 }
+      return {
+        sun: paris(243, 8.2),
+        haze: 0.5,
+        strength: 5.2,
+        sky: 0.92,
+        environment: 0.62,
+        bounce: 3.2,
+      }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
     // White roof and a bright path under veiled sun, soft shade below the floor.
@@ -310,6 +329,21 @@ function exposure(id: string): {
     // Low morning sun along the street of the village, its fronts to the north in shade.
     case 'A47996S':
       return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // An even light under the chestnuts in the middle of July.
+    case 'A45698S':
+      return { sun: paris(198, 13.5), haze: 0.9, strength: 1.1, sky: 1.05, environment: 1 }
+    // A low sun from the right reaches the show window between the leaves.
+    case 'A45652XS':
+      return { sun: paris(182, 9.5), haze: 0.4, strength: 2, sky: 1, environment: 0.85 }
+    // Morning sun along the river front of the Maison de Tous, through the chestnuts.
+    case 'A47987S':
+      return { sun: paris(262, 9.4), haze: 0.6, strength: 1.9, sky: 1, environment: 0.9 }
+    // Midday sun through the chestnuts along the quay, and a bright sky behind the tall windows.
+    case 'A47106S':
+      return { sun: paris(267, 12.6), haze: 0.6, strength: 1.5, sky: 1.1, environment: 1 }
+    // Late morning: its eaves draw a slanting shadow over the letters.
+    case 'A47995':
+      return { sun: paris(262, 11.2), haze: 0.6, strength: 1.8, sky: 1, environment: 0.9 }
     // Sun through the chestnuts on the river side of the town hall.
     case 'A47117S':
       return { sun: paris(269, 10.6), haze: 0.4, strength: 2.1, sky: 1, environment: 0.9 }
@@ -356,6 +390,9 @@ function exposure(id: string): {
     // long as the tubs are high.
     case 'A45591S':
       return { sun: paris(165, 7.7), haze: 0.12, strength: 3, sky: 0.86, environment: 0.75 }
+    // The mast's shadow and the edge of the arcade's both run due west.
+    case 'A45532S':
+      return { sun: paris(169, 7.45), haze: 0.1, strength: 3.2, sky: 0.86, environment: 0.75 }
     case 'A45499S':
       return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
@@ -518,8 +555,8 @@ function exposure(id: string): {
     case 'A46203S':
       return { sun: paris(249, 14.5), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
     default:
-      // A clear evening. Direct sun carries about twice the light of the sky
-      // on level ground. Match bounceGrid.json after changing any of these.
+      // A clear evening. Direct sun carries almost three times the light of the
+      // sky on level ground. Match bounceGrid.json after changing any of these.
       return { sun: paris(june18, 17), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

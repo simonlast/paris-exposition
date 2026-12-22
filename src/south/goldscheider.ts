@@ -350,7 +350,7 @@ function frontFrame() {
 }
 function frontGlass() {
   const g = slab(0, 2.94, -0.03, 5.6, 2.66, 0.02, (_x, y) => mix(0x5a6064, 0xaeb2b2, (y - 2.9) / 1.4))
-  g.name = 'glazed atelier'
+  g.name = 'glazed window, atelier'
   return g
 }
 
@@ -462,7 +462,7 @@ function doorGlass() {
   const g = slab(0, 0.2, 0, 1.8, 2.64, 0.02, (x, y) =>
     mix(0x1c2128, 0x4b5259, 0.35 * y - 0.2 + 0.25 * x),
   )
-  g.name = 'glazed atelier door'
+  g.name = 'glazed window, atelier door'
   return g
 }
 

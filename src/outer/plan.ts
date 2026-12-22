@@ -9,6 +9,9 @@ import { salonWay } from '../south/hotelSites.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { egliseHit } from '../albert/eglisePlan.ts'
 import { mairieHit } from '../albert/mairiePlan.ts'
+import { pharmacieHit } from '../albert/pharmaciePlan.ts'
+import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
+import { tousHit } from '../albert/tousPlan.ts'
 import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
 import { autricheHit, trees as autricheTrees } from './autrichePlan.ts'
@@ -53,14 +56,19 @@ export const outer = {
   // The pavilion of the Serbs, Croats and Slovenes, beside it.
   Yougoslavie: { x: -147.69, z: -104.63, bearing: -5.96 },
   // The church of the French village, from the middle of its front on plate IX.
-  Eglise: { x: -353.2, z: -50.68, bearing: -5.54 },
+  Eglise: { x: -353.316, z: -51.874, bearing: -5.54 },
   // The town hall of the village, from the middle of its front, which looks north to the street.
   Mairie: { x: -387.77, z: -59.49, bearing: 174.46 },
+  // The Maison de Tous is drawn in the frame of plate IX itself.
+  Tous: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Pharmacie: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Poissonnerie: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
   'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
   'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
+  'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
 // the size.
@@ -88,6 +96,9 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
   '120a': 'Eglise',
+  '120c': 'Pharmacie',
+  '120n': 'Poissonnerie',
+  '120e': 'Tous',
   '120f': 'Mairie',
   '128': 'Bretagne',
   '136': 'Transformer',
@@ -240,6 +251,25 @@ export const passages = [
     { x: moves['37b'].x! - 6.6, z: moves['37b'].z! - 6.6 },
     { x: moves['37b'].x! - 3.9, z: moves['37b'].z! - 3.9 },
   ],
+  // By the door AUSTRIA through the reception room and the long hall, down into the show halls and
+  // out by the covered way.
+  [
+    [23.15, -5.4],
+    [23.15, 1.5],
+    [20.6, 3.05],
+    [17.75, 3.05],
+    [17.4, 4.2],
+    [2.72, 4.2],
+    [2.72, 7.6],
+    [2.72, 10.35],
+    [14.95, 10.35],
+    [14.95, 15.9],
+    [11, 15.9],
+  ].map(([u, v]) => {
+    const { x, z, bearing } = outer.Autriche
+    const [c, s] = [Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)]
+    return { x: x + c * u - s * v, z: z + s * u + c * v }
+  }),
 ]
 
 // Walking limits, in metres of each building's own frame.
@@ -256,6 +286,9 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '120a') return egliseHit(u, v, pad)
   if (ref === '120f') return mairieHit(u, v, pad)
+  if (ref === '120c') return pharmacieHit(u, v, pad)
+  if (ref === '120n') return poissonnerieHit(u, v, pad)
+  if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '84') return ussrHit(u, v, pad)
   if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '62b') return japonHit(u, v, pad)

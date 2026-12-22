@@ -1560,6 +1560,32 @@
   "evidence": "plan"
  },
  {
+  "ref": "120c",
+  "name": "Pharmacie du village",
+  "x": -327.91,
+  "z": -50.47,
+  "w": 11.9,
+  "d": 6.1,
+  "h": 9,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A45698S",
+  "evidence": "plan"
+ },
+ {
+  "ref": "120n",
+  "name": "Poissonnerie du village",
+  "x": -377.64,
+  "z": -68.08,
+  "w": 5,
+  "d": 2.5,
+  "h": 3.6,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A47987S",
+  "evidence": "plan"
+ },
+ {
   "ref": "120e",
   "name": "Maison de Tous",
   "x": -375.33,
@@ -1569,16 +1595,16 @@
   "h": 9,
   "kind": "hall",
   "rot": -5.54,
-  "photo": "A47996S",
+  "photo": "A47987S",
   "evidence": "plan"
  },
  {
   "ref": "120f",
   "name": "Mairie du village",
-  "x": -387.19,
-  "z": -53.52,
+  "x": -387.15,
+  "z": -53.15,
   "w": 11.3,
-  "d": 12,
+  "d": 12.75,
   "h": 13,
   "kind": "hall",
   "rot": -5.54,
@@ -1588,27 +1614,14 @@
  {
   "ref": "120a",
   "name": "Église du village",
-  "x": -353.88,
-  "z": -57.65,
+  "x": -354,
+  "z": -58.84,
   "w": 13.6,
   "d": 14.2,
   "h": 18,
   "kind": "hall",
   "rot": -5.54,
   "photo": "A47985",
-  "evidence": "plan"
- },
- {
-  "ref": "122",
-  "name": "Pavillon nº 122",
-  "x": -345.92,
-  "z": -29.37,
-  "w": 31.96,
-  "d": 18.33,
-  "h": 10,
-  "kind": "hall",
-  "rot": -5.71,
-  "photo": "",
   "evidence": "plan"
  },
  {

@@ -1,4 +1,10 @@
 {
+ "A45438": {
+  "supports": [
+   "120e"
+  ],
+  "shows": "The same house in June before its glazed figures were hung, with two roofs over the porch, tubs and folding chairs."
+ },
  "A45553": {
   "supports": [
    "80"
@@ -13,9 +19,22 @@
  },
  "A45617": {
   "supports": [
-   "120f"
+   "120f",
+   "120n"
   ],
   "shows": "The same front on 1 July, from almost the same spot."
+ },
+ "A45651S": {
+  "supports": [
+   "120c"
+  ],
+  "shows": "The same view of the pharmacy as A45652XS, from the same day."
+ },
+ "A45652XS": {
+  "supports": [
+   "120c"
+  ],
+  "shows": "The street front of the pharmacy in the morning, with the cards of Dr Manget, boxes and drums in its window, and the clog-maker's house beyond."
  },
  "A45689S": {
   "supports": [
@@ -53,6 +72,12 @@
    "paintings/voguet.webp"
   ]
  },
+ "A45698S": {
+  "supports": [
+   "120c"
+  ],
+  "shows": "The village pharmacy: black posts, show windows under yellow panels with black snakes, a pale wall with long teeth, silver glazed tiles, a steep gable with bulbs, and the white brick house behind."
+ },
  "A45702S": {
   "supports": [
    "118"
@@ -87,6 +112,12 @@
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
   ]
+ },
+ "A47106S": {
+  "supports": [
+   "120e"
+  ],
+  "shows": "The river side of the Maison de Tous: folding doors with one red leaf open, a glazed show window with dolls, three tall windows, stepped slits with trailing plants, and the bulbs under the eaves."
  },
  "A47107": {
   "supports": [
@@ -198,15 +229,65 @@
    "sculpture/eglise-cross.bin"
   ]
  },
+ "A47987S": {
+  "supports": [
+   "120e",
+   "120n"
+  ],
+  "shows": "The river end of the Maison de Tous: porch with its glazed panel of three women, stepped slits, name in glazed letters, folded tea room front, tubs and steps.",
+  "files": [
+   "sculpture/tous-letters-colour.webp",
+   "sculpture/tous-letters-normal.webp",
+   "sculpture/tous-letters-shade.webp",
+   "sculpture/tous-letters.bin",
+   "sculpture/tous-three-colour.webp",
+   "sculpture/tous-three-normal.webp",
+   "sculpture/tous-three-shade.webp",
+   "sculpture/tous-three.bin"
+  ]
+ },
  "A47993": {
   "supports": [
    "128"
   ],
   "shows": "The stone gables to the road, curtains and a row of chairs in September."
  },
+ "A47995": {
+  "supports": [
+   "120e"
+  ],
+  "shows": "The street side of the Maison de Tous close to: glazed panel of two porters, moulded flowers over the folded windows, tiled column, name and electric bulbs under the eaves.",
+  "files": [
+   "sculpture/tous-frieze-colour.webp",
+   "sculpture/tous-frieze-long-colour.webp",
+   "sculpture/tous-frieze-long-normal.webp",
+   "sculpture/tous-frieze-long-shade.webp",
+   "sculpture/tous-frieze-long.bin",
+   "sculpture/tous-frieze-normal.webp",
+   "sculpture/tous-frieze-shade.webp",
+   "sculpture/tous-frieze.bin",
+   "sculpture/tous-letters-colour.webp",
+   "sculpture/tous-letters-normal.webp",
+   "sculpture/tous-letters-shade.webp",
+   "sculpture/tous-letters.bin",
+   "sculpture/tous-pair-colour.webp",
+   "sculpture/tous-pair-normal.webp",
+   "sculpture/tous-pair-shade.webp",
+   "sculpture/tous-pair.bin",
+   "sculpture/tous-ring-colour.webp",
+   "sculpture/tous-ring-low-colour.webp",
+   "sculpture/tous-ring-low-normal.webp",
+   "sculpture/tous-ring-low-shade.webp",
+   "sculpture/tous-ring-low.bin",
+   "sculpture/tous-ring-normal.webp",
+   "sculpture/tous-ring-shade.webp",
+   "sculpture/tous-ring.bin"
+  ]
+ },
  "A47996S": {
   "supports": [
-   "120f"
+   "120f",
+   "120n"
   ],
   "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
  },
@@ -320,7 +401,7 @@
   "maker": "A. Noyer",
   "date": "1925",
   "archive": "lemog3d.blogspot.com",
-  "link": "http://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html",
+  "link": "https://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html",
   "shows": "The front to the garden with its tiled arches, the drum and dome, and the striped mast.",
   "supports": [
    "78b"

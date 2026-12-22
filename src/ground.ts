@@ -199,8 +199,10 @@ function aggregate(scene: T.Scene, geo: T.PlaneGeometry) {
         obj.rotation.set(0.26 * random(), 6.28 * random(), 0.2 * random())
         obj.updateMatrix()
         mesh.setMatrixAt(j, obj.matrix)
-        const v = 0.026 + 0.47 * random() ** 2
-        mesh.setColorAt(j, new T.Color(v, v * 0.91, v * 0.78))
+        // Dust coats them, so none is much darker than the road.
+        const v = 0.24 + 0.26 * random()
+        // setColorAt would round these fractions to nought in a byte array.
+        mesh.instanceColor.setXYZ(j, v, v * 0.93, v * 0.84)
       }
       mesh.layers.set(closeGround)
       mesh.receiveShadow = true

@@ -5,7 +5,7 @@ import type { Form, XYZ } from '../cours/form.ts'
 // 15 cm apart, 23 cm of each tile in view, the lowest mouths stopped with white
 // mortar, and larger tiles over the hips with a dark lip where each covers the next.
 const greens = [0x86928a, 0x929f8f, 0x788880, 0x9ba395, 0x82938c, 0x8a9083]
-const glaze = (f: Form, k = 1) => f.use('tile', greens[Math.floor(f.random() * greens.length)], k * f.vary(0.13))
+const glaze = (f: Form, k = 1) => f.use('tile', greens[Math.floor(f.random() * greens.length)], 0.8 * k * f.vary(0.13))
 
 // A triangle that faces the way its normals point.
 export function facing(f: Form, p: readonly Vector[], n: readonly Vector[]) {
@@ -94,7 +94,7 @@ const p = [point(-0.05, a[1], a[0]), point(-0.05, b[1], b[0]), point(long - 0.05
       const a = Math.PI * (-0.14 + 1.28 * (k / 12))
       return c.clone().addScaledVector(across, q * Math.cos(a)).addScaledVector(up, q * (a < 0 || a > Math.PI ? 1.5 : 1.02) * Math.sin(a))
     }
-    const size = 0.061 * f.vary(0.06)
+    const size = 0.069 * f.vary(0.06)
     const face = slope.clone().negate()
     for (let k = 0; k < 12; k++) {
       const [a, b, c, d] = [ring(k, mouth, size), ring(k + 1, mouth, size), ring(k + 1, swell, size * 0.62), ring(k, swell, size * 0.62)]

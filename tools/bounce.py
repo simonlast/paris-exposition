@@ -67,7 +67,7 @@ for r in grid['rooms']:
     rooms.append(dict(
         first=nz, slices=r['slices'], lift=r['lift'], at=np.array(r['at']), size=size,
         cell=size / [nx, ny, r['slices']],
-        stride=int(np.clip(0.25 / (size[0] / nx), 1, 4)),
+        stride=int(np.clip(0.35 / (size[0] / nx), 1, 6)),
         # World to room. The transpose turns back.
         turn=np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]),
     ))
@@ -263,7 +263,7 @@ def pillars(ids):
     """The probes to trace for these of the rooms, and how to fill in the rest.
 
     A room has 160 columns along x, 6 to 10 cm apart in most. Daylight changes far
-    more slowly, so one is traced every 25 cm and the others lie between two.
+    more slowly, so one is traced every 35 cm and the others lie between two.
     """
     layer, x = ids // (nx * ny), ids % nx
     stride = np.ones(len(ids), 'i8')

@@ -119,6 +119,8 @@ def shadowed(points, sun, floor):
     """The same points, and the way down from them along the sunlight."""
     if not len(points):
         return points
+    # One for each two metres is enough, or the shadow lines fill the memory.
+    points = (np.unique(np.floor(points / 2), axis=0) + 0.5) * 2
     down = -np.asarray(sun)
     steps = np.arange(0, (points[:, 1].max() - floor) / -down[1] + 3, 3)
     line = (points[:, None] + steps[:, None] * down).reshape(-1, 3)

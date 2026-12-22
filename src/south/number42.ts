@@ -5,15 +5,16 @@
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, box, group, relief } from '../kit.ts'
-import { bush } from '../gardens.ts'
+import { figureLawn } from '../maitriseGarden.ts'
+import { bush, mound } from '../gardens.ts'
 import { blooms, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { hut, kerb, place } from './number42Sites.ts'
+import { hut, place } from './number42Sites.ts'
 
 const white = 0xf1ece0,
   trim = 0xfaf6ec,
   iron = 0x2f302e
-const { front, back, fins, thick, wall, east, hall, lean } = hut
+const { front, back, fins, thick, wall, east, hall, lean, rear, terrace, wing, yard } = hut
 const mid = (a: number, b: number) => (a + b) / 2
 // A block between two corners in plan.
 const solid = (x0: number, x1: number, y: number, h: number, z0: number, z1: number, paint = white) =>
@@ -21,6 +22,12 @@ const solid = (x0: number, x1: number, y: number, h: number, z0: number, z1: num
 const roofing = (x: number, _y: number, z: number) =>
   mix(0x6d6b66, 0x8d8b84, 0.6 * cloud(x * 2.4, z * 0.7) + 0.4 * cloud(x * 9, z * 9))
 
+// Steps of the terrace's parapet, in metres from its corner, and their heights.
+const steps: [from: number, to: number, y: number][] = [
+  [0, 0.37, 3.5],
+  [0.37, 0.74, 3.84],
+  [0.74, 1.11, 4.16],
+]
 function walls() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -87,6 +94,60 @@ function walls() {
     // Floor of the bay, one step above the walk.
     add(solid(front + 0.35, back, 0, 0.13, a, b, 0xd6cfc0))
   }
+  // The lower block behind, with a rim round its roof, then the terrace, whose
+  // parapet climbs in steps from both corners. A45532S.
+  const block = (x0: number, x1: number, y: number, z0: number, z1: number) => {
+    add(solid(x0, x1, 0, y, z0, z1))
+    add(face([x1 + 0.01, 0, z1], [x1 + 0.01, 0, z0], 0, y))
+    add(face([x0, 0, z1 + 0.01], [x1, 0, z1 + 0.01], 0, y))
+    add(face([x1, 0, z0 - 0.01], [x0, 0, z0 - 0.01], 0, y))
+  }
+  block(east, rear.east, rear.top - 0.4, rear.north, rear.south)
+  flat(east, rear.east, rear.top - 0.38, rear.north, rear.south)
+  add(solid(21.1, 22, rear.top - 0.4, 0.3, rear.north + 0.9, rear.south - 0.9, trim))
+  for (const [z0, z1] of [
+    [rear.north, rear.north + 0.2],
+    [rear.south - 0.2, rear.south],
+  ])
+    add(solid(east, rear.east, rear.top - 0.4, 0.4, z0, z1))
+  for (const [a, b, y] of steps) {
+    block(rear.east, terrace.east, y, terrace.north + a, terrace.north + b)
+    block(rear.east, terrace.east, y, terrace.south - b, terrace.south - a)
+  }
+  const half = (terrace.south - terrace.north) / 2
+  const last = steps[steps.length - 1][1]
+  block(rear.east, terrace.east, 4.5, terrace.north + last, terrace.north + 2 * half - last)
+  // The north wing slopes away from the outer wall. Its height is taken from
+  // the southern one, since no picture shows this side.
+  const slope = new T.Shape([
+    new T.Vector2(0, 0),
+    new T.Vector2(n - wing.north, 0),
+    new T.Vector2(n - wing.north, lean.low),
+    new T.Vector2(0, lean.high),
+  ])
+  add(
+    painted(
+      new T.ExtrudeGeometry(slope, { depth: wing.east - wing.west, bevelEnabled: false })
+        .rotateY(Math.PI / 2)
+        .translate(wing.west, 0, n),
+      plaster,
+    ),
+  )
+  // Round steps fill the corners between the wings and the terrace.
+  for (const [z, from] of [
+    [s, 0],
+    [n, Math.PI / 2],
+  ])
+    for (const [r, h] of [
+      [2.3, 2.5],
+      [1.5, 3],
+    ])
+      add(
+        painted(
+          new T.CylinderGeometry(r, r, h, 20, 6, false, from, Math.PI / 2).translate(21.2, h / 2, z),
+          plaster,
+        ),
+      )
   // South wall: a planted trough, two ledges and the ribbed glass of the lean-to.
   add(
     solid(back + 0.6, east, 4.62, 0.1, s, s + 0.42, trim),
@@ -186,6 +247,20 @@ const tile = () =>
     },
   )
 
+function yardWall() {
+  const { east, north, south, bay, r } = yard
+  const h = 1.05
+  const ring = new T.Shape()
+  ring.absarc(0, 0, r + 0.2, 0, Math.PI, false)
+  ring.absarc(0, 0, r - 0.2, Math.PI, 0, true)
+  const arc = new T.ExtrudeGeometry(ring, { depth: h, bevelEnabled: false, curveSegments: 24 })
+  return fuse(
+    solid(east - 0.25, east + 0.25, 0, h, north - 0.2, south),
+    solid(terrace.east, bay - r + 0.2, 0, h, north - 0.2, north + 0.2),
+    solid(bay + r - 0.2, east - 0.25, 0, h, north - 0.2, north + 0.2),
+    painted(arc.rotateX(-Math.PI / 2).translate(bay, 0, north), white),
+  )
+}
 function building() {
   relief('number42', walls, 0, 0, 0, 1, 1, 1, 0xffffff)
   relief('number42-glass', glassRoof, 0, 0, 0, 1, 1, 1, 0xffffff)
@@ -212,14 +287,6 @@ function building() {
   box(back - 0.07, 0.13, door, 0.05, 2.65, 0.05, 0x6b5a3c)
 }
 function garden() {
-  kerb.slice(1).forEach(([X, Z], i) => {
-    const [x, z] = kerb[i]
-    const l = Math.hypot(X - x, Z - z)
-    group(mid(x, X), 0, mid(z, Z), (Math.atan2(Z - z, X - x) * 180) / Math.PI, () => {
-      box(0, 0, 0, l + 0.16, 0.3, 0.2, 0xd8d1c1)
-      box(0, 0.3, 0, l + 0.2, 0.06, 0.26, 0xe7e1d3)
-    })
-  })
   // Trough on the south wall.
   blooms(
     mid(back + 0.6, east),
@@ -230,10 +297,14 @@ function garden() {
     0.3,
     [0xe8dfcc, 0xc98d80],
   )
-  // White bench wall behind the house.
-  box(28.5, 0, 206.5, 0.42, 0.46, 7.8, 0xe9e3d6)
+  relief('number42-yard', yardWall, 0, 0, 0, 1, 1, 1, 0xffffff)
+  // Flowers on the steps of the terrace.
+  for (const [a, b, y] of steps)
+    for (const z of [terrace.north + (a + b) / 2, terrace.south - (a + b) / 2])
+      mound(24.05, z, 0.17, { y, rim: y + 0.05, rise: 0.24, drop: 0.12, flowers: 'pale' })
   // Shrubs shoulder to shoulder, taller away from the walk.
-  const line = [...kerb]
+  // The outline is shared with the lawn that La Maîtrise's garden lays here.
+  const line = [...figureLawn]
   const inside = (x: number, z: number) => {
     let odd = false
     line.forEach(([a, b], i) => {
@@ -244,8 +315,8 @@ function garden() {
   }
   const rim = (x: number, z: number) =>
     Math.min(
-      ...line.slice(1).map(([c, d], i) => {
-        const [a, b] = line[i]
+      ...line.map(([c, d], i) => {
+        const [a, b] = line[(i + line.length - 1) % line.length]
         const t = Math.max(
           0,
           Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)),
@@ -254,9 +325,12 @@ function garden() {
       }),
     )
   const clear = (x: number, z: number) =>
-    (x > hut.east + 0.7 || z < fins[0] - 1 || z > fins[2] + 0.9) &&
+    // From here the tall hedge behind the white figure takes over.
+    x < 30.9 &&
+    (x > yard.east + 0.5 || z < wing.north - 0.6 || z > fins[2] + 0.9) &&
     !(z > fins[2] && z < lean.south + 0.7 && x > lean.west - 0.6 && x < lean.east + 0.7) &&
-    Math.hypot(Math.max(0, Math.abs(x - 28.5) - 0.2), Math.max(0, Math.abs(z - 206.5) - 3.9)) > 0.8
+    Math.hypot(x - yard.bay, z - yard.north) > yard.r + 0.8 &&
+    !(z < 210.4 && x > lean.west && x < yard.east + 0.5 && z > wing.north)
   for (let i = 0; i < 24; i++)
     for (let j = 0; j < 24; j++) {
       const wander = (k: number) => cloud(i * 5.7 + k, j * 7.3 + k) - 0.5

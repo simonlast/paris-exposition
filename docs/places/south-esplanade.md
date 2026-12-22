@@ -33,7 +33,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
 | Museum (13), Fontaine (12), Art et Décoration (11) | Middles (-26, 432.1), (23.65, 431.8) and (-26.2, 467.1), three octagons 16.1 m across. Vertical air photograph less the lean of their height, and pc-esplanade-night |
 | Gardens I.97 bis and I.55 bis | South of the museum and of Fontaine, in `jardinSites.ts`. Plans II and III and A-144_0047 |
-| Number 42 | Fins from x 10.7 to 14.2 at z 200.75, 206.05 and 211, house to x 20. Garden kerb and all sizes in `number42Sites.ts` |
+| Number 42 | Fins from x 10.7 to 14.2 at z 200.75, 206.05 and 211, house to x 20, a lower block to 23.3 and a terrace to 24.4 whose parapet climbs in steps (A45532S), wings on both sides, a low walled yard to x 30.4 with a round bay in the north. Garden kerb and all sizes in `number42Sites.ts` |
 | Seen from the wine tower | pc-esplanade-night, pc-bridge-end-night and pc-esplanade-night-2 look south, north and north east from the terrace of the north west tower. They fix roofs over the whole esplanade. [What they show](../../log/2026-12-22-from-the-wine-tower.md) |
 | Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved again on 20 corners after the court moved. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
 
@@ -59,6 +59,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - Plan II of the official report (plate 0013, 1:400) gives true sizes at this end. Photographs taken in one closed place give shape but not size: the Cour des Métiers was fitted 10% too large until the plan was laid over it.
 - `courtSites.ts` keeps the fitted numbers and two frames that carry them to true metres. Draw inside `solved()` in `court.ts`, and scale a camera the same way.
 
+- The grey posts of the western gallery carry stone lifted from A45489 by `tools/gallery_posts.py`. Posts 6 and 5 and the court post behind 6 show their own slabs on the south face, so keep their numbering. The red posts of the eastern one come from `tools/gallery_east_posts.py`.
 - The galleries repeat every 6.36 m, so a camera can be a whole bay out and still fit the posts. Check it against the end of the wall and a pavilion opposite.
 - The polished marble mirrors the walk in its shader, `galleryPolish.ts`. If a front opposite moves or changes height, change it there too.
 - The esplanade slab has a square hole for Vacherot's garden (`landscape.ts`). `groundHeight` knows the floor, steps and lawns through `courtFloor()`.

@@ -1,12 +1,12 @@
 // What stands against the parapet of the Cours Albert Ier behind the French village: the
-// steps down to the low quay, the transformer tower and the house beside it. Lengths are
+// steps down from it, the transformer tower and the house beside it. Lengths are
 // metres on plate IX, see ./plan.ts. The quay itself is in ./quayPlan.ts. Plain data, no
 // three.js.
 import { toPlate } from './plan.ts'
 import { levels } from './quayLevels.ts'
 
 export const lowerQuay = {
-  floor: levels.quay,
+  floor: levels.house,
   // One flight of thirteen steps through the planted strip.
   stair: { l: -37.78, r: -36.42, head: 25.95, foot: 28.55, steps: 13 },
 } as const
@@ -24,7 +24,7 @@ export const tower = {
   post: [-2.11, -1.39],
   lamp: [-1.85, -2.71],
 } as const
-// The house beside it, on the lower quay.
+// The house beside it, on a terrace of its own.
 export const cardeHouse = { l: -43.72, r: -30.2, far: 29.12, wall: 36.6, near: 38.85 } as const
 
 const near = (x: number, z: number) => x < -350 && x > -540 && z < 8 && z > -60

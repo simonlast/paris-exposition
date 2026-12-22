@@ -14,11 +14,11 @@ Hector Guimard, 1925, on the Cours Albert I<sup>er</sup>. Code in `src/albert/ma
 
 ## How it was measured
 
-The plan gives 11.30 by 12 m. The square view of the street front and A47996S were solved together, A47117S on its own. Points fall within a few pixels, heights are good to about 0.15 m.
+The plan gives 11.30 by 12 m. The square view of the street front and A47996S were solved together, A47117S on its own. Points fall within a few pixels, heights are good to about 0.15 m. A47996S and A47106S, solved with the Maison de Tous next door, put the two fronts 12.75 m apart.
 
 | Part | Metres |
 |---|---|
-| Front, depth | 11.3, 12 |
+| Front, depth | 11.3, 12.75 |
 | Eaves, ridge | 6.9, 13.05 |
 | Top of the hood, top of the tower | 13.27, 19.8 |
 | Street door | 2 by 3.3 to 3.66 |
