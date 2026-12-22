@@ -80,7 +80,8 @@ test('Six risers at both sides, grade follows the visible treads and excludes sl
       for (const side of [-1, 1]) {
         const v = z + side * 0.306
         assert.ok(walkable(x, v))
-        assert.ok(!walkable(x, z + side * (g.half + 0.352)))
+        // The river steps are open along their whole length. A45571X.
+        assert.equal(walkable(x, z + side * (g.half + 0.352)), !west)
         near(first(x, 1.8, v, 0, -1, 0).point.y, (j + 1) * 0.125)
         near(groundHeight(x, v), (j + 1) * 0.125)
       }
@@ -88,14 +89,16 @@ test('Six risers at both sides, grade follows the visible treads and excludes sl
   }
 })
 test('Continuous foot route between the two streets and along the full gallery', () => {
-  const axis = 44.64
+  const axis = 49 // past the seated figure
   const v = { x: 39.31, z: g.entry }
   for (const [X, Z] of [
     [axis, g.entry],
     [axis, g.north + 0.57],
     [axis, g.south - 0.55],
     [axis, g.exit],
-    [49.54, g.exit],
+    [g.back + 1.5, g.exit],
+    [g.back + 1.5, g.north + 0.9],
+    [g.back + 3, g.north + 0.9],
   ]) {
     const n = Math.ceil(Math.hypot(X - v.x, Z - v.z) / 0.061)
     const dx = (X - v.x) / n,
@@ -111,7 +114,7 @@ test('Continuous foot route between the two streets and along the full gallery',
       const floor = first(x, h + 1.62, z, 0, -1, 0)
       near(floor?.point.y ?? 0, h, 0.07)
       const ceiling = first(x, h + 0.06, z, 0, 1, 0)
-      if (x > 43 && x < 45) assert.ok(ceiling && ceiling.point.y - level > 2.27)
+      if (x > g.west - 0.1 && x < g.east + 0.1) assert.ok(ceiling && ceiling.point.y - level > 2.27)
       if (ceiling) assert.ok(ceiling.point.y - h > 2.18)
     }
     near(v.x, X)
@@ -124,7 +127,7 @@ test('Continuous foot route between the two streets and along the full gallery',
     }
   }
   for (const [x, z] of [
-    [33.376, 170.287],
+    [38.4, 170.287],
     [34.098, 191.451],
   ]) {
     assert.ok(walkable(x, z))
