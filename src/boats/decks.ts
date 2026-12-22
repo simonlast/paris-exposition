@@ -52,12 +52,9 @@ export const boats: readonly Boat[] = [
     const gate = bremaud.gangway - bremaud.stem[0]
     return boat(bremaud.plate, bremaud.stem, 0, [
       ramp(gate, 0.45, shore(bremaud.plate, bremaud.gangway) - bremaud.stem[1], -3.25, 1.32),
-      // The side deck, the stern, the doorway and the aisle of the dining room.
+      // The side deck and the stern. The house is shut.
       [-33.6, -3, -3.3, -2.85, 1.2],
       [-34, -30.7, -3, 3, 1.2],
-      [gate - 0.45, gate + 0.45, -3, -1.9, 1.2],
-      [-19.3, -16, -2, 0.6, 1.2],
-      [-26, -8.8, -0.6, 0.6, 1.2],
     ])
   })(),
   boat(
