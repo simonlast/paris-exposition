@@ -397,8 +397,10 @@ const begin = `
     // Some leaves are spread almost flat, others hang half closed, and each is
     // turned a little on its stalk.
     float poise=fract(rank*631.7), turn3=.9*(fract(rank*379.3)-.5);
-    blade3.z*=mix(.3,1.2,poise);
-    blade3.xz=mat2(cos(turn3),sin(turn3),-sin(turn3),cos(turn3))*blade3.xz;
+    if(leaf.y<1.5) {
+      blade3.z*=mix(.3,1.2,poise);
+      blade3.xz=mat2(cos(turn3),sin(turn3),-sin(turn3),cos(turn3))*blade3.xz;
+    }
     if(summerTime>0.){
       // Each blade nods on its own stalk.
       float own=rank*811.;
@@ -446,7 +448,7 @@ const paint = `
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.05,.08,.025), young=vec3(.108,.158,.035);
+  vec3 old=vec3(.042,.084,.024), young=vec3(.11,.18,.034);
   diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
   diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
@@ -488,17 +490,21 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  float open=mix(.32,2.45,vLeaf.x);
+  float open=mix(.22,3.2,pow(vLeaf.x,1.15));
+  // Far off, the shade between the leaves is finer than the few that are drawn.
+  float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
+  open*=shaded;
   #if NUM_DIR_LIGHTS > 0
     float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
-    reflectedLight.directDiffuse*=beamed;
+    sunlight*=mix(1.,shaded,.6);
+    reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
     reflectedLight.directSpecular*=beamed*.6;
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.45,1.45,.5);
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.5+.06+.9*glow*behind);
+    vec3 passing=diffuseColor.rgb*vec3(1.5,1.75,.45);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.8+.06+.9*glow*behind);
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
   reflectedLight.indirectDiffuse*=open*green;
@@ -506,7 +512,7 @@ const light = `
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
     float layer=smoothstep(.06,.62,vLeaf.x)*(.55+.9*vLeaf.w);
-    vec3 through=mix(vec3(.8,.86,.42),vec3(4.6,4.3,1.9),layer*layer)*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
+    vec3 through=mix(vec3(.7,.9,.36),vec3(5.2,5.8,1.9),layer*layer)*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.205,.205,.09)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
