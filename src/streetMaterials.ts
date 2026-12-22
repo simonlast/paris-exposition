@@ -319,7 +319,7 @@ export async function streetMaterials(
           `#include <color_fragment>
         // Local tone from the plate: creases, chips and stains. The scene's
         // own light already gives part of the shading, so use a share of it.
-        diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,.75);`,
+        diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,1.);`,
         )
   }
   const paintedGlass = new T.MeshStandardMaterial({
