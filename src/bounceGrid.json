@@ -65,6 +65,24 @@
       "size": [24.2, 7.7, 13],
       "slices": 28,
       "lift": 3
+    },
+    {
+      "name": "Passage of Tunisia",
+      "at": [-577.703, 0, -31.625],
+      "turn": 6.05,
+      "gain": 1,
+      "lift": 1,
+      "size": [7.6, 5.4, 7.16],
+      "slices": 24
+    },
+    {
+      "name": "Porch of Algeria",
+      "at": [-557.09, 0, -29.369],
+      "turn": 6.05,
+      "gain": 1,
+      "lift": 1,
+      "size": [12.62, 5.2, 2.37],
+      "slices": 12
     }
   ],
   "bounceScale": 6,

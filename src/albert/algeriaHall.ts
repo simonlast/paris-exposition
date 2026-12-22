@@ -13,7 +13,7 @@ import { hall, maghreb } from './maghrebPlan.ts'
 // painting, which an arch hides and which is mirrored here.
 type P2 = readonly [number, number]
 type Name = keyof typeof sheet
-const lime = 0xe6e0d2
+const lime = 0xead9ba
 const both = [-1, 1]
 const { x0, x1, z0, z1, floor, low, piers, rim, platform } = hall
 const ceiling = { aisle: 7.4, middle: 7.62, beam: 7.0, lid: 7.74 }
@@ -131,7 +131,7 @@ function column(f: Form, x: number, z: number) {
   f.use('limewash', lime)
   // Its block goes down past both steps.
   f.box(x, low, z, 0.42, floor - low + 0.012, 0.42, 0.008)
-  f.use('stone', 0xe4ded1, f.vary(0.015))
+  f.use('stone', 0xeadcc2, f.vary(0.015))
   const y = floor + 0.012
   f.box(x, y, z, 0.36, 0.075, 0.36, 0.008)
   f.lathe(
@@ -457,43 +457,40 @@ function floors(f: Form) {
   }
 }
 
-// The great lantern: an eight-sided band of pierced metal, and below it points of
-// coloured glass in three rings that fold in towards a cluster of brass bells.
-const lamp = { x: 88.1, z: -5.32, turn: 0.47 }
+// The great lantern: an eight-sided band of pierced metal, and below it a star of
+// folded points around a cluster of brass bells. Its 24 corners seen in A47660 were
+// fitted through the solved camera, most within 5 px of 2000.
+const lamp = { x: 88.165, z: -5.388, turn: 1.407, r: 1.549, top: 5.475, foot: 5.333 }
 type Facet = { at: [XYZ, XYZ, XYZ]; from: Name }
 function facets(): Facet[] {
-  const ring = (r: number, y: number, n: number, shift: number) =>
-    Array.from({ length: n }, (_, k): XYZ => {
-      const a = lamp.turn + ((k + shift) * 2 * Math.PI) / n
-      return [lamp.x + r * Math.sin(a), y, lamp.z + r * Math.cos(a)]
-    })
-  const top = ring(1.39, 5.62, 8, 0),
-    mid = ring(1.0, 5.33, 8, 0.5),
-    corner = ring(1.17, 5.3, 8, 0),
-    point = ring(0.82, 5.06, 16, 0.5),
-    inner = ring(0.5, 5.1, 8, 0.5),
-    small = ring(0.42, 4.93, 8, 0),
-    core = ring(0.2, 5.05, 8, 0.5)
+  // Places run round in sixteenths. Even ones lie under the corners of the band.
+  const spot = (k: number, r: number, y: number): XYZ => {
+    const a = lamp.turn + (k * Math.PI) / 8
+    return [lamp.x + r * Math.sin(a), y, lamp.z + r * Math.cos(a)]
+  }
+  const top = (k: number) => spot(k, lamp.r, lamp.foot),
+    fold = (k: number) => (k % 2 ? spot(k, 1.252, 5.033) : spot(k, 1.326, 4.943)),
+    point = (k: number) => spot(k + 0.5, 1.144, 4.754),
+    hollow = (k: number) => spot(k + 0.5, 0.712, 4.856),
+    low = (k: number) => spot(k, 0.727, 4.686),
+    core = (k: number) => spot(k, 0.34, 4.82)
   const out: Facet[] = []
   const add = (from: Name, a: XYZ, b: XYZ, c: XYZ) => out.push({ from, at: [a, b, c] })
-  for (let k = 0; k < 8; k++) {
-    const j = (k + 1) % 8,
-      before = (k + 7) % 8
-    add('glass', top[k], top[j], mid[k])
-    add(k % 2 ? 'fret' : 'herring', top[j], corner[j], mid[k])
-    add(k % 2 ? 'herring' : 'fret', corner[j], top[j], mid[j])
-    // Points between the corners and the middles of the sides.
-    add('glow', corner[k], mid[k], point[2 * k])
-    add('glow', mid[k], corner[j], point[2 * k + 1])
-    add('fret', mid[k], inner[k], point[2 * k])
-    add('herring', inner[k], mid[k], point[2 * k + 1])
-    add('glass', point[2 * k], inner[before], corner[k])
-    add('glass', inner[before], point[(2 * k + 15) % 16], corner[k])
-    add('glow', inner[before], inner[k], small[k])
-    add('fret', small[k], core[before], inner[before])
-    add('herring', core[k], small[k], inner[k])
-    add('fret', core[before], small[k], core[k])
-    add('glow', point[2 * k], inner[k], inner[before])
+  for (let k = 0; k < 16; k += 2) {
+    add('glass', top(k), top(k + 2), fold(k + 1))
+    add('herring', top(k), fold(k + 1), fold(k))
+    add('fret', fold(k + 1), top(k + 2), fold(k + 2))
+  }
+  for (let k = 0; k < 16; k++) {
+    const odd = k % 2
+    add(odd ? 'glow' : 'glass', fold(k), fold(k + 1), point(k))
+    add('fret', fold(k), point(k), hollow(k))
+    add('herring', point(k), fold(k + 1), hollow(k))
+    add(odd ? 'fret' : 'glow', hollow(k - 1), hollow(k), fold(k))
+    add('glow', hollow(k - 1), hollow(k), low(k))
+    add('fret', hollow(k), core(k), low(k))
+    add('herring', core(k), hollow(k - 1), low(k))
+    add('fret', hollow(k), core(k + 1), core(k))
   }
   return out
 }
@@ -510,32 +507,32 @@ function lantern(f: Form) {
         .join('|')
       if (seen.has(key)) continue
       seen.add(key)
-      f.bar(a, b, 0.014, 0.014)
+      f.bar(a, b, 0.008, 0.008)
     }
   const rim = Array.from({ length: 8 }, (_, k) => {
     const a = lamp.turn + (k * Math.PI) / 4
-    return [lamp.x + 1.39 * Math.sin(a), lamp.z + 1.39 * Math.cos(a)] as const
+    return [lamp.x + lamp.r * Math.sin(a), lamp.z + lamp.r * Math.cos(a)] as const
   })
   rim.forEach(([x, z], k) => {
     const [u, v] = rim[(k + 1) % 8]
     f.use('metal', brass)
-    f.bar([x, 5.62, z], [x, 5.86, z], 0.018, 0.018)
-    f.bar([x, 5.86, z], [u, 5.86, v], 0.02, 0.02)
+    f.bar([x, lamp.foot, z], [x, lamp.top, z], 0.011, 0.011)
+    f.bar([x, lamp.top, z], [u, lamp.top, v], 0.012, 0.012)
     // Cords from the corners meet in rings below the ceiling.
     f.use('drugget', 0x6b5a42)
     const [mx, mz] = [lamp.x + (x - lamp.x) * 0.45, lamp.z + (z - lamp.z) * 0.45]
     f.tube(
       [
-        [x, 5.86, z],
-        [mx, 6.75, mz],
+        [x, lamp.top, z],
+        [mx, 6.55, mz],
       ],
       0.007,
       5,
     )
     f.tube(
       [
-        [mx, 6.75, mz],
-        [lamp.x + (x - lamp.x) * 0.3, ceiling.middle, lamp.z + (z - lamp.z) * 0.3],
+        [mx, 6.55, mz],
+        [lamp.x + (x - lamp.x) * 0.3, ceiling.middle + 0.04, lamp.z + (z - lamp.z) * 0.3],
       ],
       0.009,
       5,
@@ -546,27 +543,27 @@ function lantern(f: Form) {
       r = k ? 0.105 : 0
     f.use('metal', 0xb08d4e)
     f.lathe(
-      lamp.x + r * Math.sin(a),
-      lamp.z + r * Math.cos(a),
+      lamp.x - 0.03 + r * Math.sin(a),
+      lamp.z + 0.04 + r * Math.cos(a),
       [
-        [5.12, 0.024],
-        [4.98, 0.03],
-        [4.84, 0.04],
-        [4.775, 0.052],
-        [4.77, 0.048],
-        [4.79, 0.04],
+        [4.9, 0.024],
+        [4.81, 0.032],
+        [4.7, 0.042],
+        [4.615, 0.057],
+        [4.61, 0.053],
+        [4.63, 0.045],
       ],
       14,
     )
-    f.use('pane', 0xffffff)
+    f.use('plaster', 0xffffff, 1.6)
     f.lathe(
-      lamp.x + r * Math.sin(a),
-      lamp.z + r * Math.cos(a),
+      lamp.x - 0.03 + r * Math.sin(a),
+      lamp.z + 0.04 + r * Math.cos(a),
       [
-        [4.725, 0.001],
-        [4.735, 0.024],
-        [4.76, 0.034],
-        [4.79, 0.03],
+        [4.54, 0.001],
+        [4.545, 0.034],
+        [4.58, 0.044],
+        [4.63, 0.043],
       ],
       12,
     )
@@ -937,7 +934,7 @@ export function algeriaHall(f: Form) {
 
 // Everything that has a picture on it.
 export function algeriaPictures() {
-  const p: number[] = [],
+  let p: number[] = [],
     uv: number[] = [],
     index: number[] = []
   const place = (name: Name, u: number, v: number) => {
@@ -1189,7 +1186,11 @@ export function algeriaPictures() {
           [(z - l) / tile, 1 - (z - r) / tile, 1 - (top - y0) / tile, 0],
         )
       }
-  // The lantern, seen from below and through its open top.
+  // The lantern, seen from below and through its open top. Lamps stand inside it.
+  paper('algerie-hall', p, uv, index, { tone: 0x6a5c4c })
+  p = []
+  uv = []
+  index = []
   const tri = ({ at, from }: Facet) => {
     const corners = [
       [4 / 320, 4 / 280],
@@ -1206,12 +1207,20 @@ export function algeriaPictures() {
   facets().forEach(tri)
   for (let k = 0; k < 8; k++) {
     const at = (i: number, y: number): XYZ => [
-      lamp.x + 1.39 * Math.sin(lamp.turn + (i * Math.PI) / 4),
+      lamp.x + lamp.r * Math.sin(lamp.turn + (i * Math.PI) / 4),
       y,
-      lamp.z + 1.39 * Math.cos(lamp.turn + (i * Math.PI) / 4),
+      lamp.z + lamp.r * Math.cos(lamp.turn + (i * Math.PI) / 4),
     ]
-    quad('band', [at(k, 5.62), at(k + 1, 5.62), at(k + 1, 5.86), at(k, 5.86)], [0, 0, 0.02, 0.05])
-    quad('band', [at(k + 1, 5.62), at(k, 5.62), at(k, 5.86), at(k + 1, 5.86)], [0, 0, 0.02, 0.05])
+    quad(
+      'band',
+      [at(k, lamp.foot), at(k + 1, lamp.foot), at(k + 1, lamp.top), at(k, lamp.top)],
+      [0, 0, 0.02, 0.05],
+    )
+    quad(
+      'band',
+      [at(k + 1, lamp.foot), at(k, lamp.foot), at(k, lamp.top), at(k + 1, lamp.top)],
+      [0, 0, 0.02, 0.05],
+    )
   }
-  paper('algerie-hall', p, uv, index, { tone: 0x6a5c4c })
+  paper('algerie-hall', p, uv, index, { tone: 0x9a8c7c, lit: 0.11 })
 }

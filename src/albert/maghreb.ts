@@ -35,11 +35,14 @@ const rect = (x: number, w: number, y0: number, y1: number) => [[x - w / 2, y0],
 const slotLine = (x: number, w: number, y0: number, y1: number) => [[x - w, y0], [x + w, y0], [x + w, y1 - 0.12], [x + 0.45 * w, y1 - 0.03], [x, y1 + 0.05], [x - 0.45 * w, y1 - 0.03], [x - w, y1 - 0.12]]
 
 // Casement of dark wood with lozenges, standing back in the wall.
-function casement(f: Form, x: number, y: number, w: number, h: number, z: number, leaves = 2, wood = 0x4a3022) {
-  f.use('pane', 0x8f9ba6)
-  f.quad([x - w / 2, y, z - 0.02], [x + w / 2, y, z - 0.02], [x + w / 2, y + h, z - 0.02], [x - w / 2, y + h, z - 0.02])
+function casement(f: Form, x: number, y: number, w: number, h: number, z: number, leaves = 2, wood = 0x4a3022, glazed = true) {
+  if (glazed) {
+    f.use('pane', 0x8f9ba6)
+    f.quad([x - w / 2, y, z - 0.02], [x + w / 2, y, z - 0.02], [x + w / 2, y + h, z - 0.02], [x - w / 2, y + h, z - 0.02])
+  }
   // Close behind the glass, so that it reads as the even grey of the plates.
-  f.use('plaster', 0x6d727a)
+  // Without glass the dark of the room shows.
+  f.use('plaster', glazed ? 0x6d727a : 0x43464d)
   f.quad([x - w / 2, y, z - 0.05], [x + w / 2, y, z - 0.05], [x + w / 2, y + h, z - 0.05], [x - w / 2, y + h, z - 0.05])
   const leaf = w / leaves
   for (let i = 0; i < leaves; i++) {
@@ -265,12 +268,57 @@ function tunisia(f: Form) {
 }
 // Brown posts of the open door, and its boards folded back against the passage.
 function doorOfTunisia(f: Form) {
-  f.use('wood', 0x54443a)
+  f.use('wood', 0x80594a)
   for (const e of both) {
     f.box(T + e * (doorway.half - 0.045), 0.05, south - 0.24, 0.08, doorway.top - 0.03, 0.12, 0.008)
-    f.box(T + e * 1.085, 0.09, south - 0.85, 0.05, 3.05, 1, 0.006)
+    leafOfTunisia(f, e)
   }
   f.box(T, doorway.top - 0.04, south - 0.24, 2 * doorway.half, 0.07, 0.12, 0.008)
+}
+// One leaf of that door, 1 m wide. A45444S gives its panels: two broad columns,
+// and in them low and tall rows, each second row parted once more.
+function leafOfTunisia(f: Form, e: number) {
+  const top = 3.17,
+    bottom = 0.09,
+    rows: [number, number, boolean][] = [[0.17, 0.46, true], [0.61, 0.91, false], [1.06, 2.02, true], [2.17, 2.47, false], [2.62, 3.06, true]],
+    inner = 1.06
+  // Laid with its face to the passage. Along the leaf is x, out of it z.
+  f.at(T + e * inner, 0, south - 0.85, e > 0 ? 90 : 270, () => {
+    const wood = 0x80594a,
+      tone = () => f.use('wood', wood, f.vary(0.05))
+    f.use('wood', wood, 0.9)
+    f.box(0, bottom, -0.032, 1, top - bottom, 0.036, 0.004)
+    const stiles = [[-0.5, -0.41], [-0.055, 0.055], [0.41, 0.5]]
+    for (const [a, b] of stiles) {
+      tone()
+      f.box((a + b) / 2, bottom, 0, b - a, top - bottom, 0.03, 0.005)
+    }
+    const edges = [bottom, ...rows.flatMap(([a, b]) => [a, b]), top]
+    for (const s of both) {
+      const c = s * 0.2325,
+        w = 0.355
+      for (let i = 0; i < edges.length; i += 2) {
+        tone()
+        f.box(c, edges[i], -0.001, w, edges[i + 1] - edges[i], 0.028, 0.005)
+      }
+      for (const [a, b, parted] of rows) {
+        const fields = parted ? [[c - w / 2, c - 0.028], [c + 0.028, c + w / 2]] : [[c - w / 2, c + w / 2]]
+        if (parted) f.box(c, a, -0.002, 0.056, b - a, 0.026, 0.005)
+        for (const [l, r] of fields) {
+          tone()
+          // A raised field, sloping to its edge.
+          const [x0, x1, y0, y1] = [l + 0.004, r - 0.004, a + 0.004, b - 0.004],
+            d = 0.032
+          const low = -0.013,
+            high = 0.004
+          const o: XYZ[] = [[x0, y0, low], [x1, y0, low], [x1, y1, low], [x0, y1, low]],
+            n: XYZ[] = [[x0 + d, y0 + d, high], [x1 - d, y0 + d, high], [x1 - d, y1 - d, high], [x0 + d, y1 - d, high]]
+          f.quad(n[0], n[1], n[2], n[3])
+          for (let k = 0; k < 4; k++) f.quad(o[k], o[(k + 1) % 4], n[(k + 1) % 4], n[k])
+        }
+      }
+    }
+  })
 }
 // Blue rails before the entrance, and one that parts those who come and go.
 function barriers(f: Form) {
@@ -309,8 +357,7 @@ function barriers(f: Form) {
     for (let i = 0; i < 12; i++) f.box(-0.66 + 0.12 * i, 0.27, 0, 0.035, 0.79, 0.028, 0.004)
   })
   // Rubber mat, and the two small plates on the door posts.
-  f.use('weave', 0x8f8c84)
-  f.box(T + 0.72, 0.09, south + 0.25, 0.62, 0.018, 0.42, 0.004)
+  cordMat(f, T + 0.72, south + 0.27, 0.66, 0.46, 0.09)
   for (const [x, y, text] of [[T - 1.03, 1.66, 'SORTIE'], [T + 0.98, 1.78, 'ENTRÉE']] as const) {
     f.use('plaster', 0xe4e3dc)
     f.box(x, y, south + 0.045, 0.16, 0.17, 0.012, 0.004)
@@ -430,7 +477,7 @@ function innerFront(f: Form) {
     f.use('tile', c, f.vary(0.1))
     f.quad([x, y, z + up], [x + w, y, z + up], [x + w, y + h, z + up], [x, y + h, z + up])
   }
-  const brown = 0x4a3528,
+  const brown = 0x3d3b41,
     cream = 0xb0a68f,
     grey = 0x7b7c76
   const row = (x0: number, x1: number, y: number, h: number, c: number) => {
@@ -573,21 +620,21 @@ function morocco(f: Form) {
   // Lancets with a dark pane far back, and creeper before them.
   for (const k of [-1, 0, 1]) {
     const x = M + k * lancets.step
-    f.use('wood', 0x3f4a4c)
-    f.box(x, lancets.sill, south - thick - 0.06, 1.8, 2.5, 0.04)
-    f.use('pane', 0x6e7c83)
-    f.quad([x - 0.8, lancets.sill, south - thick - 0.03], [x + 0.8, lancets.sill, south - thick - 0.03], [x + 0.8, 7.15, south - thick - 0.03], [x - 0.8, 7.15, south - thick - 0.03])
+    // A48006S shows as much of the side as of the dark, so they are 22 cm deep.
+    const z = south - 0.24
+    f.use('plaster', 0x474c52)
+    f.box(x, lancets.sill - 0.02, z - 0.04, 1.74, 2.36, 0.04)
     f.use('wood', 0x35403f)
-    for (const u of [-0.29, 0.29]) f.box(x + u, lancets.sill, south - thick, 0.05, 2.32, 0.05, 0.004)
-    for (const y of [5.4, 6.05, 6.7]) f.box(x, y, south - thick, 1.7, 0.045, 0.045, 0.004)
+    for (const u of [-0.29, 0.29]) f.box(x + u, lancets.sill, z, 0.05, 2.32, 0.04, 0.004)
+    for (const y of [5.4, 6.05, 6.7]) f.box(x, y, z, 1.7, 0.045, 0.035, 0.004)
   }
   for (const e of both) {
     const c = M + e * plainPair.out
     for (const s of both) {
       const x = c + (s * (plainPair.w + plainPair.gap)) / 2
-      casement(f, x, plainPair.y + 0.03, plainPair.w - 0.02, plainPair.h - 0.05, south - 0.27, 1, 0x2b2522)
+      casement(f, x, plainPair.y + 0.03, plainPair.w - 0.02, plainPair.h - 0.05, south - 0.085, 1, 0x2b2522, false)
       f.use('limewash', lime)
-      f.box(x, plainPair.y - 0.03, south - 0.1, plainPair.w + 0.04, 0.06, 0.25, 0.01)
+      f.box(x, plainPair.y - 0.03, south - 0.02, plainPair.w + 0.04, 0.06, 0.09, 0.01)
     }
     // A bead runs over the pair and down its outer side.
     const w = 2 * plainPair.w + plainPair.gap + 0.34
@@ -605,9 +652,8 @@ function morocco(f: Form) {
   cordMat(f, M, south + 0.42, 1.65, 0.62)
 }
 // Mat of cords laid aslant, pale over a dark ground, bound at the edge (A47101S).
-function cordMat(f: Form, x: number, z: number, w: number, d: number) {
-  const y = 0.07,
-    pitch = 0.086,
+function cordMat(f: Form, x: number, z: number, w: number, d: number, y = 0.07) {
+  const pitch = 0.086,
     lean = 1.15
   f.use('weave', 0x5f5a50)
   f.box(x, y, z, w, 0.008, d, 0.002)
@@ -678,7 +724,7 @@ function palm(f: Form, x: number, z: number, h: number) {
   f.lathe(x, z, [[0, 0.07], [0.08, 0.075], [0.2, 0.05], [0.3, 0.015]], 10, 0.12, 5)
   for (let i = 0; i < n; i++) {
     const a = i * 2.39996 + 0.5 * f.random(),
-      lift = 0.98 - 0.6 * (i / n) + 0.12 * f.random(),
+      lift = 1 - 0.46 * (i / n) + 0.12 * f.random(),
       long = h * (0.85 + 0.3 * f.random())
     // The stalk rises, then bends under its own weight.
     const stalk: XYZ[] = []
@@ -787,7 +833,7 @@ export function maghrebPavilion() {
 }
 export function maghrebGreen() {
   const f = new Form(143)
-  for (const [x, h] of [[T - 7.35, 1.2], [T - 4.9, 1.45], [T - 2.3, 1.2], [T + 2.55, 1.7], [T + 4.95, 2], [T + 7.3, 1.4]]) palm(f, x, south + 0.75, h)
+  for (const [x, h] of [[T - 7.35, 1.35], [T - 3.74, 1.5], [T + 2.1, 1.65], [T + 6.1, 1.6]]) palm(f, x, south + 0.45, h)
   const bow = (c: number, half: number, flat: number, out: number) => (x: number) => flat + Math.max(0, out - flat) * Math.sqrt(Math.max(0, 1 - 0.8 * ((x - c) / half) ** 2)) * (Math.abs(x - c) < half ? 1 : 0)
   // Heaviest at the left, a second fall over the door and a thin long one after it.
   creeper(

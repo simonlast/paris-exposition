@@ -21,6 +21,10 @@
 - White one-pixel lines at eye level came from far kerbs and city streets seen edge-on. A sheet less than a pixel thick is drawn at the depth of its near edge and wins over the wall in front. `leaveOutSlivers` in `src/renderer/settle.ts` drops such pieces beyond a set distance.
 - A stone kerb round the sunken steps of the souks closed a dark slot in the ground.
 - A fresh critic saw close-ups of the four comparisons and left 2.5 to 3 of 4 on each. No picture passed as a photograph. The main finds: Tunisia's door without panels, Morocco's windows and Algeria's doors too pale, leaves printed in the tiles, a lantern that is not lit.
+- The lantern of Algeria's hall was read again from A47660. Its folds repeat sixteen times: an upper fold, a point, a hollow and a low point. Seven rings of radius and height, its centre and its turn were fitted to 25 corners through the solved camera, most within 5 px of 2000. It is 14 cm shallower and hangs 30 cm lower than before.
+- Twelve tiles of Algeria laid over each other show more than one does: thin pale lines that cross between tiles, a dark blue star and four rust leaves. `tools/maghreb.py` draws from that average.
+- Leaves printed into the picture of Tunisia's verse came out by colour: they are warmer and lighter than its grey field. The two medallions are joined where their patterns match best.
+- How much of a window's side shows gives its depth. Morocco's small windows are 8 cm deep and its three tall ones 24 cm. They had been 27 and 40.
 
 ## Did not work
 - Looking for the white lines by hiding one object at a time. The exposure adapts to what is left, and the window glass took the blame. Hold the exposure still when you compare.

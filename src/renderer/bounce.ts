@@ -45,7 +45,11 @@ let first = site
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
   'Polish painted hall': { from: -2.75, to: 7.85, neck: 1.9, end: 13.2 },
 }
+// The box of the passage ends just past the outer face of its wall, which takes
+// the light of the street.
+const fronts: Record<string, number> = { 'Passage of Tunisia': 3.44 }
 const within = (name: string) => {
+  if (fronts[name]) return `d.z<${fronts[name].toFixed(2)}&&`
   const hall = halls[name]
   if (!hall) return ''
   const { from, to, neck, end } = hall

@@ -74,15 +74,17 @@ export function capital(f: Form, x: number, z: number, foot: number, top: number
   }
   const steps = (a: number, b: number, n: number) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
   f.use('stone', 0xe6e1d4)
-  // Sixteen leaves on the drum. A groove runs between them and turns over their tops.
+  // Twelve leaves on the drum. A groove runs between them, and their tops curl out.
   skin(steps(foot - 0.004, joint + 0.01, 12), 96, (a, y) => {
     const t = (y - foot) / (joint - foot),
-      half = Math.PI / 16,
+      half = Math.PI / 12,
       u = (((a % (2 * half)) + 2 * half) % (2 * half)) / half - 1
     const hood = t - 0.72 - 0.2 * Math.sqrt(Math.max(0, 1 - u * u))
     const gap = Math.min((1 - Math.abs(u)) * 0.03, Math.abs(hood) * 0.13, Math.abs(u) * 0.03 + (t > 0.6 ? 1 : 0.004))
-    const groove = 0.007 * (1 - smooth(0.0015, 0.006, gap))
-    return 0.15 + 0.018 * smooth(0.55, 1, t) - groove
+    const groove = 0.011 * (1 - smooth(0.002, 0.008, gap))
+    // Round across, and rolled over at the tip.
+    const curl = 0.034 * smooth(0.5, 0.88, t) * Math.sqrt(Math.max(0, 1 - 0.9 * u * u))
+    return 0.148 + curl + 0.006 * (1 - u * u) - groove
   })
   // The block, round at the foot and square above.
   const size = 0.236,
@@ -97,6 +99,6 @@ export function capital(f: Form, x: number, z: number, foot: number, top: number
     // Where on its face this lies.
     const [u, w] = [r * s, r * c].map(Math.abs)
     const across = Math.min(u, w) / (Math.max(u, w) || 1)
-    return r - 0.0085 * (1 - smooth(0.0025, 0.0085, near(across, t, size, high)))
+    return r - 0.013 * (1 - smooth(0.0035, 0.0105, near(across, t, size, high)))
   })
 }
