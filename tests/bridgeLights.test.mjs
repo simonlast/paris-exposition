@@ -17,12 +17,14 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
     matrix = new T.Matrix4()
   camera.rotation.x = 14 * rad
 
-  // Draws can share geometry but only the eye program reads a sample mask.
+  // The eye and the river share a program with a sample mask. The river never
+  // uses it, and the sun has none.
   const shape = new T.Box3()
   for (const mesh of [...eye, ...sun, ...mirrors]) {
     const shader = { ...T.ShaderLib.standard, uniforms: {} }
     mesh.material.onBeforeCompile(shader, null)
-    assert.equal(shader.vertexShader.includes('levelMix'), eye.includes(mesh))
+    assert.equal(shader.vertexShader.includes('levelMix'), !sun.includes(mesh))
+    if (mirrors.includes(mesh)) assert.ok(mesh.geometry.attributes.levelMix.array.every((v) => v === 0))
     if (eye.includes(mesh)) {
       mesh.geometry.computeBoundingBox()
       shape.union(mesh.geometry.boundingBox)

@@ -94,6 +94,13 @@ export class Form {
     fn()
     this.calm = undefined
   }
+  // Everything drawn so far grows about the origin, and its surface with it.
+  enlarge(k: number) {
+    for (const part of this.parts.values()) {
+      for (let i = 0; i < part.count * 3; i++) part.p[i] *= k
+      for (let i = 0; i < part.count * 2; i++) part.uv[i] *= k
+    }
+  }
   private vertex(part: Part, p: XYZ, n: T.Vector3, u: number, v: number) {
     const e = this.frame.elements,
       [x, y, z] = p

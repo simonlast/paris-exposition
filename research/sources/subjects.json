@@ -60,7 +60,7 @@
   "guessed": "The exact glass and metal finishes, and the forecourt pots behind the seats."
  },
  "56": {
-  "documented": "The hulls, canopy and gangway follow several quay photographs. The flowers on the red barge are copied from one of them.",
+  "documented": "The hulls, canopy and gangway follow several quay photographs. The flowers on the red and the blue barge are copied from close ones, and so are the blue barge's windows and lamps.",
   "guessed": "Fittings out of sight, and the exact place of the gangway."
  },
  "61": {
@@ -490,18 +490,18 @@
   "kind": "pavilion"
  },
  "mural-collectionneur-east": {
-  "name": "Painting behind the east porch",
+  "name": "Fresco behind the east porch · Henri Marret",
   "kind": "mural",
   "place": "19",
   "documented": "Copied from three photographs.",
-  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+  "guessed": "Parts stand behind columns in every photograph and are filled with patches of paint from the same fresco."
  },
  "mural-collectionneur-west": {
-  "name": "Painting behind the west porch",
+  "name": "Fresco behind the west porch · Henri Marret",
   "kind": "mural",
   "place": "19",
   "documented": "Copied from three photographs.",
-  "guessed": "About a quarter stands behind columns in every photograph and is filled with the paint beside it."
+  "guessed": "Parts stand behind columns in every photograph and are filled with patches of paint from the same fresco."
  },
  "mural-stryjenska": {
   "name": "The Twelve Months · Zofia Stryjeńska",

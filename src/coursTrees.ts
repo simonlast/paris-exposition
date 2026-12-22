@@ -1,5 +1,5 @@
 import type { Planting } from './foliage.ts'
-import { walkable } from './model.ts'
+import { clearGround } from './model.ts'
 
 // Mature horse chestnuts frame the pavilions on the Cours-la-Reine. These are
 // the rows seen in ground photographs, the rest is in `canopy.ts`. The trunks at (119.1, -123.5) and (126.5, -124.5) are
@@ -20,7 +20,7 @@ const wave = (n: number) => {
   return v - Math.floor(v)
 }
 const open = (x: number, z: number) =>
-  [0, 1, 2, 3, 4, 5].every((k) => walkable(x + 0.7 * Math.cos(k * 1.0472), z + 0.7 * Math.sin(k * 1.0472)))
+  [0, 1, 2, 3, 4, 5].every((k) => clearGround(x + 0.7 * Math.cos(k * 1.0472), z + 0.7 * Math.sin(k * 1.0472)))
 // Young trees along the road, seen one by one with 3 to 4 m crowns.
 const young: [number, number][] = [
   [92, -99], [92.3, -103.5], [98, -95.5], [103, -97], [108, -97], [113.5, -97], [118.5, -98], [123, -98.5],

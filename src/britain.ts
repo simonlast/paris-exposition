@@ -1,7 +1,8 @@
-import { bays, fountainSill } from './britishSide.ts'
+import { fountainSill } from './britishSide.ts'
 import { lobby, portal } from './britishPortal.ts'
 import type { StandardPlanting } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
+import { painting } from './paintings.ts'
 import { beam, both, box, drum, group, oval, trim, relief } from './kit.ts'
 import type { Place } from './model.ts'
 import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './britainGarden.ts'
@@ -16,25 +17,6 @@ const plaster = 0xf2e9d9,
   gilt = 0xc19a60,
   base = 0xded4c2,
   lead = 0x3a3735
-
-// Local +z faces out of the entrance. The arch is elliptical on the plates.
-function arch(rx: number, ry: number, spring: number, z: number, w: number, depth: number, c: number) {
-  for (let i = 0; i < 24; i++) {
-    const a = (Math.PI * i) / 24,
-      b = (Math.PI * (i + 1)) / 24
-    beam(
-      rx * Math.cos(a),
-      spring + ry * Math.sin(a),
-      z,
-      rx * Math.cos(b),
-      spring + ry * Math.sin(b),
-      z,
-      depth,
-      w,
-      c,
-    )
-  }
-}
 
 function height(w: number, vessel: Vessel) {
   return w * (vessel === 'crate' ? 0.82 : 0.94)
@@ -146,53 +128,6 @@ function verge() {
     }
   })
 }
-function upperTrim() {
-  for (const s of both) {
-    // Arch, lower swag and pendant return continuously around the corner.
-    const sample = (v: number) => {
-      const d = v * (2.2 + 0.65 * Math.PI + 7.4)
-      const a = Math.max(0, Math.min(Math.PI / 2, (d - 2.2) / 1.3))
-      const x = Math.min(6.2, 4 + d) + 1.315 * Math.sin(a)
-      const z = -3.1 + 1.315 * Math.cos(a) - Math.max(0, d - 2.2 - 0.65 * Math.PI)
-      return [s * x, z, a]
-    }
-    for (let j = 0; j < 13; j++) {
-      for (let k = 0; k < 7; k++) {
-        const [x, z] = sample((j + k / 7) / 13),
-          [u, v] = sample((j + (k + 1) / 7) / 13)
-        const y = (n: number) => 11.167 + 0.306 * Math.sin((Math.PI * n) / 7)
-        beam(x, y(k), z, u, y(k + 1), v, 0.019, 0.024, bronze)
-        const h = (n: number) => 11.058 - 0.102 * Math.sin((Math.PI * n) / 7)
-        beam(x, h(k), z, u, h(k + 1), v, 0.017, 0.019, 0xa88e62)
-      }
-      for (let k = 0; k < 7; k++) {
-        if (s < 0 || (j >= 6 && j < 12)) continue
-        const [x, z, da] = sample((j + k / 7) / 13),
-          [u, v, db] = sample((j + (k + 1) / 7) / 13)
-        const h = (n: number) => 1.046 + 0.088 * (1 - n / 7) ** 5 + 0.061 * (n / 7) ** 3
-        beam(
-          x + s * 0.041 * Math.sin(da),
-          h(k),
-          z + 0.041 * Math.cos(da),
-          u + s * 0.041 * Math.sin(db),
-          h(k + 1),
-          v + 0.041 * Math.cos(db),
-          0.023,
-          0.033,
-          0x544d45,
-        )
-      }
-      const [q, r] = sample(j / 13)
-      beam(q, 11.061, r, q, 10.781, r, 0.025, 0.023, bronze)
-      const [x, z, a] = sample((j + 0.5) / 13)
-      group(x, 0, z, (-s * a * 180) / Math.PI, () => {
-        for (const n of both) box(n * 0.104, 11.29, 0, 0.137, 0.115, 0.031, 0xc9b187, 0, 0, Math.PI / 4)
-        box(0, 11.22, 0, 0.154, 0.157, 0.031, 0xc9b187, 0, 0, Math.PI / 4)
-      })
-    }
-  }
-}
-
 function standards() {
   for (const [x, z, , , vessel] of sites) {
     const floor = vessel === 'sill' ? 1 : 0
@@ -258,28 +193,22 @@ function entrance() {
   // The fifth tread meets the inset floor in hallBase.
   for (let i = 0; i < 4; i++)
     box(0, 0, (-0.05 - 0.35 * i) / 2, 5.7 - 0.25 * i, (i + 1) * 0.2, 3.55 - 0.35 * i, base)
-  for (const s of both) {
-    box(3.155 * s, 0, -0.9, 1.69, 12.47, 1.8, plaster)
-    box(3.155 * s, 0, -0.9, 1.7, 1, 1.84, base)
-    box(2.325 * s, 1, -0.9, 0.048, 5.58, 1.8, 0xc3aa84)
-    for (let i = 0; i < 4; i++) box(4 * s, 1, -0.075 - i * 0.47, 0.14, 11.47, 0.155, plaster, 45)
-  }
-
-  // A recessed, open arch. Narrow vertical spandrel sections stop above
-  // the curved soffit, which returns all the way to the inner screen.
-  for (let i = 0; i < 48; i++) {
-    const a = (Math.PI * i) / 48,
-      b = (Math.PI * (i + 1)) / 48
-    const l = 2.31 * Math.cos(b),
-      r = 2.31 * Math.cos(a)
-    const y = 6.58 + 3.07 * Math.max(Math.sin(a), Math.sin(b))
-    box((l + r) / 2, y, -0.9, r - l, 12.47 - y, 1.8, plaster)
-  }
-  arch(2.39, 3.15, 6.58, -0.9, 0.16, 1.796, plaster)
-
-  arch(2.36, 3.12, 6.58, 0, 0.08, 0.12, base)
-  for (const sign of both) box(sign * 2.36, 1, 0, 0.08, 5.58, 0.12, base)
+  // The plaster front stands in britishBody.ts.
   portal()
+  // Carved by Laurence Turner and copied from A47908. Its frame is in britishRooms.ts.
+  painting(
+    'elizabeth-arms',
+    [
+      [-0.67, 0],
+      [0.67, 0],
+      [0.67, 0.93],
+      [-0.67, 0.93],
+    ],
+    0,
+    5.155,
+    -10.126,
+    { tone: 0x6a5c4b, oil: true },
+  )
 }
 
 // One exposed surface at the 1 m datum. The former hall slabs and top
@@ -314,38 +243,8 @@ function hallBase(radius: number) {
 }
 
 function hall() {
-  // Rounded shoulders of the 15 by 10 metre entrance hall.
-  for (const [y, h, r, c] of [
-    [0, 1, 1.34, base],
-    [1, 10.49, 1.3, plaster],
-    [11.49, 0.13, 1.39, trim],
-  ]) {
-    // Open the hall behind the door down to the measured sill.
-    if (y === 0) hallBase(r)
-    else if (y === 1) {
-      for (const [w, d] of [
-        [12.4, 7.4 + 2 * r],
-        [12.4 + 2 * r, 7.4],
-      ]) {
-        const side = (w - 3.24) / 2
-        for (const sign of both) {
-          if (sign === 1 || w === 12.4) box((1.62 + side / 2) * sign, y, -6.8, side, h, d, c)
-          else {
-            // Recess the south niche into the hall, leaving the shoulder trims intact.
-            box(-4.34, y, -6.8, 5.44, h, d, c)
-            for (const dir of both) box(-7.28, y, -6.8 + dir * 2.484, 0.44, h, 2.432, c)
-            box(-7.28, 8.014, -6.8, 0.44, 11.49 - 8.014, 2.536, c)
-          }
-        }
-        box(0, 6, -6.8, 3.24, h - 5, d, c)
-        box(0, 1, -6.8 - d / 2 + 1, 3.24, 5, 2, c)
-      }
-    } else {
-      box(0, y, -6.8, 12.4, h, 7.4 + 2 * r, c)
-      box(0, y, -6.8, 12.4 + 2 * r, h, 7.4, c)
-    }
-    for (const s of both) for (const t of both) drum(s * 6.2, y, -6.8 + t * 3.7, r, h, c, 24)
-  }
+  // Floors behind the plaster shell, which stands in britishBody.ts.
+  hallBase(1.34)
   // The masts flank the opening. See britishSide for the ceramic lining.
   group(-7.5, 0, -7, 90, () => {
     for (const s of both) {
@@ -360,7 +259,6 @@ function hall() {
 // the current front plane its height is 13.65 m. A46152S separates the
 // stepped bands and square knots from the nearer gallery coping.
 function concertHall(width: number) {
-  box(0, 8.85, -36, 11.6, 4.8, 11.5, plaster)
   const band = 0xd4be94
   const joint = (x: number, y: number) => {
     box(x, y - 0.132, -30.241, 0.264, 0.264, 0.03, band)
@@ -383,26 +281,23 @@ function concertHall(width: number) {
   box(0.179, 12.551, -30.246, 0.918, 0.116, 0.013, band)
   // The pale cap projects above a shadow line. Its outer edge follows
   // the four bays and stops short of the higher hall.
-  box(0, 9.02, -20.2, width, 0.145, 16.8, plaster)
-  box(0, 9.165, -20.2, width + 0.071, 0.074, 16.8, 0x796e58)
-  box(0, 9.239, -20.2, width + 0.22, 0.125, 16.8, trim)
+  for (const s of both) {
+    const x = s * (width / 2 - 0.25)
+    box(x, 8.85, -20.2, 0.5, 0.315, 16.8, plaster)
+    box(x + s * 0.018, 9.165, -20.2, 0.536, 0.074, 16.8, 0x796e58)
+    box(x + s * 0.055, 9.239, -20.2, 0.61, 0.125, 16.8, trim)
+  }
 }
 
 export function britain(p: Place) {
   group(p.w / 2 - 1.75, 0, 0, -90, () => {
     const length = p.w - 1.75
-    box(0.189, 0, -(length + 11.8) / 2, p.d - 0.378, 8.85, length - 11.8, plaster)
-    box(0, 8.85, -(length + 11.8) / 2, p.d, 0.17, length - 11.8, plaster)
-    const strip = (a: number, b: number, y: number, h: number) =>
-      box(-p.d / 2 + 0.189, y, (a + b) / 2, 0.378, h, b - a, plaster)
-    let start = -length
-    for (const z of bays) {
-      strip(start, z - 0.9, 0, 8.85)
-      strip(z - 0.9, z + 0.9, 0, 1.938)
-      strip(z - 0.9, z + 0.9, 7.04, 1.81)
-      start = z + 0.9
-    }
-    // The last window returns into the entrance wall at z = −11.8.
+    // Dark core and flat roof of the rear rooms. The walls are plaster.
+    const rear = -30.1
+    box(0, 0, (rear - length) / 2, p.d - 0.76, 8.8, length + rear - 0.2, 0x4b4640)
+    box(0, 8.85, (rear - length) / 2, p.d, 0.17, length + rear, plaster)
+    // Floor of the gallery. Its rooms are in britishRooms.ts.
+    box(0, 0, (rear - 11.84) / 2, p.d - 0.76, 1, -11.84 - rear, 0x4b4640)
     concertHall(p.d)
     for (const z of [-4.3, -9.7]) {
       drum(7.83, 0, z, 0.089, 16.26, bronze, 10, 0.415)
@@ -411,7 +306,6 @@ export function britain(p: Place) {
     hall()
     entrance()
     verge()
-    upperTrim()
     standards()
     seats()
   })

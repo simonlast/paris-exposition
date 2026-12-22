@@ -57,6 +57,7 @@ const rooms = grid.rooms
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
       edge=1.;
+      lift=${(1 / r.lift).toFixed(4)};
     }
   }`
   })
@@ -87,9 +88,11 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   vec3 cellAt=q/${vec(cell)};
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
   cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
-${rooms}
+  // Rooms hold their faint light, sky included, several times brighter.
+  float lift=1.;${rooms}
   vec3 uvw=cellAt/${vec([nx, ny, nz])};
   vec4 a=texture(bounceColour,uvw);
+  a.rgb*=sqrt(lift);
   vec3 toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
   vec3 open=(texture(skyAxis,uvw).xyz-.50196)*2.;
   // Keep some light on faces turned away from a strongly directional

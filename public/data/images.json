@@ -1789,7 +1789,10 @@
   "id": "A45488",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères. A gauche le Pavillon de Lyon-St Etienne - A45488.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res._A_gauche_le_Pavillon_de_Lyon-St_Etienne_-_A45488.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res._A_gauche_le_Pavillon_de_Lyon-St_Etienne_-_A45488.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925"
  },
  {
   "id": "A47206S",
@@ -1816,7 +1819,10 @@
   "id": "A47908",
   "title": "L'Exposition des arts décoratifs, Grande-Bretagne, salon d'honneur, armoiries de la Reine Elisabeth modelées par Lawrence Turner - A47908.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Grande-Bretagne%2C_salon_d%27honneur%2C_armoiries_de_la_Reine_Elisabeth_model%C3%A9es_par_Lawrence_Turner_-_A47908.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Grande-Bretagne%2C_salon_d%27honneur%2C_armoiries_de_la_Reine_Elisabeth_model%C3%A9es_par_Lawrence_Turner_-_A47908.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "2 November 1925"
  },
  {
   "id": "A46335S",
@@ -1952,7 +1958,10 @@
   "id": "A45591S",
   "title": "L'Exposition des arts décoratifs, Jardin de Jacques Lambert, sur la terrasse de la gare - A45591S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A45591S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A45591S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "22 June 1925"
  },
  {
   "id": "A45592S",
@@ -2270,7 +2279,10 @@
   "id": "A45504S",
   "title": "L'Exposition des arts décoratifs, l'esplanade des Invalides vue vers le pont Alexandre III. A gauche, le Pavillon de la Compagnie des arts français de Süe et Mare et le Pavillon de Lyon-St Etienne de Tony... - A45504S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27esplanade_des_Invalides_vue_vers_le_pont_Alexandre_III._A_gauche%2C_le_Pavillon_de_la_Compagnie_des_arts_fran%C3%A7ais_de_S%C3%BCe_et_Mare_et_le_Pavillon_de_Lyon-St_Etienne_de_Tony..._-_A45504S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27esplanade_des_Invalides_vue_vers_le_pont_Alexandre_III._A_gauche%2C_le_Pavillon_de_la_Compagnie_des_arts_fran%C3%A7ais_de_S%C3%BCe_et_Mare_et_le_Pavillon_de_Lyon-St_Etienne_de_Tony..._-_A45504S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "18 June 1925"
  },
  {
   "id": "A45582",
@@ -2694,7 +2706,12 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse_-_A46722S.jpg",
   "license": "CC0 1.0",
   "author": "Auguste Léon",
-  "date": "15 September 1925"
+  "date": "15 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse/617a7a42cf8b8968b337d2b3",
+  "scan": [
+   2000,
+   1483
+  ]
  },
  {
   "id": "A47056S",
@@ -2715,7 +2732,12 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_du_Pavillon_Ruhlmann%2C_de_Vacherot_et_Riousse%2C_sur_l%27esplanade_des_Invalides_-_A47058S.jpg",
   "license": "CC0 1.0",
   "author": "Auguste Léon",
-  "date": "18 September 1925"
+  "date": "18 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-le-jardin-du-pavillon-ruhlmann-de-vacherot-et-riousse-sur-l-esplanade-des-invalides/617a7a42cf8b8968b337a4f1",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45406S",
@@ -3694,7 +3716,14 @@
   "id": "A47910",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Italie, hall d'entrée, niche en marbre de Carrare et vasque en verres colorés - A47910.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Italie%2C_hall_d%27entr%C3%A9e%2C_niche_en_marbre_de_Carrare_et_vasque_en_verres_color%C3%A9s_-_A47910.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Italie%2C_hall_d%27entr%C3%A9e%2C_niche_en_marbre_de_Carrare_et_vasque_en_verres_color%C3%A9s_-_A47910.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "2 November 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47911",
@@ -5853,8 +5882,8 @@
   "date": "24 May 1925",
   "author": "Compagnie Aérienne Française",
   "scan": [
-   1860,
-   3520
+   2600,
+   3600
   ]
  },
  {

@@ -1,4 +1,5 @@
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
+import { drawAlike } from './renderer/alike.ts'
 import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
@@ -138,6 +139,7 @@ export async function world(
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
+  drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
   const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))

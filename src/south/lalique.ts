@@ -2,7 +2,8 @@
 // octagonal shaft on a tiled base. Ring heights and widths come from A45486.
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, group, oval, relief, sized } from '../kit.ts'
-import { blend, dice, ease, figure, fuse, hedge, limb, model, painted, sheet } from '../southKit.ts'
+import { blend, dice, ease, figure, fuse, limb, model, painted, sheet } from '../southKit.ts'
+import { turfed } from '../gardens.ts'
 import { prism } from './courtArt.ts'
 import { fountain, frames } from './courtSites.ts'
 
@@ -31,10 +32,10 @@ function panel() {
     ],
     (x, y) =>
       Math.abs(x) > 0.42
-        ? 0x9ea59e
+        ? 0xdde2db
         : (Math.floor((x + 1) * 21) + Math.floor(y * 9)) % 2
-          ? 0x6d6c63
-          : 0x86857a,
+          ? 0xa9aea7
+          : 0xbcc1ba,
   )
   g.name = 'glazed glass panel'
   return g
@@ -70,7 +71,7 @@ function quarter() {
     if (y > h - 0.07) return 0xd8d3c4
     if (Math.abs(f - 0.22 - 1.9 * (u - 0.45) ** 2) < 0.11 && u < 0.88)
       return g < 0.2 ? 0xb3b8b3 : 0xd6d6cb
-    return [0x747d80, 0x838b8b, 0x939a95, 0x7b8587, 0xa0a49b][Math.floor(g * 5)]
+    return [0x858e90, 0x969d9c, 0xa6aca6, 0x8d9698, 0xb4b8ae][Math.floor(g * 5)]
   }
   const wall = (
     x0: number,
@@ -212,7 +213,17 @@ function basin() {
   for (let i = 0; i < 8; i++)
     group(0, 0, 0, i * 45, () => {
       const run = 2 * middle * Math.tan(eighth)
-      hedge(0, 0.08, middle - 0.12, run - 0.1, 0.24, 0.62)
+      const wide = 0.42
+      turfed(
+        [
+          [-run / 2 + wide * Math.tan(eighth), middle - wide],
+          [run / 2 - wide * Math.tan(eighth), middle - wide],
+          [run / 2 + wide * Math.tan(eighth), middle + wide],
+          [-run / 2 - wide * Math.tan(eighth), middle + wide],
+        ],
+        () => 0.1,
+        { tile: 0.34 },
+      )
       box(0, 0.22, band, 2 * band * Math.tan(eighth), 0.02, 0.02, 0x4c5a43)
       for (let k = 0; k < 6; k++)
         box((k / 6 - 0.5) * 2 * band * Math.tan(eighth), 0, band, 0.018, 0.25, 0.018, 0x4c5a43)
@@ -242,9 +253,9 @@ function standing() {
       y,
       r * 1.02,
       h,
-      0x7d817b,
+      0xc4cac4,
     )
-    relief('lalique-ledge', ledge, 0, y - 0.05, 0, r * 1.1, 0.12, r * 1.1, 0xc9ccc4)
+    relief('lalique-ledge', ledge, 0, y - 0.05, 0, r * 1.1, 0.12, r * 1.1, 0xe6e9e2)
     for (let k = 0; k < 8; k++)
       group(0, y, 0, k * 45, () => {
         const w = 0.8 * r
@@ -260,10 +271,10 @@ function standing() {
             s,
             h * 0.94,
             s * 0.8,
-            i % 2 ? 0xaab1a8 : 0x9da59e,
+            i % 2 ? 0xd3d9d2 : 0xcad1ca,
           )
         }
-        group(0, 0, 0, 22.5, () => oval(0, -0.04, r * 1.18, 0.1, 0.12, 0.1, 0xd3d5cc))
+        group(0, 0, 0, 22.5, () => oval(0, -0.04, r * 1.18, 0.1, 0.12, 0.1, 0xe8eae3))
       })
   }
   eight(
@@ -278,6 +289,6 @@ function standing() {
     14.02,
     0.54,
     fountain.height - 14.02,
-    0xa9afa8,
+    0xd2d7d0,
   )
 }

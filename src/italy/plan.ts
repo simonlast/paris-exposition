@@ -54,3 +54,69 @@ export const lions = {
   front: [-7.85, -6.5, -2.74, 2.74, 6.5, 7.85],
   flank: [-5.87, 0, 5.87],
 }
+
+// The great entrance hall inside the front block. Plan from MC.176, heights
+// above its floor solved from A47910 and La Construction moderne plate 18.
+export const vestibule = {
+  floor: 0.75,
+  back: -11.43,
+  front: -1.8,
+  half: 7.5,
+  length: 9.63,
+  greca: 3.84,
+  sill: 2.08,
+  // Top of the painted frieze at the sides and over the middle.
+  low: 6.16,
+  high: { half: 3.64, top: 7.23 },
+  axis: { inner: 2.87, outer: 6.27, arch: 4.57, out: 0.33 },
+  apse: { r: 2.06, rise: 1.89 },
+  arch: { r: 1.02, spring: 2.07 },
+  vault: { r: 7.69, y: 3.74 },
+  side: { half: 3.36, spring: 6.3, rise: 3.3, deep: 0.75 },
+  light: { r: 1.8, spring: 4.85, sill: 0.34 },
+  glass: { half: 0.8, sill: 2.37, spring: 4.97 },
+  clere: { half: 0.7, sill: 7.69, head: 9.6, pitch: 2.46 },
+  dado: { out: 0.4 },
+  dais: [
+    { top: 0.17, half: 2.2, out: 1.55, round: 0.4 },
+    { top: 0.36, half: 1.98, out: 0.85, round: 0.07 },
+  ],
+  bowl: { a: 1.15, b: 0.97, z: -11.6 },
+  door: { half: 1.06, top: 4.27, back: -0.42 },
+  // Place and turn of each chair along the walls.
+  chairs: [
+    [-6.62, -8.6, 100],
+    [-6.35, -10.65, 60],
+    [6.62, -8.6, -100],
+    [6.62, -4.6, -80],
+  ],
+}
+
+// Where a visitor can stand indoors, in the frame of the pavilion.
+export function hallOpen(x: number, z: number, pad: number) {
+  const { back, front, door, dado, half, dais, chairs } = vestibule
+  const side = Math.abs(x)
+  if (z > front - 0.3 - pad) {
+    if (side < 2.4) return side < door.half - pad && z < 1.4
+    // The photographer of A47910 stood back against the wall by the door.
+    return z < front + 0.05 && side > 5.6 && side < 6.2
+  }
+  // Column bases and the marble blocks at both ends close the room.
+  if (z < back + 0.95 + pad || side > half - dado.out - pad) return false
+  if (side < dais[0].half + dais[0].round + pad && z < back + dais[0].out + pad) return false
+  return !chairs.some(([u, v]) => Math.hypot(x - u, z - v) < 0.3 + Math.min(pad, 0.25))
+}
+// The way in from the avenue, for whoever is sent there by a click.
+export const hallWay = [
+  [0, 5],
+  [0, 1.2],
+  [0, -3.4],
+  [0, -6.2],
+  [4.6, -6.6],
+].map(([x, z]) => {
+  const a = (bearing * Math.PI) / 180
+  return {
+    x: front.x + x * Math.cos(a) - z * Math.sin(a),
+    z: front.z + x * Math.sin(a) + z * Math.cos(a),
+  }
+})
