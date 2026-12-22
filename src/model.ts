@@ -32,6 +32,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { deckHeight } from './south/ironGateSites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
@@ -371,6 +372,7 @@ export function groundHeight(x: number, z: number) {
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
+  if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
