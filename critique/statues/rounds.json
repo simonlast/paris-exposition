@@ -240,12 +240,17 @@
     "animal": true
   },
   "court-garland": {
-    "shape": "de92e26002029806",
+    "shape": "ba82e42906dd87ee",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "1: the shoulder of the raised arm is missing, head off to one side",
-    "date": "2026-12-22",
-    "before": "de92e26002029806"
+    "human": true,
+    "ratios": {
+      "plate": "A47965S",
+      "head": [14.4, 14.3],
+      "headWidth": [12.9, 13.3]
+    },
+    "bad": 3.5,
+    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
+    "date": "2026-12-22"
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
