@@ -7,7 +7,29 @@ const stone = 0xcfbfa2,
   // Last regilded in 1869. Postcard 696 shows a dome darker than the sky in
   // every part, so the leaf is dull and the lead has weathered.
   gilt = 0x97763f,
-  lead = 0x6a675b
+  lead = 0x6a675b,
+  bronze = 0x4b5247,
+  dark = 0x25282a
+
+// West half of the lawns painted by tools/parisCity.py.
+const lawns: [number, number][][] = [
+  [
+    [-92, 647],
+    [-31.3, 637.2],
+    [-29, 642.4],
+    [-92, 714],
+  ],
+  [
+    [-20, 647],
+    [-55.6, 718],
+    [-86, 718],
+  ],
+  [
+    [-9.8, 650],
+    [-9.8, 718],
+    [-50.6, 718],
+  ],
+]
 
 // Hôtel des Invalides from the esplanade. The north front, court ranges and
 // church follow the published overall dimensions: a 196 m front, and a dome
@@ -65,14 +87,101 @@ function forecourt(m: Mass) {
       m.box(u, 0.3, z + 0.4, 0.9, 0.7, 2.2, 0x4b4a40, Finish.iron)
       m.beam([u, 1.2, z + 1.4], [u, 1.6, z - 2.2], 0.45, 0x5b6255, Finish.iron)
     }
-    // Lodges beside the gate.
+    // Lodges beside the gate, under a stepped stone cap and a trophy. The
+    // photograph from the roof, 101069, shows carved panels on their faces.
     const u = both(-11.3)[side]
-    m.box(u, 0, 620, 5.4, 4.6, 5.4, stone)
-    m.box(u, 4.6, 620, 6, 0.4, 6, pale)
-    m.roof(u, 5, 620, 5.8, 2.4, 5.8, 2.9, slate)
+    m.box(u, 0, 620, 5.8, 0.7, 5.8, pale)
+    m.box(u, 0.7, 620, 5.2, 3.5, 5.2, stone)
+    m.box(u, 1.2, 622.7, 3.1, 2.5, 0.12, 0x9c8c70)
+    m.box(u, 4.2, 620, 6, 0.42, 6, pale)
+    m.box(u, 4.62, 620, 4.9, 0.55, 4.9, stone)
+    m.box(u, 5.17, 620, 3.6, 0.5, 3.6, pale)
+    m.box(u, 5.67, 620, 1.9, 0.4, 1.9, stone)
+    m.turned(
+      u,
+      620,
+      [
+        [0.75, 6.05],
+        [0.85, 6.5],
+        [0.45, 7],
+        [0.5, 7.3],
+        [0.1, 7.7],
+      ],
+      8,
+      bronze,
+      Finish.iron,
+    )
     for (let x = -8.4; x < axis - 2.5; x += 0.5)
-      m.box(both(x)[side], 0, 618, 0.07, 3.4, 0.07, 0x25282a, Finish.iron)
-    m.box(both(-3.9)[side], 0, 618, 0.9, 4.4, 0.9, pale)
+      m.box(both(x)[side], 0, 618, 0.07, 3.4, 0.07, dark, Finish.iron)
+    m.beam([both(-8.7)[side], 3.1, 618], [both(-3.9)[side], 3.1, 618], 0.1, dark)
+    m.box(both(-4.5)[side], 0, 618, 0.9, 5.2, 0.6, dark, Finish.iron)
+    // The iron arch over the drive.
+    for (let i = 0; i < 6; i++) {
+      const point = (k: number): [number, number, number] => {
+        const t = (k / 12) * Math.PI
+        return [both(axis - 2.7 * Math.cos(t))[side], 5.2 + 1.3 * Math.sin(t), 618]
+      }
+      m.beam(point(i), point(i + 1), 0.36, dark)
+    }
+    // Heavy guns and a rank of small ones on the forecourt.
+    const g = both(-24)[side]
+    for (const s of [-1, 1])
+      m.at(g + s * 0.95, 0, 628, 0, () => {
+        for (let k = 0; k < 10; k++) {
+          const t = (k / 10) * 2 * Math.PI,
+            v = ((k + 1) / 10) * 2 * Math.PI
+          m.beam(
+            [0, 0.85 + 0.8 * Math.sin(t), 0.8 * Math.cos(t)],
+            [0, 0.85 + 0.8 * Math.sin(v), 0.8 * Math.cos(v)],
+            0.16,
+            bronze,
+          )
+          if (k % 2) m.beam([0, 0.85, 0], [0, 0.85 + 0.8 * Math.sin(t), 0.8 * Math.cos(t)], 0.08, bronze)
+        }
+      })
+    m.beam([g, 1.3, 628.5], [g + (side ? -1 : 1) * 3.2, 1.9, 626.6], 0.5, bronze)
+    m.beam([g, 0.9, 628], [g + (side ? 1 : -1) * 4, 0.2, 629.6], 0.45, bronze)
+    for (let k = 0; k < 9; k++)
+      m.beam([both(-21 + k)[side], 0.5, 623.6], [both(-20.4 + k)[side], 0.7, 626], 0.22, bronze)
+    // Low iron railings and clipped yews follow the edge of every lawn.
+    for (const lawn of lawns)
+      lawn.forEach(([x, z], i) => {
+        const [p, q] = lawn[(i + 1) % lawn.length]
+        const long = Math.hypot(p - x, q - z)
+        const spot = (d: number, inwards: number): [number, number] => {
+          const cx = lawn.reduce((t, c) => t + c[0], 0) / lawn.length,
+            cz = lawn.reduce((t, c) => t + c[1], 0) / lawn.length
+          const nx = -(q - z) / long,
+            nz = (p - x) / long,
+            way = Math.sign((cx - x) * nx + (cz - z) * nz) * inwards
+          return [both(x + ((p - x) * d) / long + nx * way)[side], z + ((q - z) * d) / long + nz * way]
+        }
+        for (const y of [0.45, 0.9]) {
+          const [e, f] = spot(0, -0.3),
+            [g, h] = spot(long, -0.3)
+          m.beam([e, y, f], [g, y, h], 0.05, dark)
+        }
+        for (let d = 0; d < long; d += 2.6) {
+          const [e, f] = spot(d, -0.3)
+          m.beam([e, 0, f], [e, 0.95, f], 0.06, dark)
+        }
+        for (let d = 4; d < long - 2; d += 8.5) {
+          const [e, f] = spot(d, 1.1)
+          m.turned(
+            e,
+            f,
+            [
+              [0.35, 0],
+              [0.75, 0.35],
+              [0.45, 1.3],
+              [0.05, 2.2],
+            ],
+            7,
+            0x26301d,
+            Finish.iron,
+          )
+        }
+      })
   }
 }
 

@@ -201,10 +201,59 @@ const siteLight = `
   }
 `
 
+// The sun is a disc, half a degree wide. A shadow is crisp behind its leaf and
+// spreads with the distance the light has travelled since. Three comparisons
+// ask whether the caster stands at least 1, 3 and 7 m towards the sun, and the
+// filter widens to suit. The widest radius is twice what the disc alone gives,
+// since the crowns cast from fewer, larger leaves, and wind and a long
+// exposure soften the dapples in the 1925 plates further.
+export const sunEdges = [
+  { beyond: 1, radius: 0.022 },
+  { beyond: 3, radius: 0.052 },
+  { beyond: 7, radius: 0.1 },
+]
+const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].radius : 0)).toFixed(4))
+const sunShadow = `
+  // Leaves set fewer. Their own texture hides the grain.
+  #ifndef SUN_TAPS
+  #define SUN_TAPS 16
+  #endif
+  uniform vec2 shadowSpan;
+  float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun){
+    vec3 s=q.xyz/q.w;
+    s.z+=bias;
+    if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
+    float a=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    vec2 k=vec2(cos(a),sin(a)),j=vec2(-k.y,k.x);
+    vec2 r=shadowSpan.x*vec2(.07);
+    vec3 far=1.-vec3(
+      texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
+      texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
+      texture(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y)));
+    float wide=dot(far,vec3(${steps.join()}));
+    float least=radius/size.x;
+    if(wide<=0.){
+      r=vec2(.7*least);
+      return .25*(texture(map,vec3(s.xy+r*k,s.z))+texture(map,vec3(s.xy-r*k,s.z))
+        +texture(map,vec3(s.xy+r*j,s.z))+texture(map,vec3(s.xy-r*j,s.z)));
+    }
+    // A slanted face falls away under the wider filter.
+    float slope=clamp(dot(n,sun),.2,1.);
+    s.z-=wide*sqrt(1.-slope*slope)/slope*shadowSpan.y;
+    r=vec2(max(least,wide*shadowSpan.x));
+    float light=0.;
+    for(int i=0;i<SUN_TAPS;i++){
+      light+=texture(map,vec3(s.xy+sqrt((float(i)+.5)/float(SUN_TAPS))*r*k,s.z));
+      k=k*-.73737+vec2(-k.y,k.x)*.67549;
+    }
+    return light/float(SUN_TAPS);
+  }
+`
+
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
-function bindFade(scene: T.Scene, origin: T.Vector3, site: ReturnType<typeof siteSun>) {
+function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: ReturnType<typeof siteSun>) {
   // A photograph has no fade radius. It hands over at the edge of its map.
   const fade = `farWeight(vDirectionalShadowCoord[ i ].xy)`
   const lights = T.ShaderChunk.lights_fragment_begin
@@ -213,9 +262,10 @@ function bindFade(scene: T.Scene, origin: T.Vector3, site: ReturnType<typeof sit
   const distant = (fn?: string) => {
     const point = 'cameraPosition + eyeOffset'
     const far = `siteLight(${point}, geometryNormal * mat3(viewMatrix), solarDirection)`
+    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], geometryNormal * mat3(viewMatrix), solarDirection)`
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
-      `mix($&, ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far}, ${fade})`,
+      `mix(${near}, ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far}, ${fade})`,
     )
   }
   const chunk = distant()
@@ -238,21 +288,23 @@ function bindFade(scene: T.Scene, origin: T.Vector3, site: ReturnType<typeof sit
     bound.add(mat)
     const previous = mat.onBeforeCompile
     const key = mat.customProgramCacheKey()
-    const span = mat.userData.deckShadow === true
+    const deck = mat.userData.deckShadow === true
     const bank = mat.userData.bankShadow === true
     mat.customProgramCacheKey = () =>
-      key + (span ? '-shadow-deck' : bank ? '-shadow-bank' : '-shadow-focus')
+      key + (deck ? '-shadow-deck' : bank ? '-shadow-bank' : '-shadow-focus')
     mat.onBeforeCompile = (shader, renderer) => {
       previous.call(mat, shader, renderer)
       shader.uniforms.shadowFocus = { value: origin }
+      shader.uniforms.shadowSpan = { value: span }
       Object.assign(shader.uniforms, site.uniforms)
       shader.fragmentShader =
         'uniform vec3 shadowFocus;\n' +
+        sunShadow +
         siteLight +
-        (span ? deckLight : bank ? bankLight : '') +
+        (deck ? deckLight : bank ? bankLight : '') +
         shader.fragmentShader.replace(
           '#include <lights_fragment_begin>',
-          span ? bridge : bank ? quay : chunk,
+          deck ? bridge : bank ? quay : chunk,
         )
     }
   })
@@ -260,8 +312,10 @@ function bindFade(scene: T.Scene, origin: T.Vector3, site: ReturnType<typeof sit
 
 export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const focus = new T.Vector3()
+  // Map units per metre, across the light and along it.
+  const span = new T.Vector2()
   const site = siteSun(sun)
-  bindFade(scene, focus, site)
+  bindFade(scene, focus, span, site)
   const right = new T.Vector3(),
     up = new T.Vector3(),
     direction = new T.Vector3()
@@ -334,6 +388,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
     shadow.radius = r === 32 ? 2.4 : detail ? 1.6 : 1
     Object.assign(camera, { left: -r, right: r, top: r, bottom: -r })
     camera.updateProjectionMatrix()
+    span.set(1 / (2 * r), 1 / (camera.far - camera.near))
     sun.position.copy(target.position).addScaledVector(direction, 270)
     return true
   }

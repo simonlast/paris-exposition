@@ -172,7 +172,7 @@ test('Nobody is pulled back from the camera of a photograph', () => {
     const { view, fov } = departure(m, 1.6)
     assert.deepEqual([view.x, view.z, view.y], [m.x, m.z, m.eye], m.id)
     assert.ok(fov >= m.fov - 1e-9 && fov < 90, m.id)
-    const hash = bookmark({ view, index: 0, screen: 'explore' }, new URLSearchParams())
+    const hash = bookmark({ view, index: 0, screen: 'explore' }, new URLSearchParams({ fov }))
     const kept = parseBookmark(hash)
     assert.ok(kept && Math.abs(kept.view.y - m.eye) < 1e-3, m.id + ' link')
     for (const [dx, dz] of [
