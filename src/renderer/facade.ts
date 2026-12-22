@@ -430,16 +430,6 @@ if(kind!=PLAIN){
         shift=vec2(dice(id+3.),dice(id+31.));
         if(px<.02) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.014;
       }
-      if(px<.02){
-        float keep=1.-smoothstep(.008,.02,px),e=max(px,.0016);
-        vec2 p=uv*.8+shift;
-        vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
-        float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
-        vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
-        bump-=(along*rise.x+across*rise.y)*clamp(.0035/e,0.,2.)*keep;
-        tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
-      }
-      tone+=.30*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
       if(box){
@@ -514,6 +504,20 @@ if(kind!=PLAIN){
       layer=3.;scale=1.4;relief=2.2;finishRough=.34;finishMetal=.72;
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
+    }
+    if(skin==CAST||skin==PLASTER||skin==COAT){
+      // Pores and grit up close, slow stains farther off, both from a scan.
+      float much=skin==CAST?1.:skin==COAT?.45:.7;
+      if(px<.02){
+        float keep=(1.-smoothstep(.008,.02,px))*much,e=max(px,.0016);
+        vec2 p=uv*.8+shift;
+        vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
+        float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
+        vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
+        bump-=(along*rise.x+across*rise.y)*clamp(.0035/e,0.,2.)*keep;
+        tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
+      }
+      tone+=.30*much*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.);
     }
     // Past a few centimetres per pixel every scan averages to its mean.
     float close=1.-smoothstep(.024,.036,px);
@@ -590,20 +594,20 @@ if(kind!=PLAIN){
       float splash=1.-smoothstep(.05,.42+1.4*max(0.,patchy),up);
       diffuseColor.rgb*=1.-upright*splash*.24*vec3(.85,1.,1.18);
     }
-    if(skin==CAST&&upright>0.){
+    if((skin==CAST||skin==PLASTER)&&upright>0.){
       // Rain leaves thin dark threads, close together under a ledge and here
       // and there in groups (the plinths in A45501S and A46215S).
       vec2 group=vec2(.55,.031);
       float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
-      float under=box?exp(-(reach.y-spot.y)*1.1):.25;
-      diffuseColor.rgb*=1.-upright*(rainThreads(uv,px,.15+.85*many)+.14*many)*(.24+.2*under)*vec3(.92,1.,1.1);
+      float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
+      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(rainThreads(uv,px,.15+.85*many)+.14*many)*(.24+.2*under)*vec3(.92,1.,1.1);
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving.
       float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
       diffuseColor.rgb*=1.-upright*(.20*splash+.45*exp(-up*55.))*vec3(.82,1.,1.2);
     }
-    if(axis!=1&&box&&(skin==PLASTER||skin==STONE)&&reach.y-spot.y<3.5){
+    if(axis!=1&&box&&skin==STONE&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;
       vec2 run=vec2(1.15,.05);
       float streak=textureGrad(wear,uv*run+vPart.w,dx*run,dy*run).g*2.;
@@ -612,7 +616,7 @@ if(kind!=PLAIN){
       diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
     }
     float foot=max(0.,world.y)+.5*step(world.y,-.4);
-    float grit=skin==CAST?0.:(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
+    float grit=skin==CAST||skin==PLASTER?0.:(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
     diffuseColor.rgb*=1.-grit*vec3(.20,.25,.31);
     finishRough=mix(finishRough,.95,.6*grit);
     float dust=smoothstep(.7,.95,level)*(skin==ZINC||skin==SLATE?.25:1.);
