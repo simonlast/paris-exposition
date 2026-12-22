@@ -21,7 +21,6 @@ export const forms = [
   ['boat-bow', 'Poiret bow', 'deck'],
   ['delices-cords', 'Délices cords', 'tube'],
   ['poiret-arm', 'Poiret arm', 'tube'],
-  ['boat-line0.15', '', 'tube'],
 ] as const
 
 export function decodeForms(data: ArrayBuffer) {

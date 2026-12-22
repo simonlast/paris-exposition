@@ -1,11 +1,13 @@
 """Pack a height field from relief.py as a panel the walk can load.
 
   python panel.py relief.npz public/sculpture/name [--faces 30000 --far 2500]
-                  [--map 1024] [--depth 1] [--back 0.02]
+                  [--map 1024] [--depth 1] [--back 0.02] [--cut]
 
 Writes the same three files as pack.py. The panel faces +z, its foot is at y 0,
 its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
+cut keeps the heights as they are and leaves out all that lies behind the wall, for
+carving whose outline is not a rectangle.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame.
 """
 import argparse
@@ -19,11 +21,13 @@ p.add_argument('relief'), p.add_argument('out')
 p.add_argument('--faces', type=int, default=30000), p.add_argument('--far', type=int, default=2500)
 p.add_argument('--map', type=int, default=1024), p.add_argument('--depth', type=float, default=1)
 p.add_argument('--back', type=float, default=0.02)
+p.add_argument('--cut', action='store_true')
 a = p.parse_args()
 d = np.load(a.relief)
 h, W = d['h'].astype(np.float32), float(d['metres'])
 lo, hi = np.percentile(h, [0.2, 99.8])
-h = (np.clip(h, lo, hi) - lo) * a.depth + a.back
+if not a.cut:
+    h = (np.clip(h, lo, hi) - lo) * a.depth + a.back
 R, C = h.shape
 cell = W / C
 H = R * cell
@@ -40,6 +44,8 @@ def sheet(z, rim=True):
     i = np.arange(r * c).reshape(r, c)
     A, B, D, E = (q.ravel() for q in (i[:-1, :-1], i[:-1, 1:], i[1:, :-1], i[1:, 1:]))
     f = np.vstack([np.stack([A, D, B], 1), np.stack([B, D, E], 1)])
+    if a.cut:
+        f = f[(v[f, 2] > 0).any(1)]
     if kept is not None:
         m = cv2.resize(np.uint8(kept), (c, r), interpolation=cv2.INTER_NEAREST).ravel() > 0
         f = f[m[f].all(1)]

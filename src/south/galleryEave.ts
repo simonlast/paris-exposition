@@ -231,7 +231,10 @@ export function awning(part = 1, brown = false) {
     // Small frosted lamp in a dark cup under the bracket's nose.
     add(
       painted(new T.CylinderGeometry(0.03, 0.03, 0.02, 8).translate(x, 4.94 + up, 0.915), 0x2d2723),
-      painted(new T.CylinderGeometry(0.024, 0.02, 0.045, 8).translate(x, 4.912 + up, 0.915), brown ? 0x857a6b : 0xa79b87),
+      painted(
+        new T.CylinderGeometry(0.024, 0.02, 0.045, 8).translate(x, 4.912 + up, 0.915),
+        brown ? 0x857a6b : 0xa79b87,
+      ),
     )
   }
   // Fascia of terracotta slabs, their joints left open.

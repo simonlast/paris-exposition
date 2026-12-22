@@ -224,7 +224,11 @@
    "37b"
   ],
   "files": [
-   "south/sevres.webp"
+   "south/sevres.webp",
+   "sculpture/nympheas-girl-normal.webp",
+   "sculpture/nympheas-girl-shade.webp",
+   "sculpture/nympheas-girl-tone.webp",
+   "sculpture/nympheas-girl.bin"
   ],
   "shows": "The south-west arch of the Jardin des Nymphéas square on. Every pale vein of its marble can be read."
  },
@@ -1010,6 +1014,18 @@
   "shows": "The same front from the opposite wall, over the marble slabs and the beds.",
   "files": [
    "paintings/classe-7-right.webp"
+  ]
+ },
+ "A47966S": {
+  "supports": [
+   "7",
+   "gate-or"
+  ],
+  "shows": "The same view at full size: both figures on the lawn, their plinths and the reliefs.",
+  "files": [
+   "sculpture/court-garland.bin",
+   "sculpture/court-garland-normal.webp",
+   "sculpture/court-garland-shade.webp"
   ]
  },
  "A47973": {

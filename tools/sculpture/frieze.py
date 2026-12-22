@@ -13,12 +13,13 @@ from PIL import Image
 from scipy import fft, ndimage
 from scipy.spatial import cKDTree
 from skimage import measure
+import far
 import pack
 
 p = argparse.ArgumentParser()
 p.add_argument('figures'), p.add_argument('name'), p.add_argument('out')
 p.add_argument('--faces', type=int, default=22000)
-p.add_argument('--far', type=int, default=1800)
+p.add_argument('--far', type=int, default=6000)
 p.add_argument('--map', type=int, default=1024)
 p.add_argument('--cells', type=int, default=480)
 a = p.parse_args()
@@ -144,7 +145,8 @@ def figure(spec):
     left, top = metres(x0 + xs.min() / w * (x1 - x0), y0 + ys.min() / h * (y1 - y0))
     right, low = metres(x0 + xs.max() / w * (x1 - x0), y0 + ys.max() / h * (y1 - y0))
     k = np.array([(right - left) / (hi[0] - lo[0]), (top - low) / (hi[1] - lo[1])])
-    size = float(np.sqrt(k.prod()))
+    # Heads must stay below the blocks over them, so a broad figure goes by height.
+    size = float(k[1] if spec.get('fit') == 'height' else np.sqrt(k.prod()))
     deep = min(size, spec.get('depth', 1.0) / (hi[2] - lo[2]))
     pack.log('across, up', k.round(3), 'deep', round(deep / size, 2))
     v = (v - [(lo[0] + hi[0]) / 2, lo[1], lo[2]]) * [size, size, deep]
@@ -206,7 +208,8 @@ at = [float(v[:, 0].min() + v[:, 0].max()) / 2, float(v[:, 1].min()), 0]
 v = v - at
 json.dump([round(q, 3) for q in at[:2]], open(a.out + '-at.json', 'w'))
 lv, lf = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=a.faces, agg=4)
-fv, ff = fast_simplification.simplify(lv, lf.astype(np.int32), target_count=a.far, agg=7)
+score, fv, ff, _ = far.coarse((lv, lf.astype(np.int32)), a.far)
+pack.log('far shape', round(float(score), 3))
 hn = pack.normals(v, f)
 ln = hn[cKDTree(v).query(lv)[1]]
 atlas = xatlas.Atlas()

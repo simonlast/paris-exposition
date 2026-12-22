@@ -1,5 +1,5 @@
 import { Color, Vector3 } from 'three'
-import { type Form, type XYZ } from '../cours/form.ts'
+import type { Finish, Form, XYZ } from '../cours/form.ts'
 import type { P } from './alsace.ts'
 import { weathered } from './masonry.ts'
 
@@ -62,6 +62,7 @@ export function cut(
   tone: (x: number, y: number) => number,
   colour = white,
   inner?: number,
+  finish: Finish = 'stucco',
 ) {
   const [l, b, r, t] = area
   const edge = 0.06
@@ -75,7 +76,7 @@ export function cut(
       Math.min(t, Math.max(...ys) + edge),
     ] as const
   })
-  f.use('stucco', colour)
+  f.use(finish, colour)
   weathered(f, area, 0, colour, boxes, tone, 0.22)
   holes.forEach((hole, i) => {
     const line = turnsLeft(hole) ? hole : [...hole].reverse()
