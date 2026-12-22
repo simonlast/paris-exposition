@@ -4,6 +4,58 @@
 
 [All views](../climb.md)
 
+## A45530
+
+**Delza** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45530/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 73 | 72 | 73 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The stone colour and surface are off. The photograph shows warm tan, rough, speckled render; the scene is cool pale grey and smooth, and the top edges and far shops turn almost white.
+2. The tall piers on the right are wrong. The photograph shows a clear square pier with a curled scroll top and a flat ornamented face beside it; the scene has a jumble of thin overlapping strips with a small broken scroll.
+3. The shops at left differ. The photograph shows a white curved-top door and window, leafy panels close to the wall colour and a yellow lettered awning; the scene has a bare white grid over a dark opening, harsh blocky panels and a blank cream awning.
+
+**release 11, round 1: 2 of 4 off**
+
+layout 2 · shape 2.5 · art 2 · materials 2 · light 2 · beauty 2
+
+1. The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
+2. The row of towers: broad, deep brown pilasters that rise from the pavement to a curled scroll, six towers in all. The scene has thin broken strips with stuck-on hoods, five towers, and a coping that cuts through one of them.
+3. The walls: warm, rough buff-brown. The scene has chalky cream and grey-green planes with cloudy smears.
+4. Across the way: a panelled white shop front, a full Gimel window, script on the yellow awning, a ribbed dome and paired urns on a balustrade. The scene has a bare grid before a black hole, a few boxes, a blank awning, a smooth dome and a tree.
+5. The ground: a low, irregular step along the shops and worn plinths. The scene has a flat sheet, and corner plinths made of separate blocks that do not meet.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted panels under the arch | fail | pass | Ruler-straight beams where the real ones sag. |
+| Delza shop front and disc | fail | pass | The corner plinth is two boxes with a dark slot between them. |
+| Carved gable of the arch | fail | fail | Rows of one spiral with melted ripples. |
+| Row of shops and towers | fail | fail | The first tower is a bundle of thin strips. |
+| Shops across the bridge and spire | fail | fail | A bare white grid before a black hole. |
+| Pavement | fail | fail | No step along the shops. |
+| Near the painted panels | fail |  | Every panel is the same print. |
+| Near the shop front | fail |  | A thin flange sticks out under the plinth. |
+| Near the gable | fail |  | Swollen, rounded forms with no undercutting. |
+| Near the row of shops | fail |  | The coping pokes through the face of a tower. |
+| Near the pavement | fail |  | The blocks of the plinth do not meet. |
+
+**9c8e5d48, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The gable carving bleaches almost blank in direct sun and repeats like a stamped sheet close up
+2. The second shop front lost its lettered sign band, which the live version has and the plate shows
+3. Sunlit plaster is chalk white and smooth; the plate is warm tan with grain, joints and stains
+4. Plain brown fields under the arch are flat, and the cross ribs are ruler straight where the plate's sag
+5. The far shops across the bridge: the white grille hangs in the opening and the yellow lettered awning is plain white
+6. Plinths do not meet at the corner, a blue ledge juts out, and shadows on the flutes are saw-toothed
+
+**Next:** The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
+
 ## 753
 
 **D.I.M. · South approach** · matters 4 of 5
@@ -116,47 +168,6 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 7. Pillar crowns are tall smooth dark brown drums; the plate's are lower, carved and as pale as the wall
 8. No carved panels over the first awning shop, and the far end pier is a flat blank
 9. The road is a smooth blur with none of the plate's broken surface; the sky is empty white
-
-## A45530
-
-**Delza** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45530/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 73 | 72 | 73 |
-
-**release 8, first look: 2 of 4 off**
-
-1. The stone colour and surface are off. The photograph shows warm tan, rough, speckled render; the scene is cool pale grey and smooth, and the top edges and far shops turn almost white.
-2. The tall piers on the right are wrong. The photograph shows a clear square pier with a curled scroll top and a flat ornamented face beside it; the scene has a jumble of thin overlapping strips with a small broken scroll.
-3. The shops at left differ. The photograph shows a white curved-top door and window, leafy panels close to the wall colour and a yellow lettered awning; the scene has a bare white grid over a dark opening, harsh blocky panels and a blank cream awning.
-
-**release 11, round 1: 2 of 4 off**
-
-layout 2 · shape 2.5 · art 2 · materials 2 · light 2 · beauty 2
-
-1. The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
-2. The row of towers: broad, deep brown pilasters that rise from the pavement to a curled scroll, six towers in all. The scene has thin broken strips with stuck-on hoods, five towers, and a coping that cuts through one of them.
-3. The walls: warm, rough buff-brown. The scene has chalky cream and grey-green planes with cloudy smears.
-4. Across the way: a panelled white shop front, a full Gimel window, script on the yellow awning, a ribbed dome and paired urns on a balustrade. The scene has a bare grid before a black hole, a few boxes, a blank awning, a smooth dome and a tree.
-5. The ground: a low, irregular step along the shops and worn plinths. The scene has a flat sheet, and corner plinths made of separate blocks that do not meet.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Painted panels under the arch | fail | pass | Ruler-straight beams where the real ones sag. |
-| Delza shop front and disc | fail | pass | The corner plinth is two boxes with a dark slot between them. |
-| Carved gable of the arch | fail | fail | Rows of one spiral with melted ripples. |
-| Row of shops and towers | fail | fail | The first tower is a bundle of thin strips. |
-| Shops across the bridge and spire | fail | fail | A bare white grid before a black hole. |
-| Pavement | fail | fail | No step along the shops. |
-| Near the painted panels | fail |  | Every panel is the same print. |
-| Near the shop front | fail |  | A thin flange sticks out under the plinth. |
-| Near the gable | fail |  | Swollen, rounded forms with no undercutting. |
-| Near the row of shops | fail |  | The coping pokes through the face of a tower. |
-| Near the pavement | fail |  | The blocks of the plinth do not meet. |
-
-**Next:** The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
 
 ## CNAM-XI-23
 

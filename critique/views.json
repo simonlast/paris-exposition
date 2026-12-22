@@ -651,6 +651,30 @@
       "worst": "The blocks of the plinth do not meet."
      }
     ]
+   },
+   {
+    "release": "9c8e5d48",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The gable carving bleaches almost blank in direct sun and repeats like a stamped sheet close up",
+     "The second shop front lost its lettered sign band, which the live version has and the plate shows",
+     "Sunlit plaster is chalk white and smooth; the plate is warm tan with grain, joints and stains",
+     "Plain brown fields under the arch are flat, and the cross ribs are ruler straight where the plate's sag",
+     "The far shops across the bridge: the white grille hangs in the opening and the yellow lettered awning is plain white",
+     "Plinths do not meet at the corner, a blue ledge juts out, and shadows on the flutes are saw-toothed"
+    ],
+    "holds": "The painted panels under the arch now have the plate's dark ground, ochre and dull rose flowers, and the pilaster ornament ends in its pointed shield."
    }
   ],
   "pictures": [
