@@ -194,9 +194,9 @@ function southwestLanding() {
   }
   relief('poiret-bank', () => strip(false), 0, -9, 0, 1, 3.12, 1, 0xcbbca3)
   relief('poiret-lip', () => strip(true), 0, -6.25, 0, 1, 0.52, 1, trim)
-  // A45420S. Preserve the two braced members and three breaks. The
+  // A45420S. Two braced members with breaks. The
   // foot straps follow the crossfall where the narrower quay meets it.
-  function barrier(a: number, b: number, n: number, join = false) {
+  function barrier(a: number, b: number, n: number) {
     const length = b - a,
       tilt = westEdge(b) - westEdge(a)
     const mid = (a + b) / 2
@@ -211,7 +211,7 @@ function southwestLanding() {
         0x9d8f77,
         (Math.atan2(tilt, length) * 180) / Math.PI,
       )
-    for (let i = join ? 1 : 0; i <= n; i++) {
+    for (let i = 0; i <= n; i++) {
       const x = a + (length * i) / n
       const z = westEdge(x) + 0.86
       const h = (d: number) => -5.88 - 0.32 * T.MathUtils.clamp(d, 0, 0.5)
@@ -231,9 +231,11 @@ function southwestLanding() {
   }
   barrier(-74.58, -63.2, 7)
   barrier(-61.45, -43.47, 11)
-  barrier(-112.8, edgeKnots[2], 18)
-  barrier(edgeKnots[2], -76.4, 4, true)
-  barrier(-126.2, -114.8, 7)
+  // Open at the two gangways of Amours.
+  barrier(-112.8, -106.4, 4)
+  barrier(-104.4, edgeKnots[2], 13)
+  barrier(-79.9, -76.4, 2)
+  // Not in May: A73765X shows the coping bare beside Délices.
 
   const { start, end, back } = westApron
   const middle = (start + end) / 2,
@@ -537,7 +539,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           if (northeast) {
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else {
-            if (!landing || i - along < -127)
+            if (!landing || i - along < -138)
               box(i, -5.92, landing ? westEdge(i - along) + 0.8 : -s * 6, 0.37, 0.54, 0.4, dark)
           }
         }
