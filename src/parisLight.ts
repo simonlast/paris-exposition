@@ -330,6 +330,10 @@ function exposure(id: string): {
       return { sun: paris(182, 8.8), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-60':
       return { sun: paris(180, 14.6), haze: 0.4, strength: 3.4, sky: 0.9, environment: 0.75 }
+    // Copenhagen's pavilions. South and east faces lit, the roof's shadow low on
+    // the piers: a clear morning.
+    case 'CNAM-II-74':
+      return { sun: paris(151, 11.6), haze: 0.1, strength: 5, sky: 0.8, environment: 0.65 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':

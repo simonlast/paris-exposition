@@ -93,6 +93,8 @@ danes.zs.forEach((m, i) => {
       block(pane(b) - 0.75, pane(a) + 0.06, m + e * a, m + e * b)
     }
   }
+  // The front doors are shut. Visitors come in from the terrace.
+  block(glass.mid - 0.1, glass.mid + 0.1, m - 1, m + 1)
   // Tables along the sides and the block in the middle of the room.
   block(back, -43.4, m - s * half, m - s * (half - wall - table.d))
   block(-47.6, -43.4, m + s * half, m + s * (half - wall - table.d))
@@ -113,8 +115,52 @@ export const seats = { x: -50.2, z: 177.4 }
 block(seats.x - 0.75, seats.x + 0.75, seats.z - 1, seats.z + 1)
 // Fluted pedestal with a pot plant in the bed before the south pavilion.
 export const stand = { x: -35.1, z: 185.4 }
-block(stand.x - 0.27, stand.x + 0.27, stand.z - 0.27, stand.z + 0.27)
+
+// Flower beds before the south pavilion, one on each side of the path to the
+// avenue. They fill the cut corners of the two octagon lawns, kerbed towards
+// the pavilions. Kerbs from both plates, lawns from the air photograph.
+type Bed = { edge: [x: number, z: number][]; lawn: [x: number, z: number][] }
+export const beds: Bed[] = [
+  {
+    edge: [
+      [-40.2, 175.6],
+      [-40.9, 175.6],
+      [-36.7, 181.6],
+      [-35.5, 186.25],
+      [-32.3, 186.25],
+    ],
+    lawn: [[-40.2, 178.1]],
+  },
+  {
+    edge: [
+      [-31.6, 194.2],
+      [-32.2, 193.1],
+      [-35.7, 193.1],
+      [-38.7, 196.4],
+      [-38.9, 198.8],
+      [-35.95, 198.8],
+    ],
+    lawn: [],
+  },
+]
+function inBed(x: number, z: number, pad: number) {
+  return beds.some(({ edge, lawn }) => {
+    let odd = false,
+      near = Infinity
+    const line = [...edge, ...lawn]
+    line.forEach(([ax, az], i) => {
+      const [bx, bz] = line[(i + 1) % line.length]
+      const dx = bx - ax,
+        dz = bz - az
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+      near = Math.min(near, Math.hypot(ax + dx * t - x, az + dz * t - z))
+      if (az > z !== bz > z && x < ax + (dx * (z - az)) / dz) odd = !odd
+    })
+    return odd || near < pad
+  })
+}
 
 // The first plot answers for both, so each wall is tested once.
 export const copenhagenHit = (x: number, z: number, pad: number) =>
-  walls.some(([a, b, c, d]) => x > a - pad && x < b + pad && z > c - pad && z < d + pad)
+  walls.some(([a, b, c, d]) => x > a - pad && x < b + pad && z > c - pad && z < d + pad) ||
+  inBed(x, z, pad)

@@ -31,11 +31,12 @@ import {
   type V3,
 } from '../southKit.ts'
 import { pottedPelargoniums } from '../bedding.ts'
+import { mixedBorder } from '../flowerBeds.ts'
 import { bar, clear } from './diamantaires.ts'
 import { mix, noise } from './faience.ts'
 import { letter } from '../signs/sticks.ts'
 import { solid } from '../signs/solid.ts'
-import { bow, danes, deck, jars, pane, seats, stand, table } from './copenhagenSites.ts'
+import { beds, bow, danes, deck, jars, pane, seats, stand, table } from './copenhagenSites.ts'
 
 const { back, half, corner, floor, rise, glass, wall, side, tread, top, stair, platform } = danes
 const pearl = 0xdcdbd4,
@@ -1645,6 +1646,37 @@ const pedestal = () => {
   return fuse(...parts)
 }
 
+// Low stone kerbs of the beds, and their soil.
+function borders() {
+  const parts: T.BufferGeometry[] = []
+  const roll = dice(74)
+  for (const { edge, lawn } of beds) {
+    const soil = new T.Shape([...edge, ...lawn].map(([x, z]) => new T.Vector2(x, -z)))
+    const g = new T.ShapeGeometry(soil).rotateX(-Math.PI / 2).translate(0, 0.07, 0)
+    if (g.attributes.normal.getY(0) < 0) flip(g)
+    parts.push(painted(g, 0x3d3124))
+    for (let i = 1; i < edge.length; i++) {
+      const [a, b] = [edge[i - 1], edge[i]]
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        n = Math.max(1, Math.round(l / 1.1)),
+        turn = Math.atan2(-(b[1] - a[1]), b[0] - a[0])
+      for (const k of range(n)) {
+        const t = (k + 0.5) / n
+        const stone = new T.BoxGeometry(l / n - 0.008 + (k === n - 1 ? 0.1 : 0), 0.24, 0.26)
+        parts.push(
+          painted(
+            stone
+              .rotateY(turn)
+              .translate(a[0] + (b[0] - a[0]) * t, 0.01 + 0.006 * roll(), a[1] + (b[1] - a[1]) * t),
+            mix(0xd2cbbb, 0xbdb5a3, roll()),
+          ),
+        )
+      }
+    }
+  }
+  return fuse(...parts)
+}
+
 // One pavilion, with its side door at +v, or mirrored with it at -v.
 function pavilion(z: number, s: number, twin: number) {
   const sided = (key: string, make: () => T.BufferGeometry) =>
@@ -1703,6 +1735,8 @@ export function copenhague(p: Place) {
       [g1, deck.south],
     ])
       hedge(deck.hedge.x, floor + 0.08, (a + b) / 2, deck.hedge.d - 0.12, 0.72, b - a - 0.1)
+    whole('borders', borders)
+    for (const { edge, lawn } of beds) mixedBorder([...edge, ...lawn], { y: 0.07, front: () => 0.35 })
     whole('pedestal', pedestal, stand.x, 0, stand.z)
     whole('flowerpot', flowerpot, stand.x, 1.46, stand.z, 0, 1.6)
     planting('ball', stand.x, 1.72, stand.z, 0.55, 0.5, 0.55)

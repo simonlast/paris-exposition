@@ -530,6 +530,8 @@ function plinth(w: number, h: number, d: number) {
 export function lambertStand(garden: Garden) {
   // Local x follows the run and the front faces its left-hand side.
   for (const { a, b, blooms } of trellis) {
+    // In the west no fence turns the corner: CNAM-II-74 looks across it.
+    if (garden.side < 0 && b[0] > 29.3 && b[1] < -24.5) continue
     const du = b[0] - a[0],
       dv = b[1] - a[1],
       length = Math.hypot(du, dv)

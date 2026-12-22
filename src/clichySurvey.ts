@@ -48,7 +48,7 @@ export const survey: (Match & { scope: string })[] = [
     pitch: -0.098,
     roll: -0.594,
     fov: 38.475,
-    shift: 0.1115,
+    shift: 0.0485,
     aspect: 960 / 712,
     scope: 'Pillars to 0.7% across · archer and fence stand too far right, gallery depth open',
   },

@@ -9,7 +9,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Diamantaires (36) | -50.5, 267.5 |
 | Iron gateways west of it | Near jambs at (-61.2, 263.4) and (-61.45, 249), on low terraces. `ironGateSites.ts` |
 | Goldscheider (41) | -20, 206.3, front to the avenue |
-| Copenhagen | -46, 189.3 and -46, 155.8 |
+| Copenhagen (43) | Backs on x -52.07, front corners on x -42.33, middles on z 155.75 and 189.41, terrace between them at 1.12 m. Two plates solved together to 2 pixels. All in `copenhagenSites.ts` |
 | Plot 45 | -20, 137.6 |
 | French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 42.98. The eave reaches 1 m past the posts |
 | Foreign gallery (8) | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
@@ -54,6 +54,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
 - Differences from the air photograph, not yet built: the dome of Fontaine, Mulhouse 17 m wide.
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
+- Copenhagen: the robed statue and the king's bust follow outlines only, the plates are too coarse for faces. The name on the north pavilion, its goods and the way from the terrace to the shops are inferred. What grows in the beds before them is a guess.
 - Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.

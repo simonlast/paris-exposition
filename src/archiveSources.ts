@@ -51,6 +51,22 @@ export const archiveSources: Target[] = [
     licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
   },
   {
+    id: 'CNAM-II-74',
+    title: 'Porcelaines et faïences de Copenhague · Helweg-Møller, architect',
+    kind: 'Period photograph',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0235',
+    credit:
+      'H. Thibaud · Rapport général, vol. II, pl. LXXIV · Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr',
+    locator: 'CNAM-II-74',
+    question: 'What stands on the terrace between the two pavilions?',
+    related: 'A45551',
+    preview: 'photos/cnum/CNAM-II-74.jpg',
+    full: 'photos/cnum/CNAM-II-74.jpg',
+    size: '880 × 623',
+    license: 'Non-commercial reuse · terms',
+    licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
+  },
+  {
     id: 'CNAM-II-51',
     title: 'Halte-relais · Marcel Bernard, architect',
     kind: 'Period photograph',
