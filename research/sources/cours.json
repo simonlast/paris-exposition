@@ -44,5 +44,90 @@
   "supports": [
    "83"
   ]
+ },
+ "RP-F-2012-96-155": {
+  "type": "photograph",
+  "title": "Porte d’honneur · from the north",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200588652",
+  "licence": "Public domain",
+  "shows": "Order of the gate’s returns and the open space in the Tourisme tower.",
+  "supports": [
+   "H",
+   "106"
+  ],
+  "image": "photos/rijks/RP-F-2012-96-155.jpg"
+ },
+ "RP-F-2012-96-156": {
+  "type": "photograph",
+  "title": "Pavillon de l’Espagne",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200588653",
+  "licence": "Public domain",
+  "shows": "The whole front.",
+  "supports": [
+   "87"
+  ],
+  "image": "photos/rijks/RP-F-2012-96-156.jpg"
+ },
+ "RP-F-2012-96-157": {
+  "type": "photograph",
+  "title": "Pavillon de la Hollande",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200588654",
+  "licence": "Public domain",
+  "shows": "The whole front.",
+  "supports": [
+   "67"
+  ],
+  "image": "photos/rijks/RP-F-2012-96-157.jpg"
+ },
+ "RP-F-2012-96-158": {
+  "type": "photograph",
+  "title": "Pavillon des Républiques soviétiques",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200588655",
+  "licence": "Public domain",
+  "shows": "The stair, glass wall and signs.",
+  "supports": [
+   "84"
+  ],
+  "image": "photos/rijks/RP-F-2012-96-158.jpg"
+ },
+ "RP-F-2012-96-160": {
+  "type": "photograph",
+  "title": "Le Pavillon de Sèvres",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200588657",
+  "licence": "Public domain",
+  "shows": "The court and its urns.",
+  "supports": [
+   "37"
+  ],
+  "image": "photos/rijks/RP-F-2012-96-160.jpg"
+ },
+ "RP-F-2012-96-161": {
+  "type": "photograph",
+  "title": "Vue de nuit",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Rijksmuseum",
+  "link": "https://id.rijksmuseum.nl/200588684",
+  "licence": "Public domain",
+  "shows": "A colonnade lit at night.",
+  "supports": [
+   "view-esplanade"
+  ],
+  "image": "photos/rijks/RP-F-2012-96-161.jpg"
  }
 }
