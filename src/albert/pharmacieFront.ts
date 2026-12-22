@@ -564,8 +564,16 @@ function cross(f: Form) {
   f.box(3.9, 1.998, -0.0155, 0.1, 0.034, 0.002)
 }
 
-// The sides no visitor photographed, against the neighbours: plain walls (inferred).
+// Towards the clog-maker: black timber from the beam to the eaves over a pale foot (A45700S).
 function back(f: Form) {
-  f.use('stucco', cream, 0.9)
-  f.at(east, 0, north, 180, () => f.box((east - west) / 2, -0.1, -0.1, east - west, 3.2, 0.2))
+  const wide = east - west
+  f.at(east, 0, north, 180, () => {
+    f.use('stucco', cream, 0.9)
+    f.box(wide / 2 + 0.2, -0.1, -0.12, wide - 0.4, 0.8, 0.2)
+    f.use('oak', black)
+    f.board([0, 1, 0], () => {
+      for (let x = -0.02; x < wide; x += 0.24)
+        f.box(x + 0.12, heights.beam[0], -0.06 + 0.006 * f.random(), 0.236, 2.45, 0.2, 0.006)
+    })
+  })
 }

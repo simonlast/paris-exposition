@@ -119,8 +119,8 @@ def check(n=640):
             rect(ink, x, y, w, h, 0)
             # A dark thread runs just inside each side, right across the frame.
             for q in (0.11, 0.89):
-                rect(line, x + q * w - 0.016, y, 0.032, h, 255)
-                rect(line, x, y + q * h - 0.016, w, 0.032, 255)
+                rect(line, x + q * w - 0.022, y, 0.044, h, 255)
+                rect(line, x, y + q * h - 0.022, w, 0.044, 255)
             if not order[j][i]:
                 rect(mid, x + 0.225 * w, y + 0.225 * h, 0.55 * w, 0.55 * h, 255)
                 rect(heart, x + 0.34 * w, y + 0.34 * h, 0.32 * w, 0.32 * h, 255)
@@ -128,7 +128,7 @@ def check(n=640):
             else:
                 for path in signs[order[j][i]]:
                     p = smooth([(x + w * (0.18 + 0.64 * u), y + h * (0.18 + 0.64 * v)) for u, v in path])
-                    cv2.polylines(ink, [np.int32(p * c * 16)], False, 255, round(0.047 * c), cv2.LINE_AA, 4)
+                    cv2.polylines(ink, [np.int32(p * c * 16)], False, 255, round(0.07 * c), cv2.LINE_AA, 4)
     # Blocks never meet exactly: the edge wanders by a thread.
     dx, dy = (noise(n, n, 5, wrap=True) * 0.3 for _ in range(2))
     yy, xx = np.mgrid[:n, :n].astype(np.float32)
@@ -139,9 +139,9 @@ def check(n=640):
         m = cv2.GaussianBlur(m, (0, 0), soft)
         return cv2.remap(m, xx + dx.astype(np.float32) + 8, yy + dy.astype(np.float32) + 8, cv2.INTER_LINEAR)[..., None]
 
-    im = rgb(236, 226, 204) * (1 + 0.012 * noise(n, n, 14, wrap=True))[..., None]
-    im = im + (rgb(164, 122, 86) - im) * print_(mid) * 0.92
-    im = im + (rgb(64, 45, 44) - im) * print_(heart, 5) * 0.95
+    im = rgb(232, 225, 208) * (1 + 0.012 * noise(n, n, 14, wrap=True))[..., None]
+    im = im + (rgb(112, 70, 54) - im) * print_(mid) * 0.95
+    im = im + (rgb(50, 36, 38) - im) * print_(heart, 5) * 0.95
     im = im + (rgb(58, 46, 50) - im) * print_(line) * 0.86
     dark = rgb(43, 37, 46) * (1 + 0.06 * noise(n, n, 1.1, wrap=True) + 0.05 * noise(n, n, 9, wrap=True))[..., None]
     a = print_(ink)
@@ -323,9 +323,26 @@ for i, (kind, x, y, r, a) in enumerate(flowers):
             ax, ay = cx - cos(g) * l * 0.7 * (e == 0), cy - sin(g) * l * 0.7 * (e == 0)
             shapes.append((7, [(ax + cos(h) * l * (0.75 if e else 1.4) * c - sin(h) * l * w, ay + sin(h) * l * (0.75 if e else 1.4) * c + cos(h) * l * w) for c, w in ((0, 0.035), (1, 0.012), (1, -0.012), (0, -0.035))]))
 spot = np.random.default_rng(7)
+# Large leafy sprays: a stem with pointed, toothed leaves that hang from it.
+for i in range(30):
+    x, y, a = spot.uniform(0, W0), spot.uniform(0, H0), spot.uniform(0, 2 * pi)
+    l = spot.uniform(9, 15)
+    for k in range(int(spot.integers(5, 9))):
+        t = k / 7
+        g = a + (1 if k % 2 else -1) * (0.5 + 0.35 * t) + 0.3 * sin(5 * k + i)
+        cx, cy = x + cos(a + 0.5 * t) * l * t, y + sin(a + 0.5 * t) * l * t
+        m = l * (0.55 - 0.2 * t) * spot.uniform(0.8, 1.2)
+        edge = []
+        for e in (1, -1):
+            for q in range(8) if e > 0 else range(8, -1, -1):
+                u = q / 8
+                wide = 0.3 * m * sin(pi * u**0.7) ** 0.8 * (1 if q % 2 else 0.74)
+                edge.append((cx + cos(g) * m * u - sin(g) * wide * e, cy + sin(g) * m * u + cos(g) * wide * e))
+        shapes.append((7 if (i + k) % 3 else 4, edge))
+        shapes.append((6, [(cx + cos(g) * m * u - sin(g) * v, cy + sin(g) * m * u + cos(g) * v) for u, v in ((0.05, 0.22), (0.85, 0.05), (0.85, -0.05), (0.05, -0.22))]))
 taken = [(f[1], f[2], f[3]) for f in flowers if f[0] != 'fern']
 sprigs = 0
-while sprigs < 64:
+while sprigs < 90:
     x, y = spot.uniform(0, W0), spot.uniform(0, H0)
     if any(((x - u + W0 / 2) % W0 - W0 / 2) ** 2 + ((y - v + H0 / 2) % H0 - H0 / 2) ** 2 < (r + 2.2) ** 2 for u, v, r in taken):
         continue
@@ -338,7 +355,7 @@ while sprigs < 64:
         cx, cy = x + cos(d) * l * 1.2, y + sin(d) * l * 1.2
         shapes.append((int(spot.choice([6, 7, 4, 1, 2])), [(cx + cos(d) * l * cos(t) - sin(d) * l * 0.34 * sin(t), cy + sin(d) * l * cos(t) + cos(d) * l * 0.34 * sin(t)) for t in np.linspace(0, 2 * pi, 12, endpoint=False)]))
 for kind, x, y, r, a in sorted(flowers, key=lambda f: f[0] not in ('fern', 'tails')):
-    blossom(kind, x, y, r * (1.0 if kind in ('fern', 'tails', 'bells') else 1.17), a, shapes)
+    blossom(kind, x, y, r * (1.0 if kind in ('fern', 'tails', 'bells') else 0.98), a, shapes)
 
 
 def floral(palettes, ground, w=560, h=673, shadow=None):
@@ -364,9 +381,9 @@ def floral(palettes, ground, w=560, h=673, shadow=None):
 
 
 # Aubergine ground with pale flowers; the same on cream; and on a greyed sage.
-night = [(52, 26, 34), (124, 74, 78), (186, 142, 130), (232, 212, 190), (72, 80, 66), (118, 122, 96), (56, 56, 54), (84, 86, 74)]
-cream = [(66, 40, 48), (112, 70, 80), (170, 120, 120), (238, 222, 204), (74, 84, 76), (112, 120, 100), (128, 132, 116), (92, 100, 88)]
-sage = [(62, 46, 52), (104, 74, 80), (156, 118, 116), (232, 218, 200), (70, 76, 70), (100, 106, 92), (122, 122, 108), (86, 90, 82)]
+night = [(52, 26, 34), (124, 74, 78), (172, 132, 122), (222, 204, 184), (72, 80, 66), (118, 122, 96), (66, 66, 60), (92, 94, 80)]
+cream = [(66, 40, 48), (112, 70, 80), (170, 120, 120), (214, 196, 184), (60, 70, 62), (100, 110, 92), (118, 124, 106), (90, 100, 86)]
+sage = [(62, 46, 52), (104, 74, 80), (156, 118, 116), (206, 192, 176), (58, 64, 58), (92, 98, 84), (108, 110, 96), (82, 88, 76)]
 place('night', floral(night, (36, 29, 36)), 672, 0, 8)
 place('cream', floral(cream, (238, 229, 208)), 1264, 0, 8)
 place('sage', floral(sage, (178, 172, 150)), 0, 700, 8)
@@ -390,7 +407,7 @@ m = np.zeros((h * K, w * K), np.uint8)
 for x, y, l, s in ((60, 60, 90, 9), (92, 90, 60, 6), (150, 180, 70, 6), (212, 40, 120, 10), (236, 100, 50, 7), (300, 200, 80, 7), (344, 70, 100, 8), (372, 150, 60, 5), (24, 210, 80, 5), (186, 250, 50, 4), (268, 262, 44, 5)):
     p = [(x + 4 * sin(0.07 * i + x) + (s * (1 - i / l) ** 0.6) * e, y + i) for e in (-1, 1) for i in (range(0, l, 3) if e < 0 else range(l - 1, -1, -3))]
     cv2.fillPoly(m, [np.int32(np.float32(p) * K * 8)], 255, cv2.LINE_AA, 3)
-a = (small(m, w, h).astype(np.float32) / 255 * np.clip(0.62 + 0.3 * noise(h, w, 1.2, 8), 0, 1))[..., None]
+a = (small(m, w, h).astype(np.float32) / 255 * np.clip(0.1 + 0.08 * noise(h, w, 1.2, 8), 0, 1))[..., None]
 place('table', weave(rgb(46, 39, 41) * (1 + 0.05 * noise(h, w, 2, 12))[..., None] * (1 - a) + rgb(190, 170, 140) * a, False), 948, 700)
 
 # ---- The folding picture card ---------------------------------------------------------
@@ -438,11 +455,11 @@ w, h = 1000, 24
 t = np.zeros(w, np.float32)
 x = 0
 while x < w:
-    d = int(rng.uniform(13, 34))
-    t[x : x + d] = rng.choice([0.16, 0.36, 0.6, 1.0, 1.0])
+    d = int(rng.uniform(9, 26))
+    t[x : x + d] = rng.choice([0.3, 0.55, 0.75, 0.95, 1.0])
     x += d
 t = cv2.GaussianBlur(t[None], (0, 0), 3.2)[0]
-im = rgb(238, 229, 206) * (0.2 + 0.8 * t)[None, :, None] * (1 + 0.05 * noise(h, w, 2.2))[..., None]
+im = rgb(238, 229, 206) * (0.34 + 0.6 * t)[None, :, None] * (1 + 0.05 * noise(h, w, 2.2))[..., None]
 place('strip', im, 500, 1480)
 
 im = rgb(148, 132, 110) * (1 + 0.05 * noise(60, 400, 40, 0.8) + 0.02 * noise(60, 400, 3, 0.5))[..., None]

@@ -301,7 +301,15 @@ function west(m: Mass) {
   }
 }
 
+// The small carving of the front is a shape of its own, shown from close by.
+export function grandPalaisCarving(m: Mass) {
+  const rest = new Mass()
+  rest.fine = m
+  walls(rest)
+  porch(rest)
+}
 export function grandPalais(m: Mass) {
+  m.fine = new Mass()
   flat(m, [ring(outline)], lift(17), zinc, Finish.lead)
   walls(m)
   aprons(m)

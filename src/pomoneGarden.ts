@@ -218,27 +218,18 @@ function arcadeRoof() {
   })
 }
 
-// A45572S. The board's diagonal is visible, the copy is not.
-function southernDisplay() {
-  const stone = 0xbab1a1,
-    iron = 0x322b28
-  const y = southernTerrace.height
-  group(endFixtures.board.x, y, endFixtures.board.z, 90, () => {
-    for (const s of [-1, 1]) {
-      beam(0.322 * s, 0, 0.07, 0.29 * s, 1.76, -0.056, 0.047, 0.056, iron)
-      beam(0.322 * s, 0, -0.23, 0.29 * s, 1.3, 0.028, 0.041, 0.044, iron)
-    }
-    box(0, 1.12, 0, 0.866, 1.43, 0.068, 0x998b72)
-    beam(-0.38, 1.19, 0.04, 0.37, 2.45, 0.04, 0.024, 0.015, 0x52463c)
-  })
-  // The red vertical and pale repeated units are distinct from the
-  // pier grilles. Keep the object anonymous.
-  group(endFixtures.post.x, y, endFixtures.post.z, 0, () => {
-    drum(0, 0, 0, 0.108, 1.68, iron)
-    drum(0, 1.678, 0, 0.213, 1.277, 0x532f27)
-    for (let i = 0; i < 10; i++) drum(0, 1.716 + 0.123 * i, 0, 0.222, 0.062, 0xc5b69a)
-    drum(0, 2.944, 0, 0.233, 0.058, iron)
-    drum(0, 3.0, 0, 0.094, 0.104, stone)
+// A45572S. A striped post seen through the open south end of the arcade. What it
+// was is not known, so it stays plain. The board with a raking batten beside it
+// is part of a shop front: see `board` in galerie/shops.ts.
+function stripedPost() {
+  const iron = 0x322b28
+  group(endFixtures.post.x, 0, endFixtures.post.z, 0, () => {
+    drum(0, 0, 0, 0.17, 2.86, iron)
+    drum(0, 2.86, 0, 0.345, 2.19, 0x532f27)
+    for (let i = 0; i < 14; i++) drum(0, 2.91 + 0.153 * i, 0, 0.36, 0.062, 0xc5b69a)
+    drum(0, 5.05, 0, 0.375, 0.07, iron)
+    drum(0, 5.12, 0, 0.2, 0.13, 0xbab1a1, 28, 0.5)
+    drum(0, 5.25, 0, 0.07, 0.12, 0xbab1a1)
   })
 }
 
@@ -325,7 +316,7 @@ export function pomoneGarden(
   stair()
   boutiques(scene, charts)
   arcadeRoof()
-  southernDisplay()
+  stripedPost()
   forecourtFurniture()
   const bed = pomoneReturn
   group(bed.x, 0, bed.z, 135, () => {

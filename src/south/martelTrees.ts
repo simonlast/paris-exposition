@@ -79,39 +79,10 @@ function tree() {
   return fuse(...parts)
 }
 
-// French colours hanging still from a mast on the roof behind the lawns.
-function colours() {
-  const hang = (u: number, v: number): V3 => [
-    0.04 + 0.3 * u * (0.75 + 0.35 * v) + 0.03 * Math.sin(v * 9 + 4 * u),
-    -3.3 * v,
-    0.07 * Math.sin(u * 13 + v * 3) * (0.4 + v),
-  ]
-  const g = new T.PlaneGeometry(1, 1, 18, 30),
-    p = g.attributes.position,
-    ink = new Float32Array(p.count * 3),
-    tone = new T.Color()
-  for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) + 0.5,
-      v = 0.5 - p.getY(i)
-    p.setXYZ(i, ...hang(u, v))
-    tone.setHex(v + 0.12 * u < 0.36 ? 0x2c3f74 : v + 0.12 * u < 0.68 ? 0xe9e5da : 0xa8322f)
-    ink.set([tone.r, tone.g, tone.b], 3 * i)
-  }
-  g.setAttribute('color', new T.BufferAttribute(ink, 3))
-  g.computeVertexNormals()
-  const back = g.clone()
-  back.index!.array.reverse()
-  const n = back.attributes.normal
-  for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i))
-  return fuse(g, back)
-}
-
 export function martelTrees() {
   // The southern of the two lawns in the air photograph. The northern one lies
   // before pavilion 18 and is laid there.
   lawn(23.7, 339.95, 15.6, 6.3)
   for (const [i, [x, z]] of trees.entries())
     relief('martel-tree', tree, x, 0, z, 1, 1, 1, 0xffffff, i * 90 + (x > 24 ? 0 : 180))
-  box(30, 6.4, 315.4, 0.09, 5.85, 0.09, 0xd9d4c8)
-  relief('martel-flag', colours, 30.02, 11.95, 315.4, 1, 1, 1, 0xffffff)
 }

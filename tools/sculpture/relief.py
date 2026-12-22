@@ -58,6 +58,18 @@ def ledges(view, light, gain):
     return dark * x, -dark * y
 
 
+def fine(view, light, gain, wide):
+    """Slopes of tool marks, hair and leaves, too small for the estimate.
+
+    Within a hand's breadth the light hardly changes, so what is brighter than
+    its surroundings leans towards the light.
+    """
+    tone = np.log(cv2.cvtColor(view, cv2.COLOR_BGR2GRAY).astype(np.float32) + 24)
+    d = np.clip(blur(tone, 1) - blur(tone, wide), -0.7, 0.7) * gain
+    way = np.array(light) / np.hypot(*light)
+    return -way[0] * d, way[1] * d
+
+
 def integrate(gx, gy, breaks=3, tear=0.05):
     """Heights with these slopes, by reweighted least squares."""
     H, W = gx.shape
@@ -102,6 +114,8 @@ if __name__ == '__main__':
     p.add_argument('--broad', type=float, default=0.1, help='forms wider than this share of the panel are flattened')
     p.add_argument('--light', default='0.4,0.9', help='towards the light, right and up')
     p.add_argument('--ledge', type=float, default=2, help='steepness of a fully dark shadow line; 0 for none')
+    p.add_argument('--fine', type=float, default=0, help='strength of the smallest forms, taken from the shading')
+    p.add_argument('--wide', type=float, default=14, help='largest of those forms, in cells of the grid')
     p.add_argument('--again', action='store_true', help='reuse out-flat.png and out-facing.npy')
     a = p.parse_args()
     t = time.time()
@@ -134,6 +148,9 @@ if __name__ == '__main__':
         mask = cv2.erode(mask, np.ones((15, 15)))
     gx, gy = slopes(n, mask, a.broad * W)
     ex, ey = ledges(view, [float(v) for v in a.light.split(',')], a.ledge)
+    if a.fine:
+        fx, fy = fine(view, [float(v) for v in a.light.split(',')], a.fine, a.wide)
+        gx, gy = gx + fx * mask, gy + fy * mask
     h = integrate(gx + ex * mask, gy + ey * mask)
     n = np.dstack([-gx, gy, np.ones_like(gx)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)

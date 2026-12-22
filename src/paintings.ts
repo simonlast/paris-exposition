@@ -34,12 +34,12 @@ type Surface = {
 }
 const hangings: Hanging[] = []
 // Built forms that share one picture, already in site coordinates.
-const forms = new Map<string, { tone: number; polished: boolean; shapes: T.BufferGeometry[] }>()
+const forms = new Map<string, { tone: number; finish: number | 'polished'; shapes: T.BufferGeometry[] }>()
 
 // Add a form with its own places on a picture, standing in the current group.
 // Polished stone mirrors the path before Plumet's galleries.
-export function paintedForm(name: string, shape: T.BufferGeometry, tone: number, polished = false) {
-  const form = forms.get(name) ?? { tone, polished, shapes: [] }
+export function paintedForm(name: string, shape: T.BufferGeometry, tone: number, finish: number | 'polished' = 0.86) {
+  const form = forms.get(name) ?? { tone, finish, shapes: [] }
   forms.set(name, form)
   form.shapes.push(shape.applyMatrix4(placement()))
 }
@@ -149,16 +149,16 @@ function cutLines(s: T.WebGLProgramParametersWithUniforms) {
 // Trowelled lime under the paint. The relief shows close up in raking sun and
 // the uneven coat keeps the colour from looking printed.
 export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
-  for (const [name, { tone, polished, shapes }] of forms) {
+  for (const [name, { tone, finish, shapes }] of forms) {
     const map = new T.Texture(standIn(tone))
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     map.needsUpdate = !!map.image
     const mesh = new T.Mesh(
       mergeGeometries(shapes),
-      polished
+      finish === 'polished'
         ? mirrorStreet(new T.MeshStandardMaterial({ map, roughness: 0.2, envMapIntensity: 0.6 }), false)
-        : new T.MeshStandardMaterial({ map, roughness: 0.86 }),
+        : new T.MeshStandardMaterial({ map, roughness: finish }),
     )
     mesh.name = 'painted ' + name
     mesh.castShadow = mesh.receiveShadow = true
@@ -185,6 +185,8 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
       roughness: finish.glaze ? 0.42 : finish.oil ? 0.78 : 0.93,
     })
+    // The light bake lets daylight through stained glass (tools/exportBounce.js).
+    if (finish.lit) material.userData.glass = finish.lit > 0 ? 'inner' : 'outer'
     // One shader program for every kind of picture, so each adds only a texture.
     material.customProgramCacheKey = () => 'painting'
     material.onBeforeCompile = (s) => {

@@ -388,7 +388,7 @@ export function brecciaPost(z: number, i: number) {
         from = (((y - 0.1) / 4.59 + 0.37 * (k + 2 * n * (i % 2)) + (i % 3) * 0.21) % 1) * (1 - share),
         over = (k + i) % 2 > 0
       for (let q = 0; q < 4; q++) uv.setXY(q, over ? 1 - uv.getX(q) : uv.getX(q), from + share * uv.getY(q))
-      paintedForm('bernard-post', g.translate(0, 0, z), 0xb9b5ad, true)
+      paintedForm('bernard-post', g.translate(0, 0, z), 0xb9b5ad, 'polished')
     }
 }
 

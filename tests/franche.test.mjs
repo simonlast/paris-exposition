@@ -11,16 +11,13 @@ const place = ([x, z]) => [
   franche.site.z - x * Math.sin(a) + z * Math.cos(a),
 ]
 
-test('Franche-Comté · from the avenue through the hall to a table on the terrace', () => {
+test('Franche-Comté · from the avenue round the shut house to the terrace', () => {
   const line = [
     [0, 8],
-    [0, 3.4],
-    [1.35, 1.6],
-    [1.35, -1.6],
-    [0, -3.4],
+    [16.8, 6.8],
+    [16.8, -5.9],
     [0, -6.2],
-    [0.6, -11.3],
-    [11, -11.3],
+    [0, -10],
   ]
   let y = groundHeight(...place(line[0]))
   for (let i = 1; i < line.length; i++) {
@@ -36,7 +33,7 @@ test('Franche-Comté · from the avenue through the hall to a table on the terra
   }
 })
 
-test('Franche-Comté · walls, posts, bench, hedges and tables stop a visitor', () => {
+test('Franche-Comté · walls, doors, tubs and hedges stop a visitor', () => {
   for (const p of [
     [8, 0],
     [-13, 3],
@@ -45,7 +42,7 @@ test('Franche-Comté · walls, posts, bench, hedges and tables stop a visitor', 
     [0, 0],
     [14.6, -10],
     [6, -14.6],
-    [3.3, -9.55],
+    [1.95, 5.1],
   ])
     assert.ok(!walkable(...place(p)), p.join())
 })

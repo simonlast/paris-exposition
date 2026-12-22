@@ -6,7 +6,8 @@ import { passages } from './outer/plan.ts'
 // on a grid finds it, then every corner that can be cut is cut.
 const cell = 2
 const open = new Map<number, boolean>()
-const key = (i: number, j: number) => (i + 4096) * 8192 + j + 4096
+// Counts half cells.
+const key = (i: number, j: number) => (2 * i + 4096) * 8192 + 2 * j + 4096
 function free(i: number, j: number) {
   const k = key(i, j)
   let known = open.get(k)
