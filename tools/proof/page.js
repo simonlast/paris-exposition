@@ -4,6 +4,7 @@
 import * as T from 'three'
 import { world } from '/src/world.ts'
 import { finerScene } from './detail.js'
+import { lightness, patches } from './measure.js'
 
 const canvas = document.querySelector('#view')
 const query = new URLSearchParams(location.search)
@@ -68,6 +69,22 @@ const spread = (i, base) => {
   return r
 }
 let draw
+// A version that brings shapes in piece by piece does so while it draws. Wait until
+// thirty frames in a row hold the same number of triangles.
+async function rest(view, time) {
+  if (!draw.settled) return 0
+  let same = 0,
+    before,
+    frames = 0
+  for (; same < 30 && frames < 900; frames++) {
+    draw(view, time)
+    await finished()
+    same = window.meter.triangles === before ? same + 1 : 0
+    before = window.meter.triangles
+    await next()
+  }
+  return frames
+}
 
 window.proof = {
   async open(opening) {
@@ -95,6 +112,7 @@ window.proof = {
   async time({ frames, lead }) {
     const own = [],
       all = []
+    await rest(frames[0], window.proofClock)
     for (const [i, view] of [...Array(lead).fill(frames[0]), ...frames].entries()) {
       const began = performance.now()
       draw(view, (window.proofClock += 33))
@@ -110,6 +128,8 @@ window.proof = {
   // The pictures of a movement. The first `lead` frames only settle.
   async film({ frames, lead }) {
     const list = []
+    await rest(frames.at(-1), 0)
+    await rest(frames[0], 0)
     for (const [i, view] of frames.entries()) {
       draw(view, i * 33)
       if (i >= lead) list.push(await png(pixels()))
@@ -118,11 +138,39 @@ window.proof = {
     }
     return list
   },
+  // Stand still from the moment the finer shapes may come in, and look for the
+  // largest change from one frame to the next in any patch of 32 pixels.
+  async arrival({ view }) {
+    let before,
+      quiet = 0,
+      triangles
+    const jumps = []
+    for (let i = 0; quiet < 30 && i < 600; i++) {
+      draw(view, 0)
+      const now = pixels()
+      const light = lightness(now.data, now.width, now.height)
+      if (before) {
+        const map = light.map((v, k) => Math.abs(v - before[k]))
+        jumps.push(patches(map, now.width, now.height)[0].value)
+      }
+      before = light
+      quiet = window.meter.triangles === triangles ? quiet + 1 : 0
+      triangles = window.meter.triangles
+      await next()
+    }
+    // The first frames after a cut settle by themselves in every version.
+    return {
+      frames: jumps.length,
+      first: Math.max(...jumps.slice(0, 5)),
+      worst: Math.max(0, ...jumps.slice(5)),
+    }
+  },
   // The picture a visitor standing still ends up with: wait until it stops changing,
   // but for the last bits of a blend that goes on.
   async stand({ view, frames }) {
     let last,
       still = 0
+    await rest(view, 0)
     for (let i = 0; i < frames || (still < 2 && i < frames + 40); i++) {
       draw(view, 0)
       const now = pixels()
