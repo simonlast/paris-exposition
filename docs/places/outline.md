@@ -30,6 +30,7 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 ## Settled
 
 - Three autochromes captioned "la porte Grenelle-Fabert ?" (A73233X, A48046S, A48047S) show the Porte Université-Fabert.
+- The title over the Porte Université-Fabert lies level with the wall in three sunk bands. It is not raised.
 - The banner "Passage de piétons" in A48046S was put up after the fair closed. It is missing in A73233X. The bill behind it is shown instead.
 - The porch of the Porte Saint-Dominique-Fabert is a straight tunnel 2.8 m deep with a flat back. It is not splayed.
 - The painted vine paper repeats every 3.09 m. Stacking the repeats recovered one clean length, see [paintings](../../research/paintings.md).

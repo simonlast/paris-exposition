@@ -1,7 +1,7 @@
 import { belgique } from './signs/names.ts'
 import { inscribe } from './signs/relief.ts'
 import * as T from 'three'
-import { backedPane, both, box, group, relief } from './kit.ts'
+import { backedPane, both, box, drum, group, relief } from './kit.ts'
 
 // Upper part of the Belgian hall: the frieze openings, the name panel and the
 // stepped crown. Heights and widths come from plate 85 of La Construction
@@ -118,10 +118,10 @@ function sideWall() {
   block(-0.06, deep + 0.06, 13.12, 13.2, 0.68, -0.1, cap)
 }
 
-// Recessed upper stages, each with its own slab, and the low gilded dome.
+// Recessed upper stages, each with its own slab, and the low drum with its garland.
 // Every edge here was solved from plate 85 and A47136S together: the plate
 // alone made this part a metre too low, because it stands so far back.
-const gilt = 0x857552
+const gilt = 0x5c4f3a
 function crown() {
   const z = middle - 0.8
   const lower = -4.9,
@@ -176,7 +176,8 @@ function crown() {
     box(s * 2.62, 15.86, upper + 0.02, 0.86, 0.06, 0.12, bed)
   }
   box(0, 15.8, z, 6, 0.25, 2 * (upper - z), 0x8d877b)
-  relief('belgian-dome', dome, 0, 16.02, z - 0.2, 1.36, 1.06, 1.36, gilt)
+  relief('belgian-garland', garland, 0, 16.02, z - 0.1, 1, 1, 1, gilt)
+  drum(0, 16.86, z - 0.1, drumRadius - 0.02, 0.24, 0xb9b1a0, 48, 0.02)
 }
 // Half a drum's rim, cut straight where it meets the wall.
 const bow = () => {
@@ -190,38 +191,47 @@ const bow = () => {
   g.rotateX(Math.PI / 2).translate(0, 1, 0)
   return g
 }
-// The rim carries a garland. Both plates show its rhythm of leaves and round
-// flowers, about ten pixels high, so the single shapes are inferred.
-const dome = () => {
-  const around = 288,
-    up = 34,
-    r = 2.16
-  const profile = (t: number): [number, number] =>
-    t < 0.12
-      ? [r + 0.34 - 2.4 * t, 0.9 * t]
-      : t < 0.6
-        ? [r + 0.05 - 0.28 * ((t - 0.12) / 0.48) ** 2, 0.11 + 1.25 * (t - 0.12)]
-        : [
-            (r - 0.23) * Math.cos(((t - 0.6) / 0.4) * 1.571),
-            0.71 + 0.95 * Math.sin(((t - 0.6) / 0.4) * 1.571),
-          ]
+// A low drum of dark metal, polished on the leaves, under a flat pale cap.
+// Plate 85 shows two rolls at its foot and a band of fans with a round flower
+// between them, about fourteen pixels to a fan. Their inner drawing is inferred.
+const drumRadius = 2.95
+const garland = () => {
+  const fans = 44,
+    around = fans * 12,
+    up = 40
   const g = new T.PlaneGeometry(1, 1, around, up)
   const at = g.attributes.position
   for (let i = 0; i < at.count; i++) {
     const u = at.getX(i) + 0.5,
       t = at.getY(i) + 0.5
-    let [rad, y] = profile(t)
-    if (t > 0.12 && t < 0.6) {
-      const v = ((t - 0.36) / 0.24) * 1.15,
-        k = u * 32
-      // A round flower, then a pair of leaves on the hanging swag.
-      const p = k - Math.floor(k) - 0.5,
-        sag = 0.45 * Math.cos(p * 6.283)
-      const flower = Math.max(0, 1 - ((p * 3.6) ** 2 + ((v + 0.35) * 1.5) ** 2))
-      const q = Math.abs(p) - 0.33
-      const leaf = Math.max(0, 1 - ((q * 7 + v * 0.8) ** 2 + ((v - sag * 0.3) * 1.25) ** 2))
-      rad += 0.11 * Math.sqrt(flower) + 0.085 * Math.sqrt(leaf)
-      if (Math.abs(v) > 1.02) rad += 0.05
+    let rad = drumRadius
+    const y = 0.86 * t
+    // Two rolls at the foot, and a bead at the rim.
+    for (const [from, to, out] of [
+      [0, 0.11, 0.075],
+      [0.12, 0.21, 0.05],
+      [0.93, 1, 0.045],
+    ]) {
+      const q = (2 * (t - from)) / (to - from) - 1
+      if (Math.abs(q) < 1) rad += out * Math.sqrt(1 - q * q)
+    }
+    const p = (((u * fans) % 1) + 1) % 1
+    const v = (t - 0.23) / 0.69
+    if (v > 0 && v < 1) {
+      // Five ribs open from the foot of the fan like a palm leaf.
+      const x = p - 0.5,
+        long = Math.hypot(x * 0.9, v),
+        spread = Math.atan2(x * 0.9, v + 0.04)
+      const reach = 0.93 - 0.55 * Math.abs(spread)
+      if (Math.abs(spread) < 0.85 && long < reach)
+        rad +=
+          (0.035 + 0.045 * Math.abs(Math.cos(spread * 9.2))) *
+          Math.min(1, (reach - long) * 9) *
+          Math.min(1, long * 5)
+      // The flower stands between two fans, near the top.
+      const edge = Math.min(p, 1 - p),
+        flower = 1 - (edge / 0.17) ** 2 - ((v - 0.74) / 0.2) ** 2
+      if (flower > 0) rad = Math.max(rad, drumRadius + 0.1 * Math.sqrt(flower))
     }
     const a = u * 2 * Math.PI
     at.setXYZ(i, rad * Math.sin(a), y, rad * Math.cos(a))
