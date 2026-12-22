@@ -41,7 +41,14 @@ import kissPrintsURL from './kiss.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
-import { batikFinishes, enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
+import {
+  batikFinishes,
+  enamelFinishes,
+  kissFinishes,
+  loadStock,
+  maxFinishes,
+  weilFinishes,
+} from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -104,6 +111,7 @@ export async function streetMaterials(
   const [
     soffitPaint,
     stucco,
+    planks,
     groundMaps,
     sky,
     painted,
@@ -143,6 +151,7 @@ export async function streetMaterials(
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
+    scan('wood_floor', 0.7),
     groundTextures(),
     image('skies'),
     loader.loadAsync(acropoleURL),
@@ -342,6 +351,33 @@ export async function streetMaterials(
         // own light already gives part of the shading, so use a share of it.
         diffuseColor.rgb*=pow(texture2D(creases,castChart).r*1.25,1.);`,
         )
+  }
+  // The empty shops. Their daylight is baked into the vertex colours, and the
+  // same share of it is given off, because the street's light stops at the glass.
+  const bareRoom = {
+    plaster: new T.MeshStandardMaterial({
+      color: 0xe9e2d5,
+      normalMap: stucco.normalMap,
+      normalScale: new T.Vector2(0.16, 0.16),
+      roughness: 0.92,
+      vertexColors: true,
+    }),
+    floor: new T.MeshStandardMaterial({
+      map: planks.map,
+      normalMap: planks.normalMap,
+      roughnessMap: planks.roughnessMap,
+      normalScale: new T.Vector2(0.7, 0.7),
+      vertexColors: true,
+    }),
+  }
+  for (const material of Object.values(bareRoom)) {
+    material.customProgramCacheKey = () => 'bare-room'
+    material.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        'totalEmissiveRadiance+=diffuseColor.rgb*.45;',
+      )
+    }
   }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
@@ -575,6 +611,7 @@ export async function streetMaterials(
       floral: pavementReturn(soffitPaint),
     },
     stucco,
+    bareRoom,
     paving,
     street,
     kerb,

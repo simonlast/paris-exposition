@@ -510,6 +510,23 @@
    "bridge/stucco-nor_gl.jpg"
   ]
  },
+ "wood_floor": {
+  "type": "material",
+  "title": "Wood Floor",
+  "maker": "Dimitrios Savva, Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/wood_floor",
+  "licence": "CC0 1.0",
+  "shows": "The plank floor of the empty bridge shops.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/wood_floor-Diffuse.jpg",
+   "bridge/wood_floor-arm.jpg",
+   "bridge/wood_floor-nor_gl.jpg"
+  ]
+ },
  "Wood060": {
   "type": "material",
   "title": "Wood 060",

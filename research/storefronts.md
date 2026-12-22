@@ -107,6 +107,20 @@ Three photographs of the same objects, and one of the front. The grille survives
 
 Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.
 
+## A. A. Hébrard
+
+No photograph of the shop is known. Its goods are. The window built from them was taken out on 22 December 2026, because the front was inferred. The pieces stay in `tools/storefront/hebrard/`.
+
+| Object                                                    | Standing          | Basis                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copper vase inlaid with silver, silver basket with grapes | Documented        | Jean Serrière for Hébrard, [report V, plate XXXI](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.5/111/100/310/29/285#ill-32). Outlines measured, sizes and colours inferred. Four bars and eight crossings round the vase are inferred from the half that shows                                               |
+| Glass by Maurice Marinot                                  | Partly documented | The [Marinot chronology, page 5](https://lestanzedelvetro.org/wp-content/uploads/2021/06/CS_Marinot_eng-2.pdf#page=5) says it stood here in 1925. Forms, sizes and colours follow dated pieces in the Metropolitan Museum, the V&A and the Art Institute of Chicago. Which pieces stood here is not known |
+| Bronze relief, The Apple Pickers                          | Inferred here     | Degas, cast by Hébrard in 1920, [Metropolitan Museum 29.100.422](https://www.metmuseum.org/art/collection/search/196491). Its surface is the museum's CC0 photograph; the depth follows the greys                                                                                                         |
+| Footed bowl, charger                                      | Inferred          | A footed bowl by Serrière of about 1925 with the same silver zigzag. The charger repeats its border                                                                                                                                                                                                       |
+| Front, letters, silk, velvet, blocks, shelves             | Inferred          |                                                                                                                                                                                                                                                                                                           |
+
+Run `hebrard_prints.py` for the atlas and `hebrard.mjs` for the display.
+
 ## Le Batik Français
 
 Two photographs: the [report plate XV](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0095), from the right, and [EALP 0 223](https://dr.madparis.fr/IMG/jpg/ealp_0_223.jpg), from the front and very sharp. The ironwork is the same in both. The displays differ: **we show the one in plate XV**, because that is the comparison photograph.
