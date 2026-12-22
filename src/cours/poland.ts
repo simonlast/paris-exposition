@@ -1768,7 +1768,7 @@ function flagMast(f: Form) {
 // The cloth on the mast. It is the brown of the pole in A45411S and hangs to
 // about 2.7 m; no other colour shows there.
 export const polandFlag = () =>
-  raise('calm', 'poland', mast.x, mast.height - 0.4, mast.z, 0.12, { size: 1.72, begin: 3.6 })
+  raise('calm', 'poland', mast.x, mast.height - 0.4, mast.z, 0.12, { size: 1.72, begin: 20.9 })
 
 export function polandPavilion() {
   const f = new Form(66)

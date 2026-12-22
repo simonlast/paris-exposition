@@ -52,6 +52,9 @@ export function albertQuay() {
             // The two plates are not quite parallel.
             if (a === (plate === 'XI' ? cuts.at(-2) : west))
               groundSheet(0, 0, -22.5, long + 3, 39, gravel)
+            // The bank beyond is square to the river, not to the plate. This closes the
+            // thin wedge between them, which lies in the road at the Pont des Invalides.
+            if (plate === 'IX' && b === east) groundSheet(long / 2, -0.008, -21, 2, 42, gravel)
             if (!court) quayBox(0, -9, 0.06, long + 0.02, 8.98, 0.2, pale)
           })
         // Planted strip, held by its own wall.

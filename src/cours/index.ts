@@ -51,7 +51,7 @@ import { autricheHall, autricheReception, autricheVelum, autricheWares } from '.
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { suisse } from '../outer/suisse.ts'
-import { turquie } from '../outer/turquie.ts'
+import { turquie, turquieFlag } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
@@ -113,11 +113,13 @@ import {
   fenceNails,
   fenceStretch,
   metroEntrance,
-  stretchNailing, tall as tallLamp } from '../gates/fence.ts'
+  stretchNailing,
+  tall as tallLamp,
+} from '../gates/fence.ts'
 import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
-import { lampForm, lampRows } from '../gates/streetLamps.ts'
+import { greatLamp, thinPost, lampForm, lampRows } from '../gates/streetLamps.ts'
 import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
 import { porteConstantine } from '../gates/constantine.ts'
 import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
@@ -145,14 +147,18 @@ export function site(p: Place, x: number, z: number, bearing: number) {
 }
 export function coursFrames() {
   const pl = find('66')
-  const poland = site(pl, -pl.w / 2, 0, 90).multiply(new T.Matrix4().makeScale(size.poland, size.poland, size.poland))
+  const poland = site(pl, -pl.w / 2, 0, 90).multiply(
+    new T.Matrix4().makeScale(size.poland, size.poland, size.poland),
+  )
   // One basin lies between the two façades, so both share a single axis. The
   // distance between them comes from the urn, tubs and basin seen from each end.
   const smaller = size.sweden / size.poland
   const swedish = poland
     .clone()
     .multiply(
-      new T.Matrix4().makeRotationY(Math.PI).setPosition(forecourt.shift, sweden.landing * smaller, forecourt.gap),
+      new T.Matrix4()
+        .makeRotationY(Math.PI)
+        .setPosition(forecourt.shift, sweden.landing * smaller, forecourt.gap),
     )
     .multiply(new T.Matrix4().makeScale(smaller, smaller, smaller))
   // Monaco turns its three doors to the avenue. A45403 is lit from behind,
@@ -252,6 +258,8 @@ export const coursForms = {
   'Lamps Fabert': fabertLamps,
   'Street lamp': lampForm(1),
   'Tall street lamp': lampForm(tallLamp),
+  'Great lamp': greatLamp,
+  'Thin post': thinPost,
   // The Village du jouet, see src/jouet.
   ...jouetForms,
   ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
@@ -335,10 +343,19 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   const frames = coursFrames()
   // Glass and white cloth under a ribbed roof: about a third of the daylight above comes through,
   // so from below the ceiling itself is the brightest thing in the room, as photographed.
-  const dayCloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: 0xfff6e8, emissiveIntensity: 0.55, side: T.DoubleSide })
+  const dayCloth = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.95,
+    emissive: 0xfff6e8,
+    emissiveIntensity: 0.55,
+    side: T.DoubleSide,
+  })
   const add = (name: CoursForm, frame: T.Matrix4, mirrored = false) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
-      const mesh = new T.Mesh(geometry, name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish])
+      const mesh = new T.Mesh(
+        geometry,
+        name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish],
+      )
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
       mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
@@ -347,7 +364,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       mesh.receiveShadow = finish !== 'lattice'
       // Thin cotton under the roof lights and in the great window. The day
       // shines through it.
-      if (name === 'Britain tent' || name === 'Autriche velum' || name === 'Autriche paper sky' || name === "L'Esprit Nouveau curtains") {
+      if (
+        name === 'Britain tent' ||
+        name === 'Autriche velum' ||
+        name === 'Autriche paper sky' ||
+        name === "L'Esprit Nouveau curtains"
+      ) {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
@@ -356,7 +378,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       if (mirrored) mesh.layers.enable(poolLayer)
-      const reach = goodsReach[name] ?? (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ?? (nailNames.has(name) ? nailReach : 0)
+      const reach =
+        goodsReach[name] ??
+        (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ??
+        (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
         scene.add(mesh)
         continue
@@ -405,11 +430,19 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add("L'Esprit Nouveau curtains", outerFrames["L'Esprit Nouveau"]())
   add(
     'Petit Palais front',
-    new T.Matrix4()
-      .makeRotationY(-petitSite.bearing * rad)
-      .setPosition(petitSite.x, 0, petitSite.z),
+    new T.Matrix4().makeRotationY(-petitSite.bearing * rad).setPosition(petitSite.x, 0, petitSite.z),
   )
-  for (const name of ['Autriche roof', 'Autriche hall', 'Autriche velum', 'Autriche wares', 'Autriche reception', 'Autriche show', 'Autriche show wares', 'Autriche paper sky'] as const) add(name, outerFrames.Autriche())
+  for (const name of [
+    'Autriche roof',
+    'Autriche hall',
+    'Autriche velum',
+    'Autriche wares',
+    'Autriche reception',
+    'Autriche show',
+    'Autriche show wares',
+    'Autriche paper sky',
+  ] as const)
+    add(name, outerFrames.Autriche())
   for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
     add(name, britishFrame())
   within(outerFrames['Halte-relais'](), halteLawn)
@@ -419,7 +452,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Afrique', africaFrame())
   add('Asie', asieFrame())
   within(asieFrame(), asiePictures)
-  within(asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)), asieFront)
+  within(
+    asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)),
+    asieFront,
+  )
   add('Colonial', colonialFrame())
   within(colonialFrame(), colonialGlass)
   add('Flower court', courtFrame())
@@ -479,6 +515,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Commissariat(), commissariatGarden)
   add('Postes hall', outerFrames.Postes())
   within(outerFrames.Espagne(), espagneFlag)
+  within(outerFrames.Turquie(), turquieFlag)
   within(outerFrames.Club(), clubGarden)
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
