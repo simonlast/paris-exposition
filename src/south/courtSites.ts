@@ -22,8 +22,22 @@ export const front = {
   floor: 0.4,
 }
 // The planted court. Walls carry the murals. A canopy covers the walk and the
-// sky opens inside it. The south corners are cut for the doors.
-export const yard = { half: 17.2, canopy: 3.6, north: 528, south: 559, cut: 3, centre: 541.4 }
+// sky opens inside it. The south corners are cut for the doors. A47122S and
+// A46166S fitted together give everything but the overall size, which is held to
+// the plan (half and south): 2.1 and 3.3 px median over 33 and 38 points.
+export const yard = {
+  half: 17.2,
+  canopy: 4.96,
+  north: 526.4,
+  south: 559,
+  cut: 2.62,
+  centre: 541.64,
+  // Hedge line from the pylon, half the gate opening, stoneware jars on the diagonal.
+  hedge: 8.35,
+  gate: 0.9,
+  jar: 9.9,
+  tray: 10.5,
+}
 export const fountain = { x: 0.05, z: 493.18, height: 14.69 }
 
 const centre = { x: front.axis, z: 540 }
@@ -44,14 +58,15 @@ export const solids: Record<string, Solid[]> = {
       ...[front.inner, front.outer].map((t) => at(a + s * (t + 0.33), 508.1, 2.8, 3.3)),
       ...front.pairs.map((x) => at(a + s * x, front.columnZ, 0.5, 0.5)),
       ...[4.9, 15.3].map((x) => at(a + s * x, 523, 3.1, 7.7)),
-      { ...at(a + s * 16.2, 558, 4.6, 2.4), turn: (s * Math.PI) / 4 } as Solid,
-      at(a + s * 6.15, yard.centre - 9.7, 8.8, 0.8),
-      at(a + s * 6.15, yard.centre + 9.7, 8.8, 0.8),
-      at(a + s * 10.9, yard.centre - 5.3, 0.8, 7.6),
-      at(a + s * 10.9, yard.centre + 5.3, 0.8, 7.6),
+      { ...at(a + s * 16.35, 558.15, 4.2, 2.4), turn: (s * Math.PI) / 4 } as Solid,
+      ...both.flatMap((t) => [
+        at(a + s * 3.8, yard.centre + t * yard.hedge, 5.4, 0.85),
+        at(a + s * yard.hedge, yard.centre + t * 3.8, 0.85, 5.4),
+        disc(a + s * yard.tray, yard.centre + t * yard.tray, 0.7),
+      ]),
     ]),
     at(a, 565.5, 53, 13),
-    disc(a, yard.centre, 3.4),
+    disc(a, yard.centre, 3.45),
   ],
   // The cross wing is a solid of the court above.
   '4E': [{ x: 0, z: 0, w: 9.3, d: 62 }],
@@ -73,7 +88,7 @@ for (const [ref, s] of [
   const { inner, outer, near, shoulder, turn, rear } = sides
   const x = a + (s * (inner + outer)) / 2,
     z = (near + rear) / 2
-  moves[ref] = { x, z, w: outer - inner, d: rear - near, h: s > 0 ? 14.6 : 10.5 }
+  moves[ref] = { x, z, w: outer - inner, d: rear - near, h: s > 0 ? 12.5 : 10.5 }
   const put = (u: number, v: number, w: number, d: number): Solid => ({
     x: a + s * u - x,
     z: v - z,

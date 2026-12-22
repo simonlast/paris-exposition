@@ -65,7 +65,7 @@ test('Local image files, rights metadata and scene references agree', () => {
     // Read the frame header, skipping the EXIF thumbnail and other metadata.
     while (![0xffc0, 0xffc1, 0xffc2].includes(bytes.readUInt16BE(i))) i += 2 + bytes.readUInt16BE(i + 2)
     assert.deepEqual([bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)], p.scan)
-    // 2000 px is the largest size the Paris Musées portal serves.
+    // 2000 px is the largest size the Albert-Kahn museum portal serves.
     assert.ok(Math.max(...p.scan) >= 2000)
     if (p.license === 'Public domain') {
       if (p.collection === 'Paris & ses Merveilles') {

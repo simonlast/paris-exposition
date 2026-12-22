@@ -72,7 +72,10 @@ for (const [key, side, x] of [
       list.push({ x: side.wall - x, z: side.start + i * pitch - z, r: 0.25 })
     if (key === '8NW' && r.from === 3) {
       // Enclosure, planter and the two totems of the sculpture court.
-      list.push({ x: -54.8 - x, z: 338.3 - z, w: 13.6, d: 8.2 })
+      list.push({ x: -57.63 - x, z: 338.3 - z, w: 7.95, d: 8.2 })
+      // East side of the gate, and the Dutch gable where it crosses the porch.
+      list.push({ x: -48.15 - x, z: 336.6 - z, w: 3.5, d: 4.8 })
+      list.push({ x: -44.05 - x, z: 325.76 - z, w: 1.7, d: 0.4 })
       for (const t of [341.5, 332]) list.push({ x: -61.8 - x, z: t - z, r: 0.3 })
     }
     // Hedge and rail closing the back of each court.
