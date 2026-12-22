@@ -132,6 +132,9 @@ const plantLight = `
     // Chlorophyll passes yellow-green. Transmittance is close to
     // reflectance, with a forward lobe that lights leaves against the sun.
     vec3 passing=diffuseColor.rgb*vec3(1.28,1.36,.5);
+    #ifdef BLOOM
+      passing=mix(passing,diffuseColor.rgb*.7,petal);
+    #endif
     reflectedLight.directDiffuse*=beam*.92*inside;
     reflectedLight.directSpecular*=beam*.55*inside;
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*(behind*.95+.16+glow*1.15)*inside;

@@ -14,7 +14,7 @@ vec3 horizonLight(vec3 ray){
   vec3 cool=vec3(.69,.758,.838);
   vec3 warm=vec3(1.,.789,.548);
   vec3 tone=mix(cool,warm,.32+.67*mu*mu);
-  return mix(tone+vec3(.32,.243,.16)*pow(mu,12.),vec3(.76,.796,.838),cloudCover);
+  return mix(tone+vec3(.32,.243,.16)*pow(mu,12.),vec3(.80,.83,.90),cloudCover);
 }
 `
 

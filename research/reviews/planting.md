@@ -5,6 +5,15 @@ Stream C of [the realism plan](../../REALISM.md). Before is on the left.
 ![Trees](planting/trees.jpg)
 ![Gardens](planting/gardens.jpg)
 
+## Overgrown edges
+
+![A47102S, before and after](planting/primavera.jpg)
+
+Plate A47102S on the left, the earlier planting in the middle, the new on the right.
+Pale pelargoniums break over both troughs of Primavera and creeper wraps the corner
+columns. Tubs heap up and spill as in A47096S. Grass leans over the curbs. Crowns
+have lobes, gaps and a skirt that hangs lower on one side, as in A45403 and A45526.
+
 ## How it works
 
 - [grow.mjs](../../tools/plants/grow.mjs) grows two horse chestnuts and an elm offline. [treeMesh.ts](../../src/treeMesh.ts) turns them into bark, separate leaves, twigs and boughs.
@@ -12,20 +21,18 @@ Stream C of [the realism plan](../../REALISM.md). Before is on the left.
 - One spray of leaves serves every shoot of a near tree. A small texture holds the place of each shoot.
 - [treeMaterial.ts](../../src/treeMaterial.ts) passes sun through the leaves, dims it by the depth of crown it crosses, and uses the sky access baked into each shoot.
 - The sun map sees two shoots in three, so light falls in flecks beneath the trees.
-- [gardens.ts](../../src/gardens.ts) has `lawn`, `hedge`, `cone`, `globe`, `bush` and `flowerBed` for any plot. Call them while laying out a garden.
+- [gardens.ts](../../src/gardens.ts) has `lawn`, `hedge`, `cone`, `globe`, `bush` and `flowerBed` for any plot, `mound` for tubs and urns, `ledge` for planted edges at any height, and `climber` and `pier` for creeper. Call them while laying out a garden. They follow `group()` and `within()`, so a turned building can use its own frame.
 
 ## Limits
 
 - The plan asked for octahedral impostors. The bough mesh costs about 1,300 triangles a tree, keeps its parallax and shades in the live sun, so there was nothing left for them to save.
 - Tree heights still come from the photographs. Crowns above A73764X and A45587S are tested against the skyline read from the plates.
-- Ivy is in the atlas but nothing climbs yet.
+- Only Primavera and the Pomone roofs have climbers and overflowing borders so far.
 
 ## Cost
 
-`tools/perfCheck.mjs` compares this branch with main in a software renderer. Read
-changes under about 15% as noise. Six of eight views moved by 2 ms or less in its
-estimate for the M5. Those facing many plants rose: the garden from 29.5 to 37.4 ms,
-the esplanade from 36.2 to 42.1 and the gallery trees from 38.9 to 49.3. The increase
-is nearly all vertex work, which a software renderer overstates. Main itself is over
-the 28 ms limit in five of the eight. Real timing on the M5 has not been done.
-Planting adds 13 MB of geometry and about 73 MB of textures.
+`npm run perf:check` against main at 52055af passes. It estimates 15 to 24 ms
+on the M5 in its six views, under the 28 ms limit. The garden adds 2.0 ms and the
+Cours-la-Reine quay 3.1 ms, which it flags as a warning. Three views get slightly
+cheaper. These are estimates from a software renderer, not frame rates on the Mac.
+Geometry grows by 8 MB and textures by 73 MB.

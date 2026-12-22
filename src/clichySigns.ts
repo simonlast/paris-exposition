@@ -2,7 +2,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three'
 
 // Narrow strokes on the chamfer and front in A45499S and A45568S.
 // Open paths read from the outside, in tenths of a letter cell.
-const alphabet: Record<string, string> = {
+export const alphabet: Record<string, string> = {
   A: '00 49 59 90/23 73',
   B: '00 09 59 88 96 75 05/75 94 91 60 00',
   C: '97 79 39 18 06 03 11 30 70 92',
