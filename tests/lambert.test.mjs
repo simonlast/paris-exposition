@@ -2,127 +2,173 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { lambert, lambertPlanting } from '../src/lambert.ts'
-import { spires, tubs, freestanding, paired } from '../src/lambertSites.ts'
+import {
+  eastern,
+  gardens,
+  half,
+  lawnEdge,
+  locate,
+  place,
+  plinths,
+  pots,
+  shafts,
+  shelves,
+  trellis,
+  tubs,
+  tubRadius,
+  turf,
+  western,
+} from '../src/lambertSites.ts'
+import { beaconForm, rosetteForm } from '../src/lambertStand.ts'
 import { planted } from '../src/gardens.ts'
 import { flush } from '../src/kit.ts'
-import { walkable } from '../src/model.ts'
+import { places, inside, walkable } from '../src/model.ts'
 import { hitsLife } from '../src/life/sites.ts'
+import { comparisonViews } from '../src/matches.ts'
+import { lens } from '../tools/lens.mjs'
 
-const scene = new T.Scene()
 lambert()
 lambertPlanting()
 // Read the plants before the garden is drawn.
-const roots = planted().filter(({ kind }) => kind === 'geranium' || kind === 'daisy')
-flush(scene, new T.MeshBasicMaterial())
-const masonry = scene.children.slice()
-const downward = new T.Vector3(0, -1, 0)
-function hits(x, y, z, dir = downward) {
-  return new T.Raycaster(new T.Vector3(x, y, z), dir).intersectObjects(masonry, false)
+const roots = planted().flatMap(({ kind, sprouts }) => sprouts.map((s) => ({ ...s, kind })))
+flush(new T.Scene(), new T.MeshBasicMaterial())
+
+const camera = (id) => {
+  const c = lens(comparisonViews.find((m) => m.id === id))
+  c.updateMatrixWorld()
+  return (x, y, z) => {
+    const p = new T.Vector3(x, y, z).project(c)
+    return [(1 + p.x) / 2, (1 - p.y) / 2]
+  }
 }
-function near(v, target, tolerance = 0.002) {
-  assert.ok(Math.abs(v - target) < tolerance, `${v} vs ${target}`)
-}
 
-test('Lambert · both tubs bear on the turf and every root meets soil or lawn', () => {
-  for (const [x, z] of tubs) {
-    const [heap, soil, turf] = hits(x + 0.1, 1, z)
-    assert.ok(heap.point.y > 0.5 && heap.point.y < 0.62)
-    near(soil.point.y, 0.416)
-    // Earth lies just beneath the grass, whose surface is at 0.137.
-    near(turf.point.y, 0.129)
-    assert.ok(!walkable(x, z))
-  }
-  let count = 0
-  for (const { sprouts } of roots)
-    for (const { x, y, z } of sprouts) {
-      // Stems that spill from a tub leave over its rim.
-      const spill = Math.min(...tubs.map(([a, b]) => Math.abs(Math.hypot(x - a, z - b) - 0.85)))
-      if (spill < 0.06) {
-        assert.ok(y > 0.12 && y < 0.51, `${x} ${y} ${z}`)
-        continue
-      }
-      const top = hits(x, y + 0.04, z)[0]
-      assert.ok(top && y - top.point.y < 0.102 && y - top.point.y > -0.012, `${x} ${y} ${z}`)
-      assert.ok(!walkable(x, z))
-      count++
-    }
-  assert.ok(count > 320)
-})
-
-test('Lambert · seven pots sit above the plinth on a continuous corner shelf', () => {
-  const [base] = hits(freestanding - 0.37, 0.49, spires[0] - 0.33)
-  near(base.point.y, 0.445)
-  const feet = [
-    ...[-0.262, 0, 0.262, 0.524].map((z) => [-0.502, z]),
-    ...[-0.24, 0.022, 0.284].map((x) => [x, 0.524]),
-  ]
-  for (const [x, z] of feet) {
-    const [cup, ledge] = hits(freestanding + x + 0.002, 0.75, spires[0] + z)
-    near(cup.point.y - ledge.point.y, 0.224)
-    assert.ok(cup.point.y - 0.226 > base.point.y)
-  }
-})
-
-test('Lambert · seven openwork panels and the paired lamps stay clear of September', () => {
-  const n = new T.Vector3(0, 0, -1)
-  for (let i = 0; i < 7; i++) {
-    const x = 21.57 + i * 0.96
-    const [rose, rail] = hits(x, 1.09, 143, n)
-    assert.ok(rose.point.z - rail.point.z > 0.18)
-    assert.ok(rose.face.normal.z > 0.9)
-    // The low square beside each rosette has no filled backing.
-    assert.equal(hits(x - 0.36, 0.55, 143, n).filter((h) => h.distance < 5).length, 0)
-  }
-  // Native A45593S and A47096S controls reduced to 950 px wide.
-  function project(p, [cx, cy, cz, yaw, pitch, fov, shift]) {
-    const a = (yaw * Math.PI) / 180,
-      b = (pitch * Math.PI) / 180
-    const x = p.x - cx,
-      z = p.z - cz,
-      y = p.y - cy
-    const w = x * Math.sin(a) - z * Math.cos(a)
-    const h = (950 * 1900) / 2560
-    const f = (0.5 * h) / Math.tan((fov * Math.PI) / 360) / (w * Math.cos(b) + y * Math.sin(b))
-    return [
-      475 + (x * Math.cos(a) + z * Math.sin(a)) * f,
-      h * (0.5 + shift) + (w * Math.sin(b) - y * Math.cos(b)) * f,
-    ]
-  }
-  const june = [16.1859, 1.6247, 174.5504, 1.5363, 0.0199, 38.5547, 0.1979]
-  const september = [7.9227, 1.4752, 159.4317, 31.8732, -0.0638, 36.6443, 0.0633]
-  const tips = [
-    [575, 330],
-    [639, 253],
-    [662, 217],
-    [756, 94],
-    [792, 49],
-  ]
-  assert.equal(spires.length, tips.length)
-  for (const [i, z] of spires.entries()) {
-    const x = i === 0 ? freestanding : paired
-    const [tip] = hits(x + 0.002, 8, z)
-    const [u, v] = project(tip.point, june)
-    near(u, tips[i][0], 8)
-    near(v, tips[i][1], 8)
-    const [s, t] = project(tip.point, september)
-    if (i === 0) {
-      near(s, 452, 9)
-      near(t, 139, 8)
-    } else {
-      // The nearest base corner, not just the tip, must clear this frame.
-      const [corner] = hits(x - 0.45, 1, z - 0.45)
-      near(corner.point.y, 0.445)
-      assert.ok(s > 950 && project(corner.point, september)[0] > 950)
+test('Lambert · every shaft of both gardens meets its bud in the plates', () => {
+  // Tips read from the scans, as a share of the width and the height.
+  for (const [id, garden, tips] of [
+    [
+      'A45593S',
+      eastern,
+      {
+        8: [0.6065, 0.4716],
+        4: [0.6737, 0.3454],
+        5: [0.6974, 0.3],
+        0: [0.7937, 0.129],
+        1: [0.8358, 0.048],
+      },
+    ],
+    ['A47096S', eastern, { 8: [0.476, 0.195] }],
+    [
+      'A46194S',
+      western,
+      {
+        7: [0.881, 0.166],
+        6: [0.74, 0.229],
+        3: [0.7205, 0.141],
+        2: [0.634, 0.1885],
+        1: [0.507, 0.256],
+        0: [0.451, 0.2845],
+        5: [0.365, 0.396],
+        4: [0.3135, 0.418],
+        8: [0.1595, 0.4825],
+      },
+    ],
+  ]) {
+    const image = camera(id)
+    for (const [i, [u, v]] of Object.entries(tips)) {
+      const s = shafts[i]
+      const [x, z] = place(garden, s.u, s.v)
+      const [a, b] = image(x, s.h, z)
+      assert.ok(Math.hypot(1.35 * (a - u), b - v) < 0.013, `${id} shaft ${i} ${a} ${b}`)
     }
   }
 })
-test('Lambert · preserve the lateral route, both photo stations and avenue', () => {
-  for (const z of [136.87, 142.13, 144.41, 147.93, 168.15])
-    for (let x = 0; x < 30; x += 0.2)
-      // The loose chairs of A47096S are checked in life.test.mjs.
+
+test('Lambert · the glove pavilion, the pylons and both figures line up as well', () => {
+  const june = camera('A45593S'),
+    september = camera('A46194S')
+  const near = ([a, b], [u, v]) =>
+    assert.ok(Math.hypot(1.35 * (a - u), b - v) < 0.017, `${a} ${b} for ${u} ${v}`)
+  const hall = places.find((p) => p.ref === '46')
+  near(june(hall.x - hall.w / 2, hall.h, hall.z + hall.d / 2), [0.3358, 0.5248])
+  near(june(hall.x + hall.w / 2, hall.h, hall.z + hall.d / 2), [0.547, 0.5248])
+  assert.ok(Math.abs(june(24.18, 15, 65.58)[0] - 0.55) < 0.006)
+  assert.ok(Math.abs(june(-24.2, 15, 70.74)[0] - 0.0526) < 0.006)
+  for (const [name, mark] of [
+    ['draped', [0.702, 0.7465]],
+    ['bowl', [0.2545, 0.741]],
+  ]) {
+    const p = plinths.find((q) => q.name === name)
+    const [x, z] = place(western, p.u, p.v)
+    near(september(x, p.top, z), mark)
+  }
+})
+
+test('Lambert · every root meets turf, soil or a pot and nobody walks among them', () => {
+  assert.ok(roots.length > 1500)
+  for (const { x, y, z, kind } of roots) {
+    const garden = gardens.find((g) => g.side * (x - g.x) > 0)
+    const [u, v] = locate(garden, x, z)
+    const floor = turf(u, v)
+    assert.ok(y > floor - 0.09 && y < 4, `${kind} ${u} ${y} ${v}`)
+    if (kind !== 'grass') assert.ok(!walkable(x, z), `${kind} on the walk at ${x} ${z}`)
+    // Flowers rooted above the lawn stand in a tub, in a pot or on the shaft.
+    if (kind !== 'geranium' || y < floor + 0.1) continue
+    const seat =
+      tubs[garden.name].some((t) => Math.hypot(u - t.u, v - t.v) < tubRadius * 1.1) ||
+      pots.some((p) => Math.hypot(u - p.u, v - p.v) < 0.2 && Math.abs(y - p.y) < 0.1) ||
+      Math.hypot(u - shafts[8].u, v - shafts[8].v) < 0.8
+    assert.ok(seat, `flower in the air at ${u} ${y} ${v}`)
+  }
+})
+
+test('Lambert · pots stand on their shelves, clear of the shafts', () => {
+  assert.ok(pots.length > 90 && pots.length < 150)
+  for (const { u, v, y, r } of pots) {
+    assert.ok(shelves.some((s) => y > s.y && y < s.y + 0.2))
+    for (const s of shafts) assert.ok(Math.hypot(u - s.u, v - s.v) > r + 0.3, `pot in a shaft ${u} ${v}`)
+  }
+  for (const [h, tall] of [
+    [10.1, true],
+    [8, false],
+  ]) {
+    const g = beaconForm(h, tall)
+    assert.ok(g.index.count / 3 < 3200)
+    g.computeBoundingBox()
+    assert.ok(Math.abs(g.boundingBox.max.y - h) < 0.02)
+  }
+  assert.ok(rosetteForm().index.count / 3 < 3000)
+})
+
+test('Lambert · the trellis stands on the lawns and off the shafts', () => {
+  for (const { a, b, blooms } of trellis) {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+    for (const t of blooms) assert.ok(t > 0.35 && t < length - 0.3)
+    for (const s of shafts) {
+      const t = Math.min(
+        1,
+        Math.max(0, ((s.u - a[0]) * (b[0] - a[0]) + (s.v - a[1]) * (b[1] - a[1])) / length ** 2),
+      )
+      const gap = Math.hypot(s.u - a[0] - t * (b[0] - a[0]), s.v - a[1] - t * (b[1] - a[1]))
+      assert.ok(gap > 0.42, `trellis through a shaft at ${s.v}`)
+    }
+  }
+})
+
+test('Lambert · the street between the gardens, both walks and the stations stay open', () => {
+  for (const g of gardens)
+    for (let v = -half; v <= half; v += 0.1) {
+      const [x, z] = place(g, lawnEdge(v, g.kerb)[0] - 1.6, v)
       assert.ok(walkable(x, z) || hitsLife(x, z), `blocked at ${x} ${z}`)
-  for (const x of [0, 9.85, 30.46])
-    for (let z = 137; z < 169; z += 0.2) assert.ok(walkable(x, z) || hitsLife(x, z))
-  assert.ok(walkable(7.9227, 159.4317))
-  assert.ok(walkable(16.1859, 174.5504))
+      assert.ok(!walkable(...place(g, 20, v)))
+    }
+  for (const z of [152.8, 157, 187])
+    for (let x = -30; x < 30; x += 0.2)
+      assert.ok(
+        walkable(x, z) || hitsLife(x, z) || places.some((p) => inside(p, x, z)),
+        `blocked at ${x} ${z}`,
+      )
+  for (const id of ['A45593S', 'A47096S', 'A46194S']) {
+    const m = comparisonViews.find((v) => v.id === id)
+    assert.ok(walkable(m.x, m.z), id)
+  }
 })

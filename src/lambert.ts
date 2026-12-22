@@ -1,198 +1,146 @@
 import * as T from 'three'
 import { box, drum, group, relief } from './kit.ts'
-import { bush, lawn, mound, petals, sow } from './gardens.ts'
-import { plots, spires, tubs, freestanding, paired } from './lambertSites.ts'
-const turf = 0.137,
-  cap = 0.152,
-  soil = 0.416
-const cream = 0xe5dbbf,
-  ochre = 0xb37f5e
-const turn = 2 * Math.PI
-// An axial profile, with alternate folds at the creases of the buds.
-// Positive radius is outside. Returning to the axis closes each end.
-function lobes(profile: number[][], n: number) {
-  const positions: number[] = [],
-    indices: number[] = []
-  let k = 0
-  for (const [i, [y, r, recess = 0]] of profile.entries()) {
-    for (let j = 0; j < (r === 0 ? 1 : n); j++) {
-      const a = (turn * j) / n,
-        reach = r - (j % 4 === 0 ? recess : j % 2 ? recess * 0.1 : 0)
-      positions.push(Math.sin(a) * reach, y, Math.cos(a) * reach)
-    }
-    if (i) {
-      const prev = profile[i - 1][1] === 0 ? 1 : n
-      for (let j = 0; j < n; j++) {
-        const j1 = (j + 1) % n
-        if (prev === 1) indices.push(k - 1, k + j1, k + j)
-        else if (!r) indices.push(k - n + j, k - n + j1, k)
-        else indices.push(k - n + j, k - n + j1, k + j, k + j, k - n + j1, k + j1)
-      }
-    }
-    k += r === 0 ? 1 : n
-  }
-  const g = new T.BufferGeometry()
-  g.setIndex(indices)
-  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  g.computeVertexNormals()
-  return g
-}
-function bud() {
-  return lobes(
-    [
-      [0, 0],
-      [0, 0.126],
-      [0.13, 0.179, 0.041],
-      [0.52, 0.278, 0.081],
-      [0.746, 0.285, 0.093],
-      [0.96, 0.222, 0.085],
-      [1.07, 0.142, 0.065],
-      [1.214, 0],
-    ],
-    32,
-  )
+import { beaconForm, lambertStand } from './lambertStand.ts'
+import { bush, cone, fringe, mound, petals, sow, sward } from './gardens.ts'
+import {
+  annexEdge,
+  annexFar,
+  annexNear,
+  gardens,
+  half,
+  lawnEdge,
+  pots,
+  shafts,
+  solitary,
+  tallShaft,
+  tubRadius,
+  tubs,
+  turf,
+  type Garden,
+} from './lambertSites.ts'
+import { fuse, painted } from './southKit.ts'
+const cream = 0xe5dbbf
+type Point = [u: number, v: number]
+
+// Everything here is drawn once in local metres and turned for the west.
+const each = (fn: (g: Garden) => void) => {
+  for (const g of gardens) group(g.x, 0, g.z, g.side > 0 ? 0 : 180, () => fn(g))
 }
 
-// A pair of scallops follows each side, with their upper ends
-// returned into the square shaft. Share a continuous folded section.
-function swags() {
+// A lawn as rows across it, close together where its edge turns.
+function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
+  const steps = [0, 0.02, 0.05, 0.1, 0.17, 0.25, 0.34, 0.45, 0.6, 0.8, 1]
   const xyz: number[] = [],
-    idx: number[] = []
-  for (const [y, dip, depth] of [
-    [6.37, 0.745, 0.254],
-    [5.707, 0.824, 0.254],
-  ]) {
-    for (let j = 0; j <= 10; j++) {
-      const t = j / 10,
-        a = Math.atan2(dip * (2 * t - 1), 0.49 * Math.sqrt(t * (1 - t)))
-      for (let k = 0; k < 4; k++) {
-        const w = 0.024 * Math.cos((turn * k) / 4)
-        const i = xyz.length / 3,
-          q = k < 3 ? i + 1 : i - 3
-        xyz.push(
-          0.49 * (t - 0.5) - w * Math.sin(a),
-          y - dip * Math.sqrt(4 * t * (1 - t)) + w * Math.cos(a),
-          depth + 0.106 * Math.sin(Math.PI * t) + 0.019 * Math.sin((turn * k) / 4),
-        )
-        if (j > 0) idx.push(i - 4, q - 4, i, i, q - 4, q)
-      }
+    index: number[] = []
+  const n = steps.length
+  for (const [j, v] of rows.entries()) {
+    const [a, b] = edge(v)
+    for (const t of steps) {
+      const u = a + (b - a) * t
+      xyz.push(u, turf(u, v) - sink, v)
     }
+    if (j)
+      for (let i = 1; i < n; i++) {
+        const p = (j - 1) * n + i,
+          q = j * n + i
+        index.push(p - 1, q - 1, p, p, q - 1, q)
+      }
   }
   const g = new T.BufferGeometry()
-  g.setIndex(idx)
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
+  g.setIndex(index)
   g.computeVertexNormals()
   return g
 }
-// Flat panels retain the light break at each corner of the tapered shaft.
-function shaft() {
-  const g = new T.BoxGeometry(0.712, 1, 0.712)
-  const p = g.getAttribute('position')
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i) + 0.5,
-      width = y === 0 ? 1 : 0.809
-    p.setXYZ(i, p.getX(i) * width, y, p.getZ(i) * width)
-  }
-  g.computeVertexNormals()
-  return g
+const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.6, 4.9, 4, 2]
+const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
+const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
+
+// Straight sections of the double kerb, with the lawn on their right.
+const kerbRun = (rows: number[], edge: (v: number) => Point): Point[] => {
+  const near = rows.map((v): Point => [edge(v)[0], v]).reverse(),
+    far = rows.map((v): Point => [edge(v)[1], v])
+  return [...near, ...far, near[0]]
 }
-function beacon(h: number) {
-  const drop = 7.664 - h
-  const copper = 0x856045
-  box(0, turf - 0.003, 0, 0.913, 0.311, 0.904, 0x765945)
-  relief('lambert-shaft', shaft, 0, 0.43, 0, 1, 4.97 - drop, 1, ochre)
-  box(0, 5.398 - drop, 0, 0.554, 1.031, 0.554, cream)
-  drum(0, 6.417 - drop, 0, 0.237, 0.083, copper, 8)
-  relief('lambert-bud', bud, 0, 6.45 - drop, 0, 1, 1, 1, 0xded3b7)
-  for (let i = 0; i < 8; i++) {
-    const a = (turn * i) / 8
-    drum(Math.cos(a) * 0.221, 6.422 - drop, Math.sin(a) * 0.221, 0.069, 0.151, 0xac8058, 8)
+function kerb(line: Point[]) {
+  for (const [i, b] of line.slice(1).entries()) {
+    const a = line[i]
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (length < 0.05) continue
+    const bearing = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+    // The lawn lies on the +z side of each run in its own frame.
+    group((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, bearing, () => {
+      box(0, -0.015, 0.05, length + 0.1, 0.167, 0.19, cream)
+      box(0, -0.015, -0.1, length + 0.1, 0.13, 0.13, cream)
+    })
+    fringe(a, b, turf)
   }
-  for (let i = 0; i < 4; i++) relief('lambert-swags', swags, 0, -drop, 0, 1, 1, 1, copper, 90 * i)
 }
 
-// A47096S. A recessed soil pan and the cream hairline on a scalloped
-// terracotta cover. The number of hidden teeth follows the visible pitch.
-function skirt() {
-  const xyz: number[] = [],
-    idx: number[] = []
-  const n = 56
-  for (let j = 0; j < n; j++) {
-    const a = (turn * j) / n
-    const h = j % 4 === 0 ? 0.033 : 0.177
-    for (const y of [h, 0.279]) xyz.push(0.876 * Math.sin(a), y, 0.876 * Math.cos(a))
-    const k = j * 2,
-      q = (k + 2) % (2 * n)
-    idx.push(k, q, k + 1, q, q + 1, k + 1)
-  }
-  const geo = new T.BufferGeometry()
-  geo.setIndex(idx)
-  geo.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  geo.computeVertexNormals()
-  return geo
-}
-function tub() {
-  drum(0, turf - 0.002, 0, 0.87, soil - turf + 0.002, 0x544238, 28)
-  relief('lambert-cover', skirt, 0, turf - 0.009, 0, 1, 1, 1, cream)
-  relief('lambert-cover', skirt, 0, turf + 0.002, 0, 1.004, 1, 1.004, ochre)
-}
-
-// The seven pale rosettes sit in front of a stepped grid, with the
-// outer petals partly masking the lattice. Their hidden backs are plain.
-function rosette() {
-  const xyz: number[] = [],
-    idx: number[] = [],
-    n = 48
-  for (let i = 0; i < n; i++) {
-    const a = (i * turn) / n
-    const fold = 1 - Math.cos(12 * a),
-      centre = 1 - Math.cos(6 * a)
-    const points = [
-      [0.39 - 0.018 * fold, -0.075],
-      [0.415 - 0.021 * fold, 0.026],
-      [0.345, 0.095 - 0.038 * fold],
-      [0.262, 0.038 - 0.009 * fold],
-      [0.249 - 0.022 * centre, 0.084],
-      [0.174, 0.14 - 0.033 * centre],
-      [0.086, 0.105],
-      [0.068, 0.161],
+// A46194S. Eight planks to a box, painted dark, with one terracotta tooth on
+// each that runs down to a point at its middle. A pale line follows the edge.
+const boxHeight = 0.46,
+  soil = 0.41
+function planter() {
+  const parts: T.BufferGeometry[] = []
+  const at = (k: number, t: number, y: number, out: number): [number, number, number] => {
+    const a = ((k - 0.5) * Math.PI) / 4,
+      b = ((k + 0.5) * Math.PI) / 4
+    const r = tubRadius + out + 0.05 * (y / boxHeight)
+    return [
+      r * (Math.sin(a) * (1 - t) + Math.sin(b) * t),
+      y,
+      r * (Math.cos(a) * (1 - t) + Math.cos(b) * t),
     ]
-    const s = points.length
-    for (const [k, [r, d]] of points.entries()) {
-      xyz.push(Math.sin(a) * r, Math.cos(a) * r, d)
-      if (k) {
-        const j = s * i + k,
-          q = (j + s) % (n * s)
-        idx.push(j - 1, q - 1, j, q - 1, q, j)
-      }
+  }
+  const face = (points: [number, number, number][], colour: number) => {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(points.flat(), 3))
+    g.computeVertexNormals()
+    parts.push(painted(g, colour))
+  }
+  const quad = (
+    k: number,
+    [a, b]: number[],
+    [c, d]: number[],
+    low: [number, number],
+    high: [number, number],
+    out: number,
+    colour: number,
+  ) => {
+    // From t = a to b, between two sloping edges.
+    const p = [
+      at(k, a, low[0], out),
+      at(k, b, low[1], out),
+      at(k, d, high[1], out),
+      at(k, c, high[0], out),
+    ]
+    face([p[0], p[1], p[2], p[0], p[2], p[3]], colour)
+  }
+  const rim = boxHeight,
+    notch = 0.27,
+    point = 0.03
+  for (let k = 0; k < 8; k++) {
+    quad(k, [0, 1], [0, 1], [0, 0], [rim, rim], 0, 0x3f3633)
+    for (const [d, colour] of [
+      [0.022, 0xc9cdd2],
+      [0, 0xb47c5c],
+    ]) {
+      const e = d ? 0.004 : 0.008
+      quad(k, [0, 0.12], [0, 0.12], [notch - d, notch - d], [rim, rim], e, colour)
+      quad(k, [0.12, 0.5], [0.12, 0.5], [notch - d, point - d], [rim, rim], e, colour)
+      quad(k, [0.5, 0.88], [0.5, 0.88], [point - d, notch - d], [rim, rim], e, colour)
+      quad(k, [0.88, 1], [0.88, 1], [notch - d, notch - d], [rim, rim], e, colour)
     }
   }
-  const k = xyz.length / 3
-  xyz.push(0, 0, 0.184, 0, 0, -0.075)
-  for (let i = 0; i < n; i++) {
-    const j = i * 8,
-      q = (j + 8) % k
-    idx.push(j + 7, q + 7, k, j, k + 1, q)
-  }
-  const g = new T.BufferGeometry()
-  g.setIndex(idx.reverse())
-  g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  g.computeVertexNormals()
-  return g
-}
-function screen() {
-  const z = 139.12,
-    start = 21.09,
-    step = 0.96
-  for (const x of [start, start + step * 7]) box(x, turf - 0.002, z, 0.136, 1.776, 0.18, ochre)
-  for (let i = 0; i < 29; i++) box(start + (i * step) / 4, turf + 0.167, z, 0.061, 1.524, 0.079, cream)
-  for (let i = 0; i < 5; i++)
-    box(start + step * 3.5, turf + 0.16 + i * 0.381, z, step * 7, 0.092, 0.121, cream)
-  for (let i = 0; i < 7; i++)
-    relief('lambert-bloom', rosette, start + (i + 0.5) * step, 1.093, z + 0.091, 0.99, 1, 1, cream)
+  const earth = new T.CircleGeometry(tubRadius, 8, Math.PI / 8)
+    .rotateX(-Math.PI / 2)
+    .translate(0, soil, 0)
+  parts.push(painted(earth, 0x3a2f20))
+  return fuse(...parts)
 }
 
-// A47096S places a row of small pale pots above the dark foot.
+// A47096S places a row of small pale pots above the dark foot of the shaft.
 // Continue the visible shelf around the exposed corner only.
 const cups = [
   [-0.502, -0.262],
@@ -203,82 +151,135 @@ const cups = [
   [0.022, 0.524],
   [0.284, 0.524],
 ]
-// The pot feet must clear the top of the plinth, even on the inside of the turn.
-const shelf = turf + 0.311,
-  cupTop = shelf + 0.224
+const step = 0.31,
+  cup = 0.226
+
 export function lambert() {
-  for (const { west, east, north, south } of plots) {
-    const w = east - west,
-      d = south - north,
-      x = (west + east) / 2,
-      z = (north + south) / 2
-    box(x, -0.018, z, w - 0.382, turf + 0.01, d - 0.382, 0x4a452c)
-    lawn(x, z, w - 0.382, d - 0.382, turf)
-    for (const sign of [-1, 1]) {
-      box(x + sign * (w / 2 - 0.096), -0.015, z, 0.193, cap + 0.015, d, cream)
-      box(x, -0.015, z + sign * (d / 2 - 0.096), w - 0.384, cap + 0.013, 0.193, cream)
+  each((garden) => {
+    const edge = (v: number) => lawnEdge(v, garden.kerb)
+    relief('lambert-soil-' + garden.name, () => ground(rows, edge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
+    relief('lambert-annex', () => ground(annexRows, annexEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
+    sward('lambert-' + garden.name, () => ground(rows, edge))
+    sward('lambert-annex', () => ground(annexRows, annexEdge))
+    kerb(kerbRun(rows, edge))
+    kerb(kerbRun([annexFar, annexNear], annexEdge))
+    // A raised stone walk, one metre wide, follows the avenue side. A47096S.
+    for (let v = -half + 1.6, i = 0; v < half - 1.7; v += 1.9, i++) {
+      const tone = [0xebe5d6, 0xe3dccb, 0xe8e0cf][(i * 5) % 3]
+      box(garden.kerb - 0.66, -0.015, v + 0.95, 0.98, 0.09, 1.888, tone)
     }
-  }
-  // A raised stone walk, one metre wide, follows the west curb. The curb has
-  // a lower course. Both are measured in A47096S.
-  const { west, north, south } = plots[0]
-  for (let z = north + 1.7, i = 0; z < south - 0.3; z += 1.9, i++) {
-    const end = Math.min(z + 1.9, south)
-    const tone = [0xebe5d6, 0xe3dccb, 0xe8e0cf][(i * 5) % 3]
-    box(west - 0.6, -0.015, (z + end) / 2, 0.98, 0.09, end - z - 0.012, tone)
-  }
-  box(west - 0.06, -0.015, (north + south) / 2, 0.13, 0.13, south - north, cream)
-  for (const [x, z] of tubs) group(x, 0, z, 0, tub)
-  for (const [i, z] of spires.entries())
-    group(i === 0 ? freestanding : paired, 0, z, 0, () => beacon(i === 0 ? 7.54 : 7.1))
-  group(freestanding, 0, spires[0], 0, () => {
-    box(-0.495, shelf - 0.04, 0.015, 0.153, 0.04, 0.82, 0x765945)
-    box(-0.067, shelf - 0.042, 0.504, 1.013, 0.042, 0.146, 0x765945)
-    for (const [x, z] of cups) drum(x, shelf - 0.002, z, 0.091, 0.226, 0xe8d4a2, 8, 1.32)
+    for (const { u, v } of tubs[garden.name])
+      relief('lambert-planter', planter, u, turf(u, v) - 0.02, v, 1, 1, 1, 0xffffff)
+    for (const { u, v, h } of shafts) {
+      const tall = h === tallShaft
+      box(u, turf(u, v) - 0.05, v, 0.92, 0.2, 0.92, 0x765945)
+      relief('lambert-shaft-' + h, () => beaconForm(h, tall), u, 0, v, 1, 1, 1, 0xffffff)
+    }
+    const { u, v } = solitary
+    const y = turf(u, v) + step
+    group(u, 0, v, 0, () => {
+      box(-0.53, y - 0.36, 0, 0.2, 0.36, 1.2, 0x5a4537)
+      box(0, y - 0.36, 0.53, 1.24, 0.36, 0.2, 0x5a4537)
+      for (const [a, b] of cups) drum(a, y - 0.002, b, 0.091, cup, 0xe8d4a2, 8, 1.32)
+    })
+    lambertStand(garden)
   })
-  screen()
 }
 
-// A47096S fills the tubs with pale pelargoniums. A45593S shows a dense
-// yellow ribbon, sparser white heads to its west, and an uninterrupted
-// green strip between the two. Shrubs screen both rows of shafts.
+type Plant = [number, number, number, number, number?]
+// Loose rows of single plants on the slope of the lawn. Drifts, not stripes.
+function drift(
+  from: Point,
+  to: Point,
+  pitch: number,
+  size: number,
+  colours: number[],
+  sink = 0,
+): Plant[] {
+  const nu = Math.max(1, Math.round((to[0] - from[0]) / pitch)),
+    nv = Math.round((to[1] - from[1]) / pitch)
+  const at: Plant[] = []
+  for (let i = 0; i < nv; i++)
+    for (let j = 0; j < nu; j++) {
+      const k = i * 31 + j * 17
+      const u = from[0] + ((j + 0.5 + 0.38 * Math.sin(k * 1.7)) / nu) * (to[0] - from[0]),
+        v = from[1] + ((i + 0.5 + 0.38 * Math.cos(k * 2.3)) / nv) * (to[1] - from[1])
+      at.push([
+        u,
+        turf(u, v) - sink,
+        v,
+        size * (1 + 0.24 * Math.sin(k * 4.7)),
+        colours[Math.abs(k * 7 + i) % colours.length],
+      ])
+    }
+  return at
+}
+
+// The east follows the June plates A45593S and A45591S: an orange ribbon, a
+// strip of lawn and a green hedge of shrubs. The west follows September in
+// A46194S and A46336S: dark red foliage, a blue band and pink heads behind.
 export function lambertPlanting() {
-  // The heads stand as high again as the tub and hang to the turf on one side.
-  for (const [x, z] of tubs) mound(x, z, 0.87, { y: soil, rim: soil + 0.03, rise: 0.42, drop: 0.36 })
-  sow(
-    'geranium',
-    cups.map(([x, z]) => [freestanding + x, cupTop, spires[0] + z, 0.5, petals.pale[1]]),
-  )
-  const gold = [0xe0a02c, 0xd58a22, 0xe8b548]
-  const ribbon: [number, number, number, number, number][] = [],
-    white: [number, number, number, number][] = []
-  for (let i = 0; i < 48; i++)
-    for (let j = 0; j < 3; j++) {
-      const t = i + 27 * j
-      ribbon.push([
-        17.51 + j * 0.31 + 0.119 * Math.sin(i * 1.53),
-        turf,
-        149.4 + 0.295 * i + 0.105 * Math.cos(t * 4),
-        0.72 + 0.14 * Math.cos(4.71 * t),
-        gold[t % 3],
-      ])
+  each((garden) => {
+    for (const { u, v } of tubs[garden.name])
+      group(u, turf(u, v) - 0.02, v, 0, () =>
+        mound(0, 0, 0.86, { y: soil, rim: boxHeight + 0.02, rise: 0.36, drop: 0.2 }),
+      )
+    const base = turf(solitary.u, solitary.v) + step + cup - 0.03
+    sow(
+      'geranium',
+      cups.map(([a, b]): Plant => [solitary.u + a, base, solitary.v + b, 0.5, petals.pale[1]]),
+    )
+    // The stand: a heap of trailing pelargoniums that hides its upper shelves.
+    const salmon = [0xc6634a, 0xd98466, 0xb8503a, 0xe0a486]
+    sow(
+      'geranium',
+      pots.flatMap(({ u, v, y }, i): Plant[] => [
+        [u, y - 0.02, v, 1.05 + 0.3 * Math.sin(i * 2.9), salmon[i % 4]],
+        ...(i % 2
+          ? [[u - 0.12, y + 0.04, v + 0.1, 0.85 + 0.2 * Math.cos(i), salmon[(i * 3) % 4]] as Plant]
+          : []),
+      ]),
+    )
+    if (garden.name === 'east') {
+      sow('geranium', drift([16.9, -10.8], [18.2, 9.6], 0.3, 0.75, [0xe0a02c, 0xd58a22, 0xe8b548]))
+      sow('daisy', drift([12.6, 1.4], [16.2, 12.6], 0.45, 1.2, [0xffffff]))
+    } else {
+      sow(
+        'geranium',
+        drift([16.2, -10.4], [17.9, 10.4], 0.3, 0.62, [0x5a211c, 0x6b2a22, 0x4c1a18], 0.06),
+      )
+      sow('geranium', drift([18.1, -8], [18.9, 8], 0.32, 0.66, [0x7d86c4, 0x98a0d2, 0x6a72b4]))
+      sow(
+        'geranium',
+        drift([19.2, -7.6], [21.2, 7.6], 0.42, 1.25, [0xc87468, 0xb85046, 0xdba79c, 0xc06a5c]),
+      )
     }
-  for (let i = 0; i < 17; i++)
-    for (let j = 0; j < 11; j++) {
-      const t = i * 9 + j
-      white.push([
-        11.21 + j * 0.44 + 0.12 * Math.cos(8 * t),
-        turf,
-        159.34 + 0.44 * i + 0.17 * Math.sin(3 * t),
-        1.15 + 0.4 * Math.cos(2.33 * t),
-      ])
+    // Shrubs before the trellis, and lower ones along the foot of the stand.
+    for (let i = 0; i < 34; i++) {
+      const v = -12.4 + i * 0.72
+      if (Math.abs(Math.abs(v) - 9) < 0.9) continue
+      const u = (Math.abs(v) > 6.5 ? 20.35 : 21) + 0.25 * Math.sin(i * 7)
+      bush(u, v, 0.42, (Math.abs(v) > 6.5 ? 0.56 : 0.74) + 0.16 * Math.sin(i * 3.4), turf(u, v))
     }
-  sow('geranium', ribbon)
-  sow('daisy', white)
-  for (let i = 0; i < 9; i++)
-    bush(22.0 + i * 0.75, 138.25 + 0.2 * Math.cos(i * 4.1), 0.62, 2.35 + 0.65 * Math.cos(i * 1.9))
-  // The dark, low planting beneath the paired shafts is clear in June.
-  // Leave the end of this run out of the oblique September foreground.
-  for (let i = 0; i < 19; i++)
-    bush(19.62 + 0.12 * Math.cos(i * 7), 152.6 + i * 0.65, 0.45, 0.8 + 0.25 * Math.sin(i * 3.4))
+    // Two slender columns stand between the shafts at either end.
+    for (const s of [-1, 1]) {
+      cone(22.1, s * 6.35, 0.36, 2.55 + 0.2 * s, turf(22.1, 6.35))
+      for (let i = 0; i < 9; i++) {
+        const u = 24.4 + i * 0.82
+        const v = s * (9.4 + 0.5 * Math.sin(i * 2.1))
+        bush(u, v, 0.75, 2.2 + 0.8 * Math.sin(i * 1.9 + s), turf(u, v))
+      }
+      for (let i = 0; i < 4; i++) {
+        const u = 25.3 + 0.8 * Math.sin(i * 3),
+          v = s * (1.4 + i * 1.9)
+        bush(u, v, 0.9, 2.7 + 0.7 * Math.cos(i * 2.6 + s), turf(u, v))
+      }
+    }
+    // Behind the seven rosettes of the annex.
+    for (let i = 0; i < 9; i++) {
+      const u = 23.3 + i * 0.7,
+        v = -25.35 + 0.2 * Math.cos(i * 4.1)
+      bush(u, v, 0.62, 2.1 + 0.6 * Math.cos(i * 1.9), turf(u, v))
+    }
+  })
 }
