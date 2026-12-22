@@ -428,58 +428,6 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The two draped women beside the inscription are missing, and the slab hangs before bare brick. In the plate white stone niches tie it to the wall.
 
-## A45523S
-
-**Italy · Front and brickwork in June** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45523S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 60 | 60 | 59 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Centre of the front: the photograph has two standing draped statues in the side openings, a tall panel covered in carved lettering and two winged figures above it. In the scene the openings are empty, the panel is blank and the figures are missing.
-2. Ground: the photograph shows a square of worn stone setts with patchy dark and light areas and tram rails crossing it. The scene is one smooth, pale, empty surface.
-3. Wall detail: the photograph has strongly mottled brick, round carved medallions on both sides, lion heads under the roof and smooth columns. The scene has faint, even brick, no medallions or lion heads, and deeply fluted columns. It also adds potted trees along the steps, and the tall lamp post at the right is missing.
-
-**main gate 14d29def, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
-2. Bright white plaster trim on flat beige walls. In the plate columns, walls and mouldings are close in tone, with stains, uneven blocks and dark runs under the cornice.
-3. The brick is long thin strips in one beige. The plate has short bricks in strong light and dark, a lively speckle.
-4. Medallions are melted lumps, the flying figures smooth tubes, and the lion heads of the top band are dark green rosettes.
-5. The base swells in an S-curve over a fat roll. The plate has flat stepped courses of worn stone.
-6. The door surround is a blotchy print with a white cord. The plate has blue-grey veined marble with square gilt studs. The door itself is dark worn wood with paired studs, not clean orange.
-7. The tram rails across dark worn setts are missing, and the lamp is too thick and stands too far right.
-8. Light leaks in dotted lines down the corners in the walking views.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Portal roof and capitals | fail | fail | Flying figures are smooth tubes with ball heads |
-| Figures in their niches | fail | fail | Both statues are missing |
-| Bronze door and frame | fail | fail | A camouflage print with a white cord for veined marble and gilt studs |
-| Brick panels and blind windows | fail | fail | Long thin strips for short speckled bricks |
-| Round medallion | fail | fail | Melted lumps, no figure to be read |
-| Cornice and roof edge | fail | fail | Dark rosettes for pale lion heads |
-| Steps, chairs and lamp | fail | fail | A swollen base like moulded plastic |
-
-**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 2.5 · shape 2.5 · art 4 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. A white slatted post now stands in front of the right base, across a tree and a chair; the plate has none
-2. Both statues are missing from the niches
-3. Medallion figures are melted into dents and holes
-4. Door: wire chain instead of the carved blue-grey band, blank panel
-5. Lion masks under the cornice are dark blobs
-6. Chair seats look speckled and broken
-7. Missing: tram rails, dark worn setts, slim squared lamp post
-
-**Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
-
 ## A45534
 
 **Britain · front** · matters 4 of 5
@@ -608,6 +556,70 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | Restaurant tower and side windows | fail | fail | A brown bell for a seamed metal spire. |
 
 **Next:** The plaster walls fill most of the picture and are smooth cream with soft gradients. The plate has rough, stained, uneven render with streaks, marks and a dirty foot.
+
+## A45523S
+
+**Italy · Front and brickwork in June** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45523S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 60 | 60 | 59 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Centre of the front: the photograph has two standing draped statues in the side openings, a tall panel covered in carved lettering and two winged figures above it. In the scene the openings are empty, the panel is blank and the figures are missing.
+2. Ground: the photograph shows a square of worn stone setts with patchy dark and light areas and tram rails crossing it. The scene is one smooth, pale, empty surface.
+3. Wall detail: the photograph has strongly mottled brick, round carved medallions on both sides, lion heads under the roof and smooth columns. The scene has faint, even brick, no medallions or lion heads, and deeply fluted columns. It also adds potted trees along the steps, and the tall lamp post at the right is missing.
+
+**main gate 14d29def, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
+2. Bright white plaster trim on flat beige walls. In the plate columns, walls and mouldings are close in tone, with stains, uneven blocks and dark runs under the cornice.
+3. The brick is long thin strips in one beige. The plate has short bricks in strong light and dark, a lively speckle.
+4. Medallions are melted lumps, the flying figures smooth tubes, and the lion heads of the top band are dark green rosettes.
+5. The base swells in an S-curve over a fat roll. The plate has flat stepped courses of worn stone.
+6. The door surround is a blotchy print with a white cord. The plate has blue-grey veined marble with square gilt studs. The door itself is dark worn wood with paired studs, not clean orange.
+7. The tram rails across dark worn setts are missing, and the lamp is too thick and stands too far right.
+8. Light leaks in dotted lines down the corners in the walking views.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Portal roof and capitals | fail | fail | Flying figures are smooth tubes with ball heads |
+| Figures in their niches | fail | fail | Both statues are missing |
+| Bronze door and frame | fail | fail | A camouflage print with a white cord for veined marble and gilt studs |
+| Brick panels and blind windows | fail | fail | Long thin strips for short speckled bricks |
+| Round medallion | fail | fail | Melted lumps, no figure to be read |
+| Cornice and roof edge | fail | fail | Dark rosettes for pale lion heads |
+| Steps, chairs and lamp | fail | fail | A swollen base like moulded plastic |
+
+**804dbd7b, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 4 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. A white slatted post now stands in front of the right base, across a tree and a chair; the plate has none
+2. Both statues are missing from the niches
+3. Medallion figures are melted into dents and holes
+4. Door: wire chain instead of the carved blue-grey band, blank panel
+5. Lion masks under the cornice are dark blobs
+6. Chair seats look speckled and broken
+7. Missing: tram rails, dark worn setts, slim squared lamp post
+
+**italy 73d15237, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Both standing statues are missing from their niches; bare brick stands there and the slab floats over a dark gap
+2. The round medallion has dissolved into dents and black hollows
+3. Portal angels are waxy with blank faces and cartoon gold ribbons
+4. The carved surround of the door is a printed pattern under wire loops; the plaque above it is blank
+5. Lion masks on the cornice read as leafy rosettes
+6. Setts are blocky, a little like camouflage; rails are flat streaks without metal or grooves
+7. White slatted post, domed bollards and ball trees are not in the plate; the lamp should be slender on a square base
+
+**Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
 
 ## CNAM-II-80
 

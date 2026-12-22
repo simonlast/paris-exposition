@@ -9910,6 +9910,31 @@
      "Missing: tram rails, dark worn setts, slim squared lamp post"
     ],
     "holds": "Won against main gate 14d29def, without walking views: short mixed bricks, doors that meet, warmer stone."
+   },
+   {
+    "release": "italy 73d15237",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Both standing statues are missing from their niches; bare brick stands there and the slab floats over a dark gap",
+     "The round medallion has dissolved into dents and black hollows",
+     "Portal angels are waxy with blank faces and cartoon gold ribbons",
+     "The carved surround of the door is a printed pattern under wire loops; the plaque above it is blank",
+     "Lion masks on the cornice read as leafy rosettes",
+     "Setts are blocky, a little like camouflage; rails are flat streaks without metal or grooves",
+     "White slatted post, domed bollards and ball trees are not in the plate; the lamp should be slender on a square base"
+    ],
+    "holds": "Without walking views. Won against 804dbd7b on both counts, only through the square: dark setts and tram rails instead of a cream sheet."
    }
   ],
   "pictures": [
