@@ -20,7 +20,12 @@ const drift = (x: number, z: number) =>
   0.6 * Math.sin(0.83 * x + 1.31 * z) + 0.4 * Math.sin(2.1 * x - 0.77 * z + 1.7)
 
 // A row of dwarf box from one point to another, planted a little unevenly.
-export function boxEdge([x0, z0]: [number, number], [x1, z1]: [number, number], y = 0, r = dice(x0 + x1, z0)) {
+export function boxEdge(
+  [x0, z0]: [number, number],
+  [x1, z1]: [number, number],
+  y = 0,
+  r = dice(x0 + x1, z0),
+) {
   const long = Math.hypot(x1 - x0, z1 - z0)
   const n = Math.max(2, Math.round(long / 0.21))
   grow(
@@ -87,7 +92,12 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z
       }
       if (!pale && inward > 0.62 && here > 0.25 + 0.5 * r()) {
         const size = 0.9 + 0.35 * r()
-        plants.dahlia.push({ ...plant, size, height: size * (1.05 + 0.3 * r()), colour: petals.gold[Math.floor(4 * r())] })
+        plants.dahlia.push({
+          ...plant,
+          size,
+          height: size * (1.05 + 0.3 * r()),
+          colour: petals.gold[Math.floor(4 * r())],
+        })
         continue
       }
       const size = 0.98 + 0.26 * r()
@@ -115,17 +125,18 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z
   )
   const whips = Math.round((long - 0.7) / 0.2)
   if (thick) looseHedge(back - 0.16, z0 + 0.35, z1 - 0.35, 0.62, 1.02)
-  else grow(
-    'quickset',
-    Array.from({ length: whips }, (_, i) => ({
-      x: back - 0.12 + 0.05 * (r() - 0.5),
-      y: 0,
-      z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
-      size: 1,
-      height: 0.86 + 0.05 * r(),
-      turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
-    })),
-  )
+  else
+    grow(
+      'quickset',
+      Array.from({ length: whips }, (_, i) => ({
+        x: back - 0.12 + 0.05 * (r() - 0.5),
+        y: 0,
+        z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
+        size: 1,
+        height: 0.86 + 0.05 * r(),
+        turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
+      })),
+    )
   for (const [z, h, radius] of yews) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
 }
 
@@ -156,7 +167,15 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
       }
       // Lobelia has closed over the soil wherever the leaves leave a gap.
       if (r() < 0.5 - 0.2 * here)
-        blue.push({ x: x + 0.17, y: 0.04, z: z + 0.17 * at(), size: 1.15, height: 1.35 + 0.35 * r(), turn: 6 * r(), colour: r() < 0.7 ? 0x6570bb : 0x8089cc })
+        blue.push({
+          x: x + 0.17,
+          y: 0.04,
+          z: z + 0.17 * at(),
+          size: 1.15,
+          height: 1.35 + 0.35 * r(),
+          turn: 6 * r(),
+          colour: r() < 0.7 ? 0x6570bb : 0x8089cc,
+        })
       // More of them towards the hedge.
       const flowering = r() < 0.7 - 0.5 * ((i + 0.5) / nx)
       const set = r() < 0.32 ? petals.white : petals.orange
@@ -169,14 +188,14 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
 
 // Each side of the avenue from the Mulhouse house to the wine towers, from
 // the kerb outwards. The two beds at the north end of the west side belong to
-// Vacherot's garden. The air photograph of May has the gap of the west side at
-// z 388 to 397. A47957S, taken in November, has it at 381 to 388, narrower and
-// with the bed run on before the Lyon hall. The later layout is kept.
+// Vacherot's garden. The gap on the west side lies before Lyon's door, at
+// z 388 to 396.5, in the air photograph of May. A47957S agrees since its camera
+// was solved together with Lyon, the wine tower and three other plates.
 const avenue = {
   west: [
-    [352.6, 359.4],
-    [363.4, 381.2],
-    [388.4, 417.3],
+    [355.8, 362.4],
+    [363.4, 388.2],
+    [396.5, 417.3],
     [423.8, 440.8],
   ],
   east: [
@@ -190,21 +209,27 @@ const avenue = {
   ],
 } as const
 const tallYews = [
-  [356.7, 3.9, 0.5],
+  [358.2, 3.65, 0.4],
   [371.6, 3.5, 0.58],
+  // South of Lyon's door and beyond it, from A45503S.
+  [415.4, 3.6, 0.55],
+  [428.8, 3.8, 0.55],
+  [438.8, 4, 0.6],
 ]
 export function avenueBeds(kerbs: { west: number; east: number }) {
   for (const [side, beds] of Object.entries(avenue))
     for (const [z0, z1] of beds) {
       const long = z1 - z0
-      // Only the beds beyond the Lyon hall have yews. A47957S.
       if (side === 'west') {
         // A tall narrow yew stands alone in each of the first two beds before
         // a thick hedge. A47222 and A45522S.
         const yews = tallYews.filter(([z]) => z > z0 && z < z1).map(([z, h, wide]): [number, number, number] => [z - z0, h, wide])
         group(kerbs.west, 0.1, z0, 0, () => kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }))
       } else {
-        const yews = z1 < 365 ? [1.2, long - 1.2].map((z): [number, number, number] => [z, 2.9 + 0.12 * Math.sin(z), 0.44]) : []
+        const yews =
+          z1 < 365
+            ? [1.2, long - 1.2].map((z): [number, number, number] => [z, 2.9 + 0.12 * Math.sin(z), 0.44])
+            : []
         group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))
       }
     }
@@ -232,7 +257,12 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
   const xs = outline.map(([x]) => x),
     zs = outline.map(([, z]) => z)
   const r = dice(xs[0] + xs[1], zs[0])
-  const fill = (step: number, from: number, to: number, plant: (x: number, z: number, depth: number) => Seedling) => {
+  const fill = (
+    step: number,
+    from: number,
+    to: number,
+    plant: (x: number, z: number, depth: number) => Seedling,
+  ) => {
     const lot: Seedling[] = []
     for (let x = Math.min(...xs); x < Math.max(...xs); x += step)
       for (let z = Math.min(...zs); z < Math.max(...zs); z += step) {
@@ -280,7 +310,11 @@ export function arcadePlanter(x: number, z: number, { y = 0, radius = 0.36 } = {
       size,
       height: size * (1.12 - 0.3 * (d / radius)),
       turn: 6.3 * r(),
-      tilt: new T.Vector3(0.35 * Math.cos(a) * (d / radius), 1, 0.35 * Math.sin(a) * (d / radius)).normalize(),
+      tilt: new T.Vector3(
+        0.35 * Math.cos(a) * (d / radius),
+        1,
+        0.35 * Math.sin(a) * (d / radius),
+      ).normalize(),
     })
   }
   for (let i = 0; i < 9; i++) {

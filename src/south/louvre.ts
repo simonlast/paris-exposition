@@ -1,6 +1,7 @@
 // Studium Louvre, the pavilion of the Grands Magasins du Louvre by Albert
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
+import { chair } from '../life/index.ts'
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
@@ -582,19 +583,6 @@ function lantern() {
   return fuse(...parts)
 }
 
-// Slatted folding chair facing +z.
-function chair() {
-  const wood = 0xc4955a,
-    parts: T.BufferGeometry[] = []
-  for (let i = 0; i < 5; i++) parts.push(slab(0, 0.43, -0.17 + i * 0.085, 0.4, 0.018, 0.06, wood))
-  for (const y of [0.68, 0.79]) parts.push(slab(0, y, -0.25, 0.42, 0.06, 0.016, wood))
-  for (const s of both)
-    parts.push(
-      bar3([s * 0.19, 0, 0.24], [s * 0.19, 0.87, -0.26], 0.018, 0x5d6258),
-      bar3([s * 0.17, 0, -0.24], [s * 0.17, 0.43, 0.18], 0.018, 0x5d6258),
-    )
-  return fuse(...parts)
-}
 const table = () =>
   fuse(
     turned(
@@ -666,8 +654,8 @@ function terrace(k: number) {
   })
   for (const x of [-1.25, 0.15, 1.4]) {
     whole('table', table, x, y, 7.0)
-    whole('chair', chair, x + 0.6, y, 6.95, 90)
-    whole('chair', chair, x - 0.62, y, 7.05, -90)
+    chair('slat', x + 0.6, 6.95, 270, y)
+    chair('slat', x - 0.62, 7.05, 90, y)
   }
   // Glazed dining room behind the tables.
   const d = 5.6,
@@ -905,13 +893,12 @@ function garden() {
   // side of the north one, and loose on the path.
   const roll = dice(506)
   const seat = (x: number, z: number, bearing: number) =>
-    whole(
-      'chair',
-      chair,
+    chair(
+      'slat',
       x + (roll() - 0.5) * 0.12,
-      0,
       z + (roll() - 0.5) * 0.08,
-      bearing + (roll() - 0.5) * 14,
+      bearing + 180 + (roll() - 0.5) * 14,
+      0,
     )
   for (let i = 0; i < 9; i++) seat(9.35, 2.2 - i * 0.53, -90)
   const row = ([x, z]: number[], side: number, bearing: number) => {

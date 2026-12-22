@@ -4289,5 +4289,178 @@
    ],
    "walk": 2
   }
+ ],
+ "A45689S": [
+  {
+   "name": "Long dormer and slates",
+   "box": [
+    0.24,
+    0.2,
+    0.6,
+    0.52
+   ]
+  },
+  {
+   "name": "Porch, awning and door",
+   "box": [
+    0.2,
+    0.5,
+    0.42,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Carved stone and steps",
+   "box": [
+    0.14,
+    0.72,
+    0.24,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Shuttered window and granite",
+   "box": [
+    0.39,
+    0.54,
+    0.58,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Chamfer window with curtains",
+   "box": [
+    0.56,
+    0.56,
+    0.92,
+    0.88
+   ],
+   "walk": 4
+  }
+ ],
+ "A47993": [
+  {
+   "name": "Stone gables over the road",
+   "box": [
+    0.66,
+    0.15,
+    0.97,
+    0.46
+   ]
+  },
+  {
+   "name": "Chimney and finials",
+   "box": [
+    0.25,
+    0.0,
+    0.6,
+    0.26
+   ]
+  },
+  {
+   "name": "Curtained window",
+   "box": [
+    0.53,
+    0.56,
+    0.84,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Chairs, turf and kerb",
+   "box": [
+    0.24,
+    0.8,
+    1,
+    0.96
+   ],
+   "walk": 4
+  }
+ ],
+ "A45611S": [
+  {
+   "name": "Brick piers, troughs and climbers",
+   "box": [
+    0.47,
+    0.45,
+    0.92,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Pots on the beam",
+   "box": [
+    0.46,
+    0.28,
+    0.9,
+    0.54
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Stone gables and low roof",
+   "box": [
+    0.35,
+    0.05,
+    0.82,
+    0.45
+   ]
+  },
+  {
+   "name": "Porch to the road and turf",
+   "box": [
+    0.2,
+    0.46,
+    0.48,
+    0.78
+   ],
+   "walk": 4
+  }
+ ],
+ "CNAM-II-60": [
+  {
+   "name": "Arches and loggia",
+   "box": [
+    0.2,
+    0.3,
+    0.42,
+    0.75
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Gable window, copings and slates",
+   "box": [
+    0.32,
+    0.08,
+    0.62,
+    0.45
+   ]
+  },
+  {
+   "name": "Steps, awning and carved stone",
+   "box": [
+    0.7,
+    0.5,
+    0.92,
+    0.85
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Quoins and the ornamental band",
+   "box": [
+    0.4,
+    0.52,
+    0.58,
+    0.85
+   ],
+   "walk": 3
+  }
  ]
 }

@@ -3,7 +3,8 @@
 // Run it on your own branch with nothing uncommitted. It merges main and then
 // each branch, runs the checks side by side, and makes again only the baked
 // files that no longer fit. Bounced light is the exception: it takes minutes and
-// has no check, so add --light when buildings or trees moved.
+// has no check, so add --light when buildings or trees moved. It needs Python with
+// numpy and embreex.
 import { execFileSync, spawn } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 

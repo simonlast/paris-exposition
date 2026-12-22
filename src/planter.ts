@@ -1,6 +1,7 @@
 import { heap } from './flowerBeds.ts'
 import { ball } from './gardens.ts'
-import { box } from './kit.ts'
+import { box, relief } from './kit.ts'
+import type * as T from 'three'
 
 // The boxes along the rails of the barges. A73765X shows dark, fine, upright
 // plants with a few small yellow and rust heads, and a clipped ball of box over
@@ -26,5 +27,28 @@ export function flowerBoxes(start: number, end: number, y: number, z: number, { 
   for (let i = -8; i < 8; i++) {
     const x = posts * i
     if (x > start + 0.2 && x < end - 0.2) ball(x, z, y + 0.3, 1.05 + 0.08 * Math.sin(5 * i + z))
+  }
+}
+
+// The blue barge has taller, thinner sprays, one by one. A45420S.
+export function sprayBoxes(start: number, end: number, y: number, z: number, plant: () => T.BufferGeometry, every: number) {
+  box((start + end) / 2, y, z, end - start, 0.25, 0.32, 0xf1e9d8)
+  const n = Math.round((end - start) / every)
+  for (let j = 0; j < n; j++) {
+    const a = j * 2.4 + z + start
+    const x = start + ((j + 0.5) * (end - start)) / n
+    const h = 0.9 + 0.15 * Math.cos(a) + 0.17 * Math.sin(a * 0.23)
+    relief(
+      'boat-thin-spray',
+      plant,
+      x,
+      y + 0.25,
+      z + 0.026 * Math.sin(a),
+      1.17 + 0.12 * Math.cos(a * 5),
+      h,
+      1.11,
+      j % 3 ? 0xfff2de : 0xb2d7c8,
+      j * 137.5 + start * 38,
+    )
   }
 }

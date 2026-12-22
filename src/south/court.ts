@@ -1,3 +1,4 @@
+import { chair } from '../life/index.ts'
 import { heartBed } from '../flowerBeds.ts'
 import { ledge, turfed } from '../gardens.ts'
 import * as T from 'three'
@@ -35,22 +36,8 @@ const plaster = 0xfaf4e8,
   bulb = 0xfffdf4
 const { axis } = front
 
-const chair = () => {
-  const wood = 0xb58648,
-    bars = [0, 1, 2, 3].map((i) => slab(0, 0.44, -0.16 + i * 0.105, 0.4, 0.018, 0.075, wood))
-  const back = [0.68, 0.8].map((y) => slab(0, y, -0.25, 0.4, 0.07, 0.02, wood))
-  const legs = both.flatMap((s) =>
-    [1, -1].map((k) => {
-      const g = slab(0, -0.32, 0, 0.018, k > 0 ? 0.62 : 1, 0.026, 0x6b5a3d)
-      g.rotateX(k * 0.52)
-      g.translate(s * 0.19, k > 0 ? 0.3 : 0.29, 0)
-      return g
-    }),
-  )
-  return fuse(...bars, ...back, ...legs)
-}
 function seat(x: number, y: number, z: number, bearing: number) {
-  relief('court-chair', chair, x, y, z, 1, 1, 1, 0xffffff, bearing)
+  chair('slat', x, z, bearing + 180, y)
 }
 // Electric lamps along a cornice. Two rows, one standing and one hanging.
 function lamps(x: number, y: number, z: number, run: number, pitch = 0.3) {
@@ -821,14 +808,6 @@ function forecourt() {
     [-5.8, 508.3, 200],
     [-8.2, 507.6, 90],
     [-12.4, 508.2, 175],
-    // On the island round the Lalique fountain, A45486.
-    [1.9, 482.35, 14],
-    [-0.7, 482.3, 350],
-    [-2.3, 482.4, 24],
-    [-3.5, 482.6, 336],
-    [-5.9, 484.3, 40],
-    [-6.8, 485.0, 118],
-    [-8.25, 487.8, 75],
     [-22.8, 508.4, 180],
     [-24.6, 508.3, 160],
   ])
@@ -837,6 +816,23 @@ function forecourt() {
 export function court(p: Place): boolean {
   if (p.ref === '9') {
     lalique()
+    // On the paving inside the low iron edging, A45486.
+    for (const [x, z, a] of [
+      [-7.0, -2.4, 60],
+      [-6.2, -3.7, 100],
+      [-5.2, -4.8, 20],
+      [-3.6, -7.0, 350],
+      [-1.7, -7.1, 14],
+      [0.4, -7.05, 182],
+      [1.5, -7.1, 350],
+      [3.4, -6.95, 40],
+      [4.4, -5.75, 220],
+      [5.2, -5.0, 300],
+      [5.9, -4.2, 24],
+      [7.1, -2.6, 120],
+      [7.05, -1.0, 80],
+    ])
+      seat(x, 0.02, z, a)
     return true
   }
   // The theatre, library and wings are drawn with the court they enclose.

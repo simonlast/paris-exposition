@@ -26,7 +26,6 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | Command | What to inspect |
 | --- | --- |
 | `node tools/architectureForms.mjs` | Regenerate the 20 fixed forms. Use `--check` for exact comparison with procedural construction. |
-| `node tools/herbstSky.mjs` | Rebuild the local indirect floor visibility after changing the room, curtains or display. Use `--check` to verify the occluder signature. |
 | `node tests/motion.mjs --m5 banks` | Measure three 16.8 m routes at the gate, clock and Lambert garden. Use `porteWest`, `clockWalk` or `lambert` for a single run. Follow with `npm run test:visibility` to compare the masked and unmasked images. |
 | `node tests/motion.mjs --m5 herbst` | Make a measured 100° turn past the two shop panes. Confirm the photo station occurs during the approach. |
 | `npm run daylight` | After changing DELZA geometry, its surroundings or the integration algorithm, regenerate and commit the visibility field. Requires WebGL 2 and floating point render targets. |
