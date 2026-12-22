@@ -421,32 +421,3 @@ export function pierLamp(
   put(socket, bronze, 0x282626, i * 0.803, 7.445 - lowered, 0.666, 0.009, 0.334, 0.009)
   put(bead, stone, 0xbab09f, i * 0.803, 7.253 - lowered, 0.666, 0.038, 0.038, 0.038)
 }
-
-// Rol 753 and A.P. 27. A low band of small scrolls lies between the lip and
-// the shop front on both southern landings. Its foot is level and its head
-// follows the curve. The plates give the outline, not each curl.
-export function headBand(half: number, foot: number, middle: number, rise: number) {
-  const g = new T.PlaneGeometry(1, 1, 168, 24)
-  const p = g.attributes.position
-  const N = pattern.parameters.widthSegments
-  const colour = new T.BufferAttribute(new Uint8Array(3 * p.count), 3, true)
-  g.setAttribute('color', colour)
-  const period = 0.46
-  for (let i = 0; i < p.count; i++) {
-    const x = 2 * p.getX(i) * half,
-      t = p.getY(i) + 0.5
-    const top = middle + rise * (x / half) ** 2
-    const y = foot + (top - foot) * t
-    // Mirror the cast about the centre, as on the taller panels.
-    const u = Math.round(((Math.abs(x) / period) % 1) * N),
-      v = Math.round(((((top - y) / period) % 1) + 1) * N) % N
-    const k = u + v * (N + 1)
-    const mask = Math.min(1, 24 * (top - y), 24 * (y - foot), 24 * (half - Math.abs(x)))
-    p.setXYZ(i, x, y, 0.004 + 0.62 * Math.max(0, mask) * pattern.attributes.position.getZ(k))
-    const shade = pattern.attributes.color.getX(k)
-    colour.setXYZ(i, shade, shade, shade)
-  }
-  setSmoothNormals(g)
-  g.name = 'Landing · scroll band'
-  return g
-}
