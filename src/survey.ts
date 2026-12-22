@@ -6,6 +6,8 @@ import { survey as clichy } from './clichySurvey.ts'
 import { survey as south } from './southSurvey.ts'
 import { survey as esplanade } from './esplanadeSurvey.ts'
 import { survey as esplanade2 } from './esplanadeSurvey2.ts'
+import { survey as plates } from './esplanadePlates.ts'
+import { survey as shops } from './shopSurvey.ts'
 import type { Match } from './matches.ts'
 
 // A provisional survey camera tests a specific sightline. Keep these
@@ -68,6 +70,7 @@ export const survey: (Match & { scope: string })[] = [
   ...south,
   ...esplanade,
   ...esplanade2,
+  ...plates,
   ...clichy,
   ...maitrise,
   ...amours,
@@ -95,4 +98,5 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 2560 / 1900,
     scope: 'Balcony, mast and skyline · gangway position uncertain',
   },
+  ...shops,
 ]

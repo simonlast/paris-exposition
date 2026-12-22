@@ -6,7 +6,7 @@ This is an interpretation of a printed plan, with an approximate summer 1925 app
 
 [The shop register and photographs](atlas/plan-v.md) distinguish what was assigned to each plot from what appeared in a given view. The [complete sheets](../public/photos/cnum) are from the official report, volume III, plate IX and volume XI, plates X, XII, XV, XVII, XXI, XXIII, XXVI, XXX and XXXI.
 
-Cnum - Conservatoire numérique des Arts et Métiers - [https://cnum.cnam.fr](https://cnum.cnam.fr) · [Conditions of non-commercial reuse](https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php). The sheets retain their margins, imprint and numbering. Each record links to its original. The [Musée des Arts décoratifs](https://dr.madparis.fr/Mentions-legales-1709) photographs are linked at the source.
+Cnum - Conservatoire numérique des Arts et Métiers - [https://cnum.cnam.fr](https://cnum.cnam.fr) · [Conditions of non-commercial reuse](https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php). The sheets retain their margins, imprint and numbering. [Cropped copies](shop-cameras.md) fill the comparison viewer. Each record links to its original. The [Musée des Arts décoratifs](https://dr.madparis.fr/Mentions-legales-1709) photographs are linked at the source.
 
 ## Registration
 

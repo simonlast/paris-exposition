@@ -11,7 +11,7 @@ It takes about two minutes in a cloud container, needs no GPU or build, and incl
 - `-- --all` adds the slower views. `-- --views=garden,avenue` picks some. Views are in [perfModel.mjs](tools/perfModel.mjs).
 - `-- --base=<commit>` compares with something other than the point where you left main.
 
-Every pull request that touches the scene also runs all views on a free GitHub Mac runner with a real Apple GPU. Read the table in the summary of the "Performance on a Mac GPU" run. It is advisory and need not hold up a merge. It compares your branch with M95 only, because three copies of the scene do not fit in that machine's memory. Use the container for your own change against main.
+Each merge that touches the scene also runs all views on a free GitHub Mac runner with a real Apple GPU. Read the table in the summary of the "Performance on a Mac GPU" run on main, or start one by hand for a branch. It compares the combined scene with M95 only, because three copies do not fit in that machine's memory. Use the container for your own change against main.
 
 ## Reading the result
 
