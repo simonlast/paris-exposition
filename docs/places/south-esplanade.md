@@ -24,7 +24,8 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart. Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
-| Lalique fountain | (-0.1, 490.8), 13.3 m high, pool 12.8 across inside an iron-edged octagon of 15.7 |
+| Lalique fountain | (-1.15, 491.4), 13.7 m high, sixteen tiers and 128 figures. Pool 15 m across its flats, grass out to 19.5 m inside a thin iron edging (17.8 toward the avenue), round pavement with its kerb 10.6 m from the centre |
+| Axis of the court | x -1.15, the middle between the kerbs of the avenue. Everything round the fountain is mirrored about it (`axis` in courtSites.ts) |
 | Mulhouse | (-26, 353.1), 9.7 m high before its scale of 1.05. Aerial of 24 May with A45578S and A45549S. Its west half and roof pattern follow pc-esplanade-night |
 | Vacherot's garden | (-26.63, 335.79), pergolas 7.65 m from its centre. A45514, A47055S, A47058S |
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
@@ -32,7 +33,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Gardens I.97 bis and I.55 bis | South of the museum and of Fontaine, in `jardinSites.ts`. Plans II and III and A-144_0047 |
 | Number 42 | Fins from x 10.7 to 14.2 at z 200.75, 206.05 and 211, house to x 20. Garden kerb and all sizes in `number42Sites.ts` |
 | Seen from the wine tower | pc-esplanade-night, pc-bridge-end-night and pc-esplanade-night-2 look south, north and north east from the terrace of the north west tower. They fix roofs over the whole esplanade. [What they show](../../log/2026-12-22-from-the-wine-tower.md) |
-| Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved on 24 corners. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
+| Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved again on 20 corners after the court moved. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
 
 ## Methods
 

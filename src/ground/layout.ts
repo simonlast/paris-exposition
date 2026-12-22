@@ -1,3 +1,4 @@
+import { fountain } from '../south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the
 // kerb line of the bridge.
@@ -213,12 +214,13 @@ export function roadway(x: number, z: number) {
     ],
     4.7,
   )
+  const fork = Math.min(middle, sweep(middle, east, 4), sweep(middle, west, 4))
+  // The pavement before the glass fountain is round, not pointed.
+  const round = fountain.kerb - Math.hypot(x - fountain.x, z - fountain.z)
   return Math.min(
     z < 200 ? sweep(avenue, quay, 6) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
-    middle,
-    sweep(middle, east, 4),
-    sweep(middle, west, 4),
+    Math.max(fork, round),
   )
 }
 // Stone setts on the apron of the Cour des Métiers (A45561S). The crossing

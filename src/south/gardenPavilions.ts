@@ -514,17 +514,28 @@ function dome() {
     const a = Math.atan2(x, z),
       streak = noise(a * 13 + 9, y * 0.7 + 3),
       t = y / rise
-    return mix(
-      mix(0xaaa392, 0x827d70, streak),
-      0x625e55,
-      t > 0.57 && t < 0.62 ? 0.7 : 0.15 * noise(x, z),
-    )
+    return mix(mix(0xaaa392, 0x827d70, streak), 0x625e55, 0.15 * noise(x, z))
   }
   const parts = [sheet(56, 12, (u, v) => at(u * Math.PI * 2, (v * Math.PI) / 2, 0), lead)]
-  // Standing seams, every other one stopping at the lap joint.
+  // Two lap joints go round, each upper sheet lying over the lower. The postcard
+  // pc-fountain-avenue shows both.
+  const laps = [0.54, 0.93]
+  for (const lap of laps)
+    parts.push(
+      sheet(
+        56,
+        3,
+        (u, v) => {
+          const k = Math.round(v * 3)
+          return at(u * Math.PI * 2, lap + [-0.004, -0.004, 0.012, 0.05][k], [0, 0.035, 0.04, 0][k])
+        },
+        (_x, y) => (y < rise * Math.sin(lap + 0.004) ? 0x4f4b43 : 0xa39c8b),
+      ),
+    )
+  // Standing seams, every other one stopping at the first lap.
   for (let i = 0; i < 28; i++) {
     const a = ((i + 0.5) / 28) * Math.PI * 2,
-      stop = i % 2 ? 0.63 : 1.45,
+      stop = i % 2 ? laps[0] : 1.45,
       w = i % 2 ? 0.02 : 0.045
     for (const s of both)
       parts.push(

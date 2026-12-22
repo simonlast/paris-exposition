@@ -21,6 +21,7 @@ Three plates of the Agence Rol, taken on one evening from the roof terrace of th
 - The roof of the bridge arcade is sunk behind its front. Before, it hid the station's windows. Its skylights come from the vertical photograph.
 - The green sheet that flickered along the foreign gallery in the last sweep was a strip of grass laid at exactly the height of the ground. It lies 5 cm higher now, like the other lawns.
 - The cast lamp before Art et Décoration is measured on plate XL. Plan II draws its twin before Lalique.
+- The Sacré-Cœur floated because the nearest circle of the measured country was pressed flat for the city's streets, and Montmartre rises just there. It keeps its height now where it is steeper than 30 m. Rows of houses and the garden below the church stand on it. Their places are inferred.
 
 ## Did not work
 
@@ -36,6 +37,5 @@ Three plates of the Agence Rol, taken on one evening from the roof terrace of th
 - What grows in the two gardens is inferred from the plan's signs. The fountain's mouth and the jar are guesses.
 - The tower of the Tourisme stands about 8 pixels off to the west and shows 4 m lower than ours. One plate only, 420 m away.
 - Primavera's roof ends about 1.4 m higher than ours.
-- The hill below the Sacré-Cœur is missing, so the church floats over the haze.
 - The south side of Mulhouse's west half and its west wall below the eave are inferred from the north side.
 - By day the views look bright and warm. The plates were exposed for a long time after dark, so tones cannot be compared.

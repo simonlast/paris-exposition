@@ -197,12 +197,17 @@
   "archive": "Wikimedia Commons",
   "link": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-vue_g%C3%A9n%C3%A9rale.jpg",
   "licence": "Public domain",
-  "shows": "The fountain, the towers and the crowd on the axis.",
+  "shows": "The fountain in detail, the towers and the avenue while Lalique's pavilion is still in scaffolding.",
   "supports": [
    "9",
+   "1",
+   "10",
+   "11",
+   "12",
+   "13",
    "view-esplanade"
   ],
-  "image": "photos/archive/fountain-avenue.jpg"
+  "image": "photos/pc-fountain-avenue.jpg"
  },
  "pc-gate-above": {
   "type": "photograph",
