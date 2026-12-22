@@ -32,7 +32,7 @@ const back = -9.3
 // dark burnt sienna, the third and the ceiling raw white, the fronts light
 // grey, the sliding sheets grey and pale yellow ochre outside and blue inside.
 const lime = 0xd3d2cb,
-  bright = 0xdedcd5,
+  bright = 0xe9e7e0,
   sienna = 0x51281c,
   umber = 0x4a261b,
   soffit = 0xdfe1df,
@@ -513,8 +513,9 @@ function loggiaRoom(f: Form) {
       // Turned so that the slab lies flat: outline y runs north.
       const eye = ring(hole.x, -hole.z, hole.r, 64)
       const flat: P[] = [
-        [0.1, 0.1],
-        [room, 0.1],
+        // It begins behind the front, whose own underside lies at this height.
+        [0.1, 0.279],
+        [room, 0.279],
         [room, 9.4],
         [column.x, 9.4],
         [column.x, 6.4],
