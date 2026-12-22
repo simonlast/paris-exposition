@@ -263,6 +263,16 @@ function exposure(id: string) {
       return { sun: paris(200, 12.5), haze: 0.8, strength: 2.2, sky: 0.95, environment: 0.8 }
     case 'A45626S':
       return { sun: paris(182, 9.6), haze: 0.4, strength: 3.6, sky: 0.9, environment: 0.7 }
+    // Ti Breiz. An even grey day, a veiled one, a clear morning that lights the east
+    // walls and leaves the road in shade, and an early afternoon.
+    case 'A45689S':
+      return { sun: paris(189, 13), haze: 0.95, strength: 1.3, sky: 1.05, environment: 0.95 }
+    case 'A47993':
+      return { sun: paris(258, 12.5), haze: 0.6, strength: 2.6, sky: 1, environment: 0.85 }
+    case 'A45611S':
+      return { sun: paris(182, 8.8), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.7 }
+    case 'CNAM-II-60':
+      return { sun: paris(180, 14.6), haze: 0.4, strength: 3.4, sky: 0.9, environment: 0.75 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':

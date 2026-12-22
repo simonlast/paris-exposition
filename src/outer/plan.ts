@@ -12,6 +12,8 @@ export const outer = {
   "Maison d'Alsace": { x: -299.44, z: -68.71, bearing: -95.71 },
   // Across the court from it, looking back west.
   "L'Art en Alsace": { x: -289.44, z: -69.71, bearing: 84.29 },
+  // Ti Breiz stands on the quay side of the avenue. Its door looks west.
+  Bretagne: { x: -445.2, z: -63.9, bearing: 84.29 },
 }
 // The gallery on its piers. A stair turns up to a loggia at each end of the
 // front, both alike about the middle. See src/outer/artAlsace.ts.
@@ -58,6 +60,26 @@ export const alsaceStairs = {
   near: -0.42,
   far: -2.05,
   turn: -2.57,
+}
+// Ti Breiz. Its outer walls from above, then the steps to the front door and the
+// porch on the road side. Lengths in its own frame, see src/outer/bretagne.ts.
+export const bretagne = {
+  walls: [
+    [0, 0],
+    [11.86, 0],
+    [16.5, -4.8],
+    [16.5, -17.5],
+    [12, -21.7],
+    [0, -21.7],
+  ],
+  steps: { first: 3.32, tread: 0.29, rise: 0.15, count: 5 },
+  porch: {
+    near: -7.5,
+    far: -13.6,
+    deep: 1.75,
+    floor: 0.76,
+    steps: { foot: 4.4, top: 5.5, tread: 0.275, count: 5 },
+  },
 }
 // L'Esprit Nouveau was open to the public. A visitor goes up the steps beside
 // the diorama hall, through the hanging garden and into the living room. Each
@@ -133,7 +155,9 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
           ? 'Tourisme'
           : ref === '119'
             ? "Maison d'Alsace"
-            : "L'Esprit Nouveau"
+            : ref === '128'
+              ? 'Bretagne'
+              : "L'Esprit Nouveau"
   ]
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
@@ -183,6 +207,25 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       // Columns, piers and posts.
       at(2.3, 2.75, -0.95, 0.2) ||
       [-1.3, -3.2, -7, -11.5].some((z) => on(-1.25, -0.95, z - 0.15, z + 0.15))
+    )
+  }
+  if (ref === '128') {
+    // Every wall is straight and the corners are blunt, so a point is outside when it
+    // lies clear of one of them.
+    const { walls } = bretagne
+    const within = walls.every(([a, b], i) => {
+      const [c, d] = walls[(i + 1) % walls.length],
+        l = Math.hypot(c - a, d - b)
+      return ((c - a) * (v - b) - (d - b) * (u - a)) / l < pad
+    })
+    // Up the steps to the threshold, between the wall and the parapet.
+    return (
+      within ||
+      on(4.72, 5.71, 1.74, 2.1) ||
+      on(5.7, 8.45, 1.74, 2.1) ||
+      on(8.05, 8.45, 0, 2.1) ||
+      on(16.6, 17.2, -30.6, -24.95) ||
+      on(16.7, 17.4, -23.9, -20.7)
     )
   }
   if (ref === '119') {
@@ -330,6 +373,27 @@ export const outerTrees: {
       width,
     }
   }),
+  // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
+  // plate, and the trees behind the house in A45689S and plate II-60, by eye.
+  ...(
+    [
+      [21.13, -19.4, 13.6, 1.2, 0.8],
+      [-9.5, -18.5, 12.4, 2.6, 0.9],
+      [-13, -8, 14.2, 0.4, 0.95],
+      [-12.5, 3.5, 13.2, 4.1, 0.9],
+      [-13.5, 14, 14, 5.3, 0.95],
+    ] as [number, number, number, number, number][]
+  ).map(([u, v, height, angle, width]) => {
+    const { x, z, bearing } = outer.Bretagne
+    const a = (bearing * Math.PI) / 180
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      height,
+      angle,
+      width,
+    }
+  }),
 ]
 
 // The garden between the wings of the Grand Palais, planted above tree by
@@ -353,7 +417,21 @@ export const rise = (x: number, z: number) =>
     ease((side + 0.5 - x) / 3.4) *
     ease((z + 19) / 3) +
   0.012 * Math.sin(1.3 * x + 0.6 * z) * Math.sin(0.9 * z - 0.4 * x)
+// Height on the steps before the door of Ti Breiz.
+function breizHeight(u: number, v: number) {
+  const { first, tread, rise, count } = bretagne.steps
+  if (u < first || u > 8.4 || v < -0.1 || v > 1.74) return 0
+  return rise * Math.min(count, 1 + Math.floor((u - first) / tread))
+}
 export function gardenHeight(x: number, z: number) {
+  if (x < -435 && x > -455 && z < -45 && z > -70) {
+    const { x: X, z: Z, bearing } = outer.Bretagne
+    const a = (bearing * Math.PI) / 180
+    return breizHeight(
+      (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      (z - Z) * Math.cos(a) - (x - X) * Math.sin(a),
+    )
+  }
   if (x < -270 && x > -300 && z < -45 && z > -85) {
     const { x: X, z: Z, bearing } = outer["L'Art en Alsace"]
     const a = (bearing * Math.PI) / 180
