@@ -120,12 +120,13 @@ const jets = [
 export const opening = { half: 4.24, foot: 1.74, head: 6.94 }
 const pitch = 0.834,
   tier = 2.6
-// A narrow front edge that catches the light, and thin sides running back.
+// A narrow front edge that catches the light, and thin sides running back. Seen
+// at 45 degrees in A46137S the sides hide little of the gaps, so they are short.
 const rib = [
-  [-0.014, 0.066],
-  [0.014, 0.066],
-  [0.024, -0.09],
-  [-0.024, -0.09],
+  [-0.019, 0.05],
+  [0.019, 0.05],
+  [0.013, -0.045],
+  [-0.013, -0.045],
 ].reverse()
 // A curve through the traced points, with a new corner only where it has
 // turned by twelve degrees, so that arches are round and straight runs cheap.
@@ -211,18 +212,18 @@ export function fountains() {
               [x, b],
             ],
             [
-              [-r, 0.045],
-              [0, d],
-              [r, 0.045],
-              [r + 0.02, -0.09],
-              [-r - 0.02, -0.09],
+              [-r, 0.035],
+              [0, d - 0.02],
+              [r, 0.035],
+              [r + 0.004, -0.035],
+              [-r - 0.004, -0.035],
             ].reverse(),
           )
       }
       stem(y, y + 1.32, 0.03, 0.1)
       stem(y - 0.63, y, 0.04, 0.09)
       if (y > foot && y < head - 0.05)
-        g.at(x, y - 0.018, 0.01, 0, () => g.block(0, 0, 0, 0.19, 0.05, 0.2))
+        g.at(x, y - 0.018, 0.01, 0, () => g.block(0, 0, 0, 0.17, 0.045, 0.15))
     }
   }
   return g.geometry()

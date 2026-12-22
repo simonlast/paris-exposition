@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { shoes } from '../src/cecilPlan.ts'
+import { potter } from '../src/jourdainPlan.ts'
 import { decorator } from '../src/herbstPlan.ts'
 import { centralAt, deck, galleryAt, portals, westAxis } from '../src/model.ts'
 import { lens } from '../tools/lens.mjs'
@@ -583,7 +585,8 @@ function checkEastFrames(scene) {
   const lights = new Set()
   let count = 0,
     cecil = 0,
-    herbst = 0
+    herbst = 0,
+    jourdain = 0
   for (const mesh of scene.children) {
     if (!mesh.isInstancedMesh || !mesh.layers.isEnabled(3) || mesh.geometry.type !== 'PlaneGeometry')
       continue
@@ -597,12 +600,22 @@ function checkEastFrames(scene) {
       // Cécil has a single, small glazed case between two opaque folded
       // wings. The other eleven openings have full-width glazing.
       if (x > 8 && x < 9 && Math.abs(z - 31) < 0.2 && span < 2) {
+        const { left, right, bottom, top, lip } = shoes.box
         assert.ok(
-          Math.abs(span - (0.863 * 5.2) / 5.75) < 1e-5 && Math.abs(matrix.elements[5] - 1.05) < 1e-5,
+          Math.abs(span - ((right - left - 2 * lip) * 5.2) / 5.75) < 1e-5 &&
+            Math.abs(matrix.elements[5] - (top - bottom - 2 * lip)) < 1e-5,
         )
         cecil++
       }
       if (x < 8 || z < 10 || z > 52 || span < 2) continue
+      // Jourdain's window stops short of its door. tests/jourdain.test.mjs
+      // reads the baked iron round it.
+      if (x > 13 && Math.abs(z - 36.2) < 1) {
+        const { half, post } = potter
+        assert.ok(Math.abs(span - ((half + post.x - post.width / 2) * 5.2) / 5.75) < 1e-5)
+        jourdain++
+        continue
+      }
       const direction = new T.Vector3(x > 11 ? -1 : 1, 0, 0)
       const contact = (offset, h) => {
         const origin = new T.Vector3(x, y + h, z + offset)
@@ -630,16 +643,13 @@ function checkEastFrames(scene) {
       for (const u of [-1.831, 0, 1.831]) assert.ok(framed(u, 1.75), 'SE head at ' + [x, z, u])
       for (const sign of [-1, 1]) {
         assert.ok(framed(sign * 1.831, 0), 'SE reveal at ' + [x, z, sign])
-        // Jourdain's illuminated lettering occupies the upper 85 cm
-        // behind the glass. Test the opening just under the sign.
-        const ceramics = x > 14 && Math.abs(z - 36.2) < 0.01
-        if (ceramics) assert.ok(framed(sign * 1.78, 1.62), 'missing Jourdain fascia')
-        assert.ok(!framed(sign * 1.78, ceramics ? 0.4 : 1.62), 'SE aperture at ' + [x, z, sign])
+        assert.ok(!framed(sign * 1.78, 1.62), 'SE aperture at ' + [x, z, sign])
       }
       count++
     }
   }
-  assert.equal(count, 8)
+  assert.equal(count, 7)
+  assert.equal(jourdain, 1)
   assert.equal(cecil, 1)
   assert.equal(herbst, 4)
   // Transparent draws sort by projected sphere centre. Collinearity
