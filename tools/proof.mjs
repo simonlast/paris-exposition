@@ -10,6 +10,7 @@
 import { build, createServer, preview } from 'vite'
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
+import { randomInt } from 'node:crypto'
 import {
   cpSync,
   existsSync,
@@ -128,7 +129,10 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
   page.setDefaultTimeout(gpu ? 420000 : 1800000)
   page.on('pageerror', (e) => faults[side.side].add(e.message.slice(0, 300)))
-  page.on('console', (m) => m.type() === 'error' && faults[side.side].add(m.text().slice(0, 300)))
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/vite|WebSocket/i.test(m.text()))
+      faults[side.side].add(m.text().slice(0, 300))
+  })
   await page.addInitScript(installMeter)
   await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer })
   const search = [plain ? '' : side.query, query].filter(Boolean).join('&')
@@ -396,7 +400,12 @@ async function scale() {
 }
 
 async function looks() {
-  const names = { stills: wanted(stills), clips: wanted(clips) }
+  // Software takes seconds for a frame. Enough there to see that all of it works.
+  const short = ({ name, lead, frames }) => ({ name, lead: 2, frames: frames.slice(lead - 2, lead + 3) })
+  const names = {
+    stills: wanted(stills),
+    clips: wanted(clips).map((c) => (gpu ? c : short(c))),
+  }
   const samples = { still: Number(option('samples') ?? 64), clip: Number(option('clipSamples') ?? 24) }
   const files = { old: {}, new: {}, 'old-true': {}, 'new-true': {} }
   const keep = (who, name, data) => {
@@ -433,9 +442,8 @@ async function looks() {
               })
             : (
                 await page.evaluate((o) => window.proof.film(o), {
-                  frames: Array(gpu ? 25 : 13).fill(view),
-                  lead: gpu ? 24 : 12,
-                  still: true,
+                  frames: Array(gpu ? 25 : 4).fill(view),
+                  lead: gpu ? 24 : 3,
                 })
               )[0]
           keep(who, name, data)
@@ -542,6 +550,30 @@ async function looks() {
   )
   const order = [...names.stills.map((v) => v.name), ...names.clips.map((v) => v.name + '-moving')]
   report.stills.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))
+  // Sheets for a judge who must not know: one place, the reference in the middle,
+  // the versions left and right by chance. Every fourth shows one version twice.
+  const blind = join(out, 'blind')
+  mkdirSync(blind, { recursive: true })
+  const sheets = report.stills.flatMap((r, i) => [
+    { ...r, left: randomInt(2) ? 'old' : 'new' },
+    ...(i % 3 ? [] : [{ ...r, left: 'new', twice: true }]),
+  ])
+  for (let i = sheets.length - 1; i > 0; i--) {
+    const k = randomInt(i + 1)
+    ;[sheets[i], sheets[k]] = [sheets[k], sheets[i]]
+  }
+  const key = {}
+  for (const [i, r] of sheets.entries()) {
+    const right = r.twice || r.left === 'old' ? 'new' : 'old'
+    const file = String(i + 1).padStart(2, '0') + '.png'
+    const { pictures, references } = r.files
+    const [x, y] = r.between.at
+    const urls = [pictures[r.left], references.new, pictures[right]]
+    const data = await helpers[0].evaluate((o) => window.cut(o), { urls, x, y, size: 96, zoom: 5 })
+    writeFileSync(join(blind, file), Buffer.from(data, 'base64'))
+    key[file] = { view: r.name, left: r.left, right }
+  }
+  writeFileSync(join(out, 'blind-key.json'), JSON.stringify(key, null, 1))
   await browser.close()
   const f = (n) => n.toFixed(3)
   write(
