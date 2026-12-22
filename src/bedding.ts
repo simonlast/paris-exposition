@@ -98,18 +98,21 @@ function shrub(w: Weave, h: Habit) {
       const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize()
       twig.forEach((q, n) => n && q.addScaledVector(flat, (n % 2 ? 0.012 : -0.012) * reach))
       if (w.coarse < 3) w.stem(twig, 0.0035, 0.0014, bark, 0.55, 0.4)
+      // A whole shoot is young or old, and its last leaf ends it.
+      const young = w.rnd()
       for (let j = 0; j < leaves; j++) {
         if (!w.keep()) continue
         // Leaves stand by turns left and right of the shoot, all in one layer
         // that faces the light and hangs a little. The foot of the shoot, in
         // the dark, has lost most of its own.
-        const s = ((j + 0.5 + w.jit(0.35)) / leaves) ** 0.8
+        const end = j === leaves - 1
+        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.35)) / leaves) ** 0.8
         const at = along(twig, 0.12 + 0.88 * s)
         const hand = j % 2 ? 1 : -1
         const point = at.d
           .clone()
           .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.25))
-          .addScaledVector(flat, hand)
+          .addScaledVector(flat, end ? 0 : hand)
           .add(V(w.jit(0.3), -0.28 + w.jit(0.35), w.jit(0.3)))
           .normalize()
         const face = V(w.jit(0.45) + 0.45 * Math.cos(b), 1, w.jit(0.45) + 0.45 * Math.sin(b)).normalize()
@@ -119,9 +122,9 @@ function shrub(w: Weave, h: Habit) {
           0.87 *
             smooth((0.62 * at.p.y) / height + 0.45 * rim * (0.6 + 0.4 * depth) - 0.16 * depth + 0.12 * s)
         const old = w.rnd()
-        let c = mix(h.dark, h.fresh, old * old * 0.8 + 0.2 * s)
-        if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.35 + w.jit(0.3)))
-        const size = 0.75 + 0.5 * w.rnd()
+        let c = mix(h.dark, h.fresh, 0.55 * young * young + 0.25 * old * old + 0.2 * s)
+        if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.75 + 0.8 * young + w.jit(0.12)))
+        const size = (0.72 + 0.62 * w.rnd()) * (1.08 - 0.4 * s ** 4)
         w.oval(at.p, point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
       }
       if (h.bloom && w.rnd() < h.bloom) {
@@ -705,8 +708,8 @@ const olive: Habit = {
   leaves: 21,
   length: 0.088,
   width: 0.034,
-  dark: [0.07, 0.1, 0.042],
-  fresh: [0.19, 0.24, 0.095],
+  dark: [0.045, 0.078, 0.027],
+  fresh: [0.12, 0.175, 0.05],
   bare: 0.1,
   upright: 0.8,
   depth: 0.45,
@@ -767,9 +770,9 @@ const species = {
         height: 3.9,
         length: 0.09,
         width: 0.037,
-        dark: [0.065, 0.085, 0.035],
-        fresh: [0.17, 0.2, 0.08],
-        tip: [0.2, 0.16, 0.075],
+        dark: [0.042, 0.07, 0.024],
+        fresh: [0.125, 0.16, 0.05],
+        tip: [0.17, 0.115, 0.05],
       }),
     reach: 4.6, near: 13,
     whole: 9,
@@ -788,7 +791,7 @@ const species = {
         length: 0.1,
         width: 0.036,
         dark: [0.03, 0.055, 0.024],
-        fresh: [0.11, 0.155, 0.06],
+        fresh: [0.085, 0.135, 0.04],
         bare: 0.08,
         upright: 0.85,
       }),
@@ -809,7 +812,7 @@ const species = {
         length: 0.052,
         width: 0.022,
         dark: [0.05, 0.075, 0.034],
-        fresh: [0.19, 0.225, 0.11],
+        fresh: [0.12, 0.17, 0.055],
         tip: [0.21, 0.19, 0.1],
         bare: 0.06,
         upright: 0.85,
@@ -853,8 +856,8 @@ const species = {
         leaves: 17,
         length: 0.036,
         width: 0.021,
-        dark: [0.1, 0.13, 0.06],
-        fresh: [0.31, 0.355, 0.17],
+        dark: [0.065, 0.1, 0.032],
+        fresh: [0.17, 0.225, 0.075],
         bare: 0.03,
         upright: 0.5,
         sag: 0.04,
@@ -876,7 +879,7 @@ const species = {
         length: 0.058,
         width: 0.026,
         dark: [0.06, 0.09, 0.03],
-        fresh: [0.2, 0.25, 0.08],
+        fresh: [0.135, 0.19, 0.05],
         tip: [0.24, 0.25, 0.1],
         bloom: 0.14,
       }),
@@ -946,7 +949,7 @@ const species = {
         length: 0.052,
         width: 0.032,
         dark: [0.045, 0.075, 0.03],
-        fresh: [0.17, 0.22, 0.09],
+        fresh: [0.11, 0.165, 0.055],
         tip: [0.2, 0.17, 0.08],
         bare: 0.15,
         sag: 0.09,
@@ -1342,7 +1345,8 @@ vec4 leafVeins(vec2 p, bool fan){
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
     tone=2.4*grain(p*vec2(1.7,2.6)+3.)-1.2;
   }
-  return vec4(vein*seen,seen,tone*seen,puff*seen);
+  // Relief finer than a few pixels would break up into blocks.
+  return vec4(vein*seen,seen,tone*seen,puff*seen*(fan ? 1. : 1.-smoothstep(.008,.03,aa)));
 }
 // Bark of a shrub: long shallow cracks, blotches of grey and a few pale pores.
 // x is its tone, y how clearly it is seen and z its height.
@@ -1355,8 +1359,8 @@ vec3 barkOf(vec2 p){
   float fine=grain(vec2(26.*round,120.*up));
   float blotch=grain(vec2(2.5*round,11.*up));
   float pore=smoothstep(.8,.9,grain(vec2(24.*round,260.*up)))*smoothstep(.45,.7,grain(vec2(3.*round,40.*up)));
-  float tone=mix(.55,1.15,smoothstep(.22,.55,crack))*mix(.8,1.2,fine)*mix(.75,1.55,blotch)+.7*pore;
-  return vec3(mix(1.,tone,seen),seen,seen*(smoothstep(.2,.5,crack)+.3*fine+.4*pore));
+  float tone=mix(.55,1.15,smoothstep(.22,.55,crack))*mix(.8,1.2,fine)*mix(.75,1.55,blotch)+.35*pore;
+  return vec3(mix(1.,tone,seen),seen,seen*(1.-smoothstep(.0006,.0025,length(vec2(dFdx(up),dFdy(up)))))*(smoothstep(.2,.5,crack)+.3*fine));
 }
 `
 // Mown grass is never level. Tufts a hand across stand above thin, dark
@@ -1615,7 +1619,7 @@ function beddingMaterial(clock: { value: number }) {
             float det=dot(dx,r1);
             // A small leaf puffs up less than a large one.
             float leaf=length(dx)/max(length(dFdx(vPlant.zw)),1e-5);
-            float scale=(vPlant.y>.5 ? min(.0022,.05*leaf) : blade>.5 ? .0007 : .0008)*net.y;
+            float scale=(vPlant.y>.5 ? min(.0022,.05*leaf) : blade>.5 ? .0005 : .0008)*net.y;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,

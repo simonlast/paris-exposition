@@ -65,7 +65,7 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
     const thick = nodes[6 * first + 3]
     const sides = coarse
       ? thick > 0.12 ? 7 : 3
-      : thick > 0.15 ? 40 : thick > 0.07 ? 9 : thick > 0.03 ? 6 : 4
+      : thick > 0.15 ? 40 : thick > 0.07 ? 9 : thick > 0.03 ? 6 : thick > 0.009 ? 4 : 3
     const path = chain.filter((_, j) => j % skip === 0 || j === chain.length - 1)
     const rings = path.map((node) => ({ p: at(node), r: nodes[6 * node + 3], light: nodes[6 * node + 4] }))
     // The bole spreads into its roots over the last half metre, too short a
