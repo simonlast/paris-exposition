@@ -169,7 +169,22 @@
  "glass-peche": {
   "name": "La Pêche · Gruber",
   "kind": "glass",
-  "place": "1"
+  "place": "53"
+ },
+ "glass-assomption": {
+  "name": "L'Assomption · Gruber",
+  "kind": "glass",
+  "place": "53"
+ },
+ "glass-mer": {
+  "name": "La Mer · Fargue and Bastard",
+  "kind": "glass",
+  "place": "53"
+ },
+ "glass-titania": {
+  "name": "Titania · Tournel",
+  "kind": "glass",
+  "place": "53"
  },
  "mosaic-classe-7": {
   "name": "Mosaics of Class VII",

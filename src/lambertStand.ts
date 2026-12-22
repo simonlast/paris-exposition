@@ -11,14 +11,14 @@ import { ball, blend, fuse, limb, model, painted, sheet, slab, type Field, type 
 
 // The paint of June, terracotta and cream: A45499S, A45568S, A45547 and A45591S.
 // By September, in A47096S, it had bleached to salmon and pink.
-const orange = 0xbf7e62,
+const orange = 0xb3755b,
   cream = 0xe8dfc8,
   blue = 0xa9b6d2
 const terracotta = 0xc58a68,
   burnt = 0xb47656
-const rope = 0xa88c66,
-  umber = 0x77593f,
-  gilt = 0xa98a5c
+const rope = 0xb9ad92,
+  umber = 0x6d5a47,
+  gilt = 0xbcae90
 const turn = Math.PI * 2
 
 // Vertex paint in the same packed layout as painted().
@@ -94,11 +94,11 @@ export function beaconForm(h: number, tall: boolean) {
         path.push(spoke(((q + phase + t) * turn) / 4, y - dip * sink, 0.018 + 0.02 * sink))
       }
       // A moulding of two beads, the lower one darker.
-      parts.push(bar(path, 0.024, rope, 0, 5))
+      parts.push(bar(path, 0.019, rope, 0, 6))
       parts.push(
         bar(
-          path.map(([x, v, z]): V3 => [x, v - 0.036, z]),
-          0.017,
+          path.map(([x, v, z]): V3 => [x, v - 0.029, z]),
+          0.013,
           umber,
           0,
           3,
@@ -113,7 +113,7 @@ export function beaconForm(h: number, tall: boolean) {
   for (let i = 0; i < 16; i++) {
     const a = ((i + 0.5) * turn) / 16
     const lobe = new T.SphereGeometry(1, 9, 6).scale(0.062, 0.085, 0.075).translate(0, neck + 0.03, 0.272)
-    parts.push(painted(lobe.rotateY(a), (_x, y) => (y > neck + 0.06 ? gilt : i % 2 ? umber : 0x86684a)))
+    parts.push(painted(lobe.rotateY(a), (_x, y) => (y > neck + 0.06 ? gilt : i % 2 ? umber : 0x83705a)))
   }
   const profile = [
     [0, 0.6],
@@ -162,9 +162,9 @@ export function beaconForm(h: number, tall: boolean) {
     }
     const colour = (x: number, _y: number, z: number) => {
       const off = Math.abs(x * Math.cos(a) - z * Math.sin(a))
-      return off < 0.012 ? gilt : off < 0.034 ? 0x86684a : 0x5d4632
+      return off < 0.012 ? gilt : off < 0.034 ? 0x83705a : 0x574a3c
     }
-    parts.push(sheet(4, 16, at, colour), sheet(4, 5, (u, v) => at(u, 0.7 + 0.3 * v), 0x5d4632, true))
+    parts.push(sheet(4, 16, at, colour), sheet(4, 5, (u, v) => at(u, 0.7 + 0.3 * v), 0x574a3c, true))
   }
   const tip = new T.LatheGeometry(
     [
@@ -180,7 +180,7 @@ export function beaconForm(h: number, tall: boolean) {
 }
 
 // Plaster medallions of overlapping domed scales in a warm grey, each with a white raised lip:
-// a boss, then three rings of eight that grow outwards, over a scalloped rim.
+// a boss, two rings of eight, and a scalloped rim of sixteen.
 // Read from the full scan of A47096S.
 export function rosetteForm() {
   const full = medallion(1.5),
@@ -196,7 +196,7 @@ function medallion(fine: number) {
     index: number[] = [],
     covers: { x: number; y: number; z: number; r: number; before: number }[] = []
   const reach = 0.405
-  const scale = (ring: number, angle: number, size: number, z: number, sides: number, dome: number) => {
+  const scale = (ring: number, angle: number, size: number, z: number, sides: number, dome: number, lean = 0) => {
     const n = Math.max(6, Math.round(sides * fine))
     const x = Math.sin(angle) * ring * reach,
       y = Math.cos(angle) * ring * reach,
@@ -204,17 +204,19 @@ function medallion(fine: number) {
     const first = at.length / 3
     covers.push({ x, y, z, r: r * 0.9 * Math.cos(Math.PI / n), before: index.length })
     const section = [
-      [1, -0.022],
-      [1, 0.011],
-      [0.9, 0.015],
+      [1, -0.016],
+      [1, 0.006],
+      [0.95, 0.009],
+      [0.89, 0.007],
       [0.86, 0.001],
-      [0.45, dome * 0.8],
+      [0.62, dome * 0.6],
+      [0.32, dome * 0.92],
     ]
     for (const [k, h] of section)
       for (let i = 0; i < n; i++) {
         const a = angle + (i * turn) / n
-        lip.push(k > 0.85)
-        at.push(x + Math.sin(a) * r * k, y + Math.cos(a) * r * k, z + h)
+        lip.push(k > 0.87)
+        at.push(x + Math.sin(a) * r * k, y + Math.cos(a) * r * k, z + h + lean * r * k * Math.sin(a - angle))
       }
     const crown = at.length / 3
     at.push(x, y, z + dome)
@@ -230,13 +232,14 @@ function medallion(fine: number) {
       index.push(a + i, crown, a + j)
     }
   }
-  for (let i = 0; i < 16; i++) scale(0.85, ((i + 0.5) * turn) / 16, 0.17, 0, 8, 0.02)
+  // Each scale leans on its neighbour, so all of them overlap the same way
+  // round, like the petals of a dahlia. A45499S.
+  for (let i = 0; i < 16; i++) scale(0.79, ((i + 0.5) * turn) / 16, 0.2, 0, 11, 0.032, 0.2)
   for (let i = 0; i < 8; i++) {
-    scale(0.77, (i * turn) / 8, 0.25, 0.012 + 0.004 * (i % 2), 12, 0.027)
-    scale(0.6, ((i + 0.5) * turn) / 8, 0.21, 0.026 + 0.004 * (i % 2), 10, 0.024)
-    scale(0.37, (i * turn) / 8, 0.15, 0.04 + 0.004 * (i % 2), 8, 0.02)
+    scale(0.555, (i * turn) / 8, 0.255, 0.02, 14, 0.042, 0.2)
+    scale(0.305, ((i + 0.5) * turn) / 8, 0.185, 0.038, 12, 0.032, 0.22)
   }
-  scale(0, 0, 0.22, 0.054, 16, 0.036)
+  scale(0, 0, 0.2, 0.058, 16, 0.045)
   // Leave out what lies under a higher scale.
   const seen: number[] = []
   let own = 0
@@ -257,7 +260,7 @@ function medallion(fine: number) {
   g.setIndex(seen)
   // The back closes on one plain disc.
   return fuse(
-    toned(g, (i) => (lip[i] ? 0xfdfaf2 : 0xa69b82)),
+    toned(g, (i) => (lip[i] ? 0xfdfaf2 : 0xa0967e)),
     painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.004), 0x9a907a),
   )
 }

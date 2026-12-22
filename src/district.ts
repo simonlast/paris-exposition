@@ -20,6 +20,7 @@ import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
 import { flush } from './kit'
 import { hangPaintings } from './paintings.ts'
+import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
@@ -30,7 +31,7 @@ import { street } from './street'
 import { attachAllegories } from './bridgeKey'
 import { assembleBridge } from './bridge'
 import { architecture } from './architecture'
-import { clichyPanes } from './clichy'
+import { shopPanes } from './shopPanes'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
@@ -89,7 +90,7 @@ export function pavilions(
   // The shops stay last in the scene, out of reach of the shared finish below.
   const shops = scene.children.splice(first)
   architecture()
-  scene.add(clichyPanes())
+  scene.add(shopPanes())
   probe?.mark?.('architecture')
   britishLantern(scene)
   britishLamp(scene)
@@ -119,6 +120,7 @@ export function pavilions(
   probe?.mark?.('landscape')
   quayHall(scene)
   gantPanes(scene)
+  vitrailHall(scene)
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
   hangSigns(scene, 3)
@@ -174,6 +176,10 @@ export function pavilions(
     }
     if (name === 'esplanade lifts') {
       obj.material = finishes.lifts
+      return
+    }
+    if (name === 'Sèvres marble') {
+      obj.material = finishes.sevres
       return
     }
     if (name === 'cathedral glass') {

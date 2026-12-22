@@ -301,7 +301,7 @@ export function parquet(
       const cuts = pieces.map((piece) => common(block, piece)).filter((cut) => cut !== undefined)
       if (!cuts.length) continue
       const across = !!chequer && (i + j) % 2 !== 0
-      f.use('oak', colour, f.vary(chequer ? 0.34 : 0.16))
+      f.use('oak', colour, f.vary(chequer ? 0.24 : 0.16))
       f.board(across ? [-s, 0, c] : [c, 0, s], () => {
         for (const cut of cuts) {
           // Where a corner lies within its block, for the joints. See joints().

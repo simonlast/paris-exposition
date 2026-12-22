@@ -735,20 +735,22 @@ const olive: Habit = {
 // Pelargoniums whose leaves are broad, pale and nearly level.
 const broad = {
   shoots: 6,
-  leaves: 11,
-  leaf: 0.052,
+  pale: true,
+  lean: 1.3,
+  leaves: 16,
+  leaf: 0.045,
   height: 0.21,
-  dark: [0.15, 0.205, 0.105],
-  fresh: [0.4, 0.475, 0.285],
+  dark: [0.07, 0.088, 0.046],
+  fresh: [0.265, 0.28, 0.17],
 } as const
 const silver = {
   shoots: 7,
   leaves: 15,
   leaf: 0.043,
   height: 0.27,
-  dark: [0.1, 0.15, 0.065],
-  fresh: [0.24, 0.32, 0.14],
-  margin: [0.5, 0.54, 0.32],
+  dark: [0.06, 0.092, 0.042],
+  fresh: [0.16, 0.2, 0.095],
+  margin: [0.36, 0.37, 0.24],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
@@ -764,33 +766,33 @@ const species = {
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // Broad dark red leaves in low tufts, probably iresine. A47058S.
-  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.05, 0.016, 0.018], fresh: [0.105, 0.034, 0.03] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
+  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Many small heads over the same leaves. A47222.
   cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Green leaves with a wide cream edge (A46203S).
   edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
   edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
-  lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
+  lobelia: { grow: lobelia, fine: 1.8, near: 5.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
-  bloodleaf: { grow: bloodleaf, near: 8, coarse: 2.6, forms: 3 },
+  bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
-  feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
+  feather: { grow: feather, fine: 1.7, near: 4.5, coarse: 2.2, forms: 4 },
   // The same tufts in cream and grey-green. A47965S, A47983.
-  creamleaf: { grow: (w: Weave) => feather(w, [0.33, 0.38, 0.2], [0.78, 0.78, 0.54]), near: 6, coarse: 2.2, forms: 4 },
+  creamleaf: { grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]), near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
-  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
+  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
   yew: { grow: yew, reach: 2, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
@@ -1043,7 +1045,7 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  petunia: { grow: petunia, fine: 1.5, near: 2.3, plain: 9, coarse: 2.4, forms: 3 },
+  petunia: { grow: petunia, fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
   // Shoots with broad leaves that break from old wood. CNAM-II-65.
   shoot: {
     grow: (w: Weave) =>
@@ -1070,11 +1072,11 @@ const species = {
   // Fewer and fuller heads, 6 to 13 cm across, deep in dark leaves. A47970.
   aster: { grow: (w: Weave) => bushDahlia(w, { heads: 1, bloom: 0.034, spread: 0.034 }), fine: 2.6, near: 8, coarse: 3, forms: 3 },
   potTrail: { grow: potTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 3 },
-  marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
+  marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 4.4, coarse: 3, forms: 4 },
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
-  lowLeaves: { grow: lowLeaves, fine: 1.2, near: 1.6, plain: 3, coarse: 3, forms: 4 },
+  lowLeaves: { grow: lowLeaves, fine: 1.1, near: 1.8, plain: 2.8, coarse: 2.2, forms: 4 },
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
-  phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 5.5, coarse: 3, forms: 4 },
+  phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
@@ -1631,7 +1633,7 @@ function beddingMaterial(clock: { value: number }) {
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
             // Whole round leaves are smooth, with faint veins.
-            if(vPlant.y>4.5) net*=vec4(.75,1.,.8,.4);
+            if(vPlant.y>4.5) net*=vec4(.8,1.,1.,.6);
             if(vPlant.y>.5){
               float r=length(vPlant.zw), way=atan(vPlant.z,vPlant.w);
               // The horseshoe of a zonal leaf follows its lobes.
@@ -1640,6 +1642,11 @@ function beddingMaterial(clock: { value: number }) {
               tissue*=.9+.17*r;
             }
             tissue=mix(tissue,tissue*1.22+vec3(.02,.026,.008),.75*net.x*(vPlant.y>.5 ? 1. : 1.15));
+            // A few leaves are scarred: small dry flecks, pale round the edge.
+            vec2 spot=vPlant.zw*2.6+vec2(41.*vTone.r,67.*vTone.b), at=fract(spot)-.5;
+            float luck=fract(sin(dot(floor(spot),vec2(12.99,78.23)))*43758.5), hole=length(at+.25*(luck-.5));
+            float scar=step(.955,luck)*(1.-smoothstep(.06,.17,hole))*(1.-smoothstep(.1,.4,fwidth(spot.x)));
+            tissue=mix(tissue,mix(vec3(.23,.17,.07),vec3(.3,.29,.12),smoothstep(.05,.12,hole)),.8*scar);
             // Tissue between the veins is uneven in age and wax.
             tissue*=1.+(vPlant.y>.5 ? .1 : .16)*net.z;
           } else if(abs(vPlant.y-2.)<.5 && vPlant.w<-.05){
@@ -1652,9 +1659,13 @@ function beddingMaterial(clock: { value: number }) {
             float seen=1.-smoothstep(.25,.9,fwidth(line));
             // They wander and fork a little on their way out.
             line+=.45*sin(7.*along+2.3*line)+.3*sin(15.*along-1.1*line);
+            // Halfway out each line is joined by a finer one.
+            // Rounding can take a cosine past 1, and pow() of less than nothing is no number.
+            float swing=clamp(cos(6.283*line),-.999,.999);
+            float rib=max(pow(.5+.5*swing,2.),.7*smoothstep(.35,.6,along)*pow(.5-.5*swing,6.));
             // No two lines are equally deep, and none runs the whole way.
             float vary=.55+.45*sin(1.7*line+5.*along+31.*vTone.r);
-            tissue*=(1.-mix(.42,.07,smoothstep(.15,.75,along))*seen*vary*(.5+.5*cos(6.283*line)))*mix(.62,1.05,smoothstep(0.,.6,along));
+            tissue*=(1.-mix(.42,.14,smoothstep(.15,.75,along))*seen*vary*rib)*mix(.62,1.05,smoothstep(0.,.6,along));
             // The blade is folded in shallow grooves between them.
             float fold=vPlant.z*2.6, near=1.-smoothstep(.12,.5,fwidth(fold));
             net=vec4(0.,near,0.,cos(6.283*fold)*smoothstep(0.,.25,along));
@@ -1685,7 +1696,7 @@ function beddingMaterial(clock: { value: number }) {
             float leaf=sqrt(length(cross(dx,dy))/max(abs(px.x*py.y-px.y*py.x),1e-9));
             // A blade seen nearly edge-on has too few pixels to show relief.
             float facing=smoothstep(.12,.5,abs(dot(normal,normalize(vViewPosition))));
-            float scale=(petal>.5 ? .003*leaf : blade>.5 ? min(.0009,.02*leaf) : .0008)*net.y*facing;
+            float scale=(petal>.5 ? .002*leaf : blade>.5 ? min(.0009,.02*leaf) : .0008)*net.y*facing;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,
@@ -1700,7 +1711,7 @@ function beddingMaterial(clock: { value: number }) {
             if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
             float facing=dot(normal,directLight.direction);
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
-            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
+            vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
@@ -1790,8 +1801,8 @@ function shape(kind: Species, form: number, level: Level) {
   if (!shapes.has(key)) {
     const w = new Weave(form * 7919 + kind.length * 131 + 17, level.coarse, level.fine)
     w.steady = !!habit(kind)
-    w.needled = needled.has(kind)
     w.plain = !!level.plain
+    w.needled = needled.has(kind)
     species[kind].grow(w)
     const [petals, leaves] = (swell as Record<string, number[]>)[kind + level.name] ?? [1, 1]
     // The two closest levels have the same leaves, and so the same shade.

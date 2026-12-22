@@ -47,6 +47,7 @@ import { relocate, southHit } from './south/sites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
+import { inVitrail } from './vitrail/plan.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
@@ -234,7 +235,8 @@ export const banks = (x: number) => -x * 0.1
 // South bank coordinates along the quay and inland from z + 0.1x = 56.
 // The western setback opens the view below plot 55. The last retaining
 // return on the eastern side meets plot 54.
-export const westApron = { start: -140, end: -65, back: 21.4 }
+// West of -140 it runs on under the deck of the carousel (river/carrousel.ts).
+export const westApron = { start: -180, end: -65, back: 21.4 }
 // Stairs from the street to the lower quays, mirrored about the bridge.
 export const quaySteps = { head: 33.9, landing: [39.3, 41.4], tail: 46.8, near: 17.05, far: 21.4 }
 export const eastApron = {
@@ -242,9 +244,12 @@ export const eastApron = {
   turn: 31.75,
   step: quaySteps.head,
   end: 79,
-  // The parapet stops on the west side of plot 54. The lower
-  // deck continues below its columns to the far side.
-  underHall: 85.77,
+  // The parapet stops on the west side of plot 54, whose rear stands on solid
+  // quay as far as its east side.
+  hall: 85.77,
+  // The low quay runs on under plots 54 and 53. A-144_0025 and A-144_0029 show
+  // it going on to the Concorde. Ours still ends here, clear of the grown trees.
+  underHall: 138,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,
@@ -700,6 +705,8 @@ export const galleryHedges = [
 ] as const
 // Ground with nothing standing on it, in the fair or beyond.
 export function clearGround(x: number, z: number) {
+  const hall = inVitrail(x, z)
+  if (hall !== undefined) return hall
   for (const h of galleryHedges)
     if (Math.abs(x - h.x) < h.w / 2 + 0.3 && z > h.from - 0.3 && z < h.to + 0.3) return false
   if (inStation(x, z, 0.3)) return false
@@ -801,6 +808,14 @@ export function clearGround(x: number, z: number) {
         : Math.min(eastApron.ledge, eastApron.lip + Math.max(0, apronX - eastApron.start + 0.32))
     if (river < 56 + edge * Math.sqrt(1.01) + 0.8) return false
   }
+  // Past plot 54 the drop to the low quay has a parapet of its own.
+  if (
+    z > 0 &&
+    apronX > eastApron.hall - 0.5 &&
+    apronX < eastApron.underHall + 0.75 &&
+    river < 56 + eastApron.back * Math.sqrt(1.01) + 0.8
+  )
+    return false
   // The street parapet behind the head of the eastern stairs.
   if (
     z > 0 &&

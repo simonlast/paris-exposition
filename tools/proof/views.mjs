@@ -2,11 +2,18 @@
 import { views } from '../perfModel.mjs'
 
 const view = ([x, z, y, yaw, pitch]) => ({ x, z, y, yaw, pitch })
-export const stills = views.map(({ name, pose }) => ({ name, view: view(pose) })).concat([
+export const stills = views.map(({ name, pose }) => ({ name, view: view(pose) }))
+// Surfaces that fill the screen, to time a change of material. Only drawn when
+// they are named: --only=sevres-marble,sevres-pool
+export const close = [
+  ['sevres-marble', [-7.7, 300.2, 1.6, 45, 0]],
+  ['sevres-pool', [-3.6, 296.8, 1.7, 45, -30]],
+  ['polish-floor', [199.06, -124.3, 1.6, 175, -35]],
+  ['polish-bench', [199.06, -122.4, 1.5, 160, -8]],
   // Under the old elms (A45415) and close to the shrubs of the Gant garden.
-  { name: 'elms', view: view([-68.13, 355.05, 1.61, 11.4, 8]) },
-  { name: 'shrubs', view: view([21.2, 150.2, 1.7, 40, 0]) },
-])
+  ['elms', [-68.13, 355.05, 1.61, 11.4, 8]],
+  ['shrubs', [21.2, 150.2, 1.7, 40, 0]],
+].map(([name, pose]) => ({ name, view: view(pose) }))
 
 const between = (from, to, count) =>
   Array.from({ length: count }, (_, i) => {

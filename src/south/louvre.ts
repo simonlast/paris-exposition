@@ -673,8 +673,25 @@ function ledge() {
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
   // Dark leaves close the trough and lean over it. A45551.
-  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
-  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, {
+    y: y - 0.05,
+    tall: h / 0.4,
+    size: 0.8,
+    step: 0.17,
+    power: 12,
+    lean: 0.6,
+    dome: 0.15,
+    shade: 0.4,
+  })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, {
+    y: y + 0.12 * h,
+    tall: h / 0.38,
+    size: 0.85,
+    step: 0.17,
+    power: 12,
+    lean: 0.6,
+    colours: bloom,
+  })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
@@ -893,41 +910,35 @@ const rounded = (line: [number, number][]) =>
     'catmullrom',
     0.6,
   )
-function turf(line: [number, number][]) {
-  const curve = rounded(line)
-  const cx = line.reduce((s, p) => s + p[0], 0) / line.length,
-    cz = line.reduce((s, p) => s + p[1], 0) / line.length
-  return sheet(
-    56,
-    14,
-    (u, v) => {
-      const p = curve.getPoint(u % 1)
-      const r = v ** 0.8
-      return [cx + (p.x - cx) * r, 0.045 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
-    },
-    (x, _, z) =>
-      mix(0x4f4a34, 0x615a42, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
-  )
-}
 function garden() {
   lawns.forEach((line, i) => {
-    whole('lawn' + i, () => turf(line))
     grassPlot(
       'louvre-turf' + i,
       rounded(line)
         .getPoints(60)
         .slice(0, -1)
         .map((p) => [p.x, p.z] as const),
-      () => 0.05,
-      { wild: true },
+      () => 0.015,
     )
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
-      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, { tall: 1.5, size: 1.25, step: 0.2, dome: 0.15, colours: [...pale, 0xe0b4bd] })
-      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, { tall: 1.4, size: 1.25, step: 0.2, dome: 0.15, colours: red })
+      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, {
+        tall: 1.5,
+        size: 1.25,
+        step: 0.2,
+        dome: 0.15,
+        colours: [...pale, 0xe0b4bd],
+      })
+      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, {
+        tall: 1.4,
+        size: 1.25,
+        step: 0.2,
+        dome: 0.15,
+        colours: red,
+      })
     })
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.

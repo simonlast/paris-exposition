@@ -1,6 +1,7 @@
 import { groundBox } from '../kit.ts'
 import { Form, letters } from '../cours/form.ts'
 import { painting } from '../paintings.ts'
+import { stalls } from './plan.ts'
 
 // The Porte d'Orsay by Louis-Hippolyte Boileau, across the Quai d'Orsay.
 // Two tall piers carry a painted canvas by Voguet over a round canopy.
@@ -360,6 +361,101 @@ function tracks(f: Form) {
   }
 }
 
+// Two market booths with their gables to the kerb, on the right of A45693S.
+// Both solve to the same size: 4.3 m across the eaves, 2.7 m to them and 3.8 m
+// to the ridge. Inferred: the depth, the back and the far side. The lettering
+// under the eaves and the pictures cannot be read, so both are left plain.
+// Drawn with the gable towards +z and the town at +x.
+const booth = { eave: 2.13, low: 2.68, ridge: 3.78, wall: 1.85, deep: 1.15, over: 0.34 }
+function stall(f: Form) {
+  const { eave, low, ridge, wall, deep, over } = booth
+  const tar = 0x4a4744,
+    red = 0x6b4a38,
+    slope = (ridge - low) / eave
+  // Boards stand on end and shrink apart.
+  const boards = (from: number, to: number, y: number, top: (x: number) => number, z: number) => {
+    const n = Math.round((to - from) / 0.17),
+      w = (to - from) / n
+    for (let i = 0; i < n; i++) {
+      const x0 = from + i * w + 0.004,
+        x1 = x0 + w - 0.008
+      f.use('wood', tar, 0.8 * f.vary(0.16))
+      f.standing(() =>
+        f.slab([[x0, y], [x1, y], [x1, top(x1)], [x0, top(x0)]], z, 0.024, [], true),
+      )
+    }
+  }
+  const under = (x: number) => ridge - 0.06 - Math.abs(x) * slope
+  boards(-wall, wall, low - 0.34, under, deep - 0.024)
+  boards(-wall, wall, 0.12, under, -deep)
+  f.at(-wall, 0, 0, 90, () => boards(-deep, deep, 0.12, () => low, 0))
+  // Posts, sill, floor and the counter round the two open sides.
+  f.use('wood', tar, 0.7)
+  for (const s of both) for (const z of [deep - 0.05, -deep + 0.05]) f.box(s * (wall - 0.05), 0, z, 0.1, low, 0.1, 0.008)
+  f.box(0, 0.1, 0, 2 * wall, 0.04, 2 * deep)
+  f.use('wood', red, 0.75)
+  f.box(0, 0.98, deep - 0.12, 2 * wall + 0.06, 0.045, 0.52, 0.008)
+  f.box(wall - 0.12, 0.98, -0.13, 0.52, 0.045, 2 * deep - 0.26, 0.008)
+  boards(-wall, wall, 0.12, () => 0.98, deep - 0.1)
+  f.at(wall - 0.1, 0, 0, -90, () => boards(-deep, deep, 0.12, () => 0.98, -0.024))
+  // Long plain name boards below the eaves, and a rail with pictures over it.
+  const front = (half: number, out: number, count: number) => {
+    f.use('plaster', 0x4c4b4a, 0.85)
+    f.box(0, low - 0.3, out, 2 * half, 0.24, 0.03, 0.006)
+    f.use('wood', red, 1.05)
+    f.box(0, 1.76, out, 2 * half, 0.08, 0.09, 0.008)
+    for (let i = 0; i < count; i++) {
+      const x = -half + ((i + 0.5) * 2 * half) / count,
+        w = 0.42 * f.vary(0.14),
+        h = 0.36 * f.vary(0.12)
+      f.use('wood', 0x25211f, 0.9)
+      f.box(x, 1.86, out - 0.01, w, h, 0.025, 0.004)
+      f.use('plaster', [0x837d70, 0x6b6d6c, 0x8f846c][i % 3], 0.8)
+      f.box(x, 1.9, out + 0.004, w - 0.08, h - 0.08, 0.004)
+    }
+  }
+  front(wall - 0.1, deep + 0.03, 5)
+  f.at(wall + 0.03, 0, 0, -90, () => front(deep - 0.12, 0, 4))
+  // A sheet of paper hangs at the corner.
+  f.use('plaster', 0xc2beb0)
+  f.box(wall + 0.09, 1.4, deep - 0.28, 0.006, 0.36, 0.27)
+  // Pale boards laid along the slope overlap, with red verges at the ends.
+  const reach = deep + over
+  for (const s of both)
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * (eave + 0.02),
+        b = ((i + 1) / 9) * (eave + 0.02) + 0.03,
+        y = (x: number, up: number) => ridge - x * slope + up
+      f.use('wood', 0xb4b3ae, 1.02 * f.vary(0.07))
+      const c = [
+        [a, y(a, 0)],
+        [b, y(b, 0.014)],
+        [b, y(b, 0.034)],
+        [a, y(a, 0.02)],
+      ].map(([x, h]) => [s * x, h])
+      f.slab(s > 0 ? c : c.reverse(), -reach, 2 * reach, [], true)
+    }
+  f.use('wood', 0x9d9b95, 0.9)
+  f.box(0, ridge + 0.005, 0, 0.16, 0.035, 2 * reach, 0.006)
+  f.use('wood', red, 0.9)
+  for (const z of [reach + 0.012, -reach - 0.012])
+    for (const s of both) f.bar([s * 0.03, ridge - 0.05, z], [s * eave, low - 0.05, z], 0.024, 0.13)
+}
+// A tall case in a red frame on two runners, at the corner of the nearer booth.
+// Its lower panel had a pale pattern that the plate does not resolve.
+function showCase(f: Form) {
+  const frame = 0x7f583f
+  f.use('wood', frame, 0.7)
+  for (const s of both) f.box(s * 0.28, 0, 0, 0.09, 0.09, 0.52, 0.006)
+  const half = (y: number) => 0.37 + 0.045 * (y / 1.72)
+  for (const s of both) f.bar([s * half(0.09), 0.09, 0], [s * half(1.74), 1.74, 0], 0.075, 0.4)
+  for (const y of [0.13, 0.82, 1.7]) f.box(0, y - 0.04, 0, 2 * half(y) - 0.07, 0.085, 0.4, 0.006)
+  f.use('plaster', 0xa7a79c, 0.95)
+  f.box(0, 0.86, 0, 2 * half(0.86) - 0.07, 0.8, 0.33)
+  f.use('plaster', 0xa89f84, 0.9)
+  f.box(0, 0.17, 0, 2 * half(0.2) - 0.07, 0.62, 0.33)
+}
+
 export function porteOrsay() {
   const f = new Form(49)
   for (const s of both) pier(f, s)
@@ -368,6 +464,8 @@ export function porteOrsay() {
   gates(f)
   sides(f)
   tracks(f)
+  for (const out of stalls.out) f.at(stalls.north, 0, out, 90, () => stall(f))
+  f.at(6.66, 0, 24.75, 48, () => showCase(f))
   return f
 }
 // Hung in the frame of the building, see src/paintings.ts.

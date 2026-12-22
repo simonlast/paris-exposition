@@ -94,7 +94,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45568S',
-    name: 'Place Clichy · Archer',
+    name: 'Place Clichy · Woman with a sword',
     stop: 0,
     ref: '44',
     x: 40.4045,

@@ -87,7 +87,17 @@ flat paper. Average the copies first, then cut the shadows out with a clean
 edge. `bridge_casts.py` does this for the two casts of the bridge shops.
 
 A frieze with figures in very high relief (arms free of the wall) wants the
-statue route for each figure, or a relief with the free parts masked.
+statue route for each figure. The Belgian frieze was made that way:
+
+- Redraw each figure alone from its piece of the plate, in the sculptor's own
+  manner. Name that manner from a work of theirs that survives.
+- `outline.py` cuts it from the dark ground in two seconds.
+- `trellis.py --res 512` is enough at a distance of 10 m or more.
+- `frieze.py` skins it, and stands it where its outline lies on the plate. Its
+  skin is calmer than the one in `pack.py`, and it turns a figure that
+  `trellis.py` made face the front back to the side the plate shows. A face looks out on the side that
+  sees more sky, neighbours vote on it, and one Poisson solve goes through all.
+  A seated figure that is open underneath closes well.
 
 ## Statues: about two hours each, mostly unattended
 
@@ -183,12 +193,22 @@ anatomy.
    `lambert/fist.py` a child's fist. Read the places off the photograph. Keep
    fingers nearly as thick between the joints as at them, or they look bony, and
    bend every joint the same way. This took an hour and beat every shaped hand.
+   First decide which side of the hand you see. We built her left hand with its
+   back to the camera, and seven critics called it a knob. The lit strip in the
+   1937 photograph was her thumb and the dark part the hollow of her palm: turned
+   round, it fell on the photograph's outline at once (`lambert/hold.py`). Draw
+   the outline over the photograph for one hand alone, enlarged, before you
+   judge its fingers. Two hands that touch are built together, in one frame.
 9. **Close the skin.** TRELLIS skins are double and full of fine cracks, more so
    the sharper the picture. Counting crossings then fails and leaves rough
    patches. `wrap.py` swells the points, keeps what outside air can reach and
    shrinks back, and it names and stops any leak you did not know of. An open
    bust needs a hull over its cut edges first. Sample the triangles, not only
    their corners: large flat ones leave gaps.
+   **For a figure that comes out whole**, `solid.py raw-512.npz solid.npz .0024
+   .0018` does this by itself: cells that hardly see the sky are
+   inside. The last number closes pits in cloth and eyes. Then `pack.py x name
+   --clean solid.npz`. Two minutes, and half the charts of packing the raw skin.
 10. **Join as distances, not as triangles.** `field.py` turns each closed skin
    into distances on one grid (step 0.0011 of the height). Blend a head or hand
    in over a short stretch of neck or wrist, take the smaller distance between
@@ -214,6 +234,15 @@ anatomy.
 
 `lambert/` holds the scripts as they were run for this statue. They carry its
 own file names and numbers: read them as a worked example and copy what you need.
+
+### The short way, for a figure seen from one side
+
+Italy's two niche statues took one hour together, most of it waiting:
+`paint.py` on the blurred crop with every limb and fold named in words, a look
+beside the photograph, a masked second pass for any limb that moved, `cut.py`,
+`trellis.py --res 512`, `solid.py`, `pack.py`. Use it for anything seen from
+more than about ten metres. For a face or hand the visitor can walk up to, go on
+with the steps above.
 
 ### What failed, so nobody tries it again
 
@@ -242,3 +271,7 @@ For every piece, in `research/sculpture.md`: photograph, artist if known,
 licence, size and how it was found, and which parts are inferred. The side away
 from the camera is always inferred on the statue route. The projection is
 always inferred on the relief route unless a second view fixes it.
+
+## The coarse shape
+
+Every cast file holds two shapes. Beyond the `reach` of its site the coarse one is drawn, so it needs looking at as well. `python far.py --check` compares the outlines of the two for every cast; good ones score 0.95 or more. `python far.py <cast> --faces 6000` makes it again from the full one. Rock or hems folded flat can use up all the triangles and leave shards for the body.

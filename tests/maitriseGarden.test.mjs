@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { Scene, Vector3, MeshBasicMaterial, Matrix4, Raycaster } from 'three'
 import { group, flush } from '../src/kit.ts'
 import { maitriseTrim } from '../src/maitriseTrim.ts'
-import { maitriseGardenHeight, inMaitriseGarden, gardenFigure, terrace } from '../src/maitriseGarden.ts'
+import { maitriseGardenHeight, inMaitriseGarden, terrace } from '../src/maitriseGarden.ts'
+import { lawnNude } from '../src/sculptureSites.ts'
 
 const scene = new Scene()
 group(40.9, 0, 226, 0, maitriseTrim)
@@ -31,7 +32,7 @@ test('The six edges of the garden stair and the south flight support the walking
   for (const z of [197, 209, 212, 217, 230, 232.2]) assert.ok(Math.abs(verify(58.55, z) - 0.8) < 1e-5)
 })
 test('June urns sit on closed plinths outside the stair. Rails and planting remain solid', () => {
-  const vases = scene.children.filter((m) => m.geometry.name === 'Terrace urn')
+  const vases = scene.children.filter((m) => m.geometry?.name === 'Terrace urn')
   const axes = []
   for (const m of vases)
     for (let i = 0; i < m.count; i++) {
@@ -60,10 +61,9 @@ test('June urns sit on closed plinths outside the stair. Rails and planting rema
 })
 
 test('The southern ornament stands on the axis of the stair, behind the urn railing from the reverse station', () => {
-  const x = gardenFigure.x,
-    z = gardenFigure.z
-  assert.ok(Math.abs(surface(x, z, 4) - 3.16) < 0.045)
-  assert.ok(Math.abs(surface(x + 0.375, z) - 0.48) < 0.001)
+  // The stone nude is a cast. Only the block she stands on is drawn here.
+  const { x, z } = lawnNude
+  assert.ok(Math.abs(surface(x, z, 4) - lawnNude.block) < 0.001)
   assert.ok(inMaitriseGarden(x, z))
   // It stands near the eastern edge of the great lawn, which fills the court
   // to the west and leaves the walk before the stair open.
@@ -82,8 +82,14 @@ test('The southern ornament stands on the axis of the stair, behind the urn rail
     const ray = new Raycaster(eye, to.normalize())
     return ray.intersectObject(scene)[0]?.point.x
   }
+  // Nothing stands between the lens and her head.
+  function clear(eye, y) {
+    const to = new Vector3(x, y, z).sub(eye)
+    const hit = new Raycaster(eye, to.clone().normalize()).intersectObject(scene)[0]
+    return !hit || hit.distance > to.length() - 0.5
+  }
   const reverse = new Vector3(56.252, 2.47, 194.27)
-  assert.ok(Math.abs(arrival(reverse, 2.9) - x) < 0.5)
+  assert.ok(clear(reverse, 2.9))
   assert.ok(Math.abs(arrival(reverse, 0.94) - 45.03) < 0.12)
-  assert.ok(Math.abs(arrival(new Vector3(34.417, 1.367, 188.6), 2.9) - x) < 0.5)
+  assert.ok(clear(new Vector3(34.417, 1.367, 188.6), 2.9))
 })
