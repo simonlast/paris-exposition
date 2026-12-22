@@ -479,8 +479,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // Move the three planted stations with the upper walk. Keep
         // their calls in order to preserve the other seeded crowns.
         z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s < 0 && x > 140 ? -86 : s * 62)
-      if (open(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
-      else if (open(x, z)) lamp(x, z)
+      if (open(x, z) && Math.abs(x) > 104) {
+        tree(x, z, 8 + rnd() * 6)
+        // The street comes round the Porte de la Concorde here (A-144_0005).
+        if (s < 0 && x > 335) trees.pop()
+      } else if (open(x, z)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565
@@ -617,7 +620,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // No tree grew over the station or the lawn north of its hall.
   // The surveyed houses east of the esplanade stand over a few more.
   const housed = (t: { x: number; z: number }) =>
-    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 194) || Math.hypot(t.x - 357, t.z - 103) < 2 || Math.hypot(t.x - 200, t.z - 489) < 2
+    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 194) ||
+    Math.hypot(t.x - 357, t.z - 103) < 2 ||
+    Math.hypot(t.x - 200, t.z - 489) < 2
   const spare = (t: { x: number; z: number }) =>
     !housed(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare))

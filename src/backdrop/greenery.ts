@@ -65,7 +65,8 @@ function crown(seed: number, detail: number, sprays = 0) {
   // Point the shading outward, half way between the facet and the mass.
   for (let i = 0; i < p.count; i++) {
     v.set(p.getX(i), (p.getY(i) - 0.5) * 1.1, p.getZ(i)).normalize()
-    if (i < solid.count) v.multiplyScalar(0.8).add(new T.Vector3().fromBufferAttribute(normal, i)).normalize()
+    if (i < solid.count)
+      v.multiplyScalar(0.8).add(new T.Vector3().fromBufferAttribute(normal, i)).normalize()
     v.toArray(normals, i * 3)
   }
   normals.set(trunk.attributes.normal.array, p.array.length)
@@ -97,8 +98,6 @@ function cityTrees() {
   const random = lcg(7919)
   for (let i = 0; i < plan.trees.length; i += 3) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
-    // Open paving in front of the Porte de la Concorde (A47212S).
-    if (x > 345 && x < 480 && z > -204 && z < -110) continue
     if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
