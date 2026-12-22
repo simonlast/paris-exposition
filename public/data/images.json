@@ -5658,5 +5658,49 @@
   "title": "Vista elevada de la fira d ' art decoratiu de París.jpeg",
   "collection": "General",
   "url": "https://commons.wikimedia.org/wiki/File:Vista_elevada_de_la_fira_d_%27_art_decoratiu_de_Par%C3%ADs.jpeg"
+ },
+ {
+  "id": "A-144_0025",
+  "title": "The bridge, the Grand Palais and the Cours-la-Reine from the air",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0025.tif",
+  "license": "Etalab 2.0",
+  "date": "24 May 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   3600,
+   2634
+  ]
+ },
+ {
+  "id": "A-144_0047",
+  "title": "The esplanade from the air",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0047.tif",
+  "license": "Etalab 2.0",
+  "date": "24 May 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   3600,
+   2580
+  ]
+ },
+ {
+  "id": "pc-esplanade-day",
+  "title": "The esplanade des Invalides from above",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b53147853k.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-gate-above",
+  "title": "The Porte d’honneur and the esplanade from above",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b531478793.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
  }
 ]

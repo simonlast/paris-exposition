@@ -9,6 +9,7 @@ import { cone, flowerBed, lawn } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
+import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -48,6 +49,7 @@ import {
   walkable,
 } from './model'
 import { lamp } from './bridge'
+import { mallKerbs } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
@@ -467,7 +469,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
-      if (z < 244) lamp(s * 7.7, z, 6.3, 0, true)
+      if (z < 244)
+        lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {
       avenueLamps()
@@ -497,13 +500,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       if (s < 0 && z === 323) continue
       // Between the kerb, 10 m from the axis on Plumet's plan, and the
       // gallery fronts. A47957S.
-      if (s < 0 && z === 323) {
-        // Vacherot's border takes this stretch, with turf at its end. A45549S.
-        for (let i = 0; i < 38; i++) rnd()
-        groundBox(-11.35, 0, 321.9, 2.7, 0.062, 7.2, 0x4a452c)
-        lawn(-11.35, 321.9, 2.7, 7.2, 0.064)
-        continue
-      }
       bed(11.9 * s, z, 1.5, 19, 'scarlet')
       for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
     }
@@ -539,10 +535,15 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
-  const cours = [...coursTrees(), ...forecourtTrees(), ...outerTrees]
+  const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
   const kept = trees
     .concat(quayRoadTrees)
-    .filter((t) => !outerClearing(t.x, t.z) && cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
+    .filter(
+      (t) =>
+        !inGrove(t.x, t.z) &&
+        !outerClearing(t.x, t.z) &&
+        cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5),
+    )
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.

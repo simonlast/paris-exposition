@@ -1,9 +1,11 @@
 import * as T from 'three'
 import { architecture } from '../architecture.ts'
+import { keepPlants, raisePlants } from '../bedding.ts'
 import { keepMonument, monuments, raiseMonument, type Monument } from '../backdrop/index.ts'
 import { castForm, coursForms, keepCastings, type CoursForm } from '../cours/index.ts'
 import { castItaly, keepItaly } from '../italy/index.ts'
 import { harvest, reliefTemplate } from '../kit.ts'
+import { lambert } from '../lambert.ts'
 import { keepTiers, tierShapes } from '../renderer/tiers.ts'
 import { onEsplanade } from '../south/index.ts'
 import { Packer, portable, unpack, type Pack } from './pack.ts'
@@ -20,6 +22,8 @@ export type Job =
   | { kind: 'cours'; name: CoursForm }
   | { kind: 'monuments' }
   | { kind: 'italy' }
+  | { kind: 'plants' }
+  | { kind: 'lambert' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
@@ -28,6 +32,8 @@ export const jobs: Job[] = [
   { kind: 'cours', name: 'Poland' },
   { kind: 'monuments' },
   { kind: 'italy' },
+  { kind: 'plants' },
+  { kind: 'lambert' },
   ...(Object.keys(coursForms) as CoursForm[])
     .filter((name) => name !== 'Sweden' && name !== 'Poland')
     .map((name): Job => ({ kind: 'cours', name })),
@@ -36,8 +42,10 @@ export const jobs: Job[] = [
 type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
 export type Result =
   | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
+  | { kind: 'lambert'; pack: Pack; reliefs: Relief[] }
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'monuments'; pack: Pack }
+  | { kind: 'plants'; pack: Pack }
   | { kind: 'italy'; pack: Pack; castings: { finish: string; matrix: number[] }[] }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
@@ -51,6 +59,10 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   if (job.kind === 'monuments') {
     for (const name of skyline) packer.add(measured(raiseMonument(name)))
     return { result: { kind: 'monuments', pack: packer.pack }, transfer: packer.buffers() }
+  }
+  if (job.kind === 'plants') {
+    for (const g of raisePlants()) packer.add(g)
+    return { result: { kind: 'plants', pack: packer.pack }, transfer: packer.buffers() }
   }
   if (job.kind === 'cours' || job.kind === 'italy') {
     const made = job.kind === 'italy' ? castItaly() : castForm(job.name)
@@ -68,11 +80,15 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   // Deal the templates out in the order they are met.
   const order = new Map<string, number>()
   const mine = (key: string) => {
+    if (job.kind === 'lambert') return true
     if (!order.has(key)) order.set(key, order.size)
     return order.get(key)! % shares === job.share
   }
   const reliefs: Relief[] = []
-  for (const { key, shape, size } of harvest(mine, () => architecture(onEsplanade))) {
+  for (const { key, shape, size } of harvest(
+    mine,
+    job.kind === 'lambert' ? lambert : () => architecture(onEsplanade),
+  )) {
     if (!portable(shape)) continue
     const tiers = size ? tierShapes(shape, size) : []
     reliefs.push({
@@ -83,12 +99,13 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     })
   }
   // Some builders keep a part they use in several shapes, so send copies.
-  return { result: { kind: 'esplanade', pack: packer.pack, reliefs }, transfer: [] }
+  return { result: { kind: job.kind, pack: packer.pack, reliefs }, transfer: [] }
 }
 
 export function receive(result: Result) {
   const shapes = unpack(result.pack)
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
+  if (result.kind === 'plants') return keepPlants(shapes)
   if (result.kind === 'italy')
     return keepItaly(
       result.castings.map(({ finish, matrix }, i) => ({

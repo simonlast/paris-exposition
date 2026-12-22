@@ -12,8 +12,7 @@ import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
-import { halteRelais } from '../outer/halteRelais.ts'
-import { outerFrames } from '../outer/frames.ts'
+import { outerFrames } from '../outer/plan.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -75,7 +74,6 @@ export const coursForms = {
   Monaco: () => monacoPavilion(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
-  'Halte-relais': () => halteRelais(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -111,8 +109,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Czechoslovakia', frames.czech)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
-  for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   within(frames.monaco, sgraffiti)
+  for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
   water.applyMatrix4(

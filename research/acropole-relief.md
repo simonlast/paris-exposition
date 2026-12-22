@@ -1,5 +1,7 @@
 # A01 · L’Acropole and the recurring casts
 
+Superseded in the scene by the cast solved from the plate: see `sculpture.md`. The readings below still hold as evidence.
+
 [Auguste Léon, A47195, 12 October 1925](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3) is the clearest view. At native size the panel occupies about 770 × 480 pixels. Map the estimated top left, bottom left, bottom right and top right at (373,94), (373,577), (1142,561) and (1142,77) to the existing 570 × 356 design chart. The curving cornice obscures the top edge. The middle cut remains asymmetric even when the two halves of the panel are compared in rectified coordinates.
 
 * Measured positions on the chart (x right, y down) include upper cap x64–132 at y107, lower cap x34–111 at y282, three overhanging lips near x204 y100–128 over a pointed fold and the oblique centre arc x242 y197 to x330 y166. The outer five broad hanging bands end at different heights. The lower turns carry short interrupted ribs next to the paired loops.

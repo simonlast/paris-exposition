@@ -7,15 +7,16 @@ Later buildings keep their plot and are lowered to the common cornice, since
 something of ordinary height stood there. Vertical photograph A-145_0002
 (IGN, 24 May 1925) confirms the outlines to about a metre.
 
-  pip install numpy shapely pillow
+  pip install numpy scipy shapely pillow
   python3 tools/parisCity.py .test/bdtopo
 
 The folder caches the download. Writes public/city/houses.bin (houses and
-trees, little endian, deflated) and public/city/ground.webp.
+trees, little endian, deflated), public/city/ground.webp and kerbs.webp.
 """
 import json, math, subprocess, sys, time, urllib.parse, zlib
 from pathlib import Path
 import numpy as np
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 from PIL import Image, ImageDraw, ImageFilter
 from shapely import make_valid, set_precision, transform, STRtree
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shape
@@ -78,7 +79,8 @@ def shapes(features):
 # Monuments and pavilions with their own models. x0, z0, x1, z1.
 OWN = unary_union([box(*b) for b in [
     (-134, 60, 128, 592),  # Esplanade and its station
-    (-150, 592, 150, 1090),  # Hôtel des Invalides
+    (-110, 725, 102, 861),  # Hôtel des Invalides
+    (-38, 861, 28, 1000),  # Its two churches
     (-250, -385, -48, -150),  # Grand Palais
     (30, -345, 140, -195),  # Petit Palais
     (384, 128, 394, 146),  # Portico of the Palais Bourbon
@@ -95,6 +97,18 @@ def slant(a, b, near, far):
     return Polygon([(a, near - 0.1 * a), (b, near - 0.1 * b), (b, far - 0.1 * b), (a, far - 0.1 * a)])
 
 
+# The forecourt of the Invalides from A-145_0002: a moat, and lawns fanning out
+# from the gate. The plan is even about x = -1.8.
+def pair(*corners):
+    return [Polygon(corners), Polygon([(-3.6 - x, z) for x, z in corners])]
+
+
+MOAT = pair((-112.8, 722), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607), (-4.8, 613), (-15.3, 617),
+            (-43.5, 617), (-43.5, 623), (-104.3, 633), (-104.3, 722))
+FORECOURT = box(-104.3, 617, 100.7, 727)
+LAWNS = (pair((-92, 647), (-31.3, 637.2), (-29, 642.4), (-92, 714))
+         + pair((-20, 647), (-55.6, 718), (-86, 718)) + pair((-9.8, 650), (-9.8, 718), (-50.6, 718)))
+
 # The exposition's own ground, and the river with the quays modelled there.
 WEST, EAST_END = -1000, 472
 SITE = unary_union([
@@ -105,6 +119,7 @@ SITE = unary_union([
     slant(-840, 374, 50, 70),
     slant(-150, 150, 50, 100),
     box(-132, 60, 128, 588),
+    *MOAT,
 ])
 
 
@@ -121,14 +136,14 @@ def main():
             continue
         line = transform(shape(f['geometry']), local, include_z=False)
         ways.append(line.buffer(max(3.5, 0.62 * (q['largeur_de_chaussee'] or 6))))
-    roads = unary_union(ways)
-    kerbs = roads.buffer(4.5)
+    roads = unary_union(ways).difference(FORECOURT)
+    kerbs = roads.buffer(4.5).difference(FORECOURT)
     # Lawns of the avenue and the court of the Petit Palais (A-144_0025).
     lawns = [box(x * 31 - 7, z - 11, x * 31 + 7, z + 11) for x in (-1, 1) for z in (-328,)]
     lawns += [box(39.5, a, 43.2, b) for a, b in ((-313, -283), (-253, -223))]
     court = Point(66, -268).buffer(22).intersection(box(68, -300, 100, -240))
     paths = unary_union([LineString([(60, -268), (100, -268)]).buffer(2), Point(80, -268).buffer(3.4)])
-    lawns += list(parts(court.difference(paths)))
+    lawns += list(parts(court.difference(paths))) + LAWNS
     out = []
     for p, q in houses:
         c = p.centroid
@@ -238,7 +253,7 @@ def main():
     print('far blocks', len(blocks), sum(len(x) for b in blocks for x in b[0]))
 
     # Trees stand inside the surveyed canopy at a mature pitch.
-    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100)])
+    keep = unary_union([box(-134, 78, 128, 592), box(-840, -215, 374, 100), box(-112.8, 606, 109.2, 728)])
     spots = []
     for g in green:
         if g.centroid.x**2 + g.centroid.y**2 > 2150**2:
@@ -306,12 +321,12 @@ def main():
     path.write_bytes(zlib.compress(bytes(data), 9))
     print(path.name, len(data), '->', path.stat().st_size, 'corners', len(corners))
 
-    paint(out, filled, green + lawns, water, bare, roads, kerbs)
+    paint(out, filled, green, water, bare, roads, kerbs, lawns)
 
 
-def paint(out, filled, green, water, trees, roads, kerbs):
+def paint(out, filled, green, water, trees, roads, kerbs, lawns):
     """Red: light left by houses and trees. Green: turf and gardens.
-    Blue: distance to the nearest front, up to 20 m, for footways."""
+    Kerbs go in a picture of their own, as metres from the kerb line."""
     w, d = int((X1 - X0) / CELL), int((Z1 - Z0) / CELL)
     k = 2
     at = lambda p: [((x - X0) / CELL * k, (z - Z0) / CELL * k) for x, z in p]
@@ -348,29 +363,30 @@ def paint(out, filled, green, water, trees, roads, kerbs):
     sun = 1 - np.asarray(light, 'f4') / 255
     red = 255 * (0.12 + 0.88 * sun) * (1 - 0.55 * np.clip(near * 1.4, 0, 1))
     turf = np.asarray(raster(green).resize((w, d), Image.BOX).filter(ImageFilter.GaussianBlur(1.2)))
-    # Chamfer distance to a front.
-    dist = np.where(np.asarray(built) > 100, 0, 99).astype('f4')
-    for _ in range(int(20 / CELL) + 1):
-        for ax in (0, 1):
-            for s in (1, -1):
-                dist = np.minimum(dist, np.roll(dist, s, ax) + CELL)
-        for s in (1, -1):
-            for t in (1, -1):
-                dist = np.minimum(dist, np.roll(np.roll(dist, s, 0), t, 1) + 1.414 * CELL)
-    blue = np.clip(dist / 20 * 255, 0, 255)
-    # In open ground the carriageways take over from the distance to a front.
+    # Carriageways: four metres off a front, or as surveyed in open ground.
+    fine = lambda polys: np.asarray(raster(polys)) > 127
+    front = distance_transform_edt(~fine([o[0] for o in inside])).astype('f4') * CELL / k
+    road = fine(list(parts(roads)))
+    lane = np.where(front < 10.5, (front > 4) & ((front < 9) | fine(list(parts(kerbs)))), road)
+    # Drop slivers, then measure in metres from the kerb, positive on the road.
+    lane = gaussian_filter(lane.astype('f4'), 1.6) > 0.5
+    outside, within = distance_transform_edt(~lane), distance_transform_edt(lane)
+    edge = gaussian_filter(((within - outside) * CELL / k).astype('f4'), 1.2)
+    edge = edge.reshape(d, k, w, k).mean(axis=(1, 3))
+    im = Image.fromarray(np.rint((edge + KERB) / (2 * KERB) * 255).clip(0, 255).astype('u1'))
+    path = ROOT / 'public/city/kerbs.webp'
+    im.save(path, quality=92, method=6)
+    print(path.name, im.size, path.stat().st_size)
     mask = lambda g: np.asarray(raster(list(parts(g))).resize((w, d), Image.BOX), 'f4') / 255
-    road, kerb = mask(roads), mask(kerbs)
-    loose = np.clip((dist - 9) / 3, 0, 1)
-    ground = 255 * (1 - kerb) + kerb * (0.08 * 255 * (1 - road) + 0.5 * 255 * road)
-    blue = blue * (1 - loose) + ground * loose
-    turf = turf * (1 - kerb)
-    im = Image.fromarray(np.dstack((red, turf, blue)).clip(0, 255).astype('u1'))
+    turf = np.maximum(turf * (1 - mask(kerbs)), 255 * mask(unary_union(lawns)))
+    im = Image.fromarray(np.dstack((red, turf, red)).clip(0, 255).astype('u1'))
     path = ROOT / 'public/city/ground.webp'
     im.save(path, quality=82, method=6)
     print(path.name, im.size, path.stat().st_size)
 
 
+# Metres on either side of a kerb that the picture can tell apart.
+KERB = 6
 # Shadow of a one metre post under the walking sun of src/parisLight.ts.
 SUN = (2.6014, 0.3725)
 if __name__ == '__main__':

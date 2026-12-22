@@ -51,19 +51,18 @@ export const seats: Seat[] = [
   [-16.4, 156.5, 262],
   [-17.0, 156.2, 85],
   ...row([-10.15, 163.4], [-10.05, 166.4], 5, 96),
-  // A45570 and A45568S. The group off the corner of the archer's lawn. That
-  // camera is not fitted, so the group is placed from the lawn's corner.
-  [32.2, 148.75, 100],
-  [32.95, 149.1, 82],
-  [33.75, 148.95, 285],
-  [34.35, 148.45, 262],
-  [33.5, 147.95, 188],
-  // A45499S. Two against the plinth of the northern bow.
-  [35.98, 150.35, 268],
-  [35.72, 151.0, 236],
+  // A45570 and A45568S. The group off the corner of the archer's lawn.
+  [36.4, 165.25, 100],
+  [37.15, 165.6, 82],
+  [37.95, 165.45, 285],
+  [38.55, 164.95, 262],
+  [37.7, 164.45, 188],
+  // A45499S. Two before the low block of the southern pylon.
+  [38.55, 189.9, 268],
+  [38.35, 190.6, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
-  ...row([49.55, 150.6], [49.55, 156.4], 7, 90),
-  ...row([49.6, 164.6], [49.6, 167.1], 4, 90),
+  ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
+  ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
   // A45572S. On the turf beside the figure.
   [36.12, 202.72, 148],
   [35.6, 202.95, 156],

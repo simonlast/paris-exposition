@@ -6,17 +6,10 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
-import {
-  foliageGeometry,
-  loadTrees,
-  shootTexture,
-  sprayGeometry,
-  woodGeometry,
-  type LeafDetail,
-  type Tree,
-} from './treeMesh.ts'
-import { barkMaterial, leafMaterial } from './treeMaterial.ts'
+import { loadTrees } from './treeMesh.ts'
+import { barkMaterial } from './treeMaterial.ts'
 import { plantGardens } from './gardens.ts'
+import { distantCrown, plantCrowns } from './treeCrown.ts'
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -60,10 +53,10 @@ export type Planting = {
   width: number
   garden?: boolean
   lean?: number
+  // The outline is fitted to a photograph and must not vary.
+  exact?: boolean
   // Sheared into a wall that runs along the local x axis.
   wall?: boolean
-  // Height of the crown's foot over a trunk modelled elsewhere.
-  lift?: number
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
@@ -71,8 +64,8 @@ export const treeForm = ({ x, z, angle, wall }: Pick<Planting, 'x' | 'z' | 'angl
   wall
     ? 3
     : z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
-      ? 2
-      : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+    ? 2
+    : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
 // the nominal height. The grown forms stand 12.9 m, so this keeps every
 // registered skyline.
@@ -298,39 +291,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   return material
 }
 
-// For belts of trees nobody walks up to. Under 300 triangles a tree, crown
-// only. Scale an instance by treeScale(height). Instance matrices must be in
-// world space, because the wind and the sun's path read them directly.
-export function distantTree({ plants, trees }: FoliageTextures, form = 0) {
-  const tree = trees[form]
-  return {
-    geometry: foliageGeometry(tree, form === 2 ? 1 : 0, 'belt'),
-    material: leafMaterial({
-      map: plants.trees,
-      slope: plants.treeSlopes,
-      clock: { value: 0 },
-      crown: crownOf(tree),
-      round: 0.62,
-    }),
-  }
-}
-const crownOf = (tree: Tree) =>
-  new T.Vector4(0.5 * (12 + tree.base), tree.radius, 0.5 * (12 - tree.base), 0)
-
-// Eye distances where separate leaves give way to twigs and twigs to boughs,
-// at the walking field of view.
-const levels: {
-  detail: LeafDetail | 'leaves'
-  wood: number
-  coarse: boolean
-  from: number
-  to: number
-}[] = [
-  { detail: 'leaves', wood: 0.0125, coarse: false, from: -1, to: 15 },
-  { detail: 'twigs', wood: 0.026, coarse: false, from: 15, to: 58 },
-  { detail: 'boughs', wood: 0.055, coarse: true, from: 58, to: Infinity },
-]
-const overlap = 0.32
+export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) => distantCrown(trees[form], form)
 
 export function grove(
   scene: T.Scene,
@@ -352,112 +313,22 @@ export function grove(
   decorate?.(scene, material, trunk, clock)
 
   const showGardens = plantGardens(scene, plants, clock)
-  const bole = barkMaterial(plants.bark, plants.barkSlopes, clock)
-  type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3 }
-  type Batch = {
-    leaves: T.InstancedMesh
-    wood: T.InstancedMesh
-    span: T.InstancedBufferAttribute
-    slots: (T.Matrix4 | undefined)[]
+  const matrixOf = ({ x, z, height, width, angle, lean, wall }: Planting) => {
+    const h = treeScale(height)
+    const matrix = new T.Matrix4()
+      .makeRotationY(angle)
+      .scale(new T.Vector3(h * width, h, h * width * (wall ? 1 : treeDepth(angle))))
+    if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
+    return matrix.setPosition(x, 0, z)
   }
-  const forms: { sites: Site[]; batches: Batch[] }[] = []
-  for (const [form, tree] of grown.entries()) {
-    const species = form === 2 ? 1 : 0
-    const rows = trees.filter((t) => treeForm(t) === form)
-    if (!rows.length) continue
-    const crown = crownOf(tree)
-    const look = { map: plants.trees, slope: plants.treeSlopes, clock, crown }
-    const sites = rows.map(({ x, z, height, width, angle, lean, wall, lift = 0 }) => {
-      const h = treeScale(height)
-      const matrix = new T.Matrix4()
-        .makeRotationY(angle)
-        .scale(new T.Vector3(h * width, h, h * width * (wall ? 1 : treeDepth(angle))))
-      if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
-      matrix.setPosition(x, lift, z)
-      return { matrix, centre: new T.Vector3(x, lift + height * 0.55, z), box: new T.Box3() }
-    })
-    const twigs = foliageGeometry(tree, species, 'twigs')
-    const reach = twigs.boundingBox!.clone().expandByScalar(0.15)
-    for (const site of sites) site.box.copy(reach).applyMatrix4(site.matrix)
-    const batches = levels.map(({ detail, wood, coarse }, i) => {
-      // Leaves repeat one spray, so their matrix lasts for a whole crown.
-      const shoots = detail === 'leaves' ? tree.shoots.length : 1
-      const shape =
-        detail === 'leaves'
-          ? sprayGeometry(species)
-          : detail === 'twigs'
-            ? twigs
-            : foliageGeometry(tree, species, detail)
-      const limbs = woodGeometry(tree, wood, coarse, i + 1)
-      const span = new T.InstancedBufferAttribute(new Float32Array(2 * sites.length), 2, false, shoots)
-      span.setUsage(T.DynamicDrawUsage)
-      shape.setAttribute('span', span)
-      const extent = new T.Box3()
-      for (const site of sites) extent.union(site.box)
-      const leaves = new T.InstancedMesh(
-        shape,
-        leafMaterial({
-          ...look,
-          fade: true,
-          round: [0.38, 0.5, 0.62][i],
-          ...(detail === 'leaves' && { shoots: shootTexture(tree) }),
-        }),
-        sites.length,
-      )
-      const stems = new T.InstancedMesh(limbs, bole, sites.length)
-      leaves.instanceMatrix.meshPerAttribute = shoots
-      stems.instanceMatrix.array = leaves.instanceMatrix.array
-      for (const mesh of [stems, leaves]) {
-        mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-        mesh.layers.set(closeCity)
-        mesh.userData.customFinish = true
-        mesh.receiveShadow = true
-        mesh.frustumCulled = false
-        mesh.renderOrder = 1
-        mesh.count = 0
-        // Three sorts by this sphere. Take it from all sites, or the first
-        // visible subset would decide the order of later photographs.
-        mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
-        scene.add(mesh)
-      }
-      leaves.name = `Trees ${form} · ${detail}`
-      stems.name = `Trees ${form} · wood`
-      return { leaves, wood: stems, span, slots: new Array<T.Matrix4 | undefined>(sites.length) }
-    })
-    forms.push({ sites, batches })
-
-    // Mirrors see boughs at every distance and the sun a lighter mesh. Split by district
-    // so that a shadow or a window does not submit the whole plan.
-    const blocks = new Map<string, Site[]>()
-    for (const site of sites) {
-      const key = Math.floor(site.centre.x / 96) + ',' + Math.floor(site.centre.z / 96)
-      if (!blocks.has(key)) blocks.set(key, [])
-      blocks.get(key)!.push(site)
-    }
-    const bounds = staticBatches()
-    const shade = leafMaterial({ ...look, round: 0.62 })
-    const shape = foliageGeometry(tree, species, 'boughs')
-    const flecks = foliageGeometry(tree, species, 'shade')
-    const limbs = woodGeometry(tree, 0.055, true)
-    for (const group of blocks.values())
-      for (const [g, m, layers] of [
-        [limbs, bole, [reflectedCity, lampShadow]],
-        [shape, shade, [reflectedCity]],
-        [flecks, shade, [lampShadow]],
-      ] as const) {
-        const mesh = new T.InstancedMesh(g, m, group.length)
-        group.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
-        mesh.layers.disableAll()
-        for (const layer of layers) mesh.layers.enable(layer)
-        mesh.userData.customFinish = true
-        mesh.castShadow = mesh.layers.isEnabled(lampShadow)
-        mesh.receiveShadow = true
-        mesh.renderOrder = 1
-        mesh.name = 'Trees · mirror and shadow'
-        bounds(mesh)
-        scene.add(mesh)
-      }
-  }
+  const showTrees = plantCrowns(
+    scene,
+    grown,
+    grown.map((_, form) => trees.filter((t) => treeForm(t) === form)),
+    barkMaterial(plants.bark, plants.barkSlopes, clock),
+    clock,
+    matrixOf,
+  )
 
   const advance = (
     seconds: number,
@@ -471,44 +342,13 @@ export function grove(
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
     const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
-    for (const { sites, batches } of forms) {
-      const counts = [0, 0, 0]
-      const moved = [false, false, false]
-      for (const { matrix, box, centre } of sites) {
-        if (!frustum.intersectsBox(box) || hidden?.(box)) continue
-        // Measure to the edge of the crown, where its closest leaves are.
-        const reach = 0.5 * (box.max.x - box.min.x)
-        const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
-        const high = Math.max(0, eye.y - box.max.y)
-        const distance = Math.max(0, Math.hypot(Math.max(0, away), high)) * zoom
-        for (const [i, { from, to }] of levels.entries()) {
-          // Every shoot has one place in the order. As the eye retreats,
-          // this level closes from the start and the next one opens.
-          const opened = i ? T.MathUtils.clamp((distance - from) / (from * overlap), 0, 1) : 1
-          const closed = T.MathUtils.clamp((distance - to) / (to * overlap), 0, 1) || 0
-          if (opened <= 0 || closed >= 1) continue
-          const { leaves, span, slots } = batches[i]
-          const slot = counts[i]++
-          if (slots[slot] !== matrix) {
-            slots[slot] = matrix
-            leaves.setMatrixAt(slot, matrix)
-            moved[i] = true
-          }
-          const a = Math.fround(closed > 0 ? closed : -1),
-            b = Math.fround(opened < 1 ? opened : 2)
-          if (span.getX(slot) !== a || span.getY(slot) !== b) {
-            span.setXY(slot, a, b)
-            span.needsUpdate = true
-          }
-        }
-      }
-      for (const [i, { leaves, wood }] of batches.entries()) {
-        wood.count = counts[i]
-        leaves.count = counts[i] * leaves.instanceMatrix.meshPerAttribute
-        leaves.visible = wood.visible = counts[i] > 0
-        if (moved[i]) leaves.instanceMatrix.needsUpdate = wood.instanceMatrix.needsUpdate = true
-      }
+    // Measure to the edge of the crown, where its closest leaves are.
+    const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
+      if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
+      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
+    showTrees(distanceTo, eye)
   }
   return Object.assign(advance, { material })
 }
