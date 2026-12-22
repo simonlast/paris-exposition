@@ -71,6 +71,8 @@ export type Planting = {
   poplar?: boolean
   // The forked chestnut of the architects' club, grown limb by limb from A45607S.
   forked?: boolean
+  // A photograph shows its boughs over the house beside it, so nobody cuts it back.
+  seen?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
