@@ -30,5 +30,5 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
 - A45499S puts La Maîtrise's garden figure near (36.4, 202.8). The scene has it at (35.98, 208.12). That garden may stand about 5 m too far south.
-- The mannequins in the Ganterie windows are simple up close. Swap in the full-size ones of the bridge shops when they are ready. The windows on the garden side are copies, because no photograph shows them.
+- The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
 - Not placed yet: the bicycle in A45506, notice boards in A45579S, the Polish kiosk in A47242S and A47243S, hedges behind the chairs in A45594S and A47095.
