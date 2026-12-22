@@ -91,18 +91,24 @@ export const seats: Seat[] = [
   [24.27, -121.2, 246],
   [26.54, -117.56, 262],
   [27.58, -116.41, 80],
-  // A45594S and A45557S. Facing the French gallery, with bent iron chairs at
-  // the near end, then a second knot past the gap in the planting.
-  [34.82, 361.6, 62, 'iron'],
-  [34.45, 362.5, 84],
-  [34.2, 363.45, 100, 'iron'],
-  [34.72, 364.25, 72],
-  ...row([34.3, 365.3], [34.26, 377.3], 15, 86, [4]),
-  [34.22, 396.3, 70],
-  [34.1, 397.2, 96],
-  [34.55, 398.1, 60],
-  [34.18, 400.6, 88],
-  ...row([34.05, 409.5], [34.05, 412.6], 4, 92),
+  // A45594S and A45595S. Facing the French gallery along the grass, with bent
+  // iron chairs at the near end, then a second knot past the portal of Nancy.
+  [34.5, 373.35, 40, 'iron'],
+  [34.55, 375.3, 72],
+  [33.98, 375.7, 96, 'arm'],
+  [33.9, 377.0, 84],
+  ...row([33.98, 378.6], [33.86, 389.9], 11, 88, [4]),
+  [34.25, 404.0, 78],
+  [34.5, 404.9, 108],
+  [34.1, 406.1, 92],
+  [34.4, 409.6, 70],
+  [34.45, 417.6, 96],
+  // A45557S. Three loose ones in the foreground, and two by the shrubs.
+  [34.74, 368.03, 186, 'iron'],
+  [33.85, 365.75, 256],
+  [34.08, 368.05, 97],
+  [34.0, 355.5, 92],
+  [34.12, 354.85, 80],
   // A45489. Loose chairs under and before the foreign gallery.
   [-40.55, 343.76, 238],
   [-39.67, 343.29, 262, 'arm'],

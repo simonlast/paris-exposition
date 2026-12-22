@@ -24,13 +24,15 @@ import {
   type V3,
 } from '../southKit.ts'
 import { grow } from '../bedding.ts'
+import { lawn } from '../gardens.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { awning } from './galleryEave.ts'
+import { awning, ceiling, roofAt } from './galleryEave.ts'
 import {
   basketGirl,
   downpipe,
+  eastCorner,
+  eastCornerBack,
   eastDoor,
-  eastEnd,
   endWidth,
   eastDoorGlass,
   eastPane,
@@ -74,7 +76,7 @@ function porch() {
     for (let k = 0; k < 3; k++)
       parts.push(slab((i * L) / 4, 0, -0.44 - k * 1.27, L / 2 - 0.012, 0.1, 1.258, (x, _y, z) => paving(x + i * 7, z + k * 3)))
   parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
-  parts.push(slab(0, 5.5, -2.0, L, 0.1, 3.7, 0xffffff), slab(0, 5.02, -0.2, L, 0.48, 0.03, 0x2a2724), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
+  parts.push(slab(0, ceiling, -2.0, L, 0.1, 3.7, 0xffffff), slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4))
   // A shallow beam from each post to the wall.
   parts.push(slab(-L / 2, 4.95, -1.9, 0.3, 0.26, 3.7, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
@@ -496,10 +498,15 @@ function fountain() {
   return fuse(...parts)
 }
 
-// What each bay and post of the east wall carries. The door of bay 8 is in
-// A45557S and that of bay 11 in A45594S, each with a matched onyx to its south.
-const pictures = ['women', 'flowers', 'door'] as const
-const piers = ['onyx', 'drapery', 'breche'] as const
+// What each bay and post of the east wall carries. Doors and windows alternate:
+// A45557S shows a window in bay 6 and a door in bay 7, A45595S doors in bays 13,
+// 15 and 17 with windows between. The two mosaics take turns in the windows.
+const picture = (i: number) => (i % 2 ? 'door' : i % 4 ? 'flowers' : 'women')
+// Posts 8, 12 and 14 stand by onyx and post 13 by black and white stone. The
+// other piers follow the mosaics beside them. Figures are seen at 12 and 14,
+// and the one of A47113, right of the flowers, fits only post 15.
+const figures = [12, 14, 15]
+const pier = (i: number) => (i % 3 === 2 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery')
 
 // The wall of one bay. A part bay at a hall's end keeps its proportions.
 function front(side: Side, i: number, cut = false) {
@@ -511,12 +518,7 @@ function front(side: Side, i: number, cut = false) {
       relief('gallery-west-glass', westGlass, 0, 0, 0, w, 1, 1, 0xffffff)
       return
     }
-    if (cut) {
-      relief('gallery-trim', eastTrim, 0, 0, 0, endWidth / L, 1, 1, 0xffffff)
-      relief('gallery-end', eastEnd, 0, 0, 0, 1, 1, 1, 0xffffff)
-      return
-    }
-    const kind = pictures[i % 3]
+    const kind = picture(i)
     relief('gallery-trim', eastTrim, 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('gallery-picture-' + kind, () => eastPicture(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
     if (kind === 'door') {
@@ -531,10 +533,10 @@ function front(side: Side, i: number, cut = false) {
 function bay(side: Side, kind: 'hall' | 'court', i: number) {
   relief('gallery-awning', awning, 0, 0, 0, 1, 1, 1, 0xffffff)
   relief('gallery-porch', porch, 0, 0, 0, 1, 1, 1, 0xffffff)
-  roses(6.3, -0.22, i)
+  roses(6.3, -0.5, i, side)
   if (kind === 'hall') {
     // The long hall stops short of its end posts, at z = 346.9 in A45415.
-    const cut = i === 6 || i === 20 ? inset / L : 0,
+    const cut = i === 6 || i === 20 ? inset[side] / L : 0,
       w = 1 - cut,
       low = side === 'west' && i < 3 ? dutchRoof : 1
     if (!cut) front(side, i)
@@ -551,12 +553,14 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
   }
 }
 // Roses in the trough above the tiles. Single canes lean out over the lip,
-// uneven and thin in A45489, thicker beyond the Dutch door in A46154.
-function roses(y: number, z: number, i: number) {
+// uneven and thin in A45489, thicker beyond the Dutch door in A46154. On the
+// east A45557S and A45595S show a clean edge with hardly a sprig.
+function roses(y: number, z: number, i: number, side: Side) {
   const roll = dice(i * 77 + 5)
   const jog = (k: number) => k * (roll() - 0.5)
   const tones = [0xf0dcd8, 0xe3b9b6, 0xf6eee8, 0xc98a8c]
-  const n = 11 + ((i * 5) % 4)
+  const east = side === 'east'
+  const n = east ? 3 : 11 + ((i * 5) % 4)
   const plants = (lean: number, size: number) =>
     Array.from({ length: n }, (_, k) => {
       const s = size * (0.6 + 0.7 * roll())
@@ -571,18 +575,18 @@ function roses(y: number, z: number, i: number) {
         colour: tones[Math.floor(roll() * tones.length)],
       }
     })
-  grow('rose', plants(0.35, 0.65))
-  grow('foliage', plants(0.5, 0.55))
+  grow('rose', plants(0.35, east ? 0.26 : 0.42))
+  grow('foliage', plants(0.5, east ? 0.22 : 0.36))
   // Canes wander down the tiles in a few places and hang about the lip.
   const drifts = [jog(L), jog(L), jog(L)]
   grow(
     'rose',
-    Array.from({ length: 13 }, (_, k) => {
-      const down = 1.45 * Math.sqrt(roll()),
+    Array.from({ length: east ? 0 : 13 }, (_, k) => {
+      const down = 0.9 * Math.sqrt(roll()),
         s = 0.35 + 0.4 * roll()
       return {
         x: Math.max(-L / 2, Math.min(L / 2, drifts[k % 3] + jog(1.5))),
-        y: 5.82 - 0.313 * down,
+        y: roofAt(down) + 0.03,
         z: down - 0.05,
         size: s,
         height: s * (0.7 + 0.6 * roll()),
@@ -599,7 +603,7 @@ function court(width: number) {
     mid = (back - 4.9) / 2
   // Paving with a panel of lawn, enclosed by hedges.
   box(0, 0.01, mid, width, 0.05, -deep, 0xc8bda8)
-  box(0, 0.05, mid - 0.6, width - 4.6, 0.05, 11.2, 0x647b3e)
+  lawn(0, mid - 0.6, width - 4.6, 11.2, 0.09)
   hedge(0, 0.05, back + 0.7, width - 0.8, 2.3, 0.9)
   for (const i of both) hedge(i * (width / 2 - 1.8), 0.05, mid - 0.8, 0.6, 0.75, 9.8)
   blooms(0, 0.08, mid + 4.5, width - 6, 0.5, 0.8, [0xc8432f, 0xe7a54a, 0xe8dccb], false)
@@ -634,7 +638,7 @@ function sculptureCourt(width: number) {
       relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
   box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
   hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
-  box(-2.7, 0.05, -17.45, 5.6, 0.06, 5.7, 0x6a7d45)
+  lawn(-2.7, -17.45, 5.6, 5.7, 0.09)
   planting('ball', -2.7, 0.1, -19.4, 1.9, 1.5, 1.9)
   relief('gallery-fountain', fountain, -2.7, 0.05, -17.4, 1, 1, 1, white)
   // A47175S looks north through this gate to the Dutch door.
@@ -661,14 +665,19 @@ export function longGallery(side: Side) {
   for (let i = 0; i <= 27; i++)
     at(i, () => {
       post(side, 0, i)
-      // Rainwater pipes stand on every third post in both views of each side.
-      if (i % 3 === 1) relief('gallery-pipe', downpipe, 0.28, 0, 0.12, 1, 1, 1, 0xffffff)
+      // Rainwater pipes stand on every third post in the views of each side.
+      if (i % 3 === (west ? 1 : 0)) relief('gallery-pipe', downpipe, 0, 0, west ? 0.3 : 0.25, 1, 1, 1, 0xffffff)
       const court = runs.find((r) => r.kind === 'court' && i > r.from && i < r.to)
       if (court && !(west && i === 4)) post(side, wallAt, i)
+      if (!west && (i === 6 || i === 21)) {
+        const way = i === 6 ? 1 : -1
+        relief('gallery-corner' + way, () => eastCorner(way), 0, 0, wallAt, 1, 1, 1, 0xffffff)
+        relief('gallery-corner-back' + way, () => eastCornerBack(way), 0, 0, wallAt, 1, 1, 1, 0xffffff)
+      }
       if (west || !runs.some((r) => r.kind === 'hall' && i > r.from && i < r.to)) return
-      const kind = piers[i % 3]
+      const kind = pier(i)
       relief('gallery-pier-' + kind, () => eastPier(kind), 0, 0, wallAt, 1, 1, 1, 0xffffff)
-      if (kind === 'breche') return
+      if (!figures.includes(i)) return
       relief('gallery-plinth', plinth, -0.1, 0, wallAt + 0.42, 1, 1, 1, 0xffffff)
       relief('gallery-plinth-top', plinthTop, -0.1, 0, wallAt + 0.42, 1, 1, 1, 0xffffff)
       relief('gallery-girl', basketGirl, -0.1, 1.58, wallAt + 0.4, 1, 1, 1, 0xffffff)
@@ -697,7 +706,7 @@ export function longGallery(side: Side) {
       [r.to, true],
     ] as const) {
       const flip = south === west
-      const shift = i === 6 ? inset / L : i === 21 ? -inset / L : 0
+      const shift = i === 6 ? inset[side] / L : i === 21 ? -inset[side] / L : 0
       // The west and east frames run opposite ways along the esplanade.
       const north = west && i === 3
       at(north ? dutchAt : i + shift, () => {

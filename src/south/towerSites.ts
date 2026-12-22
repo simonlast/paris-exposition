@@ -3,13 +3,16 @@ import type { Move, Solid } from './solid.ts'
 // A joint fit of A45489, A45415, A46215S, A45594S and A45557S places the four
 // towers, the two post lines and the bay pitch. See tools/plate_fit.py.
 export const pitch = 6.36
-// The long hall is this much shorter than its porch at each end.
-export const inset = 2.2
+// The western long hall is this much shorter than its porch at each end. The
+// eastern one ends on the post line, as A45557S shows.
+export const inset = { west: 2.2, east: 0 }
 export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: 297.6, south: 486.2 }
 // Post line, and the first post of the northern tower's gallery on each side.
+// The eastern start centres the row between its towers. Posts repeat, so a
+// camera can sit a whole bay out and still fit them: check the wall's end.
 export const line = {
   west: { post: -39.96, start: 306.5, wall: -43.8, body: -61.8 },
-  east: { post: 39.14, start: 307.5, wall: 42.98, body: 60.98 },
+  east: { post: 39.14, start: 306.2, wall: 42.98, body: 60.98 },
 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
 export const runs = [
@@ -54,7 +57,7 @@ for (const [key, side, x] of [
     const mid = side.start + ((r.from + r.to) / 2) * pitch - z
     const deep = Math.abs(side.body - side.wall),
       centre = (side.body + side.wall) / 2 - x
-    const length = (r.to - r.from) * pitch - (r.from === 6 ? 2 * inset : 0)
+    const length = (r.to - r.from) * pitch - (r.from === 6 ? 2 * (side === line.west ? inset.west : inset.east) : 0)
     if (r.from === 0) list.push({ x: centre, z: mid, w: deep, d: length })
     // The other halls keep their plan rectangles. These strips fill the margin
     // between the plan and the fitted walls, front and back.

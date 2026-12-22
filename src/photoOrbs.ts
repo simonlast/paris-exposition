@@ -107,7 +107,7 @@ export function photoOrbs(open: (m: Match) => void) {
     marker(
       m.id,
       m.name,
-      new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+      new Vector3(m.x + (m.aside ?? 0), groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
       photoPath(m),
       () => open(m),
     ),

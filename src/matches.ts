@@ -21,6 +21,9 @@ export type Match = View & {
   ev?: number
   // Centre the sun map on the subject when it lies beyond the foreground.
   shadowTarget?: [x: number, z: number]
+  // Metres east by which the marker stands off the camera, where two plates
+  // were taken from one tripod. Opening the photograph still goes to the camera.
+  aside?: number
   // A photograph cropped from a printed sheet. The value names its holder.
   plate?: string
   // Only the reduced preview is held here, with no full scan.
