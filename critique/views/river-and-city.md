@@ -412,7 +412,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 
 layout 1 · shape 1.5 · art 1 · materials 2.5 · light 2 · beauty 1.5
 
-1. The wall round the window is a ruler-straight grid of dark tiles; the photograph shows a plain dark surround without joints, uneven in tone
+1. The wall round the window is a grid of identical dark panes with hairline joints. The blackened panes are real (docs/places/vitrail.md), but this photograph shows them so dark and uneven that no joint can be made out
 2. The bars are thin and stand in ragged, sooty black fringes printed on the glass; the photograph's are broad, solid and crisp
 3. The whites are burnt out: anemones, white coral and the water at the left lose their drawn lines
 4. The glass is smooth, blurred blots like a lit print; the photograph has a fine, lively grain and panes of different brightness
@@ -428,7 +428,7 @@ layout 1 · shape 1.5 · art 1 · materials 2.5 · light 2 · beauty 1.5
 | 04 sea floor | fail | fail | whites burnt out |
 | 05 frame and wall | fail | fail | grid of identical tiles |
 
-**Next:** The wall round the window is a ruler-straight grid of dark tiles; the photograph shows a plain dark surround without joints, uneven in tone
+**Next:** The wall round the window is a grid of identical dark panes with hairline joints. The blackened panes are real (docs/places/vitrail.md), but this photograph shows them so dark and uneven that no joint can be made out
 
 ## A-144_0047
 
