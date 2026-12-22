@@ -20,7 +20,7 @@ import sys
 
 import numpy as np
 import triangle
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, label, map_coordinates
 from skimage.measure import approximate_polygon, find_contours
 
 AXIS, QUARTER = 911, 1800
@@ -50,9 +50,9 @@ edges = [
 ]  # fmt: skip
 W = 11
 middle = [
-    ([(815, 498), (860, 494), (911, 490), (960, 493), (1010, 501)], 6),
-    ([(842, 497), (868, 474), (884, 448)], 6),
-    ([(985, 497), (958, 480), (938, 462), (926, 440)], 6),
+    ([(815, 498), (860, 494), (911, 490), (960, 493), (1010, 501)], 5),
+    ([(842, 497, 8), (858, 483, 8), (869, 469, 7)], 7),
+    ([(985, 497, 8), (962, 482, 8), (946, 469, 7)], 7),
     ([(812, 520), (850, 538), (885, 558), (918, 583), (945, 622), (965, 665), (985, 725), (1016, 800)], 10),
     ([(1010, 531), (965, 542), (935, 556), (915, 576), (893, 612), (871, 660), (853, 715), (840, 765), (822, 822)], 10),
     ([(812, 603), (850, 622), (880, 641), (915, 650), (955, 635), (1014, 610)], 9),
@@ -242,6 +242,41 @@ def everything():
     ring = 463 + 2 * ROW
     lines += [(np.column_stack([m[:, 0] + 900, np.minimum(ring, m[:, 1] + ROW), m[:, 2]]), False) for m in inner]
     lines.append((np.array([(X0 + k * 50, ring, 13) for k in range(37)], float), False))
+    return tied(lines)
+
+
+def tied(lines):
+    """Ends every branch on another one. Where the pattern starts again the lines
+    of both run past each other, and their loose ends would show as knobs."""
+
+    def gap(i, p):
+        """From a point to the edge of the nearest other line."""
+        best = 99.0
+        for k, (line, _) in enumerate(lines):
+            if k != i:
+                for shift in (-QUARTER, 0, QUARTER):
+                    a, b = line[:-1, :2] + [shift, 0], line[1:, :2] + [shift, 0]
+                    if a[:, 0].min() > p[0] + 60 or a[:, 0].max() < p[0] - 60:
+                        continue
+                    d = b - a
+                    t = np.clip(((p[:2] - a) * d).sum(1) / np.maximum(1e-9, (d * d).sum(1)), 0, 1)
+                    best = min(best, (np.hypot(*(a + d * t[:, None] - p[:2]).T) - line[1:, 2]).min())
+        return best
+
+    # One after the other, so that no line is cut back to a piece that is gone.
+    lines = list(lines)
+    for i, (line, stout) in enumerate(lines):
+        if stout or np.ptp(line[:, 0]) > QUARTER - 1:
+            continue
+        for _ in range(2):
+            line = line[::-1]
+            if line[-1, 1] < 1000:
+                continue
+            back = next((k for k in range(len(line) - 1, len(line) // 2, -1) if gap(i, line[k]) < -2), None)
+            if back:
+                line = line[: back + 3].copy()
+                line[-5:, 2] = np.minimum(line[-5:, 2], [9, 8, 7, 6, 5])
+        lines[i] = (line, stout)
     return lines
 
 
@@ -297,22 +332,81 @@ def fields():
             d = np.where(np.isfinite(d), d, reach + 20).reshape(X.shape).astype(np.float32)
             half_at = width[np.minimum(which, len(width) - 1)].reshape(X.shape).astype(np.float32)
             box = (slice(y0, y1), slice(x0, x1))
-            least(web[box].copy(), d - half_at - lip, 13, web[box])
+            least(web[box].copy(), d - half_at * (1 if stout else 0.88) - lip, 9, web[box])
             if stout:
                 np.minimum(groove[box], d - half_at, out=groove[box])
                 swell = 11.5 * half_at / RIB * np.sqrt(np.clip(1 - (d / half_at) ** 2, 0, 1))
                 both = np.zeros_like(swell)
                 least(-body[box], -swell, 3, both)
                 body[box] = np.maximum(np.maximum(body[box], swell), np.where((body[box] > 0) & (swell > 0), -both, 0))
-    return web, groove, body
+    # Crossing lines leave slits and notches where they part. Plaster fills them.
+    web = around(web)
+    far = distance_transform_edt(web > 0)
+    wide = distance_transform_edt(far < 5) <= 5
+    shut = (web > 0) & ~wide
+    web[shut] = np.minimum(web[shut], -3)
+    return gaussian_filter(web, 2.2)[:, SIDE:-SIDE], groove, body
+
+
+SIDE = 320
+
+
+def around(field):
+    """A quarter with a strip of its neighbours, which are the same again."""
+    return np.hstack([field[:, -SIDE - 1 : -1], field, field[:, 1 : SIDE + 1]])
+
+
+def blur(field, size):
+    return gaussian_filter(around(field), size)[:, SIDE:-SIDE]
+
+
+def foliage(web):
+    """The leaves of every spray: middle, lean, size and a number of their own.
+    They overlap in rows along the stem and fill their pane, with a few gaps, as
+    in the plate, and none reaches into the pane beside it."""
+    rng = np.random.default_rng(1925)
+    side, wide = SIDE, around(web)
+    open_, _ = label(wide > 1)
+    out, done = [], set()
+    for a, b, r, _n in leaves():
+        a, b = np.array(a, float), np.array(b, float)
+        look = [a + (b - a) * t for t in np.linspace(0.2, 0.8, 9)]
+        found = [open_[int(m[1] - TOP), int(m[0] - X0 + side)] for m in look]
+        found = [k for k in found if k]
+        if not found or (pane := max(set(found), key=found.count)) in done:
+            continue
+        done.add(pane)
+        rows, cols = np.nonzero(open_ == pane)
+        centre = np.array([cols.mean() - side + X0, rows.mean() + TOP])
+        reach = np.hypot(np.ptp(rows), np.ptp(cols)) / 2 + r
+        along = (b - a) / np.hypot(*(b - a))
+        across = np.array([-along[1], along[0]])
+        size = 0.56 * r * (1.25 if a[1] > 1300 else 1)
+        for i in range(int(-reach / size), int(reach / size) + 1):
+            for j in range(int(-reach / size), int(reach / size) + 1):
+                s = (i + 0.5 * (j % 2)) * 1.45 * size + rng.normal(0, 0.22 * size)
+                t = j * 1.02 * size + rng.normal(0, 0.2 * size)
+                x, y = centre + along * s + across * t
+                row, col = int(round(y - TOP)), int(round(x - X0 + side))
+                if not (0 <= row < wide.shape[0] and 0 <= col < wide.shape[1]) or open_[row, col] != pane:
+                    continue
+                big = size * rng.uniform(0.8, 1.3)
+                if rng.random() < 0.08 or wide[row, col] < rng.uniform(0.45, 1.2) * big:
+                    continue
+                lean = np.arctan2(along[1], along[0]) + np.clip(t / reach, -1, 1) * 0.9 + rng.normal(0, 0.2)
+                out.append((x, y, lean, big, rng.random()))
+    return np.array(out, '<f4')
 
 
 def height(web, groove, body):
     """Out of the back of the glass, in steps of the flat picture."""
     s = -web
-    at = [-3.5, -1.2, 0, 1.2, 2.5, 5, 9, 13, 20]
-    high = [-9, 6.5, 10.8, 12.6, 13.8, 15.4, 16.7, 17.2, 17.4]
-    return np.interp(s, at, high) + body - 2.2 * np.exp(-((groove / 1.7) ** 2))
+    at = [-3.5, -1.5, 0, 1.5, 3, 5, 9, 13, 20]
+    high = [-9, 1.5, 6.5, 10.5, 13.4, 15.4, 16.7, 17.2, 17.4]
+    full = np.interp(s, at, high) + body - 1.9 * np.exp(-((groove / 2.2) ** 2))
+    # Over the walls the mouldings are shallow.
+    y = np.arange(TOP, TOP + web.shape[0])[:, None]
+    return np.where(full > 0, full * (0.55 + 0.45 * np.clip((y - 395) / 75, 0, 1)), full)
 
 
 def back(a, r):
@@ -326,7 +420,7 @@ def bed(a, r):
     """The same sheet with its sharp turn at the wall eased, more so toward the
     corners, where the shafts swing down in a wide bend."""
     e = HALF / np.cos(a)
-    wide = 0.1 + 0.4 * np.clip((e - HALF) / 1.2, 0, 1)
+    wide = 0.12 + 0.5 * np.clip((e - HALF) / 1.2, 0, 1)
     k = np.linspace(-1, 1, 41)
     weight = (1 - k**2) ** 2
     return sum(w * back(a, r + d * wide) for d, w in zip(k, weight)) / weight.sum()
@@ -353,7 +447,13 @@ def outline(field, levels, keep):
             for part in np.split(c, np.flatnonzero(np.diff(ok.astype(int))) + 1):
                 y, x = np.round(part[len(part) // 2]).astype(int)
                 if len(part) > 3 and keep[y, x]:
-                    runs.append(approximate_polygon(part, 0.28))
+                    line = approximate_polygon(part, 0.28)
+                    # A straight rib still follows the bend of the vault.
+                    fine = [line[:1]]
+                    for a, b in zip(line, line[1:]):
+                        n = int(np.hypot(*(b - a)) // 45) + 1
+                        fine.append(a + (b - a) * (np.arange(1, n + 1) / n)[:, None])
+                    runs.append(np.vstack(fine))
     return runs
 
 
@@ -406,7 +506,7 @@ def mesh():
     v = v[used]
     at = lambda g, dx=0.0, dy=0.0: map_coordinates(g, [np.clip(v[:, 1] + dy, 0, h - 1), np.clip(v[:, 0] + dx, 0, w - 1)], order=1)
     x, y = v[:, 0] + X0, v[:, 1] + TOP
-    soft = gaussian_filter(high, 0.6)
+    soft = blur(high, 0.6)
     where = lift(x, y, at(high))
     d = 0.7
     n = np.cross(
@@ -423,14 +523,16 @@ def mesh():
         face = -face
     if ((n[f].sum(1) * face).sum(1) > 0).mean() < 0.5:
         n = -n
-    # The light grid is too coarse for the web. Grooves lie in shade, and the
-    # sides of an opening catch the light of its pane, as the plate shows.
-    deep = np.clip((gaussian_filter(np.maximum(high, 0), 5) - high) / 9, 0, 1)
-    side = np.clip((at(web) + 2.5) / 3, 0, 1)
-    shade = 0.9 - 0.3 * at(deep) * (1 - side) - 0.2 * np.exp(-((at(groove) / 1.8) ** 2)) * (at(web) < -4)
-    glazed = v[:, 1] + TOP > 446
-    shade += np.where(glazed, 0.1, -0.12) * side
-    return where, n, np.clip(shade, 0, 1), f, (web, groove, high)
+    # The light grid is too coarse for the web. The sides of an opening catch the
+    # light of its pane and the faces stand against it, as the plate shows. The
+    # last number is how much of the pane each point sees: `glow` in the scene.
+    deep = np.clip((blur(np.maximum(high, 0), 5) - high) / 9, 0, 1)
+    side = np.clip((at(web) + 4.5) / 3.5, 0, 1)
+    glazed = np.clip((y - np.where(np.abs(x - AXIS) < 325, 490, 440)) / 25, 0, 1)
+    groove_ = np.exp(-((at(groove) / 2.4) ** 2)) * (at(web) < -4)
+    shade = 0.92 - 0.12 * at(deep) * (1 - side) - 0.08 * groove_ - 0.05 * side
+    glow = side**1.5 * glazed * np.clip((3 - at(web)) / 4, 0.45, 1)
+    return where, n, np.clip(shade, 0, 1), glow, f, (web, groove, high)
 
 
 def main():
@@ -440,14 +542,14 @@ def main():
         web, groove, body = fields()
         cv2.imwrite(sys.argv[-1], np.clip(height(web, groove, body) * 7 + 20, 0, 255).astype(np.uint8))
         return
-    where, n, shade, f, _ = mesh()
-    l = np.array([(*a, *b, r, k) for a, b, r, k in leaves()], '<f4')
+    where, n, shade, glow, f, (web, *_) = mesh()
+    l = foliage(web)
     # Fifths of a millimetre, and one byte for each part of a normal.
     out = struct.pack('<4I', 0x514C4C31, len(where), len(f), len(l)) + l.tobytes() + f.astype('<u4').tobytes()
     out += np.round(where * 5000).astype('<i2').tobytes()
-    out += np.round(n * 127).astype(np.int8).tobytes() + np.round(shade * 255).astype(np.uint8).tobytes()
+    out += np.round(n * 127).astype(np.int8).tobytes() + np.round(shade * 255).astype(np.uint8).tobytes() + np.round(glow * 255).astype(np.uint8).tobytes()
     open('src/south/laliqueCeiling.bin', 'wb').write(gzip.compress(out, 9, mtime=0))
-    print(len(where), 'points', len(f), 'triangles', len(l), 'sprays', where.min(0).round(2), where.max(0).round(2))
+    print(len(where), 'points', len(f), 'triangles', len(l), 'leaves', where.min(0).round(2), where.max(0).round(2))
 
 
 main()

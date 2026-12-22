@@ -256,6 +256,9 @@ function pavilionLalique() {
     for (const x of [-2.5, -1.18, 1.18, 2.5]) box(x, foot, z - 0.09, 0.32, door.top - foot, 0.1, iron)
     for (const y of [rail - 0.05, top - 0.06])
       box(0, y, z - 0.09, 2 * door.half, door.top - top, 0.1, iron)
+    // The frame against the wall, which the posts and rails stand in.
+    for (const s of both) box(s * (door.half - 0.05), foot, z - 0.1, 0.12, door.top - foot, 0.14, iron)
+    box(0, door.top - 0.12, z - 0.1, 2 * door.half, 0.14, 0.14, iron)
   })
   for (const x of [-2.5, -1.18, 1.18, 2.5]) {
     string(x, foot + 0.12, z, door.top - foot - 0.2, true, 0.19)
