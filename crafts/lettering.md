@@ -103,5 +103,6 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Christofle and Baccarat | pc-christofle | Cut over the porch, bronze on the end walls, painted lists | Done. Half of each list cannot be read |
 | Algeria | A48006S | Dark tile on a cream tile board | Done. Four letters measured, the first three follow them |
 | Copenhagen | CNAM-II-74, La Construction moderne plates 137 and 138 | Thin gilt letters on the blue band | Done on the south pavilion. After ROYALE the wording is worked out from its length. The north pavilion's name is inferred |
+| Spain | A45542S, the museum's 2048 pixel copy | Glazed letters in bronze and gold, 3.6 cm off the wall, S with two curls | Done. The painted signature of the architect is beside the right column. ARQUITECTO is read from its last five letters |
 | Netherlands | A45545, A45546, RP-F-2012-96-157 | Painted blocks on a board | Done, shapes by the Cours-la-Reine thread |
 | Monaco | A45403 | | With the murals thread |

@@ -1,6 +1,6 @@
 # Everything north of the river stands on the official plans
 
-22 December 2026 · Outline, for release 23
+22 December 2026 · Outline, for release 24
 
 ## Worked
 

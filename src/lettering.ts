@@ -103,6 +103,22 @@ function letter(c: string, t: number, thin: boolean) {
     }
     case 'I':
       return [upright]
+    case 'V':
+      return [path([0, 1, v, 1, 0.5, 0.26, 1 - v, 1, 1, 1, 0.5 + v * 0.55, 0, 0.5 - v * 0.55, 0])]
+    case 'D': {
+      const d = new T.Shape()
+      d.moveTo(0, 0)
+      d.lineTo(0, 1)
+      d.lineTo(0.48, 1)
+      d.bezierCurveTo(1.17, 1, 1.17, 0, 0.48, 0)
+      const p = new T.Path()
+      p.moveTo(v, h)
+      p.lineTo(0.46, h)
+      p.bezierCurveTo(0.98, h, 0.98, 1 - h, 0.46, 1 - h)
+      p.lineTo(v, 1 - h)
+      d.holes.push(p)
+      return [d]
+    }
     case 'L':
       return [upright, box(v, 0, 1 - v, h)]
     case 'F':
