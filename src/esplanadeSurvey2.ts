@@ -146,7 +146,7 @@ export const survey: (Match & { scope: string })[] = [
     fov: 33.0457,
     shift: 0.0273,
     aspect: wide,
-    scope: 'East wall, canopy, garden and pylon · mural subjects redrawn',
+    scope: 'East wall, canopy, garden and pylon',
   },
   {
     id: 'A47122S',

@@ -81,7 +81,8 @@
   "supports": [
    "view-esplanade",
    "6"
-  ]
+  ],
+  "image": "photos/pc-esplanade-day.jpg"
  },
  "pc-esplanade-gate": {
   "type": "photograph",
@@ -181,7 +182,8 @@
   "supports": [
    "view-esplanade",
    "H"
-  ]
+  ],
+  "image": "photos/pc-gate-above.jpg"
  },
  "pc-greece-opening": {
   "type": "photograph",
@@ -522,5 +524,34 @@
    "84"
   ],
   "image": "photos/archive/ussr.jpg"
+ },
+ "poster-bonfils": {
+  "type": "drawing",
+  "title": "Paris 1925 · official poster",
+  "maker": "Robert Bonfils",
+  "date": "1925",
+  "archive": "National Gallery of Victoria",
+  "link": "https://www.ngv.vic.gov.au/explore/collection/work/147374",
+  "licence": "In copyright · Bonfils poster",
+  "colour": true,
+  "shows": "The official poster, a colour lithograph by the Imprimerie de Vaugirard. The V&A holds another copy, E.1200-1925.",
+  "supports": [
+   "*"
+  ],
+  "image": "photos/archive/poster-bonfils.jpg"
+ },
+ "poster-bourdelle": {
+  "type": "drawing",
+  "title": "Exposition internationale des arts décoratifs · official poster",
+  "maker": "Antoine Bourdelle",
+  "date": "1925",
+  "archive": "Bibliothèque nationale de France",
+  "link": "https://gallica.bnf.fr/ark:/12148/btv1b9004626v",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "The official poster by the sculptor, printed by Crété. Bourdelle died in 1929. Commons holds an 8151 by 12124 scan.",
+  "supports": [
+   "*"
+  ]
  }
 }

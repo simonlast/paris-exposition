@@ -26,8 +26,12 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 
 ## Open
 
+The order to take these in is in [the record](../../critique/views/south-esplanade.md).
+
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees belong in the two lawns north of Roubaix, at about x 16.5 and 30, z 331 and 338.
 - Differences from the air photograph, not yet built: the curved covered walks beside the Cour des Métiers, an 18 m Lalique basin, the domes of Fontaine and Lyon, Mulhouse 17 m wide, and the west row 2.5 m further west.
+- The Cour des Métiers may be a quarter turn out. In A46169S and A47172 the Invalides dome and a wine tower show over walls that our cameras for A46166S and A47122S call by another side. Checked by eye only. A46172S would settle it.
+- A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
 - Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.

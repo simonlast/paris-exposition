@@ -30,6 +30,7 @@ import { loadStock } from './simultaneStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
+import { scans } from './ground/masonry.ts'
 import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
@@ -458,6 +459,7 @@ export async function streetMaterials(
   `,
     )
   }
+  scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')
   const paving = mineral(groundMaps, front, 'walk')
   const bank = mineral(groundMaps, front, 'bank')

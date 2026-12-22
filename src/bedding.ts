@@ -878,28 +878,113 @@ function daisy(w: Weave) {
   }
 }
 
-// Mown turf, 60 cm square. It is drawn only near the eye, over the scan.
+// Mown turf, 60 cm square, drawn only around the visitor over the scan. It
+// grows in tufts that lean together, some longer than others, with dry
+// blades among the green (A47096S). Farther off, fewer and broader blades
+// keep the same cover.
 function sward(w: Weave) {
   w.low = 1
-  for (let i = 0; i < 1300; i++) {
-    const at = V(w.jit(0.31), -0.004, w.jit(0.31))
+  const far = w.coarse > 1
+  const tufts = Array.from({ length: 46 }, () => ({
+    x: w.jit(0.3),
+    z: w.jit(0.3),
+    lean: V(w.jit(0.016), 0, w.jit(0.016)),
+    tall: 0.72 + 0.62 * w.rnd() ** 1.6,
+    dry: w.rnd(),
+  }))
+  const shade: Rgb = [0.075, 0.085, 0.03]
+  const count = far ? 430 : 1500
+  for (let i = 0; i < count; i++) {
+    const tuft = tufts[Math.floor(w.rnd() * tufts.length)]
+    // A third stands between the tufts.
+    const loose = w.rnd() < 0.34
+    const reach = 0.075 * Math.sqrt(w.rnd()),
+      way = w.rnd() * 6.3
+    const inside = (v: number) => Math.min(0.31, Math.max(-0.31, v))
+    const at = loose
+      ? V(w.jit(0.31), -0.004, w.jit(0.31))
+      : V(inside(tuft.x + reach * Math.cos(way)), -0.004, inside(tuft.z + reach * Math.sin(way)))
     const a = w.rnd() * 6.3,
-      h = 0.016 + 0.018 * w.rnd() + 0.014 * w.rnd() ** 4
-    const side = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(0.0026 + 0.0014 * w.rnd())
-    const tip = at.clone().add(V(w.jit(0.02), h, w.jit(0.02)))
-    const c = mix([0.21, 0.245, 0.1], [0.44, 0.44, 0.22], w.rnd() ** 1.5)
-    const root = w.vertex(
-      at.clone().sub(side),
-      up,
-      mix(c, [0.1, 0.11, 0.04], 0.25),
-      0.75,
-      0,
-      Kind.stem,
-      0,
+      h = (0.02 + 0.017 * w.rnd() + 0.018 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
+    const side = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(
+      (far ? 2.3 : 1) * (0.0021 + 0.0013 * w.rnd()),
     )
-    w.vertex(at.clone().add(side), up, mix(c, [0.1, 0.11, 0.04], 0.25), 0.75, 0, Kind.stem, 0)
+    const tip = at
+      .clone()
+      .add(V(w.jit(0.017), h, w.jit(0.017)))
+      .addScaledVector(tuft.lean, loose ? 0 : 1)
+    const green = mix([0.225, 0.265, 0.1], [0.54, 0.56, 0.26], w.rnd())
+    const c =
+      w.rnd() < 0.1 + 0.22 * tuft.dry ? mix([0.48, 0.45, 0.25], [0.72, 0.67, 0.42], w.rnd()) : green
+    const low = mix(c, shade, 0.4)
+    const root = w.vertex(at.clone().sub(side), up, low, 0.45, 0, Kind.stem, 0)
+    w.vertex(at.clone().add(side), up, low, 0.45, 0, Kind.stem, 0)
     w.vertex(tip, up, c, 1, 0.1, Kind.stem, 1)
     w.index.push(root, root + 1, root + 2)
+  }
+}
+
+// Uncut grass on the same tiles. Blades arch over in tufts that lean together
+// and a few stalks stand above them in seed (A45691).
+function rough(w: Weave) {
+  w.low = 1
+  const far = w.coarse > 1
+  const tufts = Array.from({ length: 30 }, () => ({
+    x: w.jit(0.3),
+    z: w.jit(0.3),
+    way: w.rnd() * 6.3,
+    lean: 0.012 + 0.055 * w.rnd(),
+    tall: 0.62 + 1.05 * w.rnd() ** 2,
+    pale: w.rnd(),
+  }))
+  const shade: Rgb = [0.03, 0.045, 0.014]
+  const blade = (at: T.Vector3, h: number, bend: T.Vector3, half: number, c: Rgb) => {
+    const a = Math.atan2(bend.x, bend.z) + w.jit(0.9)
+    const side = V(Math.cos(a), 0, -Math.sin(a)).multiplyScalar(half)
+    const middle = at.clone().addScaledVector(bend, 0.3)
+    middle.y += 0.66 * h
+    const tip = at.clone().add(bend)
+    tip.y += h
+    const low = mix(c, shade, 0.65)
+    const v = w.vertex(at.clone().sub(side), up, low, 0.3, 0, Kind.stem, 0)
+    w.vertex(at.clone().add(side), up, low, 0.3, 0, Kind.stem, 0)
+    w.vertex(middle.clone().addScaledVector(side, -0.8), up, c, 0.8, 0.1, Kind.stem, 0.5)
+    w.vertex(middle.clone().addScaledVector(side, 0.8), up, c, 0.8, 0.1, Kind.stem, 0.5)
+    w.vertex(tip, up, mix(c, [0.5, 0.52, 0.26], 0.3), 1, 0.3, Kind.stem, 1)
+    w.index.push(v, v + 1, v + 2, v + 2, v + 1, v + 3, v + 2, v + 3, v + 4)
+  }
+  const inside = (v: number) => Math.min(0.31, Math.max(-0.31, v))
+  for (let i = 0; i < (far ? 300 : 1150); i++) {
+    const tuft = tufts[Math.floor(w.rnd() * tufts.length)]
+    const loose = w.rnd() < 0.3
+    const reach = 0.085 * Math.sqrt(w.rnd()),
+      way = w.rnd() * 6.3
+    const at = loose
+      ? V(w.jit(0.31), -0.006, w.jit(0.31))
+      : V(inside(tuft.x + reach * Math.cos(way)), -0.006, inside(tuft.z + reach * Math.sin(way)))
+    const h = (0.045 + 0.045 * w.rnd()) * (loose ? 0.75 : tuft.tall)
+    const bend = V(Math.cos(tuft.way), 0, Math.sin(tuft.way))
+      .multiplyScalar(loose ? 0.006 : tuft.lean)
+      .add(V(w.jit(0.024), 0, w.jit(0.024)))
+    const c =
+      w.rnd() < 0.05
+        ? mix([0.36, 0.34, 0.17], [0.52, 0.48, 0.28], w.rnd())
+        : mix([0.085, 0.115, 0.045], [0.36, 0.39, 0.19], 0.45 * w.rnd() + 0.55 * tuft.pale ** 1.5)
+    blade(at, h, bend, (far ? 2.3 : 1) * (0.0017 + 0.0011 * w.rnd()), c)
+  }
+  // Seed heads, a loose spindle on a thin stalk.
+  for (let i = 0; i < (far ? 3 : 7); i++) {
+    const at = V(w.jit(0.3), 0, w.jit(0.3)),
+      h = 0.11 + 0.09 * w.rnd()
+    const bend = V(w.jit(0.05), 0, w.jit(0.05))
+    blade(at, h, bend, far ? 0.0016 : 0.0009, [0.36, 0.37, 0.18])
+    if (far) continue
+    for (let k = 0; k < 7; k++) {
+      const t = 0.72 + 0.045 * k
+      const seed = at.clone().addScaledVector(bend, t * t)
+      seed.y += h * t
+      blade(seed, 0.016, V(w.jit(0.012), 0, w.jit(0.012)), 0.0011, [0.42, 0.38, 0.22])
+    }
   }
 }
 
@@ -1032,10 +1117,13 @@ const species = {
   },
   hollyhock: { grow: hollyhock, near: 16, coarse: 2, forms: 3 },
   nasturtium: { grow: nasturtium, near: 14, coarse: 3, forms: 3 },
-  sward: { grow: sward, near: 5, coarse: 1, forms: 2 },
+  sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
+  rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
 }
 export type Species = keyof typeof species
+// Grass is drawn only around the visitor, near and middling.
+const grasses = new Set<Species>(['sward', 'rough'])
 
 export type Seedling = {
   x: number
@@ -1053,7 +1141,18 @@ export type Seedling = {
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
 const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress', 'rose'])
 // Too small to be missed in a window or beyond a hundred metres.
-const small = new Set<Species>(['box', 'yew', 'ivy', 'foliage', 'carpet', 'daisy', 'privet', 'bedding', 'nasturtium', 'rose'])
+const small = new Set<Species>([
+  'box',
+  'yew',
+  'ivy',
+  'foliage',
+  'carpet',
+  'daisy',
+  'privet',
+  'bedding',
+  'nasturtium',
+  'rose',
+])
 const sown: { species: Species; plants: Required<Seedling>[] }[] = []
 export const seedlings = (): readonly { species: Species; plants: readonly Required<Seedling>[] }[] =>
   sown
@@ -1249,7 +1348,7 @@ function beddingMaterial(clock: { value: number }) {
           `#include <begin_vertex>
         vPlant=vec3(data.x*(1.-.8*dim),floor(data.z*3.+.5),tone.w);
         vTone=tone.rgb*tone.rgb;
-        transformed.y-=.05*data.w*smoothstep(3.2,5.,distance(cameraPosition,(modelMatrix*instanceMatrix*vec4(position,1.)).xyz));
+        transformed.y-=.12*data.w*smoothstep(16.,23.,distance(cameraPosition,(modelMatrix*instanceMatrix*vec4(position,1.)).xyz));
         if(vPlant.y>2.5) vTone*=instanceColor;
         else {
           // Plants differ in vigour.
@@ -1330,7 +1429,7 @@ function shape(kind: Species, form: number, level: number) {
 // Every plant the grounds can ask for, for the workshop to grow ahead.
 export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
   Array.from({ length: species[kind].forms }, (_, form) =>
-    (kind === 'sward' ? [0] : [0, 1, 2, 3]).map((level) => ({ kind, form, level })),
+    (grasses.has(kind) ? [0, 1] : [0, 1, 2, 3]).map((level) => ({ kind, form, level })),
   ).flat(),
 )
 export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(kind, form, level))
@@ -1345,7 +1444,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
       // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'sward' || kind === 'box' ? 6 : 11
+      const wide = grasses.has(kind) || kind === 'box' ? 6 : 11
       const form =
         (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
         species[kind].forms
@@ -1365,7 +1464,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { kind, form, plants } of plots.values()) {
     // Instances carry their own light, so each plot has its own shell
     // around the shared buffers.
-    const levels = (kind === 'sward' ? [0] : [0, 1, 2, 3]).map((level) => {
+    const levels = (grasses.has(kind) ? [0, 1] : [0, 1, 2, 3]).map((level) => {
       const g = new T.BufferGeometry(),
         whole = shape(kind, form, level)
       g.boundingSphere = whole.boundingSphere
@@ -1413,8 +1512,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       const distance = eye.distanceTo(center) - radius
       const level = distance < swap ? 0 : distance < 24 ? 1 : distance < 50 ? 2 : 3
       levels[0].visible = level === 0
+      levels[1].visible = level === 1 && (levels.length > 2 || distance < 23)
       if (!levels[2]) continue
-      levels[1].visible = level === 1
       // The sketches also serve the sun and the mirrors.
       for (const i of [2, 3]) {
         levels[i].visible = distance < end
