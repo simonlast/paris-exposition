@@ -339,6 +339,20 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · be
 9. Climbers on the pergola are thin strings of flat chips where the plate has dense masses
 10. A lamp post stands at the right edge and a blue mural on the far gable that the plate does not show
 
+**esplanade 187d5192, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Lost on beauty: the geraniums turned into crumpled red paper over shard-like leaves; the version before had round scalloped leaves with pale margins and rounded heads
+2. Lost on beauty: the pergola's beams turned brown where this plate has red, its pillars are nearly bare, and the roof tiles are greyer and more even
+3. The basin's water is two flat colours with a jagged edge and looks broken
+4. The whole front is in flat grey shade under a white sky, where the plate has soft sun on it
+5. Stone in one tone per face with soap-like edges: no joints, chips or tool marks; fluting is a row of equal blocks
+6. Glass reflects almost nothing; rooms behind the doors are pale and evenly lit where the plate is nearly black
+7. The roof board at the right eave ends in mid-air with a hole of sky; the window curtain is a staircase of rectangles
+8. The right hedge is a tall dark block; the plate has a low one with a wide band of red flowers in front
+9. Separate ridge tiles, the pale bush before the door and the small hoops along the grass are missing
+
 **Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
 
 ## A45486
