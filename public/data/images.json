@@ -3847,7 +3847,14 @@
   "id": "A45684S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Pologne, sur le Cours-la-Reine, salon d'honneur - A45684S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A45684S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A45684S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "8 July 1925",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A45685S",
@@ -3859,7 +3866,14 @@
   "id": "A73293",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Pologne, sur le Cours-la-Reine, salon d'honneur - A73293.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A73293.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine%2C_salon_d%27honneur_-_A73293.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "8 July 1925",
+  "scan": [
+   1519,
+   2048
+  ]
  },
  {
   "id": "A46192S",
@@ -5758,5 +5772,14 @@
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"
+ },
+ {
+  "id": "GARVEST-1925",
+  "title": "Interior of the Polish pavilion, hall with the paintings of Zofia Stryjeńska",
+  "collection": "garvest.com",
+  "url": "https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx",
+  "license": "CC BY 3.0",
+  "author": "Not named by the source",
+  "date": "1925"
  }
 ]

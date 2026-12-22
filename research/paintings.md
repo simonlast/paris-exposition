@@ -111,3 +111,24 @@ The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other h
 **Not seen in any plate:** about a quarter of each painting, behind the columns and behind the notice board in front of the east one. The paint beside it is continued there and settles to its mean colour. No figure was added.
 
 **Limit.** The plates resolve about 1 cm. Poses, limbs and drapery are the painter's. Faces are not legible.
+
+## The Twelve Months · Zofia Stryjeńska
+
+`tools/polish_hall.py` with `tools/polishHall.json`. Six of the eight walls of the hall of the Polish pavilion carried two months each, between pilasters of flowers and under garlands and triangles.
+
+| Months | Source | State |
+|---|---|---|
+| March, April | A73293, Auguste Léon, CC0 | Colour. About a third of the picture is in view |
+| May, June | A73293 | Colour. A fifth stands behind a column |
+| July, August | A45684S, Auguste Léon, CC0 | Colour. The left sixth stands behind a column |
+| November, December and January, February | Photograph credited to garvest.com, CC BY 3.0, on [zpe.gov.pl](https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx) | Black and white. 70 to 80% in view |
+| September, October | none found | Plain blue, the ground seen on the sliver in A45684S |
+
+1. The flower tiles have one layout on all walls. It gives every plate its camera, to 2 or 3 scan pixels, and with it each wall laid flat.
+2. The same tiles were painted in the same yellow, so their brightness measures the light on each wall. That is evened out.
+3. Strips behind columns get the plain ground of the picture. No figure is added.
+4. November to February stay in one warm grey, because no source records their colours.
+
+The order of the walls round the hall is partly inferred: it follows the months clockwise, and each photograph fixes two neighbours. The upper flower tiles repeat the lower ones, which are better lit. The triangles are redrawn from the photographs.
+
+The passages from the two doors to the hall are plain, because no photograph shows them.

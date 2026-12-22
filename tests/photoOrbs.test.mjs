@@ -45,16 +45,16 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
       const lost = comparisonViews.filter((m) => {
         const y = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.62
         const back = (yaw) => [m.x - Math.sin(yaw * rad) * 2.5, m.z + Math.cos(yaw * rad) * 2.5]
-        const yaw = [0, 180, 90, -90].find((a) =>
-          m.flight ? y >= flightFloor(...back(a)) : walkable(...back(a)),
-        )
-        if (yaw === undefined) return true
-        const [x, z] = back(yaw)
-        camera.position.set(x, groundHeight(x, z) + y, z)
-        camera.rotation.set(0, -yaw * rad, 0)
-        camera.updateMatrixWorld(true)
-        place(camera)
-        return orbs.get(m.id).hidden
+        // Indoors a wall can stand between the photograph and one of these spots.
+        return ![0, 180, 90, -90].some((yaw) => {
+          const [x, z] = back(yaw)
+          if (m.flight ? y < flightFloor(x, z) : !walkable(x, z)) return false
+          camera.position.set(x, groundHeight(x, z) + y, z)
+          camera.rotation.set(0, -yaw * rad, 0)
+          camera.updateMatrixWorld(true)
+          place(camera)
+          return !orbs.get(m.id).hidden
+        })
       })
       assert.deepEqual(
         lost.map((m) => m.id),

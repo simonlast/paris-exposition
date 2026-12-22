@@ -223,7 +223,12 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
 const plot = [204.45, -121.73],
   japan0 = [japanSite.x, japanSite.z]
 export const coursWalls = [
-  solid(plot, -5.27, 0, 27, 10.7, 6),
+  // Poland, open along its axis and in the painted hall.
+  ...[-1, 1].flatMap((s) => [
+    solid(plot, -5.27, s * 5.1, 27, 0.5, 6),
+    solid(plot, -13.1, s * 3.5, 11.3, 3.6, 6),
+    solid(plot, 5.25, s * 3.25, 5.9, 4.1, 6),
+  ]),
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),

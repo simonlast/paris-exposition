@@ -58,5 +58,9 @@
   "url": "https://rightsstatements.org/vocab/NoC-US/1.0/",
   "show": true,
   "note": "Public domain in the United States according to the New York Public Library. It may still be protected elsewhere."
+ },
+ "CC BY 3.0": {
+  "url": "https://creativecommons.org/licenses/by/3.0/",
+  "show": true
  }
 }

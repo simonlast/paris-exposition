@@ -8,7 +8,7 @@ The scene shows the work itself, copied from period photographs. Nothing is redr
 
 1. Name the work and the painter from the official report. Then look through all the plates of the site for every view of that wall, also those where it is small or at an angle.
 2. Lay every plate on the wall's true rectangle, and take out the slow bend of the lens.
-3. When something stands in front, look for a plate from another side. Cameras already fitted for photo comparisons lay the wall flat without hand-picked corners (`tools/porch.py`).
+3. When something stands in front, look for a plate from another side. Cameras already fitted for photo comparisons lay the wall flat without hand-picked corners (`tools/porch.py`). An ornament that repeats does the same, and its brightness measures the light (`tools/polish_hall.py`).
 4. Match the colour of each plate to the others from patches of known paint.
 5. Average them, giving most weight to the plate that resolves each spot best. Drop a plate wherever it disagrees with the rest. This removes grain, scratches and whatever stood in front.
 6. Clean it, as `tools/restore.py` does for Le Poète. Split the lightness into scales and keep a mark only as far as separate plates share it. Grain, stains and mottling belong to one plate each, so they go.
@@ -71,6 +71,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47127S](https://
 
 ## Next
 
+- Find the colours of November to February in the Polish hall, and any view of September and October.
 - Find a view behind the columns of the Collectionneur porches.
 - Add one Monaco panel as a test piece once its front is lit properly.
 - Replace the invented carved panels beside the door under Le Poète, using the [statues and carvings](statues.md) method.
