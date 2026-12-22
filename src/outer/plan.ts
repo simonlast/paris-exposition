@@ -287,11 +287,7 @@ export const passages = [
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   // The tower is part of the quay it stands on.
   if (ref === '136') return quayHit(x, z, pad)
-  const {
-    x: X,
-    z: Z,
-    bearing,
-  } = outer[outerPlots[ref]]
+  const { x: X, z: Z, bearing } = outer[outerPlots[ref]]
   const size = outerSize[outerPlots[ref]] ?? 1
   const a = (bearing * Math.PI) / 180,
     u = ((x - X) * Math.cos(a) + (z - Z) * Math.sin(a)) / size,
@@ -489,7 +485,9 @@ export function orsayHit(x: number, z: number, pad: number) {
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
   if (v > 13)
     return (
-      stalls.out.some((out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad) ||
+      stalls.out.some(
+        (out) => Math.abs(v - out) < stalls.wide + pad && Math.abs(u - stalls.north) < stalls.deep + pad,
+      ) ||
       Math.hypot(u - 6.66, v - 24.75) < 0.4 + pad ||
       (Math.abs(u - cart.x) < 0.62 + pad && v > cart.z - 2.4 - pad && v < cart.z + 2.1 + pad)
     )
@@ -667,15 +665,12 @@ export const outerTrees: {
       }
     }),
   // Round the Maison d'Alsace: the young chestnut before its great window
-  // (A45704S), then the end of the avenue's rows and the row of the quay (A-144_0024).
+  // (A45704S), then the last tree of the avenue's walk and the row of the quay (A-144_0024).
   // West of x -281 the rows of the avenue are in src/gates/albertTrees.ts, from the plans.
   ...(
     [
       [-10.42, 4.2, 10.2, 4.4, 0.5],
-      ...[28.9].flatMap((v) => [
-        [16.8, v, 16, 2.1, 0.92],
-        [24.2, v + 2.6, 16.8, 1.1, 0.9],
-      ]),
+      [16.8, 28.9, 16, 2.1, 0.92],
       ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
         -21.5 - (i % 2) * 0.6,
         v,
@@ -768,12 +763,22 @@ export const outerTrees: {
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }) })),
+  ).map(([u, v, height, angle, width, lift]) => ({
+    ...clubSpot(u, v),
+    height,
+    angle,
+    width,
+    ...(lift && { lift }),
+  })),
   // The row of chestnuts before the village church, on stems of their own.
   ...crowns.map(({ x: u, z: v, ...tree }) => {
     const { x, z, bearing } = outer.Eglise
     const a = (bearing * Math.PI) / 180
-    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), ...tree }
+    return {
+      x: x + u * Math.cos(a) - v * Math.sin(a),
+      z: z + u * Math.sin(a) + v * Math.cos(a),
+      ...tree,
+    }
   }),
   // Before the door of the Yugoslav pavilion: two chestnuts that A47916S shows whole. Plan VII
   // leaves a gap of two in its row just here.

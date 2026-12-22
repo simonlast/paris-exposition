@@ -8,6 +8,7 @@
 - Drawing the tram tracks in the ground itself (`squareRailsGLSL` in `src/ground/layout.ts`), so they cost no shapes.
 
 ## Did not work
+- One tree stood on the cobbles. Laid beside the slanted photograph, the crowns end one tree earlier, so it is out.
 - A thin dark wedge lay in the road: the low quay follows its plate, the bank follows the river, and a gap opened between them. A sheet below closes it (`src/albert/lowQuay.ts`).
 - Rows of trees read from the middle of the crowns. They landed too far north, over the footway of the houses. The gaps between the crowns, where the ground shows, gave the true rows.
 - The south kerb from the air photograph alone, which was 4 to 6 m off under the trees.
