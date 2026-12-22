@@ -45,9 +45,9 @@ export const seats: Seat[] = [
   [-15.35, 455.3, 250, 'iron'],
   [-16.95, 456.6, 76],
   [-15.7, 457.1, 338, 'iron'],
-  [-17.2, 444.9, 216, 'iron'],
-  [-16.5, 443.4, 262, 'iron'],
-  [-15.9, 442.5, 190, 'iron'],
+  [-16.6, 444.7, 216, 'iron'],
+  [-15.7, 443.9, 262, 'iron'],
+  [-15.6, 441.9, 190, 'iron'],
   [-18.8, 443.4, 74],
   [-13.7, 444.9, 190],
   [-12.4, 443.4, 262],
@@ -229,7 +229,7 @@ export const tables = Array.from({ length: 10 }, (_, i) => ({
   z: -132.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
 }))
 // A45504S, by the museum of Süe et Mare.
-tables.push({ x: -16.1, z: 456 }, { x: -18, z: 444.2 }, { x: -13.2, z: 444 })
+tables.push({ x: -16.1, z: 456 }, { x: -17.05, z: 443.2 }, { x: -13.2, z: 444 })
 // Cnum plate II-51. Two files of tables under the balcony of the
 // Halte-relais, from the stair to the far end, set out by floor rays.
 for (let i = 0; i < 13; i++) {

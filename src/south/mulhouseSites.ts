@@ -119,7 +119,8 @@ export const solids: Record<string, Solid[]> = {
       ...[-1, 1].map((t) => ({ x: t * 6.86, z: s * 24.1, w: 0.5, d: 0.5 })),
       ...[-1, 0, 1].map((t) => ({ x: t * 2.75, z: s * 26, r: 0.6 })),
     ]),
-    { x: 13, z: -15.3, w: 5.4, d: 21.8 },
+    // The grass before this bed is open: nine chairs stand on it in A45522S.
+    { x: 12.285, z: -15.3, w: 3.97, d: 21.8 },
     { x: 13, z: 14.3, w: 5.4, d: 20.8 },
   ],
 }
