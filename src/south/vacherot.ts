@@ -4,7 +4,16 @@
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
-import { boxEdge, earth, heap, inside, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
+import {
+  boxEdge,
+  earth,
+  heap,
+  inside,
+  mixedBorder,
+  paleBed,
+  petuniaPot,
+  rosePier,
+} from '../flowerBeds.ts'
 import { cone, fringe, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { cloud } from './plumet.ts'
