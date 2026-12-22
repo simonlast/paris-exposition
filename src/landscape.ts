@@ -65,6 +65,7 @@ import {
   clearGround,
 } from './model'
 import { lamp } from './bridge'
+import { carrousel, carrouselDrum } from './river/carrousel.ts'
 import { ledgeTrees, tramway } from './river/tramway.ts'
 import { mallKerbs } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
@@ -325,6 +326,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (let i = 2; i < 116; i++) rnd()
   }
 
+  carrouselDrum()
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
     group(0, 0, s * 56, -5.71059, () => {
@@ -385,6 +387,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
+        carrousel()
         westTerrace(depth, bankTones, parapet)
         steps(-1)
         quayGarden()
@@ -504,6 +507,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         tree(x, z, 8 + rnd() * 6)
         // The street comes round the Porte de la Concorde here (A-144_0005).
         if (s < 0 && x > 335) trees.pop()
+        // The roller coaster and its long front stand here (A45420S, A48036S).
+        if (s > 0 && x < -180 && x > -480) trees.pop()
       } else if (open(x, z)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
