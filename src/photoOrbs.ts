@@ -135,11 +135,9 @@ export function photoOrbs(open: (m: Match) => void) {
     height = innerHeight
     const eye = camera.position
     const reach = Math.min(150, 89 + 2 * eye.y)
-    // Keep clear of the tabs, and of the small map in the lower right corner.
-    const compact = width <= 600
-    const top = 74,
-      right = width - (compact ? 98 : 140) - 23,
-      low = height - (compact ? 118 : 168) - 43
+    // Keep clear of the tabs.
+    const top = 74
+    const focal = (height / 2) * camera.projectionMatrix.elements[5]
     for (const orb of orbs) orb.distance = orb.point.distanceTo(eye)
     orbs.sort((a, b) => a.distance - b.distance)
     visible.length = 0
@@ -160,7 +158,6 @@ export function photoOrbs(open: (m: Match) => void) {
         x > width - 23 ||
         y < top ||
         y > height - 23 ||
-        (x > right && y > low) ||
         visible.some((o) => Math.hypot(x - o.x, y - o.y) < 48)
       ) {
         if (!button.hidden) button.hidden = true
@@ -179,9 +176,13 @@ export function photoOrbs(open: (m: Match) => void) {
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
+      // A ball of 26 cm, but never too small to find or large enough to block the way.
+      const across = Math.max(13, Math.min((0.26 * focal) / distance, 38))
+      button.style.setProperty('--size', (across / 40).toFixed(3))
+      // Solid at any distance. It fades only on arrival and at the end of its reach.
       button.style.setProperty(
         '--light',
-        String(Math.min(1, 0.3 + (distance - 0.7) / 1.8, 1.2 - distance / reach)),
+        Math.max(0.12, Math.min(1, (distance - 0.7) / 1.3, ((reach - distance) / reach) * 6)).toFixed(3),
       )
       button.style.setProperty('--offset', Math.max(112 - px, Math.min(0, width - px - 112)) + 'px')
       button.classList.toggle('below', y < Math.min(top + 190, height / 2))
