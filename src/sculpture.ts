@@ -192,7 +192,7 @@ function place(scene: T.Scene, site: Site, cast: Cast, near: T.Material, far: T.
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.set(unit * (site.wide ?? 1), unit, unit)
+  lod.scale.setScalar(unit)
   lod.layers.set(closeCity)
   for (const [g, m, from] of [
     [cast.near, near, 0],

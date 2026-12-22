@@ -59,6 +59,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - A45501S and A47981S show a small round domed building where plot 38 has a plain hall.
 - Goldscheider's window figurines. Roofs of plots 1 to 19 against the air views.
 - Collectionneur: the SORTIE door on the avenue side and the porches to the west. The flowers of the garden are named from their shape and tone.
+- Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
 - Lyon was solved on 22 December from A45578S, A47957S, A45503S and A45488 with the air photograph: centre (-26.3, 392.6), 16.3 by 50.2 m, walls 4.96 m. It stands 2 m west of where plan III has it, as Mulhouse does. Those four plates put the avenue lamps near z 344.5, 377, 409 and 441. See [the log](../../log/2026-12-22-lyon.md).
 - Plan III against ours, still to move: plot 13 (-23.9, 433.4), Fontaine (25.9, 432.2), the northeast wine tower z 295.8, long pool (-2, 294.1).

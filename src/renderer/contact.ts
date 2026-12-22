@@ -198,6 +198,7 @@ export function contactPass() {
      vec3 e=squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb), w=squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb);
      vec3 n=squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb), s=squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb);
      vec3 c=squeeze(source);
+     vec3 side=.25*(e+w+n+s);
      // Paintings, letters and carving take more than grass, which would sparkle.
      float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));

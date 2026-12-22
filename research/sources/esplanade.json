@@ -700,6 +700,117 @@
    "13"
   ]
  },
+ "janniot-scan": {
+  "type": "scan",
+  "title": "A Primavera, 3D scan of Janniot’s Hommage à Jean Goujon",
+  "maker": "Artur Coelho",
+  "date": "4 December 2022",
+  "archive": "Sketchfab · original in the Calouste Gulbenkian Museum, Lisbon, inv. 2333",
+  "link": "https://sketchfab.com/3d-models/a-primavera-5a6f22b007d9470eb018b75b7e6ad8d4",
+  "licence": "CC BY 4.0",
+  "colour": true,
+  "shows": "The original limestone group from every side, 235 cm wide, 129 cm deep and about 2 m high above its slab. The cast in the scene is adapted from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ],
+  "files": [
+   "sculpture/janniot-goujon-normal.webp",
+   "sculpture/janniot-goujon-shade.webp",
+   "sculpture/janniot-goujon-tone.webp",
+   "sculpture/janniot-goujon.bin"
+  ]
+ },
+ "janniot-steele-40658602060": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658602060)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658602060).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The antelope’s head, wreath and horns. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658608100": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658608100)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658608100).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s hand holding a bird. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-40658609740": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (40658609740)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(40658609740).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana in profile, her hair and the dove on her shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744313684": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744313684)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744313684).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the right, head and shoulder. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744316224": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744316224)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744316224).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "Diana’s face from the front. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
+ "janniot-steele-41744317964": {
+  "type": "photograph",
+  "title": "The Gulbenkian Museum (41744317964)",
+  "maker": "Mike Steele",
+  "date": "11 April 2018",
+  "archive": "Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/wiki/File:The_Gulbenkian_Museum_(41744317964).jpg",
+  "licence": "CC BY 2.0",
+  "colour": true,
+  "shows": "The nymph at the left, head, raised arm and plait. The fine carving of the cast is read from it.",
+  "supports": [
+   "19",
+   "statue-goujon"
+  ]
+ },
  "marseille-89-fi-43": {
   "type": "photograph",
   "title": "Foyer of the Marseille opera house, with Guénot's bronze mother and child",

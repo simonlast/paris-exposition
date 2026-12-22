@@ -2,6 +2,7 @@ import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
@@ -20,6 +21,15 @@ export const stuffs = {
     bloom: 0xe6dfd0,
     hollow: 0x8a7c66,
     roughness: 0.86,
+    metalness: 0,
+    weather: 0.7,
+  },
+  // Fine pale limestone, still white from the workshop in A46723S.
+  limestone: {
+    colour: 0xf0ebdf,
+    bloom: 0xf7f4ec,
+    hollow: 0xb5ab97,
+    roughness: 0.82,
     metalness: 0,
     weather: 0.7,
   },
@@ -98,7 +108,7 @@ export type Site = {
 }
 // Casts with name-tone.webp, the photograph's own light and shade on the side it
 // shows, from tools/sculpture/plate.py.
-export const toned = new Set<string>()
+export const toned = new Set<string>(['janniot-goujon'])
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
@@ -109,6 +119,16 @@ export const sites: Site[] = [
     z: 181.29,
     facing: 3,
     scale: 0.99,
+  },
+  {
+    // Janniot's « Hommage à Jean Goujon », from a scan of the original in Lisbon.
+    name: 'Collectionneur · Hommage à Jean Goujon',
+    cast: 'janniot-goujon',
+    stuff: 'limestone',
+    x: salon.x + moved.x + salon.group.x,
+    y: salon.group.h,
+    z: moved.z + salon.group.z + salon.group.d / 2,
+    facing: 180,
   },
   ...gatePanels(),
   ...hallCasts(),
