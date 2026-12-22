@@ -4391,5 +4391,221 @@
       "box": [0.74, 0.6, 1, 1],
       "walk": 3
     }
+  ],
+  "A45414S": [
+    {
+      "name": "Comb of the roof",
+      "box": [0.28, 0.08, 0.66, 0.25]
+    },
+    {
+      "name": "Face and waves in the brick",
+      "box": [0.18, 0.42, 0.76, 0.68]
+    },
+    {
+      "name": "Two black reliefs",
+      "box": [0.26, 0.64, 0.62, 0.77]
+    },
+    {
+      "name": "Lettering and brick base",
+      "box": [0.05, 0.74, 0.7, 0.93]
+    },
+    {
+      "name": "White figures at the corners",
+      "box": [0.1, 0.48, 0.9, 0.66]
+    },
+    {
+      "name": "Tiled side and trees",
+      "box": [0.62, 0.28, 0.98, 0.72]
+    }
+  ],
+  "A45545": [
+    {
+      "name": "Top of the tiled roof",
+      "box": [0.15, 0.06, 0.76, 0.22]
+    },
+    {
+      "name": "Roof tiles close up",
+      "box": [0.3, 0.2, 0.7, 0.42]
+    },
+    {
+      "name": "White eave and slate wall",
+      "box": [0.02, 0.42, 0.98, 0.7]
+    },
+    {
+      "name": "Portal with lettering",
+      "box": [0.37, 0.54, 0.68, 0.78]
+    },
+    {
+      "name": "Brick blocks",
+      "box": [0.28, 0.74, 0.98, 0.97]
+    },
+    {
+      "name": "Still water",
+      "box": [0.02, 0.72, 0.42, 0.97]
+    }
+  ],
+  "A45546": [
+    {
+      "name": "Top of the tiled roof",
+      "box": [0.28, 0.12, 0.86, 0.24]
+    },
+    {
+      "name": "Roof tiles close up",
+      "box": [0.3, 0.22, 0.72, 0.45]
+    },
+    {
+      "name": "White eave and slate wall",
+      "box": [0.05, 0.45, 0.98, 0.7]
+    },
+    {
+      "name": "Portal with lettering",
+      "box": [0.36, 0.56, 0.66, 0.78]
+    },
+    {
+      "name": "Brick blocks",
+      "box": [0.02, 0.74, 0.72, 0.92]
+    },
+    {
+      "name": "Water and trees",
+      "box": [0.55, 0.72, 0.98, 0.9]
+    }
+  ],
+  "A45631S": [
+    {
+      "name": "Portal with lettering",
+      "box": [0.55, 0.44, 0.74, 0.74]
+    },
+    {
+      "name": "Flowerpots on the right",
+      "box": [0.52, 0.65, 0.84, 0.98]
+    },
+    {
+      "name": "Flowerpots on the left",
+      "box": [0.04, 0.66, 0.52, 0.94]
+    },
+    {
+      "name": "Roof and white eave",
+      "box": [0.32, 0.05, 0.96, 0.42]
+    },
+    {
+      "name": "Slate wall and brick",
+      "box": [0.42, 0.38, 0.96, 0.7]
+    },
+    {
+      "name": "Trees and park behind",
+      "box": [0.03, 0.05, 0.42, 0.68]
+    }
+  ],
+  "A45571X": [
+    {
+      "name": "Lettering and monogram",
+      "box": [0.62, 0.13, 0.9, 0.36]
+    },
+    {
+      "name": "Folding chairs and beds",
+      "box": [0.05, 0.66, 0.62, 0.9]
+    },
+    {
+      "name": "Pierced red fence",
+      "box": [0.03, 0.52, 0.38, 0.68]
+    },
+    {
+      "name": "Statue in the garden",
+      "box": [0.05, 0.4, 0.14, 0.68]
+    },
+    {
+      "name": "Portico pillars",
+      "box": [0.34, 0.28, 0.84, 0.76]
+    },
+    {
+      "name": "Court behind",
+      "box": [0.24, 0.3, 0.84, 0.62]
+    },
+    {
+      "name": "Wet paving",
+      "box": [0.03, 0.76, 0.96, 0.97]
+    }
+  ],
+  "A46149": [
+    {
+      "name": "Statue on the fountain",
+      "box": [0.2, 0.6, 0.46, 0.97]
+    },
+    {
+      "name": "White wall and windows",
+      "box": [0.26, 0.18, 0.64, 0.76]
+    },
+    {
+      "name": "Garden front in shade",
+      "box": [0.68, 0.38, 0.96, 0.82]
+    },
+    {
+      "name": "Street lamp and trunk",
+      "box": [0.6, 0.28, 0.9, 0.88]
+    },
+    {
+      "name": "Yuccas and agaves",
+      "box": [0.44, 0.5, 0.66, 0.84]
+    },
+    {
+      "name": "Trees overhead",
+      "box": [0.05, 0.03, 0.96, 0.4]
+    }
+  ],
+  "A48004S": [
+    {
+      "name": "Portico and carved roof",
+      "box": [0.52, 0.26, 0.94, 0.72]
+    },
+    {
+      "name": "Roof ridge and dragons",
+      "box": [0.46, 0.05, 0.98, 0.3]
+    },
+    {
+      "name": "Carved gable panel",
+      "box": [0.82, 0.16, 0.98, 0.34]
+    },
+    {
+      "name": "Pavilion on the left",
+      "box": [0.04, 0.14, 0.28, 0.7]
+    },
+    {
+      "name": "Glazed jars",
+      "box": [0.05, 0.62, 0.4, 0.98]
+    },
+    {
+      "name": "Garden seats and jar",
+      "box": [0.7, 0.66, 0.98, 0.88]
+    },
+    {
+      "name": "Gravel court",
+      "box": [0.2, 0.72, 0.92, 0.96]
+    }
+  ],
+  "pc-esplanade-gate": [
+    {
+      "name": "Pillars of the gate",
+      "box": [0.13, 0.5, 0.52, 0.76]
+    },
+    {
+      "name": "Domed hall and tower",
+      "box": [0.54, 0.36, 0.8, 0.72]
+    },
+    {
+      "name": "Right hand palace and lamps",
+      "box": [0.8, 0.34, 0.98, 0.8]
+    },
+    {
+      "name": "Signboard and group on the left",
+      "box": [0.0, 0.3, 0.2, 0.9]
+    },
+    {
+      "name": "Lawn and trees",
+      "box": [0.05, 0.36, 0.52, 0.84]
+    },
+    {
+      "name": "Avenue",
+      "box": [0.2, 0.72, 0.98, 0.98]
+    }
   ]
 }

@@ -17203,5 +17203,75 @@
    }
   ],
   "pictures": []
+ },
+ "A47965S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "Five statues are missing, among them two life-size nudes against leaf-covered trunks in the foreground. Empty cubes stand in their places.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3.5,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 1.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Five statues are missing, among them two life-size nudes against leaf-covered trunks in the foreground. Empty cubes stand in their places.",
+     "The doorway shows a flat grey and tan wall just behind two matching dark orange-brown leaves. The photograph shows a deep, dark opening beside a pale leaf, with a glazed leaf inside.",
+     "Both reliefs are soft as wax: figures melt together and the square lattice behind them smears into dots. The photograph shows crisp cut stone.",
+     "The beds are separate pale puffs with spiky red sprigs; the photograph has dense, low, scalloped bands.",
+     "The tall shrubs, the blue trellis and the low building with a long eave are missing on the right; the tree there is thick and forks low, where the photograph has a slim, tall trunk.",
+     "Sawtooth shadows run under the canopy and down both side reveals."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 statues in front",
+      "real": false,
+      "true": false,
+      "worst": "Two empty cubes for the life-size nudes"
+     },
+     {
+      "name": "02 door and canopy",
+      "real": false,
+      "true": false,
+      "worst": "Flat wall just behind the open door"
+     },
+     {
+      "name": "03 relief at the left",
+      "real": false,
+      "true": false,
+      "worst": "Lattice smears into dots"
+     },
+     {
+      "name": "04 relief at the right",
+      "real": false,
+      "true": false,
+      "worst": "Blurred print on a flat board"
+     },
+     {
+      "name": "05 garden statues and trees",
+      "real": false,
+      "true": false,
+      "worst": "Statues, shrubs and trellis missing"
+     },
+     {
+      "name": "06 beds slabs and paving",
+      "real": false,
+      "true": false,
+      "worst": "Separate puffs instead of dense bands"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
