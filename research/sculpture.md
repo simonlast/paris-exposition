@@ -4,11 +4,10 @@ Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 
 ## Mother and child, Lambert garden
 
-- The piece is Joseph Bernard (1866-1931), "Femme à l'enfant". The plate matches it in pose, both pairs of arms, hair, stretched leg and rectangular slab. No caption or catalogue names it, so the match is by eye. Life-size casts are 182 to 184 cm high with the slab, about 60 by 80 cm across.
-- Plates: Roger Dumas, A45593S and A73232XS, 22 June 1925, Musée départemental Albert-Kahn, CC BY-SA 4.0. A45593S gives the front view, the place and the patina.
-- Shape reference only: gallery photographs of surviving casts, `sladmore-femme-enfant` and `de-baecque-femme-enfant` in the source catalogue. They are in copyright, linked and not reproduced.
-- Shape: Microsoft TRELLIS.2-4B (MIT) with DINOv3 ViT-L/16 image features, from three views taking turns: the cast from her right, the cast from her left, and the sharpened plate from the front.
-- Seen: every side except directly behind. Inferred: her back, and the finest surface.
+- Plates: Roger Dumas, A45593S and A73232XS, 22 June 1925, Musée départemental Albert-Kahn, CC BY-SA 4.0. The shape and maps are adapted from them and carry the same licence. The figure is only about 90 by 260 pixels on each.
+- The sculptor is not identified. It is **not** Joseph Bernard's "Femme à l'enfant" (1912), which it resembles closely. Three photographs of that piece (two bronzes and the plaster in the Musée des Années 30) agree with one shared set of 3D points to about 5 pixels in 1400. The plate, given the best camera for those points, misses by 98 pixels at her left wrist, 165 at her front foot and more than 130 along the child's right arm. The slab differs too: thin with round corners.
+- Shape: Microsoft TRELLIS.2-4B (MIT) with DINOv3 ViT-L/16 image features, from the sharpened plate alone. Outline by SAM ViT-L.
+- Seen on the plates: pose, bobbed hair, all four arms, the child's back, the slab. Inferred: her face, which is in deep shadow, both figures' far sides, and the fine surface.
 - Material: pale grey-green, matched by eye to the plate. Whether it was patinated bronze or tinted plaster is not settled.
 
 ## Cast over L'Acropole, and its repeats on the bridge

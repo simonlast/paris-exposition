@@ -14,9 +14,15 @@ and safetensors. The relief route also needs diffusers and transformers.
 Find out who made it and what it is called. Bronzes were cast in editions and
 plasters sit in museums, so a modern photograph of a surviving cast often shows
 what a 1925 plate cannot: the face, the far side, where one body ends and the
-next begins. The Lambert mother and child is Joseph Bernard's "Femme à
-l'enfant", and two gallery photographs of it settled more than any amount of
-work on the plate. An open scan is better still.
+next begins. An open scan is better still.
+
+Then prove it is the same piece before using it. Mark 20 or more points (joints,
+chin, toes, corners of the base) on the modern photographs, solve their cameras
+and the 3D points together, and only then fit the plate's camera to those fixed
+points. The same piece agrees to about 1 percent of its height. The Lambert
+mother and child looked just like Joseph Bernard's "Femme à l'enfant" and failed
+this test by 10 percent at the hands and feet. Solving all the photographs at
+once hides the difference, because the points move to suit everyone.
 
 Such photographs usually may not be published. Use them only to get the shape
 right, list them in `research/sources` as links, never copy them into the repo,
@@ -74,7 +80,9 @@ statue route for each figure, or a relief with the free parts masked.
    TRELLIS.2 (MIT) on the CPU. It writes the 512 mesh on the way. Judge that
    with `look.py` before waiting for the rest, and change `--seed` if the pose
    is wrong. From one view the far side is invented, and can be badly wrong: the
-   child grew a third arm. `--also other-side-cut.png` adds a second view. Weights: `microsoft/TRELLIS.2-4B`, safetensors only, plus a DINOv3
+   child grew a third arm. Giving the coarse stage several views in turn tangles
+   the limbs, because each view brings its own idea of the front. Build each view
+   alone and compare. Weights: `microsoft/TRELLIS.2-4B`, safetensors only, plus a DINOv3
    ViT-L/16, in the folder named by `TRELLIS_CKPT`.
 3. Pack the 512 mesh once for a closed skin, then the fine one over it. The
    guide covers holes, which otherwise double the surface:

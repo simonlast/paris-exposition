@@ -32,31 +32,5 @@
   "supports": [
    "13"
   ]
- },
- "de-baecque-femme-enfant": {
-  "type": "photograph",
-  "title": "Femme à l’enfant, étude",
-  "maker": "De Baecque",
-  "archive": "De Baecque",
-  "link": "https://www.debaecque.fr/lot/100085/11064795-joseph-bernard-1866-1931-femme-a-lenfant-etude-bronze-a",
-  "licence": "Link only",
-  "colour": true,
-  "shows": "The 57 cm study from the same side as the life-size cast. Names the sculptor and the 1925 bronze now in the Musée d’Orsay.",
-  "supports": [
-   "garden-lambert"
-  ]
- },
- "sladmore-femme-enfant": {
-  "type": "photograph",
-  "title": "Femme à l’enfant, 1914-1925",
-  "maker": "The Sladmore",
-  "archive": "The Sladmore",
-  "link": "https://sladmore.com/artworks/femme-lenfant-1914-1925/",
-  "licence": "Link only",
-  "colour": true,
-  "shows": "A life-size bronze of the same model, 184 cm high. Settles the mother’s face, her stretched leg and the child’s back and arms.",
-  "supports": [
-   "garden-lambert"
-  ]
  }
 }
