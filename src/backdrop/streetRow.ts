@@ -394,6 +394,7 @@ export const streets: {
   { middle: [136, 380], box: [110, 125, 145, 620], near: 45, fronts: constantine },
   { middle: [-140, 380], box: [-120, -100, 145, 625], near: 42, fronts: [] },
   { middle: [-310, -170], box: [-300, -200, -160, -60], near: 75, fronts: [] },
+  { middle: [151, 110], box: [138, 166, 88, 125], near: 3, fronts: [] },
 ]
 
 const part = (n: number) => n - Math.floor(n)
@@ -468,7 +469,7 @@ export function ordinary(from: Front['from'], to: Front['to'], eaves: number, se
     bays,
     rows,
     balconies,
-    rustic: part(seed * 7.9) < 0.6 ? 4.2 : 0,
+    rustic: floors && part(seed * 7.9) < 0.6 ? 4.2 : 0,
     bands: [
       ...(floors ? [[4.2, 0.24, 0.13] as const] : []),
       ...(floors > 2 ? [[4.45 + (floors - 1) * storey, 0.2, 0.1] as const] : []),

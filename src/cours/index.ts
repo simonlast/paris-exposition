@@ -63,6 +63,7 @@ import { coaster } from '../outer/coaster.ts'
 import { amusementPark } from '../outer/park.ts'
 import { parkDeck, parkStrut } from '../outer/parkDeck.ts'
 import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../outer/parkFront.ts'
+import { quaiWall } from '../outer/quaiWall.ts'
 import { parkHall } from '../outer/parkHall.ts'
 import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
@@ -291,6 +292,7 @@ export const coursForms = {
   Crès: () => cres(),
   'Restaurant de la Presse': () => presse(),
   'Station offices': () => offices(),
+  "Wall on the quai d'Orsay": () => quaiWall(),
   Écureuil: () => ecureuil(),
   'Hall of the park': () => parkHall(),
   'Park bay': () => parkBay(),

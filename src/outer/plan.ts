@@ -89,6 +89,7 @@ export const outer = {
   // West of the Pont des Invalides, through the camera of A-144_0048.
   'Hall of the park': { x: -306.1, z: 116.35, bearing: -5.71 },
   'Station offices': { x: 0.6, z: 0.15, bearing: 0 },
+  "Wall on the quai d'Orsay": { x: 165.4, z: 89.0, bearing: -2.3 },
   Écureuil: { x: 0.6, z: 0.15, bearing: 0 },
   'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }

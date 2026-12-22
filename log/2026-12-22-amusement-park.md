@@ -12,6 +12,10 @@
 - The parapet of the quay ran across the end of the Pont des Invalides, and the bridge's own ran 8 m on into the street. Both stop now where they meet.
 - Repeated parts are drawn as copies, a stretch of the front at a time, with lighter carving beyond 62 m.
 
+## By the quai d'Orsay
+- The low house at (150, 89) is one storey, 4 m to the eaves by its shadow in the photograph from straight above, where today's survey had made it two. Its windows now have real depth, like the streets beside the esplanade. The wall beside it with its opening is `src/outer/quaiWall.ts`.
+- Inferred: the row of windows and the plain face of the wall. Left out: the clipped trees in the court behind.
+
 ## Did not work
 - The first rock beside the bridge, drawn from A45420S alone, sloped down where the hill in fact rises. A45420S shows the two towers of the gateway edge on, with the hill behind them and a timber frame over the tracks.
 - Roses as turned rings looked like buttons. One petal wound round a bud reads as a rose.
