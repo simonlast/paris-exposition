@@ -4,7 +4,9 @@ import grid from '../bounceGrid.json' with { type: 'json' }
 // Directional indirect light for the whole site, traced offline by
 // tools/bounce.py. One texture each for bounced colour with sky visibility,
 // the direction of the bounce, and the direction of the open sky.
-const [nx, ny, nz] = grid.counts
+// Two wings along the right bank follow the main block as extra slices in z.
+const [nx, ny, main] = grid.counts
+const nz = main + 2 * grid.wings
 const count = nx * ny * nz
 
 export async function loadBounce(url: string) {
@@ -30,6 +32,9 @@ export async function loadBounce(url: string) {
   })
 }
 
+const cell = grid.extent.map((v, i) => v / grid.counts[i])
+const half = grid.extent[0] / 2
+const shift = (nx - 2) * cell[0]
 const vec = (v: number[]) => `vec3(${v.map((x) => x.toFixed(4)).join(',')})`
 
 export const bounceUniforms = `
@@ -39,19 +44,31 @@ uniform vec4 indirectScale;
 // Returns bounced irradiance in rgb and the cosine-weighted share of open
 // sky in a. indirectScale.w turns the volume off for a comparison.
 export const bounceLight = `
-vec4 indirectLight(vec3 p,vec3 n,out float edge){
-  vec3 box=${vec(grid.extent)};
+vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};
-  vec3 margin=min(q,box-q);
-  edge=smoothstep(0.,6.,min(margin.x,margin.z))*smoothstep(0.,2.,min(q.y,box.y-q.y+1.));
-  vec3 uvw=q/box;
+  // Change over between two columns of probes that both blocks hold.
+  float aside=abs(p.x+n.x*.85), rest=${(grid.wings * cell[2]).toFixed(4)}-q.z;
+  float wing=step(${(half - cell[0]).toFixed(4)},aside)*step(0.,rest);
+  float west=step(p.x,0.);
+  float across=wing>0. ? ${(half + shift).toFixed(4)}-aside : max(${half.toFixed(4)}-aside,min(rest,6.));
+  float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
+  edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,min(q.y,${(grid.extent[1] + 1).toFixed(4)}-q.y));
+  vec3 cellAt=q/${vec(cell)};
+  cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
+  cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
+  vec3 uvw=cellAt/${vec([nx, ny, nz])};
   vec4 a=texture(bounceColour,uvw);
   vec3 toward=(texture(bounceAxis,uvw).xyz-.50196)*4.;
   vec3 open=(texture(skyAxis,uvw).xyz-.50196)*2.;
   // Keep some light on faces turned away from a strongly directional
   // bounce, where two harmonics would ring below zero.
   float facing=max(.12,1.+dot(toward,n));
+  // What a reflection meets. Walls and paving stand in for the sky that the
+  // ray cannot reach, as a share of the open sky's own light.
+  float clear=clamp(a.a+dot(open,gaze),0.,1.);
+  vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));
+  mirrored=clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
   return vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
 }
 `
