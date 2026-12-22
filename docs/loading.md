@@ -10,7 +10,8 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 
 - Every new shader variant costs load time, about 46 ms each on that machine. Prefer attributes and uniforms to new variants.
 - A new render target that draws the city should use `src/renderer/viewTarget.ts`, so that it shares the main view's setup.
-- Put slow shapes inside the function given to `relief()`, so that workers build them. Do not fetch files in there. Load them first.
+- Put slow shapes inside the function given to `relief()`, so that the build makes them ahead and visitors only unpack them. Do not fetch files in there. Load them first.
+- Do not read an attribute with `getX` or `fromBufferAttribute` in a loop over a whole shape. Use `boxOf` and `plainNumbers` in `src/geometry/numbers.ts`, about ten times faster with the same result.
 - Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/files.ts`.
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
@@ -23,7 +24,7 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.
 - 600 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
 - Loading no more than four times as long as M95.
-- The first visit downloads about 33 MB. Repacking without loss would save only about 2.
+- The first visit downloads about 113 MB before the first picture (22 December 2026): 80 MB of pictures and data, and 33 MB of ready-made shapes. Everything new that is far from the main gate adds to that wait.
 
 ## Judging it
 

@@ -301,6 +301,8 @@ The [blue boat](src/quayBoat.ts) puts flat deck lights and the landing in separa
 
 ### Loading
 
+Every build ships the heavy pavilions ready-made: [shapes.mjs](tools/shapes.mjs) runs the jobs of [jobs.ts](src/workshop/jobs.ts) and stores the results without loss, and the workers in [workshop](src/workshop/index.ts) unpack them. The files follow from the source, so nothing has to be baked or committed. The first build after a change to a shape takes about 25 seconds longer. While developing, and when a file does not arrive, the workers build as described next.
+
 Heavy pavilions are built by the workers in [workshop](src/workshop/index.ts). A job in [jobs.ts](src/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
 
 Meanwhile `promenade()` in [district.ts](src/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
