@@ -19455,6 +19455,31 @@
       "worst": "trunk across the window"
      }
     ]
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The chestnut branches that hang over the top of the photograph, with sun through their leaves, are gone: only a scrap of leaves at the right, a white sky and a bare upper gable",
+     "The pale wall inside the porch is a dead grey-green panel; in the photograph it is the brightest thing in the porch",
+     "The right bay of the porch and the room behind its arched window are evenly lit; the photograph falls to near black",
+     "The ground is smooth like concrete and burns to a blank cream; the photograph has gravel with grain and tone",
+     "Plaster is one uniform embossed bump, slates and tiles are identical scallops with black gaps",
+     "Shrubs are clipped blocks of small leaves and the climbers thin strips; the photograph has loose sunlit mounds and heavy ragged climbers",
+     "The striped awning and the metal lamp stand at the lower right are missing"
+    ],
+    "holds": "The building is open to view again without false trunks, sun and leaf shadow model its plaster, and climbers, shrubs and flower boxes are lush"
    }
   ],
   "pictures": [

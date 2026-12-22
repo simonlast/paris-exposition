@@ -712,36 +712,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
-## A48013
-
-**Maison d’Alsace · Porch** · matters 3 of 5
-
-| Photograph | release 16 | release 17 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A48013.webp" width="300" alt="Photograph A48013"> | <img src="../../critique/pictures/A48013/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48013/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 48 | 35 |
-
-**release 25, round 1: 3 of 4 off**
-
-layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above
-2. The leaves overhead hang as dark, folded rags; the photograph has spread chestnut fans that glow with sun
-3. The climbers are thin broken strips and flat sheets that stop short, over four clipped balls; the photograph has thick untidy vines up to the eaves and loose pale shrubs
-4. The right foreground lacks the striped awning, the ornate lamp and the hanging lantern
-5. The roof is large outlined fish scales with a smooth gutter pipe; the photograph has small tight courses with separate edge tiles
-6. The arched window of the porch has two childlike flower baskets and extra bars; the photograph has two tall uprights and bright reflections
-7. A thin black line drops down the wall from the moulding under the gable
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 open porch | fail | fail | flat sheets of leaves |
-| 02 front, gateway and climbers | fail | fail | four clipped balls |
-| 03 roof and gable | fail | fail | fish scales |
-| 04 window with flower box | fail | fail | trunk across the window |
-
-**Next:** Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above
-
 ## A45626S
 
 **Halte-relais · Café and sign tower** · matters 3 of 5
@@ -1204,6 +1174,48 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 | 07 bare wall | fail | fail | Ruler-straight edge with white slivers |
 
 **Next:** The openings are pale, blank recesses and brown boards. The photograph shows deep, dark doors and windows, with grilles in the arches and several striped steps.
+
+## A48013
+
+**Maison d’Alsace · Porch** · matters 3 of 5
+
+| Photograph | release 16 | release 17 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A48013.webp" width="300" alt="Photograph A48013"> | <img src="../../critique/pictures/A48013/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A48013/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 48 | 35 |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above
+2. The leaves overhead hang as dark, folded rags; the photograph has spread chestnut fans that glow with sun
+3. The climbers are thin broken strips and flat sheets that stop short, over four clipped balls; the photograph has thick untidy vines up to the eaves and loose pale shrubs
+4. The right foreground lacks the striped awning, the ornate lamp and the hanging lantern
+5. The roof is large outlined fish scales with a smooth gutter pipe; the photograph has small tight courses with separate edge tiles
+6. The arched window of the porch has two childlike flower baskets and extra bars; the photograph has two tall uprights and bright reflections
+7. A thin black line drops down the wall from the moulding under the gable
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 open porch | fail | fail | flat sheets of leaves |
+| 02 front, gateway and climbers | fail | fail | four clipped balls |
+| 03 roof and gable | fail | fail | fish scales |
+| 04 window with flower box | fail | fail | trunk across the window |
+
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The chestnut branches that hang over the top of the photograph, with sun through their leaves, are gone: only a scrap of leaves at the right, a white sky and a bare upper gable
+2. The pale wall inside the porch is a dead grey-green panel; in the photograph it is the brightest thing in the porch
+3. The right bay of the porch and the room behind its arched window are evenly lit; the photograph falls to near black
+4. The ground is smooth like concrete and burns to a blank cream; the photograph has gravel with grain and tone
+5. Plaster is one uniform embossed bump, slates and tiles are identical scallops with black gaps
+6. Shrubs are clipped blocks of small leaves and the climbers thin strips; the photograph has loose sunlit mounds and heavy ragged climbers
+7. The striped awning and the metal lamp stand at the lower right are missing
+
+**Next:** Two full trunks stand across the facade; the photograph has an open view of the porch framed only by overhanging boughs. Keep trunks out of this view and bring the boughs in from above
 
 ## A45689S
 
