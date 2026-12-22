@@ -2,6 +2,8 @@
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 import { cresHit } from './cresPlan.ts'
+import { officesHit } from './officesPlan.ts'
+import { presseHit } from './pressePlan.ts'
 import { moves } from '../south/sevresSites.ts'
 import { toPlate } from '../albert/plan.ts'
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
@@ -58,6 +60,9 @@ export const outer = {
   // The publisher Georges Crès on the esplanade, in site metres, .55 m south of plan IV as
   // the lawn round it lies in the vertical photograph from the air.
   Crès: { x: 0, z: 0.55, bearing: 0 },
+  // So that the trunks of esplanadeTrees.json stand in its piers.
+  'Restaurant de la Presse': { x: 0.6, z: 0.15, bearing: 0 },
+  'Station offices': { x: 0.6, z: 0.15, bearing: 0 },
   'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
@@ -70,6 +75,8 @@ export const outerSize: Partial<Record<keyof typeof outer, number>> = {
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
   '42': 'Crès',
+  '33': 'Restaurant de la Presse',
+  '34': 'Station offices',
   '62b': 'Restaurant japonais',
   '63': 'Autriche',
   '63b': 'Autriche',
@@ -262,6 +269,8 @@ export const passages = [
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   // The tower and the restaurant are part of the quay they stand on, east and west of plate x 5.
   if (ref === '136' || ref === '122') return toPlate('IX', x, z)[0] > 5 === (ref === '122') && quayHit(x, z, pad)
+  if (ref === '33') return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
+  if (ref === '34') return officesHit(x - outer['Station offices'].x, z - outer['Station offices'].z, pad)
   if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
   const {
     x: X,

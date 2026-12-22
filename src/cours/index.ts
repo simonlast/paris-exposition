@@ -53,6 +53,8 @@ import { espagneGarden } from '../outer/espagneGarden.ts'
 import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { cres } from '../outer/cres.ts'
+import { offices } from '../outer/offices.ts'
+import { presse } from '../outer/presse.ts'
 import { villageRestaurant } from '../albert/restaurant.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
@@ -242,6 +244,8 @@ export const coursForms = {
   'Maison Carde': () => cardeHouse(),
   'Restaurant du village': () => villageRestaurant(),
   Crès: () => cres(),
+  'Restaurant de la Presse': () => presse(),
+  'Station offices': () => offices(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),

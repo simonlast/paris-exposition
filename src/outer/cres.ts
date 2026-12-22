@@ -1,3 +1,4 @@
+import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 import { reveal, rect, wall, type P } from './alsace.ts'
 import { shrub } from './shrub.ts'
@@ -30,9 +31,20 @@ function prism(f: Form, line: Flat[], y0: number, y1: number) {
     mid[0] += p[0] / line.length
     mid[1] += p[1] / line.length
   }
+  // The normal at a point, halfway between its two faces.
+  const out = line.map((_, i) => {
+    const [a, b] = [line[(i + line.length - 1) % line.length], line[(i + 1) % line.length]]
+    return new Vector3(b[1] - a[1], 0, a[0] - b[0]).normalize()
+  })
   line.forEach((a, i) => {
-    const b = line[(i + 1) % line.length]
-    f.quad([b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]])
+    const j = (i + 1) % line.length
+    const b = line[j]
+    const [p, q, r, s]: XYZ[] = [[b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]]]
+    // Short faces belong to the rounded nose.
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05) {
+      f.tri(p, q, r, [out[j], out[i], out[i]])
+      f.tri(p, r, s, [out[j], out[i], out[j]])
+    } else f.quad(p, q, r, s)
     f.tri([a[0], y1, a[1]], [mid[0], y1, mid[1]], [b[0], y1, b[1]])
   })
 }
