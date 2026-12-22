@@ -1,11 +1,12 @@
 import * as T from 'three'
+import { kiss } from './kiss.ts'
 import { galleryAt } from './model.ts'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 
 // A45530, looking along the eastern parapet. Stations increase northwards
 // and keep their photographed distance from the wall of DELZA.
-// The photograph resolves the framing, not the names on the two transoms.
+// The nearer bay is Paul Kiss, whose name fills the two bands over the glass.
 export const eastPane = 0.511
 export const eastFront = 0.57
 export function eastShop(
@@ -145,16 +146,6 @@ export function eastShop(
     }
   } else {
     pane(l, r, 0.15, h - 0.065)
-    for (const x of [l + 0.046, r - 0.046]) frame(x - 0.045, x + 0.045, 0.15, h - 0.065)
-    for (let i = 1; i < 16; i++) {
-      const x = l + (i * (r - l)) / 16
-      const w = i % 4 ? 0.014 : 0.024
-      frame(x - w, x + w, i % 4 ? 2.36 : 0.15, h - 0.065, iron, 0.521, 0.501)
-    }
-    for (const y of [0.495, 2.355, 2.993, 3.192]) frame(l, r, y - 0.012, y + 0.012, 0x635f59, 0.535)
-    frame(l, r, 3, 3.18, 0x625954, 0.519, 0.414)
-    frame(l, r, 0.15, 0.49, 0x504d4b, 0.518, 0.407)
-    frame(l, r, 0.19, 0.239, 0x2d2927, 0.53, 0.485)
-    fill(stone, 0x8e8275, l, r, 0.16, 0.48, -1.5, 0.398)
+    kiss(put, m, cube)
   }
 }

@@ -38,7 +38,7 @@ for (const sign of [-1, 1])
       const list = stock(eastBay, sign, i, outer)
       if (
         sign < 0
-          ? (outer && i === 2) || (!outer && i === 4) || i === 5
+          ? (outer && (i === 1 || i === 2)) || (!outer && i === 4) || i === 5
           : (!outer && i === 0) || i === 2 || i === 3 || (!outer && i === 4)
       )
         assert.equal(list.length, 0, 'Keep all fitted shops intact ' + [sign, i, outer])
@@ -57,19 +57,16 @@ test('East merchandise stays within the linings, clear of glazing and actual ope
   for (const { key, list } of displays) {
     const narrow = key.startsWith('N7'),
       first = key === 'N1 quay',
-      second = key === 'N2 quay',
       end = key.startsWith('end ')
-    const floor = first ? 0.21 : second ? 0.48 : 0.23,
-      glass = narrow ? -0.024 : end ? -0.012 : first || second ? 0.511 : 0.01
+    const floor = first ? 0.21 : 0.23,
+      glass = narrow ? -0.024 : end ? -0.012 : first ? 0.511 : 0.01
     const [left, right] = first
       ? [-0.365, 2.375]
-      : second
-        ? [-2.535, 1.465]
-        : narrow
-          ? [-1.9, 1.9]
-          : end
-            ? [-1.47, 1.47]
-            : [-1.82, 1.82]
+      : narrow
+        ? [-1.9, 1.9]
+        : end
+          ? [-1.47, 1.47]
+          : [-1.82, 1.82]
     const mounted = [],
       rest = [],
       fittings = []
@@ -91,12 +88,12 @@ test('East merchandise stays within the linings, clear of glazing and actual ope
       if (first) assert.ok(u <= 0.403 || x >= 1.527, key + ' blocks arched doorway')
       if (narrow) assert.ok(u < -0.74 || x > 0.74, key + ' pier')
       // Contact graph with the floor, rear panel, jambs and first sill.
-      const rear = narrow ? -0.323 : second || first ? -1.51 : -1.56
+      const rear = narrow ? -0.323 : first ? -1.51 : -1.56
       assert.ok(z >= rear - 0.012, key + ' backing')
       if (
         Math.abs(y - floor) < 0.0001 ||
         z <= rear ||
-        (!narrow && !first && !second && w > -0.1 && u >= (end ? 1.45 : 1.7845)) ||
+        (!narrow && !first && w > -0.1 && u >= (end ? 1.45 : 1.7845)) ||
         (!end && !narrow && y < 0.4145 && w >= -0.087)
       )
         mounted.push(b)
@@ -210,7 +207,7 @@ test('East inferred displays reuse stock without duplicating materials or large 
       [...shapes].reduce((m, g) => m + g.attributes.position.count * 24 + g.index.count * 2, 0)
     return { shapes: shapes.size, faces, bytes }
   }
-  assert.equal(displays.length, 20)
+  assert.equal(displays.length, 19)
   const ceramics = cost(displays.find((s) => s.key === 'S6 quay').list)
 
   assert.ok(ceramics.shapes <= 8 && ceramics.bytes < 75000 && ceramics.faces < 11500)

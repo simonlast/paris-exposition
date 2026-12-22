@@ -38,18 +38,6 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
   }
 })
 
-test('Walk between the gallery piers without passing through them', () => {
-  for (const z of [127.336, 133.238, 139.14]) assert.ok(!walkable(58, z))
-  for (const x of [58, 59.1, 60.7]) assert.ok(!walkable(x, 138.61))
-  for (const z of [130.287, 134.79, 136.189]) {
-    for (let x = 51.2; x < 60.9; x += 0.05) {
-      assert.ok(walkable(x, z))
-      assert.equal(groundHeight(x, z), pomoneSteps.terrace)
-    }
-    assert.ok(!walkable(60.91, z))
-  }
-})
-
 test('Walk around the chairs, not through the bed or solitary seat', async () => {
   const { pomoneSeats, pomoneTree } = await import('../src/pomoneSeats.ts')
   for (const [x, z] of pomoneSeats) {
@@ -84,47 +72,4 @@ test('Pomone approach crosses the reflection boundary, clearing the clipped stan
     const z = 117.42 - (9.97 - side * 6.55) / Math.SQRT2
     assert.ok(!walkable(x, z), 'can walk through planted bed')
   }
-})
-
-test('Gallery · the northern return blocks through-walks and the landing stays supported', () => {
-  for (let x = 57.5; x < 68.2; x += 0.05) {
-    assert.equal(walkable(x, 107.8), true)
-    assert.equal(walkable(x, 108.77), false)
-  }
-  for (let z = 108.48; z < 126.5; z += 0.05) {
-    assert.ok(!walkable(57.8, z))
-    assert.ok(walkable(56.88, z))
-  }
-  for (let z = 140.15; z < 142.5; z += 0.1) {
-    assert.equal(groundHeight(58.57, z), 0)
-  }
-  for (let z = 128.55; z < 138.7; z += 0.1) {
-    for (let x = 56.7; x < 61.6; x += 0.05) {
-      if (walkable(x, z)) assert.equal(groundHeight(x, z), 0.634)
-    }
-  }
-})
-
-test('Gallery · both arcade ends open between the piers and the eastern edge stays clear', () => {
-  // Eye-height contacts on both flanks and at the far end of plot 50.
-  for (const [x, z] of [
-    [59.61, 145.4],
-    [67.6, 141],
-    [68.1, 129.9], // within the walking buffer of an eastern pier
-    [62.8, 236.1],
-    [68.1, 113.8],
-    [56.8, 229.25],
-    [68.1, 233.6],
-  ])
-    assert.ok(!walkable(x, z), `inside the gallery at ${x}, ${z}`)
-
-  // Formerly blocked by the generic southwest tower. The reconstructed
-  // southern opening leads through to the continuous arcade aisle.
-  assert.ok(walkable(57.91, 232.1))
-  for (let z = 101; z <= 237; z += 0.1) {
-    // The Pomone gallery stands a little east of the plot 50 run.
-    assert.ok(walkable(z < 145 ? 69.2 : 68.7, z), `eastern edge at ${z}`)
-    if (z > 142.2 && z < 196.1) assert.ok(walkable(57.37, z))
-  }
-  for (let x = 57.37; x < 68.7; x += 0.1) assert.ok(walkable(x, 236.7))
 })

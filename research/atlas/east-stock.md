@@ -5,7 +5,7 @@
 | ENStreet1 | Bound art books, folios and a mounted design |
 | ENRiver1 | Two stacks of volumes beside the arched door |
 | ENStreet2 | Pen trays and boards of metal nib samples |
-| ENRiver2 | Four wrought-iron panels with linked diamonds |
+| ENRiver2 | Paul Kiss: his wrought-iron grille with pheasants, two stands with lamps and a round table |
 | ENRiver3 | [Panelled front, pleated curtain and tiered enamelware](enamel.md) |
 | ENStreet4 | Two evening coats with contrasting collars and cuffs |
 | ENRiver4 | Three fur wraps on brass stands |

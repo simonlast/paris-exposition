@@ -3,7 +3,6 @@ import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 import { wrap, gown, mannequin, hanging } from './westStock.ts'
 import { pangon, pendant, scrolls } from './westPangon.ts'
-import { maxDisplay } from './westMax.ts'
 import { turned } from './turned.ts'
 
 // A47195 supplies the vocabulary of stepped stands, hollow ceramics and
@@ -273,7 +272,6 @@ export function westBay(put: Put, m: Finishes, cube: T.BufferGeometry, bay: numb
     bolt,
   } = furniture(put, m, cube)
   if (bay === -2) return
-  if (bay === -6) return maxDisplay(put, m, cube, river)
   if (!river) {
     switch (bay) {
       case -1:
