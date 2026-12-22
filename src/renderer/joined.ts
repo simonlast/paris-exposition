@@ -436,7 +436,13 @@ const spareSlots = 1 << 20
 const error = 0.5
 const corner = new T.Vector3()
 // Three reads one number at a time, which takes seconds for the whole fair.
-function bounds(p: ArrayLike<number>, from: number, to: number, index?: ArrayLike<number>) {
+function bounds(
+  p: ArrayLike<number>,
+  size: number,
+  from: number,
+  to: number,
+  index?: ArrayLike<number>,
+) {
   let x = Infinity,
     y = Infinity,
     z = Infinity,
@@ -444,7 +450,7 @@ function bounds(p: ArrayLike<number>, from: number, to: number, index?: ArrayLik
     Y = -Infinity,
     Z = -Infinity
   for (let i = from; i < to; i++) {
-    const v = 3 * (index ? index[i] : i)
+    const v = size * (index ? index[i] : i)
     const a = p[v],
       b = p[v + 1],
       c = p[v + 2]
@@ -457,22 +463,24 @@ function bounds(p: ArrayLike<number>, from: number, to: number, index?: ArrayLik
   }
   return new T.Box3(new T.Vector3(x, y, z), new T.Vector3(X, Y, Z))
 }
-// The places of a shape, straight from its array, and what one is worth there.
+// The places of a shape, straight from its array, how many numbers each takes
+// (shapes of the workshop keep a spare fourth), and what one is worth there.
 function placesOf(g: T.BufferGeometry) {
   const p = g.attributes.position as T.BufferAttribute
   const straight = p.itemSize === 3 && p.isBufferAttribute && !(p instanceof T.Float16BufferAttribute)
   return {
     p: straight ? p.array : numbers(p, p.count),
+    size: p.itemSize,
     one: straight && p.normalized ? T.MathUtils.denormalize(1, p.array as Int16Array) : 1,
   }
 }
 function boxAt(
-  { p, one }: ReturnType<typeof placesOf>,
+  { p, size, one }: ReturnType<typeof placesOf>,
   from: number,
   to: number,
   index?: ArrayLike<number>,
 ) {
-  const box = bounds(p, from, to, index)
+  const box = bounds(p, size, from, to, index)
   if (one !== 1) {
     box.min.multiplyScalar(one).clampScalar(-1, 1)
     box.max.multiplyScalar(one).clampScalar(-1, 1)
