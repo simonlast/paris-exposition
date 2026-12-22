@@ -95,7 +95,7 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 **Colour check.** The ratio of colour to tone does not change with haze. Measured on L’Architecture, seven plates made on three days agree within 13%, and the four distant ones within 5% of the plate used. White paint matches the plaster under it within 3% in L’Architecture and La Parure.
 
-**Cleaning, 22 December 2026.** Les Sports, L'Architecture, Les Jardins, La Parure and Le Théâtre lose some haze. Their middle tones go down by up to 6% and weak colours gain up to 42%. That amount is set by eye. It is not measured. In Le Théâtre, known only from across the court, three quarters of the lightness is what separate plates share. The other four stay as first drawn, because a blind comparison found the cleaned ones hardly better and Simon had approved these.
+**Cleaning, 22 December 2026.** Les Sports, L'Architecture, Les Jardins and La Parure lose some haze. Their middle tones go down by up to 6% and weak colours gain up to 42%, while the contrast of the brushwork never falls. That amount is set by eye. It is not measured. In tiles of 40 pixels, under half a percent have weaker strokes than the version Simon approved. The other five stay as he approved them: four gained too little, and Le Théâtre lost texture in its dark parts.
 
 **Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
 

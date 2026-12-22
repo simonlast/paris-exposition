@@ -25,8 +25,8 @@ edge = 58  # width of the patterned border
 # that all others are matched to.
 panels = json.loads((Path(__file__).parent / 'metiers.json').read_text())
 # Side by side the later cleaning gained nothing on these, so they stay as this
-# tool drew them in commit 348c5632. So does the border of theatre.
-settled = 'transports', 'enseignement', 'mobilier', 'rue'
+# tool drew them in commit 348c5632. Theatre lost texture in its dark parts.
+settled = 'transports', 'enseignement', 'mobilier', 'rue', 'theatre'
 flat = np.float32([[0, 0], [wide, 0], [wide, high], [0, high]])
 sift = cv2.SIFT_create(14000, contrastThreshold=0.012)
 yy, xx = np.mgrid[:high, :wide].astype(np.float32)
@@ -264,6 +264,10 @@ def fresh(a):
     light = lab[..., 0] / 100
     light = light - 0.09 * np.sin(np.clip(light / 0.9, 0, 1) * np.pi) * (1 - 0.55 * light)
     light = light + 0.18 * (light - soft(light, 24))
+    # Darker shadows must not swallow brushwork, so its contrast never falls.
+    was, now = (v - soft(v, 3) for v in (lab[..., 0] / 100, light))
+    lift = np.sqrt((soft(was * was, 14) + 1e-9) / (soft(now * now, 14) + 1e-9))
+    light = light + now * np.clip(1.06 * lift - 1, 0, 0.6)
     strength = np.hypot(lab[..., 1], lab[..., 2])
     more = 1 + 0.42 * np.clip(strength / 9, 0, 1) / (1 + strength / 70)
     lab[..., 0] = np.clip(light, 0, 0.97) * 100

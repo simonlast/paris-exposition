@@ -12,6 +12,7 @@
 - Keeping only what separate plates share. Thin pencil contours are too faint to pass.
 - Sharpening hard along lines. Contours turned into fat strokes.
 - Newer versions of Les Transports, L'Enseignement, Le Mobilier and La Rue. A blind judge saw little gain, so the approved ones stay.
+- A newer Le Théâtre. The judge preferred it, but a close check showed texture lost in the dark parts. A blind win is not enough, so compare the strokes too.
 
 ## Open
 - The best plate gives a head about 25 pixels, so faces stay soft from a metre away. A closer photograph would be needed.
