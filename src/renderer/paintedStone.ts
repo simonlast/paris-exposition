@@ -75,12 +75,12 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
             // Pale, colourless paint is plaster or cement. Bright paint takes
             // less of the grain.
             float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
-            float stony=smoothstep(.10,.32,hi)*(1.-smoothstep(.45,.75,(hi-lo)/max(hi,.02)));
+            float stony=smoothstep(.10,.32,hi)*(1.-smoothstep(.28,.48,(hi-lo)/max(hi,.02)));
             float fresh=0.;
             #ifdef USE_COLOR_ALPHA
               fresh=1.-vColor.a;
             #endif
-            float much=mix(.35,1.,stony)*(1.-.55*fresh);
+            float much=mix(.14,1.,stony)*(1.-.55*fresh);
             grainBump=vec3(0.);
             float tone=.26*(textureGrad(stoneScans,uv*.19,dx*.19,dy*.19).a*2.-1.);
             float keep=1.-smoothstep(.008,.022,px);

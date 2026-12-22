@@ -6,6 +6,8 @@ Most pavilions of 1925 were temporary. Their white walls were plaster or cast pl
 >
 > Simon, 22 December 2026, on the Belgian front in release 12
 
+For the grain, joints and rain that all pale walls share since 22 December 2026, see [the shared method](materials.md#stone-cement-and-plaster-the-shared-method).
+
 ## Find out what it was first
 
 La Construction moderne of 28 February 1926 says that Belgium was "de grandes plaques de staff sur une charpente en bois", with no imitation of stone. Our walls showed stone blocks, so no texture could have made them right.

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
-import { scanGLSL } from './scans.ts'
+import { loadScans, scanGLSL } from './scans.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
@@ -21,6 +21,7 @@ async function strip(name: string) {
 // Both strips stack one square per layer. Relief keeps X beside Y in grey.
 // See tools/surfaces.py for the sources.
 export async function loadFacade() {
+  const stone = loadScans('./south/stone-scans.webp')
   const [colour, relief] = await Promise.all([strip('facade'), strip('facade-relief')])
   const canvas = document.createElement('canvas')
   canvas.width = 3 * size
@@ -68,7 +69,7 @@ export async function loadFacade() {
   scans.generateMipmaps = true
   scans.anisotropy = 4
   scans.needsUpdate = true
-  return { scans, wear }
+  return { scans, wear, stone: await stone }
 }
 export type Facade = Awaited<ReturnType<typeof loadFacade>>
 
@@ -640,10 +641,7 @@ if(kind!=PLAIN){
 }
 `
 
-export function facadeFinish(
-  material: T.MeshStandardMaterial,
-  { scans, wear, stone }: Facade & { stone: T.Texture },
-) {
+export function facadeFinish(material: T.MeshStandardMaterial, { scans, wear, stone }: Facade) {
   material.customProgramCacheKey = () => 'facade'
   material.onBeforeCompile = (s) => {
     s.uniforms.facadeScans = { value: scans }
