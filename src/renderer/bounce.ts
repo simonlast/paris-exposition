@@ -45,7 +45,11 @@ let first = site
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
   'Polish painted hall': { from: -2.75, to: 7.85, neck: 1.9, end: 13.2 },
 }
+// Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
+// from the middle, though still inside the square block of probes.
+const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 const within = (name: string) => {
+  if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
   const hall = halls[name]
   if (!hall) return ''
   const { from, to, neck, end } = hall

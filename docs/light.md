@@ -50,5 +50,6 @@ It looks all round from several places in each room of `tools/light/rooms.json` 
 
 - The space right under benches and in deep niches is still up to a stop too bright.
 - Crisp shadows in photographs climb in small steps on long cornices, because the map holds about 5 cm a texel there.
+- A room volume is a box. Where the room has cut corners, name it in `corners` in `src/renderer/bounce.ts`, or its light glows on the outside of the corner walls, as it did on Pomone's crown.
 - Only the Polish hall and L'Esprit Nouveau have a room volume. L'Esprit Nouveau is still about half a stop too bright against exact light.
 - Glass lets all light through in the bake, so the leaded lantern of the Polish hall throws a sharper patch of sun than the photographs show.
