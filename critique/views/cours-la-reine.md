@@ -248,6 +248,35 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame
 
+## A47908
+
+**Britain · Hall of honour** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47908.webp" width="300" alt="Photograph A47908"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases
+2. Ceiling is flat glowing yellow with sparse diamonds that collide in the corner; the plate is densely patterned apricot, shaded between sloping planes, with a glowing carved cornice where ours is nearly black
+3. The dark carved sculpture at the left is missing, a plaid cloth with stick fringe stands there and the case is almost empty
+4. Royal arms are a blurred flat picture in a razor-sharp frame
+5. Leaves of the tub tree are flat square cards
+6. Pillars have thin nested outlines and much green; the plate has broad white stepped chevrons and white letters on grey
+7. Curtains are flat prints with jagged shards at the folds; the framed dark textile on the wall is missing
+8. Columns and jars are one smooth tone; the plate has mottled blocks and glossy dark glaze
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted ceiling | fail | fail | flat vector diamonds |
+| Tub tree | fail | fail | square cards |
+
+**Next:** Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases
+
 ## CNAM-II-23
 
 **Porte de la Concorde · Statue of welcome** · matters 3 of 5

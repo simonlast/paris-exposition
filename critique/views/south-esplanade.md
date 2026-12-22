@@ -1271,6 +1271,35 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
 
+## A47973
+
+**Nancy · Ironworkers over the portal** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 77 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
+2. Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble
+3. Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths
+4. Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals
+5. Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones
+6. Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit
+7. Shrubs stand behind the fountain where the plate has mottled marble and pale ground
+8. A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain in the middle | fail | fail | smooth capsules |
+| Glass behind the columns | fail | fail | other motifs |
+
+**Next:** Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
+
 ## A45578S
 
 **Mulhouse and Lyon** · matters 4 of 5
@@ -2467,15 +2496,6 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 |---|---|
 | <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> |
 | Outline score | 75 |
-
-## A47973
-
-**Nancy · Ironworkers over the portal** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 77 |
 
 ## A47131S
 

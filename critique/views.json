@@ -12982,9 +12982,49 @@
  "A47973": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits",
+     "Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble",
+     "Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths",
+     "Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals",
+     "Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones",
+     "Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit",
+     "Shrubs stand behind the fountain where the plate has mottled marble and pale ground",
+     "A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Fountain in the middle",
+      "real": false,
+      "true": false,
+      "worst": "smooth capsules"
+     },
+     {
+      "name": "Glass behind the columns",
+      "real": false,
+      "true": false,
+      "worst": "other motifs"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
@@ -13576,6 +13616,7 @@
      }
     ]
    }
-  ]
+  ],
+  "pictures": []
  }
 }
