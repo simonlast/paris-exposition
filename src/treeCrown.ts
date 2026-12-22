@@ -602,8 +602,8 @@ export const crownShare = (distance: number) => {
 }
 
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
-// locust, a cedar, a yew and a young fir.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3][form]
+// locust, a cedar, a yew, a young fir and a young poplar.
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3, 1][form]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
 const crownOf = (tree: Tree, form: number) => new T.Vector4(0.5 * (tree.top + tree.base), tree.radius, 0.5 * (tree.top - tree.base), darkness[speciesOf(form)])

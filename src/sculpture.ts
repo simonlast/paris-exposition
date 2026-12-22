@@ -110,6 +110,7 @@ function weathered(kind: Stuff, maps?: Maps) {
   m.onBeforeCompile = (shader) => {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
+      shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.hollowTone = { value: hollow }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
@@ -121,7 +122,7 @@ function weathered(kind: Stuff, maps?: Maps) {
     shader.fragmentShader =
       `varying vec3 castSite;
       uniform vec3 hollowTone, bloomTone;
-      uniform float castWeather;
+      uniform float castWeather, glazeRuns;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -150,6 +151,14 @@ function weathered(kind: Stuff, maps?: Maps) {
           float grit=mix(.5,castNoise(castSite*330.),1.-smoothstep(.0008,.0026,castWidth));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
           castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.2*(mottle-.5)+.45*(fine-.5)),0.,1.);
+          if(glazeRuns>0.){
+            // Thick glaze: narrow pale threads that ran down over a dark coat.
+            vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
+            float near=1.-smoothstep(.003,.012,castWidth);
+            float thread=mix(.5,castNoise(bend*vec3(210.,11.,210.)),near)*.55+castNoise(bend*vec3(85.,6.,85.)+7.)*.45;
+            float pool=castNoise(castSite*vec3(14.,9.,14.)+3.);
+            castBloom=glazeRuns*smoothstep(.34,.72,thread+.32*(pool-.5)+.2*up);
+          }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
           diffuseColor.rgb*=.86+.28*mix(grit,fine,.35);

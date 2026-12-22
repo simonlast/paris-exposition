@@ -67,6 +67,8 @@ export type Planting = {
   clipped?: boolean
   // A small feathery conifer, see `conifer` in gardens.ts.
   fir?: boolean
+  // A young poplar with boughs nearly to the ground, see `poplar` in gardens.ts.
+  poplar?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
@@ -74,7 +76,8 @@ export type Planting = {
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
-export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm'>) => {
+export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm, poplar }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar'>) => {
+  if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6
   if (cedar) return 5
