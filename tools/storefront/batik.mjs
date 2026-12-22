@@ -2,6 +2,7 @@
 // frame, see src/batikPlan.ts. The front is read from the photograph EALP 0 223
 // and the display from the report plate XV, both through a fitted camera.
 import { readFileSync } from 'node:fs'
+import { Matrix4 } from 'three'
 import { V, drape, floor as ground, ellipsoid, block } from './cloth.mjs'
 import { blend, capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
@@ -31,7 +32,7 @@ function slab(x0, x1, y0, y1, z0, z1, region = 'wood', finish = 'wood', tint = 1
 }
 
 // A flat bar hammered across, from a to b in the plane of the front.
-function ribbed(a, b, { width = 0.032, z = 0, thick = 0.009, tint = 1 } = {}) {
+function ribbed(a, b, { width = 0.032, z = 0, thick = 0.009, tint = 0.44 } = {}) {
   const [ax, ay] = a,
     [bx, by] = b
   const l = Math.hypot(bx - ax, by - ay),
@@ -77,9 +78,9 @@ function ribbed(a, b, { width = 0.032, z = 0, thick = 0.009, tint = 1 } = {}) {
     [0.497, 0.668],
     [1.418, 1.57],
   ]
-  for (const [a, b] of blocks) slab(a, b, 0.05, plinth, -0.08, 0.012, 'beaten', 'gloss', 1, 0.004)
+  for (const [a, b] of blocks) slab(a, b, 0.05, plinth, -0.08, 0.004, 'beaten', 'goods', 0.3, 0.004)
   for (let i = 0; i < 3; i++)
-    slab(blocks[i][1], blocks[i + 1][0], 0.05, plinth - 0.004, -0.08, -0.006, 'wood', 'wood', 0.95)
+    slab(blocks[i][1], blocks[i + 1][0], 0.05, plinth - 0.004, -0.08, -0.006, 'wood', 'wood', 0.56)
   // Outer case with its mitred front, then the sashes.
   for (const s of [-1, 1]) {
     slab(
@@ -136,8 +137,15 @@ for (const [a, b, c, d, e, f, g, h] of struts) {
 // One flower of the smith: a fluted collar, a turned rim, and two cups set out
 // of true towards one side, with a bead in the last. a is the lean in radians.
 function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } = {}) {
-  const f = pose(x, y, z)
-  const collar = part('gloss', 'iron', { frame: f, tint: 1.05 })
+  // Each was bent and set by hand, so no two sit alike.
+  const own = (k) => 1 + k * (2 * random() - 1)
+  a += 0.42 * (2 * random() - 1)
+  lean *= own(0.16)
+  r *= own(0.045)
+  petals = Math.round(petals * own(0.08))
+  const f = pose(x, y, z, 0.07 * (2 * random() - 1), 0.07 * (2 * random() - 1))
+  const rim = own(0.07)
+  const collar = part('gloss', 'iron', { frame: f, tint: 0.7 * own(0.14) })
   const n = petals * 2
   const wavy = petals < 20
   const ring = (radius, h, wave = 0, notch = 0) =>
@@ -161,7 +169,7 @@ function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } 
   const face = on(f, 0, 0, 0, Math.PI / 2)
   const c = Math.cos(a) * lean,
     s = Math.sin(a) * lean
-  const cup = (d, profile, region, tint, sides = 26) =>
+  const cup = (d, profile, region, tint, sides = 40) =>
     lathe(
       on(face, c * d * r, 0, -s * d * r),
       profile.map(([q, h]) => [q * r, h]).reverse(),
@@ -174,14 +182,14 @@ function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } 
     0,
     [
       [0.0, 0.0035],
-      [0.57, 0.0035],
-      [0.6, 0.0095],
-      [0.64, 0.0112],
-      [0.7, 0.0112],
-      [0.74, 0.006],
+      [0.57 * rim, 0.0035],
+      [0.6 * rim, 0.0095],
+      [0.63 * rim, 0.0112],
+      [0.665 * rim, 0.0112],
+      [0.7 * rim, 0.006],
     ],
     'silver',
-    0.86,
+    0.62 * own(0.2),
   )
   // The floor of the outer cup lies in shade.
   cup(0, [[0, 0.0045], [0.575, 0.0045]], 'dark', 1.1) // prettier-ignore
@@ -196,52 +204,39 @@ function rosette(x, y, r, a, { petals = 30, lean = 1, star = false, z = 0.004 } 
       [0.47, 0.004],
     ],
     'iron',
-    1.25,
+    1.05,
   )
   cup(0.17, [[0, 0.008], [0.345, 0.008]], 'dark', 1.3) // prettier-ignore
-  bead(x + c * 0.36 * r, y + s * 0.36 * r, r * 0.29, z + 0.009, star)
+  bead(x + c * 0.36 * r, y + s * 0.36 * r, r * 0.29 * own(0.12), z + 0.009, star)
 }
 // Cast beads with flat facets, or a small six-rayed star on top.
 function bead(x, y, r, z = 0.002, star = false) {
-  const o = part('glaze', 'silver', { tint: 1.12 })
-  const c = V(x, y, z)
-  const turn = random() * tau
+  const o = part('glaze', 'silver', { tint: 0.9 + 0.3 * random() })
+  // Drop cast: round, a little flat on top, never quite true.
+  const sides = r > 0.011 ? 18 : 12
+  const turn = random() * tau,
+    squash = 0.05 * random()
   const rows = [
     [1, -0.004 / r],
     [1, 0.16],
-    [0.8, 0.62],
-    [0.42, 0.9],
-  ]
-  const sides = r > 0.011 ? 9 : 7
-  const at = (k, i) => {
-    const t = turn + (tau * (i + (k % 2) * 0.5)) / sides
-    const [q, h] = rows[k]
-    return [c.x + r * q * Math.cos(t), c.y + r * q * Math.sin(t), c.z + r * h]
-  }
-  // Every facet keeps its own corners, so its edges stay crisp.
-  const facet = (...p) => {
-    const m = p.reduce((s, q) => [s[0] + q[0], s[1] + q[1], s[2] + q[2]], [0, 0, 0])
-    const ids = p.map((q, i) =>
-      o.v(
-        ...q.map((v, d) => v + (m[d] / p.length - v) * 0.004 * (1 + (i % 2))),
-        0.3 + q[0] * 5,
-        0.3 + q[1] * 5,
-      ),
-    )
-    o.f(...ids)
-  }
+    [0.93, 0.48],
+    [0.74, 0.76],
+    [0.42, 0.93],
+    [0.12, 0.98],
+  ].map(([q, h]) =>
+    Array.from({ length: sides }, (_, i) => {
+      const t = (tau * i) / sides
+      const k = r * q * (1 + squash * Math.cos(2 * (t - turn)))
+      const [u, v] = [x + k * Math.cos(t), y + k * Math.sin(t)]
+      return o.v(u, v, z + r * h, 0.3 + u * 5, 0.3 + v * 5)
+    }),
+  )
   for (let k = 1; k < rows.length; k++)
     for (let i = 0; i < sides; i++) {
-      const j = i + 1
-      if (k % 2) {
-        facet(at(k - 1, i), at(k - 1, j), at(k, i))
-        facet(at(k - 1, j), at(k, j), at(k, i))
-      } else {
-        facet(at(k - 1, i), at(k, j), at(k, i))
-        facet(at(k - 1, i), at(k - 1, j), at(k, j))
-      }
+      const j = (i + 1) % sides
+      o.f(rows[k - 1][i], rows[k - 1][j], rows[k][j], rows[k][i])
     }
-  facet(...Array.from({ length: sides }, (_, i) => at(3, i)))
+  o.f(...rows.at(-1))
   o.done()
   if (star)
     for (let i = 0; i < 3; i++) {
@@ -261,7 +256,7 @@ function leaf(x, y, sx, sy) {
   }
   const n = 22
   for (const s of [-1, 1]) {
-    const o = part('gloss', 'iron', { tint: 1.1 })
+    const o = part('gloss', 'iron', { tint: 0.85 })
     const flip = s * sx * sy > 0
     const rows = [
       [1.0, 0.001],
@@ -459,11 +454,11 @@ for (const [x0, x1, inner] of [
       Math.hypot(q[0] - p[0], q[1] - p[1]) + 0.006,
       0.008,
       0.01,
-      'silver',
-      'silver',
+      'iron',
+      'iron',
       0.0015,
       'gloss',
-      0.95,
+      0.8,
     )
   })
   for (const s of [-1, 1])
@@ -478,12 +473,12 @@ for (const [x0, x1, inner] of [
       kit,
       { outline: mm(s.outline), holes: s.holes.map(mm) },
       {
-        region: 'silver',
-        tint: 0.98,
+        region: 'iron',
+        tint: 1.0,
         frame: pose(0, plinth, z - 0.003),
         z0: 0,
-        rise: 0.008,
-        round: 3.4,
+        rise: 0.0125,
+        round: 5,
       },
     )
   for (const [x, y, r] of [
@@ -500,7 +495,7 @@ for (const [x0, x1, inner] of [
     bead(x, up(y), r, z + 0.004)
   // The ribbed bud, and the round foot of its stem.
   const bud = pose(0.001, up(1.797), z + 0.004)
-  const o = part('gloss', 'silver', { frame: bud, tint: 1.0 })
+  const o = part('gloss', 'iron', { frame: bud, tint: 1.35 })
   grid(
     o,
     54,
@@ -579,8 +574,16 @@ for (const [x0, x1, inner] of [
       )
     }
   }
-  const mat = on(base, -0.03, 0.017, 0.1, Math.PI / 2)
-  box(mat, 1.17, 0.76, 0.03, 'mat', 'mat', 0.006, 'wood', 0.62, [1.2, 0.8])
+  const mat = on(base, -0.03, 0.021, 0.1, Math.PI / 2)
+  box(mat, 1.17, 0.76, 0.038, 'mat', 'mat', 0.009, 'wood', 0.8, [1.2, 0.8])
+  // Bound with a darker braid all round.
+  for (const [x, y, w, h] of [
+    [-0.565, 0, 0.04, 0.76],
+    [0.565, 0, 0.04, 0.76],
+  ])
+    box(on(mat, x, y, 0.0015), w, h, 0.038, 'mat', 'mat', 0.006, 'wood', 0.5, [0.1, 0.8])
+  for (const y of [0, 0.72])
+    box(on(mat, 0, y, 0.0015), 1.09, 0.04, 0.038, 'mat', 'mat', 0.006, 'wood', 0.5, [1.1, 0.1])
 }
 
 since('The room: board')
@@ -1100,21 +1103,26 @@ box(pose(0.775, floor + 0.06, -0.44, -0.42, 0.12, -0.17), 0.2, 0.19, 0.012, 'dar
 since('The lady in the')
 // The lady in the lattice dress. She faces the passage and lifts one hand.
 {
-  const [x, z] = [1.14, -0.3]
+  const [x, z] = [1.165, -0.3]
   const f = pose(x, floor + 0.028, z, 0, 0.1)
   lathe(pose(x + 0.01, floor, z), [[0.236, 0], [0.24, 0.006], [0.24, 0.02], [0.226, 0.028], [0, 0.0285]], 'dark', 48, 'gloss', 0.7) // prettier-ignore
   legs(f, [[-0.075, 0.0, -0.12], [0.085, 0.02, 0.22]], { top: 0.4, region: 'hose' }) // prettier-ignore
-  const look = on(f, 0.062, 1.63, 0.045, 0.05, 0.98, 0.03)
-  head(look, { hair: 'hair', cell: 0.005 })
+  // Pale and plain, her hair combed back to a knot. In the plate an ear, a
+  // smooth cheek towards the raised hand and the knot behind can be read.
+  // Slim, as the plate has her: 36 cm across the shoulders.
+  const g = f.clone().multiply(new Matrix4().makeScale(0.86, 1, 0.94))
+  const look = on(f, -0.004, 1.632, 0.062, 0.03, -0.88, 0.04)
+  head(look, { hair: 'jacket', painted: false, bob: false, knot: true, crop: -0.135, cell: 0.0045 })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   // Bust under the low neckline.
+  const nape = V(0, -0.135, -0.077).applyMatrix4(look).applyMatrix4(g.clone().invert())
   const bust = blend(
     0.04,
     egg(V(0, 1.31, 0.0), V(0.165, 0.13, 0.1)),
-    capsule(V(-0.12, 1.4, -0.012), V(0.12, 1.4, -0.012), 0.045),
-    capsule(V(0.006, 1.38, 0), V(0.018, 1.53, 0.032), 0.05, 0.045),
+    capsule(V(-0.1, 1.355, -0.012), V(0.1, 1.355, -0.012), 0.038),
+    capsule(V(0.004, 1.35, -0.014), nape, 0.056, 0.051),
   )
-  solid(bust, V(-0.2, 1.2, -0.14), V(0.2, 1.6, 0.14), 'wax', { frame: f, cell: 0.0095, tint: 1.04 })
+  solid(bust, V(-0.2, 1.2, -0.14), V(0.2, 1.6, 0.14), 'wax', { frame: g, cell: 0.0095, tint: 1.04 })
   const nx = 120,
     ny = 66,
     hem = 0.235
@@ -1137,14 +1145,16 @@ since('The lady in the')
     bend: 0.1,
     at: (u, v) => {
       const a = tau * u - Math.PI
-      const r = 0.112 + 0.075 * Math.min(1, v * 6) ** 0.6 + 0.045 * v
-      return at(r * (1 + 0.02 * v * Math.sin(10 * a)), a, neck(a) + (hem - neck(a)) * v, 0.6 + 0.12 * v)
+      const r = 0.108 + 0.068 * Math.min(1, v * 6) ** 0.6 + 0.052 * v
+      const pleat =
+        0.13 * v * Math.sin(8 * a + 1.1 * Math.sin(3 * a)) * (0.45 + 0.55 * Math.abs(Math.sin(a)))
+      return at(r * (1 + pleat), a, neck(a) + (hem - neck(a)) * v, 0.6 + 0.12 * v)
     },
     rest: (a, b, w) => {
       const i = Math.min(Math.abs((a % w) - (b % w)), w - Math.abs((a % w) - (b % w))),
         v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ny
       return Math.hypot(
-        ((0.62 + 0.43 * Math.min(1, v * 6) ** 0.7 + 0.2 * v) * i) / w,
+        ((0.6 + 0.42 * Math.min(1, v * 6) ** 0.7 + 0.46 * v) * i) / w,
         ((Math.floor(a / w) - Math.floor(b / w)) * 1.13) / ny,
       )
     },
@@ -1155,12 +1165,11 @@ since('The lady in the')
   gown.p.forEach((p) => {
     const a = Math.abs(Math.atan2(p.x, p.z)),
       l = Math.hypot(p.x, p.z)
-    const under =
-      Math.max(0, Math.min(1, (a - 0.42) / 0.14)) * Math.min(1, Math.max(0, (1.34 - p.y) * 9))
+    const under = Math.max(0, Math.min(1, (a - 0.6) / 0.14)) * Math.min(1, Math.max(0, (1.34 - p.y) * 9))
     p.x *= 1 - (0.013 * under) / l
     p.z *= 1 - (0.013 * under) / l
   })
-  gown.p.forEach((p) => p.applyMatrix4(f))
+  gown.p.forEach((p) => p.applyMatrix4(g))
   // Printed in one piece: one repeat of the lattice for every tenth of the hem.
   emit(gown, 'dress', (u, v) => [u * 2 + 0.5, v], { tint: 1.16, fill: 0.2 })
   tube(
@@ -1176,19 +1185,28 @@ since('The lady in the')
     { finish: 'cloth', sides: 5 },
   )
 
+  // One dark seam down the middle of the front.
+  tube(
+    Array.from({ length: ny - 1 }, (_, j) =>
+      gown.p[gown.id(nx / 2, j + 2)].clone().add(V(0, 0, 0.0012)),
+    ),
+    0.0026,
+    'dark',
+    { finish: 'cloth', sides: 5 },
+  )
+
   // The cut of the shoulders, open at the front in a low scoop.
   {
     const upper = blend(
       0.04,
-      egg(V(0, 1.27, 0), V(0.186, 0.165, 0.118)),
-      capsule(V(-0.125, 1.383, -0.012), V(0.125, 1.383, -0.012), 0.062),
-      // Loose caps of the same cloth over both arms.
-      capsule(V(-0.16, 1.36, -0.008), V(-0.186, 1.21, 0.035), 0.062, 0.071),
-      capsule(V(0.16, 1.36, -0.008), V(0.192, 1.21, -0.012), 0.062, 0.071),
+      egg(V(0, 1.26, 0), V(0.172, 0.165, 0.116)),
+      // The straps slope from the neck. The sleeves start at their ends.
+      capsule(V(-0.055, 1.368, -0.012), V(-0.122, 1.335, -0.01), 0.05, 0.05),
+      capsule(V(0.055, 1.368, -0.012), V(0.122, 1.335, -0.01), 0.05, 0.05),
     )
     const scoop = blend(
       0.03,
-      capsule(V(0.006, 1.44, 0.0), V(0.012, 1.62, 0.02), 0.088, 0.1),
+      capsule(V(0.006, 1.44, 0.0), V(0.012, 1.62, 0.02), 0.078, 0.092),
       egg(V(0.004, 1.42, 0.1), V(0.082, 0.115, 0.12)),
     )
     solid(
@@ -1206,7 +1224,7 @@ since('The lady in the')
       V(0.29, 1.52, 0.19),
       'dress',
       {
-        frame: f,
+        frame: g,
         cell: 0.0085,
         finish: 'goods',
         tint: 1.12,
@@ -1218,7 +1236,7 @@ since('The lady in the')
   // Long open waistcoat of the same cloth, corded down both edges.
   const wx = 104,
     wy = 60
-  const gap = (v) => 0.52 + 0.03 * v
+  const gap = (v) => 0.78 - 0.1 * v
   const vest = drape({
     nx: wx,
     ny: wy,
@@ -1227,10 +1245,10 @@ since('The lady in the')
     at: (u, v) => {
       const a = gap(v) + (tau - 2 * gap(v)) * u
       const side = Math.abs(Math.sin(a))
-      const r = 0.122 + 0.08 * Math.min(1, v * 6) ** 0.6 + 0.062 * v
-      const y0 = 1.425 - 0.012 * side
+      const r = 0.124 + 0.062 * Math.min(1, v * 6) ** 0.6 + 0.076 * v
+      const y0 = 1.418 - 0.012 * side
       return at(
-        r * (1 + 0.03 * v * Math.sin(9 * a + 1)),
+        r * (1 + 0.14 * v * Math.sin(9 * a + 1 + Math.sin(2 * a))),
         a,
         y0 + (hem + 0.012 - y0) * v,
         0.62 + 0.13 * v,
@@ -1240,7 +1258,7 @@ since('The lady in the')
       const i = Math.abs((a % w) - (b % w)),
         v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / wy
       return Math.hypot(
-        ((0.6 + 0.36 * Math.min(1, v * 6) ** 0.7 + 0.26 * v) * i) / wx,
+        ((0.58 + 0.34 * Math.min(1, v * 6) ** 0.7 + 0.5 * v) * i) / wx,
         ((Math.floor(a / w) - Math.floor(b / w)) * 1.2) / wy,
       )
     },
@@ -1252,7 +1270,7 @@ since('The lady in the')
         ellipsoid(V(0, 0.82, -0.005), V(0.18, 0.2, 0.13)),
       ]),
   })
-  vest.p.forEach((p) => p.applyMatrix4(f))
+  vest.p.forEach((p) => p.applyMatrix4(g))
   emit(vest, 'dress', (u, v) => [0.21 + u * 1.7, v], { tint: 1.1, fill: 0.2 })
   for (const i of [0, wx])
     tube(
@@ -1276,7 +1294,7 @@ since('The lady in the')
       hi = V(0, 0, 0).copy(shoulder).max(elbow).max(wrist).addScalar(0.1)
     const sleeve = blend(
       0.035,
-      capsule(shoulder.clone().lerp(elbow, 0.3), elbow, 0.05, 0.043),
+      capsule(shoulder, elbow, 0.05, 0.047),
       capsule(
         elbow.clone().addScaledVector(slack, 0.012),
         wrist.clone().lerp(elbow, 0.25),
@@ -1291,14 +1309,15 @@ since('The lady in the')
     solid(
       (p) =>
         sleeve(p) +
-        0.0024 * Math.sin(p.y * 62 + p.x * 30 + 2.4 * Math.sin(p.x * 27)) +
+        0.0042 * Math.abs(Math.sin(p.y * 31 + p.x * 52 + 1.8 * Math.sin(p.x * 27 + p.y * 9))) +
+        0.0014 * Math.sin(p.y * 74 - p.x * 61 + 2.1 * Math.sin(p.z * 40)) +
         0.0009 * Math.sin(p.y * 130 + p.x * 70),
       lo,
       hi,
       'gauze',
-      { frame: f, cell: 0.0085, finish: 'goods', tint: 1.14, uv: (p) => [p.x * 4 + p.z * 3, p.y * 4] },
+      { frame: f, cell: 0.0075, finish: 'goods', tint: 0.92, uv: (p) => [p.x * 4 + p.z * 3, p.y * 4] },
     )
-    hand(f, wrist.clone().addScaledVector(axis, 0.004), tip, { cell: 0.0068, spread: 1.15, stub: 0.03 })
+    hand(f, wrist.clone().addScaledVector(axis, 0.004), tip, { cell: 0.0046, spread: 1.25, stub: 0.03 })
     // Cuff of folded ribbon.
     const u = V(0, 0, 1).cross(axis).normalize(),
       w = axis.clone().cross(u)
@@ -1316,8 +1335,8 @@ since('The lady in the')
       { frame: f, finish: 'cloth', sides: 6 },
     )
   }
-  arm(V(-0.165, 1.355, -0.005), V(-0.222, 1.04, 0.09), V(-0.29, 1.31, 0.145), V(-0.235, 1.44, 0.185))
-  arm(V(0.165, 1.355, -0.005), V(0.215, 1.09, -0.02), V(0.205, 0.87, 0.07), V(0.2, 0.7, 0.12))
+  arm(V(-0.124, 1.35, -0.008), V(-0.262, 1.08, 0.075), V(-0.318, 1.31, 0.145), V(-0.272, 1.44, 0.185))
+  arm(V(0.124, 1.35, -0.008), V(0.186, 1.09, -0.02), V(0.205, 0.87, 0.07), V(0.2, 0.7, 0.12))
 }
 
 since('bake(new URL')

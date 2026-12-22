@@ -151,7 +151,7 @@ def dress():
     im = over(im, np.maximum(dark, cv2.dilate(inner, np.ones((13, 13), np.uint8))), tobacco)
     im = over(im, inner, (226, 203, 152))
     im = over(im, lattice(8.6), ivory)
-    im = im * (1 - hem[..., None]) + rgb(178, 152, 112) * hem[..., None]
+    im = im * (1 - hem[..., None]) + rgb(118, 128, 116) * hem[..., None]
     for x in range(0, w + 1, 52):
         cv2.line(im, (x, 0), (x, h), tuple(float(v) for v in (52, 66, 66)), 1, cv2.LINE_AA)
     return im * crackle(h, w, 420, 3, 0.34) * silk(h, w)
@@ -407,7 +407,7 @@ plain('gauze', (236, 226, 204), 0.03, 0.6, 1718, 1100, h=200, long=6)
 plain('jacket', (188, 172, 140), 0.02, 0.7, 1842, 1100, h=200, long=5)
 plain('velvet', (72, 61, 53), 0.03, 0.8, 850, 1224, w=200, h=300)
 plain('black', (36, 29, 29), 0.12, 0.8, 1054, 1224, w=200, h=300, long=4)
-plain('mat', (112, 84, 54), 0.2, 0.8, 1258, 1224, w=300, h=200)
+plain('mat', (58, 50, 43), 0.13, 0.9, 1258, 1224, w=300, h=200)
 plain('paper', (238, 230, 210), 0.015, 1, 1562, 1224)
 plain('teal', (62, 94, 96), 0.05, 0.8, 1686, 1304, h=200, long=6)
 
