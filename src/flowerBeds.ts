@@ -155,7 +155,7 @@ export function kerbBorder(
 
 // Pale broad-leaved pelargoniums over blue lobelia, with few flowers: heads of
 // orange red and white stand singly above the leaves. A45549S.
-export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) {
+export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], full = false) {
   const r = dice(x0 + x1, z0)
   const leafy: Seedling[] = [],
     heads: Seedling[] = [],
@@ -174,7 +174,7 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
         y: 0.04,
         z,
         size,
-        height: size * (0.9 + 0.25 * r() + 0.08 * here),
+        height: size * ((full ? 1.35 : 0.9) + 0.25 * r() + 0.08 * here),
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.3 * (r() - 0.5)).normalize(),
       }
@@ -190,8 +190,8 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
           colour: r() < 0.7 ? 0x6570bb : 0x8089cc,
         })
       // More of them towards the hedge.
-      const flowering = r() < 0.7 - 0.5 * ((i + 0.5) / nx)
-      const set = r() < 0.32 ? petals.white : petals.orange
+      const flowering = r() < (full ? 0.92 : 0.88 - 0.42 * ((i + 0.5) / nx))
+      const set = r() < (full ? 0.14 : 0.32) ? petals.white : petals.orange
       ;(flowering ? heads : leafy).push({ ...plant, colour: set[Math.floor(set.length * r())] })
     }
   grow('pallid', leafy)
@@ -644,16 +644,16 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
 const lump = (x: number, z: number) => noise(17 * x, 17 * z) * 0.6 + noise(43 * x + 9, 43 * z) * 0.4
 const dug = (outline: readonly Corner[], x: number, z: number) =>
   -0.03 + 0.075 * Math.min(1, Math.max(0, 9 * inside(outline, x, z))) + 0.05 * (lump(x, z) - 0.5)
-function earth(outline: readonly Corner[], y: number) {
+function earth(outline: readonly Corner[], y: number, x = 0, z = 0, height = (x: number, z: number) => dug(outline, x, z)) {
   const key = 'earth' + outline.flat().join()
   relief(
     key,
     () => {
-      const g = sheet(outline, (x, z) => dug(outline, x, z), 0.05)
+      const g = sheet(outline, height, 0.05)
       const { position } = g.attributes
       const tones = new Uint8Array(4 * position.count)
-      const dry = new T.Color(0x4c3e2e),
-        damp = new T.Color(0x1c1610),
+      const dry = new T.Color(0x5c4c39),
+        damp = new T.Color(0x271e16),
         c = new T.Color()
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i),
@@ -664,9 +664,9 @@ function earth(outline: readonly Corner[], y: number) {
       g.setAttribute('color', new T.BufferAttribute(tones, 4, true))
       return g
     },
-    0,
+    x,
     y,
-    0,
+    z,
     1,
     1,
     1,
@@ -695,39 +695,47 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
       const deep = Math.min(1, Math.max(0, front(px, pz))),
         here = drift(1.7 * px, 1.7 * pz),
         clump = drift(4.6 * px + 3, 4.6 * pz)
-      if (r() < 0.9) plants.crumbs.push({ x: px, y: y + dug(outline, px, pz), z: pz, size: 0.8 + 0.5 * r(), turn: 6.3 * r() })
+      if (depth > 0.16 && r() < 0.9) plants.crumbs.push({ x: px, y: y + dug(outline, px, pz), z: pz, size: 0.8 + 0.5 * r(), turn: 6.3 * r() })
       // Nothing shades the edge, so that more leaves grow there.
       for (let i = depth < 0.3 ? 3 : r() < 0.6 ? 2 : 1; i; i--) {
         const s = 0.75 + 0.6 * r()
         const at = [px + 0.16 * (r() - 0.5), pz + 0.16 * (r() - 0.5)] as const
-        if (inside(outline, ...at) > 0.02) plants.lowLeaves.push({ x: at[0], y: y + dug(outline, ...at) - 0.01, z: at[1], size: s, height: s * (0.8 + 0.6 * r()), turn: 6.3 * r() })
+        if (inside(outline, ...at) > (walled ? 0.06 : -0.02)) plants.lowLeaves.push({ x: at[0], y: y + dug(outline, ...at) - 0.01, z: at[1], size: s, height: s * (0.8 + 0.6 * r()), turn: 6.3 * r() })
       }
-      if (depth < (walled ? 0.2 : 0.09)) continue
+      if (depth < (walled ? 0.17 : 0.05)) continue
       // Kinds stand in clumps, with leaves alone here and there.
       if (r() < (clump < -0.15 ? 0.45 : 0.08)) continue
-      const kind = r() < 0.14 + 0.42 * deep + 0.2 * here + 0.55 * clump ? 'marigold' : 'phlox'
+      const kind = r() < 0.3 + 0.1 * deep + 0.12 * here + 0.4 * clump ? 'marigold' : 'phlox'
       const size = kind === 'phlox' ? 0.76 + 0.46 * r() : 0.88 + 0.2 * r()
-      const set = kind === 'phlox' ? shells : deep > 0.6 && here > 0.4 ? petals.gold : buffs
+      const set = kind === 'phlox' ? shells : 0.6 * deep + 0.4 * here + 0.9 * r() > 1 ? petals.gold : buffs
       // Plants at the edge lean out, the others where they will.
       const e = 0.03,
-        out = (walled ? -0.15 : 0.26) * Math.max(0, 1 - depth / 0.35)
+        out = (walled ? -0.15 : 0.26 * (1 - deep)) * Math.max(0, 1 - depth / 0.35)
       const gx = (inside(outline, px + e, pz) - inside(outline, px - e, pz)) / (2 * e),
         gz = (inside(outline, px, pz + e) - inside(outline, px, pz - e)) / (2 * e)
-      plants[kind].push({
+      const plant: Seedling = {
         x: px,
         y: y + dug(outline, px, pz) - 0.01,
         z: pz,
         size,
-        height: size * (kind === 'phlox' ? 0.74 + 0.2 * deep + 0.15 * clump + 0.2 * r() : 0.9 + 0.36 * deep + 0.45 * r()),
+        height: size * (kind === 'phlox' ? 0.74 + 0.5 * deep + 0.15 * clump + 0.2 * r() : 0.8 + 0.4 * deep + 0.45 * r()),
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.42 * (r() - 0.5) - out * gx, 1, 0.42 * (r() - 0.5) - out * gz).normalize(),
-        colour: set[Math.floor(set.length * (0.5 + 0.5 * drift(3 * pz, 2 * px)) * 0.999 * (0.7 + 0.3 * r()))],
-      })
+        colour: set[Math.floor(set.length * (0.25 + 0.25 * drift(3 * pz, 2 * px) + 0.499 * r()))],
+      }
+      plants[kind].push(plant)
+      // Phlox runs together: a smaller neighbour of the same colour.
+      if (kind === 'phlox' && r() < 0.55) {
+        const a = 6.3 * r()
+        const [nx, nz] = [px + 0.11 * Math.cos(a), pz + 0.11 * Math.sin(a)]
+        if (inside(outline, nx, nz) > (walled ? 0.2 : 0.09))
+          plants.phlox.push({ ...plant, x: nx, z: nz, y: y + dug(outline, nx, nz) - 0.01, size: 0.85 * size, height: plant.height! * (0.65 + 0.5 * r()), turn: 6.3 * r() })
+      }
     }
   earth(outline, y)
   for (const [kind, lot] of Object.entries(plants)) grow(kind as Species, lot)
 }
-const buffs = [0xe2c8a0, 0xdcb884, 0xe4d2b2, 0xd9a468, 0xdfbf94, 0xcf8d58]
+const buffs = [0xd6bb92, 0xd2ac78, 0xd8c4a2, 0xd09a60, 0xd3b286, 0xc68553]
 const shells = [0xeee6e2, 0xdcc3cc, 0xc7b2d2, 0xd9a5ae, 0xf1ece4]
 
 // Petunias heaped in a pot with nasturtium leaves trailing over its lip.
@@ -737,7 +745,7 @@ export function petuniaPot(
   x: number,
   z: number,
   radius: number,
-  { y, rim, colours = [0xb5a6c6, 0xcabfd6, 0x9883ae, 0xddd6e1], trail = true, bare }: { y: number; rim: number; colours?: number[]; trail?: boolean; bare?: number },
+  { y, rim, colours = [0xc0b5ca, 0xd4cad8, 0xa394b2, 0xe4dde4], trail = true, bare, soil = radius, lush = radius / 0.3 }: { y: number; rim: number; colours?: number[]; trail?: boolean; bare?: number; soil?: number; lush?: number },
 ) {
   const r = dice(x + y, z)
   const ring = (n: number, out: number, tilt: number, size: number, from = y): Seedling[] =>
@@ -755,27 +763,30 @@ export function petuniaPot(
         colour: colours[Math.floor(colours.length * r())],
       }
     })
-  const k = radius / 0.3
+  const k = lush
+  // Potting soil, heaped a little and sunk at the clay.
+  const mouth = Array.from({ length: 20 }, (_, i): Corner => [soil * Math.cos(0.314 * i), soil * Math.sin(0.314 * i)])
+  earth(mouth, y, x, z, (x, z) => 0.03 - 0.4 * Math.hypot(x, z) ** 2 + 0.03 * (lump(x, z) - 0.5))
+  grow('crumbs', ring(6, 0.6, 0, 0.7, y + 0.02))
   grow('petunia', [...ring(1, 0, 0, 0.88 + 0.22 * k), ...ring(Math.round(3 + 3 * k), 0.5, 0.16, 0.66 + 0.18 * k)])
   if (!trail) return
-  const n = Math.round(6 * k + 2)
+  // Nasturtium roots all through the pot and spills over the lip. On the side of
+  // `bare` its shoots stay short, so that the clay shows below them.
+  const n = Math.round(11 * k + 2)
   grow(
     'potTrail',
     Array.from({ length: n }, (_, i) => {
-      const a = (6.283 * (i + 0.6 * r())) / n,
-        out = 0.8 + 0.14 * r()
+      const a = 2.39996 * i + 0.5 * r(),
+        out = i % 3 ? 0.82 + 0.12 * r() : 0.4 + 0.25 * r()
+      const short = bare !== undefined && i % 3 > 0 && Math.cos(a - bare) > 0.6 ? 0.68 : 1
       return {
         x: x + out * radius * Math.cos(a),
-        y: rim - 0.03,
+        y: rim - (i % 3 ? 0.03 : 0.05),
         z: z + out * radius * Math.sin(a),
-        size: 1 + 0.35 * r(),
+        size: short * (1 + 0.35 * r()),
         height: 0.9 + 0.5 * r(),
         turn: Math.atan2(Math.cos(a), Math.sin(a)) + 0.5 * (r() - 0.5),
       }
-    }).filter(({ x: u, z: v }) => {
-      if (bare === undefined) return true
-      const off = Math.atan2(v - z, u - x) - bare
-      return Math.cos(off) < 0.72
     }),
   )
 }

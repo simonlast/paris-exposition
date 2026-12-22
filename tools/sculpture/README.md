@@ -204,7 +204,9 @@ anatomy.
    in over a short stretch of neck or wrist, take the smaller distance between
    bodies, round the base block, and draw one skin through zero.
    `lambert/asm.py` does the whole statue in about three minutes, and `lambert/finish.py` repeats
-   only the last touches in one. A
+   only the last touches in one. `lambert/fuller.py` then fills hollows and calms
+   lumps in 25 seconds: keep every change wide and gentle (blur 4 to 7 thousandths
+   of the height, fading over 60 to 80), or it leaves a seam at its own edge. A
    small local blur of the distances mends rough finger edges. When a new head
    bows differently from the body's first one, do not blend the two necks: cut
    both away and set a plain bent column between them, joined softly at each end
@@ -214,7 +216,11 @@ anatomy.
    `--clean` uses that file as it is, so delete an old one of the same name.
 12. **Place.** `fit.py` against a registered plate, trying every facing. A cast
    and the garden copy, photographed from different spots, agree to about 85%.
-13. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
+13. **Look at it alone, in its real stone.** `alone.mjs name picture.jpg` draws one
+   statue with a sun and a sky in four seconds, against two to three minutes for
+   the garden. Tune grain and weathering here. The stone in `src/sculpture.ts`
+   is shared by every statue, so check another one too.
+14. **Judge.** 12 sides in the scene, then a fresh critic who sees only pictures.
 
 `lambert/` holds the scripts as they were run for this statue. They carry its
 own file names and numbers: read them as a worked example and copy what you need.
@@ -227,6 +233,8 @@ own file names and numbers: read them as a worked example and copy what you need
 | Several views at once in the coarse stage | Tangled limbs, a third arm |
 | Both bodies from one cut-out | The child melts into her leg |
 | Letting the image model redraw a face it can see | Another person's face |
+| Calming a region strongly within a narrow edge | A belt at the waist, a crescent on the back |
+| Pores 5 mm wide in the stone | Concrete. Under 3 mm and rare, it is stone |
 | Hair with strong highlights in the input | A knob on the forehead |
 | Closest-point fitting for a hand | It spins round the wrist |
 | Flattening the photograph's light before shaping | A correct, generic body: the sculptor's forms were in that light |

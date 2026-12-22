@@ -17,7 +17,7 @@ const site = (x, z) => {
   const a = (-5.71 * Math.PI) / 180,
     u = -z - 19.27,
     v = x
-  return [204.45 + u * Math.cos(a) - v * Math.sin(a), -121.73 + v * Math.cos(a) + u * Math.sin(a)]
+  return [202.45 + u * Math.cos(a) - v * Math.sin(a), -113.73 + v * Math.cos(a) + u * Math.sin(a)]
 }
 test('Poland · the open gate leads round the marble into the court', () => {
   walk([site(-0.26, -46), site(-0.26, -36), site(-1.6, -33), site(-1.6, -29.5)])

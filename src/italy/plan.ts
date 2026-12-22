@@ -4,7 +4,7 @@
 // Local x runs north along the front, y up, z out towards the avenue. The
 // front piers stand in the plane z = 0.
 export const bearing = -95.71
-export const front = { x: -27.37, z: -126.6 }
+export const front = { x: -26.67, z: -122.7 }
 export const hall = {
   // The front and the attic above it share one width. The lower storeys step
   // out behind the front to the wider shoulders.

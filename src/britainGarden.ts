@@ -17,16 +17,16 @@ export const sites: [x: number, z: number, top: number, width: number, vessel: V
   [-7.34, -24.3, 2.32, 0.7, 'side'],
 ]
 
-// The trunks behind the right shoulder on A45534 converge at x=1930–2045.
-// Depth and spacing under the overlapped crowns are estimates.
+// The trunks behind the right shoulder on A45534, at their places on plan VII.
+// Those beside the hall are kept low, the row behind them is grown.
 export const britishTrees = [
-  { x: -34.95, z: -105.4, height: 7.54, width: 0.94, angle: 4.09 },
-  { x: -43.93, z: -104.62, height: 12.74, width: 0.89, angle: 2.46 },
-  { x: -52.05, z: -105.01, height: 14.88, width: 0.88, angle: 1.09 },
-  { x: -60.3, z: -106.07, height: 14.72, width: 1, angle: 4.27 },
-  { x: -68.66, z: -106.58, height: 14.5, width: 0.95, angle: 1.72 },
-  { x: -44.19, z: -111.49, height: 8.95, width: 1.11, angle: 3.94 },
-  { x: -52.18, z: -111.94, height: 10.65, width: 0.96, angle: 0.78 },
+  { x: -40, z: -98.3, height: 7.54, width: 0.94, angle: 4.09 },
+  { x: -47.3, z: -97.3, height: 8.95, width: 1.11, angle: 3.94 },
+  { x: -61, z: -95.4, height: 10.65, width: 0.96, angle: 0.78 },
+  { x: -40.4, z: -106.3, height: 12.74, width: 0.89, angle: 2.46 },
+  { x: -47.8, z: -105.4, height: 14.88, width: 0.88, angle: 1.09 },
+  { x: -55.3, z: -104.4, height: 14.72, width: 1, angle: 4.27 },
+  { x: -62.4, z: -103.6, height: 14.5, width: 0.95, angle: 1.72 },
 ]
 
 export const chairs = [
@@ -78,6 +78,6 @@ const obstacles = [
   ...britishTrees.map(({ x, z, height }) => ({ x, z, radius: 0.035 * height })),
 ]
 export function hitsBritishForecourt(x: number, z: number) {
-  if (x < -70 || x > -15 || z < -113 || z > -79) return false
+  if (x < -69.5 || x > -14.5 || z < -108.9 || z > -74.9) return false
   return obstacles.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (p.radius + 0.28) ** 2)
 }

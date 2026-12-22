@@ -310,7 +310,7 @@ const shades = `
     float smear=texture2D(weather,vSite.xz*1.7+vSite.y*vec2(1.3,.7)).r-.35;
     float grime=max(0.,-touched);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.27,.25),grime*clamp(.85+smear,0.,1.));
-    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.10*max(0.,touched),.16,1.);
+    timberRough=clamp(tone.y+.35*pore+.30*smear+.25*grime-.22*max(0.,touched),.16,1.);
     // Open pores and raised fibre, then the slow waves a plane leaves.
     float close=1.-smoothstep(.0008,.003,px);
     vec2 stepX=vec2(0.,.0011),stepZ=vec2(.002,0.);
@@ -419,6 +419,11 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
+  // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
+  const stucco = finish(
+    { kind: 'thrown', map: pebbles(), scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
+    { roughness: 0.95 },
+  )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -439,6 +444,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { roughness: 1 },
   )
   const tile = finish({ kind: 'tile', scale: [2.3, 2.3] }, { roughness: 0.52, metalness: 0.02 })
+  // Thick wet-looking glaze that ran down in the kiln, on columns and glazed figures.
+  const glaze = finish({ kind: 'tile', scale: [6.5, 0.7] }, { roughness: 0.17, metalness: 0.02 })
   const metal = finish({ kind: 'plain' }, { roughness: 0.55, metalness: 0.35 })
   const zinc = finish({ kind: 'zinc' }, { roughness: 0.7, metalness: 0.4 })
   const glass = new T.MeshStandardMaterial({
@@ -490,12 +497,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     plaster,
     roughcast,
     mud,
+    stucco,
     stone,
     wood,
     oak,
     weave,
     drugget,
     tile,
+    glaze,
     metal,
     zinc,
     glass,

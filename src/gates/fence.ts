@@ -164,8 +164,8 @@ const seen: Partial<Record<FenceRun, Feature[]>> = {
     { at: 10.05, width: 1.25, kind: 'bay' },
   ],
   // Gaps that plan VII leaves in the line of boards, closed with cart gates.
-  'Fence Grand Palais': [{ at: 9.3, width: 2.4, kind: 'leaves' }],
-  'Fence Victor-Emmanuel III': [{ at: 78.9, width: 3.6, kind: 'leaves' }],
+  'Fence Grand Palais': [{ at: 25.6, width: 2.4, kind: 'leaves' }],
+  'Fence Victor-Emmanuel III': [{ at: 89.8, width: 3.6, kind: 'leaves' }],
   // Streets that plan IX closes with a gate set back from the boards, and the
   // way out to the Pont de l'Alma on plan X.
   'Fence Albert first street': [{ at: 6.83, width: 5.3, kind: 'leaves' }],
