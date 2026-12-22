@@ -19,6 +19,6 @@ Beside A47099 the heaps of fruit on the piers were faceted beads, and from the g
 
 The small fruit between the named pieces, the undersides, and how the marks on Pomone's walls fade. The dry patches are read from A45587S only as patches, not one by one.
 
-## Open
+## Second branch
 
-The face of each pier toward the shops still has the old faceted carving. No plate shows it.
+The same casting now stands on the side toward the shops, greyer, with its flowers red ("d'un rouge éclatant", *La Construction moderne*). No plate shows that side, so repeating the garden side is inferred. `low` in a stuff of `src/sculptureSites.ts` paints a casting another colour below a height. The old faceted carver is gone, 88,000 triangles a pier near and 11,600 far.
