@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { loadDisplay } from './gantDisplay.ts'
 import { reliefTemplate } from './kit.ts'
+import { loadCeiling } from './south/laliqueCeiling.ts'
 
 // Fixed catalogue of expensive, immutable kit shapes. All retain
 // their original draw groups, vertex order, precision and per-face seams.
@@ -74,6 +75,7 @@ export async function loadForms() {
   const [response] = await Promise.all([
     fetch(new URL('./architecture.bin', import.meta.url)),
     loadDisplay(),
+    loadCeiling(),
   ])
   if (!response.ok || !response.body) throw Error('Cannot load architecture pack')
   const bytes = await new Response(

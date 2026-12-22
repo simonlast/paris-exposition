@@ -5675,5 +5675,52 @@
    ],
    "walk": 3
   }
+ ],
+ "A46182S": [
+  {
+   "name": "Ceiling over the back wall",
+   "box": [
+    0.2,
+    0.03,
+    0.8,
+    0.2
+   ]
+  },
+  {
+   "name": "Ceiling in the corner, with the shafts",
+   "box": [
+    0.6,
+    0.03,
+    0.98,
+    0.34
+   ]
+  },
+  {
+   "name": "Scalloped edge over the wall",
+   "box": [
+    0.17,
+    0.1,
+    0.62,
+    0.2
+   ]
+  },
+  {
+   "name": "Panes with leaves",
+   "box": [
+    0.6,
+    0.05,
+    0.82,
+    0.18
+   ]
+  },
+  {
+   "name": "Vase with the horses",
+   "box": [
+    0.36,
+    0.5,
+    0.68,
+    0.68
+   ]
+  }
  ]
 }
