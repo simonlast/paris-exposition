@@ -241,8 +241,8 @@ function shield(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, size
 export function potTrail(w: Weave) {
   w.limp = true
   w.supple = true
-  const dark: Rgb = [0.045, 0.082, 0.032],
-    fresh: Rgb = [0.115, 0.17, 0.06]
+  const dark: Rgb = [0.062, 0.088, 0.05],
+    fresh: Rgb = [0.185, 0.225, 0.13]
   for (let k = 0; k < 5; k++) {
     w.part(1, k)
     const a = Math.PI / 2 + (k - 2) * 0.33 + w.jit(0.2)
