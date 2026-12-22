@@ -68,6 +68,9 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.05,1.,.88),.4);
         // In June the trunks are dark, darkest in the furrows (A46137S).
         diffuseColor.rgb*=.5+.5*smoothstep(.04,.42,barkTone);
+        // Limbs keep a smoother, paler and greyer skin than the old trunk.
+        float aged=smoothstep(.9,1.,vLeaf.w);
+        diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.16,.15,.128)*(.7+.9*barkTone),.4),diffuseColor.rgb,aged);
         // Rain splashes soil up the foot, higher in the furrows, and moss
         // keeps to it. The bark darkens into the ground it stands in.
         float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));
@@ -78,7 +81,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
           '#include <normal_fragment_maps>',
           `
         vec3 barkScan=mix(texture2D(normalMap,vNormalMapUv).rgb,texture2D(normalMap,vNormalMapUv+vec2(.43,.27)).rgb,patchwork);
-        vec2 barkSlope=(barkScan.xy*2.-1.)*normalScale;
+        vec2 barkSlope=(barkScan.xy*2.-1.)*normalScale*mix(.6,1.,aged);
         normal=normalize(tbn*vec3(barkSlope,1.));
         roughnessFactor=clamp(barkScan.b,.55,1.);`,
         )

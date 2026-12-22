@@ -92,7 +92,7 @@ function shrub(w: Weave, h: Habit) {
       0.1,
       sag * 0.4,
     )
-    w.stem(path, 0.006 + 0.005 * height, 0.002, bark, 0.6, 0.3)
+    w.stem(path, 0.005 + 0.0036 * height, 0.0016, bark, 0.6, 0.3)
     for (let i = 0; i < shoots; i++) {
       const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots)
       const { p, d } = along(path, t)
@@ -103,9 +103,10 @@ function shrub(w: Weave, h: Habit) {
       const twig = shoot(w, p, dir, reach, 5, 0.13, (sag + 0.05) * (1.5 - t))
       const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize()
       twig.forEach((q, n) => n && q.addScaledVector(flat, (n % 2 ? 0.012 : -0.012) * reach))
-      if (w.coarse < 3) w.stem(twig, 0.0035, 0.0014, bark, 0.55, 0.4)
+      if (w.coarse < 3) w.stem(twig, 0.003, 0.001, bark, 0.55, 0.4)
       // A whole shoot is young or old, and its last leaf ends it.
       const young = w.rnd()
+      const [lean1, lean2] = [Math.sin(97 * young), Math.cos(61 * young)]
       for (let j = 0; j < leaves; j++) {
         if (!w.keep()) continue
         // Leaves stand by turns left and right of the shoot, all in one layer
@@ -117,11 +118,15 @@ function shrub(w: Weave, h: Habit) {
         const hand = j % 2 ? 1 : -1
         const point = at.d
           .clone()
-          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.25))
+          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.16))
           .addScaledVector(flat, end ? 0 : hand)
-          .add(V(w.jit(0.3), -0.28 + w.jit(0.35), w.jit(0.3)))
+          .add(V(w.jit(0.14), -0.28 + w.jit(0.16), w.jit(0.14)))
           .normalize()
-        const face = V(w.jit(0.45) + 0.45 * Math.cos(b), 1, w.jit(0.45) + 0.45 * Math.sin(b)).normalize()
+        // Each slopes back over the one behind it like a tile, so that none
+        // cuts through its neighbour.
+        const face = V(w.jit(0.14) + 0.3 * lean1 + 0.35 * Math.cos(b), 1, w.jit(0.14) + 0.3 * lean2 + 0.35 * Math.sin(b))
+          .addScaledVector(at.d, 0.5)
+          .normalize()
         const rim = Math.hypot(at.p.x, at.p.z) / Math.max(0.1, 0.55 * spread)
         const access =
           0.13 +
@@ -1363,7 +1368,7 @@ vec4 leafVeins(vec2 p, bool fan){
     // a net of small ones that shows only at arm's length.
     vein=line(across,.026*(1.15-.8*p.y),aa);
     float slant=abs(fract(3.2*p.y-1.1*across-.6*across*across+.15*step(0.,p.x)+.22*grain(p*vec2(2.5,1.7)+11.))-.5)*.31;
-    vein=max(vein,.4*line(slant,.0055*(1.3-across),aa));
+    vein=max(vein,.6*line(slant,.0065*(1.3-across),aa));
     float net=abs(grain(p*vec2(7.,11.))-.5);
     vein=max(vein,.22*(1.-smoothstep(.0,.09,net))*(1.-smoothstep(.01,.05,aa)));
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
@@ -1686,7 +1691,7 @@ function beddingMaterial(clock: { value: number }) {
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 1.1 : .5),.06,turf);`,
+          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 1.5 : .5),.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
@@ -1760,6 +1765,7 @@ const ladder = (kind: Species): Level[] => {
 const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
 const needled = new Set<Species>(['yew', 'cypress', 'spruce'])
 const shapes = new Map<string, T.BufferGeometry>()
+const shade = new Map<string, Float32Array>()
 function shape(kind: Species, form: number, level: Level) {
   const key = kind + form + level.name
   if (!shapes.has(key)) {
@@ -1769,6 +1775,8 @@ function shape(kind: Species, form: number, level: Level) {
     w.plain = !!level.plain
     species[kind].grow(w)
     const [petals, leaves] = (swell as Record<string, number[]>)[kind + level.name] ?? [1, 1]
+    // The two closest levels have the same leaves, and so the same shade.
+    if (w.steady) shade.set(kind + form, w.hollow(shade.get(kind + form)))
     w.swell(petals, leaves)
     shapes.set(key, w.geometry('Bedding · ' + kind))
   }
