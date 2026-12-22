@@ -52,8 +52,20 @@ function motif() {
   out.push(line([-104, 152], [-8, 88], 17), line([-8, 88], [58, 112], 17, 13))
   // A thick angle to the right.
   out.push(
-    [[142, -152], [152, -112], [92, -66], [56, -72], [50, -92]],
-    [[50, -92], [78, -82], [112, -30], [98, -18], [82, -26]],
+    [
+      [142, -152],
+      [152, -112],
+      [92, -66],
+      [56, -72],
+      [50, -92],
+    ],
+    [
+      [50, -92],
+      [78, -82],
+      [112, -30],
+      [98, -18],
+      [82, -26],
+    ],
   )
   // Slanting bars.
   out.push(line([-100, -236], [-46, -108], 17), line([-84, -222], [-14, -104], 12))
@@ -63,14 +75,28 @@ function motif() {
     out.push(line([-14 + k * 38, -298 + (k ? 0 : 38)], [-14 + k * 38, k < 1 ? -196 : -158], 10))
     out.push(line([k > 3 ? 14 : -18, -296 + k * 34], [142, -296 + k * 34], 10))
   }
-  for (const [x, y] of [[81, -177], [119, -279], [5, -245]] as P[])
-    out.push([[x - 17, y - 15], [x + 17, y - 15], [x + 17, y + 15], [x - 17, y + 15]])
+  for (const [x, y] of [
+    [81, -177],
+    [119, -279],
+    [5, -245],
+  ] as P[])
+    out.push([
+      [x - 17, y - 15],
+      [x + 17, y - 15],
+      [x + 17, y + 15],
+      [x - 17, y + 15],
+    ])
   return out
 }
 
 // Keeps the part of a convex outline inside a box.
 function clip(q: P[], [l, b, r, t]: [number, number, number, number]) {
-  for (const [axis, edge, way] of [[0, l, 1], [0, r, -1], [1, b, 1], [1, t, -1]] as const) {
+  for (const [axis, edge, way] of [
+    [0, l, 1],
+    [0, r, -1],
+    [1, b, 1],
+    [1, t, -1],
+  ] as const) {
     const out: P[] = []
     q.forEach((p, i) => {
       const n = q[(i + 1) % q.length]
@@ -90,7 +116,10 @@ function clip(q: P[], [l, b, r, t]: [number, number, number, number]) {
 
 // Raised plaster: a flat face with a chamfer down to the ground.
 function raised(q: P[], z: number) {
-  const area = q.reduce((s, p, i) => s + p[0] * q[(i + 1) % q.length][1] - q[(i + 1) % q.length][0] * p[1], 0)
+  const area = q.reduce(
+    (s, p, i) => s + p[0] * q[(i + 1) % q.length][1] - q[(i + 1) % q.length][0] * p[1],
+    0,
+  )
   if (Math.abs(area) < 4e-5) return []
   if (area < 0) q = [...q].reverse()
   const m = q.reduce((s, p) => [s[0] + p[0] / q.length, s[1] + p[1] / q.length], [0, 0])
@@ -100,10 +129,25 @@ function raised(q: P[], z: number) {
       f = Math.max(0.75, 1 - 0.0025 / l)
     return [m[0] + (x - m[0]) * f, m[1] + (y - m[1]) * f]
   })
-  const parts = [facet(top.map(([x, y]) => [x, y, z + thick]), tone)]
+  const parts = [
+    facet(
+      top.map(([x, y]) => [x, y, z + thick]),
+      tone,
+    ),
+  ]
   q.forEach((p, i) => {
     const j = (i + 1) % q.length
-    parts.push(facet([[...p, z], [...q[j], z], [...top[j], z + thick], [...top[i], z + thick]], shade(tone, 0.93)))
+    parts.push(
+      facet(
+        [
+          [...p, z],
+          [...q[j], z],
+          [...top[j], z + thick],
+          [...top[i], z + thick],
+        ],
+        shade(tone, 0.93),
+      ),
+    )
   })
   return parts
 }
@@ -153,10 +197,30 @@ export function porchWall() {
 
 // Square letters 93 mm high, the ends of the E turned in. A47970.
 const letters: Record<string, [number, number, number, number][]> = {
-  E: [[0, 0, 0, 1], [0, 0, 1, 0], [0, 0.5, 0.8, 0.5], [0, 1, 1, 1], [1, 0, 1, 0.24], [1, 0.76, 1, 1]],
-  N: [[0, 0, 0, 1], [1, 0, 1, 1], [0, 1, 1, 0]],
-  T: [[0, 1, 1, 1], [0.5, 0, 0.5, 1]],
-  R: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 0.45, 1, 1], [0, 0.45, 1, 0.45], [0.45, 0.45, 1, 0]],
+  E: [
+    [0, 0, 0, 1],
+    [0, 0, 1, 0],
+    [0, 0.5, 0.8, 0.5],
+    [0, 1, 1, 1],
+    [1, 0, 1, 0.24],
+    [1, 0.76, 1, 1],
+  ],
+  N: [
+    [0, 0, 0, 1],
+    [1, 0, 1, 1],
+    [0, 1, 1, 0],
+  ],
+  T: [
+    [0, 1, 1, 1],
+    [0.5, 0, 0.5, 1],
+  ],
+  R: [
+    [0, 0, 0, 1],
+    [0, 1, 1, 1],
+    [1, 0.45, 1, 1],
+    [0, 0.45, 1, 0.45],
+    [0.45, 0.45, 1, 0],
+  ],
 }
 
 // A glazed door in dark metal. A47970 and A45591S both show a narrow light and

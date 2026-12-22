@@ -576,11 +576,11 @@ export function parasol(x: number, y: number, z: number, radius: number, pole: n
 // foliage stands within a few centimetres of the shears.
 export function band(x: number, y: number, z: number, w: number, d: number, h: number) {
   const r = dice(Math.round(x * 91 + z * 57 + y * 13) + 7000)
-  box(x, y, z, w - 0.1, h - 0.05, d - 0.1, 0x1a2110)
+  box(x, y, z, w - 0.08, h - 0.04, d - 0.08, 0x1c2412)
   const tiles: Seedling[] = []
   const side = (long: number, wide: number, at: (u: number, v: number) => P3, normal: P3) => {
-    const nu = Math.max(1, Math.round(long / 0.2)),
-      nv = Math.max(1, Math.round(wide / 0.17))
+    const nu = Math.max(1, Math.round(long / 0.165)),
+      nv = Math.max(1, Math.round(wide / 0.15))
     for (let i = 0; i < nu; i++)
       for (let j = 0; j < nv; j++) {
         const p = at((i + 0.5 + 0.5 * (r() - 0.5)) / nu - 0.5, (j + 0.5 + 0.3 * (r() - 0.5)) / nv)
@@ -589,12 +589,13 @@ export function band(x: number, y: number, z: number, w: number, d: number, h: n
           y: p[1] - normal[1] * 0.055,
           z: p[2] - normal[2] * 0.055,
           size: 0.62 + 0.14 * r(),
-          height: 0.6 + 0.3 * r() ** 2,
+          height: 0.55 + 0.16 * r() ** 2,
           turn: r() * 6.3,
           tilt: new T.Vector3(...normal)
-            .add(new T.Vector3(0.5 * (r() - 0.5), 0.25 * r(), 0.5 * (r() - 0.5)))
+            .add(new T.Vector3(0.34 * (r() - 0.5), 0.2 * r(), 0.34 * (r() - 0.5)))
             .normalize(),
-          shade: (normal[1] ? 0.2 : 0.34) + 0.2 * (1 - (p[1] - y) / h),
+          // Dark against the walls and the sky in A45572S and A47206S.
+          shade: (normal[1] ? 0.5 : 0.62) + 0.2 * (1 - (p[1] - y) / h),
         })
       }
   }
@@ -605,7 +606,7 @@ export function band(x: number, y: number, z: number, w: number, d: number, h: n
   side(w, d, (u, v) => [x + u * w, y + h, z + (v - 0.5) * d], [0, 1, 0])
   grow('box', tiles)
 }
-export function post(x: number, y: number, z: number, h: number, radius = 0.17, tip = 0.86) {
+export function post(x: number, y: number, z: number, h: number, radius = 0.17, tip = 0.86, shade = 0.58) {
   const r = dice(Math.round(x * 91 + z * 57) + 9000)
   drum(x, y, z, radius - 0.055, h - 0.05, 0x1a2110, 10, tip)
   const tiles: Seedling[] = []
@@ -624,7 +625,7 @@ export function post(x: number, y: number, z: number, h: number, radius = 0.17, 
         height: 0.6 + 0.3 * r(),
         turn: r() * 6.3,
         tilt: new T.Vector3(Math.sin(a), 0.15 * r(), Math.cos(a)).normalize(),
-        shade: 0.32 + 0.2 * (1 - t),
+        shade: shade + 0.2 * (1 - t),
       })
     }
   const top = radius * tip

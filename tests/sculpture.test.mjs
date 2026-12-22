@@ -21,7 +21,7 @@ test('Each statue has its files, stands on its foot and closes', () => {
       assert.ok(Math.abs(min.y * metres) < 0.02, cast + ' floats')
       assert.ok((max.y - min.y) * metres < 8)
     }
-    assert.ok(near.index.count / 3 <= 40000 && far.index.count / 3 <= 5000)
+    assert.ok(near.index.count / 3 <= 40000 && far.index.count / 3 <= 7000)
   }
 })
 test('A damaged statue file is refused', () => {

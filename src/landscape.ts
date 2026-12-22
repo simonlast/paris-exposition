@@ -22,6 +22,7 @@ import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
+import { northTrees, onPlan } from './northTrees.ts'
 import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { coursBeds } from './coursBeds.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
@@ -81,6 +82,7 @@ const outerClearing = (x: number, z: number) =>
   jouetClearing(x, z) ||
   maubourgClearing(x, z) ||
   victorClearing(x, z) ||
+  onPlan(x, z) ||
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
@@ -662,22 +664,32 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
+  // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest
+  // of the grove stayed below its edge (A45572S, and the open sky in A47096S).
+  const low = (t: Planting): Planting => {
+    const far = Math.hypot(t.x - 34.4, t.z - 188.6)
+    const shown = Math.hypot(t.x - 87.3, t.z - 247.9) < 1 || Math.hypot(t.x - 65.7, t.z - 257.9) < 1
+    if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
+    return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
     return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
   }
+  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // The measured rows replace the estimated trees that stood among them.
+  const drawn = [...coursTrees(), ...outerTrees]
   const measured = [
+    ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
-    ...esplanadeTrees().map(oldElm),
+    ...esplanadeTrees().map(oldElm).map(low),
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,
   ]
-  const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
@@ -702,8 +714,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // Nor in the way of a gate whose place is known.
   const barring = (t: { x: number; z: number }) =>
     gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
+  // A45647S looks past the well at the library of Reims with nothing in the way.
+  const reading = (t: { x: number; z: number }) => Math.hypot(t.x - 313, t.z + 181.7) < 9
   const spare = (t: { x: number; z: number }) =>
     !housed(t) &&
+    !reading(t) &&
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)

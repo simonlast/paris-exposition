@@ -115,6 +115,10 @@ The official report gives L’Architecture to Rapin. The canvas in A47131S is si
 
 **Restored.** One side of the border on two panels, where no plate reaches it, is the same side of Les Sports in that panel’s own colour. Two long scratches in A47170 and one spot in A47171 are filled from the paint beside them. The last centimetres of the lower border stand behind the rail in every straight view. No figure or object was added anywhere.
 
+## Fire screen in Ruhlmann's boudoir
+
+`tools/boudoir_screen.py`. Three wood pigeons on a round screen, 0.745 m across, lifted from A46733S (Musée Albert-Kahn, open licence) and flattened. The plate gives about 334 px across it, so the picture is as soft as the plate. The maker of the panel is not named in the sources we have.
+
 ## Two frescoes behind the porches of the Hôtel du Collectionneur · Henri Marret
 
 `tools/porch.py`. The [museums of Boulogne-Billancourt](https://musees.boulognebillancourt.com/fr/focus/exposition-des-arts-decoratifs-de-1925-une-visite-du-pavillon-du-collectionneur) and [L'Histoire par l'image](https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann) name the painter. Close photographs are in the pavilion's album at the [Musée des Arts décoratifs](https://madparis.fr/pavillon-du-collectionneur-ruhlmann), which forbids reuse. Each stands 1.72 m high on the wall behind three columns.
@@ -226,6 +230,11 @@ What was filled or guessed:
 ## Stained glass of the Dutch pavilion · Richard Roland Holst
 
 `holland-windows.webp` holds four of the ten designs at the Rijksmuseum, RP-T-1979-231-E to H, public domain. They are trimmed to the frame and only made smaller. `lit` on a surface in `src/paintings.ts` makes the picture glow as glass does with daylight behind it, and keeps it pale from outside. The drawings do not say which window stood where.
+
+## Pictures of the Provence pavilion
+
+- Plates: A47897S to A47900S, 30 October 1925, for the fireplace by Paul Dardé with the tales of Perrault. A46192S, 5 September 1925, and A45649S, 1 July 1925, for the rest. The museum's 2000 pixel copies, except A45649S at 960.
+- Method: `tools/provence_pictures.py` lays the four plates of the fireplace over one another and averages them, which halves the grain. Each picture is then laid flat into `provence-contes.webp`. No line was drawn and nothing was sharpened.
 
 ## Flowers over the door of the Horticulture hall
 

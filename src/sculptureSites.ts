@@ -168,7 +168,7 @@ const FRONT: [string, number, number][] = [
   ['craftsman', -2.16, 0.09],
   ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
-  ['seated', 0.001, 0.119],
+  ['seated', -0.025, 0.042],
   ['greeting', 1.177, 0.07],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
@@ -356,9 +356,9 @@ function gatePanels(): Site[] {
 // apart, so which one stands where is inferred there.
 function belgianFrieze(): Site[] {
   // Front of the upper hall, on its axis, in world metres.
-  const x = 23.317,
+  const x = 23.617,
     y = 10.676,
-    z = -133.509,
+    z = -128.809,
     turn = -84.29
   const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
     const a = (turn + side) * (Math.PI / 180),
@@ -376,7 +376,8 @@ function belgianFrieze(): Site[] {
       y: y + up,
       z: z - u * Math.sin(b) + v * Math.cos(b) - across * Math.sin(a) + out * Math.cos(a),
       facing: turn + side,
-      reach: 45,
+      // The camera of A47136S sees the front from 60 m.
+      reach: side ? 45 : 90,
     }
   }
   const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
@@ -398,9 +399,9 @@ function towerGroups(): Site[] {
     name: 'Belgique · tower group',
     cast: 'belgian-' + cast,
     stuff: 'bronze',
-    x: 21.954 + x * Math.cos(turn) + z * Math.sin(turn),
+    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
     y,
-    z: -133.373 - x * Math.sin(turn) + z * Math.cos(turn),
+    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
     facing: -84.29 + yaw,
     scale,
     reach: 30,

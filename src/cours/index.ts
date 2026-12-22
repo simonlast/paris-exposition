@@ -11,7 +11,7 @@ import { thinsBy } from '../renderer/joined.ts'
 import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
-import { czechSite, forecourt, japanSite } from './plan.ts'
+import { czechSite, forecourt, japanSite, size } from './plan.ts'
 import { stillWater, poolLayer } from './pool.ts'
 import { coursMaterials } from './materials.ts'
 import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
@@ -26,6 +26,14 @@ import { dutchPavilion } from './netherlands.ts'
 import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
 import { dutchHall, dutchWindows } from './netherlandsHall.ts'
 import { holland } from './netherlandsPlan.ts'
+import { provencePavilion } from './provence.ts'
+import { provenceGarden } from './provenceGarden.ts'
+import { provencePictures } from './provenceHearth.ts'
+import { provence } from './provencePlan.ts'
+import { reimsLibrary } from './reims.ts'
+import { francheHouse } from './franche.ts'
+import { francheGarden } from './francheGarden.ts'
+import { franche } from './franchePlan.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
@@ -91,14 +99,16 @@ export function site(p: Place, x: number, z: number, bearing: number) {
 }
 export function coursFrames() {
   const pl = find('66')
-  const poland = site(pl, -pl.w / 2, 0, 90)
+  const poland = site(pl, -pl.w / 2, 0, 90).multiply(new T.Matrix4().makeScale(size.poland, size.poland, size.poland))
   // One basin lies between the two façades, so both share a single axis. The
-  // 27.2 m between them comes from the urn, tubs and basin seen from each end.
+  // distance between them comes from the urn, tubs and basin seen from each end.
+  const smaller = size.sweden / size.poland
   const swedish = poland
     .clone()
     .multiply(
-      new T.Matrix4().makeRotationY(Math.PI).setPosition(forecourt.shift, sweden.landing, forecourt.gap),
+      new T.Matrix4().makeRotationY(Math.PI).setPosition(forecourt.shift, sweden.landing * smaller, forecourt.gap),
     )
+    .multiply(new T.Matrix4().makeScale(smaller, smaller, smaller))
   // Monaco turns its three doors to the avenue. A45403 is lit from behind,
   // as a north front is in the middle of the day.
   const mo = find('64')
@@ -108,12 +118,26 @@ export function coursFrames() {
   // along that sight line until the tower lines up puts it here.
   const house = new T.Matrix4().makeRotationY(5.71 * rad).setPosition(japanSite.x, 0, japanSite.z)
   const gate = places.find((p) => p.kind === 'gate')!
+  const provencal = new T.Matrix4()
+    .makeRotationY(5.71 * rad)
+    .setPosition(provence.site.x, 0, provence.site.z)
+  const shelf = provence.library
+  const reims = provencal
+    .clone()
+    .multiply(new T.Matrix4().makeRotationY(-shelf.turn).setPosition(shelf.x, 0, shelf.z))
+    .multiply(new T.Matrix4().makeScale(shelf.scale, shelf.scale, shelf.scale))
+    .multiply(new T.Matrix4().makeTranslation(shelf.half, 0, 0))
   return {
     gate: site(gate, 0, 0, -90),
     czech: site(cz, czechSite.prow, 0, -90),
     japan: house,
     poland,
     netherlands: site(nl, nl.w / 2 - holland.east, 0, 90),
+    provence: provencal,
+    reims,
+    franche: new T.Matrix4()
+      .makeRotationY(franche.turn * rad)
+      .setPosition(franche.site.x, 0, franche.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -141,6 +165,9 @@ export const coursForms = {
   Czechoslovakia: () => czechPavilion(),
   Netherlands: () => dutchPavilion(),
   'Netherlands inside': () => dutchHall(),
+  Provence: () => provencePavilion(),
+  'Library of Reims': () => reimsLibrary(),
+  'Franche-Comté': () => francheHouse(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -251,6 +278,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.netherlands, dutchWindows)
   within(frames.netherlands, dutchGarden)
   within(frames.netherlands, dutchLawn)
+  add('Provence', frames.provence)
+  add('Library of Reims', frames.reims)
+  add('Franche-Comté', frames.franche)
+  within(frames.franche, francheGarden)
+  within(frames.provence, provencePictures)
+  within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco, true)
   add('Monaco garden', frames.monaco, true)
