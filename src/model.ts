@@ -248,6 +248,8 @@ export const farBank = { start: 144.5, back: 17.4 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
+// Where the bank steps down to a lower quay behind the French village.
+export const lowerQuayRun = [-526.8, -364.6] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron

@@ -3,7 +3,7 @@ import * as T from 'three'
 import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
-import { eastApron, farBank, farWest, northApron, westApron, type View } from '../model.ts'
+import { eastApron, farBank, farWest, lowerQuayRun, northApron, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -89,12 +89,13 @@ const deckLight = `
 
 // A plane just inside the two high walls in landscape.ts. In the skewed
 // frame z+.1x=±55.70, its transverse distance is .30/sqrt(1.01) m
-// inside the nominal bank line. Retain both interrupted apron openings.
+// inside the nominal bank line. Retain the interrupted apron openings.
 export const bankOpenings = [
   [farWest.start, northApron.end],
   [westApron.start, eastApron.underHall],
+  lowerQuayRun,
 ] as const
-const [northGap, southGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
+const [northGap, southGap, quayGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
 const bankLight = `
   float bankLight(vec3 p,vec3 sun){
     if(p.y>=0.)return 1.;
@@ -109,6 +110,8 @@ const bankLight = `
     // The southern wall ends before the turn to Concorde, and the northern
     // one where the bank steps back beside the low platform.
     float run=min(min(${(landWest - 1).toFixed(1)}+u,(side<0.?${(farBank.start - 1).toFixed(1)}:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
+    // The bank also opens to the lower quay behind the French village.
+    if(side<0.){vec2 low=${quayGap};run=min(run,max(low.x-u,u-low.y));}
     return 1.-smoothstep(.01,.16,min(run,min(-y,y+9.)));
   }
 `

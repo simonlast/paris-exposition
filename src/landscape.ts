@@ -61,6 +61,7 @@ import {
   northApron,
   farBank,
   farWest,
+  lowerQuayRun,
   westApron,
   clearGround,
 } from './model'
@@ -274,7 +275,6 @@ function southwestLanding() {
 
 // Ends of the lower quay along the bank line, which leans a sixth of a degree against
 // the plate it was read from. The wall itself is a wedge between the two.
-const lowerQuayRun = [-526.8, -364.6] as const
 function lowerQuayGround(depth: number) {
   const [a, b] = lowerQuayRun,
     { floor } = lowerQuay
