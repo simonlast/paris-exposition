@@ -12,6 +12,16 @@ const server = remote
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4205 } })
 const url = remote || server.resolvedUrls.local[0]
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+if (process.env.CI) {
+  const page = await browser.newPage()
+  console.log(
+    await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2')
+      return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
+    }),
+  )
+  await page.close()
+}
 const errors = []
 mkdirSync('.test', { recursive: true })
 
