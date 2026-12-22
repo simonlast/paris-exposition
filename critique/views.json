@@ -4315,6 +4315,31 @@
      "The Lévy house has glaring cream slits in the side windows and a brace that ends in mid-air."
     ],
     "holds": "holds"
+   },
+   {
+    "release": "release-25",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The quay wall and its ground are one even tone without masonry, joints or stains, and a pale paved strip crosses the gravel",
+     "The large tree behind the carousel is almost gone, and the trees along the quay are one bright mass of feathery leaves",
+     "The painted side of the blue barge is blurred and smeared",
+     "The river is pale grey with marbled ripples; in the photograph it is deep blue and nearly still",
+     "The bridge has lost its carved pier, and the far tower is a flat grey shape",
+     "The clipped balls on the stairs are one ball repeated, with leaves too large, and the hedge is a row of like cones",
+     "The white barge's bow is squared off instead of round, and the photograph shows one white pylon, not two with red ironwork"
+    ],
+    "holds": "The blue barge sits right in the water with its painted side, lattice, stepped grey deck, blue chairs and the white dog, and the stairs, rail and Albert Lévy's house stand where the photograph has them"
    }
   ],
   "pictures": [

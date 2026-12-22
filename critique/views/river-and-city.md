@@ -308,6 +308,18 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty
 5. The foliage is a harsh, even green; the hedge is a row of identical bright tufts.
 6. The Lévy house has glaring cream slits in the side windows and a brace that ends in mid-air.
 
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The quay wall and its ground are one even tone without masonry, joints or stains, and a pale paved strip crosses the gravel
+2. The large tree behind the carousel is almost gone, and the trees along the quay are one bright mass of feathery leaves
+3. The painted side of the blue barge is blurred and smeared
+4. The river is pale grey with marbled ripples; in the photograph it is deep blue and nearly still
+5. The bridge has lost its carved pier, and the far tower is a flat grey shape
+6. The clipped balls on the stairs are one ball repeated, with leaves too large, and the hedge is a row of like cones
+7. The white barge's bow is squared off instead of round, and the photograph shows one white pylon, not two with red ironwork
+
 **Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
 
 ## A45418
