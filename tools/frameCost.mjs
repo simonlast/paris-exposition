@@ -49,6 +49,55 @@ function installSwitches() {
       if (window.without !== 'buffer updates') return send.apply(this, a)
     }
   }
+  // Answers that shaders give at once when their work is switched off. The light
+  // and the picture then look wrong, but the same pixels are covered.
+  const parts = [
+    ['sun shadows', /float sunShadow\([^)]*\)\s*\{/, 'return 1.;'],
+    ['wide shadow of the site', /float siteLight\([^)]*\)\s*\{/, 'return 1.;'],
+    [
+      'bounced light',
+      /vec4 indirectLight\([^)]*\)\s*\{/,
+      'edge=0.;mirrored=vec3(.2);return vec4(.3,.3,.3,1.);',
+    ],
+    ['haze', /vec3 throughAir\([^)]*\)\s*\{/, 'return radiance;'],
+    ['contact shade', /float contact\(vec3 p,float seed,float start\)\s*\{/, 'return 1.;'],
+    ['everything a surface computes', 'surface', 'gl_FragColor=vec4(.3,.3,.3,1.);return;'],
+    ['the sky and what follows the surfaces', 'rest', 'gl_FragColor=vec4(.3,.3,.3,1.);return;'],
+  ]
+  window.pixelParts = parts.map(([name]) => name)
+  window.pixelSwitch = 0
+  window.pixelFound = parts.map(() => 0)
+  const { shaderSource, useProgram, getUniformLocation, uniform1i } = gl
+  gl.shaderSource = function (shader, text) {
+    if (this.getShaderParameter(shader, this.SHADER_TYPE) === this.FRAGMENT_SHADER) {
+      const surface = /vec4 indirectLight\(/.test(text)
+      let found = false
+      parts.forEach(([, where, answer], i) => {
+        const at =
+          typeof where !== 'string'
+            ? where
+            : (where === 'surface') === surface && /gl_FragColor/.test(text)
+              ? /void main\(\s*\)\s*\{/
+              : undefined
+        if (!at?.test(text)) return
+        text = text.replace(at, (head) => `${head} if(pixelSwitch==${i + 1}){${answer}}`)
+        window.pixelFound[i]++
+        found = true
+      })
+      if (found) text = text.replace(/^((?:#version[^\n]*\n)?)/, '$1uniform mediump int pixelSwitch;\n')
+    }
+    return shaderSource.call(this, shader, text)
+  }
+  const places = new WeakMap()
+  gl.useProgram = function (program) {
+    useProgram.call(this, program)
+    if (!program) return
+    let place = places.get(program)
+    if (!place)
+      places.set(program, (place = { at: getUniformLocation.call(this, program, 'pixelSwitch'), is: 0 }))
+    if (place.at && place.is !== window.pixelSwitch)
+      uniform1i.call(this, place.at, (place.is = window.pixelSwitch))
+  }
   // Small programs of their own, a point each. Chrome on a Mac keeps a limited
   // number of pipelines, and a frame that needs more builds them again.
   window.drawExtra = (g, count) => {
@@ -167,6 +216,7 @@ try {
           ballast = false,
           discard = false,
           extra = 0,
+          pixel: off = 0,
           only,
           hide,
         }) => {
@@ -185,6 +235,7 @@ try {
             step++
             // The first two frames settle the change.
             window.without = i > 1 ? without : ''
+            window.pixelSwitch = off
             if (discard && i > 1) gl.enable(gl.RASTERIZER_DISCARD)
             const began = performance.now()
             const turn = still ? 0 : step % 2 ? 0.04 : -0.04
@@ -201,6 +252,7 @@ try {
             if (discard) gl.disable(gl.RASTERIZER_DISCARD)
           }
           window.without = ''
+          window.pixelSwitch = 0
           for (const [m, mask] of masks) m.layers.mask = mask
           return [median(cpu), median(all)]
         }
@@ -215,8 +267,8 @@ try {
           'a twentieth of the pixels': { share: 1 / 20 },
           '538 MB more textures read': { ballast: true },
         }
-        for (const extra of [10, 20, 30, 40, 45, 50, 55, 60, 70, 90])
-          kinds[`${extra} more pipelines`] = { extra }
+        window.pixelParts.forEach((name, i) => (kinds['pixels without ' + name] = { pixel: i + 1 }))
+        for (const extra of [20, 45, 70]) kinds[`${extra} more pipelines`] = { extra }
         if (byPart)
           for (const part of Object.keys(parts())) {
             kinds['only ' + part] = { only: part }
@@ -248,7 +300,7 @@ try {
         byPart: process.argv.includes('--parts'),
       },
     )
-    console.log(name)
+    console.log(name, await page.evaluate(() => 'shaders with each part: ' + window.pixelFound))
     console.table(rows)
   }
 } finally {
