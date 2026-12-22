@@ -6,9 +6,9 @@ import { belgianSteps } from './model.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three
 // portals. Depth increases into the plot along -z. See research/belgium.py.
-const face = 0xd6d1c7,
-  cap = 0xdedad1,
-  bed = 0xcac5ba
+const face = 0xdad0bf,
+  cap = 0xe2dac9,
+  bed = 0xcdc3b1
 const iron = 0x433e38
 function entrance() {
   const { count, tread, rise, stepWidth, foot } = belgianSteps
@@ -279,7 +279,7 @@ function link() {
 
 // The rear tower, measured on A47136S. Four flat pilasters run up each long
 // side, through the slab and past the parapet. Stepped crowns carry the bronze
-// groups by Marcel Wolfers.
+// groups by Marcel Wolfers, which stand in src/sculptureSites.ts.
 const tower = { half: 7, front: -33.43, back: -39.95 }
 function belfry() {
   const { half, front, back } = tower

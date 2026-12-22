@@ -42,12 +42,21 @@ export const stuffs = {
   },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
-    colour: 0xcfcabf,
-    bloom: 0xbdb7aa,
+    colour: 0xd6ccbb,
+    bloom: 0xc6bba7,
     hollow: 0x6d685e,
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
+  },
+  // Dark bronze of the groups on the Belgian tower.
+  bronze: {
+    colour: 0x453a30,
+    bloom: 0x6c6857,
+    hollow: 0x17130f,
+    roughness: 0.5,
+    metalness: 0.45,
+    weather: 1.05,
   },
 } as const
 export type Stuff = keyof typeof stuffs

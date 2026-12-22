@@ -114,25 +114,30 @@ function pier(f: Form, x: number, z: number, bearing: number) {
     )
   })
 }
+// Straight faceted tub on a broad round foot, with a ragged tuft in it.
 function planter(f: Form, x: number, z: number) {
   f.use('stone', bright)
-  f.box(x, 0, z, 1.35, 0.22, 1.35, 0.015)
-  f.lathe(
-    x,
-    z,
-    [
-      [0.22, 0.42],
-      [0.95, 0.46],
-      [1.02, 0.52],
-      [1.1, 0.52],
-      [1.1, 0.42],
-      [1.0, 0],
-    ],
-    24,
-    0.03,
-    12,
-  )
-  f.ball(x, 1.17, z, 0.5, 900, [0x5f6b3a, 0x75804a, 0x8a6a3a, 0x4d5a30], 0.09, 0.52)
+  const drum = (y0: number, y1: number, r: number, n: number) =>
+    f.lathe(
+      x,
+      z,
+      [
+        [y0, r],
+        [y1 - 0.02, r],
+        [y1, r - 0.02],
+        [y1, 0],
+      ],
+      n,
+    )
+  drum(0, 0.34, 0.7, 16)
+  drum(0.34, 1.04, 0.37, 12)
+  for (const [dx, dz, r, y] of [
+    [0, 0, 0.36, 1.22],
+    [0.2, 0.1, 0.24, 1.34],
+    [-0.17, 0.12, 0.26, 1.3],
+    [0.02, -0.2, 0.25, 1.36],
+  ])
+    f.ball(x + dx, y, z + dz, r, 420, [0x5f6b3a, 0x75804a, 0x8a6a3a, 0x4d5a30], 0.085, 0.85)
 }
 function standard(f: Form, x: number, z: number) {
   f.use('wood', 0x6a5a44)
@@ -148,20 +153,57 @@ function standard(f: Form, x: number, z: number) {
   )
   f.ball(x, 2.1, z, 0.44, 1500, [0x47552c, 0x586738, 0x38452a], 0.055)
 }
-// Stepped ticket kiosk of rendered board.
-function kiosk(f: Form, x: number, z: number, bearing: number) {
+// Ticket booth of painted board, standing on its corner. The 2000 px scan of
+// A47212S shows three bands of grey-green, darkest below, a round notice, two
+// pasted strips, and steps that climb to a flat top.
+function kiosk(f: Form, x: number, z: number, bearing: number, side: number) {
+  const w = 1.1
   f.at(x, 0, z, bearing, () => {
-    f.use('plaster', wall)
-    f.box(0, 0, 0, 1.5, 1.05, 1.5, 0.012)
-    f.box(0, 1.05, 0, 1.32, 0.78, 1.32, 0.012)
-    f.box(0, 1.83, 0, 1.56, 0.1, 1.56, 0.012)
-    f.box(0, 1.93, 0, 1.05, 0.36, 1.05, 0.012)
-    f.use('glass', 0x22282a)
-    f.box(0, 1.14, 0.655, 0.78, 0.56, 0.02)
-    f.use('wood', 0x55442f)
-    f.box(0, 1.08, 0.74, 1, 0.045, 0.26)
-    f.use('plaster', 0xd8c98f)
-    f.box(-0.52, 1.24, 0.665, 0.2, 0.3, 0.01)
+    for (const [y0, y1, inset, colour] of [
+      [0, 0.68, 0, 0x74776a],
+      [0.68, 1.24, 0.006, 0x9da08f],
+      [1.24, 1.72, 0, 0xaaac9b],
+      [1.72, 1.86, 0.12, 0xb3b4a4],
+      [1.86, 1.98, 0.26, 0xb3b4a4],
+      [1.98, 2.13, 0.4, 0xb9baa9],
+    ]) {
+      f.use('plaster', colour, f.vary(0.02))
+      f.box(0, y0, 0, w - inset, y1 - y0, w - inset, 0.008)
+    }
+    f.use('plaster', 0xe8e6dc)
+    {
+      const disc: number[][] = []
+      for (let k = 0; k < 20; k++)
+        disc.push([0.12 * Math.cos((k * Math.PI) / 10), 1.47 + 0.12 * Math.sin((k * Math.PI) / 10)])
+      f.slab(disc, w / 2, 0.006)
+      f.use('metal', 0x55606c)
+      for (const [y, l] of [
+        [1.51, 0.13],
+        [1.465, 0.17],
+        [1.42, 0.12],
+      ])
+        f.box(0, y, w / 2 + 0.007, l, 0.02, 0.003)
+      f.use('plaster', 0xe3d9cf)
+      f.slab(
+        [
+          [0.08, 1.06],
+          [0.4, 1.13],
+          [0.39, 1.21],
+          [0.07, 1.14],
+        ],
+        w / 2,
+        0.006,
+      )
+    }
+    // The hatch is on the side turned to the middle, with a shelf under it.
+    f.at(0, 0, 0, -90 * side, () => {
+      f.use('glass', 0x1b2022)
+      f.box(0.05, 0.78, w / 2 - 0.004, 0.44, 0.36, 0.012)
+      f.use('wood', 0x6a6c5e)
+      for (const s of [-1, 1]) f.box(0.05 + s * 0.24, 0.74, w / 2 + 0.01, 0.04, 0.44, 0.03)
+      f.box(0.05, 1.14, w / 2 + 0.01, 0.52, 0.04, 0.03)
+      f.box(0.05, 0.7, w / 2 + 0.08, 0.62, 0.035, 0.18)
+    })
   })
 }
 // Ticket entrance on either side of the ring, in true metres. Measured on the
@@ -331,7 +373,7 @@ export function concordeGate() {
       [8.6, 2.4],
     ])
       standard(f, s * x, z)
-    kiosk(f, s * 8.5, 12.4, s * -20)
+    kiosk(f, s * 8.5, 12.4, 45, s)
   }
   // All of the above was fitted at a ring radius of 11.28 m. Plumet's plan
   // draws 13.1 m, and people beside the pedestal agree.

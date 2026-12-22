@@ -27,6 +27,17 @@ const young: [number, number][] = [
   [92, -99], [92.3, -103.5], [98, -95.5], [103, -97], [108, -97], [113.5, -97], [118.5, -98], [123, -98.5],
   [128, -98], [133, -100], [138.5, -100], [143.5, -102], [148.5, -101.5], [153.5, -102], [158.5, -103],
 ]
+// Chestnuts about the ring at the Concorde gate, from A47212S. Trunks before the
+// ring are placed by their feet. The crowns seen between the piers are set
+// back along their line of sight until a tree of ordinary height fits.
+const gate: [number, number, number, number][] = [
+  [320.5, -155.4, 14.2, 0.86],
+  [320.3, -143.4, 11, 0.7],
+  [307, -168, 10.5, 0.8],
+  [353.7, -138.7, 7.2, 1.05],
+  [356.5, -134.5, 7, 1.05],
+  [354, -177.1, 10.4, 0.95],
+]
 export function coursTrees(): Planting[] {
   const trees: Planting[] = []
   for (const [row, z0] of [-111.9, -86.4].entries())
@@ -47,5 +58,7 @@ export function coursTrees(): Planting[] {
     }
   for (const [i, [x, z]] of young.entries())
     if (open(x, z)) trees.push({ x, z, height: 6.3 + 1.5 * wave(i + 3), width: 0.95, angle: 6.283 * wave(i + 60) })
+  for (const [i, [x, z, height, width]] of gate.entries())
+    if (open(x, z)) trees.push({ x, z, height, width, angle: 6.283 * wave(i + 80) })
   return trees
 }
