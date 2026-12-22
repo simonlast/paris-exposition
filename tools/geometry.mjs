@@ -1,5 +1,5 @@
 import { gunzipSync } from 'node:zlib'
-import { simultaneStock } from './storefront/stock.mjs'
+import { simultaneStock, weilStock } from './storefront/stock.mjs'
 import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
@@ -30,6 +30,7 @@ try {
     Promise.resolve(linaStock),
     Promise.resolve(coats),
     Promise.resolve(simultaneStock),
+    Promise.resolve(weilStock),
   )
   const { street } = await mod('street')
   const { pylon } = await mod('pylon')

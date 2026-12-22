@@ -118,6 +118,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const bark = new T.MeshStandardMaterial({ color: 0x4a4137, roughness: 0.95 })
   // The river's mirror takes whole blocks. The eye chooses among small clusters.
   const blocks = new Map<string, typeof sites>(),
+    courts = new Map<string, typeof sites>(),
     forms = new Map<number, typeof sites>()
   const cell = ([x, z]: (typeof sites)[number], size: number) =>
     [Math.floor(x / size), Math.floor(z / size)].join()
@@ -129,6 +130,11 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   for (const t of sites) {
     const far = away(t[0], t[1]) > 120
     const form = far || !grown.length ? 3 : t[3] < 0.4 ? 0 : t[3] < 0.75 ? 1 : 2
+    // Trees in courts carry a height below nought and show only from the air.
+    if (t[2] < 0) {
+      put(courts, form + ',' + cell(t, 1300), t)
+      continue
+    }
     put(forms, form, t)
     if (Math.abs(t[1] - banks(t[0])) < 180) put(blocks, form + ',' + cell(t, 520), t)
   }
@@ -137,7 +143,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     q = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0)
   const place = ([x, z, h, r]: (typeof sites)[number], size: Size) => {
-    const [w, tall] = size(h, r)
+    const [w, tall] = size(Math.abs(h), r)
     return m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, tall, w))
   }
   const parts = (form: number): [T.BufferGeometry, T.Material, Size, string][] => {
@@ -161,7 +167,10 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
       crowd.part(geometry, finish, (i) => place(list[i], size), name)
     scene.add(crowd)
   }
-  for (const [key, list] of blocks)
+  for (const [key, list, court] of [
+    ...[...blocks].map((b) => [...b, false] as const),
+    ...[...courts].map((b) => [...b, true] as const),
+  ])
     for (const [geometry, finish, size, name] of parts(Number(key[0]))) {
       const mesh = new T.InstancedMesh(geometry, finish, list.length)
       list.forEach((t, i) => mesh.setMatrixAt(i, place(t, size)))
@@ -169,93 +178,8 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
       mesh.name = name
       mesh.userData.customFinish = true
       mesh.receiveShadow = true
-      mesh.layers.set(reflectedCity)
+      mesh.userData.fromAir = court
+      mesh.layers.set(court ? closeCity : reflectedCity)
       scene.add(mesh)
     }
-}
-
-// Low hills that close the view: Montmartre and Belleville to the north and
-// east, and Passy, Saint-Cloud and Meudon beyond the bend of the river.
-export function hills(scene: T.Scene) {
-  // Bearing in exhibition axes (0 = north, 90 = east), angular height in degrees.
-  const crest: [number, number][] = [
-    [0, 0.55],
-    [20, 0.75],
-    [30, 1.35],
-    [37, 2.05],
-    [43, 1.75],
-    [52, 0.9],
-    [68, 1.15],
-    [82, 1.0],
-    [100, 0.55],
-    [128, 0.75],
-    [150, 0.55],
-    [185, 0.6],
-    [208, 0.95],
-    [224, 1.35],
-    [240, 1.55],
-    [252, 1.35],
-    [262, 1.6],
-    [272, 1.75],
-    [284, 1.55],
-    [300, 1.35],
-    [320, 0.95],
-    [340, 0.6],
-    [360, 0.55],
-  ]
-  const height = (bearing: number) => {
-    const i = crest.findIndex(([b]) => b > bearing)
-    const [a, h] = crest[i - 1],
-      [b, H] = crest[i]
-    const t = T.MathUtils.smoothstep(bearing, a, b)
-    const rough =
-      0.05 * Math.sin(bearing * 1.7) +
-      0.03 * Math.sin(bearing * 4.3 + 1) +
-      0.018 * Math.sin(bearing * 11)
-    return Math.tan(((h + (H - h) * t + rough) * Math.PI) / 180) * 2300
-  }
-  const n = 720
-  const p: number[] = [],
-    index: number[] = []
-  for (let i = 0; i <= n; i++) {
-    const bearing = (i / n) * 359.99
-    const a = (bearing * Math.PI) / 180
-    for (const [r, y] of [
-      [1560, -2],
-      [1900, height(bearing) * 0.55],
-      [2300, height(bearing)],
-    ])
-      p.push(Math.sin(a) * r, y, -Math.cos(a) * r)
-    if (!i) continue
-    const c = i * 3
-    for (const j of [0, 1]) index.push(c + j - 3, c + j, c + j - 2, c + j, c + j + 1, c + j - 2)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setIndex(index)
-  g.computeVertexNormals()
-  const material = new T.MeshStandardMaterial({ roughness: 1, side: T.DoubleSide })
-  material.customProgramCacheKey = () => 'paris-hills'
-  material.onBeforeCompile = (s) => {
-    s.vertexShader =
-      'varying vec3 vHill;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHill=position;')
-    s.fragmentShader =
-      'varying vec3 vHill;\n' +
-      pulseGLSL +
-      s.fragmentShader
-        .replace(
-          '#include <color_fragment>',
-          `// Roofs and gardens climb the slopes.
-          vec2 q=vec2(atan(vHill.x,vHill.z)*2300.,length(vHill.xz)*.16+vHill.y*2.);
-          float block=noise2(q*vec2(.045,.13)), house=hash2(floor(q*vec2(.11,.42)));
-          vec3 roofs=mix(vec3(.20,.20,.205),vec3(.47,.43,.36),house);
-          diffuseColor.rgb=mix(roofs,vec3(.055,.072,.035)*(.7+.6*house),smoothstep(.42,.62,block));`,
-        )
-        .replace('#include <opaque_fragment>', distantAir(0.0005))
-  }
-  const mesh = new T.Mesh(g, material)
-  mesh.name = 'Paris hills'
-  mesh.frustumCulled = false
-  scene.add(mesh)
 }
