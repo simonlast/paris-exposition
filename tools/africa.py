@@ -1,6 +1,11 @@
 """Copy the carved panels of the French West Africa pavilion from A45405 and
 A45443S, 2000 px plates of the Musée Albert-Kahn.
 
+The animals, serpents and the mask are 60 to 100 pixels wide on the plate. Steep
+heights from so few pixels melted from the side, so these lean only a little and
+carry the plate's own colours (`calm`). Of the ornaments, seen higher up, only
+the shape is taken, as follows.
+
 Each panel is laid flat by its own four corners. Only film grain is taken out.
 The panels are cut-out figures on a sunk ground with incised lines, lit by a
 high sun behind thin cloud. Two things then tell the form: hollows are dark,
@@ -19,6 +24,8 @@ import bm3d
 import cv2
 import numpy as np
 
+from asie import calm
+
 fine = 220  # pixels per metre
 # Plate, corners from the top left clockwise, width and height in metres, depth.
 panels = {
@@ -34,6 +41,9 @@ panels = {
     'lion': ('A45443S', [(577, 1042), (666, 1043), (666, 1106), (577, 1105)], 1.72, 1.22, 0.09),
     'signs': ('A45443S', [(658, 746), (866, 758), (866, 803), (658, 791)], 4, 0.8, 0.07),
 }
+
+
+painted = {'whale', 'elephant', 'serpent-north', 'serpent-south', 'mask', 'hippo', 'lion'}
 
 
 def quiet(a, amount=1.0):
@@ -84,12 +94,32 @@ if __name__ == '__main__':
         to = np.float32([(0, 0), (size[0], 0), size, (0, size[1])])
         h0 = cv2.getPerspectiveTransform(m - np.float32([l, t]), to)
         flat = np.clip(cv2.warpPerspective(tone, h0, size, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0, 1)
+        if name in painted:
+            c = cv2.fastNlMeansDenoisingColored(a[t:b, l:r], None, 5, 14, 5, 17)
+            k = 2.5
+            big = np.diag([k, k, 1]) @ h0
+            c = cv2.warpPerspective(c, big, (round(size[0] * k), round(size[1] * k)), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
         if name == 'lion':
             # The statue in front hides the foot of the panel behind the hind leg.
             gone = np.zeros_like(flat, np.uint8)
             cv2.fillPoly(gone, [np.int32([(0, 118), (62, 118), (78, 200), (86, 268), (0, 268)])], 1)
             flat[gone > 0] = np.median(flat[170:240, 120:180])
             flat = np.where(cv2.dilate(gone, np.ones((9, 9))) > 0, cv2.GaussianBlur(flat, (0, 0), 5), flat)
+        if name in painted:
+            # What stands before a panel: a pale statue at the lion's haunch, a jar at the whale's.
+            before = {'lion': [(0, 84), (52, 84), (62, 118), (78, 200), (86, 268), (0, 268)], 'whale': [(0, 218), (50, 218), (50, 268), (0, 268)]}
+            if name in before:
+                gone = np.zeros(c.shape[:2], np.uint8)
+                cv2.fillPoly(gone, [np.int32(np.array(before[name]) * k)], 1)
+                c = cv2.inpaint(c, gone, 9, cv2.INPAINT_TELEA)
+            colour = np.clip(c * (88 / c.mean()), 0, 255).astype(np.uint8)
+            h = 0.01 + calm(colour, fine * k, 0.022 if name == 'mask' else 0.05)
+            gy, gx = np.gradient(h * fine * k)
+            n = np.dstack([-gx, gy, np.ones_like(h)])
+            n /= np.linalg.norm(n, axis=2, keepdims=True)
+            np.savez(out / f'{name}.npz', h=np.float32(h), n=np.float32(n), metres=w, colour=colour)
+            print(name, size, 'painted')
+            continue
         h = heights(flat, deep)
         gy, gx = np.gradient(h * fine)
         n = np.dstack([-gx, gy, np.ones_like(h)])

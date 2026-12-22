@@ -218,8 +218,10 @@ export const stuffs = {
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.35 },
   moss: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.4 },
-  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.4 },
-  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.55 },
+  // The same glaze where the plate gives the colours.
+  mossPlate: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.12, painted: true },
+  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.15, painted: true },
+  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
   jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
@@ -234,6 +236,9 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
+  // The same mud and the same lime where the plate gives the tones.
+  mudPlate: { colour: 0x664b40, bloom: 0x775a4e, hollow: 0x2c1c16, roughness: 0.96, metalness: 0, weather: 0.12, painted: true },
+  limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -252,6 +257,8 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
+// Carvings of West Africa that carry the plate's own tones.
+const africaPlates = new Set(['whale', 'elephant', 'serpent-north', 'serpent-south', 'mask', 'hippo', 'lion'].map((n) => 'africa-' + n))
 // Casts with name-tone.webp: Janniot's from the photograph's own light and shade
 // (tools/sculpture/plate.py), the others from years outdoors (plate/patina.py).
 export const toned = new Set<string>([
@@ -435,7 +442,7 @@ export const sites: Site[] = [
     return {
       name: 'West Africa · ' + cast,
       cast,
-      stuff: 'mud',
+      stuff: africaPlates.has(cast) ? 'mudPlate' : 'mud',
       x,
       y,
       z,
@@ -449,7 +456,7 @@ export const sites: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast === 'crest' ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    const stuff = cast === 'crest' ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'limePlate' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60 }
   }),
   // Silvestre's three panels over the doors of the architects' club.

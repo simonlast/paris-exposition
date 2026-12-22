@@ -8,6 +8,7 @@ its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
 cut keeps the heights as they are and leaves out all that lies behind the wall, for
 carving whose outline is not a rectangle.
+A `colour` in relief.npz, 8 bit BGR, goes to name-colour.webp for a stuff that is `painted`.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame.
 """
 import argparse
@@ -89,6 +90,9 @@ s = ndimage.gaussian_filter(s, 0.6)
 if 'tone' in d:
     s = s * np.clip((fit(d['tone'], mw // 2, mh // 2) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
+if 'colour' in d:
+    paint = cv2.resize(d['colour'], (mw, mh), interpolation=cv2.INTER_CUBIC)
+    Image.fromarray(paint[..., ::-1]).save(a.out + '-colour.webp', quality=88, method=6)
 ln = normals(lv, lf)
 edge = lv[:, 2] < a.back * 0.5
 g = n[np.clip((uv[:, 1] * R).astype(int), 0, R - 1), np.clip((uv[:, 0] * C).astype(int), 0, C - 1)]
