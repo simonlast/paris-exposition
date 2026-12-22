@@ -1,3 +1,4 @@
+import { address } from './address.mjs'
 import { chromium } from 'playwright'
 import * as T from 'three'
 import assert from 'node:assert/strict'
@@ -25,12 +26,9 @@ page.on('console', (m) => {
   if (m.type() === 'error') failures.push(m.text().slice(0, 250))
 })
 async function sample(label) {
-  await page.click('#share')
-  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
-  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const link = await address(page)
   const [, x, z, height, yaw, pitch] = new URL(link).hash.split(',').map(Number)
   await page.keyboard.press('h')
-  await page.waitForSelector('#toast', { state: 'hidden' })
   await page.waitForTimeout(220)
   const path = '.test/' + name + '-' + label + '.png'
   const shot = await page.screenshot({ path })

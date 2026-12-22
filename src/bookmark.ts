@@ -1,23 +1,26 @@
-import { extent, flightFloor, places, stops, walkable, walkingEye, type Place, type View } from './model'
+import { summit } from './flight.ts'
+import {
+  extent,
+  flightFloor,
+  places,
+  stops,
+  walkable,
+  walkingEye,
+  type Place,
+  type View,
+} from './model.ts'
 
-export const revision = import.meta.env.VITE_BUILD?.slice(0, 12) || 'local'
 type State = { view: View; index: number; site?: Place; air: boolean; screen: string }
 
-// Keep the core camera tuple readable. Optional panel state lives in the same fragment.
+// The address bar always holds the current view, so copying it shares it.
+// The camera tuple stays readable. Optional state follows in the fragment.
 export function bookmark({ view, index, site, air, screen }: State, options: URLSearchParams) {
-  const url = new URL(location.pathname, location.origin)
-  if (revision !== 'local') url.searchParams.set('v', revision)
   const { x, z, y, yaw, pitch } = view
   const coords = [index, x, z, y, yaw % 360, pitch, +air, site ? places.indexOf(site) : -1, screen]
     .map((v) => (typeof v === 'number' ? +v.toFixed(4) : v))
     .join(',')
-  options.set('build', revision)
-  options.set(
-    'vp',
-    [innerWidth, innerHeight, devicePixelRatio, Number(navigator.maxTouchPoints > 0)].join('x'),
-  )
-  url.hash = coords + '&' + options.toString()
-  return url.href
+  const more = options.toString()
+  return '#' + coords + (more && '&' + more)
 }
 
 export function parseBookmark(hash: string) {
@@ -31,14 +34,15 @@ export function parseBookmark(hash: string) {
     x < extent.west ||
     x > extent.east ||
     z < -424 ||
-    z > 631 ||
-    y < (f ? flightFloor(x, z) : walkingEye) ||
-    y > 620 ||
+    z > 640 ||
+    y < (f ? Math.min(walkingEye, flightFloor(x, z)) : walkingEye) ||
+    y > summit.y ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))
   )
     return
+  // Comparisons once had a page of their own. Its links still open.
   const screen = parts[8]
   if (!['explore', 'map', 'archive', 'comparisons'].includes(screen)) return
   return {

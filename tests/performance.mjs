@@ -1,3 +1,4 @@
+import { address } from './address.mjs'
 import { evaluate, evaluateWhole, isolatedSamples, summary } from './budgets.mjs'
 import { preview } from 'vite'
 import { chromium } from 'playwright'
@@ -93,9 +94,7 @@ try {
     end: window.walkEnd,
     completed: window.walkCompleted,
   }))
-  await page.click('#share')
-  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
-  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const link = await address(page)
   if (isolate) report.diagnostic = oblique ? `oblique-${oblique}` : isolate
   report.camera = link
   report.route = hash
