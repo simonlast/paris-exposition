@@ -7,6 +7,7 @@ import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
+import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
@@ -51,6 +52,15 @@ export const stuffs = {
     roughness: 0.82,
     metalness: 0,
     weather: 0.7,
+  },
+  // Grey limestone, darker than the plaster behind it in A47966S.
+  greystone: {
+    colour: 0xbdb6a8,
+    bloom: 0xd2ccbf,
+    hollow: 0x5f594e,
+    roughness: 0.9,
+    metalness: 0,
+    weather: 0.85,
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
@@ -376,6 +386,7 @@ export const sites: Site[] = [
   ...gatePanels(),
   ...hallCasts(),
   ...nicheStatues(),
+  ...courtFigures(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return {
@@ -427,6 +438,22 @@ function nicheStatues(): Site[] {
     // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
     scale: 0.94,
     reach: 60,
+  }))
+}
+
+// On the lawn of the Société des artistes décorateurs, A47966S.
+function courtFigures(): Site[] {
+  const { middle, north, figures } = decorators
+  return figures.map(({ cast, x, z, foot, height, scale, facing }) => ({
+    name: 'Decorators · ' + cast.replace('court-', ''),
+    cast,
+    stuff: 'greystone',
+    x: middle + x,
+    y: foot + height,
+    z: north + z,
+    facing,
+    scale,
+    reach: 45,
   }))
 }
 
