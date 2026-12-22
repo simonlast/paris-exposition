@@ -191,6 +191,25 @@ test('a set filled again and a mesh on a hinge are written into the table again'
   assert.equal(copies(door)[0].place.elements[12], 3)
 })
 
+test('a large plant that stands alone is drawn whole once it has its place', () => {
+  const scene = new T.Scene()
+  // Large enough to be cut in runs, were it fixed.
+  const fir = new T.InstancedMesh(new T.SphereGeometry(1, 90, 60), finish(), 1)
+  fir.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  fir.boundingSphere = new T.Sphere(new T.Vector3(3, 0, 0), 1)
+  fir.instanceMatrix.array.fill(0)
+  scene.add(fir)
+  scene.updateMatrixWorld()
+  const { groups, prepare } = joinParts(card(), scene)
+  fir.setMatrixAt(0, new T.Matrix4().makeTranslation(3, 0, 0))
+  fir.instanceMatrix.needsUpdate = true
+  prepare(eye(), undefined, false)
+  const [plant, ...rest] = copies(groups[0])
+  assert.equal(rest.length, 0)
+  assert.equal(plant.count, fir.geometry.index.count)
+  assert.equal(plant.place.elements[12], 3)
+})
+
 test('meshes with hooks of their own, glass and numbers that change stay apart', () => {
   const scene = new T.Scene()
   const mesh = (change) => {
