@@ -257,3 +257,7 @@ What was filled or guessed:
 - Method: `tools/asie.py`, `tools/colonial.py` and `tools/court.py` lay each piece flat or unroll it, average the plates and take out grain and light. No line was drawn.
 - Seen: about a third of each jar. The strip goes round three or four times, with its ends melted together.
 - The window of Colonial Art is seen through the open door, so its lower right part is hidden. That part stays as dark as the plate shows it.
+
+## The choir of the village church · Denis, Desvallières, Marret, De Maistre
+
+`tools/egliseMurals.py`, hung by `src/albert/egliseArt.ts`. Plate II-25 of the official report, photograph by Marc Vaux. Measurements and what was filled in: [the church](atlas/eglise.md#the-painted-choir). The plate has a coarse screen and one tone. Only the screen is taken out. Nothing is sharpened and no colour is guessed, so all pictures keep one warm grey.

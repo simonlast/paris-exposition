@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
-import { flagCourt, gravelCourt, sandCourt, slabCourt } from '../ground/layout.ts'
+import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
@@ -133,6 +133,18 @@ ${flags}
             }
             groundRough=.94;
           }`
+
+// The village lies off the chart: open ground, a few metres from any road.
+const [cosine, sine] = [Math.cos, Math.sin].map((f) =>
+  f((villageCourt.bearing * Math.PI) / 180).toFixed(5),
+)
+const village = `
+        float village=0.;
+        if(surfacePoint.x<-288.){
+          vec2 from=surfacePoint.xz-vec2(${villageCourt.x.toFixed(2)},${villageCourt.z.toFixed(2)});
+          vec2 plan=vec2(dot(from,vec2(${cosine},${sine})),dot(from,vec2(${(-Number(sine)).toFixed(5)},${cosine})));
+          if(all(greaterThan(plan,vec2(${villageCourt.from.map((v) => v.toFixed(1))})))&&all(lessThan(plan,vec2(${villageCourt.to.map((v) => v.toFixed(1))})))) { zone=vec3(3.2,8.,3.); village=1.; }
+        }`
 
 // Tiles of 21 cm in the Clichy court, measured on A45499S, A45568S and A45572S
 // laid flat. The joints that run north to south are long and crisp. Those across
@@ -276,6 +288,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         if(upright) p=vec2(surfacePoint.x+surfacePoint.z,surfacePoint.y);
         vec2 dx=dFdx(p),dy=dFdy(p);
         vec3 zone=zoneAt(surfacePoint.xz);
+${village}
         // Far off, one round footprint costs less than a long one.
         // Setts keep theirs, or their courses blur away.
         if(range>12.&&zone.y>.1){
@@ -494,6 +507,8 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
+        // No light is baked this far west, so the warmth that the pale walls throw back is in the paint.
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.8),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
       `,
         )

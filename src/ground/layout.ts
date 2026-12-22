@@ -439,6 +439,10 @@ export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as co
 // width, along the turned plot.
 export const gravelCourt = { x: 215.9, z: -114.79, long: 5.36, wide: 4.89 } as const
 
+// Trodden sand between the houses of the French village, beyond the west edge of the chart
+// (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.
+export const villageCourt = { x: -389.9, z: -63.4, bearing: -5.54, from: [-62, -13], to: [68, 27] } as const
+
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
   verge = 1.6
