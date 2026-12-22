@@ -267,6 +267,17 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 7. Chairs are too large, straddle the kerb and crowd the statue
 8. Curtains are opaque stripes instead of dark reflecting glass; paving nearly washed out
 
+**release 23, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The joints of the paving almost vanish into a pale smear; the photograph clearly shows slabs. The version before had them
+2. The gilded group on the column is dull sandstone with a blank face and a blocky drum; the photograph has a gilded, scaly, tiered mass
+3. The stone nude is waxy with black hollows, and her leaves look like crumpled popcorn; she stands a little too short
+4. The rings of the gallery's frieze are flat and one tone, without glinting mosaic
+5. The upper window has opaque curtains where the photograph has deep glass, and the roof hedges are clipped boxes, too bright a green
+6. Large parasols on the terraces and a pale porch with a timber door are not in the photograph; the tall blue window has diamonds instead of a fan pattern
+
 **Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
 
 ## A47095

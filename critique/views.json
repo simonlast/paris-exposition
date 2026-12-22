@@ -6108,6 +6108,30 @@
      "Curtains are opaque stripes instead of dark reflecting glass; paving nearly washed out"
     ],
     "holds": "Without walking views. Won against 804dbd7b: the left bank has its bed and block kerb, the frieze meets the white building."
+   },
+   {
+    "release": "release-23",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The joints of the paving almost vanish into a pale smear; the photograph clearly shows slabs. The version before had them",
+     "The gilded group on the column is dull sandstone with a blank face and a blocky drum; the photograph has a gilded, scaly, tiered mass",
+     "The stone nude is waxy with black hollows, and her leaves look like crumpled popcorn; she stands a little too short",
+     "The rings of the gallery's frieze are flat and one tone, without glinting mosaic",
+     "The upper window has opaque curtains where the photograph has deep glass, and the roof hedges are clipped boxes, too bright a green",
+     "Large parasols on the terraces and a pale porch with a timber door are not in the photograph; the tall blue window has diamonds instead of a fan pattern"
+    ],
+    "holds": "The stone nude reads as a standing figure under her leaves, the left bank has its dark red band, and the gallery has deep shade and lively glass"
    }
   ],
   "pictures": [
