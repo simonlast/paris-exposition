@@ -30,6 +30,9 @@ const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: numbe
 const gateway = { x: -0.26, z: -38.1, half: 1.0, rise: 0.56 }
 function poland(x: number, z: number, pad: number) {
   if (box(x, z, -4.7, 4.7, -1, 1.2, pad)) return true
+  // Foot of the mast by the gate, and the box balls beside the front, whose outer twigs give way.
+  if (Math.hypot(x + 5.26, z + 42.36) < 1.7 + pad) return true
+  if (Math.hypot(x + 6.1, z + 0.7) < 0.45 + pad || Math.hypot(x - 6.1, z + 0.6) < 0.45 + pad) return true
   if (!box(x, z, -5.35, 5.35, -40, -0.6, pad)) return false
   // Hall, side wall, posts of the covered walk and the wall by the gate.
   if (z > -28.1 - pad || x < -4.6 + pad || x > 3.55 - pad) {

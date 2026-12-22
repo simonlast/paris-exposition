@@ -10,6 +10,7 @@ import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
+import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteRelais } from '../outer/halteRelais.ts'
@@ -113,6 +114,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
   water.applyMatrix4(
