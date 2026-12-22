@@ -796,6 +796,29 @@ const species = {
     coarse: 3.2,
     forms: 3,
   },
+  // A chest-high mass of small dark leaves, bronzed where it grows. A47095, from
+  // across the road, so the full form is kept to 24 m.
+  thicket: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 1.3,
+        spread: 0.72,
+        leaders: 19,
+        shoots: 24,
+        leaves: 16,
+        length: 0.04,
+        width: 0.02,
+        dark: [0.05, 0.068, 0.034],
+        fresh: [0.17, 0.2, 0.095],
+        tip: [0.18, 0.185, 0.085],
+        bare: 0.02,
+        upright: 0.72,
+        sag: 0.03,
+      }),
+    near: 24,
+    coarse: 2.6,
+    forms: 3,
+  },
   // Small round leaves on wiry shoots that spring out of the mass.
   privet: {
     grow: (w: Weave) =>

@@ -46,6 +46,10 @@ function exposure(id: string): {
     // sun, which puts it in the south-west, early in the afternoon.
     case 'A47095':
       return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+    // The same day, later: the sun rakes the front, so every bead casts its own
+    // small shadow. The plate's sky is blank; the clouds are ours.
+    case 'A47099':
+      return { sun: paris(267, 14.6), haze: 0.05, strength: 2.5, sky: 0.6, environment: 0.66 }
     case 'A47206S':
       return { sun: paris(267, 14.6), haze: 0.4, strength: 3.7, sky: 0.92, environment: 0.76 }
     case 'A45587S':

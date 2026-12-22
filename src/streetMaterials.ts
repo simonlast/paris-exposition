@@ -12,6 +12,8 @@ import acropoleURL from './acropole.webp?url'
 import bannerURL from './banner.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import paintURL from './pomoneGold.png?url'
+import pomoneFloorURL from './pomone/floor.webp?url'
+import pomoneRoomsURL from './pomone/rooms.webp?url'
 import fasciaURL from './galerie/fascia.webp?url'
 import fasciaReliefURL from './galerie/fascia-relief.webp?url'
 import { aisleChart } from './pomoneSeats.ts'
@@ -155,6 +157,8 @@ export async function streetMaterials(
     archTone,
     pierNormals,
     pierTone,
+    mosaicFloor,
+    roomCloth,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -198,9 +202,16 @@ export async function streetMaterials(
     loader.loadAsync('./sculpture/arch-shade.webp', undefined, false),
     loader.loadAsync('./sculpture/pier-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/pier-shade.webp', undefined, false),
+    loader.loadAsync(pomoneFloorURL),
+    loader.loadAsync(pomoneRoomsURL),
   ])
   for (const t of [castNormals, castTone, archNormals, archTone, pierNormals, pierTone]) t.anisotropy = 8
   for (const t of [archNormals, archTone]) t.wrapS = t.wrapT = T.RepeatWrapping
+  mosaicFloor.wrapS = mosaicFloor.wrapT = T.RepeatWrapping
+  for (const map of [mosaicFloor, roomCloth]) {
+    map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+  }
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
   diningField.minFilter = T.LinearFilter
@@ -641,6 +652,7 @@ export async function streetMaterials(
     landingSky,
     banner,
     pomonePaint,
+    pomoneCloth: { floor: mosaicFloor, rooms: roomCloth },
     galerie: { map: fascia, relief: fasciaRelief },
     satin,
     smudge,
