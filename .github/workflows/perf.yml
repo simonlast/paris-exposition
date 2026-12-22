@@ -16,6 +16,12 @@ on:
         '.github/workflows/perf.yml',
       ]
   workflow_dispatch:
+    inputs:
+      measure:
+        description: Everything, or only what each part of the shaders costs to set up
+        type: choice
+        options: [all, shaders]
+        default: all
 permissions:
   contents: read
 concurrency:
@@ -35,10 +41,15 @@ jobs:
           cache: npm
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npx playwright install chromium
+      - name: Shader cost
+        if: inputs.measure == 'shaders'
+        run: |
+          { echo '```'; node tools/shaderCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - run: npm run perf:check -- --gpu
+        if: inputs.measure != 'shaders'
       # Loading time, for this revision and for the main before it.
       - name: Loading time
-        if: always()
+        if: always() && inputs.measure != 'shaders'
         run: |
           base=$(git merge-base HEAD origin/main)
           [ "$base" != "$(git rev-parse HEAD)" ] || base=$(git rev-parse HEAD^1)
@@ -49,11 +60,11 @@ jobs:
             echo This revision, waiting for the graphics card after each stage
             node tools/loadTime.mjs --gpu --sync; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - run: node tools/perfParts.mjs --gpu
-        if: always()
+        if: always() && inputs.measure != 'shaders'
       - run: cat .test/perf/report.md >> "$GITHUB_STEP_SUMMARY"
-        if: always()
+        if: always() && inputs.measure != 'shaders'
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && inputs.measure != 'shaders'
         with:
           name: performance
           include-hidden-files: true
