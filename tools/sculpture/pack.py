@@ -141,8 +141,11 @@ def normals(v, f):
     return np.asarray(trimesh.Trimesh(v, f, process=False).vertex_normals)
 
 
-def shade(high, p, n, rays=64, reach=0.35):
-    """Share of the sky dome each point can see, up to reach."""
+def shade(high, p, n, rays=112, reach=0.35, lift=0.0016):
+    """Share of the sky dome each point can see.
+
+    lift must stay well under the depth of the finest cut, or cuts come out as bright as the skin.
+    """
     rng = np.random.default_rng(2)
     seen = np.zeros(len(p), np.float32)
     up = np.where(np.abs(n[:, 1:2]) < 0.9, [[0, 1, 0]], [[1, 0, 0]])
@@ -153,7 +156,7 @@ def shade(high, p, n, rays=64, reach=0.35):
         u, a = (i + rng.random(len(p))) / rays, 2 * np.pi * ((i * 0.618034 + rng.random(len(p)) * 0.2) % 1)
         r = np.sqrt(u)
         d = t * (r * np.cos(a))[:, None] + b * (r * np.sin(a))[:, None] + n * np.sqrt(1 - u)[:, None]
-        tri = high[0].intersects_first(p + n * reach * 0.004, d)
+        tri = high[0].intersects_first(p + n * lift, d)
         seen += tri < 0
     return seen / rays
 
@@ -186,15 +189,18 @@ def spread(at, *maps):
     return [m[tuple(near)] for m in maps]
 
 
-def bake(low, uv, idx, high, size):
-    """Object-space normals and occlusion at every texel of the chart."""
+def bake(low, uv, idx, high, size, under=None):
+    """Object-space normals and occlusion at every texel of the chart.
+
+    under: the same vertices before the fine carving, if low was made from them.
+    """
     S = size
     own, bary = raster(uv, idx, size)
     at = own >= 0
     p = (low[idx[own[at]]] * bary[at][..., None]).sum(1)
     hv, hf = high
     hn = normals(hv, hf)
-    d, i = cKDTree(hv).query(p, k=6, workers=-1)
+    d, i = cKDTree(hv if under is None else under).query(p, k=3, workers=-1)
     w = 1 / (d + 1e-6)
     n = (hn[i] * w[..., None]).sum(1)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
@@ -235,6 +241,7 @@ if __name__ == '__main__':
     p.add_argument('--map', type=int, default=1024)
     p.add_argument('--cells', type=int, default=900)
     p.add_argument('--guide', help='closed skin of the coarser pass, kept with --clean, to cover holes')
+    p.add_argument('--shade', type=int, default=2, help='how many times smaller the occlusion picture is')
     p.add_argument('--clean', help='keep or reuse the closed skin')
     p.add_argument('--cut', type=float, default=0, help='share of the height to remove at the foot')
     a = p.parse_args()
@@ -254,34 +261,39 @@ if __name__ == '__main__':
         y = v[:, 1].min() + a.cut * np.ptp(v[:, 1])
         m = trimesh.intersections.slice_mesh_plane(trimesh.Trimesh(v, f, process=False), [0, 1, 0], [0, y, 0], cap=False)
         v, f = np.asarray(m.vertices), np.asarray(m.faces)
+    # Fine carving goes into the pictures only: few triangles cannot follow it, and it tears the outline.
+    b = v if 'base' not in d or a.cut else d['base']
     lo, hi = v.min(0), v.max(0)
     foot = v[v[:, 1] < lo[1] + 0.03 * (hi[1] - lo[1])]
     c = (foot.min(0) + foot.max(0)) / 2
-    v = (v - [c[0], lo[1], c[2]]) * a.height / (hi[1] - lo[1])
     r = np.radians(a.turn)
-    v = v @ np.array([[np.cos(r), 0, -np.sin(r)], [0, 1, 0], [np.sin(r), 0, np.cos(r)]])
-    lv, lf = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=a.faces, agg=4)
-    fv, ff = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=a.far, agg=4)
+    turn = np.array([[np.cos(r), 0, -np.sin(r)], [0, 1, 0], [np.sin(r), 0, np.cos(r)]])
+    v, b = ((q - [c[0], lo[1], c[2]]) * a.height / (hi[1] - lo[1]) @ turn for q in (v, b))
+    lv, lf = fast_simplification.simplify(b.astype(np.float32), f.astype(np.int32), target_count=a.faces, agg=4)
+    fv, ff = fast_simplification.simplify(b.astype(np.float32), f.astype(np.int32), target_count=a.far, agg=4)
     # Deep carving stops the first pass early.
     for _ in range(6):
         if len(ff) <= a.far * 1.1:
             break
         fv, ff = fast_simplification.simplify(fv.astype(np.float32), ff.astype(np.int32), target_count=a.far, agg=9)
     log('reduced', len(lf), len(ff))
-    hn = normals(v, f)
-    tree = cKDTree(v)
+    # Normals without the fine carving, or the chart falls apart at every petal.
+    hn = normals(b, f)
+    tree = cKDTree(b)
     atlas = xatlas.Atlas()
     ln = hn[tree.query(lv)[1]]
     atlas.add_mesh(lv, lf.astype(np.uint32), ln.astype(np.float32))
     pk = xatlas.PackOptions()
     pk.resolution, pk.padding, pk.bilinear = a.map, 3, True
-    atlas.generate(xatlas.ChartOptions(), pk)
+    ch = xatlas.ChartOptions()
+    ch.max_cost, ch.max_iterations = 4, 2
+    atlas.generate(ch, pk)
     vm, idx, uv = atlas[0]
-    log('atlas', atlas.width, atlas.height, 'charts', atlas.chart_count, 'verts', len(vm))
+    log('atlas', atlas.width, atlas.height, 'texels per metre', round(atlas.texels_per_unit), 'charts', atlas.chart_count, 'verts', len(vm))
     low = lv[vm]
     write.normals = ln[vm]
-    N, A = bake(low, uv, idx.astype(int), (v, f), a.map)
+    N, A = bake(low, uv, idx.astype(int), (v, f), a.map, b)
     # glTF style: v runs down the image.
     Image.fromarray(np.round((N * 0.5 + 0.5) * 255).astype(np.uint8)).save(a.out + '-normal.webp', quality=90, method=6)
-    Image.fromarray(np.round(A * 255).astype(np.uint8)).resize((a.map // 2,) * 2, Image.BOX).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
+    Image.fromarray(np.round(A * 255).astype(np.uint8)).resize((a.map // a.shade,) * 2, Image.BOX).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
     write(a.out + '.bin', low, uv, idx, (fv, ff))
