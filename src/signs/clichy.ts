@@ -1,0 +1,91 @@
+import { arc, type Form } from './pen.ts'
+import { dot, letter, strip } from './sticks.ts'
+import type { Sign } from './relief.ts'
+
+// The Place Clichy shop. Tall letters of one thin round-ended strip stand off
+// the plaster. Every edge is read from A45499S, straightened on the wall
+// at 300 pixels per metre, and written down here as those pixels.
+type Mark = [letter: string, left: number, right?: number]
+const cap = 0.362,
+  thick = 0.028
+const metres = (px: number) => px / 300 - 2
+function row(foot: number, marks: Mark[]): Form[] {
+  return marks.flatMap(([c, l, r]) => {
+    const x = metres(l)
+    // A colon spread to the top and foot of the line parts the plain uprights.
+    if (c === ':') return [foot + 0.012, foot + cap - 0.012].map((y) => dot([x, y], 0.017))
+    if (r === undefined) return letter('I', x - thick / 2, x + thick / 2, foot, cap, thick)
+    return letter(c, x, metres(r), foot, cap, thick)
+  })
+}
+const feet = [0.99, 0.57, 0.13]
+// prettier-ignore
+const corner: Mark[][] = [
+  [['I', 172], [':', 199], ['I', 228], ['T', 272, 305], ['O', 315, 350], ['I', 370], ['L', 390, 424],
+    ['E', 442, 475], ['T', 487, 522], ['T', 542, 577], ['E', 592, 625], ['S', 639, 674], ['M', 714, 750],
+    ['O', 766, 804], ['D', 819, 854], ['E', 870, 902], ['S', 916, 950], ['I', 986], [':', 1005], ['I', 1024]],
+  [['I', 175], ['A', 196, 230], ['R', 243, 277], ['T', 285, 320], ['I', 338], ['C', 358, 394],
+    ['L', 410, 444], ['E', 460, 492], ['S', 509, 544], ['D', 581, 616], ['E', 633, 666], ['S', 693, 727],
+    ['P', 747, 781], ['O', 799, 835], ['R', 859, 893], ['T', 903, 937], ['S', 949, 984], ['I', 1024]],
+  [['I', 177], [':', 202], ['I', 228], [':', 255], ['I', 282], ['A', 325, 359], ['M', 373, 412],
+    ['E', 427, 461], ['U', 476, 514], ['B', 527, 563], ['L', 579, 613], ['E', 628, 661], ['M', 677, 716],
+    ['E', 734, 767], ['N', 782, 820], ['T', 833, 869], ['I', 905], [':', 935], ['I', 965], [':', 994], ['I', 1024]],
+]
+// prettier-ignore
+const front: Mark[][] = [
+  [['I', 202], [':', 231], ['I', 262], ['T', 316, 351], ['A', 357, 391], ['P', 405, 440], ['I', 458],
+    ['S', 479, 514], ['D', 550, 584], ['O', 610, 646], ['R', 664, 698], ['I', 716], ['E', 735, 769],
+    ['N', 783, 820], ['T', 833, 868], ['I', 918], [':', 947], ['I', 978]],
+  [['I', 205], [':', 224], ['I', 243], [':', 263], ['I', 283], ['A', 315, 348], ['M', 365, 404],
+    ['E', 414, 447], ['U', 461, 499], ['B', 514, 548], ['L', 562, 596], ['E', 610, 646], ['M', 661, 698],
+    ['E', 712, 744], ['N', 759, 797], ['T', 806, 841], ['I', 886], [':', 910], ['I', 935], [':', 957], ['I', 980]],
+  [['L', 203, 238], ['A', 252, 288], ['M', 322, 359], ['A', 372, 407], ['I', 421], ['S', 438, 474],
+    ['O', 487, 523], ['N', 532, 570], ['D', 614, 650], ['E', 667, 699], ['S', 714, 749], ['T', 803, 836],
+    ['A', 837, 866], ['P', 883, 918], ['I', 936], ['S', 952, 986]],
+]
+const lines = (rows: Mark[][]) => rows.flatMap((marks, i) => row(feet[i], marks))
+
+export type ClichyFace = 'corner' | 'front' | 'east' | 'west'
+export function clichySign(face: ClichyFace): () => Sign {
+  return () => {
+    const raised = { depth: 0.025, gap: 0.009 }
+    if (face === 'corner') return { ...raised, forms: lines(corner) }
+    if (face === 'front') return { ...raised, forms: lines(front) }
+    if (face === 'east') {
+      const set = (text: string, foot: number) => {
+        const w = 1.02 / (text.length - (text.includes('I') ? 0.7 : 0))
+        let x = -0.51
+        return [...text].flatMap((c) => {
+          const step = c === 'I' ? w * 0.3 : w,
+            at = x
+          x += step
+          return letter(
+            c,
+            at + (c === 'I' ? 0 : w * 0.12),
+            at + (c === 'I' ? step : w * 0.88),
+            foot,
+            0.63,
+            0.034,
+          )
+        })
+      }
+      return { ...raised, forms: [...set('PLACE', 0.785), ...set('CLICHY', 0.065)] }
+    }
+    const t = 0.026
+    return {
+      ...raised,
+      forms: [
+        [arc(0, 0, 0.206, 0.206, 0, 360, 40).slice(1), arc(0, 0, 0.18, 0.18, 360, 0, 40).slice(1)],
+        ...strip(arc(0, 0, 0.125, 0.125, 28, 332, 30), t),
+        ...strip(
+          [
+            [-0.032, -0.182],
+            [-0.032, 0.187],
+          ],
+          t,
+        ),
+        ...strip(arc(-0.032, 0.088, 0.078, 0.078, -90, 90, 14), t),
+      ],
+    }
+  }
+}

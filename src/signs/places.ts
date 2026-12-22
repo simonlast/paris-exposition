@@ -5,7 +5,11 @@ import { poland as polish } from '../cours/poland.ts'
 import { form, site } from '../south/louvreSites.ts'
 import { czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
-import { inscribe } from './relief.ts'
+import { rect } from './pen.ts'
+import { salon } from '../south/hotelSites.ts'
+import { diamonds } from './esplanade.ts'
+import { dome } from '../south/diamantaireSites.ts'
+import { inscribe, type Sign } from './relief.ts'
 
 // Signs of pavilions that are built off the main thread. Only the main thread
 // can hang signs, so their walls carry no letters of their own.
@@ -49,7 +53,14 @@ function cours() {
     group(0, 0, polish.gate, 180, () => inscribe('poland-gate', polandGate, 0.26, 4.62, 0.15))
   })
 }
+function esplanade() {
+  group(dome.x, 0, dome.z, 0, () => {
+    for (let k = 2; k < 8; k += 4)
+      group(0, 0, 0, k * 45, () => inscribe('diamond', diamonds, 0, 1.5, dome.wall - 0.04))
+  })
+}
 export function placeSigns() {
+  esplanade()
   louvre()
   goldscheider()
   cours()

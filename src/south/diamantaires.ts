@@ -10,7 +10,6 @@ import { both, group, relief } from '../kit.ts'
 import { fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { polished, tile, type Panel } from './galleryWall.ts'
-import { words } from './gardenPavilions.ts'
 import { dome } from './diamantaireSites.ts'
 
 const white = 0xe9e6dc,
@@ -233,7 +232,7 @@ function windowFrame() {
   }
   return fuse(...parts)
 }
-function windowGlass(lettered: boolean) {
+function windowGlass() {
   const room = (x: number, y: number) => {
     const t = (y - sill) / (lintel - sill)
     // White nets hang at the sides, and the room is dim behind.
@@ -251,20 +250,6 @@ function windowGlass(lettered: boolean) {
       room,
     ),
   ]
-  if (lettered) {
-    const say = (t: string, x: number, y: number, w: number, h: number) =>
-      parts.push(...words(t, x, y, w, h, h * 0.16, 0xf3f0e6).map((g) => g.translate(0, 0, wall - 0.04)))
-    say('PIERRES PRÉCIEUSES', 0, 2.42, 0.86, 0.075)
-    say('ET DES LAPIDAIRES', 0, 2.31, 0.76, 0.075)
-    say('TAILLERIE DE DIAMANTS', 0, 2.05, 0.94, 0.07)
-    for (const [t, x, w] of [
-      ['SERTISSAGE', -0.85, 0.32],
-      ['CLIVAGE', -0.35, 0.24],
-      ['DEBRUTAGE', 0.27, 0.32],
-      ['SCIAGE', 0.82, 0.24],
-    ] as const)
-      say(t, x, 1.56, w, 0.055)
-  }
   const g = fuse(...parts)
   g.name = 'glazed diamond window'
   return g
@@ -594,8 +579,7 @@ export function diamantaires(_p: Place) {
         whole('door-glass', doorGlass)
       } else {
         whole('window', windowFrame)
-        const lettered = k % 2 === 0
-        whole('window-glass' + lettered, () => windowGlass(lettered))
+        whole('window-glass', windowGlass)
       }
       group(0, 0, 0, 22.5, () => {
         whole('column', column, 0, 0, dome.corner)

@@ -3,6 +3,8 @@
 // A45579S, A45494 and A46723S, part of the garden side in A47055S. The west side
 // repeats the east.
 import * as T from 'three'
+import { solid } from '../signs/solid.ts'
+import { letter } from '../signs/sticks.ts'
 import type { Place } from '../model.ts'
 import { beam, both, box, drum, finish, group, relief } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
@@ -305,48 +307,6 @@ const balconet = () =>
   )
 
 // Roof sign: open letters of thin tube in a wire frame.
-const strokes: Record<string, number[][]> = {
-  R: [
-    [0, 0, 0, 1],
-    [0, 1, 0.7, 1],
-    [0.7, 1, 0.8, 0.75],
-    [0.8, 0.75, 0.7, 0.5],
-    [0.7, 0.5, 0, 0.5],
-    [0.4, 0.5, 0.85, 0],
-  ],
-  U: [
-    [0, 1, 0, 0.2],
-    [0, 0.2, 0.2, 0],
-    [0.2, 0, 0.65, 0],
-    [0.65, 0, 0.85, 0.2],
-    [0.85, 0.2, 0.85, 1],
-  ],
-  H: [
-    [0, 0, 0, 1],
-    [0.85, 0, 0.85, 1],
-    [0, 0.5, 0.85, 0.5],
-  ],
-  L: [
-    [0, 1, 0, 0],
-    [0, 0, 0.75, 0],
-  ],
-  M: [
-    [0, 0, 0, 1],
-    [0, 1, 0.45, 0.35],
-    [0.45, 0.35, 0.9, 1],
-    [0.9, 1, 0.9, 0],
-  ],
-  A: [
-    [0, 0, 0.42, 1],
-    [0.42, 1, 0.85, 0],
-    [0.17, 0.35, 0.68, 0.35],
-  ],
-  N: [
-    [0, 0, 0, 1],
-    [0, 1, 0.85, 0],
-    [0.85, 0, 0.85, 1],
-  ],
-}
 function sign() {
   const parts: T.BufferGeometry[] = [],
     grey = 0x6c6c64
@@ -364,11 +324,14 @@ function sign() {
   const w = 4.72
   for (const y of [0, 0.43]) bar(-w / 2, y, w / 2, y, 0.018)
   for (let i = 0; i <= 4; i++) bar((i / 4 - 0.5) * w, -0.42, (i / 4 - 0.5) * w, 0.43, 0.014)
-  for (const [i, ch] of [...'RUHLMANN'].entries())
-    for (const [x, y, X, Y] of strokes[ch]) {
-      const u = (i / 8 - 0.5) * w + 0.08
-      bar(u + x * 0.5, 0.05 + y * 0.33, u + X * 0.5, 0.05 + Y * 0.33, 0.022)
-    }
+  // Each letter between its own edges, read from A45579S.
+  const edges = [
+    -2.36, -1.84, -1.7, -1.22, -1.1, -0.63, -0.5, -0.05, 0.02, 0.53, 0.62, 1.1, 1.22, 1.72, 1.85, 2.34,
+  ]
+  const forms = [...'RUHLMANN'].flatMap((c, i) =>
+    letter(c, edges[2 * i], edges[2 * i + 1], 0, 0.43, 0.022),
+  )
+  parts.push(painted(solid(forms, -0.009, 0.009), grey))
   return fuse(...parts)
 }
 const notice = () => {
