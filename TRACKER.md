@@ -2,9 +2,15 @@
 
 [Scene atlas](research/atlas/README.md) · [User feedback and reproduction notes](FEEDBACK.md) · [Work log](LOG.md)
 
-**Current priorities and workstreams are in [REALISM.md](REALISM.md).**
+**This page is history.** It lists the milestones up to M95 and is no longer kept by hand. For what is current:
 
-## Active goal
+- [REALISM.md](REALISM.md): the plan and the order of work
+- [Open pull requests](https://github.com/simonlast/paris-exposition/pulls): what is being built now
+- [Work log](log/README.md): what each release tried, what worked and what did not
+- [Expert areas](crafts/README.md): the best method for each craft, and what is next
+- [FEEDBACK.md](FEEDBACK.md): what Simon has seen and what is still open
+
+## Goal at M95
 
 Iterate until all ten paired photographs have strong measured agreement and convincing visual quality from the plate and on foot. DELZA is the current reference for craftsmanship. The western quay remains the first open bridge milestone. A wider map is useful for navigation but does not imply completion. No simulated visitors in this phase.
 
