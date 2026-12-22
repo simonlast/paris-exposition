@@ -118,7 +118,8 @@ window.proof = {
     }
     return list
   },
-  // The picture a visitor standing still ends up with: wait until it stops changing.
+  // The picture a visitor standing still ends up with: wait until it stops changing,
+  // but for the last bits of a blend that goes on.
   async stand({ view, frames }) {
     let last,
       still = 0
@@ -126,7 +127,7 @@ window.proof = {
       draw(view, 0)
       const now = pixels()
       if (i >= frames - 1) {
-        const same = last && now.data.every((v, k) => v === last.data[k])
+        const same = last && now.data.every((v, k) => Math.abs(v - last.data[k]) <= 2)
         still = same ? still + 1 : 0
         last = now
         await new Promise((done) => setTimeout(done, 100))
