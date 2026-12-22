@@ -11673,7 +11673,7 @@
  "A45505": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "The reclining figures on the bases at the walks.",
+  "next": "The near seat is longer than ours.",
   "simon": [],
   "verdicts": [],
   "pictures": []
@@ -11682,6 +11682,30 @@
   "owner": "South esplanade",
   "matters": 5,
   "next": "Our wine tower stands about 1 m lower than in the plate.",
+  "simon": [],
+  "verdicts": [],
+  "pictures": []
+ },
+ "A47066": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "Water should show between the dark leaves and the tiles; ours grow too thick.",
+  "simon": [],
+  "verdicts": [],
+  "pictures": []
+ },
+ "A47087S": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "The clusters between the urn and La Maîtrise, and dustier flowers.",
+  "simon": [],
+  "verdicts": [],
+  "pictures": []
+ },
+ "A47088S": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "Water lilies in the pools, and the brown border round each cone.",
   "simon": [],
   "verdicts": [],
   "pictures": []

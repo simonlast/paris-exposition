@@ -27,13 +27,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A47087S",
-   "score": 85,
-   "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
-   "why": "Sèvres fountain close up, with Gant, La Maîtrise and the bridge pylon behind. Good for checking the layout",
-   "owner": "South esplanade"
-  },
-  {
    "id": "CNAM-II-26",
    "score": 83,
    "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
@@ -90,13 +83,6 @@
    "owner": "River and city"
   },
   {
-   "id": "A47066",
-   "score": 77,
-   "guess": "x -8, z 262, looking east-south-east (yaw 110). Fair: east wine tower stands to the right of the pavilion",
-   "why": "Front of the east Sèvres pavilion, its two reliefs and the fountain",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A45625S",
    "score": 77,
    "guess": "x -180, z -205, yaw 120, looking south-east. Rough: a carved Grand Palais front with a small white entrance stands behind on the left; near number 110 or 114 on the plan",
@@ -123,13 +109,6 @@
    "guess": "x -145, z -93, yaw -50, looking north-west. Rough: Spain is on the left with its ball-shaped shrubs and a tall building behind",
    "why": "The Yugoslav doorway with Spain beside it in one view. A strong test of the space between them",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47088S",
-   "score": 74,
-   "guess": "x 6, z 273, looking west-north-west (yaw 299). Fair: the Louvre balcony shows past the right end of the wall",
-   "why": "West Sèvres pavilion close up: door, reliefs, tiled pool and clipped trees",
-   "owner": "South esplanade"
   },
   {
    "id": "CNAM-II-73",
