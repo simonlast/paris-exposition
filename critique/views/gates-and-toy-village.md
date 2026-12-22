@@ -356,6 +356,39 @@ layout 2.5 · shape 3 · art 2.5 · materials 3.5 · planting 3 · light 2.5 · 
 
 **Next:** The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.
 
+## A47916S
+
+**Door of the Yugoslav pavilion** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47916S.webp" width="300" alt="Photograph A47916S"> |  |
+| Outline score |  |
+
+**release 27, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The trees are thin straight poles with boughs from one point; the photograph's are massive trunks that fork low into heavy limbs, one across the right edge of the door
+2. A curtain of limp hanging leaves covers the right half of the painted group over the door and the arcade
+3. The painted group is blurred brown smears with a pale halo; the photograph shows modelled ribs, arms and white folds of cloth
+4. The carving of the pilasters is one repeated leaf stem with bare strips; the photograph has dense, shallow, irregular carving over every shaft, with fine curls at the heads
+5. The bands above and below the name are rows of identical pyramids; the photograph has slanted, uneven notches
+6. The white house behind shows too much of its front: its window has random wires instead of a diamond lattice, and the sloping ledge is missing
+7. The lamp post, the forked tree beside it and the round grating are missing, and the chairs stand upright though folded flat
+8. The plaster has an even weave like cloth, the wood one orange-brown tone
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 carved door and grilles | fail | fail | repeated leaf stems |
+| 02 lettering | fail | fail | identical pyramids |
+| 03 painted group over the door | fail | fail | leaf curtain |
+| 04 white house behind | fail | fail | random wires |
+| 05 near trunk and boughs | fail | fail | thin column |
+| 06 ground chairs and shrubs | fail | fail | folded chairs |
+
+**Next:** The trees are thin straight poles with boughs from one point; the photograph's are massive trunks that fork low into heavy limbs, one across the right edge of the door
+
 ## A45675S
 
 **Way in to the toy village** · matters 3 of 5

@@ -21501,5 +21501,77 @@
    }
   ],
   "pictures": []
+ },
+ "A47916S": {
+  "owner": "Gates and toy village",
+  "matters": 3,
+  "next": "The trees are thin straight poles with boughs from one point; the photograph's are massive trunks that fork low into heavy limbs, one across the right edge of the door",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The trees are thin straight poles with boughs from one point; the photograph's are massive trunks that fork low into heavy limbs, one across the right edge of the door",
+     "A curtain of limp hanging leaves covers the right half of the painted group over the door and the arcade",
+     "The painted group is blurred brown smears with a pale halo; the photograph shows modelled ribs, arms and white folds of cloth",
+     "The carving of the pilasters is one repeated leaf stem with bare strips; the photograph has dense, shallow, irregular carving over every shaft, with fine curls at the heads",
+     "The bands above and below the name are rows of identical pyramids; the photograph has slanted, uneven notches",
+     "The white house behind shows too much of its front: its window has random wires instead of a diamond lattice, and the sloping ledge is missing",
+     "The lamp post, the forked tree beside it and the round grating are missing, and the chairs stand upright though folded flat",
+     "The plaster has an even weave like cloth, the wood one orange-brown tone"
+    ],
+    "holds": "The name has the right words, layout and letter shapes, and the door, its grilles and the wall behind stand as in the photograph",
+    "close": [
+     {
+      "name": "01 carved door and grilles",
+      "real": false,
+      "true": false,
+      "worst": "repeated leaf stems"
+     },
+     {
+      "name": "02 lettering",
+      "real": false,
+      "true": false,
+      "worst": "identical pyramids"
+     },
+     {
+      "name": "03 painted group over the door",
+      "real": false,
+      "true": false,
+      "worst": "leaf curtain"
+     },
+     {
+      "name": "04 white house behind",
+      "real": false,
+      "true": false,
+      "worst": "random wires"
+     },
+     {
+      "name": "05 near trunk and boughs",
+      "real": false,
+      "true": false,
+      "worst": "thin column"
+     },
+     {
+      "name": "06 ground chairs and shrubs",
+      "real": false,
+      "true": false,
+      "worst": "folded chairs"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
