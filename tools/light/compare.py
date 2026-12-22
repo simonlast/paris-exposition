@@ -25,18 +25,19 @@ def develop(c):
     rows, cols = np.mgrid[0:small.shape[0], 0:small.shape[1]]
     near = (((cols + 0.5) / small.shape[1] - 0.5) / 0.42) ** 2 + (((rows + 0.5) / small.shape[0] - 0.55) / 0.38) ** 2
     weight = np.exp(-near) * (1 - 0.65 * np.clip((small - 0.7) / 0.6, 0, 1))
-    mean = np.exp((np.log(np.clip(small, 0.004, 0.8)) * weight).sum() / weight.sum())
-    asked = (0.27 / mean) ** 0.8
-    iris = np.clip(asked, 1, 4.6) * np.clip((asked / 12) ** 1.4, 1, 2.6)
+    mean = np.exp((np.log(np.clip(small, 0.002, 0.8)) * weight).sum() / weight.sum())
+    iris = np.clip((0.2 / mean) ** 0.55, 1, 12)
     veil = sum(gaussian_filter(c, (s, s, 0)) for s in (10, 25, 60)) / 3
-    c = (c * 0.955 + 0.045 * np.minimum(veil, 2.5)) * iris * 1.12
+    share = 0.03 / iris
+    c = (c * (1 - share) + share * np.minimum(veil, 2.5)) * iris
     h, w = c.shape[:2]
     y, x = np.mgrid[0:h, 0:w]
     c = c * (1 - 0.32 * (((x + 0.5) / w - 0.5) ** 2 + ((y + 0.5) / h - 0.5) ** 2))[..., None]
-    first = c * (c + 0.072) / (c * (c + 0.09) + 0.182)
-    t = np.maximum(0, c - 0.004)
-    film = ((t * (6.2 * t + 0.5)) / (t * (6.2 * t + 1.7) + 0.06)) ** 2.2
-    v = np.clip(first * 0.28 + film * 0.72, 0, 1)
+    c = np.maximum(c, 1e-5)
+    # depthOfShade in contact.ts
+    deep = 1.4
+    t = 0.5 * c * ((c @ LUMA)[..., None] / 0.42) ** (deep - 1) + 0.21 * (c / 0.42) ** deep
+    v = np.clip(t * (1 + t**1.6) ** -0.625, 0, 1)
     v = np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - 0.055)
     return (v * 255 + 0.5).astype('u1'), iris
 

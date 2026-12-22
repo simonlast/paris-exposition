@@ -11,6 +11,12 @@ T.ShaderChunk.opaque_fragment += `
 gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,40.) : vec3(0.);
 `
 
+// How far light and shade part in the picture, for the whole fair at once. One
+// is what the light itself gives, softened only near white. Simon, 22 December
+// 2026: "nice photographic quality with deep shadows ... even if it's not like
+// totally like your eye would see ... we don't want to go too far".
+export const depthOfShade = 1.4
+
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
 // The pixel read from each block of four by four.
@@ -105,6 +111,7 @@ export function contactPass() {
     strength: { value: 1 },
     gain: { value: 1 },
     walk: { value: 1 },
+    deep: { value: depthOfShade },
     // Toward the sun in eye space, and the share of its light that clouds pass.
     sun: { value: new T.Vector4() },
     // The city beyond the fair recedes as the eye climbs.
@@ -125,37 +132,27 @@ export function contactPass() {
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
-   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk,deep;uniform vec4 sun;
    uniform float recession,crisp;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
-   // About four percent of the light spreads widely around bright sky and
+   // About three percent of the light spreads widely around bright sky and
    // sunlit stone. Four taps hide the blocks of each small level.
-   // The same light says how bright this part of the view is. Only levels close
-   // to the pixel count, so a dark tree against the sky gets no halo.
-   vec3 veil(float here,out float around){
+   vec3 veil(){
     // Half a texel each way makes four plain reads one smooth curve. A turn that
     // varied from pixel to pixel drew fine ripples along every bright edge.
     vec2 spin=vec2(.7071);
     vec3 sum=vec3(0.);
-    vec2 near=vec2(here,1.)*.05;
     for(int k=0;k<4;k++){
      float level=float(k)*1.3+3.6;
      vec2 r=pixels*exp2(level)*.72;
      vec2 a=spin*r,b=vec2(-spin.y,spin.x)*r;
-     vec3 part=(textureLod(frame,st+a,level).rgb+textureLod(frame,st-a,level).rgb
-      +textureLod(frame,st+b,level).rgb+textureLod(frame,st-b,level).rgb)*.25;
-     sum+=part*.25;
-     float tone=log2(dot(part,vec3(.2126,.7152,.0722))+.002);
-     float alike=exp(-.25*(tone-here)*(tone-here))+.02;
-     near+=vec2(tone,1.)*alike;
+     sum+=(textureLod(frame,st+a,level).rgb+textureLod(frame,st-a,level).rgb
+      +textureLod(frame,st+b,level).rgb+textureLod(frame,st-b,level).rgb)*.0625;
     }
-    around=near.x/near.y;
     return sum;
    }
-   // Negative and print response of Hejl and Burgess-Dawson: a soft toe,
-   // steady midtones and highlights that lose colour as they saturate.
    flat in float iris;flat in vec3 glare;
    float ripple(float a,float k,float s){
     a*=k; float i=floor(a),f=fract(a);
@@ -185,9 +182,15 @@ export function contactPass() {
     float veil=.42/(1.+away*away/130.);
     return glare.x*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
    }
-   vec3 filmPrint(vec3 c){
-    vec3 x=max(vec3(0.),c-.004);
-    return pow((x*(6.2*x+.5))/(x*(6.2*x+1.7)+.06),vec3(2.2));
+   // One response for the walk and the photographs. Above and below the tone of
+   // pale stone in the sun, light and shade part by the power of deep, as on a
+   // contrasty plate. Half of it goes by brightness and half by colour, or deep
+   // shade turns gaudy. White is only reached slowly.
+   vec3 develop(vec3 c){
+    c=max(c,vec3(1e-5));
+    float l=dot(c,vec3(.2126,.7152,.0722));
+    vec3 t=.5*c*pow(l/.42,deep-1.)+.21*pow(c/.42,vec3(deep));
+    return t*pow(1.+pow(t,vec3(1.6)),vec3(-.625));
    }
    void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
@@ -217,28 +220,17 @@ export function contactPass() {
      source=recede(source,metres,eye,recession);
      rgb=recede(rgb,metres,eye,recession);
     }
-    // A common photographic response keeps the same middle grey as contact
-    // shading fades. Compress highlights and keep dark shop details legible.
     vec3 c=gain*iris*mix(source,rgb,strength);
-    vec3 printLight=c*(c+.072)/(c*(c+.09)+.182);
-    vec3 plate=mix(min(c,1.),printLight,.54);
     if(walk>0.){
-     float around;
-     vec3 scattered=veil(log2(dot(source,vec3(.2126,.7152,.0722))+.002),around);
-     // A wide open eye would turn the same veil into fog.
-     c=mix(c,gain*iris*min(scattered,vec3(2.5)),.045/iris)*1.12;
-     // Hold back bright parts and open up dark ones a little, as a printer
-     // does under the enlarger.
-     around+=log2(gain*iris*1.12);
-     // An eye opened wide for a room does not get this help: its corners stay dark.
-     c*=exp2(1.7*tanh(.09*max(0.,-1.74-around))*smoothstep(3.2,1.4,iris)-.12*max(0.,around+.15));
+     // A wide open eye would turn the veil into fog.
+     c=mix(c,gain*iris*min(veil(),vec3(2.5)),.03/iris);
      c+=dazzle();
      vec2 q=st-.5;
      c*=1.-.32*dot(q,q);
-     plate=mix(printLight,filmPrint(c),.72);
-     // Under one display level. Prevents bands across the sky.
-     plate+=(seed-.5)*.0028*sqrt(plate);
     }
+    vec3 plate=develop(c);
+    // Under one display level. Prevents bands across the sky.
+    if(walk>0.)plate+=(seed-.5)*.0028*sqrt(plate);
     gl_FragColor=vec4(plate,1.);
     #include <colorspace_fragment>
    }`,
@@ -398,17 +390,16 @@ export function contactPass() {
      float l=gain*dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722));
      vec2 q=(u-vec2(.5,.45))/vec2(.42,.38);
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
-     sum+=vec2(log(clamp(l,.004,.8)),1.)*w;
+     sum+=vec2(log(clamp(l,.002,.8)),1.)*w;
     }
-    float asked=pow(.27/exp(sum.x/sum.y),.8);
-    // A room lit by one window stays dim, and only the darkest open the eye
-    // further.
-    float wanted=clamp(asked,1.,4.6*reach)*clamp(pow(asked/12.,1.4),1.,2.6);
+    // The eye makes up for about half of what the light lacks, so shade outdoors
+    // stays shade, and a dark room is darker than the street but can be read.
+    float wanted=min(clamp(pow(.2/exp(sum.x/sum.y),.55),1.,12.)*reach,14.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
     // Eyes take longer to open than to close.
-    float pace=lapse<0.||!(before>=.4&&before<=13.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
+    float pace=lapse<0.||!(before>=.4&&before<=15.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
