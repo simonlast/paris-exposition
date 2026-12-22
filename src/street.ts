@@ -728,7 +728,7 @@ function block(
       put(cube, bronze, iron, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
       if (!outer) {
         at(x, deck(0, z), z, -Math.PI / 2)
-        dumas(put, m, cube, plane, column)
+        dumas(put, m, cube, plane)
       }
       return
     }
