@@ -30,7 +30,7 @@ The right bank from the avenue Victor-Emmanuel III to the Pont de l'Alma: the Fr
 | A120 Q | Graveyard | A45615S, A45616S | French village |
 | A132 | School, Paul Génuys | A47054S, A47053S | French village |
 | A124 | Maison de Bretagne | A45689S, A47993, A45610S | French village |
-| A128 | Village restaurant, seen between trees | None known | French village |
+| A128 | Village restaurant and the benches beside it. **Built** | Roofs only, air photographs A-144_0024 and 0026 | Outline |
 | A142bis | Souks below the quay wall | None known | Outline |
 | A150bis | Maison isotherme | None known | Outline |
 
@@ -42,6 +42,8 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 ## Built
 
+- **Village restaurant**, A 128 (`src/albert/restaurant.ts`, numbers in `quay.ts`). No photograph from the ground is known. Seen in A-144_0024, whose camera is solved: the terrace roof with its bowed front, the glazed attic, the two towers, the white blinds between posts. Walls and posts are from plate IX. Inferred: colours, the street side, tables and chairs. The kitchens and stairs stay shut.
+- **Eight rows of benches** on a platform beside it, plot 8 of plate IX. Only the plan is known.
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
 - **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn.
 - **North Africa** (`src/albert/maghreb.ts`, numbers in `maghrebPlan.ts`, tiles by `tools/maghreb.py`). Seen: the whole river front, from the four comparisons. Inferred: the other three walls, the roofs behind the parapets, the hall behind the doors.

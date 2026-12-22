@@ -1,5 +1,5 @@
 import { Form } from '../cours/form.ts'
-import { lowerQuay, tower } from './quay.ts'
+import { lowerQuay, restaurant, tower } from './quay.ts'
 
 // Parapet, retaining wall and steps of the lower quay, in the frame of plate IX. The parapet
 // is that of plate CNAM-II-42: long blocks over a course that stands back a little. The wall
@@ -28,7 +28,7 @@ export function lowerQuayWalls() {
   }
   low(west, tower.x)
   low(tower.x + tower.w, stair.l - 0.34)
-  low(stair.r + 0.34, east)
+  low(stair.r + 0.34, restaurant.gates[0][0] - 0.2)
   // The wall down to the quay, in courses of dressed stone under a flat coping.
   const face = (l: number, r: number) => {
     const n = 6,
@@ -38,7 +38,7 @@ export function lowerQuayWalls() {
   }
   face(west, tower.x)
   face(tower.x + tower.w, stair.l - 0.3)
-  face(stair.r + 0.3, east)
+  face(stair.r + 0.3, restaurant.terrace.l)
   // Steps, with a wall and a sloping coping on each side.
   const { l, r, head, foot, steps } = stair,
     going = (foot - head) / steps,
@@ -61,7 +61,7 @@ export function lowerQuayWalls() {
     [east, -1],
   ])
     f.at(x, 0, 0, s * -90, () => {
-      const [a, b] = s > 0 ? [-50.4, -parapet[0]] : [parapet[0], 50.4]
+      const [a, b] = s > 0 ? [-47.1, -parapet[0]] : [27.2, 46.5]
       course(a, b, -0.1, 0.38, -0.23, 0.42, 1.7)
       course(a, b, 0.28, high - 0.28, -0.23, 0.47, 1.55)
       for (let i = 0; i < 6; i++) course(a, b, floor + (i * -floor) / 6, -floor / 6, -0.12, 0.3, 1.15)

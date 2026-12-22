@@ -1,6 +1,7 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { cresHit } from './cresPlan.ts'
 import { moves } from '../south/sevresSites.ts'
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
@@ -53,6 +54,10 @@ export const outer = {
   // The quay itself and the house on it are drawn in the frame of plate IX.
   'Lower quay': { x: -389.9, z: -63.4, bearing: -5.54 },
   'Maison Carde': { x: -389.9, z: -63.4, bearing: -5.54 },
+  // The publisher Georges Crès on the esplanade, in site metres, .55 m south of plan IV as
+  // the lawn round it lies in the vertical photograph from the air.
+  Crès: { x: 0, z: 0.55, bearing: 0 },
+  'Restaurant du village': { x: -389.9, z: -63.4, bearing: -5.54 },
 }
 // Metres for one unit of the model, where photographs gave the shape and the plan
 // the size.
@@ -63,6 +68,7 @@ export const outerSize: Partial<Record<keyof typeof outer, number>> = {
 }
 // Which pavilion stands on a plot of the site plan.
 export const outerPlots: Record<string, keyof typeof outer> = {
+  '42': 'Crès',
   '62b': 'Restaurant japonais',
   '63': 'Autriche',
   '63b': 'Autriche',
@@ -79,6 +85,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '112': "L'Esprit Nouveau",
   '118': "L'Art en Alsace",
   '119': "Maison d'Alsace",
+  '122': 'Restaurant du village',
   '128': 'Bretagne',
   '136': 'Transformer',
 }
@@ -252,8 +259,9 @@ export const passages = [
 
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
-  // The tower is part of the quay it stands on.
-  if (ref === '136') return quayHit(x, z, pad)
+  // The tower and the restaurant are part of the quay they stand on.
+  if (ref === '136' || ref === '122') return quayHit(x, z, pad)
+  if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
   const {
     x: X,
     z: Z,

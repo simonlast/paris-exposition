@@ -52,6 +52,8 @@ import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
 import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { cres } from '../outer/cres.ts'
+import { villageRestaurant } from '../albert/restaurant.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
 import { bretonHouse } from '../outer/bretagne.ts'
@@ -238,6 +240,8 @@ export const coursForms = {
   Transformer: () => transformer(),
   'Lower quay': () => lowerQuayWalls(),
   'Maison Carde': () => cardeHouse(),
+  'Restaurant du village': () => villageRestaurant(),
+  Crès: () => cres(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),

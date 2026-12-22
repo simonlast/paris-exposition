@@ -1258,5 +1258,31 @@
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
   ]
+ },
+ "pop-00158918": {
+  "type": "photograph",
+  "title": "Pavillon Georges Crès et Cie",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00158918",
+  "shows": "The front from the south-west in the rain, printed mirrored: wedges, frieze, shop windows, wing with its rooflight, shrubs.",
+  "supports": [
+   "42"
+  ],
+  "licence": "Link only"
+ },
+ "pop-00159407": {
+  "type": "photograph",
+  "title": "Pavillon Georges Crès et Cie",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Ministère de la Culture, Mémoire",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159407",
+  "shows": "The double door of wrought iron by Schwartz, the oval with the monogram and the word ENTRÉE.",
+  "supports": [
+   "42"
+  ],
+  "licence": "Link only"
  }
 }

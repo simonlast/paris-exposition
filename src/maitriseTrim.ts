@@ -15,6 +15,8 @@ import {
   terrace,
   terraceEdge,
 } from './maitriseGarden.ts'
+import { tub, wedges } from './outer/cresPlan.ts'
+import { outer } from './outer/plan.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import {
   ExtrudeGeometry,
@@ -585,12 +587,12 @@ function trimmed(points: [number, number][], out: number) {
   })
 }
 function figureGround() {
-  const outer = trimmed(figureLawn, 0.5),
-    [x0, z0] = outer[0]
+  const edge = trimmed(figureLawn, 0.5),
+    [x0, z0] = edge[0]
   relief(
     'flag-maitrise-lawn-edge',
     () =>
-      new ExtrudeGeometry(new Shape(outer.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
+      new ExtrudeGeometry(new Shape(edge.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
         depth: 0.1,
         bevelEnabled: false,
       }).rotateX(-Math.PI / 2),
@@ -641,6 +643,49 @@ function figureGround() {
     })
   }
   grow('privet', mass)
+  bookshopPlants()
+}
+// Round the pavilion of Crès. The south side is read through the camera of the ministry's
+// photograph 00158918: five small firs before the wall, a low bush in flower at the kerb and
+// dark shrubs that rise behind it. The shrubs of the north side stand where plan IV draws them.
+function bookshopPlants() {
+  for (const [x, z, h] of [
+    [11.85, 211.95, 0.95],
+    [12.25, 212.35, 1.05],
+    [12.7, 212.85, 0.9],
+    [13.1, 213.2, 1.1],
+    [13.6, 213.6, 1],
+  ])
+    conifer(x, z, 0.36, h, 0.1)
+  conifer(14.7, 213.9, 0.55, 2.05, 0.1)
+  conifer(15.7, 213.7, 0.6, 2.4, 0.1)
+  for (const [x, z, r, h] of [
+    [15.3, 214.6, 0.7, 1.7],
+    [16.7, 214.5, 1, 2.9],
+    [18.2, 214.1, 1, 3.3],
+    [19.9, 214.6, 1.2, 4.1],
+    [21.6, 214, 1.1, 3.4],
+    [23.3, 214.4, 1.1, 2.9],
+    [17.6, 215.3, 0.7, 1.4],
+    [15.8, 196.9, 0.55, 1.2],
+    [17.5, 196.9, 0.6, 1.5],
+    [18.2, 195.8, 0.6, 1.7],
+    [18.7, 197, 0.65, 1.6],
+    [20.5, 196.6, 0.7, 2],
+    [22.4, 196.2, 0.9, 2.4],
+  ])
+    bush(x, z, r, h, 0.1)
+  mound(10.4, 215.3, 0.95, { y: 0.1, rise: 0.62, flowers: 'white' })
+  mound(11.35, 215.75, 0.7, { y: 0.1, rise: 0.5, flowers: 'white' })
+  // The round tubs under the three noses, loosely filled.
+  for (const w of wedges) {
+    const [x, z] = [w.nose + 0.3, w.at + outer.Crès.z]
+    mound(x, z, tub - 0.14, { y: 0.14, rim: 0.215, rise: 0.4, drop: 0.12, flowers: 'white' })
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * (0.5 + (i + 0.5) / 5)
+      bush(x + 0.62 * Math.cos(a), z + 0.62 * Math.sin(a), 0.26, 0.62 + 0.13 * Math.sin(i * 2.7 + z), 0.13, true)
+    }
+  }
 }
 function roses() {
   for (const [k, { x, z, w, d }] of roseBeds.entries()) {
