@@ -22,3 +22,5 @@ Each has its measures written in. They show the method; they are not general too
 13. `bareback.py`: a back for a figure seen only from the front, after `solid.py` one folder up has closed the shape. Put a floor
     plate under the raw shape first. Two plates of the same view can also be aligned and averaged (`cv2.findTransformECC`), which
     halves the grain and invents nothing.
+14. `crisp.py`: closing a shape softens it. This moves the closed skin back towards the raw one in chosen zones only
+    (hands, braid, folds). Over a whole body it brings ridges back into the hair, neck and arms.
