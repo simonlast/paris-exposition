@@ -22,6 +22,8 @@ type Look = {
   runs?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
+  // Another colour below this height, in metres.
+  low?: { under: number; colour: number }
 }
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
