@@ -32,6 +32,17 @@ type Picture = {
   views: Map<string, GPUTextureView>
   ids: Map<string, number>
 }
+/** A way to the card itself, past WebGL. */
+export type Card = {
+  device: GPUDevice
+  epoch(): number
+  submit(): void
+  encoder(): GPUCommandEncoder
+  after(then: () => void): void
+  textureOf(picture: WebGLTexture): GPUTexture
+  pictureFrom(gpu: GPUTexture): WebGLTexture
+  drawIndirect(index: GPUBuffer, args: GPUBuffer, offset: number): void
+}
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
   color: (Side | undefined)[]
@@ -156,6 +167,7 @@ export async function glOver(
     'maxVertexAttributes',
     'maxInterStageShaderVariables',
     'maxUniformBufferBindingSize',
+    'maxStorageBuffersPerShaderStage',
   ] as const)
     limits[k] = adapter.limits[k]
   const device = await adapter.requestDevice({ requiredFeatures: features, requiredLimits: limits })
@@ -1763,6 +1775,41 @@ export async function glOver(
         if (p) drawList(p, type, counts, ca, offsets, oa, copies, na, n)
       },
     },
+    // Not of WebGL: a way to the card itself, for what it can do alone (card.ts).
+    MARQUETRY_card: {
+      device,
+      /** Goes up when what was asked of the card so far has been handed over. */
+      epoch: () => epoch,
+      submit,
+      /** Where the work that belongs before the next draw is written down. */
+      encoder() {
+        endPass()
+        return begin()
+      },
+      /** Called once the present work is handed over. */
+      after: (then: () => void) => void later.push(then),
+      /** What the card calls a picture. It is taken to be read before the next draw. */
+      textureOf(picture: WebGLTexture) {
+        const p = picture as Picture
+        p.used = epoch
+        return p.gpu!
+      },
+      /** A picture that the card fills by itself, for the programs. */
+      pictureFrom(gpu: GPUTexture): WebGLTexture {
+        const p = pictureOf('2d')
+        Object.assign(p, { gpu, format: gpu.format, w: gpu.width, h: gpu.height })
+        p.set[C.TEXTURE_MIN_FILTER] = p.set[C.TEXTURE_MAG_FILTER] = C.NEAREST
+        return p
+      },
+      /** Draw as many triangles as the card has counted. */
+      drawIndirect(index: GPUBuffer, args: GPUBuffer, offset: number) {
+        const p = ready(C.TRIANGLES)
+        if (!p) return
+        p.setIndexBuffer(index, 'uint32')
+        set.index = undefined
+        p.drawIndexedIndirect(args, offset)
+      },
+    } satisfies Card,
   }
   const L = device.limits
   const state = (k: number, v: () => Any) => [k, v] as const

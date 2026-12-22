@@ -193,6 +193,7 @@ export async function world(
   const joined = probe?.apart
     ? undefined
     : joinParts(renderer, scene, new URLSearchParams(location.search).has('core'))
+  if (probe) probe.joined = joined
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     const core = new URLSearchParams(location.search).get('core')
@@ -360,7 +361,10 @@ export async function world(
       drawSite(renderer)
       probe?.end()
     }
-    if (updateShadow(v, lens)) {
+    // Shapes that were on their way when a shadow was drawn.
+    const recast = joined?.recast()
+    if (recast) drawSite(renderer)
+    if (updateShadow(v, lens) || recast) {
       sun.updateMatrixWorld()
       sun.target.updateMatrixWorld()
       renderer.shadowMap.needsUpdate = true

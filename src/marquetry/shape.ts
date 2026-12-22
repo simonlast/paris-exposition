@@ -19,7 +19,13 @@ export type Job = {
   layout: Layout
 }
 /** A shape in pieces, ready to be kept or sent (file.ts). */
-export type Packed = { head: Uint32Array<ArrayBuffer>; body: Uint8Array<ArrayBuffer> }
+import type { Source } from './store.ts'
+export type Packed = {
+  head: Uint32Array<ArrayBuffer>
+  body: Uint8Array<ArrayBuffer>
+  /** Where the body is, if it did not come along. */
+  source?: Source
+}
 export type Cutter = (job: Job) => Promise<Packed | undefined>
 
 export const smallest = 256
