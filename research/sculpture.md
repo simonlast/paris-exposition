@@ -89,5 +89,5 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 ## Carving on the pylon of the Cour des Métiers
 
 - Plates: A47122S and A47125S, two faces of the pylon with the same carving, about 160 by 535 plate pixels each. Sculptor not known to us.
-- Shape: `tools/court_builder.py` lays both flat, fits one to the other and averages them. `relief.py` sharpens the mean with Swin2SR (Apache 2.0), takes surface directions from Marigold (OpenRAIL++) and fits the heights. `panel.py` cuts the mesh.
+- Shape: `tools/court_builder.py` lays both flat, fits one to the other and averages them. `relief.py` sharpens the mean with Swin2SR (Apache 2.0), takes surface directions from Marigold (OpenRAIL++) and fits the heights. `tools/court_builder_head.py` then brings the head onto the outline and the locks of the plate. `panel.py` cuts the mesh.
 - Seen: the whole figure, a nude with a mallet in the raised hand and a tool in the other, hair and drapery blown back. Inferred: the depth, 6 cm, and that all four faces carry it.
