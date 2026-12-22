@@ -31,6 +31,7 @@ import { architecture } from './architecture'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
+import { groundLitter } from './ground'
 import { life } from './life/index.ts'
 
 type Promenade = ReturnType<typeof promenade>
@@ -263,6 +264,7 @@ export function pavilions(
     }
   })
   scene.children.push(...shops)
+  groundLitter(scene, finishes)
   probe?.mark?.('materials')
   probe?.end()
   return advanceTrees

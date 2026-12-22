@@ -261,7 +261,12 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   const tile = finish({ kind: 'tile', scale: [2.3, 2.3] }, { roughness: 0.52, metalness: 0.02 })
   const metal = finish({ kind: 'plain' }, { roughness: 0.55, metalness: 0.35 })
   const zinc = finish({ kind: 'zinc' }, { roughness: 0.7, metalness: 0.4 })
-  const glass = finish({ kind: 'plain' }, { roughness: 0.07, metalness: 0, envMapIntensity: 1.5 })
+  const glass = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.07,
+    metalness: 0,
+    envMapIntensity: 1.5,
+  })
   const lattice = new T.MeshStandardMaterial({
     vertexColors: true,
     map: leading(),
