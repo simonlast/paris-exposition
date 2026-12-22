@@ -2,6 +2,7 @@ import { skew, drift, railOffset, waterPlane } from '../bridgeSurvey'
 import { halfSpan, crown, rise } from '../bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
+import { geometry, surveyed } from '../backdrop/paris'
 import { airGLSL, type airLight } from './air'
 import { slopeRange, waveMap } from './riverWaves'
 
@@ -39,7 +40,9 @@ float daylight(vec2 p) {
   float width=.42+fwidth(p.x)*.7;
   float lit=smoothstep(-width,width,max(lo-p.x,p.x-hi));
   float bank=max(abs(p.y+.1*p.x),abs(p.y+.1*p.x+8.*(ray.y+.1*ray.x)));
-  return lit*(1.-smoothstep(53.,55.,bank));
+  // The straight banks turn away past the Alma and the Concorde.
+  float straight=smoothstep(1000.,960.,-p.x)*smoothstep(400.,360.,p.x);
+  return lit*(1.-straight*smoothstep(53.,55.,bank));
 }
 
 // Project a reflected ray through the actual distance BEYOND the water.
@@ -235,6 +238,20 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   water.rotation.x = -Math.PI / 2
   water.rotation.y = Math.atan(waterPlane.gradient)
   water.position.y = waterLevel
+  // Up and down stream the river follows its surveyed course.
+  const course = surveyed()?.river
+  if (course) {
+    const upper = new T.Mesh(geometry(course), water.material)
+    upper.name = 'Upper Seine'
+    upper.renderOrder = 1
+    water.updateMatrix()
+    upper.matrix
+      .copy(water.matrix)
+      .invert()
+      .multiply(new T.Matrix4().makeTranslation(0, waterLevel, 0))
+    upper.matrixAutoUpdate = false
+    water.add(upper)
+  }
   scene.add(water)
   return { water, mirror, reflection }
 }
