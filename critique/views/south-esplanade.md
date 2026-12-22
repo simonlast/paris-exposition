@@ -577,6 +577,17 @@ layout 1.5 · shape 2 · art 3.5 · materials 2.5 · planting 2.5 · light 2 · 
 6. The flower beds have a few white blooms and bare canes instead of masses of pink and white
 7. The veins of the red stone are flat pale shapes, sparser than on the plate, and the pale inside of the arch looks like wood
 
+**f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The marble is pale blobs pasted on smooth brown with a ruler-sharp edge, and the inside of the arch looks like wood
+2. The bronze girl is one even dark clay tone where the photograph's is light and streaked; her hands and foot melt into the slab and a stray spike sits on her forearm
+3. The reflections in the pool are hard flat blocks of cream, grey and brick, and the lily pads are cut-outs
+4. The tower's base is turned flat-on instead of cornerwise, its scrolls are arranged wrongly and its rings are a printed pattern
+5. The round platform is too large and blank and hides the lower step
+6. The pink and white blossom is missing and the leaves are triangular shards
+
 **Next:** Remake the child on the arch, then the domed kiosk at the right.
 
 ## A45415
