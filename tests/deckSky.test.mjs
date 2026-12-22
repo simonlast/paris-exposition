@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
 import { places } from '../src/model.ts'
-import { flush } from '../src/kit.ts'
+import { flush } from './boatFlush.mjs'
 import { quayBoat } from '../src/quayBoat.ts'
 
 import { visibility } from './sampleSky.mjs'

@@ -1,4 +1,3 @@
-"""6. The garland: roses where the photograph has them, the same kind packed elsewhere, fluted bands at the ties."""
 # the garland's roses: placed where the enlarged photograph shows them on the side it sees, packed the same way elsewhere
 import numpy as np,trimesh,cv2
 from scipy.spatial import cKDTree
@@ -14,8 +13,13 @@ g=np.maximum(np.maximum(right,left)*S((arm-.027-.012*S((y-.22)/.08)*(x<0))/.008)
 # plain ties, the fluted band and the plain top on the shoulder
 band=np.where(x<0,-.405,-.363);band=-.395+(band+.395)*S((z+.055)/.03)
 ties=np.minimum.reduce([S((abs(y-.157)-.012)/.008),S((abs(y+.067)-.012)/.008),S((abs(y-band)-.022)/.006)])
-g*=ties*S((.385-y)/.03)*np.where(x>.096,S((y+.512)/.005),S((y+.494)/.005))
-g*=1-S((np.linalg.norm(v-np.array([.150,.378,.012]),axis=1)<.05).astype(float))
+behind=S((-.030-x)/.012)*S((.05-z)/.012)*S((y-np.interp(x,[-.17,-.140,-.105,-.050],[.325,.346,.357,.374])-.007)/.007);g=np.maximum(g,behind)
+g=np.maximum(g,S((x-.040)/.012)*S((.05-z)/.012)*S((y-np.interp(x,[.02,.045,.075,.105,.135,.17],[.396,.379,.365,.350,.325,.30])-.007)/.007))
+D=np.linalg.norm((v-np.array([-.0138,.449,.0349]))/np.array([.053,.053,.0555]),axis=1)
+skin=np.minimum.reduce([(D-1)*.053-.006,np.linalg.norm((v-np.array([.003,.422,-.0315]))/np.array([1.2,1,1]),axis=1)-.024,axis([-.006,.335,-.0],[0,.40,.012])-.036,axis([.1575,.29,.029],[.1495,.350,.0265])-.023,np.linalg.norm(v-np.array([.150,.378,.008]),axis=1)-.031])
+g*=S(skin/.006)
+
+g*=ties*np.where(x>.096,S((y+.512)/.005),S((y+.494)/.005))
 # plane the garland smooth first: the shaping model left cracked rock there
 import scipy.sparse as sp
 e=m.edges_unique;A=sp.coo_matrix((np.ones(2*len(e),'f4'),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(v),)*2).tocsr();A=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
@@ -78,4 +82,4 @@ flute=-.0036*(1-abs(np.sin(np.pi*q/.0125)))**2*side*(abs(n[:,1])<.6)*np.maximum(
 foot=S((x-.100)/.004)*S((.0145-abs(y+.5290))/.003)*(abs(n[:,1])<.6);flute-=.0036*(1-abs(np.sin(np.pi*q/.0125)))**2*foot
 swell=.007*S((x-.09)/.02)*np.clip(1-((y+.452)/.046)**2,0,1)**.6*(abs(n[:,1])<.8)
 w=v+n*((H-.0056+cut)*g+flute+swell)[:,None]
-np.savez('Wr.npz',v=w.astype('f4'),f=f,up=1)
+np.savez('Wr.npz',v=w.astype('f4'),base=(v+n*(-.0018*g+swell)[:,None]).astype('f4'),f=f,up=1)

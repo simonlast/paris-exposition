@@ -37,15 +37,6 @@ import { britain } from './britain'
 import { south } from './south/index.ts'
 import { places, type Place } from './model'
 
-// A45712S and A46150S show closed gables with pale infill and dark
-// edge boards. Fit them to the existing provisional plot-62 roof planes.
-function gable() {
-  const outline = new Shape()
-  outline.moveTo(-0.5, 0)
-  outline.lineTo(0.5, 0)
-  outline.lineTo(0, 1)
-  return new ExtrudeGeometry(outline, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5)
-}
 function tower(w: number, h: number) {
   box(0, 0, 0, w * 0.91, 21, w * 0.91, cream)
   for (const a of [0, 90, 180, 270])
@@ -88,7 +79,6 @@ function pavilion(p: Place) {
   const { kind, w, d, h, ref } = p
   // Added later, and built in outer/. It must not disturb the shared chance.
   if (ref === '112' || ref === '106') return
-  if (ref === '131' && Math.abs(p.z) < 80) box(0, -8.6, 0, w + 0.5, 8.6, d + 0.5, stone)
   const c = pick([0xe8d8c1, 0xf5efe4, 0xeedcc4, 0xe6d6b9, 0xf7eddb])
   if (south(p)) return
   if (p.d > 20 && ref === '78') return corne()
@@ -186,7 +176,7 @@ function pavilion(p: Place) {
     }
     return
   }
-  const low = ['hotel', 'maitrise', 'ussr', 'chalet', 'japan'].includes(kind)
+  const low = ['hotel', 'maitrise', 'ussr', 'chalet'].includes(kind)
   // Its walls and roofs stand in backdrop/petitPalais.ts. Raise the dome here.
   if (kind === 'petit') {
     const { x, z, width: across, height: up } = petitRoof
@@ -254,44 +244,10 @@ function pavilion(p: Place) {
       drum(w * 0.37, 10.2, 0, 5, 0.23, trim, 24)
       drum(w * 0.37, 10.43, 0, 4.74, 0.85, cream, 24, 0.49)
     }
-  } else if (kind === 'japan' || kind === 'chalet') {
+  } else if (kind === 'chalet') {
     for (const s of both)
-      box(
-        s * w * 0.26,
-        height + w * 0.107,
-        0,
-        w * 0.59,
-        0.51,
-        d + 1,
-        kind === 'chalet' ? 0x857450 : zinc,
-        0,
-        0,
-        -s * 0.41,
-      )
-    if (kind === 'japan') {
-      const pitch = 0.41,
-        rise = w * 0.5 * Math.tan(pitch)
-      // The soffit meets the centreline .22 widths above the eaves.
-      relief('japan-gable', gable, 0, height + 0.16, 0, w, rise, d, c)
-      const timber = 0x665446
-      for (const face of both) {
-        const z = face * (d / 2 + 0.045)
-        box(0, height + 0.245, z, w, 0.2, 0.22, timber)
-        for (const side of both)
-          box(
-            side * w * 0.25,
-            height + rise / 2 - 0.27,
-            z,
-            (w * 0.5) / Math.cos(pitch),
-            0.31,
-            0.19,
-            timber,
-            0,
-            0,
-            -side * pitch,
-          )
-      }
-    } else box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
+      box(s * w * 0.26, height + w * 0.107, 0, w * 0.59, 0.51, d + 1, 0x857450, 0, 0, -s * 0.41)
+    box(0, height, 0, w * 0.77, w * 0.109, d * 0.98, zinc)
   }
   if (kind === 'court' || kind === 'gallery') {
     for (const i of both)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { groundHeight, walkable } from '../src/model.ts'
-import { passages } from '../src/outer/plan.ts'
+import { outer, passages } from '../src/outer/plan.ts'
 import { bearing, front } from '../src/italy/plan.ts'
 import { direct, route } from '../src/route.ts'
 
@@ -88,4 +88,28 @@ test("The walls of L'Esprit Nouveau hold", () => {
     for (let r = 0; r < 14; r += 0.05) shut ||= !walkable(x + r * Math.cos(a), z + r * Math.sin(a))
     assert.ok(shut, `open towards ${a}`)
   }
+})
+
+test('A visitor can walk through the Austrian halls from the door AUSTRIA to the covered way', () => {
+  const { x: X, z: Z, bearing } = outer.Autriche
+  const a = (bearing * Math.PI) / 180
+  const at = (u, v) => ({ x: X + u * Math.cos(a) - v * Math.sin(a), z: Z + u * Math.sin(a) + v * Math.cos(a) })
+  const free = (u, v) => walkable(at(u, v).x, at(u, v).z)
+  const [street, end, papers, court] = [at(23, -7), at(2, 1.7), at(18.5, 10.4), at(14.95, 16)]
+  for (const way of [route(street, end), route(end, street), route(street, papers), route(papers, court), route(court, street)]) {
+    assert.ok(way)
+    for (let i = 1; i < way.length; i++) assert.ok(direct(way[i - 1], way[i]))
+  }
+  // No step on the way is higher than a stair.
+  const line = passages.find(([p]) => Math.hypot(p.x - at(23.15, -5.4).x, p.z - at(23.15, -5.4).z) < 0.01)
+  for (let i = 1, last; i < line.length; i++)
+    for (let k = 0; k <= 200; k++) {
+      const y = groundHeight(line[i - 1].x + ((line[i].x - line[i - 1].x) * k) / 200, line[i - 1].z + ((line[i].z - line[i - 1].z) * k) / 200)
+      assert.ok(last === undefined || Math.abs(y - last) < 0.2, `${i}, ${k}: ${last} to ${y}`)
+      last = y
+    }
+  assert.ok(Math.abs(groundHeight(end.x, end.z) - 0.74) < 1e-6)
+  assert.ok(free(20.6, 3) && free(9.5, 1.6) && free(9.5, 4.4))
+  // Cases, desks, the wall between the rooms, an arched case and the shut south door.
+  for (const [u, v] of [[2.6, 11.4], [9.5, 8.7], [9.5, 11.5], [18.5, 8.8], [19.5, 10.3], [9.5, 0.5], [9.5, 5.3], [8.2, 3], [19.2, 1], [20.75, 0.6], [23.15, 5.6]]) assert.ok(!free(u, v), `${u}, ${v}`)
 })

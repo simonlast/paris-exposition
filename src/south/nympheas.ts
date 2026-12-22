@@ -29,7 +29,7 @@ import {
   thresholdChain,
 } from './sevresMarble.ts'
 
-const { leg, ring, pool, kerb, arch } = basin
+const { leg, ring, pool, kerb, disc, arch } = basin
 
 // Black water with floating leaves. The edge shades toward the sunk wall.
 function water() {
@@ -209,7 +209,7 @@ export function nympheas() {
       // A half disc outside and two crescent steps within.
       const half = (key: string, r: number, h: number, from: number) =>
         relief(key, () => castStep(rounded(r, h), 48, from, Math.PI), 0, 0, ring, 1, 1, 1, 0xffffff)
-      half('nym-step', 1.95, 0.2, -Math.PI / 2)
+      half('nym-step', disc, 0.2, -Math.PI / 2)
       half('nym-stair-low', 1.42, 0.1, Math.PI / 2)
       half('nym-stair-high', 1.08, 0.2, Math.PI / 2)
       // A slack chain closes the threshold.

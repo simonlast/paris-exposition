@@ -10,7 +10,7 @@ import { clear, pane } from './diamantaires.ts'
 import { leaves } from './leaves.ts'
 
 const cz = 351.82,
-  timber = 0x66727a,
+  timber = 0x74818a,
   lit = 0x90999b,
   white = 0xe9e8dc,
   plaster = 0xeee9da,
@@ -270,9 +270,8 @@ function frame(main: Slope) {
       parts.push(slab(wall + 0.012, deck, cz + s * v, 0.028, 1.35, 0.045, 0xf4efe2))
     // Moulded brackets in the plaster below the first beam.
     for (const v of [2.0, 3.55]) parts.push(corbel(wall + 0.12, 2.79, s * v, 0xe6dfcd, 0.8))
-    // Plaque over the door, with its lettering in A47222 too small to read.
+    // Plaque over the door. It is lettered in A47222, too small to read, and stays bare.
     parts.push(slab(-18.75, 2.782, cz + s * 2.75, 0.03, 0.156, 0.42, 0xe8e4d6))
-    parts.push(...(s > 0 ? word('ENTRÉE') : word('SORTIE')).map((g) => g.translate(0, 0, s * 2.75)))
   }
   // Cream panels, then the timbers that frame them.
   storeys.forEach(({ x, lo, hi, post }, k) => {
@@ -367,70 +366,9 @@ function frame(main: Slope) {
   }
   for (const s of both) {
     parts.push(verge(s, -18.1, 5.5, 8.04))
-    verge(s, s < 0 ? -18.46 : -18.1, 2.62, 5.62)
+    verge(s, -18.46, 2.62, 5.62)
   }
   return fuse(...parts)
-}
-
-// Small raised capitals for the plaques.
-const strokes: Record<string, [number, number, number, number][]> = {
-  E: [
-    [0, 0, 0, 1],
-    [0, 1, 0.6, 1],
-    [0, 0.5, 0.5, 0.5],
-    [0, 0, 0.6, 0],
-  ],
-  N: [
-    [0, 0, 0, 1],
-    [0, 1, 0.65, 0],
-    [0.65, 0, 0.65, 1],
-  ],
-  T: [
-    [0, 1, 0.7, 1],
-    [0.35, 0, 0.35, 1],
-  ],
-  R: [
-    [0, 0, 0, 1],
-    [0, 1, 0.55, 0.9],
-    [0.55, 0.9, 0.55, 0.6],
-    [0.55, 0.6, 0, 0.5],
-    [0.15, 0.5, 0.6, 0],
-  ],
-  S: [
-    [0.6, 1, 0, 0.95],
-    [0, 0.95, 0, 0.55],
-    [0, 0.55, 0.6, 0.45],
-    [0.6, 0.45, 0.6, 0.05],
-    [0.6, 0.05, 0, 0],
-  ],
-  O: [
-    [0, 0, 0, 1],
-    [0, 1, 0.65, 1],
-    [0.65, 1, 0.65, 0],
-    [0.65, 0, 0, 0],
-  ],
-  I: [[0.3, 0, 0.3, 1]],
-}
-function word(text: string) {
-  const h = 0.078,
-    step = 0.058,
-    plain = text.replace('É', 'E')
-  const out: T.BufferGeometry[] = []
-  ;[...plain].forEach((letter, i) => {
-    const at = (i - plain.length / 2) * step
-    const lines = [...strokes[letter]]
-    if (text[i] === 'É') lines.push([0.2, 1.12, 0.5, 1.3])
-    for (const [a, b, c, d] of lines) {
-      // Read from the avenue, right is north.
-      const u = at + 0.045 * a * 1.1,
-        U = at + 0.045 * c * 1.1,
-        l = Math.hypot(U - u, h * (d - b)) + 0.008
-      const g = new T.BoxGeometry(0.008, 0.0095, l)
-      g.rotateX(Math.atan2(h * (d - b), U - u))
-      out.push(painted(g.translate(-18.733, 2.823 + (h * (b + d)) / 2, cz - (u + U) / 2), 0x3b4448))
-    }
-  })
-  return out
 }
 
 function flowers(main: Slope) {
@@ -573,12 +511,12 @@ function interior() {
     const out = Math.abs(v + 0.095) < 1.05 ? 0.58 : 0.02
     parts.push(slab(mid + out / 2, deck - 0.06, cz + v + 0.095, long + out, 0.06, 0.184, c))
   }
-  const cream = 0x262c2e
+  const cream = 0x565d5b
   const panel = (g: (y: number, h: number, t: number, c: number) => T.BufferGeometry, top: number) => {
     parts.push(
-      g(deck, 0.95, 0.05, 0x293a42),
+      g(deck, 0.95, 0.05, 0x3f5761),
       g(deck, 0.14, 0.075, 0x1f2b30),
-      g(deck + 0.95, 0.06, 0.09, 0x36464c),
+      g(deck + 0.95, 0.06, 0.09, 0x52676f),
     )
     parts.push(g(deck + 1.01, top - deck - 1.01, 0.03, cream))
   }
@@ -638,11 +576,6 @@ function interior() {
     )
   // The pale curtain hangs in folds at one side of the middle light.
   parts.push(fold(-18.62, cz - 0.12, 0.13, deck + 1.05, 3.95, 0x8f9696, 3))
-  // Lengths of cotton on the back wall.
-  const cloths = [0x2a2126, 0x2b2b24, 0x1d2a35, 0x30393a, 0x202a2a, 0x282127]
-  cloths.forEach((c, i) =>
-    parts.push(fold(back + 0.16, cz + (i - 2.5) * 0.56, 0.5, deck + 0.3, 4.7, c, 6)),
-  )
   return fuse(...parts)
 }
 function fold(x: number, z: number, w: number, lo: number, hi: number, paint: number, waves: number) {

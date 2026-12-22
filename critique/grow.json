@@ -6,27 +6,6 @@
  },
  "photos": [
   {
-   "id": "pc-esplanade-night",
-   "score": 92,
-   "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
-   "why": "Roofs of Mulhouse, Lyon, the dome and the glass gallery roof, and night lighting. Shows spacing and roof shapes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-bridge-end-night",
-   "score": 92,
-   "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
-   "why": "First high view over the north of the esplanade, at night. It ties five buildings and the bridge together, so it would show layout mistakes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-esplanade-night-2",
-   "score": 90,
-   "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
-   "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
-   "owner": "Gardens by the bridge"
-  },
-  {
    "id": "A47917S",
    "score": 88,
    "guess": "x -195, z -89, yaw 38, looking north-east. Fair: the ESPAÑA front faces the avenue (see A47915S and A45638S) and the west end is on the left",
@@ -41,38 +20,10 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A47065X",
-   "score": 87,
-   "guess": "Near x 11, z 252, yaw 220, from the tower, two urns and the roof edge (0.8%), but then our urn at 4.5, 257 fills the view and the photograph has none there. Rebuild the court of the east pavilion first, with its pools, clipped trees and stepped flower stand",
-   "why": "Inside the Sèvres court with its garden, fountain and urns",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A47087S",
-   "score": 85,
-   "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
-   "why": "Sèvres fountain close up, with Gant, La Maîtrise and the bridge pylon behind. Good for checking the layout",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-fountain-avenue",
-   "score": 84,
-   "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
-   "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
-   "owner": "South esplanade"
-  },
-  {
    "id": "CNAM-II-26",
    "score": 83,
    "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
    "why": "Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A47976",
-   "score": 82,
-   "guess": "x -56, z 262, looking east (yaw 86). Fair: diamond pavilion at the right edge, La Maîtrise at left, urns end on",
-   "why": "Outer side of the west Sèvres pavilion and the open ground to La Maîtrise",
    "owner": "South esplanade"
   },
   {
@@ -111,13 +62,6 @@
    "owner": "River and city"
   },
   {
-   "id": "A47066",
-   "score": 77,
-   "guess": "x -8, z 262, looking east-south-east (yaw 110). Fair: east wine tower stands to the right of the pavilion",
-   "why": "Front of the east Sèvres pavilion, its two reliefs and the fountain",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A45625S",
    "score": 77,
    "guess": "x -180, z -205, yaw 120, looking south-east. Rough: a carved Grand Palais front with a small white entrance stands behind on the left; near number 110 or 114 on the plan",
@@ -144,13 +88,6 @@
    "guess": "x -145, z -93, yaw -50, looking north-west. Rough: Spain is on the left with its ball-shaped shrubs and a tall building behind",
    "why": "The Yugoslav doorway with Spain beside it in one view. A strong test of the space between them",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47088S",
-   "score": 74,
-   "guess": "x 6, z 273, looking west-north-west (yaw 299). Fair: the Louvre balcony shows past the right end of the wall",
-   "why": "West Sèvres pavilion close up: door, reliefs, tiled pool and clipped trees",
-   "owner": "South esplanade"
   },
   {
    "id": "A47208",
@@ -270,14 +207,6 @@
    "score": 10,
    "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
    "why": "Ville de Paris pavilion and the bird garden",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
-   "id": "A45608S",
-   "score": 5,
-   "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
-   "why": "The architects' club and its terrace",
    "owner": "Italy and the outer pavilions",
    "outside": true
   },
@@ -836,6 +765,10 @@
    "why": "near-copy of A45418, from a little further south on the bridge"
   },
   {
+   "id": "CNAM-II-79",
+   "why": "near-copy of A45553"
+  },
+  {
    "id": "A47120S",
    "why": "near-copy of A47119S"
   },
@@ -858,6 +791,10 @@
   {
    "id": "pc-ussr",
    "why": "near-copy of A45540S"
+  },
+  {
+   "id": "A47916S",
+   "why": "near-copy of A47915S"
   },
   {
    "id": "CNAM-II-95",
@@ -992,8 +929,8 @@
    "why": "near-copy of A45410S"
   },
   {
-   "id": "A45607S",
-   "why": "near-copy of A45608S"
+   "id": "A45608S",
+   "why": "near-copy of A45607S"
   },
   {
    "id": "A45617",
@@ -1060,8 +997,8 @@
    "why": "near-copy of A45643S"
   },
   {
-   "id": "A45586",
-   "why": "near-copy of A45609"
+   "id": "A45609",
+   "why": "near-copy of A45586"
   },
   {
    "id": "A45701S",

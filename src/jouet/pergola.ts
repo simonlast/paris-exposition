@@ -1,6 +1,4 @@
 import * as T from 'three'
-import { group } from '../kit.ts'
-import { chair } from '../life/index.ts'
 import type { Form, XYZ } from '../cours/form.ts'
 import { both } from './parts.ts'
 import { cafe } from './plan.ts'
@@ -627,7 +625,8 @@ function terrace(f: Form) {
   f.at(0, 0, 0.8, 180, () => name(f))
 }
 
-// Kitchen and rooms behind. Walls and doors from the plan, their look inferred.
+// The rooms behind are shut. Walls and doors from the plan, their look inferred. Both plates show
+// only shadow in the hall, so it stands empty.
 function rooms(f: Form) {
   const wall = (x: number, X: number, z: number, Z: number, top = 3.8) =>
     f.box((x + X) / 2, 0, (z + Z) / 2, X - x, top, Z - z)
@@ -675,31 +674,6 @@ function rooms(f: Form) {
   wall(-half, half, back - 0.16, back)
   f.use('zinc', colour.zinc)
   f.box(0, 3.8, (hall.rear + back) / 2 + 0.1, 2 * half + 0.24, 0.07, back - hall.rear + 0.1)
-  // Bar in the recess, bottles on the shelves behind it.
-  f.use('plaster', colour.wood)
-  f.box(0, 0, face - 0.06, 2 * recess - 0.1, 1.02, 0.42, 0.01)
-  f.use('zinc', 0xaeb0ad)
-  f.box(0, 1.02, face - 0.08, 2 * recess, 0.04, 0.54, 0.01)
-  for (const y of [1.45, 1.9, 2.35]) {
-    f.use('plaster', colour.dark)
-    f.box(0, y, face + 0.6, 2 * recess - 0.2, 0.03, 0.2)
-    for (let x = -recess + 0.22; x < recess - 0.2; x += 0.1 + 0.07 * f.random()) {
-      f.use('tile', [0x2f4a35, 0x5b3a24, 0xa9b3a0, 0x7c2f28][Math.floor(f.random() * 4)])
-      const h = 0.24 * f.vary(0.18)
-      f.lathe(
-        x,
-        face + 0.6,
-        [
-          [y + 0.03, 0.036],
-          [y + 0.03 + h * 0.6, 0.036],
-          [y + 0.03 + h * 0.75, 0.013],
-          [y + 0.03 + h, 0.014],
-          [y + 0.03 + h, 0],
-        ],
-        8,
-      )
-    }
-  }
 }
 
 // Roof over the pavement as far as the village wall.
@@ -773,60 +747,9 @@ function railing(f: Form) {
   }
 }
 
-// Marble tables. Their folding chairs are in cafeChairs(). The plates show only shadow here.
-function seats(f: Form) {
-  for (const [x, z, turn] of cafe.tables)
-    f.at(x, 0, z, turn, () => {
-      f.use('stone', 0xd9d5ca)
-      f.lathe(
-        0,
-        0,
-        [
-          [0.7, 0],
-          [0.7, 0.3],
-          [0.715, 0.31],
-          [0.73, 0.3],
-          [0.73, 0],
-        ],
-        24,
-      )
-      f.use('metal', colour.iron)
-      f.lathe(
-        0,
-        0,
-        [
-          [0.02, 0.05],
-          [0.12, 0.025],
-          [0.5, 0.02],
-          [0.7, 0.06],
-        ],
-        10,
-      )
-      for (let i = 0; i < 3; i++) {
-        const a = (i * 2 * Math.PI) / 3
-        f.tube(
-          [
-            [0, 0.14, 0],
-            [0.13 * Math.sin(a), 0.1, 0.13 * Math.cos(a)],
-            [0.24 * Math.sin(a), 0.01, 0.24 * Math.cos(a)],
-          ],
-          0.014,
-          5,
-        )
-      }
-    })
-}
-export function cafeChairs() {
-  for (const [x, z, turn] of cafe.tables)
-    group(x, 0, z, turn, () => {
-      for (const e of both) chair('slat', 0.04 * e, 0.56 * e, e > 0 ? 6 : 171, 0)
-    })
-}
-
 export function pergola(f: Form) {
   terrace(f)
   rooms(f)
   canopy(f)
   railing(f)
-  seats(f)
 }

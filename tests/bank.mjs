@@ -8,10 +8,12 @@ import * as T from 'three'
 // use a 30 mm setback on the high wall faces and clear every opening.
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
-    [-216, 52.8],
+    // The low platform runs on under the terraces of Japan and Austria.
+    [-216, 108.3],
     // The low quay runs on past plots 54 and 53 to the Concorde.
     [-180, 355],
-    [-526.8, -364.6],
+    // The low quay of the right bank runs from West Africa to the Pont des Invalides.
+    [-850, -252],
   ])
   checkBankCoverage(scene)
   const [north, south, quay] = openings
@@ -34,7 +36,8 @@ export function checkBankShadows(scene, openings) {
       if (
         // An end may stand 2 cm out from the ground behind it.
         runs.some((run) => size.x - run > -0.001 && size.x - run < 0.021) &&
-        size.y - 9 > -0.001 && size.y - 9 < 0.011 &&
+        size.y - 9 > -0.001 &&
+        size.y - 9 < 0.011 &&
         Math.abs(size.z - 1.46) < 0.001
       )
         slabs.push(m.clone().invert())
@@ -97,15 +100,18 @@ function checkBankCoverage(scene) {
   for (const mesh of scene.children) {
     if (
       !mesh.isInstancedMesh ||
-      mesh.geometry.type !== 'BoxGeometry' ||
+      !['BoxGeometry', 'PlaneGeometry'].includes(mesh.geometry.type) ||
       mesh.material.transparent ||
       !mesh.material.depthWrite
     )
       continue
+    // The Cours Albert Ier is a level sheet up to its parapet. A sheet closes the
+    // view down as a slab does.
+    const top = mesh.geometry.type === 'BoxGeometry' ? 0.5 : 0
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)
       const size = new T.Vector3().setFromMatrixScale(m)
-      if (size.x * size.z > 60) solids.push(m.clone().invert())
+      if (size.x * size.z > 60) solids.push({ inv: m.clone().invert(), top })
     }
   }
   const { halfLength, halfWidth, gradient } = waterPlane
@@ -129,14 +135,17 @@ function checkBankCoverage(scene) {
         )
         for (let i = 0; i <= 12; i++)
           for (let j = 0; j <= 12; j++) {
-            const at = a.clone().lerp(b, j / 12).lerp(c.clone().lerp(d, j / 12), i / 12)
+            const at = a
+              .clone()
+              .lerp(b, j / 12)
+              .lerp(c.clone().lerp(d, j / 12), i / 12)
             if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
             assert.ok(
-              solids.some((inv) => {
+              solids.some(({ inv, top }) => {
                 const p = at.clone().applyMatrix4(inv)
-                return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - 0.5) < 0.01
+                return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - top) < 0.01
               }),
-              'Missing solid bank ' + [x, y, z],
+              'Missing solid bank ' + [x, y, z] + ' at ' + [at.x.toFixed(1), at.z.toFixed(1)],
             )
           }
       }

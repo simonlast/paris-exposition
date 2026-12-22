@@ -2,8 +2,9 @@
 // La ferronnerie moderne, pl. 32, shows the grille, two stands and the table
 // "ensemble de la boutique du pont Alexandre III". Fine rods come from
 // kiss-iron.json, traced on the plates and on the surviving grille by
-// kiss_trace.py. The wall lights and chandelier follow pl. 33 of the same
-// book; that they hung here is inferred. Usage: node tools/storefront/kiss.mjs
+// kiss_trace.py. Nothing else is shown here, so the walls stay bare: the
+// lights of pl. 33 are Kiss's, but no source puts them in this shop.
+// Usage: node tools/storefront/kiss.mjs
 import { readFileSync } from 'node:fs'
 import { CatmullRomCurve3 } from 'three'
 import { smithy } from '../../src/kissPlan.ts'
@@ -885,61 +886,6 @@ function stand(x, z, turn, kind) {
   // The thick mottled vase stands on it in the plate.
   const vase = [[0, 0.002], [0.074, 0.002], [0.08, 0.007], [0.079, 0.02], [0.068, 0.03], [0.079, 0.042], [0.108, 0.076], [0.127, 0.12], [0.13, 0.16], [0.12, 0.2], [0.096, 0.234], [0.066, 0.256], [0.055, 0.268], [0.055, 0.284], [0.068, 0.298], [0.076, 0.303], [0.07, 0.305], [0.052, 0.286], [0.05, 0.25]] // prettier-ignore
   lathe(on(base, 0, top + 0.066, 0, 0, 1), curve(vase, 0.011), 'glass', 64, 'glaze', 1.25)
-}
-
-// Chandelier of plate 33: a cage of rods and eight tulips of pale glass.
-{
-  const base = pose(0.72, 2.3, -0.3)
-  const reach = 0.3
-  for (let n = 0; n < 6; n++) {
-    const a = (n * tau) / 6
-    tube([V(0.05 * Math.cos(a), 1.1, 0.05 * Math.sin(a)), V(0.05 * Math.cos(a), 0, 0.05 * Math.sin(a))], 0.006, 'steel', { finish: 'forge', sides: 5 , frame: base }) // prettier-ignore
-  }
-  lathe(base, [[0.052, 0.5], [0.075, 0.515], [0.08, 0.56], [0.075, 0.61], [0.052, 0.625]], 'iron', 20, 'forge', 1.3) // prettier-ignore
-  lathe(base, [[0.05, 0.12], [0.066, 0.13], [0.066, 0.155], [0.05, 0.165]], 'iron', 20, 'forge', 1.3) // prettier-ignore
-  tube(Array.from({ length: 41 }, (_, i) => V(0.2 * Math.cos((tau * i) / 40), 0.14, 0.2 * Math.sin((tau * i) / 40))), 0.007, 'steel', { finish: 'forge', sides: 5, frame: base }) // prettier-ignore
-  for (let n = 0; n < 8; n++) {
-    const f = on(base, 0, 0, 0, 0, (n * tau) / 8)
-    const arm = curve([[0.05, -0.18], [0.11, -0.13], [0.17, -0.02], [0.2, 0.09], [reach - 0.03, 0.12], [reach + 0.02, 0.06], [reach + 0.03, 0.01], [reach - 0.005, -0.015], [reach - 0.03, 0.015], [reach - 0.01, 0.035]], 0.016) // prettier-ignore
-    tube(
-      arm.map(([z, y]) => V(0, y, z)),
-      0.0052,
-      'steel',
-      { finish: 'forge', sides: 5, frame: f },
-    )
-    tube([V(0, -0.12, 0.05), V(0, -0.2, 0.06), V(0, -0.29, 0.035)], (t) => 0.007 * (1 - t) + 0.001, 'iron', { finish: 'forge', sides: 5, frame: f }) // prettier-ignore
-    const cup = on(f, 0, 0.12, reach - 0.045)
-    lathe(
-      cup,
-      [
-        [0.004, -0.02],
-        [0.02, 0],
-        [0.022, 0.05],
-        [0.018, 0.055],
-      ],
-      'steel',
-      10,
-      'forge',
-    )
-    lathe(cup, [[0.018, 0.052], [0.026, 0.07], [0.036, 0.11], [0.04, 0.145], [0.052, 0.175], [0.064, 0.186], [0.058, 0.184], [0.04, 0.165], [0.034, 0.12]], 'alabaster', 14, 'gloss', 1.7) // prettier-ignore
-  }
-}
-// Fan lights of plate 33 on both cheeks of the window.
-for (const [x, z, turn] of [
-  [smithy.left + 0.03, -0.62, Math.PI / 2],
-  [smithy.left + 0.03, 0.12, Math.PI / 2],
-  [smithy.right - 0.05, -0.62, -Math.PI / 2],
-  [smithy.right - 0.05, 0.02, -Math.PI / 2],
-]) {
-  const f = pose(x, 1.72, z, 0, turn)
-  const pane = part('gloss', 'alabaster', { frame: f, tint: 1.6, fill: 0.5 })
-  const shape = [[0, 0.03, 0.035], [-0.125, 0.36, 0.01], [-0.06, 0.4, 0.12], [0.06, 0.4, 0.12], [0.125, 0.36, 0.01]] // prettier-ignore
-  const ids = shape.map(([a, b, c]) => pane.v(a, b, c, a * 4, b * 3))
-  for (const [a, b] of [[2, 1], [3, 2], [4, 3]]) pane.f(ids[0], ids[a], ids[b]) // prettier-ignore
-  pane.done()
-  for (const p of shape.slice(1)) tube([V(0, -0.06, 0.05), V(...shape[0]), V(...p)], (t) => 0.009 * (1 - 0.6 * t), 'iron', { finish: 'forge', sides: 5, frame: f, tint: 1.2 }) // prettier-ignore
-  tube([V(0, 0.03, 0.05), V(0, 0.28, 0.1)], 0.005, 'iron', { finish: 'forge', sides: 5, frame: f })
-  lathe(on(f, 0, -0.1, 0.045), [[0, 0], [0.02, 0.012], [0.028, 0.035], [0.02, 0.06], [0.03, 0.08], [0.012, 0.1]], 'iron', 10, 'forge', 1.2) // prettier-ignore
 }
 
 // Velvet hangs behind the grille from above the window head.

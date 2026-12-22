@@ -5,6 +5,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { both } from '../kit.ts'
+import { paintedForm } from '../paintings.ts'
 import { ball, blend, fuse, limb, model, painted, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { pitch as L } from './towerSites.ts'
@@ -116,7 +117,20 @@ export function eastPier(kind: Pier) {
           tile('antique', x, y1 + k * tall, w, tall, 0.016, x > 0 ? flip : [0, 1], k ? flip : [0, 1]),
         )
     add('breche', (-side - 0.86) / 2, side - 0.86)
-    add('breche', (side - 0.9) / 2, side - 0.9, flip)
+    // The strip between them is almost white: one light of the transom's marble.
+    for (let k = 0; k < 2; k++)
+      parts.push(
+        tile(
+          'white',
+          (side - 0.9) / 2,
+          y1 + k * tall,
+          side - 0.9,
+          tall,
+          0.016,
+          [0.03, 0.21],
+          k ? flip : [0, 1],
+        ),
+      )
   }
   return polished(parts)
 }
@@ -199,15 +213,16 @@ export function eastWindow(kind: 'women' | 'flowers') {
 }
 export const eastPane = (y: number) => {
   const g = fuse(sashGlass(0.72, 0.69, 0.55, y, 0.017))
-  g.name = 'glazed gallery window'
+  g.name = 'glazed window, gallery'
   return g
 }
 function transom() {
   const parts = [
-    slab(0, y2 - 0.035, 0.05, third + 0.05, 0.07, 0.09, bronze),
-    slab(0, y3 - 0.03, 0.05, third + 0.05, 0.05, 0.09, bronze),
+    slab(0, y2 - 0.025, 0.04, third + 0.05, 0.05, 0.07, bronze),
+    slab(0, y3 - 0.02, 0.04, third + 0.05, 0.04, 0.07, bronze),
   ]
-  for (let i = -2; i <= 2; i++) parts.push(slab((i * third) / 4, y2, 0.04, 0.055, y3 - y2, 0.07, bronze))
+  for (let i = -2; i <= 2; i++)
+    parts.push(slab((i * third) / 4, y2, 0.04, 0.036, y3 - y2, 0.045, bronze))
   return parts
 }
 
@@ -319,7 +334,7 @@ export function eastDoorGlass() {
     slab(0, 0.95, 0.016, 1.28, 1.7, 0.02, (x, y) => mix(0x12171a, 0x4d565b, (y - 1) / 2 + 0.2 * x)),
     slab(0, 2.6, 0.016, 0.98, 0.72, 0.02, 0x2b3337),
   )
-  g.name = 'glazed gallery door'
+  g.name = 'glazed window, gallery door'
   return g
 }
 
@@ -386,36 +401,64 @@ export function plinth() {
 export const plinthTop = () => slab(0, 1.36, 0, 0.6, 0.045, 0.6, 0x1b1b1a)
 
 export const eastPost = 0.33
-// Square posts. A face is a crop of the photographed one, and each side turns
-// it a different way. The nearest post of A45489 or A45594S gave the stone.
-export function postStone(kind: 'west' | 'east', turn: boolean, other = false) {
-  const parts: T.BufferGeometry[] = []
+// One face of a post, from its foot and height, the part of the picture it
+// shows across, and the metres of stone it shows from the floor up.
+function slabFace(
+  name: string,
+  k: number,
+  z: number,
+  y: number,
+  w: number,
+  across: [number, number],
+  up: [number, number],
+) {
+  const h = Math.abs(up[1] - up[0])
+  const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
+  const uv = g.attributes.uv
+  for (let q = 0; q < 4; q++)
+    uv.setXY(
+      q,
+      across[0] + (across[1] - across[0]) * uv.getX(q),
+      // Half a pixel in from each end, so that no neighbour shows.
+      (up[0] + (up[1] - up[0]) * (0.004 + 0.992 * uv.getY(q))) / 4.64,
+    )
+  paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, 'polished')
+}
+
+// Square posts of the eastern gallery: a slim shaft on a block a little wider,
+// A45595S. Each length between two bands is its own stone. The plates show one
+// face well, so the others turn it over, upside down, or trade its short slabs.
+export function redPost(z: number, i: number) {
   for (let k = 0; k < 4; k++) {
-    const name = kind === 'east' ? 'rose' : k % 2 === +other ? 'grey' : 'greyside'
-    const a: [number, number] = (k + +turn) % 2 ? flip : [0, 1]
-    const b: [number, number] = k > 1 !== turn ? flip : [0, 1]
-    const face = (y: number, h: number, crop: [number, number], w = 0.42) =>
-      parts.push(tile(name, 0, y, w, h, w / 2, a, crop).rotateY((k * Math.PI) / 2))
-    if (kind === 'east') {
-      // A slim shaft on a block a little wider, A45595S.
-      // Each length between two bands is its own stone.
-      const turned = ([p, q]: [number, number]): [number, number] => (b[0] ? [q, p] : [p, q])
-      face(0.1, 0.95, turned([0.62, 0.95]), 0.362)
-      face(1.05, 0.95, turned([0.02, 0.35]), eastPost)
-      face(2, 1.8, turned([0.35, 0.98]), eastPost)
-      face(3.8, 0.94, turned([0.45, 0.13]), eastPost)
-    } else {
-      // Four lengths of stone between the bands, each its own block.
-      const turned = ([p, q]: [number, number]): [number, number] => (b[0] ? [q, p] : [p, q])
-      face(0.1, 0.85, turned([0.03, 0.25]))
-      face(0.95, 1, turned([0.7, 0.96]))
-      face(1.95, 1.85, turned([0.24, 0.72]))
-      face(3.8, 0.94, turned([0.5, 0.74]))
-    }
-    const cap = kind === 'east' ? 0.385 : 0.47
-    parts.push(tile(name, 0, 4.72, cap, 0.14, cap / 2, a, [0.4, 0.43]).rotateY((k * Math.PI) / 2))
+    const across: [number, number] = (k + i) % 2 ? [0.97, 0.03] : [0.03, 0.97]
+    const down = (k + i) % 4 > 1
+    const up = (a: number, b: number): [number, number] => (down ? [b, a] : [a, b])
+    const [first, second] = (k + (i >> 1)) % 2 ? [0.95, 0] : [0, 0.95]
+    slabFace('gallery-posts-east', k, z, 0.1, 0.362, across, up(first, first + 0.95))
+    slabFace('gallery-posts-east', k, z, 1.05, eastPost, across, up(second, second + 0.95))
+    slabFace('gallery-posts-east', k, z, 2, eastPost, across, up(1.9, 3.7))
+    slabFace('gallery-posts-east', k, z, 3.8, eastPost, across, up(3.7, 4.64))
+    slabFace('gallery-posts-east', k, z, 4.72, 0.385, across, [3.9, 4.04])
   }
-  return polished(parts)
+}
+
+// The western posts are of grey marble in four lengths, each its own slab. The
+// picture holds three faces of A45489 side by side. A slab stays at the height
+// it was photographed at, because the clouds gather at the head of every post.
+export function greyPost(z: number, i: number) {
+  for (let k = 0; k < 4; k++) {
+    // The three southern faces seen in A45489 keep their own stone: posts 6 and
+    // 5 on the path, and the one behind post 6 in the court.
+    const from = (k + i + (z ? 1 : 0)) % 3,
+      over = (k + ((i + 1) >> 1)) % 2 > 0
+    const u = (t: number) => (from + t) / 3
+    const across: [number, number] = over ? [u(0.98), u(0.02)] : [u(0.02), u(0.98)]
+    slabFace('gallery-posts', k, z, 0.1, 0.42, across, [0, 0.85])
+    slabFace('gallery-posts', k, z, 0.95, 0.42, across, [0.85, 1.85])
+    slabFace('gallery-posts', k, z, 1.95, 0.42, across, [1.85, 3.7])
+    slabFace('gallery-posts', k, z, 3.8, 0.42, across, [3.7, 4.64])
+    slabFace('gallery-posts', k, z, 4.72, 0.47, across, [3.9, 4.04])
+  }
 }
 export function postBands(kind: 'west' | 'east') {
   const dark = kind === 'west' ? 0x2c3034 : 0x2b2322
@@ -538,7 +581,7 @@ export function westGlass(kind: WestKind) {
       ? slab(0, y - 0.78, -0.196, 1.62, 1.56, 0.008, tone)
       : slab(0, y0, -0.196, 1.64, 3.1, 0.008, tone),
   )
-  g.name = 'glazed gallery west'
+  g.name = 'glazed window, gallery west'
   return g
 }
 export function westMarble(kind: WestKind) {
