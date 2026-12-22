@@ -3,6 +3,7 @@
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 import { cresHit } from './cresPlan.ts'
 import { moves } from '../south/sevresSites.ts'
+import { toPlate } from '../albert/plan.ts'
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
 import { espagneHit } from './espagnePlan.ts'
@@ -259,8 +260,8 @@ export const passages = [
 
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
-  // The tower and the restaurant are part of the quay they stand on.
-  if (ref === '136' || ref === '122') return quayHit(x, z, pad)
+  // The tower and the restaurant are part of the quay they stand on, east and west of plate x 5.
+  if (ref === '136' || ref === '122') return toPlate('IX', x, z)[0] > 5 === (ref === '122') && quayHit(x, z, pad)
   if (ref === '42') return cresHit(x, z - outer.Crès.z, pad)
   const {
     x: X,

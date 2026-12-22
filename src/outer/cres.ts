@@ -171,7 +171,7 @@ function showcase(f: Form, l: number, r: number) {
   f.use('wood', 0x6b5a44)
   f.box((l + r) / 2, shelf, -0.33, r - l, 0.03, 0.32)
   const covers = [0xe9e2cf, 0xddd3ba, 0xeee9dc, 0xd9cdb1, 0xc9b48c]
-  const book = (x: number, y: number, w: number, k: number, turn: number, lean = -14) => {
+  const book = (x: number, y: number, w: number, k: number, turn: number, lean = -0.24) => {
     const paint = covers[Math.floor(f.random() * covers.length)]
     f.at(x, y, -0.33, turn, () => {
       f.use('plaster', paint)
