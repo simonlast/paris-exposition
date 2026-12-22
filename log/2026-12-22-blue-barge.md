@@ -18,3 +18,5 @@
 - The bridge end is still the softest part.
 - The plain blue band under the paint is too tall. The boat should sit lower or the paint reach further down.
 - The quay side stands in brown shade in the scene, so its blue looks duller than on the river side.
+
+A change to a boat also needs `node tools/boatDecks.mjs` (100 s), and a moved plot needs `node tools/groundZones.mjs`. The unit tests do not notice when these are out of date. `npm run check:assets` does.

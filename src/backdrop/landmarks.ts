@@ -187,9 +187,10 @@ function arches(
     face.lineTo(left + span, -9.5)
     if (i < count - 1) face.lineTo(left + span + pier, -9.5)
   }
+  // The masonry ends under the setts, well below their surface.
   face.lineTo(length / 2 + 6, -9.5)
-  face.lineTo(length / 2 + 6, top)
-  face.lineTo(a - 6, top)
+  face.lineTo(length / 2 + 6, top - 0.3)
+  face.lineTo(a - 6, top - 0.3)
   m.slab(face, 0, deck, tint)
   // Stone setts between two paved footways.
   m.box(0, top - 0.1, 0, length + 12, 0.14, deck * 0.62, 0x8d8a84)

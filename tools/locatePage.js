@@ -81,5 +81,5 @@ export async function start(canvas) {
       text += String.fromCharCode(...bytes.subarray(i, i + 32768))
     return { picture, points: btoa(text), w, h, ground: groundHeight(view.x, view.z) }
   }
-  return Object.assign(locate, { draw, points })
+  return Object.assign(locate, { draw, points, eye: () => eye })
 }
