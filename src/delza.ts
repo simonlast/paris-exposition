@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Finishes } from './streetMaterials'
 import type { Put } from './street'
 
-const brass = 0xbea58a,
+const brass = 0xae9f8a,
   dark = 0x514342
 const box = new T.BoxGeometry()
 const rod = new T.CylinderGeometry(1, 1, 1, 12)
@@ -36,6 +36,116 @@ function tube(points: T.Vector3[], radius: number, steps: number) {
   return new T.TubeGeometry(new T.CatmullRomCurve3(points), steps, radius, 8)
 }
 
+// Gilt cord. Three strands laid round each other, darker in the grooves between
+// them. The autochrome resolves broken light along the cords, not the strands.
+const lit = new T.Color(0xd2c4aa),
+  groove = new T.Color(0x6a5a48)
+function cord(points: T.Vector3[], radius: number, length = new T.CatmullRomCurve3(points).getLength()) {
+  const path = new T.CatmullRomCurve3(points)
+  const sides = 15,
+    pitch = 6.4 * radius,
+    steps = Math.max(6, Math.round((length / pitch) * 9))
+  const { normals, binormals } = path.computeFrenetFrames(steps)
+  const g = new T.CylinderGeometry(1, 1, 1, sides, steps, true)
+  const colours: number[] = []
+  const position = g.attributes.position
+  const c = new T.Color()
+  for (let j = 0, k = 0; j <= steps; j++) {
+    const p = path.getPointAt(j / steps)
+    for (let i = 0; i <= sides; i++, k++) {
+      const a = (-2 * Math.PI * (i % sides)) / sides
+      const round = Math.abs(Math.cos(1.5 * (a - (2 * Math.PI * j * length) / steps / pitch)))
+      const q = p
+        .clone()
+        .addScaledVector(normals[j], radius * (0.7 + 0.3 * round) * Math.cos(a))
+        .addScaledVector(binormals[j], radius * (0.7 + 0.3 * round) * Math.sin(a))
+      position.setXYZ(k, q.x, q.y, q.z)
+      g.attributes.uv.setXY(k, i / sides, (j * length) / steps / 0.1)
+      c.copy(groove).lerp(lit, round ** 0.7)
+      colours.push(c.r, c.g, c.b)
+    }
+  }
+  g.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
+  g.computeVertexNormals()
+  // One smooth surface across the seam.
+  const n = g.attributes.normal
+  for (let j = 0; j <= steps; j++) {
+    const k = j * (sides + 1)
+    const both = new T.Vector3(
+      n.getX(k) + n.getX(k + sides),
+      n.getY(k) + n.getY(k + sides),
+      n.getZ(k) + n.getZ(k + sides),
+    ).normalize()
+    for (const i of [k, k + sides]) n.setXYZ(i, both.x, both.y, both.z)
+  }
+  return g
+}
+
+// The bunch in the middle of each scallop: cut cords, splayed a little, under a
+// wound neck. Four or five stand side by side in A45530.
+function bunch() {
+  const strands: T.BufferGeometry[] = []
+  for (let i = 0; i < 13; i++) {
+    const a = i * 2.4,
+      r = Math.sqrt((i + 0.4) / 13)
+    const x = r * Math.cos(a),
+      z = r * Math.sin(a)
+    const long = 0.112 + 0.005 * Math.sin(i * 7.3)
+    strands.push(
+      cord(
+        [
+          v(0.017 * x, 0.004, 0.009 * z),
+          v(0.021 * x, -0.03, 0.012 * z),
+          v(0.027 * x + 0.002 * Math.sin(i * 3.1), -0.075, 0.015 * z),
+          v(0.031 * x, -long, 0.017 * z),
+        ],
+        0.0062,
+      ),
+    )
+  }
+  strands.push(...winding(0.0235, 0.0145, [0.002, -0.0065, -0.015]))
+  return mergeGeometries(strands)
+}
+function winding(rx: number, rz: number, levels: number[]) {
+  return levels.map((y) =>
+    cord(
+      Array.from({ length: 25 }, (_, i) => {
+        const a = (i * Math.PI) / 12
+        return v(rx * Math.cos(a), y, rz * Math.sin(a))
+      }),
+      0.0046,
+    ),
+  )
+}
+// A slim fluted tassel, bound at the top and hollow at its cut end.
+function tassel(length: number, wide: number) {
+  const sides = 50,
+    rows = 16
+  const g = strip(sides, rows, (u, t) => {
+    const a = 2 * Math.PI * u
+    // The last two rows turn into the dark hollow.
+    const down = Math.min(1, t / 0.92)
+    const inside = t > 0.96 ? 0.35 : 1
+    const flute = 0.82 + 0.18 * Math.abs(Math.sin(5 * a + 2.2 * down))
+    const r = wide * (0.36 + 0.64 * down ** 1.7) * flute * inside
+    return v(r * Math.sin(a), -length * (down - (t > 0.96 ? 0.06 : 0)), r * Math.cos(a))
+  })
+  const colours: number[] = [],
+    c = new T.Color()
+  for (let j = 0; j <= rows; j++)
+    for (let i = 0; i <= sides; i++) {
+      const t = j / rows,
+        a = (2 * Math.PI * i) / sides
+      const ridge = Math.abs(Math.sin(5 * a + 2.2 * Math.min(1, t / 0.92)))
+      c.copy(groove).lerp(lit, t > 0.96 ? -0.4 : ridge ** 0.6)
+      colours.push(Math.max(0, c.r), Math.max(0, c.g), Math.max(0, c.b))
+      g.attributes.uv.setXY(j * (sides + 1) + i, i / sides, t)
+    }
+  g.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
+  return mergeGeometries([g, ...winding(0.4 * wide, 0.4 * wide, [0, -0.007])])
+}
+const plain = 0xffffff
+
 // Parameterise horizontal sections in seam intervals. Use local metres
 // as texture coordinates to carry the veins across all the spans.
 function strip(cols: number, rows: number, point: (u: number, t: number) => T.Vector3) {
@@ -62,14 +172,14 @@ export function delzaRail(put: Put, m: Finishes, width: number) {
   }
   const body = strip(80, 12, (u, t) => section(width * (u - 0.5), t, 0))
   body.name = 'DELZA roll'
-  put(body, m.enamel, 0xfffffc, 0, 2.344, 0.09, 1, 1, 1)
+  put(body, m.enamel, 0xcdc2b4, 0, 2.344, 0.09, 1, 1, 1)
   // Turn the two lips of each band into the roll. Reuse one profile.
   const band = strip(4, 12, (u, t) => {
     const x = [-0.017, -0.014, 0, 0.014, 0.017][u * 4]
     return section(x, t, Math.abs(x) > 0.014 ? -0.001 : 0.003)
   })
   band.name = 'DELZA band'
-  for (let i = -11; i <= 11; i++) put(band, m.bronze, 0xa08774, i * 0.137 - 0.048, 2.344, 0.09, 1, 1, 1)
+  for (let i = -11; i <= 11; i++) put(band, m.bronze, 0x938473, i * 0.137 - 0.048, 2.344, 0.09, 1, 1, 1)
 }
 
 // A45530. The low rail rises slightly towards the display and the upper
@@ -142,8 +252,13 @@ function entrance(place: Put, m: Finishes) {
 function valance(put: Put, m: Finishes) {
   const fabric: T.BufferGeometry[] = [],
     edging: T.BufferGeometry[] = []
-  const fringe = new T.CylinderGeometry(0.007, 0.0085, 1, 9)
-  const tip = new T.CylinderGeometry(0.006, 0.015, 0.048, 12)
+  const middle = bunch(),
+    pendant = tassel(0.205, 0.017),
+    knot = mergeGeometries(winding(0.0088, 0.0088, [0.0045, -0.0045]))
+  const lean = (s: number) => {
+    const t = bow.getTangent(s / spans)
+    return Math.atan2(-t.z, t.x)
+  }
   for (let i = 0; i < spans; i++) {
     // Sample an elliptical return densely at its two vertical tangents.
     function panel(u: number, t: number) {
@@ -157,50 +272,30 @@ function valance(put: Put, m: Finishes) {
     }
     fabric.push(strip(24, 6, panel))
     edging.push(
-      tube(
+      cord(
         Array.from({ length: 25 }, (_, j) => panel(j / 24, 1)),
-        0.008,
-        24,
+        0.0085,
       ),
     )
     const p = panel(0.5, 1)
-    for (let j = -2; j <= 2; j++) {
-      const length = 0.111 - 0.005 * Math.abs(j)
-      put(
-        fringe,
-        m.gold,
-        brass,
-        p.x + 0.014 * j,
-        p.y - 0.5 * length,
-        p.z + 0.014 * j * bow.getTangent((i + 0.5) / spans).z,
-        1,
-        length,
-        1,
-        0,
-        0.023 * j,
-      )
-    }
-    put(bead, m.gold, brass, p.x, p.y, p.z, 0.038, 0.017, 0.014)
+    put(middle, m.pleats, plain, p.x, p.y, p.z + 0.004, 1, 1, 1, 0, 0, lean(i + 0.5))
   }
   for (let i = 0; i <= spans; i++) {
     const p = face(i, 0.68, 0.013)
-    put(rod, m.gold, brass, p.x, 0.82, p.z, 0.008, 0.29, 0.008)
-    put(rod, m.gold, brass, p.x, 0.585, p.z, 0.006, 0.21, 0.006)
-    put(tip, m.gold, brass, p.x, 0.498, p.z, 1, 1, 1)
-    put(bead, m.gold, brass, p.x, 0.474, p.z, 0.016, 0.01, 0.016)
-    for (const y of [0.671, 0.701, 0.929]) put(bead, m.gold, brass, p.x, y, p.z, 0.011, 0.015, 0.011)
+    edging.push(cord([v(p.x, 0.962, p.z), v(p.x, 0.82, p.z), v(p.x, 0.676, p.z)], 0.0078))
+    put(pendant, m.pleats, plain, p.x, 0.683, p.z, 1, 1, 1, 0, 0, lean(i))
+    for (const y of [0.704, 0.929]) put(knot, m.pleats, plain, p.x, y, p.z, 1, 1, 1)
   }
   edging.push(
-    tube(
+    cord(
       seams.map(([x, z]) => v(x, 0.964, z + 0.01)),
-      0.007,
-      64,
+      0.0075,
     ),
   )
   const panels = mergeGeometries(fabric)
   panels.name = 'scallops'
-  put(panels, m.valance, 0xbcb6b5, 0, 0, 0, 1, 1, 1)
-  put(mergeGeometries(edging), m.gold, brass, 0, 0, 0, 1, 1, 1)
+  put(panels, m.valance, 0x9c968d, 0, 0, 0, 1, 1, 1)
+  put(mergeGeometries(edging), m.pleats, plain, 0, 0, 0, 1, 1, 1)
 }
 
 export function delzaWindow(put: Put, m: Finishes) {
@@ -239,14 +334,16 @@ export function delzaWindow(put: Put, m: Finishes) {
   for (const s of [0.66, 2.24, 4.1, 6.12, 8.03, 10]) {
     const p = face(s, 1.615)
     put(box, m.bronze, 0x867461, p.x, p.y, p.z - 0.013, 0.029, 1.31, 0.043)
-    put(rod, m.gold, 0xc9ac86, p.x, p.y, p.z + 0.007, 0.007, 1.315, 0.007)
+    put(rod, m.gold, 0xb5a590, p.x, p.y, p.z + 0.007, 0.007, 1.315, 0.007)
   }
   const loops: T.BufferGeometry[] = []
+  const tie = mergeGeometries(winding(0.0088, 0.0088, [-0.013, -0.0045, 0.0045, 0.013]))
   const hooks = [2.24, 3.18, 4.1, 5.06, 6.12, 7.06, 8.03, 9, 10]
+  const drop = tassel(0.062, 0.0125)
   for (const [i, s] of hooks.entries()) {
     const p = face(s, 2.19, 0.011)
-    put(rod, m.gold, brass, p.x, p.y, p.z, 0.005, 0.145, 0.005)
-    put(bead, m.gold, brass, p.x, 2.12, p.z, 0.011, 0.022, 0.01)
+    loops.push(cord([v(p.x, 2.262, p.z), v(p.x, 2.21, p.z), v(p.x, 2.168, p.z)], 0.0055))
+    put(drop, m.pleats, plain, p.x, 2.168, p.z, 1, 1, 1)
     if (i === hooks.length - 1) break
     const loop = Array.from({ length: 17 }, (_, j) => {
       const a = (Math.PI * j) / 16
@@ -256,10 +353,11 @@ export function delzaWindow(put: Put, m: Finishes) {
         0.017 + 0.01 * Math.sin(a),
       )
     })
-    loops.push(tube(loop, 0.007, 18))
+    loops.push(cord(loop, 0.0068))
     const mid = loop[8]
-    put(bead, m.gold, brass, mid.x, mid.y, mid.z, 0.019, 0.014, 0.013)
+    // Gathered at the lowest point, as in the large festoons above.
+    put(tie, m.pleats, plain, mid.x, mid.y, mid.z, 1, 1, 1, 0, Math.PI / 2)
   }
-  put(mergeGeometries(loops), m.gold, brass, 0, 0, 0, 1, 1, 1)
+  put(mergeGeometries(loops), m.pleats, plain, 0, 0, 0, 1, 1, 1)
   valance(put, m)
 }

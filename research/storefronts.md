@@ -249,6 +249,19 @@ The mirror hangs behind the door glass on two twisted cords, tied up in a loop b
 
 Run `tetard_prints.py` for the atlas and `tetard.mjs` for the shop.
 
+## Delza
+
+Autochrome [A45530](../public/photos/full/A45530.jpg) for everything. EALP 0 221, a link only, mirrors the shop in Tétard's door.
+
+| Object                                                                    | Standing    | Basis                                                  |
+| ------------------------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| Festoons, rod, hooks, disc, roll, scallops, tassels, bunched fringe, door | Documented  | A45530, places and sizes                               |
+| Two kinds of tassel, marble base                                          | Documented  | Both photographs                                       |
+| Twist of the gilt cords, wound knots                                      | Inferred    | Broken light along the cords in A45530                 |
+| Inside of the shop                                                        | Not visible | Left dark and empty, apart from the card in the window |
+
+Run `npm run daylight` after any change to these shapes.
+
 ## L'Acropole
 
 Autochrome [A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3), 12 October 1925, for the goods and every colour. [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg), a link only, for sharp lines. The goods differ between the two. **We show A47195**.

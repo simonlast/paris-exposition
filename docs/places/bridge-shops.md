@@ -40,7 +40,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        17 | Librairie industrielle et des arts décoratifs | None     | Books it published are in libraries                            | empty         |
 | 18 avenue | A. & P. Dony                                  | None     |                                                                | empty         |
 |  18 river | Henri Miault                                  | None     |                                                                | empty         |
-|        19 | Delza                                         | Photo    | A45530                                                         | first version |
+|        19 | Delza                                         | Photo    | A45530. Mirrored in EALP 0 221. Trimmings remade 22 December   | second round  |
 |        20 | H. Vergne, furs                               | Partly   | L'Illustration: one coat                                       | empty         |
 |        21 | Tétard Frères, silver                         | Photo    | EALP 0 221. Herbst 3. Rebuilt 22 December                      | second round  |
 |        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5. Rebuilt 22 December                          | **done**      |
