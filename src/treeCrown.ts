@@ -87,14 +87,14 @@ export function leafShape(kind: Blade, species: number): Shape {
           else s.index.push(root, edge[1], edge[0], root, tip, edge[1])
         }
       } else if (!species) {
-        // One triangle, narrow at the stalk and blunt at the end, hanging from
-        // the crown of the leaf like the rib of an umbrella. The midrib runs
-        // where `rib` crosses zero.
+        // Two halves that widen from the stalk to a shoulder beyond the middle
+        // and end in a short point, hanging from the crown of the leaf like the
+        // rib of an umbrella. The midrib runs where `rib` crosses zero.
         const end = (at: number, w: number) =>
-          put(px + x * length * at + y * half * w, py + y * length * at - x * half * w, -0.42 * length * at, x * 0.55 + y * w * 0.3, y * 0.55 - x * w * 0.3, Math.sign(w), at)
+          put(px + x * length * at + y * half * w, py + y * length * at - x * half * w, -0.42 * length * at * at, x * 0.55 + y * w * 0.3, y * 0.55 - x * w * 0.3, Math.sign(w), at)
         const root = put(px, py, 0, 0, 0, 0, 0)
-        const [tip, shoulder] = [end(1, 0.62 * flip), end(0.8, -0.95 * flip)]
-        s.index.push(root, ...(flip > 0 ? [tip, shoulder] : [shoulder, tip]))
+        const [right, tip, left] = [end(0.68, 1), end(1, 0), end(0.68 + 0.04 * flip, -1)]
+        s.index.push(root, tip, right, root, left, tip)
       } else {
         const root = put(px, py, 0, 0, 0, 0.3)
         const right = put(px + x * length * 0.6 + y * half, py + y * length * 0.6 - x * half, -0.4 * drop, y * 0.35 + x * hang, -x * 0.35 + y * hang, 0.7)
@@ -308,7 +308,7 @@ const paint = `
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.043,.069,.034), young=vec3(.086,.122,.04);
+  vec3 old=vec3(.051,.069,.031), young=vec3(.102,.122,.036);
   diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
   // Each half of a leaflet slopes away from the midrib and takes the light
   // its own way.
@@ -355,9 +355,9 @@ const light = `
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
     float layer=smoothstep(.06,.62,vLeaf.x)*(.55+.9*vLeaf.w);
-    vec3 through=mix(vec3(.3,.34,.3),vec3(3.4,3.3,2.),layer*layer)*(1.-(roundness<.3?.3:0.)*smoothstep(.12,.0,abs(vLeaf.y)));
+    vec3 through=mix(vec3(.8,.86,.42),vec3(4.6,4.3,1.9),layer*layer)*(1.-(roundness<.3?.3:0.)*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.16,.22,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.19,.215,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,2.6)*(gl_FrontFacing?1.5:.5);
