@@ -16,7 +16,7 @@
 - Waves as strong as in the shop panes. A blind judge saw dripping paint and wood grain. With a twentieth of that, and the mirrored trees 42 m off, a judge chose the new glass in five of six pairs and called the sixth a tie. The waves were eased once more and shade laid over the mirrored gravel after that judging.
 
 ## Open
-- The slits of the Belgian pavilion are still nearly black, and the panes under Lyon's octagon hardly read as glass.
 
+- The slits of the Belgian pavilion are still nearly black, and the panes under Lyon's octagon hardly read as glass.
 - What the panes mirror is inferred, not what really stands opposite.
 - The narrow lights in the dormers of the Mulhouse house, and arched panes in the Cours, keep their old finish.
