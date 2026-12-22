@@ -28,6 +28,8 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -105.8, z: -106.7, as: { height: 21, width: 0.42 } },
   { x: -99.1, z: -107.4, as: { height: 21, width: 0.42 } },
 ]
+// Drawn on plan VII, but A45542S looks at the Spanish porch straight through it.
+const gone = (x: number, z: number) => Math.hypot(x + 177.7, z + 90.7) < 1
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
   return v - Math.floor(v)
@@ -40,6 +42,7 @@ export function northTrees(): Planting[] {
   for (const [i, [x, z, row]] of rows.entries()) {
     // Below the street wall, on the ledge of the tram: river/tramway.ts.
     if (row === 0 && x > farBank.start) continue
+    if (gone(x, z)) continue
     // Drawn one by one in britainGarden.ts.
     if (britishTrees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) continue
     const known = measured.find((m) => Math.hypot(m.x - x, m.z - z) < 1.6)?.as
