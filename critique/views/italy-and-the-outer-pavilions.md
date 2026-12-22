@@ -959,6 +959,38 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** All the relief carving is melted: the three panels over the porch, the ridge dragons, the frieze and the green dragon panel are lumps with black hollows where the photograph has readable figures
 
+## A45607S
+
+**Club des architectes · Terrace** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45607S.webp" width="300" alt="Photograph A45607S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The carved figures and foliage above the three doors are missing: blank plaster
+2. The tall draped statue on its pedestal in the right porch is missing
+3. The porches are evenly lit to the back; the photograph's are nearly black inside
+4. The leaves that hang over the upper right and the dark trunk behind the wall are missing, so a white sky and a bare gable show
+5. The forked tree's crown is a tight ball of large leaves; the photograph's is wide, feathery and open, with the wall showing through
+6. The doors are milky grey panes, not dark glass, and a bright rectangle stands in the middle one
+7. The leaf pattern in the porch repeats like wallpaper, and the niches are grey speckle
+8. A broad blank pier stands at the right of the steps where the hedge should begin
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Carved panels and doors | fail | fail | Blank plaster above the arches |
+| Fountain porch | fail | fail | The statue is missing, the inside is evenly lit |
+| Forked tree and hall | fail | fail | A tight ball of large cut-out leaves |
+| Tiled tub, chairs and flowers | fail | fail | Narrow clean tiles |
+| Steps, hedge and gravel | fail | fail | Moulded edges, a blank pier |
+
+**Next:** The carved figures and foliage above the three doors are missing: blank plaster
+
 ## A45611S
 
 **Bretagne · Tea terrace** · matters 3 of 5

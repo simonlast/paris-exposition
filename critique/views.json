@@ -1195,6 +1195,32 @@
       "worst": "A flat green sheet pokes through the kerb."
      }
     ]
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The three signs GRANDS MAGASINS DU LOUVRE under the roof are nearly black, so their lettering can't be read",
+     "The show windows are closed with flat cream blinds, bright like light boxes; the photograph has dark glass with a column, curtains and dressed figures",
+     "A great urn and its pier cut off the left edge of the picture, with a round shadow on the road; the photograph shows a street lamp there",
+     "The tiled front at the left is paler than before and its corner post has faded to grey",
+     "The roof edge has large bright regular tile ends like a comb; the photograph a thin wavering line",
+     "The road is a stretched blur without grit",
+     "Chairs stand in one even row, and a bicycle that this photograph does not show",
+     "The wall at the right has lost its words LA FAIENCE DE COPENHAGUE"
+    ],
+    "holds": "Lawn, kerb, clipped balls and cones follow the photograph, the entrance has its deep reveal and arched niche, and the gilt panels are crisp"
    }
   ],
   "pictures": [
@@ -22501,6 +22527,72 @@
       "real": false,
       "true": false,
       "worst": "Shoes in ranks, pale strips where it should be dark"
+     }
+    ]
+   }
+  ],
+  "pictures": []
+ },
+ "A45607S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The carved figures and foliage above the three doors are missing: blank plaster",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The carved figures and foliage above the three doors are missing: blank plaster",
+     "The tall draped statue on its pedestal in the right porch is missing",
+     "The porches are evenly lit to the back; the photograph's are nearly black inside",
+     "The leaves that hang over the upper right and the dark trunk behind the wall are missing, so a white sky and a bare gable show",
+     "The forked tree's crown is a tight ball of large leaves; the photograph's is wide, feathery and open, with the wall showing through",
+     "The doors are milky grey panes, not dark glass, and a bright rectangle stands in the middle one",
+     "The leaf pattern in the porch repeats like wallpaper, and the niches are grey speckle",
+     "A broad blank pier stands at the right of the steps where the hedge should begin"
+    ],
+    "holds": "The curve of the terrace, its arches, steps, hedge, flower tub and leaning tree are all where the photograph has them",
+    "close": [
+     {
+      "name": "Carved panels and doors",
+      "real": false,
+      "true": false,
+      "worst": "Blank plaster above the arches"
+     },
+     {
+      "name": "Fountain porch",
+      "real": false,
+      "true": false,
+      "worst": "The statue is missing, the inside is evenly lit"
+     },
+     {
+      "name": "Forked tree and hall",
+      "real": false,
+      "true": false,
+      "worst": "A tight ball of large cut-out leaves"
+     },
+     {
+      "name": "Tiled tub, chairs and flowers",
+      "real": false,
+      "true": false,
+      "worst": "Narrow clean tiles"
+     },
+     {
+      "name": "Steps, hedge and gravel",
+      "real": false,
+      "true": false,
+      "worst": "Moulded edges, a blank pier"
      }
     ]
    }

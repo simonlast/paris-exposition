@@ -134,6 +134,14 @@
         "shape": 3.5,
         "air": 2.5,
         "first": "The empty relief panel, then the grey, opaque water"
+      },
+      "A45551": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Blank cream show windows and a smeared road"
       }
     }
   }
