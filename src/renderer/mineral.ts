@@ -178,6 +178,35 @@ const slabs = `
               g.tilt=mix(g.tilt,rubble.tilt*.8,bare); g.height=mix(g.height,rubble.height,bare); groundRough=mix(groundRough,.94,bare);
             }`
 
+// Footway slabs of the streets beside the esplanade, a little under a metre
+// square. The courses run along the esplanade, their joints staggered (A47114).
+const footwaySlabs = `
+            vec2 bed=vec2(p.x/.9,p.y/.86), row=vec2(floor(bed.x),0.);
+            bed.y+=.5*row.x+.22*sin(row.x*2.7); row.y=floor(bed.y);
+            vec2 part=fract(bed), gap=min(part,1.-part)*vec2(.9,.86);
+            vec2 turn=vec2(kerbDice(row.x*7.1+row.y*3.7),kerbDice(row.x*1.9+row.y*11.3));
+            vec2 q=p+turn*3.;
+            g=hexGround(q,dx,dy,GRANITE);
+            float fw=max(length(vec2(length(dx),length(dy)))*.7,.0005), seen=1.-smoothstep(.15,.6,fw);
+            float worn_=.005*midWear.r+.001;
+            float joint=(1.-smoothstep(worn_,worn_+.004+fw,min(gap.x,gap.y)))*min(1.,.022/max(fw,.022));
+            // Behind the kerb runs one open joint.
+            joint=max(joint,(1.-smoothstep(10.308,10.314+fw,out_))*min(1.,.024/max(fw,.012)));
+            // Corners are knocked off here and there.
+            joint=max(joint,step(.72,turn.y)*(1.-smoothstep(.02,.05,length(gap)+.05*(midWear.g-.5)))*seen);
+            g.colour=mix(vec3(.37,.355,.325),g.colour,.4)*mix(1.,.9+.18*turn.x,seen);
+            // Rain leaves the slabs a little darker along their joints, and feet pale in the middle.
+            g.colour*=1.-.12*seen*(1.-smoothstep(.0,.16,min(gap.x,gap.y)))*(.5+midWear.b);
+            // Spills, soot and trodden dust, darkest by the wall and the kerb.
+            vec4 spill=texture2D(wearMap,p*.21+.61);
+            g.colour*=.8+.24*slowWear.b+.14*midWear.g;
+            g.colour*=1.-.24*smoothstep(.56,.82,spill.b*.7+spill.r*.3)-.16*smoothstep(.56,.7,midWear.r);
+            g.colour*=1.-.2*(1.-smoothstep(10.3,10.75,out_+.3*(spill.g-.5)));
+            g.colour*=1.-.76*joint;
+            // Each slab has settled by itself.
+            g.tilt=g.tilt*.45+.018*(turn-.5)*seen;
+            groundRough=.88;`
+
 const wheelMarks = `
 // Metres to the nearest kerb, below nought on the road. The round step of the
 // Sèvres basin stands in the road too, with a half disc before each arch.
@@ -242,7 +271,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         #include <begin_vertex>
         surfacePoint=(modelMatrix*${instanced ? 'instanceMatrix*' : ''}vec4(position,1.)).xyz;
         ${edge ? 'surfacePoint.y=position.y;' : ''}
-        ${border ? 'course=strip*vec4(1.,.001,1./16384.,1./16384.);' : ''}`,
+        ${border ? 'course=strip*vec4(1./16.,.001,1./16384.,1./16384.);' : ''}`,
       )
     s.fragmentShader =
       `varying vec3 surfacePoint;
@@ -347,6 +376,8 @@ ${village}
               g.tilt=mix(g.tilt,grit.tilt*.8,lies);
             }
             groundRough=.8;
+          } else if(out_>10.) {
+${footwaySlabs}
           } else {
 ${soil}
           }`
