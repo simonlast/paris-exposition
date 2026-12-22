@@ -1,4 +1,5 @@
-import { Vector3 } from 'three'
+import { CatmullRomCurve3, Vector3 } from 'three'
+
 import type { Form, XYZ } from '../cours/form.ts'
 import { climber, mound } from '../gardens.ts'
 import { group } from '../kit.ts'
@@ -181,12 +182,12 @@ function trough(f: Form) {
     for (let k = 1; k < i.length; k++) f.tri([mid, 0.4, 0.06], ring(i[k], 0.4), ring(i[k - 1], 0.4))
     // Tap with a hose that hangs in the trough and lies coiled on the slab.
     const t = w0 + 0.42
-    f.use('metal', 0xb89a5a)
+    f.use('metal', 0xa8a397)
     f.tube([[t, 0.98, 0.06], [t, 0.98, 0.17], [t, 0.93, 0.2]], 0.018, 8)
     f.box(t, 0.99, 0.13, 0.09, 0.016, 0.02, 0.005)
     f.lathe(t, 0.06, [[0.93, 0], [0.93, 0.045], [0.94, 0.045]], 12)
     f.use('plaster', 0xa7a08f)
-    f.tube([[t, 0.94, 0.2], [t + 0.05, 0.82, 0.22], [t + 0.07, 0.6, 0.2], [t + 0.14, 0.42, 0.24], [t + 0.3, 0.32, 0.26], [t + 0.44, 0.45, 0.2], [t + 0.52, 0.62, 0.1], [t + 0.56, 0.8, 0.085], [t + 0.6, 1.02, 0.08]], 0.014, 7)
+    f.tube(bent([[t, 0.93, 0.2], [t + 0.01, 0.8, 0.21], [t + 0.04, 0.56, 0.21], [t + 0.12, 0.38, 0.22], [t + 0.26, 0.33, 0.22], [t + 0.4, 0.42, 0.18], [t + 0.5, 0.64, 0.11], [t + 0.56, 0.88, 0.085], [t + 0.6, 1.05, 0.08]]), 0.014, 8)
     f.use('metal', 0x6d675b)
     f.tube([[t + 0.6, 1.06, 0.06], [t + 0.6, 1.05, 0.14], [t + 0.6, 1.09, 0.15]], 0.01, 6)
     f.use('plaster', 0xb0a998)
@@ -196,6 +197,12 @@ function trough(f: Form) {
         return [t + 0.6 + k * (1 - Math.cos(a)) + w * Math.sin(a) * (0.75 - 0.25 * Math.cos(a)), 1.09 - r * 1.25 * (1 - Math.cos(a)), 0.09 + 0.02 * Math.sin(a + k * 40)]
       }), 0.0125, 6)
   })
+}
+
+// A smooth curve through a few points.
+const bent = (points: XYZ[], n = 40): XYZ[] => {
+  const c = new CatmullRomCurve3(points.map((p) => new Vector3(...p)))
+  return c.getPoints(n).map((p) => [p.x, p.y, p.z])
 }
 
 // Hand-turned washing machine on a cast-iron stand: a boiler drum, a small tank over it
@@ -606,12 +613,19 @@ function treeGuards(f: Form) {
       f.use('metal', 0x5c5a52)
       for (let i = 0; i < 9; i++) {
         const r = 0.34 + i * 0.062
-        f.lathe(0, 0, [[0.004, r], [0.014, r], [0.014, r + 0.034], [0.004, r + 0.034]].map(([y, q]): [number, number] => [y, q]), 40)
+        f.lathe(0, 0, [[0.002, r], [0.013, r], [0.013, r + 0.024], [0.002, r + 0.024]].map(([y, q]): [number, number] => [y, q]), 40)
       }
-      for (let i = 0; i < 12; i++) {
-        const a = (i * Math.PI) / 6
-        f.bar([0.34 * Math.cos(a), 0.007, 0.34 * Math.sin(a)], [0.87 * Math.cos(a), 0.007, 0.87 * Math.sin(a)], 0.03, 0.012)
+      for (let i = 0; i < 36; i++) {
+        const a = (i * Math.PI) / 18,
+          [from, wide] = i % 3 ? [0.52, 0.012] : [0.34, 0.022]
+        f.bar([from * Math.cos(a), 0.007, from * Math.sin(a)], [0.87 * Math.cos(a), 0.007, 0.87 * Math.sin(a)], wide, 0.012)
       }
+      // Frame of the grating, then the foot of the trunk, which spreads into dark soil.
+      f.lathe(0, 0, [[0, 0.87], [0.018, 0.87], [0.018, 0.905], [0, 0.905]], 48)
+      f.use('stone', 0x4a4136)
+      f.lathe(0, 0, [[0.006, 0.35], [0.03, 0.2], [0.035, 0]], 24)
+      f.use('wood', 0x6b6057)
+      f.standing(() => f.lathe(0, 0, [[0, 0.19], [0.05, 0.155], [0.14, 0.13], [0.3, 0.113], [0.46, 0.1], [0.5, 0.07]], 18, 0.06, 5))
     })
 }
 
