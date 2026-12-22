@@ -185,6 +185,9 @@
  "CNAM-XI-17": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/enamel.webp"
   ]
  },
  "CNAM-XI-21": {

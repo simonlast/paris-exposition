@@ -3,6 +3,9 @@
 import { chromium } from 'playwright'
 import { createServer, preview } from 'vite'
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const base = '/paris-exposition/'
 const config = { base, logLevel: 'error' }
@@ -13,7 +16,8 @@ const app = built
       preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
     })
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader'] }
+const browser = await chromium.launch(chrome)
 
 async function checkTransfer(site) {
   const page = await browser.newPage()
@@ -68,7 +72,11 @@ async function checkBuild(site) {
   // Keep the first real WebGL frame, but avoid continuously rendering water
   // in software while the CI browser is checking cache and transfer bytes.
   const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
-  const page = await browser.newPage(options)
+  // A private window caches in memory and drops files once the scene fills it.
+  // Visitors have a cache on disk, so test the return visit with one.
+  const profile = await mkdtemp(join(tmpdir(), 'paris-'))
+  const visitor = await chromium.launchPersistentContext(profile, { ...chrome, ...options })
+  const page = await visitor.newPage()
   page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -114,7 +122,8 @@ async function checkBuild(site) {
   assert.ok(cold > 0)
   assert.equal(warm, 0)
   console.log('Cold and warm worker transfers at simulated ten-minute cache lifetime', cold, warm)
-  await page.close()
+  await visitor.close()
+  await rm(profile, { recursive: true, force: true })
   // The walk must survive without the pavilion workers, only more slowly.
   const alone = await browser.newPage(options)
   alone.setDefaultTimeout(90000)

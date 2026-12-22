@@ -10,4 +10,13 @@ Run `python research/belgium.py` with NumPy and SciPy. The 900-pixel-wide workin
 
 Run `node tools/compare.mjs --study` to see the photograph and rendering with the same lens. Run `node --test tests/belgium.test.mjs` to check the three approaches and five upper landmarks. The source was used for fitting, so this is a registration check. Neither adjacent view gives a strong independent baseline for absolute depth.
 
-The [frieze](../../src/belgianRelief.ts) uses the visible outline groups from the quadrilateral (205,241), (205,283), (338,262), (338,216) in the 900 px study, rectified to 716 × 182. A low mesh samples tapered volumes across each group. The inferred relief depths, partly hidden limbs, door hardware, tread depth, colour, font and unobserved faces remain provisional. The long flank still lacks its distinct sculpture. The camera shows two flagstaffs, a lamp, planting and a pierced low fence that remain to be placed. The rear tower needs its smaller roof and ornaments.
+The front frieze is by Pierre Braecke and is lost. Its shape comes from plate 85 of La Construction moderne, 28 February 1926, where the figures are 400 pixels across. The plate may be studied but not published, so no part of its picture is in the scene. The relief was cut in four steps:
+
+1. The print screen was removed and the plate sharpened with `tools/sculpture/sharpen.py` at three settings, which were then averaged.
+2. Marigold read which way the surface faces. It calls some crops a flat picture. The three figures in the middle only worked when mirrored, with the strongest of several seeds kept. It never read the two draped figures on the right, so those rely more on shading.
+3. The slopes became heights, held at 60 points whose depth was judged by eye against the oblique view in A47136S.
+4. The heights were given backs, cut to 39,900 triangles and baked.
+
+Seen: outlines, poses, the scythe, the large bodies and folds. Inferred: features of most faces, backs, total depth, the folds of the right pair, and the grain of the plaster.
+
+The central block, side wings, wide steps, flagstaffs and letters follow plate 85 and A47136S. A statue by the same sculptor, L’Art décoratif, stood at the entrance. It survives in Brussels and is not in the scene yet. The long flank still lacks its distinct sculpture. The camera shows a lamp, planting and a pierced low fence that remain to be placed. The rear tower needs its smaller roof and ornaments.

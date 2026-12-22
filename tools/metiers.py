@@ -15,8 +15,6 @@ import cv2
 import numpy as np
 
 from paintings import contrast, guided, linear, screen, soft
-from restore import lab as to_lab, shared
-from sgraffiti import along_the_pen
 
 wide, high = 2048, 1060
 edge = 58  # width of the patterned border
@@ -202,69 +200,34 @@ def develop(folder, name, spec):
     gain = float(np.clip(strong / strength(np.float32(mean), np.ones_like(ring)), 1, 1.25))
     print('  colour', round(gain, 2))
     grey = mean.mean(2, keepdims=True)
-    return np.float32(grey + (mean - grey) * gain), laid, colour
+    return np.float32(grey + (mean - grey) * gain), laid
 
 
-def border(a, sides):
-    """Where no plate shows the frame well, set in the same side of a panel
-    photographed straight on, in this panel's own border colour."""
-    donor = cv2.imread(str(out / 'sports.webp'))[..., ::-1] / np.float32(255)
+def border(a, name, sides):
+    """Where no plate reaches the frame, set in the same side of a panel that
+    was photographed straight on, in this panel's own border colour."""
+    donor = cv2.imread(str(out / (name + '.webp')))[..., ::-1] / np.float32(255)
     own = np.median(a[8:edge - 8, wide // 4:-wide // 4].reshape(-1, 3), 0)
     theirs = np.median(donor[8:edge - 8, wide // 4:-wide // 4].reshape(-1, 3), 0)
-
-    def ramp(n):
-        return np.clip((edge + 3 - np.arange(n, dtype=np.float32)) / 6, 0, 1)
-
-    masks = {'left': ramp(wide)[None], 'right': ramp(wide)[None, ::-1], 'top': ramp(high)[:, None],
-             'bottom': ramp(high)[::-1, None] * ring}  # the title stays
-    m = np.max([np.broadcast_to(masks[side], (high, wide)) for side in sides], axis=0)[..., None]
-    return np.float32(a * (1 - m) + np.clip(donor * own / theirs, 0, 1) * m)
+    ramp = np.clip((edge + 3 - np.arange(wide, dtype=np.float32)) / 6, 0, 1)
+    for side in sides:
+        m = (ramp if side == 'left' else ramp[::-1])[None, :, None]
+        a = a * (1 - m) + np.clip(donor * own / theirs, 0, 1) * m
+    return a.astype(np.float32)
 
 
-def grade(a):
-    """Take off the veil of the plate and set its lightest paint near white.
-    Returns the function, so that every plate can have the same."""
+def grade(a, spec):
+    """Take off the veil of the plate and set its lightest paint near white."""
     s = soft(a, 3)[edge:-edge, edge:-edge].reshape(-1, 3)
     lum = s @ np.float32([0.2126, 0.7152, 0.0722])
-    black = s[lum <= np.sort(lum)[int(len(lum) * 0.004)]].mean(0)
-    white = s[lum >= np.sort(lum)[int(len(lum) * 0.99)]].mean(0)
-
-    def apply(p):
-        # Shadow paint is never quite black. The whites match the plaster below.
-        q = (p - black) / (white - black) * (np.float32([0.8, 0.785, 0.745]) - 0.022) + 0.022
-        return screen(np.maximum(q, 0.004))
-
-    return apply
-
-
-def distant(mean, plates, fine):
-    """A panel seen only from across the court. Keep what several plates share,
-    then draw the lines crisp again."""
-    lab = to_lab(mean)
-    seen = {n: (to_lab(a)[..., 0], cv2.erode(m, np.ones((9, 9)))) for n, (a, m) in plates.items()}
-    light = 0.75 * shared(lab[..., 0], seen, (0,) * 6) + 0.25 * lab[..., 0]
-    hue = [lab[..., 1], lab[..., 2]]
-    for r, e in ((14, 8e-4), (8, 4e-4)):
-        hue = [guided(soft(light, 1.2) / 100, h, r, e) for h in hue]
-    light = light + 0.9 * (soft(light, 0.6) - soft(light, float(np.clip(0.65 / fine, 0.6, 3.4))))
-    pen = along_the_pen(light / 100, 8, 1.6, 4.2, 0.2)
-    light = 0.2 * light + 80 * pen
-    light = light + 0.5 * (light - soft(light, 3))
-    return np.clip(cv2.cvtColor(np.float32(np.dstack([light, *hue])), cv2.COLOR_LAB2RGB), 0, 1)
-
-
-def fresh(a):
-    """Undo the haze of the plate and the thin colour of its dyes. How far is
-    an estimate, set by eye against the freshest plates."""
-    lab = cv2.cvtColor(np.float32(a), cv2.COLOR_RGB2LAB)
-    light = lab[..., 0] / 100
-    light = light - 0.09 * np.sin(np.clip(light / 0.9, 0, 1) * np.pi) * (1 - 0.55 * light)
-    light = light + 0.18 * (light - soft(light, 24))
-    strength = np.hypot(lab[..., 1], lab[..., 2])
-    more = 1 + 0.42 * np.clip(strength / 9, 0, 1) / (1 + strength / 70)
-    lab[..., 0] = np.clip(light, 0, 0.97) * 100
-    lab[..., 1:] *= more[..., None]
-    return np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2RGB), 0, 1)
+    dark = np.sort(lum)[int(len(lum) * 0.004)]
+    light = np.sort(lum)[int(len(lum) * 0.99)]
+    black = s[lum <= dark].mean(0)
+    white = s[(lum >= light)].mean(0)
+    # Shadow paint is never quite black. The whites match the plaster below them.
+    q = (a - black) / (white - black)
+    q = q * (np.float32([0.8, 0.785, 0.745]) - 0.022) + 0.022
+    return screen(np.maximum(q, 0.004))
 
 
 def finish(a, noise, fine):
@@ -290,20 +253,14 @@ if __name__ == '__main__':
     for name in sys.argv[2:] or panels:
         print(name, flush=True)
         spec = panels[name]
-        mean, laid, colour = develop(folder, name, spec)
+        mean, laid = develop(folder, name, spec)
         best = np.median(np.max([d['fine'] * d['seen'] for d in laid.values()], axis=0))
-        tone = grade(mean)
-        if best < 0.4:
-            a = distant(tone(mean), {n: (tone(colour[n]), laid[n]['seen']) for n in laid}, best)
-        else:
-            a = finish(tone(mean), spec.get('noise', 5), best)
+        a = finish(grade(mean, spec), spec.get('noise', 5), best)
         if 'spots' in spec:
             holes = np.zeros((high, wide), np.uint8)
             for x, y, r in spec['spots']:
                 cv2.circle(holes, (x, y), r, 1, -1)
             a = cv2.inpaint(np.uint8(a * 255 + 0.5), holes, 4, cv2.INPAINT_TELEA) / np.float32(255)
-        a = fresh(a)
-        sides = ['left', 'right', 'top', 'bottom'] if best < 0.4 else spec.get('border', [])
-        if sides:
-            a = border(a, sides)
-        cv2.imwrite(str(out / (name + '.webp')), np.uint8(a[..., ::-1] * 255 + 0.5), [cv2.IMWRITE_WEBP_QUALITY, 86])
+        if 'border' in spec:
+            a = border(a, 'sports', spec['border'])
+        cv2.imwrite(str(out / (name + '.webp')), np.uint8(a[..., ::-1] * 255 + 0.5), [cv2.IMWRITE_WEBP_QUALITY, 84])

@@ -152,6 +152,32 @@
    "*"
   ]
  },
+ "eiffel-1900": {
+  "type": "plate",
+  "title": "La Tour Eiffel en 1900: the ironwork described, plate 2 of the platforms and summit, and a photograph of 1900",
+  "maker": "Gustave Eiffel; photograph by Neurdein frères",
+  "date": "1902",
+  "archive": "Internet Archive",
+  "link": "https://archive.org/details/latoureiffelen1900eiff",
+  "licence": "Public domain",
+  "shows": "Measured drawings at 1:500 of the first floor with its arcade, the second floor and everything above the third, with the height of each floor.",
+  "supports": [
+   "view-river"
+  ]
+ },
+ "eiffel-profile": {
+  "type": "article",
+  "title": "Model equations for the Eiffel Tower profile",
+  "maker": "Patrick Weidman and Iosif Pinelis",
+  "date": "2004",
+  "archive": "Comptes Rendus Mécanique 332",
+  "link": "https://doi.org/10.1016/j.crme.2004.02.021",
+  "licence": "Link only",
+  "shows": "The height and slope of each of the tower's 29 panels, from the company that runs it.",
+  "supports": [
+   "view-river"
+  ]
+ },
  "film-cnrs": {
   "type": "film",
   "title": "Inauguration de la péniche-aquarium",

@@ -654,24 +654,25 @@ function lawn(f: Form) {
     f.bar([a[0], 0.32, a[1]], [b[0], 0.32, b[1]], 0.006)
   }
 }
-// Sales kiosk under a flat canopy, seen at the left of A46201.
+// Sales kiosk under a flat canopy, seen at the left of A46201. Its name hangs
+// from src/signs/places.ts. The plate cuts off the left end of the canopy.
 function kiosk(f: Form) {
   const { x, z } = czechSite.kiosk
   f.use('plaster', 0xdedbd2)
   f.box(x, 0.12, z, 1.7, 2, 1.7, 0.01)
   f.use('stone', shadow)
-  f.box(x + 0.4, 1.05, z + 0.86, 0.75, 0.85, 0.02)
+  f.box(x + 0.43, 1.0, z + 0.86, 0.8, 1.1, 0.02)
   f.use('wood', 0xcfc8b8)
-  f.box(x + 0.4, 1, z + 0.95, 0.95, 0.04, 0.24)
+  f.box(x + 0.21, 0.97, z + 0.95, 1.32, 0.04, 0.24)
   f.use('wood', 0x4a3324)
   f.box(x, 0.02, z, 1.86, 0.1, 1.86)
   for (const s of [-1, 1]) for (const d of [-1, 1]) f.box(x + s * 0.93, 0, z + d * 0.93, 0.09, 2.2, 0.09)
   f.use('plaster', 0xd9d7d0)
-  f.box(x + 0.15, 2.14, z, 2.7, 0.2, 2.5, 0.01)
+  f.box(x + 0.12, 2.14, z, 3.38, 0.3, 2.5, 0.01)
   f.use('wood', 0x4a3324)
-  for (let i = 0; i < 9; i++) f.box(x - 1.1 + i * 0.31, 2.08, z, 0.05, 0.07, 2.4)
+  for (let i = 0; i < 11; i++) f.box(x - 1.43 + i * 0.31, 2.08, z, 0.05, 0.07, 2.4)
   // Round bed at the foot of a mast beside it.
-  const [u, w] = [x + 1.05, z + 2.9]
+  const [u, w] = [x + 0.85, z + 2.9]
   f.use('stone', 0xb5ab99)
   f.lathe(
     u,

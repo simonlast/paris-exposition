@@ -44,7 +44,12 @@ def cuts(image):
         a = percentile_filter(coarse, p, 31).astype(np.float32)
         return soft(cv2.resize(a, g.shape[::-1]), 18)
 
-    pale, dark = level(93), level(4) * 0.95
+    pale = level(93)
+    # A thin line never reaches the plate at full depth, so the slate is
+    # measured where it lies in broad areas, up to half a metre away.
+    depth = cv2.resize(level(4) / (pale + 1e-4), None, fx=0.125, fy=0.125, interpolation=cv2.INTER_AREA)
+    depth = cv2.erode(depth, np.ones((33, 33), np.uint8))
+    dark = pale * soft(cv2.resize(depth, g.shape[::-1]), 40) * 0.95
     return np.clip(1 - (g - dark) / (pale - dark + 1e-4), 0, 1.1).astype(np.float32)
 
 
@@ -132,6 +137,28 @@ def step(a, middle, width):
     return 1 / (1 + np.exp(-(a - middle) / width))
 
 
+def two_tone(x, spread=3.6, turns=40):
+    """Find the crisp two-tone drawing which, blurred as the scan blurs, gives the scan.
+
+    A thin black line reaches the plate wide and grey. Tracing its grey edge
+    makes it fat, so the search keeps its amount of ink and gives back its width.
+    """
+    x = np.clip(along_the_pen(soft(x, 1.5), 10, 1.5, 4, 0), 0, 1)
+    # Bare coats are never quite even on the plate.
+    x = np.clip((x - 0.13) / 0.8, 0, 1).astype(np.float32)
+    u = x.copy()
+    for turn in range(turns):
+        u = np.clip(u + 1.5 * soft(x - soft(u, spread), spread * 0.5), 0, 1)
+        if turn % 8 == 7:
+            u = along_the_pen(u, 2, 1.5, 4, 0)
+            u = 0.8 * u + 0.2 * step(u, 0.55, 0.12)
+    # Hatching finer than the scan stays half tone. Forcing it to black and
+    # white would invent strokes.
+    u = soft(u, 0.8)
+    z = 0.72 * step(u, 0.6, 0.075) + 0.28 * np.clip((x - 0.12) / 0.7, 0, 1)
+    return np.clip((z - 0.03) / 0.94, 0, 1).astype(np.float32)
+
+
 def panel(k):
     plate = cv2.imread(str(root / 'public/photos/full/A45403.jpg'))
     h = np.array(json.loads((root / 'tools/paintings.json').read_text())['A45403'])
@@ -147,16 +174,16 @@ def panel(k):
     if k == 0:
         x[region([(492, 748), (524, 748), (524, 784), (492, 784)])] *= 0.12
     x = cv2.resize(x, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
-    # A crisp pass for the pen and a gentle one for faces and fine hatching.
-    z = 0.6 * step(along_the_pen(soft(x, 0.8)), 0.6, 0.085) + 0.4 * step(soft(x, 1.1), 0.58, 0.13)
-    z = np.clip((z - 0.04) / 0.92, 0, 1).astype(np.float32)
+    z = two_tone(x)
     if k == 0:
         m = soft(cv2.resize(tree.astype(np.float32), z.shape[::-1]), 14)
         z = z * (1 - m) + m * (0.55 * z + 0.4 * soft(z, 12))
     # Stray grain is smaller than any stroke.
-    _, label, box, _ = cv2.connectedComponentsWithStats(np.uint8(z > 0.22))
-    specks = np.isin(label, np.where(box[:, 4] < 55)[0]).astype(np.uint8)
-    return np.where((cv2.dilate(specks, np.ones((5, 5))) > 0) & (z < 0.6), 0.15 * z, z)
+    _, label, box, _ = cv2.connectedComponentsWithStats(np.uint8(z > 0.3))
+    specks = np.isin(label, np.where(box[:, 4] < 130)[0]).astype(np.uint8)
+    z = np.where(cv2.dilate(specks, np.ones((7, 7))) > 0, np.minimum(z, 0.04), z)
+    ground = cv2.erode(np.uint8(z < 0.25), np.ones((9, 9))) > 0
+    return np.where(ground, 0.3 * z, z)
 
 
 if __name__ == '__main__':

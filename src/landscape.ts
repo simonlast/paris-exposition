@@ -341,6 +341,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         quayBox(-47.25, -9, (depth + 3.3) / 2, 35.5, 3.015, depth - 3.3, 0xa99880)
         quayBox(-23.75, -9, depth / 2, 11.5, 2.89, depth, 0xa99880)
         quayBox(-19, -7.1, depth + 0.02, 92, 7.1, 0.08, stone)
+        // The parapet of the western walk (A45420S) runs on to the pylon.
+        // No plate shows this stretch, but the drop below it is 6 m.
+        const from = westApron.end,
+          to = -26.4
+        box((from + to) / 2, -0.29, depth - 0.1, to - from, 0.29, 0.4, stone)
+        box((from + to) / 2, 0, depth, to - from, 1, 0.53, stone)
+        for (let i = from + 7; i < to; i += 8) box(i, 0, depth, 0.75, 1.35, 0.75, cream)
       } else {
         for (const [a, b] of [
           [-landWest, -68],
@@ -383,7 +390,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if ((i > 0 && i < end) || (s < 0 && i > -117.15 && i < -101.24)) continue
-        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + 231) > 13)
+        if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
       }
     })
@@ -471,7 +478,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
-      if (z < 244)
+      // One stood by the door of Studium Louvre, clear of the road (A45560S).
+      if (z === 219 && s < 0) lamp(-20.5, 223, 6.3, 0, true)
+      else if (z < 244)
         lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {
@@ -543,7 +552,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
-  const cours = [...measured, ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t))]
+  const cours = [
+    ...measured,
+    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+  ]
   const kept = trees
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))

@@ -15,7 +15,7 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
-- Triangles set the frame time on that machine, more than pixels or graphics memory. A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
 
 ## Limits
 

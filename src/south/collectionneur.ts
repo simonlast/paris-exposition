@@ -523,7 +523,8 @@ export function collectionneur(p: Place) {
     for (const s of both)
       group(s * 7.18, 0, front[2] - 0.02, 180, () => {
         // Copied from A45579S, A45580S and A45494 by tools/porch.py.
-        const [left, right, foot, head] = s > 0 ? [-1.285, 1.470, 1.437, 3.138] : [-1.530, 1.237, 1.472, 3.160]
+        const [left, right, foot, head] =
+          s > 0 ? [-1.285, 1.47, 1.437, 3.138] : [-1.53, 1.237, 1.472, 3.16]
         painting(
           s > 0 ? 'collectionneur-east' : 'collectionneur-west',
           [

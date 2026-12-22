@@ -39,7 +39,17 @@
           "detail": 0.7,
           "crisp": 0.82,
           "result": "best",
-          "why": "Stains and grain are gone, faces and folds stand clear, and the sky has the blue of the June plate. Detail reads 0.02 lower, partly because the old copy shared some grain with this photograph."
+          "why": "Simon found it blurry close up and dingy, but fine. It is live."
+        },
+        {
+          "n": 4,
+          "date": "2026-12-22",
+          "method": "Grain alone taken out of the plate average, one tone curve, hue by paint",
+          "shape": 0.91,
+          "detail": 0.71,
+          "crisp": 0.85,
+          "result": "beaten",
+          "why": "Simon found it over-sharpened and wrong, slightly worse than version 3. The filter turned grain into hard outlines and blotches."
         }
       ]
     },
@@ -59,8 +69,8 @@
           "shape": 0.96,
           "detail": 0.92,
           "crisp": 1.2,
-          "result": "beaten",
-          "why": "The canvas itself, but still grey with the haze of the plate."
+          "result": "best",
+          "why": "The canvas itself. Simon approved it as the standard for every painting."
         },
         {
           "n": 2,
@@ -69,8 +79,8 @@
           "shape": 0.96,
           "detail": 0.92,
           "crisp": 1.29,
-          "result": "best",
-          "why": "The same drawing with clean whites, dark shadows and fresher greens and reds."
+          "result": "beaten",
+          "why": "Simon worried it was too vivid and slightly off. Lifting the haze also raised contrast and colour too far."
         }
       ]
     }
