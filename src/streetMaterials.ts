@@ -132,6 +132,7 @@ export async function streetMaterials(
     paper,
     facade,
     galleryStone,
+    brickwork,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -159,6 +160,7 @@ export async function streetMaterials(
     loader.loadAsync(paperURL),
     coats,
     loader.loadAsync('./south/gallery.webp'),
+    loader.loadAsync('./south/brick.webp'),
   ])
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -324,7 +326,19 @@ export async function streetMaterials(
   // Photographed marbles and mosaics of the French gallery, still polished.
   galleryStone.colorSpace = T.SRGBColorSpace
   galleryStone.anisotropy = 8
-  const gallery = new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.3, envMapIntensity: 0.45 })
+  const gallery = new T.MeshStandardMaterial({
+    map: galleryStone,
+    roughness: 0.3,
+    envMapIntensity: 0.45,
+  })
+  brickwork.colorSpace = T.SRGBColorSpace
+  brickwork.anisotropy = 8
+  const brick = new T.MeshStandardMaterial({
+    map: brickwork,
+    roughness: 0.82,
+    bumpMap: brickwork,
+    bumpScale: 0.6,
+  })
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,
@@ -478,6 +492,7 @@ export async function streetMaterials(
     smudge,
     marble,
     gallery,
+    brick,
     valance,
     enamel,
     inlay,

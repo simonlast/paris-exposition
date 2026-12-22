@@ -1,3 +1,4 @@
+import { boutiqueHeight } from './south/brickSites.ts'
 import { coursHeight, coursHit, fittedCours } from './cours/plan.ts'
 import { inMaitriseGarden, maitriseGardenHeight } from './maitriseGarden.ts'
 import { maitriseHit, maitriseHeight } from './maitriseSites.ts'
@@ -370,6 +371,8 @@ export function groundHeight(x: number, z: number) {
   if (z > 250 && z < 280) return terraceHeight(x, z)
   const portico = coursHeight(x, z)
   if (portico > 0) return portico
+  const shops = boutiqueHeight(x, z)
+  if (shops > 0) return shops
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 18 && x < 25 && z > -142 && z < -125) {
@@ -465,7 +468,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const u = (x - p.x) * c + (z - p.z) * s
     const { front } = italySteps
     // Hall, wing, porch, column pedestals and the low platform by the steps.
-    const on = (from: number, to: number, half: number) => u > from - pad && u < to + pad && dz < half + pad
+    const on = (from: number, to: number, half: number) =>
+      u > from - pad && u < to + pad && dz < half + pad
     return (
       on(front - 12.9, front - 0.3, 9.95) ||
       on(front - 0.7, front + 0.42, 8.6) ||
@@ -551,7 +555,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch
-      if (k < 3 && Math.abs(side - pitch) < (bare ? 0.49 : 1.12) + pad && front < pad && front > -run - pad) return true
+      if (
+        k < 3 &&
+        Math.abs(side - pitch) < (bare ? 0.49 : 1.12) + pad &&
+        front < pad &&
+        front > -run - pad
+      )
+        return true
     }
     return false
   }

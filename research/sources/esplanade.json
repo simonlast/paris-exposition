@@ -9,6 +9,24 @@
    "paintings/adler.webp"
   ]
  },
+ "A45506": {
+  "supports": [
+   "39",
+   "43",
+   "49"
+  ],
+  "shows": "The same side a little later, with the brick shops over Copenhagen's wall."
+ },
+ "A45551": {
+  "supports": [
+   "39",
+   "49"
+  ],
+  "shows": "The Studium Louvre, with the patterned brick pavilion at left and Copenhagen's wall at right.",
+  "files": [
+   "south/brick.webp"
+  ]
+ },
  "A46154": {
   "supports": [
    "8",
