@@ -593,6 +593,37 @@
    "south/lifts.webp"
   ]
  },
+ "A47065X": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The garden across a pool: the west hall, two urns, the cones and the wine tower."
+ },
+ "A47066": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain and the east hall square on: two reliefs, the drawings on the tiles and the floor.",
+  "files": [
+   "south/sevres-floor.webp"
+  ]
+ },
+ "A47087S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The fountain from the south-west, with three of its drawings and the round bed."
+ },
+ "A47088S": {
+  "supports": [
+   "37",
+   "37a"
+  ],
+  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases."
+ },
  "A47092S": {
   "supports": [
    "36"
@@ -1055,6 +1086,13 @@
   "files": [
    "south/lifts.webp"
   ]
+ },
+ "A47976": {
+  "supports": [
+   "36",
+   "37"
+  ],
+  "shows": "The street side of the west hall of Sèvres, the urns end on and the canopy of the diamond pavilion."
  },
  "A47983": {
   "supports": [

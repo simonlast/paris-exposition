@@ -14,6 +14,7 @@ One picture in each pair is a photograph taken in 1925. The other is a computer 
 2. Look at the reconstruction in `whole.jpg` alone. Is it beautiful? What makes you want to look, or stops you?
 3. Compare the two whole views: what is missing, extra, blocking, misplaced, or of the wrong size or kind.
 4. Open **every** close-up and **every** walking view. In each, hunt for the worst detail, not the first one. Go through this list each time:
+   - **Inventions.** Is there anything the photograph shows was not there, or anything that looks made up to fill a space?
    - **Joins.** Does any part float, sink, cut into another, or meet it oddly?
    - **Outlines.** Sharp where they should be, and irregular where the real thing is? Do separate bodies melt together?
    - **Lettering and art.** The same letters and the same picture, line for line, or a simple copy? Compare one letter, one face, one fold.

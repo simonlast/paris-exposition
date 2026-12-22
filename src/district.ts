@@ -178,6 +178,10 @@ export function pavilions(
       obj.material = finishes.lifts
       return
     }
+    if (name === 'Sèvres floor') {
+      obj.material = finishes.sevresFloor
+      return
+    }
     if (name === 'Sèvres marble') {
       obj.material = finishes.sevres
       return

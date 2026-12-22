@@ -12,6 +12,14 @@ Every critic, judge and improver gets this page whole. It says what to ignore, w
 
 The most beautiful dry summer day of 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet.
 
+## Made-up things
+
+Nothing in the scene may be invented where it could have been left out. See [don't make things up](../docs/README.md#dont-make-things-up).
+
+- A painting, relief, sign, statue, ornament or piece of furniture that the photograph shows is bare there is a fault in layout or art, however pretty.
+- A closed door, a dark room or an empty wall is not a fault when no photograph shows what belongs there.
+- An unseen side that plainly repeats the seen one is not a fault. A new feature on it is.
+
 ## What does not count
 
 Never call these a difference, in either direction, and never add them to the scene.
@@ -49,6 +57,7 @@ The exposition changed between May and October. Where two photographs show a thi
 
 | Thing                                     | One version                                                                                                        | The other                                                                                                                        | We show    | Why                                                                                                |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------- |
+| Concrete lamp west of Sèvres | At -41, 255.6: the air photograph of May and A45560S, 22 June | None there, and one at the kerb before La Maîtrise: A47976, September | September | The finished fair, and our garden of Sèvres is of September too |
 | Hôtel du Collectionneur, sign on the roof | `RUHLMANN` in open letters over the front: A45579S, A45580S, 22 June                                               | No sign: CNAM-II-41, undated. A45494, 18 June, has none over the front yet, and what looks like a man is at work on the side one | The sign   | Richer. Both June plates of the front have it, and its frame is still there in September (A46728S) |
 | Walk beside the Lambert garden            | Six chairs along the kerb: A45593S, June                                                                           | Clear: A47096S, September                                                                                                        | Clear      | It shows the slabs and the moulded kerb                                                            |
 | Primavera, name over the door             | `PRI…` in raised letters: A47102S, A47103S, September                                                              | Bare canopy in other photographs                                                                                                 | The name   | Richer. The letters after `PRI` are inferred                                                       |

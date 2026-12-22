@@ -4,6 +4,8 @@
 
 Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 15.2, 22 December 2026.
 
+A room without evidence of its inside stays closed, and that is not a fault. See [don't make things up](../README.md#dont-make-things-up).
+
 That a room was open to the public is inferred for most of them, from its use as an exhibition hall. Correct a line when a source says otherwise.
 
 ## South esplanade
@@ -38,9 +40,9 @@ That a room was open to the public is inferred for most of them, from its use as
 | 62   | Japon    | Rooms of the house                  | A46325, A46326, A46327S             | Garden can be walked, the house is closed                                                             |
 | 63   | Autriche | Reception room and long hall, then show halls, tapestry room, garden room and café | Museum in Vienna, link only | Walk in by the door AUSTRIA to the reception room and the long hall, down to both show halls and the room of papers, and out by the covered way. The rooms by the river are closed |
 | 66   | Pologne  | Court, salon d'honneur, dining room | A73293, A45684S, A47182S            | Court, hallway and side rooms can be walked. Nobody can stand yet where A73293 and A45684S were taken |
-| 67   | Pays-Bas | Hall | RP-T-1979-231-E to H for the glass; the rest from an [article](https://bulletin.knob.nl/index.php/knob/article/download/vanThoor204/435/481), linked only | Open to visitors. Glass is Roland Holst’s own drawing, furniture and carpets are inferred |
-| 69   | Provence | Court with its fireplace, gallery of salons | A47900S, A47897S to A47899S, A45649S | Court and passages can be walked. The salons are seen through their arches, and most of what is in them is inferred |
-| 70   | Franche-Comté | Hall open to the rafters, restaurant terraces | None found | Hall and terraces can be walked, from the plan. Cases and goods are inferred. The dining room and the flat are shut |
+| 67   | Pays-Bas | Hall | RP-T-1979-231-E to H for the glass; the rest from an [article](https://bulletin.knob.nl/index.php/knob/article/download/vanThoor204/435/481), linked only | Open to visitors. Glass is Roland Holst’s own drawing. Tapestry and carpets are plain |
+| 69   | Provence | Court with its fireplace, gallery of salons | A47900S, A47897S to A47899S, A45649S | Court and passages can be walked. The salons are seen through their doors and stand empty but for the last, which is on A45649S |
+| 70   | Franche-Comté | Hall open to the rafters, restaurant | None found | Shut, because no picture shows the inside |
 | 75   | Belgique | Dining room and hall                | A47244, pc-belgium-dining           | Closed                                                                                                |
 
 ## Italy and the outer pavilions
