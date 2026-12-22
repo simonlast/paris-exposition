@@ -95,6 +95,7 @@ const lifted = (e: Edge) => e.map(([x, y, z]) => [x, y + 0.045, z] as V3)
 
 function roof() {
   const faces: T.BufferGeometry[] = []
+  caps.length = 0
   for (const s of [-1, 1]) {
     // North recedes to the glazed bay below 5.4 m. South sails past it.
     const at = (y: number): V3 => [s < 0 && y < 5.45 ? -18.95 : eastEdge(y), y, cz + s * main(y)]
@@ -501,8 +502,8 @@ function sign() {
   return fuse(...parts)
 }
 
-export function house() {
-  // Batches stay under 65,536 vertices, which keeps the indices short.
+// Batches stay under 65,536 vertices, which keeps the indices short.
+function roofBatches() {
   const parts: T.BufferGeometry[][] = [[]]
   let size = 0
   for (const g of roof()) {
@@ -514,7 +515,16 @@ export function house() {
     size += n
     parts[parts.length - 1].push(g)
   }
-  parts.forEach((g, i) => relief('mulhouse-roof' + i, () => fuse(...g), 0, 0, 0, 1, 1, 1, 0xffffff))
+  if (parts.length !== batches) throw Error('The Mulhouse roof needs ' + parts.length + ' batches')
+  return parts
+}
+const batches = 2
+
+export function house() {
+  // Lay the roof only when a batch is wanted. The workshop often has both.
+  let laid: T.BufferGeometry[][] | undefined
+  for (let i = 0; i < batches; i++)
+    relief('mulhouse-roof' + i, () => fuse(...(laid ??= roofBatches())[i]), 0, 0, 0, 1, 1, 1, 0xffffff)
   relief('mulhouse-gable', gable, 0, 0, 0, 1, 1, 1, 0xffffff)
   relief('mulhouse-walls', walls, 0, 0, 0, 1, 1, 1, 0xffffff)
   relief('mulhouse-sign', sign, 0, 0, 0, 1, 1, 1, 0xffffff)
