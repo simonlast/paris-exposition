@@ -18,3 +18,13 @@ Simon found three flickers in ten minutes: Poland's glass, the floor of its pain
 ## Open
 
 - The flash of a whole tree crown at plot 59 showed on the Mac, not in a container. The cause given in the list comes from reading the code.
+
+## Second version, the same day
+
+Simon still saw squares at the edge of the Grand Palais roof and flicker on top of Pomone. The sweep had called the first cured and never seen the second. Three reasons:
+
+- It never looked at roofs from close above. It now circles every roof.
+- It drew a small picture at a small scale, so that a square of a few pixels blurred away. It now draws what a visitor's screen shows.
+- It ranked by the share of the whole picture. It now ranks by the worst patch of 40 by 40 pixels.
+
+The two places had to come out on top before we trusted it. The Grand Palais scored 113, 89, 84, 65 and 49, and Pomone 7, where calm places score below 2.

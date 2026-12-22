@@ -152,10 +152,12 @@ Pane openPane(vec2 p,vec2 h,vec3 ray,vec3 sun,float seed,float shop,float px){
   vec2 q=p+lean*deep;
   if(!inside(q,h)){
     // The side of the opening. Take whichever wall the ray meets first.
-    vec2 reach=(h*sign(ray.xy)-p)/(ray.xy+vec2(1e-5));
+    // A level ray has to choose a wall too, or the row of the horizon burns white.
+    vec2 way=vec2(ray.x<0.?-1.:1.,ray.y<0.?-1.:1.);
+    vec2 reach=(h-p*way)/max(abs(ray.xy),vec2(1e-5));
     bool jamb=reach.x<reach.y;
     float z=min(reach.x,reach.y)*ray.z;
-    o.slope=jamb?vec3(-sign(ray.x),0.,0.):vec3(0.,-sign(ray.y),0.);
+    o.slope=jamb?vec3(-way.x,0.,0.):vec3(0.,-way.y,0.);
     vec2 hit=p+lean*z;
     vec2 from=hit+slant*z*.98;
     o.sun=sunny*float(inside(from,h+.001));
