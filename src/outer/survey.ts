@@ -444,7 +444,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0.560,
     fov: 50.926,
     shift: 0.3876,
-    aspect: 442 / 623,
+    aspect: 781 / 1100,
   },
   {
     id: 'A47107',
@@ -462,7 +462,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.190,
     fov: 56.699,
     shift: 0.2958,
-    aspect: 577 / 757,
+    aspect: 839 / 1100,
   },
   {
     id: 'A47901SX',
@@ -481,7 +481,7 @@ export const survey: (Match & { scope: string })[] = [
     near: 6,
     fov: 21.987,
     shift: 0.0350,
-    aspect: 1825 / 1335,
+    aspect: 1100 / 805,
   },
   {
     id: 'CNAM-II-25',

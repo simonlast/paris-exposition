@@ -20,7 +20,7 @@ from relief import integrate, slopes
 
 p = argparse.ArgumentParser()
 p.add_argument('plan'), p.add_argument('out')
-p.add_argument('--faces', type=int, default=60000), p.add_argument('--far', type=int, default=3000)
+p.add_argument('--faces', type=int, default=40000), p.add_argument('--far', type=int, default=3000)
 p.add_argument('--map', type=int, default=1920), p.add_argument('--broad', type=float, default=0.09)
 p.add_argument('--depth', type=float, default=1.4)
 a = p.parse_args()

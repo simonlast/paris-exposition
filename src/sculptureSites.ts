@@ -182,7 +182,7 @@ export const sites: Site[] = [
     cast: 'eglise-cross',
     stuff: 'carvedLime',
     x: -353.2,
-    y: 11,
+    y: 11.16,
     z: -50.68,
     facing: 5.54,
     reach: 70,
