@@ -5,6 +5,7 @@
 Guide: [docs/proof.md](../docs/proof.md). All times are from a hosted Mac (a virtual M1), so ratios carry over to Simon's M5 only roughly.
 
 ## Worked
+
 - Speed, looks, detail and loading of any two commits or switches, measured by one tool that knows nothing about how they draw.
 - Joining many parts into fewer draws (911b34e1) is as close to a slow reference as drawing each part alone, in every view and movement. A blind judge saw a difference in 5 of 16 worst places and preferred the joined picture in all 5.
 - 911b34e1 against 36675529: garden, Cours-la-Reine and river views take about a third less time, the map a quarter less. The two hold different things, so this is not joining alone.
@@ -12,6 +13,7 @@ Guide: [docs/proof.md](../docs/proof.md). All times are from a hosted Mac (a vir
 - The new core, `?core=ready` at f1f6fa7e: ten views and three walks as close to the slow reference as today's drawing. Of the 13 places that differ most a blind judge preferred it in 6, saw no loss in any, and called 5 of 5 identical pairs the same.
 
 ## Did not work
+
 - The same comparison is 28% slower at the crossing, shows its first picture 28% later and holds 740 MB of shapes instead of 406.
 - Joining alone, on the same content: river, Cours and map take a third less time (0.67 to 0.69), but the first picture comes 23% later, 32% on a second visit, and the slowest frames along the Cours take 23% longer.
 - Around the garden, joining showed no gain at 1, 4, 9 or 25 times the triangles. Four visits a step is only a hint. Five times the triangles in view cost about 15% a frame either way.
@@ -24,7 +26,11 @@ Guide: [docs/proof.md](../docs/proof.md). All times are from a hosted Mac (a vir
 - GitHub had no Mac free three times on 22 December, each after half an hour of waiting. The input `mac` picks another kind; macos-26 came through first.
 - Keeping every picture open while judging ends in "Failed to fetch". Close them.
 
+- Marquetry (`?core=new`, 2afa05e1) in the first full benchmark, 2 visits each on a hosted Mac: 99 to 141 ms for a usual frame, and 963 ms to 14 s for the longest one, which comes while rising to the map. An air view takes 1.4 s a frame instead of 0.13, in both visits. Closeness to full detail is the same at 15 of 16 places (the Italian room sparkles a little more, 0.088 to 0.113), and so is flicker.
+- Nine times the triangles near the garden, foliage grown denser too: Marquetry draws less than half as many (garden 28 to 14 million, crossing 20 to 9), but frames are not shorter: crossing 128 to 161 ms, garden 139 to 146, esplanade 97 to 107 (2 visits each). Shapes take 3217 MB instead of 2544. In today's drawing three times the triangles in view cost only 15 to 45% a frame, so on this Mac triangles are not what takes most of the time.
+
 ## Open
-- The new core with many times the detail, which is what it is for. Its looks in the flights.
+
+- Where a frame's time goes, since it is mostly not triangles. Marquetry's looks in the flights.
 - A visible change while walking is not measured, only while standing still.
 - Far versions of some trees, a clipped hedge and an esplanade flower bed have wrong shapes. Their owners know.

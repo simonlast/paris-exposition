@@ -76,6 +76,50 @@ window.clip = async ({ pictures, references }) => {
   return out
 }
 
+// Two ways to draw the same frame, which should be alike to the eye. Says how far
+// apart they are, whether the new one is lighter or darker as a whole, and where they
+// differ most. The sheet shows old, new, and what differs, eight times as strong.
+window.twins = async ({ old, now, density }) => {
+  const a = await load(old),
+    b = await load(now)
+  if (a.w !== b.w || a.h !== b.h) throw Error('Pictures of different sizes')
+  const { w, h } = a
+  const map = difference(seen(a.data, w, h, density), seen(b.data, w, h, density))
+  const shift = [0, 0, 0]
+  let off = 0
+  const c = new OffscreenCanvas(3 * w + 24, h).getContext('2d')
+  const image = c.createImageData(w, h)
+  for (let i = 0; i < a.data.length; i += 4) {
+    let most = 0
+    for (let k = 0; k < 3; k++) {
+      const d = b.data[i + k] - a.data[i + k]
+      shift[k] += d / (w * h)
+      most = Math.max(most, Math.abs(d))
+      image.data[i + k] = Math.min(255, Math.abs(d) * 8)
+    }
+    image.data[i + 3] = 255
+    if (most > 8) off++
+  }
+  c.drawImage(a.canvas, 0, 0)
+  c.drawImage(b.canvas, w + 12, 0)
+  c.putImageData(image, 2 * w + 24, 0)
+  const places = []
+  const list = patches(map, w, h, Math.min(64, w >> 3))
+  for (const p of list) {
+    if (places.length === 3) break
+    if (places.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 1.5 * p.size)) places.push(p)
+  }
+  return {
+    mean: mean(map),
+    worst: list[0].value,
+    // Per cent of the pixels that are off by more than 8 of 255.
+    off: (100 * off) / (w * h),
+    shift: shift.map((v) => +v.toFixed(2)),
+    places,
+    sheet: await encode(c.canvas),
+  }
+}
+
 // The same place cut from several pictures and enlarged without smoothing.
 window.cut = async ({ urls, x, y, size, zoom }) => {
   const gap = 12,

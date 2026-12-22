@@ -5,6 +5,8 @@
 //   node tools/proof.mjs looks --old='HEAD' --new='HEAD?core=new' [--gpu]
 //   node tools/proof.mjs scale --old=... --new=... [--detail=1,2,3,5] [--near=0,94,60] [--gpu]
 //   node tools/proof.mjs load --old=... --new=... [--minutes=30] [--gpu]
+//   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
+//   node tools/proof.mjs twins --old=... --new=... [--bench] [--photos=A45540S,751] [--gpu]
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -35,17 +37,24 @@ import {
   benchClips,
   benchFlights,
 } from './proof/views.mjs'
-import { compare, median, slowest } from './proof/measure.js'
+import { compare, ledger, median, slowest } from './proof/measure.js'
 import { patch } from './proof/patch.mjs'
+import { installCosts } from './proof/cost.js'
+import { installPipelines } from './perfPipelines.js'
 
 const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
-if (!['speed', 'looks', 'scale', 'load'].includes(mode) || !option('old') || !option('new')) {
-  console.error('node tools/proof.mjs speed|looks|scale|load --old=<commit> --new=<commit>')
+if (
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins'].includes(mode) ||
+  !option('old') ||
+  !option('new')
+) {
+  console.error('node tools/proof.mjs speed|looks|scale|load|cost|twins --old=<commit> --new=<commit>')
   process.exit(1)
 }
 const gpu = args.includes('--gpu')
+const together = args.includes('--together')
 const only = option('only')?.split(',')
 // The places of the benchmark (docs/bench.md) instead of the usual views.
 const bench = args.includes('--bench')
@@ -90,9 +99,16 @@ function version(side) {
 }
 const sides = { old: version('old'), new: version('new') }
 
-if (bench) {
+if (bench || option('photos')) {
   const { comparisonViews } = await import(join(sides.new.path, 'src/matches.ts'))
-  stills = [...places, ...surprises(comparisonViews, sides.new.sha)]
+  const photos = (option('photos')?.split(',') ?? []).map((id) => {
+    const m = comparisonViews.find((m) => m.id === id)
+    if (!m) throw Error('No photograph ' + id)
+    const view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
+    return { name: 'photo-' + id, view }
+  })
+  stills = bench ? [...places, ...surprises(comparisonViews, sides.new.sha)] : []
+  stills = [...stills.filter(({ name }) => !only || only.includes(name)), ...photos]
 }
 
 const launch = () =>
@@ -107,11 +123,12 @@ const launch = () =>
         ? ['--use-angle=metal', '--ignore-gpu-blocklist']
         : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']),
       '--enable-unsafe-webgpu',
+      ...(gpu ? [] : ['--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader']),
     ],
   })
 
 // Runs before the page's own scripts.
-function prepare({ flags, finer }) {
+function prepare({ flags, finer, soft }) {
   for (const flag of flags) window.renderProbe[flag] = true
   if (finer) {
     window.proofFiner = finer
@@ -147,7 +164,41 @@ function prepare({ flags, finer }) {
     if (name) window.proofStages[name] ??= performance.now() - start
   }
   if (!window.GPUAdapter) return
-  let bytes = 0
+  // Without a real card Chrome cannot show on a page what WebGPU draws, and falls over.
+  // Give such a version a picture of its own to draw into, which page.js reads back.
+  if (soft) {
+    const give = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+      if (kind !== 'webgpu') return this.proofShown ? null : give.call(this, kind, ...rest)
+      return (this.proofShown ??= {
+        canvas: this,
+        configure(o) {
+          this.set = o
+        },
+        unconfigure() {},
+        getConfiguration() {
+          return this.set
+        },
+        getCurrentTexture() {
+          const { width, height } = this.canvas
+          if (this.texture?.width !== width || this.texture.height !== height) {
+            this.texture?.destroy()
+            this.texture = this.set.device.createTexture({
+              size: [width, height],
+              format: this.set.format,
+              usage:
+                GPUTextureUsage.RENDER_ATTACHMENT |
+                GPUTextureUsage.COPY_SRC |
+                GPUTextureUsage.TEXTURE_BINDING |
+                GPUTextureUsage.COPY_DST,
+            })
+          }
+          return this.texture
+        },
+      })
+    }
+  }
+  const bytes = { createBuffer: 0, createTexture: 0 }
   const ask = GPUAdapter.prototype.requestDevice
   GPUAdapter.prototype.requestDevice = async function (...a) {
     const device = await ask.apply(this, a)
@@ -159,10 +210,10 @@ function prepare({ flags, finer }) {
     GPUDevice.prototype[type] = function (d) {
       const thing = make.call(this, d)
       const n = size(thing, d)
-      bytes += n
+      bytes[type] += n
       const free = thing.destroy
       thing.destroy = function () {
-        bytes -= n
+        bytes[type] -= n
         thing.destroy = free
         return free.call(this)
       }
@@ -177,7 +228,14 @@ function prepare({ flags, finer }) {
       t.width * t.height * t.depthOrArrayLayers * 4 * t.sampleCount * (t.mipLevelCount > 1 ? 4 / 3 : 1),
   )
   const { memory } = window.meter
-  window.meter.memory = () => ({ ...memory(), webgpu: bytes / 1e6 })
+  window.meter.memory = () => {
+    const m = memory()
+    return {
+      ...m,
+      buffers: m.buffers + bytes.createBuffer / 1e6,
+      textures: m.textures + bytes.createTexture / 1e6,
+    }
+  }
 }
 
 const faults = { old: new Set(), new: new Set() }
@@ -203,7 +261,12 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
     }
   }
   await page.addInitScript(installMeter)
-  await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer })
+  await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer, soft: !gpu })
+  if (mode === 'cost') {
+    if (together) await page.addInitScript(() => (window.renderProbe.plain = false))
+    await page.addInitScript(installPipelines)
+    await page.addInitScript(installCosts)
+  }
   const search = [plain ? '' : side.query, query].filter(Boolean).join('&')
   await page.goto(base + 'tools/proof/page.html' + (search && '?' + search))
   await page.waitForFunction(() => window.proof)
@@ -234,7 +297,14 @@ async function footprint(browser) {
   return sum
 }
 
-const report = { mode, old: sides.old.name, new: sides.new.name, window: [width, height], gpu }
+const report = {
+  date: new Date().toISOString(),
+  mode,
+  old: sides.old.name,
+  new: sides.new.name,
+  window: [width, height],
+  gpu,
+}
 const save = () => writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1))
 const lines = []
 const write = (...text) => {
@@ -295,6 +365,7 @@ async function visit(server, side, { query, views, paths } = {}) {
       stages: info.stages,
       card: info.card,
       size: info.size,
+      idle: info.idle,
       detail: info.detail,
       stills: {},
       flights: {},
@@ -330,6 +401,12 @@ const sums = (visits, views, paths) => {
       unit: 'ms',
       ...of((v) => median(v.stills[name].all)),
     })),
+    ...views.map(({ name }) => ({
+      kind: 'frames in a row',
+      name,
+      unit: 'ms',
+      ...of((v) => v.stills[name].flow),
+    })),
     ...paths.flatMap(({ name }) => [
       { kind: 'flight', name, unit: 'ms', ...of((v) => median(v.flights[name].all)) },
       { kind: 'slowest frames', name, unit: 'ms', ...of((v) => slowest(v.flights[name].all)) },
@@ -347,7 +424,7 @@ const sums = (visits, views, paths) => {
       kind: 'memory',
       name: 'shapes',
       unit: 'MB',
-      ...of((v) => v.memory.buffers + (v.memory.webgpu ?? 0)),
+      ...of((v) => v.memory.buffers),
     },
     { kind: 'memory', name: 'pictures', unit: 'MB', ...of((v) => v.memory.textures) },
     { kind: 'memory', name: 'whole browser', unit: 'MB', ...of((v) => v.footprint) },
@@ -399,6 +476,132 @@ async function speed() {
     '',
     ...table(report.rows),
   )
+}
+
+// Where a frame goes: what each kind of work and each pass takes, for both versions.
+// All of it is measured in turn on one page, so one visit each says a lot.
+const kinds = {
+  own: 'Our own code',
+  sending: 'Sending data',
+  browser: 'Clearing, resolving and the rest of the browser',
+  geometry: 'Draws and their triangles',
+  pixels: 'Pixels',
+}
+async function cost() {
+  // With --together, the new version alone, which changes between both ways to draw
+  // while the page is open (renderProbe.plain).
+  const at = together ? { new: await serve(sides.new, 'speed') } : await servers('speed')
+  say('built')
+  const views = wanted(stills),
+    paths = only ? flights.filter((f) => only.includes(f.name)) : []
+  report.places = Object.fromEntries(views.map(({ name }) => [name, {}]))
+  report.journeys = Object.fromEntries(paths.map(({ name }) => [name, { old: [], new: [] }]))
+  const order = together ? Array(4).fill(sides.new) : [sides.old, sides.new, sides.new, sides.old]
+  const kept = {}
+  for (const side of order.slice(0, Number(option('visits') ?? (together ? 1 : 2)))) {
+    const browser = await launch()
+    try {
+      const { page, info } = await open(browser, at[side.side].base, side)
+      report.card = info.card
+      say(
+        side.side,
+        'first picture',
+        (info.first / 1000).toFixed(1),
+        's, all in',
+        (info.settled / 1000).toFixed(1),
+      )
+      // Movements first, while the pieces they need are not on the card yet.
+      for (const { name, frames } of paths)
+        for (const who of together ? ['new', 'old', 'old', 'new'] : [side.side]) {
+          const list = await page.evaluate((o) => window.proof.journey(o), {
+            frames: gpu ? frames : frames.slice(0, 4),
+            plain: together ? who === 'old' : undefined,
+          })
+          report.journeys[name][who].push(list)
+          say(who, name, 'longest frame', Math.max(...list.map((f) => f.all)).toFixed(0), 'ms')
+          save()
+        }
+      for (const { name, view } of views) {
+        await page.arrive(view)
+        const found = await page.evaluate((o) => window.proof.cost(o), {
+          view,
+          seconds: gpu ? Number(option('seconds') ?? 60) : 1,
+          least: gpu ? 5 : 1,
+          frames: gpu ? 3 : 1,
+          both: together,
+        })
+        for (const [i, who] of (together ? ['old', 'new'] : [side.side]).entries()) {
+          const place = report.places[name]
+          const all = (kept[name + who] ??= [])
+          all.push(...found[i].rounds)
+          const visits = [...(place[who]?.visits ?? []), median(found[i].rounds.map((r) => r[''].all))]
+          place[who] = { ...found[i], ...ledger(all), visits, idle: info.idle }
+          say(who, name, place[who].parts.whole.toFixed(1), 'ms,', all.length, 'rounds')
+        }
+        // Neighbours in time, so what slows the machine down slows both.
+        if (together)
+          report.places[name].ratio = compare(
+            kept[name + 'old'].flatMap((r, i) => [
+              { side: 'old', value: r[''].all },
+              { side: 'new', value: kept[name + 'new'][i][''].all },
+            ]),
+          )
+        save()
+      }
+      report.memory = await page.evaluate(() => window.proof.memory())
+    } finally {
+      await browser.close()
+    }
+  }
+  for (const s of new Set(Object.values(at))) await s.close()
+  const show = (v, off) => `${v.toFixed(1)} ± ${off.toFixed(1)}`
+  write(
+    `## Where a frame goes: ${sides.old.name} against ${sides.new.name}`,
+    '',
+    `In milliseconds, on ${machine()}. The parts add up to the whole frame. The passes are what a frame gets shorter by when nothing is drawn in them.`,
+  )
+  for (const { name } of views) {
+    const { old, new: next } = report.places[name]
+    if (!old || !next) continue
+    write('', `### ${name}`, '', '| | Old | New |', '|---|---:|---:|')
+    const line = (what, group, k) =>
+      write(
+        `| ${what} | ${[old, next].map((s) => (s[group][k] === undefined ? '' : show(s[group][k], s.off[group][k]))).join(' | ')} |`,
+      )
+    line('**Whole frame**', 'parts', 'whole')
+    const { ratio } = report.places[name]
+    if (ratio?.ratio)
+      write(
+        `| New ÷ old, by turns | | ${ratio.ratio.toFixed(2)} (${ratio.low.toFixed(2)} to ${ratio.high.toFixed(2)}) |`,
+      )
+    for (const [k, what] of Object.entries(kinds)) line(what, 'parts', k)
+    for (const k of new Set([...Object.keys(old.passes), ...Object.keys(next.passes)]))
+      line(k === 'pictures' ? 'Large pictures replaced by a dot' : 'Pass: ' + k, 'passes', k)
+    const plain = (what, of) => write(`| ${what} | ${of(old)} | ${of(next)} |`)
+    plain('Million triangles', (s) => (s.triangles / 1e6).toFixed(2))
+    plain('Draw calls', (s) => s.calls)
+    plain('Pipelines', (s) => s.pipelines)
+    plain('Waiting for a card with nothing to do, ms', (s) => s.idle?.toFixed(1) ?? '')
+    plain('KB sent a frame', (s) => ((s.sent.bytes ?? 0) / 1000).toFixed(0))
+    plain('Whole frame, visit by visit', (s) => s.visits.map((v) => v.toFixed(0)).join(', '))
+  }
+  for (const [name, runs] of Object.entries(report.journeys)) {
+    write(
+      '',
+      `### The way: ${name}`,
+      '',
+      '| Which | Usual frame | Longest | At frame | Our own code in it | Most of it in | Sent in it | Triangles |',
+      '|---|---:|---:|---:|---:|---|---:|---:|',
+    )
+    for (const [who, lists] of Object.entries(runs))
+      for (const list of lists) {
+        const worst = list.reduce((a, b) => (b.all > a.all ? b : a))
+        const [stage, ms] = Object.entries(worst.stages).sort((a, b) => b[1] - a[1])[0] ?? ['', 0]
+        write(
+          `| ${who} | ${median(list.map((f) => f.all)).toFixed(0)} ms | ${worst.all.toFixed(0)} ms | ${list.indexOf(worst) + 1} of ${list.length} | ${worst.own.toFixed(0)} ms | ${stage}, ${ms.toFixed(0)} ms | ${(worst.sent.bytes / 1e6).toFixed(1)} MB | ${(worst.triangles / 1e6).toFixed(1)} M |`,
+        )
+      }
+  }
 }
 
 // Only the wait: a first visit with nothing kept, and a second one in the same browser.
@@ -539,6 +742,81 @@ async function scale() {
             ` | ${number(median(good.map((g) => g.first / 1000)))} s | ${number(good[0].memory.buffers + (good[0].memory.webgpu ?? 0))} MB |`,
         )
     }
+}
+
+// Two ways to draw the same frame that should look alike. No slow reference, so it is
+// quick, and every picture says something about the way it was drawn.
+async function twins() {
+  const views = option('photos') || bench ? stills : wanted(stills)
+  for (const side of [sides.old, sides.new]) {
+    if (side.side === 'old' && args.includes('--keep')) {
+      if (views.every(({ name }) => existsSync(join(out, `old-${name}.png`)))) continue
+    }
+    const server = await createServer({
+      root: side.path,
+      cacheDir: join(side.path, '.test/proof-vite'),
+      logLevel: 'error',
+      server: { host: '127.0.0.1', hmr: false, ws: false, watch: null, fs: { strict: false } },
+    })
+    await server.listen()
+    const browser = await launch()
+    try {
+      const { page, info } = await open(browser, server.resolvedUrls.local[0], side)
+      report.size = info.size
+      say(side.side, 'open')
+      for (const { name, view } of views) {
+        await page.arrive(view)
+        const { picture } = await page.evaluate((o) => window.proof.stand(o), {
+          view,
+          frames: gpu ? 16 : 3,
+        })
+        writeFileSync(join(out, `${side.side}-${name}.png`), Buffer.from(picture, 'base64'))
+        say(side.side, name)
+      }
+    } finally {
+      await browser.close()
+      await server.close()
+    }
+  }
+  const browser = await launch()
+  const page = await browser.newPage()
+  const server = createHttpServer((q, r) => {
+    const name = q.url.slice(1)
+    if (!name) return r.setHeader('content-type', 'text/html').end('<!doctype html>')
+    const own = /^(judge|measure)\.js$/.test(name)
+    if (own) r.setHeader('content-type', 'text/javascript')
+    r.end(readFileSync(own ? join(root, 'tools/proof', name) : join(out, name)))
+  })
+  await new Promise((done) => server.listen(0, '127.0.0.1', done))
+  await page.goto(`http://127.0.0.1:${server.address().port}/`)
+  await page.addScriptTag({ type: 'module', url: '/judge.js' })
+  await page.waitForFunction(() => window.twins)
+  pictureWidth = report.size[0]
+  report.twins = []
+  for (const { name } of views) {
+    const { sheet, ...found } = await page.evaluate((o) => window.twins(o), {
+      old: `/old-${name}.png`,
+      now: `/new-${name}.png`,
+      density: density(),
+    })
+    writeFileSync(join(out, `sheet-${name}.png`), Buffer.from(sheet, 'base64'))
+    report.twins.push({ name, ...found })
+  }
+  await browser.close()
+  server.close()
+  report.twins.sort((a, b) => b.worst - a.worst)
+  write(
+    `## Alike? ${sides.old.name} and ${sides.new.name}`,
+    '',
+    'Worst first. 0 is the same and 1 is black against white. The sheets show old, new and the difference eight times as strong.',
+    '',
+    '| Place | Worst patch | Whole picture | Pixels off by more than 8 of 255 | New minus old: red, green, blue | Where, in pixels |',
+    '|---|---:|---:|---:|---:|---|',
+    ...report.twins.map(
+      (r) =>
+        `| ${r.name} | ${r.worst.toFixed(3)} | ${r.mean.toFixed(4)} | ${r.off.toFixed(1)} % | ${r.shift.join(', ')} | ${r.places.map((p) => `${p.x},${p.y}`).join('; ')} |`,
+    ),
+  )
 }
 
 async function looks() {
@@ -806,7 +1084,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load }[mode]()
+  await { speed, looks, scale, load, cost, twins }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))

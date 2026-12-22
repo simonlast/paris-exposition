@@ -7,10 +7,10 @@ export const page = (history) => `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Renderer benchmark</title>
-<meta name="claude:search" content="Benchmark of the renderer of a walkable 1925 Paris exposition. Compares today's drawing with a new core at fixed places, by frame time and by closeness to full detail, with a chart of every attempt.">
+<meta name="claude:search" content="Benchmark of the renderer of a walkable 1925 Paris exposition. Compares today's drawing with Marquetry, the new renderer core, at fixed places, by frame time and by closeness to full detail, with a chart of every attempt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Inter:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#16202b,#edf1f5);--soft:light-dark(#5a6672,#a3afbb);--rule:light-dark(#d9dee4,#2b343f);--band:light-dark(#10355a,#0b2743);--now:light-dark(#f47230,#e76624);--next:light-dark(#257de0,#338ced)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#16202b,#edf1f5);--soft:light-dark(#5a6672,#a3afbb);--rule:light-dark(#d9dee4,#2b343f);--band:light-dark(#10355a,#0b2743);--now:light-dark(#f47230,#e76624);--next:light-dark(#257de0,#338ced);--own:light-dark(#00b894,#00a888);--sending:light-dark(#f2a600,#d28e05);--browser:light-dark(#ee7fac,#e24d8b);--geometry:light-dark(#6a4ce2,#9887ef);--pixels:light-dark(#ec4647,#eb6263)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -38,6 +38,14 @@ b.n{font-size:36px;display:block;margin-top:4px}
 .what{color:var(--soft);font-size:14px;margin-top:8px}
 svg{width:100%;height:150px;display:block;overflow:visible}
 svg text{font:13px Inter,sans-serif;fill:var(--soft)}
+.spent{display:grid;gap:26px;margin-top:22px}
+.stack{display:grid;grid-template-columns:84px 1fr 78px;gap:10px;align-items:center;font-size:14px;margin-top:6px}
+.stack div{display:flex;gap:2px}
+.stack span{height:18px;border-radius:2px}
+.stack span:last-child{border-radius:0 4px 4px 0}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:4px;max-width:260px;z-index:2}
+details{margin-top:8px;font-size:14px}summary{cursor:pointer;color:var(--soft)}
+@media (max-width:600px){.stack{grid-template-columns:72px 1fr 64px}}
 .scroll{overflow-x:auto;margin-top:22px}
 table{border-collapse:collapse;font-size:14px;width:100%}
 th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
@@ -47,10 +55,11 @@ footer{height:60px}
 </head>
 <body>
 <header><div><h1 id="title"></h1><p id="lead"></p>
-<div class="key"><span><i></i>Today's drawing</span><span><i class="next"></i>New core</span></div>
+<div class="key"><span><i></i>Today's drawing</span><span><i class="next"></i>Marquetry</span></div>
 <div class="heads" id="heads"></div></div></header>
 <main>
 <section><h2>Place by place</h2><p id="placing"></p><div class="grid" id="places"></div></section>
+<section id="spending" hidden><h2>Where a frame goes</h2><p id="spent"></p><div class="key" id="kinds"></div><div class="spent" id="bars"></div></section>
 <section><h2>Every attempt</h2><p>Lower is better in every chart. The scene changes between attempts as it gets better, so compare the two lines with each other rather than one line with itself.</p><div class="grid" id="lines"></div>
 <div class="scroll"><table id="all"></table></div></section>
 <section><h2>How to read it</h2><p>Both versions draw the same scene at the same moment. Distance from full detail is how plainly the worst patch of a picture differs from a slow picture with every shape and texture at its finest: 0 is identical, 1 is black against white. Flicker is the change from frame to frame that the slow picture does not make. Times come from a hosted Mac, a slow virtual one, so the two versions can be compared but the numbers are not those of a real laptop.</p></section>
@@ -61,8 +70,8 @@ footer{height:60px}
 const { history, measures } = JSON.parse(document.getElementById('data').textContent)
 const $ = (id) => document.getElementById(id)
 const safe = (t) => String(t).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';')
-const macs = history.filter((e) => e.mac)
-const last = macs.at(-1) ?? history.at(-1)
+const macs = history.filter((e) => e.mac && e.places.length)
+const last = macs.at(-1) ?? history.findLast((e) => e.places.length)
 const day = (e) => new Date(e.date).toLocaleString('en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const say = (v, u) => (v == null ? 'not measured' : v + (u ? ' ' + u : ''))
 if (last) {
@@ -71,9 +80,9 @@ if (last) {
   const parts = []
   if (now.ms) parts.push(than(now.ms, next.ms, 'faster', 'slower', 'as fast as today\\'s drawing'))
   if (now.worst) parts.push(than(now.worst, next.worst, 'closer to full detail', 'further from full detail', 'as close to full detail as today\\'s drawing'))
-  $('title').textContent = 'The new core is ' + (parts.join(' and ') || 'not measured yet')
+  $('title').textContent = 'Marquetry is ' + (parts.join(' and ') || 'not measured yet')
   $('lead').textContent = 'Newest attempt: ' + day(last) + ', version ' + last.sha + (last.mac ? ', on a hosted Mac.' : ', a quick run without a Mac, which cannot tell speed.') + (last.note ? ' ' + last.note : '')
-  $('heads').innerHTML = measures.filter(([k]) => ['ms', 'slow', 'longest', 'worst', 'flicker', 'ready', 'shapes', 'triangles'].includes(k) && now[k] != null)
+  $('heads').innerHTML = measures.filter(([k]) => ['ms', 'flow', 'slow', 'longest', 'more', 'worst', 'flicker', 'ready', 'shapes', 'triangles'].includes(k) && now[k] != null)
     .map(([k, n, u]) => '<div><small>' + n + '</small><b class="n">' + say(next[k], u) + '</b><small>today ' + say(now[k], u) + '</small></div>').join('')
   $('placing').textContent = last.visits ? 'Milliseconds for a usual frame, and distance from full detail in the worst patch.' : 'Millions of triangles, and distance from full detail in the worst patch.'
   const pick = last.visits ? (v) => v.ms : (v) => +(v.triangles / 1e6).toFixed(1)
@@ -84,9 +93,40 @@ if (last) {
   $('places').innerHTML = last.places.map((p) => '<div>' + (p.picture ? '<img alt="" src="' + safe(p.picture) + '">' : '') + '<h3>' + safe(p.name.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase())) + '</h3>' +
     '<div class="what">' + (last.visits ? 'Usual frame' : 'Triangles') + '</div>' + bars(p, pick, most, unit) +
     (p.now.worst == null ? '' : '<div class="what">Distance from full detail</div>' + bars(p, (v) => v.worst, far, '')) + '</div>').join('')
+  const cost = history.findLast((e) => e.costs?.length)
+  if (cost) {
+    const kinds = Object.entries({ own: 'Our own code', sending: 'Sending data', browser: 'Browser and clearing', geometry: 'Draws and their triangles', pixels: 'Pixels' })
+    const title = (n) => safe(n.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase()))
+    const ms = (v) => (v == null ? '' : v.toFixed(1))
+    $('spending').hidden = false
+    $('spent').textContent = 'Milliseconds of one frame on a hosted Mac, version ' + cost.sha + '. Each kind of work was taken away in turn, and the frame got this much shorter.'
+    $('kinds').innerHTML = kinds.map(([k, n]) => '<span><i style="background:var(--' + k + ')"></i>' + n + '</span>').join('')
+    const long = Math.max(...cost.costs.flatMap((p) => [p.now.parts.whole, p.next.parts.whole]))
+    $('bars').innerHTML = cost.costs.map((p) => '<div><h3>' + title(p.name) + '</h3>' + ['now', 'next'].map((s) => '<div class="stack"><b>' + (s === 'now' ? 'Today' : 'Marquetry') + '</b><div>' +
+      kinds.map(([k, n]) => p[s].parts[k] > 0 ? '<span tabindex="0" data-tip="' + n + ', ' + ms(p[s].parts[k]) + ' ms' + (p[s].off.parts[k] == null ? '' : ', give or take ' + ms(p[s].off.parts[k])) + '" style="background:var(--' + k + ');width:' + (100 * p[s].parts[k]) / long + '%"></span>' : '').join('') + '</div>' + Math.round(p[s].parts.whole) + ' ms</div>').join('') + (p.ratio?.ratio ? '<p>By turns, Marquetry takes ' + p.ratio.ratio.toFixed(2) + ' times as long (' + p.ratio.low.toFixed(2) + ' to ' + p.ratio.high.toFixed(2) + ').</p>' : '') +
+      '<details><summary>All numbers</summary><div class="scroll"><table><thead><tr><th>Milliseconds</th><th>Today</th><th>Marquetry</th></tr></thead><tbody>' +
+      [...kinds.map(([k, n]) => [n, 'parts', k]), ...[...new Set([...Object.keys(p.now.passes), ...Object.keys(p.next.passes)])].map((k) => [k === 'pictures' ? 'Saved without large pictures' : 'Saved without the pass: ' + k, 'passes', k])]
+        .map(([n, g, k]) => '<tr><td>' + safe(n) + '</td>' + ['now', 'next'].map((s) => '<td>' + (p[s][g][k] == null ? '' : ms(p[s][g][k]) + (p[s].off[g][k] == null ? '' : ' ± ' + ms(p[s].off[g][k]))) + '</td>').join('') + '</tr>').join('') +
+      [['Million triangles', (s) => (s.triangles / 1e6).toFixed(1)], ['Draw calls', (s) => s.calls], ['Pipelines', (s) => s.pipelines], ['KB sent a frame', (s) => Math.round((s.sent.bytes ?? 0) / 1000)]].map(([n, f]) => '<tr><td>' + n + '</td><td>' + f(p.now) + '</td><td>' + f(p.next) + '</td></tr>').join('') +
+      '</tbody></table></div></details></div>').join('')
+    const tip = document.createElement('div')
+    tip.className = 'tip'
+    tip.hidden = true
+    document.body.append(tip)
+    const show = (e) => {
+      const text = e.target.dataset?.tip
+      tip.hidden = !text
+      if (!text) return
+      tip.textContent = text
+      const box = e.target.getBoundingClientRect()
+      tip.style.top = Math.max(4, box.top - tip.offsetHeight - 6) + 'px'
+      tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, e.clientX ?? box.left)) + 'px'
+    }
+    for (const kind of ['pointermove', 'focusin']) document.addEventListener(kind, show)
+  }
   $('all').innerHTML = '<thead><tr><th>Attempt</th>' + measures.map(([, n, u]) => '<th>' + n + (u ? ', ' + u : '') + '</th>').join('') + '</tr></thead><tbody>' +
-    history.slice().reverse().map((e) => '<tr><td>' + safe(day(e) + ' · ' + e.sha + (e.mac ? '' : ', quick')) + (e.note ? '<br><small>' + safe(e.note) + '</small>' : '') + '</td>' + measures.map(([k]) => '<td>' + (e.total.now[k] ?? '') + '<br>' + (e.total.next[k] ?? '') + '</td>').join('') + '</tr>').join('') + '</tbody>'
-  const charts = measures.map(([k, n, u]) => ({ k, n, u, list: (macs.length ? macs : history).filter((e) => e.total.now[k] != null) })).filter((c) => c.list.length && !['own', 'pictures'].includes(c.k))
+    history.slice().reverse().map((e) => '<tr><td>' + safe(day(e) + ' · ' + e.sha + (e.mac ? '' : ', quick')) + (e.expected ? '<br><small>Expected: ' + safe(e.expected) + '</small>' : '') + (e.note ? '<br><small>' + (e.expected ? 'Happened: ' : '') + safe(e.note) + '</small>' : '') + '</td>' + measures.map(([k]) => '<td>' + (e.total.now[k] ?? '') + '<br>' + (e.total.next[k] ?? '') + '</td>').join('') + '</tr>').join('') + '</tbody>'
+  const charts = measures.map(([k, n, u]) => ({ k, n, u, list: (macs.length ? macs : history).filter((e) => e.total.now[k] != null) })).filter((c) => c.list.length && !['own', 'pictures', 'same'].includes(c.k))
   $('lines').innerHTML = charts.map((c) => '<div><h3>' + c.n + '</h3><small>' + (c.u || 'worst patch, 0 to 1') + '</small><svg id="c-' + c.k + '" role="img" aria-label="' + c.n + ' for every attempt, listed in the table below"></svg></div>').join('')
   const draw = () => charts.forEach(({ k, u, list }) => {
     const svg = $('c-' + k), w = svg.clientWidth, h = 150, right = 62, base = h - 22
@@ -99,7 +139,7 @@ if (last) {
       ['now', 'next'].map((s, j) => {
         const p = list.map((e, i) => [x(i), y(e.total[s][k])]), c = 'var(--' + s + ')'
         return '<polyline fill="none" stroke-width="2" stroke-linejoin="round" stroke="' + c + '" points="' + p.join(' ') + '"/>' +
-          p.map(([a, b], i) => '<circle cx="' + a + '" cy="' + b + '" r="5" fill="' + c + '" stroke="var(--bg)" stroke-width="2"><title>' + safe(day(list[i]) + ', ' + (j ? 'new core ' : 'today ') + say(list[i].total[s][k], u)) + '</title></circle>').join('') +
+          p.map(([a, b], i) => '<circle cx="' + a + '" cy="' + b + '" r="5" fill="' + c + '" stroke="var(--bg)" stroke-width="2"><title>' + safe(day(list[i]) + ', ' + (j ? 'Marquetry ' : 'today ') + say(list[i].total[s][k], u)) + '</title></circle>').join('') +
           '<text x="' + (p.at(-1)[0] + 12) + '" y="' + (ends[j] + 4 + (close ? (j ? -up : up) * 8 : 0)) + '">' + list.at(-1).total[s][k] + '</text>'
       }).join('') + '<text x="0" y="' + (h - 4) + '">' + safe(day(list[0])) + '</text>'
   })

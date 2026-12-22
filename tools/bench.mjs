@@ -1,16 +1,17 @@
-// The benchmark of the renderer: today's drawing and the new core at the same places of
+// The benchmark of the renderer: today's drawing and Marquetry, the new core, at the same places of
 // the same scene, by speed and by closeness to full detail. See docs/bench.md.
 //
 //   node tools/bench.mjs [commit] [--new='?core=new']        minutes, without a Mac
 //   node tools/bench.mjs [commit] --gpu                      everything, on a Mac
 //   node tools/bench.mjs --add=<folder> [--note='...']       put a result in the history
+//                        [--expected='...']                what it was meant to do
 //   node tools/bench.mjs --page                              rebuild docs/bench.html
 import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
-import { summary } from './proof/score.mjs'
+import { costs, summary } from './proof/score.mjs'
 import { page } from './proof/scorePage.mjs'
 
 const root = resolve(import.meta.dirname, '..')
@@ -72,8 +73,10 @@ async function shrink(from, to) {
   await browser.close()
 }
 if (option('add')) {
-  const entry = read(join(option('add'), 'bench.json'))
-  if (option('note')) entry.note = option('note')
+  // A run that says where a frame goes (proof.mjs cost) joins the attempt it measured.
+  const spent = read(join(option('add'), 'report.json'))
+  const entry = read(join(option('add'), 'bench.json')) ?? costs(spent)
+  for (const k of ['note', 'expected']) if (option(k)) entry[k] = option(k)
   delete entry.text
   const pictures = join(option('add'), 'pictures')
   if (existsSync(pictures)) await shrink(pictures, join(root, 'docs/bench'))
@@ -115,7 +118,7 @@ else {
   const out = join(root, '.test/bench', option('name') ?? 'result')
   mkdirSync(out, { recursive: true })
   const looks =
-    part === 'speed'
+    part === 'speed' || part === 'scale'
       ? undefined
       : gpu
         ? run('looks', 'bench-looks', '--gpu', '--samples=32', '--clipSamples=12')
@@ -129,10 +132,22 @@ else {
             `--only=${option('only') ?? quick}`,
           )
   const speed =
-    gpu && part !== 'looks'
+    gpu && part !== 'looks' && part !== 'scale'
       ? run('speed', 'bench-speed', '--gpu', `--minutes=${option('minutes') ?? 50}`)
       : undefined
-  const entry = summary({ sha, now, next, gpu, looks, speed, date: new Date().toISOString() })
+  // How both do as the scene grows: today's triangles and nine times as many.
+  const scale =
+    part === 'scale'
+      ? run(
+          'scale',
+          'bench-scale',
+          '--gpu',
+          '--near=0,94,60',
+          '--detail=1,3',
+          '--only=garden,crossing,esplanade',
+        )
+      : undefined
+  const entry = summary({ sha, now, next, gpu, looks, speed, scale, date: new Date().toISOString() })
   writeFileSync(join(out, 'bench.json'), JSON.stringify(entry, null, 1))
   if (looks) {
     const from = join(root, '.test/proof', gpu ? 'bench-looks' : 'bench-' + key)

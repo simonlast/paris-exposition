@@ -153,5 +153,26 @@ export async function drawAll(canvas, context, read) {
 
   sheet.material = new T.MeshBasicMaterial({ map: new T.CanvasTexture(paper) })
   await show('canvas', flat, new T.OrthographicCamera(-1, 1, 1, -1, -1, 1))
+
+  // Attributes that the shape does not have: white, and nought but for the last.
+  sheet.material = new T.ShaderMaterial({
+    vertexColors: true,
+    vertexShader: `attribute vec4 other; varying vec4 a; varying vec2 v;
+      void main(){ v=uv; a=vec4(color,1.)*.5+other*.25; gl_Position=vec4(position.xy,0.,1.); }`,
+    fragmentShader:
+      'varying vec4 a; varying vec2 v; void main(){ gl_FragColor=vec4(v.x<.5?a.rgb:a.aaa,1.); }',
+  })
+  await show('attributes left out', flat)
+
+  // Steep views of a fine pattern, the way roads and walls are seen.
+  const road = new T.Mesh(new T.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), undefined)
+  const steep = map.clone()
+  steep.wrapS = T.RepeatWrapping
+  steep.wrapT = T.MirroredRepeatWrapping
+  steep.repeat.set(40, 40)
+  steep.anisotropy = 8
+  steep.needsUpdate = true
+  road.material = new T.MeshBasicMaterial({ map: steep })
+  await show('steep', new T.Scene().add(road))
   return pictures
 }

@@ -1,6 +1,6 @@
 # The renderer's benchmark
 
-Simon, 22 December 2026: pick a number of places in the simulation, and draw them "very fast and also high quality, as close as possible to if you were rendering everything in full detail all the time." The scene in them may change as it gets better, which tests the renderer by itself. So every run draws the same scene twice, as today and with the new core, and holds both against full detail of that same scene.
+Simon, 22 December 2026: pick a number of places in the simulation, and draw them "very fast and also high quality, as close as possible to if you were rendering everything in full detail all the time." The scene in them may change as it gets better, which tests the renderer by itself. So every run draws the same scene twice, as today and with Marquetry, the new renderer core (`?core=new`), and holds both against full detail of that same scene.
 
     node tools/bench.mjs                  the current commit, without a Mac
     node tools/bench.mjs 2afa05e1 --gpu   everything, on a Mac
@@ -11,7 +11,7 @@ On a hosted Mac: the workflow "Performance on a Mac GPU" with `proof` set to `be
 
 Climb on both. They are never mixed into one, so a gain in one can't hide a loss in the other.
 
-- **Speed**: the usual frame, as the typical ratio over all places, and the slow frames while moving. The longest single frame shows freezes, which neither of them does.
+- **Speed**: the usual frame, as the typical ratio over all places, and the slow frames while moving. The longest single frame shows freezes, which neither of them does. Frames in a row are what a visitor gets: our own code and the card then work side by side. `--part=scale` measures the usual frame again with nine times the triangles.
 - **Closeness**: how far the worst patch of a picture is from full detail, as the mean over all places. Beside it, flicker.
 
 Opening time, memory, triangles and our own code are shown so that they can't get worse unseen. An attempt is better when one score improves and nothing else gets worse than its noise.

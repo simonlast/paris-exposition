@@ -7,7 +7,15 @@ const typical = (l) => Math.exp(mean(l.map(Math.log)))
 const round = (v, n = 1) => (v === undefined || Number.isNaN(v) ? undefined : Number(v.toFixed(n)))
 const both = (f) => ({ now: f('old'), next: f('new') })
 
-export function summary({ sha, now, next, gpu, looks, speed, date }) {
+// The usual frame over the places of a run of `scale`, at n² times the triangles.
+const grown = (scale, n, side) => {
+  const good =
+    scale?.steps.find((s) => s.n === n)?.visits.filter((v) => v.side === side && v.stills) ?? []
+  if (!good.length) return undefined
+  const names = Object.keys(good[0].stills)
+  return round(typical(names.map((k) => median(good.map((v) => median(v.stills[k].all))))))
+}
+export function summary({ sha, now, next, gpu, looks, speed, scale, date }) {
   const seen = speed?.visits ?? []
   const of = (side, value) => median(seen.filter((v) => v.side === side).map(value))
   const names = [
@@ -22,6 +30,7 @@ export function summary({ sha, now, next, gpu, looks, speed, date }) {
       name,
       ...both((side) => ({
         ms: seen.length ? round(of(side, (v) => median(v.stills[name].all))) : undefined,
+        flow: seen.length ? round(of(side, (v) => v.stills[name].flow)) : undefined,
         own: round(
           seen.length ? of(side, (v) => median(v.stills[name].own)) : looks?.cost?.[name]?.[side]?.own,
         ),
@@ -59,6 +68,9 @@ export function summary({ sha, now, next, gpu, looks, speed, date }) {
     const some = (l, f) => (l.length ? f(l) : undefined)
     return {
       ms: some(numbers(places, 'ms'), (l) => round(typical(l))),
+      flow: some(numbers(places, 'flow'), (l) => round(typical(l))),
+      same: grown(scale, 1, side),
+      more: grown(scale, 3, side),
       slow: some(numbers(flights, 'slow'), (l) => round(typical(l))),
       longest: some(numbers(flights, 'longest'), (l) => Math.max(...l)),
       triangles: some(numbers(places, 'triangles'), (l) => round(typical(l) / 1e6, 2)),
@@ -82,10 +94,37 @@ export function summary({ sha, now, next, gpu, looks, speed, date }) {
   return { ...entry, text: table(entry) }
 }
 
+// Where a frame goes, from proof.mjs cost, as part of the attempt it measured.
+// Runs before 22:00 UTC on 22 December 2026 told draws and triangles apart, wrongly.
+const joined = ({ draws, triangles, ...rest }) =>
+  draws === undefined ? rest : { ...rest, geometry: draws + triangles }
+export function costs({ new: name, old, date, places }) {
+  const [sha, query] = name.split('?')
+  const next = query ? '?' + query : ''
+  const [, was] = old.split('?')
+  const keep = ({ parts, passes, off, own, draws, sent, triangles, calls, pipelines, visits }) => ({
+    ...{ parts: joined(parts), passes, off, own, draws, sent, triangles, calls, pipelines, visits },
+  })
+  const entry = { id: sha + next, date, sha, now: was ? '?' + was : '', next, mac: true }
+  const total = { now: {}, next: {} }
+  return Object.assign(entry, {
+    total,
+    places: [],
+    flights: [],
+    flicker: [],
+    costs: Object.entries(places)
+      .filter(([, p]) => p.old && p.new)
+      .map(([place, p]) => ({ name: place, ratio: p.ratio, now: keep(p.old), next: keep(p.new) })),
+  })
+}
+
 export const measures = [
   ['ms', 'Usual frame', 'ms'],
+  ['flow', 'Frames in a row', 'ms'],
   ['slow', 'Slow frames, moving', 'ms'],
   ['longest', 'Longest single frame', 'ms'],
+  ['more', 'Frame at 9 times the detail', 'ms'],
+  ['same', 'The same places as today', 'ms'],
   ['worst', 'Distance from full detail', ''],
   ['flicker', 'Flicker', '%'],
   ['triangles', 'Triangles', 'M'],
@@ -100,7 +139,7 @@ export function table(entry) {
   return [
     `Benchmark ${entry.sha}${entry.next}, ${entry.mac ? entry.visits + ' visits on a Mac' : 'quick, without a Mac'}`,
     '',
-    '| | Today | New |',
+    '| | Today | Marquetry |',
     '|---|---:|---:|',
     ...measures
       .filter(([k]) => entry.total.now[k] !== undefined)
@@ -109,7 +148,7 @@ export function table(entry) {
           `| ${name} | ${show(entry.total.now[k], u)} | ${show(entry.total.next[k], u)} |`,
       ),
     '',
-    '| Place | Today, ms | New, ms | Today, triangles | New, triangles | Today, from full detail | New, from full detail | Apart |',
+    '| Place | Today, ms | Marquetry, ms | Today, triangles | Marquetry, triangles | Today, from full detail | Marquetry, from full detail | Apart |',
     '|---|---:|---:|---:|---:|---:|---:|---:|',
     ...entry.places.map(({ name, now, next, apart }) =>
       [

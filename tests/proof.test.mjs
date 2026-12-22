@@ -2,9 +2,18 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { denser, finer, loose } from '../tools/proof/detail.js'
-import { atRest, compare, difference, flicker, patches, seen, slowest } from '../tools/proof/measure.js'
+import {
+  ledger,
+  atRest,
+  compare,
+  difference,
+  flicker,
+  patches,
+  seen,
+  slowest,
+} from '../tools/proof/measure.js'
 import { clips, flights, places, stills, surprises } from '../tools/proof/views.mjs'
-import { summary } from '../tools/proof/score.mjs'
+import { costs, summary } from '../tools/proof/score.mjs'
 import { page } from '../tools/proof/scorePage.mjs'
 
 const order = ['old', 'new', 'new', 'old', 'old', 'new', 'new', 'old']
@@ -188,4 +197,48 @@ test('the benchmark keeps speed, closeness and freezes apart', () => {
   assert.deepEqual([entry.total.now.worst, entry.total.next.worst], [0.4, 0.2])
   assert.equal(entry.total.next.longest, 6000)
   assert.match(page([entry]), /"longest":6000/)
+})
+
+test('the parts of a frame add up to the whole of it', () => {
+  const work = (all, own = 10) => ({ all, own })
+  const round = (drift) => ({
+    '': work(100 * drift),
+    pixels: work(60 * drift),
+    draws: work(18 * drift),
+    'nothing, sent twice': work(103 * drift),
+    'pass scene': work(30 * drift),
+  })
+  const { parts, passes, off } = ledger([round(1), round(1.02), round(0.98), round(1), round(1)])
+  const { whole, ...rest } = parts
+  assert.ok(Math.abs(Object.values(rest).reduce((a, b) => a + b) - whole) < 1e-9)
+  assert.deepEqual(Object.keys(passes), ['scene'])
+  assert.ok(Math.abs(passes.scene - 70) < 1e-9 && Math.abs(parts.sending - 3) < 1e-9)
+  assert.ok(off.parts.whole > 0 && off.parts.whole < 3)
+})
+
+test('where a frame goes joins the attempt it measured', () => {
+  const side = { parts: { whole: 5 }, passes: {}, off: {}, rounds: 3 }
+  const entry = costs({
+    old: 'abc',
+    new: 'abc?core=new',
+    places: { garden: { old: side, new: side }, map: { old: side } },
+  })
+  assert.equal(entry.id, 'abc?core=new')
+  assert.deepEqual(
+    entry.costs.map((p) => p.name),
+    ['garden'],
+  )
+  assert.match(page([entry]), /"whole":5/)
+})
+
+test('the benchmark says what more detail costs', () => {
+  const visit = (side, ms) => ({ side, stills: { garden: { all: [ms, ms, ms] } } })
+  const scale = {
+    steps: [
+      { n: 1, visits: [visit('old', 100), visit('new', 50)] },
+      { n: 3, visits: [visit('old', 140), visit('new', 60), { side: 'new', failed: 'Out of memory' }] },
+    ],
+  }
+  const { total } = summary({ sha: 'abc', now: '', next: '?core=gpu', gpu: true, scale })
+  assert.deepEqual([total.now.more, total.next.more, total.now.same], [140, 60, 100])
 })
