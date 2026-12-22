@@ -13086,6 +13086,30 @@
      "Lawn ends in a ruler-cut edge; paving is pale and even"
     ],
     "holds": "Without walking views. Won against release 14 on both counts: the statue, lawn, fence and window contents are there now. 3.5 to 3."
+   },
+   {
+    "release": "release-23",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The stone nude is still a little waxy, and her leaves look like curled chips with black gaps",
+     "The gilding of the posts is a repeating blurred smear",
+     "The ground beside the lawn is a blank cream strip with drawn-on joints; the kerbs are too even, where the photograph has chipped stone",
+     "The windows are murky brown, without the strong reflection of the statue",
+     "The shrubs are thin and light and push through the fence; the photograph has a dense dark mass behind it",
+     "Two chairs behind the statue and bright red flowers on the far terraces are not in the photograph; its second chair by the post is missing"
+    ],
+    "holds": "The nude has the face, fringe, raised arms and block of leaves of the photograph, the bank has its dark red planting, and the lettering is nearly right"
    }
   ],
   "pictures": [
