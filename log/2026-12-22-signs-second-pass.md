@@ -8,6 +8,7 @@
 - Village du Jouet (A45675S): JOUET is orange with a dark edge, one side of each letter broad and the other thin, and the J ends in a hook. ENTRÉE and SORTIE are tall letters between two dots. The shop names use tall letters with thin bars (`src/signs/jouet.ts`).
 - L'Acropole (A47195): the name is painted flat on the glass, and the foot of its apostrophe shows under the roller.
 - Siegel is warmer than the wall beside it in A47154, and Ecker cooler. Compare a colour with a white thing next to it, not by itself.
+- Netherlands (A45546): the orange had been made too red. It now has the plate's hue.
 
 ## Checked, no change
 - Lina Mouton, Delza and Gimel on the bridge, Poiret's carousel, the Parc d'Attractions board and the lit La Pergola.

@@ -1,5 +1,7 @@
 import { groundBox } from '../kit.ts'
-import { Form, letters } from '../cours/form.ts'
+import { Form, raised } from '../cours/form.ts'
+import { poly } from '../signs/pen.ts'
+import { roman } from '../signs/roman.ts'
 import { painting } from '../paintings.ts'
 import { stalls } from './plan.ts'
 
@@ -202,24 +204,38 @@ function roof(f: Form) {
   // Two flood lamps lie on the rim and light the canvas.
   f.use('metal', black)
   for (const s of both) {
-    f.box(s * 0.75, 4.46, 3.4, 0.56, 0.22, 0.4, 0.04)
-    f.box(s * 0.75, 4.68, 3.38, 0.46, 0.07, 0.3, 0.03)
+    f.box(s * 0.42, 4.46, 3.4, 0.56, 0.22, 0.4, 0.04)
+    f.box(s * 0.42, 4.68, 3.38, 0.46, 0.07, 0.3, 0.03)
   }
-  // Gold letters follow the curve. The apostrophe takes less room.
-  f.use('metal', 0xb9a47a)
-  const text = "PORTE D'ORSAY"
-  const room = [...text].map((c) => (c === "'" ? 0.45 : c === ' ' ? 0.7 : 1))
-  const unit = 2.6 / room.reduce((a, b) => a + b, 0)
-  let x = -1.3
-  ;[...text].forEach((c, i) => {
-    const a = (x + (room[i] * unit) / 2) / canopy
-    x += room[i] * unit
-    if (c === ' ') return
-    f.at(0, 0, 0, (-a * 180) / Math.PI, () =>
-      letters(f, c, 0, 4.07, canopy + 0.012, 0.13, 0.17, 0.024, 0.02),
+  // Pale gilt letters follow the curve. Edges in metres from the middle (A45693S):
+  // wide capitals, one stroke broad and the rest thin.
+  f.use('metal', 0x9c998b)
+  for (const [c, l, r] of name) {
+    const middle = Math.asin((l + r) / 2 / canopy),
+      half = (r - l) / 2
+    f.at(0, 0, 0, (-middle * 180) / Math.PI, () =>
+      raised(f, letter(c, half), canopy + 0.002, canopy + 0.022),
     )
-  })
+  }
 }
+const name: [string, number, number][] = [
+  ['P', -1.34, -1.17],
+  ['O', -1.107, -0.898],
+  ['R', -0.86, -0.67],
+  ['T', -0.655, -0.462],
+  ['E', -0.381, -0.2],
+  ['D', -0.091, 0.118],
+  ["'", 0.17, 0.212],
+  ['O', 0.227, 0.436],
+  ['R', 0.508, 0.735],
+  ['S', 0.775, 0.93],
+  ['A', 0.961, 1.145],
+  ['Y', 1.179, 1.365],
+]
+const letter = (c: string, half: number) =>
+  c === "'"
+    ? [poly([-half, 4.24], [half, 4.24], [half * 0.2, 4.18], [-half * 0.4, 4.18])]
+    : roman(c, -half, half, 4.07, 4.242, { broad: 0.044, thin: 0.016, left: true })
 
 function gates(f: Form) {
   // Dark posts under the rim of the canopy.
@@ -381,7 +397,18 @@ function stall(f: Form) {
         x1 = x0 + w - 0.008
       f.use('wood', tar, 0.8 * f.vary(0.16))
       f.standing(() =>
-        f.slab([[x0, y], [x1, y], [x1, top(x1)], [x0, top(x0)]], z, 0.024, [], true),
+        f.slab(
+          [
+            [x0, y],
+            [x1, y],
+            [x1, top(x1)],
+            [x0, top(x0)],
+          ],
+          z,
+          0.024,
+          [],
+          true,
+        ),
       )
     }
   }
@@ -391,7 +418,8 @@ function stall(f: Form) {
   f.at(-wall, 0, 0, 90, () => boards(-deep, deep, 0.12, () => low, 0))
   // Posts, sill, floor and the counter round the two open sides.
   f.use('wood', tar, 0.7)
-  for (const s of both) for (const z of [deep - 0.05, -deep + 0.05]) f.box(s * (wall - 0.05), 0, z, 0.1, low, 0.1, 0.008)
+  for (const s of both)
+    for (const z of [deep - 0.05, -deep + 0.05]) f.box(s * (wall - 0.05), 0, z, 0.1, low, 0.1, 0.008)
   f.box(0, 0.1, 0, 2 * wall, 0.04, 2 * deep)
   f.use('wood', red, 0.75)
   f.box(0, 0.98, deep - 0.12, 2 * wall + 0.06, 0.045, 0.52, 0.008)

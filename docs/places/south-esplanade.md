@@ -33,6 +33,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 ## Methods
 
 - Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
+- The names on Nancy and Roubaix (`src/signs/provinces.ts`) and the lines over the class 7 door (`src/signs/classe.ts`) stay with their buildings, each letter between measured edges.
 - Real stone, mosaic and carving are lifted from photographs into one picture, `public/south/gallery.webp`, by `tools/gallery_marble.py`.
 - `tools/esplanade_lifts.py` does the same for Roubaix, Nancy and the Diamantaires' workshop, into `public/south/lifts.webp`. Pieces are placed with `lift()` in `lifts.ts`.
 - `cathedralGlass.ts` is see-through amber wire glass. Its shadow drops every other texel, so half the sun comes through.
