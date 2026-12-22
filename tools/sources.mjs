@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
 import { comparisonViews } from '../src/matches.ts'
+import { places as plots } from '../src/model.ts'
 
 const check = process.argv.includes('--check')
 const root = new URL('../', import.meta.url)
@@ -11,7 +12,59 @@ const at = (path) => new URL(path, root)
 const read = (path) => JSON.parse(readFileSync(at(path), 'utf8'))
 const all = catalogue(read('public/data/images.json'))
 const known = subjects()
+const places = new Set(plots.map((p) => p.ref))
 const byId = new Map(all.map((s) => [s.id, s]))
+
+// What the archive shows: one flat list, strongest photographs first.
+const listing = 'public/data/sources.json'
+const line = (s, place, w, h) =>
+  JSON.stringify({
+    id: s.id,
+    title: s.title,
+    maker: s.maker ?? '',
+    date: s.date ?? '',
+    archive: s.archive ?? '',
+    link: s.link,
+    licence: s.licence,
+    colour: !!s.colour,
+    place,
+    type: s.type,
+    w,
+    h,
+    thumb: thumb(s) ?? null,
+    image: thumb(s) ? (s.image ?? s.large) : null,
+    supports: s.supports,
+    shows: s.shows ?? '',
+  })
+function build(looks) {
+  const seen = new Map()
+  const compared = new Set(comparisonViews.map((m) => m.id))
+  const rows = all
+    .filter((s) => s.title && s.link)
+    .map((s) => {
+      const [w, h, look] = looks[s.id] ?? [null, null, 0]
+      return { s, w, h, look: look + (compared.has(s.id) ? 0.25 : 0) }
+    })
+    .sort((a, b) => b.look - a.look || a.s.id.localeCompare(b.s.id))
+  for (const r of rows) {
+    // Léon and Dumas often exposed two plates. Keep the pair well apart.
+    const n = seen.get(r.s.title) ?? 0
+    seen.set(r.s.title, n + 1)
+    r.score = r.look - 0.45 * Math.min(n, 3) - (r.s.state === 'demolition' ? 2 : r.s.state === 'later' ? 3 : 0)
+    if (!thumb(r.s)) r.score -= 10
+    if (r.s.type === 'material') r.score -= 10
+    else if (r.s.type !== 'photograph') r.score -= 0.6
+  }
+  rows.sort((a, b) => b.score - a.score || a.s.id.localeCompare(b.s.id))
+  const place = (s) => {
+    for (const id of s.supports) {
+      const k = known.get(id)
+      if (k && (k.place || places.has(id))) return k.place ?? id
+    }
+    return null
+  }
+  return '[\n' + rows.map((r) => line(r.s, place(r.s), r.w, r.h)).join(',\n') + '\n]\n'
+}
 
 if (!check) {
   for (const [name, file] of Object.entries(files)) {
@@ -24,10 +77,11 @@ if (!check) {
   if (wanted.length)
     execFileSync('python3', ['tools/sourceThumbs.py'], {
       cwd: root,
-      input: JSON.stringify(wanted.map(({ id, image, large }) => ({ id, image, large }))),
+      input: JSON.stringify(wanted.map(({ id, image, large, colour }) => ({ id, image, large, plate: !!colour }))),
       stdio: ['pipe', 'inherit', 'inherit'],
     })
   console.log(wanted.length, 'thumbnails made')
+  writeFileSync(at(listing), build(JSON.parse(execFileSync('python3', ['tools/sourceLooks.py'], { cwd: root }))))
 }
 
 const faults = [],
@@ -84,6 +138,12 @@ for (const f of pictures) {
   if (held && byId.has(held[1])) continue
   faults.push('No source listed for ' + f)
 }
+const listed = new Map((existsSync(at(listing)) ? read(listing) : []).map((r) => [r.id, r]))
+const plain = (s) => [s.title, s.link, s.licence, s.supports.join()].join('|')
+for (const s of all)
+  if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s)))
+    faults.push(s.id + ' · the built list is out of date. Run npm run sources')
+for (const id of listed.keys()) if (!byId.has(id)) faults.push(id + ' · still in the built list')
 const count = (f) => all.filter(f).length
 console.log(
   `${all.length} sources: ${count((s) => s.colour)} colour photographs, ${count((s) => s.type === 'plate')} plates, ` +

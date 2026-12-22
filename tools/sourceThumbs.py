@@ -1,17 +1,18 @@
-"""Make the small pictures of the source catalogue.
+"""Make the small pictures of the source catalogue, up to 480 px and 40 KB.
 
-Reads a JSON list of {id, image, large} on standard input. A held picture is
+Reads a JSON list of {id, image, large, plate} on standard input. A held picture is
 used first, then the copy cached by tools/kahn.py, then the archive's own.
 """
 from io import BytesIO
 from pathlib import Path
 import json, sys, time
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from PIL import Image, ImageOps
 
 out = Path('public/photos/thumbs')
 out.mkdir(parents=True, exist_ok=True)
-for item in json.load(sys.stdin):
+def make(item):
     held = Path('public') / (item.get('image') or '-')
     cached = Path('research/raw/kahn') / (item['id'] + '.jpg')
     path = next((p for p in (held, cached) if p.is_file()), None)
@@ -23,5 +24,14 @@ for item in json.load(sys.stdin):
         source = BytesIO(r.content)
     with Image.open(source) as im:
         im = ImageOps.exif_transpose(im).convert('RGB')
-        im.thumbnail((320, 320), Image.LANCZOS)
-        im.save(out / (item['id'] + '.webp'), quality=70, method=6)
+        # Trim the taped edge and inventory number of an autochrome plate.
+        if item.get('plate'):
+            w, h = im.size
+            im = im.crop((round(w * .055), round(h * .06), round(w * .945), round(h * .94)))
+        im.thumbnail((480, 480), Image.LANCZOS)
+        path = out / (item['id'] + '.webp')
+        for quality in (74, 64, 54, 44, 34):
+            im.save(path, quality=quality, method=6)
+            if path.stat().st_size < 40_000: break
+
+with ThreadPoolExecutor(4) as pool: list(pool.map(make, json.load(sys.stdin)))

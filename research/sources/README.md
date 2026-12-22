@@ -1,6 +1,6 @@
 # Source catalogue
 
-Every photograph, plan, plate, article, scan and asset pack behind the reconstruction has one entry. The scene reads this catalogue to show sources beside each building, artwork and garden, and to fill the archive.
+Every photograph, plan, plate, article, scan and asset pack behind the reconstruction has one entry. The Archive reads the list built from it, `public/data/sources.json`.
 
 Entries live in one JSON file per area. Each file is an object keyed by source id.
 
@@ -10,6 +10,7 @@ Entries live in one JSON file per area. Each file is an object keyed by source i
 | `esplanade.json` | Esplanade des Invalides, both ends |
 | `cours.json` | Cours-la-Reine, both banks of the approach, Grand and Petit Palais |
 | `outlying.json` | Village français, quai d’Orsay, toy village and the rest |
+| `albert-kahn.json` | All 671 colour photographs of the Musée Albert-Kahn, written by `tools/kahn.py` and `tools/kahnPlaces.py`. Do not edit by hand |
 | `general.json` | Site plans, reports, films, journals |
 | `materials.json` | Texture, plant and geometry packs |
 
@@ -28,7 +29,7 @@ Entries live in one JSON file per area. Each file is an object keyed by source i
   "shows": "West court from the garden, with the painted wall in full.",
   "supports": ["6", "mural-wine-court"],
   "image": "photos/A45415.jpg",
-  "files": ["bridge/salons.jpg"]
+  "files": ["art/le-poete.webp"]
 }
 ```
 
@@ -36,6 +37,7 @@ Entries live in one JSON file per area. Each file is an object keyed by source i
 - `licence`: a key of `licences.json`. That file also says whether the scene may show the picture. For a photograph that may only be linked, leave `image` out.
 - `supports`: ids from `subjects.json`, or a plan number from `src/places.json`. A general source can use `"*"`.
 - `image`: the picture under `public/`. Thumbnails are made from it.
+- `large`: a picture held by its archive, when there is no local copy.
 - `files`: anything else in `public/` made from the source, such as a texture cut from it.
 - `shows`: one plain sentence on what can be seen. Say what it settles, not what it suggests.
 
@@ -59,5 +61,5 @@ A plan number can have an entry here too, to give its `documented` and `guessed`
 
 ## Commands
 
-- `npm run sources` sorts the files, makes missing thumbnails and builds the scene's copy.
+- `npm run sources` sorts the files, makes missing thumbnails and builds `public/data/sources.json`. After a merge conflict in that file, take either side and run this again.
 - `npm run check:sources` fails when an entry has no licence or link, when a comparison view, picture or texture in the scene has no entry, or when a picture is shown that may only be linked.

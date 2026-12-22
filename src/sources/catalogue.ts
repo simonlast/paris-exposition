@@ -9,8 +9,6 @@ import licenceFile from '../../research/sources/licences.json' with { type: 'jso
 import subjectFile from '../../research/sources/subjects.json' with { type: 'json' }
 import { future, type Target } from '../future.ts'
 import { places } from '../model.ts'
-import { findMatch } from '../matches.ts'
-import { localViews, museumViews, secondViews } from '../shopDisplays.ts'
 
 // One record for everything the reconstruction rests on. The format is
 // described in research/sources/README.md. Facts already held by the image
@@ -33,7 +31,7 @@ export type Entry = {
   link?: string
   licence?: string
   colour?: boolean
-  state?: 'demolition' | 'construction'
+  state?: 'demolition' | 'later'
   shows?: string
   supports: string[]
   image?: string
@@ -77,6 +75,9 @@ export const files: Record<string, Record<string, Entry>> = {
   materials: materials as Record<string, Entry>,
 }
 
+// Commons gives surnames first and mid-sentence titles.
+const names: Record<string, string> = { 'Léon Auguste': 'Auguste Léon', 'Dumas Roger': 'Roger Dumas' }
+const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const clean = (title: string) =>
   title
     .replace(/^L['’][Ee]xposition des [Aa]rts [Dd]écoratifs,? */, '')
@@ -91,6 +92,7 @@ function fromTarget(t: Target): Partial<Entry> {
         : 'plate'
       : 'photograph',
     title: t.title,
+    state: t.kind === 'Later detail' ? 'later' : undefined,
     maker: archive ? maker : undefined,
     archive: archive ?? maker,
     link: t.source,
@@ -103,8 +105,8 @@ function fromIndex(p: ImageRecord): Partial<Entry> {
   if (!p.license) return {}
   return {
     type: 'photograph',
-    title: clean(p.title),
-    maker: p.author,
+    title: upper(clean(p.title)),
+    maker: names[p.author ?? ''] ?? p.author,
     date: p.date,
     archive: p.collection === 'Albert-Kahn' ? 'Musée départemental Albert-Kahn' : p.collection,
     link: p.museum || p.url,
@@ -147,56 +149,5 @@ export function subjects(): Map<string, Subject> {
   return all
 }
 
-export const area = (s: Subject) => {
-  const p = s.place ? places.find((q) => q.ref === s.place) : undefined
-  const x = s.x ?? p?.x,
-    z = s.z ?? p?.z
-  if (s.kind === 'surface') return 'Surfaces and planting'
-  if (x === undefined || z === undefined) return 'Not yet placed on the plan'
-  if (z + 0.1 * x > 70) return 'Esplanade des Invalides'
-  if (Math.abs(z + 0.1 * x) <= 70) return 'Bridge and river'
-  if (x < -245) return 'Village français and beyond'
-  return 'Cours-la-Reine and the gates'
-}
-export const areas = [
-  'Bridge and river',
-  'Esplanade des Invalides',
-  'Cours-la-Reine and the gates',
-  'Village français and beyond',
-  'Not yet placed on the plan',
-  'Surfaces and planting',
-  'The whole exhibition',
-]
-
 export const thumb = (s: Source) =>
   (s.image || s.large) && licences[s.licence ?? '']?.show ? 'photos/thumbs/' + s.id + '.webp' : undefined
-
-const order: SourceType[] = [
-  'photograph',
-  'plate',
-  'drawing',
-  'plan',
-  'film',
-  'article',
-  'scan',
-  'material',
-]
-// Comparison photographs first, then other colour views. Demolition last.
-const rank = (s: Source) =>
-  (findMatch(s.id) ? 0 : 4) +
-  (thumb(s) ? 0 : 3) +
-  (s.colour ? 0 : 1) +
-  (s.state === 'demolition' ? 9 : 0) +
-  order.indexOf(s.type) * 20
-export const byRank = (a: Source, b: Source) => rank(a) - rank(b) || a.id.localeCompare(b.id)
-
-export function sourcesFor(all: Source[], id: string, known: Map<string, Subject>) {
-  const ids = new Set([id])
-  // Works inside a building belong to its panel too.
-  for (const s of known.values()) if (s.place === id) ids.add(s.id)
-  return all.filter((s) => s.supports.some((r) => ids.has(r))).sort(byRank)
-}
-export function shopSources(all: Source[], shop: string) {
-  const ids = [localViews[shop], museumViews[shop], secondViews[shop], 'CNAM-V-21', 'CNAM-V-22']
-  return ids.flatMap((id) => all.filter((s) => s.id === id)).filter((s, i, a) => a.indexOf(s) === i)
-}
