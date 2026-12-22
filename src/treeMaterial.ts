@@ -17,8 +17,33 @@ uniform float summerTime;
   varying float vTree;
 #endif
 `
+// Four grown trees stand for a thousand. Each site bends its trunk, throws its
+// boughs further to some sides, and lets the skirt hang lower on others.
+// `habit` is a number above 0 for each tree, or 0 to keep the form as grown.
+export const treeHabit = `
+attribute float habit;
+vec3 bent(vec3 p){
+  if(habit<=0.) return p;
+  vec4 a=6.283*fract(habit*vec4(7.13,13.71,29.3,53.9));
+  float up=smoothstep(1.5,6.,p.y), r=length(p.xz);
+  vec2 out2=p.xz/max(r,.001);
+  // Harmonics of the bearing without a trigonometric call for each.
+  vec2 two=vec2(out2.x*out2.x-out2.y*out2.y,2.*out2.x*out2.y);
+  vec2 three=vec2(two.x*out2.x-two.y*out2.y,two.x*out2.y+two.y*out2.x);
+  float lobe=-.06+.15*dot(two,vec2(cos(a.x+.35*p.y),sin(a.x+.35*p.y)))+.11*dot(three,vec2(cos(a.y-.5*p.y),sin(a.y-.5*p.y)));
+  float reach=smoothstep(.3,2.6,r);
+  vec3 q=p;
+  q.xz+=p.xz*lobe*reach+up*.4*vec2(sin(.5*p.y+a.z),sin(.43*p.y+a.w));
+  q.y+=smoothstep(.8,4.5,r)*(.6*dot(out2,vec2(cos(a.z),sin(a.z)))+.4*dot(two,vec2(cos(a.w),sin(a.w))));
+  return q;
+}
+`
 const plantBegin = `
-  vec3 transformed=position;
+  #ifdef BLADE
+    vec3 transformed=position;
+  #else
+    vec3 transformed=bent(position);
+  #endif
   vLeaf=leaf;
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
@@ -171,7 +196,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
   material.normalScale.setScalar(2.2)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
-    shader.vertexShader = plantVertex + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
+    shader.vertexShader = plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
       'varying vec4 vLeaf;\n' +
       shader.fragmentShader
