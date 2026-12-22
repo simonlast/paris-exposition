@@ -2,6 +2,7 @@ import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
+import { walks } from '../outer/clubPlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
 import { basin, fit, garden } from '../south/sevresSites.ts'
 
@@ -39,6 +40,8 @@ ${flags}
             float smoothed=footway(surfacePoint.xz,zone.x,midWear.b);
             vec2 yard=mat2(.995,.0995,-.0995,.995)*(surfacePoint.xz-vec2(${gravelCourt.x.toFixed(2)},${gravelCourt.z.toFixed(2)}));
             bool raked=all(lessThan(abs(yard),vec2(${gravelCourt.long.toFixed(2)},${gravelCourt.wide.toFixed(2)})));
+            ${walks('surfacePoint.xz')}
+            if(clubWalk>.5) raked=true;
             if(raked) smoothed=0.;
             float patio=${sandCourt.reach.toFixed(2)}-distance(surfacePoint.xz,vec2(${sandCourt.x.toFixed(2)},clamp(surfacePoint.z,${sandCourt.from.toFixed(2)},${sandCourt.to.toFixed(2)})))+.3*(midWear.b-.5);
             patio=smoothstep(-.12,.12,patio);
@@ -111,6 +114,12 @@ ${flags}
             if(raked){
               float speck=dot(g.colour,vec3(.33))/.35;
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
+              // The walk before the club lay in fine gravel, and city.ts carries it on.
+              if(clubWalk>.5){
+                // Same stones, same tones, so that the two grounds meet without a seam.
+                g=hexGround(p,dx,dy,GRAVEL);
+                g.colour*=vec3(.5,.44,.35)*(1.04+.12*drift)/vec3(.385,.347,.285);
+              }
             }
             g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
             if(raked||patio>=1.) earth=g;

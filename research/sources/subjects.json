@@ -608,5 +608,19 @@
   "place": "19",
   "documented": "Six photographs of 1925, solved together, fix the size of the room, its dome, windows, columns and nearly every piece of furniture. Two colour plates give the grey silk and the blue carpet.",
   "guessed": "Colours outside the two plates, the backs of pieces and the parts of the carpet and dome no photograph shows. The bronzes and busts are left out."
+ },
+ "97": {
+  "documented": "The front, terrace and left porch follow two colour photographs with solved cameras. Plan VI and La Construction moderne give the plan, the rear and the hall.",
+  "guessed": "The colours of the hall, the steps inside its door, the roofs, and the right porch, which mirrors the left. Sarrabezolles' gilded Minerva is still missing from its plinth."
+ },
+ "relief-club": {
+  "name": "Panels over the doors · Silvestre",
+  "kind": "relief",
+  "place": "97"
+ },
+ "glass-gruber-club": {
+  "name": "Window of the salon · Gruber",
+  "kind": "glass",
+  "place": "97"
  }
 }

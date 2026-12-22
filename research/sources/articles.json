@@ -139,9 +139,23 @@
   "archive": "Cité de l’architecture et du patrimoine",
   "link": "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-04/pagesdefrapn02_com_1925-1926_009192548pavillonduclubdesarchitectes_compressed.pdf",
   "licence": "Link only",
-  "shows": "Floor plan, carved arch, garden front, doors and hall.",
+  "shows": "Floor plan, the carved panels over the doors, both garden fronts, doors, hall, Gruber's window and the ironwork by Subes.",
   "supports": [
-   "97"
+   "97",
+   "relief-club",
+   "glass-gruber-club"
+  ],
+  "files": [
+   "paintings/club-opal.webp",
+   "sculpture/club-centre-normal.webp",
+   "sculpture/club-centre-shade.webp",
+   "sculpture/club-centre.bin",
+   "sculpture/club-elements-normal.webp",
+   "sculpture/club-elements-shade.webp",
+   "sculpture/club-elements.bin",
+   "sculpture/club-flora-normal.webp",
+   "sculpture/club-flora-shade.webp",
+   "sculpture/club-flora.bin"
   ]
  },
  "cm-collectionneur": {

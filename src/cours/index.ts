@@ -53,6 +53,8 @@ import { turquie } from '../outer/turquie.ts'
 import { grece, greceGarden } from '../outer/grece.ts'
 import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
+import { club } from '../outer/club.ts'
+import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { pharmacie } from '../albert/pharmacie.ts'
@@ -245,6 +247,7 @@ export const coursForms = {
   Sabotier: () => sabotier(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
+  Club: () => club(),
   Mairie: () => mairie(),
   'Mairie inside': () => mairieInside(),
   Eglise: () => eglise(),
@@ -423,6 +426,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
   within(outerFrames.Espagne(), espagneFlag)
+  within(outerFrames.Club(), clubGarden)
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())

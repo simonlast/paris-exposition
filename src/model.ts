@@ -34,6 +34,7 @@ import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
 import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { level as clubLevel } from './outer/clubPlan.ts'
 import { danemarkLevel } from './outer/danemarkPlan.ts'
 import { autricheLevel } from './outer/autrichePlan.ts'
 import { greceLevel } from './outer/grecePlan.ts'
@@ -487,6 +488,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > 108 && x < 168 && z > -240 && z < -170) {
+    const { x: X, z: Z, bearing } = outer.Club
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = clubLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -362 && x < -344 && z > -70 && z < -52) {

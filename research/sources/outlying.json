@@ -11,6 +11,33 @@
   ],
   "shows": "The Greek house from the north-east: loggia, outer stair, porch, shutters and creepers."
  },
+ "A45586": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The left porch: mosaic fountain and niches by Gentil & Bourdet, the palms pressed in the plaster, and the way through to the court.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp",
+   "paintings/club-fountain.webp"
+  ]
+ },
+ "A45607S": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The terrace and the whole front, with the forked tree and the tiled tubs."
+ },
+ "A45609": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The same porch from a little further right.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp"
+  ]
+ },
  "A45611S": {
   "supports": [
    "128"
@@ -149,6 +176,26 @@
    "80"
   ],
   "shows": "The fountain of the Greek house again."
+ },
+ "A47655S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
+ },
+ "A47656S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
  },
  "A47901SX": {
   "supports": [

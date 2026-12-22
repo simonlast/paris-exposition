@@ -23,6 +23,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 19   | Hôtel du Collectionneur              | Grand salon, study, boudoir                         | A47059S, A47060S, A46733S, A46734S | Walk in from the avenue through the SORTIE door, along the gallery and between the columns into the round salon. Boudoir seen through its window and its closed doorway. Study closed |
 | 36   | Diamantaires                         | Show room                                           | A47092S                   | Closed                                                                  |
 | 37   | Manufacture de Sèvres                | Salon d'honneur and the court between the two halls | A47071, A47072            | Halls closed                                                            |
+| 53   | Pavillon du Vitrail                  | Hall of stained glass                               | A47240S, A47239S, A47229S, A47232S | Can be walked, in by one footbridge and out by the other |
 
 ## Gardens by the bridge
 
@@ -31,7 +32,6 @@ That a room was open to the public is inferred for most of them, from its use as
 | 48 | Pomone, Au Bon Marché | Hall with fountain and gallery, then salon and dining room behind ropes. Boudoir and smoking room hold only what the hall photograph shows; the study is curtained off | Hall photograph (link only), official report IV, plates 30 and 31 | Walk in through the left door of the front |
 | 47 | Primavera | Show rooms | Primavera-371 | Closed |
 | GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
-| 53   | Pavillon du Vitrail | Hall of stained glass          | A47240S, A47239S, A47229S, A47232S | Can be walked, in by one footbridge and out by the other |
 
 ## Cours-la-Reine
 
@@ -52,6 +52,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 71   | Berry-Nivernais     | Rooms of the farm                      | None found                        | A rope hangs across the open door, as in A45629. The rooms are dark       |
 | 76   | Grande-Bretagne     | Salon d'honneur, hall of religious art | A47908, A47909                    | Hall and gallery can be walked. The hall of religious art is closed       |
 | 83   | Italie              | Entrance hall                          | A47910                            | Walk in from the avenue                                                   |
+| 97   | Club des architectes | Hall, gallery and round salon | A47655S, plate 35 of cm-club | Walk in from the court behind, through the iron door and up two steps. The landing inside the door is inferred |
 | 83   | Italie              | Office of the commissioner             | A47911                            | Closed. Not a public room                                                 |
 | 106  | Tourisme            | Main hall                              | cca-tourism-hall, salvany-tourism | Can be walked                                                             |
 | 112  | L'Esprit Nouveau    | Hanging garden and living room         | Search the catalogue              | Walk in from the garden                                                   |
