@@ -387,23 +387,45 @@ export function plinth() {
 export const plinthTop = () => slab(0, 1.36, 0, 0.6, 0.045, 0.6, 0x1b1b1a)
 
 export const eastPost = 0.33
+// One face of a post, from its foot and height, the part of the picture it
+// shows across, and the metres of stone it shows from the floor up.
+function slabFace(
+  name: string,
+  k: number,
+  z: number,
+  y: number,
+  w: number,
+  across: [number, number],
+  up: [number, number],
+) {
+  const h = Math.abs(up[1] - up[0])
+  const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
+  const uv = g.attributes.uv
+  for (let q = 0; q < 4; q++)
+    uv.setXY(
+      q,
+      across[0] + (across[1] - across[0]) * uv.getX(q),
+      // Half a pixel in from each end, so that no neighbour shows.
+      (up[0] + (up[1] - up[0]) * (0.004 + 0.992 * uv.getY(q))) / 4.64,
+    )
+  paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, true)
+}
+
 // Square posts of the eastern gallery: a slim shaft on a block a little wider,
-// A45595S. A face is a crop of the photographed one, and each side turns it a
-// different way. Each length between two bands is its own stone.
-export function postStone(turn: boolean) {
-  const parts: T.BufferGeometry[] = []
+// A45595S. Each length between two bands is its own stone. The plates show one
+// face well, so the others turn it over, upside down, or trade its short slabs.
+export function redPost(z: number, i: number) {
   for (let k = 0; k < 4; k++) {
-    const a: [number, number] = (k + +turn) % 2 ? flip : [0, 1]
-    const over = k > 1 !== turn
-    const face = (y: number, h: number, [p, q]: [number, number], w = eastPost) =>
-      parts.push(tile('rose', 0, y, w, h, w / 2, a, over ? [q, p] : [p, q]).rotateY((k * Math.PI) / 2))
-    face(0.1, 0.95, [0.62, 0.95], 0.362)
-    face(1.05, 0.95, [0.02, 0.35])
-    face(2, 1.8, [0.35, 0.98])
-    face(3.8, 0.94, [0.45, 0.13])
-    parts.push(tile('rose', 0, 4.72, 0.385, 0.14, 0.1925, a, [0.4, 0.43]).rotateY((k * Math.PI) / 2))
+    const across: [number, number] = (k + i) % 2 ? [0.97, 0.03] : [0.03, 0.97]
+    const down = (k + i) % 4 > 1
+    const up = (a: number, b: number): [number, number] => (down ? [b, a] : [a, b])
+    const [first, second] = (k + (i >> 1)) % 2 ? [0.95, 0] : [0, 0.95]
+    slabFace('gallery-posts-east', k, z, 0.1, 0.362, across, up(first, first + 0.95))
+    slabFace('gallery-posts-east', k, z, 1.05, eastPost, across, up(second, second + 0.95))
+    slabFace('gallery-posts-east', k, z, 2, eastPost, across, up(1.9, 3.7))
+    slabFace('gallery-posts-east', k, z, 3.8, eastPost, across, up(3.7, 4.64))
+    slabFace('gallery-posts-east', k, z, 4.72, 0.385, across, [3.9, 4.04])
   }
-  return polished(parts)
 }
 
 // The western posts are of grey marble in four lengths, each its own slab. The
@@ -415,23 +437,13 @@ export function greyPost(z: number, i: number) {
     // 5 on the path, and the one behind post 6 in the court.
     const from = (k + i + (z ? 1 : 0)) % 3,
       over = (k + ((i + 1) >> 1)) % 2 > 0
-    for (const [y, h, low, high] of [
-      [0.1, 0.85, 0, 0.85],
-      [0.95, 1, 0.85, 1.85],
-      [1.95, 1.85, 1.85, 3.7],
-      [3.8, 0.94, 3.7, 4.64],
-      [4.72, 0.14, 3.9, 4.04],
-    ]) {
-      const w = y > 4 ? 0.47 : 0.42
-      const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
-      const uv = g.attributes.uv
-      for (let q = 0; q < 4; q++) {
-        // Half a pixel in from each edge, so that no neighbour shows.
-        const u = 0.02 + 0.96 * (over ? 1 - uv.getX(q) : uv.getX(q))
-        uv.setXY(q, (from + u) / 3, (low + 0.004 + (high - low - 0.008) * uv.getY(q)) / 4.64)
-      }
-      paintedForm('gallery-posts', g.translate(0, 0, z), 0xb9b5ad)
-    }
+    const u = (t: number) => (from + t) / 3
+    const across: [number, number] = over ? [u(0.98), u(0.02)] : [u(0.02), u(0.98)]
+    slabFace('gallery-posts', k, z, 0.1, 0.42, across, [0, 0.85])
+    slabFace('gallery-posts', k, z, 0.95, 0.42, across, [0.85, 1.85])
+    slabFace('gallery-posts', k, z, 1.95, 0.42, across, [1.85, 3.7])
+    slabFace('gallery-posts', k, z, 3.8, 0.42, across, [3.7, 4.64])
+    slabFace('gallery-posts', k, z, 4.72, 0.47, across, [3.9, 4.04])
   }
 }
 export function postBands(kind: 'west' | 'east') {

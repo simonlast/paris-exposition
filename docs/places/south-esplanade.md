@@ -50,7 +50,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - Plan II of the official report (plate 0013, 1:400) gives true sizes at this end. Photographs taken in one closed place give shape but not size: the Cour des Métiers was fitted 10% too large until the plan was laid over it.
 - `courtSites.ts` keeps the fitted numbers and two frames that carry them to true metres. Draw inside `solved()` in `court.ts`, and scale a camera the same way.
 
-- The grey posts of the western gallery carry stone lifted from A45489 by `tools/gallery_posts.py`. Posts 6 and 5 and the court post behind 6 show their own slabs on the south face, so keep their numbering.
+- The grey posts of the western gallery carry stone lifted from A45489 by `tools/gallery_posts.py`. Posts 6 and 5 and the court post behind 6 show their own slabs on the south face, so keep their numbering. The red posts of the eastern one come from `tools/gallery_east_posts.py`.
 - The galleries repeat every 6.36 m, so a camera can be a whole bay out and still fit the posts. Check it against the end of the wall and a pavilion opposite.
 - The polished marble mirrors the walk in its shader, `galleryPolish.ts`. If a front opposite moves or changes height, change it there too.
 - The esplanade slab has a square hole for Vacherot's garden (`landscape.ts`). `groundHeight` knows the floor, steps and lawns through `courtFloor()`.

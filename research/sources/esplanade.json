@@ -275,6 +275,15 @@
    "sculpture/lambert-mother-shade.webp"
   ]
  },
+ "A45594S": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The French gallery looking south: its posts of red marble, the marble wall and the row of chairs.",
+  "files": [
+   "paintings/gallery-posts-east.webp"
+  ]
+ },
  "A45673S": {
   "supports": [
    "20",

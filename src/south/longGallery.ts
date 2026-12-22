@@ -26,7 +26,7 @@ import {
   postBands,
   nicheMarble,
   greyPost,
-  postStone,
+  redPost,
   westGlass,
   westMarble,
   westWall,
@@ -82,7 +82,7 @@ const stub: Record<Side, number> = {
 
 export function post(side: Side, z: number, i: number) {
   if (side === 'west') greyPost(z, i)
-  else relief('gallery-post-' + (i % 2), () => postStone(i % 2 === 0), 0, 0, z, 1, 1, 1, 0xffffff)
+  else redPost(z, i)
   relief('gallery-bands-' + side, () => postBands(side), 0, 0, z, 1, 1, 1, 0xffffff)
 }
 
