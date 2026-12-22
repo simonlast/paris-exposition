@@ -65,7 +65,7 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
     for (let i = 0; i < bays; i++) {
       const r = dice(x + nx * w + i, z + nz * d)
       const sprouts: Sprout[] = []
-      const n = Math.round((length / bays) * 26)
+      const n = Math.round((length / bays) * 17)
       for (let k = 0; k < n; k++) {
         const along = ((i + (k + r()) / n) / bays - 0.5) * (length - 0.06)
         const inset = 0.01 + 0.11 * r() * r()
@@ -74,7 +74,7 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
           x: x + (nx ? nx * (w / 2 - inset) : along),
           y: y - 0.004,
           z: z + (nz ? nz * (d / 2 - inset) : along),
-          w: 0.75 + 0.45 * r(),
+          w: 1.1 + 0.55 * r(),
           h: 0.3 + 0.3 * r() + 0.28 * rank,
           turn: r() * 6.3,
           tilt: new T.Vector3(nx * r() * 1.1 + 0.4 * (r() - 0.5), 1, nz * r() * 1.1 + 0.4 * (r() - 0.5)).normalize(),
@@ -89,8 +89,8 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
 // grown out since, so faces swell and the top breaks up.
 export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, high = false) {
   // Roof hedges are only seen from below. Fewer, larger shoots cover them.
-  const density = high ? 62 : 125,
-    scale = high ? 1.35 : 1
+  const density = high ? 62 : 98,
+    scale = high ? 1.35 : 1.12
   const r = dice(x, z)
   const inset = 0.07
   box(x, y, z, w - 2 * inset, h - 0.1, d - 2 * inset, 0x141a0c)
