@@ -11,8 +11,12 @@ import { views } from '../tools/perfModel.mjs'
 
 const [width, height] = [900, 580]
 const poses = Object.fromEntries(views.map(({ name, pose }) => [name, pose]))
-Object.assign(poses, { gant: [7.16, 171.17, 1.72, 31, 0], above: [0, 60, 45, 180, -25] })
-const chosen = (process.argv[2] ?? 'garden,gant,avenue,above').split(',')
+Object.assign(poses, {
+  gant: [7.16, 171.17, 1.72, 31, 0],
+  morocco: [-541.28, -27.8, 1.72, 26, 12],
+  above: [0, 60, 45, 180, -25],
+})
+const chosen = (process.argv[2] ?? 'garden,gant,avenue,above,morocco').split(',')
 const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
   ...(existsSync(local) ? { executablePath: local } : {}),
