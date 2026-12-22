@@ -335,6 +335,28 @@ const cap = () => painted(new T.CylinderGeometry(1, 1, 0.05, 8).rotateY(Math.PI 
 // and fine folds hanging from the hollow. Low on the left lie ragged layers. What they
 // are cannot be read, so they stay as plain as the plate shows them.
 const shield = { w: 4.9, h: 3.35 }
+// Uneven facets from -0.5 to 0.5: each cell of a bent grid leans its own way.
+const lot = (i: number, j: number, k: number) => {
+  const q = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453
+  return q - Math.floor(q)
+}
+function facet(x: number, y: number) {
+  let near = 9,
+    high = 0
+  const i0 = Math.floor(x),
+    j0 = Math.floor(y)
+  for (let i = i0 - 1; i <= i0 + 1; i++)
+    for (let j = j0 - 1; j <= j0 + 1; j++) {
+      const dx = x - i - lot(i, j, 0),
+        dy = y - j - lot(i, j, 1),
+        d = dx * dx + dy * dy
+      if (d > near) continue
+      near = d
+      high =
+        0.55 * (lot(i, j, 2) - 0.5) + 0.5 * dx * (lot(i, j, 3) - 0.5) + 0.7 * dy * (lot(i, j, 4) - 0.2)
+    }
+  return high
+}
 const trace: [number, number][] = [
   [55, 165],
   [150, 120],
@@ -369,7 +391,16 @@ function carving() {
   // From points of the traced picture to metres about the middle.
   const X = (px: number) => (px - 600) * dot,
     Y = (py: number) => (455 - py) * dot
-  const ring = trace.map(([px, py]) => [X(px), Y(py)] as const)
+  // The traced corners rounded off, twice over.
+  let ring = trace.map(([px, py]): readonly [number, number] => [X(px), Y(py)])
+  for (let n = 0; n < 2; n++)
+    ring = ring.flatMap(([ax, ay], i) => {
+      const [bx, by] = ring[(i + 1) % ring.length]
+      return [
+        [0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by],
+        [0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by],
+      ] as const
+    })
   const cut = (x: number, y: number, a: readonly [number, number], b: readonly [number, number]) => {
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
@@ -465,6 +496,12 @@ function carving() {
         [830, 190, 0.26, 0.05, -0.1, 0.04],
       ])
         q -= deep * ease(0, 0.55, oval(x, y, px, py, R, S, turn))
+      // Chiselled, not smoothed: broken facets of a hand's breadth and finer ones on them.
+      q +=
+        (0.012 * facet(x * 6.5, y * 7.5) +
+          0.005 * facet(x * 15 + 7, y * 17) +
+          0.0035 * facet(x * 34, y * 38)) *
+        clamp(d / 0.12)
       rise[k(i, j)] = Math.max(0.004, q)
     }
   for (const { x, y, long, wide, turn, lift } of leaves) {
@@ -493,11 +530,22 @@ function carving() {
     ny,
     (u, v) => {
       const n = near(u, v)
-      return [
-        (u - 0.5) * w,
-        (v - 0.5) * h,
-        rise[n] ? rise[n] + leaf[n] * Math.min(1, rise[n] / 0.06) : -0.02,
-      ]
+      let x = (u - 0.5) * w,
+        y = (v - 0.5) * h
+      // The first points outside are drawn onto the outline, so that the rim is a
+      // clean line and not the steps of the grid.
+      if (!rise[n]) {
+        const d = inside(x, y)
+        if (d > -0.03) {
+          const e = 0.002,
+            gx = inside(x + e, y) - inside(x - e, y),
+            gy = inside(x, y + e) - inside(x, y - e),
+            g = Math.hypot(gx, gy) || 1
+          x -= (d * gx) / g
+          y -= (d * gy) / g
+        }
+      }
+      return [x, y, rise[n] ? rise[n] + leaf[n] * Math.min(1, rise[n] / 0.06) : -0.02]
     },
     (_x, _y, z) => (z < 0.02 ? white : 0xeee8db),
   )

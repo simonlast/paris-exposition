@@ -936,6 +936,23 @@ function garden() {
   ring(yard.hedge - 0.32, yard.steps[0] + 0.02, yard.strip, 0.7, 1.1)
   const edge = yard.hedge
   relief('court-paving', paving, axis, 0.28, z, 1, 1, 1, 0xffffff)
+  // The garden's floor runs on under the gates to a pale sill. A47172.
+  const sill = [inside, yard.hedge + yard.sill]
+  for (const s of both)
+    for (const along of [true, false]) {
+      const at = (s * (sill[0] + sill[1])) / 2,
+        deep = sill[1] - sill[0],
+        wide = 2 * yard.gate + 0.4
+      box(
+        axis + (along ? 0 : at),
+        0,
+        z + (along ? at : 0),
+        along ? wide : deep,
+        0.29,
+        along ? deep : wide,
+        0xe2d8c5,
+      )
+    }
   for (const s of both) {
     for (const t of both) {
       // They run on to the corners and stand on the lower strip outside.
@@ -1011,10 +1028,10 @@ function garden() {
     }
     for (const t of both) {
       if (t > 0) {
-        relief('court-gate', gateLeaf, axis, 0.28, z + s * edge, 1, 1, 1, 0xffffff)
-        relief('court-gate', gateLeaf, axis, 0.28, z + s * edge, 1, 1, 1, 0xffffff, 180)
-        relief('court-gate', gateLeaf, axis + s * edge, 0.28, z, 1, 1, 1, 0xffffff, 90)
-        relief('court-gate', gateLeaf, axis + s * edge, 0.28, z, 1, 1, 1, 0xffffff, 270)
+        relief('court-hedge-gate', gateLeaf, axis, 0.28, z + s * edge, 1, 1, 1, 0xffffff)
+        relief('court-hedge-gate', gateLeaf, axis, 0.28, z + s * edge, 1, 1, 1, 0xffffff, 180)
+        relief('court-hedge-gate', gateLeaf, axis + s * edge, 0.28, z, 1, 1, 1, 0xffffff, 90)
+        relief('court-hedge-gate', gateLeaf, axis + s * edge, 0.28, z, 1, 1, 1, 0xffffff, 270)
       }
       // A drinking fountain between each jar and its corner, in a low angular
       // basin that follows both hedges round.

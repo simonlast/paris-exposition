@@ -214,7 +214,7 @@ export function departureHeight(m: Match) {
 // counts from the tread, so find the one that puts the eye where the lens was.
 function standpoint({ x, z, eye }: Match) {
   const lens = eye + groundHeight(x, z)
-  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.1) return eye
+  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.02) return eye
   let low = eye,
     high = eye + 8
   for (let i = 0; i < 40; i++) {

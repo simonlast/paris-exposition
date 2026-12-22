@@ -50,6 +50,8 @@ export const yard = {
   // Hedge line from the pylon, half the gate opening, stoneware jars on the diagonal.
   hedge: 8.35,
   gate: 0.9,
+  // How far the garden's floor runs out under the gates.
+  sill: 0.55,
   jar: 10.46,
   tray: 10.5,
   // Three steps from the walk down to a strip round the hedges, as distances
@@ -249,8 +251,18 @@ export function courtHeight(x: number, z: number) {
   // Inside the cloister the strip round the hedges lies three steps down.
   const { k } = frames.yard,
     out = Math.max(u, Math.abs(z - frames.yard.z)) / k,
+    across = Math.min(u, Math.abs(z - frames.yard.z)) / k,
     { steps, strip, hedge } = yard
   if (z > via(frames.yard, yard.north) + 0.5 && out < steps[2])
-    return k * (out < hedge - 0.3 ? 0.28 : out < steps[0] ? strip : out < steps[1] ? 0.2 : 0.3)
+    return (
+      k *
+      (out < hedge + (across < yard.gate + 0.2 ? yard.sill : -0.3)
+        ? 0.28
+        : out < steps[0]
+          ? strip
+          : out < steps[1]
+            ? 0.2
+            : 0.3)
+    )
   return 0.36 * Math.max(0, Math.min(1, (z - edge) / 1.7))
 }
