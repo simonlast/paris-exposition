@@ -80,7 +80,7 @@ function exposure(id: string): {
     // 5 November, about noon. South faces and the cut corners beside them are
     // lit, and faces along the avenue are just out of the sun.
     case 'A47920':
-      return { sun: paris(309, 12.1), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
+      return { sun: paris(309, 10.9), haze: 0.45, strength: 3.7, sky: 0.78, environment: 0.66 }
     // The entrance hall: sun from the south window reaches the bowl.
     case 'A47910':
       return { sun: paris(313, 9.7), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
@@ -149,7 +149,7 @@ function exposure(id: string): {
       }
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
-      return { sun: paris(240, 9), haze: 0.8, strength: 1.5, sky: 0.55, environment: 0.45 }
+      return { sun: paris(240, 7.8), haze: 0.4, strength: 1.7, sky: 0.2, environment: 0.17 }
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
