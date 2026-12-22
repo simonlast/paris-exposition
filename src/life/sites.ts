@@ -123,20 +123,20 @@ export const seats: Seat[] = [
   [35.95, 244.7, 164, 'arm'],
   [36.3, 245.35, 72],
   // A45525. Along the foot of the Italian front.
-  [-20.46, -133.92, 86],
-  [-21.07, -133.12, 98],
-  [-21.92, -134.67, 78],
-  [-21.95, -135.37, 104],
-  [-21.77, -136.02, 60],
-  [-24.42, -135.86, 88],
-  [-24.72, -136.52, 92],
-  [-24.83, -137.27, 40, 'folded'],
+  [-19.76, -130.02, 86],
+  [-20.37, -129.22, 98],
+  [-21.22, -130.77, 78],
+  [-21.25, -131.47, 104],
+  [-21.07, -132.12, 60],
+  [-23.72, -131.96, 88],
+  [-24.02, -132.62, 92],
+  [-24.13, -133.37, 40, 'folded'],
   // A47136S. On the grass strip and round the lamp by the Belgian portal.
-  [20.3, -118.7, 236],
-  [20.95, -118.3, 230],
-  [22.5, -118.6, 228],
-  [24.75, -114.1, 262],
-  [24.2, -111.7, 80],
+  [20.6, -114.4, 236],
+  [21.25, -114, 230],
+  [22.8, -114.3, 228],
+  [25.05, -109.8, 262],
+  [24.5, -107.4, 80],
   // A45594S and A45595S. Facing the French gallery along the grass, with bent
   // iron chairs at the near end, then a second knot past the portal of Nancy.
   [34.5, 373.35, 40, 'iron'],
@@ -179,27 +179,27 @@ export const seats: Seat[] = [
   // the paving below, which A47058S and A46722S show clear.
   [-28.2, 326.9, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
-  [157.5, -103.8, 84, 'arm'],
-  [154.2, -104.05, 98, 'arm'],
-  [156.1, -103.2, 72, 'arm'],
-  [153.0, -103.6, 112, 'arm'],
-  [150.4, -103.3, 30, 'folded'],
-  [150.55, -103.75, 28, 'folded'],
-  [150.7, -104.2, 33, 'folded'],
-  [151.4, -105.6, 86, 'arm'],
-  [150.9, -106.5, 104, 'arm'],
+  [155.5, -95.8, 84, 'arm'],
+  [152.2, -96.05, 98, 'arm'],
+  [154.1, -95.2, 72, 'arm'],
+  [151, -95.6, 112, 'arm'],
+  [148.4, -95.3, 30, 'folded'],
+  [148.55, -95.75, 28, 'folded'],
+  [148.7, -96.2, 33, 'folded'],
+  [149.4, -97.6, 86, 'arm'],
+  [148.9, -98.5, 104, 'arm'],
   // A45691. Loose chairs between the avenue and the café.
-  [142.31, -138.6, 160, 'arm'],
-  [143.2, -138.9, 188, 'arm'],
-  [145.5, -138.4, 175, 'arm'],
+  [140.31, -130.6, 160, 'arm'],
+  [141.2, -130.9, 188, 'arm'],
+  [143.5, -130.4, 175, 'arm'],
 ]
 
 // A45691. The café terrace beyond the avenue. The plate shows two files of
 // tables with slatted chairs. Their number is read along the kerb, and the
 // depth of the second file is a guess. They keep clear of the avenue's trees.
 export const tables = Array.from({ length: 10 }, (_, i) => ({
-  x: [136.1, 138.5, 140.9, 145.2, 147.5][i % 5] + 0.12 * Math.sin(i * 5.1),
-  z: -140.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
+  x: [134.1, 136.5, 138.9, 143.2, 145.5][i % 5] + 0.12 * Math.sin(i * 5.1),
+  z: -132.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
 }))
 // Cnum plate II-51. Two files of tables under the balcony of the
 // Halte-relais, from the stair to the far end, set out by floor rays.
@@ -230,8 +230,8 @@ for (const [i, { x, z }] of tables.entries())
 // A45691. Green city benches on the far footway, facing the basin.
 // The last has its end in A45591S.
 export const benches = [
-  { x: 151.9, z: -128.1, facing: 174 },
-  { x: 143.4, z: -129.0, facing: 174 },
+  { x: 149.9, z: -120.1, facing: 174 },
+  { x: 141.4, z: -121, facing: 174 },
   { x: -9.1, z: 170.9, facing: 176 },
 ]
 
@@ -255,13 +255,13 @@ export const crates: Crate[] = [
 // ledge along the Italian front, four on the ends of the steps. The seat is
 // the height of the step under each tub.
 export const standards = [
-  { x: -25.81, z: -120.09, top: 2.3, width: 0.72, seat: 0.75 },
-  { x: -24.53, z: -123.83, top: 2.2, width: 0.62, seat: 0.15 },
-  { x: -25.36, z: -124.6, top: 2.2, width: 0.66, seat: 0.45 },
-  { x: -26.08, z: -125.03, top: 2.2, width: 0.64, seat: 0.75 },
-  { x: -25.78, z: -128.75, top: 2.2, width: 0.66, seat: 0.45 },
-  { x: -25.14, z: -129.92, top: 2.2, width: 0.62, seat: 0.15 },
-  { x: -27.16, z: -133.52, top: 2.3, width: 0.68, seat: 0.75 },
+  { x: -25.11, z: -116.19, top: 2.3, width: 0.72, seat: 0.75 },
+  { x: -23.83, z: -119.93, top: 2.2, width: 0.62, seat: 0.15 },
+  { x: -24.66, z: -120.7, top: 2.2, width: 0.66, seat: 0.45 },
+  { x: -25.38, z: -121.13, top: 2.2, width: 0.64, seat: 0.75 },
+  { x: -25.08, z: -124.85, top: 2.2, width: 0.66, seat: 0.45 },
+  { x: -24.44, z: -126.02, top: 2.2, width: 0.62, seat: 0.15 },
+  { x: -26.46, z: -129.62, top: 2.3, width: 0.68, seat: 0.75 },
 ]
 
 // Concrete posts with two bell lamps, the kind before Italy. This one stands on
@@ -276,8 +276,8 @@ export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 // A45525. White timber stand beyond the Italian pavilion, seen across the
 // avenue. A45534 looks past Britain at a darker one under the chestnuts.
 export const kiosks = [
-  { x: -34.13, z: -139.85, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
-  { x: -44.6, z: -108.9, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
+  { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
+  { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.

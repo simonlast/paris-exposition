@@ -162,8 +162,8 @@ export const matches: Match[] = [
   {
     id: 'A45534',
     name: 'Britain · front',
-    x: 4.7081,
-    z: -98.8986,
+    x: 5.2081,
+    z: -94.7986,
     y: 1.72,
     yaw: -95.8063,
     pitch: 0.0066,
@@ -177,8 +177,8 @@ export const matches: Match[] = [
   {
     id: 'A45536',
     name: 'Britain · side',
-    x: -11.1635,
-    z: -73.4705,
+    x: -10.6635,
+    z: -69.3705,
     y: 1.72,
     yaw: -55.194,
     pitch: 0.6537,

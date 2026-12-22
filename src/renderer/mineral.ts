@@ -336,7 +336,7 @@ ${slabs}
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
-                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-168.,-154.,surfacePoint.z+7.*(midWear.b-.5));
+                ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-163.,-149.,surfacePoint.z+7.*(midWear.b-.5));
             if(rolled>0.){
               Ground stones=plainGround(p*1.3,dx*1.3,dy*1.3,GRAVEL);
               // Pale limestone. Stretch the contrast between stones.

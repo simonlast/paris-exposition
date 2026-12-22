@@ -159,8 +159,8 @@ export const clockGrove = [
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
 export const honourGate = { inner: 7.12, pitch: 6.72, last: 8.09, run: 11.09 }
 export const honourWidth = (k: number) => (k === 3 ? honourGate.last : honourGate.pitch)
-const gateFront = -167.1
-export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
+const gateFront = -162
+export const honourPlace = { x: 0.58, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
 // camera. Expect about two metres of error. Radius is the walking clearance.
 export const forecourt = {
@@ -169,22 +169,22 @@ export const forecourt = {
     // Tall street lamps. A45523S, A45525 and 696 sight the first from three
     // sides, on the paved island, and the last two the one by the west kerb.
     // The eastern one is on the detailed plan only.
-    { x: -9.6, z: -138.8, h: 7.8, r: 0.5, banded: false },
-    { x: -21.4, z: -116.4, h: 7.8, r: 0.5, banded: false },
-    { x: 13.6, z: -138.3, h: 7.8, r: 1.75, banded: false },
-    { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
-    { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
+    { x: -14.1, z: -134.7, h: 9, r: 0.5, banded: false },
+    { x: -20.7, z: -112.5, h: 7.8, r: 0.5, banded: false },
+    { x: 13.4, z: -134.9, h: 7.8, r: 1.75, banded: false },
+    { x: 18.3, z: -156.1, h: 21.5, r: 0.95, banded: true },
+    { x: -16.3, z: -156.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
     // Its foot on the pavement in A46137S. 696 puts it 2 to 3 m nearer the road.
-    { x: -9.6, z: -202.9, r: 0.4 },
-    { x: 12.9, z: -201.1, r: 0.4 },
-    { x: -6, z: -232, r: 0.4 },
-    { x: 12.9, z: -227, r: 0.4 },
+    { x: -11.5, z: -197.8, r: 0.4 },
+    { x: 11, z: -196, r: 0.4 },
+    { x: -7.9, z: -226.9, r: 0.4 },
+    { x: 11, z: -221.9, r: 0.4 },
   ],
-  cedar: { x: 17, z: -200.6, r: 0.7 },
+  cedar: { x: 15.1, z: -195.5, r: 0.7 },
   // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
-  piers: [-3.8, -0.44, 5.4, 8.55].map((x) => ({ x, z: gateFront, r: 0.45 })),
+  piers: [-5.7, -2.34, 3.5, 6.65].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
@@ -192,15 +192,15 @@ const forecourtStems = [
   forecourt.cedar,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
-  { x: -13.05, z: -199.5, r: 0.7 },
-  { x: -13.6, z: -203.6, r: 0.85 },
-  { x: 36.9, z: -209.4, r: 0.4 },
-  { x: -24.8, z: -138.9, r: 0.4 },
+  { x: -14.95, z: -194.4, r: 0.7 },
+  { x: -15.5, z: -198.5, r: 0.85 },
+  { x: 35, z: -204.3, r: 0.4 },
+  { x: -24.1, z: -135, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
-  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
-  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 41.1 - i * 1.16, z: -199.7, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 27.3 - i * 0.76, z: -198.7 + i * 1.18, r: 0.75 })),
   // The shut leaves between them.
-  ...[-3.2, -2.6, -2, -1.4, 6, 6.5, 7, 7.5, 8].map((x) => ({ x, z: gateFront, r: 0.4 })),
+  ...[-5.1, -4.5, -3.9, -3.3, 4.1, 4.6, 5.1, 5.6, 6.1].map((x) => ({ x, z: gateFront, r: 0.4 })),
 ]
 
 // The plan distributes 44 tenants at a nominal pitch. The photographs
@@ -257,7 +257,7 @@ export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back
 // East of the low platform the old river wall ran straight on to the Concorde,
 // 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
 // Below the street the tram ran on a ledge (Rol 100133), see river/tramway.ts.
-export const farBank = { start: 144.5, back: 17.4, street: 26, end: 406, ledge: -5.7 }
+export const farBank = { start: 144.5, back: 11, street: 19.1, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
@@ -433,7 +433,7 @@ export function groundHeight(x: number, z: number) {
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
-  if (x > -61 && x < -24 && z > -103 && z < -80) {
+  if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),
       s = Math.sin(british.rot * rad)
     const step = britishHeight(
@@ -442,7 +442,7 @@ export function groundHeight(x: number, z: number) {
     )
     if (step > 0) return step
   }
-  if (x > -108 && x < -70 && z > -134 && z < -107) {
+  if (x > -106 && x < -68 && z > -128.4 && z < -101.4) {
     const { x: X, z: Z, bearing } = outer.URSS
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
@@ -468,7 +468,7 @@ export function groundHeight(x: number, z: number) {
   if (gallery > 0) return gallery
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
-  if (x > 15 && x < 25 && z > -148 && z < -123) {
+  if (x > 15.3 && x < 25.3 && z > -143.7 && z < -118.7) {
     const { front, foot, tread, rise, count, stepWidth } = belgianSteps
     const a = belgianSite.rot * rad,
       c = Math.cos(a),
@@ -478,7 +478,7 @@ export function groundHeight(x: number, z: number) {
     if (u > 0 && side < stepWidth / 2)
       return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
   }
-  if (x > -40 && x < -22 && z > -136.5 && z < -116.5) {
+  if (x > -39.3 && x < -21.3 && z > -132.6 && z < -112.6) {
     const { foot, tread, rise, count, half, spread } = italySteps
     const u = (x - italy.x) * italyCos + (z - italy.z) * italySin
     const side = Math.abs((z - italy.z) * italyCos - (x - italy.x) * italySin)
@@ -1161,8 +1161,8 @@ export const stops = [
     '66',
     'A45677',
     'Józef Czajkowski’s pavilion raises a lantern of cut glass and iron over a stepped white hall. It faces Sweden across a shared reflecting pool. The front, court and tower follow five of Auguste Léon’s photographs. The heights are measured from them, and the rooms inside are not modeled.',
-    160.2,
-    -119.2,
+    158.2,
+    -111.2,
     walkingEye,
     86,
     9,
@@ -1173,8 +1173,8 @@ export const stops = [
     'C',
     'A47212S',
     'Pierre Patout’s entrance rings an open space with ten tall piers around a statue of welcome. Their positions and heights are fitted to a view taken from the Place de la Concorde in October.',
-    373.3,
-    -158,
+    373,
+    -149.8,
     walkingEye,
     -95,
     14,
@@ -1209,8 +1209,8 @@ export const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =
 // The plan centroid can be behind the visitor or inside an adjoining
 // wing. Give measured entrances a readable first view from a clear path.
 const entrances = new Map<Place, View>([
-  [belgianSite, { x: 0, z: -102.1, y: walkingEye, yaw: 37, pitch: 11 }],
-  [italy, { x: 0, z: -129.32, y: walkingEye, yaw: -95.71, pitch: 17 }],
+  [belgianSite, { x: 0.3, z: -97.8, y: walkingEye, yaw: 37, pitch: 11 }],
+  [italy, { x: 0.7, z: -125.42, y: walkingEye, yaw: -95.71, pitch: 17 }],
 ])
 export function approach(p: Place): View {
   const arrival = entrances.get(p)

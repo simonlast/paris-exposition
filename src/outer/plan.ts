@@ -19,11 +19,11 @@ export const outer = {
   // Ti Breiz stands on the quay side of the avenue. Its door looks west.
   Bretagne: { x: -445.2, z: -63.9, bearing: 84.29 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
-  Berry: { x: 195.1, z: -151.95, bearing: -5.71 },
+  Berry: { x: 184.6, z: -141.45, bearing: -5.71 },
   // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
-  URSS: { x: -104.4, z: -126.1, bearing: -6 },
+  URSS: { x: -102.4, z: -120.5, bearing: -6 },
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
-  Espagne: { x: -176.3, z: -106, bearing: -5.71 },
+  Espagne: { x: -171.3, z: -99.8, bearing: -5.71 },
   // The church of the French village, from the middle of its front on plate IX.
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -34.9, bearing: -5.54 },
@@ -362,9 +362,9 @@ export function outerClearing(x: number, z: number) {
   // The estimated rows stood where the lower quay is.
   if (onLowerQuay(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
-  if (x > 184 && x < 218 && z > -153 && z < -139) return true
+  if (x > 173.5 && x < 207.5 && z > -142.5 && z < -128.5) return true
   // The avenue before the Soviet pavilion, open in all of its photographs.
-  if (x > -123 && x < -104 && z > -130 && z < -109) return true
+  if (x > -121 && x < -102 && z > -124.4 && z < -103.4) return true
   {
     const { x: X, z: Z, bearing } = outer.URSS
     const a = (bearing * Math.PI) / 180,
@@ -424,7 +424,7 @@ export const outerTrees: {
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
   { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
   // Right of the Soviet pavilion, at the edge of its three photographs.
-  { x: -95.4, z: -109.2, height: 14.4, angle: 1.2, width: 0.9 },
+  { x: -93.4, z: -103.6, height: 14.4, angle: 1.2, width: 0.9 },
   // Behind the Halte-relais and beside its path. A45626S shows only their
   // crowns, so the trunks keep clear of the view of L'Esprit Nouveau.
   { x: -177.8, z: -181.1, height: 17.8, angle: 2.6, width: 0.95 },
