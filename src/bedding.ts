@@ -1072,7 +1072,9 @@ const species = {
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
-  ivyGeranium: { grow: ivyGeranium, fine: 2, near: 6, coarse: 2.2, forms: 5 },
+  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
+  // The same between flushes.
+  ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
   tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
@@ -1110,6 +1112,7 @@ const singles = new Set<Species>([
   'pillarRose',
   'tiedRose',
   'ivyGeranium',
+  'ivyGreen',
   'cypress',
   'rose',
   'leggy',
@@ -1118,7 +1121,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1193,7 +1196,7 @@ export function grow(kind: Species, plants: Seedling[]) {
 }
 
 // The tubs of A47096S, between white and lilac pink.
-const lilac = [0xeee0e9, 0xe4cedd, 0xf4ecf1, 0xead6e3, 0xf1e6ec]
+const lilac = [0xeddfe8, 0xe2cbdb, 0xf2e9ef, 0xe8d4e1, 0xefe2ea]
 const red = [0x9c2b22, 0x8c2220, 0xb04030]
 const seeded = (x: number, z: number) =>
   random(
@@ -1211,9 +1214,13 @@ export function pelargoniumTub(
 ) {
   const r = seeded(x, z)
   const crest = r() * 6.3
-  const plants: Seedling[] = []
-  const add = (a: number, out: number, at: number, tall: number, lean: number) =>
-    plants.push({
+  const flowers: Seedling[] = [],
+    green: Seedling[] = []
+  // Heads come in patches, with green between them.
+  const patch = (a: number, out: number) =>
+    0.5 + 0.32 * Math.sin(3 * a + crest + 2.3 * out) + 0.26 * Math.sin(5 * a - 2 * crest + 4 * out)
+  const add = (a: number, out: number, at: number, tall: number, lean: number, shade: number, bloom = patch(a, out)) =>
+    (r() < 0.42 + 0.75 * bloom ? flowers : green).push({
       x: x + Math.cos(a) * radius * out,
       y: at,
       z: z + Math.sin(a) * radius * out,
@@ -1222,25 +1229,32 @@ export function pelargoniumTub(
       turn: r() * 6.3,
       tilt: V(Math.cos(a) * lean + 0.2 * (r() - 0.5), 1, Math.sin(a) * lean + 0.2 * (r() - 0.5)).normalize(),
       colour: colours[Math.floor(r() * colours.length)],
-      shade: 0.1 * r(),
+      shade,
     })
-  // A loose dome, lumpy and nearly as high at the rim as in the middle.
-  const n = Math.round(82 * radius * radius)
+  // A deep mass with a billowing, nearly level top and steep sides. A47096S.
+  const n = Math.round(78 * radius * radius)
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt((i + 0.5) / n),
       a = i * 2.39996 + 0.5 * (r() - 0.5)
-    const lump = 1 + 0.14 * Math.sin(2 * a + crest) + 0.1 * Math.sin(3 * a - 2 * crest)
-    add(a, 0.92 * t, y - 0.01, (1.26 - 0.2 * t ** 3) * lump * (0.9 + 0.2 * r()), 0.75 * t ** 3)
+    const lump = 1 + 0.12 * Math.sin(2 * a + crest) + 0.09 * Math.sin(5 * a - 2 * crest) * t
+    add(a, 0.95 * t, y + 0.16, 1.12 * lump * (0.9 + 0.2 * r()), 0.22 * t ** 4, 0.05 * r())
   }
-  // Shoots that lean out over the rim. Here and there they hang to the ground,
-  // elsewhere they leave the painted band clear.
-  const m = Math.round(38 * radius)
+  // Its sides, leafy down to the rim and dark at the foot.
+  const m = Math.round(34 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
-    const hang = Math.max(0, 0.45 + 0.55 * Math.sin(2 * a + crest + 1) * Math.sin(3 * a + 0.5) + 0.3 * (r() - 0.5))
-    add(a, 0.9, rim - 0.01, 0.85 + 0.25 * hang, 0.9 + 1.9 * hang * hang)
+    add(a, 0.93, rim - 0.02, 0.8 + 0.2 * r(), 0.75 + 0.25 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
   }
-  grow('ivyGeranium', plants)
+  // One heavy cascade, in flower, and a sprig or two elsewhere. The rest of the
+  // rim is clear.
+  const fall = Math.round(15 * radius)
+  for (let i = 0; i < fall; i++) {
+    const a = crest + 0.75 * (r() + r() - 1)
+    add(a, 0.97, rim - 0.01, 0.95 + 0.25 * r(), 1.5 + 2.6 * r(), 0.12 * r(), 0.55)
+  }
+  for (const a of [crest + 1.5, crest + 3.7, crest + 3.85]) add(a, 0.97, rim - 0.01, 0.85, 2.2 + r(), 0.1, 0.3)
+  grow('ivyGeranium', flowers)
+  grow('ivyGreen', green)
 }
 
 // One red pelargonium for each pot of a stand. `y` is the soil in the pot
