@@ -82,7 +82,8 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // A45420S adds the ruled boards and reflectors at its stairhead, and
   // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat. A73764X adds the launch.
   // A73765X shows some eighty cane armchairs on the flowered barge.
-  assert.ok(triangles <= 300000 && meshes.length <= 70, 'Poiret geometry budget')
+  // The blue barge's gallery round the stern and the door behind it add two.
+  assert.ok(triangles <= 300000 && meshes.length <= 72, 'Poiret geometry budget')
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -1567,6 +1568,8 @@ test('A47155S and A45420S · the blue barge has two windows, three together, and
       uv.getX(i) >= 0 && uv.getX(i) <= 1 && uv.getY(i) >= 0 && uv.getY(i) <= 1,
       'inside the picture',
     )
+    // The end wall behind the stern gallery looks astern.
+    if (normal.getX(i) === -1) continue
     assert.equal(Math.sign(position.getZ(i)), normal.getZ(i), 'faces outward')
   }
   // The paint leaves every window open.
