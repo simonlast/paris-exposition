@@ -7,6 +7,8 @@ import { enamel } from './enamel.ts'
 import { cecil } from './cecil.ts'
 import { alexandre } from './alexandre.ts'
 import { weil } from './weil.ts'
+import { batikFrancais } from './batik.ts'
+import { atelier } from './batikPlan.ts'
 import { fourruresMax } from './max.ts'
 import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
@@ -691,7 +693,9 @@ function block(
     // Plate X shows the same carved returns at Weil: two half-rounds with a
     // meandering cut, 70 cm to the turn, on either side of a 3.18 m opening.
     const furrier = side > 0 && z === -galleryAt(-1, 1).edges[1]
-    const carved = delza || lina || furrier
+    // EALP 0 223 has the same carved returns and opening at Le Batik Français.
+    const pangon = side < 0 && z === galleryAt(1, -1).edges[1]
+    const carved = delza || lina || furrier || pangon
     const half = carved ? delzaFrame.width / 2 : 1.472
     const jamb = 2.75 + projection / 2 - half
     for (const i of both) {
@@ -738,6 +742,10 @@ function block(
         // of this passage, so only the wall around it follows the lintel.
         at(side * 11.25, y, z + weilSetback, Math.PI)
         return weil(put, m, cube)
+      }
+      if (pangon) {
+        at(side * 11.25 - projection / 2, y + atelier.lift, z - atelier.setback, 0)
+        return batikFrancais(put, m, cube, plane)
       }
       if (side < 0 && z === -galleryAt(-1, -1).edges[1]) return jungmann(put, m, cube, plane)
       room(2.95, 4.18, 0x372d22)
@@ -1197,6 +1205,10 @@ export function street(scene: T.Scene, m: Finishes) {
     {
       site: new T.Vector3(-11.25, 2, -35.2),
       stock: m.max.filter((s) => !/gloss/.test(s.geometry.name)),
+    },
+    {
+      site: new T.Vector3(-11.25, 2, 45.5),
+      stock: m.batik.filter((s) => !/gloss|glaze|wood/.test(s.geometry.name)),
     },
     {
       site: new T.Vector3(11.25, 2, -46.5),

@@ -89,6 +89,15 @@
    "sculpture/acropole-shade.webp"
   ]
  },
+ "A73765X": {
+  "supports": [
+   "56"
+  ],
+  "shows": "The painted side of Poiret's barge Délices, close from the quay.",
+  "files": [
+   "paintings/delices.webp"
+  ]
+ },
  "BGC-Delaunay-tissus": {
   "type": "article",
   "title": "Maison Sonia: Making",
@@ -222,6 +231,9 @@
  "CNAM-XI-15": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/batik.webp"
   ]
  },
  "CNAM-XI-17": {

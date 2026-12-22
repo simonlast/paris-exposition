@@ -29,18 +29,6 @@ function seats(items, shallow = false) {
   assert.ok(items.some(({ b }) => b.max.y > 1 && b.min.z < -0.12))
   for (const { mesh, b } of items) {
     if (mesh.geometry === cube) continue
-    if (mesh.geometry.name === 'West · EALP clasp') {
-      assert.ok(b.min.z > 0.012)
-      assert.ok(
-        items.some(
-          ({ b: body, mesh: s }) =>
-            s.geometry === cube &&
-            body.containsPoint(new T.Vector3(mesh.position.x, b.min.y, b.min.z)) &&
-            body.max.y > b.max.y,
-        ),
-      )
-      continue
-    }
     const { x, z } = mesh.position
     assert.ok(b.max.z < (shallow ? -0.024 : -0.012))
     // A turned object needs a seat directly below the axis. The lamp
@@ -85,11 +73,11 @@ test('West · occupied bays preserve the end doors and four river transoms', () 
     }
   }
 })
-test('West · five short ends and both faces of the NW return', () => {
+test('West · four short ends and both faces of the NW return', () => {
   for (const s of [-1, 1]) {
     const { edges } = galleryAt(s, -11.25)
     for (const [i, z] of edges.entries()) {
-      if ((s > 0 && (i === 0 || i === 3)) || (s < 0 && i === 1)) continue // Lina, Redfern, Jungmann
+      if ((s > 0 && (i === 0 || i === 3)) || i === 1) continue // Lina, Redfern, Jungmann, Pangon
       const items = collect(westEnd, s * z, i % 2 ? s : -s)
       seats(items)
       for (const { b } of items) assert.ok(b.min.x >= -1.47 && b.max.x <= 1.47)
@@ -103,29 +91,14 @@ test('West · five short ends and both faces of the NW return', () => {
   }
 })
 
-function hits(items, x, y) {
-  return new T.Raycaster(new T.Vector3(x, y, 0.5), new T.Vector3(0, 0, -1)).intersectObjects(
-    items.map(({ mesh }) => mesh),
-    false,
-  )
-}
-test('West · Pangon script in front of backing and flower at central light', () => {
-  const items = collect(westEnd, 45.675, 1)
-  const label = items.find(({ mesh }) => mesh.geometry.name === 'West · EALP 0 223')
-  const flower = items.find(({ mesh }) => mesh.geometry.name === 'West · EALP suspended flower')
-  assert.ok(flower.b.min.y > 2.7 && flower.b.max.y >= 3.228 && flower.b.max.x < 0.164)
-  for (const x of [-0.98, 0, 0.98]) {
-    let count = 0
-    for (let i = -30; i <= 30; i++)
-      if (hits(items, x + i * 0.01, 3.509)[0]?.object === label.mesh) count++
-    assert.ok(count >= 9 && count < 55, 'readable central clearance between individual stems')
-  }
-})
 test('West · separate fitted interiors and sound new meshes', () => {
   for (const n of [-6, -3, -4, 1, 2, 3]) assert.deepEqual(collect(westBay, n, false), [])
   for (const outer of [false, true]) assert.deepEqual(collect(westBay, -2, outer), [])
   const figures = new Set()
-  for (const { mesh } of [...collect(westBay, 6, false), ...collect(westEnd, 45.675, 1)]) {
+  for (const { mesh } of [
+    ...collect(westBay, 6, false),
+    ...collect(westEnd, -galleryAt(-1, -11.25).edges[0], 1),
+  ]) {
     const g = mesh.geometry
     if (g === cube || figures.has(g)) continue
     figures.add(g)

@@ -10,10 +10,11 @@
       content="Walk the 1925 Paris decorative arts exhibition, trace its plan and explore the photographic archive."
     />
     <link rel="icon" href="./mark.svg" />
-    <link rel="preload" as="image" href="./photos/archive/poster-bonfils.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="./poster.jpg" fetchpriority="high" />
     <style>
       /* Robert Bonfils' official poster fills the wait, before any script runs.
-         Its source is in the archive. */
+         Its source is in the archive. The sheet was printed open at the foot;
+         tools/posterFoot.py closes it with its own top border. */
       #poster {
         position: fixed;
         z-index: 10;
@@ -108,9 +109,9 @@
   <body style="margin: 0; background: #ece4d9">
     <button id="poster" aria-label="Enter the 1925 exhibition">
       <img
-        src="./photos/archive/poster-bonfils.jpg"
+        src="./poster.jpg"
         width="1250"
-        height="1920"
+        height="2000"
         style="width: auto; height: auto"
         alt=""
       />
