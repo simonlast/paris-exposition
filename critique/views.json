@@ -7041,7 +7041,7 @@
  "A45522S": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "Move the lamp off the front of Mulhouse and give it its glazed gable.",
+  "next": "The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.",
   "simon": [],
   "verdicts": [
    {
@@ -7054,6 +7054,83 @@
      "The Collectionneur is plain grey steps of wall. The photograph has a bright white front with a tall recessed screen and balconies."
     ],
     "holds": "The tower, the dome of the Grand Palais, the pylons, urns and arches all line up over 650 metres."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The left side: the Mulhouse house should fill the edge, its broad roof coming down over a white wall and its bright glazed gable turned to us. A blank grey building and a big lamp stand there, and the house is pushed right and seen from its side. The camera, the house or both are off.",
+     "The Lyon pavilion is a few plain dull boxes. The plate has a bright, finely stepped front with a huge dark recessed portal, pale panels inside it and many small ledges.",
+     "The garden strip: loose trees with black cores, a thin hedge on stalks and a loud red border on bare paving. The plate has dense clipped hedges, tall solid cones, low mixed borders with grass edges, a statue and an urn.",
+     "About seven folding chairs on a sandy edge and pale gravel with many wheel tracks are missing. Ours has a heavy even kerb and a smooth blurred grey road.",
+     "The urn figures are melted lumps on narrow seamed barrels; the plate has seated bodies on wide smooth bowls. The Grand Palais dome reads as sheet metal, and the dark sculpted block beside it is missing.",
+     "The tower caps are low faceted lids over a band of speckled scallops. The plate has eight-sided drums with rounded domes over one crisp cornice."
+    ],
+    "holds": "The wine tower, the avenue, the arches and the far dome are recognisable, and the distance has depth.",
+    "close": [
+     {
+      "name": "Tiled roof of Mulhouse",
+      "real": false,
+      "true": false,
+      "worst": "A blank building and a lamp where the roof should run on; tiles like confetti"
+     },
+     {
+      "name": "Wine tower",
+      "real": false,
+      "true": false,
+      "worst": "A speckled band of scallops under faceted lids"
+     },
+     {
+      "name": "Stepped pavilion of Lyon",
+      "real": false,
+      "true": false,
+      "worst": "No portal, only blank wall"
+     },
+     {
+      "name": "Lamps",
+      "real": false,
+      "true": false,
+      "worst": "The lamp is not where the plate has it"
+     },
+     {
+      "name": "Hedges and pointed evergreens",
+      "real": false,
+      "true": false,
+      "worst": "A dark spike with loose sprigs round it, on bare paving"
+     },
+     {
+      "name": "Urns and the Grand Palais",
+      "real": false,
+      "true": false,
+      "worst": "Melted forms on a stub, no body can be read"
+     },
+     {
+      "name": "Chairs and road",
+      "real": false,
+      "true": false,
+      "worst": "No chairs, a heavy kerb and a blurred road"
+     },
+     {
+      "name": "Hedges, a few steps away",
+      "real": false,
+      "worst": "The tree ends in a clean circle that hovers over the ground"
+     },
+     {
+      "name": "Stepped pavilion, a few steps away",
+      "real": false,
+      "worst": "The great window is an opaque blue sheet"
+     }
+    ]
    }
   ],
   "pictures": []
@@ -7082,7 +7159,7 @@
  "A45504S": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "Correct the lamps along the west kerb and the corner of Süe et Mare: door to the south, name on the avenue side.",
+  "next": "The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.",
   "simon": [],
   "verdicts": [
    {
@@ -7096,6 +7173,83 @@
      "A flower bed with red flowers runs along the kerb. The photograph has open gravel there, with folded chairs, tables and tall dark shrubs by the wall."
     ],
     "holds": "The dome, the wine tower, the pylons, the horses, the urns and the arches line up over 500 metres."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The domed pavilion is murky brown-grey with a walled-up corner, a row of small teeth and black lettering. The plate has a white building with a deep glazed corner door in a yellow-brown frame, a plain stepped coping, pale relief lettering in the colour of the wall, and a pale weathered dome with many ribs and a wavy seam.",
+     "The left foreground is a bare slab with a red flower bed and a cone tree. The plate has open pale gravel with a big stack of slatted chairs, loose folding chairs and tables, a dark climbing shrub on posts and a clipped hedge.",
+     "The stepped gallery behind shows one tier above a big green-grey barrel roof. The plate has three white tiers of windows climbing against the tower.",
+     "The right edge closes with a tall white building, a balcony tower and a blank slab. The plate has a long low dark pavilion under a ribbed roof with open sky above; check the camera and the places of these buildings.",
+     "The evergreens are black cones with loose leaves. The plate has three tall, dense, clipped columns rising from a hedge, with low, dark, uneven planting along the kerb where ours is one repeated red strip.",
+     "The road is a blurred beige sheet with a perfect kerb. The plate has grit, many curved wheel tracks and a crumbling edge."
+    ],
+    "holds": "The long avenue with its lamps, the arches and the bridge pylons run to the right place, under a fine sky.",
+    "close": [
+     {
+      "name": "Dome and corner pavilion",
+      "real": false,
+      "true": false,
+      "worst": "A blank wall with drawn joints where the glazed corner door should be"
+     },
+     {
+      "name": "Wine tower and stepped gallery",
+      "real": false,
+      "true": false,
+      "worst": "A smooth green barrel roof in place of two tiers of windows"
+     },
+     {
+      "name": "Lamp and evergreens",
+      "real": false,
+      "true": false,
+      "worst": "Black cores inside sparse oversized leaves"
+     },
+     {
+      "name": "Stacked chairs and gravel",
+      "real": false,
+      "true": false,
+      "worst": "No chairs or tables at all"
+     },
+     {
+      "name": "Giant urns and the Grand Palais",
+      "real": false,
+      "true": false,
+      "worst": "Fused lobes like melted wax; bare dark cones without leaves"
+     },
+     {
+      "name": "East side of the avenue",
+      "real": false,
+      "true": false,
+      "worst": "A tall white front and a blank slab hide the low pavilion"
+     },
+     {
+      "name": "Road",
+      "real": false,
+      "true": false,
+      "worst": "A blurred sheet with a few faint lines"
+     },
+     {
+      "name": "Dome, a few steps away",
+      "real": false,
+      "worst": "The dark letters look like stickers on cardboard"
+     },
+     {
+      "name": "Road, a few steps away",
+      "real": false,
+      "worst": "A patch of fine stripes on the edge of the shadow"
+     }
+    ]
    }
   ],
   "pictures": []
