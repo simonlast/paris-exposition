@@ -11,6 +11,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 1    | Cour des Métiers                     | Court and covered walks                             | CNAM-II-43, A46166S       | Court and walks can be walked. The vestibule at the south end is closed |
 | 6    | Wine towers                          | Sculpture court under the tower, open to all        | A45415, A46163S           | Closed                                                                  |
 | 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Open from the avenue; the door is drawn, the room behind only as seen    |
+| 8    | Foreign gallery, Bernard’s patio     | Patio with the dancers and its door                 | A46160                    | Open from the porch; the door is drawn, the room behind only as seen      |
 | 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Closed inside                                                           |
 | 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                                  |
 | 14   | Nancy                                | Hall                                                | CNAM-II-58                | Walk in from the garden side                                            |

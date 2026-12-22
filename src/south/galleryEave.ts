@@ -13,7 +13,7 @@ export const ceiling = 5.21
 export const roofAt = (z: number) => 5.75 - 0.22 * z
 
 // The pierced beam over the posts.
-function beam(part: number) {
+function beam(part: number, twice = false) {
   const parts: T.BufferGeometry[] = [],
     n = Math.max(1, Math.round(14 * part)),
     L = 6.36 * part
@@ -54,16 +54,15 @@ function beam(part: number) {
       web.holes.push(tip)
     }
   }
-  add(
-    painted(
-      new T.ExtrudeGeometry(web, { depth: 0.05, curveSegments: 4, bevelEnabled: false }).translate(
-        0,
-        4.915,
-        0.115,
-      ),
-      iron,
-    ),
-  )
+  const cut = () =>
+    painted(new T.ExtrudeGeometry(web, { depth: 0.05, curveSegments: 4, bevelEnabled: false }), iron)
+  add(cut().translate(0, 4.915, 0.115))
+  if (twice) {
+    // The same web on the inner face, seen from under the porch (A46160).
+    add(cut().translate(0, 4.915, -0.165), slab(0, 4.91, -0.05, L, 0.34, 0.02, 0x2a2623))
+    add(slab(0, 5.24, -0.09, L, 0.04, 0.17, 0x46423d), slab(0, 5.2, -0.06, L, 0.14, 0.2, 0x3a3631))
+    for (const i of both) add(slab(i * (L / 2 - 0.09), 4.91, -0.09, 0.18, 0.34, 0.17, 0x6b655e))
+  }
   // Dark boards close the beam behind the web.
   add(slab(0, 4.91, 0.05, L, 0.34, 0.02, 0x2a2623))
   // The head of the beam meets the ceiling, so that no light comes between.
@@ -94,6 +93,64 @@ export function courtEave() {
   parts.push(slab(0, 5.5, 0.525, L, 0.05, 0.42, cast), slab(0, 5.8, 0.525, L, 0.03, 0.42, 0x5c4c37))
   for (const x of [-2.4, 0, 2.4]) parts.push(slab(x, 5.24, 0.52, 0.1, 0.26, 0.36, 0xb9ae9c))
   for (const y of [5.3, 5.42]) parts.push(slab(0, y, 0.8, L, 0.022, 0.022, 0x4a443d))
+  return fuse(...parts)
+}
+
+// The eave toward the court of the dancers: the pierced beam shows on both faces,
+// a dull brown soffit slopes out from it, and round tiles end in a scalloped
+// edge (A46160).
+export function dancersEave() {
+  const L = 6.36,
+    parts = beam(1, true)
+  const wood = (x: number, y: number, z: number) => mix(0x5f5145, 0x786757, cloud(x * 1.4 + z * 3, y * 9))
+  const slope = (o: number, y: number, O: number, Y: number, paint: Parameters<typeof sheet>[3]) =>
+    parts.push(sheet(24, 1, (u, v): V3 => [(u - 0.5) * L, y + (Y - y) * v, o + (O - o) * v], paint))
+  slope(0.165, 5.2, 0.9, 5.03, wood)
+  slope(0.9, 5.03, 0.92, 5.075, (x, y, z) => shade(wood(x, y, z), 0.7))
+  const n = 40,
+    pitch = L / n
+  for (let k = 0; k < n; k++)
+    for (let r = 0; r < 3; r++) {
+      const x = (k - (n - 1) / 2) * pitch + 0.01 * (cloud(k * 3.1, r) - 0.5),
+        tone = mix(mix(0xa8765a, 0xd0a587, cloud(k * 7.3, r * 5 + 1)), 0x8c7665, 0.4 * cloud(k * 2.9, r + 9)),
+        z1 = 0.99 - r * 0.4 + 0.025 * cloud(k * 5.7, r * 3),
+        fall = (z: number) => 5.085 + (0.99 - z) * 0.24 + (2 - r) * 0.003
+      parts.push(
+        sheet(
+          7,
+          2,
+          (u, v): V3 => {
+            const a = Math.PI * (1 - u),
+              z = z1 - 0.5 * v,
+              q = 0.066 - 0.012 * v
+            return [x + q * Math.cos(a), fall(z) + q * Math.sin(a), z]
+          },
+          (X, _y, Z) => shade(tone, 0.86 + 0.24 * cloud(X * 30, Z * 12)),
+        ),
+        // The hollow tile between two round ones hangs a little below them.
+        sheet(
+          4,
+          1,
+          (u, v): V3 => {
+            const z = z1 - 0.03 - 0.5 * v
+            return [x + pitch / 2 + (u - 0.5) * 0.12, fall(z) - 0.045 * Math.sin(Math.PI * u) + 0.012, z]
+          },
+          shade(tone, 0.8),
+        ),
+        sheet(
+          4,
+          1,
+          (u, v): V3 => {
+            const z = z1 - 0.03 - 0.5 * v
+            return [x + pitch / 2 + (u - 0.5) * 0.12, fall(z) - 0.045 * Math.sin(Math.PI * u) + 0.006, z]
+          },
+          shade(tone, 0.55),
+          true,
+        ),
+      )
+    }
+  slope(0.2, 5.27, -0.2, 5.42, (x, _y, z) => mix(0xb5aa98, 0x8f8575, cloud(x * 2, z * 4)))
+  slope(-0.2, 5.42, -0.21, 5.95, 0xe6ddcd)
   return fuse(...parts)
 }
 

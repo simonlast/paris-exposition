@@ -37,6 +37,15 @@ export const runs = [
   { kind: 'hall', from: 24, to: 27 },
 ] as const
 
+// The court with Joseph Bernard's dancers: the faces of its two fronts, the
+// line about which it is mirrored, and the piers of each hedge from east to west.
+export const bernard = {
+  middle: -54.47,
+  north: 441.6,
+  south: 459.75,
+  axis: 450.6,
+  rows: [-47.84, -52, -57.2, -61.3],
+}
 // The decorators' court, measured on the air photograph from the middle of the
 // hall and the face of its southern front. Also what a visitor bumps into.
 export const decorators = {
@@ -182,6 +191,25 @@ for (const [key, side, x] of [
       for (const [X, Z, w, , d] of plinths.slice(0, 2))
         list.push({ x: middle + X - x, z: north + Z - z, w, d })
       list.push({ x: middle + 15.66 - x, z: north + 6.2 - z, r: 0.3 })
+    } else if (key === '8NW' && r.from === 21) {
+      const { north, south, axis, rows } = bernard
+      for (const s of [-1, 1]) {
+        const at = axis + s * 3.8 - z
+        for (const [a, b] of [
+          [rows[1], rows[0]],
+          [rows[3], rows[2]],
+        ])
+          list.push({ x: (a + b) / 2 - x, z: at, w: b - a + 0.5, d: 0.7 })
+        // The corner of lattice, the tub and the pot.
+        list.push({ x: -47.3 - x, z: axis + s * 3.05 - z, w: 1.6, d: 0.6 })
+        list.push({ x: -46.95 - x, z: (s < 0 ? north + 1 : south - 1) - z, w: 1, d: 1 })
+        list.push({ x: -47.5 - x, z: axis + s * 2 - z, r: 0.35 })
+      }
+      list.push({ x: -46.4 - x, z: axis - z, w: 1, d: 5.4 })
+      for (const X of [-59.3, -50.08]) list.push({ x: X - x, z: north + 0.45 - z, w: 3.2, d: 0.9 })
+      list.push({ x: -63.5 - x, z: 450 - z, w: 1.4, d: 4.8 })
+      for (const wall of [north - 0.4, south + 0.4])
+        for (const i of [-1, 1]) list.push({ x: -54.6 + i * 5.3 - x, z: wall - z, w: 7.4, d: 0.8 })
     } else {
       // Hedge and rail closing the back of each other court.
       list.push({
