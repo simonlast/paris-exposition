@@ -1,0 +1,379 @@
+import { groundBox } from '../kit.ts'
+import { Form, letters } from '../cours/form.ts'
+import { painting } from '../paintings.ts'
+
+// The Porte d'Orsay by Louis-Hippolyte Boileau, across the Quai d'Orsay.
+// Two tall piers carry a painted canvas by Voguet over a round canopy.
+// Sizes from A45692S and A45693S (17 July 1925) and plate II-49 of the report.
+// Local x runs north along the front, y up, z east towards the town.
+export const orsay = {
+  inner: 3.6,
+  outer: 4.47,
+  half: 1.6,
+  foot: 1.17,
+  spring: 2.75,
+  top: 19,
+  canopy: 4.05,
+}
+const { inner, outer, half, foot, spring, top, canopy } = orsay
+
+const face = 0xa89a88,
+  flank = 0x8d93a0,
+  band = 0xb9b6b4,
+  timber = 0x7d6a58,
+  black = 0x24252a,
+  iron = 0x2b2c30,
+  brass = 0xb4935a,
+  navy = 0x353a48,
+  board = 0x8f8a80
+const both = [-1, 1] as const
+
+type P = [number, number]
+// Side view of a pier, seen as [forward, up]. Its head is rounded.
+function profile(depth: number, y0: number, y1: number, r: number): P[] {
+  const arc: P[] = Array.from({ length: 9 }, (_, i) => {
+    const a = (i * Math.PI) / 16
+    return [depth - r + r * Math.cos(a), y1 - r + r * Math.sin(a)]
+  })
+  return [[-depth, y0], [depth, y0], ...arc, ...arc.map(([z, y]): P => [-z, y]).reverse()]
+}
+// Dark teeth down both edges of a face, points inwards.
+function teeth(f: Form, l: number, r: number, y0: number, y1: number, z: number) {
+  f.use('plaster', black)
+  const pitch = 0.24
+  for (let y = y0; y + pitch < y1; y += pitch)
+    for (const [e, s] of [
+      [l, 1],
+      [r, -1],
+    ]) {
+      const a = [e, y + 0.03, z] as const,
+        b = [e, y + pitch - 0.03, z] as const,
+        c = [e + s * 0.085, y + pitch - 0.05, z] as const
+      if (s > 0) f.tri(a, c, b)
+      else f.tri(a, b, c)
+    }
+}
+
+function pier(f: Form, s: number) {
+  const w = outer - inner,
+    x = (s * (inner + outer)) / 2
+  // Seen from the side, forward is +x of the slab's own drawing.
+  const slab = (cx: number, width: number, depth: number, y0: number, y1: number, r: number) =>
+    f.at(cx + width / 2, 0, 0, 90, () => f.slab(profile(depth, y0, y1, r), 0, width, [], true))
+  f.use('plaster', flank)
+  slab(x, w, half, spring, top, 0.55)
+  // Rounded fins against the outer flank.
+  slab(s * (outer + 0.165), 0.33, 1.15, spring, 7, 0.3)
+  for (const t of [1, -1])
+    f.at(0, 0, 0, t > 0 ? 0 : 180, () => {
+      const c = t * x
+      f.use('plaster', face)
+      f.quad(
+        [c - w / 2, spring, half + 0.004],
+        [c + w / 2, spring, half + 0.004],
+        [c + w / 2, top - 0.55, half + 0.004],
+        [c - w / 2, top - 0.55, half + 0.004],
+      )
+      const head = profile(half + 0.004, spring, top + 0.004, 0.554).slice(2, 11)
+      for (let i = 1; i < head.length; i++) {
+        const [z, y] = head[i - 1],
+          [Z, Y] = head[i]
+        f.quad([c - w / 2, y, z], [c + w / 2, y, z], [c + w / 2, Y, Z], [c - w / 2, Y, Z])
+      }
+      teeth(f, c - w / 2, c + w / 2, spring + 0.1, top - 0.5, half + 0.009)
+      // Groove up the middle, between two thin fillets.
+      f.use('plaster', 0x4c4038)
+      f.quad(
+        [c - 0.022, spring, half + 0.008],
+        [c + 0.022, spring, half + 0.008],
+        [c + 0.022, top - 0.55, half + 0.008],
+        [c - 0.022, top - 0.55, half + 0.008],
+      )
+      f.use('plaster', face, 1.08)
+      for (const e of both) f.box(c + e * 0.045, spring, half + 0.01, 0.03, top - 0.55 - spring, 0.02)
+      // Pale rounded bands divide it into seven lengths.
+      f.use('plaster', band)
+      for (let y = spring + 2.38; y < top - 0.8; y += 2.38)
+        f.bar([c - w / 2 - 0.02, y, half], [c + w / 2 + 0.02, y, half], 0.17, 0.09)
+      const o = t * s * (outer + 0.165)
+      f.use('plaster', face)
+      f.quad(
+        [o - 0.165, spring, 1.154],
+        [o + 0.165, spring, 1.154],
+        [o + 0.165, 6.7, 1.154],
+        [o - 0.165, 6.7, 1.154],
+      )
+      teeth(f, o - 0.165, o + 0.165, spring + 0.1, 6.65, 1.158)
+    })
+  // Black fluted drum on a dark plinth.
+  f.use('stone', 0x3b3d42)
+  f.box(x + s * 0.1, 0, 0, 1.5, foot - 0.12, 2 * half + 0.62, 0.03)
+  f.box(x + s * 0.1, foot - 0.12, 0, 1.38, 0.12, 2 * half + 0.48, 0.02)
+  f.use('metal', black)
+  const b = w / 2 + 0.12,
+    d = half + 0.13
+  f.box(x, foot, 0, 2 * b - 0.04, spring - foot, 2 * d - 0.04)
+  const rows = 8
+  for (const t of both)
+    for (let i = 0; i < rows; i++) {
+      const u = x - b + 0.02 + ((i + 0.5) * (2 * b - 0.04)) / rows
+      f.tube(
+        [
+          [u, foot + 0.06, t * (d - 0.03)],
+          [u, spring - 0.06, t * (d - 0.03)],
+        ],
+        0.062,
+        8,
+      )
+    }
+  for (const t of both)
+    for (let i = 0; i < 26; i++) {
+      const v = -d + 0.06 + ((i + 0.5) * (2 * d - 0.12)) / 26
+      f.tube(
+        [
+          [x + t * (b - 0.03), foot + 0.06, v],
+          [x + t * (b - 0.03), spring - 0.06, v],
+        ],
+        0.062,
+        6,
+      )
+    }
+  f.use('metal', brass)
+  for (const y of [foot, spring - 0.05]) f.box(x, y, 0, 2 * b + 0.06, 0.05, 2 * d + 0.06, 0.012)
+}
+
+function hanging(f: Form) {
+  // Square beam, darker below.
+  f.use('wood', 0x8c8274)
+  f.box(0, 17.74, 0, 2 * inner + 0.1, 0.59, 0.62, 0.02)
+  f.use('wood', 0x3c3630)
+  f.box(0, 17.7, 0, 2 * inner, 0.04, 0.6)
+  // Boards down both sides hold the canvas straight.
+  f.use('wood', timber)
+  for (const s of both) f.box(s * 2.755, 5.97, 0, 0.29, 11.75, 0.11, 0.015)
+  // The head of the canvas hangs in six swags from its straps.
+  const swags: P[] = [[-2.615, 16.9]]
+  swags.push([2.615, 16.9])
+  for (let i = 5; i >= 0; i--)
+    for (let k = 0; k < 8; k++) {
+      const t = k / 8,
+        x = -2.615 + ((i + 1 - t) * 5.23) / 6
+      swags.push([x, 17.5 - 0.42 * Math.sqrt(1 - (2 * t - 1) ** 2)])
+    }
+  swags.push([-2.615, 17.5])
+  f.use('weave', 0x837667)
+  f.slab(swags, -0.02, 0.05, [], true)
+  f.use('wood', 0x6b5c4d)
+  for (let i = 1; i < 6; i++) f.box(-2.615 + (i * 5.23) / 6, 16.95, 0.035, 0.05, 0.8, 0.02)
+  // Bare linen behind the picture.
+  f.use('weave', 0xa89c86)
+  f.at(0, 0, 0, 180, () => f.slab(outline, -0.02, 0.03))
+}
+const outline: P[] = [
+  [-2.615, 5.9],
+  [-1.45, 5.43],
+  [0, 5.02],
+  [1.45, 5.48],
+  [2.615, 5.97],
+  [2.615, 16.97],
+  [-2.615, 16.97],
+]
+
+function roof(f: Form) {
+  f.use('plaster', navy)
+  f.lathe(
+    0,
+    0,
+    [
+      [3.9, 0],
+      [3.9, canopy - 0.03],
+      [3.93, canopy],
+      [3.93, canopy],
+      [4.36, canopy],
+      [4.36, canopy],
+      [4.38, canopy + 0.05],
+      [4.45, canopy + 0.05],
+      [4.45, canopy + 0.05],
+      [4.47, 0],
+    ].map(([y, r]) => [y, r]),
+    96,
+  )
+  // Two flood lamps lie on the rim and light the canvas.
+  f.use('metal', black)
+  for (const s of both) {
+    f.box(s * 0.75, 4.46, 3.4, 0.56, 0.22, 0.4, 0.04)
+    f.box(s * 0.75, 4.68, 3.38, 0.46, 0.07, 0.3, 0.03)
+  }
+  // Gold letters follow the curve. The apostrophe takes less room.
+  f.use('metal', 0xb9a47a)
+  const text = "PORTE D'ORSAY"
+  const room = [...text].map((c) => (c === "'" ? 0.45 : c === ' ' ? 0.7 : 1))
+  const unit = 2.6 / room.reduce((a, b) => a + b, 0)
+  let x = -1.3
+  ;[...text].forEach((c, i) => {
+    const a = (x + (room[i] * unit) / 2) / canopy
+    x += room[i] * unit
+    if (c === ' ') return
+    f.at(0, 0, 0, (-a * 180) / Math.PI, () =>
+      letters(f, c, 0, 4.07, canopy + 0.012, 0.13, 0.17, 0.024, 0.02),
+    )
+  })
+}
+
+function gates(f: Form) {
+  // Dark posts under the rim of the canopy.
+  f.use('metal', navy)
+  for (const s of both) f.box(s * 3.4, 0, 0, 0.24, 3.9, 1.1, 0.02)
+  // Wrought iron: spears joined by pointed arches that overlap.
+  f.use('metal', iron)
+  const n = 44,
+    l = -3.26,
+    pitch = 6.52 / n
+  for (let i = 0; i <= n; i++) {
+    const x = l + i * pitch
+    f.bar([x, 0.06, 0], [x, i % 2 ? 1.72 : 1.92, 0], 0.016)
+    const y = i % 2 ? 1.72 : 1.92
+    f.tri([x - 0.022, y, 0], [x + 0.022, y, 0], [x, y + 0.11, 0])
+    f.tri([x + 0.022, y, 0], [x - 0.022, y, 0], [x, y + 0.11, 0])
+    if (i + 4 > n) continue
+    for (const y0 of [0.12, 0.86]) {
+      const m = x + 2 * pitch
+      let p = [x, y0, 0.012] as const
+      for (let k = 1; k <= 6; k++) {
+        const t = k / 6,
+          q = [
+            x + (m - x) * (1 - Math.cos((t * Math.PI) / 2)),
+            y0 + 0.72 * Math.sin((t * Math.PI) / 2),
+            0.012,
+          ] as const
+        f.bar(p, q, 0.012)
+        f.bar([2 * m - p[0], p[1], -0.012], [2 * m - q[0], q[1], -0.012], 0.012)
+        p = q
+      }
+    }
+  }
+  for (const y of [0.06, 0.84, 1.6]) f.box(0, y, 0, 6.56, 0.03, 0.035)
+  // Four turnstiles before the grille.
+  for (const x of [-3, -1.75, 1.75, 3]) {
+    f.use('metal', iron)
+    f.box(x, 0, 0.75, 0.1, 1.02, 0.1)
+    f.box(x, 0, 0.75, 0.3, 0.05, 0.3)
+    f.box(x, 0.94, 0.75, 0.34, 0.12, 0.34, 0.02)
+    f.box(x + 0.32, 0, 0.75, 0.05, 1, 0.42)
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2 + 0.5
+      f.bar([x, 0.86, 0.75], [x + 0.42 * Math.cos(a), 0.86, 0.75 + 0.42 * Math.sin(a)], 0.035)
+    }
+  }
+  // The gatekeeper's booth stands in the middle.
+  f.use('wood', 0x4b433c)
+  f.box(0.08, 0.05, 0.75, 1.06, 2.2, 1, 0.012)
+  f.box(0.08, 2.25, 0.75, 1.16, 0.08, 1.1, 0.015)
+  f.use('wood', 0x3a332d)
+  f.box(0.08, 0, 0.75, 1.12, 0.08, 1.06)
+  for (const x of [-0.42, 0.08, 0.58]) f.box(x, 0.05, 1.26, 0.06, 2.2, 0.03)
+  f.use('plaster', 0xe4e0d2)
+  f.box(0.2, 1.45, 1.26, 0.24, 0.3, 0.012)
+}
+
+// Plank gates and fences close the footways on both sides. Plate II-49.
+function sides(f: Form) {
+  const leaf = (x0: number, x1: number, h: number) => {
+    const n = Math.round((x1 - x0) / 0.15),
+      w = (x1 - x0) / n
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (i + 0.5) * w,
+        y = h + 0.06 * f.vary(1) - 0.06
+      f.use('wood', board, f.vary(0.09))
+      f.slab(
+        [
+          [x - w / 2 + 0.006, 0.06],
+          [x + w / 2 - 0.006, 0.06],
+          [x + w / 2 - 0.006, y],
+          [x, y + 0.09],
+          [x - w / 2 + 0.006, y],
+        ],
+        -0.012,
+        0.024,
+        [],
+        true,
+      )
+    }
+    f.use('wood', board, 0.88)
+    for (const y of [0.35, h - 0.35]) f.box((x0 + x1) / 2, y, 0.032, x1 - x0, 0.12, 0.04)
+    f.bar([x0 + 0.06, 0.45, 0.034], [x1 - 0.06, h - 0.32, 0.034], 0.1, 0.035)
+  }
+  const post = (x: number) => {
+    f.use('wood', board, 0.8)
+    f.box(x, 0, 0, 0.16, 2.6, 0.16, 0.01)
+  }
+  for (const s of both) {
+    const a = 5.2,
+      b = 6.95,
+      c = 8.7
+    for (const x of [a - 0.1, c + 0.1]) post(s * x)
+    // Carts went through on the north side. One leaf stands open there.
+    if (s > 0) f.at(b, 0, 0, 82, () => leaf(-1.73, -0.02, 2.3))
+    else leaf(-b + 0.02, -a - 0.02, 2.3)
+    leaf(Math.min(s * c, s * b) + 0.02, Math.max(s * c, s * b) - 0.02, 2.3)
+    // The fence runs on to the river wall and to the houses.
+    leaf(Math.min(s * (c + 0.2), s * 12.4), Math.max(s * (c + 0.2), s * 12.4), 2)
+    post(s * 12.5)
+  }
+}
+
+// Two tram tracks with a slot for the current between the rails. They run up
+// to the gate from the town.
+// The town's own ground lies 3 cm higher than the bank, from 43 m out.
+const townEnd = { from: 42.6, to: 62, half: 7.35, top: 0.045 }
+function tracks(f: Form) {
+  const { from, to, top } = townEnd
+  // One strip of rail, eased up onto the town's ground.
+  const rail = (x: number, width: number, high: number) => {
+    const run = [
+      [3.6, high],
+      [from - 7, high],
+      [from - 0.1, top + high],
+      [to, top + high],
+    ]
+    for (let i = 0; i < 3; i++) {
+      const [z0, y0] = run[i],
+        [z1, y1] = run[i + 1]
+      f.quad(
+        [x - width / 2, y0, z0],
+        [x - width / 2, y1, z1],
+        [x + width / 2, y1, z1],
+        [x + width / 2, y0, z0],
+      )
+    }
+  }
+  for (const middle of [-0.93, 1.42]) {
+    // Worn bright on top, with the dark groove inside. The slot lies between.
+    for (const s of both) {
+      f.use('metal', 0xa39f96)
+      rail(middle + s * 0.72, 0.06, 0.012)
+      f.use('metal', 0x2a2a2c)
+      rail(middle + s * 0.665, 0.04, 0.01)
+    }
+    f.use('metal', 0x8d8a83)
+    for (const s of both) rail(middle + s * 0.045, 0.05, 0.011)
+  }
+}
+
+export function porteOrsay() {
+  const f = new Form(49)
+  for (const s of both) pier(f, s)
+  hanging(f)
+  roof(f)
+  gates(f)
+  sides(f)
+  tracks(f)
+  return f
+}
+// Hung in the frame of the building, see src/paintings.ts.
+export function orsayCanvas() {
+  painting('voguet', outline, 0, 0, 0.03, { tone: 0x5f6273 })
+  // Setts carry on over the town's ground to where the camera of A45693S stood.
+  const { from, to, half, top } = townEnd
+  groundBox(0, top - 0.5, (from + to) / 2, 2 * half, 0.5, to - from, 0xcdc8c1)
+}

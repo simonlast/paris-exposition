@@ -1,3 +1,5 @@
+import { hangSigns } from './signs/relief.ts'
+import { placeSigns } from './signs/places.ts'
 import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
@@ -10,6 +12,7 @@ import { britishCrown } from './britishCrown.ts'
 import { britishSide } from './britishSide.ts'
 import { britishLantern } from './britishLantern.ts'
 import * as T from 'three'
+import { paleShadow } from './south/cathedralGlass.ts'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
@@ -97,6 +100,7 @@ export function pavilions(
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   life()
+  placeSigns()
   probe?.mark?.('furniture')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
   function advanceTrees(
@@ -112,6 +116,7 @@ export function pavilions(
   quayHall(scene)
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
+  hangSigns(scene, 3)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
@@ -121,6 +126,7 @@ export function pavilions(
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   })
+  const amberShadow = paleShadow()
   let canopy: ReturnType<typeof canopyFinish> | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
@@ -155,6 +161,16 @@ export function pavilions(
     }
     if (name === 'patterned brick') {
       obj.material = finishes.brick
+      return
+    }
+    if (name === 'esplanade lifts') {
+      obj.material = finishes.lifts
+      return
+    }
+    if (name === 'cathedral glass') {
+      obj.material = finishes.amber
+      obj.customDepthMaterial = amberShadow
+      obj.userData.customFinish = true
       return
     }
     if (name === 'gallery marble') {
@@ -226,7 +242,12 @@ export function pavilions(
     #endif
     diffuseColor.rgb*=mix(1.,shade,damp);
     float variation=clamp(1.06*pigment+.66*cloud+(.158-stain)*.205,-.37,.26);
-    diffuseColor.rgb*=1.+variation*vec3(.90,1.,1.13);
+    // Vertex paint with no alpha is a fresh lime coat. See gantTile.ts.
+    float fresh=0.;
+    #ifdef USE_COLOR_ALPHA
+      fresh=1.-vColor.a;
+    #endif
+    diffuseColor.rgb*=(1.+variation*(1.-.85*fresh)*vec3(.90,1.,1.13))*(1.+.05*fresh);
     #ifndef USE_AOMAP
     diffuseColor.rgb*=1.-(vWorld.y<.08?.135*seam:0.);
     #endif`,

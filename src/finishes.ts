@@ -13,6 +13,8 @@ export const finishes = {
   paint: 7,
   gilt: 8,
   shopfront: 9,
+  // Smooth white plaster a few months old, with no panel joints.
+  coat: 10,
 } as const
 export type Finish = keyof typeof finishes
 
@@ -24,6 +26,11 @@ const named = new Map<number, Finish>([
   [0x4e5048, 'shopfront'],
   [0x526570, 'zinc'],
   [0x505865, 'slate'],
+  // The Ganterie. A47096S and A47967S show one even white.
+  [0xefe9dc, 'coat'],
+  [0xf3efe5, 'coat'],
+  [0xf7f3ea, 'coat'],
+  [0xd8d2c5, 'coat'],
 ])
 
 export function classify(color: number): Finish {

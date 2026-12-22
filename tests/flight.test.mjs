@@ -15,6 +15,7 @@ import {
 } from '../src/flight.ts'
 import { places, walkable, walkingEye } from '../src/model.ts'
 import { parseBookmark, bookmark } from '../src/bookmark.ts'
+import { comparisonViews, departure } from '../src/matches.ts'
 
 const turn = (a, b) => ((((b - a) % 360) + 540) % 360) - 180
 function check(from, to, name) {
@@ -164,5 +165,25 @@ test('Addresses hold any height up to the map, and old links still parse', () =>
     '#0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530%2C2.5%2C0.5%2C0.5&build=abc&vp=1x1',
   )
   assert.equal(old.options.get('detail'), 'A45530,2.5,0.5,0.5')
-  assert.equal(parseBookmark('#0,0,0,900,0,0,1,-1,explore'), undefined)
+  assert.equal(parseBookmark('#0,0,0,1200,0,0,1,-1,explore'), undefined)
+})
+test('Nobody is pulled back from the camera of a photograph', () => {
+  for (const m of comparisonViews) {
+    const { view, fov } = departure(m, 1.6)
+    assert.deepEqual([view.x, view.z, view.y], [m.x, m.z, m.eye], m.id)
+    assert.ok(fov >= m.fov - 1e-9 && fov < 90, m.id)
+    const hash = bookmark({ view, index: 0, screen: 'explore' }, new URLSearchParams({ fov }))
+    const kept = parseBookmark(hash)
+    assert.ok(kept && Math.abs(kept.view.y - m.eye) < 1e-3, m.id + ' link')
+    for (const [dx, dz] of [
+      [0.1, 0],
+      [-0.1, 0],
+      [0, 0.1],
+      [0, -0.1],
+    ]) {
+      const v = { ...view }
+      move(v, dx, dz)
+      assert.ok(Math.hypot(v.x - m.x, v.z - m.z) < 0.15, m.id + ' jumps')
+    }
+  }
 })

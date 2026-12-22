@@ -318,6 +318,8 @@ const bend = `
 `
 const light = `
   #include <lights_fragment_end>
+  // Deep inside, light still arrives through the leaves above, greener at
+  // every pass, and from the pale ground below.
   float open=mix(.08,2.3,vLeaf.x);
   #if NUM_DIR_LIGHTS > 0
     float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
@@ -332,13 +334,26 @@ const light = `
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
   reflectedLight.indirectDiffuse*=open*green;
+  #ifdef USE_ENVMAP
+    // From below, a leaf shows the sky it lets through.
+    // Single leaves glow yellow against it, and layers of them close up dark.
+    float layer=smoothstep(.06,.62,vLeaf.x)*(.55+.9*vLeaf.w);
+    vec3 through=mix(vec3(.3,.34,.3),vec3(3.4,3.3,2.),layer*layer)*(1.-(roundness<.3?.3:0.)*smoothstep(.12,.0,abs(vLeaf.y)));
+    float beneath=-(vec4(normal,0.)*viewMatrix).y;
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.16,.22,.07)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
+  #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,2.6)*(gl_FrontFacing?1.5:.5);
 `
 type Pull = { veins: boolean; map: T.DataTexture; trees: T.DataTexture; batches: number; leaves: number }
 function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: Pull) {
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
-  material.defines = { ...material.defines, SUN_TAPS: 5, ...(pull && { PULL: '' }) }
+  material.defines = {
+    ...material.defines,
+    SUN_TAPS: 5,
+    CROWN_LIGHT: '.38',
+    ...(pull && { PULL: '' }),
+  }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.crown = { value: crown }
@@ -404,7 +419,7 @@ function shell(whole: T.BufferGeometry) {
 // For belts of trees nobody walks up to: crown only, and no wind. Scale an
 // instance by treeScale(height). Instance matrices must be in world space,
 // because the sun's path reads them directly.
-export function distantCrown(tree: Tree, form: number, leaves = 300) {
+export function distantCrown(tree: Tree, form: number, leaves = 240) {
   return { geometry: crownGeometry(tree, leaves, leafShape('chip', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree), 0.55) }
 }
 
@@ -419,7 +434,7 @@ crownDepth.onBeforeCompile = (shader) => {
 crownDepth.customProgramCacheKey = () => 'tree-depth'
 
 // Trees inside a grove stand behind their neighbours on every side.
-type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; reach: number; low: number; deep: boolean; habit: number }
+type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; reach: number; low: number; hidden: number; habit: number }
 export function plantCrowns(
   scene: T.Scene,
   grown: Tree[],
@@ -444,7 +459,7 @@ export function plantCrowns(
         centre: new T.Vector3(t.x, t.height * 0.55, t.z),
         reach: tree.radius * matrix.getMaxScaleOnAxis(),
         low: tree.base * matrix.elements[5],
-        deep: deep(t),
+        hidden: deep(t) ? 5 : t.within ? 2.6 : 1,
         habit: habitOf(t),
       }
     })
@@ -493,14 +508,15 @@ export function plantCrowns(
     const bounds = staticBatches()
     const plain = crownMaterial(clock, crown, 0.5)
     const mirrored = crownGeometry(tree, 360, shape('chip'))
-    const flecks = crownGeometry(tree, 2600, shape('chip'), 0.78)
+    // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
+    const flecks = crownGeometry(tree, 3000, shape('fan'), 0.64)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
         [limbs.get(0.055)!, bark, [reflectedCity, lampShadow]],
         [mirrored, plain, [reflectedCity]],
         [flecks, plain, [lampShadow]],
       ] as const) {
-        const shown = g === mirrored ? group.filter((site) => !site.deep) : group
+        const shown = g === mirrored ? group.filter((site) => site.hidden < 5) : group
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g), m, shown.length)
         mesh.geometry.setAttribute('habit', new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1))
@@ -522,11 +538,11 @@ export function plantCrowns(
   return (distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number, eye: T.Vector3) => {
     for (const { sites, batches } of forms) {
       const counts = batches.map(() => 0), moved = batches.map(() => false)
-      for (const { matrix, box, centre, reach, low, deep, habit } of sites) {
+      for (const { matrix, box, centre, reach, low, hidden, habit } of sites) {
         const actual = distanceTo(box, centre, reach, low)
         if (actual < 0) continue
         // From the ground, the edge of a grove hides most of what is behind.
-        const distance = deep && eye.y < 8 ? actual * T.MathUtils.lerp(1, 5, T.MathUtils.smoothstep(actual, 25, 60)) : actual
+        const distance = hidden > 1 && eye.y < 8 ? actual * T.MathUtils.lerp(1, hidden, T.MathUtils.smoothstep(actual, 25, 60)) : actual
         const i = crownLevels.findIndex(({ to }) => distance <= to)
         const { stems, trees, habits, slots } = batches[i]
         const row = trees.image.data as Float32Array

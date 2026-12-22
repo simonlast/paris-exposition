@@ -18,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, or the steps of the first view
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, or each photo comparison in turn
         type: choice
-        options: [all, shaders, passes, frame, first]
+        options: [all, shaders, passes, frame, first, comparisons]
         default: all
 permissions:
   contents: read
@@ -57,6 +57,12 @@ jobs:
         if: inputs.measure == 'first'
         run: |
           { echo '```'; node tools/firstView.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Each photo comparison
+        if: inputs.measure == 'comparisons'
+        run: |
+          npx vite build --base=./
+          { echo '```'; node tools/comparisonCost.mjs --gpu --from=A45712S --steps=12
+            node tools/comparisonCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - run: npm run perf:check -- --gpu
         if: (inputs.measure || 'all') == 'all'
       # Loading time, for this revision and for the main before it.

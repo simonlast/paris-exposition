@@ -2,6 +2,7 @@ import * as T from 'three'
 import { closeCity } from '../kit.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
+import { countryside } from './countryside.ts'
 import { geometry, surveyed } from './paris.ts'
 
 // The picture holds baked light and turf. A second one holds metres from the
@@ -11,6 +12,13 @@ const streets = `
   vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
   vec2 plate=texture2D(plan,spot).rg;
   float road=texture2D(kerbs,spot).r*12.-6.;
+  // Past the first picture a coarser one goes on to the edge of the survey.
+  float beyond=step(.4995,max(abs(spot.x-.5),abs(spot.y-.5)));
+  if(beyond>.5) {
+    vec3 wide=texture2D(outskirts,vGround/6540.+.5).rgb;
+    plate=vec2(min(1.,wide.r*2.3),wide.g);
+    road=mix(-3.,3.,wide.b);
+  }
   float px=max(length(fwidth(vGround)),.001);
   float grain=noise2(vGround*1.7)*.5+noise2(vGround*.21)*.5;
   float patches=noise2(vGround*.045);
@@ -20,7 +28,7 @@ const streets = `
   float kerb=clamp((.17+.5*px-abs(road+.15))/px,0.,1.)*min(1.,.34/px);
   // The gutter holds damp and dust.
   float gutter=smoothstep(-.02,.02+px,road)*(1.-smoothstep(.15,.6+px,road));
-  vec3 setts=vec3(.118,.113,.106)*(.72+.5*grain)*(.86+.28*patches);
+  vec3 setts=vec3(.128,.128,.127)*(.72+.5*grain)*(.86+.28*patches);
   setts*=1.-.20*train(vGround.x/.19+.5*floor(vGround.y/.14),0.,.13,px/.19);
   vec3 pale=vec3(.285,.268,.238)*(.78+.4*grain);
   vec3 earth=mix(vec3(.255,.236,.200),vec3(.215,.205,.184),smoothstep(.2,.8,patches))*(.72+.5*grain);
@@ -40,7 +48,7 @@ const streets = `
 export function city(scene: T.Scene) {
   const plan = surveyed()
   if (!plan) return
-  const material = houseMaterial()
+  const material = houseMaterial(plan.outskirts)
   const add = (shape: T.BufferGeometry, finish: T.Material, name: string) => {
     const mesh = new T.Mesh(shape, finish)
     mesh.name = name
@@ -52,6 +60,7 @@ export function city(scene: T.Scene) {
   for (const part of plan.houses) {
     const mesh = add(geometry(part.shape), material, 'Paris houses')
     mesh.scale.setScalar(0.1)
+    mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
   }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
@@ -65,15 +74,17 @@ export function city(scene: T.Scene) {
   paving.onBeforeCompile = (s) => {
     s.uniforms.plan = { value: plan.picture }
     s.uniforms.kerbs = { value: plan.kerbs }
+    s.uniforms.outskirts = { value: plan.outskirts }
     s.vertexShader =
       'varying vec2 vGround;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGround=position.xz;')
     s.fragmentShader =
-      'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs;\n' +
+      'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', streets)
         .replace('#include <opaque_fragment>', distantAir())
   }
   add(geometry(plan.ground), paving, 'Paris streets').position.y = 0.03
+  countryside(scene)
 }

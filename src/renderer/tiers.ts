@@ -115,7 +115,8 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
 const kept = new WeakMap<T.BufferGeometry, { size: T.Vector3; shapes: T.BufferGeometry[] }>()
 export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
   const known = kept.get(shape)
-  if (known?.size.equals(size)) return known.shapes
+  // A turned instance can measure a hair off its size.
+  if (known && known.size.distanceTo(size) < 1e-4) return known.shapes
   const shapes = [shape]
   for (const cell of cells.slice(1)) {
     const last = shapes[shapes.length - 1]
@@ -123,7 +124,8 @@ export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
   }
   return shapes
 }
-// Tiers made in advance by the workshop, for templates drawn at this size.
+// Tiers made in advance, by the workshop or by a template that knows better
+// than simplify() what to leave out, for templates drawn at this size.
 export function keepTiers(shape: T.BufferGeometry, size: T.Vector3, shapes: T.BufferGeometry[]) {
   kept.set(shape, { size, shapes })
 }

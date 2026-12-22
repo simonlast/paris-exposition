@@ -4,29 +4,14 @@
 
 [All views](../climb.md)
 
-## A45403
-
-**Monaco · North front** · matters 4 of 5
-
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 51 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
-2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
-3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
-
 ## A47136S
 
 **Belgium** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 52 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 51 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -34,14 +19,38 @@
 2. The upper part of the building is too simple. The photograph shows carved figures along the side as well as the front, many stepped blocks and a low dome on top, and tower corners with sculpture; the scene has blank side panels, a plain box roof and bare tower blocks.
 3. The setting on the right is empty. The photograph shows a hedge and grass along the wall, bare-branched trees in front of the tower and a lower stage at its foot; the scene has open sand, a bare smooth tower wall and a long row of extra windows.
 
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. Carving: a long row of figures on the side, small reliefs below it and statues on the tower. The scene has blank brown boards, and on the front a lump with a stepped pixel edge.
+2. Skyline: a drum with an ornamented edge over receding tiers, broken by blocks and slabs. The scene has a plain box with a lid.
+3. Garden: hedge, grass, flower boxes under three windows, a slim evergreen, a white lattice and trees before the tower. The scene has bare paving.
+4. The left wing with its grilled window, the great mast with a furled flag, and the tall double lamp are missing.
+5. Windows and doors are black sheets with thin bars. The photograph has patterned iron grilles and stepped jambs.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Frieze and name | fail | fail | Melted slab with a pixel edge on black board |
+| Porch and steps | fail | fail | The left wing is missing |
+| Crown and side frieze | fail | fail | Three blank boards for a row of figures |
+| Tower | fail | fail | Boxes for statues |
+| Double lamp and trees | fail | fail | The lamp is missing |
+| Windows, hedge and lattice | fail | fail | The garden is missing |
+| Frieze, a few steps away | fail |  | Lumps like melted soap |
+| Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
+| Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
+
+**Next:** Judged on the old front. Draw it again when the rebuilt front and frieze are released.
+
 ## A45678S
 
 **Poland · Court and Kuna’s Rhythm** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45678S.webp" width="300" alt="Photograph A45678S"> | <img src="../../critique/pictures/A45678S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 47 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45678S.webp" width="300" alt="Photograph A45678S"> | <img src="../../critique/pictures/A45678S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45678S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 47 | 48 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -49,14 +58,37 @@
 2. The stepped crest over the door has the wrong shape. The photograph has four rows of broad curved scales merging into a smooth white surface with wide gold hollows; the scene has five rows of separate flat trapezoids with pointed pyramids below small gold chips.
 3. Surfaces are blank. The plinth should be polished dark marble with pale veins and blotches, the ground coarse gravel, and the left panel covered in plant ornament; the scene has flat brown, smooth grey ground and a few thin lines.
 
+## A45403
+
+**Monaco · North front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 51 | 59 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
+2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
+3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
+
+**release 9, release check: 2 of 4 off**
+
+light 1.5 · art 1.5 · planting 2
+
+1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
+2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
+3. The big agaves and flowers in the pots are missing.
+
 ## A46201
 
 **Czechoslovakia · Garden in September** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46201.webp" width="300" alt="Photograph A46201"> | <img src="../../critique/pictures/A46201/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 39 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46201.webp" width="300" alt="Photograph A46201"> | <img src="../../critique/pictures/A46201/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46201/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 39 | 41 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -68,10 +100,10 @@
 
 **Porte de la Concorde · Statue of welcome** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-23.webp" width="300" alt="Photograph CNAM-II-23"> | <img src="../../critique/pictures/CNAM-II-23/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 43 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-23.webp" width="300" alt="Photograph CNAM-II-23"> | <img src="../../critique/pictures/CNAM-II-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-23/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 43 | 43 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -83,10 +115,10 @@
 
 **Czechoslovakia · Prow and fountain** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45401S.webp" width="300" alt="Photograph A45401S"> | <img src="../../critique/pictures/A45401S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 52 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45401S.webp" width="300" alt="Photograph A45401S"> | <img src="../../critique/pictures/A45401S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45401S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 51 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -98,10 +130,10 @@
 
 **Sweden · Portico and urn** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45526.webp" width="300" alt="Photograph A45526"> | <img src="../../critique/pictures/A45526/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 55 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45526.webp" width="300" alt="Photograph A45526"> | <img src="../../critique/pictures/A45526/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45526/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 56 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -113,25 +145,25 @@
 
 **Sweden · Avenue side and curved entrance** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46147S.webp" width="300" alt="Photograph A46147S"> | <img src="../../critique/pictures/A46147S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 31 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46147S.webp" width="300" alt="Photograph A46147S"> | <img src="../../critique/pictures/A46147S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46147S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 31 | 32 |
 
 **release 8, first look: 3 of 4 off**
 
 1. Leaves overhead: the photograph has open branches with sunlit yellow-green leaves and sky between them, leaving the porch, roof edge and column tops clear. The scene has a heavy, near-black mass hanging across the middle that hides the top half of the building.
 2. Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.
-3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler.
+3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler. *Does not count: the fallen leaves.*
 
 ## A46150S
 
 **Japan · Entrance and Belgian tower** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46150S.webp" width="300" alt="Photograph A46150S"> | <img src="../../critique/pictures/A46150S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 47 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A46150S.webp" width="300" alt="Photograph A46150S"> | <img src="../../critique/pictures/A46150S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46150S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 47 | 47 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -143,10 +175,10 @@
 
 **Sweden · Along the basin** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 49 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 49 | 50 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -158,10 +190,10 @@
 
 **Poland · Front across the basin** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 65 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 65 | 65 |
 
 - **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
 
@@ -175,10 +207,10 @@
 
 **Japan · House and garden wing** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45712S.webp" width="300" alt="Photograph A45712S"> | <img src="../../critique/pictures/A45712S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 55 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45712S.webp" width="300" alt="Photograph A45712S"> | <img src="../../critique/pictures/A45712S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45712S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 55 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -190,10 +222,10 @@
 
 **Japan · Garden veranda** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47063S.webp" width="300" alt="Photograph A47063S"> | <img src="../../critique/pictures/A47063S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 60 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47063S.webp" width="300" alt="Photograph A47063S"> | <img src="../../critique/pictures/A47063S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47063S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 60 | 61 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -205,10 +237,10 @@
 
 **Japan · Garden side and annexe** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-82.webp" width="300" alt="Photograph CNAM-II-82"> | <img src="../../critique/pictures/CNAM-II-82/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 43 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-82.webp" width="300" alt="Photograph CNAM-II-82"> | <img src="../../critique/pictures/CNAM-II-82/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-82/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 43 | 43 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -220,10 +252,10 @@
 
 **Poland · Rear gate** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45411S.webp" width="300" alt="Photograph A45411S"> | <img src="../../critique/pictures/A45411S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 44 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45411S.webp" width="300" alt="Photograph A45411S"> | <img src="../../critique/pictures/A45411S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45411S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 44 | 45 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -235,13 +267,13 @@
 
 **Porte de la Concorde · Ring of piers** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47212S.webp" width="300" alt="Photograph A47212S"> | <img src="../../critique/pictures/A47212S/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 49 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47212S.webp" width="300" alt="Photograph A47212S"> | <img src="../../critique/pictures/A47212S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47212S/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 49 | 49 |
 
 **release 8, first look: 2 of 4 off**
 
-1. Trees: the photograph has a full tree directly behind the statue and between the towers, and light, twiggy autumn crowns on both sides. The scene leaves bare sky behind the statue and has solid, dark green masses at the sides.
+1. Trees: the photograph has a full tree directly behind the statue and between the towers, and light, twiggy autumn crowns on both sides. The scene leaves bare sky behind the statue and has solid, dark green masses at the sides. *Does not count: the autumn crowns. The missing tree still counts.*
 2. Low gate posts on both sides: the photograph shows close ranks of stone posts with several tall blocks overlapping at right. The scene has a thin, evenly spaced single row with black railings and far fewer tall blocks; the tall ornate street lamp at right is also missing.
 3. Foreground: the photograph shows one plain, even road up to a straight kerb. The scene has a pale curved path between two dark grey areas with hard edges, which draws the eye and is not in the photograph.

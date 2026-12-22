@@ -80,7 +80,7 @@ export async function world(
   if (probe) renderer.info.autoReset = false
   const gl = renderer.getContext() as WebGL2RenderingContext
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(56, 1, 0.12, 2500)
+    camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
   const { water, mirror, reflection } = riverSurface(scene, air)
@@ -187,7 +187,7 @@ export async function world(
     h: number
     nativePixels?: boolean
   }
-  const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
+  const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
     if (probe) {
       probe.frame(v)
       renderer.info.reset()
@@ -214,7 +214,7 @@ export async function world(
     // Aloft nothing stands close to the eye. Depth is shared out from the near
     // plane, so move it forward or distant surfaces flicker through each other.
     camera.near = lens?.near ?? Math.max(0.12, v.y * 0.01, (v.y - 50) * 0.1)
-    camera.fov = lens?.fov ?? (w < h ? 70 : 55)
+    camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
       camera.setViewOffset(
@@ -339,7 +339,16 @@ export async function world(
     }
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
-    contact(renderer, scene, camera, 1, lens?.ev, !lens)
+    contact(
+      renderer,
+      scene,
+      camera,
+      1,
+      lens?.ev,
+      !lens,
+      air.uniforms.solarDirection.value,
+      1 - air.uniforms.cloudCover.value,
+    )
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     prepareRest?.()

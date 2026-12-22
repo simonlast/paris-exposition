@@ -3,15 +3,119 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#161514" />
+    <meta name="theme-color" content="#ece4d9" />
     <title>Paris 1925 · Exposition Internationale</title>
     <meta
       name="description"
       content="Walk the 1925 Paris decorative arts exhibition, trace its plan and explore the photographic archive."
     />
     <link rel="icon" href="./mark.svg" />
+    <link rel="preload" as="image" href="./photos/archive/poster-bonfils.jpg" fetchpriority="high" />
+    <style>
+      /* Robert Bonfils' official poster fills the wait, before any script runs.
+         Its source is in the archive. */
+      #poster {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: #ece4d9;
+        color: #262525;
+        cursor: progress;
+        transition:
+          opacity 0.9s ease-in-out,
+          visibility 0s 0.9s;
+      }
+      #poster img {
+        display: block;
+        min-height: 0;
+        max-width: 100%;
+        max-height: calc(100% - 84px);
+        transition: transform 0.9s ease-in;
+      }
+      /* A double red rule, as in the border, grows while the scene is made. */
+      #poster span {
+        position: relative;
+        width: 150px;
+        height: 18px;
+        font:
+          600 14px/18px 'DM Sans Variable',
+          'Futura',
+          sans-serif;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+        text-transform: uppercase;
+        color: #26252500;
+        transition: color 0.6s 0.3s;
+      }
+      #poster span::before {
+        content: '';
+        position: absolute;
+        inset: 6px 0 auto;
+        height: 2px;
+        border: solid #e0383b;
+        border-width: 1px 0;
+        transform-origin: 0 0;
+        animation: print 14s cubic-bezier(0.1, 0.6, 0.4, 1) both;
+        transition: opacity 0.4s;
+      }
+      @keyframes print {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(0.94);
+        }
+      }
+      #poster.ready {
+        cursor: pointer;
+      }
+      #poster.ready span {
+        color: #262525;
+      }
+      #poster.ready span::before {
+        opacity: 0;
+      }
+      #poster.gone {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #poster.gone img {
+        transform: scale(1.12);
+      }
+      #poster:focus-visible {
+        outline: none;
+      }
+      #poster:focus-visible span {
+        text-decoration: underline;
+        text-underline-offset: 6px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #poster.gone img {
+          transform: none;
+        }
+      }
+    </style>
   </head>
-  <body style="margin: 0; background: #161514">
+  <body style="margin: 0; background: #ece4d9">
+    <button id="poster" aria-label="Enter the 1925 exhibition">
+      <img
+        src="./photos/archive/poster-bonfils.jpg"
+        width="1250"
+        height="1920"
+        style="width: auto; height: auto"
+        alt=""
+      />
+      <span aria-hidden="true">Enter</span>
+    </button>
     <canvas id="view" style="width: 100%; height: 100%; position: fixed"></canvas>
     <div id="app"></div>
     <script type="module" src="/src/start.ts"></script>

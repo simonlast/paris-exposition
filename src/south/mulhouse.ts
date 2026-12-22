@@ -6,7 +6,8 @@ import { group } from '../kit.ts'
 import { house } from './mulhouseHouse.ts'
 import { lyon } from './lyon.ts'
 import { vacherot } from './vacherot.ts'
-import { nancy, roubaix } from './nancy.ts'
+import { nancy } from './nancy.ts'
+import { roubaix } from './roubaix.ts'
 
 const parts: Record<string, () => void> = {
   '14': nancy,

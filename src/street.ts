@@ -7,6 +7,7 @@ import { enamel } from './enamel.ts'
 import { cecil } from './cecil.ts'
 import { alexandre } from './alexandre.ts'
 import { weil } from './weil.ts'
+import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
@@ -132,7 +133,8 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
       })
       mesh.layers.set(mat.transparent ? 3 : layer)
       mesh.receiveShadow = true
-      mesh.castShadow = !mat.transparent && shape !== bead
+      // Strokes finer than a texel of the street map draw their own shade.
+      mesh.castShadow = !mat.transparent && shape !== bead && !mat.userData.fine
       scene.add(mesh)
       if (support) registerBacking(mesh, support.frame, support.wall, support.bounds)
       if (!mat.transparent) detail.register(mesh, layer, shape === bead, cut)
@@ -683,7 +685,11 @@ function block(
       // The thin glint on the top arris continues across the whole return.
       put(fillet, stone, ivory, 0, 4.245, 0.095, 5.637, 0.006, 0.006)
     }
-    const half = delza || lina ? delzaFrame.width / 2 : 1.472
+    // Plate X shows the same carved returns at Weil: two half-rounds with a
+    // meandering cut, 70 cm to the turn, on either side of a 3.18 m opening.
+    const furrier = side > 0 && z === -galleryAt(-1, 1).edges[1]
+    const carved = delza || lina || furrier
+    const half = carved ? delzaFrame.width / 2 : 1.472
     const jamb = 2.75 + projection / 2 - half
     for (const i of both) {
       put(
@@ -692,7 +698,7 @@ function block(
         plaster,
         i * (half + jamb / 2),
         2.029,
-        delza || lina ? -0.427 : -0.27,
+        carved ? -0.427 : -0.27,
         jamb,
         4.21,
         0.496,
@@ -708,7 +714,7 @@ function block(
         put(cube, stucco, 0xb8b0a2, centre + 0.04 * i, 0.171, -0.135, jamb + 0.08, 0.075, 0.633)
       } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
       // In A47154 the sharp ridges have the same pitch as on DELZA.
-      if (delza || lina) {
+      if (carved) {
         put(carvedJamb(i, 2, delza), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
       } else {
         const pitch = jamb / 2
@@ -724,11 +730,11 @@ function block(
       if (delza) workshop(put, m).endShop(true)
       else endShop(false)
     } else {
-      if (side > 0 && z === -galleryAt(-1, 1).edges[1]) {
+      if (furrier) {
         // The front was measured in metres. Its sign clears the lower impost
         // of this passage, so only the wall around it follows the lintel.
-        at(side * 11.25, y, z, Math.PI)
-        return weil(put, m, cube, plane)
+        at(side * 11.25, y, z + weilSetback, Math.PI)
+        return weil(put, m, cube)
       }
       if (side < 0 && z === -galleryAt(-1, -1).edges[1]) return jungmann(put, m, cube, plane)
       room(2.95, 4.18, 0x372d22)
@@ -1150,6 +1156,7 @@ function block(
     }
   }
 }
+const displayRange = 45
 export function street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
   const detail = detailSet(scene)
@@ -1166,7 +1173,24 @@ export function street(scene: T.Scene, m: Finishes) {
     b.flush()
     return glass
   })
+  // Goods behind glass are too fine to read from afar. The woodwork, signs
+  // and panes of each front stay in every view.
+  const displays = [
+    { site: new T.Vector3(-11.25, 2, -14.96), stock: m.simultane },
+    {
+      site: new T.Vector3(14, 2, -24.7),
+      stock: m.emailles.filter((s) => !/wood/.test(s.geometry.name)),
+    },
+    {
+      site: new T.Vector3(11.25, 2, -46.5),
+      stock: m.weil.filter((s) => !/wood|gloss/.test(s.geometry.name)),
+    },
+  ]
   return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, frustum: T.Frustum, fixed = false) => {
+    for (const { site, stock } of displays) {
+      const near = camera.position.distanceTo(site) < displayRange
+      for (const { material } of stock) material.visible = near
+    }
     detail.select(camera, renderer.domElement.height, fixed)
     const visible =
       Math.abs(camera.position.x) < 8.49 && Math.abs(camera.position.z) < 88 && camera.position.y < 14
