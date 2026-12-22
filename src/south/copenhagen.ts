@@ -464,12 +464,12 @@ function stairs() {
 // the porcelain name, as far as ROYALE and a round letter past the middle, was
 // read from CNAM-II-74 and plates 137 and 138 of La Construction moderne.
 // Centred at the measured pitch, only the full name of the factory fits it.
-const broad: Record<string, number> = { A: 0.45, M: 0.5, O: 0.43, C: 0.4, U: 0.39, N: 0.4, G: 0.42 }
+const broad: Record<string, number> = { A: 0.5, M: 0.47, O: 0.45, C: 0.4, U: 0.39, N: 0.4, G: 0.42 }
 function name(text: string) {
-  const pitch = 0.24,
-    h = 0.196,
+  const pitch = 0.214,
+    h = 0.18,
     parts: T.BufferGeometry[] = []
-  const wide = (c: string) => (c === 'I' ? 0.5 : c === ' ' ? 0.72 : c === 'M' ? 1.15 : 1)
+  const wide = (c: string) => (c === 'I' ? 0.5 : c === ' ' ? 1.4 : c === 'M' ? 1.15 : 1)
   const total = [...text].reduce((s, c) => s + wide(c), 0) * pitch
   let at = total / 2
   for (const c of text) {
