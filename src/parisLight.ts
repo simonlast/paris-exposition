@@ -187,6 +187,13 @@ function exposure(id: string) {
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
       return { sun: paris(280, 12), haze: 0.94, strength: 1.6, sky: 0.86, environment: 0.7 }
+    // Low winter sun on the door side, and the workshop windows in September.
+    case 'A47963':
+      return { sun: paris(334, 11.2), haze: 0.6, strength: 3.4, sky: 0.86, environment: 0.7 }
+    case 'A47092S':
+      return { sun: paris(264, 9.6), haze: 0.7, strength: 2.8, sky: 0.86, environment: 0.7 }
+    case 'A47970':
+      return { sun: paris(262, 9.8), haze: 0.85, strength: 2.3, sky: 0.86, environment: 0.7 }
     case 'A45517S':
       return { sun: paris(169, 9.5), haze: 0.7, strength: 2.8, sky: 0.86, environment: 0.7 }
     case 'A46166S':

@@ -53,8 +53,15 @@ import { avenueLamps } from './south/avenueLamps.ts'
 // draw their numbers, or every later tree would change.
 const open = (x: number, z: number) => inStation(x, z, 0.3) || walkable(x, z)
 
-function bed(x: number, z: number, w: number, d: number, flowers: 'scarlet' | 'mixed' = 'mixed') {
-  flowerBed(x, z, w, d, { flowers })
+function bed(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  flowers: 'scarlet' | 'mixed' = 'mixed',
+  drawn = true,
+) {
+  if (drawn) flowerBed(x, z, w, d, { flowers })
   // The former beds drew two samples a metre. Later trees depend on them.
   for (let j = 0; j < Math.min(d, 28); j++) for (let i = 0; i < 2; i++) rnd()
 }
@@ -480,7 +487,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     // The street between the gardens is only paving, and this bed ends south
     // of it. Keep the samples of the longer beds that stood here before.
     for (let i = 0; i < (s < 0 ? 64 : 32); i++) rnd()
-    flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
+    // A47970 shows none on the west side.
+    if (s > 0) flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
     if (s > 0) bed(15, 226, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
