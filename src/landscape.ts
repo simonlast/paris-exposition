@@ -8,6 +8,7 @@ import { cone, flowerBed, lawn } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
+import { esplanadeTrees, inGrove } from './esplanadeTrees.ts'
 import { forecourtGarden, forecourtTrees } from './forecourt.ts'
 import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
@@ -533,10 +534,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
-  const cours = [...coursTrees(), ...forecourtTrees()]
+  const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees()]
   const kept = trees
     .concat(quayRoadTrees)
-    .filter((t) => cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
+    .filter((t) => !inGrove(t.x, t.z) && cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
