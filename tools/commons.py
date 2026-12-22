@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 cache = Path('research/raw/commons')
 cache.mkdir(parents=True, exist_ok=True)
 session = requests.Session()
-session.headers.update({'User-Agent': 'Paris1925Atlas/0.1 (https://github.com/simonlast/paris-exposition)'})
+session.headers.update({'User-Agent': 'photo-catalogue/0.1'})
 def keep(path, url):
     for attempt in range(4):
         if path.exists(): return path

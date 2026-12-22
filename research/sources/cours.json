@@ -8,6 +8,16 @@
    "src/banner.webp"
   ]
  },
+ "CNAM-II-23": {
+  "supports": [
+   "C"
+  ]
+ },
+ "CNAM-II-82": {
+  "supports": [
+   "62"
+  ]
+ },
  "lombardia-italy": {
   "type": "photograph",
   "title": "Padiglione Italiano · side view",
