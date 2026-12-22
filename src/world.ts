@@ -58,19 +58,20 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   probe?.end()
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , casts] = await Promise.all([
-    streetMaterials(),
-    new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
-    foliageTexture(renderer),
-    loadShelter(shelterURL),
-    loadBounce(bounceURL),
-    loadGilding(),
-    reverse ? null : loadLighting(),
-    loadForms(),
-    loadCity(),
-    loadReliefs(),
-    loadSculpture(),
-  ])
+  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
+    await Promise.all([
+      streetMaterials(),
+      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      foliageTexture(renderer),
+      loadShelter(shelterURL),
+      loadBounce(bounceURL),
+      loadGilding(),
+      reverse ? null : loadLighting(),
+      loadForms(),
+      loadCity(),
+      loadReliefs(),
+      loadSculpture(),
+    ])
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()

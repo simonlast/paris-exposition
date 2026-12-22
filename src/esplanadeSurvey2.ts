@@ -153,7 +153,8 @@ export const survey: (Match & { scope: string })[] = [
     fov: 42.9403,
     shift: 0.2575,
     aspect: wide,
-    scope: 'Dome, frieze, hoods and door · the stone house at left and the wooden gates are not modelled',
+    scope:
+      'Dome, frieze, hoods and door · the stone house at left and the wooden gates are not modelled',
   },
   {
     id: 'A47092S',
@@ -177,10 +178,10 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Goldscheider · La Stèle and L’Évolution',
     stop: 4,
     ref: '41',
-    x: 5.6946,
-    z: 196.7679,
+    x: 6.8932,
+    z: 196.1007,
     y,
-    eye: 1.5704,
+    eye: 1.6803,
     yaw: 246.6798,
     pitch: -0.0279,
     roll: -0.4024,
