@@ -12,6 +12,9 @@
 - The surveyed city lay as a sheet at street level over the west end of the low quay. `cutAway` in `src/backdrop/paris.ts` takes the bank out of it.
 - `groundSheet` in `src/kit.ts` draws only the upper face of ground, so pieces that lap leave no pale line where the side of one shows.
 
+- Two threads built the same quay from the same plan. They are now one: levels from the air photograph, the parapet from plate CNAM-II-42.
+- Lamp, chairs and tree of A45444S were placed by sending the foot of each through the solved camera onto the ground. The big lamp then comes out at 5.0 m and the far one at 4.9 m, which confirms the camera.
+
 ## Did not work
 - Scaling the focal length of the air camera from the cropped web picture. The crop is not the full plate, so distances came out 6 m wrong. Match the crop on features first.
 - Reading the steps of the souks from the plan alone. Nested lines look the same going up and going down. The parapet in the air photograph stands above the court, so they go down.

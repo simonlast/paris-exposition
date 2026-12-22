@@ -99,10 +99,10 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 
 ## Transformer tower and the lower quay (plot 136)
 
-By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayWalls.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
+By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayParapet.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
 
-- Behind the French village the bank has two levels: the Cours with its parapet, a strip of trees, then a quay 2.3 m lower. `lowerQuay` in `src/albert/quay.ts` holds its ends, walls, steps and height. Visitors walk down the steps beside the house.
-- It ends at plate x 22, just before the village restaurant, which is still a plain block at street level. Move `east` there, and `lowerQuayRun` in `src/landscape.ts` with it, once that is built.
+- The tower and the house stand on the low quay that runs along the whole Cours Albert I<sup>er</sup>, see [the Cours Albert Ier](cours-albert.md). `src/albert/quay.ts` holds the tower, the house and the thirteen steps beside it. The quay lies 2.72 m below the Cours, from an air photograph; the steps alone had suggested 2.3 m.
+- The village restaurant at plate x 29 to 55 is still a plain block at street level that stands across the quay.
 - The young trees beside the tower have their own heights in `src/gates/albertTrees.ts`. Full-grown ones hide it.
 - `gasLamp` is the street lamp of the Cours. Use it for the rest of the village.
 - Open: what stood on the lower quay besides the houses, and the rest of the steps on the plan.
