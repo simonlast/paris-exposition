@@ -48,7 +48,7 @@ test('Pomone · both guards are seated, keep clear of the vessels and retain the
           const p = new T.Vector3().fromBufferAttribute(g.attributes.position, j).applyMatrix4(m)
           limb = Math.max(limb, june(p)[0])
         }
-      } else if (b.min.x > 43 && b.max.x < 44 && b.min.z > 121 && b.max.z < 136) {
+      } else if (b.min.x > 44.2 && b.max.x < 45.2 && b.min.z > 127.5 && b.max.z < 142.5) {
         if (size(b).z > 2 && Math.abs(b.max.y - 0.732) < 0.001) curbs.push(b)
         else if (size(b).x < 0.2 && b.min.y > 0.72) bars.push(b)
       }
@@ -95,8 +95,8 @@ test('Pomone · both guards are seated, keep clear of the vessels and retain the
     for (const [i, p] of pickets.entries()) assert.ok(Math.abs(june(centre(p))[0] - marks[i]) < 8)
     // A47096S is a tentative camera. Compare separation, never global placement.
     const september = project({
-      x: 16.378,
-      z: 152.27,
+      x: 17.578,
+      z: 158.77,
       eye: 1.516,
       yaw: 27.243,
       pitch: 0.031,

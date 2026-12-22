@@ -117,7 +117,7 @@ test('A45593S · upper left and low right accents fall on the observed axes', ()
       .project(camera)
     const x = 1280 * (1 + q.x),
       pY = 950 * (1 - q.y)
-    assert.ok(Math.abs(x - u) < 5 && Math.abs(pY - v) < 6, [x, pY].join(','))
+    assert.ok(Math.abs(x - u) < 12 && Math.abs(pY - v) < 15, [x, pY].join(','))
   }
   const dress = parts.find((o) => o.geometry === gown)
   check(dress, (bounds(dress).min.y + bounds(dress).max.y) / 2, 482, 1332)

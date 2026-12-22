@@ -24,6 +24,9 @@ import landingSkyURL from './landing-sky.png?url'
 import silkURL from './poiretSilk.svg?url'
 import deckSkyURL from './deck-sky.png?url'
 import fanSkyURL from './amours-sky.png?url'
+import stockURL from './simultane.bin?url'
+import printsURL from './simultane.webp?url'
+import { loadStock } from './simultaneStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -81,6 +84,7 @@ function pavementReturn(source: T.MeshStandardMaterial) {
 export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
+  display?: ReturnType<typeof loadStock>,
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true) {
@@ -132,6 +136,8 @@ export async function streetMaterials(
     herbstSky,
     paper,
     facade,
+    galleryStone,
+    simultane,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -158,6 +164,8 @@ export async function streetMaterials(
     loader.loadAsync(herbstURL),
     loader.loadAsync(paperURL),
     coats,
+    loader.loadAsync('./south/gallery.webp'),
+    display ?? loadStock(loader, stockURL, printsURL),
   ])
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -320,6 +328,14 @@ export async function streetMaterials(
   sunlitGlass.metalness = 0
   sunlitGlass.roughness = 0.245
   for (const tex of [veins, polish, smudge, satin]) tex.wrapS = tex.wrapT = T.RepeatWrapping
+  // Photographed marbles and mosaics of the French gallery, still polished.
+  galleryStone.colorSpace = T.SRGBColorSpace
+  galleryStone.anisotropy = 8
+  const gallery = new T.MeshStandardMaterial({
+    map: galleryStone,
+    roughness: 0.3,
+    envMapIntensity: 0.45,
+  })
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,
@@ -401,6 +417,8 @@ export async function streetMaterials(
   veneer.anisotropy = 4
   const { edges } = galleryAt(-1, 1)
   const west = galleryAt(-1, -1).edges
+  const quay = galleryAt(-1, -1).piers
+  const simultaneZ = -(quay[0] + 3 * quay[1]) / 4
   const delzaWall = eastAxis - eastCentral.half,
     tetardWall = eastAxis + eastCentral.half
   const glass = {
@@ -453,6 +471,14 @@ export async function streetMaterials(
       pixels: [160, 480],
     }),
     becker: showcase(-8.4, 16.2, { exposure: 0.48, folded: smudge, fade: true }),
+    // The river window faces the bridge railing, 6.3 m away.
+    simultane: showcase(-14.2, simultaneZ, {
+      exposure: 0.92,
+      folded: smudge,
+      fade: true,
+      facing: -20.3,
+      size: 512,
+    }),
     siegel: vestibule(glassSamples),
     lina: showcase(-11.25, 6.335 + westAxis, { exposure: 0.43, blur: 1.08 }),
   }
@@ -461,6 +487,7 @@ export async function streetMaterials(
     facade,
     jambStone,
     linaStock,
+    simultane,
     linaSky,
     fanSky,
     deckSky,
@@ -472,6 +499,7 @@ export async function streetMaterials(
     satin,
     smudge,
     marble,
+    gallery,
     valance,
     enamel,
     inlay,
@@ -611,19 +639,25 @@ export function showcase(
     fade = false,
     receiver,
     passage,
+    facing,
+    size = imperfections ? 512 : 256,
   }: {
     folded?: T.Texture
     fade?: boolean
     receiver?: T.Sphere
     passage?: { height: number; opposite?: number }
+    /** Texels along each cube face. */
+    size?: number
+    /** World x of the surface reflected by a pane that looks west. */
+    facing?: number
     exposure: number
     blur?: number
     imperfections?: T.Texture
   },
 ) {
   const curved = !!imperfections
-  const westPane = folded && x < 0 && !passage
-  const target = new T.WebGLCubeRenderTarget(curved ? 512 : 256, {
+  const westPane = folded && x < 0 && !passage && facing === undefined
+  const target = new T.WebGLCubeRenderTarget(size, {
     generateMipmaps: true,
     minFilter: T.LinearMipMapLinearFilter,
     colorSpace: T.SRGBColorSpace,
@@ -636,7 +670,7 @@ export function showcase(
       : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
     : westPane
       ? '(8.5-p.x)/max(.001,r.x)'
-      : '(p.x+8.5)/max(.001,-r.x)'
+      : `(p.x+${(-(facing ?? -8.5)).toFixed(2)})/max(.001,-r.x)`
   const camera = new T.CubeCamera(0.1, curved ? 2500 : westPane ? 77 : 220, target)
   camera.position.set(x, passage ? deck(x, z) + passage.height : curved ? deck(x, z) + 1.64 : 3.22, z)
   camera.layers.enable(reflectedGround)

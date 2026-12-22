@@ -15,6 +15,7 @@ import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
 import { flush } from './kit'
+import { hangPaintings } from './paintings.ts'
 import { probe } from './renderer/profiling'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
@@ -109,6 +110,7 @@ export function pavilions(
   probe?.mark?.('landscape')
   quayHall(scene)
   flush(scene, finishes.bank)
+  hangPaintings(scene, finishes.stucco)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
@@ -148,6 +150,10 @@ export function pavilions(
     }
     if (name === 'Délices paint') {
       obj.material = delicesFinish(obj.material as T.MeshStandardMaterial)
+      return
+    }
+    if (name === 'gallery marble') {
+      obj.material = finishes.gallery
       return
     }
     if (name === 'Pomone · round seat') obj.customDepthMaterial = sheetDepth

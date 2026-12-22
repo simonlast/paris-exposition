@@ -2,39 +2,28 @@ import * as T from 'three'
 import { Part } from './blockShape.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 
-// Instance `lot`: bays, eaves in metres, seed, street faces. The bits of the
-// last mark a street on the left (1), right (2) and rear (4).
+// `face`: metres along the wall and the wall's length, in decimetres.
+// `lot`: part, eaves in quarter metres, seed, marks. The marks hold twice the
+// weight of a street front, then 8 for tiles and 16 for a merged far block.
 const vertex = `
-attribute vec3 lift; attribute vec2 part; attribute vec4 lot;
+attribute vec2 face; attribute vec4 lot;
 // Seeds must reach every pixel unchanged. Interpolation error alone would
 // speckle the hashes drawn from them.
-varying vec2 vFace; flat varying vec4 vLot; flat varying vec3 vPart;
-flat varying float vWide;
+varying vec2 vFace, vPlan; flat varying vec4 vLot; flat varying vec3 vPart;
+flat varying float vWide, vMark;
 `
 const place = `
-  float wide=length(instanceMatrix[0].xyz), deep=length(instanceMatrix[2].xyz);
-  float floors=max(1.,floor((lot.y-4.4)/3.05));
-  float storey=(lot.y-4.4)/floors;
-  transformed.y+=lift.x==1. ? lot.y : lift.x>1. ? min(4.4+(lift.x-2.)*storey,lot.y-.5) : 0.;
-  float bay=wide/lot.x;
-  vec2 local=vec2(transformed.x*wide,transformed.z*deep)+lift.yz;
-  if(part.y>=0.) {
-    local.x+=(part.y+.5)*bay-.5*wide;
-    // Retire surplus dormers, and all of them on the plainer houses.
-    if(part.y>=lot.x || fract(lot.z*13.7)<.14) { local=vec2(0.); transformed.y=lot.y; }
-  }
-  transformed.xz=local/vec2(wide,deep);
-  bool across=part.x==float(${Part.party}) && abs(normal.x)>.5;
-  vFace=vec2(across ? local.y*sign(-normal.x)+.5*deep : local.x*(normal.z<-.5?-1.:1.)+.5*wide, transformed.y);
-  if(part.x==float(${Part.dormer})) vFace.x=lift.y;
-  if(part.x==float(${Part.stack})||part.x==float(${Part.pot})) vFace.x=local.x+local.y;
-  float street=0.;
-  if(part.x==float(${Part.front})) street=1.;
-  if(part.x==float(${Part.rear})) street=lot.w>=4. ? 1. : .5;
-  if(across) street=(normal.x<0. ? mod(lot.w,2.) : mod(floor(lot.w*.5),2.));
-  vWide=across ? deep : wide;
-  vLot=vec4(across ? max(2.,floor(deep/2.9)) : lot.x,lot.yz,storey);
-  vPart=vec3(part.x,street,abs(normal.z)>.5||across?1.:0.);
+  float rise=position.y*.1, mark=lot.w;
+  vWide=face.y*.1;
+  float eavesAt=lot.y*.25;
+  float floors=max(1.,floor((eavesAt-4.4)/3.05));
+  vFace=vec2(face.x*.1,rise);
+  if(lot.x==float(${Part.dormer})) vFace.x-=.5*vWide;
+  vPlan=position.xz*.1;
+  vMark=floor(mark/8.);
+  vLot=vec4(max(1.,floor(vWide/2.95+.5)),eavesAt,lot.z/255.,max(2.6,(eavesAt-4.4)/floors));
+  vPart=vec3(lot.x,.5*mod(mark,8.),1.);
+  if(lot.x==float(${Part.dormer})) vPart.z=mod(mark,8.)>0.?1.:0.;
 `
 const colour = `
   float seed=vLot.z, eaves=vLot.y, storey=vLot.w, kind=floor(vPart.x+.5);
@@ -44,11 +33,14 @@ const colour = `
   // Limestone darkened by sixty years of coal smoke, cleaner on some fronts.
   // Postcard 696 prints the whole left bank well below the pavilions in tone.
   float soot=hash1(seed*91.7);
+  vec3 tile=mix(vec3(.140,.078,.054),vec3(.205,.132,.095),hash1(seed*71.));
   vec3 lime=mix(vec3(.27,.24,.195),vec3(.46,.405,.32),soot)*mix(vec3(.96,1.,1.05),vec3(1.05,1.,.92),hash1(seed*37.));
   float grime=noise2(vec2(u*.35+seed*77.,y*.13))*.6+noise2(vec2(u*1.9,y*.7)+seed*31.)*.4;
   lime*=.80+.36*grime;
   vec3 tint=lime;
-  if(kind<=float(${Part.party}) && vPart.y>0. && y<eaves+.01) {
+  // Courts are deep and narrow. Little sky reaches their lower floors.
+  float court=kind==float(${Part.rear}) ? 1. : 0.;
+  if(kind<=float(${Part.party}) && vPart.y>0. && y<eaves+.01 && vWide>1.9) {
     float bay=vWide/vLot.x, w=du/bay;
     float cell=u/bay, column=floor(cell);
     float level=(y-4.4)/storey, row=floor(level), wy=dy/storey;
@@ -131,11 +123,29 @@ const colour = `
     float course=train(y/.24,0.,.12,dy/.24);
     tint=mix(vec3(.060,.066,.078),vec3(.105,.112,.122),hash1(seed*7.7))*(.78+.4*grime)*(1.-.3*course);
     gloss=.22;
+    if(mod(vMark,2.)>.5) { tint=tile*(.7+.5*grime)*(1.-.3*course); gloss=0.; }
   } else if(kind==float(${Part.zinc})) {
-    float seam=train(u/.66,0.,.07,du/.66);
-    tint=mix(vec3(.16,.175,.19),vec3(.27,.285,.30),hash1(seed*19.))*(.75+.45*grime)*(1.-.28*seam);
-    tint*=.93+.14*hash1(floor(u/.66)+seed*50.);
-    gloss=.28;
+    // Rolled zinc, patched and weathered sheet by sheet, with soot in the
+    // gutters. Large merged blocks break into the roofs of separate houses.
+    float px=max(length(fwidth(vPlan)),.001);
+    float own=seed;
+    if(vMark>=2.) {
+      vec2 lots=vPlan/vec2(15.,12.)+.35*vec2(noise2(vPlan*.021),noise2(vPlan*.017+9.));
+      own=hash2(floor(lots)+seed*50.);
+      tint=vec3(0.);
+    }
+    float seam=train(u/.66,0.,.09,du/.66);
+    float stain=noise2(vPlan*.55+seed*40.)*.5+noise2(vPlan*2.3)*.3+noise2(vPlan*.12)*.2;
+    stain=mix(stain,.5,smoothstep(1.,6.,px)*.7);
+    vec3 dull=vec3(.150,.162,.176), bright=vec3(.315,.325,.335);
+    tint=mix(dull,bright,hash1(own*19.))*(.55+.85*stain)*(1.-.32*seam);
+    tint*=.90+.20*hash1(floor(u/.66)+seed*50.);
+    // Older roofs keep slate or tile to the ridge.
+    float cover=hash1(own*63.);
+    if(cover<.20) tint=vec3(.082,.088,.100)*(.7+.6*stain);
+    else if(cover>.95 || mod(vMark,2.)>.5) tint=tile*(.55+.9*stain);
+    gloss=.22;
+    if(cover<.20 || cover>.95) gloss=.05;
   } else if(kind==float(${Part.stack})) {
     tint=mix(lime*.82,vec3(.27,.145,.095),step(.55,hash1(seed*29.)))*(.7+.4*grime);
     tint*=1.-.45*smoothstep(eaves+4.6,eaves+6.1,y);
@@ -147,6 +157,8 @@ const colour = `
     tint=mix(tint,vec3(.4,.39,.36),pane*pulse(u,-.03,.03,du));
     gloss=pane;
   } else tint=lime*1.12;
+  tint*=1.-court*.62*(1.-smoothstep(2.,eaves+2.,y));
+  tint*=1.-.25*(1.-smoothstep(0.,5.,y));
   diffuseColor.rgb=tint;
 `
 
@@ -158,7 +170,7 @@ export function houseMaterial() {
     s.vertexShader =
       vertex + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + place)
     s.fragmentShader =
-      'varying vec2 vFace; flat varying vec4 vLot; flat varying vec3 vPart; flat varying float vWide;\n' +
+      'varying vec2 vFace, vPlan; flat varying vec4 vLot; flat varying vec3 vPart; flat varying float vWide, vMark;\n' +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', colour)

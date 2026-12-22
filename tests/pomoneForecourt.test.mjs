@@ -136,6 +136,6 @@ test('Pomone · aisle chart aligns the sky loss under both seat types and across
     assert.ok(at(0.02) < 0.6 && at(0.12) > 0.71 && at(0.12) < 0.86 && at(0.45) > 0.95)
   }
   assert.ok(!walkable(b.x, b.z))
-  assert.equal(sky(23, 99.5), 1)
-  for (let i = 0; i < 175; i++) assert.ok(walkable(13 + i / 10, 99.3))
+  assert.equal(sky(24.2, 106), 1)
+  for (let i = 0; i < 175; i++) assert.ok(walkable(14.2 + i / 10, 105.8))
 })

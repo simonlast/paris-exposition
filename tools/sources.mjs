@@ -7,6 +7,8 @@ import { comparisonViews } from '../src/matches.ts'
 import { places as plots } from '../src/model.ts'
 
 const check = process.argv.includes('--check')
+// The archive's own name already stands beside its terms.
+const label = (licence) => licences[licence]?.label ?? licence
 const root = new URL('../', import.meta.url)
 const at = (path) => new URL(path, root)
 const read = (path) => JSON.parse(readFileSync(at(path), 'utf8'))
@@ -25,7 +27,7 @@ const line = (s, place, w, h) =>
     date: s.date ?? '',
     archive: s.archive ?? '',
     link: s.link,
-    licence: s.licence,
+    licence: label(s.licence),
     colour: !!s.colour,
     place,
     type: s.type,
@@ -50,7 +52,8 @@ function build(looks) {
     // Léon and Dumas often exposed two plates. Keep the pair well apart.
     const n = seen.get(r.s.title) ?? 0
     seen.set(r.s.title, n + 1)
-    r.score = r.look - 0.45 * Math.min(n, 3) - (r.s.state === 'demolition' ? 2 : r.s.state === 'later' ? 3 : 0)
+    r.score =
+      r.look - 0.45 * Math.min(n, 3) - (r.s.state === 'demolition' ? 2 : r.s.state === 'later' ? 3 : 0)
     if (!thumb(r.s)) r.score -= 10
     if (r.s.type === 'material') r.score -= 10
     else if (r.s.type !== 'photograph') r.score -= 0.6
@@ -77,11 +80,16 @@ if (!check) {
   if (wanted.length)
     execFileSync('python3', ['tools/sourceThumbs.py'], {
       cwd: root,
-      input: JSON.stringify(wanted.map(({ id, image, large, colour }) => ({ id, image, large, plate: !!colour }))),
+      input: JSON.stringify(
+        wanted.map(({ id, image, large, colour }) => ({ id, image, large, plate: !!colour })),
+      ),
       stdio: ['pipe', 'inherit', 'inherit'],
     })
   console.log(wanted.length, 'thumbnails made')
-  writeFileSync(at(listing), build(JSON.parse(execFileSync('python3', ['tools/sourceLooks.py'], { cwd: root }))))
+  writeFileSync(
+    at(listing),
+    build(JSON.parse(execFileSync('python3', ['tools/sourceLooks.py'], { cwd: root }))),
+  )
 }
 
 const faults = [],
@@ -113,7 +121,7 @@ for (const m of comparisonViews)
 // Every picture the site serves needs an owner. These are the exceptions.
 const made = {
   // Drawn by the scene itself, or computed from its own geometry.
-  computed: /(-probe|-sky|court|dining-field)\.(webp|png)$|^public\/ground\/wear\.jpg$/,
+  computed: /(-probe|-sky|court|dining-field)\.(webp|png)$|^public\/ground\/(wear|overhead)\.jpg$/,
   // Kept only so that older releases still open.
   retired: /^public\/bridge\/(salons|merchandise|frieze|setts-\w+|paving-\w+)\.jpg$/,
 }
@@ -134,19 +142,21 @@ const pictures = [...walk('public/'), ...readdirSync(at('src/')).map((f) => 'src
 for (const f of pictures) {
   if (claimed.has(f) || Object.values(made).some((r) => r.test(f))) continue
   // A photograph's thumbnail, preview, crop and full scan share its name.
-  const held = f.match(/^public\/photos\/(?:thumbs\/|full\/|plates\/|controls\/)?([^/]+?)(?:-preview)?\.\w+$/)
+  const held = f.match(
+    /^public\/photos\/(?:thumbs\/|full\/|plates\/|controls\/)?([^/]+?)(?:-preview)?\.\w+$/,
+  )
   if (held && byId.has(held[1])) continue
   faults.push('No source listed for ' + f)
 }
 const listed = new Map((existsSync(at(listing)) ? read(listing) : []).map((r) => [r.id, r]))
-const plain = (s) => [s.title, s.link, s.licence, s.supports.join()].join('|')
+const plain = (s, licence = s.licence) => [s.title, s.link, licence, s.supports.join()].join('|')
 for (const s of all)
-  if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s)))
+  if (s.title && (!listed.has(s.id) || plain(listed.get(s.id)) !== plain(s, label(s.licence))))
     faults.push(s.id + ' · the built list is out of date. Run npm run sources')
 for (const id of listed.keys()) if (!byId.has(id)) faults.push(id + ' · still in the built list')
-const count = (f) => all.filter(f).length
+const count = (f) => all.filter((s) => s.title && f(s)).length
 console.log(
-  `${all.length} sources: ${count((s) => s.colour)} colour photographs, ${count((s) => s.type === 'plate')} plates, ` +
+  `${count(() => true)} sources: ${count((s) => s.colour)} colour photographs, ${count((s) => s.type === 'plate')} plates, ` +
     `${count((s) => s.type === 'material')} surface scans. ${count((s) => !licences[s.licence]?.show)} are linked only.`,
 )
 if (waiting.length) console.log('Waiting for their records:', waiting.join(', '))

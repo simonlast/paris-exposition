@@ -1,8 +1,4 @@
 /* The layer inherits Explore's paired, immersive and page visibility. */
-#explore:has(:is(#notes, #comparison, #load):not([hidden])) .photo-orbs,
-body:has(dialog[open]) .photo-orbs {
-  display: none;
-}
 .photo-orbs {
   position: absolute;
   inset: 0;
@@ -58,12 +54,7 @@ body:has(dialog[open]) .photo-orbs {
   left: calc(50% + var(--offset));
   transform: translateX(-50%);
   width: min(204px, 90vw);
-  background: #172e30f5;
-  border: 1px solid #f8da9e88;
-  border-radius: 9px;
-  color: var(--sand);
-  box-shadow: 0 5px 22px #04151955;
-  padding: 5px 5px 10px;
+  box-shadow: 0 4px 24px #0009;
   pointer-events: none;
 }
 .below .orb-preview {
@@ -73,24 +64,6 @@ body:has(dialog[open]) .photo-orbs {
 .orb-preview img {
   display: block;
   width: 100%;
-  height: min(123px, 25vh);
-  object-fit: contain;
-  border-radius: 5px;
-  background: #112122;
-}
-.orb-preview strong,
-.orb-preview small {
-  display: block;
-  line-height: 1.25;
-}
-.orb-preview strong {
-  font-size: 14px;
-  margin: 7px 3px 3px;
-  font-weight: 600;
-}
-.orb-preview small {
-  font-size: 11px;
-  color: var(--gold);
 }
 .photo-orb:is(:hover, :focus-visible) {
   z-index: 1;
