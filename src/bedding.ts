@@ -295,9 +295,12 @@ function cypress(w: Weave) {
 // A45712S and A46150S. Boughs leave the trunk in loose whorls, sag under
 // their own weight and lift at the ends. Twigs hang from them in curtains, so
 // the crown is a stack of dark shelves with daylight between, not a cone.
-function spruce(w: Weave) {
-  const deep: Rgb = [0.05, 0.072, 0.046],
-    fresh: Rgb = [0.2, 0.245, 0.15]
+// With `free` it is a young cypress left to grow, 3.4 m across: boughs that sweep
+// up in feathery sprays, whole ones missing, and a thin nodding top. A45489,
+// A45514 and the porch of A47096S.
+function spruce(w: Weave, free = false) {
+  const deep: Rgb = free ? [0.022, 0.036, 0.024] : [0.05, 0.072, 0.046],
+    fresh: Rgb = free ? [0.092, 0.118, 0.066] : [0.2, 0.245, 0.15]
   const bark: Rgb = [0.1, 0.075, 0.052]
   const H = 6
   const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.022, 0)
@@ -306,23 +309,26 @@ function spruce(w: Weave) {
     k = 0
   while (y < H - 0.3) {
     const t = y / H
-    const arms = t > 0.8 ? 4 : 5
+    const arms = free ? 4 : t > 0.8 ? 4 : 5
     // Some years were better than others.
     const year = 0.78 + 0.34 * w.rnd()
     for (let i = 0; i < arms; i++) {
       const a = (i * 6.283) / arms + k * 1.1 + w.jit(0.42)
-      const reach = (2.15 * Math.pow(1 - t, 1.05) + 0.13) * year * (0.72 + 0.42 * w.rnd())
+      const reach = free
+        ? (2.25 * Math.pow(1 - t, 1.35) + 0.13) * year * (0.5 + 0.75 * w.rnd())
+        : (2.15 * Math.pow(1 - t, 1.05) + 0.13) * year * (0.72 + 0.42 * w.rnd())
       const root = along(trunk, t).p.add(V(0, w.jit(0.09), 0))
       const out = V(Math.cos(a), 0, Math.sin(a)),
         side = V(-out.z, 0, out.x)
-      const sag = (0.42 - 0.6 * t) * reach
+      const sag = free ? 0.08 * reach : (0.42 - 0.6 * t) * reach,
+        lift = free ? 0.38 + 0.35 * t + w.jit(0.25) : 0
       const bend = w.jit(0.16) * reach
       const bough = (u: number) =>
         root
           .clone()
           .addScaledVector(out, reach * u)
           .addScaledVector(side, bend * u * u)
-          .add(V(0, (t > 0.6 ? 0.3 * reach * u : 0.06 * u) - sag * Math.sin(2.35 * u) * u ** 0.6, 0))
+          .add(V(0, (free ? lift * reach * u ** 1.4 : t > 0.6 ? 0.3 * reach * u : 0.06 * u) - sag * Math.sin(2.35 * u) * u ** 0.6, 0))
       const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
       w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
       const twigs = Math.round(7 + 15 * reach)
@@ -337,9 +343,9 @@ function spruce(w: Weave) {
           .clone()
           .multiplyScalar(0.62 + 0.4 * u)
           .addScaledVector(side, hand * (1.05 - 0.55 * u))
-          .add(V(0, -0.2 - 0.5 * w.rnd() * (1 - 0.7 * t), 0))
+          .add(V(0, free ? 0.5 * w.rnd() - 0.05 : -0.2 - 0.5 * w.rnd() * (1 - 0.7 * t), 0))
           .normalize()
-        const droop = 0.35 + 0.5 * w.rnd()
+        const droop = free ? 0.45 * w.rnd() - 0.15 : 0.35 + 0.5 * w.rnd()
         const n = Math.round(6 + 26 * l)
         for (let q = 0; q < n; q++) {
           if (!w.keep()) continue
@@ -352,7 +358,7 @@ function spruce(w: Weave) {
           const point = dir
             .clone()
             .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.75 - 0.4 * s))
-            .add(V(0, -0.25 - 0.55 * droop * s + w.jit(0.22), 0))
+            .add(V(0, (free ? 0.1 : -0.25) - 0.55 * droop * s + w.jit(0.22), 0))
             .normalize()
           // Out at the end of a bough and up in the crown there is light.
           const access = 0.16 + 0.84 * smooth(1.05 * u * (0.55 + 0.45 * s) + 0.35 * t - 0.12)
@@ -370,7 +376,7 @@ function spruce(w: Weave) {
         }
       }
     }
-    y += 0.3 + 0.14 * w.rnd()
+    y += free ? 0.2 + 0.2 * w.rnd() : 0.3 + 0.14 * w.rnd()
     k++
   }
 }
@@ -1078,6 +1084,7 @@ const species = {
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
@@ -1109,6 +1116,7 @@ const singles = new Set<Species>([
   'leggy',
   'standardRose',
   'spruce',
+  'plume',
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
@@ -1774,7 +1782,7 @@ const ladder = (kind: Species): Level[] => {
 // What the shader needs with every plant: its shade, then where its mesh begins
 // in half metres and how fast the leaves close, or nothing.
 const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
-const needled = new Set<Species>(['yew', 'cypress', 'spruce'])
+const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
 function shape(kind: Species, form: number, level: Level) {

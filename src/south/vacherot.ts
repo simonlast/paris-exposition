@@ -1266,7 +1266,7 @@ function planted(n: number) {
     for (const [x, z] of [[2.95, 4.35], [3.35, 4.75], [2.7, 4.8], [4.35, 2.95], [4.75, 3.35], [4.8, 2.7]])
       heap('caneRose', x, z, 0.62, 0.56, { y: turf(x, z) - 0.01, tall: 0.6, size: 1.15, step: 0.2, power: 2.5, colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8] })
   grow(
-    'spruce',
+    'plume',
     [
       [2.5, 8],
       [8, 2.5],
@@ -1413,7 +1413,7 @@ function corner() {
     heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.6, step: 0.16, power: 8, lean: 1.2 })
     // Young thujas on both sides and a drooping one behind.
     const grown = (u: number, v: number, r: number, h: number) =>
-      grow('spruce', [
+      grow('plume', [
         {
           x: u,
           y: turf(at, at) - court.pool - 0.05,
@@ -1455,8 +1455,8 @@ function garden() {
       relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
       if (!house) pergola()
       if (k === 1)
-        grow('spruce', [
-          { x: 6.1, y: -0.05, z: 7.6, size: 0.6, height: 0.7, turn: 2.2 },
+        grow('plume', [
+          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.7, turn: 2.2 },
           { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
           { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
         ])
