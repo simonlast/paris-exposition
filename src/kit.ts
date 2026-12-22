@@ -94,10 +94,10 @@ export function group(x: number, y: number, z: number, bearing: number, fn: () =
   root = prev
 }
 // Scale everything placed inside, for a building whose fit fixes its
-// proportions and another source its size.
-export function sized(scale: number, fn: () => void) {
+// proportions and another source its size. `rise` is the scale of its heights.
+export function sized(scale: number, fn: () => void, rise = scale) {
   const prev = root
-  root = root.clone().scale(new T.Vector3(scale, scale, scale))
+  root = root.clone().scale(new T.Vector3(scale, rise, scale))
   fn()
   root = prev
 }
@@ -361,7 +361,11 @@ export function flush(scene: T.Scene, ground: T.Material) {
   if (pools.size) {
     const tiers = new Tiers(closeCity)
     for (const { shape, matrix, colors } of pools.values()) {
-      const material = shape.name.startsWith('glazed-water') ? pond : shape.name.startsWith('glazed') ? paintedGlass : paint
+      const material = shape.name.startsWith('glazed-water')
+        ? pond
+        : shape.name.startsWith('glazed')
+          ? paintedGlass
+          : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

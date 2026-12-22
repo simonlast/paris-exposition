@@ -220,8 +220,8 @@ function garland() {
   const parts: T.BufferGeometry[] = []
   const [near, far] = gates
   const roll = dice(97)
-  const from: V3 = [near.x, near.y + 3.0, near.z - near.wide],
-    to: V3 = [far.x, far.y + 2.9, far.z]
+  const from: V3 = [near.x, near.y + 3.45, near.z - near.wide],
+    to: V3 = [far.x, far.y + 3.05, far.z]
   const at = (t: number): V3 => [
     from[0] + (to[0] - from[0]) * t,
     from[1] + (to[1] - from[1]) * t - 0.62 * 4 * t * (1 - t),
