@@ -177,10 +177,20 @@ async function exercise(mobile, part = 'all') {
       assert.ok(await page.isVisible('#view'))
       await page.keyboard.press('h')
       assert.ok(await page.isVisible('header'))
-      await page.keyboard.press('m')
-      await rest(onMap, 'M opens the map')
-      await page.keyboard.press('m')
-      await rest((p) => p.air === 0 && p.y === 1.62, 'M returns')
+      // A click on the road ahead walks there, still facing the same way.
+      await page.evaluate(() => (location.hash = '#0,0.4,-215,1.62,180,6,0,-1,explore'))
+      await rest((p) => p.z === -215, 'a link opens at once')
+      const { x, z, yaw } = await pose()
+      await page.mouse.click(720, 640)
+      await rest((p) => p.z > z + 3 && p.y === 1.62 && p.air === 0, 'a click walks')
+      const there = await pose()
+      assert.ok(there.yaw === yaw && Math.abs(there.x - x) < 6 && walkable(there.x, there.z))
+      // The sky leads nowhere.
+      await page.evaluate(() => (location.hash = '#0,0.4,-215,1.62,180,6,0,-1,explore'))
+      await rest((p) => p.z === -215, 'a link opens at once')
+      await page.mouse.click(720, 120)
+      await page.waitForTimeout(300)
+      assert.deepEqual(await pose(), { x, z, yaw, y: 1.62, pitch: 6, air: 0 })
     }
     // Links made before the map became the scene.
     for (const [hash, check] of [

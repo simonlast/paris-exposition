@@ -31,7 +31,7 @@ Choose **Scorecard** on the quay comparison to inspect the eleven projected land
 
 ## Explore
 
-The visit starts on foot outside the main gate. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the thumb stick. Scroll up to rise straight into the air, up to 620 m, where the whole site is in view. Scroll down to land. Click anywhere from the air to fly there. Pinch does the same as the wheel. On the map, drag to pan. Space rises or lands, E and Q change height, M toggles the map, H hides the interface and Home returns to the gate.
+The visit starts on foot outside the main gate. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the thumb stick. Scroll up to rise straight into the air, up to 620 m, where the whole site is in view, and scroll down to sink back. The controls are the same at every height, and you move faster the higher you are. Click anywhere to go there, ending at eye level. Pinch does the same as the wheel. High up, drag to pan. E and Q change height, H hides the interface and Home returns to the gate.
 
 A glowing point marks where a period photographer stood. Click or tap it to compare the photograph with the scene. Scroll, pinch or click to enlarge both sides together, use the arrows for the next photograph, and choose **Go here** to continue from the same spot. Escape or the cross returns to where you were.
 
