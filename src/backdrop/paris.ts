@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
+import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
@@ -55,6 +56,7 @@ export async function loadCity() {
   worker.terminate()
   picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
   kerbs.format = T.RedFormat
+  groundPicture.value = picture
   loaded = { ...city, picture, kerbs, outskirts }
 }
 
