@@ -155,7 +155,7 @@ export function kerbBorder(
 
 // Pale broad-leaved pelargoniums over blue lobelia, with few flowers: heads of
 // orange red and white stand singly above the leaves. A45549S.
-export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) {
+export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], full = false) {
   const r = dice(x0 + x1, z0)
   const leafy: Seedling[] = [],
     heads: Seedling[] = [],
@@ -174,7 +174,7 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
         y: 0.04,
         z,
         size,
-        height: size * (0.9 + 0.25 * r() + 0.08 * here),
+        height: size * ((full ? 1.35 : 0.9) + 0.25 * r() + 0.08 * here),
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.3 * (r() - 0.5)).normalize(),
       }
@@ -190,8 +190,8 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number]) 
           colour: r() < 0.7 ? 0x6570bb : 0x8089cc,
         })
       // More of them towards the hedge.
-      const flowering = r() < 0.7 - 0.5 * ((i + 0.5) / nx)
-      const set = r() < 0.32 ? petals.white : petals.orange
+      const flowering = r() < (full ? 0.92 : 0.88 - 0.42 * ((i + 0.5) / nx))
+      const set = r() < (full ? 0.14 : 0.32) ? petals.white : petals.orange
       ;(flowering ? heads : leafy).push({ ...plant, colour: set[Math.floor(set.length * r())] })
     }
   grow('pallid', leafy)
