@@ -794,6 +794,116 @@ function cypress(w: Weave) {
   }
 }
 
+// A young spruce with weeping boughs, 6 m high and 3.8 m across, from
+// A45712S and A46150S. Boughs leave the trunk in loose whorls, sag under
+// their own weight and lift at the ends. Twigs hang from them in curtains, so
+// the crown is a stack of dark shelves with daylight between, not a cone.
+function spruce(w: Weave) {
+  const deep: Rgb = [0.05, 0.072, 0.046],
+    fresh: Rgb = [0.2, 0.245, 0.15]
+  const bark: Rgb = [0.1, 0.075, 0.052]
+  const H = 6
+  const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.022, 0)
+  w.stem(trunk, 0.075, 0.008, bark, 0.5, 0.15)
+  let y = 0.42,
+    k = 0
+  while (y < H - 0.3) {
+    const t = y / H
+    const arms = t > 0.8 ? 4 : 5
+    // Some years were better than others.
+    const year = 0.78 + 0.34 * w.rnd()
+    for (let i = 0; i < arms; i++) {
+      const a = (i * 6.283) / arms + k * 1.1 + w.jit(0.42)
+      const reach = (2.15 * Math.pow(1 - t, 1.05) + 0.13) * year * (0.72 + 0.42 * w.rnd())
+      const root = along(trunk, t).p.add(V(0, w.jit(0.09), 0))
+      const out = V(Math.cos(a), 0, Math.sin(a)),
+        side = V(-out.z, 0, out.x)
+      const sag = (0.42 - 0.6 * t) * reach
+      const bend = w.jit(0.16) * reach
+      const bough = (u: number) =>
+        root
+          .clone()
+          .addScaledVector(out, reach * u)
+          .addScaledVector(side, bend * u * u)
+          .add(V(0, (t > 0.6 ? 0.3 * reach * u : 0.06 * u) - sag * Math.sin(2.35 * u) * u ** 0.6, 0))
+      const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
+      w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
+      const twigs = Math.round(7 + 15 * reach)
+      for (let j = 0; j < twigs; j++) {
+        const u = 0.14 + (0.86 * (j + w.rnd())) / twigs
+        const hand = j % 2 ? 1 : -1
+        const at = bough(u)
+        const l = (0.13 + 0.3 * reach * Math.sin(Math.PI * Math.min(0.96, 0.22 + 0.72 * u))) * (0.65 + 0.6 * w.rnd())
+        const dir = out
+          .clone()
+          .multiplyScalar(0.62 + 0.4 * u)
+          .addScaledVector(side, hand * (1.05 - 0.55 * u))
+          .add(V(0, -0.2 - 0.5 * w.rnd() * (1 - 0.7 * t), 0))
+          .normalize()
+        const droop = 0.35 + 0.5 * w.rnd()
+        const n = Math.round(6 + 26 * l)
+        for (let q = 0; q < n; q++) {
+          if (!w.keep()) continue
+          const s = (q + w.rnd()) / n
+          const p = at.clone().addScaledVector(dir, l * s).add(V(0, -droop * l * s * s, 0))
+          const flat = V(-dir.z, 0, dir.x)
+          const point = dir
+            .clone()
+            .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.75 - 0.4 * s))
+            .add(V(0, -0.25 - 0.55 * droop * s + w.jit(0.22), 0))
+            .normalize()
+          // Out at the end of a bough and up in the crown there is light.
+          const access = 0.16 + 0.84 * smooth(1.05 * u * (0.55 + 0.45 * s) + 0.35 * t - 0.12)
+          const c = mix(deep, fresh, 0.6 * w.rnd() * u + 0.4 * s * u)
+          w.oval(p, point, V(w.jit(0.55), 1, w.jit(0.55)).normalize(), 0.075 + 0.05 * w.rnd(), 0.027, c, access, 0.25 + 0.5 * u)
+        }
+      }
+    }
+    y += 0.3 + 0.14 * w.rnd()
+    k++
+  }
+}
+
+// A stool of bamboo, 3.1 m high: canes that rise straight and nod at the top
+// under fans of narrow leaves, as along the paling in A45712S.
+function bamboo(w: Weave) {
+  const old: Rgb = [0.1, 0.13, 0.05],
+    young: Rgb = [0.27, 0.32, 0.13]
+  const canes = 13
+  for (let k = 0; k < canes; k++) {
+    const a = k * 2.39996 + w.jit(0.5),
+      r = 0.34 * Math.sqrt((k + 0.5) / canes)
+    const tall = 3.1 * (0.6 + 0.42 * w.rnd())
+    const lean = 0.05 + 0.17 * w.rnd()
+    const from = V(Math.cos(a) * r, 0, Math.sin(a) * r)
+    const nod = 0.13 + 0.2 * w.rnd()
+    const cane = (t: number) =>
+      from.clone().add(V(Math.cos(a) * tall * (lean * t + nod * t ** 4), tall * (t - 0.13 * t ** 5), Math.sin(a) * tall * (lean * t + nod * t ** 4)))
+    w.stem([0, 0.35, 0.65, 0.85, 1].map(cane), 0.0085, 0.0025, [0.3, 0.31, 0.13], 0.6, 0.4)
+    const nodes = 21
+    for (let i = 0; i < nodes; i++) {
+      const t = 0.16 + (0.84 * (i + 0.6 * w.rnd())) / nodes
+      const p = cane(t)
+      const b = i * 2.6 + a + w.jit(0.7)
+      const l = (0.16 + 0.32 * Math.sin(Math.PI * Math.min(0.95, 0.15 + t * 0.8))) * (0.6 + 0.7 * w.rnd())
+      const end = p.clone().add(V(Math.cos(b) * l, 0.35 * l, Math.sin(b) * l))
+      if (w.coarse < 3) w.stem([p, p.clone().lerp(end, 0.55).add(V(0, 0.05 * l, 0)), end], 0.002, 0.0009, [0.22, 0.25, 0.1], 0.6, 0.5)
+      const fans = 13
+      for (let j = 0; j < fans; j++) {
+        if (!w.keep()) continue
+        const s = 0.25 + (0.75 * (j + w.rnd())) / fans
+        const at = p.clone().lerp(end, s).add(V(w.jit(0.02), w.jit(0.02), w.jit(0.02)))
+        const c = b + (j % 2 ? 1 : -1) * (0.35 + 0.8 * w.rnd())
+        // Leaves hang from the tip of the twig.
+        const point = V(Math.cos(c), -0.25 - 0.75 * w.rnd(), Math.sin(c)).normalize()
+        const rim = Math.hypot(at.x, at.z) / 0.75
+        const access = 0.15 + 0.85 * smooth(0.5 * t + 0.6 * rim)
+        w.oval(at, point, V(w.jit(0.6), 1, w.jit(0.6)).normalize(), 0.095 + 0.06 * w.rnd(), 0.019, mix(old, young, w.rnd() * 0.75 + 0.25 * t), access, 0.4 + 0.5 * t)
+      }
+    }
+  }
+}
+
 // A tile of clipped box, 34 cm across, lying in the plane of the cut. Tiles
 // are turned to face out from the hedge. Shoots have grown out unevenly since
 // the shears passed.
@@ -1062,6 +1172,8 @@ const species = {
   nasturtium: { grow: nasturtium, near: 14, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 5, coarse: 1, forms: 2 },
   cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
+  spruce: { grow: spruce, near: 15, coarse: 3, forms: 3 },
+  bamboo: { grow: bamboo, near: 13, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
 
@@ -1079,7 +1191,7 @@ export type Seedling = {
   shade?: number
 }
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
-const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress', 'leggy'])
+const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress', 'leggy', 'spruce', 'bamboo'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>(['box', 'yew', 'ivy', 'foliage', 'carpet', 'daisy', 'privet', 'bedding', 'nasturtium'])
 const sown: { species: Species; plants: Required<Seedling>[] }[] = []
