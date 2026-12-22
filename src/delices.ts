@@ -9,6 +9,7 @@ export function delicesFinish(base: T.MeshStandardMaterial) {
   const flowers = picture('delices', 0x5d4338)
   flowers.wrapS = T.RepeatWrapping
   mat.color.setScalar(0.73)
+  mat.userData.albedo = [0.34, 0.31, 0.27]
   mat.onBeforeCompile = (s) => {
     s.uniforms.flowers = { value: flowers }
     s.vertexShader =
