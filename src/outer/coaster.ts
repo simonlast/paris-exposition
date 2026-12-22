@@ -111,7 +111,7 @@ function portal(f: Form) {
 
 // The plaster of the hills was grey and blotched, with runs of rain from the top and from the
 // sills (A48037S). It lies over the river side in small pieces, each corner with its own tone.
-const noise = (x: number, y: number) => {
+export const noise = (x: number, y: number) => {
   const [i, j] = [Math.floor(x), Math.floor(y)]
   const [u, v] = [x - i, y - j].map((t) => t * t * (3 - 2 * t))
   const at = (a: number, b: number) => {

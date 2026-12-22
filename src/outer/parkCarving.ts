@@ -65,6 +65,7 @@ export function basket(f: Form, fine: boolean) {
   const z = -0.08
   for (const [x, y, r] of roses) rose(f, ...at([x, y]), r * 1.12, z + 0.01, fine)
   for (const [x, y, r] of open) rings(f, ...at([x, y]), r * 1.12, z, fine)
+  tangle(f, fine, z)
   // Stems of the fan.
   for (let i = 0; i < 13; i++) {
     const a = Math.PI * (0.13 + (i / 12) * 0.74)
@@ -108,6 +109,22 @@ export function basket(f: Form, fine: boolean) {
     leaf(f, s * 0.5, 0.72, 1.57 - s * 0.4, 0.22, z)
   }
 }
+// Small leaves between the flowers above the fan. The plates show them only as a dense tangle with
+// small dark gaps, so each one is inferred.
+function tangle(f: Form, fine: boolean, z: number) {
+  const flowers = [...roses, ...open].map(([x, y, r]) => [...at([x, y]), r * 1.12] as const)
+  const step = fine ? 0.125 : 0.21
+  for (let j = 0; j * step < 1.6; j++)
+    for (let i = 0; i * step < 2.6; i++) {
+      const wander = (k: number) => Math.abs(Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453) % 1
+      const [x, y] = [-1.28 + (i + (j % 2) / 2) * step + (wander(0) - 0.5) * 0.07, 0.04 + j * step + (wander(1) - 0.5) * 0.07]
+      const fan = Math.hypot(x / 1.42, (y + 0.1) / 0.98)
+      if (Math.abs(x) > 1.29 || y > 1.56 || fan < 0.93 || wander(2) < 0.14) continue
+      const [cx, cy, r] = flowers.reduce((p, q) => (Math.hypot(x - q[0], y - q[1]) - q[2] < Math.hypot(x - p[0], y - p[1]) - p[2] ? q : p))
+      if (Math.hypot(x - cx, y - cy) < r * 0.92) continue
+      leaf(f, x, y, Math.atan2(y - cy, x - cx) + (wander(3) - 0.5) * 1.9, step * (1.25 + 0.5 * wander(4)), z - 0.02)
+    }
+}
 // The ledge under the panel, and the pierced point that hangs from it with a prow in the middle.
 export function drop(f: Form, fine: boolean) {
   const [l, r, prow]: XYZ[] = [[-1.4, 0, 0.05], [1.4, 0, 0.05], [-0.02, 0, 0.32]]
@@ -136,8 +153,13 @@ export function drop(f: Form, fine: boolean) {
     f.use('plaster', s < 0 ? shade : ivory)
     f.bar(mix(1, 0), mix(0, 1), 0.09, 0.06)
     f.bar(mix(0, 0.03), mix(1, 0.03), 0.08, 0.05)
-    const net = [[0.02, 0.32, 0.34, 0.04], [0.3, 0.05, 0.42, 0.5], [0.05, 0.6, 0.62, 0.05], [0.62, 0.05, 0.68, 0.28], [0.1, 0.42, 0.52, 0.42], [0.2, 0.2, 0.28, 0.66], [0.72, 0.06, 0.5, 0.25]]
-    for (const [a, b, c, d] of fine ? net : net.slice(0, 5)) f.bar(mix(a, b), mix(c, d), 0.05, 0.03)
+    // Scrolls and little leaves, close together like the panel over it.
+    const scroll = (u: number, v: number, r: number, from: number, turns: number) => {
+      const line = curl(u, v, r, from, turns, fine ? 12 : 5, 0.2)
+      for (let i = 1; i < line.length; i++) f.bar(mix(line[i - 1][0], line[i - 1][1] * 1.3), mix(line[i][0], line[i][1] * 1.3), 0.045, 0.03)
+    }
+    for (const [u, v, r, from, turns] of [[0.17, 0.14, 0.12, 2, 1.3], [0.43, 0.12, 0.11, 0.5, -1.3], [0.66, 0.09, 0.09, 3, 1.2], [0.14, 0.37, 0.11, 5, -1.2], [0.38, 0.32, 0.1, 1, 1.3], [0.11, 0.58, 0.07, 3, 1.2]]) scroll(u, v, r, from, turns)
+    for (const [a, b, c, d] of [[0.29, 0.02, 0.29, 0.3], [0.55, 0.03, 0.53, 0.26], [0.02, 0.36, 0.26, 0.28], [0.03, 0.62, 0.24, 0.55], [0.26, 0.55, 0.3, 0.42], [0.8, 0.02, 0.74, 0.17]]) f.bar(mix(a, b), mix(c, d), 0.06, 0.03)
   }
   f.use('plaster', ivory)
   f.bar(top, tip, 0.1, 0.08)
