@@ -18,7 +18,12 @@ import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { riverSurface } from './renderer/river'
-import { reflectCamera, riverBehindBank, riverBehindDeck } from './renderer/riverCamera'
+import {
+  reflectCamera,
+  riverBehindBank,
+  riverBehindDeck,
+  riverFarFromDeck,
+} from './renderer/riverCamera'
 import { airLight } from './renderer/air'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
@@ -31,6 +36,7 @@ import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { closeCity, reflectedCity } from './kit'
+import { skyline } from './backdrop/index'
 import { rad, groundHeight, type View } from './model'
 
 export async function world(
@@ -67,6 +73,8 @@ export async function world(
   const walkLight = parisLight('walk')
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
+  // The dome draws last of all.
+  for (const mesh of scene.children) if (mesh.renderOrder === 100) mesh.layers.enable(skyline)
   scene.environmentIntensity = 0.83
   finishes.pleats.envMap = finishes.gold.envMap = scene.environment
   camera.layers.enable(1)
@@ -85,6 +93,8 @@ export async function world(
   sun.layers.enable(masonryLayer)
   skyLight.layers.enable(masonryLayer)
   skyLight.layers.enable(shopField.layer)
+  sun.layers.enable(skyline)
+  skyLight.layers.enable(skyline)
   sun.castShadow = true
   const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 4096
   sun.shadow.mapSize.set(shadowSize, shadowSize)
@@ -289,11 +299,14 @@ export async function world(
       )
       water.material.uniforms.mirrorFocal.value =
         mirror.height * 0.5 * reflection.projectionMatrix.elements[5]
-      reflection.layers.set(0)
-      reflection.layers.enable(4)
-      reflection.layers.enable(5)
-      reflection.layers.enable(reflectedGround)
-      reflection.layers.enable(reflectedCity)
+      if (riverFarFromDeck(camera)) reflection.layers.set(skyline)
+      else {
+        reflection.layers.set(0)
+        reflection.layers.enable(4)
+        reflection.layers.enable(5)
+        reflection.layers.enable(reflectedGround)
+        reflection.layers.enable(reflectedCity)
+      }
       water.material.uniforms.project.value.multiplyMatrices(
         reflection.projectionMatrix,
         reflection.matrixWorldInverse,

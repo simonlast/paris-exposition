@@ -1,0 +1,76 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { crates, hitsLife, kiosks, seats, signposts, standards } from '../src/life/sites.ts'
+import { matches } from '../src/matches.ts'
+import { survey } from '../src/survey.ts'
+import { inside, places, stops, walkable } from '../src/model.ts'
+import { foldedChair, ironChair, slatChair } from '../src/life/seating.ts'
+import { crate, kiosk, trough, tub } from '../src/life/stands.ts'
+import { signpost } from '../src/life/signs.ts'
+
+test('Furniture stands clear of buildings and of the camera stations', () => {
+  const things = [...seats.map(([x, z]) => ({ x, z })), ...crates, ...standards, ...signposts, ...kiosks]
+  for (const { x, z } of things) {
+    for (const p of places) assert.ok(!inside(p, x, z, 0.05), `${p.name} covers ${x}, ${z}`)
+    assert.ok(hitsLife(x, z))
+  }
+  for (const v of [...matches, ...survey, ...stops])
+    assert.ok(!hitsLife(v.x, v.z), 'furniture on ' + (v.id ?? v.name))
+})
+
+test('Nobody is fenced in by the chairs', () => {
+  // Flood the walk from the avenue. Every station beside the furniture and
+  // some open ground next to each piece must be reachable.
+  const step = 0.25
+  const key = (i, j) => i * 100000 + j
+  const seen = new Set()
+  const queue = [[0, 440]]
+  seen.add(key(0, 440))
+  const reach = (x, z) => x > -40 && x < 62 && z > -160 && z < 400
+  while (queue.length) {
+    const [i, j] = queue.pop()
+    for (const [a, b] of [
+      [i + 1, j],
+      [i - 1, j],
+      [i, j + 1],
+      [i, j - 1],
+    ]) {
+      const k = key(a, b)
+      if (seen.has(k) || !reach(a * step, b * step) || !walkable(a * step, b * step)) continue
+      seen.add(k)
+      queue.push([a, b])
+    }
+  }
+  const open = (x, z, r) => {
+    for (let i = Math.floor((x - r) / step); i <= (x + r) / step; i++)
+      for (let j = Math.floor((z - r) / step); j <= (z + r) / step; j++)
+        if (seen.has(key(i, j))) return true
+    return false
+  }
+  for (const [x, z] of seats) if (reach(x, z)) assert.ok(open(x, z, 1.4), `cut off ${x}, ${z}`)
+  for (const v of survey)
+    if (reach(v.x, v.z) && walkable(v.x, v.z)) assert.ok(open(v.x, v.z, 0.3), 'cut off ' + v.id)
+})
+
+test('Forms are light, the right size and stand on the ground', () => {
+  for (const [g, h, limit] of [
+    [slatChair(), 0.83, 420],
+    [foldedChair(), 0.86, 420],
+    [ironChair(false), 0.91, 1000],
+    [ironChair(true), 0.91, 1200],
+    [signpost(), 4.15, 6000],
+    [crate(), 1.01, 200],
+    [tub(), 0.36, 200],
+    [trough(), 1, 120],
+    [kiosk(2.3, 1.5, 2.5, false), 2.54, 1200],
+  ]) {
+    assert.ok(g.index.count / 3 <= limit, `${g.index.count / 3} triangles`)
+    const box = new T.Box3().setFromBufferAttribute(g.attributes.position)
+    assert.ok(Math.abs(box.min.y) < 0.03, 'foot ' + box.min.y)
+    assert.ok(Math.abs(box.max.y - h) < 0.06, 'top ' + box.max.y)
+    for (const v of g.attributes.position.array) assert.ok(Number.isFinite(v))
+    // Pooled drawing needs painted, indexed forms without a chart.
+    assert.ok(g.hasAttribute('color') && !g.hasAttribute('uv'))
+  }
+})

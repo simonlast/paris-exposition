@@ -40,7 +40,21 @@ export function contactPass() {
       uniforms,
       depthTest: false,
       depthWrite: false,
-      vertexShader: `varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      vertexShader: `varying vec2 st;uniform sampler2D frame;
+  uniform float walk;
+  flat out float iris;
+  // The eye opens in deep shade. Read a coarse copy of the frame once per
+  // vertex. Cap bright sky so one patch of it does not close the iris.
+  float adapt(){
+    float level=log2(float(textureSize(frame,0).x))-3.;
+    float sum=0.;
+    for(int i=0;i<20;i++){
+      vec2 u=(vec2(i%5,i/5)+.5)/vec2(5.,4.);
+      sum+=log(clamp(dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722)),.004,.8));
+    }
+    return clamp(pow(.16/exp(sum/20.),.55),1.,2.6);
+  }
+  void main(){ iris=walk>0.?adapt():1.;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
    uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float focal,strength,gain,walk;
    vec3 point(vec2 u){
@@ -106,6 +120,7 @@ export function contactPass() {
    }
    // Negative and print response of Hejl and Burgess-Dawson: a soft toe,
    // steady midtones and highlights that lose colour as they saturate.
+   flat in float iris;
    vec3 filmPrint(vec3 c){
     vec3 x=max(vec3(0.),c-.004);
     return pow((x*(6.2*x+.5))/(x*(6.2*x+1.7)+.06),vec3(2.2));
@@ -121,11 +136,11 @@ export function contactPass() {
     }
     // A common photographic response keeps the same middle grey as contact
     // shading fades. Compress highlights and keep dark shop details legible.
-    vec3 c=gain*mix(source,rgb,strength);
+    vec3 c=gain*iris*mix(source,rgb,strength);
     vec3 printLight=c*(c+.072)/(c*(c+.09)+.182);
     vec3 plate=mix(min(c,1.),printLight,.54);
     if(walk>0.){
-     c=mix(c,gain*min(veil(seed),vec3(2.5)),.045)*1.12;
+     c=mix(c,gain*iris*min(veil(seed),vec3(2.5)),.045)*1.12;
      vec2 q=st-.5;
      c*=1.-.32*dot(q,q);
      plate=mix(printLight,filmPrint(c),.72);

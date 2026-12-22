@@ -32,14 +32,16 @@ export function sunAt(
   return new T.Vector3(east, up, -north).applyAxisAngle(new T.Vector3(0, 1, 0), bearing * rad)
 }
 
-// Sunflowers Pure Sky. Brightest HDR sample is at (614,133) on the 1K plate.
-// Project the upper hemisphere onto an implied cloud layer. Match both solar
-// elevation and azimuth before applying any motion.
-const sourceU = 614.5 / 1024
-const sourceSlope = Math.tan(Math.PI * (0.5 - 133.5 / 512))
-export function registration(sun: T.Vector3) {
-  const rotation = 2 * Math.PI * (sourceU - 0.5) - Math.atan2(sun.z, sun.x)
-  const slope = (sourceSlope * Math.hypot(sun.x, sun.z)) / sun.y
+// Solar position in each scan packed by tools/skyPlate.py. Project the upper
+// hemisphere onto an implied cloud layer. Match both solar elevation and
+// azimuth before applying any motion.
+export const scans = {
+  clear: { u: 0.60052, slope: Math.tan(43.0 * rad) },
+  cloud: { u: 0.58191, slope: Math.tan(23.07 * rad) },
+}
+export function registration(sun: T.Vector3, scan = scans.clear) {
+  const rotation = 2 * Math.PI * (scan.u - 0.5) - Math.atan2(sun.z, sun.x)
+  const slope = (scan.slope * Math.hypot(sun.x, sun.z)) / sun.y
   return { rotation, slope }
 }
 
@@ -49,7 +51,8 @@ export function skyChart(panorama: T.Texture) {
   return {
     panorama: { value: panorama },
     phase: { value: new T.Vector2() },
-    registration: { value: new T.Vector2() },
+    // Turn and slope of the clear scan, then of the overcast one.
+    registration: { value: new T.Vector4() },
   }
 }
 
@@ -57,37 +60,97 @@ export function skyChart(panorama: T.Texture) {
 // uses screen derivatives. Glossy receivers supply their angular filter.
 export const skyRadiance = `
    uniform sampler2D panorama;
-   uniform vec2 phase,registration;
-   vec3 skyRadiance(vec3 d,float level){
+   uniform vec2 phase;
+   uniform vec4 registration;
+   // Side is 1 for the clear scan in the upper three quarters of the plate
+   // and -1 for the overcast one mirrored below it.
+   vec3 skyScan(vec3 d,vec2 fit,float side,float level){
      float cosine=clamp(dot(d,solarDirection),0.,1.);
      // At cloud height an equal horizontal displacement subtends a
      // smaller angle towards the horizon. Leave the solar core stationary.
      vec2 drift=phase*(1.-smoothstep(.80,.995,cosine));
-     float scale=mix(1.,registration.y,smoothstep(.24,.985,cosine));
+     float scale=mix(1.,fit.y,smoothstep(.24,.985,cosine));
      vec3 ray=vec3(d.x,max(0.,d.y)*scale,d.z);
      ray.xz+=drift*ray.y;
-     float u=.5+(atan(ray.z,ray.x)+registration.x)*.159154943;
-     float v=atan(ray.y,length(ray.xz))*.636619772;
+     float u=.5+(atan(ray.z,ray.x)+fit.x)*.159154943;
+     float rise=min(.9995,atan(ray.y,length(ray.xz))*.636619772);
+     float v=.25+rise*(side>0. ? .75 : -.25);
      vec2 uv=vec2(u,v);
      // Shortest derivatives across the longitude seam.
      vec2 dx=dFdx(uv),dy=dFdy(uv);
      dx.x-=floor(dx.x+.5); dy.x-=floor(dy.x+.5);
-     vec3 plate=level<0. ? textureGrad(panorama,uv,dx,dy).rgb : textureLod(panorama,uv,level).rgb;
-     float l=dot(plate,vec3(.2126,.7152,.0722));
-     vec3 sky=mix(vec3(l),plate,1.12)*vec3(1.14,1.205,1.277);
-     // The plate is a display image. Restore range in the lit clouds.
-     // The map clips toward the sun. Restore its cloud highlights there.
-     sky*=1.+(1.5+2.2*pow(cosine,5.))*l*l*l;
-     float glare=.11*pow(cosine,12.)+.38*pow(cosine,350.);
+     vec3 stored=level<0. ? textureGrad(panorama,uv,dx,dy).rgb : textureLod(panorama,uv,level).rgb;
+     return stored/max(vec3(.02),1.-stored);
+   }
+   vec3 skyRadiance(vec3 d,float level){
+     float cosine=clamp(dot(d,solarDirection),0.,1.);
+     float cover=smoothstep(.03,.4,cloudCover);
+     vec3 sky=skyScan(d,registration.xy,1.,level);
      float disk=1.-smoothstep(.0034,.0059,length(d-solarDirection));
-     sky+=vec3(1.,.75,.44)*(glare+disk*4.);
+     sky+=vec3(1.,.75,.44)*(.38*pow(cosine,350.)+disk*12.);
+     // Dust reddens a low sun in the morning plates.
+     vec3 dust=mix(vec3(1.),vec3(1.24,1.086,.907),smoothstep(.75,.98,solarDirection.x));
+     sky=mix(sky,skyScan(d,registration.zw,-1.,level)*dust,cover);
      vec3 horizon=horizonLight(d);
-     sky=mix(horizon,sky,smoothstep(.0,.234,d.y));
-     vec3 veil=mix(vec3(.75,.798,.851),vec3(.93,.867,.772),smoothstep(.75,.98,solarDirection.x));
-     sky=mix(sky,veil,cloudCover);
+     sky=mix(horizon,sky,smoothstep(.0,.17,d.y));
      return sky;
    }
 `
+
+// A small, static radiance probe keeps convolution off the animation path.
+// The sun is a separate light, so hold its surroundings to a modest range
+// and fix the mean, which the balance of every material was judged against.
+function radianceProbe(panorama: T.Texture) {
+  const plate = panorama.image as HTMLImageElement | ImageBitmap
+  const w = 512,
+    h = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h / 2
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  // The clear scan fills the upper three quarters. The decoder has usually
+  // turned the picture over for the texture, so turn it back.
+  if (!panorama.flipY) ctx.transform(1, 0, 0, -1, 0, h / 2)
+  const top = panorama.flipY ? 0 : plate.height * 0.25
+  ctx.drawImage(plate, 0, top, plate.width, plate.height * 0.75, 0, 0, w, h / 2)
+  const pixels = ctx.getImageData(0, 0, w, h / 2).data
+  const light = new Float32Array(w * h * 4).fill(1)
+  const mean = [0, 0, 0]
+  let total = 0
+  for (let y = 0; y < h / 2; y++) {
+    const weight = Math.sin(((y + 0.5) * Math.PI) / h)
+    total += weight * w
+    for (let x = 0; x < w; x++)
+      for (let c = 0; c < 3; c++) {
+        const v = T.MathUtils.clamp(pixels[(y * w + x) * 4 + c] / 255, 0, 0.98)
+        const l = v < 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        const radiance = Math.min(4, l / (1 - l))
+        light[((h - 1 - y) * w + x) * 4 + c] = radiance
+        mean[c] += weight * radiance
+      }
+  }
+  const near = [0.456, 0.392, 0.319],
+    nadir = [0.231, 0.202, 0.171],
+    fixed = [0.317, 0.3582, 0.3718]
+  const data = new Uint16Array(light.length)
+  for (let i = 0; i < light.length; i++) {
+    const c = i % 4,
+      y = Math.floor(i / 4 / w)
+    const value =
+      c === 3
+        ? 1
+        : y < h / 2
+          ? T.MathUtils.lerp(nadir[c], near[c], y / (h / 2))
+          : (light[i] * fixed[c] * total) / mean[c]
+    data[i] = T.DataUtils.toHalfFloat(value)
+  }
+  const probe = new T.DataTexture(data, w, h, T.RGBAFormat, T.HalfFloatType)
+  probe.mapping = T.EquirectangularReflectionMapping
+  probe.minFilter = probe.magFilter = T.LinearFilter
+  probe.wrapS = T.RepeatWrapping
+  probe.needsUpdate = true
+  return probe
+}
 
 export function skyDome(
   scene: T.Scene,
@@ -122,26 +185,11 @@ export function skyDome(
   dome.renderOrder = 100
   scene.add(dome)
 
-  // A small, static radiance probe keeps convolution off the animation path.
-  const probe = document.createElement('canvas')
-  probe.width = 1024
-  probe.height = 512
-  const ctx = probe.getContext('2d')!
-  ctx.save()
-  // The decoder has already turned the picture over for the texture.
-  if (!panorama.flipY) ctx.transform(1, 0, 0, -1, 0, 256)
-  ctx.drawImage(panorama.image as CanvasImageSource, 0, 0, 1024, 256)
-  ctx.restore()
-  const ground = ctx.createLinearGradient(0, 256, 0, 512)
-  ground.addColorStop(0, '#b4a899')
-  ground.addColorStop(1, '#847c73')
-  ctx.fillStyle = ground
-  ctx.fillRect(0, 256, 1024, 256)
-  scene.environment = new T.CanvasTexture(probe, T.EquirectangularReflectionMapping)
-  scene.environment.colorSpace = T.SRGBColorSpace
+  scene.environment = radianceProbe(panorama)
   function align(sun: T.Vector3, haze: number) {
-    const { rotation, slope } = registration(sun)
-    uniforms.registration.value.set(rotation, slope)
+    const { rotation, slope } = registration(sun),
+      cloud = registration(sun, scans.cloud)
+    uniforms.registration.value.set(rotation, slope, cloud.rotation, cloud.slope)
     uniforms.solarDirection.value.copy(sun)
     uniforms.cloudCover.value = haze
     scene.environmentRotation.y = rotation
