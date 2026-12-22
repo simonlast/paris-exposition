@@ -28,7 +28,7 @@ lower, extent = np.array(grid['lower'], 'f4'), np.array(grid['extent'], 'f4')
 counts = np.array(grid['counts'])
 scale = grid['bounceScale']
 numbers = [int(a) for a in sys.argv[1:] if a.isdigit()]
-RAYS, ROOM_RAYS = numbers[0] if numbers else 128, 1536
+RAYS, ROOM_RAYS = numbers[0] if numbers else 128, 1024
 PASSES = 2
 # How far the first pass follows the light by itself.
 STEPS = 3
@@ -67,6 +67,7 @@ for r in grid['rooms']:
     rooms.append(dict(
         first=nz, slices=r['slices'], lift=r['lift'], gain=r.get('gain', 1), at=np.array(r['at']), size=size,
         cell=size / [nx, ny, r['slices']],
+        stride=int(np.clip(0.25 / (size[0] / nx), 1, 4)),
         # World to room. The transpose turns back.
         turn=np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]),
     ))
@@ -258,6 +259,22 @@ def work(job):
     return number, out
 
 
+def pillars(ids):
+    """The probes to trace for these of the rooms, and how to fill in the rest.
+
+    A room has 160 columns along x, 6 to 10 cm apart in most. Daylight changes far
+    more slowly, so one is traced every 25 cm and the others lie between two.
+    """
+    layer, x = ids // (nx * ny), ids % nx
+    stride = np.ones(len(ids), 'i8')
+    for r in rooms:
+        stride[(layer >= r['first']) & (layer < r['first'] + r['slices'])] = r['stride']
+    low = x // stride * stride
+    high = np.minimum(low + stride, nx - 1)
+    share = np.where(high > low, (x - low) / np.maximum(1, high - low), 0)
+    return ids - x + low, ids - x + high, share.astype('f4')[:, None]
+
+
 def fill(field):
     """Give probes buried in solids the mean of their open neighbours."""
     field = field.reshape(nz, ny, nx, 11)
@@ -291,7 +308,7 @@ def settle(field):
     """Prepare the rooms for one byte a channel, where their light is faint.
 
     Probes stand far closer along x than daylight changes, so their noise is
-    averaged over a hand's breadth. Skylight joins the bounce, because a sky
+    averaged over two hands' breadth. Skylight joins the bounce, because a sky
     share of one percent would be lost in rounding. Then the light is lifted,
     and the shader divides by the same number.
     """
@@ -299,10 +316,10 @@ def settle(field):
     for r in rooms:
         layers = slice(r['first'] * nx * ny, (r['first'] + r['slices']) * nx * ny)
         v = field[layers].reshape(-1, nx, 11)
-        reach = np.arange(-6, 7)
-        w = np.exp(-0.5 * (reach * r['cell'][0] / 0.12) ** 2)
-        padded = np.pad(v, ((0, 0), (6, 6), (0, 0)), 'edge')
-        v = sum(a * padded[:, 6 + k : 6 + k + nx] for a, k in zip(w / w.sum(), reach)).reshape(-1, 11)
+        reach = np.arange(-8, 9)
+        w = np.exp(-0.5 * (reach * r['cell'][0] / 0.2) ** 2)
+        padded = np.pad(v, ((0, 0), (8, 8), (0, 0)), 'edge')
+        v = sum(a * padded[:, 8 + k : 8 + k + nx] for a, k in zip(w / w.sum(), reach)).reshape(-1, 11)
         warm, cool = v[:, :3] @ grey, SKY @ grey
         toward = warm[:, None] * v[:, 3:6] + cool * v[:, 7:10]
         v[:, :3] += v[:, 6:7] * SKY
@@ -316,7 +333,9 @@ def trace(field, k, previous, ids):
     """Trace these probes of pass k and put them in field."""
     inner = nx * ny * site
     ids = np.sort(ids)
-    yard, room = ids[ids < inner], ids[ids >= inner]
+    yard, wanted = ids[ids < inner], ids[ids >= inner]
+    low, high, share = pillars(wanted)
+    room = np.unique(np.concatenate([low, high]))
     # Rooms use more rays, so their jobs are smaller and never straddle.
     jobs = [(yard[a : a + 2048], k, previous) for a in range(0, len(yard), 2048)]
     jobs += [(room[a : a + 512], k, previous) for a in range(0, len(room), 512)]
@@ -327,6 +346,14 @@ def trace(field, k, previous, ids):
             field[jobs[i][0]] = out
             if done and done % 200 == 0:
                 print('pass', k, round(done / len(jobs), 2), round(time.time() - begin), 's', flush=True)
+    for a in range(0, len(wanted), 1 << 18):
+        b = slice(a, a + (1 << 18))
+        between = field[low[b]] * (1 - share[b]) + field[high[b]] * share[b]
+        # A column in stone says nothing about the air beside it.
+        for near, far in ((low, high), (high, low)):
+            lost = (field[near[b], 10] >= 0.25) & (field[far[b], 10] < 0.25)
+            between[lost] = field[far[b][lost]]
+        field[wanted[b]] = between
 
 
 def rounded(field):

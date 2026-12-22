@@ -210,7 +210,16 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   vec3 open=(texture(skyAxis,uvw).xyz-.50196)*2.;
   // Keep some light on faces turned away from a strongly directional
   // bounce, where two harmonics would ring below zero.
-  float facing=mix(max(.12,1.+dot(toward,n)),above.x,above.y);
+  float side=max(.12,1.+dot(toward,n));
+  if(roomAir>0.){
+    // In a room nearly all light comes from one side. A curve through the same
+    // two harmonics lets the far side go dark, where the straight sum cannot
+    // (Geomerics, "Reconstructing diffuse lighting from spherical harmonic data").
+    float lean=length(toward), r=min(.5*lean,.98), rest=(1.-r)/(1.+r);
+    float q=.5+.5*dot(toward,n)/max(lean,1e-4);
+    side=rest+(1.-rest)*(2.+2.*r)*pow(max(q,0.),1.+2.*r);
+  }
+  float facing=mix(side,above.x,above.y);
   // What a reflection meets. Walls and paving stand in for the sky that the
   // ray cannot reach, as a share of the open sky's own light.
   float clear=clamp(a.a+dot(open,gaze),0.,1.);
