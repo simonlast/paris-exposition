@@ -13530,5 +13530,52 @@
    }
   ],
   "pictures": []
+ },
+ "A47908": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases",
+     "Ceiling is flat glowing yellow with sparse diamonds that collide in the corner; the plate is densely patterned apricot, shaded between sloping planes, with a glowing carved cornice where ours is nearly black",
+     "The dark carved sculpture at the left is missing, a plaid cloth with stick fringe stands there and the case is almost empty",
+     "Royal arms are a blurred flat picture in a razor-sharp frame",
+     "Leaves of the tub tree are flat square cards",
+     "Pillars have thin nested outlines and much green; the plate has broad white stepped chevrons and white letters on grey",
+     "Curtains are flat prints with jagged shards at the folds; the framed dark textile on the wall is missing",
+     "Columns and jars are one smooth tone; the plate has mottled blocks and glossy dark glaze"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Painted ceiling",
+      "real": false,
+      "true": false,
+      "worst": "flat vector diamonds"
+     },
+     {
+      "name": "Tub tree",
+      "real": false,
+      "true": false,
+      "worst": "square cards"
+     }
+    ]
+   }
+  ]
  }
 }
