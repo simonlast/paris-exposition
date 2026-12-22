@@ -12434,6 +12434,30 @@
      "Orange patches on the bowl look like stickers"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "fbe34ee9",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The bronzes are missing from the tops of all the columns",
+     "Vault painting is smeared and mirrored in bands, with white speckles",
+     "Basin scrolls are faceted bent tubes and the bowl is opaque china; the plate has fine tangled ironwork and glowing glass",
+     "Plaster, marble and floor are flat and matt; the plate has a sheen",
+     "A blank grey slab fills the left quarter of the floor crop",
+     "Lit candle flames, a pleated curtain and a raised tube round the apse arch are not in the plate"
+    ],
+    "holds": "Without walking views. A tie with 9bb5d5d3: the same picture, a little deeper in the shade."
    }
   ],
   "pictures": []

@@ -692,6 +692,17 @@ layout 2 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 2. Bronzes missing on the columns
 3. Orange patches on the bowl look like stickers
 
+**fbe34ee9, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The bronzes are missing from the tops of all the columns
+2. Vault painting is smeared and mirrored in bands, with white speckles
+3. Basin scrolls are faceted bent tubes and the bowl is opaque china; the plate has fine tangled ironwork and glowing glass
+4. Plaster, marble and floor are flat and matt; the plate has a sheen
+5. A blank grey slab fills the left quarter of the floor crop
+6. Lit candle flames, a pleated curtain and a raised tube round the apse arch are not in the plate
+
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
 
 ## CNAM-II-65

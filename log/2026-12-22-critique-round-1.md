@@ -228,9 +228,11 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 
 ## Release 19.2 (fbe34ee9) and later branches
 
-| Photo                          | Version            | Against  | Accuracy      | Beauty        | Result                                                              |
-| ------------------------------ | ------------------ | -------- | ------------- | ------------- | ------------------------------------------------------------------- |
-| A45514, pergola garden         | esplanade c3936dff | 804dbd7b | new           | new, narrowly | kept, 2.5 to 2                                                      |
-| 750, the bridge from the river | fbe34ee9           | 804dbd7b | new           | old, narrowly | split, 4 to 3: tracks and tree are in, the gravel is black pyramids |
-| A46137S, main gate             | fbe34ee9           | 804dbd7b | new           | new           | kept, still 2.5: the screens are open now                           |
-| A47963, Diamond pavilion       | esplanade c3936dff | 804dbd7b | new, narrowly | new, slightly | kept, 2: dark roof bars                                             |
+| Photo                                   | Version            | Against        | Accuracy      | Beauty         | Result                                                              |
+| --------------------------------------- | ------------------ | -------------- | ------------- | -------------- | ------------------------------------------------------------------- |
+| A45514, pergola garden                  | esplanade c3936dff | 804dbd7b       | new           | new, narrowly  | kept, 2.5 to 2                                                      |
+| 750, the bridge from the river          | fbe34ee9           | 804dbd7b       | new           | old, narrowly  | split, 4 to 3: tracks and tree are in, the gravel is black pyramids |
+| A46137S, main gate                      | fbe34ee9           | 804dbd7b       | new           | new            | kept, still 2.5: the screens are open now                           |
+| A47963, Diamond pavilion                | esplanade c3936dff | 804dbd7b       | new, narrowly | new, slightly  | kept, 2: dark roof bars                                             |
+| A47910, Italy's entrance hall           | fbe34ee9           | 9bb5d5d3       | tie           | new, by a hair | tie, still 2.5: the same picture                                    |
+| pc-christofle, Christofle from close by | esplanade c3936dff | first critique |               |                | 2.5: carving, porch marble and the lion group behind                |
