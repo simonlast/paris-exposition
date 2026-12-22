@@ -2,7 +2,7 @@ import type { Target } from './future.ts'
 
 // Native report sheets are small enough to serve the same file in both
 // views. Keep the full imprint and plate number on every preview.
-function report(file: string, entry: Target): Target {
+export function report(file: string, entry: Target): Target {
   const path = 'photos/cnum/' + file
   return {
     ...entry,

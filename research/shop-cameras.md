@@ -20,6 +20,24 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 
 A73232XS stands 15 cm from A45593S and shows the same view, so it has no second orb.
 
+## General views
+
+Solved the same way on 22 December. The last column is the largest thing still to correct in the scene.
+
+| Photograph | View | Points | RMS, percent of picture height | Largest difference |
+| --- | --- | ---: | ---: | --- |
+| CNAM-II-10 | Porte d’honneur from inside | 9 | 0.9 | The dome behind is too slim and stands too far left |
+| CNAM-III-5 | Porte d’honneur, outer pair | 11 | 3.5 | The bay under the relief is closed in the photograph and there is a fence |
+| CNAM-II-80 | Italy, southeast corner | 12 | 1.0 | Banded brick and the pedimented side window are missing |
+| CNAM-II-6 | Tourisme | 8 | 3.0 | Vertical sign, terrace seats and the Grand Palais portal behind |
+| A47095 | La Maîtrise from the south | 12 | 2.3 | Stands 8 m nearer than the free fit (z 265), where a hall blocks the way. Hedges and chairs are missing |
+| A45532S | La Maîtrise, north side | 6 | 0.6 | The tower beyond has pavilion bays and a stepped base, not a plain office block |
+| A47099 | Galerie des boutiques | 8 | 1.7 | The coil band runs on for at least fifteen bays. The scene has two |
+| A45418 | La Tamise and La Corne d’Or | 8 | 1.3 | Dance boat, lower terrace, striped awning over the first floor and the dome |
+| 750 | Pont Alexandre III from the east | 6 | 1.7 | April scaffolding and the contractor’s tramway, left out on purpose |
+
+Left out as near repeats: CNAM-II-70 of A47136S, CNAM-II-77 of A45536, A45588S of A45587S and A45687 of A45418.
+
 ## Photographs without an orb
 
 The Musée des Arts décoratifs [forbids reuse without permission](https://madparis.fr/Legal-notice). Its views of Simultané from the avenue, Tétard, Pleyel, Florina, Alexandre, Dumas, Siegel, the west row and Becker Fils are links in the field notes. No open copy was found in a first search on 21 December 2026.

@@ -24,9 +24,11 @@ test('Each camera study opens a credited original, separate from the fixed bench
     }
     const source = images.find((p) => p.id === m.id)
     assert.ok(source?.url && source.license && source.date && source.author, m.id)
-    const [w, h] = source.scan
+    // Without a local scan, only the archive preview fixes the frame.
+    const [w, h] = m.preview ? [2560, 1900] : source.scan
     assert.equal(m.aspect, w / h, m.id)
-    for (const prefix of ['', 'full/'])
+    assert.equal(!source.scan, !!m.preview, m.id)
+    for (const prefix of m.preview ? [''] : ['', 'full/'])
       assert.ok(existsSync('public/photos/' + prefix + m.id + '.jpg'), m.id)
   }
 })
