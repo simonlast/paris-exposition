@@ -8,8 +8,9 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - Plain pavilions get a roof from the table in `src/backdrop/plainRoofs.ts`. Delete the line when the pavilion gets its own model. The shapes were read by eye.
 - `tools/skyPlate.py` packs two sky scans, one for the walk and one for overcast photographs. Tell the release thread if the average sky light changes, so that it can retrace the bounce.
 - The Eiffel Tower is in `src/backdrop/eiffel.ts`, from Eiffel's own plates of 1900. [Notes](../../research/reviews/eiffel.md).
-- Beyond the fair's outline the city fades as you rise. Its strength is `fade` in `src/renderer/surroundings.ts`. Nothing changes at street level.
-- Surveyed trees within 14 m of the fair's edge are drawn as full trees (`fenceTrees` in `src/backdrop/greenery.ts`). Farther ones are light.
+- Beyond the fair's outline (`src/fair.ts`) haze thickens with height and distance until the far rim is only haze. It starts at 35 m and is complete at 380 m. Its strength is `fade` in `src/renderer/surroundings.ts`. Nothing changes at street level.
+- The sun's glare is measured on one pixel that remembers the last frame (`watch` in `src/renderer/contact.ts`). It follows the leaves over 0.3 s and the exposure over 0.8 s. A jump of more than 4 m starts afresh.
+- La Tamise, its houseboat and La Corne d'Or are in `src/river/`. They stand as in June, measured from A45418 and A73765X together. Their painted cloth is one sheet from `tools/riverPaint.py`, whose table of places must match `src/river/sheet.ts`.
 - Ground floors of town houses (shops, street doors, flats) are drawn in the shader of `src/backdrop/houses.ts`. Which house gets what is inferred.
 - The southern quay stairs, garden and lower trees are in `src/quayGarden.ts`.
 - A house closes the end of its own roof where it meets a neighbour (`raise` in `src/backdrop/paris.ts`). A strip along the slope is not enough: the sky shows through beneath it.
@@ -17,7 +18,12 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - Outside the fair, only improve what shows from inside it.
 - After moving buildings or roofs, check them from above too. The map is the scene itself.
 
+- Two roof sheets in one plane flicker as you circle them. Cut them along a shared edge instead of letting them overlap.
+
 ## Open
+
+- The right bank west of the bridge is too close to the river. On the vertical photograph the low quay edge lies at z + 0.1x = -58.5 and the upper wall at -81, x -150 to -36. Both restaurants stand about 6.6 m farther north there. The stretch moves as a whole, with the cameras of A45418, A73764X and A73765X.
+- Photographs of the houseboat disagree: bare on 10 June (A45418), painted blue on 22 June (A45566S). The painted state is built. Its bow and quay side are inferred.
 
 The order to take these in is in [the record](../../critique/views/river-and-city.md).
 
