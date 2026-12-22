@@ -29,7 +29,7 @@ export const stuffs = {
     hollow: 0xb5ab97,
     roughness: 0.82,
     metalness: 0,
-    weather: 0.4,
+    weather: 0.7,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {

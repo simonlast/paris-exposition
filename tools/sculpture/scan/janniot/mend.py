@@ -181,6 +181,8 @@ from scipy.interpolate import splprep, splev
 
 tck, _ = splprep(np.vstack([XY, XY[:1]]).T, s=1e-7, per=1)
 XY = np.array(splev(np.linspace(0, 1, 601)[:-1], tck)).T
+# A little wider than drawn, so that daylight reads through it.
+XY = XY.mean(0) + (XY - XY.mean(0)) * [1.45, 1.03]
 xv = v - CE
 q2 = np.c_[xv @ ri, xv @ up]
 dep = xv @ bk
@@ -202,9 +204,9 @@ fr, ba = hit(1), hit(-1)
 fill = lambda a: np.interp(np.arange(len(a)), np.where(np.isfinite(a))[0], a[np.isfinite(a)])
 from scipy.ndimage import median_filter, gaussian_filter1d
 
-fr, ba = [gaussian_filter1d(median_filter(fill(a), 21, mode='wrap'), 5, mode='wrap') for a in (fr, ba)]
+fr, ba = [gaussian_filter1d(median_filter(fill(a), 81, mode='wrap'), 20, mode='wrap') for a in (fr, ba)]
 print('slot depth mm', ((fr - ba) * 1000).round()[::20], 'cut', ins.sum())
-cutv = ins & (dep < np.nanmax(fr) + 0.01) & (dep > np.nanmin(ba) - 0.01)
+cutv = ins & (dep < np.nanmax(fr) + 0.02) & (dep > np.nanmin(ba) - 0.02)
 RN = 40
 w_ = np.linspace(0, 1, RN)[:, None]
 D_ = fr[None] * (1 - w_) + ba[None] * w_
