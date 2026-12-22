@@ -99,6 +99,15 @@ export function lambert() {
       box(x, -0.015, z + sign * (d / 2 - 0.096), w - 0.384, cap + 0.013, 0.193, cream)
     }
   }
+  // A raised stone walk, one metre wide, follows the west curb. The curb has
+  // a lower course. Both are measured in A47096S.
+  const { west, north, south } = plots[0]
+  for (let z = north + 1.7, i = 0; z < south - 0.3; z += 1.9, i++) {
+    const end = Math.min(z + 1.9, south)
+    const tone = [0xebe5d6, 0xe3dccb, 0xe8e0cf][(i * 5) % 3]
+    box(west - 0.6, -0.015, (z + end) / 2, 0.98, 0.09, end - z - 0.012, tone)
+  }
+  box(west - 0.06, -0.015, (north + south) / 2, 0.13, 0.13, south - north, cream)
   for (const [x, z] of tubs) group(x, 0, z, 0, tub)
   for (const [i, z] of spires.entries())
     group(i === 0 ? freestanding : paired, 0, z, 0, () =>

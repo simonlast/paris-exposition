@@ -25,20 +25,28 @@ export const ease = (a: number, b: number, x: number) => {
 // keep it as authored. Attributes are packed: 12 + 4 + 4 bytes a vertex.
 export function painted(g: T.BufferGeometry, paint: Paint = 0xffffff) {
   const p = g.attributes.position
-  const c = new Uint8Array(p.count * 4),
-    n = new Int8Array(p.count * 4)
+  if (!g.attributes.normal) g.computeVertexNormals()
+  const q = g.attributes.normal,
+    old = g.attributes.color
+  const c = new Uint8Array(old ? 0 : p.count * 4),
+    n = new Int8Array(q.array instanceof Int8Array ? 0 : p.count * 4)
   const tone = new T.Color()
   let last = -1
-  const old = g.attributes.color
-  if (!g.attributes.normal) g.computeVertexNormals()
-  const q = g.attributes.normal
+  const at = p.array,
+    out = q.array
+  const packed = out instanceof Int8Array
   for (let i = 0; i < p.count; i++) {
+    const j = i * 4,
+      k = i * 3
     if (!old) {
-      const hex = typeof paint === 'number' ? paint : paint(p.getX(i), p.getY(i), p.getZ(i))
+      const hex = typeof paint === 'number' ? paint : paint(at[k], at[k + 1], at[k + 2])
       if (hex !== last) tone.setHex((last = hex))
-      c.set([tone.r * 255 + 0.5, tone.g * 255 + 0.5, tone.b * 255 + 0.5, 255], i * 4)
+      c[j] = tone.r * 255 + 0.5
+      c[j + 1] = tone.g * 255 + 0.5
+      c[j + 2] = tone.b * 255 + 0.5
+      c[j + 3] = 255
     }
-    n.set([q.getX(i) * 127, q.getY(i) * 127, q.getZ(i) * 127], i * 4)
+    if (!packed) for (let a = 0; a < 3; a++) n[j + a] = out[k + a] * 127
   }
   if (!old) g.setAttribute('color', new T.BufferAttribute(c, 4, true))
   if (!(q.array instanceof Int8Array)) g.setAttribute('normal', new T.BufferAttribute(n, 4, true))
@@ -132,12 +140,20 @@ export const ball =
   (c: V3, r: number, s: V3 = [1, 1, 1]): Field =>
   (x, y, z) =>
     (Math.hypot((x - c[0]) / s[0], (y - c[1]) / s[1], (z - c[2]) / s[2]) - r) * Math.min(...s)
-export const limb = (a: V3, b: V3, r: number, R = r): Field => {
-  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-    l = d[0] ** 2 + d[1] ** 2 + d[2] ** 2
+export const limb = ([ax, ay, az]: V3, [bx, by, bz]: V3, r: number, R = r): Field => {
+  const dx = bx - ax,
+    dy = by - ay,
+    dz = bz - az,
+    l = dx * dx + dy * dy + dz * dz
   return (x, y, z) => {
-    const t = clamp(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l)
-    return Math.hypot(x - a[0] - t * d[0], y - a[1] - t * d[1], z - a[2] - t * d[2]) - r - (R - r) * t
+    x -= ax
+    y -= ay
+    z -= az
+    const t = Math.max(0, Math.min(1, (x * dx + y * dy + z * dz) / l))
+    x -= t * dx
+    y -= t * dy
+    z -= t * dz
+    return Math.sqrt(x * x + y * y + z * z) - r - (R - r) * t
   }
 }
 export const block =
