@@ -21,7 +21,8 @@ export function esplanadeTrees(): Planting[] {
       x,
       z,
       height: 15 + 2 * wave(r * 23),
-      width: 0.74 + 0.14 * wave(r * 9),
+      // The row in the street is cut back from the wall of the gate court.
+      width: (0.74 + 0.14 * wave(r * 9)) * (x > 118 && z > 398 && z < 422 ? 0.6 : 1),
       angle: 6.283 * wave(r * 31),
     })
   })

@@ -704,7 +704,7 @@ const species = {
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
-  box: { grow: box, near: 2.5, whole: 3.5, coarse: 4.5, forms: 3 },
+  box: { grow: box, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
   yew: { grow: yew, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },

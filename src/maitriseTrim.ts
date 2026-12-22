@@ -226,26 +226,28 @@ function planting() {
     if (i === 2) bush(x, z, 0.8, h, y)
     else conifer(x, z, 0.26 + 0.11 * h, h, y)
   }
-  // Loose shrubs of every height fill in beneath.
-  for (let i = 0; i < 9; i++)
-    bush(38.6 + 0.7 * i, 239.85 + 0.25 * Math.cos(i * 1.71), 0.55, 1.05 + 0.4 * Math.sin(i * 1.85), 0.1)
-  for (let i = 0; i < 9; i++) {
-    const x = 38.5 + i * 0.7
-    bush(x, 217.75 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
+  // Loose shrubs of every height fill in beneath,
+  // shoulder to shoulder along the wall. A47095.
+  for (let i = 0; i < 13; i++)
+    bush(38.4 + 0.5 * i, 239.8 + 0.25 * Math.cos(i * 1.71), 0.62, 1.15 + 0.3 * Math.sin(i * 1.85), 0.1, true)
+  for (let i = 0; i < 13; i++) {
+    const x = 38.3 + i * 0.5
+    bush(x, 217.7 + 0.35 * Math.cos(i * 9.1), 0.62, 1.2 + 0.3 * Math.sin(i * 3.73), level(x) - 0.02, true)
   }
   // The rounded plot in front, with a row of chairs before it in A47095.
   const { x, z, w, d } = frontPlot
   sward(x, z, w, d, 0.07)
   box(x, -0.03, z, w, 0.095, d, grass)
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 24; i++) {
     const a = i * 2.39996,
-      t = Math.sqrt((i + 0.5) / 16)
+      t = Math.sqrt((i + 0.5) / 24)
     bush(
       x + Math.cos(a) * t * (w / 2 - 0.8),
       z - 0.45 + Math.sin(a) * t * (d / 2 - 0.95),
-      0.75,
-      1.05 + 0.3 * Math.sin(i * 2.7),
+      0.85,
+      1.36 + 0.24 * Math.sin(i * 2.7),
       0.06,
+      true,
     )
   }
 }

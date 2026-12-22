@@ -313,7 +313,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
-  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x1a2210)
+  box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
   const face = (
     long: number,
@@ -468,17 +468,18 @@ export function ball(x: number, z: number, y: number, size = 1) {
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S.
-export function bush(x: number, z: number, radius: number, h: number, y = 0) {
+export function bush(x: number, z: number, radius: number, h: number, y = 0, fine = false) {
   const r = dice(x, z)
-  // No two neighbours are of a kind.
-  const [kind, tall, wide] = (
-    [
+  // No two neighbours are of a kind. A `fine` thicket has small leaves only.
+  const mix = fine
+    ? ([['screen', 2.4, 0.9], ['privet', 0.98, 0.56]] as const)
+    : ([
       ['privet', 0.98, 0.56],
       ['laurel', 2.35, 0.95],
       ['privet', 0.98, 0.56],
       ['olive', 3.7, 1.35],
-    ] as const
-  )[Math.floor(4 * r())]
+    ] as const)
+  const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
     kind,
