@@ -103,6 +103,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 |---|---|
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
 | [Interface](interface.md) | Flights, the archive and their checks |
+| [Proof](proof.md) | Whether one version draws faster, or looks better, than another |
 | [Publishing](publishing.md) | Checks, going live, and putting an earlier release back |
 | [Loading and speed](loading.md) | What the wait is made of, and the traps |
 | [ENGINE.md](../ENGINE.md) and [PERF.md](../PERF.md) | The renderer, and the speed check |
