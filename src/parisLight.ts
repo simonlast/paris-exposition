@@ -68,7 +68,7 @@ function exposure(id: string): {
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
     case 'A46137S':
-      return { sun: paris(june18, 7), haze: 0.8, strength: 3.2, sky: 0.82, environment: 0.7 }
+      return { sun: paris(june18, 7), haze: 0.9, strength: 2.7, sky: 0.9, environment: 0.7 }
     case 'A45525':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
     // A veiled July sky over the quay. The front has no cast shadow.
@@ -95,7 +95,7 @@ function exposure(id: string): {
     // The cornice shadow falls straight down the front, about as far as it
     // projects, which puts a summer sun square to the building.
     case 'A45523S':
-      return { sun: paris(165, 8.5), haze: 0.34, strength: 4.2, sky: 0.8, environment: 0.7 }
+      return { sun: paris(165, 8.5), haze: 0.34, strength: 3.6, sky: 0.8, environment: 0.7 }
     // The camera studies below take their hour from the lit faces and cast
     // shadows in each plate, and the cloud from its sky. All are estimates.
     // Belgium: the south side is lit and the west porch is in half shade.

@@ -20,7 +20,11 @@
 - The walk east of the house is 5 m wide, with three folding chairs, read from the garden view.
 - The old tree is real wood in the bark of the other trees (`src/outer/oldTree.ts`). Its crown starts above the roof, so the flared foot of the grown tree does not show.
 
+- The bark of the old tree is near black, and a small loose crown hides its fork under the round eye. Its own stem stays inside the trunk. The thuja is two narrow leaders.
+
 ## Did not work
+
+- Small trees set beside the limbs as shoots. Their stems hung in the air.
 
 - Small bushes to hide the joint between trunk and crown. They read as pompoms.
 - More fine detail in the mirrored leaves of the great window. It turned into camouflage. Large soft masses in dark glass look right.

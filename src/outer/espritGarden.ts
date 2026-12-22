@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { bush, cone, globe, ledge, turfed } from '../gardens.ts'
+import { bush, cone, globe, ledge, sapling, turfed } from '../gardens.ts'
 import { group, groundBox } from '../kit.ts'
 import { painting } from '../paintings.ts'
 import { salon } from './espritRoom.ts'
@@ -173,9 +173,11 @@ export function espritGrounds() {
     )
     if (i % 2) plant(x + 0.4, near(x) + 1.5, 0.45, 0.7 + 0.2 * Math.sin(i))
   }
-  // A narrow column of thuja, widest above the middle.
-  globe(0.5, 1.4, 0.68, 1.35, rise(0.5, 1.4) - 0.05)
-  globe(0.47, 1.38, 0.78, 1.5, rise(0.5, 1.4) + 0.72)
+  // A narrow dark thuja with several ragged leaders, tallest at the left.
+  const foot = rise(0.5, 1.4) - 0.06
+  cone(0.44, 1.4, 0.27, 2.4, foot)
+  cone(0.58, 1.36, 0.25, 2.05, foot)
+  globe(0.49, 1.4, 0.5, 1.5, foot + 0.35, 0.9)
   // Full laurels crowd the steps on both sides.
   for (const [x, z, r, h] of [
     [-1.75, 1.35, 0.75, 1.5],
@@ -270,4 +272,8 @@ export function espritGrounds() {
       { tone: 0x6b5a45 },
     ),
   )
+  // Leafy shoots where the old tree forks, just under the round eye.
+  // Their own stems stay inside the trunk.
+  sapling(2.66, -4.1, 3.6, 1.05, 4.15)
+  sapling(2.74, -4.05, 2.4, 1.2, 3.95)
 }
