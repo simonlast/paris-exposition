@@ -806,7 +806,7 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
     f.at(s * (axis + bowCentre), 0, 0, s > 0 ? 90 - a - 180 : -90 + a + 180, () =>
       urn(f, 0, bowRadius - 0.95),
     )
-  f.at(s * (axis + bowCentre), 0, 0, s * 90, () => endPediment(f, bowRadius - 0.36))
+  f.at(s * (axis + bowCentre), 0, 0, -s * 90, () => endPediment(f, bowRadius - 0.36))
 }
 
 function porchFront(f: Mason) {

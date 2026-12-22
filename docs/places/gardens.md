@@ -45,6 +45,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - Solve a camera here with something on the ground as well as the building. A47095 was 45 cm too low until the kerb arc from the aerial (centre 20.3, 267.3, radius 21.7) went into the fit.
 - Count the piers of the arcade twice before you fit a camera to them. They are all alike, and A47095 was once solved one bay off, which hid that La Maîtrise stood 2.89 m too far south.
 - Lambert's flower tubs have six sides, a corner towards each end of the avenue, and two teeth to a side. In the west they stand 12.5 m from the garden's axis, two metres in from the kerb. They hold ivy-leaved geraniums, white to lilac pink (`ivyGeranium`, A47096S).
+- Before Lambert's eastern flower stand, from the wall out: dark bushes, a row of red pelargoniums, a low pale hedge from plinth to plinth (A45593S). Pomone's troughs: a narrow-leaved evergreen with few red heads (A45588S).
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
 - The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
