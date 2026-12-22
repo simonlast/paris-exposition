@@ -722,6 +722,38 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 
 **Next:** The huge shrub that fills the left foreground is missing; bare gravel and a kerb stand there, and an overhanging tree hides the annex with its tall corner windows
 
+## A45673S
+
+**Patio of the Porte Saint-Dominique-Constantine** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45673S.webp" width="300" alt="Photograph A45673S"> |  |
+| Outline score |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.
+2. The fountain's mosaic is a blurred, mirrored picture and the bowl is too large. The photograph shows single tiles, crisp gold wavy lines, pale discs and a small beehive dome on top.
+3. The arched doorway is a see-through shell with trees and bare rafters behind. The photograph has a glazed leaf three panes wide, a dark room and a small smoking sign on the open leaf.
+4. The walls are flat grey. The photograph shows brilliant white plaster in the sun.
+5. The ground is one even brown. The photograph has a pale round area and pale rectangles.
+6. Behind the far fountain stands a large plain building with a sloping roof; the scene has endless tree trunks.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 pool | fail | fail | Matt sheet for water; the rim is a smeared print |
+| 02 arched window | fail | fail | See-through opening, no room behind |
+| 03 flower pots | fail | fail | Large bathroom tiles instead of small irregular mosaic |
+| 04 planted beam | fail | fail | Rows of trunks where a building stood |
+| 05 flower beds | fail | fail | Thin red sprigs in a fat blue kerb |
+| 06 beam overhead | fail | fail | Evenly spaced tufts look pasted on |
+| 07 left wall and fountain | fail | fail | Three stacked discs instead of a mosaic dome |
+
+**Next:** The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.
+
 ## A47910
 
 **Italy · Entrance hall** · matters 3 of 5

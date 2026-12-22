@@ -13791,5 +13791,81 @@
    }
   ],
   "pictures": []
+ },
+ "A45673S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-20",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.",
+     "The fountain's mosaic is a blurred, mirrored picture and the bowl is too large. The photograph shows single tiles, crisp gold wavy lines, pale discs and a small beehive dome on top.",
+     "The arched doorway is a see-through shell with trees and bare rafters behind. The photograph has a glazed leaf three panes wide, a dark room and a small smoking sign on the open leaf.",
+     "The walls are flat grey. The photograph shows brilliant white plaster in the sun.",
+     "The ground is one even brown. The photograph has a pale round area and pale rectangles.",
+     "Behind the far fountain stands a large plain building with a sloping roof; the scene has endless tree trunks."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 pool",
+      "real": false,
+      "true": false,
+      "worst": "Matt sheet for water; the rim is a smeared print"
+     },
+     {
+      "name": "02 arched window",
+      "real": false,
+      "true": false,
+      "worst": "See-through opening, no room behind"
+     },
+     {
+      "name": "03 flower pots",
+      "real": false,
+      "true": false,
+      "worst": "Large bathroom tiles instead of small irregular mosaic"
+     },
+     {
+      "name": "04 planted beam",
+      "real": false,
+      "true": false,
+      "worst": "Rows of trunks where a building stood"
+     },
+     {
+      "name": "05 flower beds",
+      "real": false,
+      "true": false,
+      "worst": "Thin red sprigs in a fat blue kerb"
+     },
+     {
+      "name": "06 beam overhead",
+      "real": false,
+      "true": false,
+      "worst": "Evenly spaced tufts look pasted on"
+     },
+     {
+      "name": "07 left wall and fountain",
+      "real": false,
+      "true": false,
+      "worst": "Three stacked discs instead of a mosaic dome"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
