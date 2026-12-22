@@ -1,7 +1,7 @@
 import { Form, letters } from '../cours/form.ts'
 import { painting } from '../paintings.ts'
 import { both } from './parts.ts'
-import { heart, lamps, metro, nailPiece, runs, type FenceRun, type Point } from './fencePlan.ts'
+import { heart, lamps, metro, nailPiece, runs, stretch, type FenceRun, type Point } from './fencePlan.ts'
 
 // The board fence that closed the esplanade along its three streets. Its line
 // comes from the official plans. The boards, frames, door bays and posters by
@@ -121,7 +121,7 @@ function bay(f: Form, l: number, r: number) {
 
 // Two leaves of plank for carts, ledged and braced on the street side, with a
 // bar across. From the pair beside the Porte d'Orsay in A45693S.
-function leaves(f: Form, l: number, r: number) {
+export function leaves(f: Form, l: number, r: number) {
   const w = (r - l) / 2,
     x = (l + r) / 2,
     h = 2.2
@@ -166,6 +166,11 @@ const seen: Partial<Record<FenceRun, Feature[]>> = {
   // Gaps that plan VII leaves in the line of boards, closed with cart gates.
   'Fence Grand Palais': [{ at: 9.3, width: 2.4, kind: 'leaves' }],
   'Fence Victor-Emmanuel III': [{ at: 78.9, width: 3.6, kind: 'leaves' }],
+  // Streets that plan IX closes with a gate set back from the boards, and the
+  // way out to the Pont de l'Alma on plan X.
+  'Fence Albert first street': [{ at: 6.83, width: 5.3, kind: 'leaves' }],
+  'Fence Albert second street': [{ at: 5.33, width: 3.6, kind: 'leaves' }],
+  'Fence Alma': [{ at: 30.2, width: 8, kind: 'leaves' }],
   'Fence nº 89': [{ at: 6.7, width: 3.6, kind: 'leaves' }],
 }
 function features(k: FenceRun, length: number): Feature[] {
@@ -260,6 +265,30 @@ export function fenceNails(k: FenceRun, piece: number) {
       f.at(p[0] - ox, 0, p[1] - oz, bearing, () =>
         f.quad([x - d, y - d, z], [x + d, y - d, z], [x + d, y + d, z], [x - d, y + d, z]),
       )
+  return f
+}
+// One stretch of boards for the far banks, and its nails.
+const stretchNails: [number, number, number][] = []
+export function fenceStretch() {
+  const f = new Form(61)
+  stretchNails.length = 0
+  boards(f, 0, stretch, (...at) => stretchNails.push(at))
+  braces(f, 0, stretch)
+  for (const [x, w] of [
+    [3.4, 1.9],
+    [10.2, 1.25],
+    [18.6, 1.9],
+  ])
+    frame(f, x, 0.5, 1.95, w)
+  return f
+}
+export function stretchNailing() {
+  if (!stretchNails.length) fenceStretch()
+  const f = new Form(62),
+    d = 0.005
+  f.use('metal', 0x3a2d25)
+  for (const [x, y, z] of stretchNails)
+    f.quad([x - d, y - d, z], [x + d, y - d, z], [x + d, y + d, z], [x - d, y + d, z])
   return f
 }
 // Bills pasted in the frames, copied from A48046S. Run in the frame of the run.

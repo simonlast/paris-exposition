@@ -2,6 +2,7 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { albertTrees } from './gates/albertTrees.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
@@ -586,6 +587,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...forecourtTrees(),
     ...esplanadeTrees().map(oldElm),
     ...outerTrees,
+    ...albertTrees,
     ...jouetTrees,
   ]
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)

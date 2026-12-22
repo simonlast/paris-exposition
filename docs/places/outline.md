@@ -22,6 +22,8 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Avenue Victor-Emmanuel III, both sides and the footbridge | Plans VII and IX, the slanted air photographs A-144_0028, 0029, 0032 and 0048 | No photograph from the ground is known. The ticket booths, turnstiles, doors, lamps, railing pattern, mouldings and colours are inferred |
 | Board fence, bills, gas lamps, Métro | A47114, A48046S, A47249S | The frames away from those views |
 | Board fence by the Porte d'Orsay, behind the gardens as far as the Porte de la Concorde, and along the avenue Victor-Emmanuel III | Lines from plans V, VI and VII, cart gates after A45693S | The boards repeat the esplanade's. East of x 132 on the quay the line follows the trees. Behind the galleries of the Champs-Élysées, which are not built, boards stand where their back walls were |
+| Porte Albert I<sup>er</sup>, the board fences on both banks as far as the Pont de l'Alma | Plans IX, X and XI | Everything above the ground. The four small pavilions with a pointed front, their turnstiles and the plank gates stand where plan XI draws them, but walls, windows and roofs are inferred. The gate at the Pont de l'Alma has plank leaves only, without its two piers |
+| Trees of the Cours Albert I<sup>er</sup> | 170 trunks read from plans IX and XI | 31 more fill gaps in the rows. Heights |
 
 The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
 
@@ -40,6 +42,7 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - The studs on its walls are turned brass cups 0.29 m apart, with one large cup where the line dips.
 
 - The board fence north of the river, and east of the Porte d'Orsay, stands where the plans draw it. Only the palaces interrupt it.
+- The far banks repeat one 24 m stretch of boards (`reaches` in `src/gates/fencePlan.ts`), so a kilometre of fence costs the memory of one stretch. Corners and gates between them are runs of their own.
 
 ## Traps
 
@@ -56,6 +59,7 @@ The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilio
 - West of the avenue Victor-Emmanuel III the river side of the gate had a tall wall with upright openings (A-144_0032). Ours repeats the other side.
 - Four curved bands sweep from the south fins of the east pavilion to the bridge in the air photographs. Plan VII draws them as the kerbs and tracks of the road along the river. Trees stand there in the scene, so the road is not drawn yet.
 - Nobody can climb the footbridges yet.
-- The gates of the Pont des Invalides, the Cours Albert I<sup>er</sup> and the Pont de l'Alma, and the fences by the river west of the Pont des Invalides are mapped but not built.
+- The two piers and the pay desk of the gate at the Pont de l'Alma (plan X, O.151), and the gates Grand Palais and Jean Goujon, are mapped but not built.
+- The pavilions and gardens of the Cours Albert I<sup>er</sup> are plain halls on bare gravel. Plans IX and XI draw their beds, stalls and kiosks. Nobody owns them yet.
 - The four street halls were open to visitors and cannot be entered yet.
 - The two small washhouses beside the Grenelle gates are missing.
