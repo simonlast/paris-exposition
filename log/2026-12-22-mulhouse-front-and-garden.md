@@ -20,7 +20,6 @@
 - Moving the garden to (-26.1, 336), where the aerial has it. A45514 then misses the lamp by 5 percent of its width. It stays at (-26.63, 335.79).
 
 ## Open
-- In A47222 the lamp stands about 1.3 m too far south.
 - A45514 shows two folding chairs in the court, and a dark mirror of water.
 
 ## Second pass, same day
@@ -29,3 +28,16 @@
 - A clipped yew stands just north of the first lamp, z 346.6. A45578S and A45549S.
 - The avenue lamps stand 31.3 m apart, not 34. The beds of the air photograph, the pergola, Mulhouse and Lyon's corner in A45578S and A45549S were solved together with the spacing free. Anything from 30 to 31.5 m fits, 34 m does not. The first lamp is good to about 2 m.
 - Vacherot's round bed has a thin dark edging with turf right up to it, and eight dense claret bushes of small leaves. The bricks are paler. A46722S.
+
+## Third pass, same day
+
+- Roof colours come from A45578S and A45549S: straw-yellow tiles with grey-white ones among them, light slate in the bands, the last courses at the eaves mostly slate, two files of white tiles near the gable, and small turned knobs on both ridges.
+- Weeping cedars stand behind the two fountains by the avenue. Sight lines of A47222, A45549S and A45578S cross within a few centimetres at (-18, 344.8), (-19, 344.3) and (-20, 344.7). The three to the north mirror them, and A45549S then hits each one. They fill the right edge of A47222, where a judge missed "two masses of climbers".
+- Yellow climbers hang on the pergola, whose timber is red-brown (A45578S, A45549S).
+- The wing is 0.55 m wider on each side, so its pier and broad windows fall where A47222 has them. Its curtains are draped sheets, no longer steps.
+- Steps, terrace walls and fountain are laid in separate stones with open joints and sandy grain.
+- Clear glass (`cathedralGlass.ts`) had a white film that turned grey-brown in sun. Without it the panes are dark, and a row of trees 22 m off is reflected in them. The trees move behind the pane as one walks and fade before they could flicker. The Diamond pavilion shares it.
+- The second avenue lamp stands at z 347.6, between the readings of four plates (346.6 to 348.2).
+- Pergola garden: low roses and a bank of big leaves are back (A46722S), and the shrubs behind the hedge rise above it (A45549S).
+
+Open: the leaves of the pale geranium bed are too yellow-green beside A45549S, and wire hoops along the lawn by the path (A47222) are missing.

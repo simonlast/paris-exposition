@@ -227,6 +227,8 @@ function finishFrom(material: T.Material, table: Table, copied: boolean, own?: O
   if (material.side === T.FrontSide && !(material instanceof T.MeshDepthMaterial))
     Object.defineProperties(joined, {
       side: { value: T.DoubleSide, writable: true },
+      // Three would draw what is see-through once for each side.
+      forceSinglePass: { value: true },
       shadowSide: { value: material.shadowSide ?? T.BackSide },
     })
   joined.customProgramCacheKey = () =>
@@ -1000,9 +1002,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       }
       mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
         const culls = used === finish && material.side === T.FrontSide
-        if (culls) gl.enable(gl.CULL_FACE)
+        // Through three's own record, or it takes later backs for hidden.
+        if (culls) renderer.state.enable(gl.CULL_FACE)
         draw(group.colour, used)
-        if (culls) gl.disable(gl.CULL_FACE)
         settle(group)
       }
       mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
@@ -1140,10 +1142,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     middle.set(at[12], at[13], at[14])
     let slope = (error * least) / (most * focal)
     if (texel) {
-      // The sun is equally far from everything. Half a dot of its map is the measure.
+      // The sun is equally far from everything. A fifth of a dot of its map is the
+      // measure: the shape that is lit is finer, and must not stand in its own shade.
       middle.addVectors(box.min, box.max).multiplyScalar(0.5)
       middle.y += 1e4
-      slope = (texel * least) / (2e4 * most)
+      slope = (0.2 * texel * least) / (1e4 * most)
     }
     middle.applyMatrix4(back)
     cutTo(shape, middle.x, middle.y, middle.z, slope, (k) => {

@@ -26,6 +26,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 48 | Pomone, Au Bon Marché | Hall with fountain and gallery, then salon, dining room, study and two small rooms behind ropes | Hall photograph (link only), official report IV, plates 30 and 31 | Walk in through the left door of the front |
 | 47 | Primavera | Show rooms | Primavera-371 | Closed |
 | GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
+| 53   | Pavillon du Vitrail | Hall of stained glass          | A47240S, A47239S, A47229S, A47232S | Can be walked, in by one footbridge and out by the other |
 
 ## Cours-la-Reine
 
@@ -44,7 +45,6 @@ That a room was open to the public is inferred for most of them, from its use as
 | 76   | Grande-Bretagne     | Salon d'honneur, hall of religious art | A47908, A47909                    | Hall and gallery can be walked. The hall of religious art is closed       |
 | 83   | Italie              | Entrance hall                          | A47910                            | Walk in from the avenue                                                   |
 | 83   | Italie              | Office of the commissioner             | A47911                            | Closed. Not a public room                                                 |
-| 87   | Espagne             | Andalusian patio                       | A45637                            | Closed                                                                    |
 | 106  | Tourisme            | Main hall                              | cca-tourism-hall, salvany-tourism | Can be walked                                                             |
 | 112  | L'Esprit Nouveau    | Hanging garden and living room         | Search the catalogue              | Walk in from the garden                                                   |
 | 118  | L'Art en Alsace     | Passage with shops, gallery            | A45702S                           | Passage and gallery can be walked, the hall upstairs is closed            |
@@ -52,6 +52,9 @@ That a room was open to the public is inferred for most of them, from its use as
 | 128  | Maison de Bretagne  | Rooms of the house                     | None found                        | The steps can be climbed to the open door, the rooms are dark             |
 | 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Closed                                                                    |
 | 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
+| 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
+| 84 | Soviet Union | Two halls and the way through | Lower room only through A45540S | Walk up the stair and across, into the upper room of the south hall, and in at the west door. Rooms inferred |
+| 136 | Transformer tower | Machine room | None found | Closed, as in the plate. Not a public room |
 
 ## Shop windows
 

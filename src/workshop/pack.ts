@@ -2,7 +2,8 @@ import * as T from 'three'
 
 // Geometry on its way between threads. Attributes keep their identity, so two
 // shapes that shared one buffer still share it on arrival.
-type Plain = { array: T.TypedArray; size: number; normalized: boolean }
+// Half floats lie in an array of whole numbers, so they have to say what they are.
+type Plain = { array: T.TypedArray; size: number; normalized: boolean; half?: boolean }
 export type PackedShape = {
   name: string
   attributes: [string, number][]
@@ -30,7 +31,8 @@ export class Packer {
   private attribute(a: T.BufferAttribute) {
     let id = this.attributes.get(a)
     if (id === undefined) {
-      id = this.pack.arrays.push({ array: a.array, size: a.itemSize, normalized: a.normalized }) - 1
+      const half = a instanceof T.Float16BufferAttribute || undefined
+      id = this.pack.arrays.push({ array: a.array, size: a.itemSize, normalized: a.normalized, half }) - 1
       this.attributes.set(a, id)
     }
     return id
@@ -63,7 +65,11 @@ export class Packer {
 }
 
 export function unpack({ arrays, shapes }: Pack) {
-  const attributes = arrays.map((a) => new T.BufferAttribute(a.array, a.size, a.normalized))
+  const attributes = arrays.map((a) =>
+    a.half
+      ? new T.Float16BufferAttribute(a.array as Uint16Array, a.size, a.normalized)
+      : new T.BufferAttribute(a.array, a.size, a.normalized),
+  )
   return shapes.map((s) => {
     const g = new T.BufferGeometry()
     g.name = s.name
