@@ -3,8 +3,8 @@ import { Finish, type Mass } from './mass.ts'
 import { ionic, vase } from './orders.ts'
 import { fill, inset, type Ring } from './paris.ts'
 
-const stone = 0xbdb098,
-  pale = 0xcabda4,
+const stone = 0x968f83,
+  pale = 0xa09a8d,
   slate = 0x4b4e52,
   lead = 0x686963,
   glazing = 0x8f938f

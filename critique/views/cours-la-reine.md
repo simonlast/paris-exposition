@@ -411,3 +411,39 @@ layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
 |---|---|---|---|
 | <img src="../../public/photos/thumbs/A47908.webp" width="300" alt="Photograph A47908"> | <img src="../../critique/pictures/A47908/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47908/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47908/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 57 | 61 | 61 |
+
+## A45414S
+
+**Netherlands · The back and its lion** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45414S.webp" width="300" alt="Photograph A45414S"> | <img src="../../critique/pictures/A45414S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45545
+
+**Netherlands · The corner of the box** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45545.webp" width="300" alt="Photograph A45545"> | <img src="../../critique/pictures/A45545/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45546
+
+**Netherlands · Porch, letters and lilies** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45546.webp" width="300" alt="Photograph A45546"> | <img src="../../critique/pictures/A45546/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |
+
+## A45631S
+
+**Netherlands · Across the pools** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45631S.webp" width="300" alt="Photograph A45631S"> | <img src="../../critique/pictures/A45631S/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score |  |

@@ -16,9 +16,15 @@ const row = [
   [-27.2, 6.6, 3.4, 8.2, 0.135, 4.0, 0.62],
   [-32.1, 6.9, 3.6, 7.6, 0.13, 5.8, 0.64],
   [-37.0, 7.2, 3.3, 8.6, 0.14, 1.2, 0.62],
+  // Before the pharmacy they were kept low and round. Their feet are read from A45698S and
+  // the first also from A45652XS; the last stands at the right edge of that plate.
+  [22.4, 7.95, 3.35, 3.7, 0.085, 3.1, 1.15],
+  [26.7, 8.0, 3.45, 3.4, 0.09, 1.4, 1.1],
+  [30.85, 7.45, 2.95, 3.3, 0.105, 4.6, 1.4],
+  [35.8, 7.6, 3.2, 3.8, 0.13, 0.4, 1.1],
 ] as const
 // Their stretch of the plan's row, in metres of the site.
-export const stretch = { from: -394, to: -334 }
+export const stretch = { from: -394, to: -316 }
 export const stems = row.map(([x, z, high, , foot], i) => ({
   x,
   z,

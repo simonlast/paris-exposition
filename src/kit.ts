@@ -159,7 +159,7 @@ function place(
     }
     bins.set(id, {
       shape: paints.get(key)!,
-      ground: key === 'ground',
+      ground: key === 'ground' || key === 'groundSheet',
       finish:
         key === 'pane'
           ? glazing
@@ -256,6 +256,11 @@ export function flagstone(
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
+}
+// Only the upper face of such ground. Pieces may lap over each other without
+// the side of one showing as a pale line on the next.
+export function groundSheet(x: number, y: number, z: number, w: number, d: number, c: number) {
+  place('groundSheet', () => new T.PlaneGeometry().rotateX(-Math.PI / 2), x, y, z, w, 1, d, c)
 }
 export function drum(
   x: number,

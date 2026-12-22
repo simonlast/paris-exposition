@@ -252,6 +252,38 @@
    "ground/relief.jpg"
   ]
  },
+ "Gravel030": {
+  "type": "material",
+  "title": "Gravel030",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Gravel030",
+  "licence": "CC0 1.0",
+  "shows": "Stones bedded in the roads and gravel walks.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "ground/colour.jpg",
+   "ground/relief.jpg"
+  ]
+ },
+ "Ground079L": {
+  "type": "material",
+  "title": "Ground079L",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Ground079L",
+  "licence": "CC0 1.0",
+  "shows": "Packed dust of the roads and gravel walks.",
+  "supports": [
+   "ground"
+  ],
+  "files": [
+   "ground/colour.jpg",
+   "ground/relief.jpg"
+  ]
+ },
  "kloofendal_overcast_puresky": {
   "type": "material",
   "title": "Kloofendal Overcast",

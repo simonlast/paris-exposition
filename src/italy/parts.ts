@@ -95,7 +95,10 @@ export const stone: Record<string, Point[]> = {
   ],
   // Lead-coloured streaks gather under this projecting coping in A47919S.
   attic: [
-    [0, l.attic - 0.02],
+    // A pale plain course lies on the last bricks.
+    [0, l.attic - 0.25],
+    [0.024, l.attic - 0.24],
+    [0.024, l.attic - 0.01],
     [0.03, l.attic],
     ...curve([0.05, l.attic + 0.01], [0.11, l.attic + 0.07], -0.3, 3),
     [0.11, l.attic + 0.1],
@@ -138,11 +141,10 @@ export function egg(
   )
 }
 // Greek key cut as raised fillets, one unit to a pitch.
-export function meander(f: Mason, path: Point[], y: number, h: number, o: number, pitch: number) {
+export function meander(f: Mason, path: Point[], y: number, h: number, o: number, pitch: number, d = 0.02) {
   along(f, path, y, o, pitch, () => {
     const t = h * 0.13,
-      w = pitch / 2,
-      d = 0.02
+      w = pitch / 2
     const bar = (l: number, b: number, r: number, T: number) => {
       f.quad([l, b, d], [r, b, d], [r, T, d], [l, T, d])
       f.quad([l, b, 0], [r, b, 0], [r, b, d], [l, b, d])

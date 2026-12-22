@@ -77,7 +77,7 @@ const swell = (t: number): [number, number] => {
 export function faceShell() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  // The tall wall, with three deep openings between fluted piers.
+  // The tall wall, with three openings between fluted piers.
   const w = 0.818
   const edges = [-g, ...bays.flatMap((c) => [c - w, c + w]), g]
   for (let i = 0; i < edges.length; i += 2)
@@ -98,7 +98,7 @@ export function faceShell() {
             pale,
           ),
         )
-      add(slab(c + i * (w - 0.03), 9.28, front - 0.42, 0.06, 6.05, 0.3, shade(wall, 0.85)))
+      add(slab(c + i * (w - 0.03), 9.28, front - 0.15, 0.06, 6.05, 0.3, shade(wall, 0.85)))
     }
     add(slab(c, 15.36, front + 0.02, 2 * w + 0.5, 0.16, 0.2, pale))
     add(slab(c, 9.08, front + 0.06, 2 * w + 0.35, 0.18, 0.3, pale))
@@ -405,33 +405,82 @@ export const pane = (
     (X, Y) => paint((X - x) / w + 0.5, (Y - y) / h),
   )
 
+// Lines of the leads of one tall window, from the middle of its sill.
+function leads() {
+  const lines: [number, number][][] = []
+  const line = (n: number, at: (t: number) => [number, number]) =>
+    lines.push(Array.from({ length: n + 1 }, (_, k) => at(k / n)))
+  const bars = [0.25, 1.65, 3.1, 4.55, 6.05]
+  for (const y of bars.slice(0, 4)) line(1, (t) => [1.6 * t - 0.8, y])
+  for (const i of both) line(1, (t) => [i * 0.68, 6.05 * t])
+  for (let k = 0; k < 4; k++) {
+    const y = bars[k],
+      h = bars[k + 1] - y
+    for (const i of both) {
+      // Three stems from one root, the outer ones bending most.
+      for (const [reach, tall, bend] of [
+        [0.16, 0.7, 1.3],
+        [0.4, 0.78, 1.7],
+        [0.66, 0.62, 1.5],
+      ])
+        line(9, (t) => [i * (0.03 + reach * t ** bend), y + h * tall * Math.sin((t * Math.PI) / 2)])
+      // The tallest stem rolls inwards into a scroll.
+      line(16, (t) => {
+        const a = 0.2 + 5.4 * t,
+          q = 0.17 * (1 - 0.72 * t)
+        return [i * (0.26 + q * Math.cos(a)), y + h * 0.78 + q * Math.sin(a)]
+      })
+      // A leaf curls out to the border.
+      line(8, (t) => [i * (0.68 - 0.3 * Math.sin(t * Math.PI) ** 0.8), y + h * (0.12 + 0.4 * t)])
+    }
+    line(12, (t) => [0.5 * Math.cos(Math.PI * t), y + h * (0.86 + 0.11 * Math.sin(Math.PI * t))])
+  }
+  return lines
+}
+
 export function faceGlass() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  // Leaded windows. A stem with opening leaves repeats up each light.
-  for (const [i, c] of bays.entries()) {
+  // Leaded windows, nearly flush with the wall. A46215S shows deep blue glass
+  // under pale leads: sprays of stems that open upwards into scrolls, one above
+  // the other, with cross bars about 0.25, 1.65 and 3.1 m above the sill.
+  const set = front - 0.08
+  for (const c of bays) {
     add(
       pane(
         c,
         9.28,
-        front - 0.4,
+        set,
         1.6,
         6.05,
         (u, v) => {
-          const x = Math.abs(u - 0.5) * 1.6,
-            y = v * 6.05
-          const leaf = (y * 0.72 + i * 0.3) % 1
-          const curve = Math.abs(x - 0.72 * Math.sqrt(leaf) + 0.1 * Math.sin(y * 9))
-          const bar = Math.min(Math.abs(((y + 0.5) % 1) - 0.5), Math.abs(x))
-          if (x > 0.72) return Math.sin(y * 16) > 0 ? 0xa9b2b0 : 0x56626a
-          if (curve < 0.045 || bar < 0.022) return 0x33434c
-          const t = cloud(x * 5 + i, y * 2.3)
-          return curve < 0.16 ? mix(0x71807f, 0x8f9285, t) : mix(0x3b4c5a, 0x64788a, 1.3 * t - 0.1)
+          const t = cloud(u * 5 + c, v * 13)
+          return mix(
+            mix(0x2b333f, 0x434f60, t),
+            0x66737f,
+            0.35 * cloud(u * 17 - c, v * 44) * (1 - 0.6 * v),
+          )
         },
-        24,
-        88,
+        12,
+        44,
       ),
     )
+    for (const line of leads())
+      add(
+        sheet(
+          line.length - 1,
+          1,
+          (u, v): V3 => {
+            const k = Math.round(u * (line.length - 1)),
+              [x, y] = line[k]
+            const [X, Y] = line[Math.min(k + 1, line.length - 1)],
+              [q, w] = line[Math.max(k - 1, 0)]
+            const n = ((v - 0.5) * 0.02) / Math.hypot(X - q, Y - w)
+            return [c + x - (Y - w) * n, 9.28 + y + (X - q) * n, set + 0.012]
+          },
+          0x6f7b84,
+        ),
+      )
   }
   const dim = (u: number, v: number) => mix(0x1c2325, 0x434f51, v * v + 0.2 * u)
   for (const x of ribbon)

@@ -146,7 +146,7 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
         new T.Matrix4()
           .makeRotationY((-turn * Math.PI) / 180)
           .setPosition(x, y, z)
-          .multiply(new T.Matrix4().makeTranslation(0, 0, k === 4 ? 0.04 : 0))
+          .multiply(new T.Matrix4().makeTranslation(0, 0, k === 4 ? 0.055 : 0))
           .multiply(matrix),
       )
     })
