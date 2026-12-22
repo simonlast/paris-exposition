@@ -3,6 +3,7 @@ import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
 import { dustRoad } from '../ground/dust.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
 import type { GroundTextures } from '../ground/textures.ts'
+import { basin, fit, garden } from '../south/sevresSites.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
 // its own tone, worn edges and dirt packed in the joints (A47096S).
@@ -178,6 +179,12 @@ const slabs = `
             }`
 
 const wheelMarks = `
+// Metres to the nearest kerb, below nought on the road. The round step of the
+// Sèvres basin stands in the road too, with a half disc before each arch.
+float kerbFoot(vec2 at,float kerb){
+  vec2 q=abs(at-vec2(${fit.x.toFixed(2)},${(fit.z + fit.scale * (basin.z - garden.z)).toFixed(2)}));
+  return max(kerb,-min(length(q)-${(fit.scale * basin.kerb).toFixed(3)},length(q-${(fit.scale * basin.ring * Math.SQRT1_2).toFixed(3)})-${(fit.scale * basin.disc).toFixed(3)}));
+}
 vec3 dice3(vec2 c){
   vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);
   return fract((q.xxy+q.yzz)*q.zyx);
@@ -406,21 +413,15 @@ ${slabs}
             }
             // Dry roads were as pale as the pavements (A45486, A47154, A47967S). Loose
             // stone gathers against the kerb.
-            float verge_=${bank ? 'smoothstep(-.7,-.06,zone.x)' : '0.'};
+            float verge_=${bank ? 'smoothstep(-.7,-.06,kerbFoot(surfacePoint.xz,zone.x))' : '0.'};
             Dusty road=dusty(p,lane,dx,dy,sunLean,.3*verge_);
             g.colour=road.colour*(.94+.12*slowWear.g); g.tilt=road.tilt; g.height=1.; groundSun=road.sun;
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
                 ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-163.,-149.,surfacePoint.z+7.*(midWear.b-.5));
-            if(rolled>0.){
-              Ground stones=plainGround(p*1.3,dx*1.3,dy*1.3,GRAVEL);
-              // Pale limestone. Stretch the contrast between stones.
-              vec3 lime=vec3(.53,.48,.4);
-              float speck=dot(stones.colour,vec3(.33))/.385;
-              g.colour=mix(g.colour,lime*clamp(1.+1.5*(speck-1.),.35,1.5)*(.96+.16*(traffic.g-.5)),rolled);
-              g.tilt=mix(g.tilt,stones.tilt*.45,rolled); g.height=mix(g.height,.6,rolled);
-            }`
+            // The warm, pale stone of the square lies in the same dust.
+            g.colour*=mix(vec3(1.),vec3(1.1,1.045,.955),rolled);`
                 : ''
             }
             ${
@@ -438,7 +439,14 @@ ${slabs}
             float turn_=surfacePoint.z<200.?smoothstep(.3,2.5,abs(abs(surfacePoint.x)-14.)):1.;
             vec2 sx=dFdx(surfacePoint.xz), sy=dFdy(surfacePoint.xz);
             if(east){ sx=vec2(sx.y+.1*sx.x,sx.x); sy=vec2(sy.y+.1*sy.x,sy.x); }
-            g.colour*=1.+.12*(1.3-road.loose)*turn_*tyreTracks(east?vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x):surfacePoint.xz,sx,sy);`
+            float tracks=turn_*tyreTracks(east?vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x):surfacePoint.xz,sx,sy);
+            g.colour*=1.+.12*(1.3-road.loose)*tracks;
+            // Tyres press a few millimetres into the dust, so one lip of a track
+            // is lit and the other shaded (753).
+            float rut=wheels+.8*tracks, det=dx.x*dy.y-dx.y*dy.x;
+            vec2 across=vec2(dFdx(rut),dFdy(rut));
+            vec2 slope=vec2(across.x*dy.y-across.y*dx.y,across.y*dx.x-across.x*dy.x)/(abs(det)<1e-9?1e-9:det);
+            g.tilt+=clamp(.007*slope,-.35,.35)*(1.-smoothstep(.012,.05,length(dx)+length(dy)));`
                 : ''
             }
             groundRough=.94;
@@ -450,7 +458,7 @@ ${soil}
         ${
           bank || deck
             ? `
-          float kerbside=${bank ? 'zone.x' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
+          float kerbside=${bank ? 'kerbFoot(surfacePoint.xz,zone.x)' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
           float channel=paved*smoothstep(-.75,-.1,kerbside);
           ${deck ? 'if(walk) channel=0.;' : ''}
           // Dust and dirt gather against the kerb, in a line of uneven width with
