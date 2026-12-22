@@ -37,14 +37,16 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({ viewport: { width: 480, height: 300 }, reducedMotion: 'reduce' })
-  page.setDefaultTimeout(300000)
+  // A slow hosted machine took 390 s for the first picture of the bridge, twice what
+  // another took for the same work.
+  page.setDefaultTimeout(600000)
   await frameLog(page)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('response', (r) => r.status() >= 400 && errors.push(r.status() + ' ' + r.url()))
   const see = async (name) => {
-    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 300000 })
+    await page.screenshot({ path: `${out}/${name}.jpg`, timeout: 600000 })
     console.log(name)
   }
   const site = server.resolvedUrls.local[0]
