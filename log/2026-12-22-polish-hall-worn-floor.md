@@ -12,6 +12,7 @@ A critic called the floor too new: every block clean, its edges sharp, one small
 - **No block lies quite level**, by up to half a degree, so the sheen of the lantern breaks from block to block.
 - The chequered field varies less from block to block, as on the plates.
 
+- **Ridges of the bench posts** are eased to narrow, uneven facets, as hands and brooms leave them.
 - **Benches:** brown streaks of open pores, silver flecks, darker patches on the seat and arms, feet scuffed by shoes. Pale oak only; the pillars stay as they were.
 
 - **No two boards in one place.** Pieces of the pattern overlapped at a few corners and flickered. Each now gives way to those before it.
@@ -28,5 +29,5 @@ A critic called the floor too new: every block clean, its edges sharp, one small
 
 ## Open
 
-- The judge still names the ruler-sharp cuts of the bench posts, the light that is too even on the benches, and the blank runner.
+- The judge named ruler-sharp bench posts (eased since). Still open: the light that is too even on the benches, and the blank runner.
 - Seams and light on the paintings belong to their owner.
