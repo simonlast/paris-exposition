@@ -114,6 +114,18 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 6. A cut-off piece of the green horses floats at the right edge, beside a plain red post.
 7. The long building under the dome has faded to a flat slab almost without windows. The road is a smear.
 
+**release 28, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The frieze figures are soft clay with black outlines and no faces, in panels much narrower than the photograph's
+2. Pillars and lintels are one pale tone with machine-clean flutes, without blocks or chips
+3. The bridge shops are blank white boxes
+4. The left trees are far too low: the photograph has one tall dark mass, and the Grand Palais side building still shows
+5. A thin, twiggy crown stands across the foot of the clock tower and hides half of TOURISME
+6. The road is even grey and rather blank, and the hedges are sharp boxes
+7. A parasol with a notice, a bench and a dark screen in the first gate are not in the photograph
+
 **Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
 
 ## CNAM-III-5
