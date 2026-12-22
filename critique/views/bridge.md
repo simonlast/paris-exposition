@@ -314,6 +314,18 @@ layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
 8. The dark dotted garment is see-through like a ghost, and the back of the shop vanishes in the walking views.
 9. The card has scribble for writing.
 
+**017f1e60, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 1.5 · beauty 1.5
+
+1. The mannequin's head and neck are wax with a smudge for an eye, its feet are crude and the lozenge pattern lies flat across the folds
+2. Pier stone is one smooth beige tone with no joints, chips or tool marks, and the ribbons are shaded in steps
+3. The corner flowers are one stamped motif mirrored four times, with perfect rings and plastic balls; letters have wobbly foam-like edges
+4. The dark dotted garment and tan jacket are transparent shapes without a body, and hang from hooks the plate does not show
+5. The patterned roll has hexagons where the plate has round spirals; the card's writing is repeated squiggles
+6. The ceiling painting is blurrier and duller than in the version before
+7. The sunlit boards burn out to white and the mat is a clean slab; the plate's strong reflection of the street is weak
+
 **Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
 
 ## CNAM-Jourdain
