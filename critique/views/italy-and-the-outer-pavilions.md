@@ -630,6 +630,17 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 6. Setts are blocky, a little like camouflage; rails are flat streaks without metal or grooves
 7. White slatted post, domed bollards and ball trees are not in the plate; the lamp should be slender on a square base
 
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The left statue is the wrong figure: a bare man with an arm out where the photograph has a draped figure; both are smooth as wax
+2. White ribbed post, bay trees and domed bollards are not in the photograph, and the lamp should be a slimmer, squared post
+3. The niche backs are brick, which the photograph does not show
+4. The medallion's figures are melted into dents and holes, and the lion masks on the cornice are round rosettes
+5. The winged figures over the portal are soap with ribbons like yellow tubes
+6. The door's marble surround is a printed blotch under thin wire loops, and the tram rails are blurred pale stripes
+
 **Next:** The two draped stone women beside the tablet are missing: the middle of the front is a slab between two dark slots.
 
 ## CNAM-II-80
