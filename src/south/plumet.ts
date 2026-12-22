@@ -1,5 +1,5 @@
-// Geometry helpers for Plumet's towers and galleries: swept balconies, claustra,
-// polished marble and hanging planters. Fronts face +z.
+// Geometry helpers for Plumet's towers and galleries: swept balconies,
+// polished marble and strings of lamps. Fronts face +z.
 import * as T from 'three'
 import { clamp, dice, painted, sheet, slab, type V3 } from '../southKit.ts'
 
@@ -143,81 +143,6 @@ export function lamps(points: V3[], r: number, paint = 0xfffbef) {
   g.computeVertexNormals()
   return painted(g, paint)
 }
-// A pierced panel, w by h, centred on x with its foot at y = 0.
-export function claustra(
-  w: number,
-  h: number,
-  depth: number,
-  paint: number,
-  holes: [number, number, number, number][],
-) {
-  const s = new T.Shape()
-  s.moveTo(-w / 2, 0)
-  s.lineTo(w / 2, 0)
-  s.lineTo(w / 2, h)
-  s.lineTo(-w / 2, h)
-  s.closePath()
-  for (const [x, y, r, n] of holes) {
-    const p = new T.Path(),
-      turn = n < 0 ? Math.PI : 0,
-      m = Math.abs(n)
-    for (let i = 0; i <= m; i++) {
-      const a = turn - (i / m) * Math.PI * 2 + Math.PI / 2
-      if (i) p.lineTo(x + r * Math.cos(a), y + r * Math.sin(a))
-      else p.moveTo(x + r * Math.cos(a), y + r * Math.sin(a))
-    }
-    s.holes.push(p)
-  }
-  return painted(new T.ExtrudeGeometry(s, { depth, bevelEnabled: false }), paint)
-}
-// A trough planting about 1.6 m long, spilling over a lip at z = 0. The lower
-// leaf count suits long runs seen from the ground.
-export function spill(seed: number, blossom: number[], hang: number) {
-  const roll = dice(seed),
-    n = 230
-  const p: number[] = [],
-    c: number[] = [],
-    norm: number[] = [],
-    index: number[] = [],
-    tone = new T.Color()
-  const greens = [0x46602c, 0x57733a, 0x37501f, 0x6b8444]
-  for (let i = 0; i < n; i++) {
-    const x = (roll() - 0.5) * 1.75,
-      low = roll() < 0.38
-    const lump = 0.12 + 0.3 * noise(x * 2.4 + seed, 1)
-    const y = low
-      ? -hang * roll() * roll() * (0.4 + 1.2 * noise(x * 3 + seed, 4))
-      : lump * Math.sqrt(roll())
-    const z = low ? 0.03 + 0.05 * roll() : -0.3 * roll() + 0.05
-    const flower = roll() < 0.2
-    tone.setHex(flower ? blossom[Math.floor(roll() * blossom.length)] : greens[Math.floor(roll() * 4)])
-    const s = (flower ? 0.05 : 0.075) * (0.7 + 0.7 * roll()),
-      a = roll() * 6.28,
-      t = roll() - 0.5
-    const k = p.length / 3
-    for (const [u, v] of [
-      [0, -1],
-      [0.55, 0],
-      [0, 1.2],
-      [-0.55, 0],
-    ]) {
-      const q = u * Math.cos(a) - v * Math.sin(a),
-        w = u * Math.sin(a) + v * Math.cos(a)
-      p.push(x + q * s, y + w * s * 0.85, z + w * s * t)
-      norm.push(0.2 * q, 0.75, 0.6)
-      const l = 0.7 + 0.4 * roll()
-      c.push(tone.r * l * 255, tone.g * l * 255, tone.b * l * 255, 255)
-    }
-    for (const j of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) index.push(k + j)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(norm, 3))
-  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(c), 4, true))
-  g.setIndex(index)
-  return painted(g)
-}
-
 // A 5 by 7 sign alphabet, one row of bits per string digit.
 const glyphs: Record<string, string> = {
   A: '4aihvhh',

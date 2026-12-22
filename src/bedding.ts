@@ -477,6 +477,8 @@ type Habit = {
   upright?: number
   depth?: number
   bloom?: number
+  // Radius of a petal's tip from the heart, in metres.
+  flower?: number
 }
 // A shrub of several leaders, each with side shoots of uneven length.
 function shrub(w: Weave, h: Habit) {
@@ -539,7 +541,7 @@ function shrub(w: Weave, h: Habit) {
           w.floret(
             end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03))),
             V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize(),
-            w.coarse > 1 ? 0.026 : 0.021,
+            w.coarse > 9 && h.flower ? 0.013 : (h.flower ?? 0.021) * (w.coarse > 1 ? 1.24 : 1),
             [0.9, 0.9, 0.9],
             0.95,
             0.8,
@@ -1088,6 +1090,31 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
+  // Climbing rose: a few long arching canes, dark leaves in threes and fives,
+  // and open flowers near the ends. A45489, along the gallery roofs.
+  rose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.85,
+        spread: 0.75,
+        leaders: 5,
+        shoots: 9,
+        leaves: 9,
+        length: 0.052,
+        width: 0.032,
+        dark: [0.045, 0.075, 0.03],
+        fresh: [0.17, 0.22, 0.09],
+        tip: [0.2, 0.17, 0.08],
+        bare: 0.15,
+        sag: 0.09,
+        upright: 0.45,
+        bloom: 0.3,
+        flower: 0.036,
+      }),
+    near: 13,
+    coarse: 2.6,
+    forms: 3,
+  },
   hollyhock: { grow: hollyhock, near: 16, coarse: 2, forms: 3 },
   nasturtium: { grow: nasturtium, near: 14, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1112,7 +1139,7 @@ export type Seedling = {
   shade?: number
 }
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
-const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress'])
+const singles = new Set<Species>(['olive', 'bronze', 'hollyhock', 'cypress', 'rose'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'box',
@@ -1124,6 +1151,7 @@ const small = new Set<Species>([
   'privet',
   'bedding',
   'nasturtium',
+  'rose',
 ])
 const sown: { species: Species; plants: Required<Seedling>[] }[] = []
 export const seedlings = (): readonly { species: Species; plants: readonly Required<Seedling>[] }[] =>

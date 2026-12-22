@@ -136,11 +136,13 @@ function exposure(id: string) {
     // Morning light on the east side of the court.
     case 'A45561S':
       return { sun: paris(172, 8.5), haze: 0.82, strength: 2.8, sky: 0.86, environment: 0.7 }
-    // The galleries and the northwest tower, with clear cast shadows.
+    // The sun is due east: the tower's south face is in shade, its chamfer is
+    // lit, and the gallery wall is lit to 1.4 m below an eave 5 m high.
     case 'A45489':
-      return { sun: paris(169, 11), haze: 0.6, strength: 3.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(169, 7.8), haze: 0.5, strength: 5.6, sky: 0.62, environment: 0.58 }
+    // Early afternoon. The roof edge throws its shadow about 1.3 m to the right.
     case 'A45415':
-      return { sun: paris(161, 12), haze: 0.55, strength: 3.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(161, 13.5), haze: 0.3, strength: 4.8, sky: 0.7, environment: 0.58 }
     // The porch shade again, exposed long.
     case 'A45594S':
       return { sun: paris(173, 9), haze: 0.92, strength: 2.6, sky: 2.1, environment: 1.75 }
