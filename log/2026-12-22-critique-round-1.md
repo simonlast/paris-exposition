@@ -99,6 +99,14 @@ Release 13 against release 12, and branches against the release that they were b
 | A46147S, Sèvres                      | release 14               | old      | old    | lost: green cast on white walls                                                   |
 | A45418, houseboat and La Tamise      | release 14               | old      | new    | not kept, 2.5; the light bleaches the tent roof                                   |
 | A47222, Mulhouse                     | south esplanade 1b87531d | new      | new    | kept, 3.5 to 2.5; the front, fountain and beds are rebuilt from the plate         |
+| A45514, pergola garden               | south esplanade 1b87531d | new      | new    | kept, 2.5                                                                         |
+| A47175S, Dutch entrance              | galleries ac947cf5       | new      | new    | kept, 3 to 2.5; clay reliefs fail                                                 |
+| A46154, Le Poète                     | galleries ac947cf5       | new      | new    | kept, 3 to 2.5; black edges until the sky light is baked again                    |
+| A45489, wine tower and pergola       | galleries ac947cf5       | new      | new    | kept, 2.5 to 2                                                                    |
+| A45590, Place Clichy                 | release 15               | new      | new    | kept, 3 to 2.5; the archer fails                                                  |
+| A46137S, main gate                   | release 15               | old      | tie    | not kept: the front tree hides the chariot and the lamp moved                     |
+| A47967S, Gant windows                | signs bc19a233           | old      | new    | not kept as a whole; the glove display itself won                                 |
+| A47096S, Gant garden                 | signs bc19a233           | old      | old    | not kept, compared with 6f27a36d; the rougher lawn decided it                     |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
@@ -116,3 +124,9 @@ Release 13 against release 12, and branches against the release that they were b
 ## Open
 
 - The light is judged again on the same four photographs after its correction.
+
+Lessons from release 15:
+
+- The drawing tool counted fetched pictures but not plain images, so Italy's hall was drawn with bare walls and a white bowl. `tools/closeups.mjs` now waits for both. Before believing that a painting is missing, look at the close-ups of the same drawing.
+- A place can lose without anyone working on it. The main gate lost to its own branch because a tree and a lamp moved in the same release. Judge the joined release as well as the branch.
+- What fails first is nearly always a figure: the archer, the welcome statue, the Dutch reliefs and Britain's arms each hold a whole picture back.

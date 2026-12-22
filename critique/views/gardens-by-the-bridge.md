@@ -428,6 +428,18 @@ layout 3 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beau
 | Near the carved post | fail |  | A melted doll under a pine-cone texture. |
 | Near the chairs | fail |  | Every slab is alike, and the shadow edges are dotted. |
 
+**release 15, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The archer is a jointed mannequin: faceless faceted head, tube arms, a cut line at the hip, wood grain for bronze. It stands large in front and fails the picture alone.
+2. The carved post has a pinecone slab and a faceless nude on a dark plinth; the plate has deep scrolls and leaves on a pale one.
+3. The fence has faded to dusty pink and its rosettes became filled cream dishes. The plate, and our own older version, have a strong orange-red lattice with thin open white rings that show it through. Bring those back.
+4. The shop windows show a pleated garment on a pole, a vase and purple backing without reflections; the plate has dark reflecting glass.
+5. The paving is an even printed grid, and the chairs stand spread out; the plate has them in a tight group.
+6. The tree behind is flat-topped and bright green where the plate has a dense rounded cone, and leaves are oversized. The signpost faces us; in the plate it is nearly edge-on beside the fence.
+7. The relief on the building behind is a faint print.
+
 **Next:** Sculpt the archer as one bronze body with a face and hands.
 
 ## A47095
