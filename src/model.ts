@@ -253,7 +253,8 @@ export const eastApron = {
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
 // East of the low platform the old river wall ran straight on to the Concorde,
 // 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
-export const farBank = { start: 144.5, back: 17.4 }
+// Below the street the tram ran on a ledge (Rol 100133), see river/tramway.ts.
+export const farBank = { start: 144.5, back: 17.4, street: 26, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
@@ -778,7 +779,11 @@ export function clearGround(x: number, z: number) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
-  if (z < 0 && northX > farBank.start - 0.8 && river < 56 + farBank.back * Math.sqrt(1.01) + 0.8)
+  if (
+    z < 0 &&
+    northX > farBank.start - 0.8 &&
+    river < 56 + (northX < farBank.end ? farBank.street : farBank.back) * Math.sqrt(1.01) + 0.8
+  )
     return false
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =
@@ -834,9 +839,7 @@ function near(x: number, z: number) {
     const reach = (p: Place) =>
       p.ref === '7' || p.ref === '8' ? Infinity : Math.hypot(p.w, p.d) / 2 + 45 + square
     found = places.filter(
-      (p) =>
-        p.ref !== '44' &&
-        Math.hypot((i + 0.5) * square - p.x, (j + 0.5) * square - p.z) < reach(p),
+      (p) => p.ref !== '44' && Math.hypot((i + 0.5) * square - p.x, (j + 0.5) * square - p.z) < reach(p),
     )
     squares.set(key, found)
   }
