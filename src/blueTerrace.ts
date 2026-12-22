@@ -316,7 +316,7 @@ export function thinSpray() {
     for (let j = 0; j < 10; j++) index.push(eye, ring[j], ring[(j + 1) % 10])
   }
   const g = new T.BufferGeometry()
-  g.name = 'Thin spray'
+  g.name = 'Planter spray'
   for (const [key, data, size] of [
     ['position', position, 3],
     ['normal', normal, 3],

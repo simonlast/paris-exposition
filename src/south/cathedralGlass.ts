@@ -57,7 +57,7 @@ export function cathedralGlass() {
           `#include <aomap_fragment>
            #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
              // Sky from behind comes through the leaf.
-             if(!plain) reflectedLight.indirectDiffuse+=(1.-wire)*BRDF_Lambert(diffuseColor.rgb*vec3(1.,.93,.66))*getIBLIrradiance(-geometryNormal);
+             if(!plain) reflectedLight.indirectDiffuse+=(1.-wire)*BRDF_Lambert(diffuseColor.rgb*vec3(1.,.95,.76))*getIBLIrradiance(-geometryNormal);
            #endif`,
         )
         .replace(

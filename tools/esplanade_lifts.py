@@ -163,9 +163,9 @@ def workers():
 
 
 pieces = {
-    'field': bricks(4, 4, (170, 161, 147), .075),
+    'field': bricks(4, 4, (196, 187, 171), .032),
     'dark': bricks(1, 3, (116, 101, 87), .08),
-    'soldier': soldiers(4, .3, (158, 148, 135), .08),
+    'soldier': soldiers(4, .3, (172, 162, 146), .045),
 }
 sheet = {
     'medallion': (690, 869, 462, 656), 'grille': (334, 494, 1028, 1226), 'tulips': (1032, 1122, 331, 401),

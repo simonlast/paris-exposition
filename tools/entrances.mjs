@@ -4,7 +4,10 @@
 //
 // Spreads out over the walkable ground from the start of the visit, in steps of
 // 25 cm. Then it lists, for every building of the plan, how much of its footprint a
-// visitor can reach, and every walkable pocket that no path leads to.
+// visitor can reach, and every walkable pocket that no path leads to. The ground is
+// tested in strips, one per processor.
+import { availableParallelism } from 'node:os'
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
 import { comparisonViews } from '../src/matches.ts'
 import { extent, places, walkable } from '../src/model.ts'
 
@@ -14,8 +17,29 @@ const w = Math.round((box.east - box.west) / step),
   h = Math.round((box.south - box.north) / step)
 const at = (x, z) => Math.round((z - box.north) / step) * w + Math.round((x - box.west) / step)
 const spot = (i) => [box.west + (i % w) * step, box.north + Math.floor(i / w) * step]
-const open = new Uint8Array(w * h)
-for (let i = 0; i < open.length; i++) open[i] = walkable(...spot(i)) ? 1 : 0
+if (!isMainThread) {
+  // Worker n tests every nth row, so that busy and empty ground is shared out evenly.
+  const { shared, first, every } = workerData
+  const strip = new Uint8Array(shared)
+  for (let row = first; row < h; row += every)
+    for (let i = row * w; i < (row + 1) * w; i++) strip[i] = walkable(...spot(i)) ? 1 : 0
+  parentPort.close()
+  process.exit()
+}
+const shared = new SharedArrayBuffer(w * h)
+const every = availableParallelism()
+await Promise.all(
+  Array.from(
+    { length: every },
+    (_, first) =>
+      new Promise((done, fail) =>
+        new Worker(new URL(import.meta.url), { workerData: { shared, first, every } })
+          .on('error', fail)
+          .on('exit', (code) => (code ? fail(new Error(`Strip ${first} stopped`)) : done())),
+      ),
+  ),
+)
+const open = new Uint8Array(shared)
 
 const region = new Int32Array(w * h)
 const fill = (start, id) => {

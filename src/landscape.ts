@@ -1,3 +1,4 @@
+import { gates } from './fair.ts'
 import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
@@ -490,8 +491,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // Move the three planted stations with the upper walk. Keep
         // their calls in order to preserve the other seeded crowns.
         z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s < 0 && x > 140 ? -86 : s * 62)
-      if (open(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
-      else if (open(x, z)) lamp(x, z)
+      if (open(x, z) && Math.abs(x) > 104) {
+        tree(x, z, 8 + rnd() * 6)
+        // The street comes round the Porte de la Concorde here (A-144_0005).
+        if (s < 0 && x > 335) trees.pop()
+      } else if (open(x, z)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565
@@ -525,9 +529,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
-      // One stood by the door of Studium Louvre, clear of the road (A45560S).
-      if (z === 219 && s < 0) lamp(-20.5, 223, 6.3, 0, true)
-      else if (z < 244)
+      // The one by the door of Studium Louvre has a single lantern. See avenueLamps.ts.
+      // Nor does the postcard of Christofle show one at its door.
+      if (z < 244 && !((z === 219 || z === 142) && s < 0))
         lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {
@@ -628,11 +632,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // No tree grew over the station or the lawn north of its hall.
   // The surveyed houses east of the esplanade stand over a few more.
   const housed = (t: { x: number; z: number }) =>
-    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 194) ||
-    Math.hypot(t.x - 357, t.z - 103) < 2 ||
-    Math.hypot(t.x - 200, t.z - 489) < 2
+    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 204) || Math.hypot(t.x - 357, t.z - 103) < 2 || Math.hypot(t.x - 200, t.z - 489) < 2
+  // Nor in the way of a gate whose place is known.
+  const barring = (t: { x: number; z: number }) => gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
   const spare = (t: { x: number; z: number }) =>
-    !housed(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
+    !housed(t) &&
+    !barring(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)

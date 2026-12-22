@@ -63,7 +63,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8                                     | first version |
 |        34 | Pierre Imans, wax mannequins                  | Partly   | At an angle in MAD-Avenue. A trade card. Herbst 30          | empty         |
 |        35 | Guy Goguel                                    | None     |                                                             | empty         |
-|        36 | Mme Pangon, Le Batik Français                 | Photo    | CNAM-XI-15, MAD-Batik. Herbst 31                            | **done**      |
+|        36 | Mme Pangon, Le Batik Français                 | Photo    | CNAM-XI-15, MAD-Batik. Herbst 31. Second round 22 December  | **done**      |
 |    37, 39 | D.I.M.                                        | Photo    | 753                                                         | first version |
 |        38 | Manteaux Salf                                 | None     |                                                             | empty         |
 |        40 | Redfern                                       | Partly   | A73764X. Herbst 28. Mannequins by Imans                     | empty         |

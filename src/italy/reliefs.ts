@@ -7,7 +7,7 @@ import { uvSpan } from '../cours/form.ts'
 // hollows of the full height field.
 // Medallions, Victories, their axes and ribbons, lion heads. The heads were
 // gilded, and read as a pale worn gold in A47919S.
-export const paints = [0xe8e4db, 0xe8e4db, 0xe0dcd3, 0xf4e6c4, 0xe2d6b6]
+export const paints = [0xd6d0c4, 0xd6d0c4, 0xd6d0c4, 0xf4e6c4, 0xd8cfb8]
 export type Relief = { geometry: T.BufferGeometry; matrix: T.Matrix4 }
 export function decodeReliefs(data: ArrayBuffer): Relief[] {
   const view = new DataView(data)
@@ -31,7 +31,9 @@ export function decodeReliefs(data: ArrayBuffer): Relief[] {
       uv[i * 2] = (x + site[i * 3] * unit) / uvSpan
       uv[i * 2 + 1] = (y + site[i * 3 + 1] * unit) / uvSpan
       // Colours are stored as square roots.
-      const open = 0.12 + (0.88 * access[i]) / 255
+      // The heads are deeply cut and small. Their hollows stay pale in the plates.
+      const floor = k === 4 ? 0.52 : 0.26
+      const open = floor + ((1 - floor) * access[i]) / 255
       for (let j = 0; j < 3; j++) tint[i * 3 + j] = Math.round(255 * Math.sqrt(stone[j] * open))
     }
     const g = new T.BufferGeometry()

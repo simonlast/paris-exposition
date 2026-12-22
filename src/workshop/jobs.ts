@@ -7,6 +7,7 @@ import { castItaly, keepItaly, type ItalianPart } from '../italy/index.ts'
 import { harvest, reliefTemplate } from '../kit.ts'
 import { lambert } from '../lambert.ts'
 import { keepTiers, tierShapes } from '../renderer/tiers.ts'
+import { pomoneInside } from '../pomoneHall.ts'
 import { onEsplanade } from '../south/index.ts'
 import { Packer, portable, unpack, type Pack } from './pack.ts'
 
@@ -91,7 +92,12 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   const reliefs: Relief[] = []
   for (const { key, shape, size } of harvest(
     mine,
-    job.kind === 'lambert' ? lambert : () => architecture(onEsplanade),
+    job.kind === 'lambert'
+      ? lambert
+      : () => {
+          architecture(onEsplanade)
+          pomoneInside()
+        },
   )) {
     if (!portable(shape)) continue
     const tiers = size ? tierShapes(shape, size) : []
