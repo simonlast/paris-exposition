@@ -41,6 +41,7 @@ import { colonial } from './albert/colonialPlan.ts'
 import { maghreb } from './albert/maghrebPlan.ts'
 import { bankHeight, bankHit, reach } from './albert/quayPlan.ts'
 import { hall } from './albert/hallPlan.ts'
+import { boatHeight } from './boats/decks.ts'
 import { gatesHit } from './gates/plan.ts'
 import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
@@ -507,7 +508,7 @@ export function groundHeight(x: number, z: number) {
     const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  const low = towerLevel(x, z) || bankHeight(x, z)
+  const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
   if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
   if (portico) return portico
@@ -778,7 +779,7 @@ export function clearGround(x: number, z: number) {
     jouetHit(x, z, 0.3) ||
     cafeHit(x, z, 0.3) ||
     fenceHit(x, z, 0.35) ||
-    bankHit(x, z, 0.35)
+    (bankHit(x, z, 0.35) && boatHeight(x, z) === undefined)
   )
     return false
   if (
@@ -881,7 +882,15 @@ export function clearGround(x: number, z: number) {
     return false
   if (apronX > westApron.end - 0.3 && x < -19.9 && u > railOffset - 0.665 && z > 0 && river < 77.98)
     return false
-  if (river < 58 && u > railOffset - 0.665 && Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45) return false
+  // West of the Pont des Invalides the low quay and its boats have edges of their own.
+  if (
+    river < 58 &&
+    u > railOffset - 0.665 &&
+    Math.abs(x + 234 - 0.0885 * (z - 22)) > 8.45 &&
+    bankHeight(x, z) === undefined &&
+    boatHeight(x, z) === undefined
+  )
+    return false
   if (pylons.some((p) => inside(p, x, z))) return false
   const { edges, piers } = galleryAt(z, x)
   // The two glazed fronts north of DELZA are flush with the pier
