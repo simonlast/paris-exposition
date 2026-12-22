@@ -3,7 +3,6 @@ import bridge from '../../research/sources/bridge.json' with { type: 'json' }
 import esplanade from '../../research/sources/esplanade.json' with { type: 'json' }
 import cours from '../../research/sources/cours.json' with { type: 'json' }
 import articles from '../../research/sources/articles.json' with { type: 'json' }
-import boutiques from '../../research/sources/boutiques.json' with { type: 'json' }
 import outlying from '../../research/sources/outlying.json' with { type: 'json' }
 import press from '../../research/sources/press.json' with { type: 'json' }
 import report from '../../research/sources/report.json' with { type: 'json' }
@@ -69,7 +68,6 @@ export const files: Record<string, Record<string, Entry>> = {
   press: press as Record<string, Entry>,
   cours: cours as Record<string, Entry>,
   articles: articles as Record<string, Entry>,
-  boutiques: boutiques as Record<string, Entry>,
   outlying: outlying as Record<string, Entry>,
   report: report as Record<string, Entry>,
   general: general as Record<string, Entry>,

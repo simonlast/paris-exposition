@@ -12,10 +12,8 @@ export const displays: Record<string, string> = {
   ENRiver5: 'Hanging cloth samples and folded lengths',
   ENRiver6: 'The view across the fur salon to its avenue sign',
   ENRiver7: 'Raised metal bowls in two narrow lights',
-  ENStreet1:
-    'The art bookshop between two giant bound volumes: open portfolios, plates and stacked books',
-  ENStreet2:
-    'Baignol et Farjon: suns of steel nibs, pen boxes and penholders in a window shaped like a nib',
+  ENStreet1: 'Bound art books, folios and a mounted design',
+  ENStreet2: 'Pen trays and boards of metal nib samples',
   ENStreet3: 'Ceramics around a stepped stand',
   ENStreet4: 'Two evening coats with contrasting collars and cuffs',
   ENStreet5: 'Perfume bottles behind the flower borders of Florina',
@@ -37,7 +35,7 @@ export const displays: Record<string, string> = {
   ESStreet3: 'René Herbst’s furniture and recessed entrance',
   ESStreet4: 'Printed furnishing fabrics behind folded glass',
   ESStreet5: 'Shoe silhouettes around a small recessed case',
-  ESStreet6: 'Albert Cheuret: lamps with alabaster leaves behind an arch of bronze ones',
+  ESStreet6: 'Two lamps on a table and a side pedestal',
   ESStreet7: 'The D.I.M. tub chairs, with the river beyond',
   WNEnd1: 'A pair of long coats on raised stands',
   WNEnd2: 'A tapered central light between a dark coat and folded samples',
@@ -54,7 +52,7 @@ export const displays: Record<string, string> = {
   WNStreet2: 'Stacked names beside geometric textiles, pleated skirts and leather goods',
   WNStreet3: 'A white lattice against a dark display',
   WNStreet4: 'The photographed GIMEL lettering and jewellery stands',
-  WNStreet5: 'Duranton Fils: bags, cases and boxes in an oxblood frame of three octagons',
+  WNStreet5: 'Three pale coupes below the projecting shade',
   WNStreet6: 'A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign',
   WNStreet7: 'Shallow vitrines with four framed geometric studies',
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
@@ -73,7 +71,7 @@ export const displays: Record<string, string> = {
   WSStreet2: 'A recessed walk between small display cases',
   WSStreet3: 'A piano and its placard under the Pleyel sign',
   WSStreet4: 'Fabric lengths and a folded stack behind the divided opening',
-  WSStreet5: 'Studio Manuel: portraits, a field camera and a studio lamp at the end of a camera bellows',
+  WSStreet5: 'A box camera flanked by studio mounts',
   WSStreet6: 'Three mannequin heads at different heights',
 }
 
@@ -111,16 +109,6 @@ export const localViews: Record<string, string> = {
 }
 
 export const discrepancies: Record<string, string> = {
-  ENStreet1:
-    'No photograph of this shop is known. The front, the arrangement and most of the pieces are inferred from shops and goods of 1924 to 1926. The front follows a Paris bookbinder’s of 1924. The plates are museum prints and drawings.',
-  ENStreet2:
-    'No photograph of this shop is known. The front, the arrangement and most of the pieces are inferred from shops and goods of 1924 to 1926. A nib display of the firm survives.',
-  WNStreet5:
-    'No photograph of this shop is known. The front, the arrangement and most of the pieces are inferred from shops and goods of 1924 to 1926. Its trade is not recorded. Leather goods are assumed.',
-  ESStreet6:
-    'No photograph of this shop is known. The front, the arrangement and most of the pieces are inferred from shops and goods of 1924 to 1926. Cheuret’s lamps with alabaster leaves are recorded for this stand.',
-  WSStreet5:
-    'No photograph of this shop is known. The front, the arrangement and most of the pieces are inferred from shops and goods of 1924 to 1926. The portraits are by another studio, taken in 1921.',
   WSEnd3:
     'Look for the reversed coat-shop sign reflected in the upper glass of the opposite Pangon window. The display here is an interpretation.',
   WNEnd2:

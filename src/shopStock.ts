@@ -5,7 +5,7 @@ import type { Pictures } from './renderer/pictures.ts'
 // One print atlas serves every finish of the shop.
 // SLT1: counts, then position, normal with light, uv and index per finish.
 export const stockScale = 6
-export type Finish =
+type Finish =
   | 'cloth'
   | 'goods'
   | 'gloss'
@@ -18,9 +18,6 @@ export type Finish =
   | 'forge'
   | 'crystal'
   | 'plate'
-  | 'stone'
-  | 'bronze'
-  | 'glow'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
@@ -143,12 +140,6 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     steel: forged,
     iron: forged,
     forge: forged,
-    // Fronts stand in daylight only: plaster, marble and leather, then metal.
-    stone: () => new T.MeshStandardMaterial({ ...lit, emissiveIntensity: 0, roughness: 0.66 }),
-    bronze: () =>
-      new T.MeshStandardMaterial({ ...lit, emissiveIntensity: 0, metalness: 0.75, roughness: 0.36 }),
-    // Alabaster and frosted glass with a lamp behind them.
-    glow: () => new T.MeshStandardMaterial({ ...lit, emissiveIntensity: 1.5, roughness: 0.6 }),
     plate: () => plate(lit),
     crystal: () => crystal(lit),
     wax: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.42 }),

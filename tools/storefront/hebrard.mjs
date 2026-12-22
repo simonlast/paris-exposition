@@ -6,13 +6,66 @@ import { goldsmith } from '../../src/hebrardPlan.ts'
 import { V, block, drape, floor } from './cloth.mjs'
 import { forge, lerp, tau } from './forge.mjs'
 import { on, pose, stock } from './parts.mjs'
-import { mirror, shapes } from './shopkit.mjs'
 
 const s = stock(new URL('hebrard.json', import.meta.url))
 const { part, grid, box, tube, random, emit, bake } = s
 const { blade, lettering } = forge(s)
-const { vessel, ball } = shapes(s)
 const { half, ground, sill, band, top, back, stage } = goldsmith
+
+// A turned or pressed wall. The profile runs up the outside from the foot, and
+// down the inside where the piece is open. n squares its plan, sx and sz widen it.
+function vessel(frame, profile, region, o = {}) {
+  const { sx = 1, sz = 1, n = 2, sides = 34, finish = 'glaze', tint = 1, turns = 2, tall = 0.12 } = o
+  const { hard = false, cut = () => 1, span, flat } = o
+  const line = hard
+    ? profile
+    : new CatmullRomCurve3(
+        profile.map(([r, y]) => V(r, y, 0)),
+        false,
+        'centripetal',
+      )
+        .getSpacedPoints(Math.max(18, profile.length * 4))
+        .map((p) => [Math.max(p.x, 0.0004), p.y])
+  let run = 0
+  const total = line.reduce(
+    (d, p, i) => d + (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0),
+    0,
+  )
+  const p = part(finish, region, { frame, tint })
+  const rows = line.map(([r, y], j) => {
+    if (j) run += Math.hypot(r - line[j - 1][0], y - line[j - 1][1])
+    return Array.from({ length: sides + 1 }, (_, i) => {
+      const a = (tau * i) / sides,
+        c = Math.cos(a),
+        d = Math.sin(a)
+      const q = (r * cut(a, y)) / (Math.abs(c) ** n + Math.abs(d) ** n) ** (1 / n)
+      return flat
+        ? p.v(q * c * sx, y, q * d * sz, (q * c) / 0.3, (q * d) / 0.3)
+        : p.v(q * c * sx, y, q * d * sz, (turns * i) / sides, span ? 1 - run / total : run / tall)
+    })
+  })
+  for (let j = 1; j < rows.length; j++)
+    for (let i = 0; i < sides; i++) p.f(rows[j - 1][i], rows[j][i], rows[j][i + 1], rows[j - 1][i + 1])
+  p.done()
+}
+const mirror = (profile, k, lift = 0) => profile.map(([r, y]) => [Math.max(0, r - k), y + lift])
+function ball(p, x, y, z, r, sides = 8, rings = 5) {
+  const rows = Array.from({ length: rings + 1 }, (_, j) => {
+    const b = -Math.PI / 2 + (Math.PI * j) / rings
+    return Array.from({ length: sides + 1 }, (_, i) => {
+      const a = (tau * i) / sides
+      return p.v(
+        x + r * Math.cos(b) * Math.cos(a),
+        y + r * Math.sin(b),
+        z + r * Math.cos(b) * Math.sin(a),
+        i / sides,
+        j / rings,
+      )
+    })
+  })
+  for (let j = 1; j <= rings; j++)
+    for (let i = 0; i < sides; i++) p.f(rows[j - 1][i], rows[j][i], rows[j][i + 1], rows[j - 1][i + 1])
+}
 
 // The joinery: an ebony sill, a sign band and bronze round the opening. The
 // street face is in the wood finish, which is drawn at any distance.

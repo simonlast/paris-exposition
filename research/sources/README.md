@@ -7,7 +7,6 @@ Entries live in one JSON file per area. Each file is an object keyed by source i
 | File | Area |
 |---|---|
 | `bridge.json` | Pont Alexandre III, its shops, the river and the boats |
-| `boutiques.json` | Museum pieces shown in the bridge shops that have no photograph |
 | `esplanade.json` | Esplanade des Invalides, both ends |
 | `cours.json` | Cours-la-Reine, both banks of the approach, Grand and Petit Palais |
 | `outlying.json` | Village français, quai d’Orsay, toy village and the rest |
