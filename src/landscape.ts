@@ -664,6 +664,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
+  // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest
+  // of the grove stayed below its edge (A45572S, and the open sky in A47096S).
+  const low = (t: Planting): Planting => {
+    const far = Math.hypot(t.x - 34.4, t.z - 188.6)
+    const shown = Math.hypot(t.x - 87.3, t.z - 247.9) < 1 || Math.hypot(t.x - 65.7, t.z - 257.9) < 1
+    if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
+    return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -677,7 +685,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
-    ...esplanadeTrees().map(oldElm),
+    ...esplanadeTrees().map(oldElm).map(low),
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,
