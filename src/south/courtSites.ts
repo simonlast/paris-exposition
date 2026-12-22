@@ -63,6 +63,9 @@ export const yard = {
   // middle. The strip and the garden inside the hedges lie on one level. A46172S,
   // A46166S, A47122S, A47125S and A47172, solved together on paintings, jars and pylon.
   steps: [10.77, 11.18, 11.59, 12],
+  // On the north side they lie this much further back. A46172S looks over that edge and
+  // sees only the strip and the basins.
+  back: 1.1,
   strip: 0.1,
   ground: 0.09,
   // The pool: size against the first drawing of its rim, level of the water, and half
@@ -70,10 +73,11 @@ export const yard = {
   pool: 1.045,
   water: -0.2,
   well: 3.4,
-  // Middle and length of each half hedge.
-  row: [4.14, 6.08],
+  // Each half hedge: its end at the gate, and its slanted end at the corner on the inner
+  // and the outer face.
+  row: { from: 1.1, inner: 7.1, outer: 7.95 },
   // Middle piers of the open north side. A46172S looks past them freely.
-  pier: 4.4,
+  pier: 4.08,
 }
 // From the hall up to the walk, in metres: where each tread starts and its level.
 const rise = (yard.floor * frames.yard.k - 0.36) / 3
@@ -132,7 +136,7 @@ export const solids: Record<string, Solid[]> = {
       ...[4.9, 15.3].map((x) => F.at(s * x, 523, 3.1, 7.7)),
       ...both.flatMap((t) => [
         Y.at(s * 16.35, yard.centre + t * 16.5, 4.2, 2.4, (s * t * Math.PI) / 4),
-        Y.at(s * yard.row[0], yard.centre + t * yard.hedge, yard.row[1], 0.85),
+        Y.at(s * 4.3, yard.centre + t * yard.hedge, 6.4, 0.85),
         // Shorter than the hedge, so the gateways leave room for A47122S and A47125S.
         Y.at(s * yard.hedge, yard.centre + t * 4.74, 0.85, 5.76),
         Y.disc(s * yard.tray, yard.centre + t * yard.tray, 0.7),
@@ -266,8 +270,10 @@ export function courtHeight(x: number, z: number) {
   if (u > range.inner && z > via(frames.front, front.wall)) return 0
   // Inside the cloister the strip round the hedges lies four steps down.
   const { k } = frames.yard,
-    out = Math.max(u, Math.abs(z - frames.yard.z)) / k,
-    across = Math.min(u, Math.abs(z - frames.yard.z)) / k,
+    south = (z - frames.yard.z) / k,
+    deep = south < -yard.steps[0] ? Math.max(yard.steps[0] - 0.01, -south - yard.back) : Math.abs(south),
+    out = Math.max(u / k, deep),
+    across = Math.min(u / k, deep),
     { steps, strip, hedge, floor } = yard
   if (z > via(frames.yard, yard.north) + 0.5 && out < steps[3])
     return (

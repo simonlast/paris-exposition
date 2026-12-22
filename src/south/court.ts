@@ -604,35 +604,69 @@ const flat = (points: [number, number][], h: number, tone: number) => {
 }
 // The hedges of the court are dark, glossy and loosely cut, with single leaves
 // standing off the outline (A46166S, A47172), so they are cherry laurel and not box.
-function laurel(x: number, z: number, w: number, d: number) {
-  const roll = dice(Math.round(x * 71 + z * 13)),
+// Each runs from a gate to a corner, where it is cut slantwise: seen from inside there is
+// a gap beside the jar (A47122S), from outside the hedges close (A46166S, A46172S).
+// `at` places a point by its distance along the hedge and outward from its middle.
+function laurel(at: (along: number, out: number) => [number, number], seed: number) {
+  const roll = dice(seed),
     foot = yard.ground,
-    h = 0.72
-  box(x, foot, z, w - 0.16, h - 0.1, d - 0.16, 0x10150b)
+    h = 0.72,
+    d = 0.84,
+    { from, inner, outer } = yard.row,
+    end = (out: number) => (inner + outer) / 2 + ((outer - inner) * out) / d
+  for (let i = 0; i < 4; i++) {
+    const out = ((i + 0.5) / 4 - 0.5) * (d - 0.16),
+      [x0, z0] = at(from + 0.08, out),
+      [x1, z1] = at(end(out) - 0.12, out),
+      deep = (d - 0.16) / 4
+    box(
+      (x0 + x1) / 2,
+      foot,
+      (z0 + z1) / 2,
+      Math.abs(x1 - x0) || deep,
+      h - 0.1,
+      Math.abs(z1 - z0) || deep,
+      0x10150b,
+    )
+  }
   const tufts: Seedling[] = []
-  const put = (u: number, y: number, v: number, nx: number, ny: number, nz: number) => {
+  // (a, y, b) lies on the face whose normal is (na, ny, nb), along and outward.
+  const put = (a: number, y: number, b: number, na: number, ny: number, nb: number) => {
     // The cut wanders by a few centimetres along the hedge.
-    const swell = 0.035 * Math.sin(u * 2.7 + v * 1.9) + 0.03 * Math.sin(u * 6.1 - v * 4.3 + y * 5)
+    const swell = 0.035 * Math.sin(a * 2.7 + b * 1.9) + 0.03 * Math.sin(a * 6.1 - b * 4.3 + y * 5),
+      [x, z] = at(a + na * (swell - 0.05), b + nb * (swell - 0.05)),
+      [ox, oz] = at(0, 0),
+      [nx, nz] = at(na, nb)
     tufts.push({
-      x: x + u + nx * (swell - 0.05),
+      x,
       y: foot + y + ny * (swell - 0.05),
-      z: z + v + nz * (swell - 0.05),
+      z,
       size: 0.85 + 0.35 * roll(),
       height: 0.75 + 0.55 * roll() + (roll() < 0.06 ? 0.45 : 0),
       turn: roll() * 6.3,
       tilt: new T.Vector3(
-        nx + 0.6 * (roll() - 0.5),
+        nx - ox + 0.6 * (roll() - 0.5),
         ny + 0.7 + 0.2 * roll(),
-        nz + 0.6 * (roll() - 0.5),
+        nz - oz + 0.6 * (roll() - 0.5),
       ).normalize(),
       shade: Math.min(0.8, 0.42 + 0.3 * (1 - y / h) + 0.25 * roll() ** 2),
     })
   }
-  const dense = 52
-  for (let i = 0; i < w * d * dense; i++) put((roll() - 0.5) * w, h, (roll() - 0.5) * d, 0, 1, 0)
-  for (const s of both) {
-    for (let i = 0; i < w * h * dense; i++) put((roll() - 0.5) * w, roll() * h, (s * d) / 2, 0, 0, s)
-    for (let i = 0; i < d * h * dense; i++) put((s * w) / 2, roll() * h, (roll() - 0.5) * d, s, 0, 0)
+  const dense = 52,
+    slant = outer - inner,
+    cut = Math.hypot(slant, d),
+    along = (out: number) => from + roll() * (end(out) - from)
+  for (let i = 0; i < (end(0) - from) * d * dense; i++) {
+    const out = (roll() - 0.5) * d
+    put(along(out), h, out, 0, 1, 0)
+  }
+  for (const s of both)
+    for (let i = 0; i < (end((s * d) / 2) - from) * h * dense; i++)
+      put(along((s * d) / 2), roll() * h, (s * d) / 2, 0, 0, s)
+  for (let i = 0; i < d * h * dense; i++) put(from, roll() * h, (roll() - 0.5) * d, -1, 0, 0)
+  for (let i = 0; i < cut * h * dense; i++) {
+    const out = (roll() - 0.5) * d
+    put(end(out), roll() * h, out, d / cut, 0, -slant / cut)
   }
   grow('laurelSprig', tufts)
 }
@@ -708,12 +742,18 @@ function paving() {
     for (let i = -1; i < (2 * reach) / long; i++) {
       const u = -reach + (i + 0.5 + push) * long
       if (Math.abs(u) > reach - long / 2) continue
-      if (Math.max(Math.abs(u), Math.abs(v), (Math.abs(u) + Math.abs(v)) * Math.SQRT1_2) < 3.35) continue
+      // A stone that would run in under the rim of the pool is cut short of it.
+      const near = Math.max(0, Math.abs(v) - deep / 2),
+        rim = near > 3.3 ? 0 : Math.min(3.3, 3.3 * Math.SQRT2 - near),
+        from = Math.max(Math.abs(u) - long / 2, rim),
+        to = Math.abs(u) + long / 2
+      if (rim && to - from < 0.05) continue
+      const cut = rim && from === rim
       const g = slab(
-        u,
+        cut ? (Math.sign(u) * (from + to)) / 2 : u,
         0,
         v,
-        long - 0.008,
+        (cut ? to - from : long) - 0.008,
         0.016 + 0.004 * roll(),
         deep - 0.008,
         [0xa08d74, 0x94826b, 0xab987d, 0x9a866a, 0x8d7c67][Math.floor(roll() * 5)],
@@ -1026,17 +1066,21 @@ function garden() {
     tones = cream,
     lie = 0.0025,
   ) => {
+    // North lies toward -x here, because this whole part is drawn a quarter turn back.
+    const north = (v: number) => (v > yard.hedge + 1 && v < yard.half ? v + yard.back : v)
     for (const s of both)
       for (const along of [true, false]) {
-        const reach = along ? outer : inner,
-          n = Math.round((2 * reach) / long),
-          m = Math.max(1, Math.round((outer - inner) / wide)),
-          d = (outer - inner) / m
+        const [near, far] = !along && s < 0 ? [north(inner), north(outer)] : [inner, outer],
+          // How far the row runs to either side.
+          [start, end] = along ? [-north(outer), outer] : [-inner, inner],
+          n = Math.round((end - start) / long),
+          m = Math.max(1, Math.round((far - near) / wide)),
+          d = (far - near) / m,
+          l = (end - start) / n
         for (let i = 0; i < n; i++)
           for (let j = 0; j < m; j++) {
-            const u = ((i + 0.5) / n - 0.5) * 2 * reach,
-              v = s * (inner + (j + 0.5) * d),
-              l = (2 * reach) / n
+            const u = start + (i + 0.5) * l,
+              v = s * (near + (j + 0.5) * d)
             box(
               axis + (along ? u : v),
               0,
@@ -1076,11 +1120,8 @@ function garden() {
     }
   for (const s of both) {
     for (const t of both) {
-      // They stop short of the jar in each corner. A46166S shows the one in the north-east
-      // running on past it.
-      const more = s > 0 && t < 0 ? 0.8 : 0
-      laurel(axis + s * (yard.row[0] + more / 2), z + t * edge, yard.row[1] + more, 0.84)
-      laurel(axis + s * edge, z + t * yard.row[0], 0.84, yard.row[1])
+      laurel((along, out) => [axis + s * along, z + t * (edge + out)], 11 + 2 * s + t)
+      laurel((along, out) => [axis + s * (edge + out), z + t * along], 31 + 2 * s + t)
       // Low planted kites between the pale stone paths.
       group(axis, level, z, s > 0 ? (t > 0 ? 180 : 90) : t > 0 ? 270 : 0, () => {
         // One kite and its mirror image across the diagonal channel. Outlines read off a
