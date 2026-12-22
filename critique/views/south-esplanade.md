@@ -88,6 +88,17 @@ layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2.5 · 
 1. A grey-mauve veil lies over the Invalides, and the gilded ribs, pale drum and clear windows of the old version are lost.
 2. The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both.
 
+**river 6398cc8e, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The arches and the low wall are a dark, blurred brown. The plate has brick-red mosaic with pale wavy veins and panel joints.
+2. The figures on the arches are bald, smooth and nearly alike. The plate has two different poses, with hair and cut folds.
+3. The tall plants have flat square leaves that float off bare sticks, and the pool is opaque without reflections.
+4. The great central arch of the Invalides is filled with broken diagonal bars that read as scrap.
+5. Two thick black chains hang in each arch, and their ends attach to nothing. The plate shows at most thin slack lines in the right arch.
+6. The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall.
+
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
 ## A45504S

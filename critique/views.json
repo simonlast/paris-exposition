@@ -2409,6 +2409,30 @@
      "The mosaic arches, the two figures and the plants round the pool still decide the picture, and they are the same in both."
     ],
     "holds": "The new Invalides has its chimneys, dark roof and deep central arch, and won for accuracy. The old one won for beauty, so the whole is a tie."
+   },
+   {
+    "release": "river 6398cc8e",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The arches and the low wall are a dark, blurred brown. The plate has brick-red mosaic with pale wavy veins and panel joints.",
+     "The figures on the arches are bald, smooth and nearly alike. The plate has two different poses, with hair and cut folds.",
+     "The tall plants have flat square leaves that float off bare sticks, and the pool is opaque without reflections.",
+     "The great central arch of the Invalides is filled with broken diagonal bars that read as scrap.",
+     "Two thick black chains hang in each arch, and their ends attach to nothing. The plate shows at most thin slack lines in the right arch.",
+     "The whole Invalides is a dark mass in the plate; ours has a pale drum that stands too tall."
+    ],
+    "holds": "The Invalides has its chimneys and a recessed arch. Everything else is as it was, so the gap stays 3 and this does not count as a round."
    }
   ],
   "pictures": [
@@ -5623,6 +5647,29 @@
      "The figures and glass are poor. The photograph shows a brilliant white full cape and a dark gathered coat, clear through the glass; the scene has dim, stiff, faceless dummies under a strong reflection of the buildings opposite, and a dark frame without the striped awning."
     ],
     "holds": "The window's proportions, cross-braces and the general placing of the figures are recognisable."
+   },
+   {
+    "release": "bridge shops 0bc071f3",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The carved MAX sign is swollen and melted: the woman breaks into drips, the leaves are loose pellets, and the back is solid black where the plate is openwork with light behind it.",
+     "The upper panes are a dead grey-brown sheet with a blocky reflection. The plate has bright sky, the dark awning sheet and hard black roof shapes.",
+     "The dark coat is a smeared black mass, its fur hem is stringy ribbon with a saw-tooth edge, and the white furs look like bandaged rolls.",
+     "The collar of the white cape is two hard plaster balls, and the hand is a small knot in the cloth.",
+     "The show card reads N(XX and its drawing is disconnected strokes.",
+     "The carpet has a regular dash pattern; the plate has large sweeping curves. The turntables are plain discs."
+    ],
+    "holds": "The window is dressed with the right things in the right places. The new version was closer in all 15 pictures."
    }
   ],
   "pictures": [

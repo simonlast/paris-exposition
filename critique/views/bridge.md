@@ -44,21 +44,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 
 **Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
 
-## CNAM-XI-23
-
-**Fourrures MAX** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 18 | 17 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. The hanging openwork sign is wrong. The photograph shows a woman and a deer among dense leaves with MAX in a scrolled band below; the scene has a loose net of bent sticks with no readable figure, and the name nearly lost.
-2. The interior is mostly missing. The photograph has a dark pleated curtain, patterned round rugs, a white show card, a stool, hanging lamps and a white fur; the scene has a bare brown room and floor.
-3. The figures and glass are poor. The photograph shows a brilliant white full cape and a dark gathered coat, clear through the glass; the scene has dim, stiff, faceless dummies under a strong reflection of the buildings opposite, and a dark frame without the striped awning.
-
 ## CNAM-XI-15
 
 **Mme Pangon · Le Batik Français** · matters 3 of 5
@@ -195,6 +180,32 @@ layout 2 · shape 2.5 · art 2 · materials 2 · light 2 · beauty 2
 1. The reflections in the window are wrong. The photograph has a clear stone balustrade of rounded balusters across the lower glass, a domed skyline and a large striped awning; the scene has faint square posts, two big lamps and a dark smudge of cloud.
 2. The surround is flat and wrongly framed. The photograph has a deep recess with a projecting stone lintel and pier and shadow under it; the scene has a thin dark frame stuck on a blank cream wall.
 3. The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board.
+
+## CNAM-XI-23
+
+**Fourrures MAX** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 18 | 17 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The hanging openwork sign is wrong. The photograph shows a woman and a deer among dense leaves with MAX in a scrolled band below; the scene has a loose net of bent sticks with no readable figure, and the name nearly lost.
+2. The interior is mostly missing. The photograph has a dark pleated curtain, patterned round rugs, a white show card, a stool, hanging lamps and a white fur; the scene has a bare brown room and floor.
+3. The figures and glass are poor. The photograph shows a brilliant white full cape and a dark gathered coat, clear through the glass; the scene has dim, stiff, faceless dummies under a strong reflection of the buildings opposite, and a dark frame without the striped awning.
+
+**bridge shops 0bc071f3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
+
+1. The carved MAX sign is swollen and melted: the woman breaks into drips, the leaves are loose pellets, and the back is solid black where the plate is openwork with light behind it.
+2. The upper panes are a dead grey-brown sheet with a blocky reflection. The plate has bright sky, the dark awning sheet and hard black roof shapes.
+3. The dark coat is a smeared black mass, its fur hem is stringy ribbon with a saw-tooth edge, and the white furs look like bandaged rolls.
+4. The collar of the white cape is two hard plaster balls, and the hand is a small knot in the cloth.
+5. The show card reads N(XX and its drawing is disconnected strokes.
+6. The carpet has a regular dash pattern; the plate has large sweeping curves. The turntables are plain discs.
 
 ## CNAM-XI-10
 
