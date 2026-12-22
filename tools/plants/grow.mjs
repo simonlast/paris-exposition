@@ -410,10 +410,13 @@ export function grow(form) {
       const tier = Math.floor(j / 2) / Math.max(3, count / 2 - 1)
       const stalk = chestnut ? (n.tip ? 0.05 + 0.23 * tier : 0.14) + 0.06 * rnd() : 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
       const span = chestnut ? (n.tip ? 0.17 + 0.1 * tier : 0.2) + 0.07 * rnd() : (form.airy ? 0.14 : 0.17) + 0.095 * rnd()
-      const p = add(add(n.at, axis, -0.035 * Math.floor(j / 2)), out, stalk)
+      const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
+      let p = add(node, out, stalk)
       const blade = unit([out[0], out[1] - 0.18 - 0.4 * rnd(), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
       up = unit(add(up, blade, -dot(up, blade)))
+      // The stalk drawn in treeCrown.ts then ends on the twig.
+      if (chestnut) p = add(add(node, blade, 0.93 * span), up, -0.225 * span)
       leaves.push({ p, blade, up, span, tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.3 * Math.sin(i * 1.7) * (n.tip ? 1 : 0.5) })
     }
   })

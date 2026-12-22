@@ -4,7 +4,7 @@
 import * as T from 'three'
 import * as kit from '../kit.ts'
 import { both } from '../kit.ts'
-import { turfed } from '../gardens.ts'
+import { grassPlot } from '../gardens.ts'
 import {
   ease,
   fuse,
@@ -723,10 +723,10 @@ export function appliedArts() {
         30,
         (u, v) => [
           (u - 0.5) * 15.6,
-          0.3 + 0.05 * v - 0.3 * ease(0.985, 1, 2 * Math.abs(u - 0.5)) + 0.03 * noise(u * 70, v * 40),
+          0.26 + 0.05 * v - 0.26 * ease(0.985, 1, 2 * Math.abs(u - 0.5)),
           16.4 - 7.4 * v,
         ],
-        (x, _y, z) => mix(0x6d7252, 0x8b8b68, noise(x * 4, z * 4)),
+        (x, _y, z) => mix(0x4f4a34, 0x615a42, noise(x * 4, z * 4)),
       ),
     0,
     0,
@@ -736,7 +736,8 @@ export function appliedArts() {
     1,
     0xffffff,
   )
-  turfed(
+  grassPlot(
+    'ama-turf',
     [
       [-7.6 * K, 9.05 * K],
       [7.6 * K, 9.05 * K],

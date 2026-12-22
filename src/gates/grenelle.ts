@@ -3,9 +3,10 @@ import { both, turnstile } from './parts.ts'
 
 // The two gates on the rue de Grenelle, by Alfred Levard. Plan II of the
 // official report sets out the four pedestals, the piers and the turnstiles.
-// Heights and the look come from Levard's own drawing, the only view found.
-// The drawing puts a tall pair of figures on every pedestal. No photograph
-// shows them, so the pedestals stand without.
+// The look comes from Levard's own drawing, and the heights of the pedestals
+// from pc-esplanade-day, which shows all four from the roof of the Invalides.
+// The drawing puts a tall pair of figures on each. The photograph has a slim
+// upright form there, too small to make out.
 // Middle of the road, in the plane of the piers, with the street at +z.
 export function porteGrenelle(seed: number) {
   const f = new Form(seed),
@@ -97,9 +98,31 @@ export function porteGrenelle(seed: number) {
       // The plan thickens the four corners.
       f.use('plaster', render)
       for (const i of both) for (const j of both) f.box(i * 0.85, 0.3, j * 0.85, 0.34, 3.3, 0.34, 0.02)
-      step(3.8, 1.44, 1.32)
-      step(5.12, 1.0, 0.24, trim)
-      step(5.36, 0.9, 0.46)
+      // Two smaller blocks and a tall fluted finial. In pc-esplanade-day it is
+      // about 40 pixels of light and dark: a slender pair, narrowing upwards to
+      // one round head. The flutes are inferred.
+      step(3.8, 1.3, 0.84)
+      step(4.64, 0.78, 0.86)
+      step(5.5, 0.62, 0.1, trim)
+      f.use('plaster', trim)
+      f.lathe(
+        0,
+        0,
+        [
+          [5.6, 0.31],
+          [5.72, 0.29],
+          [6.7, 0.235],
+          [7.24, 0.205],
+          [7.36, 0.22],
+          [7.52, 0.215],
+          [7.66, 0.15],
+          [7.73, 0.05],
+          [7.74, 0],
+        ],
+        48,
+        0.13,
+        8,
+      )
     })
   }
   return f

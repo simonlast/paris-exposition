@@ -90,7 +90,10 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float low=exp(-altitude/72.);
   float cosine=dot(d,solarDirection);
   float mu=max(cosine,0.);
-  float depth=metres*(.00011+.00025*low*(1.+.72*mu*mu*mu+.6*cloudCover));
+  // The plates of A45492 and A46147S are clear for the first hundred metres
+  // and keep dark roofs and trunks at 300 m, and near black slate at 800 m.
+  float hazy=metres-90.*(1.-exp(-metres/90.));
+  float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
   depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen);
   float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low*(1.-risen));
@@ -107,7 +110,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
     float inv=inversesqrt(1.36-1.2*cosine);
     float phase=min(1.,.64*inv*inv*inv);
     float layer=basinSegment(cameraPosition.y,offset.y);
-    // The aerosol share is roughly .00025/(.00011+.00025).
+    // The aerosol share is roughly .00017/(.00008+.00017).
     // Multiple scattering through haze and cloud weakens directionality.
     float direct=(1.-smoothstep(.0,.85,cloudCover))*(1.-smoothstep(.12,.3,depth));
     source*=1.-.70*layer*(1.-phase)*direct;

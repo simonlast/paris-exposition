@@ -26,6 +26,9 @@ type Surface = {
   glaze?: boolean
   // Every other repeat is turned over, for a pattern without a natural join.
   mirror?: boolean
+  // Stained glass. Above zero is how brightly daylight shines through it, below
+  // zero how pale it looks from outside.
+  lit?: number
 }
 const hangings: Hanging[] = []
 // Built forms that share one picture, already in site coordinates.
@@ -182,18 +185,22 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       s.uniforms.cut = { value: finish.cut ? 1 : 0 }
       s.uniforms.extent = { value: new T.Vector2(max.x - min.x, max.y - min.y) }
       s.uniforms.coat = { value: finish.oil ? new T.Vector2(0.95, 0.06) : new T.Vector2(0.86, 0.16) }
+      s.uniforms.lit = { value: finish.lit ?? 0 }
       s.uniforms.lime = { value: plaster.map }
       s.vertexShader = s.vertexShader.replace(
         '#include <uv_vertex>',
         '#include <uv_vertex>\n vNormalMapUv=(position.xy+vec2(position.z,0.))*.83;',
       )
       s.fragmentShader =
-        'uniform sampler2D lime;\nuniform vec2 coat;\n' +
+        'uniform sampler2D lime;\nuniform vec2 coat;\nuniform float lit;\n' +
         s.fragmentShader.replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
            float lay=texture2D(lime,vNormalMapUv).g+.5*texture2D(lime,vNormalMapUv*3.7+.3).g;
-           diffuseColor.rgb*=coat.x+coat.y*lay;`,
+           diffuseColor.rgb*=coat.x+coat.y*lay;
+           float lead=smoothstep(.02,.1,dot(diffuseColor.rgb,vec3(.3,.5,.2)));
+           totalEmissiveRadiance+=diffuseColor.rgb*max(lit,0.);
+           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.42,.46)*(.12+.88*lead),max(-lit,0.));`,
         )
     }
     const mesh = new T.Mesh(g, material)
