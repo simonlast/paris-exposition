@@ -1,5 +1,9 @@
+import { africaHit } from '../albert/africaPlan.ts'
+import { maghrebHit } from '../albert/maghrebPlan.ts'
+import { hall as horticulture, hallHit } from '../albert/hallPlan.ts'
 import type { Place } from '../model.ts'
 import { outerHit, outerPlots } from '../outer/plan.ts'
+import { monacoHit } from './monacoPlan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -205,7 +209,7 @@ function gate(x: number, z: number, pad: number) {
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
   p.ref in outerPlots ||
-  ['64', '65', '66', '68'].includes(p.ref) ||
+  ['123', '124', '125', '64', '65', '66', '68'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -241,6 +245,9 @@ export function coursHeight(x: number, z: number) {
 }
 
 export function coursHit(p: Place, x: number, z: number, pad: number) {
+  if (p.ref === '124') return maghrebHit(x, z, pad)
+  if (p.ref === '125') return africaHit(x, z, pad)
+  if (p.ref === '123') return hallHit(x, z, pad)
   if (p.ref in outerPlots) return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
@@ -249,7 +256,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   const [u, v] = local(x, z, p.x, p.z)
   if (p.kind === 'gate') return gate(u, v, pad)
   if (p.ref === '64')
-    return box(u, v, -6.3, 6.3, -6.15, 6.2, pad) || box(u, v, -6.45, 6.45, -8.15, -6, pad)
+    return monacoHit(-u, -v - 6.1, pad)
   if (p.ref === '68') return czech(-v, u - czechSite.prow, pad)
   const [px, pz] = polish(x, z)
   if (p.ref === '66') return poland(px, pz, pad)
@@ -269,7 +276,9 @@ const solid = (p: number[], x: number, z: number, w: number, d: number, h: numbe
 })
 const plot = [204.45, -121.73],
   japan0 = [japanSite.x, japanSite.z]
+const hallWall = { x: horticulture.box.x, z: horticulture.box.z, w: horticulture.long, d: 2 * horticulture.half, h: 5, rot: horticulture.bearing }
 export const coursWalls = [
+  hallWall,
   // Poland, open along its axis and in the painted hall.
   ...[-1, 1].flatMap((s) => [
     solid(plot, -5.27, s * 5.1, 27, 0.5, 6),
@@ -279,7 +288,8 @@ export const coursWalls = [
   solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),
-  solid([124.08, -112.8], 0, 0, 12.2, 12.2, 9),
+  solid([124.08, -112.8], 0, -2.35, 12.2, 7.5, 7.8),
+  solid([124.08, -112.8], 0, 2.5, 12, 2.2, 3.9),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),
   solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
   solid(japan0, 11.2, -5.3, 10.7, 5.8, 3.5),

@@ -6,6 +6,8 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 
 - Monaco, Sweden and Poland stand on their plots once the lean of the air photograph is taken out.
 - Sweden is about 19 m long, with a round bite in each long side and a dark ribbed roof. Monaco's roof is three sawtooth skylights behind a wide pale rim.
+- Monaco's hall is 7.5 m deep and stands 13.8 m wide, with a flat eave 1.1 m out and a low wing 2.2 m deep behind (A46149, A45403 and the air photographs agree). `src/cours/monacoPlan.ts` holds the measures. The 12.2 m plot depth only sets where its front stands.
+- The chestnuts in front of Monaco stand where two photographs cross. They are named in `src/coursTrees.ts`, so don't scatter them again.
 - The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
@@ -25,6 +27,11 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
+<<<<<<< HEAD
+=======
+- Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
+- A second mast is missing beside the Swedish pool (A45526).
+>>>>>>> 3c3201a946dd127557199e4d3e5ff0ff57437bdc
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: the photographs suggest that the floor lies about 0.17 m higher under the paintings, and the pillars stand at 3.6 to 3.8 m from the middle, not 3.96. A45684S also shows a painted garland beside the doors, a glazed door leaf and, in A73293, a pale console table.

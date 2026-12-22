@@ -7,8 +7,7 @@ import { prism } from './courtArt.ts'
 import { fountain, frames } from './courtSites.ts'
 
 const rings = [
-  1.43, 2.4, 3.35, 4.26, 5.15, 6.03, 6.88, 7.67, 8.49, 9.31, 10.05, 10.75, 11.43, 12.13, 12.8, 13.4,
-  13.98,
+  1.43, 2.4, 3.35, 4.26, 5.15, 6.03, 6.88, 7.67, 8.49, 9.31, 10.05, 10.75, 11.43, 12.13, 12.8,
 ]
 const radius = (y: number) => 1.01 - ((y - 1.43) / 12.55) * 0.5
 
@@ -263,7 +262,7 @@ function standing() {
   eight('block', block, 1.2, 1.42, 0.13, 0xb4b7ae)
   eight('block', block, 1.3, 1.17, 0.16, 0xa9aea6)
   for (const [i, y] of rings.entries()) {
-    const top = rings[i + 1] ?? 14,
+    const top = rings[i + 1] ?? 13.4,
       h = top - y,
       r = radius(y),
       R = radius(top)
@@ -302,16 +301,24 @@ function standing() {
   }
   eight(
     'cap',
+    // A ribbed ogive over the last ring of figures (A45486).
     [
       [1, 0],
-      [0.97, 0.3],
-      [0.8, 0.62],
-      [0.5, 0.86],
+      [0.985, 0.03],
+      [0.93, 0.05],
+      [0.91, 0.24],
+      [0.87, 0.42],
+      [0.89, 0.44],
+      [0.8, 0.5],
+      [0.71, 0.66],
+      [0.57, 0.8],
+      [0.38, 0.91],
+      [0.18, 0.975],
       [0, 1],
     ],
-    14.02,
-    0.54,
-    fountain.height - 14.02,
+    13.4,
+    0.545,
+    fountain.height - 13.4,
     0xd2d7d0,
   )
 }

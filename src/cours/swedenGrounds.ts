@@ -38,6 +38,7 @@ export function swedenGrounds() {
             [x0, z1],
           ],
       () => ground + 0.085,
+      true,
     )
     // Grass spills only where it meets the stone, not into a wall or hedge.
     roughGrass([x0, x1, z0, z1], ground + 0.09, {

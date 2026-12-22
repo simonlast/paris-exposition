@@ -163,10 +163,13 @@ export function raised(k: Carver, from: number, to: number) {
   const n: P = [0, 0, 1]
   // Pieces that hang below the drawing take their colour from the vertices.
   let loose = false
+  // Each piece keeps its own tone, darker where it is seated.
+  let tone = weathered,
+    index = 0
   const at = (u: number, y: number, d: number) =>
     loose
       ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0x9c9688, 1, n)
-      : k.vertex([u, y, d], chart(u, y), weathered, 1, n)
+      : k.vertex([u, y, d], chart(u, y), tone, 1, n)
   // Bare trellis behind. Tiles start on a stud and a rod.
   const { low, high } = field,
     w = (bay / 72) * 9,
@@ -194,6 +197,8 @@ export function raised(k: Carver, from: number, to: number) {
   const all = pieces()
   for (const shift of [-bay, 0, bay])
     for (const p of all) {
+      const q = 0.5 + 0.5 * Math.sin(++index * 12.9898) * Math.cos(index * 4.1)
+      tone = new T.Color(weathered).multiplyScalar(p.kind === 'stem' ? 1 : 0.68 + 0.42 * q).lerp(new T.Color(0x9a8f7c), 0.25 * (1 - q)).getHex()
       const u = p.u + shift
       if (u < from || u > to) {
         last = undefined
@@ -469,12 +474,24 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
   for (const [y, a, r, n, tiers] of blooms) {
     // The plates carry the heap well down over the front of the chest.
     const low = 4.2 - (4.2 - y) * 1.28
-    f.rose(on(low, a), out(low, a), r * 0.98, n, roll() * 6, fine ? tiers : 2)
+    if (y < 3.85) f.rose(on(low, a), out(low, a), r * 0.9, n, roll() * 6, fine ? tiers : 2)
   }
-  // Ribbed gourds among them, plain in the plate on the shoulders of the heap.
-  for (const [y, a, r] of [[3.97, 0.72, 0.15], [3.99, -0.62, 0.14], [3.86, 0.05, 0.145], [4.13, 0.15, 0.1], [3.77, 1.2, 0.12], [3.79, -1.2, 0.12]]) f.gourd(on(y, a), out(y, a), r)
+  // Knobs of fruit piled to a peak, each bedded against the next.
+  const knobs = fine ? 132 : 46
+  for (let i = 0; i < knobs; i++) {
+    const t = (i + 0.5) / knobs,
+      y = 4.27 - 0.52 * t ** 0.8,
+      a = -1.5 + 3 * ((i * 0.618 + 0.06 * roll()) % 1)
+    const w = (fine ? 0.042 : 0.06) * (0.75 + 0.6 * roll())
+    f.dome(on(y, a).addScaledVector(out(y, a), -0.35 * w), turnTo(out(y, a).add(V(0.4 * (roll() - 0.5), 0.3 * roll(), 0)), roll() * 6), w, w * 1.15)
+  }
+  // Two ribbed gourds and a small one bedded in the heap. A47099.
+  for (const [y, a, r] of [[3.93, 0.78, 0.125], [3.84, -0.16, 0.115], [3.82, -1.15, 0.085]]) {
+    const o = V(Math.sin(a), 0.2, Math.cos(a)).normalize()
+    f.gourd(on(y, a).addScaledVector(o, -0.35 * r), o, r)
+  }
   // Plump leaves packed between, all sweeping down and out.
-  const many = fine ? 92 : 26
+  const many = fine ? 60 : 18
   for (let i = 0; i < many; i++) {
     const y = 4.17 - 0.58 * ((i * 0.7549) % 1),
       a = -1.5 + 3 * ((i * 0.5698 + 0.13) % 1)

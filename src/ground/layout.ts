@@ -259,6 +259,10 @@ export const slabCourt = [29, 52, 143, 206] as const
 // north and south edges.
 export const flagCourt = [9.4, 29, 141, 160.4] as const
 
+// Brown sand in the patio of the Porte Saint-Dominique-Constantine (A45673S).
+// The spine between its two round ends, and the reach to either side.
+export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as const
+
 // Clean pale gravel in the Polish court (A45678S). Centre, half length and half
 // width, along the turned plot.
 export const gravelCourt = { x: 217.9, z: -122.79, long: 5.36, wide: 4.89 } as const

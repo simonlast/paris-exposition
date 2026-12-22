@@ -83,13 +83,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "pc-esplanade-general",
-   "score": 86,
-   "guess": "x 0, z 745, about 30 m up, looking north (yaw 0). Good: the spacing of the near and far pairs of wine towers gives the distance. The camera stands south of the built site but looks into it",
-   "why": "The south front of the Cour des Métiers and the whole axis; no located photograph shows either",
-   "owner": "South esplanade"
-  },
-  {
    "id": "CNAM-II-74",
    "score": 85,
    "guess": "x -36, z 204, looking north-north-west (yaw -27). Rough: near shop at left, second shop with the Danish flag at right; could be the opposite direction",
@@ -116,13 +109,6 @@
    "guess": "x 53, z 168, looking north-west (yaw -50). Fair: Primavera and Gant show through the posts",
    "why": "Place Clichy gallery from under cover, with terrace, chairs and flowers",
    "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A46149",
-   "score": 84,
-   "guess": "x 141, z -134, looking south-west (yaw -140). Fair: blank east side with three windows on the left, the front doors of A45403 on the right",
-   "why": "A new side of Monaco, with its fountain, planting and lamp",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "CNAM-II-26",
@@ -197,7 +183,7 @@
   {
    "id": "A46160",
    "score": 78,
-   "guess": "x -41, z 457, looking north-north-west (yaw -22). Fair: long gallery running away at right, patio at left as in A46163S",
+   "guess": "Near x -42.0, z 461.5, eye 1.85, yaw -21, fov 38, shift 0.15, under the porch before the south end of the long foreign gallery. Posts at z 453.7 and 447.3, the pilaster and the string course fit to 0.5%, the far end of the gallery then lies 100 pixels too far left. Settle the width of the porch and the line of the far wall first. Our patio has the bench, but lacks the dancers’ frieze across the gable, the double door, the trellis piers with round caps and the boxed fir",
    "why": "New place: the Joseph Bernard patio with its frieze, twin of the patio in A46163S",
    "owner": "South esplanade"
   },
@@ -418,14 +404,6 @@
    "score": 5,
    "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
    "why": "The architects' club and its terrace",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
-  },
-  {
-   "id": "A45405",
-   "score": -2,
-   "guess": "x -640, z -33, looking east (yaw 80). Rough: the main door seems to face the Indochina court, with the white North African building behind on the left",
-   "why": "The most striking building of the colonial section",
    "owner": "Italy and the outer pavilions",
    "outside": true
   },
@@ -1420,8 +1398,8 @@
    "why": "near-copy of A48009S"
   },
   {
-   "id": "A48006S",
-   "why": "near-copy of A48005S"
+   "id": "A48005S",
+   "why": "near-copy of A48006S"
   },
   {
    "id": "A48036S",
@@ -1450,6 +1428,10 @@
   {
    "id": "A47246S",
    "why": "near-copy of A47245S"
+  },
+  {
+   "id": "pc-esplanade-general",
+   "why": "near-copy of pc-esplanade-day"
   }
  ]
 }
