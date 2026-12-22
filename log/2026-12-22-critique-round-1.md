@@ -131,6 +131,13 @@ Release 13 against release 12, and branches against the release that they were b
 | A47910, Italy's hall                 | italy 32576e07           | new      | new    | kept, 3 to 2.5                                                                    |
 | A45557S, French gallery              | galleries 3ddb1796       | new      | new    | kept, 3 to 2.5                                                                    |
 | A45530, bridge ceiling               | murals 9c8e5d48          | new      | new    | kept, 3 to 2.5; one shop lost its sign                                            |
+| CNAM-XI-15, Le Batik Français        | shops 017f1e60           | new      | new    | kept, 3.5 to 2, all eleven pictures                                               |
+| A45578S, avenue by Mulhouse          | galleries 3ddb1796       | new      | new    | kept, 3 to 2.5                                                                    |
+| A45415, wine tower court             | murals 699bf567          | new      | new    | kept, 3.5 to 2.5                                                                  |
+| A47222, Mulhouse                     | esplanade 222f080c       | new      | new    | kept, 3 to 2                                                                      |
+| A45514, pergola garden               | esplanade 222f080c       | old      | old    | not kept; tiny flowers in the front pot, lamp in the gap                          |
+| A47099, arcade                       | arcade 3abe1dfa          | new      | new    | kept, 2.5                                                                         |
+| A47963, Diamond pavilion             | esplanade 222f080c       | new      | new    | kept, 2.5 to 2                                                                    |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.
