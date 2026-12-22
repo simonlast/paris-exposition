@@ -5,12 +5,26 @@ import { casts as colonialCasts, colonial, fromColonial } from './albert/colonia
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
+import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
+type Look = {
+  colour: number
+  bloom: number
+  hollow: number
+  roughness: number
+  metalness: number
+  weather: number
+  runs?: number
+  // Has a picture of its own colours, name-colour.webp.
+  painted?: boolean
+  // Another colour below this height, in metres.
+  low?: { under: number; colour: number }
+}
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
@@ -93,6 +107,27 @@ export const stuffs = {
     metalness: 0,
     weather: 0.7,
   },
+  // Glazed ware of the village church by Dhomme. Its colours come with each cast, and this
+  // blue is the mean of them, for the reduced shape.
+  faience: {
+    colour: 0x4f659c,
+    bloom: 0x8a97b0,
+    hollow: 0x1f2a48,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+  },
+  // Buff carved render of the church tower, with its own tones.
+  carvedLime: {
+    colour: 0xc6baa2,
+    bloom: 0xd8cfbb,
+    hollow: 0x7d705c,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.3,
+    painted: true,
+  },
   // White stone, little weathered, of the nude on the lawn (A45499S).
   white: {
     colour: 0xeae4d6,
@@ -119,6 +154,25 @@ export const stuffs = {
     roughness: 0.4,
     metalness: 0.45,
     weather: 0.6,
+  },
+  // Painted plaster on the piers of the arcade: cream, with old gold left in the hollows (A47099).
+  gilt: {
+    colour: 0xb7b09c,
+    bloom: 0xc3bdac,
+    hollow: 0x5e4d2c,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.45,
+  },
+  // Its back, toward the shops: greyer fruit over flowers of a bright red.
+  giltRed: {
+    colour: 0xa99c80,
+    bloom: 0xb0a68e,
+    hollow: 0x54452b,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.3,
+    low: { under: 2, colour: 0xa8351f },
   },
   // Dark bronze of the groups on the Belgian tower.
   bronze: {
@@ -208,7 +262,7 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
-} as const
+} as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
   name: string
@@ -244,7 +298,7 @@ const FRONT: [string, number, number][] = [
   ['craftsman', -2.16, 0.09],
   ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
-  ['seated', 0.001, 0.119],
+  ['seated', -0.025, 0.042],
   ['greeting', 1.177, 0.07],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
@@ -301,6 +355,54 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   reach: 30,
 }))
 export const sites: Site[] = [
+  // Fruit and flowers on every pier of the arcade, one casting repeated. Made by
+  // tools/sculpture/arcade_fruit.py on the axis of the pier, its foot 1.273 m up.
+  ...[...Array(2 * galerie.bays + 2)].map((_, j): Site => {
+    const back = j > galerie.bays,
+      i = j % (galerie.bays + 1)
+    const z = galerie.first + i * galerie.pitch
+    return {
+      name: 'Galerie des boutiques · pier ' + (i + 1),
+      cast: 'arcade-fruit',
+      stuff: back ? 'giltRed' : 'gilt',
+      x: back ? galerie.heel : galerie.x,
+      y: floorAt(z) + 1.273,
+      z,
+      facing: back ? 90 : -90,
+      reach: 26,
+    }
+  }),
+  // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
+  {
+    name: 'Village church · West side of the porch',
+    cast: 'eglise-west',
+    stuff: 'faience',
+    x: -355.045,
+    y: 0.1,
+    z: -50.541,
+    facing: 55.24,
+    reach: 40,
+  },
+  {
+    name: 'Village church · East side of the porch',
+    cast: 'eglise-east',
+    stuff: 'faience',
+    x: -351.363,
+    y: 0.1,
+    z: -50.898,
+    facing: -44.16,
+    reach: 40,
+  },
+  {
+    name: 'Village church · Cross of the tower',
+    cast: 'eglise-cross',
+    stuff: 'carvedLime',
+    x: -353.2,
+    y: 11.16,
+    z: -50.68,
+    facing: 5.54,
+    reach: 70,
+  },
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',
@@ -312,14 +414,14 @@ export const sites: Site[] = [
   },
   {
     // A girl under a scroll of flowers, over a small basin. Sculptor not known. Turned, sized
-    // and placed from A45568S, standing on the lawn.
+    // and placed from A45568S and A45590 together.
     name: 'Place Clichy · Marble fountain',
     cast: 'clichy-marble',
     stuff: 'marble',
-    x: 37.53,
-    y: 0.305,
-    z: 173.0,
-    facing: 95,
+    x: 37.36,
+    y: 0.24,
+    z: 172.745,
+    facing: 98,
     reach: 30,
   },
   {
@@ -530,9 +632,9 @@ function gatePanels(): Site[] {
 // apart, so which one stands where is inferred there.
 function belgianFrieze(): Site[] {
   // Front of the upper hall, on its axis, in world metres.
-  const x = 23.317,
+  const x = 23.617,
     y = 10.676,
-    z = -133.509,
+    z = -128.809,
     turn = -84.29
   const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
     const a = (turn + side) * (Math.PI / 180),
@@ -573,9 +675,9 @@ function towerGroups(): Site[] {
     name: 'Belgique · tower group',
     cast: 'belgian-' + cast,
     stuff: 'bronze',
-    x: 21.954 + x * Math.cos(turn) + z * Math.sin(turn),
+    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
     y,
-    z: -133.373 - x * Math.sin(turn) + z * Math.cos(turn),
+    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
     facing: -84.29 + yaw,
     scale,
     reach: 30,

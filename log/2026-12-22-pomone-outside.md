@@ -24,4 +24,4 @@ Twelve tests of the old invented fans are gone, with the check of the bent panes
 
 ## Open
 
-The upper right quarter, under the reflection of the sky, is loosely traced. The garden windows are pale cards, the round jars show corners, and the open gate lacks the dense metal drapery of the plate.
+The upper right quarter, under the reflection of the sky, is loosely traced. The garden windows are pale cards and the round jars show corners.

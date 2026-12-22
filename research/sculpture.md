@@ -67,3 +67,16 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape: "A Primavera", 3D scan by [Artur Coelho](https://sketchfab.com/3d-models/a-primavera-5a6f22b007d9470eb018b75b7e6ad8d4), 4 December 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: levelled, scaled to the museum's depth, cut to its slab, fine carving added from photographs, horns, one fingertip and one opening rebuilt.
 - Fine carving: six photographs by Mike Steele, 11 April 2018, Wikimedia Commons, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Their numbers are in `research/sources/esplanade.json`.
 - Seen: all sides. Inferred: the horns' rings between the photographs, the depth of the finest lines, and how strong the paint was in 1925. The plate shows it faint.
+
+## Fruit and flowers, Galerie des boutiques
+
+- Photographs: Cadé's square-on plate in *La Construction moderne*, 6 September 1925, p. 577 (link only), which gives the place of every large piece on three piers; A47099, which gives depth, edges and colour; A45587S, from the garden.
+- Shape: `tools/sculpture/arcade_fruit.py`, then `pack.py --still`.
+- Seen: gourds, larger blooms, hanging bunches, outline of the heap, flowers over and under the grille. Inferred: the small fruit between, the undersides, and the kinds of flower.
+
+## Porch and tower cross of the village church
+
+- Plates: Auguste Léon, A47901SX, A47903S, A47904 and A47906S, 31 October 1925, CC0, for the two glazed sides. A47985 (Roger Dumas, September 1925, CC BY-SA 4.0) and A47107 (Auguste Léon, 24 September 1925, CC0) for the cross, whose cast therefore carries CC BY-SA 4.0.
+- Shape of the sides: two plates each, surface directions by Marigold (OpenRAIL++), depth from points marked in both. The deepest figures stand about 9 cm out of the wall. The backs of the cups and the undersides of the wings are filled in.
+- Shape of the cross: outlines traced by hand and relief from tone, since it is painted and about 200 pixels wide. It hangs 9 to 17 m up.
+- Colour: the near plate of each side, with the light of the photograph divided out broadly.

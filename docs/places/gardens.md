@@ -29,7 +29,9 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 ## Traps
 
 - Pomone's glass over the door is traced, not drawn: change `tools/pomone_glass.py` and run it, never `src/pomoneGlass.json`. Its layers lie 1 mm apart, and closer ones flicker.
-- Pomone's rooms are cut out of solid blocks by `insidePomone()`. It must stop short of cut corners, in the TypeScript and in the shader, or a dark slit opens in the wall.
+- Pomone's gilded gate is raised from the plates by `tools/pomone_gate.py`. Other beaten or carved sheets in raking light can be read the same way.
+- Pomone's rooms are cut out of solid blocks by `insidePomone()`. It must stop short of cut corners, in the TypeScript and in the shader, or a dark slit opens in the wall. The skin of the stair towers ends 3.12 m from the axis: what the stairs need must stand further out than that.
+- The band under Pomone's cornice is buff down to a zigzag, twelve waves to a wall with a low point at each corner (A47152S). The upper line swings half as far.
 - Pomone's stair towers: nothing may end at the same height as another part. The roof sheet of each step hides the rest, or they flicker from above.
 - `landscape.ts` plants avenue trees only where a visitor could walk. A new obstacle there deletes a tree and reshuffles the rest. `tests/life.test.mjs` checks it.
 - A whole number written into shader text (58, not 58.0) breaks the shader, and the surface vanishes without a word. Wrap it in `float()`. `perf:check` reports it as WebGL error 1282.
@@ -54,6 +56,9 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy gallery, seen from the shops in A45571X. Its pillars alone put the camera at (56.9, 177.7), but then the archer and Lambert's fence and shafts lie 40 to 150 pixels of 1200 too far right. Fence, shafts, archer and the north display together put it near (60, 178), and the two pillars beside the way through about 4 m farther east than ours, with the pair we call the eastern row behind them. The pillars are also 2.9 m or more from floor to beam, ours 2.5 m. A45590 fits the river side as built. Look for a third row, or a deeper gallery, before moving anything. Marks and solver: `/mnt/project-files/camera-fit/place-clichy`.
 - The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
+- The small stone post beside the woman with the sword is a fountain: a girl with raised arms under a scroll of flowers, on a disc over a round basin (A45568S, A45590). It is the casting `clichy-marble`. It is not a horned mask, although it looks like one at low resolution.
+- The scales of the fence rosettes are olive inside thick white beads. From along the fence only the beads show.
+- The fruit and flowers on both sides of the arcade's piers are one casting, `arcade-fruit`. No plate shows the side toward the shops.
 - The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.

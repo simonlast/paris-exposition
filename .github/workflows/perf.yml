@@ -29,7 +29,7 @@ on:
         description: For a comparison, the other version
         type: string
       mac:
-        description: For a comparison, the hosted Mac to use, when one kind is short
+        description: The hosted Mac to use, when one kind is short
         type: string
         default: macos-15
       extra:
@@ -70,7 +70,7 @@ concurrency:
 jobs:
   gpu:
     if: (inputs.proof || 'no') == 'no'
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false

@@ -62,7 +62,8 @@ function core(skin: T.BufferGeometry) {
   return g
 }
 
-type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture }
+// `colour` is the photograph's own evened colour, for painted and glazed ware.
+type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture; colour?: T.Texture }
 type Stock = Map<string, Cast & Maps>
 let load: Promise<Stock> | undefined
 export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
@@ -74,14 +75,16 @@ export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
   return (load ??= Promise.all(
     [...new Set(sites.map((s) => s.cast))].map(async (name) => {
       const path = './sculpture/' + name
-      const [response, normals, shade, tone] = await Promise.all([
+      const [response, normals, shade, tone, colour] = await Promise.all([
         fetch(file(path + '.bin')),
         map(path + '-normal.webp'),
         map(path + '-shade.webp'),
         toned.has(name) ? map(path + '-tone.webp') : undefined,
+        'painted' in stuffs[sites.find((s) => s.cast === name)!.stuff] ? map(path + '-colour.webp') : undefined,
       ])
       if (!response.ok) throw Error('Cannot load ' + name)
-      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade, tone }] as const
+      if (colour) colour.colorSpace = T.SRGBColorSpace
+      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade, tone, colour }] as const
     }),
   ).then((all) => new Map(all)))
 }
@@ -92,7 +95,7 @@ untouched.needsUpdate = true
 
 // Weather collects in the hollows and runs down from the upper faces. The
 // occlusion map says where the hollows are.
-function weathered(kind: Stuff, maps?: Maps) {
+function weathered(kind: Stuff, unit: number, maps?: Maps) {
   const s = stuffs[kind]
   const m = new T.MeshStandardMaterial({
     color: s.colour,
@@ -103,6 +106,10 @@ function weathered(kind: Stuff, maps?: Maps) {
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap
     m.aoMap = maps.shade
+    if (maps.colour) {
+      m.map = maps.colour
+      m.color.set(0xffffff)
+    }
   }
   const hollow = new T.Color(s.hollow),
     bloom = new T.Color(s.bloom)
@@ -112,16 +119,20 @@ function weathered(kind: Stuff, maps?: Maps) {
     shader.uniforms.castWeather = { value: s.weather }
       shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.hollowTone = { value: hollow }
+    // Some castings are painted another colour below a height.
+    const low = 'low' in s ? s.low : undefined
+    shader.uniforms.lowPaint = { value: new T.Color(low?.colour) }
+    shader.uniforms.lowEdge = { value: low ? low.under / unit : -9 }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
-      'varying vec3 castSite;\n' +
+      'varying vec3 castSite; varying float castLow; uniform float lowEdge;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ncastSite=(modelMatrix*vec4(position,1.)).xyz;',
+        '#include <begin_vertex>\ncastSite=(modelMatrix*vec4(position,1.)).xyz;\ncastLow=step(position.y,lowEdge);',
       )
     shader.fragmentShader =
-      `varying vec3 castSite;
-      uniform vec3 hollowTone, bloomTone;
+      `varying vec3 castSite; varying float castLow;
+      uniform vec3 hollowTone, bloomTone, lowPaint;
       uniform float castWeather, glazeRuns;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
@@ -167,7 +178,8 @@ function weathered(kind: Stuff, maps?: Maps) {
             castBloom=glazeRuns*smoothstep(.34,.72,thread+.32*(pool-.5)+.2*up);
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
-          diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
+          diffuseColor.rgb=mix(diffuseColor.rgb,lowPaint*(.9+.25*castBloom),castLow);
+          diffuseColor.rgb=mix(mix(hollowTone,lowPaint*.22,castLow),diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
           diffuseColor.rgb*=(.82+.36*mix(mix(grit,dust,.4),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
@@ -203,9 +215,9 @@ export function sculpture(scene: T.Scene, stock: Stock) {
     const cast = stock.get(site.cast)
     if (!cast) throw Error('Missing ' + site.cast)
     const key = site.cast + site.stuff
-    const near = dressed.get(key) ?? weathered(site.stuff, cast)
+    const near = dressed.get(key) ?? weathered(site.stuff, cast.near.userData.unit, cast)
     dressed.set(key, near)
-    const far = plain.get(site.stuff) ?? weathered(site.stuff)
+    const far = plain.get(site.stuff) ?? weathered(site.stuff, cast.near.userData.unit)
     plain.set(site.stuff, far)
     place(scene, site, cast, near, far)
   }

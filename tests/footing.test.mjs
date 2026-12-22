@@ -13,7 +13,7 @@ const ways = {
   'La Maîtrise': [41, 210, 49, 210],
   Pomone: [41, 136, 47, 136],
   'curb on the bridge': [4, 0, 9, 0],
-  'Swedish porch': [156, -117, 163, -117],
+  'Swedish porch': [154, -109, 161, -109],
   "L'Esprit Nouveau": [-29, -91, -29, -97],
 }
 test('The eye glides over steps at any speed and frame rate', () => {
