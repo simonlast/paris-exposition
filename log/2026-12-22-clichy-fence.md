@@ -1,8 +1,6 @@
 # The fence of Place Clichy's court
 
-22 December 2026
-
-A critic asked for open, lacy rosettes on the fence.
+A critic asked for open, lacy rosettes on the fence. The post in the same notes is in [its own page](2026-12-22-clichy-fountain.md).
 
 ## Worked
 
@@ -11,4 +9,5 @@ A critic asked for open, lacy rosettes on the fence.
 
 ## Did not work
 
-- A second casting of the small fountain, read from A45568S as a bearded mask under a horn. At full size the plate shows a bowed head, two raised arms, a leg and a foot on a disc. The girl of `clichy-marble` stays, and the second casting is taken out.
+- `pack.py --clean raw` with a shape that is already y up: it turns the shape on its back. Pass the shape itself to `--clean`.
+- `setFromCamera` after changing the lens shift by hand: the inverse of the projection must be made again, or every height is wrong by the same angle.

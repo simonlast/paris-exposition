@@ -99,6 +99,24 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Kuna's marble: white, with warm brown stains where rain dries in the folds (A45678S).
+  marble: {
+    colour: 0xece6d9,
+    bloom: 0xf3eee3,
+    hollow: 0xa98a58,
+    roughness: 0.72,
+    metalness: 0,
+    weather: 0.6,
+  },
+  // Patinated stone of the Welcome before the Porte de la Concorde (CNAM-II-23, A45416S).
+  welcome: {
+    colour: 0xcbc0a8,
+    bloom: 0xddd4c0,
+    hollow: 0x6f6450,
+    roughness: 0.74,
+    metalness: 0,
+    weather: 0.7,
+  },
   // Glazed ware of the village church by Dhomme. Its colours come with each cast, and this
   // blue is the mean of them, for the reduced shape.
   faience: {
@@ -120,24 +138,6 @@ export const stuffs = {
     weather: 0.3,
     painted: true,
   },
-  // Kuna's marble: white, with warm brown stains where rain dries in the folds (A45678S).
-  marble: {
-    colour: 0xece6d9,
-    bloom: 0xf3eee3,
-    hollow: 0xa98a58,
-    roughness: 0.72,
-    metalness: 0,
-    weather: 0.6,
-  },
-  // Patinated stone of the Welcome before the Porte de la Concorde (CNAM-II-23, A45416S).
-  welcome: {
-    colour: 0xcbc0a8,
-    bloom: 0xddd4c0,
-    hollow: 0x6f6450,
-    roughness: 0.74,
-    metalness: 0,
-    weather: 0.7,
-  },
   // White stone, little weathered, of the nude on the lawn (A45499S).
   white: {
     colour: 0xeae4d6,
@@ -147,15 +147,6 @@ export const stuffs = {
     metalness: 0,
     weather: 0.35,
   },
-  // Pale limestone out in the grass, grey in the hollows (A45568S).
-  gardenStone: {
-    colour: 0xd9d2c0,
-    bloom: 0xe6dfce,
-    hollow: 0x7d735c,
-    roughness: 0.93,
-    metalness: 0,
-    weather: 0.7,
-  },
   // Worn bronze of the woman with the sword: grey olive, green-grey where rain has run (A45568S).
   wornBronze: {
     colour: 0x524c3f,
@@ -164,6 +155,15 @@ export const stuffs = {
     roughness: 0.42,
     metalness: 0.62,
     weather: 0.9,
+  },
+  // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
+  pondBronze: {
+    colour: 0x8b8672,
+    bloom: 0xc2bda8,
+    hollow: 0x444237,
+    roughness: 0.4,
+    metalness: 0.45,
+    weather: 0.6,
   },
   // Painted plaster on the piers of the arcade: cream, with old gold left in the hollows (A47099).
   gilt: {
@@ -433,14 +433,14 @@ export const sites: Site[] = [
   },
   {
     // A girl under a scroll of flowers, over a small basin. Sculptor not known. Turned, sized
-    // and placed from A45568S, standing on the lawn.
+    // and placed from A45568S and A45590 together.
     name: 'Place Clichy · Marble fountain',
     cast: 'clichy-marble',
     stuff: 'marble',
-    x: 37.53,
-    y: 0.305,
-    z: 173.0,
-    facing: 95,
+    x: 37.36,
+    y: 0.24,
+    z: 172.745,
+    facing: 98,
     reach: 30,
   },
   {
