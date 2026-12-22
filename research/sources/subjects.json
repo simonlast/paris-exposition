@@ -465,5 +465,25 @@
   "place": "1",
   "documented": "Copied from eight distant views.",
   "guessed": "Fine drawing is softer than on the canvas. The left border is set in from Les Sports."
+ },
+ "pergola-douce-france": {
+  "name": "Pergola de la Douce France",
+  "kind": "pavilion"
+ },
+ "transformer": {
+  "name": "Electric transformer",
+  "kind": "pavilion"
+ },
+ "halte-relais": {
+  "name": "Halte-relais for motorists",
+  "kind": "pavilion"
+ },
+ "pavilion-bretagne": {
+  "name": "Maison de Bretagne",
+  "kind": "pavilion"
+ },
+ "pavilion-esprit-nouveau": {
+  "name": "Esprit Nouveau",
+  "kind": "pavilion"
  }
 }

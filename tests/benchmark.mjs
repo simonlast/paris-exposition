@@ -1,3 +1,4 @@
+import { address } from './address.mjs'
 import { publishedSite } from '../tools/site.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
@@ -11,7 +12,7 @@ const page = await browser.newPage({
   permissions: ['clipboard-read', 'clipboard-write'],
 })
 const base = process.env.SITE_URL || publishedSite
-await page.goto(base)
+await page.goto(base + '#0,70,94,29,-37,-11,1,-1,explore')
 await page.waitForSelector('#load[hidden]', { state: 'attached' })
 console.log(
   await page.evaluate(() => {
@@ -21,22 +22,19 @@ console.log(
   }),
 )
 async function coordinates() {
-  await page.click('#share')
-  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
-  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const link = await address(page)
   return new URL(link).hash.split(',').slice(1, 3).map(Number)
 }
 try {
   const routes = ['Overview', 'On foot', 'Shopfronts', 'DELZA approach']
   for (const route of routes) {
-    if (route === 'On foot') await page.click('#walk')
-    if (route === 'Shopfronts') await page.click('#next')
+    const start = { 'On foot': '0,0,55,1.62,0,3,0,-1', Shopfronts: '1,3,9.075,1.62,104,13,0,-1' }[route]
+    if (start) await page.evaluate((s) => (location.hash = '#' + s + ',explore'), start)
     if (route === 'DELZA approach') {
       await page.goto('about:blank')
       await page.goto(base + '#1,11.25,5.75,1.72,0,14,0,-1,explore')
       await page.waitForSelector('#load[hidden]', { state: 'attached' })
       assert.deepEqual(await coordinates(), [11.25, 5.75])
-      await page.waitForSelector('#toast', { state: 'hidden' })
     }
     if (route !== 'Overview') await page.keyboard.down('Shift')
     await page.keyboard.down('w')

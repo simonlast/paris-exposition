@@ -16,7 +16,12 @@ test('Forecourt · groves stand off the roads and clear of the buildings', () =>
 })
 
 test('Forecourt · masts, lamps and entrance piers stop a visitor, with a way round each', () => {
-  for (const { x, z, r } of [...forecourt.masts, ...forecourt.lamps, forecourt.cedar, ...forecourt.piers]) {
+  for (const { x, z, r } of [
+    ...forecourt.masts,
+    ...forecourt.lamps,
+    forecourt.cedar,
+    ...forecourt.piers,
+  ]) {
     assert(!walkable(x, z))
     const free = Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8).filter((a) =>
       walkable(x + (r + 0.6) * Math.cos(a), z + (r + 0.6) * Math.sin(a)),

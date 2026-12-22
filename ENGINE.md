@@ -33,7 +33,7 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run check` | Build, unit tests, geometry fingerprint, then the desktop and emulated touch walk. This runs before Pages deploys. |
 | `npm run compare -- --details` | Review the fixed A45530 lens and full-resolution subframes. See [image and material sources](research/bridge.md). |
 | `npm run reconstruct` | Intersect measured rays for both southwest sculptures. Write point clouds and per-camera residuals to `.test/reconstruction/`. |
-| `npm run test:comparisons` | Exercise grid, zoom, navigation, sharing and camera entry on desktop and touch. |
+| `npm run check:quick` | Exercise every control, flight, comparison and archive on desktop and touch in under a minute, with the 3D scene replaced by a stub. |
 | `npm run test:geometry` | Check bounding volumes, unique buffer storage, and allocated bytes before rendering. |
 | `npm run test:visibility` | Compare pixels with and without view trimming. Repeat with fresh sunlight maps to isolate shadow trimming. |
 | `npm run test:motion` | After building, measure six high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
@@ -392,7 +392,7 @@ The prior [M85](research/reviews/M85.md) had 17 passing M5 routes at 59.73–59.
 
 Use the same physical face IDs for the walking captions, inventory, camera census and tests. The allocation, reconstruction and photographic source can disagree. Keep those facts separate. A source without a registered camera opens in place. Use one marker at the midpoint for a photograph spanning adjacent windows.
 
-- `node tests/shopWalk.mjs` checks all 70 desktop approaches, a touch sample, field notes and departures. Run both shop checks with `npm run test:shops` after building. `node tests/orbs.mjs` checks source and camera markers on both inputs. The tests intercept outbound document requests and verify the URLs. Check the actual documents separately.
+- `node tests/orbs.mjs` checks source and camera markers on both inputs. The tests intercept outbound document requests and verify the URLs. Check the actual documents separately.
 - `node tests/motion.mjs --m5 district` runs ten routes, including verified crossings of the three long shop windows added in M94. Run without other GPU work. Record the slowest route and repeat outliers in isolation.
 - `node tests/glassMotion.mjs` and its `--reflection-only` companion separate metalwork, transmitted stock and the reflected street. Reflect the sample position around the common plane of the row when projecting a recessed parallel window. Apply that same transform to the pane mask. Test buildings against the ordinary mirror frustum.
 - M93 assembled geometry used 62,566,359 upload bytes and 63,541,207 allocated bytes. Normalized attributes on the ground mesh recover room for physical letters and stock. Budget reflection textures separately.

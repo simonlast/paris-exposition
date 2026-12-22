@@ -67,6 +67,8 @@ async function fetchPicture(map: T.Texture, url: string) {
     map.onUpdate = null
     image.close()
   }
+  // A still view is drawn once, so ask for another frame.
+  window.dispatchEvent(new Event('picture'))
 }
 
 // Sgraffito. The pale coat is cut away to the slate coloured coat beneath, so

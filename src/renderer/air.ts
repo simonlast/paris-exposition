@@ -73,6 +73,9 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float cosine=dot(d,solarDirection);
   float mu=max(cosine,0.);
   float depth=metres*(.00011+.00025*low*(1.+.72*mu*mu*mu+.6*cloudCover));
+  // Aloft the eye looks down through a thin sheet of haze, not along it.
+  float aloft=smoothstep(60.,420.,cameraPosition.y);
+  depth*=1.-.72*aloft;
   float transmission=exp(-depth)*(1.-smoothstep(760.,1510.,metres)*low);
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
