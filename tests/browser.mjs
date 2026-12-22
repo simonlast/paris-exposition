@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
 import { comparisonViews, departure, photoPath } from '../src/matches.ts'
 import { walkable } from '../src/model.ts'
-import { publishedSite, revision } from '../tools/site.mjs'
+import { publishedSite, revision, sceneFile } from '../tools/site.mjs'
 import { address } from './address.mjs'
 
 // Exercise the compiled site below its repository path, just as Pages serves it.
@@ -56,6 +56,8 @@ async function exercise(mobile, part = 'all') {
     addEventListener('webglcontextlost', (e) => console.error('3D view lost: ' + e.statusMessage), true),
   )
   page.on('response', (r) => {
+    // A returning visitor would get the last release's copy. See tests/stale.mjs.
+    if (sceneFile(r.url(), url)?.marked === false) errors.push('No content mark: ' + r.url())
     if (r.status() >= 400 && r.url().startsWith(url)) errors.push(r.status() + ' ' + r.url())
   })
   const name = mobile ? 'touch' : 'desktop'
@@ -221,11 +223,9 @@ async function exercise(mobile, part = 'all') {
     await shot('archive')
     // One endless wall.
     const tiles = page.locator('.tile')
-    const listed = await page.evaluate(async () =>
-      (await (await fetch('./data/sources.json')).json()).filter(
-        (s) => s.thumb && s.type !== 'material',
-      ),
-    )
+    // Asked for outside the page, which only uses addresses with a content mark.
+    const answer = await page.request.get(new URL('data/sources.json', url).href)
+    const listed = (await answer.json()).filter((s) => s.thumb && s.type !== 'material')
     const all = listed.map((s) => s.id)
     // Whoever looks at a picture sees a link to the page it came from.
     const sourced = async (selector, id) => {

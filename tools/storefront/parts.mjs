@@ -203,7 +203,11 @@ export function stock(atlas) {
 
   // Rays march through a coarse grid of every part to find how open each point
   // is to the light. "below" says where the display floor shuts it out.
-  function bake(file, { finishes = ['cloth', 'goods', 'gloss'], cell = 0.022, low, dims, below }) {
+  // "relief" can shade a finish by the way its surface turns.
+  function bake(
+    file,
+    { finishes = ['cloth', 'goods', 'gloss'], cell = 0.022, low, dims, below, relief = () => 1 },
+  ) {
     const grid3 = new Uint8Array(dims[0] * dims[1] * dims[2])
     const key = (p) => {
       const i = Math.floor((p.x - low.x) / cell),
@@ -312,7 +316,10 @@ export function stock(atlas) {
             [m.x, m.y, m.z].map((x) => Math.round(x * 127)),
             k * 4,
           )
-          const light = Math.min(1, (0.16 + 0.98 * (g.fill + (1 - g.fill) * open(p, m))) * g.tint * 0.84)
+          const light = Math.min(
+            1,
+            (0.16 + 0.98 * (g.fill + (1 - g.fill) * open(p, m))) * g.tint * relief(m, g.finish) * 0.84,
+          )
           normal[k * 4 + 3] = Math.round(light * 127)
           uv.set([Math.round(g.uv[2 * i] * 65535), Math.round((1 - g.uv[2 * i + 1]) * 65535)], k * 2)
         })

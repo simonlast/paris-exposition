@@ -26,7 +26,8 @@ def develop(c):
     near = (((cols + 0.5) / small.shape[1] - 0.5) / 0.42) ** 2 + (((rows + 0.5) / small.shape[0] - 0.55) / 0.38) ** 2
     weight = np.exp(-near) * (1 - 0.65 * np.clip((small - 0.7) / 0.6, 0, 1))
     mean = np.exp((np.log(np.clip(small, 0.004, 0.8)) * weight).sum() / weight.sum())
-    iris = np.clip((0.27 / mean) ** 0.8, 1, 4.6)
+    asked = (0.27 / mean) ** 0.8
+    iris = np.clip(asked, 1, 4.6) * np.clip((asked / 12) ** 1.4, 1, 2.6)
     veil = sum(gaussian_filter(c, (s, s, 0)) for s in (10, 25, 60)) / 3
     c = (c * 0.955 + 0.045 * np.minimum(veil, 2.5)) * iris * 1.12
     h, w = c.shape[:2]

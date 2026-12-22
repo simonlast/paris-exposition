@@ -26,7 +26,7 @@ lower, extent = np.array(grid['lower'], 'f4'), np.array(grid['extent'], 'f4')
 counts = np.array(grid['counts'])
 scale = grid['bounceScale']
 numbers = [int(a) for a in sys.argv[1:] if a.isdigit()]
-RAYS, ROOM_RAYS = numbers[0] if numbers else 128, 768
+RAYS, ROOM_RAYS = numbers[0] if numbers else 128, 1536
 PASSES = 2
 info = json.load(open('.test/bounce/scene.json'))
 sun_dir = np.array(info['sun'], 'f4')
@@ -62,7 +62,7 @@ for r in grid['rooms']:
     a = np.radians(r['turn'])
     size = np.array(r['size'])
     rooms.append(dict(
-        first=nz, slices=r['slices'], at=np.array(r['at']), size=size,
+        first=nz, slices=r['slices'], lift=r['lift'], at=np.array(r['at']), size=size,
         cell=size / [nx, ny, r['slices']],
         # World to room. The transpose turns back.
         turn=np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]),
@@ -225,6 +225,31 @@ def fill_block(field):
     return v
 
 
+def settle(field):
+    """Prepare the rooms for one byte a channel, where their light is faint.
+
+    Probes stand far closer along x than daylight changes, so their noise is
+    averaged over a hand's breadth. Skylight joins the bounce, because a sky
+    share of one percent would be lost in rounding. Then the light is lifted,
+    and the shader divides by the same number.
+    """
+    grey = np.array([0.2126, 0.7152, 0.0722], 'f4')
+    for r in rooms:
+        layers = slice(r['first'] * nx * ny, (r['first'] + r['slices']) * nx * ny)
+        v = field[layers].reshape(-1, nx, 11)
+        reach = np.arange(-6, 7)
+        w = np.exp(-0.5 * (reach * r['cell'][0] / 0.12) ** 2)
+        padded = np.pad(v, ((0, 0), (6, 6), (0, 0)), 'edge')
+        v = sum(a * padded[:, 6 + k : 6 + k + nx] for a, k in zip(w / w.sum(), reach)).reshape(-1, 11)
+        warm, cool = v[:, :3] @ grey, SKY @ grey
+        toward = warm[:, None] * v[:, 3:6] + cool * v[:, 7:10]
+        v[:, :3] += v[:, 6:7] * SKY
+        v[:, 3:6] = toward / np.maximum(warm + cool * v[:, 6], 1e-5)[:, None]
+        v[:, :3] *= r['lift']
+        v[:, 6:10] = 0
+        field[layers] = v
+
+
 if __name__ == '__main__':
     start = time.time()
     previous = None
@@ -249,6 +274,7 @@ if __name__ == '__main__':
         np.save(previous + '.new.npy', field)
         os.replace(previous + '.new.npy', previous)
         print('pass', k, 'buried', buried, 'mean bounce', field[:, :3].mean(0), 'sky', field[:, 6].mean())
+    settle(field)
     q = np.empty((3, total, 4), 'u1')
     byte = lambda a: np.clip(np.round(a * 255), 0, 255).astype('u1')
     q[0, :, 0:3] = byte(np.sqrt(field[:, 0:3] / scale))

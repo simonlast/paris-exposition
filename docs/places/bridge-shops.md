@@ -27,7 +27,7 @@
 |        13 | Dupeyron, Fers émaillés                       | Photo    | CNAM-XI-17. Herbst 11                                       | **done**      |
 |        14 | Société des périodiques illustrés             | None     | Perhaps Herbst 27, Nos Loisirs                              | stand-in      |
 | 15 avenue | Baignol & Farjon, pens                        | None     | Surviving pens and boxes                                    | stand-in      |
-|  15 river | P. Kiss, ironwork                             | None     | Surviving pieces                                            | stand-in      |
+|  15 river | P. Kiss, ironwork                             | Photo    | A45530: name and front. Clouzot 32: its grille and tables   | **done**      |
 |        16 | Sonia Delaunay and Heim                       | Photo    | CH-Simultane, MAD-Simultane, UB-Simultane                   | **done**      |
 |        17 | Librairie industrielle et des arts décoratifs | None     | Books it published are in libraries                         | stand-in      |
 | 18 avenue | A. & P. Dony                                  | None     |                                                             | stand-in      |
@@ -43,7 +43,7 @@
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                             | stand-in      |
 | 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32                                       | first version |
 |  26 river | Paul-René                                     | None     |                                                             | stand-in      |
-|        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                           | first version |
+|        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                           | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel                                   | first version |
 |        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                        | first version |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                   | stand-in      |
@@ -60,8 +60,12 @@
 |        38 | Manteaux Salf                                 | None     |                                                             | stand-in      |
 |        40 | Redfern                                       | Partly   | A73764X. Herbst 28. Mannequins by Imans                     | stand-in      |
 
-So 21 shops have a usable photo, 8 are partly seen and 21 have none.
+So 22 shops have a usable photo, 8 are partly seen and 20 have none.
 
 "Herbst" with a number is a plate of René Herbst's album _Devantures, vitrines, installations de magasins à l'Exposition internationale des arts décoratifs_, 1925. We know the list of plates and hold only 18, 32 and 37. **A scan of that album is the most useful thing to find.** It would add pictures of at least five shops that have none or only a partial one.
 
 L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des Boutiques or elsewhere. They are not bridge shops.
+
+Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
+
+Look in books on the craft as well as in books on shops. Kiss's display was in a book on ironwork. Leads: Révillon in the [1925 report, volume IX](https://cnum.cnam.fr/redir?4XAE94.9), plate XXI. Hébrard in [volume V](https://cnum.cnam.fr/redir?4XAE94.5), plate XXXI.

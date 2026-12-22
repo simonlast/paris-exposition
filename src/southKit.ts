@@ -7,7 +7,7 @@ import { grow, type Seedling } from './bedding.ts'
 import { cone, globe, hedge as clipped } from './gardens.ts'
 
 export type V3 = [x: number, y: number, z: number]
-type Paint = number | ((x: number, y: number, z: number) => number)
+export type Paint = number | ((x: number, y: number, z: number) => number)
 
 // A local generator. The kit's own seed fixes colours in the existing district.
 export function dice(seed: number) {

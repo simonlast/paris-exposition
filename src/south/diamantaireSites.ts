@@ -1,4 +1,5 @@
 import type { Move, Solid } from './solid.ts'
+import { gateSolids } from './ironGateSites.ts'
 
 // The round roof in the aerial of 24 May 1925, 33 m north of the wine tower.
 // The plan's number 36 in the eastern trees marks something else. Its size comes
@@ -7,4 +8,6 @@ export const dome = { x: -50.5, z: 267.5, corner: 3.55, wall: 3.39, step: 0.12, 
 export const moves: Record<string, Move> = {
   '36': { x: dome.x, z: dome.z, w: 7.4, d: 7.4, h: 9.4 },
 }
-export const solids: Record<string, Solid[]> = { '36': [{ x: 0, z: 0, r: 3.75 }] }
+export const solids: Record<string, Solid[]> = {
+  '36': [{ x: 0, z: 0, r: 3.75 }, ...gateSolids(dome.x, dome.z)],
+}

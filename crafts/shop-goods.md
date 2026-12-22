@@ -24,6 +24,8 @@
 16. **Wrought iron and cut letters** are traced once from the straightened photograph (`batik_iron.py`) and cut as metal with a hammered, rounded edge (`wrought.mjs`). Set beads, buds and ties on top as separate solids.
 17. **Long timber and boards** need the size of their print (`box(…, print)`). Without it the mirrored print is stretched along the whole length.
 
+16. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
+
 Faces and shoes still give a mannequin away within 2 m.
 
 ## Test pieces

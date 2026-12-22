@@ -3,8 +3,7 @@ import { Mold } from './geometry/mold.ts'
 import type { Put } from './street'
 import { shopShift } from './awning.ts'
 import { deck, galleryAt } from './model.ts'
-import { windowFinish } from './renderer/windowLight.ts'
-import { floorSky } from './renderer/floorSky.ts'
+import { floorSky, windowFinish } from './renderer/roomLight.ts'
 
 // Maciet 309-20-39, no. 28, street face. Dimensions here are metres along
 // the window, before conversion to the common compressed bay coordinates.

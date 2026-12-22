@@ -1190,6 +1190,10 @@ export function street(scene: T.Scene, m: Finishes) {
       stock: m.emailles.filter((s) => !/wood/.test(s.geometry.name)),
     },
     {
+      site: new T.Vector3(14, 2, -19.5),
+      stock: m.kiss.filter((s) => !/wood/.test(s.geometry.name)),
+    },
+    {
       site: new T.Vector3(-11.25, 2, -35.2),
       stock: m.max.filter((s) => !/gloss/.test(s.geometry.name)),
     },
