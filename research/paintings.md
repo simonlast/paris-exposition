@@ -134,14 +134,39 @@ The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other h
 | March, April | A73293, Auguste Léon, CC0 | Colour. About a third of the picture is in view |
 | May, June | A73293 | Colour. A fifth stands behind a column |
 | July, August | A45684S, Auguste Léon, CC0 | Colour. The left sixth stands behind a column |
-| November, December and January, February | Photograph credited to garvest.com, CC BY 3.0, on [zpe.gov.pl](https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx) | Black and white. 70 to 80% in view |
-| September, October | none found | Plain blue, the ground seen on the sliver in A45684S |
+| November, December and January, February | Photograph credited to garvest.com, CC BY 3.0, on [zpe.gov.pl](https://zpe.gov.pl/a/wazne-dziela-polskiej-sztuki-stosowanej/DwGx7pWKx) | Black and white photograph with inferred colours. 70 to 80% in view |
+| September, October | no open photograph | Inferred: wreaths and pilasters from her other walls on the blue ground seen on the sliver in A45684S, and no figures |
 
 1. The flower tiles have one layout on all walls. It gives every plate its camera, to 2 or 3 scan pixels, and with it each wall laid flat.
 2. The same tiles were painted in the same yellow, so their brightness measures the light on each wall. That is evened out.
-3. Strips behind columns get the plain ground of the picture. No figure is added.
-4. November to February stay in one warm grey, because no source records their colours.
+3. Strips behind columns are inferred. One of her flower pilasters stands in each, because the gaps are about as wide as a pilaster and a pilaster divides pictures on every wall. It covers up to 4 cm of the photographed picture at the cut. The right end of March carries her leaf band upright.
+4. The blue part of March and the whole of September and October carry garlands from March, sprays from July, a flower tile and the grass at the foot of May. Mirrored garlands close into wreaths, which her own pictures do not do. No figure is added.
+5. November to February have inferred colours. The light and dark are the photograph's. The colours are measured on her walls that are known in colour, muted, and matched like with like: leaves, white shirts, turf, carts. They are a guess, not a record.
 
 The order of the walls round the hall is partly inferred: it follows the months clockwise, and each photograph fixes two neighbours. The upper flower tiles repeat the lower ones, which are better lit. The triangles are redrawn from the photographs.
 
 The passages from the two doors to the hall are plain, because no photograph shows them.
+
+### Whole pictures that exist but may not be used
+
+The National Museum in Warsaw keeps fragments and records of the six canvases. Zofia Stryjeńska died in 1976, and its [catalogue](https://cyfrowe.mnw.art.pl/pl/zbiory/545143) marks another work of hers "licence for use, copyright in force". These pictures are therefore linked, and nothing in the scene is copied from them. With permission they could replace the inferred parts.
+
+- Black and white photographs of two whole pictures, May and June, and September and October, in [an article on the Seasons](https://sztukadwarazy.substack.com/p/dwa-spojrzenia-pory-roku-zofii-stryjenskiej). Their keeper is not named there.
+- September and October has a pale ground. Two leaf arcs frame three groups above: a bending figure, an embracing pair and a kneeling woman at a fire. Below stand a couple, a musician with a cello under a small roof, and a nobleman with a lady. Small words name the months and the dances.
+- Colour fragments of January and February (177 by 180 cm), July and August (164 by 275.5 cm) and November and December (174.5 by 275.5 cm), in [the publisher's list](https://boszart.pl/zofia-stryjenska-katalog-obrazow-paintings-catalog/) and [an article on Polish art deco](https://niezlasztuka.net/o-sztuce/polskie-art-deco/). They would give the colours of the two black and white walls.
+
+## The flowers of the barge Délices · Paul Poiret
+
+`tools/barge.py`. A73765X, 12 May 1925, Auguste Léon, CC0, shows four windows of the red barge from the quay at 125 to 170 scan pixels to the metre.
+
+1. The camera already fitted for the plate and twelve corners of the window frames lay the side flat, to 6.5 pixels at worst.
+2. Film grain comes out as on Le Poète. Nothing is sharpened.
+3. The leaf, disc and lilac over the first window return over the fourth. The painting therefore repeats every three windows, 6 m. A73764X shows it along the whole river side, too small to check each flower.
+4. The white frames and the black middles of the discs fix the haze and the colour of the light. The plain panels take their rust from the same comparison.
+
+What was filled:
+
+- Behind the couple: half of the disc over the second window and the lilac between two windows, both taken from their neighbours.
+- The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
+- The painter is not recorded on the plate. The official report has not been searched for the name.
+- In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.

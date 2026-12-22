@@ -3,7 +3,7 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { outerClearing, outerTrees } from './outer/plan.ts'
-import { parkTrees, quayCanopy, quayRoadTrees } from './backdrop/greenery.ts'
+import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
 import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
@@ -557,11 +557,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
-  trees.push(
-    ...[...quayGrove, ...quayCanopy].filter(
-      (t) => !inGrove(t.x, t.z) && trees.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 4.5),
-    ),
-  )
+  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.

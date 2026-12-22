@@ -164,6 +164,10 @@ export const slabCourt = [29, 52, 143, 206] as const
 // north and south edges.
 export const flagCourt = [9.4, 29, 141, 160.4] as const
 
+// Clean pale gravel in the Polish court (A45678S). Centre, half length and half
+// width, along the turned plot.
+export const gravelCourt = { x: 217.9, z: -122.79, long: 5.36, wide: 4.89 } as const
+
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
   verge = 1.6
