@@ -590,6 +590,18 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 6. The tree behind is flat-topped and bright green where the plate has a dense rounded cone, and leaves are oversized. The signpost faces us; in the plate it is nearly edge-on beside the fence.
 7. The relief on the building behind is a faint print.
 
+**lambert 68e6dcfc, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 1.5 · shape 3.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Archer is a broken dummy: thigh cut off like a sleeve, sliced elbow, no face, mitten hand, wood grain instead of bronze. It is too large and seen from behind; the plate shows the front of the torso and the face in profile
+2. Carved post is a spiked wig over a swollen body; the plate has a crisp pier with undercut foliage
+3. Shop windows are dead grey; the plate has near-black reflecting glass
+4. Rosettes are discs filled with cups instead of open looped petals
+5. Gold pier is smeared with streaks
+6. Central tree is bright and feathery; the plate has a dark dense one, and no orange tuft in it
+7. Paving is an even ruled grid, lettering too thick
+
 **Next:** Sculpt the archer as one bronze body with a face and hands.
 
 ## A45532S

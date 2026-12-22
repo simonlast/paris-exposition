@@ -254,3 +254,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A47096S, Lambert's garden, a foliage test photo    | release 20            | first critique |               |                | 2.5: the tubs have disc leaves and ball flowers                     |
 | A45486, the glass fountain and the gate            | release 20            | first critique |               |                | 3: cream road, plaster-like glass                                   |
 | A45403, Monaco                                     | release 20            | first critique |               |                | 2.5: door iron, leaves over the lettering                           |
+| A45568S, the archer and Primavera                  | lambert 68e6dcfc      | release 15     | new           | new            | kept, 3.5 to 3: fence, chairs and sky; the archer still fails       |

@@ -1209,6 +1209,31 @@
      "The relief on the building behind is a faint print."
     ],
     "holds": "The hedge, shrubs, tree and long fence close the background again, the grass has depth, and the shop lettering is right."
+   },
+   {
+    "release": "lambert 68e6dcfc",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Archer is a broken dummy: thigh cut off like a sleeve, sliced elbow, no face, mitten hand, wood grain instead of bronze. It is too large and seen from behind; the plate shows the front of the torso and the face in profile",
+     "Carved post is a spiked wig over a swollen body; the plate has a crisp pier with undercut foliage",
+     "Shop windows are dead grey; the plate has near-black reflecting glass",
+     "Rosettes are discs filled with cups instead of open looped petals",
+     "Gold pier is smeared with streaks",
+     "Central tree is bright and feathery; the plate has a dark dense one, and no orange tuft in it",
+     "Paving is an even ruled grid, lettering too thick"
+    ],
+    "holds": "Without walking views. Won against release 15 on both counts, better or level in all seven pictures: 3.5 to 3."
    }
   ],
   "pictures": [
