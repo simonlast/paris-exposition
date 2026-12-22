@@ -26,7 +26,6 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | Command | What to inspect |
 | --- | --- |
 | `node tools/architectureForms.mjs` | Regenerate the 20 fixed forms. Use `--check` for exact comparison with procedural construction. |
-| `node tools/herbstSky.mjs` | Rebuild the local indirect floor visibility after changing the room, curtains or display. Use `--check` to verify the occluder signature. |
 | `node tests/motion.mjs --m5 banks` | Measure three 16.8 m routes at the gate, clock and Lambert garden. Use `porteWest`, `clockWalk` or `lambert` for a single run. Follow with `npm run test:visibility` to compare the masked and unmasked images. |
 | `node tests/motion.mjs --m5 herbst` | Make a measured 100° turn past the two shop panes. Confirm the photo station occurs during the approach. |
 | `npm run daylight` | After changing DELZA geometry, its surroundings or the integration algorithm, regenerate and commit the visibility field. Requires WebGL 2 and floating point render targets. |
@@ -80,7 +79,7 @@ Use [local displacement checks](research/offsets.md) to locate residuals after a
 
 Build static forms from the same authoring functions as the offline surveys. [The generator](tools/architectureForms.mjs) preserves draw groups, seams, normals, custom attributes and indices. Check decoded arrays instead of comparing compressed streams across zlib versions. [The loader](src/architectureForms.ts) decompresses during the existing asset phase and registers immutable templates before building the district. Missing or invalid assets reject startup. Only add a form after checking cold load and total time alongside constructor latency. The [first trial](research/reviews/M81.md#local-evidence) reduced the architecture step. The [expanded pack](research/reviews/M82.md#rendering) includes indexed tubes and normalized byte colours. Measure the full launch with `node tests/construction.mjs` after rebuilding.
 
-The floor visibility map uses world X and negative Z in metres, relative to a chart on the horizontal receiver. Populate the bake with actual transformed instances. Omit the receiver, transparent glass and thin fabric. Opaque drapes and furnishings cast. Keep the indirect modulation in [floorSky](src/renderer/floorSky.ts), independent of the district surface shader. The material and survey chart belong to the building.
+The floor visibility map uses world X and negative Z in metres, relative to a chart on the horizontal receiver. Populate the bake with actual transformed instances. Omit the receiver, transparent glass and thin fabric. Opaque drapes and furnishings cast. Keep the indirect modulation in [floorSky](src/renderer/roomLight.ts), independent of the district surface shader. The material and survey chart belong to the building.
 
 ### Scene and passes
 
@@ -109,7 +108,7 @@ For a fixed single-instance relief on a solid support, `registerBacking` takes t
 
 ### Seine reflections
 
-[river.ts](src/renderer/river.ts) samples a seeded, periodic 128 × 128 slope map at three scales. Adjust current and wind speed in metres per second, then slope strength for the width of the sun path. Mipmaps average the slopes before normalization. At grazing angles the shader spreads unresolved ripples across the solar highlight and filters the reflection. Mirror depth determines how far a ripple can shift each reflected point, keeping the waterline steady. [The mirror camera](src/renderer/riverCamera.ts) flips the lens shift, leaves a guard band for ripples and clips submerged geometry using an oblique near plane. It refreshes when the camera moves or the light changes and twice a second at rest for drifting clouds. The surface keeps moving between those updates. The surface stays at −8 m, with no displaced waves or boat wakes.
+[river.ts](src/renderer/river.ts) samples a seeded, periodic 128 × 128 slope map at three scales. Adjust current and wind speed in metres per second, then slope strength for the width of the sun path. Mipmaps average the slopes before normalization. At grazing angles the shader spreads unresolved ripples across the solar highlight and filters the reflection. Mirror depth determines how far a ripple can shift each reflected point, keeping the waterline steady. [The mirror camera](src/renderer/riverCamera.ts) flips the lens shift, leaves a guard band for ripples and clips submerged geometry using an oblique near plane. It refreshes when the camera moves or the light changes and twice a second at rest for drifting clouds. The surface keeps moving between those updates. A frame pays for this second picture only if the river lies in view (`riverInView`) and the card found some water in one of the last frames ([glimpse.ts](src/renderer/glimpse.ts)). Until the answer comes, a frame or two after water appears, that water reflects a plain sky. The surface stays at −8 m, with no displaced waves or boat wakes.
 
 The shader projects the bridge and bank profiles along the sun direction. Check [the flight start](https://simonlast.org/paris-exposition/#0,-125,10,7,92,-8,1,-1,explore) against 751 and A73764X. In June the midspan shadow extends from about x = −3.5 to +55.6 m. Shaded water can still reflect the bright horizon through the arch. The galleries use a continuous envelope, so individual openings and boats cast no detailed shadows on the water.
 
@@ -268,7 +267,7 @@ Run `node tools/motionWindows.mjs run1/avenue-shipping.json run2/avenue-shipping
 
 [Floor visibility](tools/floorSky.mjs) extracts triangles in the local ground frame from the same instanced geometry used for walking. The north landing and Pomone aisle share this step. The world origin of a chart is the corner with minimum x and maximum z. Columns increase with x and chart v increases toward decreasing z. The plane height is in metres. Reserve clear space around the chart so mip filtering and the edge fade stay outside the subject.
 
-Run `node tools/aisleSky.mjs` after moving furniture, then rebuild shelter and probes. A 704 × 704 single-channel PNG stores near-field sky visibility on 11 × 11 m of paving. The bake used 96 cosine-weighted rays per point with a reach of 1.1 m. The model supplies the chairs and rim. Existing tree visibility handles the large tubs. [The receiver](src/renderer/floorSky.ts) multiplies indirect light only on the paving plane. It samples a mipmapped texture with explicit derivatives inside the chart. The sun and moving shadow system stay separate. File size is 36,454 bytes for this geometry. The PNG encoding does not imply single-channel GPU allocation.
+Run `node tools/aisleSky.mjs` after moving furniture, then rebuild shelter and probes. A 704 × 704 single-channel PNG stores near-field sky visibility on 11 × 11 m of paving. The bake used 96 cosine-weighted rays per point with a reach of 1.1 m. The model supplies the chairs and rim. Existing tree visibility handles the large tubs. [The receiver](src/renderer/roomLight.ts) multiplies indirect light only on the paving plane. It samples a mipmapped texture with explicit derivatives inside the chart. The sun and moving shadow system stay separate. File size is 36,454 bytes for this geometry. The PNG encoding does not imply single-channel GPU allocation.
 
 Check the geometry signature with `node tools/aisleSky.mjs --check`. [The physical test](tests/pomoneForecourt.test.mjs) reads the samples beneath all seven chairs and across both edges of the planter, checks unshaded pavement and walks the aisle in 10 cm increments. `QA_DIR=.test/aisle node tests/motion.mjs --m5 canopy` now includes a 16.8 m sideways pass along that route with the original timing limits.
 
@@ -319,6 +318,7 @@ On the hosted Mac the longest part of loading is neither building nor downloadin
 Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then drops all but the last 64](https://github.com/google/angle/blob/main/src/libANGLE/renderer/metal/mtl_pipeline_cache.h). By our count a frame that needs more than about 85 rebuilds some of them every time it is drawn, which costs 25 to 40 ms on the hosted Mac. A pipeline is one program with one vertex layout (the type, stride and instance step of each attribute), one target and one blending. `npm run perf:check` counts them per view and the limit is 80. To stay under it:
 
 - Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](src/italy/materials.ts) and [cours/materials.ts](src/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
+- [alike.ts](src/renderer/alike.ts) evens out finishes that differ only in maps, vertex colours and number formats. It does so by itself for plain finishes and for code that never asks which maps are there (`USE_MAP` and the like).
 - Reuse an existing vertex layout. Do not store colours as floats in one mesh and as bytes in the next.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](src/treeCrown.ts). Each step rate is a layout of its own.
 
@@ -331,6 +331,28 @@ About half the triangles of a street view stood behind walls. [cover.ts](src/ren
 - Things that stand in great numbers belong in a [Crowd](src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
 - A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
 - To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
+
+### Joined drawing
+
+On a Mac every separate object costs 10 to 20 µs and a piece of a joined object about 1 µs, so the number of objects decides more than the number of triangles. [joined.ts](src/renderer/joined.ts) therefore takes all fixed parts apart after the scene is built and puts those with one finish into one object. Before each pass it chooses the pieces in view, and one call draws them. Places and colours are in a texture, which costs nothing measurable. Builders do not need to do anything: make meshes as usual, and share finishes.
+
+A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and receives shadow like its neighbours, and has no draw hooks. Some things need a word from the builder:
+
+| What the mesh does | What to do |
+|---|---|
+| Swaps its shape with distance | `hasVersions(mesh, { shapes, cells })`, finest first, with the largest thing each leaves out in metres. Or use `T.LOD` |
+| Draws fewer triangles with distance | `thinsBy(mesh, share)` |
+| Is filled again as the visitor walks | Give `instanceMatrix` dynamic usage and set `boundingSphere` |
+| Hangs from something that moves | `movesAlone(group)` |
+| Needs to know who looks at it | `whenSeen(mesh, tell)` |
+| Carries a number for each copy | One instanced attribute of up to four parts |
+| Shows, hides or changes layers | Nothing. The mesh object still decides |
+| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart |
+
+- After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
+- To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
+- Finishes that differ only in `side` share a program when joined.
+- To compare, set `renderProbe.apart = true` before the scene opens. Everything is then drawn one by one. `node tools/joinedCost.mjs --gpu` times both.
 
 ### Profiling the first build
 
@@ -357,7 +379,7 @@ node tests/motion.mjs --m5 cases
 
 Three’s colour compile misses shadow-only depth variants outside the initial light volume. A measured mid-walk compile triggered the new startup step. Prepare a zero-count instanced representative per distinct variant of standard caster. Include effective side, map, instance colour, normal and depth alpha-test features, including the 0.5 threshold Three uses for alpha-to-coverage. Share the attributes. Keep program references for the lifetime of the single renderer. Revisit the feature list on changes to Three, caster materials or the shadow mode. The two extra 16.8 m production walks check link queries, compilation and final position while the camera crosses the cases.
 
-[Street-facing display](research/reviews/M79.md#the-avenue-window). The opening approximation in src/renderer/windowLight.ts currently assumes a +X normal, a clear rectangular aperture and the first directional light. The cabinet material and position live with the exhibit. The stage uses the same near-field exposure bake as the aisle. Regenerate with `node tools/pleyelSky.mjs` after a change to the display. The ordinary check verifies the baked visibility against the actual transformed triangles. The diffuse term is an estimated street return. It has no full-scene occluder test or colour bleeding from the other room walls.
+[Street-facing display](research/reviews/M79.md#the-avenue-window). The opening approximation in [roomLight.ts](src/renderer/roomLight.ts) currently assumes a +X normal, a clear rectangular aperture and the first directional light. The cabinet material and position live with the exhibit. The stage uses the same near-field exposure bake as the aisle. Regenerate with `node tools/pleyelSky.mjs` after a change to the display. The ordinary check verifies the baked visibility against the actual transformed triangles. The diffuse term is an estimated street return. It has no full-scene occluder test or colour bleeding from the other room walls.
 
 [Pomone](research/reviews/M79.md#pomone). Keep all paint on the plaster shading path. Differentiate a continuous coordinate field before switching between atlas regions. Pad a signed region with its neutral byte, 128. Test the small view and a grazing walk as well as the two full exposures. The first atlas arrangement preserved registered detail at 1024 px but left only 22 texels per metre on a wall visible up close.
 
@@ -396,10 +418,10 @@ A sharp ground-height cutoff in the mineral finish can run through low vertical 
 node research/pomone-risers.mjs
 node research/pomone-gate.mjs --rear
 node --test tests/garden.test.mjs tests/pomoneGlazing.test.mjs
-PYTHON=.venv/bin/python node tools/gardenProbe.mjs
+node tools/galerieChart.mjs
 ```
 
-The last command regenerates the eleven-view court reflection after the district shelter bake. Rebuild the shop probes and dining field afterwards.
+The last command redraws the gilded fascia of the Galerie des boutiques from the same traced pieces as its relief. Rebuild the shop probes and dining field after a district shelter bake.
 
 ## Small shadows and input latency · M86
 

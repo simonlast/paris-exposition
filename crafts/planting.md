@@ -5,10 +5,13 @@
 ## Best method
 
 - **Trees.** `tools/plants/grow.mjs` grows limbs that compete for light, so the clear trunk, the layered boughs and the gaps are results and not drawings. Each tree has 24,000 solid leaves, folded and veined up close, and `treeHabit` bends every tree differently. Every leaf knows how much sky and sun reaches it, which makes the inside of a crown almost black. Distant trees draw fewer, larger leaves from the same tree.
+- **Species.** Chestnut, loose elm, airy locust, cedar, clipped yew and young fir are grown forms. Pick one with a flag on a `Planting` (`elm`, `airy`, `cedar`, `clipped`, `fir`). Before growing a new form, draw its bare silhouette against the photograph: outline first, leaves second. A grown tree planted small makes a better large shrub than a shrub planted large, because its leaves shrink with it (`sapling`).
 - **Beds and shrubs.** Work from the photograph plant by plant. Model each leaf and flower at its real size, mix species, vary the height, and leave dark gaps. Let growth hang over edges.
+- **Flowers.** `src/flowers.ts` has one function per species, and `src/flowerBeds.ts` lays whole beds: `kerbBorder`, `paleBed`, `boxEdge`, `mixedBorder` for a loose summer border, `petuniaPot`, `terraceRow` for a wall top and `rosePier` for climbers. The species of the pergola garden and La Maîtrise are in `src/borderFlowers.ts`. Start each part with `w.part(…)` so that lighter copies keep it in place. Keep leaves paler and greyer than seems right and sink the heads among them. Draw a plant or a bed alone in seconds with `node tools/plants/studio.mjs <out folder> <shot.json>`.
 - **Rows and groves.** Read the spacing and the holes from the air photograph of 24 May 1925. Closed canopy goes in `src/canopy.ts` as rows and spans, then check the photographs taken from the ground for trunks that block a building.
-- **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `cone`, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
-- **Cost.** Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
+- **From other code.** Do not draw plants yourself. `src/gardens.ts` has `lawn`, `hedge`, `looseHedge`, `cone`, `conifer`, `sapling`, `soil` for bare earth under shrubs, `globe`, `bush`, `flowerBed`, `sow`, `mound` for tubs, `ledge` for troughs and edges, `climber` for a wall facing +z, and `pier`. They follow `group()`. For a building with its own matrix use `within(matrix, fn)` from `kit.ts`.
+- **No change of plant with distance.** A lighter mesh is the same plant with leaves left out. Give a species a `whole` distance in `src/bedding.ts`, call `w.keep()` before every leaf, and never let `w.coarse` decide whether a random number is drawn. `tests/steady.test.mjs` checks it. For trees, every shape in `leafShape` must keep the centre, area and spread of the full leaf, and a finish follows the distance of the tree, never the step.
+- **Cost.** Do not thin what a visitor can see. Solid leaves need no cutout, so hidden ones cost little. Check the esplanade view first, because it is the slowest.
 
 ## Test pieces
 
@@ -70,6 +73,9 @@ Simon has not seen version 2 of the chestnuts yet.
 | Tried | Why it was dropped |
 |---|---|
 | Coloured polyhedra for flower beds | Read as toys |
+| Leaf tiles on a dark block for low edging | The block shows at the foot and the corners |
+| Flower heads as one flat patch in the middle distance | They look like coins. Make them smaller, with a ragged outline |
+| Lobed leaves drawn with few corners | They turn into stars in the middle distance |
 | Photographed twig cards on grown trees | Leaves two to three times too large, sparse round crowns, insides too light and yellow |
 | Boughs of a detailed tree photographed from 16 sides and relit | Full and heavy from afar, but smears into moss within about 15 m. Its large cutouts also overlap many times |
 | Fewer than about 10,000 leaves on a tree | Limbs and sky show through as they never do in the plates |
@@ -80,3 +86,4 @@ Simon has not seen version 2 of the chestnuts yet.
 - Grass with texture and depth. It came up first in the Gant garden.
 - Plants on and around the wine towers.
 - Hollyhocks and lawns in the Lambert garden.
+- 22 December 2026, on frame time: “We should avoid removing details that we added, though, for performance.” “Instead, we should find efficient ways to get to our goal of having extreme levels of detail everywhere, but it still runs efficiently somehow.” So save on what cannot be seen, never on leaves, hedges or shrubs that a visitor can see.

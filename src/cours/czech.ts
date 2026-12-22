@@ -1,4 +1,5 @@
-import { turfed } from '../gardens.ts'
+import { chair } from '../life/index.ts'
+import { grassPlot } from '../gardens.ts'
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
 import { Form, type XYZ } from './form.ts'
@@ -610,28 +611,11 @@ export function czechLawn() {
     const reach = (czechSite.lawn * Math.SQRT1_2 * 0.93) / Math.cos(a - Math.PI / 4)
     return 0.075 + rise * Math.max(0, 1 - Math.hypot(px - x, pz - z) / reach)
   }
-  turfed(edge, height)
+  grassPlot('czech-lawn', edge, height)
 }
 function lawn(f: Form) {
   const { x, z } = czechSite.fountain
-  const slices = 3
   const edge = bed()
-  f.use('lawn', 0xffffff)
-  for (let i = 0; i < slices; i++) {
-    const y = 0.055 + i * 0.005
-    f.level(i / 4)
-    for (let k = 0; k < edge.length; k++) {
-      const [a, b] = [edge[k], edge[(k + 1) % edge.length]]
-      f.tri([x, y + rise, z], [a[0], y, a[1]], [b[0], y, b[1]], undefined, [
-        x,
-        z,
-        a[0],
-        a[1],
-        b[0],
-        b[1],
-      ])
-    }
-  }
   // Turf under the blades, closing the bed down to the walk.
   f.use('stone', 0x59643a)
   for (let k = 0; k < edge.length; k++) {
@@ -698,21 +682,10 @@ function kiosk(f: Form) {
     10,
   )
 }
-function chairs(f: Form) {
-  for (const [x, z, bearing] of [
-    [2.35, 10, 20],
-    [2.85, 9.95, -70],
-  ])
-    f.at(x, 0, z, bearing, () => {
-      f.use('metal', 0x3b342c)
-      for (const s of [-0.19, 0.19]) {
-        f.bar([s, 0, 0.19], [s, 0.84, -0.17], 0.018, 0.01)
-        f.bar([s, 0, -0.18], [s, 0.45, 0.2], 0.018, 0.01)
-      }
-      f.use('wood', 0x5d4a35)
-      for (let k = 0; k < 6; k++) f.box(0, 0.44, -0.13 + k * 0.062, 0.4, 0.016, 0.045)
-      for (const y of [0.64, 0.78]) f.box(0, y, -0.1 - (y - 0.64) * 0.45, 0.4, 0.07, 0.016)
-    })
+// Two folding chairs by the south wall.
+export function czechChairs() {
+  chair('slat', 2.35, 10, 200, 0)
+  chair('slat', 2.85, 9.95, 110, 0)
 }
 export function czechPavilion() {
   const f = new Form(6812)
@@ -724,6 +697,5 @@ export function czechPavilion() {
   fountain(f)
   lawn(f)
   kiosk(f)
-  chairs(f)
   return f
 }

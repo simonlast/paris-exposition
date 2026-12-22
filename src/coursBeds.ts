@@ -1,11 +1,15 @@
+import { soil } from './gardens.ts'
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
 import { coursFrames } from './cours/index.ts'
 import { monaco } from './cours/monaco.ts'
 import { sweden, swedishPots } from './cours/sweden.ts'
+import { patioPlants } from './gates/patioBeds.ts'
 import { within } from './kit.ts'
-import { hanging } from './outer/espritNouveau.ts'
-import { outerFrames } from './outer/frames.ts'
+import { maghrebPlants } from './albert/maghrebPlants.ts'
+import { africaPlants } from './albert/africaPlants.ts'
+import { courtPlants } from './albert/courtPlants.ts'
+import { hallPlants } from './albert/hallPlants.ts'
 
 // Potted flowers of Sweden and Monaco, each in the frame of its pavilion.
 // Orange scarlet, as the red grains of the autochromes render it.
@@ -17,39 +21,28 @@ const mixed = (i: number) => {
 const lean = (x: number, z: number) => new T.Vector3(x, 1, z).normalize()
 
 export function coursBeds() {
+  patioPlants()
+  africaPlants()
+  courtPlants()
+  maghrebPlants()
+  hallPlants()
   const frames = coursFrames()
-  // A45691. The nearest pot is the fullest and no two are of a height.
-  within(frames.sweden, () =>
-    grow(
-      'leggy',
-      swedishPots.rows.map((z, i) => ({
-        x: swedishPots.x,
-        y: 0.06 - sweden.landing + swedishPots.soil,
-        z,
-        size: 0.98 + 0.22 * mixed(i),
-        height: [0.9, 0.95, 1.18, 1.1, 1.05, 0.8][i],
-        turn: 6.28 * mixed(i + 40),
-        tilt: lean(0.12 * (mixed(i + 9) - 0.5), 0.12 * (mixed(i + 19) - 0.5)),
-        colour: scarlet[i % 3],
-      })),
-    ),
-  )
-  // The hanging garden of L'Esprit Nouveau.
-  within(outerFrames["L'Esprit Nouveau"](), () =>
-    grow(
-      'leggy',
-      hanging.across.map((x, i) => ({
-        x,
-        y: hanging.y + swedishPots.soil,
-        z: hanging.z,
-        size: 0.8,
-        height: 0.75 + 0.15 * mixed(i + 60),
-        turn: 6.28 * mixed(i + 70),
-        tilt: lean(0.1 * (mixed(i + 80) - 0.5), 0.1),
-        colour: scarlet[i % 3],
-      })),
-    ),
-  )
+  // A45691. No two pots are of a height. The fifth is the fullest, and the
+  // one nearest the camera holds a cutting of three or four leaves.
+  within(frames.sweden, () => {
+    const potted = swedishPots.rows.map((z, i) => ({
+      x: swedishPots.x,
+      y: 0.06 - sweden.landing + swedishPots.soil,
+      z,
+      size: [0.95, 0.9, 1.08, 1.0, 1.22, 1.1][i],
+      height: [0.92, 0.88, 1.12, 1.14, 1.12, 1][i],
+      turn: 6.28 * mixed(i + 40),
+      tilt: lean(0.12 * (mixed(i + 9) - 0.5), 0.12 * (mixed(i + 19) - 0.5)),
+      colour: scarlet[i % 3],
+    }))
+    grow('leggy', potted.slice(0, 5))
+    grow('cutting', potted.slice(5))
+  })
   // A45403. A few tall heads, and long shoots that hang down the jar.
   within(frames.monaco, () => {
     for (const s of [-1, 1]) {
@@ -77,7 +70,9 @@ export function coursBeds() {
             size: 0.5,
             height: 0.55 + 0.5 * mixed(i + 11 * s),
             turn: a * 3,
-            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a)).setY(-0.25 - 0.5 * mixed(i + s)).normalize(),
+            tilt: lean(1.6 * Math.cos(a), 1.6 * Math.sin(a))
+              .setY(-0.25 - 0.5 * mixed(i + s))
+              .normalize(),
             colour: scarlet[i % 3],
           }
         }),
@@ -87,10 +82,12 @@ export function coursBeds() {
   // A46150S and A45712S: a weeping spruce at the corner of the house, another
   // behind the gate, bamboo along the paling and aucuba by the garden rooms.
   within(frames.japan, () => {
-    grow('spruce', [
+    const spruces = [
       { x: 0.35, y: 0, z: 1.95, size: 1.06, height: 1.04, turn: 0.6 },
       { x: 11.1, y: 0, z: 1.5, size: 0.8, height: 0.86, turn: 2.9 },
-    ])
+    ]
+    grow('spruce', spruces)
+    soil(spruces, 1.7)
     const canes: Seedling[] = []
     // The air photograph shows one dark band inside the paling.
     for (const [from, to, z0, z1] of [
@@ -115,12 +112,15 @@ export function coursBeds() {
     const gap = canes.filter(({ x, z }) => Math.hypot(x - 5.83, z - 1.93) > 1.55)
     gap.push({ x: -0.8, y: 0, z: -4.5, size: 0.45, height: 0.42 })
     grow('bamboo', gap)
-    grow('laurel', [
+    soil(gap, 0.85)
+    const aucubas = [
       { x: 14.3, y: 0, z: 0.45, size: 0.95, height: 1.5, turn: 2 },
       { x: 15.4, y: 0, z: -0.3, size: 0.9, height: 1.15, turn: 4 },
       { x: 19.4, y: 0, z: -1.2, size: 0.95, height: 1.35, turn: 1 },
       { x: 20.3, y: 0, z: -2.2, size: 0.85, height: 1.0, turn: 3 },
       { x: 18.7, y: 0, z: -6.4, size: 0.9, height: 0.95, turn: 5 },
-    ])
+    ]
+    grow('laurel', aucubas)
+    soil(aucubas, 1.15)
   })
 }

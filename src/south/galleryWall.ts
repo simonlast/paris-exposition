@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { both } from '../kit.ts'
 import { ball, blend, fuse, limb, model, painted, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { inset, pitch as L } from './towerSites.ts'
+import { pitch as L } from './towerSites.ts'
 import atlas from './galleryAtlas.json' with { type: 'json' }
 
 export const surface = 'gallery marble'
@@ -60,7 +60,7 @@ export function eastPicture(kind: Bay) {
       tile('frieze', (k * L) / 3, y3, L / 3, y4 - y3, 0.02, turn),
     )
   }
-  parts.push(tile(kind === 'women' ? 'white' : 'veined', 0, y2, third, y3 - y2, 0.02))
+  parts.push(tile(kind === 'flowers' ? 'veined' : 'white', 0, y2, third, y3 - y2, 0.02))
   if (kind !== 'door') parts.push(tile(kind, 0, y1, third, y2 - y1, 0.012))
   else {
     // Breccia opened like a book about the door.
@@ -104,28 +104,40 @@ export function eastPier(kind: Pier) {
     add('noir', 0.43, 0.85)
     add('noir', side - 0.425, 0.85, flip)
   } else {
-    add('breche', -side + 0.43, 0.86)
-    add('griotte', -0.4, 0.79)
-    // Black and white antique stone, matched on both axes as in A45594S.
-    const w = (side - 0.005) / 3,
-      tall = h / 3
-    for (let i = 0; i < 3; i++)
-      for (let k = 0; k < 3; k++)
+    // Bold black and white stone on either side of a pale strip, matched top
+    // to bottom, as A45595S has it by post 13.
+    const tall = h / 2
+    for (const [x, w] of [
+      [-0.43, 0.86],
+      [side - 0.45, 0.9],
+    ])
+      for (let k = 0; k < 2; k++)
         parts.push(
-          tile(
-            'antique',
-            0.005 + (i + 0.5) * w,
-            y1 + k * tall,
-            w,
-            tall,
-            0.016,
-            i % 2 ? flip : [0, 1],
-            k % 2 ? flip : [0, 1],
-          ),
+          tile('antique', x, y1 + k * tall, w, tall, 0.016, x > 0 ? flip : [0, 1], k ? flip : [0, 1]),
         )
+    add('breche', (-side - 0.86) / 2, side - 0.86)
+    add('breche', (side - 0.9) / 2, side - 0.9, flip)
   }
   return polished(parts)
 }
+
+// The hall's end: the last pier and the thickness of the wall, seen across the
+// court in A45557S. The hall lies towards x = side.
+export function eastCorner(way: 1 | -1) {
+  const out = 0.4,
+    parts: T.BufferGeometry[] = []
+  const strip = (name: Panel, a: number, b: number, y: number, Y: number, z = 0.016) =>
+    parts.push(tile(name, (way * (a + b)) / 2, y, b - a, Y - y, z, way > 0 ? [0, 1] : flip))
+  strip('breche', -out, 0.03, y1, y3)
+  strip('breche', 0.03, 0.87, y1, y3)
+  strip('breche', 0.87, side, y1, y3)
+  strip('rouge', -out, 0, y0, y1, 0.02)
+  strip('frieze', -out, 0, y3, y4, 0.02)
+  const edge = tile('breche', 0.1, y0, 0.24, y4 - y0).rotateY((-way * Math.PI) / 2)
+  parts.push(edge.translate(-way * out, 0, 0))
+  return polished(parts)
+}
+export const eastCornerBack = (way: 1 | -1) => slab(-way * 0.2, y0, -0.1, 0.39, 5.1, 0.2, 0x57463c)
 
 const frame = (
   points: [number, number][],
@@ -243,26 +255,6 @@ export function eastDoorGlass() {
   return g
 }
 
-// Closing stretch of the long hall, 4.16 m wide, in breccia between dark red
-// stones. No plate shows it, so it repeats the stones of the next pier.
-export const endWidth = L - inset
-export function eastEnd() {
-  const parts = [
-    tile('rouge', 0, y0, endWidth, y1 - y0, 0.02),
-    tile('frieze', 0, y3, endWidth, y4 - y3, 0.02),
-  ]
-  for (const i of both) {
-    parts.push(
-      tile('griotte', i * (endWidth / 2 - 0.25), y1, 0.5, y3 - y1, 0.016, i < 0 ? [0, 1] : flip),
-    )
-    for (const k of both)
-      parts.push(
-        tile('breche', i * 0.79 + k * 0.395, y1, 0.79, y3 - y1, 0.016, i * k < 0 ? [0, 1] : flip),
-      )
-  }
-  return polished(parts)
-}
-
 // Mouldings, joints and backing common to the bays of the long wall.
 export function eastTrim() {
   const parts = [
@@ -325,6 +317,7 @@ export function plinth() {
 }
 export const plinthTop = () => slab(0, 1.36, 0, 0.6, 0.045, 0.6, 0x1b1b1a)
 
+export const eastPost = 0.33
 // Square posts. A face is a crop of the photographed one, and each side turns
 // it a different way. The nearest post of A45489 or A45594S gave the stone.
 export function postStone(kind: 'west' | 'east', turn: boolean) {
@@ -333,122 +326,271 @@ export function postStone(kind: 'west' | 'east', turn: boolean) {
     const name = kind === 'east' ? 'rose' : k % 2 ? 'greyside' : 'grey'
     const a: [number, number] = (k + +turn) % 2 ? flip : [0, 1]
     const b: [number, number] = k > 1 !== turn ? flip : [0, 1]
-    const face = (y: number, h: number, crop: [number, number]) =>
-      parts.push(tile(name, 0, y, 0.42, h, 0.21, a, crop).rotateY((k * Math.PI) / 2))
-    if (kind === 'east') face(0.1, 4.64, b)
-    else {
-      // The postcard shows the stone from the lowest band to the cap.
-      face(0.95, 3.79, b)
-      face(0.1, 0.85, [0.23, 0])
+    const face = (y: number, h: number, crop: [number, number], w = 0.42) =>
+      parts.push(tile(name, 0, y, w, h, w / 2, a, crop).rotateY((k * Math.PI) / 2))
+    if (kind === 'east') {
+      // A slim shaft on a block a little wider, A45595S.
+      // Each length between two bands is its own stone.
+      const turned = ([p, q]: [number, number]): [number, number] => (b[0] ? [q, p] : [p, q])
+      face(0.1, 0.95, turned([0.62, 0.95]), 0.362)
+      face(1.05, 0.95, turned([0.02, 0.35]), eastPost)
+      face(2, 1.8, turned([0.35, 0.98]), eastPost)
+      face(3.8, 0.94, turned([0.45, 0.13]), eastPost)
+    } else {
+      // Four lengths of stone between the bands, each its own block.
+      const turned = ([p, q]: [number, number]): [number, number] => (b[0] ? [q, p] : [p, q])
+      face(0.1, 0.85, turned([0.03, 0.25]))
+      face(0.95, 1, turned([0.7, 0.96]))
+      face(1.95, 1.85, turned([0.24, 0.72]))
+      face(3.8, 0.94, turned([0.5, 0.74]))
     }
-    parts.push(tile(name, 0, 4.72, 0.47, 0.14, 0.235, a, [0.4, 0.43]).rotateY((k * Math.PI) / 2))
+    const cap = kind === 'east' ? 0.385 : 0.47
+    parts.push(tile(name, 0, 4.72, cap, 0.14, cap / 2, a, [0.4, 0.43]).rotateY((k * Math.PI) / 2))
   }
   return polished(parts)
 }
 export function postBands(kind: 'west' | 'east') {
   const dark = kind === 'west' ? 0x2c3034 : 0x2b2322
+  if (kind === 'east')
+    return fuse(
+      ...[1.05, 2, 3.8].map((y) =>
+        slab(0, y - 0.02, 0, y < 1.5 ? 0.37 : 0.348, 0.04, y < 1.5 ? 0.37 : 0.348, dark),
+      ),
+      slab(0, 4.7, 0, 0.352, 0.03, 0.352, dark),
+      slab(0, 4.72, 0, 0.378, 0.14, 0.378, 0x4a2f2a),
+    )
   return fuse(
     ...[0.95, 1.95, 3.8].map((y) => slab(0, y - 0.017, 0, 0.434, 0.034, 0.434, dark)),
     slab(0, 4.69, 0, 0.442, 0.03, 0.442, dark),
-    slab(0, 4.72, 0, 0.46, 0.14, 0.46, kind === 'west' ? 0xc9c7c0 : 0x4a2f2a),
+    slab(0, 4.72, 0, 0.46, 0.14, 0.46, 0xc9c7c0),
   )
 }
 
 // West wall, A45489: red panels over a pale dado, and a tall marble doorcase
 // with four lights above and an eight-sided window.
-export function westWall() {
-  const red = (x: number, y: number) => mix(0x7d5949, 0x946f5c, cloud(x * 1.7, y * 1.4))
-  const parts = [
-    slab(0, y0, -0.12, L, 5.1, 0.2, 0xd8d0c1),
-    slab(0, y0, 0, L, 1.42, 0.05, 0xe9e2d4),
-    slab(0, y0, 0.02, L, 0.09, 0.05, 0xbdb4a4),
-    slab(0, 5.02, 0, L, 0.18, 0.1, 0xe9e4d9),
-  ]
+// The west wall, from A45488 and A45489: tan render over a pale dado, and in
+// each bay a doorcase of streaked marble under four clear lights, with
+// a deep eight-sided window or a canted doorway with pale leaves.
+export type WestKind = 'window' | 'door'
+const dadoTop = 1.62,
+  grey = 0xa3a5a6
+const westHole = (kind: WestKind, k = 1): [number, number][] =>
+  kind === 'window'
+    ? eight(k, 0.93 - (1 - k), 0.72 - 0.6 * (1 - k), windowHeight.west)
+    : wideCant(1.02 * k, 3.42 - (1 - k) * 0.9)
+const wideCant = (w: number, top: number): [number, number][] => [
+  [-w, y0],
+  [-w, top - 0.66],
+  [-w + 0.27, top],
+  [w - 0.27, top],
+  [w, top - 0.66],
+  [w, y0],
+]
+const westBox = {
+  window: [1.0, windowHeight.west - 0.93, windowHeight.west + 0.93],
+  door: [1.02, y0, 3.42],
+}
+export function westWall(kind: WestKind) {
+  const tan = (x: number, y: number) => mix(0x8f7763, 0xa58d78, cloud(x * 1.3, y * 1.1))
+  const dado = (x: number, y: number) => mix(0xe6dece, 0xf3ecdf, cloud(x * 1.5 + 4, y * 1.4))
+  const w = (L - third) / 2,
+    face = third / 2,
+    [reach, low, high] = westBox[kind]
+  const parts = [slab(0, 5.02, 0, L, 0.18, 0.1, 0xe9e4d9)]
   for (const i of both) {
-    parts.push(slab(i * 2.3, 1.55, -0.01, 1.44, 3.47, 0.03, red))
-    parts.push(slab(i * (third / 2 + 0.05), y0, 0.02, 0.1, 4.92, 0.12, 0xece6da))
-    parts.push(slab(i * (L / 2 - 0.09), y0, 0.03, 0.18, 4.92, 0.14, 0xe4ddcf))
-    parts.push(slab(i * (L / 2 - 0.2), y0, 0.02, 0.05, 4.92, 0.1, 0xbfb6a7))
+    const x = i * (face + w / 2)
+    parts.push(
+      slab(x, y0, -0.02, w, dadoTop - y0, 0.06, dado),
+      slab(x, dadoTop, -0.02, w, 5.02 - dadoTop, 0.045, tan),
+      slab(x, y0, 0.014, w, 0.09, 0.02, 0xbdb4a4),
+      // The raised edge of the doorcase.
+      slab(i * (face + 0.02), y0, 0.02, 0.04, y3 + 0.12 - y0, 0.07, 0xd9cfbf),
+      // Backing of the marble beside the opening.
+      slab((i * (face + reach)) / 2, y0, -0.1, face - reach, y2 - y0, 0.24, 0xd9d3c7),
+    )
   }
-  const y = windowHeight.west
   parts.push(
-    frame(eight(0.78, 1.42, 0.5, y), eight(0.64, 1.27, 0.4, y), 0.1, 0.03, 0x9b9d9e),
-    frame(eight(0.66, 1.29, 0.42, y), eight(0.56, 1.18, 0.34, y), 0.05, 0.03, 0x80868a),
+    slab(0, y3 + 0.03, -0.02, third, 5.02 - y3 - 0.03, 0.05, tan),
+    slab(0, y3 + 0.07, 0.02, third, 0.04, 0.07, 0xd9cfbf),
+    slab(0, high, -0.1, 2 * reach, y3 - high, 0.24, 0xd9d3c7),
   )
-  for (const i of both) {
-    parts.push(slab(i * 0.2, y - 1.18, 0.05, 0.03, 2.36, 0.03, 0xb9bbb8))
-    for (let k = -2; k <= 2; k++)
-      parts.push(slab(i * 0.29, y + k * 0.4, 0.05, 0.42, 0.028, 0.03, 0xb9bbb8))
-  }
+  if (kind === 'window') parts.push(slab(0, y0, -0.1, 2 * reach, low - y0, 0.24, 0xd9d3c7))
+  // A flat grey band round the opening, then a deep reveal.
+  parts.push(frame(westHole(kind), westHole(kind, 0.86), 0.07, 0.012, grey))
+  parts.push(frame(westHole(kind, 0.9), westHole(kind, 0.8), 0.24, -0.2, shade(grey, 0.86)))
+  const z = -0.17
+  if (kind === 'window') {
+    // Small panes border a large one, as in the windows of the other side.
+    const y = windowHeight.west,
+      pale = 0xc9c9c4
+    for (const i of both) {
+      parts.push(
+        slab(i * 0.36, y - 0.72, z, 0.03, 1.44, 0.03, pale),
+        slab(i * 0.2, y + 0.42, z, 0.026, 0.3, 0.03, pale),
+      )
+      parts.push(
+        slab(i * 0.2, y - 0.72, z, 0.026, 0.3, 0.03, pale),
+        slab(0, y + i * 0.42, z, 1.3, 0.03, 0.03, pale),
+      )
+      for (const v of [-0.2, 0, 0.2])
+        parts.push(slab(i * 0.54, y + v - 0.013, z, 0.34, 0.026, 0.03, pale))
+    }
+  } else parts.push(...westLeaves(z))
   return fuse(...parts, ...transom())
 }
-export function westGlass() {
-  const g = fuse(sashGlass(0.58, 1.2, 0.36, windowHeight.west, 0.035))
+function westLeaves(z: number) {
+  const pale = 0xe4e0d6,
+    parts = [
+      slab(0, y0, 0.02, 2.1, 0.06, 0.4, 0xcfc6b5),
+      slab(0, 2.3, z, 1.62, 0.13, 0.07, pale),
+      slab(0, 2.68, z, 1.6, 0.035, 0.05, pale),
+      slab(0, 3.12, z, 1.3, 0.07, 0.05, pale),
+    ]
+  for (let i = -2; i <= 2; i++) parts.push(slab(i * 0.26, 2.43, z, 0.03, 0.26, 0.04, pale))
+  for (const i of both) {
+    const c = i * 0.4
+    parts.push(
+      slab(i * 0.76, y0, z, 0.09, 2.2, 0.06, pale),
+      slab(i * 0.055, y0, z, 0.1, 2.2, 0.06, pale),
+      slab(c, 2.18, z, 0.8, 0.12, 0.06, pale),
+      slab(c, y0 + 0.05, z, 0.78, 0.68, 0.05, pale),
+      slab(c, y0 + 0.17, z + 0.03, 0.5, 0.44, 0.014, shade(pale, 0.95)),
+      slab(i * 0.11, 1.12, z + 0.06, 0.025, 0.2, 0.04, 0xb39a62),
+    )
+    for (const x of [0.29, 0.52]) parts.push(slab(i * x, 0.83, z, 0.026, 1.36, 0.045, pale))
+    for (const y of [0.98, 1.4, 1.82, 2.04]) parts.push(slab(c, y, z, 0.66, 0.03, 0.045, pale))
+  }
+  return parts
+}
+export function westGlass(kind: WestKind) {
+  const y = windowHeight.west
+  const tone = (x: number, Y: number) => mix(0x14191c, 0x59626a, 0.35 + 0.35 * (Y - 1.5) + 0.2 * x)
+  const g = fuse(
+    kind === 'window'
+      ? slab(0, y - 0.78, -0.196, 1.62, 1.56, 0.008, tone)
+      : slab(0, y0, -0.196, 1.64, 3.1, 0.008, tone),
+  )
   g.name = 'glazed gallery west'
   return g
 }
-export function westMarble() {
-  // Strips of veined marble, book-matched up the doorcase.
-  const n = 6
-  return polished(
-    Array.from({ length: n }, (_, i) =>
-      tile('grey', ((i + 0.5) / n - 0.5) * third, y0, third / n, y2 - y0, 0.028, i % 2 ? flip : [0, 1], [
-        i * 0.02,
-        0.86 + i * 0.02,
-      ]),
-    ).concat(
-      // Four lights of veined stone above the window, thin enough to glow.
-      [0, 1, 2, 3].map((i) =>
-        tile(
-          'alabaster',
-          ((i - 1.5) * third) / 4,
-          y2,
-          third / 4,
-          y3 - y2,
-          0.022,
-          i % 2 ? flip : [0, 1],
-          i > 1 ? flip : [0, 1],
+export function westMarble(kind: WestKind) {
+  // Slabs of streaked marble run up the doorcase and pass round the opening.
+  const [reach, low, high] = westBox[kind],
+    n = 6,
+    step = third / n
+  const parts: T.BufferGeometry[] = []
+  const strip = (x: number, y: number, w: number, h: number, i: number) => {
+    // The grain is drawn out upward, as the plate shows it.
+    const v = i * 0.09 + 0.03 * y
+    parts.push(tile('grey', x, y, w, h, 0.027, i % 2 ? flip : [0, 1], [v, v + 0.08 * h]))
+  }
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.5) / n - 0.5) * third,
+      a = x - step / 2,
+      b = x + step / 2
+    strip(x, high, step, y2 - high, i)
+    if (kind === 'window') strip(x, y0, step, low - y0, i)
+    // Between those heights only the ends of the outer slabs are seen.
+    const from = i < n / 2 ? a : Math.max(a, reach),
+      to = i < n / 2 ? Math.min(b, -reach) : b
+    if (to - from > 0.02) {
+      const bottom = kind === 'window' ? low : y0
+      strip((from + to) / 2, bottom, to - from, high - bottom, i)
+    }
+  }
+  // The corners which the canted frame cuts off, drawn on from the slab above.
+  const cants: [number, number, number, number][] =
+    kind === 'window'
+      ? [
+          [0.72, high, reach, windowHeight.west + 0.08],
+          [0.72, low, reach, windowHeight.west - 0.08],
+        ]
+      : [[0.75, high, reach, high - 0.66]]
+  const [u, v, U, V] = atlas.grey
+  for (const side of both)
+    for (const [x0, y0, x1, y1] of cants) {
+      const g = new T.BufferGeometry(),
+        i = side > 0 ? 4 : 1
+      const points = [
+        [x0, y0],
+        [x1, y0],
+        [x1, y1],
+      ]
+      const up = y1 > y0 === side > 0
+      if (!up) points.reverse()
+      const at = i * 0.09 + 0.03 * high
+      g.setAttribute(
+        'position',
+        new T.Float32BufferAttribute(
+          points.flatMap(([x, y]) => [side * x, y, 0.027]),
+          3,
         ),
-      ),
-    ),
-  )
+      )
+      g.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3))
+      g.setAttribute(
+        'uv',
+        new T.Float32BufferAttribute(
+          points.flatMap(([x, y]) => [
+            u + U * Math.min(1, (x - step) / step),
+            v + V * (at + 0.08 * (y - high) + 0.12),
+          ]),
+          2,
+        ),
+      )
+      g.setIndex([0, 1, 2])
+      parts.push(g)
+    }
+  for (let i = 0; i < 4; i++)
+    parts.push(
+      tile('grey', ((i - 1.5) * third) / 4, y2, third / 4, y3 - y2, 0.022, i % 2 ? flip : [0, 1], [
+        0.1 + 0.2 * i,
+        0.2 + 0.2 * i,
+      ]),
+    )
+  return polished(parts)
 }
-// Cast downpipe with its collars and the swan neck to the gutter.
+// Cast downpipe, 7 cm across, clipped to the face of its post. It bends out
+// under the soffit to the gutter (A45557S, A45595S). Post faces stand at z = 0.
 export function downpipe() {
-  const dark = 0x25282b
+  const dark = 0x25282b,
+    r = 0.036
   const parts = [
     turned(
       [
-        [0.05, 0.1],
-        [0.05, 4.62],
+        [r, 0.1],
+        [r, 4.62],
         [0, 4.62],
       ],
-      8,
+      10,
       dark,
     ),
   ]
-  for (const y of [0.35, 0.95, 1.95, 3.8])
+  for (const y of [0.16, 1.3, 2.32, 3.9])
     parts.push(
       turned(
         [
           [0, y - 0.05],
-          [0.07, y - 0.05],
-          [0.07, y + 0.05],
+          [r + 0.012, y - 0.05],
+          [r + 0.012, y + 0.05],
           [0, y + 0.05],
         ],
-        8,
+        10,
         dark,
       ),
     )
+  // Iron clips at the bands, longer than the pipe is wide.
+  for (const y of [1.05, 2, 3.8]) parts.push(slab(0, y - 0.018, -0.02, 0.15, 0.036, 0.13, dark))
   const bend: V3[] = [
     [0, 4.6, 0],
-    [0, 4.74, 0.04],
-    [0, 4.82, 0.2],
-    [0, 4.86, 0.6],
-    [0, 4.92, 0.98],
-    [0, 5.02, 1.08],
+    [0, 4.74, 0.01],
+    [0, 4.83, 0.07],
+    [0, 4.87, 0.2],
+    [0, 4.89, 0.42],
+    [0, 4.93, 0.55],
+    [0, 5.02, 0.59],
+    [0, 5.1, 0.59],
   ]
   const curve = new T.CatmullRomCurve3(bend.map((p) => new T.Vector3(...p)))
-  parts.push(painted(new T.TubeGeometry(curve, 14, 0.045, 8), dark))
+  parts.push(painted(new T.TubeGeometry(curve, 24, r, 8), dark))
   return fuse(...parts)
 }

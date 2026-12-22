@@ -1,3 +1,4 @@
+import { farBank } from './model.ts'
 import { landEast, southTurn } from './bridgeSurvey.ts'
 import * as T from 'three'
 import { both, box, group, relief, stone, trim, drum } from './kit'
@@ -112,6 +113,20 @@ export function concorde() {
   })
 }
 
+// Corners of the street over the north bank here, in site metres. The surveyed
+// city begins 72 m north of the river's axis.
+export function northCorner(): [x: number, z: number][] {
+  const [across, down] = [1 / Math.hypot(1, 0.1), 0.1 / Math.hypot(1, 0.1)]
+  const line = [...northLine().map(([x, d]) => [x, d - 0.6]), [landEast, -15.7], [406, -15.7]]
+  return line.map(([x, d]) => [x * across + d * down, d * across - x * down - 56])
+}
+const northLine = () => [
+  [406, 0.33 - farBank.back],
+  [464.8, 30.55],
+  [477.84, 37.29],
+  [landEast, 38.4],
+]
+
 // Beyond the east edge of the walk, taper the present banks into the
 // bridge seat. Coordinates are along the wall and toward the south.
 // Beyond the surveyed crossing only the channel envelope is implied.
@@ -126,13 +141,8 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
         [420.38, 57.97],
         [landEast, 88.8],
       ]
-    : [
-        [406, 0.33],
-        [464.8, 30.55],
-        [477.84, 37.29],
-        [landEast, 38.4],
-      ]
-  const back = south ? 112 : -1.15
+    : northLine()
+  const back = south ? 112 : -1.15 - farBank.back
   const q = line.map(([x, d]) => new T.Vector2(x, -d))
   q.push(new T.Vector2(landEast, -back), new T.Vector2(line[0][0], -back))
   const plan = new T.Shape(q)

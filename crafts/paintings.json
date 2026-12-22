@@ -50,6 +50,26 @@
           "crisp": 0.85,
           "result": "beaten",
           "why": "Simon found it over-sharpened and wrong, slightly worse than version 3. The filter turned grain into hard outlines and blotches."
+        },
+        {
+          "n": 5,
+          "date": "2026-12-22",
+          "method": "Four plates averaged, film grain taken out, nothing sharpened. Kept soft and matt.",
+          "shape": 0.93,
+          "detail": 0.69,
+          "crisp": 0.76,
+          "result": "beaten",
+          "why": "A fresh critic chose it over version 3 “by a wide margin” and found no sharpened look. Patchy skin and a cloudy sky it named were then eased. No verdict from Simon yet."
+        },
+        {
+          "n": 6,
+          "date": "2026-12-22",
+          "method": "Version 5 with its sky, one bodice and one dress set to the hues of the June plate",
+          "shape": 0.93,
+          "detail": 0.7,
+          "crisp": 0.76,
+          "result": "waiting",
+          "why": "Only hue changed. A fresh critic gave it 7.5 against 5.5 for version 5 and saw no vivid or sharpened look. No verdict from Simon yet."
         }
       ]
     },

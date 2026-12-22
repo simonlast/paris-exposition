@@ -15,22 +15,14 @@ const cream = 0xeee6d9,
   slate = 0x575459
 const path = <A>(n: number, at: (i: number) => A) => Array.from({ length: n + 1 }, (_, i) => at(i))
 function reveal(m: Map<number, Mold>) {
-  const shell = layer(m, 0xaa9276),
-    rim = layer(m, umber),
-    pale = layer(m, cream)
+  const rim = layer(m, umber)
   const surf = (a: number, t: number) =>
     V((2.31 - 0.56 * t) * Math.cos(a), 6.58 + (3.07 - 0.91 * t) * Math.sin(a), -0.901 * t)
   const along = (x: number, y: number, z: number, a: number) =>
     V(x * Math.cos(a), 6.58 + y * Math.sin(a), z)
   const n = 64
   // Counterclockwise seen from the street. Inwards on the splayed sides.
-  shell.span(n, (i) => [surf((Math.PI * i) / n, 0), surf((Math.PI * i) / n, 1)])
   rim.span(n, (i) => [surf((Math.PI * i) / n, 1), along(1.75, 2.16, -1.106, (Math.PI * i) / n)])
-  pale.cord(
-    path(n, (i) => surf((Math.PI * i) / n, 0)),
-    0.037,
-    8,
-  )
   rim.cord(
     path(n, (i) => surf((Math.PI * i) / n, 1)),
     0.023,
@@ -38,16 +30,7 @@ function reveal(m: Map<number, Mold>) {
   )
   for (const s of both) {
     const line = (x: number, y: number, z: number) => V(s * x, y, z)
-    shell.span(1, (i) => [line(2.31, 1 + 5.58 * i, 0), line(1.75, 1 + 5.58 * i, -0.901)], s < 0)
     rim.span(1, (i) => [line(1.75, 1 + 5.58 * i, -0.901), line(1.75, 1 + 5.58 * i, -1.106)], s < 0)
-    pale.line(
-      [
-        [s * 2.31, 1, 0],
-        [s * 2.31, 6.58, 0],
-      ],
-      0.037,
-      8,
-    )
   }
   // Each setting is built in the tangent plane of the return.
   let badge = 0
@@ -115,9 +98,7 @@ function reveal(m: Map<number, Mold>) {
 }
 
 function grille(m: Map<number, Mold>) {
-  const pale = layer(m, cream),
-    lit = layer(m, butter),
-    edge = layer(m, umber)
+  const pale = layer(m, cream)
   const arc = (rx: number, ry: number, z: number, a: number) =>
     V(rx * Math.cos(a), 6.18 + ry * Math.sin(a), z)
   const backing = layer(m, slate)
@@ -126,7 +107,7 @@ function grille(m: Map<number, Mold>) {
     const point = backing.vertex(arc(1.09, 1.712, -1.56, (Math.PI * i) / 48))
     if (i) backing.indices.push(apex, point - 1, point)
   }
-  const recess = layer(m, 0x62716e)
+  const recess = layer(m, 0x4f7a62)
   recess.span(56, (i) => [
     arc(1.084, 1.727, -1.196, (Math.PI * i) / 56),
     arc(1.065, 1.71, -1.57, (Math.PI * i) / 56),
@@ -141,29 +122,7 @@ function grille(m: Map<number, Mold>) {
       8,
     )
   }
-  const ray = (i: number) =>
-    arc(i % 2 === 0 ? 1.523 : 1.232, i % 2 === 0 ? 2.227 : 1.87, -1.182, (Math.PI * i) / 28)
-  const screen = layer(m, cream)
-  // Serrated metal band. The points and edges read against a pale screen.
-  screen.span(56, (i) => [
-    arc(1.766, 2.64, -1.24, (Math.PI * i) / 56),
-    arc(1.1, 1.742, -1.24, (Math.PI * i) / 56),
-  ])
-  lit.span(28, (i) => [ray(i), arc(1.12, 1.762, -1.18, (Math.PI * i) / 28)])
-  edge.cord(path(28, ray), 0.014)
-  for (const b of [0, 0.056]) {
-    edge.cord(
-      path(28, (i) =>
-        arc((i % 2 === 0 ? 1.68 : 1.57) + b, (i % 2 === 0 ? 2.5 : 2.36) + b, -1.2, (Math.PI * i) / 28),
-      ),
-      b ? 0.013 : 0.024,
-    )
-  }
-  // The bottom tooth on each side continues the zigzag behind the cap.
   for (const s of both) {
-    const tip = (i: number) => V(s * [1.523, 1.232, 1.49][i], 6.18 - 0.156 * i, -1.182)
-    lit.span(2, (i) => [tip(i), V(1.12 * s, 6.18 - 0.156 * i, -1.18)], s > 0)
-    edge.cord(path(2, tip), 0.014)
     pale.line(
       [
         [s * 1.08, 6.18, -1.19],
@@ -299,39 +258,9 @@ function threshold(m: Map<number, Mold>) {
     edge = layer(m, umber),
     black = layer(m, dark)
   for (const s of both) {
-    box(1.417 * s, 1, -1.295, 0.735, 5.25, 0.12, cream)
     box(1.065 * s, 1, -1.24, 0.078, 5.18, 0.115, umber)
-    box(1.058 * s, 1, -1.51, 0.08, 5.18, 0.64, 0x62716e)
-    box(1.018 * s, 1, -1.19, 0.042, 5.18, 0.08, butter)
-    const zig = (i: number, dx: number) =>
-      V((1.594 + dx + 0.058 * (i % 2 ? 1 : -1)) * s, 1 + 0.25 * i, -1.207)
-    for (const d of [0, 0.074])
-      band.cord(
-        [...path(20, (i) => zig(i, d)), V((1.68 + (d ? 0.056 : 0)) * s, 6.18, -1.2)],
-        d ? 0.014 : 0.029,
-      )
-    for (let i = 0; i < 9; i++) {
-      const point = (t: number) =>
-        V(1.344 * s + 0.136 * Math.cos(t), 1.28 + i * 0.543 + 0.193 * Math.sin(t), -1.178)
-      band.cord(
-        path(20, (j) => point((tau * j) / 20)),
-        0.012,
-        5,
-      )
-      for (const dx of [-0.07, 0.07]) {
-        band.cord(
-          path(10, (j) =>
-            V(
-              1.344 * s + dx * Math.sin((j * Math.PI) / 10),
-              1.28 + i * 0.543 - 0.176 * Math.cos((j * Math.PI) / 10),
-              -1.19,
-            ),
-          ),
-          0.012,
-          5,
-        )
-      }
-    }
+    box(1.058 * s, 1, -1.51, 0.08, 5.18, 0.64, 0x4f7a62)
+    box(1.018 * s, 1, -1.19, 0.042, 5.18, 0.08, 0xd9c08a)
     pale.line(
       [
         [1.344 * s, 1, -1.088],
@@ -361,8 +290,9 @@ function threshold(m: Map<number, Mold>) {
       V(side * (1.018 - turn * x - depth * z), y, -1.542 - depth * x + turn * z)
     const quad = (b: Mold, a: number, bot: number, r: number, top: number, z: number) =>
       b.span(1, (i) => [leaf(i ? r : a, bot, z), leaf(i ? r : a, top, z)], side > 0)
-    const oak = side > 0 ? edge : layer(m, 0xaa9276),
-      field = side > 0 ? black : band
+    const oak = layer(m, 0x94733f),
+      groove = layer(m, 0x6b5330),
+      field = layer(m, 0x4f6f63)
     quad(oak, 0, 1, 1, 5.75, 0)
     quad(oak, 1, 1, 0, 5.75, -0.059)
     for (const u of [0, 1])
@@ -371,7 +301,7 @@ function threshold(m: Map<number, Mold>) {
       const a = 1.26 + i * 0.871,
         h = 0.698,
         w = 0.84
-      quad(black, 1 - w, a, w, a + h, 0.01)
+      quad(groove, 1 - w, a, w, a + h, 0.01)
       quad(oak, 1 - w + 0.059, a + 0.048, w - 0.059, a + h - 0.048, 0.022)
       field.cord(
         [
@@ -477,21 +407,11 @@ function threshold(m: Map<number, Mold>) {
   for (const x of [-1.2, 1.2]) field.span(1, (i) => [base(x, !!i, false), base(x, !!i, true)], x < 0)
 }
 
-// Table, plinth and upright case in A45534 and A45535. No assertion
+// Upright case in A45534 and A45535. Its table is in britishRooms.ts. No assertion
 // about the unresolved objects on the cross bars. Depth estimated.
 function casework(m: Map<number, Mold>) {
   const caseTrim = layer(m, butter),
     metal = layer(m, steel)
-  box(0, 1, -5.81, 3.71, 4.97, 0.2, 0x251e1e)
-  for (const s of both) box(s * 1.54, 1, -3.75, 0.12, 4.94, 3.97, 0x3d3432)
-  box(0, 5.75, -3.76, 3.15, 0.1, 4.18, dark)
-  for (const y of [4.89, 5.034, 5.272]) box(0, y, -5.65, 3.1, 0.043, 0.13, 0x433629)
-  for (const s of both) box(0.73 * s, 4.92, -5.68, 0.033, 0.758, 0.045, 0x51433a)
-  box(0.21, 1, -4.586, 1.55, 0.202, 1.02, 0x564536)
-  for (const x of [-0.48, 0.89]) box(x, 1.2, -4.32, 0.075, 0.62, 0.09, 0x605447)
-  box(0.21, 1.813, -4.69, 1.58, 0.101, 0.875, 0x59402e)
-  box(0.21, 1.9, -4.69, 1.62, 0.054, 0.89, 0xdbc6a4)
-  box(0.21, 1.187, -4.53, 1.55, 0.023, 0.913, 0xc5bca8)
   for (const x of [-0.22, 0.6])
     caseTrim.line(
       [

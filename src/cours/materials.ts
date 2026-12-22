@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { uvSpan, type Finish } from './form.ts'
-import { leadedGlass, thinGlass, windowGlass } from './glazing.ts'
+import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
+import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
@@ -71,6 +72,48 @@ const wicker = () =>
     const tone = (over ? 0.58 : 0.4) + 0.2 * fibre
     return [tone * (0.45 + 0.55 * edge) + 0.03 * Math.sin(along), edge * (0.35 + 0.6 * crown)]
   })
+// Mud render thrown on and dragged with a trowel: short ragged ridges a few
+// centimetres long. One repeat covers 1.7 m. Mean height .245, as the lime scan.
+const daub = () =>
+  field(512, (u, v) => {
+    const a = u + 0.03 * (noise(u, v, 9, 9, 7) - 0.5),
+      b = v + 0.03 * (noise(u, v, 8, 10, 8) - 0.5)
+    const ridge = (nx: number, ny: number, salt: number) => {
+      const n = 1 - Math.abs(2 * noise(a + 1, b + 1, nx, ny, salt) - 1)
+      return n * n
+    }
+    const swell = noise(a + 1, b + 1, 15, 17, 9),
+      coarse = noise(a + 1, b + 1, 38, 41, 12),
+      drag = ridge(46, 52, 10),
+      grit = noise(u, v, 150, 150, 11)
+    const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
+    return [h, 0.245 + 0.6 * (h - 0.42)]
+  })
+// Coarse gravel thrown on with a trowel, as on the Alsatian house. One repeat is
+// 77 cm, the lumps are one to two centimetres across.
+const pebbles = () =>
+  field(512, (u, v) => {
+    const n = 44
+    const x = (u + 0.012 * noise(u, v, 30, 30, 6)) * n,
+      y = (v + 0.012 * noise(u, v, 30, 30, 7)) * n
+    const [i, j] = [Math.floor(x), Math.floor(y)]
+    let height = 0,
+      tint = 0.5
+    for (let b = -1; b <= 1; b++)
+      for (let a = -1; a <= 1; a++) {
+        const [p, q] = [(i + a + n) % n, (j + b + n) % n]
+        const r = 0.3 + 0.55 * hash(p, q + 700)
+        const d = Math.hypot(x - i - a - hash(p, q + 500), y - j - b - hash(p, q + 600)) / r
+        const h = Math.sqrt(Math.max(0, 1 - d * d)) * (0.5 + 0.5 * hash(p, q + 800))
+        if (h > height) [height, tint] = [h, hash(p, q + 900)]
+      }
+    const sand = noise(u, v, 170, 170, 8)
+    const broad = noise(u, v, 5, 5, 9) - 0.5
+    return [
+      0.3 + 0.36 * height + 0.12 * (tint - 0.5) + 0.12 * sand + 0.1 * broad,
+      0.12 + 0.72 * height + 0.12 * sand,
+    ]
+  })
 // Diamond leading, in blue.
 function leading() {
   const size = 256,
@@ -81,42 +124,12 @@ function leading() {
         v = (j + 0.5) / size
       const d = (t: number) => Math.abs((((t % 1) + 1) % 1) - 0.5) * 2
       const bar = Math.max(d(u + v), d(u - v))
-      const lead = Math.min(1, Math.max(0, (bar - 0.76) / 0.06))
+      const lead = Math.min(1, Math.max(0, (bar - 0.8) / 0.06))
       const k = 4 * (j * size + i)
       data[k] = data[k + 1] = 255
       data[k + 2] = 255 * lead
       data[k + 3] = 255
     }
-  return texture(data, size)
-}
-// Blade tips on a half-metre tile. Each blade is a leaning cone whose height
-// falls away from its root, so slices at rising levels read as cut grass.
-function turf() {
-  const size = 512,
-    data = new Uint8Array(size * size * 4),
-    blades = 5200
-  for (let b = 0; b < blades; b++) {
-    const x = hash(b, 1) * size,
-      y = hash(b, 2) * size,
-      tall = 0.45 + 0.55 * hash(b, 3),
-      tone = hash(b, 4)
-    const a = hash(b, 5) * 6.283,
-      reach = 5 + 9 * hash(b, 6)
-    const [dx, dy] = [Math.cos(a), Math.sin(a)]
-    for (let s = 0; s <= 1; s += 0.06)
-      for (const side of [-0.6, 0, 0.6]) {
-        const wide = 1.7 * (1 - s)
-        const i = ((Math.round(x + dx * s * reach - dy * side * wide) % size) + size) % size,
-          j = ((Math.round(y + dy * s * reach + dx * side * wide) % size) + size) % size
-        const k = 4 * (j * size + i),
-          h = 255 * tall * (0.35 + 0.65 * s)
-        if (h > data[k]) {
-          data[k] = h
-          data[k + 1] = 255 * tone
-        }
-        data[k + 3] = 255
-      }
-  }
   return texture(data, size)
 }
 
@@ -153,6 +166,7 @@ const shades = `
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
   }
   if(finish==2) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  if(finish==5) diffuseColor.rgb*=texture2D(map,vMapUv).rgb;
   if(finish==3){
     float ash=texture2D(map,vMapUv).g-.245;
     float kiln=texture2D(map,vMapUv*.21).g-.245;
@@ -172,14 +186,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc'
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc']
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print']
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -228,7 +242,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
-            if(finish==2) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);`,
+            if(relief>0.) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);`,
           )
           .replace(
             '#include <roughnessmap_fragment>',
@@ -240,15 +254,21 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   // Lime finish shared with the street, sampled in metres. The scan averages
   // .245 in linear light, so subtract it before applying the local paint.
-  const render = (scale: number, mottling: number, strength: number, roughness: number) => {
+  const render = (scale: number, mottling: number, strength: number, roughness: number, rough = {}) => {
     const m = finish(
-      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0] },
+      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0], ...rough },
       { normalScale: new T.Vector2(strength, strength), roughness },
     )
     m.color.setScalar(0.8)
     return m
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
+  // Coarse mud render, trowelled on by hand.
+  const daubed = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
+  const roughcast = finish(
+    { kind: 'toned', map: pebbles(), scale: [1.3, 1.3], tone: [0.62, 0.62], relief: 1.7 },
+    { roughness: 0.95 },
+  )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -276,7 +296,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
-    forceSinglePass: true,
+    // The far facets first, then the near ones, or the far side would be
+    // painted over the bright facets in front.
+    forceSinglePass: false,
   })
   lattice.onBeforeCompile = leadedGlass
   glass.onBeforeCompile = windowGlass
@@ -292,40 +314,30 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     side: T.DoubleSide,
     forceSinglePass: true,
   })
-  pane.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', thinGlass)
-  }
+  pane.onBeforeCompile = plateGlass
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
-  const lawn = new T.MeshStandardMaterial({
-    vertexColors: true,
-    map: turf(),
-    roughness: 0.75,
-    side: T.FrontSide,
+  // Hung cloths, all on one picture. See tools/britain_cloth.py.
+  const prints = new T.Texture(standIn(0x8a7a66))
+  prints.colorSpace = T.SRGBColorSpace
+  prints.anisotropy = 8
+  prints.needsUpdate = !!prints.image
+  if (prints.image)
+    void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
+  const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
+  return packed({
+    plaster,
+    roughcast,
+    daub: daubed,
+    stone,
+    wood,
+    weave,
+    tile,
+    metal,
+    zinc,
+    glass,
+    lattice,
+    pane,
+    leaf,
+    cloth,
   })
-  // As for the basin: keep the bank's 3 km slab from surfacing in the grass.
-  lawn.polygonOffset = true
-  lawn.polygonOffsetFactor = -1
-  lawn.polygonOffsetUnits = -1000
-  lawn.onBeforeCompile = (s) => {
-    s.uniforms.weather = { value: finishes.smudge }
-    s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=uv;')
-    // uv.x carries metres plus nothing else; the slice level rides in red.
-    s.fragmentShader =
-      'uniform sampler2D weather;\n' +
-      s.fragmentShader
-        .replace(
-          '#include <map_fragment>',
-          `float level=vColor.r;
-         vec2 plot=vMapUv;
-         vec4 blade=texture2D(map,plot*2.03);
-         float patches=texture2D(weather,plot*.11).r-.35;
-         float worn=texture2D(weather,plot*.43+.3).r-.35;
-         if(level>.01&&blade.r<level+.1*worn)discard;
-         vec3 cool=vec3(.078,.115,.032),warm=vec3(.21,.235,.075);
-         diffuseColor.rgb=mix(cool,warm,clamp(blade.g*.75+.5*patches+.1,0.,1.));
-         diffuseColor.rgb*=mix(.4,1.18,level)*(1.+.5*patches);`,
-        )
-        .replace('#include <color_fragment>', '')
-  }
-  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf, lawn })
 }

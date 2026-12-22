@@ -3,9 +3,31 @@ import type { Match } from './matches.ts'
 // The vertical plate A-145_0002 is turned north up by a homography about its own
 // station, so nothing in it is moved. The oblique plates of 24 May 1925 share one long lens, 2.08 plate widths.
 // A-144_0047 was set against the vertical plate of the same flight (44 marks on
-// the ground, median miss 0.1% of its width) and A-144_0025 against 13 marks and
-// the surveyed corners of both palaces.
+// the ground, median miss 0.1% of its width) and A-144_0025 against the caps
+// of the four bridge pylons. It then meets the surveyed walls of both palaces.
 export const survey: (Match & { scope: string })[] = [
+  {
+    // Straight down, turned so that north is up. The same lens as the oblique plates
+    // puts the plane at 2,200 m, which the lean of the bridge pylons confirms.
+    // 8,600 marks shared with the rectified plan miss by 0.8 m on average.
+    id: 'A-145_0002',
+    flight: true,
+    orb: false,
+    name: 'The whole site · Straight down',
+    stop: 6,
+    ref: '6',
+    scope: 'Layout of the site',
+    near: 1000,
+    x: 62.07,
+    y: 2200,
+    z: 353.11,
+    eye: 2200,
+    yaw: 0.667,
+    pitch: -90,
+    fov: 26.5767,
+    shift: 0,
+    aspect: 2600 / 3600,
+  },
   {
     id: 'A-144_0047',
     flight: true,
@@ -31,37 +53,18 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Bridge and Grand Palais · From the air',
     stop: 1,
     ref: 'H',
-    scope: 'Ground marks from the vertical plate · roofs read by eye',
+    scope: 'Solved on the four bridge pylons · pavilions of the right bank stand 4 to 9 m too far north',
     near: 100,
-    x: -502.208,
-    y: 774.738,
-    z: 593.387,
-    eye: 774.738,
-    yaw: 34.814,
-    pitch: -44.069,
-    roll: 2.439,
+    x: -487.363,
+    y: 762.645,
+    z: 605.409,
+    eye: 762.645,
+    yaw: 33.464,
+    pitch: -43.6036,
+    roll: 1.3478,
     fov: 19.0885,
-    shift: 0.00267,
-    aspect: 3600 / 2634,
-  },
-  {
-    id: 'A-145_0002',
-    flight: true,
-    name: 'Esplanade · From straight above',
-    stop: 6,
-    ref: '6',
-    scope: 'Ground within 2 m · tall roofs lean outwards as on the plate',
-    near: 100,
-    x: -65,
-    y: 1000,
-    z: 352,
-    eye: 1000,
-    yaw: 45.0,
-    pitch: -84.74791,
-    roll: 45.12053,
-    fov: 46.2,
     shift: 0,
-    aspect: 1860 / 3520,
+    aspect: 3600 / 2634,
   },
   {
     id: 'pc-esplanade-day',

@@ -19,7 +19,7 @@ Comments on statues, paintings, shop goods and planting are kept in full on the 
 | R07 | The carved front of Belgium needs a lot of work. | Being recarved from the 1926 plate with the [statues method](crafts/statues.md). | In progress |
 | R08 | The wine tower galleries don't look right. The real ones are much more beautiful. | Rebuilt from A45489 and A45594S, live since release 8. Still not right. There is too much grey concrete where the real one is darker. The curved window cuts oddly into the wall. The grating in the stone has the wrong shapes. The foliage needs another pass. | In progress |
 | R09 | The mural in the sculpture court is a childlike copy. Take the exact art from the photographs. Same in the walled garden by the Lalique fountain. | [Le Poète](crafts/paintings.md) is live. The shapes are right. It needs more detail, cleaner paint and stronger colour. The nine walled-garden paintings are built and wait for a release. | In progress |
-| R10 | Monaco's murals need to be better. | Copied from A45403 and live, but the front is far too dark to see them. | In progress |
+| R10 | Monaco's murals need to be better. | Copied from A45403 and live, and the shaded front is now bright enough to read them, from the next release. | In progress |
 | R11 | The Japanese house doors are wrong. The originals are much more beautiful. | Rebuilt from A47063S and A45712S, live since release 7. | Recheck |
 | R12 | The roof of Poland looks super fake, and the view from above needs a quality pass. | Zinc roof live since release 6. The pavilion now looks good. The large pillar on the right of the photograph is missing, and the glass looks fake beside it, perhaps in its reflections. Roofs, groves and the Grand Palais continue. | In progress |
 | R13 | Statues need a deep pass on realism. The first two results have better poses but look blurred and sanded down, and the child melts into the mother's leg. | [Statues and carvings](crafts/statues.md). Judge proportions and sharpness apart. | In progress |
@@ -27,7 +27,7 @@ Comments on statues, paintings, shop goods and planting are kept in full on the 
 | R15 | Weil needs a strong detail pass, and its carvings are not right. | Measured against a larger plate. Fur, garments and carving to follow. | In progress |
 | R16 | Fashion pieces and shoes should be the real thing, like the paintings and statues. | [Clothes and shop goods](crafts/shop-goods.md). No proven method yet for mannequins, shoes or fur. | Open |
 | R17 | Italy is not nearly detailed enough. | Rebuilt from Brasini's plan in release 7. Carving and the niche statues are next. | In progress |
-| R18 | The interface has too much in it. Three tabs, no buttons, instructions or labels, a map that is the real scene, and an endless archive grid. | Live since release 8, and the archive looks good. Remove the Map tab and the small map. Rise and sink smoothly without turning. The orbs show a white circle and should be floating spheres. The trip between map and ground flickers. Say “go here”, not “step inside”. The orbs are too intense: more translucent and subtle, and not shiny or bubbly. | In progress |
+| R18 | The interface has too much in it. Three tabs, no buttons, instructions or labels, a map that is the real scene, and an endless archive grid. | Live since release 8, and the archive looks good. Remove the Map tab and the small map. Rise and sink smoothly without turning. The orbs show a white circle and should be floating spheres. The trip between map and ground flickers. Say “go here”, not “step inside”. The orbs are too intense: more translucent and subtle, and not shiny or bubbly. Then: a plain circle with no shading, with a gap to the photograph. The poster needs its bottom border. | In progress |
 | R19 | Visits should start slightly closer to the entrance gate. | Move the starting point at the Porte d'Honneur. | Open |
 | R20 | From above, the city stops abruptly at the south end in a grey mass, and the streets don't look good. | Check the map view beyond the Invalides and the streets close to the site. | Open |
 | R21 | Tree shadows on walls are too sharp. | Compare the edge of a leaf shadow with a plate at the same distance. | Open |
@@ -183,6 +183,7 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 
 ## Bridge shop expansion · December 2026
 
+- **No invented shops.** Five fronts designed from their owners' trades were “way too on the nose” and “not like period”. A shop without a photograph of itself is “an empty glass room”, later with “a minimal display case with actual period objects inside”.
 - **Distinct shops.** Use a different identity and display for each supported concession, checking the avenue, river and short ends separately. [Plan V](research/atlas/plan-v.md) settles many positions. A documented tenant alone is insufficient evidence for the lettering. Check the object, scale, silhouette, support and shadows at walking distance.
 - **Photographs in the street.** Place a glowing point at the storefront when there is a photographic record. Keep a shared point for a single photo of adjoining shops. A measured station opens its camera. A supplementary source opens its full sheet or links to the holding institution. Keep that difference apparent before clicking.
 - **Quality bar.** The new displays are works in progress. Preserve the [original ten](TRACKER.md) and the checks on lighting, stability, mechanical detail and resemblance. Compare the lettering and contents of 16, 13, 23, 25 and 40 with the newly located evidence next.
@@ -191,3 +192,7 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 
 - **The standard.** Simon approved the nine walled garden paintings as live in release 10. They look real because their detail is the photograph's own.
 - **Over-sharpened.** A newer Le Poète was “over-sharpened and wrong”, worse than a soft one that was “fine”. A newer Les Sports was “too vivid” and “slightly off”, because lifting the haze also raised contrast and colour. Both went back to release 10. Never filter detail into being. Look for a better photograph first, and stay soft where there is none. See [crafts/paintings.md](crafts/paintings.md#what-simon-said).
+
+## Chairs · December 2026
+
+- **Legs through the seat.** Simon: "the legs stick up beyond the butt of the seat". Nine folding chairs had this fault. All now come from `src/life/chairs.ts`. See [the note](log/2026-12-22-chairs.md).

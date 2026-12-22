@@ -1,4 +1,28 @@
 {
+ "A45611S": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
+ },
+ "A45689S": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The west front with its long dormer, the porch and the carved stone.",
+  "files": [
+   "src/outer/bretonRelief.json"
+  ]
+ },
+ "A45690S": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The same front a few steps back. Its grain cancels that of A45689S on the carved stone.",
+  "files": [
+   "src/outer/bretonRelief.json"
+  ]
+ },
  "A45692S": {
   "supports": [
    "gate-orsay"
@@ -16,6 +40,21 @@
   "files": [
    "paintings/voguet.webp"
   ]
+ },
+ "A45702S": {
+  "supports": [
+   "118"
+  ],
+  "shows": "The whole front of L’Art en Alsace, with its stairs, bow and sign tower.",
+  "files": [
+   "paintings/britain-cloth.webp"
+  ]
+ },
+ "A45706S": {
+  "supports": [
+   "119"
+  ],
+  "shows": "The front of the Maison d’Alsace, gateway, great window and beds."
  },
  "A46138S": {
   "supports": [
@@ -37,6 +76,24 @@
    "sculpture/honour-trades-shade.webp"
   ]
  },
+ "A47993": {
+  "supports": [
+   "128"
+  ],
+  "shows": "The stone gables to the road, curtains and a row of chairs in September."
+ },
+ "A48012": {
+  "supports": [
+   "119"
+  ],
+  "shows": "The same front in September sun, and the panelling behind the great window."
+ },
+ "A48013": {
+  "supports": [
+   "119"
+  ],
+  "shows": "The front from the north, with the open porch."
+ },
  "CNAM-III-5": {
   "supports": [
    "H"
@@ -45,6 +102,23 @@
   "files": [
    "sculpture/honour-seven-normal.webp",
    "sculpture/honour-seven-shade.webp"
+  ]
+ },
+ "moma-leger-baluster": {
+  "type": "scan",
+  "title": "Le Balustre",
+  "maker": "Fernand Léger",
+  "date": "1925",
+  "archive": "Museum of Modern Art, New York, 179.1952",
+  "link": "https://www.moma.org/collection/works/79058",
+  "licence": "Link only",
+  "colour": true,
+  "supports": [
+   "112"
+  ],
+  "shows": "Oil on canvas, 129.5 by 97.2 cm. The museum's provenance has it bought at the pavilion in 1925.",
+  "files": [
+   "paintings/leger-balustre.webp"
   ]
  }
 }

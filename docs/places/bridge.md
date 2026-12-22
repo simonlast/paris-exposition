@@ -6,6 +6,8 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 
 - Fix one spacing first, then hang the shops on it. The east row has 10.4 m between tall piers and mirrors about z -2.05. D.I.M. is the counterpart of Redfern. [Evidence](../../research/bridge-survey/symmetry.md).
 - The rows are 4.3 m out of step along the bridge. They were in 1925 too. Do not square them up.
+- A shop with no photograph of itself stands empty: a bare room, one pane, daylight. Do not design a front or a window from the name or trade of its owner. Simon found that “way too on the nose”. [The list](bridge-shops.md).
+- Build the inside of each shop as far as one sees through the glass. Visitors do not walk in.
 
 ## Traps
 
@@ -19,6 +21,8 @@ The order to take these in is in [the record](../../critique/views/bridge.md).
 
 - Fourrures Weil: the ragged white strips high in both windows are not explained. Colours and species are inferred.
 - Boutique Simultané: the front of the window is darker than in the photograph.
-- Window contents are rebuilt one shop at a time, best photographed first. Simultané, Weil and Fers émaillés are done. Cécil is next.
+- The empty shops wait for a display case with real pieces of the time, and for photographs. The [list of shops](bridge-shops.md) says what we have for each.
+- Fourrures MAX: the letters of the wrought sign are too thick, and the awning's underside is missing from the reflections in the upper panes.
+- Paul Kiss: the tops of both lamps, the wall lights and the chandelier are inferred. The grille's true width is not known; 3.5 m is assumed.
 - Florina is 11% narrower than before and has not been checked against a photograph.
 - The east central arch is 11.6 m wide and the west one 13.5 m. The plan draws them alike, and the photographs disagree.

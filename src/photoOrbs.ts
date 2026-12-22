@@ -1,7 +1,17 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { coursWalls, fittedCours } from './cours/plan'
 import { comparisonViews, departureHeight, photoPath, type Match } from './matches'
-import { groundHeight, honourGate, places, pylons, rad, landingAt } from './model'
+import { vestibule } from './italy/plan'
+import {
+  groundHeight,
+  honourGate,
+  honourWidth,
+  italySteps,
+  places,
+  pylons,
+  rad,
+  landingAt,
+} from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
@@ -29,6 +39,33 @@ function buildings() {
     const { kind, x, z, w, d, h, rot } = place
     // The gardens around the basins are open to view from every side.
     if (kind === 'pool') continue
+    // The Italian hall is open to view through its door.
+    if (place.ref === '83') {
+      const a = rot * rad,
+        [c, s] = [Math.cos(a), Math.sin(a)],
+        { front: f } = italySteps,
+        { back, front, half, door } = vestibule
+      const part = (from: number, to: number, l: number, r: number) =>
+        walls.push(
+          wall(
+            x + (c * (from + to)) / 2 - (s * (l + r)) / 2,
+            z + (s * (from + to)) / 2 + (c * (l + r)) / 2,
+            to - from,
+            r - l,
+            h,
+            rot,
+          ),
+        )
+      part(-w / 2, f + back, -d / 2, d / 2)
+      for (const [l, r, far] of [
+        [-d / 2, -half, back],
+        [half, d / 2, back],
+        [-half, -door.half, front + 0.1],
+        [door.half, half, front + 0.1],
+      ])
+        part(f + far, f, l, r)
+      continue
+    }
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue
@@ -40,11 +77,11 @@ function buildings() {
       for (let k = 0; k < 4; k++) {
         const front = z + (1.5 - k) * run
         const a = x + j * (inner + k * pitch),
-          b = a + j * pitch
+          b = a + j * honourWidth(k)
         walls.push(
           wall(a + j * 0.48, front, 2.28, 1.36, h, 0),
           wall(b - j * 0.48, front, 2.28, 1.36, h, 0),
-          wall((a + b) / 2, front, pitch, 0.9, 7.39, 0, 4.575),
+          wall((a + b) / 2, front, honourWidth(k), 0.9, 7.39, 0, 4.575),
         )
         if (k < 3) walls.push(wall(b, front - run / 2, 0.98, run, 7.39, 0))
       }
@@ -76,6 +113,7 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
   preview.setAttribute('aria-hidden', 'true')
   const image = new Image()
   image.alt = ''
+  image.draggable = false
   image.decoding = 'async'
   preview.append(image)
   const load = () => {
@@ -109,7 +147,11 @@ export function photoOrbs(open: (m: Match) => void) {
       marker(
         m.id,
         m.name,
-        new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+        new Vector3(
+          m.x + (m.aside ?? 0),
+          groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55),
+          m.z,
+        ),
         photoPath(m),
         () => open(m),
       ),
@@ -178,10 +220,10 @@ export function photoOrbs(open: (m: Match) => void) {
       const px = Math.round(x),
         py = Math.round(y)
       button.style.transform = `translate3d(${px - 22}px,${py - 22}px,0)`
-      // A ball of 26 cm, but never too small to find or large enough to block the way.
-      const across = Math.max(17, Math.min((0.26 * focal) / distance, 38))
+      // A circle of 30 cm, but never too small to find or large enough to block the way.
+      const across = Math.max(20, Math.min((0.3 * focal) / distance, 42))
       button.style.setProperty('--size', (across / 40).toFixed(3))
-      // The glass itself is faint. It fades further only on arrival and at the
+      // The circle itself is faint. It fades further only on arrival and at the
       // end of its reach.
       button.style.setProperty(
         '--light',

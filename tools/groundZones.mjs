@@ -6,12 +6,12 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 import { chart, kerbPaths, roadway, setts } from '../src/ground/layout.ts'
-import { walkable } from '../src/model.ts'
+import { clearGround } from '../src/model.ts'
 
 const { x: x0, z: z0, width: w, height: h, cell, range } = chart
 const far = new Float32Array(w * h).fill(1e3)
 const at = (i, j) => [x0 + (i + 0.5) * cell, z0 + (j + 0.5) * cell]
-for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!walkable(...at(i, j))) far[j * w + i] = 0
+for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!clearGround(...at(i, j))) far[j * w + i] = 0
 // Two chamfer sweeps. Errors stay under 9 % of the distance.
 for (const [from, to, by] of [
   [0, w * h, 1],

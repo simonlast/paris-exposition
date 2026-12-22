@@ -1,7 +1,17 @@
 import type { Move, Solid } from './solid.ts'
 
-// Metres, x east and z south. A45486 and A45561S fitted together place the
-// front (median 1.6 and 3.3 px at 2000 px). Plumet plate 1 gives the depth.
+// The front and the planted court were each solved from photographs, which give
+// their shape but not their size. Plan II of the official report and the air
+// photograph agree on the size: turrets 48.9 m apart and a court 30.6 m wide.
+// `front` and `yard` keep the solved numbers, and these frames carry them to
+// true metres: scale by k about the axis, with z0 landing on z.
+export const frames = {
+  front: { k: 0.9038, z0: 510.91, z: 509.4 },
+  yard: { k: 0.889, z0: 541.64, z: 545.3 },
+}
+const via = (f: { k: number; z0: number; z: number }, z: number) => f.z + f.k * (z - f.z0)
+// Solved units, x east and z south. A45486 and A45561S fitted together place
+// the front (median 1.6 and 3.3 px at 2000 px).
 export const front = {
   axis: 0.03,
   inner: 18.27,
@@ -23,94 +33,184 @@ export const front = {
 }
 // The planted court. Walls carry the murals. A canopy covers the walk and the
 // sky opens inside it. The south corners are cut for the doors. A47122S and
-// A46166S fitted together give everything but the overall size, which is held to
-// the plan (half and south): 2.1 and 3.3 px median over 33 and 38 points.
+// A46166S fitted together give everything but the overall size: 2.1 and 3.3 px
+// median over 33 and 38 points.
 export const yard = {
   half: 17.2,
   canopy: 4.96,
-  north: 526.4,
-  south: 559,
-  cut: 2.62,
+  north: 524.44,
+  south: 558.84,
+  cut: 2.41,
   centre: 541.64,
   // Hedge line from the pylon, half the gate opening, stoneware jars on the diagonal.
   hedge: 8.35,
   gate: 0.9,
   jar: 9.9,
   tray: 10.5,
+  // Middle piers of the open north side. A46172S looks past them freely.
+  pier: 4.4,
 }
-export const fountain = { x: 0.05, z: 493.18, height: 14.69 }
+export const fountain = { x: -0.1, z: 490.8, height: 14.69, rim: 6.4, edge: 7.85 }
 
-const centre = { x: front.axis, z: 540 }
-const at = (x: number, z: number, w: number, d: number): Solid => ({
-  x: x - centre.x,
-  z: z - centre.z,
-  w,
-  d,
-})
-const disc = (x: number, z: number, r: number): Solid => ({ x: x - centre.x, z: z - centre.z, r })
+// Side galleries and back range, in metres. The parapet is 7.4 m high.
+export const range = { inner: 15.35, outer: 26.1, from: 509.6, south: 572.3, top: 7.4 }
+const centre = { x: 0, z: 541 }
 const both = [-1, 1]
-const a = front.axis
+const place = (f: { k: number; z0: number; z: number }) => ({
+  at: (x: number, z: number, w: number, d: number, turn?: number): Solid => ({
+    x: x * f.k - centre.x,
+    z: via(f, z) - centre.z,
+    w: w * f.k,
+    d: d * f.k,
+    turn,
+  }),
+  disc: (x: number, z: number, r: number): Solid => ({
+    x: x * f.k - centre.x,
+    z: via(f, z) - centre.z,
+    r: r * f.k,
+  }),
+})
+const F = place(frames.front),
+  Y = place(frames.yard)
+const wing = { x: (range.inner + range.outer) / 2, z: (range.from + range.south) / 2 }
 
 export const solids: Record<string, Solid[]> = {
   '1': [
     ...both.flatMap((s) => [
-      ...[front.inner, front.outer].map((t) => disc(a + s * t, front.turretZ, 1.75)),
-      ...[front.inner, front.outer].map((t) => at(a + s * (t + 0.33), 508.1, 2.8, 3.3)),
-      ...front.pairs.map((x) => at(a + s * x, front.columnZ, 0.5, 0.5)),
-      ...[4.9, 15.3].map((x) => at(a + s * x, 523, 3.1, 7.7)),
-      { ...at(a + s * 16.35, 558.15, 4.2, 2.4), turn: (s * Math.PI) / 4 } as Solid,
+      ...[front.inner, front.outer].map((t) => F.disc(s * t, front.turretZ, 1.75)),
+      ...[front.inner, front.outer].map((t) => F.at(s * (t + 0.33), 508.1, 2.8, 3.3)),
+      ...front.pairs.map((x) => F.at(s * x, front.columnZ, 0.5, 0.5)),
+      ...[4.9, 15.3].map((x) => F.at(s * x, 523, 3.1, 7.7)),
       ...both.flatMap((t) => [
-        at(a + s * 3.8, yard.centre + t * yard.hedge, 5.4, 0.85),
-        at(a + s * yard.hedge, yard.centre + t * 3.8, 0.85, 5.4),
-        disc(a + s * yard.tray, yard.centre + t * yard.tray, 0.7),
+        Y.at(s * 16.35, yard.centre + t * 16.5, 4.2, 2.4, (s * t * Math.PI) / 4),
+        Y.at(s * 3.8, yard.centre + t * yard.hedge, 5.4, 0.85),
+        // Shorter than the hedge, so the gateways leave room for A47122S and A47125S.
+        Y.at(s * yard.hedge, yard.centre + t * 4.18, 0.85, 4.64),
+        Y.disc(s * yard.tray, yard.centre + t * yard.tray, 0.7),
       ]),
     ]),
-    at(a, 565.5, 53, 13),
-    disc(a, yard.centre, 3.45),
+    { x: 0, z: 566.7 - centre.z, w: 2 * range.outer, d: 11.6 },
+    Y.disc(0, yard.centre, 3.45),
+    ...[-13.5, -yard.pier, yard.pier, 13.5].map((x) => Y.at(x, yard.north + 0.1, 1.6, 1.2)),
   ],
-  // The cross wing is a solid of the court above.
-  '4E': [{ x: 0, z: 0, w: 9.3, d: 62 }],
-  '4W': [{ x: 0, z: 0, w: 9.3, d: 62 }],
-  '9': [1, -1].map((s) => ({ x: 0, z: 0, w: 10.3, d: 1.2, turn: (s * Math.PI) / 4 }) as Solid),
+  '4E': [{ x: 0, z: 0, w: range.outer - range.inner, d: range.south - range.from }],
+  '4W': [{ x: 0, z: 0, w: range.outer - range.inner, d: range.south - range.from }],
+  '9': [{ x: 0, z: 0, r: fountain.rim }],
 }
 export const moves: Record<string, Move> = {
-  '1': { ...centre, w: 34.4, d: 62, h: 9 },
-  '4E': { x: a + 21.95, z: 541, w: 9.3, d: 62, h: 9 },
-  '4W': { x: a - 21.95, z: 541, w: 9.3, d: 62, h: 9 },
-  '9': { x: fountain.x, z: fountain.z, w: 8, d: 8, h: 15 },
+  '1': { ...centre, w: 31, d: 62, h: 9 },
+  '4E': { ...wing, w: range.outer - range.inner, d: range.south - range.from, h: 8 },
+  '4W': { ...wing, x: -wing.x, w: range.outer - range.inner, d: range.south - range.from, h: 8 },
+  '9': { x: fountain.x, z: fountain.z, w: 18, d: 18, h: 13.4 },
 }
-// Theatre and library fill the sides. Their avenue corners are cut back.
-export const sides = { inner: 26.3, outer: 50, near: 512.6, shoulder: 535.5, turn: 31, rear: 572 }
-for (const [ref, s] of [
-  ['2', 1],
-  ['3', -1],
-] as const) {
-  const { inner, outer, near, shoulder, turn, rear } = sides
-  const x = a + (s * (inner + outer)) / 2,
-    z = (near + rear) / 2
-  moves[ref] = { x, z, w: outer - inner, d: rear - near, h: s > 0 ? 12.5 : 10.5 }
-  const put = (u: number, v: number, w: number, d: number): Solid => ({
-    x: a + s * u - x,
-    z: v - z,
-    w,
-    d,
-  })
-  const steps = 6
-  solids[ref] = [
-    put((inner + outer) / 2, (shoulder + rear) / 2, outer - inner, rear - shoulder),
-    // A staircase of rectangles inside the diagonal.
-    ...Array.from({ length: steps }, (_, i) => {
-      const t = (i + 0.5) / steps,
-        far = turn + (outer - turn) * t
-      return put((inner + far) / 2, near + (shoulder - near) * t, far - inner, (shoulder - near) / steps)
+// Theatre on the east and library on the west. Plan II of the report gives the
+// walls and doorways, the vertical air photograph the roofs, and A-144_0047 the
+// heights. That slanted view was solved on twenty corners and scaled to the
+// Lalique fountain, which leaves the heights good to about 0.5 m.
+export type Block = { x0: number; x1: number; z0: number; z1: number; top: number }
+const block = (x0: number, x1: number, z0: number, z1: number, top: number): Block => ({
+  x0,
+  x1,
+  z0,
+  z1,
+  top,
+})
+export const theatre = {
+  lobby: block(26.6, 32.5, 518.4, 535.2, 4.2),
+  annex: block(34.3, 44.6, 522.4, 535.2, 8.2),
+  crown: block(36.6, 42.3, 526.2, 535.3, 10.4),
+  body: block(27.2, 51.6, 535, 568.8, 10),
+  stage: block(28.4, 50.4, 557.6, 568.6, 13.7),
+  rear: block(28.2, 50.4, 568.7, 578.2, 6.6),
+  // The octagonal end of the hall above the roof, clockwise from the south-west.
+  hall: [
+    [29.2, 557.7],
+    [29.2, 544.9],
+    [32.6, 539.6],
+    [45.6, 539.6],
+    [49.4, 544.9],
+    [49.4, 557.7],
+  ] as [number, number][],
+}
+export const library = {
+  lobby: block(-34.7, -27, 517.4, 533, 6.1),
+  step: block(-34.7, -27, 523.6, 530.2, 7),
+  aisle: block(-50.9, -26.9, 532.8, 562.8, 5.2),
+  nave: block(-46.6, -32, 539.6, 562.8, 8.2),
+  end: block(-50.9, -26.9, 562.6, 578, 7.4),
+}
+// Posts of the open pergola before the library, from the lobby round to its door.
+export const pergola: [number, number][] = [
+  [-34.8, 518],
+  [-38.7, 520.7],
+  [-42.9, 520.7],
+  [-45.7, 523.8],
+  [-45.7, 528.1],
+  [-48.1, 531],
+]
+// La Douce France: four carved pillars in a row before a pool, and the garden
+// that answers it on the west.
+export const portico = {
+  from: [47.9, 506.9] as [number, number],
+  to: [57.2, 516.4] as [number, number],
+  pool: [
+    [47.4, 505.9],
+    [48.6, 504.3],
+    [54.5, 504.3],
+    [59.4, 509],
+    [59.3, 515.4],
+    [58, 516.6],
+  ] as [number, number][],
+}
+export const westPool: [number, number][] = [
+  [-57, 520.2],
+  [-57, 510.9],
+  [-48, 510.9],
+]
+// The covered walk that carries each gallery round to the outer turrets.
+// Plan II draws its posts in pairs, one pair on each side of the road.
+export const curve = { x: 26.3, z: 497.5, inner: 12.85, outer: 16.69, sweep: 90, spans: 3 }
+const curved = (s: number) =>
+  [curve.inner, curve.outer].flatMap((r) =>
+    Array.from({ length: curve.spans + 1 }, (_, i) => {
+      const t = ((90 - (curve.sweep * i) / curve.spans) * Math.PI) / 180
+      return { x: s * (curve.x + r * Math.sin(t)), z: curve.z + r * Math.cos(t), r: 0.28 }
     }),
+  )
+for (const [ref, s, set] of [
+  ['2', 1, theatre],
+  ['3', -1, library],
+] as const) {
+  const blocks = Object.values(set).filter((b): b is Block => !Array.isArray(b)),
+    x0 = Math.min(...blocks.map((b) => b.x0)),
+    x1 = Math.max(...blocks.map((b) => b.x1)),
+    z0 = Math.min(...blocks.map((b) => b.z0)),
+    z1 = Math.max(...blocks.map((b) => b.z1)),
+    x = (x0 + x1) / 2,
+    z = (z0 + z1) / 2
+  moves[ref] = { x, z, w: x1 - x0, d: z1 - z0, h: s > 0 ? 13.7 : 8.2 }
+  solids[ref] = [
+    ...blocks.map((b) => ({
+      x: (b.x0 + b.x1) / 2 - x,
+      z: (b.z0 + b.z1) / 2 - z,
+      w: b.x1 - b.x0,
+      d: b.z1 - b.z0,
+    })),
+    ...curved(s).map((p) => ({ x: p.x - x, z: p.z - z, r: p.r })),
+    ...(s < 0
+      ? [
+          ...pergola.map(([u, v]) => ({ x: u - x, z: v - z, r: 0.35 })),
+          { x: -53.5 - x, z: 514 - z, w: 8, d: 7.5 },
+        ]
+      : [{ x: 53.4 - x, z: 510.6 - z, w: 9, d: 11.5, turn: Math.PI / 4 }]),
   ]
 }
 
-// Raised paving. For groundHeight in model.ts: 0.4 m above grade, with steps.
+// Raised paving. For groundHeight in model.ts: 0.36 m above grade, with steps.
 export function courtHeight(x: number, z: number) {
-  const u = Math.abs(x - a)
-  if (u > 25.7 || z < 508.2 || z > yard.south) return 0
-  if (u > yard.half && z > front.wall) return 0
-  return front.floor * Math.max(0, Math.min(1, (z - 508.2) / 1.9))
+  const u = Math.abs(x),
+    edge = via(frames.front, 508.2)
+  if (u > 23.2 || z < edge || z > via(frames.yard, yard.south)) return 0
+  if (u > range.inner && z > via(frames.front, front.wall)) return 0
+  return 0.36 * Math.max(0, Math.min(1, (z - edge) / 1.7))
 }

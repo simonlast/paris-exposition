@@ -9,8 +9,8 @@ const poly = (...points: Pair[]) => new T.Shape(points.map(([x, y]) => new T.Vec
 function capital(c: string, small: boolean) {
   const w = small ? 14 : c === 'N' || c === 'H' ? 29 : 21
   const h = small ? 17 : 34
-  const stem = small ? 2.25 : 8.6
-  const hair = small ? 2.1 : 1.95
+  const stem = small ? 1.7 : 8.6
+  const hair = small ? 1.6 : 1.95
   const rect = (width: number, height: number) => poly([0, 0], [width, 0], [width, height], [0, height])
   const bowl = (left: number, top: number, right: number, bottom: number) => {
     const mid = (top + bottom) / 2,

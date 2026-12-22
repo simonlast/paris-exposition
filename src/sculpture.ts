@@ -110,6 +110,7 @@ function weathered(kind: Stuff, maps?: Maps) {
   m.onBeforeCompile = (shader) => {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
+    shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.hollowTone = { value: hollow }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
@@ -121,7 +122,7 @@ function weathered(kind: Stuff, maps?: Maps) {
     shader.fragmentShader =
       `varying vec3 castSite;
       uniform vec3 hollowTone, bloomTone;
-      uniform float castWeather;
+      uniform float castWeather, glazeRuns;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -148,16 +149,26 @@ function weathered(kind: Stuff, maps?: Maps) {
           float mottle=mix(.5,.62*castNoise(askew*21.)+.38*castNoise(askew.zxy*47.+7.),1.-smoothstep(.01,.04,castWidth));
           // Pits and grain of a weathered casting, seen only from close to.
           float grit=mix(.5,castNoise(castSite*330.),1.-smoothstep(.0008,.0026,castWidth));
+          // Glazed pieces keep their smooth coat.
+          float stone=glazeRuns>0.?0.:1.;
           float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
-          float pores=smoothstep(.70,.86,castNoise(askew.yzx*210.))*(1.-smoothstep(.0012,.0045,castWidth));
+          float pores=smoothstep(.80,.93,castNoise(askew.yzx*390.))*(1.-smoothstep(.0008,.0026,castWidth))*stone;
           // Thin tears that rain has drawn down the sides, broken where the form turns away.
           float tears=smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
-          castRelief=.00042*grit+.00016*dust-.0007*pores;
+          castRelief=stone*(.0002*grit+.00009*dust)-.00025*pores;
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.35*tears*(1.-abs(up))),0.,1.);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
+          if(glazeRuns>0.){
+            // Thick glaze: narrow pale threads that ran down over a dark coat.
+            vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
+            float near=1.-smoothstep(.003,.012,castWidth);
+            float thread=mix(.5,castNoise(bend*vec3(210.,11.,210.)),near)*.55+castNoise(bend*vec3(85.,6.,85.)+7.)*.45;
+            float pool=castNoise(castSite*vec3(14.,9.,14.)+3.);
+            castBloom=glazeRuns*smoothstep(.34,.72,thread+.32*(pool-.5)+.2*up);
+          }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
-          diffuseColor.rgb*=(.82+.36*mix(mix(grit,dust,.4),fine,.18))*(1.-.38*pores)*(1.-.16*tears*(1.-abs(up)));
+          diffuseColor.rgb*=(.82+.36*mix(mix(grit,dust,.4),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
         .replace(
@@ -206,7 +217,7 @@ function place(scene: T.Scene, site: Site, cast: Cast, near: T.Material, far: T.
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.setScalar(unit)
+  lod.scale.set(unit * (site.wide ?? 1), unit, unit)
   lod.layers.set(closeCity)
   for (const [g, m, from] of [
     [cast.near, near, 0],

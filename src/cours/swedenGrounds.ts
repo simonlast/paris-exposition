@@ -1,5 +1,5 @@
 import { flagstone } from '../kit.ts'
-import { roughGrass } from '../gardens.ts'
+import { grassGround, roughGrass } from '../gardens.ts'
 import { lawns, sweden } from './sweden.ts'
 
 // Lawns and paving round the basin, in the frame of the pavilion. A45691: the
@@ -8,7 +8,18 @@ const stones = [0xb9b5aa, 0xc2beb3, 0xb1ada3, 0xc8c5bb]
 export function swedenGrounds() {
   const { pool, paving, landing } = sweden
   const ground = -landing
-  for (const [x0, x1, z0, z1] of lawns)
+  for (const [x0, x1, z0, z1] of lawns) {
+    grassGround(
+      `sweden-${x0}-${z0}`,
+      [
+        [x0, z0],
+        [x1, z0],
+        [x1, z1],
+        [x0, z1],
+      ],
+      () => ground + 0.085,
+      true,
+    )
     // Grass spills only where it meets the stone, not into a wall or hedge.
     roughGrass([x0, x1, z0, z1], ground + 0.09, {
       west: x0 > 0,
@@ -16,6 +27,7 @@ export function swedenGrounds() {
       north: z0 > paving.far,
       south: false,
     })
+  }
   let n = 0
   const lay = (x0: number, x1: number, z0: number, z1: number, across: number, along: number) => {
     const w = (x1 - x0) / across,

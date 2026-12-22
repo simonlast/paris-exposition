@@ -44,11 +44,11 @@ export const reeded = (half: number, n: number) => () => {
 }
 
 // Three tiers of water. Each side is a sheet of reeds that rolls over at the
-// top. A flared bundle rises in the hollow at each corner, as in A47920.
+// top. A narrow bundle rises in the hollow at each corner, as in A47920.
 const tiers = [
-  { y: top, h: 1.01, r: 0.96, side: 0.5, north: 0.34, east: 0.58, n: 8, e: 12 },
-  { y: 10.82, h: 0.66, r: 0.79, side: 0.42, north: 0.27, east: 0.47, n: 6, e: 10 },
-  { y: 11.47, h: 0.46, r: 0.57, side: 0.31, north: 0.2, east: 0.34, n: 5, e: 8 },
+  { y: top, h: 1.01, r: 0.96, side: 0.5, north: 0.3, east: 0.52, n: 7, e: 11 },
+  { y: 10.82, h: 0.66, r: 0.79, side: 0.42, north: 0.235, east: 0.41, n: 6, e: 9 },
+  { y: 11.47, h: 0.46, r: 0.57, side: 0.31, north: 0.165, east: 0.285, n: 4, e: 7 },
 ]
 // What shows between the sheets lies in deep shade, black in A46338S.
 export function core() {
@@ -120,8 +120,8 @@ export function head() {
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
         // From the edge of one sheet to the edge of the next.
-        const p = [sx * (t.north + 0.01), sz * (t.r - 0.15)],
-          q = [sx * (t.side - 0.1), sz * (t.east + 0.01)]
+        const p = [sx * (t.north + 0.01), sz * (t.r - 0.1)],
+          q = [sx * (t.side - 0.055), sz * (t.east + 0.01)]
         const [from, to] = sx * sz > 0 ? [p, q] : [q, p]
         const dx = to[0] - from[0],
           dz = to[1] - from[1],
@@ -129,19 +129,21 @@ export function head() {
         const nx = -dz / l,
           nz = dx / l
         const n = 5
-        const lip = t.h * 0.8
+        const lip = t.h * 0.86
+        // The bundle lies deep between the sheets, a dark slot in every plate,
+        // and only its lip comes forward to the edges.
         const rows = [
-          [0, -0.05],
-          [lip * 0.45, -0.045],
-          [lip * 0.75, -0.02],
-          [lip * 0.93, 0.02],
-          [lip, 0.055],
-          [lip + 0.025, 0.055],
-          [lip + 0.02, -0.12],
+          [0, -0.15],
+          [lip * 0.7, -0.145],
+          [lip * 0.88, -0.11],
+          [lip * 0.96, -0.05],
+          [lip, 0],
+          [lip + 0.03, 0],
+          [lip + 0.03, -0.17],
         ].map(([y, o]) =>
           Array.from({ length: n * 4 + 1 }, (_, i) => {
             const u = i / (n * 4)
-            const wave = 0.024 * Math.abs(Math.sin(Math.PI * u * n)) * (o < -0.1 ? 0 : 1)
+            const wave = 0.024 * Math.abs(Math.sin(Math.PI * u * n)) * (o < -0.16 ? 0 : 1)
             const bow = 0.05 * Math.sin(Math.PI * u) + wave + o
             return [from[0] + dx * u + nx * bow, t.y + y, from[1] + dz * u + nz * bow]
           }),
@@ -149,29 +151,44 @@ export function head() {
         g.sheet(rows)
       }
   }
-  // The last jet: a smooth round-headed shaft parted into four lobes.
+  // The last jet: two thin upright plates of water, side by side with a gap,
+  // thin from the front in A46338S and broad from the corner in A47920. Each
+  // has a lower shoulder at both ends.
   const y = 11.9,
     h = pylon.tip - y
-  const n = 32
-  g.sheet(
-    [
-      [0, 1],
-      [0.55, 1],
-      [0.72, 0.97],
-      [0.84, 0.88],
-      [0.92, 0.74],
-      [0.975, 0.52],
-      [1, 0.2],
-      [1, 0],
-    ].map(([v, k]) =>
+  const plate = (x: number, half: number, wide: number, high: number, z0 = 0) => {
+    const n = 28
+    // Outline round-topped, with a swell and a few long ripples.
+    const ring = (u: number, k: number) =>
       Array.from({ length: n + 1 }, (_, i) => {
-        const p = (-i * 2 * Math.PI) / n
-        // A sharp fold on each diagonal.
-        const r = 0.2 * k * (0.8 + 0.2 * Math.sqrt(Math.abs(Math.cos(2 * p))))
-        return [r * 0.66 * Math.cos(p), y + v * h, r * Math.sin(p)]
-      }),
-    ),
-  )
+        const p = (-i * 2 * Math.PI) / n,
+          c = Math.cos(p),
+          s = Math.sin(p)
+        const w = Math.sign(s) * Math.abs(s) ** 0.55 * wide * k,
+          d = Math.sign(c) * Math.abs(c) ** 0.6 * half * (0.55 + 0.45 * k)
+        return [
+          x + d * (1 + 0.16 * Math.sin(w * 46 + x * 90 + u * 2)),
+          y + u * high,
+          z0 + w * (1 + 0.04 * Math.sin(u * 7 + x * 60)),
+        ]
+      })
+    g.sheet(
+      [
+        [0, 1],
+        [0.3, 0.97],
+        [0.6, 0.93],
+        [0.82, 0.9],
+        [0.91, 0.84],
+        [0.965, 0.7],
+        [0.99, 0.45],
+        [1, 0],
+      ].map(([u, k]) => ring(u, k)),
+    )
+  }
+  for (const s of [-1, 1]) {
+    plate(s * 0.058, 0.036, 0.165, s > 0 ? h : h - 0.03)
+    for (const e of [-1, 1]) plate(s * 0.052, 0.048, 0.07, h * 0.66, e * 0.17)
+  }
   return g.geometry()
 }
 

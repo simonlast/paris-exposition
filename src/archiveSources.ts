@@ -67,6 +67,22 @@ export const archiveSources: Target[] = [
     licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
   },
   {
+    id: 'CNAM-II-60',
+    title: 'Ti Breiz, Maison de Bretagne · Lucien Vaugeois, architect',
+    kind: 'Period photograph',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0205',
+    credit:
+      'Rapport général, vol. II, pl. LX · Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr',
+    locator: 'CNAM-II-60',
+    question: 'What is written on the plate under the loggia?',
+    related: 'A45689S',
+    preview: 'photos/cnum/CNAM-II-60.jpg',
+    full: 'photos/cnum/CNAM-II-60.jpg',
+    size: '880 × 635',
+    license: 'Non-commercial reuse · terms',
+    licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
+  },
+  {
     id: 'A45626S',
     title: 'Halte-relais for motorists, near the Grand Palais',
     kind: 'Period photograph',

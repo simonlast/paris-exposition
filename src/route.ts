@@ -1,5 +1,6 @@
-import { walkable } from './model.ts'
+import { standHeight, walkable } from './model.ts'
 import type { Ground } from './flight.ts'
+import { passages } from './outer/plan.ts'
 
 // The way on foot between two open spots, around buildings and hedges. A search
 // on a grid finds it, then every corner that can be cut is cut.
@@ -15,8 +16,16 @@ function free(i: number, j: number) {
 // Whether a straight line stays on open ground.
 export function direct(a: Ground, b: Ground) {
   const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5)
-  for (let i = 1; i <= steps; i++)
-    if (!walkable(a.x + ((b.x - a.x) * i) / steps, a.z + ((b.z - a.z) * i) / steps)) return false
+  let height = standHeight(a.x, a.z)
+  for (let i = 1; i <= steps; i++) {
+    const x = a.x + ((b.x - a.x) * i) / steps,
+      z = a.z + ((b.z - a.z) * i) / steps
+    if (!walkable(x, z)) return false
+    // From the street to the quay leads only the stairs.
+    const next = standHeight(x, z)
+    if (Math.abs(next - height) > 1) return false
+    height = next
+  }
   return true
 }
 const around = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j])).filter(([i, j]) => i || j)
@@ -54,6 +63,35 @@ function pop(heap: Step[]) {
 // when it is too long a detour to be worth walking.
 export function route(from: Ground, to: Ground, limit = 7000): Ground[] | undefined {
   if (direct(from, to)) return [from, to]
+  for (const steps of passages) {
+    const near = (p: Ground) => {
+      if (Math.hypot(p.x - steps[0].x, p.z - steps[0].z) > 25) return -1
+      let at = steps.length - 1
+      while (at > 0 && !direct(steps[at], p)) at--
+      return at === 1 && direct(steps[0], p) ? 0 : at
+    }
+    const a = near(from),
+      b = near(to)
+    if (a <= 0 && b <= 0) continue
+    // One end is indoors. Follow the doors, and search only the open ground.
+    if (a > 0 && b > 0) {
+      const way = a < b ? steps.slice(a, b + 1) : steps.slice(b, a + 1).reverse()
+      return round([from, ...way, to])
+    }
+    const outside = a > 0 ? search(steps[0], to, limit) : search(from, steps[0], limit)
+    if (!outside) return
+    return round(
+      a > 0
+        ? [from, ...steps.slice(1, a + 1).reverse(), ...outside]
+        : [...outside, ...steps.slice(1, b + 1), to],
+    )
+  }
+  const way = search(from, to, limit)
+  return way && round(way)
+}
+
+function search(from: Ground, to: Ground, limit: number): Ground[] | undefined {
+  if (direct(from, to)) return [from, to]
   const goal = { i: Math.round(to.x / cell), j: Math.round(to.z / cell) }
   const start = { i: Math.round(from.x / cell), j: Math.round(from.z / cell) }
   const left = (i: number, j: number) => Math.hypot(i - goal.i, j - goal.j) * 1.15
@@ -73,6 +111,7 @@ export function route(from: Ground, to: Ground, limit = 7000): Ground[] | undefi
     for (const [di, dj] of around) {
       const i = s.i + di,
         j = s.j + dj
+      if (Math.abs(standHeight(i * cell, j * cell) - standHeight(s.i * cell, s.j * cell)) > 2.2) continue
       if (!free(i, j) || (di && dj && !(free(s.i + di, s.j) && free(s.i, s.j + dj)))) continue
       const cost = s.cost + Math.hypot(di, dj),
         k = key(i, j)
@@ -106,7 +145,7 @@ export function route(from: Ground, to: Ground, limit = 7000): Ground[] | undefi
     tight.push(way[far])
     i = far
   }
-  return round(tight)
+  return tight
 }
 
 // Round the corners where the ground allows it, so the walk bends.

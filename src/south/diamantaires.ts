@@ -2,24 +2,24 @@
 // glass dome cut like a stone, over a silvered frieze, hoods of amber wire glass
 // and columns hung with paste jewels. A47961S and A47963 show the door side and
 // A47092S the workshop windows. The frieze is traced from the plates, and the
-// badges, blinds and workshop are the photographed ones. Faces out
+// badges are drawn from A47963. The blinds and workshop are the photographed ones. Faces out
 // of sight repeat the seen ones, and the north door is a guess: the south one
 // is marked SORTIE.
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
 import { both, group, relief } from '../kit.ts'
+import { exitPlate, plaque } from '../signs/diamond.ts'
 import { fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
-import { polished, tile, type Panel } from './galleryWall.ts'
-import { words } from './gardenPavilions.ts'
 import { lift, lifted } from './lifts.ts'
 import { surface } from './cathedralGlass.ts'
+import { ironGates } from './ironGate.ts'
 import { ground, heap } from './diamantaireFrieze.ts'
 import { dome } from './diamantaireSites.ts'
 
 const white = 0xe9e6dc,
-  slate = 0x43464a,
+  slate = 0x5c616a,
   brass = 0x978b78,
   wall = dome.wall,
   y0 = dome.step,
@@ -68,18 +68,18 @@ function hoodGlass() {
       return [v.dot(long), v.dot(wide)]
     })
     g.computeVertexNormals()
-    painted(g, 0x8b7a4c).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    painted(g, 0x9a8145).setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     parts.push(g)
   }
   return clear(parts)
 }
 // Panes for the glass finish. fuse() drops the chart.
-function clear(parts: T.BufferGeometry[]) {
+export function clear(parts: T.BufferGeometry[]) {
   const g = mergeGeometries(parts)
   g.name = surface
   return g
 }
-function pane(w: number, h: number, x: number, y: number, z: number) {
+export function pane(w: number, h: number, x: number, y: number, z: number) {
   const g = new T.PlaneGeometry(w, h).toNonIndexed().translate(x, y + h / 2, z)
   painted(g, white)
   const far = Array.from({ length: 2 * g.attributes.position.count }, (_, i) => (i % 2 ? -99 : 0))
@@ -115,33 +115,6 @@ const outline: [number, number][] = [
   [1.412, 2.62],
   [1.412, 4.98],
 ]
-function cast(badge: Panel) {
-  const place = (
-    shape: T.BufferGeometry,
-    name: Panel,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    z: number,
-  ) => {
-    // A whole rectangle gives the corners of the panel in the sheet.
-    const from = tile(name, 0, 0, 1, 1).attributes.uv
-    const u = from.getX(0),
-      U = from.getX(1) - u,
-      v = from.getY(2),
-      V = from.getY(0) - v
-    const p = shape.attributes.position,
-      uv = shape.attributes.uv
-    for (let i = 0; i < p.count; i++)
-      uv.setXY(i, u + (U * (p.getX(i) - x)) / w, v + (V * (p.getY(i) - y)) / h)
-    return shape.translate(0, 0, z)
-  }
-  const plaque = new T.Shape(badgeEdge.map(([x, y]) => new T.Vector2(x, y)))
-  return polished([
-    place(new T.ShapeGeometry(plaque).toNonIndexed(), badge, -0.24, 3.74, 0.48, 0.86, wall + 0.052),
-  ])
-}
 const badgeEdge: [number, number][] = [
   [0.09, 4.52],
   [-0.09, 4.52],
@@ -157,7 +130,7 @@ function badgeRim() {
   return fuse(
     ...badgeEdge.map(([x, y], i) => {
       const [X, Y] = badgeEdge[(i + 1) % 8]
-      return bar([x, y, wall + 0.03], [X, Y, wall + 0.03], 0.018, 0x5a4522, 0.05)
+      return bar([x, y, wall + 0.03], [X, Y, wall + 0.03], 0.012, 0x8f8062, 0.05)
     }),
   )
 }
@@ -166,22 +139,39 @@ const dado = (x: number, w: number) => [
   slab(x, y0, wall - 0.05, w, sill - y0 - 0.1, 0.1, slate),
   slab(x, y0, wall - 0.03, w, 0.1, 0.1, shade(slate, 0.8)),
 ]
+// Dark returns behind each column. The walls stop short of its ornaments.
+const corners = () =>
+  both.map((i) => slab(i * 1.27, y0, wall - 0.14, 0.32, rail - y0, 0.04, shade(slate, 0.7)))
+// A run of cut stone, each block a tone of its own with an open joint after it.
+function blocks(at: V3, size: V3, count: number, upright: boolean, paint: number) {
+  const [w, h, d] = size,
+    gap = 0.005
+  return Array.from({ length: count }, (_, k) => {
+    const tone = mix(shade(paint, 0.9), paint, 0.2 + 0.8 * cloud(at[0] * 7 + k * 3.1, at[1] * 5 + k))
+    const wear = (x: number, y: number, z: number) =>
+      shade(tone, 0.94 + 0.1 * cloud(x * 9 + z * 7, y * 9))
+    return upright
+      ? slab(at[0], at[1] + (h * k) / count, at[2], w, h / count - gap, d, wear)
+      : slab(at[0] + w * ((k + 0.5) / count - 0.5), at[1], at[2], w / count - gap, h, d, wear)
+  })
+}
 // Workshop window: three lights, a transom and three more under the hood.
 function windowFrame() {
   const z = wall - 0.02
   const parts = [
-    ...dado(0, 2.5),
+    ...dado(0, 2.34),
+    ...corners(),
     slab(0, 0.42, wall + 0.005, 1.2, 0.26, 0.02, shade(slate, 1.12)),
     slab(0, 0.45, wall + 0.012, 1.12, 0.2, 0.02, shade(slate, 0.94)),
-    slab(0, sill - 0.12, wall + 0.05, 2.42, 0.12, 0.24, 0xcfcabd),
-    slab(0, rail - 0.03, z, 2.3, 0.06, 0.1, brass),
+    ...blocks([0, sill - 0.12, wall + 0.05], [2.32, 0.12, 0.24], 3, false, 0xd8d3c6),
+    slab(0, rail - 0.02, z, 2.3, 0.04, 0.08, brass),
     slab(0, lintel - 0.03, z + 0.02, 1.5, 0.06, 0.1, 0xb9b4a6),
     slab(0, sill, z, 2.3, 0.04, 0.08, brass),
   ]
   for (const i of both) {
     parts.push(
-      slab(i * 0.57, sill, z, 0.05, lintel - sill, 0.08, brass),
-      slab(i * 1.14, sill, z, 0.06, rail - sill, 0.1, brass),
+      slab(i * 0.57, sill, z, 0.034, lintel - sill, 0.07, brass),
+      slab(i * 1.14, sill, z, 0.045, rail - sill, 0.09, brass),
     )
     parts.push(bar([i * 1.2, rail, z], [i * 0.74, lintel, z], 0.05, 0xb9b4a6))
   }
@@ -193,7 +183,7 @@ type Show = 'letters' | 'shown' | 'blind'
 function windowBack(show: Show) {
   if (show === 'blind') {
     const cloth = (x: number, y: number) =>
-      mix(0xcdcabe, 0xe0ddd1, 0.5 * cloud(x * 2, y * 2) + 0.25 * y - 0.35)
+      mix(0xdbd8cc, 0xeceade, 0.5 * cloud(x * 2, y * 2) + 0.25 * y - 0.35)
     return fuse(
       sheet(8, 6, (u, v): V3 => [(u - 0.5) * 2.26, sill + (rail - sill) * v, wall - 0.07], cloth),
       upperBlind(),
@@ -206,21 +196,24 @@ const upperBlind = () =>
     6,
     2,
     (u, v): V3 => [(u - 0.5) * 2 * (1.2 - 0.46 * v), rail + (lintel - rail) * v, wall - 0.07],
-    (x, y) => mix(0xc4c1b5, 0xd9d5c9, cloud(x * 2, y * 2)),
+    (x, y) => mix(0xd3d0c4, 0xe6e3d7, cloud(x * 2, y * 2)),
   )
 const workshop = (show: 'letters' | 'shown') =>
   lifted([lift(show, 0, sill, 2.28, rail - sill, wall - 0.07)])
 const windowPane = () => clear([pane(2.26, rail - sill, 0, sill, wall - 0.035)])
 
 function doorFrame() {
-  const parts: T.BufferGeometry[] = []
+  const parts: T.BufferGeometry[] = corners()
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  const stone = 0xc6c1b4,
+  const stone = 0xd3cec1,
     z = wall + 0.09
   for (const i of both) {
-    add(slab(i * 0.6, y0, wall, 0.14, lintel - y0, 0.2, stone))
-    add(...dado(i * 0.97, 0.6))
-    add(slab(i * 0.95, sill - 0.12, wall + 0.09, 0.56, 0.12, 0.3, 0xcfcabd))
+    add(...blocks([i * 0.6, y0, wall], [0.14, lintel - y0, 0.2], 5, true, stone))
+    add(slab(i * 0.6, y0, wall, 0.12, lintel - y0, 0.18, shade(stone, 0.6)))
+    add(...dado(i * 0.92, 0.5))
+    // Post between the case and the column.
+    add(slab(i * 1.2, sill, wall - 0.12, 0.08, rail - sill, 0.08, stone))
+    add(...blocks([i * 0.92, sill - 0.12, wall + 0.09], [0.5, 0.12, 0.3], 1, false, 0xd8d3c6))
     // Narrow cases stand forward on either side of the door.
     for (const x of [0.7, 0.86, 1.16]) add(slab(i * x, sill, wall + 0.14, 0.03, 1.75, 0.03, white))
     for (const y of [sill, 2.77]) add(slab(i * 0.93, y, wall + 0.14, 0.48, 0.035, 0.04, white))
@@ -230,7 +223,7 @@ function doorFrame() {
   }
   add(
     slab(0, lintel - 0.06, wall, 1.34, 0.08, 0.2, stone),
-    slab(0, 2.79, wall - 0.03, 1.08, 0.86, 0.06, 0xd9d5ca),
+    slab(0, 2.7, wall - 0.03, 1.08, 0.95, 0.06, 0xd9d5ca),
   )
   add(slab(0, y0, wall + 0.04, 1.1, 0.1, 0.24, 0xb9b3a5))
   // Wrought grille, read from A47961S.
@@ -259,9 +252,9 @@ function doorFrame() {
   return fuse(...parts)
 }
 function doorGlass() {
-  const parts = [slab(0, y0, wall - 0.5, 1.08, 2.6, 0.05, (_x, y) => mix(0x33332f, 0x4a4943, y / 3))]
+  const parts = [slab(0, y0, wall - 0.5, 1.08, 2.95, 0.05, (_x, y) => mix(0x33332f, 0x4a4943, y / 3))]
   for (const i of both) {
-    parts.push(slab(i * 0.55, y0, wall - 0.25, 0.05, 2.6, 0.5, 0x3a3935))
+    parts.push(slab(i * 0.55, y0, wall - 0.25, 0.05, 2.95, 0.5, 0x3a3935))
     parts.push(
       slab(i * 0.93, sill, wall + 0.05, 0.46, 1.74, 0.02, (x, y) =>
         mix(0x8c8b82, 0xc3c0b5, 0.35 * y - 0.3 + 0.3 * cloud(x * 5, y * 4)),
@@ -302,77 +295,97 @@ const doorPane = () =>
     ...both.map((i) => pane(0.44, 1.7, i * 0.93, sill + 0.03, wall + 0.13)),
   ])
 // The south door was the way out.
-function notice() {
-  return fuse(
-    slab(0, 1.24, wall + 0.12, 0.42, 0.68, 0.012, 0xe6e1d3),
-    slab(1.4, 1.62, wall + 0.09, 0.27, 0.13, 0.015, 0xe6e1d3),
-    ...words('SORTIE', 1.4, 1.65, 0.21, 0.065, 0.013, 0x3a3833).map((g) =>
-      g.translate(0, 0, wall + 0.107),
-    ),
+const notice = () =>
+  fuse(
+    slab(0, 1.09, wall + 0.12, 0.47, 0.78, 0.012, 0xe6e1d3),
+    exitPlate().translate(1.43, 1.685, wall + 0.09),
   )
-}
 
-// Column at each corner: a dark shaft between two strings of oval cartouches,
-// a beaded neck and an oval paste stone in a white setting.
+// Column at each corner, read from A47963: a round slate shaft in drums, two
+// strings of ten upright ovals that follow its curve, a ring of beads and a
+// pale bulb that carries the paste stone.
+const shaft = 0.16
 function column() {
+  const joint = (y: number): [number, number][] => [
+    [shaft, y - 0.004],
+    [shaft - 0.005, y - 0.002],
+    [shaft - 0.005, y + 0.002],
+    [shaft, y + 0.004],
+  ]
   const parts: T.BufferGeometry[] = [
     turned(
       [
-        [0.2, y0],
-        [0.2, 0.22],
-        [0.16, 0.28],
-        [0.13, 0.3],
-        [0.13, 2.9],
-        [0.15, 2.93],
-        [0.15, 3.0],
-        [0.11, 3.06],
-        [0.09, 3.14],
-        [0, 3.14],
+        [0.205, y0],
+        [0.205, 0.2],
+        [0.19, 0.225],
+        [0.176, 0.23],
+        [0.176, 0.27],
+        [shaft, 0.28],
+        ...joint(0.95),
+        ...joint(1.72),
+        ...joint(2.4),
+        ...joint(2.66),
+        [shaft, 2.93],
+        [0.172, 2.935],
+        [0.172, 2.955],
+        [0.158, 2.96],
+        [0.158, 3.0],
+        [0.14, 3.045],
+        [0.105, 3.08],
+        [0.075, 3.105],
+        [0.062, 3.14],
+        [0.07, 3.2],
+        [0, 3.2],
       ],
-      14,
-      (_x, y) => (y < 2.92 ? slate : 0xd9d5c8),
+      28,
+      (x, y, z) =>
+        y > 0.275 && y < 2.93
+          ? shade(slate, 0.9 + 0.2 * cloud(x * 9 + z * 5, y * 2.3))
+          : mix(0xc9c4b6, 0xdedace, cloud(x * 12 + z * 9, y * 9)),
     ),
   ]
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2
+  for (let k = 0; k < 26; k++) {
+    const a = (k / 26) * Math.PI * 2
     parts.push(
       painted(
-        new T.SphereGeometry(0.02, 6, 4).translate(0.155 * Math.cos(a), 3.02, 0.155 * Math.sin(a)),
+        new T.SphereGeometry(0.0165, 7, 5).translate(0.17 * Math.cos(a), 2.976, 0.17 * Math.sin(a)),
         white,
       ),
     )
   }
-  // A flat oval with a thread wound on it.
-  const [a, b] = [0.092, 0.104]
-  const cartouche = () => [
-    turned(
-      [
-        [1, 0],
-        [1, 0.6],
-        [0.93, 1],
-        [0.93, 1],
-        [0, 1],
-      ],
-      18,
-      0xc4c1b6,
-    )
-      .rotateX(Math.PI / 2)
-      .scale(a, b, 0.03),
+  // Section of an oval from its middle to its edge: share of the radius, and
+  // height above the shaft. Three grooves leave four raised bands.
+  const section: [number, number][] = [[0, 0.022]]
+  for (const q of [0.29, 0.54, 0.79])
+    section.push([q - 0.035, 0.022], [q - 0.02, 0.011], [q + 0.02, 0.011], [q + 0.035, 0.022])
+  section.push([0.96, 0.022], [1, 0.016], [1, -0.004])
+  const pitch = 0.262,
+    a = 0.084,
+    b = pitch / 2 - 0.001
+  const oval = (side: number, k: number) =>
     sheet(
-      64,
-      2,
+      36,
+      section.length - 1,
       (u, v): V3 => {
-        const t = u * 6 * Math.PI + 1,
-          q = 0.16 + 0.74 * u + 0.17 * (v - 0.5)
-        return [q * a * Math.cos(t), q * b * Math.sin(t), v === 0.5 ? 0.043 : 0.03]
+        const [q, h] = section[Math.round(v * (section.length - 1))]
+        const t = -u * 2 * Math.PI,
+          c = Math.cos(t),
+          s = Math.sin(t)
+        const e = q / (Math.abs(c) ** 2.5 + Math.abs(s) ** 2.5) ** 0.4
+        const turn = side + (a * e * c) / shaft
+        return [
+          (shaft + h) * Math.sin(turn),
+          0.291 + pitch * (k + 0.5) + b * e * s,
+          (shaft + h) * Math.cos(turn),
+        ]
       },
-      0xf1eee4,
-      true,
-    ),
-  ]
-  for (const i of both)
-    for (let k = 0; k < 12; k++)
-      for (const g of cartouche()) parts.push(g.translate(0, 0.33 + k * 0.221, 0.128).rotateY(i * 1.02))
+      (x, y, z) =>
+        shade(
+          Math.hypot(x, z) < shaft + 0.013 ? 0x9d988b : 0xeeeae0,
+          0.93 + 0.1 * cloud(x * 20 + z * 9, y * 14),
+        ),
+    )
+  for (const i of both) for (let k = 0; k < 10; k++) parts.push(oval(i * 0.99, k))
   return fuse(...parts)
 }
 const stoneAt = 3.54
@@ -446,7 +459,7 @@ function cut(k: number) {
 }
 // Frosted panes, each a shade of its own, and hammered glass in the tables.
 const glassTone = [0xebece6, 0xe3e5e0, 0xf0f0ea, 0xe6e8e3, 0xedeee7, 0xdee1dd]
-function domeGlass(side: number) {
+function domeGlass(side: number, shaded: boolean) {
   const parts: T.BufferGeometry[] = []
   for (let k = 0; k < 3; k++) {
     const { outer, inner } = cut(k)
@@ -458,6 +471,22 @@ function domeGlass(side: number) {
         ),
       )
     parts.push(facet(inner, [0xd3d7d3, 0xcbd0cd, 0xd9dcd7][(k + side) % 3]))
+    // The sun behind the dome comes through frosted glass, so the sides turned
+    // away from it stay nearly as pale as the rest. They take the light of the
+    // open sky over them in place of what comes through.
+    if (shaded)
+      for (const g of parts.slice(-5)) {
+        g.attributes.color.array.fill(255)
+        const n = g.attributes.normal
+        const v = new T.Vector3()
+        for (let i = 0; i < n.count; i++) {
+          v.fromBufferAttribute(n, i)
+            .normalize()
+            .lerp(new T.Vector3(0, 1, 0), 0.5)
+            .normalize()
+          n.setXYZ(i, v.x, v.y, v.z)
+        }
+      }
   }
   return fuse(...parts)
 }
@@ -495,19 +524,19 @@ function crown() {
   for (const i of both)
     parts.push(
       painted(
-        new T.BoxGeometry(0.75, 0.03, 0.3)
+        new T.BoxGeometry(0.56, 0.025, 0.24)
           .rotateZ(i * 0.16)
           .rotateY(0.5)
-          .translate(i * 0.6, 9.5, 0.2 * i),
-        0x8f8a7e,
+          .translate(i * 0.62, 9.62, 0.5),
+        0xa9a89f,
       ),
     )
   parts.push(
     turned(
       [
         [0.05, 9.4],
-        [0.05, 9.55],
-        [0, 9.6],
+        [0.05, 9.75],
+        [0, 9.85],
       ],
       8,
       0x5b5a55,
@@ -515,13 +544,59 @@ function crown() {
   )
   return fuse(...parts)
 }
+// Octagon of cut slabs with open joints, on a darker bed.
 function terrace() {
-  const top = new T.CylinderGeometry(dome.terrace, dome.terrace, y0, 8, 1)
-    .rotateY(eighth / 2)
-    .translate(0, y0 / 2, 0)
-  return fuse(
-    painted(top.toNonIndexed(), (x, y, z) => mix(0xd3cdbf, 0xbeb7a8, cloud(x * 1.3, z * 1.3 + y))),
-  )
+  const r = dome.terrace
+  const parts = [
+    painted(
+      new T.CylinderGeometry(r, r, y0 - 0.014, 8, 1)
+        .rotateY(eighth / 2)
+        .translate(0, (y0 - 0.014) / 2, 0),
+      0xa39c8d,
+    ),
+  ]
+  const reach = r * Math.cos(eighth / 2)
+  const long = 1.12,
+    deep = 0.74,
+    gap = 0.004
+  for (let j = -7; j < 7; j++)
+    for (let i = -6; i < 6; i++) {
+      const x = (i + (j % 2 ? 0.5 : 0)) * long,
+        z = j * deep
+      let shape: [number, number][] = [
+        [x + gap, z + gap],
+        [x + long - gap, z + gap],
+        [x + long - gap, z + deep - gap],
+        [x + gap, z + deep - gap],
+      ]
+      // Trim to each side of the octagon.
+      for (let k = 0; k < 8 && shape.length; k++) {
+        const c = Math.cos(k * eighth),
+          s = Math.sin(k * eighth)
+        const over = ([p, q]: [number, number]) => p * c + q * s - reach
+        shape = shape.flatMap((p, n) => {
+          const next = shape[(n + 1) % shape.length],
+            a = over(p),
+            b = over(next)
+          const cut: [number, number][] =
+            a < 0 !== b < 0
+              ? [[p[0] + ((next[0] - p[0]) * a) / (a - b), p[1] + ((next[1] - p[1]) * a) / (a - b)]]
+              : []
+          return a < 0 ? [p, ...cut] : cut
+        })
+      }
+      if (shape.length < 3) continue
+      const g = new T.ExtrudeGeometry(new T.Shape(shape.map(([p, q]) => new T.Vector2(p, -q))), {
+        depth: 0.014,
+        bevelEnabled: false,
+      })
+        .rotateX(-Math.PI / 2)
+        .translate(0, y0 - 0.014, 0)
+      g.deleteAttribute('uv')
+      const tone = mix(0xd2ccbe, 0xe6e1d6, cloud(i * 2.7 + 9, j * 3.3))
+      parts.push(painted(g, (p, _y, q) => shade(tone, 0.95 + 0.08 * cloud(p * 3, q * 3))))
+    }
+  return fuse(...parts)
 }
 // White posts and chains kept visitors off the workshop side.
 function post(chain: boolean) {
@@ -559,14 +634,15 @@ export function diamantaires(_p: Place) {
   whole('crown', crown)
   for (let k = 0; k < 8; k++)
     group(0, 0, 0, k * 45, () => {
-      whole('glass' + (k % 2), () => domeGlass(k % 2))
+      const shaded = k > 0 && k < 5
+      whole('glass' + (k % 2) + shaded, () => domeGlass(k % 2, shaded))
       whole('ribs', domeRibs)
       whole('hood', hoodFrame)
       whole('hood-glass', hoodGlass)
       whole('ground', () => ground(outline).translate(0, 0, wall))
       whole('heap', () => heap().translate(0, 0, wall))
-      const badge = k % 2 ? 'badge1925' : 'badgeSD'
-      whole(badge, () => cast(badge))
+      const mark = k % 2 ? 'year' : 'monogram'
+      whole(mark, () => plaque(mark, wall + 0.034))
       whole('badge-rim', badgeRim)
       if (k % 4 === 0) {
         whole('door', doorFrame)
@@ -587,6 +663,7 @@ export function diamantaires(_p: Place) {
         whole('jewel', jewel, 0, 0, dome.corner)
       })
     })
+  group(-dome.x, 0, -dome.z, 0, ironGates)
   // Along the terrace edge on the avenue side, from north-east to south-east.
   const reach = dome.terrace * Math.cos(eighth / 2) - 0.22
   for (const k of [5, 6, 7])

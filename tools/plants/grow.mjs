@@ -12,13 +12,24 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
-// Two natural horse chestnuts, an elm and a chestnut sheared into a wall
-// along the avenue, as in A45526. Its row runs along x.
+// Two natural horse chestnuts, an elm with a few forked limbs that rise to
+// uneven heads (A46334S, A45560S), and a chestnut sheared into a wall
+// along the avenue, as in A45526. Its row runs along x. Last, the airy tree
+// with feathered leaves beside the main gate (A46137S), read as a locust.
 const forms = [
   { seed: 5, radius: 4.75, lobes: 0.16, lean: 0.03 },
   { seed: 23, radius: 4.55, lobes: 0.2, lean: -0.02 },
-  { seed: 61, radius: 4.1, lobes: 0.24, lean: 0.05, broad: 8.1 },
+  { seed: 72, radius: 3.9, lobes: 0.42, lean: 0.07, broad: 9.6, loose: true },
   { seed: 83, radius: 4.2, lobes: 0, lean: 0.01, wall: { along: 4, half: 2.2, base: 2.5 } },
+  { seed: 19, radius: 4.2, lobes: 0.3, lean: 0.04, broad: 4.8, airy: true },
+  // Drawn, not grown: the old cedar outside the gate (696), and a yew clipped
+  // into a column (A47957S).
+  { seed: 7, habit: 'cedar', cell: 0.5 },
+  { seed: 3, habit: 'yew' },
+  // A young feathery conifer against a wall (A47095).
+  { seed: 11, habit: 'fir' },
+  // A young poplar, feathered nearly to the ground (A46139S, A46203S).
+  { seed: 29, habit: 'poplar' },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -47,13 +58,34 @@ const turn = (v, k, a) => {
   return [0, 1, 2].map((i) => v[i] * c + x[i] * s + k[i] * d)
 }
 
-const cell = 0.3, nx = 48, ny = 48
+let cell = 0.3
+const nx = 48, ny = 48
 const slot = (x, y, z) => {
   const i = Math.floor(x / cell) + nx / 2, j = Math.floor(y / cell), k = Math.floor(z / cell) + nx / 2
   return i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nx ? -1 : (j * nx + k) * nx + i
 }
 
-function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
+// Every limb carries the wood of its twigs.
+function girth(live, thin, power, base) {
+  const area = new Float64Array(live.length)
+  const tips = new Uint8Array(live.length).fill(1)
+  for (let i = live.length - 1; i >= 0; i--) {
+    if (tips[i]) area[i] = thin ** power
+    if (i) {
+      area[live[i].parent] += area[i]
+      tips[live[i].parent] = 0
+    }
+  }
+  const fit = (base / area[6] ** (1 / power))
+  live.forEach((n, i) => {
+    const r = area[i] ** (1 / power)
+    n.r = r * (1 + (fit - 1) * Math.min(1, r / 0.06))
+    n.tip = tips[i]
+    if (n.p[1] < 1) n.r *= 1 + 0.3 * (1 - n.p[1]) ** 2
+  })
+}
+
+function growWood({ seed, radius, lobes, lean, broad = 6.6, wall, airy, loose }) {
   const rnd = random(seed)
   const [pa, pb, pc] = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28]
   // Room between the neighbours of the row, broadest at mid height. Limbs
@@ -63,11 +95,11 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     const a = Math.atan2(p[2], p[0])
     const t = (p[1] - broad) / (p[1] > broad ? height + 0.4 - broad : broad - 1.6)
     const r = radius * (1 + lobes * Math.sin(2 * a + pa + 0.4 * p[1]) * 0.7 + lobes * Math.sin(3 * a + pb - 0.7 * p[1]) * 0.6 + 0.07 * Math.sin(7 * a + 2.1 * p[1] + pc))
-    return Math.hypot(p[0], p[2]) / (r * Math.sqrt(Math.max(0.02, 1 - Math.min(1, Math.abs(t)) ** 2.4)))
+    return Math.hypot(p[0], p[2]) / (r * Math.sqrt(Math.max(0.02, 1 - Math.min(1, Math.abs(t)) ** (airy && t > 0 ? 1.3 : 2.4))))
   }
   const nodes = [{ p: [0, 0, 0], d: [lean, 1, 0], parent: -1, kids: [], order: 0, born: 0 }]
   // A nursery tree arrives as a clean pole.
-  for (let i = 1; i <= 9; i++) {
+  for (let i = 1; i <= (airy ? 7 : 9); i++) {
     const last = nodes[i - 1]
     const d = unit(add(last.d, [rnd() - 0.5, 1.2, rnd() - 0.5], 0.12))
     last.next = i
@@ -80,7 +112,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     for (const n of nodes) {
       if (n.dead || !n.leafy) continue
       for (let q = 0; q <= 5; q++) {
-        const s = 0.115 * 1.9 ** -q
+        const s = (airy ? 0.066 : loose ? 0.1 : 0.115) * 1.9 ** -q
         for (let u = -q; u <= q; u++)
           for (let w = -q; w <= q; w++) {
             const k = slot(n.p[0] + u * cell, n.p[1] - q * cell, n.p[2] + w * cell)
@@ -93,7 +125,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     const k = slot(...p)
     const s = k < 0 ? 1 : shade[k]
     const past = room(p)
-    return Math.max(0, 1.0 - s + 0.15) * Math.max(0, Math.min(1, (1.13 - past) * 5)) * (p[1] > 2.6 ? 1 : 0)
+    return Math.max(0, 1.0 - s + 0.15) * Math.max(0, Math.min(1, (1.13 - past) * 5)) * (p[1] > (airy || loose ? 2 : 2.6) ? 1 : 0)
   }
   // Brightest direction around a bud.
   const seek = (p, d) => {
@@ -123,7 +155,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
         n.count += nodes[n.next].count
       }
       // One dormant side bud per joint for three years.
-      n.bud = i > 6 && !n.kids.length && year - n.born <= 3 && n.next !== undefined ? lightAt(n.p) * 0.8 : 0
+      n.bud = i > 6 && !n.kids.length && year - n.born <= (airy ? 5 : 3) && n.next !== undefined ? lightAt(n.p) * 0.8 : 0
       for (const k of n.kids)
         if (!nodes[k].dead) {
           n.side += nodes[k].sum
@@ -138,8 +170,8 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
       n.kids.forEach(kill)
     }
     // Apical control fades as the tree matures and the leader dissolves.
-    const control = year < 9 ? 0.56 : 0.47
-    nodes[0].v = 2.6 * nodes[0].sum
+    const control = airy ? 0.64 : loose ? (year < 7 ? 0.54 : 0.41) : year < 9 ? 0.56 : 0.47
+    nodes[0].v = (airy ? 2.3 : loose ? 2.5 : 2.6) * nodes[0].sum
     const live = nodes.length
     for (let i = 0; i < live; i++) {
       const n = nodes[i]
@@ -161,7 +193,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
         // their own level, which layers the crown.
         const roll = n.order && Math.abs(n.d[1]) < 0.75 ? (i % 2 ? 0 : Math.PI) + (rnd() - 0.5) * 0.9 : i * 2.4
         const out = turn(flat, n.d, roll)
-        grown.push([unit(add(n.d, out, n.order ? 0.85 + 0.4 * rnd() : 1.0 + 0.5 * rnd())), (n.v * (1 - control) * n.bud) / total, true])
+        grown.push([unit(add(n.d, out, n.order ? 0.85 + 0.4 * rnd() : (airy ? 1.5 : 1.0) + 0.5 * rnd())), (n.v * (1 - control) * n.bud) / total, true])
       }
       for (const [d0, v, lateral] of grown) {
         const many = Math.min(3, Math.floor(v))
@@ -169,7 +201,11 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
         const order = n.order + (lateral ? 1 : 0)
         for (let m = 0; m < many; m++) {
           const to = seek(p, d)
-          d = unit(add(add(add(d, to, 0.32), [0, 1, 0], order ? 0.06 : 0.3), [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], 0.42))
+          d = unit(add(add(add(d, to, airy ? 0.2 : 0.32), [0, 1, 0], order ? (airy ? 0.03 : 0.06) : airy ? 0.6 : 0.3), [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], airy ? 0.6 : loose ? 0.55 : 0.42))
+          // A bough does not double back towards the trunk.
+          const r = Math.hypot(p[0], p[2]) || 1
+          const back = (d[0] * p[0] + d[2] * p[2]) / r
+          if (order && order < 3 && r > 0.5 && back < 0.15) d = unit(add(d, [p[0] / r, 0, p[2] / r], (0.15 - back) * (order > 1 ? 0.5 : 0.9)))
           p = add(p, d, step * (0.8 + 0.35 * rnd()))
           if (p[1] > height + 0.3 * Math.sin(i) || room(p) > 1.16) break
           const id = nodes.length
@@ -189,23 +225,8 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
     index.set(i, live.length)
     live.push({ ...n, parent: n.parent < 0 ? -1 : index.get(n.parent) })
   })
-  const thin = 0.0068, power = 2.32
-  const area = new Float64Array(live.length)
-  const tips = new Uint8Array(live.length).fill(1)
-  for (let i = live.length - 1; i >= 0; i--) {
-    if (tips[i]) area[i] = thin ** power
-    if (i) {
-      area[live[i].parent] += area[i]
-      tips[live[i].parent] = 0
-    }
-  }
-  const fit = (0.225 / area[6] ** (1 / power))
-  live.forEach((n, i) => {
-    const r = area[i] ** (1 / power)
-    n.r = r * (1 + (fit - 1) * Math.min(1, r / 0.06))
-    n.tip = tips[i]
-    if (n.p[1] < 1) n.r *= 1 + 0.3 * (1 - n.p[1]) ** 2
-  })
+  const thin = airy ? 0.0036 : 0.0068, power = airy ? 2.15 : 2.32
+  girth(live, thin, power, airy ? 0.15 : 0.225)
   // Leaves weigh on long limbs. They bend down and their ends turn up again.
   const shift = live.map(() => 0)
   live.forEach((n, i) => {
@@ -217,7 +238,7 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
   })
   live.forEach((n, i) => (n.at = [n.p[0], n.p[1] + shift[i], n.p[2]]))
   // Each limb is a smooth sweep, not a chain of yearly corrections.
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < (airy ? 1 : 3); k++) {
     const mean = live.map((n) => [...n.at, 1])
     live.forEach((n, i) => {
       if (!i) return
@@ -233,17 +254,193 @@ function growWood({ seed, radius, lobes, lean, broad = 6.6, wall }) {
   return { live, rnd }
 }
 
-export function grow(form) {
-  const { live, rnd } = growWood(form)
+// A limb of `n` joints. `turnTo` bends the heading at each joint.
+function sweep(live, parent, d, length, n, order, turnTo) {
+  const made = []
+  let p = live[parent].p
+  for (let i = 1; i <= n; i++) {
+    d = unit(turnTo(d, i / n))
+    p = add(p, d, length / n)
+    live.push({ p, d, parent, order })
+    made.push((parent = live.length - 1))
+  }
+  return made
+}
+const sprig = (leaves, rnd, p, blade, sky, span, tone) => {
+  blade = unit(blade)
+  const up = unit(add(sky, blade, -dot(sky, blade)))
+  leaves.push({ p, blade, up, span, tone })
+}
+const jitter = (rnd, k) => [(rnd() - 0.5) * k, (rnd() - 0.5) * k, (rnd() - 0.5) * k]
+
+// Limbs leave the trunk rising, level out and hang at the ends. Boughs lie
+// in flat fans, each like a hand with drooping fingers.
+function cedar(rnd) {
+  const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
   const leaves = []
+  const trunk = sweep(live, 0, [0.02, 1, 0], 12.4, 34, 0, (d) => add(d, [rnd() - 0.5, 0.6, rnd() - 0.5], 0.09))
+  for (let k = 0; k < 34; k++) {
+    const t = (k + 0.6 * rnd()) / 34
+    const from = trunk[Math.min(33, Math.floor(4 + 29 * t))]
+    const a = k * 2.39996 + 0.6 * (rnd() - 0.5)
+    const out = [Math.cos(a), 0, Math.sin(a)], side = [-out[2], 0, out[0]]
+    const reach = (1.1 + 10.4 * (1 - t) ** 0.8) * (0.72 + 0.36 * rnd())
+    const rise = 0.75 - 0.3 * t + 0.25 * rnd()
+    const n = Math.max(4, Math.round(reach / 0.42))
+    const limb = sweep(live, from, add(out, [0, rise, 0]), reach, n, 1, (d, u) => add(add(out, jitter(rnd, 0.3)), [0, rise - (rise + 0.38) * u ** 0.75, 0]))
+    limb.forEach((at, i) => {
+      const u = (i + 1) / n
+      if (u < 0.24) return
+      for (const hand of i % 3 ? [1, -1] : [i % 2 ? 1 : -1]) {
+        const long = (0.32 + 0.3 * reach * Math.sin(Math.PI * Math.min(0.94, 0.12 + 0.82 * u))) * (0.6 + 0.6 * rnd())
+        const m = Math.max(2, Math.round(long / 0.42))
+        const lead = add(add(live[at].d, side, hand * (1.15 - 0.55 * u)), [0, 0.1, 0])
+        const bough = sweep(live, at, lead, long, m, 2, (d, v) => add(add(d, jitter(rnd, 0.28)), [0, -0.12 - 0.12 * v, 0]))
+        bough.forEach((q, j) => {
+          const w = live[q]
+          const across = unit(cross(w.d, [0, 1, 0]))
+          for (const s of [1, -1]) {
+            if (rnd() < 0.12) continue
+            const [twig] = sweep(live, q, add(w.d, across, 0.9 * s), 0.3 + 0.25 * rnd(), 1, 3, (d) => add(d, [0, -0.15, 0]))
+            for (const f of [0.15, 0.4, 0.6, 0.8, 1])
+              sprig(leaves, rnd, add(w.p, add(live[twig].p, w.p, -1), f), add(live[twig].d, jitter(rnd, 0.9)), add([0, 1, 0], jitter(rnd, 0.7)), 0.36 + 0.18 * rnd(), 0.02 + 0.3 * rnd())
+          }
+          if (j) sprig(leaves, rnd, w.p, add(w.d, jitter(rnd, 0.7)), add([0, 1, 0], jitter(rnd, 0.6)), 0.42 + 0.16 * rnd(), 0.05 + 0.3 * rnd())
+        })
+      }
+    })
+  }
+  return { live, leaves }
+}
+
+// Steep shoots cut to one smooth face that has since grown out a little.
+export const yewRadius = 2.3
+function yew(rnd) {
+  const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
+  const leaves = []
+  const trunk = sweep(live, 0, [0, 1, 0], 12, 40, 0, (d) => add(d, [rnd() - 0.5, 0.8, rnd() - 0.5], 0.06))
+  const face = (y, a) => {
+    const t = Math.max(0, Math.min(1, y / 12.9))
+    const lump = 1 + 0.05 * Math.sin(2 * a + 0.9 * y) + 0.04 * Math.sin(5 * a - 1.7 * y) + 0.03 * Math.sin(9 * a + 3.1 * y)
+    return yewRadius * lump * (0.9 + 0.1 * Math.min(1, t * 6)) * Math.max(0.03, 1 - t ** 1.75) ** 0.75
+  }
+  for (let k = 0; k < 620; k++) {
+    const y = 0.25 + 12.45 * ((k + rnd()) / 620)
+    const a = k * 2.39996 + 0.5 * rnd()
+    const r = face(y, a)
+    const goal = [r * Math.cos(a), y, r * Math.sin(a)]
+    const root = trunk[Math.max(0, Math.min(39, Math.floor(((y - 0.9 * r) / 12) * 40)))]
+    const way = add(goal, live[root].p, -1), far = Math.hypot(...way)
+    const limb = sweep(live, root, way, Math.max(0.2, far - 0.25), Math.max(2, Math.ceil(far / 0.5)), 1, (d, u) => add(add(add(way, [0, 1, 0], (u - 0.5) * 0.4 * far), [0, 0, 0]), jitter(rnd, 0.06 * far)))
+    const tip = live[limb.at(-1)]
+    for (let j = 0; j < 26; j++) {
+      // Sprigs share out the face around the end of their shoot.
+      const h = Math.min(12.85, Math.max(0.08, tip.p[1] + (rnd() - 0.5) * 1.3))
+      const b = Math.atan2(tip.p[2], tip.p[0]) + ((rnd() - 0.5) * 1.1) / Math.max(0.5, r)
+      const deep = j % 3 ? 0.22 * rnd() : 0.7 * rnd()
+      const q = Math.max(0.02, face(h, b) - deep + (rnd() < 0.05 ? 0.2 : 0))
+      const out = [Math.cos(b), 0.12 + 1.4 * (h / 12.9) ** 5, Math.sin(b)]
+      sprig(leaves, rnd, [q * Math.cos(b), h, q * Math.sin(b)], add(add(out, [0, 0.9, 0]), jitter(rnd, 1.3)), add(out, jitter(rnd, 0.9)), 0.36 + 0.14 * rnd(), 0.12 + 0.3 * rnd() + (deep < 0.05 ? 0.15 : 0))
+    }
+  }
+  return { live, leaves }
+}
+
+// Short uneven limbs with drooping ends. The trunk shows between them.
+export const firRadius = 2.6
+function fir(rnd) {
+  const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
+  const leaves = []
+  const trunk = sweep(live, 0, [0, 1, 0], 12.6, 44, 0, (d) => add(d, [rnd() - 0.5, 0.8, rnd() - 0.5], 0.07))
+  for (let k = 0; k < 165; k++) {
+    const t = (k + rnd()) / 165
+    const from = trunk[Math.min(43, Math.floor(2 + 42 * t))]
+    const a = k * 2.39996 + rnd()
+    const out = [Math.cos(a), 0, Math.sin(a)], side = [-out[2], 0, out[0]]
+    const reach = (0.3 + 2.5 * (1 - t) ** 0.75 * Math.min(1, 0.55 + 4 * t)) * (0.45 + 0.65 * rnd())
+    const n = Math.max(2, Math.round(reach / 0.3))
+    const limb = sweep(live, from, add(out, [0, 0.7, 0]), reach, n, 1, (d, u) => add(add(out, jitter(rnd, 0.35)), [0, 0.65 + 0.7 * t - 1.0 * u, 0]))
+    limb.forEach((at, i) => {
+      const u = (i + 1) / n
+      for (const hand of [1, -1]) {
+        if (rnd() < 0.12) continue
+        const long = (0.25 + 0.42 * reach * (1 - 0.65 * u)) * (0.6 + 0.6 * rnd())
+        const twig = sweep(live, at, add(live[at].d, side, hand * (1.1 - 0.4 * u)), long, Math.max(1, Math.round(long / 0.3)), 2, (d) => add(add(d, jitter(rnd, 0.3)), [0, -0.12, 0]))
+        for (const q of twig)
+          for (let j = 0; j < 6; j++)
+            sprig(leaves, rnd, add(live[q].p, add(live[live[q].parent].p, live[q].p, -1), rnd() * 0.9), add(live[q].d, jitter(rnd, 1.5)), add([0, 1, 0], jitter(rnd, 0.9)), 0.26 + 0.14 * rnd(), 0.15 + 0.4 * rnd())
+      }
+      sprig(leaves, rnd, live[at].p, add(live[at].d, jitter(rnd, 0.8)), [0, 1, 0], 0.32 + 0.12 * rnd(), 0.4 + 0.3 * rnd())
+    })
+  }
+  return { live, leaves }
+}
+
+// Limbs rise steeply all the way up one straight leader. Long and short ones
+// alternate, so the outline is ragged and the sky shows through near the top.
+function poplar(rnd) {
+  const live = [{ p: [0, 0, 0], d: [0, 1, 0], parent: -1, order: 0 }]
+  const leaves = []
+  const trunk = sweep(live, 0, [0, 1, 0], 12.5, 46, 0, (d) => add(d, [rnd() - 0.5, 0.7, rnd() - 0.5], 0.09))
+  const spray = (at, thick) => {
+    const from = live[live[at].parent].p
+    for (let j = 0; j < thick; j++) {
+      const a = rnd() * 6.28
+      const out = unit([Math.cos(a) + 0.9 * live[at].d[0], 0.5 * rnd() - 0.25, Math.sin(a) + 0.9 * live[at].d[2]])
+      const p = add(add(from, add(live[at].p, from, -1), rnd()), out, 0.08 + 0.13 * rnd())
+      // Blades hang from long stalks and turn a face to the light.
+      sprig(leaves, rnd, p, add(add(out, [0, -0.45, 0]), jitter(rnd, 0.6)), add(add(out, [0, 0.9, 0]), jitter(rnd, 0.9)), 0.19 + 0.11 * rnd(), 0.3 + 0.4 * rnd() + 0.2 * Math.sin(at * 1.7))
+    }
+  }
+  const limbs = 78
+  const [pa, pb] = [rnd() * 6.28, rnd() * 6.28]
+  for (let k = 0; k < limbs; k++) {
+    const t = (k + rnd()) / limbs
+    const at = trunk[Math.min(45, Math.floor(2 + 43.5 * t))]
+    const a = k * 2.39996 + 0.7 * (rnd() - 0.5)
+    const out = [Math.cos(a), 0, Math.sin(a)], side = [-out[2], 0, out[0]]
+    // Broadest a third of the way up, then a long blunt cone.
+    const full = Math.min(1, 0.62 + 1.5 * t) * (1 - t) ** 0.62 * 1.22
+    const reach = 2.95 * full * (0.62 + 0.42 * rnd()) * (1 + 0.16 * Math.sin(3 * a + pa + 5 * t) + 0.12 * Math.sin(2 * a + pb - 9 * t)) + 0.3
+    const long = reach * 1.28
+    const n = Math.max(3, Math.round(long / 0.28))
+    const rise = 0.75 + 0.75 * t
+    const limb = sweep(live, at, add(out, [0, rise, 0]), long, n, 1, (d, u) => add(add(out, jitter(rnd, 0.5)), [0, rise + 0.45 * u - 0.35 * (1 - t) * u, 0]))
+    limb.forEach((q, i) => {
+      const u = (i + 1) / n
+      if (u < 0.16) return
+      for (const hand of [1, -1]) {
+        if (rnd() < 0.2) continue
+        const span = (0.3 + 0.3 * reach * (1 - 0.7 * u)) * (0.55 + 0.75 * rnd())
+        const twig = sweep(live, q, add(live[q].d, add(side, [0, 0.5 * rnd() - 0.1, 0]), hand * (1.15 - 0.4 * u)), span, Math.max(1, Math.round(span / 0.26)), 2, (d) => add(add(d, jitter(rnd, 0.45)), [0, 0.12, 0]))
+        for (const w of twig) spray(w, 8)
+      }
+      spray(q, 6)
+    })
+  }
+  for (const q of trunk.slice(36)) spray(q, 14)
+  return { live, leaves }
+}
+
+function shaped({ seed, habit }) {
+  const rnd = random(seed)
+  const { live, leaves } = { cedar, yew, fir, poplar }[habit](rnd)
+  girth(live, habit === 'cedar' ? 0.008 : 0.006, 2.2, { cedar: 0.34, yew: 0.16, fir: 0.12, poplar: 0.15 }[habit])
+  for (const n of live) n.at = [...n.p]
+  return { live, rnd, leaves }
+}
+
+export function grow(form) {
+  cell = form.cell ?? 0.3
+  const { live, rnd, leaves = [] } = form.habit ? shaped(form) : growWood(form)
   const kids = live.map(() => 0)
   live.forEach((n) => n.parent >= 0 && kids[n.parent]++)
   live.forEach((n, i) => {
-    if (i < 10) return
+    if (i < 10 || form.habit) return
     const last = 20 - n.born
     // A rosette closes every shoot, in pairs at right angles, and the
     // joints of the last two summers still carry a leaf or two.
-    const count = n.tip ? 12 + Math.floor(rnd() * 4) : last < 7 && n.r < 0.02 ? 3 : 0
+    const count = form.airy || form.loose ? (n.tip ? 7 : last < 9 && n.r < 0.02 ? 4 : 0) : n.tip ? 12 + Math.floor(rnd() * 4) : last < 7 && n.r < 0.02 ? 3 : 0
     if (!count) return
     const from = live[n.parent].at
     const axis = unit(add(n.at, from, -1))
@@ -256,7 +453,7 @@ export function grow(form) {
       // settle in one loose layer.
       out = unit([out[0] + axis[0] * 0.55, out[1] * 0.45 + axis[1] * 0.3 - 0.05, out[2] + axis[2] * 0.55])
       const stalk = 0.07 + 0.15 * rnd() + 0.018 * Math.floor(j / 2)
-      const span = (n.tip ? 0.215 : 0.185) + 0.095 * rnd()
+      const span = (form.airy ? 0.14 : form.loose ? 0.17 : n.tip ? 0.215 : 0.185) + 0.095 * rnd()
       const p = add(add(n.at, axis, -0.035 * Math.floor(j / 2)), out, stalk)
       const blade = unit([out[0], out[1] - 0.18 - 0.4 * rnd(), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
@@ -281,7 +478,7 @@ export function grow(form) {
     density.fill(0)
     total = 0
     for (const l of leaves) {
-      l.area = 0.33 * l.span ** 2
+      l.area = (form.airy || (form.habit && form.habit !== 'poplar') ? 0.16 : 0.33) * l.span ** 2
       total += l.area
       const k = slot(...l.p)
       if (k >= 0) density[k] += l.area / cell ** 3
@@ -296,7 +493,7 @@ export function grow(form) {
       if (k >= 0) depth += density[k] * 0.2
       // The neighbours in the row, as a loose hedge around the crown.
       const r = Math.hypot(q[0], q[2])
-      if (r > 5 && r < 9 && q[1] > 3 && q[1] < 10.5) depth += 0.09
+      if (!form.airy && !form.habit && r > 5 && r < 9 && q[1] > 3 && q[1] < 10.5) depth += 0.09
     }
     return depth
   }
@@ -307,7 +504,7 @@ export function grow(form) {
   }
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
-  const wanted = 24000
+  const wanted = form.airy ? 24000 : form.habit ? 24000 : 24000
   console.log(leaves.length, 'grown')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
   leaves.sort((a, b) => b.worth - a.worth)
@@ -323,7 +520,8 @@ export function grow(form) {
   // Morton order read in bit-reversed steps: every prefix covers the crown.
   const code = ({ p }) => {
     let c = 0
-    const v = [p[0] + 7, p[1], p[2] + 7].map((x) => Math.min(63, Math.max(0, Math.floor((x / 14) * 64))))
+    const wide = (14 * cell) / 0.3
+    const v = [p[0] + wide / 2, p[1], p[2] + wide / 2].map((x) => Math.min(63, Math.max(0, Math.floor((x / wide) * 64))))
     for (let b = 5; b >= 0; b--) for (const x of v) c = c * 2 + ((x >> b) & 1)
     return c
   }
@@ -375,6 +573,12 @@ export function pack(trees) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const only = process.argv.find((a) => a.startsWith('--only='))
+  if (only) {
+    // Try one form without waiting for the others. It writes nothing.
+    console.log(JSON.stringify(grow(forms[only.slice(7)]).stats))
+    process.exit()
+  }
   const trees = forms.map(grow)
   const raw = pack(trees)
   const file = new URL('../../src/trees.bin', import.meta.url)

@@ -8,6 +8,8 @@ import { solid } from '../signs/solid.ts'
 export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
+  | 'roughcast'
+  | 'daub'
   | 'stone'
   | 'wood'
   | 'weave'
@@ -17,8 +19,8 @@ export type Finish =
   | 'glass'
   | 'lattice'
   | 'leaf'
-  | 'lawn'
   | 'pane'
+  | 'cloth'
 type Part = {
   count: number
   room: number
@@ -73,10 +75,6 @@ export class Form {
     this.tint.set(colour).multiplyScalar(scale)
     return this
   }
-  // Lawn slices carry their height, from soil to tip, in place of a colour.
-  level(t: number) {
-    this.tint.setRGB(t, 1, 1)
-  }
   // Bearing is clockwise from above, like the kit and the site plan.
   at(x: number, y: number, z: number, bearing: number, fn: () => void, tilt = 0) {
     const previous = this.frame
@@ -90,6 +88,22 @@ export class Form {
     this.frame = previous
     this.turn.setFromMatrix4(previous)
   }
+  private calm?: { way: T.Vector3; amount: number }
+  // Turn every normal made by `fn` towards one direction, or straight away from
+  // it on the far side. A bar thinner than a pixel then has one tone all round.
+  // With a bright edge on it, that edge would break up into sparks at a distance.
+  steady(way: XYZ, amount: number, fn: () => void) {
+    this.calm = { way: new T.Vector3(...way).applyMatrix3(this.turn).normalize(), amount }
+    fn()
+    this.calm = undefined
+  }
+  // Everything drawn so far grows about the origin, and its surface with it.
+  enlarge(k: number) {
+    for (const part of this.parts.values()) {
+      for (let i = 0; i < part.count * 3; i++) part.p[i] *= k
+      for (let i = 0; i < part.count * 2; i++) part.uv[i] *= k
+    }
+  }
   private vertex(part: Part, p: XYZ, n: T.Vector3, u: number, v: number) {
     const e = this.frame.elements,
       [x, y, z] = p
@@ -100,6 +114,14 @@ export class Form {
     part.p[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
     part.p[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
     q.copy(n).applyMatrix3(this.turn)
+    if (this.calm) {
+      const { way, amount } = this.calm
+      q.multiplyScalar(1 - amount).addScaledVector(
+        way,
+        q.dot(way) < -0.2 * (1 - amount) ? -amount : amount,
+      )
+      q.normalize()
+    }
     part.n[i] = q.x
     part.n[i + 1] = q.y
     part.n[i + 2] = q.z
@@ -115,7 +137,7 @@ export class Form {
     return part
   }
   // Project onto the dominant plane when no chart is supplied.
-  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[]) {
+  tri(a: XYZ, b: XYZ, c: XYZ, normals?: T.Vector3[], uv?: number[], tints?: XYZ[]) {
     const part = this.target()
     ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
@@ -132,6 +154,7 @@ export class Form {
     const list = [a, b, c]
     for (let i = 0; i < 3; i++) {
       const [u, v] = uv ? [uv[2 * i], uv[2 * i + 1]] : chart(list[i])
+      if (tints) this.tint.setRGB(...tints[i])
       this.vertex(part, list[i], normals?.[i] ?? face, u, v)
     }
   }
@@ -142,8 +165,15 @@ export class Form {
   }
   // y is the base, x and z the centre. A small arris catches the light.
   box(x: number, y: number, z: number, w: number, h: number, d: number, arris = 0) {
+    const before = this.upright
     this.upright = this.finish === 'wood' && h > Math.max(w, d)
     this.block(x, y, z, w, h, d, arris)
+    this.upright = before
+  }
+  // Boards that stand on end, drawn by any primitive that has no chart.
+  standing(fn: () => void) {
+    this.upright = true
+    fn()
     this.upright = false
   }
   private block(x: number, y: number, z: number, w: number, h: number, d: number, arris: number) {
@@ -255,8 +285,11 @@ export class Form {
         const [s, c, m] = ring(i),
           [S, C, M] = ring(i + 1)
         const p = (sn: number, cs: number, h: number, rr: number): XYZ => [x + rr * sn, h, z + rr * cs]
-        const normal = (sn: number, cs: number, e: number, f: number) =>
-          new T.Vector3(sn * e, -f, cs * e).normalize()
+        // Flutes drawn finely enough also turn their normals.
+        const normal = (sn: number, cs: number, e: number, f: number) => {
+          const lean = sides >= 4 * lobes && lobes ? wave * lobes * Math.sin(Math.atan2(sn, cs) * lobes) : 0
+          return new T.Vector3((sn + cs * lean) * e, -f, (cs - sn * lean) * e).normalize()
+        }
         const a = p(s, c, y, r * m),
           b = p(S, C, y, r * M),
           d = p(S, C, Y, R * M),

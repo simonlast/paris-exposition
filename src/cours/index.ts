@@ -1,22 +1,71 @@
+import { flowers, horticulture } from '../albert/horticulture.ts'
+import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { asieFrame, asieFront, asiePavilion, asiePictures } from '../albert/asie.ts'
+import { asie } from '../albert/asiePlan.ts'
+import { colonialFrame, colonialGlass, colonialPavilion } from '../albert/colonial.ts'
+import { court, courtFrame, courtGlazes } from '../albert/court.ts'
+import { africaFrame, africaPavilion } from '../albert/africa.ts'
+import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
-import { within } from '../kit.ts'
+import { thinsBy } from '../renderer/joined.ts'
+import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
 import { stillWater, poolLayer } from './pool.ts'
 import { coursMaterials } from './materials.ts'
-import { czechLawn, czechPavilion } from './czech.ts'
+import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
-import { monaco, monacoPavilion, sgraffiti } from './monaco.ts'
+import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
+import { alsace, alsaceGarden } from '../outer/alsace.ts'
+import { bretonHouse } from '../outer/bretagne.ts'
+import { bretonGarden } from '../outer/bretagneGarden.ts'
+import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
+import { espritGrounds } from '../outer/espritGarden.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
-import { halteRelais } from '../outer/halteRelais.ts'
+import { halteLawn, halteRelais } from '../outer/halteRelais.ts'
 import { orsayCanvas, porteOrsay } from '../outer/porteOrsay.ts'
+import { tourism } from '../outer/tourism.ts'
+import { britishRidge, britishBody, britishLawn } from '../britishBody.ts'
+import { britishRooms, britishTent } from '../britishRooms.ts'
+import { britishFrame } from '../britishMetal.ts'
 import { outerFrames } from '../outer/frames.ts'
+import { porteAlbert } from '../gates/albert.ts'
+import {
+  bills,
+  fabertLamps,
+  fence,
+  fenceNails,
+  fenceStretch,
+  metroEntrance,
+  stretchNailing,
+} from '../gates/fence.ts'
+import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
+import { porteMaubourg } from '../gates/maubourg.ts'
+import { porteVictor } from '../gates/victor.ts'
+import { gateFrames, streetFrames, type Gate, type Street } from '../gates/frames.ts'
+import { porteConstantine } from '../gates/constantine.ts'
+import { patioMosaic, porteDominiqueConstantine } from '../gates/dominiqueConstantine.ts'
+import { dominiquePaper, porteDominiqueFabert } from '../gates/dominiqueFabert.ts'
+import { porteFabert } from '../gates/fabert.ts'
+import { porteGrenelle } from '../gates/grenelle.ts'
+import {
+  archFrames,
+  archPapers,
+  goodsReach,
+  jouetForms,
+  jouetFrames,
+  lawnBlades,
+  pictures,
+  villageFrame,
+  cafeFrame,
+  cafeChairs,
+} from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -59,12 +108,12 @@ export const planting = { near: 45, least: 0.12 }
 function thin(mesh: T.Mesh) {
   const total = mesh.geometry.index!.count / 3
   const centre = new T.Vector3()
+  const kept = (distance: number) =>
+    Math.min(1, Math.max(planting.least, planting.near / Math.max(1, distance)))
+  thinsBy(mesh, kept)
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
-    const share = Math.min(
-      1,
-      Math.max(planting.least, planting.near / Math.max(1, centre.distanceTo(camera.position))),
-    )
+    const share = kept(centre.distanceTo(camera.position))
     mesh.geometry.setDrawRange(0, 3 * Math.ceil(total * share))
   }
 }
@@ -80,6 +129,42 @@ export const coursForms = {
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
+  // The street gates of the esplanade, see src/gates.
+  'Porte Université-Constantine': () => porteConstantine(),
+  'Porte Université-Fabert': () => porteFabert(),
+  'Porte Saint-Dominique-Fabert': porteDominiqueFabert,
+  'Porte Saint-Dominique-Constantine': porteDominiqueConstantine,
+  'Porte Grenelle-Fabert': () => porteGrenelle(91),
+  'Porte Grenelle-Constantine': () => porteGrenelle(92),
+  'Porte de Latour-Maubourg': () => porteMaubourg(93),
+  'Porte Victor-Emmanuel III': () => porteVictor(94),
+  'Porte Albert Ier': porteAlbert,
+  // The Cours Albert Ier, see src/albert.
+  Horticulture: horticulture,
+  Asie: asiePavilion,
+  Colonial: colonialPavilion,
+  'Flower court': court,
+  Afrique: africaPavilion,
+  Maghreb: maghrebPavilion,
+  'Maghreb green': maghrebGreen,
+  'Fence stretch': fenceStretch,
+  'Nails stretch': stretchNailing,
+  'Métro Invalides': metroEntrance,
+  'Lamps Fabert': fabertLamps,
+  // The Village du jouet, see src/jouet.
+  ...jouetForms,
+  ...(Object.fromEntries(fenceRuns.map((k) => [k, () => fence(k)])) as Record<FenceRun, () => Form>),
+  ...(Object.fromEntries(
+    nailForms.map(({ name, run, piece }) => [name, () => fenceNails(run, piece)]),
+  ) as Record<`Nails ${string}`, () => Form>),
+  Tourisme: () => tourism(),
+  "Maison d'Alsace": () => alsace(),
+  "L'Art en Alsace": () => artAlsace(),
+  Bretagne: () => bretonHouse(),
+  Britain: () => britishBody(),
+  'Britain inside': () => britishRooms(),
+  'Britain tent': () => britishTent(),
+  'Britain ridge': () => britishRidge(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -90,6 +175,7 @@ export function castForm(name: CoursForm): Casting[] {
     return { finish, geometry, matrix }
   })
 }
+const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
@@ -101,12 +187,30 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       const mesh = new T.Mesh(geometry, materials[finish])
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
-      mesh.castShadow =
-        finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
-      mesh.receiveShadow = true
+      mesh.castShadow = finish !== 'lattice' && finish !== 'pane' && finish !== 'glass'
+      // The lantern's own bars and roofs would blot the glass with shadow. In
+      // the photographs a facet turned to the sun is evenly bright.
+      mesh.receiveShadow = finish !== 'lattice'
+      // Thin cotton under the roof lights. The day shines through it.
+      if (name === 'Britain tent') {
+        mesh.castShadow = false
+        mesh.userData.sheer = true
+      }
+      if (name === 'Britain ridge') mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
-      scene.add(mesh)
+      const reach = goodsReach[name] ?? (nailNames.has(name) ? nailReach : 0)
+      if (!reach) {
+        scene.add(mesh)
+        continue
+      }
+      const lod = new T.LOD()
+      lod.applyMatrix4(mesh.matrix)
+      mesh.position.set(0, 0, 0)
+      mesh.quaternion.identity()
+      mesh.scale.set(1, 1, 1)
+      lod.addLevel(mesh, 0).addLevel(new T.Object3D(), reach, 0.05)
+      scene.add(lod)
     }
   }
   add('Poland', frames.poland, true)
@@ -117,10 +221,72 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
   within(frames.monaco, sgraffiti)
+  within(frames.monaco, monacoChairs)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
+  within(outerFrames["L'Esprit Nouveau"](), espritGrounds)
+  for (const frame of archFrames) within(frame(), archPapers)
+  within(villageFrame(), pictures)
+  within(villageFrame(), lawnBlades)
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
+  within(frames.czech, czechChairs)
+  within(cafeFrame(), cafeChairs)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  for (const name of ['Britain', 'Britain inside', 'Britain tent', 'Britain ridge'] as const)
+    add(name, britishFrame())
+  within(outerFrames['Halte-relais'](), halteLawn)
+  within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
+  within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
+  add('Horticulture', hallFrame())
+  add('Afrique', africaFrame())
+  add('Asie', asieFrame())
+  within(asieFrame(), asiePictures)
+  within(asieFrame().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(asie.front, 0, 0)), asieFront)
+  add('Colonial', colonialFrame())
+  within(colonialFrame(), colonialGlass)
+  add('Flower court', courtFrame())
+  within(courtFrame(), courtGlazes)
+  add('Maghreb', maghrebFrame())
+  add('Maghreb green', maghrebFrame())
+  within(maghrebFrame(), maghrebTiles)
+  within(hallFrame(), () => group(0, 0, 0, 90, flowers))
+  for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
+  for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  // The far banks share one stretch of boards.
+  for (const name of ['Fence stretch', 'Nails stretch'] as const)
+    for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name))
+      copies.forEach(({ x, z, bearing, scale }, i) => {
+        const mesh = new T.Mesh(geometry, materials[finish])
+        mesh.name = `${name} ${i} · ${finish}`
+        mesh.castShadow = mesh.receiveShadow = name === 'Fence stretch'
+        const at = new T.Matrix4()
+          .makeRotationY((-bearing * Math.PI) / 180)
+          .setPosition(x, 0, z)
+          .scale(new T.Vector3(scale, 1, 1))
+          .multiply(matrix)
+        if (name === 'Fence stretch') {
+          mesh.applyMatrix4(at)
+          scene.add(mesh)
+          return
+        }
+        const lod = new T.LOD()
+        lod.applyMatrix4(at)
+        lod.addLevel(mesh, 0).addLevel(new T.Object3D(), stretch / 2 + 10, 0.05)
+        scene.add(lod)
+      })
+  for (const { name, run } of nailForms) add(name as CoursForm, streetFrames[run]())
+  for (const [name, frame] of Object.entries(jouetFrames)) add(name as CoursForm, frame())
+  const { x, z, hang } = bills()
+  within(
+    streetFrames['Fence Fabert middle']().multiply(
+      new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(x, 0, z),
+    ),
+    hang,
+  )
+  within(britishFrame(), britishLawn)
+  within(outerFrames["Maison d'Alsace"](), alsaceGarden)
+  within(outerFrames["L'Art en Alsace"](), artAlsaceGarden)
+  within(outerFrames.Bretagne(), bretonGarden)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)

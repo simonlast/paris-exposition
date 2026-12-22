@@ -1,7 +1,8 @@
 import { bowSeat } from './bowSeat.ts'
-import { branchGeometry } from './treeGeometry.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes } from './planter.ts'
+import { carnationSides } from './carnations.ts'
+import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { group, box, beam, drum, relief, both } from './kit.ts'
@@ -12,8 +13,8 @@ import { waterLevel } from './renderer/riverCamera.ts'
 // +x toward the bridge, +z toward the left bank. Colours are estimates.
 const milk = 0xf1e9d8,
   iron = 0x536062,
-  navy = 0x3d506f,
-  wine = 0x954739
+  navy = 0x3f4960,
+  wine = 0x985437 // rust, against the white posts in A73765X
 const halfBeam = 2.5
 // Metres from the abutment wall to the edge moulding, inferred from
 // the registered waterlines and quay landings. The eastern strip differs.
@@ -674,51 +675,38 @@ function delicesSkin(deck: number) {
 }
 
 const deckThickness = 0.15
-function framedCabin(left: number, right: number, y: number, blue: boolean) {
-  const paint = blue ? navy : wine
-  const n = blue ? 7 : 10
-  const width = blue ? 1.47 : 1.12
+// Délices. The blue barge has its own windows and paint in carnations.ts.
+function framedCabin(left: number, right: number, y: number) {
+  const n = 10
+  const width = 1.12
+  const span = right - left
+  const pitch = span / n
+  const top = 1.905
+  box(left + span / 2, 0.58, 0, span, y - 0.58 - deckThickness, 4.52, 0x3a4144)
+  box(left - 0.045, 0.5, 0, 0.09, y - 0.65, 4.96, wine)
+  for (const s of both)
+    for (let j = 0; j < n; j++) {
+      const x = left + (j + 0.5) * pitch
+      box(x, 0.52, s * 2.493, width + 0.18, 0.085, 0.13, milk)
+      if (j % 3 !== 0) box(x, 0.6, s * 2.285, width, top - 0.6, 0.035, 0xbcb5ab)
+      else
+        for (const side of both)
+          box(x + side * width * 0.367, 0.6, s * 2.285, 0.265 * width, top - 0.6, 0.035, 0xbcb5ab)
+    }
+}
+
+function carnationCabin(left: number, right: number, y: number, planters: number[][]) {
   // At the stairhead both A45420S and PC26 show a full-height dark
   // recess under the edge of the landing. Keep the far end closed, since
   // neither view resolves the interior or establishes a through route.
-  const gap = blue ? 0.76 : 0
+  const gap = 0.76
   const span = right - gap - left
-  const pitch = span / n
   box(left + span / 2, 0.58, 0, span, y - 0.58 - deckThickness, 4.52, 0x3a4144)
-  if (blue) {
-    box(right - gap / 2, 0.58, 0, gap, y - 0.58 - deckThickness, 3.56, 0x262b30)
-    box(right - gap, 0.55, 0, 0.06, y - 0.68, 4.955, navy)
-    box(left, 0.5, 0, 0.09, y - 0.61, 4.96, paint)
-    box(right, 0.5, 0, 0.09, y - 0.61, 2.56, paint)
-  } else box(left - 0.045, 0.5, 0, 0.09, y - 0.65, 4.96, paint)
-  for (const s of both) {
-    const z = s * 2.37
-    const top = blue ? y - 0.54 : 1.905
-    if (blue) {
-      // One lintel and continuous webs between openings, half at each end.
-      box(left + span / 2, top, z, span, 0.43, 0.22, paint)
-      const web = pitch - width
-      for (let j = 0; j <= n; j++) {
-        const end = j === 0 || j === n
-        const x = left + j * pitch + (j === 0 ? web / 4 : j === n ? -web / 4 : 0)
-        box(x, 0.58, z, end ? web / 2 : web, top - 0.58, 0.22, paint)
-      }
-    }
-    for (let j = 0; j < n; j++) {
-      const x = left + (j + 0.5) * pitch
-      if (blue)
-        for (const i of both) {
-          box(x + (i * width) / 2, 0.55, s * 2.493, 0.087, top - 0.47, 0.093, milk)
-        }
-      for (const h of blue ? [0.52, top] : [0.52]) box(x, h, s * 2.493, width + 0.18, 0.085, 0.13, milk)
-      if (!blue && j % 3 !== 0) {
-        box(x, 0.6, s * 2.285, width, top - 0.6, 0.035, 0xbcb5ab)
-      } else if (!blue || j % 3 !== 1) {
-        for (const side of both)
-          box(x + side * width * 0.367, 0.6, s * 2.285, 0.265 * width, top - 0.6, 0.035, 0xbcb5ab)
-      }
-    }
-  }
+  box(right - gap / 2, 0.58, 0, gap, y - 0.58 - deckThickness, 3.56, 0x262b30)
+  box(right - gap, 0.55, 0, 0.06, y - 0.68, 4.955, navy)
+  box(left, 0.5, 0, 0.09, y - 0.61, 4.96, navy)
+  box(right, 0.5, 0, 0.09, y - 0.61, 2.56, navy)
+  carnationSides(right, planters)
 }
 // A73765X x398–575 y1162–1242. Narrow horizontal rails and two interior stays.
 // One repeated part, with the ends of each bar buried in the receiving members.
@@ -1016,59 +1004,6 @@ function bowFittings(landing: number) {
     box(x, landing - 0.006, z, 0.12, h + 0.006, 0.08, 0x403b36)
 }
 
-// Clipped crowns inferred from the pairs in Rol 751 and PC26.
-// A short rooted leader carries a shell of sprays, reaching the same
-// cut surface from successively higher origins. The species and tint are uncertain.
-function bowTopiary() {
-  const { wood, vertex, quad, count, finish } = branchGeometry('shoot')
-  const up = new T.Vector3(0, 1, 0)
-  const axis = (y: number) => new T.Vector3(0, y, 0)
-  wood([axis(-0.159), axis(0.075)], [0.012, 0.005], 4)
-  for (let i = 0; i < 36; i++) {
-    const a = 2.4 * i,
-      y = (i + 0.5) / 20 - 0.8,
-      r = Math.sqrt(1 - y * y)
-    const outward = new T.Vector3(Math.sin(a) * r, y, Math.cos(a) * r)
-    const tip = outward.clone().multiplyScalar(0.176 + 0.006 * Math.cos(11.1 * i))
-    const root = axis(-0.074 + 0.011 * y)
-    const dir = tip.clone().sub(root).normalize()
-    const tangent = up
-      .clone()
-      .cross(dir)
-      .normalize()
-      .applyAxisAngle(dir, i * 4.13)
-    const k = count()
-    for (const j of [0, 1]) {
-      // Keep each root centred on the wood, even on a steeply rolled spray.
-      const width = j ? 0.094 : Math.min(0.06, (root.y + 0.119) / Math.abs(tangent.y))
-      for (const side of both) {
-        const p = (j ? tip : root).clone().addScaledVector(tangent, side * width)
-        p.y = Math.max(-0.119, p.y)
-        const n = outward
-          .clone()
-          .addScaledVector(tangent, 0.45 * side)
-          .normalize()
-        const light = (0.17 + 0.81 * j) * (1 + 0.12 * y + 0.14 * Math.cos(4.26 * i))
-        vertex(
-          p,
-          n,
-          (i % 3 === 0 ? 0.7515 : 0.2515) + side * 0.242,
-          0.5165 + 0.477 * j,
-          light,
-          j * 0.026,
-        )
-      }
-    }
-    quad(k, k + 2, k + 1, k + 3)
-  }
-  const g = finish()
-  // Keep the cut edge inside the instance bounds through the gust cycle.
-  g.boundingBox!.expandByScalar(0.0023)
-  g.boundingSphere!.radius += 0.0023
-  g.name = 'Poiret topiary'
-  return g
-}
-
 const stairEdge = 5.293
 const lightFace = 1.258
 
@@ -1116,7 +1051,7 @@ function bowLanding(start: number, end: number, cap: boolean) {
       shade.setHex(0xc6c1b3)
     } else if (Math.abs(point.x - 14.9) < 0.5 && Math.abs(point.z - 0.37) < 0.5) {
       shade.setHex(0x65594f).multiplyScalar(0.06 + (0.94 * (point.y - 0.597)) / (landing - 0.597))
-    } else shade.setHex(cap ? 0xc6c1b3 : 0x7589a2)
+    } else shade.setHex(cap ? 0xc6c1b3 : 0x616d80)
     color.setXYZ(i, shade.r, shade.g, shade.b)
   }
   g.setAttribute('color', color)
@@ -1219,7 +1154,7 @@ function bow() {
   // Cut the openings through the stair supports. Opposite reveals
   // share a solid centre. Neither photo resolves the space behind them.
   const wall = (left: number, right: number, low: number, high: number) =>
-    box((left + right) / 2, low, 0, right - left, high - low, 2.58, 0xbbbfc2)
+    box((left + right) / 2, low, 0, right - left, high - low, 2.58, 0x9b9fa4)
   for (const [index, [a, b, bottom, top]] of panels.entries()) {
     const mid = (a + b) / 2
     const left = start + Math.floor((a - start) / tread) * tread
@@ -1273,7 +1208,7 @@ function bow() {
             z,
             depth,
             raised ? 0.018 : 0.01,
-            raised ? 0x657999 : 0x9aa6af,
+            raised ? 0x4f5a72 : 0x838b95,
           )
         }
       }
@@ -1321,19 +1256,7 @@ function bow() {
       relief('boat-grille', stairGrille, x, y, a, 1, 1, 1, 0xb4bbc1)
       for (const row of both) {
         const b = x + row * 0.3
-        box(b, y - 0.018, a, 0.235, 0.25, 0.235, milk)
-        relief(
-          'boat-shrub',
-          bowTopiary,
-          b,
-          y + 0.352 + 0.006 * Math.cos(i * 2.35 + side + row),
-          a,
-          1,
-          1.018 + 0.065 * Math.sin(i * 3.6 + side * 2 + row),
-          1,
-          [0xcad3b9, 0xb7cbb5, 0xd7dec7, 0xb1c2ad, 0xd1d5bc][(i * 3 + side + 2 * row + 5) % 5],
-          i * 138 + side * 31 + row * 77,
-        )
+        tub(b, y - 0.018, a, i * 3 + side + 2 * row + 5)
       }
     }
   }
@@ -1343,7 +1266,7 @@ function bow() {
     drum(x, shaftFoot, z, shaftRadius, shaftHeight, 0x78523f, 12)
     // drum() adds half a facet. Put its edge beneath the spot centres.
     group(x, 1.75, z, 180 / 16 - bearing, () => {
-      drum(0, 0, 0, cuffRadius, cuffHeight, 0x8593ae, 16)
+      drum(0, 0, 0, cuffRadius, cuffHeight, 0x727d93, 16)
       relief('boat-head', standardHead, 0, 0, 0, 1, 1, 1, milk, -180 / 16)
     })
   }
@@ -1398,7 +1321,7 @@ function terrace(y: number, white: boolean) {
       ][setting],
     )
     drum(x, y, z, 0.017, rim - y + 0.44, 0x513a26, 6)
-    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0xa45d4d : 0xe4c485, j * 11)
+    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0x945a4e : 0xd6bd8c, j * 11)
   }
 }
 // A45420S x960–1260 y1190–1300. The inclined landing runs obliquely
@@ -1406,6 +1329,7 @@ function terrace(y: number, white: boolean) {
 // Work in blue boat coordinates. The offset berth is 2.88° to the quay.
 const accessX = -9.6
 function blueGangway(deck: number) {
+  // It lands on the higher end, beyond the three risers.
   const x = accessX,
     z = 2.305
   // The shore sill is centred in the 1.75 m opening at a −62.325.
@@ -1460,7 +1384,7 @@ export function quayBoat(p: Place) {
       // pitch for the rectangular windows, whose far count is uncertain.
       const step = 30 / 15
       const start = 15 - 5 * step
-      framedCabin(-15, start, deck, false)
+      framedCabin(-15, start, deck)
       // A73764X. Four clear bands continue straight nearly to water.
       // The flare narrows behind the bottom of this facing. Keep the
       // foot of each strip seated in the red backing on both sides.
@@ -1482,7 +1406,11 @@ export function quayBoat(p: Place) {
         }
       }
       relief('delices-skin', () => delicesSkin(deck), 0, 0, 0, 1, 1, 1, 0xffffff)
-    } else framedCabin(-15, right, deck, true)
+    } else
+      carnationCabin(-15, right, deck, [
+        [-14.95, accessX - 0.77],
+        [accessX + 0.77, right],
+      ])
     const row = blue ? -8 : white ? 0 : 8
     relief(
       'poiret-deck' + row,
@@ -1497,13 +1425,17 @@ export function quayBoat(p: Place) {
     )
     for (const side of both) {
       const z = side * 2.34
-      if (blue && side > 0) {
-        for (const [start, end] of [
+      if (blue) {
+        const parts = [
           [-14.95, accessX - 0.77],
           [accessX + 0.77, right],
-        ]) {
-          rails(start, end, z, deck, false)
-          flowerBoxes(start, end, deck, side * 2.51)
+        ]
+        for (const [start, end] of side > 0 ? parts : [[-14.95, right]])
+          flowerBoxes(start, end, deck, side * 2.51, { plant: thinSpray, every: 0.24 })
+        // The river side has wire screens instead, in blueTerrace.
+        if (side > 0) {
+          rails(-14.95, accessX - 0.77, z, deck + stage, false)
+          rails(risers[0], right, z, deck, false)
         }
         continue
       }
@@ -1516,12 +1448,12 @@ export function quayBoat(p: Place) {
         rails(-14.95, edge, z, deck, red)
         if (red) {
           flowerBoxes(-14.95, edge, deck, side * 2.51, { trough: false })
-        } else flowerBoxes(-14.95, edge, deck, side * 2.51)
+        }
       }
     }
     // A45420S shows an open landing at the head of the blue stair.
     for (const x of blue ? [-14.95] : [-14.95, right])
-      group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck, false))
+      group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck + (blue ? stage : 0), false))
     const centre = (p.x - 0.1 * (p.z - 56)) / Math.hypot(1, 0.1) + x
     const end = (56 - p.z - 0.1 * p.x) / Math.hypot(1, 0.1) - offset + westEdge(centre + 14.28)
     if (!blue) {
@@ -1585,38 +1517,14 @@ export function quayBoat(p: Place) {
       }
     }
     if (blue) {
-      blueGangway(deck)
+      blueGangway(deck + stage)
       group(3, 0, 0, 0, bow)
-      // Raised edging on the blue sidewall above the windows (A45420S).
-      const bay = (right + 15) / 12
-      for (const z of [-2.53, 2.53])
-        for (let i = 0; i < 12; i++) {
-          relief(
-            'boat-line0.15',
-            () => line(0.15),
-            -15 + (i + 0.5) * bay,
-            deck - 0.2,
-            z,
-            bay,
-            1,
-            1,
-            milk,
-          )
-        }
       // Mast and spreader visible from the bridge.
       drum(-11, deck, 0, 0.052, 5.35, 0xaa8356, 12)
       box(-11, deck + 4.08, 0, 0.041, 0.05, 1.54, milk)
       for (const side of both)
         beam(-11, deck + 5.14, 0, -11, deck + 4.1, side * 0.77, 0.022, 0.022, milk)
-      for (const x of [-13, -7.8, -3.6, 0.6])
-        for (const side of both)
-          cafe(
-            x,
-            deck,
-            side * 1.16,
-            x < -7 && side > 0 ? 0x899c88 : x < 0 && side < 0 ? 0x875e4a : navy,
-            [side * 12, 160 - side * 18],
-          )
+      blueTerrace(deck, meshGuard)
     }
   })
 }

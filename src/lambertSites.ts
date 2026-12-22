@@ -40,6 +40,28 @@ export const [annexNear, annexFar] = [-22.3, -26.4]
 export function annexEdge(v: number): [number, number] {
   return [18.5, 30.3 + annexNear - v]
 }
+// In the east the second lawn is the southern end of the great octagon that
+// wraps the glove pavilion. The aerial photograph of 24 May 1925 gives its
+// outline and A45568S the hedge along its south-eastern side.
+export const courtFar = -50
+export function courtEdge(v: number): [number, number] {
+  const far = v > -30.15 ? 30.3 + annexNear - v : v > -38.5 ? 38.15 : 38.15 + (10.5 / 11.5) * (v + 38.5)
+  // A walk stays open along the side of the pavilion.
+  return [22.3, far]
+}
+
+// The round-ended bed between the street and the porch of the glove pavilion.
+// Its outline is in the aerial photograph. A47967S, A47096S and A45593S show it
+// planted, with a tub like those of the gardens.
+export const [cornerFar, cornerNear] = [-28.05, -22.25]
+export function cornerEdge(v: number): [number, number] {
+  const [near, far] = [11.95, 13.75]
+  const t = v - cornerFar,
+    s = cornerNear - v
+  const round = (d: number, r: number) => (d >= r ? 0 : r - Math.sqrt(r * r - (r - d) * (r - d)))
+  return [near + Math.max(round(t, 0.8), round(s, 1.3)), far - Math.max(round(t, 0.8), round(s, 0.45))]
+}
+export const cornerTub = { u: 12.88, v: -24.05 }
 
 // The turf climbs from the kerb to the trellis. Each step of the kerb, the
 // plinths and the feet of the trellis were read as separate heights. The
@@ -50,7 +72,16 @@ const smooth = (t: number) => {
   return k * k * (3 - 2 * k)
 }
 export function turf(u: number, v: number) {
-  if (v < -half - 2) return sill + 0.36 * smooth((annexNear - 0.2 - v) / 1.6)
+  if (u < 14.5 && v < -21) return sill
+  // The bank under the shrubs of the annex, level again beyond them.
+  if (v < -half - 2)
+    return (
+      sill +
+      0.36 *
+        smooth((annexNear - 0.2 - v) / 1.6) *
+        smooth((v - annexFar + 5) / 4) *
+        smooth((courtEdge(v)[1] - 0.3 - u) / 2)
+    )
   // Behind the trellis it falls back to the court of plot 44. A45568S.
   // Where the kerb steps back the climb starts later, clear of the coping.
   const start = 12.25 + 1.1 * between((4.9 - Math.abs(v)) / 0.9, 0, 1)
@@ -162,13 +193,16 @@ export const trellis: Run[] = [
   { a: [36.15, 5.25], b: [36.15, -5.25], blooms: Array.from({ length: 10 }, (_, i) => 0.93 + 0.96 * i) },
   // The recess round the solitary shaft, and its own seven. A47096S.
   { a: [22.5, -24], b: [29.25, -24], blooms: seven },
+  // It turns with the corner of the lawn, up to the hedge. A45568S.
+  { a: [29.25, -24], b: [30.8, -24.8], blooms: [0.45, 1.3] },
+  { a: [30.8, -24.8], b: [31.3, -25.6], blooms: [0.48] },
   { a: [22.5, -25.7], b: [22.5, -24], blooms: [0.85] },
   { a: [20.78, -25.7], b: [22.5, -25.7], blooms: [0.42, 1.24] },
   { a: [18.6, -25.7], b: [20.78, -25.7], blooms: [0.6, 1.58] },
 ]
 
 export function inLambert(x: number, z: number) {
-  if (z < 144 || z > 202 || Math.abs(x) > 39) return false
+  if (z < 122 || z > 202 || Math.abs(x) > 39) return false
   for (const g of gardens) {
     const [u, v] = locate(g, x, z)
     if (Math.abs(v) < half + 0.35) {
@@ -177,6 +211,14 @@ export function inLambert(x: number, z: number) {
     }
     if (v < annexNear + 0.35 && v > annexFar - 0.35) {
       const [a, b] = annexEdge(v)
+      if (u > a - 0.35 && u < b + 0.35) return true
+    }
+    if (g.side > 0 && v < cornerNear + 0.35 && v > cornerFar - 0.35) {
+      const [a, b] = cornerEdge(Math.max(cornerFar + 0.02, Math.min(cornerNear - 0.02, v)))
+      if (u > a - 0.35 && u < b + 0.35) return true
+    }
+    if (g.side > 0 && v <= annexFar && v > courtFar - 0.35) {
+      const [a, b] = courtEdge(v)
       if (u > a - 0.35 && u < b + 0.35) return true
     }
   }

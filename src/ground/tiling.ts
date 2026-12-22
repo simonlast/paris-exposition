@@ -15,11 +15,16 @@ const vec = (v: number[]) => `vec3(${v.map((n) => n.toFixed(4)).join(',')})`
 const names = Object.keys(layers) as Layer[]
 export const layer = (name: Layer) => names.indexOf(name)
 
-export const groundPars = `
+// The scans on their own, for ground beyond the site.
+export const scanPars = `
 uniform highp sampler2DArray groundColour, groundRelief;
-uniform sampler2D wearMap, zoneMap;
 const float tileMetres[5]=float[5](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
 const vec3 tileTint[5]=vec3[5](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
+`
+
+export const groundPars = `
+${scanPars}
+uniform sampler2D wearMap, zoneMap;
 
 // Signed road distance, signed sett distance and distance to a footprint.
 ${quaySettsGLSL}
@@ -27,9 +32,30 @@ vec3 zoneAt(vec2 p){
   vec2 uv=(p-vec2(${chart.x.toFixed(1)},${chart.z.toFixed(1)}))/vec2(${(chart.width * chart.cell).toFixed(1)},${(chart.height * chart.cell).toFixed(1)});
   vec3 z=textureLod(zoneMap,uv,0.).rgb*${chart.range.toFixed(1)};
   z.xy=z.xy*2.-${chart.range.toFixed(1)};
+  // Past the chart its last column runs on. The drive of the Cours-la-Reine
+  // ends before the ring of the Porte de la Concorde.
+  z.x=mix(z.x,8.,smoothstep(314.,322.,p.x)*step(p.y,0.));
+  // West of it lies open ground, without the walls that stand at its edge.
+  z.z=mix(8.,z.z,smoothstep(${(chart.x - 2).toFixed(1)},${(chart.x + 1).toFixed(1)},p.x));
   return vec3(z.x,min(z.y,quaySetts(p)),z.z);
 }
 ${footwayGLSL}
+// Wheel lines beside the kerbs, dark and close together, as the air photograph
+// of 24 May 1925 shows them along the avenue and round the basin. 'out_' is the
+// distance from the kerb in metres, 'along' any slow noise that breaks them,
+// and 'px' the size of a pixel. Lines too fine to see leave their mean shade.
+float wheelLines(float out_,vec4 along,float px){
+  float x=out_+1.3*(along.r-.5)+.5*(along.b-.5);
+  float band=smoothstep(.5,1.9,x)*(1.-smoothstep(3.2,6.4,x+1.6*(along.g-.5)));
+  float fine=0.;
+  // Tyres of unlike width and weight, some missing, so that no even comb appears.
+  float a=x/.43+.31*sin(x*2.3), b=x/1.13+.2+.23*sin(x*1.1);
+  float heavyA=fract(sin(floor(a)*12.99)*437.5), heavyB=fract(sin(floor(b)*7.13+2.)*437.5);
+  fine+=heavyA*(1.-smoothstep(.02,.09+px,abs(fract(a)-.5)*.43))*(1.-smoothstep(.1,.3,px));
+  fine+=heavyB*(1.-smoothstep(.03,.24+px,abs(fract(b)-.5)*1.13))*(1.-smoothstep(.3,.8,px));
+  float mean_=.2*(smoothstep(.1,.3,px)+smoothstep(.3,.8,px));
+  return band*min(1.,fine*.7+mean_)*smoothstep(.15,.85,along.g+.5*(along.b-.5));
+}
 `
 
 // Hex tiling after Heitz and Neyret 2018 and Mikkelsen 2022. Three rotated

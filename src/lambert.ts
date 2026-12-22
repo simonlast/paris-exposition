@@ -9,12 +9,18 @@ import {
   type Seedling,
   type Species,
 } from './bedding.ts'
-import { blades, sward } from './gardens.ts'
+import { blades, fringe, hedge, sapling, sward } from './gardens.ts'
 import { moulding, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
   annexFar,
   annexNear,
+  cornerEdge,
+  cornerFar,
+  cornerNear,
+  cornerTub,
+  courtEdge,
+  courtFar,
   gardens,
   half,
   lawnEdge,
@@ -65,6 +71,8 @@ function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
 const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.3, 4.9, 4, 2]
 const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
 const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
+const courtRows = [courtFar, -47, -43.5, -38.5, -34, -31.4, -30.15, -28, annexFar]
+const cornerRows = [0.02, 0.14, 0.42, 0.8, 2.3, 3.7, 4.5, 4.98, 5.38, 5.64, 5.78].map((d) => cornerFar + d)
 const closer = (rows: number[]) =>
   rows.flatMap((v, i) => {
     if (!i) return [v]
@@ -229,9 +237,29 @@ export function lambert() {
     sward('lambert-' + garden.name, () => ground(closer(rows), edge))
     sward('lambert-annex', () => ground(closer(annexRows), annexEdge))
     kerb('lambert-kerb-' + garden.name, kerbRun(rows, edge))
-    kerb('lambert-kerb-annex', kerbRun([annexFar, annexNear], annexEdge))
+    if (garden.side < 0) kerb('lambert-kerb-annex', kerbRun([annexFar, annexNear], annexEdge))
+    else {
+      relief('lambert-court', () => ground(closer(courtRows), courtEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-court', () => ground(closer(courtRows), courtEdge))
+      const [near, far] = annexEdge(annexNear)
+      kerb('lambert-kerb-court', [
+        [near, annexNear],
+        [near, annexFar],
+        ...kerbRun(courtRows, courtEdge).slice(0, -1),
+        [far, annexNear],
+        [near, annexNear],
+      ])
+      mow(courtFar, annexFar, courtEdge)
+      relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-corner', () => ground(cornerRows, cornerEdge))
+      kerb('lambert-kerb-corner', kerbRun(cornerRows, cornerEdge))
+      mow(cornerFar, cornerNear, cornerEdge)
+      relief('lambert-planter', planter, cornerTub.u, turf(cornerTub.u, cornerTub.v) - 0.02, cornerTub.v, 1, 1, 1, 0xffffff)
+    }
     mow(-half, half, edge)
     mow(annexFar, annexNear, annexEdge)
+    fringe(kerbRun(rows, edge), turf, lip - 0.03)
+    fringe(kerbRun([annexFar, annexNear], annexEdge), turf, lip - 0.03)
     // A walk of long slabs, a little uneven, lies between the street kerb
     // and the lawn. A47096S.
     const lay = (from: number, to: number, stone: number, u: number, w: number, y: number) => {
@@ -328,7 +356,70 @@ const tall = (kind: 'olive' | 'bronze', at: [u: number, v: number, size: number,
     })),
   )
 
-const scarlet = [0x9c2b22, 0x8c2220, 0xb04030],
+// The far side of the pavilion's lawn from the south, A45568S. A clipped
+// hedge carries the line of the trellis on along the edge of the octagon.
+// Loose shrubs stand behind it, and a dense russet thicket, taller than a man could
+// clip. Its species is inferred.
+function glovePavilionLawn() {
+  const from: Point = [31.7, -25.8],
+    to: Point = [36.9, -31]
+  const u = (from[0] + to[0]) / 2,
+    v = (from[1] + to[1]) / 2
+  group(u, 0, v, -45, () => hedge(0, 0, Math.hypot(to[0] - from[0], to[1] - from[1]), 0.8, 1.18, turf(u, v) - 0.04))
+  tall('olive', [
+    [31.2, -27.2, 0.85, 0.72],
+    [33.1, -28.9, 0.8, 0.62],
+    [35.2, -31.3, 0.75, 0.56],
+    [36.3, -32.6, 0.7, 0.5],
+    // Behind the far trellis of the great lawn, close to the archer.
+    [33.9, -6.6, 0.95, 1.02],
+    [33.1, -8, 0.9, 0.9],
+  ])
+  tall('bronze', [
+    [30.6, -26.3, 0.8, 0.7],
+    [32.1, -28.2, 0.85, 0.74],
+    [34.3, -30.2, 0.75, 0.54],
+    [34.6, -5.2, 0.8, 0.72],
+  ])
+  for (const [u, v, h, width] of [
+    [30.2, -28.8, 6.8, 0.9],
+    [31.2, -29, 5, 1.05],
+    [29.4, -28.4, 5.1, 1],
+    [30.4, -28.1, 4.4, 1.1],
+  ] as const)
+    sapling(u, v, h, width, turf(u, v) - 0.3)
+  // Low and spreading, at the kerb before the hedge, and twiggy by the archer.
+  shrubs('privet', [35.7, -28.1], [37, -29.4], 6, { size: 1.15, depth: 0.7, uneven: 0.2 })
+  shrubs('privet', [34.9, -8.9], [35.9, -7.4], 5, { size: 0.95, depth: 0.6, uneven: 0.25 })
+}
+
+// Beside the porch of the glove pavilion: a conifer rooted in the bed, broad
+// pale leaves at its foot, and pink pelargoniums in the tub. A47967S.
+function cornerBed() {
+  const { u, v } = cornerTub
+  group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.87, { y: soil, rim: soil + 0.03 }))
+  grow('cypress', [{ x: 12.95, y: turf(12.95, -26.7), z: -26.7, size: 1.3, height: 1.5, turn: 2 }])
+  const low = (n: number, from: Point, to: Point, size: number): Seedling[] =>
+    Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n,
+        a = 2.4 * i
+      const x = from[0] + ((i * 0.618) % 1) * (to[0] - from[0]),
+        z = from[1] + t * (to[1] - from[1])
+      return {
+        x,
+        y: turf(x, z) - 0.01,
+        z,
+        size: size * (0.85 + 0.3 * ((i * 0.37) % 1)),
+        height: size * (0.75 + 0.45 * ((i * 0.71) % 1)),
+        turn: a,
+        tilt: new T.Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize(),
+      }
+    })
+  grow('broadleaf', low(9, [12.3, -27.5], [13.5, -25.5], 0.85))
+  grow('pallid', low(15, [12.3, -27.4], [13.55, -25.2], 1.15))
+}
+
+const scarlet = [0xa53c2c, 0x963326, 0xb5503a],
   salmon = [0xc6634a, 0xd98466, 0xb8503a, 0xe0a486]
 export function lambertPlanting() {
   each((garden) => {
@@ -344,8 +435,8 @@ export function lambertPlanting() {
     if (east) {
       // A45593S in June. A ragged ribbon of nasturtiums, and hollyhocks past
       // their best that fill the corner and thin out towards the open lawn.
-      const gold = [0xe79a4c, 0xecc067, 0xdf7d40, 0xf0d58c, 0xd4683a]
-      drift('nasturtium', [17, -10.8], [18.1, 9.4], 0.27, 0.95, gold)
+      const gold = [0xe9ab66, 0xeecb80, 0xe08a50, 0xf2dfa4, 0xf0e2b8, 0xd8764a]
+      drift('nasturtium', [17.3, -10.8], [18.2, 9.4], 0.27, 0.95, gold)
       const cream = [0xf3efdc, 0xefe6b8, 0xf0dccb]
       drift(
         'hollyhock',
@@ -355,15 +446,17 @@ export function lambertPlanting() {
         0.82,
         cream,
         (u, v) =>
-          u > lawnEdge(v, garden.kerb)[0] + 0.4 && u < 13.9 + 0.23 * (v - 2.2) + 0.5 * Math.sin(v * 2),
+          u > lawnEdge(v, garden.kerb)[0] + 0.4 && u < 14.4 + 0.23 * (v - 2.2) + 0.5 * Math.sin(v * 2),
       )
     } else {
-      // A46336S and A46194S in September: dark foliage plants nearly black
-      // against the lawn, a band of blue, then pink heads by the stand.
-      drift('foliage', [16.2, -10.4], [17.9, 10.4], 0.3, 0.6, scarlet, undefined, 0.75)
-      drift('pelargonium', [16.4, -10.2], [17.8, 10.2], 0.62, 0.62, [0x5a211c, 0x6b2a22, 0x7c2a22])
-      drift('pelargonium', [18.15, -7.9], [18.85, 7.9], 0.35, 0.62, [0x7d86c4, 0x98a0d2, 0x6a72b4])
-      drift('pelargonium', [19.3, -7.6], [21, 7.6], 0.5, 1.1, [0xc87468, 0xb85046, 0xdba79c, 0xc06a5c])
+      // A46336S and A46194S in September: a broad band of dark red foliage
+      // against the lawn, a thin one of blue, green leaves, then scarlet
+      // spikes and heads that lean on the stand.
+      drift('bloodleaf', [16.1, -10.4], [17.95, 10.4], 0.27, 1.02, [0xffffff])
+      drift('ageratum', [18.0, -9.2], [18.85, 9.2], 0.28, 1.05, [0x9aa3d2, 0x8791c8, 0xacb3da])
+      drift('foliage', [18.9, -8.4], [19.7, 8.4], 0.36, 1.15, scarlet)
+      drift('salvia', [19.6, -7.9], [21, 7.9], 0.4, 1.15, [0xc4604a, 0xb85540, 0xd07a5c])
+      drift('pelargonium', [19.6, -7.9], [21, 7.9], 0.42, 1.3, salmon)
     }
     for (const s of [-1, 1]) {
       // Waist-high shrubs before the shafts and round the plinths, dark
@@ -371,9 +464,9 @@ export function lambertPlanting() {
       if (east)
         shrubs('privet', [20.2, s * 4], [20.5, s * 7.8], 13, { size: 0.9, depth: 0.8, uneven: 0.24 })
       shrubs('privet', [20.4, s * 10.2], [20.7, s * 12.6], 8, { size: 0.86, depth: 0.7, uneven: 0.24 })
-      shrubs('pelargonium', [21, s * 6], [21.1, s * 9.6], 10, {
-        size: 1.6,
-        depth: 0.4,
+      shrubs('pelargonium', [20.9, s * 5.8], [21.1, s * 9.8], 24, {
+        size: 1.15,
+        depth: 0.7,
         uneven: 0.25,
         colours: east ? scarlet : salmon,
       })
@@ -394,9 +487,13 @@ export function lambertPlanting() {
       ])
     }
     shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: east ? 0.62 : 0.4, depth: 0.3, uneven: 0.3 })
+    if (east) {
+      glovePavilionLawn()
+      cornerBed()
+    }
     // A47096S, behind the annex and round the recess: airy shrubs of three
     // to four metres, olive to the west and reddish in the middle.
-    const [behind, screen] = [-25.35, -24.75]
+    const [behind, screen] = [-25.45, -25.1]
     tall('olive', [
       [18.9, -26, 0.8, 0.86],
       [19.5, -26, 0.9, 1.04],
@@ -413,8 +510,8 @@ export function lambertPlanting() {
       [25.9, behind, 1, 1.18],
       [26.6, behind, 1, 0.98],
     ])
-    shrubs('laurel', [22.9, screen], [29.3, screen], 16, { size: 1.12, depth: 0.3, uneven: 0.14 })
-    shrubs('laurel', [22.8, -24.35], [29.1, -24.35], 13, { size: 0.86, depth: 0.2, uneven: 0.18 })
+    shrubs('screen', [22.9, screen], [29.3, screen - 0.1], 12, { size: 0.98, depth: 0.3, uneven: 0.2 })
+    shrubs('screen', [23.2, -24.75], [29.3, -24.85], 9, { size: 0.68, depth: 0.12, uneven: 0.18 })
     shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
     shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
       size: 1.25,

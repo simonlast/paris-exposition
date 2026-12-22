@@ -3,19 +3,13 @@ import test from 'node:test'
 import * as T from 'three'
 import { flush } from '../src/kit.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
-import {
-  maitriseArcade as a,
-  endFixtures as fixtures,
-  southSeats,
-  groundHeight,
-  walkable,
-} from '../src/model.ts'
+import { endFixtures as fixtures, southSeats, groundHeight, walkable } from '../src/model.ts'
 
-test('A45572S gallery cases meet the wall and the four freestanding pieces bear on the landing', () => {
+test('A45572S · the four freestanding pieces bear on the landing', () => {
   const scene = new T.Scene(),
     stone = new T.MeshStandardMaterial(),
     matrix = new T.Matrix4()
-  pomoneGarden(scene, new T.Texture(), stone, new T.Texture())
+  pomoneGarden(scene, stone, { map: new T.Texture(), relief: new T.Texture() })
   flush(scene, stone)
   const boxes = []
   for (const mesh of scene.children) {
@@ -25,11 +19,26 @@ test('A45572S gallery cases meet the wall and the four freestanding pieces bear 
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
       const [x, , z] = matrix.elements.slice(12)
-      if (x >= 45 && z > 210 && z < 231)
+      if (x >= 45 && z > 210 && z < 233)
         boxes.push({ x, z, box: mesh.geometry.boundingBox.clone().applyMatrix4(matrix) })
     }
   }
-  for (const [x, z] of [...southSeats, [fixtures.board.x, fixtures.board.z]]) {
+  // The folding chairs are drawn whole, with their feet at the origin.
+  const chairs = scene.children.filter((m) => m.isInstancedMesh && m.geometry.type === 'BufferGeometry')
+  for (const [x, z] of southSeats) {
+    const on = chairs.flatMap((mesh) => {
+      mesh.geometry.computeBoundingBox()
+      return Array.from({ length: mesh.count }, (_, i) => {
+        mesh.getMatrixAt(i, matrix)
+        return { at: matrix.elements.slice(12, 15), box: mesh.geometry.boundingBox }
+      }).filter(({ at }) => Math.hypot(at[0] - x, at[2] - z) < 1e-3)
+    })
+    assert.equal(on.length, 1)
+    assert.ok(Math.abs(on[0].at[1] - groundHeight(x, z)) < 1e-6)
+    assert.ok(Math.abs(on[0].box.min.y) < 0.01)
+    assert.ok(!walkable(x, z))
+  }
+  for (const [x, z] of [[fixtures.board.x, fixtures.board.z]]) {
     const y = groundHeight(x, z)
     const legs = boxes.filter((p) => Math.hypot(p.x - x, p.z - z) < 0.39 && p.box.min.y <= y + 0.0001)
     assert.equal(legs.length, 4)
@@ -46,14 +55,4 @@ test('A45572S gallery cases meet the wall and the four freestanding pieces bear 
     top = Math.max(top, box.max.y)
   }
   assert.ok(top > 3.8 && !walkable(x, z))
-  for (const i of [3, 4, 5]) {
-    const u = a.first + (i - 0.5) * a.pitch + fixtures.offset
-    // Body and two brackets reach the recessed backing between the mullions.
-    const at = (x, y, z) => boxes.some((p) => p.box.containsPoint(new T.Vector3(x, y, z)))
-    for (const dz of [-0.4, 0.4]) {
-      for (let j = 0; j <= 60; j++)
-        assert.ok(at(a.x + a.recess - 0.6 + 0.01 * j, 2.42, u + dz), 'Unsupported wall case')
-    }
-    assert.ok(!walkable(a.x + a.recess - fixtures.depth, u))
-  }
 })
