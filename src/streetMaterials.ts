@@ -851,8 +851,8 @@ export async function streetMaterials(
   }
   const probes = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
-      exposure: 0.68,
-      blur: 0.89,
+      exposure: 0.4,
+      blur: 3.4,
       fade: true,
       receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
     }),
@@ -1017,7 +1017,8 @@ export function showcase(
     vec3 ripple=.00031*vec3(sin(p.y*9.+p.z),cos(p.x*15.+p.y*7.),sin(p.z*11.));
     vec3 r=reflect(eye,normalize(n+ripple));
     float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
-    vec3 col=textureCube(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
+    // A fixed level, not a bias: close to, a bias still shows the texels.
+    vec3 col=textureLod(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
     col*=exposure;
     float light=dot(col,vec3(.21,.72,.07));
     float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);
