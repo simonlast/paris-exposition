@@ -6,12 +6,12 @@
   "rooms": [
     {
       "name": "Polish painted hall",
-      "at": [199.35, 0, -121.21],
+      "at": [191.564, 0, -112.656],
       "turn": 5.71,
-      "size": [28.1, 5.2, 10],
+      "size": [19.47, 4.92, 9.45],
       "slices": 26,
       "lift": 3,
-      "lantern": { "at": [201.892, 5.15, -121.474], "radius": 3.47, "through": 0.8 }
+      "lantern": { "at": [192.693, 4.87, -112.769], "radius": 2.99, "through": 0.8 }
     },
     {
       "name": "L'Esprit Nouveau",

@@ -26,6 +26,8 @@ import {
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, quayLevel } from './albert/quay.ts'
+import { mairieLevel } from './albert/mairiePlan.ts'
+import { egliseLevel } from './albert/eglisePlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
@@ -248,9 +250,9 @@ export const eastApron = {
   // The parapet stops on the west side of plot 54, whose rear stands on solid
   // quay as far as its east side.
   hall: 85.77,
-  // The low quay runs on under plots 54 and 53. A-144_0025 and A-144_0029 show
-  // it going on to the Concorde. Ours still ends here, clear of the grown trees.
-  underHall: 138,
+  // The low quay runs on under plots 54 and 53 and up to the bulb by the
+  // Concorde (A-144_0025, A-144_0029). See eastQuay.ts.
+  underHall: 355,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,
@@ -464,6 +466,20 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -362 && x < -344 && z > -70 && z < -52) {
+    const { x: X, z: Z, bearing } = outer.Eglise
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = egliseLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -396 && x < -380 && z > -64 && z < -44) {
+    const { x: X, z: Z, bearing } = outer.Mairie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = mairieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   const quay = quayLevel(x, z)

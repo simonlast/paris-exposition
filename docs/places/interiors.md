@@ -56,6 +56,8 @@ That a room was open to the public is inferred for most of them, from its use as
 | 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Closed                                                                    |
 | 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
 | 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
+| 120a | Village church | Nave, choir and two side chapels | CNAM-II-25, ministry notices 00159593, 628, 629, 630 | Walk in through the glazed porch, up between the pews to the rail. Choir and chapels are seen over their rails. Vault and glass inferred |
+| 120f | Town hall of the village | Vestibule, stair, wedding hall, mayor's room | A published view of the wedding hall and a plan, link only | Walk in at the street door, up two flights and into the wedding hall and the mayor's room. Colours inferred. The exhibition room below had no picture and is shut |
 | 84 | Soviet Union | Two halls and the way through | Lower room only through A45540S | Walk up the stair and across, into the upper room of the south hall, and in at the west door. Rooms inferred |
 | 136 | Transformer tower | Machine room | None found | Closed, as in the plate. Not a public room |
 

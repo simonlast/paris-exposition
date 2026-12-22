@@ -12,6 +12,17 @@ import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
+type Look = {
+  colour: number
+  bloom: number
+  hollow: number
+  roughness: number
+  metalness: number
+  weather: number
+  runs?: number
+  // Has a picture of its own colours, name-colour.webp.
+  painted?: boolean
+}
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
@@ -75,6 +86,27 @@ export const stuffs = {
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
+  },
+  // Glazed ware of the village church by Dhomme. Its colours come with each cast, and this
+  // blue is the mean of them, for the reduced shape.
+  faience: {
+    colour: 0x4f659c,
+    bloom: 0x8a97b0,
+    hollow: 0x1f2a48,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+  },
+  // Buff carved render of the church tower, with its own tones.
+  carvedLime: {
+    colour: 0xc6baa2,
+    bloom: 0xd8cfbb,
+    hollow: 0x7d705c,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.3,
+    painted: true,
   },
   // White stone, little weathered, of the nude on the lawn (A45499S).
   white: {
@@ -150,7 +182,7 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
-} as const
+} as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
   name: string
@@ -225,6 +257,37 @@ export const sites: Site[] = [
       reach: 26,
     }
   }),
+  // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
+  {
+    name: 'Village church · West side of the porch',
+    cast: 'eglise-west',
+    stuff: 'faience',
+    x: -355.045,
+    y: 0.1,
+    z: -50.541,
+    facing: 55.24,
+    reach: 40,
+  },
+  {
+    name: 'Village church · East side of the porch',
+    cast: 'eglise-east',
+    stuff: 'faience',
+    x: -351.363,
+    y: 0.1,
+    z: -50.898,
+    facing: -44.16,
+    reach: 40,
+  },
+  {
+    name: 'Village church · Cross of the tower',
+    cast: 'eglise-cross',
+    stuff: 'carvedLime',
+    x: -353.2,
+    y: 11.16,
+    z: -50.68,
+    facing: 5.54,
+    reach: 70,
+  },
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',

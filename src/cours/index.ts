@@ -43,6 +43,10 @@ import { espagne } from '../outer/espagne.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
 import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { mairie, mairieInside } from '../albert/mairie.ts'
+import { eglise, egliseInside } from '../albert/eglise.ts'
+import { egliseArt } from '../albert/egliseArt.ts'
+import { egliseGarden } from '../albert/egliseYard.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
 import { bretonHouse } from '../outer/bretagne.ts'
@@ -211,6 +215,10 @@ export const coursForms = {
   Berry: () => berryFarm(),
   URSS: () => ussr(),
   Espagne: () => espagne(),
+  Mairie: () => mairie(),
+  'Mairie inside': () => mairieInside(),
+  Eglise: () => eglise(),
+  'Eglise inside': () => egliseInside(),
   Transformer: () => transformer(),
   'Lower quay': () => lowerQuayWalls(),
   'Maison Carde': () => cardeHouse(),
@@ -357,6 +365,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Bretagne(), bretonGarden)
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  add('Eglise inside', outerFrames.Eglise())
+  add('Mairie inside', outerFrames.Mairie())
+  within(outerFrames.Eglise(), egliseArt)
+  within(outerFrames.Eglise(), egliseGarden)
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
