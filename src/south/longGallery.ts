@@ -430,8 +430,8 @@ function front(side: Side, i: number) {
   group(0, 0, wallAt, 0, () => {
     if (side === 'west') {
       // A45489 has windows at both ends of the short hall. A45488 has a door in
-      // the ninth bay and a window in the tenth.
-      const kind = i % 2 === (i > 5 && i < 21 ? 0 : 1) ? 'door' : 'window'
+      // the ninth bay and a window in the tenth, counted from its solved camera.
+      const kind = i % 2 ? 'door' : 'window'
       relief('gallery-west-' + kind, () => westWall(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
       relief('gallery-west-marble-' + kind, () => westMarble(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
       relief('gallery-west-glass-' + kind, () => westGlass(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
