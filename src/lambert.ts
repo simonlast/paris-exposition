@@ -537,6 +537,31 @@ export function lambertPlanting() {
     }
     shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: east ? 0.62 : 0.4, depth: 0.3, uneven: 0.3 })
     if (east) {
+      // A dark wall of shrubs, half as high again as the fence, fills the cut
+      // corners behind it. A45499S, A45568S.
+      for (const s of [-1, 1]) {
+        grow(
+          'olive',
+          Array.from({ length: 13 }, (_, i) => {
+            const t = i / 12,
+              u = 29.4 + 4.3 * t - 0.5 * (i % 2),
+              v = s * (10.1 - 4 * t - 0.45 * (i % 2))
+            return {
+              x: u,
+              y: turf(u, v),
+              z: v,
+              size: 0.95 + 0.15 * Math.sin(i * 2.1),
+              height: 0.62 + 0.12 * Math.sin(i * 3.7),
+              turn: 1.9 * i,
+              colour: 0x8f9c84,
+            }
+          }),
+        )
+        for (let i = 0; i < 6; i++) {
+          const at = (t: number): Point => [29.8 + 4.2 * t, s * (10.1 - 3.6 * t)]
+          shrubs('laurel', at(i / 6), at((i + 0.8) / 6), 3, { size: 1, depth: 0.25, uneven: 0.25 })
+        }
+      }
       glovePavilionLawn()
       cornerBed()
     }
