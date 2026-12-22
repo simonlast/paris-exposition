@@ -117,7 +117,20 @@ export function eastPier(kind: Pier) {
           tile('antique', x, y1 + k * tall, w, tall, 0.016, x > 0 ? flip : [0, 1], k ? flip : [0, 1]),
         )
     add('breche', (-side - 0.86) / 2, side - 0.86)
-    add('breche', (side - 0.9) / 2, side - 0.9, flip)
+    // The strip between them is almost white: one light of the transom's marble.
+    for (let k = 0; k < 2; k++)
+      parts.push(
+        tile(
+          'white',
+          (side - 0.9) / 2,
+          y1 + k * tall,
+          side - 0.9,
+          tall,
+          0.016,
+          [0.03, 0.21],
+          k ? flip : [0, 1],
+        ),
+      )
   }
   return polished(parts)
 }
@@ -205,10 +218,11 @@ export const eastPane = (y: number) => {
 }
 function transom() {
   const parts = [
-    slab(0, y2 - 0.035, 0.05, third + 0.05, 0.07, 0.09, bronze),
-    slab(0, y3 - 0.03, 0.05, third + 0.05, 0.05, 0.09, bronze),
+    slab(0, y2 - 0.025, 0.04, third + 0.05, 0.05, 0.07, bronze),
+    slab(0, y3 - 0.02, 0.04, third + 0.05, 0.04, 0.07, bronze),
   ]
-  for (let i = -2; i <= 2; i++) parts.push(slab((i * third) / 4, y2, 0.04, 0.055, y3 - y2, 0.07, bronze))
+  for (let i = -2; i <= 2; i++)
+    parts.push(slab((i * third) / 4, y2, 0.04, 0.036, y3 - y2, 0.045, bronze))
   return parts
 }
 
