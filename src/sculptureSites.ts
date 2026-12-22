@@ -1,23 +1,35 @@
+import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
+import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
-    colour: 0x566257,
-    bloom: 0xb2bcae,
-    hollow: 0x20241f,
-    roughness: 0.46,
-    metalness: 0.45,
-    weather: 1.05,
+    colour: 0xa3a9a6,
+    bloom: 0xe0e2dc,
+    hollow: 0x545856,
+    roughness: 0.5,
+    metalness: 0.1,
+    weather: 0.7,
   },
   stone: {
     colour: 0xd8cdb8,
     bloom: 0xe6dfd0,
     hollow: 0x8a7c66,
     roughness: 0.86,
+    metalness: 0,
+    weather: 0.7,
+  },
+  // Fine pale limestone, still white from the workshop in A46723S.
+  limestone: {
+    colour: 0xf0ebdf,
+    bloom: 0xf7f4ec,
+    hollow: 0xb5ab97,
+    roughness: 0.82,
     metalness: 0,
     weather: 0.7,
   },
@@ -42,12 +54,39 @@ export const stuffs = {
   },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
-    colour: 0xcfcabf,
-    bloom: 0xbdb7aa,
+    colour: 0xd6ccbb,
+    bloom: 0xc6bba7,
     hollow: 0x6d685e,
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
+  },
+  // Dark bronze of the groups on the Belgian tower.
+  bronze: {
+    colour: 0x453a30,
+    bloom: 0x6c6857,
+    hollow: 0x17130f,
+    roughness: 0.5,
+    metalness: 0.45,
+    weather: 1.05,
+  },
+  // Cream plaster of the Horticulture hall (A46205).
+  buff: {
+    colour: 0xcbbf98,
+    bloom: 0xd6ccac,
+    hollow: 0x5e5030,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.45,
+  },
+  // Mud render of the French West Africa pavilion (A45405).
+  mud: {
+    colour: 0x664b40,
+    bloom: 0x775a4e,
+    hollow: 0x2c1c16,
+    roughness: 0.96,
+    metalness: 0,
+    weather: 0.4,
   },
 } as const
 export type Stuff = keyof typeof stuffs
@@ -67,18 +106,36 @@ export type Site = {
   // Distance in metres at which the reduced shape takes over.
   reach?: number
 }
+// Casts with name-tone.webp, the photograph's own light and shade on the side it
+// shows, from tools/sculpture/plate.py.
+export const toned = new Set<string>(['janniot-goujon'])
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
     cast: 'lambert-mother',
     stuff: 'patina',
-    x: 17.97,
-    y: 0.95,
-    z: 181.25,
-    facing: -14,
-    scale: 0.95,
+    x: 18.021,
+    y: 1.08,
+    z: 181.29,
+    facing: 3,
+    scale: 0.99,
+  },
+  {
+    // Janniot's « Hommage à Jean Goujon », from a scan of the original in Lisbon.
+    name: 'Collectionneur · Hommage à Jean Goujon',
+    cast: 'janniot-goujon',
+    stuff: 'limestone',
+    x: salon.x + moved.x + salon.group.x,
+    y: salon.group.h,
+    z: moved.z + salon.group.z + salon.group.d / 2,
+    facing: 180,
   },
   ...gatePanels(),
+  ...hallCasts(),
+  ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
+    const [x, z] = fromAfrica(u, v)
+    return { name: 'West Africa · ' + cast, cast, stuff: 'mud', x, y, z, facing: -bearing - africa.bearing, reach: 45 }
+  }),
   {
     // Pierre Braecke's frieze. Its origin is the front of the upper hall.
     name: 'Belgique · frieze over the entrance',
@@ -91,6 +148,14 @@ export const sites: Site[] = [
     reach: 90,
   },
 ]
+
+// Over the doors of the Horticulture hall.
+function hallCasts(): Site[] {
+  return casts.map(({ cast, out, side, y }) => {
+    const [x, z] = fromHall(-out, side)
+    return { name: 'Horticulture · ' + cast, cast, stuff: 'buff', x, y, z, facing: -90 - hall.bearing, reach: 45 }
+  })
+}
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
 // Craftsmen over the first gateway, dancers and players over the second, and

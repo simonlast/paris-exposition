@@ -1,21 +1,21 @@
 import type { Solid } from './solid.ts'
 
-// Two iron gateways on low terraces west of the Diamantaires, found on floor rays
-// through the camera of A47963. Good to about 0.3 m for the near one, a metre for
-// the far one. Each stands north to south. `z` is its near jamb.
+// Two iron gateways on low terraces west of the Diamantaires, where the sight
+// lines of A47963 and A45560S cross. All four jambs come out within 0.1 m of one
+// line, and both lintels at 3.3 m. Each stands north to south. `z` is its near jamb.
 export const gates = [
-  { x: -61.2, z: 263.4, y: 0.35, wide: 3.75 },
-  { x: -61.45, z: 249, y: 0.67, wide: 3.75 },
+  { x: -60.12, z: 268.67, y: 0.68, wide: 3.09 },
+  { x: -60.18, z: 258.95, y: 0.89, wide: 3.26 },
 ]
 // Terraces from south to north: west, east, near and far edge, height.
 export const decks: [number, number, number, number, number][] = [
   [-62.6, -58.15, 257.3, 271.3, 0.15],
-  [-62.6, -58.3, 249.8, 257.3, 0.35],
+  [-62.6, -58.3, 251.5, 257.3, 0.35],
 ]
 // Blocks that carry the jambs.
 export const blocks: [number, number, number, number, number][] = [
-  [-61.75, -60.5, 258.9, 265.5, 0.35],
-  [-61.95, -60.6, 244.6, 249.8, 0.67],
+  [-60.85, -59.45, 265.1, 269.25, 0.68],
+  [-60.85, -59.5, 255.2, 259.45, 0.89],
 ]
 export function deckHeight(x: number, z: number) {
   let y = 0

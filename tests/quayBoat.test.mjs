@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { berth, places, banks, walkable, flightFloor } from '../src/model.ts'
+import { berth, places, banks, standHeight, walkable, flightFloor } from '../src/model.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
 import { lens as cameraAt } from './galleryRoof.mjs'
 import { mayQuay } from '../tools/studies.mjs'
@@ -134,7 +134,8 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
   assert.equal(signs.length, 1)
   const sign = new T.Box3().setFromObject(signs[0]).getSize(new T.Vector3())
   assert.ok(sign.x > 9 && sign.y > 0.55 && sign.z > 0.04, 'missing physical lettering')
-  assert.ok(!walkable(-58, 62) && !walkable(-58, 72) && walkable(-58, 85))
+  // Visitors pass between its posts on the quay, never through the hall.
+  assert.ok(standHeight(-58, 62) < -5 && standHeight(-58, 72) < -5 && walkable(-58, 85))
   const blocks = [],
     braces = []
   for (const mesh of scene.children.filter((o) => o.isInstancedMesh)) {

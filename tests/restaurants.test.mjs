@@ -5,7 +5,7 @@ import { corne } from '../src/river/corne.ts'
 import { tamise } from '../src/river/tamise.ts'
 import { houseboat } from '../src/river/houseboat.ts'
 import { group, flush } from '../src/kit.ts'
-import { places, rad, walkable, flightFloor } from '../src/model.ts'
+import { places, rad, standHeight, walkable, flightFloor } from '../src/model.ts'
 
 // Everything a builder makes, both the shared shapes and the painted sheet,
 // with rays cast in the builder's own frame.
@@ -87,7 +87,7 @@ test('Both river fronts keep pedestrians out of their side walls', () => {
     for (let z = -8; z <= 8; z += 0.25)
       for (const x of [west - 0.43, east + 0.43]) {
         const q = new T.Vector3(x, 0, z).applyMatrix4(m)
-        assert(!walkable(q.x, q.z), ref + ' side ' + x + ',' + z)
+        assert(!walkable(q.x, q.z) || standHeight(q.x, q.z) < -4, ref + ' side ' + x + ',' + z)
       }
   }
 })

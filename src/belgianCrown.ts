@@ -7,9 +7,9 @@ import { backedPane, both, box, group, relief } from './kit.ts'
 // stepped crown. Heights and widths come from plate 85 of La Construction
 // moderne, 28 February 1926, a front view at about 50 pixels to the metre.
 // Depths and the long sides come from the full scan of A47136S.
-const face = 0xd6d1c7,
-  cap = 0xdedad1,
-  bed = 0xcac5ba,
+const face = 0xdad0bf,
+  cap = 0xe2dac9,
+  bed = 0xcdc3b1,
   shade = 0x6b6257,
   ink = 0x433e38
 export const upperHall = {
@@ -28,6 +28,7 @@ export const upperHall = {
   ],
 }
 const { half, front, back, recess, opening, notch, sideOpenings } = upperHall
+const ground = 0x1c1916
 const deep = front - back,
   middle = (front + back) / 2
 
@@ -85,8 +86,8 @@ function frontWall() {
   // Name panel with its sunk letters and the device at each end.
   block(-2.35, 2.37, 9.88, 10.75, z + 0.07, z - 0.1, cap)
   inscribe('belgique', belgique, 0.02, 10.205, z + 0.071)
-  // Dark back of the recess, the beam over it and the main cornice.
-  block(-o, o, notch.sill, head + 0.4, in_ + 0.03, in_ - 0.05, shade)
+  // The ground behind the figures is almost black in both plates.
+  block(-o, o, notch.sill, head + 0.4, in_ + 0.03, in_ - 0.05, ground)
   block(-4.4, 4.4, head, 12.95, z - 0.42, in_ - 0.02, bed)
   dentils(-3.7, 3.68, 11, 0.35, 12.58, 0.21, z - 0.2, 0.5)
   block(-4.4, 4.4, 12.92, 13.17, z + 0.62, in_, face)
@@ -102,10 +103,10 @@ function sideWall() {
     block(last, at(a), 9.6, 12.92, 0, -recess, face)
     if (a === back) break
     block(at(a), at(b), 10.72, sill, 0, -recess, face)
-    // A lower row of small openings holds ornament that no plate shows clearly.
+    // Small robed figures stand in a lower row of openings.
     block(at(a), at(b), 9.6, 9.98, 0, -recess, face)
-    block(at(a), at(b), 9.98, 10.72, -0.28, -recess, bed)
-    block(at(a), at(b), sill, head + 0.4, -recess + 0.03, -recess - 0.05, shade)
+    block(at(a), at(b), 9.98, 10.72, -0.37, -recess, ground)
+    block(at(a), at(b), sill, head + 0.4, -recess + 0.03, -recess - 0.05, ground)
     block(at(a), at(b), head, 12.95, -0.42, -recess - 0.02, bed)
     const long = at(b) - at(a),
       n = Math.max(2, Math.round(long / 0.72))
@@ -120,7 +121,7 @@ function sideWall() {
 // Recessed upper stages, each with its own slab, and the low gilded dome.
 // Every edge here was solved from plate 85 and A47136S together: the plate
 // alone made this part a metre too low, because it stands so far back.
-const gilt = 0x8c7647
+const gilt = 0x857552
 function crown() {
   const z = middle - 0.8
   const lower = -4.9,
@@ -175,7 +176,7 @@ function crown() {
     box(s * 2.62, 15.86, upper + 0.02, 0.86, 0.06, 0.12, bed)
   }
   box(0, 15.8, z, 6, 0.25, 2 * (upper - z), 0x8d877b)
-  relief('belgian-dome', dome, 0, 16.02, z - 0.35, 1.08, 1.06, 1.08, gilt)
+  relief('belgian-dome', dome, 0, 16.02, z - 0.2, 1.36, 1.06, 1.36, gilt)
 }
 // Half a drum's rim, cut straight where it meets the wall.
 const bow = () => {
@@ -223,7 +224,7 @@ const dome = () => {
       if (Math.abs(v) > 1.02) rad += 0.05
     }
     const a = u * 2 * Math.PI
-    at.setXYZ(i, -rad * Math.sin(a), y, rad * Math.cos(a))
+    at.setXYZ(i, rad * Math.sin(a), y, rad * Math.cos(a))
   }
   g.computeVertexNormals()
   return g
@@ -245,7 +246,7 @@ export function belgianCrown() {
       front - 3.6,
       face,
     )
-  block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x1a1713)
+  block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x191817)
   for (const x of [-3.1, 0, 3.1])
     for (const s of both) {
       block(x + s * 0.44 - 0.36, x + s * 0.44 + 0.36, 0.95, 3.5, front - 3.44, front - 3.52, 0x2a2119)

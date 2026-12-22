@@ -342,11 +342,11 @@ export function postcards(x: number, z: number, bearing: number) {
 // The great lamp before Italy: a tapering eight-sided concrete post on a taller
 // foot, a double swan neck and two bell lamps, 7.8 m high. Proportions are read
 // from A45523S, the spread from A45525.
-export function tallLamp(x: number, z: number) {
+export function tallLamp(x: number, z: number, y = 0, turn = 4) {
   const post = 0xbdb7a9,
     bell = 0x5a4a34,
     pale = 0xc9c5b8
-  group(x, 0, z, 4, () => {
+  group(x, y, z, turn, () => {
     drum(0, 0.111, 0, 0.264, 1.742, post, 8, 0.9)
     drum(0, 1.853, 0, 0.237, 0.102, post, 8, 0.66)
     drum(0, 1.955, 0, 0.151, 5.397, post, 8, 0.7)

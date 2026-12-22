@@ -1,5 +1,7 @@
 import { group, within } from '../kit.ts'
 import { coursFrames } from '../cours/index.ts'
+import { christofleCraft, christofleEnd, christofleFront } from './christofle.ts'
+import { form as crystal, front as porch } from '../south/christofleSites.ts'
 import { shop } from '../south/goldscheiderSites.ts'
 import { poland as polish } from '../cours/poland.ts'
 import { czechSite } from '../cours/plan.ts'
@@ -46,6 +48,15 @@ function goldscheider() {
     }),
   )
 }
+function christofle() {
+  group(porch.x, 0, porch.z, 270, () => {
+    inscribe('christofle-front', christofleFront, 0, 0, -crystal.panel.sunk)
+    for (const s of [-1, 1]) {
+      inscribe('christofle-craft', christofleCraft, s * 4.32, 0, 0)
+      inscribe('christofle-end', christofleEnd, s * crystal.wing.end, 0, -5.22, 0x6f5f49, s * -90)
+    }
+  })
+}
 function cours() {
   const frames = coursFrames()
   within(frames.czech, () => {
@@ -90,5 +101,6 @@ export function placeSigns() {
   tourism()
   louvre()
   goldscheider()
+  christofle()
   cours()
 }

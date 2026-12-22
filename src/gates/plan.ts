@@ -112,6 +112,11 @@ const blocks: Record<Gate, readonly Box[]> = {
     [7.8, 12.3, -6.7, -2.3],
     [-15.1, -12.3, -5.6, -3.4],
     [12.3, 15.1, -5.6, -3.4],
+    // Piers and ticket boxes on the kerb.
+    [3.05, 4.55, 3.15, 3.65],
+    [-4.35, -2.85, 3.15, 3.65],
+    [0.4, 1.8, 2, 3.4],
+    [-2.6, -1.2, 2, 3.4],
   ],
   'Porte Grenelle-Fabert': grenelle,
   'Porte Grenelle-Constantine': grenelle,

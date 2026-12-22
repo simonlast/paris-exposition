@@ -14,6 +14,7 @@ import { places, pomoneFront, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import type { Finishes } from './streetMaterials.ts'
 import { mosaic } from './pomoneLights.ts'
+import { pomoneHall } from './pomoneHall.ts'
 
 // Roux-Spitz, Bâtiments et jardins, figs. 26–27. Coordinates are relative
 // to the central hall, +z toward the entrance stair. Heights from A47152S
@@ -31,8 +32,31 @@ const wall = 0xefe9dc,
   curtain = 0xd2cdbf,
   frame = 0x826f55
 const both = [-1, 1]
+// The shell is built of solid blocks. The space of the rooms is cut out of
+// them as they are drawn. pomoneHall.ts brings its own walls.
+export function insidePomone({ x, y, z }: { x: number; y: number; z: number }) {
+  x = Math.abs(x)
+  const long = Math.max(x, Math.abs(z)),
+    side = Math.min(x, Math.abs(z))
+  if (y < 1.46) return false
+  if (y > 9.44) return y < 12.15 && long < 4.93 && long + side < 7.6
+  if (long < 6.97 || (y < 5.78 && long < 9.76 && side < 4.12 && z < 6.97)) return true
+  // The stairs in the two front towers.
+  return y < 6 && x > 3.13 && x < 6.2 && z > 0 && z < 9.6
+}
+const insideGLSL = `
+bool insidePomone(vec3 p){
+  float x=abs(p.x),deep=max(x,abs(p.z)),side=min(x,abs(p.z));
+  if(p.y<1.46) return false;
+  if(p.y>9.44) return p.y<12.15&&deep<4.93&&deep+side<7.6;
+  if(deep<6.97||(p.y<5.78&&deep<9.76&&side<4.12&&p.z<6.97)) return true;
+  return p.y<6.&&x>3.13&&x<6.2&&p.z>0.&&p.z<9.6;
+}
+`
 type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomonePaint' | 'sky' | 'diningField'> & {
   glass: Pick<Finishes['glass'], 'pomone'>
+  // The shape tests build the shell alone.
+  pomoneCloth?: Finishes['pomoneCloth']
 }
 // Roux-Spitz figs. 26–27, A47152S and A47153S. The plan resolves
 // concentric octagons. The photograph supplies the profile on the three
@@ -547,6 +571,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // belongs to each box. Leave the roof cap, planting beds and inside faces bare.
   const charts = new Map<T.Matrix4, number[]>()
   const gardenCharts = new Map<T.Matrix4, number[]>()
+  // Solid backs that stand for daylit windows. The light bake leaves them out.
+  const windows = new Set<T.Matrix4>()
   const stone = finishes.stucco.clone()
   // A pale plaster enclosure. Roughly half of an opposite wall sees
   // open light at a square return, with nominal linear reflectance .63.
@@ -556,12 +582,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     plaster(shader, renderer)
     shader.uniforms.paintedTile = { value: finishes.pomonePaint }
     shader.vertexShader =
-      'attribute vec4 cladding, gardenChart; varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden; varying float vReturn;\n' +
+      'attribute vec4 cladding, gardenChart; varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden; varying float vReturn; varying vec3 vShell;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
       vec3 loc=(instanceMatrix*vec4(position,1.)).xyz;
+      vShell=loc;
       vec3 outward=normalize(mat3(instanceMatrix)*normal);
       float u=dot(loc.xz,vec2(outward.z,-outward.x));
       float axis=dot(normal.xz,cladding.zw);
@@ -700,13 +727,16 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       }
     `,
       )
+
     shader.fragmentShader =
-      'varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden; varying float vReturn;uniform sampler2D paintedTile;\n' +
+      'varying vec4 vPanel; varying float vUpper, vStairFace; varying vec2 vGarden; varying float vReturn; varying vec3 vShell; uniform sampler2D paintedTile;\n' +
+      insideGLSL +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
           `
       #include <color_fragment>
+      if(insidePomone(vShell)) discard;
       // The chart can only change the pigment. Keep it out of scope
       // when computing the raised cornice beads and surface normals.
       float e=max(fwidth(vPanel.y)*.6,.001);
@@ -911,7 +941,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         : c === pane || c === curtain || c === 0x544f4c
           ? glass
           : lead
-    place(cube, mat, x, y + h / 2, z, w, h, d, c, -ry * rad, rx, rz)
+    return place(cube, mat, x, y + h / 2, z, w, h, d, c, -ry * rad, rx, rz)
   }
   // A47152S and A47153S. Phase is measured to the right on each face,
   // in metres. Positive mask axes exclude the opposite interior lining.
@@ -943,6 +973,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const matrix = place(cube, stone, x, y + h / 2, z, w, h, d, wall, -bearing * rad)
     charts.set(matrix, [phase, strength, ax, az])
     if (garden) gardenCharts.set(matrix, garden)
+    return matrix
   }
   // A45587S and A45588S show about thirty repeats on the 2.94 m returns.
   // End each course with a half pitch so a stud never wraps around a corner.
@@ -1051,7 +1082,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   function glasswork() {
     // The glass field, slender second set of cames and heavy main arcs
     // all sit at different depths. Inferred variations in the cut glass.
-    box(0, 4.2, 7.015, 5.34, 4.35, 0.03, pane)
+    windows.add(box(0, 4.2, 7.015, 5.34, 4.35, 0.03, pane))
     // Divide the polygonized lights along the measured bars. Each piece
     // has a backed rim and a slightly tilted front, inset in the lead. The
     // glass colour and local curvature are inferred. All pieces reflect the
@@ -1338,9 +1369,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(0, 4.3, 7.109, 0.018, 0.33, 0.019, steel)
     letters("ATELIER D'ART", 4.723, 1.97, 0.146, 7.116)
   }
-  // Roux-Spitz figs. 26–27. The open left exit looks into the central
-  // hall. Only the enclosing shell and stepped reveals are evidenced.
-  // Furniture and illumination inside the hall are unknown.
+  // Roux-Spitz figs. 26–27. The enclosing shell and stepped reveals. The hall
+  // and rooms inside stand in pomoneHall.ts.
   function envelope() {
     function inner(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
       place(cube, stone, x, y + h / 2, z, w, h, d, c)
@@ -1351,9 +1381,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const garden = [-4.2, -9.46, 1, 1]
     tile(0, 1.42, -5.835, 14, 8.04, 2.33, 0.51, 0.57, 0, -1, 0, garden)
     const returnHead = 4.171
-    tile(0, returnHead, 6.886, 8.862, 9.46 - returnHead, 0.228, 0.51, 0.65, 0, 1)
-    inner(0, 1.42, -4.57, 8.868, 8.04, 0.202, 0x201e22)
-    inner(0, 1.42, 1.145, 8.86, 0.028, 11.265, 0x443a2d)
+    const over = tile(0, returnHead, 6.886, 8.862, 9.46 - returnHead, 0.228, 0.51, 0.65, 0, 1)
+    windows.add(over)
     for (const sign of both) {
       tile(
         sign * 5.712,
@@ -1385,8 +1414,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         0,
         [0.57, 1, -1, 0],
       )
-      inner(sign * 4.375, 1.42, 1.048, 0.1, 8.04, 11.433, 0x292626)
-      place(cube, stone, sign * 3.85, 5.44, -3.954, 0.104, 8.04, 1.574, 0x232122, (sign * Math.PI) / 4)
       inner(sign * 3.54, 1.42, 6.712, 1.777, 2.8, 0.123, 0x312e28)
       inner(sign * 2.62, 1.42, 6.858, 0.098, 2.75, 0.272, 0x534c40)
       box(sign * 2.688, 1.42, 7.014, 0.034, 7.172, 0.054, casing)
@@ -2162,7 +2189,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // A47096S confirms the shorter title and common head above them.
   // Roux-Spitz fig. 26 gives one four-part opening in the dining room.
   function gardenOpening() {
-    box(0, 1.42, 8.4, 3.14, 2.82, 2.84, wall)
+    windows.add(place(cube, stone, 0, 2.83, 8.4, 3.14, 2.82, 2.84, wall))
     // Dark sill at y1379. Its depth and the hidden end are estimates.
     box(0, 1.42, 9.86, 3.14, 0.315, 0.09, base)
     // The last light is much closer in value to the plaster than its
@@ -2242,7 +2269,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     if (side !== 270)
       for (const x of [-2.16, 0, 2.16]) {
         const z = 9.78
-        box(x, 1.42, z, 1.12, 3.05, 0.027, curtain)
+        windows.add(box(x, 1.42, z, 1.12, 3.05, 0.027, curtain))
         box(x, 1.42, z + 0.03, 0.034, 3.05, 0.034, sash)
         for (const y of [2.18, 2.94, 3.7]) box(x, y, z + 0.03, 1.1, 0.036, 0.034, sash)
         for (const a of both) box(x + 0.537 * a, 1.42, z + 0.03, 0.036, 3.05, 0.045, sash)
@@ -2260,7 +2287,43 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   box(0, 0, 0, 14, 1.42, 14, base)
   envelope()
 
-  box(0, 9.454, 0, 14.27, 0.196, 14.27, lip)
+  // The roof round the open lantern.
+  const roof = new T.Shape(
+    [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([x, y]) => new T.Vector2(7.135 * x, 7.135 * y)),
+  )
+  const [long, short] = [5.05, (5.05 * half) / reach]
+  roof.holes.push(
+    new T.Path(
+      [
+        [short, long],
+        [long, short],
+        [long, -short],
+        [short, -long],
+        [-short, -long],
+        [-long, -short],
+        [-long, short],
+        [-short, long],
+      ].map(([x, y]) => new T.Vector2(x, y)),
+    ),
+  )
+  const lid = new T.ExtrudeGeometry(roof, { depth: 0.196, bevelEnabled: false }).rotateX(-Math.PI / 2)
+  lid.setIndex([...Array(lid.attributes.position.count).keys()])
+  place(
+    lid,
+    stone,
+    0,
+    9.454,
+    0,
+    1,
+    1,
+    1,
+    lip,
+  )
   for (const side of both) {
     beadCourse(0, 9.382, side * 7.024, 14.1, 0.072, 0.052, side > 0 ? 0 : 180)
     beadCourse(side * 7.024, 9.382, 0, 2 * (7.024 - 0.052 / 2), 0.072, 0.052, -90 * side)
@@ -2284,7 +2347,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     })
   // The coping projects 120 mm over each face. The glass sits back from
   // its surround, just in front of the continuous inner octagon.
-  drum(9.65, core, eave - 9.65, wall)
   // The projecting edge reads close to the cap in both October views.
   // Shade the soffit through its orientation rather than a dark fascia.
   drum(eave, reach, 0.105, facing)
@@ -2363,6 +2425,17 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     })
   entrance()
   place(mergeGeometries(sheets), lead, 0, 0, 0, 1, 1, 1, coping)
+  // Whether a wall in the way of the rooms belongs to one of the shell's
+  // blocks. Walls that hide things from the eye must not count these.
+  const at = new T.Vector3()
+  const hollow = (m: T.Matrix4) =>
+    [
+      [0, 0],
+      [0.5, 0],
+      [-0.5, 0],
+      [0, 0.5],
+      [0, -0.5],
+    ].some(([x, z]) => insidePomone(at.set(x, 0, z).applyMatrix4(m)))
   const bounds = staticBatches()
   const color = new T.Color()
   for (const [mat, list] of bins)
@@ -2396,6 +2469,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         mesh.geometry.setAttribute('gardenChart', garden)
       }
       mesh.userData.customFinish = true
+      if (g === cube) mesh.userData.hollow = b.m.map(hollow)
+      mesh.userData.open = b.m.map((m) => mat === glass || windows.has(m))
       if (mat === door) mesh.layers.set(closeCity)
       for (let i = 0; i < b.m.length; i++) {
         mesh.setMatrixAt(i, b.m[i])
@@ -2409,4 +2484,5 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       hall.add(mesh)
     }
   scene.add(hall)
+  if (finishes.pomoneCloth) pomoneHall(scene, hall.matrix, finishes.pomoneCloth)
 }

@@ -45,7 +45,11 @@ function exposure(id: string): {
     // The plants throw their shadow up to the right on a south wall in full
     // sun, which puts it in the south-west, early in the afternoon.
     case 'A47095':
-      return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+      return { sun: paris(267, 13.4), haze: 0.1, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // The same day, later: the sun rakes the front, so every bead casts its own
+    // small shadow. The plate's sky is blank; the clouds are ours.
+    case 'A47099':
+      return { sun: paris(267, 14.6), haze: 0.05, strength: 2.5, sky: 0.6, environment: 0.66 }
     case 'A47206S':
       return { sun: paris(267, 14.6), haze: 0.4, strength: 3.7, sky: 0.92, environment: 0.76 }
     case 'A45587S':
@@ -80,6 +84,10 @@ function exposure(id: string): {
     // The entrance hall: sun from the south window reaches the bowl.
     case 'A47910':
       return { sun: paris(313, 9.7), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // The front faces the morning. The plate has it in soft sun from the left,
+    // the south slope of the roof lit and the north slope in blue shade.
+    case 'A47222':
+      return { sun: paris(200, 8.7), haze: 0.5, strength: 2.5, sky: 0.74, environment: 0.62 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
@@ -136,6 +144,8 @@ function exposure(id: string): {
         strength: 1.7,
         sky: 0.95,
         environment: 0.8,
+        // The court lies in the morning sun and lights the walls around it.
+        ...(id === 'A45678S' && { bounce: 1.6 }),
       }
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
@@ -143,6 +153,10 @@ function exposure(id: string): {
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+    // 28 August. The wall towards the morning is lit under thin cloud, and the
+    // eave throws only a narrow shadow.
+    case 'A46149':
+      return { sun: paris(240, 9.3), haze: 0.5, strength: 3.8, sky: 0.7, environment: 0.6 }
     // 17 July under thin cloud. The jambs of the arch shade softly to the right.
     case 'A45702S':
     case 'A45706S':
@@ -167,6 +181,9 @@ function exposure(id: string): {
       return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
     // The Louvre in June and the gallery gable in September, both under a veiled
     // sky with few shadows.
+    // A postcard under a thin veil of cloud, brightest on the avenue front.
+    case 'pc-christofle':
+      return { sun: paris(173, 8.6), haze: 0.7, strength: 2.7, sky: 0.95, environment: 0.8 }
     case 'A45560S':
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
@@ -253,7 +270,9 @@ function exposure(id: string): {
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
-      return { sun: paris(280, 12), haze: 0.94, strength: 1.6, sky: 0.86, environment: 0.7 }
+      // The plate has no cast shadow at all, on a clouded October day. A higher
+      // sun keeps the shadow of the court's south side off the gate.
+      return { sun: paris(200, 12.4), haze: 0.97, strength: 1.6, sky: 0.86, environment: 0.7 }
     // The dome's shadow falls to the left as far as the plate shows it at 9.6 h
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
@@ -317,6 +336,12 @@ function exposure(id: string): {
       return { sun: paris(182, 8.8), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-60':
       return { sun: paris(180, 14.6), haze: 0.4, strength: 3.4, sky: 0.9, environment: 0.75 }
+    // The farm of Berry. In A45629 the sun stands high and rakes both fronts, late in the
+    // morning. In the plate the door front is bright and the south front dull: earlier.
+    case 'A45629':
+      return { sun: paris(182, 9.9), haze: 0.3, strength: 3.8, sky: 0.85, environment: 0.7 }
+    case 'CNAM-II-55':
+      return { sun: paris(182, 10.6), haze: 0.3, strength: 4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':

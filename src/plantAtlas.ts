@@ -1,3 +1,4 @@
+import { turfPicture } from './backdrop/groundPicture.ts'
 import { Pictures } from './renderer/pictures.ts'
 import * as T from 'three'
 
@@ -13,8 +14,10 @@ export async function plantTextures() {
   const [bark, barkSlopes, turf] = await Promise.all([
     load('bark', true),
     load('bark-slope', false),
-    load('turf', true),
+    // Painted by tools/turf.py. Red is light, green dryness.
+    load('turf', false),
   ])
+  turfPicture.value = turf
   return { bark, barkSlopes, turf }
 }
 export type PlantTextures = Awaited<ReturnType<typeof plantTextures>>
