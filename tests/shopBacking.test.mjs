@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { createServer } from 'vite'
-import { simultaneStock } from '../tools/storefront/stock.mjs'
+import { simultaneStock, weilStock } from '../tools/storefront/stock.mjs'
 import { linaStock } from '../tools/linaStock.mjs'
 
 // Follow the submitted indices only. The cropped reliefs share unused rows
@@ -57,6 +57,7 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
       Promise.resolve(linaStock),
       Promise.resolve(coats),
       Promise.resolve(simultaneStock),
+      Promise.resolve(weilStock),
     ),
   )
   scene.updateMatrixWorld()

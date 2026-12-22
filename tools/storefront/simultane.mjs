@@ -3,208 +3,48 @@
 // deck and z from the quay glass (0) back to the avenue glass (-5.5).
 // Positions come from CH-Simultane through the fitted comparison camera, with
 // each foot placed on the display floor. See research/storefronts.md.
-import { readFileSync, writeFileSync } from 'node:fs'
-import { Vector3, Matrix4, Euler, Quaternion } from 'three'
+import { Matrix4 } from 'three'
 import { V, drape, floor, plane, ellipsoid, block } from './cloth.mjs'
+import { on, pose, stock } from './parts.mjs'
 
-const uvs = JSON.parse(readFileSync(new URL('./simultane.json', import.meta.url)))
+const { parts, part, grid, box, tube, lathe, emit, random, bake } = stock(
+  new URL('./simultane.json', import.meta.url),
+)
 export const stage = 0.47,
   depth = 5.5
-let seed = 1925
-const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
-const parts = []
-const pong = (t) => {
-  t = Math.abs(t) % 2
-  return t > 1 ? 2 - t : t
-}
-// One smooth part: vertices, its own normals and one region of the print atlas.
-function part(finish, region, { both = false, tint = 1, frame } = {}) {
-  const r = uvs[region]
-  if (!r) throw Error('No print ' + region)
-  const g = { p: [], uv: [], index: [], both, tint, finish }
-  return {
-    g,
-    v(x, y, z, s, t) {
-      const p = V(x, y, z)
-      if (frame) p.applyMatrix4(frame)
-      g.p.push(p)
-      const m = 0.5 / 2048
-      g.uv.push(r[0] + m + pong(s) * (r[2] - 2 * m), r[1] + m + pong(t) * (r[3] - 2 * m))
-      return g.p.length - 1
-    },
-    f(...ids) {
-      for (let i = 1; i < ids.length - 1; i++) g.index.push(ids[0], ids[i], ids[i + 1])
-    },
-    done() {
-      parts.push(g)
-      return g
-    },
-  }
-}
-const pose = (x, y, z, rx = 0, ry = 0, rz = 0) =>
-  new Matrix4().compose(
-    V(x, y, z),
-    new Quaternion().setFromEuler(new Euler(rx, ry, rz, 'YXZ')),
-    V(1, 1, 1),
-  )
-// u to the right, v downward, seen from +z.
-function grid(o, nx, ny, at, uv = (u, v) => [u, v]) {
-  const rows = []
-  for (let j = 0; j <= ny; j++) {
-    rows.push([])
-    for (let i = 0; i <= nx; i++) rows[j].push(o.v(...at(i / nx, j / ny), ...uv(i / nx, j / ny)))
-  }
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) o.f(rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1])
-}
-// A box whose worn arrises catch the light. Base at y = 0, front at +z.
-function box(frame, w, h, d, side, face = side, bevel = 0.003, finish = 'goods', tint = 1) {
-  const b = Math.min(bevel, w / 3, h / 3, d / 3)
-  for (const [n, sw, sh, sd] of [
-    [0, w, h, d],
-    [Math.PI / 2, d, h, w],
-    [Math.PI, w, h, d],
-    [-Math.PI / 2, d, h, w],
-  ]) {
-    const m = frame.clone().multiply(new Matrix4().makeRotationY(n))
-    const o = part(finish, n ? side : face, { frame: m, tint })
-    const k = 0.12
-    grid(
-      o,
-      1,
-      1,
-      (u, v) => [(u - 0.5) * (sw - 2 * b), b + (1 - v) * (sh - 2 * b), sd / 2],
-      (u, v) => (n || face === side ? [(u * sw) / k, (v * sh) / k] : [u, v]),
-    )
-    o.done()
-    const e = part(finish, side, { frame: m, tint: tint * 1.18 })
-    grid(e, 1, 1, (u, v) => [sw / 2 - b + u * b, b + (1 - v) * (sh - 2 * b), sd / 2 - u * b])
-    e.done()
-  }
-  for (const s of [1, -1]) {
-    const o = part(finish, side, { frame, tint: s > 0 ? tint : tint * 0.6 })
-    const y = s > 0 ? h : 0
-    const outer = [],
-      inner = []
-    for (const [x, z] of [
-      [-1, 1],
-      [1, 1],
-      [1, -1],
-      [-1, -1],
-    ]) {
-      outer.push([x * (w / 2 - b), y - s * b, (z * d) / 2, x * (w / 2), y - s * b, z * (d / 2 - b)])
-      inner.push(o.v(x * (w / 2 - b), y, z * (d / 2 - b), x + 1, z + 1))
-    }
-    s > 0 ? o.f(...inner) : o.f(...inner.reverse())
-    if (s < 0) inner.reverse()
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4,
-        z = i % 2 === 0
-      const a = o.v(...(z ? outer[i].slice(0, 3) : outer[i].slice(3)), 0, 0),
-        c = o.v(...(z ? outer[j].slice(0, 3) : outer[j].slice(3)), 1, 0)
-      s > 0 ? o.f(a, c, inner[j], inner[i]) : o.f(c, a, inner[i], inner[j])
-    }
-    o.done()
-  }
-}
-function tube(points, radius, region, { finish = 'goods', sides = 7, tint = 1, frame, rough = 0 } = {}) {
-  const o = part(finish, region, { tint, frame })
-  const r = typeof radius === 'function' ? radius : () => radius
-  let u = V(0, 0, 1)
-  const rings = []
-  points.forEach((p, i) => {
-    const t = V(0, 0, 0)
-      .subVectors(points[Math.min(points.length - 1, i + 1)], points[Math.max(0, i - 1)])
-      .normalize()
-    if (Math.abs(t.dot(u)) > 0.95) u = V(1, 0, 0)
-    const b = t.clone().cross(u).normalize()
-    u = b.clone().cross(t).normalize()
-    const ring = []
-    for (let k = 0; k <= sides; k++) {
-      const a = (2 * Math.PI * k) / sides,
-        s = r(i / (points.length - 1), a) * (1 + rough * (random() - 0.5))
-      const q = p
-        .clone()
-        .addScaledVector(u, Math.cos(a) * s)
-        .addScaledVector(b, Math.sin(a) * s)
-      ring.push(o.v(q.x, q.y, q.z, k / sides, i / 4))
-    }
-    rings.push(ring)
-  })
-  for (let i = 1; i < rings.length; i++)
-    for (let k = 0; k < sides; k++)
-      o.f(rings[i - 1][k], rings[i][k], rings[i][k + 1], rings[i - 1][k + 1])
-  for (const [ring, flip] of [
-    [rings[0], 0],
-    [rings.at(-1), 1],
-  ]) {
-    const ids = ring.slice(0, sides)
-    o.f(...(flip ? ids.reverse() : ids))
-  }
-  return o.done()
-}
-function lathe(frame, profile, region, sides = 18, finish = 'goods', tint = 1) {
-  const o = part(finish, region, { frame, tint })
-  const rows = profile.map(([r, y], j) =>
-    Array.from({ length: sides + 1 }, (_, i) => {
-      const a = (2 * Math.PI * i) / sides
-      return o.v(r * Math.cos(a), y, r * Math.sin(a), (2 * i) / sides, j / profile.length)
-    }),
-  )
-  for (let j = 1; j < rows.length; j++)
-    for (let i = 0; i < sides; i++) o.f(rows[j - 1][i], rows[j][i], rows[j][i + 1], rows[j - 1][i + 1])
-  return o.done()
-}
-// One face per sheet. The cloth finish is drawn from both sides.
-function emit(sim, region, uv, { finish = 'cloth', tint = 1 } = {}) {
-  const { p, nx, ny, w, id, closed } = sim
-  const n = p.map(() => V(0, 0, 0)),
-    a = V(0, 0, 0),
-    b = V(0, 0, 0)
-  const each = (f) => {
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++) f(id(i, j), id(i, j + 1), id(i + 1, j + 1), id(i + 1, j), i, j)
-  }
-  each((k, l, m, o) => {
-    a.subVectors(p[m], p[k])
-    b.subVectors(p[o], p[l])
-    const c = a.clone().cross(b)
-    for (const x of [k, l, m, o]) n[x].add(c)
-  })
-  n.forEach((v) => v.normalize())
-  {
-    const o = part(finish, region, { tint })
-    const ids = []
-    for (let j = 0; j <= ny; j++)
-      for (let i = 0; i <= nx; i++) {
-        const k = id(closed && i === nx ? 0 : i, j)
-        ids.push(o.v(...p[k], ...uv(i / nx, j / ny)))
-      }
-    const at = (i, j) => ids[j * (nx + 1) + i]
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++) {
-        const q = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]
-        o.f(...q)
-      }
-    o.done()
-  }
-  return n
-}
-
 // The folding screen stands across the middle of the stall. Each photograph
 // sees three of its cloths, with the same cloth on both faces.
 const posts = [
-  [-1.865, -1.85, 2.622],
-  [-1.29, -2.5, 2.567],
-  [-0.45, -2.32, 2.625],
-  [0.2, -2.9, 2.527],
-  [0.95, -2.45, 2.53],
+  [-1.786, -2.014, 2.75],
+  [-1.175, -2.41, 2.75],
+  [-0.36, -2.085, 2.75],
+  [0.234, -2.826, 2.75],
+  [1.06, -3.03, 2.75],
 ]
+// The last cloth stops at the points of its own border. The quay plate shows
+// nothing beyond them, so it is cut to that outline. Across and down the print.
+const points = [
+  [0, 0.21],
+  [0.0525, 0.362],
+  [0.118, 0.15],
+  [0.137, 0.215],
+  [0.147, 0.21],
+  [0.169, 0.105],
+]
+const cut = (v) => {
+  const p = 0.1742,
+    t = ((v % p) + p) % p
+  for (let i = 1; i <= points.length; i++) {
+    const [a, x] = points[i - 1],
+      [b, y] = points[i] ?? [p, 0.21 * 0.55 + 0.105 * 0.45 + 0.02]
+    if (t <= b) return x + ((y - x) * (t - a)) / (b - a)
+  }
+}
 const cloths = ['stairs', 'triangles', 'plaid', 'zigzag']
 for (const [i, [x, z, h]] of posts.entries()) {
   const [a, b] = [posts[Math.max(0, i - 1)], posts[Math.min(4, i + 1)]]
   const t = V(b[0] - a[0], 0, b[1] - a[1]).normalize()
-  for (const s of [-1, 1])
+  for (const s of i < 4 ? [-1, 1] : [])
     box(
       pose(x + s * 0.0125 * t.x, stage, z + s * 0.0125 * t.z, 0, Math.atan2(-t.z, t.x)),
       0.021,
@@ -220,7 +60,7 @@ cloths.forEach((name, i) => {
     n = V(z0 - z1, 0, x1 - x0).divideScalar(length)
   const low = 0.49
   for (const y of [low, null]) {
-    const e = [0.03, length - 0.03].map((s) =>
+    const e = [0.03, i < 3 ? length - 0.03 : 0.1].map((s) =>
       V(
         x0 + ((x1 - x0) * s) / length,
         y ?? h0 - 0.02 + ((h1 - h0) * s) / length,
@@ -231,19 +71,26 @@ cloths.forEach((name, i) => {
   }
   for (const s of [1, -1]) {
     const o = part('cloth', name)
-    grid(o, 26, 30, (u, v) => {
-      const a = s > 0 ? u : 1 - u,
-        t = (0.026 + a * (length - 0.052)) / length
-      const top = h0 + (h1 - h0) * t + 0.004,
-        y = top + (low - top) * v
-      // Hung from the rail and only lightly weighted, so shallow folds
-      // start at the tie points and open out towards the foot.
-      const fold =
-        0.0055 * Math.sin(a * 23 + i * 1.7 + 1.1 * Math.sin(v * 2.1 + i)) * (0.35 + 0.65 * v) +
-        0.004 * Math.sin(a * 41 + 4 * v + i) * Math.exp(-6 * v)
-      const off = s * 0.0125 + fold * Math.sin(Math.PI * Math.min(1, 6 * a * (1 - a) + 0.05) * 0.5)
-      return [x0 + (x1 - x0) * t + n.x * off, y, z0 + (z1 - z0) * t + n.z * off]
-    })
+    const reach = (v) => (i < 3 ? 1 : cut(v))
+    grid(
+      o,
+      i < 3 ? 26 : 8,
+      i < 3 ? 30 : 160,
+      (u, v) => {
+        const a = (s > 0 ? u : 1 - u) * reach(v),
+          t = (0.026 + a * (length - 0.052)) / length
+        const top = h0 + (h1 - h0) * t + 0.004,
+          y = top + (low - top) * v
+        // Hung from the rail and only lightly weighted, so shallow folds
+        // start at the tie points and open out towards the foot.
+        const fold =
+          0.0055 * Math.sin(a * 23 + i * 1.7 + 1.1 * Math.sin(v * 2.1 + i)) * (0.35 + 0.65 * v) +
+          0.004 * Math.sin(a * 41 + 4 * v + i) * Math.exp(-6 * v)
+        const off = s * 0.0125 + fold * Math.sin(Math.PI * Math.min(1, 6 * a * (1 - a) + 0.05) * 0.5)
+        return [x0 + (x1 - x0) * t + n.x * off, y, z0 + (z1 - z0) * t + n.z * off]
+      },
+      (u, v) => [s > 0 ? u * reach(v) : i < 3 ? u : (1 - u) * reach(v), v],
+    )
     o.done()
   }
 })
@@ -332,12 +179,13 @@ const wall = [plane(V(-1, 0, 0), -0.662)]
 
 // The wool cape left of centre, piped down both edges of its opening.
 const cape = garment({
-  x: -0.93,
+  x: -0.87,
   z: -1.12,
-  height: 0.69,
-  waist: 0.19,
-  hem: 0.47,
-  full: 1.14,
+  height: 0.765,
+  waist: 0.17,
+  hem: 0.46,
+  full: 1.0,
+  body: { x: 0.37, y: 0.3, z: 0.27, drop: 0.31 },
   region: 'wool',
   uv: twill(22, 7),
   turn: 0.35,
@@ -348,7 +196,7 @@ for (const [i, w] of [
 ]) {
   const line = Array.from({ length: cape.ny + 1 }, (_, j) => {
     const p = cape.p[cape.id(i, j)].clone(),
-      c = V(-0.93, p.y, -1.12)
+      c = V(-0.87, p.y, -1.12)
     return p.add(p.clone().sub(c).setY(0).normalize().multiplyScalar(0.004))
   })
   tube(line, w, 'ink', { finish: 'cloth', sides: 5 })
@@ -378,23 +226,22 @@ function ruff(x, y, z, r, k, region, squash = 0.72) {
     },
   )
 }
-ruff(-0.93, stage + 0.695, -1.12, 0.19, 0.033, 'fur')
-// Heim's fur, broad and dark against the pale return wall.
+ruff(-0.88, stage + 0.77, -1.12, 0.19, 0.045, 'fur')
+// Heim's fur, broad and dark. It stands behind the end of the white return.
 const fur = garment({
-  x: 0.36,
-  z: -1.32,
-  height: 0.84,
-  waist: 0.16,
-  hem: 0.46,
+  x: 0.64,
+  z: -1.34,
+  height: 0.915,
+  waist: 0.24,
+  hem: 0.5,
   full: 1.02,
   region: 'fur',
   uv: twill(7, 3),
-  solids: wall,
-  body: { x: 0.34, y: 0.3, z: 0.25, drop: 0.31 },
+  body: { x: 0.42, y: 0.34, z: 0.27, drop: 0.35 },
   nx: 80,
   ny: 30,
 })
-ruff(0.36, stage + 0.85, -1.32, 0.15, 0.055, 'fur', 0.85)
+ruff(0.64, stage + 0.915, -1.34, 0.22, 0.035, 'fur', 0.8)
 
 // Dark lengths hung from the first post fall behind the near goods.
 function hung(points, width, length, region, uv, opts = {}) {
@@ -424,13 +271,10 @@ function hung(points, width, length, region, uv, opts = {}) {
   emit(sim, region, uv, opts)
   tube([a, b], 0.007, 'steel')
 }
-hung([V(-1.88, 1.47, -1.02), V(-1.5, 1.45, -0.94)], 0.95, 1.06, 'felt', twill(9, 10))
-hung([V(-1.62, 1.12, -0.8), V(-1.36, 1.05, -0.86)], 0.62, 0.72, 'silk', (u, v) => [u, v * 1.4], {
-  every: 4,
-})
+hung([V(-1.88, 1.52, -1.0), V(-1.47, 1.5, -0.98)], 0.95, 1.06, 'felt', twill(9, 10))
 
 // The easel at the left edge, a painted board with two dark cases on it.
-const easel = pose(-1.5, stage, -0.27, -0.16, 0.42, 0.045)
+const easel = pose(-1.447, stage, -0.19, -0.05, -0.227, 0.19)
 {
   const o = part('goods', 'paint', { frame: easel }),
     back = part('goods', 'paint', { frame: easel, tint: 0.7 })
@@ -460,40 +304,31 @@ const easel = pose(-1.5, stage, -0.27, -0.16, 0.42, 0.045)
   }
   for (const g of [o, back, edge]) g.done()
 }
-const on = (m, ...p) => m.clone().multiply(pose(...p))
-box(on(easel, 0.012, 0.29, 0.02, 0, 0, -0.07), 0.158, 0.125, 0.018, 'hide', 'hide', 0.005, 'gloss')
-box(on(easel, 0.022, 0.09, 0.021, 0, 0, -0.1), 0.166, 0.15, 0.02, 'leather', 'leather', 0.005, 'gloss')
-for (const [y, h] of [
-  [0.29, 0.125],
-  [0.09, 0.15],
-])
-  box(
-    on(easel, 0.014, y + h * 0.42, 0.032, 0, 0, -0.08),
-    0.024,
-    0.016,
-    0.004,
-    'brass',
-    'brass',
-    0.001,
-    'gloss',
-  )
+for (const [x, y, z, ry, rz, w, h, region] of [
+  [-1.503, 0.722, -0.155, -0.227, 0.308, 0.122, 0.118, 'hide'],
+  [-1.446, 0.555, -0.165, -0.227, 0.311, 0.139, 0.105, 'leather'],
+]) {
+  const m = pose(x, y, z, -0.05, ry, rz)
+  box(m, w, h, 0.02, region, region, 0.005, 'gloss')
+  box(on(m, 0, h * 0.46, 0.012), 0.024, 0.016, 0.004, 'brass', 'brass', 0.001, 'gloss')
+}
 
 // The striped silk: gathered over the easel, it falls and slides away to the
 // right across the floor, as in the photograph.
 {
   const nx = 26,
     ny = 76,
-    width = 0.36,
-    length = 1.32
+    width = 0.46,
+    length = 1.13
   const path = [
-    V(-1.61, 0.93, -0.33),
-    V(-1.55, 1.07, -0.29),
-    V(-1.42, 0.99, -0.27),
-    V(-1.3, 0.84, -0.27),
-    V(-1.18, 0.7, -0.28),
-    V(-1.05, 0.57, -0.29),
-    V(-0.93, 0.5, -0.28),
-    V(-0.78, 0.49, -0.25),
+    V(-1.63, 0.9, -0.3),
+    V(-1.58, 1.03, -0.25),
+    V(-1.46, 1.0, -0.22),
+    V(-1.36, 0.85, -0.23),
+    V(-1.25, 0.71, -0.27),
+    V(-1.13, 0.62, -0.32),
+    V(-0.99, 0.54, -0.33),
+    V(-0.84, 0.49, -0.29),
   ]
   const along = (t) => {
     const s = t * (path.length - 1),
@@ -526,14 +361,15 @@ for (const [y, h] of [
       [9, 12],
       [15, 11],
       [22, 12],
-      [2, 62],
-      [9, 64],
-      [17, 63],
-      [24, 62],
+      [2, 60],
+      [13, 62],
+      [24, 60],
+      [3, 74],
+      [22, 74],
     ],
     solids: [
       ground,
-      block(V(-1.5, stage + 0.27, -0.28), V(0.09, 0.29, 0.012), 0.42),
+      block(V(-1.5, stage + 0.26, -0.215), V(0.09, 0.28, 0.012), -0.227),
       plane(V(0, 0, -1), 0.035),
     ],
   })
@@ -546,15 +382,23 @@ for (const [y, h] of [
     bend: 0.03,
     at: (u, v) =>
       V(
-        -1.3 + 0.45 * u + 0.02 * Math.sin(v * 9),
-        stage + 0.05 + 0.05 * Math.sin(u * 21 + v * 4) + 0.07 * Math.sin(u * 3),
-        -0.07 - 0.17 * v + 0.015 * Math.sin(u * 30),
+        -1.3 + 0.47 * u + 0.02 * Math.sin(v * 9),
+        stage + 0.045 + 0.036 * Math.sin(u * 46 + v * 3) + 0.13 * Math.sin(u * 3) * v,
+        -0.06 - 0.26 * v + 0.015 * Math.sin(u * 30),
       ),
     rest: (a, b, w) =>
       Math.hypot(
-        ((a % w) - (b % w)) * (0.74 / 44),
-        (Math.floor(a / w) - Math.floor(b / w)) * (0.3 / 26),
+        ((a % w) - (b % w)) * (0.8 / 44),
+        (Math.floor(a / w) - Math.floor(b / w)) * (0.36 / 26),
       ),
+    // Both ends were tucked under, which keeps the folds standing.
+    pins: [
+      [1, 2],
+      [1, 22],
+      [22, 24],
+      [43, 3],
+      [43, 22],
+    ],
     solids: [ground, plane(V(0, 0, -1), 0.035)],
   })
   emit(pool, 'silk', (u, v) => [v, u * 1.7])
@@ -577,12 +421,12 @@ function crumple(x, z, w, d, region, uv, squeeze = 0.55, k = 0) {
   })
   emit(sim, region, uv)
 }
-crumple(-0.69, -0.12, 0.3, 0.17, 'meander', (u, v) => [u * 0.7, v * 0.5], 0.6)
+crumple(-0.72, -0.1, 0.3, 0.17, 'meander', (u, v) => [u * 0.7, v * 0.5], 0.6)
 crumple(-1.24, -0.075, 0.13, 0.1, 'crepe', twill(1, 1), 0.6, 2)
 
 // Scent bottle, hexagonal pouch and purse.
 lathe(
-  pose(-1.525, stage, -0.12),
+  pose(-1.504, stage, -0.17),
   [
     [0.001, 0.001],
     [0.026, 0.001],
@@ -601,7 +445,7 @@ lathe(
   'gloss',
 )
 {
-  const m = pose(-1.375, stage, -0.12, -0.3, 0.12, 0.02)
+  const m = pose(-1.377, stage, -0.11, -0.3, 0.12, 0.16)
   for (const [z, tint] of [
     [0.016, 1],
     [-0.016, 0.7],
@@ -628,11 +472,11 @@ lathe(
   tube([V(-0.032, 0.151, 0), V(0.058, 0.141, 0)], 0.005, 'brass', { frame: m, finish: 'gloss' })
 }
 {
-  const m = pose(-0.385, stage, -0.12, -0.2, 0.06, 0.02)
-  box(m, 0.2, 0.142, 0.026, 'calf', 'purse', 0.005, 'gloss')
-  tube([V(-0.094, 0.146, 0), V(0.094, 0.146, 0)], 0.0045, 'brass', { frame: m, finish: 'gloss' })
+  const m = pose(-0.367, stage, -0.104, 0, -0.23, 0.018)
+  box(m, 0.192, 0.137, 0.026, 'calf', 'purse', 0.005, 'gloss')
+  tube([V(-0.09, 0.14, 0), V(0.09, 0.14, 0)], 0.0045, 'brass', { frame: m, finish: 'gloss' })
   lathe(
-    on(m, 0, 0.146, 0),
+    on(m, 0, 0.14, 0),
     [
       [0.001, 0.012],
       [0.006, 0.009],
@@ -644,25 +488,26 @@ lathe(
   )
 }
 box(
-  pose(-0.02, stage, -0.14, -0.35, 0.05, -0.02),
-  0.158,
-  0.098,
+  pose(0.006, stage, -0.162, -0.02, -0.166, 0.025),
+  0.15,
+  0.094,
   0.017,
   'leather',
   'leather',
   0.005,
   'gloss',
 )
-box(pose(-0.135, stage, -0.1, 0, 0.5), 0.09, 0.02, 0.05, 'hide', 'hide', 0.006, 'gloss')
+box(pose(-0.12, stage, -0.13, 0, 0.5), 0.09, 0.02, 0.05, 'hide', 'hide', 0.006, 'gloss')
 
 // Delaunay's album stands open on its own boards, tilted back.
 {
   const w = 0.335,
     h = 0.49
-  const m = pose(-0.445, stage + 0.012, -0.235, -0.17, 0.095, 0.028)
+  const m = pose(-0.431, stage + 0.012, -0.237, 0, -0.117, 0.13)
   for (const s of [-1, 1]) {
     // Each leaf bellies out from the gutter and lies back at the fore-edge.
-    const curl = (u) => 0.016 * Math.sin(Math.PI * u ** 0.62) * (1 - 0.35 * u) + 0.03 * u
+    const slope = s > 0 ? 0.092 : -0.13
+    const curl = (u) => 0.016 * Math.sin(Math.PI * u ** 0.62) * (1 - 0.35 * u) + slope * u
     const o = part('cloth', 'book', { frame: m })
     grid(
       o,
@@ -684,7 +529,7 @@ box(pose(-0.135, stage, -0.1, 0, 0.5), 0.09, 0.02, 0.05, 'hide', 'hide', 0.006, 
       })
     e.done()
     box(
-      on(m, (s * (w + 0.006)) / 2, -0.006, -0.002, 0, -s * 0.09),
+      on(m, (s * (w + 0.006)) / 2, -0.006, slope / 2 - 0.018, 0, -s * Math.atan2(slope, w)),
       w + 0.008,
       h + 0.012,
       0.005,
@@ -696,15 +541,23 @@ box(pose(-0.135, stage, -0.1, 0, 0.5), 0.09, 0.02, 0.05, 'hide', 'hide', 0.006, 
 }
 // A folded pale card stands behind it.
 for (const s of [1, -1])
-  box(pose(0.02 + s * 0.028, stage, -0.52, -0.05, s * 1.05), 0.075, 0.2, 0.002, 'paper', 'paper', 0.0005)
+  box(
+    pose(0.02 + s * 0.026, stage, -0.46, -0.05, s * 1.05),
+    0.075,
+    0.27,
+    0.002,
+    'paper',
+    'paper',
+    0.0005,
+  )
 
 // The handbag and the scarf thrown over it.
 {
-  const m = pose(0.255, stage, -0.31, -0.06, 0.16)
-  box(m, 0.232, 0.19, 0.075, 'calf', 'handbag', 0.007, 'gloss')
-  box(on(m, 0, 0.187, 0), 0.22, 0.018, 0.05, 'ink', 'ink', 0.005, 'gloss')
+  const m = pose(0.297, stage, -0.375, 0, -0.127, -0.013)
+  box(m, 0.238, 0.145, 0.07, 'calf', 'handbag', 0.007, 'gloss')
+  box(on(m, 0, 0.143, 0), 0.23, 0.014, 0.05, 'ink', 'ink', 0.005, 'gloss')
   const arch = Array.from({ length: 17 }, (_, i) =>
-    V(-0.085 * Math.cos((Math.PI * i) / 16), 0.198 + 0.125 * Math.sin((Math.PI * i) / 16) ** 0.8, 0),
+    V(-0.1 * Math.cos((Math.PI * i) / 16), 0.15 + 0.13 * Math.sin((Math.PI * i) / 16) ** 0.8, 0),
   )
   tube(arch, 0.0075, 'ink', { frame: m, finish: 'gloss', sides: 8 })
   const nx = 24,
@@ -712,15 +565,15 @@ for (const s of [1, -1])
     width = 0.44,
     length = 1.34
   const path = [
-    V(0.11, 0.84, -0.4),
-    V(0.2, 0.86, -0.36),
-    V(0.33, 0.85, -0.33),
-    V(0.43, 0.76, -0.3),
-    V(0.46, 0.62, -0.25),
-    V(0.47, 0.51, -0.18),
-    V(0.4, 0.5, -0.11),
-    V(0.25, 0.5, -0.09),
-    V(0.15, 0.5, -0.09),
+    V(0.13, 0.66, -0.42),
+    V(0.2, 0.82, -0.41),
+    V(0.33, 0.83, -0.39),
+    V(0.44, 0.79, -0.35),
+    V(0.5, 0.68, -0.29),
+    V(0.5, 0.54, -0.22),
+    V(0.45, 0.5, -0.15),
+    V(0.31, 0.5, -0.11),
+    V(0.19, 0.5, -0.1),
   ]
   const sim = drape({
     nx,
@@ -755,8 +608,8 @@ for (const s of [1, -1])
     ],
     solids: [
       ground,
-      block(V(0.255, stage + 0.1, -0.31), V(0.12, 0.105, 0.042), 0.16),
-      ellipsoid(V(0.255, stage + 0.2, -0.31), V(0.09, 0.122, 0.03)),
+      block(V(0.297, stage + 0.075, -0.375), V(0.122, 0.08, 0.04), -0.127),
+      ellipsoid(V(0.297, stage + 0.15, -0.375), V(0.105, 0.135, 0.028)),
       plane(V(0, 0, -1), 0.032),
       ...wall,
     ],
@@ -764,7 +617,7 @@ for (const s of [1, -1])
   emit(sim, 'meander', (u, v) => [0.1 + u * 0.75, v * 2.4])
 }
 // Sample folder propped against the white return.
-box(pose(0.61, stage, -0.12, -0.22, -0.42, -0.1), 0.115, 0.2, 0.008, 'paper', 'samples', 0.001)
+box(pose(0.612, stage, -0.115, -0.12, -0.25, -0.3), 0.115, 0.2, 0.008, 'paper', 'samples', 0.001)
 
 // Avenue window. Same method from the MAD plate, less sharply resolved. The
 // frame turns half a circle about the middle of the stall.
@@ -923,22 +776,35 @@ box(pose(0.61, stage, -0.12, -0.22, -0.42, -0.1), 0.115, 0.2, 0.008, 'paper', 's
         0.005 * Math.sin(u * 163 + 3 * a) +
         0.004 * Math.sin(u * 31 - 2 * a)
       const under = Math.max(0, -Math.sin(a))
-      const r = 0.058 + wrinkle + 0.02 * under * (0.3 + sag)
+      const r = 0.072 + wrinkle + 0.022 * under * (0.3 + sag)
       return [
         x0 + (x1 - x0) * u + 0.018 * Math.sin(a),
-        3.565 - 0.032 * u + r * Math.sin(a),
+        3.5 + r * Math.sin(a),
         0.1 + r * 1.02 * Math.cos(a),
       ]
     },
-    (u, v) => [u * 1.0 + 0.02 * Math.sin(v * 6.28), v],
+    (u, v) => [0.02 + u * 0.74 + 0.05 * v, v],
   )
   o.done()
-  tube([V(x0 - 0.03, 3.565, 0.1), V(x1 + 0.03, 3.533, 0.1)], 0.018, 'cream', { sides: 10 })
+  tube([V(x0 - 0.03, 3.5, 0.1), V(x1 + 0.03, 3.5, 0.1)], 0.018, 'cream', { sides: 10 })
   for (const x of [x0 - 0.02, 0.742]) {
     box(pose(x, 3.5, 0.06), 0.02, 0.09, 0.16, 'ink')
     tube([V(x, 3.5, 0.09), V(x + 0.004, 3.05, 0.075), V(x, 2.52, 0.068)], 0.009, 'ink')
     tube([V(x, 2.52, 0.068), V(x, 1.5, 0.066)], 0.006, 'cord')
   }
+}
+// The avenue blind was down when the quay plate was taken. It shows above the
+// folding screen, lit through from outside. Its drop is hidden and inferred.
+{
+  const o = part('cloth', 'awning', { tint: 1.2 })
+  grid(
+    o,
+    40,
+    10,
+    (u, v) => [-1.58 + 1.66 * u, 3.45 - 0.42 * v - 0.05 * Math.sin(Math.PI * v), -5.53 - 0.4 * v],
+    (u, v) => [u * 0.6, v],
+  )
+  o.done()
 }
 // The lighting flex that loops down the white return.
 tube(
@@ -982,145 +848,8 @@ for (const side of [1, -1]) {
   t.done()
 }
 
-// Occlusion. Rays march through a 2 cm grid of every surface above.
-const cell = 0.022,
-  low = V(-2.1, 0, -5.8),
-  dims = [180, 180, 276]
-const grid3 = new Uint8Array(dims[0] * dims[1] * dims[2])
-const key = (p) => {
-  const i = Math.floor((p.x - low.x) / cell),
-    j = Math.floor((p.y - low.y) / cell),
-    k = Math.floor((p.z - low.z) / cell)
-  return i < 0 || j < 0 || k < 0 || i >= dims[0] || j >= dims[1] || k >= dims[2]
-    ? -1
-    : i + dims[0] * (j + dims[1] * k)
-}
-const q = V(0, 0, 0)
-for (const g of parts)
-  for (let i = 0; i < g.index.length; i += 3) {
-    const [a, b, c] = [0, 1, 2].map((k) => g.p[g.index[i + k]])
-    const n = Math.ceil(Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / cell) + 1
-    for (let s = 0; s <= n; s++)
-      for (let t = 0; t <= n - s; t++) {
-        q.copy(a)
-          .multiplyScalar(1 - (s + t) / n)
-          .addScaledVector(b, s / n)
-          .addScaledVector(c, t / n)
-        const k = key(q)
-        if (k >= 0) grid3[k] = 1
-      }
-  }
-const rays = Array.from({ length: 40 }, (_, i) => {
-  const a = i * 2.39996,
-    r = Math.sqrt((i + 0.5) / 40)
-  return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)]
+bake(new URL('../../src/simultane.bin', import.meta.url), {
+  low: V(-2.1, 0, -5.8),
+  dims: [180, 180, 276],
+  below: (q, p) => q.y < stage && p.y >= stage && q.z < -0.03 && q.x < 0.69,
 })
-function open(p, n) {
-  const u = (Math.abs(n.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0)).cross(n).normalize(),
-    w = n.clone().cross(u)
-  let sum = 0
-  for (const [a, b, c] of rays) {
-    let t = cell * 1.9,
-      clear = 1
-    for (; t < 0.85; t += cell * 0.8) {
-      q.copy(p)
-        .addScaledVector(u, a * t)
-        .addScaledVector(w, b * t)
-        .addScaledVector(n, c * t)
-      if (q.y < stage && p.y >= stage && q.z < -0.03 && q.x < 0.69) {
-        clear = Math.min(1, t / 0.5)
-        break
-      }
-      const k = key(q)
-      if (k >= 0 && grid3[k]) {
-        clear = Math.min(1, t / 0.75) ** 1.3
-        break
-      }
-    }
-    sum += clear
-  }
-  return sum / rays.length
-}
-
-const packs = {}
-for (const finish of ['cloth', 'goods', 'gloss']) {
-  const list = parts.filter((g) => g.finish === finish)
-  const count = list.reduce((n, g) => n + g.p.length, 0),
-    tris = list.reduce((n, g) => n + g.index.length, 0)
-  if (count > 65535) throw Error(finish + ' has ' + count + ' vertices')
-  const position = new Int16Array(count * 4),
-    normal = new Int8Array(count * 4),
-    uv = new Uint16Array(count * 2),
-    index = new Uint16Array(tris)
-  let v = 0,
-    f = 0
-  for (const g of list) {
-    const n = g.p.map(() => V(0, 0, 0)),
-      a = V(0, 0, 0),
-      b = V(0, 0, 0)
-    for (let i = 0; i < g.index.length; i += 3) {
-      const [r, s, t] = [0, 1, 2].map((k) => g.index[i + k])
-      a.subVectors(g.p[s], g.p[r])
-      b.subVectors(g.p[t], g.p[r])
-      a.cross(b)
-      for (const k of [r, s, t]) n[k].add(a)
-    }
-    // Close the seam where a ring or tube meets itself.
-    const seam = new Map()
-    g.p.forEach((p, i) => {
-      const k = p
-        .toArray()
-        .map((x) => Math.round(x * 2e4))
-        .join()
-      if (!seam.has(k)) seam.set(k, n[i].clone())
-      else seam.get(k).add(n[i])
-    })
-    g.p.forEach((p, i) => {
-      const m = seam
-        .get(
-          p
-            .toArray()
-            .map((x) => Math.round(x * 2e4))
-            .join(),
-        )
-        .clone()
-        .normalize()
-      const k = v + i
-      position.set(
-        [p.x, p.y, p.z].map((x) => Math.round((x / 6) * 32767)),
-        k * 4,
-      )
-      normal.set(
-        [m.x, m.y, m.z].map((x) => Math.round(x * 127)),
-        k * 4,
-      )
-      const light = Math.min(1, (0.16 + 0.98 * open(p, m)) * g.tint * 0.84)
-      normal[k * 4 + 3] = Math.round(light * 127)
-      uv.set([Math.round(g.uv[2 * i] * 65535), Math.round((1 - g.uv[2 * i + 1]) * 65535)], k * 2)
-    })
-    for (const i of g.index) index[f++] = v + i
-    v += g.p.length
-  }
-  packs[finish] = { count, tris, position, normal, uv, index }
-}
-const header = new Uint32Array(7)
-header[0] = 0x31544c53
-Object.values(packs).forEach((p, i) => {
-  header[1 + 2 * i] = p.count
-  header[2 + 2 * i] = p.tris
-})
-const chunks = [Buffer.from(header.buffer)]
-for (const p of Object.values(packs)) {
-  for (const a of [p.position, p.normal, p.uv, p.index]) chunks.push(Buffer.from(a.buffer))
-  if (p.index.byteLength % 4) chunks.push(Buffer.alloc(2))
-}
-const { gzipSync } = await import('node:zlib')
-const raw = Buffer.concat(chunks)
-writeFileSync(new URL('../../src/simultane.bin', import.meta.url), gzipSync(raw, { level: 9 }))
-console.log(
-  Object.entries(packs)
-    .map(([k, p]) => `${k} ${p.count} vertices ${p.tris / 3} triangles`)
-    .join(', '),
-  raw.length,
-  'bytes',
-)
