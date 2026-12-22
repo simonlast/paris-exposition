@@ -288,7 +288,8 @@ def glazed():
     a = a * 1.2 + 6 * mean
     seam = np.maximum(np.abs(x), np.abs(y))
     a = a * (1 - np.clip((seam - 0.982) / 0.01, 0, 1)[..., None]) + 150 * np.clip((seam - 0.982) / 0.01, 0, 1)[..., None]
-    return a
+    # The bands read as one grey violet from the court. Keep the drawing quiet.
+    return 0.32 * a.mean((0, 1)) + 0.68 * a
 
 
 save('algerie-tile', glazed())

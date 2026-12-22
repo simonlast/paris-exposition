@@ -786,9 +786,9 @@ export function maghrebGreen() {
   creeper(
     f,
     [
-      { from: T - 1.2, to: T - 2.2, spread: 1.25, shoots: 80, drop: 1.6 },
-      { from: T + 0.7, to: T - 0.05, spread: 1.05, shoots: 54, drop: 1.2 },
-      { from: T + 1.6, to: T + 1.25, spread: 0.6, shoots: 20, drop: 1.85 },
+      { from: T - 0.9, to: T - 1.9, spread: 1.4, shoots: 86, drop: 1.6 },
+      { from: T + 1.2, to: T + 0.65, spread: 1.15, shoots: 64, drop: 1.25 },
+      { from: T + 2.2, to: T + 1.95, spread: 0.6, shoots: 20, drop: 1.85 },
     ],
     4.56,
     4.24,

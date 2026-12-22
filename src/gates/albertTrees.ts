@@ -54,7 +54,7 @@ const river: readonly Point[] = [
 // and plan IX none on the steps beside the house.
 const young: Record<number, { height?: number; width?: number }> = {
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
-  [-576.6]: { height: 12.6, width: 0.74 },
+  [-576.6]: { height: 19, width: 0.42 },
   [-440.1]: { height: 4.4, width: 0.7 },
   [-429.8]: { height: 19.5, width: 0.78 },
   [-445.2]: { height: 8.5, width: 0.85 },
