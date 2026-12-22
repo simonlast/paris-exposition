@@ -22,6 +22,9 @@ on:
         type: choice
         options: [all, shaders, passes, frame, first, comparisons]
         default: all
+      views:
+        description: For the passes of a frame, the views to time
+        default: delza,garden,esplanade,gallery
 permissions:
   contents: read
 concurrency:
@@ -47,8 +50,10 @@ jobs:
           { echo '```'; node tools/shaderCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Passes of a frame
         if: inputs.measure == 'passes'
+        env:
+          VIEWS: ${{ inputs.views }}
         run: |
-          { echo '```'; node tools/perfPasses.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; node tools/perfPasses.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What a frame waits for
         if: inputs.measure == 'frame'
         run: |
