@@ -367,15 +367,16 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           [northApron.end, farBank.start],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
-          quayBox((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
+          // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
+          quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
         }
         {
           const { start, back } = farBank,
             run = landEast - start
           groundBox(start + run / 2, -10, -(depth + back) / 2, run, 10, depth - back, bankTones)
-          quayBox((start + turn) / 2, -9, -back - 0.4, turn - start, 9, 1.46, 0xb9a482)
+          quayBox((start + turn) / 2, -9, -back - 0.4, turn - start, 9.01, 1.46, 0xb9a482)
           // The return wall beside the end of the low platform.
-          quayBox(start - 0.4, -9, -back / 2, 1.46, 9, back, 0xb9a482)
+          quayBox(start - 0.4, -9, -back / 2, 1.46, 9.01, back, 0xb9a482)
           box((start + turn) / 2, 0, -back, turn - start, 1, 0.53, stone)
           box(start, 0, -back / 2, 0.53, 1, back, stone)
           for (const z of [0, -back]) box(start, 0, z, 0.75, 1.35, 0.75, cream)
