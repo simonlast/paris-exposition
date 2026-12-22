@@ -114,7 +114,7 @@ function roundBed() {
     ...piers.filter((p) => p.holds === 'elephant').map((p): [number, number, number, number] => [p.x, p.z, 0.58 + 0.69, 1.15]),
   ]
   for (const [i, [x, z, y, k]] of pots.entries())
-    for (let j = 0; j < 4; j++) {
+    for (let j = 0; j < 3; j++) {
       const a = j * 1.7 + i * 2.1
       potted.push({
         x: x + 0.05 * Math.sin(a),

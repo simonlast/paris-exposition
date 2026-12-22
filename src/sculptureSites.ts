@@ -63,8 +63,8 @@ export const stuffs = {
   jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
   bronze: { colour: 0x7d7350, bloom: 0x9a9068, hollow: 0x35301f, roughness: 0.45, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: { colour: 0x5c6c6a, bloom: 0xb4beb3, hollow: 0x2d3636, roughness: 0.3, metalness: 0, weather: 1.25 },
-  treacle: { colour: 0x33291f, bloom: 0x8e907c, hollow: 0x18130e, roughness: 0.22, metalness: 0, weather: 0.75 },
+  drip: { colour: 0x3f4c4c, bloom: 0xa3aea3, hollow: 0x232b2c, roughness: 0.26, metalness: 0, weather: 1, runs: 0.95 },
+  treacle: { colour: 0x38241a, bloom: 0x8b8a78, hollow: 0x17110c, roughness: 0.22, metalness: 0, weather: 1, runs: 0.75 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x664b40,

@@ -153,4 +153,5 @@ v, f, _, _ = measure.marching_cubes(np.float32(body), 0, spacing=(step,) * 3)
 v += lo
 f = f[:, ::-1] if np.einsum('ij,ij->', v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])) < 0 else f
 print(len(v), len(f), v.min(0).round(3), v.max(0).round(3))
-np.savez(sys.argv[1], v=v, f=f, up='y')
+# The packer takes z up.
+np.savez(sys.argv[1], v=np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1), f=f)
