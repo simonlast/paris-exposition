@@ -111,6 +111,23 @@ One photograph: [report plate XXI](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.
 
 Run `cecil_prints.py` for the atlas and `cecil.mjs` for the shop. The shoes are in `shoes.mjs`.
 
+## Francis Jourdain
+
+One photograph: [report plate XXXI](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/127/100/314/67/289#ill-32), taken from the quay. The report credits Jourdain himself and names the front as wrought iron.
+
+| Object                                                       | Standing          | Basis                                                                                                                                                     |
+| ------------------------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Iron rails, post, door, both lines of the name, CÉRAMIQUE    | Documented        | Read on the plate laid flat on the glass. The word on the door is traced, and its last letter runs behind the frame. The lintel hides the tops of FRANCIS |
+| White shelves in four steps, black skirting, pale sill       | Documented        | Same reading, 30 cm behind the glass. The depth follows from the sill and the lowest level                                                                |
+| Lamp, jars, coffee pot, covered cups, plates, beakers, bowls | Documented        | Outline, size and place from the plate. The backs and the insides are inferred                                                                            |
+| Dark glasses, black pots                                     | Partly documented | Only their lights show                                                                                                                                    |
+| Price card                                                   | Partly documented | JOURDAIN can be read. The other lines cannot, so they are ruled lines                                                                                     |
+| Wallpaper with pointed leaves, spotted curtain               | Partly documented | Visible where the reflection is dark. The drawing of the leaf is simplified, their full width is inferred                                                 |
+| Striped cloths over a low chest                              | Partly documented | The cloths show, what carries them does not                                                                                                               |
+| Colours                                                      | Inferred          |                                                                                                                                                           |
+
+Run `jourdain_prints.py` for the atlas and `jourdain.mjs` for the shop.
+
 ## Paul Kiss
 
 Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.

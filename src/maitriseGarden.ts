@@ -2,23 +2,22 @@ import { galerie, walk } from './galerie/layout.ts'
 // World metres. The gallery terrace is independent of the pavilion's
 // three entrance flights. June stair A45572S, reverse A45532S. A47095
 // constrains the south flight. The northern end is provisional.
-export const gardenFigure = { x: 35.98, z: 208.12 }
-// The lawn round it, with a curved stone edge. Its east side and north point
-// are read from A45572S. The rest lies outside that frame and is estimated.
+// The whole plot stands where the air photograph of 24 May 1925 shows it.
+export const maitriseAt = { x: 40.9, z: 226 }
+export const gardenFigure = { x: 36.2, z: 205.45 }
+// The great clipped lawn round plot 42, with a broad stone edge. Its outline is
+// read from the same air photograph, to about 30 cm.
 export const figureLawn: [x: number, z: number][] = [
-  [36.55, 202.75],
-  [37.55, 203.75],
-  [37.92, 205.3],
-  [37.98, 208.2],
-  [37.72, 211.2],
-  [37.05, 214.1],
-  [36.0, 216.1],
-  [34.7, 216.3],
-  [33.85, 214.6],
-  [33.6, 211],
-  [33.6, 206.5],
-  [33.85, 203.6],
-  [34.9, 202.35],
+  [30.7, 192.8],
+  [37.05, 200.3],
+  [37.15, 208.4],
+  [28.65, 216.8],
+  [13.6, 216.8],
+  [13.6, 214.2],
+  [23.4, 214.2],
+  [23.4, 196.6],
+  [11, 196.6],
+  [11, 192.8],
 ]
 function near(line: [number, number][], x: number, z: number, pad: number) {
   let inside = false,
@@ -37,11 +36,11 @@ function near(line: [number, number][], x: number, z: number, pad: number) {
 // Rose beds on either side of the path to the great stair. A47206S, plate 193.
 export const roseBeds = [
   { x: 22, z: 221.3, w: 16.6, d: 6 },
-  { x: 21.6, z: 235.6, w: 15.8, d: 5.4 },
+  { x: 21.6, z: 232.3, w: 15.8, d: 4.6 },
 ]
 export const terrace = {
   head: 44.92,
-  axis: 208.1,
+  axis: 205.21,
   half: 2.77,
   urn: 3.525,
   height: 0.8,
@@ -49,21 +48,21 @@ export const terrace = {
   north: 196.5,
   // The south flight starts at the corner of the pavilion and bows outwards, as
   // on the ground plan and in A47095.
-  south: 239.2,
+  south: 236.31,
   bow: 0.022,
   // Extend the aisle just past the footing of the last pier at Z235.995.
   aisleEnd: 236.18,
-  wall: 218.89,
+  wall: 216,
   west: 37.92,
-  turf: 213.3,
+  turf: 210.41,
   tread: 0.3,
   count: 6,
 }
 // The planted island before the south flight, read from A47095 to about 2 m.
 // Half axes of a rounded oblong, and the lawn under the south wall.
-export const frontPlot = { x: 31.6, z: 243.2, w: 7.2, d: 5.6 }
-export const lawnPlot = { west: 38.3, east: 44.9, back: 238.89, deep: 3.1 }
-export const fountain = { x: 42.75, z: 241.95 }
+export const frontPlot = { x: 31.4, z: 243.6, w: 8.6, d: 7.6 }
+export const lawnPlot = { west: 38.3, east: 44.9, back: 236, deep: 4.1 }
+export const fountain = { x: 42.3, z: 240.2 }
 export function inFrontPlot(x: number, z: number, pad = 0) {
   const u = Math.abs(x - frontPlot.x) / (frontPlot.w / 2 + pad),
     v = Math.abs(z - frontPlot.z) / (frontPlot.d / 2 + pad)
@@ -84,7 +83,7 @@ export const bowed = (x: number) => terrace.bow * Math.max(0, x - gardenEnds[0].
 // East outline of the octagon at ground level.
 export function terraceEdge(z: number) {
   if (z <= wall) return head
-  const dz = Math.abs(z - 228.89)
+  const dz = Math.abs(z - 226)
   return dz <= 2.15 ? 51.38 : Math.min(50.9, 55.05 - dz)
 }
 export function maitriseGardenHeight(x: number, z: number) {
@@ -105,8 +104,9 @@ export function maitriseGardenHeight(x: number, z: number) {
 // The gallery controls its own piers and windows. A visitor on either
 // approach can pass through the clear width between the stair cheeks.
 export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
-  if (inFrontPlot(x, z, pad)) return true
-  if (x > 33 && x < 38.6 && z > 201 && z < 217 && near(figureLawn, x, z, pad)) return true
+  // The grass before the shrubs, where the chairs stand, can be walked on.
+  if (z < 245 + pad && inFrontPlot(x, z, pad)) return true
+  if (x > 10 && x < 38 && z > 192 && z < 218 && near(figureLawn, x, z, pad)) return true
   for (const b of roseBeds)
     if (Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(z - b.z) < b.d / 2 + pad) return true
   if (
@@ -124,7 +124,8 @@ export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
     z > south + run + 0.5 + bowed(gardenEnds[0].right) + pad
   )
     return false
-  if (z > turf - pad && z < wall + pad && x < head + 0.18 + pad) return true
+  // A45499S was taken from right beside the end of the bank.
+  if (z > turf - pad && z < wall + pad && x > west - Math.min(pad, 0.1) && x < head + 0.18 + pad) return true
   if (z > terrace.aisleEnd - 0.16 - pad && z < terrace.aisleEnd + pad && x > gardenEnds[0].right - pad)
     return true
   // The railing along the north edge, up to the walk.

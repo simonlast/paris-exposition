@@ -1080,7 +1080,7 @@ export const shopCases: Record<string, Display> = {
     mat: 0.08,
     sheets: ['sceaux', 'nymphea', 'encelade'],
   },
-  WSRiver5: { x: 0.2, z: -0.36, height: 1.53, double: true, mat: 0.03, sheets: ['terre'] },
+  WSRiver5: { x: 0, z: -0.36, height: 1.53, double: true, mat: 0.03, sheets: ['terre'] },
   // Silks woven in Lyon in 1919.
   WSStreet4: { x: 0.1, z: -0.5, width: 1.46, height: 1.78, cloths: ['plumage', 'volutes', 'coquilles'] },
 }
