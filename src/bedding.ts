@@ -741,12 +741,12 @@ function cypress(w: Weave) {
     fresh: Rgb = [0.105, 0.155, 0.06]
   const H = 2
   w.stem(shoot(w, V(0, 0, 0), up, H, 8, 0.03, 0), 0.02, 0.004, [0.1, 0.075, 0.05], 0.7, 0.2)
-  const branches = 78
+  const branches = 118
   for (let k = 0; k < branches; k++) {
     const t = (k + 0.7 * w.rnd()) / branches
     const y = 0.22 + t * (H - 0.26)
     const a = k * 2.39996 + w.jit(0.4)
-    const reach = (0.72 * Math.pow(1 - t, 0.85) + 0.06) * (0.25 + 0.95 * w.rnd())
+    const reach = (0.72 * Math.pow(1 - t, 0.85) + 0.06) * (0.45 + 0.7 * w.rnd())
     const path = shoot(
       w,
       V(0, y, 0),
@@ -768,7 +768,7 @@ function cypress(w: Weave) {
         .addScaledVector(side, hand * (0.9 - 0.5 * s))
         .add(V(w.jit(0.2), w.jit(0.25), w.jit(0.2)))
         .normalize()
-      const l = (0.055 + 0.075 * w.rnd()) * (1.1 - 0.35 * s)
+      const l = (0.07 + 0.08 * w.rnd()) * (1.1 - 0.35 * s)
       const c = mix(deep, fresh, 0.15 + 0.6 * s * w.rnd() + 0.25 * w.rnd())
       const access = 0.2 + 0.8 * smooth(s * 0.95 + 0.25 * t)
       // Each sprig is a feather of a few scale-leaved blades.
@@ -910,7 +910,7 @@ function bamboo(w: Weave) {
 function box(w: Weave) {
   const dark: Rgb = [0.045, 0.075, 0.025],
     fresh: Rgb = [0.23, 0.29, 0.1]
-  const shoots = 44
+  const shoots = 34
   for (let i = 0; i < shoots; i++) {
     const a = i * 2.39996,
       r = 0.18 * Math.sqrt((i + 0.5) / shoots)
@@ -930,8 +930,8 @@ function box(w: Weave) {
         at,
         out,
         V(w.jit(0.5) - 0.4 * Math.cos(b), 1, w.jit(0.5) - 0.4 * Math.sin(b)).normalize(),
-        0.021 + 0.007 * w.rnd(),
-        0.0125,
+        0.0235 + 0.008 * w.rnd(),
+        0.014,
         mix(dark, fresh, 0.55 * t * young + 0.45 * w.rnd() * t),
         0.2 + 0.8 * t,
         0.12 * t,
@@ -1485,7 +1485,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
       // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'sward' || kind === 'box' ? 6 : 11
+      const wide = kind === 'box' ? 3.5 : kind === 'sward' ? 6 : 11
       const form =
         (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
         species[kind].forms
@@ -1532,6 +1532,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       mesh.geometry.setAttribute('dim', dim)
       mesh.receiveShadow = true
       mesh.userData.customFinish = true
+      // The offline bakes see the coarse level alone. Frames choose their own.
+      mesh.visible = i === levels.length - 1
       mesh.layers.set(closeCity)
       mesh.name = 'Bedding · ' + kind + ['', ' · middle', ' · distant', ' · far'][i]
       scene.add(mesh)

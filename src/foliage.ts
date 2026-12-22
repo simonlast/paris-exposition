@@ -57,6 +57,8 @@ export type Planting = {
   exact?: boolean
   // Sheared into a wall that runs along the local x axis.
   wall?: boolean
+  // Inside closed canopy, where other crowns hide most of this one.
+  within?: boolean
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.

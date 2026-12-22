@@ -3,8 +3,6 @@ import { architecture } from '../architecture.ts'
 import { keepPlants, raisePlants } from '../bedding.ts'
 import { keepMonument, monuments, raiseMonument, type Monument } from '../backdrop/index.ts'
 import { castForm, coursForms, keepCastings, type CoursForm } from '../cours/index.ts'
-import { keepMurals } from '../cours/materials.ts'
-import { murals } from '../cours/murals.ts'
 import { castItaly, keepItaly } from '../italy/index.ts'
 import { harvest, reliefTemplate } from '../kit.ts'
 import { lambert } from '../lambert.ts'
@@ -23,7 +21,6 @@ export type Job =
   | { kind: 'esplanade'; share: number }
   | { kind: 'cours'; name: CoursForm }
   | { kind: 'monuments' }
-  | { kind: 'murals' }
   | { kind: 'italy' }
   | { kind: 'plants' }
   | { kind: 'lambert' }
@@ -37,7 +34,6 @@ export const jobs: Job[] = [
   { kind: 'italy' },
   { kind: 'plants' },
   { kind: 'lambert' },
-  { kind: 'murals' },
   ...(Object.keys(coursForms) as CoursForm[])
     .filter((name) => name !== 'Sweden' && name !== 'Poland')
     .map((name): Job => ({ kind: 'cours', name })),
@@ -51,7 +47,6 @@ export type Result =
   | { kind: 'monuments'; pack: Pack }
   | { kind: 'plants'; pack: Pack }
   | { kind: 'italy'; pack: Pack; castings: { finish: string; matrix: number[] }[] }
-  | { kind: 'murals'; data: Uint8Array<ArrayBuffer> }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
 function measured(g: T.BufferGeometry) {
@@ -60,10 +55,6 @@ function measured(g: T.BufferGeometry) {
 }
 const skyline = Object.keys(monuments) as Monument[]
 export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
-  if (job.kind === 'murals') {
-    const data = murals()
-    return { result: { kind: 'murals', data }, transfer: [data.buffer] }
-  }
   const packer = new Packer()
   if (job.kind === 'monuments') {
     for (const name of skyline) packer.add(measured(raiseMonument(name)))
@@ -112,7 +103,6 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
 }
 
 export function receive(result: Result) {
-  if (result.kind === 'murals') return keepMurals(result.data)
   const shapes = unpack(result.pack)
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
   if (result.kind === 'plants') return keepPlants(shapes)

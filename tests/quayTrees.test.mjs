@@ -34,7 +34,12 @@ test('A73764X · upstream crowns register above the arch and clear both stained-
   // clearance for wind, one tree at a time.
   const p = new T.Vector3()
   for (const site of trees) {
-    advance(0, new T.Vector3(site.x, 1.72, site.z), everything, (box) => !box.containsPoint(new T.Vector3(site.x, 3, site.z)))
+    advance(
+      0,
+      new T.Vector3(site.x, 1.72, site.z),
+      everything,
+      (box) => !box.containsPoint(new T.Vector3(site.x, 3, site.z)),
+    )
     let count = 0
     for (const { mesh, tri } of drawn(scene, leafy)) {
       count++
@@ -42,7 +47,10 @@ test('A73764X · upstream crowns register above the arch and clear both stained-
       tri.getMidpoint(p).project(camera)
       for (const [n, [u]] of targets.entries())
         if (Math.abs(1280 * (1 + p.x) - u) < 30) skyline[n] = Math.min(skyline[n], 949.5 * (1 - p.y))
-      assert.ok(!walls.some((w) => w.intersectsTriangle(tri)), 'Canopy enters the roof at x=' + site.x + ' ' + mesh.name)
+      assert.ok(
+        !walls.some((w) => w.intersectsTriangle(tri)),
+        'Canopy enters the roof at x=' + site.x + ' ' + mesh.name,
+      )
     }
     assert.ok(count > 1000)
   }

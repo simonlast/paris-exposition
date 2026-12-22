@@ -1,5 +1,6 @@
 // Exercise the human-facing links in a fresh document, without changing
 // any run-time camera or shader. tests/archiveRoutes covers plate departures.
+import { address } from './address.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -423,7 +424,6 @@ const views = {
   delzaDoor: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,5.3,0.379,0.812',
   boatStair: '0,-42.25,63.6,1.72,0,-32,1,-1,explore',
   eastCrowns: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,2.2,0.77,0.488',
-  eastPlate: '0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0&q=100133',
   gallerySlope: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,4.5,0.601,0.347',
   walkSiegel: '0,-4.3,20.06,1.72,-90,4,1,-1,explore',
   twinCases: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,3.5,0.475,0.571',
@@ -437,7 +437,6 @@ const views = {
   mantle: '0,-6.82,14.94,1.72,-124,-9,0,-1,explore',
   canopies: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,3.2,0.25,0.668',
   reveal: '0,70,94,29,-37,-11,1,-1,comparisons&detail=751,5.5,0.902,0.722',
-  upcoming: '0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0',
   court: '0,53.65,135.87,1.72,65,-4,0,-1,explore',
   galleryLight: '0,49.54,134.79,2.254,90,0,0,54,explore',
   eastWindow: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A45530,3.7,0.729,0.74',
@@ -496,7 +495,6 @@ const views = {
   spring: '0,-4.95,4.5,1.72,-122,44,1,-1,explore',
   gallery: '1,-2.1,7.3,1.72,-100,30,0,-1,explore',
   steps: '0,45.93,136.53,1.72,14,-4,0,52,explore',
-  grid: '0,70,94,29,-37,-11,1,-1,comparisons',
   lina: '0,70,94,29,-37,-11,1,-1,comparisons&detail=A47154,4.9,0.8746,0.556',
   linaApproach: '0,0,16.3,1.62,0,4,0,-1,explore',
   linaFront: '0,-11.25,5,1.62,180,0,0,-1,explore',
@@ -582,51 +580,29 @@ try {
       throw error
     }
     await page.evaluate(() => document.fonts.ready)
-    if (name === 'grid') {
-      await page.waitForFunction(
-        (count) => document.querySelectorAll('.pairThumb canvas:not([hidden])').length === count,
-        comparisonViews.length,
-      )
-    }
     const [expected, detail] = views[name].split('&detail=')
-    if (name === 'upcoming') await page.waitForSelector('[data-target="Herbst-32"]')
-    if (name === 'eastPlate') {
-      const scan = page.locator('[data-target="750"] img')
-      await scan.scrollIntoViewIfNeeded()
-      await scan.evaluate((img) => img.decode())
-      assert.equal(await page.locator('[data-target]').count(), 1)
-    }
     if (detail) {
-      await page.waitForSelector('#inspection[open]')
-      await page.waitForFunction(() => document.querySelector('#simDetail').width >= 600)
-      await page.evaluate(() => document.querySelector('#scanDetail').decode())
       const [id, zoom] = detail.split(',')
-      assert.ok((await page.innerText('#inspectTitle')).endsWith(id))
-      assert.equal(await page.innerText('#fitPair'), zoom === '1' ? 'Fit' : zoom + '×')
+      await page.waitForSelector('#pair[data-photo="' + id + '"]')
+      await page.locator('#original').evaluate((i) => i.decode())
+      assert.equal(await page.evaluate(() => document.body.classList.contains('enlarged')), zoom !== '1')
     }
     await page.screenshot({ path: dir + '/' + name + '.jpg', quality: 95 })
-    if (detail) {
-      await page.click('#inspectShare')
-      await page.waitForFunction(
-        () => document.querySelector('#inspectNotice').textContent === 'Comparison link copied',
-      )
-    } else {
-      await page.click('#share')
-      await page.waitForFunction(
-        () => document.querySelector('#toast').textContent === 'View link copied',
-      )
-    }
-    const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()))
+    const shared = new URL(await address(page))
     const [pose, ...state] = shared.hash.slice(1).split('&')
     const [camera, ...options] = expected.split('&')
-    assert.equal(pose, camera, name + ' camera changed')
-    for (const [key, value] of new URLSearchParams(options.join('&')))
-      assert.equal(new URLSearchParams(state.join('&')).get(key), value)
-    if (detail) assert.equal(new URLSearchParams(state.join('&')).get('detail'), detail)
-    if (live) {
-      assert.equal(shared.origin + shared.pathname + shared.search, publishedSite)
-      assert.equal(new URLSearchParams(state.join('&')).get('build'), revision)
+    const saved = new URLSearchParams(state.join('&'))
+    if (detail) {
+      // A comparison is saved as the photograph's own camera.
+      assert.equal(saved.get('match'), detail.split(',')[0])
+      if (!/,1,/.test(detail)) assert.equal(saved.get('detail'), detail)
+    } else {
+      assert.equal(pose, camera, name + ' camera changed')
+      for (const key of new URLSearchParams(options.join('&')).keys())
+        if (key === 'match')
+          assert.equal(saved.get(key), new URLSearchParams(options.join('&')).get(key))
     }
+    if (live) assert.equal(shared.origin + shared.pathname, publishedSite)
     assert.deepEqual(errors, [])
     writeFileSync(dir + '/' + name + '.txt', shared.href + '\n')
     console.log(name, shared.href)

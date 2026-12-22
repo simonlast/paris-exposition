@@ -114,25 +114,10 @@ function colonnade(m: Mass, count: number, pitch: number, r: number, y: number, 
 
 // The left bank between the esplanade and the bridge at Concorde.
 export function leftBank(m: Mass) {
-  // Foreign ministry, 1855.
-  m.at(268, 0, 172, 180 - 5.71, () => {
-    m.box(0, 0, -9, 106, 15.4, 18, stone, Finish.facade)
-    m.box(0, 15.4, -9, 107.4, 0.9, 19.4, pale)
-    m.roof(0, 16.3, -9, 105, 6.4, 18, 8, slate)
-    for (const x of [-46, 0, 46]) {
-      m.box(x, 0, -8, 15, 17, 19, stone, Finish.facade)
-      m.box(x, 17, -8, 16.2, 0.8, 20.2, pale)
-      m.roof(x, 17.8, -8, 15, 7.4, 19, 6.2, slate)
-      for (const s of [-1, 1]) m.box(x + s * 5.4, 18, -8, 1.5, 8.2, 3.2, 0x9d8468)
-    }
-    m.box(0, 0, 24, 118, 1.2, 0.5, stone)
-  })
-  // Palais Bourbon turns its portico to the bridge.
-  m.at(392, 0, 178, 180 + 21.7, () => {
-    m.box(0, 0, -22, 96, 13.5, 40, stone, Finish.facade)
-    m.box(0, 13.5, -22, 97.2, 0.8, 41.2, pale)
-    m.roof(0, 14.3, -22, 95, 5.4, 39, 14, slate)
-    m.box(0, 0, 0, 34, 18.6, 16, stone)
+  // Palais Bourbon turns its portico to the bridge. Its courts and wings, and
+  // the foreign ministry beside it, belong to the surveyed city.
+  m.at(387.5, 0, 144.2, 180 + 21.1, () => {
+    m.box(0, 0, 0, 42, 18.6, 16, stone)
     for (let i = 0; i < 12; i++) m.box(0, i * 0.36, 14.4 - i * 0.52, 36, 0.36, 1.2, pale)
     colonnade(m, 12, 2.75, 0.62, 4.3, 10.6, 7.6)
     m.box(0, 0, 4, 32.4, 4.3, 8.6, pale)

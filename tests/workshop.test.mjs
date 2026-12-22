@@ -81,7 +81,7 @@ test('Shapes from the workshop match shapes built in place', { timeout: 120000 }
     const { unpack } = await bench.ssrLoadModule('/src/workshop/pack.ts')
     const raised = unpack(result.pack)
     Object.keys(monuments).forEach((name, i) => same(raiseMonument(name), raised[i], name))
-    assert.equal(raised.length, 7)
+    assert.equal(raised.length, Object.keys(monuments).length)
     const plants = await plain.ssrLoadModule('/src/bedding.ts')
     const { raisePlants } = await ahead.ssrLoadModule('/src/bedding.ts')
     const grown = raisePlants()

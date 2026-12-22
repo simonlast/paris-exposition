@@ -9,7 +9,8 @@ import { crownGeometry, crownLevels, crownShare, distantCrown, habitOf, leafShap
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
-const near = (scene) => scene.children.filter((m) => m.layers.isEnabled(closeCity) && m.name.startsWith('Trees'))
+const near = (scene) =>
+  scene.children.filter((m) => m.layers.isEnabled(closeCity) && m.name.startsWith('Trees'))
 
 const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k, true) / 2000)
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
@@ -143,7 +144,10 @@ test('Eye, mirrors and sun each see one version of the trees, and idle frames up
   const eye = new T.Vector3(0, 1.62, 200)
   advance(0, eye, everything)
   const casters = scene.children.filter((m) => m.castShadow)
-  assert.ok(casters.length && casters.every((m) => m.layers.isEnabled(lampShadow) && !m.layers.isEnabled(closeCity)))
+  assert.ok(
+    casters.length &&
+      casters.every((m) => m.layers.isEnabled(lampShadow) && !m.layers.isEnabled(closeCity)),
+  )
   assert.ok(scene.children.some((m) => m.layers.isEnabled(reflectedCity)))
   assert.ok(casters.every((m) => !m.layers.isEnabled(0)))
   const leaves = near(scene).find((m) => m.count && m.geometry.attributes.share)
@@ -177,7 +181,9 @@ test('Ground tiles cover every affected footprint, including dense crossings ove
       for (const site of [...trees, ...pots]) {
         if (Math.hypot(site.x - x, site.z - z) >= Math.max(2, (site.height ?? 0) * 1.18)) continue
         assert.ok(
-          refs.some((i) => Math.abs(data[i * 4] - site.x) < 0.001 && Math.abs(data[i * 4 + 1] - site.z) < 0.001),
+          refs.some(
+            (i) => Math.abs(data[i * 4] - site.x) < 0.001 && Math.abs(data[i * 4 + 1] - site.z) < 0.001,
+          ),
         )
       }
     }

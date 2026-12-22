@@ -1,3 +1,4 @@
+import { address } from './address.mjs'
 import { chromium } from 'playwright'
 import * as T from 'three'
 import assert from 'node:assert/strict'
@@ -25,12 +26,9 @@ page.on('console', (m) => {
   if (m.type() === 'error') failures.push(m.text().slice(0, 250))
 })
 async function sample(label) {
-  await page.click('#share')
-  await page.waitForFunction(() => document.querySelector('#toast').textContent === 'View link copied')
-  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const link = await address(page)
   const [, x, z, height, yaw, pitch] = new URL(link).hash.split(',').map(Number)
   await page.keyboard.press('h')
-  await page.waitForSelector('#toast', { state: 'hidden' })
   await page.waitForTimeout(220)
   const path = '.test/' + name + '-' + label + '.png'
   const shot = await page.screenshot({ path })
@@ -39,7 +37,11 @@ async function sample(label) {
   cam.rotation.set((pitch * Math.PI) / 180, (-yaw * Math.PI) / 180, 0, 'YXZ')
   cam.updateMatrixWorld()
   const xy = (u, y, d) => {
-    const p = new T.Vector3(11.25 + u, deck(0, eastAxis - eastCentral.half) + y, delzaFrame.z + d).project(cam)
+    const p = new T.Vector3(
+      11.25 + u,
+      deck(0, eastAxis - eastCentral.half) + y,
+      delzaFrame.z + d,
+    ).project(cam)
     return [Math.round((p.x + 1) * 720), Math.round((1 - p.y) * 450)]
   }
   const grid = (xl, xr, lo, hi, d) => {

@@ -25,14 +25,23 @@ export function checkTreeCapacity(scene, advanceTrees) {
       return n
     }, 0)
   assert.equal(sites.length, 10)
-  for (const site of sites) assert.ok(stands(trees.filter((m) => m.castShadow), site) >= 1)
+  for (const site of sites)
+    assert.ok(
+      stands(
+        trees.filter((m) => m.castShadow),
+        site,
+      ) >= 1,
+    )
   for (const d of [3, 12, 75, 880]) {
     for (const site of sites) {
       advanceTrees(0, new T.Vector3(site.x + d, 1.62, site.z), all)
-      for (const mesh of near) 
+      for (const mesh of near)
         assert.ok(mesh.count <= mesh.instanceMatrix.count * mesh.instanceMatrix.meshPerAttribute)
       for (const part of ['wood', 'folded|star|fan|chip']) {
-        const n = stands(near.filter((m) => m.visible && RegExp(`(${part})$`).test(m.name)), site)
+        const n = stands(
+          near.filter((m) => m.visible && RegExp(`(${part})$`).test(m.name)),
+          site,
+        )
         assert.equal(n, 1, `${n} ${part} at ${d} m from ${site.x},${site.z}`)
       }
     }

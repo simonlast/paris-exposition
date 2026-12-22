@@ -98,8 +98,12 @@ function exposure(id: string) {
         sky: 0.95,
         environment: 0.8,
       }
+    // Late August morning, the avenue side still in its own shade.
+    case 'A46147S':
+      return { sun: paris(240, 9), haze: 0.8, strength: 1.5, sky: 0.55, environment: 0.45 }
+    // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
-      return { sun: paris(157, 12), haze: 0.6, strength: 2.2, sky: 0.95, environment: 0.8 }
+      return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
     // The low prow is lit from its left in June and from ahead in September.
     case 'A45401S':
       return { sun: paris(157, 9), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
@@ -109,6 +113,12 @@ function exposure(id: string) {
       return { sun: paris(200, 10), haze: 0.7, strength: 2.2, sky: 0.95, environment: 0.8 }
     case 'CNAM-II-23':
       return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
+    // The Louvre in June and the gallery gable in September, both under a veiled
+    // sky with few shadows.
+    case 'A45560S':
+      return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
+    case 'A46163S':
+      return { sun: paris(247, 12), haze: 0.75, strength: 2.6, sky: 0.9, environment: 0.78 }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
     // White roof and a bright path under veiled sun, soft shade below the floor.
@@ -131,8 +141,9 @@ function exposure(id: string) {
       return { sun: paris(169, 11), haze: 0.6, strength: 3.4, sky: 0.86, environment: 0.7 }
     case 'A45415':
       return { sun: paris(161, 12), haze: 0.55, strength: 3.4, sky: 0.86, environment: 0.7 }
+    // The porch shade again, exposed long.
     case 'A45594S':
-      return { sun: paris(173, 9), haze: 0.92, strength: 1.7, sky: 0.86, environment: 0.7 }
+      return { sun: paris(173, 9), haze: 0.92, strength: 2.6, sky: 2.1, environment: 1.75 }
     case 'A45557S':
       return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.7 }
     // Mulhouse. The roof slope toward the avenue is lit.
@@ -165,17 +176,27 @@ function exposure(id: string) {
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
     case 'A45551':
-      return { sun: paris(169, 9.5), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
+      return { sun: paris(169, 10.8), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'A45506':
-      return { sun: paris(169, 9.2), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+      return { sun: paris(169, 10.7), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A46181X':
       return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A45595S':
       return { sun: paris(173, 11), haze: 0.93, strength: 1.7, sky: 0.86, environment: 0.7 }
     case 'A45568S':
       return { sun: paris(173, 11), haze: 0.88, strength: 2.2, sky: 0.86, environment: 0.7 }
+    case 'A46154':
+      return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
       return { sun: paris(280, 12), haze: 0.94, strength: 1.6, sky: 0.86, environment: 0.7 }
+    // The dome's shadow falls to the left as far as the plate shows it at 9.6 h
+    // in mid-September. The museum's 30 November would put the plate in shade.
+    case 'A47963':
+      return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    case 'A47092S':
+      return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
+    case 'A47970':
+      return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':
       return { sun: paris(169, 9.5), haze: 0.7, strength: 2.8, sky: 0.86, environment: 0.7 }
     case 'A46166S':

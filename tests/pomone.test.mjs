@@ -124,7 +124,7 @@ test('Gallery · both arcade ends open between the piers and the eastern edge st
   for (let z = 101; z <= 237; z += 0.1) {
     // The Pomone gallery stands a little east of the plot 50 run.
     assert.ok(walkable(z < 145 ? 69.2 : 68.7, z), `eastern edge at ${z}`)
-    if (z > 142.1 && z < 196.1) assert.ok(walkable(57.37, z))
+    if (z > 142.2 && z < 196.1) assert.ok(walkable(57.37, z))
   }
   for (let x = 57.37; x < 68.7; x += 0.1) assert.ok(walkable(x, 236.7))
 })

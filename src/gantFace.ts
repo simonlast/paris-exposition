@@ -212,3 +212,38 @@ export function gantHood() {
   g.computeVertexNormals()
   return g
 }
+
+// One pressed tile in a unit square, from the lit wall right of the door in
+// A47096S. A broken ring closes on two drops, inside raised borders.
+export function gantTile(left: boolean) {
+  const { draw, geometry } = drawing(0.012)
+  const flip = (p: number[]) => (left ? p : p.map((v, i) => (i % 2 ? v : 1 - v)))
+  const arc = (x: number, y: number, r: number, width: number, from: number, to: number) => {
+    const outer: number[] = [],
+      inner: number[] = []
+    for (let i = 0; i <= 9; i++) {
+      const a = ((from + ((to - from) * i) / 9) * Math.PI) / 180
+      // Fine at both ends, like a drawn stroke.
+      const half = (width * (0.35 + 0.65 * Math.sin((i / 9) * Math.PI))) / 2
+      outer.push(x + (r + half) * Math.cos(a), y + (r + half) * Math.sin(a))
+      inner.unshift(x + (r - half) * Math.cos(a), y + (r - half) * Math.sin(a))
+    }
+    draw(flip([...outer, ...inner]))
+  }
+  arc(0.5, 0.56, 0.34, 0.045, -70, 205)
+  arc(0.47, 0.5, 0.2, 0.03, -20, 150)
+  arc(0.72, 0.13, 0.2, 0.03, 95, 190)
+  draw(flip([0.012, 0.012, 0.012, 0.988, 0.03, 0.988, 0.03, 0.012]))
+  draw(flip([0.03, 0.012, 0.03, 0.03, 0.988, 0.03, 0.988, 0.012]))
+  return geometry()
+}
+
+// The undercut leaf and drops that read as dark commas on the same tile.
+export function gantLeaf(left: boolean) {
+  const { draw, geometry } = drawing()
+  const flip = (p: number[]) => (left ? p : p.map((v, i) => (i % 2 ? v : 1 - v)))
+  draw(flip([0.42, 0.74, 0.52, 0.8, 0.63, 0.76, 0.69, 0.66, 0.68, 0.56, 0.62, 0.65, 0.54, 0.71]))
+  draw(flip([0.27, 0.36, 0.35, 0.33, 0.37, 0.25, 0.3, 0.28]))
+  draw(flip([0.6, 0.3, 0.68, 0.33, 0.71, 0.26, 0.65, 0.24]))
+  return geometry()
+}

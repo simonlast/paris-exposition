@@ -1,4 +1,4 @@
-import { southTurn } from '../bridgeSurvey.ts'
+import { landEast, landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
 import type { Match } from '../matches'
 import { eastApron, northApron, westApron, type View } from '../model.ts'
@@ -90,10 +90,19 @@ const bankLight = `
     float y=p.y+sun.y*t;
     vec2 gap=side<0.?${northGap}:${southGap};
     // The straight southern wall ends before the turn to Concorde.
-    float run=min(min(1199.+u,(side<0.?1199.:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
+    float run=min(min(${(landWest - 1).toFixed(1)}+u,(side<0.?${(landEast - 1).toFixed(1)}:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
     return 1.-smoothstep(.01,.16,min(run,min(-y,y+9.)));
   }
 `
+
+// Three gives each shadow map a colour picture four bytes deep that nothing
+// reads. One byte is the least the browser accepts, and saves 150 MB here.
+function shadowTarget({ mapSize: { x, y } }: T.LightShadow) {
+  const depth = new T.DepthTexture(x, y, T.UnsignedIntType)
+  depth.compareFunction = T.LessEqualCompare
+  depth.minFilter = depth.magFilter = T.LinearFilter
+  return new T.WebGLRenderTarget(x, y, { format: T.RedFormat, depthTexture: depth })
+}
 
 // One map of every building, tree and lamp on the site. The walking sun is
 // fixed, so it is drawn once while loading and costs one filtered lookup.
@@ -115,13 +124,9 @@ function siteSun(light: T.DirectionalLight) {
     siteTexel: { value: new T.Vector3() },
   }
   shadow.mapSize.set(8192, 4096)
+  shadow.map = shadowTarget(shadow)
   const corner = new T.Vector3()
-  function render(
-    renderer: T.WebGLRenderer,
-    scene: T.Scene,
-    direction: T.Vector3,
-    layers: T.Layers,
-  ) {
+  function render(renderer: T.WebGLRenderer, scene: T.Scene, direction: T.Vector3, layers: T.Layers) {
     const { camera } = shadow
     const near = light.shadow
     position.copy(light.position)
@@ -318,6 +323,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const incoming = new T.Vector3(),
     ground = new T.Vector3()
   const { shadow, target } = sun
+  shadow.map = shadowTarget(shadow)
   const camera = shadow.camera
   let cx = 0,
     cy = 0,

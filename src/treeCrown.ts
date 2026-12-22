@@ -386,7 +386,7 @@ function shell(whole: T.BufferGeometry) {
 // For belts of trees nobody walks up to: crown only, and no wind. Scale an
 // instance by treeScale(height). Instance matrices must be in world space,
 // because the sun's path reads them directly.
-export function distantCrown(tree: Tree, form: number, leaves = 300) {
+export function distantCrown(tree: Tree, form: number, leaves = 240) {
   return { geometry: crownGeometry(tree, leaves, leafShape('chip', speciesOf(form)), 0.9), material: crownMaterial({ value: 0 }, crownOf(tree), 0.55) }
 }
 
@@ -401,7 +401,7 @@ crownDepth.onBeforeCompile = (shader) => {
 crownDepth.customProgramCacheKey = () => 'tree-depth'
 
 // Trees inside a grove stand behind their neighbours on every side.
-type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; reach: number; low: number; deep: boolean; habit: number }
+type Site = { matrix: T.Matrix4; box: T.Box3; centre: T.Vector3; reach: number; low: number; hidden: number; habit: number }
 export function plantCrowns(
   scene: T.Scene,
   grown: Tree[],
@@ -426,7 +426,7 @@ export function plantCrowns(
         centre: new T.Vector3(t.x, t.height * 0.55, t.z),
         reach: tree.radius * matrix.getMaxScaleOnAxis(),
         low: tree.base * matrix.elements[5],
-        deep: deep(t),
+        hidden: deep(t) ? 5 : t.within ? 2.6 : 1,
         habit: habitOf(t),
       }
     })
@@ -485,7 +485,7 @@ export function plantCrowns(
         [mirrored, plain, [reflectedCity]],
         [flecks, plain, [lampShadow]],
       ] as const) {
-        const shown = g === mirrored ? group.filter((site) => !site.deep) : group
+        const shown = g === mirrored ? group.filter((site) => site.hidden < 5) : group
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g), m, shown.length)
         mesh.geometry.setAttribute('habit', new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1))
@@ -507,11 +507,11 @@ export function plantCrowns(
   return (distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number, eye: T.Vector3) => {
     for (const { sites, batches } of forms) {
       const counts = batches.map(() => 0), moved = batches.map(() => false)
-      for (const { matrix, box, centre, reach, low, deep, habit } of sites) {
+      for (const { matrix, box, centre, reach, low, hidden, habit } of sites) {
         const actual = distanceTo(box, centre, reach, low)
         if (actual < 0) continue
         // From the ground, the edge of a grove hides most of what is behind.
-        const distance = deep && eye.y < 8 ? actual * T.MathUtils.lerp(1, 5, T.MathUtils.smoothstep(actual, 25, 60)) : actual
+        const distance = hidden > 1 && eye.y < 8 ? actual * T.MathUtils.lerp(1, hidden, T.MathUtils.smoothstep(actual, 25, 60)) : actual
         const i = crownLevels.findIndex(({ to }) => distance <= to)
         const { leaves, share, habits, slots } = batches[i]
         const slot = counts[i]++

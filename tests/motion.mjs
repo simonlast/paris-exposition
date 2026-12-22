@@ -1,5 +1,6 @@
 // Real keyboard input with a continuous drag on the actual game canvas.
 // Keep the whole-frame query open over all mirrors and the final resolve.
+import { address } from './address.mjs'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
@@ -241,16 +242,8 @@ try {
         display.after = macState(pid)
         console.log(display)
       }
-      // Exercise the actual bookmark encoder after timing, without
-      // overwriting the user's clipboard.
-      const finalPose = await page.evaluate(async () => {
-        const saved = new Promise((resolve) => {
-          navigator.clipboard.writeText = async (s) => resolve(s)
-          setTimeout(() => resolve(''), 2500)
-        })
-        document.querySelector('#share').click()
-        return new URL(await saved).hash.slice(1).split(',').slice(1, 6).map(Number)
-      })
+      // Exercise the actual bookmark encoder after timing.
+      const finalPose = new URL(await address(page)).hash.slice(1).split(',').slice(1, 6).map(Number)
       const label = machine ? name + '-' + (pixels || 'shipping') : name
       writeFileSync(
         folder + '/' + label + '.json',

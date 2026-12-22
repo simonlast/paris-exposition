@@ -1,5 +1,7 @@
 # Reconstruction log
 
+**New entries go in [log](log/README.md), one short note per piece of work.** This file covers the work up to 21 December 2026, with two later sections at the end.
+
 ## Pont Alexandre III · review of 01073e0
 
 The street was convincing at thumbnail size. Approaching the glass exposed several failures.
@@ -1815,3 +1817,16 @@ Bridge symmetry · [One bay system](research/bridge-survey/symmetry.md). The two
 - A photograph taken after rain (A45525, A47136S, A47957S) shows wear patterns but not the dry tone.
 - `cast` is a reserved word in GLSL ES. A failed ground shader draws nothing and only logs `program not valid`.
 - Results are in [the ground review](research/reviews/ground/README.md).
+
+## Release 9 · the rebuilt trees
+
+Every tree is made again with each leaf modelled. The four esplanade groves hold 743 trees read from the 1925 aerial. Both Clichy pavilions are rebuilt 15.7 m deep, Pomone stands 6.5 m further south, and the Lambert gardens are replanted around the bronze mother and child. Italy has its medallions, Victories, lion heads and inscription. L'Esprit Nouveau has a first full model. The Invalides stands at its surveyed place, with four photographs from above beside the scene. The avenue is wider between z 100 and 236, and the Studium Louvre is turned to face east.
+
+What went wrong, and what to keep:
+
+- A still view is drawn once. Le Poète's picture arrived after that frame, so its wall stayed blank for anyone opening the link. A picture that loads by itself must ask for another frame.
+- Moving Pomone turned some shader numbers into whole numbers. GLSL has no implicit conversion from integers, and the materials stopped drawing without failing a test. Wrap every number placed in a shader in `float()`.
+- Monaco's front and the French gallery porch were four times too dark. The photographs were exposed for the shade under the trees. An exposure per plate fixes the pair without changing the walk.
+- The first light bake with modelled leaves ran out of memory, because every tree exported all of its detail levels. Export one level for each plant.
+- Two branches can each pass and still collide. The wall of the Invalides station, from one branch, closed the lane behind Pomone's gallery, from another. The walking test caught it.
+- The software-drawn speed check estimated release 8 within its limit, while GitHub's Mac put four views well over it. Software drawing does not feel graphics memory. Time a release on the Mac before merging it.

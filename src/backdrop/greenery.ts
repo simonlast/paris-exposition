@@ -1,8 +1,9 @@
 import * as T from 'three'
 import { distantTree, treeScale, type FoliageTextures } from '../foliage.ts'
+import { inCanopy } from '../canopy.ts'
 import { closeCity } from '../kit.ts'
 import { banks } from '../model.ts'
-import { clear } from './plan.ts'
+import { away, surveyed } from './paris.ts'
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
 // Trees beyond the paths. Those within about 200 m of the grounds take the
@@ -66,46 +67,16 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
 })
 
 export function greenery(scene: T.Scene, foliage: FoliageTextures) {
+  const plan = surveyed()
+  if (!plan) return
   const random = lcg(7919)
   const sites: [number, number, number, number][] = []
-  const plant = (x: number, z: number, h: number) => {
-    const site: (typeof sites)[number] = [
-      x + random() * 3 - 1.5,
-      z + random() * 3 - 1.5,
-      h * (0.8 + 0.4 * random()),
-      random(),
-    ]
+  for (let i = 0; i < plan.trees.length; i += 3) {
+    const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
-    if (x > 345 && x < 480 && z > -204 && z < -110) return
-    sites.push(site)
-  }
-  // Champs-Élysées gardens, behind the palaces and out to the square.
-  for (let z = -474; z < -416; z += 10)
-    for (let x = -590; x < 400; x += 10.5) if (random() < 0.72 && Math.abs(x + 6) > 22) plant(x, z, 17)
-  for (let z = -410; z < -60; z += 11)
-    for (let x = 380; x < 470; x += 11) if (random() < 0.62 && z < banks(x) - 78) plant(x, z, 16)
-  // Tuileries: the two terraces and the grove of clipped rows.
-  for (let z = -330; z < -80; z += 11.5)
-    for (let x = 775; x < 1430; x += 11.5)
-      if (Math.abs(z + 205) > 24 && random() < 0.8 && z < banks(x) - 70) plant(x, z, 15)
-  // The quays keep two rows as far as the river can be followed.
-  for (const s of [-1, 1])
-    for (let x = -1420; x < 1400; x += 9.5) {
-      if (x > -650 && x < 366) continue
-      const off = x > 366 ? (s > 0 ? 98 : 72) + 62 : 66
-      for (const d of [off, off + 13])
-        if (random() < 0.9 && !(x > 330 && x < 470)) plant(x, banks(x) + s * d, 13)
-    }
-  // The Champ de Mars, the avenue south of the church and odd courts.
-  for (let i = 0; i < 150; i++) plant(-1160 + random() * 130 - i * 1.1, 560 + i * 3.4, 14)
-  for (let z = 1040; z < 1440; z += 10) for (const x of [-24, -14, 14, 24]) plant(x, z, 13)
-  for (let z = 700; z < 1000; z += 10) for (const x of [-150, -138, 138, 150]) plant(x, z, 13)
-  for (let i = 0; i < 260; i++) {
-    const a = random() * Math.PI * 2,
-      r = 500 + random() * 900
-    const x = Math.cos(a) * r,
-      z = Math.sin(a) * r
-    if (!clear(x, z, 6)) plant(x, z, 14)
+    if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    if (inCanopy(x, z)) continue
+    sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })
   material.customProgramCacheKey = () => 'paris-trees'
@@ -148,7 +119,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const bark = new T.MeshStandardMaterial({ color: 0x4a4137, roughness: 0.95 })
   const groups = new Map<string, typeof sites>()
   for (const t of sites) {
-    const far = Math.max(-840 - t[0], t[0] - 374, -424 - t[1], t[1] - 631) > 200
+    const far = away(t[0], t[1]) > 120
     const mirrored = Math.abs(t[1] - banks(t[0])) < 180 ? 1 : 0
     const form = far || !grown.length ? 3 : t[3] < 0.4 ? 0 : t[3] < 0.75 ? 1 : 2
     const key = [form, mirrored, Math.floor(t[0] / 520), Math.floor(t[1] / 520)].join()

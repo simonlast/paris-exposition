@@ -8,18 +8,27 @@
     import { world } from '/src/world.ts'
     window.openWorld = async (finish) => {
       const canvas = document.querySelector('#view')
+      const view = { x: 0, z: 55, y: 1.62, yaw: 0, pitch: 3 }
       const start = performance.now()
-      const draw = await world(canvas)
+      const draw = await world(canvas, undefined, undefined, view)
       const loaded = performance.now()
-      draw({ x: 0, z: 55, y: 1.62, yaw: 0, pitch: 3 }, 0)
+      draw(view, 0)
       const gl = canvas.getContext('webgl2')
       // Wait until the picture is really drawn. In software that takes half a
       // minute and says nothing about a real device.
-      if (finish) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+      const wait = () => {
+        if (finish) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+      }
+      wait()
+      const seen = performance.now()
+      draw({ ...view, yaw: 0.01 }, 0)
+      wait()
+      const again = performance.now()
       const info = gl.getExtension('WEBGL_debug_renderer_info')
       return {
         loaded: loaded - start,
-        firstView: performance.now() - loaded,
+        firstView: seen - loaded,
+        secondView: again - seen,
         device: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
       }
     }
