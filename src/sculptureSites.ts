@@ -321,9 +321,9 @@ function gatePanels(): Site[] {
 // apart, so which one stands where is inferred there.
 function belgianFrieze(): Site[] {
   // Front of the upper hall, on its axis, in world metres.
-  const x = 23.317,
+  const x = 23.617,
     y = 10.676,
-    z = -133.509,
+    z = -128.809,
     turn = -84.29
   const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
     const a = (turn + side) * (Math.PI / 180),
@@ -363,9 +363,9 @@ function towerGroups(): Site[] {
     name: 'Belgique · tower group',
     cast: 'belgian-' + cast,
     stuff: 'bronze',
-    x: 21.954 + x * Math.cos(turn) + z * Math.sin(turn),
+    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
     y,
-    z: -133.373 - x * Math.sin(turn) + z * Math.cos(turn),
+    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
     facing: -84.29 + yaw,
     scale,
     reach: 30,

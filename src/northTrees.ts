@@ -1,4 +1,6 @@
 import { britishTrees } from './britainGarden.ts'
+import { franche } from './cours/franchePlan.ts'
+import { provence } from './cours/provencePlan.ts'
 import type { Planting } from './foliage.ts'
 import { clearGround, farBank } from './model.ts'
 import trunks from './northTrees.json' with { type: 'json' }
@@ -27,7 +29,16 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -113.4, z: -105.9, as: { height: 21, width: 0.42 } },
   { x: -105.8, z: -106.7, as: { height: 21, width: 0.42 } },
   { x: -99.1, z: -107.4, as: { height: 21, width: 0.42 } },
+  // Beside the cameras of A45414S, A45691 and A45542S, whose leaves stay at the edge.
+  { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
+  { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
+  { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
+  { x: 170.6, z: -101.6, as: { height: 17, width: 0.36 } },
+  { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
 ]
+// Drawn on the plans, but a photograph was taken from the spot or looks straight
+// through it: the Spanish porch (A45542S) and the steps of Provence (A46128S).
+const gone = (x: number, z: number) => Math.hypot(x + 177.7, z + 90.7) < 1 || Math.hypot(x - 274, z + 140.1) < 1
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
   return v - Math.floor(v)
@@ -35,13 +46,25 @@ const wave = (n: number) => {
 const open = (x: number, z: number) =>
   [0, 1, 2, 3, 4, 5].every((k) => clearGround(x + 0.25 * Math.cos(k * 1.0472), z + 0.25 * Math.sin(k * 1.0472)))
 
+// Drawn one by one in coursTrees.ts and britainGarden.ts.
+const lean = (5.71 * Math.PI) / 180
+const elsewhere = [
+  ...britishTrees,
+  ...[...franche.trees.map((t) => [franche.site, t] as const), ...provence.trees.map((u) => [provence.site, [u, 2.1]] as const)].map(
+    ([{ x, z }, [u, v]]) => ({
+      x: x + u * Math.cos(lean) + v * Math.sin(lean),
+      z: z - u * Math.sin(lean) + v * Math.cos(lean),
+    }),
+  ),
+]
+
 export function northTrees(): Planting[] {
   const trees: Planting[] = []
   for (const [i, [x, z, row]] of rows.entries()) {
     // Below the street wall, on the ledge of the tram: river/tramway.ts.
     if (row === 0 && x > farBank.start) continue
-    // Drawn one by one in britainGarden.ts.
-    if (britishTrees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) continue
+    if (gone(x, z)) continue
+    if (elsewhere.some((t) => Math.hypot(t.x - x, t.z - z) < 3)) continue
     const known = measured.find((m) => Math.hypot(m.x - x, m.z - z) < 1.6)?.as
     if (!known && !open(x, z)) continue
     const r = wave(i + 9)

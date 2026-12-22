@@ -16,6 +16,7 @@ import { bayLetter } from './britain.ts'
 import { givers, giversRule, makers, panels, verseBlue, verseRed } from './eglise.ts'
 import { tourismBoard, tourismDown } from './tourism.ts'
 import { notice, tourist } from '../outer/tourism.ts'
+import { spread } from './block.ts'
 import { inscribe, type Sign } from './relief.ts'
 
 // Signs of pavilions that are built off the main thread. Only the main thread
@@ -70,7 +71,17 @@ function cours() {
     inscribe('poland-front', polandFront, 0.02, 4.63, 0)
     group(0, 0, polish.gate, 180, () => inscribe('poland-gate', polandGate, 0.26, 4.62, 0.15))
   })
+  within(frames.reims, () => inscribe('reims-library', reimsLines, 0, 0, 0.004))
 }
+// Painted capitals over the porch of the library of Reims, from A45647S.
+const reimsLines = (): Sign => ({
+  forms: [
+    ...spread('BIBLIOTHEQVE', -0.07, 6.22, 3.2, 0.29, 0.034),
+    ...spread('VILLE DE REIMS', -0.12, 6.72, 1.62, 0.12, 0.013),
+  ],
+  depth: 0,
+  paint: 0x6d6a63,
+})
 function tourism() {
   const red = 0x9a3024
   within(outerFrames.Tourisme(), () => {

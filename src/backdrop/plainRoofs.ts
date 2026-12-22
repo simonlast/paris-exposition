@@ -21,7 +21,6 @@ const tile = 0x8c5a40,
   cream = 0xd6ccb8
 const covers: Record<string, [Cover, number]> = {
   '63': ['long', lead],
-  '70': ['hip', rose],
   '72': ['hip', tile],
   '73': ['hip', lead],
   '74': ['lantern', lead],

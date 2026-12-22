@@ -5,6 +5,12 @@
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
  },
+ "A45617": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The same front on 1 July, from almost the same spot."
+ },
  "A45689S": {
   "supports": [
    "128"
@@ -88,6 +94,12 @@
    "sculpture/eglise-cross.bin"
   ]
  },
+ "A47117S": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The river front: tall leaded lights, cast grilles and railings, embossed downpipe, and the open door marked MAIRIE."
+ },
  "A47901SX": {
   "supports": [
    "120a"
@@ -155,6 +167,12 @@
   ],
   "shows": "The stone gables to the road, curtains and a row of chairs in September."
  },
+ "A47996S": {
+  "supports": [
+   "120f"
+  ],
+  "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
+ },
  "A48012": {
   "supports": [
    "119"
@@ -193,23 +211,5 @@
   "files": [
    "paintings/leger-balustre.webp"
   ]
- },
- "A47996S": {
-  "supports": [
-   "120f"
-  ],
-  "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
- },
- "A45617": {
-  "supports": [
-   "120f"
-  ],
-  "shows": "The same front on 1 July, from almost the same spot."
- },
- "A47117S": {
-  "supports": [
-   "120f"
-  ],
-  "shows": "The river front: tall leaded lights, cast grilles and railings, embossed downpipe, and the open door marked MAIRIE."
  }
 }
