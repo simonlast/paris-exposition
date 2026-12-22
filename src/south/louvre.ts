@@ -943,32 +943,15 @@ const rounded = (line: [number, number][]) =>
     'catmullrom',
     0.6,
   )
-function turf(line: [number, number][]) {
-  const curve = rounded(line)
-  const cx = line.reduce((s, p) => s + p[0], 0) / line.length,
-    cz = line.reduce((s, p) => s + p[1], 0) / line.length
-  return sheet(
-    56,
-    14,
-    (u, v) => {
-      const p = curve.getPoint(u % 1)
-      const r = v ** 0.8
-      return [cx + (p.x - cx) * r, 0.045 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
-    },
-    (x, _, z) =>
-      mix(0x4f4a34, 0x615a42, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
-  )
-}
 function garden() {
   lawns.forEach((line, i) => {
-    whole('lawn' + i, () => turf(line))
     grassPlot(
       'louvre-turf' + i,
       rounded(line)
         .getPoints(60)
         .slice(0, -1)
         .map((p) => [p.x, p.z] as const),
-      () => 0.05,
+      () => 0.015,
     )
   })
   for (const [x, z] of balls) planting('ball', x, 0, z, 0.6, 0.66, 0.6)

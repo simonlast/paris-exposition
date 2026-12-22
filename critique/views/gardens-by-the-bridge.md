@@ -276,7 +276,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · be
 
 ## A45568S
 
-**Place Clichy · Archer** · matters 3 of 5
+**Place Clichy · Woman with a sword** · matters 3 of 5
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|

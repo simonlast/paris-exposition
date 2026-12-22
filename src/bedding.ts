@@ -114,14 +114,14 @@ function shrub(w: Weave, h: Habit) {
         // that faces the light and hangs a little. The foot of the shoot, in
         // the dark, has lost most of its own.
         const end = j === leaves - 1
-        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.22)) / leaves) ** 0.8
+        const s = end ? (w.rnd(), 1) : (Math.max(0.1, j + 0.5 + w.jit(0.62)) / leaves) ** 0.8
         const at = along(twig, 0.12 + 0.88 * s)
         const hand = j % 2 ? 1 : -1
         const point = at.d
           .clone()
-          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.16))
+          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.42))
           .addScaledVector(flat, end ? 0 : hand)
-          .add(V(w.jit(0.14), -0.28 + w.jit(0.16), w.jit(0.14)))
+          .add(V(w.jit(0.26), -0.28 + w.jit(0.42), w.jit(0.26)))
           .normalize()
         // Each slopes back over the one behind it like a tile, so that none
         // cuts through its neighbour.
@@ -729,20 +729,22 @@ const olive: Habit = {
 // Pelargoniums whose leaves are broad, pale and nearly level.
 const broad = {
   shoots: 6,
-  leaves: 11,
-  leaf: 0.052,
+  pale: true,
+  lean: 1.3,
+  leaves: 16,
+  leaf: 0.045,
   height: 0.21,
-  dark: [0.15, 0.205, 0.105],
-  fresh: [0.4, 0.475, 0.285],
+  dark: [0.07, 0.088, 0.046],
+  fresh: [0.265, 0.28, 0.17],
 } as const
 const silver = {
   shoots: 7,
   leaves: 15,
   leaf: 0.043,
   height: 0.27,
-  dark: [0.1, 0.15, 0.065],
-  fresh: [0.24, 0.32, 0.14],
-  margin: [0.5, 0.54, 0.32],
+  dark: [0.06, 0.092, 0.042],
+  fresh: [0.16, 0.2, 0.095],
+  margin: [0.36, 0.37, 0.24],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
@@ -758,33 +760,33 @@ const species = {
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // Broad dark red leaves in low tufts, probably iresine. A47058S.
-  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.05, 0.016, 0.018], fresh: [0.105, 0.034, 0.03] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
+  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Many small heads over the same leaves. A47222.
   cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Green leaves with a wide cream edge (A46203S).
   edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
   edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
-  lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
+  lobelia: { grow: lobelia, fine: 1.8, near: 5.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
-  bloodleaf: { grow: bloodleaf, near: 8, coarse: 2.6, forms: 3 },
+  bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
-  feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
+  feather: { grow: feather, fine: 1.7, near: 4.5, coarse: 2.2, forms: 4 },
   // The same tufts in cream and grey-green. A47965S, A47983.
-  creamleaf: { grow: (w: Weave) => feather(w, [0.33, 0.38, 0.2], [0.78, 0.78, 0.54]), near: 6, coarse: 2.2, forms: 4 },
+  creamleaf: { grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]), near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
-  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
+  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
   yew: { grow: yew, reach: 2, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
@@ -1372,7 +1374,7 @@ vec4 leafVeins(vec2 p, bool fan){
     // a net of small ones that shows only at arm's length.
     vein=line(across,.026*(1.15-.8*p.y),aa);
     float slant=abs(fract(3.2*p.y-1.1*across-.6*across*across+.15*step(0.,p.x)+.22*grain(p*vec2(2.5,1.7)+11.))-.5)*.31;
-    vein=max(vein,.6*line(slant,.0065*(1.3-across),aa));
+    vein=max(vein,.8*line(slant,.0075*(1.3-across),aa));
     float net=abs(grain(p*vec2(7.,11.))-.5);
     vein=max(vein,.22*(1.-smoothstep(.0,.09,net))*(1.-smoothstep(.01,.05,aa)));
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
@@ -1557,6 +1559,8 @@ function beddingMaterial(clock: { value: number }) {
           // Uncut grass stays deep green in the shade of the trees (A45691).
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown));
         }
+        // A twig thinner than a pixel would break up into dots.
+        if(abs(kind-2.)<.5 && data.w<.45) transformed+=normalize(normal)*min(.004,.00045*distance(cameraPosition,instanceMatrix[3].xyz));
         if(abs(vPlant.y-3.)<.5) vTone*=instanceColor;
         else if(low<.5) {
           // Plants differ in vigour.

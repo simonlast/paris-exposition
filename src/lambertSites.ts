@@ -10,7 +10,7 @@
 // The kerbs beside the avenue are not quite symmetrical: `kerb` is their u.
 export type Garden = { name: 'east' | 'west'; x: number; z: number; side: 1 | -1; kerb: number }
 export const gardens: Garden[] = [
-  { name: 'east', x: -1.05, z: 172.4, side: 1, kerb: 11.9 },
+  { name: 'east', x: -1.05, z: 172.4, side: 1, kerb: 11.6 },
   { name: 'west', x: -1.05, z: 172.4, side: -1, kerb: 10.5 },
 ]
 export const [eastern, western] = gardens
@@ -83,8 +83,8 @@ export const cornerTub = { u: 12.9, v: -24.85 }
 
 // The turf climbs from the kerb to the trellis. Each step of the kerb, the
 // plinths and the feet of the trellis were read as separate heights. The
-// lawn lies about a hand above the walk, which is level with the street kerb.
-const sill = 0.205
+// lawn lies 20 cm above the walk (A47096S), level with the street kerb.
+const sill = 0.305
 const smooth = (t: number) => {
   const k = Math.min(1, Math.max(0, t))
   return k * k * (3 - 2 * k)
@@ -106,7 +106,7 @@ export function turf(u: number, v: number) {
   // Where the kerb steps back the climb starts later, clear of the coping.
   const start = 12.25 + 1.1 * between((4.9 - Math.abs(v)) / 0.9, 0, 1)
   const rise = u < 16 ? (3.9 * Math.max(0, u - start)) / (16 - start) : u - 12.1
-  const climb = 0.04 * Math.min(11, rise) * (1 - smooth((u - 30.5) / 4))
+  const climb = 0.031 * Math.min(11, rise) * (1 - smooth((u - 30.5) / 4))
   return sill + climb * smooth((half - 0.2 - Math.abs(v)) / 2)
 }
 
