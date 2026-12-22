@@ -204,14 +204,17 @@ function placed(shader: Code, table: Table, copied: boolean, own?: Own) {
         varying mat3 joinedTurn;
       #endif
       ` +
-      shader.fragmentShader.replace(
-        '#include <normal_fragment_maps>',
-        `#ifdef USE_NORMALMAP_OBJECTSPACE
-          #define normalMatrix joinedTurn
-        #endif
-        $&
-        #undef normalMatrix`,
-      )
+      shader.fragmentShader
+        // A shader that several finishes share comes with its includes written out.
+        .replace(/\bnormalMatrix\b(?!\s*;)/g, 'joinedTurn')
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#ifdef USE_NORMALMAP_OBJECTSPACE
+            #define normalMatrix joinedTurn
+          #endif
+          $&
+          #undef normalMatrix`,
+        )
 }
 
 // The same finish, reading places from the table. It follows whatever happens to

@@ -426,22 +426,29 @@ test('each run of a long shape has true bounds, also with a spare fourth number'
   })
   assert.ok(four[0].max.x < boxes / 2)
 })
-test('the normal map of a statue turns with its own piece', () => {
+test('the normal map of a statue also turns with its own piece in a shared shader', () => {
   const scene = new T.Scene()
-  const statue = new T.Mesh(new T.BoxGeometry(), finish())
-  statue.rotation.y = 1.2
-  scene.add(statue)
+  const cast = (more) =>
+    new T.MeshStandardMaterial({
+      normalMap: new T.Texture(),
+      normalMapType: T.ObjectSpaceNormalMap,
+      ...more,
+    })
+  for (const material of [cast(), cast({ map: new T.Texture() })]) {
+    const statue = new T.Mesh(new T.BoxGeometry(), material)
+    statue.rotation.y = 1.2
+    scene.add(statue)
+  }
   scene.updateMatrixWorld(true)
   joinParts(card(), scene)
-  const [mesh] = scene.children
-  const { vertexShader, fragmentShader } = T.ShaderLib.standard
-  const shader = { vertexShader, fragmentShader, uniforms: {} }
-  mesh.material.onBeforeCompile(shader)
-  // Three turns this kind of map in the pixel, where its own normalMatrix is
-  // that of the whole joined object.
-  assert.match(shader.vertexShader, /joinedTurn=joinedNormal/)
-  assert.match(
-    shader.fragmentShader,
-    /#define normalMatrix joinedTurn\s+#endif\s+#include <normal_fragment_maps>\s+#undef normalMatrix/,
-  )
+  assert.equal(scene.children.length, 2)
+  for (const { material } of scene.children) {
+    assert.match(material.customProgramCacheKey(), /^shared/)
+    const { vertexShader, fragmentShader } = T.ShaderLib.standard
+    const shader = { vertexShader, fragmentShader, uniforms: {} }
+    material.onBeforeCompile(shader)
+    assert.match(shader.vertexShader, /joinedTurn=joinedNormal/)
+    assert.match(shader.fragmentShader, /normalize\( joinedTurn \* normal \)/)
+    assert.doesNotMatch(shader.fragmentShader, /normalMatrix \*/)
+  }
 })
