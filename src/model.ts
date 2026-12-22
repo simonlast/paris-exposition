@@ -23,7 +23,7 @@ import {
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
-import { hitsPomoneGarden } from './pomoneSeats.ts'
+import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
@@ -175,6 +175,7 @@ export const places = plan.map((p) => {
   // Dutch plot. Leave that end open for its garden.
   if (p.ref === '67') return { ...p, x: 255.68, z: -127.89, w: 23.9 }
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
+  if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
@@ -235,15 +236,15 @@ export const deckSlope = (z: number) => (deck(0, z - 1) - deck(0, z + 1)) / 2
 
 // Shared by the built stair, walking surface and collision boundaries.
 export const pomoneSteps = {
-  foot: 41.72,
-  center: 129.81,
+  foot: 42.92,
+  center: 136.31,
   width: 5.35,
   tread: 0.28,
   count: 5,
   terrace: 0.634,
-  north: 121.55,
-  south: 135.12,
-  back: 56.4,
+  north: 128.05,
+  south: 141.62,
+  back: 57.6,
   pad: 0.45,
 }
 const belgianSite = places.find((p) => p.ref === '75')!
@@ -322,8 +323,8 @@ function onFrontStair(r: number, d: number, pad: number) {
 const section = 1.3
 export const pomoneArcade = {
   bays: 5,
-  x: 56.8,
-  first: 103.13,
+  x: 58,
+  first: 109.63,
   pitch: 4.54 * section,
   halfPier: 0.65 * section,
   endHeel: 0.095 * section,
@@ -331,11 +332,11 @@ export const pomoneArcade = {
   recess: 2.778 * section,
   scale: section,
   datum: -0.45,
-  start: 101.98,
-  turn: 57.96,
-  end: 133.11,
-  rear: 60.47,
-  probe: [56.16, 2.61],
+  start: 108.48,
+  turn: 59.16,
+  end: 139.61,
+  rear: 61.67,
+  probe: [57.36, 2.61],
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
@@ -352,6 +353,9 @@ export const endFixtures = {
 }
 export const maitriseArcade = {
   ...pomoneArcade,
+  x: 56.8,
+  turn: 57.96,
+  rear: 60.47,
   bays: 6,
   first: 235.15 - 6 * pomoneArcade.pitch,
   start: 198.65,
@@ -413,7 +417,7 @@ export function groundHeight(x: number, z: number) {
     const half = Math.min(widths[0] / 2, halfHead + Math.max(0, r - throat))
     return landing * Math.max(0, Math.min(1, progress, (half - d) / 0.4, (r - jamb) / 0.4))
   }
-  if (x > 40 && x < 61 && z > 120 && z < 136) {
+  if (x > 41 && x < 62.5 && z > 126 && z < 143) {
     // Interpolate through the centres of the five treads. Fade inside
     // the perimeter collision buffer so an aerial camera also crosses smoothly.
     const { foot, tread, count, terrace, north, south, pad } = pomoneSteps
@@ -612,7 +616,7 @@ export function walkable(x: number, z: number) {
       return false
   }
   // Pomone's terrace has one entrance, between the two planted banks.
-  if (x > 40 && x < 68 && z > 101 && z < 136) {
+  if (x > 41 && x < 69 && z > 107 && z < 143) {
     const { foot, center, width, tread, count, north, south, pad } = pomoneSteps
     const { x: arcade, first, pitch, recess, scale, start, end, halfPier } = pomoneArcade
     if (x > pomoneSteps.back - pad && z > start - pad && z < end + pad) {
