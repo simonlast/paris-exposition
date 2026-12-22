@@ -60,7 +60,7 @@ function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
   g.computeVertexNormals()
   return g
 }
-const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.6, 4.9, 4, 2]
+const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.3, 4.9, 4, 2]
 const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
 const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
 
