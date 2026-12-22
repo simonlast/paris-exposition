@@ -21,6 +21,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 | [Layout](layout.md) | The site from straight above beside the air photograph, with every offset in metres |
 | [Walk](walk.md) | What breaks the illusion away from the photographs, with a link to each spot |
 | [Critic](critic.md), [judge](judge.md) | The two briefs. Every thread uses them unchanged |
+| [Five things that make a picture look real](five.md), [the same in the walk](five-walk.md) | Light, exposure, surfaces, shape and foliage, air and imperfection, each scored on its own on ten test views at every release that changes them |
 | [Statues from every side](statues/README.md) | The all-round check that every statue has to pass, and what fails now |
 | `details.json` | The close-ups of each photograph, and what to walk up to |
 | `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
@@ -33,7 +34,7 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 3. **Improve.** The goal is a picture that is accurate and also makes you stop and look. The owner fixes the largest difference that is theirs, with the best method on the craft page. Differences that belong to another owner go to that owner.
 4. **Judge.** Draw the new version, then `node tools/blind.mjs <old folder> <new folder> <folder>` lays out every close-up as photograph, A and B, in random order. Another fresh agent gets [the judge's brief](judge.md), [what counts](rules.md) and that folder. The key stays out of it, in the file the tool names.
 5. **Keep or drop.** The new version stays only if the judge picks it for accuracy or for beauty, and does not pick the old one for the other. Nothing else may get worse. A tie on both goes to the old version.
-6. **Write.** Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the grade of each part (`parts`), the rating of the whole (`off`), the finds, the close-ups that pass and fail (`close`) and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
+6. **Write.** Bring the photograph's [note](../notes/README.md) up to date: what still differs, what won and must not be lost. The critic and the judge never see it. Add the verdict to the view in `views.json` with its release, who judged (`round 1`), the grade of each part (`parts`), the rating of the whole (`off`), the finds, the close-ups that pass and fail (`close`) and whether the new version was `kept`. Put the outcome in the log note, and any lesson about method on the craft page, wins and losses alike.
 
 Take the next photograph after three rounds, or sooner when a round is lost or the critic finds nothing large.
 
@@ -63,7 +64,7 @@ node tools/matchScore.mjs --size=1400 --out=.test/record --shard=1/2 & wait
 npm run record -- release-9 --from=.test/record
 ```
 
-Then draw the site from above and update [the layout check](layout.md), and [walk the site](#walking-the-site). Only views that the release changed get a new picture. If the pages conflict in a merge, take either side and run `npm run record`. `views.json` also takes Simon's comments on a view, under the release he saw.
+Then draw the site from above and update [the layout check](layout.md), and [walk the site](#walking-the-site). Only views that the release changed get a new picture. Last, the record names every changed view whose note nobody has read again, by owner. Tell them. If the pages conflict in a merge, take either side and run `npm run record`. `views.json` also takes Simon's comments on a view, under the release he saw.
 
 ## Walking the site
 
@@ -76,7 +77,9 @@ node tools/walk.mjs jobs .test/walk release-10
 node tools/locate.mjs .test/walk        # to go faster, split the files over three folders and run three
 ```
 
-It draws 60 fixed stations at eye level, each along the path and at the nearest thing beside it, 10 random ones, and 3 climbs. `walk.json` holds the stations. Leave them alone, so that a fault can be seen to go away. `links.txt` in the folder has the address of every view on the live site.
+When a new building stands on a station, `node tools/walk.mjs mend` moves it and adds stations on newly opened ground.
+
+It draws the fixed stations at eye level, each along the path and at the nearest thing beside it, 10 random ones, and 3 climbs. `walk.json` holds the stations. Leave them alone, so that a fault can be seen to go away. `links.txt` in the folder has the address of every view on the live site.
 
 1. Give the pictures to three or four fresh critics, a stretch each, with the brief below. They get no list of known faults.
 2. Look at every find yourself. Drop what is not there, and join the ones with one cause.
@@ -104,11 +107,11 @@ It draws 60 fixed stations at eye level, each along the path and at the nearest 
 
 Tried on 22 December 2026 on three views of release 8 that Simon had commented on. The critics knew nothing of his comments.
 
-| View | What Simon said | What the critic said unprompted |
-|---|---|---|
-| A47096S, Gant | Flat grass, paving without slabs, wrong roof on the left | All three. Also: things that block the right side, and light that is too flat |
-| A45489, wine tower | Too much grey concrete, a curved window cut oddly into the wall, wrong grating, unrealistic foliage | Foliage, and grey, dead shade. Only hinted at the window, and missed the grating. Also: no gravel, a missing bench and a misplaced pergola |
-| A45415, sculpture court | Painting lacks detail and looks dirty | Yes. Also: the wing beside the painting is the wrong building, and the big trees are missing |
+| View                    | What Simon said                                                                                     | What the critic said unprompted                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A47096S, Gant           | Flat grass, paving without slabs, wrong roof on the left                                            | All three. Also: things that block the right side, and light that is too flat                                                              |
+| A45489, wine tower      | Too much grey concrete, a curved window cut oddly into the wall, wrong grating, unrealistic foliage | Foliage, and grey, dead shade. Only hinted at the window, and missed the grating. Also: no gravel, a missing bench and a misplaced pergola |
+| A45415, sculpture court | Painting lacks detail and looks dirty                                                               | Yes. Also: the wing beside the painting is the wrong building, and the big trees are missing                                               |
 
 So it finds most of what he sees and several large things nobody had listed. It is weak on openwork and on parts that cut into each other, and the brief now asks about both, in every close-up. One rating is only good to about a point: two critics gave A47096S 3 and 1.5. Trust the finds more than the number.
 

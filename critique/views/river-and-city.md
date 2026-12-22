@@ -58,6 +58,30 @@ layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 | Building at right | fail | fail | An apartment house instead of the great roof. |
 | Water | fail | fail | The ripple breaks into dots and fine lines. |
 
+**release 20, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Panel between the columns is a blank tan mesh; the plate shows a painted picture
+2. A tree branch at the right edge covers the end of the raised pavilion
+3. Relief on the arch and piers is pale and shallow, shallower than in release 11; the shops under it are mostly blank
+4. Shop walls are even cream; the plate has dark patterned ones
+5. Column trophies are thin stuck-on wreaths, the gold groups waxy
+6. Bright yellow flowers and shrubs behind the pontoon are not in the plate
+7. The bridge's reflection has a straight upright edge and the ripples repeat
+8. An arched blue window stands where the plate has a white gabled front; the second rusticated arch is missing
+
+**58dabd0e, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The columns and arch are smooth cream plaster with small stuck-on wreaths. The photograph shows dark, rough stone all over, deep carved trophies, banded masonry and a second arch.
+2. The gilded groups are waxy and smooth.
+3. A chestnut in front of the Lévy house hides its right half, with large leaves that look cut out; the photograph has no tree there.
+4. The shops have blank plaster and an arched blue window, where the photograph shows a white gabled front with a dark opening.
+5. The boat at the quay has a blank white stern without its window, the small white boat is missing, and the hedge is a row of identical pale tufts.
+6. The dark reflection in the river ends in a hard vertical edge, and the far water is stippled.
+
 **Next:** The shops on the bridge: brown, rough, mottled walls with pale crests, white accents and busy windows. The scene has one smooth cream mass with a small relief patch over each shop.
 
 ## A73765X
@@ -95,7 +119,37 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 | Deck, chairs and parasols | fail | fail | A nearly empty deck with the wrong chairs. |
 | Gangway and quay | fail | fail | No gangway, and a barrier in its place. |
 
-**Next:** Right foreground: a broad sloping gangway with rope netting, the mast and a moored white boat. The scene has none of them, but a timber barrier and a dark box stand on the quay.
+**release 20, round 2 critic: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there
+2. Deck has about a dozen mostly dark green chairs; the plate has dozens of pale slatted ones, crowded at all angles
+3. White restaurant across the river: a pink awning over black rectangles; the plate has four tall pointed-arch windows and a solid parapet
+4. A blue and yellow houseboat hides the stair and openings of the tent building; its arch lacks the decorated central pier
+5. Hull sits low and to the right, its mural is blurred with a hard seam; lace curtains and fluted frames are plain
+6. Column stone is one clean pale grey; the plate is weathered and streaked
+7. Parasols are smooth shells with toothed edges, without the long fringe
+8. A blank dark green box stands on the quay, black leaf shards hang at the top edge
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Gangway and quay | fail | fail | barrier in place of the gangway |
+| Deck chairs and parasols | fail | fail | sparse dark chairs |
+
+**release 20, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The white restaurant across the river lost its four pointed arches, balustrade and timber stage: an awning, red rail and blank plinth stand there. Release 11 had the arches
+2. Gangway, tall mast, mooring lines, bollards and the crowd of pale chairs are missing; a timber barrier and a dark green box stand on the quay
+3. The blue and yellow boat hides the far quay and part of the tent building
+4. Mural on the hull is blurred with an upright seam; flowers too bright and repeated
+5. Black cut-out leaves hang at the top edge
+6. Column stone is one even tone, the gilded group waxy
+7. Parasols are smooth shells without fringe or weave
+
+**Next:** Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there
 
 ## 750
 
@@ -132,7 +186,42 @@ layout 3.5 · shape 2.5 · art 2 · materials 2.5 · planting 3.5 · light 2 · 
 | Tree and rubble wall | fail | fail | The great tree is missing, and the wall is streaked like stretched cladding. |
 | Railing and kerb | fail | fail | No railing and no kerb, only water with oily swirls. |
 
+**804dbd7b, round 1 blind judge: 3.5 of 4 off, new version kept**
+
+layout 4 · shape 2.5 · art 2 · materials 3 · planting 3.5 · light 2 · beauty 2
+
+1. The whole right foreground is missing: two tracks on sleepers and gravel, tram, braced iron railing, kerb and the great forked tree
+2. The right quay now stops in a sawn-off block standing in open water; in release 11 it reached the foreground
+3. Far bank has a saw-toothed shadow edge and blank shop openings
+4. Retaining wall is streaked like wood veneer; the plate has worn coursed blocks
+
+**fbe34ee9, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beauty 3
+
+1. The gravel is sparse black pyramids on flat sand; the plate has dense pale ballast. It is the first thing one sees and cost the picture its beauty. In src/river/tramway.ts the stones face up and are coloured grey, so they are probably drawn black by the sky shade read just under the ground; there are also far too few of them (640 on about 9 by 3 m)
+2. A tall wall of random orange and grey blocks with a building above hides the right half of the bridge; the plate has a low quay spur
+3. Tree trunks are a thin fused bundle; the plate has one massive fork
+4. Paved strip at the right where the plate has a slope of rubble
+5. Rails and railing are too black and heavy, the brace pattern is wrong
+6. Saw-toothed joint lines on the kerb
+
 **Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
+
+## A47104S
+
+**Amours** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47104S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47104S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47104S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47104S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 50 | 50 | 49 | 50 | 50 | 51 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Barge deck: the photograph shows tight rows of pale openwork chairs filling the deck behind the rail, with a number 3 sign. The scene shows a mostly empty deck with a few dark, blocky chairs and tables under three large red parasols that block part of the bridge.
+2. Lattice on the hull: in the photograph crossing curves form a dense, even diamond net that flows from arch to arch and fills the gaps. The scene has rings with straight spokes, which break into loose, tangled sticks between the arches.
+3. Plants and hull: the photograph has fine, trailing leaves with many small red flowers against a bright white hull. The scene has coarse, bright green clumps with few flowers against a dull beige hull. Blank wavy strips also cover the top of the lattice.
 
 ## A45420S
 
@@ -172,22 +261,66 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 | Far restaurants and bridge | fail | fail | The carousel, the pavilion, the tower and the gabled row are missing. |
 | Water | fail | fail | Pale curling streaks beside the hull and no reflection of the blue barge. |
 
+**murals e591b53d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The whole amusement quarter on the far quay is missing: the green Carrousel pavilion with its lettering, the tower, the crenellated range and the Parc d'Attractions sign; a tall blank wall stands there
+2. New: the Albert Lévy house's posts and beams carry block joints, so the timber reads as stacked masonry, and the balcony is dull grey where the plate is warm yellowish wood
+3. The barge's painted side is blurred and stretched with a plain blue hull band beneath
+4. The quay wall is a smooth beige box; the plate has coursed, stained dark stone with a round opening
+5. A flat blue-grey paved strip crosses what the plate shows as rough pale gravel
+6. Tree crowns fuse into one low hedge; the plate has separate rounded crowns with gaps
+7. The bridge pier has no sculpted arms and the arches no visible voussoirs
+8. White dog statue at the stair head and the mesh panels on the deck rail are missing; the stair side has framed windows where the plate has portholes
+9. The white barge has two leafy green rows where the plate has one bed of red flowers
+
+**9bb5d5d3, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Carousel and amusement park on the far quay are missing
+2. Trees are yellower and paler than the plate
+3. Brown hull band is not in the plate
+4. White statue on the deck is missing
+
+**cours eeb3bf64, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. Framing sits too far left: the Albert Lévy sign loses EDI and the bridge pier is pushed to the edge
+2. Bridge pier is plain; the plate has a carved trophy on it
+3. The restaurants' tower is flat grey and the roofline behind it stark white and toy-like
+4. The big round tree behind the pavilion is almost gone; leaves near by are coarse, bright and papery
+5. Blue barge mural is blurred and stops above a brown hull; in the plate it runs almost to the water
+6. Quay path is a flat lilac strip; the plate has rough gravel. The hedge is cloned
+7. Steps burn out; box balls are all the same with oversized leaves
+8. Deck mesh screens became thin rails, the white dog at the stairhead is missing, far too few chairs
+
+**58dabd0e, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The bridge behind the restaurants is smooth and even; the photograph shows a carved ornament on its pier, and the large tree behind the restaurants is missing.
+2. The quay wall beside the steps is plain cream. In the photograph it is a dark wall of coursed blocks.
+3. The painted side of the blue barge is a blurred smear, with a brown plank band below it that the photograph does not show.
+4. The decks are blank cream with too few chairs, and the mesh panels of the rails are missing.
+5. The foliage is a harsh, even green; the hedge is a row of identical bright tufts.
+6. The Lévy house has glaring cream slits in the side windows and a brace that ends in mid-air.
+
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The quay wall and its ground are one even tone without masonry, joints or stains, and a pale paved strip crosses the gravel
+2. The large tree behind the carousel is almost gone, and the trees along the quay are one bright mass of feathery leaves
+3. The painted side of the blue barge is blurred and smeared
+4. The river is pale grey with marbled ripples; in the photograph it is deep blue and nearly still
+5. The bridge has lost its carved pier, and the far tower is a flat grey shape
+6. The clipped balls on the stairs are one ball repeated, with leaves too large, and the hedge is a row of like cones
+7. The white barge's bow is squared off instead of round, and the photograph shows one white pylon, not two with red ironwork
+
 **Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
-
-## A47104S
-
-**Amours** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47104S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47104S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47104S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47104S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 50 | 50 | 49 | 50 | 50 | 51 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Barge deck: the photograph shows tight rows of pale openwork chairs filling the deck behind the rail, with a number 3 sign. The scene shows a mostly empty deck with a few dark, blocky chairs and tables under three large red parasols that block part of the bridge.
-2. Lattice on the hull: in the photograph crossing curves form a dense, even diamond net that flows from arch to arch and fills the gaps. The scene has rings with straight spokes, which break into loose, tangled sticks between the arches.
-3. Plants and hull: the photograph has fine, trailing leaves with many small red flowers against a bright white hull. The scene has coarse, bright green clumps with few flowers against a dull beige hull. Blank wavy strips also cover the top of the lattice.
 
 ## A45418
 
@@ -235,6 +368,20 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 5. The hull is smooth plastic without planks, and a loose pale piece floats in the water beside it.
 6. Missing: the timber rail along the quay, the clipped trees at the foot of the stair, the mooring lines, and the tall loose tree behind the restaurant. The dome behind the tent should be small, cream and further left.
 
+**release 14, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The new light bleaches the tent roof and its valance to paper white; its stripes and corner bouquets were clearer before. The plaster and trees are better in it.
+2. A tall brown stone wall stands behind the boat. The plate has the white lower storey of the restaurant there, with an arch and a crenellated wall.
+3. The quay wall is big tan repeating blocks with stitched joints and juts out beside the boat. The plate has a pale, finely coursed, leaning wall with mooring holes that runs straight.
+4. The tent is stiff as card: no sag, seams or wrinkles, and no scalloped fringe under the balconies.
+5. The windows are dead slate panels and the doorway is a black slab.
+6. The arch under the stair is split at its crown, and the room behind is a blank wall; the plate has a deep room with stacked chairs.
+7. The dome behind is a big grey many-sided half ball too far right; the plate has a small cream dome. The red and white flag is missing.
+8. A second stair rail, stone bars on the parapets, a loose raft of planks and extra umbrellas are not in the plate.
+9. The boat hull is one flat blue with no planks or wear.
+
 **Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
 
 ## 751
@@ -251,6 +398,129 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 1. Bottom right, the quay: the photograph has rough, bright ground strewn with planks and debris. The scene has a flat, empty, evenly tiled mauve surface with one hard-edged shadow across it.
 2. Right end of the bridge parapet: the photograph shows a dark sculpture of a figure on a sea creature beside the big lamp group. It is missing in the scene, leaving bare balustrade and a shop front.
 3. Under the bridge and on the water: the photograph has near-black shade beneath the arch and crisp small ripples. The scene is an even murky brown-green with weak shade and smeared ripples, so the arch loses its depth.
+
+## A47229S
+
+**Pavillon du Vitrail · La Mer** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47229S.webp" width="300" alt="Photograph A47229S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 1 · shape 1.5 · art 1 · materials 2.5 · light 2 · beauty 1.5
+
+1. The wall round the window is a grid of identical dark panes with hairline joints. The blackened panes are real (docs/places/vitrail.md), but this photograph shows them so dark and uneven that no joint can be made out
+2. The bars are thin and stand in ragged, sooty black fringes printed on the glass; the photograph's are broad, solid and crisp
+3. The whites are burnt out: anemones, white coral and the water at the left lose their drawn lines
+4. The glass is smooth, blurred blots like a lit print; the photograph has a fine, lively grain and panes of different brightness
+5. Carp and weed are lemon and acid green, the coral orange; the photograph has ochre, olive and brick red
+6. Damage of the plate is copied into the glass: green specks by the carp and on the dark fish, a grey scribble by the upper fish
+7. Rows of white dots cross the dark wall at both sides, light leaking through a seam
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 golden carp | fail | fail | sooty fringe along the bars |
+| 02 dark fish and coral | fail | fail | water bleached milky at the left |
+| 03 water plants and lead lines | fail | fail | crumbly black bands eat into the picture |
+| 04 sea floor | fail | fail | whites burnt out |
+| 05 frame and wall | fail | fail | grid of identical tiles |
+
+**Next:** The wall round the window is a grid of identical dark panes with hairline joints. The blackened panes are real (docs/places/vitrail.md), but this photograph shows them so dark and uneven that no joint can be made out
+
+## A47232S
+
+**Pavillon du Vitrail · Titania** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47232S.webp" width="300" alt="Photograph A47232S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 2 · shape 1.5 · art 1.5 · materials 2.5 · light 1.5 · beauty 1.5
+
+1. Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall
+2. The glass is smooth and smeared like a retouched print; the photograph's is streaked, grainy and different from piece to piece, clearest in Titania's dress and the robe at the left
+3. The openings of sky beside the branch are nearly blank white
+4. The iron bars are thinner and step where they should run straight, by the leaf fan and near the dress
+5. Thin bright lines cross the border at the far left and lower right, unrelated to any lead
+6. The dark panes round the window are too regular and too easy to see; the lettering is flat white instead of glowing pale yellow, and the 2 of 1925 is misshapen
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 Titania | fail | fail | dress smooth and cream, sprigs smeared |
+| 02 women on the left | fail | fail | ornament of the robe breaks into smudges |
+| 03 musicians | fail | fail | blouse and skirt in blotches |
+| 04 trees and glass | fail | fail | sky openings blank white |
+| 05 border and lettering | fail | fail | panels and roundel above missing |
+| 06 title and lower border | fail | fail | stray bright lines |
+
+**Next:** Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall
+
+## A47239S
+
+**Pavillon du Vitrail · L'Assomption** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47239S.webp" width="300" alt="Photograph A47239S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 1.5 · shape 2 · art 1 · materials 3 · light 2 · beauty 1.5
+
+1. One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall
+2. The dark panes round it are too regular and easy to see, and a smooth grey bar runs above the middle light
+3. The whites are burnt out: the Virgin's veil and beam, the white robe, the angels' faces and hands
+4. The label with white lettering at the lower right is missing (L'AS…, JACQ…, EGLISE…)
+5. The wall below is lighter and more yellow than the photograph's, with stretched stains, and the small works on it are blurred smears without frames
+6. Marks of the plate are copied into the glass: a pale scratch and a black blot in the left light
+7. The leads are soft dark lines without relief
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 head of the Virgin | fail | fail | grey bar above, whites burnt |
+| 02 robe and kneeling figures | fail | fail | face bleached, flat leads |
+| 03 angels on the left | fail | fail | plate scratch kept in the glass |
+| 04 angels on the right | fail | fail | black box with straight edges |
+| 05 wall and small works | fail | fail | label missing, works blurred |
+
+**Next:** One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall
+
+## A47240S
+
+**Pavillon du Vitrail · La Pêche** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47240S.webp" width="300" alt="Photograph A47240S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2 of 4 off**
+
+layout 1 · shape 1.5 · art 1 · materials 3 · light 2 · beauty 1.5
+
+1. The iron bars are thin, ruler-straight grey-brown strips with pale edges laid over the picture; the photograph's are black and merge with the leads
+2. The glass is a smoothed, lit print: the sharp glints in the rippled waves are milky smudges, and the white panes under the boat have lost their grey-blue mottling
+3. A hard black frame and a strip of panes surround the window; in the photograph it fades into the dark above and ends almost directly on the plaster below
+4. The dark panes of the wall are one flat brown-black with ruled joints, and no light from the window falls across them
+5. The small panels below have blurred edges and barely stand off the wall, whose plaster is soft and cloudy
+6. The lettering sits on a hard-edged black plaque instead of straight on the wall
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 figures hauling the net | fail | fail | grey strips for bars |
+| 02 net and light | fail | fail | smooth washes, soft leads |
+| 03 fish and waves | fail | fail | glints blurred to smudges |
+| 04 border | fail | fail | hard frame, flat panes |
+| 05 small panels below | fail | fail | black frame, blurred mounts |
+
+**Next:** The iron bars are thin, ruler-straight grey-brown strips with pale edges laid over the picture; the photograph's are black and merge with the leads
 
 ## A-144_0047
 
@@ -269,39 +539,3 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 |---|---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0025/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0025/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0025/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A-144_0025/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 64 | 69 | 70 | 70 | 72 | 71 |
-
-## A47239S
-
-**Pavillon du Vitrail · L'Assomption** · matters 3 of 5
-
-| Photograph | release 25 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47239S.webp" width="300" alt="Photograph A47239S"> | <img src="../../critique/pictures/A47239S/release-25.webp" width="300" alt="Scene, release-25"> |
-| Outline score | 78 |
-
-## A47229S
-
-**Pavillon du Vitrail · La Mer** · matters 3 of 5
-
-| Photograph | release 25 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47229S.webp" width="300" alt="Photograph A47229S"> | <img src="../../critique/pictures/A47229S/release-25.webp" width="300" alt="Scene, release-25"> |
-| Outline score | 82 |
-
-## A47232S
-
-**Pavillon du Vitrail · Titania** · matters 3 of 5
-
-| Photograph | release 25 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47232S.webp" width="300" alt="Photograph A47232S"> | <img src="../../critique/pictures/A47232S/release-25.webp" width="300" alt="Scene, release-25"> |
-| Outline score | 83 |
-
-## A47240S
-
-**Pavillon du Vitrail · La Pêche** · matters 3 of 5
-
-| Photograph | release 25 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47240S.webp" width="300" alt="Photograph A47240S"> | <img src="../../critique/pictures/A47240S/release-25.webp" width="300" alt="Scene, release-25"> |
-| Outline score | 84 |
