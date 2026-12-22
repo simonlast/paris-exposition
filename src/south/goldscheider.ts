@@ -4,7 +4,7 @@
 // the north one, and the back, which no plate shows, is plain.
 import * as T from 'three'
 import type { Place } from '../model.ts'
-import { both, group, relief } from '../kit.ts'
+import { both, group, relief, sized } from '../kit.ts'
 import { fuse, painted, slab, turned, type V3 } from '../southKit.ts'
 import { mound } from '../gardens.ts'
 import { cloud, mix, shade } from './plumet.ts'
@@ -228,7 +228,7 @@ function doorGlass() {
 
 export function goldscheider(_p: Place) {
   const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) => relief('goldscheider-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
-  group(shop.front - shop.x, 0, 0, 270, () => {
+  sized(shop.scale, () => group(shop.front - shop.x, 0, 0, 270, () => {
     whole('hull', hull)
     whole('frame', frontFrame)
     whole('glass', frontGlass)
@@ -243,6 +243,6 @@ export function goldscheider(_p: Place) {
       // Pale asters in a low bank against each pylon.
       for (const [u, v, r] of [[1.7, 1.05, 0.62], [2.5, 1, 0.7], [3.3, 0.85, 0.6]]) mound(i * u, v, r, { y: 0.06, rise: 0.62, drop: 0.05, flowers: 'pale' })
     }
-  })
+  }))
   return true
 }
