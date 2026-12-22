@@ -11,6 +11,7 @@
 ## Did not work
 - Hidden triangles looked like the cause and were not. With one triangle a draw, the bridge view still took 64 of 97 ms.
 - Drawing in program order alone would not help once a frame needs more than the cache holds.
+- Building the bridge before the trees, to load sooner, had quietly taken the fallen leaves off the ground. No test saw it, only a picture beside the release did. The leaves are now laid after the trees and the build stops if there are none.
 
 ## Open
 - River (108), Cours-la-Reine (111) and the map (122) are still over. The DELZA shop finishes and the plain ones with different sets of maps are next.
