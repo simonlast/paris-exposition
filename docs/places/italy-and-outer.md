@@ -14,6 +14,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
+- Open, from `pc-esplanade-gate`: the pale lamp post 7.7 m high with two hanging lights on a round refuge at x 16.2, z -244.2, the low flower bed between it and the gate, and the seated stone group beside the Petit Palais steps (x 39, z -260, under 2 m high).
 
 ## Porte d'Orsay
 

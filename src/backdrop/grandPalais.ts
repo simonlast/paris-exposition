@@ -166,7 +166,7 @@ function facade(m: Mass, side: Side, porch: boolean) {
     // Two long sides share the pier on their corner.
     if (i < bays || side.last) m.box(x, 17.1, 0.3, 1.15, 2.85, 1.15, pale)
     // The chariots have the corners to themselves.
-    if (length > 60 && Math.abs(x) < length / 2 - 6) vase(m, x, 19.95, 0.3)
+    if (length > 60 && Math.abs(x) < length / 2 - 10) vase(m, x, 19.95, 0.3)
     if (i === bays) continue
     if (i % 2) {
       m.box(x + bay / 2, 17.6, 0.3, bay - 1, 1.8, 0.6, stone)
@@ -210,9 +210,7 @@ function facade(m: Mass, side: Side, porch: boolean) {
 // Récipon's bronze chariots break out over the two corners of the main front.
 function quadriga(m: Mass, x: number, y: number, z: number, bearing: number) {
   m.at(x, y, z, bearing, () => {
-    m.box(0, 0, -1, 7.4, 1.4, 7.4, pale)
-    m.box(0, 1.4, -1, 6.4, 1.4, 6.4, stone)
-    m.at(0, 2.8, -0.6, 0, () => place(m, chariot(), bronze, Finish.iron), 1.22)
+    m.at(0, 0, -0.6, 0, () => place(m, chariot(), bronze, Finish.iron), 1.1)
   })
 }
 
@@ -494,15 +492,17 @@ export function grandPalais(m: Mass) {
   m.at(-99, 0, -271, 0, () => vaultPair(m))
   // The southern chariot was sighted in A46137S, the northern one mirrors it.
   // Stone piers at the four corners of the nave carry the bronze chariots on
-  // the avenue and seated groups on the garden side.
+  // the avenue and seated groups on the garden side. In pc-esplanade-gate the
+  // pier is flush with the front, 9 m wide, and ends 20.4 m up.
   for (const [x, z, bearing, bronzes] of [
-    [-49, -171.5, -45, true],
-    [-49, -369.5, -135, true],
+    [-48.1, -174.6, -45, true],
+    [-48.1, -366.4, -135, true],
     [-131.4, -163, 45, false],
     [-131.4, -377.4, 135, false],
   ] as const) {
-    m.box(x, 0, z, 9.4, 19.4, 9.4, pale)
-    m.box(x, 19.4, z, 10.4, 0.8, 10.4, stone)
+    const wide = bronzes ? 8.4 : 9.4
+    m.box(x, 0, z, wide, 19.4, wide, pale)
+    m.box(x, 19.4, z, wide + 0.8, 0.8, wide + 0.8, stone)
     if (bronzes) quadriga(m, x, 20.2, z, bearing)
     else {
       m.box(x, 20.2, z, 3.4, 2.2, 3.4, pale)
