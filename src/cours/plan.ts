@@ -20,6 +20,8 @@ export const gateRing = {
   angles: [20, 55, 90, 125, 163],
   statue: [-0.22, 14.4],
 }
+// Tramway mast at the kerb, in true metres to the right and forward of the ring.
+export const gateMast = [12.4, 18.8]
 // Pillars and rows of posts on both sides of the ring, in true metres.
 export const gateEntrance = {
   // Middle of the first pillar from the axis, and the front of the pillars from
@@ -169,7 +171,7 @@ function entrance(side: number, out: number, pad: number) {
   return box(u, out, row - 0.33, row + 0.33, posts[0] - 0.23, posts[posts.length - 1] + 0.23, pad)
 }
 function gate(x: number, z: number, pad: number) {
-  if (entrance(-z, x, pad)) return true
+  if (entrance(-z, x, pad) || Math.hypot(-z - gateMast[0], x - gateMast[1]) < 0.26 + pad) return true
   x /= gateRing.scale
   z /= gateRing.scale
   pad /= gateRing.scale

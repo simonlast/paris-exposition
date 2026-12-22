@@ -34,4 +34,3 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Polish hall: the photographs suggest that the floor lies about 0.17 m higher under the paintings, and the pillars stand at 3.6 to 3.8 m from the middle, not 3.96. A45684S also shows a painted garland beside the doors, a glazed door leaf and, in A73293, a pale console table.
 - Belgium: the procession along the west side, and the statue that stood at the entrance.
 - The figures at Poland, Sweden and the gate are stand-ins.
-- The Concorde gate: the dishes on the piers sit too high, the kerb is straight in A47212S, and a tall mast with a side arm is missing on the right.

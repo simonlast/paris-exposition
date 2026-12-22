@@ -12,11 +12,15 @@ Photographs: A45678S, A47136S, A47212S, CNAM-II-23.
 - The statue of welcome (CNAM-II-23): camera fitted again after the gate grew.
 - The ceiling of the Polish hallway no longer shares its plane with the block above.
 
+- The kerb at the gate runs straight a pace before the statue, as in A47212S. Today's survey bulges out there. `straighten` in `tools/parisCity.py` moves the stones and `concordeGLSL` moves the road.
+- The piers' dishes belly down over their balusters, and a tramway mast stands at the kerb.
+- Belgium's dome was drawn inside out, which made it a black disc. It is wider now, as in A47136S.
+
 ## Did not work
 
 - Drawing the road at the gate in the ground chart. The chart ends at x = 128, so the city's street shader has to do it.
 
 ## Open
 
-- A47212S: the dishes on the piers are shallower and sit low over their balusters, the kerb is straight, a tall mast with a side arm stands on the right, and the pedestal is roughly tooled.
-- A47136S: the frieze is being made again as separate statues. The small openings below it lack ornament, and the dome's rim is plain.
+- A47212S: the pedestal is roughly tooled in the plate, and the tramway wire is left out.
+- A47136S: the frieze is being made again as separate statues. The small openings below it lack ornament.
