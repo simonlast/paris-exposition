@@ -78,6 +78,7 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretagneGarden.ts` and `src/outer/slates.ts`. [Measurements](../../research/atlas/bretagne.md).
 
 - Four cameras were solved on the house. All its slopes meet as planes, so change a ridge or an eave in `bretagne.ts` only together with the slope functions at its head.
+- The timber porch is measured through the cameras of A47993 and A45689S, both within a few centimetres. Do not lower its ties: the name shows under them.
 - `slates()` lays single slates on any flat outline, also a concave one. Use it for the other slate roofs of the village.
 - Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.

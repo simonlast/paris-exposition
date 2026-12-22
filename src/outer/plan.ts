@@ -109,7 +109,11 @@ export const bretagne = {
 // posts of the cart sheds. Lengths in its own frame, see src/outer/berry.ts.
 export const berryFence = { small: [1.16, 2.27], big: [5.75, 8.7], end: 14.1 }
 // Three young chestnuts before it, where the lines of sight of the two plates cross.
-export const berryTrees = [[-3.9, 2.5], [1, 2.5], [5.5, 2.5]]
+export const berryTrees = [
+  [-3.9, 2.5],
+  [1, 2.5],
+  [5.5, 2.5],
+]
 export const berrySheds = [
   { l: -9.1, r: -0.2, end: 1 },
   { l: 11.3, r: 19.7, end: -1 },
@@ -429,13 +433,14 @@ export const outerTrees: {
     }),
   ),
   // Round the Maison d'Alsace: the young chestnut before its great window
-  // (A45704S), then the rows of the avenue and of the quay (A-144_0024).
+  // (A45704S), then the end of the avenue's rows and the row of the quay (A-144_0024).
+  // West of x -281 the rows of the avenue are in src/gates/albertTrees.ts, from the plans.
   ...(
     [
       [-10.42, 4.2, 10.2, 4.4, 0.5],
-      ...[-46.1, -38.6, -31.1, -23.6, -16.1, -8.6, -1.1, 6.4, 13.9, 21.4, 28.9].flatMap((v, i) => [
-        [16.4 + (i % 3) * 0.4, v, 14.6 + ((i * 1.7) % 2.6), (i * 0.83) % 3.1, 0.92],
-        [24.2 - (i % 2) * 0.5, v + 2.6, 15.4 + ((i * 2.3) % 2.4), (i * 1.31 + 0.4) % 3.1, 0.9],
+      ...[28.9].flatMap((v) => [
+        [16.8, v, 16, 2.1, 0.92],
+        [24.2, v + 2.6, 16.8, 1.1, 0.9],
       ]),
       ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
         -21.5 - (i % 2) * 0.6,
@@ -481,26 +486,21 @@ export const outerTrees: {
     }
   }),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
-  // plate, and the trees behind the house in A45689S and plate II-60, by eye.
-  ...(
-    [
-      [21.13, -19.4, 13.6, 1.2, 0.8],
-      [-9.5, -18.5, 12.4, 2.6, 0.9],
-      [-13, -8, 14.2, 0.4, 0.95],
-      [-12.5, 3.5, 13.2, 4.1, 0.9],
-      [-13.5, 14, 14, 5.3, 0.95],
-    ] as [number, number, number, number, number][]
-  ).map(([u, v, height, angle, width]) => {
-    const { x, z, bearing } = outer.Bretagne
-    const a = (bearing * Math.PI) / 180
-    return {
-      x: x + u * Math.cos(a) - v * Math.sin(a),
-      z: z + u * Math.sin(a) + v * Math.cos(a),
-      height,
-      angle,
-      width,
-    }
-  }),
+  // plate. Those behind the house in A45689S and plate II-60 are in the rows of the
+  // avenue, src/gates/albertTrees.ts.
+  ...([[21.13, -19.4, 13.6, 1.2, 0.8]] as [number, number, number, number, number][]).map(
+    ([u, v, height, angle, width]) => {
+      const { x, z, bearing } = outer.Bretagne
+      const a = (bearing * Math.PI) / 180
+      return {
+        x: x + u * Math.cos(a) - v * Math.sin(a),
+        z: z + u * Math.sin(a) + v * Math.cos(a),
+        height,
+        angle,
+        width,
+      }
+    },
+  ),
 ]
 
 // The garden between the wings of the Grand Palais, planted above tree by
