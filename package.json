@@ -23,6 +23,7 @@
     "check:assets": "npm run check:sources && npm run check:crafts && npm run check:log && npm run check:record && node tools/groundZones.mjs --check && node tools/architectureForms.mjs --check && node tools/fascia.mjs --check && node tools/amours.mjs --check && node tools/boatDecks.mjs --check && node tools/landingSky.mjs --check && node tools/aisleSky.mjs --check && node tools/pleyelSky.mjs --check && node tools/plants/grow.mjs --check && node tools/postSky.mjs --check && node tools/balusterSky.mjs --check && node tools/vault.mjs --check && node tools/iron.mjs --check && node tools/keyAccess.mjs --check && node tools/keyViews.mjs --check && node tools/daylight.mjs --check && npm run shelter -- --check",
     "check:quick": "npm run build && node tests/browser.mjs --quick",
     "join": "node tools/publish/join.mjs",
+    "check:joined": "node tests/joinedScene.mjs",
     "check:walk": "node tests/walk.mjs",
     "test:stale": "node tests/stale.mjs",
     "check:tour": "node tests/browser.mjs --tour",
