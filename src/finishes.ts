@@ -17,6 +17,8 @@ export const finishes = {
   coat: 10,
   // Polished white marble with grey veins. A darker paint has a net of cracks.
   marble: 11,
+  // Large cast plates of staff on a timber frame, jointed and washed by hand.
+  staff: 12,
 } as const
 export type Finish = keyof typeof finishes
 
@@ -38,6 +40,12 @@ const named = new Map<number, Finish>([
   [0xcfc6b4, 'marble'],
   // The dark hall behind its open door. Any gloss would catch the low sun.
   [0x0b0a08, 'coat'],
+  // Belgium. La Construction moderne calls its walls large plates of staff on
+  // a timber frame, with no imitation of stone.
+  [0xd6d1c7, 'staff'],
+  [0xdedad1, 'staff'],
+  [0xcac5ba, 'staff'],
+  [0xa39b8e, 'stone'],
 ])
 
 export function classify(color: number): Finish {

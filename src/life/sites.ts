@@ -115,12 +115,11 @@ export const seats: Seat[] = [
   [-24.72, -136.52, 92],
   [-24.83, -137.27, 40, 'folded'],
   // A47136S. On the grass strip and round the lamp by the Belgian portal.
-  [23.5, -118.9, 236],
-  [24.05, -118.3, 230],
-  [23.22, -121.2, 228],
-  [24.27, -121.2, 246],
-  [26.54, -117.56, 262],
-  [27.58, -116.41, 80],
+  [20.3, -118.7, 236],
+  [20.95, -118.3, 230],
+  [22.5, -118.6, 228],
+  [24.75, -114.1, 262],
+  [24.2, -111.7, 80],
   // A45594S and A45595S. Facing the French gallery along the grass, with bent
   // iron chairs at the near end, then a second knot past the portal of Nancy.
   [34.5, 373.35, 40, 'iron'],
