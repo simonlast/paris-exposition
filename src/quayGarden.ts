@@ -235,10 +235,12 @@ export const quayGrove: Planting[] = [
     return {
       x,
       z: 56 + inland * Math.sqrt(1.01) - 0.1 * x,
-      height: lift ? 16.5 + 4 * q : 11 + 3 * q,
+      // Every crown on the quay has its own height, the tallest 25 m.
+      height: lift ? 16.5 + 9 * q * q : 11 + 3 * q,
       angle: i * 2.4 + row * 1.1,
       width: 0.78 + 0.2 * r,
       lift,
+      elm: lift < 0,
     }
   }),
 )

@@ -4,6 +4,7 @@ import type { GroundTextures } from './textures.ts'
 import { kerbWidth, verge } from './layout.ts'
 import { groundPicture } from '../backdrop/groundPicture.ts'
 import { inGardens } from '../meadow.ts'
+import { court } from '../south/gardenSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
 // place in a square tile of ground that repeats across both banks. The vertex
@@ -36,23 +37,63 @@ float vergeY(float d){
   return .112*(1.-t*t*(3.-2.*t));
 }
 // The deck and the river lie between the two banks.
-bool onBank(vec2 p){return abs(p.y+.1*p.x)>(abs(p.x)<24.?71.:79.);}
+// Vacherot's sunken garden is swept, and its floor lies below this ground.
+bool onBank(vec2 p){
+  vec2 sunk=abs(p-vec2(${court.x.toFixed(2)},${court.z.toFixed(2)}));
+  return abs(p.y+.1*p.x)>(abs(p.x)<24.?71.:79.)&&max(sunk.x,sunk.y)>${(court.half + 0.3).toFixed(2)};
+}
 `
 
-function finish(
-  maps: GroundTextures,
-  side: T.Side,
-  key: string,
-  tile: number,
-  place: string,
-  extra: Record<string, T.IUniform> = {},
-  // Beyond the plan of the site the city's ground lies level.
-  site = true,
-) {
-  const mat = new T.MeshStandardMaterial({ roughness: 0.9, side })
-  mat.customProgramCacheKey = () => 'loose-' + key
+const stonePlace = `
+      float grade=fract(seat.w*31.);
+      float metres=mix(.0026,.0085,grade*grade*grade);
+      // Swept clear by wheels. A few stones carry onto the road edge.
+      float keep=zone.x>.31?mix(1.,.5,smoothstep(1.,4.,min(zone.x,zone.z))):
+        zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
+      // Footways are swept.
+      keep*=1.-.9*footway(at,zone.x,.5);
+      if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
+      float tone=.2+.42*fract(seat.w*57.);
+      looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`
+const leafPlace = `
+      float cover=textureLod(litterMap,(at+512.)/1024.,0.).r;
+      // Leaves lodge in the gutter and against walls.
+      float lodged=max(1.-smoothstep(.02,.35,abs(zone.x+.16)),1.-smoothstep(.2,.9,zone.z));
+      float keep=cover*(.34+.66*lodged);
+      keep*=.35+.65*smoothstep(.35,.7,textureLod(wearMap,at*.09,0.).b);
+      float metres=mix(.02,.044,fract(seat.w*31.));
+      if(pick<keep && (zone.x<0.||zone.x>.05)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      float dry=fract(seat.w*57.);
+      looseColour=mix(vec3(.16,.105,.045),vec3(.33,.235,.095),dry);
+      if(dry>.8) looseColour=vec3(.105,.14,.045);`
+
+// Dry leaves lie on the earth and in the grass below the trees of the palace
+// gardens, in drifts (A47191S).
+const gardenPlace = `
+      vec2 plate=textureLod(cityPlan,(at+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
+      float drift=smoothstep(.3,.6,textureLod(wearMap,at*.071,0.).b);
+      // Those in the grass rest on the blades.
+      lying=plate.g;
+      float keep=(1.-smoothstep(.5,.9,plate.r))*(.2+.8*drift)*mix(1.,.6,smoothstep(.4,.7,plate.g));
+      float metres=mix(.03,.075,pow(fract(seat.w*31.),1.6));
+      if(pick<keep) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      float dry=fract(seat.w*57.);
+      looseColour=mix(vec3(.17,.115,.055),vec3(.36,.25,.115),dry)*mix(.5,1.,plate.r);
+      if(dry>.86) looseColour=vec3(.12,.15,.055)*mix(.5,1.,plate.r);`
+
+// Stones and leaves share one program, so both show their backs. Stones are
+// closed and hide them.
+function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2) {
+  const mat = new T.MeshStandardMaterial({ roughness: 0.9, side: T.DoubleSide })
+  mat.name = ['loose-gravel', 'loose-leaves', 'loose-garden'][kind]
+  mat.customProgramCacheKey = () => 'loose'
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, extra, {
+    Object.assign(s.uniforms, {
+      kind: { value: kind },
+      cityPlan: { value: groundPicture.value ?? litter },
+      // Metres a side.
+      tile: { value: [13, 30, 26][kind] },
+      litterMap: { value: litter },
       wearMap: { value: maps.wearMap },
       zoneMap: { value: maps.zoneMap },
       groundColour: { value: maps.groundColour },
@@ -60,28 +101,32 @@ function finish(
     })
     s.vertexShader =
       common +
-      Object.keys(extra)
-        .map((name) => `uniform sampler2D ${name};\n`)
-        .join('') +
+      'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
           `
-        vec2 home=seat.xy*${tile.toFixed(1)};
-        vec2 at=cameraPosition.xz+mod(home-cameraPosition.xz+${(tile / 2).toFixed(1)},${tile.toFixed(1)})-${(tile / 2).toFixed(1)};
+        vec2 home=seat.xy*tile;
+        vec2 at=cameraPosition.xz+mod(home-cameraPosition.xz+tile*.5,tile)-tile*.5;
         // Vary the choice between repeats of the tile.
-        vec2 repeat=floor((at-home)/${tile.toFixed(1)}+.5);
+        vec2 repeat=floor((at-home)/tile+.5);
         float pick=fract(seat.z+hash1(dot(repeat,vec2(12.99,78.23))));
-        float away=distance(at,cameraPosition.xz)/${(tile / 2).toFixed(1)};
+        float away=distance(at,cameraPosition.xz)/(tile*.5);
         vec3 zone=zoneAt(at);
         float turn=6.2831853*fract(seat.w*7.+pick*3.);
         mat2 spin=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
         vec3 size=vec3(0.);
         float lying=0.;
         looseColour=vec3(0.);
-        ${place}
+        if(kind==2){
+${gardenPlace}
+        } else if(kind==1){
+${leafPlace}
+        } else {
+${stonePlace}
+        }
         size*=1.-smoothstep(.72,.98,away);
-        ${site ? 'if(!onBank(at)||zone.z<.12) size=vec3(0.);' : ''}
+        if(kind<2&&(!onBank(at)||zone.z<.12)) size=vec3(0.);
         vec3 objectNormal=normal/max(size,vec3(.0005));
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);`,
@@ -91,7 +136,7 @@ function finish(
           `
         vec3 transformed=position*size;
         transformed.xz=spin*transformed.xz+at;
-        transformed.y+=${site ? 'vergeY(zone.x)' : '.034+.028*step(.55,lying)'}+size.y*.35;`,
+        transformed.y+=(kind<2?vergeY(zone.x):.034+.028*step(.55,lying))+size.y*.35;`,
         )
     s.fragmentShader =
       'varying vec3 looseColour;\n' +
@@ -196,80 +241,17 @@ function litterMap(trees: Tree[]) {
 }
 
 export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[], layer: number) {
-  add(
-    scene,
-    'Loose gravel',
-    scatter(pebble(), 7000, 19250428),
-    finish(
-      maps,
-      T.FrontSide,
-      'gravel',
-      13,
-      `
-      float grade=fract(seat.w*31.);
-      float metres=mix(.0026,.0085,grade*grade*grade);
-      // Swept clear by wheels. A few stones carry onto the road edge.
-      float keep=zone.x>.31?mix(1.,.5,smoothstep(1.,4.,min(zone.x,zone.z))):
-        zone.x>-.02?0.:.3*smoothstep(-1.1,-.1,zone.x)+.012;
-      // Footways are swept.
-      keep*=1.-.9*footway(at,zone.x,.5);
-      if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
-      float tone=.2+.42*fract(seat.w*57.);
-      looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`,
-    ),
-    layer,
-  )
+  const litter = litterMap(trees)
+  add(scene, 'Loose gravel', scatter(pebble(), 7000, 19250428), finish(maps, litter, 0), layer)
   if (!trees.length) return
-  add(
-    scene,
-    'Leaf litter',
-    scatter(leaf(), 3600, 19250704),
-    finish(
-      maps,
-      T.DoubleSide,
-      'leaves',
-      30,
-      `
-      float cover=textureLod(litterMap,(at+512.)/1024.,0.).r;
-      // Leaves lodge in the gutter and against walls.
-      float lodged=max(1.-smoothstep(.02,.35,abs(zone.x+.16)),1.-smoothstep(.2,.9,zone.z));
-      float keep=cover*(.34+.66*lodged);
-      keep*=.35+.65*smoothstep(.35,.7,textureLod(wearMap,at*.09,0.).b);
-      float metres=mix(.02,.044,fract(seat.w*31.));
-      if(pick<keep && (zone.x<0.||zone.x>.05)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
-      float dry=fract(seat.w*57.);
-      looseColour=mix(vec3(.16,.105,.045),vec3(.33,.235,.095),dry);
-      if(dry>.8) looseColour=vec3(.105,.14,.045);`,
-      { litterMap: { value: litterMap(trees) } },
-    ),
-    layer,
-  )
+  add(scene, 'Leaf litter', scatter(leaf(), 3600, 19250704), finish(maps, litter, 1), layer)
   if (!groundPicture.value) return
-  // Dry leaves lie on the earth and in the grass below the trees of the palace
-  // gardens, in drifts (A47191S).
+  // Beyond the plan of the site the city's ground lies level.
   add(
     scene,
     'Garden litter',
     scatter(leaf(), 3600, 19251012),
-    finish(
-      maps,
-      T.DoubleSide,
-      'garden-leaves',
-      26,
-      `
-      vec2 plate=textureLod(cityPlan,(at+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
-      float drift=smoothstep(.3,.6,textureLod(wearMap,at*.071,0.).b);
-      // Those in the grass rest on the blades.
-      lying=plate.g;
-      float keep=(1.-smoothstep(.5,.9,plate.r))*(.2+.8*drift)*mix(1.,.6,smoothstep(.4,.7,plate.g));
-      float metres=mix(.03,.075,pow(fract(seat.w*31.),1.6));
-      if(pick<keep) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
-      float dry=fract(seat.w*57.);
-      looseColour=mix(vec3(.17,.115,.055),vec3(.36,.25,.115),dry)*mix(.5,1.,plate.r);
-      if(dry>.86) looseColour=vec3(.12,.15,.055)*mix(.5,1.,plate.r);`,
-      { cityPlan: groundPicture as T.IUniform },
-      false,
-    ),
+    finish(maps, litter, 2),
     layer,
     (x, z) => !inGardens(x, z, 20),
   )

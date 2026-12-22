@@ -41,12 +41,20 @@ export function body(f: Mason) {
     )
   }
   // A plain core stops daylight showing through the joints between castings.
+  // The entrance hall fills the lower part of the front block.
   f.use('travertine', tones.shadow)
-  f.box(0, 0.8, (back - 1.35) / 2, 2 * half - 0.8, L.crown - 0.8, -1.35 - back - 0.35)
-  f.box(0, 0.8, (back - 35.9) / 2, 2 * wing.half - 1.2, L.middle - 0.8, back + 35.9)
+  f.box(0, 12.7, (back - 1.35) / 2, 2 * half - 0.8, L.crown - 12.7, -1.35 - back - 0.35)
+  f.box(0, 0.8, (hollow - 35.9) / 2, 2 * wing.half - 1.2, L.middle - 0.8, hollow + 35.9)
   porch(f)
   roofs(f)
   bollards(f)
+}
+const hollow = -14.4
+// What stands in for the hall while its doors are shut.
+export function core(f: Mason) {
+  f.use('travertine', tones.shadow)
+  f.box(0, 0.8, (back - 1.35) / 2, 2 * half - 0.8, 11.9, -1.35 - back - 0.35)
+  f.box(0, 0.8, (back + hollow) / 2, 2 * wing.half - 1.2, L.middle - 0.8, back - hollow)
 }
 const plain = (f: Mason, w: number, b: number, t: number) =>
   f.quad([-w, b, 0], [w, b, 0], [w, t, 0], [-w, t, 0])

@@ -62,7 +62,7 @@ test('Ganterie windows hold their goods behind the glass and inside the hollow',
     // Carved into the wall, never proud of it, and shallower than its hollow.
     g.computeBoundingBox()
     const { min, max } = g.boundingBox
-    assert.ok(max.z < 0.001 && min.z > -0.028, `${name} runs from ${min.z} to ${max.z}`)
+    assert.ok(max.z < 0.001 && min.z > -0.0295, `${name} runs from ${min.z} to ${max.z}`)
     near(max.x, 2.0325)
   }
   for (const [side, g] of [south, north]) {

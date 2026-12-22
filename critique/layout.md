@@ -1,6 +1,8 @@
 # Layout check against the air photograph
 
-The straight-down photograph of 24 May 1925 (A-145_0002) against release 9, 22 December 2026. Rerun it at each release.
+The straight-down photograph of 24 May 1925 (A-145_0002) against release 9, 22 December 2026, and looked at again on release 12. Rerun it at each release.
+
+Release 12 cured the largest difference: the rows of trees on the Cours-la-Reine and along the Quai d'Orsay stand where the photograph has them. Everything else in the river, Cours-la-Reine, north avenue and ground tables is as it was. The south half was not read again, because its court is being rebuilt.
 
 ## How to run it
 
@@ -10,7 +12,7 @@ node tools/locate.mjs .test/air                 # wait for six tiles, then creat
 python3 tools/airSheets.py sheets .test/air
 ```
 
-The sheets of the last run are in the shared project folder under `aerial/layout/`. Each sheet has the photograph on the left and the scene on the right, on one grid of site metres. The pair is also a comparison in the archive. It has no orb in the scene.
+The sheets of the last run are in the shared project folder under `aerial/layout/release-12/`. Each sheet has the photograph on the left and the scene on the right, on one grid of site metres. The pair is also a comparison in the archive. It has no orb in the scene.
 
 ## How far to trust it
 
@@ -34,7 +36,6 @@ The sheets of the last run are in the shared project folder under `aerial/layout
 | Pont des Invalides | Leans the wrong way: centre x -229 at the north end, -233 at the south | x -239 at the north, -229 at the south | Turn about 8° |
 | City blocks west of the esplanade | | | Move 5 to 10 m south, more towards the south |
 | City blocks east of the esplanade, south of z 280 | | | Move 4 to 8 m south and 3 to 5 m east |
-| Quai d'Orsay, x 125 to 285, z 35 to 85 | Thin rows, bare ground | Closed canopy, two to three rows deep | Trees missing |
 | Large boat moored at x -108 to -70, z -44 | None | Yes | Missing |
 
 The Invalides moat, its lawns and the south square agree within 2 m, so the city blocks are out against them and not the photograph.
@@ -43,7 +44,6 @@ The Invalides moat, its lawns and the south square agree within 2 m, so the city
 
 | What | Scene | Photograph | Change |
 |---|---|---|---|
-| Two dense double rows of trees, x -215 to -40 and 40 to 230, z -160 to -60 | Bare sand on the south side, thin rows elsewhere | Closed canopy, with the pavilions in the gaps | The largest difference on the site |
 | Japan, by the river (62) | A 33 by 27 m blue roof at (66, -76) | A pyramid roof of 14 by 18 m centred on (67, -78), pergolas west of it at x 49 to 60 | Wrong building |
 | Austria (63) | A 30 by 28 m grey shed at (96, -83) | Terraces and stairs at x 80 to 107, z -97 to -73, with a low dark roof at x 94 to 107 | Wrong building |
 | Japanese house and garden (62) | House at (30, -94) | Roof at (30, -105) | Move about 10 m north |
@@ -87,7 +87,6 @@ The avenue, both galleries, the other three towers, Studium Louvre, La Maîtrise
 | Sèvres garden | Two white roofs on sand | A planted oval, dark with a pale kerb, x -31 to 30, z 257 to 277 | Missing |
 | Large Sèvres jars | x -13.3, -4.2, 4.7, 13.3 | x -18, -7.5, 3, 13.3 | Wider spacing |
 | Tram loop | None | A dark oval, x -60 to -2, z 84 to 103 | Missing |
-| Trees between the quay and the station, x -110 to -50, z 75 to 118, and x 50 to 100, z 78 to 98 | About eight | Closed canopy | Missing |
 | Round pavilion on the lower quay | None | 20 m across at (-157, 75) | Missing |
 | Pavillon du Vitrail (53) | A box, x 94 to 148 | Three gables side by side, x 88 to 120, z 40 to 55 | 28 m too long |
 

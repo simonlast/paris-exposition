@@ -13,6 +13,8 @@ import { geometry, surveyed } from './paris.ts'
 // kerb line, positive on the carriageway, so the edge stays crisp up close.
 // Its corner lies at (-1950, -1650) and it covers 3900 by 3000 metres.
 const streets = `
+  // Round the toy village the ground of the fair is drawn instead.
+  if(vGround.x>-223.5&&vGround.x<-126.7&&vGround.y<158.5&&vGround.y+.1*vGround.x>81.8) discard;
   vec2 spot=(vGround+vec2(1950.,1650.))/vec2(3900.,3000.);
   vec2 plate=texture2D(plan,spot).rg;
   float road=texture2D(kerbs,spot).r*12.-6.;

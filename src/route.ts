@@ -1,5 +1,6 @@
 import { walkable } from './model.ts'
 import type { Ground } from './flight.ts'
+import { passages } from './outer/plan.ts'
 
 // The way on foot between two open spots, around buildings and hedges. A search
 // on a grid finds it, then every corner that can be cut is cut.
@@ -54,6 +55,35 @@ function pop(heap: Step[]) {
 // when it is too long a detour to be worth walking.
 export function route(from: Ground, to: Ground, limit = 7000): Ground[] | undefined {
   if (direct(from, to)) return [from, to]
+  for (const steps of passages) {
+    const near = (p: Ground) => {
+      if (Math.hypot(p.x - steps[0].x, p.z - steps[0].z) > 25) return -1
+      let at = steps.length - 1
+      while (at > 0 && !direct(steps[at], p)) at--
+      return at === 1 && direct(steps[0], p) ? 0 : at
+    }
+    const a = near(from),
+      b = near(to)
+    if (a <= 0 && b <= 0) continue
+    // One end is indoors. Follow the doors, and search only the open ground.
+    if (a > 0 && b > 0) {
+      const way = a < b ? steps.slice(a, b + 1) : steps.slice(b, a + 1).reverse()
+      return round([from, ...way, to])
+    }
+    const outside = a > 0 ? search(steps[0], to, limit) : search(from, steps[0], limit)
+    if (!outside) return
+    return round(
+      a > 0
+        ? [from, ...steps.slice(1, a + 1).reverse(), ...outside]
+        : [...outside, ...steps.slice(1, b + 1), to],
+    )
+  }
+  const way = search(from, to, limit)
+  return way && round(way)
+}
+
+function search(from: Ground, to: Ground, limit: number): Ground[] | undefined {
+  if (direct(from, to)) return [from, to]
   const goal = { i: Math.round(to.x / cell), j: Math.round(to.z / cell) }
   const start = { i: Math.round(from.x / cell), j: Math.round(from.z / cell) }
   const left = (i: number, j: number) => Math.hypot(i - goal.i, j - goal.j) * 1.15
@@ -106,7 +136,7 @@ export function route(from: Ground, to: Ground, limit = 7000): Ground[] | undefi
     tight.push(way[far])
     i = far
   }
-  return round(tight)
+  return tight
 }
 
 // Round the corners where the ground allows it, so the walk bends.
