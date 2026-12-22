@@ -1,6 +1,6 @@
 import { grow, type Seedling } from './bedding.ts'
 import { maitriseBank } from './flowerBeds.ts'
-import { bush, conifer, mound, turfed } from './gardens.ts'
+import { bush, conifer, grassPlot, mound, turfed } from './gardens.ts'
 import {
   bowed,
   figureLawn,
@@ -337,7 +337,15 @@ function planter(x: number, z: number, bearing: number) {
     for (let i = 0; i < 25; i++) {
       const u = ((i % 5) - 2) * 0.2 + 0.05 * Math.sin(i * 5.1),
         v = (Math.floor(i / 5) - 2) * 0.2 + 0.05 * Math.sin(i * 7.7)
-      tufts.push({ x: u, y: h - 0.1, z: v, size: 0.34, height: 0.28 + 0.08 * Math.sin(i * 3.3), turn: i * 2.4, colour: 0xd4e4c4 })
+      tufts.push({
+        x: u,
+        y: h - 0.1,
+        z: v,
+        size: 0.34,
+        height: 0.28 + 0.08 * Math.sin(i * 3.3),
+        turn: i * 2.4,
+        colour: 0xd4e4c4,
+      })
     }
     grow('thicket', tufts)
   })
@@ -370,7 +378,8 @@ function fir(x: number, z: number, r: number, h: number, y: number, seed: number
     }
     up += (0.05 + 0.04 * roll()) * (1 + 0.6 * t)
   }
-  for (let i = 0; i < 4; i++) tufts.push({ x: x + 0.06 * h, y: y + h - 0.32 + 0.09 * i, z, size: 0.4, height: 1.1, turn: i * 2 })
+  for (let i = 0; i < 4; i++)
+    tufts.push({ x: x + 0.06 * h, y: y + h - 0.32 + 0.09 * i, z, size: 0.4, height: 1.1, turn: i * 2 })
   grow('yew', tufts)
 }
 function planting() {
@@ -411,7 +420,15 @@ function planting() {
     // A heavy kerb of long blocks before the northern bank. A45499S, A45572S.
     const heavy = z === north
     for (let i = 0, n = heavy ? 5 : 1; i < n; i++)
-      box(head - run - (heavy ? 0.15 : 0.051), 0, z + ((i + 0.5) * span) / n, heavy ? 0.3 : 0.102, heavy ? 0.3 : 0.13, span / n - (heavy ? 0.012 : 0), stone)
+      box(
+        head - run - (heavy ? 0.15 : 0.051),
+        0,
+        z + ((i + 0.5) * span) / n,
+        heavy ? 0.3 : 0.102,
+        heavy ? 0.3 : 0.13,
+        span / n - (heavy ? 0.012 : 0),
+        stone,
+      )
   }
   function level(x: number) {
     return 0.785 * (0.09 + (0.91 * (x - west)) / (head - west))
@@ -447,7 +464,15 @@ function planting() {
       const a = i * 2.4 + 5 * x,
         q = i ? 0.55 * r : 0,
         tall = h * (i ? 0.72 + 0.08 * i : 1.05)
-      clump.push({ x: x + q * Math.cos(a), y: 0.08, z: z + q * Math.sin(a) * 0.7, size: r / 0.62, height: tall / 1.3, turn: a, colour: 0xb4cbaa })
+      clump.push({
+        x: x + q * Math.cos(a),
+        y: 0.08,
+        z: z + q * Math.sin(a) * 0.7,
+        size: r / 0.62,
+        height: tall / 1.3,
+        turn: a,
+        colour: 0xb4cbaa,
+      })
     }
     grow('thicket', clump)
   }
@@ -463,7 +488,7 @@ function apron(key: string, line: [number, number][], y: number) {
     key,
     () =>
       new ExtrudeGeometry(new Shape(line.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
-        depth: y,
+        depth: y - 0.02,
         bevelEnabled: false,
       }).rotateX(-Math.PI / 2),
     x0,
@@ -472,9 +497,16 @@ function apron(key: string, line: [number, number][], y: number) {
     1,
     1,
     1,
-    grass,
+    0x4f4a34,
   )
-  turfed(line, () => y)
+  // Turf in place of a painted sheet, or the blades stand on flat green.
+  group(x0, 0, z0, 0, () =>
+    grassPlot(
+      key + '-turf',
+      line.map(([x, z]): [number, number] => [x - x0, z - z0]),
+      () => y,
+    ),
+  )
 }
 function southLawn() {
   const n = 26,
@@ -544,7 +576,8 @@ function figureGround() {
     1,
     0xe6ddca,
   )
-  apron('maitrise-figure-lawn', trimmed(figureLawn, 0), 0.13)
+  // The stone edge is 0.3 m wide (A45499S laid flat).
+  apron('maitrise-figure-lawn', trimmed(figureLawn, 0.2), 0.13)
   // The tall privet at the right of A45572S.
   const stems: Seedling[] = []
   for (let i = 0; i < 9; i++) {
@@ -571,7 +604,15 @@ function figureGround() {
     // The edge swings in towards both ends.
     if (x > 34.2 - 0.09 * (z - 206) ** 2) continue
     const h = 1.5 + 0.9 * (1 - q) + 0.35 * Math.sin(i * 3.7)
-    mass.push({ x, y: 0.1, z, size: 1.25 + 0.25 * Math.sin(i * 2.1), height: h / 1.05, turn: i * 2.4, colour: [0xc6d3b4, 0xb3c4a2, 0xd2d4b2][i % 3] })
+    mass.push({
+      x,
+      y: 0.1,
+      z,
+      size: 1.25 + 0.25 * Math.sin(i * 2.1),
+      height: h / 1.05,
+      turn: i * 2.4,
+      colour: [0xc6d3b4, 0xb3c4a2, 0xd2d4b2][i % 3],
+    })
   }
   grow('privet', mass)
 }

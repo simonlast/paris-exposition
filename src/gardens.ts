@@ -506,13 +506,16 @@ export function bush(x: number, z: number, radius: number, h: number, y = 0, fin
   const r = dice(x, z)
   // No two neighbours are of a kind. A `fine` thicket has small leaves only.
   const mix = fine
-    ? ([['screen', 2.4, 0.9], ['privet', 0.98, 0.56]] as const)
+    ? ([
+        ['screen', 2.4, 0.9],
+        ['privet', 0.98, 0.56],
+      ] as const)
     : ([
-      ['privet', 0.98, 0.56],
-      ['laurel', 2.35, 0.95],
-      ['privet', 0.98, 0.56],
-      ['olive', 3.7, 1.35],
-    ] as const)
+        ['privet', 0.98, 0.56],
+        ['laurel', 2.35, 0.95],
+        ['privet', 0.98, 0.56],
+        ['olive', 3.7, 1.35],
+      ] as const)
   const [kind, tall, wide] = mix[Math.floor(mix.length * r())]
   const stems = Math.max(1, Math.round(radius * 3.2))
   grow(
@@ -883,12 +886,12 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.44;`,
+        reflectedLight.directDiffuse*=.32;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(
           '#include <aomap_fragment>',
-          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.8,1.66,1.3)*mix(.78,1.,turfAway);',
+          '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=vec3(1.6,1.5,1.2)*mix(.78,1.,turfAway);',
         )
   }
   return material
