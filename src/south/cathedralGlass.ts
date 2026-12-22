@@ -24,17 +24,15 @@ export function cathedralGlass() {
   m.onBeforeCompile = (s) => {
     s.vertexShader =
       'varying vec2 leaf;varying vec3 stand;\n' +
-      s.vertexShader
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nleaf=uv;')
-        .replace(
-          '#include <project_vertex>',
-          `#include <project_vertex>
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nleaf=uv;').replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
            vec4 seat=vec4(transformed,1.);
            #ifdef USE_INSTANCING
              seat=instanceMatrix*seat;
            #endif
            stand=(modelMatrix*seat).xyz;`,
-        )
+      )
     s.fragmentShader =
       'varying vec2 leaf;varying vec3 stand;\n' +
       s.fragmentShader

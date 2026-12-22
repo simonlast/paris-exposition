@@ -111,15 +111,18 @@ for (const [end, north] of [
     ['E', tower.east, north.east],
   ] as const)
     moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
-const shaft = 5.9
+// Piers of the avenue entrance, from its middle. The two of a pair stand at the
+// corners of one block: A46215S and A47981S.
+export const gate = { inner: 4.85, outer: 8.05 }
+const flank = (gate.inner + gate.outer) / 2
 export const solids: Record<string, Solid[]> = {
   '6W': [
     { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...[-1, 1].map((s) => ({ x: 12.84, z: s * shaft, w: 0.95, d: 0.95 })),
+    ...[-1, 1].map((s) => ({ x: 10.85, z: s * flank, w: 4.9, d: 4.1 })),
   ],
   '6E': [
     { x: 0, z: 0, w: 17.1, d: 17.1 },
-    ...[-1, 1].map((s) => ({ x: -13.05, z: s * shaft, w: 0.95, d: 0.95 })),
+    ...[-1, 1].map((s) => ({ x: -10.95, z: s * flank, w: 5.1, d: 4.1 })),
   ],
 }
 // The plan's southern plots keep their map rectangles. The northern one
