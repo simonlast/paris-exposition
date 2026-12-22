@@ -58,6 +58,9 @@ function exposure(id: string) {
     // Almost no cast shadow in the garden.
     case 'A45593S':
       return { sun: paris(173, 11), haze: 0.9, strength: 2, sky: 0.98, environment: 0.82 }
+    // The eastern faces of the shafts are lit under a thin veil of cloud.
+    case 'A46194S':
+      return { sun: paris(248, 10.4), haze: 0.7, strength: 2.8, sky: 0.9, environment: 0.74 }
     // The gallery on the right throws its shadow across the path.
     case 'A45590':
       return { sun: paris(173, 8.88), haze: 0.7, strength: 3.4, sky: 0.8, environment: 0.66 }

@@ -74,7 +74,7 @@ const westNorth = {
 // are separate objects. Foot positions estimated from the pavement.
 export const lambertPosts = [
   { x: -10.04, z: 73.04, height: 4.53 },
-  { x: 5.36, z: 112.1, height: 6.85 },
+  { x: 6.95, z: 129.7, height: 6.5 },
 ]
 // Plan V, plot 40. The two outboard corner piers belong to the bank
 // frontage. The ordinary north jamb of this block still meets the portal.
@@ -174,7 +174,8 @@ export const places = plan.map((p) => {
   // A45411S was taken 17 m behind the Polish gate, in the west end of the
   // Dutch plot. Leave that end open for its garden.
   if (p.ref === '67') return { ...p, x: 255.68, z: -127.89, w: 23.9 }
-  if (p.ref === '46') return { ...p, x: 15.1, z: 126.87, w: 8.16, d: 13.9, h: 6.51 }
+  // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
+  if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -557,7 +558,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch
-      if (k < 3 && Math.abs(side - pitch) < (bare ? 0.49 : 1.12) + pad && front < pad && front > -run - pad) return true
+      if (
+        k < 3 &&
+        Math.abs(side - pitch) < (bare ? 0.49 : 1.12) + pad &&
+        front < pad &&
+        front > -run - pad
+      )
+        return true
     }
     return false
   }
@@ -678,7 +685,7 @@ export function walkable(x: number, z: number) {
   // The two glazed fronts north of DELZA are flush with the pier
   // returns. Keep the same body clearance as at the ends of this run.
   if (x > 14 && x < 15.1 && z < -piers[0] && z > -piers[1]) return false
-  if (z > 72 && z < 113 && lambertPosts.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 0.21)) return false
+  if (z > 72 && z < 131 && lambertPosts.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 0.21)) return false
   const corner = landingAt(x)
   if (z > corner.sideEnd - 0.5 && z < corner.z + 0.58 && Math.abs(x - corner.x) < corner.half + 0.52)
     return false

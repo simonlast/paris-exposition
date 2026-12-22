@@ -1,9 +1,10 @@
-// The built parts of Jacques Lambert's garden that A45593S shows at its right
-// edge: striped shafts, trellis with shell rosettes, the stepped flower stand
-// and its scalloped panel, and two bronzes. Positions are in lambertSites.ts.
+// The built parts of Jacques Lambert's two gardens: striped shafts, trellis
+// with shell rosettes, the stepped flower stand under its scalloped arch, and
+// the figures on their plinths. Positions, and the u and v that these forms
+// are drawn in, are explained in lambertSites.ts.
 import * as T from 'three'
 import { relief } from './kit.ts'
-import { bronzes, footPots, shelves, stand, standPots, trellis } from './lambertSites.ts'
+import { front, plinths, pots, potHeight, shelves, trellis, turf, type Garden } from './lambertSites.ts'
 import { bar } from './life/seating.ts'
 import { ball, blend, fuse, limb, model, painted, slab, type Field, type V3 } from './southKit.ts'
 
@@ -11,8 +12,7 @@ const orange = 0xba8468,
   shade = 0xa9745a,
   pink = 0xd2ab95,
   cream = 0xe8dfc8,
-  blue = 0x9db1dc,
-  turf = 0.137
+  blue = 0x9db1dc
 const turn = Math.PI * 2
 
 // Vertex paint in the same packed layout as painted().
@@ -36,13 +36,19 @@ function octagon(y0: number, y1: number, a0: number, a1: number, colour: number)
   return painted(g.rotateY(Math.PI / 8).translate(0, (y0 + y1) / 2, 0), colour)
 }
 
-// A45593S at full size, and A47096S for the solitary shaft. Orange below and
-// cream above, with a pale blue line on each arris. Cream ropes hang in
-// tiers. The closed bud is striped along its folds and ends in a pale tip.
-export function beaconForm(h: number, base: number, top: number, budWidth: number) {
-  const foot = 0.43,
-    neck = h - 1.05,
-    seam = neck - 1.04
+// A46336S and A45591S, from half as far as any other plate. Orange below and
+// cream above, with a pale blue line on each arris. A first rope falls almost
+// to the seam. The next is caught up lower down and ends in tassels, and the
+// four tall shafts are tied round again beneath them. The closed bud is
+// striped along its folds and ends in a pale tip.
+export function beaconForm(h: number, tall: boolean) {
+  const base = 0.82,
+    top = 0.53,
+    budWidth = 0.62
+  const budHeight = tall ? 1.43 : 1.2
+  const foot = 0.15,
+    neck = h - budHeight,
+    seam = neck - (tall ? 1.7 : 1.4)
   const across = (y: number) => base + ((top - base) * (y - foot)) / (neck - foot)
   const parts = [
     octagon(foot, seam, across(foot), across(seam), orange),
@@ -68,13 +74,11 @@ export function beaconForm(h: number, base: number, top: number, budWidth: numbe
     )
     parts.push(painted(g.rotateY(a).translate(0, seam, 0), orange))
   }
-  // Tiers of rope. Each falls over a quarter turn, half a bay from the last.
   const tiers: [number, number, number][] = [
-    [neck - 0.05, 0.46, 0],
-    [neck - 0.34, 0.52, 0.5],
-    [neck - 1.16, 0.12, 0],
-    [neck - 1.18, 0.74, 0.5],
+    [neck - 0.06, 1, 0],
+    [neck - (tall ? 1.05 : 0.8), 1.25, 0.5],
   ]
+  if (tall) tiers.push([neck - 2.6, 0.04, 0], [neck - 2.66, 0.85, 0.5])
   for (const [y, dip, phase] of tiers)
     for (let q = 0; q < 4; q++) {
       const path: V3[] = []
@@ -83,17 +87,17 @@ export function beaconForm(h: number, base: number, top: number, budWidth: numbe
           sink = Math.sqrt(4 * t * (1 - t))
         path.push(spoke(((q + phase + t) * turn) / 4, y - dip * sink, 0.018 + 0.02 * sink))
       }
-      parts.push(bar(path, 0.015, 0xf2e8d0, 0, 4))
-      if (dip < 0.2) continue
+      parts.push(bar(path, 0.02, 0xefe2c2, 0, 4))
+      if (dip < 0.2 || phase === 0) continue
       const a = ((q + phase + 0.5) * turn) / 4
-      parts.push(bar([spoke(a, y - dip, 0.035), spoke(a, y - dip - 0.13, 0.03)], 0.018, 0xe6dabd, 0, 5))
+      parts.push(bar([spoke(a, y - dip, 0.035), spoke(a, y - dip - 0.22, 0.03)], 0.024, 0xe6dabd, 0, 5))
     }
   // Gathered collar, then the bud.
   for (let i = 0; i < 8; i++) {
     const a = (i * turn) / 8
     parts.push(
       painted(
-        new T.SphereGeometry(0.075, 6, 5)
+        new T.SphereGeometry(0.092, 6, 5)
           .scale(1, 0.95, 1)
           .translate(Math.sin(a) * top * 0.44, neck + 0.045, Math.cos(a) * top * 0.44),
         i % 2 ? 0x9a7a5c : 0xb79673,
@@ -117,7 +121,7 @@ export function beaconForm(h: number, base: number, top: number, budWidth: numbe
     for (let j = 0; j < n; j++) {
       const a = (j * turn) / n
       const r = (budWidth / 2) * w * (1 - 0.13 * (j % 4 === 0 ? 1 : j % 4 === 2 ? 0 : 0.25))
-      xyz.push(Math.sin(a) * r, neck + 0.06 + y * 0.92, Math.cos(a) * r)
+      xyz.push(Math.sin(a) * r, neck + (0.06 + y * 0.92) * (budHeight / 1.05), Math.cos(a) * r)
     }
   for (let i = 1; i < profile.length; i++)
     for (let j = 0; j < n; j++) {
@@ -139,7 +143,7 @@ export function beaconForm(h: number, base: number, top: number, budWidth: numbe
       [0.36, 0.86],
       [0.2, 0.96],
       [0.001, 1.05],
-    ].map(([r, y]) => new T.Vector2((budWidth / 2) * r * 1.25, neck + y)),
+    ].map(([r, y]) => new T.Vector2((budWidth / 2) * r * 1.25, neck + (y * budHeight) / 1.05)),
     10,
   )
   parts.push(painted(tip, 0xe6e0d2))
@@ -179,7 +183,7 @@ export function rosetteForm() {
 // One run of open lattice, front +z. Posts of the darker orange carry a ball.
 function lattice(length: number) {
   const parts: T.BufferGeometry[] = []
-  const high = 1.7
+  const high = 1.37
   for (const s of [-1, 1]) {
     parts.push(slab((s * length) / 2, 0, 0, 0.13, high + 0.1, 0.13, orange))
     parts.push(
@@ -187,7 +191,7 @@ function lattice(length: number) {
     )
   }
   parts.push(slab(0, high - 0.03, 0, length, 0.11, 0.09, shade))
-  for (const y of [0.16, 0.54, 0.92, 1.3]) parts.push(slab(0, y, 0, length, 0.075, 0.05, orange))
+  for (const y of [0.12, 0.43, 0.74, 1.05]) parts.push(slab(0, y, 0, length, 0.075, 0.05, orange))
   const n = Math.round(length / 0.24)
   for (let i = 1; i < n; i++)
     parts.push(slab((i / n - 0.5) * length, 0.14, 0, 0.06, high - 0.15, 0.04, pink))
@@ -240,49 +244,49 @@ function scallops(half: number, height: number, thick: number) {
   return fuse(toned(g, (i) => (Math.abs(n.getZ(i)) > 0.6 ? 0xb68169 : 0x63493c)))
 }
 
-// Timber stand. Written along +x and turned to face west by the caller, so
-// local x runs from north to south and local z towards the lawn.
+// One upright board from a to b in plan, its outer face to the avenue.
+function board(a: Point, b: Point, y: number, h: number, deep: number, paint: number, out = 0) {
+  const [[u0, v0], [u1, v1]] = a[1] < b[1] ? [a, b] : [b, a]
+  const w = Math.hypot(u1 - u0, v1 - v0)
+  const g = slab(0, 0, out, w, h, deep, paint)
+  return g.rotateY(Math.atan2(u1 - u0, v1 - v0) - Math.PI / 2).translate((u0 + u1) / 2, y, (v0 + v1) / 2)
+}
+type Point = [number, number]
+
+// Timber stand in the local metres of the garden. The panel stands back from
+// the shelf that it carries, with a pale blue line down every joint.
 function carcass() {
-  const { front, back, north, south, shelf, step } = stand
-  const mid = (north + south) / 2,
-    length = south - north
-  const brown = 0x7d6056,
-    board = 0xb9bec2
-  const X = (z: number) => z - mid
-  const Z = (x: number) => back - x
-  const parts = [
-    // The panel stands back from the shelf that it carries.
-    slab(0, 0, Z(front + 0.13), length - 0.1, shelf - 0.03, 0.05, brown),
-    slab(0, 0, 0.03, length - 0.1, shelf - 0.03, 0.05, brown),
-  ]
-  for (const s of [-1, 1])
-    parts.push(
-      slab((s * (length - 0.1)) / 2, 0, Z(front + 0.13) / 2, 0.05, shelf - 0.03, Z(front + 0.13), brown),
-    )
-  for (let i = 0; i <= 4; i++)
-    parts.push(
-      slab(
-        (i / 4 - 0.5) * (length - 0.16),
-        0,
-        Z(front + 0.13) + 0.032,
-        0.026,
-        shelf - 0.03,
-        0.014,
-        blue,
-      ),
-    )
-  for (const row of shelves) {
-    const deep = 0.23
-    const x = X((row.north + row.south) / 2),
-      w = row.south - row.north + 0.24
-    parts.push(slab(x, row.y - 0.03, Z(row.x), w, 0.03, deep, board))
-    // A riser closes the gap down to the next shelf.
-    if (row.y > shelf) parts.push(slab(x, row.y - 0.36, Z(row.x) - 0.02, w - 0.04, 0.33, 0.05, 0x65493f))
-  }
-  // The low step at the foot, for the buff pots.
-  const [a, b] = [162.92, south]
-  parts.push(slab(X((a + b) / 2), 0, Z(19.63), b - a, step, 0.4, brown))
-  parts.push(slab(X((a + b) / 2), step - 0.03, Z(19.62), b - a + 0.04, 0.03, 0.44, board))
+  const brown = 0xa8705a,
+    pale = 0xb9bec2
+  const parts: T.BufferGeometry[] = []
+  for (const { y, line } of shelves)
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]]
+      parts.push(board(a, b, y - 0.03, 0.03, 0.25, pale))
+      const floor = line === front || line[0][0] === 22.78 ? 0.3 : y - 0.38
+      parts.push(
+        board(
+          a,
+          b,
+          floor,
+          y - 0.03 - floor,
+          0.05,
+          line === front || floor === 0.3 ? brown : 0x65493f,
+          -0.08,
+        ),
+      )
+      if (floor !== 0.3) continue
+      const w = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        n = Math.max(1, Math.round(w / 1.2))
+      for (let k = 0; k <= n; k++) {
+        const t = 0.02 / w + ((1 - 0.04 / w) * k) / n
+        const at = (d: number): Point => [
+          a[0] + (b[0] - a[0]) * (t + d / w),
+          a[1] + (b[1] - a[1]) * (t + d / w),
+        ]
+        parts.push(board(at(-0.013), at(0.013), 0.3, 1.69, 0.014, blue, -0.05))
+      }
+    }
   return fuse(...parts)
 }
 
@@ -391,6 +395,87 @@ function dancer() {
   )
 }
 
+const chalk = (x: number, y: number, z: number) => {
+  const k = 0.5 + 0.5 * Math.sin(11 * x + 4 * y + 2 * Math.sin(7 * z))
+  return new T.Color(0xd6d2c8).lerp(new T.Color(0xeeebe2), 0.4 + 0.6 * k).getHex()
+}
+// Long folds, deeper towards the hem. They follow the angle about the figure.
+const folded =
+  (form: Field, depth: number, hem: number, waist: number): Field =>
+  (x, y, z) => {
+    const t = Math.min(1, Math.max(0, (waist - y) / (waist - hem)))
+    return (
+      form(x, y, z) +
+      depth *
+        t *
+        (0.6 * Math.sin(9 * Math.atan2(x, z) + 2.2 * y) +
+          0.4 * Math.sin(17 * Math.atan2(x, z) - 1.3 * y))
+    )
+  }
+
+// A46336S. A woman wrapped to the feet, her arms crossed under the cloth, her
+// weight on one leg. Placeholder until the statues thread carves the pair.
+function draped() {
+  const form = body(
+    0.09,
+    [
+      [[-0.1, 0.08, 0], [-0.07, 0.95, 0.01], 0.13, 0.19],
+      [[0.12, 0.08, 0.06], [0.08, 0.95, 0.04], 0.12, 0.18],
+      [[0, 0.98, 0], [-0.02, 1.3, 0.01], 0.2, 0.15],
+      [[-0.02, 1.3, 0.01], [-0.02, 1.62, 0], 0.16, 0.17],
+      [[-0.19, 1.72, 0], [0.17, 1.7, 0], 0.085, 0.085],
+      [[-0.2, 1.7, 0], [-0.25, 1.36, 0.06], 0.08, 0.07],
+      [[-0.25, 1.36, 0.06], [0.06, 1.42, 0.19], 0.065, 0.05],
+      [[0.18, 1.68, 0], [0.24, 1.36, 0.07], 0.08, 0.07],
+      [[0.24, 1.36, 0.07], [-0.02, 1.52, 0.2], 0.065, 0.05],
+      [[-0.01, 1.75, 0.01], [0, 1.86, 0.03], 0.062, 0.06],
+    ],
+    ball([0.01, 1.98, 0.05], 0.105, [0.86, 1.18, 1]),
+    ball([0.01, 2.02, -0.02], 0.115),
+  )
+  return fuse(
+    model(folded(form, 0.022, 0.1, 1.35), [-0.4, 0, -0.32], [0.4, 2.17, 0.36], 96, chalk),
+    slab(0, -0.05, 0.03, 0.62, 0.09, 0.6, 0xd9d5ca),
+  )
+}
+
+// A45591S. The other holds a shallow bowl before her in both hands.
+function bowl() {
+  const form = body(
+    0.08,
+    [
+      [[-0.09, 0.08, 0], [-0.07, 0.95, 0], 0.11, 0.17],
+      [[0.11, 0.08, 0.07], [0.08, 0.95, 0.03], 0.1, 0.16],
+      [[0, 0.98, 0], [0, 1.28, 0], 0.18, 0.135],
+      [[0, 1.28, 0], [0, 1.6, 0], 0.14, 0.155],
+      [[-0.17, 1.7, 0], [0.17, 1.7, 0], 0.07, 0.07],
+      [[-0.19, 1.7, 0], [-0.24, 1.42, 0.08], 0.06, 0.05],
+      [[-0.24, 1.42, 0.08], [-0.1, 1.56, 0.36], 0.048, 0.034],
+      [[0.19, 1.7, 0], [0.24, 1.42, 0.08], 0.06, 0.05],
+      [[0.24, 1.42, 0.08], [0.1, 1.56, 0.36], 0.048, 0.034],
+      [[0, 1.74, 0], [0, 1.87, 0.02], 0.052, 0.05],
+    ],
+    ball([0, 1.99, 0.04], 0.1, [0.86, 1.16, 1]),
+    ball([0, 2.03, -0.03], 0.11),
+  )
+  const dish = new T.LatheGeometry(
+    [
+      [0.001, 0],
+      [0.07, 0.01],
+      [0.2, 0.09],
+      [0.21, 0.12],
+      [0.18, 0.1],
+      [0.001, 0.05],
+    ].map(([r, y]) => new T.Vector2(r, y)),
+    18,
+  ).translate(0, 1.56, 0.42)
+  return fuse(
+    model(folded(form, 0.02, 0.1, 1.2), [-0.38, 0, -0.3], [0.38, 2.18, 0.46], 96, chalk),
+    painted(dish, 0xe6e2d8),
+    slab(0, -0.05, 0.03, 0.6, 0.09, 0.58, 0xd9d5ca),
+  )
+}
+
 // Pale stone with a weathered top, bevelled on every edge.
 function plinth(w: number, h: number, d: number) {
   const bevel = 0.1,
@@ -414,19 +499,19 @@ function plinth(w: number, h: number, d: number) {
   return fuse(painted(lower, 0xbdb8ac), painted(upper, 0xd9d5ca))
 }
 
-export function lambertStand() {
+export function lambertStand(garden: Garden) {
   // Local x follows the run and the front faces its left-hand side.
   for (const { a, b, blooms } of trellis) {
-    const dx = b[0] - a[0],
-      dz = b[1] - a[1],
-      length = Math.hypot(dx, dz)
-    const bearing = (Math.atan2(dz, dx) * 180) / Math.PI
-    const id = 'lambert-lattice-' + length.toFixed(2)
+    const du = b[0] - a[0],
+      dv = b[1] - a[1],
+      length = Math.hypot(du, dv)
+    const bearing = (Math.atan2(dv, du) * 180) / Math.PI
+    const foot = turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03
     relief(
-      id,
+      'lambert-lattice-' + length.toFixed(2),
       () => lattice(length),
       (a[0] + b[0]) / 2,
-      turf - 0.01,
+      foot,
       (a[1] + b[1]) / 2,
       1,
       1,
@@ -435,16 +520,16 @@ export function lambertStand() {
       bearing,
     )
     // Rosettes on both faces, so either side of the run reads.
-    const nx = -dz / length,
-      nz = dx / length
+    const nu = -dv / length,
+      nv = du / length
     for (const t of blooms)
       for (const s of [1, -1])
         relief(
           'lambert-shell',
           rosetteForm,
-          a[0] + (dx * t) / length + nx * 0.05 * s,
-          turf + 0.93,
-          a[1] + (dz * t) / length + nz * 0.05 * s,
+          a[0] + (du * t) / length + nu * 0.05 * s,
+          foot + 0.71,
+          a[1] + (dv * t) / length + nv * 0.05 * s,
           0.98,
           1,
           1,
@@ -452,49 +537,25 @@ export function lambertStand() {
           bearing + (s > 0 ? 0 : 180),
         )
   }
-  relief(
-    'lambert-carcass',
-    carcass,
-    stand.back,
-    0,
-    (stand.north + stand.south) / 2,
-    1,
-    1,
-    1,
-    0xffffff,
-    90,
-  )
-  for (const { x, y, z, r } of standPots)
-    relief('lambert-pot', pot, x, y - 0.172, z, r / 0.88, 0.2, r / 0.88, 0xdcd8cc)
-  for (const { x, y, z, r } of footPots)
-    relief('lambert-pot', pot, x, y - 0.215, z, r / 0.88, 0.25, r / 0.88, 0xc9b27c)
+  relief('lambert-carcass', carcass, 0, 0, 0, 1, 1, 1, 0xffffff)
+  for (const { u, v, y, r } of pots)
+    relief('lambert-pot', pot, u, y - potHeight * 0.86, v, r / 0.88, potHeight, r / 0.88, 0xe4dfd2)
   // Two boards, the rear one larger. Their joint sets the double outline.
-  relief('lambert-scallop', () => scallops(0.94, 1.84, 0.07), 20.52, 1.95, 163.28, 1, 1, 1, 0xffffff, 90)
-  relief(
-    'lambert-scallop-back',
-    () => scallops(0.97, 1.93, 0.07),
-    20.67,
-    1.95,
-    163.22,
-    1,
-    1,
-    1,
-    0xe8dfd8,
-    90,
-  )
-  for (const [i, { x, z, w, d, foot, top }] of bronzes.entries()) {
-    relief(
-      'lambert-plinth' + i,
-      () => plinth(w, top - foot + 0.02, d),
-      x,
-      foot - 0.02,
-      z,
-      1,
-      1,
-      1,
-      0xffffff,
-    )
-    if (i) relief('lambert-dancer', dancer, x, top + 0.13, z, 1, 1, 1, 0xffffff)
-    else relief('lambert-mother', motherAndChild, x + 0.18, top + 0.17, z - 0.35, 1, 1, 1, 0xffffff)
+  relief('lambert-scallop', () => scallops(1.98, 2.92, 0.07), 23.3, 1.95, 0, 1, 1, 1, 0xffffff, 90)
+  relief('lambert-scallop-back', () => scallops(2.06, 3.06, 0.07), 23.42, 1.95, 0, 1, 1, 1, 0xe8dfd8, 90)
+  for (const { u, v, w, d, top, name } of plinths.filter((p) => p.garden === garden.name)) {
+    const foot = turf(u, v) - 0.05
+    if (garden.name === 'east')
+      relief('lambert-plinth-' + name, () => plinth(w, top - foot, d), u, foot, v, 1, 1, 1, 0xffffff)
+    else {
+      // A low block and a slab, as broad as they are high.
+      relief('lambert-block', () => plinth(w, 0.2, d), u, foot, v, 1, 1, 1, 0xffffff)
+      relief('lambert-slab', () => plinth(1.12, 0.22, 1.12), u, top - 0.22, v, 1, 1, 1, 0xffffff)
+    }
+    if (name === 'dancer') relief('lambert-dancer', dancer, u, top + 0.13, v, 1, 1, 1, 0xffffff)
+    if (name === 'mother')
+      relief('lambert-mother', motherAndChild, u + 0.18, top + 0.17, v - 0.35, 1, 1, 1, 0xffffff)
+    if (name === 'draped') relief('lambert-draped', draped, u, top + 0.02, v, 1, 1, 1, 0xffffff, 20)
+    if (name === 'bowl') relief('lambert-bowl', bowl, u, top + 0.02, v, 1, 1, 1, 0xffffff, 90)
   }
 }

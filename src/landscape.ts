@@ -454,9 +454,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         oval(x, h - 0.02, z, r * 3.6, r * 4.1, r * 3.6, 0xf0ebe1)
         drum(x, h + 0.033, z, r * 1.38, 0.064, dark, 12, 0.7)
       }
-    } else bed(-15, 156, 9, 16)
+    }
+    // The street between the gardens is only paving, and this bed ends south
+    // of it. Keep the samples of the longer beds that stood here before.
+    for (let i = 0; i < (s < 0 ? 64 : 32); i++) rnd()
+    flowerBed(15 * s, 195.2, 9, 4.2, { flowers: 'mixed' })
     // A45551 shows open pavement and the avenue east of the Studium Louvre.
-    for (const z of s < 0 ? [197] : [197, 226]) bed(15 * s, z, 9, 16)
+    if (s > 0) bed(15, 226, 9, 16)
     for (const z of [323, 354, 382, 411, 447]) {
       // Vacherot's garden brings its own beds to the west kerb.
       if (s < 0 && z === 323) continue
@@ -496,7 +500,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   forecourtGarden()
   // The measured rows replace the estimated trees that stood among them.
   const cours = [...coursTrees(), ...forecourtTrees()]
-  const kept = trees.concat(quayRoadTrees).filter((t) => cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
+  const kept = trees
+    .concat(quayRoadTrees)
+    .filter((t) => cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.

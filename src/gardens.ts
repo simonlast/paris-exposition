@@ -107,6 +107,54 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
   }
 }
 
+// A lawn that follows its own ground. The shape is in the coordinates of the
+// surrounding group(), and gardens that name the same key share it.
+const swards = new Map<string, { shape: T.BufferGeometry; at: T.Matrix4[] }>()
+export function sward(key: string, make: () => T.BufferGeometry) {
+  let lot = swards.get(key)
+  if (!lot) swards.set(key, (lot = { shape: make(), at: [] }))
+  lot.at.push(placement())
+}
+// Longer grass that the mower leaves along a kerb, leaning over it to the
+// left of the run from a to b.
+export function fringe(
+  a: [number, number],
+  b: [number, number],
+  height: (x: number, z: number) => number,
+) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    ux = (b[0] - a[0]) / length,
+    uz = (b[1] - a[1]) / length
+  const bays = Math.max(1, Math.round(length / 4))
+  for (let i = 0; i < bays; i++) {
+    const r = dice(a[0] + ux * i * 4, a[1] + uz * i * 4)
+    const n = Math.round((length / bays) * 17)
+    plant(
+      'grass',
+      Array.from({ length: n }, (_, k) => {
+        const t = ((i + (k + r()) / n) / bays) * length,
+          inset = 0.01 + 0.11 * r() * r()
+        const x = a[0] + ux * t - uz * inset,
+          z = a[1] + uz * t + ux * inset
+        const over = 1.1 * r()
+        return {
+          x,
+          y: height(x, z) - 0.004,
+          z,
+          w: 1.1 + 0.55 * r(),
+          h: 0.45 + 0.3 * r() + 0.14 * swell(1.7 * x, 0, 1.7 * z),
+          turn: r() * 6.3,
+          tilt: new T.Vector3(
+            uz * over + 0.4 * (r() - 0.5),
+            1,
+            -ux * over + 0.4 * (r() - 0.5),
+          ).normalize(),
+        }
+      }),
+    )
+  }
+}
+
 // A dark woody core under a skin of small shoots. Clipped in spring and
 // grown out since, so faces swell and the top breaks up.
 export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, high = false) {
@@ -944,11 +992,12 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
     }
     far.push({ mesh, light, reach: limit + mesh.boundingSphere!.radius })
   }
-  if (turfs.length) {
-    const g = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
-    const material = turfMaterial(textures.turf)
-    const mesh = new T.InstancedMesh(g, material, turfs.length)
-    turfs.forEach((m, i) => mesh.setMatrixAt(i, m))
+  const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs }
+  const material = turfMaterial(textures.turf)
+  for (const { shape, at } of [flat, ...swards.values()]) {
+    if (!at.length) continue
+    const mesh = new T.InstancedMesh(shape, material, at.length)
+    at.forEach((m, i) => mesh.setMatrixAt(i, m))
     mesh.receiveShadow = true
     mesh.userData.customFinish = true
     mesh.name = 'Garden · turf'
@@ -956,6 +1005,7 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
     scene.add(mesh)
   }
   beds.length = turfs.length = 0
+  swards.clear()
   return (eye: T.Vector3) => {
     for (const { mesh, reach, light } of far) {
       const { center, radius } = mesh.boundingSphere!

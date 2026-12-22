@@ -117,4 +117,20 @@ export const southSources: Target[] = [
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   },
+  {
+    id: 'A46194S',
+    title: 'Lambert’s western garden',
+    kind: 'Period photograph',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A46194S.jpg',
+    credit: 'Auguste Léon, 5 September 1925 · Musée départemental Albert-Kahn',
+    locator: 'A46194S · Shafts, flower stand and two white figures, from the north',
+    question: 'How do the nine shafts frame the flower stand and its scalloped arch?',
+    related: 'A45593S',
+    preview: 'photos/A46194S.jpg',
+    full: 'photos/A46194S.jpg',
+    size: '800 × 593',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
 ]
