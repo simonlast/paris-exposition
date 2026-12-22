@@ -74,14 +74,15 @@ export function compare(runs) {
 // ---- Where a frame goes ----
 
 // The bar of one place: parts that add up to the whole frame. Each round has the
-// whole frame, then less and less of it: hardly any pixels, one triangle for each
-// draw, no draws. What is left is our own code and the rest of the browser and card.
+// whole frame, then hardly any pixels, then no draws. What is left is our own code and
+// the rest of the browser and card. Draws and their triangles stay together: a draw cut
+// down to one triangle takes longer than a whole one, because the driver prepares its
+// list of corners anew.
 export function ledger(rounds) {
   const of = (kind, what, list) => median(list.map((r) => r[kind][what]))
   const split = (list) => {
     const whole = of('', 'all', list),
       few = of('pixels', 'all', list),
-      one = of('triangles', 'all', list),
       none = of('draws', 'all', list),
       own = of('draws', 'own', list)
     // Sending comes out of what remains, because it is there in every frame.
@@ -90,8 +91,7 @@ export function ledger(rounds) {
       own,
       sending: send,
       browser: none - own - send,
-      draws: one - none,
-      triangles: few - one,
+      geometry: few - none,
       pixels: whole - few,
       whole,
     }
@@ -117,7 +117,7 @@ export function ledger(rounds) {
         return [k, (v[389] - v[10]) / 2]
       }),
     )
-  return { ...found, off: { parts: off('parts'), passes: off('passes') }, rounds: rounds.length }
+  return { ...found, off: { parts: off('parts'), passes: off('passes') } }
 }
 
 // ---- Looks ----

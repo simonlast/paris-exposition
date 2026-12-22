@@ -83,12 +83,15 @@ export function summary({ sha, now, next, gpu, looks, speed, date }) {
 }
 
 // Where a frame goes, from proof.mjs cost, as part of the attempt it measured.
+// Runs before 22:00 UTC on 22 December 2026 told draws and triangles apart, wrongly.
+const joined = ({ draws, triangles, ...rest }) =>
+  draws === undefined ? rest : { ...rest, geometry: draws + triangles }
 export function costs({ new: name, old, date, places }) {
   const [sha, query] = name.split('?')
   const next = query ? '?' + query : ''
   const [, was] = old.split('?')
   const keep = ({ parts, passes, off, own, draws, sent, triangles, calls, pipelines, visits }) => ({
-    ...{ parts, passes, off, own, draws, sent, triangles, calls, pipelines, visits },
+    ...{ parts: joined(parts), passes, off, own, draws, sent, triangles, calls, pipelines, visits },
   })
   const entry = { id: sha + next, date, sha, now: was ? '?' + was : '', next, mac: true }
   const total = { now: {}, next: {} }

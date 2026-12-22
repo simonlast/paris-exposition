@@ -204,7 +204,6 @@ test('the parts of a frame add up to the whole of it', () => {
   const round = (drift) => ({
     '': work(100 * drift),
     pixels: work(60 * drift),
-    triangles: work(45 * drift),
     draws: work(18 * drift),
     'nothing, sent twice': work(103 * drift),
     'pass scene': work(30 * drift),

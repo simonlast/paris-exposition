@@ -38,43 +38,26 @@ export function installCosts() {
     draws[name] = (draws[name] ?? 0) + 1
     return less(3) || without === 'pass ' + name
   }
-  const plain = { drawElements: 1, drawArrays: 2, drawElementsInstanced: 1, drawArraysInstanced: 2 }
-  for (const [name, at] of Object.entries(plain)) {
+  for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
     const draw = gl[name]
     gl[name] = function (...a) {
-      if (skips()) return
-      if (less(2)) {
-        a[at] = Math.min(3, a[at])
-        if (name.endsWith('Instanced')) a[a.length - 1] = Math.min(1, a.at(-1))
-      }
-      return draw.apply(this, a)
+      if (!skips()) draw.apply(this, a)
     }
-  }
-  // Many draws in one call: where the lists of counts stand among the arguments.
-  const many = {
-    multiDrawElementsWEBGL: [1],
-    multiDrawArraysWEBGL: [3],
-    multiDrawElementsInstancedWEBGL: [1, 6],
-    multiDrawArraysInstancedWEBGL: [3, 5],
   }
   const extension = gl.getExtension
   gl.getExtension = function (name) {
     const found = extension.call(this, name)
     if (name !== 'WEBGL_multi_draw' || !found || found.costs) return found
     found.costs = true
-    for (const [call, places] of Object.entries(many)) {
+    for (const call of [
+      'multiDrawElementsWEBGL',
+      'multiDrawArraysWEBGL',
+      'multiDrawElementsInstancedWEBGL',
+      'multiDrawArraysInstancedWEBGL',
+    ]) {
       const draw = found[call]
-      const lists = places.map(() => new Int32Array(0))
       found[call] = (...a) => {
-        if (skips()) return
-        if (less(2))
-          places.forEach((at, i) => {
-            if (lists[i].length < a[at].length) lists[i] = new Int32Array(a[at].length)
-            const most = i ? 1 : 3
-            for (let k = 0; k < a[at].length; k++) lists[i][k] = Math.min(most, a[at][k])
-            a[at] = lists[i]
-          })
-        return draw.apply(found, a)
+        if (!skips()) draw.apply(found, a)
       }
     }
     return found

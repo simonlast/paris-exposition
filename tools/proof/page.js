@@ -167,7 +167,6 @@ window.proof = {
     const kinds = [
       '',
       'pixels',
-      'triangles',
       'draws',
       'nothing, sent twice',
       'pictures',

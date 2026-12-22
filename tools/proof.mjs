@@ -423,8 +423,7 @@ const kinds = {
   own: 'Our own code',
   sending: 'Sending data',
   browser: 'Clearing, resolving and the rest of the browser',
-  draws: 'Starting draws',
-  triangles: 'Triangles',
+  geometry: 'Draws and their triangles',
   pixels: 'Pixels',
 }
 async function cost() {

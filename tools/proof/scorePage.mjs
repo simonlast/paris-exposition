@@ -10,7 +10,7 @@ export const page = (history) => `<!DOCTYPE html>
 <meta name="claude:search" content="Benchmark of the renderer of a walkable 1925 Paris exposition. Compares today's drawing with Marquetry, the new renderer core, at fixed places, by frame time and by closeness to full detail, with a chart of every attempt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Inter:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#16202b,#edf1f5);--soft:light-dark(#5a6672,#a3afbb);--rule:light-dark(#d9dee4,#2b343f);--band:light-dark(#10355a,#0b2743);--now:light-dark(#f47230,#e76624);--next:light-dark(#257de0,#338ced);--own:light-dark(#00b894,#00a888);--sending:light-dark(#f2a600,#d28e05);--browser:light-dark(#ee7fac,#e24d8b);--draws:light-dark(#008a17,#0aac23);--triangles:light-dark(#6a4ce2,#9887ef);--pixels:light-dark(#ec4647,#eb6263)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#16202b,#edf1f5);--soft:light-dark(#5a6672,#a3afbb);--rule:light-dark(#d9dee4,#2b343f);--band:light-dark(#10355a,#0b2743);--now:light-dark(#f47230,#e76624);--next:light-dark(#257de0,#338ced);--own:light-dark(#00b894,#00a888);--sending:light-dark(#f2a600,#d28e05);--browser:light-dark(#ee7fac,#e24d8b);--geometry:light-dark(#6a4ce2,#9887ef);--pixels:light-dark(#ec4647,#eb6263)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -95,7 +95,7 @@ if (last) {
     (p.now.worst == null ? '' : '<div class="what">Distance from full detail</div>' + bars(p, (v) => v.worst, far, '')) + '</div>').join('')
   const cost = history.findLast((e) => e.costs?.length)
   if (cost) {
-    const kinds = Object.entries({ own: 'Our own code', sending: 'Sending data', browser: 'Browser and clearing', draws: 'Starting draws', triangles: 'Triangles', pixels: 'Pixels' })
+    const kinds = Object.entries({ own: 'Our own code', sending: 'Sending data', browser: 'Browser and clearing', geometry: 'Draws and their triangles', pixels: 'Pixels' })
     const title = (n) => safe(n.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase()))
     const ms = (v) => (v == null ? '' : v.toFixed(1))
     $('spending').hidden = false
@@ -103,10 +103,10 @@ if (last) {
     $('kinds').innerHTML = kinds.map(([k, n]) => '<span><i style="background:var(--' + k + ')"></i>' + n + '</span>').join('')
     const long = Math.max(...cost.costs.flatMap((p) => [p.now.parts.whole, p.next.parts.whole]))
     $('bars').innerHTML = cost.costs.map((p) => '<div><h3>' + title(p.name) + '</h3>' + ['now', 'next'].map((s) => '<div class="stack"><b>' + (s === 'now' ? 'Today' : 'Marquetry') + '</b><div>' +
-      kinds.map(([k, n]) => p[s].parts[k] > 0 ? '<span tabindex="0" data-tip="' + n + ', ' + ms(p[s].parts[k]) + ' ms, give or take ' + ms(p[s].off.parts[k]) + '" style="background:var(--' + k + ');width:' + (100 * p[s].parts[k]) / long + '%"></span>' : '').join('') + '</div>' + Math.round(p[s].parts.whole) + ' ms</div>').join('') +
+      kinds.map(([k, n]) => p[s].parts[k] > 0 ? '<span tabindex="0" data-tip="' + n + ', ' + ms(p[s].parts[k]) + ' ms' + (p[s].off.parts[k] == null ? '' : ', give or take ' + ms(p[s].off.parts[k])) + '" style="background:var(--' + k + ');width:' + (100 * p[s].parts[k]) / long + '%"></span>' : '').join('') + '</div>' + Math.round(p[s].parts.whole) + ' ms</div>').join('') + (p.ratio?.ratio ? '<p>By turns, Marquetry takes ' + p.ratio.ratio.toFixed(2) + ' times as long (' + p.ratio.low.toFixed(2) + ' to ' + p.ratio.high.toFixed(2) + ').</p>' : '') +
       '<details><summary>All numbers</summary><div class="scroll"><table><thead><tr><th>Milliseconds</th><th>Today</th><th>Marquetry</th></tr></thead><tbody>' +
       [...kinds.map(([k, n]) => [n, 'parts', k]), ...[...new Set([...Object.keys(p.now.passes), ...Object.keys(p.next.passes)])].map((k) => [k === 'pictures' ? 'Saved without large pictures' : 'Saved without the pass: ' + k, 'passes', k])]
-        .map(([n, g, k]) => '<tr><td>' + safe(n) + '</td>' + ['now', 'next'].map((s) => '<td>' + (p[s][g][k] == null ? '' : ms(p[s][g][k]) + ' ± ' + ms(p[s].off[g][k])) + '</td>').join('') + '</tr>').join('') +
+        .map(([n, g, k]) => '<tr><td>' + safe(n) + '</td>' + ['now', 'next'].map((s) => '<td>' + (p[s][g][k] == null ? '' : ms(p[s][g][k]) + (p[s].off[g][k] == null ? '' : ' ± ' + ms(p[s].off[g][k]))) + '</td>').join('') + '</tr>').join('') +
       [['Million triangles', (s) => (s.triangles / 1e6).toFixed(1)], ['Draw calls', (s) => s.calls], ['Pipelines', (s) => s.pipelines], ['KB sent a frame', (s) => Math.round((s.sent.bytes ?? 0) / 1000)]].map(([n, f]) => '<tr><td>' + n + '</td><td>' + f(p.now) + '</td><td>' + f(p.next) + '</td></tr>').join('') +
       '</tbody></table></div></details></div>').join('')
     const tip = document.createElement('div')
