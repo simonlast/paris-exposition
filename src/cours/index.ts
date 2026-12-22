@@ -58,6 +58,9 @@ import { espagneGarden } from '../outer/espagneGarden.ts'
 import { commissariat } from '../outer/commissariat.ts'
 import { commissariatGarden, commissariatKerbs } from '../outer/commissariatGarden.ts'
 import { commissariatSalon } from '../outer/commissariatSalon.ts'
+import { central } from '../outer/central.ts'
+import { postes } from '../outer/postes.ts'
+import { postesHall } from '../outer/postesHall.ts'
 import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
@@ -264,6 +267,9 @@ export const coursForms = {
   Commissariat: () => commissariat(),
   'Commissariat salon': () => commissariatSalon(),
   'Commissariat garden': () => commissariatKerbs(),
+  Postes: () => postes(),
+  'Postes hall': () => postesHall(),
+  'Central téléphonique': () => central(),
   Pharmacie: () => pharmacie(),
   'Pharmacie inside': () => pharmacieInside(),
   Poissonnerie: () => poissonnerie(),
@@ -468,6 +474,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Commissariat salon', outerFrames.Commissariat())
   add('Commissariat garden', outerFrames.Commissariat())
   within(outerFrames.Commissariat(), commissariatGarden)
+  add('Postes hall', outerFrames.Postes())
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Club(), clubGarden)
   add('Eglise inside', outerFrames.Eglise())

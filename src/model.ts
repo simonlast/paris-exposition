@@ -36,6 +36,8 @@ import { sabotierLevel } from './albert/sabotierPlan.ts'
 import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
 import { commissariatLevel } from './outer/commissariatPlan.ts'
+import { postesLevel } from './outer/postesPlan.ts'
+import { centralLevel } from './outer/centralPlan.ts'
 import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
 import { level as clubLevel } from './outer/clubPlan.ts'
@@ -54,7 +56,6 @@ import { bankHeight, bankHit, reach } from './albert/quayPlan.ts'
 import { hall } from './albert/hallPlan.ts'
 import { boatHeight } from './boats/decks.ts'
 import { gatesHit } from './gates/plan.ts'
-import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
@@ -244,7 +245,7 @@ export const places = plan.map((p) => {
   if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
   if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
-  if (p.kind !== 'shops') return besideVictor(relocate(p))
+  if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
@@ -493,6 +494,20 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = commissariatLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -236 && x < -209 && z > -127 && z < -96) {
+    const { x: X, z: Z, bearing } = outer.Postes
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = postesLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -194 && x < -191 && z > -82 && z < -78) {
+    const { x: X, z: Z, bearing } = outer['Central téléphonique']
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = centralLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -188 && x < -164 && z > -122 && z < -94) {

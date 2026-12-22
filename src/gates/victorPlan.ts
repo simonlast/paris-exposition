@@ -130,13 +130,6 @@ export function victorHit(x: number, z: number, pad: number) {
   for (const [p, q] of counters) if (Math.hypot(u - p, v - q) < 0.6 + pad) return true
   return solid.some((loop) => away(loop, u, v) < pad)
 }
-// Plain pavilion that stood in the walls of the gate, moved to where plan VII
-// draws it.
-const neighbours: Record<string, object> = {
-  '89': { x: -219.8, z: -102.1, w: 21, d: 23.4, h: 8 },
-}
-export const besideVictor = <P extends { ref: string; x: number }>(p: P): P =>
-  p.x < -200 ? { ...p, ...neighbours[p.ref] } : p
 // Trees estimated for the avenue give way to the gate.
 export function victorClearing(x: number, z: number) {
   const [east, v] = local(x, z),
