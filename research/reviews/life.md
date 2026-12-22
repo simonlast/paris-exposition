@@ -31,7 +31,7 @@ Floor rays give depth to about half a metre within 25 m, and only a few metres b
 
 ## Inferred
 
-- Six of the ten lines on the signpost. MAGASINS, W.C., PORTE ORSAY and METRO INVALIDES can be read, or nearly so.
+- four of the ten lines on the signpost. MAGASINS, W.C., PORTE ORSAY and METRO INVALIDES can be read, or nearly so.
 - Stock on the kiosk shelves.
 - RESTAURANT on the notice board. The smaller type cannot be read, so it is drawn as plain lines.
 - The number of café tables and the depth of the second file.

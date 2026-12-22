@@ -2,18 +2,28 @@
 // the shop's own frame: x to the right, y up from the deck and z towards the
 // avenue, with 0 at the jamb faces and the river front at -5.5. Positions come
 // from the plate through the fitted camera. See research/storefronts.md.
-import { readFileSync } from 'node:fs'
-import { Matrix4, ShapeUtils, Vector2 } from 'three'
+import { ShapeUtils, Vector2 } from 'three'
 import { V, drape, floor, ellipsoid } from './cloth.mjs'
-import { blend, capsule, egg, mesh } from './figure.mjs'
+import { blend, capsule, egg } from './figure.mjs'
+import { mannequins } from './mannequin.mjs'
+import { maxSign } from './max_sign.mjs'
 import { pose, on, stock } from './parts.mjs'
 import { salon } from '../../src/maxPlan.ts'
 
 const kit = stock(new URL('./max.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, emit, random, bake } = kit
 const { half, posts, transom, door, stage, ground, depth, top, sill, pane } = salon
-const sign = JSON.parse(readFileSync(new URL('./max-sign.json', import.meta.url)))
 const tau = 2 * Math.PI
+const {
+  solid,
+  head,
+  legs,
+  hand,
+  lay,
+  shells,
+  outward: OUT,
+  yoke,
+} = mannequins(kit, { floor: ground + 0.001, front: pane - 0.012 })
 
 // The two fronts and their windows are alike, each read from its own side.
 // The photograph sees the river front from within, as a half turn of this one.
@@ -181,87 +191,7 @@ pair(() => {
 // The wrought panel on the door, hung from two rods.
 {
   const f = pose(-0.033, 1.518, 0.022)
-  const mm = 0.001
-  const layer = {
-    pale: [0, 0.0052, 'gilt', 1.3],
-    guess: [0, 0.0052, 'gilt', 1.26],
-    dark: [-0.005, 0.0036, 'gilt', 0.5],
-  }
-  const cross = (p, a, b) => (a.x - p.x) * (b.y - p.y) - (a.y - p.y) * (b.x - p.x)
-  for (const s of sign.shapes) {
-    const [z0, rise, region, tint] = layer[s.kind]
-    const o = part('gloss', region, { frame: f, tint })
-    const ring = (q, solid) => {
-      const v = q.map(([x, y]) => new Vector2(x, y))
-      if (ShapeUtils.isClockWise(v) === solid) v.reverse()
-      return v
-    }
-    const loops = [ring(s.outline, true), ...s.holes.map((h) => ring(h, false))]
-    const every = loops.flat()
-    // How far the hammered edge rolls in before it meets the opposite side.
-    const inset = loops.map((v) =>
-      v.map((p, i) => {
-        const a = v[(i + v.length - 1) % v.length],
-          b = v[(i + 1) % v.length]
-        const n = new Vector2(a.y - b.y, b.x - a.x).normalize()
-        let room = 4.4
-        for (const w of loops)
-          for (let k = 0; k < w.length; k++) {
-            const c = w[k],
-              d = w[(k + 1) % w.length]
-            if (c === p || d === p) continue
-            const e = new Vector2().subVectors(d, c),
-              den = n.x * e.y - n.y * e.x
-            if (Math.abs(den) < 1e-6) continue
-            const t = ((c.x - p.x) * e.y - (c.y - p.y) * e.x) / den,
-              u = ((c.x - p.x) * n.y - (c.y - p.y) * n.x) / den
-            if (t > 0.05 && u >= 0 && u <= 1) room = Math.min(room, t * 0.42)
-          }
-        return { p, n, room }
-      }),
-    )
-    const rows = [
-      [0, -0.002],
-      [0, 0.0006],
-      [0.42, 0.72],
-      [1, 1],
-    ].map(([k, h], level) =>
-      inset.map((v) =>
-        v.map(({ p, n, room }) =>
-          o.v(
-            (p.x + n.x * room * k) * mm,
-            (p.y + n.y * room * k) * mm,
-            level < 2 ? z0 + h : z0 + 0.0006 + h * rise * Math.min(1, 0.3 + room / 4),
-            0.2 + p.x / 900 + 0.3 * k,
-            0.3 + p.y / 1200,
-          ),
-        ),
-      ),
-    )
-    for (let l = 1; l < rows.length; l++)
-      rows[l].forEach((v, j) => {
-        const w = rows[l - 1][j]
-        for (let i = 0; i < v.length; i++) {
-          const k = (i + 1) % v.length
-          o.f(w[i], w[k], v[k], v[i])
-        }
-      })
-    const cap = rows.at(-1).flat(),
-      foot = rows[0].flat()
-    for (const t of ShapeUtils.triangulateShape(loops[0], loops.slice(1))) {
-      const q = cross(every[t[0]], every[t[1]], every[t[2]]) > 0 ? t : [t[0], t[2], t[1]]
-      o.f(...q.map((i) => cap[i]))
-      o.f(...[...q].reverse().map((i) => foot[i]))
-    }
-    o.done()
-  }
-  for (const s of sign.stems)
-    tube(
-      s.map(([x, y]) => V(x * mm, y * mm, -0.0035)),
-      0.0019,
-      'iron',
-      { finish: 'gloss', sides: 5, frame: f },
-    )
+  maxSign(kit, f)
   // The plate shows sky right up to the frame and none between the leaves, so
   // the figures stand on a solid dark sheet.
   {
@@ -502,275 +432,6 @@ pair(() => {
 })
 box(pose(-1.625, stage, -0.095, -0.2, 0.18), 0.195, 0.112, 0.004, 'cape', 'label', 0.001)
 
-// Smooth solids, meshed and printed. The face takes its paint from the front.
-function solid(
-  d,
-  low,
-  high,
-  region,
-  { frame, cell = 0.006, finish = 'wax', tint = 1, uv, fill = 0, hidden = () => false } = {},
-) {
-  const g = mesh(d, low, high, cell),
-    o = part(finish, region, { frame, tint, fill })
-  // Skin that lies under hair or cloth is never seen, so it is left out.
-  const kept = new Map()
-  const at = (i) => {
-    const p = g.p[i]
-    if (!kept.has(i)) kept.set(i, o.v(p.x, p.y, p.z, ...(uv ? uv(p) : [p.x * 5 + p.z * 4, p.y * 4])))
-    return kept.get(i)
-  }
-  const under = g.p.map(hidden)
-  for (let i = 0; i < g.index.length; i += 3) {
-    const t = [0, 1, 2].map((k) => g.index[i + k])
-    if (!t.every((k) => under[k])) o.f(...t.map(at))
-  }
-  return o.done()
-}
-// Head in metres from the bridge of the nose, facing +z.
-function head(at, { painted = true, hair = 'blond', bob = true, cell = 0.0048 } = {}) {
-  // A long narrow face, as the fashion was.
-  const frame = at.clone().multiply(new Matrix4().makeScale(0.93, 1.035, 1))
-  const E = (x, y, z, a, b, c) => egg(V(x, y, z), V(a, b, c))
-  const C = (a, b, r, s) => capsule(V(...a), V(...b), r, s)
-  const mirrored = (f) => (p) => f(V(Math.abs(p.x), p.y, p.z))
-  const skull = blend(
-    0.022,
-    E(0, 0.026, -0.076, 0.07, 0.092, 0.092),
-    E(0, -0.012, -0.05, 0.062, 0.082, 0.066),
-    E(0, -0.066, -0.034, 0.041, 0.042, 0.05),
-    E(0, -0.088, -0.012, 0.0165, 0.014, 0.016),
-    mirrored(E(0.033, -0.026, -0.02, 0.02, 0.018, 0.018)),
-    mirrored(C([0.012, 0.02, 0.006], [0.043, 0.015, -0.013], 0.0075, 0.0065)),
-  )
-  const nose = blend(
-    0.007,
-    C([0, 0.013, 0.006], [0, -0.024, 0.024], 0.0048, 0.0058),
-    E(0, -0.0272, 0.0225, 0.0066, 0.0062, 0.0082),
-    mirrored(E(0.0088, -0.0285, 0.0095, 0.0052, 0.0052, 0.0062)),
-  )
-  const mouth = blend(
-    0.0035,
-    mirrored(C([0.002, -0.0482, 0.0118], [0.0165, -0.0512, 0.0035], 0.0036, 0.0018)),
-    C([-0.007, -0.0562, 0.0098], [0.007, -0.0562, 0.0098], 0.0045),
-  )
-  const lids = mirrored(E(0.031, 0.0022, -0.0078, 0.0142, 0.0102, 0.0112))
-  const sockets = mirrored(E(0.031, 0.003, 0.016, 0.0185, 0.0125, 0.0165))
-  const neck = blend(
-    0.03,
-    C([0, -0.06, -0.066], [0, -0.17, -0.078], 0.043, 0.047),
-    C([0, -0.17, -0.078], [0, -0.24, -0.07], 0.05, 0.09),
-  )
-  const flesh = (p) => {
-    const a = blend(0.009, skull, nose)(p)
-    const carved = -blend(0.001, sockets)(p)
-    const k = 0.008,
-      h = Math.max(k - Math.abs(a - carved), 0) / k
-    const hollow = Math.max(a, carved) + (h * h * k) / 4
-    return blend(
-      0.012,
-      blend(
-        0.0035,
-        blend(
-          0.004,
-          () => hollow,
-          () => lids(p),
-        ),
-        () => mouth(p),
-      ),
-      () => neck(p),
-    )(p)
-  }
-  // Waved hair, close to the skull, with a roll at the nape.
-  const wave = (p) => 0.0022 * Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
-  const shell = blend(
-    0.014,
-    E(0, 0.028, -0.079, 0.0765, 0.098, 0.0965),
-    mirrored(E(0.064, -0.02, -0.056, 0.0155, bob ? 0.044 : 0.03, 0.034)),
-    C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02),
-    E(0, -0.03, -0.12, 0.066, 0.058, 0.05),
-  )
-  const covered = (p) => Math.max(shell(p), Math.min(p.z + 0.028 + 0.35 * Math.abs(p.x), 0.05 - p.y))
-  solid(flesh, V(-0.1, -0.235, -0.18), V(0.1, 0.13, 0.034), painted ? 'face' : 'wax', {
-    frame,
-    cell,
-    tint: 1.06,
-    hidden: (p) => p.y < -0.19 || (hair && covered(p) < -0.008),
-    // 240 by 330 pixels at 0.75 mm. The sides and back run off the paint.
-    uv: painted
-      ? (p) => {
-          const away = Math.max(0, -0.03 - p.z) * 0.9
-          return [
-            Math.max(0.01, Math.min(0.99, 0.5 + (p.x + Math.sign(p.x) * away) / 0.18)),
-            Math.max(0.01, Math.min(0.99, 0.5 - p.y / 0.2475)),
-          ]
-        }
-      : undefined,
-  })
-  if (!hair) return
-  solid((p) => covered(p) + wave(p), V(-0.1, -0.1, -0.2), V(0.1, 0.15, 0.03), hair, {
-    frame,
-    cell: cell * 1.15,
-    finish: 'wax',
-    uv: (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * 5.2],
-  })
-}
-// Legs in silk and strapped shoes. Feet are given as [x, z, turn].
-function legs(
-  frame,
-  feet,
-  { knee = 0.5, top: crop = 0.44, heel = 0.055, region = 'hose', shoe = 'shoe', cell = 0.0095 } = {},
-) {
-  for (const [i, [fx, fz, yaw]] of feet.entries()) {
-    const f = on(frame, fx, 0, fz, 0, yaw)
-    const leg = blend(
-      0.02,
-      capsule(V(0, 0.09, -0.012), V(0, 0.2, -0.016), 0.0255, 0.0315),
-      capsule(V(0, 0.2, -0.016), V(0, 0.33, -0.014), 0.0315, 0.0465),
-      capsule(V(0, 0.33, -0.014), V(0, 0.46, 0.002), 0.046, 0.044),
-      capsule(V(0, 0.46, 0.002), V(0, knee + 0.3, 0.004), 0.0465, 0.066),
-      egg(V(0, 0.335, -0.04), V(0.041, 0.09, 0.033)),
-      egg(V(0, 0.475, 0.026), V(0.032, 0.042, 0.026)),
-      capsule(V(0, 0.082, -0.004), V(0, 0.036, 0.084), 0.03, 0.026),
-      egg(V(0.0, 0.09, -0.012), V(0.034, 0.018, 0.026)),
-    )
-    solid(leg, V(-0.09, 0.03, -0.11), V(0.09, crop, 0.13), region, {
-      frame: f,
-      cell,
-      uv: (p) => [0.5 + p.x * 4, p.y * 2],
-    })
-    const last = blend(
-      0.014,
-      capsule(V(0, heel - 0.004, -0.028), V(0, 0.02, 0.062), 0.0255, 0.0285),
-      capsule(V(0, 0.02, 0.062), V(i ? -0.004 : 0.004, 0.0135, 0.128), 0.0285, 0.0135),
-    )
-    const foot = blend(0.012, leg, () => 1)
-    solid(
-      (p) => {
-        const outer = last(p)
-        const mouth =
-          p.y - (heel + 0.018 - 0.36 * Math.max(0, p.z + 0.01) + 1.1 * Math.max(0, p.z - 0.055))
-        return Math.max(Math.min(outer, foot(p) - 0.0025), mouth, 0.002 - p.y)
-      },
-      V(-0.045, -0.004, -0.075),
-      V(0.045, 0.1, 0.155),
-      shoe,
-      { frame: f, cell: cell * 0.75, finish: 'gloss' },
-    )
-    tube(
-      [V(0, heel, -0.04), V(0, 0.024, -0.043), V(0, 0.001, -0.041)],
-      (t) => 0.017 - 0.0085 * Math.min(1, t * 1.5),
-      shoe,
-      { frame: f, finish: 'gloss', sides: 9 },
-    )
-    // Strap over the instep.
-    tube(
-      Array.from({ length: 11 }, (_, k) => {
-        const a = Math.PI * (k / 10)
-        return V(0.033 * Math.cos(a), 0.063 + 0.036 * Math.sin(a), 0.018 + 0.012 * Math.sin(a))
-      }),
-      0.0042,
-      shoe,
-      { frame: f, finish: 'gloss', sides: 5 },
-    )
-  }
-}
-function hand(frame, wrist, tip, { spread = 1, region = 'wax', cell = 0.0066 } = {}) {
-  const dir = tip.clone().sub(wrist).normalize(),
-    side = V(0, 1, 0).cross(dir).normalize(),
-    lift = dir.clone().cross(side)
-  const f = (d, l, u) =>
-    wrist.clone().addScaledVector(dir, d).addScaledVector(side, l).addScaledVector(lift, u)
-  const d = blend(
-    0.012,
-    capsule(f(-0.12, 0, 0), f(0, 0, 0), 0.032, 0.024),
-    capsule(f(0, 0, 0), f(0.052, 0, 0), 0.0225, 0.0265),
-    ...[-1.5, -0.5, 0.5, 1.5].flatMap((q) => {
-      const l = 0.082 - 0.01 * Math.abs(q)
-      return [
-        capsule(f(0.058, q * 0.0135, 0), f(0.058 + l * 0.52, q * 0.0155 * spread, 0.004), 0.0092, 0.008),
-        capsule(
-          f(0.058 + l * 0.52, q * 0.0155 * spread, 0.004),
-          f(0.058 + l, q * 0.0165 * spread, -0.01),
-          0.0078,
-          0.0054,
-        ),
-      ]
-    }),
-    capsule(f(0.012, 0.022, 0), f(0.062, 0.05, -0.008), 0.011, 0.0074),
-  )
-  const c = f(0.02, 0, 0)
-  solid(d, c.clone().addScalar(-0.17), c.clone().addScalar(0.17), region, {
-    frame,
-    cell: 0.0062,
-    tint: 1.05,
-  })
-}
-
-const lay = (p, nx, ny, closed = false) => ({
-  p,
-  nx,
-  ny,
-  closed,
-  w: closed ? nx : nx + 1,
-  id: (i, j) => j * (closed ? nx : nx + 1) + (closed ? i % nx : i),
-})
-function normals({ p, nx, ny, id }) {
-  const n = p.map(() => V(0, 0, 0)),
-    a = V(0, 0, 0),
-    b = V(0, 0, 0)
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const q = [id(i, j), id(i, j + 1), id(i + 1, j + 1), id(i + 1, j)]
-      a.subVectors(p[q[2]], p[q[0]])
-      b.subVectors(p[q[3]], p[q[1]])
-      const c = a.clone().cross(b)
-      for (const k of q) n[k].add(c)
-    }
-  return n.map((v) => v.normalize())
-}
-// Hair stands off a hide in shells: the same strands, thinner at each step.
-function shells(
-  sim,
-  kind,
-  {
-    n = 6,
-    from = 0,
-    pile = 0.02,
-    su,
-    sv,
-    droop = 0.4,
-    tint = 1,
-    root = 0.45,
-    fill = 0.5,
-    comb = V(0, -1, 0),
-    out = 1,
-    skip = 1,
-  },
-) {
-  const { p, nx, ny, id, closed } = sim,
-    normal = normals(sim)
-  for (let k = from; k < n; k++) {
-    const h = k / (n - 1)
-    const o = part('fur', kind + k, { tint: tint * (root + (1.12 - root) * h), fill })
-    grid(
-      o,
-      nx / skip,
-      ny / skip,
-      (u, v) => {
-        const round = Math.round((out < 0 ? 1 - u : u) * nx),
-          i = id(closed && round === nx ? 0 : round, Math.round(v * ny))
-        const q = p[i]
-          .clone()
-          .addScaledVector(normal[i], out * pile * h)
-          .addScaledVector(comb, pile * droop * h * h)
-        return [q.x, Math.max(q.y, ground + 0.001), Math.min(q.z, pane - 0.012)]
-      },
-      (u, v) => [u * su + 0.37, v * sv],
-    )
-    o.done()
-  }
-}
-
 // Figure in white, at the left. A straight coat with one line of braid, and
 // over it a circular cape that her raised forearm lifts at one side.
 {
@@ -993,55 +654,6 @@ function shells(
     { finish: 'cloth', sides: 6 },
   )
 }
-// +1 or -1, so that shells always grow away from the middle of a tube.
-function OUT(p, nx, ny) {
-  const sim = lay(p, nx, ny, true),
-    n = normals(sim),
-    j = Math.floor(ny / 2)
-  const c = V(0, 0, 0)
-  for (let i = 0; i < nx; i++) c.add(p[sim.id(i, j)])
-  c.multiplyScalar(1 / nx)
-  let s = 0
-  for (let i = 0; i < nx; i++) s += n[sim.id(i, j)].dot(p[sim.id(i, j)].clone().sub(c))
-  return s > 0 ? 1 : -1
-}
-
-// The upper part of a dark coat, in the frame of its figure.
-function yoke(f, arms, collar, cell = 1) {
-  // Shoulders, sleeves and the collar that climbs to the nape are one soft
-  // mass in the plate, with no seam to be seen.
-  const upper = blend(
-    0.05,
-    egg(V(0, 1.33, -0.005), V(0.19, 0.17, 0.128)),
-    egg(V(0, 1.08, -0.004), V(0.165, 0.2, 0.128)),
-    capsule(V(0, 1.43, -0.014), V(0, 1.575, -0.004), 0.108, 0.082),
-    ...arms.flatMap(([elbow, wrist], i) => [
-      capsule(V(i ? 0.145 : -0.145, 1.395, -0.01), elbow, 0.068, 0.058),
-      capsule(elbow, wrist, 0.06, 0.066),
-    ]),
-  )
-  const creased = (p) =>
-    upper(p) +
-    0.0035 * Math.sin(p.y * 58 + 9 * Math.abs(p.x) + 14 * p.z) * Math.min(1, Math.abs(p.x) * 5) +
-    0.002 * Math.sin(p.x * 90 + p.y * 13)
-  // Open at the neck and hollow at the cuffs.
-  const throat = capsule(V(0, 1.5, 0.012), V(0, 1.7, 0.02), 0.058, 0.09)
-  solid(
-    (p) => Math.max(creased(p), -throat(p), p.y - collar + 0.3 * Math.max(0, p.z)),
-    V(-0.34, 0.99, -0.2),
-    V(0.34, 1.68, 0.27),
-    'black',
-    {
-      frame: f,
-      cell: 0.0125 * cell,
-      finish: 'cloth',
-      tint: 1.25,
-      fill: 0.12,
-      uv: (p) => [p.x * 2.4 + p.z, p.y * 2],
-    },
-  )
-}
-
 // Figure in black, at the right, with her back to the avenue. Wide sleeves,
 // a slit up the back and a deep flounce of long monkey fur at the hem.
 function darkCoat(x, z, yaw, { cell = 1 } = {}) {

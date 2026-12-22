@@ -30,25 +30,31 @@ export function quayStone() {
           float along=abs(vFaceWay.x)>.7 ? vWall.z : vWall.x;
           float px=max(length(fwidth(vWall)),.0008);
           vec2 st=flat_ ? vWall.xz : vec2(along,vWall.y);
-          vec2 size=flat_ ? vec2(1.35,.72) : vec2(1.18,.46);
+          // A bluish instance colour asks for the pale, finely jointed courses of
+          // the low quay under La Tamise (A45418).
+          float dressed=step(.8,diffuseColor.b/max(.01,diffuseColor.r));
+          vec2 size=flat_ ? vec2(1.35,.72) : mix(vec2(1.18,.46),vec2(1.02,.335),dressed);
           float course=floor(st.y/size.y);
           float shift=hash1(course*3.1+7.)*.9;
           float slot=st.x/size.x+shift;
           float which=hash2(vec2(floor(slot),course));
-          float joint=max(train(st.y/size.y,0.,.035,px/size.y),train(slot,0.,.014,px/size.x));
+          float joint=max(train(st.y/size.y,0.,mix(.035,.028,dressed),px/size.y),train(slot,0.,mix(.014,.008,dressed),px/size.x));
+          // One plain coping course over the dressed wall.
+          joint*=1.-dressed*(flat_ ? .6 : smoothstep(-6.5,-6.46,vWall.y));
           float coarse=noise2(st*vec2(.33,.41)+3.), mid=noise2(st*2.3), fine=noise2(st*13.);
           vec3 lime=vec3(.375,.335,.262)*(.80+.34*which)*(.72+.36*coarse+.18*mid+.10*fine);
           lime=mix(lime,lime*vec3(1.12,.98,.80),smoothstep(.72,.95,hash2(vec2(course,floor(slot))+9.)));
-          lime*=1.-.42*joint;
+          lime=mix(lime,vec3(.56,.535,.475)*(.93+.10*which)*(.80+.24*coarse+.12*mid+.08*fine),dressed);
+          lime*=1.-mix(.42,.34,dressed)*joint;
           float gloss=0.;
           if(!flat_) {
             // Dark runs below the coping, thin pale lime below old joints.
             float run=noise2(vec2(along*1.35,vWall.y*.10))*.62+noise2(vec2(along*5.7,vWall.y*.22))*.38;
             float top=smoothstep(-6.,-.2,vWall.y);
-            lime*=1.-.46*smoothstep(.46,.80,run)*mix(.45,1.,top);
+            lime*=1.-mix(.46,.2,dressed)*smoothstep(.46,.80,run)*mix(.45,1.,top);
             lime=mix(lime,vec3(.50,.48,.42),.30*smoothstep(.80,.93,noise2(vec2(along*2.9+40.,vWall.y*.16))));
             // Splash line of the lower quay.
-            lime*=1.-.26*(1.-smoothstep(-5.9,-5.0,vWall.y))*step(-5.95,vWall.y);
+            lime*=1.-.26*(1.-smoothstep(-5.9,-5.0,vWall.y))*step(-5.95,vWall.y)*(1.-dressed);
           } else {
             lime*=.88+.2*mid;
           }
@@ -57,7 +63,7 @@ export function quayStone() {
           float wet=1.-smoothstep(.10,.42,ragged);
           float weed=(1.-smoothstep(.42,1.12,ragged))*(.55+.45*coarse);
           float tide=pulse(ragged,1.05,1.45,.25);
-          lime=mix(lime,vec3(.060,.072,.034)*(.6+.8*mid),weed*.86);
+          lime=mix(lime,vec3(.060,.072,.034)*(.6+.8*mid),weed*mix(.86,.5,dressed));
           lime=mix(lime,lime*1.16,tide*.5);
           lime*=mix(1.,.45,wet);
           gloss=wet;
@@ -69,7 +75,7 @@ export function quayStone() {
           `#include <normal_fragment_maps>
           {
             // Pitched faces and open joints, from the height's screen derivatives.
-            float height=(.022*fine+.05*mid+.03*which-.05*joint)*(1.-smoothstep(.03,.22,px));
+            float height=(.022*fine+.05*mid+.03*which-.05*joint)*mix(1.,.28,dressed)*(1.-smoothstep(.03,.22,px));
             vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition);
             vec3 r1=cross(dpy,normal), r2=cross(normal,dpx);
             float area=dot(dpx,r1);

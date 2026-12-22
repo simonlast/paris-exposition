@@ -10,7 +10,8 @@ import { findMatch } from '../src/matches.ts'
 const site = places.find((p) => p.ref === '76' && p.w > 40)
 const meshes = []
 group(0, 0, 1.75 - site.w / 2, 90, () => britain(site))
-flush({ add: (...items) => meshes.push(...items) }, null)
+// The pooled chairs also add a holder that has no shape of its own.
+flush({ add: (...items) => meshes.push(...items.filter((o) => o.geometry)) }, null)
 const plaster = britishPlaster()
 const portal = meshes.filter((mesh) => mesh.geometry.name === 'British entrance')
 test('British entrance · no coincident fan triangles or collapsed wire normals', () => {

@@ -1,5 +1,6 @@
 // node tests/ironWorker.mjs checks the synchronous source and a real worker.
-// After npm run build, add --built to check publication below the Pages prefix.
+// After npm run build, add --built to check publication below the Pages prefix,
+// or --lost to see what a visitor gets when a worker does not arrive.
 import { chromium } from 'playwright'
 import { createServer, preview } from 'vite'
 import assert from 'node:assert/strict'
@@ -9,15 +10,20 @@ import { join } from 'node:path'
 
 const base = '/paris-exposition/'
 const config = { base, logLevel: 'error' }
-const built = process.argv.includes('--built')
+const lost = process.argv.includes('--lost')
+const built = lost || process.argv.includes('--built')
 const app = built
   ? await preview({
       ...config,
       preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
     })
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
-const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader'] }
+const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }
 const browser = await chromium.launch(chrome)
+// Opening without a graphics card takes about a minute, and more than two on a
+// slow hosted machine. These checks are not about speed, so wait as the walks do.
+const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
+const patience = process.env.CI ? 300000 : 90000
 
 async function checkTransfer(site) {
   const page = await browser.newPage()
@@ -71,46 +77,51 @@ async function checkTransfer(site) {
 async function checkBuild(site) {
   // Keep the first real WebGL frame, but avoid continuously rendering water
   // in software while the CI browser is checking cache and transfer bytes.
-  const options = process.env.CI ? { reducedMotion: 'reduce', deviceScaleFactor: 0.5 } : {}
   // A private window caches in memory and drops files once the scene fills it.
   // Visitors have a cache on disk, so test the return visit with one.
   const profile = await mkdtemp(join(tmpdir(), 'paris-'))
   const visitor = await chromium.launchPersistentContext(profile, { ...chrome, ...options })
-  const page = await visitor.newPage()
-  page.setDefaultTimeout(process.env.CI ? 90000 : 45000)
   const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  page.on('requestfailed', (r) => errors.push([r.url(), r.failure()?.errorText]))
-  page.on('response', (r) => {
-    if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
-  })
   const workers = [],
     cities = [],
     builders = [],
     transcoders = []
-  page.on('worker', (w) => {
-    if (w.url().startsWith('blob:')) transcoders.push(w)
-    else if (w.url().includes('build.worker-')) builders.push(w.url())
-    else if (w.url().includes('paris.worker-')) cities.push(w.url())
-    else workers.push(w.url())
-  })
+  // On a hosted machine a page that has just opened is busy drawing for up to two
+  // minutes and answers nothing. So it reports by itself, and is then closed.
   async function start() {
+    const page = await visitor.newPage()
+    page.setDefaultTimeout(patience)
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('requestfailed', (r) => errors.push([r.url(), r.failure()?.errorText]))
+    page.on('response', (r) => {
+      if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
+    })
+    page.on('worker', (w) => {
+      if (w.url().startsWith('blob:')) transcoders.push(w)
+      else if (w.url().includes('build.worker-')) builders.push(w.url())
+      else if (w.url().includes('paris.worker-')) cities.push(w.url())
+      else workers.push(w.url())
+    })
+    let report
+    const opened = new Promise((resolve) => (report = resolve))
+    await page.exposeFunction('report', report)
     const started = Date.now()
     await page.goto(site)
     await page.waitForFunction(() => {
       const load = document.querySelector('#load')
-      return load?.hidden || load?.textContent.includes('Unable to start 3D')
+      const failed = load?.textContent.includes('Unable to start 3D')
+      if (!load?.hidden && !failed) return false
+      const files = performance.getEntriesByType('resource')
+      window.report({ failed, bytes: files.find((r) => r.name.includes('cast.worker-'))?.transferSize })
+      return true
     })
-    assert.equal(await page.locator('#load').getAttribute('hidden'), '', 'Exhibition failed to start')
+    const { failed, bytes } = await opened
+    assert.ok(!failed, 'Exhibition failed to start')
     console.log('Exhibition ready in', Date.now() - started, 'ms')
-    return page.evaluate(
-      () =>
-        performance.getEntriesByType('resource').find((r) => r.name.includes('cast.worker-'))
-          ?.transferSize,
-    )
+    await page.close()
+    return bytes
   }
   const cold = await start()
-  await page.goto('about:blank')
   const warm = await start()
   assert.deepEqual(errors, [])
   assert.equal(transcoders.length, 2, 'One KTX2 transcoder per load')
@@ -124,9 +135,12 @@ async function checkBuild(site) {
   console.log('Cold and warm worker transfers at simulated ten-minute cache lifetime', cold, warm)
   await visitor.close()
   await rm(profile, { recursive: true, force: true })
+}
+
+async function checkLost(site) {
   // The walk must survive without the pavilion workers, only more slowly.
   const alone = await browser.newPage(options)
-  alone.setDefaultTimeout(90000)
+  alone.setDefaultTimeout(patience)
   let refused = 0
   await alone.route('**/build.worker-*.js', (r) => {
     refused++
@@ -147,7 +161,7 @@ async function checkBuild(site) {
   await failure
     .locator('#load')
     .filter({ hasText: 'Unable to start 3D' })
-    .waitFor({ state: 'visible', timeout: process.env.CI ? 90000 : 10000 })
+    .waitFor({ state: 'visible', timeout: process.env.CI ? patience : 10000 })
   assert.ok(intercepted)
   console.log('Missing worker displays startup error')
 }
@@ -155,7 +169,7 @@ async function checkBuild(site) {
 try {
   if (!built) await app.listen()
   const site = app.resolvedUrls.local[0]
-  await (built ? checkBuild(site) : checkTransfer(site))
+  await (lost ? checkLost : built ? checkBuild : checkTransfer)(site)
 } finally {
   await browser.close()
   await app.close()

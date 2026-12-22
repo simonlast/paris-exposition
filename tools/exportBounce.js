@@ -5,6 +5,7 @@ import { district } from '../src/district'
 import { loadGilding } from '../src/gilding'
 import { loadForms } from '../src/architectureForms'
 import { foliageTexture } from '../src/foliage'
+import { insidePomone } from '../src/pomone'
 import { parisLight } from '../src/parisLight'
 
 // Average linear colour of a map, weighted by coverage. Cached per image.
@@ -71,6 +72,8 @@ export async function exportScene() {
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
     if (!m.castShadow && !m.receiveShadow) return
+    // Copies of the city that only the sun sees.
+    if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
     if (m.userData.sheer) return
     // Crowns come once, as the leaves that cast shadows. The coarse copy for
@@ -95,6 +98,7 @@ export async function exportScene() {
   const local = new T.Matrix4(),
     world = new T.Matrix4(),
     p = new T.Vector3(),
+    heart = new T.Vector3(),
     tint = new T.Color()
   for (const [m, mat] of meshes) {
     const g = m.geometry
@@ -112,6 +116,10 @@ export async function exportScene() {
         m.getMatrixAt(c, local)
         world.multiply(local)
       }
+      // Pomone's shell is drawn without its inner faces, and its windows are
+      // solid seen from outside.
+      if (m.userData.open?.[c]) continue
+      const hollow = m.userData.hollow?.[c]
       for (let i = 0; i < pos.count; i++)
         p.fromBufferAttribute(pos, i)
           .applyMatrix4(world)
@@ -121,6 +129,12 @@ export async function exportScene() {
       for (let i = 0; i < n; i += 3) {
         if (keep < 1 && random() > keep) continue
         const v = index ? index.getX(i) : i
+        if (hollow) {
+          heart.set(0, 0, 0)
+          for (let j = 0; j < 3; j++)
+            heart.add(p.fromBufferAttribute(pos, index ? index.getX(i + j) : i + j).applyMatrix4(local))
+          if (insidePomone(heart.divideScalar(3))) continue
+        }
         for (let j = 0; j < 3; j++) {
           const a = 3 * (index ? index.getX(i + j) : i + j)
           positions.set(verts.subarray(a, a + 3), k * 9 + j * 3)
@@ -132,7 +146,10 @@ export async function exportScene() {
         }
         // Two-sided greenery also passes light to its far side.
         const [r, g, b] = colours.subarray(k * 3, k * 3 + 3)
-        leaves[k] = Number(mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2)
+        // Blinds and sheer curtains do the same.
+        leaves[k] = Number(
+          !!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
+        )
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
           white++

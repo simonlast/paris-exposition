@@ -21,8 +21,11 @@ import { lampShadow } from './bridgeLights'
 import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
+import { shopWindows, windowMirrors } from './renderer/glass.ts'
+import { glimpse } from './renderer/glimpse'
 import { riverSurface } from './renderer/river'
 import {
+  riverInView,
   reflectCamera,
   riverBehindBank,
   riverBehindDeck,
@@ -37,10 +40,12 @@ import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
+import { joinParts } from './renderer/joined'
+import { cutters } from './renderer/refine'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
-import { closeCity, reflectedCity } from './kit'
+import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
@@ -83,7 +88,8 @@ export async function world(
     camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
-  const walkSun = new T.Color(0xffe4c6)
+  // The colour that the bounced light was baked with.
+  const bakedSun = new T.Color(0xffe4c6)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -121,12 +127,13 @@ export async function world(
   sun.shadow.camera.layers.enable(1)
   sun.shadow.camera.layers.enable(2)
   sun.shadow.camera.layers.enable(closeCity)
+  sun.shadow.camera.layers.enable(cityShade)
   sun.shadow.camera.layers.enable(underBridge)
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
-  const { updateLamps, reflectStreet, landing, capitalMeshes } = built
+  const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
@@ -139,10 +146,12 @@ export async function world(
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
+  const reflectWindows = windowMirrors(
+    shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
+  )
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
-  const river = new T.Box3(new T.Vector3(-900, -9, -100), new T.Vector3(415, -7, 146))
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
   // Geometry is static. Wind and water use uniforms, and lamp selection
@@ -153,12 +162,26 @@ export async function world(
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
+  // From here on the parts are drawn together. They keep their own switches.
+  eyeCover(scene, camera)
+  // Ends when every shape is cut. The pieces then come in one set a frame.
+  let refined = Promise.resolve()
+  if (!probe?.apart) {
+    // The new core: "new" cuts shapes while people walk, "ready" before the first view.
+    const core = new URLSearchParams(location.search).get('core')
+    const joined = joinParts(renderer, scene, !!core)
+    if (core) {
+      const { cut, end } = cutters()
+      refined = joined.refine(cut, core === 'ready').finally(end)
+      if (core === 'ready') await refined
+    }
+  }
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
   probe?.begin('shader preparation')
   renderer.setRenderTarget(mirror)
-  const restoreLight = install?.(renderer, finishes.glass)
+  const restoreLight = install?.(renderer, finishes.probes)
   restoreLight?.()
   const ready = Promise.all([
     prepareSurfaces(renderer, scene, camera, opening),
@@ -176,6 +199,10 @@ export async function world(
   renderer.setRenderTarget(null)
   probe?.end()
   let mirrorTime = -Infinity
+  let unsharp = false
+  // Whether the last frame went without a mirror for the river.
+  let unmirrored = false
+  const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
 
@@ -268,10 +295,10 @@ export async function world(
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(lens ? 0xffefd9 : 0xffe4c6)
+      sun.color.set(lens ? 0xffefd9 : 0xffdeb6)
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
-        ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / walkSun[c]) ** 0.75) as [
+        ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [
           number,
           number,
           number,
@@ -303,22 +330,44 @@ export async function world(
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
       water.material.uniforms.indirect.value = true
-      reflectStreet(renderer, camera, frustum, !!lens)
+      selectStreet(renderer, camera, !!lens)
       probe?.end()
       probe?.begin('windows', gl)
-      for (const pane of Object.values(finishes.glass))
+      for (const pane of Object.values(finishes.probes))
         pane.prepare(renderer, scene, camera, frustum, light)
       probe?.end()
       water.material.uniforms.indirect.value = false
       previous.copy(projection)
     }
+    if (moved || relit || unsharp) {
+      probe?.begin('shop windows', gl)
+      water.material.uniforms.indirect.value = true
+      const update = {
+        renderer,
+        scene,
+        eye: camera,
+        frustum,
+        light,
+        still: !!lens,
+        hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
+      }
+      unsharp = reflectWindows(update)
+      for (const pane of Object.values(finishes.bent)) {
+        pane.prepare(update)
+        unsharp ||= pane.unfinished()
+      }
+      water.material.uniforms.indirect.value = false
+      probe?.end()
+    }
     // The sky moves about a pixel per second in the reflection. Refresh it
     // even when the eye rests. A plate or reduced-motion view holds time at 0.
+    const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
+    const hides = reflects && !lens && !riverGlimpse.likely(camera)
+    water.material.uniforms.indirect.value = hides
     if (
-      (moved || relit || Math.abs(seconds - mirrorTime) >= 0.5) &&
-      frustum.intersectsBox(river) &&
-      !riverBehindBank(camera) &&
-      !riverBehindDeck(camera, true) &&
+      reflects &&
+      !hides &&
+      (moved || relit || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5) &&
       reflectCamera(camera, reflection)
     ) {
       mirrorTime = seconds
@@ -348,6 +397,8 @@ export async function world(
       water.visible = true
       probe?.end()
     }
+    unmirrored = hides
+    if (!lens) riverGlimpse.watch(camera)
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     contact(
@@ -361,10 +412,11 @@ export async function world(
       1 - air.uniforms.cloudCover.value,
       time,
     )
+    riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     prepareRest?.()
     prepareRest = undefined
   }
-  return draw
+  return Object.assign(draw, { settled: () => refined })
 }

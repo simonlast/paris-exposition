@@ -129,18 +129,18 @@ function clad() {
   const cloth = (a: Point, b: Point, c: Point, d: Point, from: number, to: number) => {
     // Cut at every 8 m of ticking.
     const span = (to - from) / 8
-    const n = Math.max(6, Math.ceil(span * 8))
+    const n = Math.ceil(span * 8 - 1e-6)
     const mix = (p: Point, q: Point, t: number): Point => [
       p[0] + (q[0] - p[0]) * t,
       p[1] + (q[1] - p[1]) * t,
       p[2] + (q[2] - p[2]) * t,
     ]
     for (let i = 0; i < n; i++) {
-      const [t, u] = [i / n, (i + 1) / n]
-      const base = (i * span) / n
-      const x = base - Math.floor(base + 1e-6)
+      // Strips end where the picture repeats, so that no stripe is squeezed.
+      const [t, u] = [i / 8 / span, Math.min(1, (i + 1) / 8 / span)]
+      const x = (i % 8) / 8
       const q: Point[] = [mix(a, b, t), mix(a, b, u), mix(d, c, u), mix(d, c, t)]
-      const part = [x, 0, Math.min(1, x + span / n), 1]
+      const part = [x, 0, x + (u - t) * span, 1]
       s.quad(q, 'awning', part)
       s.quad(
         q.map(([x, y, z]): Point => [x, y - 0.03, z]),

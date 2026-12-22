@@ -18,7 +18,7 @@ Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk 
 
 - **Rooms the public could enter in 1925** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
 - **Other rooms**, such as the shops on the bridge, are still built with what a passer-by could see from outside. Nobody has to be able to go in.
-- Before you hand over a room, run `node tools/entrances.mjs` (three minutes). It spreads out on foot from the bridge and shows how much of each building can be reached.
+- Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.
 
 [Rooms and doors](places/interiors.md) lists the public rooms we have photographs of, and which can be entered.
 
@@ -87,6 +87,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 |---|---|
 | [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
 | [Outline, gates and fences](places/outline.md) | The edge of the fair, every entrance, the fence round the esplanade |
+| [Cours Albert I<sup>er</sup>](places/cours-albert.md) | The French village, Horticulture and the colonial pavilions, with a traced plan of every building |
 | [Toy village](places/toy-village.md) | The Village du jouet on the west side of the esplanade |
 | [Rooms and doors](places/interiors.md) | Public rooms we have photographs of, and which can be entered |
 | [Ground](places/ground.md) | Roads, kerbs, lawns, paving |
@@ -102,6 +103,8 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | Page | Covers |
 |---|---|
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
+| [Shop windows](glass.md) | One glass with true reflections, and how to use it |
+| [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |
 | [Interface](interface.md) | Flights, the archive and their checks |
 | [Proof](proof.md) | Whether one version draws faster, or looks better, than another |
 | [Publishing](publishing.md) | Checks, going live, and putting an earlier release back |

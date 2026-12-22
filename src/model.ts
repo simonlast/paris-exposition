@@ -26,7 +26,11 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { gardenHeight, orsayHit } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
+import { africa } from './albert/africaPlan.ts'
+import { maghreb } from './albert/maghrebPlan.ts'
+import { hall } from './albert/hallPlan.ts'
 import { gatesHit } from './gates/plan.ts'
+import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
@@ -35,11 +39,13 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
+import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
 // Eye above the local walking surface. Bookmarks and photographic lenses own their heights.
@@ -164,8 +170,8 @@ export const forecourt = {
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
   lamps: [
-    // Its foot on the pavement in A46137S and 696, which agree to 2 m.
-    { x: -7, z: -205, r: 0.4 },
+    // Its foot on the pavement in A46137S. 696 puts it 2 to 3 m nearer the road.
+    { x: -9.6, z: -202.9, r: 0.4 },
     { x: 12.9, z: -201.1, r: 0.4 },
     { x: -6, z: -232, r: 0.4 },
     { x: 12.9, z: -227, r: 0.4 },
@@ -180,9 +186,10 @@ const forecourtStems = [
   forecourt.cedar,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
-  { x: -10, z: -201.8, r: 0.7 },
-  { x: -11.5, z: -204.3, r: 0.85 },
+  { x: -13.05, z: -199.5, r: 0.7 },
+  { x: -13.6, z: -203.6, r: 0.85 },
   { x: 36.9, z: -209.4, r: 0.4 },
+  { x: -24.8, z: -138.9, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
@@ -207,7 +214,11 @@ export const places = plan.map((p) => {
   // Three ground photographs and the aerial plan of May 1925 agree to 0.4 m.
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
-  if (p.kind !== 'shops') return relocate(p)
+  // Traced from the official plan, see albert/plan.ts.
+  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
+  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
+  if (p.kind !== 'shops') return besideVictor(relocate(p))
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
@@ -240,6 +251,10 @@ export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back
 // East of the low platform the old river wall ran straight on to the Concorde,
 // 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
 export const farBank = { start: 144.5, back: 17.4 }
+// West of the bridge the low platform ran on in one line as far as the Pont
+// des Invalides, with the street wall behind it. A45418 and the photograph
+// from the air of 24 May 1925. The wall is set to meet the head of the stairs.
+export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
   const t = Math.max(0, Math.min(1, (a - start) / (head - start)))
@@ -294,6 +309,11 @@ export const belgianSteps = {
   stepWidth: 20.1,
   cheek: { width: 0.84, height: 1.45, back: -12.2 },
   sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
+  // Clipped hedge along the south side, and the lamp before it.
+  hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
+  lamp: { x: 20.5, z: 0.68 },
+  lantern: { x: 15, z: -9.2 },
+  gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -345,6 +365,28 @@ export const pomoneFront = {
   leaf: 2.2,
 }
 
+// The hall inside, measured from its middle: `right` as one faces the rear
+// wall and `front` towards the doors. Visitors keep to the hall, as the ropes
+// in the photograph did, and come and go by the open door on the left.
+function inPomoneHall(right: number, front: number, pad: number) {
+  // The door is narrow, so shoulders may come close to its frame.
+  const near = Math.min(pad, 0.24)
+  if (front > 6.3) return front < 7.7 && Math.abs(right + 1.54) < 0.47 - near
+  const x = Math.abs(right)
+  if (front < -4.75 + near || x > (front > 4.1 && front < 6.2 ? 4.9 : 4.75) - near) return false
+  if (x - front > 7.5 - 1.42 * near) return false
+  // Fountain with its benches and planters.
+  if (Math.hypot(right, front) < 1.55 + near && Math.max(x, Math.abs(front)) < 1.29 + near) return false
+  // Four showcases, turned by 45 degrees.
+  if (x + Math.abs(front < 0 ? front + 1.77 : front - 2) < 9 && x > 0.8) {
+    const d = Math.abs(x - 1.89) + Math.abs(front < 0 ? front + 1.77 : front - 2)
+    if (d < 0.5 + 1.42 * near) return false
+  }
+  // The two columns, the doors and the feet of the stairs.
+  if (Math.hypot(x - 2.9, front - 5.1) < 0.23 + near) return false
+  return x < 2.75 || front < 5.9 - near
+}
+
 function onFrontStair(r: number, d: number, pad: number) {
   const { jamb, hinge, leaf, widths, hip, caseX, caseZ } = pomoneFront
   const reach = r - pad
@@ -381,6 +423,7 @@ export function groundHeight(x: number, z: number) {
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -61 && x < -24 && z > -103 && z < -80) {
     const c = Math.cos(british.rot * rad),
       s = Math.sin(british.rot * rad)
@@ -422,9 +465,12 @@ export function groundHeight(x: number, z: number) {
   }
   const u = frontSite.x - x,
     v = frontSite.z - z
+  const front = (u + v) / Math.SQRT2,
+    right = (u - v) / Math.SQRT2
+  if (front < pomoneFront.jamb + 0.4 && inPomoneHall(right, front, 0)) return pomoneFront.landing
   if (u > 0 && v > 0 && u < 14 && v < 14) {
-    const r = (u + v) / Math.SQRT2,
-      d = Math.abs(u - v) / Math.SQRT2
+    const r = front,
+      d = Math.abs(right)
     const { landing, widths, jamb } = pomoneFront
     // The walking plane crosses the middle of each tread. The falloff
     // lies behind the collision boundary, for cameras flying over the sides.
@@ -440,7 +486,16 @@ export function groundHeight(x: number, z: number) {
     const progress = (x - foot + tread / 2) / (count * tread)
     return (
       terrace *
-      Math.max(0, Math.min(1, progress, (wall - x) / pad, (z - north) / pad, x > walk.west ? 1 : (south - z) / pad))
+      Math.max(
+        0,
+        Math.min(
+          1,
+          progress,
+          (wall - x) / pad,
+          (z - north) / pad,
+          x > walk.west ? 1 : (south - z) / pad,
+        ),
+      )
     )
   }
   const edge = Math.max(
@@ -488,8 +543,24 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
+    const across = (z - p.z) * c - (x - p.x) * s
+    const { hedge, lamp, lantern, gallery } = belgianSteps
+    if (
+      Math.abs(across - hedge.x) < hedge.half + pad &&
+      depth > -hedge.from - pad &&
+      depth < -hedge.to + pad
+    )
+      return true
+    if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
+    if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
     const half =
-      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+      depth < -sideWing.front - pad
+        ? 4.75
+        : depth < -sideWing.back + pad
+          ? sideWing.half
+          : depth < -gallery.back + pad
+            ? gallery.half
+            : 8.05
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -530,6 +601,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
         Math.hypot(dx, dz) < 11.56 + pad ||
         Math.hypot((r - stair.center) / (stair.depth + pad), d / (stair.width + pad)) < 1
       )
+    if (r < 7.7 && inPomoneHall((u + z - p.z) / Math.SQRT2, r, pad)) return false
     if (r > 0 && r <= foot + pad && onFrontStair(r, d, pad)) return false
     return (
       (d < 7.1 + pad && Math.abs(r) < 7.1 + pad) ||
@@ -605,9 +677,11 @@ export function clearGround(x: number, z: number) {
   for (const h of galleryHedges)
     if (Math.abs(x - h.x) < h.w / 2 + 0.3 && z > h.from - 0.3 && z < h.to + 0.3) return false
   if (inStation(x, z, 0.3)) return false
+  // The court behind the Grand Palais was reached through the palace, which is closed.
+  if ((z < -250 && x < -44) || (z < -196 && x < -243)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (z < -105 && x > -23 && x < 44)
+  if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||
@@ -676,6 +750,13 @@ export function clearGround(x: number, z: number) {
   const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
   if (z < 0 && northX > -68.3 && x < -19 && u > railOffset - 0.665 && -b < (x < -33 ? 78.5 : 76))
     return false
+  if (
+    z < 0 &&
+    northX > farWest.start - 0.8 &&
+    northX < farWest.end &&
+    river < 56 + farWest.back * Math.sqrt(1.01) + 0.8
+  )
+    return false
   if (z < 0 && northX > northApron.start - 0.8 && northX < northApron.end + 0.8) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
@@ -721,13 +802,51 @@ export function clearGround(x: number, z: number) {
   if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false
   // The two clickable map footprints on plot 44 have a shared, traversable
   // gallery. Its collision was already tested at the start of the walk.
-  return !places.some((p) => p.ref !== '44' && inside(p, x, z))
+  return !near(x, z).some((p) => inside(p, x, z))
+}
+// The buildings that can stand at a spot, by squares of 16 m. Steps, wings and
+// gardens reach up to 45 m past a plot, and the two long galleries further.
+const square = 16
+const squares = new Map<number, Place[]>()
+function near(x: number, z: number) {
+  const i = Math.floor(x / square),
+    j = Math.floor(z / square)
+  const key = (i + 4096) * 8192 + j + 4096
+  let found = squares.get(key)
+  if (!found) {
+    const reach = (p: Place) =>
+      p.ref === '7' || p.ref === '8' ? Infinity : Math.hypot(p.w, p.d) / 2 + 45 + square
+    found = places.filter(
+      (p) =>
+        p.ref !== '44' &&
+        Math.hypot((i + 0.5) * square - p.x, (j + 0.5) * square - p.z) < reach(p),
+    )
+    squares.set(key, found)
+  }
+  return found
 }
 // Where a visitor can stand. Beyond the fence the city is only scenery.
-export const walkable = (x: number, z: number) => inFair(x, z) && clearGround(x, z)
+export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))
+// Height of what a visitor stands on. Where a street runs over the quay, as at
+// the bridge, it is the street. Photographs count from groundHeight instead.
+export function standHeight(x: number, z: number) {
+  const quay = quayHeight(x, z)
+  return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
+}
+// Under both ends of the bridge a passage joins the quays, so one place has two
+// floors there. `low` is on a visitor who is on the lower one.
+export type Spot = { x: number; z: number; low?: boolean }
+export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
+// The floor that a stride leads to. Steps are at most 32 cm, higher edges are walls.
+export function foothold(from: Spot, x: number, z: number): Spot | undefined {
+  if (!inFair(x, z)) return
+  const here = floorAt(from)
+  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
+  if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 0.45) return { x, z, low: true }
+}
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
 // stuck in a narrowing lane even when there is no obstruction ahead.
-export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
+export function walkStep(v: Spot, dx: number, dz: number) {
   const along = transverse(v.x, v.z)
   if (Math.abs(station(v.x, v.z)) < 55 && Math.abs(along) > 18 && Math.abs(along) < railOffset) {
     const limit = railOffset - 0.665 - 0.0002
@@ -735,15 +854,52 @@ export function walkStep(v: { x: number; z: number }, dx: number, dz: number) {
     const correction = Math.max(-limit, Math.min(limit, target)) - target
     dx += correction * (1 + drift * skew)
   }
-  // Try the actual step before sliding. Testing X first can steer a legal
-  // diagonal stride away from a sloping boundary at low refresh rates.
-  if (walkable(v.x + dx, v.z + dz)) {
-    v.x += dx
-    v.z += dz
-    return
+  const from = { ...v }
+  slide(v, dx, dz, (x, z) => foothold(from, x, z) !== undefined)
+  if (v.x !== from.x || v.z !== from.z) stand(v, foothold(from, v.x, v.z))
+}
+export function stand(v: Spot, floor?: Spot) {
+  if (floor?.low) v.low = true
+  else delete v.low
+}
+// Move as far as the ground is open. Against an obstacle, turn aside by the
+// smallest angle that is free, at the speed left along it. That follows a wall in
+// any direction, rounds a post, and never sticks to a slanted face.
+export function slide(
+  v: { x: number; z: number },
+  dx: number,
+  dz: number,
+  open: (x: number, z: number) => boolean,
+) {
+  const turned = (angle: number) => {
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    return [c * (dx * c - dz * s), c * (dz * c + dx * s)] as const
   }
-  if (walkable(v.x + dx, v.z)) v.x += dx
-  if (walkable(v.x, v.z + dz)) v.z += dz
+  const free = (angle: number) => {
+    const [x, z] = turned(angle)
+    return open(v.x + x, v.z + z)
+  }
+  let angle = 0
+  if (!free(0)) {
+    const turn = Math.PI / 12
+    let side = 0,
+      k = 1
+    for (; k < 6 && !side; k++) side = free(k * turn) ? 1 : free(-k * turn) ? -1 : 0
+    if (!side) return
+    // Close in on the face itself, or the walk would weave along it.
+    let near = (k - 2) * turn,
+      far = near + turn
+    for (let i = 0; i < 4; i++) {
+      const middle = (near + far) / 2
+      if (free(side * middle)) far = middle
+      else near = middle
+    }
+    angle = side * far
+  }
+  const [x, z] = turned(angle)
+  v.x += x
+  v.z += z
 }
 // The plan and photographed berth differ. Apply the same local transform
 // to the model and the low camera route along each restaurant's aisle.
@@ -783,28 +939,64 @@ const bowCos = Math.cos(bow.local.angle * rad),
 // fixed lattice and fade to nothing at the rim, so none of them comes in with a jolt.
 const stride = 0.6,
   lattice = 0.12
-export function footing(x: number, z: number) {
+export function footing(x: number, z: number, low = false) {
   let sum = 0,
     total = 0
+  // A wall within reach is another level, not a step.
+  const here = floorAt({ x, z, low })
   for (let i = Math.ceil((x - stride) / lattice); i * lattice < x + stride; i++)
     for (let k = Math.ceil((z - stride) / lattice); k * lattice < z + stride; k++) {
       const px = i * lattice,
         pz = k * lattice
       const near = 1 - ((px - x) ** 2 + (pz - z) ** 2) / stride ** 2
       if (near <= 0) continue
-      sum += near * near * groundHeight(px, pz)
+      const height = floorAt({ x: px, z: pz, low })
+      if (Math.abs(height - here) > 1) continue
+      sum += near * near * height
       total += near * near
     }
-  return sum / total
+  return total ? sum / total : here
 }
 // Height of the eye above the datum. Steps and terraces lift a visitor on foot.
 // From the air they no longer do, or the view would jolt while passing over.
-export function eyeLevel({ x, z, y }: { x: number; z: number; y: number }) {
+// The ground as it matters to low flight. Terraces and platforms round off with
+// height, or every edge would jolt the eye while passing over.
+function rolling(x: number, z: number, reach: number) {
+  let sum = groundHeight(x, z) * 2,
+    total = 2
+  for (const [r, n] of [
+    [0.25, 6],
+    [0.5, 10],
+    [0.75, 14],
+    [1, 18],
+  ])
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n + r
+      const weight = 1.15 - r
+      sum += weight * groundHeight(x + r * reach * Math.sin(a), z + r * reach * Math.cos(a))
+      total += weight
+    }
+  return sum / total
+}
+export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
+  if (low) return y + footing(x, z, true)
   const u = Math.max(0, Math.min(1, (y - 12) / 48))
-  return u < 1 ? y + footing(x, z) * (1 - u * u * (3 - 2 * u)) : y
+  if (u === 1) return y
+  // Below eye level a height is a flight over the river, counted from the street.
+  if (y < 1) return y + groundHeight(x, z)
+  // Leaving the ground, the edge of the quay softens from a wall to a slope.
+  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3)),
+    soar = t * t * (3 - 2 * t)
+  const ground =
+    (soar < 1 ? footing(x, z) * (1 - soar) : 0) +
+    (soar > 0 ? (rolling(x, z, Math.min(8, y - walkingEye)) + quayDepth(x, z)) * soar : 0)
+  return y + ground * (1 - u * u * (3 - 2 * u))
 }
 export function flightFloor(x: number, z: number) {
-  if (x < -21 && x > -212 && Math.abs(z - banks(x)) < 42) return -6.1
+  // Open water, from the foot of the bridge to both ends of the drawn river.
+  const off = Math.abs(z - banks(x))
+  if (off < 42 && ((x < -21 && x > -212) || (x > 34 && x < 400) || (x < -285 && x > -840))) return -6.1
+  if (off < 35 && x > 24 && x <= 34) return -6.1
   // Clear flight across the blue landing. Approach from open water
   // between the striped standards and stop short of the planted stair.
   if (x < -33 && x > -40 && z > 45 && z < 56) {
@@ -843,7 +1035,7 @@ export function flightFloor(x: number, z: number) {
   if (x < -25 && x > -50 && z > 0 && z < 64 && (x > -30 || z - banks(x) > 53)) return -3.74
   return 1.7
 }
-export type View = { x: number; z: number; y: number; yaw: number; pitch: number }
+export type View = Spot & { y: number; yaw: number; pitch: number }
 export type Stop = View & { name: string; zone: string; ref: string; photo: string; note: string }
 function stop(
   name: string,

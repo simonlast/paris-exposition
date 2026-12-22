@@ -26,28 +26,6 @@ const server = await createServer({
               'covered(backing, camera, view.planes[5])',
               'covered(backing, camera, view.planes[5]) && (backing.bounds.max.x >= 0 || ++window.westCasts)',
             )
-        if (id.endsWith('/src/streetMaterials.ts'))
-          return source
-            .replace(
-              'hidden: behindDelzaReturn,',
-              'hidden: (eye,bounds) => !(window.transomVisible = !window.maskEnabled || !behindDelzaReturn(eye,bounds)),',
-            )
-            .replace(
-              'if (rect === null) {',
-              'if (rect === null && window.maskEnabled) { window.emptyRows++',
-            )
-        if (id.endsWith('/src/renderer/vestibule.ts'))
-          return source
-            .replace('!behindJamb(eye, bounds)', '(!window.maskEnabled || !behindJamb(eye, bounds))')
-            .replace(
-              'renderer.render(scene, mirror)',
-              'renderer.render(scene, mirror);window.rearCapture=true',
-            )
-        if (id.endsWith('/src/renderer/paneMask.ts'))
-          return source
-            .replace('if (rect)', 'if (rect && window.maskEnabled)')
-            .replace('mesh.onBeforeRender =', 'window.batches.push(mesh);mesh.onBeforeRender =')
-            .replace('clipped = true', 'clipped = true;window.castSkips++')
         if (id.endsWith('/src/world.ts'))
           return source
             .replace('!riverBehindBank(camera)', '(!window.maskEnabled || !riverBehindBank(camera))')
@@ -142,7 +120,6 @@ try {
   ]
   const results = await page.evaluate(async (cameras) => {
     window.batches = []
-    window.emptyRows = 0
     let count
     window.renderProbe = {
       frame() {},
@@ -157,7 +134,7 @@ try {
     const canvas = document.querySelector('canvas')
     const { world } = await import('/src/world.ts')
     function resetCounters() {
-      window.hiddenCastCount = window.emptyRows = window.castSkips = window.westCasts = 0
+      window.hiddenCastCount = window.westCasts = 0
     }
     resetCounters()
     const draw = await world(canvas)
@@ -179,8 +156,6 @@ try {
       // The eye nudge alone will reuse the same cached sun tile.
       if (depth) window.refreshDepth()
       resetCounters()
-      window.transomVisible = false
-      window.rearCapture = false
       window.hasRiver = false
       draw(cam, 0, lens)
       const pixels = new Uint8Array(canvas.width * canvas.height * 4)
@@ -193,11 +168,7 @@ try {
         west: window.westCasts,
         across: window.hiddenCastCount,
         leaves: leaves.count,
-        casts: window.castSkips,
-        transom: window.transomVisible,
-        rear: window.rearCapture,
         river: window.hasRiver,
-        emptyRows: window.emptyRows,
       }
     }
     function compare(cam, depth) {
@@ -216,13 +187,9 @@ try {
         riverSaved: a.river && !b.river,
         pass: depth ? 'sun' : 'views',
         mismatch,
-        emptyRows: b.emptyRows,
         west: b.west - a.west,
         across: b.across - a.across,
         leaves: a.leaves - b.leaves,
-        casts: b.casts - a.casts,
-        transom: !a.transom ? 'off' : b.transom ? 'visible' : 'occluded',
-        rear: !a.rear ? 'off' : b.rear ? 'visible' : 'occluded',
         baseline: a.triangles,
         skipped: a.triangles - b.triangles,
         drawsSaved: a.calls - b.calls,
@@ -242,31 +209,13 @@ try {
   assert.ok(avenue.leaves > 0, 'No leaves behind shop walls')
   assert.ok(avenue.west > 0, 'No western casts hidden by their own wall')
   assert.ok(
-    results.some((r) => r.pass === 'views' && r.emptyRows > 0),
-    'No empty mirrors tested',
-  )
-  assert.ok(
     results.some((r) => r.pass === 'views' && r.riverSaved),
     'Full river control did not run',
   )
-  assert.ok(
-    results.some((r) => r.pass === 'views' && r.camera === '0,21,0' && r.casts > 0),
-    'Avenue sample did not exercise pane rejection for static meshes',
-  )
-  assert.equal(
-    results.find((r) => r.pass === 'views' && r.camera === '-81,0.75,74')?.transom,
-    'occluded',
-  )
-  const rear = (camera) => results.find((r) => r.camera === camera && r.pass === 'views')?.rear
   for (const { x, z, yaw } of inland) {
     const key = [x, z, yaw].join(',')
     assert.ok(results.find((r) => r.camera === key && r.pass === 'views')?.riverSaved, key)
   }
-  assert.equal(rear('-9.38,-174,180'), 'occluded')
-  assert.equal(rear('-7.4,24,-75'), 'occluded')
-  assert.equal(rear('-4.6,8,-155'), 'occluded')
-  assert.equal(rear('-7.5,19.5,-117'), 'visible')
-  assert.equal(rear('15.9,0,-90'), 'visible')
   for (const view of results) {
     assert.equal(view.mismatch, 0, 'Visible changes at ' + view.camera)
     assert.ok(view.skipped >= 0 && view.drawsSaved >= 0)

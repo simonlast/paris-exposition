@@ -1,7 +1,9 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
+import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
-import { eastApron, farBank, northApron, westApron, type View } from '../model.ts'
+import { outline } from '../fair.ts'
+import { eastApron, farBank, farWest, northApron, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -15,6 +17,8 @@ const omitOpaqueMap: T.Mesh['onBeforeShadow'] = (_renderer, _scene, _eye, _sun, 
   if (depth instanceof T.MeshDepthMaterial && depth.alphaTest === 0 && !depth.alphaHash) depth.map = null
 }
 
+trimsOnly(omitOpaqueMap)
+
 // compileAsync on the colour scene omits Three's shadow materials. Both
 // ordinary and instanced casters can first enter the sun's frustum during
 // a walk. Prepare one representative per depth shader with the real lights.
@@ -26,6 +30,18 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
     if (!(mesh instanceof T.Mesh) || !mesh.castShadow) return
     const m = mesh.material
     if (!(m instanceof T.MeshStandardMaterial)) return
+    if (mesh.customDepthMaterial) {
+      const { customDepthMaterial: own } = mesh
+      if (variants.has(own.uuid)) return
+      variants.add(own.uuid)
+      const like = new (mesh instanceof T.InstancedMesh ? T.InstancedMesh : T.Mesh)(
+        mesh.geometry,
+        own,
+        1,
+      )
+      group.add(like)
+      return
+    }
     // drawAlike turns some single meshes into sets of one.
     const instanced = !!(mesh as T.InstancedMesh).isInstancedMesh
     const { instanceColor } = mesh as T.InstancedMesh
@@ -75,7 +91,7 @@ const deckLight = `
 // frame z+.1x=±55.70, its transverse distance is .30/sqrt(1.01) m
 // inside the nominal bank line. Retain both interrupted apron openings.
 export const bankOpenings = [
-  [-68, northApron.end],
+  [farWest.start, northApron.end],
   [westApron.start, eastApron.underHall],
 ] as const
 const [northGap, southGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
@@ -99,17 +115,29 @@ const bankLight = `
 
 // Three gives each shadow map a colour picture four bytes deep that nothing
 // reads. One byte is the least the browser accepts, and saves 150 MB here.
-function shadowTarget({ mapSize: { x, y } }: T.LightShadow) {
-  const depth = new T.DepthTexture(x, y, T.UnsignedIntType)
+function shadowTarget(
+  { mapSize: { x, y } }: T.LightShadow,
+  type: T.TextureDataType = T.UnsignedIntType,
+) {
+  const depth = new T.DepthTexture(x, y, type)
   depth.compareFunction = T.LessEqualCompare
   depth.minFilter = depth.magFilter = T.LinearFilter
   return new T.WebGLRenderTarget(x, y, { format: T.RedFormat, depthTexture: depth })
 }
 
-// One map of every building, tree and lamp on the site. The walking sun is
-// fixed, so it is drawn once while loading and costs one filtered lookup.
-// Low sun foreshortens the plan: 816 m of avenue lies along the long side.
-const siteBounds = new T.Box3(new T.Vector3(-190, -9, -240), new T.Vector3(190, 34, 640))
+// One map of every building, tree and lamp, for views from the air and for
+// all that lies more than 48 m away. The walking sun is fixed, so it is drawn
+// once while loading and costs one filtered lookup. The lower three quarters
+// hold the whole fair, from the Alma to the Concorde, at about a hand's breadth
+// a texel. The top quarter holds the city around it, coarsely, because shadows
+// that end at a line look worse than soft ones. Two bytes of depth resolve
+// 2 cm over the fair, and keep the map as light as one half its size.
+const siteSize = 8192
+const share = 0.75
+const fairCorners = outline.flatMap(([x, z]) => [new T.Vector3(x, -9, z), new T.Vector3(x, 36, z)])
+const cityCorners = [-1500, 1100].flatMap((x) =>
+  [-1200, 1500].flatMap((z) => [new T.Vector3(x, -9, z), new T.Vector3(x, 60, z)]),
+)
 function siteSun(light: T.DirectionalLight) {
   const { shadow } = new T.DirectionalLight()
   const position = new T.Vector3(),
@@ -122,85 +150,115 @@ function siteSun(light: T.DirectionalLight) {
   const speck = new T.WebGLRenderTarget(1, 1)
   const uniforms = {
     siteMap: { value: null as T.Texture | null },
-    siteMatrix: { value: shadow.matrix },
+    siteMatrix: { value: new T.Matrix4() },
     siteTexel: { value: new T.Vector3() },
+    cityMatrix: { value: new T.Matrix4() },
+    cityTexel: { value: new T.Vector3() },
   }
-  shadow.mapSize.set(8192, 4096)
-  shadow.map = shadowTarget(shadow)
+  shadow.mapSize.set(siteSize, siteSize)
+  const map = (shadow.map = shadowTarget(shadow, T.UnsignedShortType))
+  // Each part clears and fills its own band.
+  map.scissorTest = true
+  const viewport = shadow.getViewport(0)
+  const parts = [
+    {
+      corners: fairCorners,
+      matrix: uniforms.siteMatrix,
+      texel: uniforms.siteTexel,
+      from: 0,
+      height: share,
+    },
+    {
+      corners: cityCorners,
+      matrix: uniforms.cityMatrix,
+      texel: uniforms.cityTexel,
+      from: share,
+      height: 1 - share,
+    },
+  ]
   const corner = new T.Vector3()
   function render(renderer: T.WebGLRenderer, scene: T.Scene, direction: T.Vector3, layers: T.Layers) {
     const { camera } = shadow
     const near = light.shadow
     position.copy(light.position)
     centre.copy(light.target.position)
-    siteBounds.getCenter(light.target.position)
-    light.position.copy(light.target.position).addScaledVector(direction, 700)
-    light.updateMatrixWorld()
-    light.target.updateMatrixWorld()
-    camera.position.copy(light.position)
-    camera.lookAt(light.target.position)
-    camera.updateMatrixWorld()
-    const box = new T.Box3()
-    for (let i = 0; i < 8; i++) {
-      corner.set(
-        i & 1 ? siteBounds.max.x : siteBounds.min.x,
-        i & 2 ? siteBounds.max.y : siteBounds.min.y,
-        i & 4 ? siteBounds.max.z : siteBounds.min.z,
-      )
-      box.expandByPoint(corner.applyMatrix4(camera.matrixWorldInverse))
-    }
-    Object.assign(camera, {
-      left: box.min.x,
-      right: box.max.x,
-      bottom: box.min.y,
-      top: box.max.y,
-      near: -box.max.z - 5,
-      far: -box.min.z + 5,
-    })
-    camera.updateProjectionMatrix()
-    camera.layers.mask = layers.mask
-    uniforms.siteTexel.value.set(
-      1 / (box.max.x - box.min.x),
-      1 / (box.max.y - box.min.y),
-      1 / (camera.far - camera.near),
-    )
-    renderer.shadowMap.needsUpdate = true
-    light.shadow = shadow
     const target = renderer.getRenderTarget()
     renderer.setRenderTarget(speck)
-    renderer.render(scene, blind)
+    light.shadow = shadow
+    camera.layers.mask = layers.mask
+    for (const { corners, matrix, texel, from, height } of parts) {
+      new T.Box3().setFromPoints(corners).getCenter(light.target.position)
+      light.position.copy(light.target.position).addScaledVector(direction, 1500)
+      light.updateMatrixWorld()
+      light.target.updateMatrixWorld()
+      camera.position.copy(light.position)
+      camera.lookAt(light.target.position)
+      camera.updateMatrixWorld()
+      const box = new T.Box3()
+      for (const c of corners) box.expandByPoint(corner.copy(c).applyMatrix4(camera.matrixWorldInverse))
+      Object.assign(camera, {
+        left: box.min.x,
+        right: box.max.x,
+        bottom: box.min.y,
+        top: box.max.y,
+        near: -box.max.z - 5,
+        far: -box.min.z + 5,
+      })
+      camera.updateProjectionMatrix()
+      texel.value.set(
+        1 / (box.max.x - box.min.x),
+        1 / (box.max.y - box.min.y),
+        1 / (camera.far - camera.near),
+      )
+      viewport.set(0, from, 1, height)
+      map.scissor.set(0, from * siteSize, siteSize, height * siteSize)
+      renderer.shadowMap.needsUpdate = true
+      renderer.render(scene, blind)
+      matrix.value.copy(shadow.matrix)
+    }
     renderer.setRenderTarget(target)
     light.shadow = near
     light.position.copy(position)
     light.target.position.copy(centre)
     light.updateMatrixWorld()
     light.target.updateMatrixWorld()
-    uniforms.siteMap.value = shadow.map!.depthTexture
+    uniforms.siteMap.value = map.depthTexture
   }
   return { uniforms, render }
 }
 // Filter over 0.1 to 0.2 m, close to the penumbra of a lamp or cornice at
 // this distance. siteTexel converts metres to map units.
 const siteLight = `
-  uniform highp sampler2DShadow siteMap;
-  uniform mat4 siteMatrix;
-  uniform vec3 siteTexel;
   float farWeight(vec2 uv){
     vec2 e=abs(uv-.5);
     float inside=smoothstep(.29,${fadeEnd},shadowFocus.z*length(uv-shadowFocus.xy));
     return max(inside,smoothstep(.46,.495,max(e.x,e.y)));
   }
-  float siteLight(vec3 p,vec3 n,vec3 sun){
-    vec4 q=siteMatrix*vec4(p+n*.09+sun*.05,1.);
-    vec3 s=q.xyz/q.w;
-    if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
-    s.z-=.06*siteTexel.z;
-    vec2 r=siteTexel.xy*.15;
+  // Five samples in one band of the map. The band ends at its last whole texel.
+  float bandLight(vec3 s,vec2 r,float from,float height){
     float a=.3927*quadCorner();
     vec2 k=vec2(cos(a),sin(a));
+    s.y=from+height*clamp(s.y,r.y+${(1 / siteSize).toFixed(6)},1.-r.y-${(1 / siteSize).toFixed(6)});
+    r.y*=height;
     return .2*(texture(siteMap,s)
       +texture(siteMap,vec3(s.xy+r*k,s.z))+texture(siteMap,vec3(s.xy-r*k,s.z))
       +texture(siteMap,vec3(s.xy+r*vec2(-k.y,k.x),s.z))+texture(siteMap,vec3(s.xy+r*vec2(k.y,-k.x),s.z)));
+  }
+  float siteLight(vec3 p,vec3 n,vec3 sun){
+    vec3 s=(siteMatrix*vec4(p+n*(.09+.2*grazing(n,sun))+sun*.05,1.)).xyz;
+    vec2 rim=min(s.xy,1.-s.xy)/siteTexel.xy;
+    // Hand over to the coarse map of the city over the last 20 m.
+    float fine=s.z<0.||s.z>1. ? 0. : smoothstep(1.,20.,min(rim.x,rim.y));
+    float light=0.;
+    if(fine>0.)light=fine*bandLight(vec3(s.xy,s.z-.06*siteTexel.z),siteTexel.xy*.15,0.,${share.toFixed(2)});
+    if(fine<1.){
+      s=(cityMatrix*vec4(p+n*(.5+.6*grazing(n,sun))+sun*.3,1.)).xyz;
+      rim=min(s.xy,1.-s.xy)/cityTexel.xy;
+      float held=s.z<0.||s.z>1. ? 0. : smoothstep(1.,120.,min(rim.x,rim.y));
+      if(held>0.)held*=1.-bandLight(vec3(s.xy,s.z-.3*cityTexel.z),cityTexel.xy*.6,${share.toFixed(2)},${(1 - share).toFixed(2)});
+      light+=(1.-fine)*(1.-held);
+    }
+    return light;
   }
 `
 
@@ -233,11 +291,30 @@ const sunShadow = `
     v=.5*(dFdx(odd.x*v)-dFdx((1.-odd.x)*v));
     return .5*(dFdy(odd.y*v)-dFdy((1.-odd.y)*v));
   }
-  // Leaves set fewer. Their own texture hides the grain.
-  #ifndef SUN_TAPS
+  // Leaves set fewer. Their own texture hides the grain, and their normals
+  // are those of the crown, so they keep to a plain step off the leaf.
+  #ifdef SUN_TAPS
+  #define SUN_STEP 1.
+  #else
   #define SUN_TAPS 16
+  #define SUN_STEP 0.
   #endif
   uniform vec2 shadowSpan;
+  uniform highp sampler2DShadow siteMap;
+  uniform mat4 siteMatrix;
+  uniform vec3 siteTexel;
+  uniform mat4 cityMatrix;
+  uniform vec3 cityTexel;
+  // A face that the sun only grazes runs many metres deep within one texel,
+  // and shades itself in saw teeth. Such faces are sampled from further out.
+  float grazing(vec3 n,vec3 sun){return 1.-smoothstep(.1,.4,dot(n,sun));}
+  // One metre along the normal, in the units of the crisp map. The map of the
+  // whole site lies on the same axes.
+  vec2 acrossSun(vec3 n){
+    return vec2(siteMatrix[0][0]*n.x+siteMatrix[1][0]*n.y+siteMatrix[2][0]*n.z,
+      siteMatrix[0][1]*n.x+siteMatrix[1][1]*n.y+siteMatrix[2][1]*n.z)/siteTexel.xy;
+  }
+  vec3 outward(vec3 n,vec3 sun){return vec3(acrossSun(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun){
     vec3 s=q.xyz/q.w;
     s.z+=bias;
@@ -246,6 +323,11 @@ const sunShadow = `
     float a=.39+.3927*corner;
     vec2 k=vec2(cos(a),sin(a)),j=vec2(-k.y,k.x);
     vec2 r=shadowSpan.x*vec2(.07);
+    // To clear a tilted plane, a disc needs its radius times the sine.
+    float sine=sqrt(max(0.,1.-pow(dot(n,sun),2.)));
+    vec3 lift=outward(n,sun)*sine;
+    float clear=.07*grazing(n,sun);
+    s+=lift*clear;
     vec3 far=1.-vec3(
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
@@ -257,10 +339,13 @@ const sunShadow = `
       return .25*(texture(map,vec3(s.xy+r*k,s.z))+texture(map,vec3(s.xy-r*k,s.z))
         +texture(map,vec3(s.xy+r*j,s.z))+texture(map,vec3(s.xy-r*j,s.z)));
     }
-    // A slanted face falls away under the wider filter.
-    float slope=clamp(dot(n,sun),.2,1.);
-    s.z-=wide*sqrt(1.-slope*slope)/slope*shadowSpan.y;
+    s+=SUN_STEP*lift*max(0.,wide-clear);
     r=vec2(max(least,wide*shadowSpan.x));
+    // Every sample is compared with the depth of the face at that spot, so a
+    // wide disc cannot shade its own face. Moving the whole disc out instead
+    // slid the shadow along a wall that the sun only grazes, and broke it up
+    // into blocks.
+    vec2 slope=(1.-SUN_STEP)*shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*acrossSun(n);
     // Each corner has a full disc of its own, turned and shifted to fall
     // between the samples of the others.
     a=vec4(0.,1.9,.95,2.85)[int(corner)];
@@ -268,7 +353,8 @@ const sunShadow = `
     k=vec2(cos(a),sin(a));
     float light=0.;
     for(int i=0;i<SUN_TAPS;i++){
-      light+=texture(map,vec3(s.xy+sqrt((float(i)+shift)/float(SUN_TAPS))*r*k,s.z));
+      vec2 off=sqrt((float(i)+shift)/float(SUN_TAPS))*r*k;
+      light+=texture(map,vec3(s.xy+off,s.z+dot(slope,off)));
       k=k*-.73737+vec2(-k.y,k.x)*.67549;
     }
     return light/float(SUN_TAPS);
@@ -286,11 +372,12 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: Retu
   // the conservative solid sections of the bridge and banks.
   const distant = (fn?: string) => {
     const point = 'cameraPosition + eyeOffset'
-    const far = `siteLight(${point}, geometryNormal * mat3(viewMatrix), solarDirection)`
-    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], geometryNormal * mat3(viewMatrix), solarDirection)`
+    const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
+    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
-      `quadMean(mix(${near}, ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far}, ${fade}))`,
+      // Where one map has all the weight, the other is not read.
+      `quadMean(mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}))`,
     )
   }
   const chunk = distant()

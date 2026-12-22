@@ -139,12 +139,13 @@ function pennants(h: number, odd: number) {
 }
 
 // The two lawns before the gate. The point beside the pavement and the edge
-// along it are measured in 696 and A46137S, which agree to half a metre. The
+// along it are measured in 696 and A46137S, which agree to half a metre.
+// The western lamp stands on the paving before the grass (A46137S). The
 // round end by the cedar is read from 696 alone, the far ends from the plan.
 const gateLawns: Record<string, [x: number, z: number][]> = {
   west: [
-    [-9.4, -197.3],
-    [-9.5, -237],
+    [-10.9, -198.1],
+    [-10.9, -237],
     [-28, -237],
     [-28, -214],
     [-17, -201.8],
@@ -176,19 +177,32 @@ export function forecourtGarden() {
       for (const side of both) {
         // No room is left beside the tourist office.
         if (k === 2 && s < 0 && side < 0) continue
-        hedge(x + side * 0.8, middle, 0.62, length, 0.92 + 0.07 * wave(k + 9 * side + s), 0)
-        lawn(x + side * 1.5, middle, 0.8, length, 0.03)
+        const h = 0.92 + 0.07 * wave(k + 9 * side + s)
+        if (side === s) {
+          hedge(x + side * 0.8, middle, 0.62, length, h, 0)
+          lawn(x + side * 1.5, middle, 0.8, length, 0.03)
+          continue
+        }
+        // Along the avenue it is one clipped hedge from door to door, which
+        // turns round the foot of the pillar. A46137S, CNAM-III-5.
+        const south = front - 1.1,
+          turn = front - run - 1.08
+        hedge(x - s, (south + turn - 0.62) / 2, 0.62, south - turn + 0.62, h, 0)
+        hedge(x + s * 0.53, turn - 0.31, 2.44, 0.62, h, 0)
+        lawn(x - s * 1.55, (south + turn - 1) / 2, 0.5, south - turn + 1, 0.03)
+        lawn(x + s * 0.2, turn - 0.86, 3.1, 0.5, 0.03)
       }
-      // Low planting at the foot of the corner tower. 696.
+      // The chain guards the grass on the side of the avenue.
+      chain(x - s * 1.95, front - 1.6, front - run + 1.6)
+      // The eastern corners had a rounded planting besides. 696.
+      if (s < 0) continue
       for (const [dx, dz, radius, h] of [
         [0, 0, 0.8, 0.85],
         [0.75, 0.3, 0.55, 0.6],
         [-0.7, 0.25, 0.6, 0.7],
         [0.1, -0.65, 0.5, 0.5],
       ])
-        bush(x - s * 1.1 + dx, front - run - 1.5 + dz, radius, h)
-      // The chain guards the grass on the side of the avenue.
-      chain(x - s * 1.72, front - 1.6, front - run + 1.6)
+        bush(x - s * 1.3 + dx, front - run - 2.1 + dz, radius, h)
     }
   // The carriageway. Two shut gates leave the middle open. A46338S.
   const [a, b, c, d] = forecourt.piers
@@ -208,13 +222,15 @@ export function forecourtGarden() {
     }
   for (const { x, z } of forecourt.lamps) avenueLamp(x, z)
   streetLamp(36.9, -209.4)
+  // By the kiosk beside Italy, in A45525.
+  streetLamp(-24.8, -138.9)
   // Beside the first western lamp, as in A46137S and A46138S.
-  changeSign(-7, -205, 2.6, 38)
-  writtenBoard(-10, -201.8, 38)
-  postcards(-11.5, -204.3, 60)
-  // CNAM-III-5: clipped boxes at the feet of the last gateway and a low iron
+  changeSign(-9.6, -202.9, 2.6, 38)
+  writtenBoard(-13.05, -199.5, 38)
+  postcards(-13.6, -203.6, 60)
+  // CNAM-III-5: a clipped box at the far foot of the last gateway and a low iron
   // fence before it. The fence ends short of the next gateway, to leave a way in.
-  for (const x of [29.72, 37.8]) hedge(x, -202.35, 1.5, 1.25, 1.1, 0)
+  hedge(37.8, -202.35, 1.7, 1.25, 1, 0)
   const line = [
     [43, -204.8],
     [30.2, -204.75],
@@ -265,7 +281,7 @@ export function forecourtTrees(): Planting[] {
   // The curved end of the Grand Palais stands close behind them.
   row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
-  trees.push({ x: -11.3, z: -198.7, height: 16, width: 0.84, angle: 1.1, airy: true })
+  trees.push({ x: -13.7, z: -196.8, height: 14.6, width: 1.02, angle: 1.1, airy: true })
   // The cedar that spreads over the lawn in 696.
   trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
   return trees

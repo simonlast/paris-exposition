@@ -88,7 +88,9 @@ test('Galerie · one near bay and its pier stay within their budget', () => {
     [crown, plain] = cost('gallery crown')
   console.log('Fascia, drawn, crown, plain triangles', fascia, drawn, crown, plain)
   assert.ok(fascia < 14000 && drawn <= 4)
-  assert.ok(crown < 42000 && plain < 10500)
+  // Every leaf is cut in flat facets, front and back. Five piers at most stand
+  // near enough to be drawn this way at once.
+  assert.ok(crown < 88000 && plain < 11600)
 })
 
 test('Galerie · the aisle runs from Pomone to La Maîtrise, and every opening leads into it', () => {

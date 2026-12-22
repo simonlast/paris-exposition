@@ -10,11 +10,11 @@ import { bar } from './life/seating.ts'
 import { ball, blend, fuse, limb, model, painted, slab, type Field, type V3 } from './southKit.ts'
 
 // Faded salmon, as in A47096S.
-const orange = 0xdac0b2,
+const orange = 0xd9b5a4,
   shade = 0xbd9886,
   pink = 0xddc6b8,
   cream = 0xe8dfc8,
-  blue = 0x9db1dc
+  blue = 0xb4bfd6
 const turn = Math.PI * 2
 
 // Vertex paint in the same packed layout as painted().
@@ -45,9 +45,9 @@ function octagon(y0: number, y1: number, a0: number, a1: number, colour: number)
 // striped along its folds and ends in a pale tip.
 export function beaconForm(h: number, tall: boolean) {
   const base = 0.82,
-    top = 0.53,
-    budWidth = 0.58
-  const budHeight = tall ? 1.43 : 1.2
+    top = 0.47,
+    budWidth = 0.49
+  const budHeight = tall ? 1.5 : 1.33
   const foot = 0.15,
     neck = h - budHeight,
     seam = neck - (tall ? 1.7 : 1.4)
@@ -64,7 +64,7 @@ export function beaconForm(h: number, tall: boolean) {
   }
   for (let i = 0; i < 8; i++) {
     const a = ((i + 0.5) * turn) / 8
-    parts.push(bar([spoke(a, foot, -0.004), spoke(a, neck, -0.004)], 0.017, blue, 0, 4))
+    parts.push(bar([spoke(a, foot, -0.004), spoke(a, neck, -0.004)], 0.011, blue, 0, 4))
   }
   // Orange points climb into the cream on alternate sides.
   for (let i = 0; i < 4; i++) {
@@ -90,12 +90,12 @@ export function beaconForm(h: number, tall: boolean) {
         path.push(spoke(((q + phase + t) * turn) / 4, y - dip * sink, 0.018 + 0.02 * sink))
       }
       // A moulding of two beads, the lower one darker.
-      parts.push(bar(path, 0.023, 0xf1e8d4, 0, 4))
+      parts.push(bar(path, 0.018, 0xfffaf0, 0, 4))
       parts.push(
         bar(
           path.map(([x, v, z]): V3 => [x, v - 0.036, z]),
-          0.018,
-          0xd4b798,
+          0.013,
+          0xeadac0,
           0,
           3,
         ),
@@ -127,14 +127,20 @@ export function beaconForm(h: number, tall: boolean) {
   const profile = [
     [0, 0.6],
     [0.07, 0.63],
-    [0.2, 0.75],
-    [0.34, 0.89],
-    [0.47, 0.98],
-    [0.58, 1],
-    [0.68, 0.95],
-    [0.77, 0.82],
-    [0.84, 0.66],
-    [0.9, 0.42],
+    [0.13, 0.7],
+    [0.2, 0.78],
+    [0.27, 0.86],
+    [0.34, 0.92],
+    [0.41, 0.965],
+    [0.48, 0.99],
+    [0.55, 1],
+    [0.62, 0.985],
+    [0.68, 0.945],
+    [0.74, 0.88],
+    [0.79, 0.79],
+    [0.84, 0.67],
+    [0.875, 0.56],
+    [0.9, 0.46],
   ]
   const xyz: number[] = [],
     idx: number[] = []
@@ -157,15 +163,15 @@ export function beaconForm(h: number, tall: boolean) {
   const bud = new T.BufferGeometry()
   bud.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   bud.setIndex(idx)
+  bud.computeVertexNormals()
   const flat = bud.toNonIndexed()
-  flat.computeVertexNormals()
   parts.push(
     toned(flat, (i) => {
       const cell = Math.floor(i / 6),
         k = (cell % n) % each,
         row = Math.floor(cell / n)
       // The salmon narrows to a point at the head of each petal.
-      const trim = row > 7 ? 2 : row > 6 ? 1 : 0
+      const trim = row > 14 ? 2 : row > 12 ? 1 : 0
       return k >= 4 + trim && k < each - trim ? 0xd0aa98 : 0xece4d3
     }),
   )
@@ -527,44 +533,51 @@ function plinth(w: number, h: number, d: number) {
   return fuse(painted(lower, 0xbdb8ac), painted(upper, 0xd9d5ca))
 }
 
-export function lambertStand(garden: Garden) {
+// One run of trellis from a to b with its rosettes. `foot` is the ground there.
+export function trellisRun(
+  a: readonly [number, number],
+  b: readonly [number, number],
+  blooms: readonly number[],
+  foot: number,
+) {
   // Local x follows the run and the front faces its left-hand side.
-  for (const { a, b, blooms } of trellis) {
-    const du = b[0] - a[0],
-      dv = b[1] - a[1],
-      length = Math.hypot(du, dv)
-    const bearing = (Math.atan2(dv, du) * 180) / Math.PI
-    const foot = turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03
-    relief(
-      'lambert-lattice-' + length.toFixed(2),
-      () => lattice(length),
-      (a[0] + b[0]) / 2,
-      foot,
-      (a[1] + b[1]) / 2,
-      1,
-      1,
-      1,
-      0xffffff,
-      bearing,
-    )
-    // Rosettes on both faces, so either side of the run reads.
-    const nu = -dv / length,
-      nv = du / length
-    for (const t of blooms)
-      for (const s of [1, -1])
-        relief(
-          'lambert-shell',
-          rosetteForm,
-          a[0] + (du * t) / length + nu * 0.05 * s,
-          foot + 0.71,
-          a[1] + (dv * t) / length + nv * 0.05 * s,
-          0.98,
-          1,
-          1,
-          0xffffff,
-          bearing + (s > 0 ? 0 : 180),
-        )
-  }
+  const du = b[0] - a[0],
+    dv = b[1] - a[1],
+    length = Math.hypot(du, dv)
+  const bearing = (Math.atan2(dv, du) * 180) / Math.PI
+  relief(
+    'lambert-lattice-' + length.toFixed(2),
+    () => lattice(length),
+    (a[0] + b[0]) / 2,
+    foot,
+    (a[1] + b[1]) / 2,
+    1,
+    1,
+    1,
+    0xffffff,
+    bearing,
+  )
+  // Rosettes on both faces, so either side of the run reads.
+  const nu = -dv / length,
+    nv = du / length
+  for (const t of blooms)
+    for (const s of [1, -1])
+      relief(
+        'lambert-shell',
+        rosetteForm,
+        a[0] + (du * t) / length + nu * 0.05 * s,
+        foot + 0.71,
+        a[1] + (dv * t) / length + nv * 0.05 * s,
+        0.98,
+        1,
+        1,
+        0xffffff,
+        bearing + (s > 0 ? 0 : 180),
+      )
+}
+export function lambertStand(garden: Garden) {
+  for (const { a, b, blooms } of trellis)
+    trellisRun(a, b, blooms, turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03)
   relief('lambert-carcass', carcass, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (const { u, v, y, r } of pots)
     relief('lambert-pot', pot, u, y - potHeight * 0.86, v, r / 0.88, potHeight, r / 0.88, 0xe4dfd2)

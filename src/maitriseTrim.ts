@@ -1,9 +1,35 @@
-import { bush, conifer, lawn as sward, mound, turfed } from './gardens.ts'
+import { grow, type Seedling } from './bedding.ts'
+import { maitriseBank } from './flowerBeds.ts'
+import { bush, conifer, mound, turfed } from './gardens.ts'
+import {
+  bowed,
+  figureLawn,
+  fountain,
+  frontPlot,
+  gardenEnds,
+  inFrontPlot,
+  lawnEdge,
+  lawnPlot,
+  roseBeds,
+  terrace,
+  terraceEdge,
+} from './maitriseGarden.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
-import { ExtrudeGeometry, Shape, Vector2, BufferGeometry, Float32BufferAttribute } from 'three'
-import { box, beam, group, both, relief } from './kit.ts'
+import {
+  ExtrudeGeometry,
+  Path,
+  Shape,
+  TorusGeometry,
+  Vector2,
+  Vector3,
+  CatmullRomCurve3,
+  BufferGeometry,
+  Float32BufferAttribute,
+} from 'three'
+import { box, beam, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
-import { frontPlot, terrace, gardenEnds, terraceEdge } from './maitriseGarden.ts'
+import { dice } from './southKit.ts'
+import { post } from './maitriseGoods.ts'
 import { walk } from './galerie/layout.ts'
 
 const stone = 0xcdc3af,
@@ -20,8 +46,12 @@ function landing() {
     [rear, north],
     [rear, terrace.aisleEnd],
     [gardenEnds[0].right, terrace.aisleEnd],
-    [gardenEnds[0].right, south],
-    [terraceEdge(south), south],
+    ...Array.from({ length: 17 }, (_, i): [number, number] => {
+      const x = gardenEnds[0].right + ((gardenEnds[0].left - gardenEnds[0].right) * i) / 16
+      return [x, south + bowed(x)]
+    }),
+    [45.05, south],
+    [45.05, 238.6],
     [50.9, 233.04],
     [50.9, 231.04],
     [51.38, 231.04],
@@ -81,6 +111,132 @@ function flight(x: number, z: number, across: number, bearing: number) {
   })
 }
 
+// Treads that follow the bow of the terrace, between a sloping cheek on the
+// pavilion's side and a low wall on the other.
+function bowedFlight() {
+  const { left, right } = gardenEnds[0]
+  for (let i = 0; i < count - 1; i++) {
+    const out = run - i * tread
+    relief(
+      'maitrise-tread-' + i,
+      () => {
+        const n = 20
+        const edge = (d: number) =>
+          Array.from({ length: n + 1 }, (_, k) => {
+            const x = left + ((right - left) * k) / n
+            return new Vector2(x - left, -(bowed(x) + d))
+          })
+        return new ExtrudeGeometry(new Shape([...edge(-0.4), ...edge(out).reverse()]), {
+          depth: ((i + 1) * height) / count,
+          bevelEnabled: false,
+        }).rotateX(-Math.PI / 2)
+      },
+      left,
+      0,
+      south,
+      1,
+      1,
+      1,
+      0xe2dac9,
+    )
+    // A rounded nosing whose shadow draws each step. A47095.
+    relief(
+      'maitrise-nosing-' + i,
+      () => {
+        const n = 20
+        const edge = (d: number) =>
+          Array.from({ length: n + 1 }, (_, k) => {
+            const x = left + ((right - left) * k) / n
+            return new Vector2(x - left, -(bowed(x) + d))
+          })
+        return new ExtrudeGeometry(new Shape([...edge(out - 0.12), ...edge(out + 0.035).reverse()]), {
+          depth: 0.032,
+          bevelEnabled: true,
+          bevelSize: 0.008,
+          bevelThickness: 0.008,
+          bevelSegments: 2,
+        }).rotateX(-Math.PI / 2)
+      },
+      left,
+      ((i + 1) * height) / count - 0.038,
+      south,
+      1,
+      1,
+      1,
+      0xefe9dc,
+    )
+  }
+  const cheek = () => {
+    const s = new Shape([
+      new Vector2(-0.6, 0),
+      new Vector2(run + 0.5, 0),
+      new Vector2(run + 0.5, 0.1),
+      new Vector2(0.1, height + 0.1),
+      new Vector2(-0.6, height + 0.1),
+    ])
+    return new ExtrudeGeometry(s, {
+      depth: 0.36,
+      bevelEnabled: true,
+      bevelSize: 0.015,
+      bevelThickness: 0.015,
+      bevelSegments: 1,
+    })
+  }
+  relief('maitrise-bowed-cheek', cheek, left, 0, south, 1, 1, 1, stone, 90)
+  relief('maitrise-bowed-cheek', cheek, right + 0.36, 0, south + bowed(right), 1, 1, 1, stone, 90)
+  const long = south + bowed(right) - terrace.aisleEnd
+  box(right + 0.1, 0, terrace.aisleEnd + long / 2, 0.24, height + 0.42, long, stone)
+  box(right + 0.1, height + 0.42, terrace.aisleEnd + long / 2, 0.32, 0.06, long, coping)
+}
+// A small drinking fountain: a stone block with an arched niche, a bronze
+// spout and a round basin at its foot. A47095, 0.8 m high.
+function drinkingFountain() {
+  const w = 0.62,
+    h = 0.82
+  const arch = new Shape([
+    new Vector2(-w / 2, 0),
+    new Vector2(w / 2, 0),
+    new Vector2(w / 2, h),
+    new Vector2(-w / 2, h),
+  ])
+  const niche = new Path()
+  niche.moveTo(-0.19, 0.1)
+  niche.lineTo(-0.19, 0.5)
+  niche.absarc(0, 0.5, 0.19, Math.PI, 0, true)
+  niche.lineTo(0.19, 0.1)
+  arch.holes.push(niche)
+  return new ExtrudeGeometry(arch, {
+    depth: 0.24,
+    bevelEnabled: true,
+    bevelSize: 0.012,
+    bevelThickness: 0.012,
+    bevelSegments: 2,
+    curveSegments: 10,
+  })
+}
+function fountainBlock() {
+  group(fountain.x, 0, fountain.z, 28, () => {
+    relief('maitrise-fountain', drinkingFountain, 0, 0, -0.1, 1, 1, 1, 0xc9c1ae)
+    box(0, 0, -0.14, 0.6, 0.8, 0.1, 0x8f8878)
+    // Hood of the niche, mask and spout.
+    relief(
+      'maitrise-hood',
+      () => new TorusGeometry(0.21, 0.028, 6, 16, Math.PI),
+      0,
+      0.5,
+      0.15,
+      1,
+      1,
+      1,
+      0xb5ad9a,
+    )
+    drum(0, 0.4, 0.0, 0.075, 0.16, 0x3f4a40, 10, 0.7)
+    beam(0, 0.45, 0.05, 0, 0.42, 0.18, 0.03, 0.03, 0x3f4a40)
+    drum(0, 0, 0.22, 0.25, 0.13, 0xb5ad9a, 20)
+    drum(0, 0.131, 0.22, 0.19, 0.004, 0x4a5350, 20)
+  })
+}
+
 function vase() {
   // A45572S gives the neck and shoulder, A45532S also exposes the short foot.
   return turned(
@@ -115,9 +271,7 @@ function terraceWorks() {
   relief('flag-maitrise-terrace', landing, head, 0, north, 1, 1, 1, 0xf0e8d6)
   flight(head, axis, half * 2, 0)
   for (const e of gardenEnds) {
-    flight((e.left + e.right) / 2, e.z, e.right - e.left, -e.sign * 90)
-    const start = terraceEdge(e.z)
-    rails((start + e.left) / 2, e.z - e.sign * 0.087, e.left - start, 0)
+    bowedFlight()
     const end = e.sign > 0 ? terrace.aisleEnd : e.z
     rails((rear + e.right) / 2, end - e.sign * 0.087, rear - e.right, 0)
   }
@@ -165,13 +319,57 @@ function lawn() {
   g.computeVertexNormals()
   return g
 }
-// The shaft cuts the inside of each planter. Root in the exposed
-// crescent beyond the fluting. Pl.194 shows a low clipped mass.
-function boxwood(x: number, z: number, dx: number, dz: number) {
-  const length = Math.hypot(dx, dz)
-  dx /= length
-  dz /= length
-  mound(x + 0.24 * dx, z + 0.24 * dz, 0.3, { y: 0.67, rim: 0.7, rise: 0.4, drop: 0.12, flowers: 'pale' })
+// A square marble box at the foot of each column, with clipped box in it.
+// A47206S and plate 194.
+function planter(x: number, z: number, bearing: number) {
+  group(x, 0, z, bearing, () => {
+    const w = 1.26,
+      h = 0.78
+    for (const s of both) {
+      box((s * (w - 0.1)) / 2, 0, 0, 0.1, h, w, white)
+      box(0, 0, (s * (w - 0.1)) / 2, w - 0.2, h, 0.1, white)
+    }
+    box(0, 0, 0, w - 0.2, h - 0.08, w - 0.2, 0x3a2f20)
+    // Loose plants, not a clipped hedge. A47095 and A47206S.
+    const tufts: Seedling[] = []
+    for (let i = 0; i < 25; i++) {
+      const u = ((i % 5) - 2) * 0.2 + 0.05 * Math.sin(i * 5.1),
+        v = (Math.floor(i / 5) - 2) * 0.2 + 0.05 * Math.sin(i * 7.7)
+      tufts.push({ x: u, y: h - 0.1, z: v, size: 0.34, height: 0.28 + 0.08 * Math.sin(i * 3.3), turn: i * 2.4, colour: 0xd4e4c4 })
+    }
+    grow('thicket', tufts)
+  })
+}
+const white = 0xf0ece2
+// The two loose dark spires against the south wall. Boughs stand out in uneven
+// tiers with the wall showing between them, and the tip leans. A47095.
+function fir(x: number, z: number, r: number, h: number, y: number, seed: number) {
+  const roll = dice(4709 + seed)
+  drum(x, y, z, 0.035, h * 0.9, 0x4a3b2c, 6, 0.3)
+  const tufts: Seedling[] = []
+  for (let up = 0.18, k = 0; up < h; k++) {
+    const t = up / h
+    const reach = r * (1 - t) ** 0.75 * (0.72 + 0.5 * roll()) + 0.05
+    const a = k * 2.4 + 0.5 * roll()
+    const lean = 0.06 * h * t * t
+    for (let d = 0.12; d <= reach + 0.06; d += 0.13) {
+      const e = d / (reach + 0.06)
+      tufts.push({
+        x: x + d * Math.cos(a) + lean,
+        y: y + up + 0.3 * d - 0.22 * d * e + 0.03 * roll(),
+        z: z + d * Math.sin(a),
+        size: 0.62 + 0.28 * roll(),
+        height: 0.85 + 0.35 * roll(),
+        turn: 6.3 * roll(),
+        tilt: new Vector3(0.85 * Math.cos(a), 0.75, 0.85 * Math.sin(a)).normalize(),
+        shade: 0.75 * (1 - e),
+        colour: roll() < 0.3 ? 0xc3d2b4 : 0xa9bfa4,
+      })
+    }
+    up += (0.05 + 0.04 * roll()) * (1 + 0.6 * t)
+  }
+  for (let i = 0; i < 4; i++) tufts.push({ x: x + 0.06 * h, y: y + h - 0.32 + 0.09 * i, z, size: 0.4, height: 1.1, turn: i * 2 })
+  grow('yew', tufts)
 }
 function planting() {
   // Pair of upright trees, then lower dense forms around the centre
@@ -192,8 +390,7 @@ function planting() {
     },
   )
   box(west - 0.037, 0, (wall + turf) / 2, 0.074, 0.1, wall - turf, stone)
-  box(41.4, 0, 240.3, 6.4, 0.114, 2.82, grass)
-  sward(41.4, 240.3, 6.4, 2.82, 0.12)
+  southLawn()
   box((head - run + west) / 2, 0, turf - 0.048, head - run - west, 0.117, 0.096, stone)
   for (const [z, span] of [
     [north, axis - half - 0.234 - north],
@@ -224,40 +421,178 @@ function planting() {
     const y = (z > wall ? 0.114 : level(x)) - 0.01,
       h = tip - y
     if (i === 2) bush(x, z, 0.8, h, y)
+    else if (z > wall) fir(x, z, 0.3 + 0.1 * h, h, y, i)
     else conifer(x, z, 0.26 + 0.11 * h, h, y)
   }
   // Loose shrubs of every height fill in beneath.
-  for (let i = 0; i < 9; i++)
-    bush(38.6 + 0.7 * i, 239.85 + 0.25 * Math.cos(i * 1.71), 0.55, 1.05 + 0.4 * Math.sin(i * 1.85), 0.1)
+  for (const [x, z, r, h] of [
+    [38.75, 239.75, 0.5, 0.85],
+    [39.7, 239.55, 0.55, 1.05],
+    [40.5, 239.7, 0.6, 1.3],
+    [41.25, 239.5, 0.55, 1.1],
+    [42.0, 239.75, 0.6, 1.25],
+    [43.75, 240.1, 0.75, 1.75],
+    [44.4, 239.7, 0.55, 1.3],
+    [43.35, 241.2, 0.4, 0.95],
+    [44.35, 240.9, 0.45, 1.05],
+  ]) {
+    // Dark and close, touching their neighbours, in the plate.
+    const clump: Seedling[] = []
+    for (let i = 0; i < 4; i++) {
+      const a = i * 2.4 + 5 * x,
+        q = i ? 0.55 * r : 0,
+        tall = h * (i ? 0.72 + 0.08 * i : 1.05)
+      clump.push({ x: x + q * Math.cos(a), y: 0.08, z: z + q * Math.sin(a) * 0.7, size: r / 0.62, height: tall / 1.3, turn: a, colour: 0xb4cbaa })
+    }
+    grow('thicket', clump)
+  }
   for (let i = 0; i < 9; i++) {
     const x = 38.5 + i * 0.7
     bush(x, 217.75 + 0.5 * Math.cos(i * 9.1), 0.6, 1.1 + 0.4 * Math.sin(i * 3.73), level(x) - 0.02)
   }
-  // The rounded plot in front, with a row of chairs before it in A47095.
-  const { x, z, w, d } = frontPlot
-  sward(x, z, w, d, 0.07)
-  box(x, -0.03, z, w, 0.095, d, grass)
-  for (let i = 0; i < 16; i++) {
-    const a = i * 2.39996,
-      t = Math.sqrt((i + 0.5) / 16)
-    bush(
-      x + Math.cos(a) * t * (w / 2 - 0.8),
-      z - 0.45 + Math.sin(a) * t * (d / 2 - 0.95),
-      0.75,
-      1.05 + 0.3 * Math.sin(i * 2.7),
-      0.06,
-    )
+  shrubbery()
+}
+function apron(key: string, line: [number, number][], y: number) {
+  const [x0, z0] = line[0]
+  relief(
+    key,
+    () =>
+      new ExtrudeGeometry(new Shape(line.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
+        depth: y,
+        bevelEnabled: false,
+      }).rotateX(-Math.PI / 2),
+    x0,
+    0,
+    z0,
+    1,
+    1,
+    1,
+    grass,
+  )
+  turfed(line, () => y)
+}
+function southLawn() {
+  const n = 26,
+    { west, east, back } = lawnPlot
+  const line: [number, number][] = [[west, back]]
+  for (let i = 0; i <= n; i++) {
+    const x = west + (east - west) * (i / n) ** 1.6
+    line.push([x, lawnEdge(x)])
   }
+  line.push([east, back])
+  apron('maitrise-south-lawn', line, 0.025)
+}
+// Smooth closed line through a few surveyed points.
+function smooth(points: [number, number][], out = 0) {
+  const curve = new CatmullRomCurve3(
+    points.map(([x, z]) => new Vector3(x, 0, z)),
+    true,
+  )
+  const line = curve.getPoints(72).slice(0, -1)
+  return line.map((p, i): [number, number] => {
+    const a = line[(i + line.length - 1) % line.length],
+      b = line[(i + 1) % line.length]
+    const l = Math.hypot(b.x - a.x, b.z - a.z)
+    return [p.x + (out * (b.z - a.z)) / l, p.z - (out * (b.x - a.x)) / l]
+  })
+}
+function figureGround() {
+  const outer = smooth(figureLawn, 0.24),
+    [x0, z0] = outer[0]
+  relief(
+    'flag-maitrise-lawn-edge',
+    () =>
+      new ExtrudeGeometry(new Shape(outer.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
+        depth: 0.1,
+        bevelEnabled: false,
+      }).rotateX(-Math.PI / 2),
+    x0,
+    0,
+    z0,
+    1,
+    1,
+    1,
+    0xe6ddca,
+  )
+  apron('maitrise-figure-lawn', smooth(figureLawn, 0), 0.13)
+  // The tall privet at the right of A45572S.
+  const stems: Seedling[] = []
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4,
+      q = 0.13 * Math.sqrt(i)
+    const h = 1.75 - 0.09 * i
+    stems.push({
+      x: 34.6 + q * Math.cos(a),
+      y: 0.1,
+      z: 210.6 + q * Math.sin(a),
+      size: 0.8 * h,
+      height: h,
+      turn: a,
+    })
+  }
+  grow('privet', stems)
+}
+function roses() {
+  for (const [k, { x, z, w, d }] of roseBeds.entries()) {
+    const s = k ? -1 : 1
+    const line = Array.from({ length: 48 }, (_, i): [number, number] => {
+      const a = (i * Math.PI) / 24,
+        c = Math.cos(a),
+        v = Math.sin(a)
+      const q = (Math.abs(c) ** 7 + Math.abs(v) ** 7) ** (-1 / 7)
+      return [x + (w / 2) * c * q, z + (d / 2) * v * q]
+    })
+    apron('maitrise-rose-lawn-' + k, line, 0.025)
+    maitriseBank({ x, z, w, d }, s)
+  }
+}
+// One deep mass of shrubs, chest high, with grass before it for the chairs.
+// A47095 and plate 193.
+function shrubbery() {
+  roses()
+  figureGround()
+
+  const { x, z, w, d } = frontPlot
+  const line = Array.from({ length: 40 }, (_, i): [number, number] => {
+    const a = (i * Math.PI) / 20,
+      c = Math.cos(a),
+      s = Math.sin(a)
+    const q = (Math.abs(c) ** 3 + Math.abs(s) ** 3) ** (-1 / 3)
+    return [x + (w / 2) * c * q, z + (d / 2) * s * q]
+  })
+  apron('maitrise-front-plot', line, 0.025)
+  const plants: Seedling[] = []
+  let k = 0
+  for (let px = x - w / 2; px < x + w / 2; px += 0.46)
+    for (let pz = z - d / 2; pz < z + d / 2; pz += 0.46) {
+      k++
+      const jx = px + 0.24 * Math.sin(k * 12.9),
+        jz = pz + 0.24 * Math.sin(k * 7.7 + 2)
+      if (!inFrontPlot(jx, jz, -0.45) || jz > z + d / 2 - 1.35) continue
+      const near = inFrontPlot(jx, jz, -1.0) && jz < z + d / 2 - 1.9
+      const h = (near ? 1.4 : 1.12) + 0.2 * Math.sin(k * 3.1) + 0.12 * Math.sin(jx * 1.9)
+      plants.push({
+        x: jx,
+        y: 0.03,
+        z: jz,
+        size: 0.92 + 0.14 * Math.sin(k * 5.3),
+        height: h / 1.3,
+        turn: k * 2.4,
+        colour: [0xe2ecd2, 0xe6e0c8, 0xcfdcc4][k % 3],
+      })
+    }
+  grow('thicket', plants)
 }
 // Called in the same frame as the pavilion. The terrace coordinates
 // retain the measured separation from gallery 50 in the district grid.
 export function maitriseTrim() {
   for (const s of both) {
-    boxwood(-9.635, 3.685 * s, -0.335, 0.185 * s)
-    boxwood(-3.565, 9.57 * s, -0.285, 0.27 * s)
+    planter(-9.72, 3.72 * s, 0)
+    planter(-3.44, 9.72 * s, 0)
   }
   group(-40.9, 0, -228.89, 0, () => {
     terraceWorks()
+    fountainBlock()
     maitriseFigure()
     planting()
   })
