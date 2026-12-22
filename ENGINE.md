@@ -300,6 +300,22 @@ Where a primitive covers only some samples of a pixel, centre interpolation may 
 
 The [blue boat](src/quayBoat.ts) puts flat deck lights and the landing in separate islands of a shared visibility texture. The 4.55 m platform sits between two deck rows with its own occluders, retaining 32 texels per metre. Use `node tools/boatDecks.mjs` after changing furniture or blockers. `tests/bow.test.mjs` verifies darkening at the actual eight foot locations and the surrounding 70 mm rings. The diagram in the photo only constrains the shape. The model provides the direct and indirect light. Use `npm run test:west -- bow` for the flight corridor and return.
 
+### Loading
+
+Heavy pavilions are built by the workers in [workshop](src/workshop/index.ts). A job in [jobs.ts](src/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
+
+Meanwhile `promenade()` in [district.ts](src/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
+
+Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphics card, so judge by the "Performance on a Mac GPU" workflow.
+
+### Graphics pipelines
+
+On the hosted Mac the longest part of loading is neither building nor downloading. The driver builds one pipeline for every pairing of a shader program with a target's pixel layout, and it does so at the first draw, one after another. `node tools/shaderCost.mjs --gpu` measured 46 ms for each large program there. Leaving out shadows, reflections, bounced light or haze barely changed that, so the number of programs matters more than their contents. Every new variant of a material costs load time.
+
+- Give any target that draws the city the shared layout in [viewTarget.ts](src/renderer/viewTarget.ts), so that it reuses the pipelines of the main view.
+- [prepare.ts](src/renderer/prepare.ts) compiles the opening view's surfaces first. It also draws the bridge and shops once into a few pixels while the workers are busy, so that their pipelines are ready before the first view.
+- That early draw needs every material in its final form. A new pass that changes all materials, as air and distant shadows do, belongs in `dress()` in [world.ts](src/world.ts). Otherwise the early work is thrown away and loading gets slower without a warning.
+
 ### Profiling the first build
 
 Use `node tests/construction.mjs` for nine uninstrumented browser builds. The browser version, section times per build and summary are saved in `.test/construction.json`. Set `QA_DIR` to retain separate trials. Use measured total elapsed times when comparing builds. Summing separate section medians can give a different result. Compare the median through assets and both builders as well as each section. For attribution run `QA_DIR=.test/profile node tests/construction.mjs --profile`. Open the resulting `construction.cpuprofile` in Chrome DevTools Performance. The terminal shows samples inside the district builder attributed to the closest project source, including time spent in libraries called by it. Locations refer to Vite's transformed modules. Sampling changes the timing. Keep the two runs separate.

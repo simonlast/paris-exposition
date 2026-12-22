@@ -34,7 +34,7 @@ export function sunlight(centre: T.Vector3, extent: number, layer: number, size 
       scene.overrideMaterial = oldMaterial
     }
   }
-  return { depth, matrix, update }
+  return { depth, matrix, update, target }
 }
 
 // Four hardware-filtered comparisons per sample, shared between the
