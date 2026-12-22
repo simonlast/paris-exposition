@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { Texture } from 'three'
+import { fitGroup, groups } from '../../src/fittedShops.ts'
 import {
   batikFinishes,
   decodeStock,
@@ -28,6 +29,14 @@ export const maxStock = read('max.bin', 'MAX', maxFinishes)
 export const kissStock = read('kiss.bin', 'Paul Kiss', kissFinishes)
 export const hebrardStock = read('hebrard.bin', 'Hébrard', hebrardFinishes)
 export const batikStock = read('batik.bin', 'Batik', batikFinishes)
+const unpacked = (url) => new Uint8Array(gunzipSync(readFileSync(url))).buffer
+export const boutiqueStock = Object.values(groups).flatMap((group) =>
+  fitGroup(
+    group,
+    new Texture(),
+    Object.fromEntries(Object.entries(group.shops).map(([name, shop]) => [name, unpacked(shop.mesh)])),
+  ),
+)
 // Every display, for the tests and tools that build the street in Node.
 export const displays = {
   simultane: Promise.resolve(simultaneStock),
@@ -37,4 +46,5 @@ export const displays = {
   kiss: Promise.resolve(kissStock),
   hebrard: Promise.resolve(hebrardStock),
   batik: Promise.resolve(batikStock),
+  boutiques: Promise.resolve(boutiqueStock),
 }

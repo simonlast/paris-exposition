@@ -13,6 +13,7 @@ import { fourruresMax } from './max.ts'
 import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
+import { boutique, boutiqueAt, goodsOf } from './fittedShops.ts'
 import { hebrard } from './hebrard.ts'
 import { tetard } from './tetard.ts'
 import { eastBay, eastEnd, eastPair } from './eastStock.ts'
@@ -580,6 +581,11 @@ function block(
       put(cube, bronze, iron, i * 1.815, 1.9545, -0.037, 0.061, 3.471, 0.115)
     }
     put(cube, stone, 0xbdb2a1, 0, 0.186, -0.058, 3.87, 0.089, 0.595)
+    const fitted = boutiqueAt(m.boutiques, side, sign, index, outer)
+    if (fitted) {
+      fitted.site.set(x, 2, z)
+      return boutique(put, m, plane, fitted)
+    }
     if (eastQuay && index === 2) return enamel(put, m, cube, plane)
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
     if (max) return fourruresMax(put, m, cube, plane, outer)
@@ -1214,6 +1220,7 @@ export function street(scene: T.Scene, m: Finishes) {
       site: new T.Vector3(11.25, 2, -46.5),
       stock: m.weil.filter((s) => !/wood|gloss/.test(s.geometry.name)),
     },
+    ...m.boutiques.map((shop) => ({ site: shop.site, stock: goodsOf(shop) })),
   ]
   return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, frustum: T.Frustum, fixed = false) => {
     for (const { site, stock } of displays) {

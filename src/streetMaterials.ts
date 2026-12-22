@@ -43,6 +43,7 @@ import hebrardPrintsURL from './hebrard.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
+import { loadBoutiques } from './fittedShops.ts'
 import {
   batikFinishes,
   enamelFinishes,
@@ -116,7 +117,7 @@ export async function streetMaterials(
     Record<
       'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'hebrard' | 'batik',
       ReturnType<typeof loadStock>
-    >
+    > & { boutiques: ReturnType<typeof loadBoutiques> }
   > = {},
 ) {
   const loader = new Pictures()
@@ -179,6 +180,7 @@ export async function streetMaterials(
     kiss,
     hebrard,
     batik,
+    boutiques,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -217,6 +219,7 @@ export async function streetMaterials(
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     displays.hebrard ?? loadStock(loader, hebrardURL, hebrardPrintsURL, 'Hébrard', hebrardFinishes),
     displays.batik ?? loadStock(loader, batikURL, batikPrintsURL, 'Batik', batikFinishes),
+    displays.boutiques ?? loadBoutiques(loader),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -629,6 +632,7 @@ export async function streetMaterials(
     kiss,
     hebrard,
     batik,
+    boutiques,
     linaSky,
     fanSky,
     deckSky,

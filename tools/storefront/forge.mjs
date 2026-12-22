@@ -7,6 +7,7 @@ export const lerp = (a, b, t) => a + (b - a) * t
 export const tau = 2 * Math.PI
 const bowl = [[0, 1], [0.35, 1], [0.7, 0.99], [0.94, 0.9], [1, 0.75], [0.94, 0.6], [0.7, 0.51], [0.35, 0.5], [0, 0.5]] // prettier-ignore
 const strokes = {
+  ' ': [],
   A: [[[0, 0], [0.5, 1], [1, 0]], [[0.2, 0.3], [0.8, 0.3]]],
   E: [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.52], [0.82, 0.52]]],
   F: [[[1, 1], [0, 1], [0, 0]], [[0, 0.52], [0.82, 0.52]]],
@@ -15,6 +16,18 @@ const strokes = {
   B: [[[0, 0], [0, 1]], bowl, [[0, 0.5], [0.4, 0.5], [0.75, 0.49], [0.96, 0.39], [1, 0.25], [0.96, 0.1], [0.75, 0.01], [0.4, 0], [0, 0]]],
   D: [[[0, 0], [0, 1]], [[0, 1], [0.4, 1], [0.78, 0.94], [1, 0.7], [1, 0.3], [0.78, 0.06], [0.4, 0], [0, 0]]],
   É: [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.52], [0.82, 0.52]], [[0.35, 1.15], [0.72, 1.3]]],
+  C: [[[1, 0.82], [0.85, 0.95], [0.5, 1], [0.15, 0.94], [0, 0.76], [0, 0.24], [0.15, 0.06], [0.5, 0], [0.85, 0.05], [1, 0.18]]],
+  G: [[[1, 0.82], [0.85, 0.95], [0.5, 1], [0.15, 0.94], [0, 0.76], [0, 0.24], [0.15, 0.06], [0.5, 0], [0.85, 0.05], [1, 0.2]], [[1, 0], [1, 0.45], [0.58, 0.45]]],
+  J: [[[1, 1], [1, 0.6], [1, 0.25], [0.85, 0.06], [0.5, 0], [0.15, 0.06], [0, 0.24]]],
+  M: [[[0, 0], [0, 1], [0.5, 0.3], [1, 1], [1, 0]]],
+  T: [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]],
+  V: [[[0, 1], [0.5, 0], [1, 1]]],
+  X: [[[0, 0], [1, 1]], [[0, 1], [1, 0]]],
+  Y: [[[0, 1], [0.5, 0.46], [1, 1]], [[0.5, 0.46], [0.5, 0]]],
+  Z: [[[0, 1], [1, 1], [0, 0], [1, 0]]],
+  È: [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.52], [0.82, 0.52]], [[0.65, 1.15], [0.28, 1.3]]],
+  "'": [[[0.5, 1], [0.35, 0.74]]],
+  '-': [[[0, 0.5], [1, 0.5]]],
   '.': [[[0.5, -0.02], [0.5, 0.06]]],
   K: [[[0, 0], [0, 1]], [[1, 1], [0.06, 0.45]], [[0.32, 0.6], [1, 0]]],
   L: [[[0, 1], [0, 0], [1, 0]]],
@@ -263,8 +276,9 @@ export function forge({ random }) {
     }
   }
   // Letters of cut plate, with their strokes mitred. slots gives each letter its
-  // left edge and its width, w the width of a stroke.
-  function lettering(o) {
+  // left edge and its width, w the width of a stroke. waist moves the middle bars,
+  // which gives a sign its period and its temper.
+  function lettering(o, { waist = 0.5, thick = 0.012 } = {}) {
     // Mitre each corner so that strokes meet as cut plate.
     const cut = (path, w) => {
       const closed = Math.hypot(path[0][0] - path.at(-1)[0], path[0][1] - path.at(-1)[1]) < 1e-6
@@ -287,18 +301,23 @@ export function forge({ random }) {
         const [[a, b], [c, d]] = [rows[i - 1], rows[i]]
         const face = (list, z) =>
           list.map(([x, y], j) => o.v(x, y, Array.isArray(z) ? z[j] : z, x / 0.3, y / 0.3))
-        o.f(...face([a, c, d, b], 0.012))
-        o.f(...face([a, c, c, a], [-0.012, -0.012, 0.012, 0.012]))
-        o.f(...face([d, b, b, d], [-0.012, -0.012, 0.012, 0.012]))
-        if (i === 1 && !closed) o.f(...face([b, a, a, b], [-0.012, -0.012, 0.012, 0.012]))
-        if (i === rows.length - 1 && !closed) o.f(...face([c, d, d, c], [-0.012, -0.012, 0.012, 0.012]))
+        o.f(...face([a, c, d, b], thick))
+        o.f(...face([a, c, c, a], [-thick, -thick, thick, thick]))
+        o.f(...face([d, b, b, d], [-thick, -thick, thick, thick]))
+        if (i === 1 && !closed) o.f(...face([b, a, a, b], [-thick, -thick, thick, thick]))
+        if (i === rows.length - 1 && !closed) o.f(...face([c, d, d, c], [-thick, -thick, thick, thick]))
       }
     }
+    const level = (v) =>
+      v <= 0.5 ? (v * waist) / 0.5 : v <= 1 ? waist + ((v - 0.5) * (1 - waist)) / 0.5 : v
     const write = (word, x, y, high, slots, w) =>
       [...word].forEach((c, i) => {
         const [a, wide] = slots(i, c)
         for (const path of strokes[c]) {
-          const line = path.map(([u, v]) => [x + a + w / 2 + u * (wide - w), y + w / 2 + v * (high - w)])
+          const line = path.map(([u, v]) => [
+            x + a + w / 2 + u * (wide - w),
+            y + w / 2 + level(v) * (high - w),
+          ])
           cut(path.length > 5 ? curve(line, 0.03) : line, w / 2)
         }
       })

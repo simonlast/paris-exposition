@@ -145,9 +145,11 @@ const walk = (dir) =>
   readdirSync(at(dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(dir + e.name + '/') : [dir + e.name],
   )
-const pictures = [...walk('public/'), ...readdirSync(at('src/')).map((f) => 'src/' + f)].filter((f) =>
-  /\.(jpe?g|png|webp|gif|ktx2)$/.test(f),
-)
+const pictures = [
+  ...walk('public/'),
+  ...readdirSync(at('src/')).map((f) => 'src/' + f),
+  ...walk('src/boutiques/'),
+].filter((f) => /\.(jpe?g|png|webp|gif|ktx2)$/.test(f))
 for (const f of pictures) {
   if (claimed.has(f) || Object.values(made).some((r) => r.test(f))) continue
   // A photograph's thumbnail, preview, crop and full scan share its name.

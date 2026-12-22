@@ -21,17 +21,17 @@
 |         8 | A. Leroy, Fourrures MAX                       | Photo    | CNAM-XI-23. L'Illustration: ermine cape                     | **done**      |
 |  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29                                      | first version |
 |   9 river | Le Bas Erès                                   | None     | Herbst 34                                                   | stand-in      |
-| 10 avenue | M. E. Duranton Fils                           | None     |                                                             | stand-in      |
+| 10 avenue | M. E. Duranton Fils                           | None     |                                                             | first version |
 |  10 river | E. Donion, prints                             | None     |                                                             | stand-in      |
 |        11 | Révillon, furs                                | Partly   | L'Illustration: papered interior with two figures by Imans  | stand-in      |
 | 12 avenue | Rustica on the plan, GIMEL on the sign        | Partly   | A45530. Herbst 13                                           | stand-in      |
 |  12 river | L'Art de l'Installation, lighting             | None     |                                                             | stand-in      |
 |        13 | Dupeyron, Fers émaillés                       | Photo    | CNAM-XI-17. Herbst 11                                       | **done**      |
 |        14 | Société des périodiques illustrés             | None     | Perhaps Herbst 27, Nos Loisirs                              | stand-in      |
-| 15 avenue | Baignol & Farjon, pens                        | None     | Surviving pens and boxes                                    | stand-in      |
+| 15 avenue | Baignol & Farjon, pens                        | None     | Surviving pens and boxes                                    | first version |
 |  15 river | P. Kiss, ironwork                             | Photo    | A45530: name and front. Clouzot 32: its grille and tables   | **done**      |
 |        16 | Sonia Delaunay and Heim                       | Photo    | CH-Simultane, MAD-Simultane, UB-Simultane                   | **done**      |
-|        17 | Librairie industrielle et des arts décoratifs | None     | Books it published are in libraries                         | stand-in      |
+|        17 | Librairie industrielle et des arts décoratifs | None     | Books it published are in libraries                         | first version |
 | 18 avenue | A. & P. Dony                                  | None     |                                                             | stand-in      |
 |  18 river | Henri Miault                                  | None     |                                                             | stand-in      |
 |        19 | Delza                                         | Photo    | A45530                                                      | first version |
@@ -51,9 +51,9 @@
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                   | stand-in      |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6                                        | first version |
 |  31 river | Mannati                                       | None     | Herbst 10                                                   | stand-in      |
-| 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive   | stand-in      |
+| 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive   | first version |
 |  32 river | Devambez, prints                              | None     |                                                             | stand-in      |
-| 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                             | stand-in      |
+| 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                             | first version |
 |  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8                                     | first version |
 |        34 | Pierre Imans, wax mannequins                  | Partly   | At an angle in MAD-Avenue. A trade card. Herbst 30          | stand-in      |
 |        35 | Guy Goguel                                    | None     |                                                             | stand-in      |
