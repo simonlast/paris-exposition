@@ -24,11 +24,7 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'CNAM-XI-26',
     name: 'L’Acropole · Oblique',
-<<<<<<< HEAD
-    scope: 'Folded windows and sign · bronze posts are simplified',
-=======
     scope: 'Folded windows and sign · inner fittings are estimates',
->>>>>>> origin/main
     plate: 'Cnum',
     stop: 1,
     x: 2.051,
@@ -99,7 +95,6 @@ export const survey: (Match & { scope: string })[] = [
     scope: 'Enamel front and shelves · colours estimated',
     plate: 'Cnum',
     stop: 1,
-<<<<<<< HEAD
     x: 17.601,
     z: -25.669,
     y: 1.72,
@@ -109,17 +104,6 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.806,
     fov: 47.084,
     shift: 0.0328,
-=======
-    x: 19.361,
-    z: -27.352,
-    y: 1.72,
-    eye: 1.747,
-    yaw: -115.311,
-    pitch: 0.033,
-    roll: -0.358,
-    fov: 31.022,
-    shift: 0.013,
->>>>>>> origin/main
     aspect: 916 / 639,
   },
   {
@@ -128,7 +112,6 @@ export const survey: (Match & { scope: string })[] = [
     scope: 'Sign, door and bowed windows · display is estimated',
     plate: 'Cnum',
     stop: 1,
-<<<<<<< HEAD
     x: 13.164,
     z: -50.654,
     y: 1.72,
@@ -138,17 +121,6 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0.091,
     fov: 31.617,
     shift: -0.1024,
-=======
-    x: 12.025,
-    z: -50.095,
-    y: 1.72,
-    eye: 1.712,
-    yaw: -169.134,
-    pitch: 5.102,
-    roll: 0.549,
-    fov: 42.945,
-    shift: -0.1447,
->>>>>>> origin/main
     aspect: 832 / 656,
   },
   {
@@ -207,7 +179,6 @@ export const survey: (Match & { scope: string })[] = [
     name: 'D.I.M. · South approach',
     scope: 'Front, sign and crests · shade was not lowered in April',
     stop: 0,
-<<<<<<< HEAD
     x: -6.427,
     z: 97.015,
     y: 1.72,
@@ -217,17 +188,6 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0.321,
     fov: 39.597,
     shift: -0.1014,
-=======
-    x: -4.426,
-    z: 96.761,
-    y: 1.72,
-    eye: 1.354,
-    yaw: 21.835,
-    pitch: -2.093,
-    roll: 0.817,
-    fov: 40.537,
-    shift: -0.0371,
->>>>>>> origin/main
     aspect: 8461 / 6108,
   },
 ]
