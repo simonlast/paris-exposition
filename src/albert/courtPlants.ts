@@ -74,7 +74,7 @@ function roundBed() {
         y: 0.11,
         z,
         size: 0.8 + 0.3 * dice(n + 60),
-        height: 0.95 + 0.35 * dice(n + 90) - 0.12 * row,
+        height: 0.8 + 0.32 * dice(n + 90) - 0.12 * row,
         turn: 6.28 * dice(n + 120),
         tilt: lean(out * Math.sin(a), out * Math.cos(a)),
       })
@@ -110,8 +110,8 @@ function roundBed() {
   // Pots on the elephants' backs: a few bare stalks, pink heads, long shoots.
   const potted: Seedling[] = []
   const pots: [number, number, number, number][] = [
-    ...pierSpots.map((p): [number, number, number, number] => [p.x, p.z, 0.45 + 0.6, 1]),
-    ...piers.filter((p) => p.holds === 'elephant').map((p): [number, number, number, number] => [p.x, p.z, 0.58 + 0.72, 1.15]),
+    ...pierSpots.map((p): [number, number, number, number] => [p.x, p.z, 0.45 + 0.57, 1]),
+    ...piers.filter((p) => p.holds === 'elephant').map((p): [number, number, number, number] => [p.x, p.z, 0.58 + 0.69, 1.15]),
   ]
   for (const [i, [x, z, y, k]] of pots.entries())
     for (let j = 0; j < 4; j++) {

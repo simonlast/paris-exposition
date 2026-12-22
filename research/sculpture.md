@@ -46,7 +46,7 @@ Method: `tools/sculpture/README.md`. Places: `src/sculptureSites.ts`.
 
 ## Glazed elephant of the flower court
 
-- Plates: A46203S and A46204S, averaged. The same elephant stands on four piers, so one plate shows it from the front, from both sides and from behind.
-- Shape: Microsoft TRELLIS.2-4B (MIT) with DINOv3 ViT-L/16 features, from the front elephant alone, then checked against the two side views.
-- Seen: trunk, ears, saddle cloth, pot and legs. Inferred: the far side's folds and the runs of the glaze, which are drawn by the material.
-- The larger pair by the walk (A45446S) uses the same shape in a dark brown glaze.
+- Plates: A46203S and A46204S. The same elephant stands on four piers, so one plate shows it from the front, from both sides and from behind. A45446S shows a larger pair by the walk, in dark brown glaze, with short tusks.
+- Shape: modelled by hand in `tools/elephant.py`. The outline and every part are placed from the right side view, the widths from the front one. Two shapes computed with TRELLIS, from the front and from the side, were thrown away: legs ran together and the ears were lost.
+- Seen: domed brow with its band, long pleated ears, trunk curled back, saddle cloth, straps, scalloped cover on the rump, square flaring pot, tail. Inferred: the relief on cloth and pot, which the plate shows only as a cloudy texture, the toes, and the runs of the glaze.
+- All four look outwards from the bed. The larger pair looks east along the walk.

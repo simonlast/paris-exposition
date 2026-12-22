@@ -4767,5 +4767,235 @@
     0.99
    ]
   }
+ ],
+ "A46139S": [
+  {
+   "name": "Gable, scrolls and jars",
+   "box": [
+    0.38,
+    0.06,
+    0.66,
+    0.3
+   ]
+  },
+  {
+   "name": "Window, lattice and belt",
+   "box": [
+    0.34,
+    0.28,
+    0.62,
+    0.52
+   ],
+   "walk": 9
+  },
+  {
+   "name": "Canopy, tablet and door case",
+   "box": [
+    0.36,
+    0.46,
+    0.62,
+    0.88
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Wing with gallery and poplar",
+   "box": [
+    0.05,
+    0.3,
+    0.36,
+    0.88
+   ]
+  },
+  {
+   "name": "Flower bed, elephants and vase",
+   "box": [
+    0.32,
+    0.76,
+    0.68,
+    0.97
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Jars, hedge and bench",
+   "box": [
+    0.6,
+    0.76,
+    0.98,
+    0.95
+   ],
+   "walk": 5
+  }
+ ],
+ "A46203S": [
+  {
+   "name": "Front elephant",
+   "box": [
+    0.32,
+    0.4,
+    0.46,
+    0.76
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Vase, pedestal and carp",
+   "box": [
+    0.44,
+    0.3,
+    0.64,
+    0.66
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Geraniums and dark skirt",
+   "box": [
+    0.42,
+    0.6,
+    0.8,
+    0.9
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Right elephant and lamp",
+   "box": [
+    0.8,
+    0.1,
+    0.96,
+    0.66
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Door case and canopy corner",
+   "box": [
+    0.05,
+    0.05,
+    0.37,
+    0.55
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Kerb and gravel",
+   "box": [
+    0.08,
+    0.72,
+    0.6,
+    0.95
+   ],
+   "walk": 2
+  }
+ ],
+ "A48001S": [
+  {
+   "name": "Blue jar on its pier",
+   "box": [
+    0.05,
+    0.64,
+    0.32,
+    0.97
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Flower bed",
+   "box": [
+    0.28,
+    0.6,
+    0.95,
+    0.84
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Gable and roof",
+   "box": [
+    0.05,
+    0.05,
+    0.68,
+    0.34
+   ]
+  },
+  {
+   "name": "Belt, window and canopy",
+   "box": [
+    0.06,
+    0.3,
+    0.6,
+    0.58
+   ]
+  },
+  {
+   "name": "Poplar before the wing",
+   "box": [
+    0.55,
+    0.22,
+    0.95,
+    0.74
+   ]
+  }
+ ],
+ "A45449": [
+  {
+   "name": "Porch with stone lace",
+   "box": [
+    0.52,
+    0.44,
+    0.86,
+    0.86
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Crest and porch roof",
+   "box": [
+    0.52,
+    0.32,
+    0.88,
+    0.5
+   ]
+  },
+  {
+   "name": "Guardian beast and frieze",
+   "box": [
+    0.68,
+    0.12,
+    0.95,
+    0.36
+   ],
+   "walk": 9
+  },
+  {
+   "name": "Roofs and finials",
+   "box": [
+    0.42,
+    0.04,
+    0.95,
+    0.24
+   ]
+  },
+  {
+   "name": "Colonial Art beyond",
+   "box": [
+    0.03,
+    0.12,
+    0.36,
+    0.8
+   ]
+  },
+  {
+   "name": "Bench, border and turf",
+   "box": [
+    0.03,
+    0.76,
+    0.66,
+    0.97
+   ],
+   "walk": 4
+  }
  ]
 }

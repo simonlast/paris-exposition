@@ -2,6 +2,8 @@ import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
 import { casts as colonialCasts, colonial, fromColonial } from './albert/colonialPlan.ts'
+import { piers, pierSpots } from './albert/courtPlan.ts'
+import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 
@@ -116,6 +118,10 @@ export const sites: Site[] = [
     const stuff = cast === 'crest' ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60 }
   }),
+  // Four round the bed look outwards (A46203S), the larger two east along the
+  // walk (A45446S).
+  ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
+  ...piers.filter((p) => p.holds === 'elephant').map((p): Site => elephant('court-elephant-tusks', 'treacle', p.x, p.z, 0.58, 90, 1.2)),
   {
     // Pierre Braecke's frieze. Its origin is the front of the upper hall.
     name: 'Belgique · frieze over the entrance',
@@ -128,6 +134,11 @@ export const sites: Site[] = [
     reach: 90,
   },
 ]
+
+function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: number, turn: number, scale: number): Site {
+  const [x, z] = toSite('XI', u, v)
+  return { name: 'Flower court · elephant', cast, stuff, x, y, z, facing: turn - frames.XI.bearing, scale, reach: 25 }
+}
 
 // Over the doors of the Horticulture hall.
 function hallCasts(): Site[] {

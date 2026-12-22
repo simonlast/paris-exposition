@@ -11,7 +11,7 @@ const both = [-1, 1]
 export const courtFrame = () =>
   new Matrix4().makeRotationY((-frames.XI.bearing * Math.PI) / 180).setPosition(frames.XI.x, 0, frames.XI.z)
 
-const pink = 0xaa9886
+const pink = 0x9f9283
 const ring = (r: number, n: number, from = 0, to = 2 * Math.PI) =>
   Array.from({ length: n + 1 }, (_, i): P2 => {
     const a = from + ((to - from) * i) / n
@@ -36,7 +36,7 @@ function border(f: Form, line: readonly P2[]) {
         }
       const m = Math.max(1, Math.round(l / 0.22))
       for (let k = 0; k < m; k++) {
-        f.use('stone', 0xb18a74, f.vary(0.14))
+        f.use('stone', 0xa38e7c, f.vary(0.14))
         f.box(-l / 2 + ((k + 0.5) * l) / m, 0.25 + 0.003 * f.random(), 0.008 * (f.random() - 0.5), l / m - 0.008, wall - 0.25, 0.2, 0.008)
       }
     })
@@ -124,7 +124,7 @@ function tracery(f: Form, x: number, z: number, w: number, y0: number, y1: numbe
 function pedestal(f: Form) {
   f.at(bed.x, 0, bed.z, 0, () => {
     const [half, low] = [0.345, 0.43]
-    f.use('stone', 0xad9d8b)
+    f.use('stone', 0xa3978a)
     f.box(0, 0.785, 0, 0.56, 0.043, 0.56, 0.006)
     f.box(0, 0.715, 0, 2 * half, 0.07, 2 * half, 0.006)
     f.box(0, low - 0.03, 0, 2 * half - 0.03, 0.3, 2 * half - 0.03)
@@ -133,7 +133,7 @@ function pedestal(f: Form) {
     for (const b of [0, 90, 180, 270])
       f.at(0, 0, 0, b, () => {
         // Sunk panel in a plain frame.
-        f.use('stone', 0xad9d8b)
+        f.use('stone', 0xa3978a)
         for (const s of both) f.box(s * (half - 0.045), low - 0.03, half - 0.012, 0.09, 0.316, 0.024, 0.004)
         f.box(0, low - 0.03, half - 0.012, 2 * half - 0.18, 0.06, 0.024, 0.004)
         f.use('stone', 0x9d8a78)

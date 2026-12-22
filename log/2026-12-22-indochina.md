@@ -6,7 +6,7 @@
 - The cameras of A46139S, A46140S and A48001S were solved together on thirty shared points. One plate alone could not tell distance from size. Together they agree to about 2 cm and put Colonial Art 0.75 m east of the plan.
 - Averaging two to five plates of one carving, laid flat by their cameras, halves the grain. It shows leaves and scales that no single plate shows. Repeats of a pattern were averaged too.
 - Glazes copied from the plates: the big vase, the road jar and the painted vases are unrolled from the photograph and wrapped round a turned shape.
-- One glazed elephant was computed from its best view and compared with the other side in the same plate.
+- Two computed shapes of the glazed elephant failed (melted legs, no ears). It was modelled instead from the four views that one plate gives.
 - Young poplars are a new grown tree. The chestnuts that stood here filled the court with the wrong outline.
 
 ## Did not work
