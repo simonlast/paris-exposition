@@ -318,7 +318,7 @@ On the hosted Mac the longest part of loading is neither building nor downloadin
 
 ### What walls hide
 
-On the hosted Mac neither memory nor pixels slowed a street view, but triangles did, and about half of them stood behind walls. [cover.ts](src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
+About half the triangles of a street view stood behind walls. [cover.ts](src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
 
 - A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
 - Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.
