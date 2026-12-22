@@ -1164,7 +1164,9 @@ const species = {
   woodbineTip: { grow: (w: Weave) => woodbine(w, true), fine: 1.9, near: 9, coarse: 2, forms: 4 },
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
-  bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.05, 0.08, 0.035], fresh: [0.23, 0.275, 0.14], long: 0.2, leaf: 0.041, wide: 0.6, spread: 0.17, shoots: 13, nodes: 9, droop: 0.75 }), fine: 1.6, near: 5.5, coarse: 2.4, forms: 6 },
+  bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.06, 0.082, 0.046], fresh: [0.205, 0.24, 0.145], long: 0.2, leaf: 0.034, wide: 0.55, spread: 0.17, shoots: 12, nodes: 10, droop: 0.75 }), fine: 1.6, near: 7, coarse: 1.6, forms: 6 },
+  // The end of a climbing rose: a few arching shoots with hanging leaves.
+  roseSprig: { grow: (w: Weave) => spindle(w, { dark: [0.046, 0.07, 0.034], fresh: [0.23, 0.275, 0.14], long: 0.19, leaf: 0.037, wide: 0.6, spread: 0.13, shoots: 7, nodes: 8, droop: 0.8 }), fine: 1.6, near: 7, coarse: 1.6, forms: 6 },
   // Dark shrubs in shade, at the foot of the Lambert stand.
   darkSprig: { grow: (w: Weave) => spindle(w, { dark: [0.036, 0.054, 0.026], fresh: [0.125, 0.16, 0.07], long: 0.23, leaf: 0.036, wide: 0.52, spread: 0.15, shoots: 10, nodes: 11, droop: 0.2 }), fine: 1.4, near: 5, coarse: 2.6, forms: 6 },
   // The young shoots of privet, small and dull.
@@ -1223,6 +1225,7 @@ const singles = new Set<Species>([
   'bigleaf',
   'privetSprig',
   'darkSprig',
+  'roseSprig',
   'bankleaf',
   'fringe',
   'greyleaf',
@@ -1235,7 +1238,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'willowleaf', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'willowleaf', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',

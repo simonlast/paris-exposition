@@ -116,6 +116,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Collectionneur, frieze round the rotunda: flat cut-out figures, the weakest part of A46723S and A45579S. The room inside stops 0.2 m short of it, so a new relief has space.
 - Collectionneur: the porches to the west. The flowers of the garden are named from their shape and tone.
 - Janniot's group is a scan of the original, placed in `src/sculptureSites.ts` on the block that `collectionneur.ts` builds. Its size is the museum's, so move the block, not the scale.
+- Vacherot's planting follows A45514: a table of rose masses per pier (`roses` in `vacherot.ts`), one drift at the tip of each lawn by the avenue, white flowers in the pots on the steps. See [the log](../../log/2026-12-22-pergola-garden-planting.md).
 - Vacherot's child fountain is by Max Blondat. Ours follows two photographs, front and left side. The back is inferred.
 - Studium Louvre (A45506, A45551, A46181X): the porch is 3 m deep, chairs are drawn at their own size inside the scaled group, and the clipped balls were placed through their middles, because their feet give other places in each photograph.
 - Beds of the Cour des Métiers (A47172, A47173): the golden band runs all the way round, and the dark red inside is about twice as high. Avenue beds by Mulhouse (A45549S, A45578S): heads crowd towards the hedge, lobelia between the leaves. See [the log](../../log/2026-12-22-avenue-and-court-beds.md).
