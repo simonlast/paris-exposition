@@ -55,12 +55,12 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel                                   | first version |
 |        29 | Paul Dumas, wallpaper                         | Photo    | MAD-Dumas. Herbst 25                                        | first version |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                   | empty         |
-| 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6                                        | first version |
+| 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December              | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                   | empty         |
 | 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive   | empty         |
 |  32 river | Devambez, prints                              | Partly   | Postcard CAR-2023.0.1486: front and name, a curtain         | front only    |
 | 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                             | empty         |
-|  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8                                     | first version |
+|  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8. Second round 22 December           | **done**      |
 |        34 | Pierre Imans, wax mannequins                  | Partly   | At an angle in MAD-Avenue. A trade card. Herbst 30          | empty         |
 |        35 | Guy Goguel                                    | None     |                                                             | empty         |
 |        36 | Mme Pangon, Le Batik Français                 | Photo    | CNAM-XI-15, MAD-Batik. Herbst 31. Second round 22 December  | **done**      |

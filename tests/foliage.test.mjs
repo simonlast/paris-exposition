@@ -215,7 +215,7 @@ test('Ground tiles cover every affected footprint, including dense crossings ove
 })
 
 // Triangles of the stalk, which come last.
-const stalk = (blade, species) => (blade === 'fine' ? 18 : blade === 'star' && !species ? 1 : 0)
+const stalk = (blade, species) => (blade === 'fine' ? (species ? 18 : 36) : blade === 'star' && !species ? 1 : 0)
 
 test('Every shape of a leaf turns its upper face to the sky', () => {
   for (const species of [0, 1, 2, 3])

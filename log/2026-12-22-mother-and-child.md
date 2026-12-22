@@ -10,14 +10,18 @@
 - A plain bent column for the neck, joined softly to head and shoulders. Blending two different necks left a collar.
 
 - Hands and feet built finger by finger and toe by toe from capsules (`lambert/hand.py`, `lambert/feet.py`). The first fresh critic failed the shaped hands as lumps.
+- Laying the mesh's outline over the 1937 photograph. Her head was too high and narrow, her shoulders too high, and the child's head faced the wrong way. Moving those did more than any surface work.
+- The child's head as a form of its own (`lambert/headturn.py`): cut free, turned to match the ear and outline in the 1937 photograph, his face lifted to look up at her, then joined again on true distances.
+- Filling hollows and calming whole regions on true distances (`lambert/fuller.py`): breasts grow out of the chest, no step at the waist, the child's back is one long curve. Gentle and wide works (4 to 7 mm per metre, fading over 60 to 80 mm). Strong and narrow leaves a seam at its own edge.
+- Folds drawn as strokes on the photograph and pressed into the form (`lambert/planes.py`).
 
 ## Did not work
 - Redrawing her whole body as plaster with the image model: a shop mannequin.
 - Bending a mesh to the garden plate's outline: right from the front, ruined from the side.
 - Soft joins on distances kept for only five cells: a ledge across the chest.
+- Easing the child's jaw into his chest over a long distance: it wiped away his nose and mouth, and showed only from the far side. Commit 834b8f3d has that fault; do not use it.
 
 ## Open
-- Three fresh critics have failed it, each on a version that was then repaired. The last one passed 5 of 24 views, and all three answered "generic". The version in this commit repairs that critic's named faults (wrist ring, torn ear, pit in the hair, soles) and has not been judged since.
-- Still off against the 1937 photograph: her hair wants broad bands instead of combed lines, her face is narrower, her neck longer, the belly has too few planes, and the child is slimmer with his head a little high.
+- Five fresh critics have failed it, each on a version that was then repaired. The fifth found the breasts stuck on, a line like a belt, hair too deeply grooved, the joined hands and the child's legs wrong. Version 8 answers those.
 - The bronze has a small support under her raised heel. Left out: in the garden light it read as a high heel.
-- Her back, the knot of hair and the child's front are inferred. No photograph shows them.
+- Her back, the knot of hair, the child's face, his front and the cut of his hair are inferred. No photograph shows them.

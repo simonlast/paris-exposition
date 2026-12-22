@@ -253,13 +253,15 @@ export function lambert() {
     sward('lambert-annex-' + garden.name, () => ground(closer(annexRows[garden.name]), annex, 0, true))
     kerb('lambert-kerb-' + garden.name, kerbRun(rows, edge))
     const front = annexRows.west.map((v): Point => [annex(v)[0], v]).reverse()
-    const nose = [...[...westRows, ...annexRows.west].map((v): Point => [annex(v)[1], v]), ...front]
+    const nose: Point[] = [[annex(westNear)[1], westNear], ...front]
+    const behind = westRows.map((v): Point => [annex(v)[1], v])
     if (garden.side < 0) {
       relief('lambert-shop-lawn', () => ground(closer(westRows), annex, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
       sward('lambert-shop-lawn', () => ground(closer(westRows), annex))
       mow(westFar, annexFar + 0.57, (v) => annex(Math.min(v, annexFar - 0.02)))
       // Open where the grass meets the walls of the shop.
       kerb('lambert-kerb-annex', nose)
+      kerb('lambert-kerb-shop', behind)
     }
     else {
       relief('lambert-court', () => ground(closer(courtRows), courtEdge, 0.012, true), 0, 0, 0, 1, 1, 1, 0x4a452c)
@@ -282,6 +284,7 @@ export function lambert() {
     mow(annexFar, garden.side > 0 ? annexNear : westNear, annex)
     fringe(kerbRun(rows, edge), turf, lip - 0.03)
     fringe(garden.side > 0 ? kerbRun([annexFar, annexNear], annex) : nose, turf, lip - 0.03)
+    if (garden.side < 0) fringe(behind, turf, lip - 0.03)
     // A walk of long slabs, a little uneven, lies between the street kerb
     // and the lawn. A47096S.
     const lay = (from: number, to: number, stone: number, u: number, w: number, y: number) => {
