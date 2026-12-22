@@ -1,0 +1,29 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { forecourt, walkable } from '../src/model.ts'
+import { forecourtTrees } from '../src/forecourt.ts'
+import { roadway } from '../src/ground/layout.ts'
+
+test('Forecourt · groves stand off the roads and clear of the buildings', () => {
+  const trees = forecourtTrees()
+  assert(trees.length > 20)
+  for (const [i, { x, z, height }] of trees.entries()) {
+    assert(roadway(x, z) > 0.6, `trunk in the road at ${x}, ${z}`)
+    assert(walkable(x, z), `trunk in a wall at ${x}, ${z}`)
+    assert(height > 12 && height < 21)
+    for (const t of trees.slice(i + 1)) assert(Math.hypot(t.x - x, t.z - z) > 4.5)
+  }
+})
+
+test('Forecourt · masts, lamps and entrance piers stop a visitor, with a way round each', () => {
+  for (const { x, z, r } of [...forecourt.masts, ...forecourt.lamps, forecourt.cedar, ...forecourt.piers]) {
+    assert(!walkable(x, z))
+    const free = Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8).filter((a) =>
+      walkable(x + (r + 0.6) * Math.cos(a), z + (r + 0.6) * Math.sin(a)),
+    )
+    assert(free.length >= 6, `boxed in at ${x}, ${z}`)
+  }
+  // The shut pair of leaves blocks the middle and both side entrances stay open.
+  assert(!walkable(3.45, -164.4))
+  for (const x of [-3, 0, 7]) assert(walkable(x, -164.4))
+})
