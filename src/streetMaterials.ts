@@ -35,6 +35,10 @@ import enamelPrintsURL from './enamel.webp?url'
 import batikURL from './batik.bin?url'
 import batikPrintsURL from './batik.webp?url'
 import { atelier } from './batikPlan.ts'
+import cecilURL from './cecil.bin?url'
+import cecilPrintsURL from './cecil.webp?url'
+import jourdainURL from './jourdain.bin?url'
+import jourdainPrintsURL from './jourdain.webp?url'
 import herbstURL from './herbst.bin?url'
 import herbstPrintsURL from './herbst.webp?url'
 import kissURL from './kiss.bin?url'
@@ -48,6 +52,8 @@ import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
 import {
   enamelFinishes,
+  cecilFinishes,
+  jourdainFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -89,7 +95,7 @@ export async function streetMaterials(
   coats = loadFacade(),
   displays: Partial<
     Record<
-      'simultane' | 'weil' | 'emailles' | 'max' | 'batik' | 'herbst' | 'kiss',
+      'simultane' | 'weil' | 'emailles' | 'max' | 'batik' | 'herbst' | 'cecil' | 'jourdain' | 'kiss',
       ReturnType<typeof loadStock>
     >
   > = {},
@@ -158,6 +164,8 @@ export async function streetMaterials(
     max,
     batik,
     herbst,
+    cecil,
+    jourdain,
     kiss,
     castNormals,
     castTone,
@@ -207,6 +215,8 @@ export async function streetMaterials(
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
     displays.batik ?? loadStock(loader, batikURL, batikPrintsURL, 'Batik', batikFinishes),
     displays.herbst ?? loadStock(loader, herbstURL, herbstPrintsURL, 'Herbst', herbstFinishes),
+    displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
+    displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -881,6 +891,8 @@ export async function streetMaterials(
     max,
     batik,
     herbst,
+    cecil,
+    jourdain,
     kiss,
     linaSky,
     fanSky,

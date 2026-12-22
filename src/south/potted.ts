@@ -75,18 +75,20 @@ export function tufted(seed: number) {
     s = sprays()
   // Broad and lumpy at knee height, then narrowing by steps to a loose tip.
   const radius = (y: number, t: number) =>
-    (0.018 + 0.215 * Math.pow(Math.max(0, 1 - y / 1.7), 0.86) * Math.min(1, 0.7 + 0.8 * y)) *
+    (0.016 + 0.17 * Math.pow(Math.max(0, 1 - y / 1.7), 0.8) * Math.min(1, 0.62 + 0.9 * y)) *
     (1 +
       0.15 * Math.sin(2 * t + y * 5) +
-      0.17 * Math.sin(3 * t - y * 11 + 1) +
+      0.22 * Math.sin(3 * t - y * 11 + 1) +
       0.12 * Math.sin(5 * t + y * 19) +
-      0.13 * Math.sin(y * 24 + 2 * Math.sin(t)))
+      0.2 * Math.sin(y * 21 + 2 * Math.sin(t)))
+  // The stem leans, and its tip straightens again.
+  const lean = (y: number) => 0.075 * Math.sin(1.5 * y) * y + 0.012 * Math.sin(6 * y)
   for (let i = 0; i < 5000; i++) {
     const y = 1.62 * Math.pow(roll(), 1.2),
       t = 6.283 * roll(),
       deep = roll() ** 2,
       r = radius(y, t) * (1.05 - 0.3 * deep)
-    const at: V3 = [Math.sin(t) * r, y, Math.cos(t) * r]
+    const at: V3 = [Math.sin(t) * r + lean(y), y, Math.cos(t) * r]
     const { o, a, b } = frame(
         v3([Math.sin(t), 0.9 + 0.8 * roll() + (y > 1.4 ? 1 : 0), Math.cos(t)]),
         6 * roll(),
@@ -123,6 +125,8 @@ export function tufted(seed: number) {
     16,
     (_x, y, z) => [0x434f39, 0x384430, 0x4b5941][Math.abs(Math.floor(41 * y + 67 * z)) % 3],
   )
+  const p = core.attributes.position
+  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + lean(p.getY(i)))
   return fuse(core, s.done())
 }
 // Knee-high bush of pale scalloped leaves beside the yews.
@@ -172,10 +176,10 @@ export function mouldedPot() {
     [0.205, 0.16],
     [0.231, 0.25],
     [0.25, 0.33],
-    [0.258, 0.372],
-    [0.274, 0.38],
-    [0.291, 0.394],
-    [0.297, 0.42],
+    [0.257, 0.368],
+    [0.281, 0.37],
+    [0.294, 0.38],
+    [0.299, 0.41],
     [0.297, 0.452],
     [0.288, 0.466],
     [0.27, 0.466],
@@ -235,6 +239,9 @@ export function mouldedPot() {
         bead(t + dt + (0.0165 * Math.sin(a)) / 0.24, y + 0.0165 * Math.cos(a), 0.0055, 0.0055, 0)
       }
       bead(t + dt, y, 0.0055, 0.0055, 0)
+      // A45514 shows each medallion inside a raised ring.
+      const hoop = new T.TorusGeometry(0.0262, 0.0034, 5, 24).rotateX(0.27)
+      parts.push(painted(hoop.translate(0, y, wall(y) + 0.0005).rotateY(t + dt), 0xcbbba3))
     }
   }
   return fuse(...parts)

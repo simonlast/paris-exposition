@@ -28,6 +28,8 @@ export const Kind = { leaf: 0, zoned: 1, stem: 2, petal: 3, turf: 4, palmate: 5 
 // midrib and petals run from -1 to 1 along y, fans have their heart at 0.
 export type Mark = readonly [across: number, along: number]
 
+// Pairs of needles on a sprig.
+export const pairs = 8
 export class Weave {
   position: number[] = []
   normal: number[] = []
@@ -48,11 +50,15 @@ export class Weave {
   plain = false
   // Thin stalks keep their bends until a level thins the plant out.
   limp = false
+  // A few long runners keep every bend where they are seen close.
+  supple = false
   seed: number
   // Where each vertex's own leaf is rooted, and the rank of that leaf from 0 to
   // 1, for plants that lose their leaves one by one with distance. Stalks have
   // rank 0. Below 0 a part keeps its size at any distance.
   steady = false
+  // Needles or scales, which are drawn as sprigs up close.
+  needled = false
   seat: number[] = []
   root: V = V(0, 0, 0)
   rank = -1
@@ -118,6 +124,29 @@ export class Weave {
     const n = V(side.x * Math.sign(reach) * 0.99, rank, side.z * Math.sign(reach) * 0.99)
     return this.vertex(at, n, c, access, swing, Kind.stem, edge)
   }
+  // A sprig of needles or scales with the area of a simple leaf. The needles of
+  // one side share their feet along the twig, so eight pairs cost 25 vertices.
+  // nearLeaves.ts counts on their order: the feet, then the tips.
+  sprig(at: V, along: V, side: V, n: V, l: number, w: number, c: Rgb, access: number, swing: number) {
+    const spine = (t: number) => at.clone().addScaledVector(along, t * l).addScaledVector(n, -0.16 * l * t * t)
+    const put = (p: V, k: number, tone: Rgb) => this.vertex(p, n.clone().addScaledVector(side, k).normalize(), tone, access, swing, Kind.stem, 0.5)
+    // The tip of the sprig is the freshest, and its foot is shaded.
+    const tone = (t: number, k: number): Rgb => mix([c[0] * 0.62, c[1] * 0.62, c[2] * 0.62], [c[0] * 1.4, c[1] * 1.4, c[2] * 1.2], 0.35 * t + 0.4 * k)
+    const feet = Array.from({ length: pairs + 1 }, (_, i) => put(spine(i / pairs), 0, tone(i / pairs, 0)))
+    for (let i = 0; i < pairs; i++) {
+      const t = (i + 0.5) / pairs
+      for (const hand of [-1, 1]) {
+        const out = 1.44 * w * (1.12 - 0.62 * t * t) * (0.86 + 0.28 * ((i * 0.618 + (hand > 0 ? 0.4 : 0)) % 1))
+        const tip = spine(t)
+          .addScaledVector(side, hand * out)
+          .addScaledVector(along, 0.85 * out)
+          .addScaledVector(n, (i % 2 ? 0.3 : -0.12) * out)
+        const end = put(tip, 0.6 * hand, tone(t, 1))
+        if (hand > 0) this.index.push(feet[i], feet[i + 1], end)
+        else this.index.push(feet[i + 1], feet[i], end)
+      }
+    }
+  }
   // The same leaf for someone within reach: a rounded outline on a short stalk,
   // folded along the midrib, bent over towards the tip and never quite flat.
   // Its area is that of the simpler outlines.
@@ -135,11 +164,11 @@ export class Weave {
       worn = Math.max(0, 6 * own(12) - 5)
     const rows = [
       [0.1, 0.045],
-      [0.17, 0.4],
-      [0.28, 0.84],
-      [0.42, 1.12],
-      [0.57, 1.13],
-      [0.71, 0.9],
+      [0.17, 0.36],
+      [0.28, 0.76],
+      [0.42, 1.08],
+      [0.57, 1.17],
+      [0.71, 0.97],
       [0.84, 0.52],
       [0.94, 0.17],
     ]
@@ -158,7 +187,7 @@ export class Weave {
           .addScaledVector(side, -x * fold * 1.2 - twist * t)
           .normalize(),
         // The stalk is paler. A few leaves are browned at the tip or the rim.
-        t < 0.12 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], worn * smooth(1.6 * t - 0.75 + 0.35 * Math.abs(x))),
+        t < 0.12 ? mix(c, [0.3, 0.32, 0.16], 0.35) : mix(c, [0.2, 0.13, 0.06], 0.8 * worn * smooth(1.25 * t - 0.45 + 0.2 * Math.abs(x)) ** 2),
         access * (t < 0.12 ? 0.8 : 1),
         swing,
         Kind.leaf,
@@ -187,11 +216,13 @@ export class Weave {
       // The simple outline below fills less of its length and width.
       broad = width > 0.42 * length,
       // Needles stay simple, and so do leaves deep in the shade of a shrub.
-      round = this.steady && access > 0.2 && width > Math.max(0.016, 0.3 * length),
+      round = this.steady && access > 0.2 && width > Math.max(0.01, 0.3 * length),
       w = width * this.grown * 0.5 * (this.steady && this.coarse > 1 ? (broad ? (length < 0.05 ? 1.35 : 1.25) : round ? 1.25 : 1) : 1)
     const drop = 0.16 * l
+    if (this.fine && this.needled && swing) return this.sprig(at, along, side, n, l, w, c, access, swing)
+    // What never sways only darkens the gaps behind the leaves.
+    if (this.fine && this.steady && swing) return this.curved(at, along, side, n, l, broad ? 1.06 * w : w, c, access, swing)
     if (round && this.coarse === 1) {
-      if (this.fine) return this.curved(at, along, side, n, l, w, c, access, swing)
       if (!broad) {
         const ring = [this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])]
         const corner = (hand: number, t: number) =>
@@ -231,7 +262,7 @@ export class Weave {
       }
     }
     // Broad leaves round out where they are seen close.
-    if (this.coarse === 1 && width > 0.42 * length) {
+    if (this.coarse === 1 && (this.plain || width > 0.42 * length)) {
       if (length < 0.05) {
         const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
         for (const hand of [-1, 1])
@@ -376,7 +407,7 @@ export class Weave {
     c: Rgb,
     access: number,
     swing: number,
-    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned, cut = 0.1, whole = false } = {},
+    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned as number, cut = 0.1, whole = false, margin = c } = {},
   ) {
     const n = face.clone().addScaledVector(along, -face.dot(along)).normalize()
     const side = V(0, 0, 0).crossVectors(along, n)
@@ -413,7 +444,7 @@ export class Weave {
           .clone()
           .addScaledVector(out, -0.75 * wave)
           .normalize(),
-        c,
+        margin,
         access,
         swing,
         kind,
@@ -437,7 +468,7 @@ export class Weave {
     const wood = this.steady && this.coarse === 1
     const sides = this.coarse > 1 || (from < (this.limp ? 0.0017 : 0.0032) && !this.fine) ? 2 : wood && this.fine && from > 0.007 ? 7 : 3
     let run = 0
-    if (from < 0.0032 && !this.fine && path.length > 2) {
+    if (from < 0.0032 && !this.fine && path.length > 2 && !(this.supple && this.coarse === 1 && !this.plain && from > 0.002)) {
       const last = path.length - 1
       path = this.limp && this.coarse === 1 ? (this.plain || last < 4 ? [0, 0.5, 1] : [0, 0.3, 0.65, 1]).map((t) => path[Math.round(t * last)]) : [path[0], path[last]]
     }
@@ -550,6 +581,8 @@ export class Weave {
     const turn = this.rnd() * 6.3
     const way = (a: number) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
     if (this.fine) {
+      // On a shrub the petals fill what its flat flower fills a few steps away.
+      if (this.steady) wide *= 0.82
       for (let i = 0; i < petals; i++) {
         const out = way(turn + (i * 2 * Math.PI) / petals + this.jit(0.08))
         const own = face.clone().addScaledVector(out, this.jit(0.25)).normalize()

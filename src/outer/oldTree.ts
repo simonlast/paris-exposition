@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { branchGeometry } from '../treeGeometry.ts'
+import { stems } from './espagnePlan.ts'
 import { outer } from './plan.ts'
 
 // The old tree that L'Esprit Nouveau was built around, in the bark of the
@@ -67,4 +68,57 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
   trunk.renderOrder = 1
   trunk.userData.customFinish = true
   scene.add(trunk)
+}
+
+// The clear stems of the two trees before the Spanish pavilion, whose crowns start higher
+// than a grown tree's. Each ends in the bole of its crown, in the same bark, and carries the
+// knots that both plates show.
+export function clearStems(scene: T.Scene, bark: T.MeshStandardMaterial) {
+  const { x: X, z: Z, bearing } = outer.Espagne
+  const position: number[] = [],
+    uv: number[] = [],
+    leaf: number[] = [],
+    index: number[] = []
+  for (const { x, z, high, foot, top, knots } of stems) {
+    const sides = 28,
+      rows = Math.round(high / 0.05),
+      start = position.length / 3
+    for (let j = 0; j <= rows; j++) {
+      const t = j / rows,
+        y = -0.05 + (high + 0.05) * t
+      // Out of true by a finger's width, and straight again where the crown begins.
+      const sway = 0.3 * foot * Math.sin(Math.PI * t)
+      const [cx, cz] = [x + sway * Math.sin(5 * t + foot * 20), z + sway * Math.cos(4 * t + foot * 9)]
+      for (let i = 0; i <= sides; i++) {
+        const a = (2 * Math.PI * (i % sides)) / sides
+        let r = T.MathUtils.lerp(foot, top, t ** 0.8) * (1 + 0.035 * Math.sin(3 * a + 2 * y) + 0.02 * Math.sin(5 * a - 3 * y))
+        r *= 1 + Math.exp(-Math.max(0, y) * 9) * (0.3 + 0.3 * Math.max(0, Math.sin(3 * a + 0.9)))
+        for (const [h, side, size] of knots) {
+          const d = Math.hypot((y - h) / 0.07, 1.5 * Math.sin((a - side) / 2) * 2)
+          const ring = Math.exp(-(((y - h) / 0.05) ** 2))
+          r += size * (Math.exp(-d * d) + 0.35 * ring)
+        }
+        if (j === rows) r *= 0.9
+        position.push(cx + r * Math.cos(a), y, cz + r * Math.sin(a))
+        uv.push(i / sides, y / (2 * Math.PI * foot))
+        leaf.push(0.3 + 0.2 * Math.min(1, Math.max(0, y)), 0, 0, 0.66)
+        if (j && i) {
+          const q = start + j * (sides + 1) + i
+          index.push(q - sides - 2, q - 1, q - sides - 1, q - sides - 1, q - 1, q)
+        }
+      }
+    }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(position, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setAttribute('leaf', new T.Float32BufferAttribute(leaf, 4))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  const mesh = new T.InstancedMesh(g, bark, 1)
+  mesh.name = 'Stems before the Spanish pavilion'
+  mesh.setMatrixAt(0, new T.Matrix4().makeRotationY((-bearing * Math.PI) / 180).setPosition(X, 0, Z))
+  mesh.castShadow = mesh.receiveShadow = true
+  mesh.userData.customFinish = true
+  scene.add(mesh)
 }

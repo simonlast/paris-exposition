@@ -38,8 +38,6 @@ float dressing(vec2 at,vec2 size,float px){
   float cut=(1.-smoothstep(.0,w,away.x))+(1.-smoothstep(.0,w,away.y));
   return (.9+.2*hashStone(vec2(floor(slot),row)))*(1.-min(cut,1.)*.5*.006/w*(1.+px*40.));
 }
-// Share of the open sky's light that comes this far, straight or off stone.
-float reaching(float run){ return .5*exp(-run/3.2)+.24*exp(-run/14.); }
 `
 
 // Only the southwest opening has this light field. The other three
@@ -131,14 +129,6 @@ export function withBounce(s: T.WebGLProgramParametersWithUniforms, floor: boole
         reflectedLight.indirectDiffuse*=.5+.5*gap/length(vec2(gap,lip));
       }`
       }
-    }
-    // Deep inside, what light there is has come off pale stone several times.
-    Bore bore=boreAt(atPoint);
-    if(within(bore,atPoint.y)){
-      vec3 open=vec3(.279,.321,.346)*envMapIntensity+hemisphereLights[0].skyColor/PI;
-      float share=reaching(bore.west)+reaching(bore.east);
-      reflectedLight.indirectDiffuse=max(reflectedLight.indirectDiffuse,
-        open*vec3(1.16,.97,.74)*share*diffuseColor.rgb);
     }
     #endif
     `,
