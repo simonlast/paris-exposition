@@ -39,6 +39,7 @@ It was public, so you can walk in under the tower through the middle pair of doo
 - The frieze of glass by Barillet, Le Chevallier and Hanssen is plain leaded glass here. None of the pictures that we can see shows its subjects. The [interior and the relief by the Martels](https://www.cca.qc.ca/en/search/details/collection/object/5055) are at the Canadian Centre for Architecture, as links only.
 - The four low reflectors on the lower platforms are only outlines in the plate.
 - The size of the doors in the lean-to and the glazing bars of the skylight.
+- The direction post stands before the entrance in the plate. Its boards cannot be read, so they are plain.
 - The bush in the bed: a planted bed is on the plan and a bush in the perspective, but no photograph shows the kind.
 
 ## Checks

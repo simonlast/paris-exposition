@@ -508,6 +508,21 @@ function bush(f: Form) {
     }
 }
 
+// The direction post on the path in front (CNAM-II-6). Thirteen narrow boards
+// on each face. The names on them cannot be read, so they stay plain.
+function directions(f: Form) {
+  f.at(14.1, 0, 27.1, -23, () => {
+    f.use('wood', 0xe8e4d8)
+    f.box(0, 0, 0, 0.14, 1.1, 0.14, 0.01)
+    f.box(0, 0.98, 0, 0.21, 0.22, 0.21, 0.01)
+    f.box(0, 1.18, 0, 0.36, 0.29, 0.28, 0.01)
+    for (let i = 0; i < 13; i++) f.box(0, 1.47 + i * 0.0985, 0, 0.72, 0.092, 0.2, 0.008)
+    f.box(0, 1.47, 0, 0.66, 1.27, 0.17)
+    f.box(0, 2.75, 0, 0.16, 0.08, 0.16, 0.01)
+    f.use('metal', 0x8b8a84).box(0, 2.83, 0, 0.05, 0.12, 0.05, 0.01)
+  })
+}
+
 export function tourism() {
   const f = new Form(106)
   clockTower(f)
@@ -516,5 +531,6 @@ export function tourism() {
   coaches(f)
   bookingHall(f)
   bush(f)
+  directions(f)
   return f
 }

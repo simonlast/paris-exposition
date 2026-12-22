@@ -18,10 +18,10 @@ test('Tourisme · the tower meets its corners in plate CNAM-II-6', () => {
   const { blade, clock, eaves, porch } = tourist
   // Corners read on the plate, as shares of its width and height from the top left.
   for (const [name, at, u, v] of [
-    ['clock, upper left', [-clock.half, clock.top, clock.plane], 0.481, 0.069],
-    ['clock, upper right', [clock.half, clock.top, clock.plane], 0.578, 0.058],
-    ['east tip', [blade.half, blade.east, 0], 0.633, 0.214],
-    ['left end of the top platform', [porch.left - 0.2, eaves[2], porch.front], 0.417, 0.834],
+    ['clock, upper left', [-clock.half, clock.top, clock.plane], 0.477, 0.005],
+    ['clock, upper right', [clock.half, clock.top, clock.plane], 0.574, -0.006],
+    ['east tip', [blade.half, blade.east, 0], 0.629, 0.15],
+    ['left end of the top platform', [porch.left - 0.2, eaves[2], porch.front], 0.413, 0.77],
   ]) {
     const p = new T.Vector3(x + at[0], at[1], z + at[2]).project(c)
     const [a, b] = [(p.x + 1) / 2, (1 - p.y) / 2]

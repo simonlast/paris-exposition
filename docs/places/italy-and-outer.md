@@ -32,7 +32,7 @@ Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 - The tower is 29.1 m high at x -33.9, z -162. Do not raise it to the published 35 m: three photographs from three sides rule that out.
 - The words on the board are those of the plate. The architect's drawing has other ones.
 - The booking hall is open: walk in under the tower, between the counters. The walls you meet are in `outerHit` in `src/outer/plan.ts`.
-- Open: the subjects of the glass frieze, the curved iron benches and the white direction post before the entrance (CNAM-II-6).
+- Open: the subjects of the glass frieze, the row of curved iron seats before the entrance (CNAM-II-6).
 
 ## Plans from the official report
 
