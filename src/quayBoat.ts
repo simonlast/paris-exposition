@@ -1,5 +1,6 @@
 import { bowSeat } from './bowSeat.ts'
-import { wireEdges } from './wire.ts'
+import { canopy, deckThickness, meshGuard, milk, panel } from './boatParts.ts'
+import { caneChair, flowerBoat, redDeck } from './flowerBoat.ts'
 import { flowerBoxes, sprayBoxes } from './planter.ts'
 import { launch } from './river/launch.ts'
 import { carnationDrop, carnationSides } from './carnations.ts'
@@ -12,10 +13,8 @@ import { waterLevel } from './renderer/riverCamera.ts'
 
 // The three Poiret barges in A73764X. Work in metres above the water,
 // +x toward the bridge, +z toward the left bank. Colours are estimates.
-const milk = 0xf1e9d8,
-  iron = 0x536062,
-  navy = 0x3f4960,
-  wine = 0x985437 // rust, against the white posts in A73765X
+const iron = 0x536062,
+  navy = 0x3f4960
 const halfBeam = 2.5
 // Metres from the abutment wall to the edge moulding, inferred from
 // the registered waterlines and quay landings. The eastern strip differs.
@@ -27,7 +26,7 @@ export const poiretCoping = 0.315
 // One continuous taper between the blue landing and the fourth
 // post past the white gangway. The June rail and September landing
 // constrain the ends but the intermediate profile is inferred.
-export const edgeKnots = [-140, -127, -83.02, -63.2] as const
+export const edgeKnots = [-156, -144, -83.02, -63.2] as const
 export function westEdge(a: number) {
   const [west, red, white, blue] = edgeKnots
   const t = Math.min((a - west) / (red - west), (blue - a) / (blue - white))
@@ -36,18 +35,18 @@ export function westEdge(a: number) {
 
 // Round the ends with a slight flare out of the water. The superstructure
 // is independent, so the window reveals can recede behind its outer skin.
-function hull(waist = halfBeam) {
+function hull(waist = halfBeam, long = 15) {
   const shape = new T.Shape()
   const r = halfBeam
   // Behind a painted wall the side draws in as far as the foot of the stairs.
   const steps = waist < r ? [2.55] : []
-  shape.moveTo(-15, -waist)
+  shape.moveTo(-long, -waist)
   for (const x of steps) shape.lineTo(x, -waist).lineTo(x, -r)
-  shape.lineTo(15, -r)
-  shape.absarc(15, 0, r, -Math.PI / 2, Math.PI / 2, false)
+  shape.lineTo(long, -r)
+  shape.absarc(long, 0, r, -Math.PI / 2, Math.PI / 2, false)
   for (const x of steps) shape.lineTo(x, r).lineTo(x, waist)
-  shape.lineTo(-15, waist)
-  shape.absarc(-15, 0, waist, Math.PI / 2, Math.PI * 1.5, false)
+  shape.lineTo(-long, waist)
+  shape.absarc(-long, 0, waist, Math.PI / 2, Math.PI * 1.5, false)
   const g = new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 5 })
   g.rotateX(-Math.PI / 2)
   const pos = g.attributes.position
@@ -90,123 +89,18 @@ function strake() {
   return g
 }
 
-// A73765X: close-fitting gores with an independent scalloped skirt.
-// Render the same membrane from above and below. A second skin would
-// double the triangles and put two shadow casters in the same plane.
-function canopy() {
-  // In A73765X the first yellow cap rises ~60 px in 277. Its hem
-  // hangs another 19–39 px, spanning five lobes across the visible half.
-  const positions: number[] = [0, 0.52, 0],
-    normals: number[] = [0, 1, 0],
-    indices: number[] = []
-  const add = (a: number, r: number, y: number, tilt: number, twist = 0) => {
-    positions.push(r * Math.cos(a), y, r * Math.sin(a))
-    const n = new T.Vector3(Math.cos(a + twist), tilt, Math.sin(a + twist)).normalize()
-    normals.push(n.x, n.y, n.z)
-  }
-  // Keep the apex and ribs. Derive the cloth normals from the curved
-  // profile y = .52 - .05 r - .39 r² instead of averaging unequal faces.
-  const step = Math.PI / 10
-  for (let j = 0; j < 10; j++) add(j * 2 * step, 0.54, 0.379, 1 / 0.471)
-  for (let j = 0; j < 20; j++) add(j * step, 1 - 0.012 * (j % 2), 0.089 - 0.013 * (j % 2), 1 / 0.83)
-  // Independent normals at the crease. Use three short chords per half lobe
-  // to carry the slack along the hanging edge.
-  // Extra endpoints close the UV seam. X counts fringe intervals,
-  // Y measures height above the scalloped bottom in metres.
-  const uv: number[] = Array.from({ length: 31 * 2 }, (_, i) => (i % 2 ? 0.35 : 0))
-  for (let j = 0; j <= 20; j++) {
-    const y = 0.089 - 0.013 * (j % 2)
-    add((j % 20) * step, 1 - 0.012 * (j % 2), y, 0.09)
-    uv.push(j * 4.5, 0.81 * (y + 0.042 + 0.134 * (j % 2)))
-  }
-  for (let j = 0; j <= 60; j++) {
-    uv.push(j * 1.5, 0)
-    const a = ((j % 60) * step) / 3
-    const span = Math.sin(((j % 6) * Math.PI) / 6)
-    const sag = span * (0.72 + 0.28 * span)
-    const drop = 0.134 + 0.007 * Math.cos(3 * a) - 0.005 * Math.cos(7 * a)
-    const fold = 15 * a + 0.46 * Math.sin(3 * a)
-    const radius = 0.998 - 0.01 * sag + 0.008 * Math.cos(fold)
-    add(a, radius, -0.042 - drop * sag, 0.023 * Math.cos(fold), 0.12 * Math.sin(fold))
-  }
-  for (let j = 0; j < 10; j++) {
-    const a = 1 + j,
-      b = 1 + ((j + 1) % 10)
-    const i = 11 + j * 2,
-      n = 11 + ((j * 2 + 2) % 20)
-    indices.push(0, b, a, a, i + 1, i, a, b, i + 1, b, n, i + 1)
-  }
-  for (let j = 0; j < 20; j++) {
-    const a = 31 + j,
-      b = a + 1
-    const i = 52 + j * 3,
-      n = i + 3
-    indices.push(a, i + 1, i, a, i + 2, i + 1, a, b, i + 2, b, n, i + 2)
-  }
-  const g = new T.BufferGeometry()
-  g.name = 'Poiret canopy'
-  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  g.setIndex(indices)
-  return g
-}
-
-// Use six chords on the long inboard spans. Retain four on the
-// shorter spans on the opposite side.
-const netChords = 6
-function cord(sag: number, pitch = 1) {
-  return new T.QuadraticBezierCurve3(
-    new T.Vector3(-pitch / 2, 0, 0),
-    new T.Vector3(0, -sag * 2, 0),
-    new T.Vector3(pitch / 2, 0, 0),
-  )
-}
-function line(sag: number) {
-  return new T.TubeGeometry(cord(sag), 4, 0.013, 4, false)
-}
-function rails(left: number, right: number, z: number, y: number, rope: boolean) {
-  if (rope && z > 0) {
-    // A73765X. Two port pitches from x606 to 1173, then three from
-    // x1200 to 1875. Continue the first spacing beyond the left crop.
-    // The short closing span preserves the existing gangway station.
-    const posts = [left, -11, -7, -3, 1, 5, 11, right]
-    for (const x of posts) box(x, y, z, 0.053, 0.99, 0.053, milk)
-    const spans = posts.slice(1).map((end, i) => {
-      const pitch = end - posts[i]
-      const curve = cord(pitch * 0.04, pitch)
-      return { curve, center: posts[i] + pitch / 2 }
-    })
-    // True 13 mm radius on unequal spans. Both lines share the same part.
-    const cords = () => {
-      const g = mergeGeometries(
-        spans.map(({ curve, center }) =>
-          new T.TubeGeometry(curve, netChords, 0.013, 4, false).translate(center, 0, 0),
-        ),
-      )
-      g.name = 'Délices cords'
-      return g
-    }
-    for (const h of [0.48, 0.91]) relief('delices-cords', cords, 0, y + h, z, 1, 1, 1, milk)
-    relief('delices-net', () => meshGuard(spans), 0, y + 0.48, z, 1, 1, 1, 0xe4dcc8)
-    return
-  }
+function rails(left: number, right: number, z: number, y: number) {
   const n = Math.round((right - left) / 2.7),
     pitch = (right - left) / n
   for (let j = 0; j <= n; j++) {
     const x = left + j * pitch
     box(x, y, z, 0.053, 0.99, 0.053, milk)
-    if (j < n) {
-      for (const h of [0.48, 0.91]) {
-        if (rope) relief('boat-line0.15', () => line(0.15), x + pitch / 2, y + h, z, pitch, 1, 1, milk)
-        else {
-          // Straight four-sided rails share the box batch. Turn the square
-          // section a quarter of a right angle to preserve the 13 mm radius.
-          const d = 0.013 * Math.SQRT2
-          box(x + pitch / 2, y + h - d / 2, z, pitch, d, d, milk, 0, Math.PI / 4)
-        }
-      }
-    }
+    // Straight four-sided rails share the box batch. Turn the square
+    // section a quarter of a right angle to preserve the 13 mm radius.
+    const d = 0.013 * Math.SQRT2
+    if (j < n)
+      for (const h of [0.48, 0.91])
+        box(x + pitch / 2, y + h - d / 2, z, pitch, d, d, milk, 0, Math.PI / 4)
   }
 }
 
@@ -231,16 +125,21 @@ function arch() {
   return new T.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false, curveSegments: 8 })
 }
 
-// The landing cuts one planter short. Reserve a strip on the left of the
-// shared map for that end alone. At 100 texels per metre the 1.28 m
-// gutter and 3136-texel shift align samples through the first six mips.
-const outer = 15.04
-export const amoursMap = {
-  shift: 31.36,
-  start: outer - 35.84,
-}
+// Amours. A73764X puts the ends of its straight sides and their windows, and the
+// photograph from the air its gangways, one just past each end of the arches.
+const outer = 17.54
+const porthole = 16.1
+const landings = [-12.1, 12.25]
+const halfGate = 0.75
+const quayRuns = [
+  [-outer + 0.09, landings[0] - halfGate],
+  [landings[0] + halfGate, landings[1] - halfGate],
+  [landings[1] + halfGate, outer - 0.09],
+]
+// The flower box is open at the gangways, so each side has a sky of its own: the
+// river side below, the quay side 2.56 m above it, at 100 texels a metre.
+export const amoursMap = { start: -17.6, width: 35.2, rise: 2.56, foot: 0.58, height: 4.58 }
 function cabinWalls(deck: number) {
-  let landingStart = 0
   const parts: T.BufferGeometry[] = []
   const unit = arch().scale(bayScale, bayScale, 1)
   // The arch closes against the dark cabin at z=2.24, slab at y=2.55,
@@ -265,26 +164,21 @@ function cabinWalls(deck: number) {
     function board(x: number, y: number, w: number, h: number) {
       parts.push(new T.BoxGeometry(w, h, 0.11).toNonIndexed().translate(side * x, y + h / 2, 2.425))
     }
-    const inner = 13.2 - width / 2
-    board(13.2 - inner / 2, 0.58, inner, deck - 0.68)
-    // Start the second island at the landing window, clear of the fan.
-    if (side > 0) landingStart = parts.reduce((sum, g) => sum + g.attributes.position.count, 0)
-    board(14.56, 0.58, 0.96, deck - 0.68)
-    board(13.64, 1.76, 0.88, deck - 1.87)
-    board(13.64, 0.58, 0.88, 0.14)
+    const [near, far] = [porthole - 0.44, porthole + 0.44]
+    board((width / 2 + near) / 2, 0.58, near - width / 2, deck - 0.68)
+    board((far + outer - 0.02) / 2, 0.58, outer - 0.02 - far, deck - 0.68)
+    board(porthole, 1.76, 0.88, deck - 1.87)
+    board(porthole, 0.58, 0.88, 0.14)
   }
   const front = mergeGeometries(parts)
   const back = front.clone().rotateY(Math.PI)
   for (const wall of [front, back]) {
     const { position, uv } = wall.attributes
     for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i)
-      // Keep the shared boundary vertices on their respective islands.
-      const short = wall === front && i >= landingStart
       uv.setXY(
         i,
-        (x - (short ? amoursMap.shift : 0) - amoursMap.start) / (outer - amoursMap.start),
-        (position.getY(i) - 0.58) / (deck - 0.68),
+        (position.getX(i) - amoursMap.start) / amoursMap.width,
+        (position.getY(i) - amoursMap.foot + (wall === front ? amoursMap.rise : 0)) / amoursMap.height,
       )
     }
   }
@@ -293,13 +187,6 @@ function cabinWalls(deck: number) {
   return wall
 }
 
-function panel(vertices: number[], name: string) {
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
-  g.computeVertexNormals()
-  g.name = name
-  return g
-}
 function trellis() {
   const v: number[] = []
   const n = 16
@@ -338,45 +225,6 @@ function trellis() {
     v.push(...a, ...b, ...c, ...a, ...c, ...d)
   }
   return panel(v, 'amours-trellis')
-}
-
-// A47104S x1246–1462 y739–977. A rigid guard for Amours and the
-// inclined access paths. A73765X x610–1165 y1210–1315 shows a hanging
-// mesh instead on the quay side of Délices. Use the exact chords
-// of the rope and interpolate between them to anchor every strand.
-function meshGuard(spans?: { curve: T.QuadraticBezierCurve3; center: number }[]) {
-  const v: number[] = []
-  function wire(x: number, y: number, w: number, h: number, z: number, drop = 0) {
-    const a = [x, y, z],
-      b = [x + w, y + drop, z],
-      c = [x + w, y + drop + h, z],
-      d = [x, y + h, z]
-    v.push(...a, ...b, ...c, ...a, ...c, ...d)
-  }
-  if (spans) {
-    for (const { curve, center } of spans) {
-      const path = curve.getSpacedPoints(netChords)
-      const cells = Math.round((curve.v2.x - curve.v0.x) / 0.057)
-      for (let i = 1; i < cells; i++) {
-        const x = T.MathUtils.lerp(curve.v0.x, curve.v2.x, i / cells)
-        const k = path.findIndex((p) => p.x >= x)
-        const a = path[k - 1],
-          b = path[k]
-        const y = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x)
-        wire(center + x - 0.0025, y, 0.005, 0.43, 0)
-      }
-      for (let j = 1; j < path.length; j++) {
-        const a = path[j - 1],
-          b = path[j]
-        for (let k = 1; k < 7; k++)
-          wire(center + a.x, a.y + (k * 0.43) / 7 - 0.0025, b.x - a.x, 0.005, 0.002, b.y - a.y)
-      }
-    }
-    return wireEdges(panel(v, 'Délices net'))
-  }
-  for (let i = 1; i < 34; i++) wire(i / 34 - 0.001, 0, 0.002, 0.611, 0)
-  for (let i = 1; i < 13; i++) wire(0, (i * 0.611) / 13, 1, 0.005, 0.002)
-  return wireEdges(panel(v, 'amours-net'))
 }
 
 function guard(left: number, right: number, z: number, deck: number) {
@@ -446,20 +294,24 @@ function apron() {
 // A47104S. The lower edge of the box rises over each fan. Extrude
 // through the cabin face by 57 mm to seat the full length, keeping
 // the upper planting bed level and clear of the gangway.
-function trough(end: number, side: number) {
-  const shape = new T.Shape()
-  shape.moveTo(-14.95, 2.357)
-  shape.lineTo(-14.95, 2.11)
+function trough(runs: number[][], side: number) {
   const n = 16
-  for (let i = 0; i <= bays * n; i++) {
-    const phase = i / n
-    const rise = 0.093 * (1 - Math.cos(2 * Math.PI * phase))
-    shape.lineTo(phase * pitch - width / 2, 2.11 + rise)
-  }
-  shape.lineTo(end, 2.11)
-  shape.lineTo(end, 2.357)
-  shape.closePath()
-  const g = new T.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: false })
+  const lower = (x: number) =>
+    Math.abs(x) < width / 2 ? 2.11 + 0.093 * (1 - Math.cos((2 * Math.PI * (x + width / 2)) / pitch)) : 2.11
+  const shapes = runs.map(([start, end]) => {
+    const shape = new T.Shape()
+    shape.moveTo(start, 2.357)
+    shape.lineTo(start, lower(start))
+    for (let i = 0; i <= bays * n; i++) {
+      const x = (i / n) * pitch - width / 2
+      if (x > start && x < end) shape.lineTo(x, lower(x))
+    }
+    shape.lineTo(end, lower(end))
+    shape.lineTo(end, 2.357)
+    shape.closePath()
+    return shape
+  })
+  const g = new T.ExtrudeGeometry(shapes, { depth: 0.32, bevelEnabled: false })
   // Only the back, inside the arch wall, is fully hidden.
   const indices: number[] = []
   for (let i = 0; i < g.attributes.normal.count; i += 3)
@@ -562,12 +414,12 @@ function archedCabin(y: number) {
       flowerBoxes(-width / 2, width / 2, 0.366, 2.59)
     })
     // The plain end panels have one small recessed window apiece.
-    const end = side * 13.64
-    const span = 15.04 - width / 2
-    const mid = side * (15.04 - span / 2)
+    const end = side * porthole
+    const span = outer - width / 2
+    const mid = side * (outer - span / 2)
     box(mid, 0.58, 0, span, y - 0.7, 4.77, 0x363735)
-    box(side * 15.02, 0.58, 0, 0.04, y - 0.58, 5.034, milk)
-    relief('poiret-round', roundEnd, side * 15.04, 0, 0, 1, 1, 1, milk, side > 0 ? 0 : 180)
+    box(side * (outer - 0.02), 0.58, 0, 0.04, y - 0.58, 5.034, milk)
+    relief('poiret-round', roundEnd, side * outer, 0, 0, 1, 1, 1, milk, side > 0 ? 0 : 180)
     for (const face of both) {
       relief('amours-apron', apron, mid, 0.58, face * 2.517, span / 2.8, 1, 1, milk, face > 0 ? 0 : 180)
       for (const offset of both) {
@@ -578,163 +430,9 @@ function archedCabin(y: number) {
   }
 }
 
-// A73765X x1009–1184. Raised moulding and the inset stepped opening
-// below it share a shoulder. Only the backs buried in the cabin are omitted.
-function delicesSkin(deck: number) {
-  // Flat surface selector for the painted field, moulding, metal and glass.
-  const points: number[] = [],
-    normals: number[] = [],
-    surface: number[] = [],
-    indices: number[] = []
-  function part(g: T.BufferGeometry, kind: number, x: number, y: number, z: number, side: number) {
-    const offset = points.length / 3
-    const { position: p, normal: n } = g.attributes
-    for (let i = 0; i < p.count; i++) {
-      points.push(x + side * p.getX(i), y + p.getY(i), side * (z + p.getZ(i)))
-      normals.push(side * n.getX(i), n.getY(i), side * n.getZ(i))
-      surface.push(kind)
-    }
-    for (let i = 0; i < (g.index?.count ?? p.count); i++) indices.push(offset + (g.index?.getX(i) ?? i))
-  }
-  // Extrude a continuous section from left to right, then across the head.
-  function cut(outline: number[][], depth: number) {
-    const shape = new T.Shape(outline.map(([x, y]) => new T.Vector2(x, y)))
-    const solid = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false })
-    const { position, normal } = solid.attributes
-    const index: number[] = []
-    for (let i = 0; i < position.count; i += 3) {
-      if (
-        normal.getZ(i) < -0.99 ||
-        (Math.abs(normal.getY(i)) > 0.99 && (position.getY(i) < 0.6 || position.getY(i) > 2.4))
-      )
-        continue
-      if (Math.abs(normal.getX(i)) > 0.99 && Math.abs(position.getX(i)) > 0.999) continue
-      index.push(i, i + 1, i + 2)
-    }
-    solid.deleteAttribute('uv')
-    return mergeVertices(solid.setIndex(index))
-  }
-  const back = cut(
-    [
-      [-1, 0.58],
-      [-1, deck - deckThickness],
-      [1, deck - deckThickness],
-      [1, 0.58],
-      [0.56, 0.58],
-      [0.56, 1.8],
-      [0.45, 1.8],
-      [0.45, 1.905],
-      [-0.45, 1.905],
-      [-0.45, 1.8],
-      [-0.56, 1.8],
-      [-0.56, 0.58],
-    ],
-    0.22,
-  )
-  const rim = cut(
-    [
-      [-0.65, 0.56],
-      [-0.65, 1.88],
-      [-0.54, 1.88],
-      [-0.54, 1.985],
-      [0.54, 1.985],
-      [0.54, 1.88],
-      [0.65, 1.88],
-      [0.65, 0.56],
-      [0.56, 0.56],
-      [0.56, 1.8],
-      [0.45, 1.8],
-      [0.45, 1.905],
-      [-0.45, 1.905],
-      [-0.45, 1.8],
-      [-0.56, 1.8],
-      [-0.56, 0.56],
-    ],
-    0.073,
-  )
-  // Both edges enter the red skin. The dark glass meets the inside return.
-  const ring = new T.LatheGeometry(
-    [
-      new T.Vector2(0.197, -0.006),
-      new T.Vector2(0.193, 0.025),
-      new T.Vector2(0.158, 0.034),
-      new T.Vector2(0.151, -0.006),
-    ],
-    14,
-  ).rotateX(Math.PI / 2)
-  const port = new T.CircleGeometry(0.164, 14)
-  for (const side of both) {
-    for (let x = -14; x < 5; x += 2) {
-      part(back, 0, x, 0, 2.26, side)
-      part(rim, 1, x, 0, 2.48, side)
-    }
-    for (let x = 6; x < 15; x += 2) {
-      part(ring, 2, x, 1.53, 2.48, side)
-      part(port, 3, x, 1.53, 2.493, side)
-    }
-    const edge = side > 0 ? 13.71 : 15
-    part(new T.BoxGeometry(edge + 14.95, 0.296, 0.32), 0, (edge - 14.95) / 2, deck + 0.102, 2.51, side)
-    // Round off the exposed edge below the frieze. Leave a clear
-    // walkway where the shore side terminates at the sloping bridge.
-    const stop = side > 0 ? 13.65 : 14.99
-    const bead = new T.CylinderGeometry(0.068, 0.068, stop + 14.95, 10).rotateZ(Math.PI / 2)
-    part(bead, 1, (stop - 14.95) / 2, deck - 0.075, 2.55, side)
-  }
-  // A73765X x1265–1308 y1360–1590. A dark hanging return crosses
-  // the first divider on the quay side only. Its purpose is unresolved.
-  const hook = new T.CatmullRomCurve3([
-    new T.Vector3(5.075, 2.76, 2.6),
-    new T.Vector3(5.075, 2.76, 2.68),
-    new T.Vector3(5.075, 2.7, 2.745),
-    new T.Vector3(5.075, 2.49, 2.745),
-    new T.Vector3(5.085, 1.5, 2.7),
-    new T.Vector3(5.125, 1.36, 2.7),
-    new T.Vector3(5.235, 1.32, 2.7),
-    new T.Vector3(5.365, 1.375, 2.7),
-    new T.Vector3(5.39, 1.49, 2.7),
-  ])
-  const section = new T.Shape()
-  section.absarc(0, 0, 0.04, 0, 2 * Math.PI, false)
-  const pendant = new T.ExtrudeGeometry(section, {
-    extrudePath: hook,
-    steps: 27,
-    curveSegments: 4,
-    bevelEnabled: false,
-  })
-  pendant.deleteAttribute('uv')
-  part(mergeVertices(pendant), 2, 0, 0, 0, 1)
-  const g = new T.BufferGeometry()
-  g.name = 'Délices paint'
-  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
-  g.setAttribute('finish', new T.Uint8BufferAttribute(surface, 1))
-  return g.setIndex(indices)
-}
-
-const deckThickness = 0.15
 // Fine grit on the deck and the treads of the blue boat, grey beside the white
 // hull of its neighbour in A45420S.
 const gravel = 0xb9b4aa
-// Délices. The blue barge has its own windows and paint in carnations.ts.
-function framedCabin(left: number, right: number, y: number) {
-  const n = 10
-  const width = 1.12
-  const span = right - left
-  const pitch = span / n
-  const top = 1.905
-  box(left + span / 2, 0.58, 0, span, y - 0.58 - deckThickness, 4.52, 0x3a4144)
-  box(left - 0.045, 0.5, 0, 0.09, y - 0.65, 4.96, wine)
-  for (const s of both)
-    for (let j = 0; j < n; j++) {
-      const x = left + (j + 0.5) * pitch
-      box(x, 0.52, s * 2.493, width + 0.18, 0.085, 0.13, milk)
-      if (j % 3 !== 0) box(x, 0.6, s * 2.285, width, top - 0.6, 0.035, 0xbcb5ab)
-      else
-        for (const side of both)
-          box(x + side * width * 0.367, 0.6, s * 2.285, 0.265 * width, top - 0.6, 0.035, 0xbcb5ab)
-    }
-}
-
 // The wall at the head of the stairs, x1078–1168 y1535–1790 of A45420S. A pale
 // board with a door beside the steps, ruled with blue lines in crossing pairs.
 // It narrows to a ledge that carries a lamp at the end of the flower boxes.
@@ -1389,59 +1087,76 @@ function bow() {
     })
   }
 }
-// A73764X shows overlapping red canopies followed by a looser yellow group.
-// In A73765X three nearest yellow crowns are spaced about 1.8 diameters,
-// the next two near three diameters. Deck bearings remain estimates.
-function terrace(y: number, white: boolean) {
-  const row = white ? [6, 1.4, -3.2, -7.8, -12.4] : [13.9, 8.6, 3.3, 0.04, -3.22, -6.48]
-  const rim = y + (white ? 1.68 : 1.99)
-  const radius = white ? 0.88 : 0.79
-  const z = white ? -1.42 : -1.61
+// A73764X shows overlapping red canopies on the white barge.
+function terrace(y: number) {
+  const rim = y + 1.68
+  const radius = 0.88
+  const z = -1.42
   // Keep an aisle free, 0.7 m wide between the backs of the chairs. The turned groups and mixed
   // paints on Amours are based on A45420S, with individual seats unlocated.
-  for (const [j, x] of row.entries()) {
-    const setting = (white ? j : 5 - j) % 3
-    const paint = white ? [0x92977e, iron, 0x9a7249][setting] : iron
-    // A73765X x397–570. Two broad slatted backs sit to the right of
-    // the x355 pole. Reuse a chair from its off-frame neighbour.
-    const outboard: CafeSeat[][] = white
-      ? [
-          [12, 164, 266],
-          [-25, 205],
-          [-8, 147, 239],
-        ]
-      : [
-          [-9, 84, 199],
-          [18, 169],
-          [-16, 92, 189],
-          [-9, 84, 199],
-          [
-            [0.91, 0.57, 89],
-            [0.26, 0.63, 83],
-            [-0.79, 0.06, 128],
-          ],
-          [-16, 189],
-        ]
-    cafe(x, y, z, paint, outboard[white ? setting : j])
-    // The chairs above the near trough in A73765X are lighter than
-    // the outboard row. Their warm grey paint is an estimate.
-    const nearPaint = white ? (j % 3 ? iron : navy) : 0x908f83
-    const inside = white ? x - 0.46 : 12.29 - j * 5.08
-    cafe(
-      inside,
-      y,
-      white ? 1.24 : 1.03,
-      nearPaint,
-      [
-        [15, 107, 185],
-        [37, 159],
-        [-12, 69, 174],
-      ][setting],
-    )
+  for (const [j, x] of [6, 1.4, -3.2, -7.8, -12.4].entries()) {
+    const setting = j % 3
+    const outboard = [
+      [12, 164, 266],
+      [-25, 205],
+      [-8, 147, 239],
+    ]
+    cafe(x, y, z, [0x92977e, iron, 0x9a7249][setting], outboard[setting])
+    const inboard = [
+      [-15, 200],
+      [-28, 195],
+      [-18, 187],
+    ]
+    cafe(x - 0.46, y, 1.24, setting ? iron : navy, inboard[setting])
     drum(x, y, z, 0.017, rim - y + 0.44, 0x513a26, 6)
-    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, white ? 0x945a4e : 0xd6bd8c, j * 11)
+    relief('boat-parasol', canopy, x, rim, z, radius, 0.81, radius, 0x945a4e, j * 11)
+  }
+  // A47104S. A close row of pale armchairs with their backs to the rail.
+  for (let i = 0; i < 27; i++) {
+    const at = (i - 13) * 0.84
+    relief('delices-cane-chair', caneChair, at, y, 1.97, 1, 1, 1, i % 4 ? 0xd8d3c4 : 0xc6c0ae, 90 + 6 * Math.sin(i * 7.3))
+  }
+  // One yellow parasol at the west end, seen in A73764X and past Délices in A73765X.
+  cafe(-15.6, y, -1.5, iron, [8, 171])
+  drum(-15.9, y, -1.5, 0.017, 1.93 + 0.459, 0x6b4a30, 8)
+  relief('boat-parasol', canopy, -15.9, y + 1.93, -1.5, 0.83, 0.86, 0.83, 0xe0bd73, 5)
+}
+// The light gangways of A47104S touch the quay coping.
+function gangway(x: number, deck: number, end: number) {
+  const rise = deck - 2.27
+  box(
+    x,
+    deck - rise / 2 - 0.074,
+    (2.34 + end) / 2,
+    1.24,
+    0.14,
+    Math.hypot(end - 2.34, rise),
+    milk,
+    0,
+    Math.atan2(rise, end - 2.34),
+  )
+  for (const s of both) {
+    const side = x + s * 0.57
+    box(side, deck - 0.01, 2.34, 0.042, 0.95, 0.042, milk)
+    relief(
+      'amours-net',
+      meshGuard,
+      side,
+      deck + 0.25,
+      2.34,
+      end - 2.34,
+      0.66 / 0.611,
+      1,
+      0xe4dcc8,
+      90,
+      -rise,
+    )
+    for (const h of [0.25, 0.55, 0.91])
+      beam(side, deck + h, 2.34, side, 2.27 + h, end, 0.033, 0.034, milk)
+    box(side, 2.25, end, 0.058, 1, 0.058, milk)
   }
 }
+
 // A45420S x960–1260 y1190–1300. The inclined landing runs obliquely
 // between a break in the lower promenade rail and the inboard deck.
 // Work in blue boat coordinates. The offset berth is 2.88° to the quay.
@@ -1468,7 +1183,7 @@ function blueGangway(deck: number) {
 }
 // Each row of the shared sky map is 8 m across, with clear gutters
 // between the three 5.12 m beams. Only the deck surface receives it.
-export const deckMap = { width: 32, height: 24, beam: 5.12 }
+export const deckMap = { width: 40, height: 24, beam: 5.12 }
 function deckSlab(length: number, row: number, beam: number) {
   const g = new T.BoxGeometry()
   g.name = 'Poiret deck'
@@ -1486,80 +1201,63 @@ function deckSlab(length: number, row: number, beam: number) {
   return g
 }
 
+function deckPart(middle: number, length: number, deck: number, row: number, breadth: number, paint: number) {
+  relief(
+    'poiret-deck' + row,
+    () => deckSlab(length, row, breadth),
+    middle,
+    deck - deckThickness / 2,
+    0,
+    length,
+    deckThickness,
+    breadth,
+    paint,
+  )
+}
+
 export function quayBoat(p: Place) {
   const { blue, white, red, deck, x, z: offset, angle } = berth(p)
-  const paint = blue ? 0x3d3932 : red ? wine : 0x2d3539
   // Four standard positions in 751 extend the blue boat toward the
   // bridge. Preserve the separation at the other end in A73764X.
   const extra = blue ? 4.8 : 0
   group(x, waterLevel, offset, angle, () => {
+    const centre = (p.x - 0.1 * (p.z - 56)) / Math.hypot(1, 0.1) + x
+    const inland = (56 - p.z - 0.1 * p.x) / Math.hypot(1, 0.1) - offset
+    if (red) {
+      // The edge of the quay, seen from the barge.
+      const turn = Math.tan((angle * Math.PI) / 180)
+      flowerBoat(deck, (x) => inland + westEdge(centre + x) - turn * x)
+      deckPart(redDeck.middle, redDeck.length, deck, 8, deckMap.beam, 0xb3aba0)
+      return
+    }
     // The painted wall of the blue boat hangs just outside its hull.
     relief(
       blue ? 'blue-hull' : 'boat-hull',
-      () => hull(blue ? 2.45 : undefined),
+      () => (blue ? hull(2.45) : hull(halfBeam, outer - 0.04)),
       extra / 2,
       -0.72,
       0,
       1 + extra / 35,
       1.32,
       1,
-      paint,
+      blue ? 0x3d3932 : 0x2d3539,
     )
     if (blue)
       finish('timber', () => {
         relief('boat-strake', strake, extra / 2, 0, 0, 1 + extra / 35, 1, 1, 0x6e6556)
       })
-    const right = blue ? stairEdge : 15
+    const right = blue ? stairEdge : outer - 0.04
+    const left = blue ? -15 : -right
     if (white) {
       archedCabin(deck)
       riverFrame()
-    } else if (red) {
-      // A73765X x1359–2210 and A73764X x2148–2250 resolve five
-      // round lights between broad pale uprights. Continue the measured
-      // pitch for the rectangular windows, whose far count is uncertain.
-      const step = 30 / 15
-      const start = 15 - 5 * step
-      framedCabin(-15, start, deck)
-      // A73764X. Four clear bands continue straight nearly to water.
-      // The flare narrows behind the bottom of this facing. Keep the
-      // foot of each strip seated in the red backing on both sides.
-      const foot = 0.11
-      box((start + 15) / 2, foot - 0.01, 0, 15 - start, deck - deckThickness - foot + 0.01, 4.96, wine)
-      for (const side of both) {
-        for (let j = 0; j <= 5; j++) {
-          const post = start + j * step
-          const last = j === 5
-          box(
-            last ? post - 0.101 : post,
-            foot,
-            side * 2.49,
-            last ? 0.19 : 0.38,
-            deck - deckThickness - foot,
-            0.055,
-            milk,
-          )
-        }
-      }
-      relief('delices-skin', () => delicesSkin(deck), 0, 0, 0, 1, 1, 1, 0xffffff)
     } else
       carnationCabin(-15, right, deck, [
         [-14.95, accessX - 0.77],
         [accessX + 0.77, right],
       ])
-    const row = blue ? -8 : white ? 0 : 8
     // The flowers of the blue boat stand outside its deck, half a metre lower.
-    const breadth = blue ? 4.58 : deckMap.beam
-    relief(
-      'poiret-deck' + row,
-      () => deckSlab(right + 15, row, breadth),
-      (right - 15) / 2,
-      deck - deckThickness / 2,
-      0,
-      right + 15,
-      deckThickness,
-      breadth,
-      blue ? gravel : milk,
-    )
+    deckPart((right + left) / 2, right - left, deck, blue ? -8 : 0, blue ? 4.58 : deckMap.beam, blue ? gravel : milk)
     for (const side of both) {
       const z = side * (blue ? 2.2 : 2.34)
       if (blue) {
@@ -1571,87 +1269,24 @@ export function quayBoat(p: Place) {
           sprayBoxes(start, end, deck - carnationDrop, side * 2.51, thinSpray, 0.17)
         // The river side has wire screens instead, in blueTerrace.
         if (side > 0) {
-          rails(-14.95, accessX - 0.77, z, deck + stage, false)
-          rails(risers[0], right, z, deck, false)
+          rails(-14.95, accessX - 0.77, z, deck + stage)
+          rails(risers[0], right, z, deck)
         }
         continue
       }
-      const edge = !blue && side > 0 ? 13.71 : right
-      if (white) {
-        guard(-14.95, edge, z, deck)
-        relief('amours-trough' + side, () => trough(edge, side), 0, 0, side * 2.583, 1, 1, 1, milk)
-        flowerBoxes(-14.95, edge, 2.107, side * 2.583, { trough: false })
-      } else {
-        rails(-14.95, edge, z, deck, red)
-        if (red) {
-          flowerBoxes(-14.95, edge, deck, side * 2.51, { trough: false })
-        }
+      const runs = side > 0 ? quayRuns : [[-outer + 0.09, outer - 0.09]]
+      relief('amours-trough' + side, () => trough(runs, side), 0, 0, side * 2.583, 1, 1, 1, milk)
+      for (const [start, end] of runs) {
+        guard(start, end, z, deck)
+        flowerBoxes(start, end, 2.107, side * 2.583, { trough: false })
       }
     }
     // A45420S shows an open landing at the head of the blue stair.
-    for (const x of blue ? [-14.95] : [-14.95, right])
-      group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck + (blue ? stage : 0), false))
-    const centre = (p.x - 0.1 * (p.z - 56)) / Math.hypot(1, 0.1) + x
-    const end = (56 - p.z - 0.1 * p.x) / Math.hypot(1, 0.1) - offset + westEdge(centre + 14.28)
+    for (const x of blue ? [-14.95] : [0.05 - right, right - 0.05])
+      group(x, 0, 0, 90, () => rails(-2.34, 2.34, 0, deck + (blue ? stage : 0)))
     if (!blue) {
-      terrace(deck, white)
-      // The light gangways in A47104S and A73765X touch the quay coping.
-      const x = 14.28
-      const rise = deck - 2.27
-      box(
-        x,
-        deck - rise / 2 - 0.074,
-        (2.34 + end) / 2,
-        1.24,
-        0.14,
-        Math.hypot(end - 2.34, rise),
-        milk,
-        0,
-        Math.atan2(rise, end - 2.34),
-      )
-      for (const s of both) {
-        const side = x + s * 0.57
-        // The last side post at x13.71 carries one end. The other
-        // at x14.85 falls 15 cm short of the transverse guard.
-        if (s > 0) box(side, deck - 0.01, 2.34, 0.042, 0.95, 0.042, milk)
-        relief(
-          'amours-net',
-          meshGuard,
-          side,
-          deck + 0.25,
-          2.34,
-          end - 2.34,
-          0.66 / 0.611,
-          1,
-          0xe4dcc8,
-          90,
-          -rise,
-        )
-        for (const h of [0.25, 0.55, 0.91])
-          beam(side, deck + h, 2.34, side, 2.27 + h, end, 0.033, 0.034, milk)
-        box(side, 2.25, end, 0.058, 1, 0.058, milk)
-      }
-    }
-    if (red) {
-      // A73765X, x1354–1365. Two fine strands right of the bent return
-      // drop to different heights above the first circular light.
-      beam(5.888, 2.495, 2.598, 5.932, 2.425, 2.651, 0.021, 0.021, 0xb49a69)
-      for (const [x, h] of [
-        [5.916, 2.1],
-        [5.956, 1.87],
-      ]) {
-        const bend = x - 0.007
-        beam(5.932, 2.431, 2.651, bend, 2.385, 2.656, 0.017, 0.017, 0xb49a69)
-        beam(bend, 2.392, 2.656, x, h, 2.65, 0.017, 0.017, 0xb49a69)
-      }
-      // Other lines disappear behind the quay. Keep the assumed stations
-      // but seat the bollards on the 2.27 m coping and pass over its lip.
-      for (const x of [8.7, 10.7]) {
-        const point = (t: number) =>
-          [x + 2.6 * t, deck - 0.1 - 0.105 * t - 0.26 * t * (1 - t), 2.59 + (end - 2.59) * t] as const
-        for (let k = 0; k < 6; k++) beam(...point(k / 6), ...point((k + 1) / 6), 0.032, 0.032, 0xd0b997)
-        drum(x + 2.6, 2.26, end, 0.09, 0.21, iron, 12)
-      }
+      terrace(deck)
+      for (const x of landings) gangway(x, deck, inland + westEdge(centre + x))
     }
     if (blue) {
       blueGangway(deck + stage)

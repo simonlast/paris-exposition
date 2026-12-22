@@ -4,6 +4,7 @@
 
 ## Worked
 
+- Taking the tones of the room from A47154: a cool grey side wall in daylight, a back wall in deep shade behind the name, and a plain stepped box for the blind. The first version had a warm room and a scalloped valance. It lost its blind comparison, and the letters vanished on the beige.
 - Reading the plan from the prints together. In the Collas print the skirting, both figures, the post and the edge of the floor give a left wall exactly where A47154 has the opening, but only if the panes stand at about 43 degrees. The nearly level foot of the pane and the upright proportions of the letters in A47154 say the same. The old front stood almost parallel to the row.
 - With the lens placed that way, both figures, the name and the post fell on the print at the first try. The corners of the first pane are within 14 pixels of 2,560 in A47154, which was not used to place them.
 - Tracing the cuts of the white cape one by one from two strips of the print, and repeating only those.

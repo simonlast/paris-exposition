@@ -28,8 +28,6 @@ export const Kind = { leaf: 0, zoned: 1, stem: 2, petal: 3, turf: 4, palmate: 5 
 // midrib and petals run from -1 to 1 along y, fans have their heart at 0.
 export type Mark = readonly [across: number, along: number]
 
-// Pairs of needles on a sprig.
-export const pairs = 8
 export class Weave {
   position: number[] = []
   normal: number[] = []
@@ -227,28 +225,16 @@ export class Weave {
     }
     return open
   }
-  // A sprig of needles or scales with the area of a simple leaf. The needles of
-  // one side share their feet along the twig, so eight pairs cost 25 vertices.
-  // nearLeaves.ts counts on their order: the feet, then the tips.
+  // A sprig of needles or scales with the area of a simple leaf. Only its frame
+  // is stored: the foot, both sides and the tip. sprigs.ts grows the needles.
   sprig(at: V, along: V, side: V, n: V, l: number, w: number, c: Rgb, access: number, swing: number) {
-    const spine = (t: number) => at.clone().addScaledVector(along, t * l).addScaledVector(n, -0.16 * l * t * t)
-    const put = (p: V, k: number, tone: Rgb) => this.vertex(p, n.clone().addScaledVector(side, k).normalize(), tone, access, swing, Kind.stem, 0.5)
-    // The tip of the sprig is the freshest, and its foot is shaded.
-    const tone = (t: number, k: number): Rgb => mix([c[0] * 0.62, c[1] * 0.62, c[2] * 0.62], [c[0] * 1.4, c[1] * 1.4, c[2] * 1.2], 0.35 * t + 0.4 * k)
-    const feet = Array.from({ length: pairs + 1 }, (_, i) => put(spine(i / pairs), 0, tone(i / pairs, 0)))
-    for (let i = 0; i < pairs; i++) {
-      const t = (i + 0.5) / pairs
-      for (const hand of [-1, 1]) {
-        const out = 1.44 * w * (1.12 - 0.62 * t * t) * (0.86 + 0.28 * ((i * 0.618 + (hand > 0 ? 0.4 : 0)) % 1))
-        const tip = spine(t)
-          .addScaledVector(side, hand * out)
-          .addScaledVector(along, 0.85 * out)
-          .addScaledVector(n, (i % 2 ? 0.3 : -0.12) * out)
-        const end = put(tip, 0.6 * hand, tone(t, 1))
-        if (hand > 0) this.index.push(feet[i], feet[i + 1], end)
-        else this.index.push(feet[i + 1], feet[i], end)
-      }
-    }
+    // Every sprig sways a little, which tells it from what only backs the gaps.
+    const put = (p: V) => this.vertex(p, n, c, access, Math.max(swing, 1.01 / 255), Kind.leaf, 0)
+    const foot = put(at.clone())
+    put(at.clone().addScaledVector(side, -w))
+    put(at.clone().addScaledVector(side, w))
+    put(at.clone().addScaledVector(along, l).addScaledVector(n, -0.16 * l))
+    this.index.push(foot, foot + 2, foot + 3, foot, foot + 3, foot + 1)
   }
   // The same leaf for someone within reach: a rounded outline on a short stalk,
   // folded along the midrib, bent over towards the tip and never quite flat.
@@ -678,7 +664,7 @@ export class Weave {
     c: Rgb,
     access: number,
     swing: number,
-    { petals = 5, wide = 1.05, curl = 0.2 } = {},
+    { petals = 5, wide = 1.05, curl = 0.2, cleft = 0.68 } = {},
   ) {
     if (this.missing) return void this.rnd()
     this.root = at
@@ -702,11 +688,11 @@ export class Weave {
     // Uneven without a roll of the dice, or a coarser plant would grow otherwise.
     const uneven = (i: number) => (Math.abs(Math.sin(12.9898 * i + 78.233 * turn)) * 43758.5453) % 1
     // A large flower a few steps away still shows the notches between its petals.
-    if (this.coarse === 1 && petals < 9 && radius > 0.016) {
+    if (this.coarse === 1 && petals < 9 && (radius > 0.016 || cleft < 0.6)) {
       for (let i = 0; i < 3 * petals; i++) {
         const side = [-0.29, 0.29, 0.5][i % 3]
         const out = way(turn + (2 * Math.PI * (Math.floor(i / 3) + side)) / petals)
-        const reach = side === 0.5 ? 0.68 * r : r * (0.95 + 0.1 * uneven(i))
+        const reach = side === 0.5 ? cleft * r : r * (0.95 + 0.1 * uneven(i))
         this.vertex(
           at
             .clone()
