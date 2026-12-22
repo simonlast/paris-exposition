@@ -1,3 +1,4 @@
+import { marbleFace } from './marble.ts'
 import { sculpt, standing } from './figure.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
 import { group } from '../kit.ts'
@@ -94,13 +95,13 @@ function scales(f: Form, count: number, pitch: number, y: number, z: number, h: 
     if (i === count - 1) continue
     const X = x + pitch / 2,
       peak = y + h * part
-    const crest: XYZ = [X, peak, z + reach(part) + 0.055],
-      foot: XYZ = [X, y, z + 0.085]
+    const crest: XYZ = [X, peak, z + reach(part) + 0.03],
+      foot: XYZ = [X, y, z + 0.035]
     f.tri([X - pitch * 0.34, y, z + 0.004], foot, crest)
     f.tri(foot, [X + pitch * 0.34, y, z + 0.004], crest)
     f.use('metal', bronze)
-    const l: XYZ = [X - pitch * 0.18, y + h - 0.012, z + reach(1) - 0.075],
-      r: XYZ = [X + pitch * 0.18, y + h - 0.012, z + reach(1) - 0.075]
+    const l: XYZ = [X - pitch * 0.23, y + h - 0.012, z + reach(1) - 0.075],
+      r: XYZ = [X + pitch * 0.23, y + h - 0.012, z + reach(1) - 0.075]
     f.tri(crest, r, l)
   }
   const w = count * pitch
@@ -321,14 +322,19 @@ function hall(f: Form) {
       f.bar([half, beam + 0.05, wall], [inner, beam + 0.05, kerb - 0.2], 0.16, 0.14)
       f.box(half - 0.05, floor, wall - 0.05, 0.14, beam - floor, 0.14)
       const [a, b, y] = [wall, half, floor + 0.02]
-      f.use('stone', 0x9d988d)
-      f.tri([0, y, 0], [-b, y, a], [b, y, a])
-      f.use('stone', 0x33373b)
-      f.tri([0, y + 0.004, 0], [-b * 0.42, y + 0.004, a * 0.42], [0, y + 0.004, a * 0.7])
-      f.tri([-b * 0.55, y + 0.004, a], [0, y + 0.004, a * 0.74], [0, y + 0.004, a])
-      f.use('stone', 0x6c6a66)
-      f.tri([0, y + 0.004, 0], [0, y + 0.004, a * 0.7], [b * 0.42, y + 0.004, a * 0.42])
-      f.tri([0, y + 0.004, a], [0, y + 0.004, a * 0.74], [b * 0.55, y + 0.004, a])
+      // The slabs meet edge to edge in one plane. Laid one on another, even
+      // 4 mm apart, they flicker as you walk.
+      const slab = (colour: number, ...at: [number, number][]) => {
+        f.use('stone', colour)
+        const [p, ...rest] = at.map(([u, v]): XYZ => [u * b, y, v * a])
+        for (let i = 1; i < rest.length; i++) f.tri(p, rest[i - 1], rest[i])
+      }
+      slab(0x33373b, [0, 0], [-0.42, 0.42], [0, 0.7])
+      slab(0x6c6a66, [0, 0], [0, 0.7], [0.42, 0.42])
+      slab(0x33373b, [0, 0.74], [-0.55, 1], [0, 1])
+      slab(0x6c6a66, [0, 0.74], [0, 1], [0.55, 1])
+      slab(0x9d988d, [-0.42, 0.42], [-1, 1], [-0.55, 1], [0, 0.74], [0, 0.7])
+      slab(0x9d988d, [0.42, 0.42], [0, 0.7], [0, 0.74], [0.55, 1], [1, 1])
     })
     const turn = ((k + 0.5) * Math.PI) / 4,
       r = (kerb - 0.3) / Math.cos(Math.PI / 8)
@@ -408,14 +414,18 @@ function tower(f: Form) {
           pane([mid, [0.5, 1, 0.5]], [foot, [low, 0, low]], [q, [0, 0, 1]])
         }
         // Main bars between the facets. The glass draws those along the zinc.
+        const out = circle(1, a + 22.5, 0.2),
+          corner = circle(1, a, 0.2)
         f.use('metal', iron)
         const w = 0.062 - 0.012 * i
-        for (const [p, q] of ends) {
-          f.bar(p, v, w)
-          f.bar(v, q, w * 0.9)
-        }
+        f.steady(out, 0.9, () => {
+          for (const [p, q] of ends) {
+            f.bar(p, v, w)
+            f.bar(v, q, w * 0.9)
+          }
+        })
         f.use('metal', 0x9aa09a)
-        f.tube(ends[0].slice() as XYZ[], 0.062 - 0.01 * i, 6)
+        f.steady(corner, 0.75, () => f.tube(ends[0].slice() as XYZ[], 0.062 - 0.01 * i, 6))
         // Zinc fall from each valley to the storey above.
         const apex = circle(above.r, a, above.foot)
         const next = circle(above.r, a + 45, above.foot)
@@ -428,10 +438,13 @@ function tower(f: Form) {
         // would flicker through it.
         if (i === tiers.length - 1) f.tri(v, next, apex)
         f.use('metal', 0x424b47)
-        f.bar(ends[0][1], v, 0.075, 0.055)
-        f.bar(v, ends[1][1], 0.075, 0.055)
-        f.bar(ends[0][1], apex, 0.05)
-        finial(f, ends[0][1][0], ends[0][1][1] - 0.18, ends[0][1][2], [1.55, 1.2, 0.95][i])
+        f.steady(out, 0.9, () => {
+          f.bar(ends[0][1], v, 0.075, 0.055)
+          f.bar(v, ends[1][1], 0.075, 0.055)
+        })
+        f.steady(corner, 0.9, () => f.bar(ends[0][1], apex, 0.05))
+        const [x, y, z] = ends[0][1]
+        f.steady(corner, 0.65, () => finial(f, x, y - 0.18, z, [1.55, 1.2, 0.95][i]))
       }
     }
     f.use('zinc', leaded)
@@ -546,7 +559,13 @@ function front(f: Form) {
     f.box(0, 5.06, z, 2 * (half + 0.06 - rim), 0.2, rim, 0.02)
   roof(f, half + 0.06 - rim, -0.78 - rim, poland.court - 0.06 + rim, rim)
   f.use('stone', shade)
-  f.box(0, 0, -0.84 - long / 2, 2 * half + 0.14, 0.36, long + 0.14, 0.015)
+  // A base course round the walls only, open at both doors. As one solid block
+  // its top lay in the plane of the hall floor.
+  for (const s of [-1, 1]) {
+    f.box(s * (half - 0.14), 0, -0.84 - long / 2, 0.42, 0.36, long + 0.14, 0.015)
+    f.box((s * (half - 0.35 + 1.64)) / 2, 0, -0.98, half - 0.35 - 1.64, 0.36, 0.42, 0.015)
+    f.box((s * (half - 0.35 + 1.14)) / 2, 0, poland.court + 0.14, half - 0.35 - 1.14, 0.36, 0.42, 0.015)
+  }
   for (const s of [-1, 1]) {
     f.use('stone', bright)
     f.box(s * 4.13, 0, 0.5, 0.94, floor + 0.17, 1.42, 0.018)
@@ -591,6 +610,130 @@ function front(f: Form) {
     scales(f, n, 0.655, top + 0.04 + i * 0.555, -0.2 - i * 0.24, 0.575)
 }
 
+// The eagle over the court door, on a straw-coloured ground (A45678S). The wings
+// are slabs with round shoulders whose inner ends roll into a ball beside the
+// neck. Low folded scales cover wings and breast. The head bends to the right.
+function eagle(f: Form) {
+  f.use('plaster', 0xdcc594)
+  f.box(0, 3.66, 0.2, 2.05, 1.16, 0.03)
+  const at = (u: number, v: number): [number, number] => [2.02 * u, 3.68 + 1.12 * v]
+  const back = 0.2151,
+    thick = 0.05,
+    face = back + thick
+  f.use('plaster', bright)
+  const scale = (u: number, v: number, w: number, h: number, z: number) => {
+    const [x, y] = at(u, v)
+    const p = (a: number, c: number, e: number): XYZ => [x + a * w, y + c * h, z + e]
+    const top = p(0, 0.55, -0.002),
+      left = p(-0.5, 0.1, -0.002),
+      right = p(0.5, 0.1, -0.002),
+      low = p(0, -0.5, 0.002),
+      ridge = p(0, -0.12, 0.011)
+    for (const [a, b] of [
+      [top, left],
+      [left, low],
+      [low, right],
+      [right, top],
+    ])
+      f.tri(ridge, a, b)
+  }
+  const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number, n: number) =>
+    Array.from({ length: n + 1 }, (_, k) => {
+      const a = ((from + ((to - from) * k) / n) * Math.PI) / 180
+      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]
+    })
+  for (const s of [-1, 1]) {
+    // From the foot of the wing up its outer side, over the shoulder, into the
+    // roll, and down the inner side.
+    const wing = [
+      [0.4, 0.04],
+      [0.47, 0.17],
+      ...arc(0.29, 0.62, 0.18, 0.35, 0, 90, 10),
+      ...arc(0.215, 0.895, 0.075, 0.075, 70, 150, 4),
+      [0.135, 0.8],
+      [0.09, 0.74],
+      [0.09, 0.34],
+      [0.17, 0.2],
+      [0.13, 0.1],
+      [0.2, 0.05],
+      [0.26, 0.09],
+      [0.33, 0.03],
+    ]
+    f.slab(
+      wing.map(([u, v]) => at(s * u, v)),
+      back,
+      thick,
+    )
+    for (let i = 0; i < 8; i++) {
+      const u = 0.115 + i * 0.047
+      const top =
+        u > 0.29 ? 0.6 + 0.33 * Math.sqrt(1 - ((u - 0.29) / 0.185) ** 2) : u < 0.2 ? 0.74 : 0.86
+      const low = u > 0.4 ? 0.2 : u < 0.17 ? 0.33 : 0.12
+      const rows = Math.round((top - low) / 0.105)
+      for (let k = 0; k < rows; k++)
+        scale(s * u, low + ((k + 0.5) * (top - low)) / rows, 0.092, 0.142, face - 0.001)
+    }
+    // The roll: a turn and a half round a ball.
+    const [cx, cy] = at(s * 0.185, 0.865)
+    f.tube(
+      Array.from({ length: 19 }, (_, k): XYZ => {
+        const a = ((k / 18) * 500 + 60) * (Math.PI / 180),
+          r = 0.085 * (1 - 0.8 * (k / 18))
+        return [cx + s * r * Math.cos(a), cy + r * Math.sin(a), face - 0.012 + 0.02 * (k / 18)]
+      }),
+      (t) => 0.02 + 0.008 * t,
+      6,
+    )
+  }
+  // Breast and spread tail.
+  f.slab(
+    [
+      [-0.075, 0.82],
+      [0.06, 0.84],
+      [0.105, 0.72],
+      [0.105, 0.36],
+      [0.055, 0.24],
+      [0.1, 0.12],
+      [0.15, 0.02],
+      [-0.15, 0.02],
+      [-0.1, 0.12],
+      [-0.055, 0.24],
+      [-0.105, 0.36],
+      [-0.105, 0.72],
+    ].map(([u, v]) => at(u, v)),
+    back,
+    thick + 0.02,
+  )
+  for (let j = 0; j < 6; j++) {
+    const n = 4 - (j % 2)
+    for (let i = 0; i < n; i++)
+      scale((i - (n - 1) / 2) * 0.052, 0.36 + j * 0.078, 0.104, 0.13, face + 0.019)
+  }
+  for (let i = -2; i <= 2; i++) {
+    scale(i * 0.047, 0.09, 0.09, 0.15, face + 0.019)
+    if (Math.abs(i) < 2) scale(i * 0.036, 0.21, 0.07, 0.13, face + 0.019)
+  }
+  // Neck, brow and hooked beak.
+  f.slab(
+    [
+      [-0.07, 0.8],
+      [-0.085, 0.89],
+      [-0.055, 0.955],
+      [0.0, 0.985],
+      [0.06, 0.965],
+      [0.115, 0.975],
+      [0.14, 0.94],
+      [0.125, 0.885],
+      [0.105, 0.925],
+      [0.06, 0.915],
+      [0.045, 0.87],
+      [0.06, 0.8],
+    ].map(([u, v]) => at(u, v)),
+    back,
+    thick + 0.035,
+  )
+}
+
 function court(f: Form) {
   // Everything in this frame faces the open court, x to the viewer's right.
   f.at(0, 0, poland.court, 180, () => {
@@ -609,44 +752,8 @@ function court(f: Form) {
       // The door stands open, as in the photograph taken from the hall.
       f.use('metal', 0xa3937a)
       for (const y of [0.55, 1.6, 2.7]) f.box(-0.86, y, 0.212, 0.06, 0.2, 0.03)
-      // The low eagle panel. Broad wings in small pyramidal facets.
-      // Crowned heads curl outwards above wings of overlapping feathers.
-      f.use('plaster', 0xe9ddbf)
-      f.box(0, 3.66, 0.2, 2.05, 1.16, 0.03)
-      const facet = (x: number, y: number, w: number, h: number, lift: number) => {
-        const p = (a: number, c: number, e: number): XYZ => [x + (a * w) / 2, y + (c * h) / 2, 0.216 + e]
-        for (const [a, c, d, e] of [
-          [-1, 0, 0, -1],
-          [0, -1, 1, 0],
-          [1, 0, 0, 1],
-          [0, 1, -1, 0],
-        ])
-          f.tri(p(a, c, 0), p(d, e, 0), p(0, 0, lift))
-      }
+      eagle(f)
       f.use('plaster', bright)
-      for (const s of [-1, 1]) {
-        for (let i = 0; i < 6; i++) {
-          const x = s * (0.36 + i * 0.105),
-            high = 4.66 - 0.012 * (i - 2.5) ** 2,
-            low = 3.78 + 0.05 * Math.abs(i - 3.5)
-          for (let j = 0; j < 4; j++)
-            facet(x, low + ((j + 0.5) * (high - low)) / 4, 0.108, ((high - low) / 4) * 1.25, 0.045)
-        }
-        f.tube(
-          [
-            [s * 0.05, 4.35, 0.23],
-            [s * 0.1, 4.62, 0.24],
-            [s * 0.24, 4.74, 0.24],
-            [s * 0.34, 4.66, 0.24],
-            [s * 0.28, 4.57, 0.24],
-          ],
-          0.035,
-          6,
-        )
-      }
-      for (let j = 0; j < 7; j++)
-        for (let i = 0; i < 4 - (j % 2); i++)
-          facet((i - (3 - (j % 2)) / 2) * 0.15, 3.76 + j * 0.095, 0.15, 0.19, 0.05)
       // Folded triangles under the coping, either side of the panel.
       for (const s of [-1, 1])
         for (let i = 0; i < 2; i++) {
@@ -693,18 +800,26 @@ function court(f: Form) {
   f.box(4.4, 0, z, 1.7, 0.14, length, 0.01)
   // Henryk Kuna's marble Rhythm on its octagonal block.
   f.at(0.61, 0, poland.statue, 180, () => {
-    f.use('stone', 0x6d625c)
-    f.box(0, 0, 0, 1.47, 0.25, 1.47, 0.012)
-    f.lathe(
-      0,
-      0,
-      [
-        [0.25, 0.57],
-        [0.9, 0.57],
-        [0.9, 0],
-      ],
-      8,
-    )
+    const step = 0.735,
+      square: XYZ[] = [
+        [-step, 0, step],
+        [step, 0, step],
+        [step, 0, -step],
+        [-step, 0, -step],
+      ]
+    const block = Array.from({ length: 8 }, (_, k) => circle(0.57, k * 45, 0.25))
+    const up = ([x, , z]: XYZ, y: number): XYZ => [x, y, z]
+    for (const [ring, low, high] of [
+      [square, 0, 0.25],
+      [block, 0.25, 0.9],
+    ] as const)
+      ring.forEach((p, k) => {
+        const q = ring[(k + 1) % ring.length]
+        marbleFace(f, up(p, low), up(q, low), up(q, high), up(p, high))
+      })
+    marbleFace(f, ...(square.map((p) => up(p, 0.25)) as [XYZ, XYZ, XYZ, XYZ]))
+    f.use('stone', 0x5a4e48)
+    f.box(0, 0.885, 0, 0.8, 0.015, 0.8)
     f.use('stone', 0xf3ecdd)
     f.box(0, 0.9, 0, 0.86, 0.15, 0.72, 0.012)
     // Weight on one hip, head bowed to the raised hand. The cloth hangs from
@@ -745,8 +860,108 @@ function court(f: Form) {
     [-3.7, poland.gate + 1.6],
   ])
     tub(f, x, z)
-  f.use('stone', 0xb8ae9c)
-  f.box(0, 0.005, (poland.court + poland.gate) / 2, 7, 0.02, poland.court - poland.gate)
+  // The gravel of the court is drawn by the ground (gravelCourt in layout.ts).
+}
+
+// One leaf of the garden gate, by W. Gostyński of Warsaw: four large squares with
+// scrolls, branches and foliage (La Construction moderne, 28 June 1925). A45411S
+// gives the stem, the polished pair of ears in each square, the scrolls under
+// them and the dense middle. How the side leaves branch is inferred.
+function wrought(f: Form) {
+  const tall = 3.36,
+    side = (tall - 0.05) / 4
+  f.use('metal', iron)
+  for (const x of [0.022, 0.978]) f.box(x, 0, 0, 0.045, tall, 0.045)
+  for (const y of [0, tall - 0.05]) f.box(0.5, y, 0, 0.92, 0.05, 0.045)
+  for (let i = 1; i < 4; i++) f.box(0.5, 0.02 + i * side, 0, 0.92, 0.02, 0.022)
+  f.box(0.5, 0.05, 0, 0.022, tall - 0.1, 0.026)
+  // A beaten leaf with a ridge, seen from both faces.
+  const blade = (x: number, y: number, turn: number, long: number, wide: number, z: number) => {
+    const a = (turn * Math.PI) / 180
+    const at = (u: number, v: number, lift: number): XYZ => [
+      x + v * Math.sin(a) + u * Math.cos(a),
+      y + v * Math.cos(a) - u * Math.sin(a),
+      z + lift,
+    ]
+    for (const face of [-1, 1]) {
+      const foot = at(0, 0, 0),
+        ridge = at(0, long * 0.42, face * 0.014),
+        tip = at(0, long, 0),
+        left = at(-wide / 2, long * 0.46, 0),
+        right = at(wide / 2, long * 0.46, 0)
+      for (const [p, q] of [
+        [foot, right],
+        [right, tip],
+        [tip, left],
+        [left, foot],
+      ])
+        if (face > 0) f.tri(ridge, p, q)
+        else f.tri(ridge, q, p)
+    }
+  }
+  const scroll = (x: number, y: number, r: number, hand: number) =>
+    f.tube(
+      Array.from({ length: 23 }, (_, k): XYZ => {
+        const a = (k / 22) * 3.4 * Math.PI,
+          reach = r * (1 - 0.78 * (k / 22))
+        return [x - hand * reach * Math.cos(a), y - reach * Math.sin(a), 0.012]
+      }),
+      0.0085,
+      4,
+    )
+  for (let i = 0; i < 4; i++) {
+    const y = 0.03 + i * side
+    for (const s of [-1, 1]) {
+      f.use('metal', iron)
+      // Branches rise from the stem to the frame and carry the leaves.
+      for (const [from, to] of [
+        [0.02, 0.33],
+        [0.4, 0.74],
+      ])
+        f.tube(
+          [
+            [0.5, y + from * side, 0],
+            [0.5 + s * 0.2, y + (from + 0.1) * side, 0],
+            [0.5 + s * 0.37, y + to * side, 0],
+            [0.5 + s * 0.45, y + (to + 0.12) * side, 0],
+          ],
+          0.008,
+          4,
+        )
+      for (const [x, up, turn, long, wide] of [
+        [0.01, 0.0, 14, 0.34, 0.085],
+        [0.03, 0.1, 36, 0.24, 0.075],
+        [0.09, 0.14, 5, 0.25, 0.075],
+        [0.01, 0.32, 14, 0.34, 0.085],
+        [0.03, 0.4, 38, 0.22, 0.075],
+        [0.09, 0.47, 5, 0.25, 0.075],
+        [0.01, 0.64, 14, 0.29, 0.085],
+        [0.1, 0.76, 8, 0.19, 0.07],
+        [0.17, 0.09, 20, 0.23, 0.075],
+        [0.17, 0.09, 74, 0.25, 0.08],
+        [0.3, 0.2, 8, 0.21, 0.07],
+        [0.3, 0.2, 58, 0.17, 0.06],
+        [0.16, 0.47, 26, 0.24, 0.075],
+        [0.17, 0.48, 78, 0.24, 0.08],
+        [0.31, 0.6, 4, 0.22, 0.07],
+        [0.31, 0.6, 62, 0.16, 0.06],
+      ])
+        blade(0.5 + s * x, y + up * side, s * turn, long, wide, (x * 7) % 1 > 0.5 ? 0.006 : -0.006)
+      scroll(0.5 + s * 0.105, y + 0.24 * side, 0.082, s)
+      // Polished ears: they catch the light in the photograph.
+      f.use('metal', 0xb4b0a8)
+      const ear = (t: number): XYZ => [0.5 + s * (0.012 + 0.21 * t), y + (0.62 + 0.27 * t) * side, 0.034]
+      f.tube(
+        [0, 0.12, 0.3, 0.6, 0.85, 1].map(ear),
+        (t) => 0.008 + 0.021 * Math.sin(Math.PI * t ** 0.7),
+        6,
+      )
+    }
+    f.use('metal', 0xb4b0a8)
+    f.box(0.5, y + 0.575 * side, 0.025, 0.02, 0.045, 0.02, 0.006)
+  }
+  f.use('metal', gilt)
+  f.box(0.955, 1.24, 0.05, 0.035, 0.035, 0.05, 0.012)
 }
 
 function gate(f: Form) {
@@ -821,42 +1036,8 @@ function gate(f: Form) {
       f.use('wood', 0x3a2f20)
       f.box(x, 0.56, 0.95, 0.86, 0.045, 1.4)
     }
-    // Wrought leaves. The left half is closed, the right stands open.
-    const leaf = () => {
-      f.use('metal', iron)
-      for (const x of [0.02, 0.98]) f.box(x, 0.04, 0, 0.045, 3.32, 0.045)
-      for (const y of [0.04, 3.32]) f.box(0.5, y, 0, 1, 0.05, 0.045)
-      for (const x of [0.12, 0.88]) f.box(x, 0.04, 0, 0.018, 3.3, 0.02)
-      f.box(0.5, 0.04, -0.012, 0.42, 3.3, 0.012)
-      for (let i = 0; i < 9; i++) {
-        const y = 0.2 + i * 0.35
-        for (const s of [-1, 1]) {
-          f.slab(
-            [
-              [0.5, y],
-              [0.5 + s * 0.13, y + 0.09],
-              [0.5 + s * 0.31, y + 0.33],
-              [0.5 + s * 0.15, y + 0.27],
-              [0.5, y + 0.17],
-            ],
-            0,
-            0.02,
-            [],
-            true,
-          )
-          f.tube(
-            [
-              [0.5 + s * 0.2, y, 0],
-              [0.5 + s * 0.33, y + 0.08, 0],
-              [0.5 + s * 0.36, y + 0.19, 0],
-              [0.5 + s * 0.27, y + 0.2, 0],
-            ],
-            0.012,
-            4,
-          )
-        }
-      }
-    }
+    // The left half is closed, the right stands open.
+    const leaf = () => wrought(f)
     f.at(c - 1, base, -0.05, 0, leaf)
     f.at(c + 1, base, 0.05, 105, leaf)
   })
