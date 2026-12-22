@@ -765,7 +765,28 @@ export function clearGround(x: number, z: number) {
   if (dx < 3.85 && piers.some((pier) => Math.abs(az - pier) < 1.1)) return false
   // The two clickable map footprints on plot 44 have a shared, traversable
   // gallery. Its collision was already tested at the start of the walk.
-  return !places.some((p) => p.ref !== '44' && inside(p, x, z))
+  return !near(x, z).some((p) => inside(p, x, z))
+}
+// The buildings that can stand at a spot, by squares of 16 m. Steps, wings and
+// gardens reach up to 45 m past a plot, and the two long galleries further.
+const square = 16
+const squares = new Map<number, Place[]>()
+function near(x: number, z: number) {
+  const i = Math.floor(x / square),
+    j = Math.floor(z / square)
+  const key = (i + 4096) * 8192 + j + 4096
+  let found = squares.get(key)
+  if (!found) {
+    const reach = (p: Place) =>
+      p.ref === '7' || p.ref === '8' ? Infinity : Math.hypot(p.w, p.d) / 2 + 45 + square
+    found = places.filter(
+      (p) =>
+        p.ref !== '44' &&
+        Math.hypot((i + 0.5) * square - p.x, (j + 0.5) * square - p.z) < reach(p),
+    )
+    squares.set(key, found)
+  }
+  return found
 }
 // Where a visitor can stand. Beyond the fence the city is only scenery.
 export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))

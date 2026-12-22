@@ -7,6 +7,7 @@ import {
   places,
   pylons,
   rad,
+  inStride,
   slide,
   walkable,
   walkingEye,
@@ -190,12 +191,40 @@ function within(x: number, z: number, y: number) {
   }
 }
 
+// Whether a visitor put down here could walk away. A spot shut in between walls
+// or tables is open ground too, but a trap. Outward ways are tried first, so in
+// the open this takes a few dozen looks.
+export function leads(x: number, z: number, far = 25) {
+  const cell = 0.25
+  const seen = new Set([0])
+  const next = [{ i: 0, j: 0 }]
+  for (let spot = next.pop(); spot; spot = next.pop()) {
+    const { i, j } = spot
+    if (Math.hypot(i, j) * cell > far) return true
+    const at = { x: x + i * cell, z: z + j * cell }
+    const ways = [
+      { i: i + 1, j },
+      { i: i - 1, j },
+      { i, j: j + 1 },
+      { i, j: j - 1 },
+    ].sort((a, b) => Math.hypot(a.i, a.j) - Math.hypot(b.i, b.j))
+    for (const way of ways) {
+      const key = way.i * 1024 + way.j
+      if (seen.has(key)) continue
+      seen.add(key)
+      const px = x + way.i * cell,
+        pz = z + way.j * cell
+      if (walkable(px, pz) && inStride(at, px, pz)) next.push(way)
+    }
+  }
+  return false
+}
 // Nearest open ground, searching outwards.
 export function openGround(x: number, z: number): Ground | undefined {
   // A spot one stride from a wall would open on a close-up of that wall.
   const clear = (x: number, z: number) =>
     walkable(x, z) && [-1, 1].every((s) => walkable(x + s, z) && walkable(x, z + s))
-  if (clear(x, z)) return { x, z }
+  if (clear(x, z) && leads(x, z)) return { x, z }
   // From outside the fair, search from the nearest part of its edge.
   if (!inFair(x, z)) {
     const near = edge(x, z)
@@ -206,7 +235,7 @@ export function openGround(x: number, z: number): Ground | undefined {
     for (let i = 0; i < 32; i++) {
       const a = (i * Math.PI) / 16
       const p = { x: x + r * Math.sin(a), z: z + r * Math.cos(a) }
-      if (clear(p.x, p.z)) return p
+      if (clear(p.x, p.z) && leads(p.x, p.z)) return p
     }
 }
 
@@ -215,7 +244,7 @@ export function openGround(x: number, z: number): Ground | undefined {
 export function landing(v: View, hit: { x: number; z: number; away: number }): View | undefined {
   const { x, z, away } = hit
   const pitch = clamp(v.y > 4 ? 0 : v.pitch, -8, 14)
-  if (walkable(x, z)) return { x, z, y: walkingEye, yaw: v.yaw, pitch }
+  if (walkable(x, z) && leads(x, z)) return { x, z, y: walkingEye, yaw: v.yaw, pitch }
   const back = Math.min(5, away * 0.5) / Math.max(1e-6, away)
   const spot = openGround(mix(x, v.x, back), mix(z, v.z, back))
   if (!spot) return
