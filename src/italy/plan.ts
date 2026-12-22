@@ -34,11 +34,11 @@ export const level = {
   meander: 16.35,
   egg: 16.58,
   lip: 17.12,
-  attic: 18.8,
-  coping: 19.47,
-  crown: 19.9,
-  eave: 20.18,
-  ridge: 22.55,
+  attic: 18.7,
+  coping: 19.37,
+  crown: 19.8,
+  eave: 20.08,
+  ridge: 22.45,
 }
 export const steps = { count: 5, rise: 0.15, tread: 0.37, landing: 1.26, half: 3.25, spread: 0.3 }
 // The two upper steps run on along the front as a ledge. A low kerb below it
@@ -50,7 +50,7 @@ export const platform = { half: 7.75, depth: 2.42, rise: 0.15 }
 // corner plate (1 November 1925), which shows the front half of the south flank.
 export const lions = {
   size: 0.5,
-  y: 19.17,
+  y: 19.08,
   front: [-7.85, -6.5, -2.74, 2.74, 6.5, 7.85],
   flank: [-5.87, 0, 5.87],
 }

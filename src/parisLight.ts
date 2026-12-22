@@ -108,6 +108,9 @@ function exposure(id: string) {
       return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
+    // White roof and a bright path under veiled sun, soft shade below the floor.
+    case 'A47063S':
+      return { sun: paris(261, 12.4), haze: 0.8, strength: 2.6, sky: 1, environment: 0.9 }
     case 'A45712S':
       return { sun: paris(198, 10), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
     // The shadow of each pier climbs its neighbour from the left.

@@ -11,6 +11,7 @@ export type Finish =
   | 'weave'
   | 'tile'
   | 'metal'
+  | 'zinc'
   | 'glass'
   | 'lattice'
   | 'leaf'

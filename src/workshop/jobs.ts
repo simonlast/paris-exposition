@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { architecture } from '../architecture.ts'
+import { keepMonument, monuments, raiseMonument, type Monument } from '../backdrop/index.ts'
 import { castForm, coursForms, keepCastings, type CoursForm } from '../cours/index.ts'
 import { keepMurals } from '../cours/materials.ts'
 import { murals } from '../cours/murals.ts'
@@ -17,13 +18,18 @@ import { Packer, portable, unpack, type Pack } from './pack.ts'
 const shares = 3
 export const needsFresh = (job: Job) => job.kind === 'esplanade'
 export type Job =
-  { kind: 'esplanade'; share: number } | { kind: 'cours'; name: CoursForm } | { kind: 'murals' } | { kind: 'italy' }
+  | { kind: 'esplanade'; share: number }
+  | { kind: 'cours'; name: CoursForm }
+  | { kind: 'monuments' }
+  | { kind: 'murals' }
+  | { kind: 'italy' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
   { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
+  { kind: 'monuments' },
   { kind: 'italy' },
   { kind: 'murals' },
   ...(Object.keys(coursForms) as CoursForm[])
@@ -35,19 +41,30 @@ type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
 export type Result =
   | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
   | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
+  | { kind: 'monuments'; pack: Pack }
   | { kind: 'italy'; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'murals'; data: Uint8Array<ArrayBuffer> }
 
+// Finished meshes need their bounds in the first frame. Work them out here.
+function measured(g: T.BufferGeometry) {
+  g.computeBoundingSphere()
+  return g
+}
+const skyline = Object.keys(monuments) as Monument[]
 export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   if (job.kind === 'murals') {
     const data = murals()
     return { result: { kind: 'murals', data }, transfer: [data.buffer] }
   }
   const packer = new Packer()
+  if (job.kind === 'monuments') {
+    for (const name of skyline) packer.add(measured(raiseMonument(name)))
+    return { result: { kind: 'monuments', pack: packer.pack }, transfer: packer.buffers() }
+  }
   if (job.kind === 'cours' || job.kind === 'italy') {
     const made = job.kind === 'italy' ? castItaly() : castForm(job.name)
     const castings = made.map(({ finish, geometry, matrix }) => {
-      packer.add(geometry)
+      packer.add(measured(geometry))
       return { finish, matrix: matrix.toArray() }
     })
     if (job.kind === 'italy')
@@ -81,6 +98,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
 export function receive(result: Result) {
   if (result.kind === 'murals') return keepMurals(result.data)
   const shapes = unpack(result.pack)
+  if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
   if (result.kind === 'italy')
     return keepItaly(
       result.castings.map(({ finish, matrix }, i) => ({
