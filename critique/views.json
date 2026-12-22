@@ -19971,5 +19971,58 @@
    }
   ],
   "pictures": []
+ },
+ "A45634S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The heavy roof of chestnut leaves over the upper half of the photograph is missing, so the tower and upper arcade stand bare",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The heavy roof of chestnut leaves over the upper half of the photograph is missing, so the tower and upper arcade stand bare",
+     "The sunlit walls are blown to blank white; the photograph shows warm, grainy render with relief",
+     "The side door is brown and double with stencilled vases and stars; the photograph has a dark leaf with a studded edge and one large roundel low down, under bold nested chevrons",
+     "The beasts on the columns are matte clay without faces; the photograph's are dark, glazed and sharply cut, on pale stone",
+     "A tall leafy bank covers the foot of the wall and the column; the photograph has massed white flowers, a low hedge and open grass",
+     "The terrace columns are mustard tubes like plastic bamboo; the photograph's are slim and pale with many fine courses",
+     "The blind arch is filled with stamped, repeated curls instead of a dark, almost plain recess with a shouldered gable low down"
+    ],
+    "holds": "Blind arch, columns with beasts, side door with steps, terrace and pergola are all there in the right order",
+    "close": [
+     {
+      "name": "01 blind arch",
+      "real": false,
+      "true": false,
+      "worst": "stamped curls, clay beasts"
+     },
+     {
+      "name": "02 side door",
+      "real": false,
+      "true": false,
+      "worst": "stencilled brown doors"
+     },
+     {
+      "name": "03 terrace and pergola",
+      "real": false,
+      "true": false,
+      "worst": "mustard tubes"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

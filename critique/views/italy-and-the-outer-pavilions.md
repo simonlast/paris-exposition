@@ -873,6 +873,35 @@ layout 3 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beau
 
 **Next:** The brick piers in front look like bevelled tile with ruled joints; the photograph shows rough brick under thick limewash, with ragged courses, broken edges and stains
 
+## A45634S
+
+**Corner of the Spanish pavilion** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45634S.webp" width="300" alt="Photograph A45634S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The heavy roof of chestnut leaves over the upper half of the photograph is missing, so the tower and upper arcade stand bare
+2. The sunlit walls are blown to blank white; the photograph shows warm, grainy render with relief
+3. The side door is brown and double with stencilled vases and stars; the photograph has a dark leaf with a studded edge and one large roundel low down, under bold nested chevrons
+4. The beasts on the columns are matte clay without faces; the photograph's are dark, glazed and sharply cut, on pale stone
+5. A tall leafy bank covers the foot of the wall and the column; the photograph has massed white flowers, a low hedge and open grass
+6. The terrace columns are mustard tubes like plastic bamboo; the photograph's are slim and pale with many fine courses
+7. The blind arch is filled with stamped, repeated curls instead of a dark, almost plain recess with a shouldered gable low down
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 blind arch | fail | fail | stamped curls, clay beasts |
+| 02 side door | fail | fail | stencilled brown doors |
+| 03 terrace and pergola | fail | fail | mustard tubes |
+
+**Next:** The heavy roof of chestnut leaves over the upper half of the photograph is missing, so the tower and upper arcade stand bare
+
 ## A48006S
 
 **Algeria** · matters 3 of 5
