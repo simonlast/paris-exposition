@@ -113,6 +113,32 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · light 3 · beauty 3
 2. The tall piers on the right are wrong. The photograph shows a clear square pier with a curled scroll top and a flat ornamented face beside it; the scene has a jumble of thin overlapping strips with a small broken scroll.
 3. The shops at left differ. The photograph shows a white curved-top door and window, leafy panels close to the wall colour and a yellow lettered awning; the scene has a bare white grid over a dark opening, harsh blocky panels and a blank cream awning.
 
+**release 11, round 1: 2 of 4 off**
+
+layout 2 · shape 2.5 · art 2 · materials 2 · light 2 · beauty 2
+
+1. The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
+2. The row of towers: broad, deep brown pilasters that rise from the pavement to a curled scroll, six towers in all. The scene has thin broken strips with stuck-on hoods, five towers, and a coping that cuts through one of them.
+3. The walls: warm, rough buff-brown. The scene has chalky cream and grey-green planes with cloudy smears.
+4. Across the way: a panelled white shop front, a full Gimel window, script on the yellow awning, a ribbed dome and paired urns on a balustrade. The scene has a bare grid before a black hole, a few boxes, a blank awning, a smooth dome and a tree.
+5. The ground: a low, irregular step along the shops and worn plinths. The scene has a flat sheet, and corner plinths made of separate blocks that do not meet.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted panels under the arch | fail | pass | Ruler-straight beams where the real ones sag. |
+| Delza shop front and disc | fail | pass | The corner plinth is two boxes with a dark slot between them. |
+| Carved gable of the arch | fail | fail | Rows of one spiral with melted ripples. |
+| Row of shops and towers | fail | fail | The first tower is a bundle of thin strips. |
+| Shops across the bridge and spire | fail | fail | A bare white grid before a black hole. |
+| Pavement | fail | fail | No step along the shops. |
+| Near the painted panels | fail |  | Every panel is the same print. |
+| Near the shop front | fail |  | A thin flange sticks out under the plinth. |
+| Near the gable | fail |  | Swollen, rounded forms with no undercutting. |
+| Near the row of shops | fail |  | The coping pokes through the face of a tower. |
+| Near the pavement | fail |  | The blocks of the plinth do not meet. |
+
+**Next:** The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
+
 ## CNAM-XI-30
 
 **René Herbst** · matters 3 of 5

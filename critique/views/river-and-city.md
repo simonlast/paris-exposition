@@ -23,6 +23,80 @@ layout 2.5 · planting 3
 
 **Next:** See critique/layout.md for every offset and its owner.
 
+## A73764X
+
+**Invalides** · matters 5 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 63 | 62 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Right bank behind the columns: the photograph has a tall painted panel or gateway between the columns and the ornate roof of a large palace-like building at far right. The scene has plain apartment blocks and round trees instead.
+2. Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have. *Does not count: the scaffolding.*
+3. Barges and gilding: the photograph has a near barge painted all over in pale mixed colours, dark low planting and pale, dull gold horses. The scene has a solid red hull with a few yellow rings, bright green planting and strong orange-gold statues. The column carving is also reduced to thin, simple shapes.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The shops on the bridge: brown, rough, mottled walls with pale crests, white accents and busy windows. The scene has one smooth cream mass with a small relief patch over each shop.
+2. The river: a calm silvery sheet with a broad dark band below the bridge. The scene is grey-brown, breaks into dots in the distance and has a straight vertical edge in the reflection.
+3. The three boats: a pale painted hull, an angular white barge, a patterned blue one, a small white boat and crowded decks. The scene has a maroon hull with discs, a rounded blank drum, a plain blue block and no small boat.
+4. Behind the restaurant: a long monumental roof with sculpture on its skyline, and a second rusticated arch below. The scene has an apartment house and blank slabs.
+5. Between the two columns: a tall framed panel painted with large pale figures, and sculpture at its foot. The scene has trees and a grey slab.
+6. The gilding is an even bright yellow on every garland, group and plinth. The photograph has dark metal with small pale lights.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bridge arch and its garlands | fail | fail | Smooth, blank cream plaster where the wall is brown and rough. |
+| Bridge columns and gilded groups | fail | fail | The painted panel between the columns is missing. |
+| Shops on the bridge | fail | fail | Trees of large flat leaf plates. |
+| Quay, boats and parasols | fail | fail | Another picture painted on the hull. |
+| Building at right | fail | fail | An apartment house instead of the great roof. |
+| Water | fail | fail | The ripple breaks into dots and fine lines. |
+
+**Next:** The shops on the bridge: brown, rough, mottled walls with pale crests, white accents and busy windows. The scene has one smooth cream mass with a small relief patch over each shop.
+
+## A73765X
+
+**Champs-Élysées riverbank** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 55 | 55 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The pavilion by the bridge is incomplete. The photograph shows a white building with an open balcony, coloured trim, a patterned curved roof and arches below; the scene has a plain ribbed roof on a dark box half sunk behind the quay wall.
+2. The barge and quay in front are wrong. The photograph has a sloping gangway, a mast, round portholes, ropes and rough stone; the scene has no gangway or mast, and wooden barriers and a dark box stand in the way.
+3. The deck is thinly furnished, with a few dark chairs, where the photograph is packed with light openwork chairs. Its edge planting is large bright lettuce-like leaves instead of low, dark, fine-leaved plants.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2.5
+
+1. Right foreground: a broad sloping gangway with rope netting, the mast and a moored white boat. The scene has none of them, but a timber barrier and a dark box stand on the quay.
+2. The hull: a crowded flower painting on a light ground, tall windows with lace, a green and white rail, fluted pilasters and rust-brown panels with big portholes. The scene has a few discs on plum and windows cut to slots by the quay.
+3. The deck: dozens of pale cane armchairs round white-topped tables under fringed cloth parasols. The scene has about a dozen stiff dark chairs on a bare floor.
+4. The striped pavilion opposite: a curved, painted tent roof, a bright window gallery and a full lower storey with two pointed openings. The scene has a plain roof over a black band, and a tall brown quay wall where the left half should be.
+5. The far bank: detailed buildings broken by dark trees above a low pale quay. The scene has a long brown wall and large blank beige boxes.
+6. The flower boxes: dark, fine, upright plants with clipped balls at the posts. The scene has bright clumps like lettuce.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Minarets and white restaurant | fail | fail | Pyramid caps with a stick on top and an open slot down each shaft. |
+| Tent and arch across the river | fail | fail | A black band for the window gallery. |
+| Bridge column and gilded group | fail | fail | A plain beige box for the tower behind the bridge. |
+| Painted hull | fail | fail | A few discs on an empty plum band. |
+| Deck, chairs and parasols | fail | fail | A nearly empty deck with the wrong chairs. |
+| Gangway and quay | fail | fail | No gangway, and a barrier in its place. |
+
+**Next:** Right foreground: a broad sloping gangway with rope netting, the mast and a moored white boat. The scene has none of them, but a timber barrier and a dark box stand on the quay.
+
 ## 750
 
 **Pont Alexandre III · From the east** · matters 3 of 5
@@ -96,36 +170,6 @@ layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 | Quay wall and water | fail | fail | The quay steps back at a square corner that is not in the photograph. |
 
 **Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
-
-## A73765X
-
-**Champs-Élysées riverbank** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 55 | 55 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The pavilion by the bridge is incomplete. The photograph shows a white building with an open balcony, coloured trim, a patterned curved roof and arches below; the scene has a plain ribbed roof on a dark box half sunk behind the quay wall.
-2. The barge and quay in front are wrong. The photograph has a sloping gangway, a mast, round portholes, ropes and rough stone; the scene has no gangway or mast, and wooden barriers and a dark box stand in the way.
-3. The deck is thinly furnished, with a few dark chairs, where the photograph is packed with light openwork chairs. Its edge planting is large bright lettuce-like leaves instead of low, dark, fine-leaved plants.
-
-## A73764X
-
-**Invalides** · matters 5 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 63 | 62 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Right bank behind the columns: the photograph has a tall painted panel or gateway between the columns and the ornate roof of a large palace-like building at far right. The scene has plain apartment blocks and round trees instead.
-2. Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have. *Does not count: the scaffolding.*
-3. Barges and gilding: the photograph has a near barge painted all over in pale mixed colours, dark low planting and pale, dull gold horses. The scene has a solid red hull with a few yellow rings, bright green planting and strong orange-gold statues. The column carving is also reduced to thin, simple shapes.
 
 ## A45420S
 

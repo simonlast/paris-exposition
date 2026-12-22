@@ -18,7 +18,7 @@ Never call these a difference, in either direction, and never add them to the sc
 
 - People.
 - Rain, wet or damp ground, puddles, and reflections in wet paving.
-- Mess: litter, trash, and loose hoses, cables or wires on the ground. Simon called the gardeners' hose of A47096S ugly, and it is gone.
+- Mess: litter, trash, and loose hoses, cables or wires on the ground. Simon called the gardeners' hose of A47096S ugly, and it is gone. Mooring lines on the boats still count.
 - The time of day: where the sun stands, which side is lit, how long the shadows are, how warm the light is, and what the clouds do.
 - A detail settled the other way in the [list of choices](#when-photographs-disagree).
 - *Proposed:* building works and seasons. Scaffolding, crates, rubble, demolition, bare trees, autumn leaves.
@@ -72,6 +72,12 @@ Grade each part that the photograph shows, then the whole. Skip a part that it d
 Grade beauty on the render alone, before looking for differences, as if it were a photograph of a place you might visit. Say what makes it so: the light, the colour, the depth, the richness of detail. A small fault in accuracy does not lower it, and a faithful copy of a dull plate does not raise it.
 
 **Close up.** Every close-up and walking view passes or fails twice: would you take it for a photograph of a real thing, and is it the same thing as in the plate? One that is plainly fake keeps the photograph open, whatever the whole gets.
+
+**Plain fails.** These fail a view at once and are graded 3 or more for that part, however much better they are than an earlier version. Simon turned down a front on 22 December 2026 that had won its judging, because the stone and the statues still looked like a 3D model.
+
+- Stone or plaster that is flat, even or over-smooth: one tone from edge to edge, ruler-sharp or evenly rounded arrises, no grain, joints, tool marks, chips, stains or change of tone from block to block.
+- Figures like wax, soap or clay: no eyes, fingers or cut folds, bodies that melt together, black hollows in place of real undercutting.
+- Carved ornament that is a row of equal blocks, a soft swelling or a printed pattern, with no cut edge that catches the light.
 
 **The whole** is not the average. It is how soon someone who knows the photograph would see that this is a render. Large faults in the middle of the picture weigh most, and one part at 3 or more there keeps the whole at 2 or more.
 

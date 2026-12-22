@@ -220,6 +220,32 @@ layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 3 · light 2 · be
 2. The garden at left is missing its planting. The photograph shows rough grass, a big cut shrub, a hedge, dark trees and a carved white stone post in front; the scene has flat plain green, a long low fence in a different place and an open view to shops and domes.
 3. The shop windows and paving differ. The photograph shows dark reflecting glass and worn, wet, uneven paving; the scene has clear openings with a brown garment and a vase on show, and a clean regular tile grid. *Does not count: the wet paving. Its wear, and the glass, still count.*
 
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. The archer: a modelled bronze nude with her face thrown back, open fingers, a gripping fist and a shaft that tapers to a point. The scene has a faceted dummy with a ball for a head, thighs like separate tubes and an even stick.
+2. Centre left: a big russet-green tree, more trees and a long clipped hedge close the view. The scene has an open plaza, a row of shops and the whole Grand Palais roof.
+3. The carved post: a smooth pale block that breaks into deeply cut flowers over a slim figure, on a low stepped base. The scene has a scaly wig over a lumpy doll on a brown cube.
+4. The shop windows: deep dark glass with reflections, daylight beyond and half-seen goods. The scene has navy and purple boards, a corrugated costume and lone pots.
+5. The lettering: AMEUBLEMENT has four bars on each side, and DE SPORTS is two words. The scene has three bars, one word and heavier strokes.
+6. The ground: small pale slabs with faint joints, a low moulded kerb, a tight group of chairs and the signpost close to the fence. The scene has large ruled tiles, a tall kerb, chairs spread out and the signpost far to the right.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Archer | fail | fail | A faceted dummy with a blank ball for a head. |
+| Shop front and lettering | fail | fail | A corrugated costume before a flat navy board. |
+| Carved post and fence | fail | fail | A tall wig of repeated scales. |
+| Primavera behind | fail | fail | A thin green strip with white cards for the terrace hedges. |
+| Chairs, paving and kerb | fail | fail | Large tiles with thick, ruled dark joints. |
+| Fence, bushes and trees | fail | fail | The big tree and the hedge are missing. |
+| Near the archer | fail |  | A straight cut under the hip, like shorts. |
+| Near the shop front | fail |  | No glass in either window. |
+| Near the carved post | fail |  | A melted doll under a pine-cone texture. |
+| Near the chairs | fail |  | Every slab is alike, and the shadow edges are dotted. |
+
+**Next:** Sculpt the archer as one bronze body with a face and hands.
+
 ## A45532S
 
 **La Maîtrise · North side** · matters 3 of 5

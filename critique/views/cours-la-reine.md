@@ -13,6 +13,8 @@
 | <img src="../../public/photos/thumbs/A47136S.webp" width="300" alt="Photograph A47136S"> | <img src="../../critique/pictures/A47136S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47136S/release-9.webp" width="300" alt="Scene, release-9"> |
 | Outline score | 52 | 51 |
 
+- **Simon, release 12:** The lettering is pretty good. The stone carving around the door is not great and needs another pass. The statues inside the frieze are pretty bad and look very fake. Something is off with the texture of the stone: it looks too fake, like a 3D model.
+
 **release 8, first look: 3 of 4 off**
 
 1. A striped orange and blue mast with pennants stands in front of the building in the scene. The photograph has nothing like it there; it shows a slim dark furled flag on the wing and a pale double lamp post further right.
@@ -41,7 +43,18 @@ layout 3 · shape 3 · art 3.5 · materials 2.5 · planting 3.5 · light 2 · be
 | Porch, a few steps away | fail |  | Tiles look glued on, doors are brown sheets |
 | Windows, a few steps away | fail |  | Black panes, light leaking down a joint |
 
-**Next:** Judged on the old front. Draw it again when the rebuilt front and frieze are released.
+**release 12, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 3.5 · light 1.5 · beauty 2
+
+1. The stone is flat and over-smooth, like a 3D model. The figures of the frieze are waxy, with black hollows. The carving round the door is a row of stuck-on blocks. The judge gave art 2.5 and materials 2, and the whole 2.5. Simon's look at the live front puts them at 3.
+2. The hedge, grass, window plants and small cypress along the side wall are missing, and so is the double lamp.
+3. The openings of the side frieze are empty dark holes. The photograph has carved figures in them.
+4. Raw brown blocks stand for the corner statues of the tower, and its pitched roof is missing.
+5. Black arrow-shaped bars float beside the windows where the photograph has ornate grilles.
+6. The steps and the low wall at the left run much too far.
+
+**Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
 
 ## A45678S
 
