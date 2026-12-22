@@ -5,7 +5,8 @@ import { walkable } from './model.ts'
 // Cours-la-Reine. The trunks at (119.1, -123.5) and (126.5, -124.5) are
 // measured in A45403, before Monaco. A45526 and A45691 show the same row
 // beside Sweden and trunks of the river row behind it, placed to about 3 m.
-// The rest is extrapolated at the measured pitch, and heights are inferred
+// A45526 also shows the avenue row sheared into a wall beside Sweden, while
+// the pair before Monaco keeps its natural crowns. The rest is extrapolated at the measured pitch, and heights are inferred
 // from crowns well above the 7.4 m roof of Sweden.
 const pitch = 7.45
 // Turned so that the drawn panels show between the two trunks, as they do
@@ -29,6 +30,11 @@ export function coursTrees(): Planting[] {
       // Leave gaps where a pavilion, a step or a wall took the place.
       if (!open(x, z)) continue
       const r = wave(i + 71 * row + 9)
+      if (!row && i > 1) {
+        // Neighbours close up into one face, turned end for end at random.
+        trees.push({ x, z, height: 17.6 + 0.5 * r, width: 0.9, angle: 0.0997 + (r > 0.5 ? Math.PI : 0), wall: true })
+        continue
+      }
       trees.push({ x, z, height: 16.6 + 2.6 * r, width: 0.9 + 0.14 * wave(r * 9), angle: 6.283 * wave(r * 31), ...(row ? undefined : measured[i]) })
     }
   return trees

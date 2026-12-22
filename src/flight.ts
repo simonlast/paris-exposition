@@ -2,6 +2,7 @@ import { comparisonViews, walkingAxis } from './matches.ts'
 import {
   approach,
   banks,
+  extent,
   flightFloor,
   groundHeight,
   places,
@@ -21,9 +22,8 @@ export const entrance: View = { x: 0.4, z: -231, y: walkingEye, yaw: 180, pitch:
 // Above this height a drag moves the ground, and climbing draws together
 // towards the resting view.
 export const mapHeight = 165
-const west = -840,
-  east = 374,
-  north = -424,
+const { west, east } = extent
+const north = -424,
   south = 631
 
 export type Ground = { x: number; z: number }

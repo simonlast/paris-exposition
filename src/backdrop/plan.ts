@@ -226,7 +226,9 @@ export function cityPlan() {
   road(0, 1255, 0, 58, 370, true)
   road(0, 941, 0, 180, 60, true)
   road(100, -447, 0, 1090, 62, true)
-  road(420, -262, 0, 96, 290, true)
+  // The gardens stop short of the Porte de la Concorde, which opens onto the
+  // square (A47212S).
+  road(420, -304, 0, 96, 206, true)
   road(1105, -205, 0, 690, 250, true)
   road(590, -262, 0, 236, 270)
   road(645, -640, 0, 44, 310)
