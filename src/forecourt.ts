@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
-import { bush, cedar, hedge, lawn, sheet, sward, turfed } from './gardens.ts'
+import { bush, hedge, lawn, sheet, sward, turfed } from './gardens.ts'
 import { Mold } from './geometry/mold.ts'
 import { carriageGate } from './honour.ts'
 import { both, box, drum, group, oval, relief } from './kit.ts'
@@ -226,7 +226,6 @@ export function forecourtGarden() {
     sward('forecourt-' + key, () => sheet(line, () => 0.07, 6))
     turfed(line, () => 0.07)
   }
-  cedar(forecourt.cedar.x, forecourt.cedar.z, 5.4, 6.8)
 }
 
 // 696 shows closed crowns, 17 to 21 m high, on both sides behind the gate.
@@ -267,5 +266,7 @@ export function forecourtTrees(): Planting[] {
   row(8.4, -110, -34, 0)
   // The thin tree beside the avenue in A46138S.
   trees.push({ x: -11.3, z: -198.7, height: 16, width: 0.84, angle: 1.1, airy: true })
+  // The cedar that spreads over the lawn in 696.
+  trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
   return trees
 }

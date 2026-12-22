@@ -1,5 +1,5 @@
 import { bowSeat } from './bowSeat.ts'
-import { branchGeometry } from './treeGeometry.ts'
+import { ball } from './gardens.ts'
 import { wireEdges } from './wire.ts'
 import { flowerBoxes } from './planter.ts'
 import * as T from 'three'
@@ -1016,59 +1016,6 @@ function bowFittings(landing: number) {
     box(x, landing - 0.006, z, 0.12, h + 0.006, 0.08, 0x403b36)
 }
 
-// Clipped crowns inferred from the pairs in Rol 751 and PC26.
-// A short rooted leader carries a shell of sprays, reaching the same
-// cut surface from successively higher origins. The species and tint are uncertain.
-function bowTopiary() {
-  const { wood, vertex, quad, count, finish } = branchGeometry('shoot')
-  const up = new T.Vector3(0, 1, 0)
-  const axis = (y: number) => new T.Vector3(0, y, 0)
-  wood([axis(-0.159), axis(0.075)], [0.012, 0.005], 4)
-  for (let i = 0; i < 36; i++) {
-    const a = 2.4 * i,
-      y = (i + 0.5) / 20 - 0.8,
-      r = Math.sqrt(1 - y * y)
-    const outward = new T.Vector3(Math.sin(a) * r, y, Math.cos(a) * r)
-    const tip = outward.clone().multiplyScalar(0.176 + 0.006 * Math.cos(11.1 * i))
-    const root = axis(-0.074 + 0.011 * y)
-    const dir = tip.clone().sub(root).normalize()
-    const tangent = up
-      .clone()
-      .cross(dir)
-      .normalize()
-      .applyAxisAngle(dir, i * 4.13)
-    const k = count()
-    for (const j of [0, 1]) {
-      // Keep each root centred on the wood, even on a steeply rolled spray.
-      const width = j ? 0.094 : Math.min(0.06, (root.y + 0.119) / Math.abs(tangent.y))
-      for (const side of both) {
-        const p = (j ? tip : root).clone().addScaledVector(tangent, side * width)
-        p.y = Math.max(-0.119, p.y)
-        const n = outward
-          .clone()
-          .addScaledVector(tangent, 0.45 * side)
-          .normalize()
-        const light = (0.17 + 0.81 * j) * (1 + 0.12 * y + 0.14 * Math.cos(4.26 * i))
-        vertex(
-          p,
-          n,
-          (i % 3 === 0 ? 0.7515 : 0.2515) + side * 0.242,
-          0.5165 + 0.477 * j,
-          light,
-          j * 0.026,
-        )
-      }
-    }
-    quad(k, k + 2, k + 1, k + 3)
-  }
-  const g = finish()
-  // Keep the cut edge inside the instance bounds through the gust cycle.
-  g.boundingBox!.expandByScalar(0.0023)
-  g.boundingSphere!.radius += 0.0023
-  g.name = 'Poiret topiary'
-  return g
-}
-
 const stairEdge = 5.293
 const lightFace = 1.258
 
@@ -1322,17 +1269,12 @@ function bow() {
       for (const row of both) {
         const b = x + row * 0.3
         box(b, y - 0.018, a, 0.235, 0.25, 0.235, milk)
-        relief(
-          'boat-shrub',
-          bowTopiary,
+        // Tight round heads of dark box, cut smooth. A45420S.
+        ball(
           b,
-          y + 0.352 + 0.006 * Math.cos(i * 2.35 + side + row),
           a,
-          1,
-          1.018 + 0.065 * Math.sin(i * 3.6 + side * 2 + row),
-          1,
-          [0xcad3b9, 0xb7cbb5, 0xd7dec7, 0xb1c2ad, 0xd1d5bc][(i * 3 + side + 2 * row + 5) % 5],
-          i * 138 + side * 31 + row * 77,
+          y + 0.212 + 0.006 * Math.cos(i * 2.35 + side + row),
+          1 + 0.05 * Math.sin(i * 3.6 + side * 2 + row),
         )
       }
     }

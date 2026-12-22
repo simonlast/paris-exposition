@@ -594,8 +594,16 @@ export const airspace = { west: -1000, east: extent.east, north: -424, south: 10
 export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
   (x > 69.9 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
+// Two loose hedges along the walk before the French gallery. Middle, width and
+// the two ends, measured in A45594S.
+export const galleryHedges = [
+  { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
+  { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
+] as const
 // Ground with nothing standing on it, in the fair or beyond.
 export function clearGround(x: number, z: number) {
+  for (const h of galleryHedges)
+    if (Math.abs(x - h.x) < h.w / 2 + 0.3 && z > h.from - 0.3 && z < h.to + 0.3) return false
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
