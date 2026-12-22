@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { box, flagstone, group, relief } from '../kit.ts'
-import { dice, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
+import { clamp, dice, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { spot } from './atlas.ts'
 import { Carver, chestRing, chest, drawn, niche, panel, raised, spray, type P } from './carving.ts'
 import { field } from './scrolls.ts'
@@ -10,7 +10,7 @@ import { cases, fronts, panes } from './shops.ts'
 // Local axes: u south, y up from the floor, d out from the face of the piers.
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
 const lacquer = 0x27292f,
-  red = 0x74402c,
+  red = 0x5f3a2c,
   aisle = face - wall,
   heel = galerie.heel - face
 export type Chart = { map: T.Texture; relief: T.Texture }
@@ -27,12 +27,26 @@ function outline(inset = 0): [number, number][] {
     [0.5, -0.045],
   ]
   // Slight reeds down the shaft break the reflections into streaks. A47099.
-  for (let i = 1; i <= 24; i++) {
-    const a = (i * Math.PI) / 48,
-      reed = inset - 0.0055 * (1 - Math.abs(Math.cos(a * 7))) * Math.sin(2 * a) ** 0.5
+  for (let i = 1; i <= 42; i++) {
+    const a = (i * Math.PI) / 84,
+      reed = inset - 0.011 * (1 - Math.abs(Math.cos(a * 7))) * Math.sin(2 * a) ** 0.5
     o.push([0.5 + (half - 0.5 + reed) * Math.sin(a), -0.345 + (0.3 + reed) * Math.cos(a)])
   }
   return o
+}
+// Lacquer brushed downwards in long pulls, thicker in some than in others, with
+// the pale stripe down the shoulder that every shaft in A47099 shows.
+function brushed(x: number, y: number, z: number) {
+  const front = z > -heel / 2
+  const a = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345) + (x < 0 ? 3 : 0) + (front ? 0 : 7)
+  const pull =
+    0.5 * Math.sin(37 * a + 0.5 * Math.sin(1.1 * y)) + 0.35 * Math.sin(83 * a + 2 + 0.7 * Math.sin(0.8 * y + 1)) + 0.25 * Math.sin(171 * a + 0.3 * y)
+  const dull = 0.5 + 0.5 * Math.sin(1.7 * y + 5 * a) * Math.sin(0.9 * y + 2)
+  const b = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345)
+  const gleam = Math.exp(-(((b - 0.62) / 0.055) ** 2)) + 0.6 * Math.exp(-(((b - 0.95) / 0.03) ** 2)) + 0.5 * Math.exp(-(((b - 0.25) / 0.025) ** 2))
+  const k = clamp(0.16 + 0.26 * pull + 0.1 * dull) + gleam * (0.75 + 0.35 * Math.sin(1.3 * y + 1))
+  const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * k)
+  return (mix(0x1c, 0x3c) << 16) | (mix(0x1d, 0x3f) << 8) | mix(0x21, 0x45)
 }
 const flutes = [4.44, 4.16, 3.89, 3.61, 3.33]
 function pier() {
@@ -48,11 +62,11 @@ function pier() {
       const at = (u: number, y: number, d: number): V3 => [s * u, y, f > 0 ? d : -heel - d]
       const turned = s * f < 0
       const run = outline()
-      const strip = (o: [number, number][], from: number, to: number, color: number, smooth = true) => {
+      const strip = (o: [number, number][], from: number, to: number, color: number | typeof brushed) => {
         parts.push(
           sheet(
             o.length - 1,
-            1,
+            typeof color === 'number' ? 1 : Math.max(1, Math.round((to - from) / 0.5)),
             (u, v) => {
               const [a, d] = o[Math.round(u * (o.length - 1))]
               return at(a, from + (to - from) * v, d)
@@ -61,14 +75,13 @@ function pier() {
             turned,
           ),
         )
-        void smooth
       }
       const q = (a: V3, b: V3, c: V3, d: V3) => (turned ? flat(b, a, d, c) : flat(a, b, c, d))
       for (let j = 1; j < levels.length; j++) {
         const lo = levels[j - 1],
           hi = levels[j]
         strip([run[0], run[1]], lo, hi, lacquer)
-        strip(run.slice(1), lo, hi, lacquer)
+        strip(run.slice(1), lo, hi, brushed)
         // The niche leaves only a narrow face either side.
         const inner = lo >= 1.2 && hi <= niche.high ? niche.half : 0
         q(at(inner, lo, 0), at(0.5, lo, 0), at(0.5, hi, 0), at(inner, hi, 0))
@@ -175,9 +188,9 @@ function soffit() {
   const ribs = line.slice(1)
   for (let i = 0; i < 13; i++) {
     const u = pitch / 2 + (i - 6) * 0.318
-    parts.push(run(u - 0.013, u + 0.013, ribs, 0x86402b, 0.007))
+    parts.push(run(u - 0.013, u + 0.013, ribs, 0x693a2b, 0.007))
   }
-  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x7c3a28, 0.006))
+  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x633728, 0.006))
   return glazed(fuse(...parts))
 }
 // Rounded dark coping, along any straight stretch one metre long.
@@ -240,76 +253,130 @@ function planter() {
   parts.push(painted(g, 0x3c2f22))
   return fuse(...parts)
 }
-// Oval leaves on thin upright stalks, with a few pale heads, as in the four
-// nearest boxes in A47099. The species is not named there.
+// Seven or eight plants of different age to a box, as in the four nearest in
+// A47099: short stems, broad crinkled leaves standing up and turning over at the
+// tip, small round ones at the foot, and pale heads at the sides. The species is
+// not named there.
 function leafy(seed: number) {
   const roll = dice(seed),
     parts: T.BufferGeometry[] = []
-  const { half: w, depth } = galerie.planter
-  const soil = galerie.planter.height - 0.08
-  const greens = [0x7d9250, 0x94a865, 0x6b8045, 0xa6b67a]
-  for (let i = 0; i < 84; i++) {
-    const u = (((i * 0.7549) % 1) - 0.5) * 2 * (w - 0.13),
-      // The box narrows toward the front.
-      z = 0.08 + (depth - 0.17 - Math.max(0, Math.abs(u) - 0.45 * w) * 0.95) * ((i * 0.5698) % 1)
-    const a = Math.atan2(z - depth * 0.4, u) + (roll() - 0.5) * 2.4
-    const c = Math.cos(a),
-      s = Math.sin(a)
-    // Taller toward the middle and the pier, short along the front.
-    const rise = (0.2 + 0.3 * roll()) * (1.12 - 0.5 * Math.abs(u)) * (1.1 - 0.35 * (z / depth)),
-      lean = 0.03 + 0.1 * roll(),
-      long = 0.17 + 0.13 * roll(),
-      wide = long * (0.3 + 0.09 * roll()),
-      pitchUp = 1.15 - 0.95 * roll(),
-      fold = 0.22 + 0.2 * roll()
-    const stem = (t: number): V3 => [u + c * lean * t * t, soil + rise * t, z + s * lean * t * t]
-    const foot = stem(1)
+  const { half: w, depth, height } = galerie.planter
+  const soil = height - 0.08
+  const greens = [0x5f7348, 0x71845a, 0x54683f, 0x83926a, 0x68794a]
+  const stalk = (path: (t: number) => V3, r: number, color: number) =>
     parts.push(
-      sheet(3, 2, (p, q) => {
-        const [x, y, d] = stem(q),
-          b = p * 2 * Math.PI
-        return [x + 0.0045 * Math.cos(b), y, d - 0.0045 * Math.sin(b)]
-      }, 0x7f8a52),
+      sheet(4, 4, (p, q) => {
+        const [x, y, d] = path(q),
+          b = p * 2 * Math.PI,
+          k = r * (1 - 0.45 * q)
+        return [x + k * Math.cos(b), y, d - k * Math.sin(b)]
+      }, color),
     )
-    const at = (t: number, e: number): V3 => {
-      // The blade rises from its stalk, then the tip turns over.
-      const turn = pitchUp - 1.15 * t,
-        r = long * t * Math.cos((pitchUp + turn) / 2),
-        y = long * t * Math.sin((pitchUp + turn) / 2)
-      const k = Math.sin(Math.PI * Math.min(1, 0.03 + 0.97 * t) ** 0.72) ** 0.8,
-        q = e * wide * k * (1 + 0.05 * Math.sin(17 * t + i))
-      // Tips bend over the rim but never hang down its face.
-      const X = foot[0] + c * r - s * q,
-        Z = foot[2] + s * r + c * q,
-        over = Math.max(0, Z - depth + 0.06, Math.abs(X) - w + 0.06)
-      const Y = foot[1] + y + Math.abs(e) * fold * wide * k
-      return [X, over ? Math.max(Y, soil + 0.13 + 0.25 * over) : Y, Z]
+  // One blade from `foot`, heading `a`, rising at `up` and falling by `bend`.
+  const blade = (foot: V3, a: number, up: number, bend: number, long: number, wide: number, tone: number, round: number) => {
+    const c = Math.cos(a),
+      s = Math.sin(a),
+      phase = roll() * 6,
+      twist = (roll() - 0.5) * 0.9,
+      skew = (roll() - 0.5) * 0.1,
+      fold = 0.12 + 0.3 * roll(),
+      nick = roll() < 0.3 ? 0.3 + 0.5 * roll() : 9
+    const spine: [number, number][] = [[0, 0]]
+    const rows = 12
+    for (let i = 1; i <= rows; i++) {
+      const h = up - (bend * (i - 0.5)) / rows
+      spine.push([spine[i - 1][0] + (long / rows) * Math.cos(h), spine[i - 1][1] + (long / rows) * Math.sin(h)])
     }
-    const base = new T.Color(greens[Math.floor(roll() * 4)])
-    const rib = base.clone().lerp(new T.Color(0xc9d3a0), 0.45).getHex(),
-      flesh = base.getHex(),
-      pale = base.clone().lerp(new T.Color(0xb9c49a), 0.4).getHex()
-    for (const under of [false, true])
-      parts.push(sheet(4, 7, (p, q) => at(q, (p - 0.5) * 2), (x, _y, d) => {
-        const off = Math.abs(-(x - foot[0]) * s + (d - foot[2]) * c)
-        return under ? pale : off < 0.002 ? rib : flesh
-      }, under))
+    const at = (t: number, e: number): V3 => {
+      const [r, y] = spine[Math.round(t * rows)],
+        h = up - bend * t
+      const outline = Math.sin(Math.PI * Math.min(1, 0.02 + 0.98 * t) ** round) ** 0.75
+      const torn = e > 0 && Math.abs(t - nick) < 0.09 ? 0.72 : 1
+      const half = wide * outline * (1 + 0.07 * Math.sin(23 * t + phase) + 0.05 * Math.sin(41 * t + 2 * phase + e)) * torn
+      // Pillowed between the side veins, waved along the rim.
+      const crinkle = 0.05 * wide * Math.sin(30 * t - 9 * Math.abs(e)) * (1 - e * e) + 0.13 * wide * e * e * Math.sin(15 * t + phase + 2 * e)
+      const lift = Math.abs(e) * fold * half * (1 - 0.7 * t) + crinkle * Math.min(1, 6 * t),
+        q = e * half + skew * long * t * t,
+        roll_ = twist * t
+      const side = q * Math.cos(roll_) - lift * Math.sin(roll_),
+        out = q * Math.sin(roll_) + lift * Math.cos(roll_)
+      const R = r - out * Math.sin(h),
+        X = foot[0] + c * R - s * side,
+        Z = foot[2] + s * R + c * side
+      const over = Math.max(0, Z - depth + 0.05, Math.abs(X) - w + 0.05)
+      const Y = foot[1] + y + out * Math.cos(h)
+      return [X, Math.max(Y, soil + 0.01 + (over ? 0.09 + 0.2 * over : 0)), Z]
+    }
+    const base = new T.Color(tone).offsetHSL((roll() - 0.5) * 0.03, (roll() - 0.5) * 0.08, (roll() - 0.5) * 0.09)
+    const tip = roll() < 0.22 ? new T.Color(0x9a8a55) : base
+    const shade = (e: number, t: number, under: boolean) => {
+      const vein = Math.abs(e) < 0.01 ? 1 : 0.35 * Math.max(0, Math.cos(30 * t - 9 * Math.abs(e))) ** 6
+      const k = base.clone().lerp(tip, ease(0.75, 1, t)).lerp(new T.Color(0xb7c092), 0.4 * vein)
+      return (under ? k.lerp(new T.Color(0xa9b394), 0.45) : k).getHex()
+    }
+    for (const under of [false, true]) {
+      const g = sheet(6, rows, (p, q) => at(q, (p - 0.5) * 2), 0xffffff, under)
+      const color = g.attributes.color
+      const k = new T.Color()
+      for (let i = 0; i < color.count; i++) {
+        k.setHex(shade(((i % 7) / 6 - 0.5) * 2, Math.floor(i / 7) / rows, under))
+        color.setXYZ(i, k.r, k.g, k.b)
+      }
+      parts.push(g)
+    }
   }
-  // Pale heads of small round petals on their own stalks.
+  const room = (u: number) => depth - 0.16 - Math.max(0, Math.abs(u) - 0.45 * w) * 0.95
+  for (let i = 0; i < 9; i++) {
+    const u = ((i + 0.5) / 9 - 0.5) * 2 * (w - 0.14) + (roll() - 0.5) * 0.06,
+      z = 0.09 + (room(u) - 0.05) * [0.2, 0.75, 0.4, 0.85, 0.15, 0.6, 0.9, 0.3, 0.7][i]
+    const age = 0.62 + 0.38 * Math.sin(i * 2.4 + seed) ** 2,
+      tall = (0.1 + 0.17 * age) * (1.1 - 0.45 * Math.abs(u)),
+      lean = (roll() - 0.5) * 0.09
+    const stem = (t: number): V3 => [u + lean * t * t, soil + tall * t, z + 0.04 * t * t]
+    stalk(stem, 0.0085, 0x6d7350)
+    const leaves = 6 + Math.floor(5 * age)
+    for (let j = 0; j < leaves; j++) {
+      const t = 0.18 + (0.82 * j) / (leaves - 1),
+        [x, y, d] = stem(t)
+      const a = j * 2.4 + i + roll() * 0.6,
+        long = (0.13 + 0.2 * age * Math.sin(Math.PI * (0.25 + 0.6 * t))) * (0.75 + 0.45 * roll())
+      const up = 0.35 + 1.0 * t + 0.25 * roll(),
+        neck = 0.025 + 0.05 * roll()
+      const foot: V3 = [x + neck * Math.cos(a) * Math.cos(up), y + neck * Math.sin(up), d + neck * Math.sin(a) * Math.cos(up)]
+      stalk((q) => [x + (foot[0] - x) * q, y + (foot[1] - y) * q, d + (foot[2] - d) * q], 0.0042, 0x7d8758)
+      blade(foot, a, up, 0.7 + 1.1 * roll(), long, long * (0.24 + 0.1 * roll()), greens[Math.floor(roll() * 5)], 0.72)
+    }
+  }
+  // Round leaves on thin stalks near the rim.
+  for (let i = 0; i < 16; i++) {
+    const u = (((i * 0.618 + 0.13) % 1) - 0.5) * 2 * (w - 0.1),
+      z = 0.05 + (room(u) + 0.02) * (0.35 + 0.65 * roll()),
+      y = soil + 0.05 + 0.11 * roll(),
+      a = roll() * 6.3
+    stalk((q) => [u + 0.02 * q * Math.cos(a), soil + (y - soil) * q, z + 0.02 * q * Math.sin(a)], 0.003, 0x7d8758)
+    blade([u + 0.02 * Math.cos(a), y, z + 0.02 * Math.sin(a)], a, 0.7 * roll(), 0.6, 0.06 + 0.035 * roll(), 0.036 + 0.014 * roll(), 0x7f9468, 0.95)
+  }
+  // Loose pale spikes of small five-petalled flowers, mostly at either end.
   for (let i = 0; i < 7; i++) {
-    const u = (((i * 0.618 + 0.2) % 1) - 0.5) * 2 * (w - 0.14),
-      z = 0.1 + (depth - 0.2 - Math.max(0, Math.abs(u) - 0.45 * w) * 0.95) * roll(),
-      y = soil + 0.26 + 0.22 * roll()
-    parts.push(sheet(3, 1, (p, q) => [u + 0.004 * Math.cos(p * 6.283), soil + (y - soil) * q, z - 0.004 * Math.sin(p * 6.283)], 0x7f8a52))
-    for (let j = 0; j < 9; j++) {
+    const s = i % 3 ? (i % 2 ? 1 : -1) : 0.2,
+      u = s * (w - 0.13 - 0.2 * roll()),
+      z = 0.08 + (room(u) - 0.03) * roll(),
+      y = soil + 0.2 + 0.16 * roll()
+    stalk((q) => [u, soil + (y + 0.05 - soil) * q, z], 0.0038, 0x7f8a52)
+    const heads = 8 + Math.floor(roll() * 6)
+    for (let j = 0; j < heads; j++) {
       const a = j * 2.4,
-        r = 0.013 * Math.sqrt(j),
-        x = u + r * 1.5 * Math.cos(a),
-        d = z + r * 1.5 * Math.sin(a),
-        h = y + 0.03 - 0.5 * r
-      const size = 0.017 + 0.007 * roll()
+        r = 0.014 + 0.026 * (1 - j / heads) + 0.006 * roll()
+      const o: V3 = [u + r * Math.cos(a), y - 0.05 + (0.11 * j) / heads, z + r * Math.sin(a)]
+      const size = 0.012 + 0.008 * roll(),
+        up = 0.25 + 0.5 * roll()
       parts.push(
-        sheet(5, 2, (p, q) => [x + size * q * Math.cos(-p * 6.283), h + 0.007 * q, d + size * q * Math.sin(-p * 6.283)], (_a, b) => (b < h + 0.002 ? 0xd9c58c : 0xefe6d2)),
+        sheet(15, 2, (p, q) => {
+          const b = -p * 2 * Math.PI,
+            k = size * q * (0.62 + 0.38 * Math.abs(Math.cos(2.5 * b)))
+          const m = k * Math.cos(b) * Math.sin(up) + 0.35 * k
+          return [o[0] + m * Math.cos(a) - k * Math.sin(b) * Math.sin(a), o[1] + k * Math.cos(b) * Math.cos(up), o[2] + m * Math.sin(a) + k * Math.sin(b) * Math.cos(a)]
+        }, (x, h, d) => (Math.hypot(x - o[0], h - o[1], d - o[2]) < 0.004 ? 0xc9a860 : [0xece2cf, 0xe8d3c4, 0xf1ead8][i % 3])),
       )
     }
   }
@@ -327,11 +394,11 @@ function crown(fine: boolean) {
   spray(k, fine)
   panel(k, fine)
   // Trellis between the spray and the fascia.
-  k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip')
+  k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0x9d9b96)
   // The face toward the shops repeats it in red. "D'un rouge éclatant."
   const from = k.size
-  spray(k, false, 0xd9b26a, 0x4a2010)
-  panel(k, false, 0xb23a22, 0x3a0d08)
+  spray(k, fine, 0xb99a5f, 0x3a2212)
+  panel(k, fine, 0xa8351f, 0x360d08)
   for (let i = from; i < k.size; i++) {
     k.p[i * 3] *= -1
     k.p[i * 3 + 2] = -heel - k.p[i * 3 + 2]
@@ -468,7 +535,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   for (let i = 0; i < bays; i++)
     group(face, levels[i], first + i * pitch, 90, () => {
       relief('galerie-soffit', soffit, 0, 0, 0, 1, 1, 1, 0xffffff, 0, rise(i))
-      relief('galerie-coping', coping, 0, 0, 0, pitch, 1, 1, 0xffffff, 0, rise(i))
+      relief('galerie-coping', coping, -0.01, 0, 0, pitch + 0.02, 1, 1, 0xffffff, 0, rise(i))
       const drop = drops[i]
       if (drop) relief('galerie-blind', blind, pitch / 2, ceiling - 0.02, -0.52, pitch - 2 * half - 0.06, drop, 1, 0xcfa865)
     })

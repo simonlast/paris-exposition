@@ -426,7 +426,7 @@ function caseTrim() {
   // Lining.
   parts.push(slab(0, lo, front - 0.17, 2 * half, H, 0.02, 0xf6f1e4))
   for (const s of [-1, 1]) parts.push(slab(s * (half - 0.005), lo, front - 0.08, 0.01, H, 0.18, 0xeee7d6))
-  parts.push(slab(0, lo, front + 0.05, 2 * half - 0.04, 0.02, 0.44, 0xd9cfba), slab(0, lo + H - 0.02, front + 0.05, 2 * half - 0.04, 0.02, 0.44, 0xd9cfba))
+  parts.push(slab(0, lo, front + 0.05, 2 * half - 0.04, 0.02, 0.44, 0xd9cfba), slab(0, lo + H - 0.02, front + 0.05, 2 * half - 0.04, 0.02, 0.44, 0x8d877a))
   return fuse(...parts)
 }
 function caseGoods(kind: number) {

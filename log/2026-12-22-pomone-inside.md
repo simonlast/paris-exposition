@@ -13,6 +13,7 @@
 - Cutting the rooms out of the shell's geometry: it broke the tests of the outside and still left the sides of blocks standing in the rooms.
 - Thick glass in the cases. A standard glass material looked like milk. Faint vertex-coloured streaks look like glass.
 - The key 'pomone-tub' for the chairs. It was already a flower tub in the garden, so the first chairs were crates. Keys of `relief()` are shared by the whole scene.
+- Dressed mannequins round the gallery, as in the photograph. Simon took them for people, so they are gone. Leave them out.
 
 ## Open
 - No source gives the colours of walls and ceilings. All are inferred.

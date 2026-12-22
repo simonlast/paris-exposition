@@ -46,6 +46,10 @@ function exposure(id: string): {
     // sun, which puts it in the south-west, early in the afternoon.
     case 'A47095':
       return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+    // The same day, soon after noon under a white sky: the ground is bright, the
+    // front only grazed, and no pier throws a clear shadow.
+    case 'A47099':
+      return { sun: paris(267, 12.75), haze: 0.54, strength: 2.3, sky: 1.05, environment: 0.95 }
     case 'A47206S':
       return { sun: paris(267, 14.6), haze: 0.4, strength: 3.7, sky: 0.92, environment: 0.76 }
     case 'A45587S':

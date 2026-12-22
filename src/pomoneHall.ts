@@ -24,12 +24,10 @@ import { pomoneFront } from './model.ts'
 import { pomoneReliefs } from './pomoneReliefs.ts'
 import { pomoneRooms } from './pomoneRooms.ts'
 import {
-  ball,
   clamp,
   dice,
   ease,
   fuse,
-  limb,
   model,
   painted,
   sheet,
@@ -1473,179 +1471,9 @@ function goods(seed: number) {
 }
 const k3 = (x: number) => Math.abs(Math.round(x * 100)) % 3
 
-// ------------------------------------------------------------ on the gallery
-// A tube through elliptic rings [y, half width, half depth, x, z].
-function body(rings: number[][], folds: number, depth: number, paint: Parameters<typeof sheet>[3]) {
-  return sheet(
-    56,
-    rings.length * 5,
-    (u, v) => {
-      const t = v * (rings.length - 1),
-        i = Math.min(rings.length - 2, Math.floor(t)),
-        f = ease(0, 1, t - i)
-      const [y, w, d, cx, cz] = rings[i].map((a, k) =>
-        k === 0 ? a + (rings[i + 1][0] - a) * (t - i) : a + (rings[i + 1][k] - a) * f,
-      )
-      const a = u * 6.28318
-      const pleat = 1 + depth * (1 - v) * Math.sin(a * folds + 2 * Math.sin(a * 3))
-      return [cx + w * pleat * Math.sin(a), y, cz + d * pleat * Math.cos(a)]
-    },
-    paint,
-  )
-}
-const skin = 0xe2c4a2
-function bust(x: number, cap: number) {
-  const head = model(
-    (a, y, z) => {
-      const parts = [
-        ball([x, 1.6, 0.015], 0.098, [0.8, 1.16, 0.96])(a, y, z),
-        limb([x, 1.36, -0.02], [x, 1.52, 0], 0.052, 0.045)(a, y, z),
-        ball([x, 1.57, 0.112], 0.014, [0.8, 1.6, 1])(a, y, z),
-        limb([x - 0.17, 1.35, -0.02], [x + 0.17, 1.35, -0.02], 0.05)(a, y, z),
-      ]
-      let d = parts[0]
-      for (const e of parts.slice(1)) {
-        const h = Math.max(0.05 - Math.abs(d - e), 0) / 0.05
-        d = Math.min(d, e) - h * h * 0.05 * 0.25
-      }
-      return d
-    },
-    [x - 0.25, 1.28, -0.14],
-    [x + 0.25, 1.75, 0.16],
-    54,
-    (a, y, z) => {
-      const back = y > 1.6 + (z > 0.05 ? 0.05 : 0) || (z < 0.0 && y > 1.52)
-      if (back) return cap
-      return z > 0.06 && y < 1.55 && y > 1.535 && Math.abs(a - x) < 0.022 ? 0xa04a3e : skin
-    },
-  )
-  return head
-}
-const arms = (x: number, bent: boolean, tone: number) => {
-  const parts: T.BufferGeometry[] = []
-  for (const s of both) {
-    const elbow: V3 = bent && s < 0 ? [x - 0.36, 1.13, -0.06] : [x + s * 0.24, 1.08, -0.01]
-    const hand: V3 = bent && s < 0 ? [x - 0.17, 0.98, 0.06] : [x + s * 0.23, 0.83, 0.08]
-    const f = [limb([x + s * 0.18, 1.35, -0.01], elbow, 0.045, 0.036), limb(elbow, hand, 0.036, 0.026)]
-    const lo: V3 = [Math.min(elbow[0], hand[0], x + s * 0.18) - 0.07, 0.76, -0.14],
-      hi: V3 = [Math.max(elbow[0], hand[0], x + s * 0.18) + 0.07, 1.43, 0.16]
-    parts.push(model((a, y, z) => Math.min(f[0](a, y, z), f[1](a, y, z)), lo, hi, 36, tone))
-  }
-  return parts
-}
-// Dresses of 1925 hang straight from the shoulder to a low waist.
-const straight = (hem: number, wide: number) => [
-  [hem, 0.21 * wide, 0.17 * wide, 0, 0],
-  [0.8, 0.205 * wide, 0.16 * wide, 0, 0],
-  [0.92, 0.2 * wide, 0.15 * wide, 0, 0],
-  [1.1, 0.178 * wide, 0.13 * wide, 0, 0],
-  [1.28, 0.19 * wide, 0.125 * wide, 0, 0],
-  [1.37, 0.17 * wide, 0.09 * wide, 0, -0.01],
-  [1.41, 0.07 * wide, 0.06 * wide, 0, -0.02],
-]
-const legs = () =>
-  both.map((s) =>
-    body(
-      [
-        [0, 0.04, 0.09, s * 0.08, 0.04],
-        [0.07, 0.035, 0.05, s * 0.08, 0],
-        [0.3, 0.052, 0.055, s * 0.08, 0],
-        [0.6, 0.055, 0.055, s * 0.08, 0],
-      ],
-      1,
-      0,
-      (_x, y) => (y < 0.08 ? 0x2a2220 : 0xcfae88),
-    ),
-  )
-const models: (() => T.BufferGeometry)[] = [
-  // Lamé evening dress, one hand on the hip, bare arms.
-  () =>
-    fuse(
-      ...legs(),
-      body(straight(0.42, 0.96), 15, 0.05, (x, y, z) => {
-        const q = Math.sin(x * 62 + 2 * Math.sin(y * 21)) * Math.sin(y * 44 + z * 30)
-        return q > 0.35 ? 0xdcc487 : q < -0.4 ? 0x7e6b4c : 0xb39c68
-      }),
-      bust(0, 0x3a2a20),
-      ...arms(0, true, skin),
-    ),
-  // White beaded blouse.
-  () =>
-    fuse(
-      ...legs(),
-      body(straight(0.46, 1), 20, 0.03, (x, y, z) =>
-        Math.sin(x * 95 + z * 60) * Math.sin(y * 88) > 0.86 ? 0xc6b391 : 0xf1ead9,
-      ),
-      bust(0, 0xcdb48f),
-      ...arms(0, false, 0xefe7d5),
-    ),
-  // A plain long coat with a turned collar.
-  () =>
-    fuse(
-      ...legs(),
-      body(straight(0.34, 1.12), 7, 0.05, 0xb9a487),
-      bust(0, 0xc9ae88),
-      ...arms(0, false, 0xb9a487),
-      body(
-        [
-          [1.3, 0.2, 0.14, 0, -0.01],
-          [1.4, 0.13, 0.11, 0, -0.02],
-          [1.45, 0.085, 0.085, 0, -0.03],
-        ],
-        1,
-        0,
-        0xa8927a,
-      ),
-    ),
-  // Full printed skirt and a dark fur cape.
-  () =>
-    fuse(
-      ...legs(),
-      body(
-        [
-          [0.3, 0.33, 0.29, 0, 0],
-          [0.6, 0.29, 0.25, 0, 0],
-          [0.95, 0.21, 0.17, 0, 0],
-          [1.15, 0.17, 0.13, 0, 0],
-          [1.3, 0.16, 0.12, 0, 0],
-        ],
-        13,
-        0.09,
-        (x, y, z) => {
-          const a = Math.atan2(x, z) * 13,
-            row = y * 13 + 0.5 * Math.floor(a / 1.57)
-          const q = Math.sin(a) + 1.1 * Math.sin(row * 2.6)
-          return q > 0.7 ? 0x3e3a3c : q > 0.15 ? 0xa56a52 : 0xe6d6b6
-        },
-      ),
-      bust(0, 0x4a3426),
-      body(
-        [
-          [1.06, 0.27, 0.21, 0, 0],
-          [1.2, 0.3, 0.23, 0, 0],
-          [1.34, 0.24, 0.18, 0, 0],
-          [1.43, 0.12, 0.12, 0, -0.01],
-        ],
-        31,
-        0.035,
-        (x, y, z) => (Math.sin(y * 70 + Math.sin(x * 40 + z * 30)) > 0 ? 0x2d2320 : 0x40322c),
-      ),
-    ),
-]
 function above() {
-  // Five figures turned to one another and a tall basket of flowers. Those
-  // out of the photograph, at the front, are left out.
-  for (const [k, u, back, turn] of [
-    [2, 0.905, 0.5, 140],
-    [0, 0.945, 0.45, 100],
-    [1, 0.965, 0.72, 195],
-    [2, 0.99, 0.62, 175],
-    [3, 0.057, 0.6, 160],
-  ]) {
-    const [x, z] = ring.at(u, lip + back)
-    relief('pomone-figure-' + k, models[k], x, 4.45, z, 1, 1, 1, 0xffffff, turn)
-    drum(x, 4.45, z, 0.17, 0.02, 0x5a4634, 20)
-  }
+  // A tall basket of flowers. The dressed mannequins beside it in the photograph
+  // are left out: from below they read as people, and Simon wants none.
   const [x, z] = ring.at(0.022, lip + 0.62)
   drum(x, 4.45, z, 0.24, 0.05, 0x3b2c22, 20)
   drum(x, 4.5, z, 0.05, 0.42, 0x3b2c22, 12)
