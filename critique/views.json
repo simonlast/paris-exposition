@@ -21916,5 +21916,58 @@
    }
   ],
   "pictures": []
+ },
+ "A47117S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "A blank cream building stands across the right side and hides the dark rounded door, half of the balcony, the ornamented downpipe and all but one letter of MAIRIE",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-27",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "A blank cream building stands across the right side and hides the dark rounded door, half of the balcony, the ornamented downpipe and all but one letter of MAIRIE",
+     "The left distance is a tall cream terrace with red and blue gables; the photograph has low buildings, a steep slate roof and open sky",
+     "The piers stop square with a loose bar under the roof; in the photograph each swells into a curved bracket that flows into the cove",
+     "Walls, piers and sills are separate straight pieces with hard edges; the photograph's melt into one soft, moulded skin with fine cracks and stains",
+     "The window hoods are thick gables stuck on, with stray dark lines above them; the photograph's are shallow peaks that merge with the wall",
+     "The railing has clusters of plain balls and a straight top rail; the photograph has open petalled flowers and a looping curl at the corner",
+     "White specks show along the join under the roof, and the tile ends are evenly spaced balls"
+    ],
+    "holds": "The curved bays, leaded lights, balcony and overhanging leaves are the town hall's, and the leaves convince",
+    "close": [
+     {
+      "name": "01 leaded lights and the cove over them",
+      "real": false,
+      "true": false,
+      "worst": "loose bars"
+     },
+     {
+      "name": "02 balcony and its railing",
+      "real": false,
+      "true": false,
+      "worst": "cut off by a wall"
+     },
+     {
+      "name": "03 grilles sills and the open door",
+      "real": false,
+      "true": false,
+      "worst": "door hidden"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

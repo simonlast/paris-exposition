@@ -1057,6 +1057,35 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3.5 · light 3 · be
 
 **Next:** The creeper on the balcony is a hedge of straight sticks and floating square chips; the photograph has open bays with a sparse, tangled vine and two large jars behind it
 
+## A47117S
+
+**Town hall from the river** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47117S.webp" width="300" alt="Photograph A47117S"> |  |
+| Outline score |  |
+
+**release 27, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2.5
+
+1. A blank cream building stands across the right side and hides the dark rounded door, half of the balcony, the ornamented downpipe and all but one letter of MAIRIE
+2. The left distance is a tall cream terrace with red and blue gables; the photograph has low buildings, a steep slate roof and open sky
+3. The piers stop square with a loose bar under the roof; in the photograph each swells into a curved bracket that flows into the cove
+4. Walls, piers and sills are separate straight pieces with hard edges; the photograph's melt into one soft, moulded skin with fine cracks and stains
+5. The window hoods are thick gables stuck on, with stray dark lines above them; the photograph's are shallow peaks that merge with the wall
+6. The railing has clusters of plain balls and a straight top rail; the photograph has open petalled flowers and a looping curl at the corner
+7. White specks show along the join under the roof, and the tile ends are evenly spaced balls
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 leaded lights and the cove over them | fail | fail | loose bars |
+| 02 balcony and its railing | fail | fail | cut off by a wall |
+| 03 grilles sills and the open door | fail | fail | door hidden |
+
+**Next:** A blank cream building stands across the right side and hides the dark rounded door, half of the balcony, the ornamented downpipe and all but one letter of MAIRIE
+
 ## A48001S
 
 **Blue jar and Colonial Art** · matters 3 of 5
