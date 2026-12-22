@@ -5698,5 +5698,18 @@
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"
+ },
+ {
+  "id": "A-145_0002",
+  "title": "The esplanade and the bridge from straight above",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
+  "license": "Etalab 2.0",
+  "date": "24 May 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   1860,
+   3520
+  ]
  }
 ]

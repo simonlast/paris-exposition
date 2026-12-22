@@ -12,8 +12,13 @@
    "view-river",
    "view-cours",
    "H",
-   "61"
-  ]
+   "61",
+   "GP",
+   "C",
+   "62",
+   "75"
+  ],
+  "image": "photos/A-144_0025.jpg"
  },
  "A-144_0047": {
   "type": "photograph",
@@ -26,8 +31,27 @@
   "shows": "Every roof of the esplanade, the station, the streets of the 7th and the Invalides forecourt.",
   "supports": [
    "view-esplanade",
-   "6"
-  ]
+   "6",
+   "40",
+   "48",
+   "47"
+  ],
+  "image": "photos/A-144_0047.jpg"
+ },
+ "A-145_0002": {
+  "type": "photograph",
+  "title": "From the air · Vertical photograph of the esplanade, the bridge and both quays",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
+  "licence": "Etalab 2.0",
+  "supports": [
+   "*",
+   "ground",
+   "planting"
+  ],
+  "image": "photos/A-145_0002.jpg"
  },
  "afgc-bridge": {
   "type": "article",
@@ -196,23 +220,6 @@
   ],
   "image": "photos/aerial/A-144_0024.jpg"
  },
- "ign-A-144_0025": {
-  "type": "photograph",
-  "title": "From the air · Grand Palais, Cours-la-Reine and bridge from the south-west",
-  "maker": "Compagnie Aérienne Française",
-  "date": "24 May 1925",
-  "archive": "IGN, Prises de vue aériennes",
-  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0025.tif",
-  "licence": "Etalab 2.0",
-  "supports": [
-   "GP",
-   "C",
-   "61",
-   "62",
-   "75"
-  ],
-  "image": "photos/aerial/A-144_0025.jpg"
- },
  "ign-A-144_0026": {
   "type": "photograph",
   "title": "From the air · Esplanade and both quays",
@@ -295,23 +302,6 @@
   ],
   "image": "photos/aerial/A-144_0046.jpg"
  },
- "ign-A-144_0047": {
-  "type": "photograph",
-  "title": "From the air · Esplanade, station and rue Fabert from the south-west",
-  "maker": "Compagnie Aérienne Française",
-  "date": "24 May 1925",
-  "archive": "IGN, Prises de vue aériennes",
-  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1445/IGNF_PVA_1-0__1925-05-24__CCF0A-1445_1925_CAF_A-144_0047.tif",
-  "licence": "Etalab 2.0",
-  "supports": [
-   "6",
-   "40",
-   "48",
-   "47",
-   "view-esplanade"
-  ],
-  "image": "photos/aerial/A-144_0047.jpg"
- },
  "ign-A-144_0048": {
   "type": "photograph",
   "title": "From the air · Axis and Invalides from the north-west",
@@ -324,21 +314,6 @@
    "*"
   ],
   "image": "photos/aerial/A-144_0048.jpg"
- },
- "ign-A-145_0002": {
-  "type": "photograph",
-  "title": "From the air · Vertical photograph of the esplanade, the bridge and both quays",
-  "maker": "Compagnie Aérienne Française",
-  "date": "24 May 1925",
-  "archive": "IGN, Prises de vue aériennes",
-  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
-  "licence": "Etalab 2.0",
-  "supports": [
-   "*",
-   "ground",
-   "planting"
-  ],
-  "image": "photos/aerial/A-145_0002.jpg"
  },
  "ign-D-117_0024": {
   "type": "photograph",

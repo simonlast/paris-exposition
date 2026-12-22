@@ -4,9 +4,9 @@ import { fill, inset, type Ring } from './paris.ts'
 
 const stone = 0xcdbfa5,
   pale = 0xd9ccb3,
-  slate = 0x4d545e,
-  lead = 0x7f888c,
-  glazing = 0xa3a39b
+  slate = 0x4b4e52,
+  lead = 0x686963,
+  glazing = 0x8f938f
 
 // Outline and garden court from IGN BD TOPO. Roofs and court from
 // photograph A-144_0025 (IGN, 24 May 1925). Heights above the cornice are
@@ -51,7 +51,7 @@ const arc = (radius: number, steps = 26): [number, number][] =>
     const a = ((i / steps - 0.5) * Math.PI * 176) / 180
     return [centre[0] + radius * Math.cos(a), centre[1] + 0.86 * radius * Math.sin(a)]
   })
-const ring = (points: [number, number][]): Ring => ({
+export const ring = (points: [number, number][]): Ring => ({
   x: Float32Array.from(points, (p) => p[0]),
   z: Float32Array.from(points, (p) => p[1]),
   side: new Uint16Array(points.length),
@@ -59,7 +59,15 @@ const ring = (points: [number, number][]): Ring => ({
 const reversed = (points: [number, number][]) => [...points].reverse()
 
 // A wall between two outlines that share their corners.
-function wall(m: Mass, a: Ring, y0: number, b: Ring, y1: number, color: number, finish = Finish.stone) {
+export function wall(
+  m: Mass,
+  a: Ring,
+  y0: number,
+  b: Ring,
+  y1: number,
+  color: number,
+  finish = Finish.stone,
+) {
   const n = a.x.length
   let u = 0
   for (let i = 0; i < n; i++) {
@@ -77,7 +85,7 @@ function wall(m: Mass, a: Ring, y0: number, b: Ring, y1: number, color: number, 
     u += Math.hypot(a.x[j] - a.x[i], a.z[j] - a.z[i])
   }
 }
-function flat(m: Mass, rings: Ring[], y: number, color: number, finish: Finish) {
+export function flat(m: Mass, rings: Ring[], y: number, color: number, finish: Finish) {
   const ids = rings.flatMap((r) =>
     Array.from(r.x, (x, i) => m.vertex(x, y, r.z[i], 0, 1, 0, r.z[i], x, color, finish)),
   )

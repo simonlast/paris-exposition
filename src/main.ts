@@ -162,6 +162,8 @@ function align(m: Match) {
 function leavePair() {
   if (!matched) return
   Object.assign(view, walkingAxis(matched), { y: departureHeight(matched) })
+  // An aeroplane's station lies above the map. Leave it into the map view.
+  if (view.y > summit.y) view = { ...summit }
   matched = undefined
   plates.hide()
   tabs()
