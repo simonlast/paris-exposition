@@ -68,7 +68,26 @@ function grown(plan: Plan, by: number): Plan {
     return [u + (side * by * x) / l, v + (side * by * y) / l] as const
   })
 }
-// Wall between two points of the plan.
+// Wall of one thickness along a line of the plan, mitred at its corners.
+function ribbon(line: Plan, t: number): Plan {
+  const side = (k: number) =>
+    line.map(([u, v], i) => {
+      const a = line[Math.max(0, i - 1)],
+        b = line[Math.min(line.length - 1, i + 1)]
+      const way = (p: readonly number[], q: readonly number[]) => {
+        const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
+        return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]
+      }
+      const d = i ? way(a, [u, v]) : way([u, v], b),
+        e = i < line.length - 1 ? way([u, v], b) : d
+      const m = [-(d[1] + e[1]), d[0] + e[0]],
+        // Longer at a corner, so that the wall keeps its thickness.
+        l = (k * t) / (m[0] * -d[1] + m[1] * d[0])
+      return [u + m[0] * l, v + m[1] * l] as const
+    })
+  return [...side(0.5), ...side(-0.5).reverse()]
+}
+// Bar or beam between two points of the plan.
 function run(f: Form, a: XYZ, b: XYZ, t: number, h: number) {
   const [u, v] = [b[0] - a[0], b[2] - a[2]]
   f.at((a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2, Math.atan2(v, u) * degrees, () =>
@@ -276,20 +295,16 @@ function pavilion(f: Form, back: boolean) {
       prism(f, grown(plan, 0.1), soffit - 0.34, 0.12, s)
     }
     // Outer wall, its base, and the walls of the rooms below the deck.
-    const line = (plan: Plan, t: number, base: boolean) => {
-      for (let i = 1; i < plan.length; i++) {
-        const [a, b] = [plan[i - 1], plan[i]]
-        f.use('plaster', colour.white, f.vary(0.012))
-        run(f, at(...a), at(...b), t, soffit)
-        if (!base) continue
-        f.use('stone', colour.stone)
-        run(f, at(...a), at(...b), t + 0.1, 0.42)
-        f.use('plaster', colour.white, 1.03)
-        run(f, at(a[0], a[1], soffit - 0.34), at(b[0], b[1], soffit - 0.34), t + 0.2, 0.12)
-      }
+    const line = (plan: Plan, t: number) => {
+      f.use('plaster', colour.white)
+      prism(f, ribbon(plan, t), 0, soffit, s)
+      f.use('stone', colour.stone)
+      prism(f, ribbon(plan, t + 0.1), 0, 0.42, s)
+      f.use('plaster', colour.white, 1.03)
+      prism(f, ribbon(plan, t + 0.2), soffit - 0.34, 0.12, s)
     }
-    line(outer, 0.3, true)
-    line(back ? rooms : rooms.slice(0, 6), 0.24, true)
+    line(outer, 0.3)
+    line(back ? rooms : rooms.slice(0, 6), 0.24)
     if (!back) lodge(f, s)
     f.use('plaster', colour.white)
     prism(
@@ -350,13 +365,10 @@ function pavilion(f: Form, back: boolean) {
       ])
     } else {
       const rim = [...inner.slice(0, -3), ...arm]
-      for (let i = 1; i < rim.length; i++) {
-        const [a, b] = [rim[i - 1], rim[i]]
-        f.use('plaster', colour.white, f.vary(0.015))
-        run(f, at(...a, deck - 0.03), at(...b, deck - 0.03), 0.24, 0.96)
-        f.use('plaster', colour.white, 1.04)
-        run(f, at(...a, deck + 0.93), at(...b, deck + 0.93), 0.4, 0.11)
-      }
+      f.use('plaster', colour.white)
+      prism(f, ribbon(rim, 0.24), deck - 0.03, 0.96, s)
+      f.use('plaster', colour.white, 1.04)
+      prism(f, ribbon(rim, 0.4), deck + 0.93, 0.11, s)
     }
     // Deck, with a cornice that casts a line of shade on the wall.
     const plan: Plan = [
