@@ -3,10 +3,7 @@ export function bindKeys(
   on: {
     exploring: () => boolean
     escape: () => void
-    map: () => void
     home: () => void
-    // Rise into the air, or come down to walk.
-    lift: () => void
     // Arrow keys belong to the comparison while one is open.
     step: (by: number) => boolean
   },
@@ -28,13 +25,8 @@ export function bindKeys(
       return
     }
     const k = eventKey(e)
-    if (k === 'm' && !e.repeat) on.map()
     if (!on.exploring()) return
     if (k === 'h' && !e.repeat) document.body.classList.toggle('immersive')
-    if (k === ' ' && !(e.target instanceof HTMLButtonElement)) {
-      e.preventDefault()
-      if (!e.repeat) on.lift()
-    }
     if (k === 'home') on.home()
     if ('wasdeq'.includes(k) || k === 'shift') {
       keys.add(k)
