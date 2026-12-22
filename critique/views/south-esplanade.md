@@ -413,47 +413,6 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2 · beauty 3
 
 **Next:** Rebuild the arch as one closed solid with a true curve and sharp red marble.
 
-## A46723S
-
-**Collectionneur · Janniot group** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46723S.webp" width="300" alt="Photograph A46723S"> | <img src="../../critique/pictures/A46723S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46723S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46723S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 55 | 56 | 55 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The three standing figures: the photograph shows carved faces, wavy hair, anatomy, hands and fine pleats. The scene has faceless, swollen, melted-looking bodies with stub hands and almost no folds.
-2. The antelope and the parts around it: the photograph has a detailed head joined to ridged horns, a folded body behind the drapery, and carved flowers and a scrolled base. The scene has a blank snout, horns floating clear of the head, a long sausage body across the front, a lumpy twisted column and a plain ball.
-3. The frieze above: the photograph has shallow, crowded, softly modelled figures with animals and foliage. The scene has thick, flat cut-outs with jagged edges, widely spaced on a blank ground.
-
-**release 12, round 1: 4 of 4 off**
-
-layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beauty 4
-
-1. The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
-2. The antelope: an alert, bony head bent down, leaf-shaped ears, ringed horns growing from the skull, jointed legs and hooves. The scene has an inflated tube with a ball for a nose, and horns made of loose floating blocks.
-3. The frieze is a different relief. The photograph has large overlapping figures in shallow, finely modelled carving. The scene has a row of puffy outlines like piped icing, and the same pair appears twice in one panel.
-4. The parts between the figures: a garland of separate flowers, discs and scrolls, a fluted support, ringed drapery under the hand and a coiled form at the left end. The scene has a spiked post, a beaked pipe, a skittle and two blobs.
-5. The plinth: fine pale stone with fine joints in the top course, signed JANNIOT at the upper right. The scene has blurred, blotchy stone, heavy joints in the wrong places and no signature.
-6. The window: a dark, sheer curtain with thin pale lines, crisp pale flutes beside it. The scene has bright blue stripes like corrugated metal, streaked grey flutes and a black gap beside the left one.
-7. Bright gaps show between the frieze panels and their posts.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Faces of the three figures | fail | fail | Three blank eggs without an eye, nose or mouth. |
-| Left figure | fail | fail | The body is a melted tube with both legs fused. |
-| Antelope and right figure | fail | fail | A blank wedge for a head, and horns of loose blocks. |
-| Frieze above | fail | fail | Puffy outlines with no anatomy, and repeated figures. |
-| Curtained window and pilasters | fail | fail | Bright, blurred stripes and dirty streaked flutes. |
-| Plinth and signature | fail | fail | The signature is missing. |
-| From 3 m: faces | fail |  | Faceless heads like unfinished clay models, and horns of floating cubes. |
-| From 2.5 m: antelope | fail |  | A balloon animal with peg legs and no hooves. |
-| From 4 m: frieze | fail |  | Bright slots beside the posts, and rubbery repeated figures. |
-
-**Next:** The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
-
 ## A47971S
 
 **Art appliqué aux métiers** · matters 4 of 5
@@ -1669,6 +1628,130 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · be
 
 **Next:** The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
 
+## A45514
+
+**Vacherot garden · Pergola** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45514.webp" width="300" alt="Photograph A45514"> | <img src="../../critique/pictures/A45514/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45514/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45514/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 57 | 56 | 56 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The clipped conifers in the lawn are dense, solid, irregular dark columns in the photograph. In the scene they are loose floating blades around a bare black post, and the nearest one is far too tall and wide, hiding the wall, the pot and the fountain behind it.
+2. The bottom-left flowers are daisy-like heads on tall stems among grey foliage in the photograph. In the scene they are flat coloured discs scattered over the grass, and the lawn is a flat green sheet with small dark spikes instead of fine close turf.
+3. The pool's thin pale rim lies almost level with the grass, and dark water mirrors the sky. The scene has a thick raised dark-sided wall round opaque flat blue-green water, with a plain block at the inlet. The large pot at bottom right is also too far right and too close, and lacks its moulded rosettes.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
+2. The big pot: crisp rosettes, ruffled petunias and round leaves on thin stalks that spill over the rim. The scene has egg-like lumps on a swollen pot and flat polygons, some in the air.
+3. The beds: deep borders of many-petalled flowers on tall stems. The scene has flat coloured discs over the grass, and the bed ends in a bare brown wedge that sticks out over the gravel.
+4. The pool: a slim pale rim almost level with the grass, a curved spout and dark reflecting water with clustered lilies. The scene has a thick raised drum, a stump across the channel and flat teal water.
+5. The pergola: thick, ragged climbers with stems that fan out near the ground, weathered grey timber and a tall clipped hedge behind. The scene has loose leaf chips on bare pillars, flat red-brown bars and an open road.
+6. The folding chairs on the paving are missing.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Pergola | fail | fail | Diamond chips scattered over bare plaster. |
+| Pool | fail | fail | A solid stump blocks the channel. |
+| Flowers and pot by the steps | fail | fail | A black pole inside a shell of blades. |
+| Cypress and big pot | fail | fail | Egg-like lumps for rosettes. |
+| Flower border and lawn | fail | fail | Flat discs over the grass, like confetti. |
+| Climbers on the left pillars | fail | fail | The broad front face is bare. |
+| Near the pergola | fail |  | Red-brown bars with no grain. |
+| Near the pool | fail |  | A smooth pole with leaf cards stuck on it. |
+| Near the pot by the steps | fail |  | A tuft of discs in the middle of a wide pot of bare soil. |
+| Near the big pot | fail |  | The bed ends in a bare brown wedge over the gravel. |
+| Near the border | fail |  | Large octagon leaves with no stalks. |
+
+**south esplanade 896eaad6, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The framing: the pool is cut off at the left, the big pot is mostly out of the picture at the right, and the tiled house stands where the plate has trees and sky. The lamp shows only its head.
+2. The pillars are one smooth smeared tone with sharp edges, and the climbers on them are far too thin.
+3. The big pot is nearly empty and has painted zigzags; the plate has relief rosettes and pale mauve trumpets that spill over the rim.
+4. Leaves are octagons, flowers are paper stars and the cypress is made of cut scales. The mixed border of pale double flowers at the lower left is now one shrub.
+5. The water is an opaque grey-blue sheet without reflections or lily flowers.
+6. White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps.
+
+**south esplanade 1b87531d, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The pillars are one smooth smeared tone with a white dashed seam at the corner; the plate has rough stone. The beams are plain dark red boxes, where the plate has grey-brown weathered timber with notched ends.
+2. The slim evergreens are blunt columns of ivy-like leaves round a black core. The plate has tapering, lumpy conifers.
+3. The pool is a flat slab without reflections, and the grass hides its near rim; the plate mirrors the pergola in dark water.
+4. The lawn is too tall and spiky; the older version was finer. The plate has short mown turf.
+5. The climbers are loose diamond flakes, some in the air; the plate has dense tangled stems at the pillar feet.
+6. The petunias are identical clean funnels on bare wires, over a half empty pot, and its relief looks stuck on.
+7. The folding slatted chairs are missing.
+8. Flowers and grass grow through the kerb and the stone terrace.
+9. The near evergreen hides the pot and low wall by the steps, which the plate shows.
+10. Black rods stand on the steps, and the shrubs are folded blue-green shards where the plate has one pale leafy bush.
+
+**esplanade 187d5192, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Pillars are soft dented clay in one tone from top to bottom: no trowel marks, stains or chips; steps, walls and the slab in front are blank with ruler-straight edges
+2. The near pot's flowers are far too big a mass: they hide the pot, its relief, the foot of the cypress and part of the chairs
+3. The near cypress is a thick fuzzy column with blurred bald patches where its solid core shows, and it hides the second pot by the steps
+4. Climbers sit in one neat strip per pillar with the front bare; dark stakes fan out at the pillar feet where the plate has thin bare stems
+5. The pale shrub on the lawn is folded paper chips without stems
+6. Trailing round leaves carry a crumpled-foil pattern, petunias are stiff, daisies are cloned discs on wire stems
+7. The lawn reads as scattered clippings; a dark gap shows in the turf beside the pool's end block
+8. The pool's end block is two plain wedges; the plate has sloping shoulders and a curved spout
+9. Paving is herringbone where the plate is pale and plain; chair seats look folded up
+
+**222f080c, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Lost: the front pot holds a low even cushion of tiny flowers and coin-sized leaves; the version before had the plate's large round leaves, trumpet flowers and loose tall outline
+2. Lost: the lamp post stands in the open gap between the far pillars; the plate has it directly behind the far right pillar
+3. Better than the version before: a finer, denser hedge and a vertical line on the pillars
+4. In both: pillars look like kneaded clay, with no chips, stains or joints
+5. In both: pots by the steps carry bold zigzags where the plate's are plain; the front cypress is too broad; the thin tangled bare stems round the pillars and the small white notice are missing
+
+**d86aabce, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. Pillars carry soft, evenly spaced grooves as courses; the plate shows long, mostly unbroken shafts with a joint only near the foot. Keep the stains, drop the regular grid
+2. The near cypress is a fat smooth cone where the plate has a narrow, ragged, leaning one; at its width it hides the low wall, the pot on its pier and the chairs
+3. The near pot's petunias are flat paper cut-outs and too many; the tall flower spike at its right is missing
+4. The steps are more and narrower than the plate's two short steps and broad landing, blank and ruler sharp
+5. Black rods splay at the pillar feet and climbers are tidy garlands; the plate has thin bare curving stems spread loosely over the faces
+6. The pool neck is two upright faceted blocks where the plate has a low curved shoulder with a wispy shrub over it
+7. The pots by the steps have a painted red zigzag the plate does not show; the fountain wall is a rounded lump without its stepped square form
+8. Foreground daisies are too many, too large and too alike on straight stems; beams are red-brown and smooth where the plate is grey and weathered
+
+**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The big pot plant hides the front cypress and the right-hand pot
+2. Pillar stone is a soft ripple with ruled joints
+3. Daisy heads too large and alike
+4. Pool dam is two raw blocks with a gap
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. Left bed has a hard dark soil edge and the foreground has isolated lone stalks
+2. Pot rim is bare; the plate has round leaves spilling over it
+3. Pool spout is a slab; the plate has a low curved shoulder, with bushy planting round it
+4. Pillars and beams look smeared like plastic
+5. The large cypress hides the second pot
+
+**Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
+
 ## A47122S
 
 **Cour des Métiers · Gilt reliefs** · matters 3 of 5
@@ -1904,119 +1987,56 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 2. Corner bay under the gold panel: in the photograph it is a plain pale surface down to a solid white base. The scene has an open dark-framed window with a crude mannequin in a blue dress.
 3. Garden and corner details: the photograph has smooth, tight ball bushes, a flower border with a low rail, and a detailed cast fountain. The scene has ragged bushes, one with two chairs cutting into it, scattered grass tufts, rows of chairs and a fountain reduced to a plain dark dome. The urn's flowers are separate knobs on a brown mound instead of a packed pale mass.
 
-## A45514
+## A46723S
 
-**Vacherot garden · Pergola** · matters 3 of 5
+**Collectionneur · Janniot group** · matters 3 of 5
 
 | Photograph | release 8 | release 9 | release 12 |
 |---|---|---|---|
-| <img src="../../public/photos/thumbs/A45514.webp" width="300" alt="Photograph A45514"> | <img src="../../critique/pictures/A45514/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45514/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45514/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 57 | 56 | 56 |
+| <img src="../../public/photos/thumbs/A46723S.webp" width="300" alt="Photograph A46723S"> | <img src="../../critique/pictures/A46723S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46723S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46723S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 55 | 56 | 55 |
 
 **release 8, first look: 3 of 4 off**
 
-1. The clipped conifers in the lawn are dense, solid, irregular dark columns in the photograph. In the scene they are loose floating blades around a bare black post, and the nearest one is far too tall and wide, hiding the wall, the pot and the fountain behind it.
-2. The bottom-left flowers are daisy-like heads on tall stems among grey foliage in the photograph. In the scene they are flat coloured discs scattered over the grass, and the lawn is a flat green sheet with small dark spikes instead of fine close turf.
-3. The pool's thin pale rim lies almost level with the grass, and dark water mirrors the sky. The scene has a thick raised dark-sided wall round opaque flat blue-green water, with a plain block at the inlet. The large pot at bottom right is also too far right and too close, and lacks its moulded rosettes.
+1. The three standing figures: the photograph shows carved faces, wavy hair, anatomy, hands and fine pleats. The scene has faceless, swollen, melted-looking bodies with stub hands and almost no folds.
+2. The antelope and the parts around it: the photograph has a detailed head joined to ridged horns, a folded body behind the drapery, and carved flowers and a scrolled base. The scene has a blank snout, horns floating clear of the head, a long sausage body across the front, a lumpy twisted column and a plain ball.
+3. The frieze above: the photograph has shallow, crowded, softly modelled figures with animals and foliage. The scene has thick, flat cut-outs with jagged edges, widely spaced on a blank ground.
 
-**release 11, round 1: 3 of 4 off**
+**release 12, round 1: 4 of 4 off**
 
-layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beauty 4
 
-1. Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
-2. The big pot: crisp rosettes, ruffled petunias and round leaves on thin stalks that spill over the rim. The scene has egg-like lumps on a swollen pot and flat polygons, some in the air.
-3. The beds: deep borders of many-petalled flowers on tall stems. The scene has flat coloured discs over the grass, and the bed ends in a bare brown wedge that sticks out over the gravel.
-4. The pool: a slim pale rim almost level with the grass, a curved spout and dark reflecting water with clustered lilies. The scene has a thick raised drum, a stump across the channel and flat teal water.
-5. The pergola: thick, ragged climbers with stems that fan out near the ground, weathered grey timber and a tall clipped hedge behind. The scene has loose leaf chips on bare pillars, flat red-brown bars and an open road.
-6. The folding chairs on the paving are missing.
+1. The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
+2. The antelope: an alert, bony head bent down, leaf-shaped ears, ringed horns growing from the skull, jointed legs and hooves. The scene has an inflated tube with a ball for a nose, and horns made of loose floating blocks.
+3. The frieze is a different relief. The photograph has large overlapping figures in shallow, finely modelled carving. The scene has a row of puffy outlines like piped icing, and the same pair appears twice in one panel.
+4. The parts between the figures: a garland of separate flowers, discs and scrolls, a fluted support, ringed drapery under the hand and a coiled form at the left end. The scene has a spiked post, a beaked pipe, a skittle and two blobs.
+5. The plinth: fine pale stone with fine joints in the top course, signed JANNIOT at the upper right. The scene has blurred, blotchy stone, heavy joints in the wrong places and no signature.
+6. The window: a dark, sheer curtain with thin pale lines, crisp pale flutes beside it. The scene has bright blue stripes like corrugated metal, streaked grey flutes and a black gap beside the left one.
+7. Bright gaps show between the frieze panels and their posts.
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
-| Pergola | fail | fail | Diamond chips scattered over bare plaster. |
-| Pool | fail | fail | A solid stump blocks the channel. |
-| Flowers and pot by the steps | fail | fail | A black pole inside a shell of blades. |
-| Cypress and big pot | fail | fail | Egg-like lumps for rosettes. |
-| Flower border and lawn | fail | fail | Flat discs over the grass, like confetti. |
-| Climbers on the left pillars | fail | fail | The broad front face is bare. |
-| Near the pergola | fail |  | Red-brown bars with no grain. |
-| Near the pool | fail |  | A smooth pole with leaf cards stuck on it. |
-| Near the pot by the steps | fail |  | A tuft of discs in the middle of a wide pot of bare soil. |
-| Near the big pot | fail |  | The bed ends in a bare brown wedge over the gravel. |
-| Near the border | fail |  | Large octagon leaves with no stalks. |
+| Faces of the three figures | fail | fail | Three blank eggs without an eye, nose or mouth. |
+| Left figure | fail | fail | The body is a melted tube with both legs fused. |
+| Antelope and right figure | fail | fail | A blank wedge for a head, and horns of loose blocks. |
+| Frieze above | fail | fail | Puffy outlines with no anatomy, and repeated figures. |
+| Curtained window and pilasters | fail | fail | Bright, blurred stripes and dirty streaked flutes. |
+| Plinth and signature | fail | fail | The signature is missing. |
+| From 3 m: faces | fail |  | Faceless heads like unfinished clay models, and horns of floating cubes. |
+| From 2.5 m: antelope | fail |  | A balloon animal with peg legs and no hooves. |
+| From 4 m: frieze | fail |  | Bright slots beside the posts, and rubbery repeated figures. |
 
-**south esplanade 896eaad6, round 1 blind judge: 2.5 of 4 off, new version kept**
+**804dbd7b, round 1 blind judge: 2 of 4 off, new version kept**
 
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
 
-1. The framing: the pool is cut off at the left, the big pot is mostly out of the picture at the right, and the tiled house stands where the plate has trees and sky. The lamp shows only its head.
-2. The pillars are one smooth smeared tone with sharp edges, and the climbers on them are far too thin.
-3. The big pot is nearly empty and has painted zigzags; the plate has relief rosettes and pale mauve trumpets that spill over the rim.
-4. Leaves are octagons, flowers are paper stars and the cypress is made of cut scales. The mixed border of pale double flowers at the lower left is now one shrub.
-5. The water is an opaque grey-blue sheet without reflections or lily flowers.
-6. White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps.
+1. Frieze: swollen flat silhouettes with stepped edges, not the plate's composition; the plate has large overlapping figures in shallow fine carving
+2. Plinth face is one flat grey without grain or chips, and the drapery base is smeared
+3. Hair and garland melt together; the braid and hanging hair are fused into a web
+4. Brown streaks down the shaded sides of the statues; light on them is harder than in the plate
+5. Curtain folds too blue and bold; thick black window frames
 
-**south esplanade 1b87531d, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. The pillars are one smooth smeared tone with a white dashed seam at the corner; the plate has rough stone. The beams are plain dark red boxes, where the plate has grey-brown weathered timber with notched ends.
-2. The slim evergreens are blunt columns of ivy-like leaves round a black core. The plate has tapering, lumpy conifers.
-3. The pool is a flat slab without reflections, and the grass hides its near rim; the plate mirrors the pergola in dark water.
-4. The lawn is too tall and spiky; the older version was finer. The plate has short mown turf.
-5. The climbers are loose diamond flakes, some in the air; the plate has dense tangled stems at the pillar feet.
-6. The petunias are identical clean funnels on bare wires, over a half empty pot, and its relief looks stuck on.
-7. The folding slatted chairs are missing.
-8. Flowers and grass grow through the kerb and the stone terrace.
-9. The near evergreen hides the pot and low wall by the steps, which the plate shows.
-10. Black rods stand on the steps, and the shrubs are folded blue-green shards where the plate has one pale leafy bush.
-
-**esplanade 187d5192, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty 1.5
-
-1. Pillars are soft dented clay in one tone from top to bottom: no trowel marks, stains or chips; steps, walls and the slab in front are blank with ruler-straight edges
-2. The near pot's flowers are far too big a mass: they hide the pot, its relief, the foot of the cypress and part of the chairs
-3. The near cypress is a thick fuzzy column with blurred bald patches where its solid core shows, and it hides the second pot by the steps
-4. Climbers sit in one neat strip per pillar with the front bare; dark stakes fan out at the pillar feet where the plate has thin bare stems
-5. The pale shrub on the lawn is folded paper chips without stems
-6. Trailing round leaves carry a crumpled-foil pattern, petunias are stiff, daisies are cloned discs on wire stems
-7. The lawn reads as scattered clippings; a dark gap shows in the turf beside the pool's end block
-8. The pool's end block is two plain wedges; the plate has sloping shoulders and a curved spout
-9. Paving is herringbone where the plate is pale and plain; chair seats look folded up
-
-**222f080c, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. Lost: the front pot holds a low even cushion of tiny flowers and coin-sized leaves; the version before had the plate's large round leaves, trumpet flowers and loose tall outline
-2. Lost: the lamp post stands in the open gap between the far pillars; the plate has it directly behind the far right pillar
-3. Better than the version before: a finer, denser hedge and a vertical line on the pillars
-4. In both: pillars look like kneaded clay, with no chips, stains or joints
-5. In both: pots by the steps carry bold zigzags where the plate's are plain; the front cypress is too broad; the thin tangled bare stems round the pillars and the small white notice are missing
-
-**d86aabce, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
-
-1. Pillars carry soft, evenly spaced grooves as courses; the plate shows long, mostly unbroken shafts with a joint only near the foot. Keep the stains, drop the regular grid
-2. The near cypress is a fat smooth cone where the plate has a narrow, ragged, leaning one; at its width it hides the low wall, the pot on its pier and the chairs
-3. The near pot's petunias are flat paper cut-outs and too many; the tall flower spike at its right is missing
-4. The steps are more and narrower than the plate's two short steps and broad landing, blank and ruler sharp
-5. Black rods splay at the pillar feet and climbers are tidy garlands; the plate has thin bare curving stems spread loosely over the faces
-6. The pool neck is two upright faceted blocks where the plate has a low curved shoulder with a wispy shrub over it
-7. The pots by the steps have a painted red zigzag the plate does not show; the fountain wall is a rounded lump without its stepped square form
-8. Foreground daisies are too many, too large and too alike on straight stems; beams are red-brown and smooth where the plate is grey and weathered
-
-**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
-
-1. The big pot plant hides the front cypress and the right-hand pot
-2. Pillar stone is a soft ripple with ruled joints
-3. Daisy heads too large and alike
-4. Pool dam is two raw blocks with a gap
-
-**Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
+**Next:** The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
 
 ## CNAM-II-33
 

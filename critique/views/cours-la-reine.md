@@ -320,6 +320,38 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · beau
 2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
 3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
 
+## A45691
+
+**Sweden · Along the basin** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45691/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 49 | 50 | 51 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Pool and garden at right: the photograph has dark water with a sharp reflection of the statue and cafe. The scene has a pale, nearly white sheet with hardly any reflection.
+2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
+3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
+
+## A45677
+
+**Poland · Front across the basin** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 65 | 65 | 65 |
+
+- **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
+
+**release 8, first look: 1.5 of 4 off**
+
+1. Glass tower: the photograph has a dense, fine diamond mesh that reads grey and half solid, with dark shading below each roof. The scene has a wide, thin mesh of mixed sizes, so the tower looks empty and its far side shows through.
+2. Pool: the photograph has dark, still, brown-green water with a dim, straight reflection. The scene has a bright mirror with wobbly edges, and its reflection is as light as the building.
+3. Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show.
+
 ## A47212S
 
 **Porte de la Concorde · Ring of piers** · matters 2 of 5
@@ -359,39 +391,18 @@ layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 3 · light 2 · be
 | Right pier and what lies beyond | fail | fail | The mast and the large tree are missing. |
 | Ground | fail | fail | Dark curved shapes and no kerb. |
 
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 2
+
+1. Statue of welcome is still a wax figure without face or fingers; relief is loose shards
+2. Piers are one flat tone with a faint mesh
+3. Kiosks lack the plant dome on top
+4. The tree mass between the central piers is much too small; a broad two-trunk tree is missing at the left
+5. Grand Palais dome is too exposed
+6. Road is one smeared grey; the plate has pale ground
+
 **Next:** The statue of welcome is a tan mannequin: a blank ball for a head, mitten hands, wide hips and a rippled skirt. The plate has a slim pale figure with a modelled face, a hem at the hips and open palms.
-
-## A45691
-
-**Sweden · Along the basin** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45691.webp" width="300" alt="Photograph A45691"> | <img src="../../critique/pictures/A45691/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45691/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45691/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 49 | 50 | 51 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Pool and garden at right: the photograph has dark water with a sharp reflection of the statue and cafe. The scene has a pale, nearly white sheet with hardly any reflection.
-2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
-3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
-
-## A45677
-
-**Poland · Front across the basin** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45677.webp" width="300" alt="Photograph A45677"> | <img src="../../critique/pictures/A45677/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45677/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45677/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 65 | 65 | 65 |
-
-- **Simon, release 8:** Pretty good. A large pillar is missing on the right, the glass looks fake, and the trees need to be better.
-
-**release 8, first look: 1.5 of 4 off**
-
-1. Glass tower: the photograph has a dense, fine diamond mesh that reads grey and half solid, with dark shading below each roof. The scene has a wide, thin mesh of mixed sizes, so the tower looks empty and its far side shows through.
-2. Pool: the photograph has dark, still, brown-green water with a dim, straight reflection. The scene has a bright mirror with wobbly edges, and its reflection is as light as the building.
-3. Trees, tubs and urn: the photograph has dark, airy trees on thin trunks, round bushes beside the building and dark tubs. The scene has solid leaf walls on thick, pale trunks, orange clay tubs and no side bushes, and its urn has large side handles and a knob that the photograph does not show.
 
 ## A45712S
 

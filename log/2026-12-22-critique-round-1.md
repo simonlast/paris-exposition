@@ -202,7 +202,11 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 
 ## Release 19.1 (804dbd7b)
 
-| Photo                                         | Against            | Accuracy | Beauty        | Result                         |
-| --------------------------------------------- | ------------------ | -------- | ------------- | ------------------------------ |
-| A47963, Diamond pavilion at its measured size | 9bb5d5d3           | new      | new           | kept, 2.5 to 2                 |
-| A45523S, Italy front                          | main gate 14d29def | new      | new, narrowly | kept, still 3: statues missing |
+| Photo                                          | Against            | Accuracy      | Beauty        | Result                                         |
+| ---------------------------------------------- | ------------------ | ------------- | ------------- | ---------------------------------------------- |
+| A47963, Diamond pavilion at its measured size  | 9bb5d5d3           | new           | new           | kept, 2.5 to 2                                 |
+| A45523S, Italy front                           | main gate 14d29def | new           | new, narrowly | kept, still 3: statues missing                 |
+| A46723S, Janniot's group at the Collectionneur | release 12         | new           | new           | kept, 3.5 to 2                                 |
+| A46137S, main gate                             | 9bb5d5d3           | new           | new, narrowly | kept, still 2.5: better palace horses and urns |
+| A45514, pergola garden                         | 9bb5d5d3           | new, narrowly | new           | kept, still 2.5 by this judge                  |
+| A47212S, Porte de la Concorde                  | release 15         | new           | new           | kept, 3 to 2.5, all eight pictures             |

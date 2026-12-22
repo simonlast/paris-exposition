@@ -354,6 +354,16 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 3. Trunk of the big tree too pale
 4. Odd straight streaks in the road shadow
 
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. Driver on the palace has a cone for an arm, no hand, wax body
+2. Door reliefs melted, faceless at the top
+3. Metal screens: thick grey webs where the plate has slim rims over dark openings (redone on 77d4eb39)
+4. Lamp base, board and stall are plain boxes and dashes
+5. Feathery tree is pale and see-through; the plate has a dark dense one
+
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
 
 ## A45525

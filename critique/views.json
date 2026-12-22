@@ -2422,6 +2422,29 @@
      "Odd straight streaks in the road shadow"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Driver on the palace has a cone for an arm, no hand, wax body",
+     "Door reliefs melted, faceless at the top",
+     "Metal screens: thick grey webs where the plate has slim rims over dark openings (redone on 77d4eb39)",
+     "Lamp base, board and stall are plain boxes and dashes",
+     "Feathery tree is pale and see-through; the plate has a dark dense one"
+    ],
+    "holds": "Won narrowly against 9bb5d5d3 on the palace horses and urns."
    }
   ],
   "pictures": [
@@ -2745,6 +2768,29 @@
       "worst": "Bright slots beside the posts, and rubbery repeated figures."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Frieze: swollen flat silhouettes with stepped edges, not the plate's composition; the plate has large overlapping figures in shallow fine carving",
+     "Plinth face is one flat grey without grain or chips, and the drapery base is smeared",
+     "Hair and garland melt together; the braid and hanging hair are fused into a web",
+     "Brown streaks down the shaded sides of the statues; light on them is harder than in the plate",
+     "Curtain folds too blue and bold; thick black window frames"
+    ],
+    "holds": "The sculpture group itself is graded 1.5: faces, hands, drapery and the antelope can all be read. Won 5 of 7 pictures against release 12."
    }
   ],
   "pictures": [
@@ -4475,6 +4521,29 @@
      "Pool dam is two raw blocks with a gap"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Left bed has a hard dark soil edge and the foreground has isolated lone stalks",
+     "Pot rim is bare; the plate has round leaves spilling over it",
+     "Pool spout is a slab; the plate has a low curved shoulder, with bushy planting round it",
+     "Pillars and beams look smeared like plastic",
+     "The large cypress hides the second pot"
+    ],
+    "holds": "Won against 9bb5d5d3 on the flowers, which are now made petal by petal."
    }
   ],
   "pictures": [
@@ -6447,6 +6516,30 @@
       "worst": "Dark curved shapes and no kerb."
      }
     ]
+   },
+   {
+    "release": "804dbd7b",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Statue of welcome is still a wax figure without face or fingers; relief is loose shards",
+     "Piers are one flat tone with a faint mesh",
+     "Kiosks lack the plant dome on top",
+     "The tree mass between the central piers is much too small; a broad two-trunk tree is missing at the left",
+     "Grand Palais dome is too exposed",
+     "Road is one smeared grey; the plate has pale ground"
+    ],
+    "holds": "Won all eight pictures against release 15."
    }
   ],
   "pictures": [
