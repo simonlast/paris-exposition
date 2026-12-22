@@ -26,6 +26,7 @@ import { architecture } from './architecture'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
+import { life } from './life/index.ts'
 
 // The offline sky integrator needs the same seeded construction order as a walk.
 export function district(
@@ -56,6 +57,8 @@ export function district(
   pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.court)
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
+  life()
+  probe?.mark?.('furniture')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
   function advanceTrees(
     seconds: number,
