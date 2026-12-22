@@ -110,7 +110,7 @@ export function pavilions(
   placeSigns()
   strayFlags()
   probe?.mark?.('furniture')
-  const advanceGrove = landscape(scene, leaves, finishes.bank)
+  const advanceGrove = landscape(scene, leaves, finishes.bank, finishes.border)
   function advanceTrees(
     seconds: number,
     eye: T.Vector3,

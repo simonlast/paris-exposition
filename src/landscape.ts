@@ -337,7 +337,12 @@ function westPlatform() {
     }
 }
 
-export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshStandardMaterial) {
+export function landscape(
+  scene: T.Scene,
+  leaves: FoliageTextures,
+  bank: T.MeshStandardMaterial,
+  border: T.MeshStandardMaterial,
+) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
     const angle = rnd() * Math.PI * 2,
@@ -690,7 +695,11 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
     const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
     // Beyond the plate they grow back to the height of the rest.
-    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    const height = T.MathUtils.lerp(
+      Math.min(seen, t.height),
+      t.height,
+      T.MathUtils.smoothstep(t.z, 472, 495),
+    )
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
   const oldElm = (t: Planting): Planting => {
@@ -769,7 +778,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trimmed(trees.concat(gardens))
-  treeLight(bank, allTrees, [...britishPots, ...pomonePots])
+  treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)

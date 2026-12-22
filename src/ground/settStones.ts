@@ -14,7 +14,7 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   const int SMOOTH=${layer('granite')}, FILL=${layer('dust')};
   float px=max(length(dx),length(dy)), seen=1.-smoothstep(.03,.11,px);
   // Rows sag and wander a little, as they do where carts have run.
-  vec2 bent=at+vec2(0.,.05*(texture(wearMap,at*.07).b-.5)+.02*(texture(wearMap,at*.31).g-.5));
+  vec2 bent=at+vec2(0.,.06*(texture(wearMap,at*.04).b-.5));
   float row=floor(bent.y/.145);
   float along=bent.x/cut.x+.5*row+.6*dice1(vec2(row,3.7));
   float n=floor(along), from=n+.3*(dice1(vec2(n,row))-.5), to=n+1.+.3*(dice1(vec2(n+1.,row))-.5);
@@ -27,20 +27,20 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec2 half_=.5*size-.0025-.0035*vec2(own,other);
   half_.y-=.5*cut.y*(.6+.8*own);
   // Corners are knocked off, each by its own amount.
-  float knock=.007+.02*dice1(stone+sign(q)*.31+7.);
+  float knock=.004+.022*pow(dice1(stone+sign(q)*.31+7.),2.);
   vec2 corner=abs(q)-half_+knock;
-  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+.0045*(texture(wearMap,at*3.1+own).g-.5);
+  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+.003*(texture(wearMap,at*4.7+own*9.).g-.5);
   float top=smoothstep(.002+.7*px,-.003-.7*px,rim);
   Ground g=hexGround(at*1.3+vec2(own,other)*7.,dx*1.3,dy*1.3,SMOOTH);
   float grain=dot(g.colour,vec3(.33))/.43;
   // Dust: whole patches, and single stones where a patch thins out.
-  float lies=smoothstep(-.42,.42,dusted-.24-.52*own+.22*(grain-1.));
+  float lies=smoothstep(-.42,.42,dusted-.3-.4*own+.22*(grain-1.));
   lies=mix(smoothstep(.02,.98,dusted),lies,seen);
   vec3 bare=vec3(.255,.246,.232)*mix(1.,.8+.4*other,seen), pale=dustTone*mix(.84,.74+.2*other,seen);
   bare*=1.-.26*cut.z; pale*=1.+.14*cut.z;
   g.colour=mix(bare,pale,lies)*mix(1.,.72+.28*grain,.85);
   // Too far to tell one stone from the next, a street still looks uneven.
-  g.colour*=mix(1.+.7*(texture(wearMap,at*vec2(.71,1.3)).g-.5)+.4*(texture(wearMap,at*vec2(.13,.29)).b-.5),1.,seen);
+  g.colour*=mix(1.+.45*(texture(wearMap,at*vec2(.71,1.3)).g-.5),1.,seen);
   Ground fill=hexGround(at,dx,dy,FILL);
   // Joints hold packed dirt, higher and paler where dust lies.
   vec3 dirt=dustTone*mix(.2,.62,dusted)*(.5+.5*fill.colour/.4);

@@ -479,7 +479,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
       vec2 along=line[i]-line[i-1],q=p-line[i-1];
       d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
     }
-  float rail=min(abs(d-.75),abs(d-.05)),groove=min(abs(d-.712),d);
+  float rail=min(abs(d-.75),abs(d-.05)),groove=min(min(abs(d-.718),abs(d-.779)),d);
   // Dust lies in patches, drawn out along the rows (A45523S).
   float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
   vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
@@ -488,7 +488,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
     vec2 inside=min(at-square[i].xy,square[i].zw-at);
     tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));
   }
-  return vec3(clamp((.026-rail)/px+.5,0.,1.)*min(1.,.052/px),clamp((.011-groove)/px+.5,0.,1.)*min(1.,.022/px),tone);
+  return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px),tone);
 }`
 
 // The street came up to a long straight kerb a pace before the statue at the

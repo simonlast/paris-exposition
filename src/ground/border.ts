@@ -47,7 +47,11 @@ const paved: [out: number, y: number, tilt: number, mark?: number][] = [
 export function borderGeometry() {
   return sweepKerbs([
     ...kerbs.map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
-    ...streets.map((k) => ({ ...k, side: 1, paved: !k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128) })),
+    ...streets.map((k) => ({
+      ...k,
+      side: 1,
+      paved: !k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128),
+    })),
     ...concorde.map((k) => ({ ...k, side: 1 })),
     ...albertKerbs().map((k) => ({ ...k, side: 1 })),
   ])

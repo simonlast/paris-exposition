@@ -290,7 +290,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
       ${groundPars}${hexTiling}${dustRoad}${settStones}${wheelMarks}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
-      const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},SETTS=${layer('setts')},GRANITE=${layer('granite')};
+      const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},GRANITE=${layer('granite')};
       ` +
       s.fragmentShader
         .replace(
@@ -353,15 +353,17 @@ ${village}
             // Stones of 0.9 to 2.1 m, as the uneven joints in A45551 show.
             float cell=floor(course.x/1.5),at=course.x-1.5*(cell+.3+.4*kerbDice(cell));
             float stone=cell-step(at,0.),fw=fwidth(course.x);
-            // Joints are hairlines. At one in three a corner is knocked off.
+            // Joints show as dark ticks (A45551). At one in two a corner is knocked
+            // off, and carts have bitten flakes out of the edge between them.
             float edgeNear=1.-smoothstep(.0,.035,abs(out_-.03));
-            float chip=.02*edgeNear*step(.66,kerbDice(cell+31.))*(.4+midWear.r);
+            float chip=.035*edgeNear*step(.5,kerbDice(cell+31.))*(.4+midWear.r);
+            float flake=smoothstep(.6,.68,texture2D(wearMap,vec2(course.x*.83,kerbDice(stone))).g)*(1.-smoothstep(.012,.05,abs(out_-.015)+.03*midWear.b));
             float gap=abs(at)-chip;
-            float joint=(1.-smoothstep(.0015,.004+fw,gap))*min(1.,.005/max(fw,.005));
-            float tone=.94+.1*kerbDice(stone);
+            float joint=(1.-smoothstep(.003,.007+fw,gap))*min(1.,.011/max(fw,.011));
+            float tone=.8+.34*kerbDice(stone);
             // Dressed stone is far smoother than the walk behind it. Sand
             // packs into the back joint.
-            g.colour=mix(vec3(.45,.436,.402),g.colour,.42);
+            g.colour=mix(vec3(.37,.364,.345),g.colour,.42)*(1.-.3*flake);
             g.tilt*=.5;
             float back=smoothstep(.262,.292,out_+.012*(midWear.g-.5));
             // Hubs and boots rub the edge pale. Dirt stays on the face.
@@ -436,7 +438,7 @@ ${slabs}
               g.colour=mix(g.colour,over_.colour*vec3(1.1,1.045,.955),buried); g.tilt=mix(g.tilt,over_.tilt,buried); groundSun=mix(1.,over_.sun,buried);
             }
             // Rails worn bright on top, and the dark slot beside them.
-            g.colour=mix(g.colour,vec3(.15,.143,.133)*(.7+.6*midWear.g),way.x);
+            g.colour=mix(g.colour,vec3(.128,.129,.13)*(.7+.6*midWear.g),way.x);
             g.colour=mix(g.colour,vec3(.07,.065,.058),way.y);
             g.tilt*=1.-way.x; groundRough=mix(.88,.72,way.x); paved=1.;
           } else if(paved>.5){
