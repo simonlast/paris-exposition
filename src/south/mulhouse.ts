@@ -1,0 +1,25 @@
+// The Mulhouse, Lyon, Roubaix and Nancy group. Dimensions of the first two and of
+// Vacherot's garden come from cameras fitted jointly to plates A45578S, A45549S,
+// A47957S, A45514 and A47055S. World coordinates are used throughout.
+import type { Place } from '../model.ts'
+import { group } from '../kit.ts'
+import { house } from './mulhouseHouse.ts'
+import { lyon } from './lyon.ts'
+import { vacherot } from './vacherot.ts'
+import { nancy, roubaix } from './nancy.ts'
+
+const parts: Record<string, () => void> = {
+  '14': nancy,
+  '15': lyon,
+  '16': roubaix,
+  '17': () => {
+    house()
+    vacherot()
+  },
+}
+export function mulhouse(p: Place): boolean {
+  const draw = parts[p.ref]
+  if (!draw) return false
+  group(-p.x, 0, -p.z, 0, draw)
+  return true
+}

@@ -93,9 +93,9 @@ test('Both L feet and the bottom of E clear the projecting fascia from the plate
   const ray = new T.Raycaster()
   for (const [x, z, h] of [
     [plate.x, plate.z, plate.eye],
-    [5.58, -26.84, 1.72],
-    [5.58, -21.4, 1.72],
-    [5.68, -24.125, 1.72],
+    [5.58, acropoleZ - 2.715, 1.72],
+    [5.58, acropoleZ + 2.725, 1.72],
+    [5.68, acropoleZ, 1.72],
   ]) {
     const eye = new T.Vector3(x, groundHeight(x, z) + h, z)
     // Sample the lower strokes in normalized local lettering coordinates.
@@ -381,8 +381,8 @@ test('The second O and all three E tips on each door are visible from the street
   ].entries()) {
     for (const [x, z] of [
       [5.68, acropoleZ],
-      [7.78, leaf ? -23.221 : -24.994],
-      [5.58, leaf ? -21.4 : -26.84],
+      [7.78, acropoleZ + (leaf ? 0.904 : -0.869)],
+      [5.58, acropoleZ + (leaf ? 2.725 : -2.715)],
     ]) {
       const eye = new T.Vector3(x, groundHeight(x, z) + 1.62, z)
       for (const [u, v] of marks) {

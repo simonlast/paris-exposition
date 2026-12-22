@@ -108,7 +108,7 @@ for (const [name, side, x, z, boxes] of [
     'acropole',
     1,
     5.68,
-    -24.125,
+    acropoleZ,
     [
       ['left', 461, 493, 104, 190, 2],
       ['right', 885, 493, 100, 190, 2],

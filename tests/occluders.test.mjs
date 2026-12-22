@@ -3,11 +3,11 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { shopOccluders, registerSolid } from '../src/renderer/occluders.ts'
 import { renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
-import { deck, groundHeight } from '../src/model.ts'
+import { deck, eastAxis, eastCentral, groundHeight } from '../src/model.ts'
 import { delzaFrame } from '../src/drapery.ts'
 import { workshop } from '../src/boutiques.ts'
 
-const origin = new T.Vector3(11.25, deck(0, -6.75), delzaFrame.z)
+const origin = new T.Vector3(11.25, deck(0, eastAxis - eastCentral.half), delzaFrame.z)
 function shop() {
   const wall = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial(), 1)
   // Capture the actual central shop lining rather than constructing a test wall.

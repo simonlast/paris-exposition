@@ -4,6 +4,7 @@ import { groundHeight } from './model.ts'
 import { survey as maitrise } from './maitriseSurvey.ts'
 import { survey as clichy } from './clichySurvey.ts'
 import { survey as south } from './southSurvey.ts'
+import { survey as esplanade } from './esplanadeSurvey.ts'
 import { survey as cours } from './coursSurvey.ts'
 import { survey as shops } from './shopSurvey.ts'
 import type { Match } from './matches.ts'
@@ -66,6 +67,7 @@ export const survey: (Match & { scope: string })[] = [
     scope: 'Portico corners · estimated from one façade',
   },
   ...south,
+  ...esplanade,
   ...cours,
   ...clichy,
   ...maitrise,

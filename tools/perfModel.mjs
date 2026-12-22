@@ -34,21 +34,22 @@ export const limits = {
   // Load time against main. Short loads vary by a fifth between runs.
   load: 1.3,
 }
-// Provisional. Ground and facade shading raised software time by half to
-// double, yet a real Apple GPU's whole frame by no more than a tenth.
+// Least squares over six views after the ground and building surfaces landed.
+// They added 34 to 138% in software and 4 to 39% on a real Apple GPU.
 export const softwareWeight = 0.3
 
 export function estimate(view, now, was, software) {
-  // On a GPU, weigh the two kinds of work evenly. On the M5 the pixel share
-  // was between a third and two thirds in the M39 sweep and pass timings.
-  if (!software) return (view.mac * (now.fixed / was.fixed + now.pixels / was.pixels)) / 2
   const ratio = now.ms / was.ms
   // A processor pays far more for texture filtering than a GPU does, so the
   // software ratio exaggerates a change. See the calibration in PERF.md.
-  return view.mac * (1 + softwareWeight * (ratio - 1))
+  return view.mac * (software ? 1 + softwareWeight * (ratio - 1) : ratio)
 }
 
-export function judge([m95, main, mine], chosen = views, software = false) {
+// Without a separate main, as on the Mac runner, only the totals are judged.
+const split = (builds) => (builds.length === 3 ? builds : [builds[0], builds[0], builds[1]])
+
+export function judge(builds, chosen = views, software = false) {
+  const [m95, main, mine] = split(builds)
   const rows = [],
     failures = [],
     warnings = []
@@ -62,7 +63,7 @@ export function judge([m95, main, mine], chosen = views, software = false) {
       main: estimate(view, before, was, software),
       now: estimate(view, now, was, software),
       ratio: now.ms / before.ms,
-      pixelRatio: software ? undefined : now.pixels / before.pixels,
+      here: now.ms,
       calls: now.calls,
       callsAdded: now.calls - before.calls,
       triangles: now.triangles,
@@ -74,7 +75,7 @@ export function judge([m95, main, mine], chosen = views, software = false) {
       failures.push(`${view.name}: about ${row.now.toFixed(1)} ms on the M5, over ${limits.frame}`)
     else if (row.now > limits.frame)
       warnings.push(`${view.name}: main is already over ${limits.frame} ms and this does not add to it`)
-    else if (row.added > limits.added)
+    else if (builds.length === 3 && row.added > limits.added)
       warnings.push(
         `${view.name}: adds about ${row.added.toFixed(1)} ms, over a ${limits.added} ms share`,
       )
@@ -89,7 +90,7 @@ export function judge([m95, main, mine], chosen = views, software = false) {
   if (buffers > limits.buffers && buffers > main.memory.buffers + 1)
     failures.push(`${buffers.toFixed(0)} MB of geometry, over ${limits.buffers}`)
   const slower = mine.info.load / main.info.load
-  if (slower > limits.load)
+  if (builds.length === 3 && slower > limits.load)
     warnings.push(`The scene takes ×${slower.toFixed(2)} as long to load as main`)
   if (textures > limits.textures && textures > main.memory.textures + 1)
     failures.push(`${textures.toFixed(0)} MB of textures, over ${limits.textures}`)
@@ -98,17 +99,17 @@ export function judge([m95, main, mine], chosen = views, software = false) {
 
 const signed = (n, digits = 0) => (n >= 0 ? '+' : '') + n.toFixed(digits)
 export function report({ rows, failures, warnings }, { renderer, software, base, dirty, builds }) {
-  const [m95, main, mine] = builds
+  const [m95, main, mine] = split(builds)
   const lines = [
     `## ${failures.length ? 'FAIL' : warnings.length ? 'PASS with warnings' : 'PASS'} · 30 fps budget`,
     '',
-    `This checkout (${mine.sha.slice(0, 12)}${dirty ? ' with local changes' : ''}) against main at ${main.sha.slice(0, 12)}.`,
+    `This checkout (${mine.sha.slice(0, 12)}${dirty ? ' with local changes' : ''}) against ${builds.length === 3 ? 'main' : 'M95'} at ${main.sha.slice(0, 12)}.`,
     '',
-    '| View | M5 estimate, main | this | change | cost here | draw calls | triangles |',
+    `| View | M5 estimate, ${builds.length === 3 ? 'main' : 'M95'} | this | change | cost here | draw calls | triangles |`,
     '|---|---:|---:|---:|---:|---:|---:|',
     ...rows.map(
       (r) =>
-        `| ${r.view} | ${r.main.toFixed(1)} ms | ${r.now.toFixed(1)} ms | ${signed(r.added, 1)} | ×${r.ratio.toFixed(2)}${r.pixelRatio ? ` (pixels ×${r.pixelRatio.toFixed(2)})` : ''} | ${r.calls} (${signed(r.callsAdded)}) | ${(r.triangles / 1e6).toFixed(2)} M (${signed(r.trianglesAdded / 1e6, 2)}) |`,
+        `| ${r.view} | ${r.main.toFixed(1)} ms | ${r.now.toFixed(1)} ms | ${signed(r.added, 1)} | ×${r.ratio.toFixed(2)}, ${r.here.toFixed(0)} ms | ${r.calls} (${signed(r.callsAdded)}) | ${(r.triangles / 1e6).toFixed(2)} M (${signed(r.trianglesAdded / 1e6, 2)}) |`,
     ),
     '',
     `- Scene load: ${(mine.info.load / 1000).toFixed(1)} s on this machine (main ${(main.info.load / 1000).toFixed(1)}, M95 ${(m95.info.load / 1000).toFixed(1)})`,

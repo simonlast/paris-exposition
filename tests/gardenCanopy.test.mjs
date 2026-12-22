@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { grove } from '../src/foliage.ts'
+import { drawn, everything, plot } from './plants.mjs'
 import { pomoneTree } from '../src/pomoneSeats.ts'
 import { findMatch } from '../src/matches.ts'
 import { groundHeight, places, rad, walkable } from '../src/model.ts'
@@ -19,22 +19,18 @@ function lens(id) {
 test('A45587S · crown above the gallery clears nearby walls and matches the skyline', () => {
   const camera = lens('A45587S'),
     check = lens('A47152S')
-  const scene = new T.Scene()
-  const advance = grove(
-    scene,
-    { atlas: new T.Texture(), blades: new T.Texture(), surface: new T.Texture(), bark: new T.Texture() },
-    [{ ...pomoneTree, garden: true }],
-  )
-  const frustum = new T.Frustum()
-  for (const plane of frustum.planes) plane.constant = 1000
-  advance(0, new T.Vector3(pomoneTree.x, 1.72, pomoneTree.z), frustum)
+  const { scene, advance } = plot([{ ...pomoneTree, garden: true }])
+  advance(0, new T.Vector3(pomoneTree.x, 1.72, pomoneTree.z), everything)
+  const leafy = (m) => m.name.endsWith('leaves') || m.name.endsWith('twigs')
 
   // In both June exposures a broad dark strip follows a bright slit.
   // One plausible fit is the lower trunk of this tree, whose precise
   // foot position is inferred. Test it separately from the masonry.
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   const ray = new T.Raycaster()
-  const wood = scene.children.find((mesh) => mesh.count && mesh.castShadow)
+  ray.layers.enableAll()
+  const wood = scene.children.find((mesh) => mesh.count && mesh.name.endsWith('wood'))
+  wood.computeBoundingSphere()
   for (const v of [1345, 1380]) {
     const seen = (u) => {
       ray.setFromCamera(new T.Vector2(u / 1280 - 1, 1 - v / 950), camera)
@@ -71,35 +67,18 @@ test('A45587S · crown above the gallery clears nearby walls and matches the sky
   ]
   const rows = profile.map(() => Infinity)
   const sample = new T.Vector3(),
-    core = new T.Vector3(),
-    matrix = new T.Matrix4(),
-    tri = new T.Triangle()
+    core = new T.Vector3()
   const triangles = []
   let maxU = -Infinity
-  for (const mesh of scene.children) {
-    if (!mesh.count) continue
-    for (let k = 0; k < mesh.count; k++) {
-      mesh.getMatrixAt(k, matrix)
-      const {
-        index,
-        attributes: { position },
-      } = mesh.geometry
-      for (let i = 0; i < index.count; i += 3) {
-        for (const [j, p] of [tri.a, tri.b, tri.c].entries()) {
-          p.fromBufferAttribute(position, index.getX(i + j)).applyMatrix4(matrix)
-        }
-        triangles.push(tri.clone())
-        tri.getMidpoint(core)
-        for (const corner of [tri.a, tri.b, tri.c]) {
-          sample.lerpVectors(core, corner, 0.5).project(camera)
-          if (mesh.castShadow)
-            for (const [k, [u]] of profile.entries())
-              if (Math.abs(1280 * (1 + sample.x) - u) < 18)
-                rows[k] = Math.min(rows[k], 950 * (1 - sample.y))
-          sample.copy(corner).project(check)
-          if (950 * (1 - sample.y) < 1050) maxU = Math.max(maxU, 1280 * (1 + sample.x))
-        }
-      }
+  for (const { tri } of drawn(scene, leafy)) {
+    triangles.push(tri)
+    tri.getMidpoint(core)
+    for (const corner of [tri.a, tri.b, tri.c]) {
+      sample.lerpVectors(core, corner, 0.5).project(camera)
+      for (const [k, [u]] of profile.entries())
+        if (Math.abs(1280 * (1 + sample.x) - u) < 18) rows[k] = Math.min(rows[k], 950 * (1 - sample.y))
+      sample.copy(corner).project(check)
+      if (950 * (1 - sample.y) < 1050) maxU = Math.max(maxU, 1280 * (1 + sample.x))
     }
   }
   const rms = Math.sqrt(rows.reduce((sum, r, k) => sum + (r - profile[k][1]) ** 2, 0) / rows.length)

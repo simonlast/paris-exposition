@@ -1,7 +1,7 @@
 import { Box3, Matrix4, Ray, Vector3, type PerspectiveCamera } from 'three'
 import { coursWalls, fittedCours } from './cours/plan'
 import { comparisonViews, departureHeight, photoPath, type Match } from './matches'
-import { groundHeight, honourGate, places, pylons, rad, redfernSite } from './model'
+import { groundHeight, honourGate, places, pylons, rad, landingAt } from './model'
 import './photoOrbs.css'
 
 // Occlude against the plan envelopes, including their orientation and height.
@@ -17,10 +17,12 @@ function buildings() {
     }
   }
   const walls = pylons.map(({ x, z, w, d, h, rot }) => wall(x, z, w, d, h, rot))
-  // Plot 40 projects beyond the ordinary row. Without its two wings,
-  // the gangway marker shines through the western display case.
-  const { x, z, half, sideEnd } = redfernSite
-  walls.push(wall(x, (z + sideEnd) / 2, half * 2, z - sideEnd, 5.95, 0))
+  // Plots 39 and 40 project beyond the ordinary rows. Without the two
+  // wings, the gangway marker shines through the western display case.
+  for (const side of [-1, 1]) {
+    const { x, z, half, sideEnd } = landingAt(side)
+    walls.push(wall(x, (z + sideEnd) / 2, half * 2, z - sideEnd, 5.95, 0))
+  }
   for (const { x, z, w, d, h, rot } of coursWalls) walls.push(wall(x, z, w, d, h, rot))
   for (const place of places) {
     if (fittedCours(place)) continue

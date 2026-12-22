@@ -2,7 +2,9 @@ import { validation as maitrise } from '../src/maitriseSurvey.ts'
 import { mayQuay, belgianAvenue } from '../src/survey.ts'
 export { mayQuay, belgianAvenue }
 // Detail studies can share a provisional survey camera without adding a graded view.
-import { deck, groundHeight } from '../src/model.ts'
+import { deck, galleryAt, groundHeight } from '../src/model.ts'
+
+const tetardWall = galleryAt(1, 1).edges[0]
 
 // Rol 100133. Lamp centres, rail and southern cornices only.
 // See research/bridge-survey/rol750.py. The east row is held out.
@@ -77,12 +79,12 @@ export const herbst = {
 export const tetard = {
   id: 'MAD-Tetard',
   x: 11.257,
-  z: 1.84713,
+  z: tetardWall - 4.23844,
   y: 1.62,
-  eye: 2.2684 + deck(0, 6.75) - groundHeight(11.257, 1.84713),
+  eye: 2.2684 + deck(0, tetardWall) - groundHeight(11.257, tetardWall - 4.23844),
   yaw: 180,
   pitch: 0,
-  fov: 29.246068,
+  fov: 33.588783,
   shift: 0.31724345,
   aspect: 2000 / 1491,
 }
@@ -109,9 +111,9 @@ export const dumas = {
 export const florina = {
   id: 'MAD-Florina',
   x: 4.02639,
-  z: -37.78522,
+  z: -36.98522,
   y: 1.62,
-  eye: 1.93559 - groundHeight(4.02639, -37.78522),
+  eye: 1.44794,
   yaw: 85.4542,
   pitch: -1.08065,
   roll: -0.32422,
@@ -125,9 +127,9 @@ export const florina = {
 export const enamel = {
   id: 'CNAM-XI-17',
   x: 19.45,
-  z: -26.90061,
+  z: -27.47561,
   y: 1.67341,
-  eye: 1.67341,
+  eye: 1.67183,
   yaw: 244.25271,
   pitch: 0.45231,
   roll: 0.04378,
