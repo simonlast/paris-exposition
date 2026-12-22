@@ -184,9 +184,27 @@ function sideStreets(x: number, z: number) {
   return Math.min(fabert, sweep(constantine, forecourt, 4))
 }
 
+// The refuges of the place at the Pont des Invalides, each with its lamp: two round ones
+// and a long one between the tram tracks. Ends of the middle line, and radius.
+export const refuges: [x: number, z: number, x2: number, z2: number, r: number][] = [
+  [-255.25, -107.35, -255.25, -107.35, 2.5],
+  [-252.1, -86.4, -252.1, -86.4, 2.65],
+  [-250.35, -133.9, -249.5, -127.2, 0.85],
+]
+const refuge = (x: number, z: number) =>
+  Math.min(
+    ...refuges.map(([a, b, c, d, r]) => {
+      const u = c - a,
+        v = d - b
+      const t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)))
+      return Math.hypot(x - a - t * u, z - b - t * v) - r
+    }),
+  )
 // Avenue Victor-Emmanuel III, from the Pont des Invalides to the edge of the
-// chart. The kerbs are those of plans VII and IX of the official report. In the
-// north-west the ring runs off the chart, where the ground of the city goes on.
+// chart. The kerbs are those of plans VII and IX of the official report. Those in the
+// north-west are read off the air photograph A-144_0024, whose camera is solved on the
+// fins of the gate to a third of a metre (tools/placeCamera.py). Trees hide the south
+// side of the street and both sides of the lane, so these are inferred.
 const victorAvenue: [number, number][] = [
   [-231.9, -26],
   [-233.7, -43],
@@ -205,7 +223,39 @@ const victorAvenue: [number, number][] = [
   [-242.4, -118],
   [-243.4, -146],
   [-250, -240],
-  [-310, -240],
+  // The far side of the avenue, the street between the two corner houses, the lane
+  // before the houses of the Cours Albert I and the end of its double row of trees.
+  [-262.9, -240],
+  [-256.4, -148],
+  [-256.5, -144.3],
+  [-258, -142.2],
+  [-260, -140.3],
+  [-262.3, -138.9],
+  [-264.5, -137.9],
+  [-267.6, -137.7],
+  [-271.1, -140.3],
+  [-274.7, -142.5],
+  [-310, -164.6],
+  [-310, -155],
+  [-284, -138.8],
+  [-281, -136],
+  [-279.6, -132.5],
+  [-279.8, -129],
+  [-281.5, -126.3],
+  [-284.8, -124.6],
+  [-292, -123.7],
+  [-310, -121.6],
+  [-310, -116.9],
+  [-290, -119.2],
+  [-280.5, -120],
+  [-277.3, -118.6],
+  [-275.6, -115.5],
+  [-274.9, -110.5],
+  [-275.6, -105.5],
+  [-278, -102.7],
+  [-283, -101.6],
+  [-297.9, -100.6],
+  [-310, -98.9],
   [-310, -94],
   [-280.0, -96.3],
   [-276.4, -93.7],
@@ -327,7 +377,7 @@ export function roadway(x: number, z: number) {
       Math.min(bridge, polygon(x, z, square), polygon(x, z, drive), polygon(x, z, forecourt)),
       -inland(x, z),
     )
-    return x < -200 ? Math.min(town, polygon(x, z, victorAvenue)) : town
+    return x < -200 ? Math.min(town, Math.max(polygon(x, z, victorAvenue), -refuge(x, z))) : town
   }
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
   // from the aerial of 24 May 1925, and A47970 confirms the west one.
