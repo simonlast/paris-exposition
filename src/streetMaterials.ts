@@ -704,8 +704,8 @@ export async function streetMaterials(
   // shop is a box in the frame of the case, the same for every shop.
   displayCase.silver.defines = { ...displayCase.silver.defines, USE_UV: '' }
   // Tétard's own silver is packed at a sixth of its size and stands on plain shelves.
-  const polished = tetard.slice(3, 6).map(({ material }) => material)
-  const cut = tetard[6].material
+  const polished = tetard.slice(3, 5).map(({ material }) => material)
+  const cut = tetard[5].material
   for (const [material, silver, size, above] of [
     [displayCase.silver, true, '', 'vUv.x'],
     [displayCase.lacquer, false, '', '-1.'],
@@ -714,11 +714,9 @@ export async function streetMaterials(
     material.customProgramCacheKey = () =>
       material === cut
         ? 'room-in-crystal'
-        : material === polished[2]
-          ? 'room-in-mirror'
-          : silver
-            ? 'room-in-silver' + size
-            : 'room-in-lacquer'
+        : silver
+          ? 'room-in-silver' + size
+          : 'room-in-lacquer'
     material.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vSpot,vFace,vEye;')
@@ -774,7 +772,7 @@ export async function streetMaterials(
         .replace(
           '#include <opaque_fragment>',
           `// No sheet of beaten silver is quite flat.
-          vec3 wave=${material === polished[2] ? '0.' : silver ? '.0028' : '.0015'}*(sin(vSpot.yzx*vec3(83.,57.,71.))+.6*sin(vSpot.zxy*vec3(131.,149.,97.)+1.7))${silver && material !== polished[2] ? '+.007*sin(vSpot.zxy*vec3(43.,37.,31.)+.6)' : ''};
+          vec3 wave=${silver ? '.0028' : '.0015'}*(sin(vSpot.yzx*vec3(83.,57.,71.))+.6*sin(vSpot.zxy*vec3(131.,149.,97.)+1.7))${silver ? '+.007*sin(vSpot.zxy*vec3(43.,37.,31.)+.6)' : ''};
           vec3 look=normalize(vSpot-vEye),face=normalize(vFace+wave);
           vec3 back=reflect(look,face);
           float slant=pow(1.-max(0.,dot(-look,face)),5.);

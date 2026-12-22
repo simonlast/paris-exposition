@@ -392,11 +392,7 @@ for (const s of both) {
   // Round mirror in a double silver hoop with bosses, on two hinges.
   const c = at(1003, 1272.5, door + 0.03)
   const R = size(97, door)
-  const glass = part('mirror', 'silver', { fill: 1 })
-  const hub = glass.v(c.x, c.y, c.z + 0.004, 0.5, 0.5)
-  const rim = Array.from({ length: 65 }, (_, i) => glass.v(c.x + (R - 0.012) * Math.cos((i * Math.PI) / 32), c.y + (R - 0.012) * Math.sin((i * Math.PI) / 32), c.z + 0.004, 0.5 + 0.4 * Math.cos((i * Math.PI) / 32), 0.5 + 0.4 * Math.sin((i * Math.PI) / 32))) // prettier-ignore
-  for (let i = 0; i < 64; i++) glass.f(hub, rim[i], rim[i + 1])
-  glass.done()
+  // Its glass is the shared pane of src/tetard.ts, silvered: it mirrors the shop opposite.
   for (const [r, w, z] of [[R - 0.008, 0.0045, 0.008], [R + 0.004, 0.0035, 0.004]]) // prettier-ignore
     tube(Array.from({ length: 73 }, (_, i) => V(c.x + r * Math.cos((i * Math.PI) / 36), c.y + r * Math.sin((i * Math.PI) / 36), c.z + z)), w, 'silver', { finish: 'silver', sides: 6 }) // prettier-ignore
   for (const a of [46, 56, 66, 114, 124, 134, 206, 217, 228, 239, 301, 312, 323, 334]) {
@@ -733,18 +729,7 @@ for (const [i, y] of shelves.entries()) {
 }
 
 bake(new URL('../../src/tetard.bin', import.meta.url), {
-  finishes: [
-    'steel',
-    'iron',
-    'forge',
-    'silver',
-    'plate',
-    'mirror',
-    'crystal',
-    'cloth',
-    'goods',
-    'gloss',
-  ],
+  finishes: ['steel', 'iron', 'forge', 'silver', 'plate', 'crystal', 'cloth', 'goods', 'gloss'],
   low: V(-1.6, 0.2, -1.7),
   dims: [146, 180, 82],
   below: (q) => q.y < 0.21,

@@ -21,7 +21,6 @@ type Finish =
   | 'forge'
   | 'silver'
   | 'plate'
-  | 'mirror'
   | 'crystal'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
@@ -68,7 +67,6 @@ export const tetardFinishes: Finish[] = [
   'forge',
   'silver',
   'plate',
-  'mirror',
   'crystal',
   'cloth',
   'goods',
@@ -149,7 +147,6 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     forge: forged,
     silver: polished,
     plate: polished,
-    mirror: polished,
     // Cut crystal covers part of the samples of each pixel, as the net does.
     crystal: () =>
       new T.MeshStandardMaterial({
