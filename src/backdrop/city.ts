@@ -87,7 +87,9 @@ const streets = `
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
-  if(overSite>.5 && max(lawn,garden*smoothstep(.55,.75,under+.5*(patches-.5)))<.5) discard;
+  #ifdef OVER_SITE
+  if(max(lawn,garden*smoothstep(.55,.75,under+.5*(patches-.5)))<.5) discard;
+  #endif
   diffuseColor.rgb*=mix(.34,1.12,plate.r);
 `
 
@@ -112,33 +114,38 @@ export function city(scene: T.Scene) {
     if (!part.mirrored) mesh.layers.set(closeCity)
   }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
-  const streetFinish = (overSite: number) => {
+  const streetFinish = (overSite = false) => {
     const paving = new T.MeshStandardMaterial({
       roughness: 0.95,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -8,
     })
-    paving.customProgramCacheKey = () => 'paris-streets'
+    paving.customProgramCacheKey = () => (overSite ? 'palace-lawns' : 'paris-streets')
     paving.onBeforeCompile = (s) => {
       const { maps } = scans
       if (maps) {
         s.uniforms.groundColour = { value: maps.groundColour }
         s.uniforms.groundRelief = { value: maps.groundRelief }
       }
-      s.uniforms.overSite = { value: overSite }
       s.uniforms.plan = { value: plan.picture }
       s.uniforms.tussocks = { value: tussocks() }
       s.uniforms.kerbs = { value: plan.kerbs }
       s.uniforms.outskirts = { value: plan.outskirts }
       s.vertexShader =
+        // Leaving out pixels costs a hidden street its early depth test, so only
+        // the strip over the site does it.
+        (overSite ? '#define OVER_SITE\n' : '') +
         'varying vec2 vGround;\n' +
         s.vertexShader.replace(
           '#include <begin_vertex>',
           '#include <begin_vertex>\n vGround=position.xz;',
         )
       s.fragmentShader =
-        'varying vec2 vGround; uniform float overSite; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
+        // Leaving out pixels costs a hidden street its early depth test, so only
+        // the strip over the site does it.
+        (overSite ? '#define OVER_SITE\n' : '') +
+        'varying vec2 vGround; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
         (maps
           ? `#define SCANS\n#define STONES ${layer('gravel')}\n#define SAND ${layer('sand')}\n${scanPars}${hexTiling}`
           : '') +
@@ -160,7 +167,7 @@ export function city(scene: T.Scene) {
     }
     return paving
   }
-  add(geometry(plan.ground), streetFinish(0), 'Paris streets').position.y = 0.03
+  add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
   // The survey stops at the edge of the site, which cuts through the palace
   // gardens. Lay their turf and shaded earth over the gravel on this side.
   const strips = new T.BufferGeometry()
@@ -171,6 +178,6 @@ export function city(scene: T.Scene) {
   strips.setAttribute('position', new T.Float32BufferAttribute(corners, 3))
   strips.setAttribute('normal', new T.Float32BufferAttribute(Array(8).fill([0, 1, 0]).flat(), 3))
   strips.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
-  add(strips, streetFinish(1), 'Palace lawns').position.y = 0.03
+  add(strips, streetFinish(true), 'Palace lawns').position.y = 0.03
   countryside(scene)
 }
