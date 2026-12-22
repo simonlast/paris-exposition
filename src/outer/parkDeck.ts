@@ -291,7 +291,7 @@ function lowQuay(f: Form) {
   for (let i = 1; i < line.length; i++) {
     const [[a, b], [c, d]] = [line[i - 1], line[i]]
     if (c - a > 1e-4) f.quad([a, level, b], [c, level, d], [c, level, inner], [a, level, inner])
-    courses(f, [a, b], [c, d], water, level - 0.2, { tone: stone, turn: i <= 13 ? i : -1 })
+    courses(f, [a, b], [c, d], water, level - 0.2, { tone: stone, turn: i <= 13 ? i : -1, dirt: 1.7 })
     // The top course is flush with the wall and hardly shows (A48037S).
     f.use('stone', stone, 0.86)
     f.quad([a, level - 0.2, b + 0.025], [c, level - 0.2, d + 0.025], [c, level + 0.02, d + 0.025], [a, level + 0.02, b + 0.025])
