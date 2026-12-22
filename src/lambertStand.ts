@@ -3,13 +3,14 @@
 // the figures on their plinths. Positions, and the u and v that these forms
 // are drawn in, are explained in lambertSites.ts.
 import * as T from 'three'
+import { keepTiers } from './renderer/tiers.ts'
 import { relief } from './kit.ts'
 import { front, plinths, pots, potHeight, shelves, trellis, turf, type Garden } from './lambertSites.ts'
 import { bar } from './life/seating.ts'
 import { ball, blend, fuse, limb, model, painted, slab, type Field, type V3 } from './southKit.ts'
 
 // Faded salmon, as in A47096S.
-const orange = 0xceab9b,
+const orange = 0xdac0b2,
   shade = 0xbd9886,
   pink = 0xddc6b8,
   cream = 0xe8dfc8,
@@ -89,14 +90,14 @@ export function beaconForm(h: number, tall: boolean) {
         path.push(spoke(((q + phase + t) * turn) / 4, y - dip * sink, 0.018 + 0.02 * sink))
       }
       // A moulding of two beads, the lower one darker.
-      parts.push(bar(path, 0.023, 0xf1e8d4, 0, 5))
+      parts.push(bar(path, 0.023, 0xf1e8d4, 0, 4))
       parts.push(
         bar(
           path.map(([x, v, z]): V3 => [x, v - 0.036, z]),
           0.018,
-          0xb58d70,
+          0xd4b798,
           0,
-          4,
+          3,
         ),
       )
       if (dip < 0.2 || phase === 0) continue
@@ -116,7 +117,7 @@ export function beaconForm(h: number, tall: boolean) {
         [0.28, 0.13],
         [0.235, 0.115],
       ].map(([r, y]): V3 => [Math.sin(b) * r, neck + y, Math.cos(b) * r])
-      parts.push(bar(curl, 0.036, s < 0 ? 0xc9a184 : 0xeadfc9, 12, 6))
+      parts.push(bar(curl, 0.036, s < 0 ? 0xc9a184 : 0xeadfc9, 8, 5))
     }
   }
   // Six salmon petals, slightly hollow, between pale bands of three fine ribs.
@@ -165,7 +166,7 @@ export function beaconForm(h: number, tall: boolean) {
         row = Math.floor(cell / n)
       // The salmon narrows to a point at the head of each petal.
       const trim = row > 7 ? 2 : row > 6 ? 1 : 0
-      return k >= 4 + trim && k < each - trim ? 0xc79c89 : 0xece4d3
+      return k >= 4 + trim && k < each - trim ? 0xd0aa98 : 0xece4d3
     }),
   )
   const tip = new T.LatheGeometry(
@@ -185,15 +186,26 @@ export function beaconForm(h: number, tall: boolean) {
 // a boss, then three rings of eight that grow outwards, over a scalloped rim.
 // Read from the full scan of A47096S.
 export function rosetteForm() {
+  const full = medallion(1.5),
+    mid = medallion(0.75),
+    far = medallion(0.6)
+  keepTiers(full, new T.Vector3(0.98, 1, 1), [full, mid, mid, far, far])
+  return full
+}
+// `fine` scales the number of sides of each scale.
+function medallion(fine: number) {
   const at: number[] = [],
     lip: boolean[] = [],
-    index: number[] = []
+    index: number[] = [],
+    covers: { x: number; y: number; z: number; r: number; before: number }[] = []
   const reach = 0.405
-  const scale = (ring: number, angle: number, size: number, z: number, n: number, dome: number) => {
+  const scale = (ring: number, angle: number, size: number, z: number, sides: number, dome: number) => {
+    const n = Math.max(6, Math.round(sides * fine))
     const x = Math.sin(angle) * ring * reach,
       y = Math.cos(angle) * ring * reach,
       r = size * reach
     const first = at.length / 3
+    covers.push({ x, y, z, r: r * 0.9 * Math.cos(Math.PI / n), before: index.length })
     const section = [
       [1, -0.022],
       [1, 0.009],
@@ -221,17 +233,31 @@ export function rosetteForm() {
       index.push(a + i, crown, a + j)
     }
   }
-  for (let i = 0; i < 16; i++) scale(0.85, ((i + 0.5) * turn) / 16, 0.17, 0, 10, 0.008)
+  for (let i = 0; i < 16; i++) scale(0.85, ((i + 0.5) * turn) / 16, 0.17, 0, 8, 0.008)
   for (let i = 0; i < 8; i++) {
-    scale(0.77, (i * turn) / 8, 0.25, 0.012 + 0.004 * (i % 2), 14, 0.017)
-    scale(0.6, ((i + 0.5) * turn) / 8, 0.21, 0.026 + 0.004 * (i % 2), 12, 0.016)
-    scale(0.37, (i * turn) / 8, 0.15, 0.04 + 0.004 * (i % 2), 10, 0.013)
+    scale(0.77, (i * turn) / 8, 0.25, 0.012 + 0.004 * (i % 2), 12, 0.017)
+    scale(0.6, ((i + 0.5) * turn) / 8, 0.21, 0.026 + 0.004 * (i % 2), 10, 0.016)
+    scale(0.37, (i * turn) / 8, 0.15, 0.04 + 0.004 * (i % 2), 8, 0.013)
   }
   scale(0, 0, 0.22, 0.054, 16, 0.034)
+  // Leave out what lies under a higher scale.
+  const seen: number[] = []
+  let own = 0
+  for (let i = 0; i < index.length; i += 3) {
+    if (covers[own + 1]?.before === i) own++
+    const corners = index.slice(i, i + 3)
+    const hidden = covers.some(
+      (c) =>
+        c.z > covers[own].z &&
+        corners.every((k) => Math.hypot(at[k * 3] - c.x, at[k * 3 + 1] - c.y) < c.r),
+    )
+    if (!hidden) seen.push(...corners)
+  }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
   g.setIndex(index)
   g.computeVertexNormals()
+  g.setIndex(seen)
   // The back closes on one plain disc.
   return fuse(
     toned(g, (i) => (lip[i] ? 0xfaf6ec : 0xd9d1bb)),

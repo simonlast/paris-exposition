@@ -132,7 +132,7 @@ test('Lambert · pots stand on their shelves, clear of the shafts', () => {
     [8, false],
   ]) {
     const g = beaconForm(h, tall)
-    assert.ok(g.index.count / 3 < 7000)
+    assert.ok(g.index.count / 3 < 5200)
     g.computeBoundingBox()
     assert.ok(Math.abs(g.boundingBox.max.y - h) < 0.02)
   }
