@@ -1433,7 +1433,6 @@ function beddingMaterial(clock: { value: number }) {
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.36,1.2,.96),turf);
           reflectedLight.indirectSpecular*=mix(sky*sky*.5,.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
@@ -1441,7 +1440,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(mix(.3,1.,open*open)),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(1.8,1.66,1.3)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'

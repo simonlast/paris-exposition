@@ -4,7 +4,7 @@
 import * as T from 'three'
 import * as kit from '../kit.ts'
 import { both } from '../kit.ts'
-import { turfed } from '../gardens.ts'
+import { grassPlot } from '../gardens.ts'
 import {
   ease,
   fuse,
@@ -603,13 +603,16 @@ export function appliedArts() {
       ring.map(([x, z]) => new T.Vector2(x + Math.sign(x) * out, -z - Math.sign(z) * out)),
     )
     return painted(
-      new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y, 0),
+      new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false })
+        .rotateX(-Math.PI / 2)
+        .translate(0, y, 0),
       tone,
     )
   }
   relief(
     'ama-core',
-    () => fuse(slice(0, base, 0.1, shade), slice(base, 3.5, -0.3, 0x7d766c), slice(3.8, 0.14, -0.05, shade)),
+    () =>
+      fuse(slice(0, base, 0.1, shade), slice(base, 3.5, -0.3, 0x7d766c), slice(3.8, 0.14, -0.05, shade)),
     0,
     0,
     0,
@@ -696,10 +699,10 @@ export function appliedArts() {
         30,
         (u, v) => [
           (u - 0.5) * 15.6,
-          0.3 + 0.05 * v - 0.3 * ease(0.985, 1, 2 * Math.abs(u - 0.5)) + 0.03 * noise(u * 70, v * 40),
+          0.26 + 0.05 * v - 0.26 * ease(0.985, 1, 2 * Math.abs(u - 0.5)),
           16.4 - 7.4 * v,
         ],
-        (x, _y, z) => mix(0x6d7252, 0x8b8b68, noise(x * 4, z * 4)),
+        (x, _y, z) => mix(0x4f4a34, 0x615a42, noise(x * 4, z * 4)),
       ),
     0,
     0,
@@ -709,7 +712,8 @@ export function appliedArts() {
     1,
     0xffffff,
   )
-  turfed(
+  grassPlot(
+    'ama-turf',
     [
       [-7.6 * K, 9.05 * K],
       [7.6 * K, 9.05 * K],

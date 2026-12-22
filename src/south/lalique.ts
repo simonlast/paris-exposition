@@ -3,7 +3,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, group, oval, relief, sized } from '../kit.ts'
 import { blend, dice, ease, figure, fuse, limb, model, painted, sheet } from '../southKit.ts'
-import { turfed } from '../gardens.ts'
+import { grassGround, turfed } from '../gardens.ts'
 import { prism } from './courtArt.ts'
 import { fountain, frames } from './courtSites.ts'
 
@@ -214,16 +214,15 @@ function basin() {
     group(0, 0, 0, i * 45, () => {
       const run = 2 * middle * Math.tan(eighth)
       const wide = 0.42
-      turfed(
-        [
-          [-run / 2 + wide * Math.tan(eighth), middle - wide],
-          [run / 2 - wide * Math.tan(eighth), middle - wide],
-          [run / 2 + wide * Math.tan(eighth), middle + wide],
-          [-run / 2 - wide * Math.tan(eighth), middle + wide],
-        ],
-        () => 0.1,
-        { tile: 0.34 },
-      )
+      // Turf from the kerb out to the low rail, mitred at the corners.
+      const side = (inner: number, outer: number): [number, number][] => [
+        [-inner * Math.tan(eighth), inner],
+        [inner * Math.tan(eighth), inner],
+        [outer * Math.tan(eighth), outer],
+        [-outer * Math.tan(eighth), outer],
+      ]
+      grassGround('lalique-lawn', side(rim, band - 0.02), () => 0.115)
+      turfed(side(rim + 0.02, band - 0.04), () => 0.11, { tile: 0.34 })
       box(0, 0.22, band, 2 * band * Math.tan(eighth), 0.02, 0.02, 0x4c5a43)
       for (let k = 0; k < 6; k++)
         box((k / 6 - 0.5) * 2 * band * Math.tan(eighth), 0, band, 0.018, 0.25, 0.018, 0x4c5a43)
