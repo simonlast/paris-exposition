@@ -20462,5 +20462,62 @@
    }
   ],
   "pictures": []
+ },
+ "A47101S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The brackets are separate, identical bevelled bars that overhang, on stacked blocks; the photograph has shallow, wavering ridges between plain borders on one tapered foot",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 1.5,
+     "materials": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The brackets are separate, identical bevelled bars that overhang, on stacked blocks; the photograph has shallow, wavering ridges between plain borders on one tapered foot",
+     "Walls and pilasters are smooth cream with faint streaks; the photograph has rough limewash with chips beside the door and stains at the foot",
+     "The mat is large basketweave like parquet, too shallow and too far left; the photograph has fine curving diagonal cord in a bound edge",
+     "The folding chair is an orange sliver cut by the frame, and the wire baskets with twigs in both lower corners are missing",
+     "The door is a blurred print with marks of the plate baked in (a green speck, a white arc) and no relief; the photograph has domed studs, open strapwork and bright brass above",
+     "The door sits in a neat ruled opening; the photograph has a ragged edge of sheet metal against the plaster"
+    ],
+    "holds": "The door carries the photograph's own letters, lattice, stud rows and knockers, and the brackets, step and mat are in place",
+    "close": [
+     {
+      "name": "01 name plate and studs",
+      "real": false,
+      "true": false,
+      "worst": "brushy blotches for patina"
+     },
+     {
+      "name": "02 knocker",
+      "real": false,
+      "true": false,
+      "worst": "strapwork melts into the door"
+     },
+     {
+      "name": "03 bracket",
+      "real": false,
+      "true": false,
+      "worst": "overhanging bars"
+     },
+     {
+      "name": "04 mat and step",
+      "real": false,
+      "true": false,
+      "worst": "basketweave for cord"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

@@ -1309,6 +1309,35 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2.5 · beauty
 
 **Next:** The forecourt is a smooth blue-grey sheet like water; the photograph has pale, warm, grained gravel
 
+## A47101S
+
+**Moroccan bronze door** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47101S.webp" width="300" alt="Photograph A47101S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
+
+1. The brackets are separate, identical bevelled bars that overhang, on stacked blocks; the photograph has shallow, wavering ridges between plain borders on one tapered foot
+2. Walls and pilasters are smooth cream with faint streaks; the photograph has rough limewash with chips beside the door and stains at the foot
+3. The mat is large basketweave like parquet, too shallow and too far left; the photograph has fine curving diagonal cord in a bound edge
+4. The folding chair is an orange sliver cut by the frame, and the wire baskets with twigs in both lower corners are missing
+5. The door is a blurred print with marks of the plate baked in (a green speck, a white arc) and no relief; the photograph has domed studs, open strapwork and bright brass above
+6. The door sits in a neat ruled opening; the photograph has a ragged edge of sheet metal against the plaster
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 name plate and studs | fail | fail | brushy blotches for patina |
+| 02 knocker | fail | fail | strapwork melts into the door |
+| 03 bracket | fail | fail | overhanging bars |
+| 04 mat and step | fail | fail | basketweave for cord |
+
+**Next:** The brackets are separate, identical bevelled bars that overhang, on stacked blocks; the photograph has shallow, wavering ridges between plain borders on one tapered foot
+
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5
