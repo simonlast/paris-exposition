@@ -134,3 +134,19 @@ The two fitted cameras in `esplanadeSurvey.ts` lay the wall flat with no other h
 The order of the walls round the hall is partly inferred: it follows the months clockwise, and each photograph fixes two neighbours. The upper flower tiles repeat the lower ones, which are better lit. The triangles are redrawn from the photographs.
 
 The passages from the two doors to the hall are plain, because no photograph shows them.
+
+## The flowers of the barge Délices · Paul Poiret
+
+`tools/barge.py`. A73765X, 12 May 1925, Auguste Léon, CC0, shows four windows of the red barge from the quay at 125 to 170 scan pixels to the metre.
+
+1. The camera already fitted for the plate and twelve corners of the window frames lay the side flat, to 6.5 pixels at worst.
+2. Film grain comes out as on Le Poète. Nothing is sharpened.
+3. The leaf, disc and lilac over the first window return over the fourth. The painting therefore repeats every three windows, 6 m. A73764X shows it along the whole river side, too small to check each flower.
+4. The white frames and the black middles of the discs fix the haze and the colour of the light. The plain panels take their rust from the same comparison.
+
+What was filled:
+
+- Behind the couple: half of the disc over the second window and the lilac between two windows, both taken from their neighbours.
+- The feet of the flowers, about 55 cm, hidden by the edge of the quay in every known view. They repeat flowers from beside the next window.
+- The painter is not recorded on the plate. The official report has not been searched for the name.
+- In May the boat lay about 4 m further from the bridge than in the scene, which follows the summer plates.
