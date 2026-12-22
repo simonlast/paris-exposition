@@ -4,6 +4,7 @@ import * as T from 'three'
 import { grow } from '../bedding.ts'
 import { bush, globe, sow } from '../gardens.ts'
 import { beam, placement, relief } from '../kit.ts'
+import { eastern, turf } from '../lambertSites.ts'
 import { groundHeight } from '../model.ts'
 import { foldedChair, ironChair, slatChair } from './chairs.ts'
 import { cafeTable, parkBench } from './seating.ts'
@@ -77,7 +78,7 @@ export function life() {
     globe(x + 0.02, z - 0.015, width, head, y + top - head)
   }
   for (const { x, z, facing } of signposts)
-    relief('life-signpost', signpost, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
+    relief('life-signpost', signpost, x, turf(x - eastern.x, z - eastern.z) - 0.04, z, 1, 1, 1, 0xffffff, facing - 180)
   for (const { x, z, turn } of bellLamps) tallLamp(x, z, groundHeight(x, z), turn)
   for (const { x, z } of tables)
     relief('life-table', cafeTable, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, x * 70)
