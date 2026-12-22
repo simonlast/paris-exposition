@@ -10,9 +10,12 @@
 - Drawn beside two plates she came out a tenth too wide, although her height was right. The shaping model had stretched her. A45501S and A45520S agree on the same correction.
 - She is wide and low, so the closing step needed cells sized by her width. Sized by her height it ran out of memory twice.
 - A critic gave 3 of 4: one matt olive tone, a thick forearm with no visible hand, a stump for the foot at the left, melted pleats and a flat crown from the side. `patina.py` answers the first: ridges are rubbed bright, hollows are dark, and the metal reflects more. The rest is open.
+- The lump at the plinth's end was misread. In A45501S it is a domed shell with a round head raised at the end, most likely a tortoise, and her hand lies along the far side of the shell. `tortoise.py` writes the tortoise, the hand and the outstretched foot into the figure's distance field, on the plate's outlines.
+- Shade between fingers, locks and pleats: the shading rays had started 9 mm above the skin and passed over all of it. `reshade.py` starts them 1 mm out. Found first by the thread that made log/2026-12-22-crisper-carving.md.
 
 ## Inferred
 
+- That the animal is a tortoise, the plates on its shell, its feet, and the far side of her hand. The toes: the plate shows only a heel, a sole and a rounded tip.
 - The middle of her back hair and the back of the bag at her left hip were holes, now closed from their rims. The strands are carried up from the ones below.
 - The depth of her bronze base. Its length, 0.8 m, comes from the opening of the arch.
 
