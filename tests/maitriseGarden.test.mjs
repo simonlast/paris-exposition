@@ -31,7 +31,7 @@ test('The six edges of the garden stair and the south flight support the walking
   for (const z of [197, 209, 212, 217, 230, 232.2]) assert.ok(Math.abs(verify(58.55, z) - 0.8) < 1e-5)
 })
 test('June urns sit on closed plinths outside the stair. Rails and planting remain solid', () => {
-  const vases = scene.children.filter((m) => m.geometry.name === 'Terrace urn')
+  const vases = scene.children.filter((m) => m.geometry?.name === 'Terrace urn')
   const axes = []
   for (const m of vases)
     for (let i = 0; i < m.count; i++) {

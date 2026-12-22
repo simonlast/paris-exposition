@@ -77,7 +77,8 @@ export async function exportScene() {
     if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
-    if (!m.castShadow && !m.receiveShadow) return
+    // The lining of a room with its own light has no shadows, but closes it.
+    if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.

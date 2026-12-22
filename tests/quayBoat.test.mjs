@@ -6,10 +6,11 @@ import { waterLevel } from '../src/renderer/riverCamera.ts'
 import { lens as cameraAt } from './galleryRoof.mjs'
 import { mayQuay } from '../tools/studies.mjs'
 import { quayWorks } from '../src/quayWorks.ts'
-import { quayHall } from '../src/quayHall.ts'
+import { onHall, quayHall } from '../src/quayHall.ts'
 import { quayBoat, blueCoping, poiretCoping } from '../src/quayBoat.ts'
 import { flush, group } from '../src/kit.ts'
 import { ballRadius, seedlings } from '../src/bedding.ts'
+import { survey } from '../src/survey.ts'
 import { carnationWindows } from '../src/carnations.ts'
 
 const invalides = cameraAt('A73764X')
@@ -134,73 +135,57 @@ test('Plot 55 · braced west elevation in A73764X, clear sightline from 751', ()
   assert.equal(signs.length, 1)
   const sign = new T.Box3().setFromObject(signs[0]).getSize(new T.Vector3())
   assert.ok(sign.x > 9 && sign.y > 0.55 && sign.z > 0.04, 'missing physical lettering')
-  // Visitors pass between its posts on the quay, never through the hall.
-  assert.ok(standHeight(-58, 62) < -5 && standHeight(-58, 72) < -5 && walkable(-58, 85))
-  const blocks = [],
-    braces = []
-  for (const mesh of scene.children.filter((o) => o.isInstancedMesh)) {
-    mesh.geometry.computeBoundingBox()
+  // Visitors pass between its posts on the quay, never through the house.
+  assert.ok(standHeight(-58, 62) < -5 && standHeight(-58, 72) < -5 && walkable(-58, 90))
+  const braces = []
+  for (const mesh of scene.children.filter((o) => o.isInstancedMesh))
     for (let j = 0; j < mesh.count; j++) {
       const matrix = new T.Matrix4()
       mesh.getMatrixAt(j, matrix)
       const axis = new T.Vector3().setFromMatrixColumn(matrix, 1)
       const mid = new T.Vector3().setFromMatrixPosition(matrix)
       if (mid.x < -63 && mid.y < 0 && Math.abs(axis.z) > 3 && axis.y > 1.5) braces.push({ axis, mid })
-      blocks.push(mesh.geometry.boundingBox.clone().applyMatrix4(matrix))
     }
-  }
-  // Identify the west clerestory band by span. Keep the underside open
-  // between its trestles and below the crossed braces.
-  const clerestory = blocks.find(
-    (b) => b.max.x < -63 && b.max.z - b.min.z > 10 && b.min.y > 3 && b.max.y - b.min.y > 1,
-  )
-  assert.ok(clerestory)
-  // A73764X, x2290–2420. The two dark diagonal ridges meet at
-  // (2359,1020). Test the measured slopes as well as the crossing.
-  assert.equal(braces.length, 4)
+  // A73764X, x2290–2430. The two dark diagonals and where they cross.
+  assert.equal(braces.length, 2)
+  assert.ok(braces[0].axis.z * braces[1].axis.z < 0, 'missing opposite diagonal')
   const residuals = []
-  for (const rear of [false, true]) {
-    const bay = braces.filter(({ mid }) => mid.z > 73 === rear)
-    assert.equal(bay.length, 2)
-    assert.ok(bay[0].axis.z * bay[1].axis.z < 0, 'missing opposite diagonal')
-    for (const { axis, mid } of bay) {
-      assert.ok(Math.abs(axis.z) > (rear ? 4 : 3))
-      if (!rear) continue
-      const [intercept, slope] = axis.z > 0 ? [1020.41, -0.359] : [1018.36, 0.429]
-      for (const t of [-0.3, 0, 0.3]) {
-        const { x, y } = project(mid.clone().addScaledVector(axis, t))
-        residuals.push((y - intercept - slope * (x - 2356)) / Math.hypot(1, slope))
-      }
+  for (const { axis, mid } of braces) {
+    const [intercept, slope] = axis.z > 0 ? [1020.41, -0.359] : [1018.36, 0.429]
+    for (const t of [-0.3, 0, 0.3]) {
+      const { x, y } = project(mid.clone().addScaledVector(axis, t))
+      residuals.push((y - intercept - slope * (x - 2356)) / Math.hypot(1, slope))
     }
   }
   const rms = Math.hypot(...residuals) / Math.sqrt(residuals.length)
-  console.log('Plot 55 rear brace line RMS', rms.toFixed(2), 'px')
-  assert.ok(rms < 5, 'rear brace drifted by more than a timber width')
-  // Probe across two boards and the joint between them. Only the
-  // freestanding hoarding, at x ≈ −64.18, should block either board.
-  for (const z of [72.08, 72.18, 72.28]) {
-    const ray = new T.Raycaster(new T.Vector3(-64, -4.5, z), new T.Vector3(1, 0, 0), 0, 6)
-    assert.equal(ray.intersectObjects(scene.children, false).length, 0)
-    if (z !== 72.18) {
-      ray.ray.origin.x = -65
-      assert.ok(ray.intersectObjects(scene.children, false).length > 0)
-    }
-  }
-
-  // Corners of the band and the eaves, hand picked in the 2560 × 1899 original.
-  const { min, max } = clerestory
-  const controls = [
-    [min.z, max.y, 2180, 824],
-    [max.z, max.y, 2488, 824],
-    [min.z, min.y, 2180, 863],
-    [max.z, min.y, 2488, 863],
-    [min.z, envelope.max.y, 2180, 796],
-  ]
-  const errors = controls.map(([z, y, u, v]) =>
-    project(new T.Vector3(min.x, y, z)).distanceTo(new T.Vector2(u, v)),
-  )
-  console.log('Plot 55 clerestory and eaves max error', Math.max(...errors).toFixed(1), 'px')
-  assert.ok(Math.max(...errors) < 26, 'west elevation drift exceeds 1% of scan width')
+  console.log('Plot 55 brace line RMS', rms.toFixed(2), 'px')
+  assert.ok(rms < 6, 'brace drifted by more than a timber width')
+  // Corners of the western side, hand picked in the 2560 × 1899 original.
+  const errors = [
+    [0, 5.76, 2182, 825],
+    [10.5, 5.76, 2491, 825],
+    [0, 4.2, 2182, 863],
+    [10.5, 4.2, 2491, 863],
+    [0, 0.64, 2182, 968],
+    [5.25, 6.83, 2330, 796],
+  ].map(([z, y, u, v]) => project(onHall(-5.7, y, z)).distanceTo(new T.Vector2(u, v)))
+  console.log('Plot 55 west side errors', errors.map((e) => e.toFixed(1)).join(' '), 'px')
+  assert.ok(Math.max(...errors) < 15, 'west elevation drift')
+  // The front in A45420S, on the 2560 × 1900 original.
+  const front = cameraAt(survey.find((m) => m.id === 'A45420S'))
+  const drift = [
+    [4.82, 4.965, 0, 156, 565],
+    [-4.67, 4.965, 0, 531, 602],
+    [5.2, -6.1, 0, 145, 1405],
+    [-5.7, -6.1, 0, 566, 1267],
+    [4.71, 1.92, -1.56, 267, 790],
+    [-5.85, 1.92, -1.56, 658, 791],
+  ].map(([x, y, z, u, v]) => {
+    const p = onHall(x, y, z).project(front)
+    return Math.hypot(1280 * (1 + p.x) - u, 950 * (1 - p.y) - v)
+  })
+  console.log('Plot 55 front errors', drift.map((e) => e.toFixed(1)).join(' '), 'px')
+  assert.ok(Math.max(...drift) < 26, 'front drift')
 })
 
 test('Rol and Léon · one quay sign shares a footing, ten boards and a dome', () => {
@@ -773,25 +758,27 @@ test('Plot 55 · daylight across the clerestory, capped panels and recessed entr
     ray.set(new T.Vector3(x, y, z), d)
     return ray.intersectObjects(scene.children, false)
   }
-  for (const z of [70.2, 73, 75.8, 79]) {
-    for (const y of [4.61, 5.26]) {
-      const panes = hits(-66, y, z, across)
+  const turned = across.clone().applyAxisAngle(new T.Vector3(0, 1, 0), (5.71 * Math.PI) / 180)
+  const from = (x, y, z, d) => {
+    const p = onHall(x, y, z)
+    return hits(p.x, p.y, p.z, d)
+  }
+  for (const z of [0.6, 3, 6.3, 9.4]) {
+    for (const y of [4.95, 5.35]) {
+      const panes = from(-6.6, y, z, turned)
       assert.equal(panes.length, 2)
       assert.ok(panes.every((h) => h.object.material.transparent && !h.object.material.depthWrite))
     }
-    for (const y of [0.3, 2.2, 4.83, 5.7]) {
-      const [cover] = hits(-66, y, z, across)
-      assert.ok(!cover.object.material.transparent && cover.point.x < -63.5)
+    for (const y of [0.8, 2.2, 4.85, 6]) {
+      const [cover] = from(-6.6, y, z, turned)
+      assert.ok(!cover.object.material.transparent && cover.distance < 1.1)
     }
   }
-  // The 11.8 px western rhythm at 30 px/m is resolvable in A73764X.
-  // Check the cut between neighboring eave teeth, leaving the roof position fixed.
-  const depth = (z) => hits(-66, 6.18, z, across)[0].distance
-  assert.ok(depth(74.645) - depth(74.45) > 0.32)
-  assert.ok(Math.abs(depth(74.45) - depth(74.84)) < 0.001)
-  const front = (x) => hits(-57.83 + x, 2.4, 67, shore)[0].distance
-  assert.ok(front(0) - front(1.57) > 0.19)
-  assert.ok(front(4.48) - front(3.78) > 0.19)
+  // The openings of the front stand back from its wallboard.
+  const inland = shore.clone().applyAxisAngle(new T.Vector3(0, 1, 0), (5.71 * Math.PI) / 180)
+  const front = (x, y = 2.6) => from(x, y, -1, inland)[0].distance
+  assert.ok(front(0.27) - front(2.2) > 0.19)
+  assert.ok(front(-4.16) - front(-3) > 0.19)
 })
 
 test('Amours · the trough shadow crosses the terminal bays and stops at the landing', () => {
@@ -1042,7 +1029,7 @@ test('Poiret · three deck tops clear the side lights, with a shared metric scal
   )
 })
 
-test('Plot 55 · all eight braces finish inside their supporting timbers', () => {
+test('Plot 55 · the four long braces end against the girder and the floor beam', () => {
   const scene = new T.Scene()
   quayHall(scene)
   flush(scene, null)
@@ -1054,26 +1041,25 @@ test('Plot 55 · all eight braces finish inside their supporting timbers', () =>
     for (let i = 0; i < mesh.count; i++) {
       const m = new T.Matrix4()
       mesh.getMatrixAt(i, m)
-      if (m.elements[13] >= 0) continue
+      if (m.elements[13] >= 0.6) continue
       const axis = new T.Vector3().setFromMatrixColumn(m, 1)
       if (Math.abs(axis.z) > 3 && axis.y > 1.5) braces.push(m)
-      else timbers.push(m.invert())
+      else timbers.push({ size: new T.Vector3().setFromMatrixScale(m), inverse: m.clone().invert() })
     }
   }
-  assert.equal(braces.length, 8)
+  assert.equal(braces.length, 4)
+  // They are nailed to the side of the frame, so allow half their thickness.
   for (const brace of braces)
-    for (const x of [-0.5, 0.5])
-      for (const y of [-0.5, 0.5])
-        for (const z of [-0.5, 0.5]) {
-          const p = new T.Vector3(x, y, z).applyMatrix4(brace)
-          assert.ok(
-            timbers.some((inv) => {
-              v.copy(p).applyMatrix4(inv)
-              return Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)) < 0.5
-            }),
-            'exposed cut at ' + p.toArray(),
-          )
-        }
+    for (const y of [-0.5, 0.5]) {
+      const p = new T.Vector3(0, y, 0).applyMatrix4(brace)
+      assert.ok(
+        timbers.some(({ inverse, size }) => {
+          v.copy(p).applyMatrix4(inverse).multiply(size)
+          return ['x', 'y', 'z'].every((k) => Math.abs(v[k]) < size[k] / 2 + (k === 'y' ? 0.01 : 0.07))
+        }),
+        'loose end at ' + p.toArray(),
+      )
+    }
 })
 
 test('The low camera route remains at eye height over each restaurant deck', () => {

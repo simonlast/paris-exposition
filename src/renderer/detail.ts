@@ -1,6 +1,7 @@
 import { packNormals } from '../geometry/packing.ts'
 import { shareBacking, staticBatches } from './staticBatches.ts'
 import * as T from 'three'
+import { boxOf } from '../geometry/numbers.ts'
 import { shopOccluders } from './occluders.ts'
 import { hasVersions } from './joined.ts'
 
@@ -52,8 +53,7 @@ export function aerialDetail(scene: T.Scene) {
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
     if (material.alphaTest > 0 || material.alphaToCoverage || material.name.startsWith('Garden')) return
     const { geometry } = mesh
-    if (!geometry.boundingBox) geometry.computeBoundingBox()
-    geometry.boundingBox!.getSize(box)
+    boxOf(geometry).getSize(box)
     const field = (mesh as T.InstancedMesh).isInstancedMesh ? (mesh as T.InstancedMesh) : undefined
     const e = field ? field.instanceMatrix.array : mesh.matrixWorld.elements
     let size = 0

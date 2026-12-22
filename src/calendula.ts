@@ -7,9 +7,9 @@ import { along, Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weav
 // too small to show is taken from modern photographs of the species: petals with
 // three teeth, a green cup of pointed bracts, broad soft leaves at the foot, and
 // seed heads of curled brown hooks.
-const stalk: Rgb = [0.135, 0.19, 0.06]
+const stalk: Rgb = [0.115, 0.152, 0.06]
 const dark: Rgb = [0.036, 0.066, 0.024],
-  fresh: Rgb = [0.12, 0.162, 0.07]
+  fresh: Rgb = [0.125, 0.165, 0.084]
 const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
 
 type Sheet = {
@@ -77,7 +77,7 @@ const strap = (t: number) => 0.5 * Math.min(1, 0.42 + 1.5 * t) * (t > 0.8 ? 1 - 
 // One ray: a strap with three teeth, grooved along, paler at the end.
 function ray(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, long: number, wide: number, rise: number, fall: number, light: number, access: number, row = 0) {
   const twist = w.jit(0.1),
-    tooth = 0.05 + 0.03 * w.rnd()
+    tooth = 0.022 + 0.022 * w.rnd()
   const near = w.fine
   sheet(w, at, out, face, long, wide, {
     outline: strap,
@@ -147,24 +147,25 @@ function head(w: Weave, key: number, at: T.Vector3, axis: T.Vector3, stage: Stag
   const heart = at.clone().addScaledVector(axis, shut ? 0.007 : 0.006)
   if (stage === 'open') {
     // Outer rays lie nearly flat and droop with age, inner ones stand up.
-    const age = w.rnd()
+    const age = w.rnd(),
+      young = 0.6 * w.rnd() ** 2
     const rows = [
       [21, 1, 0.12, 0.55 + 0.75 * age, 0.0],
-      [18, 0.95, 0.42, 0.6 + 0.6 * age, 0.0014],
-      [15, 0.84, 0.72, 0.65 + 0.4 * age, 0.003],
-      [12, 0.68, 1.0, 0.5, 0.0045],
-      [13, 0.46, 1.2, 0.15, 0.0055],
+      [19, 0.96, 0.4, 0.6 + 0.6 * age, 0.0014],
+      [17, 0.88, 0.66, 0.65 + 0.4 * age, 0.003],
+      [15, 0.76, 0.92, 0.45, 0.0045],
+      [15, 0.6, 1.15, 0.05, 0.0058],
     ]
     for (const [row, [n, reach, rise, fall, high]] of rows.entries())
       for (let i = 0; i < n; i++) {
         w.part(7, key, row, i)
         if (!w.fine && row > 2 && i % 2) continue
         // Flat rays: every other one, twice as wide, and none in the eye.
-        if (w.plain && (row > 3 || (row < 3 && i % 2))) continue
+        if (w.plain && (row > 3 || (row > 1 && i % 2))) continue
         const a = ((i + 0.37 * row + 0.5 * (w.rnd() - 0.5)) / n) * 2 * Math.PI
         const long = size * reach * (0.9 + 0.16 * w.rnd())
         const root = heart.clone().addScaledVector(way(a), cup * (0.62 - 0.11 * row)).addScaledVector(axis, high)
-        ray(w, root, way(a), axis, long - 0.5 * cup, size * (0.215 + 0.03 * w.rnd()) * (w.plain ? 1.8 : 1), rise + w.jit(0.12), fall + w.jit(0.18), 0.88 + 0.12 * w.rnd(), 1 - 0.05 * row, row)
+        ray(w, root, way(a), axis, long - 0.5 * cup, size * (0.215 + 0.03 * w.rnd()) * (w.plain && row > 1 ? 1.7 : 1), rise + young + w.jit(0.12), fall + w.jit(0.18), 0.88 + 0.12 * w.rnd(), 1 - 0.13 * row, row)
       }
     // A small eye of closed florets.
     for (let i = 0; i < (w.fine ? 24 : 0); i++) {
@@ -199,7 +200,7 @@ function head(w: Weave, key: number, at: T.Vector3, axis: T.Vector3, stage: Stag
       outline: (t) => 0.5 - 0.3 * t,
       turn: ((bow, r) => (t: number) => r - bow * t)(1.2 + 2.6 * w.rnd(), 1.35 + w.jit(0.2)),
       hollow: (u, t) => 0.6 * u * Math.sin(5 * t + i),
-      tint: (_, t) => mix([0.42, 0.2, 0.05], [0.2, 0.1, 0.04], t),
+      tint: (_, t) => mix([0.3, 0.17, 0.075], [0.15, 0.09, 0.05], t),
       kind: Kind.stem,
       access: () => 0.9,
       swing: 0.7,
@@ -234,7 +235,7 @@ export function leaf(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, l
     phase = 6.3 * w.rnd(),
     sag = 0.35 + 1.1 * w.rnd(),
     roll = w.jit(0.25)
-  const old = w.rnd() < 0.05
+  const old = w.rnd() < 0.03
   sheet(w, at, out, face, long, wide, {
     // `broad` is where along its length the blade is widest.
     outline: (t) => 0.5 * Math.sin(Math.PI * Math.min(1, 0.09 + 0.91 * t) ** (Math.log(0.5) / Math.log(broad))) ** 0.72 * (t > 0.99 ? 0 : 1) + (t < 0.3 ? 0.09 * (1 - t) : 0),
@@ -243,17 +244,17 @@ export function leaf(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, l
     tint: (u, t) => {
       const k = 0.88 + 0.16 * Math.abs(u) + 0.08 * Math.sin(7 * t + phase)
       const green: Rgb = [c[0] * k, c[1] * k, c[2] * k]
-      return old ? mix(green, [0.38, 0.33, 0.1], smooth(1.5 * t + 0.4 * Math.abs(u) - 0.4)) : green
+      return old ? mix(green, [0.27, 0.25, 0.09], smooth(1.5 * t + 0.4 * Math.abs(u) - 0.4)) : green
     },
     kind: Kind.leaf,
     access: (t) => access * (0.6 + 0.4 * smooth(2 * t)),
     swing: 0.4,
-    rows: w.fine ? 8 : 3,
+    rows: w.fine ? 8 : wide > 0.012 ? 4 : 3,
     across: 2,
   })
 }
 
-const stages: Stage[] = ['open', 'open', 'open', 'bud', 'open', 'spent', 'open', 'opening', 'seed']
+const stages: Stage[] = ['open', 'open', 'bud', 'open', 'spent', 'open', 'opening', 'open', 'seed', 'bud', 'open']
 export function calendula(w: Weave) {
   w.limp = true
   // Broad leaves at the foot, wider towards the end.
@@ -263,13 +264,13 @@ export function calendula(w: Weave) {
       rise = 0.35 + 1.1 * w.rnd()
     const foot = bearing(a, 0).multiplyScalar(0.02 + 0.03 * w.rnd()).setY(0.01 + 0.05 * w.rnd())
     const long = 0.095 + 0.055 * w.rnd()
-    leaf(w, foot, bearing(a, rise).normalize(), bearing(a, 1 / (0.4 + rise)).setComponent(1, 1).normalize(), long, 0.27 * long, 0.66, mix(dark, fresh, 0.65 * w.rnd()), 0.35 + 0.35 * w.rnd())
+    leaf(w, foot, bearing(a, rise).normalize(), bearing(a, 1 / (0.4 + rise)).setComponent(1, 1).normalize(), long, 0.36 * long, 0.66, mix(dark, fresh, 0.65 * w.rnd()), 0.35 + 0.35 * w.rnd())
   }
   for (let k = 0; k < 6; k++) {
     w.part(2, k)
     const a = k * 2.39996 + w.jit(0.5)
     const tall = 0.25 + 0.31 * w.rnd()
-    const path = shoot(w, bearing(a, 0).multiplyScalar(0.02), bearing(a, 1.5 + 1.5 * w.rnd()), tall, 9, 0.13, -0.045)
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.02), bearing(a, 2 + 1.6 * w.rnd()), tall, 9, 0.19, -0.05)
     w.stem(path, 0.0031, 0.0019, stalk, 0.75, 0.6)
     for (let i = 0; i < 10; i++) {
       if (w.part(3, k, i) >= 1) continue
@@ -280,11 +281,11 @@ export function calendula(w: Weave) {
       const long = (0.088 - 0.056 * t) * (0.8 + 0.4 * w.rnd())
       const out = bearing(b, 0.55 + 0.5 * t + w.jit(0.35)).normalize()
       const tone = mix(dark, fresh, 0.25 + 0.75 * w.rnd())
-      leaf(w, p, out, V(-out.x * out.y, 1 - out.y * out.y, -out.z * out.y).normalize(), long, (0.31 - 0.08 * t) * long, 0.6 - 0.25 * t, tone, 0.3 + 0.7 * smooth(p.y / 0.26 + 0.8 * Math.hypot(p.x, p.z)))
+      leaf(w, p, out, V(-out.x * out.y, 1 - out.y * out.y, -out.z * out.y).normalize(), long, (0.37 - 0.08 * t) * long, 0.6 - 0.2 * t, tone, 0.3 + 0.7 * smooth(p.y / 0.26 + 0.8 * Math.hypot(p.x, p.z)))
     }
     w.part(4, k)
     const top = path[path.length - 1],
-      axis = along(path, 0.98).d.clone().add(V(w.jit(0.75), 0.25, w.jit(0.75))).normalize()
+      axis = along(path, 0.98).d.clone().add(V(w.jit(0.6), 0.6, w.jit(0.6))).normalize()
     head(w, k, top, axis, stages[(k + 2 * Math.floor(3 * w.rnd())) % stages.length], 0.022 + 0.008 * w.rnd())
     // A side shoot, one head behind the first.
     for (const j of k === 4 ? [0, 1] : k % 2 ? [0] : []) {
@@ -316,22 +317,26 @@ function star(w: Weave, at: T.Vector3, axis: T.Vector3, size: number, light: num
   const u = V(axis.y, -axis.x, 0.013).normalize(),
     v = V(0, 0, 0).crossVectors(axis, u)
   const turn = 6.3 * w.rnd(),
-    bend = 0.1 + 0.35 * w.rnd()
+    age = w.rnd()
+  // One in six is still half shut and one in nine is browning and limp.
+  const bend = age < 0.16 ? -1.1 - 0.5 * w.rnd() : age > 0.89 ? 1.3 : 0.6 * w.rnd() - 0.05
+  if (age < 0.16 || age > 0.89) size *= 0.72
+  if (age > 0.89) light *= 0.62
   if (!w.fine) {
     // A few steps away: five round petals with nicks between them, and the
     // colour of the eye running out from the middle.
-    const n = w.coarse > 1 || w.plain ? 10 : 15,
+    const n = w.coarse > 1 ? 10 : 15,
       r = size * (w.coarse > 1 ? w.grown ** 0.4 : 1),
       lean = w.jit(0.2)
     const tilt = axis.clone().addScaledVector(u, lean).normalize()
     const heart = w.vertex(at, tilt, [0.62 * light, 0.34 * light, 0.48 * light], 0.7 * access, 0.6, Kind.petal, [0, 0])
     for (let i = 0; i < n; i++) {
       const nick = i % (n / 5) === 0
-      const a = turn + (2 * Math.PI * (i + (n > 10 && !nick ? (i % 3 === 1 ? -0.12 : 0.12) : 0))) / n
+      const a = turn + (2 * Math.PI * (i + (n > 10 && !nick ? (i % 3 === 1 ? -0.2 : 0.2) : 0))) / n
       const out = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a))
       const c = light * (nick ? 0.8 : 1)
       w.vertex(
-        at.clone().addScaledVector(out, r * (nick ? 0.74 : 1)).addScaledVector(axis, r * ((nick ? 0.2 : 0.1) - 0.4 * bend * (nick ? 0.3 : 1) - lean * Math.cos(a))),
+        at.clone().addScaledVector(out, r * (nick ? (n > 10 ? 0.64 : 0.74) : 1)).addScaledVector(axis, r * ((nick ? 0.2 : 0.1) - 0.4 * bend * (nick ? 0.3 : 1) - lean * Math.cos(a))),
         tilt.clone().addScaledVector(out, 0.35 * (nick ? -1 : 0.6)).normalize(),
         [c, 0.97 * c, 0.98 * c],
         access,
@@ -382,13 +387,15 @@ export function annualPhlox(w: Weave) {
       const { p } = along(path, t)
       const long = (0.06 - 0.022 * t) * (0.75 + 0.5 * w.rnd())
       const out = bearing(b, 0.45 + w.jit(0.45)).normalize()
-      leaf(w, p, out, V(-out.x * out.y, 1 - out.y * out.y, -out.z * out.y).normalize(), long, (0.15 + 0.07 * w.rnd()) * long, 0.42, mix(dark, fresh, 0.2 + 0.8 * w.rnd()), 0.22 + 0.78 * smooth(p.y / 0.18))
+      leaf(w, p, out, V(-out.x * out.y, 1 - out.y * out.y, -out.z * out.y).normalize(), long, (0.2 + 0.09 * w.rnd()) * long, 0.48, mix(dark, fresh, 0.2 + 0.8 * w.rnd()), 0.22 + 0.78 * smooth(p.y / 0.18))
     }
     w.part(3, k)
     const top = path[path.length - 1],
       axis = along(path, 0.98).d.clone().add(V(0, 0.9, 0)).normalize()
     const u = V(axis.y, -axis.x, 0.013).normalize(),
       v = V(0, 0, 0).crossVectors(axis, u)
+    // The truss forks, so that its outline is never a ball.
+    const branch = [0, 1, 2].map((i) => bearing(2.1 * i + w.jit(0.6), w.jit(1.1)).multiplyScalar(0.004 + 0.013 * w.rnd()))
     const flowers = 4 + Math.floor(13 * w.rnd() ** 1.1)
     for (let i = 0; i < flowers + 4; i++) {
       if (w.part(4, k, i) >= (i ? 1.6 : 9)) continue
@@ -397,7 +404,7 @@ export function annualPhlox(w: Weave) {
       const out = u.clone().multiplyScalar(Math.cos(e)).addScaledVector(v, Math.sin(e))
       const dir = axis.clone().addScaledVector(out, (0.75 + 0.5 * w.rnd()) * r).addScaledVector(V(w.jit(0.3), w.jit(0.3), w.jit(0.3)), 1).normalize()
       // The truss is domed: its middle stands highest.
-      const neck = top.clone().addScaledVector(dir, 0.013 + 0.005 * w.rnd()).addScaledVector(axis, 0.012 * (1 - r * r))
+      const neck = top.clone().addScaledVector(dir, 0.011 + 0.014 * w.rnd() * (0.4 + r)).addScaledVector(axis, 0.012 * (1 - r * r)).addScaledVector(branch[i % 3], 0.6 + 0.4 * r)
       if (i >= flowers) {
         // Rolled buds and the green teeth of spent flowers round the edge.
         if (w.coarse > 1 || w.plain) continue
@@ -411,7 +418,7 @@ export function annualPhlox(w: Weave) {
         w.stem([neck, mouth], 0.0011, 0.0009, [0.4, 0.34, 0.33], 0.7, 0.6)
       }
       if (w.plain) w.stem([top, mouth], 0.0012, 0.0012, stalk, 0.6, 0.6)
-      star(w, mouth, dir, 0.0108 + 0.003 * w.rnd(), (0.8 + 0.2 * w.rnd()) * (1 - 0.14 * r * r), 1 - 0.5 * r * r)
+      star(w, mouth, dir, 0.0108 + 0.003 * w.rnd(), (0.72 + 0.28 * w.rnd()) * (1 - 0.14 * r * r), 1 - 0.5 * r * r)
     }
   }
 }
@@ -424,18 +431,18 @@ export function lowLeaves(w: Weave) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.5),
       foot = bearing(a, 0).multiplyScalar(0.03 + 0.07 * w.rnd())
-    const path = shoot(w, foot, bearing(a, 0.35 + 1.5 * w.rnd()), 0.06 + 0.1 * w.rnd(), 5, 0.2, -0.04)
+    const path = shoot(w, foot, bearing(a, 0.2 + 1.2 * w.rnd()), 0.06 + 0.1 * w.rnd(), 5, 0.2, -0.04)
     w.stem(path, 0.0017, 0.0011, stalk, 0.4, 0.4)
-    const broad = w.rnd() < 0.15,
+    const broad = w.rnd() < 0.22,
       tiny = w.rnd() < 0.45
     for (let i = 0; i < 12; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.06 + (0.92 * i) / 12,
         b = i * 2.39996 + k
       const { p } = along(path, t)
-      const long = (broad ? 0.075 : tiny ? 0.034 : 0.05) * (1.1 - 0.5 * t) * (0.7 + 0.6 * w.rnd())
+      const long = (broad ? 0.058 : tiny ? 0.034 : 0.05) * (1.1 - 0.5 * t) * (0.7 + 0.6 * w.rnd())
       const out = bearing(b, 0.35 + 0.7 * t + w.jit(0.5)).normalize()
-      leaf(w, p, out, V(-out.x * out.y, 1 - out.y * out.y, -out.z * out.y).normalize(), long, (broad ? 0.28 : tiny ? 0.24 : 0.15) * long, broad ? 0.62 : 0.42, mix(dark, fresh, 0.1 + 0.8 * w.rnd()), 0.2 + 0.6 * smooth(p.y / 0.13))
+      leaf(w, p, out, V(-out.x * out.y, 1 - out.y * out.y, -out.z * out.y).normalize(), long, (broad ? 0.38 : tiny ? 0.32 : 0.2) * long, broad ? 0.62 : 0.42, mix(dark, fresh, 0.1 + 0.8 * w.rnd()), 0.2 + 0.6 * smooth(p.y / 0.13))
     }
   }
 }

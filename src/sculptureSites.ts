@@ -1,6 +1,10 @@
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
+import { casts as colonialCasts, colonial, fromColonial } from './albert/colonialPlan.ts'
+import { piers, pierSpots, strays } from './albert/courtPlan.ts'
+import { frames, toSite } from './albert/plan.ts'
+import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
 
@@ -79,6 +83,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Indochina: cream render, and three glazes (A45449, A46141S).
+  limewash: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.35 },
+  moss: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.4 },
+  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.4 },
+  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.55 },
+  // Colonial Art: green glaze and the dark timber (A46139S).
+  jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
+  // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
+  drip: { colour: 0x5b6461, bloom: 0xa3a89f, hollow: 0x1d2323, roughness: 0.3, metalness: 0, weather: 1, runs: 0.85 },
+  treacle: { colour: 0x2a1911, bloom: 0x4b4138, hollow: 0x120c08, roughness: 0.18, metalness: 0, weather: 1, runs: 0.3 },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x664b40,
@@ -109,6 +123,37 @@ export type Site = {
 // Casts with name-tone.webp, the photograph's own light and shade on the side it
 // shows, from tools/sculpture/plate.py.
 export const toned = new Set<string>(['janniot-goujon'])
+// Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
+const FRONT: [string, number, number][] = [
+  ['rock', 0.0, 0.05],
+  ['labourer', -3.127, -0.013],
+  ['craftsman', -2.16, 0.09],
+  ['hooded', -1.8, 0.93],
+  ['leaning', -1.223, 0.049],
+  ['seated', 0.001, 0.119],
+  ['greeting', 1.177, 0.07],
+  ['old-woman', 2.502, 0.153],
+  ['mother', 3.3, 0.153],
+]
+// Figure, depth behind the front, metres up and scale. The small ones stand in
+// the low openings, where A47136S shows about three robed heads in each.
+const SIDE: [string, number, number, number?][] = [
+  ['mantle', 2.08, 0.32, 1.08],
+  ['walkers', 4.6, 0.32, 1.06],
+  ['mantle', 5.85, 0.32, 1.06],
+  ['greeting', 7.4, 0.32],
+  ['old-woman', 9.4, 0.32],
+  ['mother', 12.15, 0.32],
+  ['old-woman', 1.75, -0.7, 0.45],
+  ['mother', 2.45, -0.7, 0.42],
+  ['labourer', 4.6, -0.7, 0.42],
+  ['old-woman', 5.6, -0.7, 0.45],
+  ['mother', 6.5, -0.7, 0.42],
+  ['leaning', 7.5, -0.7, 0.4],
+  ['old-woman', 8.6, -0.7, 0.45],
+  ['mother', 9.6, -0.7, 0.42],
+  ['labourer', 12.1, -0.7, 0.42],
+]
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
@@ -134,26 +179,53 @@ export const sites: Site[] = [
   ...hallCasts(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
-    return { name: 'West Africa · ' + cast, cast, stuff: 'mud', x, y, z, facing: -bearing - africa.bearing, reach: 45 }
+    return {
+      name: 'West Africa · ' + cast,
+      cast,
+      stuff: 'mud',
+      x,
+      y,
+      z,
+      facing: -bearing - africa.bearing,
+      reach: 45,
+    }
   }),
-  {
-    // Pierre Braecke's frieze. Its origin is the front of the upper hall.
-    name: 'Belgique · frieze over the entrance',
-    cast: 'braecke-front',
-    stuff: 'hallStaff',
-    x: 23.317,
-    y: 10.676,
-    z: -133.509,
-    facing: -84.29,
-    reach: 90,
-  },
+  ...colonialCasts.map(({ cast, stuff, u, v, y, bearing }): Site => {
+    const [x, z] = fromColonial(u, v)
+    return { name: 'Colonial Art · ' + cast, cast: 'colonial-' + cast, stuff, x, y, z, facing: -bearing - colonial.bearing, reach: 60 }
+  }),
+  ...asieCasts.map(({ cast, u, v, y, bearing }): Site => {
+    const [x, z] = fromAsie(u, v)
+    const stuff = cast === 'crest' ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
+    return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60 }
+  }),
+  // Four round the bed look outwards (A46203S), the larger two east along the
+  // walk (A45446S).
+  ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
+  ...piers.filter((p) => p.holds === 'elephant').map((p): Site => elephant('court-elephant-tusks', p.z > -15 ? 'treacle' : 'drip', p.x, p.z, 0.45, 90, 1.2)),
+  ...strays.map((p): Site => elephant(p.dark ? 'court-elephant-tusks' : 'court-elephant', p.dark ? 'treacle' : 'drip', p.x, p.z, p.y, p.turn, p.scale)),
+  ...belgianFrieze(),
 ]
+
+function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: number, turn: number, scale: number): Site {
+  const [x, z] = toSite('XI', u, v)
+  return { name: 'Flower court · elephant', cast, stuff, x, y, z, facing: turn - frames.XI.bearing, scale, reach: 25 }
+}
 
 // Over the doors of the Horticulture hall.
 function hallCasts(): Site[] {
   return casts.map(({ cast, out, side, y }) => {
     const [x, z] = fromHall(-out, side)
-    return { name: 'Horticulture · ' + cast, cast, stuff: 'buff', x, y, z, facing: -90 - hall.bearing, reach: 45 }
+    return {
+      name: 'Horticulture · ' + cast,
+      cast,
+      stuff: 'buff',
+      x,
+      y,
+      z,
+      facing: -90 - hall.bearing,
+      reach: 45,
+    }
   })
 }
 
@@ -179,4 +251,69 @@ function gatePanels(): Site[] {
       })),
     ),
   )
+}
+
+// Pierre Braecke's lost frieze. Positions on the front are read from plate 85.
+// A47136S shows robed figures in the openings of the side, too small to tell
+// apart, so which one stands where is inferred there.
+function belgianFrieze(): Site[] {
+  // Front of the upper hall, on its axis, in world metres.
+  const x = 23.317,
+    y = 10.676,
+    z = -133.509,
+    turn = -84.29
+  const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
+    const a = (turn + side) * (Math.PI / 180),
+      [half, middle] = side ? [5.55, 7.14] : [0, 0]
+    // Along the front, then round the corner on to one of the long sides.
+    const b = turn * (Math.PI / 180),
+      s = Math.sign(side)
+    const u = s * half,
+      v = -middle
+    return {
+      name: 'Belgique · frieze',
+      cast: 'belgian-' + cast,
+      stuff: 'hallStaff',
+      x: x + u * Math.cos(b) + v * Math.sin(b) + across * Math.cos(a) + out * Math.sin(a),
+      y: y + up,
+      z: z - u * Math.sin(b) + v * Math.cos(b) - across * Math.sin(a) + out * Math.cos(a),
+      facing: turn + side,
+      reach: 45,
+    }
+  }
+  const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
+  const sides = [-90, 90].flatMap((side) =>
+    SIDE.map(([cast, depth, up, scale]) => ({
+      ...site(cast, Math.sign(side) * (depth - 7.14), up, 0, side),
+      ...(scale && { scale }),
+    })),
+  )
+  return [...front, ...sides, ...towerGroups()]
+}
+
+// Marcel Wolfers' bronzes on the tower are about 25 pixels wide in the best
+// plate: draped figures close together. The robed pairs of the frieze stand in
+// for them, so all but their height and place is inferred.
+function towerGroups(): Site[] {
+  const turn = -84.29 * (Math.PI / 180)
+  const at = (cast: string, x: number, y: number, z: number, yaw: number, scale: number): Site => ({
+    name: 'Belgique · tower group',
+    cast: 'belgian-' + cast,
+    stuff: 'bronze',
+    x: 21.954 + x * Math.cos(turn) + z * Math.sin(turn),
+    y,
+    z: -133.373 - x * Math.sin(turn) + z * Math.cos(turn),
+    facing: -84.29 + yaw,
+    scale,
+    reach: 30,
+  })
+  const [front, back] = [-34.45, -38.93]
+  return [
+    at('mantle', -4.3, 24.65, front, -8, 2.05),
+    at('mantle', 4.3, 24.65, front, 24, 2.05),
+    at('walkers', -4.3, 24.65, back, 188, 2.05),
+    at('mantle', 4.3, 24.65, back, 172, 2.05),
+    at('mantle', -6.7, 25.4, -36.69, -90, 1.25),
+    at('walkers', 6.7, 25.4, -36.69, 90, 1.25),
+  ]
 }
