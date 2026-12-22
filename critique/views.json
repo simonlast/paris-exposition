@@ -7007,6 +7007,32 @@
      "Chairs stand in other places than in the plate, and the plate shows no row of posts and chain at the right"
     ],
     "holds": "The tiled kiosk, masts and swag of the plate, a pale brick front and quieter amber hoods."
+   },
+   {
+    "release": "222f080c",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Relief on the kiosk is smooth, evenly rounded discs in one tone, and the column scrolls are identical rubber-like coils; no chips or tool marks",
+     "The large window is a cloudy painted board: no glass, no reflection, and blocky pixelated patches of light",
+     "The roof has near-black bars on its right ridge and a blown-white left face, like plastic sheet with drawn lines; the plate is even, pale and matt on both faces",
+     "A slit of sky shows through the joint beside the door panel",
+     "The garland is a loud yellow fringe like strips of plastic; the plate shows at most a faint dark swag between the gates",
+     "The front chairs stand in tidy upright groups and one block hides part of them; the plate has them side on in two loose rows further back",
+     "The blocks under the gate posts are large, plain and clean, with a dotted light seam on the post; flags are stiff cones",
+     "The urn flowers are identical beige rosettes"
+    ],
+    "holds": "The terrace has its tall wall, balustrade and end pier, the orange awning is there, and the window bars are thinner."
    }
   ],
   "pictures": [
