@@ -6,7 +6,7 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
-import { finishFinePlants, openWithoutFinePlants, showFinePlants } from './bedding.ts'
+import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
@@ -48,6 +48,7 @@ import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
 import { cutters } from './renderer/refine'
 import { keepPictures } from './renderer/keep'
+import { lateShapes } from './renderer/late'
 import { openSmall } from './renderer/pictures'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
@@ -237,6 +238,7 @@ export async function world(
   finishReady(renderer)
   renderer.setRenderTarget(null)
   // What the first view does without.
+  const late = lateShapes(camera)
   let sendRest =
     opening &&
     (async () => {
@@ -244,9 +246,11 @@ export async function world(
       const plants = async () => {
         await workshop.grow()
         await finishFinePlants()
-        await showFinePlants(prepare)
+        late.add(...lateBeds(prepare))
+        await late.start()
       }
-      await Promise.all([plants(), lateStatues(statues, renderer, camera, prepare, kept || undefined)])
+      late.add(...lateStatues(statues, renderer, prepare, kept || undefined))
+      await Promise.all([late.start(), plants()])
     })
   probe?.end()
   let mirrorTime = -Infinity
@@ -319,6 +323,7 @@ export async function world(
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     kept?.step(camera, canvas.height)
+    late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
