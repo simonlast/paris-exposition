@@ -9,6 +9,7 @@ import {
   type Seedling,
   type Species,
 } from './bedding.ts'
+import { leafyMound } from './flowerBeds.ts'
 import { blades, conifer, fringe, hedge, sapling, sward } from './gardens.ts'
 import { moulding, slabForm, type Section } from './ground/masonry.ts'
 import {
@@ -358,6 +359,7 @@ function drift(
   colours: number[],
   open: (u: number, v: number) => boolean = () => true,
   shade = 0,
+  sink = 0.01,
 ) {
   const nu = Math.max(1, Math.round((to[0] - from[0]) / pitch)),
     nv = Math.round((to[1] - from[1]) / pitch)
@@ -376,7 +378,7 @@ function drift(
       const drift = Math.floor(2 + 1.6 * Math.sin(i * 0.43 + j * 0.8)) + (k % 3 === 0 ? 1 : 0)
       plants.push({
         x: u,
-        y: turf(u, v) - 0.01,
+        y: turf(u, v) - sink,
         z: v,
         size: grown,
         height: grown * (1 + 0.2 * Math.sin(i * 0.9 + j)),
@@ -387,6 +389,7 @@ function drift(
     }
   grow(kind, plants)
 }
+const soilAt = (u: number, v: number) => turf(u, v) - 0.04
 // A thicket whose plants stand on the slope at its middle.
 type Loose = Omit<NonNullable<Parameters<typeof thicket>[4]>, 'y'>
 const shrubs = (kind: Species, a: Point, b: Point, count: number, options: Loose) =>
@@ -493,7 +496,7 @@ function cornerBed() {
   grow('pallid', low(20, [12.25, -27.6], [13.6, -25.9], 1.1))
 }
 
-const scarlet = [0xa53c2c, 0x963326, 0xb5503a],
+const scarlet = [0x923829, 0x833025, 0xa54a36],
   salmon = [0xc6634a, 0xd98466, 0xb8503a, 0xe0a486]
 export function lambertPlanting() {
   each((garden) => {
@@ -509,18 +512,30 @@ export function lambertPlanting() {
     if (east) {
       // A45593S in June. A ragged ribbon of nasturtiums, and hollyhocks past
       // their best that fill the corner and thin out towards the open lawn.
-      const gold = [0xe9ab66, 0xeecb80, 0xe08a50, 0xf2dfa4, 0xf0e2b8, 0xd8764a]
-      drift('nasturtium', [17.3, -10.8], [18.2, 9.4], 0.27, 0.95, gold)
+      const gold = [0xe6a45c, 0xecc672, 0xde8850, 0xf0dc9c, 0xe9b964, 0xd2734a]
+      drift('nasturtium', [17.4, -10.8], [18.15, 9.4], 0.225, 0.98, gold)
       const cream = [0xf3efdc, 0xefe6b8, 0xf0dccb]
       drift(
         'hollyhock',
         [12.7, 2.2],
-        [16.6, 12.4],
-        0.42,
-        0.82,
+        [16.6, 13.4],
+        0.29,
+        0.57,
         cream,
         (u, v) =>
-          u > lawnEdge(v, garden.kerb)[0] + 0.4 && u < 14.4 + 0.23 * (v - 2.2) + 0.5 * Math.sin(v * 2),
+          u > lawnEdge(v, garden.kerb)[0] + 0.4 &&
+          u < 14.4 + 0.23 * (v - 2.2) + 0.5 * Math.sin(v * 2) &&
+          // Clumps, with dark gaps between them.
+          Math.sin(3.1 * u + 1.7 * v) + Math.sin(2.3 * v - 1.9 * u + 1) > -1.05,
+      )
+      // One plant among them has very large dark leaves. Its kind is inferred.
+      grow(
+        'broadleaf',
+        Array.from({ length: 16 }, (_, i) => {
+          const v = 5.4 + 0.5 * i,
+            u = 14.3 + 0.16 * (v - 5) + 0.9 * Math.sin(i * 2.4)
+          return { x: u, y: turf(u, v) - 0.01, z: v, size: 1.3, height: 1.05 + 0.25 * Math.sin(i * 1.7), turn: 2.4 * i, shade: 0.55 }
+        }),
       )
     } else {
       // A46336S and A46194S in September: a broad band of dark red foliage
@@ -535,9 +550,19 @@ export function lambertPlanting() {
     for (const s of [-1, 1]) {
       // Waist-high shrubs before the shafts and round the plinths, dark
       // evergreens under the shafts, and red heads between the two.
+      const mound = (u: number, v: number, size: [number, number, number]) =>
+        leafyMound('privetSprig', [u, 0, v], size, 3 * u + v, { step: 0.115, long: 0.22, ground: soilAt })
       if (east)
-        shrubs('privet', [20.2, s * 4], [20.5, s * 7.8], 13, { size: 0.9, depth: 0.8, uneven: 0.24 })
-      shrubs('privet', [20.4, s * 10.2], [20.7, s * 12.6], 8, { size: 0.86, depth: 0.7, uneven: 0.24 })
+        for (const [u, v, wide, tall, deep] of [
+          [20.25, 4.6, 1.2, 0.32, 1.9],
+          [20.4, 6.1, 1.35, 0.4, 1.8],
+          [20.25, 7.4, 1.15, 0.36, 1.4],
+        ])
+          mound(u, s * v, [wide, tall, deep])
+      // The row runs on before the stand, knee high.
+      if (east) for (const v of [0.8, 2.5]) mound(20.05 + 0.1 * v, s * v, [0.95, 0.2, 1.9])
+      mound(20.45, s * 10.8, [1.3, 0.54, 1.7])
+      mound(20.65, s * 12.1, [1.2, 0.5, 1.5])
       shrubs('pelargonium', [20.9, s * 5.8], [21.1, s * 9.8], 24, {
         size: 1.15,
         depth: 0.7,
@@ -560,8 +585,31 @@ export function lambertPlanting() {
         [25.1, s * 5.9, 0.9, 0.64],
       ])
     }
-    shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: east ? 0.62 : 0.4, depth: 0.3, uneven: 0.3 })
-    if (east) {
+    if (!east) shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: 0.4, depth: 0.3, uneven: 0.3 })
+    else {
+      // Dark bushes to two thirds of the stand, and red heads along their foot.
+      for (const [v, tall, deep] of [
+        [-2.5, 0.62, 1.5],
+        [-1.15, 0.92, 1.5],
+        [0.2, 0.74, 1.6],
+        [1.5, 0.98, 1.5],
+        [2.75, 0.7, 1.5],
+        // Before the wings on either side.
+        [-4.1, 0.86, 1.5],
+        [4.1, 0.86, 1.5],
+        [-5.4, 0.62, 1.3],
+        [5.4, 0.62, 1.3],
+      ])
+        leafyMound('darkSprig', [21.42 + 0.09 * Math.sin(4 * v), 0, v], [0.75, tall, deep + 0.5], 7 * v, {
+          long: 0.34,
+          reach: 0.29,
+          ground: soilAt,
+        })
+      const row = { size: 1.25, depth: 0.45, uneven: 0.25 }
+      shrubs('foliage', [20.95, -5.6], [20.95, 5.6], 44, row)
+      // Leaves lie on the grass and cover the stems.
+      drift('foliage', [20.4, -5.7], [20.8, 5.7], 0.19, 0.85, scarlet, undefined, 0, 0.08)
+      shrubs('pelargonium', [21.05, -5.8], [21.05, 5.8], 40, { ...row, size: 1.35, colours: scarlet })
       // A dark wall of shrubs, half as high again as the fence, fills the cut
       // corners behind it. A45499S, A45568S.
       for (const s of [-1, 1]) {
@@ -616,10 +664,11 @@ export function lambertPlanting() {
     shrubs('screen', [23.2, -24.75], [29.3, -24.85], 9, { size: 0.68, depth: 0.12, uneven: 0.18 })
     if (east) {
       shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
-      shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
-        size: 1.25,
-        depth: 0.5,
-        uneven: 0.35,
+      // Four small bushes in flower, with grass between them.
+      shrubs('bedding', [18.7, -24.4], [20.9, -24.35], 4, {
+        size: 1,
+        depth: 0.2,
+        uneven: 0.2,
         colours: [0xecc4a8, 0xf0e4d2, 0xefe2d6, 0xe3a27c],
       })
     } else {
@@ -655,21 +704,46 @@ function flowerStand(colours: number[]) {
   const lowest = Math.min(...pots.map((p) => p.y))
   for (const [i, { u, v, y }] of pots.entries()) {
     const edge = y < lowest + 0.25
-    const lean = (out: number) => new T.Vector3(-out, 1, 0.3 * wave(i, 5.1)).normalize()
-    const colour = colours[i % colours.length]
-    const plant = { x: u, y: y - 0.01, z: v, size: 1.02 + 0.16 * wave(i, 2.7), turn: i * 2.4, colour }
-    // Every third pot is between flushes.
-    const lot = i % 3 === 1 ? leaves : heads
-    lot.push({ ...plant, height: 1 + 0.2 * wave(i, 1.9), tilt: lean(0.28) })
-    if (i % 3 || !edge)
+    const lean = (out: number, k = 5.1) => new T.Vector3(-out, 1, 0.45 * wave(i, k)).normalize()
+    const plant = { x: u, y: y - 0.01, z: v, size: 1.06 + 0.16 * wave(i, 2.7), turn: i * 2.4 }
+    // Most pots are between flushes: a few low heads among many leaves.
+    if (i % 5 < 2)
+      heads.push({ ...plant, height: 1 + 0.16 * wave(i, 1.9), tilt: lean(0.35), colour: colours[i % colours.length] })
+    else leaves.push({ ...plant, height: 1.12 + 0.24 * wave(i, 1.9), tilt: lean(0.25) })
+    // Leaves close the gaps between neighbours and hide the shelf behind.
+    leaves.push({
+      ...plant,
+      x: u + 0.07,
+      z: v + 0.11,
+      y: y + 0.04,
+      size: 1.02,
+      height: 1.2 + 0.25 * wave(i, 4.3),
+      turn: i * 1.3,
+      tilt: lean(0.1, 3.7),
+      shade: 0.15,
+    })
+    // Stems hang over some of the pots.
+    if (i % 3 === 0)
       leaves.push({
         ...plant,
-        size: 0.85,
-        height: 0.78 + 0.2 * wave(i, 3.3),
+        size: 0.9,
+        height: 0.82 + 0.2 * wave(i, 3.3),
         turn: i,
-        tilt: lean(edge ? 1.5 + 0.9 * wave(i, 0.8) : 0.9),
+        tilt: lean(edge ? 1.5 + 0.9 * wave(i, 0.8) : 0.95),
       })
   }
+  // Sprays that fall over the lowest edge, most of them south of the middle.
+  const sprays = [-2.35, -0.7, 0.95, 1.2, 1.5, 1.72, 2.05, 2.4, 3.6, 4.7].map((v, i) => ({
+    x: v > 3 ? 22.72 : 21.83 + 0.52 * Math.max(0, Math.abs(v) - 1.75),
+    y: lowest + 0.02,
+    z: v,
+    size: 1.05,
+    height: 1.25 + 0.25 * wave(i, 2.1),
+    turn: 2.4 * i,
+    colour: colours[i % colours.length],
+    tilt: new T.Vector3(-1, -0.75 - 0.5 * Math.abs(wave(i, 3.1)), 0.35 * wave(i, 5.3)).normalize(),
+  }))
+  grow('ivyGreen', sprays)
   grow('pelargonium', heads)
   grow('foliage', leaves)
 }

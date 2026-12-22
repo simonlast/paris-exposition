@@ -264,22 +264,25 @@ export function leggy(w: Weave) {
 // spires of buds with open flowers up one side. A45593S, left foreground,
 // where many slender spires stand close together. 1.25 m before scaling.
 export function hollyhock(w: Weave) {
-  const dull: Rgb = [0.19, 0.235, 0.14],
-    pale: Rgb = [0.46, 0.5, 0.36]
-  for (let k = 0; k < 6; k++) {
+  const dull: Rgb = [0.17, 0.215, 0.1],
+    pale: Rgb = [0.47, 0.51, 0.32]
+  for (let k = 0; k < 7; k++) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.6)
-    const lean = 0.03 + 0.17 * w.rnd()
-    const tall = k ? 0.5 + 0.62 * w.rnd() : 1.25
+    const lean = 0.04 + 0.34 * w.rnd() ** 1.5
+    const tall = k ? 0.42 + 0.7 * w.rnd() : 1.3
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.09), bearing(a, 1 / lean), tall, 8, 0.05, 0)
-    w.stem(path, 0.009, 0.0032, [0.4, 0.44, 0.27], 0.9, 0.6)
-    const leaves = 26
+    w.stem(path, 0.0095, 0.003, [0.56, 0.58, 0.36], 0.95, 0.6)
+    const leaves = 30
     for (let i = 0; i < leaves; i++) {
       if (w.part(2, k, i) >= 1) continue
-      const t = 0.04 + (0.84 * (i + 0.7 * w.rnd())) / leaves
+      // Six old leaves hang on long stalks near the ground. Above them the
+      // stem is bare for a hand.
+      const low = i < 6
+      const t = low ? 0.1 + 0.022 * i : 0.3 + (0.6 * (i - 6 + 0.7 * w.rnd())) / (leaves - 6)
       const b = i * 2.39996 + a + w.jit(0.4)
       const { p } = along(path, t)
-      const reach = 0.17 * (1 - t) ** 1.2 * (0.6 + 0.6 * w.rnd()) + 0.03
+      const reach = low ? 0.13 + 0.09 * w.rnd() : 0.13 * (1 - t) ** 1.2 * (0.6 + 0.6 * w.rnd()) + 0.03
       const at = p.clone().add(bearing(b, 0.55).multiplyScalar(reach))
       if (w.coarse === 1) w.stem([p, at], 0.0028, 0.0018, [0.25, 0.3, 0.13], 0.6)
       const face = bearing(b, 1.25).add(V(w.jit(0.5), w.jit(0.3), w.jit(0.5))).normalize()
@@ -287,7 +290,7 @@ export function hollyhock(w: Weave) {
         at,
         bearing(b, -0.35).normalize(),
         face,
-        (0.048 * (1 - t) + 0.021) * (0.75 + 0.45 * w.rnd()),
+        (low ? 0.068 : 0.034 * (1 - t) + 0.017) * (0.75 + 0.45 * w.rnd()),
         w.rnd() < 0.06 ? [0.42, 0.38, 0.16] : mix(dull, pale, w.rnd()),
         0.26 + 0.74 * smooth(p.y / 0.55 + 1.2 * reach),
         0.4,
@@ -306,7 +309,7 @@ export function hollyhock(w: Weave) {
       const out = bearing(b, 0.45).normalize()
       const plump = 1.5 - 1.05 * s
       const at = p.clone().addScaledVector(out, 0.016 + 0.014 * plump)
-      if (s < 0.72 && s > 0.1 && w.rnd() < 0.09) {
+      if (s < 0.72 && s > 0.1 && w.rnd() < 0.14) {
         const face = bearing(b, 0.25).add(V(w.jit(0.5), w.jit(0.3), w.jit(0.5))).normalize()
         w.floret(at, face, (0.025 + 0.012 * w.rnd()) / (w.coarse > 1 ? w.grown : 1), white(w, 0.2), 1, 0.8, { wide: 1.2, curl: 0.75 })
         if (w.fine) w.stem([at, at.clone().addScaledVector(face, 0.017)], 0.0035, 0.002, [0.7, 0.62, 0.24], 1, 0.8)
@@ -347,12 +350,13 @@ export function hollyhock(w: Weave) {
 export function nasturtium(w: Weave) {
   const mid: Rgb = [0.17, 0.235, 0.1],
     pale: Rgb = [0.42, 0.48, 0.26]
-  const leaves = 62
+  const leaves = 74
   for (let i = 0; i < leaves; i++) {
     if (w.part(1, i) >= 1) continue
     const a = i * 2.39996,
       r = 0.235 * Math.sqrt((i + 0.5) / leaves) * (0.8 + 0.4 * w.rnd())
-    const h = (0.06 + 0.17 * w.rnd()) * (1.2 - 1.9 * r)
+    // The outer leaves hang down to the grass.
+    const h = (0.03 + 0.18 * w.rnd()) * (1.2 - 3.1 * r)
     const at = V(Math.cos(a) * r, h, Math.sin(a) * r)
     if (w.coarse === 1)
       w.stem(
@@ -363,24 +367,29 @@ export function nasturtium(w: Weave) {
         0.45,
       )
     const face = bearing(a, 1.6).add(V(w.jit(0.45), 0, w.jit(0.45))).normalize()
-    w.disc(at, bearing(a, 0), face, 0.02 + 0.019 * w.rnd(), mix(mid, pale, w.rnd()), 0.16 + 0.84 * smooth(h / 0.17), 0.5, {
+    w.disc(at, bearing(a, 0), face, 0.023 + 0.022 * w.rnd(), mix(mid, pale, w.rnd()), 0.16 + 0.84 * smooth(h / 0.17), 0.5, {
       rim: 9,
       cup: 0.1,
       kind: Kind.palmate,
       cut: 0.06,
     })
   }
-  const flowers = w.coarse > 20 ? 6 : w.coarse > 9 ? 10 : w.coarse > 1 ? 15 : 20
+  const flowers = w.coarse > 20 ? 6 : w.coarse > 9 ? 10 : w.coarse > 1 ? 17 : 22
   for (let i = 0; i < flowers; i++) {
     w.part(2, i)
     const a = i * 2.39996 + 1,
       r = 0.215 * Math.sqrt((i + 0.5) / flowers)
-    const h = (0.165 + 0.085 * w.rnd()) * (1.12 - 1.5 * r)
+    const h = (0.15 + 0.085 * w.rnd()) * (1.15 - 1.9 * r)
     const at = V(Math.cos(a) * r, h, Math.sin(a) * r)
-    const face = bearing(a, 1.2).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize()
+    const face = bearing(a, 0.95).add(V(w.jit(0.6), 0, w.jit(0.6))).normalize()
     if (w.coarse === 1) w.stem([V(at.x * 0.7, 0.03, at.z * 0.7), at], 0.0013, 0.0011, [0.3, 0.33, 0.14], 0.6, 0.5)
     // A deep cup: the petals stand up from a narrow throat.
-    w.floret(at, face, (0.019 + 0.007 * w.rnd()) / (w.coarse > 1 ? w.grown * 0.88 : 1), white(w, 0.3), 1, 0.6, { wide: 0.95, curl: 0.5 })
+    w.floret(at, face, (0.0185 + 0.006 * w.rnd()) / (w.coarse > 1 ? w.grown * 0.88 : 1), white(w, 0.3), 1, 0.6, { wide: 0.95, curl: 0.8 })
+    // The spur behind it, and the dark throat.
+    if (w.fine) {
+      w.stem([at, at.clone().addScaledVector(face, -0.02).add(V(0, -0.006, 0))], 0.0032, 0.0008, [0.5, 0.3, 0.12], 0.8, 0.6)
+      w.stem([at.clone().addScaledVector(face, 0.001), at.clone().addScaledVector(face, 0.006)], 0.0045, 0.002, [0.42, 0.13, 0.05], 0.8, 0.6)
+    }
   }
 }
 

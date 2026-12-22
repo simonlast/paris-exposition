@@ -949,31 +949,8 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  // The close bushy row on Pomone's terraces: small leaves on every shoot and
-  // single warm flowers among them. A45587S.
-  garland: {
-    grow: (w: Weave) =>
-      shrub(w, {
-        height: 0.6,
-        spread: 0.52,
-        leaders: 9,
-        shoots: 12,
-        leaves: 14,
-        length: 0.046,
-        width: 0.021,
-        dark: [0.07, 0.1, 0.035],
-        fresh: [0.18, 0.225, 0.085],
-        tip: [0.23, 0.26, 0.11],
-        bare: 0.04,
-        upright: 0.6,
-        sag: 0.05,
-        bloom: 0.15,
-        flower: 0.017,
-      }),
-    near: 10,
-    coarse: 3.4,
-    forms: 3,
-  },
+  // The row on Pomone's terraces: upright shoots with narrow leaves. A45588S.
+  willowleaf: { grow: (w: Weave) => spindle(w, { dark: [0.042, 0.066, 0.03], fresh: [0.27, 0.315, 0.165], long: 0.29, leaf: 0.046, wide: 0.34, spread: 0.12, shoots: 10, nodes: 13 }), fine: 2, near: 7, coarse: 2.6, forms: 5 },
   // Knee to waist high, with long pointed leaves in loose whorls, before the
   // plinth of Pomone's salon. A45587S.
   bay: {
@@ -1113,6 +1090,10 @@ const species = {
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
   bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.05, 0.08, 0.035], fresh: [0.23, 0.275, 0.14], long: 0.2, leaf: 0.041, wide: 0.6, spread: 0.17, shoots: 13, nodes: 9, droop: 0.75 }), fine: 1.6, near: 5.5, coarse: 2.4, forms: 6 },
+  // Dark shrubs in shade, at the foot of the Lambert stand.
+  darkSprig: { grow: (w: Weave) => spindle(w, { dark: [0.036, 0.054, 0.026], fresh: [0.125, 0.16, 0.07], long: 0.23, leaf: 0.036, wide: 0.52, spread: 0.15, shoots: 10, nodes: 11, droop: 0.2 }), fine: 1.4, near: 5, coarse: 2.6, forms: 6 },
+  // The young shoots of privet, small and dull.
+  privetSprig: { grow: (w: Weave) => spindle(w, { dark: [0.064, 0.084, 0.038], fresh: [0.3, 0.33, 0.175], long: 0.19, leaf: 0.028, wide: 0.5, spread: 0.15, shoots: 13, nodes: 12, droop: 0.3 }), fine: 1.4, near: 5, coarse: 2.5, forms: 6 },
   // Large soft leaves that hang, for the deep bank under a window.
   bankleaf: { grow: (w: Weave) => spindle(w, { dark: [0.055, 0.088, 0.038], fresh: [0.22, 0.275, 0.125], long: 0.3, leaf: 0.074, wide: 0.66, spread: 0.15, shoots: 7, nodes: 9, droop: 1.15 }), fine: 2, near: 7, coarse: 2.2, forms: 5 },
   fringe: { grow: fringe, fine: 1.6, near: 9, coarse: 2.4, forms: 6 },
@@ -1164,6 +1145,8 @@ const singles = new Set<Species>([
   'spindle',
   'silver',
   'bigleaf',
+  'privetSprig',
+  'darkSprig',
   'bankleaf',
   'fringe',
   'greyleaf',
@@ -1176,7 +1159,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'willowleaf', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',

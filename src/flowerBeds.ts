@@ -455,8 +455,10 @@ export function arcadePlanter(x: number, z: number, { y = 0, radius = 0.36 } = {
   grow('begonia', rim)
 }
 
-// A close row of bushes on a ledge along x, bulging over the edge at +z. It
-// rises and falls slowly along the wall but never opens. A45587S.
+// A dense row on a ledge along x, up to the coping at +z: an evergreen with
+// narrow upright leaves, half a metre high, and a few small red heads low down
+// before it. It rises and falls but never opens. A45588S shows the leaves and
+// heads, A47096S the row from the avenue. The evergreen's species is inferred.
 export function terraceRow(
   x: number,
   y: number,
@@ -465,26 +467,86 @@ export function terraceRow(
   { depth = 0.38, rise = 0.54 } = {},
 ) {
   const r = dice(x + long, y + 3 * z)
-  const n = Math.max(2, Math.round(long / 0.25))
-  const lot = (back: boolean): Seedling[] =>
-    Array.from({ length: n }, (_, i) => {
-      const px = x + ((i + 0.5 + 0.6 * (r() - 0.5)) / n - 0.5) * long
-      const size = (rise / 0.6) * (0.92 + 0.22 * r())
-      const swell = 0.12 * drift(1.4 * px + 5 * y, z)
+  const along = (step: number, plant: (px: number) => Seedling): Seedling[] => {
+    const n = Math.max(2, Math.round(long / step))
+    return Array.from({ length: n }, (_, i) => plant(x + ((i + 0.5 + 0.7 * (r() - 0.5)) / n - 0.5) * long))
+  }
+  const row = (at: number, tall: number, lean: number, shade: number) =>
+    along(0.145, (px) => {
+      const swell = 1 + 0.12 * drift(1.4 * px + 5 * y, z) + 0.16 * (r() - 0.5)
       return {
         x: px,
         y: y - 0.03,
-        z: z + (back ? -0.22 : 0.3) * depth + 0.06 * (r() - 0.5),
-        size,
-        height: size * (0.98 + swell + 0.2 * (r() - 0.5)) * (back ? 1.08 : 0.86),
+        z: z + at * depth + 0.07 * (r() - 0.5),
+        size: 1.05 + 0.25 * r(),
+        height: (rise * tall * swell) / 0.44,
         turn: 6.3 * r(),
-        // The front plants lie out over the coping.
-        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, back ? 0.05 : 0.45 + 0.35 * r()).normalize(),
-        colour: [0xc25a45, 0xcf7a62, 0xb84a3a, 0xd99a84][Math.floor(4 * r())],
-        shade: back ? 0.15 : 0,
+        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, lean + 0.25 * (r() - 0.5)).normalize(),
+        shade,
       }
     })
-  grow('garland', [...lot(true), ...lot(false)])
+  grow('willowleaf', [...row(-0.34, 1, -0.05, 0.1), ...row(0, 0.92, 0.12, 0), ...row(0.34, 0.6, 0.5, 0)])
+  // Heads gather in some stretches and are missing in others.
+  const heads = along(0.3, (px) => {
+    const size = 0.8 + 0.25 * r()
+    return {
+      x: px,
+      y: y - 0.05,
+      z: z + 0.36 * depth + 0.06 * (r() - 0.5),
+      size,
+      height: size * (0.72 + 0.3 * r()),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.4 * (r() - 0.5), 1, 0.35 + 0.3 * r()).normalize(),
+      colour: [0x9c4636, 0xb0604a, 0x8f3c30, 0xd9b8a4, 0xe2cfc0][Math.floor(5 * r())],
+      shade: 0.12,
+    }
+  })
+  grow('pelargonium', heads.filter((h) => drift(2.1 * h.x, y) > -0.15))
+}
+
+// A shrub grown together with its neighbours into one mound, leafy to the
+// ground: shoots on a lumpy skin, all pointing out and up, and some that have run
+// past the rest. The privet of A45593S and A46194S.
+export function leafyMound(
+  species: Species,
+  [x, y, z]: readonly [number, number, number],
+  [wide, tall, deep]: readonly [number, number, number],
+  seed: number,
+  // On a slope `ground` gives the height of the soil. `reach` is how long a shoot
+  // of the species is before it is stretched to `long`.
+  { step = 0.13, long = 0.27, reach = 0.2, shade = 0, ground = (_x: number, _z: number) => y } = {},
+) {
+  const r = dice(seed, x + z)
+  const plants: Seedling[] = []
+  const [a, c] = [wide / 2, deep / 2]
+  const rows = Math.max(3, Math.round((1.35 * tall + 0.5 * Math.min(a, c)) / step))
+  for (let i = 0; i <= rows; i++) {
+    // From the ground to the middle of the top, over a shoulder.
+    const t = (i / rows) * (Math.PI / 2)
+    const ring = Math.cos(t) ** 0.62,
+      h = Math.sin(t) ** 0.8
+    const n = Math.max(1, Math.round((Math.PI * (a + c) * ring) / step))
+    for (let j = 0; j < n; j++) {
+      const w = ((j + 0.8 * r()) / n) * 2 * Math.PI + i
+      const [cw, sw] = [Math.cos(w), Math.sin(w)]
+      const lump = 1 + 0.13 * drift(2.2 * (x + a * cw) + 3 * h, 2.2 * (z + c * sw) + seed) + 0.1 * (r() - 0.5)
+      const out = new T.Vector3((cw * ring) / a, (0.25 + 1.1 * h) / tall, (sw * ring) / c).normalize()
+      const whip = r() < 0.12 ? 1.2 + 0.2 * r() : 0.85 + 0.35 * r()
+      const l = long * whip
+      const root = new T.Vector3(x + a * cw * ring * lump, y + tall * h * lump, z + c * sw * ring * lump).addScaledVector(out, -0.85 * long)
+      plants.push({
+        x: root.x,
+        y: ground(root.x, root.z) + Math.max(0, root.y - y),
+        z: root.z,
+        size: 1.05 + 0.25 * r(),
+        height: l / reach,
+        turn: 6.3 * r(),
+        tilt: out.add(new T.Vector3(0.6 * (r() - 0.5), 0.3 * r(), 0.6 * (r() - 0.5))).normalize(),
+        shade: shade + 0.3 * (1 - h) * r(),
+      })
+    }
+  }
+  grow(species, plants)
 }
 
 // The raised border at the foot of Pomone's salon, along x with its front at
