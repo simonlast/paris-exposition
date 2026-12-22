@@ -6622,5 +6622,64 @@
     0.95
    ]
   }
+ ],
+ "CNAM-II-65": [
+  {
+   "name": "Terrace, tree and round opening",
+   "box": [
+    0.26,
+    0.27,
+    0.6,
+    0.72
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Great window and curtains",
+   "box": [
+    0.59,
+    0.17,
+    0.93,
+    0.71
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Left drum and hedge",
+   "box": [
+    0.03,
+    0.34,
+    0.27,
+    0.82
+   ]
+  },
+  {
+   "name": "Roof edge and trees above",
+   "box": [
+    0.15,
+    0,
+    0.95,
+    0.3
+   ]
+  },
+  {
+   "name": "Statue place, balcony box and lawn",
+   "box": [
+    0.42,
+    0.6,
+    0.82,
+    0.97
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Trees at the right",
+   "box": [
+    0.84,
+    0.05,
+    1,
+    0.9
+   ]
+  }
  ]
 }
