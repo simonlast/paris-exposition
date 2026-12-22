@@ -18,7 +18,8 @@ function contents(root) {
     const path = join(entry.parentPath, entry.name)
     const name = relative(base, path).replaceAll(sep, '/')
     // The archive's photographs keep their contents, and there are thousands.
-    if (name.startsWith('photos/')) continue
+    // Notes are marked in the list of sources, which spares every visit their names.
+    if (/^(photos|data\/notes)\//.test(name)) continue
     marks[name] = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 10)
   }
   return marks
