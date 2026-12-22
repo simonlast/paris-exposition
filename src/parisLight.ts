@@ -160,6 +160,25 @@ function exposure(id: string): {
     // Its back, under an even sky.
     case 'A45414S':
       return { sun: paris(157, 9), haze: 0.8, strength: 1.8, sky: 0.95, environment: 0.8 }
+    // Provence. The house faces the morning, with its north side in shade.
+    case 'A45671S':
+      return { sun: paris(189, 9.6), haze: 0.4, strength: 4, sky: 0.72, environment: 0.58 }
+    case 'A45647S':
+      return { sun: paris(182, 10.4), haze: 0.45, strength: 3.8, sky: 0.85, environment: 0.7 }
+    // The avenue front lies under the chestnuts. The sun comes past it from the
+    // east in August and into the west jambs of the arches in September.
+    case 'A46128S':
+      return { sun: paris(233, 9.6), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
+    case 'A46192S':
+      return { sun: paris(248, 15.2), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
+    // The court under a white sky, and the fireplace on a dull day in October.
+    case 'A46145S':
+      return { sun: paris(240, 13), haze: 0.85, strength: 1.8, sky: 1.05, environment: 0.9 }
+    case 'A47900S':
+      return { sun: paris(303, 12), haze: 0.97, strength: 0.25, sky: 1.55, environment: 1.3 }
+    // Taken from the avenue into the shade of the gallery.
+    case 'A45649S':
+      return { sun: paris(182, 10.6), haze: 0.4, strength: 3.8, sky: 1, environment: 0.85 }
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
@@ -238,7 +257,7 @@ function exposure(id: string): {
     case 'A45595S':
       return { sun: paris(173, 12.9), haze: 0.9, strength: 1.8, sky: 1.5, environment: 1.3 }
     case 'A45557S':
-      return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.7 }
+      return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.72, bounce: 0.5 }
     // Mulhouse. The roof slope toward the avenue is lit.
     case 'A45578S':
       return { sun: paris(172, 9.5), haze: 0.74, strength: 3, sky: 0.86, environment: 0.7 }
@@ -276,6 +295,20 @@ function exposure(id: string): {
     case 'CNAM-II-94':
     case 'A45540S':
       return { sun: paris(169, 14.2), haze: 0.6, strength: 2.4, sky: 0.95, environment: 0.85 }
+    // Morning haze behind the church tower, whose west side lies in shade.
+    case 'A47985':
+      return { sun: paris(262, 8.6), haze: 0.85, strength: 1.2, sky: 0.5, environment: 0.45 }
+    // Low morning sun along the street of the village, its fronts to the north in shade.
+    case 'A47996S':
+      return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // Sun through the chestnuts on the river side of the town hall.
+    case 'A47117S':
+      return { sun: paris(269, 10.6), haze: 0.4, strength: 2.1, sky: 1, environment: 0.9 }
+    case 'A47107':
+      return { sun: paris(267, 12.2), haze: 0.6, strength: 1.6, sky: 1.1, environment: 1 }
+    // A soft grey day at the end of October.
+    case 'A47901SX':
+      return { sun: paris(304, 12), haze: 1, strength: 0.8, sky: 0.92, environment: 0.84 }
     // Bright haze from the south-west on the front and the side door.
     case 'RP-F-2012-96-156':
     case 'A45542S':
@@ -292,6 +325,9 @@ function exposure(id: string): {
       return { sun: paris(169, 8.6), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A45579S':
       return { sun: paris(173, 9), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // The statue's shadow on the grass points to 144 degrees round and 36 up.
+    case 'A47981S':
+      return { sun: paris(262, 9.9), haze: 0.35, strength: 4.8, sky: 0.95, environment: 0.85 }
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
     case 'A45551':
@@ -320,6 +356,10 @@ function exposure(id: string): {
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    // The shadows of the porch posts, 111 degrees round and 30 up, are those of
+    // the museum's own date, 31 August.
+    case 'A46160':
+      return { sun: paris(243, 8.4), haze: 0.5, strength: 5.6, sky: 0.92, environment: 0.8, bounce: 1.7 }
     // The hood's shadow gives the same sun in both plates: 124 degrees round and
     // 28 up, a morning late in September.
     case 'A47983':

@@ -170,7 +170,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
       star: species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
-      fan: [[5, 1.5, 1.25], whole ? [5, 1.3, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
+      fan: [[5, 1.5, 1.25], whole ? [5, 1.45, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
     }[kind]
     // The end leaflet and pairs spaced evenly down the stalk.
     const pairs = (leaflets[species].length - 1) / 2, some = Math.min(pairs, (many - 1) / 2)
@@ -182,15 +182,16 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
-      if (species === 1 && (kind === 'star' || whole)) {
-        // An elm leaf is oval with a point, folded along its midrib.
+      if (species === 1 && kind === 'star') {
+        // An elm leaf is oval with a point, folded along its midrib. Leaves
+        // within 5 m have a finer mesh of their own, so four corners will do.
         const at = (t: number, w: number) => {
           const side = Math.sign(w), fold = 0.3 * half * Math.abs(w)
           return put(px + x * length * t + y * half * w, py + y * length * t - x * half * w, fold - drop * t * t, x * hang * t - 0.4 * side * y, y * hang * t + 0.4 * side * x, side, t)
         }
         const root = at(0, 0), tip = at(1, 0)
         for (const side of [1, -1]) {
-          const rim = [root, ...(kind === 'star' ? [at(0.3, 0.92 * side), at(0.68, 0.8 * side)] : [at(0.42, side)]), tip]
+          const rim = [root, at(0.45, side), tip]
           for (let i = 1; i + 1 < rim.length; i++) side > 0 ? s.index.push(root, rim[i], rim[i + 1]) : s.index.push(root, rim[i + 1], rim[i])
         }
         continue
@@ -530,7 +531,9 @@ const light = `
     // the few that are drawn stand for many.
     float chance=.04+.46*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
     float beamed=mix(.03,1.,mix(smoothstep(chance-.06,chance+.06,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
-    beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam),near*step(vLeaf.y,1.5));
+    float pixel=length(fwidth(vViewPosition));
+    // Not worth working out in the shade or far off.
+    if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
