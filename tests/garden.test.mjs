@@ -5,7 +5,7 @@ import { lens } from '../tools/lens.mjs'
 import { matches } from '../src/matches.ts'
 import { walkable, groundHeight, pomoneSteps, rad } from '../src/model.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
-import { pomoneHedge, pomoneBorder, pomoneSeats } from '../src/pomoneSeats.ts'
+import { pomoneHedge, pomoneBorder } from '../src/pomoneSeats.ts'
 import { airLight } from '../src/renderer/air.ts'
 import { flush } from '../src/kit.ts'
 import { seedlings } from '../src/bedding.ts'
@@ -188,13 +188,10 @@ test('Pomone · jars, banks and the stone troughs are planted', () => {
     },
     null,
   )
-  let wires = 0,
-    profile = 0
+  let wires = 0
   const stones = []
   const p = new T.Vector3()
   const mWorld = new T.Matrix4()
-  const seats = pomoneSeats.filter(([x]) => x < 27.2)
-  assert.equal(seats.length, 2)
   scene.traverse((m) => {
     if (!m.geometry) return
     const cost = (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3
@@ -204,13 +201,9 @@ test('Pomone · jars, banks and the stone troughs are planted', () => {
       m.getMatrixAt(i, mWorld)
       p.setFromMatrixPosition(mWorld)
       if (Math.hypot(p.x - pomoneHedge.x, p.z - pomoneHedge.z) < 2.65) stones.push(mWorld.clone())
-      const low =
-        Math.hypot(p.x - pomoneBorder.x, p.z - pomoneBorder.z) < pomoneBorder.length / 2 &&
-        p.y < pomoneBorder.rim
-      if (!low && seats.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 0.35)) profile += cost
     }
   })
-  assert.equal(profile, 2 * 18 * 12)
+  // The folding chairs are checked in pomoneSlats.test.mjs.
   assert.ok(wires > 0 && wires <= 5580, 'wire triangles ' + wires)
   checkHedge(
     stones,

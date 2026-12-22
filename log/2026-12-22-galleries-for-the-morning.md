@@ -7,7 +7,7 @@
 - The western eave has its broad red-brown roll, small lamps and low broken tiles. The eastern one keeps its orange board.
 - Jan and Joël Martel's four concrete trees stand on the lawns north of Roubaix. A45557S gives the heights of the two upper tiers, the air photograph the places, and the brothers' wooden model the way the slabs join.
 - Pavilion 18 has the cross-shaped slate roof of the air photograph. A47971S and A45557S put its ridge within 0.4 m of each other, 7.5 m at the ends and 9.8 m in the middle. Ours had been one low roof as deep as the house.
-- The ribbed drum beside it was placed by crossing two lines of sight.
+- The ribbed drum beside it stands between the places its two photographs give, 0.6 m apart.
 - Pale fine brick on Roubaix, with carving on the returns of the gable steps. A dark inlaid garland round the doors of the French gallery.
 - West posts: long clouds from A45489 with fine slanting veins. Their exact course is lost in the grain, so it is drawn at random.
 - Dutch front: hood of ten swelling slabs, rain streaks, shallow carving on the gate, a planted trough above the court. The camera of A47175S now shows the tower's planted balcony.

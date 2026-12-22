@@ -270,7 +270,7 @@ function gable() {
           ]
         },
         pale,
-        s < 0,
+        s > 0,
       ),
     )
   }
@@ -711,9 +711,9 @@ export function appliedArts() {
         relief('ama-dormer', dormer, s < 0 ? -4.0 : 3.45, 5.5, 3.9, 1.17, 1.17, 0.9, 0xffffff),
       )
   box(1.5, 9.6, 0.4, 0.1, 2.2, 0.1, pale)
-  // Both photographs together set the ribbed drum in front of the cut corner.
-  relief('ama-rotunda', rotunda, 6.45, 0, 9.07, 1.22, 1.06, 1.22, 0xffffff)
-  hedge(8.1, 0, 10.75, 3, 0.55, 0.6)
+  // A47971S and A45557S disagree by about 0.6 m here. This lies between them.
+  relief('ama-rotunda', rotunda, 6.6, 0, 7.2, 1.08, 1.03, 1.08, 0xffffff)
+  hedge(8.1, 0, 8.75, 2.6, 0.7, 0.6)
   // The clipped lawn and wired hedge between the front and the garden path.
   relief(
     'ama-lawn',

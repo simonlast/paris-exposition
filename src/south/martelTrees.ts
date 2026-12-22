@@ -46,9 +46,9 @@ function tree() {
   for (const turn of [0, 90])
     parts.push(slab(0, 0.1, 0, 0.46, 4.72, 0.07, cement).rotateY((turn * Math.PI) / 180))
   const tiers = [
-    { y: 2.62, near: -0.55, far: 0.12, wing: 1.15, reach: 1.6 },
-    { y: 3.74, near: -0.3, far: 0.1, wing: 1.3, reach: 1.95 },
-    { y: 4.84, near: -0.12, far: 0.06, wing: 1.35, reach: 2.05 },
+    { y: 2.62, near: -0.55, far: 0.12, wing: 1.0, reach: 1.4 },
+    { y: 3.74, near: -0.3, far: 0.1, wing: 1.1, reach: 1.5 },
+    { y: 4.84, near: -0.12, far: 0.06, wing: 1.15, reach: 1.55 },
   ]
   for (let k = 0; k < 4; k++)
     for (const [i, t] of tiers.entries()) {

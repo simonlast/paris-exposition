@@ -231,7 +231,7 @@ const avenue = {
   ],
 } as const
 const tallYews = [
-  [358.2, 3.9, 0.5],
+  [358.2, 3.65, 0.4],
   [371.6, 3.5, 0.58],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
