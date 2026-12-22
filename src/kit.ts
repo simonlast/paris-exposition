@@ -1,3 +1,4 @@
+import { pressedGlass } from './south/laliqueGlass.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
@@ -96,6 +97,7 @@ glasslit.onBeforeCompile = (s) => {
     )
 }
 glasslit.customProgramCacheKey = () => 'glasslit'
+const pressed = pressedGlass()
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
 // A name beginning 'cast' is bronze: dark, with small hard lights on it.
 const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
@@ -439,17 +441,19 @@ export function flush(scene: T.Scene, ground: T.Material) {
           ? lacquered
           : shape.name.startsWith('glazed-water')
             ? pond
-            : shape.name.startsWith('glazed')
-              ? paintedGlass
-              : shape.name.startsWith('cast')
-                ? paintedMetal
-                : shape.name.startsWith('lit')
-                  ? paintedLight
-                  : shape.name.startsWith('indoors glasslit')
-                    ? glasslit
-                    : shape.name.startsWith('indoors')
-                      ? paintedRoom
-                      : paint
+            : shape.name === 'glazed press'
+              ? pressed
+              : shape.name.startsWith('glazed')
+                ? paintedGlass
+                : shape.name.startsWith('cast')
+                  ? paintedMetal
+                  : shape.name.startsWith('lit')
+                    ? paintedLight
+                    : shape.name.startsWith('indoors glasslit')
+                      ? glasslit
+                      : shape.name.startsWith('indoors')
+                        ? paintedRoom
+                        : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)
