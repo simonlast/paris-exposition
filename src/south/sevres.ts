@@ -99,7 +99,7 @@ function urn() {
         return mix(
           white,
           0x9c9587,
-          (joint(a, tiles) ? 0.34 : 0) + tint(a, y) + 0.25 * noise(a * 6 + 20, y * 5) ** 2,
+          (joint(a, tiles) ? 0.24 : 0) + tint(a, y) + 0.25 * noise(a * 6 + 20, y * 5) ** 2,
         )
       },
     )
@@ -183,9 +183,11 @@ function urn() {
       5.08,
       130,
       (a, y) =>
-        1.372 + 0.01 * flowers(a * 1.4, y) * ease(3.53, 3.56, y) * ease(5.08, 5.05, y) - joint(a, tiles),
+        1.372 +
+        0.0075 * flowers(a * 1.4, y) * ease(3.53, 3.56, y) * ease(5.08, 5.05, y) -
+        joint(a, tiles),
       // Dust lies in the hollows, which is what the plate records.
-      (a, y) => 0.13 * (1 - Math.min(1, flowers(a * 1.4, y))),
+      (a, y) => 0.06 * (1 - Math.min(1, flowers(a * 1.4, y))),
       756,
     ),
   )

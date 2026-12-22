@@ -2,7 +2,7 @@
 // its west and south sides. The other two fronts repeat them, and the room
 // behind the glass is only suggested: no picture of either is known.
 import * as T from 'three'
-import { backedPane, both, box, group, relief } from '../kit.ts'
+import { backedPane, both, box, group, relief, sized } from '../kit.ts'
 import { ease, fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { mix, noise } from './faience.ts'
 import { dome } from './domeSites.ts'
@@ -19,14 +19,14 @@ const brown = 0x6d4733,
 // Corner radius against height, read off the right-hand outline of A45501S.
 const curve: [r: number, y: number][] = [
   [3.72, 6],
-  [3.7, 6.35],
-  [3.62, 6.8],
-  [3.53, 7.3],
-  [3.4, 7.8],
-  [3.17, 8.35],
-  [2.83, 8.88],
-  [2.4, 9.34],
-  [2.14, 9.54],
+  [3.71, 6.35],
+  [3.67, 6.8],
+  [3.6, 7.3],
+  [3.47, 7.8],
+  [3.24, 8.35],
+  [2.85, 8.88],
+  [2.32, 9.34],
+  [1.98, 9.54],
 ]
 const outline = new T.CatmullRomCurve3(curve.map(([r, y]) => new T.Vector3(r, y, 0)))
 const profile = (t: number): [number, number] => {
@@ -141,7 +141,7 @@ function crown() {
   for (let k = 0; k < 8; k++)
     for (let i = 0; i < 13; i++)
       teeth.push(
-        slab(((i + 0.5) / 13 - 0.5) * 1.76, 9.5, 2.17, 0.07, 0.07, 0.1, 0xe9e3d6).rotateY(
+        slab(((i + 0.5) / 13 - 0.5) * 1.58, 9.5, 1.95, 0.07, 0.07, 0.1, 0xe9e3d6).rotateY(
           (k * Math.PI) / 4,
         ),
       )
@@ -149,11 +149,11 @@ function crown() {
     ring(
       [
         [1.6, 9.46],
-        [2.36, 9.5],
-        [2.4, 9.56],
-        [2.44, 9.59],
-        [2.44, 9.67],
-        [2.38, 9.7],
+        [2.12, 9.5],
+        [2.17, 9.56],
+        [2.21, 9.59],
+        [2.21, 9.67],
+        [2.15, 9.7],
         [1.72, 9.86],
         [1.72, 9.96],
         [1.66, 9.99],
@@ -327,6 +327,10 @@ function doors() {
 }
 
 export function domePavilion() {
+  sized(1, pavilion, 1.025)
+  return true
+}
+function pavilion() {
   const paint = 0xffffff
   relief(
     'dome-platform',
@@ -401,5 +405,4 @@ export function domePavilion() {
     [-4.75, 1.45],
   ])
     planting('cone', x, floor, z, 0.8, 1.25, 0.8)
-  return true
 }

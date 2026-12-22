@@ -24,5 +24,5 @@ export const solids: Record<string, Solid[]> = {
   ],
 }
 export const moves: Record<string, Move> = {
-  '38': { x: 47.6, z: 266.1, w: 8.2, d: 8.2, h: 10.8 },
+  '38': { x: 47.6, z: 266.1, w: 8.2, d: 8.2, h: 11.1 },
 }
