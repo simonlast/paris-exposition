@@ -5197,5 +5197,192 @@
    ],
    "walk": 4
   }
+ ],
+ "RP-F-2012-96-156": [
+  {
+   "name": "Tower roofs, beams and pergola",
+   "box": [
+    0.36,
+    0.16,
+    0.94,
+    0.44
+   ]
+  },
+  {
+   "name": "Terrace columns, balustrades and tiled lips",
+   "box": [
+    0.24,
+    0.36,
+    0.52,
+    0.62
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Painted fountain and barred window",
+   "box": [
+    0.5,
+    0.62,
+    0.8,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Porch, lions, arms and lettering",
+   "box": [
+    0.76,
+    0.52,
+    1,
+    0.86
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Street lamp",
+   "box": [
+    0.14,
+    0.4,
+    0.34,
+    0.98
+   ],
+   "walk": 3
+  }
+ ],
+ "CNAM-II-75": [
+  {
+   "name": "Gallery, columns and pierced panels",
+   "box": [
+    0.16,
+    0.2,
+    0.62,
+    0.5
+   ]
+  },
+  {
+   "name": "Side door, columns and lions",
+   "box": [
+    0.26,
+    0.48,
+    0.56,
+    0.82
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Terrace and pergola",
+   "box": [
+    0.62,
+    0.22,
+    0.98,
+    0.55
+   ],
+   "walk": 5
+  }
+ ],
+ "A45542S": [
+  {
+   "name": "Porch roof, lions and arms",
+   "box": [
+    0.2,
+    0.18,
+    0.8,
+    0.52
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Fluted columns, arch and lettering",
+   "box": [
+    0.38,
+    0.44,
+    0.8,
+    0.92
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Barred window in its grey frame",
+   "box": [
+    0.18,
+    0.5,
+    0.32,
+    0.84
+   ],
+   "walk": 3
+  }
+ ],
+ "A45645S": [
+  {
+   "name": "Leaded windows",
+   "box": [
+    0.32,
+    0.6,
+    0.8,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Lions, band and columns",
+   "box": [
+    0.16,
+    0.46,
+    0.6,
+    0.76
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Bay trees and hedge",
+   "box": [
+    0.02,
+    0.8,
+    0.86,
+    1
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Tower and gallery",
+   "box": [
+    0.46,
+    0.0,
+    1,
+    0.42
+   ]
+  }
+ ],
+ "A45634S": [
+  {
+   "name": "Blind arch between its columns",
+   "box": [
+    0.0,
+    0.5,
+    0.34,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Side door, steps and column",
+   "box": [
+    0.54,
+    0.38,
+    0.8,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Terrace columns and pergola",
+   "box": [
+    0.56,
+    0.2,
+    0.98,
+    0.6
+   ],
+   "walk": 4
+  }
  ]
 }

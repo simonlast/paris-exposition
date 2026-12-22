@@ -276,6 +276,16 @@ function exposure(id: string): {
     case 'CNAM-II-94':
     case 'A45540S':
       return { sun: paris(169, 14.2), haze: 0.6, strength: 2.4, sky: 0.95, environment: 0.85 }
+    // Bright haze from the south-west on the front and the side door.
+    case 'RP-F-2012-96-156':
+    case 'A45542S':
+      return { sun: paris(169, 14.6), haze: 0.95, strength: 0.95, sky: 2.5, environment: 2.3 }
+    case 'CNAM-II-75':
+    case 'A45634S':
+      return { sun: paris(172, 15.2), haze: 0.55, strength: 2.9, sky: 1.05, environment: 1.0 }
+    // Morning sun rakes the garden side from the south-east.
+    case 'A45645S':
+      return { sun: paris(172, 10.2), haze: 0.4, strength: 3.4, sky: 0.95, environment: 0.85 }
     // Hours read from the shadows. The report plates carry no date, so theirs
     // is a guess at late June.
     case 'A45494':

@@ -31,6 +31,8 @@ vec3 bent(vec3 p){
 `
 const plantBegin = `
   vec3 transformed=bent(position);
+  // A crown set on a stem of its own has no roots: its foot closes inside the stem.
+  if(instanceMatrix[3].y>1.) transformed.xz*=smoothstep(.3,.75,position.y);
   vLeaf=leaf;
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
