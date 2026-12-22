@@ -1898,7 +1898,7 @@ class Close {
       this.sort(eye)
     }
     for (const mesh of this.levels) if (mesh) mesh.visible = mesh.count > 0
-    const first = this.levels[0]
+    const [first] = this.levels
     if (this.sprigs && first?.visible) {
       const { attributes, index } = needles(first.geometry)
       for (const [k, a] of Object.entries(attributes)) first.geometry.setAttribute(k, a)
