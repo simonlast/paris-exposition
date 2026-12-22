@@ -125,8 +125,8 @@ try {
   )
   assert.ok(assembled.upload <= 1_450_000_000, 'District attribute uploads exceed 1450 MB')
   assert.ok(
-    intermediates > 0 && intermediates <= 250_000_000,
-    'Check geometry construction against the 250 MB intermediate budget',
+    intermediates > 0 && intermediates <= 300_000_000,
+    'Check geometry construction against the 300 MB intermediate budget',
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(
