@@ -1,5 +1,7 @@
 # The width of a bridge shop · longitudinal check
 
+**Applied.** The east row, its central passage and the northeast side passage now follow this check. See [one bay system](symmetry.md). The M95 columns below record the earlier state.
+
 **Keep the western spacing for now. The eastern errors change sign at midspan.** The first two bays south of the east central passage share 8.25 m where the evidence suggests about 10.45 m. Each pair north of it occupies 11.50 m where about 10.38 m is likely. Rescaling everything by Redfern's width would worsen the fit. The corner blocks on the banks flare beyond the ordinary row.
 
 ## Four long runs

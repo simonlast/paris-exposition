@@ -1,0 +1,172 @@
+import type { Place } from '../model.ts'
+
+// Walking limits for the Cours-la-Reine pavilions, in the frames their models
+// use. No Three here, because the plan and its tests load without it.
+const turn = (-5.71 * Math.PI) / 180,
+  cos = Math.cos(turn),
+  sin = Math.sin(turn)
+export const japanSite = { x: 23.7, z: -88.2 }
+export const forecourt = { gap: 27.2, shift: -0.2 }
+export const gateRing = {
+  radius: 11.28,
+  side: 2.45,
+  angles: [20, 55, 90, 125, 163],
+  statue: [0.14, 12.05],
+}
+
+const box = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, pad: number) =>
+  x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad
+
+// The iron gate stands open, as in A45411S, so the court can be entered.
+const gateway = { x: -0.26, z: -38.1, half: 1.0, rise: 0.56 }
+function poland(x: number, z: number, pad: number) {
+  if (box(x, z, -4.7, 4.7, -1, 1.2, pad)) return true
+  if (!box(x, z, -5.35, 5.35, -40, -0.6, pad)) return false
+  // Hall, side wall, posts of the covered walk and the wall by the gate.
+  if (z > -28.1 - pad || x < -4.6 + pad || x > 3.55 - pad) {
+    if (z > -38.7 - pad) return true
+  }
+  if (z > -38.8 - pad && z < -37.2 + pad) return Math.abs(x - gateway.x) > gateway.half - pad * 0.75
+  // Boxes of geraniums, then the tubs and the marble in the court.
+  if (z < -38.5) return Math.abs(Math.abs(x - gateway.x) - 3.15) < 0.5 + pad && z > -39.85 - pad
+  return (
+    box(x, z, -0.14, 1.36, -31.21, -29.71, pad) ||
+    Math.hypot(x + 2.25, z + 28.17) < 0.42 + pad ||
+    Math.hypot(x - 2.6, z + 28.17) < 0.42 + pad ||
+    Math.hypot(x + 3.7, z + 36.5) < 0.42 + pad
+  )
+}
+function sweden(x: number, z: number, pad: number) {
+  if (box(x, z, -5.5, 5.5, -14.6, -2.05, pad) || box(x, z, -6.8, -5, -14.6, -2.3, pad)) return true
+  // End piers of the open portico, its two shafts, bowls and lamps.
+  if (z < 0.8 && Math.abs(x) > 4.7 - pad && box(x, z, -5.5, 5.5, -2.1, 0.75, pad)) return true
+  if (
+    [1.952, 3.33, 4.35].some(
+      (q, i) => Math.hypot(Math.abs(x) - q, z + [0.32, 0.3, 1.7][i]) < [0.27, 0.45, 0.2][i] + pad,
+    )
+  )
+    return true
+  // Basin, urn, bronze, benches, tubs and the row of geraniums.
+  return (
+    box(x, z, -2.33, 2.19, 2.7, 15.06, pad - 0.12) ||
+    box(x, z, -0.9, 0.56, 15.84, 18.06, pad - 0.15) ||
+    box(x, z, 7.5, 8.15, 1.7, 2.35, pad - 0.15) ||
+    box(x, z, 7.5, 8.05, 8.3, 14.6, pad - 0.15) ||
+    Math.hypot(x - 5.24, z - 21.65) < 0.47 + pad ||
+    Math.hypot(x + 5, z - 21.65) < 0.47 + pad ||
+    (box(x, z, -5.22, -4.82, 3.3, 14.8, pad - 0.2) &&
+      [3.5, 5.55, 7.7, 10.1, 12.7, 14.6].some((q) => Math.hypot(x + 5.02, z - q) < 0.2 + pad))
+  )
+}
+function japan(x: number, z: number, pad: number) {
+  if (box(x, z, -2, 9.1, -12.9, 2.95, pad)) return true
+  // Bamboo paling along the garden, taken as straight between its corners.
+  const line = [
+    [9, 2.81],
+    [11.4, 2.3],
+    [13.4, 1.1],
+    [16, 0.1],
+    [21, -0.5],
+    [25.6, -0.8],
+  ]
+  if (x < 9 - pad || x > 25.7 + pad || z < -12 - pad) return false
+  const u = Math.min(25.6, Math.max(9, x))
+  const i = Math.max(
+    1,
+    line.findIndex((p) => p[0] >= u),
+  )
+  const [a, b] = [line[i - 1], line[i]]
+  return z < a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0]) + pad
+}
+function gate(x: number, z: number, pad: number) {
+  // Coordinates turn with each pier, whose sides are radial.
+  const r = Math.hypot(x, z),
+    a = Math.abs(Math.atan2(-z, x) * (180 / Math.PI))
+  // x points at the Place de la Concorde and -z to the right of the plate.
+  const [side, out] = [-z, x]
+  if (Math.hypot(side - gateRing.statue[0], out - gateRing.statue[1]) < 1.35 + pad) return true
+  const u = Math.abs(side)
+  if (
+    box(u, out, 7.7, 9.3, 11.6, 13.2, pad) ||
+    Math.hypot(u - 4.7, out - 13.4) < 0.68 + pad ||
+    Math.hypot(u - 10.1, out - 10.6) < 0.68 + pad
+  )
+    return true
+  if (
+    [
+      [2.9, 7.4],
+      [6.5, 6.8],
+      [8.6, 2.4],
+    ].some(([a, b]) => Math.hypot(u - a, out - b) < 0.3 + pad)
+  )
+    return true
+  if (u > 11.8 && u < 25.3 && Math.abs(out - 8.4 - ((u - 12.1) * 13.1) / 12.9) < 0.6 + pad) return true
+  return gateRing.angles.some((q) => {
+    const d = ((a - q) * Math.PI) / 180
+    return (
+      Math.abs(r * Math.cos(d) - gateRing.radius) < gateRing.side / 2 + pad &&
+      Math.abs(r * Math.sin(d)) < gateRing.side / 2 + pad
+    )
+  })
+}
+export const fittedCours = (p: Place) =>
+  p.kind === 'gate' || ['64', '65', '66'].includes(p.ref) || (p.ref === '62' && p.w > 35)
+
+function local(x: number, z: number, cx: number, cz: number) {
+  return [(x - cx) * cos + (z - cz) * sin, (z - cz) * cos - (x - cx) * sin]
+}
+// Poland faces west along its plot. Sweden looks back at it.
+function polish(x: number, z: number) {
+  const [u, v] = local(x, z, 204.45, -121.73)
+  return [v, -(u + 38.54 / 2)]
+}
+const swedish = ([px, pz]: number[]) => [forecourt.shift - px, forecourt.gap - pz]
+
+// Steps up to the Swedish portico and over the sill of the Polish gate.
+export function coursHeight(x: number, z: number) {
+  if (x < 150 || x > 232 || z < -136 || z > -106) return 0
+  const p = polish(x, z)
+  const ramp = (v: number, high: number, low: number) =>
+    Math.min(1, Math.max(0, (low - v) / (low - high)))
+  const sill = gateway.z - p[1]
+  if (Math.abs(p[0] - gateway.x) < 2.8 && sill > -1.65 && sill < 1.5)
+    return gateway.rise * (sill > 0 ? ramp(sill, 0.75, 1.5) : ramp(-sill, 0.87, 1.65))
+  const [u, v] = swedish(p)
+  if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return 0.52 * ramp(v, 0.7, 1.85)
+  return 0
+}
+
+export function coursHit(p: Place, x: number, z: number, pad: number) {
+  if (p.ref === '62') {
+    const [u, v] = local(x, z, japanSite.x, japanSite.z)
+    return japan(u, v, pad)
+  }
+  const [u, v] = local(x, z, p.x, p.z)
+  if (p.kind === 'gate') return gate(u, v, pad)
+  if (p.ref === '64')
+    return box(u, v, -6.3, 6.3, -6.15, 6.2, pad) || box(u, v, -6.45, 6.45, -8.15, -6, pad)
+  const [px, pz] = polish(x, z)
+  if (p.ref === '66') return poland(px, pz, pad)
+  const [sx, sz] = swedish([px, pz])
+  return sweden(sx, sz, pad)
+}
+
+// Solid parts only, for hiding a camera marker behind a building. The gardens,
+// open court and ring of piers let one show through.
+const solid = (p: number[], x: number, z: number, w: number, d: number, h: number) => ({
+  x: p[0] + x * cos - z * sin,
+  z: p[1] + z * cos + x * sin,
+  w,
+  d,
+  h,
+  rot: -5.71,
+})
+const plot = [204.45, -121.73],
+  japan0 = [japanSite.x, japanSite.z]
+export const coursWalls = [
+  solid(plot, -5.27, 0, 27, 10.7, 6),
+  solid(plot, -54.8, -forecourt.shift, 12.5, 10.8, 7),
+  solid([124.08, -112.8], 0, 0, 12.2, 12.2, 9),
+  solid(japan0, 3.5, -5, 10.8, 15.6, 8),
+  solid(japan0, 17.3, -7.5, 16.6, 8, 3.5),
+]

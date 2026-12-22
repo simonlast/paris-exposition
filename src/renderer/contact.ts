@@ -2,6 +2,12 @@ import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { probe } from './profiling'
 
+// One invalid or extreme texel would spread through the glare mip chain as a
+// coloured halo. The comparison is false for NaN.
+T.ShaderChunk.opaque_fragment += `
+gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,40.) : vec3(0.);
+`
+
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
 export function contactPass() {

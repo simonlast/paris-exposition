@@ -1,7 +1,7 @@
 // Camera census of visible shop faces, not an assignment of occupants.
 // Axes are those of model.ts. Count the two faces of through galleries
 // separately so a missing back window cannot pass on the front alone.
-import { galleryAt, redfernSite, places, walkingEye, walkable } from '../src/model.ts'
+import { galleryAt, landingAt, places, walkingEye, walkable } from '../src/model.ts'
 
 export function shopViews() {
   const views = {}
@@ -22,8 +22,8 @@ export function shopViews() {
       const z = s * edges[i],
         direction = s * side
       const distance = i === 1 || i === 2 ? Math.min(3.97, (edges[2] - edges[1]) * 0.65) : 3.97
-      if (id === 'WS' && i === 3) {
-        add('WSEnd4', redfernSite.x, z + 6.39, 0, 11)
+      if (s > 0 && i === 3) {
+        add(id + 'End4', landingAt(x).x, z + 6.39, 0, 11)
       } else add(id + 'End' + (i + 1), p.x, z + direction * distance, direction === 1 ? 0 : 180)
     }
     for (const avenue of [true, false]) {
@@ -36,10 +36,9 @@ export function shopViews() {
             t = i % 2 ? 0.75 : 0.25
           add(face + (i + 1), eye, s * (piers[j] * (1 - t) + piers[j + 1] * t), yaw)
         }
-      } else if (id === 'WS') {
-        add(face + '7', eye, (redfernSite.sideStart + redfernSite.sideEnd) / 2, yaw)
       } else {
-        add(face + 7, eye, s < 0 ? p.z : (piers[4] + piers[5]) / 2, yaw)
+        const { sideStart, sideEnd } = landingAt(x)
+        add(face + 7, eye, s < 0 ? p.z : (sideStart + sideEnd) / 2, yaw)
       }
     }
   }

@@ -1,12 +1,12 @@
 import * as T from 'three'
 import { box, drum, group, relief } from './kit.ts'
+import { bush, lawn, sow } from './gardens.ts'
 import { plots, spires, tubs, freestanding, paired } from './lambertSites.ts'
 const turf = 0.137,
   cap = 0.152,
   soil = 0.416
 const cream = 0xe5dbbf,
-  ochre = 0xb37f5e,
-  grass = 0x939652
+  ochre = 0xb37f5e
 const turn = 2 * Math.PI
 // An axial profile, with alternate folds at the creases of the buds.
 // Positive radius is outside. Returning to the axis closes each end.
@@ -212,7 +212,8 @@ export function lambert() {
       d = south - north,
       x = (west + east) / 2,
       z = (north + south) / 2
-    box(x, -0.018, z, w - 0.382, turf + 0.018, d - 0.382, grass)
+    box(x, -0.018, z, w - 0.382, turf + 0.01, d - 0.382, 0x4a452c)
+    lawn(x, z, w - 0.382, d - 0.382, turf)
     for (const sign of [-1, 1]) {
       box(x + sign * (w / 2 - 0.096), -0.015, z, 0.193, cap + 0.015, d, cream)
       box(x, -0.015, z + sign * (d / 2 - 0.096), w - 0.384, cap + 0.013, 0.193, cream)
@@ -229,184 +230,57 @@ export function lambert() {
   screen()
 }
 
-// Reuse the planting atlas and wind. Root each tuft at its own soil
-// level. A narrow stem and shallow petal cup sample the opaque quadrant.
-function sprig(flowers: boolean) {
-  const pos: number[] = [],
-    normal: number[] = [],
-    uv: number[] = [],
-    color: number[] = [],
-    bend: number[] = [],
-    index: number[] = []
-  const n = new T.Vector3()
-  for (let j = 0; j < 7; j++) {
-    const a = j * 2.4,
-      u = Math.sin(a),
-      v = Math.cos(a),
-      trailing = j % 4 === 0
-    const r = trailing ? 0.318 : 0.12 + 0.09 * Math.sin(3.4 * j)
-    const h = trailing ? (flowers ? -0.042 : 0.025) : 0.258 + 0.068 * Math.cos(4.3 * j)
-    const k = pos.length / 3
-    for (const t of trailing ? [0, 0.56, 1] : [0, 1]) {
-      const reach = r * t,
-        width = 0.177 + 0.048 * Math.sin(4.8 * j)
-      for (const b of [-1, 1]) {
-        pos.push(
-          u * reach + b * v * width,
-          h * t + 0.084 * Math.sin(Math.PI * t) - 0.025 * (1 - t),
-          v * reach - b * u * width,
-        )
-        const c = 0.69 + 0.75 * t + 0.32 * Math.cos(j * 4.6)
-        color.push(c * 1.04, c, c * 0.86)
-        n.set(u + 0.3 * v * b, 0.4 + 0.75 * t, v - 0.3 * u * b).normalize()
-        normal.push(n.x, n.y, n.z)
-        uv.push((j % 3 ? 0.75 : 0.25) + b * 0.244, 0.506 + t * 0.488)
-        bend.push(0, 0, 0, 0.09 * t)
-      }
-    }
-    for (let i = k; i < k + (trailing ? 4 : 2); i += 2) index.push(i, i + 1, i + 2, i + 2, i + 1, i + 3)
-  }
-  if (flowers)
-    for (let j = 0; j < 3; j++) {
-      const a = j * 2.095,
-        u = Math.sin(a),
-        v = Math.cos(a)
-      const x = 0.142 * u,
-        y = j === 2 ? 0.182 : 0.287 + 0.059 * Math.cos(4.01 * j),
-        z = 0.142 * v,
-        k = pos.length / 3
-      for (const t of [0, 1])
-        for (const b of [-1, 1]) {
-          pos.push(x * t + b * v * 0.002, t * y - 0.021 * (1 - t), z * t - b * u * 0.002)
-          normal.push(u, 0.2, v)
-          bend.push(0, 0, 0, 0.089 * t)
-          color.push(0.88, 1.56, 0.38)
-          uv.push(0.75 + b * 0.003, 0.25)
-        }
-      index.push(k, k + 1, k + 2, k + 2, k + 1, k + 3)
-      pos.push(x, y, z)
-      normal.push(0.54 * u, 0.84, 0.54 * v)
-      color.push(4.3, 2, 0.43)
-      uv.push(0.75, 0.25)
-      bend.push(0, 0, 0, 0.089)
-      for (let i = 0; i < 10; i++) {
-        const t = (i * turn) / 10,
-          r = i % 2 ? 0.041 : 0.026,
-          dx = r * Math.cos(t),
-          dy = r * Math.sin(t),
-          h = i % 2 ? 0.016 : 0.007
-        pos.push(
-          x + dx * v + u * (0.53 * dy + 0.85 * h),
-          y + 0.53 * h - 0.85 * dy,
-          z - dx * u + v * (0.53 * dy + 0.85 * h),
-        )
-        n.set(0.85 * u - dx * v * 7, 0.53 + dy * 5, 0.85 * v + dx * u * 7).normalize()
-        normal.push(n.x, n.y, n.z)
-        color.push(7.49, 7.96, 10.6)
-        uv.push(0.75 + 0.06 * dx, 0.25 + 0.06 * dy)
-        bend.push(0, 0, 0, 0.089)
-        index.push(k + 4, k + 5 + ((i + 1) % 10), k + 5 + i)
-      }
-    }
-  const g = new T.BufferGeometry()
-  for (const [key, data, size] of [
-    ['position', pos, 3],
-    ['normal', normal, 3],
-    ['uv', uv, 2],
-    ['color', color, 3],
-    ['bend', bend, 4],
-  ] as const)
-    g.setAttribute(key, new T.Float32BufferAttribute(data, size))
-  return g.setIndex(index)
-}
-export function lambertPlanting(scene: T.Scene, material: T.MeshStandardMaterial) {
-  type Tuft = [x: number, y: number, z: number, w: number, h: number]
-  const creamBeds: Tuft[] = [],
-    goldBeds: Tuft[] = [],
-    leaf: Tuft[] = []
-  function add(positions: Tuft[], name: string, flowers: boolean) {
-    const mesh = new T.InstancedMesh(sprig(flowers), material, positions.length)
-    const m = new T.Matrix4(),
-      s = new T.Vector3(),
-      tone = new T.Color()
-    for (const [i, [x, y, z, w, h]] of positions.entries()) {
-      const colour = flowers ? (i < creamBeds.length ? 0xfcf7ff : 0xffc670) : 0xb0a78f
-      m.makeRotationY(i * 2.4 + x)
-        .scale(s.set(w, h, w))
-        .setPosition(x, y, z)
-      mesh.setMatrixAt(i, m)
-      mesh.setColorAt(i, tone.setHex(colour).multiplyScalar(0.91 + 0.22 * Math.cos(i * 12.1)))
-    }
-    mesh.name = 'Lambert · ' + name
-    mesh.castShadow = mesh.receiveShadow = mesh.userData.customFinish = true
-    mesh.renderOrder = 1
-    mesh.computeBoundingSphere()
-    mesh.boundingSphere!.radius += 0.01
-    scene.add(mesh)
-  }
-  for (const [x, z] of tubs) {
-    for (let i = 0; i < 37; i++) {
-      const t = Math.sqrt((i + 0.5) / 37),
-        r = 0.812 * t
-      creamBeds.push([
-        x + Math.cos(i * 2.4) * r,
-        soil,
-        z + Math.sin(i * 2.4) * r,
-        1 + 0.17 * Math.sin(5 * i),
-        1.63 - 0.53 * t + 0.16 * Math.cos(3.3 * i),
-      ])
-    }
-  }
-  for (const [x, z] of cups) creamBeds.push([freestanding + x, cupTop, spires[0] + z, 0.56, 0.61])
-  // A45593S shows a dense yellow ribbon, taller sparse heads on the left
-  // and an uninterrupted green strip between the two.
-  for (let i = 0; i < 54; i++) {
+// A47096S fills the tubs with pale pelargoniums. A45593S shows a dense
+// yellow ribbon, sparser white heads to its west, and an uninterrupted
+// green strip between the two. Shrubs screen both rows of shafts.
+export function lambertPlanting() {
+  const petals = [0xe6cdd0, 0xf0e4e2, 0xd9aeb8]
+  for (const [x, z] of tubs)
+    sow(
+      'geranium',
+      Array.from({ length: 34 }, (_, i) => {
+        const t = Math.sqrt((i + 0.5) / 34)
+        return [
+          x + Math.cos(i * 2.4) * 0.74 * t,
+          soil + 0.1 * (1 - t * t),
+          z + Math.sin(i * 2.4) * 0.74 * t,
+          1.02 + 0.16 * Math.sin(5 * i),
+          petals[i % 3],
+        ]
+      }),
+    )
+  sow(
+    'geranium',
+    cups.map(([x, z]) => [freestanding + x, cupTop, spires[0] + z, 0.5, petals[1]]),
+  )
+  const gold = [0xe0a02c, 0xd58a22, 0xe8b548]
+  const ribbon: [number, number, number, number, number][] = [],
+    white: [number, number, number, number][] = []
+  for (let i = 0; i < 48; i++)
     for (let j = 0; j < 3; j++) {
       const t = i + 27 * j
-      goldBeds.push([
+      ribbon.push([
         17.51 + j * 0.31 + 0.119 * Math.sin(i * 1.53),
         turf,
-        149.29 + 0.263 * i + 0.105 * Math.cos(t * 4),
-        1.14 + 0.25 * Math.sin(1.3 * t),
-        0.91 + 0.24 * Math.cos(4.71 * t),
+        149.4 + 0.295 * i + 0.105 * Math.cos(t * 4),
+        0.72 + 0.14 * Math.cos(4.71 * t),
+        gold[t % 3],
       ])
     }
-  }
-  for (let i = 0; i < 15; i++)
-    for (let j = 0; j < 10; j++) {
+  for (let i = 0; i < 17; i++)
+    for (let j = 0; j < 11; j++) {
       const t = i * 9 + j
-      creamBeds.push([
-        11.21 + j * 0.476 + 0.078 * Math.cos(8 * t),
+      white.push([
+        11.21 + j * 0.44 + 0.12 * Math.cos(8 * t),
         turf,
-        159.34 + 0.502 * i + 0.15 * Math.sin(3 * t),
-        1.23 + 0.29 * Math.cos(t),
-        1.37 + 0.71 * Math.cos(2.33 * t),
+        159.34 + 0.44 * i + 0.17 * Math.sin(3 * t),
+        1.15 + 0.4 * Math.cos(2.33 * t),
       ])
     }
-  for (let i = 0; i < 21; i++)
-    for (let j = 0; j < 3; j++) {
-      const t = i + j * 23
-      leaf.push([
-        21.73 + i * 0.32 + 0.09 * Math.sin(t),
-        turf,
-        137.68 + j * 0.394 + 0.104 * Math.cos(t * 4.1),
-        2.12 + 0.31 * Math.sin(t * 3),
-        7.44 + 1.34 * Math.cos(t * 8) + 0.68 * Math.cos(i * 1.26),
-      ])
-    }
+  sow('geranium', ribbon)
+  sow('daisy', white)
+  for (let i = 0; i < 9; i++) bush(22.0 + i * 0.75, 138.25 + 0.2 * Math.cos(i * 4.1), 0.5, 1.95 + 0.4 * Math.cos(i * 1.9))
   // The dark, low planting beneath the paired shafts is clear in June.
   // Leave the end of this run out of the oblique September foreground.
-  for (let i = 0; i < 41; i++)
-    for (let j = 0; j < 2; j++) {
-      const t = i * 2 + j
-      leaf.push([
-        19.48 + j * 0.32 + 0.086 * Math.cos(t * 7),
-        turf,
-        152.36 + i * 0.303 + 0.083 * Math.cos(t * 4.54),
-        1.53 + 0.21 * Math.cos(t * 8),
-        2.1 + 0.54 * Math.sin(t * 3.41),
-      ])
-    }
-  add([...creamBeds, ...goldBeds], 'lawn and tubs', true)
-  add(leaf, 'shrubbery', false)
+  for (let i = 0; i < 19; i++) bush(19.62 + 0.12 * Math.cos(i * 7), 152.6 + i * 0.65, 0.42, 0.72 + 0.13 * Math.sin(i * 3.4))
 }
