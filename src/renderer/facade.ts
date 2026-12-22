@@ -325,8 +325,8 @@ if(kind!=PLAIN){
       scale=.62;relief=1.9;finishRough=.93;
     }else if(skin==COAT){
       scale=.9;relief=.7;tint=.35;finishRough=.93;
-      // A lime coat returns more light than the staff around it.
-      diffuseColor.rgb*=1.03;
+      // A shade off white, or it burns out in full sun.
+      diffuseColor.rgb*=.92;
     }else if(skin==STONE){
       layer=1.;scale=.42;relief=.75;finishRough=.86;
       if(box){
