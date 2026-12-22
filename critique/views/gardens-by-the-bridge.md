@@ -320,6 +320,19 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 6. Pergola lost its foliage and the main window its dark glass
 7. Hedges are too bright a green
 
+**lambert 68e6dcfc, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. Gilded group is a faceless clay figure on a plain drum; the plate has a taller mass over tiers of scalloped drapery
+2. White figure has rows of equal pyramid studs, a disjointed torso and wrinkled skin
+3. Frieze rings are flat and biscuit coloured; the plate's glint and vary
+4. Jars narrow at the neck, the plate's have broad shoulders
+5. A slab of building at the upper left edge and a pale block at the lower left are stray
+6. Flower trough seems to float; smooth turf below it
+7. Chairs are too large, straddle the kerb and crowd the statue
+8. Curtains are opaque stripes instead of dark reflecting glass; paving nearly washed out
+
 **Next:** The right foreground: a broad lawn with a curved pale kerb, a tall leafy shrub at the edge and two chairs overlapping on the grass. The scene has a small smooth green oval lying on the slabs like a mat, with the chairs square to the view on bare paving.
 
 ## A45587S

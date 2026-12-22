@@ -246,3 +246,5 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45514, pergola garden                             | esplanade 6f66714b | c3936dff       | tie           | new, narrowly  | kept; this judge graded both 2.5. The pink shrubs hide the steps    |
 | A45549S, the patterned gable house from the road   | esplanade 6f66714b | 36675529       | new           | new            | kept, 3 to 2: pergola, conifers and hedge stand right               |
 | A45591S, Lambert's garden to the south             | lambert 68e6dcfc   | 804dbd7b       | new           | new, narrowly  | kept, 3.5 to 3: shafts, lean-to and lamp; the statue still fails    |
+| A45578S, the avenue by the patterned gable house   | esplanade 6f66714b | 36675529       | new           | new            | kept, 3 to 2, best in all eight pictures                            |
+| A45572S, La Maîtrise, north terrace                | lambert 68e6dcfc   | 804dbd7b       | new           | new, narrowly  | kept, still 2.5: flower bed, kerb and frieze                        |

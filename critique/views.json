@@ -5068,6 +5068,32 @@
      "Hedges are too bright a green"
     ],
     "holds": "Without walking views. Won against release 12."
+   },
+   {
+    "release": "lambert 68e6dcfc",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Gilded group is a faceless clay figure on a plain drum; the plate has a taller mass over tiers of scalloped drapery",
+     "White figure has rows of equal pyramid studs, a disjointed torso and wrinkled skin",
+     "Frieze rings are flat and biscuit coloured; the plate's glint and vary",
+     "Jars narrow at the neck, the plate's have broad shoulders",
+     "A slab of building at the upper left edge and a pale block at the lower left are stray",
+     "Flower trough seems to float; smooth turf below it",
+     "Chairs are too large, straddle the kerb and crowd the statue",
+     "Curtains are opaque stripes instead of dark reflecting glass; paving nearly washed out"
+    ],
+    "holds": "Without walking views. Won against 804dbd7b: the left bank has its bed and block kerb, the frieze meets the white building."
    }
   ],
   "pictures": [
@@ -8861,6 +8887,32 @@
      "A glass-like obelisk stands at the end of the road that the plate does not show"
     ],
     "holds": "Dense dark evergreen cones in the plate's rhythm, and small roof tiles with faint grey bands."
+   },
+   {
+    "release": "esplanade 6f66714b",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The open trodden path between the two beds has almost vanished",
+     "Restaurant sign stands left of its place",
+     "Black spikes stick through the box edging; lawn is tufts on a flat sheet with ruler-cut rectangles",
+     "Flowers bury the foot of the lamp",
+     "Lyon pavilion is smooth grey plaster; its carved relief is a soft swelling",
+     "Ridge knobs like beads, boxy dormers, flat dark void under the left eave",
+     "Road is blotchy beige; the raised block kerb should be a flat pale strip",
+     "Glass fountain at the left is not in the plate"
+    ],
+    "holds": "Without walking views. Won directly against last night (36675529) in all eight pictures: 3 to 2."
    }
   ],
   "pictures": [

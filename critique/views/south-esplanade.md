@@ -686,62 +686,6 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The child on the ball is a peg with a knob for a head and no legs. The plate has a real child, larger, whose head rises above the pergola beam.
 
-## A45578S
-
-**Mulhouse and Lyon** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45578S.webp" width="300" alt="Photograph A45578S"> | <img src="../../critique/pictures/A45578S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45578S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45578S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 50 | 50 | 42 |
-
-**release 8, first look: 2 of 4 off**
-
-1. The planting is wrong in shape. The photograph has a dense, dark, upright hedge and tall smooth clipped cones; the scene has loose, bright sprawling bushes that swallow the sign's legs, and small ragged conifers.
-2. The road and its edge look bare and artificial. The photograph has dark wet paving with reflections, a worn pale kerb and a grass strip beside the bed; the scene has a blank pale road, a clean block kerb and a patchwork gutter, with no grass. *Does not count: the wet road. The kerb and grass strip still count.*
-3. The house's left end is wrong. The photograph has a slim, pale curved roof edge close to a white and grey glazed front; the scene has a wide dark overhang sweeping far out to the left and heavy blue timbers. The roof also carries large blue patches where the photograph has thin even bands.
-
-**south esplanade 1b87531d, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The front of the garden is one huge even flower bed behind a tall new kerb and a strip of yellow spikes. The plate has a wide pale trodden path curving between two beds, short worn turf and a low crumbling road edge.
-2. The evergreens along the avenue are thin feathery saplings in a clump. The plate has large dense clipped cones, well apart, the nearest about two fifths as tall as the lamp.
-3. Lyon is murky grey beige with cloudy blotches, and its lit and shaded sides are one tone. In the plate it is brilliant white with a crisp change at the corner.
-4. The road is a pale beige sheet, lighter than some walls; the plate has it dark. The sky in the main view is blank white.
-5. The roof has thick dark bands with stepped clusters and a dark bib under each dormer. The plate has thin broken courses of grey-blue tiles and a few faint patches.
-6. The left roof edge is a huge near-black empty underside; the plate has a pale narrow eave in two stages. The dormers are boxes with zigzags; in the plate they are small open frames under deep hoods.
-7. The climbers are loose chips over bare pillars; the plate has thick shaggy masses that merge with the shrubs below.
-8. The hanging sign is one heavy woven board; the plate has two light openwork panels with scalloped edges.
-9. The notice board stands in front of a niche of Lyon; in the plate it stands farther right, before the hedge by the house.
-10. The fountain column shows at the far left, where the plate has only a low pale block, and the Invalides is washed out where the plate has a dark solid shape.
-11. The hedge stands on bare stems with daylight under it, and black cores show in the evergreens.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Tiled roof and dormers | fail | fail | Heavy blue bands and bibs; box dormers. |
-| Blue timbers and bay | fail | fail | A black slab under the eave and a solid woven sign. |
-| Stepped pavilion of Lyon | fail | fail | Murky grey walls with blotches. |
-| Pergola and its climbers | fail | fail | Loose chips on bare pillars. |
-| Flower beds and hedge | fail | fail | Yellow spikes with a ruler edge; the path is a sliver. |
-| Lamps and pointed evergreens | fail | fail | A feathery sapling where a big clipped cone stands. |
-| Road, kerb and the Invalides | fail | fail | A pale beige road and a washed-out dome. |
-
-**3ddb1796, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. Far too few red and white blooms: the far bed is almost green where the plate is solid red, and the near bed is a pale leaf mass
-2. The yellow climber on the pergola is gone and its pillars are too bare
-3. Muddy brown shade on the main roof slope and on the pavilion's middle tier
-4. A white jagged dashed line runs along the bed's edge, with black sticks poking out and plank-like soil
-5. The timbers are dark teal with spotted panels where the plate has pale blue-grey and plain cream
-6. The kerb is a raised moulded block where the plate has a flat, pale, worn edge with an open sandy entrance; the road is blank
-7. Pavilion walls, pergola pillars and lamp shafts are over-smooth in one tone, and the relief is a soft lump
-8. A glass-like obelisk stands at the end of the road that the plate does not show
-
-**Next:** The front of the garden is one huge even flower bed behind a tall new kerb and a strip of yellow spikes. The plate has a wide pale trodden path curving between two beds, short worn turf and a low crumbling road edge.
-
 ## A45560S
 
 **Louvre · From the avenue** · matters 4 of 5
@@ -1185,6 +1129,75 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 3 · light 2.5 · 
 | Near the paving | fail |  | A straight seam with a dashed edge. |
 
 **Next:** Carve the real flower relief and draped crowns on the urns.
+
+## A45578S
+
+**Mulhouse and Lyon** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45578S.webp" width="300" alt="Photograph A45578S"> | <img src="../../critique/pictures/A45578S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45578S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45578S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 50 | 50 | 42 |
+
+**release 8, first look: 2 of 4 off**
+
+1. The planting is wrong in shape. The photograph has a dense, dark, upright hedge and tall smooth clipped cones; the scene has loose, bright sprawling bushes that swallow the sign's legs, and small ragged conifers.
+2. The road and its edge look bare and artificial. The photograph has dark wet paving with reflections, a worn pale kerb and a grass strip beside the bed; the scene has a blank pale road, a clean block kerb and a patchwork gutter, with no grass. *Does not count: the wet road. The kerb and grass strip still count.*
+3. The house's left end is wrong. The photograph has a slim, pale curved roof edge close to a white and grey glazed front; the scene has a wide dark overhang sweeping far out to the left and heavy blue timbers. The roof also carries large blue patches where the photograph has thin even bands.
+
+**south esplanade 1b87531d, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The front of the garden is one huge even flower bed behind a tall new kerb and a strip of yellow spikes. The plate has a wide pale trodden path curving between two beds, short worn turf and a low crumbling road edge.
+2. The evergreens along the avenue are thin feathery saplings in a clump. The plate has large dense clipped cones, well apart, the nearest about two fifths as tall as the lamp.
+3. Lyon is murky grey beige with cloudy blotches, and its lit and shaded sides are one tone. In the plate it is brilliant white with a crisp change at the corner.
+4. The road is a pale beige sheet, lighter than some walls; the plate has it dark. The sky in the main view is blank white.
+5. The roof has thick dark bands with stepped clusters and a dark bib under each dormer. The plate has thin broken courses of grey-blue tiles and a few faint patches.
+6. The left roof edge is a huge near-black empty underside; the plate has a pale narrow eave in two stages. The dormers are boxes with zigzags; in the plate they are small open frames under deep hoods.
+7. The climbers are loose chips over bare pillars; the plate has thick shaggy masses that merge with the shrubs below.
+8. The hanging sign is one heavy woven board; the plate has two light openwork panels with scalloped edges.
+9. The notice board stands in front of a niche of Lyon; in the plate it stands farther right, before the hedge by the house.
+10. The fountain column shows at the far left, where the plate has only a low pale block, and the Invalides is washed out where the plate has a dark solid shape.
+11. The hedge stands on bare stems with daylight under it, and black cores show in the evergreens.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tiled roof and dormers | fail | fail | Heavy blue bands and bibs; box dormers. |
+| Blue timbers and bay | fail | fail | A black slab under the eave and a solid woven sign. |
+| Stepped pavilion of Lyon | fail | fail | Murky grey walls with blotches. |
+| Pergola and its climbers | fail | fail | Loose chips on bare pillars. |
+| Flower beds and hedge | fail | fail | Yellow spikes with a ruler edge; the path is a sliver. |
+| Lamps and pointed evergreens | fail | fail | A feathery sapling where a big clipped cone stands. |
+| Road, kerb and the Invalides | fail | fail | A pale beige road and a washed-out dome. |
+
+**3ddb1796, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Far too few red and white blooms: the far bed is almost green where the plate is solid red, and the near bed is a pale leaf mass
+2. The yellow climber on the pergola is gone and its pillars are too bare
+3. Muddy brown shade on the main roof slope and on the pavilion's middle tier
+4. A white jagged dashed line runs along the bed's edge, with black sticks poking out and plank-like soil
+5. The timbers are dark teal with spotted panels where the plate has pale blue-grey and plain cream
+6. The kerb is a raised moulded block where the plate has a flat, pale, worn edge with an open sandy entrance; the road is blank
+7. Pavilion walls, pergola pillars and lamp shafts are over-smooth in one tone, and the relief is a soft lump
+8. A glass-like obelisk stands at the end of the road that the plate does not show
+
+**esplanade 6f66714b, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The open trodden path between the two beds has almost vanished
+2. Restaurant sign stands left of its place
+3. Black spikes stick through the box edging; lawn is tufts on a flat sheet with ruler-cut rectangles
+4. Flowers bury the foot of the lamp
+5. Lyon pavilion is smooth grey plaster; its carved relief is a soft swelling
+6. Ridge knobs like beads, boxy dormers, flat dark void under the left eave
+7. Road is blotchy beige; the raised block kerb should be a flat pale strip
+8. Glass fountain at the left is not in the plate
+
+**Next:** The front of the garden is one huge even flower bed behind a tall new kerb and a strip of yellow spikes. The plate has a wide pale trodden path curving between two beds, short worn turf and a low crumbling road edge.
 
 ## A47963
 
