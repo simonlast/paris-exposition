@@ -50,7 +50,7 @@ Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/british
 
 - Walk in through the street door, past the pottery columns and down the gallery between its bays. Walls and furniture you meet are in `britishHit`, floors in `britishHeight`.
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
-- The cotton ceiling and the blinds cast no shadow, so the light bakes treat them as open. Turn that off and the rooms go black.
+- The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
 
