@@ -5787,6 +5787,31 @@
       "worst": "A straight seam with a dashed edge."
      }
     ]
+   },
+   {
+    "release": "release-20",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The great wine tower at the right is missing: an apartment block and a thin spire stand there. Check the camera's direction or the tower's place",
+     "Urn carving is soft dimples with polygonal spirals and saw-toothed dark edges; the plate has a cut floral panel",
+     "Figure on the arch is a glossy faceless mannequin in another pose; the arch is blotched brown, not small masonry",
+     "Paving is a smooth beige sheet with stains; the plate shows setts",
+     "Missing: lamp post, small kiosk beyond the arch, second full bush, low pylons before the pavilion",
+     "Heavy rope swags hang in the arch; hedges and topiary by the pavilion are not in the plate",
+     "Leaves are too vivid and even; plinths lack the upright run-off streaks"
+    ],
+    "holds": "Without walking views. Won against release 11 for its trees and bush: accuracy narrowly, beauty clearly."
    }
   ],
   "pictures": [

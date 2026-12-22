@@ -1199,6 +1199,18 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 3 · light 2.5 · 
 | Near the arch | fail |  | A doll with an egg for a head. |
 | Near the paving | fail |  | A straight seam with a dashed edge. |
 
+**release 20, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The great wine tower at the right is missing: an apartment block and a thin spire stand there. Check the camera's direction or the tower's place
+2. Urn carving is soft dimples with polygonal spirals and saw-toothed dark edges; the plate has a cut floral panel
+3. Figure on the arch is a glossy faceless mannequin in another pose; the arch is blotched brown, not small masonry
+4. Paving is a smooth beige sheet with stains; the plate shows setts
+5. Missing: lamp post, small kiosk beyond the arch, second full bush, low pylons before the pavilion
+6. Heavy rope swags hang in the arch; hedges and topiary by the pavilion are not in the plate
+7. Leaves are too vivid and even; plinths lack the upright run-off streaks
+
 **Next:** Carve the real flower relief and draped crowns on the urns.
 
 ## A45578S
