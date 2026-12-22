@@ -109,10 +109,10 @@ test('Gallery · both arcade ends open between the piers and the eastern edge st
   // Eye-height contacts on both flanks and at the far end of plot 50.
   for (const [x, z] of [
     [59.61, 145.4],
-    [68.8, 141],
-    [69.3, 136.4], // within the walking buffer of an eastern pier
+    [67.6, 141],
+    [68.1, 129.9], // within the walking buffer of an eastern pier
     [62.8, 236.1],
-    [69.3, 120.3],
+    [68.1, 113.8],
     [56.8, 229.25],
     [68.1, 233.6],
   ])

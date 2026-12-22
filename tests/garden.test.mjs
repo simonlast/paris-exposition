@@ -244,7 +244,7 @@ test('Pomone pierced gallery and flowering strips use a bounded set of instanced
     profile = 0
   const hedge = []
   const mWorld = new T.Matrix4()
-  const seats = pomoneSeats.filter(([x]) => x < 26)
+  const seats = pomoneSeats.filter(([x]) => x < 27.2)
   assert.equal(seats.length, 2)
   scene.traverse((m) => {
     // Account for each addition independently from the established garden.
@@ -382,7 +382,7 @@ function checkHedge(hedge) {
   for (const y of tops) assert.ok(Math.abs(y - 1463) < 9, 'hedge crown ' + tops)
   for (const u of [-12, -11, -10, -9, -8]) {
     for (const r of [4.95, 7.1]) {
-      const x = 40.08 - (r + u) / Math.SQRT2,
+      const x = 41.28 - (r + u) / Math.SQRT2,
         z = 117.42 + (u - r) / Math.SQRT2
       assert.ok(walkable(x, z), 'blocked path ' + [u, r])
     }
@@ -442,7 +442,7 @@ test('Pomone · the dark tie weaves through the scrolls and the fan clears its p
   function crown(i, radius) {
     const a = (i * Math.PI) / 26
     const p = probe(2.18 + radius * Math.cos(a), 5.074 + radius * Math.sin(a))
-    return (56.8 - p.point.x) / 1.3
+    return (58 - p.point.x) / 1.3
   }
   for (let i = 8; i <= 18; i++) {
     for (const radius of [0.315, 0.366, 0.412]) assert.ok(crown(i, radius) < 0.346)

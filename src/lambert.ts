@@ -1,7 +1,15 @@
 import * as T from 'three'
 import { box, drum, group, relief } from './kit.ts'
 import { beaconForm, lambertStand } from './lambertStand.ts'
-import { bush, cone, fringe, mound, petals, sow, sward } from './gardens.ts'
+import {
+  grow,
+  pelargoniumTub,
+  pottedPelargoniums,
+  thicket,
+  type Seedling,
+  type Species,
+} from './bedding.ts'
+import { fringe, sward } from './gardens.ts'
 import {
   annexEdge,
   annexFar,
@@ -73,7 +81,7 @@ function kerb(line: Point[]) {
       box(0, -0.015, 0.05, length + 0.1, 0.167, 0.19, cream)
       box(0, -0.015, -0.1, length + 0.1, 0.13, 0.13, cream)
     })
-    fringe(a, b, turf)
+    fringe(a, b, turf, a[0] < 20 && b[0] < 20 ? 3.4 : 0.5)
   }
 }
 
@@ -186,100 +194,183 @@ export function lambert() {
   })
 }
 
-type Plant = [number, number, number, number, number?]
 // Loose rows of single plants on the slope of the lawn. Drifts, not stripes.
 function drift(
+  kind: Species,
   from: Point,
   to: Point,
   pitch: number,
   size: number,
   colours: number[],
-  sink = 0,
-): Plant[] {
+  open: (u: number, v: number) => boolean = () => true,
+  shade = 0,
+) {
   const nu = Math.max(1, Math.round((to[0] - from[0]) / pitch)),
     nv = Math.round((to[1] - from[1]) / pitch)
-  const at: Plant[] = []
+  const plants: Seedling[] = []
   for (let i = 0; i < nv; i++)
     for (let j = 0; j < nu; j++) {
       const k = i * 31 + j * 17
-      const u = from[0] + ((j + 0.5 + 0.38 * Math.sin(k * 1.7)) / nu) * (to[0] - from[0]),
+      // Both edges of the band wander.
+      const wide = 1 + 0.2 * Math.sin(i * 0.61) + 0.12 * Math.sin(i * 1.7)
+      const s = ((j + 0.5) / nu - 0.5) * wide + 0.5 + (0.3 * Math.sin(k * 1.7)) / nu
+      const u = from[0] + s * (to[0] - from[0]),
         v = from[1] + ((i + 0.5 + 0.38 * Math.cos(k * 2.3)) / nv) * (to[1] - from[1])
-      at.push([
-        u,
-        turf(u, v) - sink,
-        v,
-        size * (1 + 0.24 * Math.sin(k * 4.7)),
-        colours[Math.abs(k * 7 + i) % colours.length],
-      ])
+      if (!open(u, v)) continue
+      const grown = size * (1 + 0.24 * Math.sin(k * 4.7))
+      // Colours gather in drifts of a metre or two.
+      const drift = Math.floor(2 + 1.6 * Math.sin(i * 0.43 + j * 0.8)) + (k % 3 === 0 ? 1 : 0)
+      plants.push({
+        x: u,
+        y: turf(u, v) - 0.01,
+        z: v,
+        size: grown,
+        height: grown * (1 + 0.2 * Math.sin(i * 0.9 + j)),
+        turn: k * 2.4,
+        shade,
+        colour: colours[drift % colours.length],
+      })
     }
-  return at
+  grow(kind, plants)
 }
+// A thicket whose plants stand on the slope at its middle.
+type Loose = Omit<NonNullable<Parameters<typeof thicket>[4]>, 'y'>
+const shrubs = (kind: Species, a: Point, b: Point, count: number, options: Loose) =>
+  thicket(kind, a, b, count, { ...options, y: turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.02 })
+const tall = (kind: 'olive' | 'bronze', at: [u: number, v: number, size: number, height: number][]) =>
+  grow(
+    kind,
+    at.map(([u, v, size, height], i) => ({
+      x: u,
+      y: turf(u, v),
+      z: v,
+      size,
+      height,
+      turn: 2.3 * i + u,
+    })),
+  )
 
-// The east follows the June plates A45593S and A45591S: an orange ribbon, a
-// strip of lawn and a green hedge of shrubs. The west follows September in
-// A46194S and A46336S: dark red foliage, a blue band and pink heads behind.
+const scarlet = [0x9c2b22, 0x8c2220, 0xb04030],
+  salmon = [0xc6634a, 0xd98466, 0xb8503a, 0xe0a486]
 export function lambertPlanting() {
   each((garden) => {
+    const east = garden.name === 'east'
     for (const { u, v } of tubs[garden.name])
-      group(u, turf(u, v) - 0.02, v, 0, () =>
-        mound(0, 0, 0.86, { y: soil, rim: boxHeight + 0.02, rise: 0.36, drop: 0.2 }),
-      )
+      group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.87, { y: soil, rim: soil + 0.03 }))
     const base = turf(solitary.u, solitary.v) + step + cup - 0.03
-    sow(
-      'geranium',
-      cups.map(([a, b]): Plant => [solitary.u + a, base, solitary.v + b, 0.5, petals.pale[1]]),
+    pottedPelargoniums(
+      cups.map(([a, b]) => ({ x: solitary.u + a, y: base, z: solitary.v + b, radius: 0.085 })),
+      [0xd9764a, 0xe0b088, 0xc9543a],
     )
-    // The stand: a heap of trailing pelargoniums that hides its upper shelves.
-    const salmon = [0xc6634a, 0xd98466, 0xb8503a, 0xe0a486]
-    sow(
-      'geranium',
-      pots.flatMap(({ u, v, y }, i): Plant[] => [
-        [u, y - 0.02, v, 1.05 + 0.3 * Math.sin(i * 2.9), salmon[i % 4]],
-        ...(i % 2
-          ? [[u - 0.12, y + 0.04, v + 0.1, 0.85 + 0.2 * Math.cos(i), salmon[(i * 3) % 4]] as Plant]
-          : []),
-      ]),
-    )
-    if (garden.name === 'east') {
-      sow('geranium', drift([16.9, -10.8], [18.2, 9.6], 0.3, 0.75, [0xe0a02c, 0xd58a22, 0xe8b548]))
-      sow('daisy', drift([12.6, 1.4], [16.2, 12.6], 0.45, 1.2, [0xffffff]))
+    flowerStand(east ? scarlet : salmon)
+    if (east) {
+      // A45593S in June. A ragged ribbon of nasturtiums, and hollyhocks past
+      // their best that fill the corner and thin out towards the open lawn.
+      const gold = [0xe79a4c, 0xecc067, 0xdf7d40, 0xf0d58c, 0xd4683a]
+      drift('nasturtium', [17, -10.8], [18.1, 9.4], 0.27, 0.95, gold)
+      const cream = [0xf3efdc, 0xefe6b8, 0xf0dccb]
+      drift(
+        'hollyhock',
+        [12.7, 2.2],
+        [16.6, 12.4],
+        0.42,
+        0.82,
+        cream,
+        (u, v) =>
+          u > lawnEdge(v, garden.kerb)[0] + 0.4 && u < 13.9 + 0.23 * (v - 2.2) + 0.5 * Math.sin(v * 2),
+      )
     } else {
-      sow(
-        'geranium',
-        drift([16.2, -10.4], [17.9, 10.4], 0.3, 0.62, [0x5a211c, 0x6b2a22, 0x4c1a18], 0.06),
-      )
-      sow('geranium', drift([18.1, -8], [18.9, 8], 0.32, 0.66, [0x7d86c4, 0x98a0d2, 0x6a72b4]))
-      sow(
-        'geranium',
-        drift([19.2, -7.6], [21.2, 7.6], 0.42, 1.25, [0xc87468, 0xb85046, 0xdba79c, 0xc06a5c]),
-      )
+      // A46336S and A46194S in September: dark foliage plants nearly black
+      // against the lawn, a band of blue, then pink heads by the stand.
+      drift('foliage', [16.2, -10.4], [17.9, 10.4], 0.3, 0.6, scarlet, undefined, 0.75)
+      drift('pelargonium', [16.4, -10.2], [17.8, 10.2], 0.62, 0.62, [0x5a211c, 0x6b2a22, 0x7c2a22])
+      drift('pelargonium', [18.15, -7.9], [18.85, 7.9], 0.35, 0.62, [0x7d86c4, 0x98a0d2, 0x6a72b4])
+      drift('pelargonium', [19.3, -7.6], [21, 7.6], 0.5, 1.1, [0xc87468, 0xb85046, 0xdba79c, 0xc06a5c])
     }
-    // Shrubs before the trellis, and lower ones along the foot of the stand.
-    for (let i = 0; i < 34; i++) {
-      const v = -12.4 + i * 0.72
-      if (Math.abs(Math.abs(v) - 9) < 0.9) continue
-      const u = (Math.abs(v) > 6.5 ? 20.35 : 21) + 0.25 * Math.sin(i * 7)
-      bush(u, v, 0.42, (Math.abs(v) > 6.5 ? 0.56 : 0.74) + 0.16 * Math.sin(i * 3.4), turf(u, v))
-    }
-    // Two slender columns stand between the shafts at either end.
     for (const s of [-1, 1]) {
-      cone(22.1, s * 6.35, 0.36, 2.55 + 0.2 * s, turf(22.1, 6.35))
-      for (let i = 0; i < 9; i++) {
-        const u = 24.4 + i * 0.82
-        const v = s * (9.4 + 0.5 * Math.sin(i * 2.1))
-        bush(u, v, 0.75, 2.2 + 0.8 * Math.sin(i * 1.9 + s), turf(u, v))
-      }
-      for (let i = 0; i < 4; i++) {
-        const u = 25.3 + 0.8 * Math.sin(i * 3),
-          v = s * (1.4 + i * 1.9)
-        bush(u, v, 0.9, 2.7 + 0.7 * Math.cos(i * 2.6 + s), turf(u, v))
-      }
+      // Waist-high shrubs before the shafts and round the plinths, dark
+      // evergreens under the shafts, and red heads between the two.
+      if (east)
+        shrubs('privet', [20.2, s * 4], [20.5, s * 7.8], 13, { size: 0.9, depth: 0.8, uneven: 0.24 })
+      shrubs('privet', [20.4, s * 10.2], [20.7, s * 12.6], 8, { size: 0.86, depth: 0.7, uneven: 0.24 })
+      shrubs('pelargonium', [21, s * 6], [21.1, s * 9.6], 10, {
+        size: 1.6,
+        depth: 0.4,
+        uneven: 0.25,
+        colours: east ? scarlet : salmon,
+      })
+      shrubs('laurel', [22.2, s * 6], [22.3, s * 9.4], 8, { size: 0.62, depth: 0.4, uneven: 0.3 })
+      // Behind the seven rosettes at either end.
+      shrubs('laurel', [23.6, s * 10.4], [29.8, s * 10.4], 12, { size: 0.95, depth: 0.5, uneven: 0.25 })
+      tall('olive', [
+        [24.4, s * 9.7, 0.85, 0.72],
+        [25.9, s * 9.8, 1, 0.9],
+        [27.6, s * 9.6, 0.95, 0.66],
+        [29.2, s * 9.8, 0.9, 0.82],
+      ])
+      // The green ground of A46194S, close behind the stand.
+      tall(s > 0 ? 'bronze' : 'olive', [
+        [25, s * 1.4, 0.9, 0.7],
+        [25.7, s * 3.6, 1, 0.8],
+        [25.1, s * 5.9, 0.9, 0.64],
+      ])
     }
-    // Behind the seven rosettes of the annex.
-    for (let i = 0; i < 9; i++) {
-      const u = 23.3 + i * 0.7,
-        v = -25.35 + 0.2 * Math.cos(i * 4.1)
-      bush(u, v, 0.62, 2.1 + 0.6 * Math.cos(i * 1.9), turf(u, v))
-    }
+    shrubs('laurel', [21.3, -2.7], [21.3, 2.7], 15, { size: east ? 0.62 : 0.4, depth: 0.3, uneven: 0.3 })
+    // A47096S, behind the annex and round the recess: airy shrubs of three
+    // to four metres, olive to the west and reddish in the middle.
+    const [behind, screen] = [-25.35, -24.75]
+    tall('olive', [
+      [18.9, -26, 0.8, 0.86],
+      [19.5, -26, 0.9, 1.04],
+      [20.4, -26, 0.8, 0.84],
+      [22.9, behind, 0.9, 0.8],
+      [23.6, behind, 0.85, 0.72],
+      [27.2, behind, 1.05, 1.1],
+      [28.1, behind, 0.95, 0.94],
+      [28.9, behind, 0.85, 0.68],
+    ])
+    tall('bronze', [
+      [24.4, behind, 0.9, 0.86],
+      [25.2, behind, 1.05, 1.06],
+      [25.9, behind, 1, 1.18],
+      [26.6, behind, 1, 0.98],
+    ])
+    shrubs('laurel', [22.9, screen], [29.3, screen], 16, { size: 1.12, depth: 0.3, uneven: 0.14 })
+    shrubs('laurel', [22.8, -24.35], [29.1, -24.35], 13, { size: 0.86, depth: 0.2, uneven: 0.18 })
+    shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
+    shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
+      size: 1.25,
+      depth: 0.5,
+      uneven: 0.35,
+      colours: [0xecc4a8, 0xf0e4d2, 0xefe2d6, 0xe3a27c],
+    })
   })
+}
+
+// Pelargoniums heaped shelf upon shelf to a peak before the scalloped panel,
+// their stems hanging over the pots.
+function flowerStand(colours: number[]) {
+  const heads: Seedling[] = [],
+    leaves: Seedling[] = []
+  const wave = (i: number, k: number) => Math.sin(i * k + 1.3 * k)
+  const lowest = Math.min(...pots.map((p) => p.y))
+  for (const [i, { u, v, y }] of pots.entries()) {
+    const edge = y < lowest + 0.25
+    const lean = (out: number) => new T.Vector3(-out, 1, 0.3 * wave(i, 5.1)).normalize()
+    const colour = colours[i % colours.length]
+    const plant = { x: u, y: y - 0.01, z: v, size: 1.02 + 0.16 * wave(i, 2.7), turn: i * 2.4, colour }
+    // Every third pot is between flushes.
+    const lot = i % 3 === 1 ? leaves : heads
+    lot.push({ ...plant, height: 1 + 0.2 * wave(i, 1.9), tilt: lean(0.28) })
+    if (i % 3 || !edge)
+      leaves.push({
+        ...plant,
+        size: 0.85,
+        height: 0.78 + 0.2 * wave(i, 3.3),
+        turn: i,
+        tilt: lean(edge ? 1.5 + 0.9 * wave(i, 0.8) : 0.9),
+      })
+  }
+  grow('pelargonium', heads)
+  grow('foliage', leaves)
 }

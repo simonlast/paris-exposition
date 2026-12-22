@@ -24,7 +24,7 @@ export const pomoneSeats = [
 // A45587S shows a crown above the cornice and foliage in the first
 // visible opening. A47152S excludes a crown above the end fascia.
 // The two sight lines bound the depth without locating the trunk exactly.
-export const pomoneTree = { x: 63.79, z: 95.39, lean: 0.063, height: 15.07, width: 0.8, angle: 4.6 }
+export const pomoneTree = { x: 64.99, z: 101.89, lean: 0.063, height: 15.07, width: 0.8, angle: 4.6 }
 // Front right of A47152S. The visible widths, heights and sight lines
 // constrain the crowns more directly than their distance from the lens.
 // Two visible rims in the October exposures. Foot levels are obscured.

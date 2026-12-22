@@ -20,7 +20,7 @@ import {
   western,
 } from '../src/lambertSites.ts'
 import { beaconForm, rosetteForm } from '../src/lambertStand.ts'
-import { planted } from '../src/gardens.ts'
+import { seedlings } from '../src/bedding.ts'
 import { flush } from '../src/kit.ts'
 import { places, inside, walkable } from '../src/model.ts'
 import { hitsLife } from '../src/life/sites.ts'
@@ -30,7 +30,7 @@ import { lens } from '../tools/lens.mjs'
 lambert()
 lambertPlanting()
 // Read the plants before the garden is drawn.
-const roots = planted().flatMap(({ kind, sprouts }) => sprouts.map((s) => ({ ...s, kind })))
+const roots = seedlings().flatMap(({ species: kind, plants }) => plants.map((s) => ({ ...s, kind })))
 flush(new T.Scene(), new T.MeshBasicMaterial())
 
 const camera = (id) => {
@@ -110,9 +110,9 @@ test('Lambert · every root meets turf, soil or a pot and nobody walks among the
     const [u, v] = locate(garden, x, z)
     const floor = turf(u, v)
     assert.ok(y > floor - 0.09 && y < 4, `${kind} ${u} ${y} ${v}`)
-    if (kind !== 'grass') assert.ok(!walkable(x, z), `${kind} on the walk at ${x} ${z}`)
+    if (kind !== 'sward') assert.ok(!walkable(x, z), `${kind} on the walk at ${x} ${z}`)
     // Flowers rooted above the lawn stand in a tub, in a pot or on the shaft.
-    if (kind !== 'geranium' || y < floor + 0.1) continue
+    if ((kind !== 'pelargonium' && kind !== 'foliage') || y < floor + 0.1) continue
     const seat =
       tubs[garden.name].some((t) => Math.hypot(u - t.u, v - t.v) < tubRadius * 1.1) ||
       pots.some((p) => Math.hypot(u - p.u, v - p.v) < 0.2 && Math.abs(y - p.y) < 0.1) ||
