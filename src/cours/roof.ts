@@ -162,3 +162,69 @@ export function capping(f: Form, x: number, y: number, z: number, w: number, d: 
     )
   }
 }
+
+export type Ribbed = {
+  from: number
+  to: number // along the ridge, from > to
+  y: number // underside at the eaves
+  rise: number
+  hip: number // length of the sloping ends
+  edge: (side: number, z: number) => number // eave on either side of the ridge
+  turns: number[] // z where the outline bends or steps
+}
+// Dark sheets with a rib at every joint, thin at the eaves.
+export function ribbedRoof(f: Form, { from, to, y, rise, hip, edge, turns }: Ribbed) {
+  const dark = 0x66655f,
+    thick = 0.09
+  const stops = [from, from - hip, to + hip, to, ...turns].sort((a, b) => b - a)
+  const seams: number[] = [from]
+  for (let i = 1; i < stops.length; i++) {
+    const n = Math.max(1, Math.round((stops[i - 1] - stops[i]) / 0.62))
+    for (let k = 1; k <= n; k++) seams.push(stops[i - 1] + ((stops[i] - stops[i - 1]) * k) / n)
+  }
+  const cut = (from + to) / 2
+  const wide = (s: number, z: number) => (z > cut ? edge(s, from - 1e-3) : edge(s, to + 1e-3))
+  for (const s of [-1, 1]) {
+    // Slopes ignore the recesses, so the sheets stay flat beside them.
+    const full = Math.max(edge(s, from - 1e-3), edge(s, to + 1e-3))
+    const top = (x: number, z: number) => {
+      const end = Math.min(from - z, z - to) / hip
+      return y + thick + rise * Math.max(0, Math.min(1, end, (full - x) / full))
+    }
+    const flip = (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => (s > 0 ? f.quad(a, b, c, d) : f.quad(b, a, d, c))
+    for (let i = 1; i < seams.length; i++) {
+      const [z0, z1] = [seams[i - 1], seams[i]]
+      if (z0 - z1 < 1e-3) continue
+      const [a, b] = [edge(s, z0 - 1e-3), edge(s, z1 + 1e-3)]
+      const ridge = (z: number) => full * (1 - Math.min(1, (from - z) / hip, (z - to) / hip))
+      const [p, q] = [Math.min(a, ridge(z0)), Math.min(b, ridge(z1))]
+      f.use('zinc', dark, f.vary(0.09))
+      const v = (x: number, z: number): XYZ => [s * x, top(x, z), z]
+      if (p > 0.01 || q > 0.01) flip(v(0, z0), v(p, z0), v(q, z1), v(0, z1))
+      flip(v(p, z0), v(a, z0), v(b, z1), v(q, z1))
+      // Ribs stop at the hips. The ends carry their own, running the other way.
+      f.use('zinc', dark, 1.25 * f.vary(0.06))
+      if (i < seams.length - 1 && b - q > 0.1 && Math.abs(edge(s, z1 - 1e-3) - b) < 0.2)
+        roll(f, v(q, z1), v(b, z1), 0.03)
+      if (b > full - 2 || a > full - 2) {
+        // Thin edge and its underside.
+        f.use('metal', 0x3b352f)
+        flip([s * a, y, z0], [s * b, y, z1], v(b, z1), v(a, z0))
+        const wall = Math.min(a, b) - 0.9
+        flip([s * wall, y, z0], [s * wall, y, z1], [s * b, y, z1], [s * a, y, z0])
+      }
+    }
+    for (const [z, d] of [
+      [from, -1],
+      [to, 1],
+    ]) {
+      const w = wide(s, z)
+      f.use('zinc', dark, 1.25)
+      for (let x = 0.31; x < w - 0.1; x += 0.62)
+        roll(f, [s * x, top(x, z), z], [s * x, y + thick + (rise * (full - x)) / full, z + d * hip * (1 - x / full)], 0.03)
+      f.use('metal', 0x3b352f)
+      f.box((s * w) / 2, y, z + d * 0.02, w, thick, 0.04)
+      f.box((s * w) / 2, y - 0.01, z + d * 0.5, w, 0.02, 1)
+    }
+  }
+}

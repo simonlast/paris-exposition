@@ -87,6 +87,9 @@ function exposure(id: string) {
         sky: 0.95,
         environment: 0.8,
       }
+    // Late August morning, the avenue side still in its own shade.
+    case 'A46147S':
+      return { sun: paris(240, 9.4), haze: 0.8, strength: 1.5, sky: 0.85, environment: 0.7 }
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 2.2, sky: 0.95, environment: 0.8 }
     // The low prow is lit from its left in June and from ahead in September.

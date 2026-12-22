@@ -265,6 +265,81 @@ export function gardenChair(f: Form, x: number, z: number, bearing: number) {
   })
 }
 
+// Three gabled lights side by side behind a broad pale rim, with a dark gutter
+// all round, as the aerial photograph of 24 May 1925 shows them. Their glass
+// reads as bright as the plaster, so it is taken as whitened. The bars are
+// inferred.
+function skylights(f: Form) {
+  const { half, depth } = monaco
+  const [w, z0, z1] = [half + 0.02, -0.25, -depth + 0.02]
+  const [rim, y] = [1.0, at(7.58)]
+  const [inner, near, far] = [w - rim, z0 - rim + 0.35, z1 + rim]
+  f.use('plaster', pale)
+  for (const s of [-1, 1]) f.box(s * (w - rim / 2), y - 0.02, (z0 + z1) / 2, rim, 0.13, z0 - z1, 0.012)
+  f.box(0, y - 0.02, (z0 + near) / 2, 2 * inner, 0.13, z0 - near, 0.012)
+  f.box(0, y - 0.02, (z1 + far) / 2, 2 * inner, 0.13, far - z1, 0.012)
+  // Raised inner lip.
+  for (const s of [-1, 1]) f.box(s * (inner + 0.09), y, (near + far) / 2, 0.18, 0.24, near - far + 0.36, 0.01)
+  for (const z of [near + 0.09, far - 0.09]) f.box(0, y, z, 2 * inner + 0.02, 0.24, 0.18, 0.01)
+  f.use('zinc', 0x4c5254)
+  f.quad([-inner, y + 0.012, near], [inner, y + 0.012, near], [inner, y + 0.012, far], [-inner, y + 0.012, far])
+  const gutter = 0.42
+  const [a, b, c] = [inner - gutter, near - gutter, far + gutter]
+  const span = (2 * a) / 3,
+    rise = 0.62,
+    foot = y + 0.2
+  for (let i = 0; i < 3; i++) {
+    const x = (i - 1) * span
+    const long = b - c,
+      n = Math.round(long / 0.62)
+    for (const s of [-1, 1]) {
+      const at = (t: number, z: number, lift = 0): XYZ => [
+        x + s * (span / 2 - 0.05) * (1 - t),
+        foot + rise * t + lift,
+        z,
+      ]
+      f.use('zinc', 0x7b8385)
+      f.box(x + s * (span / 2 - 0.05), y, (b + c) / 2, 0.05, 0.21, long)
+      for (let k = 0; k < n; k++) {
+        const [p, q] = [b - (long * k) / n, b - (long * (k + 1)) / n]
+        f.use('plaster', 0xe4e6e0, f.vary(0.045))
+        for (const [t, u] of [
+          [0, 0.5],
+          [0.5, 1],
+        ]) {
+          const e = t ? 0 : 0.008
+          if (s > 0) f.quad(at(t, p, e), at(t, q, e), at(u, q), at(u, p))
+          else f.quad(at(t, q, e), at(t, p, e), at(u, p), at(u, q))
+        }
+        f.use('metal', 0xb9bebb)
+        f.bar(at(0, p, 0.012), at(1, p, 0.012), 0.03, 0.03)
+      }
+      f.bar(at(0, c, 0.012), at(1, c, 0.012), 0.03, 0.03)
+    }
+    f.use('zinc', 0x8d9597)
+    f.box(x, foot + rise - 0.01, (b + c) / 2, 0.16, 0.045, long + 0.06, 0.012)
+    f.use('plaster', plaster)
+    for (const [z, s] of [
+      [b, 1],
+      [c, -1],
+    ]) {
+      const g: XYZ[] = [
+        [x - span / 2 + 0.05, y, z],
+        [x + span / 2 - 0.05, y, z],
+        [x + span / 2 - 0.05, foot, z],
+        [x - span / 2 + 0.05, foot, z],
+      ]
+      const top: XYZ = [x, foot + rise, z]
+      if (s > 0) {
+        f.quad(g[0], g[1], g[2], g[3])
+        f.tri(g[3], g[2], top)
+      } else {
+        f.quad(g[1], g[0], g[3], g[2])
+        f.tri(g[2], g[3], top)
+      }
+    }
+  }
+}
 export function monacoPavilion() {
   const f = new Form(64)
   const { half, bay, depth, steps } = monaco
@@ -419,6 +494,21 @@ export function monacoPavilion() {
   f.box(0, at(7.48), 0.06, 2 * half + 0.12, 0.08, 0.62, 0.015)
   f.box(0, at(7.56), 0.12, 2 * half + 0.3, 0.13, 0.8, 0.02)
   f.box(0, at(top) - 0.25, -depth / 2, 2 * half + 0.05, 0.14, depth, 0.02)
+  skylights(f)
+  // Two tall openings in the west wall, seen only from the air.
+  for (const z of [-5, -7.2])
+    f.at(half - 0.14, 0, z, -90, () => {
+      const [w, y0, y1] = [0.45, at(0.7), at(4)]
+      f.use('glass', 0x1e2628)
+      f.box(0, y0, 0, 2 * w, y1 - y0, 0.03)
+      f.use('plaster', pale)
+      for (const x of [-w - 0.07, w + 0.07]) f.box(x, y0 - 0.06, 0.02, 0.14, y1 - y0 + 0.2, 0.1, 0.01)
+      f.box(0, y1, 0.02, 2 * w, 0.14, 0.1, 0.01)
+      f.box(0, y0 - 0.12, 0.05, 2 * w + 0.4, 0.12, 0.2, 0.012)
+      f.use('metal', 0x4a4f4e)
+      f.box(0, y0, 0.02, 0.05, y1 - y0, 0.04)
+      for (let i = 1; i < 4; i++) f.box(0, y0 + ((y1 - y0) * i) / 4, 0.02, 2 * w, 0.035, 0.04)
+    })
   // Terrace, three treads and the blocks that carry the jars.
   f.use('stone', stone)
   f.box(0, 0, steps / 2 - 0.55, 2 * half + 0.5, floor, 0.95 + 0.15, 0.014)
