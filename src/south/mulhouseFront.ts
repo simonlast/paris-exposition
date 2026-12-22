@@ -29,6 +29,62 @@ function cut(outline: P2[], x: number, deep: number, paint: Paint, holes: P2[][]
   const g = new T.ExtrudeGeometry(shape, { depth: deep, bevelEnabled: false, curveSegments: 1 })
   return painted(g.rotateY(Math.PI / 2).translate(x - deep, 0, cz), paint)
 }
+// Cast stone with its arrises rubbed round, darker towards the foot and streaked
+// where rain runs off.
+function worn(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  tone: number,
+  r = 0.014,
+) {
+  const q = Math.min(r, w / 3, h / 3, d / 3)
+  const nx = Math.max(2, Math.min(14, Math.round(w / 0.09))),
+    ny = Math.max(2, Math.min(14, Math.round(h / 0.09))),
+    nz = Math.max(2, Math.min(30, Math.round(d / 0.09)))
+  const g = new T.BoxGeometry(w, h, d, nx, ny, nz),
+    p = g.attributes.position,
+    n = g.attributes.normal,
+    c = new T.Color()
+  const v = new T.Vector3(),
+    inner = new T.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i)
+    // The outermost rows of points move in to the round of the arris.
+    const near = (a: number, half: number, step: number) =>
+      Math.abs(a) > half - 1e-6 ? a : Math.abs(a) > half - step * 1.01 ? Math.sign(a) * (half - q) : a
+    v.set(near(v.x, w / 2, w / nx), near(v.y, h / 2, h / ny), near(v.z, d / 2, d / nz))
+    inner.set(
+      clamp(v.x, -w / 2 + q, w / 2 - q),
+      clamp(v.y, -h / 2 + q, h / 2 - q),
+      clamp(v.z, -d / 2 + q, d / 2 - q),
+    )
+    v.sub(inner)
+    if (v.lengthSq() > 1e-12) {
+      v.normalize()
+      n.setXYZ(i, v.x, v.y, v.z)
+      v.multiplyScalar(q)
+    }
+    v.add(inner)
+    const lump =
+      0.0016 * Math.sin(31 * (v.x + x) + 17 * (v.z + z)) * Math.sin(27 * (v.y + y) + 9 * (v.z + z))
+    p.setXYZ(i, v.x + x + lump, v.y + y + h / 2, v.z + z + lump)
+  }
+  return painted(g, (_px, py, pz) => weathered(c.setHex(tone), py, pz).getHex())
+}
+function weathered(c: T.Color, y: number, s: number) {
+  const streak =
+      0.5 + 0.5 * Math.sin(37 * s + 3 * Math.sin(11 * s)) * Math.sin(5.3 * s + 1.7 * Math.sin(2 * y)),
+    foot = Math.exp(-Math.max(0, y) * 5)
+  const cloud = Math.sin(3.1 * s + 2.2 * y) * Math.sin(4.3 * y - 1.9 * s)
+  c.multiplyScalar(1.02 - 0.07 * streak - 0.17 * foot + 0.03 * cloud)
+  c.g *= 1 - 0.01 * streak
+  c.b *= 1 - 0.035 * streak - 0.05 * foot
+  return c
+}
 const bar = (
   s: number,
   S: number,
@@ -110,8 +166,10 @@ function rosettes(
   g.computeVertexNormals()
   const colour = new Uint8Array(tone.length * 4),
     c = new T.Color()
+  const cloth = new T.Color(0xe6dcc6)
   tone.forEach((h, i) => {
-    c.setHex(h)
+    // Printed thinly, so the ground shows through.
+    c.setHex(h).lerp(cloth, 0.3)
     colour.set([c.r * 255, c.g * 255, c.b * 255, 255], i * 4)
   })
   g.setAttribute('color', new T.BufferAttribute(colour, 4, true))
@@ -203,7 +261,7 @@ function frame(main: Slope) {
           edge.map(([a, y]) => [s * a, y]),
           x,
           0.1,
-          roughcast(31 + k, 0xe9e0c8),
+          roughcast(31 + k, 0xf0e9d6),
         ),
       )
       // Raking timber under the verge.
@@ -266,7 +324,7 @@ function frame(main: Slope) {
         l = Math.hypot(1, t)
       const q: P2 = [main(y) + 0.02, y]
       out.push(q)
-      back.push([q[0] - 0.3 / l, q[1] - (0.3 * t) / l])
+      back.push([q[0] - 0.21 / l, q[1] - (0.21 * t) / l])
     }
     parts.push(
       cut(
@@ -469,12 +527,12 @@ function interior() {
     mid = (wall - 0.16 + back) / 2
   const roll = dice(77)
   for (let v = -half; v < half; v += 0.19) {
-    const c = [0x8a6a49, 0x7d5f42, 0x93724f, 0x84654a][Math.floor(roll() * 4)]
+    const c = [0x5f4b37, 0x554330, 0x66503a, 0x5a4634][Math.floor(roll() * 4)]
     // The boards run out into the bay between its posts.
     const out = Math.abs(v + 0.095) < 1.05 ? 0.58 : 0.02
     parts.push(slab(mid + out / 2, deck - 0.06, cz + v + 0.095, long + out, 0.06, 0.184, c))
   }
-  const cream = 0xe4d9bf
+  const cream = 0x9f9a8c
   const panel = (g: (y: number, h: number, t: number, c: number) => T.BufferGeometry, top: number) => {
     parts.push(
       g(deck, 0.95, 0.05, 0x465e68),
@@ -487,7 +545,7 @@ function interior() {
   for (const s of both) {
     panel((y, h, t, c) => slab(mid, y, cz + s * (half - t / 2), long, h, t, c), ceiling)
     // Low ceilings beside the tall middle.
-    parts.push(slab(mid, ceiling, cz + s * (half / 2 + 0.85), long, 0.06, half - 1.7, 0xe2d9c4))
+    parts.push(slab(mid, ceiling, cz + s * (half / 2 + 0.85), long, 0.06, half - 1.7, 0x98938a))
     parts.push(slab(mid, ceiling, cz + s * 1.72, long + 0.1, 0.2, 0.16, timber))
     parts.push(slab(mid, ceiling + 0.06, cz + s * 1.76, long + 0.1, 5.5 - ceiling, 0.08, cream))
     for (let i = 0; i < 5; i++)
@@ -512,7 +570,7 @@ function interior() {
     parts.push(slab(wall - 0.7, deck + 0.12, z, 0.8, 0.62, 0.06, 0x27404d))
     parts.push(slab(wall - 0.7, deck + 0.86, z, 0.8, 0.64, 0.055, 0x596a70))
   }
-  parts.push(slab(mid, 5.46, cz, long + 0.6, 0.06, 3.5, 0xe2d9c4))
+  parts.push(slab(mid, 5.46, cz, long + 0.6, 0.06, 3.5, 0x98938a))
   // A stand in the bay with lengths of striped cloth, one over another.
   parts.push(slab(-19.2, deck, cz + 0.1, 0.62, 0.6, 1.5, 0x5b4531))
   const stripes = [0x31446b, 0xd8cfc0, 0x9d3d3a, 0x2c6d8c, 0xe3dccb, 0x7c2f33, 0x25304a]
@@ -538,9 +596,9 @@ function interior() {
       slab(-19.2, deck + 0.6 + i * 0.075, cz + 0.1, 0.6, 0.066, 1.36 - 0.03 * (i % 3), stripes[i]),
     )
   // The pale curtain hangs in folds at one side of the middle light.
-  parts.push(fold(-18.62, cz - 0.02, 0.34, deck + 1.05, 3.95, 0xdedbd0, 9))
+  parts.push(fold(-18.62, cz - 0.12, 0.13, deck + 1.05, 3.95, 0x8f9696, 3))
   // Lengths of cotton on the back wall.
-  const cloths = [0x8a4a3e, 0xb98f4c, 0x4c6570, 0xc9bfa6, 0x6f7a55, 0x99614a]
+  const cloths = [0x4a3a3a, 0x54503f, 0x33444d, 0x5d5f5a, 0x404a42, 0x4e3f3b]
   cloths.forEach((c, i) =>
     parts.push(fold(back + 0.16, cz + (i - 2.5) * 0.56, 0.5, deck + 0.3, 4.7, c, 6)),
   )
@@ -580,7 +638,6 @@ const stone = 0xe9e4d6
 function court() {
   const { front, north, south, steps, tread } = terrace
   const parts: T.BufferGeometry[] = []
-  const cast = roughcast(61, stone)
   const deep = front - wall
   // Paving slabs with open joints.
   const nx = 4,
@@ -619,21 +676,21 @@ function court() {
     [1.5, south],
   ])
     parts.push(
-      bar(a, b, 0, deck - 0.02, front, 0.2, cast),
-      bar(a, b, deck - 0.02, deck + 0.05, front + 0.03, 0.26, 0xf1ede1),
+      worn(front - 0.1, 0, cz + (a + b) / 2, 0.2, deck - 0.02, b - a, stone),
+      worn(front - 0.1, deck - 0.02, cz + (a + b) / 2, 0.26, 0.07, b - a, 0xf1ede1, 0.02),
     )
   for (let i = 0; i < 3; i++)
     parts.push(
-      slab(
+      worn(
         front + 0.2 + tread * (1.5 - i),
         0,
         cz + (steps[0] + steps[1]) / 2,
         tread + 0.05,
         (deck * (i + 1)) / 3.2,
         steps[0] - steps[1],
-        cast,
+        stone,
       ),
-      slab(
+      worn(
         front + 0.2 + tread * (1.5 - i) + 0.02,
         (deck * (i + 1)) / 3.2 - 0.03,
         cz + (steps[0] + steps[1]) / 2,
@@ -645,23 +702,23 @@ function court() {
     )
   // Cheek beside the fountain, pillar with a pot, then a parapet on two piers.
   parts.push(
-    slab(front + 0.62, 0, cz + steps[0] + 0.12, 1.24, 0.46, 0.24, cast),
-    slab(front + 0.63, 0.46, cz + steps[0] + 0.12, 1.3, 0.05, 0.29, 0xf1ede1),
+    worn(front + 0.62, 0, cz + steps[0] + 0.12, 1.24, 0.46, 0.24, stone),
+    worn(front + 0.63, 0.46, cz + steps[0] + 0.12, 1.3, 0.05, 0.29, 0xf1ede1),
   )
   parts.push(
-    slab(front + 0.2, 0, cz + steps[1] - 0.24, 0.48, 1.13, 0.46, cast),
-    slab(front + 0.2, 1.13, cz + steps[1] - 0.24, 0.54, 0.07, 0.52, 0xf1ede1),
+    worn(front + 0.2, 0, cz + steps[1] - 0.24, 0.48, 1.13, 0.46, stone),
+    worn(front + 0.2, 1.13, cz + steps[1] - 0.24, 0.54, 0.07, 0.52, 0xf1ede1),
   )
   const p = steps[1] - 0.5
-  parts.push(slab(front, 0.9, cz + (p + north) / 2 - 0.1, 0.3, 0.18, p - north + 0.2, 0xf1ede1))
-  for (const v of [p - 0.18, north + 0.12]) parts.push(slab(front, 0, cz + v, 0.24, 0.9, 0.3, cast))
-  parts.push(slab(front, 0, cz + (p + north) / 2, 0.16, 0.62, Math.abs(north - p), 0xded7c6))
+  parts.push(worn(front, 0.9, cz + (p + north) / 2 - 0.1, 0.3, 0.18, p - north + 0.2, 0xf1ede1))
+  for (const v of [p - 0.18, north + 0.12]) parts.push(worn(front, 0, cz + v, 0.24, 0.9, 0.3, stone))
+  parts.push(worn(front, 0, cz + (p + north) / 2, 0.16, 0.62, Math.abs(north - p), 0xded7c6))
   return fuse(...parts)
 }
 function fountain() {
   const x = terrace.front
   const parts: T.BufferGeometry[] = []
-  const cast = roughcast(63, 0xf0ece0),
+  const cast = 0xf0ece0,
     pale = 0xf4f1e7
   // Back wall with sloping shoulders and a raised crest.
   const back: P2[] = [
@@ -676,7 +733,7 @@ function fountain() {
     [-1.26, 0.86],
     [-1.52, 0.6],
   ]
-  parts.push(cut(back, x + 0.05, 0.26, cast))
+  parts.push(cut(back, x + 0.05, 0.26, (_x, y, z) => weathered(new T.Color(cast), y, z).getHex()))
   // Coping along the outline.
   for (let i = 2; i < 9; i++) {
     const [a, y] = back[i],
@@ -690,12 +747,12 @@ function fountain() {
     [0.88, 0.34, 0.62],
     [0.74, 0.62, 0.34],
   ]) {
-    parts.push(slab(x + 0.05 + d / 2, 0, cz, d, h - 0.03, 2 * half - 0.05, 0xd9d3c2))
-    parts.push(slab(x + 0.05 + d / 2, h - 0.035, cz, d + 0.05, 0.04, 2 * half + 0.05, pale))
+    parts.push(worn(x + 0.05 + d / 2, 0, cz, d, h - 0.03, 2 * half - 0.05, 0xd9d3c2))
+    parts.push(worn(x + 0.05 + d / 2, h - 0.035, cz, d + 0.05, 0.04, 2 * half + 0.05, pale))
     for (let v = -half + 0.045; v < half; v += 0.09)
       if (Math.abs(v) > 0.1)
         parts.push(
-          slab(
+          worn(
             x + 0.05 + d,
             h > 0.5 ? 0.32 : 0.02,
             cz + v,
@@ -705,14 +762,14 @@ function fountain() {
             0xeee9db,
           ),
         )
-    parts.push(slab(x + 0.058 + d, h > 0.5 ? 0.34 : 0, cz, 0.016, h > 0.5 ? 0.25 : 0.31, 0.12, 0x4b5350))
-    parts.push(slab(x + 0.07 + d / 2, h + 0.004, cz, d + 0.06, 0.008, 0.12, 0x4b5350))
+    parts.push(worn(x + 0.058 + d, h > 0.5 ? 0.34 : 0, cz, 0.016, h > 0.5 ? 0.25 : 0.31, 0.12, 0x4b5350))
+    parts.push(worn(x + 0.07 + d / 2, h + 0.004, cz, d + 0.06, 0.008, 0.12, 0x4b5350))
   }
   parts.push(
-    slab(x + 0.17, 0.82, cz, 0.3, 0.32, 0.72, 0xd2cdb9),
-    slab(x + 0.19, 1.1, cz, 0.36, 0.045, 0.78, pale),
+    worn(x + 0.17, 0.82, cz, 0.3, 0.32, 0.72, 0xd2cdb9),
+    worn(x + 0.19, 1.1, cz, 0.36, 0.045, 0.78, pale),
   )
-  parts.push(slab(x + 0.2, 0.62, cz, 0.1, 0.21, 0.13, 0x4b5350))
+  parts.push(worn(x + 0.2, 0.62, cz, 0.1, 0.21, 0.13, 0x4b5350))
   // Shallow pool on the path, five sides.
   const rim = (r: number): P2[] => [
     [-1.3 + r, 0.55],
@@ -733,9 +790,24 @@ function fountain() {
       pale,
     ),
   )
-  const water = new T.ShapeGeometry(new T.Shape(kerb.map(([s, d]) => new T.Vector2(x + d, -s))))
-  parts.push(painted(water.rotateX(-Math.PI / 2).translate(0, 0.075, cz), 0x5d6d68))
   return fuse(...parts)
+}
+// Water in the pool, in the spout's channel and on each tier.
+function springWater() {
+  const x = terrace.front
+  const r = 0.16
+  const line: P2[] = [
+    [-1.3 + r, 0.55],
+    [-1.3 + r, 1.0],
+    [-0.75 + r * 0.6, 1.62 - r],
+    [0.75 - r * 0.6, 1.62 - r],
+    [1.3 - r, 1.0],
+    [1.3 - r, 0.55],
+  ]
+  const pool = new T.ShapeGeometry(new T.Shape(line.map(([s, d]) => new T.Vector2(x + d, -s))))
+  const g = painted(pool.rotateX(-Math.PI / 2).translate(0, 0.085, cz), 0x59645c)
+  g.name = 'glazed-water-spring'
+  return g
 }
 export function front(main: Slope) {
   const whole = (key: string, make: () => T.BufferGeometry) =>
@@ -747,6 +819,7 @@ export function front(main: Slope) {
   whole('room', interior)
   whole('terrace', court)
   whole('spring', fountain)
+  whole('spring-water', springWater)
   const { front: x, steps, north } = terrace
   for (const [a, s, y] of [
     [x + 0.2, steps[1] - 0.24, 1.2],

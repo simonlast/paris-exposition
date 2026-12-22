@@ -3,9 +3,9 @@
 // esplanade, and four short flights lead down to it. A47058S and A46722S look
 // north and east across it, A47055S shows one corner close up.
 import * as T from 'three'
-import { grow, type Seedling, type Species } from '../bedding.ts'
+import { grow, type Species } from '../bedding.ts'
 import { boxEdge, mixedBorder, paleBed, petuniaPot, rosePier } from '../flowerBeds.ts'
-import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
+import { cone, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
@@ -13,13 +13,12 @@ import { court, lawnHeight } from './gardenSites.ts'
 import {
   ball,
   blend,
-  block,
+  clamp,
   dice,
   fuse,
   limb,
   model,
   painted,
-  planting,
   sheet,
   slab,
   turned,
@@ -29,10 +28,9 @@ import {
   type V3,
 } from '../southKit.ts'
 
-const timber = 0x5e3a2c,
+const timber = 0x68503f,
   granite = 0xb9b2a2,
-  concrete = 0xd5cfbf,
-  rose = [0xe9dfd0, 0xd67a83, 0xc94f55]
+  concrete = 0xd5cfbf
 
 const speck = (seed: number, tone = granite) => {
   const roll = dice(seed)
@@ -49,6 +47,31 @@ function post() {
   const parts: T.BufferGeometry[] = []
   const tone = speck(3)
   const half = (y: number) => 0.262 - 0.045 * (y / 2.6)
+  // One rough skin round all four sides, so the arrises close. Pits and lumps
+  // are those of a hand-floated render.
+  const rough = (a: number, y: number) =>
+    0.0035 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(31 * y + 4 * Math.sin(7 * a)) +
+    0.0025 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y)
+  const grit = dice(5)
+  const pits = Array.from({ length: 73 * 111 }, () => 0.005 * Math.pow(grit(), 3))
+  parts.push(
+    sheet(
+      72,
+      110,
+      (u, v) => {
+        const a = 2 * Math.PI * u,
+          c = Math.cos(a),
+          s = Math.sin(a),
+          y = v * 2.32,
+          i = Math.round(u * 72) % 72,
+          pit = pits[i + 73 * Math.round(v * 110)]
+        const r = half(y) / Math.pow(Math.pow(Math.abs(c), 14) + Math.pow(Math.abs(s), 14), 1 / 14)
+        const q = r + rough(a, y) * Math.min(1, 8 * v) - pit
+        return [s * q, y, c * q]
+      },
+      tone,
+    ),
+  )
   for (let k = 0; k < 4; k++) {
     const turn = (g: T.BufferGeometry) => {
       const p = g.attributes.position,
@@ -60,18 +83,6 @@ function post() {
       g.computeVertexNormals()
       parts.push(painted(g))
     }
-    turn(
-      sheet(
-        12,
-        60,
-        (u, v) => [
-          (2 * u - 1) * half(v * 2.32),
-          v * 2.32,
-          half(v * 2.32) + 0.002 * Math.sin(97 * u + 311 * v),
-        ],
-        tone,
-      ),
-    )
     // Hand-set tesserae, slightly irregular in tone.
     const r = dice(k + 9)
     for (let i = 0; i < 4; i++)
@@ -86,6 +97,101 @@ function post() {
   parts.push(slab(0, 2.3, 0, 0.43, 0.26, 0.43, 0xa49f92), slab(0, 2.55, 0, 0.46, 0.05, 0.46, 0xc4bdad))
   return fuse(...parts)
 }
+// Sawn timber left to the weather: grain along its length, checks that open at
+// the ends, arrises worn round. Runs along z, y from its underside.
+function plank(long: number, w: number, h: number, seed: number, foot = (_z: number) => 0) {
+  const roll = dice(seed),
+    n = Math.max(4, Math.round(long / 0.07)),
+    ease = 0.007
+  // Once round, clockwise from the middle of the top: strips of grain on each
+  // face, with the arrises rubbed round.
+  const strips = [-0.36, -0.22, -0.08, 0.08, 0.22, 0.36]
+  const loop: [number, number][] = []
+  for (const [ax, ay, bx, by] of [
+    [-1, 1, 1, 1],
+    [1, 1, 1, -1],
+    [1, -1, -1, -1],
+    [-1, -1, -1, 1],
+  ]) {
+    const flat = ax !== bx,
+      half = flat ? w / 2 : h / 2
+    const go = (t: number, dent: number) => {
+      const x = ax + ((bx - ax) * (t + half)) / (2 * half),
+        y = ay + ((by - ay) * (t + half)) / (2 * half)
+      loop.push(
+        flat
+          ? [(x * w) / 2, (y * h) / 2 - Math.sign(y) * dent]
+          : [(x * w) / 2 - Math.sign(x) * dent, (y * h) / 2],
+      )
+    }
+    go(-half + ease, 0)
+    for (const q of strips) go(2 * half * (q + 0.05 * (roll() - 0.5)), 0.0022 * roll())
+    go(half - ease, 0)
+  }
+  loop.push(loop[0])
+  const around = loop.length - 1
+  const grain = Array.from({ length: around }, () => 0.62 + 0.55 * roll()),
+    check = Array.from({ length: around }, () => (roll() < 0.3 ? 0.12 + 0.6 * roll() : 0)),
+    tint = 0.92 + 0.2 * roll()
+  const base = new T.Color(timber),
+    grey = new T.Color(0x8d857a),
+    c = new T.Color()
+  const at = (u: number, v: number): V3 => {
+    const [x, y] = loop[Math.round(u * around)]
+    const z = (v - 0.5) * long,
+      low = foot(z)
+    return [
+      x + 0.002 * Math.sin(5 * z + seed),
+      low + (h - low) * (0.5 + y / h) + 0.002 * Math.sin(9 * z + 2 * seed),
+      z,
+    ]
+  }
+  const side = sheet(
+    around,
+    n,
+    at,
+    (_x, y, z) => {
+      const i = Math.floor(roll() * around)
+      return c
+        .copy(base)
+        .lerp(grey, 0.2 + 0.45 * (y / h) * roll())
+        .multiplyScalar(tint * (0.88 + 0.2 * roll()) * (1 + 0.05 * Math.sin(3 * z + i)))
+        .getHex()
+    },
+    true,
+  )
+  // Streaks follow the grain, so they are laid on by position round the timber.
+  const p = side.attributes.position,
+    q = side.attributes.color
+  if (q)
+    for (let i = 0; i < p.count; i++) {
+      const j = (i % (around + 1)) % around,
+        end = Math.max(0, 1 - (long / 2 - Math.abs(p.getZ(i))) / Math.max(0.05, check[j]))
+      const f = grain[j] * (check[j] ? 1 - 0.6 * end : 1)
+      q.setXYZ(i, q.getX(i) * f, q.getY(i) * f, q.getZ(i) * f)
+    }
+  const caps = both.map((s) => {
+    const g = new T.BufferGeometry(),
+      pos: number[] = [0, h / 2 + foot((s * long) / 2) / 2, (s * long) / 2],
+      index: number[] = []
+    for (let i = 0; i < around; i++) pos.push(...at(i / around, s > 0 ? 1 : 0))
+    for (let i = 0; i < around; i++) {
+      const a = 1 + i,
+        b = 1 + ((i + 1) % around)
+      index.push(0, ...(s > 0 ? [b, a] : [a, b]))
+    }
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    g.setIndex(index)
+    g.computeVertexNormals()
+    return painted(g, () =>
+      c
+        .setHex(0x7a6350)
+        .multiplyScalar(0.7 + 0.45 * roll())
+        .getHex(),
+    )
+  })
+  return fuse(side, ...caps)
+}
 // Nine cross timbers with a stepped joint at each tip rest on two long beams.
 function frame() {
   const parts: T.BufferGeometry[] = []
@@ -93,32 +199,25 @@ function frame() {
     new T.Color(timber).multiplyScalar(0.86 + 0.28 * ((((r * 0.618) % 1) + 1) % 1)).getHex()
   for (const x of [-0.57, 0.57]) {
     for (const z of [-1.7, 1.7]) {
-      parts.push(slab(x, 2.6, z, 0.37, 0.12, 0.37, wood(x)), slab(x, 2.72, z, 0.33, 0.07, 0.33, wood(z)))
-      parts.push(slab(x, 2.78, z, 0.26, 0.22, 0.26, wood(x + z)))
+      parts.push(slab(x, 2.63, z, 0.37, 0.1, 0.37, wood(x)), slab(x, 2.73, z, 0.33, 0.06, 0.33, wood(z)))
+      parts.push(plank(0.26, 0.26, 0.19, 7 + x + z).translate(x, 2.79, z))
     }
     // Long beam with splayed undersides at the ends.
-    const s = new T.Shape()
-    s.moveTo(-2.42, 3.3)
-      .lineTo(-2.42, 3.16)
-      .lineTo(-2.18, 2.98)
-      .lineTo(2.18, 2.98)
-      .lineTo(2.42, 3.16)
-      .lineTo(2.42, 3.3)
-      .lineTo(-2.42, 3.3)
-    const g = new T.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: false })
-    g.rotateY(-Math.PI / 2).translate(x + 0.11, 0, 0)
-    g.deleteAttribute('uv')
-    parts.push(painted(g, wood(x * 3)))
+    const splay = (z: number) => 0.18 * clamp((Math.abs(z) - 2.18) / 0.24, 0, 1)
+    parts.push(plank(4.84, 0.22, 0.32, 40 + x, splay).translate(x, 2.93, 0))
   }
   for (let i = 0; i < 9; i++) {
     const z = -1.94 + (i * 4.24) / 8 - 0.18
-    parts.push(slab(0, 3.28, z, 1.62, 0.17, 0.155, wood(i)))
-    for (const s of [-1, 1]) {
-      parts.push(slab(s * 0.87, 3.28, z, 0.18, 0.25, 0.155, wood(i + 0.3)))
-      // The scarf shows as a thin dark stepped line.
-      for (const q of [-1, 1]) {
-        parts.push(slab(s * 0.8, 3.4, z + q * 0.078, 0.006, 0.13, 0.004, 0x1f1512))
-        parts.push(slab(s * 0.85, 3.4, z + q * 0.078, 0.1, 0.006, 0.004, 0x1f1512))
+    const lay = (g: T.BufferGeometry, x: number) =>
+      parts.push(g.rotateY(Math.PI / 2).translate(x, 3.23, z + 0.006 * Math.sin(i * 4)))
+    lay(plank(1.62, 0.155, 0.17, 60 + i), 0)
+    for (const s of both) {
+      // The tip is a separate block, hooked over the end.
+      lay(plank(0.185, 0.155, 0.245, 80 + i + 9 * s), s * 0.87)
+      for (const q of both) {
+        parts.push(slab(s * 0.775, 3.35, z + q * 0.078, 0.008, 0.05, 0.005, 0x1f1512))
+        parts.push(slab(s * 0.83, 3.35, z + q * 0.078, 0.1, 0.008, 0.005, 0x1f1512))
+        parts.push(slab(s * 0.88, 3.25, z + q * 0.078, 0.008, 0.1, 0.005, 0x1f1512))
       }
     }
   }
@@ -151,7 +250,7 @@ function chequer(
       place(slab(-0.001, h - 0.092, 0.03 + (i + at) * pitch, 0.012, 0.058, w * pitch, c))
 }
 // One flight, its plinths and the low walls behind them. Runs out along +z.
-function flight(open: boolean) {
+function flight(open: boolean, gate: boolean) {
   const parts: T.BufferGeometry[] = []
   const stone = speck(21, 0xcfc8b8)
   const { steps, plinth, aisle, floor, half } = court
@@ -203,11 +302,14 @@ function flight(open: boolean) {
           ),
         )
     }
-    // Thin iron posts of the gate that closed at night.
-    for (const [x, z] of [
-      [1.4, 6.52],
-      [1.32, 6.6],
-    ])
+    // Thin iron posts of the gate that closed at night. A45514 shows none on
+    // the avenue side.
+    for (const [x, z] of !gate
+      ? []
+      : [
+          [1.4, 6.52],
+          [1.32, 6.6],
+        ])
       parts.push(slab(s * x, -0.34, z, 0.018, 1.12, 0.018, 0x5d6260))
   }
   return fuse(...parts)
@@ -612,7 +714,7 @@ function fountain() {
 // narrows to a point. Half the width at each distance from the wall.
 const channel = 0.15,
   neck = 0.95,
-  mouth = 2.5,
+  mouth = 2.66,
   tip = 3.78,
   // The pool lies this far below the channel, its kerb level with the grass.
   drop = 0.09
@@ -757,7 +859,8 @@ const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
   relief(
     'vacherot-water-' + kind,
     () => {
-      const g = painted(shape(), pondTone)
+      // The shallow basin shows its pale floor. A46722S.
+      const g = painted(shape(), kind === 'centre' ? 0x565c50 : pondTone)
       g.name = 'glazed-water-' + kind
       return g
     },
@@ -774,45 +877,132 @@ const water = (kind: string, shape: () => T.BufferGeometry, scale = 1) =>
 // Blondat's child. Sizes and heights from A47058S and A46722S.
 function centrepiece() {
   const parts: T.BufferGeometry[] = []
-  const tone = speck(71, 0xe0dacb)
-  const disc = (r: number, y: number, Y: number, c: Paint = tone) =>
+  const tone = speck(71, 0xe0dacb),
+    wet = 0x3a3d38
+  // Four square shafts with rounded arrises stand close together, dark in the
+  // joints between them. A46722S.
+  const side = 0.0655,
+    soft = 0.024
+  const plan = new T.Shape()
+  plan.moveTo(-side + soft, -side)
+  for (const [x, y, from] of [
+    [1, -1, -0.5],
+    [1, 1, 0],
+    [-1, 1, 0.5],
+    [-1, -1, 1],
+  ])
+    plan.absarc(
+      x * (side - soft),
+      y * (side - soft),
+      soft,
+      from * Math.PI,
+      (from + 0.5) * Math.PI,
+      false,
+    )
+  const shaft = new T.ExtrudeGeometry(plan, {
+    depth: 1.44,
+    steps: 48,
+    curveSegments: 5,
+    bevelEnabled: false,
+  })
+    .rotateX(-Math.PI / 2)
+    .translate(0, -0.43, 0)
+  shaft.deleteAttribute('uv')
+  const stone = speck(74, 0xe2dccd)
+  for (let k = 0; k < 4; k++) {
+    const a = 0.05 + (k * Math.PI) / 2
+    parts.push(
+      painted(
+        shaft
+          .clone()
+          .rotateY(a)
+          .translate(Math.sin(a) * 0.147, 0, Math.cos(a) * 0.147),
+        (x, y, z) => {
+          // Lime and rust climb the foot of each shaft.
+          const damp =
+            0.075 + 0.045 * Math.sin(38 * x + 11) * Math.cos(31 * z) + 0.02 * Math.sin(90 * (x - z))
+          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xa0937a : 0xbfb499
+          return stone()
+        },
+      ),
+    )
+  }
+  // Shallow trays: a broad rim round a hollow of dark water.
+  const tray = (r: number, y: number, Y: number) => {
     parts.push(
       turned(
         [
           [0, y],
-          [r - 0.006, y],
-          [r, y + 0.006],
-          [r, Y - 0.006],
-          [r - 0.006, Y],
-          [0, Y],
+          [r - 0.012, y],
+          [r - 0.003, y + 0.005],
+          [r, y + 0.014],
+          [r, Y - 0.012],
+          [r - 0.004, Y - 0.003],
+          [r - 0.012, Y],
+          [r - 0.066, Y],
+          [r - 0.076, Y - 0.004],
+          [r - 0.082, Y - 0.018],
         ],
-        56,
-        c,
+        72,
+        tone,
       ),
-    )
-  for (let k = 0; k < 4; k++) {
-    const a = 0.32 + (k * Math.PI) / 2
-    parts.push(
-      painted(
-        new T.CylinderGeometry(0.066, 0.066, 1.4, 20, 40).translate(
-          Math.sin(a) * 0.152,
-          0.3,
-          Math.cos(a) * 0.152,
-        ),
-        // Lime and rust climb the foot of each shaft.
-        (x, y, z) => (y < -0.3 + 0.05 * Math.sin(40 * x + 30 * z) ? 0xa99a78 : 0xe2dccd),
+      turned(
+        [
+          [r - 0.08, Y - 0.013],
+          [0, Y - 0.013],
+        ],
+        72,
+        wet,
       ),
     )
   }
-  disc(0.29, 0.985, 1.03)
-  disc(0.43, 1.03, 1.1)
-  disc(0.745, 1.1, 1.155)
-  disc(0.53, 1.155, 1.185, 0x3b3833)
-  disc(0.618, 1.185, 1.24)
-  disc(0.36, 1.24, 1.27, 0x3b3833)
-  disc(0.49, 1.27, 1.325)
-  parts.push(painted(new T.CylinderGeometry(0.03, 0.03, 0.06, 10).translate(0, 1.35, 0), 0x4e4636))
-  parts.push(painted(new T.SphereGeometry(0.157, 32, 24).translate(0, 1.521, 0), speck(72, 0xe6e0d2)))
+  const neck = (r: number, y: number, Y: number) =>
+    parts.push(
+      turned(
+        [
+          [r, y],
+          [r, Y],
+        ],
+        48,
+        0x33312c,
+      ),
+    )
+  // The lowest rests on a swelling moulding over the shafts.
+  parts.push(
+    turned(
+      [
+        [0, 1.0],
+        [0.245, 1.0],
+        [0.255, 1.006],
+        [0.262, 1.022],
+        [0.285, 1.032],
+        [0.318, 1.048],
+        [0.346, 1.07],
+        [0.36, 1.086],
+        [0.39, 1.09],
+        [0.4, 1.103],
+      ],
+      72,
+      tone,
+    ),
+  )
+  tray(0.75, 1.1, 1.168)
+  neck(0.52, 1.15, 1.19)
+  tray(0.62, 1.19, 1.25)
+  neck(0.37, 1.235, 1.268)
+  tray(0.495, 1.268, 1.33)
+  parts.push(
+    turned(
+      [
+        [0.034, 1.31],
+        [0.026, 1.34],
+        [0.03, 1.39],
+      ],
+      12,
+      0x4e4636,
+    ),
+  )
+  parts.push(painted(new T.SphereGeometry(0.157, 40, 28).translate(0, 1.524, 0), speck(72, 0xe6e0d2)))
   return fuse(...parts)
 }
 // A plump standing child, one hand before him and one at his side. Proportions
@@ -890,15 +1080,6 @@ function quarter() {
   const parts: T.BufferGeometry[] = []
   const { kerb, floor, half } = court
   for (let i = 1; i < kerb.length; i++) chequer(parts, kerb[i], kerb[i - 1], floor, 0.155)
-  const base = new T.ShapeGeometry(
-    new T.Shape(quarterLine.map(([x, z]) => new T.Vector2(x, -z))),
-  ).rotateX(-Math.PI / 2)
-  const p = base.attributes.position
-  for (let i = 0; i < p.count; i++) p.setY(i, turf(p.getX(i), p.getZ(i)))
-  base.deleteAttribute('uv')
-  base.deleteAttribute('normal')
-  base.computeVertexNormals()
-  parts.push(painted(base, 0x5f6a3c))
   // Earth face between the lawn and the hedge.
   for (const [x, z, w, d] of [
     [half + 0.05, (half + 1.6) / 2, 0.12, half - 1.4],
@@ -965,12 +1146,6 @@ function planted(n: number) {
         colour: colours[Math.floor(roll() * colours.length)],
       })),
     )
-  // Mirrored about the diagonal, like the plan.
-  const twin = (list: [number, number, number, number?][]) =>
-    list.flatMap(([x, z, ...r]): [number, number, number, number?][] => [
-      [x, z, ...r],
-      [z, x, ...r],
-    ])
   const run = (
     from: number,
     to: number,
@@ -986,38 +1161,73 @@ function planted(n: number) {
     return list
   }
   for (const [x, z] of [
-    [2.68, 5.02],
-    [5.02, 2.68],
+    [2.45, 5.1],
+    [5.1, 2.45],
   ])
-    leaves('column', x, turf(x, z) - 0.02, z, 1, 360 * roll())
+    leaves('tufted', x, turf(x, z) - 0.02, z, 1, 360 * roll())
   // A pale clipped edging, then a loose summer border up to the hedge.
-  for (const [x, z] of run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
+  // A45514 has turf right up to the flowers on the avenue side.
+  const avenue = n === 0 || n === 3
+  for (const [x, z] of avenue ? [] : run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
     leaves('edging', x, turf(x, z) - 0.01, z, 1, 180 * Math.round(roll()))
     leaves('edging', z, turf(x, z) - 0.01, x, 1, 90 + 180 * Math.round(roll()))
   }
   // A45514 looks across this bank: buff and orange heads over white and mauve.
-  const bank = { y: turf(3.4, 7.1) - 0.01, front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7 }
-  mixedBorder([[2.05, 6.28], [4.75, 6.28], [5.5, 7.3], [5.6, 8.05], [2.95, 8.05], [2.05, 7.5]], bank)
-  mixedBorder([[6.28, 2.05], [7.5, 2.05], [8.05, 2.95], [8.05, 5.6], [7.3, 5.5], [6.28, 4.75]], bank)
-  // Low roses near the point of the pool.
-  beds(
-    'rose',
+  const bank = {
+    y: turf(3.4, 7.1) - 0.01,
+    front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7,
+  }
+  mixedBorder(
     [
-      [2.95, 4.35, 0.75, 0.52],
-      [3.35, 4.7, 0.8, 0.56],
-      [2.75, 4.75, 0.7, 0.5],
-      [4.35, 2.95, 0.75, 0.52],
-      [4.7, 3.35, 0.8, 0.56],
-      [4.75, 2.75, 0.7, 0.5],
+      [2.05, 6.28],
+      [4.75, 6.28],
+      [5.5, 7.3],
+      [5.6, 8.05],
+      [2.95, 8.05],
+      [2.05, 7.5],
     ],
-    [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
+    bank,
   )
+  mixedBorder(
+    [
+      [6.28, 2.05],
+      [7.5, 2.05],
+      [8.05, 2.95],
+      [8.05, 5.6],
+      [7.3, 5.5],
+      [6.28, 4.75],
+    ],
+    bank,
+  )
+  // Pale-leaved bushes near the point of the pool on the avenue side, low roses
+  // on the other.
+  if (avenue)
+    for (const [x, z, k] of [
+      [2.95, 4.35, 1],
+      [3.3, 4.62, 0.85],
+      [4.35, 2.95, 1],
+      [4.62, 3.3, 0.85],
+    ])
+      leaves('sage', x, turf(x, z) - 0.02, z, k, 360 * roll())
+  else
+    beds(
+      'rose',
+      [
+        [2.95, 4.35, 0.75, 0.52],
+        [3.35, 4.7, 0.8, 0.56],
+        [2.75, 4.75, 0.7, 0.5],
+        [4.35, 2.95, 0.75, 0.52],
+        [4.7, 3.35, 0.8, 0.56],
+        [4.75, 2.75, 0.7, 0.5],
+      ],
+      [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
+    )
   grow(
     'spruce',
     [
       [2.5, 8],
       [8, 2.5],
-    ].map(([x, z]) => ({ x, y: turf(x, z) - 0.05, z, size: 0.26, height: 0.24, turn: x + n })),
+    ].map(([x, z]) => ({ x, y: turf(x, z) - 0.05, z, size: 0.27, height: 0.24, turn: x + n })),
   )
 }
 function pergola() {
@@ -1026,7 +1236,8 @@ function pergola() {
   group(0, -0.1, at, 90, () => {
     // Climbing roses, thick at the foot of each pier. A45514.
     for (const u of [-deep, deep])
-      for (const v of [-span, span]) rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32)
+      for (const v of [-span, span])
+        rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32)
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1062,8 +1273,17 @@ function pergola() {
     )
   })
 }
-function pot(x: number, y: number, z: number) {
-  relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, x * 90 + z * 37)
+function pot(x: number, y: number, z: number, arm: number) {
+  const turn = x * 90 + z * 37
+  // A45514 looks over a wide moulded pot on the Collectionneur side. A47055S has
+  // painted pots by the galleries.
+  if (arm === 2) {
+    const u = x - 0.1 * Math.sign(x)
+    relief('vacherot-moulded', mouldedPot, u, y, z, 1, 1, 1, 0xffffff, turn)
+    petuniaPot(u, z, 0.23, { y: y + 0.42, rim: y + 0.47, trail: true })
+    return
+  }
+  relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)
   petuniaPot(x, z, 0.33, { y: y + 0.5, rim: y + 0.55, trail: true })
 }
 // Wall fountain in one corner, facing the centre, with its channel and pool.
@@ -1102,16 +1322,39 @@ function corner() {
         ),
       wider,
     )
+    // Short blades close the turf against the kerb of the pool.
+    grow(
+      'sward',
+      both.flatMap((s) =>
+        poolEdge.slice(0, -1).flatMap(([x, z], i) =>
+          [0.5].map((t) => {
+            const [a, b] = poolEdge[i + 1],
+              l = Math.hypot(a - x, b - z)
+            const u = s * wider * (x + (a - x) * t + ((b - z) / l) * 0.13),
+              v = wider * (z + (b - z) * t - ((a - x) / l) * 0.13)
+            // The ground rises along the diagonal, away from the centre.
+            return {
+              x: u,
+              y: turf(at, at) - court.pool - 0.0333 * Math.SQRT2 * v,
+              z: v,
+              size: 0.26,
+              height: 0.5,
+              turn: i * 40 + t,
+            }
+          }),
+        ),
+      ),
+    )
     // Lily pads, and a tuft of fern on each shoulder.
-    for (let i = 0; i < 9; i++) {
-      const r = 0.12 * Math.sqrt(i + 0.3),
+    for (let i = 0; i < 15; i++) {
+      const r = 0.105 * Math.sqrt(i + 0.3),
         a = i * 2.4
       drum(
         r * Math.sin(a) * 0.85,
         -0.099 - drop,
         3.05 + r * Math.cos(a) * 1.3,
-        0.04 + 0.014 * (i % 3),
-        0.004,
+        0.024 + 0.013 * ((i * 5) % 4),
+        0.003,
         i % 3 ? 0x7d8a63 : 0x94996f,
         14,
       )
@@ -1145,21 +1388,23 @@ function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
   box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0xb5ae9f)
-  const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.667, 0), ring())
+  const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.67, 0), ring())
   relief('vacherot-paving', middle, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (let k = 0; k < 4; k++)
     group(0, 0, 0, 90 * k, () => {
       relief('vacherot-quarter', quarter, 0, 0, 0, 1, 1, 1, 0xffffff)
+      grassGround('vacherot-turf', quarterLine, turf)
       turfed(
         quarterLine.map(([x, z]) => [x, z] as const),
         turf,
-        { tile: 0.42, trim: true },
+        { tile: 0.36, trim: true, mown: 0.62 },
       )
       planted(k)
       corner()
       // Arms run out along +z: south, west, north to the house, and east.
       const house = k === 2
-      relief('vacherot-flight' + house, () => flight(!house), 0, 0, 0, 1, 1, 1, 0xffffff)
+      const gate = k < 2
+      relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
       if (!house) pergola()
       if (k === 1) grow('spruce', [{ x: -5.4, y: -0.05, z: 7.7, size: 0.42, height: 0.75, turn: 2.2 }])
       for (const s of both) {
@@ -1181,7 +1426,9 @@ function garden() {
           )
       }
     })
-  group(0, -0.36, 0, 0, () => water('centre', () => new T.CircleGeometry(1.1, 48).rotateX(-Math.PI / 2)))
+  group(0, -0.338, 0, 0, () =>
+    water('centre', () => new T.CircleGeometry(1.06, 64).rotateX(-Math.PI / 2)),
+  )
   const outer: [number, number][] = Array.from({ length: 40 }, (_, i) => [
     2.05 * Math.sin((i * Math.PI) / 20),
     2.05 * Math.cos((i * Math.PI) / 20),
@@ -1199,37 +1446,62 @@ function garden() {
     'rough',
     tiles.map(([x, z], i) => ({ x, y: floor + 0.045, z, size: 0.5, height: 0.42, turn: i * 1.9 })),
   )
+  // Short tufts close the turf against its edging.
+  grow(
+    'rough',
+    Array.from({ length: 58 }, (_, i) => {
+      const a = (i * Math.PI) / 29,
+        r = 1.86 + 0.03 * Math.sin(i * 2.7)
+      return {
+        x: r * Math.sin(a),
+        y: floor + 0.03,
+        z: r * Math.cos(a),
+        size: 0.28,
+        height: 0.3,
+        turn: i * 2.3,
+      }
+    }),
+  )
   // Eight low bushes with dark red leaves.
   grow(
     'claret',
     Array.from({ length: 24 }, (_, i) => {
       const a = (Math.floor(i / 3) * Math.PI) / 4 + 0.09 * ((i % 3) - 1),
         r = 1.62 + (i % 3 === 1 ? 0.1 : -0.06)
-      return { x: r * Math.sin(a), y: floor + 0.05, z: r * Math.cos(a), size: 0.86 + 0.08 * (i % 4), height: 0.95 + 0.1 * (i % 5), turn: i * 2.4 }
+      return {
+        x: r * Math.sin(a),
+        y: floor + 0.05,
+        z: r * Math.cos(a),
+        size: 0.86 + 0.08 * (i % 4),
+        height: 0.95 + 0.1 * (i % 5),
+        turn: i * 2.4,
+      }
     }),
   )
 }
-// Basin in three rounded steps, inside a ring of grass.
+// Low basin of a broad rim over three rolls, inside a ring of grass. A46722S.
 const ring = () => {
   const { floor } = court,
-    top = -0.262,
+    top = -0.292,
     pale = speck(81, 0xdfd9ca)
+  const roll = (r: number, y: number, half: number): [number, number][] =>
+    Array.from({ length: 7 }, (_, i) => {
+      const a = -1.45 + (2.9 * i) / 6
+      return [r + 0.02 * Math.cos(a), y + half * Math.sin(a)]
+    })
   const round: [number, number][] = [
-    [1.268, floor],
-    [1.268, floor + 0.05],
-    [1.25, floor + 0.066],
-    [1.232, floor + 0.07],
-    [1.232, floor + 0.115],
-    [1.214, floor + 0.131],
-    [1.196, floor + 0.135],
-    [1.196, top - 0.02],
-    [1.175, top],
-    [1.06, top],
-    [1.04, top - 0.02],
-    [1.04, floor + 0.02],
+    [1.262, floor],
+    ...roll(1.25, floor + 0.062, 0.017),
+    ...roll(1.232, floor + 0.097, 0.017),
+    ...roll(1.212, top - 0.022, 0.021),
+    [1.19, top],
+    [1.05, top],
+    [1.034, top - 0.006],
+    [1.026, top - 0.022],
+    [1.026, floor + 0.02],
   ]
   return fuse(
-    turned(round, 72, pale),
+    turned(round, 96, pale),
     turned(
       [
         // A thin dark edging, then turf right up to it.
@@ -1256,7 +1528,7 @@ function avenueBeds() {
   ]) {
     const middle = (from + to) / 2,
       long = to - from
-    box(-13.45, 0, middle, 4.8, 0.05, long, 0x3d3325)
+    box(-13.5, 0, middle, 4.6, 0.05, long - 0.3, 0x3d3325)
     grow(
       'quickset',
       // The near hedge runs on past its bed towards the pergola.
@@ -1272,6 +1544,14 @@ function avenueBeds() {
           turn: Math.PI / 2 + (r(7.9) > 0 ? Math.PI : 0) + 0.12 * r(9.3),
         }
       }),
+    )
+    // The leafy heart of it. A47222 cannot be seen through at any height.
+    hedge(
+      -15.44,
+      middle + (middle < court.z ? 0.45 : 0),
+      0.4,
+      long + (middle < court.z ? 0.7 : -0.2),
+      1.02,
     )
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)

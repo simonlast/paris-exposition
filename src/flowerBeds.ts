@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from './bedding.ts'
-import { cone, dice, grassPlot, lawn, looseHedge } from './gardens.ts'
+import { cone, dice, grassPlot, hedge, lawn, looseHedge } from './gardens.ts'
 import { beam, box, group, relief } from './kit.ts'
 
 // Flower beds laid out from the photographs. The outlines of the avenue beds
@@ -125,18 +125,21 @@ export function kerbBorder(z0: number, z1: number, { deep = 4.3, yews = [] as [z
   )
   const whips = Math.round((long - 0.7) / 0.2)
   if (thick) looseHedge(back - 0.16, z0 + 0.35, z1 - 0.35, 0.62, 1.02)
-  else
+  // Leafy to the ground between the whips. A47222.
+  else {
+    hedge(back - 0.12, middle, 0.44, long - 0.8, 0.84)
     grow(
-      'quickset',
-      Array.from({ length: whips }, (_, i) => ({
-        x: back - 0.12 + 0.05 * (r() - 0.5),
-        y: 0,
-        z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
-        size: 1,
-        height: 0.86 + 0.05 * r(),
-        turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
-      })),
-    )
+    'quickset',
+    Array.from({ length: whips }, (_, i) => ({
+      x: back - 0.12 + 0.05 * (r() - 0.5),
+      y: 0,
+      z: z0 + 0.35 + ((i + 0.5) / whips) * (long - 0.7),
+      size: 1,
+      height: 0.86 + 0.05 * r(),
+      turn: Math.PI / 2 + (r() < 0.5 ? Math.PI : 0) + 0.12 * (r() - 0.5),
+    })),
+  )
+  }
   for (const [z, h, radius] of yews) cone(-deep / 2 - 0.3, z, radius, h, 0.03)
 }
 
@@ -209,7 +212,7 @@ const avenue = {
   ],
 } as const
 const tallYews = [
-  [358.2, 3.65, 0.4],
+  [358.55, 3.55, 0.4],
   [371.6, 3.5, 0.58],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
