@@ -1,3 +1,5 @@
+import { CatmullRomCurve3, Vector3 } from 'three'
+import { bankHeight } from '../ground/bank.ts'
 import type { Move, Solid } from './solid.ts'
 
 // Joint fit of A45551, A45506 and A46181X, metres from the centre. The plan
@@ -30,14 +32,14 @@ export const form = {
   light: { half: 0.251, pitch: 0.749, low: 9.683, top: 10.378 },
   cap: 10.49,
 } as const
-// Clipped balls and the beds by the entrance. The three balls on the corners of
-// the large lawn come from all three cameras, through the middle of each ball.
+// Clipped balls. The first three stand on the main lawn, where the rays of the
+// cameras meet within 7 cm (A45551, A45506, A46181X), and the beds by the entrance.
 export const balls = [
-  [14.9, 2.9],
-  [14.2, -2.6],
-  [16.9, -6.45],
-  [12.04, 6.8],
-  [13.75, 10.2],
+  [15.3, 2.43],
+  [14.58, -2.85],
+  [17.9, -6.7],
+  [12.04, 6.56],
+  [13.83, 9.85],
 ]
 // The aerial shows both beds beside the walk, 9.6 m long.
 export const beds = [
@@ -45,6 +47,54 @@ export const beds = [
   [6.79, -14.93],
 ]
 export const bedLength = 7.7
+
+// A strip of gravel more than a metre wide runs between the lawns and the kerb
+// (A45551).
+// Outlines from the air photograph of 24 May 1925, in the frame of the fit. The
+// side along the road comes from A45551, up to 80 cm shorter at the south end. The
+// beds of the fit fall within 30 cm of the same photograph.
+const surveyed: [number, number][][] = [
+  [
+    [13.35, 2.72],
+    [12.56, 0.11],
+    [13.01, -3.51],
+    [15.5, -6.22],
+    [18.2, -8.45],
+    [19.2, -7.95],
+    [19.35, -6.7],
+    [18.95, -3.6],
+    [18.15, -0.5],
+    [17.54, 1.7],
+    [16.5, 3.3],
+    [15.05, 3.73],
+  ],
+  [
+    [9.22, 10.47],
+    [10.18, 8.6],
+    [11.82, 7.3],
+    [13.8, 7.92],
+    [14.42, 9.56],
+    [14.42, 12.16],
+    [13.58, 13.24],
+    [11.65, 12.33],
+  ],
+]
+const rounded = (line: [number, number][]) =>
+  new CatmullRomCurve3(
+    line.map(([x, z]) => new Vector3(x, 0, z)),
+    true,
+    'catmullrom',
+    0.6,
+  )
+export const lawns = surveyed.map((line) =>
+  rounded(line)
+    .getPoints(60)
+    .slice(0, -1)
+    .map((p) => [p.x, p.z] as const),
+)
+// Height of the turf above the gravel, in the frame of the fit.
+export const turfHeight = (x: number, z: number) =>
+  Math.max(...lawns.map((line) => bankHeight(line, x, z, 0.2 / site.scale, 0.7 / site.scale)))
 
 // Fitted plan to the site's bearing, clockwise from above, and size.
 const k = site.scale

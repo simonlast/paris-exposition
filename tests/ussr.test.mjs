@@ -27,10 +27,12 @@ test('Soviet pavilion · up the stair, across and down the other side', () => {
   assert(last < 1)
 })
 
-test('Soviet pavilion · both rooms can be entered, the walls and the tower hold', () => {
-  for (const u of [-1.5, -0.5, 0, 0.5, 1.5, 2.4]) assert(walkable(...site(u, 1)), `west door at ${u}`)
-  for (const t of [1.5, 2.6, lane.wide, 3.6, 4.4]) assert(walkable(...way(19.15, t)), `upper door at ${t}`)
-  assert(Math.abs(groundHeight(...way(19.15, 4.4)) - floor) < 1e-9)
+// No picture shows the rooms, so both doors are shut.
+test('Soviet pavilion · doors, walls and the tower hold', () => {
+  assert(walkable(...site(-1.5, 1)), 'before the west door')
+  assert(walkable(...way(19.15, 1.5)), 'before the upper door')
+  assert(!walkable(...site(0, 1)), 'west door')
+  assert(!walkable(...way(19.15, lane.wide + 0.1)), 'upper door')
   for (const [u, v] of [[0, 3], [0, 7], [6, 0], ...posts]) assert(!walkable(...site(u, v)), `wall at ${u} ${v}`)
 })
 

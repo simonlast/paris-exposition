@@ -80,8 +80,7 @@ export function ussrHit(u: number, v: number, pad: number) {
   if (
     by(0, 13.9, -0.16, 0) ||
     by(13.9, 23.96, -0.16, 0) ||
-    by(lane.west, doors[0], lane.wide, lane.wide + 0.16) ||
-    by(doors[1], lane.length, lane.wide, lane.wide + 0.16) ||
+    by(lane.west, lane.length, lane.wide, lane.wide + 0.16) ||
     // Rails beside the lower steps.
     by(2.3, lane.west, lane.wide - 0.12, lane.wide) ||
     by(lane.length - lane.west, lane.length - 2.3, 0, 0.12)
@@ -93,13 +92,10 @@ export function ussrHit(u: number, v: number, pad: number) {
   if (t < 0) {
     // North part: outer walls with the door in the west front, racks inside.
     return (
-      on(-0.1, 0.1, westDoor[1], deep) ||
-      on(-0.1, 0.1, 0, westDoor[0]) ||
+      on(-0.1, 0.1, 0, deep) ||
       on(0, 12.8, -0.1, 0.12) ||
       (t < 0 && on(12.7, 14, 0, 4.1)) ||
-      on(0.5, 1.1, 5.2, 8.4) ||
-      on(3.2, 8.6, 0.3, 0.95) ||
-      on(5.2, 7.4, 2.7, 3.5)
+      on(0.5, 1.1, 5.2, 8.4)
     )
   }
   // South part: the upper room, reached from the way through.

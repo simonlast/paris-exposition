@@ -16,6 +16,8 @@
 - Joining the strokes of a sign into one outline before cutting it. Overlapping strokes showed a seam at every joint, however carefully they met.
 - Matt paint for the green woodwork. With a gloss, the sun bleached half of the sign.
 
+- A second look by a critic who saw only pictures. It found thick white letters, a faint grille, a shiny pelt, mink like wood grain, rigid skirts, too few pots and a plain curtain. The letters are now thin grey metal, the grille is as strong as in the plate, the silk hangs, 17 more small pots stand on the left table, the curtain is figured, and hairs cover part of a pixel instead of being cut out (`alphaToCoverage` on the shared fur).
+
 ## Did not work
 
 - The dark wheel and the car body behind the figures are a street reflection. They are not in the shop.

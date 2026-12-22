@@ -1,3 +1,5 @@
+import { windBearing } from './flags/index.ts'
+import { raise } from './flags/mast.ts'
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { bush, hedge, lawn, sheet, sward, turfed } from './gardens.ts'
@@ -85,9 +87,7 @@ function bandedMast(h: number) {
     if (y < 5.3) i = 1
   }
   oval(0, h, 0, 0.42, 0.42, 0.42, 0xb99a54)
-  for (const s of both)
-    for (const [k, c] of [0x8d4632, 0x8a7a45].entries())
-      relief('honour-pennants' + k, () => pennants(h, k), 0, 0, 0, 1, 1, 1, c, s < 0 ? 180 : 0)
+  for (const s of both) pennants(h, s)
   for (const s of both)
     relief('honour-halyard', () => halyard(h), 0, 0, 0, 1, 1, 1, 0x6b6250, s < 0 ? 180 : 0)
 }
@@ -102,52 +102,33 @@ function halyard(h: number) {
   )
   return g.geometry()
 }
-// Narrow pennants hang from the halyard, alternately rust and olive.
-function pennants(h: number, odd: number) {
-  const g = new Mold()
+// Small flags hang from the halyard. Most are rust and some olive, as far as
+// A47920 shows, tied on by hand and never quite even.
+function pennants(h: number, side: number) {
   const n = 20
-  for (let i = odd; i < n; i += 2) {
-    const a = line(h, (i + 0.5) / n),
-      b = line(h, (i + 0.95) / n)
-    const swing = 0.16 * Math.sin(i * 2.1),
-      out = 0.2 + 0.1 * Math.sin(i * 3.7)
-    const row = (t: number) => {
-      const p = b.clone().lerp(a, t)
-      return [0, 0.5, 1].map((u) =>
-        p
-          .clone()
-          .add(
-            new T.Vector3(
-              out * u * (1 - t * 0.2),
-              -0.42 * u * (1 - t * 0.55),
-              swing * u + 0.05 * Math.sin(5 * u + 3 * t + i),
-            ),
-          ),
-      )
-    }
-    const rows = [row(0), row(0.5), row(1)]
-    const at = rows.map((r) => r.map((v) => g.vertex(v)))
-    for (let j = 1; j < 3; j++)
-      for (let k = 1; k < 3; k++) {
-        const q = [at[j - 1][k - 1], at[j - 1][k], at[j][k], at[j][k - 1]]
-        g.indices.push(q[0], q[1], q[2], q[0], q[2], q[3])
-        const m = q.map((v) => g.vertex(new T.Vector3(g.p[v * 3], g.p[v * 3 + 1], g.p[v * 3 + 2])))
-        g.indices.push(m[0], m[2], m[1], m[0], m[3], m[2])
-      }
+  for (let i = 0; i < n; i++) {
+    const roll = (k: number) => (Math.abs(Math.sin((i + 1) * 12.9898 + side * 4.1 + k * 78.233)) * 43758.5453) % 1
+    const a = line(h, (i + 0.8 + 0.3 * roll(1)) / n)
+    raise('bunt', roll(2) < 0.36 ? 'olive' : 'rust', side * a.x, a.y, side * a.z, 0.02, {
+      tape: false,
+      size: 0.56 + 0.18 * roll(3),
+      bearing: windBearing + 50 * (roll(4) - 0.5),
+      begin: 20 * roll(5),
+    })
   }
-  return g.geometry()
 }
 
 // The two lawns before the gate. The point beside the pavement and the edge
-// along it are measured in 696 and A46137S, which agree to half a metre.
+// along it are measured in 696 and A46137S, which agree to half a metre. A path
+// parts them from the ribbon lawns of plaza.ts (A-144_0025).
 // The western lamp stands on the paving before the grass (A46137S). The
 // round end by the cedar is read from 696 alone, the far ends from the plan.
 const gateLawns: Record<string, [x: number, z: number][]> = {
   west: [
     [-13.6, -193.6],
-    [-10.9, -237],
-    [-28, -237],
-    [-30.7, -209.5],
+    [-11.4, -205.2],
+    [-13.4, -207.6],
+    [-28.9, -207.6],
     [-19.7, -197.3],
     [-18.1, -194.1],
     [-15.7, -192.4],
@@ -161,8 +142,9 @@ const gateLawns: Record<string, [x: number, z: number][]> = {
     [22.3, -193.7],
     [25.3, -198.8],
     [27.3, -201.1],
-    [30, -237],
-    [14.3, -237],
+    [27.8, -207.6],
+    [14.2, -207.6],
+    [12.1, -205.2],
   ],
 }
 export function forecourtGarden() {
@@ -252,5 +234,15 @@ export function forecourtTrees(): Planting[] {
   trees.push({ x: -16.4, z: -192.3, height: 14.6, width: 1.02, angle: 1.1, airy: true })
   // The cedar that spreads over the lawn in 696.
   trees.push({ x: forecourt.cedar.x, z: forecourt.cedar.z, height: 7.9, width: 0.98, angle: 0.4, exact: true, cedar: true })
+  // Plan VI stops short of the gate here. Postcard 696 shows one dark mass of
+  // crowns from the pavilions up to the pillars, A46338S the same crowns behind
+  // the right-hand pillars. The trunks are inferred.
+  for (const [x, z, height, angle] of [
+    [33, -169.5, 17.6, 0.4],
+    [33.5, -180.5, 15.2, 4.1],
+    [40.5, -175, 18.8, 2.3],
+    [39.6, -186.2, 16.8, 5.2],
+  ])
+    trees.push({ x, z, height, angle, width: 0.92 })
   return trees
 }

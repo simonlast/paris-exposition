@@ -371,7 +371,7 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 
 ### Pictures at the size they are seen
 
-A picture of 2,048 dots on a sign that fills 200 pixels needs only its smaller sizes. [keep.ts](src/renderer/keep.ts) keeps each picture on the card at the size that the nearest thing using it can show, and fetches the finer sizes as the visitor comes closer. Fair pictures loaded through `Pictures` or `fetchPicture` take part by themselves.
+A picture of 2,048 dots on a sign that fills 200 pixels needs only its smaller sizes. [keep.ts](src/renderer/keep.ts) keeps each picture on the card at the size that the nearest thing using it can show, and fetches the finer sizes as the visitor comes closer. Fair pictures loaded through `Pictures` or `fetchPicture` take part by themselves. They also open that way: a build puts small versions in one file ([smallPictures.mjs](tools/smallPictures.mjs)), and `keep.ts` fetches the full ones that the opening view needs, or that it cannot judge, before the first picture.
 
 - The most stretched part of a shape decides, so an atlas with one enlarged swatch stays large. Give enlarged parts their own picture.
 - A picture stays whole when its finish cuts holes with it, when it is filled again later, when its coordinates are turned, or when the shader reads it in a way that [reads.ts](src/renderer/reads.ts) cannot follow.

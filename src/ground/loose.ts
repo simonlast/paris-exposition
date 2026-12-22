@@ -57,7 +57,7 @@ const stonePlace = `
       // Footways are swept.
       keep*=1.-.9*footway(at,zone.x,.5);
       if(pick<keep) size=metres*vec3(1.,.62,.78+.4*pick);
-      float tone=.2+.42*fract(seat.w*57.);
+      float tone=.28+.3*fract(seat.w*57.);
       looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`
 const leafPlace = `
       float cover=textureLod(litterMap,(at+512.)/1024.,0.).r;

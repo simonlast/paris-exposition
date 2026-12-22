@@ -296,7 +296,7 @@ export function tiedRose(w: Weave) {
 // straight sides between them, the stalk set in at the back.
 function ivyLeaf(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, size: number, c: Rgb, access: number, swing: number) {
   const luck = 6.3 * w.rnd(),
-    cup = 0.12 + w.jit(0.3)
+    cup = 0.15 + w.jit(0.6)
   if (w.coarse > 1) return w.disc(at, ahead, face, size, c, access, swing, { lobes: 5, cup, cut: 0.34, kind: Kind.palmate })
   fan(w, at, ahead, face, size, {
     rings: w.fine ? 2 : 1,
@@ -309,7 +309,7 @@ function ivyLeaf(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, siz
       const point = side + (1 - side) * (1 - (2 * off) / step) ** 1.3
       const back = Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI)))
       const reach = t * point * (1 - 0.6 * Math.exp(-((back / 0.3) ** 2))) * (1 + 0.06 * Math.sin(a + luck))
-      return [reach, t * t * (cup + 0.13 * Math.sin(2 * a + luck) + 0.1 * Math.cos(5 * a))]
+      return [reach, t * t * (cup + 0.22 * Math.sin(2 * a + luck) + 0.12 * Math.cos(5 * a))]
     },
     tint: (a, t) => {
       const k = 0.88 + 0.16 * t + 0.05 * Math.sin(3 * a + luck)
@@ -324,10 +324,10 @@ function ivyLeaf(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, siz
 // An ivy-leaved geranium in full flower, 0.36 m tall: wiry pale stems that run
 // every way, bend over and hang, pointed leaves, and loose heads of ten or so
 // large florets on long bare stalks. A47096S.
-export function ivyGeranium(w: Weave) {
-  const dark: Rgb = [0.042, 0.064, 0.028],
-    fresh: Rgb = [0.235, 0.255, 0.105],
-    wire: Rgb = [0.27, 0.28, 0.15]
+export function ivyGeranium(w: Weave, heads = 0.42) {
+  const dark: Rgb = [0.034, 0.056, 0.026],
+    fresh: Rgb = [0.225, 0.25, 0.105],
+    wire: Rgb = [0.15, 0.17, 0.085]
   const stems = 11
   for (let k = 0; k < stems; k++) {
     w.part(1, k)
@@ -336,7 +336,7 @@ export function ivyGeranium(w: Weave) {
     const long = 0.3 + 0.15 * w.rnd()
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.03), bearing(a, 1 / flat), long, 6, 0.3, 0.08 + 0.1 * flat)
     if (w.coarse < 9) w.stem(path, 0.0034, 0.0016, wire, 0.6, 0.3)
-    const leaves = 15
+    const leaves = 19
     for (let i = 0; i < leaves; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.12 + (0.88 * (i + 0.7 * w.rnd())) / leaves,
@@ -344,22 +344,23 @@ export function ivyGeranium(w: Weave) {
       const { p } = along(path, t)
       const at = p.clone().add(bearing(b, 0.3 + w.jit(0.9)).multiplyScalar(0.018 + 0.028 * w.rnd()))
       const open = at.y / 0.27 + 0.8 * Math.hypot(at.x, at.z)
-      const access = 0.1 + 0.9 * smooth(1.15 * open - 0.25 + w.jit(0.3))
+      const access = 0.07 + 0.93 * smooth(1.15 * open - 0.32 + w.jit(0.35))
       const young = w.rnd()
-      if (w.coarse === 1) w.stem([p, at], 0.0013, 0.0011, wire, access * 0.8, 0.4)
+      if (w.coarse === 1) w.stem([p, at], 0.0012, 0.0011, wire, access * 0.8, 0.4)
       ivyLeaf(
         w,
         at,
         bearing(b, w.jit(0.8) - 0.2).normalize(),
         bearing(b, 1.1).add(V(w.jit(1.1) + 1.2 * at.x, 0, w.jit(1.1) + 1.2 * at.z)).normalize(),
-        (0.021 + 0.015 * w.rnd()) * (1.15 - 0.4 * t),
-        mix(dark, fresh, 0.7 * young * young + 0.3 * t),
+        (0.014 + 0.021 * w.rnd()) * (1.2 - 0.4 * t),
+        // One in eighty has yellowed.
+        young < 0.0125 ? [0.33, 0.27, 0.09] : mix(dark, fresh, 0.75 * young * young + 0.25 * t),
         access,
         0.4 * t,
       )
     }
     w.part(3, k)
-    if (w.rnd() > 0.4) continue
+    if (w.rnd() > heads) continue
     const { p } = along(path, 0.55 + 0.4 * w.rnd())
     const lift = bearing(a + w.jit(1.2), 1.3).normalize().multiplyScalar(0.05 + 0.045 * w.rnd())
     const top = p.clone().add(lift)
@@ -371,13 +372,13 @@ export function ivyGeranium(w: Weave) {
         r = Math.sqrt(Math.max(0, 1 - y * y)),
         b = i * 2.39996 + k
       const d = V(Math.cos(b) * r, y, Math.sin(b) * r)
-      const at = top.clone().addScaledVector(d, 0.021 + 0.012 * w.rnd())
+      const at = top.clone().addScaledVector(d, 0.016 + 0.022 * w.rnd())
       if (w.fine) w.stem([top, at], 0.0008, 0.0007, wire, 0.7, 0.7)
       const face = d
         .clone()
         .add(V(w.jit(0.7) + 0.35 * Math.cos(a), 0.25 + w.jit(0.4), w.jit(0.7) + 0.35 * Math.sin(a)))
         .normalize()
-      w.floret(at, face, ((0.0175 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown, pale(w, 0.25), 0.5 + 0.5 * smooth(0.6 + 0.6 * y), 0.7, { wide: 0.72, curl: 0.18, cleft: 0.45 })
+      w.floret(at, face, ((0.0175 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown, pale(w, 0.34), 0.42 + 0.58 * smooth(0.5 + 0.6 * y), 0.7, { wide: 0.8, curl: 0.15 + 0.4 * w.rnd(), cleft: 0.45 })
     }
   }
 }

@@ -19,4 +19,4 @@
 - The figure and carved block of the Greek fountain, and the bronze warrior beside Denmark.
 - Behind Greece in A45553 stands a low house with a great sloping roof, probably Switzerland, still a plain hall here.
 - The critic also saw a stiff Greek relief figure and dark lettering over the porch.
-- The words over the Greek porch and the letters on Denmark are inferred.
+- The words over the Greek porch and the letters on Denmark could not be read. We first guessed them. They are out: Greece has the five strokes of the plate, Denmark a bare course.

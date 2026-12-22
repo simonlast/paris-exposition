@@ -35,7 +35,7 @@ const server = await createServer({
         assert(code.includes('return draw\n'), 'world factory changed')
         return code.replace(
           'return draw\n',
-          'return { draw, camera, scene, T, panes: [finishes.secondaryGlass, finishes.glass.siegel.material] }\n',
+          'return { draw, camera, scene, T, panes: [finishes.secondaryGlass] }\n',
         )
       },
     },

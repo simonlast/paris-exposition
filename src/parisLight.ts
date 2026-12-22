@@ -203,9 +203,10 @@ function exposure(id: string): {
     // September. The shadow of the lamp gives a sun 30 degrees short of south.
     case 'A48012':
       return { sun: paris(258, 10.6), haze: 0.5, strength: 3.9, sky: 0.85, environment: 0.7 }
-    // The same day about noon. Light runs along the front, the porch lies in shade.
+    // The same day, a little earlier. The shadow of the eaves ends 0.7 m down the
+    // creeper, so the sun stood well before the front. The porch lies in shade.
     case 'A48013':
-      return { sun: paris(258, 12.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
+      return { sun: paris(258, 10.2), haze: 0.4, strength: 4.4, sky: 0.8, environment: 0.62 }
     // Inside the hall, where the long exposure opened up the shade.
     case 'A47908':
       return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
@@ -317,6 +318,24 @@ function exposure(id: string): {
     // Low morning sun along the street of the village, its fronts to the north in shade.
     case 'A47996S':
       return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // A pale morning haze over the river, and shade under the chestnut.
+    case 'A45700S':
+      return { sun: paris(198, 9.5), haze: 0.85, strength: 1.2, sky: 1.05, environment: 1 }
+    // An even light under the chestnuts in the middle of July.
+    case 'A45698S':
+      return { sun: paris(198, 13.5), haze: 0.9, strength: 1.1, sky: 1.05, environment: 1 }
+    // A low sun from the right reaches the show window between the leaves.
+    case 'A45652XS':
+      return { sun: paris(182, 9.5), haze: 0.4, strength: 2, sky: 1, environment: 0.85 }
+    // Morning sun along the river front of the Maison de Tous, through the chestnuts.
+    case 'A47987S':
+      return { sun: paris(262, 9.4), haze: 0.6, strength: 1.9, sky: 1, environment: 0.9 }
+    // Midday sun through the chestnuts along the quay, and a bright sky behind the tall windows.
+    case 'A47106S':
+      return { sun: paris(267, 12.6), haze: 0.6, strength: 1.5, sky: 1.1, environment: 1 }
+    // Late morning: its eaves draw a slanting shadow over the letters.
+    case 'A47995':
+      return { sun: paris(262, 11.2), haze: 0.6, strength: 1.8, sky: 1, environment: 0.9 }
     // Sun through the chestnuts on the river side of the town hall.
     case 'A47117S':
       return { sun: paris(269, 10.6), haze: 0.4, strength: 2.1, sky: 1, environment: 0.9 }
@@ -363,6 +382,9 @@ function exposure(id: string): {
     // long as the tubs are high.
     case 'A45591S':
       return { sun: paris(165, 7.7), haze: 0.12, strength: 3, sky: 0.86, environment: 0.75 }
+    // The mast's shadow and the edge of the arcade's both run due west.
+    case 'A45532S':
+      return { sun: paris(169, 7.45), haze: 0.1, strength: 3.2, sky: 0.86, environment: 0.75 }
     case 'A45499S':
       return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
@@ -463,6 +485,9 @@ function exposure(id: string): {
       return { sun: paris(269, 14.6), haze: 0.95, strength: 1.9, sky: 1.2, environment: 1 }
     case 'CNAM-II-79':
       return { sun: paris(180, 8.6), haze: 0.15, strength: 4.4, sky: 0.9, environment: 0.75 }
+    // The court of Austria on a clear afternoon. The west faces of the posts are bright.
+    case 'CNAM-II-69':
+      return { sun: paris(190, 15.2), haze: 0.15, strength: 4.4, sky: 0.9, environment: 0.75 }
     case 'CNAM-II-73':
       return { sun: paris(180, 7.2), haze: 0.2, strength: 4.4, sky: 0.85, environment: 0.7 }
     case 'A47916S':
