@@ -3,18 +3,13 @@ import * as T from 'three'
 // Shared by street trees, hedges and beds. Leaves are thin, waxy and
 // translucent, and light has to find its way through the plant.
 //
-// attributes: normal (card), pivot (root of the shoot), leaf (sky access,
-// crossfade order, swing, tone). Instanced: span (crossfade window, only
-// with FADE).
+// attributes: normal (card), leaf (sky access,
+// order, swing, tone).
 export const plantVertex = `
 attribute vec4 leaf;
 varying vec4 vLeaf;
 uniform float summerTime;
-#ifdef FADE
-  attribute vec2 span;
-#endif
 #ifdef BLADE
-  attribute vec3 pivot;
   uniform vec3 solarDirection;
   uniform vec4 crown;
   varying vec3 vCrown;
@@ -22,27 +17,37 @@ uniform float summerTime;
   varying float vTree;
 #endif
 `
+// Four grown trees stand for a thousand. Each site bends its trunk, throws its
+// boughs further to some sides, and lets the skirt hang lower on others.
+// `habit` is a number above 0 for each tree, or 0 to keep the form as grown.
+export const treeHabit = `
+attribute float habit;
+vec3 bent(vec3 p){
+  if(habit<=0.) return p;
+  vec4 a=6.283*fract(habit*vec4(7.13,13.71,29.3,53.9));
+  float up=smoothstep(1.5,6.,p.y), r=length(p.xz);
+  vec2 out2=p.xz/max(r,.001);
+  // Harmonics of the bearing without a trigonometric call for each.
+  vec2 two=vec2(out2.x*out2.x-out2.y*out2.y,2.*out2.x*out2.y);
+  vec2 three=vec2(two.x*out2.x-two.y*out2.y,two.x*out2.y+two.y*out2.x);
+  float lobe=-.06+.15*dot(two,vec2(cos(a.x+.35*p.y),sin(a.x+.35*p.y)))+.11*dot(three,vec2(cos(a.y-.5*p.y),sin(a.y-.5*p.y)));
+  float reach=smoothstep(.3,2.6,r);
+  vec3 q=p;
+  q.xz+=p.xz*lobe*reach+up*.4*vec2(sin(.5*p.y+a.z),sin(.43*p.y+a.w));
+  q.y+=smoothstep(.8,4.5,r)*(.6*dot(out2,vec2(cos(a.z),sin(a.z)))+.4*dot(two,vec2(cos(a.w),sin(a.w))));
+  return q;
+}
+`
 const plantBegin = `
-  #ifdef SPRAY
-    vec3 transformed=(vec4(position,1.)*shootFrame).xyz;
-    vec3 bud=vec3(shootFrame[0].w,shootFrame[1].w,shootFrame[2].w);
-    vLeaf=vec4(leaf.x*shootTone.x,shootTone.y,leaf.z,shootTone.z);
-  #else
+  #ifdef BLADE
     vec3 transformed=position;
-    vLeaf=leaf;
-    #ifdef BLADE
-      vec3 bud=pivot;
-    #endif
+  #else
+    vec3 transformed=bent(position);
   #endif
+  vLeaf=leaf;
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
   #ifdef BLADE
-    #ifdef FADE
-      // Shoots of one level shrink into their buds as those of the next
-      // open. No screen pattern, and the silhouette never jumps.
-      float present=smoothstep(span.x-.09,span.x,vLeaf.y)*(1.-smoothstep(span.y,span.y+.09,vLeaf.y));
-      transformed=bud+(transformed-bud)*present;
-    #endif
     #ifdef NEAR
       // Blades sink into the turf before they become too small to see.
       transformed*=1.-smoothstep(.55*NEAR,NEAR,distance(cameraPosition,instanceMatrix[3].xyz)*(.8+.4*fract(instanceMatrix[3].x*7.1)));
@@ -71,14 +76,6 @@ const plantBegin = `
     #endif
     transformed+=(drift*place)/stretch;
   }
-`
-// One spray stands for every shoot of a tree. The matrix of the tree advances
-// once in SPRAY instances.
-const sprayNormal = `
-  int shoot=gl_InstanceID%SPRAY;
-  mat3x4 shootFrame=mat3x4(texelFetch(shoots,ivec2(0,shoot),0),texelFetch(shoots,ivec2(1,shoot),0),texelFetch(shoots,ivec2(2,shoot),0));
-  vec4 shootTone=texelFetch(shoots,ivec2(3,shoot),0);
-  vec3 objectNormal=normalize(vec4(normal,0.)*shootFrame);
 `
 const plantMap = `
   vec4 sprig=texture2D(map,vMapUv);
@@ -152,7 +149,6 @@ type Options = {
   clock: { value: number }
   // Centre height, horizontal and vertical radius of the crown.
   crown: T.Vector4
-  fade?: boolean
   // Share of the crown's normal in the shading of each blade.
   round?: number
   extinction?: number
@@ -160,10 +156,8 @@ type Options = {
   bloom?: boolean
   // Distance in metres at which the plant has shrunk away.
   near?: number
-  // Frames of the shoots, when the geometry is a single spray.
-  shoots?: T.DataTexture
 }
-export function leafMaterial({ map, slope, clock, crown, fade = false, round = 0.5, extinction = 0.3, bloom = false, near = 0, shoots }: Options) {
+export function leafMaterial({ map, slope, clock, crown, round = 0.5, extinction = 0.3, bloom = false, near = 0 }: Options) {
   const material = new T.MeshStandardMaterial({
     map,
     normalMap: slope,
@@ -177,21 +171,13 @@ export function leafMaterial({ map, slope, clock, crown, fade = false, round = 0
     BLADE: '',
     CROWN: round.toFixed(3),
     EXTINCTION: extinction.toFixed(3),
-    ...(fade && { FADE: '' }),
     ...(bloom && { BLOOM: '' }),
-    ...(shoots && { SPRAY: shoots.image.height }),
     ...(near && { NEAR: near.toFixed(1) }),
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.crown = { value: crown }
     shader.vertexShader = plantVertex + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
-    if (shoots) {
-      shader.uniforms.shoots = { value: shoots }
-      shader.vertexShader =
-        'uniform highp sampler2D shoots;\n' +
-        shader.vertexShader.replace('#include <beginnormal_vertex>', sprayNormal)
-    }
     shader.fragmentShader =
       'varying vec4 vLeaf; varying vec3 vCrown; varying float vDepth; varying float vTree;\n' +
       shader.fragmentShader
@@ -201,7 +187,7 @@ export function leafMaterial({ map, slope, clock, crown, fade = false, round = 0
         .replace('#include <normal_fragment_maps>', plantNormal)
         .replace('#include <lights_fragment_end>', plantLight)
   }
-  material.customProgramCacheKey = () => 'plant-leaf' + (fade ? '-fade' : '') + (bloom ? '-bloom' : '') + (shoots ? '-spray' : '')
+  material.customProgramCacheKey = () => 'plant-leaf' + (bloom ? '-bloom' : '')
   return material
 }
 
@@ -210,7 +196,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
   material.normalScale.setScalar(2.2)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
-    shader.vertexShader = plantVertex + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
+    shader.vertexShader = plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
       'varying vec4 vLeaf;\n' +
       shader.fragmentShader
@@ -224,8 +210,8 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // Plain young bark on the small branches.
         // Grey the scan towards the lichened bark of a street tree.
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.04,1.,.9),.62)*1.9;
-        diffuseColor.rgb=mix(vec3(.058,.052,.042),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
+        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.04,1.,.9),.62)*.54;
+        diffuseColor.rgb=mix(vec3(.02,.018,.0145),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
         )
         .replace(
           '#include <normal_fragment_maps>',

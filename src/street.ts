@@ -246,6 +246,8 @@ function arc(w: number, y: number, rise: number) {
 // All instances share its full depth grid, normals and horizon shading.
 const panel = folding(carving()),
   scroll = carving('scroll')
+// A47195. The cast is only a shade lighter than the limewashed wall.
+const castStone = 0xf5e8cf
 const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
   [34, 226],
@@ -472,7 +474,7 @@ function block(
         const cut = westCuts[2]
         const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 4.98, -0.003))
         const dx = i * 2.24
-        b.panelAt(panel, m.fold, ivory, dx, 4.88, 0.003, castSize, cut, support, westBounds[2])
+        b.panelAt(panel, m.cast, castStone, dx, 4.88, 0.003, castSize, cut, support, westBounds[2])
         put(upperReturns[2], stucco, ivory, dx, 4.88, 0.003, castSize.x, castSize.y, castSize.z)
         for (let j = 0; j <= 20; j++) {
           const u = 0.07 + 0.201 * j,
@@ -528,8 +530,8 @@ function block(
           : new T.Box3(new T.Vector3(-reach, 3.79, -depth), new T.Vector3(reach, 6.09 - fall, -0.003))
       b.panelAt(
         panel,
-        m.fold,
-        ivory,
+        m.cast,
+        castStone,
         dx,
         y,
         0.003,
