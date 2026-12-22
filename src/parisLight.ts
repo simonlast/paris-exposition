@@ -153,8 +153,10 @@ function exposure(id: string): {
     // comes from the faint shadows and the hours are estimates.
     case 'A45677':
       return { sun: paris(189, 15), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
-    case 'A45411S':
+    // The court wall faces this sun squarely and is the whitest thing in the plate.
     case 'A45678S':
+      return { sun: paris(189, 8.3), haze: 0.6, strength: 3.4, sky: 0.95, environment: 0.8, bounce: 1.3 }
+    case 'A45411S':
     case 'A45526':
     case 'A45691':
       return {
@@ -163,8 +165,6 @@ function exposure(id: string): {
         strength: 1.7,
         sky: 0.95,
         environment: 0.8,
-        // The court lies in the morning sun and lights the walls around it.
-        ...(id === 'A45678S' && { bounce: 1.6 }),
       }
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
@@ -456,8 +456,10 @@ function exposure(id: string): {
       return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
     // Inside the hall most light comes off sunlit floors and walls. A strong sky
     // mirrored in the black oak turned it grey.
-    case 'A73293':
+    // July: the sun comes through the glass roof onto the left pillar, the mural and the bench.
     case 'A45684S':
+      return { sun: paris(189, 8.4), haze: 0.45, strength: 3.6, sky: 0.95, environment: 0.55, bounce: 1.8 }
+    case 'A73293':
       return {
         sun: paris(id < 'A4716' ? 272 : 280, 13),
         haze: 0.7,
@@ -570,6 +572,99 @@ function exposure(id: string): {
       return { sun: paris(247, 15), haze: 0.7, strength: 2.8, sky: 0.95, environment: 0.8 }
     case 'A46203S':
       return { sun: paris(249, 14.5), haze: 0.5, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // The toy village and the gates near it. These hours and the next were read by drawing each
+    // view with the sun at every hour of its day beside the plate (tools/light/hours.py).
+    case 'A47058S':
+      return { sun: paris(261, 10.5), haze: 0.85, strength: 2, sky: 0.95, environment: 0.81 }
+    case 'A46722S':
+      return { sun: paris(258, 9), haze: 0.7, strength: 2.8, sky: 0.88, environment: 0.74 }
+    case 'A47114':
+      return { sun: paris(269, 8.5), haze: 0.7, strength: 2.8, sky: 0.88, environment: 0.74 }
+    case 'A73233X':
+      return { sun: paris(328, 12.7), haze: 0.9, strength: 2, sky: 0.95, environment: 0.81 }
+    case 'A48046S':
+      return { sun: paris(328, 12.2), haze: 0.5, strength: 3.4, sky: 0.88, environment: 0.74 }
+    case 'A45673S':
+      return { sun: paris(189, 8.3), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
+    case 'A45675S':
+      return { sun: paris(189, 9), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
+    case 'A47188S':
+      return { sun: paris(285, 10), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
+    case 'A47198S':
+      return { sun: paris(287, 10), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
+    case 'A47245S':
+      return { sun: paris(289, 8.2), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
+    case 'A47196S':
+      return { sun: paris(287, 8.6), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
+    case 'A47247':
+      return { sun: paris(289, 11), haze: 0.85, strength: 2.2, sky: 0.95, environment: 0.81 }
+    case 'A47224S':
+      return { sun: paris(288, 9.5), haze: 0.5, strength: 3.4, sky: 0.88, environment: 0.74 }
+    case 'A47186S':
+      return { sun: paris(285, 11), haze: 0.8, strength: 2.4, sky: 0.95, environment: 0.81 }
+    // The eaves of the greenhouse hall throw a narrow band on its west front.
+    case 'A46205':
+      return { sun: paris(250, 14.2), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.66 }
+    // The carved west front is lit, the side toward the river is not.
+    case 'A45405':
+      return { sun: paris(157, 14.5), haze: 0.5, strength: 3.6, sky: 0.88, environment: 0.74 }
+    // September: the arcade is lit from the south-east.
+    case 'A48006S':
+      return { sun: paris(260, 11), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
+    // 24 September. The terrace shades the head of the door, and in the court the shadow runs across the arch.
+    case 'A47100':
+      return { sun: paris(267, 9.5), haze: 0.3, strength: 4, sky: 0.8, environment: 0.66 }
+    case 'A47101S':
+      return { sun: paris(267, 9.4), haze: 0.75, strength: 2.6, sky: 0.95, environment: 0.81 }
+    // Shops on the bridge. The printed plates give no date, so midsummer is assumed.
+    case 'CNAM-XI-26':
+      return { sun: paris(200, 15), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
+    case 'CNAM-XI-30':
+      return { sun: paris(200, 13.2), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
+    case 'CNAM-XI-21':
+      return { sun: paris(200, 13.7), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
+    case 'CNAM-XI-15':
+      return { sun: paris(200, 9), haze: 0.3, strength: 4, sky: 0.8, environment: 0.66 }
+    // Both under an even sky.
+    case 'CNAM-Jourdain':
+      return { sun: paris(200, 10), haze: 0.88, strength: 1.9, sky: 0.95, environment: 0.81 }
+    case 'CNAM-III-9':
+      return { sun: paris(200, 14), haze: 0.9, strength: 1.9, sky: 0.95, environment: 0.81 }
+    // Cloud over the procession, and the light comes from the west.
+    case '753':
+      return { sun: paris(111, 15), haze: 0.8, strength: 2.4, sky: 0.95, environment: 0.81 }
+    // The trees are still bare, and only the flutes facing east are a little lighter.
+    case 'CNAM-III-5':
+      return { sun: paris(110, 9), haze: 0.8, strength: 2.4, sky: 0.95, environment: 0.81 }
+    // Both sides of the corner are lit, the door front at a slant.
+    case 'CNAM-II-80':
+      return { sun: paris(200, 10.3), haze: 0.35, strength: 4, sky: 0.88, environment: 0.74 }
+    // Leaves cast their shadow across the middle of the clock tower.
+    case 'CNAM-II-6':
+      return { sun: paris(200, 8.6), haze: 0.15, strength: 4.6, sky: 0.8, environment: 0.66 }
+    // 18 June, the morning of A45501S.
+    case 'A45520S':
+      return { sun: paris(169, 8.7), haze: 0.6, strength: 3.4, sky: 0.88, environment: 0.74 }
+    case 'A45547':
+      return { sun: paris(169, 9.5), haze: 0.85, strength: 2.2, sky: 0.95, environment: 0.81 }
+    // After a shower, the road still wet.
+    case 'A45583S':
+      return { sun: paris(173, 11), haze: 0.9, strength: 2, sky: 0.95, environment: 0.81 }
+    // No sun reaches the round room, and the path behind it is bright.
+    case 'A45586':
+      return { sun: paris(173, 13), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
+    // Press pictures from the roofs, under broken cloud.
+    case 'pc-esplanade-day':
+      return { sun: paris(200, 11), haze: 0.8, strength: 2.6, sky: 0.95, environment: 0.81 }
+    case 'pc-gate-above':
+      return { sun: paris(200, 10), haze: 0.85, strength: 2.4, sky: 0.95, environment: 0.81 }
+    // 24 May 1925. In the vertical plate the shadows of the four towers fall due north on the plan.
+    case 'A-145_0002':
+      return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
+    case 'A-144_0047':
+      return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
+    case 'A-144_0025':
+      return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
     default:
       // 28 August, ten in the morning by the clocks of 1925, sun 37 degrees up.
       // Of the hours tried it puts the most walls in sight into the sun: 31 percent
