@@ -370,10 +370,14 @@ const sunShadow = `
       texture(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y)));
     float wide=dot(far,vec3(${steps.join()}));
     float least=radius/size.x;
+    // Close to what casts it, the shadow is as crisp as the map allows. A cubic
+    // B-spline in four samples keeps an edge at a slant from climbing in stairs.
     if(wide<=0.){
-      r=vec2(.8*least);
-      return .25*(texture(map,vec3(s.xy+r*k,s.z))+texture(map,vec3(s.xy-r*k,s.z))
-        +texture(map,vec3(s.xy+r*j,s.z))+texture(map,vec3(s.xy-r*j,s.z)));
+      vec2 at=s.xy*size-.5,f=fract(at),g=1.-f;
+      vec2 low=g*g*g/6.+2./3.-.5*f*f*(2.-f),high=1.-low;
+      vec2 p=(floor(at)-.5+(2./3.-.5*f*f*(2.-f))/low)/size,q=(floor(at)+1.5+f*f*f/6./high)/size;
+      return low.y*(low.x*texture(map,vec3(p,s.z))+high.x*texture(map,vec3(q.x,p.y,s.z)))
+        +high.y*(low.x*texture(map,vec3(p.x,q.y,s.z))+high.x*texture(map,vec3(q,s.z)));
     }
     s+=SUN_STEP*lift*max(0.,wide-clear);
     r=vec2(max(least,wide*shadowSpan.x));
