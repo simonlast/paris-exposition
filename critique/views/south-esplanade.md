@@ -1221,47 +1221,6 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 
 **Next:** The gable has a thin near-black edge. The plate has a deep pale plaster hood with a rounded lip, upswept feet and a broad shadow under it, so ours turns the main outline from light to dark.
 
-## A46163S
-
-**Foreign gallery · Painted gable** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46163S.webp" width="300" alt="Photograph A46163S"> | <img src="../../critique/pictures/A46163S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46163S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46163S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46163S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46163S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46163S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 43 | 42 | 24 | 24 | 3 | 3 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The camera is misplaced, too close to the first marble pillar and turned. That pillar is far too wide and hides the door and the centre of the mural, and the second pillar beside the courtyard is not where the photograph has it.
-2. The foreground furniture is missing. The photograph has a clipped hedge in a long trough, a white picket fence and a carved stone bench between the pillars; the scene has bare floor, a folding chair and a cut-off grey fence at the left edge.
-3. The covered walk is dark grey and ends in a blank wall. In the photograph sunlight fills the floor, the walls are warm ochre and white, and an open doorway at the end shows a bright court beyond.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beauty 3
-
-1. The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
-2. The garden edge is missing: a dense dark hedge in a long planter, a white railing with domed jars above it, and the carved seat with a pointed back between the two pillars. The scene has bare pale ground, a folding chair, and the seat cropped into a brown lump at the lower left.
-3. The second pillar: capped, banded marble with strong veins. The scene has a plain beige post.
-4. The covered walk: a pale floor, warm ochre panels over white, and a chain of openings to bright rooms at the end. The scene has a dark grey tunnel that ends in a blank wall.
-5. The painted couple at the peak and the reaching figure read as brown mud: a body has a hole filled with sky, and faces and arms are lost. The photograph has slender drawn figures in thin paint.
-6. The red reliefs: draped bodies among branching lines in shallow carving. The scene has clay bodies with pegs for heads and beans for leaves.
-7. The eave: one heavy dark beam close to the ceiling, with broad brown cross-beams. The scene has an orange plane, a ribbed canopy and pale bars laid against the ceiling.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Painted gable | fail | fail | The couple at the peak are lumps of brown crust with a hole through one body. |
-| Door and red reliefs | fail | fail | A smooth clay body under a cluster of sausage shapes. |
-| Marble pillar | fail | fail | The second marble pillar is a plain beige post. |
-| Rail, stone jars and hedge | fail | fail | The hedge and its long planter are missing. |
-| Ceiling and beams | fail | fail | A thin beam, an orange plane and a ribbed canopy where one heavy beam should be. |
-| Walk, end and clipped tree | fail | fail | The walk ends in a blank wall with a hard patch of light. |
-| From 6 m: gable | fail |  | The relief heads are blank pegs. |
-| From 2.5 m: pillar | fail |  | Plain beige with crackled bright specks along its lit edge. |
-| From 3 m: rail and jars | fail |  | Two faceted balls in front, and rounder jars of the same kind behind them. |
-
-**Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
-
 ## A46200
 
 **Roubaix-Tourcoing · From the avenue** · matters 3 of 5
@@ -2496,6 +2455,59 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 | 05 paving and forecourt | fail | fail | Grit without a joint, tall daisies |
 
 **Next:** The foreground is a tall, continuous meadow of repeated daisies. The photograph has separate low, dark clumps with gaps, and a packed bank of pots beside the steps.
+
+## A46163S
+
+**Foreign gallery · Painted gable** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46163S.webp" width="300" alt="Photograph A46163S"> | <img src="../../critique/pictures/A46163S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46163S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46163S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46163S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46163S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46163S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 43 | 42 | 24 | 24 | 3 | 3 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The camera is misplaced, too close to the first marble pillar and turned. That pillar is far too wide and hides the door and the centre of the mural, and the second pillar beside the courtyard is not where the photograph has it.
+2. The foreground furniture is missing. The photograph has a clipped hedge in a long trough, a white picket fence and a carved stone bench between the pillars; the scene has bare floor, a folding chair and a cut-off grey fence at the left edge.
+3. The covered walk is dark grey and ends in a blank wall. In the photograph sunlight fills the floor, the walls are warm ochre and white, and an open doorway at the end shows a bright court beyond.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beauty 3
+
+1. The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
+2. The garden edge is missing: a dense dark hedge in a long planter, a white railing with domed jars above it, and the carved seat with a pointed back between the two pillars. The scene has bare pale ground, a folding chair, and the seat cropped into a brown lump at the lower left.
+3. The second pillar: capped, banded marble with strong veins. The scene has a plain beige post.
+4. The covered walk: a pale floor, warm ochre panels over white, and a chain of openings to bright rooms at the end. The scene has a dark grey tunnel that ends in a blank wall.
+5. The painted couple at the peak and the reaching figure read as brown mud: a body has a hole filled with sky, and faces and arms are lost. The photograph has slender drawn figures in thin paint.
+6. The red reliefs: draped bodies among branching lines in shallow carving. The scene has clay bodies with pegs for heads and beans for leaves.
+7. The eave: one heavy dark beam close to the ceiling, with broad brown cross-beams. The scene has an orange plane, a ribbed canopy and pale bars laid against the ceiling.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Painted gable | fail | fail | The couple at the peak are lumps of brown crust with a hole through one body. |
+| Door and red reliefs | fail | fail | A smooth clay body under a cluster of sausage shapes. |
+| Marble pillar | fail | fail | The second marble pillar is a plain beige post. |
+| Rail, stone jars and hedge | fail | fail | The hedge and its long planter are missing. |
+| Ceiling and beams | fail | fail | A thin beam, an orange plane and a ribbed canopy where one heavy beam should be. |
+| Walk, end and clipped tree | fail | fail | The walk ends in a blank wall with a hard patch of light. |
+| From 6 m: gable | fail |  | The relief heads are blank pegs. |
+| From 2.5 m: pillar | fail |  | Plain beige with crackled bright specks along its lit edge. |
+| From 3 m: rail and jars | fail |  | Two faceted balls in front, and rounder jars of the same kind behind them. |
+
+**painted gable 3fcb419d, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 1.5 · beauty 1.5
+
+1. The two terracotta reliefs are melted swirls washed pink; the photograph has readable standing nudes in strong orange-brown
+2. The ornament on the lintel is a row of equal pillow blocks instead of shallow scallops
+3. The clipped tree is almost hidden behind the second pillar, and the wall beside it is too wide and bare
+4. The ceiling is cold and pale with smeared streaks and ragged patches where the beams meet it; the photograph's is in warm shade
+5. The hedge has large flat leaves like cards and separates into clumps on bare stems, with neat white flowers the photograph does not show
+6. The marble of the pillars is blurred and blotchy, and the panels of the domed piers look like printed crazy paving
+7. Two folding chairs and strong black lace on the door glass are not in the photograph
+
+**Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
 
 ## A45549S
 
