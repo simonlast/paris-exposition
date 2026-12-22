@@ -7,7 +7,9 @@
 - A45501S at the museum's full size is grainy but clear. One light redrawing kept every form. It took the grain away and no more: compare the bob of hair, the fringe, the pleats and the hand on the ledge.
 - She is one model, seen from the front in A45501S, from behind in A45492 and from the side in A45520S. The same bronze sits on all four arches and looks outwards.
 - The first shaping took her front for her back. A cleaner cut-out, with the sky removed down to the ledge, fixed that.
+- Drawn beside two plates she came out a tenth too wide, although her height was right. The shaping model had stretched her. A45501S and A45520S agree on the same correction.
 - She is wide and low, so the closing step needed cells sized by her width. Sized by her height it ran out of memory twice.
+- A critic gave 3 of 4: one matt olive tone, a thick forearm with no visible hand, a stump for the foot at the left, melted pleats and a flat crown from the side. `patina.py` answers the first: ridges are rubbed bright, hollows are dark, and the metal reflects more. The rest is open.
 
 ## Inferred
 

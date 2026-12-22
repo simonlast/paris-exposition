@@ -30,10 +30,10 @@ Simon, 22 December 2026, on the first finished statue: the finish is right, but 
 | Two figures in the front niches of Italy | Not known | A47919S, A45523S | A47919S | 4 | statues A |
 | Two figures about 2 m tall beside the door of the decorators' court (missing, on empty plinths: `decorators.plinths` in `south/towerSites.ts`) | Not known | A47983, A47965S, A47966S | The three plates | missing | statues A |
 | Five smaller figures on the marble slabs of the same court (missing) | Not known | A47983, A47965S, A47966S | The three plates | missing | open |
-| Statue of welcome, Porte de la Concorde (`cours/concorde.ts`) | Louis Dejean, 1872 to 1953, "L'Accueil", patinated stone | CNAM-II-23, pc-concorde, A47212S | CNAM-II-23 | 4 | open |
+| Statue of welcome, Porte de la Concorde (`sculptureSites.ts`, cast `dejean-accueil`) | Louis Dejean, 1872 to 1953, "L'Accueil", patinated stone. Not the bronze of the same name he made for the liner Normandie | CNAM-II-23, A45416S, A45417S, A47212S to A47215S | CNAM-II-23, 245 pixels high at the source's full size | with the critic | statues B |
 | Triton by the Swedish basin, and the figures over its door (`cours/sweden.ts`) | Triton: Carl Milles, 1875 to 1955. Others not known | A45526, A45691, A46147S, CNAM-II-89 | Milles's Triton survives in several casts *(check)* | 4 | open |
 | "Le Génie" on the prow of Czechoslovakia, the horse and the garden nude (`cours/czech.ts`) | "Le Génie": Jan Štursa, 1880 to 1925. Others not known | CNAM-II-93, A45401S, A46201 | Search the National Gallery in Prague | 4 | open |
-| Bronze girl on each Nymphéas arch (`sculptureSites.ts`, cast `nympheas-girl`) | Not known. Max Blondat, 1872 to 1925, is a guess | A45501S, A45502S, A45520S, A45583S, A45492 | A45501S from the museum's page, 2,000 pixels wide. One model on all four arches | 3 | statues B |
+| Bronze girl on each Nymphéas arch (`sculptureSites.ts`, cast `nympheas-girl`) | Not known. Max Blondat, 1872 to 1925, is a guess | A45501S, A45502S, A45520S, A45583S, A45492 | A45501S from the museum's page, 2,000 pixels wide. One model on all four arches | with the critic | statues B |
 | Four reclining stone figures on low bases, and a small head on a stepped block, in the garden inside Sèvres (`south/sevresGarden.ts`), missing | Not known | A45505, A47065X | A45505. Two of the four are in the plate, the other two are inferred by symmetry | 3 | open, asked by the south esplanade |
 | Girl with a basket, galleries (`south/galleryWall.ts`) | Not known | A45557S, A45594S | A45594S | 3 | open |
 | Glass figures of "Les Sources de France" (`south/lalique.ts`) | René Lalique, 1860 to 1945 | A45486 | The moulded figures survive in museums | 3 | open |
@@ -42,6 +42,7 @@ Simon, 22 December 2026, on the first finished statue: the finish is right, but 
 | Gilt figures over the pylons, and lions and children, Pont Alexandre III (`bridgeKey.ts`, `pylon.ts`) | Several, 1900 | The bridge plates | They stand today and are well photographed | 2 | open |
 | Bronze children round the lamp standards (`bridgeCandelabrum.ts`, `ronde.ts`) | Henri Gauquié, 1858 to 1927 | 696, 750, 751 | They stand today | 2 | open |
 | Quadrigas on the Grand Palais (`backdrop/sculpture.ts`) | Georges Récipon, 1860 to 1920 | 696, A46137S | They stand today | 3 | open |
+| White statue of a man in a long coat on the empty pedestal between Tunisia and West Africa (missing; its surroundings are on claude/project-thread-5a204p) | Not known | A45444S | A45444S | 3 | statues B |
 
 ## Carving on walls
 
