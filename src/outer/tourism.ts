@@ -24,8 +24,8 @@ const { blade, clock, eaves, porch, hall, nave, garage } = tourist
 // Half the width of the open pair of doors.
 const door = 1.12
 
-const white = 0xf0ece2,
-  soft = 0xe4dfd3,
+const white = 0xfaf7ef,
+  soft = 0xeeeae0,
   red = 0xa63a2b,
   letter = 0x9a3024,
   frame = 0x3d4242,
@@ -81,17 +81,17 @@ function clockTower(f: Form) {
           0.025,
         )
       }
-      hand(10.25, 0.56, 0.12, 0.085, 0.07)
-      hand(3.15, 0.8, 0.14, 0.07, 0.1)
+      f.use('metal', dark)
+      hand(10.25, 0.58, 0.14, 0.12, 0.07)
+      hand(3.15, 0.84, 0.17, 0.1, 0.1)
       f.at(0, 0, z, 0, () => stud(f, 0.075, 0.13))
     })
 
-  // Searchlights on the four tips throw their light up at the head.
+  // Searchlights on the two fins throw their light up at the head. The plate
+  // shows the southern one, and none on the wide blade.
   for (const [x, z, turn] of [
     [0, blade.south - 0.22, 180],
     [0, 0.22 - blade.north, 0],
-    [blade.half - 0.22, 0, -90],
-    [0.22 - blade.half, 0, 90],
   ])
     f.at(x, blade.tip, z, turn, () => searchlight(f))
 }
@@ -299,20 +299,20 @@ function coaches(f: Form) {
   // Flat roof that runs out far beyond the walls.
   f.use('plaster', white)
   wall(f, left - 0.22, right + 0.03, roof - 0.12, roof, back, front)
-  // Three upright fins stand on it.
-  for (const [x, a, h] of [
-    [-4.65, 3.2, top],
-    [-4.25, 3.36, top],
-    [-3.85, 3.5, top],
+  // A parapet as high as the porch runs along its front, cut by one slot.
+  for (const [l, r] of [
+    [left - 0.2, left + 1.07],
+    [left + 1.26, right],
   ])
-    wall(f, x - 0.05, x + 0.05, roof, h, 0.2, a)
+    wall(f, l, r, roof, top, end - 0.16, end)
+  wall(f, left + 1.07, left + 1.26, roof, roof + 0.16, end - 0.16, end)
   f.use('stone', 0xb9b3a6)
   f.box((left + right) / 2, 0, (back + end) / 2, right - left, 0.04, end - back)
 }
 
 // The public walks down the middle under the skylight, between two long
 // counters. The plan draws both, with a lobby at either end. Their fronts, the
-// slim posts and the lamps are inferred.
+// slim posts and the slabs of the floor are inferred.
 function interior(f: Form) {
   const { left, right, near, far } = hall,
     n = nave
@@ -321,7 +321,9 @@ function interior(f: Form) {
   f.box((left + right) / 2, 0, (far + near) / 2, right - left - 0.4, inside, near - far - 0.2)
   f.use('stone', 0x7f796d)
   for (let z = near - 0.8; z > n.far; z -= 0.8)
-    f.box((n.left + n.right) / 2, inside, z, n.right - n.left - 0.7, 0.002, 0.008)
+    f.box((n.left + n.right) / 2, inside, z, n.right - n.left - 0.1, 0.002, 0.006)
+  for (let x = n.left + 0.4; x < n.right; x += 0.8)
+    f.box(x, inside, (n.far + near) / 2, 0.006, 0.002, near - n.far)
   f.use('plaster', white)
   // Aisle ceilings, and the edge of the high middle.
   const ceiling = (l: number, r: number, a: number, b: number) =>
@@ -336,9 +338,6 @@ function interior(f: Form) {
       const z = near - 0.15 - ((near - n.far - 0.3) * i) / 4
       f.use('plaster', white)
       f.box(wallAt, inside, z, 0.16, 3.2, 0.16, 0.012)
-      // Plain cube of opal glass on the lintel over each post.
-      f.use('plaster', 0xfaf3df)
-      f.box(wallAt - s * 0.19, 3.32, z, 0.17, 0.26, 0.17, 0.006)
     }
     // Counter: recessed foot, flush front, dark top.
     const [a, b] = [n.far + 0.1, near - 0.3]

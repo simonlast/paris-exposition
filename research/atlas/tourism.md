@@ -34,7 +34,7 @@ It was public, so you can walk in under the tower through the middle pair of doo
 
 ## Inferred
 
-- Inside the hall: the fronts of the counters, the slim posts, the lamps and the colours. The photographs we know of are links only and we have not copied anything from them.
+- Inside the hall: the fronts of the counters, the slim posts, the slabs of the floor and the colours. The photographs we know of are links only and we have not copied anything from them.
 
 - The frieze of glass by Barillet, Le Chevallier and Hanssen is plain leaded glass here. None of the pictures that we can see shows its subjects. The [interior and the relief by the Martels](https://www.cca.qc.ca/en/search/details/collection/object/5055) are at the Canadian Centre for Architecture, as links only.
 - The four low reflectors on the lower platforms are only outlines in the plate.
