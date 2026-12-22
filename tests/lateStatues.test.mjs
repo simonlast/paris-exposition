@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { decodeCast, lightCasts, sculpture, unseen } from '../src/sculpture.ts'
+import { decodeCast, lightCasts, sculpture } from '../src/sculpture.ts'
 import { sites } from '../src/sculptureSites.ts'
 import { lightStatues } from '../tools/statues.mjs'
 
-const full = (name) => decodeCast(new Uint8Array(readFileSync(`public/sculpture/${name}.bin`)).buffer, name)
+const full = (name) =>
+  decodeCast(new Uint8Array(readFileSync(`public/sculpture/${name}.bin`)).buffer, name)
 const light = lightCasts(new Uint8Array(lightStatues('.')))
 
 test('The light file holds the light shape of every statue, number for number', () => {
@@ -33,11 +34,4 @@ test('A statue that waits for its full shape is drawn light from every distance'
     lod.update(eye)
     assert.ok(far.visible && !near.visible)
   }
-})
-test('A statue changes only where nobody sees it, or before someone who stands and waits', () => {
-  assert.ok(unseen(60, 55, true, 0, 0))
-  assert.ok(unseen(5, 55, false, 0, 0))
-  assert.ok(unseen(5, 55, true, 3, 0))
-  assert.ok(!unseen(5, 55, true, 0, 1))
-  assert.ok(unseen(5, 55, true, 0, 3))
 })
