@@ -3,7 +3,7 @@ import test from 'node:test'
 import * as T from 'three'
 import { lambert, lambertPlanting } from '../src/lambert.ts'
 import { spires, tubs, freestanding, paired } from '../src/lambertSites.ts'
-import { planted } from '../src/gardens.ts'
+import { seedlings } from '../src/bedding.ts'
 import { flush } from '../src/kit.ts'
 import { walkable } from '../src/model.ts'
 import { hitsLife } from '../src/life/sites.ts'
@@ -12,7 +12,7 @@ const scene = new T.Scene()
 lambert()
 lambertPlanting()
 // Read the plants before the garden is drawn.
-const roots = planted().filter(({ kind }) => kind === 'geranium' || kind === 'daisy')
+const roots = seedlings().slice()
 flush(scene, new T.MeshBasicMaterial())
 const masonry = scene.children.slice()
 const downward = new T.Vector3(0, -1, 0)
@@ -25,28 +25,30 @@ function near(v, target, tolerance = 0.002) {
 
 test('Lambert · both tubs bear on the turf and every root meets soil or lawn', () => {
   for (const [x, z] of tubs) {
-    const [heap, soil, turf] = hits(x + 0.1, 1, z)
-    assert.ok(heap.point.y > 0.5 && heap.point.y < 0.62)
+    const [soil, turf] = hits(x + 0.1, 1, z)
     near(soil.point.y, 0.416)
     // Earth lies just beneath the grass, whose surface is at 0.137.
     near(turf.point.y, 0.129)
     assert.ok(!walkable(x, z))
   }
-  let count = 0
-  for (const { sprouts } of roots)
-    for (const { x, y, z } of sprouts) {
+  const count = {}
+  for (const { species, plants } of roots)
+    for (const { x, y, z } of plants) {
       // Stems that spill from a tub leave over its rim.
-      const spill = Math.min(...tubs.map(([a, b]) => Math.abs(Math.hypot(x - a, z - b) - 0.85)))
-      if (spill < 0.06) {
-        assert.ok(y > 0.12 && y < 0.51, `${x} ${y} ${z}`)
+      const spill = Math.min(...tubs.map(([a, b]) => Math.abs(Math.hypot(x - a, z - b) - 0.8)))
+      if (spill < 0.02 && y > 0.42) {
+        // Rooted within the lip, so nothing grows out of the staves.
+        assert.ok(y < 0.43, `${x} ${y} ${z}`)
         continue
       }
       const top = hits(x, y + 0.04, z)[0]
       assert.ok(top && y - top.point.y < 0.102 && y - top.point.y > -0.012, `${x} ${y} ${z}`)
       assert.ok(!walkable(x, z))
-      count++
+      count[species] = (count[species] ?? 0) + 1
     }
-  assert.ok(count > 320)
+  // Both plates name a plant for every part of the garden.
+  for (const [species, least] of Object.entries({ pelargonium: 60, olive: 5, bronze: 2, laurel: 20, privet: 25, bedding: 5, nasturtium: 180, hollyhock: 120 }))
+    assert.ok(count[species] >= least, `${species} ${count[species]}`)
 })
 
 test('Lambert · seven pots sit above the plinth on a continuous corner shelf', () => {

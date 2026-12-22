@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { box, drum, group, relief } from './kit.ts'
-import { bush, lawn, mound, petals, sow } from './gardens.ts'
+import { grow, pelargoniumTub, pottedPelargoniums, thicket } from './bedding.ts'
+import { lawn } from './gardens.ts'
 import { plots, spires, tubs, freestanding, paired } from './lambertSites.ts'
 const turf = 0.137,
   cap = 0.152,
@@ -213,7 +214,7 @@ export function lambert() {
       x = (west + east) / 2,
       z = (north + south) / 2
     box(x, -0.018, z, w - 0.382, turf + 0.01, d - 0.382, 0x4a452c)
-    lawn(x, z, w - 0.382, d - 0.382, turf)
+    lawn(x, z, w - 0.382, d - 0.382, turf, 0.3)
     for (const sign of [-1, 1]) {
       box(x + sign * (w / 2 - 0.096), -0.015, z, 0.193, cap + 0.015, d, cream)
       box(x, -0.015, z + sign * (d / 2 - 0.096), w - 0.384, cap + 0.013, 0.193, cream)
@@ -230,44 +231,80 @@ export function lambert() {
   screen()
 }
 
-// A47096S fills the tubs with pale pelargoniums. A45593S shows a dense
-// yellow ribbon, sparser white heads to its west, and an uninterrupted
-// green strip between the two. Shrubs screen both rows of shafts.
+// Read plant by plant from the two plates. Heights follow from the fitted
+// cameras; species are inferred from habit, leaf and flower.
 export function lambertPlanting() {
-  // The heads stand as high again as the tub and hang to the turf on one side.
-  for (const [x, z] of tubs) mound(x, z, 0.87, { y: soil, rim: soil + 0.03, rise: 0.42, drop: 0.36 })
-  sow(
-    'geranium',
-    cups.map(([x, z]) => [freestanding + x, cupTop, spires[0] + z, 0.5, petals.pale[1]]),
+  for (const { west, east, north, south } of plots) {
+    const sod: { x: number; y: number; z: number; turn: number; height: number }[] = []
+    for (let x = west + 0.5; x < east - 0.4; x += 0.55)
+      for (let z = north + 0.5; z < south - 0.4; z += 0.55)
+        sod.push({ x, y: turf, z, turn: Math.floor(x * 7.3 + z * 3.1) * 1.571, height: 0.85 + 0.3 * Math.sin(x * 1.7 + z) })
+    grow('sward', sod)
+  }
+  for (const [x, z] of tubs) pelargoniumTub(x, z, 0.87, { y: soil, rim: soil + 0.03 })
+  pottedPelargoniums(
+    cups.map(([x, z]) => ({ x: freestanding + x, y: cupTop, z: spires[0] + z, radius: 0.085 })),
+    [0xd9764a, 0xe0b088, 0xc9543a],
   )
-  const gold = [0xe0a02c, 0xd58a22, 0xe8b548]
-  const ribbon: [number, number, number, number, number][] = [],
-    white: [number, number, number, number][] = []
-  for (let i = 0; i < 48; i++)
-    for (let j = 0; j < 3; j++) {
-      const t = i + 27 * j
-      ribbon.push([
-        17.51 + j * 0.31 + 0.119 * Math.sin(i * 1.53),
-        turf,
-        149.4 + 0.295 * i + 0.105 * Math.cos(t * 4),
-        0.72 + 0.14 * Math.cos(4.71 * t),
-        gold[t % 3],
-      ])
+  // A47096S, behind the rosettes: airy shrubs up to 4 m, olive to the west
+  // and bronze in the middle, over a dark thicket that tops the screen.
+  grow('olive', [
+    { x: 20.5, y: turf, z: 137.65, size: 1.05, height: 0.98, turn: 0.4 },
+    { x: 21.9, y: turf, z: 137.9, size: 0.9, height: 0.74, turn: 2.1 },
+    { x: 22.7, y: turf, z: 137.7, size: 0.8, height: 0.62, turn: 5.9 },
+    { x: 25.9, y: turf, z: 137.95, size: 1, height: 1.02, turn: 3.9 },
+    { x: 27.35, y: turf, z: 138.3, size: 0.95, height: 1.05, turn: 5.2 },
+    { x: 28.6, y: turf, z: 137.9, size: 0.8, height: 0.72, turn: 1.1 },
+  ])
+  grow('bronze', [
+    { x: 23.55, y: turf, z: 137.95, size: 0.95, height: 0.93, turn: 1.3 },
+    { x: 24.75, y: turf, z: 138.2, size: 1.05, height: 1.08, turn: 4.4 },
+  ])
+  thicket('laurel', [21.4, 138.45], [28.9, 138.45], 12, { y: turf, size: 0.98, depth: 0.35, uneven: 0.16 })
+  // Low shrubs in flower at the foot of the front shaft.
+  thicket('bedding', [20.55, 138.5], [20.6, 140.95], 6, { y: turf, size: 1.05, depth: 0.25, uneven: 0.35, colours: [0xe3a27c, 0xe8d9c4, 0xd97f55] })
+  thicket('privet', [28.9, 139.6], [29.3, 140.6], 3, { y: turf, size: 1.05 })
+  // The ribbon runs out unevenly on both sides.
+  const ribbon: { x: number; y: number; z: number; size: number; height: number; turn: number; colour: number }[] = []
+  const gold = [0xe2902c, 0xe5b23c, 0xd8702a, 0xeac65a, 0xcf5a2c]
+  for (let i = 0; i < 53; i++)
+    for (let j = 0; j < 4; j++) {
+      const t = 4 * i + j
+      const wide = 1 + 0.2 * Math.sin(i * 0.61) + 0.12 * Math.sin(i * 1.7)
+      const size = 0.95 + 0.25 * Math.sin(t * 2.33)
+      ribbon.push({
+        x: 17.82 + (j - 1.5) * 0.235 * wide + 0.07 * Math.sin(t * 5.1),
+        y: turf - 0.01,
+        z: 149.4 + 0.268 * i + 0.09 * Math.cos(t * 4),
+        size,
+        height: size * (1 + 0.22 * Math.sin(i * 0.9 + j)),
+        turn: t * 2.4,
+        // Drifts of orange among yellow.
+        colour: gold[(Math.floor(2 + 1.6 * Math.sin(i * 0.43 + j * 0.8)) + (t % 3 === 0 ? 1 : 0)) % 5],
+      })
     }
-  for (let i = 0; i < 17; i++)
-    for (let j = 0; j < 11; j++) {
-      const t = i * 9 + j
-      white.push([
-        11.21 + j * 0.44 + 0.12 * Math.cos(8 * t),
-        turf,
-        159.34 + 0.44 * i + 0.17 * Math.sin(3 * t),
-        1.15 + 0.4 * Math.cos(2.33 * t),
-      ])
+  grow('nasturtium', ribbon)
+  // A45593S. Hollyhocks past their best fill the south-west corner.
+  const stems: typeof ribbon = []
+  const cream = [0xf3efdc, 0xefe6b8, 0xf0dccb]
+  for (let i = 0; i < 20; i++)
+    for (let j = 0; j < 12; j++) {
+      const t = i * 12 + j
+      const x = 11.05 + 0.4 * j + 0.17 * Math.sin(t * 3.7),
+        z = 159.6 + 0.39 * i + 0.15 * Math.cos(t * 2.9)
+      // The bed thins out towards the open lawn.
+      if (x > 14.4 + 0.16 * i * (i > 8 ? 1 : 0.4) * 0.6 + 0.5 * Math.sin(i * 0.8) - 0.2 * Math.sin(t)) continue
+      const size = 0.82 + 0.2 * Math.sin(t * 1.93)
+      stems.push({ x, y: turf - 0.01, z, size, height: size * (0.92 + 0.22 * Math.sin(t * 0.77)), turn: t * 2.4, colour: cream[t % 3] })
     }
-  sow('geranium', ribbon)
-  sow('daisy', white)
-  for (let i = 0; i < 9; i++) bush(22.0 + i * 0.75, 138.25 + 0.2 * Math.cos(i * 4.1), 0.62, 2.35 + 0.65 * Math.cos(i * 1.9))
-  // The dark, low planting beneath the paired shafts is clear in June.
-  // Leave the end of this run out of the oblique September foreground.
-  for (let i = 0; i < 19; i++) bush(19.62 + 0.12 * Math.cos(i * 7), 152.6 + i * 0.65, 0.45, 0.8 + 0.25 * Math.sin(i * 3.4))
+  grow('hollyhock', stems)
+  // Small-leaved shrubs either side of the bronzes, and up to the shafts.
+  thicket('privet', [19.35, 164.4], [21.0, 165.9], 8, { y: turf, size: 1.12, depth: 1.1, uneven: 0.2 })
+  thicket('privet', [18.9, 151.2], [19.7, 156.4], 10, { y: turf, size: 1.1, depth: 0.7, uneven: 0.24 })
+  thicket('privet', [19.75, 157], [19.9, 162.6], 9, { y: turf, size: 0.85, depth: 0.4, uneven: 0.3 })
+  // Dark growth under the flower stand, with red flowers among it.
+  thicket('laurel', [21.05, 156.2], [21.05, 163.4], 10, { y: turf, size: 0.42, depth: 0.4, uneven: 0.25 })
+  thicket('pelargonium', [20.55, 156], [20.6, 163.4], 15, { y: turf, size: 1.35, depth: 0.5, uneven: 0.35, colours: [0xb8261d, 0xc4392a] })
+  // The dense dark corner at the right edge of A47096S.
+  thicket('laurel', [20.9, 149.2], [21.4, 150.9], 5, { y: turf, size: 0.5, depth: 0.5, uneven: 0.2 })
 }

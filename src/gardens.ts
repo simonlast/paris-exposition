@@ -3,6 +3,7 @@ import { box, closeCity, group, oval, placement, reflectedCity, relief } from '.
 import { lampShadow } from './bridgeLights.ts'
 import { atlasUV, type PlantTextures, type Sprig } from './plantAtlas.ts'
 import { leafMaterial } from './treeMaterial.ts'
+import { plantBedding } from './bedding.ts'
 
 // Beds, hedges, climbers and lawns. Constructors call these while they lay out
 // a garden, then plantGardens draws everything. World metres. Inside group()
@@ -55,7 +56,7 @@ const swell = (x: number, y: number, z: number) =>
 
 // Turf cut into tiles, so that blades are drawn only around the visitor.
 const turfs: T.Matrix4[] = []
-export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
+export function lawn(x: number, z: number, w: number, d: number, y = 0.06, fringe = 1) {
   // Mown short, the sward itself is in the ground. Mowers miss the edges,
   // where longer grass leans over the curb.
   turfs.push(placement().multiply(new T.Matrix4().makeScale(w, 1, d).setPosition(x, y, z)))
@@ -74,8 +75,8 @@ export function lawn(x: number, z: number, w: number, d: number, y = 0.06) {
           x: x + (nx ? nx * (w / 2 - inset) : along),
           y: y - 0.004,
           z: z + (nz ? nz * (d / 2 - inset) : along),
-          w: 1.1 + 0.55 * r(),
-          h: 0.3 + 0.3 * r() + 0.28 * rank,
+          w: (0.4 + 0.6 * fringe) * (1.1 + 0.55 * r()),
+          h: fringe * (0.3 + 0.3 * r() + 0.28 * rank),
           turn: r() * 6.3,
           tilt: new T.Vector3(nx * r() * 1.1 + 0.4 * (r() - 0.5), 1, nz * r() * 1.1 + 0.4 * (r() - 0.5)).normalize(),
         })
@@ -703,7 +704,9 @@ export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { v
     scene.add(mesh)
   }
   beds.length = turfs.length = 0
+  const showBedding = plantBedding(scene, clock)
   return (eye: T.Vector3) => {
+    showBedding(eye)
     for (const { mesh, reach, light } of far) {
       const { center, radius } = mesh.boundingSphere!
       const distance = eye.distanceTo(center)
@@ -738,9 +741,12 @@ function turfMaterial(map: T.Texture) {
         // Mown short: fine blades under clumps, clover and wear.
         vec3 mean=textureLod(map,b,9.).rgb;
         vec3 clump=texture2D(map,b*.31,1.).rgb/mean, patchy=texture2D(map,a*.043,2.).rgb/mean;
-        sod*=mix(vec3(1.),clump,.75)*mix(vec3(1.),patchy,.8);
+        sod=mix(sod,mean,.35);
+        sod*=mix(vec3(1.),clump,.3)*mix(vec3(1.),patchy,.35);
+        // Cut grass shows its dry stubble: paler and greyer than the scan.
+        sod=mix(sod,vec3(dot(sod,vec3(.3,.6,.1)))*vec3(1.15,1.1,.68),.6);
         float worn=.5+.5*sin(vTurf.x*.47+2.*sin(vTurf.y*.31))*sin(vTurf.y*.53);
-        diffuseColor.rgb=sod*mix(vec3(1.2,1.26,.98),vec3(1.62,1.52,1.12),worn);`,
+        diffuseColor.rgb=sod*mix(vec3(1.4,1.46,1.2),vec3(1.72,1.66,1.3),worn);`,
         )
   }
   return material
