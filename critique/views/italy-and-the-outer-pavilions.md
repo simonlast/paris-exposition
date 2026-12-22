@@ -916,6 +916,39 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
 
+## A45702S
+
+**L’Art en Alsace · Front** · matters 3 of 5
+
+| Photograph | release 16 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45702S.webp" width="300" alt="Photograph A45702S"> | <img src="../../critique/pictures/A45702S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 75 |
+
+**release 25, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The steps are thin, ruler-sharp slabs over one-tone risers; the photograph has thick solid blocks with upright joints and worn edges
+2. The roof edge above the bow lets sky through in white slits and broken dashes, and the tower's curved roof is a pale swelling without its rim
+3. The large globe before ALSACE stands far to the right of its place
+4. At the left edge a second stair, pedestal and globe stand where the photograph has a receding wall with low windows
+5. The capitals are smooth cups with a ring of identical heart-shaped tabs under oversized slabs; the photograph's are closely carved leaves
+6. Two bright square bars are stuck on the ceiling of the loggia, and its medallion is a black smear
+7. The rear pier in the passage stops short of the ceiling; the pale wall, framed door and shop lettering behind it are missing
+8. The clipped tree is a round-topped capsule of flat chips in a pale tub
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 steps, newel and coping | fail | fail | thin sharp slabs without joints |
+| 02 loggia | fail | fail | ceiling bars stuck on, medallion a smear |
+| 03 bowed centre | fail | fail | sky through the roof edge |
+| 04 passage | fail | fail | pier stops below the ceiling, black void |
+| 05 sign tower | fail | fail | rimless curved roof, globe misplaced |
+| 06 columns | fail | fail | one-tone cups with identical tabs |
+
+**Next:** The steps are thin, ruler-sharp slabs over one-tone risers; the photograph has thick solid blocks with upright joints and worn edges
+
 ## A45542S
 
 **Porch of the Spanish pavilion** · matters 3 of 5
@@ -1077,12 +1110,3 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 |---|---|---|
 | <img src="../../public/photos/thumbs/A45706S.webp" width="300" alt="Photograph A45706S"> | <img src="../../critique/pictures/A45706S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45706S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 56 | 57 |
-
-## A45702S
-
-**L’Art en Alsace · Front** · matters 3 of 5
-
-| Photograph | release 16 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45702S.webp" width="300" alt="Photograph A45702S"> | <img src="../../critique/pictures/A45702S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 75 |

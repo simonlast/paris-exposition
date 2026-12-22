@@ -18258,9 +18258,73 @@
  "A45702S": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The steps are thin, ruler-sharp slabs over one-tone risers; the photograph has thick solid blocks with upright joints and worn edges",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The steps are thin, ruler-sharp slabs over one-tone risers; the photograph has thick solid blocks with upright joints and worn edges",
+     "The roof edge above the bow lets sky through in white slits and broken dashes, and the tower's curved roof is a pale swelling without its rim",
+     "The large globe before ALSACE stands far to the right of its place",
+     "At the left edge a second stair, pedestal and globe stand where the photograph has a receding wall with low windows",
+     "The capitals are smooth cups with a ring of identical heart-shaped tabs under oversized slabs; the photograph's are closely carved leaves",
+     "Two bright square bars are stuck on the ceiling of the loggia, and its medallion is a black smear",
+     "The rear pier in the passage stops short of the ceiling; the pale wall, framed door and shop lettering behind it are missing",
+     "The clipped tree is a round-topped capsule of flat chips in a pale tub"
+    ],
+    "holds": "The bowed centre, name in gilded letters, sign tower with globes, columns and curved steps are all in the right arrangement; the wording and spacing of the lettering match",
+    "close": [
+     {
+      "name": "01 steps, newel and coping",
+      "real": false,
+      "true": false,
+      "worst": "thin sharp slabs without joints"
+     },
+     {
+      "name": "02 loggia",
+      "real": false,
+      "true": false,
+      "worst": "ceiling bars stuck on, medallion a smear"
+     },
+     {
+      "name": "03 bowed centre",
+      "real": false,
+      "true": false,
+      "worst": "sky through the roof edge"
+     },
+     {
+      "name": "04 passage",
+      "real": false,
+      "true": false,
+      "worst": "pier stops below the ceiling, black void"
+     },
+     {
+      "name": "05 sign tower",
+      "real": false,
+      "true": false,
+      "worst": "rimless curved roof, globe misplaced"
+     },
+     {
+      "name": "06 columns",
+      "real": false,
+      "true": false,
+      "worst": "one-tone cups with identical tabs"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-16",
