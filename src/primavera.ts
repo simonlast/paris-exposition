@@ -22,6 +22,9 @@ const tau = 2 * Math.PI,
   slope = 6.18 / 6.6
 const radiusAt = (t: number) => 10 - 6.6 * t
 const heightAt = (t: number) => 4.55 + 6.18 * t
+// The walls stand 55 cm behind the middle of the roof, so its edge stops short
+// of the planters. Any wider and it breaks through the cornice over both signs.
+const eaves = 9.55
 
 // Opaque-backed cast glass. The period account describes lenses ranging
 // from pale tan to opal. Their precise tint and optical depth are unknown.
@@ -119,7 +122,7 @@ function glass() {
         point.copy(center).addScaledVector(radial, r).addScaledVector(n, -0.013).toArray(xyz, xyz.length)
         point.copy(n).addScaledVector(radial, 1.57).normalize().toArray(normal, normal.length)
         lenses.push(1, r * 0.42, tint)
-        indices.push(base, base + 1 + i, base + 1 + ((i + 1) % sides))
+        if (radius + r < eaves) indices.push(base, base + 1 + i, base + 1 + ((i + 1) % sides))
       }
     }
   }
@@ -163,8 +166,8 @@ function roof() {
       new T.LatheGeometry(
         [
           new T.Vector2(0, 4.36),
-          new T.Vector2(10, 4.36),
-          new T.Vector2(10, 4.55),
+          new T.Vector2(eaves, 4.36),
+          new T.Vector2(eaves, heightAt((10 - eaves) / 6.6)),
           new T.Vector2(3.4, 10.73),
           new T.Vector2(radius, seat),
         ],
@@ -181,7 +184,7 @@ function roof() {
 
   for (let i = 0; i < bays; i++)
     group(0, 0, 0, ((i + 0.5) * 360) / bays, () => {
-      beam(0, 4.56, 10, 0, 10.76, 3.4, 0.069, 0.065, light)
+      beam(0, heightAt((10 - eaves) / 6.6) + 0.01, eaves, 0, 10.76, 3.4, 0.069, 0.065, light)
     })
 
   for (let j = 0; j < 16; j++)
@@ -241,7 +244,8 @@ const letters: Record<string, string[]> = {
   V: ['09 29 43 79 99 60 30'],
   "'": ['09 29 26 05'],
 }
-function title(text: string) {
+// `wide` stretches the letters and `gap` sets them apart, in units of the grid.
+function title(text: string, wide = 1, gap = 1) {
   const shapes: T.Shape[] = []
   let cursor = 0
   for (const char of text) {
@@ -250,15 +254,15 @@ function title(text: string) {
       continue
     }
     const [outer, ...holes] = letters[char].map((path) =>
-      path.split(' ').map((p) => new T.Vector2(cursor + Number(p[0]), Number(p[1]))),
+      path.split(' ').map((p) => new T.Vector2(cursor + wide * Number(p[0]), Number(p[1]))),
     )
     const glyph = new T.Shape(outer)
     for (const hole of holes) glyph.holes.push(new T.Path(hole))
     shapes.push(glyph)
-    cursor += char === 'I' || char === "'" ? 4 : 10
+    cursor += char === 'I' || char === "'" ? 2 * wide + 2 * gap : 9 * wide + gap
   }
   const g = new T.ExtrudeGeometry(shapes, { bevelEnabled: false, depth: 1 })
-  return g.center().scale(1 / (cursor - 1), 1 / 9, 1)
+  return g.center().scale(1 / (cursor - gap), 1 / 9, 1)
 }
 function enamel() {
   // Discs of glazed ware laid over each other by hand. A47102S.
@@ -344,9 +348,10 @@ function facade() {
     })
 }
 // Both frontal views show a mildly arched fascia with a glazed soffit.
-// PRI is visible on A47102S. The remaining letters are inferred from the side plaques.
+// PRIMA is visible on A47102S, in warm letters 28 cm high set well apart, low on
+// a brown board in the shade of its cornice. The column hides the others.
 function entryTitle() {
-  const g = title('PRIMAVERA').scale(4.93, 0.45, 0.065)
+  const g = title('PRIMAVERA', 1, 8.6).scale(4.75, 0.28, 0.02)
   const p = g.attributes.position
   for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + camber(p.getX(i)))
   g.computeVertexNormals()
@@ -357,6 +362,7 @@ function camber(x: number) {
   return 0.238 * (1 - (x / 2.7) ** 2)
 }
 function portico() {
+  const board = 0x6d6048
   box(0, 0.94, 8.5, 7.3, 6.89, 3.21, 0xa8a093)
   for (const s of both) {
     for (let k = 0; k < 33; k++)
@@ -365,8 +371,8 @@ function portico() {
     for (let k = 0; k < 23; k++)
       box(3.716 * s, 7.744 + 0.012 * k, 6.99 + k * 0.137, 0.027, 0.199, 0.016, light)
     // Dark reveals are visible between the columns on the side plate.
-    box(2.487 * s, 1.134, 10.41, 0.135, 5.978, 0.774, 0x28221e)
-    for (let j = 0; j < 24; j++) box(2.412 * s, 1.186 + j * 0.24, 10.401, 0.018, 0.016, 0.49, 0x574c3e)
+    box(2.487 * s, 1.134, 10.41, 0.135, 6.21, 0.774, 0x28221e)
+    for (let j = 0; j < 25; j++) box(2.412 * s, 1.186 + j * 0.24, 10.401, 0.018, 0.016, 0.49, 0x574c3e)
   }
   box(0, 1.134, 10.13, 5.36, 6.03, 0.104, 0x3b3937)
   box(0, 1.134, 10.193, 3.84, 5.29, 0.047, 0x504c47)
@@ -382,19 +388,19 @@ function portico() {
   box(0, 1.134, 10.412, 3.11, 0.174, 0.478, stone)
   box(0, 1.297, 10.418, 3.05, 0.076, 0.422, leaf)
   box(0, 6.395, 10.223, 3.92, 0.133, 0.147, bronze)
-  box(0, 6.534, 10.23, 5.03, 0.58, 0.131, dark)
-  box(0, 7.1, 10.369, 5.941, 0.827, 1.054, 0x51453f)
+  box(0, 6.534, 10.23, 5.03, 0.83, 0.131, dark)
+  box(0, 7.34, 10.369, 5.941, 0.587, 1.054, 0x51453f)
   // The shallow stepped return continues into the upper bands on the two shafts.
   for (let i = -24; i < 24; i++) {
     const x = i * 0.123
     const v = camber(x),
       u = camber(x + 0.123)
-    beam(x, 7.459 + v, 10.991, x + 0.123, 7.459 + u, 10.991, 0.155, 0.677, sill)
-    beam(x, 7.884 + v, 10.992, x + 0.123, 7.884 + u, 10.992, 0.151, 0.21, sill)
-    box(x, 7.779 + v, 11.067, 0.013, 0.21, 0.026, light)
-    for (const h of [7.781, 7.981]) beam(x, h + v, 11.073, x + 0.123, h + u, 11.073, 0.021, 0.023, light)
+    beam(x, 7.571 + v, 10.991, x + 0.123, 7.571 + u, 10.991, 0.155, 0.453, board)
+    beam(x, 7.884 + v, 11.082, x + 0.123, 7.884 + u, 11.082, 0.33, 0.21, sill)
+    box(x, 7.779 + v, 11.247, 0.013, 0.21, 0.026, light)
+    for (const h of [7.781, 7.981]) beam(x, h + v, 11.253, x + 0.123, h + u, 11.253, 0.021, 0.023, light)
   }
-  relief('primavera-entry', entryTitle, 0, 7.463, 11.084, 1, 1, 1, light)
+  relief('primavera-entry', entryTitle, 0, 7.53, 11.084, 1, 1, 1, 0xdccb9f)
 }
 
 function entrance() {

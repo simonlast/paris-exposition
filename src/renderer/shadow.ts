@@ -3,7 +3,7 @@ import * as T from 'three'
 import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
-import { eastApron, farBank, northApron, westApron, type View } from '../model.ts'
+import { eastApron, farBank, farWest, northApron, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -91,7 +91,7 @@ const deckLight = `
 // frame z+.1x=±55.70, its transverse distance is .30/sqrt(1.01) m
 // inside the nominal bank line. Retain both interrupted apron openings.
 export const bankOpenings = [
-  [-68, northApron.end],
+  [farWest.start, northApron.end],
   [westApron.start, eastApron.underHall],
 ] as const
 const [northGap, southGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)

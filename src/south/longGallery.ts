@@ -55,6 +55,7 @@ import {
   dutchGlass,
   fence,
   fenceLength,
+  dutch,
   fresco,
   gatePier,
   panel,
