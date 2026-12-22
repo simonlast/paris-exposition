@@ -175,6 +175,7 @@ const forecourtStems = [
   { x: -10, z: -201.8, r: 0.7 },
   { x: -11.5, z: -204.3, r: 0.85 },
   { x: 36.9, z: -209.4, r: 0.4 },
+  { x: -24.8, z: -138.9, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
@@ -642,7 +643,7 @@ export function walkable(x: number, z: number) {
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (z < -105 && x > -23 && x < 44)
+  if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||
