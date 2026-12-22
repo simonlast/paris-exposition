@@ -148,6 +148,7 @@ Release 13 against release 12, and branches against the release that they were b
 | A46137S, main gate                   | release 19 against 36675529 | new      | new    | better than the version live last night, 2.5                                      |
 | A47963, Diamond pavilion             | release 19 (55b7568b)       | new      | new    | kept, 2.5                                                                         |
 | A45489, Dutch side                   | galleries b2470b97          | new      | new    | kept, 2.5                                                                         |
+| CNAM-XI-23, Max, furrier             | shops dba02deb              | new      | new    | kept, 3 to 2.5                                                                    |
 
 - A photograph can stay at 3 while one part of it is nearly done. Le Poète alone would get 1.5, but the post in front of it, the reliefs and the missing pergola decide the whole. Grade the part in the notes, so that nobody redoes the good piece.
 - Judge a branch only on photographs that it changes. The murals branch drew A46154 exactly as release 13 does, and the judge found nothing between them. Compare the two pictures by eye first.

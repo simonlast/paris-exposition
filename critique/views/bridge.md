@@ -211,6 +211,17 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 5. The show card reads N(XX and its drawing is disconnected strokes.
 6. The carpet has a regular dash pattern; the plate has large sweeping curves. The turntables are plain discs.
 
+**shops dba02deb, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 3 · art 2.5 · materials 3 · light 2 · beauty 2
+
+1. Figures: waxy doll faces, no hand on the white cape, clog feet, straight helmet of yellow hair where the plate has a sculpted waved head
+2. The dark-coated figure disappears behind pasted-looking reflections of shopfronts
+3. Plaster and sill are one smooth tone without joints
+4. The show card is a crude drawing
+5. Carpet is stamped with scattered sprigs where the plate has sweeping bands
+6. Upper panes nearly black where the plate has bright sky
+
 ## CNAM-XI-30
 
 **René Herbst** · matters 3 of 5
