@@ -846,6 +846,25 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         // The chart repeats, so its strength drifts along the wall. A47152S,
         // in even light, shows the lines crisp. A45587S pales them in full sun.
         field*=.84+.2*sin(vPanel.x*.83+1.7*sin(vPanel.y*.61))*sin(vPanel.y*.97+vPanel.x*.31);
+        if(garden) {
+          // On the shaded walls of A45587S the marks come and go. Some shells
+          // are plain, others barely there, and no row of them can be followed.
+          vec2 worn=vec2(vPanel.x+vPanel.z,vPanel.y);
+          float a=sin(worn.x*2.3+1.9*sin(worn.y*1.31+.7)),b=sin(worn.y*2.9+1.6*sin(worn.x*1.73+2.1));
+          field*=.52+.33*a*b+.13*sin(worn.x*5.3-worn.y*4.1);
+          // Straight-edged patches a little paler or darker, as the castings dried.
+          vec2 cell=worn*mat2(.62,.36,-.42,.7);
+          vec2 home=floor(cell);
+          float nearest=9.,second=9.,own=0.;
+          for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) {
+            vec2 k=home+vec2(i,j);
+            vec2 h=fract(sin(vec2(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3))))*43758.5453);
+            float q=distance(cell,k+h);
+            if(q<nearest) { second=nearest; nearest=q; own=h.x+h.y; }
+            else second=min(second,q);
+          }
+          diffuseColor.rgb*=1.+.085*(own-1.)*smoothstep(0.,.05,second-nearest);
+        }
         float coverage=mix(field*max(0.,vPanel.w),1.-smoothstep(-e,e,d),smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w));
         if(high) {
           float fade=1.-smoothstep(5.,14.,768.*max(length(bx),length(by)));

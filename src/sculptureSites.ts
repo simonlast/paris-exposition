@@ -5,6 +5,7 @@ import { casts as colonialCasts, colonial, fromColonial } from './albert/colonia
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
+import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
@@ -92,6 +93,15 @@ export const stuffs = {
     roughness: 0.42,
     metalness: 0.62,
     weather: 0.9,
+  },
+  // Painted plaster on the piers of the arcade: cream, with old gold left in the hollows (A47099).
+  gilt: {
+    colour: 0xb7b09c,
+    bloom: 0xc3bdac,
+    hollow: 0x5e4d2c,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.45,
   },
   // Dark bronze of the groups on the Belgian tower.
   bronze: {
@@ -188,6 +198,21 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 export const sites: Site[] = [
+  // Fruit and flowers on every pier of the arcade, one casting repeated. Made by
+  // tools/sculpture/arcade_fruit.py on the axis of the pier, its foot 1.273 m up.
+  ...[...Array(galerie.bays + 1)].map((_, i): Site => {
+    const z = galerie.first + i * galerie.pitch
+    return {
+      name: 'Galerie des boutiques · pier ' + (i + 1),
+      cast: 'arcade-fruit',
+      stuff: 'gilt',
+      x: galerie.x,
+      y: floorAt(z) + 1.273,
+      z,
+      facing: -90,
+      reach: 26,
+    }
+  }),
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',

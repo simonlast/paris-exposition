@@ -236,6 +236,7 @@ if __name__ == '__main__':
     p.add_argument('--cells', type=int, default=900)
     p.add_argument('--guide', help='closed skin of the coarser pass, kept with --clean, to cover holes')
     p.add_argument('--clean', help='keep or reuse the closed skin')
+    p.add_argument('--still', action='store_true', help='the raw shape is already in metres on its own origin')
     p.add_argument('--cut', type=float, default=0, help='share of the height to remove at the foot')
     a = p.parse_args()
     try:
@@ -257,11 +258,16 @@ if __name__ == '__main__':
     lo, hi = v.min(0), v.max(0)
     foot = v[v[:, 1] < lo[1] + 0.03 * (hi[1] - lo[1])]
     c = (foot.min(0) + foot.max(0)) / 2
-    v = (v - [c[0], lo[1], c[2]]) * a.height / (hi[1] - lo[1])
+    if not a.still:
+        v = (v - [c[0], lo[1], c[2]]) * a.height / (hi[1] - lo[1])
     r = np.radians(a.turn)
     v = v @ np.array([[np.cos(r), 0, -np.sin(r)], [0, 1, 0], [np.sin(r), 0, np.cos(r)]])
     lv, lf = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=a.faces, agg=4)
     fv, ff = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=a.far, agg=4)
+    # One pass can stall above its target on a skin with many crevices.
+    for _ in range(4):
+        if len(ff) > a.far:
+            fv, ff = fast_simplification.simplify(fv, ff, target_count=a.far, agg=7)
     log('reduced', len(lf), len(ff))
     hn = normals(v, f)
     tree = cKDTree(v)
