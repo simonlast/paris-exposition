@@ -94,6 +94,23 @@ Edit `max_sign.mjs` for the sign. Run `max_prints.py` for the atlas and `max.mjs
 
 **Floor and discs.** Laid flat, the plate shows groups of three to five pale curved strokes, 4 to 9 cm long, on near black, both on the floor and on the discs under the figures. Their exact order is inferred. The block under the far figure has a denser pattern of its own.
 
+## Chaussures Cécil
+
+One photograph: [report plate XXI](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0107), laid flat on both halves of the folded wall with the fitted camera.
+
+| Object                                                          | Standing          | Basis                                                                                                                                          |
+| --------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folded wall, two windows that dip to the fold, case, foot board | Documented        | Corners read on the flattened plate                                                                                                            |
+| Les Chaussures Cécil, twice                                     | Documented        | Every letter traced. Silvered glass, because the letters mirror sky above and shops below                                                      |
+| Eight silhouettes of shoes and boots                            | Documented        | Traced. The report credits René Prou for the shop, Loupot for the signs and shoe models, Jeannin for the engraved glass, Bourdier for the case |
+| Wing of bronze on the fold                                      | Partly documented | Outline, ribs and row of points traced. Metal and depth are inferred                                                                           |
+| Boot, strapped shoe, spotted shoe, card, bulb, glass shelf      | Documented        | Place, outline, cut-outs, teeth and heels from the plate. The far sides are inferred                                                           |
+| Shoe at the left edge                                           | Partly documented | Half hidden by the lip                                                                                                                         |
+| Dark leaves and a pale ribbon above the boot                    | Left out          | Cannot be identified                                                                                                                           |
+| Colours, leathers                                               | Inferred          |                                                                                                                                                |
+
+Run `cecil_prints.py` for the atlas and `cecil.mjs` for the shop. The shoes are in `shoes.mjs`.
+
 ## Paul Kiss
 
 Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.

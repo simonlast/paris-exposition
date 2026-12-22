@@ -667,7 +667,7 @@ function block(
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
     if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
-      if (index === 4) return cecil(put, m, cube, plane, glass)
+      if (index === 4) return cecil(put, m, cube, plane)
       if (index === 1) alexandre(put, m, cube)
     }
     if (featured) {

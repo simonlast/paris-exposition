@@ -33,7 +33,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | ---- | -------- | ----------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | 62   | Japon    | Rooms of the house                  | A46325, A46326, A46327S             | Garden can be walked, the house is closed                                                             |
 | 66   | Pologne  | Court, salon d'honneur, dining room | A73293, A45684S, A47182S            | Court, hallway and side rooms can be walked. Nobody can stand yet where A73293 and A45684S were taken |
-| 67   | Pays-Bas | Hall                                | A46196, A46197, pc-netherlands-hall | Closed                                                                                                |
+| 67   | Pays-Bas | Hall | RP-T-1979-231-E to H for the glass; the rest from an [article](https://bulletin.knob.nl/index.php/knob/article/download/vanThoor204/435/481), linked only | Open to visitors. Glass is Roland Holst’s own drawing, furniture and carpets are inferred |
 | 75   | Belgique | Dining room and hall                | A47244, pc-belgium-dining           | Closed                                                                                                |
 
 ## Italy and the outer pavilions

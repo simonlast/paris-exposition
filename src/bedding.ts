@@ -1667,6 +1667,8 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
+          // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
+          reflectedLight.directDiffuse*=mix(1.,.72,turf);
           float sky=mix(.09,1.,open*open);
           reflectedLight.indirectSpecular*=mix(sky*sky*.5,.06,turf);`,
         )
@@ -1675,7 +1677,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(1.8,1.66,1.3)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'

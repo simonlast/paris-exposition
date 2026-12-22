@@ -10,6 +10,7 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 
 - Put a flat pane with `put(plane, m.secondaryGlass, 0xffffff, …)`, facing outwards. It finds its own reflection. Anything else in the scene can hold panes too: an `InstancedMesh` of that material at the top level is enough.
 - A pane seen from both sides needs one for each side.
+- Silvered glass, such as Cécil's letters, is the same pane with a `silver` attribute of 1 on its corners.
 - Leave out cube probes, `envMap` tricks and tinted glass. For bent glass add a `bentGlass` in `streetMaterials.ts`.
 - `npm run test:geometry` counts the panes and fails when a clear pane on the bridge has no reflection.
 
