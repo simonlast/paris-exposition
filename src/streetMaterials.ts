@@ -47,6 +47,7 @@ import { groundTextures } from './ground/textures'
 import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
+import { mirrorStreet } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { paneMask, paneSpan, mirrorRipple, type mirrorFrame } from './renderer/paneMask.ts'
 import { reflectedRow } from './renderer/detail'
@@ -370,11 +371,9 @@ export async function streetMaterials(
   // Photographed marbles and mosaics of the French gallery, still polished.
   galleryStone.colorSpace = T.SRGBColorSpace
   galleryStone.anisotropy = 8
-  const gallery = new T.MeshStandardMaterial({
-    map: galleryStone,
-    roughness: 0.3,
-    envMapIntensity: 0.45,
-  })
+  const gallery = mirrorStreet(
+    new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.2, envMapIntensity: 0.6 }),
+  )
   brickwork.colorSpace = T.SRGBColorSpace
   brickwork.anisotropy = 8
   const brick = new T.MeshStandardMaterial({

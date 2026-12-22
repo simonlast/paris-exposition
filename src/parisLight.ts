@@ -174,9 +174,11 @@ function exposure(id: string): {
     // Early afternoon. The roof edge throws its shadow about 1.3 m to the right.
     case 'A45415':
       return { sun: paris(161, 13.5), haze: 0.3, strength: 4.8, sky: 0.7, environment: 0.58 }
-    // The porch shade again, exposed long.
+    // Midday, hazy and exposed long. The posts throw their shadows straight along
+    // the kerb to the north, and their west faces are just lit.
     case 'A45594S':
-      return { sun: paris(173, 9), haze: 0.92, strength: 2.6, sky: 2.1, environment: 1.75 }
+    case 'A45595S':
+      return { sun: paris(173, 12.9), haze: 0.9, strength: 1.8, sky: 1.5, environment: 1.3 }
     case 'A45557S':
       return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.7 }
     // Mulhouse. The roof slope toward the avenue is lit.
@@ -214,8 +216,6 @@ function exposure(id: string): {
       return { sun: paris(169, 10.7), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A46181X':
       return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
-    case 'A45595S':
-      return { sun: paris(173, 11), haze: 0.93, strength: 1.7, sky: 0.86, environment: 0.7 }
     case 'A45568S':
       return { sun: paris(173, 11), haze: 0.88, strength: 2.2, sky: 0.86, environment: 0.7 }
     case 'A46154':
