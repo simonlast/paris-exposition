@@ -58,7 +58,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · be
 
 layout 1.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
 
-1. Shops across the bridge are now empty grey boxes; last night they were stocked and dark
+1. Shops across the bridge are plain empty rooms, which is Simon's rule for shops without photographs and not a fault
 2. Shop glass is brownish and mirror-like
 3. Gable carving is shallow
 
