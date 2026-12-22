@@ -886,6 +886,17 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 2 · beau
 5. The studs on the arches are rows of identical buttons in place of mosaic
 6. The dome of the Invalides is smooth and simplified, and the obelisk is pale and glassy
 
+**release 27, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The marble is a printed squiggle that runs unbroken over the arch, with no joints between blocks
+2. Paving, steps and road are flat cream without grain
+3. A full stepped pier stands at the front left where the photograph shows only a dark edge
+4. The back row of plants is near-identical blocks, and the canes that stand among the photograph's roses are nearly gone
+5. The near lamp at the left stands well left of its place
+6. The Invalides is a flat brown-grey front with pasted windows, and Lyon's roof scales repeat
+
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
 
 ## A45551

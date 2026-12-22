@@ -4793,6 +4793,30 @@
      "The dome of the Invalides is smooth and simplified, and the obelisk is pale and glassy"
     ],
     "holds": "Red-brown stone with pale, mostly level veins, round steps, lily pads, chequered blocks and separate shrubs can all be read as in the photograph"
+   },
+   {
+    "release": "release-27",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 1,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The marble is a printed squiggle that runs unbroken over the arch, with no joints between blocks",
+     "Paving, steps and road are flat cream without grain",
+     "A full stepped pier stands at the front left where the photograph shows only a dark edge",
+     "The back row of plants is near-identical blocks, and the canes that stand among the photograph's roses are nearly gone",
+     "The near lamp at the left stands well left of its place",
+     "The Invalides is a flat brown-grey front with pasted windows, and Lyon's roof scales repeat"
+    ],
+    "holds": "The bronze girls are the photograph's own: bobbed hair, draped tunic, one leg stretched out, with folds and highlights that crown both arches over full rose bushes"
    }
   ],
   "pictures": [
