@@ -25,3 +25,4 @@
 - The garden inside the hedges may lie 10 cm lower. The two plates solved together only hint at it.
 - The carving is assumed on all four faces. Two are seen.
 - The niche bronzes stand in poses of their own. They need the method in crafts, not modelling by hand.
+- A47127S, A47131S and A47169S show a low carved scroll band, about 30 cm high, between each painting and the ceiling. Ours has only a line of beads. The posts of the rails stand a little closer in the plates.
