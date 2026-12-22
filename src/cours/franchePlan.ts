@@ -18,9 +18,8 @@ export const franche = {
     eave: 15.85,
     lip: 6.1,
   },
-  // Posts of the open hall, with a fin of wall and a shrub in a tub at each.
+  // Posts of the hall, with a shrub in a tub at each.
   posts: [-5.88, -1.95, 1.95, 5.88],
-  fin: 1.75,
   bay: { inner: 6.3, outer: 11.4, out: 5.42 },
   // Behind the house: two terraces inside hedges, divided into bowers.
   terrace: { near: -6.9, far: -14.6, inner: 1.35, outer: 14.6 },
@@ -54,7 +53,7 @@ export const franche = {
     [11.3, -15.6],
   ],
 }
-const { half, posts, fin, bay, terrace, screens, rows, roof } = franche
+const { half, posts, bay, terrace, screens, rows, roof } = franche
 export const roofAt = (x: number, z: number) =>
   roof.peak - Math.max(roof.side * Math.abs(x), roof.front * Math.abs(z))
 
@@ -69,30 +68,18 @@ export function francheHit(x: number, z: number, pad: number) {
     x > l - pad && x < r + pad && z > n - pad && z < s + pad
   const u = Math.abs(x),
     v = Math.abs(z)
-  // The rooms on both sides of the hall, with their bay windows.
-  if (u > posts[3] - 0.15 - pad && u < half.x + 0.1 + pad && v < half.z + 0.1 + pad) return true
+  // The house with its bay windows, and the tubs before the doors.
+  if (u < half.x + 0.1 + pad && v < half.z + 0.1 + pad) return true
   if (u > bay.inner - pad && u < bay.outer + pad && v < bay.out + pad) return true
-  // Fins at the posts of the hall, the cases on them and the tubs outside.
-  if (v > half.z - fin - pad && v < half.z + 0.1 + pad)
-    if (posts.some((p) => Math.abs(x - p) < 0.5 + pad)) return true
-  if (posts.some((p) => Math.hypot(x - p, z - 5.05) < 0.33 + pad)) return true
-  if (on(-0.75, 0.75, -0.75, 0.75)) return true
-  // Hedges round the terraces, screens and tables.
+  if (posts.some((p) => Math.hypot(x - p, v - 5.05) < 0.33 + pad)) return true
+  // Hedges round the terraces, and their screens.
   const { near, far, inner, outer } = terrace
   if (z < near + pad && z > far - 0.4 - pad && u < outer + 0.45 + pad) {
     if (u > outer - 0.35 - pad || (z < far + 0.35 + pad && u > inner - 0.35 - pad)) return true
     if (z < far + 1.3 + pad && Math.abs(u - inner) < 0.35 + pad) return true
     for (const row of rows)
       if (z < row[0] + pad && z > row[1] - pad)
-        for (const s of screens) {
-          if (s.some((q) => Math.abs(x - q) < 0.08 + pad)) return true
-          if (s.some((q, i) => i && Math.abs(x - (q + s[i - 1]) / 2) < 0.4 + pad)) return true
-        }
+        for (const s of screens) if (s.some((q) => Math.abs(x - q) < 0.08 + pad)) return true
   }
   return false
-}
-export function francheHeight(x: number, z: number) {
-  if (Math.abs(x) < posts[3] && Math.abs(z) < half.z + 0.45)
-    return franche.floor * Math.min(1, (half.z + 0.45 - Math.abs(z)) / 0.3)
-  return 0
 }
