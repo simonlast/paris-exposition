@@ -14,6 +14,7 @@ import { marbleFace } from './marble.ts'
 import { crown, eagle } from './polishCourtRelief.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
 import { group } from '../kit.ts'
+import { polishPlan } from './plan.ts'
 import { painting } from '../paintings.ts'
 import { Form, type XYZ } from './form.ts'
 
@@ -24,10 +25,7 @@ import { Form, type XYZ } from './form.ts'
 export const poland = {
   half: 5.17,
   front: 4.56,
-  court: -27.42,
-  statue: -30.46,
-  gate: -38.1,
-  tower: -16.7,
+  ...polishPlan,
 }
 const plaster = 0xf0eadf,
   bright = 0xf6f1e6,
@@ -223,7 +221,7 @@ const circle = (r: number, a: number, y: number): XYZ => [
 ]
 // The lantern stands on a lead kerb over an open well, so the hall shows
 // through the glass from above. Its floor and walls are a plain stand-in.
-const kerb = 3.96
+const kerb = 3.65
 // IGN's oblique aerial of 24 May 1925 (A-144_0025) shows two pale grey slopes
 // meeting on a ridge and a light kerb round the lantern, with nothing else on it.
 function roof(f: Form, inside: number, from: number, to: number, rim: number) {
@@ -941,15 +939,17 @@ function runner(f: Form, y: number) {
 
 // Three folded storeys on an octagon of posts. The valleys sit inside the
 // line of posts, so every bay is two leaning triangles and a clear diamond.
+// The spire ends 21 m up, as three photographs give it for the length on the
+// plans. The section's catalogue says 23.
 function tower(f: Form) {
   const tiers = [
-    { r: 4.11, valley: 2.64, foot: 5.2, eave: 12.14, low: 5.2 },
-    { r: 2.565, valley: 1.65, foot: 13.62, eave: 17.07, low: 12.14 },
-    { r: 1.365, valley: 0.88, foot: 18.06, eave: 20.8, low: 17.07 },
+    { r: 3.637, valley: 2.337, foot: 5.2, eave: 10.744, low: 5.2 },
+    { r: 2.27, valley: 1.46, foot: 12.053, eave: 15.107, low: 10.744 },
+    { r: 1.208, valley: 0.779, foot: 15.983, eave: 18.408, low: 15.107 },
   ]
   f.at(0, 0, poland.tower, 0, () => {
     for (const [i, t] of tiers.entries()) {
-      const above = tiers[i + 1] ?? { r: 0.46, foot: 21.36 }
+      const above = tiers[i + 1] ?? { r: 0.407, foot: 18.903 }
       const inner = tiers[i - 1]?.valley ?? t.valley
       for (let k = 0; k < 8; k++) {
         const a = k * 45 + 22.5
@@ -962,7 +962,7 @@ function tower(f: Form) {
         ]
         // Lozenges about 10 by 23 cm: some seventeen cross the broad diamond of
         // the middle storey on A45411S.
-        const cell = 0.105
+        const cell = 0.093
         // Each bay starts its lozenges elsewhere, so that the near and far sides
         // do not weave a regular pattern.
         const slip = f.random()
@@ -1024,17 +1024,17 @@ function tower(f: Form) {
         })
         f.steady(corner, 0.9, () => f.bar(ends[0][1], apex, 0.05))
         const [x, y, z] = ends[0][1]
-        f.steady(corner, 0.65, () => finial(f, x, y - 0.18, z, [1.55, 1.2, 0.95][i]))
+        f.steady(corner, 0.65, () => finial(f, x, y - 0.165, z, [1.37, 1.06, 0.84][i]))
       }
     }
     f.use('zinc', leaded)
     for (let k = 0; k < 8; k++) {
-      const p = circle(0.46, k * 45 + 22.5, 21.36),
-        q = circle(0.46, k * 45 + 67.5, 21.36)
+      const p = circle(0.407, k * 45 + 22.5, 18.904),
+        q = circle(0.407, k * 45 + 67.5, 18.904)
       f.use('zinc', leaded, k % 2 ? 0.92 : 1.06)
-      f.tri(p, q, [0, 23.56, 0])
+      f.tri(p, q, [0, 20.851, 0])
     }
-    finial(f, 0, 23.36, 0, 1.85, true)
+    finial(f, 0, 20.674, 0, 1.64, true)
   })
 }
 
@@ -1672,7 +1672,7 @@ function tub(f: Form, x: number, z: number) {
 // grey granite: an octagonal step, a hollow drum, an overhanging slab and a
 // fluted shoe. A long red-brown flag hangs furled against it. The picture cuts
 // the mast at 9.9 m, so its height above that is a guess.
-export const mast = { x: -5.26, z: -42.36, height: 13.6, step: 1.7 }
+export const mast = { x: -5.26, z: polishPlan.mast, height: 13.6, step: 1.7 }
 function flagMast(f: Form) {
   const granite = 0x85827b
   f.at(mast.x, 0, mast.z, 0, () => {

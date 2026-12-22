@@ -14,7 +14,7 @@ from collections import deque
 import numpy as np
 
 cell = 0.25
-west, east = -240, 200
+west, east = -240, 326
 # Metres inland from the middle of the river, along lines parallel to its banks.
 near, far = 40.0, 86.0
 bottom, top, bin_ = -7.0, 2.6, 0.04
