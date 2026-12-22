@@ -87,6 +87,20 @@
    "src/acropole.webp"
   ]
  },
+ "BGC-Delaunay-tissus": {
+  "type": "article",
+  "title": "Maison Sonia: Making",
+  "maker": "Bard Graduate Center",
+  "date": "2024",
+  "archive": "Bard Graduate Center",
+  "link": "https://exhibitions.bgc.bard.edu/soniadelaunay/maison-sonia-making/",
+  "licence": "Link only",
+  "colour": true,
+  "shows": "Surviving simultaneous fabrics 70 and 86 and an appliqué scarf. They guided the inferred colours.",
+  "supports": [
+   "16"
+  ]
+ },
  "Cade-577": {
   "supports": [
    "50"
@@ -95,8 +109,9 @@
  },
  "CH-Simultane": {
   "supports": [
-   "61"
-  ]
+   "16"
+  ],
+  "shows": "The quay window in full: the album, four patterned cloths, bags and scarves, with the shelves in the side recess."
  },
  "CNAM-II-6": {
   "supports": [
@@ -356,6 +371,23 @@
    "54"
   ],
   "licence": "Link only"
+ },
+ "NYPL-Delaunay-1925": {
+  "type": "plate",
+  "title": "Sonia Delaunay: ses peintures, ses objets, ses tissus simultanés, ses modes",
+  "maker": "Sonia Delaunay",
+  "date": "1925",
+  "archive": "New York Public Library",
+  "link": "https://digitalcollections.nypl.org/items/332aba00-29ae-0133-36a3-60f81dd2b63c",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "The album that stands open in the quay window. Its plates also give the colours used for the cloths.",
+  "supports": [
+   "16"
+  ],
+  "files": [
+   "src/simultane.webp"
+  ]
  },
  "PC26": {
   "supports": [

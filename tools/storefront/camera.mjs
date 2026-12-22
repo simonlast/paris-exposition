@@ -33,11 +33,13 @@ export function frame(id, { x, z, width, height }) {
       d: [inward * d.z, d.y, inward * d.x],
     }
   }
-  const meet = (axis, value) => (px, py, limit = value) => {
-    const { o, d } = ray(px, py),
-      t = (limit - o[axis]) / d[axis]
-    return o.map((v, i) => +(v + t * d[i]).toFixed(3))
-  }
+  const meet =
+    (axis, value) =>
+    (px, py, limit = value) => {
+      const { o, d } = ray(px, py),
+        t = (limit - o[axis]) / d[axis]
+      return o.map((v, i) => +(v + t * d[i]).toFixed(3))
+    }
   return {
     ray,
     height: meet(1),
