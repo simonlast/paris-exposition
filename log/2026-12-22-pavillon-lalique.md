@@ -24,3 +24,4 @@ The pavilion was a closed block. A visitor can now walk in from the avenue throu
 - Left out: the child on each marble table and the four white reliefs over the doors.
 - The glass blocks round the wing doors are plain. EAL 20 and 21 show a rosette pressed in each.
 - A critic gave the hall a gap of 2.5 and the dining room 3. What holds them back: the vase does not let light through, floor and veneer are not polished enough to mirror the windows, and the web of the ceiling is made of crossing strands where the plaster is one body.
+- A short pale line stays on the wood beside the recess of the dining room. Its cause is not found.

@@ -216,11 +216,12 @@ function ring(
   rise: (u: number, v: number, k: number) => number,
   depth: number,
   tone = (h: number) => h,
+  count = sides,
 ) {
   const { y0, y1, r } = along(line)
   const parts: T.BufferGeometry[] = []
   const step = (Math.PI * 2) / sides
-  for (let k = 0; k < sides; k++) {
+  for (let k = 0; k < count; k++) {
     const [a, b] = [k * step, (k + 1) * step]
     const mid = (a + b) / 2
     // The relief also sets the tone: pressed glass is dark in its hollows.
@@ -261,23 +262,36 @@ function lip(r: number, y: number, n: number, out = 0.028) {
     true,
   )
 }
-export function vaseGlass() {
+// The finely pressed rings repeat round the vase, so each panel is made once: a
+// sprig for either lower ring, and one pair of horses.
+const pressed = (h: number) => 0.42 + 0.42 * h
+export const lowerPanel = () =>
+  named('glazed press', fuse(...ring(R.lower as Point[], 24, 28, 190, lowerSprig, 0.012, pressed, 1)))
+export const upperPanel = () =>
+  named('glazed press', fuse(...ring(R.upper as Point[], 24, 28, 160, upperSprig, 0.013, pressed, 1)))
+export function horsePair() {
   const frame = (u: number, v: number, m = 0.05, n = 0.035) =>
     Math.max(ease(m, m * 0.4, Math.min(u, 1 - u)), ease(n, n * 0.4, Math.min(v, 1 - v)))
+  return named(
+    'glazed press',
+    fuse(
+      ...ring(
+        R.horses as Point[],
+        8,
+        120,
+        190,
+        (u, v, k) =>
+          Math.max(0.6 * frame(u, v), horse((k % 2 ? 1 - u : u) * 1.08 - 0.04, v * 1.06 - 0.03)),
+        0.024,
+        (h) => 0.42 + 0.34 * h,
+        2,
+      ),
+    ),
+  )
+}
+export function vaseGlass() {
   const parts = [
     ...ring(R.foot as Point[], 8, 2, 4, () => 0.25, 0),
-    ...ring(R.lower as Point[], 24, 28, 190, lowerSprig, 0.012, (h) => 0.42 + 0.42 * h),
-    ...ring(R.upper as Point[], 24, 28, 160, upperSprig, 0.013, (h) => 0.42 + 0.42 * h),
-    ...ring(
-      R.horses as Point[],
-      8,
-      120,
-      190,
-      (u, v, k) =>
-        Math.max(0.6 * frame(u, v), horse((k % 2 ? 1 - u : u) * 1.08 - 0.04, v * 1.06 - 0.03)),
-      0.024,
-      (h) => 0.42 + 0.34 * h,
-    ),
     ...ring(
       R.reeds as Point[],
       8,
@@ -588,6 +602,11 @@ export function laliqueHall() {
     ),
   )
   put('vase', vaseGlass, 0, 0.333, 0, 11)
+  for (let k = 0; k < 24; k++) {
+    put('vase-lower', lowerPanel, 0, 0.333, 0, 11 + k * 15)
+    put('vase-upper', upperPanel, 0, 0.333, 0, 11 + k * 15)
+    if (k % 6 === 0) put('vase-horses', horsePair, 0, 0.333, 0, 11 + k * 15)
+  }
   put('vase-bars', vaseMetal, 0, 0.333, 0, 11)
   for (const s of both)
     group(0, 0, 0, s > 0 ? 0 : 180, () => {

@@ -10,11 +10,14 @@ import { fuse } from '../southKit.ts'
 
 export const surface = 'cathedral glass'
 // Marks a painted shape as crystal: seen through, and denser toward its outline.
-export function crystalline(g: T.BufferGeometry, hold: (x: number, y: number, z: number) => number) {
+export function crystalline(
+  g: T.BufferGeometry,
+  hold: (x: number, y: number, z: number, i: number) => number,
+) {
   const p = g.attributes.position
   const uv = new Float32Array(2 * p.count)
   for (let i = 0; i < p.count; i++) {
-    uv[2 * i] = Math.max(0.01, hold(p.getX(i), p.getY(i), p.getZ(i)))
+    uv[2 * i] = Math.max(0.01, hold(p.getX(i), p.getY(i), p.getZ(i), i))
     uv[2 * i + 1] = -99
   }
   g.setAttribute('uv', new T.BufferAttribute(uv, 2))
@@ -52,17 +55,15 @@ export function cathedralGlass() {
   m.onBeforeCompile = (s) => {
     s.vertexShader =
       'varying vec2 leaf;varying vec3 stand;\n' +
-      s.vertexShader
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nleaf=uv;')
-        .replace(
-          '#include <project_vertex>',
-          `#include <project_vertex>
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nleaf=uv;').replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
            vec4 seat=vec4(transformed,1.);
            #ifdef USE_INSTANCING
              seat=instanceMatrix*seat;
            #endif
            stand=(modelMatrix*seat).xyz;`,
-        )
+      )
     s.fragmentShader =
       'varying vec2 leaf;varying vec3 stand;\n' +
       s.fragmentShader

@@ -7,7 +7,7 @@
 // y is above the floor, the origin on the floor in the middle of the hall.
 import * as T from 'three'
 import { both } from '../kit.ts'
-import { clamp, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
+import { clamp, ease, fuse, painted, sheet, slab, type V3, sown } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
 export const half = 4.475
@@ -587,6 +587,7 @@ export function ceilingPanes() {
       (x, _y, z) => glow(x, z),
     ),
   ]
+  const petals: T.Matrix4[] = []
   const petal = new T.SphereGeometry(1, 7, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)
   const place = ([x, y, w, d]: [number, number, number, number], mirror: number, dy: number) => {
     const a0 = angle(x) * mirror,
@@ -603,21 +604,22 @@ export function ceilingPanes() {
         if (t * t + q * q * 0.8 > 1.12) continue
         const X = r0 * Math.sin(a0) + (t * W * Math.cos(a0) + q * D * Math.sin(a0)) * 0.92,
           Z = r0 * Math.cos(a0) + (-t * W * Math.sin(a0) + q * D * Math.cos(a0)) * 0.92
-        const g = petal
-          .clone()
-          .scale(W * 0.3, 0.018, (D / rows) * 1.05)
-          .rotateY(a0 + t * 0.5)
-          .translate(X, roll(Math.hypot(X, Z)) + 0.008 - 0.004 * (j % 2), Z)
-        parts.push(
-          painted(g, (px, py, pz) => {
-            const deep = clamp((roll(Math.hypot(px, pz)) + 0.008 - py) / 0.02)
-            return mix(0x857048, 0xb9a274, ease(0, 0.9, deep))
-          }),
+        petals.push(
+          new T.Matrix4()
+            .makeRotationY(a0 + t * 0.5)
+            .scale(new T.Vector3(W * 0.3, 0.018, (D / rows) * 1.05))
+            .setPosition(X, roll(Math.hypot(X, Z)) + 0.008 - 0.004 * (j % 2), Z),
         )
       }
   }
   for (const f of flowers)
     for (const dy of [0, 885]) for (const s of f[0] > 1130 && f[0] < 1790 ? both : [1]) place(f, s, dy)
+  parts.push(
+    sown(petal, petals, (x, y, z) => {
+      const deep = clamp((roll(Math.hypot(x, z)) + 0.008 - y) / 0.02)
+      return mix(0x857048, 0xb9a274, ease(0, 0.9, deep))
+    }),
+  )
   const g = fuse(...parts)
   g.name = 'lit ceiling'
   return g

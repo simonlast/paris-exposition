@@ -10,7 +10,7 @@
 import * as T from 'three'
 import { both, finish, group, relief } from '../kit.ts'
 import { painting } from '../paintings.ts'
-import { clamp, dice, ease, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { clamp, dice, ease, fuse, painted, sheet, slab, turned, type V3, sown } from '../southKit.ts'
 import { crystalline, crystals } from './cathedralGlass.ts'
 import { bar } from './diamantaires.ts'
 import { cloud, mix, shade } from './plumet.ts'
@@ -972,7 +972,8 @@ function lampshade() {
 // Chandelier of glass beads on strings, in three drums, each lower and narrower.
 function chandelier() {
   const top = 3.44
-  const parts: T.BufferGeometry[] = []
+  const beads: T.Matrix4[] = [],
+    tones: number[] = []
   const bead = new T.OctahedronGeometry(1, 1)
   const drums: [number, number, number, number][] = [
     [0.185, 3.29, 2.885, 46],
@@ -987,17 +988,18 @@ function chandelier() {
       const m = Math.round((y1 - y0) / 0.0235)
       for (let j = 0; j <= m; j++) {
         const s = 0.0082 * (0.85 + 0.3 * roll())
-        const g = bead
-          .clone()
-          .scale(s, s * 1.25, s)
-          .rotateY(a + roll())
-          .translate(r * Math.sin(a), y0 + j * 0.0235 - 0.004 * Math.cos(k * 2), r * Math.cos(a))
-        const tone = 0.45 + 0.5 * roll()
-        parts.push(crystalline(painted(g, mix(0xb9b6a6, 0xffffff, tone)), () => 0.3 + 0.55 * tone))
+        beads.push(
+          new T.Matrix4()
+            .makeRotationY(a + roll())
+            .scale(new T.Vector3(s, s * 1.25, s))
+            .setPosition(r * Math.sin(a), y0 + j * 0.0235 - 0.004 * Math.cos(k * 2), r * Math.cos(a)),
+        )
+        tones.push(0.45 + 0.5 * roll())
       }
     }
-  const g = crystals(...parts)
-  return g
+  const strung = sown(bead, beads, (_x, _y, _z, k) => mix(0xb9b6a6, 0xffffff, tones[k]))
+  const each = bead.attributes.position.count
+  return crystalline(strung, (_x, _y, _z, i) => 0.3 + 0.55 * tones[Math.floor(i / each)])
 }
 const hoops = () =>
   named(
