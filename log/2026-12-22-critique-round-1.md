@@ -57,6 +57,25 @@ The arcade branch at e27785af against release 11. Its own thread had a judge fir
 | A47099, arcade rebuilt         | new      | new    | kept, 3.5 to 2, closer in all 13 pictures |
 | A45587S, Pomone and the arcade | new      | new    | kept, 3 to 2.5; the wall relief was lost  |
 
+Six branches, each against the release that it was built on:
+
+| Photograph                           | Branch                   | Accuracy | Beauty | Outcome                                                      |
+| ------------------------------------ | ------------------------ | -------- | ------ | ------------------------------------------------------------ |
+| A47058S, Collectionneur garden front | south esplanade 896eaad6 | new      | new    | kept, 4 to 2.5, closer in all 15 pictures                    |
+| A45486, Lalique fountain             | south esplanade 896eaad6 | new      | new    | kept, 3 to 2.5; its chairs stand in the pool                 |
+| A45514, Vacherot garden              | south esplanade 896eaad6 | new      | new    | kept, 3 to 2.5; pool and big pot are partly out of the frame |
+| CNAM-III-5, outer gate               | main gate 15113be5       | new      | new    | kept, 4 to 2.5; the earlier version showed the wrong gate    |
+| CNAM-II-10, gate from inside         | main gate 15113be5       | new      | new    | kept, 2.5; the dome had won once already, so no new round    |
+| A46137S, gate from the avenue        | main gate 15113be5       | new      | new    | kept, 3 to 2.5                                               |
+| 696, gate from above                 | main gate 15113be5       | old      | old    | lost: both lawns before the gate had gone                    |
+| A45418, houseboat and La Tamise      | river 6398cc8e           | new      | new    | kept, 3.5 to 2.5                                             |
+| A45492, avenue to the Invalides      | river 6398cc8e           | new      | tie    | kept, still 3, no round: the arches in front decide it       |
+| CNAM-XI-23, Fourrures MAX            | bridge shops 0bc071f3    | new      | new    | kept, 3.5 to 2.5                                             |
+| A45557S, French gallery north        | French gallery 8854191   | new      | new    | kept, 3.5 to 2                                               |
+| A45594S, French gallery south        | French gallery 8854191   | new      | new    | kept, 3 to 2                                                 |
+
+- One cure can break another view. The gate's new forecourt was right in three street photographs and took the lawns out of the one from above. Draw every photograph that sees the place before you hand a branch over.
+
 - Judges are too kind to a version that is much better than the last. One gave the Belgian front's stone a 2. Simon saw the same stone, frieze and door carving live and called them very fake. Flat stone, waxy figures and block ornament are now plain fails in `critique/rules.md`, and judges grade against the real place, not against the other picture.
 - Draw a branch against the release that it was built on. Against a newer one, the judge sees changes that belong to somebody else.
 - A new dome under a grey haze loses its beauty even when its shape is better.

@@ -2679,7 +2679,7 @@
  "A47122S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.",
   "simon": [],
   "verdicts": [
    {
@@ -2692,6 +2692,83 @@
      "Painted walls and paving: the photograph has light, detailed park scenes with many small figures, and small dark paving stones. The scene has different, coarse orange and purple pictures, and large, pale tan slabs with thick broken joints. The arcade is also much darker than in the photograph."
     ],
     "holds": "The court's layout, arched ceiling, niches, hedges and stepped pillar line up well."
+   },
+   {
+    "release": "release-12",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The gilt relief on the pillar is a faceless wax dummy with tentacles for hair and a T for a hand. The plate has a finely cut nude with a face, waved hair, hands and deep drapery that fills the left half of the panel.",
+     "The pool is an opaque pale sheet inside a blank white slab with scattered blue chips. The plate has dark clear water that mirrors pier and bronze, and a rim wholly covered in fine scale mosaic with yellow lines and a band of dark links.",
+     "The beds are a mixed pink and white bouquet on a green board. The plate has a mound of dark red-brown foliage with a broad yellow-green ribbon, and rough grass over the kerb.",
+     "The paving is huge raised beige slabs with black gaps. The plate has small, flush, mottled brown slabs and a broad pale border.",
+     "The covered walk is under a dead grey-brown veil, with blank ceiling sheets and fat rolls. The plate has pale plaster in framed panels with fine stepped mouldings.",
+     "The black vase is an egg with dashes; the plate has broad shoulders, a neck, a flared lip and zigzag bands. The two bronzes in the corner are other statues, the lamp dome is a pitted boulder, and the gate has plain rods for scrolls."
+    ],
+    "holds": "The main masses stand in place and the large painting is the same work, figure for figure.",
+    "close": [
+     {
+      "name": "Gilt relief on its pillar",
+      "real": false,
+      "true": false,
+      "worst": "A melted mannequin on an empty flat ground"
+     },
+     {
+      "name": "Painting in the walk",
+      "real": false,
+      "true": true,
+      "worst": "One dead grey-brown veil over painting, wall and rail"
+     },
+     {
+      "name": "Mosaic edge and pool",
+      "real": false,
+      "true": false,
+      "worst": "Sparse blue chips cut off by a blank white slab"
+     },
+     {
+      "name": "Small bronzes and niches",
+      "real": false,
+      "true": false,
+      "worst": "Faceless black silhouettes of other statues"
+     },
+     {
+      "name": "Ceiling and beams",
+      "real": false,
+      "true": false,
+      "worst": "Blank brown sheets between fat soft rolls"
+     },
+     {
+      "name": "Black vase and hedge",
+      "real": false,
+      "true": false,
+      "worst": "Another vase, and hedges that are black boxes with leaves stuck on"
+     },
+     {
+      "name": "Beds and paving",
+      "real": false,
+      "true": false,
+      "worst": "Giant slabs like loose boards, and grass like a painted board"
+     },
+     {
+      "name": "Mosaic edge and pool, a few steps away",
+      "real": false,
+      "worst": "Chips cut in half, water without reflection"
+     },
+     {
+      "name": "Small bronzes and niches, a few steps away",
+      "real": false,
+      "worst": "A ceiling rib ends in a loose spike in mid-air"
+     }
+    ]
    }
   ],
   "pictures": [
