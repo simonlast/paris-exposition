@@ -2,11 +2,16 @@
 
 Merging to main publishes. Nothing waits for a Mac, and nothing is checked twice.
 
-1. **Pull request.** Six checks run side by side on Linux: unit tests, baked files, the iron worker, a short walk in two halves, and the opening scene for somebody who still has the last release's files. The pull request's build is stored.
-2. **Merge.** When main has exactly the files that were checked, those files go live in about a minute. When main moved in between, or the push came without a pull request, main runs the checks first.
-3. **Afterwards.** The [full walk on a Mac](../.github/workflows/sweep.yml) and the [GPU timing](../PERF.md) look at the new release. Read them before the next release. If they find something serious, fix it or go back.
+1. **Join.** `npm run join -- <branch> <branch>` on your own branch merges main and the finished branches, checks everything side by side in about five minutes, and makes again only the baked files that no longer fit. It stops when two branches changed the same lines. Add `--light` when buildings or trees moved: bounced light has no check of its own and takes about ten minutes more.
+2. **Pull request.** Six checks run side by side on Linux: unit tests, baked files, the iron worker, a short walk in two halves, and the opening scene for somebody who still has the last release's files. The pull request's build is stored.
+3. **Merge.** When main has exactly the files that were checked, those files go live in about a minute. When main moved in between, or the push came without a pull request, main runs the checks first.
+4. **Afterwards.** The [full walk on a Mac](../.github/workflows/sweep.yml) and the [GPU timing](../PERF.md) look at the new release. Read them before the next release. If they find something serious, fix it or go back.
 
 A release that changes only notes, tests or tools does not touch the site.
+
+## Who may publish
+
+Any thread can publish its own finished work this way when it touches one place and needs no new bounced light: join, look at the built copy, open a pull request, and merge when it is green. Tell the release thread before you merge. If main moved while your checks ran, join and check again before merging. Work that touches several places, or moves buildings or trees, still goes to the release thread, which bakes the light once for all of it. Small releases are better than large ones: they clash less, and a fault is easy to find and to take back.
 
 ## Going back
 
