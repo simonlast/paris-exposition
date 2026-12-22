@@ -9,8 +9,8 @@ import { cases, fronts, panes } from './shops.ts'
 
 // Local axes: u south, y up from the floor, d out from the face of the piers.
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
-const lacquer = 0x27292f,
-  red = 0x5f3a2c,
+const lacquer = 0x343537,
+  red = 0x7c4634,
   aisle = face - wall,
   heel = galerie.heel - face
 export type Chart = { map: T.Texture; relief: T.Texture }
@@ -44,9 +44,9 @@ function brushed(x: number, y: number, z: number) {
   const dull = 0.5 + 0.5 * Math.sin(1.7 * y + 5 * a) * Math.sin(0.9 * y + 2)
   const b = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345)
   const gleam = Math.exp(-(((b - 0.62) / 0.055) ** 2)) + 0.6 * Math.exp(-(((b - 0.95) / 0.03) ** 2)) + 0.5 * Math.exp(-(((b - 0.25) / 0.025) ** 2))
-  const k = clamp(0.16 + 0.26 * pull + 0.1 * dull) + gleam * (0.75 + 0.35 * Math.sin(1.3 * y + 1))
+  const k = clamp(0.3 + 0.24 * pull + 0.12 * dull + 0.3 * gleam)
   const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * k)
-  return (mix(0x1c, 0x3c) << 16) | (mix(0x1d, 0x3f) << 8) | mix(0x21, 0x45)
+  return (mix(0x1c, 0x78) << 16) | (mix(0x1d, 0x79) << 8) | mix(0x1e, 0x7c)
 }
 const flutes = [4.44, 4.16, 3.89, 3.61, 3.33]
 function pier() {
@@ -109,7 +109,7 @@ function pier() {
                 const k = v * 0.014
                 return at(a - k * (a - 0.5 > 0.2 ? 1 : 0.3), y + e, d - k)
               },
-              0x6b2415,
+              0x7a3a28,
               e > 0 ? turned : !turned,
             ),
           )
@@ -162,6 +162,8 @@ function profile(): [d: number, y: number][] {
   }
   return p
 }
+// Darker than the piers: the sunlit ground glows on it from below.
+const dim = 0x1d1c1a
 function soffit() {
   const line = profile()
   const run = (from: number, to: number, l: [number, number][], color: number, lift = 0) =>
@@ -179,18 +181,18 @@ function soffit() {
       },
       color,
     )
-  const parts = [run(half, pitch - half, line, lacquer)]
+  const parts = [run(half, pitch - half, line, dim)]
   // Behind the piers the ceiling runs on unbroken.
   const rear = line.filter(([d]) => d <= -heel)
   rear.unshift([-heel, ceiling])
-  parts.push(run(0, half, rear, lacquer), run(pitch - half, pitch, rear, lacquer))
+  parts.push(run(0, half, rear, dim), run(pitch - half, pitch, rear, dim))
   // Thirteen red lines to an opening, 31.8 cm apart.
   const ribs = line.slice(1)
   for (let i = 0; i < 13; i++) {
     const u = pitch / 2 + (i - 6) * 0.318
-    parts.push(run(u - 0.013, u + 0.013, ribs, 0x693a2b, 0.007))
+    parts.push(run(u - 0.013, u + 0.013, ribs, 0x8a4c37, 0.007))
   }
-  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x633728, 0.006))
+  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x84472f, 0.006))
   return glazed(fuse(...parts))
 }
 // Rounded dark coping, along any straight stretch one metre long.
@@ -201,7 +203,7 @@ function coping() {
       sheet(c.length - 1, 1, (a, b) => {
         const [d, y] = c[Math.round(a * (c.length - 1))]
         return [1 - b, y, d]
-      }, 0x2a262a),
+      }, 0x3c383c),
     ),
   )
 }
@@ -308,7 +310,7 @@ function leafy(seed: number) {
       return [X, Math.max(Y, soil + 0.01 + (over ? 0.09 + 0.2 * over : 0)), Z]
     }
     const base = new T.Color(tone).offsetHSL((roll() - 0.5) * 0.03, (roll() - 0.5) * 0.08, (roll() - 0.5) * 0.09)
-    const tip = roll() < 0.22 ? new T.Color(0x9a8a55) : base
+    const tip = roll() < 0.06 ? new T.Color(0x9a8a55) : base
     const shade = (e: number, t: number, under: boolean) => {
       const vein = Math.abs(e) < 0.01 ? 1 : 0.35 * Math.max(0, Math.cos(30 * t - 9 * Math.abs(e))) ** 6
       const k = base.clone().lerp(tip, ease(0.75, 1, t)).lerp(new T.Color(0xb7c092), 0.4 * vein)
@@ -330,7 +332,7 @@ function leafy(seed: number) {
     const u = ((i + 0.5) / 9 - 0.5) * 2 * (w - 0.14) + (roll() - 0.5) * 0.06,
       z = 0.09 + (room(u) - 0.05) * [0.2, 0.75, 0.4, 0.85, 0.15, 0.6, 0.9, 0.3, 0.7][i]
     const age = 0.62 + 0.38 * Math.sin(i * 2.4 + seed) ** 2,
-      tall = (0.1 + 0.17 * age) * (1.1 - 0.45 * Math.abs(u)),
+      tall = (0.13 + 0.22 * age) * (1.1 - 0.45 * Math.abs(u)),
       lean = (roll() - 0.5) * 0.09
     const stem = (t: number): V3 => [u + lean * t * t, soil + tall * t, z + 0.04 * t * t]
     stalk(stem, 0.0085, 0x6d7350)
@@ -361,14 +363,14 @@ function leafy(seed: number) {
     const s = i % 3 ? (i % 2 ? 1 : -1) : 0.2,
       u = s * (w - 0.13 - 0.2 * roll()),
       z = 0.08 + (room(u) - 0.03) * roll(),
-      y = soil + 0.2 + 0.16 * roll()
+      y = soil + 0.28 + 0.16 * roll()
     stalk((q) => [u, soil + (y + 0.05 - soil) * q, z], 0.0038, 0x7f8a52)
     const heads = 8 + Math.floor(roll() * 6)
     for (let j = 0; j < heads; j++) {
       const a = j * 2.4,
-        r = 0.014 + 0.026 * (1 - j / heads) + 0.006 * roll()
-      const o: V3 = [u + r * Math.cos(a), y - 0.05 + (0.11 * j) / heads, z + r * Math.sin(a)]
-      const size = 0.012 + 0.008 * roll(),
+        r = 0.018 + 0.04 * (1 - j / heads) + 0.008 * roll()
+      const o: V3 = [u + r * Math.cos(a), y - 0.05 + (0.15 * j) / heads, z + r * Math.sin(a)]
+      const size = 0.02 + 0.01 * roll(),
         up = 0.25 + 0.5 * roll()
       parts.push(
         sheet(15, 2, (p, q) => {
@@ -397,7 +399,7 @@ function crown(fine: boolean) {
   k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0x9d9b96)
   // The face toward the shops repeats it in red. "D'un rouge éclatant."
   const from = k.size
-  spray(k, fine, 0xb99a5f, 0x3a2212)
+  spray(k, fine, 0xa99c80, 0x362a1c)
   panel(k, fine, 0xa8351f, 0x360d08)
   for (let i = from; i < k.size; i++) {
     k.p[i * 3] *= -1

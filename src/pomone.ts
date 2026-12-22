@@ -2315,8 +2315,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       ].map(([x, y]) => new T.Vector2(x, y)),
     ),
   )
+  const lid = new T.ExtrudeGeometry(roof, { depth: 0.196, bevelEnabled: false }).rotateX(-Math.PI / 2)
+  lid.setIndex([...Array(lid.attributes.position.count).keys()])
   place(
-    new T.ExtrudeGeometry(roof, { depth: 0.196, bevelEnabled: false }).rotateX(-Math.PI / 2),
+    lid,
     stone,
     0,
     9.454,

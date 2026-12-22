@@ -348,8 +348,8 @@ export class Florist {
   }
   gourd(at: T.Vector3, axis: T.Vector3, r: number) {
     const q = turnTo(axis, 0.4),
-      n = this.fine ? 28 : 9,
-      rows = this.fine ? 6 : 3,
+      n = this.fine ? 28 : 16,
+      rows = this.fine ? 6 : 4,
       uv = spot('plain', 0.5, 0.5)
     let last: number[] = []
     for (let j = 0; j <= rows; j++) {
@@ -408,9 +408,9 @@ export class Florist {
 }
 const V = (u: number, y: number, d: number) => new T.Vector3(u, y, d)
 // Weathered whitewash over gilding: A47099 shows it greyer than the sunlit walls.
-const cream = 0xb3ad9f,
+const cream = 0xb4b1a8,
   creamDeep = 0x3f362b,
-  leafGold = 0xb2a98f,
+  leafGold = 0xb3ad9b,
   goldDeep = 0x352b1e
 // The chest is half an octagon under the spray, wider at its lip.
 export const chest = { low: 3.31, high: 3.72 }
@@ -428,8 +428,8 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
     roll = dice(1925)
   // Profile of the heap: half width and reach at a height.
   const reach = (y: number) => {
-    const t = Math.max(0, Math.min(1.25, (4.21 - y) / 0.5))
-    return { w: 0.04 + 0.44 * t ** 0.8, d: 0.07 + 0.33 * t ** 0.8 }
+    const t = Math.max(0, Math.min(1.25, (4.27 - y) / 0.58))
+    return { w: 0.05 + 0.42 * t ** 0.62, d: 0.08 + 0.33 * t ** 0.62 }
   }
   const on = (y: number, a: number) => {
     const { w, d } = reach(y)
@@ -469,10 +469,10 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
   for (const [y, a, r, n, tiers] of blooms) {
     // The plates carry the heap well down over the front of the chest.
     const low = 4.2 - (4.2 - y) * 1.28
-    f.rose(on(low, a), out(low, a), r * 1.2, n, roll() * 6, fine ? tiers : 2)
+    f.rose(on(low, a), out(low, a), r * 0.98, n, roll() * 6, fine ? tiers : 2)
   }
   // Ribbed gourds among them, plain in the plate on the shoulders of the heap.
-  for (const [y, a, r] of [[3.98, 0.85, 0.115], [3.95, -0.85, 0.105], [3.78, 0.2, 0.1]]) f.gourd(on(y, a), out(y, a), r)
+  for (const [y, a, r] of [[3.97, 0.72, 0.15], [3.99, -0.62, 0.14], [3.86, 0.05, 0.145], [4.13, 0.15, 0.1], [3.77, 1.2, 0.12], [3.79, -1.2, 0.12]]) f.gourd(on(y, a), out(y, a), r)
   // Plump leaves packed between, all sweeping down and out.
   const many = fine ? 92 : 26
   for (let i = 0; i < many; i++) {
@@ -491,11 +491,11 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
   }
   // Clusters over the lip: a pair at the angles, a shorter one left of centre.
   const strands: [u: number, d: number, top: number, end: number, wide: number][] = [
-    [-0.47, 0.17, 3.74, 3.36, 0.085],
-    [-0.38, 0.27, 3.72, 3.45, 0.07],
-    [0.05, 0.41, 3.66, 3.42, 0.07],
-    [0.47, 0.19, 3.74, 3.34, 0.095],
-    [0.38, 0.29, 3.72, 3.46, 0.075],
+    [-0.44, 0.19, 3.76, 3.36, 0.115],
+    [-0.35, 0.3, 3.74, 3.47, 0.09],
+    [0.02, 0.41, 3.68, 3.5, 0.08],
+    [0.44, 0.21, 3.76, 3.31, 0.125],
+    [0.33, 0.33, 3.74, 3.42, 0.1],
   ]
   for (const [u, d, top, end, wide] of strands) {
     // Named as cubes in print. The plates show them worn round, like berries.
@@ -509,6 +509,15 @@ export function spray(k: Carver, fine: boolean, color = cream, deep = creamDeep)
       const way = V(Math.cos(a) * 0.8 + u * 0.8, 0.15, Math.max(0.1, Math.sin(a)) + 0.6)
       f.dome(c, turnTo(way, i), w, w * 1.2)
     }
+    // Leaves lap over the berries like scales, ending in a point.
+    if (fine)
+      for (let i = 0; i < 15; i++) {
+        const t = (i + 0.5) / 15,
+          a = i * 2.4 + u * 9,
+          q = wide * 0.95 * (1 - t) ** 0.55
+        const e = V(u + q * Math.cos(a), top + 0.05 - (top - end) * t, d + 0.02 + Math.abs(q * Math.sin(a)) * 0.9)
+        f.pod(e, V(Math.cos(a) * 0.35, -1, 0.12), V(Math.cos(a) * 0.8, 0.25, 0.7), 0.085 - 0.02 * t, 0.062 - 0.015 * t, 0.026)
+      }
     for (const s of [-1, 1])
       f.pod(V(u + s * 0.02, top + 0.04, d + 0.03), V(s * 0.4, -1, 0.15), V(s * 0.3, 0.2, 1), 0.17, 0.075, 0.035)
   }
@@ -559,11 +568,11 @@ export function panel(k: Carver, fine: boolean, color = leafGold, deep = goldDee
   ]
   for (const [u, y, r, n, tiers] of blooms)
     f.rose(V(u, y, lie + 0.012), axis((roll() - 0.5) * 0.5, 0.15 + 0.2 * roll()), r * 1.18, r > 0.11 ? n + 4 : n, roll() * 6, fine ? 3 : tiers - 1)
-  const n = fine ? 124 : 26
+  const n = fine ? 190 : 26
   for (let i = 0; i < n; i++) {
     const upper = i % 2 === 0
     const u = (((i * 0.7549) % 1) - 0.5) * 2 * (half - 0.03),
-      y = upper ? 2.8 + 0.4 * ((i * 0.5698) % 1) : 1.33 + 0.5 * ((i * 0.5698) % 1)
+      y = upper ? 2.72 + 0.5 * ((i * 0.5698) % 1) : 1.31 + 0.6 * ((i * 0.5698) % 1)
     const a = roll() * 6.3,
       l = 0.075 + 0.04 * roll()
     const du = l * Math.cos(a)

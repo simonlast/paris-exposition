@@ -1,0 +1,19 @@
+# The shop arcade and La Maîtrise beside their photographs
+
+22 December 2026 · Gardens by the bridge · plots 50 and 40 · A47099, A47095
+
+## Worked
+- Black lacquer as a dark mirror: one finish for shapes named `glazed lacquer` (metalness 0.88, roughness 0.13), with the brush pulls and the pale stripe painted into the strength of the mirror. Matt paint had read as grey-brown plaster.
+- Carving cut in flat facets (`Carver.chisel`, `Florist.cut`), each a slightly different tone. This is what took the soapy look off the leaves and beads.
+- Baskets: a tall tight heap with gourds on its shoulders and two thick bunches lapped with leaves, so little of the box shows.
+- The glass case holds 170 hair-thin threads that end on its sill, over dark cloth. The portal's reveals carry panels, band and coffers, and its last door is dark glass with vessels behind.
+- A47099 is lit in mid-afternoon in late September. The sun rakes the front, each bead casts its own shadow, and the ground keeps its tone.
+- La Maîtrise: small dark leaves in the front plot, a wider oval lawn kerb from the aerial, looser planters.
+
+## Did not work
+- The plate's own blank white sky. The carving read well, but a blind judge found the picture less beautiful than the old one, because the sky was a white sheet and the ground bleached. Light the carving gently and keep a real sky.
+- Lacquer with a cool vertex colour. The mirror already takes blue from the sky, so the piers turned navy. A neutral grey gives black.
+
+## Open
+- The gilded groups on La Maîtrise's four columns are being remade as statues.
+- Plants on the portal's panels, the vessels behind its door and the kinds of fruit in the baskets are inferred.
