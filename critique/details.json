@@ -5990,5 +5990,197 @@
       "box": [0.34, 0.6, 1, 1],
       "walk": 3
     }
+  ],
+  "A46182S": [
+    {
+      "name": "Vase, neck and shoulders",
+      "box": [0.38, 0.34, 0.65, 0.62]
+    },
+    {
+      "name": "Vase, foot and plinth",
+      "box": [0.36, 0.6, 0.67, 0.97]
+    },
+    {
+      "name": "Branches of the ceiling",
+      "box": [0.05, 0.03, 0.95, 0.24]
+    },
+    {
+      "name": "Glazed doors and left curtain",
+      "box": [0.04, 0.48, 0.42, 0.83]
+    },
+    {
+      "name": "Right curtain, corner and seat",
+      "box": [0.62, 0.48, 0.97, 0.84]
+    },
+    {
+      "name": "Floor and its bands",
+      "box": [0.04, 0.8, 0.95, 0.97]
+    }
+  ],
+  "A47900S": [
+    {
+      "name": "Painted frieze",
+      "box": [0.22, 0.18, 0.78, 0.42]
+    },
+    {
+      "name": "Left doll and pier",
+      "box": [0.12, 0.2, 0.32, 0.84]
+    },
+    {
+      "name": "Right figure and pier",
+      "box": [0.7, 0.2, 0.88, 0.84]
+    },
+    {
+      "name": "Panels in the niche",
+      "box": [0.31, 0.42, 0.7, 0.82]
+    },
+    {
+      "name": "Leaves on the ground",
+      "box": [0.1, 0.8, 0.95, 0.98]
+    }
+  ],
+  "A45671S": [
+    {
+      "name": "Tower, tiles and window",
+      "box": [0.5, 0.05, 0.82, 0.32]
+    },
+    {
+      "name": "Coats of arms",
+      "box": [0.54, 0.27, 0.72, 0.44]
+    },
+    {
+      "name": "Green trellis and arches",
+      "box": [0.14, 0.45, 0.6, 0.77]
+    },
+    {
+      "name": "Roof edge and small window",
+      "box": [0.4, 0.41, 0.82, 0.76]
+    },
+    {
+      "name": "Front windows and long roof",
+      "box": [0.14, 0.29, 0.5, 0.52]
+    },
+    {
+      "name": "Hedge, lawn and drive",
+      "box": [0.02, 0.7, 0.9, 0.95]
+    }
+  ],
+  "A45647S": [
+    {
+      "name": "Green trellis and arches",
+      "box": [0.18, 0.22, 0.5, 0.6]
+    },
+    {
+      "name": "The well",
+      "box": [0.2, 0.44, 0.42, 0.93]
+    },
+    {
+      "name": "Library, front and lettering",
+      "box": [0.56, 0.42, 0.89, 0.82]
+    },
+    {
+      "name": "Upper windows and roof edge",
+      "box": [0.14, 0.06, 0.48, 0.36]
+    },
+    {
+      "name": "Lawns, path and shrubs",
+      "box": [0.38, 0.72, 0.88, 0.95]
+    }
+  ],
+  "A46128S": [
+    {
+      "name": "Statue through the arches",
+      "box": [0.13, 0.36, 0.45, 0.7]
+    },
+    {
+      "name": "Pergola and columns",
+      "box": [0.5, 0.22, 0.95, 0.5]
+    },
+    {
+      "name": "Steps",
+      "box": [0.5, 0.62, 0.9, 0.86]
+    },
+    {
+      "name": "Trunk and crown in the middle",
+      "box": [0.27, 0.04, 0.6, 0.8]
+    },
+    {
+      "name": "Vine and court at the right",
+      "box": [0.7, 0.34, 0.96, 0.68]
+    }
+  ],
+  "A46192S": [
+    {
+      "name": "Gate arch and garden",
+      "box": [0.33, 0.32, 0.51, 0.82]
+    },
+    {
+      "name": "Tales of Perrault through the left arch",
+      "box": [0.02, 0.26, 0.28, 0.68]
+    },
+    {
+      "name": "Openings at the right",
+      "box": [0.54, 0.32, 0.98, 0.7]
+    },
+    {
+      "name": "Trunk and crown",
+      "box": [0.2, 0.03, 0.5, 0.92]
+    },
+    {
+      "name": "Ground and steps",
+      "box": [0.1, 0.72, 0.95, 0.96]
+    }
+  ],
+  "A46145S": [
+    {
+      "name": "The group of women",
+      "box": [0.52, 0.44, 0.67, 0.77]
+    },
+    {
+      "name": "House with the blue gable",
+      "box": [0.44, 0.14, 0.84, 0.48]
+    },
+    {
+      "name": "Left wall and arches",
+      "box": [0.03, 0.1, 0.36, 0.9]
+    },
+    {
+      "name": "Vines on the walls",
+      "box": [0.34, 0.4, 0.54, 0.76]
+    },
+    {
+      "name": "Right eaves and wall",
+      "box": [0.78, 0.2, 0.99, 0.76]
+    },
+    {
+      "name": "Grass and gravel",
+      "box": [0.18, 0.72, 0.9, 0.97]
+    }
+  ],
+  "A45649S": [
+    {
+      "name": "Door and the room behind",
+      "box": [0.3, 0.35, 0.64, 0.8]
+    },
+    {
+      "name": "Relief panels",
+      "box": [0.22, 0.46, 0.72, 0.68]
+    },
+    {
+      "name": "Arch and cypress",
+      "box": [0.69, 0.28, 0.95, 0.8]
+    },
+    {
+      "name": "Row of flower pots",
+      "box": [0.28, 0.72, 0.97, 0.95]
+    },
+    {
+      "name": "Large jar and its plant",
+      "box": [0.02, 0.55, 0.28, 0.97]
+    },
+    {
+      "name": "Roof edge and beam",
+      "box": [0.14, 0.03, 0.95, 0.34]
+    }
   ]
 }
