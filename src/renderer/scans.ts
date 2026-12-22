@@ -1,0 +1,50 @@
+import * as T from 'three'
+import { file } from '../files.ts'
+
+// Scans of real stone, four in one texture: the flecks of a red marble, the
+// grit of cast stone with its height, and the stains of an old cement wall.
+// Every channel is a tone, half where the stone has its mean colour, so the
+// paint keeps the colour that a plate shows. See tools/stone_scans.py.
+const size = 1024
+export async function loadScans(url: string) {
+  const response = await fetch(file(url))
+  if (!response.ok) throw Error('Cannot load ' + url)
+  const strip = await createImageBitmap(await response.blob(), {
+    colorSpaceConversion: 'none',
+    premultiplyAlpha: 'none',
+  })
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  const packed = new Uint8Array(size * size * 4)
+  for (let k = 0; k < 4; k++) {
+    ctx.drawImage(strip, 0, k * size, size, size, 0, 0, size, size)
+    const { data } = ctx.getImageData(0, 0, size, size)
+    for (let i = k; i < packed.length; i += 4) packed[i] = (data[i - k] * data[i - k]) / 255 + 0.5
+  }
+  strip.close()
+  const scans = new T.DataTexture(packed, size, size)
+  scans.wrapS = scans.wrapT = T.RepeatWrapping
+  scans.magFilter = T.LinearFilter
+  scans.minFilter = T.LinearMipmapLinearFilter
+  scans.generateMipmaps = true
+  scans.anisotropy = 8
+  scans.needsUpdate = true
+  return scans
+}
+
+// Read a scan so that its repeat cannot be seen: three pieces of it, each moved
+// by a chance amount, meet along the sides of triangles a bit larger than a hand.
+export const scanGLSL = `
+vec2 scanDice(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
+  vec2 q=p*2.7;
+  vec2 s=q+(q.x+q.y)*.36602540;
+  vec2 i=floor(s),f=fract(s);
+  float lower=step(f.y,f.x);
+  vec3 w=lower>.5?vec3(1.-f.x,f.x-f.y,f.y):vec3(1.-f.y,f.y-f.x,f.x);
+  vec2 b=i+(lower>.5?vec2(1.,0.):vec2(0.,1.));
+  // Sharp seams keep the grain crisp. A soft mean of three would grey it.
+  w=pow(w,vec3(6.)); w/=w.x+w.y+w.z;
+  return textureGrad(scans,p+scanDice(i),dx,dy)*w.x+textureGrad(scans,p+scanDice(b),dx,dy)*w.y+textureGrad(scans,p+scanDice(i+1.),dx,dy)*w.z;
+}`
