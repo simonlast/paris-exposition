@@ -88,7 +88,8 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
   const screen = new T.OrthographicCamera()
   const view = new T.Matrix4(),
     before = new T.Matrix4(),
-    eye = new T.Vector3()
+    eye = new T.Vector3(),
+    facing = new T.Quaternion()
   let known = false,
     crisp = 0
   return {
@@ -102,7 +103,12 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
         known = false
       }
       view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-      if (eye.distanceTo(camera.position) > 3 + camera.position.y * 0.2) known = false
+      // A long step or a turn of 30 degrees within one frame is a cut too.
+      if (
+        eye.distanceTo(camera.position) > 3 + camera.position.y * 0.2 ||
+        facing.angleTo(camera.quaternion) > 0.52
+      )
+        known = false
       uniforms.back.value
         .copy(camera.matrixWorld)
         .multiply(camera.projectionMatrixInverse)
@@ -117,6 +123,7 @@ export function steadyPass(shared: Record<string, T.IUniform>, contactShade: str
       crisp = known && !before.equals(view) ? sharpen : crisp * 0.85
       before.copy(view)
       eye.copy(camera.position)
+      facing.copy(camera.quaternion)
       known = true
       ;[now, past] = [past, now]
       return past.texture

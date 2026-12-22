@@ -286,9 +286,9 @@ export const stuffs = {
   },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
-    colour: 0x664b40,
-    bloom: 0x775a4e,
-    hollow: 0x2c1c16,
+    colour: 0x5c4a40,
+    bloom: 0x6b584c,
+    hollow: 0x33271f,
     roughness: 0.96,
     metalness: 0,
     weather: 0.4,
@@ -588,7 +588,7 @@ const placed: Site[] = [
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
-const resting = new Set(['sweden-triton'])
+const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble'])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(

@@ -14,7 +14,7 @@ export interface Curtain {
   // Longest fall below the sill, in metres.
   drop: number
 }
-const greens = [0x6f7d47, 0x7f8c55, 0x5c6b3b, 0x93996a, 0x68763f, 0xa39c72]
+const greens = [0x4f5a38, 0x616b45, 0x414c2e, 0x767c58, 0x4a5633, 0x85805f]
 
 function leaflet(f: Form, p: Vector, along: Vector, out: Vector, size: number) {
   f.use('leaf', greens[Math.floor(f.random() * greens.length)], f.vary(0.24))
@@ -108,7 +108,7 @@ export function creeper(
       }
       // Side twigs stand off all round, closer together where it hangs.
       const length = Math.hypot(x1 - x0, out) + fall
-      const twigs = Math.round(length * 10)
+      const twigs = Math.round(length * 13)
       for (let j = 0; j < twigs; j++) {
         const s = last * (0.1 + 0.9 * f.random() ** 0.95) * 0.999,
           p = point(s)
@@ -142,10 +142,10 @@ export function creeper(
               .multiplyScalar(0.55)
               .addScaledVector(across, e * 0.8)
             dir.y -= 0.22 * f.random()
-            leaflet(f, at, dir.normalize(), outward, 0.044 * f.vary(0.3))
+            leaflet(f, at, dir.normalize(), outward, 0.036 * f.vary(0.35))
           }
         }
-        leaflet(f, end, way, outward, 0.055 * f.vary(0.25))
+        leaflet(f, end, way, outward, 0.044 * f.vary(0.3))
       }
     }
 }

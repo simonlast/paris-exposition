@@ -63,8 +63,10 @@ const young: Record<number, { height?: number; width?: number }> = {
   // The branch over A45446S reaches into its upper right corner only, and the crowns
   // further on come down to the lamps and hide the corner of the wing.
   [-628.3]: { height: 20, width: 0.62 },
-  [-643]: { height: 14.3, width: 1.12 },
-  [-648.1]: { height: 13, width: 1.1 },
+  [-643]: { height: 14.3, width: 0.95 },
+  // A45405 was taken beside these two, and only their tips hang into its upper edge.
+  [-648.1]: { height: 13, width: 0.7 },
+  [-653.2]: { width: 0.7 },
   [-440.1]: { height: 4.4, width: 0.7 },
   [-429.8]: { height: 19.5, width: 0.78 },
   [-445.2]: { height: 8.5, width: 0.85 },

@@ -106,6 +106,9 @@ function checkBankCoverage(scene) {
       !mesh.material.depthWrite
     )
       continue
+    // The Cours Albert Ier is a level sheet up to its parapet. A sheet closes the
+    // view down as a slab does.
+    const top = mesh.geometry.type === 'BoxGeometry' ? 0.5 : 0
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)
       const size = new T.Vector3().setFromMatrixScale(m)
@@ -136,7 +139,7 @@ function checkBankCoverage(scene) {
             const at = a.clone().lerp(b, j / 12).lerp(c.clone().lerp(d, j / 12), i / 12)
             if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
             assert.ok(
-              solids.some((inv) => {
+              solids.some(({ inv, top }) => {
                 const p = at.clone().applyMatrix4(inv)
                 return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - 0.5) < 0.01
               }) ||

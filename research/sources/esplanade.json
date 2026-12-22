@@ -7,16 +7,12 @@
    "photos/A45405.jpg",
    "sculpture/africa-fruit-normal.webp",
    "sculpture/africa-fruit-shade.webp",
-   "sculpture/africa-rose-north-normal.webp",
-   "sculpture/africa-rose-north-shade.webp",
-   "sculpture/africa-rose-south-normal.webp",
-   "sculpture/africa-rose-south-shade.webp",
+   "sculpture/africa-rose-normal.webp",
+   "sculpture/africa-rose-shade.webp",
    "sculpture/africa-serpent-north-normal.webp",
    "sculpture/africa-serpent-north-shade.webp",
    "sculpture/africa-serpent-south-normal.webp",
    "sculpture/africa-serpent-south-shade.webp",
-   "sculpture/africa-whale-normal.webp",
-   "sculpture/africa-whale-shade.webp",
    "sculpture/africa-elephant-normal.webp",
    "sculpture/africa-elephant-shade.webp",
    "sculpture/africa-hippo-normal.webp",
@@ -49,12 +45,10 @@
    "124"
   ],
   "files": [
-   "sculpture/africa-lion-normal.webp",
-   "sculpture/africa-lion-shade.webp",
    "sculpture/africa-signs-normal.webp",
    "sculpture/africa-signs-shade.webp"
   ],
-  "shows": "The east front of the West Africa pavilion with its lion and carved signs, and the white wall of Tunisia."
+  "shows": "The east front of the West Africa pavilion with its carved panels and signs, and the white wall of Tunisia."
  },
  "A45444S": {
   "supports": [
@@ -1309,6 +1303,50 @@
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
    "sculpture/lambert-mother-shade.webp"
+  ]
+ },
+ "pop-00159226": {
+  "type": "photograph",
+  "title": "French West Africa · from the north-east",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159226",
+  "licence": "Link only",
+  "shows": "East front and north side together, with horns, lamp and carved panels.",
+  "supports": [
+   "125"
+  ]
+ },
+ "pop-00159227": {
+  "type": "photograph",
+  "title": "French West Africa · panel with a whale",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159227",
+  "licence": "Link only",
+  "shows": "The carved whale beside the west door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-whale-normal.webp",
+   "sculpture/africa-whale-shade.webp"
+  ]
+ },
+ "pop-00159228": {
+  "type": "photograph",
+  "title": "French West Africa · panel with an ape",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159228",
+  "licence": "Link only",
+  "shows": "The carved ape and lizard beside the east door, close up.",
+  "supports": [
+   "125"
+  ],
+  "files": [
+   "sculpture/africa-ape-normal.webp",
+   "sculpture/africa-ape-shade.webp"
   ]
  }
 }
