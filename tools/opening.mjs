@@ -231,6 +231,21 @@ visits.forEach((v, i) => {
         .join(', '),
   )
 })
+// One line for tools/openings.mjs. Machines differ, so it also says how long this one
+// takes for work that never changes.
+const yard = performance.now()
+Float64Array.from({ length: 6e6 }, (_, i) => Math.sin(i) * 1e6).sort()
+console.log(
+  'OPENING ' +
+    JSON.stringify({
+      machine: Math.round(performance.now() - yard),
+      visits: visits.map((v) => ({
+        enter: s(v.marks.ready),
+        still: s(v.walking - v.clicked),
+        MB: mb(v.files.filter((f) => f[1] < v.marks.first).reduce((n, f) => n + f[3], 0)),
+      })),
+    }),
+)
 console.log('Largest files')
 console.table(
   visits[0].files
