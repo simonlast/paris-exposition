@@ -589,12 +589,16 @@ function modillion(f: Mason) {
 }
 export function antefix(f: Mason, r: number) {
   const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
+  f.use('tile', 0x86705d)
   f.slab(face, -0.03, 0.045)
-  // Raised rim round a small rosette.
+  // Raised pale rim round a small brown rosette, seen best in A45523S.
+  f.use('marble', tones.trim)
   f.slab([[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)], 0.015, 0.016, [
     arc(0, r * 0.95, r * 0.72, 0, 2 * Math.PI, 10).slice(0, -1),
   ])
+  f.use('tile', 0x8f7660)
   lobe(f, 0, r * 0.95, 0.014, r * 0.42, r * 0.42, 0.045, 7, 2)
+  f.use('tile', 0xa99a87)
   // Barrel tile running back from the ornament.
   const p = (k: number, z: number): XYZ => {
     const a = (k * Math.PI) / 4
@@ -913,20 +917,21 @@ function doorway(f: Mason) {
       f.tube(ribbon, 0.022, 4)
     }
   }
-  leaves(f, half, sill, transom, back)
   grille(f, half, transom, head, back)
 }
-function leaves(f: Mason, half: number, sill: number, top: number, z: number) {
+// The leaves are cast apart from the front, so that they can swing.
+export function leaf(f: Mason, s: number) {
+  const { half, sill, transom: top, back: z } = door
   const kick = 0.42,
     height = (top - sill - kick) / 4
-  f.use('shade', 0x1a120c)
-  f.quad([-half, sill, z - 0.1], [half, sill, z - 0.1], [half, top, z - 0.1], [-half, top, z - 0.1])
-  for (const s of both) {
+  {
     const c = (s * half) / 2,
       w = half - 0.02
-    f.use('walnut', 0x73502f)
+    f.use('walnut', 0x5d3f27)
     f.box(c, sill, z - 0.05, w, top - sill, 0.08, 0.008)
-    f.use('bronze', 0x53625a)
+    f.use('olive', 0x6f4e30)
+    f.box(c, sill + 0.02, z - 0.1, w - 0.03, top - sill - 0.04, 0.02, 0.006)
+    f.use('bronze', 0x66746c)
     f.box(c, sill, z - 0.008, w - 0.04, kick - 0.03, 0.022, 0.004)
     f.use('gilt', 0xffffff)
     for (let a = 0; a < 6; a++)
@@ -947,11 +952,14 @@ function leaves(f: Mason, half: number, sill: number, top: number, z: number) {
         for (let q = 0; q < 4; q++) f.quad(A[q], A[(q + 1) % 4], B[(q + 1) % 4], B[q])
       }
       // Raised frame, sloping bevel, gilt fillet, then the sunk square.
-      ring(0.41, 0.385, 0, 0.055, 0x80583a)
-      ring(0.385, 0.33, 0.055, 0.055, 0x86603f)
-      ring(0.33, 0.24, 0.055, 0.012, 0xa88a62)
-      ring(0.24, 0.225, 0.012, 0.03, 0x6d4425)
-      f.use('bronze', 0x6e6c62)
+      ring(0.41, 0.4, 0, 0.06, 0x5a3b24)
+      ring(0.4, 0.375, 0.06, 0.06, 0x70492c)
+      ring(0.375, 0.36, 0.06, 0.036, 0x4b301d)
+      ring(0.36, 0.335, 0.036, 0.052, 0x7b5434)
+      ring(0.335, 0.32, 0.052, 0.046, 0x573821)
+      ring(0.32, 0.24, 0.046, 0.004, 0x94714c)
+      ring(0.24, 0.225, 0.004, 0.024, 0x4f321d)
+      f.use('bronze', 0x5c5a51)
       const e = 0.225
       f.quad(
         [c - e, m - e, z + 0.008],
@@ -993,10 +1001,15 @@ function leaves(f: Mason, half: number, sill: number, top: number, z: number) {
         )
       }
       lobe(f, c, m, z + 0.01, 0.045, 0.045, 0.045, 9, 2)
-      f.use('gilt', 0xffffff)
-      for (const a of both)
-        for (let q = 0; q < 3; q++)
-          lobe(f, c + a * 0.46, y + 0.04 + (q * height) / 3, z - 0.01, 0.021, 0.021, 0.022, 7, 2)
+      // Four-sided studs, two on every rail and two on the stiles between.
+      f.use('bronze', 0xb3a68b)
+      const stud = (x: number, y: number) => lobe(f, x, y, z - 0.01, 0.026, 0.026, 0.03, 4, 1)
+      for (const a of both) {
+        stud(c + a * 0.46, y + 0.02)
+        for (const q of both) stud(c + a * 0.46, m + q * 0.17)
+        stud(c + a * 0.16, y + 0.02)
+        if (k === 3) for (const x of [0.46, 0.16]) stud(c + a * x, y + height - 0.02)
+      }
     }
   }
 }
@@ -1010,7 +1023,7 @@ function grille(f: Mason, half: number, sill: number, head: number, z: number) {
     [half, head, z - 0.08],
     [-half, head, z - 0.08],
   )
-  f.use('bronze', 0x5a6a60)
+  f.use('bronze', 0x76837a)
   for (const s of both) {
     const c = s * 0.72
     f.slab(rect(c - 0.36, sill, c + 0.36, head), z - 0.03, 0.03, [
@@ -1037,6 +1050,6 @@ function grille(f: Mason, half: number, sill: number, head: number, z: number) {
   // Raised centre box.
   f.box(0, sill - 0.05, z - 0.02, 0.86, h - 0.04, 0.14, 0.012)
   for (const s of both) f.box(s * 0.36, sill - 0.05, z + 0.03, 0.09, h - 0.04, 0.1, 0.02)
-  f.use('bronze', 0x68776b)
+  f.use('bronze', 0x8a968a)
   f.slab(rect(-0.27, sill + 0.09, 0.27, head - 0.14), z + 0.05, 0.012)
 }

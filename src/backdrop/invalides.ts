@@ -2,8 +2,8 @@ import { Shape } from 'three'
 import { Finish, Mass } from './mass.ts'
 
 // A45492 has the whole Hôtel far darker than the pavilions in front of it.
-const stone = 0x96876f,
-  pale = 0xa8997f,
+const stone = 0x685d4c,
+  pale = 0x786d59,
   slate = 0x3a3f47,
   // Last regilded in 1869. Postcard 696 shows a dome darker than the sky in
   // every part, so the leaf is dull and the lead has weathered.
@@ -33,12 +33,25 @@ const lawns: [number, number][][] = [
 ]
 
 // Hôtel des Invalides from the esplanade. The north front, court ranges and
-// church follow the published overall dimensions: a 196 m front, and a dome
-// about 107 m to the tip of its spire. The small ornament is interpretive.
-// Positions follow IGN's outlines: the front at z = 731, the dome at 964.
+// church follow the published overall dimensions: a 196 m front. The dome's
+// proportions were measured in A45486 and A45492, which agree within half a
+// metre. The small ornament is interpretive.
+// Positions follow IGN's outlines in the frame of the fair (frame.ts): the
+// front at z = 744, the dome at 977, on the axis of its own gate.
+// The ground climbs from the fair to the Invalides: IGN's terrain is 3.4 m
+// higher at the front and 5.8 m at the dome than on the esplanade. The scene is
+// level, so the building carries the difference. A45492 agrees within half a metre.
+const rise = 3.4
 export function invalides(m: Mass) {
   forecourt(m)
-  m.at(-4.6, 0, 63, 0, () => hotel(m))
+  m.at(-1.2, rise, 76.4, 0, () => {
+    // Its courts and a broad ramp up to the door.
+    m.box(0, -rise, 733, 193, rise - 0.02, 131, 0xb9ae98)
+    m.box(0, -rise, 830.5, 60, rise - 0.02, 64, 0xb9ae98)
+    for (let i = 0; i < 16; i++)
+      m.box(0, -rise, 666.6 - i * 0.7, 24 + i * 0.5, rise - 0.1 - i * 0.2, 0.72, 0xc6bba5)
+    hotel(m)
+  })
 }
 
 // Moat, battery and gate, measured on the vertical photograph A-145_0002.
@@ -46,14 +59,14 @@ function forecourt(m: Mass) {
   const axis = -1.8
   const both = (x: number) => [x, 2 * axis - x]
   const outer: [number, number][] = [
-    [-112.8, 722],
+    [-112.8, 742],
     [-112.8, 626.5],
     [-52, 616.3],
     [-52, 607],
     [-7.6, 607],
   ]
   const inner: [number, number][] = [
-    [-104.3, 722],
+    [-104.3, 742],
     [-104.3, 633],
     [-43.5, 623],
     [-43.5, 617],
@@ -90,14 +103,19 @@ function forecourt(m: Mass) {
     }
     // Lodges beside the gate, under a stepped stone cap and a trophy. The
     // photograph from the roof, 101069, shows carved panels on their faces.
-    const u = both(-11.3)[side]
-    m.box(u, 0, 620, 5.8, 0.7, 5.8, pale)
-    m.box(u, 0.7, 620, 5.2, 3.5, 5.2, stone)
-    m.box(u, 1.2, 622.7, 3.1, 2.5, 0.12, 0x9c8c70)
-    m.box(u, 4.2, 620, 6, 0.42, 6, pale)
-    m.box(u, 4.62, 620, 4.9, 0.55, 4.9, stone)
+    // Its axis lies a little east of the ditch in pc-esplanade-day.
+    const gate = -0.2,
+      pair = (x: number) => [gate - x, gate + x]
+    const u = pair(9.05)[side]
+    m.box(u, 0, 620, 5.5, 0.7, 5.5, pale)
+    m.box(u, 0.7, 620, 4.9, 3.5, 4.9, 0xcfc4ae)
+    m.box(u, 1.2, 622.5, 2.6, 2.3, 0.12, 0xa89c86)
+    m.box(u, 4.2, 620, 5.7, 0.42, 5.7, pale)
+    m.box(u, 4.62, 620, 4.7, 0.55, 4.7, 0xcfc4ae)
     m.box(u, 5.17, 620, 3.6, 0.5, 3.6, pale)
-    m.box(u, 5.67, 620, 1.9, 0.4, 1.9, stone)
+    m.box(u, 5.67, 620, 1.9, 0.4, 1.9, 0xcfc4ae)
+    for (const cx of [-1, 1])
+      for (let k = 0; k < 6; k++) m.box(u + cx * 2.1, 0.78 + k * 0.57, 620, 0.95, 0.4, 5.12, pale)
     m.turned(
       u,
       620,
@@ -112,38 +130,57 @@ function forecourt(m: Mass) {
       bronze,
       Finish.iron,
     )
-    for (let x = -8.4; x < axis - 2.5; x += 0.5)
-      m.box(both(x)[side], 0, 618, 0.07, 3.4, 0.07, dark, Finish.iron)
-    m.beam([both(-8.7)[side], 3.1, 618], [both(-3.9)[side], 3.1, 618], 0.1, dark)
-    m.box(both(-4.5)[side], 0, 618, 0.9, 5.2, 0.6, dark, Finish.iron)
-    // The iron arch over the drive.
-    for (let i = 0; i < 6; i++) {
-      const point = (k: number): [number, number, number] => {
-        const t = (k / 12) * Math.PI
-        return [both(axis - 2.7 * Math.cos(t))[side], 5.2 + 1.3 * Math.sin(t), 618]
-      }
-      m.beam(point(i), point(i + 1), 0.36, dark)
+    for (let x = 2.9; x < 6.4; x += 0.5) m.box(pair(x)[side], 0, 618, 0.07, 3.4, 0.07, dark, Finish.iron)
+    m.beam([pair(6.5)[side], 3.1, 618], [pair(2.3)[side], 3.1, 618], 0.1, dark)
+    for (const [x, w] of [
+      [2.75, 0.62],
+      [6.55, 0.45],
+    ])
+      m.box(pair(x)[side], 0, 618, w, x < 3 ? 4.8 : 3.9, 0.5, dark, Finish.iron)
+    // The iron arch over the drive, with its shoulders and the crest above.
+    const crest = [
+      [2.95, 4.7],
+      [2.6, 5.35],
+      [1.75, 5.6],
+      [1.05, 5.75],
+      [0.62, 6.5],
+      [0, 6.95],
+    ]
+    for (let i = 1; i < crest.length; i++) {
+      const [[x, y], [q, r]] = [crest[i - 1], crest[i]]
+      m.beam([pair(x)[side], y, 618], [pair(q)[side], r, 618], 0.34, dark, Finish.iron)
     }
-    // Heavy guns and a rank of small ones on the forecourt.
-    const g = both(-24)[side]
-    for (const s of [-1, 1])
-      m.at(g + s * 0.95, 0, 628, 0, () => {
-        for (let k = 0; k < 10; k++) {
-          const t = (k / 10) * 2 * Math.PI,
-            v = ((k + 1) / 10) * 2 * Math.PI
-          m.beam(
-            [0, 0.85 + 0.8 * Math.sin(t), 0.8 * Math.cos(t)],
-            [0, 0.85 + 0.8 * Math.sin(v), 0.8 * Math.cos(v)],
-            0.16,
-            bronze,
-          )
-          if (k % 2) m.beam([0, 0.85, 0], [0, 0.85 + 0.8 * Math.sin(t), 0.8 * Math.cos(t)], 0.08, bronze)
+    m.beam([pair(1.05)[side], 5.7, 618], [gate, 5.95, 618], 0.24, dark, Finish.iron)
+    // A heavy gun on each side of the drive, its split trail toward the lawns
+    // and its barrel toward the gate, as in pc-esplanade-day.
+    const g = both(-23.6)[side],
+      east = side ? -1 : 1
+    for (const s of [-1, 1]) {
+      m.at(g, 0.78, 628 + s * 0.95, 0, () => {
+        const rim = (k: number): [number, number, number] => {
+          const t = (k / 14) * 2 * Math.PI
+          return [0.72 * Math.cos(t), 0.72 * Math.sin(t), 0]
         }
+        for (let k = 0; k < 14; k++) {
+          m.beam(rim(k), rim(k + 1), 0.17, dark, Finish.iron)
+          if (k % 2) m.beam([0, 0, 0], rim(k), 0.08, bronze, Finish.iron)
+        }
+        m.box(0, -0.16, 0, 0.32, 0.32, 0.3, dark, Finish.iron)
       })
-    m.beam([g, 1.3, 628.5], [g + (side ? -1 : 1) * 3.2, 1.9, 626.6], 0.5, bronze)
-    m.beam([g, 0.9, 628], [g + (side ? 1 : -1) * 4, 0.2, 629.6], 0.45, bronze)
-    for (let k = 0; k < 9; k++)
-      m.beam([both(-21 + k)[side], 0.5, 623.6], [both(-20.4 + k)[side], 0.7, 626], 0.22, bronze)
+      // Trail legs with a spade at the end.
+      m.beam([g, 0.95, 628 + s * 0.45], [g - east * 6.6, 0.22, 628 + s * 2.1], 0.36, bronze, Finish.iron)
+      m.box(g - east * 6.7, 0, 628 + s * 2.1, 0.3, 0.6, 0.8, dark, Finish.iron)
+    }
+    m.box(g, 0.7, 628, 1.3, 0.75, 1.1, bronze, Finish.iron)
+    m.box(g - east * 0.2, 1.3, 628, 2.3, 0.5, 0.62, dark, Finish.iron)
+    m.beam([g - east * 1.6, 1.86, 628], [g + east * 1.9, 2.12, 628], 0.52, bronze, Finish.iron)
+    m.beam([g + east * 1.8, 2.12, 628], [g + east * 4.4, 2.32, 628], 0.3, bronze, Finish.iron)
+    // Ten captured mortars in a rank, and the wheels of the last one.
+    for (let k = 0; k < 10; k++) {
+      const x = both(-20.6 + k * 0.78)[side]
+      m.beam([x, 0.3, 625.4], [x + east * 0.35, 1.15, 624.2], 0.32, 0x7a7f74, Finish.iron)
+      m.box(x, 0, 625.2, 0.5, 0.26, 1.3, dark, Finish.iron)
+    }
     // Low iron railings and clipped yews follow the edge of every lawn.
     for (const lawn of lawns)
       lawn.forEach(([x, z], i) => {
@@ -172,10 +209,10 @@ function forecourt(m: Mass) {
             e,
             f,
             [
-              [0.35, 0],
-              [0.75, 0.35],
-              [0.45, 1.3],
-              [0.05, 2.2],
+              [0.25, 0],
+              [0.52, 0.22],
+              [0.34, 0.85],
+              [0.04, 1.4],
             ],
             7,
             0x26301d,
@@ -259,34 +296,25 @@ function hotel(m: Mass) {
         at(a, 9.5, 2.8),
         at(a, 9.2, 1.1),
         at(b, 9.2, 1.1),
-        i % 2 ? 0x453f36 : 0x5d5549,
+        i % 2 ? 0x37332c : 0x4a4439,
       )
-      m.quad(at(b, 9.2, 1.1), at(a, 9.2, 1.1), [0, 15.7, 1.1], [0, 15.7, 1.1], 0x4c463c)
+      m.quad(at(b, 9.2, 1.1), at(a, 9.2, 1.1), [0, 15.7, 1.1], [0, 15.7, 1.1], 0x2b2823)
       m.quad(at(a, 11.6, 2.9), at(b, 11.6, 2.9), at(b, 11.6, -12), at(a, 11.6, -12), slate, Finish.slate)
     }
-    // Louis XIV on horseback, in high relief between two seated virtues.
-    m.beam([-2.6, 22.2, 2.7], [1.9, 23.1, 2.7], 1.5, pale, Finish.stone)
-    m.beam([1.7, 23.2, 2.7], [3.2, 25, 2.7], 0.9, pale, Finish.stone)
+    // Louis XIV on horseback, in high relief between two seated virtues,
+    // sooted like the wall behind them.
+    const relief = 0x5f5647
+    m.beam([-2.6, 22.2, 2.7], [1.9, 23.1, 2.7], 1.5, relief, Finish.stone)
+    m.beam([1.7, 23.2, 2.7], [3.2, 25, 2.7], 0.9, relief, Finish.stone)
     for (const [a, b] of [
       [-2.4, -2.9],
       [-1.8, -1.5],
       [1.4, 1.2],
       [1.9, 3.3],
     ])
-      m.beam([a, 22.2, 2.7], [b, 19.6, 2.7], 0.42, pale, Finish.stone)
-    m.figure(-0.3, 22.9, 2.7, 3.6, pale)
-    for (const s of [-1, 1]) {
-      m.figure(s * 6, 19.2, 2.7, 3.8, pale)
-      // Flags and arms banked behind the virtues.
-      for (let k = 0; k < 4; k++)
-        m.beam(
-          [s * (3.4 + k * 1.3), 19.4, 1.5],
-          [s * (4.3 + k * 1.05), 23.4 - k * 0.8, 1.5],
-          0.4,
-          stone,
-          Finish.stone,
-        )
-    }
+      m.beam([a, 22.2, 2.7], [b, 19.6, 2.7], 0.42, relief, Finish.stone)
+    m.figure(-0.3, 22.9, 2.7, 3.6, relief)
+    for (const s of [-1, 1]) m.figure(s * 6, 19.2, 2.7, 3.8, relief)
   })
   // Ranges around the courts and the long nave of Saint-Louis.
   for (const x of [-90, -58, -27, 27, 58, 90]) {
@@ -303,7 +331,9 @@ function hotel(m: Mass) {
 }
 
 function dome(m: Mass) {
-  m.at(0, 0, 901, 0, () => {
+  // Its floor is another 2.4 m up.
+  m.at(0, 2.4, 901, 0, () => {
+    m.box(0, -5.8, 0, 57, 5.8, 57, stone)
     // Square church, 56 m on a side, with two orders and a balustrade.
     m.box(0, 0, 0, 56, 30.5, 56, stone, Finish.facade)
     for (const y of [14.6, 29.6]) m.box(0, y, 0, 58, 1.1, 58, pale)
@@ -323,10 +353,10 @@ function dome(m: Mass) {
       0,
       0,
       [
-        [17.2, 31.5],
-        [17.2, 35.2],
-        [14.9, 35.4],
-        [14.9, 51],
+        [16.4, 31.5],
+        [16.4, 35.2],
+        [14.2, 35.4],
+        [14.2, 51],
       ],
       40,
       stone,
@@ -334,47 +364,48 @@ function dome(m: Mass) {
     for (let i = 0; i < 24; i++)
       m.at(0, 0, 0, i * 15 + 7.5, () => {
         const buttress = i % 3 !== 1
-        m.column(0, 35.4, 16.5, 0.72, 13.4, pale)
-        if (buttress) m.box(0, 35.4, 15.7, 1.7, 13.4, 1.6, stone)
+        m.column(0, 35.4, 15.7, 0.72, 13.4, pale)
+        if (buttress) m.box(0, 35.4, 14.9, 1.7, 13.4, 1.6, stone)
       })
     for (let i = 0; i < 12; i++)
       m.at(0, 0, 0, i * 30, () => {
-        m.box(0, 37.2, 14.86, 2.5, 9.2, 0.26, 0x2a2f33, Finish.window)
-        m.box(0, 46.6, 15.1, 3.4, 0.6, 0.8, pale)
+        m.box(0, 37.2, 14.16, 2.5, 9.2, 0.26, 0x2a2f33, Finish.window)
+        m.box(0, 46.6, 14.4, 3.4, 0.6, 0.8, pale)
       })
     m.turned(
       0,
       0,
       [
-        [17.4, 48.8],
-        [18.4, 49.6],
-        [18.5, 50.8],
-        [16.4, 51],
-        [16.4, 52.1],
-        [14.2, 52.3],
-        [14.2, 61],
-        [15.4, 61.6],
-        [15.5, 62.6],
-        [14.2, 63],
+        [16.6, 48.8],
+        [17.5, 49.6],
+        [17.6, 50.8],
+        [15.6, 51],
+        [15.6, 52],
+        [13.5, 52.2],
+        [13.5, 58.6],
+        [14.7, 59.1],
+        [14.8, 59.9],
+        [13.5, 60.2],
       ],
       48,
       pale,
     )
     for (let i = 0; i < 12; i++)
       m.at(0, 0, 0, i * 30, () => {
-        m.box(0, 53.6, 14.1, 2.2, 5.6, 0.32, 0x2a2f33, Finish.window)
+        m.box(0, 53.4, 13.4, 2.1, 4.3, 0.32, 0x2a2f33, Finish.window)
         // Scrolled buttresses rise between the attic windows.
         m.at(0, 0, 0, 15, () => {
-          m.box(0, 52, 15.2, 1.5, 6.8, 2.5, pale)
+          m.box(0, 52, 14.4, 1.4, 6.7, 1.5, pale)
+          m.box(0, 52, 15.6, 1.4, 3.6, 1.2, pale)
           m.turned(
             0,
-            15.6,
+            14.4,
             [
-              [0.5, 59],
-              [0.85, 59.8],
-              [0.4, 60.7],
-              [0.55, 61.5],
-              [0, 62.8],
+              [0.4, 59.9],
+              [0.6, 60.5],
+              [0.25, 61.1],
+              [0.4, 61.6],
+              [0, 62.6],
             ],
             8,
             pale,
@@ -383,10 +414,10 @@ function dome(m: Mass) {
       })
     // A tall, slightly pointed shell. Gilded ribs and trophies stand out
     // from the older, duller leaf on the lead between them.
-    const radius = (t: number) => 14.1 * Math.sqrt(Math.max(0, 1 - t ** 2.3)) * (1 - 0.02 * t)
+    const radius = (t: number) => 13.4 * Math.sqrt(Math.max(0, 1 - t ** 1.8))
     const profile = Array.from({ length: 19 }, (_, i): [number, number] => {
       const t = (i / 18) * 0.965
-      return [radius(t), 63 + 18.2 * t]
+      return [radius(t), 60.2 + 15.2 * t]
     })
     m.turned(0, 0, profile, 60, lead, Finish.lead)
     for (let i = 0; i < 12; i++)
@@ -432,15 +463,15 @@ function dome(m: Mass) {
             ]
             const s = size / 2
             m.quad(
-              at(-s * 0.62, 0, 0.25),
-              at(s * 0.62, 0, 0.25),
-              at(s * 0.45, size * 0.8, 0.3),
-              at(-s * 0.45, size * 0.8, 0.3),
+              at(-s * 0.62, 0, 0.1),
+              at(s * 0.62, 0, 0.1),
+              at(s * 0.45, size * 0.8, 0.12),
+              at(-s * 0.45, size * 0.8, 0.12),
               gilt,
               Finish.gilt,
             )
             for (const k of [-1, 1])
-              m.beam(at(-k * s, 0.1, 0.32), at(k * s, size * 0.9, 0.36), 0.24, gilt, Finish.gilt)
+              m.beam(at(-k * s, 0.1, 0.12), at(k * s, size * 0.9, 0.14), 0.24, gilt, Finish.gilt)
           }
         })
       })
@@ -449,14 +480,14 @@ function dome(m: Mass) {
       0,
       0,
       [
-        [4.3, 80.1],
-        [4.9, 80.8],
-        [4.9, 81.7],
-        [4.3, 82.1],
-        [4.3, 84],
-        [4.8, 84.3],
-        [4.8, 84.8],
-        [3.2, 85],
+        [4.08, 74],
+        [4.66, 74.66],
+        [4.66, 75.5],
+        [4.08, 75.88],
+        [4.08, 77.67],
+        [4.56, 77.95],
+        [4.56, 78.42],
+        [3.04, 78.61],
       ],
       24,
       gilt,
@@ -466,31 +497,32 @@ function dome(m: Mass) {
       0,
       0,
       [
-        [2, 85],
-        [2, 91],
+        [1.9, 78.61],
+        [1.9, 84.25],
       ],
       12,
       0x4a463a,
       Finish.lead,
     )
-    for (let i = 0; i < 8; i++) m.at(0, 0, 0, i * 45, () => m.column(0, 85, 2.8, 0.33, 6, gilt, 6))
+    for (let i = 0; i < 8; i++)
+      m.at(0, 0, 0, i * 45, () => m.column(0, 78.61, 2.66, 0.32, 5.65, gilt, 6))
     m.turned(
       0,
       0,
       [
-        [3.5, 91],
-        [3.6, 91.7],
-        [2.2, 92.2],
-        [1.5, 94],
-        [0.9, 95.2],
-        [0.7, 97],
-        [0.16, 105],
-        [0.1, 107.4],
+        [3.32, 84.25],
+        [3.42, 84.9],
+        [2.09, 85.32],
+        [1.42, 86.81],
+        [0.85, 87.81],
+        [0.66, 89.3],
+        [0.15, 95.94],
+        [0.1, 97.93],
       ],
       12,
       gilt,
       Finish.gilt,
     )
-    m.beam([-0.9, 106.1, 0], [0.9, 106.1, 0], 0.22, gilt, Finish.gilt)
+    m.beam([-0.9, 96.85, 0], [0.9, 96.85, 0], 0.22, gilt, Finish.gilt)
   })
 }

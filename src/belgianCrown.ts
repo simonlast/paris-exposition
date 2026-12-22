@@ -1,14 +1,15 @@
 import { belgique } from './signs/names.ts'
 import { inscribe } from './signs/relief.ts'
-import { backedPane, both, box, drum, group } from './kit.ts'
+import * as T from 'three'
+import { backedPane, both, box, group, relief } from './kit.ts'
 
 // Upper part of the Belgian hall: the frieze openings, the name panel and the
 // stepped crown. Heights and widths come from plate 85 of La Construction
 // moderne, 28 February 1926, a front view at about 50 pixels to the metre.
 // Depths and the long sides come from the full scan of A47136S.
-const face = 0xe9e0d1,
-  cap = 0xf6efe0,
-  bed = 0xc6b9a7,
+const face = 0xdad0bf,
+  cap = 0xe2dac9,
+  bed = 0xcdc3b1,
   shade = 0x6b6257,
   ink = 0x433e38
 export const upperHall = {
@@ -27,6 +28,7 @@ export const upperHall = {
   ],
 }
 const { half, front, back, recess, opening, notch, sideOpenings } = upperHall
+const ground = 0x1c1916
 const deep = front - back,
   middle = (front + back) / 2
 
@@ -84,8 +86,8 @@ function frontWall() {
   // Name panel with its sunk letters and the device at each end.
   block(-2.35, 2.37, 9.88, 10.75, z + 0.07, z - 0.1, cap)
   inscribe('belgique', belgique, 0.02, 10.205, z + 0.071)
-  // Dark back of the recess, the beam over it and the main cornice.
-  block(-o, o, notch.sill, head + 0.4, in_ + 0.03, in_ - 0.05, shade)
+  // The ground behind the figures is almost black in both plates.
+  block(-o, o, notch.sill, head + 0.4, in_ + 0.03, in_ - 0.05, ground)
   block(-4.4, 4.4, head, 12.95, z - 0.42, in_ - 0.02, bed)
   dentils(-3.7, 3.68, 11, 0.35, 12.58, 0.21, z - 0.2, 0.5)
   block(-4.4, 4.4, 12.92, 13.17, z + 0.62, in_, face)
@@ -101,10 +103,10 @@ function sideWall() {
     block(last, at(a), 9.6, 12.92, 0, -recess, face)
     if (a === back) break
     block(at(a), at(b), 10.72, sill, 0, -recess, face)
-    // A lower row of small openings holds ornament that no plate shows clearly.
+    // Small robed figures stand in a lower row of openings.
     block(at(a), at(b), 9.6, 9.98, 0, -recess, face)
-    block(at(a), at(b), 9.98, 10.72, -0.28, -recess, bed)
-    block(at(a), at(b), sill, head + 0.4, -recess + 0.03, -recess - 0.05, shade)
+    block(at(a), at(b), 9.98, 10.72, -0.37, -recess, ground)
+    block(at(a), at(b), sill, head + 0.4, -recess + 0.03, -recess - 0.05, ground)
     block(at(a), at(b), head, 12.95, -0.42, -recess - 0.02, bed)
     const long = at(b) - at(a),
       n = Math.max(2, Math.round(long / 0.72))
@@ -116,56 +118,143 @@ function sideWall() {
   block(-0.06, deep + 0.06, 13.12, 13.2, 0.68, -0.1, cap)
 }
 
-// Recessed upper stages, each with its own slab, and the low oval dome.
+// Recessed upper stages, each with its own slab, and the low gilded dome.
+// Every edge here was solved from plate 85 and A47136S together: the plate
+// alone made this part a metre too low, because it stands so far back.
+const gilt = 0x857552
 function crown() {
-  const z = middle
-  box(0, 13.18, z, 7.6, 0.62, 10.6, face)
-  box(0, 13.8, z, 6.78, 1.17, 9.4, face)
-  for (const a of [0, 180, 90, -90]) {
-    const side = a % 180 !== 0
-    group(0, 0, z, a, () =>
-      group(0, 0, side ? 3.8 : 5.3, 0, () => {
-        const w = side ? 8.4 : 5.9
-        dentils(-w / 2 + 0.3, w / 2 - 0.3, side ? 14 : 10, 0.3, 13.52, 0.19, 0.12, 0.34)
-        box(0, 13.74, 0.05, w, 0.16, 0.72, cap)
-        const y = 14.2,
-          p = side ? -0.4 : -0.6
-        // Dark slots in threes under the last slab.
-        for (const [x, wide] of [
-          [-1.3, 0.8],
-          [0, 1.04],
-          [1.3, 0.8],
-        ]) {
-          backedPane(x, y, p + 0.02, wide, 0.27, 0.05, 0x2f2c29)
-          for (const k of both)
-            box(x + k * (wide / 2 + 0.045), y - 0.04, p + 0.05, 0.09, 0.35, 0.12, cap)
-        }
-        box(0, 14.68, p + 0.1, side ? 6.4 : 4.6, 0.3, 0.9, face)
-        box(0, 14.95, p + 0.12, side ? 6.5 : 4.7, 0.08, 0.98, cap)
-      }),
-    )
-    // Stepped blocks climb the four corners.
-    group(0, 0, z, a, () => {
-      const [u, v] = side ? [5.0, 3.55] : [3.55, 5.0]
-      for (const [dx, dz, top, w] of [
-        [0, 0, 15.1, 0.62],
-        [-0.5, 0.05, 14.8, 0.42],
-        [0.3, 0.22, 14.45, 0.34],
-      ])
-        box(-u + dx * -1, 13.18, v + dz, w, top - 13.18, 0.6, dx ? face : cap)
-      box(-u, 14.55, v + 0.34, 0.5, 0.09, 0.2, bed)
+  const z = middle - 0.8
+  const lower = -4.9,
+    upper = -6.2
+  // Lower stage with a row of blocks under its slab, on the front.
+  box(0, 13.18, z, 7.4, 0.95, 2 * (lower - 0.35 - z), face)
+  dentils(-2.86, 2.86, 11, 0.42, 14.06, 0.2, lower - 0.2, 0.42)
+  box(0, 14.33, lower - 0.75, 6.36, 0.28, 1.5, face)
+  box(0, 14.59, lower - 0.73, 6.44, 0.05, 1.54, cap)
+  // Upper stage: slots in threes on the front and both sides.
+  box(0, 13.18, z, 6, 2.62, 2 * (upper - z), face)
+  const slots = (y: number, out: number, wide: number[], step: number) => {
+    wide.forEach((w, i) => {
+      const x = (i - 1) * step
+      backedPane(x, y, out + 0.01, w, 0.25, 0.04, 0x23211f)
+      box(x, y - 0.06, out + 0.03, w + 0.1, 0.06, 0.1, cap)
     })
   }
-  box(0, 14.97, z, 7.0, 0.16, 9.6, cap)
-  box(0, 15.13, z, 5.6, 0.22, 7.2, face)
-  drum(0, 15.35, z, 2.32, 0.18, cap, 40)
-  drum(0, 15.53, z, 2.2, 0.42, 0x7d776a, 40, 0.94)
-  drum(0, 15.95, z, 2.07, 0.24, 0x5c5b55, 40, 0.6)
+  group(0, 0, upper, 0, () => {
+    slots(14.98, 0, [0.8, 1.08, 0.82], 1.32)
+    for (const s of both) backedPane(s * 2.5, 15.46, 0.01, 0.36, 0.15, 0.04, 0x23211f)
+  })
+  for (const s of both)
+    group(s * 3, 0, z, -90 * s, () => {
+      slots(15.24, 0, [1, 1.95, 1.4], 1.75)
+      // This slab sits higher than the one on the front.
+      box(0, 14.92, 0.06, 5.2, 0.27, 0.62, face)
+      dentils(-2.4, 2.4, 9, 0.3, 14.62, 0.2, 0.05, 0.36)
+      box(0, 15.8, 0.1, 6.3, 0.22, 0.62, face)
+      box(0, 16, 0.02, 6.2, 0.45, 0.6, face)
+      // A low block closes the parapet at its far end.
+      box(-s * 2.75, 16.4, -0.2, 0.62, 0.34, 0.5, cap)
+    })
+  // The front slab bows out before the dome.
+  relief('belgian-bow', bow, 0, 15.62, z, 1, 0.5, 1, face)
+  relief('belgian-bow', bow, 0, 16.1, z, 1, 0.06, 1, cap)
+  for (const s of both) {
+    // Corner piers with three hung blocks, one above the other.
+    const x = s * 3.68
+    box(x, 13.18, -5.15, 0.6, 2.1, 1.6, face)
+    for (const [y, h, out] of [
+      [13.62, 0.5, 0.06],
+      [14.16, 0.42, 0.12],
+      [14.62, 0.62, 0.18],
+    ])
+      box(x, y, -4.35, 0.66, h, 0.2 + 2 * out, y > 14.5 ? cap : face)
+    box(s * 3.12, 13.18, -5.7, 0.5, 2.3, 1, face)
+    // Stepped blocks beside the dome, with one dark coffer each.
+    box(s * 2.5, 15.8, upper - 0.4, 1.06, 0.42, 0.8, face)
+    box(s * 2.44, 16.22, upper - 0.42, 0.62, 0.34, 0.6, shade)
+    box(s * 2.95, 15.8, upper - 0.5, 0.34, 0.86, 0.8, face)
+    box(s * 2.62, 15.86, upper + 0.02, 0.86, 0.06, 0.12, bed)
+  }
+  box(0, 15.8, z, 6, 0.25, 2 * (upper - z), 0x8d877b)
+  relief('belgian-dome', dome, 0, 16.02, z - 0.2, 1.36, 1.06, 1.36, gilt)
+}
+// Half a drum's rim, cut straight where it meets the wall.
+const bow = () => {
+  const r = 3.62,
+    a = 0.54
+  const shape = new T.Shape()
+  shape.absarc(0, 0, r, Math.PI / 2 - a, Math.PI / 2 + a, false)
+  shape.closePath()
+  const g = new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 28 })
+  // Drawn flat, then laid down with its arc towards the avenue (+z).
+  g.rotateX(Math.PI / 2).translate(0, 1, 0)
+  return g
+}
+// The rim carries a garland. Both plates show its rhythm of leaves and round
+// flowers, about ten pixels high, so the single shapes are inferred.
+const dome = () => {
+  const around = 288,
+    up = 34,
+    r = 2.16
+  const profile = (t: number): [number, number] =>
+    t < 0.12
+      ? [r + 0.34 - 2.4 * t, 0.9 * t]
+      : t < 0.6
+        ? [r + 0.05 - 0.28 * ((t - 0.12) / 0.48) ** 2, 0.11 + 1.25 * (t - 0.12)]
+        : [
+            (r - 0.23) * Math.cos(((t - 0.6) / 0.4) * 1.571),
+            0.71 + 0.95 * Math.sin(((t - 0.6) / 0.4) * 1.571),
+          ]
+  const g = new T.PlaneGeometry(1, 1, around, up)
+  const at = g.attributes.position
+  for (let i = 0; i < at.count; i++) {
+    const u = at.getX(i) + 0.5,
+      t = at.getY(i) + 0.5
+    let [rad, y] = profile(t)
+    if (t > 0.12 && t < 0.6) {
+      const v = ((t - 0.36) / 0.24) * 1.15,
+        k = u * 32
+      // A round flower, then a pair of leaves on the hanging swag.
+      const p = k - Math.floor(k) - 0.5,
+        sag = 0.45 * Math.cos(p * 6.283)
+      const flower = Math.max(0, 1 - ((p * 3.6) ** 2 + ((v + 0.35) * 1.5) ** 2))
+      const q = Math.abs(p) - 0.33
+      const leaf = Math.max(0, 1 - ((q * 7 + v * 0.8) ** 2 + ((v - sag * 0.3) * 1.25) ** 2))
+      rad += 0.11 * Math.sqrt(flower) + 0.085 * Math.sqrt(leaf)
+      if (Math.abs(v) > 1.02) rad += 0.05
+    }
+    const a = u * 2 * Math.PI
+    at.setXYZ(i, rad * Math.sin(a), y, rad * Math.cos(a))
+  }
+  g.computeVertexNormals()
+  return g
 }
 
 export function belgianCrown() {
   // Solid hall below the openings, then a core set back behind them.
-  block(-half, half, 0, 9.6, front, back, face)
+  // Its front leaves room for the porch of belgium.ts.
+  block(-half, half, 0, 9.6, front - 3.6, back, face)
+  // A dark lobby lies behind the porch. Its inner doors are inferred.
+  block(-half, half, 7.3, 9.6, front - 1.23, front - 3.6, face)
+  for (const s of both)
+    block(
+      Math.min(s * 4.6, s * half),
+      Math.max(s * 4.6, s * half),
+      0,
+      7.3,
+      front - 1.23,
+      front - 3.6,
+      face,
+    )
+  block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x191817)
+  for (const x of [-3.1, 0, 3.1])
+    for (const s of both) {
+      block(x + s * 0.44 - 0.36, x + s * 0.44 + 0.36, 0.95, 3.5, front - 3.44, front - 3.52, 0x2a2119)
+      backedPane(x + s * 0.44, 1.9, front - 3.43, 0.46, 1.3, 0.03, 0x100f0d)
+    }
+  block(-half, half, 8.68, 9.6, front, front - 1.23, face)
+  for (const s of both)
+    block(Math.min(s * 4.8, s * half), Math.max(s * 4.8, s * half), 0, 8.68, front, front - 1.23, face)
   block(-half + recess, half - recess, 9.6, 13.18, front - recess, back + recess, face)
   block(-half, half, 9.6, 13.18, back + recess, back, face)
   frontWall()

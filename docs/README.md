@@ -10,7 +10,7 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
 5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
 6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
-7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Every push to an open pull request queues a browser check on a few hosted Macs, and that queue delays releases, so run your own checks here and group your pushes. The release thread combines branches, bakes the light once, runs the browser check once and publishes. If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
+7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 
 ## Interiors
 
@@ -18,7 +18,7 @@ Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk 
 
 - **Rooms the public could enter in 1925** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
 - **Other rooms**, such as the shops on the bridge, are still built with what a passer-by could see from outside. Nobody has to be able to go in.
-- Before you hand over a room, run `node tools/entrances.mjs` (three minutes). It spreads out on foot from the bridge and shows how much of each building can be reached.
+- Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.
 
 [Rooms and doors](places/interiors.md) lists the public rooms we have photographs of, and which can be entered.
 
@@ -87,6 +87,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 |---|---|
 | [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
 | [Outline, gates and fences](places/outline.md) | The edge of the fair, every entrance, the fence round the esplanade |
+| [Cours Albert I<sup>er</sup>](places/cours-albert.md) | The French village, Horticulture and the colonial pavilions, with a traced plan of every building |
 | [Toy village](places/toy-village.md) | The Village du jouet on the west side of the esplanade |
 | [Rooms and doors](places/interiors.md) | Public rooms we have photographs of, and which can be entered |
 | [Ground](places/ground.md) | Roads, kerbs, lawns, paving |
@@ -102,7 +103,11 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | Page | Covers |
 |---|---|
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
+| [Shop windows](glass.md) | One glass with true reflections, and how to use it |
+| [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |
 | [Interface](interface.md) | Flights, the archive and their checks |
+| [Proof](proof.md) | Whether one version draws faster, or looks better, than another |
+| [Publishing](publishing.md) | Checks, going live, and putting an earlier release back |
 | [Loading and speed](loading.md) | What the wait is made of, and the traps |
 | [ENGINE.md](../ENGINE.md) and [PERF.md](../PERF.md) | The renderer, and the speed check |
 | [REALISM.md](../REALISM.md) | The plan |

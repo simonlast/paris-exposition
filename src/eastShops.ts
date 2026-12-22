@@ -1,11 +1,12 @@
 import * as T from 'three'
+import { kiss } from './kiss.ts'
 import { galleryAt } from './model.ts'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
 
 // A45530, looking along the eastern parapet. Stations increase northwards
 // and keep their photographed distance from the wall of DELZA.
-// The photograph resolves the framing, not the names on the two transoms.
+// The nearer bay is Paul Kiss, whose name fills the two bands over the glass.
 export const eastPane = 0.511
 export const eastFront = 0.57
 export function eastShop(
@@ -60,9 +61,12 @@ export function eastShop(
     fill(stucco, wall, r, r + 0.48, -0.02, 4.01, 0.47, 0.606)
   }
   fill(stone, 0xb2a799, l, r, 0.06, 0.21, -1.54, 0.62)
-  fill(stone, 0x29242a, l, r, 0.14, h, -1.58, -1.51)
-  for (const x of [l, r]) fill(stone, 0x3a3233, x - 0.01, x + 0.01, 0.15, h, -1.52, 0.465)
-  fill(stone, 0x4d423b, l, r, h - 0.04, h, -1.54, 0.47)
+  // The bay behind the arched front is an empty room, see emptyShop.ts.
+  if (!first) {
+    fill(stone, 0x29242a, l, r, 0.14, h, -1.58, -1.51)
+    for (const x of [l, r]) fill(stone, 0x3a3233, x - 0.01, x + 0.01, 0.15, h, -1.52, 0.465)
+    fill(stone, 0x4d423b, l, r, h - 0.04, h, -1.54, 0.47)
+  }
   frame(l, r, h - 0.065, h, iron)
   if (first) {
     frame(l, r, 0.195, 0.236, 0x96989b)
@@ -137,7 +141,6 @@ export function eastShop(
     }
     frame(l, r, 1.885, 1.918, 0xe6e0d1, 0.602, 0.49)
     frame(a, b, 0.15, 0.242, iron, 0.19, 0.11)
-    fill(stone, 0x13141b, a, b, 0.21, 2.49, -0.07, -0.04)
     frame(a, b, 0.24, 0.62, 0x454450, 0.155, 0.09)
     frame(a, b, 0.608, 0.635, 0xa8a9a7, 0.164, 0.134)
     for (const x of [l + 0.535, r - 0.54]) {
@@ -145,16 +148,6 @@ export function eastShop(
     }
   } else {
     pane(l, r, 0.15, h - 0.065)
-    for (const x of [l + 0.046, r - 0.046]) frame(x - 0.045, x + 0.045, 0.15, h - 0.065)
-    for (let i = 1; i < 16; i++) {
-      const x = l + (i * (r - l)) / 16
-      const w = i % 4 ? 0.014 : 0.024
-      frame(x - w, x + w, i % 4 ? 2.36 : 0.15, h - 0.065, iron, 0.521, 0.501)
-    }
-    for (const y of [0.495, 2.355, 2.993, 3.192]) frame(l, r, y - 0.012, y + 0.012, 0x635f59, 0.535)
-    frame(l, r, 3, 3.18, 0x625954, 0.519, 0.414)
-    frame(l, r, 0.15, 0.49, 0x504d4b, 0.518, 0.407)
-    frame(l, r, 0.19, 0.239, 0x2d2927, 0.53, 0.485)
-    fill(stone, 0x8e8275, l, r, 0.16, 0.48, -1.5, 0.398)
+    kiss(put, m, cube)
   }
 }

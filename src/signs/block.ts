@@ -44,7 +44,8 @@ function plain(
       ...arc(r - k, low + k, k, k, 0, -90),
       [0, low],
     ]
-    const i = Math.max(0.0001, k - t)
+    // In a narrow letter the counter keeps clear of its stem.
+    const i = Math.max(0.0001, Math.min(k - t, r - 2 * s - 0.0001))
     const inner: Pt[] = [
       [s, low + t],
       ...arc(r - s - i, low + t + i, i, i, -90, 0),
@@ -201,6 +202,12 @@ function plain(
           [w / 2 - slant * 0.6, 0],
         ),
       ]
+    case 'W': {
+      const half = (w + s * 0.8) / 2
+      return [0, w - half].flatMap((x) =>
+        plain('V', half, h, s, t, mid).map((f) => f.map((k) => k.map(([a, b]): Pt => [a + x, b]))),
+      )
+    }
     case 'X':
       return [
         poly([0, 0], [s * 1.2, 0], [w, h], [w - s * 1.2, h]),
@@ -251,6 +258,23 @@ function plain(
           [w * 0.25 - s * 0.4, h * 1.26],
         ),
       ]
+    case '1':
+      return [up(w * 0.55 - s / 2), poly([w * 0.55 - s / 2, h], [w * 0.55 - s / 2, h - s * 1.5], [w * 0.12, h * 0.68], [w * 0.12, h * 0.68 + s * 1.2])]
+    case '2': {
+      const path: Pt[] = [...arc(w / 2, h * 0.7, w / 2 - s / 2, h * 0.3 - t / 2, 165, -38, 18), [s * 0.6, t * 0.7]]
+      return [line(path, (s + t) / 2), bar(0)]
+    }
+    case '5':
+      return [
+        bar(h - t, w * 0.92, w * 0.14),
+        rect(w * 0.14, h * 0.46, w * 0.14 + s, h),
+        line(arc(w / 2 - s * 0.2, h * 0.32, w / 2 - s * 0.3, h * 0.32 - t / 2, 138, -150, 20), (s + t) / 2),
+      ]
+    case '9':
+      return [
+        line([...arc(w / 2, h * 0.68, w / 2 - s / 2, h * 0.32 - t / 2, 0, 360, 28)], (s + t) / 2),
+        line([[w - s / 2, h * 0.68], [w - s * 0.6, h * 0.42], ...arc(w / 2, h * 0.32, w / 2 - s / 2, h * 0.32 - t / 2, -20, -140, 14)], (s + t) / 2),
+      ]
     case '"':
       return [0, w - s].map((x) => rect(x, h * 0.66, x + s, h))
     case "'":
@@ -270,6 +294,7 @@ function plain(
 const usual: Record<string, number> = {
   I: 0.3,
   M: 1.22,
+  W: 1.4,
   "'": 0.3,
   '.': 0.3,
   '·': 0.4,

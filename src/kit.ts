@@ -1,6 +1,7 @@
 import { staticBatches } from './renderer/staticBatches.ts'
 import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
+import { pondWater } from './south/pondWater.ts'
 import { rad } from './model.ts'
 import { quayStone } from './backdrop/quayStone.ts'
 import { flagstones, slabForm } from './ground/masonry.ts'
@@ -53,6 +54,13 @@ const own = new Set<T.Material>([glazing, quay, flags])
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+// A name beginning 'cast' is bronze: dark, with small hard lights on it.
+const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
+paintedMetal.userData.bankShadow = true
+const pond = pondWater()
+// Black lacquer shows what stands before it and next to nothing of its own, so
+// its vertex paint is the strength of the mirror.
+const lacquered = new T.MeshStandardMaterial({ roughness: 0.13, metalness: 0.88, vertexColors: true })
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -92,10 +100,10 @@ export function group(x: number, y: number, z: number, bearing: number, fn: () =
   root = prev
 }
 // Scale everything placed inside, for a building whose fit fixes its
-// proportions and another source its size.
-export function sized(scale: number, fn: () => void) {
+// proportions and another source its size. `rise` is the scale of its heights.
+export function sized(scale: number, fn: () => void, rise = scale) {
   const prev = root
-  root = root.clone().scale(new T.Vector3(scale, scale, scale))
+  root = root.clone().scale(new T.Vector3(scale, rise, scale))
   fn()
   root = prev
 }
@@ -257,6 +265,24 @@ export function drum(
     Math.PI / sides,
   )
 }
+// A drum whose sides stay flat, with a crisp edge between them.
+export function prism(
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  c: number,
+  sides = 8,
+  taper = 1,
+) {
+  const shape = () => {
+    const g = new T.CylinderGeometry(taper, 1, 1, sides).toNonIndexed()
+    g.computeVertexNormals()
+    return g
+  }
+  place('f' + sides + ':' + taper, shape, x, y + h / 2, z, r, h, r, c, 0, Math.PI / sides)
+}
 export function oval(
   x: number,
   y: number,
@@ -336,7 +362,10 @@ const tiered = ({ finish, shape: g }: Bin) =>
 // Lamps and sculpture recur in many reflection passes. The smaller
 // targets only need the low-frequency silhouette. Share the instance buffers.
 export const closeCity = 8,
-  reflectedCity = 9
+  reflectedCity = 9,
+  // Houses and trees of the city as the sun sees them: always whole, whatever
+  // the eye has put away.
+  cityShade = 23
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export function flush(scene: T.Scene, ground: T.Material) {
   const bounds = staticBatches()
@@ -356,7 +385,16 @@ export function flush(scene: T.Scene, ground: T.Material) {
   if (pools.size) {
     const tiers = new Tiers(closeCity)
     for (const { shape, matrix, colors } of pools.values()) {
-      const material = shape.name.startsWith('glazed') ? paintedGlass : paint
+      const material =
+        shape.name === 'glazed lacquer'
+          ? lacquered
+          : shape.name.startsWith('glazed-water')
+            ? pond
+            : shape.name.startsWith('glazed')
+              ? paintedGlass
+              : shape.name.startsWith('cast')
+                ? paintedMetal
+                : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

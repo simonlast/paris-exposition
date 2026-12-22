@@ -100,6 +100,19 @@ const northeast = [
 ].map(
   ([from, to, z]) => new T.Box3(new T.Vector3(from, waterLevel, z), new T.Vector3(to, waterLevel, -70)),
 )
+// The river runs askew to the axes, so one box round it holds much of the fair.
+// Short boxes follow it between its banks, |z + .1x| <= 57.
+const reaches = Array.from({ length: 22 }, (_, i) => {
+  const from = -900 + i * 60,
+    to = Math.min(415, from + 60)
+  return new T.Box3(
+    new T.Vector3(from, waterLevel - 1, -58 - 0.1 * to),
+    new T.Vector3(to, waterLevel + 1, 58 - 0.1 * from),
+  )
+})
+// Whether any of the river lies within the view, whatever stands before it.
+export const riverInView = (view: T.Frustum) =>
+  [...reaches, southeast, ...northeast].some((box) => view.intersectsBox(box))
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()
 export const crownHeight = 0.82

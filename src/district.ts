@@ -4,6 +4,7 @@ import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
 import { delicesFinish } from './delices.ts'
+import { carnationFinish } from './carnations.ts'
 import { bowFinish } from './bowSeat.ts'
 import { canopyFinish } from './renderer/canopy.ts'
 import { wireMaterial } from './wire.ts'
@@ -57,10 +58,10 @@ export function promenade(
   probe?.mark?.('pylon')
   const landing = quay(scene, finishes.stucco, finishes.landingSky)
   probe?.mark?.('quay')
-  const reflectStreet = street(scene, finishes)
+  const selectStreet = street(scene, finishes)
   probe?.mark?.('arcades')
   probe?.end()
-  return { updateLamps, reflectStreet, landing, capitalMeshes, first }
+  return { updateLamps, selectStreet, landing, capitalMeshes, first }
 }
 
 // The offline sky integrator needs the same seeded construction order as a walk.
@@ -97,7 +98,7 @@ export function pavilions(
   coursLaReine(scene, finishes)
   italianPavilion(scene, finishes)
   probe?.mark?.('Cours-la-Reine')
-  pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.galerie)
+  pomoneGarden(scene, finishes.stucco, finishes.galerie)
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   life()
@@ -159,6 +160,10 @@ export function pavilions(
     }
     if (name === 'Délices paint') {
       obj.material = delicesFinish(obj.material as T.MeshStandardMaterial)
+      return
+    }
+    if (name === 'Carnation paint') {
+      obj.material = carnationFinish(obj.material as T.MeshStandardMaterial)
       return
     }
     if (name === 'patterned brick') {

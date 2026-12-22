@@ -14,7 +14,8 @@ import {
 import { matches } from '../src/matches.ts'
 import { survey } from '../src/survey.ts'
 import { banks, inside, places, stops, walkable } from '../src/model.ts'
-import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from '../src/life/seating.ts'
+import { foldedChair, ironChair, slatChair } from '../src/life/chairs.ts'
+import { cafeTable, parkBench } from '../src/life/seating.ts'
 import { crate, kiosk, trough, tub } from '../src/life/stands.ts'
 import { noticeBoard, signpost } from '../src/life/signs.ts'
 import { bicycle, chest, fountain } from '../src/life/street.ts'
@@ -93,11 +94,12 @@ test('Nobody is fenced in by the chairs', () => {
 
 test('Forms are light, the right size and stand on the ground', () => {
   for (const [g, h, limit] of [
-    [slatChair(), 0.83, 420],
-    [foldedChair(), 0.86, 420],
-    [ironChair(false), 0.91, 1000],
-    [ironChair(true), 0.91, 1400],
-    [signpost(), 4.15, 6000],
+    // Drawn whole within about 35 m, and as a plain copy beyond.
+    [slatChair(), 0.872, 5000],
+    [foldedChair(), 0.871, 5000],
+    [ironChair(false), 0.865, 18000],
+    [ironChair(true), 0.92, 20000],
+    [signpost(), 4.32, 6000],
     [crate(), 1.01, 200],
     [tub(), 0.36, 200],
     [trough(), 1, 120],
@@ -116,5 +118,16 @@ test('Forms are light, the right size and stand on the ground', () => {
     for (const v of g.attributes.position.array) assert.ok(Number.isFinite(v))
     // Pooled drawing needs painted, indexed forms without a chart.
     assert.ok(g.hasAttribute('color') && !g.hasAttribute('uv'))
+  }
+})
+
+test('No iron of a chair comes up through its seat', () => {
+  // Above the slats, irons stand only outside their ends or behind the last.
+  for (const g of [slatChair(1), slatChair(2), slatChair(3)]) {
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)]
+      if (y > 0.455) assert.ok(z < -0.18, `something at ${x}, ${y}, ${z}`)
+    }
   }
 })

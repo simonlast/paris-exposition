@@ -24,6 +24,8 @@ export function pairedShop(
   const inner = index === 0 ? -1 : 1
   const width = south ? (index === 1 ? 4.15 : 3.46) : index === 1 ? 4.3 : 3.91
   const offset = pairOffset(side, index)
+  // Behind the white grid is an empty room, see emptyShop.ts.
+  const bare = !south && index === 0
   const dark = 0x2a2422,
     trim = 0x817361,
     pale = 0xeae4d7
@@ -51,7 +53,7 @@ export function pairedShop(
     bar(stucco, 0xd5cab8, edge + sign * 0.066, 1.98, -0.117, 0.132, 3.5, 0.263)
     metal(edge, 1.95, -0.01, 0.039, 3.448, 0.114)
     metal(edge - sign * 0.026, 1.95, 0.022, 0.012, 3.445, 0.015, trim)
-    bar(stone, 0x52483f, edge + sign * 0.037, 1.928, -0.858, 0.064, 3.46, 1.647)
+    if (!bare) bar(stone, 0x52483f, edge + sign * 0.037, 1.928, -0.858, 0.064, 3.46, 1.647)
   }
   if (south) bar(stucco, 0xf1e7d3, inner * 2.4775 - offset, 3.763, -0.24, 0.795, 0.12, 0.462)
   bar(stone, 0xbdb2a1, 0, 0.186, -0.058, width + 0.195, 0.089, 0.595)
@@ -146,9 +148,11 @@ export function pairedShop(
     }
     return
   }
-  bar(stone, south && !index ? 0x1a1416 : 0x403a36, 0, 1.86, -1.58, width + 0.097, 3.72, 0.04)
-  bar(stone, 0x635949, 0, 3.665, -0.754, width, 0.065, 1.628)
-  bar(stone, 0x514840, 0, 0.255, -0.768, width, 0.056, 1.578)
+  if (!bare) {
+    bar(stone, south && !index ? 0x1a1416 : 0x403a36, 0, 1.86, -1.58, width + 0.097, 3.72, 0.04)
+    bar(stone, 0x635949, 0, 3.665, -0.754, width, 0.065, 1.628)
+    bar(stone, 0x514840, 0, 0.255, -0.768, width, 0.056, 1.578)
+  }
   if (south) {
     // A47154. The outer head follows the street. The recessed glazing
     // falls away at the lettered end. Keep the case inside the opening.
@@ -262,43 +266,6 @@ export function pairedShop(
     metal(-0.944, 0.413, -0.161, 2.512, 0.204, 0.32, 0x5a4939)
     bar(stone, 0x887659, -0.944, 0.533, -0.52, 2.512, 0.04, 1.017)
     bar(stone, 0x887659, x, 2.532, -0.202, 1.081, 0.043, 0.416)
-    // A45530. Low tiers and a few glints in the dark display.
-    // Keep the passage behind the right-hand curtain unobstructed.
-    for (const [i, u] of [-1.781, -1.144, -0.507].entries()) {
-      const h = [0.414, 0.753, 0.546][i]
-      bar(stone, 0x73594a, u, 0.553 + h / 2, -0.645, 0.496, h, 0.523)
-      bar(stone, 0xb99a70, u, 0.574 + h, -0.645, 0.512, 0.042, 0.536)
-      // Jeweller's mounts. A pendant and two short lengths of chain
-      // indicate scale. The plate does not resolve individual designs.
-      bar(stone, i === 1 ? 0x724e42 : 0x373c40, u, 0.777 + h, -0.645, 0.362, 0.364, 0.206)
-      for (const s of [-1, 1])
-        put(
-          cube,
-          bronze,
-          0xf5d390,
-          offset + u + 0.068 * s,
-          0.835 + h,
-          -0.536,
-          0.019,
-          0.241,
-          0.015,
-          0,
-          -s * 0.501,
-        )
-      put(
-        cube,
-        m.ceramic,
-        i === 1 ? 0xd8d9c9 : 0xe7b060,
-        offset + u,
-        0.708 + h,
-        -0.531,
-        0.063,
-        0.063,
-        0.024,
-        0,
-        Math.PI * 0.25,
-      )
-    }
     // Paired hanging folds behind the door. Preserve the opening.
     const drape = new T.PlaneGeometry(0.96, 1.394, 32, 2)
     const points = drape.attributes.position
@@ -311,23 +278,9 @@ export function pairedShop(
     drape.computeVertexNormals()
     put(drape, m.valance, 0xad9a83, x + offset, 2.431, -0.168, 1, 1, 1)
   } else {
-    // N3. A pale rectangle and dark recess are discernible through
-    // the grid beside GIMEL. Display height and finishes are estimates.
-    bar(stone, 0xb89c7a, 0.864, 0.673, -0.568, 1.575, 0.78, 0.803)
-    for (const x of [0.536, 1.205]) {
-      const h = x < 1 ? 0.418 : 0.568
-      metal(x, 1.083, -0.534, 0.392, 0.04, 0.374, 0xb2976a)
-      metal(x, 1.103 + h / 2, -0.534, 0.138, h, 0.138, 0x71503c)
-      bar(stone, 0xefe3d0, x, 1.103 + h + 0.169, -0.534, 0.472, 0.338, 0.362)
-    }
-    bar(stone, 0x80614c, -0.887, 0.462, -0.553, 1.294, 0.358, 0.79)
-    for (const x of [-1.207, -0.561]) {
-      const h = x < -1 ? 0.931 : 0.733
-      bar(stone, 0xd7c6b3, x, 0.641 + h / 2, -0.562, 0.521, h, 0.283)
-      bar(stone, x < -1 ? 0x6c3938 : 0x456063, x, 0.641 + h / 2, -0.404, 0.427, h - 0.109, 0.035)
-      metal(x, 0.641 + h * 0.67, -0.381, 0.382, 0.042, 0.013, 0xe8c683)
-    }
     // Pale glazed return at x90–195. Match only the visible grid.
+    // The two stiles that close it, at the middle and at the frame, are inferred.
+    for (const x of [-0.002, 1.761]) bar(stone, pale, x, 1.947, -0.034, 0.062, 3.354, 0.092)
     for (let i = 0; i < 6; i++) bar(stone, pale, 0.06 + i * 0.303, 1.947, -0.041, 0.048, 3.354, 0.069)
     for (let i = 0; i < 5; i++) bar(stone, pale, 0.868, 3.453 - i * 0.353, -0.032, 1.736, 0.043, 0.07)
     for (const y of [0.597, 1.026, 2.043]) bar(stone, pale, 0.868, y, -0.022, 1.736, 0.071, 0.078)

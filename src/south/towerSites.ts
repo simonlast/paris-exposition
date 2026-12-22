@@ -3,13 +3,30 @@ import type { Move, Solid } from './solid.ts'
 // A joint fit of A45489, A45415, A46215S, A45594S and A45557S places the four
 // towers, the two post lines and the bay pitch. See tools/plate_fit.py.
 export const pitch = 6.36
-// The long hall is this much shorter than its porch at each end.
-export const inset = 2.2
-export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: 297.6, south: 486.2 }
+// The western row stands 2.5 m farther out than the eastern. Plan III puts the
+// house and garden before it 1.7 m farther west than the first fits, and
+// A45489 fixes the width of the walk between them.
+// Centres of the towers. The northwest one stands farther out than its pair:
+// A45489 and the vertical air photograph agree to half a metre.
+export const tower = {
+  reach: 8.55,
+  west: -54.47,
+  east: 52.19,
+  north: { west: 295.3, east: 297.6 },
+  south: 486.2,
+}
 // Post line, and the first post of the northern tower's gallery on each side.
+// The eastern start centres the row between its towers. The western one puts
+// the middle of the sculpture court on the axis of the garden opposite, which
+// A45517S looks along, and its end walls where the air photograph has them.
+// Posts repeat, so a camera can sit a whole bay out and still fit them: check
+// the wall's end.
+// The free posts of the western courts stand farther in than the wall of the
+// halls: two of them in A45489 fix the line to 0.1 m.
+export const courtAt = -4.47
 export const line = {
-  west: { post: -39.96, start: 306.5, wall: -43.8, body: -61.8 },
-  east: { post: 39.14, start: 307.5, wall: 42.98, body: 60.98 },
+  west: { post: -41.63, start: 307.2, wall: -45.47, body: -63.47 },
+  east: { post: 39.14, start: 306.2, wall: 42.98, body: 60.98 },
 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
 export const runs = [
@@ -21,13 +38,13 @@ export const runs = [
 ] as const
 
 export const moves: Record<string, Move> = {}
-for (const [end, z] of [
+for (const [end, north] of [
   ['N', tower.north],
-  ['S', tower.south],
+  ['S', { west: tower.south, east: tower.south }],
 ] as const)
-  for (const [side, x] of [
-    ['W', tower.west],
-    ['E', tower.east],
+  for (const [side, x, z] of [
+    ['W', tower.west, north.west],
+    ['E', tower.east, north.east],
   ] as const)
     moves['6' + end + side] = { x, z, w: 17.1, d: 17.1, h: 29.5 }
 const shaft = 5.9
@@ -54,7 +71,7 @@ for (const [key, side, x] of [
     const mid = side.start + ((r.from + r.to) / 2) * pitch - z
     const deep = Math.abs(side.body - side.wall),
       centre = (side.body + side.wall) / 2 - x
-    const length = (r.to - r.from) * pitch - (r.from === 6 ? 2 * inset : 0)
+    const length = (r.to - r.from) * pitch
     if (r.from === 0) list.push({ x: centre, z: mid, w: deep, d: length })
     // The other halls keep their plan rectangles. These strips fill the margin
     // between the plan and the fitted walls, front and back.
@@ -68,18 +85,30 @@ for (const [key, side, x] of [
         })
     if (r.kind === 'hall') continue
     for (let i = r.from; i <= r.to; i++)
-      list.push({ x: side.wall - x, z: side.start + i * pitch - z, r: 0.25 })
+      list.push({
+        x: (key.endsWith('W') ? side.post + courtAt : side.wall) - x,
+        z: side.start + i * pitch - z,
+        r: 0.25,
+      })
+    // Trough, fences and piers either side of the passage in the first eastern court.
+    if (key === '7NE' && r.from === 3)
+      for (const i of [-1, 1]) list.push({ x: side.post + 5.45 - x, z: mid + i * 5.9, w: 2.5, d: 6.4 })
     if (key === '8NW' && r.from === 3) {
-      // Enclosure, planter and the two totems of the sculpture court.
-      list.push({ x: -58.4 - x, z: 338.3 - z, w: 6.4, d: 8.2 })
-      // East side of the gate, and the Dutch gable where it crosses the porch.
-      list.push({ x: -48.2 - x, z: 338.6 - z, w: 5.4, d: 4.8 })
-      list.push({ x: -44.05 - x, z: 328.7 - z, w: 1.7, d: 0.4 })
-      for (const [a, b] of [
-        [-61.8, 341.5],
-        [-60.6, 330.6],
-      ])
-        list.push({ x: a - x, z: b - z, r: 0.3 })
+      // The two fences with the hedges about them, either side of the gate.
+      for (const i of [-1, 1]) {
+        const w = i > 0 ? 7 : 5.6
+        list.push({ x: -54.98 + i * (1.8 + w / 2) - x, z: 337.1 - z, w, d: 6.6 })
+        // Seat, pot and tub along the foot of the Dutch front.
+        list.push({ x: -54.98 + i * 5.03 - x, z: 327.05 - z, w: 3.1, d: 0.85 })
+        list.push({ x: -54.98 + i * 2.75 - x, z: 327.2 - z, r: 0.4 })
+        list.push({ x: -54.98 + i * 7.5 - x, z: 327.5 - z, w: 0.86, d: 0.86 })
+      }
+      // The Dutch gable where it crosses the porch, a totem and its bench.
+      list.push({ x: -45.72 - x, z: 326.5 - z, w: 1.7, d: 0.4 })
+      list.push({ x: -63.47 - x, z: 339.3 - z, r: 0.3 })
+      list.push({ x: -63.83 - x, z: 337.45 - z, w: 1, d: 3 })
+      list.push({ x: -62.83 - x, z: 330.8 - z, r: 0.3 })
+      list.push({ x: -60.75 - x, z: 339.9 - z, w: 5.8, d: 0.8 })
     }
     // Hedge and rail closing the back of each court.
     else {

@@ -8,10 +8,10 @@
 
 **The whole site · Straight down** · matters 5 of 5
 
-| Photograph | release 9 | release 12 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A-145_0002.webp" width="300" alt="Photograph A-145_0002"> | <img src="../../critique/pictures/A-145_0002/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-145_0002/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 50 | 54 |
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A-145_0002.webp" width="300" alt="Photograph A-145_0002"> | <img src="../../critique/pictures/A-145_0002/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-145_0002/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-145_0002/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-145_0002/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-145_0002/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 50 | 54 | 50 | 49 | 48 |
 
 **release 9, layout check: 2.5 of 4 off**
 
@@ -27,10 +27,10 @@ layout 2.5 · planting 3
 
 **Invalides** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73764X/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 63 | 62 | 62 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73764X/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73764X/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73764X/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73764X/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 63 | 62 | 62 | 62 | 61 | 61 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -64,10 +64,10 @@ layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 
 **Champs-Élysées riverbank** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73765X/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 55 | 55 | 53 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73765X/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A73765X/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A73765X/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A73765X/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 55 | 55 | 53 | 42 | 49 | 49 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -101,10 +101,10 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Pont Alexandre III · From the east** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/750/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/750/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 13 | 13 | 13 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/750/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/750/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/750/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/750/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/750/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 13 | 13 | 13 | 12 | 10 | 10 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -138,10 +138,10 @@ layout 3.5 · shape 2.5 · art 2 · materials 2.5 · planting 3.5 · light 2 · 
 
 **Poiret · gangway** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45420S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 49 | 49 | 52 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45420S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45420S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45420S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45420S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 49 | 49 | 52 | 56 | 56 | 56 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -174,14 +174,29 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
 
+## A47104S
+
+**Amours** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47104S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47104S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47104S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47104S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 50 | 50 | 49 | 50 | 50 | 51 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Barge deck: the photograph shows tight rows of pale openwork chairs filling the deck behind the rail, with a number 3 sign. The scene shows a mostly empty deck with a few dark, blocky chairs and tables under three large red parasols that block part of the bridge.
+2. Lattice on the hull: in the photograph crossing curves form a dense, even diamond net that flows from arch to arch and fills the gaps. The scene has rings with straight spokes, which break into loose, tangled sticks between the arches.
+3. Plants and hull: the photograph has fine, trailing leaves with many small red flowers against a bright white hull. The scene has coarse, bright green clumps with few flowers against a dull beige hull. Blank wavy strips also cover the top of the lattice.
+
 ## A45418
 
 **La Tamise and La Corne d’Or** · matters 3 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45418/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 37 | 37 | 33 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45418/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45418/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45418/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45418/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 37 | 37 | 33 | 34 | 53 | 53 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -222,29 +237,14 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
 
-## A47104S
-
-**Amours** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47104S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 50 | 50 | 49 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Barge deck: the photograph shows tight rows of pale openwork chairs filling the deck behind the rail, with a number 3 sign. The scene shows a mostly empty deck with a few dark, blocky chairs and tables under three large red parasols that block part of the bridge.
-2. Lattice on the hull: in the photograph crossing curves form a dense, even diamond net that flows from arch to arch and fills the gaps. The scene has rings with straight spokes, which break into loose, tangled sticks between the arches.
-3. Plants and hull: the photograph has fine, trailing leaves with many small red flowers against a bright white hull. The scene has coarse, bright green clumps with few flowers against a dull beige hull. Blank wavy strips also cover the top of the lattice.
-
 ## 751
 
 **Quai · Rol** · matters 4 of 5
 
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/751/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/751/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 67 | 67 | 67 |
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/751/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/751/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/751/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/751/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/751/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 67 | 67 | 67 | 67 | 67 | 67 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -252,20 +252,20 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 2. Right end of the bridge parapet: the photograph shows a dark sculpture of a figure on a sea creature beside the big lamp group. It is missing in the scene, leaving bare balustrade and a shop front.
 3. Under the bridge and on the water: the photograph has near-black shade beneath the arch and crisp small ripples. The scene is an even murky brown-green with weak shade and smeared ripples, so the arch loses its depth.
 
-## A-144_0025
-
-**Bridge and Grand Palais · From the air** · matters 5 of 5
-
-| Photograph | release 9 | release 12 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 64 | 69 |
-
 ## A-144_0047
 
 **Esplanade · From the air** · matters 4 of 5
 
-| Photograph | release 9 | release 12 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0047/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 68 | 69 |
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0047/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0047/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0047/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0047/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 68 | 69 | 69 | 70 | 70 |
+
+## A-144_0025
+
+**Bridge and Grand Palais · From the air** · matters 5 of 5
+
+| Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0025/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0025/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0025/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 64 | 69 | 70 | 70 | 72 |

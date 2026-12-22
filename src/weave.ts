@@ -46,6 +46,10 @@ export class Weave {
   coarse: number
   // For plants within arm's reach: scalloped leaves and separate petals.
   fine: boolean
+  // For plants a few steps off: every petal and leaf in its place, but flat.
+  plain = false
+  // Thin stalks keep their bends until a level thins the plant out.
+  limp = false
   seed: number
   // Where each vertex's own leaf is rooted, and the rank of that leaf from 0 to
   // 1, for plants that lose their leaves one by one with distance. Stalks have
@@ -401,7 +405,7 @@ export class Weave {
     c: Rgb,
     access: number,
     swing: number,
-    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned, cut = 0.1 } = {},
+    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned as number, cut = 0.1, whole = false, margin = c } = {},
   ) {
     const n = face.clone().addScaledVector(along, -face.dot(along)).normalize()
     const side = V(0, 0, 0).crossVectors(along, n)
@@ -412,20 +416,22 @@ export class Weave {
       lobes = 0
       cut *= 0.5
     }
-    if (this.fine) rim = lobes ? 4 * lobes : Math.round(1.6 * rim)
-    const heart = this.vertex(at, n, c, access * 0.85, swing, kind, [0, 0])
+    const trumpet = kind === Kind.petal && lobes > 0
+    if (this.fine) rim = lobes ? (trumpet ? 6 : 4) * lobes : Math.round(1.6 * rim)
+    const heart = this.vertex(at, n, c, access * 0.85, swing, kind, trumpet ? [0, -1] : [0, 0])
     const phase = this.rnd() * 6.3
     const first = heart + 1
     for (let i = 0; i <= rim; i++) {
-      // Leave a wedge open towards the stalk.
-      const a = -Math.PI + 0.22 + ((2 * Math.PI - 0.44) * i) / rim
+      // A leaf has a wedge open towards the stalk, and a trumpet has none.
+      const gap = whole || kind === Kind.petal ? 0 : 0.22
+      const a = -Math.PI + gap + (2 * (Math.PI - gap) * i) / rim
       const lobe = lobes ? Math.abs(Math.cos((lobes * a) / 2)) : 1
-      const scallop = this.fine ? 0.035 * (i % 2 ? 1 : -1) : 0
+      const scallop = this.fine && !whole ? 0.035 * (i % 2 ? 1 : -1) : 0
       const reach =
         r * ((1 - cut) * (1 + 0.05 * Math.sin(2 * a + phase)) + cut * (lobes ? Math.sqrt(lobe) : 0.5 * Math.sin(5 * a + phase)) + scallop)
       const out = along.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a))
       const wave =
-        cup + 0.16 * Math.sin(3 * a + phase) + 0.1 * Math.sin(5 * a - phase) + (lobes ? 0.1 * (0.6 - lobe) : 0)
+        cup + (whole ? 0.4 : 1) * (0.16 * Math.sin(3 * a + phase) + 0.1 * Math.sin(5 * a - phase)) + (lobes ? 0.1 * (0.6 - lobe) : 0)
       const p = at
         .clone()
         .addScaledVector(out, reach)
@@ -436,11 +442,12 @@ export class Weave {
           .clone()
           .addScaledVector(out, -0.75 * wave)
           .normalize(),
-        c,
+        margin,
         access,
         swing,
         kind,
-        [Math.sin(a), Math.cos(a)],
+        // The lines of a trumpet run out from its throat, fold by fold.
+        trumpet ? [1 - 2 * Math.abs((((lobes * a) / Math.PI + 40) % 2) - 1), 1] : [Math.sin(a), Math.cos(a)],
       )
       if (i) this.index.push(heart, first + i - 1, first + i)
     }
@@ -455,10 +462,14 @@ export class Weave {
       if (path.length > 3) path = [path[0], path[path.length >> 1], path[path.length - 1]]
     }
     // Only the closest plants show that a stalk is round and bent.
+    // A flat one vanishes from the side, and its flower would float.
     const wood = this.steady && this.coarse === 1
-    const sides = this.coarse > 1 || (from < 0.0032 && !this.fine) ? 2 : wood && this.fine && from > 0.007 ? 7 : 3
+    const sides = this.coarse > 1 || (from < (this.limp ? 0.0017 : 0.0032) && !this.fine) ? 2 : wood && this.fine && from > 0.007 ? 7 : 3
     let run = 0
-    if (from < 0.0032 && !this.fine && path.length > 2) path = [path[0], path[path.length - 1]]
+    if (from < 0.0032 && !this.fine && path.length > 2) {
+      const last = path.length - 1
+      path = this.limp && this.coarse === 1 ? (this.plain || last < 4 ? [0, 0.5, 1] : [0, 0.3, 0.65, 1]).map((t) => path[Math.round(t * last)]) : [path[0], path[last]]
+    }
     if (sides > 3) path = eased(path)
     for (const [i, p] of path.entries()) {
       const t = i / (path.length - 1)
@@ -521,7 +532,24 @@ export class Weave {
         Kind.petal,
         [s, 2 * t - 1],
       )
-    if (this.fine) {
+    if (this.fine && length > 0.021) {
+      // A large petal held close: a round, slightly ragged end, and a hollow
+      // along its middle.
+      const rag = () => this.jit(0.035)
+      const ring = [
+        edge(-1, 0.34, 0.6),
+        edge(-1, 0.64 + rag(), 0.98),
+        edge(-0.78, 0.87 + rag(), 1),
+        edge(-0.34, 0.99 + rag(), 1),
+        edge(0.34, 0.99 + rag(), 1),
+        edge(0.78, 0.87 + rag(), 1),
+        edge(1, 0.64 + rag(), 0.98),
+        edge(1, 0.34, 0.6),
+      ]
+      const middle = edge(0, 0.6, 0.1)
+      ring.forEach((v, i) => this.index.push(middle, v, ring[i + 1] ?? heart))
+      this.index.push(middle, heart, ring[0])
+    } else if (this.fine) {
       edge(-1, 0.58, 0.96)
       edge(-0.6, 0.97, 0.98)
       edge(0.6, 0.97, 0.98)
@@ -559,17 +587,44 @@ export class Weave {
       return
     }
     // Four corners reach further, to cover what six did.
-    const r = radius * this.grown * (this.steady && this.coarse > 9 ? 1.14 : 1)
+    const r = radius * this.grown * (!this.steady ? 1 : this.coarse > 9 ? 1.14 : this.fine ? 1 : 1.08)
     const heart = this.vertex(at, face, c, access * 0.8, swing, Kind.petal, [0, -1])
-    const n = this.coarse > 9 ? 4 : this.coarse > 1 ? 6 : 2 * petals
+    // Uneven without a roll of the dice, or a coarser plant would grow otherwise.
+    const uneven = (i: number) => (Math.abs(Math.sin(12.9898 * i + 78.233 * turn)) * 43758.5453) % 1
+    // A large flower a few steps away still shows the notches between its petals.
+    if (this.coarse === 1 && petals < 9 && radius > 0.016) {
+      for (let i = 0; i < 3 * petals; i++) {
+        const side = [-0.29, 0.29, 0.5][i % 3]
+        const out = way(turn + (2 * Math.PI * (Math.floor(i / 3) + side)) / petals)
+        const reach = side === 0.5 ? 0.68 * r : r * (0.95 + 0.1 * uneven(i))
+        this.vertex(
+          at
+            .clone()
+            .addScaledVector(out, reach)
+            .addScaledVector(face, curl * reach * (side === 0.5 ? 0.6 : 1)),
+          face.clone().addScaledVector(out, -0.2).normalize(),
+          c,
+          access,
+          swing,
+          Kind.petal,
+          [side === 0.5 ? 1 : 2.7 * side, side === 0.5 ? 0.4 : 1],
+        )
+        this.index.push(heart, heart + 1 + i, heart + 1 + ((i + 1) % (3 * petals)))
+      }
+      return
+    }
+    const ragged = this.coarse > 1 && this.coarse < 4 && radius > 0.013
+    const n = this.coarse > 9 ? 4 : ragged ? 10 : this.coarse > 1 ? 6 : 2 * petals
     for (let i = 0; i < n; i++) {
       // Pairs of corners make the blunt end of a petal.
       const a = turn + (this.coarse > 1 ? (i * 2 * Math.PI) / n : (2 * Math.PI * (Math.floor(i / 2) + (i % 2 ? 0.31 : -0.31))) / petals)
       const out = way(a)
+      // Many narrow petals leave notches between their tips.
+      const reach = ragged ? r * (0.76 + 0.3 * uneven(i)) : petals > 8 && this.coarse <= 1 && i % 2 ? 0.8 * r : r
       this.vertex(
         at
           .clone()
-          .addScaledVector(out, r)
+          .addScaledVector(out, reach)
           .addScaledVector(face, curl * r * (i % 4 ? 0.8 : 1.3)),
         face.clone().addScaledVector(out, -0.2).normalize(),
         c,
@@ -579,6 +634,30 @@ export class Weave {
         [this.coarse > 1 ? 0 : i % 2 ? 0.8 : -0.8, 1],
       )
       this.index.push(heart, heart + 1 + i, heart + 1 + ((i + 1) % n))
+    }
+  }
+  // Grow every petal and leaf about its own middle, to make up for those that a
+  // lighter level leaves out.
+  swell(petals: number, leaves: number) {
+    if (petals === 1 && leaves === 1) return
+    const n = this.position.length / 3
+    const chief = Array.from({ length: n }, (_, i) => i)
+    const find = (i: number): number => (chief[i] === i ? i : (chief[i] = find(chief[i])))
+    for (let i = 0; i < this.index.length; i += 3)
+      for (const k of [1, 2]) chief[find(this.index[i + k])] = find(this.index[i])
+    const middles = new Map<number, [x: number, y: number, z: number, count: number]>()
+    for (let i = 0; i < n; i++) {
+      const m = middles.get(find(i)) ?? [0, 0, 0, 0]
+      for (let k = 0; k < 3; k++) m[k] += this.position[3 * i + k]
+      m[3]++
+      middles.set(find(i), m)
+    }
+    for (let i = 0; i < n; i++) {
+      const kind = Math.round(this.data[4 * i + 2] / 32)
+      if (kind === Kind.stem) continue
+      const by = kind === Kind.petal ? petals : leaves,
+        m = middles.get(find(i))!
+      for (let k = 0; k < 3; k++) this.position[3 * i + k] = m[k] / m[3] + by * (this.position[3 * i + k] - m[k] / m[3])
     }
   }
   geometry(name: string) {

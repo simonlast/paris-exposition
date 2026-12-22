@@ -9,11 +9,12 @@ The Italy thread also owns the main gate. Tourisme, Britain, Alsace, Bretagne, B
 Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [measurements](../../research/atlas/honour.md).
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
-- The pair of banded masts stands beside the gate, on the detailed plan too. Two tall double-armed street lamps, 9.4 m high, stand on round islands in the drive (A45523S, A45525).
+- The pair of banded masts stands beside the gate, on the detailed plan too. Tall double-armed street lamps, 7.8 m high, stand on the paved island and by the west kerb (A45523S, A45525, 696). One photograph alone put the first 5 m too far west; always sight from two.
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
+- Open, from `pc-esplanade-gate`: the pale lamp post 7.7 m high with two hanging lights on a round refuge at x 16.2, z -244.2, the low flower bed between it and the gate, and the seated stone group beside the Petit Palais steps (x 39, z -260, under 2 m high).
 
 ## Porte d'Orsay
 
@@ -30,7 +31,11 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 - It stands at x -27.37, z -126.6. The plan, A45536 and A45525 agree. The two views from the river alone would put it 4.5 m further south. Do not move it back to suit them.
 - Each capital has a lettered drum. ITA and SAC can be read in A47919S; the rest of the words, ITALIA and SACRA, is a guess.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
-- Missing: the figures and garlands on the side panels, and the entrance hall with its mosaic vault (A47910).
+- The entrance hall is in `src/italy/hall.ts`, its light in `src/italy/hallLight.ts`. Sizes were solved from A47910 and the front's plan together. The doors swing open as you come up the steps, and the hall is drawn only then. Walking limits are `hallOpen` in `plan.ts`.
+- The silver frieze is copied from A47910 by `tools/italyFrieze.py`. The upper square holds the walls that the plate shows, the lower part an endless sheet of loose foliage for all the others.
+- The hall has its own light, traced from its windows. The sun map does not reach in. A tree crown or a piece of the front that enters the room shows up black.
+- Inferred in the hall: the side with the door, the vases by Chini, the loose foliage over the vaults, the width of the arched windows and the colours of the leaded glass.
+- Missing: the figures and garlands on the side panels, the four bronzes by Cataldi on the hall's columns, the commissioner's office (A47911), the octagonal hall and the rear porch.
 
 ## Porte d'Honneur from inside
 
@@ -50,10 +55,65 @@ Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/britishPlan.ts`, the older arch, crest, lantern and flags in the other `src/british*.ts`. [Measurements](../../research/atlas/britain.md).
 
 - Walk in through the street door, past the pottery columns and down the gallery between its bays. Walls and furniture you meet are in `britishHit`, floors in `britishHeight`.
+- Every thin cloth and the small roof over the gallery (`britishRidge`) carry `userData.sheer`. The light bakes skip them, and the roof still casts its sun shadow. Without this the gallery bakes black. After any change there, run `node tools/bounce.mjs && python3 tools/bounce.py 160`.
+- The curtains and the tent use the finish `cloth`, one picture of eight fabrics taken from A47908 by `tools/britain_cloth.py`.
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
 - The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
+
+## Alsace (plots 118 and 119)
+
+Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../../research/atlas/alsace.md).
+
+- The two fronts are parallel and 10.05 m apart. Four plates and the plan agree, so do not move one alone.
+- Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/outer/plan.ts`.
+- The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
+- The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
+- Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
+- Open: the market with its brass lamps and carpets, the show inside the hall.
+
+## Bretagne (plot 128)
+
+Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretagneGarden.ts` and `src/outer/slates.ts`. [Measurements](../../research/atlas/bretagne.md).
+
+- Four cameras were solved on the house. All its slopes meet as planes, so change a ridge or an eave in `bretagne.ts` only together with the slope functions at its head.
+- `slates()` lays single slates on any flat outline, also a concave one. Use it for the other slate roofs of the village.
+- Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
+- The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
+- The house is 15% larger than plan IX draws it. Chairs, doors and steps in the photographs agree on that.
+- The block of plain houses (plot 120) was moved 11 m east to free the tea terrace.
+- Open: rooms, which no photograph shows; the painting by Caribaux; the brick house beyond the terrace; the village post office at the north-west.
+
+## Berry-Nivernais (plot 71)
+
+A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/outer/berryCourt.ts`. [Measurements](../../research/atlas/berry.md).
+
+- Three cameras were solved on the farmhouse, and plan VI of the report agrees to 20 cm. The roofs are planes that meet, so change them together at the head of `berry.ts`.
+- The place comes from that plan and from the row of trees along the avenue. The slanted air photograph A-144_0025 puts the farm 8 m further south, which would leave no room for the row.
+- Both photographers stood on the avenue at about x 207, z -146. Keep that ground open (`outerClearing`).
+- `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
+- Rope and dark rooms: visitors looked in from the door, so nobody enters.
+- Open: the walls of the house across the court, which no photograph shows; the neighbours, Franche-Comté and Le Clos normand, are still plain blocks.
+
+## Transformer tower and the lower quay (plot 136)
+
+By Pierre Patout for the Compagnie générale d'électricité. Code in `src/outer/transformer.ts`, `src/albert/quay.ts`, `src/albert/quayWalls.ts` and `src/albert/carde.ts`. [Measurements](../../research/atlas/transformer.md).
+
+- Behind the French village the bank has two levels: the Cours with its parapet, a strip of trees, then a quay 2.3 m lower. `lowerQuay` in `src/albert/quay.ts` holds its ends, walls, steps and height. Visitors walk down the steps beside the house.
+- It ends at plate x 22, just before the village restaurant, which is still a plain block at street level. Move `east` there, and `lowerQuayRun` in `src/landscape.ts` with it, once that is built.
+- The young trees beside the tower have their own heights in `src/gates/albertTrees.ts`. Full-grown ones hide it.
+- `gasLamp` is the street lamp of the Cours. Use it for the rest of the village.
+- Open: what stood on the lower quay besides the houses, and the rest of the steps on the plan.
+
+## The Soviet pavilion (plot 84)
+
+By Konstantin Melnikov. Code in `src/outer/ussr.ts`, measures in `src/outer/ussrPlan.ts`, the sign in `src/outer/ussrSign.ts`. [Measurements](../../research/atlas/ussr.md).
+
+- Two timber halls with a stair up, across and down between them, under five pairs of crossed boards. The plan is the same turned half round, so one half is modelled and turned.
+- Two of its photographs were taken before the hall of plot 85 stood in front of it. The fair of May 1925 has that hall, so we keep it, and `near` cuts it out of those two views.
+- The vertical air photograph sets its place. The slanted one is about 4 m off here and only serves for shapes.
+- Open: the east end repeats the west end. The long outer walls, the rooms and the goods on the racks are inferred.
 
 ## Plans from the official report
 
@@ -67,8 +127,10 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - Its position is good to about 1 m: the air view D-117.24 shows the east wall at x -159.7 and the north edge at z -215. Do not move it back east. The photographer of the lettered wall would then stand inside the Grand Palais.
 - Colours of walls and rail panels follow Le Corbusier's own caption to the front view: burnt sienna, white, light grey, pale ochre, blue on the inside. The two big letters follow the copy in Bologna.
 - Open to visitors on foot. Floor, furniture limits and the way in are `rooms`, `furniture` and `passages` in `src/outer/plan.ts`, checked by `tests/interiors.test.mjs`. The steps by the west door are inferred.
+- No trunk stands before the front. The photographs show it bare from the oval hall to the south-east corner, where two trees flank the walk. Keep new planting out of that view.
 - Photographs of the Fondation Le Corbusier are for study and links only.
 - The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
 - The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51).
+- Its signs are drawn letter by letter in `src/signs/relais.ts`. A surface that ends in the plane of a wall flickers there, so roof floors and side walls stop 2 to 5 cm short.

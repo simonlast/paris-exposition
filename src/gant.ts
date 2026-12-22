@@ -1,9 +1,11 @@
-import { backedPane, beam, both, box, drum, group, oval, relief } from './kit.ts'
+import { backedPane, beam, both, box, group, relief } from './kit.ts'
 import {
   gantGlass,
+  gantGlobe,
   gantHood,
   gantLip,
   gantPorch,
+  porchDepth,
   gantProw,
   gantRain,
   gantRoof,
@@ -26,25 +28,30 @@ const coffee = 0xefe9dc,
 const ochre = 0xcdbfa6,
   sash = 0xb5aa95,
   dark = 0x2b2724,
-  white = [0xf8f2e6, 0xf5efe2, 0xfaf5ea, 0xf6f0e4],
+  white = [0xf8f2e6, 0xf1eadb, 0xfaf5ea, 0xeee7d9, 0xf5efe2, 0xf3ede2],
   coping = 0xd0c5b1,
   bar = 0x8f8b80
+// The carved panels are painted in two tones, with this for the paler ground. At
+// the edge they come out as `coffee`.
+const carved = 0xfffaed
 
 // Pressed tiles from the plinth to the coping. Joints fall on the corners of
 // the building and on both edges of the garden door. `x` is a joint, and the
 // half tiles run from it to the right, or to the left for a negative count.
 function tiles(x: number, count: number, from = 0, to = 9) {
   const { w, h } = gantTileSize
-  const tone = (n: number) => {
-    // No two casts dry to quite the same white.
+  const chance = (n: number) => {
     const v = Math.sin(n * 12.9898 + x * 78.233) * 43758.5453
-    return white[Math.floor((v - Math.floor(v)) * white.length)]
+    return v - Math.floor(v)
   }
   for (let i = 0; i < Math.abs(count); i++)
     for (let j = from; j < to; j++) {
       const k = count > 0 ? i : -i - 1,
         left = Math.abs(k) % 2 === 0,
         crown = j === 8
+      // No two casts dry to quite the same white. Keep their scale at one, or the
+      // tiers made for them no longer fit.
+      const cast = j * 31 + (k >> 1)
       relief(
         `gant-tile-${left}${crown ? '-crown' : ''}`,
         () => gantTile(left, crown),
@@ -54,7 +61,7 @@ function tiles(x: number, count: number, from = 0, to = 9) {
         1,
         1,
         1,
-        tone(j * 31 + (k >> 1)),
+        white[Math.floor(chance(cast) * white.length)],
       )
     }
 }
@@ -90,7 +97,7 @@ function caseFront(north: boolean) {
       pitch = last ? 0.115 : 0.139
     box(x, foot, 0.541, 3.07 * pitch, 3.672 - foot, 0.012, plasterShade)
     for (let j = -1; j <= 1; j++)
-      box(x + j * pitch, foot, 0.534, 0.88 * pitch, 3.67 - foot, 0.048, coffee)
+      box(x + j * pitch, foot, 0.541, 0.86 * pitch, 3.67 - foot, 0.048, coffee)
   }
   // One flat wall whose outline climbs in three steps. A short coping covers
   // only the open part of each. A47967S.
@@ -117,19 +124,17 @@ function caseFront(north: boolean) {
     [5, 1.71, 5.86, 0.64, 1.1],
   ])
     relief(`gant-rain-${k}`, () => gantRain(wide, k), x, top - tall, 0.5503, 1, tall, 1, coffee)
-  // Milk glass globes stand on the two lower steps at either end, set back so
-  // that the wall hides part of the far ones.
+  // Milk glass globes sit right on the two lower steps at either end, set back
+  // so that the wall hides part of the far ones. A47967S.
   for (const a of both)
     for (const [y, u] of [
-      [5.95, 1.76],
-      [6.27, 1.14],
-    ]) {
-      drum(a * u, y, 0.2, 0.07, 0.03, ochre, 12)
-      oval(a * u, y + 0.165, 0.2, 0.31, 0.31, 0.31, 0xf6f2e8)
-    }
+      [5.95, 1.74],
+      [6.27, 1.12],
+    ])
+      relief('gant-globe', gantGlobe, a * u, y, 0.2, 1, 1, 1, 0xffffff)
   inscribe('gant', gantName, 0, 3.846, 0.549, edge)
   const animals = north ? 'ridge' : 'leap'
-  relief(displayKey(animals), () => bareDisplay(animals), 0, 3.846, 0.549, 1, 1, 1, coffee)
+  relief(displayKey(animals), () => bareDisplay(animals), 0, 3.846, 0.549, 1, 1, 1, carved)
 }
 
 function rear() {
@@ -162,7 +167,7 @@ function rear() {
     relief('gant-prow-cap', gantProw(0.035, 0.1), a * 1.8, 4.97, 0, 1, 1, 1, coping)
   }
   relief('gant-porch', gantPorch, 0, 0, 0, 1, 1, 1, plaster)
-  relief('gant-lip', gantLip, 0, 0, 0.55, 1, 1, 1, edge)
+  relief('gant-lip', gantLip, 0, 0, porchDepth, 1, 1, 1, edge)
   // The door stands open in September, with a cord across it. Its head is a
   // little below a joint of the tiles, and plain plaster lines the opening.
   box(0, 0.679, 0.006, 0.95, 2.79, 0.012, dark)
@@ -257,6 +262,15 @@ export function gant(p: Place) {
   const lip = gantTileSize.front
   for (const a of both)
     for (const b of both) box(a * (west + lip / 2), 0.185, b * (end + lip / 2), lip, 4.785, lip, edge)
+  // Hairline joints of the plaster sheets, one of them visible on the prow in
+  // A47096S, and rain under the parapet.
+  const hair = 0xcfc7b6
+  for (const a of both)
+    group(-a * west, 0, 0, 90 * a, () => {
+      for (const x of [-5.1, -0.1, 4.9]) box(x, 5.07, 0, 0.006, p.h - 5.09, 0.004, hair)
+      relief('gant-parapet', () => gantRain(p.d, 7), 0, 5.075, 0.002, 1, p.h - 5.08, 1, plaster)
+    })
+  for (const a of both) box(a * 3.05, 5.07, end, 0.006, p.h - 5.09, 0.003, hair)
   roof(p.h)
   group(0, 0, end, 0, () => {
     rear()
@@ -265,6 +279,9 @@ export function gant(p: Place) {
     // The jambs of the porch cut the third of these.
     tiles(-0.475, -3, 0, 7)
     tiles(0.475, 3, 0, 7)
+    // One whole tile lines each cheek, from the back wall to the lip. A47967S sees
+    // its leaves in the shade.
+    for (const a of both) group(a * 1.66, 0, 0, 90 * a, () => tiles(0, 2 * a, 0, 6))
   })
   group(0, 0, -end, 180, entrance)
 }

@@ -413,6 +413,21 @@
    "bridge/facade-relief.webp"
   ]
  },
+ "oak_veneer_01": {
+  "type": "material",
+  "title": "Oak Veneer 01",
+  "maker": "Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/oak_veneer_01",
+  "licence": "CC0 1.0",
+  "shows": "Scanned oak that gives solid timber its figure and pores. Colour, boards and wear come from the photographs.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "bridge/oak.webp"
+  ]
+ },
  "periwinkle_plant": {
   "type": "material",
   "title": "Periwinkle Plant",
@@ -505,6 +520,23 @@
    "bridge/stucco-Diffuse.jpg",
    "bridge/stucco-arm.jpg",
    "bridge/stucco-nor_gl.jpg"
+  ]
+ },
+ "wood_floor": {
+  "type": "material",
+  "title": "Wood Floor",
+  "maker": "Dimitrios Savva, Poly Haven",
+  "archive": "Poly Haven",
+  "link": "https://polyhaven.com/a/wood_floor",
+  "licence": "CC0 1.0",
+  "shows": "The plank floor of the empty bridge shops.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "bridge/wood_floor-Diffuse.jpg",
+   "bridge/wood_floor-arm.jpg",
+   "bridge/wood_floor-nor_gl.jpg"
   ]
  },
  "Wood060": {

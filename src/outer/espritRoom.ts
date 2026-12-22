@@ -19,7 +19,7 @@ export function cloth(
   [low, high]: P,
   z: number,
   folds: number,
-  depth = 0.045,
+  depth = 0.032,
   hem: (t: number) => number = () => 0,
 ) {
   const nx = folds * 8,
@@ -34,9 +34,11 @@ export function cloth(
     const lie = 1 - 0.55 * v,
       run =
         t * folds * 2 * Math.PI +
-        0.55 * Math.sin(t * 9 + shift) +
-        0.3 * (1 - v) * Math.sin(t * 23 + shift)
-    const wave = Math.sin(run) + 0.32 * Math.sin(2 * run + shift)
+        1.5 * Math.sin(t * 9 + shift) +
+        (0.5 + 0.4 * (1 - v)) * Math.sin(t * 23 + shift)
+    // No two folds stand out alike.
+    const full = 0.7 + 0.45 * Math.sin(t * 17 + 2 * shift)
+    const wave = full * Math.sin(run) + 0.3 * Math.sin(2.3 * run + shift)
     return new Vector3(a + (b - a) * t + 0.2 * depth * Math.cos(run), y, z + depth * lie * wave)
   }
   const grid = Array.from({ length: ny + 1 }, (_, j) =>

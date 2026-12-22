@@ -1,4 +1,8 @@
 name: Verify and publish
+# A pull request checks the merged result once. After the merge, main publishes
+# the very files that were checked, in about a minute. When main moved in the
+# meantime, or came without a pull request, it runs the checks itself first.
+# To put an earlier release back, see publish.yml.
 on:
   push:
     branches: [main]
@@ -13,33 +17,43 @@ concurrency:
   # A newer push replaces a pull request's run. A publish always finishes, and
   # only the newest merge waits behind it.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-env:
-  VITE_BUILD: ${{ github.sha }}
 
-# The build takes two seconds, so each job makes its own copy.
 jobs:
-  core:
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: ['check:unit', 'check:assets', 'test:iron-worker']
+  tested:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.find.outputs.passed }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build && npm run ${{ matrix.suite }}
-  # What a release waits for besides the core checks: the built scene opens, also
-  # for someone who still holds the last release's files, and can be walked.
-  walk:
+      - id: find
+        run: |
+          found=$(bash tools/publish/artifacts.sh "passed-$(git rev-parse 'HEAD^{tree}')" | head -1) || found=
+          echo "passed=${found:+true}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  # The build takes a few seconds, so each job makes its own copy and notes its
+  # checksum. "passed" compares them with the copy that will be published.
+  # walk and test:stale open the built scene, the second one as somebody who
+  # still holds the last release's files.
+  check:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
     strategy:
       fail-fast: false
       matrix:
-        suite: ['check:walk', 'test:stale HEAD^1']
+        include:
+          - { name: unit, run: 'check:unit' }
+          - { name: assets, run: 'check:assets' }
+          - { name: iron-worker, run: 'test:iron-worker' }
+          - { name: lost-worker, run: 'test:lost-worker' }
+          - { name: walk-1, run: 'check:walk 1' }
+          - { name: walk-2, run: 'check:walk 2' }
+          - { name: walk-3, run: 'check:walk 3' }
+          - { name: walk-4, run: 'check:walk 4' }
+          - { name: stale, run: 'test:stale HEAD^1' }
+    name: check (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -51,42 +65,29 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build && npm run ${{ matrix.suite }}
+      - run: |
+          export VITE_BUILD=$(bash tools/publish/key.sh)
+          npm run build
+          bash tools/publish/digest.sh | tee "$RUNNER_TEMP/digest-${{ matrix.name }}"
+      - run: npm run ${{ matrix.run }}
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && matrix.suite == 'check:walk' }}
         with:
-          name: walk
+          name: digest-${{ matrix.name }}
+          path: ${{ runner.temp }}/digest-${{ matrix.name }}
+          retention-days: 1
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && startsWith(matrix.name, 'walk') }}
+        with:
+          name: ${{ matrix.name }}
           include-hidden-files: true
           path: .test/walk/*.jpg
-  # The journeys at full size need a GPU. Hosted Macs have one and are free for a
-  # public repository, but can take a long time to come. They run for a pull
-  # request beside everything else, and no release waits for them.
-  sweep:
-    if: github.event_name == 'pull_request'
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [tour, archive, touch]
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      # Hosted Macs sometimes lose their network for a minute.
-      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
-      - run: npm run build
-      - run: npm run check:${{ matrix.suite }}
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: browser-screenshots-${{ matrix.suite }}
-          include-hidden-files: true
-          path: .test/*.jpg
-  package:
-    if: github.ref == 'refs/heads/main'
+          overwrite: true
+  # The build that will be published. Kept for two weeks, so that an earlier
+  # release can come back without being built again.
+  site:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -96,24 +97,60 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - name: Retain assets referenced by cached HTML
-        run: bash tools/retain-assets.sh
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-pages-artifact@v4
+      - run: |
+          export VITE_BUILD=$(bash tools/publish/key.sh)
+          npm run build
+          bash tools/publish/digest.sh | tee "$RUNNER_TEMP/digest-site"
+          tar -cf "$RUNNER_TEMP/site.tar" -C dist .
+          echo "key=$VITE_BUILD" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
         with:
-          path: dist
-  deploy:
-    needs: [core, walk, package]
-    if: github.ref == 'refs/heads/main'
+          name: site-${{ env.key }}
+          path: ${{ runner.temp }}/site.tar
+          retention-days: 14
+          compression-level: 1
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-site
+          path: ${{ runner.temp }}/digest-site
+          retention-days: 1
+          overwrite: true
+  passed:
+    needs: [check, site]
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.site.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: digest-*
+          path: ${{ runner.temp }}/digests
+          merge-multiple: true
+      - name: Every check looked at the same build
+        run: |
+          cd "$RUNNER_TEMP/digests"
+          grep . *
+          [ "$(ls | wc -l)" = 10 ] && [ "$(cat * | sort -u | wc -l)" = 1 ]
+          cp digest-site "$RUNNER_TEMP/digest"
+          cd "$GITHUB_WORKSPACE" && echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: passed-${{ env.tree }}
+          path: ${{ runner.temp }}/digest
+          retention-days: 14
+          overwrite: true
+  publish:
+    needs: [tested, passed]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+      && (needs.passed.result == 'success' || needs.tested.outputs.passed == 'true') }}
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deploy
+    uses: ./.github/workflows/publish.yml
+    with:
+      commit: ${{ github.sha }}

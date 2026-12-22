@@ -14,10 +14,10 @@ const server = await preview({ base: '/paris-exposition/', preview: { host: '127
 const url = server.resolvedUrls.local[0]
 const browser = await chromium.launch({
   ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  args: ['--enable-unsafe-swiftshader'],
+  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 480, height: 300 } })
+  const page = await browser.newPage({ viewport: { width: 480, height: 300 }, reducedMotion: 'reduce' })
   const errors = [],
     held = [],
     asked = new Set()

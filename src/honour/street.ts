@@ -340,29 +340,29 @@ export function postcards(x: number, z: number, bearing: number) {
 }
 
 // The great lamp before Italy: a tapering eight-sided concrete post on a taller
-// foot, a double swan neck and two bell lamps. Heights and widths were read
-// from A45523S, 0.42 m of the spread from A45525.
-export function tallLamp(x: number, z: number) {
+// foot, a double swan neck and two bell lamps, 7.8 m high. Proportions are read
+// from A45523S, the spread from A45525.
+export function tallLamp(x: number, z: number, y = 0, turn = 4) {
   const post = 0xbdb7a9,
     bell = 0x5a4a34,
     pale = 0xc9c5b8
-  group(x, 0, z, 4, () => {
-    drum(0, 0.13, 0, 0.31, 2.05, post, 8, 0.9)
-    drum(0, 2.18, 0, 0.279, 0.12, post, 8, 0.66)
-    drum(0, 2.3, 0, 0.178, 6.35, post, 8, 0.7)
-    drum(0, 8.65, 0, 0.1, 0.42, pale, 12, 0.6)
-    drum(0, 8.62, 0, 0.15, 0.06, pale, 12)
-    oval(0, 9.19, 0, 0.18, 0.18, 0.18, pale)
-    relief('honour-swan', swan, 0, 0, 0, 1, 1, 1, pale)
+  group(x, y, z, turn, () => {
+    drum(0, 0.111, 0, 0.264, 1.742, post, 8, 0.9)
+    drum(0, 1.853, 0, 0.237, 0.102, post, 8, 0.66)
+    drum(0, 1.955, 0, 0.151, 5.397, post, 8, 0.7)
+    drum(0, 7.353, 0, 0.085, 0.357, pale, 12, 0.6)
+    drum(0, 7.327, 0, 0.128, 0.051, pale, 12)
+    oval(0, 7.811, 0, 0.153, 0.153, 0.153, pale)
+    relief('honour-swan', swan, 0, 0, 0, 0.85, 0.85, 0.85, pale)
     for (const s of both)
-      group(s * 0.6, 0, 0, 0, () => {
-        drum(0, 8.76, 0, 0.022, 0.24, pale, 8)
-        drum(0, 8.66, 0, 0.07, 0.1, bell, 16, 0.5)
-        drum(0, 8.46, 0, 0.135, 0.2, bell, 20, 0.62)
-        drum(0, 8.43, 0, 0.15, 0.03, bell, 20)
-        drum(0, 8.32, 0, 0.215, 0.11, bell, 20, 0.66)
-        drum(0, 8.29, 0, 0.235, 0.03, bell, 24, 0.92)
-        oval(0, 8.03, 0, 0.35, 0.42, 0.35, 0xf0ecdc)
+      group(s * 0.51, 0, 0, 0, () => {
+        drum(0, 7.446, 0, 0.019, 0.204, pale, 8)
+        drum(0, 7.361, 0, 0.06, 0.085, bell, 16, 0.5)
+        drum(0, 7.191, 0, 0.115, 0.17, bell, 20, 0.62)
+        drum(0, 7.165, 0, 0.128, 0.025, bell, 20)
+        drum(0, 7.072, 0, 0.183, 0.093, bell, 20, 0.66)
+        drum(0, 7.046, 0, 0.2, 0.025, bell, 24, 0.92)
+        oval(0, 6.825, 0, 0.297, 0.357, 0.297, 0xf0ecdc)
       })
   })
 }

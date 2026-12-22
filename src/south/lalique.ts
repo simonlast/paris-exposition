@@ -3,13 +3,11 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, group, oval, relief, sized } from '../kit.ts'
 import { blend, dice, ease, figure, fuse, limb, model, painted, sheet } from '../southKit.ts'
-import { turfed } from '../gardens.ts'
 import { prism } from './courtArt.ts'
 import { fountain, frames } from './courtSites.ts'
 
 const rings = [
-  1.43, 2.4, 3.35, 4.26, 5.15, 6.03, 6.88, 7.67, 8.49, 9.31, 10.05, 10.75, 11.43, 12.13, 12.8, 13.4,
-  13.98,
+  1.43, 2.4, 3.35, 4.26, 5.15, 6.03, 6.88, 7.67, 8.49, 9.31, 10.05, 10.75, 11.43, 12.13, 12.8,
 ]
 const radius = (y: number) => 1.01 - ((y - 1.43) / 12.55) * 0.5
 
@@ -60,18 +58,61 @@ function quarter() {
   const q = Math.SQRT1_2
   const T = (k: number) => [q * tip.r + k * tip.half * q, q * tip.r - k * tip.half * q]
   const [a, b] = [T(-1), T(1)]
-  // Mosaic crests: broken white arcs over slate, breaking the other way in each course.
+  // Slate mosaic under white crests that dip, run and curl over at the end, six
+  // courses of them. Read from A45486 at full size.
   const wave = (l: number, y: number, h: number) => {
-    const n = 6,
-      row = Math.floor((y / h) * n),
-      f = (y / h) * n - row,
-      p = l * 2.4 + row * 0.47 + (cell(Math.floor(l * 1.2), row) - 0.5) * 0.35,
-      u = p - Math.floor(p)
+    if (y > h - 0.05) return 0xd8d3c4
     const g = cell(Math.floor(l * 26), Math.floor(y * 26))
-    if (y > h - 0.07) return 0xd8d3c4
-    if (Math.abs(f - 0.22 - 1.9 * (u - 0.45) ** 2) < 0.11 && u < 0.88)
-      return g < 0.2 ? 0xb3b8b3 : 0xd6d6cb
-    return [0x858e90, 0x969d9c, 0xa6aca6, 0x8d9698, 0xb4b8ae][Math.floor(g * 5)]
+    return [0x59656b, 0x66727a, 0x6d7877, 0x525f69, 0x7a837f, 0x5f6b66][Math.floor(g * 6)]
+  }
+  const crest: [number, number][] = [
+    [0, 0.1],
+    [0.06, 0.082],
+    [0.14, 0.038],
+    [0.23, 0.006],
+    [0.32, 0],
+    [0.4, 0.022],
+    [0.45, 0.062],
+    [0.445, 0.096],
+    [0.415, 0.1],
+    [0.402, 0.078],
+  ]
+  const crests = (x: number, z: number, y0: number, y1: number, run: number, dir: number[]) => {
+    const p: number[] = [],
+      index: number[] = []
+    const put = (l: number, y: number) =>
+      p.push(x + dir[0] * l - dir[1] * 0.004, y, z + dir[1] * l + dir[0] * 0.004) / 3 - 1
+    for (let row = 0; row < 6; row++)
+      for (let k = -1; k * 0.56 < run; k++) {
+        const g = cell(k + 7, row * 5 + Math.round(x * 9)),
+          from = k * 0.56 + (row % 2) * 0.27 + 0.07 * g + 0.04,
+          foot = 0.05 + row * 0.175 + 0.03 * cell(row, k + 3),
+          size = 0.88 + 0.22 * g
+        const line = crest.map(([a, b]): [number, number] => [from + a * size, foot + b * size])
+        const fits = ([l, y]: [number, number]) =>
+          l > 0.03 && l < run - 0.03 && y < y0 + ((y1 - y0) * l) / run - 0.08
+        line.forEach((point, i) => {
+          if (!i || !fits(point) || !fits(line[i - 1])) return
+          const [[a, b], [c, d]] = [line[i - 1], point],
+            long = Math.hypot(c - a, d - b)
+          // Broad where the wave runs, thin at both ends.
+          const half = (q: number) => 0.005 + 0.011 * Math.sin((q / (line.length - 1)) * Math.PI)
+          const nx = -(d - b) / long,
+            ny = (c - a) / long
+          const v = [
+            put(a - nx * half(i - 1), b - ny * half(i - 1)),
+            put(c - nx * half(i), d - ny * half(i)),
+            put(c + nx * half(i), d + ny * half(i)),
+            put(a + nx * half(i - 1), b + ny * half(i - 1)),
+          ]
+          index.push(v[0], v[1], v[2], v[0], v[2], v[3])
+        })
+      }
+    const g = new BufferGeometry()
+    g.setAttribute('position', new Float32BufferAttribute(p, 3))
+    g.setIndex(index)
+    g.computeVertexNormals()
+    return painted(g, 0xe2e1d6)
   }
   const wall = (
     x0: number,
@@ -85,7 +126,7 @@ function quarter() {
     const run = Math.hypot(x1 - x0, z1 - z0),
       nu = Math.max(2, Math.round(run * 26)),
       dir = [(x1 - x0) / run, (z1 - z0) / run]
-    return sheet(
+    const face = sheet(
       nu,
       28,
       (u, v) => [x0 + (x1 - x0) * u, (y0 + (y1 - y0) * u) * v, z0 + (z1 - z0) * u],
@@ -98,6 +139,7 @@ function quarter() {
           : wave(l + x0 * 3, y, y0 + ((y1 - y0) * l) / run)
       },
     )
+    return plain ? face : fuse(face, crests(x0, z0, y0, y1, run, dir))
   }
   const h = heart
   const top = (p: [number, number, number][]) => {
@@ -143,12 +185,13 @@ export function lalique() {
   group(0, 0, 0, 4, () => sized(frames.front.k, standing))
   basin()
 }
-// The octagonal pool of plan II, 15.7 m across, with a stone rim and a planted
-// band inside a thin iron edging.
+// The octagon of plan II, 15.7 m across, is the thin iron edging. In A45486 the
+// chairs stand on level paving inside it, and the pool with its low rim begins
+// behind them.
 function basin() {
   const eighth = Math.PI / 8,
     arris = 1 / Math.cos(eighth),
-    { rim, band } = fountain
+    { rim, edge } = fountain
   const ring = (points: [number, number][], tone: number) =>
     prism(
       points.map(([r, y]) => [r * arris, y]),
@@ -163,21 +206,13 @@ function basin() {
         ring(
           [
             [rim, 0],
-            [rim, 0.3],
-            [rim - 0.05, 0.34],
-            [rim - 0.5, 0.34],
-            [rim - 0.54, 0.3],
-            [rim - 0.54, 0.05],
+            [rim, 0.15],
+            [rim - 0.03, 0.18],
+            [rim - 0.42, 0.18],
+            [rim - 0.45, 0.15],
+            [rim - 0.45, 0.02],
           ],
           0xd3ccbd,
-        ),
-        ring(
-          [
-            [band, 0],
-            [band, 0.09],
-            [rim - 0.02, 0.12],
-          ],
-          0x5f5138,
         ),
       ),
     0,
@@ -202,31 +237,18 @@ function basin() {
       return g
     },
     0,
-    0.2,
+    0.07,
     0,
-    rim - 0.5,
+    rim - 0.44,
     1,
-    rim - 0.5,
+    rim - 0.44,
     0x2c3a38,
   )
-  const middle = (band + rim) / 2
   for (let i = 0; i < 8; i++)
     group(0, 0, 0, i * 45, () => {
-      const run = 2 * middle * Math.tan(eighth)
-      const wide = 0.42
-      turfed(
-        [
-          [-run / 2 + wide * Math.tan(eighth), middle - wide],
-          [run / 2 - wide * Math.tan(eighth), middle - wide],
-          [run / 2 + wide * Math.tan(eighth), middle + wide],
-          [-run / 2 - wide * Math.tan(eighth), middle + wide],
-        ],
-        () => 0.1,
-        { tile: 0.34 },
-      )
-      box(0, 0.22, band, 2 * band * Math.tan(eighth), 0.02, 0.02, 0x4c5a43)
-      for (let k = 0; k < 6; k++)
-        box((k / 6 - 0.5) * 2 * band * Math.tan(eighth), 0, band, 0.018, 0.25, 0.018, 0x4c5a43)
+      const run = 2 * edge * Math.tan(eighth)
+      for (const y of [0.1, 0.2]) box(0, y, edge, run, 0.014, 0.014, 0x3d4a39)
+      for (let k = 0; k < 9; k++) box((k / 9 - 0.5) * run, 0, edge, 0.018, 0.24, 0.018, 0x3d4a39)
     })
 }
 function standing() {
@@ -240,7 +262,7 @@ function standing() {
   eight('block', block, 1.2, 1.42, 0.13, 0xb4b7ae)
   eight('block', block, 1.3, 1.17, 0.16, 0xa9aea6)
   for (const [i, y] of rings.entries()) {
-    const top = rings[i + 1] ?? 14,
+    const top = rings[i + 1] ?? 13.4,
       h = top - y,
       r = radius(y),
       R = radius(top)
@@ -279,16 +301,24 @@ function standing() {
   }
   eight(
     'cap',
+    // A ribbed ogive over the last ring of figures (A45486).
     [
       [1, 0],
-      [0.97, 0.3],
-      [0.8, 0.62],
-      [0.5, 0.86],
+      [0.985, 0.03],
+      [0.93, 0.05],
+      [0.91, 0.24],
+      [0.87, 0.42],
+      [0.89, 0.44],
+      [0.8, 0.5],
+      [0.71, 0.66],
+      [0.57, 0.8],
+      [0.38, 0.91],
+      [0.18, 0.975],
       [0, 1],
     ],
-    14.02,
-    0.54,
-    fountain.height - 14.02,
+    13.4,
+    0.545,
+    fountain.height - 13.4,
     0xd2d7d0,
   )
 }

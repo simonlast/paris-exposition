@@ -1,25 +1,22 @@
 // Studium Louvre, the pavilion of the Grands Magasins du Louvre by Albert
 // Laprade. Dimensions come from the joint fit in louvreSites.ts. Seven sides
 // repeat the south-east front of A45551 and A45506, and the entrance is on the east.
+import { chair } from '../life/index.ts'
 import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
-import { turfed } from '../gardens.ts'
+import { heap } from '../flowerBeds.ts'
+import { grassPlot } from '../gardens.ts'
 import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
-  ball,
-  blend,
   blooms,
   clamp,
   dice,
   ease,
-  figure,
   frieze,
   fuse,
   hedge,
-  limb,
-  model,
   painted,
   planting,
   sheet,
@@ -254,8 +251,10 @@ function rimmed(
     )
   return fuse(...parts)
 }
+const caseSide = 8.7085,
+  caseHalf = 0.848
 // Narrow side of the same grille, a stem with paired leaves.
-const flank = Math.hypot(8.94 - 8.7085, 0.848 - form.glass)
+const flank = Math.hypot(form.bay - caseSide, caseHalf - form.glass)
 function stem() {
   const w = flank - 0.03,
     h = form.grille[1] - form.grille[0] - 0.05
@@ -280,153 +279,155 @@ function stem() {
   )
 }
 
-// Gathered cloth at the back of a case.
-const drape = () =>
-  sheet(
-    72,
-    1,
-    (u, v) => [
-      (u - 0.5) * 2,
-      form.plinth + v * 2.82,
-      0.035 * Math.sin(u * 95) + 0.02 * Math.sin(u * 37),
-    ],
-    (x) => mix(0x3b4450, 0x8791a0, clamp(0.5 + 0.5 * Math.sin((x / 2 + 0.5) * 95 + 0.9))),
-  )
-// Three shop dummies: a striped coat, a blue dress and a seated girl in rose.
-const skin = 0xe3c3a6
-const dummies = [
-  () =>
-    model(
-      blend(
-        0.05,
-        figure(1.68, 0, [0.25, 0.35]),
-        limb([0, 0.46, 0.01], [0, 1.2, 0], 0.17, 0.12),
-        ball([0, 1.62, -0.01], 0.115, [1, 0.95, 1.05]),
-      ),
-      [-0.5, 0, -0.35],
-      [0.5, 1.8, 0.35],
-      62,
-      (_, y, z) =>
-        y > 1.6
-          ? 0xe9dfc8
-          : y > 1.4
-            ? z > 0
-              ? skin
-              : 0xe9dfc8
-            : y > 0.5
-              ? Math.floor((y - 0.5) / 0.13) % 2
-                ? 0x8a4b43
-                : 0xe4d8c4
-              : y > 0.4
-                ? 0xeee6d6
-                : skin,
-    ),
-  () =>
-    model(
-      blend(0.05, figure(1.64, 0.03, [1.1, 0.4]), limb([0, 0.44, 0], [0, 1.0, 0], 0.18, 0.13)),
-      [-0.6, 0, -0.35],
-      [0.6, 1.8, 0.4],
-      40,
-      (x, y, z) =>
-        y > 1.6 || (y > 1.45 && z < 0)
-          ? 0x3b2b22
-          : y > 1.34 || Math.abs(x) > 0.23 || y < 0.4
-            ? skin
-            : mix(0x3767a3, 0x8fb0d4, clamp(noise(x * 9, y * 5))),
-    ),
-  () =>
-    model(
-      blend(
-        0.05,
-        limb([-0.08, 0.5, 0], [-0.09, 0.52, 0.42], 0.1, 0.075),
-        limb([0.08, 0.5, 0], [0.07, 0.53, 0.42], 0.1, 0.075),
-        limb([-0.09, 0.52, 0.42], [-0.14, 0.04, 0.5], 0.06, 0.04),
-        limb([0.07, 0.53, 0.42], [-0.02, 0.04, 0.46], 0.06, 0.04),
-        limb([0, 0.52, -0.02], [0, 1.0, 0], 0.15, 0.14),
-        limb([0, 1.05, 0], [0, 1.14, 0], 0.055),
-        ball([0, 1.24, 0.02], 0.1, [0.88, 1.1, 1]),
-        limb([-0.17, 0.98, 0], [-0.22, 0.72, 0.1], 0.045, 0.04),
-        limb([-0.22, 0.72, 0.1], [-0.02, 0.62, 0.32], 0.04, 0.03),
-        limb([0.17, 0.98, 0], [0.2, 0.72, 0.1], 0.045, 0.04),
-        limb([0.2, 0.72, 0.1], [0.02, 0.62, 0.33], 0.04, 0.03),
-      ),
-      [-0.35, 0, -0.25],
-      [0.35, 1.4, 0.6],
-      40,
-      (x, y, z) =>
-        y > 1.28 || (y > 1.14 && z < 0)
-          ? 0xb0813f
-          : y > 1.0 || y < 0.42 || Math.abs(x) > 0.18 || (z > 0.27 && y > 0.6)
-            ? skin
-            : mix(0xb05f74, 0xd99aa6, clamp(noise(x * 9, y * 7))),
-    ),
-]
+// A cream blind drawn down behind each pane of a corner case, as in A46181X and
+// A45506. It stops short of the frame, so a dark slit stays at both sides and at
+// the foot. The painted cloth lies on the polished surface of the glass.
+const tilt = Math.atan2(form.bay - caseSide, caseHalf - form.glass)
+function blinds() {
+  const low = form.plinth + 0.03,
+    top = form.grille[0] - 0.02
+  const pane = (w: number, gap: number, seed: number) =>
+    fuse(cloth(w, gap, seed), slab(0, low, -0.02, w, top - low, 0.012, 0xb9ae99))
+  const cloth = (w: number, gap: number, seed: number) =>
+    sheet(
+      72,
+      28,
+      // Rows and columns gather at the slits, so their edges stay sharp.
+      (u, v) => {
+        const lines = [0, gap, gap + 0.004]
+        const k = Math.round(u * 72),
+          m = Math.min(k, 72 - k)
+        const x = m < 3 ? lines[m] : gap + 0.004 + ((w / 2 - gap - 0.004) * (m - 2)) / 34
+        const j = Math.round(v * 28)
+        const y = j < 3 ? [0, 0.024, 0.028][j] : 0.028 + ((top - low - 0.028) * (j - 2)) / 26
+        return [k < 36 ? x - w / 2 : w / 2 - x, low + y, 0]
+      },
+      (x, y) => {
+        const side = w / 2 - Math.abs(x),
+          foot = y - low
+        if (side < gap + 0.002 || foot < 0.026) return 0x2a2f31
+        // Soft pleats and the shade that the frame throws on the cloth.
+        const pleat = Math.sin(x * 21 + seed + 0.5 * Math.sin(y * 0.9)) * noise(x * 3 + seed, 0.4)
+        const shade = 0.16 * Math.exp((y - top) / 0.09) + 0.1 * Math.exp((gap - side) / 0.03)
+        const hem = foot > 0.058 && foot < 0.066 ? 0.1 : 0
+        return mix(0xe4dbc7, 0x9d927d, clamp(0.1 + 0.2 * pleat + shade * 2 + hem))
+      },
+    )
+  const parts = [pane(2 * form.glass, 0.022, 0.7).translate(0, 0, form.bay - 0.008)]
+  for (const s of both)
+    parts.push(
+      pane(flank, 0.016, 2 + s)
+        .rotateY(s * tilt)
+        .translate((s * (caseHalf + form.glass)) / 2, 0, (caseSide + form.bay) / 2 - 0.008),
+    )
+  const g = fuse(...parts)
+  g.name = 'glazed-blinds'
+  return g
+}
 
-// White vase with a dome of gilt fruit and flowers, its foot at the origin.
+// White vase, its foot at the origin, heaped with cream and gold flowers. The
+// heap is wider than the bowl, open enough for deep shade between the heads, and
+// spills over the rim on one side (A45560S, A46181X).
 function urn() {
   const roll = dice(1925),
     parts: T.BufferGeometry[] = [
       vase(
         [
-          [0.2, 0],
-          [0.19, 0.06],
-          [0.1, 0.13],
-          [0.085, 0.2],
-          [0.15, 0.26],
-        ],
-        20,
-        white,
-      ),
-      turned(
-        [
-          [0.13, 0.25],
-          [0.27, 0.36],
+          [0.25, 0],
+          [0.25, 0.04],
+          [0.2, 0.09],
+          [0.12, 0.15],
+          [0.085, 0.21],
+          [0.1, 0.25],
+          [0.16, 0.28],
+          [0.27, 0.38],
           [0.35, 0.54],
-          [0.385, 0.76],
-          [0.4, 0.98],
-          [0.3, 1.02],
+          [0.385, 0.74],
+          [0.385, 0.93],
+          [0.4, 0.96],
+          [0.4, 0.99],
+          [0.36, 1.0],
         ],
-        12,
+        28,
         0xf1ece0,
       ),
+      // Dark stems and leaves behind the heads.
       vase(
         [
-          [0.41, 0.9],
-          [0.44, 1.15],
-          [0.42, 1.4],
-          [0.29, 1.62],
-          [0, 1.7],
+          [0.3, 0.9],
+          [0.4, 1.1],
+          [0.38, 1.4],
+          [0.25, 1.62],
+          [0, 1.68],
         ],
         14,
-        0xa5823f,
+        0x4d4527,
       ),
     ]
-  const tone = () => mix(0xb8954c, 0xf3e2b0, roll())
-  const out = new T.Vector3(),
-    q = new T.Quaternion(),
-    up = new T.Vector3(0, 0, 1)
-  for (let i = 0; i < 92; i++) {
-    // Golden-angle spacing over the dome, with looser fruit along the rim.
-    const v = (i + 0.5) / 92,
-      a = i * 2.39996,
-      y = v * 0.8,
-      r = 0.45 * Math.sqrt(1 - (y / 0.84) ** 2.6)
-    out.set(Math.sin(a), 0.2 + 1.2 * v * v, Math.cos(a)).normalize()
+  const q = new T.Quaternion(),
+    up = new T.Vector3(0, 0, 1),
+    out = new T.Vector3()
+  // One open head: rings of cupped petals round a darker heart.
+  const head = (size: number, tone: number, heart: number) => {
+    const petals: T.BufferGeometry[] = []
+    for (const [n, reach, lift, turn] of [
+      [6, 1, 0.12, 0],
+      [5, 0.72, 0.4, 0.5],
+      [3, 0.42, 0.62, 0.2],
+    ])
+      for (let i = 0; i < n; i++) {
+        const a = ((i + turn) / n) * Math.PI * 2 + roll() * 0.3,
+          long = size * reach * (0.88 + 0.24 * roll()),
+          wide = (size * reach * 4.4) / n
+        const c = Math.cos(a),
+          s = Math.sin(a)
+        petals.push(
+          sheet(
+            2,
+            2,
+            (u, v): V3 => {
+              const side = (u - 0.5) * wide * (0.45 + 1.1 * v - 0.5 * v * v),
+                far = long * v * (1 - 0.16 * (2 * u - 1) ** 2 * v)
+              const z = size * (lift * v + 0.55 * v * v * lift + 0.22 * (2 * u - 1) ** 2 * v)
+              return [far * c - side * s, far * s + side * c, z]
+            },
+            (x, y) => mix(heart, tone, clamp((1.5 * Math.hypot(x, y)) / size)),
+            true,
+          ),
+        )
+      }
+    return fuse(...petals)
+  }
+  const spill = 2.2
+  for (let i = 0; i < 210; i++) {
+    const v = (i + 0.5) / 210,
+      a = i * 2.39996 + roll() * 0.35
+    // The rim hangs lower where the flowers spill over.
+    const droop = 0.3 * clamp(Math.cos(a - spill)) * (1 - v) ** 3
+    const lump = 1 + 0.09 * Math.sin(a * 3 + 1) * Math.sin(v * 7 + 2) + 0.12 * (roll() - 0.5)
+    const y = 0.96 + 0.86 * v ** 0.92 - droop,
+      r = 0.53 * lump * Math.sqrt(1 - (0.985 * v) ** 2.3)
+    out.set(Math.sin(a), 0.05 + 1.5 * v * v + 0.5 * (roll() - 0.5), Math.cos(a)).normalize()
     q.setFromUnitVectors(up, out)
-    const at: V3 = [Math.sin(a) * r, 0.95 + y - 0.05 * roll() * (v < 0.12 ? 2 : 0), Math.cos(a) * r]
-    const s = 0.038 + 0.055 * roll() ** 1.5
-    const place = (g: T.BufferGeometry, c: number) =>
-      parts.push(painted(g.applyQuaternion(q).translate(...at), c))
-    if (i % 3) place(new T.SphereGeometry(s, 7, 5).scale(1, 1, 0.9), tone())
-    else {
-      // A rosette: two nested rings and a button.
-      const c = tone()
-      place(new T.TorusGeometry(s * 1.25, s * 0.34, 4, 9).scale(1, 1, 1.4), c)
-      place(
-        new T.TorusGeometry(s * 0.72, s * 0.3, 4, 8).translate(0, 0, s * 0.35),
-        mix(c, 0xf5e4b0, 0.3),
+    const gold = roll()
+    const tone = mix(gold < 0.35 ? 0xd2aa58 : 0xe8d6a0, 0xf8f1da, roll())
+    parts.push(
+      head(0.055 + 0.045 * roll(), tone, mix(0x9a7030, tone, 0.35))
+        .applyQuaternion(q)
+        .translate(Math.sin(a) * r, y, Math.cos(a) * r),
+    )
+    // A leaf shows in every third gap.
+    if (i % 3 === 0) {
+      const b = a + 0.2
+      parts.push(
+        painted(
+          new T.SphereGeometry(0.085, 5, 3)
+            .scale(0.42, 1, 0.12)
+            .applyQuaternion(q)
+            .translate(Math.sin(b) * r * 0.96, y - 0.05, Math.cos(b) * r * 0.96),
+          mix(0x4a5226, 0x7d7a3c, roll()),
+        ),
       )
-      place(new T.SphereGeometry(s * 0.35, 5, 4).translate(0, 0, s * 0.55), c)
     }
   }
   return fuse(...parts)
@@ -620,19 +621,6 @@ function lantern() {
   return fuse(...parts)
 }
 
-// Slatted folding chair facing +z.
-function chair() {
-  const wood = 0xc4955a,
-    parts: T.BufferGeometry[] = []
-  for (let i = 0; i < 5; i++) parts.push(slab(0, 0.43, -0.17 + i * 0.085, 0.4, 0.018, 0.06, wood))
-  for (const y of [0.68, 0.79]) parts.push(slab(0, y, -0.25, 0.42, 0.06, 0.016, wood))
-  for (const s of both)
-    parts.push(
-      bar3([s * 0.19, 0, 0.24], [s * 0.19, 0.87, -0.26], 0.018, 0x5d6258),
-      bar3([s * 0.17, 0, -0.24], [s * 0.17, 0.43, 0.18], 0.018, 0x5d6258),
-    )
-  return fuse(...parts)
-}
 const table = () =>
   fuse(
     turned(
@@ -684,28 +672,15 @@ function ledge() {
 }
 // A filled trough: clipped length along x with flowers through the leaves.
 function border(x: number, y: number, z: number, w: number, h: number, d: number, bloom: number[]) {
-  const n = Math.max(1, Math.round(w / 0.85))
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n - 0.5) * w
-    planting(
-      'box',
-      x + t,
-      y,
-      z,
-      w / n + 0.06,
-      h * (0.86 + 0.28 * ((i * 0.618) % 1)),
-      d,
-      bloom,
-      (i % 2) * 180,
-    )
-  }
-  blooms(x, y + h * 0.55, z, w, h * 0.85, d, bloom)
+  // Dark leaves close the trough and lean over it. A45551.
+  heap('foliage', x, z, 0.97 * w, 0.8 * d, { y: y - 0.05, tall: h / 0.4, size: 0.8, step: 0.17, power: 12, lean: 0.6, dome: 0.15, shade: 0.4 })
+  heap('pelargonium', x, z, 0.94 * w, 0.85 * d, { y: y + 0.12 * h, tall: h / 0.38, size: 0.85, step: 0.17, power: 12, lean: 0.6, colours: bloom })
 }
 function terrace(k: number) {
   whole('sign', sign, 0, 7.15, wall - 0.12)
   const y = sill[1]
-  border(0, y - 0.02, wall - 0.16, 4.2, 0.3, 0.4, red)
-  border(0, y, wall - 0.36, 4.2, 0.5, 0.34, geranium)
+  border(0, y - 0.02, wall - 0.16, 4.2, 0.42, 0.4, red)
+  border(0, y, wall - 0.36, 4.2, 0.7, 0.34, geranium)
   for (let i = 0; i < 5; i++)
     planting('cone', -1.88 + i * 0.94, y, wall - 0.34, 0.48, 0.8 + 0.12 * ((i * k) % 3), 0.42)
   // Iron rail with crossed bars.
@@ -717,8 +692,8 @@ function terrace(k: number) {
   })
   for (const x of [-1.25, 0.15, 1.4]) {
     whole('table', table, x, y, 7.0)
-    whole('chair', chair, x + 0.6, y, 6.95, 90)
-    whole('chair', chair, x - 0.62, y, 7.05, -90)
+    chair('slat', x + 0.6, 6.95, 270, y)
+    chair('slat', x - 0.62, 7.05, 90, y)
   }
   // Glazed dining room behind the tables.
   const d = 5.6,
@@ -742,7 +717,7 @@ function front(k: number) {
     const x = (s * (trough.from + trough.to)) / 2,
       w = trough.to - trough.from
     box(x, trough.low, wall - 0.04, w, trough.top - trough.low, 0.37, white)
-    border(x, trough.top - 0.04, wall, w - 0.08, 0.27, 0.34, pink)
+    border(x, trough.top - 0.04, wall, w - 0.08, 0.42, 0.34, [...pink, ...red])
     box(s * 0.95, 4.62, wall - 0.04, 0.17, 0.09, 0.02, 0x3a3a36)
   }
   for (const x of [-0.045, 0.045]) box(x, 0.1, wall - 0.19, 0.05, 4.75, 0.4, white)
@@ -823,8 +798,6 @@ function niche() {
 }
 
 // A corner case on the bisector of two sides, facing +z.
-const caseSide = 8.7085,
-  caseHalf = 0.848
 function prism(y: number, h: number, out: number, paint: number, back = 7.9) {
   const s = new T.Shape([
     new T.Vector2(-caseHalf - out, -back),
@@ -869,7 +842,6 @@ function corner(k: number) {
   whole('case', vitrine)
   const mid = (form.grille[0] + form.grille[1]) / 2
   whole('swag', swag, 0, mid, form.bay - 0.01)
-  const tilt = (Math.atan2(caseSide - form.bay, caseHalf - form.glass) * 180) / Math.PI
   for (const s of both)
     whole(
       'stem',
@@ -877,18 +849,9 @@ function corner(k: number) {
       (s * (caseHalf + form.glass)) / 2,
       mid,
       (caseSide + form.bay) / 2 - 0.01,
-      s * tilt,
+      (-s * tilt * 180) / Math.PI,
     )
-  whole('drape', drape, 0, 0, 7.98)
-  whole(
-    'dummy' + (k % 3),
-    dummies[k % 3],
-    k % 3 ? 0.12 : -0.1,
-    form.plinth,
-    k % 3 === 2 ? 8.32 : 8.45,
-    25 - (k % 4) * 15,
-  )
-  if (k % 3 === 2) box(0.12, form.plinth, 8.24, 0.34, 0.42, 0.3, 0x6f6a78)
+  whole('blinds', blinds)
   const y = sill[1]
   whole('urn', urn, 0, y + 0.06, 8.72, k * 77)
   blooms(0, y - 0.04, 8.95, 1.7, 0.2, 0.3, [...pale, ...pink])
@@ -898,7 +861,8 @@ function corner(k: number) {
   }
 }
 
-// Closed lawn outline in metres east and south of the centre.
+// Closed lawn outline in metres east and south of the centre. A strip of gravel
+// more than a metre wide runs between them and the kerb (A45551).
 const lawns: [number, number][][] = [
   [
     [14.9, 4],
@@ -909,15 +873,15 @@ const lawns: [number, number][][] = [
     [17.7, -9],
     [19.4, -8.3],
     [19.9, -5],
-    [19.2, -1],
-    [17.6, 2.2],
+    [18.3, -1.7],
+    [16.2, 1.5],
   ],
   [
     [9.8, 8.4],
     [12.2, 7.2],
-    [14.4, 7.9],
-    [15.1, 9.6],
-    [14.6, 12],
+    [14.2, 7.9],
+    [14.1, 9.6],
+    [14.3, 12],
     [12.6, 13.2],
     [10.4, 11.9],
   ],
@@ -939,16 +903,17 @@ function turf(line: [number, number][]) {
     (u, v) => {
       const p = curve.getPoint(u % 1)
       const r = v ** 0.8
-      return [cx + (p.x - cx) * r, 0.075 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
+      return [cx + (p.x - cx) * r, 0.045 * Math.min(1, (1 - v) * 9), cz + (p.z - cz) * r]
     },
     (x, _, z) =>
-      mix(0x76804a, 0xa7a96a, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
+      mix(0x4f4a34, 0x615a42, clamp(0.55 * noise(x * 1.1, z * 1.1) + 0.55 * noise(x * 7, z * 7))),
   )
 }
 function garden() {
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line))
-    turfed(
+    grassPlot(
+      'louvre-turf' + i,
       rounded(line)
         .getPoints(60)
         .slice(0, -1)
@@ -961,20 +926,19 @@ function garden() {
   // Two beds flank the entrance walk, white and then dark red.
   for (const [x, z] of beds)
     group(x, 0, z, -45, () => {
-      blooms(-0.28 * bedLength, 0, 0, 0.44 * bedLength, 0.5, 1.1, pale)
-      blooms(0.22 * bedLength, 0, 0, 0.56 * bedLength, 0.46, 1.1, red)
+      heap('salvia', -0.28 * bedLength, 0, 0.44 * bedLength, 1.15, { tall: 1.5, size: 1.25, step: 0.2, dome: 0.15, colours: [...pale, 0xe0b4bd] })
+      heap('salvia', 0.22 * bedLength, 0, 0.56 * bedLength, 1.15, { tall: 1.4, size: 1.25, step: 0.2, dome: 0.15, colours: red })
     })
   // Chairs along the front wall, on both sides of the south bed, on the walk
   // side of the north one, and loose on the path.
   const roll = dice(506)
   const seat = (x: number, z: number, bearing: number) =>
-    whole(
-      'chair',
-      chair,
+    chair(
+      'slat',
       x + (roll() - 0.5) * 0.12,
-      0,
       z + (roll() - 0.5) * 0.08,
-      bearing + (roll() - 0.5) * 14,
+      bearing + 180 + (roll() - 0.5) * 14,
+      0,
     )
   for (let i = 0; i < 9; i++) seat(9.35, 2.2 - i * 0.53, -90)
   const row = ([x, z]: number[], side: number, bearing: number) => {
@@ -987,9 +951,9 @@ function garden() {
   row(beds[0], -1.1, -45)
   row(beds[1], 1.1, 135)
   for (const [x, z, b] of [
-    [18.4, 3.0, -60],
-    [18.85, 2.1, 100],
-    [18.1, 2.6, -120],
+    [15.5, 4.9, -60],
+    [15.95, 4.4, 100],
+    [15.05, 5.4, -120],
     [12.2, 6.3, 200],
     [11.6, 6.0, 170],
     [18.5, -3.0, 95],

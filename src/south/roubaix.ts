@@ -4,7 +4,9 @@
 // repeats the south one. The lantern's skylight is read from the air only.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
-import { bush, lawn } from '../gardens.ts'
+import { lawn } from '../gardens.ts'
+import { martelTrees } from './martelTrees.ts'
+import { privets } from './privets.ts'
 import { fuse, painted, sheet, slab } from '../southKit.ts'
 import { words } from './gardenPavilions.ts'
 import { courses, lift, lifted } from './lifts.ts'
@@ -93,6 +95,17 @@ function carving() {
           s > 0 ? [0, 1] : [1, 0],
         ),
       )
+  // The returns are carved too, as A45557S and A46211S show edge on.
+  for (let k = 0; k <= 5; k++)
+    for (const s of both) {
+      const tall = k ? 0.47 : 0.6,
+        out = k ? edge(k) + 0.012 : G.top + 0.012
+      parts.push(
+        lift(k % 2 ? 'tulips' : 'tulip', 0, top(k) - tall, 0.59, tall - 0.07)
+          .rotateY((s * Math.PI) / 2)
+          .translate(s * (out + 0.008), 0, -0.25),
+      )
+    }
   return lifted(parts)
 }
 function dressings(f: Front) {
@@ -103,7 +116,8 @@ function dressings(f: Front) {
     const foot = k === 5 ? R.wall : top(k + 1),
       half = edge(k)
     parts.push(
-      slab(0, foot, -thick / 2 - 0.01, 2 * half - 0.01, top(k) - foot - 0.02, thick - 0.02, 0x9c8d7f),
+      // Its back stays inside that of the stones.
+      slab(0, foot, -thick / 2 - 0.005, 2 * half - 0.01, top(k) - foot - 0.02, thick - 0.03, 0x9c8d7f),
     )
     const w = k ? 0.61 : 2 * G.top,
       tall = k ? 0.47 : 0.6
@@ -435,19 +449,23 @@ function porch(shut: boolean) {
   return fuse(...parts)
 }
 
-// Shrubs on two scraps of lawn beside the east door (A46211S).
+// Shrubs on two scraps of lawn beside the east door (A46211S, A45557S), and the
+// rough blocks of stone which edge the southern one.
 function shrubs() {
   for (const [z, long] of [
-    [355.9, 2.5],
-    [349.6, 3.1],
+    [R.z + 3.2, 2.6],
+    [R.z - 3.1, 3.2],
   ]) {
-    lawn(32.95, z, 1.9, long + 0.9)
-    for (let i = 0; i < 3; i++) bush(32.75, z + (i - 1) * 0.36 * long, 0.62, 1.05 + 0.1 * (i % 2))
+    lawn(32.95, z, 1.9, long + 1.4)
+    privets(32.45, z - long / 2, z + long / 2, 1.4)
   }
+  for (const [i, w] of [0.95, 0.8, 0.7].entries())
+    box(31.75 + i * 0.86, 0, R.z + 6.9 - 0.32 * i, w, 0.2 + 0.03 * (i % 2), 0.34, 0xb3aa99, 14 + 5 * i)
 }
 
 export function roubaix() {
   shrubs()
+  martelTrees()
   group(R.x, 0, R.z, 0, () => {
     // Core, so that nothing shows through and shadows stay closed.
     box(0, 0, 0, 13, 4.8, 13, 0x6d6258)

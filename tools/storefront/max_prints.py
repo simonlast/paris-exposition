@@ -190,6 +190,42 @@ buds = cv2.resize(buds, (440, 360), interpolation=cv2.INTER_AREA).astype(np.floa
 wool = (1 + 0.13 * noise(360, 440, 0.8) + 0.05 * noise(360, 440, 18))[..., None]
 place('carpet', (rgb(54, 36, 33) * (1 - buds) + rgb(176, 146, 98) * buds) * wool, 1336, 304)
 
+# The floor and the discs under the figures: near black, with groups of long
+# buff leaf strokes that curve side by side. Straightened from the plate, a
+# stroke is 4 to 9 cm long and the groups stand about 20 cm apart.
+def leaves(size, metres, groups):
+    k = 3
+    m = np.zeros((size * k, size * k), np.uint8)
+    unit = size / metres
+    spots = []
+    for _ in range(4000):
+        if len(spots) == groups:
+            break
+        at = rng.random(2) * (metres - 0.06) + 0.03
+        if all(np.hypot(*(at - q)) > 0.78 * metres / groups**0.5 for q in spots):
+            spots.append(at)
+    for at in spots:
+        way, bend = rng.random() * 6.283, rng.choice([-1, 1]) * rng.uniform(0.2, 0.5)
+        d, n = np.float32([np.cos(way), np.sin(way)]), np.float32([-np.sin(way), np.cos(way)])
+        count = int(rng.integers(3, 6))
+        for i in range(count):
+            long = rng.uniform(0.045, 0.09) * (1 - 0.14 * abs(i - count / 2))
+            off = at + n * 0.017 * (i - (count - 1) / 2) + d * rng.normal(0, 0.008)
+            pts = [off + d * long * (t - 0.5) + n * bend * long * (t - 0.5) ** 2 * 2 for t in (0, 0.33, 0.66, 1)]
+            brush(m, [tuple(p * unit) for p in pts], [2 * unit / 1000, 11 * unit / 1000, 9 * unit / 1000, 1.5 * unit / 1000], k)
+        for _ in range(5):
+            p = at + rng.normal(0, 0.07, 2)
+            q = p + rng.normal(0, 0.012, 2)
+            brush(m, [tuple(p * unit), tuple(q * unit)], [4 * unit / 1000, 3 * unit / 1000], k)
+    m = cv2.resize(m, (size, size), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+    m = m * np.clip(0.85 + 0.2 * noise(size, size, 1.2), 0, 1)[..., None]
+    wool = (1 + 0.16 * noise(size, size, 0.8) + 0.06 * noise(size, size, 14))[..., None]
+    return (rgb(38, 26, 24) * (1 - m) + rgb(186, 158, 112) * m) * wool
+
+
+place('mat', leaves(330, 0.62, 11), 300, 1710)
+place('leaves', leaves(336, 0.6, 9), 640, 1710)
+
 # Ocelot for the cap: rosettes that lengthen along the back.
 h = w = 260
 g = np.mgrid[0:11, 0:11].reshape(2, -1).T * (w / 10.0) + rng.normal(0, 4.5, (121, 2))
@@ -224,7 +260,9 @@ def fur(name, base, tip, x, y, n=6, w=200, long=4.2, lock=(7, 16), wave=0.0):
         place(f'{name}{i}', np.dstack([c[None, None] * tone[..., None], a]), x + (w + 4) * i, y)
 
 
-fur('monkey', (22, 17, 16), (92, 70, 56), 0, 1026, long=16, lock=(5, 40), wave=5)
+fur('monkey', (22, 17, 16), (62, 48, 40), 0, 1026, long=22, lock=(3, 44), wave=3)
+
+fur('fox', (234, 228, 214), (248, 244, 234), 300, 1500, long=10, lock=(2.2, 18), wave=2.5)
 
 # A painted wax face, seen from the front. 1 pixel is 0.75 mm.
 face = np.full((1320, 960, 3), (232, 194, 162), np.float32)
