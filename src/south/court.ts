@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
+import { turfed } from '../gardens.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief } from '../kit.ts'
 import {
   blooms,
@@ -979,6 +980,15 @@ function forecourt() {
     seat(x, z < 508.5 && Math.abs(x) < 17 && z > 508 ? 0.02 : 0, z, a)
   // Two lawns behind the fountain, inside a thin iron edging.
   for (const s of both) {
+    turfed(
+      [
+        [axis + s * 4.6, 499.2],
+        [axis + s * 15.4, 499.2],
+        [axis + s * 6.6, 489.6],
+        [axis + s * 4.6, 490.6],
+      ],
+      () => 0.05,
+    )
     relief(
       'court-lawn' + s,
       () => {

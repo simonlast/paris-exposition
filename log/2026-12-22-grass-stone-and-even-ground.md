@@ -1,0 +1,19 @@
+# Real blades on every lawn, worn stone underfoot, and ground that runs on
+
+22 December 2026 · Ground
+
+## Worked
+- Grass is blades in tufts that lean together, out to 23 m, with fewer and broader blades past 4 m. Mown lawns (`blades`, `lawn`) follow A47096S. Long grass that spills over its edge (`roughGrass`) follows A45691 at Sweden. `turfed` covers any outline.
+- Tiles must tilt with the slope. Flat tiles sank into it and left dark bands across A45593S.
+- `flagstone` and `moulding` (src/ground/masonry.ts) make each stone a separate piece with worn edges, chips, cracks and damp, using the granite scan. The Lambert walk, its kerb, the Clichy threshold and the basin at Sweden use them.
+- Measured through the A47096S and A46194S cameras: lawn coping 45 cm, hollow and plinth, then an 86 cm walk behind the street kerb. Street kerbs beside the gardens are at x 9.26 and -9.96. The two photographs agree.
+- The aerial of 24 May 1925 shows one even surface from the bridge to the pavilions. A band of setts at each bridgehead, a setts gutter along every kerb and gravel margins were our inventions and are gone. Smooth ground now fades into grit over two metres.
+
+## Did not work
+- Value noise for stone looked soft and rippled close up. The scan does not.
+- Cracks drawn along the raw wear map looked like scribble. Blur the map first.
+
+## Open
+- The June chairs of A45593S stand on the walk, so they also show in A47096S, taken in September.
+- The café-front lawn before La Maîtrise lacks the stone edge in A45572S.
+- Lawn outlines from the aerial are next.
