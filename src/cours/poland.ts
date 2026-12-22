@@ -486,26 +486,52 @@ function passages(f: Form) {
   rough(-0.9, rear, 2 * poland.half - 0.4, 0.2, floor - 0.23)
   rough(-0.9, poland.tower + kerb + 0.1, 2 * poland.half - 0.5, 5.045, 0.035)
   rough(poland.tower - kerb - 0.1, rear, 2 * poland.half - 0.5, 5.045, 0.035)
-  const lined = (x: number, from: number, to: number, height: number) => {
+  const lined = (x: number, from: number, to: number, height: number, wash: number, tiled = false) => {
     const z = (from + to) / 2,
       d = from - to
     for (const s of [-1, 1]) {
-      f.use('plaster', shade)
+      f.use('plaster', wash)
       f.box(s * (x + 0.08), floor - lap, z, 0.16, height - floor + 2 * lap, d)
       f.use('wood', 0x24262a)
       f.box(s * (x - 0.01), floor, z, 0.04, 1.2, d)
       f.box(s * (x - 0.02), floor + 1.2, z, 0.07, 0.08, d, 0.01)
     }
-    f.use('plaster', shade)
+    f.use('plaster', wash)
     f.box(0, height, z, 2 * x + 0.32 + lap, 0.16, d)
-    f.use('stone', 0x75706a)
-    f.box(0, floor - 0.02, z, 2 * x + lap, 0.03, d)
+    if (!tiled) {
+      f.use('stone', 0x75706a)
+      f.box(0, floor - 0.02, z, 2 * x + lap, 0.03, d)
+      return
+    }
+    // Pale and dark triangles, seen past the sill in A45678S.
+    const rows = Math.round(d / 0.6),
+      deep = d / rows,
+      half = x + lap / 2
+    for (let i = 0; i < rows; i++)
+      for (const [k, s] of [-1, 1].entries()) {
+        const [l, r] = s < 0 ? [-half, 0] : [0, half],
+          back = to + i * deep,
+          y = floor + 0.01
+        const [p, q, u, v]: XYZ[] = [
+          [l, y, back + deep],
+          [r, y, back + deep],
+          [r, y, back],
+          [l, y, back],
+        ]
+        f.use('stone', 0x8f8a80, f.vary(0.04))
+        if ((i + k) % 2) f.tri(p, q, u)
+        else f.tri(p, q, v)
+        f.use('stone', 0x4c4e50, f.vary(0.04))
+        if ((i + k) % 2) f.tri(p, u, v)
+        else f.tri(q, u, v)
+      }
   }
   f.use('stone', 0x75706a)
   f.box(0, floor - 0.02, -0.42, 1.7, 0.03, 0.9)
   // The ends stop in the thickness of the hall wall and of the door walls.
-  lined(1.64, front - 0.14, near - 0.015, head)
-  lined(1.14, far + 0.015, rear, 3.3)
+  lined(1.64, front - 0.14, near - 0.015, head, shade)
+  // Nothing but darkness shows behind the garden door in A45678S.
+  lined(1.14, far + 0.015, rear, 3.3, 0x57493d, true)
   // Black casings where the glazed doors of A45684S and A73293 hung. Only the
   // doors are in the plates, so the casing is inferred.
   f.use('wood', 0x24262a)

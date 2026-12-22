@@ -63,8 +63,7 @@ const FRONT: [string, number, number][] = [
   ['seated', 0.001, 0.119],
 ]
 // Figure, depth behind the front and metres up.
-const SIDE: [string, number, number][] = [
-]
+const SIDE: [string, number, number][] = []
 export const sites: Site[] = [
   {
     name: 'Jardin Lambert · Mother and child',
