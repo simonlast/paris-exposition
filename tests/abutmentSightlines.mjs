@@ -82,7 +82,7 @@ function checkTrestle(meshes, west, ray) {
 
 // Broad masonry and ground are instanced. Isolate their actual transforms
 // once so a deck, tree or handrail cannot masquerade as continuous terrain.
-function checkWestBank(meshes, ray) {
+function checkWestBank(meshes, ray, trees) {
   const floor = []
   const posts = [],
     beams = [],
@@ -194,14 +194,14 @@ function checkWestBank(meshes, ray) {
     }
   }
   // The shifted high walk also carries the two seeded rows of trees.
-  let treeCount = 0
+  const rooted = new Set()
   const planted = new Set(),
     delicesSides = new Set()
-  for (const o of meshes)
+  for (const o of [...meshes, ...trees])
     if (
       o.isInstancedMesh &&
-      o.geometry.hasAttribute('bend') &&
-      (o.castShadow || o.geometry.name === 'Planter spray')
+      (o.name === 'Trees · mirror and shadow' ||
+        (o.geometry.hasAttribute('bend') && o.geometry.name === 'Planter spray'))
     ) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)
@@ -229,14 +229,14 @@ function checkWestBank(meshes, ray) {
           continue
         }
         if (x > -140 && x < -65 && z > 60 && z < 98) {
-          if (y > -1) treeCount++
+          if (y > -1) rooted.add(x.toFixed(2) + ',' + z.toFixed(2))
           assert.ok(Math.abs(height(x, z) - y) < 0.08, 'SW floating tree or shrub ' + [x, z])
         }
       }
     }
   assert.equal(delicesSides.size, 2, 'Unplanted Délices trough')
   assert.ok(troughs.length && planted.size === troughs.length, 'Unplanted boat trough')
-  assert.ok(treeCount >= 7, 'Missing SW tree rows')
+  assert.ok(rooted.size >= 7, 'Missing SW tree rows')
   // Modern IGN cells are a control for the inferred grade. Use true
   // inland distances for the dip and the rising strip at about s=72.
   for (const [a, dip, ramp] of [
@@ -435,8 +435,8 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     assert.ok(!river || river.y <= -7.9, 'Bank too far out at ' + v)
     assert.ok(land && Math.abs(land.y + 5.73) < 0.002, 'Missing coping at ' + v)
   }
-  // The provisional plot 62 masses have closed gables on both faces.
-  for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan')) {
+  // The provisional eastern mass of plot 62 has closed gables on both faces.
+  for (const { x, z, w, d } of places.filter((p) => p.kind === 'japan' && p.w < 35)) {
     const k = Math.hypot(1, 0.1)
     for (const side of [-1, 1]) {
       for (const offset of [0, 0.1, -0.1, 0.3, -0.3]) {
@@ -699,7 +699,11 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   // the bridge. Plot 54 still stands to the right of this sightline.
   const west = lens('A73764X')
   checkTrestle(meshes, west, ray)
-  checkWestBank(meshes, ray)
+  checkWestBank(
+    meshes,
+    ray,
+    scene.children.filter((o) => o.name === 'Trees · mirror and shadow'),
+  )
   // The 750 pair sits in front of the old SE wall ray. Retain the whole
   // segment for every other surface, including anything behind both forms.
   const mooring = scene.getObjectByName('Southeast waterline study')

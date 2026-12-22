@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib'
 import { linaStock } from './linaStock.mjs'
 // Count unique arrays once, including shared LOD vertices and instance buffers.
 // Texture pixels and driver allocations are outside this geometry budget.
@@ -6,7 +7,7 @@ import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
-import { checkShootCapacity } from '../tests/treeCapacity.mjs'
+import { checkTreeCapacity } from '../tests/treeCapacity.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
@@ -43,12 +44,20 @@ try {
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
   for (const [key, shape] of decodeForms(await new Response(stream).arrayBuffer()))
     reliefTemplate(key, shape)
+  const { readTrees } = await mod('treeMesh')
+  const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
   const { district: build } = await mod('district')
   const full = new T.Scene()
   const { updateLamps, advanceTrees } = build(
     full,
     m,
-    { atlas: new T.Texture(), blades: new T.Texture(), surface: new T.Texture(), bark: new T.Texture() },
+    {
+      atlas: new T.Texture(),
+      bark: new T.Texture(),
+      slopes: new T.Texture(),
+      plants: new Proxy({}, { get: () => new T.Texture() }),
+      trees: readTrees(wood.buffer.slice(wood.byteOffset, wood.byteOffset + wood.byteLength)),
+    },
     forms,
     (await mod('bridgeIron')).castIron(),
   )
@@ -67,7 +76,7 @@ try {
   checkPalais(full)
   checkStandardSeats(full)
   checkGardenRoots(full)
-  checkShootCapacity(full, advanceTrees)
+  checkTreeCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)
@@ -93,9 +102,12 @@ try {
       assert.equal(mirror.layers.isEnabled(reflectedRow(2)), eye.position.x > 0)
     },
   }
+  // Plane of the glass above the DELZA door.
+  const { delzaFrame } = await mod('drapery')
+  const glassZ = delzaFrame.z + delzaFrame.pane
   function transom(x, z, zoom = 1, hidden = false, y = 7) {
     eye.position.set(x, y, z)
-    eye.lookAt(11.25, 4.15, -7.095)
+    eye.lookAt(11.25, 4.15, glassZ)
     eye.zoom = zoom
     eye.updateProjectionMatrix()
     eye.updateMatrixWorld()
@@ -135,7 +147,7 @@ try {
   for (const x of [-100, 100]) {
     const d = Math.max(aperture.max.x - x, x - aperture.min.x)
     const limit = (0.425 * d) / 3.54
-    for (const z of [-7.06, -7.095 + 0.999 * limit]) {
+    for (const z of [glassZ + 0.035, glassZ + 0.999 * limit]) {
       transom(x, z, 1, true)
       for (const u of [0, 0.1, 0.29, 0.5, 0.71, 0.9, 1])
         for (const v of [0, 0.5, 1]) {
@@ -150,7 +162,7 @@ try {
           )
         }
     }
-    transom(x, -7.095 + 1.001 * limit)
+    transom(x, glassZ + 1.001 * limit)
   }
   // A high eye or a near plane clipping the return voids the proof.
   transom(-100, 1, 1, false, 12)

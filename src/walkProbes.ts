@@ -7,7 +7,7 @@ export const pomoneReceiver = { x: 34.812, y: 5, z: 105.652, radius: 6.7 } as co
 export const walkProbes = [
   {
     id: 'acropole',
-    eye: { x: 1.34, y: 1.72, z: -24.01, yaw: 89, pitch: 3 },
+    eye: { x: 1.34, y: 1.72, z: 10.465, yaw: 89, pitch: 3 },
     layout: 'camera',
   },
   {
@@ -17,7 +17,7 @@ export const walkProbes = [
   },
   {
     id: 'delza',
-    eye: { x: 11.25, y: 1.72, z: -2.8, yaw: 0, pitch: 4 },
+    eye: { x: 11.25, y: 1.72, z: -3.92, yaw: 0, pitch: 4 },
     layout: 'environment',
   },
   {
@@ -47,7 +47,7 @@ export const walkProbes = [
   },
   {
     id: 'weil',
-    eye: { x: 11.25, y: 1.72, z: -51.3, yaw: 180, pitch: 0 },
+    eye: { x: 11.25, y: 1.72, z: -49.75, yaw: 180, pitch: 0 },
     layout: 'camera',
   },
 ] as const

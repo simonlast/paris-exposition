@@ -235,10 +235,11 @@ async function exercise(mobile, part = 'all') {
 
     await click('#nextPage')
     await click('#back')
-    await page.fill('#query', 'A45486')
+    // Provence has a place but no comparison camera, so it offers the visit.
+    await page.fill('#query', 'A45402')
     await click('.photo')
     await click('#goPhoto')
-    assert.equal(await title(), 'Fontaine Lalique')
+    assert.equal(await title(), 'Provence')
     await click('#archiveBtn')
     await page.fill('#query', '')
     await click('[data-tab="1"]')

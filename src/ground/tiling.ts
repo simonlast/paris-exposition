@@ -51,7 +51,7 @@ Hex hexAt(vec2 uv){
   // Most of a cell belongs to one copy. Drop the faint ones before sampling.
   vec3 w=h.w*h.w; w*=w*h.w;
   w/=w.x+w.y+w.z;
-  h.w=w*step(vec3(.03),w);
+  h.w=w*step(vec3(.08),w);
   return h;
 }
 mat2 hexTurn(vec2 cell){
@@ -80,8 +80,8 @@ Ground plainGround(vec2 p,vec2 dx,vec2 dy,int index){
 }
 Ground hexGround(vec2 p,vec2 dx,vec2 dy,int index){
   float scale=1./tileMetres[index];
-  // Beyond about 30 m a pixel averages the whole pattern.
-  if(max(dot(dx,dx),dot(dy,dy))*scale*scale>.012) return plainGround(p,dx,dy,index);
+  // Past about 12 m a pixel spans many stones and the repeat no longer shows.
+  if(max(dot(dx,dx),dot(dy,dy))*scale*scale>.003) return plainGround(p,dx,dy,index);
   vec2 uv=p*scale; dx*=scale; dy*=scale;
   Hex h=hexAt(uv);
   vec3 c1=vec3(0.),c2=c1,c3=c1,r1=c1,r2=c1,r3=c1;

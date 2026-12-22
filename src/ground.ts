@@ -6,7 +6,7 @@ import { clipGroundRows } from './renderer/groundRows.ts'
 import * as T from 'three'
 import { border } from './ground/border.ts'
 import { looseGround } from './ground/loose.ts'
-import { westAxis, westNorthCenter, eastSouthCenter } from './model.ts'
+import { centralAt, galleryAt, sideCenterAt } from './model.ts'
 import portals from './portals.json' with { type: 'json' }
 import type { Finishes } from './streetMaterials'
 
@@ -92,16 +92,13 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     position.setXYZ(i, edgeX, deck(edgeX, z) + groundLevel(u, z, footway), z)
     const ax = Math.abs(u),
       az = Math.abs(z)
-    const nw = z < 0 && u < 0
-    const portal = z < 0 && !nw ? portals.north : portals.south
+    const { opening, axis } = centralAt(u)
     const edge = Math.hypot(
       Math.max(8.32 - ax, ax - 14.18, 0),
       Math.max(
-        portals.central.half - 0.17 - Math.abs(z - (u < 0 ? westAxis : 0)),
-        portal.half -
-          0.365 -
-          Math.abs(z - (nw ? westNorthCenter : u > 0 && z > 0 ? eastSouthCenter : portal.center)),
-        az - 61.9,
+        opening.half - 0.17 - Math.abs(z - axis),
+        portals.south.half - 0.365 - Math.abs(z - sideCenterAt(z, u)),
+        az - 0.4 - galleryAt(z, u).edges[3],
         0,
       ),
     )

@@ -13,7 +13,7 @@ Rebuild offline from the project root. The generator checks the archive digest. 
 ```sh
 mkdir -p .test
 curl -fL 'https://ambientcg.com/get?file=LeafSet024_2K-PNG.zip' -o .test/LeafSet024.zip
-.venv/bin/python tools/foliage.py .test/LeafSet024.zip
+# The importer was replaced in 2026. See research/foliage/scans.md.
 PYTHON=.venv/bin/python node tools/probe.mjs
 PYTHON=.venv/bin/python node tools/probe.mjs --check
 npm run test:canopy
