@@ -295,7 +295,6 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45684S',
-    ev: 0.9,
     name: 'Poland · Painted hall, July and August',
     stop: 6,
     ref: '66',
