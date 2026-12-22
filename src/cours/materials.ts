@@ -81,42 +81,12 @@ function leading() {
         v = (j + 0.5) / size
       const d = (t: number) => Math.abs((((t % 1) + 1) % 1) - 0.5) * 2
       const bar = Math.max(d(u + v), d(u - v))
-      const lead = Math.min(1, Math.max(0, (bar - 0.76) / 0.06))
+      const lead = Math.min(1, Math.max(0, (bar - 0.8) / 0.06))
       const k = 4 * (j * size + i)
       data[k] = data[k + 1] = 255
       data[k + 2] = 255 * lead
       data[k + 3] = 255
     }
-  return texture(data, size)
-}
-// Blade tips on a half-metre tile. Each blade is a leaning cone whose height
-// falls away from its root, so slices at rising levels read as cut grass.
-function turf() {
-  const size = 512,
-    data = new Uint8Array(size * size * 4),
-    blades = 5200
-  for (let b = 0; b < blades; b++) {
-    const x = hash(b, 1) * size,
-      y = hash(b, 2) * size,
-      tall = 0.45 + 0.55 * hash(b, 3),
-      tone = hash(b, 4)
-    const a = hash(b, 5) * 6.283,
-      reach = 5 + 9 * hash(b, 6)
-    const [dx, dy] = [Math.cos(a), Math.sin(a)]
-    for (let s = 0; s <= 1; s += 0.06)
-      for (const side of [-0.6, 0, 0.6]) {
-        const wide = 1.7 * (1 - s)
-        const i = ((Math.round(x + dx * s * reach - dy * side * wide) % size) + size) % size,
-          j = ((Math.round(y + dy * s * reach + dx * side * wide) % size) + size) % size
-        const k = 4 * (j * size + i),
-          h = 255 * tall * (0.35 + 0.65 * s)
-        if (h > data[k]) {
-          data[k] = h
-          data[k + 1] = 255 * tone
-        }
-        data[k + 3] = 255
-      }
-  }
   return texture(data, size)
 }
 
@@ -276,7 +246,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
-    forceSinglePass: true,
+    // The far facets first, then the near ones, or the far side would be
+    // painted over the bright facets in front.
+    forceSinglePass: false,
   })
   lattice.onBeforeCompile = leadedGlass
   glass.onBeforeCompile = windowGlass
@@ -296,36 +268,5 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', thinGlass)
   }
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
-  const lawn = new T.MeshStandardMaterial({
-    vertexColors: true,
-    map: turf(),
-    roughness: 0.75,
-    side: T.FrontSide,
-  })
-  // As for the basin: keep the bank's 3 km slab from surfacing in the grass.
-  lawn.polygonOffset = true
-  lawn.polygonOffsetFactor = -1
-  lawn.polygonOffsetUnits = -1000
-  lawn.onBeforeCompile = (s) => {
-    s.uniforms.weather = { value: finishes.smudge }
-    s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=uv;')
-    // uv.x carries metres plus nothing else; the slice level rides in red.
-    s.fragmentShader =
-      'uniform sampler2D weather;\n' +
-      s.fragmentShader
-        .replace(
-          '#include <map_fragment>',
-          `float level=vColor.r;
-         vec2 plot=vMapUv;
-         vec4 blade=texture2D(map,plot*2.03);
-         float patches=texture2D(weather,plot*.11).r-.35;
-         float worn=texture2D(weather,plot*.43+.3).r-.35;
-         if(level>.01&&blade.r<level+.1*worn)discard;
-         vec3 cool=vec3(.078,.115,.032),warm=vec3(.21,.235,.075);
-         diffuseColor.rgb=mix(cool,warm,clamp(blade.g*.75+.5*patches+.1,0.,1.));
-         diffuseColor.rgb*=mix(.4,1.18,level)*(1.+.5*patches);`,
-        )
-        .replace('#include <color_fragment>', '')
-  }
-  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf, lawn })
+  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf })
 }

@@ -5,7 +5,7 @@
 - The boxed evergreens at the glove pavilion are full, narrow columns of small nodding sprays round a dark heart (A47967S, A47096S). Clipped heads in boxes carry finer tufts.
 - The shrubs behind the red trellis are a new species, `screen`, with leaves of 5 cm. They stand 40 cm further back, so the rosettes show.
 - The lane by the wine tower runs under small-leaved trees (A45415).
-- Seven great trees rise from the lower quay before the wall (`quayPlanes` in `src/landscape.ts`). Bearings and tops come from A45420S. In 750 a forked tree also stands on the lower quay, on the other side of the bridge.
+- The trees of the lower quay (`quayGrove` in `src/quayGarden.ts`, placed from the air photograph) are loose elms now, each with its own height up to 25 m. A45420S shows separate crowns of very different heights. In 750 one stands with two great limbs on the northern bank.
 - The bounced light of the grounds replaces the ambient light, so the shade between the leaves of every bed, hedge and shrub had been lost there. It is applied after that now.
 - `src/treeFeet.ts` heaps bare earth over the roots of every tree and under the shrubs of the Japanese garden (`soil` in `src/gardens.ts`). It is one draw call with soft edges.
 
