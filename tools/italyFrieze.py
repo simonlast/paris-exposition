@@ -92,7 +92,9 @@ def flat(w, valid, k=61):
     l = cv2.GaussianBlur(c.mean(-1).astype(np.float32), (0, 0), 1.2)
     dev = np.sqrt(cv2.GaussianBlur((l - 1) ** 2, (0, 0), 45))
     gain = np.clip(0.36 / np.maximum(dev, 0.05), 1, 1.9)[..., None]
-    return np.clip(1 - (1 - c) * gain, 0.02, 1.25)
+    # Stretch the tone alone. Channel by channel, dark rust would end up black.
+    tone = np.maximum(c.mean(-1, keepdims=True), 1e-3)
+    return np.clip(c * np.clip(1 - (1 - tone) * gain, 0.035, 1.25) / tone, 0, 1.25)
 
 
 def wall(xs):
@@ -419,17 +421,31 @@ D = D * (1 - t) + cv2.resize(np.tile(loose, (2, 1, 1))[:1638, :1638], (n, n), in
 sides = [panel(3.36, 5.8, window, 3).transpose(1, 0, 2), panel(1.58, 2.46, bay, 4)]
 
 
-def finish(a, chroma=1.9, gam=1.15):
+def finish(a, chroma=1.9, gam=1.15, birds=()):
     """Silver leaves stay grey. Only real colour, birds and fruit, is lifted."""
     m = a.mean(-1, keepdims=True)
     d = a - m
-    strong = cv2.GaussianBlur(np.abs(d).max(-1), (0, 0), 3)[..., None]
-    d *= np.clip((strong - 0.045) / 0.05, 0, 1)
+    # Judged against the tone, or the dark bodies of the birds would turn grey.
+    strong = cv2.GaussianBlur(np.abs(d).max(-1) / (m[..., 0] + 0.06), (0, 0), 2.5)[..., None]
+    keep = np.clip((strong - 0.15) / 0.12, 0, 1)
+    # The large birds keep the plate's faint colour too: rust bellies, olive wings.
+    # Its starch grains are averaged out first.
+    if birds:
+        near = np.zeros(a.shape[:2], np.float32)
+        for x0, y0, x1, y1 in birds:
+            near[y0:y1, x0:x1] = 1
+        near = cv2.GaussianBlur(near, (0, 0), 9)[..., None]
+        soft = cv2.GaussianBlur(d, (0, 0), 3)
+        dark = np.clip((0.42 - cv2.GaussianBlur(m[..., 0], (0, 0), 2)) / 0.12, 0, 1)[..., None]
+        d = d * (1 - near) + soft * near
+        keep = np.maximum(keep, near * dark)
+        chroma = chroma * (1 - 0.2 * near)
+    d *= keep
     return np.clip(m**gam + d * chroma, 0, 1.1)
 
 
 at = np.ones((3072, 2048, 3), np.float32) * 0.8
-at[:944] = finish(B)
+at[:944] = finish(B, birds=[(480, 590, 750, 860), (795, 590, 1010, 860), (1225, 225, 1345, 315)])
 at[1024:2048, :1024] = finish(D.astype(np.float32), 0.7)
 at[1024:1536, 1024:] = finish(BF.astype(np.float32), 1.6, 1.2)
 at[2048:] = finish(loose)

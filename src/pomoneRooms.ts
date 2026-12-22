@@ -79,9 +79,10 @@ function lid(key: string, points: Point[], y: number, tone: number) {
 const drape = (caught: boolean) =>
   sheet(
     54,
-    16,
+    40,
     (u, v) => {
-      const gather = caught ? 1 - 0.52 * Math.exp(-(((v - 0.3) / 0.2) ** 2)) : 1
+      // Nearly straight, drawn in only low down.
+      const gather = !caught ? 1 : v > 0.24 ? 1 - 0.36 * ((1 - v) / 0.76) ** 2.2 : 0.64 + 0.12 * ((0.24 - v) / 0.24) ** 0.7
       const fold = Math.sin(u * 44 + 1.6 * Math.sin(u * 9)) * (0.5 + 0.3 * Math.sin(u * 17))
       return [u * gather, v, 0.045 * fold]
     },
@@ -492,7 +493,7 @@ function salon(extra: Extras) {
   ring(plan, (l, i) => {
     if (i !== 3) {
       paper(extra, l, 0.12, top - 0.12, 'silk', 1.1, 1.1)
-      box(0, 0, -0.05, l, 3.5, 0.06, ebony)
+      box(0, 0, -0.05, l + 0.1, 3.5, 0.06, ebony)
     }
     finish('timber', () => box(0, 0, 0.012, l, 0.13, 0.03, ebony))
     finish('coat', () => {
@@ -504,6 +505,29 @@ function salon(extra: Extras) {
     relief('pomone-vine', vine, 0, top - 0.33, 0.012, l, 0.3, 1, 0xffffff)
   })
   lid('pomone-salon-lid', plan, 3.52, 0xe8dcc2)
+  // Small gold sprigs all over the ceiling. Official report, plate 30.
+  relief(
+    'pomone-salon-sprigs',
+    () => {
+      const parts: T.BufferGeometry[] = []
+      for (let i = -8; i <= 8; i++)
+        for (let j = 0; j < 9; j++) {
+          const x = i * 0.42 + (j % 2) * 0.21,
+            z = -5.75 - j * 0.42
+          if (Math.abs(x) > 3.45 || Math.hypot(x, z + 7.5) < 0.75) continue
+          for (const [u, w] of [[-0.022, 0.03], [0.022, 0.03], [0, 0.05]])
+            parts.push(painted(new T.CircleGeometry(w / 2, 5).scale(0.6, 1, 1).rotateZ(-u * 30).rotateX(Math.PI / 2).translate(x + u, 3.514, z), 0xa98242))
+        }
+      return fuse(...parts)
+    },
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
   for (const [x, w] of [
     [-3.02, 0.36],
     [-1.08, 1.04],
@@ -517,7 +541,7 @@ function salon(extra: Extras) {
   // Three tall windows with sheer blinds behind plum hangings.
   for (const x of [-2.16, 0, 2.16]) {
     extra.light(1.14, 2.98, 0.62, x, 0.02, -9.73, 9)
-    for (const s of both) hanging(x + s * 0.68, 0.02, -9.6, 0.5, 2.96, plum, -s)
+    for (const s of both) hanging(x + s * 0.68, 0.02, -9.6, 0.42, 2.96, plum, -s)
     box(x, 2.94, -9.62, 1.36, 0.05, 0.06, gilt)
   }
   for (const s of both) {
@@ -648,6 +672,45 @@ const cloche = () =>
     (_x, y) => (y < 0.012 ? 0xa9824a : 0xf6e9c9),
   )
 const leafTone = 0xd8bd8b
+// The outline of a room moved inwards. The open ends slide along their walls.
+function inset(plan: Point[], d: number): Point[] {
+  const way = plan.slice(1).map(([x, z], i) => {
+    const [a, b] = plan[i],
+      l = Math.hypot(x - a, z - b)
+    return [(x - a) / l, (z - b) / l]
+  })
+  return plan.map(([x, z], i) => {
+    const p = way[Math.max(0, i - 1)],
+      q = way[Math.min(way.length - 1, i)]
+    const nx = -p[1] - q[1],
+      nz = p[0] + q[0]
+    const k = (2 * d) / (nx * nx + nz * nz)
+    return [x + nx * k, z + nz * k]
+  })
+}
+function bands(plan: Point[], top: number) {
+  const parts: T.BufferGeometry[] = []
+  const strip = (from: number, y0: number, to: number, y1: number, tone: number) => {
+    const p = inset(plan, from),
+      q = inset(plan, to)
+    for (let i = 1; i < plan.length; i++)
+      parts.push(
+        sheet(8, 1, (u, v) => {
+          const [a, b] = v ? [q[i - 1], q[i]] : [p[i - 1], p[i]]
+          return [a[0] + (b[0] - a[0]) * u, v ? y1 : y0, a[1] + (b[1] - a[1]) * u]
+        }, tone),
+      )
+  }
+  for (let k = 0; k < 3; k++) {
+    const y = top + k * 0.13,
+      d = 0.2 + k * 0.2
+    const tone = [0xe5d6b6, 0xeadec2, 0xf0e6cd][k]
+    strip(k ? d - 0.2 : 0, y, d, y, tone)
+    strip(d, y, d, y + 0.022, 0x4a3324)
+    strip(d, y + 0.022, d, y + 0.13, tone)
+  }
+  return fuse(...parts)
+}
 function dining(extra: Extras) {
   const plan: Point[] = [
     [5.26, -2.9],
@@ -665,35 +728,23 @@ function dining(extra: Extras) {
   ring(plan, (l, i) => {
     if (i !== 1 && i !== 3) paper(extra, l, 0.2, top - 0.2, 'leaf', 1.42, 2.63)
     // Solid backs, open only behind the great window.
-    if (i !== 3) box(0, 0, -0.05, l, 3.5, 0.06, rosewood)
+    if (i !== 3) box(0, 0, -0.05, l + 0.1, 3.5, 0.06, rosewood)
     else {
-      for (const s of both) box((s * (l / 2 + 1.54)) / 2, 0, -0.05, l / 2 - 1.54, 3.5, 0.06, rosewood)
+      for (const s of both) box((s * (l / 2 + 1.59)) / 2, 0, -0.05, l / 2 - 1.49, 3.5, 0.06, rosewood)
       box(0, 2.6, -0.05, 3.1, 0.9, 0.06, rosewood)
     }
     finish('timber', () => box(0, 0, 0.012, l, 0.2, 0.03, rosewood))
-    // The ceiling steps up in three lit bands, edged with a dark line.
-    finish('coat', () => {
-      for (let k = 0; k < 3; k++) {
-        box(
-          0,
-          top + k * 0.13,
-          0.12 + k * 0.24,
-          l + 0.1 - k * 0.3,
-          0.13,
-          0.24 + k * 0.48,
-          [0xe5d6b6, 0xeadec2, 0xf0e6cd][k],
-        )
-        box(0, top + k * 0.13 - 0.004, 0.245 + k * 0.48, l + 0.1 - k * 0.4, 0.02, 0.014, 0x4a3324)
-      }
-    })
   })
+  // The ceiling steps up in three lit bands, edged with a dark line. Each band
+  // keeps its distance from the walls, so the lines meet at every corner.
+  finish('coat', () => relief('pomone-dining-steps', () => bands(plan, top), 0, 0, 0, 1, 1, 1, 0xffffff))
   lid('pomone-dining-lid', plan, 3.42, 0xf0e6cd)
   // The great window: a pale blind between dark hangings, flowers on the sill.
   group(9.72, 0, 0, 90, () => {
     for (const s of both)
       group(s * 2.52, 0, 0.004, 0, () => paper(extra, 1.36, 0.2, top - 0.2, 'leaf', 1.42, 2.63))
     group(0, 0, 0.004, 0, () => paper(extra, 3.72, 2.62, top - 2.62, 'leaf', 1.42, 2.63))
-    extra.light(3.1, 2.3, 0.55, 0, 0.34, 0.01)
+    extra.light(3.1, 2.3, 0.5, 0, 0.34, 0.01, 22)
     for (const s of both) {
       relief('pomone-drape-1', () => drape(true), s * 1.86 - 0.22, 0.02, 0.09, 0.44, 2.62, 1, 0x3f2a26)
       box(s * 2.45, 1.75, 0.05, 0.03, 0.05, 0.1, gilt)

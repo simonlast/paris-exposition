@@ -71,8 +71,10 @@ function solid(outline: [number, number][], length: number) {
   g.clearGroups()
   return g
 }
-// The garden porch, a clipped arch. Its front lip narrows the opening: in
-// A47096S the tiles run on behind it, to a third row of leaves on the right.
+// The garden porch, a clipped arch, as deep as one whole tile. Its thin front lip
+// narrows the opening: in A47096S the tiles run on behind it, to a third row of
+// leaves on the right, and A47967S sees them on the cheek right up to it.
+export const porchDepth = 0.865
 function arch(half: number, spring: number, shoulder: number, head: number, length: number) {
   return solid(
     [
@@ -92,8 +94,8 @@ function arch(half: number, spring: number, shoulder: number, head: number, leng
     length,
   )
 }
-export const gantLip = () => arch(1.45, 3.42, 0.83, 4, 0.47)
-export const gantPorch = () => arch(1.66, 3.47, 0.93, 4.05, 0.55)
+export const gantLip = () => arch(1.45, 3.42, 0.83, 4, 1.02 - porchDepth)
+export const gantPorch = () => arch(1.66, 3.47, 0.93, 4.05, porchDepth)
 // Either side of it the wall comes forward to a blunt prow. A45593S sees both
 // faces, A47096S gives the depth. With `side`, the face towards the porch stops
 // short behind its cheek.
@@ -215,9 +217,9 @@ export function gantRain(wide: number, seed: number) {
   return painted(g)
 }
 
-// A lamp globe 40 cm across, held in a turned bronze collar that stands on
+// A lamp globe 32 cm across, 40 px in A47967S, held in a turned bronze collar that stands on
 // y = 0. In A47967S the glass all but touches the coping. The collar is inferred.
-export const globe = { r: 0.2, sunk: 0.018, collar: 0.05 }
+export const globe = { r: 0.16, sunk: 0.018, collar: 0.05 }
 export function gantGlobe() {
   const { r, sunk, collar } = globe
   const profile: [number, number, number][] = [

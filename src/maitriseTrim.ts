@@ -28,6 +28,7 @@ import {
 } from 'three'
 import { box, beam, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
+import { dice } from './southKit.ts'
 import { post } from './maitriseGoods.ts'
 import { walk } from './galerie/layout.ts'
 
@@ -132,6 +133,32 @@ function bowedFlight() {
       },
       left,
       0,
+      south,
+      1,
+      1,
+      1,
+      0xe2dac9,
+    )
+    // A rounded nosing whose shadow draws each step. A47095.
+    relief(
+      'maitrise-nosing-' + i,
+      () => {
+        const n = 20
+        const edge = (d: number) =>
+          Array.from({ length: n + 1 }, (_, k) => {
+            const x = left + ((right - left) * k) / n
+            return new Vector2(x - left, -(bowed(x) + d))
+          })
+        return new ExtrudeGeometry(new Shape([...edge(out - 0.12), ...edge(out + 0.035).reverse()]), {
+          depth: 0.032,
+          bevelEnabled: true,
+          bevelSize: 0.008,
+          bevelThickness: 0.008,
+          bevelSegments: 2,
+        }).rotateX(-Math.PI / 2)
+      },
+      left,
+      ((i + 1) * height) / count - 0.038,
       south,
       1,
       1,
@@ -314,6 +341,36 @@ function planter(x: number, z: number, bearing: number) {
   })
 }
 const white = 0xf0ece2
+// The two loose dark spires against the south wall. Boughs stand out in uneven
+// tiers with the wall showing between them, and the tip leans. A47095.
+function fir(x: number, z: number, r: number, h: number, y: number, seed: number) {
+  const roll = dice(4709 + seed)
+  drum(x, y, z, 0.035, h * 0.9, 0x4a3b2c, 6, 0.3)
+  const tufts: Seedling[] = []
+  for (let up = 0.18, k = 0; up < h; k++) {
+    const t = up / h
+    const reach = r * (1 - t) ** 0.75 * (0.72 + 0.5 * roll()) + 0.05
+    const a = k * 2.4 + 0.5 * roll()
+    const lean = 0.06 * h * t * t
+    for (let d = 0.12; d <= reach + 0.06; d += 0.13) {
+      const e = d / (reach + 0.06)
+      tufts.push({
+        x: x + d * Math.cos(a) + lean,
+        y: y + up + 0.3 * d - 0.22 * d * e + 0.03 * roll(),
+        z: z + d * Math.sin(a),
+        size: 0.62 + 0.28 * roll(),
+        height: 0.85 + 0.35 * roll(),
+        turn: 6.3 * roll(),
+        tilt: new Vector3(0.85 * Math.cos(a), 0.75, 0.85 * Math.sin(a)).normalize(),
+        shade: 0.75 * (1 - e),
+        colour: roll() < 0.3 ? 0xc3d2b4 : 0xa9bfa4,
+      })
+    }
+    up += (0.05 + 0.04 * roll()) * (1 + 0.6 * t)
+  }
+  for (let i = 0; i < 4; i++) tufts.push({ x: x + 0.06 * h, y: y + h - 0.32 + 0.09 * i, z, size: 0.4, height: 1.1, turn: i * 2 })
+  grow('yew', tufts)
+}
 function planting() {
   // Pair of upright trees, then lower dense forms around the centre
   // light. The names of the plants in this particular bed are uncertain.
@@ -364,6 +421,7 @@ function planting() {
     const y = (z > wall ? 0.114 : level(x)) - 0.01,
       h = tip - y
     if (i === 2) bush(x, z, 0.8, h, y)
+    else if (z > wall) fir(x, z, 0.3 + 0.1 * h, h, y, i)
     else conifer(x, z, 0.26 + 0.11 * h, h, y)
   }
   // Loose shrubs of every height fill in beneath.

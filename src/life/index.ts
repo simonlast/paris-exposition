@@ -2,8 +2,9 @@
 // the shared painted batches of kit.ts, and thinned with distance there.
 import * as T from 'three'
 import { grow } from '../bedding.ts'
-import { bush, globe, sow } from '../gardens.ts'
+import { bush, conifer, globe, sow } from '../gardens.ts'
 import { beam, placement, relief } from '../kit.ts'
+import { eastern, turf } from '../lambertSites.ts'
 import { groundHeight } from '../model.ts'
 import { foldedChair, ironChair, slatChair } from './chairs.ts'
 import { cafeTable, parkBench } from './seating.ts'
@@ -12,6 +13,7 @@ import {
   benches,
   boards,
   chests,
+  bellLamps,
   crates,
   kiosks,
   seats,
@@ -20,6 +22,7 @@ import {
   tables,
   type SeatKind,
 } from './sites.ts'
+import { tallLamp } from '../honour/street.ts'
 import { crate, kiosk, tub, trough, whiteBench } from './stands.ts'
 import { chest } from './street.ts'
 
@@ -62,8 +65,11 @@ export function life() {
     const y = groundHeight(x, z)
     relief('life-crate', crate, x, y, z, size, size * 0.98, size, 0xffffff)
     const soil = y + size * 0.93
-    if (plant === 'conifer')
-      grow('cypress', [{ x, y: soil, z, size: 1.25, height: (top - soil + y) / 2, turn: x * 7 + z }])
+    // Young cypresses left to grow, feathery and pointed. A47096S has daylight
+    // between the boughs, and the thin one shows its stem.
+    if (plant === 'conifer') conifer(x, z, (z > 145 ? 0.235 : 0.17 + 0.02 * Math.sin(z * 9)) * (top - soil + y), top - soil + y, soil)
+    else if (plant === 'fir')
+      grow('spruce', [{ x, y: soil, z, size: 0.34, height: (top - soil + y) / 6, turn: x * 7 + z }])
     else globe(x, z, 0.52, top - soil + y, soil - 0.03, 0.4)
   }
   for (const { x, z, top, width, seat: y } of standards) {
@@ -73,7 +79,8 @@ export function life() {
     globe(x + 0.02, z - 0.015, width, head, y + top - head)
   }
   for (const { x, z, facing } of signposts)
-    relief('life-signpost', signpost, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
+    relief('life-signpost', signpost, x, turf(x - eastern.x, z - eastern.z) - 0.04, z, 1, 1, 1, 0xffffff, facing - 180)
+  for (const { x, z, turn } of bellLamps) tallLamp(x, z, groundHeight(x, z), turn)
   for (const { x, z } of tables)
     relief('life-table', cafeTable, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, x * 70)
   for (const { x, z, facing } of benches)

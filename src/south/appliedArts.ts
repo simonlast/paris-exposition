@@ -35,7 +35,7 @@ const hedge = (x: number, y: number, z: number, w: number, h: number, d: number)
 const wall = 0xebe7de,
   pale = 0xf3efe7,
   shade = 0xc2bcb0,
-  slate = 0x8d8f94,
+  slate = 0xa7a9ac,
   iron = 0x4a4540
 const base = 0.35,
   front = 7.7
@@ -43,7 +43,7 @@ const base = 0.35,
 const slates = (u: number, v: number) =>
   mix(
     slate,
-    0x7c7f86,
+    0x94979c,
     noise(u * 7.3, v * 9.1) + (Math.abs(v * 6.2 - Math.round(v * 6.2)) < 0.2 ? -0.7 : 0),
   )
 // Flutes 1 m wide, ten to the metre, 1 m tall and ready to stretch.
@@ -270,7 +270,7 @@ function gable() {
           ]
         },
         pale,
-        s < 0,
+        s > 0,
       ),
     )
   }
@@ -407,25 +407,45 @@ function bayRoof() {
     ),
   )
 }
-// Slate sweep along the building, high at the middle and lifting at the ends.
-const ridge = (x: number) => 6.82 + 1.45 * ease(5.3, 1.9, Math.abs(x))
-const mainRoof = () =>
-  sheet(
-    60,
-    90,
+// The main roof is one narrow slated arm from end to end, steep on both sides,
+// which swells into an eight-sided hub where the gables cross it. Its ridge was
+// measured twice, from A47971S and A45557S (within 0.4 m of each other), and the
+// air photograph gives its width. Metres from the middle and height, before K.
+const ridgeLine = new T.CatmullRomCurve3(
+  [
+    [0, 9.75],
+    [1.6, 9.12],
+    [2.5, 8.68],
+    [3.9, 8.03],
+    [5.3, 7.7],
+    [7.4, 7.5],
+  ].map(([x, y]) => new T.Vector3(x / K, y / K, 0)),
+)
+const roofEnd = 7.4 / K
+function mainRoof() {
+  const spine = Array.from({ length: 61 }, (_, i) => ridgeLine.getPoint(i / 60))
+  const ridge = (x: number) => {
+    const d = Math.abs(x)
+    const i = Math.max(
+      1,
+      spine.findIndex((q) => q.x >= d),
+    )
+    const p = spine[i - 1],
+      q = spine[i] ?? p
+    return p.y + ((q.y - p.y) * (d - p.x)) / Math.max(1e-6, q.x - p.x)
+  }
+  return sheet(
+    110,
+    44,
     (u, v) => {
-      // Steep to the front, then nearly flat across the depth.
-      const t = Math.min(1, v / 0.7),
-        x = (u - 0.5) * 2 * (6.35 + 0.4 * t)
-      return [
-        x,
-        4.0 + (ridge(x) - 4.0) * t + Math.max(0, v - 0.7) * 0.5,
-        v < 0.7 ? 6.95 - 0.95 * t ** 0.8 : 6 * (1 - (v - 0.7) / 0.3),
-      ]
+      const x = (u - 0.5) * 2 * roofEnd * 0.999,
+        deep = (2.3 + 1.7 * ease(4.3, 2.3, Math.abs(x) * K)) / K
+      return [x, 3.85 + (ridge(x) - 3.85) * (v ** 0.93 * 0.9 + 0.1 * v ** 3), deep * (1 - v)]
     },
     (x, y) => slates(x, y),
     false,
   )
+}
 function crossRoof() {
   const parts: T.BufferGeometry[] = []
   for (const s of both)
@@ -603,13 +623,16 @@ export function appliedArts() {
       ring.map(([x, z]) => new T.Vector2(x + Math.sign(x) * out, -z - Math.sign(z) * out)),
     )
     return painted(
-      new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y, 0),
+      new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false })
+        .rotateX(-Math.PI / 2)
+        .translate(0, y, 0),
       tone,
     )
   }
   relief(
     'ama-core',
-    () => fuse(slice(0, base, 0.1, shade), slice(base, 3.5, -0.3, 0x7d766c), slice(3.8, 0.14, -0.05, shade)),
+    () =>
+      fuse(slice(0, base, 0.1, shade), slice(base, 3.5, -0.3, 0x7d766c), slice(3.8, 0.14, -0.05, shade)),
     0,
     0,
     0,
@@ -641,7 +664,6 @@ export function appliedArts() {
         box(0, base, -0.12, 3.02, 3.45, 0.24, wall)
         box(0, 3.78, 0.05, 3.02, 0.16, 0.24, pale)
         rail(-1.48, 1.48)
-        for (const x of [-1, 0, 1]) fluted(x, base, 0.004, 0.9, 3.4)
       })
     })
   for (const face of [90, 270])
@@ -655,14 +677,18 @@ export function appliedArts() {
           () => {
             const s = new T.Shape(
               [
-                [-6, 3.8],
-                [6, 3.8],
-                [5.9, 7.0],
-                [-5.9, 7.0],
+                [-2.85, 3.8],
+                [2.85, 3.8],
+                [0.5, 8.62],
+                [-0.5, 8.62],
               ].map(([x, y]) => new T.Vector2(x, y)),
             )
             return painted(
-              new T.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: false }).translate(0, 0, -1.15),
+              new T.ExtrudeGeometry(s, { depth: 0.45, bevelEnabled: false }).translate(
+                0,
+                0,
+                roofEnd - side - 0.25,
+              ),
               pale,
             )
           },
@@ -682,11 +708,12 @@ export function appliedArts() {
   for (const s of both)
     for (const face of [0, 180])
       group(0, 0, 0, face, () =>
-        relief('ama-dormer', dormer, s < 0 ? -3.45 : 2.9, 4.95, 7.0, 1, 1, 1, 0xffffff),
+        relief('ama-dormer', dormer, s < 0 ? -4.0 : 3.45, 5.5, 3.9, 1.17, 1.17, 0.9, 0xffffff),
       )
-  box(1.5, 7, 0.4, 0.1, 1.9, 0.1, pale)
-  relief('ama-rotunda', rotunda, 6.95, 0, 6.7, 1, 1, 1, 0xffffff)
-  hedge(8.5, 0, 8.1, 2.6, 1.1, 0.8)
+  box(1.5, 9.6, 0.4, 0.1, 2.2, 0.1, pale)
+  // A47971S and A45557S disagree by about 0.6 m here. This lies between them.
+  relief('ama-rotunda', rotunda, 6.6, 0, 7.2, 1.08, 1.03, 1.08, 0xffffff)
+  hedge(8.1, 0, 8.75, 2.6, 0.7, 0.6)
   // The clipped lawn and wired hedge between the front and the garden path.
   relief(
     'ama-lawn',
@@ -721,5 +748,5 @@ export function appliedArts() {
   hedge(0, 0, 16.6, 15.6, 0.53, 0.36)
   for (let i = 0; i <= 25; i++) box((i / 25 - 0.5) * 15.6, 0, 16.82, 0.02, 0.56, 0.02, iron)
   for (const y of [0.545, 0.03]) box(0, y, 16.82, 15.6, 0.02, 0.02, iron)
-  for (const x of [-7.6, 7.6]) planted('ball', x * K, 0.35, 15.4 * K, 0.7, 0.74, 0.7)
+  for (const x of [-7.6, 7.6]) planted('ball', x * K, 0.35, 15.4 * K, 0.5, 0.5, 0.5)
 }

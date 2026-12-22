@@ -35,6 +35,8 @@ vec3 zoneAt(vec2 p){
   // Past the chart its last column runs on. The drive of the Cours-la-Reine
   // ends before the ring of the Porte de la Concorde.
   z.x=mix(z.x,8.,smoothstep(314.,322.,p.x)*step(p.y,0.));
+  // West of it lies open ground, without the walls that stand at its edge.
+  z.z=mix(8.,z.z,smoothstep(${(chart.x - 2).toFixed(1)},${(chart.x + 1).toFixed(1)},p.x));
   return vec3(z.x,min(z.y,quaySetts(p)),z.z);
 }
 ${footwayGLSL}

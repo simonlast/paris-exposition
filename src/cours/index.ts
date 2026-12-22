@@ -1,6 +1,10 @@
+import { flowers, horticulture } from '../albert/horticulture.ts'
+import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { africaFrame, africaPavilion } from '../albert/africa.ts'
+import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
 import { thinsBy } from '../renderer/joined.ts'
-import { within } from '../kit.ts'
+import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
@@ -10,6 +14,8 @@ import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
+import { monacoGarden } from './monacoGarden.ts'
+import { monacoPool } from './monacoPlan.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
@@ -119,6 +125,7 @@ export const coursForms = {
   Czechoslovakia: () => czechPavilion(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
+  'Monaco garden': () => monacoGarden(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
   "L'Esprit Nouveau curtains": () => espritCurtains(),
@@ -134,6 +141,11 @@ export const coursForms = {
   'Porte de Latour-Maubourg': () => porteMaubourg(93),
   'Porte Victor-Emmanuel III': () => porteVictor(94),
   'Porte Albert Ier': porteAlbert,
+  // The Cours Albert Ier, see src/albert.
+  Horticulture: horticulture,
+  Afrique: africaPavilion,
+  Maghreb: maghrebPavilion,
+  'Maghreb green': maghrebGreen,
   'Fence stretch': fenceStretch,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
@@ -208,7 +220,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
   add('Japan', frames.japan)
-  add('Monaco', frames.monaco)
+  add('Monaco', frames.monaco, true)
+  add('Monaco garden', frames.monaco, true)
   within(frames.monaco, sgraffiti)
   within(frames.monaco, monacoChairs)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
@@ -227,6 +240,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Halte-relais'](), halteLawn)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
+  add('Horticulture', hallFrame())
+  add('Afrique', africaFrame())
+  add('Maghreb', maghrebFrame())
+  add('Maghreb green', maghrebFrame())
+  within(maghrebFrame(), maghrebTiles)
+  within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
   // The far banks share one stretch of boards.
@@ -274,4 +293,10 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       .premultiply(frames.sweden),
   )
   scene.add(water)
+  const { x0, x1, z0, z1, notch, y } = monacoPool
+  const basin = stillWater(x1 - x0, z1 - z0, { corner: notch, reach: 16 })
+  basin.applyMatrix4(
+    new T.Matrix4().makeTranslation((x0 + x1) / 2, y, (z0 + z1) / 2).premultiply(frames.monaco),
+  )
+  scene.add(basin)
 }

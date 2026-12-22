@@ -41,6 +41,7 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
+import { cutters } from './renderer/refine'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -163,7 +164,18 @@ export async function world(
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
-  if (!probe?.apart) joinParts(renderer, scene)
+  // Ends when every shape is cut. The pieces then come in one set a frame.
+  let refined = Promise.resolve()
+  if (!probe?.apart) {
+    // The new core: "new" cuts shapes while people walk, "ready" before the first view.
+    const core = new URLSearchParams(location.search).get('core')
+    const joined = joinParts(renderer, scene, !!core)
+    if (core) {
+      const { cut, end } = cutters()
+      refined = joined.refine(cut, core === 'ready').finally(end)
+      if (core === 'ready') await refined
+    }
+  }
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
@@ -406,5 +418,5 @@ export async function world(
     prepareRest?.()
     prepareRest = undefined
   }
-  return draw
+  return Object.assign(draw, { settled: () => refined })
 }

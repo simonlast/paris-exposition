@@ -39,7 +39,7 @@ import {
 
 const plaster = 0xd8cdb8,
   shadeSide = 0xc8bca4,
-  ceiling = 0x8a7355,
+  ceiling = 0x4a3a2b,
   plinth = 0x2b2420,
   iron = 0x2d2622,
   bronze = 0x5b4630,
@@ -93,18 +93,23 @@ export class Extras {
     turn(g)
     this.add('rooms', g)
   }
-  // Thin cloth against the light. `tone` is its brightness.
+  // Thin cloth against the light. `tone` is its brightness. Folded cloth shows
+  // the shadow of the glazing bars behind it.
   // Through plain glass the garden darkens the lower part.
   light(w: number, h: number, tone: number, x = 0, y = 0, z = 0, folds = 0, garden = false) {
-    const n = folds ? folds * 6 : 1
-    const g = new T.PlaneGeometry(w, h, n, 6).translate(x, y + h / 2, z)
+    const n = folds ? folds * 6 : 1,
+      rows = folds ? 72 : 6
+    const g = new T.PlaneGeometry(w, h, n, rows).translate(x, y + h / 2, z)
     const c = new Float32Array(g.attributes.position.count * 3)
     for (let i = 0; i < c.length / 3; i++) {
       const u = i % (n + 1),
-        v = Math.floor(i / (n + 1)) / 6
+        v = Math.floor(i / (n + 1)) / rows
       const k =
         tone * (1 - 0.13 * v) * (folds ? 0.86 + 0.14 * Math.cos(u * 1.047 + 2 * Math.sin(u * 0.31)) : 1)
-      const low = garden ? 0.4 + 0.6 * ease(0.75, 0.35, v) : 1
+      const bar = folds
+        ? 1 - 0.3 * Math.max(...[0.22, 0.46, 0.7].map((q) => Math.exp(-(((v - q) / 0.011) ** 2)))) - 0.26 * Math.exp(-(((u / n - 0.5) / 0.03) ** 2))
+        : 1
+      const low = bar * (garden ? 0.4 + 0.6 * ease(0.75, 0.35, v) : folds ? 0.62 + 0.38 * ease(0.95, 0.35, v + 0.05 * Math.sin(u * 0.4)) : 1)
       c.set([k * low, k * 0.95 * low ** 0.8, k * 0.84 * low ** 1.2], i * 3)
     }
     g.setAttribute('color', new T.BufferAttribute(c, 3))
@@ -256,14 +261,14 @@ function gallery() {
     )
     relief(
       'pomone-reeds',
-      () => round(arc(0.115, 4.085, 0.1, Math.PI * 1.5, Math.PI * 0.45, 36, 6), true),
+      () => round(arc(0.09, 4.1, 0.135, Math.PI * 1.62, Math.PI * 0.4, 63, 9), true),
       0,
       0,
       0,
       1,
       1,
       1,
-      0x9c8866,
+      0x8a7452,
     )
     relief(
       'pomone-cove',
@@ -324,8 +329,8 @@ function gallery() {
     const [x, z] = ring.at((k + 0.5) / ties, 0.1),
       [X, Z] = ring.at((k + 0.5) / ties, 0)
     group(x, 0, z, (Math.atan2(x - X, Z - z) * 180) / Math.PI, () => {
-      relief('pomone-tie', tie, 0, 4.075, 0, 1.15, 1.15, 1.15, 0xe6dcc6)
-      box(0, 3.925, 0.09, 0.07, 0.085, 0.045, 0xf0e8d8)
+      relief('pomone-tie', tie, 0, 4.1, 0.01, 1.3, 1.36, 1.36, 0xcbbc9c)
+      box(0, 3.925, 0.1, 0.1, 0.075, 0.03, 0xe0d5bd)
     })
   }
   rail()
@@ -341,7 +346,8 @@ function gallery() {
     1,
     0x6a4a3c,
   )
-  finish('timber', () =>
+  // Dark lacquer, even in tone.
+  finish('coat', () =>
     relief('pomone-ceiling', () => level(hallOutline(), 0.18, -1), 0, 3.85, 0, 1, 1, 1, ceiling),
   )
 }
@@ -875,15 +881,15 @@ function fountain(extra: Extras) {
   relief('pomone-tiers', tiers, 0, 0.14, 0, 1, 1, 1, 0xffffff)
   // The jet falls back in a few thin arcs.
   const roll = dice(4)
-  for (let k = 0; k < 9; k++) {
+  for (let k = 0; k < 34; k++) {
     const a = roll() * 6.3,
-      reach = 0.03 + 0.05 * roll(),
+      reach = 0.025 + 0.08 * roll(),
       top = 0.2 + 0.12 * roll()
     let last: V3 = [0, 1.19, 0]
     for (let i = 1; i <= 7; i++) {
       const t = i / 7
       const next: V3 = [reach * t * Math.sin(a), 1.19 + top * 4 * t * (1 - t), reach * t * Math.cos(a)]
-      beam(...last, ...next, 0.0035, 0.0035, 0xf4f5f0)
+      beam(...last, ...next, 0.0017, 0.0017, 0xe9ece8)
       last = next
     }
   }
@@ -977,8 +983,9 @@ const tiers = () => {
     const n = sides * 6
     const hollow = (u: number) => 1 - 0.035 * Math.abs(Math.sin(u * sides * Math.PI))
     const tone = (x: number, y: number, z: number) => {
-      const w = Math.sin(y * 23 + 3 * Math.sin(x * 19 + z * 7) + z * 11)
-      return w > 0.93 ? 0xa98d68 : w > 0.6 ? 0xc6ab83 : 0xd2b993
+      // Fine veins run up the stone.
+      const w = Math.sin(Math.atan2(x, z) * 17 + 2.4 * Math.sin(y * 5 + 3 * x) + 1.1 * Math.sin(y * 17))
+      return w > 0.95 ? 0xbdaa8c : w > 0.7 ? 0xd3c6ac : 0xdfd4be
     }
     parts.push(
       sheet(
@@ -1056,7 +1063,7 @@ const planter = () => {
 }
 
 // ------------------------------------------------------------ the showcases
-const wood = 0x6d5238
+const wood = 0x4a3323
 function showcases(extra: Extras) {
   let seed = 0
   for (const z of [-1.77, 2.0])
@@ -1086,9 +1093,9 @@ const festoon = () => {
           const d = Math.hypot(x - fx, y - fy) / fr
           if (d < 1) h = Math.max(h, 0.25 + 0.75 * Math.sqrt(1 - d * d))
         }
-      return [x * 0.105, y * 0.135, 0.022 * h]
+      return [x * 0.105, y * 0.135, 0.036 * h]
     },
-    (_x, _y, z) => (z > 0.017 ? 0x9c7b4a : z > 0.01 ? 0x6b5233 : 0x2e2419),
+    (_x, _y, z) => (z > 0.028 ? 0x86683d : z > 0.016 ? 0x54402a : 0x231b13),
   )
 }
 const tassel = () =>
@@ -1130,31 +1137,31 @@ const rosette = () => {
 function showcase(extra: Extras, seed: number) {
   const w = 0.69,
     h = w / 2
-  finish('timber', () => {
+  finish('paint', () => {
     for (const a of both)
       for (const b of both) {
-        box(a * (h - 0.018), 0.05, b * (h - 0.018), 0.034, 0.77, 0.034, wood)
+        box(a * (h - 0.018), 0.05, b * (h - 0.018), 0.022, 0.77, 0.022, wood)
         drum(a * (h - 0.018), 0, b * (h - 0.018), 0.013, 0.06, bronze, 8)
-        box(a * (h - 0.014), 0.86, b * (h - 0.014), 0.03, 0.89, 0.03, wood)
+        box(a * (h - 0.014), 0.86, b * (h - 0.014), 0.02, 0.89, 0.02, wood)
         relief('pomone-tassel', tassel, a * (h - 0.004), 0.8, b * (h - 0.004), 1, 1, 1, 0xffffff)
       }
     // Foot, floor and the stepped lid with its cut corners.
     box(0, 0.8, 0, w + 0.03, 0.035, w + 0.03, wood)
-    box(0, 0.835, 0, w + 0.012, 0.03, w + 0.012, 0x7a5e41)
-    box(0, 1.745, 0, w + 0.014, 0.05, w + 0.014, wood)
-    box(0, 1.795, 0, w + 0.05, 0.022, w + 0.05, 0x7a5e41)
+    box(0, 0.835, 0, w + 0.012, 0.03, w + 0.012, 0x3d291c)
+    box(0, 1.755, 0, w + 0.01, 0.036, w + 0.01, wood)
+    box(0, 1.791, 0, w + 0.03, 0.01, w + 0.03, wood)
+    box(0, 1.801, 0, w + 0.042, 0.016, w + 0.05, 0x3d291c)
     box(0, 1.817, 0, w - 0.02, 0.022, w - 0.02, wood)
-    box(0, 1.839, 0, w - 0.1, 0.02, w - 0.1, 0x7a5e41)
+    box(0, 1.839, 0, w - 0.1, 0.02, w - 0.1, 0x3d291c)
   })
   for (let k = 0; k < 4; k++)
     group(0, 0, 0, k * 90, () => {
       for (const x of [-0.21, 0, 0.21])
         relief('pomone-festoon', festoon, x, 0.8, h - 0.012, 1, 1, 1, 0xffffff)
       box(0, 0.785, h - 0.014, w - 0.05, 0.016, 0.02, bronze)
-      // Two pairs of crossed rods, each with a flower where they meet.
+      // A pair of crossed rods with a flower where they meet.
       for (const [z, y] of [
         [h - 0.03, 0.4],
-        [h - 0.1, 0.44],
       ]) {
         beam(-0.31, 0.1, z, 0.31, 0.72, z, 0.0085, 0.0085, 0x5a4a3a)
         beam(0.31, 0.1, z, -0.31, 0.72, z, 0.0085, 0.0085, 0x5a4a3a)
