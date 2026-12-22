@@ -1,0 +1,110 @@
+# River and city
+
+<!-- Written by npm run record. Edit the JSON beside it instead. -->
+
+[All views](../climb.md)
+
+## 750
+
+**Pont Alexandre III · From the east** · matters 3 of 5
+
+| Photograph | release 8 |
+|---|---|
+| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> |
+| Outline score | 13 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The whole foreground is missing. The photograph has two tram tracks on gravel with a tram, a stone kerb and a sloping railing from the lower left to the right; the scene has only open water and a bare paved ledge at the far right.
+2. The camera is misplaced: it seems to stand too far out over the river. The quay should fill the lower right half, but in the scene it is a thin strip at the right edge, and the bridge shows its full span to the right bank.
+3. At right the photograph has large dark tree trunks with bare branches, a lamp post, rubble and a stone wall, with scaffolding and a stone pier behind. The scene has a clean wall with a glazed building above it, and no trunks, pier or scaffolding.
+
+## A45418
+
+**La Tamise and La Corne d’Or** · matters 3 of 5
+
+| Photograph | release 8 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> |
+| Outline score | 37 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. Left and centre, on the water: the photograph is filled by a large white houseboat with a ribbed dome, plus a smaller boat behind. The scene has only empty water and bare quay.
+2. The building under the two towers: the photograph shows a white block with a striped awning, a long flower-edged balcony and a solid base down to the quay. The scene shows a grey hall with arched windows on a timber trestle against a bare stone wall.
+3. The restaurant on the right: the photograph has a draped, painted awning with a scalloped edge, open bays with planted balconies, wavy lines on the wall and parasols under the arch. The scene has a stiff ribbed roof, a dark window grid, blank walls and an empty arch; it is also backlit and dull where the photograph is in bright sun.
+
+## A73765X
+
+**Champs-Élysées riverbank** · matters 4 of 5
+
+| Photograph | release 8 |
+|---|---|
+| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> |
+| Outline score | 55 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The pavilion by the bridge is incomplete. The photograph shows a white building with an open balcony, coloured trim, a patterned curved roof and arches below; the scene has a plain ribbed roof on a dark box half sunk behind the quay wall.
+2. The barge and quay in front are wrong. The photograph has a sloping gangway, a mast, round portholes, ropes and rough stone; the scene has no gangway or mast, and wooden barriers and a dark box stand in the way.
+3. The deck is thinly furnished, with a few dark chairs, where the photograph is packed with light openwork chairs. Its edge planting is large bright lettuce-like leaves instead of low, dark, fine-leaved plants.
+
+## A73764X
+
+**Invalides** · matters 5 of 5
+
+| Photograph | release 8 |
+|---|---|
+| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> |
+| Outline score | 63 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Right bank behind the columns: the photograph has a tall painted panel or gateway between the columns and the ornate roof of a large palace-like building at far right. The scene has plain apartment blocks and round trees instead.
+2. Bridge end at right: the photograph shows a second arch under the near column, in stone that continues to the right behind timber scaffolding. The scene has a blank wall there, darker brown posts and a row of bright green bushes that the photograph does not have.
+3. Barges and gilding: the photograph has a near barge painted all over in pale mixed colours, dark low planting and pale, dull gold horses. The scene has a solid red hull with a few yellow rings, bright green planting and strong orange-gold statues. The column carving is also reduced to thin, simple shapes.
+
+## A45420S
+
+**Poiret · gangway** · matters 3 of 5
+
+| Photograph | release 8 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> |
+| Outline score | 49 |
+
+**release 8, first look: 3 of 4 off**
+
+1. Far end of the quay, centre right: the photograph is crowded with the round striped 'Carrousel de la vie parisienne', a green timber pavilion, a tower, sheds and a long row of stepped fronts by the bridge. The scene has a bare quay wall, a few trees and a small white pavilion.
+2. Blue barge in front: the photograph shows a deck packed with blue chairs behind white panels, and a hull painted all over with pale figures and patterns. The scene has a few tables on an empty white deck and a plain blue hull.
+3. Left bank: the photograph has tall, loose trees growing on the lower quay in front of a dark wall, and rough sandy ground. The scene has low, clumped trees only above the wall, a clean orange wall, flat paving and a row of identical bright bushes; the Eiffel Tower therefore shows far more than it should.
+
+## A47104S
+
+**Amours** · matters 3 of 5
+
+| Photograph | release 8 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> |
+| Outline score | 50 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Barge deck: the photograph shows tight rows of pale openwork chairs filling the deck behind the rail, with a number 3 sign. The scene shows a mostly empty deck with a few dark, blocky chairs and tables under three large red parasols that block part of the bridge.
+2. Lattice on the hull: in the photograph crossing curves form a dense, even diamond net that flows from arch to arch and fills the gaps. The scene has rings with straight spokes, which break into loose, tangled sticks between the arches.
+3. Plants and hull: the photograph has fine, trailing leaves with many small red flowers against a bright white hull. The scene has coarse, bright green clumps with few flowers against a dull beige hull. Blank wavy strips also cover the top of the lattice.
+
+## 751
+
+**Quai · Rol** · matters 4 of 5
+
+| Photograph | release 8 |
+|---|---|
+| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> |
+| Outline score | 67 |
+
+**release 8, first look: 1.5 of 4 off**
+
+1. Bottom right, the quay: the photograph has rough, bright ground strewn with planks and debris. The scene has a flat, empty, evenly tiled mauve surface with one hard-edged shadow across it.
+2. Right end of the bridge parapet: the photograph shows a dark sculpture of a figure on a sea creature beside the big lamp group. It is missing in the scene, leaving bare balustrade and a shop front.
+3. Under the bridge and on the water: the photograph has near-black shade beneath the arch and crisp small ripples. The scene is an even murky brown-green with weak shade and smeared ripples, so the arch loses its depth.

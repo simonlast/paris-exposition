@@ -11,6 +11,8 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 
 ## Open
 
+The order to take these in is in [the record](../../critique/views/river-and-city.md).
+
 - From Simon on 22 December: the city stops abruptly at the south in a grey mass, and the streets don't look good from above.
 - The esplanade's side groves were closed canopy. The Petit Palais is a half ring round a garden. Most pavilions had domes, skylights or hipped tiles.
 - The railway beside the Invalides ran in a cutting in 1925. The scene has it at ground level.
