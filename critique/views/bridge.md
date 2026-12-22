@@ -8,10 +8,10 @@
 
 **Fourrures MAX** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 18 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-23.webp" width="300" alt="Photograph CNAM-XI-23"> | <img src="../../critique/pictures/CNAM-XI-23/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-23/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 18 | 17 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -23,10 +23,10 @@
 
 **Mme Pangon · Le Batik Français** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-15.webp" width="300" alt="Photograph CNAM-XI-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 44 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-15.webp" width="300" alt="Photograph CNAM-XI-15"> | <img src="../../critique/pictures/CNAM-XI-15/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-15/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 44 | 45 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -38,10 +38,10 @@
 
 **D.I.M. · South approach** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/753.webp" width="300" alt="Photograph 753"> | <img src="../../critique/pictures/753/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 28 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/753.webp" width="300" alt="Photograph 753"> | <img src="../../critique/pictures/753/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/753/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 28 | 28 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -53,10 +53,10 @@
 
 **Delza** · matters 5 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 73 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 73 | 72 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -68,10 +68,10 @@
 
 **René Herbst** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 52 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-30.webp" width="300" alt="Photograph CNAM-XI-30"> | <img src="../../critique/pictures/CNAM-XI-30/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-30/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 52 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -83,10 +83,10 @@
 
 **Boutique Simultané · Quay** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 56 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 56 | 56 |
 
 - **Simon, release 8:** Quite a bit better. Positions are not quite there, and the lettering looks fake: no shadows, and too solid.
 
@@ -100,10 +100,10 @@
 
 **Fourrures Weil** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-10.webp" width="300" alt="Photograph CNAM-XI-10"> | <img src="../../critique/pictures/CNAM-XI-10/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 51 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-10.webp" width="300" alt="Photograph CNAM-XI-10"> | <img src="../../critique/pictures/CNAM-XI-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-10/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 51 | 51 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -115,10 +115,10 @@
 
 **Francis Jourdain** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-Jourdain.webp" width="300" alt="Photograph CNAM-Jourdain"> | <img src="../../critique/pictures/CNAM-Jourdain/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 54 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-Jourdain.webp" width="300" alt="Photograph CNAM-Jourdain"> | <img src="../../critique/pictures/CNAM-Jourdain/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-Jourdain/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 54 | 55 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -130,10 +130,10 @@
 
 **L’Acropole · Oblique** · matters 3 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-26.webp" width="300" alt="Photograph CNAM-XI-26"> | <img src="../../critique/pictures/CNAM-XI-26/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 56 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-26.webp" width="300" alt="Photograph CNAM-XI-26"> | <img src="../../critique/pictures/CNAM-XI-26/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-26/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 56 | 56 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -145,10 +145,10 @@
 
 **Lina Mouton** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47154.webp" width="300" alt="Photograph A47154"> | <img src="../../critique/pictures/A47154/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 67 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47154.webp" width="300" alt="Photograph A47154"> | <img src="../../critique/pictures/A47154/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47154/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 67 | 67 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -160,10 +160,10 @@
 
 **Jungmann · North passage** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-III-9.webp" width="300" alt="Photograph CNAM-III-9"> | <img src="../../critique/pictures/CNAM-III-9/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 41 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-9.webp" width="300" alt="Photograph CNAM-III-9"> | <img src="../../critique/pictures/CNAM-III-9/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-9/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 41 | 41 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -171,29 +171,14 @@
 2. Vault under the arch: the photograph shows a dark, quiet ceiling with narrow ribs, small studs and faint line drawing reaching the front edge. The scene has heavy brown beams, plain red squares and bold swirling panels, set behind a wide blank border.
 3. Carved band over the arch: the photograph shows crisp, shallow, closely packed flowers and scrolls in bright sun. The scene has large, soft, melted-looking swirls in grey shade, badly blurred at the upper right.
 
-## CNAM-XI-17
-
-**Fers émaillés** · matters 2 of 5
-
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-17.webp" width="300" alt="Photograph CNAM-XI-17"> | <img src="../../critique/pictures/CNAM-XI-17/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 54 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Light over the whole front: the photograph shows bright white enamel panels standing out against a dark surround. The scene is sunk in flat, murky grey, so the panels, sign and pots have little contrast or shine.
-2. Window glass and contents: the photograph shows strong reflections across the upper glass, glossy pots with bright highlights, and crumpled white cloth on the floor. The scene shows no visible glass, dull matt pots and a flat dotted floor.
-3. Door and frame trim: the photograph shows a dark, wavy twisted line round the door and small round clover-shaped studs at the joints. The scene has a plain straight frame with no wavy line, and tiny square blocks for studs.
-
 ## CNAM-XI-21
 
 **Chaussures Cécil** · matters 2 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-XI-21.webp" width="300" alt="Photograph CNAM-XI-21"> | <img src="../../critique/pictures/CNAM-XI-21/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 54 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-21.webp" width="300" alt="Photograph CNAM-XI-21"> | <img src="../../critique/pictures/CNAM-XI-21/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-21/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 54 | 55 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -201,14 +186,29 @@
 2. The small display case is wrong inside. The photograph has a tall light boot-like display with a shoe at left, a glowing patch of light and a pale shoe tilted at right; the scene has bare twigs, thick shelves, clumsy block-heeled shoes and hard black shadows.
 3. The wall and its surroundings are too plain and sharp. The photograph has a softly shaded wall, a broad curved overhang and a floor with visible joints; the scene has flat brown planes meeting at a hard corner, a blank base and a thin straight ledge.
 
+## CNAM-XI-17
+
+**Fers émaillés** · matters 2 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-XI-17.webp" width="300" alt="Photograph CNAM-XI-17"> | <img src="../../critique/pictures/CNAM-XI-17/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-XI-17/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 54 | 57 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Light over the whole front: the photograph shows bright white enamel panels standing out against a dark surround. The scene is sunk in flat, murky grey, so the panels, sign and pots have little contrast or shine.
+2. Window glass and contents: the photograph shows strong reflections across the upper glass, glossy pots with bright highlights, and crumpled white cloth on the floor. The scene shows no visible glass, dull matt pots and a flat dotted floor.
+3. Door and frame trim: the photograph shows a dark, wavy twisted line round the door and small round clover-shaped studs at the joints. The scene has a plain straight frame with no wavy line, and tiny square blocks for studs.
+
 ## A47195
 
 **L’Acropole** · matters 4 of 5
 
-| Photograph | release 8 |
-|---|---|
-| <img src="../../public/photos/thumbs/A47195.webp" width="300" alt="Photograph A47195"> | <img src="../../critique/pictures/A47195/release-8.webp" width="300" alt="Scene, release-8"> |
-| Outline score | 66 |
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47195.webp" width="300" alt="Photograph A47195"> | <img src="../../critique/pictures/A47195/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47195/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 66 | 68 |
 
 **release 8, first look: 1 of 4 off**
 

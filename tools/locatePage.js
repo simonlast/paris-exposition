@@ -36,9 +36,12 @@ export async function start(canvas) {
     canvas.style.width = (crop?.w ?? Math.round(view.aspect > 1 ? long : long * view.aspect)) + 'px'
     canvas.style.height = (crop?.h ?? Math.round(view.aspect > 1 ? long / view.aspect : long)) + 'px'
     const tile = crop && { ...crop, nativePixels: true }
-    draw(view, 0, view, tile)
-    draw(view, 0, view, tile)
+    // With walk set, the view a visitor has from there, without a photograph's lens.
+    const lens = view.walk ? undefined : view
+    draw(view, 0, lens, tile)
+    draw(view, 0, lens, tile)
     const picture = canvas.toDataURL('image/jpeg', 0.9)
+    if (view.walk) return { picture }
     const { renderer, scene } = seen
     const [w, h] = [canvas.width, canvas.height]
     const near = new T.WebGLRenderTarget(w, h, {

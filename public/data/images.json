@@ -5682,6 +5682,19 @@
   ]
  },
  {
+  "id": "A-145_0002",
+  "title": "The whole site from straight above",
+  "collection": "IGN",
+  "url": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
+  "license": "Etalab 2.0",
+  "date": "24 May 1925",
+  "author": "Compagnie Aérienne Française",
+  "scan": [
+   2600,
+   3600
+  ]
+ },
+ {
   "id": "pc-esplanade-day",
   "title": "The esplanade des Invalides from above",
   "collection": "Agence Rol",

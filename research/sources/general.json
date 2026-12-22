@@ -29,6 +29,21 @@
    "6"
   ]
  },
+ "A-145_0002": {
+  "type": "photograph",
+  "title": "The whole site from straight above",
+  "maker": "Compagnie Aérienne Française",
+  "date": "24 May 1925",
+  "archive": "IGN, Prises de vue aériennes",
+  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
+  "licence": "Etalab 2.0",
+  "shows": "Where every building, road, lawn and tree stood on 24 May 1925, from the Cours-la-Reine to the Invalides.",
+  "supports": [
+   "*",
+   "ground",
+   "planting"
+  ]
+ },
  "afgc-bridge": {
   "type": "article",
   "title": "Pont Alexandre III · Structure",
@@ -290,21 +305,6 @@
    "*"
   ],
   "image": "photos/aerial/A-144_0048.jpg"
- },
- "ign-A-145_0002": {
-  "type": "photograph",
-  "title": "From the air · Vertical photograph of the esplanade, the bridge and both quays",
-  "maker": "Compagnie Aérienne Française",
-  "date": "24 May 1925",
-  "archive": "IGN, Prises de vue aériennes",
-  "link": "https://data.geopf.fr/telechargement/download/pva/CF0A-1451/IGNF_PVA_1-0__1925-05-24__CCF0A-1451_1925_CAF_A-145_0002.tif",
-  "licence": "Etalab 2.0",
-  "supports": [
-   "*",
-   "ground",
-   "planting"
-  ],
-  "image": "photos/aerial/A-145_0002.jpg"
  },
  "ign-D-117_0024": {
   "type": "photograph",

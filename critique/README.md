@@ -18,6 +18,8 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 | [What counts](rules.md) | What to ignore, which version we chose where photographs disagree, and how to grade |
 | [Climb](climb.md) | All located photographs, the most left to gain first |
 | [Grow](grow.md) | Photographs to locate, the most useful first |
+| [Layout](layout.md) | The site from straight above beside the air photograph, with every offset in metres |
+| [Walk](walk.md) | What breaks the illusion away from the photographs, with a link to each spot |
 | `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
 | `views.json`, `grow.json` | The lists behind those pages. Edit these, then run `npm run record` |
 
@@ -69,7 +71,31 @@ node tools/matchScore.mjs --size=1400 --out=.test/record --shard=1/2 & wait
 npm run record -- release-9 --from=.test/record
 ```
 
-Only views that the release changed get a new picture. If the pages conflict in a merge, take either side and run `npm run record`. `views.json` also takes Simon's comments on a view, under the release he saw.
+Then draw the site from above and update [the layout check](layout.md), and [walk the site](#walking-the-site). Only views that the release changed get a new picture. If the pages conflict in a merge, take either side and run `npm run record`. `views.json` also takes Simon's comments on a view, under the release he saw.
+
+## Walking the site
+
+Simon, 22 December 2026: "We should make sure that we're not just optimizing for the photos, but also we're walking around and make sure it's all coherent. That could be like an extra QA step."
+
+Run it on the live version straight after a release, so that it never holds one up. It takes about ten minutes to draw, in a checkout of the release.
+
+```
+node tools/walk.mjs jobs .test/walk release-10
+node tools/locate.mjs .test/walk        # to go faster, split the files over three folders and run three
+```
+
+It draws 60 fixed stations at eye level, each along the path and at the nearest thing beside it, 10 random ones, and 3 climbs. `walk.json` holds the stations. Leave them alone, so that a fault can be seen to go away. `links.txt` in the folder has the address of every view on the live site.
+
+1. Give the pictures to three or four fresh critics, a stretch each, with the brief below. They get no list of known faults.
+2. Look at every find yourself. Drop what is not there, and join the ones with one cause.
+3. Update [walk.md](walk.md): mark what was cured, add what is new, with its link, owner and rank. Send each owner their largest.
+4. When a kind of fault keeps coming back and a script could see it, write a test for it.
+
+> You are walking through a computer reconstruction of the 1925 Paris exposition. It should look like a real place on its most beautiful summer day, with nobody about. There is no photograph to compare with. Your job is to find whatever breaks the illusion.
+>
+> Look for things that float or sink into the ground, cut into each other, repeat, stand empty or unfinished, end abruptly, block a path, have the wrong size, show a hole or a hard edge in the ground, or look as if they came from a different scene than the thing beside them. Look at the joins: wall to ground, roof to wall, tree to soil. Look at the far end of each view, and at what fills the middle.
+>
+> For each find give the picture, where it is in it, what is wrong, and a rank: 1 stops you at once, 2 you notice when you look, 3 small. List one fault once, with every picture that shows it. Then name the three views that already look like a real place, and the three that look worst. Do not count missing people. Do not guess at history.
 
 ## Locating a photograph
 

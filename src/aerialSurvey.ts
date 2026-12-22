@@ -5,6 +5,28 @@ import type { Match } from './matches.ts'
 // the ground, median miss 0.1% of its width), A-144_0025 against 13 marks.
 export const survey: (Match & { scope: string })[] = [
   {
+    // Straight down, turned so that north is up. The same lens as the oblique plates
+    // puts the plane at 2,200 m, which the lean of the bridge pylons confirms.
+    // 8,600 marks shared with the rectified plan miss by 0.8 m on average.
+    id: 'A-145_0002',
+    flight: true,
+    orb: false,
+    name: 'The whole site · Straight down',
+    stop: 6,
+    ref: '6',
+    scope: 'Layout of the site',
+    near: 1000,
+    x: 62.07,
+    y: 2200,
+    z: 353.11,
+    eye: 2200,
+    yaw: 0.667,
+    pitch: -90,
+    fov: 26.5767,
+    shift: 0,
+    aspect: 2600 / 3600,
+  },
+  {
     id: 'A-144_0047',
     flight: true,
     name: 'Esplanade · From the air',

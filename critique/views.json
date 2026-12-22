@@ -21,6 +21,10 @@
    {
     "release": "release-8",
     "score": 42
+   },
+   {
+    "release": "release-9",
+    "score": 44
    }
   ]
  },
@@ -49,6 +53,10 @@
    {
     "release": "release-8",
     "score": 13
+   },
+   {
+    "release": "release-9",
+    "score": 13
    }
   ]
  },
@@ -73,6 +81,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 67
+   },
+   {
+    "release": "release-9",
     "score": 67
    }
   ]
@@ -102,6 +114,10 @@
    {
     "release": "release-8",
     "score": 28
+   },
+   {
+    "release": "release-9",
+    "score": 28
    }
   ]
  },
@@ -127,6 +143,10 @@
    {
     "release": "release-8",
     "score": 44
+   },
+   {
+    "release": "release-9",
+    "score": 45
    }
   ]
  },
@@ -152,6 +172,10 @@
    {
     "release": "release-8",
     "score": 56
+   },
+   {
+    "release": "release-9",
+    "score": 53
    }
   ]
  },
@@ -177,6 +201,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -202,6 +230,10 @@
    {
     "release": "release-8",
     "score": 73
+   },
+   {
+    "release": "release-9",
+    "score": 72
    }
   ]
  },
@@ -227,6 +259,10 @@
    {
     "release": "release-8",
     "score": 65
+   },
+   {
+    "release": "release-9",
+    "score": 64
    }
   ]
  },
@@ -246,12 +282,30 @@
      "The foreground is empty and different. The photograph shows a paved road with a kerb, two lamp posts, a crowd of chairs and flower beds; the scene shows a bare sandy plain with a lawn and one tidy row of chairs."
     ],
     "holds": "The tall white tower with its corner turrets, the egg-shaped kiosk and the overall layout are recognisable and roughly in place."
+   },
+   {
+    "release": "release-9",
+    "by": "release check",
+    "off": 3,
+    "parts": {
+     "layout": 3
+    },
+    "finds": [
+     "A lamp post now stands about 3 m in front of the camera and cuts the view in two. In the photograph it stands beside the door of Studium Louvre.",
+     "The Studium Louvre stands too large and too far right, so its camera or the building has moved since release 8.",
+     "The dense trees between the tower and Studium Louvre are thin."
+    ],
+    "holds": "The flower beds, chairs and the domed kiosk are there now."
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 44
    }
   ]
  },
@@ -280,6 +334,10 @@
    {
     "release": "release-8",
     "score": 46
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -313,6 +371,10 @@
    {
     "release": "release-8",
     "score": 56
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -343,6 +405,10 @@
    {
     "release": "release-8",
     "score": 59
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -368,6 +434,10 @@
    {
     "release": "release-8",
     "score": 52
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -396,6 +466,10 @@
    {
     "release": "release-8",
     "score": 36
+   },
+   {
+    "release": "release-9",
+    "score": 37
    }
   ]
  },
@@ -421,6 +495,10 @@
    {
     "release": "release-8",
     "score": 52
+   },
+   {
+    "release": "release-9",
+    "score": 52
    }
   ]
  },
@@ -445,6 +523,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 37
+   },
+   {
+    "release": "release-9",
     "score": 37
    }
   ]
@@ -474,6 +556,10 @@
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -499,6 +585,10 @@
    {
     "release": "release-8",
     "score": 45
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -529,6 +619,10 @@
    {
     "release": "release-8",
     "score": 40
+   },
+   {
+    "release": "release-9",
+    "score": 40
    }
   ]
  },
@@ -554,6 +648,10 @@
    {
     "release": "release-8",
     "score": 39
+   },
+   {
+    "release": "release-9",
+    "score": 41
    }
   ]
  },
@@ -579,6 +677,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -604,6 +706,10 @@
    {
     "release": "release-8",
     "score": 62
+   },
+   {
+    "release": "release-9",
+    "score": 63
    }
   ]
  },
@@ -628,6 +734,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 33
+   },
+   {
+    "release": "release-9",
     "score": 33
    }
   ]
@@ -654,6 +764,10 @@
    {
     "release": "release-8",
     "score": 43
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -679,6 +793,10 @@
    {
     "release": "release-8",
     "score": 44
+   },
+   {
+    "release": "release-9",
+    "score": 45
    }
   ]
  },
@@ -703,6 +821,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 56
+   },
+   {
+    "release": "release-9",
     "score": 56
    }
   ]
@@ -729,6 +851,10 @@
    {
     "release": "release-8",
     "score": 49
+   },
+   {
+    "release": "release-9",
+    "score": 49
    }
   ]
  },
@@ -754,6 +880,10 @@
    {
     "release": "release-8",
     "score": 57
+   },
+   {
+    "release": "release-9",
+    "score": 57
    }
   ]
  },
@@ -778,6 +908,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 62
+   },
+   {
+    "release": "release-9",
     "score": 62
    }
   ]
@@ -809,6 +943,10 @@
    {
     "release": "release-8",
     "score": 65
+   },
+   {
+    "release": "release-9",
+    "score": 65
    }
   ]
  },
@@ -834,6 +972,10 @@
    {
     "release": "release-8",
     "score": 49
+   },
+   {
+    "release": "release-9",
+    "score": 50
    }
   ]
  },
@@ -858,6 +1000,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 55
+   },
+   {
+    "release": "release-9",
     "score": 55
    }
   ]
@@ -887,6 +1033,10 @@
    {
     "release": "release-8",
     "score": 31
+   },
+   {
+    "release": "release-9",
+    "score": 32
    }
   ]
  },
@@ -911,6 +1061,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 61
+   },
+   {
+    "release": "release-9",
     "score": 61
    }
   ]
@@ -937,6 +1091,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -965,6 +1123,10 @@
    {
     "release": "release-8",
     "score": 66
+   },
+   {
+    "release": "release-9",
+    "score": 68
    }
   ]
  },
@@ -993,6 +1155,10 @@
    {
     "release": "release-8",
     "score": 63
+   },
+   {
+    "release": "release-9",
+    "score": 62
    }
   ]
  },
@@ -1018,6 +1184,10 @@
    {
     "release": "release-8",
     "score": 57
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -1042,6 +1212,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 52
+   },
+   {
+    "release": "release-9",
     "score": 52
    }
   ]
@@ -1071,6 +1245,10 @@
    {
     "release": "release-8",
     "score": 58
+   },
+   {
+    "release": "release-9",
+    "score": 54
    }
   ]
  },
@@ -1096,6 +1274,10 @@
    {
     "release": "release-8",
     "score": 2
+   },
+   {
+    "release": "release-9",
+    "score": 61
    }
   ]
  },
@@ -1121,6 +1303,10 @@
    {
     "release": "release-8",
     "score": 61
+   },
+   {
+    "release": "release-9",
+    "score": 62
    }
   ]
  },
@@ -1146,6 +1332,10 @@
    {
     "release": "release-8",
     "score": 55
+   },
+   {
+    "release": "release-9",
+    "score": 58
    }
   ]
  },
@@ -1171,6 +1361,10 @@
    {
     "release": "release-8",
     "score": 40
+   },
+   {
+    "release": "release-9",
+    "score": 41
    }
   ]
  },
@@ -1196,6 +1390,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 61
    }
   ]
  },
@@ -1220,6 +1418,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 52
+   },
+   {
+    "release": "release-9",
     "score": 52
    }
   ]
@@ -1249,6 +1451,10 @@
    {
     "release": "release-8",
     "score": 65
+   },
+   {
+    "release": "release-9",
+    "score": 67
    }
   ]
  },
@@ -1277,6 +1483,10 @@
    {
     "release": "release-8",
     "score": 17
+   },
+   {
+    "release": "release-9",
+    "score": 16
    }
   ]
  },
@@ -1302,6 +1512,10 @@
    {
     "release": "release-8",
     "score": 54
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -1327,6 +1541,10 @@
    {
     "release": "release-8",
     "score": 52
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -1354,6 +1572,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 65
+   },
+   {
+    "release": "release-9",
     "score": 65
    }
   ]
@@ -1385,6 +1607,10 @@
    {
     "release": "release-8",
     "score": 64
+   },
+   {
+    "release": "release-9",
+    "score": 64
    }
   ]
  },
@@ -1409,6 +1635,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 59
+   },
+   {
+    "release": "release-9",
     "score": 59
    }
   ]
@@ -1435,6 +1665,10 @@
    {
     "release": "release-8",
     "score": 59
+   },
+   {
+    "release": "release-9",
+    "score": 59
    }
   ]
  },
@@ -1459,6 +1693,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 48
+   },
+   {
+    "release": "release-9",
     "score": 48
    }
   ]
@@ -1488,6 +1726,10 @@
    {
     "release": "release-8",
     "score": 49
+   },
+   {
+    "release": "release-9",
+    "score": 49
    }
   ]
  },
@@ -1513,6 +1755,10 @@
    {
     "release": "release-8",
     "score": 59
+   },
+   {
+    "release": "release-9",
+    "score": 60
    }
   ]
  },
@@ -1537,6 +1783,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 41
+   },
+   {
+    "release": "release-9",
     "score": 41
    }
   ]
@@ -1563,6 +1813,10 @@
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -1588,6 +1842,10 @@
    {
     "release": "release-8",
     "score": 54
+   },
+   {
+    "release": "release-9",
+    "score": 57
    }
   ]
  },
@@ -1613,6 +1871,10 @@
    {
     "release": "release-8",
     "score": 38
+   },
+   {
+    "release": "release-9",
+    "score": 37
    }
   ]
  },
@@ -1638,6 +1900,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 59
    }
   ]
  },
@@ -1663,6 +1929,10 @@
    {
     "release": "release-8",
     "score": 47
+   },
+   {
+    "release": "release-9",
+    "score": 48
    }
   ]
  },
@@ -1688,6 +1958,10 @@
    {
     "release": "release-8",
     "score": 43
+   },
+   {
+    "release": "release-9",
+    "score": 42
    }
   ]
  },
@@ -1713,6 +1987,10 @@
    {
     "release": "release-8",
     "score": 66
+   },
+   {
+    "release": "release-9",
+    "score": 65
    }
   ]
  },
@@ -1737,6 +2015,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 53
+   },
+   {
+    "release": "release-9",
     "score": 53
    }
   ]
@@ -1763,6 +2045,10 @@
    {
     "release": "release-8",
     "score": 46
+   },
+   {
+    "release": "release-9",
+    "score": 51
    }
   ]
  },
@@ -1788,6 +2074,10 @@
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -1818,6 +2108,10 @@
    {
     "release": "release-8",
     "score": 56
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -1843,6 +2137,10 @@
    {
     "release": "release-8",
     "score": 22
+   },
+   {
+    "release": "release-9",
+    "score": 24
    }
   ]
  },
@@ -1868,6 +2166,10 @@
    {
     "release": "release-8",
     "score": 43
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -1887,12 +2189,32 @@
      "The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms."
     ],
     "holds": "The three bays, door positions, steps and mural drawing line up well."
+   },
+   {
+    "release": "release-9",
+    "by": "release check",
+    "off": 2,
+    "parts": {
+     "light": 1.5,
+     "art": 1.5,
+     "planting": 2
+    },
+    "finds": [
+     "The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.",
+     "The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.",
+     "The big agaves and flowers in the pots are missing."
+    ],
+    "holds": "The front is bright now, and the murals and names read clearly."
    }
   ],
   "pictures": [
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 59
    }
   ]
  },
@@ -1917,6 +2239,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 70
+   },
+   {
+    "release": "release-9",
     "score": 70
    }
   ]
@@ -1943,6 +2269,10 @@
    {
     "release": "release-8",
     "score": 53
+   },
+   {
+    "release": "release-9",
+    "score": 52
    }
   ]
  },
@@ -1971,6 +2301,10 @@
    {
     "release": "release-8",
     "score": 50
+   },
+   {
+    "release": "release-9",
+    "score": 50
    }
   ]
  },
@@ -1996,6 +2330,10 @@
    {
     "release": "release-8",
     "score": 57
+   },
+   {
+    "release": "release-9",
+    "score": 57
    }
   ]
  },
@@ -2020,6 +2358,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 54
+   },
+   {
+    "release": "release-9",
     "score": 54
    }
   ]
@@ -2049,6 +2391,10 @@
    {
     "release": "release-8",
     "score": 49
+   },
+   {
+    "release": "release-9",
+    "score": 49
    }
   ]
  },
@@ -2074,6 +2420,10 @@
    {
     "release": "release-8",
     "score": 45
+   },
+   {
+    "release": "release-9",
+    "score": 40
    }
   ]
  },
@@ -2098,6 +2448,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 55
+   },
+   {
+    "release": "release-9",
     "score": 55
    }
   ]
@@ -2127,6 +2481,10 @@
    {
     "release": "release-8",
     "score": 64
+   },
+   {
+    "release": "release-9",
+    "score": 64
    }
   ]
  },
@@ -2152,6 +2510,10 @@
    {
     "release": "release-8",
     "score": 54
+   },
+   {
+    "release": "release-9",
+    "score": 55
    }
   ]
  },
@@ -2177,6 +2539,10 @@
    {
     "release": "release-8",
     "score": 18
+   },
+   {
+    "release": "release-9",
+    "score": 17
    }
   ]
  },
@@ -2202,6 +2568,10 @@
    {
     "release": "release-8",
     "score": 38
+   },
+   {
+    "release": "release-9",
+    "score": 43
    }
   ]
  },
@@ -2226,6 +2596,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 48
+   },
+   {
+    "release": "release-9",
     "score": 48
    }
   ]
@@ -2252,6 +2626,10 @@
    {
     "release": "release-8",
     "score": 60
+   },
+   {
+    "release": "release-9",
+    "score": 60
    }
   ]
  },
@@ -2276,6 +2654,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 47
+   },
+   {
+    "release": "release-9",
     "score": 47
    }
   ]
@@ -2302,6 +2684,10 @@
    {
     "release": "release-8",
     "score": 50
+   },
+   {
+    "release": "release-9",
+    "score": 56
    }
   ]
  },
@@ -2327,6 +2713,10 @@
    {
     "release": "release-8",
     "score": 36
+   },
+   {
+    "release": "release-9",
+    "score": 33
    }
   ]
  },
@@ -2352,6 +2742,10 @@
    {
     "release": "release-8",
     "score": 51
+   },
+   {
+    "release": "release-9",
+    "score": 52
    }
   ]
  },
@@ -2376,6 +2770,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 50
+   },
+   {
+    "release": "release-9",
     "score": 50
    }
   ]
@@ -2402,6 +2800,10 @@
    {
     "release": "release-8",
     "score": 67
+   },
+   {
+    "release": "release-9",
+    "score": 67
    }
   ]
  },
@@ -2427,6 +2829,10 @@
    {
     "release": "release-8",
     "score": 62
+   },
+   {
+    "release": "release-9",
+    "score": 62
    }
   ]
  },
@@ -2451,6 +2857,10 @@
   "pictures": [
    {
     "release": "release-8",
+    "score": 58
+   },
+   {
+    "release": "release-9",
     "score": 58
    }
   ]
@@ -2480,6 +2890,104 @@
    {
     "release": "release-8",
     "score": 40
+   },
+   {
+    "release": "release-9",
+    "score": 40
+   }
+  ]
+ },
+ "A45499S": {
+  "owner": "Gardens by the bridge",
+  "matters": 4,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 50
+   }
+  ]
+ },
+ "A-145_0002": {
+  "owner": "River and city",
+  "matters": 5,
+  "next": "See critique/layout.md for every offset and its owner.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-9",
+    "by": "layout check",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "planting": 3
+    },
+    "finds": [
+     "The dense double rows of trees on the Cours-la-Reine and the Quai d’Orsay are mostly missing, which leaves large areas of bare sand.",
+     "The river is 10 to 21 m too narrow on its north side, and the Pont des Invalides leans the wrong way.",
+     "Four of the six planted lawns on the north avenue, the Sèvres garden and the curved walks to the Cour des Métiers are missing."
+    ],
+    "holds": "The bridge, the esplanade, its galleries and the Invalides forecourt line up within about 2 m."
+   }
+  ],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 50
+   }
+  ]
+ },
+ "A-144_0047": {
+  "owner": "River and city",
+  "matters": 4,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 68
+   }
+  ]
+ },
+ "A-144_0025": {
+  "owner": "River and city",
+  "matters": 5,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 64
+   }
+  ]
+ },
+ "pc-esplanade-day": {
+  "owner": "South esplanade",
+  "matters": 4,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 52
+   }
+  ]
+ },
+ "pc-gate-above": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 5,
+  "next": "",
+  "simon": [],
+  "verdicts": [],
+  "pictures": [
+   {
+    "release": "release-9",
+    "score": 49
    }
   ]
  }

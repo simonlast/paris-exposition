@@ -103,15 +103,17 @@ export function photoOrbs(open: (m: Match) => void) {
   layer.className = 'photo-orbs'
   layer.setAttribute('role', 'group')
   layer.setAttribute('aria-label', 'Historical camera positions')
-  const orbs = comparisonViews.map((m) =>
-    marker(
-      m.id,
-      m.name,
-      new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
-      photoPath(m),
-      () => open(m),
-    ),
-  )
+  const orbs = comparisonViews
+    .filter((m) => m.orb !== false)
+    .map((m) =>
+      marker(
+        m.id,
+        m.name,
+        new Vector3(m.x, groundHeight(m.x, m.z) + (m.flight ? departureHeight(m) : 1.55), m.z),
+        photoPath(m),
+        () => open(m),
+      ),
+    )
   layer.append(...orbs.map((o) => o.button))
   document.querySelector('#explore')!.prepend(layer)
   const blocked = buildings()

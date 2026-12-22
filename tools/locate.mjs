@@ -58,9 +58,10 @@ while (!existsSync(join(folder, 'stop'))) {
       const view = { y: 1.72, pitch: 0, shift: 0, eye: 1.55, fov: 38, ...JSON.parse(readFileSync(path)) }
       const r = await page.evaluate(([v, l]) => window.locate(v, l), [view, view.long ?? long])
       writeFileSync(name + '.jpg', Buffer.from(r.picture.split(',')[1], 'base64'))
+      console.log(file)
+      if (!r.points) continue
       writeFileSync(name + '.xyz', Buffer.from(r.points, 'base64'))
       writeFileSync(name + '.size.json', JSON.stringify({ w: r.w, h: r.h, ground: r.ground }))
-      console.log(file)
     } catch (e) {
       console.error(file, e.message)
     }
