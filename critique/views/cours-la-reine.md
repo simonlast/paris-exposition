@@ -284,10 +284,10 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 
 **Britain · Hall of honour** · matters 3 of 5
 
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47908.webp" width="300" alt="Photograph A47908"> |  |
-| Outline score |  |
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47908.webp" width="300" alt="Photograph A47908"> | <img src="../../critique/pictures/A47908/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47908/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47908/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 57 | 61 | 61 |
 
 **release 20, round 1: 3 of 4 off**
 

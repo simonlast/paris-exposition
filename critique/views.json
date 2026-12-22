@@ -15741,7 +15741,24 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-13",
+    "score": 53
+   },
+   {
+    "release": "release-15",
+    "score": 57
+   },
+   {
+    "release": "release-16",
+    "score": 57
+   },
+   {
+    "release": "release-17",
+    "score": null
+   }
+  ]
  },
  "A47172": {
   "owner": "South esplanade",
@@ -15817,7 +15834,24 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-13",
+    "score": 48
+   },
+   {
+    "release": "release-15",
+    "score": 48
+   },
+   {
+    "release": "release-16",
+    "score": 49
+   },
+   {
+    "release": "release-17",
+    "score": 47
+   }
+  ]
  },
  "A47910": {
   "owner": "Italy and the outer pavilions",
@@ -15990,7 +16024,20 @@
     "holds": "Without walking views. A tie with 9bb5d5d3: the same picture, a little deeper in the shade."
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 54
+   },
+   {
+    "release": "release-16",
+    "score": 54
+   },
+   {
+    "release": "release-17",
+    "score": 54
+   }
+  ]
  },
  "A47114": {
   "owner": "Gates and toy village",
@@ -16052,7 +16099,7 @@
   ]
  },
  "A47249S": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.",
   "simon": [],
@@ -16125,10 +16172,19 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 60
+   },
+   {
+    "release": "release-16",
+    "score": 49
+   }
+  ]
  },
  "A45673S": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.",
   "simon": [],
@@ -16201,10 +16257,23 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 49
+   },
+   {
+    "release": "release-16",
+    "score": 49
+   },
+   {
+    "release": "release-17",
+    "score": 49
+   }
+  ]
  },
  "A45675S": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.",
   "simon": [],
@@ -16277,10 +16346,19 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 37
+   },
+   {
+    "release": "release-16",
+    "score": 37
+   }
+  ]
  },
  "A47188S": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.",
   "simon": [],
@@ -16353,10 +16431,23 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 34
+   },
+   {
+    "release": "release-16",
+    "score": 36
+   },
+   {
+    "release": "release-17",
+    "score": 36
+   }
+  ]
  },
  "A47198S": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.",
   "simon": [],
@@ -16429,10 +16520,19 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 39
+   },
+   {
+    "release": "release-16",
+    "score": 40
+   }
+  ]
  },
  "A47245S": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.",
   "simon": [],
@@ -16505,7 +16605,20 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 28
+   },
+   {
+    "release": "release-16",
+    "score": 34
+   },
+   {
+    "release": "release-17",
+    "score": 34
+   }
+  ]
  },
  "A47196S": {
   "owner": "Gates and toy village",
@@ -16593,7 +16706,7 @@
   ]
  },
  "A47247": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.",
   "simon": [],
@@ -16666,10 +16779,23 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 40
+   },
+   {
+    "release": "release-16",
+    "score": 40
+   },
+   {
+    "release": "release-17",
+    "score": 40
+   }
+  ]
  },
  "A47224S": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Gates and toy village",
   "matters": 3,
   "next": "The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.",
   "simon": [],
@@ -16742,7 +16868,16 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 21
+   },
+   {
+    "release": "release-16",
+    "score": 21
+   }
+  ]
  },
  "A47186S": {
   "owner": "Gates and toy village",
@@ -16811,7 +16946,20 @@
     ]
    }
   ],
-  "pictures": []
+  "pictures": [
+   {
+    "release": "release-15",
+    "score": 57
+   },
+   {
+    "release": "release-16",
+    "score": 61
+   },
+   {
+    "release": "release-17",
+    "score": 61
+   }
+  ]
  },
  "A45706S": {
   "owner": "Italy and the outer pavilions",

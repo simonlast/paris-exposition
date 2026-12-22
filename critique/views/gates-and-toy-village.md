@@ -4,6 +4,38 @@
 
 [All views](../climb.md)
 
+## A47224S
+
+**Show cases of the toy village** · matters 3 of 5
+
+| Photograph | release 15 | release 16 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47224S.webp" width="300" alt="Photograph A47224S"> | <img src="../../critique/pictures/A47224S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47224S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 21 | 21 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.
+2. The eave is a fat, smooth clay tube and its board waves. The photograph shows a slim, rough roll of thatch with a dark underside over a crisp, nearly straight board.
+3. The bands on the near column are in the wrong order. The photograph has thin blue, broad ochre, thin green, then deep white; the pier also misses the ochre line under its red band.
+4. The wall strip between the window and the pier is missing, so the pier stands too far left and the column hides more of the right sign.
+5. The platform and steps are smooth blue-grey slabs, and the broad timber steps to the mill house are a small stub.
+6. The sign letters are one thin, even line; the photograph's are heavier, with thick and thin strokes that fill the panel.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 toys in the case | fail | fail | Cloned dolls with ball heads, no glass |
+| 02 lettering | fail | fail | Thin uniform letters, widely spaced |
+| 03 rounded eave | fail | fail | Swollen clay tube instead of thatch |
+| 04 banded pier and column | fail | fail | Bands in the wrong order, flat grey shaft |
+| 05 mill | fail | fail | Cypress like stacked green plates |
+| 06 steps | fail | fail | Smooth blue-grey slabs without joints |
+| 07 path and fence | fail | fail | Timber steps and the red-wheeled cart missing |
+
+**Next:** The shop window has no readable glass and its dolls are clones with ball heads. The photograph shows a crowded, uneven group of pale, frilled dolls behind deep reflections.
+
 ## A47196S
 
 **Toy village from the north arch** · matters 3 of 5
@@ -35,6 +67,230 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 07 path and grass | fail | fail | Smooth grey ground |
 
 **Next:** The pavilion on the left is a low smooth cone with a rim like a sausage. The photograph shows swollen, sculpted thatch with an arched dormer and rounded humps, an arched window, the oval sign Le Jouet de Paris, and a second thatched pavilion behind.
+
+## A47245S
+
+**Garden and north arch of the toy village** · matters 3 of 5
+
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47245S.webp" width="300" alt="Photograph A47245S"> | <img src="../../critique/pictures/A47245S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47245S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47245S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 28 | 34 | 34 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.
+2. A huge salmon and cream roof edge covers the lamp at the top right, which stands clear in the photograph.
+3. The pickets of the white fence are far too wide, with narrow gaps. The photograph's are slim, with gaps wider than the slats.
+4. The flowers on the arch are coarse blobs and its inner face is nearly bare. The photograph shows fine ringed blossoms in loose sprays on both.
+5. The hut on the left is a pleated tent with a sausage for a rim; in the photograph it is a smooth, swelling dome like thatch.
+6. The oval painting on the gable is a stained blur; the photograph shows crisp rows of small figures on white. The cut-out children have flat paint, and one shoe floats clear of its leg.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 cut-out children | fail | fail | A shoe floats clear of the leg |
+| 02 painted arch | fail | fail | Royal-blue band on both feet |
+| 03 medallion | fail | fail | Thick bars for the slender monogram |
+| 04 gable | fail | fail | The oval painting is a stained blur |
+| 05 lamps | fail | fail | Thick lantern bars, no visible glass |
+| 06 white fence | fail | fail | Pickets far too wide |
+| 07 grass | fail | fail | Pale squiggles on a flat sheet |
+
+**Next:** Both feet of the painted arch carry a bright royal-blue band with a stepped top. In the photograph the left foot has none and the right one is only darkened by a shadow.
+
+## A47188S
+
+**Toy shops, north row** · matters 3 of 5
+
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47188S.webp" width="300" alt="Photograph A47188S"> | <img src="../../critique/pictures/A47188S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47188S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47188S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 34 | 36 | 36 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
+2. The roofs are smooth grey with ruled dashed lines. The photograph shows puckered, nailed cream sheeting with fine seams, and many boards under the eaves.
+3. The painted arch wears its blue flowers on the outside. In the photograph the outer face is pale and the flowers show only inside.
+4. The stripes on the ridges lean the wrong way and are too wide. They should be narrow black bars leaning right toward the top, on a low tapering cap.
+5. The rail is a row of separate hoops. In 1925 it ran over several posts, with the ends reaching past the last one; the low wall has broad plain panels, not grooves.
+6. The painted flower on the pier sits on a visible square patch that breaks the boards, and a loose sliver pokes through the roof valley at the lower right.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 nearest gable and its medallion | fail | fail | Blurred medallion with a thin rim |
+| 02 row of gables | fail | fail | Blue flowers wrap the outside of the arch |
+| 03 shop windows and toys | fail | fail | The same toys in every window |
+| 04 painted flowers on the pier | fail | fail | Flower on a square patch across the boards |
+| 05 striped ridge | fail | fail | Stripes lean the wrong way |
+| 06 rail and low wall | fail | fail | Separate hoops with gaps |
+| 07 path and far end | fail | fail | Drooping roof on the round pavilion |
+
+**Next:** The shop windows all repeat the same toys in grey boxes. The photograph shows a different display in each, with sculptural figures round a small bench before a painted backdrop, blue drapery, and deep reflections in the glass.
+
+## A47198S
+
+**Garden of the toy village** · matters 3 of 5
+
+| Photograph | release 15 | release 16 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47198S.webp" width="300" alt="Photograph A47198S"> | <img src="../../critique/pictures/A47198S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47198S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 39 | 40 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.
+2. Every stall repeats the same toy horses, skittles and dolls in flat grey boxes. The photograph shows large costumed dolls, hanging gold strands and slender figurines, different in each shop.
+3. On the left the photograph shows a shaded pier and the edge of a door; the scene shows a wide lettered shopfront with a counter.
+4. The wire edging of the lawn is one row of thick black hoops. The photograph has tall, fine, pale, overlapping arches with crimped wires; the terrace beside it has dappled leaf shade.
+5. The lamp post hides the medallion of the lady in a crinoline, which is in full view in the photograph, and its paint is too dark and violet.
+6. The painted figure's arm ends in a red fork instead of a pale hand, and its face is a black block instead of a round cheek with a dark eye.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 lamp | fail | fail | Clean empty boxes with bare white bulbs |
+| 02 eave and column | fail | fail | Smooth clay instead of wrinkled cloth |
+| 03 gables | fail | fail | Blurred medallions, one hidden by the lamp |
+| 04 painted figure | fail | fail | Arm ends in a red fork |
+| 05 fence | fail | fail | Identical grey pickets |
+| 06 shop goods | fail | fail | The same toys in every stall |
+| 07 grass and paving | fail | fail | Thick black hoops for the wire edging |
+
+**Next:** The rolled eave is smooth brown clay that sags over a wavy board, and looms too large. The photograph shows wrinkled, stretched cloth with a puckered lower edge over a crisp, even board.
+
+## A47247
+
+**Mill of the toy village** · matters 3 of 5
+
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47247.webp" width="300" alt="Photograph A47247"> | <img src="../../critique/pictures/A47247/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47247/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47247/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 40 | 40 | 40 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
+2. The roofs are smooth pink clay with faceted edges. The photograph shows rough brown thatch with a ragged edge and a dark underside.
+3. Left of the mill the photograph has a long, weathered ochre wall with painted-looking trees above it and bulbous roofs. The scene has flat black and green cut-outs and a grey hut.
+4. The white walls of the mill and the house are one even grey; the photograph shows bright white plaster.
+5. The tall, dense trees behind the mill are missing, so the tower stands against empty sky.
+6. The house window is a flat checked print cut by white strips. The photograph has gathered checked curtains behind dark reveals.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 mill cap and sails | fail | fail | Grey tower, near-black ball for a cap |
+| 02 near lamp and lanterns | fail | fail | Thin humped arms and chunky lanterns |
+| 03 house door and red base | fail | fail | Curtain print cut by wall boards |
+| 04 far lamp and cypresses | fail | fail | Flat scalloped cut-outs reaching the ground |
+| 05 white fence and cut-out child | fail | fail | A giant striped column covers the fence |
+| 06 thatched roof and kiosk | fail | fail | Smooth pink clay instead of thatch |
+| 07 lamp foot bin and gravel | fail | fail | Straight drum with bent spikes for a bin |
+
+**Next:** A massive striped column covers the right side, where the photograph has an open view under the eave to a slim lamp, the kiosk and the fence.
+
+## A45673S
+
+**Patio of the Porte Saint-Dominique-Constantine** · matters 3 of 5
+
+| Photograph | release 15 | release 16 | release 17 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45673S.webp" width="300" alt="Photograph A45673S"> | <img src="../../critique/pictures/A45673S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45673S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45673S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 49 | 49 | 49 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.
+2. The fountain's mosaic is a blurred, mirrored picture and the bowl is too large. The photograph shows single tiles, crisp gold wavy lines, pale discs and a small beehive dome on top.
+3. The arched doorway is a see-through shell with trees and bare rafters behind. The photograph has a glazed leaf three panes wide, a dark room and a small smoking sign on the open leaf.
+4. The walls are flat grey. The photograph shows brilliant white plaster in the sun.
+5. The ground is one even brown. The photograph has a pale round area and pale rectangles.
+6. Behind the far fountain stands a large plain building with a sloping roof; the scene has endless tree trunks.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 pool | fail | fail | Matt sheet for water; the rim is a smeared print |
+| 02 arched window | fail | fail | See-through opening, no room behind |
+| 03 flower pots | fail | fail | Large bathroom tiles instead of small irregular mosaic |
+| 04 planted beam | fail | fail | Rows of trunks where a building stood |
+| 05 flower beds | fail | fail | Thin red sprigs in a fat blue kerb |
+| 06 beam overhead | fail | fail | Evenly spaced tufts look pasted on |
+| 07 left wall and fountain | fail | fail | Three stacked discs instead of a mosaic dome |
+
+**Next:** The water is a matt grey-green sheet near the top of the rim. In the photograph it lies low in the basin and mirrors the white wall and the doors, with small ripples.
+
+## A47249S
+
+**Porte Saint-Dominique-Fabert** · matters 3 of 5
+
+| Photograph | release 15 | release 16 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47249S.webp" width="300" alt="Photograph A47249S"> | <img src="../../critique/pictures/A47249S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47249S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 60 | 49 |
+
+**release 21, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 2.5 · materials 3.5 · planting 3 · light 2.5 · beauty 2.5
+
+1. The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.
+2. A large branch with near-black cut-out leaves hides the upper left of the wall; the photograph has none there. The tree with a dark trunk that stood before the fence on the right is missing.
+3. The lower doors carry sparse flat shields on thin wires, behind fat, blunt rods. The photograph shows a dense net of modelled gilt tulips and slim tubes bent over in hoops.
+4. The base is flat brick-red paint. The photograph shows dark brown, speckled and veined slabs with a polish.
+5. The bars end loose against the vault. A heavy dark frame follows the arch in the photograph, with deep shade behind; the scene shows a plain brown box with a hard ceiling line.
+6. A hard diagonal crease runs from the grille to the side door, where the photograph's wall turns softly into the vault; the pattern is too orange and blurred.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 great door with rings | fail | fail | Bars end loose, brown box behind |
+| 02 lattice at the foot of the door | fail | fail | Flat shields on thin wires |
+| 03 inside of the arch | fail | fail | Hard diagonal crease |
+| 04 small side doors | fail | fail | Bundle of matt rods in front of the opening |
+| 05 rough outer wall | fail | fail | Smooth cream instead of pebbled render |
+| 06 brown base | fail | fail | Flat red paint |
+| 07 edge fence and trees | fail | fail | The trunk before the fence is missing |
+
+**Next:** The outer wall is smooth cream with faint vertical streaks. The photograph shows coarse, pebbled render where every lump catches the light.
+
+## A45675S
+
+**Way in to the toy village** · matters 3 of 5
+
+| Photograph | release 15 | release 16 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45675S.webp" width="300" alt="Photograph A45675S"> | <img src="../../critique/pictures/A45675S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45675S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 37 | 37 |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.
+2. The painted arch has large white blobs and blue blocks on both feet. The photograph has many small, fine sprigs, a right foot that stays pale almost to the ground, and a raised rim on its outer edge.
+3. The small mill's sails are turned and hidden behind the arch; in the photograph they form an X with one sail in front of it. The pavilion roof behind is a low dome instead of a sweep up to a peak.
+4. JOUET is drawn in narrow block capitals. The photograph has wide letters with thick and thin strokes, a hooked J, a round O and a two-tone fill; the railing above has rows of scrolls with mesh behind.
+5. The cypress cut-outs are wide and symmetrical. In 1925 they were slim and irregular, the blue one with a pale seam.
+6. The kiosk and the doorway behind the gate are evenly lit; in the photograph both are deep in shade. The middle gate should be a long panel of flat pickets.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 painted arch | fail | fail | Sparse white blobs like paw prints |
+| 02 small mill on the arch | fail | fail | Sails turned and hidden behind the arch |
+| 03 village sign | fail | fail | Uniform block capitals |
+| 04 fence and doorway | fail | fail | Short row of round rods for a gate |
+| 05 kiosk at the left | fail | fail | Evenly lit, no depth |
+| 06 cypresses and trees | fail | fail | Wide symmetrical cut-outs |
+| 07 paving | fail | fail | Even beige mosaic without wear |
+
+**Next:** The paving is an even beige sheet with wavy bands on the left. The photograph has clear courses of setts with joints, worn patches and curved tracks.
 
 ## A48046S
 

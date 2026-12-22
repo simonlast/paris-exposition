@@ -1190,14 +1190,46 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 
 **Next:** The Nancy pavilion at the right cuts off the sign after ROUBAIX- and half the window; the plate shows both. Its size, place and angled corner bay are wrong
 
+## A47172
+
+**Cour des Métiers · East wall over the garden** · matters 3 of 5
+
+| Photograph | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47172.webp" width="300" alt="Photograph A47172"> | <img src="../../critique/pictures/A47172/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47172/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47172/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47172/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 48 | 48 | 49 | 47 |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. A tall cube of identical leaves on the left hides the near rim of the basin, the paving and the head of the channel. The photograph has a low, ragged hedge top there and shows all three.
+2. The near jar rises over the left end of the long painting and stands on a bare grey block. In the photograph it stands clear below the painting, with its dark foot buried in hedge.
+3. The gilt panels on the pillar are thin waxy figures, and the two panels mirror each other. The photograph shows full-bodied figures that fill the panel, with an arm bent over the head and dense folds.
+4. The water is flat grey. In the photograph it mirrors the pillar and the rim, and a band of blue tile runs round the inside of the basin.
+5. The right side has a broad blank walk and an extra pedestal, where the photograph has hedge and a narrow strip of path.
+6. The edge of the roof is a row of separate white pegs; the photograph shows a fine, irregular, continuous fringe under one tall plain face.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 striped jar | fail | fail | Bare hexagonal block under the jar |
+| 02 pillar in the basin | fail | fail | Thin waxy figures, two mirrored panels |
+| 03 long painting | fail | fail | The jar covers its lower left |
+| 04 left painting | fail | fail | Waxy pillar figures in front |
+| 05 coloured beds and grass | fail | fail | Cube of identical leaves |
+| 06 roof and its edge | fail | fail | Separate white pegs for a fringe |
+| 07 hedges and channels | fail | fail | Hedge block hides the basin rim |
+
+**Next:** A tall cube of identical leaves on the left hides the near rim of the basin, the paving and the head of the channel. The photograph has a low, ragged hedge top there and shows all three.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5
 
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46172S.webp" width="300" alt="Photograph A46172S"> |  |
-| Outline score |  |
+| Photograph | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46172S.webp" width="300" alt="Photograph A46172S"> | <img src="../../critique/pictures/A46172S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46172S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46172S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46172S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 53 | 57 | 57 |  |
 
 **release 20, round 1: 3 of 4 off**
 
@@ -1302,38 +1334,6 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beau
 7. Leaves are too vivid and even; plinths lack the upright run-off streaks
 
 **Next:** Carve the real flower relief and draped crowns on the urns.
-
-## A47172
-
-**Cour des Métiers · East wall over the garden** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47172.webp" width="300" alt="Photograph A47172"> |  |
-| Outline score |  |
-
-**release 20, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. A tall cube of identical leaves on the left hides the near rim of the basin, the paving and the head of the channel. The photograph has a low, ragged hedge top there and shows all three.
-2. The near jar rises over the left end of the long painting and stands on a bare grey block. In the photograph it stands clear below the painting, with its dark foot buried in hedge.
-3. The gilt panels on the pillar are thin waxy figures, and the two panels mirror each other. The photograph shows full-bodied figures that fill the panel, with an arm bent over the head and dense folds.
-4. The water is flat grey. In the photograph it mirrors the pillar and the rim, and a band of blue tile runs round the inside of the basin.
-5. The right side has a broad blank walk and an extra pedestal, where the photograph has hedge and a narrow strip of path.
-6. The edge of the roof is a row of separate white pegs; the photograph shows a fine, irregular, continuous fringe under one tall plain face.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 striped jar | fail | fail | Bare hexagonal block under the jar |
-| 02 pillar in the basin | fail | fail | Thin waxy figures, two mirrored panels |
-| 03 long painting | fail | fail | The jar covers its lower left |
-| 04 left painting | fail | fail | Waxy pillar figures in front |
-| 05 coloured beds and grass | fail | fail | Cube of identical leaves |
-| 06 roof and its edge | fail | fail | Separate white pegs for a fringe |
-| 07 hedges and channels | fail | fail | Hedge block hides the basin rim |
-
-**Next:** A tall cube of identical leaves on the left hides the near rim of the basin, the paving and the head of the channel. The photograph has a low, ragged hedge top there and shows all three.
 
 ## A47973
 
