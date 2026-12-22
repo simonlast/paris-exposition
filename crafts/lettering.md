@@ -89,7 +89,8 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Pomone, Au Bon Marché | A47152S, A45587S | Slim metal, some letters set with bulbs | Done |
 | Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Next |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
-| Concorde gate, L'Esprit Nouveau | A47212S and others | Mixed | Better alphabet only, not yet measured |
+| Concorde gate | A47212S, A47214S | Dark paint on the pillars | Done. The lines are measured, the words are guesses |
+| L'Esprit Nouveau | | Mixed | Better alphabet only, not yet measured |
 | Wine tower, avenue shops | A46215S | Black blocks on a brown board | Done. GRILL under RESTAURANT is inferred from its first and last letters |
 | Tourisme | | | Missing |
 | Monaco | A45403 | | With the murals thread |
