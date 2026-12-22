@@ -21,7 +21,7 @@ layout 2.5 · planting 3
 2. The river is 10 to 21 m too narrow on its north side, and the Pont des Invalides leans the wrong way.
 3. Four of the six planted lawns on the north avenue, the Sèvres garden and the curved walks to the Cour des Métiers are missing.
 
-**Next:** See critique/layout.md for every offset and its owner.
+**Next:** The rows of trees and four lawns were missing when it was judged, and have been added since. Nobody has compared it again.
 
 ## A73764X
 
@@ -82,7 +82,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 5. The boat at the quay has a blank white stern without its window, the small white boat is missing, and the hedge is a row of identical pale tufts.
 6. The dark reflection in the river ends in a hard vertical edge, and the far water is stippled.
 
-**Next:** The shops on the bridge: brown, rough, mottled walls with pale crests, white accents and busy windows. The scene has one smooth cream mass with a small relief patch over each shop.
+**Next:** The columns are smooth cream. The photograph shows dark, rough stone all over.
 
 ## A73765X
 
@@ -149,7 +149,7 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 2 · light 1.5 · beau
 6. Column stone is one even tone, the gilded group waxy
 7. Parasols are smooth shells without fringe or weave
 
-**Next:** Broad netted gangway, tall mast, bollard and mooring lines in the right foreground are missing; a timber barrier stands there
+**Next:** The white restaurant lacks its four pointed arches, balustrade and timber stage.
 
 ## 750
 
@@ -206,7 +206,7 @@ layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beau
 5. Rails and railing are too black and heavy, the brace pattern is wrong
 6. Saw-toothed joint lines on the kerb
 
-**Next:** The right-hand foreground is missing: two tracks on sleepers and ballast, a rough kerb and a braced iron railing sweep from the lower left to the bridge. The scene has open river there and a narrow paved walk at the far right, so the edge of the bank is in the wrong place.
+**Next:** The gravel is sparse and black on flat sand. The photograph has dense, pale ballast.
 
 ## A47104S
 
@@ -222,6 +222,8 @@ layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beau
 1. Barge deck: the photograph shows tight rows of pale openwork chairs filling the deck behind the rail, with a number 3 sign. The scene shows a mostly empty deck with a few dark, blocky chairs and tables under three large red parasols that block part of the bridge.
 2. Lattice on the hull: in the photograph crossing curves form a dense, even diamond net that flows from arch to arch and fills the gaps. The scene has rings with straight spokes, which break into loose, tangled sticks between the arches.
 3. Plants and hull: the photograph has fine, trailing leaves with many small red flowers against a bright white hull. The scene has coarse, bright green clumps with few flowers against a dull beige hull. Blank wavy strips also cover the top of the lattice.
+
+**Next:** The deck should be full of pale openwork chairs in tight rows, with a number 3 sign.
 
 ## A45420S
 
@@ -320,7 +322,7 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty
 6. The clipped balls on the stairs are one ball repeated, with leaves too large, and the hedge is a row of like cones
 7. The white barge's bow is squared off instead of round, and the photograph shows one white pylon, not two with red ironwork
 
-**Next:** Beyond the barges the photograph has the striped round Carrousel de la vie parisienne with its lettered band, the Parc d’Attractions sign, a green timber pavilion, a white tower and a long row of gabled roofs. The scene has two blank walls and a line of trees.
+**Next:** The large tree behind the carousel is almost gone.
 
 ## A45418
 
@@ -382,7 +384,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 8. A second stair rail, stone bars on the parapets, a loose raft of planks and extra umbrellas are not in the plate.
 9. The boat hull is one flat blue with no planks or wear.
 
-**Next:** The large white houseboat with its ribbed dome, arched windows, bay and dark planked hull fills the river side. The scene has empty water and a bare quay.
+**Next:** The tent is stiff as card and bleached. The photograph shows seams, sag and a scalloped fringe.
 
 ## 751
 
@@ -398,6 +400,8 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 2 · beau
 1. Bottom right, the quay: the photograph has rough, bright ground strewn with planks and debris. The scene has a flat, empty, evenly tiled mauve surface with one hard-edged shadow across it.
 2. Right end of the bridge parapet: the photograph shows a dark sculpture of a figure on a sea creature beside the big lamp group. It is missing in the scene, leaving bare balustrade and a shop front.
 3. Under the bridge and on the water: the photograph has near-black shade beneath the arch and crisp small ripples. The scene is an even murky brown-green with weak shade and smeared ripples, so the arch loses its depth.
+
+**Next:** The quay is flat and empty. The photograph has rough, bright ground.
 
 ## A47229S
 
@@ -428,7 +432,7 @@ layout 1 · shape 1.5 · art 1 · materials 2.5 · light 2 · beauty 1.5
 | 04 sea floor | fail | fail | whites burnt out |
 | 05 frame and wall | fail | fail | grid of identical tiles |
 
-**Next:** The wall round the window is a grid of identical dark panes with hairline joints. The blackened panes are real (docs/places/vitrail.md), but this photograph shows them so dark and uneven that no joint can be made out
+**Next:** The bars are thin with sooty edges. The photograph's are broad and crisp.
 
 ## A47232S
 
@@ -459,7 +463,7 @@ layout 2 · shape 1.5 · art 1.5 · materials 2.5 · light 1.5 · beauty 1.5
 | 05 border and lettering | fail | fail | panels and roundel above missing |
 | 06 title and lower border | fail | fail | stray bright lines |
 
-**Next:** Two lit panels and a white-rimmed roundel hang above the window in the photograph; we show only blank wall
+**Next:** Two lit panels and a white-rimmed roundel should hang above it.
 
 ## A47239S
 
@@ -490,7 +494,7 @@ layout 1.5 · shape 2 · art 1 · materials 3 · light 2 · beauty 1.5
 | 04 angels on the right | fail | fail | black box with straight edges |
 | 05 wall and small works | fail | fail | label missing, works blurred |
 
-**Next:** One large black rectangle with a slanted top edge encloses the three lights; in the photograph each stands alone in continuous dark wall
+**Next:** One black box encloses the three lights. In the photograph each stands alone in the dark.
 
 ## A47240S
 
@@ -520,7 +524,7 @@ layout 1 · shape 1.5 · art 1 · materials 3 · light 2 · beauty 1.5
 | 04 border | fail | fail | hard frame, flat panes |
 | 05 small panels below | fail | fail | black frame, blurred mounts |
 
-**Next:** The iron bars are thin, ruler-straight grey-brown strips with pale edges laid over the picture; the photograph's are black and merge with the leads
+**Next:** The bars are thin and grey. The photograph's are black.
 
 ## A-144_0047
 
@@ -531,6 +535,8 @@ layout 1 · shape 1.5 · art 1 · materials 3 · light 2 · beauty 1.5
 | <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0047/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0047/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0047/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0047/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 68 | 69 | 69 | 70 | 70 |
 
+**Next:** Tall trees stand here where the survey of today has a house, near the western side.
+
 ## A-144_0025
 
 **Bridge and Grand Palais · From the air** · matters 5 of 5
@@ -539,3 +545,5 @@ layout 1 · shape 1.5 · art 1 · materials 3 · light 2 · beauty 1.5
 |---|---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A-144_0025/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A-144_0025/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A-144_0025/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A-144_0025/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 64 | 69 | 70 | 70 | 72 | 71 |
+
+**Next:** The pavilions along the Cours-la-Reine stand 4 to 9 m too far north where they have not been moved yet.

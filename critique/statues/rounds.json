@@ -55,53 +55,83 @@
     "date": "2026-12-22",
     "animal": true
   },
+  "alpes-grapes": {
+    "shape": "18fb49890365e185",
+    "verdict": "waiting"
+  },
+  "alpes-roses": {
+    "shape": "fc097bfa7ff8cbf3",
+    "verdict": "waiting"
+  },
+  "alpes-vines": {
+    "shape": "f8cd73d8f43fd587",
+    "verdict": "waiting"
+  },
   "asie-beast": {
-    "shape": "f7508b62433d19b0",
+    "shape": "56dcf8e6fddd0c86",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "6: legs vanish into the ground mass",
+    "bad": 2,
+    "worst": "15: smudged muzzle, a smooth body without detail",
     "date": "2026-12-22",
-    "before": "f7508b62433d19b0"
+    "instead": {
+      "shape": "f7508b62433d19b0",
+      "bad": 2.5
+    }
   },
   "asie-beast-south": {
-    "shape": "50ad922aa522aeb7",
+    "shape": "fa9e6f6d911aaa91",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "6: legs melt into the ground, a straight mirror of the other",
+    "bad": 2,
+    "worst": "15: smudged muzzle, a smooth body without detail",
     "date": "2026-12-22",
-    "before": "50ad922aa522aeb7"
+    "instead": {
+      "shape": "50ad922aa522aeb7",
+      "bad": 2.5
+    }
   },
   "asie-dragon": {
-    "shape": "cd14ad36ed0ed867",
+    "shape": "e07fbdb02b8025b9",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "15: crumpled foil, no dragon to read",
+    "bad": 2.5,
+    "worst": "15: the upper figures are soft and flat beside the sharp studs",
     "date": "2026-12-22",
-    "before": "cd14ad36ed0ed867"
+    "instead": {
+      "shape": "cd14ad36ed0ed867",
+      "bad": 3.5
+    }
   },
   "asie-porch-middle": {
-    "shape": "108e7cbcf83445f0",
+    "shape": "ec28853ac38c2ae0",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "6: lumps and holes, no animals to read",
+    "bad": 2.5,
+    "worst": "15: heads and bodies dissolve into blurred shapes close up",
     "date": "2026-12-22",
-    "before": "108e7cbcf83445f0"
+    "instead": {
+      "shape": "108e7cbcf83445f0",
+      "bad": 3.5
+    }
   },
   "asie-porch-north": {
-    "shape": "7a1de04aa2fd0457",
+    "shape": "cf7ef3bc63988b43",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "6: only noise",
+    "bad": 3,
+    "worst": "15: smooth mounds, nothing to identify",
     "date": "2026-12-22",
-    "before": "7a1de04aa2fd0457"
+    "instead": {
+      "shape": "7a1de04aa2fd0457",
+      "bad": 4
+    }
   },
   "asie-porch-south": {
-    "shape": "bae986cb5c59ce6d",
+    "shape": "3940834a601b004b",
     "verdict": "fail",
-    "bad": 4,
-    "worst": "6: no body or limb to read",
+    "bad": 2,
+    "worst": "15: the figure reads but is blurred",
     "date": "2026-12-22",
-    "before": "bae986cb5c59ce6d"
+    "instead": {
+      "shape": "bae986cb5c59ce6d",
+      "bad": 3.5
+    }
   },
   "asie-ridge-beast": {
     "shape": "5b77eb48567e2e00",
@@ -226,47 +256,45 @@
   "club-centre": {
     "shape": "1c41a886390d9510",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "14: broken face, legs tangled, a hole between them",
+    "bad": 2.5,
+    "worst": "in place: a small faceless head, the bodies on the left melt together",
     "date": "2026-12-22"
   },
   "club-elements": {
     "shape": "3de3d1e3a2a792f5",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "14: motifs dissolve into the blank band above",
+    "bad": 4,
+    "worst": "in place: pits and ridges, no figure to read",
     "date": "2026-12-22"
   },
   "club-flora": {
     "shape": "6ec71c9f5e1ebc59",
-    "verdict": "waiting",
-    "bad": 2,
-    "worst": "14: flower tops fade into the band above; proportions not measured yet, so it rests",
+    "verdict": "fail",
+    "bad": 3.5,
+    "worst": "in place: shallow blurred squiggles, although its own sheet looks level",
     "date": "2026-12-22"
   },
   "colonial-gable": {
-    "shape": "6df0522197bbcef4",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "15: two vague shapes in a pitted sponge",
+    "shape": "d6da8d2c852040c2",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "15: the heads of the two beasts are soft and run into the scrolls",
     "date": "2026-12-22",
-    "before": "6df0522197bbcef4"
+    "animal": true
   },
   "colonial-lion": {
-    "shape": "eafddaf956440bf0",
+    "shape": "cb20e23ccb27bccf",
     "verdict": "fail",
     "bad": 4,
-    "worst": "6: a melted lump without head or paws",
-    "date": "2026-12-22",
-    "before": "eafddaf956440bf0"
+    "worst": "6: a shapeless lump, no lion to read",
+    "date": "2026-12-22"
   },
   "colonial-lion-right": {
-    "shape": "6bc994e85f749f93",
+    "shape": "8e64bc5d29e0cddc",
     "verdict": "fail",
     "bad": 4,
-    "worst": "6: a melted lump without head or paws",
-    "date": "2026-12-22",
-    "before": "6bc994e85f749f93"
+    "worst": "6: a shapeless lump, no lion to read",
+    "date": "2026-12-22"
   },
   "court-builder": {
     "shape": "865a239e90af3ee8",
@@ -276,20 +304,20 @@
     "date": "2026-12-22"
   },
   "court-elephant": {
-    "shape": "71c5764ad7ac37b9",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "3: blotches run over the whole animal like smeared paint",
+    "shape": "c836b4aeee6151f6",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "4: small head, the ear sits like a plate over the neck; two critics, no joint fault",
     "date": "2026-12-22",
-    "before": "71c5764ad7ac37b9"
+    "animal": true
   },
   "court-elephant-tusks": {
-    "shape": "c7e220af6c90fcb2",
-    "verdict": "fail",
+    "shape": "e9897718ff34a0ec",
+    "verdict": "pass",
     "bad": 2,
-    "worst": "2: the ear is a small paddle apart from the head",
+    "worst": "4: the tusk is a small peg on the cheek; two critics, no joint fault",
     "date": "2026-12-22",
-    "before": "c7e220af6c90fcb2"
+    "animal": true
   },
   "court-garland": {
     "shape": "7c25051c23d6756e",
@@ -323,28 +351,51 @@
     "before": "fdd4440cdbf77fd8"
   },
   "honour-dance": {
-    "shape": "46b07d301a095781",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "15: heads, arms and skirts are separate pieces",
+    "shape": "432ed4da08393d66",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "15: the first bundle covers the crown of its carrier",
     "date": "2026-12-22",
-    "before": "46b07d301a095781"
+    "human": true,
+    "ratios": {
+      "plate": "A46138S",
+      "head": [13.2, 13.5],
+      "headWidth": [11.4, 10.8]
+    }
   },
   "honour-seven": {
-    "shape": "d99cf49d485a2861",
+    "shape": "62d2e697b63dd424",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "15: broken head, blank faces",
+    "bad": 2.5,
+    "worst": "6: the last woman's near arm stops at the sleeve",
     "date": "2026-12-22",
-    "before": "d99cf49d485a2861"
+    "human": true,
+    "ratios": {
+      "plate": "CNAM-III-5",
+      "head": [15.3, 15.8],
+      "headWidth": [12.5, 12.5]
+    },
+    "instead": {
+      "shape": "d99cf49d485a2861",
+      "bad": 4
+    }
   },
   "honour-trades": {
-    "shape": "7f04fc0ce9a3039a",
+    "shape": "b29e2a30dd95379a",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: raised arm without a hand, blank face",
+    "bad": 2.5,
+    "worst": "15: the fourth man's arm ends in a blunt club, as in the plate",
     "date": "2026-12-22",
-    "before": "7f04fc0ce9a3039a"
+    "human": true,
+    "ratios": {
+      "plate": "A46338S",
+      "head": [12.2, 12.2],
+      "headWidth": [11.0, 11.2]
+    },
+    "instead": {
+      "shape": "7f04fc0ce9a3039a",
+      "bad": 3.5
+    }
   },
   "italy-niche-left": {
     "shape": "60060022803218e2",

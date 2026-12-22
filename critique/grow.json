@@ -13,13 +13,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A46158S",
-   "score": 87,
-   "guess": "x 37, z 350, looking north-east (yaw 40). Fair: tower at upper left, gallery posts, twin spikes over the trees at right",
-   "why": "New place: patio of the decorators and the Class 7 entrance, seen through the French gallery",
-   "owner": "South esplanade"
-  },
-  {
    "id": "CNAM-II-26",
    "score": 83,
    "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
@@ -193,6 +186,14 @@
    "score": 10,
    "guess": "x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left",
    "why": "Ville de Paris pavilion and the bird garden",
+   "owner": "Italy and the outer pavilions",
+   "outside": true
+  },
+  {
+   "id": "A45608S",
+   "score": 5,
+   "guess": "x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front",
+   "why": "The architects' club and its terrace",
    "owner": "Italy and the outer pavilions",
    "outside": true
   },
@@ -915,8 +916,8 @@
    "why": "near-copy of A45410S"
   },
   {
-   "id": "A45608S",
-   "why": "near-copy of A45607S"
+   "id": "A45607S",
+   "why": "near-copy of A45608S"
   },
   {
    "id": "A45617",
@@ -983,8 +984,8 @@
    "why": "near-copy of A45643S"
   },
   {
-   "id": "A45609",
-   "why": "near-copy of A45586"
+   "id": "A45586",
+   "why": "near-copy of A45609"
   },
   {
    "id": "A45701S",

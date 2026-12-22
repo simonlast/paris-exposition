@@ -6,6 +6,9 @@ import { lowerQuay, tower } from '../src/albert/quay.ts'
 import { quayParapet } from '../src/albert/quayParapet.ts'
 import { levels } from '../src/albert/quayLevels.ts'
 import { cardeHouse } from '../src/albert/carde.ts'
+import { cres } from '../src/outer/cres.ts'
+import { offices } from '../src/outer/offices.ts'
+import { presse } from '../src/outer/presse.ts'
 import { transformer } from '../src/outer/transformer.ts'
 
 const site = (u, v) => toSite('IX', u, v)
@@ -34,7 +37,15 @@ test('Transformer tower · up the steps to a closed door', () => {
 })
 
 test('Transformer tower · no broken point', () => {
-  for (const form of [transformer(), quayParapet('IX'), quayParapet('XI'), cardeHouse()])
+  for (const form of [transformer(), quayParapet('IX'), quayParapet('XI'), cardeHouse(), cres(), presse(), offices()])
     for (const [finish, part] of form.parts)
       for (let i = 0; i < part.count * 3; i++) assert(Number.isFinite(part.p[i]), finish)
+})
+
+test('Bookshop of Crès · up to both doors, no further', () => {
+  for (const z of [203.43, 207.67]) {
+    for (const x of [8, 10.5, 12.5, 13.9]) assert(walkable(x, z), `before the door at ${x}`)
+    assert(!walkable(14.5, z))
+  }
+  for (const [x, z] of [[12, 205.55], [17, 205.55], [18, 212.3], [22, 199.5], [11.7, 210.4]]) assert(!walkable(x, z), `wall at ${x} ${z}`)
 })

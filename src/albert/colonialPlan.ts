@@ -37,16 +37,16 @@ export function colonialHit(px: number, pz: number, pad: number) {
 
 // Casts of tools/colonial.py: plate metres, foot and the bearing of the wall.
 // `turn` marks the copy that closes the back of a free ornament.
-export type Cast = { cast: string; stuff: 'jade' | 'moss' | 'gilt'; u: number; v: number; y: number; bearing: number }
+export type Cast = { cast: string; stuff: 'jade' | 'moss' | 'mossPlate' | 'gilt'; u: number; v: number; y: number; bearing: number }
 const north = (cast: string, u: number, y: number, out: number, stuff: Cast['stuff'] = 'jade'): Cast => ({ cast, stuff, u, v: colonial.front - out, y, bearing: 180 })
 // An ornament that is seen from both sides is two casts back to back. Their
 // flat backs meet inside.
-const free = (cast: string, u: number, v: number, y: number, mirrored: boolean): Cast[] => [
-  { cast: cast + (mirrored ? '-right' : ''), stuff: 'moss', u, v, y, bearing: 180 },
-  { cast: cast + (mirrored ? '' : '-right'), stuff: 'moss', u, v, y, bearing: 0 },
+const free = (cast: string, u: number, v: number, y: number, mirrored: boolean, stuff: Cast['stuff'] = 'moss'): Cast[] => [
+  { cast: cast + (mirrored ? '-right' : ''), stuff, u, v, y, bearing: 180 },
+  { cast: cast + (mirrored ? '' : '-right'), stuff, u, v, y, bearing: 0 },
 ]
 export const casts: Cast[] = [
-  north('gable', 5.85, 9.61, 0, 'moss'),
+  north('gable', 5.85, 9.61, 0, 'mossPlate'),
   north('band', 5.8, 5.52, 0.02),
   north('lattice-low', 7.25, 6.07, 0),
   north('lattice-low', 4.39, 6.07, 0),
@@ -63,8 +63,8 @@ export const casts: Cast[] = [
   ...free('scroll', 4.98, 8.85, 10.4, true),
   ...free('ridge', 15.915, colonial.ridge.z, 13.6, false),
   ...free('ridge', -3.72, colonial.ridge.z, 13.6, true),
-  ...free('lion', 3.3, 8.2, 4.55, true),
-  ...free('lion', 8.34, 8.2, 4.55, false),
+  ...free('lion', 3.3, 8.2, 4.55, true, 'mossPlate'),
+  ...free('lion', 8.34, 8.2, 4.55, false, 'mossPlate'),
   // The belt runs on over the end bays of the wings.
   ...[-6.47, 18.07].map((u): Cast => ({ cast: 'band-short', stuff: 'jade', u, v: colonial.wing, y: 5.73, bearing: 180 })),
 ]

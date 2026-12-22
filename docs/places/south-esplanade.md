@@ -13,6 +13,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Concrete post north of the lawn | -41, 255.6 |
 | Goldscheider (41) | -19.85, 206.3, front to the avenue. North side and lean-to from A45591S. Porch pattern, glass door and slates from A47970, in `src/south/goldscheiderPorch.ts` |
 | Copenhagen (43) | Backs on x -52.07, front corners on x -42.33, middles on z 155.75 and 189.41, terrace between them at 1.12 m. Two plates solved together to 2 pixels. All in `copenhagenSites.ts` |
+| Georges Crès, bookshop (42) | Middle of the front on z 205.55, noses on x 11 and 11.4, wall between them on 14.4. Plan IV and the solved camera of the ministry's photograph 00158918, which is printed **mirrored** (A46181X has the door on the right). The stepped wall and the walled lawn behind: A45532S, plan IV and the vertical photograph. `src/outer/cresPlan.ts` |
 | Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
 | French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 42.98. The eave reaches 1 m past the posts |
@@ -20,6 +21,8 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Nancy (14) | 23.49, 392. The round hall is open from front to back |
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
+| Restaurant and club of the press (33) | One building round the trunks of the trees, x -122 to -87, z 243 to 278. Outline plan IV (I 109), walls and windows A73233X, roofs over the gate A48046S. `src/outer/pressePlan.ts` |
+| Offices of the station (34) | Low row, x -115 to -73, z 225 to 234. Plan IV and the edge of A73233X. `src/outer/officesPlan.ts` |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
 | Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
 | Two flag masts of the Sèvres garden | (29.2, 296.3), 15 m, and (10, 259.4), 10.45 m. No flag stands on the roof by the Martel trees, see [flags](../../crafts/flags.md) |
@@ -34,7 +37,6 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Theatre and library | x 27.2 to 51.6 and -50.9 to -26.9. All blocks are in `courtSites.ts` |
 | Museum (13), Fontaine (12), Art et Décoration (11) | Middles (-26, 432.1), (23.65, 431.8) and (-26.2, 467.1), three octagons 16.1 m across. Vertical air photograph less the lean of their height, and pc-esplanade-night |
 | Gardens I.97 bis and I.55 bis | South of the museum and of Fontaine, in `jardinSites.ts`. Plans II and III and A-144_0047. No plate shows flowers there, so the beds are plain grass |
-| Number 42 | Fins from x 10.7 to 14.2 at z 200.75, 206.05 and 211, house to x 20, a lower block to 23.3 and a terrace to 24.4 whose parapet climbs in steps (A45532S), wings on both sides, a low walled yard to x 30.4 with a round bay in the north. Garden kerb and all sizes in `number42Sites.ts` |
 | Seen from the wine tower | pc-esplanade-night, pc-bridge-end-night and pc-esplanade-night-2 look south, north and north east from the terrace of the north west tower. They fix roofs over the whole esplanade. [What they show](../../log/2026-12-22-from-the-wine-tower.md) |
 | Seen from the Invalides | pc-esplanade-day shows every south face. Its camera was solved again on 20 corners after the court moved. Between the two houses runs a plain cement wall, 5.5 m high, with three windows. The roofs behind it rise toward the court |
 
@@ -88,11 +90,13 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - The painting in the north gable of the long western hall. Only its upper left part is known, from pc-esplanade-night.
 - Copenhagen's roofs, the height of the bridge arcade and the place of Lalique against the views from the wine tower.
 - Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
-- Pavillon Lalique: the child statue on each marble table and the four white reliefs over the doors of the dining room wait for the statue threads; plain panels stand in their place. The plaster of the glass ceiling is one body baked by `tools/lalique/ceiling.py` from lines read off A46182S; correct a line there and bake again. Inferred: the ceiling within 2.2 m of its middle, the rose where the ribs meet, the roof light, the dining room from outside, the backs of the wings. The showcases stand empty, because no plate shows what they held.
+- Pavillon Lalique: the child statue on each marble table and the four white reliefs over the doors of the dining room wait for the statue threads; plain panels stand in their place. The plaster of the glass ceiling is one body baked by `tools/lalique/ceiling.py` from lines read off A46182S; correct a line there and bake again. Inferred: the ceiling within 2.2 m of its middle, the rose where the ribs meet, the roof light, the dining room from outside, the backs of the wings. The showcases stand empty, because no plate shows what they held. The great vase shows the room through its own material, `src/south/laliqueGlass.ts`: it holds the brightness of the hall as fixed numbers in `behind()`, to be scaled when the light there changes.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.
 - Christofle and Baccarat: the north end, the back, the walled bed behind it and the rooms are inferred or missing. The hall had a fountain chandelier by Baccarat under the dome; it can't be entered yet. Most lines of the two craftsmen's lists can't be read.
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
+- Crès: the north half repeats the south one, as on the plan. The marks on the dark plaques, the curls at the top of the door grille and the titles in the windows cannot be read. The lawn on its south side ran to the kerb by summer, though not yet in the air photograph of May. Folding chairs stand along it in A46181X and are missing. In that comparison the bookshop comes out 17 percent too narrow and 30 px of 800 too far left, the obelisks 10 percent, while the Louvre fits: its camera should be fitted again with the bookshop's corners as marks.
+- Plot 31 is cleared: plan II draws nothing there.
 - Wine towers: A45522S, A45504S and A47957S each want them 1.5 to 4 % taller, more toward the top. Ours are still 29.7 m to the top of a cap.
 - Nancy's low wing toward the avenue stands about 1 m too far west in A45504S.
 - A45522S: chairs, urn and kerb all lie 1.4 times too near for an eye at 1.54 m, though lamps, tower and Mulhouse fit. The camera may have stood on something.
