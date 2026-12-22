@@ -231,7 +231,7 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  let [prepareRest]: [(() => void) | undefined, unknown] = await ready
+  let [prepareRest]: [(() => Promise<void>) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
@@ -255,6 +255,8 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  // Whether shaders and pictures of the rest of the fair are still on their way.
+  let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
@@ -406,6 +408,7 @@ export async function world(
         frustum,
         light,
         still: !!lens,
+        opening: arriving,
         hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
       }
       unsharp = reflectWindows(update)
@@ -472,7 +475,14 @@ export async function world(
     riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
-    prepareRest?.()
+    if (prepareRest)
+      void prepareRest()
+        .catch((e) => console.warn(e))
+        .finally(() => {
+          arriving = false
+          // A still view is drawn once, so ask for its small mirrors.
+          window.dispatchEvent(new Event('picture'))
+        })
     prepareRest = undefined
     if (sendRest) void sendRest()
     sendRest = undefined
