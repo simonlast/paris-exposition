@@ -575,6 +575,18 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 7. The roof band over the pergola is too tall and pale; the plate has a thin dark strip. The lettering over the recessed door is missing.
 8. Large paving slabs carry a blurred printed grid; the plaster is one even beige without stains or joints.
 
+**release 23, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The paving in front is a pale, almost blank sheet; its joints dissolve into a cream smear and show only at the right. Release 15 had them
+2. The crouching figure on the terrace is melted, without face or fingers
+3. The rosettes of the fence are solid shells and the rail is too orange; the photograph shows open, lacy rings
+4. Red flowers stand on the roof hedges where the photograph has plain dark greenery, and thin red geraniums replace the dense dark bed on the terrace
+5. The carved post is a ragged stump instead of a scrolled head
+6. The left window holds a lattice and big leaves; the photograph shows vases and round ornaments
+7. The letters are a little too heavy, and one row has three bars where the photograph has four
+
 **Next:** The archer is broken: a square-topped thigh tube stands in front of the belly, the elbows have stepped collars, the head is a faceted ball and the bronze has wood grain. The plate has one slim body on tiptoe, both arms together, with a long tapering shaft.
 
 ## A47152S

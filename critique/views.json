@@ -6420,6 +6420,31 @@
      "Large paving slabs carry a blurred printed grid; the plaster is one even beige without stains or joints."
     ],
     "holds": "Dark shopfronts with pale floral grilles now stand between the columns with the patterned roof above, shrubs fill the left side, and the plaster no longer glitters as if wet."
+   },
+   {
+    "release": "release-23",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The paving in front is a pale, almost blank sheet; its joints dissolve into a cream smear and show only at the right. Release 15 had them",
+     "The crouching figure on the terrace is melted, without face or fingers",
+     "The rosettes of the fence are solid shells and the rail is too orange; the photograph shows open, lacy rings",
+     "Red flowers stand on the roof hedges where the photograph has plain dark greenery, and thin red geraniums replace the dense dark bed on the terrace",
+     "The carved post is a ragged stump instead of a scrolled head",
+     "The left window holds a lattice and big leaves; the photograph shows vases and round ornaments",
+     "The letters are a little too heavy, and one row has three bars where the photograph has four"
+    ],
+    "holds": "The woman with the sword has the right pose and slender build, the windows are dark and reflect, and the white walls and terrace stand where the photograph has them"
    }
   ],
   "pictures": [
