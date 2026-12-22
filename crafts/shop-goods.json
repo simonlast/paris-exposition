@@ -125,6 +125,34 @@
           "why": "Every main object stands where the plate has it, with real folds, hands and shoes, and the river shows through. The sign is still too thick."
         }
       ]
+    },
+    {
+      "id": "batik",
+      "name": "Le Batik Français, whole front",
+      "photo": "CNAM-XI-15",
+      "size": [640, 799],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Drawn bars, stroke letters and stock figures",
+          "shape": 0.22,
+          "detail": 0.25,
+          "crisp": 1.32,
+          "result": "beaten",
+          "why": "Sign too low, thin ironwork, and a display that is not the one in the plate."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Ironwork and letters traced from the frontal photograph, display read through the fitted camera",
+          "shape": 0.56,
+          "detail": 0.43,
+          "crisp": 1.54,
+          "result": "best",
+          "why": "Every bar, flower and letter lies on the plate, and the lady, the cloths and the reflection stand where it shows them. Neck and hanging dress are still simple."
+        }
+      ]
     }
   ]
 }
