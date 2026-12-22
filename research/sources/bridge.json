@@ -843,6 +843,9 @@
   "supports": [
    "61"
   ],
+  "files": [
+   "src/siegel.webp"
+  ],
   "licence": "Link only · MAD Paris"
  },
  "MAD-Simultane": {

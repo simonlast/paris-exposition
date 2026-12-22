@@ -9,6 +9,7 @@ import {
   linaFinishes,
   pleyelFinishes,
   reineFinishes,
+  siegelFinishes,
   decodeStock,
   enamelFinishes,
   herbstFinishes,
@@ -38,6 +39,7 @@ export const jourdainStock = read('jourdain.bin', 'Jourdain', jourdainFinishes)
 export const beckerStock = read('becker.bin', 'Becker', beckerFinishes)
 export const linaStock = read('lina.bin', 'Lina Mouton', linaFinishes)
 export const pleyelStock = read('pleyel.bin', 'Pleyel', pleyelFinishes)
+export const siegelStock = read('siegel.bin', 'Siégel', siegelFinishes)
 export const reineStock = read('reine.bin', 'Reine', reineFinishes)
 export const kissStock = read('kiss.bin', 'Paul Kiss', kissFinishes)
 // Every display, for the tests and tools that build the street in Node.
@@ -53,6 +55,7 @@ export const displays = {
   becker: Promise.resolve(beckerStock),
   lina: Promise.resolve(linaStock),
   pleyel: Promise.resolve(pleyelStock),
+  siegel: Promise.resolve(siegelStock),
   reine: Promise.resolve(reineStock),
   kiss: Promise.resolve(kissStock),
 }
