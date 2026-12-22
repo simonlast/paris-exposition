@@ -10,7 +10,7 @@ import { clear, pane } from './diamantaires.ts'
 import { leaves } from './leaves.ts'
 
 const cz = 351.82,
-  timber = 0x62797f,
+  timber = 0x65757e,
   lit = 0x9fb0b4,
   white = 0xe9e8dc,
   plaster = 0xeee9da,
