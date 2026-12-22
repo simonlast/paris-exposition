@@ -429,7 +429,7 @@ export function contactPass() {
     { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 2.4 },
     { at: [23.16, 467.31], size: [10, 10], reach: 2.4 },
   ]
-  function reach({ x, y, z }: T.Vector3) {
+  function eyeRange({ x, y, z }: T.Vector3) {
     const room = white.find(
       ({ at, size }) => y < 9 && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2,
     )
@@ -510,7 +510,7 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? reach(camera.position) : 1
+    iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? eyeRange(camera.position) : 1
     renderer.setRenderTarget(next)
     renderer.render(iris, screen)
     uniforms.opened.value = next.texture
