@@ -28,14 +28,14 @@ const [position, index, normal] = ring(400, 100)
 const shape = clusters(position, index, normal, [0.02, 0.02, 0.02])
 const drawn = (eye, slope) => {
   const corners = []
-  cut(shape, eye, slope, (i) =>
+  cut(shape, ...eye, slope, (i) =>
     corners.push(...shape.index.subarray(shape.first[i], shape.first[i] + shape.count[i])),
   )
   return corners
 }
 
 test('Close up, a shape cut in pieces is the whole shape', () => {
-  assert.equal(drawn([4, 0, 0], 0).length, index.length)
+  assert.equal(drawn([4, 0, 0], 1e-12).length, index.length)
 })
 
 test('Any mix of steps closes without a gap', () => {

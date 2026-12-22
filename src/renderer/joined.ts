@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { clusters, cut as cutTo, loose, type Clusters } from './clusters.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -44,6 +45,21 @@ type Item = {
   // Of a mesh that moves with what it hangs from.
   carried?: { row: number; world: T.Matrix4; cuts: T.Box3[] }
   tell?: (camera: T.Camera) => void
+  // Of a shape in pieces that each follow the distance: where its corners begin,
+  // and for each copy its place in the lists, the way into its own space, and by
+  // how much it is stretched there.
+  steps?: {
+    shape: Clusters
+    start: number
+    copies: {
+      at: number
+      box: T.Box3
+      place: ArrayLike<number>
+      back: T.Matrix4
+      most: number
+      least: number
+    }[]
+  }
   versions?: {
     starts: number[]
     counts: number[]
@@ -100,6 +116,8 @@ export function whenSeen(mesh: T.Object3D, tell: (camera: T.Camera) => void) {
 const moving = new WeakSet<T.Object3D>()
 export const movesAlone = (object: T.Object3D) => void moving.add(object)
 // Numbers of their own that change from frame to frame.
+const moves = (o: T.Object3D | null): boolean => !!o && (moving.has(o) || moves(o.parent))
+
 const lively = ['handoff', 'levelMix']
 
 const width = 1024
@@ -384,8 +402,17 @@ function writeCopy(
 // A large shape is cut in runs of its list, each with bounds of its own. Builders
 // work part by part, so a run is usually one corner of a building.
 type Cut = { start: number; count: number; box: T.Box3 }
-type Place = { start: number; count: number; vertices: number; base: number; cuts: Cut[] }
+type Place = {
+  start: number
+  count: number
+  vertices: number
+  base: number
+  cuts: Cut[]
+  steps?: Clusters
+}
 const longest = 3 * 2048
+// How far off a piece may be drawn, in pixels of a window of `viewHeight`.
+const error = 0.5
 const corner = new T.Vector3()
 function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
   if (count <= 2 * longest) {
@@ -403,7 +430,56 @@ function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
   }
   return list
 }
-function join(members: Part[]) {
+// What a change of one is worth, in lengths of the triangles it spreads over.
+const shade: Record<string, number> = { normal: 2, color: 4 }
+const smallest = 256
+function stepsOf(g: T.BufferGeometry, from: number, count: number, scale: number) {
+  const { position } = g.attributes
+  if (count < 3 * smallest || count % 3 || position.itemSize !== 3) return
+  const n = position.count
+  const points = numbers(position as T.BufferAttribute, n)
+  const index = Uint32Array.from({ length: count }, (_, i) =>
+    g.index ? g.index.array[from + i] : from + i,
+  )
+  if (loose(points, index) > 0.3) return
+  const names = vertexNames(g).filter((k) => k !== 'position')
+  const sizes = names.map((k) => g.attributes[k].itemSize)
+  const size = sizes.reduce((a, b) => a + b, 0)
+  if (size > 32) return
+  const extra = new Float32Array(n * size)
+  const weights: number[] = [],
+    shades: number[] = []
+  for (const [j, name] of names.entries()) {
+    const own = numbers(g.attributes[name] as T.BufferAttribute, n)
+    const first = weights.length
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < sizes[j]; k++) extra[i * size + first + k] = own[i * sizes[j] + k]
+    // A picture may slide by as much as the surface may move.
+    // What a finish made up for itself must stay as it is.
+    const weight = /^uv/.test(name)
+      ? stretch(points, own, index, sizes[j])
+      : name in shade
+        ? 0
+        : 1 / scale
+    for (let k = 0; k < sizes[j]; k++) {
+      weights.push(weight)
+      shades.push(shade[name] ?? 0)
+    }
+  }
+  return clusters(points, index, extra, weights, shades)
+}
+// Metres of surface for one step across a picture.
+function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: number) {
+  let far = 0,
+    across = 0
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b] = [index[i], index[i + 1]]
+    far += Math.hypot(p[3 * a] - p[3 * b], p[3 * a + 1] - p[3 * b + 1], p[3 * a + 2] - p[3 * b + 2])
+    across += Math.hypot(uv[size * a] - uv[size * b], uv[size * a + 1] - uv[size * b + 1])
+  }
+  return across > 0 ? far / across : 0
+}
+function join(members: Part[], fine: boolean) {
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
   // Several shells may share the same vertices and corners.
@@ -417,7 +493,8 @@ function join(members: Part[]) {
   const byPosition = new Map<unknown, typeof known>()
   let vertices = 0,
     corners = 0
-  for (const g of members.flatMap((m) => m.shapes)) {
+  const makers = new Map(members.flatMap((m) => m.shapes.map((g) => [g, m] as const)))
+  for (const [g, { matrix, share, refills, mesh, own }] of makers) {
     if (shapes.has(g)) continue
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
@@ -430,12 +507,23 @@ function join(members: Part[]) {
     const whole = (g.index ?? g.attributes.position).count
     const from = Math.max(0, g.drawRange.start),
       count = Math.min(whole, g.drawRange.start + g.drawRange.count) - from
-    const place = { start: corners, count, vertices: size, base: vertices, cuts: cut(g, from, count) }
+    const steps =
+      fine && !share && !refills && !moves(mesh) && own?.name !== 'lightOffset'
+        ? stepsOf(g, from, count, e.fromArray(matrix).getMaxScaleOnAxis() || 1)
+        : undefined
+    const place = {
+      start: corners,
+      count,
+      vertices: size,
+      base: vertices,
+      cuts: cut(g, from, count),
+      steps,
+    }
     shapes.set(g, place)
     alike.push([g, place])
     known.push([g, place])
     vertices += size
-    corners += count
+    corners += steps?.index.length ?? count
   }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
@@ -455,7 +543,12 @@ function join(members: Part[]) {
     geometry.setAttribute(name, new Kind(data, size, a.normalized))
   }
   const index = new Uint32Array(corners)
-  for (const [g, { start, count, base }] of known) {
+  for (const [g, { start, count, base, steps }] of known) {
+    if (steps) {
+      steps.index.forEach((v, i) => (index[start + i] = base + v))
+      steps.index = new Uint32Array(0)
+      continue
+    }
     const from = Math.max(0, g.drawRange.start)
     for (let i = 0; i < count; i++)
       index[start + i] = base + (g.index ? g.index.array[from + i] : from + i)
@@ -489,7 +582,7 @@ function retire(mesh: T.Mesh) {
 const joins = new WeakMap<T.Scene, ReturnType<typeof joinParts>>()
 export const joinedIn = (scene: T.Scene) => joins.get(scene)
 
-export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
+export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = false) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const multi = gl.getExtension('WEBGL_multi_draw')
   const groups: Group[] = []
@@ -533,7 +626,24 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
   const rows: number[] = []
   const pieces: { base: number; wide: boolean }[] = []
   for (const members of sets.values()) {
-    const { geometry, shapes } = join(members)
+    if (fine)
+      for (const part of members) {
+        // Pieces need no coarser versions of the whole.
+        const [g] = part.shapes
+        const n = g.index?.count ?? g.attributes.position.count
+        if (
+          !part.cells ||
+          n < 3 * smallest ||
+          loose(
+            numbers(g.attributes.position as T.BufferAttribute, g.attributes.position.count),
+            Uint32Array.from(g.index?.array ?? { length: n }, (v, i) => v ?? i),
+          ) > 0.3
+        )
+          continue
+        part.shapes = [g]
+        part.cells = undefined
+      }
+    const { geometry, shapes } = join(members, fine)
     const boxes: T.Box3[] = [],
       items: Item[] = []
     const counts: number[] = [],
@@ -548,6 +658,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
       const box = new T.Box3()
       const spheres: number[] = []
       const row = rows.length
+      const steps = whole[0].steps
+      const placed: NonNullable<Item['steps']>['copies'] = []
       for (const run of runs(part, count / 3)) {
         pieces.push({ base: rows.length / 4, wide: rowsFor(own) > 4 })
         for (const i of run.copies) {
@@ -562,6 +674,30 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
           if (run.copies.length > 1) run.box.getBoundingSphere(ball)
           else ball.copy(g.boundingSphere!).applyMatrix4(e.fromArray(matrix, run.copies[0] * 16))
           spheres.push(...ball.center.toArray(), ball.radius)
+        }
+        if (steps) {
+          const i = run.copies[0] * 16
+          const place = Array.from({ length: 16 }, (_, k) => matrix[i + k])
+          e.fromArray(place)
+          const sides = new T.Vector3().setFromMatrixScale(e)
+          placed.push({
+            at: boxes.length,
+            box: run.box,
+            place,
+            back: e.clone().invert(),
+            most: Math.max(sides.x, sides.y, sides.z),
+            least: Math.min(sides.x, sides.y, sides.z),
+          })
+          box.union(run.box.expandByScalar(0.005))
+          const n = steps.step.reduce((n, s) => n + (s < 0 ? 1 : 0), 0)
+          for (let k = 0; k < n; k++) {
+            if (k) pieces.push(pieces[pieces.length - 1])
+            boxes.push(run.box)
+            counts.push(0)
+            starts.push(0)
+            copies.push(1)
+          }
+          continue
         }
         // The cuts of one shape stand in the same place.
         const { cuts } = whole[0]
@@ -587,6 +723,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
         to: boxes.length,
         share: part.share,
         tell: watching.get(mesh),
+        steps: steps && { shape: steps, start: whole[0].start, copies: placed },
         carried: chain.some((o) => moving.has(o))
           ? { row, world: new T.Matrix4().fromArray(matrix), cuts: whole[0].cuts.map((c) => c.box) }
           : undefined,
@@ -681,7 +818,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
     mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
       ;(material as T.MeshDepthMaterial).map = null
       // Three reads the layers of the sun's own camera, if it has any.
-      choose(group, group.shadow, sun.layers.mask & ~1 ? sun : eye, look(sun))
+      // The width of a dot of its map, in metres.
+      const texel = 2 / (sun.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? 2048))
+      choose(group, group.shadow, sun.layers.mask & ~1 ? sun : eye, look(sun), undefined, texel)
     }
     mesh.onAfterShadow = () => draw(group.shadow)
     for (const { mesh } of members) retire(mesh)
@@ -750,7 +889,68 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
     }
     texture.needsUpdate = true
   }
-  function choose(group: Group, to: Choice, eye: T.Camera, view: T.Frustum, hidden?: Hidden) {
+  const sides = Array.from({ length: 6 }, () => new T.Plane())
+  // The pieces of one copy that are in view, each as fine as its distance needs.
+  function step(
+    { items }: Group,
+    to: Choice,
+    { shape, start, copies }: NonNullable<Item['steps']>,
+    copy: NonNullable<Item['steps']>['copies'][0],
+    at: ArrayLike<number>,
+    focal: number,
+    view: T.Frustum,
+    mesh: T.Mesh,
+    hidden?: Hidden,
+    texel = 0,
+  ) {
+    const { box, place: m, back, most, least } = copy
+    if ((copies.length > 1 || items.length > 1) && !view.intersectsBox(box)) return
+    if (copies.length > 1 && hidden?.(box, mesh)) return
+    // The sides of the view, in the space of the shape. Lengths stay in metres.
+    view.planes.forEach(({ normal: { x, y, z }, constant }, i) => {
+      sides[i].normal.set(
+        x * m[0] + y * m[1] + z * m[2],
+        x * m[4] + y * m[5] + z * m[6],
+        x * m[8] + y * m[9] + z * m[10],
+      )
+      sides[i].constant = x * m[12] + y * m[13] + z * m[14] + constant
+    })
+    const { ball: balls, first, count } = shape
+    const many = first.length > 8
+    let i = copy.at
+    middle.set(at[12], at[13], at[14])
+    let slope = (error * least) / (most * focal)
+    if (texel) {
+      // The sun is equally far from everything. Half a dot of its map is the measure.
+      middle.addVectors(box.min, box.max).multiplyScalar(0.5)
+      middle.y += 1e4
+      slope = (texel * least) / (2e4 * most)
+    }
+    middle.applyMatrix4(back)
+    cutTo(shape, middle.x, middle.y, middle.z, slope, (k) => {
+      if (many) {
+        const x = balls[4 * k],
+          y = balls[4 * k + 1],
+          z = balls[4 * k + 2],
+          r = balls[4 * k + 3] * most
+        for (const { normal, constant } of sides)
+          if (normal.x * x + normal.y * y + normal.z * z + constant < -r) return
+        if (hidden) {
+          ball.center.set(
+            m[0] * x + m[4] * y + m[8] * z + m[12],
+            m[1] * x + m[5] * y + m[9] * z + m[13],
+            m[2] * x + m[6] * y + m[10] * z + m[14],
+          )
+          ball.radius = r
+          if (hidden(ball.getBoundingBox(round), mesh)) return
+        }
+      }
+      to.starts[i] = (start + first[k]) * 4
+      to.counts[i++] = count[k]
+      to.triangles += count[k] / 3
+    })
+  }
+  function choose(group: Group, to: Choice, eye: T.Camera, view: T.Frustum, hidden?: Hidden, texel = 0) {
     const { items, boxes, counts, copies } = group
     const focal = (eye.projectionMatrix.elements[5] * viewHeight) / 2
     const at = eye.matrixWorld.elements
@@ -762,6 +962,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
       if (!mesh.visible || !mesh.layers.test(eye.layers) || !view.intersectsBox(box)) continue
       if (!chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
       if (to === group.colour) item.tell?.(eye)
+      if (item.steps) {
+        for (const copy of item.steps.copies)
+          step(group, to, item.steps, copy, at, focal, view, mesh, hidden, texel)
+        continue
+      }
       if (versions) {
         const { spheres, cells } = versions
         for (let i = from, k = 0; i < end; i++, k += 4) {

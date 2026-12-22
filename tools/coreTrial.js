@@ -248,7 +248,7 @@ export async function webgl(pose, size, frames, kinds) {
           drawn += c.count[i] / 3
         }
         const own = camera.position.clone().applyMatrix4(back)
-        cut(c, [own.x, own.y, own.z], slope, inside)
+        cut(c, own.x, own.y, own.z, Math.max(slope, 1e-12), inside)
       }
       gl.activeTexture(gl.TEXTURE1)
       gl.texSubImage2D(

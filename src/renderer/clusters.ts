@@ -10,6 +10,8 @@ export const ready = Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.re
 
 const triangles = 512
 const together = 4
+// A shape is not simplified below this.
+const least = 48
 
 export type Clusters = {
   /** Corners of all pieces of all steps, into the vertices given. */
@@ -19,13 +21,34 @@ export type Clusters = {
   count: Uint32Array
   /** Ball around each piece, for hiding: x, y, z, radius. */
   ball: Float32Array
-  /** Ball and error of the simplifying that made the piece: x, y, z, radius, error. */
-  own: Float32Array
-  /** The same for the simplifying that replaces it. The error is infinite at the top. */
-  next: Float32Array
+  /** The step that made each piece, or -1 for the pieces of the whole shape. */
+  step: Int32Array
+  /** Ball and error of each step: x, y, z, radius, error. */
+  steps: Float32Array
+  /** Pieces that each step replaces: where they begin in `from`, one more than there are steps. */
+  begin: Uint32Array
+  from: Uint32Array
+  /** The simplest pieces, which nothing replaces. */
+  top: Uint32Array
 }
 
-type Piece = { index: Uint32Array; own: number[]; next: number[]; ball: number[] }
+type Piece = { index: Uint32Array; ball: number[]; step: number; replaced: boolean }
+type Step = { ball: number[]; error: number; from: Piece[] }
+
+// The usual length of a side, measured where most of the surface is.
+function side(index: Uint32Array, p: Float32Array) {
+  let sum = 0,
+    all = 0
+  for (let t = 0; t < index.length; t += 3)
+    for (let k = 0; k < 3; k++) {
+      const a = 3 * index[t + k],
+        b = 3 * index[t + ((k + 1) % 3)]
+      const d = (p[a] - p[b]) ** 2 + (p[a + 1] - p[b + 1]) ** 2 + (p[a + 2] - p[b + 2]) ** 2
+      sum += d
+      all += Math.sqrt(d)
+    }
+  return all ? sum / all : 0
+}
 
 // The smallest ball found quickly around some balls.
 function around(balls: number[][]): number[] {
@@ -146,24 +169,28 @@ function groups(pieces: Piece[], place: Uint32Array): number[][] {
 
 /**
  * Pieces and simpler steps of a shape. `extra` holds `size` further numbers a
- * vertex, such as normal and colour, and `weights` says how much each may
- * change, in metres per unit.
+ * vertex, such as normal and colour. `weights` says what a change of one is
+ * worth in metres, and `shades` what it is worth in lengths of the triangles it
+ * spreads over: a wrong tone shows only where it covers a pixel.
  */
 export function clusters(
   position: Float32Array,
   index: Uint32Array,
   extra: Float32Array,
   weights: number[],
+  shades: number[] = weights.map(() => 0),
 ): Clusters {
   const place = MeshoptSimplifier.generatePositionRemap(position, 3)
-  const top = [0, 0, 0, 0, Infinity]
-  let level: Piece[] = split(index, position, place).map((index) => {
-    const ball = ballOf(index, position)
-    return { index, ball, own: [...ball, 0], next: top }
-  })
+  const steps: Step[] = []
+  let level: Piece[] = split(index, position, place).map((index) => ({
+    index,
+    ball: ballOf(index, position),
+    step: -1,
+    replaced: false,
+  }))
   const all = [...level]
   const owner = new Int32Array(position.length / 3)
-  while (level.length > 1) {
+  while (level.length > 1 || level[0].index.length > 3 * least) {
     const joined = groups(level, place)
     // A place used by two groups must stay where it is.
     owner.fill(-1)
@@ -192,7 +219,7 @@ export function clusters(
         3,
         extra,
         weights.length,
-        weights,
+        weights.map((w, i) => w + shades[i] * side(whole, position)),
         held,
         3 * Math.floor(whole.length / 6),
         1e9,
@@ -204,54 +231,111 @@ export function clusters(
           ...(whole.some((v) => held[v]) ? [] : ['Prune' as const]),
         ],
       )
-      if (less.length > 0.85 * whole.length) {
+      const parted =
+        less.length && less.length <= 0.85 * whole.length
+          ? split(new Uint32Array(less), position, place)
+          : []
+      // Never more pieces than before, so a list for the finest is always long enough.
+      if (!parted.length || parted.length > parts.length) {
         // Try again beside other neighbours, or its rim would open.
         kept.push(...parts)
         continue
       }
       // Errors add up from step to step, so a simpler step never claims to be better.
-      const made = [
-        ...around(parts.map(({ own }) => own)),
-        Math.max(...parts.map(({ own }) => own[4])) + error,
-      ]
-      for (const part of parts) part.next = made
-      if (!less.length) continue
-      for (const index of split(new Uint32Array(less), position, place))
-        above.push({ index, ball: ballOf(index, position), own: made, next: top })
+      const before = parts.map(({ step }) => steps[step])
+      const made = steps.push({
+        ball: around(parts.map(({ ball }, i) => before[i]?.ball ?? ball)),
+        error: error + Math.max(...before.map((step) => step?.error ?? 0)),
+        from: parts,
+      })
+      for (const part of parts) part.replaced = true
+      for (const index of parted)
+        above.push({ index, ball: ballOf(index, position), step: made - 1, replaced: false })
     }
-    if (kept.length === level.length) break
+    if (kept.length === level.length || !above.length) break
     all.push(...above)
     level = [...above, ...kept]
   }
+  const number = new Map(all.map((piece, i) => [piece, i]))
   const out: Clusters = {
     index: new Uint32Array(all.reduce((n, { index }) => n + index.length, 0)),
     first: new Uint32Array(all.length),
     count: new Uint32Array(all.length),
-    ball: new Float32Array(4 * all.length),
-    own: new Float32Array(5 * all.length),
-    next: new Float32Array(5 * all.length),
+    ball: Float32Array.from(all.flatMap(({ ball }) => ball)),
+    step: Int32Array.from(all, ({ step }) => step),
+    steps: Float32Array.from(steps.flatMap(({ ball, error }) => [...ball, error])),
+    begin: new Uint32Array(steps.length + 1),
+    from: Uint32Array.from(steps.flatMap(({ from }) => from.map((piece) => number.get(piece)!))),
+    top: Uint32Array.from(all.keys()).filter((i) => !all[i].replaced),
   }
   let at = 0
-  all.forEach(({ index, ball, own, next }, i) => {
+  all.forEach(({ index }, i) => {
     out.index.set(index, at)
     out.first[i] = at
     out.count[i] = index.length
-    out.ball.set(ball, 4 * i)
-    out.own.set(own, 5 * i)
-    out.next.set(next, 5 * i)
     at += index.length
   })
+  steps.forEach(({ from }, i) => (out.begin[i + 1] = out.begin[i] + from.length))
   return out
 }
 
-/**
- * The pieces to draw from `eye`, in the shape's own space. `slope` is the
- * size, as a share of its distance, below which an error cannot be seen.
- */
-export function cut(c: Clusters, eye: ArrayLike<number>, slope: number, take: (i: number) => void) {
-  const seen = (a: Float32Array, i: number) => {
-    const d = Math.hypot(a[i] - eye[0], a[i + 1] - eye[1], a[i + 2] - eye[2]) - a[i + 3]
-    return a[i + 4] > slope * Math.max(d, 0)
+/** How much of a shape is loose bits such as leaves, which cannot be simplified this way. */
+export function loose(position: Float32Array, index: Uint32Array) {
+  const place = MeshoptSimplifier.generatePositionRemap(position, 3)
+  const parent = Uint32Array.from(place)
+  const find = (i: number) => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]]
+    return i
   }
-  for (let i = 0; i < c.first.length; i++) if (!seen(c.own, 5 * i) && seen(c.next, 5 * i)) take(i)
+  for (let i = 0; i < index.length; i += 3) {
+    const a = find(index[i])
+    parent[find(index[i + 1])] = a
+    parent[find(index[i + 2])] = a
+  }
+  const size = new Uint32Array(parent.length)
+  for (let i = 0; i < index.length; i += 3) size[find(index[i])]++
+  let bits = 0
+  for (const n of size) if (n <= 12) bits += n
+  return (3 * bits) / index.length
+}
+
+const stack: number[] = []
+let seen = new Uint32Array(1024),
+  turn = 0
+/**
+ * The pieces to draw from a place in the shape's own space. `slope` is the
+ * size, as a share of its distance, below which an error cannot be seen.
+ * Starts at the simplest pieces, so the work follows what is drawn.
+ */
+export function cut(
+  { step, steps, begin, from, top }: Clusters,
+  x: number,
+  y: number,
+  z: number,
+  slope: number,
+  take: (i: number) => void,
+) {
+  if (seen.length < begin.length) seen = new Uint32Array(2 * begin.length)
+  turn++
+  stack.length = 0
+  for (const i of top) stack.push(i)
+  while (stack.length) {
+    const i = stack.pop()!
+    const s = step[i]
+    if (s >= 0) {
+      const a = 5 * s
+      const u = steps[a] - x,
+        v = steps[a + 1] - y,
+        w = steps[a + 2] - z
+      // Seen if the error is larger than the slope at the near side of the ball.
+      const reach = steps[a + 4] / slope + steps[a + 3]
+      if (u * u + v * v + w * w < reach * reach) {
+        if (seen[s] === turn) continue
+        seen[s] = turn
+        for (let k = begin[s]; k < begin[s + 1]; k++) stack.push(from[k])
+        continue
+      }
+    }
+    take(i)
+  }
 }
