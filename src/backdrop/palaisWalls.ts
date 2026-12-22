@@ -1,6 +1,6 @@
 import { Shape } from 'three'
 import { Finish, type Mass } from './mass.ts'
-import { festoonUrn } from './festoonUrn.ts'
+import { vase } from './orders.ts'
 
 // Fronts of the Grand Palais towards the avenue, the river and the
 // Champs-Élysées. Plan and heights from IGN LiDAR HD (3 March 2023), openings
@@ -384,7 +384,7 @@ function wing(m: Mass, i: number) {
     if (k % 4) pierced(m, y, 2.84)
     else shut(m, y, 2.84)
   }
-  for (const d of urns) festoonUrn(m, local(d), coping, -0.24)
+  for (const d of urns) vase(m, local(d), coping, -0.24)
   // The short ends of the parapet.
   for (const [a, b] of [
     [94.4, 90.8],
@@ -485,7 +485,7 @@ export function walls(m: Mass) {
     })
     // A pair of urns closes the middle of each curved front.
     turn(cx, -151.4, 0, () => {
-      for (const x of [-4.6, 4.6]) festoonUrn(m, x, coping, -0.24)
+      for (const x of [-4.6, 4.6]) vase(m, x, coping, -0.24)
       for (const x of [-6.2, -5, 5, 6.2]) ionic(m, x, 3.2, 0.5, 0.52, 11.1)
     })
   }

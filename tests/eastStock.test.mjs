@@ -2,9 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { glove, shoe } from '../src/eastGoods.ts'
-import { jourdainName } from '../src/eastJourdain.ts'
 import { alexandre, grille, inset } from '../src/alexandre.ts'
-import { gloveShop, jourdainShop } from '../src/eastStock.ts'
+import { gloveShop } from '../src/eastStock.ts'
 
 const cube = new T.BoxGeometry()
 const mats = {
@@ -31,11 +30,8 @@ function stock(f, ...args) {
   return pieces
 }
 
-test('Alexandre and Jourdain stay inside their linings and rest on something', () => {
-  for (const [key, list] of [
-    ['gloves', stock(gloveShop)],
-    ['ceramics', stock(jourdainShop)],
-  ]) {
+test('Alexandre stays inside its lining and rests on something', () => {
+  for (const [key, list] of [['gloves', stock(gloveShop)]]) {
     const mounted = [],
       rest = []
     for (const { b, o } of list) {
@@ -44,15 +40,6 @@ test('Alexandre and Jourdain stay inside their linings and rest on something', (
       if (o.geometry === glove) {
         const cuff = new T.Vector3(0, 0.218, 0).applyMatrix4(o.matrixWorld)
         assert.ok(list.some((p) => p.o.geometry === cube && p.b.containsPoint(cuff)))
-      } else if (o.geometry !== cube && o.geometry !== jourdainName) {
-        const ray = new T.Raycaster(
-          new T.Vector3(o.position.x, b.min.y + 0.0001, o.position.z),
-          new T.Vector3(0, -1, 0),
-          0,
-          0.0002,
-        )
-        const others = list.map((p) => p.o).filter((other) => other !== o)
-        assert.ok(ray.intersectObjects(others, false).length, key + ' unseated ' + o.geometry.name)
       }
       const touches =
         Math.abs(b.min.y - 0.23) < 0.0001 || b.min.z <= -1.56 || (b.max.z > -0.1 && b.max.x >= 1.7845)

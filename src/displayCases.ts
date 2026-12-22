@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
+import { solids as inTheRound, type Draw } from './casePieces.ts'
 import plan from './casesPlan.json' with { type: 'json' }
 
 // The display case in a shop that no photograph records. The case is plain and
@@ -14,8 +15,9 @@ export type Light = (p: Vec, n: Vec) => number
 type Vase = keyof typeof plan.vases
 type Plate = keyof typeof plan.plates
 type Goblet = 'large' | 'small'
+type Solid = keyof typeof inTheRound
 export type Piece = {
-  kind: Vase | Goblet
+  kind: Vase | Goblet | Solid
   // From the middle of the case. A block lifts the piece.
   x: number
   z: number
@@ -35,6 +37,8 @@ export type Case = {
   // Height of the shelf, and of the glass above it.
   height: number
   glass: number
+  // Dark felt instead of grey cloth, as silver is shown.
+  felt?: boolean
 } & ({ pieces: Piece[] } | { plates: Plate[]; slope: number })
 // A frame between two posts, for sheets under one mat, or for the relief.
 // `height` is the middle of what it shows.
@@ -45,6 +49,8 @@ export type Frame = {
   away?: boolean
   height: number
   mat: number
+  // Shows the same sheets on its back, where a room has a window at each end.
+  double?: boolean
 } & ({ sheets: Plate[] } | { relief: true })
 // Lengths of silk over a rail. `height` is the top of the rail.
 export type Rail = {
@@ -58,7 +64,8 @@ export type Rail = {
 }
 export type Display = Case | Frame | Rail
 
-type Finish = 'wood' | 'body' | 'vase' | 'print' | 'crystal' | 'clear' | 'cast'
+type Finish =
+  'wood' | 'body' | 'vase' | 'print' | 'crystal' | 'clear' | 'cast' | 'silver' | 'lacquer' | 'card'
 const up: Vec = [0, 1, 0]
 // Just above the stone sill that runs in under the glass.
 export const boards = 0.234
@@ -92,7 +99,10 @@ class Sheet {
   grid(
     n: number,
     k: number,
-    at: (a: number, b: number) => { p: Vec; n: Vec; uv?: [number, number]; e: number; warm?: boolean },
+    at: (
+      a: number,
+      b: number,
+    ) => { p: Vec; n: Vec; uv?: [number, number]; e: number; warm?: boolean; tint?: readonly number[] },
   ) {
     const start = this.position.length / 3
     for (let j = 0; j <= k; j++)
@@ -102,7 +112,8 @@ class Sheet {
         this.normal.push(...v.n)
         this.uv.push(...(v.uv ?? [v.p[0], v.p[1] + v.p[2]]))
         // Rag board is ivory, not grey like the cloth.
-        this.color.push(v.e, v.e * (v.warm ? 0.97 : 1), v.e * (v.warm ? 0.88 : 1))
+        const [red, green, blue] = v.tint ?? (v.warm ? [1, 0.97, 0.88] : [1, 1, 1])
+        this.color.push(v.e * red, v.e * green, v.e * blue)
         if (!i || !j) continue
         const q = start + j * (n + 1) + i
         const tri = [q - n - 2, q - n - 1, q, q - n - 2, q, q - 1]
@@ -147,11 +158,16 @@ export function buildCase(spec: Display, light: Light) {
     crystal: new Sheet(),
     clear: new Sheet(),
     cast: new Sheet(),
+    silver: new Sheet(),
+    lacquer: new Sheet(),
+    card: new Sheet(),
   }
   const s = spec.away ? -1 : 1
   // From the frame of the case into the frame of the room.
-  const place = (p: Vec): Vec => [spec.x + s * p[0], p[1], spec.z + s * p[2]]
-  const aim = (n: Vec): Vec => [s * n[0], n[1], s * n[2]]
+  // Turned about while the back of a double frame is laid.
+  let way = s
+  const place = (p: Vec): Vec => [spec.x + way * p[0], p[1], spec.z + way * p[2]]
+  const aim = (n: Vec): Vec => [way * n[0], n[1], way * n[2]]
   const bright = (p: Vec, n: Vec) => light(place(p), aim(n))
   const at = (p: Vec, n: Vec, shade: number, uv?: [number, number]) => ({
     p: place(p),
@@ -186,7 +202,7 @@ export function buildCase(spec: Display, light: Light) {
   }
   // Stands and frames are stained darker than the tables.
   const stain = 'sheets' in spec || 'relief' in spec || 'cloths' in spec ? 0.5 : 1
-  function box(out: Sheet, low: Vec, high: Vec, step = 0.03, bottom = false) {
+  function box(out: Sheet, low: Vec, high: Vec, step = 0.03, bottom = false, tint?: Vec) {
     for (let d = 0; d < 3; d++)
       for (const k of [-1, 1]) {
         if (d === 1 && k < 0 && !bottom) continue
@@ -202,7 +218,7 @@ export function buildCase(spec: Display, light: Light) {
           // The grain runs along the piece.
           const long = high[a] - low[a] > high[b] - low[b]
           const uv: [number, number] = long ? [p[a] / 0.7, p[b] / 0.4] : [p[b] / 0.7, p[a] / 0.4]
-          return at(p, n, shade(p, n) * stain, uv)
+          return { ...at(p, n, shade(p, n) * stain, uv), tint }
         })
       }
   }
@@ -317,123 +333,140 @@ export function buildCase(spec: Display, light: Light) {
     }
     for (const k of [-1, 1])
       solids.push({ at: [k * (hw + rim + 0.012), height + hh * 0.5, 0], size: [0.03, 0.016, 0.016] })
-    // The back is closed with brown paper.
-    sheets.body.grid(8, 8, (a, b) =>
-      at([(a * 2 - 1) * hw, height + (b * 2 - 1) * hh, -0.012], [0, 0, -1], 0.62),
-    )
-    for (const y of [-0.5, 0.5])
-      box(
-        sheets.wood,
-        [-hw - rim * 0.6, height + y * hh - 0.016, -0.024],
-        [hw + rim * 0.6, height + y * hh + 0.016, -0.0125],
-        0.08,
-        true,
-      )
-    let x = -inner / 2
-    const laid = shown.map((q) => {
-      const [sw, sh] = q.size
-      x += sw + gap
-      return { cell: q.cell, sw, sh, x: x - gap - sw / 2 }
-    })
-    // The rim keeps a little light off the edge of the mat.
-    const rimmed = (px: number, py: number) =>
-      1 - 0.34 * Math.exp(-Math.min(hw - Math.abs(px), hh - Math.abs(py)) / 0.011)
-    const face = 0.0045
-    // The mat is cut round every sheet: one strip between, two above and below.
-    const paper = cast ? 0.4 : 1.12
-    const strip = (x0: number, x1: number, y0: number, y1: number) =>
-      sheets.body.grid(
-        Math.max(2, Math.ceil((x1 - x0) / 0.012)),
-        Math.max(2, Math.ceil((y1 - y0) / 0.012)),
-        (a, b) => {
-          const px = x0 + (x1 - x0) * a,
-            py = y0 + (y1 - y0) * b
-          return { ...at([px, height + py, face], [0, 0, 1], paper * rimmed(px, py)), warm: !cast }
-        },
-      )
-    let from = -hw
-    for (const q of laid) {
-      const l = q.x - q.sw / 2,
-        r = q.x + q.sw / 2
-      strip(from, l, -hh, hh)
-      if (!cast) {
-        strip(l, r, q.sh / 2, hh)
-        strip(l, r, -hh, -q.sh / 2)
-      } else strip(l, r, -hh, hh)
-      from = r
-    }
-    strip(from, hw, -hh, hh)
-    for (const q of laid) {
-      const l = q.x - q.sw / 2,
-        r = q.x + q.sw / 2,
-        t = q.sh / 2
-      if (cast) {
-        // Degas' relief, 2 to 3 cm of bronze standing off the cloth.
-        const rise = plan.relief.rise
-        const n = rise.length - 1
-        const high = (a: number, b: number) => {
-          const e = Math.min(1, 14 * Math.min(a, 1 - a, b, 1 - b))
-          return face + (0.012 + 0.016 * rise[Math.round(b * n)][Math.round(a * n)]) * e ** 0.5
-        }
-        const d = 1 / n
-        const c = (v: number) => Math.max(0, Math.min(1, v))
-        sheets.cast.grid(n, n, (a, b) => {
-          const nx = -(high(c(a + d), b) - high(c(a - d), b)) / (2 * d * q.sw),
-            ny = (high(a, c(b + d)) - high(a, c(b - d))) / (2 * d * q.sh)
-          const len = Math.hypot(nx, ny, 1)
-          const p: Vec = [l + q.sw * a, height + t - q.sh * b, high(a, b)]
-          return at(p, [nx / len, ny / len, 1 / len], 1, inCell(q.cell, a, b))
-        })
-        continue
-      }
-      sheets.print.grid(10, 12, (a, b) => {
-        const px = l - 0.001 + (q.sw + 0.002) * a,
-          py = t + 0.001 - (q.sh + 0.002) * b
-        // The cut of the mat, 2 mm thick, shades the edge of the sheet.
-        return at([px, height + py, face - 0.002], [0, 0, 1], 0.84, inCell(q.cell, a, b))
-      })
-      // The white slant of the cut.
-      const cut = 0.0022
-      for (const [p0, p1, n] of [
-        [
-          [l, t],
-          [r, t],
-          [0, -0.7, 0.7],
-        ],
-        [
-          [l, -t],
-          [r, -t],
-          [0, 0.7, 0.7],
-        ],
-        [
-          [l, -t],
-          [l, t],
-          [0.7, 0, 0.7],
-        ],
-        [
-          [r, -t],
-          [r, t],
-          [-0.7, 0, 0.7],
-        ],
-      ] as [number[], number[], Vec][])
-        sheets.body.grid(8, 1, (a, b) =>
-          at(
-            [
-              p0[0] + (p1[0] - p0[0]) * a + Math.sign(n[0]) * cut * b,
-              height + p0[1] + (p1[1] - p0[1]) * a + Math.sign(n[1]) * cut * b,
-              face - 0.0019 * b + 0.0001,
-            ],
-            n,
-            n[1] < 0 ? 1.1 : 1.6,
-          ),
+    const { double } = spec
+    if (!double) {
+      // The back is closed with a panel in the wood of the frame, set in a step.
+      box(sheets.wood, [-hw, height - hh, -0.013], [hw, height + hh, -0.0095], 0.06, true)
+      for (const k of [-1, 1]) {
+        box(
+          sheets.wood,
+          [-hw, height + k * hh - 0.007, -0.0145],
+          [hw, height + k * hh + 0.007, -0.0125],
+          0.1,
+          true,
         )
+        box(
+          sheets.wood,
+          [k * hw - 0.007, height - hh, -0.0145],
+          [k * hw + 0.007, height + hh, -0.0125],
+          0.1,
+          true,
+        )
+      }
     }
-    // A poster stands without glass.
-    if (!cast && mat > 0.04)
-      sheets.clear.grid(2, 2, (a, b) => ({
-        ...at([(a * 2 - 1) * hw, height + (b * 2 - 1) * hh, 0.0085], [0, 0, 1], 1),
-        uv: [0, 0],
-      }))
+    const show = () => {
+      let x = -inner / 2
+      const laid = shown.map((q) => {
+        const [sw, sh] = q.size
+        x += sw + gap
+        return { cell: q.cell, sw, sh, x: x - gap - sw / 2 }
+      })
+      // The rim keeps a little light off the edge of the mat.
+      const rimmed = (px: number, py: number) =>
+        1 - 0.34 * Math.exp(-Math.min(hw - Math.abs(px), hh - Math.abs(py)) / 0.011)
+      const face = 0.0045
+      // The mat is cut round every sheet: one strip between, two above and below.
+      const paper = cast ? 0.4 : 1.12
+      const strip = (x0: number, x1: number, y0: number, y1: number) =>
+        sheets.body.grid(
+          Math.max(2, Math.ceil((x1 - x0) / 0.012)),
+          Math.max(2, Math.ceil((y1 - y0) / 0.012)),
+          (a, b) => {
+            const px = x0 + (x1 - x0) * a,
+              py = y0 + (y1 - y0) * b
+            return { ...at([px, height + py, face], [0, 0, 1], paper * rimmed(px, py)), warm: !cast }
+          },
+        )
+      let from = -hw
+      for (const q of laid) {
+        const l = q.x - q.sw / 2,
+          r = q.x + q.sw / 2
+        strip(from, l, -hh, hh)
+        if (!cast) {
+          strip(l, r, q.sh / 2, hh)
+          strip(l, r, -hh, -q.sh / 2)
+        } else strip(l, r, -hh, hh)
+        from = r
+      }
+      strip(from, hw, -hh, hh)
+      for (const q of laid) {
+        const l = q.x - q.sw / 2,
+          r = q.x + q.sw / 2,
+          t = q.sh / 2
+        if (cast) {
+          // Degas' relief, 2 to 3 cm of bronze standing off the cloth.
+          const rise = plan.relief.rise
+          const n = rise.length - 1
+          const high = (a: number, b: number) => {
+            const e = Math.min(1, 14 * Math.min(a, 1 - a, b, 1 - b))
+            return face + (0.012 + 0.016 * rise[Math.round(b * n)][Math.round(a * n)]) * e ** 0.5
+          }
+          const d = 1 / n
+          const c = (v: number) => Math.max(0, Math.min(1, v))
+          sheets.cast.grid(n, n, (a, b) => {
+            const nx = -(high(c(a + d), b) - high(c(a - d), b)) / (2 * d * q.sw),
+              ny = (high(a, c(b + d)) - high(a, c(b - d))) / (2 * d * q.sh)
+            const len = Math.hypot(nx, ny, 1)
+            const p: Vec = [l + q.sw * a, height + t - q.sh * b, high(a, b)]
+            return at(p, [nx / len, ny / len, 1 / len], 1, inCell(q.cell, a, b))
+          })
+          continue
+        }
+        sheets.print.grid(10, 12, (a, b) => {
+          const px = l - 0.001 + (q.sw + 0.002) * a,
+            py = t + 0.001 - (q.sh + 0.002) * b
+          // The cut of the mat, 2 mm thick, shades the edge of the sheet.
+          return at([px, height + py, face - 0.002], [0, 0, 1], 0.84, inCell(q.cell, a, b))
+        })
+        // The white slant of the cut.
+        const cut = 0.0022
+        for (const [p0, p1, n] of [
+          [
+            [l, t],
+            [r, t],
+            [0, -0.7, 0.7],
+          ],
+          [
+            [l, -t],
+            [r, -t],
+            [0, 0.7, 0.7],
+          ],
+          [
+            [l, -t],
+            [l, t],
+            [0.7, 0, 0.7],
+          ],
+          [
+            [r, -t],
+            [r, t],
+            [-0.7, 0, 0.7],
+          ],
+        ] as [number[], number[], Vec][])
+          sheets.body.grid(8, 1, (a, b) =>
+            at(
+              [
+                p0[0] + (p1[0] - p0[0]) * a + Math.sign(n[0]) * cut * b,
+                height + p0[1] + (p1[1] - p0[1]) * a + Math.sign(n[1]) * cut * b,
+                face - 0.0019 * b + 0.0001,
+              ],
+              n,
+              n[1] < 0 ? 1.1 : 1.6,
+            ),
+          )
+      }
+      // A poster stands without glass.
+      if (!cast && mat > 0.04)
+        sheets.clear.grid(2, 2, (a, b) => ({
+          ...at([(a * 2 - 1) * hw, height + (b * 2 - 1) * hh, 0.0085], [0, 0, 1], 1),
+          uv: [0, 0],
+        }))
+    }
+    show()
+    if (double) {
+      way = -s
+      show()
+      way = s
+    }
     return done()
   }
   if ('cloths' in spec) {
@@ -516,6 +549,13 @@ export function buildCase(spec: Display, light: Light) {
   if ('pieces' in spec) {
     for (const q of spec.pieces) {
       const y = height + (q.lift ?? 0)
+      if (q.kind in inTheRound) {
+        for (const [x, z, r, h] of inTheRound[q.kind as Solid].feet) {
+          const [c, s] = [Math.cos(q.turn ?? 0), Math.sin(q.turn ?? 0)]
+          feet.push({ x: q.x + x * c + z * s, z: q.z - x * s + z * c, r, h, y })
+        }
+        continue
+      }
       const tall = q.kind in goblets ? 0.06 : plan.vases[q.kind as Vase].profile[0][0]
       const foot = q.kind in goblets ? 0.03 : plan.vases[q.kind as Vase].profile.at(-1)![1]
       feet.push({ x: q.x, z: q.z, r: foot, h: tall, y })
@@ -550,19 +590,25 @@ export function buildCase(spec: Display, light: Light) {
       [-post + 0.014, height - 0.003, -side + 0.014],
       [post - 0.014, height, side - 0.014],
       0.014,
+      false,
+      spec.felt ? [0.075, 0.1, 0.105] : undefined,
     )
     // The back opens on two hinges. The lock sits in the front rail.
     solids.push({ at: [0, height - 0.075, side - 0.004], size: [0.026, 0.034, 0.004] })
     for (const q of spec.pieces) {
       const lift = q.lift ?? 0
       const c: Vec = [q.x, height + lift, q.z]
+      if (q.kind in inTheRound) {
+        inTheRound[q.kind as Solid].build(solid(c, q.turn ?? 0, height + lift))
+        continue
+      }
       if (lift) {
         const r = q.kind in goblets ? 0.05 : 0.115
         box(sheets.body, [q.x - r, height, q.z - r], [q.x + r, height + lift, q.z + r], 0.02)
       }
       if (q.kind === 'large' || q.kind === 'small') goblet(goblets[q.kind], c, q.turn ?? 0)
       else {
-        const { profile, row } = plan.vases[q.kind]
+        const { profile, row } = plan.vases[q.kind as Vase]
         turned(sheets.vase, c, profile, q.turn ?? 0, 96, row)
         // Over the lip and down inside the neck.
         const [h, r] = profile[0]
@@ -698,6 +744,28 @@ export function buildCase(spec: Display, light: Light) {
     const low = bed(0, -long / 2, lid)[1],
       high = bed(0, long / 2, lid)[1]
     ring(low, high)
+  }
+  // A piece in the round, placed and lit. Silver mirrors the room in its
+  // shader, which needs the height of the cloth below.
+  function solid(c: Vec, turn: number, cloth: number): Draw {
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
+    const aside = (p: Vec): Vec => [p[0] * cos + p[2] * sin, p[1], p[2] * cos - p[0] * sin]
+    const lit = round([c[0], c[1] + 0.1, c[2]], 0.12)
+    return (out, n, k, at) =>
+      sheets[out].grid(n, k, (a, b) => {
+        const q = at(a, b)
+        const p = aside(q.p).map((v, i) => v + c[i]) as Vec,
+          face = aside(q.n)
+        const mirrored = out === 'silver'
+        const foot = 1 - 0.35 * Math.exp(-(p[1] - cloth) / 0.012) * (face[1] < 0.5 ? 1 : 0)
+        return {
+          p: place(p),
+          n: aim(face),
+          uv: mirrored ? [p[1] - cloth, 0] : q.uv,
+          e: (mirrored ? 1 : lit(face) * foot) * (q.shade ?? 1),
+          tint: q.tint,
+        }
+      })
   }
   // One sheet of glass, clear from in front and greener at a slant.
   function pane(from: Vec, u: Vec, v: Vec, n: Vec) {
@@ -853,124 +921,168 @@ export const shopCases: Record<string, Display> = {
   // Plates of the Gazette du bon ton, from the Rijksmuseum.
   WNStreet3: {
     x: -0.72,
-    z: -0.5,
+    z: -0.36,
     width: 0.98,
     depth: 0.48,
-    height: 0.94,
+    height: 1.04,
     glass: 0,
-    slope: 0.36,
+    slope: 0.5,
     plates: ['belvedere', 'infante', 'matin'],
   },
   WNRiver3: {
     x: -0.34,
-    z: -0.52,
+    z: -0.36,
     width: 1.22,
     depth: 0.46,
-    height: 0.9,
+    height: 1.0,
     glass: 0,
-    slope: 0.36,
+    slope: 0.5,
     plates: ['cruche', 'empire', 'berger', 'eros'],
   },
   // The Apple Pickers by Degas, which Hébrard's own foundry cast in 1920.
-  hebrard: { floor: 0.2, x: 0.04, z: -0.62, height: 1.52, mat: 0.07, relief: true },
+  hebrard: { floor: 0.2, x: 0.04, z: -0.36, height: 1.57, mat: 0.07, relief: true },
   // Furs and coats, from the same magazine.
   blondell: {
     floor: 0.2,
     x: -0.12,
-    z: -0.46,
+    z: -0.36,
     width: 0.48,
     depth: 0.46,
-    height: 0.96,
+    height: 1.06,
     glass: 0,
-    slope: 0.4,
+    slope: 0.5,
     plates: ['automne'],
   },
   ENStreet4: {
     x: 0.42,
-    z: -0.5,
+    z: -0.36,
     width: 0.72,
     depth: 0.47,
-    height: 0.93,
+    height: 1.03,
     glass: 0,
-    slope: 0.38,
+    slope: 0.5,
     plates: ['tigre', 'fourrures'],
   },
   vergne: {
     floor: 0.2,
     x: 0.1,
-    z: -0.5,
+    z: -0.36,
     width: 0.46,
     depth: 0.46,
-    height: 0.98,
+    height: 1.08,
     glass: 0,
-    slope: 0.4,
+    slope: 0.5,
     plates: ['hermine'],
   },
-  salf: { floor: 0.2, x: 0.06, z: -0.5, height: 1.5, mat: 0.09, sheets: ['sport', 'hindoustan'] },
+  salf: { floor: 0.2, x: 0.06, z: -0.36, height: 1.55, mat: 0.09, sheets: ['sport', 'hindoustan'] },
   redfern: {
     floor: 0.2,
     x: 1.36,
-    z: -0.55,
+    z: -0.36,
     width: 0.74,
     depth: 0.46,
-    height: 0.92,
+    height: 1.02,
     glass: 0,
-    slope: 0.36,
+    slope: 0.5,
     plates: ['rosalinde', 'rubinstein'],
   },
   ENRiver5: {
     x: 0.5,
-    z: -0.5,
+    z: -0.36,
     width: 0.66,
     depth: 0.47,
-    height: 0.91,
+    height: 1.01,
     glass: 0,
-    slope: 0.37,
+    slope: 0.5,
     plates: ['toilette', 'graces'],
   },
   // Plates from almanacs, for a publisher of books on the decorative arts.
   ENStreet1: {
     x: -0.36,
-    z: -0.52,
+    z: -0.36,
     width: 0.92,
     depth: 0.47,
-    height: 0.95,
+    height: 1.05,
     glass: 0,
-    slope: 0.35,
+    slope: 0.5,
     plates: ['este', 'incantation', 'fleurs'],
   },
-  WNRiver4: { x: -0.5, z: -0.5, height: 1.5, mat: 0.11, sheets: ['papillons'] },
-  WSStreet6: { x: 0.3, z: -0.5, height: 1.5, mat: 0.085, sheets: ['chapeau', 'madras'] },
-  // Prints for two dealers and a neighbour, a watercolour by Signac.
-  WNEnd3: { floor: 0.2, x: 0.08, z: -0.46, height: 1.5, mat: 0.12, sheets: ['terrasse'] },
-  WNStreet1: { x: -0.42, z: -0.5, height: 1.52, mat: 0.11, sheets: ['balcon'] },
-  WNStreet5: {
-    x: 0.34,
-    z: -0.52,
-    width: 0.74,
-    depth: 0.5,
-    height: 0.92,
-    glass: 0,
-    slope: 0.4,
-    plates: ['bistro', 'patisserie'],
+  WNRiver4: { x: -0.5, z: -0.36, height: 1.55, mat: 0.11, sheets: ['papillons', 'oiseau'] },
+  WSStreet6: { x: 0.3, z: -0.36, height: 1.55, double: true, mat: 0.085, sheets: ['chapeau', 'madras'] },
+  // Puiforcat's silver service of 1925, in Minneapolis.
+  WNEnd3: {
+    floor: 0.2,
+    x: 0,
+    z: -0.36,
+    width: 0.94,
+    depth: 0.52,
+    height: 1.2,
+    glass: 0.36,
+    felt: true,
+    pieces: [{ kind: 'service', x: 0, z: 0 }],
   },
-  WNRiver5: { x: 0.5, z: -0.52, height: 1.5, mat: 0.09, sheets: ['rochelle', 'royale'] },
-  ESRiver2: { x: 0.2, z: -0.66, height: 1.5, mat: 0.09, sheets: ['signac'] },
-  // Three photographs by Atget, and a poster that Devambez printed.
-  WSStreet5: { x: 0.52, z: -0.52, height: 1.5, mat: 0.08, sheets: ['sceaux', 'nymphea', 'encelade'] },
-  WSRiver5: { x: 0.2, z: -0.6, height: 1.48, mat: 0.03, sheets: ['terre'] },
-  // Silks woven in Lyon in 1919.
-  WSStreet4: { x: 0.1, z: -0.7, width: 1.46, height: 1.78, cloths: ['plumage', 'volutes', 'coquilles'] },
+  // The firm's own cards of nibs, from the school museum of Boulogne-sur-Mer.
+  ENStreet2: {
+    x: 0,
+    z: -0.42,
+    width: 0.98,
+    depth: 0.46,
+    height: 1.14,
+    glass: 0.48,
+    pieces: [{ kind: 'nibs', x: 0, z: -0.02 }],
+  },
   ESRiver1: {
     x: 0.12,
-    z: -0.44,
-    width: 0.46,
-    depth: 0.46,
-    height: 0.95,
-    glass: 0,
-    slope: 0.38,
-    plates: ['oiseau'],
+    z: -0.4,
+    width: 0.86,
+    depth: 0.54,
+    height: 1.2,
+    glass: 0.4,
+    pieces: [{ kind: 'dressing', x: -0.02, z: -0.02 }],
   },
+  ESRiver5: {
+    x: -0.28,
+    z: -0.27,
+    width: 0.36,
+    depth: 0.32,
+    height: 1.3,
+    glass: 0.4,
+    felt: true,
+    pieces: [{ kind: 'shaker', x: 0, z: 0, turn: -0.42 }],
+  },
+  // Prints for two dealers.
+  WNStreet1: {
+    x: -0.42,
+    z: -0.36,
+    height: 1.57,
+    double: true,
+    mat: 0.11,
+    sheets: ['balcon', 'terrasse'],
+  },
+  WNStreet5: {
+    x: 0.34,
+    z: -0.36,
+    width: 0.74,
+    depth: 0.5,
+    height: 1.02,
+    glass: 0,
+    slope: 0.5,
+    plates: ['bistro', 'patisserie'],
+  },
+  WNRiver5: { x: 0.5, z: -0.36, height: 1.55, double: true, mat: 0.09, sheets: ['rochelle', 'royale'] },
+  ESRiver2: { x: 0.2, z: -0.36, height: 1.55, mat: 0.09, sheets: ['signac'] },
+  // Three photographs by Atget, and a poster that Devambez printed.
+  WSStreet5: {
+    x: 0.52,
+    z: -0.36,
+    height: 1.55,
+    double: true,
+    mat: 0.08,
+    sheets: ['sceaux', 'nymphea', 'encelade'],
+  },
+  WSRiver5: { x: 0, z: -0.36, height: 1.53, double: true, mat: 0.03, sheets: ['terre'] },
+  // Silks woven in Lyon in 1919.
+  WSStreet4: { x: 0.1, z: -0.5, width: 1.46, height: 1.78, cloths: ['plumage', 'volutes', 'coquilles'] },
 }
 
 const built = new Map<string, ReturnType<typeof buildCase>>()

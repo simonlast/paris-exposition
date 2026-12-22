@@ -4,6 +4,7 @@
 // hang north and south of the post, in line with the road.
 import { CatmullRomCurve3, SphereGeometry, TubeGeometry, Vector3 } from 'three'
 import { relief } from '../kit.ts'
+import { groundHeight } from '../model.ts'
 import { fuse, painted, turned, vase, type V3 } from '../southKit.ts'
 import { prism } from './courtArt.ts'
 
@@ -274,11 +275,18 @@ function doorLantern() {
 // Louvre. In A45560S its height fits only here, where a dot stands in the air
 // photograph. Its arms follow the kerb.
 export const lawnPost = { x: -41, z: 255.57 }
+// Another of the lamps with a single lantern stands on the walk south of
+// Lambert's western garden. A45591S shows it whole, and no lamp of three
+// lights near it.
+export const gardenLamp = { x: -11.6, z: 197, size: 0.945 }
+const foot = ({ x, z, size }: typeof gardenLamp) => [x, groundHeight(x, z), z, size, size, size] as const
 export function avenueLamps() {
   relief('avenue-post', post, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
   relief('avenue-bowls', bowls, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
   relief('door-post', doorPost, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
+  relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
+  relief('door-lantern', doorLantern, ...foot(gardenLamp), 0xffffff)
   for (const s of arms)
     for (const z of lampLine.z) {
       relief('avenue-post', post, s * lampLine.x, 0, z, 1, 1, 1, 0xffffff, 90)
