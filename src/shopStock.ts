@@ -10,6 +10,8 @@ export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
 
+export const maxFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'fur']
+
 export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = simultaneFinishes) {
   const words = 1 + 2 * finishes.length
   const header = new Uint32Array(data, 0, words)
@@ -70,7 +72,12 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
         envMapIntensity: 0.6,
       }),
   }
-  return finishes.map((finish) => make[finish]())
+  return finishes.map((finish) => {
+    const material = make[finish]()
+    // A pelt under many thin shells would speckle itself with shadow.
+    if (finish === 'fur') material.userData.fine = true
+    return material
+  })
 }
 
 export async function loadStock(

@@ -24,29 +24,31 @@ const browser = await chromium.launch({ channel: 'chrome' })
 
 // Run in a fresh document per site so a previous camera cannot change
 // the shadow map or cached illumination of the next capture.
-async function capture({ id, eye }) {
+async function capture({ id, eye, smooth }) {
   const { world } = await import('/src/world.ts')
   let renderer, target
   const draw = await world(document.querySelector('canvas'), undefined, async () => (r, glass) => {
     renderer = r
     target = glass[id].target
   })
-  draw(eye, 0)
   const side = target.width
+  // Drawn at twice the size and shrunk, cornices reflect without steps.
+  const size = smooth ? 2 * side : side
+  if (smooth) target.setSize(size, size)
+  draw(eye, 0)
   const atlas = document.createElement('canvas')
   atlas.width = 3 * side
   atlas.height = 2 * side
   const ctx = atlas.getContext('2d')
+  const face = document.createElement('canvas')
+  face.width = face.height = size
   for (let i = 0; i < 6; i++) {
-    const b = new Uint8Array(4 * side * side)
-    renderer.readRenderTargetPixels(target, 0, 0, side, side, b, i)
+    const b = new Uint8Array(4 * size * size)
+    renderer.readRenderTargetPixels(target, 0, 0, size, size, b, i)
     if (!b.some((v, k) => k % 4 !== 3 && v)) throw Error('Empty ' + id + ' probe face ' + i)
     for (let j = 3; j < b.length; j += 4) b[j] = 255
-    ctx.putImageData(
-      new ImageData(new Uint8ClampedArray(b.buffer), side, side),
-      (i % 3) * side,
-      Math.floor(i / 3) * side,
-    )
+    face.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.buffer), size, size), 0, 0)
+    ctx.drawImage(face, (i % 3) * side, Math.floor(i / 3) * side, side, side)
   }
   return atlas.toDataURL().split(',')[1]
 }

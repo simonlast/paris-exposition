@@ -52,7 +52,7 @@ export const displays: Record<string, string> = {
   WNStreet3: 'A white lattice against a dark display',
   WNStreet4: 'The photographed GIMEL lettering and jewellery stands',
   WNStreet5: 'Three pale coupes below the projecting shade',
-  WNStreet6: 'A pale cape and a dark coat flanking a pierced MAX sign',
+  WNStreet6: 'A white fur cape and a dark coat with a deep fur hem, either side of the wrought MAX sign',
   WNStreet7: 'Shallow vitrines with four framed geometric studies',
   WSEnd1: 'Dresses behind Lina Mouton’s ironwork',
   WSEnd2: 'Mme Pangon’s batik lettering above diamond ironwork',

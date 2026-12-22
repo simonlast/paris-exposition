@@ -288,6 +288,10 @@ function exposure(id: string): {
     // even sky: a veiled morning sun from the south-east.
     case 'CNAM-XI-17':
       return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
+    // The furs are lit from the avenue and nothing casts a shadow on the carpet:
+    // the same veiled morning.
+    case 'CNAM-XI-23':
+      return { sun: paris(200, 9.6), haze: 0.86, strength: 1.9, sky: 1.7, environment: 1.4 }
     // The passage lies in open shade. The plate shows no cast shadow at all.
     case 'CNAM-XI-10':
       return { sun: paris(200, 11), haze: 0.93, strength: 1.2, sky: 1.75, environment: 1.5 }

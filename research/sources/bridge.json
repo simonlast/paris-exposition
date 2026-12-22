@@ -207,6 +207,9 @@
  "CNAM-XI-23": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/max.webp"
   ]
  },
  "CNAM-XI-26": {
@@ -248,6 +251,19 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "HP-Illustration-fourreurs": {
+  "type": "plate",
+  "title": "Un groupe de fourreurs parisiens au Pont Alexandre-III",
+  "maker": "L'Illustration",
+  "date": "31 October 1925",
+  "archive": "Hprints",
+  "link": "https://hprints.com/en/item/49225/La-Fourrure-a-lExposition-internationale-des-Arts-decoratifs-et-industriels-modernes-1925-Fur-Coats",
+  "licence": "Link only",
+  "shows": "Furs photographed in the bridge shops of Blondell, À la Reine d'Angleterre, Corby, Jungmann, MAX, Vergne, Révillon and Heim. Names the MAX cape as ermine and skunk.",
+  "supports": [
+   "61"
+  ]
  },
  "Jarvis-486B": {
   "supports": [
