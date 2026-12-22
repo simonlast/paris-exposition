@@ -376,6 +376,7 @@ export function contactPass() {
         frame: uniforms.frame,
         opened: { value: eyes[1].texture as T.Texture },
         lapse: uniforms.lapse,
+        reach: { value: 1 },
         gain: uniforms.gain,
         meter: uniforms.meter,
         walk: uniforms.walk,
@@ -385,7 +386,7 @@ export function contactPass() {
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,gain,walk;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,gain,walk,reach;
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
     vec2 sum=vec2(0.);
@@ -399,7 +400,7 @@ export function contactPass() {
     float asked=pow(.27/exp(sum.x/sum.y),.8);
     // A room lit by one window stays dim, and only the darkest open the eye
     // further.
-    float wanted=clamp(asked,1.,4.6)*clamp(pow(asked/12.,1.4),1.,2.6);
+    float wanted=clamp(asked,1.,4.6*reach)*clamp(pow(asked/12.,1.4),1.,2.6);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
@@ -415,6 +416,15 @@ export function contactPass() {
   let then = 0,
     dazzled = false
   // Only the iris takes time. A jump to another place starts it afresh.
+  // White rooms where the eye opens further than elsewhere, as their plates do.
+  // The living room of L'Esprit Nouveau has near white walls in L2(13)42.
+  const white = [{ at: [-162.9, -205.8], size: [6.6, 12.4], reach: 2.4 }]
+  function reach({ x, y, z }: T.Vector3) {
+    const room = white.find(
+      ({ at, size }) => y < 9 && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2,
+    )
+    return room?.reach ?? 1
+  }
   function elapsed(camera: T.PerspectiveCamera, time: number) {
     const dt = (time - then) / 1000
     const jumped =
@@ -490,6 +500,7 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
+    iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? reach(camera.position) : 1
     renderer.setRenderTarget(next)
     renderer.render(iris, screen)
     uniforms.opened.value = next.texture
