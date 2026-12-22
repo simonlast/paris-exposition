@@ -1,7 +1,7 @@
 import { groundBox } from '../kit.ts'
 import { Form, letters } from '../cours/form.ts'
 import { painting } from '../paintings.ts'
-import { stalls } from './plan.ts'
+import { cart, kerbNorth, stalls, wayside } from './plan.ts'
 
 // The Porte d'Orsay by Louis-Hippolyte Boileau, across the Quai d'Orsay.
 // Two tall piers carry a painted canvas by Voguet over a round canopy.
@@ -279,30 +279,39 @@ function gates(f: Form) {
 
 // Plank gates and fences close the footways on both sides. Plate II-49.
 function sides(f: Form) {
-  const leaf = (x0: number, x1: number, h: number) => {
+  const leaf = (x0: number, x1: number, h: number, away = false) => {
     const n = Math.round((x1 - x0) / 0.15),
       w = (x1 - x0) / n
     for (let i = 0; i < n; i++) {
       const x = x0 + (i + 0.5) * w,
         y = h + 0.06 * f.vary(1) - 0.06
       f.use('wood', board, f.vary(0.09))
-      f.slab(
+      f.standing(() => f.slab(
         [
-          [x - w / 2 + 0.006, 0.06],
-          [x + w / 2 - 0.006, 0.06],
-          [x + w / 2 - 0.006, y],
+          [x - w / 2 + 0.002, 0.06],
+          [x + w / 2 - 0.002, 0.06],
+          [x + w / 2 - 0.002, y],
           [x, y + 0.09],
-          [x - w / 2 + 0.006, y],
+          [x - w / 2 + 0.002, y],
         ],
         -0.012,
         0.024,
         [],
         true,
-      )
+      ))
     }
-    f.use('wood', board, 0.88)
-    for (const y of [0.35, h - 0.35]) f.box((x0 + x1) / 2, y, 0.032, x1 - x0, 0.12, 0.04)
-    f.bar([x0 + 0.06, 0.45, 0.034], [x1 - 0.06, h - 0.32, 0.034], 0.1, 0.035)
+    // Three rails and a brace in each half, on the side towards the town (A45693S).
+    f.use('wood', board, 1.22)
+    const low = 0.12,
+      mid = 1.24,
+      high = h - 0.16
+    for (const y of [low, mid, high]) f.box((x0 + x1) / 2, y, 0.036, x1 - x0, 0.1, 0.048, 0.004)
+    const [near, far] = Math.abs(x0) < Math.abs(x1) === !away ? [x0, x1] : [x1, x0]
+    for (const [y0, y1] of [
+      [low + 0.1, mid],
+      [mid + 0.1, high],
+    ])
+      f.bar([near, y0 + 0.02, 0.034], [far, y1 - 0.02, 0.034], 0.085, 0.036)
   }
   const post = (x: number) => {
     f.use('wood', board, 0.8)
@@ -316,7 +325,7 @@ function sides(f: Form) {
     // Carts went through on the north side. One leaf stands open there.
     if (s > 0) f.at(b, 0, 0, 82, () => leaf(-1.73, -0.02, 2.3))
     else leaf(-b + 0.02, -a - 0.02, 2.3)
-    leaf(Math.min(s * c, s * b) + 0.02, Math.max(s * c, s * b) - 0.02, 2.3)
+    leaf(Math.min(s * c, s * b) + 0.02, Math.max(s * c, s * b) - 0.02, 2.3, true)
     // The fence runs on to the river wall and to the houses.
     leaf(Math.min(s * (c + 0.2), s * 12.4), Math.max(s * (c + 0.2), s * 12.4), 2)
     post(s * 12.5)
@@ -456,6 +465,186 @@ function showCase(f: Form) {
   f.box(0, 0.17, 0, 2 * half(0.2) - 0.07, 0.62, 0.33)
 }
 
+// Long granite stones laid end to end along a line, their face on the line and
+// their backs to the left of it.
+function kerb(f: Form, line: readonly (readonly [number, number])[], top: (along: number) => number) {
+  let along = 0
+  for (let i = 1; i < line.length; i++) {
+    const [x0, z0] = line[i - 1],
+      [x1, z1] = line[i],
+      long = Math.hypot(x1 - x0, z1 - z0),
+      n = Math.max(1, Math.round(long / 1.05)),
+      w = long / n
+    // Bearing that carries the stones' own x along the line.
+    const turn = (Math.atan2(z1 - z0, x1 - x0) * 180) / Math.PI
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n,
+        high = top(along + t * long)
+      f.use('stone', [0x9d9c98, 0xa9a7a0, 0x93938f][Math.floor(3 * f.random())], f.vary(0.05))
+      f.at(x0 + t * (x1 - x0), 0, z0 + t * (z1 - z0), turn, () =>
+        f.box(0, -0.1, -0.15, w - 0.012 + (long < 1.2 ? 0.03 : 0), 0.1 + high + 0.008 * f.random(), 0.3, 0.018),
+      )
+    }
+    along += long
+  }
+}
+
+// The posts of the tram stops: white with a blue foot on the south side, on dark
+// pedestals to the north. The lettering cannot be read, so the plates are plain.
+function stops(f: Form) {
+  const white = 0xc9ccce,
+    blue = 0x2f4167
+  const [first, second, third] = wayside
+  f.at(first[0], 0, first[1], 0, () => {
+    f.use('wood', blue)
+    f.box(0, 0, 0, 0.15, 0.55, 0.12, 0.006)
+    f.use('wood', white)
+    f.box(0, 0.55, 0, 0.15, 3, 0.12, 0.006)
+    f.use('plaster', white, 1.08)
+    f.box(0.1, 2.17, 0.075, 0.27, 1.34, 0.025, 0.004)
+  })
+  f.at(second[0], 0, second[1], 0, () => {
+    f.use('wood', blue)
+    f.box(0, 0, 0, 0.17, 0.56, 0.13, 0.006)
+    f.use('wood', white)
+    f.box(0, 0.56, 0, 0.17, 4.4, 0.13, 0.006)
+    // One small enamel plate for each line that stopped here.
+    for (let i = 0; i < 13; i++) {
+      const y = 2.42 + i * 0.196
+      f.use('plaster', 0x65707f)
+      f.box(0.12, y, 0.08, 0.3, 0.186, 0.012, 0.003)
+      f.use('plaster', white, f.vary(0.04))
+      f.box(0.12, y + 0.014, 0.087, 0.272, 0.158, 0.008)
+    }
+  })
+  f.at(third[0], 0, third[1], 0, () => {
+    f.use('metal', 0x2d3036)
+    f.lathe(0, 0, [[0, 0.17], [0.24, 0.17], [0.27, 0.14], [0.3, 0.13], [1.18, 0.12], [1.22, 0.15], [1.3, 0.13], [1.36, 0.06]], 8)
+    f.use('metal', white)
+    f.lathe(0, 0, [[1.36, 0.05], [3.08, 0.04], [3.1, 0.06], [3.14, 0.03]], 12)
+    f.lathe(0, 0, [[3.12, 0.02], [3.15, 0.07], [3.22, 0.09], [3.29, 0.07], [3.32, 0]], 14)
+    f.use('plaster', white, 1.1)
+    f.box(-0.02, 1.98, 0.075, 0.42, 0.76, 0.03, 0.006)
+    f.use('plaster', 0x4b5566)
+    f.box(-0.02, 2.74, 0.075, 0.46, 0.05, 0.04, 0.006)
+  })
+}
+
+// A small delivery cart at the kerb. A45693S shows one front wheel, a pale
+// shaft and part of the horse at the damaged edge of the plate. The horse is
+// left out, and the body and its load of crates are inferred. The cart faces -z.
+function wagon(f: Form) {
+  const red = 0x553a30,
+    green = 0x46493c,
+    pale = 0xa8a294
+  const wheel = (s: number, z: number, r: number) =>
+    f.at(s * 0.5, r, z, 90, () => {
+      const rim = (radius: number, thick: number, finish: 'wood' | 'metal', tone: number) => {
+        f.use(finish, tone)
+        f.tube(
+          Array.from({ length: 33 }, (_, i) => {
+            const a = (i / 32) * 2 * Math.PI
+            return [radius * Math.cos(a), radius * Math.sin(a), 0] as [number, number, number]
+          }),
+          thick,
+          8,
+        )
+      }
+      rim(r - 0.035, 0.03, 'wood', red)
+      rim(r - 0.012, 0.012, 'metal', 0x55524e)
+      f.use('wood', red, 0.95)
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * 2 * Math.PI
+        f.bar([0.05 * Math.cos(a), 0.05 * Math.sin(a), 0], [(r - 0.05) * Math.cos(a), (r - 0.05) * Math.sin(a), 0], 0.03, 0.03)
+      }
+      f.use('wood', red, 0.8)
+      f.tube([[0, 0, -0.1], [0, 0, 0.1]], 0.065, 12)
+      f.use('metal', 0x3a3a3a)
+      f.tube([[0, 0, -0.13], [0, 0, 0.13]], 0.034, 10)
+    })
+  for (const s of both) {
+    wheel(s, 0, 0.37)
+    wheel(s, 1.55, 0.47)
+  }
+  f.use('metal', 0x3a3a3a)
+  f.bar([-0.5, 0.37, 0], [0.5, 0.37, 0], 0.045, 0.045)
+  f.bar([-0.5, 0.47, 1.55], [0.5, 0.47, 1.55], 0.045, 0.045)
+  // Leaf springs under the floor.
+  for (const s of both)
+    for (const [z, y] of [
+      [0, 0.41],
+      [1.55, 0.51],
+    ])
+      for (let k = 0; k < 3; k++)
+        f.tube(
+          [-1, -0.5, 0, 0.5, 1].map((t) => [s * 0.36, y + k * 0.016 + (0.17 - k * 0.012) * t * t, z + t * (0.36 - 0.08 * k)]),
+          0.009,
+          6,
+        )
+  const floor = 0.68
+  f.use('wood', green, 0.8)
+  for (const s of both) f.box(s * 0.36, floor - 0.08, 0.8, 0.07, 0.08, 2.5, 0.006)
+  for (let i = 0; i < 6; i++) {
+    f.use('wood', green, f.vary(0.1))
+    f.box(-0.5 + (i + 0.5) / 6, floor, 0.8, 0.16, 0.03, 2.5, 0.003)
+  }
+  // Slatted sides between stakes, flared outwards.
+  for (const s of both) {
+    f.use('wood', green, 0.85)
+    for (const z of [-0.38, 0.4, 1.2, 1.98]) f.bar([s * 0.5, floor, z], [s * 0.6, floor + 0.5, z], 0.05, 0.04)
+    for (let k = 0; k < 3; k++) {
+      f.use('wood', green, 1.05 * f.vary(0.08))
+      f.at(s * (0.535 + 0.035 * k), 0, 0.8, 0, () => f.box(0, floor + 0.05 + 0.165 * k, 0, 0.022, 0.12, 2.48, 0.004))
+    }
+  }
+  for (const z of [-0.45, 2.05])
+    for (let k = 0; k < 3; k++) {
+      f.use('wood', green, f.vary(0.08))
+      f.box(0, floor + 0.05 + 0.165 * k, z, 1.05 + 0.07 * k, 0.12, 0.022, 0.004)
+    }
+  // Board for the driver, and the crates.
+  f.use('wood', green, 0.75)
+  f.box(0, floor + 0.56, -0.3, 1.24, 0.035, 0.3, 0.006)
+  for (const [x, y, z, turn] of [
+    [-0.22, 0, 0.45, 3],
+    [0.24, 0, 0.5, -4],
+    [-0.2, 0, 1.15, -2],
+    [0.25, 0, 1.2, 5],
+    [-0.16, 0.31, 0.8, 11],
+    [0.02, 0, 1.72, 88],
+  ])
+    f.at(x, floor + 0.03 + y, z, turn, () => {
+      for (let k = 0; k < 3; k++)
+        for (const s of both) {
+          f.use('wood', 0x9a8468, f.vary(0.12))
+          f.box(s * 0.2, 0.01 + k * 0.1, 0, 0.012, 0.08, 0.56)
+          f.box(0, 0.01 + k * 0.1, s * 0.28, 0.4, 0.08, 0.012)
+        }
+      f.use('wood', 0x8a765c)
+      f.box(0, 0.01, 0, 0.4, 0.012, 0.56)
+      for (const s of both) for (const t of both) f.box(s * 0.18, 0, t * 0.26, 0.03, 0.3, 0.03)
+    })
+  // The shafts rest on the road.
+  for (const s of both) {
+    f.use('wood', pale)
+    f.tube(
+      [
+        [s * 0.3, 0.5, -0.3],
+        [s * 0.33, 0.44, -0.8],
+        [s * 0.34, 0.27, -1.5],
+        [s * 0.31, 0.1, -2.1],
+        [s * 0.33, 0.035, -2.4],
+      ],
+      0.028,
+      10,
+    )
+    f.use('metal', 0x3a3a3a)
+    f.tube([[s * 0.31, 0.12, -2.03], [s * 0.31, 0.09, -2.11]], 0.034, 10)
+  }
+  f.use('wood', pale, 0.9)
+  f.bar([-0.42, 0.5, -0.36], [0.42, 0.5, -0.36], 0.06, 0.05)
+}
+
 export function porteOrsay() {
   const f = new Form(49)
   for (const s of both) pier(f, s)
@@ -464,14 +653,44 @@ export function porteOrsay() {
   gates(f)
   sides(f)
   tracks(f)
-  for (const out of stalls.out) f.at(stalls.north, 0, out, 90, () => stall(f))
-  f.at(6.66, 0, 24.75, 48, () => showCase(f))
+  for (const out of stalls.out) f.at(stalls.north, raised, out, 90, () => stall(f))
+  f.at(6.66, raised, 24.75, 48, () => showCase(f))
+  kerb(f, kerbNorth, () => raised)
+  // Low stones before the gate, nearly flush where the trams passed.
+  kerb(f, apron, (t) => 0.05 + 0.07 * Math.min(1, Math.max(0, Math.abs(t - 6.6) - 3) / 2))
+  stops(f)
+  f.at(cart.x, 0, cart.z, 0, () => wagon(f))
   return f
 }
+const raised = 0.15
+const apron = [
+  [-6.6, 2.1],
+  [-5.2, 2.9],
+  [-4, 3.8],
+  [-2.9, 4.15],
+  [2.9, 4.15],
+  [4.1, 3.9],
+  [5.1, 3],
+  [5.35, 1.95],
+] as const
 // Hung in the frame of the building, see src/paintings.ts.
 export function orsayCanvas() {
   painting('voguet', outline, 0, 0, 0.03, { tone: 0x5f6273 })
   // Setts carry on over the town's ground to where the camera of A45693S stood.
   const { from, to, half, top } = townEnd
   groundBox(0, top - 0.5, (from + to) / 2, 2 * half, 0.5, to - from, 0xcdc8c1)
+  // The pavement of the booths, in slices that follow its kerb.
+  const back = 12.6
+  for (let i = 1; i < kerbNorth.length; i++) {
+    const [x0, z0] = kerbNorth[i - 1],
+      [x1, z1] = kerbNorth[i],
+      n = Math.max(1, Math.ceil(Math.abs(x1 - x0) / 0.12))
+    for (let k = 0; k < n; k++) {
+      const x = x0 + ((k + 0.5) / n) * (x1 - x0) + 0.15,
+        a = z0 + (k / n) * (z1 - z0),
+        b = z0 + ((k + 1) / n) * (z1 - z0)
+      groundBox((x + back) / 2, -0.35, (a + b) / 2, back - x, 0.35 + raised, Math.abs(b - a), 0xcdc8c1)
+    }
+  }
+  groundBox(0, -0.4, 2.9, 7.4, 0.45, 2.2, 0xcdc8c1)
 }
