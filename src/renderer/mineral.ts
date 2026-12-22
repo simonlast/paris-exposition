@@ -104,8 +104,9 @@ ${flags}
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
               // The walk before the club lay in fine gravel, and city.ts carries it on.
               if(clubWalk>.5){
-                g.colour=vec3(.585,.515,.41)*clamp(1.+1.1*(speck-1.),.45,1.6);
-                g.tilt*=.7; g.height=mix(1.,g.height,.5);
+                // Same stones, same tones, so that the two grounds meet without a seam.
+                g=hexGround(p,dx,dy,GRAVEL);
+                g.colour*=vec3(.5,.44,.35)*(1.04+.12*drift)/vec3(.385,.347,.285);
               }
             }
             g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);

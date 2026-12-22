@@ -15,9 +15,9 @@ export const stairs = [
 ] as const
 export const risers = { count: 5, high: 0.15, tread: 0.36 }
 // Corners of the front, from the middle to the right.
-export const front = { half: 2.9, z: 5.6, turn: 6.35, wing: 7.9, end: 7.95 }
+export const front = { half: 2.9, z: 5.6, turn: 6.35, wing: 7.9, end: 7.78 }
 // The way through on either side, under a gable. Its room is round.
-export const porch = { x: 9.8, half: 1.83, z: 5.45, r: 2.0, pier: 13.35, spring: 4.5, crown: 6.25 }
+export const porch = { x: 9.8, half: 1.95, z: 5.45, r: 2.0, pier: 13.35, spring: 4.5, crown: 6.25 }
 // The rear, round the salon to the right of the hall. Points as seen from above, clockwise.
 export const salon = { x: 6.35, z: -3.35, r: 3.05 }
 export const planters = [
@@ -250,5 +250,5 @@ export const clubCasts = (
 // gravel, raked even (A45607S). GLSL for `raked`, 0 to 1, at a place on the ground in world metres.
 export const walks = (place: string) => `
     vec2 club=mat2(.3665,.9304,-.9304,.3665)*(${place}-vec2(135.98,-211.7));
-    float clubWalk=smoothstep(-24.,-23.,club.x)*(1.-smoothstep(26.,28.,club.x))*smoothstep(16.,16.5,club.y)*(1.-smoothstep(26.4,27.2,club.y));
+    float clubWalk=smoothstep(-24.,-23.,club.x)*(1.-smoothstep(26.,28.,club.x))*smoothstep(17.4,17.5,club.y)*(1.-smoothstep(27.4,28.2,club.y));
     clubWalk=max(clubWalk,smoothstep(26.,26.5,club.y)*(1.-smoothstep(48.,50.,club.y))*(1.-smoothstep(8.,8.5,abs(club.x))));`

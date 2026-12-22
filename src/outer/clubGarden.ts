@@ -5,7 +5,7 @@ import { inscribe } from '../signs/relief.ts'
 import { group, groundForm } from '../kit.ts'
 import { paper, painting } from '../paintings.ts'
 import { edge, gate, level, lining, planters, slopes, stairs, statue, terrace } from './clubPlan.ts'
-import { porchPictures } from './clubPorch.ts'
+import { porchPictures, waysOut } from './clubPorch.ts'
 import { drumPanels, windowLine } from './clubHall.ts'
 
 // Planting round the club, and every surface of it that carries a picture. The hedge, the
@@ -54,10 +54,10 @@ export function clubGarden() {
     [13.8, 2.5, 0.65, 1.5],
     [15.2, 2.7, 0.8, 1.9],
     [16.4, 4.4, 1.0, 2.4],
-    [16.8, 13.8, 1.1, 2.2],
+    [16.8, 13.8, 1.1, 1.3],
     [18.4, 16.2, 1.2, 1.9],
     [20.4, 17.2, 1.2, 1.7],
-    [16.4, 15.8, 1.0, 1.8],
+    [16.4, 15.8, 1.0, 0.95],
     [10.4, -0.9, 0.9, 1.5],
     // Lilac and laurel heaped against the wall right of the court door, with a low white
     // shrub before them (club-3).
@@ -73,8 +73,25 @@ export function clubGarden() {
     [-6.6, -7.8, 1.0, 1.9],
     [-5.2, -9.4, 1.1, 2.1],
     [-4.6, -11.6, 1.1, 2.0],
+    // The dark bank that closes the court in A45586, by eye.
+    [-19.6, -13.4, 1.3, 2.2],
+    [-21.4, -14.8, 1.7, 4.0],
+    [-23.6, -13.2, 1.9, 4.6],
+    [-22.0, -11.0, 1.6, 3.4],
+    [-25.2, -11.2, 2.0, 5.0],
+    [-24.4, -8.8, 1.4, 2.4],
+    [-26.8, -14.2, 2.1, 5.2],
+    [-20.4, -16.6, 1.7, 3.8],
+    [-23.2, -16.8, 2.0, 4.8],
   ])
     bush(x, z, r, h, level(x, z, false))
+  // Low clumps hug the jambs of both ways through (A45586).
+  for (const { x, z, out, half } of waysOut)
+    for (const side of [-1, 1])
+      for (const [on, away, r, h] of [[0.42, 0.3, 0.36, 0.62], [0.7, 0.7, 0.42, 0.5], [0.95, 0.15, 0.5, 1.25]]) {
+        const [u, v] = [x + out[0] * away - out[1] * side * (half + on), z + out[1] * away + out[0] * side * (half + on)]
+        bush(u, v, r, h, level(u, v, false))
+      }
 }
 function ground() {
   // Gravel over the whole terrace and down the slope to the court.

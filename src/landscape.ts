@@ -7,7 +7,7 @@ import { albertTrees } from './gates/albertTrees.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
-import { clearStems, forkedTree, oldTree } from './outer/oldTree.ts'
+import { clearStems, oldTree } from './outer/oldTree.ts'
 import { court } from './south/gardenSites.ts'
 import { lowerQuay } from './albert/quay.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
@@ -715,7 +715,6 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)
-    forkedTree(scene, bark)
     clearStems(scene, bole)
     britishPlanting(plant)
     quayShrubs(scene, material)

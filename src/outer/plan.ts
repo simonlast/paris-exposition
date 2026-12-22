@@ -3,7 +3,7 @@
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
-import { clubHit, kept } from './clubPlan.ts'
+import { clubHit, forked, kept, terrace as clubTerrace } from './clubPlan.ts'
 import { espagneHit } from './espagnePlan.ts'
 import { ussrHit } from './ussrPlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -405,6 +405,11 @@ export function outerClearing(x: number, z: number) {
 // The first rises through the round eye of its roof. Its bare trunk is in
 // oldTree.ts, and `lift` sets the crown on top of it. The others follow the
 // crowns in the photographs and the rows of today, with heights inferred.
+const clubSpot = (u: number, v: number) => {
+  const { x, z, bearing } = outer.Club
+  const a = (bearing * Math.PI) / 180
+  return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a) }
+}
 export const outerTrees: {
   x: number
   z: number
@@ -413,6 +418,7 @@ export const outerTrees: {
   width: number
   lean?: number
   lift?: number
+  forked?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 12.4, angle: 0.7, width: 1, lift: 9.1 },
@@ -536,16 +542,19 @@ export const outerTrees: {
       ...(lift && { lift }),
     }
   }),
-  // Round the architects' club: two crowns for the forked tree on the terrace, the chestnut
-  // by the right porch, and the court trees of plan VI. Two beyond the court and the last
+  // Round the architects' club: the forked chestnut on the terrace, grown to its own form and
+  // turned with the house, then the chestnut by the right porch, and the court trees of plan VI. Two beyond the court and the last
   // three stand by eye, for the leaves that close both sides of A45607S.
+  {
+    ...clubSpot(forked.x, forked.z),
+    height: (14.5 * 10.3) / 12.9,
+    angle: (-outer.Club.bearing * Math.PI) / 180,
+    width: 1,
+    lift: clubTerrace,
+    forked: true,
+  },
   ...(
     [
-      [2.1, 8.5, 5.6, 0.9, 1.3, 0.75 + 4.3, true],
-      [5.03, 8.43, 5, 3.4, 1.2, 0.75 + 5.0, true],
-      [0.8, 8.9, 3.9, 2.1, 1.3, 0.75 + 4.3, true],
-      [6.05, 8.85, 3.6, 5.2, 1.2, 0.75 + 5.4, true],
-      [3.3, 8.3, 4.8, 2.8, 1.2, 0.75 + 5.9, true],
       [kept.x, kept.z, 15, 2.2, 0.95, 4.6],
       [-12.25, -2.8, 24, 0.6, 0.72, 0.3],
       [-8.9, -10.75, 25, 2.7, 0.75, 0.2],
@@ -558,20 +567,8 @@ export const outerTrees: {
       [16.2, 1.2, 21, 4.1, 0.8],
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
-    ] as [number, number, number, number, number, number?, boolean?][]
-  ).map(([u, v, height, angle, width, lift, airy]) => {
-    const { x, z, bearing } = outer.Club
-    const a = (bearing * Math.PI) / 180
-    return {
-      x: x + u * Math.cos(a) - v * Math.sin(a),
-      z: z + u * Math.sin(a) + v * Math.cos(a),
-      height,
-      angle,
-      width,
-      ...(lift && { lift }),
-      ...(airy && { airy }),
-    }
-  }),
+    ] as [number, number, number, number, number, number?][]
+  ).map(([u, v, height, angle, width, lift]) => ({ ...clubSpot(u, v), height, angle, width, ...(lift && { lift }) })),
   // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
   // plate. Those behind the house in A45689S and plate II-60 are in the rows of the
   // avenue, src/gates/albertTrees.ts.

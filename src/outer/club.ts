@@ -367,7 +367,7 @@ function grounds(f: Form) {
       f.box((l + r) / 2, terrace - 0.05, edge.z - 0.13, r - l, 0.09, 0.32, 0.015)
     }
     for (const { left: l, right: r } of stairs) {
-      f.use('stone', concrete)
+      f.use('stone', 0xd3cab6)
       for (let k = 0; k < count - 1; k++) {
         const top = terrace - rise * (k + 1)
         f.box((l + r) / 2, 0, edge.z + tread * (k + 0.5), r - l + (k === count - 2 ? 0.5 : 0), top, tread + 0.02, 0.018)

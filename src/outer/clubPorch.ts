@@ -29,7 +29,8 @@ export function wallAt(u: number, r = R): { x: number; z: number; nx: number; nz
   const l = Math.abs(u),
     s = Math.sign(u) || 1,
     e = r - R
-  if (l >= bendAt) return { x: s * (oval.a + e), z: l - bendAt, nx: -s, nz: 0 }
+  // The last of the wall draws back a little to clear the arch of the gable.
+  if (l >= bendAt) return { x: s * (oval.a + e + 0.15 * Math.max(0, (l - bendAt - 1.12) / 0.83) ** 1.5), z: l - bendAt, nx: -s, nz: 0 }
   let i = lengths.findIndex((v) => v > l)
   i = Math.max(1, i)
   const t = (((i - 1 + (l - lengths[i - 1]) / (lengths[i] - lengths[i - 1])) / turns) * Math.PI) / 2
@@ -61,15 +62,20 @@ export const holes: Hole[] = [
   { at: LAST, half: 0.55, sill: 0.38, deep: 0.42, head: bow(0.55, 3.19, 3.43) },
   { at: -2.15, half: 0.72, sill: 0.38, deep: 0.42, head: bow(0.72, 3.0, 3.6) },
 ]
+// Where the ways come out on the court, and their direction there.
+export const waysOut = [1, -1].map((s) => {
+  const w = wallAt(WAY)
+  return { x: s * (X + w.x + passage.x * passage.deep), z: Z + w.z + passage.z * passage.deep, out: [s * passage.x, passage.z], half: passage.half }
+})
 const parapet = 0.4
 type Emit = (kind: string, p: XYZ[], uv?: number[]) => void
 // Every face of the room in turn. The caller keeps the kinds that it draws.
 function room(emit: Emit) {
   const n = 132
-  const stops = new Set<number>()
+  const stops = new Set<number>([-0.63, 0.63])
   for (let i = 0; i <= n; i++) stops.add(-endAt + (2 * endAt * i) / n)
   for (const h of holes)
-    for (const d of [-1, -0.75, -0.5, -0.41, -0.2, 0, 0.2, 0.41, 0.5, 0.75, 1]) stops.add(h.at + d * h.half)
+    for (const d of [-1, -0.985, -0.95, -0.88, -0.75, -0.5, -0.2, 0, 0.2, 0.5, 0.75, 0.88, 0.95, 0.985, 1]) stops.add(h.at + d * h.half)
   const line = [...stops].sort((a, b) => a - b).filter((v, i, all) => !i || v - all[i - 1] > 1e-4)
   const at = (u: number, y: number, r = R): XYZ => {
     const w = wallAt(u, r)
@@ -77,6 +83,8 @@ function room(emit: Emit) {
   }
   // The sides of the way run straight through the wall.
   const through = ([x, y, z]: XYZ): XYZ => [x + passage.x * passage.deep, y, z + passage.z * passage.deep]
+  // Way along the hollow of the niche so far, so that its stones keep their size.
+  let along = 0
   for (let i = 0; i + 1 < line.length; i++) {
     const [a, b] = [line[i], line[i + 1]],
       m = (a + b) / 2
@@ -95,15 +103,23 @@ function room(emit: Emit) {
     if (!h.way) {
       // Parapet of mosaic, earth behind it, then the back of the niche.
       const lip = h.sill + parapet
-      strip('niche', [h.sill, h.sill], [lip, lip], R + 0.03)
+      strip('niche', [h.sill, h.sill], [lip - 0.03, lip - 0.03], R + 0.03)
       emit('cap', [at(a, h.sill, R), at(b, h.sill, R), at(b, h.sill, R + 0.031), at(a, h.sill, R + 0.031)])
-      emit('cap', [at(a, lip, R + 0.03), at(b, lip, R + 0.03), at(b, lip, R + 0.12), at(a, lip, R + 0.12)])
+      // A pale rounded edge of small stones over it.
+      const roll: P[] = [[0.03, -0.03], [0.014, -0.026], [0.006, -0.012], [0.01, 0.002], [0.024, 0.01], [0.05, 0.012], [0.12, 0.01]]
+      roll.slice(1).forEach(([e, y], k) => {
+        const [q, v] = roll[k]
+        emit('cap', [at(a, lip + v, R + q), at(b, lip + v, R + q), at(b, lip + y, R + e), at(a, lip + y, R + e)])
+      })
       emit('earth', [at(a, lip - 0.06, R + 0.12), at(b, lip - 0.06, R + 0.12), at(b, lip - 0.06, deep), at(a, lip - 0.06, deep)])
       // The back is hollow, deepest in the middle.
       const hollow = (u: number) => R + 0.1 + (h.deep - 0.1) * Math.sqrt(Math.max(0, 1 - ((u - h.at) / h.half) ** 2))
       const [ra, rb] = [hollow(a), hollow(b)]
-      emit('niche', [at(a, lip - 0.08, ra), at(b, lip - 0.08, rb), at(b, heads[1], rb), at(a, heads[0], ra)], [a, lip, b, lip, b, heads[1], a, heads[0]])
-      emit('niche', [at(a, heads[0], ra), at(b, heads[1], rb), at(b, heads[1], R), at(a, heads[0], R)], [a, ra, b, rb, b, R, a, R])
+      const [p, q] = [at(a, 0, ra), at(b, 0, rb)]
+      if (Math.abs(a - h.at + h.half) < 1e-3) along = a
+      const [s, t] = [along, (along += Math.hypot(q[0] - p[0], q[2] - p[2]))]
+      emit('niche', [at(a, lip - 0.08, ra), at(b, lip - 0.08, rb), at(b, heads[1], rb), at(a, heads[0], ra)], [s, lip, t, lip, t, heads[1], s, heads[0]])
+      emit('niche', [at(a, heads[0], ra), at(b, heads[1], rb), at(b, heads[1], R), at(a, heads[0], R)], [s, heads[0], t, heads[1], t, heads[1] + rb - R, s, heads[0] + ra - R])
     } else emit('smooth', [through(at(a, heads[0])), through(at(b, heads[1])), at(b, heads[1], R), at(a, heads[0], R)])
     // A smooth raised rim that follows the head.
     rimmed(emit, (u, y, r) => at(u, y, r), [a, heads[0]], [b, heads[1]], h)
@@ -118,17 +134,26 @@ function room(emit: Emit) {
       emit('smooth', s < 0 ? [p, q, r, t] : [q, p, t, r])
       // The rim down the side.
       const [i, o] = [u, u + s * 0.05]
-      const face = [at(i, h.sill, R - 0.02), at(o, h.sill, R - 0.02), at(o, top, R - 0.02), at(i, top, R - 0.02)]
+      const high = top + mitre(h)
+      const face = [at(i, h.sill, R - 0.02), at(o, h.sill, R - 0.02), at(o, high, R - 0.02), at(i, top, R - 0.02)]
       emit('band', s > 0 ? face : [face[1], face[0], face[3], face[2]])
-      const side = [at(o, h.sill, R - 0.02), at(o, h.sill, R), at(o, top, R), at(o, top, R - 0.02)]
+      const side = [at(o, h.sill, R - 0.02), at(o, h.sill, R), at(o, high, R), at(o, high, R - 0.02)]
       emit('band', s > 0 ? side : [side[1], side[0], side[3], side[2]])
     }
+}
+// Slope of the head where it meets the upright, and how far above that point the outer
+// edges of both bands cross.
+const springing = (h: Hole) => (h.head(h.half - 0.004) - h.head(h.half)) / 0.004
+const mitre = (h: Hole) => {
+  const l = Math.hypot(1, springing(h))
+  return 0.05 * (l - springing(h))
 }
 function rimmed(emit: Emit, at: (u: number, y: number, r: number) => XYZ, a: P, b: P, h: Hole) {
   const out = ([u, y]: P): P => {
     const e = 0.01,
-      d = u - h.at,
-      k = (h.head(Math.min(h.half, d + e)) - h.head(Math.max(-h.half, d - e))) / (Math.min(h.half, d + e) - Math.max(-h.half, d - e)),
+      d = u - h.at
+    if (Math.abs(d) > h.half - 1e-4) return [u + Math.sign(d) * 0.05, y + mitre(h)]
+    const k = (h.head(Math.min(h.half, d + e)) - h.head(Math.max(-h.half, d - e))) / (Math.min(h.half, d + e) - Math.max(-h.half, d - e)),
       l = Math.hypot(1, k)
     return [u - (k / l) * 0.05, y + 0.05 / l]
   }
@@ -221,7 +246,7 @@ function ring(f: Form, quad: (a: XYZ, b: XYZ, c: XYZ, d: XYZ) => void) {
   }
   // Sections run so that their faces look outwards.
   hoop([[r + 0.2, y - 0.12], [r + 0.2, y + 0.1], [r - 0.02, y + 0.1], [r - 0.02, y - 0.12]])
-  hoop([[R + 0.16, wallTop - 0.02], [R + 0.16, wallTop + 0.13], [R - 0.14, wallTop + 0.13], [R - 0.14, wallTop - 0.02]])
+  hoop([[R + 0.16, wallTop - 0.06], [R + 0.16, wallTop + 0.13], [R - 0.14, wallTop + 0.13], [R - 0.14, wallTop - 0.06]])
   const count = 14
   for (let k = 0; k < count; k++) {
     const a = ((k + 0.5) * 2 * Math.PI) / count,
@@ -297,20 +322,37 @@ function fountain(f: Form, s: number) {
   f.lathe(x, Z, [[0.0, 0.285], [0.12, 0.285], [0.138, 0.262], [0.138, 0.001]], 40)
   f.use('glaze', 0x27302e)
   f.lathe(x, Z, [[0.105, 0.505], [0.105, 0.001]], 72)
-  // Gold rim of the bowl, worn pale, and the shallow dish of water in it.
-  f.use('glaze', 0xb7a878)
-  const teeth = 96
-  for (let i = 0; i < teeth; i++) {
-    const [a, b] = [i, i + 0.93].map((k) => (k * 2 * Math.PI) / teeth)
-    const at = (t: number, r: number, y: number): XYZ => [x + r * Math.sin(t), y, Z + r * Math.cos(t)]
-    f.use('glaze', [0xb9aa7c, 0xc6bb95, 0xa89562, 0xd0c8ac][Math.floor(f.random() * 4)], f.vary(0.1))
-    f.quad(at(a, 0.408, 1.335), at(b, 0.408, 1.335), at(b, 0.412, 1.36), at(a, 0.412, 1.36))
-    f.quad(at(a, 0.412, 1.36), at(b, 0.412, 1.36), at(b, 0.375, 1.368), at(a, 0.375, 1.368))
-  }
+  // The lip of the bowl rolls over in five rows of small gold stones, worn pale.
+  const lip: P[] = [[0.4065, 1.318], [0.4135, 1.331], [0.4155, 1.345], [0.411, 1.359], [0.399, 1.367], [0.3845, 1.366], [0.375, 1.355]]
+  const teeth = 168
+  lip.slice(1).forEach(([r1, y1], k) => {
+    const [r, y] = lip[k]
+    for (let i = 0; i < teeth; i++) {
+      const [a, b] = [i + 0.5 * (k % 2), i + 0.5 * (k % 2) + 0.93].map((t) => (t * 2 * Math.PI) / teeth)
+      const at = (t: number, q: number, h: number): XYZ => [x + q * Math.sin(t), h, Z + q * Math.cos(t)]
+      const worn = f.random() < (k > 1 && k < 5 ? 0.45 : 0.15)
+      f.use('glaze', worn ? 0xcfc8b0 : [0xbbab7a, 0xc6b98f, 0xae9d68, 0xcbc09c][Math.floor(f.random() * 4)], f.vary(0.12))
+      f.quad(at(a, r, y), at(b, r, y), at(b, r1, y1 - 0.0008), at(a, r1, y1 - 0.0008))
+    }
+  })
   f.use('stone', 0x8f8b7e)
-  f.lathe(x, Z, [[1.367, 0.377], [1.31, 0.35], [1.29, 0.001]], 48)
+  f.lathe(x, Z, [[1.317, 0.405], [1.345, 0.4125], [1.364, 0.397], [1.354, 0.373]], 72)
   f.use('glaze', 0x3a4442)
-  f.lathe(x, Z, [[1.34, 0.365], [1.34, 0.001]], 48)
+  f.lathe(x, Z, [[1.325, 0.36], [1.325, 0.001]], 48)
+  // Pairs of gold stones run round the basin, and one drain of dark ones breaks the row.
+  const around = 2 * Math.PI * 0.673
+  const square = (u: number, y: number, w: number, h: number) => {
+    const at = (v: number, q: number): XYZ => [x + 0.6735 * Math.sin(v / 0.673), q, Z + 0.6735 * Math.cos(v / 0.673)]
+    f.quad(at(u, y), at(u + w, y), at(u + w, y + h), at(u, y + h))
+  }
+  const sets = 40
+  for (let i = 0; i < sets; i++)
+    for (let k = 0; k < 4; k++) {
+      f.use('glaze', [0xa88f4f, 0xb59d60, 0x9b864e][Math.floor(f.random() * 3)], f.vary(0.14))
+      square((i * around) / sets + (k % 2) * 0.02, 0.122 + (k > 1 ? 0.02 : 0), 0.0185, 0.0185)
+    }
+  f.use('glaze', 0x2b2f31)
+  for (let k = 0; k < 6; k++) square(s * 0.03 - 0.06 + k * 0.02, 0.112, 0.0192, 0.036)
 }
 
 // Everything that shows a picture: carved palms, mosaics and the plants. Drawn in the frame
@@ -333,8 +375,9 @@ export function porchPictures() {
         add(name, to(q), back)
       }
       room((kind, q, uv) => {
-        // One leaf stands right over the middle of the niche with the cut-off gable.
-        if (kind === 'palms') put('club-palms', q, uv!.map((v, i) => (i % 2 ? (v - 4.64) / 0.657 + 2.358 : (v + 0.05) / 0.705 + 0.25)))
+        // Places of the palms as A45586 shows them, see tools/club.py. The light picks out
+        // the other side of each leaf from here on, so the pattern turns round.
+        if (kind === 'palms') put('club-palms', q, uv!.map((v, i) => (i % 2 ? (v - 5.25) / 1.44 + 4 : (0.63 + Math.abs(v - 0.63) - 0.61) / 2.6)))
         if (kind === 'niche') put('club-niche', q, uv!.map((v) => v / 0.82))
       })
       // Fountain, in rows of small squares.
@@ -348,13 +391,15 @@ export function porchPictures() {
           stone([at(i, r, y), at(i + 1, r, y), at(i + 1, r1, y1), at(i, r1, y1)], [(i / n) * turn, y * k, ((i + 1) / n) * turn, y * k, ((i + 1) / n) * turn, y * k + run * k, (i / n) * turn, y * k + run * k])
       }
       turned(0.672, 0, 0.672, 0.181)
-      const cone: P[] = [[0.185, 0.9], [0.225, 0.96], [0.29, 1.08], [0.342, 1.19], [0.384, 1.285], [0.408, 1.336]]
+      const cone: P[] = [[0.1, 0.8], [0.15, 0.87], [0.205, 0.945], [0.262, 1.035], [0.316, 1.13], [0.361, 1.223], [0.394, 1.295], [0.4065, 1.32]]
       for (let i = 1; i < cone.length; i++) turned(...cone[i - 1], ...cone[i])
+      const bowl: P[] = [[0.376, 1.356], [0.362, 1.325], [0.3, 1.28], [0.15, 1.25]]
+      for (let i = 1; i < bowl.length; i++) turned(...bowl[i - 1], ...bowl[i])
       let run = 0
       cross.forEach((p, i) => {
         const q = cross[(i + 1) % cross.length],
           l = Math.hypot(q[0] - p[0], q[1] - p[1])
-        stone([[p[0], 0.12, p[1]], [q[0], 0.12, q[1]], [q[0], 0.97, q[1]], [p[0], 0.97, p[1]]], [run * k, 0.12 * k, (run + l) * k, 0.12 * k, (run + l) * k, 0.97 * k, run * k, 0.97 * k])
+        stone([[p[0], 0.12, p[1]], [q[0], 0.12, q[1]], [q[0], 0.95, q[1]], [p[0], 0.95, p[1]]], [run * k, 0.12 * k, (run + l) * k, 0.12 * k, (run + l) * k, 0.95 * k, run * k, 0.95 * k])
         run += l
       })
     }
@@ -380,48 +425,71 @@ function plants(f: Form, s: number) {
       const w = wallAt(u)
       return new Vector3(s * w.nx, 0, w.nz)
     }
-    for (let i = 0; i < h.half * 420; i++) {
-      const u = h.at + (f.random() * 2 - 1) * h.half * 0.88,
-        r = R + 0.02 + 0.26 * f.random()
-      const out = inward(u).multiplyScalar(0.6).add(up)
-      f.leaf(point(u, lip - 0.06 + 0.26 * f.random(), r), out, 0.085 + 0.05 * f.random(), foliage)
+    const place = (u: number) => Math.max(h.at - 0.93 * h.half, Math.min(h.at + 0.93 * h.half, u))
+    for (let i = 0; i < h.half * 150; i++) {
+      const u = h.at + (f.random() * 2 - 1) * h.half * 0.9
+      const front = f.random()
+      const out = inward(u).multiplyScalar(0.25 + 0.9 * front).add(new Vector3(f.random() - 0.5, 0.5 + 0.5 * f.random(), f.random() - 0.5))
+      broadLeaf(f, point(u, lip - 0.05 + 0.27 * f.random() - 0.08 * front, R + 0.24 - 0.28 * front), out, 0.1 + 0.07 * f.random())
     }
-    for (let i = 0; i < heads; i++) {
-      const u = h.at + (((i + 0.5) / heads) * 2 - 1) * h.half * 0.84,
-        low = i % 3 === 0
-      hydrangea(f, point(u, lip + (low ? 0.05 : 0.17 + 0.12 * f.random()), R + (low ? -0.03 : 0.06 + 0.1 * f.random())), 0.082 + 0.022 * f.random())
+    // Heads crowd together in threes and fours, some fallen over the edge, no two alike.
+    for (let i = 0, u = h.at - 0.8 * h.half; i < heads; i++) {
+      u += ((1.75 * h.half) / heads) * (0.4 + 1.2 * f.random())
+      const drop = f.random()
+      const high = drop < 0.3 ? -0.05 + 0.08 * f.random() : 0.08 + 0.2 * f.random()
+      hydrangea(f, point(place(u), lip + high, R + (drop < 0.3 ? -0.05 : 0.02 + 0.13 * f.random())), 0.058 + 0.045 * f.random())
     }
-    // One rose bush leans on the mosaic.
-    const [root, tall] = [h.at + 0.12 * h.half, 0.75 + 0.2 * f.random()]
-    for (let k = 0; k < 4; k++) {
-      const lean = (k - 1.5) * 0.12
+    // A climbing rose leans on the mosaic, thick below, with a few late pink flowers.
+    const [root, tall] = [h.at + 0.12 * h.half, 0.72 + 0.2 * f.random()]
+    for (let k = 0; k < 7; k++) {
+      const lean = (k - 3) * 0.075 + 0.05 * (f.random() - 0.5),
+        top = tall * (0.62 + 0.4 * f.random())
+      const stem = (t: number): XYZ => point(place(root + lean * t + 0.03 * Math.sin(5 * t + k)), lip - 0.06 + (top + 0.06) * t, R + 0.24 - 0.09 * t)
       f.use('wood', 0x4e4a33)
-      f.tube([point(root, lip - 0.06, R + 0.22), point(root + lean * 0.5, lip + tall * 0.5, R + 0.2), point(root + lean, lip + tall * (0.8 + 0.06 * k), R + 0.24)], 0.004, 4)
-      for (let i = 0; i < 70; i++) {
-        const t = 0.2 + 0.8 * f.random()
-        const u = root + lean * t + 0.16 * (f.random() - 0.5)
-        f.leaf(point(u, lip + tall * t * 0.86 + 0.05 * f.random(), R + 0.14 + 0.1 * f.random()), inward(u), 0.05, foliage)
+      f.tube([0, 0.33, 0.66, 1].map(stem), 0.0035, 4)
+      for (let i = 0; i < 62; i++) {
+        const t = 0.22 + 0.8 * f.random()
+        const [x, y, z] = stem(t)
+        const [a, b, c] = [0, 0, 0].map(() => (f.random() - 0.5) * 0.17)
+        broadLeaf(f, [x + a, y + 0.7 * b, z + c], inward(root).add(new Vector3(f.random() - 0.5, f.random() * 0.8, f.random() - 0.5)), 0.036 + 0.026 * f.random())
+      }
+      if (k % 2 === 0) for (let i = 0; i < 2; i++) {
+        const [x, y, z] = stem(0.55 + 0.45 * f.random())
+        const out = inward(root)
+        rose(f, [x + out.x * 0.07 + 0.08 * (f.random() - 0.5), y, z + out.z * 0.07], out, 0.02 + 0.012 * f.random())
       }
     }
   }
-  for (const [u, w, n] of [[-3.1, 0.3, 4], [-1.9, 0.5, 8], [-0.95, 0.35, 7], [0.1, 0.4, 5], [0.95, 0.5, 9], [1.7, 0.45, 12], [2.5, 0.3, 6], [3.4, 0.5, 6]])
+  // Ivy falls from the crown in thin strands that wander, cross and thin out.
+  for (const [u, w, n] of [[-3.1, 0.35, 3], [-1.9, 0.6, 6], [-0.95, 0.45, 5], [0.1, 0.5, 4], [0.95, 0.6, 7], [1.7, 0.55, 9], [2.5, 0.35, 4], [3.4, 0.6, 5]])
     for (let i = 0; i < n; i++) {
       const at = u + (f.random() - 0.5) * w,
-        long = 0.35 + 1.25 * f.random() ** 1.5
+        long = 0.3 + 1.45 * f.random() ** 1.6
       const line: XYZ[] = []
-      let drift = 0
-      const count = Math.ceil(long / 0.06)
+      let drift = 0,
+        lean = (f.random() - 0.5) * 0.5,
+        y = wallTop + 0.05
+      const count = Math.ceil(long / 0.045),
+        clump = f.random() * 6
       for (let k = 0; k <= count; k++) {
-        const y = wallTop + 0.05 - (long * k) / count
-        drift += 0.025 * (f.random() - 0.5)
-        const p = point(at + drift, y, R - 0.05 - 0.03 * Math.sin(k * 0.7 + i))
+        const t = k / count
+        lean = 0.86 * lean + 0.42 * (f.random() - 0.5)
+        drift += 0.045 * lean
+        y -= 0.045 * (1 - 0.35 * Math.abs(lean))
+        const p = point(at + drift, y, R - 0.03 - 0.035 * Math.abs(Math.sin(k * 0.31 + i)))
         line.push(p)
-        const out = new Vector3(s * wallAt(at).nx, 0.1, wallAt(at).nz)
-        for (let m = 0; m < 3; m++)
-          if (f.random() < 0.9) ivyLeaf(f, [p[0] + 0.09 * (f.random() - 0.5), p[1] + 0.03 * f.random(), p[2] + 0.09 * (f.random() - 0.5)], out, (0.034 + 0.02 * f.random()) * (1.2 - (0.55 * k) / count))
+        const wall = wallAt(at + drift)
+        const out = new Vector3(s * wall.nx, 0.1, wall.nz)
+        // Leaves stand in bunches, with bare stem between.
+        const full = 0.5 + 0.5 * Math.sin(k * 0.55 + clump)
+        for (let m = 0; m < 4; m++)
+          if (f.random() < full * (1 - 0.35 * t) + 0.08) {
+            const wide = 0.05 + 0.09 * full
+            ivyLeaf(f, [p[0] + wide * (f.random() - 0.5), p[1] + 0.04 * (f.random() - 0.5), p[2] + wide * (f.random() - 0.5)], out, (0.024 + 0.03 * f.random()) * (1.2 - 0.5 * t))
+          }
       }
       f.use('wood', 0x3d3a28)
-      f.tube(line.filter((_, k) => k % 3 === 0 || k === count), 0.0025, 3)
+      f.tube(line.filter((_, k) => k % 2 === 0 || k === count), 0.0022, 3)
     }
 }
 const up = new Vector3(0, 1, 0)
@@ -443,6 +511,44 @@ function ivyLeaf(f: Form, [x, y, z]: XYZ, out: Vector3, size: number) {
     const tip = i ? (i < 3 ? 0.92 : 0.66) : 1.15
     f.quad(p(a, 0, 0), p(a - 0.51, 0.52, 0.09), p(a, tip, -0.06), p(a + 0.51, 0.52, 0.09))
   })
+}
+// An oval leaf that folds along its midrib and bends down to the tip.
+function broadLeaf(f: Form, [x, y, z]: XYZ, face: Vector3, size: number) {
+  const n = face.normalize()
+  const spin = f.random() * 6.28
+  const side = new Vector3(0.31, 0.2, 0.93).cross(n).normalize().applyAxisAngle(n, spin),
+    ahead = new Vector3().crossVectors(n, side)
+  if (ahead.y > 0.35) {
+    ahead.negate()
+    side.negate()
+  }
+  f.use('leaf', foliage[Math.floor(f.random() * foliage.length)], 0.75 + 0.5 * f.random())
+  const bend = 0.25 + 0.4 * f.random()
+  const p = (t: number, w: number): XYZ => {
+    const [a, b, c] = [(t - 0.4) * size, w * size, (0.28 * Math.abs(w) - bend * t * t) * size]
+    return [x + ahead.x * a + side.x * b + n.x * c, y + ahead.y * a + side.y * b + n.y * c, z + ahead.z * a + side.z * b + n.z * c]
+  }
+  const rows: P[] = [[0, 0.03], [0.22, 0.27], [0.5, 0.36], [0.78, 0.23], [1, 0.01]]
+  for (let i = 1; i < rows.length; i++) {
+    const [[a, v], [b, w]] = [rows[i - 1], rows[i]]
+    f.quad(p(a, 0), p(a, v), p(b, w), p(b, 0))
+    f.quad(p(a, -v), p(a, 0), p(b, 0), p(b, -w))
+  }
+}
+// Loose petals in two rings, open to the front.
+function rose(f: Form, [x, y, z]: XYZ, out: Vector3, r: number) {
+  const first = new Vector3().crossVectors(up, out).normalize(),
+    second = new Vector3().crossVectors(out, first)
+  for (const [n, wide, lift] of [[6, 1, 0.1], [5, 0.62, 0.45]])
+    for (let i = 0; i < n; i++) {
+      const a = (i * 6.283) / n + wide + 0.3 * f.random()
+      const p = (b: number, q: number, h: number): XYZ => {
+        const [c, d] = [Math.cos(a + b) * q * r, Math.sin(a + b) * q * r]
+        return [x + first.x * c + second.x * d + out.x * h * r, y + first.y * c + second.y * d + out.y * h * r, z + first.z * c + second.z * d + out.z * h * r]
+      }
+      f.use('leaf', [0xd99bb4, 0xe3b1c4, 0xc97f9e][i % 3], 0.8 + 0.3 * f.random())
+      f.quad(p(0, 0.05, 0), p(-0.55, 0.8 * wide, lift), p(0, 1.1 * wide, lift + 0.12), p(0.55, 0.8 * wide, lift))
+    }
 }
 const petals = [0xf1dce6, 0xf7edf1, 0xe9cfdf, 0xf9f4f5, 0xe2c6da]
 // A round head of small flat flowers, close enough to hide the stalks between them.
