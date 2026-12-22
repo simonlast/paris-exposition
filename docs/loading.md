@@ -26,6 +26,7 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - Do not read an attribute with `getX` or `fromBufferAttribute` in a loop over a whole shape. Use `boxOf` and `plainNumbers` in `src/geometry/numbers.ts`, about ten times faster with the same result.
 - Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/files.ts`.
 - A picture that arrives late must ask for another frame, or a still view stays blank.
+- Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
 - A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.

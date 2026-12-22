@@ -114,14 +114,14 @@ function shrub(w: Weave, h: Habit) {
         // that faces the light and hangs a little. The foot of the shoot, in
         // the dark, has lost most of its own.
         const end = j === leaves - 1
-        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.22)) / leaves) ** 0.8
+        const s = end ? (w.rnd(), 1) : (Math.max(0.1, j + 0.5 + w.jit(0.62)) / leaves) ** 0.8
         const at = along(twig, 0.12 + 0.88 * s)
         const hand = j % 2 ? 1 : -1
         const point = at.d
           .clone()
-          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.16))
+          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.42))
           .addScaledVector(flat, end ? 0 : hand)
-          .add(V(w.jit(0.14), -0.28 + w.jit(0.16), w.jit(0.14)))
+          .add(V(w.jit(0.26), -0.28 + w.jit(0.42), w.jit(0.26)))
           .normalize()
         // Each slopes back over the one behind it like a tile, so that none
         // cuts through its neighbour.
@@ -1372,7 +1372,7 @@ vec4 leafVeins(vec2 p, bool fan){
     // a net of small ones that shows only at arm's length.
     vein=line(across,.026*(1.15-.8*p.y),aa);
     float slant=abs(fract(3.2*p.y-1.1*across-.6*across*across+.15*step(0.,p.x)+.22*grain(p*vec2(2.5,1.7)+11.))-.5)*.31;
-    vein=max(vein,.6*line(slant,.0065*(1.3-across),aa));
+    vein=max(vein,.8*line(slant,.0075*(1.3-across),aa));
     float net=abs(grain(p*vec2(7.,11.))-.5);
     vein=max(vein,.22*(1.-smoothstep(.0,.09,net))*(1.-smoothstep(.01,.05,aa)));
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
@@ -1557,6 +1557,8 @@ function beddingMaterial(clock: { value: number }) {
           // Uncut grass stays deep green in the shade of the trees (A45691).
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown));
         }
+        // A twig thinner than a pixel would break up into dots.
+        if(abs(kind-2.)<.5 && data.w<.45) transformed+=normalize(normal)*min(.004,.00045*distance(cameraPosition,instanceMatrix[3].xyz));
         if(abs(vPlant.y-3.)<.5) vTone*=instanceColor;
         else if(low<.5) {
           // Plants differ in vigour.
