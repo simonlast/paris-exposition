@@ -635,6 +635,7 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2 · light 1.5 · beauty
 7. Roof scales look like plastic, dormers are plain boxes, and the main roof lacks its row of raised crest tiles
 8. The bed's low edging is a streaked box and its flowers are identical pom-poms
 9. The sign is a waffle block where the plate has a thin pale hanging panel on cords
+10. In release 19 the lamp post stands at the right edge again, where the plate has none: it was moved back for the pergola garden (A45514). One lamp must fit both plates, so check both cameras
 
 **Next:** The front of the house is blank plaster with a few stray braces. The plate has a full blue timber frame with panels covered in small red and ochre rosettes, two dark doorways with cut-corner heads and a white inner line, and a small lettered plaque over each.
 
