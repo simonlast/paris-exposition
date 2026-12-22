@@ -488,6 +488,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       if (s < 0 && z === 323) continue
       // Between the kerb, 10 m from the axis on Plumet's plan, and the
       // gallery fronts. A47957S.
+      if (s < 0 && z === 323) {
+        // Vacherot's border takes this stretch, with turf at its end. A45549S.
+        for (let i = 0; i < 38; i++) rnd()
+        groundBox(-11.35, 0, 321.9, 2.7, 0.062, 7.2, 0x4a452c)
+        lawn(-11.35, 321.9, 2.7, 7.2, 0.064)
+        continue
+      }
       bed(11.9 * s, z, 1.5, 19, 'scarlet')
       for (const t of [-5, 5]) cone(11.9 * s, z + t, 0.62, 2.5, 0.08)
     }

@@ -28,10 +28,13 @@ SUN = np.array(grid['sun'], 'f4')
 SKY = np.array(grid['sky'], 'f4')
 tris = np.fromfile('.test/bounce/positions.bin', 'f4').reshape(-1, 3, 3)
 albedo = np.fromfile('.test/bounce/colours.bin', 'u1').reshape(-1, 3).astype('f4') / 255
+leaf = np.fromfile('.test/bounce/leaves.bin', 'u1') > 0
+# A leaf passes about as much light as it reflects, yellower in colour.
+PASS = np.array([1.1, 1.3, 0.6], 'f4')
 edge = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
 size = np.linalg.norm(edge, axis=1)
 good = size > 1e-9
-tris, albedo, normal = tris[good], albedo[good], edge[good] / size[good, None]
+tris, albedo, leaf, normal = tris[good], albedo[good], leaf[good], edge[good] / size[good, None]
 del edge, size
 scene = rtcs.EmbreeScene()
 mesh = TriangleMesh(scene, tris)
@@ -67,6 +70,21 @@ def evaluate(field, p, n):
     return np.maximum(e, 0), np.maximum(s, 0)
 
 
+def gather(field, point, n):
+    """Irradiance at points facing n, from the sun, the sky and the last pass."""
+    lit = n @ sun_dir
+    face = np.flatnonzero(lit > 0)
+    shade = np.zeros(len(point), 'f4')
+    if len(face):
+        blocked = scene.run(point[face], np.broadcast_to(sun_dir, (len(face), 3)).astype('f4').copy(), query='OCCLUDED')
+        shade[face] = np.where(blocked >= 0, 0, lit[face])
+    e = shade[:, None] * SUN
+    if field is not None:
+        b, v = evaluate(field, point, n)
+        return e + b + v[:, None] * SKY
+    return e + (0.5 + 0.5 * n[:, 1:2]) * 0.6 * SKY
+
+
 def work(job):
     ids, seed, previous = job
     rng = np.random.default_rng(seed)
@@ -93,19 +111,12 @@ def work(job):
     inside[h] = back & (hit['tfar'][h] < 6)
     n[back] *= -1
     point = org[h] + dirs[h] * hit['tfar'][h, None] + n * 0.02
-    lit = n @ sun_dir
-    face = np.flatnonzero(lit > 0)
-    shade = np.zeros(len(h), 'f4')
-    if len(face):
-        blocked = scene.run(point[face], np.broadcast_to(sun_dir, (len(face), 3)).astype('f4').copy(), query='OCCLUDED')
-        shade[face] = np.where(blocked >= 0, 0, lit[face])
-    e = shade[:, None] * SUN
-    if field is not None:
-        b, v = evaluate(field, point, n)
-        e = e + b + v[:, None] * SKY
-    else:
-        e = e + (0.5 + 0.5 * n[:, 1:2]) * 0.6 * SKY
+    e = gather(field, point, n)
     rad[h] = albedo[prim[h]] / np.pi * e
+    thin = np.flatnonzero(leaf[prim[h]])
+    if len(thin):
+        far = gather(field, point[thin] - 0.04 * n[thin], -n[thin])
+        rad[h[thin]] += albedo[prim[h[thin]]] * PASS / np.pi * far
     # Distant ground below the horizon that the model doesn't contain.
     under = ~ok & (dirs[:, 1] <= 0)
     rad[under] = 0.35 / np.pi * (SUN * sun_dir[1] + SKY)

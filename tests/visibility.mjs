@@ -132,9 +132,9 @@ try {
     { x: 11.25, y: 1.72, z: -3.7, yaw: 24, pitch: 17 },
     { x: 6.76, y: 1.72, z: 6.42, yaw: 24, pitch: 17 },
     // First, middle and last high-relief instances and the return.
-    ...[102.8, 111.2, 119.6].map((z) => ({ x: 53.55, z, y: 1.62, yaw: 90, pitch: 34 })),
-    { x: 54.5, y: 1.62, z: 127.7, yaw: 62, pitch: 42 },
-    { x: 53, y: 1.62, z: 98, yaw: 120, pitch: 21 },
+    ...[109.3, 117.7, 126.1].map((z) => ({ x: 54.75, z, y: 1.62, yaw: 90, pitch: 34 })),
+    { x: 55.7, y: 1.62, z: 134.2, yaw: 62, pitch: 42 },
+    { x: 54.2, y: 1.62, z: 104.5, yaw: 120, pitch: 21 },
     ...matches.filter((m) =>
       ['A45530', 'A47195', '751', 'A73764X', 'A45587S', 'A47152S'].includes(m.id),
     ),

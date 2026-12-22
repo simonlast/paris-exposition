@@ -3,6 +3,8 @@
 // The real lawns lay a step below the pergola floor. Here the ground is level, so
 // the pergola floor rises gently to 0.28 m and the steps come down to the lawns.
 import * as T from 'three'
+import { grow, thicket, type Seedling } from '../bedding.ts'
+import { hedge } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { backedPane, box, drum, group, relief } from '../kit.ts'
 import {
@@ -779,24 +781,41 @@ export function vacherot() {
     const a = (i * Math.PI) / 5
     planting('flowers', cx + Math.sin(a) * 1.5, 0, cz + Math.cos(a) * 1.5, 0.5, 0.34, 0.5, rose)
   }
-  // Avenue border: shrub hedge, geraniums, box edging and a strip of turf.
+  // Avenue border: a tall uneven hedge with bare stems, pale geraniums with
+  // lobelia between, and box edging. A45549S.
   for (const s of [-1, 1]) {
-    for (let v = 2.9; v < 11.4; v += 1.22)
-      leaves(
-        'shrub',
-        -13.55,
-        0,
-        cz + s * v,
-        1,
-        90 + (Math.round(v * 3) % 2) * 180,
-        1.02 + 0.06 * Math.sin(v * 5),
-      )
-    for (let v = 2.9; v < 11.4; v += 1.18)
-      for (const u of [-12.3, -11.12])
-        leaves('geranium', u, 0, cz + s * v, 1, 90 * Math.round(v * 7 + u))
-    for (let v = 2.75; v < 11.6; v += 0.98) leaves('edging', -10.36, 0, cz + s * v, 1, 90)
-    for (let u = -12.6; u < -10.2; u += 0.96)
-      for (const v of [2.2, 11.65]) leaves('edging', u, 0, cz + s * v, 1, 0)
+    const middle = cz + s * 6.95
+    box(-11.75, 0, middle, 2.9, 0.05, 9.6, 0x3d3325)
+    thicket('privet', [-13.45, cz + s * 2.5], [-13.45, cz + s * 11.7], 27, {
+      size: 1.42,
+      depth: 0.45,
+      uneven: 0.09,
+    })
+    hedge(-10.36, middle, 0.32, 9.75, 0.31)
+    for (const v of [2.2, 11.65]) hedge(-11.75, cz + s * v, 2.5, 0.32, 0.31)
+    const carpet: Seedling[] = [],
+      blue: Seedling[] = []
+    for (let i = 0; i < 7; i++)
+      for (let j = 0; j < 27; j++) {
+        const t = i * 27 + j
+        const plant = {
+          x: -12.72 + 0.335 * i + 0.09 * Math.sin(t * 3.1),
+          y: 0.04,
+          z: cz + s * (2.6 + 0.335 * j + 0.09 * Math.cos(t * 2.3)),
+          turn: t * 2.4,
+        }
+        const height = 0.92 + 0.14 * Math.sin(t * 1.7)
+        carpet.push({
+          ...plant,
+          size: 1.12 + 0.14 * Math.sin(t * 2.9),
+          height,
+          colour: [0xb8452e, 0xc4552f, 0xb23c28, 0xefe9de, 0xb8452e, 0xc4552f, 0xe8ded0][t % 7],
+        })
+        if (t % 6 === 1)
+          blue.push({ ...plant, x: plant.x + 0.16, size: 0.7, height: 0.98, colour: 0x4f5da6 })
+      }
+    grow('carpet', carpet)
+    grow('daisy', blue)
   }
   drum(cx, 0.02, cz, 0.3, 0.1, concrete, 8)
 }

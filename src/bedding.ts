@@ -1,0 +1,1382 @@
+import * as T from 'three'
+import { closeCity, placement, reflectedCity } from './kit.ts'
+import { lampShadow } from './bridgeLights.ts'
+
+// Garden plants modelled leaf by leaf, for beds a visitor stands beside.
+// The plates show what sprays on cards cannot: small separate leaves on
+// stalks, dark gaps between them and a different habit for every species.
+//   A47096S  pelargoniums with leaves of 5 to 8 cm and heads of 10 to 13 cm,
+//            airy shrubs over a dark thicket, two loose conifers
+//   A45593S  hollyhocks, a ribbon of nasturtiums, small-leaved shrubs
+// Each species is a few plants of some thousand triangles, repeated at every
+// size and angle. A lighter version with fewer, larger leaves takes over
+// further off. No atlas and no transparency, so leaves cost no overdraw.
+
+type V = T.Vector3
+const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
+const up = V(0, 1, 0)
+type Rgb = readonly [number, number, number]
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+]
+
+function random(seed: number) {
+  let a = seed | 0
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// What a surface is, for shading: how it takes the sun and which parts of
+// the pattern it carries.
+const Kind = { leaf: 0, zoned: 1, stem: 2, petal: 3 }
+
+class Weave {
+  position: number[] = []
+  normal: number[] = []
+  tone: number[] = []
+  // Sky access, swing, kind, and the way out from the heart of a leaf.
+  data: number[] = []
+  // Set for turf, which sinks into the ground with distance.
+  low = 0
+  index: number[] = []
+  rnd: () => number
+  // `coarse` draws one leaf for several, larger. Sizes grow to match.
+  coarse: number
+  constructor(seed: number, coarse: number) {
+    this.rnd = random(seed)
+    this.coarse = coarse
+  }
+  jit(d: number) {
+    return (this.rnd() - 0.5) * 2 * d
+  }
+  keep() {
+    return this.rnd() * this.coarse < 1
+  }
+  get grown() {
+    return this.coarse > 1 ? Math.pow(this.coarse, 0.46) : 1
+  }
+  vertex(p: V, n: V, c: Rgb, access: number, swing: number, kind: number, edge: number) {
+    this.position.push(p.x, p.y, p.z)
+    this.normal.push(n.x * 127, n.y * 127, n.z * 127, 0)
+    // Square root keeps the dark greens apart in eight bits.
+    for (const k of c) this.tone.push(255 * Math.sqrt(Math.min(1, Math.max(0, k))))
+    this.tone.push(255 * edge)
+    this.data.push(255 * Math.min(1, access), 255 * swing, 85 * kind, 255 * this.low)
+    return this.position.length / 3 - 1
+  }
+  // A leaf folded along its midrib. `along` leads from the stalk to the tip.
+  oval(at: V, along: V, face: V, length: number, width: number, c: Rgb, access: number, swing: number) {
+    const side = V(0, 0, 0).crossVectors(along, face).normalize()
+    const n = V(0, 0, 0).crossVectors(side, along).normalize()
+    const l = length * this.grown,
+      w = width * this.grown * 0.5
+    const drop = 0.16 * l
+    // Broad leaves round out where they are seen close.
+    if (this.coarse === 1 && width > 0.42 * length) {
+      if (length < 0.05) {
+        const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, 0)
+        for (const hand of [-1, 1])
+          for (const t of [0.3, 0.72])
+            this.vertex(
+              at
+                .clone()
+                .addScaledVector(along, t * l)
+                .addScaledVector(side, hand * (1.1 - 0.3 * t) * w)
+                .addScaledVector(n, 0.3 * w - drop * t * t),
+              n
+                .clone()
+                .addScaledVector(side, -0.34 * hand)
+                .normalize(),
+              c,
+              access,
+              swing,
+              Kind.leaf,
+              1,
+            )
+        const end = this.vertex(
+          at.clone().addScaledVector(along, l).addScaledVector(n, -drop),
+          n,
+          c,
+          access,
+          swing,
+          Kind.leaf,
+          0.6,
+        )
+        this.index.push(
+          spine,
+          spine + 3,
+          spine + 4,
+          spine,
+          spine + 4,
+          end,
+          spine,
+          end,
+          spine + 2,
+          spine,
+          spine + 2,
+          spine + 1,
+        )
+        return
+      }
+      const points = [
+        [0.24, 0.36],
+        [0.56, 0.5],
+        [0.82, 0.3],
+      ]
+      const spine = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, 0)
+      for (const hand of [-1, 1])
+        for (const [t, half] of points)
+          this.vertex(
+            at
+              .clone()
+              .addScaledVector(along, t * l)
+              .addScaledVector(side, hand * half * 2 * w)
+              .addScaledVector(n, 0.3 * half * 2 * w - drop * t * t),
+            n
+              .clone()
+              .addScaledVector(side, -0.34 * hand)
+              .normalize(),
+            c,
+            access,
+            swing,
+            Kind.leaf,
+            1,
+          )
+      const end = this.vertex(
+        at
+          .clone()
+          .addScaledVector(along, l)
+          .addScaledVector(n, -1.1 * drop),
+        n.clone().addScaledVector(along, 0.3).normalize(),
+        c,
+        access,
+        swing,
+        Kind.leaf,
+        0.6,
+      )
+      const heart = this.vertex(
+        at
+          .clone()
+          .addScaledVector(along, 0.5 * l)
+          .addScaledVector(n, -0.3 * drop),
+        n,
+        c,
+        access,
+        swing,
+        Kind.leaf,
+        0.1,
+      )
+      const ring = [spine, spine + 4, spine + 5, spine + 6, end, spine + 3, spine + 2, spine + 1]
+      for (let i = 0; i < 8; i++) this.index.push(heart, ring[i], ring[(i + 1) % 8])
+      return
+    }
+    const mid = at.clone().addScaledVector(along, 0.46 * l)
+    const a = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, 0)
+    const b = this.vertex(
+      mid
+        .clone()
+        .addScaledVector(side, -w)
+        .addScaledVector(n, 0.3 * w),
+      n.clone().addScaledVector(side, 0.34).normalize(),
+      c,
+      access,
+      swing,
+      Kind.leaf,
+      1,
+    )
+    const d = this.vertex(
+      mid
+        .clone()
+        .addScaledVector(side, w)
+        .addScaledVector(n, 0.3 * w),
+      n.clone().addScaledVector(side, -0.34).normalize(),
+      c,
+      access,
+      swing,
+      Kind.leaf,
+      1,
+    )
+    const e = this.vertex(
+      at.clone().addScaledVector(along, l).addScaledVector(n, -drop),
+      n.clone().addScaledVector(along, 0.3).normalize(),
+      c,
+      access,
+      swing,
+      Kind.leaf,
+      0.6,
+    )
+    this.index.push(a, d, e, a, e, b)
+  }
+  // A round leaf, cupped and waved, with a notch where the stalk joins.
+  disc(
+    at: V,
+    along: V,
+    face: V,
+    radius: number,
+    c: Rgb,
+    access: number,
+    swing: number,
+    { rim = 11, lobes = 0, cup = 0.25, kind = Kind.zoned } = {},
+  ) {
+    const n = face.clone().addScaledVector(along, -face.dot(along)).normalize()
+    const side = V(0, 0, 0).crossVectors(along, n)
+    const r = radius * this.grown
+    if (this.coarse > 1) rim = 7
+    const heart = this.vertex(at, n, c, access * 0.85, swing, kind, 0)
+    const phase = this.rnd() * 6.3
+    const first = heart + 1
+    for (let i = 0; i <= rim; i++) {
+      // Leave a wedge open towards the stalk.
+      const a = -Math.PI + 0.22 + ((2 * Math.PI - 0.44) * i) / rim
+      const reach = r * (lobes ? 0.92 + 0.08 * Math.cos(lobes * a) : 0.9 + 0.1 * Math.sin(5 * a + phase))
+      const out = along.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a))
+      const wave = cup + 0.2 * Math.sin(3 * a + phase) + 0.1 * Math.sin(5 * a - phase)
+      const p = at
+        .clone()
+        .addScaledVector(out, reach)
+        .addScaledVector(n, wave * r)
+      this.vertex(
+        p,
+        n
+          .clone()
+          .addScaledVector(out, -0.75 * wave)
+          .normalize(),
+        c,
+        access,
+        swing,
+        kind,
+        1,
+      )
+      if (i) this.index.push(heart, first + i - 1, first + i)
+    }
+  }
+  // Three-sided stem through the given points.
+  stem(path: V[], from: number, to: number, c: Rgb, access: number, swing = 0) {
+    const sides = this.coarse > 1 ? 2 : 3
+    for (const [i, p] of path.entries()) {
+      const t = i / (path.length - 1)
+      const d = (path[i + 1] ?? p)
+        .clone()
+        .sub(path[i - 1] ?? p)
+        .normalize()
+      const u = V(d.z + 0.01, 0, -d.x).normalize(),
+        w = V(0, 0, 0).crossVectors(d, u)
+      const r = (from + (to - from) * t) * this.grown
+      for (let k = 0; k < sides; k++) {
+        const a = (k * 2 * Math.PI) / sides
+        const out = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
+        this.vertex(
+          p.clone().addScaledVector(out, r),
+          sides < 3 ? w : out,
+          c,
+          access * (0.4 + 0.6 * t),
+          swing * t,
+          Kind.stem,
+          0.5,
+        )
+      }
+      if (!i) continue
+      const b = this.position.length / 3 - sides
+      if (sides < 3) this.index.push(b - 2, b - 1, b, b, b - 1, b + 1)
+      else
+        for (let k = 0; k < 3; k++) {
+          const q = (k + 1) % 3
+          this.index.push(b - 3 + k, b - 3 + q, b + k, b + k, b - 3 + q, b + q)
+        }
+    }
+  }
+  // Five petals. Seen from more than a few metres only their outline counts.
+  floret(at: V, face: V, radius: number, c: Rgb, access: number, swing: number, notch = 0.6) {
+    const u = V(face.z + 0.013, 0.02, -face.x).normalize(),
+      w = V(0, 0, 0).crossVectors(face, u)
+    const r = radius * this.grown
+    const heart = this.vertex(
+      at,
+      face,
+      mix(c, [0.6, 0.35, 0.35], 0.18),
+      access * 0.8,
+      swing,
+      Kind.petal,
+      0,
+    )
+    const n = this.coarse > 1 ? 4 : 10
+    const turn = this.rnd() * 6.3
+    for (let i = 0; i < n; i++) {
+      const a = turn + (i * 2 * Math.PI) / n
+      const reach = n === 10 && i % 2 ? notch * r : r
+      const out = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
+      const p = at
+        .clone()
+        .addScaledVector(out, reach)
+        .addScaledVector(face, 0.22 * r)
+      this.vertex(
+        p,
+        face.clone().addScaledVector(out, -0.2).normalize(),
+        c,
+        access,
+        swing,
+        Kind.petal,
+        1,
+      )
+      this.index.push(heart, heart + 1 + i, heart + 1 + ((i + 1) % n))
+    }
+  }
+  geometry(name: string) {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(this.position, 3))
+    g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(this.normal), 4, true))
+    g.setAttribute('tone', new T.BufferAttribute(Uint8Array.from(this.tone), 4, true))
+    g.setAttribute('data', new T.BufferAttribute(Uint8Array.from(this.data), 4, true))
+    g.setIndex(this.index)
+    g.computeBoundingSphere()
+    g.name = name
+    return g
+  }
+}
+
+const smooth = (t: number) => {
+  const x = Math.min(1, Math.max(0, t))
+  return x * x * (3 - 2 * x)
+}
+// A gently curved shoot from one point in a direction, bending with `sag`.
+function shoot(w: Weave, from: V, dir: V, length: number, steps: number, wander: number, sag: number) {
+  const path = [from.clone()]
+  const d = dir.clone().normalize()
+  for (let i = 0; i < steps; i++) {
+    d.add(V(w.jit(wander), w.jit(wander) - sag, w.jit(wander))).normalize()
+    path.push(path[i].clone().addScaledVector(d, length / steps))
+  }
+  return path
+}
+const along = (path: V[], t: number) => {
+  const s = Math.min(path.length - 1.001, Math.max(0, t * (path.length - 1))),
+    i = Math.floor(s)
+  return {
+    p: path[i].clone().lerp(path[i + 1], s - i),
+    d: path[i + 1].clone().sub(path[i]).normalize(),
+  }
+}
+
+// Zonal pelargonium, about 45 cm across and 40 cm high before scaling.
+function pelargonium(w: Weave, heads = 4, pale = 0) {
+  const dark = mix([0.065, 0.11, 0.042], [0.17, 0.23, 0.11], pale),
+    fresh = mix([0.23, 0.315, 0.135], [0.42, 0.48, 0.29], pale)
+  const shoots = 6
+  for (let k = 0; k < shoots; k++) {
+    const a = k * 2.39996 + w.jit(0.4)
+    const lean = k ? 0.35 + 0.5 * w.rnd() : 0.1
+    const dir = V(Math.cos(a) * lean, 1, Math.sin(a) * lean).normalize()
+    const height = 0.25 + 0.13 * w.rnd()
+    const path = shoot(w, V(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03), dir, height, 4, 0.14, -0.05)
+    w.stem(path, 0.007, 0.004, [0.1, 0.12, 0.05], 0.45)
+    const leaves = 17
+    for (let i = 0; i < leaves; i++) {
+      const keep = w.keep()
+      const t = 0.14 + (0.86 * (i + w.rnd() * 0.6)) / leaves
+      const b = i * 2.39996 + k + w.jit(0.3)
+      const { p } = along(path, t)
+      // Lower leaves have longer stalks and reach out for the light.
+      const stalk = (0.045 + 0.075 * (1 - t) * w.rnd() + 0.03 * w.rnd()) * (0.8 + 0.4 * w.rnd())
+      const out = V(Math.cos(b), 0.2 + 0.9 * t + w.jit(0.3), Math.sin(b)).normalize()
+      const at = p.clone().addScaledVector(out, stalk)
+      if (!keep) continue
+      const face = V(Math.cos(b) * 0.65 + w.jit(0.45), 1, Math.sin(b) * 0.65 + w.jit(0.45)).normalize()
+      const access = 0.16 + 0.84 * smooth((at.y - 0.06) / 0.27 + 0.35 * Math.hypot(at.x, at.z))
+      const c = mix(dark, fresh, 0.75 * w.rnd() ** 1.6 + 0.25 * t)
+      if (w.coarse === 1) w.stem([p, at], 0.0022, 0.0016, [0.12, 0.17, 0.05], access * 0.7)
+      w.disc(
+        at,
+        V(out.x, 0.12, out.z).normalize(),
+        face,
+        0.026 + 0.015 * w.rnd() * (1.2 - 0.5 * t),
+        c,
+        access,
+        0.3 * t,
+      )
+    }
+    if (k >= heads) continue
+    // Heads stand clear of the leaves on long bare stalks and nod.
+    const { p } = along(path, 0.92)
+    const rise = 0.055 + 0.075 * w.rnd()
+    const top = p
+      .clone()
+      .add(V(Math.cos(a + 0.6) * 0.05 + w.jit(0.03), rise, Math.sin(a + 0.6) * 0.05 + w.jit(0.03)))
+    w.stem(
+      [
+        p,
+        p
+          .clone()
+          .lerp(top, 0.55)
+          .add(V(w.jit(0.01), 0.01, w.jit(0.01))),
+        top,
+      ],
+      0.0028,
+      0.0024,
+      [0.15, 0.2, 0.07],
+      0.9,
+      0.7,
+    )
+    umbel(
+      w,
+      top,
+      V(Math.cos(a) * 0.35, 1, Math.sin(a) * 0.35).normalize(),
+      0.026 + 0.018 * w.rnd(),
+      26 + Math.floor(22 * w.rnd()),
+    )
+  }
+}
+function umbel(w: Weave, at: V, axis: V, size: number, florets: number) {
+  // From across a lawn a head is a single spot of colour.
+  const n = w.coarse > 9 ? 1 : w.coarse > 1 ? 5 : florets
+  const q = new T.Quaternion().setFromUnitVectors(up, axis)
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (1.42 * (i + 0.5)) / n,
+      r = Math.sqrt(Math.max(0, 1 - y * y)),
+      a = i * 2.39996
+    const d = V(Math.cos(a) * r, y, Math.sin(a) * r).applyQuaternion(q)
+    const p = at.clone().addScaledVector(d, size * (0.6 + 0.75 * w.rnd()))
+    const c = 0.72 + 0.28 * w.rnd()
+    const face = d
+      .clone()
+      .add(V(w.jit(0.75), 0.25 + w.jit(0.75), w.jit(0.75)))
+      .normalize()
+    // Lower florets are a little shaded by the upper ones.
+    w.floret(
+      p,
+      face,
+      w.coarse > 9 ? 0.012 : w.coarse > 1 ? size * 0.42 : 0.0115 + 0.0055 * w.rnd(),
+      [c, c, c],
+      0.62 + 0.38 * smooth(0.5 + 0.6 * y),
+      0.7,
+    )
+  }
+}
+
+type Habit = {
+  height: number
+  spread: number
+  leaders: number
+  // Side shoots along every leader, and leaves along every side shoot.
+  shoots: number
+  leaves: number
+  length: number
+  width: number
+  dark: Rgb
+  fresh: Rgb
+  // Young growth, often red or bronze, towards the tips.
+  tip?: Rgb
+  // Height below which the stems are bare, as a share.
+  bare?: number
+  sag?: number
+  upright?: number
+  depth?: number
+  bloom?: number
+}
+// A shrub of several leaders, each with side shoots of uneven length.
+function shrub(w: Weave, h: Habit) {
+  const {
+    height,
+    spread,
+    leaders,
+    shoots,
+    leaves,
+    bare = 0.12,
+    sag = 0.02,
+    upright = 0.8,
+    depth = 1,
+  } = h
+  const bark: Rgb = [0.085, 0.07, 0.05]
+  for (let k = 0; k < leaders; k++) {
+    const a = k * 2.39996 + w.jit(0.5)
+    const lean = (k ? 0.25 + 0.75 * w.rnd() : 0.1) * spread
+    const tall = height * (k ? 0.52 + 0.46 * w.rnd() : 1)
+    const path = shoot(
+      w,
+      V(Math.cos(a) * 0.08 * spread, 0, Math.sin(a) * 0.08 * spread),
+      V(Math.cos(a) * lean, height * 0.75, Math.sin(a) * lean),
+      tall,
+      6,
+      0.1,
+      sag * 0.4,
+    )
+    w.stem(path, 0.006 + 0.005 * height, 0.002, bark, 0.6, 0.3)
+    for (let i = 0; i < shoots; i++) {
+      const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots)
+      const { p, d } = along(path, t)
+      const b = i * 2.39996 + k * 1.7 + w.jit(0.6)
+      const reach = (0.16 + 0.3 * w.rnd()) * spread * (1.25 - 0.8 * t) + 0.05
+      const dir = V(Math.cos(b), upright * (0.55 + 0.7 * w.rnd()), Math.sin(b)).addScaledVector(d, 0.5)
+      const twig = shoot(w, p, dir, reach, 3, 0.18, sag * (1.5 - t))
+      if (w.coarse < 3) w.stem(twig, 0.0035, 0.0014, bark, 0.55, 0.4)
+      for (let j = 0; j < leaves; j++) {
+        if (!w.keep()) continue
+        const s = (j + w.rnd()) / leaves
+        const at = along(twig, 0.12 + 0.88 * s)
+        const e = j * 2.4 + i
+        const out = V(Math.cos(e), 0.35 + w.jit(0.6), Math.sin(e)).normalize()
+        const point = at.d.clone().multiplyScalar(0.75).add(out).normalize()
+        const face = V(w.jit(0.8) + 0.4 * Math.cos(b), 1, w.jit(0.8) + 0.4 * Math.sin(b)).normalize()
+        const rim = Math.hypot(at.p.x, at.p.z) / Math.max(0.1, 0.55 * spread)
+        const access =
+          0.13 +
+          0.87 *
+            smooth((0.62 * at.p.y) / height + 0.45 * rim * (0.6 + 0.4 * depth) - 0.16 * depth + 0.12 * s)
+        const old = w.rnd()
+        let c = mix(h.dark, h.fresh, old * old * 0.8 + 0.2 * s)
+        if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.35 + w.jit(0.3)))
+        const size = 0.75 + 0.5 * w.rnd()
+        w.oval(at.p, point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
+      }
+      if (h.bloom && w.rnd() < h.bloom) {
+        const end = twig[twig.length - 1]
+        for (let f = 0; f < (w.coarse > 1 ? 1 : 3); f++)
+          w.floret(
+            end.clone().add(V(w.jit(0.03), w.jit(0.02), w.jit(0.03))),
+            V(Math.cos(b) * 0.5 + w.jit(0.4), 1, Math.sin(b) * 0.5 + w.jit(0.4)).normalize(),
+            w.coarse > 1 ? 0.026 : 0.021,
+            [0.9, 0.9, 0.9],
+            0.95,
+            0.8,
+          )
+      }
+    }
+  }
+}
+
+// Hollyhock: a coarse leafy foot and tall spires carrying buds and pale
+// open flowers up one side. A45593S, left foreground.
+function hollyhock(w: Weave) {
+  const dull: Rgb = [0.21, 0.27, 0.145],
+    pale: Rgb = [0.43, 0.49, 0.32]
+  for (let k = 0; k < 5; k++) {
+    const a = k * 2.39996 + w.jit(0.5)
+    const lean = 0.05 + 0.16 * w.rnd()
+    const tall = k ? 0.45 + 0.7 * w.rnd() : 1.25
+    const path = shoot(
+      w,
+      V(Math.cos(a) * 0.09, 0, Math.sin(a) * 0.09),
+      V(Math.cos(a) * lean, 1, Math.sin(a) * lean),
+      tall,
+      7,
+      0.055,
+      0,
+    )
+    w.stem(path, 0.0085, 0.0035, [0.2, 0.25, 0.1], 0.8, 0.6)
+    const leaves = 13
+    for (let i = 0; i < leaves; i++) {
+      const keep = w.keep()
+      const t = 0.05 + (0.78 * (i + 0.7 * w.rnd())) / leaves
+      const b = i * 2.39996 + a
+      const { p } = along(path, t)
+      const stalk = 0.17 * (1 - t) * (0.6 + 0.6 * w.rnd()) + 0.03
+      const at = p.clone().add(V(Math.cos(b) * stalk, 0.4 * stalk, Math.sin(b) * stalk))
+      if (w.coarse === 1) w.stem([p, at], 0.003, 0.002, dull, 0.6)
+      if (!keep) continue
+      const face = V(Math.cos(b) * 0.7 + w.jit(0.35), 0.9, Math.sin(b) * 0.7 + w.jit(0.35)).normalize()
+      w.disc(
+        at,
+        V(Math.cos(b), -0.25, Math.sin(b)).normalize(),
+        face,
+        (0.08 * (1 - t) + 0.032) * (0.8 + 0.4 * w.rnd()),
+        mix(dull, pale, w.rnd()),
+        0.34 + 0.66 * smooth(p.y / 0.5),
+        0.4,
+        { rim: 15, lobes: 5, cup: -0.12, kind: Kind.leaf },
+      )
+    }
+    // Spire. Buds crowd the top, open flowers sit below them.
+    const buds = 17
+    for (let i = 0; i < buds; i++) {
+      if (w.coarse > 1 && i % (w.coarse > 9 ? 6 : 2)) continue
+      const t = 0.42 + (0.58 * i) / buds
+      const { p } = along(path, t)
+      const b = i * 2.1 + a + w.jit(0.5)
+      const out = V(Math.cos(b), 0.35, Math.sin(b)).normalize()
+      const at = p.clone().addScaledVector(out, 0.02 + 0.014 * (1 - t))
+      if (t < 0.88 && w.rnd() < 0.24) {
+        const c = 0.8 + 0.2 * w.rnd()
+        w.floret(at, out, 0.027 + 0.012 * w.rnd(), [c, c, 0.9 * c], 1, 0.8, 0.94)
+      } else {
+        w.oval(
+          at,
+          V(out.x * 0.5, 1, out.z * 0.5).normalize(),
+          out,
+          0.034,
+          0.024,
+          mix(dull, pale, 0.5 + 0.5 * w.rnd()),
+          1,
+          0.8,
+        )
+        w.oval(
+          at,
+          V(out.x, 0.2, out.z).normalize(),
+          up,
+          0.075 * (1.2 - t),
+          0.034,
+          mix(dull, pale, w.rnd()),
+          1,
+          0.8,
+        )
+      }
+    }
+  }
+}
+
+// Nasturtiums: parasol leaves at every height on thin stalks, with open
+// flowers among them. The ragged ribbon in A45593S.
+function nasturtium(w: Weave) {
+  const mid: Rgb = [0.15, 0.23, 0.08],
+    pale: Rgb = [0.37, 0.43, 0.2]
+  for (let i = 0; i < 46; i++) {
+    const keep = w.keep()
+    const a = i * 2.39996,
+      r = 0.21 * Math.sqrt((i + 0.5) / 46) * (0.85 + 0.3 * w.rnd())
+    const h = (0.09 + 0.17 * w.rnd()) * (1.15 - 1.6 * r)
+    const at = V(Math.cos(a) * r, h, Math.sin(a) * r)
+    if (!keep) continue
+    if (w.coarse === 1)
+      w.stem(
+        [V(at.x * 0.4, 0, at.z * 0.4), V(at.x * 0.85, h * 0.6, at.z * 0.85), at],
+        0.0018,
+        0.0014,
+        mid,
+        0.5,
+      )
+    const face = V(Math.cos(a) * 0.5 + w.jit(0.4), 1, Math.sin(a) * 0.5 + w.jit(0.4)).normalize()
+    w.disc(
+      at,
+      V(Math.cos(a), 0, Math.sin(a)),
+      face,
+      0.024 + 0.018 * w.rnd(),
+      mix(mid, pale, w.rnd()),
+      0.2 + 0.8 * smooth(h / 0.17),
+      0.5,
+      { rim: 8, cup: 0.12, kind: Kind.leaf },
+    )
+  }
+  const flowers = w.coarse > 9 ? 3 : w.coarse > 1 ? 8 : 16
+  for (let i = 0; i < flowers; i++) {
+    const a = i * 2.39996 + 1,
+      r = 0.2 * Math.sqrt((i + 0.5) / flowers)
+    const h = (0.2 + 0.07 * w.rnd()) * (1.12 - 1.4 * r)
+    const c = 0.75 + 0.25 * w.rnd()
+    // Some are yellow whatever the plant's own colour.
+    const hue: Rgb = i % 3 ? [c, c, c] : [c, c * 1.0, c]
+    w.floret(
+      V(Math.cos(a) * r, h, Math.sin(a) * r),
+      V(Math.cos(a) * 0.55 + w.jit(0.4), 0.85, Math.sin(a) * 0.55 + w.jit(0.4)).normalize(),
+      0.022 + 0.008 * w.rnd(),
+      hue,
+      1,
+      0.6,
+      0.78,
+    )
+  }
+}
+
+// A young false cypress in a box: open tiers of flat sprays that turn up at
+// the end, with the stem showing between them. A47096S, beside the door.
+function cypress(w: Weave) {
+  const deep: Rgb = [0.03, 0.062, 0.026],
+    fresh: Rgb = [0.105, 0.155, 0.06]
+  const H = 2
+  w.stem(shoot(w, V(0, 0, 0), up, H, 8, 0.03, 0), 0.02, 0.004, [0.1, 0.075, 0.05], 0.7, 0.2)
+  const branches = 78
+  for (let k = 0; k < branches; k++) {
+    const t = (k + 0.7 * w.rnd()) / branches
+    const y = 0.22 + t * (H - 0.26)
+    const a = k * 2.39996 + w.jit(0.4)
+    const reach = (0.72 * Math.pow(1 - t, 0.85) + 0.06) * (0.25 + 0.95 * w.rnd())
+    const path = shoot(
+      w,
+      V(0, y, 0),
+      V(Math.cos(a), 0.12 + 0.6 * t + w.jit(0.25), Math.sin(a)),
+      reach,
+      4,
+      0.16,
+      -0.07,
+    )
+    w.stem(path, 0.005, 0.0015, [0.09, 0.075, 0.045], 0.5, 0.3)
+    const side = V(-Math.sin(a), 0, Math.cos(a))
+    const sprigs = Math.round(8 + 34 * reach)
+    for (let i = 0; i < sprigs; i++) {
+      const s = 0.12 + (0.88 * (i + w.rnd())) / sprigs
+      const { p, d } = along(path, s)
+      const hand = i % 2 ? 1 : -1
+      const dir = d
+        .clone()
+        .addScaledVector(side, hand * (0.9 - 0.5 * s))
+        .add(V(w.jit(0.2), w.jit(0.25), w.jit(0.2)))
+        .normalize()
+      const l = (0.055 + 0.075 * w.rnd()) * (1.1 - 0.35 * s)
+      const c = mix(deep, fresh, 0.15 + 0.6 * s * w.rnd() + 0.25 * w.rnd())
+      const access = 0.2 + 0.8 * smooth(s * 0.95 + 0.25 * t)
+      // Each sprig is a feather of a few scale-leaved blades.
+      for (const [f, q] of [
+        [0, 1],
+        [0.55, 0.72],
+        [-0.55, 0.72],
+      ]) {
+        if (!w.keep()) continue
+        const blade = dir.clone().addScaledVector(side, f).normalize()
+        w.oval(
+          p.clone().addScaledVector(dir, 0.2 * l * (1 - q)),
+          blade,
+          V(w.jit(0.5), 1, w.jit(0.5)).normalize(),
+          l * q,
+          0.024,
+          c,
+          access,
+          0.4 * s,
+        )
+      }
+    }
+  }
+}
+
+// A tile of clipped box, 34 cm across, lying in the plane of the cut. Tiles
+// are turned to face out from the hedge. Shoots have grown out unevenly since
+// the shears passed.
+function box(w: Weave) {
+  const dark: Rgb = [0.045, 0.075, 0.025],
+    fresh: Rgb = [0.23, 0.29, 0.1]
+  const shoots = 44
+  for (let i = 0; i < shoots; i++) {
+    const a = i * 2.39996,
+      r = 0.18 * Math.sqrt((i + 0.5) / shoots)
+    const x = Math.cos(a) * r + w.jit(0.015),
+      z = Math.sin(a) * r + w.jit(0.015)
+    const stray = w.rnd() < 0.1 ? 0.035 : 0
+    const tall = 0.045 + 0.03 * w.rnd() + stray
+    const dir = V(w.jit(0.5), 1, w.jit(0.5)).normalize()
+    const young = w.rnd()
+    for (let j = 0; j < 9; j++) {
+      if (!w.keep()) continue
+      const t = (j + w.rnd()) / 9
+      const b = j * 2.4 + i
+      const out = V(Math.cos(b), 0.5 + 0.6 * t, Math.sin(b)).normalize()
+      const at = V(x, -0.03, z).addScaledVector(dir, (tall + 0.03) * t)
+      w.oval(
+        at,
+        out,
+        V(w.jit(0.5) - 0.4 * Math.cos(b), 1, w.jit(0.5) - 0.4 * Math.sin(b)).normalize(),
+        0.021 + 0.007 * w.rnd(),
+        0.0125,
+        mix(dark, fresh, 0.55 * t * young + 0.45 * w.rnd() * t),
+        0.2 + 0.8 * t,
+        0.12 * t,
+      )
+    }
+  }
+}
+// A tile of yew or thuja, 40 cm across: short feathery sprays, all rising.
+function yew(w: Weave) {
+  const deep: Rgb = [0.024, 0.048, 0.022],
+    fresh: Rgb = [0.11, 0.155, 0.055]
+  const sprays = 17
+  for (let i = 0; i < sprays; i++) {
+    const a = i * 2.39996,
+      r = 0.2 * Math.sqrt((i + 0.5) / sprays)
+    const from = V(Math.cos(a) * r, -0.05, Math.sin(a) * r)
+    const dir = V(w.jit(0.6), 1, w.jit(0.6)).normalize()
+    const l = 0.1 + 0.09 * w.rnd()
+    const side = V(dir.z, 0.3, -dir.x).cross(dir).normalize().applyAxisAngle(dir, w.jit(3))
+    for (let j = 0; j < 13; j++) {
+      if (!w.keep()) continue
+      const t = (j + 0.6 * w.rnd()) / 13
+      const out = dir
+        .clone()
+        .addScaledVector(side, (j % 2 ? 1 : -1) * (1 - 0.5 * t))
+        .normalize()
+      w.oval(
+        from.clone().addScaledVector(dir, l * t),
+        out,
+        V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+        0.052 * (1.2 - 0.5 * t),
+        0.0125,
+        mix(deep, fresh, t * (0.35 + 0.6 * w.rnd())),
+        0.15 + 0.85 * t,
+        0.25 * t,
+      )
+    }
+  }
+}
+// Ivy or creeper on a wall that faces +z: leaves overlap like tiles, hang
+// from their stalks and leave gaps. 60 cm high.
+function ivy(w: Weave) {
+  const dark: Rgb = [0.045, 0.08, 0.03],
+    fresh: Rgb = [0.17, 0.225, 0.095]
+  for (let k = 0; k < 4; k++) {
+    const path = shoot(w, V(w.jit(0.16), 0, 0.01), V(w.jit(0.35), 1, 0.02), 0.6, 5, 0.3, 0)
+    for (const p of path) p.z = Math.max(0.01, p.z * 0.35)
+    if (w.coarse < 3) w.stem(path, 0.004, 0.002, [0.1, 0.08, 0.05], 0.5, 0.05)
+    for (let i = 0; i < 15; i++) {
+      if (!w.keep()) continue
+      const t = (i + w.rnd()) / 15
+      const { p } = along(path, t)
+      const at = p.clone().add(V(w.jit(0.085), w.jit(0.03), 0.02 + 0.06 * w.rnd()))
+      const young = w.rnd()
+      w.disc(
+        at,
+        V(w.jit(0.6), -1, 0.35).normalize(),
+        V(w.jit(0.45), 0.45 + w.jit(0.3), 1).normalize(),
+        0.024 + 0.019 * w.rnd(),
+        mix(dark, fresh, young * young),
+        0.4 + 0.6 * smooth((at.z - 0.02) / 0.06),
+        0.25,
+        { rim: 10, lobes: 5, cup: -0.1, kind: Kind.leaf },
+      )
+    }
+  }
+}
+// Marguerites: a ferny clump under open white flowers with yellow eyes.
+function daisy(w: Weave) {
+  const dark: Rgb = [0.07, 0.11, 0.04],
+    fresh: Rgb = [0.24, 0.31, 0.13]
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.39996,
+      r = 0.05 + 0.13 * w.rnd()
+    const top = V(Math.cos(a) * r, 0.24 + 0.16 * w.rnd(), Math.sin(a) * r)
+    const path = [
+      V(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03),
+      top
+        .clone()
+        .multiplyScalar(0.55)
+        .add(V(w.jit(0.02), 0.02, w.jit(0.02))),
+      top,
+    ]
+    if (w.coarse < 9) w.stem(path, 0.0025, 0.0014, dark, 0.6, 0.4)
+    for (let j = 0; j < 9; j++) {
+      if (!w.keep()) continue
+      const t = 0.1 + (0.8 * j) / 9,
+        b = j * 2.4 + i
+      const { p } = along(path, t)
+      w.oval(
+        p,
+        V(Math.cos(b), 0.5, Math.sin(b)).normalize(),
+        V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+        0.055,
+        0.013,
+        mix(dark, fresh, w.rnd()),
+        0.2 + 0.8 * smooth(p.y / 0.24),
+        0.4,
+      )
+    }
+    if (i % 2 || (w.coarse > 9 && i % 8)) continue
+    const face = V(Math.cos(a) * 0.4 + w.jit(0.3), 1, Math.sin(a) * 0.4 + w.jit(0.3)).normalize()
+    w.floret(top, face, 0.024, [0.95, 0.94, 0.9], 1, 0.7, 0.86)
+    if (w.coarse < 9)
+      w.floret(top.clone().addScaledVector(face, 0.007), face, 0.006, [0.8, 0.52, 0.08], 1, 0.7, 0.9)
+  }
+}
+
+// Mown turf, 60 cm square. It is drawn only near the eye, over the scan.
+function sward(w: Weave) {
+  w.low = 1
+  for (let i = 0; i < 1300; i++) {
+    const at = V(w.jit(0.31), -0.004, w.jit(0.31))
+    const a = w.rnd() * 6.3,
+      h = 0.016 + 0.018 * w.rnd() + 0.014 * w.rnd() ** 4
+    const side = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(0.0026 + 0.0014 * w.rnd())
+    const tip = at.clone().add(V(w.jit(0.02), h, w.jit(0.02)))
+    const c = mix([0.21, 0.245, 0.1], [0.44, 0.44, 0.22], w.rnd() ** 1.5)
+    const root = w.vertex(
+      at.clone().sub(side),
+      up,
+      mix(c, [0.1, 0.11, 0.04], 0.25),
+      0.75,
+      0,
+      Kind.stem,
+      0,
+    )
+    w.vertex(at.clone().add(side), up, mix(c, [0.1, 0.11, 0.04], 0.25), 0.75, 0, Kind.stem, 0)
+    w.vertex(tip, up, c, 1, 0.1, Kind.stem, 1)
+    w.index.push(root, root + 1, root + 2)
+  }
+}
+
+const olive: Habit = {
+  height: 3.7,
+  spread: 1.5,
+  leaders: 15,
+  shoots: 42,
+  leaves: 21,
+  length: 0.088,
+  width: 0.034,
+  dark: [0.11, 0.135, 0.07],
+  fresh: [0.3, 0.33, 0.19],
+  bare: 0.1,
+  upright: 0.8,
+  depth: 0.45,
+}
+const species = {
+  pelargonium: { grow: (w: Weave) => pelargonium(w), near: 13, coarse: 4.5, forms: 2 },
+  // Between flushes, and the fringe that hangs over a rim.
+  foliage: { grow: (w: Weave) => pelargonium(w, 1), near: 13, coarse: 4.5, forms: 2 },
+  // The pale-leaved carpet of A45549S, seen from the kerb.
+  carpet: { grow: (w: Weave) => pelargonium(w, 1, 1), near: 11, coarse: 4.5, forms: 2 },
+  daisy: { grow: daisy, near: 11, coarse: 3, forms: 2 },
+  box: { grow: box, near: 6, coarse: 4.5, forms: 3 },
+  yew: { grow: yew, near: 8, coarse: 3, forms: 3 },
+  ivy: { grow: ivy, near: 9, coarse: 3.4, forms: 3 },
+  olive: { grow: (w: Weave) => shrub(w, olive), near: 13, coarse: 3.4, forms: 2 },
+  // The same loose habit with bronze young growth.
+  bronze: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        ...olive,
+        height: 3.9,
+        length: 0.09,
+        width: 0.037,
+        dark: [0.095, 0.11, 0.055],
+        fresh: [0.24, 0.24, 0.12],
+        tip: [0.24, 0.17, 0.1],
+      }),
+    near: 13,
+    coarse: 3.4,
+    forms: 2,
+  },
+  // Dark evergreen thicket, laurel or aucuba by its long glossy leaves.
+  laurel: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 2.3,
+        spread: 0.95,
+        leaders: 13,
+        shoots: 20,
+        leaves: 13,
+        length: 0.1,
+        width: 0.036,
+        dark: [0.03, 0.055, 0.024],
+        fresh: [0.11, 0.155, 0.06],
+        bare: 0.08,
+        upright: 0.85,
+      }),
+    near: 13,
+    coarse: 2.6,
+    forms: 2,
+  },
+  // Small round leaves on wiry shoots that spring out of the mass.
+  privet: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.92,
+        spread: 1.05,
+        leaders: 17,
+        shoots: 20,
+        leaves: 17,
+        length: 0.036,
+        width: 0.021,
+        dark: [0.1, 0.13, 0.06],
+        fresh: [0.31, 0.355, 0.17],
+        bare: 0.03,
+        upright: 0.5,
+        sag: 0.04,
+      }),
+    near: 13,
+    coarse: 3.4,
+    forms: 2,
+  },
+  // Low, with orange and white flowers at the foot of the front shaft.
+  bedding: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.62,
+        spread: 0.55,
+        leaders: 11,
+        shoots: 11,
+        leaves: 11,
+        length: 0.058,
+        width: 0.026,
+        dark: [0.06, 0.09, 0.03],
+        fresh: [0.2, 0.25, 0.08],
+        tip: [0.24, 0.25, 0.1],
+        bloom: 0.14,
+      }),
+    near: 13,
+    coarse: 2.6,
+    forms: 2,
+  },
+  hollyhock: { grow: hollyhock, near: 16, coarse: 2, forms: 3 },
+  nasturtium: { grow: nasturtium, near: 14, coarse: 3, forms: 3 },
+  sward: { grow: sward, near: 5, coarse: 1, forms: 2 },
+  cypress: { grow: cypress, near: 15, coarse: 3, forms: 2 },
+}
+export type Species = keyof typeof species
+
+export type Seedling = {
+  x: number
+  y: number
+  z: number
+  size?: number
+  height?: number
+  turn?: number
+  tilt?: T.Vector3
+  // Petals only.
+  colour?: number
+  // Light lost to neighbours, from 0 in the open to 1.
+  shade?: number
+}
+const tiles = new Set<Species>(['sward', 'box', 'yew', 'ivy', 'foliage'])
+const sown: { species: Species; plants: Required<Seedling>[] }[] = []
+export const seedlings = (): readonly { species: Species; plants: readonly Required<Seedling>[] }[] =>
+  sown
+
+// Place plants in the current group. They are drawn by plantBedding.
+export function grow(kind: Species, plants: Seedling[]) {
+  if (!plants.length) return
+  const place = placement(),
+    e = place.elements
+  const bearing = Math.atan2(e[8], e[10])
+  const p = new T.Vector3()
+  sown.push({
+    species: kind,
+    plants: plants.map(
+      ({ x, y, z, size = 1, height = size, turn = 0, tilt = up, colour = 0xffffff, shade = 0 }) => {
+        p.set(x, y, z).applyMatrix4(place)
+        return {
+          x: p.x,
+          y: p.y,
+          z: p.z,
+          size,
+          height,
+          turn: turn + bearing,
+          tilt: tilt.clone().transformDirection(place),
+          colour,
+          shade,
+        }
+      },
+    ),
+  })
+}
+
+const rose = [0xf1dfe5, 0xf6eced, 0xeccfd9, 0xf4e6e8, 0xe8c4d0],
+  red = [0x9c2b22, 0x8c2220, 0xb04030]
+const seeded = (x: number, z: number) =>
+  random(
+    Math.imul(Math.round(x * 100) ^ 0x5bd1e995, 0x9e3779b1) ^ Math.imul(Math.round(z * 100), 0x85ebca6b),
+  )
+
+// A tub heaped with pelargoniums. `y` is the soil and `rim` the lip. They
+// stand highest off centre and trail over some stretches of the rim, while
+// others leave it bare. A47096S.
+export function pelargoniumTub(
+  x: number,
+  z: number,
+  radius: number,
+  { y, rim, colours = rose }: { y: number; rim: number; colours?: number[] },
+) {
+  const r = seeded(x, z)
+  const plants: Seedling[] = [],
+    fringe: Seedling[] = []
+  const n = Math.round(46 * radius * radius)
+  const crest = r() * 6.3
+  for (let i = 0; i < n; i++) {
+    const t = Math.sqrt((i + 0.5) / n),
+      a = i * 2.39996 + 0.5 * (r() - 0.5)
+    const lean = 0.62 * t ** 3
+    const lump = 1 + 0.16 * Math.sin(2 * a + crest) + 0.1 * Math.sin(3 * a - 2 * crest)
+    plants.push({
+      x: x + Math.cos(a) * radius * 0.92 * t,
+      y: y - 0.01,
+      z: z + Math.sin(a) * radius * 0.92 * t,
+      size: 0.95 + 0.2 * r(),
+      height: Math.min(1.34, (1.3 - 0.3 * t * t) * lump * (0.92 + 0.2 * r())),
+      turn: r() * 6.3,
+      tilt: V(
+        Math.cos(a) * lean + 0.16 * (r() - 0.5),
+        1,
+        Math.sin(a) * lean + 0.16 * (r() - 0.5),
+      ).normalize(),
+      colour: colours[Math.floor(r() * colours.length)],
+      shade: 0.12 * (1 - t),
+    })
+  }
+  const m = Math.round(24 * radius)
+  for (let i = 0; i < m; i++) {
+    const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
+    const hang = 0.5 + 0.5 * Math.sin(2 * a + crest + 1) * Math.sin(3 * a + 0.5) + 0.35 * (r() - 0.5)
+    fringe.push({
+      x: x + Math.cos(a) * radius * 0.92,
+      y: rim - 0.02,
+      z: z + Math.sin(a) * radius * 0.92,
+      size: 0.72 + 0.22 * r(),
+      height: 0.7 + 0.35 * hang,
+      turn: r() * 6.3,
+      tilt: V(Math.cos(a), 0.72 - 1.05 * hang, Math.sin(a)).normalize(),
+      colour: colours[Math.floor(r() * colours.length)],
+    })
+  }
+  // Leafy young shoots close the ground behind the rim.
+  const length = Math.round(17 * radius)
+  const young: Seedling[] = Array.from({ length }, (_, i) => {
+    const a = ((i + r()) / length) * 2 * Math.PI,
+      d = radius * (0.68 + 0.2 * r())
+    return {
+      x: x + Math.cos(a) * d,
+      y: y - 0.01,
+      z: z + Math.sin(a) * d,
+      size: 0.9 + 0.2 * r(),
+      height: 0.6 + 0.3 * r(),
+      turn: r() * 6.3,
+      tilt: V(Math.cos(a) * 0.45, 1, Math.sin(a) * 0.45).normalize(),
+      colour: colours[Math.floor(r() * colours.length)],
+      shade: 0.15,
+    }
+  })
+  grow('foliage', young)
+  // A few plants are always between flushes.
+  grow(
+    'pelargonium',
+    plants.filter((_, i) => (i % 7) % 3),
+  )
+  grow(
+    'foliage',
+    plants.filter((_, i) => (i % 7) % 3 === 0),
+  )
+  grow(
+    'pelargonium',
+    fringe.filter((_, i) => i % 2 === 0),
+  )
+  grow(
+    'foliage',
+    fringe.filter((_, i) => i % 2),
+  )
+}
+
+// One red pelargonium for each pot of a stand. `y` is the soil in the pot
+// and `radius` that of its mouth. The furniture places the pots.
+export function pottedPelargoniums(
+  pots: { x: number; y: number; z: number; radius: number }[],
+  colours = red,
+) {
+  const plants = pots.map(({ x, y, z, radius }) => {
+    const r = seeded(x + 3 * y, z)
+    const size = Math.max(0.62, radius * 7.2) * (0.85 + 0.3 * r())
+    return {
+      x,
+      y: y - 0.01,
+      z,
+      size,
+      height: size * (0.9 + 0.3 * r()),
+      turn: r() * 6.3,
+      tilt: V(0.35 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(),
+      colour: colours[Math.floor(r() * colours.length)],
+    }
+  })
+  grow('pelargonium', plants)
+}
+
+// Loose shrubs along a line, unevenly spaced, no two of a height.
+export function thicket(
+  kind: Species,
+  from: [number, number],
+  to: [number, number],
+  count: number,
+  { y = 0, size = 1, depth = 0.4, uneven = 0.3, shade = 0, colours = [0xffffff] as number[] } = {},
+) {
+  const r = seeded(from[0] + to[0], from[1] + to[1] + count)
+  grow(
+    kind,
+    Array.from({ length: count }, (_, i) => {
+      const t = (i + 0.5 + 0.7 * (r() - 0.5)) / count
+      const dx = to[0] - from[0],
+        dz = to[1] - from[1],
+        l = Math.hypot(dx, dz) || 1
+      const off = depth * (r() - 0.5)
+      const s = size * (1 + uneven * (2 * r() - 1))
+      return {
+        x: from[0] + dx * t - (dz / l) * off,
+        y,
+        z: from[1] + dz * t + (dx / l) * off,
+        size: s * (0.9 + 0.25 * r()),
+        height: s,
+        turn: r() * 6.3,
+        shade,
+        tilt: V(0.18 * (r() - 0.5), 1, 0.18 * (r() - 0.5)).normalize(),
+        colour: colours[Math.floor(r() * colours.length)],
+      }
+    }),
+  )
+}
+
+function beddingMaterial(clock: { value: number }) {
+  const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.summerTime = clock
+    shader.vertexShader =
+      `attribute vec4 tone, data; attribute float dim; uniform float summerTime;
+       varying vec3 vTone; varying vec3 vPlant;\n` +
+      shader.vertexShader
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+        vPlant=vec3(data.x*(1.-.8*dim),floor(data.z*3.+.5),tone.w);
+        vTone=tone.rgb*tone.rgb;
+        transformed.y-=.05*data.w*smoothstep(3.2,5.,distance(cameraPosition,(modelMatrix*instanceMatrix*vec4(position,1.)).xyz));
+        if(vPlant.y>2.5) vTone*=instanceColor;
+        else {
+          // Plants differ in vigour.
+          float vigour=fract(dot(instanceMatrix[3].xz,vec2(3.71,7.13)));
+          vTone*=vec3(.86+.3*vigour,.9+.2*vigour,.92+.12*vigour);
+        }
+        if(summerTime>0.){
+          vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
+          float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
+          float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
+          float own=world.x*9.+world.z*7.;
+          vec3 drift=smoothstep(0.,.7,summerTime)*data.y*gust*(vec3(-.93,.12,.36)*(.02+.01*sin(phase*2.7+own))
+            +.004*vec3(sin(5.1*summerTime+own),cos(4.3*summerTime+own*1.7),sin(4.7*summerTime+own*1.3)));
+          mat3 place=mat3(instanceMatrix);
+          transformed+=(drift*place)/vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
+        }`,
+        )
+        .replace('#include <color_vertex>', '')
+    shader.fragmentShader =
+      'varying vec3 vTone; varying vec3 vPlant;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+          float petal=step(2.5,vPlant.y), blade=1.-step(1.5,vPlant.y);
+          vec3 tissue=vTone;
+          // The horseshoe of a zonal leaf, a paler rim and heart.
+          float zone=smoothstep(.34,.5,vPlant.z)*(1.-smoothstep(.62,.8,vPlant.z));
+          if(abs(vPlant.y-1.)<.5) tissue*=1.-.34*zone;
+          tissue*=1.+blade*(.16*vPlant.z-.08);
+          // Undersides are paler and duller.
+          if(!gl_FrontFacing) tissue=mix(tissue,tissue*vec3(1.2,1.15,1.35)+.012,blade);
+          diffuseColor.rgb=tissue;`,
+        )
+        .replace('#include <color_fragment>', '')
+        // Blades and stalks are too thin to have a dark side.
+        .replace(
+          '#include <normal_fragment_maps>',
+          '#include <normal_fragment_maps>\n if(abs(vPlant.y-2.)<.5) normal*=faceDirection;',
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          float open=vPlant.x;
+          #if NUM_DIR_LIGHTS > 0
+            float beam=mix(.12,1.,smoothstep(.1,.62,open));
+            float facing=dot(normal,directLight.direction);
+            float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
+            vec3 passing=mix(diffuseColor.rgb*vec3(1.08,1.2,.6),diffuseColor.rgb*.75,petal);
+            reflectedLight.directDiffuse*=beam;
+            reflectedLight.directSpecular*=beam*(1.-.7*petal)*.7;
+            reflectedLight.directDiffuse+=(1.-step(1.5,vPlant.y)*(1.-petal))*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.9+.12+glow);
+          #endif
+          float sky=mix(.09,1.,open*open);
+          reflectedLight.indirectDiffuse*=sky*mix(vec3(.88,1.05,.7),vec3(1.),open);
+          reflectedLight.indirectSpecular*=sky*sky*.5;`,
+        )
+  }
+  m.customProgramCacheKey = () => 'bedding'
+  return m
+}
+
+// Draw everything sown so far. Returns the per-frame choice of detail.
+export function plantBedding(scene: T.Scene, clock: { value: number }) {
+  const material = beddingMaterial(clock)
+  const plots = new Map<string, { kind: Species; form: number; plants: Required<Seedling>[] }>()
+  let count = 0
+  for (const { species: kind, plants } of sown)
+    for (const p of plants) {
+      // Turf comes and goes with the visitor, so its plots are smaller.
+      const wide = kind === 'sward' ? 6 : 11
+      // Small tiles look alike at any angle, so a plot needs only one form.
+      const form =
+        (tiles.has(kind) ? Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide)) : count++) %
+        species[kind].forms
+      const key = [kind, form, Math.floor(p.x / wide), Math.floor(p.z / wide)].join()
+      const plot = plots.get(key)
+      if (plot) plot.plants.push(p)
+      else plots.set(key, { kind, form, plants: [p] })
+    }
+  sown.length = 0
+  const shapes = new Map<string, T.BufferGeometry>()
+  // Leaf by leaf, then a few larger leaves for each group, then a sketch.
+  const shape = (kind: Species, form: number, level: number) => {
+    const key = kind + form + level
+    if (!shapes.has(key)) {
+      const { coarse } = species[kind]
+      const w = new Weave(
+        form * 7919 + kind.length * 131 + 17,
+        [1, coarse, Math.max(10, 4 * coarse)][level],
+      )
+      species[kind].grow(w)
+      shapes.set(key, w.geometry('Bedding · ' + kind))
+    }
+    return shapes.get(key)!
+  }
+  const drawn: { levels: T.InstancedMesh[]; swap: number }[] = []
+  const matrix = new T.Matrix4(),
+    turn = new T.Quaternion(),
+    lean = new T.Quaternion(),
+    at = V(0, 0, 0),
+    size = V(0, 0, 0),
+    colour = new T.Color()
+  for (const { kind, form, plants } of plots.values()) {
+    // Instances carry their own light, so each plot has its own shell
+    // around the shared buffers.
+    const levels = (kind === 'sward' ? [0] : [0, 1, 2]).map((level) => {
+      const g = new T.BufferGeometry(),
+        whole = shape(kind, form, level)
+      g.boundingSphere = whole.boundingSphere
+      for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
+      g.setIndex(whole.index)
+      return new T.InstancedMesh(g, material, plants.length)
+    })
+    const [near] = levels
+    const dim = new T.InstancedBufferAttribute(new Uint8Array(plants.map((p) => 255 * p.shade)), 1, true)
+    plants.forEach((p, i) => {
+      turn.setFromAxisAngle(up, p.turn).premultiply(lean.setFromUnitVectors(up, p.tilt))
+      near.setMatrixAt(
+        i,
+        matrix.compose(at.set(p.x, p.y, p.z), turn, size.set(p.size, p.height, p.size)),
+      )
+      near.setColorAt(i, colour.setHex(p.colour))
+    })
+    near.computeBoundingSphere()
+    near.boundingSphere!.radius += 0.05
+    for (const [i, mesh] of levels.entries()) {
+      mesh.instanceMatrix = near.instanceMatrix
+      mesh.instanceColor = near.instanceColor
+      mesh.boundingSphere = near.boundingSphere
+      mesh.geometry.setAttribute('dim', dim)
+      mesh.receiveShadow = true
+      mesh.userData.customFinish = true
+      mesh.layers.set(closeCity)
+      mesh.name = 'Bedding · ' + kind + ['', ' · middle', ' · distant'][i]
+      scene.add(mesh)
+    }
+    // The sun and the mirrors only need the lightest plant.
+    if (levels[2]) {
+      // Clipped tiles lie on a core that already casts.
+      levels[2].castShadow = kind !== 'box' && kind !== 'yew'
+      levels[2].layers.enable(reflectedCity)
+      levels[2].layers.enable(lampShadow)
+    }
+    drawn.push({ levels, swap: species[kind].near })
+  }
+  return (eye: T.Vector3) => {
+    for (const { levels, swap } of drawn) {
+      const { center, radius } = levels[0].boundingSphere!
+      const distance = eye.distanceTo(center) - radius
+      const level = distance < swap ? 0 : distance < 26 ? 1 : 2
+      levels[0].visible = level === 0
+      if (!levels[2]) continue
+      levels[1].visible = level === 1
+      levels[2].visible = distance < 180
+      if (level < 2) levels[2].layers.disable(closeCity)
+      else levels[2].layers.enable(closeCity)
+    }
+  }
+}
