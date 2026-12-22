@@ -34,8 +34,19 @@ Photograph, ground before this pass, ground after it, from the same registered c
 
 - Dry roads were about as pale as the pavements. A45486, A45494 and A47967S agree. The asphalt now carries a skin of dust, torn in streaks along the traffic as in A45486 and A47957S.
 - A45525 and A47136S show the north square dark. They look wet, so they do not set the dry tone.
-- The Clichy court was paved in scored slabs (A45590, A45570, A45499S), not gravel. Slab size, half a metre, is estimated by eye. The stone threshold across the court and the wide puddle by the lawn are missing.
+- The Clichy court was paved in scored slabs (A45590, A45570, A45499S), not gravel. Slab size, half a metre, is estimated by eye.
 - A47967S has a different sun from the scene, so its road stays in shadow here.
 - The south apron keeps its setts, now pale and about 14 cm across as in A45561S. The avenue wears through along its crown (A45486, A47957S).
-- Still open: rounded kerbed islands under the lamps (A45534) and the pale paths beside the lawn (A47096S).
 - `npm run perf:check` against main: esplanade 22.5 to 18.9 ms, garden 19.4 to 16.6, avenue 18.6 to 17.0, the rest level or better. These are estimates for the M5, not measurements.
+
+## Paths, islands and the north forecourt
+
+Photograph on the left, model on the right.
+
+![A47096S, A45534 and A45590](details.jpg)
+
+- A47096S: a raised stone walk, one metre wide, follows the west curb of the Lambert lawn. Smooth pale footways follow the avenue kerbs. Their 3.2 m width is an estimate.
+- A45534: the north square reaches the British steps, is surfaced in pale rolled gravel, and the lamp stands on a verge with a rounded stone rim. The road measures 0.73 of the wall beside it, against 1.01 in the plate. The tone curve compresses bright ground, so a paler surface barely changes this.
+- A45590: three runs of stone cross the Clichy court, with water beside them.
+- Postcard 696: the avenue fills the gap between the gate wings and has a round paved island at (-8.3, -141.8). Positions are good to about two metres.
+- Dry roads no longer have dark damp patches. They read as stains in sunlight. A45486 shows small faint ones, and A47957S was taken wet. Damp stays in the gutters and at Clichy.
