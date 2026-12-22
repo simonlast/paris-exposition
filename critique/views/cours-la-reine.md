@@ -627,6 +627,92 @@ layout 1.5 · shape 2 · art 1 · materials 2 · light 2.5 · beauty 1.5
 
 **Next:** The main painting is cut in two along a straight line, exactly where the post hid it in 1925, with a flower column set between; the plate has one continuous painting running behind the post
 
+## A46147S
+
+**Sweden · Avenue side and curved entrance** · matters 2 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46147S.webp" width="300" alt="Photograph A46147S"> | <img src="../../critique/pictures/A46147S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46147S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46147S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46147S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46147S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46147S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 31 | 32 | 30 | 30 | 40 | 41 |
+
+**release 8, first look: 3 of 4 off**
+
+1. Leaves overhead: the photograph has open branches with sunlit yellow-green leaves and sky between them, leaving the porch, roof edge and column tops clear. The scene has a heavy, near-black mass hanging across the middle that hides the top half of the building.
+2. Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.
+3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler. *Does not count: the fallen leaves.*
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
+
+1. The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
+2. About ten folding chairs along the lawn, the low leafy border with its corner, and the bench by the entrance are missing. The lawn is empty, with a ruler-straight edge.
+3. The chestnuts are a near-black ceiling of sharp triangular fans with long bare limbs, and hide the capitals and the eave. The plate has rounded, drooping leaflets in gold and olive with light coming through.
+4. The big left trunk stands at a seventh of the width; in the plate it is at a third, straight and bare. The gap shows a small extra tree, distant buildings and a pale new wall. The crooked lamp is missing.
+5. The building is flat pale sheets with ruled lines. The plate has grainy, uneven plaster and a deep dark entrance. The urns are faceted cones; the plate has broad vessels with knotted handles.
+6. The basin is a blank white sheet; the plate has dark water with broken reflections of the trees.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bronze group and flower | fail | fail | Another sculpture: an egg for a head on coils that hang in the air |
+| Column and portico | fail | fail | A black mass of leaves hides capitals and eave |
+| Chestnut leaves against the wall | fail | fail | Near-black fans of sharp triangles, the same stamp repeated |
+| Curved entrance and urn | fail | fail | A low-polygon cone with a bent-pipe handle |
+| Chairs, grass edge and path | fail | fail | No chairs at all |
+| Trunks and the basin | fail | fail | A black slab juts out under the trunk; the water is a white sheet |
+| Bronze, a few steps away | fail |  | From the side the torso is a tube and the tail a stack of rings |
+| Grass edge, a few steps away | fail |  | A straight cut with a black fringe, and a grid pattern in the gravel shadows |
+
+**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Lost to release 12. The plain side wall has turned sage green, and a green or olive cast lies on every shaded wall in the walking views. The plate has a dark warm grey.
+2. A milky haze lies over the far bank and even eats the edges of near trees.
+3. The new grass is a bed of coarse pale blades that catches the eye at once; the old lawn was soft and fine.
+4. The canopy hangs lower and hides the eaves, the column tops and the white ledge with its vase.
+5. The columns break into dark strips with lit slits. The plate has pale fluted columns.
+6. Sunlit gravel breaks into black and white noise.
+7. Still missing in both: the bronze of the plate, the row of folding chairs, the clipped edge of the lawn, the twisted lamp by the basin.
+
+**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The bronze sea figure is a faceless doll with balloon limbs that floats above a squat block; the plate shows a muscular figure leaning back with its tail curling up, on a slim taller pedestal
+2. The row of folding chairs along the path, the clipped low border and the bench before the urn are missing
+3. The canopy hides the portico's capitals and eaves, and the leaves are oversized folded-paper fans
+4. New: blurred brown stains on the gravel beside the trunks look like a faulty decal
+5. The pool is a blank white sheet and the river wall is pale tan where the plate shows a dark low parapet
+6. The shaded wall is almost one flat tone and a gap shows beneath it beside the urn
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Bronze sea figure is a faceless mannequin with sausage coils on an oversized block; the plate has a slim pedestal
+2. Columns are grey ribbed strips with broken white slivers
+3. Pool water is a blank white sheet
+4. Chairs are all alike, evenly spaced and square-on
+5. A thick bough crosses the gable; the plate has none
+6. Leaves are large flat folded paper
+7. Wall relief is a brown clay lump
+
+**release 26, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Since the trees moved to the trunks on the plan, the right tree stands too far left: it cuts the urn in half, hides the end of the bench and swallows the end of the lawn
+2. Leaves cover both capitals and most of the eave of the portico, and a pipe-like branch loops across the wall
+3. Bright shrubs fill the view past the basin; the photograph is open there to a low wall and distant trees
+4. The path and the lower fifth of the picture are a near-black empty sheet; the photograph has sunlit ground
+5. The bronze is a faceless clay figure with mitten hands; the photograph has a muscular leaning figure with raised arms and a coiled tail
+6. The columns are thin slats with broken white slivers, not round fluted shafts
+7. The water is a blank white sheet
+
+**Next:** The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
+
 ## A45684S
 
 **Poland · Painted hall, July and August** · matters 3 of 5
@@ -709,80 +795,6 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 1. Pool and garden at right: the photograph has dark water with a sharp reflection of the statue and cafe. The scene has a pale, nearly white sheet with hardly any reflection.
 2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
 3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
-
-## A46147S
-
-**Sweden · Avenue side and curved entrance** · matters 2 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46147S.webp" width="300" alt="Photograph A46147S"> | <img src="../../critique/pictures/A46147S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46147S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46147S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46147S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46147S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46147S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 31 | 32 | 30 | 30 | 40 | 41 |
-
-**release 8, first look: 3 of 4 off**
-
-1. Leaves overhead: the photograph has open branches with sunlit yellow-green leaves and sky between them, leaving the porch, roof edge and column tops clear. The scene has a heavy, near-black mass hanging across the middle that hides the top half of the building.
-2. Light: the photograph has a deep shadow on the side wall against a brilliant white porch edge and sunlit grass. The scene is evenly dull, with a pale grey wall, dark flat grass and no strong sun on the porch.
-3. Statue and foreground: the photograph has a large, muscular bronze curling up on a slim block, with a row of folding chairs, a clipped border and fallen leaves around it. The scene has a small, smooth figure in a different pose on a fat block, no chairs and a plain grey path. The building and trees also sit further right and the trunks are thicker and paler. *Does not count: the fallen leaves.*
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2.5 · beauty 3
-
-1. The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
-2. About ten folding chairs along the lawn, the low leafy border with its corner, and the bench by the entrance are missing. The lawn is empty, with a ruler-straight edge.
-3. The chestnuts are a near-black ceiling of sharp triangular fans with long bare limbs, and hide the capitals and the eave. The plate has rounded, drooping leaflets in gold and olive with light coming through.
-4. The big left trunk stands at a seventh of the width; in the plate it is at a third, straight and bare. The gap shows a small extra tree, distant buildings and a pale new wall. The crooked lamp is missing.
-5. The building is flat pale sheets with ruled lines. The plate has grainy, uneven plaster and a deep dark entrance. The urns are faceted cones; the plate has broad vessels with knotted handles.
-6. The basin is a blank white sheet; the plate has dark water with broken reflections of the trees.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Bronze group and flower | fail | fail | Another sculpture: an egg for a head on coils that hang in the air |
-| Column and portico | fail | fail | A black mass of leaves hides capitals and eave |
-| Chestnut leaves against the wall | fail | fail | Near-black fans of sharp triangles, the same stamp repeated |
-| Curved entrance and urn | fail | fail | A low-polygon cone with a bent-pipe handle |
-| Chairs, grass edge and path | fail | fail | No chairs at all |
-| Trunks and the basin | fail | fail | A black slab juts out under the trunk; the water is a white sheet |
-| Bronze, a few steps away | fail |  | From the side the torso is a tube and the tail a stack of rings |
-| Grass edge, a few steps away | fail |  | A straight cut with a black fringe, and a grid pattern in the gravel shadows |
-
-**release 14, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. Lost to release 12. The plain side wall has turned sage green, and a green or olive cast lies on every shaded wall in the walking views. The plate has a dark warm grey.
-2. A milky haze lies over the far bank and even eats the edges of near trees.
-3. The new grass is a bed of coarse pale blades that catches the eye at once; the old lawn was soft and fine.
-4. The canopy hangs lower and hides the eaves, the column tops and the white ledge with its vase.
-5. The columns break into dark strips with lit slits. The plate has pale fluted columns.
-6. Sunlit gravel breaks into black and white noise.
-7. Still missing in both: the bronze of the plate, the row of folding chairs, the clipped edge of the lawn, the twisted lamp by the basin.
-
-**light 50c9c7c8, round 1 blind judge: 3 of 4 off, new version kept**
-
-layout 3 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The bronze sea figure is a faceless doll with balloon limbs that floats above a squat block; the plate shows a muscular figure leaning back with its tail curling up, on a slim taller pedestal
-2. The row of folding chairs along the path, the clipped low border and the bench before the urn are missing
-3. The canopy hides the portico's capitals and eaves, and the leaves are oversized folded-paper fans
-4. New: blurred brown stains on the gravel beside the trunks look like a faulty decal
-5. The pool is a blank white sheet and the river wall is pale tan where the plate shows a dark low parapet
-6. The shaded wall is almost one flat tone and a gap shows beneath it beside the urn
-
-**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. Bronze sea figure is a faceless mannequin with sausage coils on an oversized block; the plate has a slim pedestal
-2. Columns are grey ribbed strips with broken white slivers
-3. Pool water is a blank white sheet
-4. Chairs are all alike, evenly spaced and square-on
-5. A thick bough crosses the gable; the plate has none
-6. Leaves are large flat folded paper
-7. Wall relief is a brown clay lump
-
-**Next:** The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
 
 ## A45712S
 
