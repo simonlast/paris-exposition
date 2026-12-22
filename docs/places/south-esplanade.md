@@ -22,7 +22,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
 | Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
-| Avenue lamps | x ±12.6, z 316.7 to 441.9, 31.3 m apart, but the first in the east at (11.1, 314.3) (A45582). Mulhouse, Lyon and the beds of the air photograph fix this to about 2 m. 8.9 m high, lanterns 1.3 m north and south of the post. A45578S, A47058S, A46722S, A45494 and A45492 solved together |
+| Avenue lamps | Two rows that are not mirrored. West: x -12.6 to -12.3, z 316.7 to 440.8, about 31.1 m apart. East: x 11, z 314.3 to 438.4 (A45504S, A45582, air photograph). 8.7 to 8.9 m high, lanterns 1.3 m north and south of the post. `lampLine` in `avenueLamps.ts` |
 | Cour des Métiers | Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
 | Lalique fountain | (-1.15, 491.4), 13.7 m high, sixteen tiers and 128 figures. Pool 15 m across its flats, grass out to 19.5 m inside a thin iron edging (17.8 toward the avenue), round pavement with its kerb 10.6 m from the centre |
@@ -84,6 +84,9 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.
 - Christofle and Baccarat: the north end, the back, the walled bed behind it and the rooms are inferred or missing. The hall had a fountain chandelier by Baccarat under the dome; it can't be entered yet. Most lines of the two craftsmen's lists can't be read.
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
+- Wine towers: A45522S, A45504S and A47957S each want them 1.5 to 4 % taller, more toward the top. Ours are still 29.7 m to the top of a cap.
+- Nancy's low wing toward the avenue stands about 1 m too far west in A45504S.
+- A45522S: chairs, urn and kerb all lie 1.4 times too near for an eye at 1.54 m, though lamps, tower and Mulhouse fit. The camera may have stood on something.
 - The domed pavilion (38): its name, the north and east fronts and the room behind the glass. The hut with a flat roof at (47.6, 277) in A47981S and A45501S.
 - Garden of Sèvres (A45505): the four reclining figures and the eight small heads on the stepped ends of the seats; the carved relief above the blue globe on the west hall and the statue in its porch; the near seat in A47065X is longer than ours. The south-west corner is mirrored. In A47065X the wine tower stands about 100 of 1300 pixels further right than in ours.
 - Sèvres, west face of the east hall: a round relief of about 0.9 m beside the porch (A47981S).

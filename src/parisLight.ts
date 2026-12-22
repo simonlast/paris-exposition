@@ -259,6 +259,12 @@ function exposure(id: string): {
     case 'A45557S':
       return { sun: paris(172, 9), haze: 0.8, strength: 2.6, sky: 0.86, environment: 0.72, bounce: 0.5 }
     // Mulhouse. The roof slope toward the avenue is lit.
+    case 'A45504S':
+      // Walls toward the east are bright, those toward the west in shade.
+      return { sun: paris(172, 8.6), haze: 0.8, strength: 3, sky: 0.86, environment: 0.7 }
+    case 'A45522S':
+      // Southern and eastern faces both lie in sun, and the dormers shade downhill.
+      return { sun: paris(172, 9.8), haze: 0.76, strength: 3, sky: 0.9, environment: 0.75 }
     case 'A45578S':
       // The dormers throw their shadows down the northern slope: early morning.
       return { sun: paris(172, 8.2), haze: 0.74, strength: 3, sky: 0.86, environment: 0.7 }

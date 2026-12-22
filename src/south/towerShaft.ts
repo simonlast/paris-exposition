@@ -156,17 +156,20 @@ export function shaft() {
   band(0.67, 27.6, 0.63, 27.61, 0x6f6a60)
   band(0.63, 27.61, 0.64, 27.68, pale)
   band(0.64, 27.68, 0.4, 27.76, pale)
-  // Eight upright sides, flush with the shaft, that round over into a dome.
-  // A46215S and A45582 show it from the side, A45489 from below.
+  // Eight upright sides, flush with the shaft, and a dome that starts a hand
+  // inside them. pc-esplanade-night shows it at eye level, A46215S and A45582
+  // from the ground.
   band(0.4, 27.76, 0.03, 27.8, shade(wall, 0.95))
-  band(0.03, 27.8, 0.02, 28.44, wall)
+  band(0.03, 27.8, 0.02, 28.74, wall)
+  band(0.02, 28.74, -0.02, 28.78, pale)
+  band(-0.02, 28.78, -0.16, 28.8, pale)
   const dome = 11,
-    spring = 28.44,
-    rise = 1.22
+    spring = 28.8,
+    rise = 0.92
   const over = (k: number) => {
     const a = (k / dome) * (Math.PI / 2)
     // Fuller than a quarter circle at the shoulder.
-    return [0.02 - 1.62 * (1 - Math.cos(a) ** 0.94), spring + rise * Math.sin(a) ** 0.92]
+    return [-0.16 - 1.44 * (1 - Math.cos(a) ** 0.94), spring + rise * Math.sin(a) ** 0.92]
   }
   for (let k = 0; k < dome; k++) {
     const [q, y] = over(k),

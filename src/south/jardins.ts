@@ -5,10 +5,10 @@
 // shrubs. No photograph shows them from the ground, so the plants are inferred.
 import * as T from 'three'
 import { grow, thicket } from '../bedding.ts'
-import { boxEdge, heap } from '../flowerBeds.ts'
+import { boxEdge, heap, rosePier } from '../flowerBeds.ts'
 import { lawn } from '../gardens.ts'
 import { both, box, finish, group, relief } from '../kit.ts'
-import { dice, fuse, painted, planting, sheet, slab, type V3 } from '../southKit.ts'
+import { dice, fuse, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
 import { mix, noise } from './plumet.ts'
 import { patio, ring, westBeds } from './jardinSites.ts'
 
@@ -102,6 +102,22 @@ function basin() {
   return fuse(...parts)
 }
 
+// White glazed bowl on the head of a post.
+const bowl = () =>
+  vase(
+    [
+      [0.05, 0],
+      [0.06, 0.04],
+      [0.12, 0.1],
+      [0.14, 0.2],
+      [0.125, 0.22],
+      [0.09, 0.14],
+      [0, 0.12],
+    ],
+    12,
+    0xf2efe6,
+  )
+
 export function museumGarden() {
   const { west, east, north, south, wall } = patio
   const mid = (west + east) / 2,
@@ -133,9 +149,22 @@ export function museumGarden() {
     const x = (d: number) => mid + s * d
     lawn(x(5.35), 446.3, 3.6, 3.6, 0.05)
     planting('box', x(3.95), 0, centre + 0.3, 0.42, 0.85, long - 0.4)
-    thicket('privet', [x(4.7), 442.1], [x(7.3), 444.5], 16, { size: 2.1, depth: 1.1, shade: 0.15 })
-    thicket('privet', [x(7.3), 444.5], [x(7.4), 447.9], 16, { size: 1.9, depth: 0.9, shade: 0.12 })
-    thicket('shoot', [x(5), 443.1], [x(6.4), 445], 9, { size: 1.5, depth: 0.9 })
+    if (s < 0) {
+      thicket('privet', [x(4.7), 442.1], [x(7.3), 444.5], 16, { size: 2.1, depth: 1.1, shade: 0.15 })
+      thicket('privet', [x(7.3), 444.5], [x(7.4), 447.9], 16, { size: 1.9, depth: 0.9, shade: 0.12 })
+      thicket('shoot', [x(5), 443.1], [x(6.4), 445], 9, { size: 1.5, depth: 0.9 })
+    } else {
+      // Toward the avenue a clipped hedge, then climbers on brown posts that
+      // carry white bowls. A45504S.
+      planting('box', -19.3, 0, 443.8, 0.95, 1.46, 3.7)
+      thicket('privet', [-21.7, 447.9], [-18.5, 448.3], 20, { size: 2.5, depth: 0.5, shade: 0.45 })
+      for (const [i, u] of [-22.05, -20.04, -18.06].entries()) {
+        const v = 448.45 + 0.07 * i
+        finish('timber', () => box(u, 0, v, 0.13, 2.3, 0.13, 0x4e2c22))
+        whole('jardin-bowl', bowl, u, 2.3, v)
+        rosePier(u, 0.05, v, 0.2, 0.2, i + 2, 0.95)
+      }
+    }
     heap('aster', x(5.2), 447.2, 2, 1.1, {
       tall: 1.5,
       step: 0.27,
@@ -183,7 +212,8 @@ export function museumGarden() {
       })
       continue
     }
-    const s = i ? 1 : -1
+    // Tall shrubs keep to the west side. A45504S looks over the third bed.
+    const s = -1
     thicket('privet', [x + s * (w / 2 - 0.7), z0 + 0.5], [x + s * (w / 2 - 0.7), z1 - 0.5], 17, {
       size: 1.9,
       depth: 0.9,

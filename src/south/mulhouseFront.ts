@@ -573,12 +573,12 @@ function interior() {
     const out = Math.abs(v + 0.095) < 1.05 ? 0.58 : 0.02
     parts.push(slab(mid + out / 2, deck - 0.06, cz + v + 0.095, long + out, 0.06, 0.184, c))
   }
-  const cream = 0x262c2e
+  const cream = 0x565d5b
   const panel = (g: (y: number, h: number, t: number, c: number) => T.BufferGeometry, top: number) => {
     parts.push(
-      g(deck, 0.95, 0.05, 0x293a42),
+      g(deck, 0.95, 0.05, 0x3f5761),
       g(deck, 0.14, 0.075, 0x1f2b30),
-      g(deck + 0.95, 0.06, 0.09, 0x36464c),
+      g(deck + 0.95, 0.06, 0.09, 0x52676f),
     )
     parts.push(g(deck + 1.01, top - deck - 1.01, 0.03, cream))
   }

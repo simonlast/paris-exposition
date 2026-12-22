@@ -281,25 +281,20 @@ function roof() {
     ])
       hood(faces, x, y, top, half, s, (h) => cz + s * main(h), deep)
     hood(faces, -23.85, 6.3, 7.75, 0.47, s, (h) => cz + s * (4.22 + reach(h)), 0.62)
-    // The broad shed over the two-light window in the wing.
+    // The broad shed over the window in the wing.
     const z = (h: number) => cz + s * (4.22 + reach(h))
     const l: Edge = [
-        [-22.75, 4.93, z(4.93) + s * 0.55],
+        [-22.75, 4.93, z(4.93) + s * 0.82],
         [-23.5, 6.05, z(6.05)],
       ],
       r: Edge = [
-        [-25.05, 4.93, z(4.93) + s * 0.55],
+        [-25.05, 4.93, z(4.93) + s * 0.82],
         [-23.95, 6.05, z(6.05)],
       ]
     faces.push(s < 0 ? tiledFace(l, r, shedTone, 31) : tiledFace(r, l, shedTone, 32))
     cap(lifted(l), 0.09)
     cap(lifted(r), 0.09)
-    const zz = z(4.6) + s * 0.12
-    faces.push(slab(-23.9, 3.98, zz, 2.05, 0.98, 0.3, timber))
-    for (const x of [-23.4, -24.35]) {
-      faces.push(slab(x, 4.12, zz + s * 0.13, 0.74, 0.76, 0.06, white))
-      faces.push(slab(x, 4.18, zz + s * 0.155, 0.6, 0.62, 0.05, 0x8d8353))
-    }
+    lantern(faces, -23.9, 4.9, 0.94, 0.42, s, z, 0x8d8353)
     // A curved eyebrow of tiles over each porch.
     const strips = 8
     for (let i = 0; i < strips; i++) {
@@ -386,6 +381,63 @@ function oval(out: T.BufferGeometry[]) {
   bar(at(0, 0.66, high), at(0, -0.66, high), 0.05)
   bar(at(-0.52, 0, high), at(0.52, 0, high), 0.05)
 }
+// The body under a hood stands on the slope. Its cheeks are glazed, and the white
+// frame of each climbs the tiles in steps (A45578S, A45549S).
+function lantern(
+  out: T.BufferGeometry[],
+  x: number,
+  y: number,
+  h: number,
+  half: number,
+  s: number,
+  z: (y: number) => number,
+  glass: number,
+) {
+  // An apron of slates lifts the foot of the frame off the slope.
+  const foot = (at: number) => z(at) + s * 0.2 * Math.min(1, (y - at) / h)
+  const front = foot(y - h) + s * 0.05,
+    post = Math.min(0.1, half * 0.4),
+    steps = 4
+  const across = (from: number, to: number, y0: number, y1: number, at: number, w: number, c: number) =>
+    out.push(slab(at, y0, (from + to) / 2, w, y1 - y0, Math.abs(to - from), c))
+  const level = (i: number) => y - h + 0.05 + ((h - 0.05) * i) / steps
+  for (let i = 0; i < steps; i++) {
+    const low = level(i),
+      high = level(i + 1),
+      back = foot(low),
+      before = i ? foot(level(i - 1)) : front - s * post
+    across(back - s * 0.02, front - s * 0.05, low, high, x, 2 * half - 0.05, glass)
+    for (const q of [-1, 1]) {
+      const cheek = x + q * (half - 0.02)
+      across(back - s * 0.02, before + s * 0.02, low, low + 0.04, cheek, 0.05, white)
+      across(back - s * 0.02, back + s * 0.02, low, high + 0.04, cheek, 0.05, white)
+    }
+    // Slates fill the corner under a step.
+    across(z(high), before, i ? level(i - 1) : low - 0.1, low, x, 2 * half - 0.03, 0x66737a)
+  }
+  for (const q of [-1, 1]) {
+    const cheek = x + q * (half - 0.02)
+    across(front - s * (post + 0.035), front - s * post, level(0), y, cheek, 0.05, white)
+    out.push(
+      slab(
+        x + q * (half - post / 2),
+        y - h - 0.05,
+        front - s * (post / 2),
+        post,
+        h + 0.05,
+        post,
+        timber,
+      ),
+    )
+    out.push(
+      slab(x + q * (half - post - 0.015), y - h + 0.05, front - s * 0.04, 0.035, h - 0.05, 0.05, white),
+    )
+  }
+  const wide = 2 * (half - post)
+  out.push(slab(x, y - h - 0.05, front - s * 0.05, wide, 0.1, 0.1, timber))
+  out.push(slab(x, y - h + 0.05, front - s * 0.04, wide, 0.035, 0.05, white))
+  out.push(slab(x, y - 0.06, front - s * 0.04, wide, 0.035, 0.05, white))
+}
 function hood(
   out: T.BufferGeometry[],
   x: number,
@@ -397,42 +449,26 @@ function hood(
   deep: number,
 ) {
   const front = z(y) + s * deep
-  const apex: V3 = [x, top, z(top) + s * 0.03]
+  // The hood ends in a short level edge, not in a point.
+  const peak = (q: number): V3 => [x + q * half * 0.3, top, z(top) + s * 0.03]
   const l: V3 = [x + half, y, front],
     r: V3 = [x - half, y, front],
     lb: V3 = [x + half * 0.86, y, z(y) - s * 0.05],
     rb: V3 = [x - half * 0.86, y, z(y) - s * 0.05]
   const paint = hoodTone(x, y, top)
-  const face = (a: V3, b: V3, seed: number) =>
+  const face = (a: Edge, b: Edge, seed: number) =>
     out.push(
-      s < 0
-        ? tiledFace([a, apex], [b, apex], paint, seed, 0.085, 0.14)
-        : tiledFace([b, apex], [a, apex], paint, seed, 0.085, 0.14),
+      s < 0 ? tiledFace(a, b, paint, seed, 0.085, 0.14) : tiledFace(b, a, paint, seed, 0.085, 0.14),
     )
-  face(l, r, 41)
-  face(lb, l, 42)
-  face(r, rb, 43)
-  cap([l, apex], 0.08)
-  cap([r, apex], 0.08)
-  // A narrow light with stepped jambs under the hood.
-  const h = 0.56,
-    zf = z(y - h * 0.5) + s * (deep * 0.52)
-  out.push(slab(x, y - h, zf - s * 0.2, 0.62, h, 0.42, timber))
-  out.push(slab(x, y - h + 0.05, zf + s * 0.02, 0.36, h - 0.06, 0.03, 0x3a4547))
-  for (const q of [-1, 1])
-    for (let i = 0; i < 3; i++)
-      out.push(
-        slab(
-          x + q * (0.09 + 0.05 * i),
-          y - h + 0.06 + 0.13 * i,
-          zf + s * 0.035,
-          0.05,
-          0.16,
-          0.05,
-          white,
-        ),
-      )
-  out.push(slab(x, y - 0.06, front - s * 0.1, half * 1.8, 0.06, 0.1, white))
+  face([l, peak(1)], [r, peak(-1)], 41)
+  face([lb, peak(1)], [l, peak(1)], 42)
+  face([r, peak(-1)], [rb, peak(-1)], 43)
+  cap([l, peak(1)], 0.06)
+  cap([r, peak(-1)], 0.06)
+  cap([peak(1), peak(-1)], 0.05)
+  const h = 0.56
+  lantern(out, x, y, h, 0.17, s, z, 0x23292a)
+  out.push(slab(x, y - 0.05, front - s * 0.06, half * 1.9, 0.045, 0.06, timber))
   // Slate shield with a white heart below the sill, following the slope.
   const from = y - h - 0.02,
     shield = Math.min(0.95, from - (x < -26.5 ? westEave : 2.9) - 0.03)
@@ -663,7 +699,7 @@ function roofBatches() {
   if (parts.length !== batches) throw Error('The Mulhouse roof needs ' + parts.length + ' batches')
   return parts
 }
-const batches = 2
+const batches = 3
 
 export function house() {
   // Lay the roof only when a batch is wanted. The workshop often has both.
