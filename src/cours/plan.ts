@@ -10,6 +10,8 @@ import { monacoHit } from './monacoPlan.ts'
 import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 import { provence, provenceHeight, provenceHit } from './provencePlan.ts'
 import { limoges, limogesFrame, limogesHeight, limogesHit } from './limogesPlan.ts'
+import { eleganceFrame, eleganceHeight, eleganceHit, eleganceSolids } from './elegancePlan.ts'
+import { closFrame, closHit, northSolids, ringuetFrame, ringuetHit } from './northPlan.ts'
 import { alpes, alpesFrame, alpesHeight, alpesHit } from './alpesPlan.ts'
 import { franche, francheFrame, francheHit } from './franchePlan.ts'
 
@@ -242,7 +244,25 @@ function gate(x: number, z: number, pad: number) {
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
   p.ref in outerPlots ||
-  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68', '69', '70', '101', '74'].includes(p.ref) ||
+  [
+    '123',
+    '124',
+    '125',
+    '126',
+    '127',
+    '64',
+    '65',
+    '66',
+    '67',
+    '68',
+    '69',
+    '70',
+    '101',
+    '72',
+    '73',
+    '103',
+    '74',
+  ].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -294,6 +314,10 @@ export function coursHeight(x: number, z: number) {
     const [u, v] = limogesFrame(x, z)
     return limogesHeight(u, v)
   }
+  if (x > 48 && x < 62 && z < -161 && z > -170) {
+    const [u, v] = eleganceFrame(x, z)
+    return eleganceHeight(u, v)
+  }
   if (x < 148 || x > 230 || z < -128 || z > -98) return 0
   const p = polish(x, z)
   const ramp = (v: number, high: number, low: number) =>
@@ -338,6 +362,18 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '74') {
     const [u, v] = limogesFrame(x, z)
     return limogesHit(u, v, pad)
+  }
+  if (p.ref === '72') {
+    const [u, v] = closFrame(x, z)
+    return closHit(u, v, pad)
+  }
+  if (p.ref === '73') {
+    const [u, v] = ringuetFrame(x, z)
+    return ringuetHit(u, v, pad)
+  }
+  if (p.ref === '103') {
+    const [u, v] = eleganceFrame(x, z)
+    return eleganceHit(u, v, pad)
   }
   if (p.ref === '101') {
     const [u, v] = alpesFrame(x, z)
@@ -407,6 +443,9 @@ export const coursWalls = [
   ...alpes.rooms.map(([u0, v0, u1, v1, h]) =>
     solid([alpes.site.x, alpes.site.z], (u0 + u1) / 2, (v0 + v1) / 2, u1 - u0, v1 - v0, h),
   ),
+  // Élégance: the hall, the room behind it and the block over the porch.
+  ...eleganceSolids,
+  ...northSolids,
   // Limoges: the hall, the low room behind it and the carved pier.
   solid([limoges.site.x, limoges.site.z], -7.05, 0, 8.3, 11.2, 6.4),
   solid([limoges.site.x, limoges.site.z], -16.3, 0, 10.2, 10.7, 4.5),

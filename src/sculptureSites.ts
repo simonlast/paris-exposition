@@ -1,4 +1,4 @@
-import { facing as townFacing, level, townFoot, towns } from './backdrop/concordePlan.ts'
+import { facing as townFacing, level, townFoot, towns, fountains as concordeFountains } from './backdrop/concordePlan.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
 import { limoges } from './cours/limogesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
@@ -632,6 +632,9 @@ const resting = new Set([
   'court-garland',
   'petit-venus',
   'concorde-bordeaux',
+  'concorde-nantes',
+  'concorde-fountain',
+  'limoges-peacock',
   'alpes-grapes',
   'alpes-roses',
   'alpes-vines',
@@ -653,7 +656,11 @@ function porcelain(): Site[] {
     facing: limoges.turn + facing,
     reach: 30,
   })
-  return [site('women', 'two women and a child', -0.17, 0.52, -0.03, 90)]
+  return [
+    site('women', 'two women and a child', -0.17, 0.52, -0.03, 90),
+    // Turned as in A47896S, which looks at it from the north-east.
+    site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 141),
+  ]
 }
 // The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and
 // planted boxes of its fountain from A45539. That plate shows the south side. The
@@ -693,16 +700,30 @@ function riviera(): Site[] {
 // the gate, are cast from Blancard's photographs of 1890. The other six are a
 // hundred metres off and more, and repeat one of these two until they have their own.
 function cities(): Site[] {
-  return towns.map((town) => ({
-    name: 'Place de la Concorde · ' + town.name[0] + town.name.slice(1).toLowerCase(),
-    cast: 'concorde-bordeaux',
-    stuff: 'stone',
-    x: town.at[0],
-    y: level + townFoot,
-    z: town.at[1],
-    facing: -townFacing(town).bearing,
-    reach: 60,
-  }))
+  const place = (name: string) => 'Place de la Concorde · ' + name
+  return [
+    ...towns.map((town, i): Site => ({
+      name: place(town.name[0] + town.name.slice(1).toLowerCase()),
+      cast: i % 2 ? 'concorde-nantes' : 'concorde-bordeaux',
+      stuff: 'stone',
+      x: town.at[0],
+      y: level + townFoot,
+      z: town.at[1],
+      facing: -townFacing(town).bearing,
+      reach: 60,
+    })),
+    // Both fountains follow the one that PH73541 shows. The other has figures of the seas.
+    ...concordeFountains.map(([x, z]): Site => ({
+      name: place('fountain'),
+      cast: 'concorde-fountain',
+      stuff: 'bronze',
+      x,
+      y: level + 0.1,
+      z,
+      facing: -21,
+      reach: 60,
+    })),
+  ]
 }
 
 function elephant(

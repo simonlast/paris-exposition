@@ -1159,8 +1159,8 @@ export function alpesGarden() {
   // Ivy on the trunk within the paving.
   const [tx, tz] = alpes.trees[1]
   for (let k = 0; k < 5; k++)
-    group(tx, 0, tz, k * 72 + 15 * r(), () => climber(0, terrace, 0.19, 0.5, 1.6 + 0.5 * r(), 0.95))
-  thicket('foliage', [tx - 0.25, tz], [tx + 0.25, tz], 6, { y: terrace, size: 0.45, depth: 0.5 })
+    group(tx, 0, tz, k * 72 + 15 * r(), () => climber(0, terrace, 0.17, 0.42, 1.5 + 0.6 * r(), 0.4))
+  thicket('foliage', [tx - 0.2, tz], [tx + 0.2, tz], 5, { y: terrace, size: 0.3, depth: 0.4 })
   // Oleanders beside the house and in the corners of the terrace, on the plan.
   thicket('laurel', [-16.85, -22], [-16.95, -5.9], 24, { size: 1.5, depth: 0.5, uneven: 0.4 })
   thicket('laurel', [-17.1, -4.6], [-17.2, -3], 4, { size: 1.6, depth: 0.5 })

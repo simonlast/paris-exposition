@@ -190,6 +190,24 @@
    "83"
   ]
  },
+ "PH73541": {
+  "type": "photograph",
+  "title": "Fontaine de la place de la Concorde",
+  "maker": "Hippolyte Blancard",
+  "date": "about 1890",
+  "archive": "Musée Carnavalet, on Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/w/index.php?search=PH73541&ns6=1",
+  "licence": "CC0 1.0",
+  "shows": "The whole fountain with its six seated figures, both bowls and the rim of the basin.",
+  "supports": [
+   "concorde-towns"
+  ],
+  "files": [
+   "sculpture/concorde-fountain-normal.webp",
+   "sculpture/concorde-fountain-shade.webp",
+   "sculpture/concorde-fountain.bin"
+  ]
+ },
  "PH73550": {
   "type": "photograph",
   "title": "Statue de la ville de Bordeaux, place de la Concorde",
@@ -206,6 +224,24 @@
    "sculpture/concorde-bordeaux-normal.webp",
    "sculpture/concorde-bordeaux-shade.webp",
    "sculpture/concorde-bordeaux.bin"
+  ]
+ },
+ "PH73563": {
+  "type": "photograph",
+  "title": "Statue de la ville de Nantes, place de la Concorde",
+  "maker": "Hippolyte Blancard",
+  "date": "about 1890",
+  "archive": "Musée Carnavalet, on Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/w/index.php?search=PH73563&ns6=1",
+  "licence": "CC0 1.0",
+  "shows": "The town from the front, seated on her pavilion with rudder and staff of Mercury.",
+  "supports": [
+   "concorde-towns"
+  ],
+  "files": [
+   "sculpture/concorde-nantes-normal.webp",
+   "sculpture/concorde-nantes-shade.webp",
+   "sculpture/concorde-nantes.bin"
   ]
  },
  "polito-brasini": {

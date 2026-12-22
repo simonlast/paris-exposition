@@ -665,7 +665,7 @@ function borders(f: Form) {
             const t = (j / 6) * Math.PI
             return [0.085 * Math.cos(t), 0.03 + 0.075 * Math.sin(t)]
           })
-          f.at(p, 0, 0, -90, () => f.slab([[0.085, 0], ...arch, [-0.085, 0]], p - q, q - p, [], true))
+          f.at(p, 0, 0, -90, () => f.slab([[0.085, 0], ...arch, [-0.085, 0]], 0, q - p, [], true))
         }
       })
     })

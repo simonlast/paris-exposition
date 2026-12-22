@@ -36,6 +36,10 @@ import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
 import { alpesGarden, alpesPavilion } from './alpes.ts'
 import { alpes } from './alpesPlan.ts'
+import { eleganceGarden, elegancePavilion } from './elegance.ts'
+import { elegance } from './elegancePlan.ts'
+import { closGarden, closNormand, ringuetGarden, ringuetPavilion } from './north.ts'
+import { clos, ringuet } from './northPlan.ts'
 import { limogesGarden, limogesPavilion } from './limoges.ts'
 import { limoges } from './limogesPlan.ts'
 import { francheHouse } from './franche.ts'
@@ -180,6 +184,11 @@ export function coursFrames() {
       .setPosition(franche.site.x, 0, franche.site.z),
     alpes: new T.Matrix4().makeRotationY(alpes.turn * rad).setPosition(alpes.site.x, 0, alpes.site.z),
     limoges: new T.Matrix4().makeRotationY(limoges.turn * rad).setPosition(limoges.site.x, 0, limoges.site.z),
+    elegance: new T.Matrix4()
+      .makeRotationY(elegance.turn * rad)
+      .setPosition(elegance.site.x, 0, elegance.site.z),
+    ringuet: new T.Matrix4().makeRotationY(ringuet.turn * rad).setPosition(ringuet.site.x, 0, ringuet.site.z),
+    clos: new T.Matrix4().makeRotationY(clos.turn * rad).setPosition(clos.site.x, 0, clos.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -212,6 +221,9 @@ export const coursForms = {
   'Franche-Comté': () => francheHouse(),
   'Alpes-Maritimes': () => alpesPavilion(),
   Limoges: () => limogesPavilion(),
+  Élégance: () => elegancePavilion(),
+  Ringuet: () => ringuetPavilion(),
+  'Clos-Normand': () => closNormand(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -375,6 +387,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.alpes, alpesGarden)
   add('Limoges', frames.limoges)
   within(frames.limoges, limogesGarden)
+  add('Élégance', frames.elegance)
+  within(frames.elegance, eleganceGarden)
+  add('Ringuet', frames.ringuet)
+  within(frames.ringuet, ringuetGarden)
+  add('Clos-Normand', frames.clos)
+  within(frames.clos, closGarden)
   within(frames.provence, provencePictures)
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
