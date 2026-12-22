@@ -308,7 +308,7 @@ const ring = 3.65
 // own catalogue names it for the eight columns.
 const bog = 0x191a1c,
   // The carved pillars are waxed and dusty, and show their cuts by a soft sheen.
-  waxed = 0x30333a,
+  waxed = 0x27292d,
   limed = 0xa8926c
 function hall(f: Form) {
   const tan = Math.tan(Math.PI / 8)
