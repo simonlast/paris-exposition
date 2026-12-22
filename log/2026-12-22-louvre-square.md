@@ -17,8 +17,11 @@
 - Diamond pavilion, true size: A47963 stands too close to tell size from distance, so it was fitted together with A45560S, whose camera is held by the Louvre and the wine tower. The pavilion is 8.3 m across the corners, not 7.1, with a cornice at 5.7 and the top ring at 10.6 m. The air photograph agrees. Median error 1 px over 50 points. The iron gates, terraces, kiosk and chairs moved with it, and the cameras of A47963 and A47092S.
 - Its top now has a low sheet roof with a lid on each side, the eastern one propped open as in A47092S.
 
+- Vacherot's garden again (A45514): the pergola's pillars are single shafts with one joint near the foot, the yews are slimmer and lean to the right, the flight is a broad landing and two short steps, the painted ribbons on the pots are faint, bare rose stems wander over the whole face of a pillar, and the pool's shoulder is one low wave with thin shrubs over it.
+
 ## Did not work
 
+- Glazing bars as pale as the panes, tried against the near-black ones: the judge found that the facets melted together. They are now mid grey on the sides away from the sun. Folds in the blinds were wrong too, since the plate has them flat.
 - A47222 lost its geraniums to a new pale leaf stretched to one and a half times its height. The bed is mixed again.
 - Petunias at full size hid the near pot in Vacherot's garden. A pot 46 cm across takes them at 0.62.
 

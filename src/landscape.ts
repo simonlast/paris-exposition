@@ -7,7 +7,7 @@ import { albertTrees } from './gates/albertTrees.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
-import { oldTree } from './outer/oldTree.ts'
+import { clearStems, oldTree } from './outer/oldTree.ts'
 import { court } from './south/gardenSites.ts'
 import { lowerQuay } from './albert/quay.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
@@ -569,9 +569,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
-      // The one by the door of Studium Louvre has a single lantern. See avenueLamps.ts.
+      // The ones by Studium Louvre and Lambert's western garden have a single lantern. See avenueLamps.ts.
       // Nor does the postcard of Christofle show one at its door.
-      if (z < 244 && !((z === 219 || z === 142) && s < 0))
+      if (z < 244 && !((z === 219 || z === 186 || z === 142) && s < 0))
         lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {
@@ -688,9 +688,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
-  return grove(scene, leaves, allTrees, (scene, material, bark) => {
+  return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)
+    clearStems(scene, bole)
     britishPlanting(plant)
     quayShrubs(scene, material)
     plant(

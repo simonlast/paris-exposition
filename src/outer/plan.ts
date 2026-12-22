@@ -3,6 +3,7 @@
 // and two corners of the Grand Palais. See research/atlas/outer.md.
 import { onLowerQuay, quayHit } from '../albert/quay.ts'
 import { hallWay } from '../italy/plan.ts'
+import { espagneHit } from './espagnePlan.ts'
 import { ussrHit } from './ussrPlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
 export const outer = {
@@ -21,6 +22,9 @@ export const outer = {
   Berry: { x: 195.1, z: -151.95, bearing: -5.71 },
   // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
   URSS: { x: -104.4, z: -126.1, bearing: -6 },
+  // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
+  Espagne: { x: -176.3, z: -106, bearing: -5.71 },
+  // The church of the French village, from the middle of its front on plate IX.
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -34.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
@@ -31,6 +35,7 @@ export const outer = {
 export const outerPlots: Record<string, keyof typeof outer> = {
   '71': 'Berry',
   '84': 'URSS',
+  '87': 'Espagne',
   '106': 'Tourisme',
   '110': 'Halte-relais',
   '112': "L'Esprit Nouveau",
@@ -109,7 +114,11 @@ export const bretagne = {
 // posts of the cart sheds. Lengths in its own frame, see src/outer/berry.ts.
 export const berryFence = { small: [1.16, 2.27], big: [5.75, 8.7], end: 14.1 }
 // Three young chestnuts before it, where the lines of sight of the two plates cross.
-export const berryTrees = [[-3.9, 2.5], [1, 2.5], [5.5, 2.5]]
+export const berryTrees = [
+  [-3.9, 2.5],
+  [1, 2.5],
+  [5.5, 2.5],
+]
 export const berrySheds = [
   { l: -9.1, r: -0.2, end: 1 },
   { l: 11.3, r: 19.7, end: -1 },
@@ -193,6 +202,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '84') return ussrHit(u, v, pad)
+  if (ref === '87') return espagneHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -362,6 +372,14 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
+  // The garden of the Spanish pavilion, whose own trees are listed below.
+  {
+    const { x: X, z: Z, bearing } = outer.Espagne
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -19 && u < 21 && v > -18 && v < 13) return true
+  }
   const { x: X, z: Z, bearing } = outer['Halte-relais']
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
@@ -429,13 +447,14 @@ export const outerTrees: {
     }),
   ),
   // Round the Maison d'Alsace: the young chestnut before its great window
-  // (A45704S), then the rows of the avenue and of the quay (A-144_0024).
+  // (A45704S), then the end of the avenue's rows and the row of the quay (A-144_0024).
+  // West of x -281 the rows of the avenue are in src/gates/albertTrees.ts, from the plans.
   ...(
     [
       [-10.42, 4.2, 10.2, 4.4, 0.5],
-      ...[-46.1, -38.6, -31.1, -23.6, -16.1, -8.6, -1.1, 6.4, 13.9, 21.4, 28.9].flatMap((v, i) => [
-        [16.4 + (i % 3) * 0.4, v, 14.6 + ((i * 1.7) % 2.6), (i * 0.83) % 3.1, 0.92],
-        [24.2 - (i % 2) * 0.5, v + 2.6, 15.4 + ((i * 2.3) % 2.4), (i * 1.31 + 0.4) % 3.1, 0.9],
+      ...[28.9].flatMap((v) => [
+        [16.8, v, 16, 2.1, 0.92],
+        [24.2, v + 2.6, 16.8, 1.1, 0.9],
       ]),
       ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
         -21.5 - (i % 2) * 0.6,
@@ -480,18 +499,19 @@ export const outerTrees: {
       width,
     }
   }),
-  // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
-  // plate, and the trees behind the house in A45689S and plate II-60, by eye.
+  // Round the Spanish pavilion: the young tree in its iron guard and the one on the axis
+  // of the porch, both fixed on plates, then the crowns that hang into three of the views.
   ...(
     [
-      [21.13, -19.4, 13.6, 1.2, 0.8],
-      [-9.5, -18.5, 12.4, 2.6, 0.9],
-      [-13, -8, 14.2, 0.4, 0.95],
-      [-12.5, 3.5, 13.2, 4.1, 0.9],
-      [-13.5, 14, 14, 5.3, 0.95],
-    ] as [number, number, number, number, number][]
-  ).map(([u, v, height, angle, width]) => {
-    const { x, z, bearing } = outer.Bretagne
+      [-6.35, 1.85, 5.9, 1.1, 0.8, 1.7],
+      [-0.1, 3.4, 9.6, 4.2, 0.84, 3.2],
+      [-15.6, 3.6, 12.6, 5.1, 0.74],
+      [-17.5, 9.1, 13.4, 2.3, 0.85],
+      [-18.2, -14.8, 13, 0.6, 0.85],
+      [13.4, -16.6, 12.6, 3.7, 0.8],
+    ] as [number, number, number, number, number, number?][]
+  ).map(([u, v, height, angle, width, lift]) => {
+    const { x, z, bearing } = outer.Espagne
     const a = (bearing * Math.PI) / 180
     return {
       x: x + u * Math.cos(a) - v * Math.sin(a),
@@ -499,8 +519,25 @@ export const outerTrees: {
       height,
       angle,
       width,
+      ...(lift && { lift }),
     }
   }),
+  // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
+  // plate. Those behind the house in A45689S and plate II-60 are in the rows of the
+  // avenue, src/gates/albertTrees.ts.
+  ...([[21.13, -19.4, 13.6, 1.2, 0.8]] as [number, number, number, number, number][]).map(
+    ([u, v, height, angle, width]) => {
+      const { x, z, bearing } = outer.Bretagne
+      const a = (bearing * Math.PI) / 180
+      return {
+        x: x + u * Math.cos(a) - v * Math.sin(a),
+        z: z + u * Math.sin(a) + v * Math.cos(a),
+        height,
+        angle,
+        width,
+      }
+    },
+  ),
 ]
 
 // The garden between the wings of the Grand Palais, planted above tree by

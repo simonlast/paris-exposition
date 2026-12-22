@@ -1,0 +1,47 @@
+# Pavilion of Spain
+
+Pascual Bravo, 1925. Code: `src/outer/espagne.ts`, measures in `src/outer/espagnePlan.ts`, tiles and ironwork in `src/outer/espagneTile.ts`, the patio in `src/outer/espagnePatio.ts`, leaded glass in `src/outer/espagneGlass.ts`, the garden in `src/outer/espagneGarden.ts`, the street lamp in `src/outer/cityLamp.ts`.
+
+## Sources
+
+| Source | Shows |
+|---|---|
+| [RP-F-2012-96-156](https://id.rijksmuseum.nl/200588653), Rijksmuseum | The front and the west side, sharp, with the street lamp |
+| [Plate II-75](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0237) | The west side, straight on |
+| [A45542S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27_Espagne_-_A45542S.jpg), 18 June 1925 | The porch in colour |
+| A45634S, A45645S, 1 July 1925 | The north-west corner with its side door, and the east side with its leaded windows |
+| A45637, A46206S, A47116S | Blind arch, bench, details |
+| [La Construction moderne, 14 February 1926](https://www.citedelarchitecture.fr/sites/default/files/documents/2025-03/pagesdefrapn02_com_1925-1926_020192607pavillond_espagneetmaisondusabotier_compressed.pdf), link only | Dimensioned plan, elevation, patio |
+
+## How it was measured
+
+Heights and lengths come from the dimensioned plan and elevation. The five cameras were then solved on points of that model. The points of plate II-75 and A45634S lie within 5 pixels, so the plan was built as drawn, except that it was turned over: the side door is to the west and the stained glass to the east. Points seen in two views moved the porch arch, the lions, the masks and the gable by 5 to 40 cm. The place comes from the vertical air photograph of 24 May 1925, corrected for the lean of the walls.
+
+| Part | Metres |
+|---|---|
+| Side rooms, whole width, depth | 15.2, 10 |
+| Wings of the front | 3.5 wide, 2.8 deep, top at 5.3 |
+| Porch arch, door arch | 2.2 by 3.92, 1.6 by 3.2 |
+| Front towers, rear towers | Eaves at 13.25 and 10.82 |
+| Terrace walls | 8.18 |
+| Street lamp | 5.7 |
+
+## Colours
+
+White roughcast. Glazed columns: blue on the front, straw yellow to the west, sea green to the east. Near-black green roof tiles, green beams, brown lustre on the porch lions, the arms and their bands. The bands of the sides are greyer and their lions pale.
+
+## Which version
+
+The side door is shut in all of its photographs, so it is shut here. Visitors enter by the porch.
+
+## Inferred
+
+- The upper storey of the patio, its ceiling, and the two side rooms. One plate shows the patio.
+- Pots and glass in the showcases, after the kinds of ware the article names.
+- The rear between the two blind arches, apart from its window.
+- The panels of the side door, read from a coarse plate.
+- The plan of the garden beyond the views.
+
+## Left out for now
+
+The animals of polished stone on the lawns: a panther, a seal and an eagle. They wait for a statue maker.
