@@ -210,6 +210,15 @@
    "mural-collectionneur-west"
   ]
  },
+ "A45501S": {
+  "supports": [
+   "37b"
+  ],
+  "files": [
+   "south/sevres.webp"
+  ],
+  "shows": "The south-west arch of the Jardin des Nymphéas square on. Every pale vein of its marble can be read."
+ },
  "A45506": {
   "supports": [
    "39",
@@ -383,6 +392,20 @@
   "files": [
    "paintings/pays-bas-east.webp",
    "paintings/pays-bas-west.webp"
+  ]
+ },
+ "A46160": {
+  "supports": [
+   "8"
+  ],
+  "shows": "The court with Joseph Bernard’s dancers from the porch: its front, trellis piers, bench and fence, and the long porch to the north.",
+  "files": [
+   "paintings/bernard-left.webp",
+   "paintings/bernard-middle.webp",
+   "paintings/bernard-right.webp",
+   "paintings/bernard-plaque-west.webp",
+   "paintings/bernard-plaque-east.webp",
+   "paintings/bernard-post.webp"
   ]
  },
  "A46166S": {

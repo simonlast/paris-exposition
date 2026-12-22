@@ -583,6 +583,11 @@
   "colour": true,
   "supports": [
    "44"
+  ],
+  "files": [
+   "sculpture/lawn-nude-normal.webp",
+   "sculpture/lawn-nude-shade.webp",
+   "sculpture/lawn-nude.bin"
   ]
  },
  "A45500": {
@@ -1463,6 +1468,11 @@
   "colour": true,
   "supports": [
    "44"
+  ],
+  "files": [
+   "sculpture/clichy-sword-normal.webp",
+   "sculpture/clichy-sword-shade.webp",
+   "sculpture/clichy-sword.bin"
   ]
  },
  "A45569S": {
@@ -3184,7 +3194,8 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/b79f5fdc0b83a3152cf984fdd6f7e181",
   "supports": [
    "69",
-   "statue-sartorio"
+   "statue-sartorio",
+   "70"
   ]
  },
  "A46146S": {
@@ -4648,6 +4659,9 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/cf48b541965baf3e33de51dda073df50",
   "supports": [
    "19"
+  ],
+  "files": [
+   "paintings/boudoir-screen.webp"
   ]
  },
  "A46734S": {

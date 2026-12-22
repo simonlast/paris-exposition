@@ -26,6 +26,8 @@ import {
 } from './bridgeSurvey.ts'
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, quayLevel } from './albert/quay.ts'
+import { mairieLevel } from './albert/mairiePlan.ts'
+import { egliseLevel } from './albert/eglisePlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
 import { level as clubLevel } from './outer/clubPlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
@@ -45,6 +47,7 @@ import { hitsBritishForecourt } from './britainGarden.ts'
 import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
+import { laliqueFloor } from './south/gardenPavilionSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
@@ -170,10 +173,10 @@ export const forecourt = {
   masts: [
     // Tall street lamps. A45523S, A45525 and 696 sight the first from three
     // sides, on the paved island, and the last two the one by the west kerb.
-    // The eastern one is on the detailed plan only.
+    // The eastern one is on the detailed plan only, just outside A45525.
     { x: -14.1, z: -134.7, h: 9, r: 0.5, banded: false },
     { x: -20.7, z: -112.5, h: 7.8, r: 0.5, banded: false },
-    { x: 13.4, z: -134.9, h: 7.8, r: 1.75, banded: false },
+    { x: 13.8, z: -134.4, h: 7.8, r: 1.75, banded: false },
     { x: 18.3, z: -156.1, h: 21.5, r: 0.95, banded: true },
     { x: -16.3, z: -156.7, h: 21.5, r: 0.95, banded: true },
   ],
@@ -248,9 +251,9 @@ export const eastApron = {
   // The parapet stops on the west side of plot 54, whose rear stands on solid
   // quay as far as its east side.
   hall: 85.77,
-  // The low quay runs on under plots 54 and 53. A-144_0025 and A-144_0029 show
-  // it going on to the Concorde. Ours still ends here, clear of the grown trees.
-  underHall: 138,
+  // The low quay runs on under plots 54 and 53 and up to the bulb by the
+  // Concorde (A-144_0025, A-144_0029). See eastQuay.ts.
+  underHall: 355,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,
@@ -260,10 +263,10 @@ export const eastApron = {
 // at head. End lies just outside the western foundation of plot 62.
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
 // East of the low platform the old river wall ran straight on to the Concorde.
-// Plan VI draws it 12 m behind the edge of the platform, with the edge of the
-// tram's cutting 19 m behind; both agree with the survey photographs of the IGN.
-// Below the street the tram ran on a ledge (Rol 100133), see river/tramway.ts.
-export const farBank = { start: 144.5, back: 11, street: 19.1, end: 406, ledge: -5.7 }
+// Plan VI draws the edge of the tram's ledge 12 to 13 m behind the edge of the
+// platform, the rails at 14 to 18 m, a row of trees at 20.5 m and the parapet of
+// the street at 22.5 m. Rol 100133 shows the same order, see river/tramway.ts.
+export const farBank = { start: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
@@ -434,6 +437,10 @@ export function groundHeight(x: number, z: number) {
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
+  if (x > 11 && x < 35 && z > 455 && z < 477) {
+    const floor = laliqueFloor(x, z)
+    if (floor > 0) return floor
+  }
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
@@ -455,7 +462,7 @@ export function groundHeight(x: number, z: number) {
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
-  if (x > -188 && x < -164 && z > -122 && z < -102) {
+  if (x > -188 && x < -164 && z > -122 && z < -94) {
     const { x: X, z: Z, bearing } = outer.Espagne
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
@@ -467,6 +474,20 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = clubLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -362 && x < -344 && z > -70 && z < -52) {
+    const { x: X, z: Z, bearing } = outer.Eglise
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = egliseLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -396 && x < -380 && z > -64 && z < -44) {
+    const { x: X, z: Z, bearing } = outer.Mairie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = mairieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   const quay = quayLevel(x, z)
@@ -699,7 +720,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   return inBounds
 }
 // East and west ends of the grounds, on foot, in the air and in shared links.
-export const extent = { west: -840, east: 402 }
+export const extent = { west: -840, east: 413 }
 // Links may also open at the stations of the photographs taken from the air.
 export const airspace = { west: -1000, east: extent.east, north: -424, south: 1000, top: 1050 }
 // The working station of the Invalides, on both sides of the gardens.
@@ -1184,8 +1205,8 @@ export const stops = [
     '66',
     'A45677',
     'Józef Czajkowski’s pavilion raises a lantern of cut glass and iron over a stepped white hall. It faces Sweden across a shared reflecting pool. The front, court and tower follow five of Auguste Léon’s photographs. The heights are measured from them, and the rooms inside are not modeled.',
-    158.2,
-    -111.2,
+    157.88,
+    -110.9,
     walkingEye,
     86,
     9,

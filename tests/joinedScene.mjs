@@ -11,8 +11,15 @@ import { views } from '../tools/perfModel.mjs'
 
 const [width, height] = [900, 580]
 const poses = Object.fromEntries(views.map(({ name, pose }) => [name, pose]))
-Object.assign(poses, { gant: [7.16, 171.17, 1.72, 31, 0], above: [0, 60, 45, 180, -25] })
-const chosen = (process.argv[2] ?? 'garden,gant,avenue,above').split(',')
+Object.assign(poses, {
+  gant: [7.16, 171.17, 1.72, 31, 0],
+  morocco: [-541.28, -27.8, 1.72, 26, 12],
+  above: [0, 60, 45, 180, -25],
+})
+// The photographer's back is against a wall here. It shows if backs are drawn.
+// The door takes a moment to open, and the frieze to arrive.
+poses.italy = [-29.0242, -128.3538, 1.6, -137.4, -20, 14]
+const chosen = (process.argv[2] ?? 'garden,gant,avenue,above,italy,morocco').split(',')
 const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
   ...(existsSync(local) ? { executablePath: local } : {}),
@@ -26,6 +33,7 @@ const server = await createServer({
 await server.listen()
 
 async function open(apart) {
+  const unsaid = []
   const page = await browser.newPage({ viewport: { width, height } })
   page.setDefaultTimeout(600000)
   page.on('pageerror', (e) => console.error(e.message))
@@ -83,18 +91,34 @@ async function open(apart) {
     return wrong
   })
   const pictures = {}
-  for (const name of chosen)
-    pictures[name] = await page.evaluate(async ([x, z, y, yaw, pitch]) => {
+  await page.evaluate(async () => {
+    const { sceneOf } = await import('/tools/perfScene.js')
+    sceneOf().onBeforeRender = (renderer) => (window.renderer = renderer)
+  })
+  for (const name of chosen) {
+    pictures[name] = await page.evaluate(async ([x, z, y, yaw, pitch, more = 0]) => {
       const canvas = document.querySelector('#view')
       // The river's mirror waits for an answer from the card.
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < 2 + more; i++) {
         window.draw({ x, z, y, yaw, pitch }, 0)
-        if (i < 1) await new Promise((go) => setTimeout(go, 50))
+        if (i <= more) await new Promise((go) => setTimeout(go, more ? 400 : 50))
       }
       return canvas.toDataURL()
     }, poses[name])
+    // What three believes of the card must be so, or the next picture shows the
+    // backs of walls.
+    const known = await page.evaluate(() => {
+      const { state } = window.renderer
+      const gl = window.renderer.getContext()
+      state.enable(gl.CULL_FACE)
+      const on = gl.isEnabled(gl.CULL_FACE)
+      state.disable(gl.CULL_FACE)
+      return on && !gl.isEnabled(gl.CULL_FACE)
+    })
+    if (!known) unsaid.push(name)
+  }
   await page.close()
-  return { parts, short, pictures }
+  return { parts, short, pictures, unsaid }
 }
 
 // The square of twenty pixels where two pictures differ most.
@@ -127,6 +151,9 @@ try {
   console.log(`${joined.short.length} parts not whole`)
   for (const part of joined.short.slice(0, 10)) console.log('short', part)
   if (joined.short.length) failed = true
+  const { unsaid } = joined
+  console.log(`${unsaid.length} views leave backs in another state than three believes`, ...unsaid)
+  if (unsaid.length) failed = true
   const out = '.test/joined-scene-pictures'
   mkdirSync(out, { recursive: true })
   for (const name of chosen) {

@@ -685,6 +685,15 @@ function bent(r: number, way: 1 | -1, stretch: number, brown: boolean) {
   g.computeBoundingSphere()
   return g
 }
+// Along the galleries the posts stand on paving. Here they come down in gravel
+// beside the road, so each has a low stone under it. No photograph shows one.
+const footing = () =>
+  fuse(
+    slab(0, -0.05, 0, 0.72, 0.13, 0.72, (x, _y, z) =>
+      Math.max(Math.abs(x), Math.abs(z)) > 0.35 ? 0xa89f8f : plinth,
+    ),
+    slab(0, 0.08, 0, 0.64, 0.035, 0.64, 0xcfc7b8),
+  )
 function walk(side: number) {
   const { x, z, inner, outer, sweep, spans } = curve,
     kind = side > 0 ? 'east' : 'west'
@@ -696,7 +705,10 @@ function walk(side: number) {
     const stretch = (r * step * Math.PI) / 180 / pitch
     for (let i = 0; i <= spans; i++)
       group(side * x, 0, z, -side * (90 - i * step), () => {
-        group(0, 0, r, way > 0 ? 0 : 180, () => post(kind, 0, i))
+        group(0, 0, r, way > 0 ? 0 : 180, () => {
+          post(kind, 0, i)
+          relief('side-footing', footing, 0, 0, 0, 1, 1, 1, 0xffffff)
+        })
       })
     for (let i = 0; i < spans; i++)
       group(side * x, 0, z, -side * (90 - (i + 0.5) * step), () =>

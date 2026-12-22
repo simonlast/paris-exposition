@@ -15,13 +15,12 @@ function card() {
     uniform1i: (_, from) => shifts.push(from),
     UNSIGNED_INT: 5125,
     CULL_FACE: 1,
-    enable() {},
-    disable() {},
   }
   return {
     drawn,
     shifts,
     getContext: () => gl,
+    state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
     properties: { get: () => ({ currentProgram: { program: gl } }) },
   }
@@ -348,10 +347,11 @@ test('shapes go to the card a part at a time, whole and in order', () => {
   const { drawn, shifts, ...renderer } = card()
   const joined = joinParts(renderer, scene)
   const { index, attributes } = joined.groups[0].mesh.geometry
-  const wanted = [index, ...['normal', 'position', 'uv'].map((k) => attributes[k])].map((a) =>
-    Array.from(a.array),
-  )
-  const all = wanted.flat().length * 4
+  // Normals are kept as short numbers.
+  const lists = [index, ...['normal', 'position', 'uv'].map((k) => attributes[k])].map((a) => a.array)
+  assert.ok(lists[1] instanceof Int16Array)
+  const wanted = lists.map((a) => Array.from(a))
+  const all = lists.reduce((sum, a) => sum + a.byteLength, 0)
   let bound
   const own = 'the lists of whatever was drawn last'
   let list = own
@@ -367,8 +367,10 @@ test('shapes go to the card a part at a time, whole and in order', () => {
       buffer.target = target
     },
     bufferData: (_, bytes) => (bound.data = new Uint8Array(bytes)),
-    bufferSubData: (_, at, from, start, n) =>
-      bound.data.set(new Uint8Array(from.buffer, start * 4, n * 4), at),
+    bufferSubData: (_, at, from, start, n) => {
+      const each = from.BYTES_PER_ELEMENT
+      bound.data.set(new Uint8Array(from.buffer, start * each, n * each), at)
+    },
   })
   renderer.initTexture = () => {}
   let left = joined.send(1000)
@@ -383,11 +385,12 @@ test('shapes go to the card a part at a time, whole and in order', () => {
   const { normal, position, uv } = geometry.attributes
   assert.deepEqual(
     [geometry.index, normal, position, uv].map(({ buffer: { data, target } }, i) =>
-      Array.from(new (i ? Float32Array : Uint32Array)(data.buffer)).concat(target),
+      Array.from(new lists[i].constructor(data.buffer)).concat(target),
     ),
     wanted.map((list, i) => [...list, i ? 1 : 2]),
   )
 })
+
 test('each run of a long shape has true bounds, also with a spare fourth number', () => {
   // A row of boxes long enough to be cut in several runs.
   const boxes = 1200

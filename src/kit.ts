@@ -3,6 +3,7 @@ import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { pondWater } from './south/pondWater.ts'
 import { rad } from './model.ts'
+import { recordRelief } from './workshop/made.ts'
 import { quayStone } from './backdrop/quayStone.ts'
 import { flagstones, slabForm } from './ground/masonry.ts'
 import { classify, tag, type Finish } from './finishes.ts'
@@ -61,6 +62,10 @@ const pond = pondWater()
 // Black lacquer shows what stands before it and next to nothing of its own, so
 // its vertex paint is the strength of the mirror.
 const lacquered = new T.MeshStandardMaterial({ roughness: 0.13, metalness: 0.88, vertexColors: true })
+// Pressed or ground glass with the day behind it, drawn as bright as its paint.
+// For the light bake it lets about half of the day through.
+const paintedLight = new T.MeshBasicMaterial({ vertexColors: true })
+paintedLight.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -100,10 +105,11 @@ export function group(x: number, y: number, z: number, bearing: number, fn: () =
   root = prev
 }
 // Scale everything placed inside, for a building whose fit fixes its
-// proportions and another source its size. `rise` is the scale of its heights.
-export function sized(scale: number, fn: () => void, rise = scale) {
+// proportions and another source its size. `rise` is the scale of its heights
+// and `deep` that of its extent from north to south.
+export function sized(scale: number, fn: () => void, rise = scale, deep = scale) {
   const prev = root
-  root = root.clone().scale(new T.Vector3(scale, rise, scale))
+  root = root.clone().scale(new T.Vector3(scale, rise, deep))
   fn()
   root = prev
 }
@@ -140,6 +146,7 @@ function place(
       const before = seed
       paints.set(key, share && !share(key) ? blank : make())
       if (seed !== before) seeded.add(key)
+      else if (key.startsWith('relief:')) recordRelief(key.slice(7), paints.get(key)!)
     }
     bins.set(id, {
       shape: paints.get(key)!,
@@ -398,7 +405,9 @@ export function flush(scene: T.Scene, ground: T.Material) {
               ? paintedGlass
               : shape.name.startsWith('cast')
                 ? paintedMetal
-                : paint
+                : shape.name.startsWith('lit')
+                  ? paintedLight
+                  : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

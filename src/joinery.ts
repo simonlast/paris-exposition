@@ -146,8 +146,21 @@ export function sawn(
 // half depth and how far each corner is cut off. Listed from the foot up.
 export type Ring = [y: number, w: number, d: number, cut: number]
 export function whittled(f: Form, x: number, z: number, rings: Ring[], caps = true) {
-  const jog = () => (f.random() - 0.5) * 0.0024
-  const made = rings.map(([y, w, d, cut]) =>
+  const jog = () => (f.random() - 0.5) * 0.0032
+  // Hands and brooms round off the ridges first. Each becomes a narrow facet that
+  // is wider in one place than in another.
+  const eased = rings.flatMap((ring, k): Ring[] => {
+    const [y, w, d, cut] = ring
+    const [below, above] = [rings[k - 1], rings[k + 1]]
+    if (!below || !above || w <= below[1] + 0.004 || w <= above[1] + 0.004) return [ring]
+    const half = 0.0025 + 0.004 * f.random()
+    const lost = (next: Ring) => ((w - next[1]) * half) / Math.abs(next[0] - y)
+    return [
+      [y - half, w - lost(below), d - lost(below), cut + 0.0015],
+      [y + half, w - lost(above), d - lost(above), cut + 0.0015],
+    ]
+  })
+  const made = eased.map(([y, w, d, cut]) =>
     (
       [
         [w, d - cut],
@@ -301,7 +314,7 @@ export function parquet(
       const cuts = pieces.map((piece) => common(block, piece)).filter((cut) => cut !== undefined)
       if (!cuts.length) continue
       const across = !!chequer && (i + j) % 2 !== 0
-      f.use('oak', colour, f.vary(chequer ? 0.34 : 0.16))
+      f.use('oak', colour, f.vary(chequer ? 0.32 : 0.16))
       f.board(across ? [-s, 0, c] : [c, 0, s], () => {
         for (const cut of cuts) {
           // Where a corner lies within its block, for the joints. See joints().

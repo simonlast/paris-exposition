@@ -1,7 +1,6 @@
-import { Form, relief, type XYZ } from '../cours/form.ts'
-import type { Form as Glyph } from '../signs/pen.ts'
-import { line, rect } from '../signs/pen.ts'
-import { block } from '../signs/block.ts'
+import { Form, raised, type XYZ } from '../cours/form.ts'
+import { shift } from '../signs/pen.ts'
+import { bravo, espana } from '../signs/espana.ts'
 import type { P } from './alsace.ts'
 import { back, bay, floor, half, link, patio, porch, side, steps, tower, wing } from './espagnePlan.ts'
 import { patioRooms } from './espagnePatio.ts'
@@ -502,10 +501,11 @@ function entrance(f: Form) {
     f.box(0, 6.16, -0.4, 4.0, 0.08, 0.9, 0.01)
     f.box(0, 6.24, -0.4, 4.12, 0.1, 1.02, 0.012)
     gate(f)
-    f.use('glaze', 0x6a5430)
-    const frame: P[] = [[1.23, 3.98], [1.23, 4.82], [0.94, 4.82], [0.94, 6.08]]
-    mould(f, [...frame, ...[...frame].reverse().map(([x, y]): P => [-x, y])], 0, 0.1, 0.055)
-    arms(f)
+    f.use('glaze', 0x54482c)
+    const frame: P[] = [[1.3, 3.98], [1.3, 4.55], [1.16, 4.55], [1.16, 6.08]]
+    mould(f, [...frame, ...[...frame].reverse().map(([x, y]): P => [-x, y])], 0, 0.1, 0.08)
+    // Its size and foot from A45542S, with the crown just under the eaves.
+    f.at(0, 6.28 - 6.235 * 1.12, 0, 0, () => arms(f), 0, 1.12)
     name(f)
     for (const s of [-1, 1]) {
       const x = s * 1.54
@@ -513,7 +513,7 @@ function entrance(f: Form) {
       f.box(x, 0, 0.26, 0.5, 0.47, 0.5, 0.012)
       // Drums taller towards the foot, as measured on A45542S.
       shaft(f, x, 0.26, 0.47, 5.03, 0.195, blues, [0.47, 1.28, 2.07, 2.8, 3.41, 4.0, 5.03], 14)
-      f.use('glaze', 0x6a5430)
+      f.use('glaze', 0x54482c)
       f.lathe(x, 0.26, [[3.96, 0.17], [3.95, 0.21], [4.0, 0.225], [4.06, 0.21], [4.05, 0.17]], 28)
       f.box(s * 1.98, 3.95, 0.05, 0.56, 0.11, 0.1, 0.02)
       f.use('tile', 0x3c4348)
@@ -708,24 +708,13 @@ function frond(f: Form, x: number, y: number, z: number, turn: number, long: num
     }
   }
 }
-// ESPAÑA in gilt letters: a tall round-backed S that drops below the line, as in A45542S.
+// ESPAÑA in gilt letters, set off the wall so that their sides show.
 function name(f: Form) {
-  const [y, h, s] = [4.2, 0.24, 0.033]
-  const word: Glyph[] = []
-  const put = (c: string, l: number, r: number) => word.push(...block(c, l, r, y, h, { s }))
-  put('E', -0.7, -0.555)
-  const swing: P[] = Array.from({ length: 25 }, (_, i) => {
-    const t = i / 24
-    return [-0.56 + 0.225 * t, y + 0.085 - 0.112 * Math.cos(Math.PI * Math.min(1, Math.max(0, 1.55 * t - 0.27))) + (t < 0.18 ? 0.055 * (1 - t / 0.18) ** 2 : 0) - (t > 0.84 ? 0.05 * ((t - 0.84) / 0.16) ** 2 : 0)]
-  })
-  word.push(line(swing, s * 0.92))
-  put('P', -0.32, -0.16)
-  put('A', -0.13, 0.09)
-  put('N', 0.13, 0.345)
-  word.push(rect(0.14, y + h + 0.045, 0.335, y + h + 0.075))
-  put('A', 0.4, 0.62)
-  f.use('glaze', 0x9a7a34)
-  relief(f, word, 0.02, 0.035)
+  f.use('glaze', 0x86702f)
+  raised(f, shift(espana(), 0, 4.235), 0, 0.036)
+  // The architect's name, painted between the right column and the corner.
+  f.use('plaster', 0xa0978a)
+  raised(f, shift(bravo(), 2.055, 3.42), 0, 0.005)
 }
 // Red, yellow and red, hanging in still air.
 function flag(f: Form, z: number) {

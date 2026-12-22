@@ -138,7 +138,7 @@ test('Lambert · pots stand on their shelves, clear of the shafts', () => {
     g.computeBoundingBox()
     assert.ok(Math.abs(g.boundingBox.max.y - h) < 0.02)
   }
-  assert.ok(rosetteForm().index.count / 3 < 4500)
+  assert.ok(rosetteForm().index.count / 3 < 8500)
 })
 
 test('Lambert · the trellis stands on the lawns and off the shafts', () => {

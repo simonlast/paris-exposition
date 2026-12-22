@@ -78,7 +78,22 @@ export type Planting = {
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
-export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm, poplar, forked }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked'>) => {
+export const treeForm = ({
+  x,
+  z,
+  angle,
+  wall,
+  airy,
+  cedar,
+  clipped,
+  fir,
+  elm,
+  poplar,
+  forked,
+}: Pick<
+  Planting,
+  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked'
+>) => {
   if (forked) return 9
   if (poplar) return 8
   if (fir) return 7
@@ -86,7 +101,9 @@ export const treeForm = ({ x, z, angle, wall, airy, cedar, clipped, fir, elm, po
   if (cedar) return 5
   if (airy) return 4
   if (wall) return 3
-  return elm || (z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40) ? 2 : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+  return elm || (z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40)
+    ? 2
+    : T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
 }
 // The surveyed heights were read against crowns whose leaves reach 0.89 of
 // the nominal height. The grown forms stand 12.9 m, so this keeps every
@@ -108,6 +125,8 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   material.onBeforeRender = (_renderer, _scene, camera) => {
     showTwigs.value = Number(camera.layers.isEnabled(closeCity))
   }
+  // The shader sets the colour. The light bake reads this mean of leaves.
+  material.userData.albedo = [0.06, 0.09, 0.035]
   material.onBeforeCompile = (shader) => {
     shader.uniforms.sprayNormal = { value: slopes }
     shader.uniforms.showTwigs = showTwigs

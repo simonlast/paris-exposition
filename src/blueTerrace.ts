@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { box, relief, both } from './kit.ts'
+import { seatedCat } from './blueCat.ts'
 import { branchGeometry } from './treeGeometry.ts'
 
 // The deck of the blue barge Amours in A45420S. The plate shows it from the
@@ -332,6 +333,17 @@ type Seat = [x: number, z: number, back: number, paint: number]
 // `back` is the bearing of the chair's back, in degrees from the stern-ward
 // axis toward the quay. Boat metres, +x to the bridge and +z to the quay.
 const seats: Seat[] = [
+  // Close to the top step, and between the tables behind it.
+  [4.55, 0.62, 12, blue],
+  [4.46, -0.42, 40, blue],
+  [3.98, -1.3, 165, blue],
+  [2.42, 0.28, 95, blue],
+  [0.62, -0.42, -80, blue],
+  [-0.18, 0.3, 172, blue],
+  [-2.05, 0.02, -100, navy],
+  [-2.9, -0.35, 15, blue],
+  [-4.62, 0.62, -75, blue],
+  [-5.52, -0.25, 35, blue],
   // Around the head of the stair and along the quay rail.
   [4.2, 1.35, 8, blue],
   [3.42, 0.55, -78, navy],
@@ -403,16 +415,16 @@ const screens = [
   [-14.95, -9.4],
 ]
 const tubs = [
-  [0.86, -2.2],
-  [0.42, -2.24],
-  [-0.02, -2.2],
-  [-6.05, -2.2],
-  [-6.72, -2.24],
-  [-7.45, -2.2],
-  [-8.2, -2.22],
-  [-6.6, 2.18],
-  [-7.4, 2.2],
-  [-8.2, 2.18],
+  [0.86, -2],
+  [0.42, -2.04],
+  [-0.02, -2],
+  [-6.05, -2],
+  [-6.72, -2.04],
+  [-7.45, -2],
+  [-8.2, -2.02],
+  [-6.6, 2],
+  [-7.4, 2.02],
+  [-8.2, 2],
 ]
 const greens = [0x9aa57f, 0x8c9a78, 0xa3a985, 0x889673]
 
@@ -441,7 +453,9 @@ export function tub(x: number, y: number, z: number, i: number) {
 export function blueTerrace(deck: number, mesh: () => T.BufferGeometry) {
   risers.forEach((edge, i) => {
     const next = risers[i + 1] ?? -14.9
-    box((edge + next) / 2, deck - 0.02, 0, edge - next, (i + 1) * riser + 0.02, 4.7, 0xcfccc3)
+    box((edge + next) / 2, deck - 0.02, 0, edge - next, (i + 1) * riser + 0.02, 4.5, 0xb9b4aa)
+    // A dark board under the pale edge of each step.
+    box(edge + 0.004, deck + i * riser, 0, 0.012, riser - 0.045, 4.44, 0x5a6069)
   })
   for (const [x, z, back, paint] of seats)
     relief('blue-armchair', armchair, x, deck + floor(x), z, 1, 1, 1, paint, back)
@@ -449,10 +463,11 @@ export function blueTerrace(deck: number, mesh: () => T.BufferGeometry) {
     relief('blue-table', table, x, deck + floor(x), z, 1, 1, 1, pale, turn)
   for (const [x, z, turn] of folded)
     relief('blue-folding', folding, x, deck + floor(x), z, 1, 1, 1, green, turn)
+  relief('blue-cat', seatedCat, 4.98, deck, 0.06, 1, 1, 1, 0xe9e4d8, 6)
   for (const [i, [x, z]] of tubs.entries()) tub(x, deck + floor(x), z, i)
   for (const [left, right] of screens) {
     const y = deck + floor(left),
-      z = -2.34
+      z = -2.2
     const count = Math.round((right - left) / 2),
       pitch = (right - left) / count
     for (let j = 0; j <= count; j++) box(left + j * pitch, y, z, 0.056, 1.03, 0.056, cream)

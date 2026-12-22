@@ -9089,6 +9089,26 @@
    }
   ]
  },
+ "A47981S": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "The children on the arches, the pale medallion on the hall and the small hut behind the basin. The trees are brighter and rounder than on the plate.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "claude/project-thread-mjz595",
+    "by": "first look",
+    "off": 2,
+    "finds": [
+     "The children on the four arches are smooth stand-ins.",
+     "The hall of Sèvres shows a dark window where the plate has a pale wall with a round relief.",
+     "The hut with a flat roof between basin and trees is missing.",
+     "The trees behind are a bright, even green. The plate has thin, dark, broken crowns."
+    ]
+   }
+  ],
+  "pictures": []
+ },
  "A45547": {
   "owner": "Gardens by the bridge",
   "matters": 5,
@@ -9129,7 +9149,7 @@
  "A45501S": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "Rebuild the arch as one closed solid with a true curve and sharp red marble.",
+  "next": "Remake the child on the arch, then the domed kiosk at the right.",
   "simon": [],
   "verdicts": [
    {
@@ -9223,6 +9243,28 @@
       "worst": "A thin line of sticks, and no kiosk."
      }
     ]
+   },
+   {
+    "release": "c8b216f1",
+    "by": "second critic, on the branch",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 3
+    },
+    "finds": [
+     "The bronze child on each arch is a bald, beaked mannequin in profile. The photograph has a child with bobbed hair and a pleated skirt, chest to us, one arm propping and one reaching along the base.",
+     "The white domed kiosk at the right is missing.",
+     "The urns have a ring of teeth, a beaded ring, fat scrolls and a lumpy skin. The photograph has plain drums with thin upright scrolls and fine joints.",
+     "Trees at the right are low, bright and alike; the photograph has tall dark crowns. Roses are sparse, the photograph has massed pink and white bloom.",
+     "The landing before the arch is one blank disc without joints or wear."
+    ],
+    "holds": "The marble has the same steps and veins as the plate, and a blind judge chose it over release 19.1 in every picture that shows it. More and paler lily leaves came after this verdict."
    }
   ],
   "pictures": [

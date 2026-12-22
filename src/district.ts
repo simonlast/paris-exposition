@@ -31,7 +31,7 @@ import { street } from './street'
 import { attachAllegories } from './bridgeKey'
 import { assembleBridge } from './bridge'
 import { architecture } from './architecture'
-import { clichyPanes } from './clichy'
+import { shopPanes } from './shopPanes'
 import { pomone } from './pomone'
 import { pomoneGarden } from './pomoneGarden'
 import { landscape } from './landscape'
@@ -90,7 +90,7 @@ export function pavilions(
   // The shops stay last in the scene, out of reach of the shared finish below.
   const shops = scene.children.splice(first)
   architecture()
-  scene.add(clichyPanes())
+  scene.add(shopPanes())
   probe?.mark?.('architecture')
   britishLantern(scene)
   britishLamp(scene)
@@ -178,6 +178,10 @@ export function pavilions(
       obj.material = finishes.lifts
       return
     }
+    if (name === 'Sèvres marble') {
+      obj.material = finishes.sevres
+      return
+    }
     if (name === 'cathedral glass') {
       obj.material = finishes.amber
       obj.customDepthMaterial = amberShadow
@@ -201,6 +205,8 @@ export function pavilions(
       }
       obj.material = material
     }
+    // Shapes lit from behind keep the brightness of their paint.
+    if (name.startsWith('lit')) return
     if (processed.has(obj.material)) return
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)

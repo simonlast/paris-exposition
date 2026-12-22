@@ -5,6 +5,7 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
+import { finishFinePlants, openWithoutFinePlants, showFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
@@ -18,6 +19,7 @@ import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
+import { sunOnly } from './renderer/cast'
 import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
@@ -32,7 +34,7 @@ import {
   riverFarFromDeck,
 } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
-import { finishReady, prepareSurfaces } from './renderer/prepare.ts'
+import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -42,6 +44,7 @@ import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
 import { cutters } from './renderer/refine'
+import { keepPictures } from './renderer/keep'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -59,7 +62,8 @@ export async function world(
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
-  const workshop = openWorkshop()
+  const workshop = openWorkshop(!!opening)
+  if (opening) openWithoutFinePlants()
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -113,6 +117,7 @@ export async function world(
   skyLight.layers.enable(masonryLayer)
   skyLight.layers.enable(shopField.layer)
   sun.layers.enable(skyline)
+  sun.layers.enable(sunOnly)
   skyLight.layers.enable(skyline)
   sun.castShadow = true
   const shadowSize = innerWidth * innerHeight * devicePixelRatio ** 2 < 600000 ? 1024 : 4096
@@ -132,6 +137,9 @@ export async function world(
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
+  probe?.begin('unpacking')
+  await workshop.unpacked
+  probe?.end()
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
   const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
@@ -139,7 +147,7 @@ export async function world(
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
-  await workshop
+  await workshop.done
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   sculpture(scene, casts)
@@ -164,18 +172,29 @@ export async function world(
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
+  // Still pictures are drawn at once, so there every picture stays whole.
+  const kept = opening && keepPictures(renderer)
+  probe?.begin('pictures')
+  kept?.look(scene)
+  probe?.end()
+  probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  if (!probe?.apart) {
+  const joined = probe?.apart
+    ? undefined
+    : joinParts(renderer, scene, new URLSearchParams(location.search).has('core'))
+  if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     const core = new URLSearchParams(location.search).get('core')
-    const joined = joinParts(renderer, scene, !!core)
+    for (const { items } of joined.groups)
+      for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
       const { cut, end } = cutters()
       refined = joined.refine(cut, core === 'ready').finally(end)
       if (core === 'ready') await refined
     }
   }
+  probe?.end()
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
@@ -191,12 +210,27 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
+  // The driver compiles on threads of its own. Send the shapes meanwhile, a part
+  // at a time so that the poster keeps moving.
+  if (joined) {
+    probe?.begin('shapes to the card', gl)
+    while (joined.send(48e6)) await new Promise((resolve) => setTimeout(resolve))
+    probe?.end()
+  }
   let [prepareRest]: [(() => void) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
   finishReady(renderer)
   renderer.setRenderTarget(null)
+  // What the first view does without.
+  let sendRest =
+    opening &&
+    (async () => {
+      await workshop.grow()
+      await finishFinePlants()
+      await showFinePlants((mesh) => prepareLate(renderer, scene, camera, mirror, mesh))
+    })
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
@@ -267,6 +301,7 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
+    kept?.step(camera, canvas.height)
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
@@ -417,6 +452,8 @@ export async function world(
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     prepareRest?.()
     prepareRest = undefined
+    if (sendRest) void sendRest()
+    sendRest = undefined
   }
-  return Object.assign(draw, { settled: () => refined })
+  return Object.assign(draw, { settled: () => refined, kept })
 }

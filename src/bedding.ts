@@ -31,6 +31,7 @@ import {
 import swell from './plantSwell.json' with { type: 'json' }
 import { boxShoot, bushDahlia, pillarRose } from './borderFlowers.ts'
 import { petunia, potTrail } from './potPlants.ts'
+import { dapple } from './treeMaterial.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -92,7 +93,7 @@ function shrub(w: Weave, h: Habit) {
       0.1,
       sag * 0.4,
     )
-    w.stem(path, 0.006 + 0.005 * height, 0.002, bark, 0.6, 0.3)
+    w.stem(path, 0.005 + 0.0036 * height, 0.0016, bark, 0.6, 0.3)
     for (let i = 0; i < shoots; i++) {
       const t = bare + (1 - bare) * ((i + 0.8 * w.rnd()) / shoots)
       const { p, d } = along(path, t)
@@ -103,35 +104,43 @@ function shrub(w: Weave, h: Habit) {
       const twig = shoot(w, p, dir, reach, 5, 0.13, (sag + 0.05) * (1.5 - t))
       const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize()
       twig.forEach((q, n) => n && q.addScaledVector(flat, (n % 2 ? 0.012 : -0.012) * reach))
-      if (w.coarse < 3) w.stem(twig, 0.0035, 0.0014, bark, 0.55, 0.4)
+      if (w.coarse < 3) w.stem(twig, 0.003, 0.001, bark, 0.55, 0.4)
       // A whole shoot is young or old, and its last leaf ends it.
       const young = w.rnd()
+      const [lean1, lean2] = [Math.sin(97 * young), Math.cos(61 * young)]
       for (let j = 0; j < leaves; j++) {
         if (!w.keep()) continue
         // Leaves stand by turns left and right of the shoot, all in one layer
         // that faces the light and hangs a little. The foot of the shoot, in
         // the dark, has lost most of its own.
         const end = j === leaves - 1
-        const s = end ? (w.rnd(), 1) : ((j + 0.5 + w.jit(0.22)) / leaves) ** 0.8
+        const s = end ? (w.rnd(), 1) : (Math.max(0.1, j + 0.5 + w.jit(0.62)) / leaves) ** 0.8
         const at = along(twig, 0.12 + 0.88 * s)
         const hand = j % 2 ? 1 : -1
         const point = at.d
           .clone()
-          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.25))
+          .multiplyScalar(0.55 + 0.7 * s * s + w.jit(0.42))
           .addScaledVector(flat, end ? 0 : hand)
-          .add(V(w.jit(0.3), -0.28 + w.jit(0.35), w.jit(0.3)))
+          .add(V(w.jit(0.26), -0.28 + w.jit(0.42), w.jit(0.26)))
           .normalize()
-        const face = V(w.jit(0.45) + 0.45 * Math.cos(b), 1, w.jit(0.45) + 0.45 * Math.sin(b)).normalize()
+        // Each slopes back over the one behind it like a tile, so that none
+        // cuts through its neighbour.
+        const face = V(w.jit(0.14) + 0.3 * lean1 + 0.35 * Math.cos(b), 1, w.jit(0.14) + 0.3 * lean2 + 0.35 * Math.sin(b))
+          .addScaledVector(at.d, 0.5)
+          .normalize()
         const rim = Math.hypot(at.p.x, at.p.z) / Math.max(0.1, 0.55 * spread)
         const access =
           0.13 +
           0.87 *
             smooth((0.62 * at.p.y) / height + 0.45 * rim * (0.6 + 0.4 * depth) - 0.16 * depth + 0.12 * s)
         const old = w.rnd()
-        let c = mix(h.dark, h.fresh, 0.55 * young * young + 0.25 * old * old + 0.2 * s)
+        let c = mix(h.dark, h.fresh, 0.5 * young * young + 0.1 * old * old + 0.4 * s * access)
         if (h.tip) c = mix(c, h.tip, smooth(1.7 * t * s - 0.75 + 0.8 * young + w.jit(0.12)))
         const size = (0.72 + 0.62 * w.rnd()) * (1.08 - 0.4 * s ** 4) * Math.min(1, 0.6 + (0.45 * reach) / (leaves * h.width))
-        w.oval(at.p, point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
+        // The blade stands off the shoot on a stalk of its own.
+        w.stalk = (0.16 + 0.1 * old) * h.length * size
+        w.oval(at.p.addScaledVector(point, w.stalk), point, face, h.length * size, h.width * size, c, access, 0.35 + 0.5 * t)
+        w.stalk = 0
       }
       if (h.bloom && w.rnd() < h.bloom) {
         const end = twig[twig.length - 1]
@@ -289,9 +298,12 @@ function cypress(w: Weave) {
 // A45712S and A46150S. Boughs leave the trunk in loose whorls, sag under
 // their own weight and lift at the ends. Twigs hang from them in curtains, so
 // the crown is a stack of dark shelves with daylight between, not a cone.
-function spruce(w: Weave) {
-  const deep: Rgb = [0.05, 0.072, 0.046],
-    fresh: Rgb = [0.2, 0.245, 0.15]
+// With `free` it is a young cypress left to grow, 3.4 m across: boughs that sweep
+// up in feathery sprays, whole ones missing, and a thin nodding top. A45489,
+// A45514 and the porch of A47096S.
+function spruce(w: Weave, free = false) {
+  const deep: Rgb = free ? [0.022, 0.036, 0.024] : [0.05, 0.072, 0.046],
+    fresh: Rgb = free ? [0.092, 0.118, 0.066] : [0.2, 0.245, 0.15]
   const bark: Rgb = [0.1, 0.075, 0.052]
   const H = 6
   const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.022, 0)
@@ -300,23 +312,26 @@ function spruce(w: Weave) {
     k = 0
   while (y < H - 0.3) {
     const t = y / H
-    const arms = t > 0.8 ? 4 : 5
+    const arms = free ? 4 : t > 0.8 ? 4 : 5
     // Some years were better than others.
     const year = 0.78 + 0.34 * w.rnd()
     for (let i = 0; i < arms; i++) {
       const a = (i * 6.283) / arms + k * 1.1 + w.jit(0.42)
-      const reach = (2.15 * Math.pow(1 - t, 1.05) + 0.13) * year * (0.72 + 0.42 * w.rnd())
+      const reach = free
+        ? (2.25 * Math.pow(1 - t, 1.35) + 0.13) * year * (0.5 + 0.75 * w.rnd())
+        : (2.15 * Math.pow(1 - t, 1.05) + 0.13) * year * (0.72 + 0.42 * w.rnd())
       const root = along(trunk, t).p.add(V(0, w.jit(0.09), 0))
       const out = V(Math.cos(a), 0, Math.sin(a)),
         side = V(-out.z, 0, out.x)
-      const sag = (0.42 - 0.6 * t) * reach
+      const sag = free ? 0.08 * reach : (0.42 - 0.6 * t) * reach,
+        lift = free ? 0.38 + 0.35 * t + w.jit(0.25) : 0
       const bend = w.jit(0.16) * reach
       const bough = (u: number) =>
         root
           .clone()
           .addScaledVector(out, reach * u)
           .addScaledVector(side, bend * u * u)
-          .add(V(0, (t > 0.6 ? 0.3 * reach * u : 0.06 * u) - sag * Math.sin(2.35 * u) * u ** 0.6, 0))
+          .add(V(0, (free ? lift * reach * u ** 1.4 : t > 0.6 ? 0.3 * reach * u : 0.06 * u) - sag * Math.sin(2.35 * u) * u ** 0.6, 0))
       const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
       w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
       const twigs = Math.round(7 + 15 * reach)
@@ -331,9 +346,9 @@ function spruce(w: Weave) {
           .clone()
           .multiplyScalar(0.62 + 0.4 * u)
           .addScaledVector(side, hand * (1.05 - 0.55 * u))
-          .add(V(0, -0.2 - 0.5 * w.rnd() * (1 - 0.7 * t), 0))
+          .add(V(0, free ? 0.5 * w.rnd() - 0.05 : -0.2 - 0.5 * w.rnd() * (1 - 0.7 * t), 0))
           .normalize()
-        const droop = 0.35 + 0.5 * w.rnd()
+        const droop = free ? 0.45 * w.rnd() - 0.15 : 0.35 + 0.5 * w.rnd()
         const n = Math.round(6 + 26 * l)
         for (let q = 0; q < n; q++) {
           if (!w.keep()) continue
@@ -346,7 +361,7 @@ function spruce(w: Weave) {
           const point = dir
             .clone()
             .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.75 - 0.4 * s))
-            .add(V(0, -0.25 - 0.55 * droop * s + w.jit(0.22), 0))
+            .add(V(0, (free ? 0.1 : -0.25) - 0.55 * droop * s + w.jit(0.22), 0))
             .normalize()
           // Out at the end of a bough and up in the crown there is light.
           const access = 0.16 + 0.84 * smooth(1.05 * u * (0.55 + 0.45 * s) + 0.35 * t - 0.12)
@@ -364,7 +379,7 @@ function spruce(w: Weave) {
         }
       }
     }
-    y += 0.3 + 0.14 * w.rnd()
+    y += free ? 0.2 + 0.2 * w.rnd() : 0.3 + 0.14 * w.rnd()
     k++
   }
 }
@@ -723,20 +738,22 @@ const olive: Habit = {
 // Pelargoniums whose leaves are broad, pale and nearly level.
 const broad = {
   shoots: 6,
-  leaves: 11,
-  leaf: 0.052,
+  pale: true,
+  lean: 1.3,
+  leaves: 16,
+  leaf: 0.045,
   height: 0.21,
-  dark: [0.15, 0.205, 0.105],
-  fresh: [0.4, 0.475, 0.285],
+  dark: [0.07, 0.088, 0.046],
+  fresh: [0.265, 0.28, 0.17],
 } as const
 const silver = {
   shoots: 7,
   leaves: 15,
   leaf: 0.043,
   height: 0.27,
-  dark: [0.1, 0.15, 0.065],
-  fresh: [0.24, 0.32, 0.14],
-  margin: [0.5, 0.54, 0.32],
+  dark: [0.06, 0.092, 0.042],
+  fresh: [0.16, 0.2, 0.095],
+  margin: [0.36, 0.37, 0.24],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
@@ -752,33 +769,33 @@ const species = {
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // Broad dark red leaves in low tufts, probably iresine. A47058S.
-  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.05, 0.016, 0.018], fresh: [0.105, 0.034, 0.03] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
+  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Many small heads over the same leaves. A47222.
   cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 1.9, near: 7, coarse: 2, forms: 4 },
   // Green leaves with a wide cream edge (A46203S).
   edged: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 3 }), fine: 2.8, near: 8, coarse: 2.6, forms: 5 },
   edgedLeaf: { grow: (w: Weave) => pelargonium(w, { ...silver, heads: 0 }), fine: 2.8, near: 8, coarse: 2.6, forms: 4 },
-  lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
+  lobelia: { grow: lobelia, fine: 1.8, near: 5.5, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
-  bloodleaf: { grow: bloodleaf, near: 8, coarse: 2.6, forms: 3 },
+  bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
-  feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
+  feather: { grow: feather, fine: 1.7, near: 4.5, coarse: 2.2, forms: 4 },
   // The same tufts in cream and grey-green. A47965S, A47983.
-  creamleaf: { grow: (w: Weave) => feather(w, [0.33, 0.38, 0.2], [0.78, 0.78, 0.54]), near: 6, coarse: 2.2, forms: 4 },
+  creamleaf: { grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]), near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
-  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
+  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
   yew: { grow: yew, reach: 2, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
@@ -1072,6 +1089,7 @@ const species = {
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
@@ -1103,6 +1121,7 @@ const singles = new Set<Species>([
   'leggy',
   'standardRose',
   'spruce',
+  'plume',
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
@@ -1366,7 +1385,7 @@ vec4 leafVeins(vec2 p, bool fan){
     // a net of small ones that shows only at arm's length.
     vein=line(across,.026*(1.15-.8*p.y),aa);
     float slant=abs(fract(3.2*p.y-1.1*across-.6*across*across+.15*step(0.,p.x)+.22*grain(p*vec2(2.5,1.7)+11.))-.5)*.31;
-    vein=max(vein,.4*line(slant,.0055*(1.3-across),aa));
+    vein=max(vein,.8*line(slant,.0075*(1.3-across),aa));
     float net=abs(grain(p*vec2(7.,11.))-.5);
     vein=max(vein,.22*(1.-smoothstep(.0,.09,net))*(1.-smoothstep(.01,.05,aa)));
     puff=smoothstep(0.,.3,across)*(.4+.6*smoothstep(0.,.1,slant));
@@ -1380,7 +1399,7 @@ vec4 leafVeins(vec2 p, bool fan){
 vec3 barkOf(vec2 p){
   float up=(-p.y-.1)*5.555, round=abs(p.x);
   float seen=1.-smoothstep(.002,.012,length(vec2(dFdx(up),dFdy(up))));
-  seen*=1.-smoothstep(.012,.05,fwidth(round));
+  seen*=1.-smoothstep(.05,.17,fwidth(round));
   if(seen<=0.) return vec3(1.,0.,0.);
   float crack=grain(vec2(9.*round+1.5*grain(vec2(4.*round,14.*up)),22.*up));
   float fine=grain(vec2(26.*round,120.*up));
@@ -1551,6 +1570,8 @@ function beddingMaterial(clock: { value: number }) {
           // Uncut grass stays deep green in the shade of the trees (A45691).
           vTone=muted(vTone*grassTone(tuft,mix(.5,1.,mown))*mix(vec3(.64,.76,.66),vec3(1.),mown));
         }
+        // A twig thinner than a pixel would break up into dots.
+        if(abs(kind-2.)<.5 && data.w<.45) transformed+=normalize(normal)*min(.004,.00045*distance(cameraPosition,instanceMatrix[3].xyz));
         if(abs(vPlant.y-3.)<.5) vTone*=instanceColor;
         else if(low<.5) {
           // Plants differ in vigour.
@@ -1592,6 +1613,7 @@ function beddingMaterial(clock: { value: number }) {
         )
     shader.fragmentShader =
       'varying vec2 vStrand;\n' +
+      dapple +
       veins +
       shader.fragmentShader
         .replace(
@@ -1632,7 +1654,7 @@ function beddingMaterial(clock: { value: number }) {
             tissue*=1.+(vPlant.y>.5 ? .1 : .16)*net.z;
           } else if(abs(vPlant.y-2.)<.5 && vPlant.w<-.05){
             vec3 bark=barkOf(vPlant.zw);
-            tissue=mix(tissue,vec3(dot(tissue,vec3(.35)))*vec3(1.25,1.2,1.1),.35*bark.y)*1.15*bark.x;
+            tissue=mix(tissue,vec3(dot(tissue,vec3(.35)))*vec3(1.15,1.12,1.05),.75*bark.y)*bark.x;
             net.yw=bark.yz;
           } else if(petal>.5){
             // Fine lines run out from the claw, where the colour is deepest.
@@ -1641,7 +1663,9 @@ function beddingMaterial(clock: { value: number }) {
             // They wander and fork a little on their way out.
             line+=.45*sin(7.*along+2.3*line)+.3*sin(15.*along-1.1*line);
             // Halfway out each line is joined by a finer one.
-            float rib=max(pow(.5+.5*cos(6.283*line),2.),.7*smoothstep(.35,.6,along)*pow(.5-.5*cos(6.283*line),6.));
+            // Rounding can take a cosine past 1, and pow() of less than nothing is no number.
+            float swing=clamp(cos(6.283*line),-.999,.999);
+            float rib=max(pow(.5+.5*swing,2.),.7*smoothstep(.35,.6,along)*pow(.5-.5*swing,6.));
             // No two lines are equally deep, and none runs the whole way.
             float vary=.55+.45*sin(1.7*line+5.*along+31.*vTone.r);
             tissue*=(1.-mix(.42,.14,smoothstep(.15,.75,along))*seen*vary*rib)*mix(.62,1.05,smoothstep(0.,.6,along));
@@ -1658,7 +1682,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.34+.1*net.z+.12*net.x;`,
+          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x;`,
         )
         // Blades and stalks are too thin to have a dark side.
         .replace(
@@ -1675,7 +1699,7 @@ function beddingMaterial(clock: { value: number }) {
             float leaf=sqrt(length(cross(dx,dy))/max(abs(px.x*py.y-px.y*py.x),1e-9));
             // A blade seen nearly edge-on has too few pixels to show relief.
             float facing=smoothstep(.12,.5,abs(dot(normal,normalize(vViewPosition))));
-            float scale=(petal>.5 ? .002*leaf : blade>.5 ? min(.0005,.012*leaf) : .0008)*net.y*facing;
+            float scale=(petal>.5 ? .002*leaf : blade>.5 ? min(.0009,.02*leaf) : .0008)*net.y*facing;
             vec3 slope=sign(det)*(dFdx(net.w)*r1+dFdy(net.w)*r2)*scale;
             normal=normalize(abs(det)*normal-slope);
           }`,
@@ -1686,6 +1710,8 @@ function beddingMaterial(clock: { value: number }) {
           float open=clamp(vPlant.x,0.,1.);
           #if NUM_DIR_LIGHTS > 0
             float beam=mix(.12,1.,smoothstep(.1,.62,open));
+            float pixel=length(fwidth(vViewPosition));
+            if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
             float facing=dot(normal,directLight.direction);
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
             vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : vec3(.95,1.3,.3)),diffuseColor.rgb*.75,petal);
@@ -1698,14 +1724,14 @@ function beddingMaterial(clock: { value: number }) {
           // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
           reflectedLight.directDiffuse*=mix(1.,.72,turf);
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 1.1 : .5),.06,turf);`,
+          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 2.1 : .5),.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.6,1.9,open*open)*mix(vec3(.88,1.05,.7),vec3(1.),open),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.34,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -1770,8 +1796,9 @@ const ladder = (kind: Species): Level[] => {
 // What the shader needs with every plant: its shade, then where its mesh begins
 // in half metres and how fast the leaves close, or nothing.
 const terms = (kind: Species, level: Level) => [0, 2 * (level.from ?? 0), 64 * (habit(kind)?.fall ?? 0), level.fine && habit(kind) ? (needled.has(kind) ? 128 : 255) : 0]
-const needled = new Set<Species>(['yew', 'cypress', 'spruce'])
+const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
 const shapes = new Map<string, T.BufferGeometry>()
+const shade = new Map<string, Float32Array>()
 function shape(kind: Species, form: number, level: Level) {
   const key = kind + form + level.name
   if (!shapes.has(key)) {
@@ -1781,6 +1808,8 @@ function shape(kind: Species, form: number, level: Level) {
     w.needled = needled.has(kind)
     species[kind].grow(w)
     const [petals, leaves] = (swell as Record<string, number[]>)[kind + level.name] ?? [1, 1]
+    // The two closest levels have the same leaves, and so the same shade.
+    if (w.steady) shade.set(kind + form, w.hollow(shade.get(kind + form)))
     w.swell(petals, leaves)
     shapes.set(key, w.geometry('Bedding · ' + kind))
   }
@@ -1792,15 +1821,40 @@ export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
     ladder(kind).map((level) => ({ kind, form, level })),
   ).flat(),
 )
-export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(kind, form, level))
-export const keepPlants = (grown: T.BufferGeometry[]) =>
-  nursery.forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
+// Every plant grows by itself, so several workers can share them. Dealt out in
+// turn, because the levels of one plant differ most in how long they take.
+// `fine` asks for those within arm's reach alone, or for the others.
+const dealt = (share: number, of: number, fine?: boolean) =>
+  nursery.filter(({ level }) => fine === undefined || fine === !!level.fine).filter((_, i) => i % of === share)
+export const raisePlants = (share = 0, of = 1, fine?: boolean) =>
+  dealt(share, of, fine).map(({ kind, form, level }) => shape(kind, form, level))
+export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1, fine?: boolean) =>
+  dealt(share, of, fine).forEach(({ kind, form, level }, i) => shapes.set(kind + form + level.name, grown[i]))
+
+// The plants within arm's reach are a sixth of all triangles, and the visitor
+// starts away from any. The site opens without them. The next lighter plant
+// stands in until its bed has them.
+let finePlantsLater = false
+export const openWithoutFinePlants = () => void (finePlantsLater = true)
+// Call when they have grown. `prepare` gets one, to have its shader ready.
+type Prepare = (mesh: T.Mesh) => Promise<unknown>
+let admit: ((prepare: Prepare) => Promise<void>) | undefined
+export const showFinePlants = (prepare: Prepare) => admit?.(prepare)
+// Those that no worker could grow, one at a time between frames.
+export async function finishFinePlants() {
+  for (const { kind, form, level } of nursery) {
+    if (!level.fine || shapes.has(kind + form + level.name)) continue
+    await new Promise((resolve) => setTimeout(resolve))
+    shape(kind, form, level)
+  }
+}
 
 type Plot = { matrices: Float32Array; colours: Float32Array; shades: Uint8Array }
 // Plants of one plot that a visitor can see singly. Each takes the detail its
 // own distance asks for, so that no bed changes all at once.
 class Close {
-  levels: T.InstancedMesh[]
+  // The first may still be on its way.
+  levels: (T.InstancedMesh | undefined)[]
   until: number[]
   whole: Plot
   // Its plants within the plot.
@@ -1808,7 +1862,7 @@ class Close {
   chosen: Int8Array
   last = V(Infinity, 0, 0)
   zoom = 1
-  constructor(levels: T.InstancedMesh[], until: number[], whole: Plot, own: number[]) {
+  constructor(levels: (T.InstancedMesh | undefined)[], until: number[], whole: Plot, own: number[]) {
     this.levels = levels
     this.until = until
     this.whole = whole
@@ -1816,7 +1870,22 @@ class Close {
     this.chosen = new Int8Array(own.length).fill(-1)
   }
   hide() {
-    for (const mesh of this.levels) mesh.visible = false
+    for (const mesh of this.levels) if (mesh) mesh.visible = false
+  }
+  // Take the finest plants once none stands so near that a visitor could see it
+  // change, or while the visitor moves too fast to.
+  take(mesh: T.InstancedMesh, eye: T.Vector3, zoom: number) {
+    const { matrices } = this.whole
+    const reach = (1.12 * this.until[0]) / zoom
+    const seen = this.own.some((k) => {
+      const o = 16 * k
+      return Math.hypot(matrices[o + 12] - eye.x, matrices[o + 13] - eye.y, matrices[o + 14] - eye.z) < reach
+    })
+    if (seen && eye.distanceTo(this.last) < 1) return false
+    this.levels[0] = mesh
+    this.last.setScalar(Infinity)
+    this.chosen.fill(-1)
+    return true
   }
   show(eye: T.Vector3, zoom: number) {
     // Nothing changes until the visitor has taken part of a step.
@@ -1825,12 +1894,13 @@ class Close {
       this.zoom = zoom
       this.sort(eye)
     }
-    for (const mesh of this.levels) mesh.visible = mesh.count > 0
+    for (const mesh of this.levels) if (mesh) mesh.visible = mesh.count > 0
   }
   // Its plants drawn with their full leaves.
   within(out: Plant[]) {
-    const mesh = this.levels[0],
-      shape = mesh.geometry
+    const mesh = this.levels[0]
+    if (!mesh) return
+    const shape = mesh.geometry
     const full = (mesh.geometry.getAttribute('dim') as T.BufferAttribute).array[3]
     if (!mesh.visible || !full) return
     for (let i = 0; i < this.own.length; i++) {
@@ -1850,12 +1920,14 @@ class Close {
       let level = until.findIndex((d) => distance < d)
       // Someone standing at the limit should not see a plant change its mind.
       if (was >= 0 && level > was && distance < 1.12 * until[was]) level = was
+      if (!level && !this.levels[0]) level = 1
       if (level === was) continue
       chosen[i] = level
       changed = true
     }
     if (!changed) return
     for (const [level, mesh] of this.levels.entries()) {
+      if (!mesh) continue
       const at = mesh.instanceMatrix.array as Float32Array,
         colour = mesh.instanceColor!.array as Float32Array
       const dim = mesh.geometry.getAttribute('dim') as T.BufferAttribute
@@ -1893,6 +1965,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   sown.length = 0
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)
+  const waiting: { bed: Close; ball: T.Sphere; build: () => T.InstancedMesh; mesh?: T.InstancedMesh }[] = []
+  let ready = 0
   const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; end: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
@@ -1972,7 +2046,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     const nearby = steps.slice(0, -2)
     const near = Array.from({ length: forms }, (_, f) => {
       const own = plants.map((_, i) => i).filter((i) => i % forms === f)
-      const levels = nearby.map((level) => {
+      const build = (level: Level) => {
         const mesh = field(kind, forms > 1 ? f : form, level, own.length)
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
         mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * own.length), 3)
@@ -1984,13 +2058,17 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         mesh.visible = false
         scene.add(mesh)
         return mesh
-      })
-      return new Close(
+      }
+      const late = finePlantsLater && !!nearby[0].fine && own.length > 0
+      const levels = nearby.map((level, i) => (late && !i ? undefined : build(level)))
+      const bed = new Close(
         levels,
         nearby.map((level) => level.until),
         plot,
         own,
       )
+      if (late) waiting.push({ bed, ball, build: () => build(nearby[0]) })
+      return bed
     }).filter(({ own }) => own.length)
     drawn.push({ near, sketches, ball, end: small.has(kind) ? 120 : 180 })
   }
@@ -2018,8 +2096,18 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     grassLevel,
   )
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
-  return (eye: T.Vector3, zoom = 1) => {
+  const show = (eye: T.Vector3, zoom = 1) => {
     roam(eye)
+    // Once their plants have grown: the beds round the visitor, then a few others a frame.
+    for (let i = ready - 1, others = 0; i >= 0; i--) {
+      const next = waiting[i]
+      const far = zoom * (eye.distanceTo(next.ball.center) - next.ball.radius) >= close
+      if (far && !next.mesh && ++others > 6) continue
+      next.mesh ??= next.build()
+      if (!next.bed.take(next.mesh, eye, zoom)) continue
+      waiting.splice(i, 1)
+      ready--
+    }
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
       const level = grassLevel(eye.distanceTo(center) - radius)
@@ -2046,4 +2134,10 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       within.sort(eye, plants)
     }
   }
+  admit = async (prepare) => {
+    if (!waiting.length) return
+    await prepare((waiting[0].mesh = waiting[0].build()))
+    ready = waiting.length
+  }
+  return show
 }

@@ -9,7 +9,8 @@ import * as T from 'three'
 export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
     [-216, 52.8],
-    [-140, 85.77],
+    // The low quay runs on past plots 54 and 53 to the Concorde.
+    [-180, 355],
     [-526.8, -364.6],
   ])
   checkBankCoverage(scene)

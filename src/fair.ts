@@ -47,11 +47,14 @@ export const outline: readonly Point[] = [
   [181.3, -241.1],
   [284.6, -200.8],
   [331, -181.9],
-  [405, -181.9],
-  [408, -120],
+  [414, -181.9],
+  [417, -120],
   [355, -110],
-  // Across the river, and the quay below the Pavillon du Vitrail
-  [186, 36],
+  // Across the river to the white boards that closed the low quay in
+  // A-144_0029, and back under the street to the boards of plan V
+  [314.4, 20],
+  [317, 45.5],
+  [186, 58.8],
   [186, 62],
   // The street before the Porte d'Orsay, where A45693S was taken
   [168, 78],
@@ -227,7 +230,18 @@ export const sections: readonly Section[] = [
       [106.2, 71.7],
       [131.5, 69.3],
       [186, 61.5],
-      [186, 41],
+      [186, 59.2],
+    ],
+  },
+  {
+    name: 'Low quay, east',
+    kind: 'boards',
+    height: 2.3,
+    sure: 3,
+    from: 'A-144_0029',
+    line: [
+      [314.9, 22],
+      [316, 34.8],
     ],
   },
   {

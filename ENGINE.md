@@ -302,6 +302,8 @@ The [blue boat](src/quayBoat.ts) puts flat deck lights and the landing in separa
 
 ### Loading
 
+Every build ships the heavy pavilions ready-made: [shapes.mjs](tools/shapes.mjs) runs the jobs of [jobs.ts](src/workshop/jobs.ts) and stores the results without loss, and the workers in [workshop](src/workshop/index.ts) unpack them. Then it puts the whole fair together once and keeps the remaining reliefs, and whatever passes through `made()` in [made.ts](src/workshop/made.ts). The files follow from the source, so nothing has to be baked or committed. The first build after a change to a shape takes about a minute longer. `npm run check:ready` proves that the files change nothing. While developing, and when a file does not arrive, the workers build as described next.
+
 Heavy pavilions are built by the workers in [workshop](src/workshop/index.ts). A job in [jobs.ts](src/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
 
 Meanwhile `promenade()` in [district.ts](src/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
@@ -321,6 +323,7 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - Make a new finish a branch or a uniform of an existing program, as [italy/materials.ts](src/italy/materials.ts) and [cours/materials.ts](src/cours/materials.ts) do. A number in `defines`, or a missing map, makes a new program. For a missing normal map, give a shared one and set `normalScale` to zero.
 - [alike.ts](src/renderer/alike.ts) evens out finishes that differ only in maps, vertex colours and number formats. It does so by itself for plain finishes and for code that never asks which maps are there (`USE_MAP` and the like).
 - Reuse an existing vertex layout. Do not store colours as floats in one mesh and as bytes in the next.
+- [blend.ts](src/renderer/blend.ts) lets joined finishes share a program even when their code differs. It lays the shaders beside each other statement by statement and puts what only some of them say behind a switch. Builders write `onBeforeCompile` as before. A finish keeps a program of its own when it is see-through, `BackSide`, flat-shaded or physical, when its vertex layout differs, when it drops pixels and the others do not, when more than 160 statements differ, or when one name means two things in two finishes.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](src/treeCrown.ts). Each step rate is a layout of its own.
 
 ### What walls hide
@@ -353,10 +356,25 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 - After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
 - To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
 - Finishes that differ only in `side` share a program when joined.
+- A joined part may only change the state of the card through `renderer.state`. Told directly, the card and three's record drift apart, and the next picture shows the backs of walls.
+- Normals are kept as four short numbers, whatever the builder made.
 - The lists of a group hold every piece of the fair, but only the stretches with something in view go to the card. A piece left out costs it almost as much as a small one that is drawn.
 - A place can come later: `joinParts(renderer, scene, fine, true)` joins what is there, and `joinedIn(scene).add(place)` joins the rest, with the same finishes and so without compiling. `send(bytes)` puts part of its shapes on the card and tells how much is left, `show()` draws it. Call `forget()` after the last place. Each place adds its own groups and so draw calls, so prefer a few large places.
-- `npm run check:joined` finds parts that are lost, drawn twice or not whole.
+- `npm run check:joined` finds parts that are lost, drawn twice or not whole, and compares six views.
 - To compare, set `renderProbe.apart = true` before the scene opens. Everything is then drawn one by one. `node tools/joinedCost.mjs --gpu` times both.
+
+### Simpler shapes far off
+
+[tiers.ts](src/renderer/tiers.ts) makes up to four simpler versions of every template of the south esplanade, by moving its corners onto a grid. A rod or slat thinner than the grid used to collapse to a line. A row of them is far larger than one, so chair backs, balusters and wire cages lost their parts beyond 28 m. A surface that would lose more than a sixth of its area now takes a finer grid, and stays whole when none will do. `tests/tiers.test.mjs` checks a thin rod at several angles.
+
+### Pictures at the size they are seen
+
+A picture of 2,048 dots on a sign that fills 200 pixels needs only its smaller sizes. [keep.ts](src/renderer/keep.ts) keeps each picture on the card at the size that the nearest thing using it can show, and fetches the finer sizes as the visitor comes closer. Fair pictures loaded through `Pictures` or `fetchPicture` take part by themselves.
+
+- The most stretched part of a shape decides, so an atlas with one enlarged swatch stays large. Give enlarged parts their own picture.
+- A picture stays whole when its finish cuts holes with it, when it is filled again later, when its coordinates are turned, or when the shader reads it in a way that [reads.ts](src/renderer/reads.ts) cannot follow.
+- Finer sizes are asked for one second ahead of the walk, and for the end of a flight when it starts. One that comes late sharpens gently.
+- It never drops sizes while the pictures fit in 350 MB. Tools that open the scene without a start view keep everything whole.
 
 ### Profiling the first build
 

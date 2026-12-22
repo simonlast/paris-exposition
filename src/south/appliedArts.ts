@@ -1,6 +1,7 @@
 // Pavillon de la Société de l'Art appliqué aux métiers, plot 18. The south
 // front comes from A47971S at 118 px to the metre, a scale checked against the
-// door. That plate stops at the corners; the other three sides are inferred.
+// door. The west side comes from A46722S, and the plan of the roof and the back
+// from the air photograph. The east and north walls are inferred from those two.
 import * as T from 'three'
 import * as kit from '../kit.ts'
 import { both } from '../kit.ts'
@@ -35,17 +36,24 @@ const hedge = (x: number, y: number, z: number, w: number, h: number, d: number)
 const wall = 0xebe7de,
   pale = 0xf3efe7,
   shade = 0xc2bcb0,
-  slate = 0xa7a9ac,
+  slate = 0x8b9098,
   iron = 0x4a4540
 const base = 0.35,
-  front = 7.7
+  front = 7.7,
+  // The north face, and the crossing of the roof between the two.
+  back = 10.2,
+  mid = -1.83
 
-const slates = (u: number, v: number) =>
-  mix(
-    slate,
-    0x94979c,
-    noise(u * 7.3, v * 9.1) + (Math.abs(v * 6.2 - Math.round(v * 6.2)) < 0.2 ? -0.7 : 0),
+// Courses of the great roof: a dark line under each and a tone for each slate.
+const courses = (x: number, y: number) => {
+  const row = Math.floor(y * 4.6),
+    f = y * 4.6 - row
+  return mix(
+    mix(slate, 0x7a8089, 0.75 * noise(Math.floor(x * 2.6 + (row % 2) / 2) * 3.1, row * 5.7)),
+    0x5d636c,
+    0.7 * ease(0.3, 0, f),
   )
+}
 // Flutes 1 m wide, ten to the metre, 1 m tall and ready to stretch.
 const flute = () =>
   sheet(
@@ -224,6 +232,7 @@ function balustrade(w: number) {
 }
 
 // Half width of the gable at a height above the eaves, read down the coping.
+const sideWindows = [-1.24, -0.62, 0, 0.62, 1.24]
 const slope: [number, number][] = [
   [2.86, 5.5],
   [2.6, 5.5],
@@ -236,12 +245,31 @@ const slope: [number, number][] = [
   [0.13, 8.56],
   [0, 8.6],
 ]
-function gable() {
+// The side gables are narrower, with a row of five windows over a broad door.
+const narrow = 0.86
+function gable(flank = false) {
+  const q = flank ? narrow : 1
+  const edge = slope.map(([x, y]) => [x * q, y] as [number, number])
   const shape = new T.Shape()
-  shape.moveTo(-2.62, base)
-  shape.lineTo(2.62, base)
-  for (const [x, y] of slope.slice(1)) shape.lineTo(x, y)
-  for (const [x, y] of slope.slice(1, -1).reverse()) shape.lineTo(-x, y)
+  shape.moveTo(-2.62 * q, base)
+  shape.lineTo(2.62 * q, base)
+  for (const [x, y] of edge.slice(1)) shape.lineTo(x, y)
+  for (const [x, y] of edge.slice(1, -1).reverse()) shape.lineTo(-x, y)
+  if (flank)
+    for (const [x, w, y0, y1] of [
+      ...sideWindows.map((x) => [x, 0.49, 3.83, 4.83]),
+      [0, 3, base + 0.01, 3],
+    ])
+      shape.holes.push(
+        new T.Path(
+          [
+            [-1, y0],
+            [-1, y1],
+            [1, y1],
+            [1, y0],
+          ].map(([k, y]) => new T.Vector2(x + (k * w) / 2, y)),
+        ),
+      )
   const face = painted(
     new T.ExtrudeGeometry(shape, { depth: 0.42, bevelEnabled: false }).translate(0, 0, -0.42),
     wall,
@@ -249,7 +277,7 @@ function gable() {
   const parts = [face]
   // Broad rolled coping, ending in an upturned lip beyond the wall.
   for (const s of both) {
-    const line = [[2.98, 5.62] as [number, number], ...slope]
+    const line = [[2.98 * q, 5.62] as [number, number], ...edge]
     parts.push(
       sheet(
         line.length - 1,
@@ -329,6 +357,15 @@ function gable() {
   }
   for (const y of [7.22, 5.86])
     parts.push(painted(new T.TorusGeometry(0.13, 0.018, 5, 18).translate(0, y, 0.01), pale))
+  if (flank) {
+    // Dark rooms behind the openings, the course under the windows and glazing bars.
+    parts.push(
+      slab(0, base, -0.38, 3.9, 4.6, 0.04, 0x0b0a09),
+      slab(0, 3.62, 0.03, 3.3, 0.09, 0.12, pale),
+    )
+    for (const x of sideWindows) parts.push(slab(x, 3.83, -0.2, 0.03, 1, 0.04, 0x6b5a4c))
+    for (const x of [-0.75, 0, 0.75]) parts.push(slab(x, base, -0.3, 0.06, 2.65, 0.06, 0x2a211b))
+  }
   return fuse(...parts)
 }
 // Bell-shaped fish-scale roof over the bay.
@@ -407,22 +444,25 @@ function bayRoof() {
     ),
   )
 }
-// The main roof is one narrow slated arm from end to end, steep on both sides,
-// which swells into an eight-sided hub where the gables cross it. Its ridge was
-// measured twice, from A47971S and A45557S (within 0.4 m of each other), and the
-// air photograph gives its width. Metres from the middle and height, before K.
+// Four narrow slated arms, steep on both sides, run from the gables and swell
+// into a broad hub. The ridge was measured twice, from A47971S and A45557S
+// (within 0.4 m of each other), and A46722S shows the north and south arms with
+// the same curve. The air photograph gives the width and the length of each arm.
+// Metres from the middle and height, before K.
 const ridgeLine = new T.CatmullRomCurve3(
   [
-    [0, 9.75],
-    [1.6, 9.12],
-    [2.5, 8.68],
+    [0, 9.45],
+    [0.9, 9.36],
+    [1.8, 9.06],
+    [2.6, 8.62],
     [3.9, 8.03],
     [5.3, 7.7],
     [7.4, 7.5],
   ].map(([x, y]) => new T.Vector3(x / K, y / K, 0)),
 )
 const roofEnd = 7.4 / K
-function mainRoof() {
+// One slope of a ridge that reaches `from` one way and `to` the other.
+function arm(from: number, to: number, wings = false) {
   const spine = Array.from({ length: 61 }, (_, i) => ridgeLine.getPoint(i / 60))
   const ridge = (x: number) => {
     const d = Math.abs(x)
@@ -435,48 +475,55 @@ function mainRoof() {
     return p.y + ((q.y - p.y) * (d - p.x)) / Math.max(1e-6, q.x - p.x)
   }
   return sheet(
-    110,
-    44,
+    120,
+    100,
     (u, v) => {
-      const x = (u - 0.5) * 2 * roofEnd * 0.999,
+      const along = (u - 0.5) * 2,
+        x = along * roofEnd * 0.999,
         deep = (2.3 + 1.7 * ease(4.3, 2.3, Math.abs(x) * K)) / K
-      return [x, 3.85 + (ridge(x) - 3.85) * (v ** 0.93 * 0.9 + 0.1 * v ** 3), deep * (1 - v)]
+      const reach = along * (along < 0 ? from : to),
+        rise = v ** 0.93 * 0.9 + 0.1 * v ** 3,
+        // Beyond the main walls the slates stop on the returns of the side gables.
+        wing = wings ? ease(7.75, 7.9, Math.abs(reach)) : 0,
+        foot = 3.85 + 1.5 * wing
+      return [reach, foot + (ridge(x) - foot) * rise, (deep + (2.36 - deep) * wing) * (1 - v)]
     },
-    (x, y) => slates(x, y),
+    (x, y) => courses(x, y),
     false,
   )
 }
-function crossRoof() {
-  const parts: T.BufferGeometry[] = []
-  for (const s of both)
-    parts.push(
-      sheet(
-        40,
-        30,
-        (u, v) => [s * 3.5 * (1 - v) ** 1.15, 4.9 + 3.45 * v ** 1.1, (u - 0.5) * 14.4],
-        (_x, y, z) => slates(z, y),
-        s < 0,
-      ),
-    )
-  return fuse(...parts)
-}
+// Gabled dormers at the corners of the hub, between the arms. Their ridges
+// climb into the hub.
 function dormer() {
-  const parts: T.BufferGeometry[] = []
-  const tri = new T.Shape([new T.Vector2(-0.62, 0), new T.Vector2(0.62, 0), new T.Vector2(0, 2.05)])
-  parts.push(painted(new T.ShapeGeometry(tri), wall))
+  const w = 1.38,
+    h = 3.15
+  const parts = [
+    painted(
+      new T.ShapeGeometry(
+        new T.Shape([
+          new T.Vector2(-w * 0.93, 0),
+          new T.Vector2(w * 0.93, 0),
+          new T.Vector2(0, h * 0.94),
+        ]),
+      ),
+      wall,
+    ),
+    // The shallow arch that A46722S just shows in the middle of the face.
+    painted(new T.TorusGeometry(0.42, 0.04, 5, 16, Math.PI).translate(0, 0.35, 0.01), shade),
+  ]
   for (const s of both) {
     parts.push(
       sheet(
-        12,
+        16,
         20,
-        (u, v) => [s * 0.72 * (1 - v), 2.2 * v, 0.14 - 3.4 * u],
-        (_x, y, z) => slates(z, y),
+        (u, v) => [s * w * (1 - v), h * v + 1.1 * u * v, 0.16 - 3.2 * u],
+        (_x, y, z) => courses(z, y),
         s < 0,
       ),
-    )
-    parts.push(
       painted(
-        new T.BoxGeometry(0.075, 2.32, 0.09).rotateZ(s * 0.316).translate(s * 0.36, 1.09, 0.12),
+        new T.BoxGeometry(0.09, Math.hypot(w, h), 0.12)
+          .rotateZ(s * Math.atan2(w, h))
+          .translate((s * w) / 2, h / 2 - 0.03, 0.12),
         0x4c4140,
       ),
     )
@@ -582,6 +629,8 @@ function rail(x0: number, x1: number) {
   relief('ama-rail' + w.toFixed(1), () => balustrade(w), (x0 + x1) / 2, 3.95, -0.02, 1, 1, 1, 0xffffff)
 }
 function bay() {
+  box(0, 0, 0.47, 3.98, base, 0.98, shade)
+  for (const s of both) group(s * 2.27, 0, 0.44, s * -58, () => box(0, 0, 0, 1.08, base, 0.14, shade))
   box(0, base, 0.45, 3.96, 0.7, 0.92, wall)
   box(0, 3.5, 0.45, 3.96, 0.62, 0.92, wall)
   // Splayed returns at either end of the bay.
@@ -607,20 +656,30 @@ function bay() {
 
 export function appliedArts() {
   // The front stops at 7.1 m west; the chamfer carries the east side to 7.9.
+  // The west side stands out as far about its gable, and a corner is cut from
+  // the north-east.
   const half = 7.1,
-    side = 7.9
-  // The solid behind the elevations: two corners are cut and two are stepped.
+    side = 7.9,
+    // The two side gables stand on walls of their own, 1.4 m further out.
+    out = 9.3,
+    west: [number, number] = [-7, 3.7],
+    notch: [number, number] = [6.9, -9]
   const slice = (y: number, h: number, out: number, tone: number) => {
-    const half: [number, number][] = [
+    const ring = [
       [5.55, front],
       [side, front - 1.9],
-      [side, -5.8],
-      [7.1, -5.8],
-      [7.1, -front],
+      [side, notch[1]],
+      [notch[0], notch[1]],
+      [notch[0], -back],
+      [-half, -back],
+      [-half, west[0]],
+      [-side, west[0]],
+      [-side, west[1]],
+      [-half, west[1]],
+      [-half, front],
     ]
-    const ring = [...half, ...half.map(([x, z]) => [-x, -z] as [number, number])]
     const shape = new T.Shape(
-      ring.map(([x, z]) => new T.Vector2(x + Math.sign(x) * out, -z - Math.sign(z) * out)),
+      ring.map(([x, z]) => new T.Vector2(x + Math.sign(x) * out, -z - Math.sign(z - mid) * out)),
     )
     return painted(
       new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false })
@@ -641,76 +700,101 @@ export function appliedArts() {
     1,
     0xffffff,
   )
-  for (const s of both) {
-    box(-s * 7.0, base, s * 6.65, 0.2, 3.45, 2.1, wall)
-    box(-s * 7.5, base, s * 5.7, 0.8, 3.45, 0.2, wall)
+  const post = (x: number, z: number) => {
+    box(x, base, z, 0.27, 4.98, 0.3, pale)
+    box(x, base + 4.98, z, 0.31, 0.06, 0.34, pale)
   }
-  for (const face of [0, 180])
-    group(0, 0, 0, face, () => {
-      group(0, 0, front, 0, () => {
-        elevation(-half, -2.62, [-5.68, -3.35, 1.03, 3.27])
-        elevation(2.62, 5.55, [3.14, 4.55, base + 0.06, 2.99])
-        relief('ama-gable', gable, 0, 0, 0, 1, 1, 1, 0xffffff)
-        bay()
-        rail(-half, -2.65)
-        rail(2.65, 5.38)
-        for (const x of [-half, 5.5]) {
-          box(x, base, 0, 0.27, 4.98, 0.3, pale)
-          box(x, base + 4.98, 0, 0.31, 0.06, 0.34, pale)
-        }
+  // Plain wall with its cornice, face at z = 0.
+  const plain = (x0: number, x1: number) => {
+    box((x0 + x1) / 2, base, -0.12, x1 - x0, 3.45, 0.24, wall)
+    box((x0 + x1) / 2, 3.78, 0.05, x1 - x0, 0.16, 0.24, pale)
+  }
+  group(0, 0, front, 0, () => {
+    elevation(-half, -2.62, [-5.68, -3.35, 1.03, 3.27])
+    elevation(2.62, 5.55, [3.14, 4.55, base + 0.06, 2.99])
+    relief('ama-gable', gable, 0, 0, 0, 1, 1, 1, 0xffffff)
+    bay()
+    rail(-half, -2.65)
+    rail(2.65, 5.38)
+    for (const x of [-half, 5.5]) post(x, 0)
+  })
+  // Chamfered corner, with the return rail that recedes in the plate.
+  group(5.55 + 1.175, 0, front - 0.95, -38.95, () => {
+    plain(-1.51, 1.51)
+    rail(-1.48, 1.48)
+  })
+  // The north side is taken to repeat the front.
+  group(0, 0, -back, 180, () => {
+    elevation(-notch[0], -2.62, [-5.68, -3.35, 1.03, 3.27])
+    elevation(2.62, half, [3.9, 5.3, 1.03, 3.27])
+    relief('ama-gable', gable, 0, 0, 0, 1, 1, 1, 0xffffff)
+    bay()
+    rail(-notch[0], -2.65)
+    rail(2.65, half)
+    for (const x of [-notch[0], half]) post(x, 0)
+  })
+  const foot = 2.62 * narrow
+  // West, seen in A46722S. Along the wall x runs south.
+  group(0, 0, 0, 90, () => {
+    group(0, 0, side, 0, () => {
+      group(mid, 0, 0, 0, () => {
+        relief('ama-side-gable', () => gable(true), 0, 0, out - side, 1, 1, 1, 0xffffff)
+        // Its two returns, and the flat roof behind the slates.
+        for (const s of both) box(s * (foot - 0.12), base, 0.45, 0.24, 5.1, 1.1, wall)
+        box(0, 0, 0.71, 2 * foot + 0.12, base, 1.52, shade)
       })
-      // Chamfered corner, with the return rail that recedes in the plate.
-      group(5.55 + 1.175, 0, front - 0.95, -38.95, () => {
-        box(0, base, -0.12, 3.02, 3.45, 0.24, wall)
-        box(0, 3.78, 0.05, 3.02, 0.16, 0.24, pale)
-        rail(-1.48, 1.48)
-      })
+      elevation(west[0], mid - foot, [-6.1, -4.7, 1.03, 3])
+      elevation(mid + foot, west[1], [1, 2.4, 1.03, 3])
+      rail(west[0], mid - foot)
+      rail(mid + foot, west[1])
+      for (const x of west) post(x, -0.05)
     })
-  for (const face of [90, 270])
-    group(0, 0, 0, face, () => {
-      group(0, 0, side, 0, () => {
-        elevation(-5.8, 0, [-4.1, -1.8, 1.03, 3.27])
-        elevation(0, 5.8, [1.8, 4.1, 1.03, 3.27])
-        // White end parapet closing the slates.
-        relief(
-          'ama-end',
-          () => {
-            const s = new T.Shape(
-              [
-                [-2.85, 3.8],
-                [2.85, 3.8],
-                [0.5, 8.62],
-                [-0.5, 8.62],
-              ].map(([x, y]) => new T.Vector2(x, y)),
-            )
-            return painted(
-              new T.ExtrudeGeometry(s, { depth: 0.45, bevelEnabled: false }).translate(
-                0,
-                0,
-                roofEnd - side - 0.25,
-              ),
-              pale,
-            )
-          },
-          0,
-          0,
-          0,
-          1,
-          1,
-          1,
-          0xffffff,
-        )
-        for (const x of [-4.2, -1.4, 1.4, 4.2]) rail(x - 1.365, x + 1.365)
-      })
+    group(0, 0, half, 0, () => {
+      plain(west[1], front)
+      plain(-back, west[0])
+      rail(west[1] + 0.1, front - 0.1)
+      rail(-back + 0.1, west[0] - 0.1)
     })
-  for (const b of [0, 180]) relief('ama-roof', mainRoof, 0, 0, 0, 1, 1, 1, 0xffffff, b)
-  relief('ama-cross', crossRoof, 0, 0, 0, 1, 1, 1, 0xffffff)
-  for (const s of both)
-    for (const face of [0, 180])
-      group(0, 0, 0, face, () =>
-        relief('ama-dormer', dormer, s < 0 ? -4.0 : 3.45, 5.5, 3.9, 1.17, 1.17, 0.9, 0xffffff),
+  })
+  for (const [z, turn] of [
+    [west[1], 0],
+    [west[0], 180],
+  ])
+    group(-(half + side) / 2, 0, z, turn, () => plain(-0.4, 0.4))
+  // East, taken to be the same but in one plane. Along the wall x runs north.
+  group(0, 0, 0, 270, () => {
+    group(0, 0, side, 0, () => {
+      group(-mid, 0, 0, 0, () => {
+        relief('ama-side-gable', () => gable(true), 0, 0, out - side, 1, 1, 1, 0xffffff)
+        // Its two returns, and the flat roof behind the slates.
+        for (const s of both) box(s * (foot - 0.12), base, 0.45, 0.24, 5.1, 1.1, wall)
+        box(0, 0, 0.71, 2 * foot + 0.12, base, 1.52, shade)
+      })
+      elevation(-5.8, -mid - foot, [-3.9, -2, 1.03, 3.27])
+      elevation(-mid + foot, -notch[1], [5.5, 7.6, 1.03, 3.27])
+      rail(-5.8, -mid - foot)
+      rail(-mid + foot, -notch[1])
+      for (const x of [-mid + foot, -notch[1]]) post(x, -0.05)
+    })
+    group(0, 0, notch[0], 0, () => plain(-notch[1], back))
+  })
+  group((notch[0] + side) / 2, 0, notch[1], 180, () => plain(-0.5, 0.5))
+
+  const south = front - mid - 0.3,
+    north = back + mid - 0.3,
+    across = out - 0.3
+  for (const b of [0, 180])
+    relief('ama-roof', () => arm(across, across, true), 0, 0, mid, 1, 1, 1, 0xffffff, b)
+  relief('ama-roof-west', () => arm(north, south), 0, 0, mid, 1, 1, 1, 0xffffff, 90)
+  relief('ama-roof-east', () => arm(south, north), 0, 0, mid, 1, 1, 1, 0xffffff, 270)
+  // Four dormers turn a third of the way toward the corners: A47971S sees the
+  // southern pair aslant and A46722S sees the south-western one nearly square.
+  for (const w of both)
+    for (const s of both)
+      group(w * 3.75, 0, mid + s * 3.8, -w * (90 - s * 32), () =>
+        relief('ama-dormer', dormer, 0, 5.3, 0, 1, 1, 1, 0xffffff),
       )
-  box(1.5, 9.6, 0.4, 0.1, 2.2, 0.1, pale)
+  box(1.5, 9.4, mid + 0.2, 0.1, 2.4, 0.1, pale)
   // A47971S and A45557S disagree by about 0.6 m here. This lies between them.
   relief('ama-rotunda', rotunda, 6.6, 0, 7.2, 1.08, 1.03, 1.08, 0xffffff)
   hedge(8.1, 0, 8.75, 2.6, 0.7, 0.6)

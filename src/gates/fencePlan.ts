@@ -65,12 +65,16 @@ export const runs = {
     [120, 245],
     [95, 245.5],
   ],
-  // Plan V as far as x 132, then along the trees to the quay wall.
+  // Plan V as far as x 118. The pavement beyond lies open in A45693S, with two
+  // booths on it, so the boards step back behind them and the trees. The plan
+  // carries this line across the low quay, where A-144_0029 shows none.
   'Fence Orsay': [
     [106.2, 71.7],
-    [131.5, 69.3],
-    [186, 61.5],
-    [186, 41],
+    [118.6, 70.5],
+    [118.35, 66.6],
+    [150, 63.45],
+    [186, 59.85],
+    [186, 59.2],
   ],
   // Back of the gardens towards the Champs-Élysées, plan VI. The galleries and
   // the pavilion that filled two of these lengths are not built, so the boards
@@ -99,7 +103,8 @@ export const runs = {
   'Fence behind the club': [
     [129, -218.9],
     [126.4, -221.1],
-    [124.1, -220.3],
+    // Plan VI runs on to (65.5, -196). Our plot 63b still stands in the way there.
+    [86, -204.4],
   ],
   // West side, along the avenue Victor-Emmanuel III, plan VII.
   // The boards start at the wall of the Grand Palais.

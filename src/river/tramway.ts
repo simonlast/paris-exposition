@@ -2,17 +2,19 @@ import * as T from 'three'
 import { beam, box, both, drum, finish, groundBox, quayBox, relief, stone, trim } from '../kit.ts'
 import { lcg } from '../backdrop/haze.ts'
 import { farBank } from '../model.ts'
+import trunks from '../northTrees.json' with { type: 'json' }
 import type { Planting } from '../foliage.ts'
 
 // The tram line on its ledge between the river and the street wall, east of
 // the fair. Rol 100133 (21 April 1925) looks along it towards the bridge, and
-// its solved camera gives every distance from the river wall used here. The
+// its solved camera gives the distances between things here. Plan VI places
+// them: rails, trees and parapet are all drawn. The
 // line ran in under the terraces of the riverside pavilions. Metres along the
 // bank and inland from it. The heap of rubble in the plate is left out: it
 // lay there for the works.
 const { start, back, street, end, ledge } = farBank
 const bed = 5.8
-const tracks = [19.15, 21.45]
+const tracks = [15.15, 17.45]
 const gauge = 1.44
 const steel = 0x8d8a85,
   rust = 0x4f4038,
@@ -23,7 +25,7 @@ const steel = 0x8d8a85,
 
 // The wall across the end of the ledge, with the opening the line runs into.
 function mouth(x: number, toward: number, river: number) {
-  const [a, b, head] = [back + 0.7, 23.5, -1.25]
+  const [a, b, head] = [back + 0.7, 19.5, -1.25]
   const middle = x - toward * 0.4
   quayBox(middle, -9, -(a + river) / 2, 1.46, 9.01, a - river, 0xb9a482)
   quayBox(middle, -9, -(b + street) / 2, 1.46, 9, street - b, 0xb9a482)
@@ -71,7 +73,7 @@ function ballast() {
 }
 
 function pole(x: number) {
-  const d = 23.4,
+  const d = 19.4,
     y = ledge - 0.1
   drum(x, y, -d, 0.17, 1.9, iron, 14, 0.94)
   drum(x, y + 1.88, -d, 0.185, 0.07, iron, 14)
@@ -80,8 +82,8 @@ function pole(x: number) {
   drum(x, y + 5, -d, 0.104, 2.7, iron, 12, 0.86)
   drum(x, y + 7.7, -d, 0.1, 0.12, iron, 12, 0.1)
   // The arm over both tracks, held by a stay from the head of the pole.
-  beam(x, y + 6.25, -d, x, y + 6.42, -18.2, 0.06, 0.06, iron)
-  beam(x, y + 7.4, -d, x, y + 6.42, -19.6, 0.02, 0.02, wire)
+  beam(x, y + 6.25, -d, x, y + 6.42, -14.2, 0.06, 0.06, iron)
+  beam(x, y + 7.4, -d, x, y + 6.42, -15.6, 0.02, 0.02, wire)
   for (const track of tracks) {
     beam(x, y + 6.28, -track + 0.5, x, y + 6.08, -track, 0.02, 0.02, wire)
     beam(x, y + 6.28, -track - 0.5, x, y + 6.08, -track, 0.02, 0.02, wire)
@@ -113,7 +115,7 @@ export function tramway() {
       i % 2 ? 0x8f8a80 : 0x99938a,
     )
   // The thin edging on the far side of the gravel.
-  box(mid, ledge - 0.3, -23.2, run, 0.36, 0.14, 0xbdb6a8)
+  box(mid, ledge - 0.3, -19.2, run, 0.36, 0.14, 0xbdb6a8)
   for (const track of tracks) {
     for (let x = start - 9.6; x < end + 9.6; x += 0.76) {
       const shift = Math.sin(x * 12.9)
@@ -148,25 +150,17 @@ export function tramway() {
   }
 }
 
-// The two great trunks that part at the foot, beside the pole, stand below the
-// street wall. The rest of the row is estimated from its shadow in the view
-// from the air.
-export const ledgeTrees: Planting[] = [
-  [189, 23.75, 21, 0.9],
-  [192.3, 24.15, 19, 0.8],
-  [232, 24.9, 17, 0.84],
-  [266, 24.7, 18.5, 0.88],
-  [301, 25, 16, 0.8],
-  [337, 24.8, 18, 0.86],
-].map(([a, d, height, width], i) => {
-  const x = (a + 0.1 * d) / Math.sqrt(1.01)
-  return {
+// The row below the street wall, each at its circle on plan VI. In the plate two
+// great trunks part at the foot beside the pole. In the view from the air only
+// small crowns show over the parapet further west, so those trees were young.
+export const ledgeTrees: Planting[] = (trunks as [number, number, number][])
+  .filter(([x, , row]) => row === 0 && x > start)
+  .map(([x, z], i) => ({
     x,
-    z: -56 - 0.1 * x - d * Math.sqrt(1.01),
-    height,
-    width,
+    z,
+    height: x < 168 ? 12.2 + 0.5 * (i % 3) : 16.5 + ((i * 1.7) % 4.4),
+    width: x < 168 ? 0.6 : 0.8 + 0.03 * (i % 4),
     angle: 2.4 * i + 0.6,
     lift: ledge,
     elm: true,
-  }
-})
+  }))
