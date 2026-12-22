@@ -96,7 +96,9 @@ export const bankOpenings = [
   [westApron.start, eastApron.underHall],
   lowerQuayRun,
 ] as const
-const [northGap, southGap, quayGap] = bankOpenings.map(([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`)
+const [northGap, southGap, quayGap] = bankOpenings.map(
+  ([a, b]) => `vec2(${a.toFixed(4)},${b.toFixed(4)})`,
+)
 const bankLight = `
   float bankLight(vec3 p,vec3 sun){
     if(p.y>=0.)return 1.;

@@ -44,6 +44,7 @@ import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
 import { cutters } from './renderer/refine'
+import { keepPictures } from './renderer/keep'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -171,6 +172,12 @@ export async function world(
   const { update: updateShadow, drawSite } = streetShadows(scene, sun)
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
+  // Still pictures are drawn at once, so there every picture stays whole.
+  const kept = opening && keepPictures(renderer)
+  probe?.begin('pictures')
+  kept?.look(scene)
+  probe?.end()
+  probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart
@@ -179,12 +186,15 @@ export async function world(
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     const core = new URLSearchParams(location.search).get('core')
+    for (const { items } of joined.groups)
+      for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
       const { cut, end } = cutters()
       refined = joined.refine(cut, core === 'ready').finally(end)
       if (core === 'ready') await refined
     }
   }
+  probe?.end()
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
   // and lights as the scene pass. The canvas has a different colour space.
@@ -291,6 +301,7 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
+    kept?.step(camera, canvas.height)
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
@@ -444,5 +455,5 @@ export async function world(
     if (sendRest) void sendRest()
     sendRest = undefined
   }
-  return Object.assign(draw, { settled: () => refined })
+  return Object.assign(draw, { settled: () => refined, kept })
 }

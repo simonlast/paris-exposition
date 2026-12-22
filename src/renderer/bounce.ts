@@ -43,7 +43,7 @@ let first = site
 // A room with hallways is wide only between two points along x. The court
 // beside them is outside, and must not take light from the room.
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
-  'Polish painted hall': { from: -2.75, to: 7.85, neck: 1.9, end: 13.2 },
+  'Polish painted hall': { from: -3.88, to: 6.14, neck: 1.8, end: 8.93 },
 }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
@@ -55,27 +55,30 @@ const within = (name: string) => {
   const { from, to, neck, end } = hall
   return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
 }
-// How far the middle of each side stands from the centre of a lantern, where the
-// traced grid still holds an older size, and the seven parts it is taken in.
+// How far the middle of each side stands from the centre of a lantern, and the seven parts it is taken in.
 // `beam` is the inner edge and the underside of the beams that carry it, which keep
 // the light off the top of the walls.
 const opening: Record<string, { radius: number; beam: [number, number] }> = {
-  'Polish painted hall': { radius: 3.16, beam: [3.2, 4.78] },
+  'Polish painted hall': { radius: 2.99, beam: [3.02, 4.52] },
 }
 const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3
   return i ? [0.72 * Math.cos(a), 0.72 * Math.sin(a)] : [0, 0]
 })
-const rooms = grid.rooms
-  .map((r) => {
-    const a = (r.turn * Math.PI) / 180,
-      from = first
-    first += r.slices
-    const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
-    return `
+const boxes = grid.rooms.map((r) => {
+  const a = (r.turn * Math.PI) / 180,
+    from = first
+  first += r.slices
+  const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
+  const reach = Math.hypot(r.size[0], r.size[2]) / 2
+  return {
+    x: r.at[0],
+    z: r.at[2],
+    reach,
+    test: `
   {
     vec3 d=p-${vec(r.at)};
-    if(dot(d.xz,d.xz)<${((r.size[0] ** 2 + r.size[2] ** 2) / 4).toFixed(2)}){
+    if(dot(d.xz,d.xz)<${(reach * reach).toFixed(2)}){
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
     if(${within(r.name)}abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}){
@@ -87,9 +90,31 @@ const rooms = grid.rooms
       roomAir=1.;
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
     }}
-  }`
-  })
-  .join('')
+  }`,
+  }
+})
+// Rooms lie far apart. Halving the site again and again leaves only one or two
+// to try at any place, however many there are.
+type Box = (typeof boxes)[number]
+function choose(list: Box[]): string {
+  let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
+  if (list.length > 1)
+    for (const axis of ['x', 'z'] as const)
+      for (const { [axis]: at, reach } of list) {
+        const cut = at + reach + 0.01
+        const low = list.filter((b) => b[axis] + b.reach < cut),
+          high = list.filter((b) => b[axis] - b.reach > cut)
+        if (!high.length || low.length + high.length < list.length) continue
+        const uneven = Math.abs(low.length - high.length)
+        if (!best || uneven < Math.abs(best.low.length - best.high.length))
+          best = { axis, cut, low, high }
+      }
+  if (!best) return list.map((b) => b.test).join('')
+  const { axis, cut, low, high } = best
+  return `
+  if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
+}
+const rooms = choose(boxes)
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
@@ -194,8 +219,9 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));
   // A room keeps its sky in the same probes. That part is not on the walls.
   walls*=1.-.75*above.y;
-  // Lacquer in the darkest corner still shows a glint.
-  mirrored=.06+.94*clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
+  // Outdoors, lacquer in the darkest corner still shows a glint. A room mirrors
+  // nothing but itself.
+  mirrored=mix(.06,0.,roomAir)*(1.-clear)+clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
   return vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
 }
 `

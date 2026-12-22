@@ -154,14 +154,15 @@ def onward(point, n, chance):
 
     The first pass has no probes to ask yet. A guess in their place stays in
     deep rooms as daylight that never came in, because two passes cannot wear it
-    out. `chance` holds two numbers for each step, fixed by probe and ray, so
-    that the same scene always gives the same light.
+    out. `chance` holds three numbers for each step, fixed by probe and ray, so
+    that the same scene always gives the same light. The third decides whether a
+    leaf or a sheer cloth sends the path back or on through.
     """
     e = np.zeros((len(point), 3), 'f4')
     weight = np.ones_like(e)
     who = np.arange(len(point))
     for step in range(STEPS):
-        z, turn = 1 - 2 * chance[who, 2 * step], 2 * np.pi * chance[who, 2 * step + 1]
+        z, turn = 1 - 2 * chance[who, 3 * step], 2 * np.pi * chance[who, 3 * step + 1]
         flat = np.sqrt(np.maximum(0, 1 - z * z))
         d = n + np.stack([flat * np.cos(turn), flat * np.sin(turn), z], 1)
         d = (d / np.maximum(1e-6, np.linalg.norm(d, axis=1))[:, None]).astype('f4')
@@ -176,9 +177,14 @@ def onward(point, n, chance):
         if not len(on):
             break
         paint, n, _ = meet(prim[on], d[on])
+        who = who[on]
+        thin = leaf[prim[on]] > 0
+        past = thin & (chance[who, 3 * step + 2] < 0.5)
+        paint[thin] *= 2
+        paint[past] *= PASS
+        n[past] *= -1
         point = (point[on] + d[on] * hit['tfar'][on, None] + n * 0.02).astype('f4')
         n = n.astype('f4')
-        who = who[on]
         weight[who] *= paint
         e[who] += weight[who] * sunlight(point, n)
     return e
@@ -225,8 +231,8 @@ def work(job):
     point = org[h] + dirs[h] * hit['tfar'][h, None] + n * 0.02
     chance = None
     if field is None:
-        first = np.random.default_rng(1925).random((RAYS, 2 * STEPS), 'f4')
-        shift_by = (np.round(p * 50) @ np.random.default_rng(7).random((3, 2 * STEPS))) % 1
+        first = np.random.default_rng(1925).random((RAYS, 3 * STEPS), 'f4')
+        shift_by = (np.round(p * 50) @ np.random.default_rng(7).random((3, 3 * STEPS))) % 1
         chance = ((first[h % RAYS] + shift_by[h // RAYS]) % 1).astype('f4')
     e = gather(field, point, n, chance)
     rad[h] = paint / np.pi * e

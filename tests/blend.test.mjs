@@ -1,0 +1,88 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import { add, blendOf, judge, share, statements, write } from '../src/renderer/blend.ts'
+
+const none = new Set()
+const lines = (text, flags = []) => statements(text, new Map(flags), none)
+
+test('conditions are decided as far as the names are known', () => {
+  const told = { flags: new Map([['A', '']]), unset: new Set(['B']) }
+  assert.equal(judge('defined(A) && !defined( B )', told), true)
+  assert.equal(judge('defined B || (defined(A) && defined(B))', told), false)
+  assert.equal(judge('defined(A) && defined(C)', told), 'defined( C )')
+  assert.equal(judge('defined(B) || LIGHTS > 0', told), 'LIGHTS > 0')
+})
+
+test('a shader reads as statements without what is switched off', () => {
+  const text = `// a note
+    #ifdef A
+    float x=1.;
+    #elif defined(C)
+    float x=3.;
+    #else
+    float x=2.;
+    #endif
+    void main() { for(int i=0;i<3;i++) { x+=SIZE; } }`
+  assert.deepEqual(
+    lines(text, [
+      ['A', ''],
+      ['SIZE', '4.'],
+    ]),
+    ['float x=1.;', 'void main() {', 'for(int i=0;i<3;i++) {', 'x+=4.;', '}', '}'],
+  )
+})
+
+test('what all finishes say is said once, and the rest stands behind a switch', () => {
+  const a = lines('void main() { float a=1.; a*=2.; out0=a; }')
+  const b = lines('void main() { float a=1.; float b=3.; out0=a; out0*=b; }')
+  const text = write(add(blendOf(a), b, 20))
+  assert.equal(text.match(/float a=1\.;/g).length, 1)
+  assert.match(text, /if \( \( \( 1 >> joinedKind \) & 1 \) == 1 \) \{\na\*=2\.;\n\}/)
+  // What a later part needs is declared ahead of the switch.
+  assert.match(text, /float b;\nif \( \( \( 2 >> joinedKind \) & 1 \) == 1 \) \{\nb=3\.;\n\}/)
+})
+
+test('a name with two meanings, or too much that differs, keeps finishes apart', () => {
+  const a = blendOf(lines('uniform float k; void main() { x=k; }'))
+  assert.equal(add(a, lines('uniform vec3 k; void main() { x=k.x; }'), 20), undefined)
+  assert.equal(add(a, lines('uniform float k; void main() { x=1.; y=2.; z=3.; }'), 2), undefined)
+})
+
+test('plain finishes of one layout share a shader, others do not', () => {
+  const geometry = new T.BoxGeometry()
+  const drawn = (material, more) => ({
+    material,
+    geometry,
+    layout: 'a',
+    copied: true,
+    colour: false,
+    apart: '',
+    ...more,
+  })
+  const patterned = new T.MeshStandardMaterial()
+  patterned.onBeforeCompile = (s) =>
+    (s.fragmentShader = s.fragmentShader.replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.rgb*=.5;',
+    ))
+  const dropping = new T.MeshStandardMaterial()
+  dropping.onBeforeCompile = (s) =>
+    (s.fragmentShader = s.fragmentShader.replace(
+      '#include <color_fragment>',
+      'if(vViewPosition.x>9.) discard;',
+    ))
+  const found = share(
+    new Map([
+      ['plain', drawn(new T.MeshStandardMaterial())],
+      ['patterned', drawn(patterned)],
+      ['dropping', drawn(dropping)],
+      ['other layout', drawn(new T.MeshStandardMaterial(), { layout: 'b' })],
+      ['back', drawn(new T.MeshStandardMaterial({ side: T.BackSide }))],
+    ]),
+    {},
+  )
+  assert.deepEqual([...found.keys()].sort(), ['patterned', 'plain'])
+  assert.equal(found.get('plain').id, found.get('patterned').id)
+  assert.notEqual(found.get('plain').kind, found.get('patterned').kind)
+})

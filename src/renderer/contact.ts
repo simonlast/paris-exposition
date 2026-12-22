@@ -228,7 +228,8 @@ export function contactPass() {
      // Hold back bright parts and open up dark ones a little, as a printer
      // does under the enlarger.
      around+=log2(gain*iris*1.12);
-     c*=exp2(1.7*tanh(.09*max(0.,-1.74-around))-.12*max(0.,around+.15));
+     // An eye opened wide for a room does not get this help: its corners stay dark.
+     c*=exp2(1.7*tanh(.09*max(0.,-1.74-around))*smoothstep(3.2,1.4,iris)-.12*max(0.,around+.15));
      c+=dazzle();
      vec2 q=st-.5;
      c*=1.-.32*dot(q,q);
