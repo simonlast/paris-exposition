@@ -328,8 +328,16 @@ function screen() {
 // and a high back with a moulded arch. Its colour is that of the plate.
 const cast = 0xd9cfbe
 function bench() {
-  const grain = (x: number, y: number, z: number) =>
-    shade(cast, 0.9 + 0.13 * cloud(x * 3 + z * 2, y * 4) + 0.05 * cloud(x * 23, y * 19 + z * 17))
+  // Cast in blocks: each has its own tone, rain has greyed the foot and the
+  // ledges, and thin joints run between them.
+  const grain = (x: number, y: number, z: number) => {
+    const block = cloud(Math.floor((x + 1.42) / 0.71) * 5.3 + (z > 0 ? 9 : 0), Math.floor(y / 0.55) * 3.7)
+    const wet = Math.max(0, 0.35 - y) * 0.7 + 0.16 * cloud(x * 9, 0.4) * cloud(x * 2, y * 1.5)
+    return shade(
+      mix(cast, 0xa79f90, Math.min(0.7, 0.45 * block + wet)),
+      0.88 + 0.14 * cloud(x * 3 + z * 2, y * 4) + 0.1 * cloud(x * 23, y * 19 + z * 17),
+    )
+  }
   const arch = (r: number) => (t: number) => [
     0.98 * r * Math.sin(t),
     1.12 + (0.35 + 0.98 * (r - 1)) * Math.cos(t),
@@ -404,6 +412,9 @@ function bench() {
     for (let k = 0; k < 5; k++)
       parts.push(slab(i * 1.3 + (k - 2) * 0.05, 0.2, 0.353, 0.04, 0.04, 0.006, 0x7b765f))
   }
+  for (const x of [-0.71, 0, 0.71]) parts.push(slab(x, 0.53, -0.246, 0.007, x ? 0.42 : 0.72, 0.004, 0x857c6d))
+  parts.push(slab(0, 0.8, -0.246, 2.2, 0.007, 0.004, 0x857c6d))
+  for (const x of [-0.58, 0.58]) parts.push(slab(x, 0, 0.231, 0.007, 0.42, 0.004, 0x857c6d))
   parts.push(slab(0, 0, -0.03, 2.3, 0.42, 0.52, grain), slab(0, 0.42, 0, 2.3, 0.035, 0.58, 0x6f685b))
   parts.push(slab(0, 0.455, 0, 2.3, 0.075, 0.6, grain))
   // The seat's edge is a strip of small pale tiles.
@@ -543,7 +554,7 @@ function roses(y: number, z: number, i: number, side: Side) {
   const jog = (k: number) => k * (roll() - 0.5)
   const tones = [0xf0dcd8, 0xe3b9b6, 0xf6eee8, 0xc98a8c]
   const east = side === 'east'
-  const n = east ? 3 : 9 + ((i * 5) % 4)
+  const n = east ? 3 : 17 + ((i * 5) % 4)
   const plants = (lean: number, size: number) =>
     Array.from({ length: n }, (_, k) => {
       const s = size * (0.6 + 0.7 * roll())
@@ -558,13 +569,33 @@ function roses(y: number, z: number, i: number, side: Side) {
         colour: tones[Math.floor(roll() * tones.length)],
       }
     })
-  grow('rose', plants(0.35, east ? 0.26 : 0.27))
-  grow('foliage', plants(0.5, east ? 0.22 : 0.25))
+  grow('rose', plants(0.35, east ? 0.26 : 0.32))
+  grow('foliage', plants(0.5, east ? 0.22 : 0.28))
+  // In the west loose clumps lean out over the tiles all along the lip, thick in
+  // one place and thin in the next (A45489).
+  if (!east)
+    for (const kind of ['rose', 'foliage'] as const)
+      grow(
+        kind,
+        Array.from({ length: 20 }, (_, k) => {
+          const s = 0.17 + 0.3 * roll() * roll() + 0.1 * cloud(k * 0.9 + i * 7, 3)
+          return {
+            x: ((k + 0.5 + jog(1.6)) / 20 - 0.5) * L,
+            y: 5.6 + jog(0.06),
+            z: 0.84 + jog(0.1),
+            size: s,
+            height: s * (0.8 + 0.8 * roll()),
+            turn: 6.3 * roll(),
+            tilt: new T.Vector3(jog(0.9), 1, 0.25 + jog(0.5)).normalize(),
+            colour: tones[Math.floor(roll() * tones.length)],
+          }
+        }),
+      )
   // Canes wander down the tiles in a few places and hang about the lip.
   const drifts = [jog(L), jog(L), jog(L)]
   grow(
     'rose',
-    Array.from({ length: east ? 0 : 13 }, (_, k) => {
+    Array.from({ length: east ? 0 : 24 }, (_, k) => {
       const down = 0.9 * Math.sqrt(roll()),
         s = 0.16 + 0.22 * roll()
       return {
