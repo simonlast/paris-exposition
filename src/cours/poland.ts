@@ -1,4 +1,5 @@
 import { marbleFace } from './marble.ts'
+import { crown, eagle } from './polishCourtRelief.ts'
 import { sculpt, standing } from './figure.ts'
 import { capping, flashing, zinc, zincDeck } from './roof.ts'
 import { group } from '../kit.ts'
@@ -610,130 +611,6 @@ function front(f: Form) {
     scales(f, n, 0.655, top + 0.04 + i * 0.555, -0.2 - i * 0.24, 0.575)
 }
 
-// The eagle over the court door, on a straw-coloured ground (A45678S). The wings
-// are slabs with round shoulders whose inner ends roll into a ball beside the
-// neck. Low folded scales cover wings and breast. The head bends to the right.
-function eagle(f: Form) {
-  f.use('plaster', 0xdcc594)
-  f.box(0, 3.66, 0.2, 2.05, 1.16, 0.03)
-  const at = (u: number, v: number): [number, number] => [2.02 * u, 3.68 + 1.12 * v]
-  const back = 0.2151,
-    thick = 0.05,
-    face = back + thick
-  f.use('plaster', bright)
-  const scale = (u: number, v: number, w: number, h: number, z: number) => {
-    const [x, y] = at(u, v)
-    const p = (a: number, c: number, e: number): XYZ => [x + a * w, y + c * h, z + e]
-    const top = p(0, 0.55, -0.002),
-      left = p(-0.5, 0.1, -0.002),
-      right = p(0.5, 0.1, -0.002),
-      low = p(0, -0.5, 0.002),
-      ridge = p(0, -0.12, 0.011)
-    for (const [a, b] of [
-      [top, left],
-      [left, low],
-      [low, right],
-      [right, top],
-    ])
-      f.tri(ridge, a, b)
-  }
-  const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number, n: number) =>
-    Array.from({ length: n + 1 }, (_, k) => {
-      const a = ((from + ((to - from) * k) / n) * Math.PI) / 180
-      return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]
-    })
-  for (const s of [-1, 1]) {
-    // From the foot of the wing up its outer side, over the shoulder, into the
-    // roll, and down the inner side.
-    const wing = [
-      [0.4, 0.04],
-      [0.47, 0.17],
-      ...arc(0.29, 0.62, 0.18, 0.35, 0, 90, 10),
-      ...arc(0.215, 0.895, 0.075, 0.075, 70, 150, 4),
-      [0.135, 0.8],
-      [0.09, 0.74],
-      [0.09, 0.34],
-      [0.17, 0.2],
-      [0.13, 0.1],
-      [0.2, 0.05],
-      [0.26, 0.09],
-      [0.33, 0.03],
-    ]
-    f.slab(
-      wing.map(([u, v]) => at(s * u, v)),
-      back,
-      thick,
-    )
-    for (let i = 0; i < 8; i++) {
-      const u = 0.115 + i * 0.047
-      const top =
-        u > 0.29 ? 0.6 + 0.33 * Math.sqrt(1 - ((u - 0.29) / 0.185) ** 2) : u < 0.2 ? 0.74 : 0.86
-      const low = u > 0.4 ? 0.2 : u < 0.17 ? 0.33 : 0.12
-      const rows = Math.round((top - low) / 0.105)
-      for (let k = 0; k < rows; k++)
-        scale(s * u, low + ((k + 0.5) * (top - low)) / rows, 0.092, 0.142, face - 0.001)
-    }
-    // The roll: a turn and a half round a ball.
-    const [cx, cy] = at(s * 0.185, 0.865)
-    f.tube(
-      Array.from({ length: 19 }, (_, k): XYZ => {
-        const a = ((k / 18) * 500 + 60) * (Math.PI / 180),
-          r = 0.085 * (1 - 0.8 * (k / 18))
-        return [cx + s * r * Math.cos(a), cy + r * Math.sin(a), face - 0.012 + 0.02 * (k / 18)]
-      }),
-      (t) => 0.02 + 0.008 * t,
-      6,
-    )
-  }
-  // Breast and spread tail.
-  f.slab(
-    [
-      [-0.075, 0.82],
-      [0.06, 0.84],
-      [0.105, 0.72],
-      [0.105, 0.36],
-      [0.055, 0.24],
-      [0.1, 0.12],
-      [0.15, 0.02],
-      [-0.15, 0.02],
-      [-0.1, 0.12],
-      [-0.055, 0.24],
-      [-0.105, 0.36],
-      [-0.105, 0.72],
-    ].map(([u, v]) => at(u, v)),
-    back,
-    thick + 0.02,
-  )
-  for (let j = 0; j < 6; j++) {
-    const n = 4 - (j % 2)
-    for (let i = 0; i < n; i++)
-      scale((i - (n - 1) / 2) * 0.052, 0.36 + j * 0.078, 0.104, 0.13, face + 0.019)
-  }
-  for (let i = -2; i <= 2; i++) {
-    scale(i * 0.047, 0.09, 0.09, 0.15, face + 0.019)
-    if (Math.abs(i) < 2) scale(i * 0.036, 0.21, 0.07, 0.13, face + 0.019)
-  }
-  // Neck, brow and hooked beak.
-  f.slab(
-    [
-      [-0.07, 0.8],
-      [-0.085, 0.89],
-      [-0.055, 0.955],
-      [0.0, 0.985],
-      [0.06, 0.965],
-      [0.115, 0.975],
-      [0.14, 0.94],
-      [0.125, 0.885],
-      [0.105, 0.925],
-      [0.06, 0.915],
-      [0.045, 0.87],
-      [0.06, 0.8],
-    ].map(([u, v]) => at(u, v)),
-    back,
-    thick + 0.035,
-  )
-}
-
 function court(f: Form) {
   // Everything in this frame faces the open court, x to the viewer's right.
   f.at(0, 0, poland.court, 180, () => {
@@ -745,6 +622,9 @@ function court(f: Form) {
       f.use('stone', shade)
       f.box(0, 0, 0.4, 3.7, 0.16, 0.9, 0.012)
       f.box(0, 0.16, 0.25, 3.6, 0.18, 0.6, 0.012)
+      // A thick coir mat lies before the sill.
+      f.use('weave', 0x6b5836)
+      f.box(0.02, 0.34, 0.325, 1.62, 0.025, 0.4, 0.008)
       f.use('plaster', bright)
       for (const s of [-1, 1]) f.box(s * 0.99, floor, 0.24, 0.24, 2.98, 0.12, 0.01)
       f.box(0, 3.18, 0.24, 2.22, 0.2, 0.12, 0.01)
@@ -752,7 +632,7 @@ function court(f: Form) {
       // The door stands open, as in the photograph taken from the hall.
       f.use('metal', 0xa3937a)
       for (const y of [0.55, 1.6, 2.7]) f.box(-0.86, y, 0.212, 0.06, 0.2, 0.03)
-      eagle(f)
+      eagle(f, 0, 3.66, 0.212, 2.05, 1.16)
       f.use('plaster', bright)
       // Folded triangles under the coping, either side of the panel.
       for (const s of [-1, 1])
@@ -761,8 +641,7 @@ function court(f: Form) {
           f.tri([x - 0.135, 4.98, 0.202], [x, 4.6, 0.202], [x, 4.98, 0.26])
           f.tri([x, 4.98, 0.26], [x, 4.6, 0.202], [x + 0.135, 4.98, 0.202])
         }
-      for (const [i, n] of [5, 4, 3, 2, 1].entries())
-        scales(f, n, 0.655, 5.2 + i * 0.475, 0.1 - i * 0.2, 0.5, 0.2)
+      crown(f, 5.2, 0.1)
     })
   })
   // A covered walk on the north side, a painted wall on the other.
@@ -818,8 +697,15 @@ function court(f: Form) {
         marbleFace(f, up(p, low), up(q, low), up(q, high), up(p, high))
       })
     marbleFace(f, ...(square.map((p) => up(p, 0.25)) as [XYZ, XYZ, XYZ, XYZ]))
-    f.use('stone', 0x5a4e48)
-    f.box(0, 0.885, 0, 0.8, 0.015, 0.8)
+    // The block is solid: its top shows round the marble slab.
+    for (let k = 0; k < 8; k += 2)
+      marbleFace(
+        f,
+        up(block[0], 0.9),
+        up(block[k], 0.9),
+        up(block[(k + 1) % 8], 0.9),
+        up(block[(k + 2) % 8], 0.9),
+      )
     f.use('stone', 0xf3ecdd)
     f.box(0, 0.9, 0, 0.86, 0.15, 0.72, 0.012)
     // Weight on one hip, head bowed to the raised hand. The cloth hangs from

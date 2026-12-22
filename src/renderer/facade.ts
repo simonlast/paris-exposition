@@ -476,7 +476,7 @@ if(kind!=PLAIN){
         float rim=min(edge.x,edge.y);
         float knock=textureGrad(facadeScans,vec3(uv*1.9+shift,1.),dx*1.9,dy*1.9).r*2.-1.
           +1.6*(textureGrad(wear,uv*.9+shift,dx*.9,dy*.9).g*2.-1.);
-        float chip=smoothstep(.0,.006+px,.075*smoothstep(.06,.40,knock)-rim);
+        float chip=smoothstep(.0,.006+px,.075*smoothstep(.0,.30,knock)-rim);
         diffuseColor.rgb*=1.-chip*vec3(.16,.19,.24);
         bump-=.5*chip*(along*sign(spot.x)*step(edge.x,edge.y)+across*sign(spot.y)*step(edge.y,edge.x));
       }
@@ -501,8 +501,8 @@ if(kind!=PLAIN){
       vec2 seep=vec2(.43,.27);
       float pool=textureGrad(wear,uv*seep+shift*.3+.19,dx*seep,dy*seep).g*2.-1.
         +.3*(textureGrad(wear,uv*2.1,dx*2.1,dy*2.1).g*2.-1.);
-      float spot0=smoothstep(.17,.21,pool);
-      diffuseColor.rgb*=1.-upright*spot0*(.05+.12*(1.-smoothstep(.2,.3,pool)))*vec3(.6,1.,1.5);
+      float spot0=smoothstep(.055,.075,pool);
+      diffuseColor.rgb*=1.-upright*spot0*(.06+.13*(1.-smoothstep(.07,.16,pool)))*vec3(.6,1.,1.5);
       float up=world.y-.7;
       float patchy=textureGrad(wear,uv*.31+.13,dx*.31,dy*.31).g*2.-1.;
       float damp=1.-smoothstep(.25,2.6,up-5.*patchy);

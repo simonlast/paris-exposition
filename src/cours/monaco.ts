@@ -1,7 +1,7 @@
 import { painting } from '../paintings.ts'
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from './form.ts'
-import { } from './sweden.ts'
+import {} from './sweden.ts'
 
 // Principauté de Monaco, Julien Médecin. Fitted to A45403, the only plate in
 // reach, so the sides and rear are kept plain. x runs right across the front,

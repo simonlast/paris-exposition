@@ -245,7 +245,7 @@ export function belgianCrown() {
       front - 3.6,
       face,
     )
-  block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x1a1713)
+  block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x191817)
   for (const x of [-3.1, 0, 3.1])
     for (const s of both) {
       block(x + s * 0.44 - 0.36, x + s * 0.44 + 0.36, 0.95, 3.5, front - 3.44, front - 3.52, 0x2a2119)

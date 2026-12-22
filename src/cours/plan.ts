@@ -42,7 +42,8 @@ function polishRooms(x: number, z: number, pad: number) {
       const a = (k * Math.PI) / 4,
         out = x * Math.sin(a) + d * Math.cos(a),
         b = a + Math.PI / 8
-      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad) return false
+      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad)
+        return false
       // The benches stand 65 cm out from six of the walls.
       if (k % 4 && out > hall.wall - 0.65 - pad * 0.5) return false
     }
