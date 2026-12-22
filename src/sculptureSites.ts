@@ -536,7 +536,7 @@ const placed: Site[] = [
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
-const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble', 'belgian-beckoning', 'belgian-boy'])
+const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble', 'belgian-beckoning', 'belgian-boy', 'petit-venus'])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
 function elephant(

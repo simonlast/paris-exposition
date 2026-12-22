@@ -15,3 +15,4 @@
 ## Open
 - The four statue groups of the porch. Their pedestals are empty.
 - The far side of each repeated carving is inferred. See [research](../research/petit-palais.md).
+- Moncel's Venus over the end towards the Seine is out again (`resting` in `src/sculptureSites.ts`): from the side her belly and thigh melt into the wall. The field behind her stays plain until she is solved anew. The woman with the lance passed.
