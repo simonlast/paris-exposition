@@ -94,7 +94,7 @@ function frontWall(f: Form) {
   holes.push(rect(T, 2 * doorway.half, 0.03, doorway.top + 0.04))
   for (const k of [-1, 0, 1]) {
     holes.push(arch(T + k * arcade.step, arcade.half, arcade.sill, arcade.spring, arcade.peak))
-    holes.push(arch(M + k * lancets.step, lancets.half, lancets.sill, lancets.spring, lancets.peak, 0.55))
+    holes.push(arch(M + k * lancets.step, lancets.half, lancets.sill, lancets.spring, lancets.peak, 0.34))
   }
   for (const e of both) {
     holes.push(slotLine(T + e * 5.75, 0.11, 5.27, 5.9), slotLine(M + e * 5.0, 0.1, 5.55, 6.35))

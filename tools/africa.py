@@ -1,5 +1,6 @@
 """Carve the panels of French West Africa from the plates A45405 (west front)
-and A45442S, A45443S and A45444S (east front), 2000 px scans.
+and A45442S, A45443S and A45444S (east front), 2000 px scans, and from two close
+photographs of single panels, pop.culture.gouv.fr 00159227 and 00159228 (340 px).
 
 The carvings are cut-out figures on a sunk ground, with incised lines. Each
 panel is laid flat by its own four corners; on the east front the three plates
@@ -23,11 +24,11 @@ from africa_trace import panels
 fine = 4  # points per centimetre
 # How far the plate's own modelling moves the surface, in metres, and the largest
 # part it may model, in centimetres. In the flat light of A45405 hollows are dark.
-model = {'fruit': (0.075, 11), 'mask': (0.05, 8), 'rose': (0.02, 8), 'serpent-north': (0.06, 11), 'serpent-south': (0.06, 11)}
+model = {'whale': (0.045, 4), 'ape': (0.045, 4), 'fruit': (0.075, 11), 'mask': (0.05, 8), 'rose': (0.02, 8), 'serpent-north': (0.06, 11), 'serpent-south': (0.06, 11)}
 box = lambda x, y, w, h, fall: [(x, y), (x + w, y + fall), (x + w, y + h + fall), (x, y + h)]
 # Corners in each plate, from the top left clockwise.
 plates = {
-    'whale': [('A45405', [(1113, 1093), (1205, 1094), (1205, 1181), (1113, 1181)])],
+    'whale': [('00159227', [(55, 19), (314, 19), (314, 227), (55, 227)])],
     'elephant': [('A45405', [(1608, 1101), (1683, 1101), (1683, 1179), (1608, 1179)])],
     'serpent-north': [('A45405', [(1152, 819), (1206, 826), (1206, 1065), (1152, 1064)])],
     'serpent-south': [('A45405', [(1607, 858), (1650, 861), (1650, 1078), (1607, 1077)])],
@@ -35,7 +36,7 @@ plates = {
     'fruit': [('A45405', [(1229, 748), (1590, 783), (1590, 837), (1229, 804)])],
     'mask': [('A45405', [(661, 767), (717, 771), (717, 827), (661, 824)])],
     'hippo': [('A45405', [(630, 1096), (735, 1098), (735, 1168), (630, 1165)])],
-    'lion': [('A45443S', box(577, 1042, 89, 63, 1)), ('A45442S', box(564, 1059, 102, 73, 1)), ('A45444S', box(555, 1072, 102, 73, 1))],
+    'ape': [('00159228', [(65, 27), (326, 37), (324, 232), (65, 229)])],
     'signs': [
         ('A45443S', [(658, 746), (866, 758), (866, 803), (658, 791)]),
         ('A45442S', [(660, 711), (899, 723), (899, 774), (660, 762)]),
@@ -55,14 +56,11 @@ def flat(folder, name, size):
         if first is None:
             first = g
         else:
-            seen = np.full(g.shape, 255, np.uint8)
-            if name == 'lion':
-                seen[:, : int(0.3 * size[0])] = 0  # the statue stands before it
-            _, m = cv2.findTransformECC(first, g, np.eye(2, 3, dtype=np.float32), cv2.MOTION_AFFINE, (3, 300, 1e-6), seen, 5)
+            _, m = cv2.findTransformECC(first, g, np.eye(2, 3, dtype=np.float32), cv2.MOTION_AFFINE, (3, 300, 1e-6), None, 5)
             o = cv2.warpAffine(o, m, size, flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
         o -= np.median(o)
         stack.append(o / o.std())
-    a = np.median(stack, 0) if name == 'lion' else np.mean(stack, 0)
+    a = np.mean(stack, 0)
     lo, hi = np.percentile(a, [0.5, 99.5])
     return np.clip((a - lo) / (hi - lo), 0, 1)
 
@@ -210,13 +208,9 @@ if __name__ == '__main__':
         h = carve(wide, tall, trace) / 100 if trace else shaded(a)
         blur = lambda t, s: cv2.GaussianBlur(np.float32(t), (0, 0), s * fine)
         local = blur(a, 0.6) / np.maximum(blur(a, 14), 0.08)
-        if name == 'lion':
-            local[:, : 62 * fine] = 1
         # The plate's own modelling over the traced shapes.
         deep, part = model.get(name, (0.024, 4))
         grain = blur(a, 0.55) - blur(a, part)
-        if name == 'lion':
-            grain[:, : 62 * fine] = 0
         h = h + np.clip(grain, -0.35, 0.35) * deep * np.clip(h / 0.05, 0.3, 1)
         gy, gx = np.gradient(h * 100 * fine)
         n = np.dstack([-gx, gy, np.ones_like(h)])

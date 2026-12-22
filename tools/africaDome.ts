@@ -1,5 +1,6 @@
 // Finds where each roll of mud and each peg stands on the dome of French West
-// Africa, from marks on two plates: A45405 (west) and A45444S (east). Every
+// Africa, from marks on two plates, A45405 (west) and A45444S (east), and on
+// the small photograph 00159226 of the ministry's library (north-east). Every
 // mark is a line in pixels of the 2000 pixel scan. A roll runs from its top to
 // its foot, a peg from the wall to its tip.
 //
@@ -154,19 +155,69 @@ const plates: {
       [1335, 1345, 1428, 1315],
     ],
   },
+  {
+    // 340 pixels wide, read at 18 times that size: only the clearest rolls.
+    id: '00159226',
+    corner: [148, 8],
+    rolls: [
+      [395, 170, 390, 370, 56],
+      [500, 160, 515, 260, 54],
+      [590, 200, 592, 365, 58],
+      [470, 290, 480, 500, 58],
+      [335, 390, 325, 505, 54],
+      [590, 420, 600, 590, 62],
+      [690, 370, 705, 510, 58],
+      [800, 300, 815, 420, 54],
+      [265, 430, 225, 590, 56],
+      [390, 560, 385, 700, 58],
+      [560, 560, 565, 650, 56],
+      [660, 590, 670, 700, 56],
+      [810, 580, 835, 740, 58],
+      [345, 760, 335, 1000, 62],
+      [425, 760, 420, 1060, 66],
+      [560, 740, 565, 900, 60],
+      [620, 700, 630, 890, 60],
+      [700, 760, 705, 960, 62],
+      [790, 780, 795, 940, 60],
+      [880, 700, 890, 860, 58],
+    ],
+    pegs: [],
+  },
 ]
+// The camera of 00159226 in metres of the plate, solved from twelve corners of
+// the walls. The middle of the picture is `across` pixels from its left edge.
+const small = {
+  at: new Vector3(62.7132, 1.9907, -13.9844),
+  right: new Vector3(-0.4266, -0.0009, -0.9044),
+  up: new Vector3(0.0232, 0.9997, -0.012),
+  ahead: new Vector3(-0.9041, 0.0261, 0.4265),
+  focal: 290.87,
+  across: 170,
+  down: 169.23,
+}
 const out = { rolls: [] as number[][], pegs: [] as number[][] }
 const round = (v: number) => Math.round(v * 1000) / 1000
 const inverse = africaFrame().invert()
 type Ray = { from: Vector3; along: Vector3 }
 for (const { id, corner, rolls, pegs } of plates) {
-  const m = comparisonViews.find((v) => v.id === id)!
-  const camera = new PerspectiveCamera(m.fov, m.aspect, 0.1, 500)
-  camera.setViewOffset(2000, 1484, 0, -m.shift * 1484, 2000, 1484)
-  camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
-  camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
-  camera.updateMatrixWorld()
+  const m = comparisonViews.find((v) => v.id === id)
+  const camera = new PerspectiveCamera(m?.fov, m?.aspect, 0.1, 500)
+  if (m) {
+    camera.setViewOffset(2000, 1484, 0, -m.shift * 1484, 2000, 1484)
+    camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
+    camera.rotation.set(m.pitch * rad, -m.yaw * rad, (m.roll ?? 0) * rad, 'YXZ')
+    camera.updateMatrixWorld()
+  }
   const ray = (x: number, y: number): Ray => {
+    if (!m)
+      return {
+        from: small.at,
+        along: small.ahead
+          .clone()
+          .addScaledVector(small.right, (corner[0] + x / 18 - small.across) / small.focal)
+          .addScaledVector(small.up, (small.down - corner[1] - y / 18) / small.focal)
+          .normalize(),
+      }
     const p = new Vector3(
       ((corner[0] + x / 4) / 2000) * 2 - 1,
       1 - ((corner[1] + y / 4) / 1484) * 2,

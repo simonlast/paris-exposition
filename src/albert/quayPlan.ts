@@ -7,8 +7,9 @@ import { lowerQuay } from './quay.ts'
 // strip a flight of stairs lower, its wall, and the low quay. Plain data in
 // metres of each plate, x east, z south.
 //
-// The slanted air photograph A-144_0048 puts the quay 2 to 3 m below the avenue
-// and the plan draws 8 treads to the strip and about 10 to 14 beyond it.
+// The plan draws 8 treads to the strip. A postcard of the barge Maréchal Joffre puts the
+// quay 1 to 2 m over the river, so the flights beyond the strip are longer than the
+// 10 to 14 treads drawn there, which may leave some out.
 type Line = readonly (readonly [x: number, z: number])[]
 type Bank = {
   plate: Plate
@@ -45,7 +46,8 @@ export const bank: readonly Bank[] = [
       [60, 43.4],
       [150, 42.6],
     ],
-    // Stairs, the restaurant's deck and the buildings that stand against the wall.
+    // Stairs and the buildings that stand against the wall. The plan leaves the whole
+    // length before the restaurant open; its flight of stairs is inferred.
     gaps: [
       [-68.1, -65],
       [-52.1, -47.9], // the transformer tower
@@ -53,7 +55,7 @@ export const bank: readonly Bank[] = [
       [-7, -2.8],
       [10, 14],
       [25.3, 27.8],
-      [29.5, 54.5],
+      [43.6, 46.8],
       [87.4, 95.6],
     ],
   },
@@ -102,7 +104,7 @@ export type Flight = {
   foot: number
   cased?: boolean // drawn by quayParapet.ts, through the strip
 }
-const { strip, quay } = levels
+const { strip, quay, house } = levels
 const { stair } = lowerQuay
 export const flights: readonly Flight[] = [
   {
@@ -113,18 +115,21 @@ export const flights: readonly Flight[] = [
     from: stair.head,
     to: stair.foot,
     top: 0,
-    foot: quay,
+    foot: house,
     cased: true,
   },
   { plate: 'IX', along: 'z', at: -66.55, wide: 3.1, from: 26.4, to: 28.9, top: 0, foot: strip },
-  { plate: 'IX', along: 'x', at: 30.4, wide: 2, from: -68.1, to: -72.2, top: strip, foot: quay },
-  { plate: 'IX', along: 'x', at: 30.4, wide: 2, from: -65, to: -60.9, top: strip, foot: quay },
+  { plate: 'IX', along: 'x', at: 30.4, wide: 2, from: -68.1, to: -75.7, top: strip, foot: quay },
+  { plate: 'IX', along: 'x', at: 30.4, wide: 2, from: -65, to: -57.4, top: strip, foot: quay },
+  { plate: 'IX', along: 'z', at: 45.2, wide: 3.1, from: 25.3, to: 27.6, top: 0, foot: strip },
   { plate: 'IX', along: 'x', at: 27.1, wide: 1.5, from: 90.1, to: 87.5, top: 0, foot: strip },
   { plate: 'IX', along: 'x', at: 27.1, wide: 1.5, from: 93, to: 95.6, top: 0, foot: strip },
-  { plate: 'IX', along: 'x', at: 35.3, wide: 1.6, from: 71.4, to: 75.4, top: strip, foot: quay },
+  { plate: 'IX', along: 'x', at: 35.3, wide: 1.6, from: 71.4, to: 79, top: strip, foot: quay },
+  { plate: 'IX', along: 'x', at: 39.4, wide: 1.8, from: -28.9, to: -23.9, top: house, foot: quay },
+  { plate: 'IX', along: 'x', at: 39.4, wide: 1.8, from: -45.2, to: -50.2, top: house, foot: quay },
   { plate: 'XI', along: 'z', at: 53.75, wide: 2.8, from: 10.4, to: 13, top: 0, foot: strip },
-  { plate: 'XI', along: 'x', at: 14.2, wide: 1.9, from: 52, to: 48.2, top: strip, foot: quay },
-  { plate: 'XI', along: 'x', at: 14.2, wide: 1.9, from: 55.4, to: 59.2, top: strip, foot: quay },
+  { plate: 'XI', along: 'x', at: 14.2, wide: 1.9, from: 52, to: 44.4, top: strip, foot: quay },
+  { plate: 'XI', along: 'x', at: 14.2, wide: 1.9, from: 55.4, to: 63, top: strip, foot: quay },
 ]
 // Level places between flights: from x, to x, from z, to z.
 export type Landing = { plate: Plate; box: readonly [number, number, number, number]; y: number }
@@ -133,6 +138,8 @@ export const landings: readonly Landing[] = [
   { plate: 'IX', box: [90.1, 93, 26.1, 27.85], y: 0 },
   { plate: 'IX', box: [70, 71.4, 34, 36.1], y: strip },
   { plate: 'XI', box: [52, 55.4, 12.9, 15.15], y: strip },
+  // Terrace of the house beside the transformer tower. Its two flights are inferred.
+  { plate: 'IX', box: [-45.2, -28.9, 28.4, 40.3], y: house },
 ]
 export function lineAt(line: Line, x: number) {
   let i = 0

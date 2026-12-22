@@ -37,6 +37,7 @@ import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne } from '../outer/espagne.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { restaurantBoxes, villageRestaurant } from '../albert/restaurant.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
 import { bretonHouse } from '../outer/bretagne.ts'
@@ -194,6 +195,7 @@ export const coursForms = {
   'Lower quay': () => quayParapet('IX'),
   'Low quay by the souks': () => quayParapet('XI'),
   'Maison Carde': () => cardeHouse(),
+  'Restaurant du village': () => villageRestaurant(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -294,6 +296,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Maison isotherme', maghrebFrame())
   add('Low quay by the souks', maghrebFrame())
   within(maghrebFrame(), insulatedBeds)
+  within(outerFrames['Restaurant du village'](), restaurantBoxes)
   within(maghrebFrame(), maghrebTiles)
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())

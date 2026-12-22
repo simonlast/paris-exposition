@@ -63,7 +63,7 @@ export const porch = {
 export const beasts: (Panel & { side: 'west' | 'east'; cast: string })[] = [
   { side: 'west', cast: 'africa-whale', x: -4.35, y: 1.25, w: 1.6, h: 1.22 },
   { side: 'west', cast: 'africa-elephant', x: 4.35, y: 1.25, w: 1.6, h: 1.22 },
-  { side: 'east', cast: 'africa-lion', x: -2.74, y: 1.25, w: 1.72, h: 1.22 },
+  { side: 'east', cast: 'africa-ape', x: -2.74, y: 1.25, w: 1.72, h: 1.22 },
   { side: 'east', cast: 'africa-hippo', x: 2.74, y: 1.25, w: 1.72, h: 1.22 },
 ]
 export const masks = { out: 2.8, y: 7.1, w: 0.94, h: 0.86 }
@@ -83,7 +83,7 @@ export const casts: Cast[] = [
   west('africa-serpent-south', 3.89, 2.85, band),
   west('africa-whale', -4.35, 1.25, 0.2),
   west('africa-elephant', 4.35, 1.25, 0.2),
-  east('africa-lion', -2.74, 1.25, 0.17),
+  east('africa-ape', -2.74, 1.25, 0.17),
   east('africa-hippo', 2.74, 1.25, 0.17),
   east('africa-signs', 0, 7.12, 0.05),
   east('africa-mask', masks.out, 7.07, 0.05),
@@ -92,6 +92,8 @@ export const casts: Cast[] = [
   { cast: 'africa-hippo', u: 24.97, v: -10.52, y: 1.25, bearing: 90 },
   { cast: 'africa-mask', u: 24.94, v: 9.68, y: 6.72, bearing: 90 },
   { cast: 'africa-hippo', u: 24.97, v: 9.63, y: 1.25, bearing: 90 },
+  { cast: 'africa-mask', u: 36.86, v: -10.37, y: 6.72, bearing: 270 },
+  { cast: 'africa-hippo', u: 36.83, v: -10.41, y: 1.25, bearing: 270 },
   { cast: 'africa-mask', u: 36.86, v: 9.68, y: 6.72, bearing: 270 },
   { cast: 'africa-hippo', u: 36.83, v: 9.59, y: 1.25, bearing: 270 },
 ]

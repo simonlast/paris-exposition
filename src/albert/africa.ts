@@ -9,7 +9,7 @@ import marks from './africaDome.json' with { type: 'json' }
 // The north and south sides carry the same parapet and plinth. Traces of
 // carving on the north wall in A45405 are too slanted to copy and are left out.
 // x runs east and z south, in metres of the plate.
-const mud = 0x55463d
+const mud = 0x5a483e
 const both = [-1, 1]
 type P2 = readonly [number, number]
 type Hole = readonly [u0: number, u1: number, y0: number, y1: number]
@@ -154,7 +154,7 @@ function wall(f: Form, a: P2, b: P2, { y0 = 0, base, horns, holes = [], thick = 
         else f.tri(line[0], line[k - 1], line[k])
     }
     // Mud is rounded by hand where two walls meet, which also closes the joint.
-    f.tube([[0, y0, -0.015], [0, (y0 + base) / 2, -0.015], [0, base - 0.02, -0.015]], 0.035, 8)
+    f.tube([[0.026, y0, -0.026], [0.026, (y0 + base) / 2, -0.026], [0.026, base - 0.02, -0.026]], 0.03, 8)
     // Two parapets meet in a blunt cone, thicker than either.
     const corner = (horns ?? []).find((h) => h[0] === 0)
     if (corner && thick > 0.4) {
@@ -321,7 +321,7 @@ function stairs(f: Form, half: number, spread: number, tread: number, front: num
 }
 
 function eastFront(f: Form) {
-  const [x, z0, z1] = [45.7, 4.3, -8.5],
+  const [x, z0, z1] = [45.7, 4.3, -4.35],
     zero = z0,
     half = 0.8
   const sunk = beasts.filter((b) => b.side === 'east'),
@@ -329,12 +329,13 @@ function eastFront(f: Form) {
   wall(f, [x, z0], [x, z1], {
     base: 10.42,
     roof: 9.8,
-    horns: [[0.05, 11.45, 1.2], [2.6, 11.35, 1.5], [5.5, 11.35, 1.1], [12.75, 11.3, 1.2]],
+    horns: [[0.05, 11.45, 1.2], [2.6, 11.35, 1.3], [5.5, 11.35, 1.15], [8.6, 11.5, 1.4]],
     holes: [[zero - half, zero + half, 0, 3.92], ...sunk.map((b) => hole(b, zero)), ...signs.map((b) => hole(b, zero))],
   })
   wall(f, [37, z0], [x, z0], { y0: 8, base: 10.42, roof: 9.8, horns: [[8.65, 11.45, 1.4], [4.6, 11, 1]] })
   wall(f, [44.2, z0], [x, z0], { base: 8.3, roof: 8 })
-  wall(f, [x, z1], [37, z1], { base: 10.42, roof: 9.8, horns: [[0.05, 11.3, 1.2], [4.6, 11, 1]] })
+  wall(f, [x, z1], [37, z1], { base: 10.42, roof: 9.8, horns: [[0.05, 11.5, 1.2], [4.6, 10.9, 1]] })
+  wall(f, [x, z1], [44.6, z1], { base: 8.3, roof: 8 })
   f.at(x, 0, 0, 270, () => {
     f.use('mud', mud, 0.98)
     for (const b of sunk) niche(f, hole(b, 0), 0, 0.17)
@@ -343,7 +344,8 @@ function eastFront(f: Form) {
     ring(f, 0.16, africa.floor, [1.2, 5.02], [1.04, 4.3], 0.16)
     ring(f, 0.1, africa.floor, [1.06, 4.32], [0.93, 4.12], 0.1)
     ring(f, 0.04, africa.floor, [0.95, 4.14], [half, 3.92], 0.3)
-    f.box(0, 4.38, 0.18, 2.36, 0.07, 0.08, 0.02)
+    f.box(0, 4.42, 0.2, 2.3, 0.56, 0.2, 0.03)
+    f.box(0, 4.32, 0.16, 2.3, 0.05, 0.1, 0.015)
     for (const s of both) {
       const X = s * 1.45
       // Broad and flat with soft corners, narrower and thinner towards a round head.
@@ -352,7 +354,7 @@ function eastFront(f: Form) {
           const a = (i / 20) * Math.PI,
             cap = t > 0.95 ? Math.sqrt(Math.max(0, 1 - ((t - 0.95) / 0.05) ** 2)) : 1
           const soft = (v: number) => Math.sign(v) * Math.abs(v) ** 0.55
-          return [X + (0.34 - 0.13 * t) * cap * soft(Math.cos(a)), 0.7 + 5.5 * t, (0.34 - 0.12 * t) * cap * soft(Math.sin(a))]
+          return [X + (0.36 - 0.09 * t) * cap * soft(Math.cos(a)), 0.7 + 5.5 * t, (0.34 - 0.12 * t) * cap * soft(Math.sin(a))]
         })
       const stops = [0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.92, 0.95, 0.965, 0.98, 0.99, 0.997, 1]
       const normal = (i: number) => {
@@ -391,7 +393,7 @@ function eastFront(f: Form) {
         eave = 8.22,
         top = 8.98,
         t = 0.2
-      f.slab([[cx - w - 0.12, eave - 0.05], [cx - w + 0.14, eave - 0.05], [cx, top - t], [cx + w - 0.14, eave - 0.05], [cx + w + 0.12, eave - 0.05], [cx + w + 0.12, eave + 0.13], [cx, top + 0.04], [cx - w - 0.12, eave + 0.13]], 0, 0.34)
+      f.slab([[cx - w - 0.12, eave - 0.05], [cx - w + 0.14, eave - 0.05], [cx, top - t], [cx + w - 0.14, eave - 0.05], [cx + w + 0.12, eave - 0.05], [cx + w + 0.12, eave + 0.17], [cx, top + 0.09], [cx - w - 0.12, eave + 0.17]], 0, 0.34)
       // A smaller chevron within.
       f.slab([[cx - 0.3, eave + 0.02], [cx - 0.18, eave + 0.02], [cx, eave + 0.27], [cx + 0.18, eave + 0.02], [cx + 0.3, eave + 0.02], [cx, eave + 0.44]], 0, 0.07)
       for (const s of both) f.box(cx + s * (w - 0.06), eave - 0.35, 0.11, 0.2, 0.32, 0.26, 0.025)
@@ -601,24 +603,25 @@ function body(f: Form) {
       holes: [[0.86, 1.8, 6.72, 7.64], [0.42, 2.14, 1.25, 2.47]],
     })
     w([37, far], [24.8, far], { base: 9.5, roof: 8.6, horns: [[0.05, 10.4, 1.05], [2.9, 10.2, 0.9], [6.1, 10.1, 0.9], [9.4, 10.2, 0.9], [12.15, 10.55, 1.05]] })
+    // The north one is seen in the ministry's photograph 00159226.
     const east: P2[] = [[37, z(-8.4)], [37, far]]
+    const [mask, beast] = s < 0 ? [1.5, 1.15] : [0.6, 0.3]
     wall(f, ...(s < 0 ? (east as [P2, P2]) : ([east[1], east[0]] as [P2, P2])), {
       base: 9.8,
       roof: 8.6,
-      horns: [[s < 0 ? 3.35 : 0.05, 10.5, 1.05]],
-      holes: s > 0 ? [[0.6, 1.54, 6.72, 7.64], [0.3, 2.02, 1.25, 2.47]] : [],
+      horns: s < 0 ? [[0.45, 10.35, 0.9], [3.35, 10.5, 1.05]] : [[0.05, 10.5, 1.05]],
+      holes: [[mask, mask + 0.94, 6.72, 7.64], [beast, beast + 1.72, 1.25, 2.47]],
     })
     f.use('mud', mud, 0.98)
-    for (const [X, b, sides] of [
-      [24.8, 90, both],
-      [37, 270, [1]],
+    for (const [X, b] of [
+      [24.8, 90],
+      [37, 270],
     ] as const)
-      if ((sides as readonly number[]).includes(s))
-        f.at(X, 0, s < 0 ? far : b === 90 ? near : far, b, () => {
-          const [a, c] = b === 90 ? [0.86, 0.42] : [0.6, 0.3]
-          niche(f, [a, a + 0.94, 6.72, 7.64], 0, 0.14)
-          niche(f, [c, c + 1.72, 1.25, 2.47], 0, 0.17)
-        })
+      f.at(X, 0, b === 90 ? (s < 0 ? far : near) : s < 0 ? z(-8.4) : far, b, () => {
+        const [a, c] = b === 90 ? [0.86, 0.42] : [mask, beast]
+        niche(f, [a, a + 0.94, 6.72, 7.64], 0, 0.14)
+        niche(f, [c, c + 1.72, 1.25, 2.47], 0, 0.17)
+      })
     // Two hollow trunks drain each slanting roof.
     const [ax, az, bx, bz] = [24.8, near, 22, z(-6.6)]
     const slant = (Math.atan2(s < 0 ? bz - az : az - bz, s < 0 ? bx - ax : ax - bx) * 180) / Math.PI
@@ -629,12 +632,18 @@ function body(f: Form) {
   // Low rooms at the south-east corner.
   wall(f, [44.3, 8.4], [44.3, 4.2], { base: 9, roof: 8.5, horns: [[0.05, 9.5, 0.6]] })
   wall(f, [37, 8.4], [44.3, 8.4], { base: 9, roof: 8.5, horns: [[7.25, 9.5, 0.6]] })
+  // The same rooms at the north-east corner, with trunks that drain them.
+  wall(f, [44.75, -4.2], [44.75, -9], { base: 8.85, roof: 8.4, horns: [[4.75, 9.05, 0.5]] })
+  wall(f, [44.75, -9], [37, -9], { base: 8.85, roof: 8.4, horns: [[0.05, 9.05, 0.5]] })
+  f.at(44.75, 0, 0, 270, () => spout(f, 5.5, 7.95, 0.5))
+  f.at(44.75, 0, -9, 180, () => [2, 5.2].forEach((u) => spout(f, u, 8.3, 0.5)))
   // Flat roofs.
   f.use('mud', mud, 0.8)
   const flat = (x0: number, x1: number, z0: number, z1: number, y: number) => f.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0])
   flat(19.2, 22.3, -6.5, 5.2, 9.9)
-  flat(37, 45.6, -8.4, 4.2, 9.8)
+  flat(37, 45.6, -4.2, 4.2, 9.8)
   flat(37, 44.2, 4.2, 8.3, 8.5)
+  flat(37, 44.65, -8.9, -4.2, 8.4)
   f.quad([22, 8.6, 5.3], [24.8, 8.6, 8.3], [24.8, 8.6, -9.4], [22, 8.6, -6.6])
   flat(24.8, 37, -11.7, 10.7, 8.6)
 }
@@ -642,7 +651,7 @@ function body(f: Form) {
 function plinth(f: Form) {
   const line = africa.outline,
     n = line.length,
-    out = 0.1
+    out = 0.05
   const west = [-2.72, 2.72].map((v) => africa.axis + v)
   line.forEach((_, i) => {
     // The outline runs clockwise on the plan, so walk it backwards.
