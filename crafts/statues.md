@@ -9,6 +9,7 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 - **Look for the real piece first.** Name the work and the sculptor. A surviving cast or an open scan beats any reconstruction.
 - **Carving on a wall.** `tools/sculpture/relief.py` solves a height for every point from the light and shade in the largest square-on plate, then `panel.py` packs it. It takes about a minute and wants 500 photo pixels or more across the panel.
 - **Figure seen from several sides.** `cut.py`, `trellis.py`, `pack.py`, then `fit.py` for size and place. It takes about 30 minutes on a CPU. The far side is always a guess.
+- **Reading a repeat through the grain.** Lay every repeat of a pattern over one another, folding mirrored halves, and average them. Then compare the result between photographs. It shows relief that no single repeat does. First used on the Gant tiles.
 - **Tone.** Laying the plate's own local tone lightly over the stone made the largest single gain in a carving's crispness.
 
 The full recipe is in `tools/sculpture/README.md`.

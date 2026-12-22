@@ -1,7 +1,6 @@
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
 import type { Form, XYZ } from './form.ts'
-import { lawnDepth } from './materials.ts'
 import { flashing, ribbedRoof } from './roof.ts'
 
 // Pavillon de la Suède, Carl Bergsten. Fitted jointly to A45526 and A45691.
@@ -19,6 +18,14 @@ export const sweden = {
   pool: { left: -2.33, right: 2.19, near: 2.7, far: 15.06 },
   paving: { half: 4.62, far: 18.6 },
 }
+// West, east, north and south edges of the grass.
+const verge = sweden.paving.half + 0.02
+export const lawns: [number, number, number, number][] = [
+  [-10.5, -verge, -2.2, 20.9],
+  [verge, 11, -8, 17.3],
+  [-verge, verge, sweden.paving.far + 0.02, 20.9],
+  [verge, 11, 19.2, 20.9],
+]
 const white = 0xf3f0e8,
   blue = 0xbccadf,
   band = 0x8b8e92,
@@ -289,9 +296,7 @@ function roof(f: Form) {
       const out = s < 0 && z < bay.to ? river : eave
       return z < bay.from && z > bay.to ? Math.min(out, cut(z)) : out
     },
-    turns: [
-      ...Array.from({ length: 17 }, (_, i) => bay.to + ((bay.from - bay.to) * i) / 16),
-    ],
+    turns: [...Array.from({ length: 17 }, (_, i) => bay.to + ((bay.from - bay.to) * i) / 16)],
   }
   ribbedRoof(f, deck)
   // Square light on the crossing of the two recesses.
@@ -746,7 +751,7 @@ function bench(f: Form, x: number, y: number, z: number, bearing: number) {
 }
 
 function forecourt(f: Form) {
-  const { landing, pool, paving } = sweden
+  const { landing, pool } = sweden
   const g = -landing
   // Four worn risers from the landing down to the paving.
   f.use('stone', stone)
@@ -756,29 +761,8 @@ function forecourt(f: Form) {
     const y = g + ((steps - i) * landing) / (steps + 1)
     f.box(-0.2, y, 0.25 + i * 0.17, 9.05 + i * 0.36, landing / (steps + 1), 1.0 + i * 0.36, 0.014)
   }
-  // Paving slabs around the basin, laid with real joints.
+  // swedenGrounds.ts lays the slabs around the basin.
   const top = g + 0.1
-  const slabs = (x0: number, x1: number, z0: number, z1: number, nx: number, nz: number) => {
-    const [w, d] = [(x1 - x0) / nx, (z1 - z0) / nz]
-    for (let i = 0; i < nx; i++)
-      for (let j = 0; j < nz; j++) {
-        f.use('stone', stone, f.vary(0.055))
-        f.box(
-          x0 + (i + 0.5) * w,
-          top - 0.1,
-          z0 + (j + 0.5) * d,
-          w - 0.006,
-          0.1 + f.random() * 0.003,
-          d - 0.006,
-          0.004,
-        )
-      }
-  }
-  const { half, far } = paving
-  slabs(-half, pool.left, 1, pool.far, 2, 11)
-  slabs(pool.right, half, 1, pool.far, 2, 11)
-  slabs(pool.left, pool.right, 1.6, pool.near, 4, 1)
-  slabs(-half, half, pool.far, far, 8, 3)
   // Basin walls, seen above and through the water.
   f.use('stone', 0x6d6a5e)
   const [w, d, cx, cz] = [
@@ -941,20 +925,15 @@ function forecourt(f: Form) {
       )
   }
   for (const x of [5.24, -5]) tub(f, x, g, 21.65)
-  // Shaven lawns, their low box edging and the path that crosses them.
-  const lawn = (x0: number, x1: number, z0: number, z1: number) => {
-    f.use('lawn', 0xffffff)
-    const slices = 11
-    for (let i = 0; i < slices; i++) {
-      const y = g + 0.055 + (i / (slices - 1)) * lawnDepth
-      f.level(i / (slices - 1))
+  // Matted turf under the long grass, its low box edging and the path that
+  // crosses it.
+  f.use('lawn', 0xffffff)
+  for (const [x0, x1, z0, z1] of lawns)
+    for (let i = 0; i < 3; i++) {
+      const y = g + 0.085 + i * 0.006
+      f.level(i / 4)
       f.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [x0, z1, x1, z1, x1, z0, x0, z0])
     }
-  }
-  lawn(-10.5, -half - 0.02, -2.2, 20.9)
-  lawn(half + 0.02, 11, -8, 17.3)
-  lawn(-half - 0.02, half + 0.02, far + 0.02, 20.9)
-  lawn(half + 0.02, 11, 19.2, 20.9)
   hedge(f, -10.5, 4.5, 21.05, g)
   hedge(f, 5.9, 11, 21.05, g)
   // Folding iron guards at the ends of the steps.

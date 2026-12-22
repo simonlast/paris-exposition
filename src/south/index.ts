@@ -1,5 +1,6 @@
 // Dispatch the south esplanade. The caller has already moved to the plot centre,
 // with x east and z south.
+import { brickShops, copenhague } from './brickShops.ts'
 import type { Place } from '../model.ts'
 import { towers } from './towers.ts'
 import { court } from './court.ts'
@@ -40,6 +41,11 @@ const builders: Record<string, (p: Place) => boolean> = {
   '36': diamantaires,
   '41': goldscheider,
   '39': louvre,
+  '43': copenhague,
+  '49': brickShops,
 }
-export const onEsplanade = (p: Place) => p.z > 200 && Math.abs(p.x) < 130 && p.ref in builders
+export const onEsplanade = (p: Place) =>
+  Math.abs(p.x) < 130 &&
+  (p.z > 200 || p.ref === '43' || (p.ref === '49' && p.d > p.w)) &&
+  p.ref in builders
 export const south = (p: Place) => onEsplanade(p) && builders[p.ref](p)

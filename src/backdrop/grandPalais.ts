@@ -114,6 +114,9 @@ function facade(m: Mass, length: number, porch: boolean) {
     m.column(x + bay / 2, 3.1, -0.2, 0.62, 12, pale, 10)
   }
   m.box(0, 15.1, -2.3, length, 1.5, 6, pale)
+  // Boxes have no underside, and the street looks up into the colonnade.
+  soffit(m, length, 15.1, -5.3, 0.7)
+  soffit(m, length + 1.4, 16.6, -5.5, 1.5)
   m.box(0, 16.6, -2, length + 1.4, 0.55, 7, stone)
   // Balustrade with vases over the columns.
   m.box(0, 17.1, 0.4, length, 0.24, 0.6, stone)
@@ -393,6 +396,11 @@ function west(m: Mass) {
   }
 }
 
+function soffit(m: Mass, long: number, y: number, back: number, front: number) {
+  const x = long / 2
+  m.quad([-x, y, back], [x, y, back], [x, y, front], [-x, y, front], pale, Finish.stone)
+}
+
 export function grandPalais(m: Mass) {
   flat(m, [ring(outline)], cornice, zinc, Finish.lead)
   outline.forEach(([x, z], i) => {
@@ -405,6 +413,7 @@ export function grandPalais(m: Mass) {
       else {
         m.box(0, 0, -3, long + 0.6, cornice, 6, stone)
         m.box(0, 15.1, -2.7, long + 1.4, 1.5, 7, pale)
+        soffit(m, long + 1.4, 15.1, -6.2, 0.8)
         m.box(0, 17.1, 0.1, long, 1.15, 0.7, pale)
       }
     })

@@ -58,5 +58,11 @@
   "url": "https://rightsstatements.org/vocab/NoC-US/1.0/",
   "show": true,
   "note": "Public domain in the United States according to the New York Public Library. It may still be protected elsewhere."
+ },
+ "In copyright · Bonfils poster": {
+  "url": null,
+  "show": true,
+  "label": "In copyright",
+  "note": "Robert Bonfils died in the early 1970s, so his poster is still protected in France and elsewhere. Used here as a period document in a free project. The project's own licence does not cover it."
  }
 }

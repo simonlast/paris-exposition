@@ -2,7 +2,8 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
-import { quayRoadTrees } from './backdrop/greenery.ts'
+import { outerClearing, outerTrees } from './outer/plan.ts'
+import { quayRoadTrees, fenceTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
@@ -534,11 +535,21 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
   // The measured rows replace the estimated trees that stood among them.
-  const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees()]
+  const cours = [...coursTrees(), ...forecourtTrees(), ...esplanadeTrees(), ...outerTrees]
   const kept = trees
     .concat(quayRoadTrees)
-    .filter((t) => !inGrove(t.x, t.z) && cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5))
+    .filter(
+      (t) =>
+        !inGrove(t.x, t.z) &&
+        !outerClearing(t.x, t.z) &&
+        cours.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 5),
+    )
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
+  trees.push(
+    ...(leaves.trees.length ? fenceTrees() : []).filter(
+      (t) => !inGrove(t.x, t.z) && trees.every((c) => Math.hypot(c.x - t.x, c.z - t.z) > 4.5),
+    ),
+  )
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.

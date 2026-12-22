@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { distantTree, treeScale, type FoliageTextures } from '../foliage.ts'
 import { closeCity } from '../kit.ts'
+import { beyond } from '../fair.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
@@ -65,6 +66,21 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
   }
 })
 
+// Visitors can walk right up to the surveyed trees along the fence. Those
+// join the fully modelled ones too, which carry their own levels of detail.
+const beside = (x: number, z: number) => beyond(x, z) < 14
+export function fenceTrees() {
+  const trees = surveyed()?.trees ?? []
+  const list: { x: number; z: number; height: number; angle: number; width: number }[] = []
+  for (let i = 0; i < trees.length; i += 3) {
+    const [x, z, h] = [trees[i], trees[i + 1], trees[i + 2]]
+    if (h < 0 || !beside(x, z) || (x > 345 && x < 480 && z > -204 && z < -110)) continue
+    const r = Math.abs(Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1
+    list.push({ x, z, height: h * (0.88 + 0.24 * r), angle: r * 40, width: 0.95 + 0.25 * r })
+  }
+  return list
+}
+
 export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const plan = surveyed()
   if (!plan) return
@@ -74,6 +90,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
     // Open paving in front of the Porte de la Concorde (A47212S).
     if (x > 345 && x < 480 && z > -204 && z < -110) continue
+    if (h > 0 && foliage.trees.length && beside(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
   const material = new T.MeshStandardMaterial({ roughness: 0.95 })
