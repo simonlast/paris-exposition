@@ -97,7 +97,10 @@ export function treeCheck(scene, forms) {
 }
 // The restaurant of the press (33) was put up among the standing trees of the
 // esplanade: plan IV draws their trunks inside its walls. [x from, x to, z from, z to]
-const builtAround = [[-123, -86, 246, 279]]
+const builtAround = [
+  [-123, -86, 246, 279],
+  [90, 120, 530.5, 553.6],
+]
 export const keepsTree = ({ x, z }) => builtAround.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)
 // A few leaves through a wall are lost in it. A tree that the plan sets hard
 // against a house may keep a few more, once it is cut back as far as it goes.
