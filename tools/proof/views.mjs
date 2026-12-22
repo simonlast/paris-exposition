@@ -2,11 +2,7 @@
 import { views } from '../perfModel.mjs'
 
 const view = ([x, z, y, yaw, pitch]) => ({ x, z, y, yaw, pitch })
-export const stills = views.map(({ name, pose }) => ({ name, view: view(pose) })).concat([
-  // Under the old elms (A45415) and close to the shrubs of the Gant garden.
-  { name: 'elms', view: view([-68.13, 355.05, 1.61, 11.4, 8]) },
-  { name: 'shrubs', view: view([21.2, 150.2, 1.7, 40, 0]) },
-])
+export const stills = views.map(({ name, pose }) => ({ name, view: view(pose) }))
 // Surfaces that fill the screen, to time a change of material. Only drawn when
 // they are named: --only=sevres-marble,sevres-pool
 export const close = [
