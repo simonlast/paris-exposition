@@ -24,6 +24,10 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 - The mill's sails follow the October plates. In July they stood at 45 degrees.
 - Four shop names can be read: Marga Vasquez, Louxel, Mme Consuelo Fould with Mme Deverin, and Fédération. The other name plates stay blank.
 
+- The show case carries the Société française on its long sides and Bébé Jumeau, Rue Pastourelle, on its east end (A47224S). The house number cannot be read, so it is left out.
+- Twelve trees stand where the official plan marks trunks. Estimated trees inside the ring were removed.
+- The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/fair.ts`.
+
 ## Inferred
 
 - The toys on the front shelves. The plates show dolls, small figures and boxes, too small to copy one by one.
@@ -34,3 +38,4 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 
 - The Pergola café left of the way in (A45675S).
 - The white building with bulbs behind the north arch (A47245S), which belongs to the Porte de Latour-Maubourg.
+- From the critic, still true: the glass hardly reflects, the front toys repeat from shop to shop, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.

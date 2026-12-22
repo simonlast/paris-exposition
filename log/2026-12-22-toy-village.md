@@ -10,6 +10,7 @@
 ## Did not work
 - Reusing the 30 degree lens found for other plates by the same photographer.
 - Pulling a clean flower print out of the grain by averaging. The clusters do not repeat.
+- A photograph used whole as the back of a window. It read as a blurred backdrop until it was darkened to a little over half.
 
 ## Open
 - See [the page](../docs/places/toy-village.md). The café beside the way in and the building behind the north arch are missing.

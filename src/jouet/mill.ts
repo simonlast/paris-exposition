@@ -243,7 +243,7 @@ export function toadstool(
   middle: number[],
   y: number,
   crown: readonly (readonly [number, number, number])[],
-  band = 0.27,
+  band = 0.2,
 ) {
   f.use('plaster', 0xd9d3c0)
   deck(f, outline, y, y, true)
@@ -252,6 +252,7 @@ export function toadstool(
     [0, 0, y],
     [0, 0.02, y + band],
   ])
+  // Rolled reed, bound and uneven.
   f.use('plaster', paint.roll)
   cap(
     f,
@@ -265,7 +266,7 @@ export function toadstool(
       [0, 0.17, y + band + 0.31],
       [0, 0, y + band + 0.38],
     ],
-    0.02,
+    0.045,
   )
   f.use('plaster', paint.felt, 1.04)
   cap(f, outline, middle, [[0, 0, y + band + 0.38], ...crown], 0.03)
@@ -451,7 +452,7 @@ export function rotunda(f: Form, side: number) {
     f.use('pane', 0xeef2ee)
     for (const x of [-1.68, 0, 1.68])
       f.quad([x - 0.74, 1, 0.05], [x + 0.74, 1, 0.05], [x + 0.74, 2.36, 0.05], [x - 0.74, 2.36, 0.05])
-    for (const e of both) column(f, e * 2.05, 0.62, 0.33, 0.32, 3.06)
+    for (const e of both) column(f, e * 2.05, 0.62, 0.33, 0.32, 3.1)
     f.use('plaster', 0xc9a25f)
     f.box(0, 0.44, 0.125, 5.6, 0.1, 0.01)
     const top = [0.6, -1.5]

@@ -389,7 +389,18 @@ const holes: Shape[] = [
   [0x3a3a30, '1282,1290 1296,1302 1276,1308 1268,1298'],
 ]
 function figure(f: Form, shapes: Shape[], place: (p: number[]) => number[], z: number) {
-  shapes.forEach(([colour, s], i) => cut(f, colour, read(s).map(place), z, 0.014 + i * 0.0012))
+  shapes.forEach(([colour, s], i) => {
+    const line = read(s).map(place)
+    cut(f, colour, line, z, 0.014 + i * 0.0012)
+    // White parts carry a thin painted outline, or they would vanish on white.
+    if ((colour & 255) < 0xd0) return
+    f.use('plaster', 0x7d8494)
+    const front = z + 0.0148 + i * 0.0012
+    line.forEach((p, k) => {
+      const q = line[(k + 1) % line.length]
+      f.bar([p[0], p[1], front], [q[0], q[1], front], 0.007, 0.001)
+    })
+  })
 }
 // Checks and stripes lie on their own thin boards.
 function checks(
@@ -602,16 +613,22 @@ function gardenFences(f: Form) {
         0.052,
         0.022,
       )
-      f.use('plaster', 0x4b5c78)
       const p = goose([1530, 1143])
-      f.slab(
-        Array.from({ length: 10 }, (_, i) => [
-          p[0] + 0.022 * Math.cos((i * Math.PI) / 5),
-          p[1] + 0.028 * Math.sin((i * Math.PI) / 5),
-        ]),
-        0.07,
-        0.003,
-      )
+      for (const [r, colour, front] of [
+        [0.021, 0x5a6a84, 0.07],
+        [0.015, 0xc3ccd4, 0.0712],
+        [0.007, 0x3f4b60, 0.0724],
+      ]) {
+        f.use('plaster', colour)
+        f.slab(
+          Array.from({ length: 12 }, (_, i) => [
+            p[0] + r * Math.cos((i * Math.PI) / 6),
+            p[1] + 1.15 * r * Math.sin((i * Math.PI) / 6),
+          ]),
+          front,
+          0.003,
+        )
+      }
     }
   })
 }
@@ -644,6 +661,28 @@ export function lawnBlades() {
         { tile: 0.339 },
       )
     }
+  for (const [l, r, a, b] of banks)
+    for (const [x, e] of [
+      [l, -1],
+      [r, 1],
+    ])
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j < 5 - i; j++) {
+          const [out, off] = [i * 0.17, j * 0.17]
+          const u = e > 0 ? x + out : x - out - 0.34,
+            v = b < 0 ? b - off - 0.34 : a + off
+          const y = Math.max(0.02, (mill.y - 0.04) * (0.8 - out - off) + 0.02)
+          turfed(
+            [
+              [u, v],
+              [u + 0.34, v],
+              [u + 0.34, v + 0.34],
+              [u, v + 0.34],
+            ],
+            () => y,
+            { tile: 0.339 },
+          )
+        }
 }
 
 export function court(f: Form) {
@@ -680,16 +719,22 @@ export function court(f: Form) {
     const [zl, zh] = north ? [a, b] : [b, a]
     if (north) f.quad(p(r, 0, zl), p(l, 0, zl), p(l, mill.y - 0.04, zh), p(r, mill.y - 0.04, zh))
     else f.quad(p(l, 0, zl), p(r, 0, zl), p(r, mill.y - 0.04, zh), p(l, mill.y - 0.04, zh))
-    for (const x of [l, r]) {
-      const e = x === r ? 1 : -1
-      if (e > 0 === north) f.tri(p(x, 0, zh), p(x, 0, zl), p(x, mill.y - 0.04, zh))
-      else f.tri(p(x, 0, zl), p(x, 0, zh), p(x, mill.y - 0.04, zh))
+    // Both ends fall away like the front.
+    for (const [x, e] of [
+      [l, -1],
+      [r, 1],
+    ]) {
+      const [a, b, c] = [p(x, 0, zl), p(x + e, 0, zh), p(x, mill.y - 0.04, zh)]
+      if (e > 0 === north) f.tri(b, a, c)
+      else f.tri(a, b, c)
     }
     hoops(
       f,
       [
+        [l - 1, zh],
         [l, zl],
         [r, zl],
+        [r + 1, zh],
       ],
       0.36,
       0.14,
