@@ -111,11 +111,12 @@ function search(from: Ground, to: Ground, limit: number): Ground[] | undefined {
     for (const [di, dj] of around) {
       const i = s.i + di,
         j = s.j + dj
-      if (Math.abs(standHeight(i * cell, j * cell) - standHeight(s.i * cell, s.j * cell)) > 2.2) continue
       if (!free(i, j) || (di && dj && !(free(s.i + di, s.j) && free(s.i, s.j + dj)))) continue
       const cost = s.cost + Math.hypot(di, dj),
         k = key(i, j)
       if (cost >= (best.get(k) ?? longest)) continue
+      // A post or the end of a wall can stand between two open points of the grid.
+      if (!direct({ x: s.i * cell, z: s.j * cell }, { x: i * cell, z: j * cell })) continue
       best.set(k, cost)
       push(heap, { i, j, cost, guess: cost + left(i, j), from: s })
     }

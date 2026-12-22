@@ -14,11 +14,12 @@ export const figureLawn: [x: number, z: number][] = [
   [37.15, 208.4],
   [28.65, 216.8],
   [13.6, 216.8],
-  [13.6, 214.2],
-  [23.4, 214.2],
-  [23.4, 196.6],
-  [11, 196.6],
-  [11, 192.8],
+  [13.6, 211.2],
+  [23.4, 211.2],
+  [23.4, 200.1],
+  [11.7, 199.2],
+  [10.4, 198],
+  [10.4, 192.8],
 ]
 function near(line: [number, number][], x: number, z: number, pad: number) {
   let inside = false,
@@ -83,6 +84,10 @@ export const frontTurf = (x: number, z: number) => bankHeight(frontPlot, x, z, r
 export const pointTurf = (x: number, z: number) => bankHeight(pointLawn, x, z, rise, 0.6)
 export const lawnPlot = { west: 38.3, east: 44.9, back: 236, deep: 4.1 }
 export const fountain = { x: 42.3, z: 240.2 }
+// The mast's square foot and its four arms, and the jar at the pavilion's
+// corner. A45532S and the air photograph of May 1925.
+export const mast = { x: 51.6, z: 205.8, half: 1.05, reach: 2.3 }
+export const thirdJar = { x: 45.5, z: 215.32 }
 // Shrubs fill the square, set back behind a strip of grass on the south side.
 export function inFrontShrubs(x: number, z: number, pad = 0) {
   return frontPlot.every(([a, b], i) => {
@@ -140,6 +145,11 @@ export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
     z < lawnEdge(x) + pad
   )
     return true
+  const u = Math.abs(x - mast.x),
+    v = Math.abs(z - mast.z)
+  if (Math.max(u, v) < mast.half + pad) return true
+  if (Math.abs(u - v) < 1.414 * (0.1 + pad) && Math.hypot(u, v) < mast.reach + pad) return true
+  if (Math.hypot(x - thirdJar.x, z - thirdJar.z) < 0.56 + pad) return true
   if (Math.hypot(x - fountain.x, z - fountain.z) < 0.5 + pad) return true
   if (
     x > rear + pad ||
