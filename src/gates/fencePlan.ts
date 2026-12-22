@@ -99,17 +99,22 @@ export const runs = {
     [124.1, -220.3],
   ],
   // West side, along the avenue Victor-Emmanuel III, plan VII.
-  // Both palaces stand some 9 m too far south in the scene, so the boards stop
-  // at their walls. See docs/places/outline.md for the lines behind them.
+  // The boards start at the wall of the Grand Palais.
   'Fence Grand Palais': [
+    [-191.4, -194.4],
+    [-191.5, -190.6],
+    [-195.1, -186.5],
+    [-199.5, -186.1],
     [-200.5, -183.7],
     [-202.4, -179.1],
     [-205, -178.1],
     [-207.7, -177.8],
     [-210.3, -180],
     [-213.3, -183.4],
+    [-214.1, -184.4],
   ],
   'Fence Victor-Emmanuel III': [
+    [-214.1, -184.4],
     [-224.9, -183.2],
     [-241.2, -181.8],
     [-234.5, -123.9],
@@ -129,36 +134,36 @@ export const runs = {
   // The banks west of the Pont des Invalides, plans IX to XI. The long straight
   // lengths between these are in `reaches`.
   'Fence Albert east end': [
-    [-275.5, -85.6],
-    [-280, -90.6],
+    [-275.5, -81.6],
+    [-280, -86.6],
   ],
   'Fence Albert first street': [
-    [-450, -71.5],
-    [-452.2, -68.2],
-    [-457.9, -67.7],
-    [-460.7, -70.4],
+    [-450, -67.5],
+    [-452.2, -64.2],
+    [-457.9, -63.7],
+    [-460.7, -66.4],
   ],
   'Fence Albert second street': [
-    [-524.4, -63.1],
-    [-526.7, -60.7],
-    [-530.7, -60.3],
-    [-532.7, -62],
+    [-524.4, -59.1],
+    [-527.4, -58.8],
+    [-531.4, -58.2],
+    [-533.4, -59.8],
   ],
   'Fence Albert west end': [
-    [-660.2, -54],
-    [-659.7, -46.9],
-    [-666, -45.4],
-    [-681, -45.7],
-    [-692.8, -34.8],
-    [-691.6, -15.1],
+    [-660.6, -47.4],
+    [-659.8, -40.3],
+    [-666.1, -38.6],
+    [-681.1, -38.4],
+    [-692.5, -27.1],
+    [-690.6, -7.5],
   ],
   'Fence Albert gate east': [
-    [-580.3, -58.9],
-    [-582.4, -58.2],
+    [-580.9, -55.1],
+    [-583, -54.3],
   ],
   'Fence Albert gate west': [
-    [-605.9, -56.5],
-    [-608.8, -57.1],
+    [-606.4, -51.8],
+    [-609.3, -52.3],
   ],
   'Fence Alma': [
     [-863, 157],
@@ -181,24 +186,24 @@ export const fenceRuns = Object.keys(runs) as FenceRun[]
 // Straight lengths of the far banks. One stretch of boards is drawn over and over.
 export const reaches: readonly (readonly [Point, Point])[] = [
   [
-    [-280, -90.6],
-    [-351.7, -82.3],
+    [-280, -86.6],
+    [-351.7, -78.3],
   ],
   [
-    [-351.7, -82.3],
-    [-450, -71.5],
+    [-351.7, -78.3],
+    [-450, -67.5],
   ],
   [
-    [-460.7, -70.4],
-    [-524.4, -63.1],
+    [-460.7, -66.4],
+    [-524.4, -59.1],
   ],
   [
-    [-532.7, -62],
-    [-580.3, -58.9],
+    [-533.4, -59.8],
+    [-580.9, -55.1],
   ],
   [
-    [-608.8, -57.1],
-    [-660.2, -54],
+    [-609.3, -52.3],
+    [-660.6, -47.4],
   ],
   [
     [-848, 196],

@@ -198,7 +198,7 @@ export const seats: Seat[] = [
 // tables with slatted chairs. Their number is read along the kerb, and the
 // depth of the second file is a guess. They keep clear of the avenue's trees.
 export const tables = Array.from({ length: 10 }, (_, i) => ({
-  x: [134.1, 136.5, 138.9, 143.2, 145.5][i % 5] + 0.12 * Math.sin(i * 5.1),
+  x: [130.9, 133.1, 135.4, 137.7, 140][i % 5] + 0.12 * Math.sin(i * 5.1),
   z: -132.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
 }))
 // Cnum plate II-51. Two files of tables under the balcony of the

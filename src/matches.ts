@@ -184,7 +184,7 @@ export const matches: Match[] = [
     pitch: 0.6537,
     fov: 35.2996,
     shift: 0.27225,
-    eye: 1.6208,
+    eye: 1.5113,
     aspect: 1.3473684210526315,
     stop: 0,
     ref: '76',

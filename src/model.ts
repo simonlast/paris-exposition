@@ -254,8 +254,9 @@ export const eastApron = {
 // Inland from z + .1x = -56. The curved return reaches the first flight
 // at head. End lies just outside the western foundation of plot 62.
 export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back: 22.1, end: 52.8 }
-// East of the low platform the old river wall ran straight on to the Concorde,
-// 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
+// East of the low platform the old river wall ran straight on to the Concorde.
+// Plan VI draws it 12 m behind the edge of the platform, with the edge of the
+// tram's cutting 19 m behind; both agree with the survey photographs of the IGN.
 // Below the street the tram ran on a ledge (Rol 100133), see river/tramway.ts.
 export const farBank = { start: 144.5, back: 11, street: 19.1, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
@@ -1198,7 +1199,7 @@ export const stops = [
     'A48011',
     'The western grounds continued past the Pont des Invalides. The village is represented by its overall plan envelope. Its lanes and individual buildings await more detailed tracing.',
     -379,
-    -78,
+    -74,
     3,
     -145,
     9,

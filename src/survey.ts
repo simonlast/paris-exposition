@@ -41,7 +41,7 @@ export const mayQuay = {
 export const belgianAvenue = {
   id: 'A47136S',
   x: -5.254795,
-  z: -92.768084,
+  z: -92.368084,
   y: 1.62,
   eye: 2.179401 - groundHeight(-5.554795, -97.068084),
   yaw: 48.058572,

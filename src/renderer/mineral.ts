@@ -302,7 +302,7 @@ ${slabs}
               bank
                 ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with
             // single pale ones (A45523S, A45525, A46338S, A47920, A45693S).
-            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+141.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
+            if((abs(surfacePoint.x-5.)<31.&&abs(surfacePoint.z+137.)<25.)||(surfacePoint.x>104.&&abs(surfacePoint.z-75.)<20.)){
               vec2 at=surfacePoint.xz;
               vec3 way=crossing(at,length(fwidth(at)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
               g.colour*=way.z;

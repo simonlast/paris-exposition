@@ -171,7 +171,7 @@ export const sites: Site[] = [
     stuff: 'hallStaff',
     x: 23.617,
     y: 10.676,
-    z: -129.209,
+    z: -128.809,
     facing: -84.29,
     reach: 90,
   },
