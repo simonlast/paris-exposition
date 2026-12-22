@@ -49,6 +49,24 @@ import {
   windowHeight,
 } from './galleryWall.ts'
 import { inset, line, pitch, runs } from './towerSites.ts'
+import {
+  archedSeat,
+  domedPier,
+  finial,
+  hood,
+  lampRow,
+  leanTo,
+  palisade,
+  patioFence,
+  stems,
+  terracotta,
+  totem,
+  casting,
+  openings,
+  privet,
+  yew,
+  shedGate,
+} from './poeteCourt.ts'
 
 const L = pitch,
   wallAt = -3.84,
@@ -93,6 +111,24 @@ function porch() {
   return fuse(...parts)
 }
 
+// One console of the outer eave, its wall face at z = 0 and its nose toward -z.
+function eave(x: number) {
+  const q = new T.Shape()
+  q.moveTo(0, 7.22)
+  q.lineTo(0.07, 7.22)
+  q.quadraticCurveTo(0.12, 7.48, 0.4, 7.68)
+  q.lineTo(0.42, 7.78)
+  q.lineTo(0, 7.78)
+  q.closePath()
+  const g = new T.ExtrudeGeometry(q, { depth: 0.12, curveSegments: 8, bevelEnabled: false })
+  return painted(
+    g
+      .translate(0, 0, -0.06)
+      .rotateY(Math.PI / 2)
+      .translate(x, 0, 0),
+    wall,
+  )
+}
 function roofBay() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -157,14 +193,27 @@ function roofBay() {
   slope(-1.86, 8.38, -12.25, 12.4)
   slope(back - 0.5, 8.5, -12.25, 12.4)
   add(slab(0, 12.36, -12.25, L, 0.2, 0.4, 0xa39078))
-  // The plain outer elevation: pilasters, a high window strip and gutter.
-  for (const i of both) add(slab(i * (L / 2 - 0.2), 0, back - 0.05, 0.4, 8.3, 0.4, wall))
+  return fuse(...parts)
+}
+// The outer elevation is a plain wall under the same bracketed eave, with
+// close upright bars between the brackets (A45415).
+function outerEave() {
+  const parts: T.BufferGeometry[] = []
+  const add = (...q: T.BufferGeometry[]) => parts.push(...q)
+  const outer = back - 0.02
+  add(eave(0).translate(0, 0, outer))
   add(
-    slab(0, 8.2, back - 0.2, L, 0.28, 0.6, pale),
-    slab(0, 0, back - 0.02, L, 0.9, 0.24, shade(wall, 0.82)),
+    slab(0, 7.78, outer - 0.3, L, 0.05, 0.62, 0xc4baa8),
+    slab(0, 7.83, outer - 0.33, L, 0.13, 0.68, pale),
+    slab(0, 7.96, outer - 0.2, L, 0.44, 0.5, shade(pale, 0.97)),
   )
-  add(slab(0, 5.6, back - 0.05, 4.4, 0.14, 0.3, pale), slab(0, 7.4, back - 0.05, 4.4, 0.14, 0.3, pale))
-  for (let i = 0; i < 6; i++) add(slab((i - 2.5) * 0.84, 5.7, back - 0.03, 0.14, 1.75, 0.18, pale))
+  add(
+    slab(0, 7.13, outer - 0.04, L, 0.06, 0.1, pale),
+    slab(0, 7.19, outer + 0.03, L, 0.6, 0.02, 0x57544c),
+  )
+  for (let i = 0; i < 22; i++)
+    add(slab(((i + 0.5) / 22 - 0.5) * L, 7.19, outer - 0.02, 0.1, 0.6, 0.08, wall))
+  add(slab(0, 6.4, outer + 0.2, L, 2, 0.36, pale))
   return fuse(...parts)
 }
 function roofGlass() {
@@ -177,9 +226,6 @@ function roofGlass() {
       slab(x, 7.29, -2.84, 0.58, 0.035, 0.03, 0x4c5552),
     )
   }
-  parts.push(
-    slab(0, 5.72, back + 0, 4.2, 1.7, 0.06, (_x, y) => mix(0x2a3432, 0x64706d, (y - 5.7) * 0.6)),
-  )
   const q = fuse(...parts)
   q.name = 'glazed clerestory'
   return q
@@ -193,8 +239,8 @@ function gable() {
   q.lineTo(-2.7, 5.9)
   q.lineTo(-2.7, 8.5)
   q.lineTo(-12.25, 12.75)
-  q.lineTo(back - 0.2, 8.85)
-  q.lineTo(back - 0.2, 0)
+  q.lineTo(back - 0.03, 8.75)
+  q.lineTo(back - 0.03, 0)
   q.closePath()
   // The profile lies across the hall. Its own x becomes local z.
   const body = painted(
@@ -260,7 +306,7 @@ function dutchGable() {
             low + v * (9.9 - low),
             0.012 + 0.03 * Math.sin(u * Math.PI),
           ],
-          shade(pale, 0.84),
+          shade(pale, 0.96),
         ),
       )
     const l = (half + 1.615) / 2,
@@ -268,32 +314,9 @@ function dutchGable() {
     add(slab(i * l + door * (1 - l / half), 0, 0.09, w, 0.94, 0.18, shade(wall, 0.88)))
     // Terracotta panel in a plain frame.
     const X = i * 5.4 - 0.02
-    add(slab(X, 0.94, 0.02, 1.74, 3.33, 0.04, 0xc08e5c))
+    add(slab(X, 0.94, 0.0, 1.74, 3.33, 0.04, 0x8a5d44), terracotta(1.74, 3.33).translate(X, 0.94, 0.022))
     for (const e of both) add(slab(X + e * 1.09, 0.94, 0.04, 0.42, 3.33, 0.08, pale))
     add(slab(X, 4.27, 0.07, 2.56, 0.1, 0.16, pale))
-    const clay = (_x: number, y: number, z: number) =>
-      mix(0x9c6c42, 0xd9ab78, 0.25 + z * 1.4 + 0.1 * Math.sin(y * 9))
-    for (const [k, u] of [-0.36, 0.2].entries()) {
-      const body = model(
-        figure(3, 0.05, [2.1 - k * 0.5, 0.8], true),
-        [-1, -0.05, -0.5],
-        [1.1, 3.5, 0.6],
-        32,
-        clay,
-      )
-      add(body.scale(0.62, 0.7, 0.4).translate(X + i * u, 1.12, 0.06 + 0.02 * k))
-    }
-    for (let k = 0; k < 26; k++) {
-      const leaf = new T.IcosahedronGeometry(1, 1)
-        .scale(0.07, 0.17, 0.035)
-        .rotateZ(0.9 * Math.sin(k * 1.7))
-      add(
-        painted(
-          leaf.translate(X + 0.72 * Math.sin(k * 2.4), 3.1 + 1.02 * ((k * 0.618) % 1), 0.05),
-          (_x, _y, z) => mix(0x9c6c42, 0xd3a26e, z * 9),
-        ),
-      )
-    }
     // Door surround, its plaque and the outer light.
     add(slab(door + i * 1.89, 0.94, 0.08, 0.55, 5.1, 0.16, pale))
     add(slab(door + i * 1.89, 2.36, 0.17, 0.5, 0.22, 0.03, shade(pale, 0.86)))
@@ -360,36 +383,6 @@ function dutchGable() {
   return fuse(...parts)
 }
 
-// Carved porphyry shaft with a bronze group, height about 5.3 m.
-function totem() {
-  const shaft = turned(
-    [
-      [0.13, 0],
-      [0.135, 0.2],
-      [0.12, 0.9],
-      ...Array.from({ length: 40 }, (_, i): [number, number] => [0.118, 1 + i * 0.078]),
-      [0.15, 4.18],
-      [0.15, 4.28],
-    ],
-    14,
-    0x7d5a4a,
-  )
-  const p = shaft.getAttribute('position'),
-    c = shaft.getAttribute('color')
-  const tone = new T.Color()
-  for (let i = 0; i < p.count; i++) {
-    tone.setHex(mix(0x6b5145, 0xc0a695, cloud(p.getX(i) * 12 + p.getZ(i) * 9, p.getY(i) * 5)))
-    c.setXYZ(i, tone.r, tone.g, tone.b)
-  }
-  const man = model(
-    figure(1.05, 0.08, [2.5, 0.7]),
-    [-0.45, -0.02, -0.25],
-    [0.5, 1.25, 0.3],
-    34,
-    0x3c3a2f,
-  )
-  return fuse(shaft, man.translate(0, 4.28, 0))
-}
 function rail() {
   // One 2.2 m length of white palisade and its ball-topped pier.
   const parts = [slab(0, 0.24, 0, 2.2, 0.09, 0.06, pale), slab(0, 1.05, 0, 2.2, 0.09, 0.07, pale)]
@@ -426,23 +419,7 @@ function gatePier() {
     slab(0, 1.58, 0, 0.35, 0.36, 0.35, shade(pale, 0.9)),
     slab(0, 1.94, 0, 0.5, 0.08, 0.5, pale),
   )
-  parts.push(
-    turned(
-      [
-        [0.1, 2.02],
-        [0.13, 2.05],
-        [0.145, 2.08],
-        [0.145, 2.18],
-        [0.13, 2.19],
-        [0.15, 2.27],
-        [0.13, 2.37],
-        [0.07, 2.43],
-        [0, 2.45],
-      ],
-      18,
-      pale,
-    ),
-  )
+  parts.push(finial().translate(0, 0.05, 0))
   return fuse(...parts)
 }
 function trellis() {
@@ -549,9 +526,10 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     if (!cut) front(side, i)
     group(((i === 6) === (side === 'east') ? 1 : -1) * 0.5 * cut * L, 0, 0, 0, () => {
       relief('gallery-roof', roofBay, 0, 0, 0, w, low, 1, 0xffffff)
+      relief('gallery-eave', outerEave, 0, low < 1 ? 0.6 : 0, 0, w, low, 1, 0xffffff)
       relief('gallery-roof-glass', roofGlass, 0, 0, 0, w, low, 1, 0xffffff)
       if (cut) front(side, i, true)
-      box(0, 0, -12.95, L * w, 5.9, 17.8, wall)
+      box(0, 0, -12.95, L * w, 5.9, 17.8, pale)
       box(0, 5.9, -12.4, L * w, low < 1 ? 1.84 : 2.4, 18.8, wall)
     })
   } else {
@@ -628,24 +606,66 @@ function court(width: number) {
 // The sculpture court, open to the path on the west. A45415 gives the places:
 // a totem at (-61.8, 341.5), its pair by the wall, a bench between and a
 // planter. The eastern bench stands just behind the porch in A45489.
+function planter() {
+  const green = (x: number, y: number) => mix(0x4a514b, 0x737a72, cloud(x * 2.2, y * 7))
+  const parts = [slab(0, 0.06, 0, 5.7, 0.36, 0.72, green), slab(0, 0.42, 0, 5.73, 0.016, 0.75, 0x6d776f)]
+  for (const x of [-2.4, 0, 2.4]) parts.push(slab(x, 0, 0, 0.12, 0.06, 0.66, 0x3a3f3a))
+  return fuse(...parts, slab(0, 0.45, 0, 5.6, 0.012, 0.62, 0x3b3026))
+}
 function sculptureCourt(width: number) {
   const white = 0xffffff,
     mid = (back - 4.9) / 2
   box(0, 0.01, mid, width, 0.05, 17.4, 0xcdc4b2)
-  relief('gallery-totem', totem, -6.4, 0.05, -21.85, 1, 1, 1, white, 200)
-  relief('gallery-totem', totem, 4.5, 0.05, -20.65, 1, 1, 1, white, 160)
-  relief('gallery-bench', bench, -3.6, 0.05, -21.4, 1.2, 1.1, 1.1, white, 180)
+  relief('gallery-totem', totem, -6.4, 0.05, -21.85, 1, 1, 1, white)
+  relief('gallery-bronze', () => casting(false), -6.4, 0.05, -21.85, 1, 1, 1, white, 46)
+  relief('gallery-totem', totem, 2.1, 0.05, -21.2, 1.07, 1.075, 1.07, white)
+  relief('gallery-bronze-pair', () => casting(true), 2.1, 0.05, -21.2, 1.07, 1.075, 1.07, white, -10)
+  relief('gallery-seat', archedSeat, -4.55, 0.05, -22.2, 1, 1, 1, white, 180)
   relief('gallery-bench', bench, -4.2, 0.05, -5.75, 1.2, 1.1, 1.1, white)
-  // The palisade makes a small enclosure behind both benches.
-  for (const z of [-20.8, -6.6])
-    for (let i = 0; i < 3; i++) relief('gallery-rail', rail, -4.9 + i * 2.2, 0.05, z, 1, 1, 1, white)
+  // White palisades between four domed piers, behind the seat and the hedge.
+  const piers = [
+    [-0.2, -21.05],
+    [-6.05, -21.4],
+    [-4.5, -19.35],
+    [-0.1, -16.85],
+  ]
+  for (const [x, z] of piers) relief('gallery-domed-pier', domedPier, x, 0.05, z, 1, 1.07, 1, white)
+  for (let i = 1; i < piers.length; i++) {
+    const [ax, az] = piers[i - 1],
+      [bx, bz] = piers[i]
+    const long = Math.hypot(bx - ax, bz - az) - 0.46
+    const turn = (Math.atan2(bz - az, bx - ax) * 180) / Math.PI
+    relief(
+      'gallery-palisade-' + i,
+      () => palisade(long),
+      (ax + bx) / 2,
+      0.05,
+      (az + bz) / 2,
+      1,
+      1.11,
+      1,
+      white,
+      turn,
+    )
+  }
+  // The same rail stands behind the eastern bench.
+  for (let i = 0; i < 3; i++) relief('gallery-rail', rail, -4.9 + i * 2.2, 0.05, -6.6, 1, 1, 1, white)
   for (const x of [-6, 0.6])
     for (const z of [-17.4, -19.7]) relief('gallery-rail', rail, x, 0.05, z, 1, 1, 1, white, 90)
-  box(-7, 0.05, -18.45, 0.75, 0.55, 5.6, 0x5d6f66)
-  hedge(-7, 0.5, -18.45, 0.7, 1.15, 5.5)
+  // A clipped hedge on bare stems, in a long green box.
+  relief('gallery-planter', planter, -7, 0.05, -19.12, 1, 1, 1, white, 90)
+  relief('gallery-stems', () => stems(5.5), -7, 0.44, -19.12, 1, 1, 1, white, 90)
+  relief('gallery-privet', () => privet(5.5), -7, 0.58, -19.12, 1, 1, 1, white, 90)
+  // By the wall of the long hall: the patio fence and the hood of its door.
+  relief('gallery-patio-fence', patioFence, -13.15, 0.05, -21.98, 1, 1, 1, white, 180)
+  relief('gallery-hood', hood, -14.55, 0.05, -21.9, 1, 1, 1, white, 180)
+  relief('gallery-shed-gate', shedGate, 6.8, 0.02, -22.2, 1, 1, 1, white, 90)
+  relief('gallery-lean-to', leanTo, 11, 0.02, -22.75, 1, 1, 1, white, 90)
+  relief('gallery-lamps', () => lampRow(9), -16.3, 0.02, -21.9, 1, 1, 1, white, 180)
+  relief('gallery-openings', openings, 11.1, 0.02, -21.88, 1, 1, 1, white, 180)
   box(-2.7, 0.05, -17.45, 5.6, 0.06, 5.7, 0x6a7d45)
   lawn(-2.7, -17.45, 5.6, 5.7, 0.113)
-  planting('ball', -2.7, 0.1, -19.4, 1.9, 1.5, 1.9)
+  planting('ball', -2.7, 0.1, -19.2, 1.2, 0.8, 1.2)
   relief('gallery-fountain', fountain, -2.7, 0.05, -17.4, 1, 1, 1, white)
   // A47175S looks north through this gate to the Dutch door.
   for (const z of [-14.91, -11.1]) {
@@ -658,7 +678,7 @@ function sculptureCourt(width: number) {
   hedge(-5.8, 0.05, -9.2, 0.6, 1.2, 2.8)
   for (const z of [-21.05, -6.5]) {
     box(5.65, 0.05, z, 0.8, 0.6, 0.8, 0x6b6f64)
-    planting('cone', 5.65, 0.6, z, 1.25, 3.2, 1.25)
+    relief('gallery-yew', yew, 5.65, 0.6, z, 1, 1, 1, white, z * 40)
   }
 }
 
@@ -690,8 +710,9 @@ export function longGallery(side: Side) {
     const w = (dutchAt - 3) * L
     at(3 + (dutchAt - 3) / 2, () => {
       relief('gallery-roof', roofBay, 0, 0, 0, w / L, dutchRoof, 1, 0xffffff)
+      relief('gallery-eave', outerEave, 0, 0.6, 0, w / L, dutchRoof, 1, 0xffffff)
       relief('gallery-roof-glass', roofGlass, 0, 0, 0, w / L, dutchRoof, 1, 0xffffff)
-      box(0, 0, -12.95, w, 5.9, 17.8, wall)
+      box(0, 0, -12.95, w, 5.9, 17.8, pale)
       box(0, 5.9, -12.4, w, 1.84, 18.8, wall)
     })
     at(4, () => box(0, 0.1, wallAt - 0.1, 0.42, 5.1, 0.36, pale))
@@ -735,8 +756,8 @@ export function longGallery(side: Side) {
               // The fresco lies in a shallow recess. Its edge draws a dark line
               // along both slopes, and a finer one down the sides (A45415).
               for (const i of both) {
-                beam(0, peak, 0.02, i * mural, side, 0.02, 0.03, 0.05, 0x5c5651)
-                beam(i * mural, side, 0.02, i * mural, foot, 0.02, 0.022, 0.03, 0x6b645e)
+                beam(0, peak, 0.02, i * mural, side, 0.02, 0.022, 0.035, 0x7b746c)
+                beam(i * mural, side, 0.02, i * mural, foot, 0.02, 0.014, 0.02, 0x8a837b)
               }
               relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
             })

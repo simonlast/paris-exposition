@@ -53,6 +53,9 @@ const own = new Set<T.Material>([glazing, quay, flags])
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
 paint.userData.bankShadow = true
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+// A name beginning 'cast' is bronze: dark, with small hard lights on it.
+const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
+paintedMetal.userData.bankShadow = true
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -356,7 +359,11 @@ export function flush(scene: T.Scene, ground: T.Material) {
   if (pools.size) {
     const tiers = new Tiers(closeCity)
     for (const { shape, matrix, colors } of pools.values()) {
-      const material = shape.name.startsWith('glazed') ? paintedGlass : paint
+      const material = shape.name.startsWith('glazed')
+        ? paintedGlass
+        : shape.name.startsWith('cast')
+          ? paintedMetal
+          : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

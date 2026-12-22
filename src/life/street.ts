@@ -175,21 +175,33 @@ export function fountain() {
 // A45415. The plank first-aid chest by the patio fence. A white cross on a
 // red card, and two battens.
 export function chest() {
-  const planks = [0x6a5a49, 0x5e5042, 0x725f4c, 0x645546]
+  const planks = [0x6b645b, 0x5f5850, 0x746c61, 0x665f56]
   const w = 0.62,
     h = 1.12,
     d = 0.46
-  const parts = [slab(0, 0.03, -0.01, w - 0.02, h - 0.04, d - 0.03, 0x4c4035)]
+  const parts = [slab(0, 0.03, -0.01, w - 0.02, h - 0.04, d - 0.03, 0x47423b)]
   for (let i = 0; i < 4; i++)
     parts.push(slab(((i - 1.5) * w) / 4, 0, d / 2 - 0.01, w / 4 - 0.006, h, 0.022, planks[i]))
-  for (const y of [0.13, h - 0.2]) parts.push(slab(0, y, d / 2 + 0.013, w, 0.085, 0.024, 0x6f5e4d))
-  parts.push(slab(0, h, 0, w + 0.05, 0.028, d + 0.06, 0x574a3c))
+  for (const y of [0.13, h - 0.2]) parts.push(slab(0, y, d / 2 + 0.013, w, 0.085, 0.024, 0x6d665c))
+  parts.push(slab(0, h, 0, w + 0.05, 0.028, d + 0.06, 0x5a544c))
   const z = d / 2 + 0.005
   parts.push(
-    slab(-0.16, 0.56, z, 0.23, 0.29, 0.006, 0xd9d2c2),
-    slab(-0.16, 0.575, z + 0.002, 0.2, 0.26, 0.006, 0x8f3a32),
-    slab(-0.16, 0.685, z + 0.004, 0.15, 0.045, 0.006, 0xe4dfd2),
-    slab(-0.16, 0.62, z + 0.0045, 0.045, 0.175, 0.006, 0xe4dfd2),
+    slab(-0.18, 0.58, z, 0.17, 0.24, 0.006, 0xb5ad9c),
+    slab(-0.18, 0.592, z + 0.002, 0.15, 0.216, 0.006, 0x7d3a35),
+    slab(-0.18, 0.685, z + 0.004, 0.11, 0.034, 0.006, 0xc4bcac),
+    slab(-0.18, 0.632, z + 0.0045, 0.034, 0.14, 0.006, 0xc4bcac),
   )
+  // Worn stencilled letters, too rubbed in the plate to read.
+  const stroke = (x: number, y: number, w: number, h: number) =>
+    parts.push(painted(new T.PlaneGeometry(w, h).translate(x, y + h / 2, z + 0.003), 0x35312c))
+  for (const [x, y, n] of [
+    [0.02, 0.3, 5],
+    [0.05, 0.62, 4],
+    [0.17, 0.5, 3],
+  ])
+    for (let k = 0; k < n; k++) {
+      stroke(x, y + k * 0.052, 0.05, 0.01)
+      stroke(x - 0.02 + 0.04 * (k % 2), y + k * 0.052, 0.01, 0.036)
+    }
   return fuse(...parts)
 }

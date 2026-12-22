@@ -207,7 +207,7 @@ export const kiosks = [
 export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
-export const chests = [{ x: -62.05, z: 346.3, facing: 196 }]
+export const chests = [{ x: -61.68, z: 346.28, facing: 205 }]
 
 // Shared with the walk, so nobody passes through a chair or a crate.
 const cell = 4

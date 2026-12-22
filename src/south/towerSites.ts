@@ -4,7 +4,7 @@ import type { Move, Solid } from './solid.ts'
 // towers, the two post lines and the bay pitch. See tools/plate_fit.py.
 export const pitch = 6.36
 // The long hall is this much shorter than its porch at each end.
-export const inset = 2.2
+export const inset = 2.7
 export const tower = { reach: 8.55, west: -52.8, east: 52.19, north: 297.6, south: 486.2 }
 // Post line, and the first post of the northern tower's gallery on each side.
 export const line = {
@@ -77,7 +77,7 @@ for (const [key, side, x] of [
       list.push({ x: -44.05 - x, z: 328.7 - z, w: 1.7, d: 0.4 })
       for (const [a, b] of [
         [-61.8, 341.5],
-        [-60.6, 330.6],
+        [-61.16, 333],
       ])
         list.push({ x: a - x, z: b - z, r: 0.3 })
     }
