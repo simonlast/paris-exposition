@@ -19633,5 +19633,77 @@
    }
   ],
   "pictures": []
+ },
+ "A45444S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "A huge tree fills the left third and hides the tower's left side, the parapet and the front; the photograph has only a slim edge of leaves there",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "A huge tree fills the left third and hides the tower's left side, the parapet and the front; the photograph has only a slim edge of leaves there",
+     "The white statue in the forecourt is missing: a bare white block stands where the photograph has a figure on a grey stone base in a mound of grass",
+     "The door of Tunisia is a plain slab ajar in a white void behind a blue railing with SORTIE and ENTRÉE cards; the photograph has a closed, panelled door under hanging creeper",
+     "The creeper is bare rods with square chips for leaves; the photograph has a dense tangle over all three arches and a second mass over the door",
+     "The large ornate lamp and the folding chairs at the left are missing, and the other lamp's head is buried in leaves",
+     "The carving of West Africa is swollen and melted, its masks distorted, its pilasters sharp as pencils",
+     "The palms fan from one point on a stub, clean and bright; the photograph's are thick, ragged and dusty",
+     "The windows are see-through holes behind a lattice twice too thick, and the tiles round them are blurred"
+    ],
+    "holds": "Both buildings, the arcade with its shelf, the tiled window, palms and the steps to West Africa stand where the photograph has them",
+    "close": [
+     {
+      "name": "01 tiled window",
+      "real": false,
+      "true": false,
+      "worst": "see-through holes, thick lattice"
+     },
+     {
+      "name": "02 arcade and pergola",
+      "real": false,
+      "true": false,
+      "worst": "bare rods for creeper"
+     },
+     {
+      "name": "03 creeper on the shelf",
+      "real": false,
+      "true": false,
+      "worst": "confetti leaves"
+     },
+     {
+      "name": "04 palms",
+      "real": false,
+      "true": false,
+      "worst": "fronds from one point"
+     },
+     {
+      "name": "05 entrance",
+      "real": false,
+      "true": false,
+      "worst": "plain slab ajar"
+     },
+     {
+      "name": "06 West Africa carving",
+      "real": false,
+      "true": false,
+      "worst": "melted relief"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

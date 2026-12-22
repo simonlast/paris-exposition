@@ -778,6 +778,39 @@ layout 2 · shape 2.5 · art 2.5 · materials 3.5 · planting 2 · light 2.5 · 
 
 **Next:** The walls are smooth, cloudy orange in front and coarse like bark on the shaded sides, with a hard change at the corner; the photograph has one gritty, stained plaster on every side
 
+## A45444S
+
+**Tunisia and French West Africa** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45444S.webp" width="300" alt="Photograph A45444S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. A huge tree fills the left third and hides the tower's left side, the parapet and the front; the photograph has only a slim edge of leaves there
+2. The white statue in the forecourt is missing: a bare white block stands where the photograph has a figure on a grey stone base in a mound of grass
+3. The door of Tunisia is a plain slab ajar in a white void behind a blue railing with SORTIE and ENTRÉE cards; the photograph has a closed, panelled door under hanging creeper
+4. The creeper is bare rods with square chips for leaves; the photograph has a dense tangle over all three arches and a second mass over the door
+5. The large ornate lamp and the folding chairs at the left are missing, and the other lamp's head is buried in leaves
+6. The carving of West Africa is swollen and melted, its masks distorted, its pilasters sharp as pencils
+7. The palms fan from one point on a stub, clean and bright; the photograph's are thick, ragged and dusty
+8. The windows are see-through holes behind a lattice twice too thick, and the tiles round them are blurred
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 tiled window | fail | fail | see-through holes, thick lattice |
+| 02 arcade and pergola | fail | fail | bare rods for creeper |
+| 03 creeper on the shelf | fail | fail | confetti leaves |
+| 04 palms | fail | fail | fronds from one point |
+| 05 entrance | fail | fail | plain slab ajar |
+| 06 West Africa carving | fail | fail | melted relief |
+
+**Next:** A huge tree fills the left third and hides the tower's left side, the parapet and the front; the photograph has only a slim edge of leaves there
+
 ## A45611S
 
 **Bretagne · Tea terrace** · matters 3 of 5
