@@ -3,11 +3,12 @@
 import * as T from 'three'
 import { box, drum, group, relief, both } from '../kit.ts'
 import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { ledge } from '../gardens.ts'
 import { claustra, cloud, lamps, lettering, mix, plate, shade, spill, sweep } from './plumet.ts'
 
-const wall = 0xf4ecdc,
-  pale = 0xfaf4e6,
-  timber = 0x64533f,
+const wall = 0xf8f2e7,
+  pale = 0xfcf8ee,
+  timber = 0x75685a,
   frame = 0x2b3634
 const s = 6.383,
   e = 1.142,
@@ -91,7 +92,7 @@ function shaft() {
     const k = 1 / Math.cos(Math.PI / 8)
     for (let a = 0; a < 8; a++) {
       const from = (a - 0.5) * (Math.PI / 4)
-      const n = grain ? 9 : 1
+      const n = grain ? 28 : 1
       parts.push(
         sheet(
           n,
@@ -101,7 +102,7 @@ function shaft() {
             const x = Math.sin(from) * (1 - u) + Math.sin(from + Math.PI / 4) * u,
               z = Math.cos(from) * (1 - u) + Math.cos(from + Math.PI / 4) * u
             const bump =
-              grain && u > 0 && u < 1 ? 0.05 * ((Math.round(u * n) + Math.round(v * grain)) % 2) : 0
+              grain && u > 0 && u < 1 ? scale(u * 7, v * 5) : 0
             return [x * (q + bump), y0 + (y1 - y0) * v, z * (q + bump)]
           },
           paint,
@@ -109,30 +110,40 @@ function shaft() {
       )
     }
   }
+  // Overlapping scales in five courses, drawn from the 1925 night postcard.
+  const scale = (x: number, y: number) => {
+    const row = Math.floor(y + 1e-6),
+      c = (((x + 0.5 * (row % 2)) % 1) + 1) % 1
+    return 0.045 * Math.max(0, 1 - (y - row) - 0.55 * (2 * c - 1) ** 2)
+  }
   oct(2.17, 26.3, 2.24, 26.4, pale)
-  oct(2.19, 26.4, 2.27, 27.1, shade(wall, 0.93), 7)
+  oct(2.19, 26.4, 2.27, 27.1, shade(wall, 0.96), 20)
   oct(2.27, 27.1, 2.4, 27.15, pale)
-  oct(2.4, 27.15, 2.8, 27.42, shade(wall, 0.72))
-  oct(2.8, 27.42, 2.86, 27.42, wall)
+  // The rim steps out three times, with lamps under each step.
+  oct(2.4, 27.15, 2.52, 27.2, shade(wall, 0.85))
+  oct(2.52, 27.2, 2.54, 27.27, pale)
+  oct(2.54, 27.27, 2.66, 27.3, shade(wall, 0.85))
+  oct(2.66, 27.3, 2.68, 27.37, pale)
+  oct(2.68, 27.37, 2.86, 27.42, shade(wall, 0.85))
   oct(2.86, 27.42, 2.88, 27.72, pale)
   oct(2.88, 27.72, 2.14, 27.86, pale)
-  oct(2.14, 27.86, 2.1, 28.75, pale)
+  oct(2.14, 27.86, 2.1, 28.12, pale)
   for (let i = 0; i < 5; i++) {
     const a = (i * Math.PI) / 11,
       b = ((i + 1) * Math.PI) / 11
     oct(
       2.1 * Math.cos(a),
-      28.75 + 0.92 * Math.sin(a),
+      28.12 + 0.8 * Math.sin(a),
       2.1 * Math.cos(b),
-      28.75 + 0.92 * Math.sin(b),
+      28.12 + 0.8 * Math.sin(b),
       pale,
     )
   }
   parts.push(
     turned(
       [
-        [0.3, 29.66],
-        [0, 29.7],
+        [0.32, 28.91],
+        [0, 28.94],
       ],
       8,
       pale,
@@ -140,17 +151,23 @@ function shaft() {
   )
   const rim: V3[] = []
   for (let a = 0; a < 8; a++)
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 13; i++) {
       const from = (a - 0.5) * (Math.PI / 4),
-        u = i / 9,
-        q = 2.86 / Math.cos(Math.PI / 8)
-      rim.push([
-        q * (Math.sin(from) * (1 - u) + Math.sin(from + Math.PI / 4) * u),
-        27.4,
-        q * (Math.cos(from) * (1 - u) + Math.cos(from + Math.PI / 4) * u),
-      ])
+        u = i / 13
+      for (const [r, y] of [
+        [2.54, 27.2],
+        [2.68, 27.3],
+        [2.87, 27.42],
+      ]) {
+        const q = r / Math.cos(Math.PI / 8)
+        rim.push([
+          q * (Math.sin(from) * (1 - u) + Math.sin(from + Math.PI / 4) * u),
+          y,
+          q * (Math.cos(from) * (1 - u) + Math.cos(from + Math.PI / 4) * u),
+        ])
+      }
     }
-  parts.push(lamps(rim, 0.055))
+  parts.push(lamps(rim, 0.034))
   return fuse(...parts)
 }
 function screen() {
@@ -221,10 +238,13 @@ function faceShell() {
     add(slab(c, 16.05, front + 0.01, 2.05, 0.95, 0.06, shade(wall, 0.93)))
     for (const y of [16.02, 16.96]) add(slab(c, y, front + 0.04, 2.2, 0.07, 0.12, pale))
     for (const i of both) add(slab(c + i * 1.07, 16.02, front + 0.04, 0.07, 1, 0.12, pale))
-    const boss = [0, 1, 2, 3, 4].flatMap((i) => [
-      slab(c - 0.8 + 0.4 * i, 16.25 + 0.08 * (i % 2), front + 0.03, 0.27, 0.45, 0.07, wall),
-    ])
-    add(...boss)
+    // A thin raised line with a canted foot frames each tablet, as in A45415.
+    const ring: [number, number][] = [[-0.93, 16.78], [0.93, 16.78], [0.93, 16.36], [0.52, 16.2], [-0.52, 16.2], [-0.93, 16.36]]
+    for (const [i, [x, y]] of ring.entries()) {
+      const [X, Y] = ring[(i + 1) % 6]
+      const bar = new T.BoxGeometry(Math.hypot(X - x, Y - y) + 0.03, 0.03, 0.03).rotateZ(Math.atan2(Y - y, X - x))
+      add(painted(bar.translate(c + (x + X) / 2, (y + Y) / 2, front + 0.05), shade(wall, 0.8)))
+    }
   }
   // Ribbon of small square lights below the restaurant.
   const lights = [-2.774, 0, 2.774].flatMap((c) => [c - 0.8, c, c + 0.8]).concat([-4.72, 4.72])
@@ -240,22 +260,34 @@ function faceShell() {
   // Four curved brackets carry the bay.
   for (const x of columns) {
     const q = new T.Shape()
-    q.moveTo(7.8, 15.3)
-    q.lineTo(8.08, 15.3)
-    q.bezierCurveTo(8.12, 17.2, 8.45, 18.2, 9.2, 19)
-    q.lineTo(9.2, 19.3)
+    q.moveTo(7.8, 15.6)
+    q.lineTo(8.02, 15.6)
+    q.bezierCurveTo(8.16, 17, 8.42, 18.1, 8.72, 18.72)
+    q.lineTo(9.1, 18.95)
+    q.lineTo(9.12, 19.3)
     q.lineTo(7.8, 19.3)
     q.closePath()
-    const b = new T.ExtrudeGeometry(q, { depth: 0.34, curveSegments: 8, bevelEnabled: false })
+    const b = new T.ExtrudeGeometry(q, { depth: 0.44, curveSegments: 8, bevelEnabled: false })
     // Shape x runs outward: swap it onto z.
-    b.translate(0, 0, -0.17)
+    b.translate(0, 0, -0.22)
       .rotateY(-Math.PI / 2)
       .translate(x, 0, 0)
-    add(painted(b, (_x, y) => mix(wall, 0xc9beaa, (y - 18.6) * 1.1)))
+    add(painted(b, wall))
+    for (const i of both) add(slab(x + i * 0.13, 15.7, 8.045, 0.02, 0.9, 0.02, shade(wall, 0.8)))
   }
   // Lower balcony: a panelled soffit, three rolls and a trough.
   const back = 7.6
-  add(plate(5.68, 9.24, back, 1.35, 19.2, false, 0xaaa08e))
+  add(plate(5.68, 9.24, back, 1.35, 19.2, false, 0x8d877c))
+  // Dark figured panels between the brackets.
+  for (const [x, w] of [[-2.774, 2.2], [0, 2.2], [2.774, 2.2], [-4.95, 0.95], [4.95, 0.95]]) {
+    const n = Math.round(w * 14)
+    add(
+      sheet(n, 14, (u, v): V3 => [x + (u - 0.5) * w, 19.17, 7.98 + 1.02 * v], (X, _y, z) => {
+        const a = Math.sin((X - x) * 13) * Math.sin(z * 13) + 0.6 * Math.sin((X - x) * 26 + z * 9)
+        return a > 0.25 ? 0x8b857b : 0x4a4844
+      }),
+    )
+  }
   const roll = (y: number, out: number, h: number): [number, number][] =>
     [0, 1, 2, 3, 4].map((i) => [out + 0.07 * Math.sin((i * Math.PI) / 4), y + (h * i) / 4])
   add(
@@ -277,8 +309,9 @@ function faceShell() {
   )
   add(plate(5.63, 9.19, back, 1.35, 19.86, true, 0x6a5b43))
   add(
-    lamps(along(5.76, 9.32, back, 1.4, 19.22, 0.235), 0.05),
-    lamps(along(5.8, 9.36, back, 1.42, 19.6, 0.3), 0.036),
+    lamps(along(5.73, 9.29, back, 1.4, 19.19, 0.19), 0.045),
+    lamps(along(5.76, 9.32, back, 1.4, 19.41, 0.19), 0.022),
+    lamps(along(5.81, 9.37, back, 1.42, 19.59, 0.19), 0.022),
   )
   // Glazed restaurant: sill, posts, lintel and curved corner lights.
   add(
@@ -289,12 +322,12 @@ function faceShell() {
       0.95,
       [
         [0.04, 19.8],
-        [0.04, 20.52],
-        [0.1, 20.52],
-        [0.1, 20.6],
-        [-0.08, 20.6],
+        [0.04, 20.02],
+        [0.1, 20.02],
+        [0.1, 20.1],
+        [-0.08, 20.1],
       ],
-      (_x, y) => (y < 20.4 ? 0x7d6b54 : timber),
+      (_x, y) => (y < 20.4 ? 0xddd6c8 : timber),
     ),
   )
   add(
@@ -313,9 +346,17 @@ function faceShell() {
       timber,
     ),
   )
+  // A pale screen with a thin rail stands behind the flowers.
+  add(
+    ...sweep(5.34, 9, back, 1.15, [[0, 19.86], [0, 20.44]], 0xe6e1d6, 9),
+    ...sweep(5.34, 9, back, 1.15, [[-0.02, 20.44], [0.025, 20.44], [0.025, 20.47], [-0.02, 20.47]], 0xf4f1ea, 9),
+    ...sweep(5.32, 8.98, back, 1.15, [[0, 20.44], [0, 19.86]], 0xd2cbbd, 9),
+  )
   for (const x of columns) {
-    add(slab(x, 20.5, 8.7, 0.24, 1.9, 0.26, timber), slab(x, 22, 9, 0.2, 0.42, 0.66, timber))
-    add(slab(x, 20.5, 8.85, 0.1, 1.55, 0.06, shade(timber, 1.2)))
+    add(slab(x, 20, 8.72, 0.27, 2.4, 0.3, timber))
+    add(slab(x, 20.5, 8.88, 0.1, 1.5, 0.05, shade(timber, 1.15)))
+    // The head of each post tapers forward under the roof edge.
+    for (let k = 0; k < 4; k++) add(slab(x, 22.08 + k * 0.1, 8.84 + k * 0.07, 0.2 + k * 0.03, 0.12, 0.34 + k * 0.14, shade(timber, 1.05)))
   }
   // Oversailing roof edge and the terrace parapet.
   add(plate(5.76, 9.38, back, 1.5, 22.5, false, 0x877c69))
@@ -337,7 +378,7 @@ function faceShell() {
     ),
   )
   add(plate(5.5, 9.1, back, 1.3, 22.79, true, 0xcfc4ae))
-  add(lamps(along(5.88, 9.5, back, 1.6, 22.54, 0.24), 0.045))
+  add(lamps(along(5.87, 9.49, back, 1.6, 22.55, 0.2), 0.034))
   add(
     ...sweep(
       5.02,
@@ -372,14 +413,14 @@ function faceShell() {
   add(slab(0, 25.12, 8.55, 2 * g + 0.2, 0.2, 0.12, 0x35312a))
   add(
     lamps(
-      Array.from({ length: 36 }, (_, i): V3 => [-g + 0.15 + i * 0.29, 25.08, 8.62]),
-      0.04,
+      Array.from({ length: 52 }, (_, i): V3 => [-g + 0.15 + i * 0.2, 25.1, 8.62]),
+      0.026,
     ),
   )
-  for (let i = 0; i <= 18; i++) {
-    const b = new T.BoxGeometry(0.075, 0.13, 2.7)
+  for (let i = 0; i <= 21; i++) {
+    const b = new T.BoxGeometry(0.06, 0.1, 2.9)
       .rotateX(-0.14)
-      .translate(-g + 0.12 + i * 0.57, 25.47, 7.75)
+      .translate(-g + 0.12 + i * 0.488, 25.47, 7.75)
     add(painted(b, 0x38332b))
   }
   return fuse(...parts)
@@ -434,14 +475,15 @@ function faceGlass() {
   // Three wide sashes. Upper lights are screened, lower ones open to the room.
   for (const [i, c] of [-2.774, 0, 2.774].entries()) {
     parts.push(
-      pane(c, 20.6, 8.55, 2.5, 0.8, (u, v) => (i === 2 ? 0x9aa098 : mix(0x151a1b, 0x3b3932, v)), 1, 1),
+      pane(c, 20.1, 8.55, 2.5, 1.12, (_u, v) => (i === 2 ? mix(0xcfcdc4, 0xb9bab3, v) : mix(0x1c2021, 0x35332d, v)), 1, 1),
     )
     parts.push(
-      pane(c, 21.4, 8.58, 2.5, 0.62, (_u, v) => (i === 2 ? mix(0x25302f, 0x4b5655, v) : 0x8f958d)),
+      pane(c, 21.22, 8.58, 2.5, 0.78, (_u, v) => (i === 2 ? mix(0x1d2424, 0x30383a, v) : mix(0xcfcdc4, 0xb0b2ad, v))),
     )
-    for (let k = 0; k <= 4; k++) parts.push(slab(c - 1.2 + k * 0.6, 21.4, 8.6, 0.035, 0.62, 0.04, frame))
-    for (const y of [20.58, 21.37, 21.98]) parts.push(slab(c, y, 8.62, 2.52, 0.06, 0.07, frame))
-    for (const j of both) parts.push(slab(c + j * 1.22, 20.6, 8.62, 0.07, 1.42, 0.07, frame))
+    for (let k = 0; k <= 4; k++) if (i < 2 || k !== 2) parts.push(slab(c - 1.2 + k * 0.6, i === 2 ? 20.1 : 21.22, 8.62, 0.045, i === 2 ? 1.12 : 0.78, 0.07, frame))
+      else parts.push(slab(c, 21.22, 8.6, 0.05, 0.78, 0.05, 0x9a9a92), slab(c, 20.1, 8.6, 0.035, 1.12, 0.04, frame))
+    for (const y of [20.08, 21.19, 21.98]) parts.push(slab(c, y, 8.62, 2.52, 0.06, 0.07, frame))
+    for (const j of both) parts.push(slab(c + j * 1.22, 20.1, 8.62, 0.09, 1.92, 0.07, frame))
     parts.push(
       pane(
         c,
@@ -449,47 +491,47 @@ function faceGlass() {
         7.32,
         2.5,
         1.72,
-        (u, v) => ((Math.floor(u * 4) + i) % 3 ? mix(0x59625f, 0x98a09a, v) : 0x222827),
+        (u, v) => (v < 0.52 || [0b0011, 0b1011, 0b0010][i] & (1 << Math.floor(u * 3.99)) ? mix(0xd2cfc4, 0xb4b5ae, v) : 0x24292a),
         8,
-        1,
+        12,
       ),
     )
   }
   parts.push(
     ...sweep(
-      5,
-      8.68,
+      4.94,
+      8.5,
       7.7,
       0.95,
       [
-        [-0.06, 20.6],
-        [-0.06, 21.38],
+        [-0.06, 20.1],
+        [-0.06, 21.3],
       ],
-      0x4e5856,
+      0xb3b4ad,
     ),
   )
   parts.push(
     ...sweep(
-      5,
-      8.68,
+      4.94,
+      8.5,
       7.7,
       0.95,
       [
-        [-0.06, 21.38],
+        [-0.06, 21.3],
         [-0.06, 22.02],
       ],
-      0x8d958f,
+      0xc6c5bc,
     ),
   )
   parts.push(
     ...sweep(
-      5,
-      8.68,
+      4.94,
+      8.5,
       7.7,
       0.95,
       [
-        [-0.03, 21.36],
-        [-0.03, 21.42],
+        [-0.03, 21.27],
+        [-0.03, 21.34],
       ],
       frame,
     ),
@@ -497,7 +539,7 @@ function faceGlass() {
   for (const i of both)
     for (const a of [0.25, 0.8, 1.35])
       parts.push(
-        slab(i * (4.05 + 0.93 * Math.cos(a)), 20.6, 7.73 + 0.93 * Math.sin(a), 0.05, 1.42, 0.05, frame),
+        slab(i * (4.05 + 0.93 * Math.cos(a)), 20.1, 7.73 + 0.93 * Math.sin(a), 0.05, 1.92, 0.05, frame),
       )
   const q = fuse(...parts)
   q.name = 'glazed tower'
@@ -695,9 +737,13 @@ export function wineTower(avenue: number, gallery: number) {
       group(s + (e + r) / 2, 0, s + (e + r) / 2, -45, () => {
         for (const [y, Y] of slots) relief('tower-screen', screen, 0, y, -0.21, 1, Y - y, 1, 0xffffff)
       })
-      tufts(19.9, 9.27, -4.6, 4.6)
+      // Wallflowers stand low behind the rolls, and separate plants climb down
+      // the pale parapet above.
+      ledge(0, 19.84, 9.2, 9.4, { depth: 0.22, rise: 0.3, drop: 0.05, flowers: 'salmon', bloom: 0.55 })
       if (a === avenue) relief('tower-terrace', terrace, 0, 0, 0, 1, 1, 1, 0xffffff)
-      else tufts(23.42, 8.8, -4.4, 4.4, 'long', 1)
+      else
+        for (const [k, x] of [-4.2, -2.9, -1.5, -0.7, 0.6, 1.7, 2.9, 4.1].entries())
+          ledge(x, 23.42, 8.78, 0.5 + 0.35 * ((k * 5) % 3), { depth: 0.16, rise: 0.22, drop: 0.5, flowers: 'pale', bloom: 0.1 })
       if (a === avenue) {
         relief('tower-entrance', entrance, 0, 0, 0, 1, 1, 1, 0xffffff)
         relief('tower-entrance-glass', entranceGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
@@ -719,17 +765,22 @@ export function wineTower(avenue: number, gallery: number) {
 // The post line is z = 0 and the eave overhangs it.
 export function awning() {
   const parts: T.BufferGeometry[] = [],
-    L = 6.36
+    L = 6.36,
+    n = 14
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  add(slab(0, 4.86, 0, L, 0.2, 0.26, 0x55585a), slab(0, 5.52, 0, L, 0.08, 0.2, 0x3b3d3d))
-  const holes: [number, number, number, number][] = []
-  for (let i = 0; i < 14; i++) {
-    const x = (i - 6.5) * (L / 14.2)
-    holes.push([x, 0.23, 0.165, 10])
-    if (i) for (const j of both) holes.push([x - L / 28.4, 0.23 + j * 0.15, 0.068, j > 0 ? -3 : 3])
+  const iron = 0x5b5650
+  // A broad lower chord, the pierced web and a thin upper chord.
+  add(slab(0, 4.86, 0, L, 0.15, 0.34, 0x4d4843), slab(0, 5.5, 0, L, 0.05, 0.2, 0x4a453f))
+  const holes: [number, number, number, number][] = [],
+    w = (L - 0.36) / n
+  for (let i = 0; i < n; i++) {
+    const x = (i - (n - 1) / 2) * w
+    holes.push([x, 0.245, 0.155, 18])
+    if (i) for (const j of both) holes.push([x - w / 2, 0.245 + j * 0.155, 0.072, j > 0 ? -3 : 3])
   }
-  add(claustra(L, 0.46, 0.08, 0x62676a, holes).translate(0, 5.06, -0.04))
-  // Sloping boarded soffit, rafter ends, terracotta fascia and pale tiles.
+  add(claustra(L, 0.49, 0.05, iron, holes).translate(0, 5.01, -0.02))
+  // A plain block over each post.
+  for (const i of both) add(slab(i * (L / 2 - 0.1), 5.0, 0, 0.2, 0.5, 0.16, 0x57524c))
   const slope = (
     o: number,
     y: number,
@@ -738,43 +789,55 @@ export function awning() {
     paint: number | ((x: number, y: number, z: number) => number),
     n = 1,
   ) => add(sheet(n, 1, (u, v): V3 => [(u - 0.5) * L, y + (Y - y) * v, o + (O - o) * v], paint))
-  slope(0.06, 5.52, 0.97, 5.07, 0x8f5e40)
-  slope(0.97, 5.07, 1.36, 4.84, 0x40332b)
-  for (let i = 0; i < 24; i++) add(slab((i - 11.5) * (L / 24), 4.98, 1.12, 0.09, 0.06, 0.3, 0x3a2d26))
-  slope(1.36, 4.84, 1.38, 5.13, (x) => (Math.floor((x + 9) / 0.4) % 2 ? 0x74503f : 0x7f5847), 32)
-  slope(1.38, 5.13, 1.3, 5.16, 0x5a3227)
-  slope(1.3, 5.16, 1.3, 5.24, 0x4b332a)
-  slope(1.26, 5.19, 1.42, 5.19, 0xcabcae)
-  // Pantiles: half-round covers over flatter channels.
-  add(
-    sheet(
-      96,
-      4,
-      (u, v): V3 => {
-        const o = 1.42 - v * 2.5,
-          wave = Math.abs(Math.sin(u * Math.PI * 24))
-        return [(u - 0.5) * L, 5.25 + v * 0.78 + 0.075 * Math.sqrt(wave) + 0.02 * ((v * 4) % 1), o]
-      },
-      (x, y) => mix(0xe9ded0, 0xc9a893, 0.75 * cloud(x * 5, y * 9)),
-    ),
-  )
-  add(
-    sheet(
-      96,
-      1,
-      (u, v): V3 => [
-        (u - 0.5) * L,
-        5.18 + v * (0.07 + 0.075 * Math.sqrt(Math.abs(Math.sin(u * Math.PI * 24)))),
-        1.42,
-      ],
-      0xeee4d6,
-    ),
-  )
-  add(
-    lamps(
-      Array.from({ length: 24 }, (_, i): V3 => [(i - 11.5) * (L / 24), 5.17, 1.44]),
-      0.05,
-    ),
-  )
+  // Soffit in burnt orange, a fillet, then brackets in the shadow of the fascia.
+  slope(0.06, 5.52, 0.9, 5.1, (x) => mix(0xd98444, 0xc06f33, 0.5 + 0.5 * Math.sin(x * 3)), 24)
+  slope(0.9, 5.1, 0.9, 5.06, 0x3d2c22)
+  slope(0.9, 5.06, 0.95, 5.04, 0x8d6e52)
+  slope(0.95, 5.04, 1.34, 5.0, 0x2e2621)
+  for (let i = 0; i < n; i++) {
+    const x = (i - (n - 1) / 2) * (L / n)
+    const q = new T.Shape()
+    q.moveTo(0.94, 5.05)
+    q.lineTo(0.94, 4.97)
+    q.quadraticCurveTo(1.12, 4.95, 1.24, 4.86)
+    q.lineTo(1.33, 4.86)
+    q.lineTo(1.33, 5.02)
+    q.closePath()
+    const b = new T.ExtrudeGeometry(q, { depth: 0.15, curveSegments: 4, bevelEnabled: false })
+    add(painted(b.translate(0, 0, -0.075).rotateY(-Math.PI / 2).translate(x, 0, 0), 0x3b3029))
+    // A lamp hangs from the nose of each bracket.
+    add(turned([[0, 4.81], [0.017, 4.825], [0.02, 4.845], [0.012, 4.87]], 7, 0xb5a894).translate(x, 0, 1.24))
+  }
+  // Fascia of terracotta slabs, their joints left open.
+  add(slab(0, 4.86, 1.345, L, 0.19, 0.015, 0x3a2219))
+  for (let i = 0; i < 2 * n; i++) {
+    const t = cloud(i * 3.1, 2)
+    add(slab((i - n + 0.5) * (L / 2 / n), 4.86, 1.36, L / 2 / n - 0.022, 0.19, 0.03, mix(0xab8878, 0xcbac9b, t)))
+  }
+  // Red cornice in three fillets.
+  slope(1.375, 5.05, 1.41, 5.08, 0x4e3129)
+  slope(1.41, 5.08, 1.41, 5.12, 0x72483d)
+  slope(1.41, 5.12, 1.44, 5.14, 0x452b24)
+  slope(1.44, 5.14, 1.47, 5.19, 0x6b4238)
+  slope(1.47, 5.19, 1.44, 5.2, 0x3f2822)
+  // Flat white tiles in six courses, each with a raised lip on its neighbour.
+  const m = 28,
+    courses = 6
+  for (let k = 0; k < courses; k++)
+    for (let i = 0; i < m; i++) {
+      const t = cloud(i * 2.7 + k, k * 3.3),
+        x = (i - (m - 1) / 2 + 0.5 * (k % 2)) * (L / m)
+      if (x > L / 2) continue
+      const z = 1.5 - k * 0.41,
+        y = 5.215 + k * 0.128 + 0.012 * t
+      const tone = mix(0xf1ebdf, 0xcfc2b0, t)
+      const tile = new T.BoxGeometry(L / m - 0.014, 0.024, 0.46).rotateX(0.302)
+      add(painted(tile.translate(x, y + 0.075, z - 0.22), tone))
+      if (!k) add(slab(x + L / m / 2, y, z - 0.03, 0.035, 0.05, 0.09, shade(tone, 0.94)))
+    }
+  slope(1.44, 5.18, -0.9, 5.9, 0x8f8577)
+  // Round lamps along the edge, clear of the tiles in A45557S and A45594S.
+  for (let i = 0; i < 2 * n; i++)
+    add(painted(new T.SphereGeometry(0.03, 7, 5).translate((i - n + 0.5) * (L / 2 / n), 5.335, 1.475), 0xfffbef))
   return fuse(...parts)
 }

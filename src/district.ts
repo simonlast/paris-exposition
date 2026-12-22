@@ -115,6 +115,10 @@ export function district(
       obj.material = delicesFinish(obj.material as T.MeshStandardMaterial)
       return
     }
+    if (name === 'gallery marble') {
+      obj.material = finishes.gallery
+      return
+    }
     if (name === 'Pomone · round seat') obj.customDepthMaterial = sheetDepth
     if (name === 'Amours arch' || name === 'Poiret deck' || name === 'Poiret bow') {
       const sky = name === 'Amours arch' ? finishes.fanSky : finishes.deckSky
