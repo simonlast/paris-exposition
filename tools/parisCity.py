@@ -555,6 +555,6 @@ def outskirts(out, green, roads):
 # Metres on either side of a kerb that the picture can tell apart.
 KERB = 6
 # Shadow of a one metre post under the walking sun of src/parisLight.ts.
-SUN = (2.6014, 0.3725)
+SUN = (2.0756, 0.1032)
 if __name__ == '__main__':
     main()
