@@ -12,7 +12,14 @@ Guide: [docs/proof.md](../docs/proof.md). All times are from a hosted Mac (a vir
 
 - The new core, `?core=ready` at f1f6fa7e: ten views and three walks as close to the slow reference as today's drawing. Of the 13 places that differ most a blind judge preferred it in 6, saw no loss in any, and called 5 of 5 identical pairs the same.
 
+- WebGPU (`?gpu`, today's drawing carried over call by call) draws the fair as WebGL does, once three faults were gone (107db308). `proof.mjs twins` compares the two without a slow reference. In software, 720 by 466 pixels: 0.14 % of the pixels in the Lambert garden (A47096S) and 0.17 % on the river (A45420S) are off by more than 8 of 255, with no shift in brightness.
+
 ## Did not work
+
+- The first WebGPU version (afafec90) was black in every view with foliage. Leaves use alpha to coverage, which WebGPU refuses for a picture without opacity (rg11b10ufloat), and one refused pipeline throws the whole frame away with only a warning. The shader now writes the sample mask itself. The harness counts such warnings as faults, since times of thrown away frames look splendid.
+- In the same version draws with more than eight vertex buffers were left out, and attributes that a shape lacks were nought instead of WebGL's 0, 0, 0, 1.
+- WebGPU without a graphics card takes 25 to 60 seconds a frame, WebGL about 3. Compare pictures there at two or three views and send the rest to a Mac.
+- `cost` on 2afa05e1, today and Marquetry in ms: Cours 176 and 171, garden 88 and 86, crossing 105 and 123, Italian room 131 and 178, river 128 and 122, map 194 and 194, air 134 and 127. Our own code takes 20 to 55 ms, triangles 2.5 to 5.4 ms a million, large pictures nothing that can be measured.
 
 - The same comparison is 28% slower at the crossing, shows its first picture 28% later and holds 740 MB of shapes instead of 406.
 - Joining alone, on the same content: river, Cours and map take a third less time (0.67 to 0.69), but the first picture comes 23% later, 32% on a second visit, and the slowest frames along the Cours take 23% longer.
@@ -31,6 +38,6 @@ Guide: [docs/proof.md](../docs/proof.md). All times are from a hosted Mac (a vir
 
 ## Open
 
-- Where a frame's time goes, since it is mostly not triangles. Marquetry's looks in the flights.
+- Marquetry's looks in the flights. Its speed on WebGPU with the card choosing the pieces.
 - A visible change while walking is not measured, only while standing still.
 - Far versions of some trees, a clipped hedge and an esplanade flower bed have wrong shapes. Their owners know.
