@@ -1,7 +1,5 @@
 import * as T from 'three'
-import { bank, lineAt, lipWidth } from '../albert/quayPlan.ts'
 import { levels } from '../albert/quayLevels.ts'
-import type { Plate } from '../albert/plan.ts'
 import { meshGuard } from '../boatParts.ts'
 import { beam, both, box, finish, group, relief } from '../kit.ts'
 import { Strips } from './hullForm.ts'
@@ -9,9 +7,7 @@ import { Strips } from './hullForm.ts'
 // Parts that the boats of the Cours Albert Ier share. Heights are from the water.
 export const water = -8
 export const quay = levels.edge - water
-// The water's edge of the quay, in metres of the plate.
-export const shore = (plate: Plate, x: number) =>
-  lineAt(bank.find((b) => b.plate === plate)!.lip, x) + lipWidth
+export { shore } from './decks.ts'
 
 // Points across the front, or a fine scalloped fringe along a side.
 export function hem(length: number, pitch: number, deep: number, point: number, profile: (t: number) => number) {

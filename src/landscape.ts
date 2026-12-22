@@ -4,6 +4,7 @@ import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { albertQuay } from './albert/lowQuay.ts'
+import { mooredBoats } from './boats/moored.ts'
 import { belowAvenue, reach } from './albert/quayPlan.ts'
 import { albertTrees } from './gates/albertTrees.ts'
 import { fenceHit } from './gates/fencePlan.ts'
@@ -347,6 +348,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   }
 
   albertQuay()
+  mooredBoats()
   carrouselDrum()
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.

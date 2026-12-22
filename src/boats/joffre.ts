@@ -60,11 +60,10 @@ const windows = [
 
 function hull() {
   const s = new Strips(form)
-  const low = (u: number) => (u < 6.7 ? sill(u) : 0.36)
   for (const k of both) {
     // The bottom draws in a little below the water.
     s.course('tar', k, 0, long, -0.6, 0.02, -0.22, 0)
-    s.course('tar', k, 0, 6.7, 0.02, low)
+    s.course('tar', k, 0, 6.7, 0.02, sill)
     s.course('tar', k, 6.7, long, 0.02, 0.36)
     s.course('brown', k, 6.7, long, 0.36, band)
     s.course('brown', k, 0, long, band, top)
@@ -86,7 +85,6 @@ function hull() {
     // Inside of the bulwark.
     s.course('wood', -k, 0.02, long, (u) => top(u) - 0.42, top, -0.12)
     // The bow windows stand back between posts, so that each has a depth.
-    s.course('glass', k, 0.02, 6.62, sill, head, -0.14)
     const posts = [[0.02, lights[0][0]], ...lights.slice(1).map(([a], i) => [lights[i][1], a]), [6.5, 6.7]]
     for (const [a, b] of posts) {
       s.course('brown', k, a, b, sill, head)
@@ -130,10 +128,28 @@ function hull() {
     brown: [brown, 'paint'],
     wood: [wood, 'paint'],
     cream: [cream, 'paint'],
-    glass: [0x2a3335, 'window'],
     drape: [0xcfc6b2, 'plain'],
     planks: [0x7a6550, 'timber'],
   })
+}
+
+// Flat panes behind the bars of the bow, one to each division of a sash.
+function bowGlass() {
+  const s = new Strips(form)
+  for (const k of both)
+    lights.forEach(([a, b], j) => {
+      const n = j ? [0, 2, 2, 3, 3][j] : 4
+      for (let i = 0; i < n; i++) {
+        const cut = (q: number) => (j ? a + ((b - a) * q) / n : [0.07, 0.24, 0.53, 0.93, 1.42][q])
+        const [x, , z] = s.at(cut(i), k, 0, -0.155),
+          [X, , Z] = s.at(cut(i + 1), k, 0, -0.155)
+        const low = sill(cut(i + 1)),
+          high = head(cut(i))
+        group((x + X) / 2, low, (z + Z) / 2, (Math.atan2(Z - z, X - x) * 180) / Math.PI, () =>
+          backedPane(0, 0, 0, Math.hypot(X - x, Z - z) + 0.01, high - low, 0.02, 0x2c3436),
+        )
+      }
+    })
 }
 
 // The name, bent round the bow. Letters are 37 cm high, as in the postcard.
@@ -566,6 +582,7 @@ export function joffre() {
   const gap = place.stem[1] - inland - lineAt(lip, place.stem[0] - 17.7) - lipWidth
   group(x, water, z, frames[place.plate].bearing + place.turn, () => {
     hull()
+    bowGlass()
     stem()
     for (const k of both) {
       finish('paint', () => relief('joffre-name' + k, () => name(k), 0, 0, 0, 1, 1, 1, 0xf0ead9))

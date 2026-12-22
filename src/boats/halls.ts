@@ -18,8 +18,9 @@ const plaster = 0xece6d8,
   brass = 0xa78a4d
 const { long } = place
 const form: Outline = { long, half: 3.05, bow: 4.2, stern: 0.9, full: 2.2 }
-const deck = 1.1
-const top = (u: number) => 1.12 + 0.55 * Math.exp(-u / 3)
+// An empty barge rides high, which also keeps the short gangways easy.
+const deck = 1.7
+const top = (u: number) => 1.72 + 0.55 * Math.exp(-u / 3)
 const wide = 2.8
 const west = { from: 12.4, to: 28 },
   first = { from: 28, to: 31.9 },
@@ -29,16 +30,16 @@ const west = { from: 12.4, to: 28 },
 function hull() {
   const s = new Strips(form)
   for (const k of both) {
-    s.course('tar', k, 0, long, -0.6, 0.7, -0.15, 0)
-    s.course('grey', k, 0, long, 0.7, top)
-    s.strake('white', k, 0.02, long, 0.66, 0.1, 0.05)
+    s.course('tar', k, 0, long, -0.6, 1.1, -0.15, 0)
+    s.course('grey', k, 0, long, 1.1, top)
+    s.strake('white', k, 0.02, long, 1.06, 0.1, 0.05)
     s.strake('white', k, 0.02, long, top, 0.08, 0.06, -0.14)
-    for (const y of [0.24, 0.48]) s.course('seam', k, 0.1, long, y, y + 0.012, 0.003)
+    for (const y of [0.24, 0.52, 0.8]) s.course('seam', k, 0.1, long, y, y + 0.012, 0.003)
     s.course('grey', -k, 0.02, long, deck - 0.05, top, -0.13)
     // The bulwark round the eastern platform.
-    s.course('white', k, second.to, long, 1.2, 2.16, -0.04)
-    s.course('white', -k, second.to, long, deck, 2.16, -0.14)
-    s.strake('white', k, second.to, long, 2.14, 0.08, 0.02, -0.2)
+    s.course('white', k, second.to, long, 1.8, 2.76, -0.04)
+    s.course('white', -k, second.to, long, deck, 2.76, -0.14)
+    s.strake('white', k, second.to, long, 2.74, 0.08, 0.02, -0.2)
   }
   s.deck('planks', 0.04, long, deck, 0.1)
   s.hang('halls', {
@@ -50,7 +51,7 @@ function hull() {
   })
   finish('plain', () => {
     // The blunt end of the hull behind the platform.
-    box(-long + 0.02, -0.6, 0, 0.06, 1.72, 0.7, tar)
+    box(-long + 0.02, -0.6, 0, 0.06, 2.3, 0.7, tar)
     box(-long + 0.06, deck, 0, 0.1, 1.12, 0.7, plaster)
   })
 }
@@ -248,8 +249,8 @@ export function hallBarge() {
     }
     const edge = shore(plate, stem[0]) - stem[1]
     finish('plain', () => {
-      rope([4.2, 1.5, -2.25], [-2.5, quay + 0.05, edge - 0.6], 0.3)
-      rope([long - 0.95, 1.5, -2.25], [long + 4, quay + 0.05, edge - 0.4], 0.3)
+      rope([4.2, 2.1, -2.25], [-2.5, quay + 0.05, edge - 0.6], 0.3)
+      rope([long - 0.95, 2.1, -2.25], [long + 4, quay + 0.05, edge - 0.4], 0.3)
     })
   })
 }

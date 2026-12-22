@@ -1651,19 +1651,6 @@
   "evidence": "plan"
  },
  {
-  "ref": "131",
-  "name": "Pavillon nº 131",
-  "x": -286.7,
-  "z": -22.32,
-  "w": 39.01,
-  "d": 5.64,
-  "h": 10,
-  "kind": "hall",
-  "rot": -5.71,
-  "photo": "",
-  "evidence": "plan"
- },
- {
   "ref": "59",
   "name": "Galerie du quai",
   "x": -350.62,
