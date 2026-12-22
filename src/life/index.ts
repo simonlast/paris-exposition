@@ -3,9 +3,10 @@
 import { bush, cone, globe, sow } from '../gardens.ts'
 import { beam, relief } from '../kit.ts'
 import { groundHeight, maitriseArcade } from '../model.ts'
-import { foldedChair, ironChair, slatChair } from './seating.ts'
+import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from './seating.ts'
 import { noticeBoard, signpost } from './signs.ts'
 import {
+  benches,
   boards,
   chests,
   crates,
@@ -14,6 +15,7 @@ import {
   seats,
   signposts,
   standards,
+  tables,
   troughs,
   type SeatKind,
 } from './sites.ts'
@@ -65,6 +67,10 @@ export function life() {
   }
   for (const { x, z, facing } of signposts)
     relief('life-signpost', signpost, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
+  for (const { x, z } of tables)
+    relief('life-table', cafeTable, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, x * 70)
+  for (const { x, z, facing } of benches)
+    relief('life-park-bench', parkBench, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
   for (const { x, z, facing } of boards)
     relief('life-board', noticeBoard, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
   for (const { x, z, facing } of chests)

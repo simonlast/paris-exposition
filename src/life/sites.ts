@@ -96,6 +96,42 @@ export const seats: Seat[] = [
   [-35.0, 335.5, 262],
   [-35.2, 336.55, 288],
   [-35.3, 338.6, 250, 'folded'],
+  // A45526. Armchairs along the quay behind the urn, and more against a tree.
+  [157.5, -103.8, 84, 'arm'],
+  [154.2, -104.05, 98, 'arm'],
+  [156.1, -103.2, 72, 'arm'],
+  [153.0, -103.6, 112, 'arm'],
+  [150.4, -103.3, 30, 'folded'],
+  [150.55, -103.75, 28, 'folded'],
+  [150.7, -104.2, 33, 'folded'],
+  [151.4, -105.6, 86, 'arm'],
+  [150.9, -106.5, 104, 'arm'],
+  // A45691. Loose chairs between the avenue and the café.
+  [142.31, -138.6, 160, 'arm'],
+  [143.2, -138.9, 188, 'arm'],
+  [145.5, -138.4, 175, 'arm'],
+]
+
+// A45691. The café terrace beyond the avenue. The plate shows two files of
+// tables with slatted chairs. Their number is read along the kerb, and the
+// depth of the second file is a guess. They keep clear of the avenue's trees.
+export const tables = Array.from({ length: 10 }, (_, i) => ({
+  x: [136.1, 138.5, 140.9, 145.2, 147.5][i % 5] + 0.12 * Math.sin(i * 5.1),
+  z: -140.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
+}))
+for (const [i, { x, z }] of tables.entries())
+  for (let k = 0; k < (i % 3 ? 3 : 2); k++) {
+    const a = i * 1.1 + k * 2.15,
+      r = 0.64 + 0.12 * Math.sin(i + k * 2)
+    const c = Math.sin(a),
+      d = Math.cos(a)
+    seats.push([x + c * r, z + d * r, (Math.atan2(-c, d) * 180) / Math.PI + 14 * Math.sin(i * 2 + k)])
+  }
+
+// A45691. Green city benches on the far footway, facing the basin.
+export const benches = [
+  { x: 151.9, z: -128.1, facing: 174 },
+  { x: 143.4, z: -129.0, facing: 174 },
 ]
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in
@@ -180,6 +216,10 @@ for (const { x, z, size } of crates) solid(x, z, size / 2 + 0.12)
 for (const { x, z } of standards) solid(x, z, 0.36)
 for (const { x, z } of signposts) solid(x, z, 0.5)
 for (const { x, z } of [...boards, ...chests]) solid(x, z, 0.45)
+for (const { x, z } of tables) solid(x, z, 0.4)
+for (const { x, z, facing } of benches)
+  for (const s of [-0.85, 0, 0.85])
+    solid(x + s * Math.cos((facing * Math.PI) / 180), z + s * Math.sin((facing * Math.PI) / 180), 0.42)
 for (const { x, z, w, d } of kiosks) solid(x, z, Math.hypot(w, d) / 2 + 0.2)
 
 export function hitsLife(x: number, z: number) {

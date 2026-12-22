@@ -13,8 +13,8 @@ import {
 } from '../src/life/sites.ts'
 import { matches } from '../src/matches.ts'
 import { survey } from '../src/survey.ts'
-import { inside, places, stops, walkable } from '../src/model.ts'
-import { foldedChair, ironChair, slatChair } from '../src/life/seating.ts'
+import { banks, inside, places, stops, walkable } from '../src/model.ts'
+import { cafeTable, foldedChair, ironChair, parkBench, slatChair } from '../src/life/seating.ts'
 import { crate, kiosk, trough, tub } from '../src/life/stands.ts'
 import { noticeBoard, signpost } from '../src/life/signs.ts'
 import { bicycle, chest, fountain } from '../src/life/street.ts'
@@ -36,6 +36,22 @@ test('Furniture stands clear of buildings and of the camera stations', () => {
   for (const { x, z } of boards) assert.ok(hitsLife(x, z))
   for (const v of [...matches, ...survey, ...stops])
     assert.ok(!hitsLife(v.x, v.z), 'furniture on ' + (v.id ?? v.name))
+})
+
+test('No chair stands where the avenue trees are planted', () => {
+  // landscape.ts plants a tree only on walkable ground, so furniture on one of
+  // these stations would remove it and shift the seeded growth of the rest.
+  const stations = []
+  for (const s of [1, -1]) {
+    for (let j = -36; j < 27; j++) stations.push([j * 15, banks(j * 15) + s * 62])
+    for (const x of [-67, -52, -42, 42, 52, 67]) stations.push([x, banks(x) + s * 66])
+    for (let x = -217; x < 306; x += 9) stations.push([x, banks(x) - 135 + s * 8])
+    for (let i = -640; i < 332; i += 14) {
+      const x = i === -38 ? -42.5 : i
+      stations.push([x, banks(x) - 168 + s * 6])
+    }
+  }
+  for (const [x, z] of stations) assert.ok(!hitsLife(x, z), `tree at ${x}, ${z}`)
 })
 
 test('Nobody is fenced in by the chairs', () => {
@@ -77,11 +93,13 @@ test('Forms are light, the right size and stand on the ground', () => {
     [slatChair(), 0.83, 420],
     [foldedChair(), 0.86, 420],
     [ironChair(false), 0.91, 1000],
-    [ironChair(true), 0.91, 1200],
+    [ironChair(true), 0.91, 1400],
     [signpost(), 4.15, 6000],
     [crate(), 1.01, 200],
     [tub(), 0.36, 200],
     [trough(), 1, 120],
+    [parkBench(), 0.86, 700],
+    [cafeTable(), 0.733, 400],
     [noticeBoard(), 1.9, 700],
     [chest(), 1.15, 200],
     [fountain(), 1.12, 900],

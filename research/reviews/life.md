@@ -12,6 +12,14 @@ Loose things on the grounds: chairs, plant crates, tubs, stone planters, a signp
 - A45534: the dark stand under the chestnuts.
 - A45572S and A47136S: two chairs on the turf, and chairs by the Belgian portal.
 
+- A45594S and A45557S: the long row facing the French gallery. The bushes behind it wait for the real front of Nancy, whose placeholder stands where they grew.
+- A45489: loose chairs under and before the foreign gallery.
+- A45578S: the notice board before the Mulhouse hedge.
+- A45415: the first-aid chest at the patio fence.
+- A45691 and A45526: green city benches, the café terrace beyond the avenue, and armchairs along the quay. The armchair itself is drawn from A45403.
+
+![Gallery row, Sweden and Mulhouse. The last picture is the café terrace, not a comparison](life/south.jpg)
+
 Floor rays give depth to about half a metre within 25 m, and only a few metres beyond 40 m.
 
 ## Placed by eye from plates without a fitted camera
@@ -25,6 +33,13 @@ Floor rays give depth to about half a metre within 25 m, and only a few metres b
 
 - Six of the ten lines on the signpost. MAGASINS, W.C., PORTE ORSAY and METRO INVALIDES can be read, or nearly so.
 - Stock on the kiosk shelves.
+- RESTAURANT on the notice board. The smaller type cannot be read, so it is drawn as plain lines.
+- The number of café tables and the depth of the second file.
+- The second green bench.
+
+## Modelled, not yet placed
+
+The bicycle (A45506) and the cast-iron fountain (A46181X) wait for the rebuilt Studium Louvre and its fitted cameras, with the chair rows round it.
 
 ## Not added
 
