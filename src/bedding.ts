@@ -742,9 +742,9 @@ const silver = {
   leaves: 15,
   leaf: 0.043,
   height: 0.27,
-  dark: [0.1, 0.15, 0.065],
-  fresh: [0.24, 0.32, 0.14],
-  margin: [0.5, 0.54, 0.32],
+  dark: [0.06, 0.092, 0.042],
+  fresh: [0.16, 0.2, 0.095],
+  margin: [0.36, 0.37, 0.24],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
@@ -779,7 +779,7 @@ const species = {
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
   feather: { grow: feather, fine: 1.7, near: 4.5, coarse: 2.2, forms: 4 },
   // The same tufts in cream and grey-green. A47965S, A47983.
-  creamleaf: { grow: (w: Weave) => feather(w, [0.33, 0.38, 0.2], [0.78, 0.78, 0.54]), near: 6, coarse: 2.2, forms: 4 },
+  creamleaf: { grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]), near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },

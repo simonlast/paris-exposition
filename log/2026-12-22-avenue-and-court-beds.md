@@ -14,6 +14,7 @@
 - Leaves that wave and cup as much from 5 m as from 1 m. With few corners they look like folded paper. `pale` pelargoniums stay almost flat.
 - A lobed leaf of 144 triangles for the golden band. The plants stand 12 cm apart, so it has 56 now and only within 1.7 m.
 - A geranium leaf with 35 points round its edge. It lost its scallops and looked cut with scissors. 42 points follow them.
+- Changing a shared species for one bed only. The taller red planting stood up as shrubs before class 7, and the cream-edged leaves of the Indochina court glared once they faced the light. Both were set back by eye against A47983 and A46203S. Draw every bed that uses a species after changing it.
 - Three browsers drawing at once. The container runs out of memory. Two is the most.
 
 ## Critic

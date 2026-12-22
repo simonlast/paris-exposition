@@ -343,10 +343,10 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
   )
   grow(
     'bloodleaf',
-    fill(0.175, grass + band + 0.07, Infinity, (x, z, depth) => {
+    fill(0.175, grass + band + (pale ? 0.03 : 0.07), Infinity, (x, z, depth) => {
       const size = 0.95 + 0.25 * r()
       // Heaped towards the middle.
-      const height = (1.35 + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.82 + 0.36 * r())
+      const height = ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.82 + 0.36 * r())
       return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean() }
     }),
   )
