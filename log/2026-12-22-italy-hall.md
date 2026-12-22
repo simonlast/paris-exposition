@@ -9,6 +9,7 @@
 - Colour grain in the plate is smoothed far more than tone. Only strong colour, birds and fruit, is kept. Silver stays grey.
 - The hall is lit by its two arched windows and the door. The upper lights are nearly dark, corners are deeper, and the bowl and columns stand in the way of the sun.
 - The bowl has real lead lines: scrolls, five waves, amber medallions, a scalloped lip and a waved foot. The urn holds a tall plant of curled metal.
+- A pool of sun on the steps now lights what stands near it, so the corners can stay deep. The water in the bowl is dark, not a lamp.
 - Italy's front has Flemish bond, closer stone tones and a darker studded door.
 - Main gate (A46137S): the lamp and the light tree are back in their places, the eight panels are dark and crisp, and the metal is ivory in low morning light. The chariot on the Grand Palais lost two false wings, and the urns are carved.
 - The curtains of L'Esprit Nouveau are a form of their own that lets daylight through. As solid cloth they made the rooms behind them black.

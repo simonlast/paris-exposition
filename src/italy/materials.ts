@@ -182,7 +182,7 @@ const branch = (part: 'map' | 'rough') =>
     .join('\n')
 // Shared by every finish of the hall: the painted sheet, fetched when somebody
 // first comes near, and how far the street door stands open.
-const blank = new T.DataTexture(new Uint8Array([214, 208, 196, 255]), 1, 1)
+const blank = new T.DataTexture(new Uint8Array([150, 149, 146, 255]), 1, 1)
 blank.needsUpdate = true
 export const painted = { value: blank as T.Texture }
 export const ajar = { value: 0 }
