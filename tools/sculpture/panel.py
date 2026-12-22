@@ -1,7 +1,7 @@
 """Pack a height field from relief.py as a panel the walk can load.
 
   python panel.py relief.npz public/sculpture/name [--faces 30000 --far 2500]
-                  [--map 1024] [--depth 1] [--back 0.02] [--cut] [--bend 4]
+                  [--whole] [--map 1024] [--depth 1] [--back 0.02] [--cut] [--bend 4]
 
 Writes the same three files as pack.py. The panel faces +z, its foot is at y 0,
 its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
@@ -33,6 +33,7 @@ p.add_argument('--mask'), p.add_argument('--repeat', type=int, default=1), p.add
 p.add_argument('--arch', type=float), p.add_argument('--hollow', type=float)
 p.add_argument('--cut', action='store_true'), p.add_argument('--round', type=float, default=0)
 p.add_argument('--bend', type=float, default=0)
+p.add_argument('--whole', action='store_true', help='keep the highest points, which are cut level otherwise')
 a = p.parse_args()
 d = dict(np.load(a.relief))
 if a.mask:
@@ -42,7 +43,7 @@ for k in set(d) & {'h', 'n', 'mask', 'tone'}:
     if a.mirror and not a.arch:
         d[k] = d[k][:, ::-1] * (np.float32([-1, 1, 1]) if k == 'n' else 1)
 h, W = d['h'].astype(np.float32), float(d['metres'])
-lo, hi = np.percentile(h, [0.2, 99.8])
+lo, hi = np.percentile(h, [0.2, 100 if a.whole else 99.8])
 if not a.cut:
     h = (np.clip(h, lo, hi) - lo) * a.depth + a.back
 R, C = h.shape
