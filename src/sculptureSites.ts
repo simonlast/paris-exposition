@@ -1,4 +1,5 @@
 import { facing as townFacing, level, townFoot, towns } from './backdrop/concordePlan.ts'
+import { alpes, niche, pier } from './cours/alpesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
@@ -524,12 +525,47 @@ const placed: Site[] = [
   ),
   ...belgianFrieze(),
   ...cities(),
+  ...riviera(),
 ]
 
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set(['sweden-triton', 'kuna-rytm', 'clichy-marble', 'belgian-beckoning', 'belgian-boy'])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
+
+// The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and
+// planted boxes of its fountain from A45539. That plate shows the south side. The
+// west side has another woman, too small to copy, so the one we know is repeated.
+function riviera(): Site[] {
+  const turn = (alpes.turn * Math.PI) / 180
+  const site = (cast: string, name: string, u: number, y: number, v: number, facing: number): Site => ({
+    name: 'Alpes-Maritimes · ' + name,
+    cast: 'alpes-' + cast,
+    stuff: 'limestone',
+    x: alpes.site.x + u * Math.cos(turn) + v * Math.sin(turn),
+    y: alpes.terrace + y,
+    z: alpes.site.z - u * Math.sin(turn) + v * Math.cos(turn),
+    facing: alpes.turn + facing,
+    reach: 30,
+  })
+  const round = [0, 90, 180, 270].map((a): [number, number, number] => [
+    a,
+    Math.sin((a * Math.PI) / 180),
+    Math.cos((a * Math.PI) / 180),
+  ])
+  const back = pier.apothem - 0.088
+  return [
+    site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
+    ...round.map(([a, x, z]) => site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a)),
+    // Vines on both sides of each stepped box.
+    ...round.flatMap(([a]) =>
+      [-1, 1].map((s) => {
+        const [c, d] = [Math.cos(((a + 45) * Math.PI) / 180), Math.sin(((a + 45) * Math.PI) / 180)]
+        return site('vines', 'vines', 0.82 * d + s * 0.18 * c, 0.34, 0.82 * c - s * 0.18 * d, a + 45 + 90 * s)
+      }),
+    ),
+  ]
+}
 
 // The seated towns round the Place de la Concorde. Bordeaux and Nantes, 40 m from
 // the gate, are cast from Blancard's photographs of 1890. The other six are a
