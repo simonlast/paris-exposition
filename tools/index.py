@@ -9,7 +9,7 @@ cache = Path('research/raw')
 cache.mkdir(parents=True, exist_ok=True)
 output = Path('public/data')
 session = requests.Session()
-session.headers.update({'User-Agent':'Paris1925Atlas/0.1 (https://github.com/simonlast/paris-exposition)'})
+session.headers.update({'User-Agent':'photo-catalogue/0.1'})
 host='https://commons.wikimedia.org'
 
 def page(key,url):
