@@ -6,27 +6,6 @@
  },
  "photos": [
   {
-   "id": "pc-esplanade-night",
-   "score": 92,
-   "guess": "x -48, z 300, about 28 m up on the north-west tower, looking south-south-east (yaw 163). Good: both south towers, Mulhouse below, gallery on the right",
-   "why": "Roofs of Mulhouse, Lyon, the dome and the glass gallery roof, and night lighting. Shows spacing and roof shapes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-bridge-end-night",
-   "score": 92,
-   "guess": "x -53, z 298, about 27 m up, looking north and a little east (yaw 12). Good: taken from the north-west wine tower; the Studium Louvre is in front, the Primavera dome behind it and the bridge columns line up",
-   "why": "First high view over the north of the esplanade, at night. It ties five buildings and the bridge together, so it would show layout mistakes",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-esplanade-night-2",
-   "score": 90,
-   "guess": "x -53, z 298, about 27 m up, looking north-east (yaw 35). Good: same tower and same plate series as pc-bridge-end-night; bridge column at the far left, La Maîtrise at the right edge",
-   "why": "Shows the avenue, the eastern pavilions, the shop gallery and the station behind in one view",
-   "owner": "Gardens by the bridge"
-  },
-  {
    "id": "A47917S",
    "score": 88,
    "guess": "x -195, z -89, yaw 38, looking north-east. Fair: the ESPAÑA front faces the avenue (see A47915S and A45638S) and the west end is on the left",
@@ -48,31 +27,10 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45671S",
-   "score": 87,
-   "guess": "x 324, z -182, yaw -132, looking south-west. Fair: the arcade in the sun faces east, the plain tower side north, with open light towards the river on the left",
-   "why": "The Provence house with its tower and arcade. No located view of this pavilion yet",
-   "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A45402",
-   "score": 86,
-   "guess": "x 315, z -158, yaw 0, looking north along the arcade. Rough: same arcade as A45671S, seen from its far end by the well",
-   "why": "Well and arcade, with a small temple front marked BIBLIOTHÈQUE behind that does not match any building in our list of positions",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A47087S",
    "score": 85,
    "guess": "x 4, z 272, looking north-north-east (yaw 21). Fair: bridge pylon and Gant line up at left, La Maîtrise beside the east pavilion at right",
    "why": "Sèvres fountain close up, with Gant, La Maîtrise and the bridge pylon behind. Good for checking the layout",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "pc-fountain-avenue",
-   "score": 84,
-   "guess": "x 5, z 522, about 8 m up on the court roof, looking north (yaw 2). Good: fountain close by, both north towers",
-   "why": "Down the whole avenue from the south end, with Art et Decoration and the dome at left",
    "owner": "South esplanade"
   },
   {
@@ -104,13 +62,6 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A46128S",
-   "score": 80,
-   "guess": "x 287, z -151, yaw -30, looking north-west. Rough: the statue shows through the arches to the left, the pergola steps are on the right, and trees line the walk",
-   "why": "The long court wall of Provence from the tree-lined walk: arches, pergola and steps",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "ign-D-117_0024",
    "score": 80,
    "guess": "High in the air, about x -450, z -200, looking east and a little south (yaw 105). Rough: Pont des Invalides at lower right, Grand Palais at lower left",
@@ -130,13 +81,6 @@
    "guess": "x -142, z -92, yaw -135, looking south-west. Rough: bright open ground, perhaps the river, on the left and a low building on the right that may be Switzerland",
    "why": "First view of the Greek house: porch, outside stair, shutters and climbing plants, in clear colour",
    "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A46160",
-   "score": 78,
-   "guess": "Near x -42.0, z 461.5, eye 1.85, yaw -21, fov 38, shift 0.15, under the porch before the south end of the long foreign gallery. Posts at z 453.7 and 447.3, the pilaster and the string course fit to 0.5%, the far end of the gallery then lies 100 pixels too far left. Settle the width of the porch and the line of the far wall first. Our patio has the bench, but lacks the dancers’ frieze across the gable, the double door, the trellis piers with round caps and the boxed fir",
-   "why": "New place: the Joseph Bernard patio with its frieze, twin of the patio in A46163S",
-   "owner": "South esplanade"
   },
   {
    "id": "A47155S",
@@ -200,13 +144,6 @@
    "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
    "why": "The same check on the west side, in warm October light with planting",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A46145S",
-   "score": 72,
-   "guess": "x 286, z -166, yaw -96, looking west. Fair: the arched wall is on the left and the statue closes the court, as in A46128S",
-   "why": "Inside the Provence court, with the faun group and the big shingled roof of the next pavilion, probably number 70",
-   "owner": "Cours-la-Reine"
   },
   {
    "id": "ign-D-117_0035",
@@ -821,11 +758,7 @@
   },
   {
    "id": "A45646S",
-   "why": "near-copy of A45402"
-  },
-  {
-   "id": "A45647S",
-   "why": "near-copy of A45402"
+   "why": "near-copy of A45647S"
   },
   {
    "id": "A45672S",
@@ -836,12 +769,8 @@
    "why": "near-copy of A46128S"
   },
   {
-   "id": "A46192S",
-   "why": "near-copy of A46128S"
-  },
-  {
    "id": "A46193S",
-   "why": "near-copy of A46128S"
+   "why": "near-copy of A46192S"
   },
   {
    "id": "A46146S",
@@ -1068,10 +997,6 @@
    "why": "near-copy of A45608S"
   },
   {
-   "id": "A47996S",
-   "why": "near-copy of A47997S"
-  },
-  {
    "id": "A45617",
    "why": "near-copy of A47997S"
   },
@@ -1232,10 +1157,6 @@
    "why": "near-copy of A47106S"
   },
   {
-   "id": "A47117S",
-   "why": "near-copy of A47118S"
-  },
-  {
    "id": "A45445S",
    "why": "near-copy of A45446S"
   },
@@ -1330,6 +1251,10 @@
   {
    "id": "A45413S",
    "why": "near-copy of A45414S"
+  },
+  {
+   "id": "A45402",
+   "why": "near-copy of A45647S, three weeks earlier"
   }
  ]
 }

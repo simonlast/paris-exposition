@@ -824,7 +824,11 @@
   "license": "CC0 1.0",
   "author": "Léon Auguste",
   "date": "2 September 1925",
-  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-interieur-du-pavillon-lalique-le-vase-central/617a7a42cf8b8968b337ae6a"
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-interieur-du-pavillon-lalique-le-vase-central/617a7a42cf8b8968b337ae6a",
+  "scan": [
+   1520,
+   2048
+  ]
  },
  {
   "id": "A47214S",
@@ -1818,7 +1822,14 @@
   "id": "A46160",
   "title": "L'Exposition des arts décoratifs, Galeries des sections étrangères, à gauche le Patio Joseph Bernard - A46160.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_Patio_Joseph_Bernard_-_A46160.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galeries_des_sections_%C3%A9trang%C3%A8res%2C_%C3%A0_gauche_le_Patio_Joseph_Bernard_-_A46160.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "31 August 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45488",
@@ -2389,13 +2400,19 @@
   "id": "A47107",
   "title": "L'Exposition des arts décoratifs, l'Église du Village français, architecte Jacques Droz, construite par la Société de Saint-Jean - A47107.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27%C3%89glise_du_Village_fran%C3%A7ais%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47107.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_l%27%C3%89glise_du_Village_fran%C3%A7ais%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47107.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "24 September 1925"
  },
  {
   "id": "A47985",
   "title": "L'Exposition des arts décoratifs, L'Église du Village français, Architecte Jacques Droz, construite par Société de Saint-Jean - A47985.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27%C3%89glise_du_Village_fran%C3%A7ais%2C_Architecte_Jacques_Droz%2C_construite_par_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47985.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_L%27%C3%89glise_du_Village_fran%C3%A7ais%2C_Architecte_Jacques_Droz%2C_construite_par_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47985.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A47168S",
@@ -2585,7 +2602,10 @@
   "id": "A47117S",
   "title": "L'Exposition des arts décoratifs, La mairie du Village français, architecte Hector Guimard - A47117S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_architecte_Hector_Guimard_-_A47117S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_architecte_Hector_Guimard_-_A47117S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "26 September 1925"
  },
  {
   "id": "A47118S",
@@ -2597,7 +2617,10 @@
   "id": "A47996S",
   "title": "L'Exposition des arts décoratifs, La mairie du Village français, Hector Guimard - A47996S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_Hector_Guimard_-_A47996S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_La_mairie_du_Village_fran%C3%A7ais%2C_Hector_Guimard_-_A47996S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A47997S",
@@ -2925,7 +2948,10 @@
   "id": "A47901SX",
   "title": "L'Exposition des arts décoratifs, Le Village français sous la direction de Charles Genuys, Eglise, architecte Jacques Droz, construite par la Société de Saint-Jean - A47901SX.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Eglise%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47901SX.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Eglise%2C_architecte_Jacques_Droz%2C_construite_par_la_Soci%C3%A9t%C3%A9_de_Saint-Jean_-_A47901SX.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "31 October 1925"
  },
  {
   "id": "A47902S",
@@ -4133,7 +4159,10 @@
   "id": "A46192S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Provence, sur le cours la Reine - A46192S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine_-_A46192S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine_-_A46192S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "5 September 1925"
  },
  {
   "id": "A46193S",
@@ -4169,7 +4198,10 @@
   "id": "A47900S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Provence, sur le cours la Reine, Dans la cour du mas, cheminée de Dardé - A47900S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Dans_la_cour_du_mas%2C_chemin%C3%A9e_de_Dard%C3%A9_-_A47900S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Dans_la_cour_du_mas%2C_chemin%C3%A9e_de_Dard%C3%A9_-_A47900S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "30 October 1925"
  },
  {
   "id": "A73774XS",
@@ -4187,7 +4219,10 @@
   "id": "A45647S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Provence, sur le cours la Reine, Le mas - A45647S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Le_mas_-_A45647S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Le_mas_-_A45647S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925"
  },
  {
   "id": "A45648S",
@@ -4199,13 +4234,19 @@
   "id": "A45649S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Provence, sur le cours la Reine, Le mas - A45649S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Le_mas_-_A45649S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Le_mas_-_A45649S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925"
  },
  {
   "id": "A45671S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Provence, sur le cours la Reine, Le mas - A45671S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Le_mas_-_A45671S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Provence%2C_sur_le_cours_la_Reine%2C_Le_mas_-_A45671S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "8 July 1925"
  },
  {
   "id": "A45672S",
@@ -4353,7 +4394,10 @@
   "id": "A46128S",
   "title": "L'Exposition des arts décoratifs, Pavillon de Provence, sur le cours la Reine - A46128S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Provence%2C_sur_le_cours_la_Reine_-_A46128S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Provence%2C_sur_le_cours_la_Reine_-_A46128S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "21 August 1925"
  },
  {
   "id": "A46129S",
@@ -4365,7 +4409,10 @@
   "id": "A46145S",
   "title": "L'Exposition des arts décoratifs, Pavillon de Provence, sur le cours la Reine, jardin de Riousse, Faune et nymphe de Sartorio - A46145S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Provence%2C_sur_le_cours_la_Reine%2C_jardin_de_Riousse%2C_Faune_et_nymphe_de_Sartorio_-_A46145S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_Provence%2C_sur_le_cours_la_Reine%2C_jardin_de_Riousse%2C_Faune_et_nymphe_de_Sartorio_-_A46145S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "28 August 1925"
  },
  {
   "id": "A46146S",
@@ -6124,10 +6171,46 @@
   "author": "Agence Rol"
  },
  {
+  "id": "pc-fountain-avenue",
+  "title": "The Lalique fountain and the avenue",
+  "collection": "LIP · Paris et ses merveilles",
+  "url": "https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-vue_g%C3%A9n%C3%A9rale.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "LIP"
+ },
+ {
   "id": "pc-gate-above",
   "title": "The Porte d’honneur and the esplanade from above",
   "collection": "Agence Rol",
   "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_%28vue_d%27ensemble%29_-_btv1b531478793.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-bridge-end-night",
+  "title": "The esplanade at night, by the bridge",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149110m.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-night-2",
+  "title": "The esplanade at night, towards the river",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides%2C_vue_sur_l%27entr%C3%A9e_du_pont_Alexandre_III_-_btv1b53149101n.jpg",
+  "license": "Public domain",
+  "date": "1925",
+  "author": "Agence Rol"
+ },
+ {
+  "id": "pc-esplanade-night",
+  "title": "The esplanade des Invalides at night",
+  "collection": "Agence Rol",
+  "url": "https://commons.wikimedia.org/wiki/File:Exposition_des_arts_d%C3%A9coratifs_de_nuit%2C_esplanade_des_Invalides_-_btv1b53149112h.jpg",
   "license": "Public domain",
   "date": "1925",
   "author": "Agence Rol"

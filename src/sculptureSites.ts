@@ -11,6 +11,17 @@ import { moved, salon } from './south/hotelSites.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
+type Look = {
+  colour: number
+  bloom: number
+  hollow: number
+  roughness: number
+  metalness: number
+  weather: number
+  runs?: number
+  // Has a picture of its own colours, name-colour.webp.
+  painted?: boolean
+}
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
   patina: {
@@ -75,6 +86,27 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Glazed ware of the village church by Dhomme. Its colours come with each cast, and this
+  // blue is the mean of them, for the reduced shape.
+  faience: {
+    colour: 0x4f659c,
+    bloom: 0x8a97b0,
+    hollow: 0x1f2a48,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+  },
+  // Buff carved render of the church tower, with its own tones.
+  carvedLime: {
+    colour: 0xc6baa2,
+    bloom: 0xd8cfbb,
+    hollow: 0x7d705c,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.3,
+    painted: true,
+  },
   // Kuna's marble: white, with warm brown stains where rain dries in the folds (A45678S).
   marble: {
     colour: 0xece6d9,
@@ -130,15 +162,66 @@ export const stuffs = {
     weather: 0.45,
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
-  limewash: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.35 },
-  moss: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.4 },
-  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.4 },
-  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.55 },
+  limewash: {
+    colour: 0xd9cfb4,
+    bloom: 0xe0d7bf,
+    hollow: 0xc0b294,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.35,
+  },
+  moss: {
+    colour: 0x99977a,
+    bloom: 0xacaa90,
+    hollow: 0x6d6b52,
+    roughness: 0.5,
+    metalness: 0,
+    weather: 0.4,
+  },
+  olive: {
+    colour: 0x8f8d72,
+    bloom: 0xa8a48c,
+    hollow: 0x4a493a,
+    roughness: 0.45,
+    metalness: 0,
+    weather: 0.4,
+  },
+  celadon: {
+    colour: 0x2f4742,
+    bloom: 0x6d8680,
+    hollow: 0x0f1a19,
+    roughness: 0.38,
+    metalness: 0,
+    weather: 0.55,
+  },
   // Colonial Art: green glaze and the dark timber (A46139S).
-  jade: { colour: 0x7f8771, bloom: 0x9ba18b, hollow: 0x4a5243, roughness: 0.4, metalness: 0, weather: 0.4 },
+  jade: {
+    colour: 0x7f8771,
+    bloom: 0x9ba18b,
+    hollow: 0x4a5243,
+    roughness: 0.4,
+    metalness: 0,
+    weather: 0.4,
+  },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
-  drip: { colour: 0x5b6461, bloom: 0xa3a89f, hollow: 0x1d2323, roughness: 0.3, metalness: 0, weather: 1, runs: 0.85 },
-  treacle: { colour: 0x2a1911, bloom: 0x4b4138, hollow: 0x120c08, roughness: 0.18, metalness: 0, weather: 1, runs: 0.3 },
+  drip: {
+    colour: 0x5b6461,
+    bloom: 0xa3a89f,
+    hollow: 0x1d2323,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 1,
+    runs: 0.85,
+  },
+  treacle: {
+    colour: 0x2a1911,
+    bloom: 0x4b4138,
+    hollow: 0x120c08,
+    roughness: 0.18,
+    metalness: 0,
+    weather: 1,
+    runs: 0.3,
+  },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x664b40,
@@ -148,7 +231,7 @@ export const stuffs = {
     metalness: 0,
     weather: 0.4,
   },
-} as const
+} as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
   name: string
@@ -176,7 +259,7 @@ const FRONT: [string, number, number][] = [
   ['craftsman', -2.16, 0.09],
   ['hooded', -1.8, 0.93],
   ['leaning', -1.223, 0.049],
-  ['seated', 0.001, 0.119],
+  ['seated', -0.025, 0.042],
   ['greeting', 1.177, 0.07],
   ['old-woman', 2.502, 0.153],
   ['mother', 3.3, 0.153],
@@ -220,6 +303,37 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   reach: 30,
 }))
 export const sites: Site[] = [
+  // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
+  {
+    name: 'Village church · West side of the porch',
+    cast: 'eglise-west',
+    stuff: 'faience',
+    x: -355.045,
+    y: 0.1,
+    z: -50.541,
+    facing: 55.24,
+    reach: 40,
+  },
+  {
+    name: 'Village church · East side of the porch',
+    cast: 'eglise-east',
+    stuff: 'faience',
+    x: -351.363,
+    y: 0.1,
+    z: -50.898,
+    facing: -44.16,
+    reach: 40,
+  },
+  {
+    name: 'Village church · Cross of the tower',
+    cast: 'eglise-cross',
+    stuff: 'carvedLime',
+    x: -353.2,
+    y: 11.16,
+    z: -50.68,
+    facing: 5.54,
+    reach: 70,
+  },
   {
     // On tiptoe on a half ball. Sculptor not known.
     name: 'Place Clichy · Woman with a sword',
@@ -289,24 +403,81 @@ export const sites: Site[] = [
   }),
   ...colonialCasts.map(({ cast, stuff, u, v, y, bearing }): Site => {
     const [x, z] = fromColonial(u, v)
-    return { name: 'Colonial Art · ' + cast, cast: 'colonial-' + cast, stuff, x, y, z, facing: -bearing - colonial.bearing, reach: 60 }
+    return {
+      name: 'Colonial Art · ' + cast,
+      cast: 'colonial-' + cast,
+      stuff,
+      x,
+      y,
+      z,
+      facing: -bearing - colonial.bearing,
+      reach: 60,
+    }
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast === 'crest' ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : 'limewash'
-    return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60 }
+    const stuff =
+      cast === 'crest'
+        ? 'moss'
+        : cast === 'dragon'
+          ? 'celadon'
+          : cast.startsWith('porch')
+            ? 'olive'
+            : 'limewash'
+    return {
+      name: 'Indochina · ' + cast,
+      cast: 'asie-' + cast,
+      stuff,
+      x,
+      y,
+      z,
+      facing: -bearing - asie.bearing,
+      reach: 60,
+    }
   }),
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).
   ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
-  ...piers.filter((p) => p.holds === 'elephant').map((p): Site => elephant('court-elephant-tusks', p.z > -15 ? 'treacle' : 'drip', p.x, p.z, 0.45, 90, 1.2)),
-  ...strays.map((p): Site => elephant(p.dark ? 'court-elephant-tusks' : 'court-elephant', p.dark ? 'treacle' : 'drip', p.x, p.z, p.y, p.turn, p.scale)),
+  ...piers
+    .filter((p) => p.holds === 'elephant')
+    .map((p): Site =>
+      elephant('court-elephant-tusks', p.z > -15 ? 'treacle' : 'drip', p.x, p.z, 0.45, 90, 1.2),
+    ),
+  ...strays.map((p): Site =>
+    elephant(
+      p.dark ? 'court-elephant-tusks' : 'court-elephant',
+      p.dark ? 'treacle' : 'drip',
+      p.x,
+      p.z,
+      p.y,
+      p.turn,
+      p.scale,
+    ),
+  ),
   ...belgianFrieze(),
 ]
 
-function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: number, turn: number, scale: number): Site {
+function elephant(
+  cast: string,
+  stuff: Site['stuff'],
+  u: number,
+  v: number,
+  y: number,
+  turn: number,
+  scale: number,
+): Site {
   const [x, z] = toSite('XI', u, v)
-  return { name: 'Flower court · elephant', cast, stuff, x, y, z, facing: turn - frames.XI.bearing, scale, reach: 25 }
+  return {
+    name: 'Flower court · elephant',
+    cast,
+    stuff,
+    x,
+    y,
+    z,
+    facing: turn - frames.XI.bearing,
+    scale,
+    reach: 25,
+  }
 }
 
 // A man with a mantle and a draped youth, beside the inscription on Italy's
@@ -314,7 +485,12 @@ function elephant(cast: string, stuff: Site['stuff'], u: number, v: number, y: n
 function nicheStatues(): Site[] {
   const turn = (-italyBearing * Math.PI) / 180
   const { x: out, z, sill, foot } = nicheStatue
-  return ([['left', -out - 0.08, 10], ['right', out, 0]] as const).map(([side, x, look]) => ({
+  return (
+    [
+      ['left', -out - 0.08, 10],
+      ['right', out, 0],
+    ] as const
+  ).map(([side, x, look]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
     cast: 'italy-niche-' + side,
     stuff: 'travertine',
@@ -374,9 +550,9 @@ function gatePanels(): Site[] {
 // apart, so which one stands where is inferred there.
 function belgianFrieze(): Site[] {
   // Front of the upper hall, on its axis, in world metres.
-  const x = 23.317,
+  const x = 23.617,
     y = 10.676,
-    z = -133.509,
+    z = -128.809,
     turn = -84.29
   const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
     const a = (turn + side) * (Math.PI / 180),
@@ -417,9 +593,9 @@ function towerGroups(): Site[] {
     name: 'Belgique · tower group',
     cast: 'belgian-' + cast,
     stuff: 'bronze',
-    x: 21.954 + x * Math.cos(turn) + z * Math.sin(turn),
+    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
     y,
-    z: -133.373 - x * Math.sin(turn) + z * Math.cos(turn),
+    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
     facing: -84.29 + yaw,
     scale,
     reach: 30,

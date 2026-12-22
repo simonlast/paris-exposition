@@ -92,7 +92,7 @@ export const solids: Record<string, Solid[]> = {
   '17': [
     // Closed back and wing, then the walls of the room, which opens on the terrace
     // through two doors beside the bay. See mulhouseFront.ts.
-    own(-1.665, 0, 4.53, 7.1),
+    own(-3.3, 0, 7.8, 7.1),
     own(4.4, 0, 0.6, 3.3),
     own(3.8, 0.1, 0.62, 1.5),
     own(6.95, -3.83, 0.3, 1.56),

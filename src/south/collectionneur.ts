@@ -9,9 +9,11 @@ import { solid } from '../signs/solid.ts'
 import { letter } from '../signs/sticks.ts'
 import type { Place } from '../model.ts'
 import { bush, turfed } from '../gardens.ts'
-import { backedPane, beam, both, box, drum, finish, group, relief } from '../kit.ts'
+import { backedPane, beam, both, box, drum, finish, group, relief, sized } from '../kit.ts'
 import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { dancers } from './bernard.ts'
+import { boudoir } from './boudoir.ts'
+import { clear } from './laliqueHall.ts'
 import { salon } from './hotelSites.ts'
 import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
@@ -309,7 +311,7 @@ const drape = () => {
   return g
 }
 const loop = (x: number, y: number, q: number, arcs = Math.PI * 2, turn = 0) =>
-  painted(new T.TorusGeometry(q, 0.011, 3, 12, arcs).rotateZ(turn).translate(x, y, 0), iron)
+  painted(new T.TorusGeometry(q, 0.011, 5, 30, arcs).rotateZ(turn).translate(x, y, 0), iron)
 const balconet = () =>
   fuse(
     slab(0, 0.02, 0, 1.3, 0.022, 0.025, iron),
@@ -427,12 +429,23 @@ function turf(line: Line) {
   return fuse(painted(g, 0x8a8558))
 }
 
+// Room for the boudoir in the body of the house, in this file's coordinates.
+export const nook = { x: 6.2, north: 315.42, floor: 0.37, top: 3.79, window: 317.33 }
 function masses() {
   const [t1, t2, t3, t4] = top,
     [w1, w2, w3, w4] = half,
     [f1, f2, f3, f4] = front
   // Body behind the porches, then each tier set in from the one below.
-  span(-w4, w4, 0, t4, f2, back)
+  span(-w4, nook.x, 0, t4, f2, back)
+  // The south-east corner is hollow: Ruhlmann's boudoir stands behind its window.
+  span(nook.x, w4, 0, nook.floor, f2, back)
+  span(nook.x, w4, nook.top, t4, f2, back)
+  span(nook.x, w4, nook.floor, nook.top, f2, nook.north)
+  span(nook.x, w4, nook.floor, nook.top, back - 0.035, back)
+  span(w4 - 0.15, w4, nook.floor, nook.top, nook.north, nook.window - 0.6)
+  span(w4 - 0.15, w4, nook.floor, nook.top, nook.window + 0.6, back)
+  span(w4 - 0.15, w4, nook.floor, 0.5, nook.window - 0.6, nook.window + 0.6)
+  span(w4 - 0.15, w4, 3.46, nook.top, nook.window - 0.6, nook.window + 0.6)
   span(-w3, w3, t4, t3, f2, back)
   span(-w2, w2, 0, t2, f2, back)
   span(-w1, w1, t2, t1, f1, 317.72)
@@ -532,7 +545,8 @@ function gardenSide() {
     // Outer bay. Only the west one has its tall window, as on the plan.
     pierced(...q(w1 - 0.2, w2), 0, 3.78, z2, s < 0 ? [[-6.76, 1.13, 0.7, 2.39]] : [])
     span(...q(w1 - 0.2, w2), 3.95, 5.07, back - 0.2, z2)
-    span(...q(w2 - 0.22, w2), 0, 3.78, back - 0.1, z2)
+    // On the east side it stops at the boudoir's chimney wall.
+    span(...q(w2 - 0.22, w2), 0, 3.78, back - (s > 0 ? 0.03 : 0.1), z2)
     whole('ledge-outer', () => ledge(w2 - w1 + 0.2, 0.42), s * (w1 - 0.2), 3.77, z2, 0, s)
     crest(...q(w1 - 0.2, w2 + 0.03), 5.07, z2)
     // Low wall with four slits, its parapet stepping down before the tower.
@@ -831,8 +845,11 @@ function flank(s: number) {
   // Local x runs north on the avenue side. The door is the middle bay.
   group(s * half[3], 0, 314.84, s * -90, () => {
     for (const x of [-2.49, 2.49]) {
-      box(x, 0.5, 0.012, 1.3, 3.0, 0.02, iron)
-      whole('drape', drape, x, 0.56, 0.03)
+      if (s > 0 && x < 0) whole('pane', () => clear([[0, 0, 0, 1.2, 2.96]]), x, 0.5, 0.02)
+      else {
+        box(x, 0.5, 0.012, 1.3, 3.0, 0.02, iron)
+        whole('drape', drape, x, 0.56, 0.03)
+      }
       for (const q of [-0.53, 0.53]) box(x + q, 0.5, 0.04, 0.05, 3, 0.05, iron)
       for (const y of [2.28, 3.42]) box(x, y, 0.04, 1.1, 0.05, 0.05, iron)
       for (const q of [-0.72, 0.72]) box(x + q, 0.4, 0.035, 0.16, 3.36, 0.07, pale)
@@ -910,6 +927,10 @@ export function collectionneur(_: Place) {
     finish('coat', () => {
       masses()
       for (const s of both) flank(s)
+      // Its own sizes come out a tenth too large for the house, see the log.
+      group(half[3] - 0.16 - 1.37 * 0.9, nook.floor + 0.01, nook.window + 1.8, 180, () =>
+        sized(0.9, boudoir, 0.94),
+      )
       joined('garden', gardenSide)
     })
     group(0, 0, round.z, 180, () => {

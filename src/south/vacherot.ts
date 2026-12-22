@@ -1366,7 +1366,7 @@ function planted(n: number) {
     leafy.map(([x, z, size, tall]) => [z, x, size, tall]),
   )
   grow(
-    'spruce',
+    'plume',
     [
       [2.5, 8],
       [8, 2.5],
@@ -1547,7 +1547,7 @@ function corner() {
     // corners by the avenue stand further back, see `cedars`.
     if (placement().elements[12] > court.x) return
     const grown = (u: number, v: number, r: number, h: number) =>
-      grow('spruce', [
+      grow('plume', [
         {
           x: u,
           y: turf(at, at) - court.pool - 0.05,
@@ -1606,8 +1606,8 @@ function garden() {
       relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
       if (!house) pergola()
       if (k === 1)
-        grow('spruce', [
-          { x: 6.1, y: -0.05, z: 7.6, size: 0.6, height: 0.7, turn: 2.2 },
+        grow('plume', [
+          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.7, turn: 2.2 },
           { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
           { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
         ])
