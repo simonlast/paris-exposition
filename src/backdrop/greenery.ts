@@ -114,11 +114,14 @@ const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
 // looks down on it in 1925 and shows open road and lawn. A tree dropped here
 // must be dropped in tools/treeShade.py too, or its shade stays on the ground.
 const clearedAvenue = ([x, z]: number[]) => z < -205 && Math.abs(x) < 20
+// Nor did any stand between the kerbs of the Quai d'Orsay before the gate
+// (A45692S, A45693S). The road is `quaySetts` in ground/layout.ts.
+const clearedQuay = ([x, z]: number[]) => x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 8.6
 
 // A visitor can walk up to these, so they join the fully modelled trees.
 export const parkTrees = (): Planting[] =>
   cityTrees()
-    .filter((t) => nearby(t) && !clearedAvenue(t))
+    .filter((t) => nearby(t) && !clearedAvenue(t) && !clearedQuay(t))
     // Postcard 696 shows the crowns of a row meeting.
     .map(([x, z, height, r]) => ({ x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: true }))
 
