@@ -6828,5 +6828,639 @@
     1
    ]
   }
+ ],
+ "CNAM-II-51": [
+  {
+   "name": "Roof pergola and grid",
+   "box": [
+    0.14,
+    0,
+    1,
+    0.22
+   ]
+  },
+  {
+   "name": "Tower, windows and awning",
+   "box": [
+    0.02,
+    0.2,
+    0.6,
+    0.5
+   ]
+  },
+  {
+   "name": "Restaurant sign and stairs",
+   "box": [
+    0.33,
+    0.32,
+    0.7,
+    0.75
+   ]
+  },
+  {
+   "name": "Window box and flowers",
+   "box": [
+    0.6,
+    0.25,
+    0.95,
+    0.6
+   ]
+  },
+  {
+   "name": "Terrace chairs and tables",
+   "box": [
+    0.4,
+    0.58,
+    1,
+    0.85
+   ]
+  },
+  {
+   "name": "Path, lawn and bushes",
+   "box": [
+    0,
+    0.6,
+    0.95,
+    1
+   ]
+  }
+ ],
+ "A47152S": [
+  {
+   "name": "Wire screen over the door",
+   "box": [
+    0.34,
+    0.36,
+    0.62,
+    0.66
+   ]
+  },
+  {
+   "name": "Doors and lettering",
+   "box": [
+    0.32,
+    0.6,
+    0.62,
+    0.85
+   ]
+  },
+  {
+   "name": "Left stepped pier",
+   "box": [
+    0.18,
+    0.35,
+    0.38,
+    0.82
+   ]
+  },
+  {
+   "name": "Right stepped pier and column",
+   "box": [
+    0.58,
+    0.33,
+    0.8,
+    0.82
+   ]
+  },
+  {
+   "name": "Roof garden and crown",
+   "box": [
+    0.18,
+    0.14,
+    0.8,
+    0.42
+   ]
+  },
+  {
+   "name": "Steps and road",
+   "box": [
+    0.15,
+    0.78,
+    0.85,
+    1
+   ]
+  },
+  {
+   "name": "Round tree and planting",
+   "box": [
+    0.76,
+    0.5,
+    1,
+    0.98
+   ]
+  }
+ ],
+ "A45626S": [
+  {
+   "name": "Sign tower",
+   "box": [
+    0.4,
+    0.2,
+    0.62,
+    0.6
+   ]
+  },
+  {
+   "name": "Pergola and grid wall",
+   "box": [
+    0.4,
+    0.26,
+    0.98,
+    0.5
+   ]
+  },
+  {
+   "name": "Restaurant front and stairs",
+   "box": [
+    0.35,
+    0.48,
+    0.75,
+    0.86
+   ]
+  },
+  {
+   "name": "Bay window and flower box",
+   "box": [
+    0.65,
+    0.44,
+    0.98,
+    0.7
+   ]
+  },
+  {
+   "name": "Chairs and tables",
+   "box": [
+    0.52,
+    0.72,
+    1,
+    0.98
+   ]
+  },
+  {
+   "name": "Building behind the trees",
+   "box": [
+    0.02,
+    0.35,
+    0.3,
+    0.78
+   ]
+  },
+  {
+   "name": "Ground and planting at the left",
+   "box": [
+    0.02,
+    0.68,
+    0.5,
+    1
+   ]
+  }
+ ],
+ "A47983": [
+  {
+   "name": "Carved relief",
+   "box": [
+    0.03,
+    0.1,
+    0.18,
+    0.65
+   ]
+  },
+  {
+   "name": "Door, lintel and canopy",
+   "box": [
+    0.24,
+    0.02,
+    0.55,
+    0.76
+   ]
+  },
+  {
+   "name": "Statue beside the door",
+   "box": [
+    0.23,
+    0.4,
+    0.36,
+    0.88
+   ]
+  },
+  {
+   "name": "Second statue",
+   "box": [
+    0.41,
+    0.33,
+    0.53,
+    0.78
+   ]
+  },
+  {
+   "name": "Statues in the garden",
+   "box": [
+    0.6,
+    0.5,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "name": "Trees",
+   "box": [
+    0.52,
+    0.05,
+    0.98,
+    0.55
+   ]
+  },
+  {
+   "name": "Beds and wire fence",
+   "box": [
+    0.5,
+    0.7,
+    0.98,
+    0.98
+   ]
+  }
+ ],
+ "A47965S": [
+  {
+   "name": "Statues in front",
+   "box": [
+    0.31,
+    0.32,
+    0.65,
+    0.88
+   ]
+  },
+  {
+   "name": "Door and canopy",
+   "box": [
+    0.2,
+    0.08,
+    0.6,
+    0.64
+   ]
+  },
+  {
+   "name": "Relief at the left",
+   "box": [
+    0.03,
+    0.24,
+    0.2,
+    0.55
+   ]
+  },
+  {
+   "name": "Relief at the right",
+   "box": [
+    0.58,
+    0.28,
+    0.72,
+    0.55
+   ]
+  },
+  {
+   "name": "Garden statues and trees",
+   "box": [
+    0.72,
+    0.05,
+    0.98,
+    0.66
+   ]
+  },
+  {
+   "name": "Beds, slabs and paving",
+   "box": [
+    0.02,
+    0.62,
+    0.98,
+    0.98
+   ]
+  }
+ ],
+ "A47920": [
+  {
+   "name": "Tall gate towers",
+   "box": [
+    0.42,
+    0.08,
+    0.76,
+    0.55
+   ]
+  },
+  {
+   "name": "Metal screens at the right",
+   "box": [
+    0.72,
+    0.42,
+    0.96,
+    0.92
+   ]
+  },
+  {
+   "name": "Gates and piers at the left",
+   "box": [
+    0.06,
+    0.34,
+    0.44,
+    0.9
+   ]
+  },
+  {
+   "name": "Grand Palais roof",
+   "box": [
+    0.02,
+    0.25,
+    0.98,
+    0.5
+   ]
+  },
+  {
+   "name": "Barrier post and flag",
+   "box": [
+    0.58,
+    0.02,
+    0.72,
+    0.96
+   ]
+  },
+  {
+   "name": "Road and small things",
+   "box": [
+    0.02,
+    0.78,
+    0.98,
+    1
+   ]
+  }
+ ],
+ "A47092S": [
+  {
+   "name": "Dome facets",
+   "box": [
+    0.18,
+    0.12,
+    0.88,
+    0.42
+   ]
+  },
+  {
+   "name": "Points and star panels",
+   "box": [
+    0.1,
+    0.4,
+    0.95,
+    0.65
+   ]
+  },
+  {
+   "name": "Shop windows and lettering",
+   "box": [
+    0.27,
+    0.6,
+    0.85,
+    0.8
+   ]
+  },
+  {
+   "name": "Bead columns",
+   "box": [
+    0.12,
+    0.6,
+    0.62,
+    0.88
+   ]
+  },
+  {
+   "name": "Posts and chain",
+   "box": [
+    0.02,
+    0.78,
+    0.95,
+    0.94
+   ]
+  },
+  {
+   "name": "Trees behind",
+   "box": [
+    0,
+    0.15,
+    0.3,
+    0.45
+   ]
+  }
+ ],
+ "A46205": [
+  {
+   "name": "Flower panel and lettering",
+   "box": [
+    0.27,
+    0.32,
+    0.45,
+    0.62
+   ]
+  },
+  {
+   "name": "Porch and doors",
+   "box": [
+    0.24,
+    0.6,
+    0.46,
+    0.9
+   ]
+  },
+  {
+   "name": "Roof edge and gable",
+   "box": [
+    0.1,
+    0.04,
+    0.98,
+    0.5
+   ]
+  },
+  {
+   "name": "Panelled wall and tile band",
+   "box": [
+    0.48,
+    0.5,
+    0.98,
+    0.82
+   ]
+  },
+  {
+   "name": "Clipped shrubs at the right",
+   "box": [
+    0.46,
+    0.7,
+    0.92,
+    0.98
+   ]
+  },
+  {
+   "name": "Clipped shrubs at the left and kerb",
+   "box": [
+    0.03,
+    0.72,
+    0.4,
+    0.96
+   ]
+  }
+ ],
+ "CNAM-II-74": [
+  {
+   "name": "Great curved window and porcelain",
+   "box": [
+    0.08,
+    0.25,
+    0.44,
+    0.72
+   ]
+  },
+  {
+   "name": "Door, steps and rails",
+   "box": [
+    0.42,
+    0.32,
+    0.66,
+    0.82
+   ]
+  },
+  {
+   "name": "Roof edge and palmettes",
+   "box": [
+    0.0,
+    0.1,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "name": "Buildings beyond",
+   "box": [
+    0.62,
+    0.4,
+    1,
+    0.72
+   ]
+  },
+  {
+   "name": "Paving and forecourt",
+   "box": [
+    0.0,
+    0.72,
+    1,
+    1
+   ]
+  }
+ ],
+ "A45526": [
+  {
+   "name": "Portico and columns",
+   "box": [
+    0.27,
+    0.14,
+    0.76,
+    0.6
+   ]
+  },
+  {
+   "name": "Painted figures and door",
+   "box": [
+    0.34,
+    0.36,
+    0.7,
+    0.62
+   ]
+  },
+  {
+   "name": "Dark urn on its pedestal",
+   "box": [
+    0.08,
+    0.42,
+    0.24,
+    0.78
+   ]
+  },
+  {
+   "name": "Pool and reflections",
+   "box": [
+    0.2,
+    0.6,
+    0.62,
+    0.82
+   ]
+  },
+  {
+   "name": "Tub with clipped bush",
+   "box": [
+    0.62,
+    0.6,
+    0.82,
+    1
+   ]
+  },
+  {
+   "name": "Statue and garden at the right",
+   "box": [
+    0.7,
+    0.38,
+    0.96,
+    0.66
+   ]
+  },
+  {
+   "name": "Trees at the left",
+   "box": [
+    0,
+    0.02,
+    0.3,
+    0.6
+   ]
+  }
+ ],
+ "CNAM-II-23": [
+  {
+   "name": "Figure",
+   "box": [
+    0.36,
+    0.16,
+    0.58,
+    0.44
+   ]
+  },
+  {
+   "name": "Block with its relief and lettering",
+   "box": [
+    0.26,
+    0.44,
+    0.7,
+    0.86
+   ]
+  },
+  {
+   "name": "Climber behind",
+   "box": [
+    0.2,
+    0.25,
+    0.7,
+    0.5
+   ]
+  },
+  {
+   "name": "Clipped trees in boxes",
+   "box": [
+    0.14,
+    0.58,
+    0.82,
+    0.8
+   ]
+  },
+  {
+   "name": "Paving and setts",
+   "box": [
+    0,
+    0.78,
+    1,
+    1
+   ]
+  }
  ]
 }

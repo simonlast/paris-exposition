@@ -636,6 +636,34 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 2. The light is reversed: the photograph's front is brightly sunlit with crisp dark shadows and its side wall is dark. In the scene the whole building is in flat grey shade against a bright sky. *Does not count: which side the sun is on. Dead grey shade still counts.*
 3. The building sits too far right, so the ornate domed building behind it at right is almost entirely cut off. The front has also lost its two statues, inscription and round reliefs, and unwanted potted trees line the steps.
 
+## CNAM-II-65
+
+**L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-65.webp" width="300" alt="Photograph CNAM-II-65"> | <img src="../../critique/pictures/CNAM-II-65/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 26 |
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The carved figure on its block in the middle of the lawn is missing: only a bare low slab
+2. The enclosing canopy is missing: open sky and the palace show where the plate has dense dark trees at the upper left and right
+3. Great window is near-black glass; the plate has bright broken reflections of leaves and white curtains
+4. Plaster walls are one beige tone with diagonal ripple bands; the plate is mottled and stained
+5. Terrace tree is wrapped in pasted leaves; the plate has a bare forked trunk before a framed dark opening
+6. Planting by the drum is separate bushes and a glowing green blob; the plate has one dark mass
+7. Balcony box is a narrow bright square; the plate shows a broad one nearly flush in tone
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Terrace tree | fail | fail | leaves wrapped round a bare trunk |
+| Statue place | fail | fail | statue missing |
+
+**Next:** The carved figure on its block in the middle of the lawn is missing: only a bare low slab
+
 ## A45693S
 
 **Porte d’Orsay · Boileau** · matters 3 of 5
@@ -737,15 +765,6 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 6. Lit candle flames, a pleated curtain and a raised tube round the apse arch are not in the plate
 
 **Next:** The painted trees on the walls and in the apse are a blurred copy. On the left wall and the vault above it the pattern is mirrored, so the same pair of red birds repeats at least five times; the plate has tall trees with trunks rising from the frieze. Along the left edge of the apse the picture is stretched into horizontal streaks, and the crown is pinched to a point.
-
-## CNAM-II-65
-
-**L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
-
-| Photograph | release 12 |
-|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-65.webp" width="300" alt="Photograph CNAM-II-65"> | <img src="../../critique/pictures/CNAM-II-65/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 26 |
 
 ## A45626S
 

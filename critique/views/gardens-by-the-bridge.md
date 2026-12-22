@@ -218,6 +218,105 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 
 **Next:** The left foreground is empty. The plate has a life-size pale stone nude, arms raised under a deep-cut mass of leaves, on its plinth in a lawn. We have two chairs on paving.
 
+## A47095
+
+**La Maîtrise · From the south** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47095/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 52 | 52 | 49 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The front wall is brilliant sunlit white with soft tree shadows across it, and the entrance is veined marble. The scene's front is dull beige-grey in flat shade with plain plaster everywhere, under a vivid blue sky with large clouds that the photograph does not have.
+2. The column figures are angular, faceted pale groups on scaly bases. The scene has smooth, rounded tan dolls on rings of plain blocks. The entrance has heavy closed double doors where the photograph shows an open, cut-cornered doorway.
+3. The foreground is emptied: the row of about ten folding chairs and the small stone fountain are missing, and the lawns are thin flat slabs with hard edges. Three large coloured parasols stand over the entrance that are not in the photograph, while the pale one on the right terrace is missing.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
+2. The foreground: about a dozen folding chairs and armchairs, one deep chest-high mass of shrubs, a soft curved grass edge and a small stone fountain block. The scene has no chairs or block, sparse bushes and two thick slabs of turf with sharp corners.
+3. The two figures on the porch columns: tall, pale, deeply folded groups on carved drums. The scene has low mustard lumps with blank heads on plain bricks.
+4. Entrance and windows: an open passage with cut corners, sheer curtains behind reflecting glass, and figured glass in the tall windows. The scene has a closed plank door, a grey striped board, navy rectangles and black strips.
+5. The gilded arcade at the right runs out of the picture with dense overlapping rings and long pale steps. The scene ends it inside the picture with a blank panel, a dark side wall and sparse faceted rings.
+6. The roof hedges are thin, clipped bands. The scene has shaggy bands of paddle-shaped leaves, about twice as thick, and conifers of flat plastic-looking blades.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left column and its figure | fail | fail | A smooth lump with a paddle behind it, on mustard bricks. |
+| Porch, name and door | fail | fail | A closed plank door where the plate has an open passage. |
+| Middle column figure and roof hedges | fail | fail | A mannequin with an egg for a head beside a giant hand. |
+| Terrace with climbers | fail | fail | The large window is an opaque grey board with flat stripes. |
+| Gilded arcade front and steps | fail | fail | Sparse, faceted rings, and the front ends in a blank panel. |
+| Chairs, bushes and lawn | fail | fail | No chairs, and the lawn is a slab with a sharp corner. |
+| From 4 m: left column | fail |  | The figure is a stump with a fin. No body can be read. |
+| From 4 m: porch | fail |  | Two pointed slabs stick out above the door, and light leaks along the soffit. |
+| From 5 m: middle column | fail |  | From the side the figure is a grooved block. |
+| From 4 m: arcade | fail |  | Shards stuck to a bare dark box. |
+| From 3 m: lawn | fail |  | A raised tray of turf with cut sides. |
+
+**la maitrise 461bb9da, round 1 blind judge: 2 of 4 off, new version kept**
+
+1. The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.
+2. The two conifers have broad stiff blades like plastic laurel on bare trunks; the plate has feathery drooping sprays.
+3. The big shrubs have large flat leaves with bare black stems standing through them.
+4. The road in front is empty and smeared, and the sky pale.
+
+**release 16, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Column figures are egg-headed wax mannequins with a giant hand and no face or cut folds, on rings of plain gold blocks; the plate shows pale, stone-like, deeply cut groups on carved capitals. Making them pale stone instead of yellow gold would help at once
+2. White walls burn out to nearly blank card without grain, joints or stains
+3. The foreground is a big empty smeared road with a hard shadow; the broad gravel forecourt is squeezed to a thin strip by the kerb
+4. The arcade's steps wash out into one cream slope and its frieze is white piping where the plate has dull gold and brown; a striped post in front is not in the plate
+5. Column reeds are glossy plastic tubes with hardly any marble veining or joints
+6. The crackle on the porch wall and ceiling is a drawn pattern of thin lines; the inner door is a black slab without its framed panel
+7. Climbers are four thin alike strips, thinner than the plate's hanging masses; bush leaves are large and paper-like
+8. Curtains have no sign of glass in front
+9. Parasols and a white table above the porch are not in the plate
+
+**fe4ca615, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The left figure is a hacked stump with no body, hands or face; the middle one has an egg head, tube arms and a separate ribbed shell for drapery (four modelled groups are coming)
+2. White walls are large, blank and one tone; marble veins look like a blurred print, flutes are evenly rounded plastic with a step in one, no joints or chips
+3. The two wall trees are too thin and wiry; the plate's right-hand tree is a fuller mass
+4. Arcade frieze is clean white icing on a grid, without worn broken glitter; its corner and a red railing show, which the plate does not
+5. Fruit baskets are heaps of grey pebbles and the step risers repeat one scalloped stain
+6. Chair shadows are detached dark smudges, and too few chairs fall in the frame at the left
+7. Parasols and a table stand above the porch and a striped lamp post before the arcade, which the plate does not show
+8. Slit windows have bold diagonal stripes where the plate has intricate figured glass
+9. A dark box shows inside the roof hedges
+
+**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Both column figures are lumps without head or cut cloth
+2. Upper walls are one flat tone
+3. The two conifers became thin and see-through
+4. Porch shrubs are too tall and hide the steps
+5. Zigzag reflection in the lower window
+
+**lambert 68e6dcfc, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Both column figures fail: a melted headless stump and a faceless mannequin with tube arms
+2. Capitals are plain equal blocks and too warm against the white shafts; fluting like smooth tubes
+3. The camera cuts the porch opening and the right showcase; left column and porch stand too far right
+4. Large blank cream walls without wear
+5. Bead clusters like plastic balls, printed-looking scrolls
+6. Grass humps under the bushes, hard lawn edge too close to the kerb
+7. Parasols and tables over the porch, a striped lamp post, a bright arcade interior and red and white towers are not in the plate
+
+**Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
+
 ## A47206S
 
 **La Maîtrise · The west front** · matters 5 of 5
@@ -490,93 +589,6 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 7. The relief on the building behind is a faint print.
 
 **Next:** Sculpt the archer as one bronze body with a face and hands.
-
-## A47095
-
-**La Maîtrise · From the south** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47095/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 52 | 52 | 49 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The front wall is brilliant sunlit white with soft tree shadows across it, and the entrance is veined marble. The scene's front is dull beige-grey in flat shade with plain plaster everywhere, under a vivid blue sky with large clouds that the photograph does not have.
-2. The column figures are angular, faceted pale groups on scaly bases. The scene has smooth, rounded tan dolls on rings of plain blocks. The entrance has heavy closed double doors where the photograph shows an open, cut-cornered doorway.
-3. The foreground is emptied: the row of about ten folding chairs and the small stone fountain are missing, and the lawns are thin flat slabs with hard edges. Three large coloured parasols stand over the entrance that are not in the photograph, while the pale one on the right terrace is missing.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
-2. The foreground: about a dozen folding chairs and armchairs, one deep chest-high mass of shrubs, a soft curved grass edge and a small stone fountain block. The scene has no chairs or block, sparse bushes and two thick slabs of turf with sharp corners.
-3. The two figures on the porch columns: tall, pale, deeply folded groups on carved drums. The scene has low mustard lumps with blank heads on plain bricks.
-4. Entrance and windows: an open passage with cut corners, sheer curtains behind reflecting glass, and figured glass in the tall windows. The scene has a closed plank door, a grey striped board, navy rectangles and black strips.
-5. The gilded arcade at the right runs out of the picture with dense overlapping rings and long pale steps. The scene ends it inside the picture with a blank panel, a dark side wall and sparse faceted rings.
-6. The roof hedges are thin, clipped bands. The scene has shaggy bands of paddle-shaped leaves, about twice as thick, and conifers of flat plastic-looking blades.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left column and its figure | fail | fail | A smooth lump with a paddle behind it, on mustard bricks. |
-| Porch, name and door | fail | fail | A closed plank door where the plate has an open passage. |
-| Middle column figure and roof hedges | fail | fail | A mannequin with an egg for a head beside a giant hand. |
-| Terrace with climbers | fail | fail | The large window is an opaque grey board with flat stripes. |
-| Gilded arcade front and steps | fail | fail | Sparse, faceted rings, and the front ends in a blank panel. |
-| Chairs, bushes and lawn | fail | fail | No chairs, and the lawn is a slab with a sharp corner. |
-| From 4 m: left column | fail |  | The figure is a stump with a fin. No body can be read. |
-| From 4 m: porch | fail |  | Two pointed slabs stick out above the door, and light leaks along the soffit. |
-| From 5 m: middle column | fail |  | From the side the figure is a grooved block. |
-| From 4 m: arcade | fail |  | Shards stuck to a bare dark box. |
-| From 3 m: lawn | fail |  | A raised tray of turf with cut sides. |
-
-**la maitrise 461bb9da, round 1 blind judge: 2 of 4 off, new version kept**
-
-1. The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.
-2. The two conifers have broad stiff blades like plastic laurel on bare trunks; the plate has feathery drooping sprays.
-3. The big shrubs have large flat leaves with bare black stems standing through them.
-4. The road in front is empty and smeared, and the sky pale.
-
-**release 16, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. Column figures are egg-headed wax mannequins with a giant hand and no face or cut folds, on rings of plain gold blocks; the plate shows pale, stone-like, deeply cut groups on carved capitals. Making them pale stone instead of yellow gold would help at once
-2. White walls burn out to nearly blank card without grain, joints or stains
-3. The foreground is a big empty smeared road with a hard shadow; the broad gravel forecourt is squeezed to a thin strip by the kerb
-4. The arcade's steps wash out into one cream slope and its frieze is white piping where the plate has dull gold and brown; a striped post in front is not in the plate
-5. Column reeds are glossy plastic tubes with hardly any marble veining or joints
-6. The crackle on the porch wall and ceiling is a drawn pattern of thin lines; the inner door is a black slab without its framed panel
-7. Climbers are four thin alike strips, thinner than the plate's hanging masses; bush leaves are large and paper-like
-8. Curtains have no sign of glass in front
-9. Parasols and a white table above the porch are not in the plate
-
-**fe4ca615, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
-
-1. The left figure is a hacked stump with no body, hands or face; the middle one has an egg head, tube arms and a separate ribbed shell for drapery (four modelled groups are coming)
-2. White walls are large, blank and one tone; marble veins look like a blurred print, flutes are evenly rounded plastic with a step in one, no joints or chips
-3. The two wall trees are too thin and wiry; the plate's right-hand tree is a fuller mass
-4. Arcade frieze is clean white icing on a grid, without worn broken glitter; its corner and a red railing show, which the plate does not
-5. Fruit baskets are heaps of grey pebbles and the step risers repeat one scalloped stain
-6. Chair shadows are detached dark smudges, and too few chairs fall in the frame at the left
-7. Parasols and a table stand above the porch and a striped lamp post before the arcade, which the plate does not show
-8. Slit windows have bold diagonal stripes where the plate has intricate figured glass
-9. A dark box shows inside the roof hedges
-
-**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
-
-1. Both column figures are lumps without head or cut cloth
-2. Upper walls are one flat tone
-3. The two conifers became thin and see-through
-4. Porch shrubs are too tall and hide the steps
-5. Zigzag reflection in the lower window
-
-**Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
 
 ## A45532S
 

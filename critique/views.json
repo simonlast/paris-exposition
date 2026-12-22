@@ -5844,6 +5844,31 @@
      "Zigzag reflection in the lower window"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "lambert 68e6dcfc",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Both column figures fail: a melted headless stump and a faceless mannequin with tube arms",
+     "Capitals are plain equal blocks and too warm against the white shafts; fluting like smooth tubes",
+     "The camera cuts the porch opening and the right showcase; left column and porch stand too far right",
+     "Large blank cream walls without wear",
+     "Bead clusters like plastic balls, printed-looking scrolls",
+     "Grass humps under the bushes, hard lawn edge too close to the kerb",
+     "Parasols and tables over the porch, a striped lamp post, a bright arcade interior and red and white towers are not in the plate"
+    ],
+    "holds": "Without walking views. Against 9bb5d5d3: narrowly better on accuracy (arcade and chairs), a tie on beauty."
    }
   ],
   "pictures": [
@@ -12498,9 +12523,48 @@
  "CNAM-II-65": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The carved figure on its block in the middle of the lawn is missing: only a bare low slab",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 4,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The carved figure on its block in the middle of the lawn is missing: only a bare low slab",
+     "The enclosing canopy is missing: open sky and the palace show where the plate has dense dark trees at the upper left and right",
+     "Great window is near-black glass; the plate has bright broken reflections of leaves and white curtains",
+     "Plaster walls are one beige tone with diagonal ripple bands; the plate is mottled and stained",
+     "Terrace tree is wrapped in pasted leaves; the plate has a bare forked trunk before a framed dark opening",
+     "Planting by the drum is separate bushes and a glowing green blob; the plate has one dark mass",
+     "Balcony box is a narrow bright square; the plate shows a broad one nearly flush in tone"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Terrace tree",
+      "real": false,
+      "true": false,
+      "worst": "leaves wrapped round a bare trunk"
+     },
+     {
+      "name": "Statue place",
+      "real": false,
+      "true": false,
+      "worst": "statue missing"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-12",
