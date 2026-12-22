@@ -63,18 +63,48 @@ export const seats: Seat[] = [
   // A45571X. Seven along the flower bed on the far side of the gallery.
   ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
   ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
+  // A47206S. Along the path to La Maîtrise's great stair, on both sides.
+  // They stand in loose groups on the gravel, turned as people left them.
+  [15.4, 224.75, 158],
+  [16.1, 224.9, 176],
+  [18.0, 224.7, 205],
+  [18.7, 224.95, 182],
+  [19.35, 224.7, 171],
+  [21.6, 224.85, 150],
+  [22.3, 225.05, 189],
+  [24.6, 224.7, 178],
+  [25.3, 224.95, 214],
+  [26.0, 224.75, 166],
+  [28.6, 224.6, 140],
+  [29.3, 225.0, 121],
+  [15.9, 232.55, 12],
+  [16.7, 232.4, 341],
+  [18.9, 232.6, 24],
+  [19.6, 232.35, 3],
+  [21.9, 232.5, 352],
+  [22.6, 232.35, 31],
+  [23.3, 232.6, 8],
+  [26.3, 232.4, 338],
+  [27.0, 232.6, 17],
+  [28.7, 232.45, 44],
   // A45572S. On the turf beside the figure.
   [36.12, 202.72, 148],
   [35.6, 202.95, 156],
-  // A47095 and A47094X. The row before the entrance hedge, and the knot of
-  // chairs at its end. Set out from the steps, since the camera is not fitted.
-  ...row([26.9, 221.2], [26.5, 225.2], 7, 268),
-  [27.2, 226.2, 238],
-  [27.0, 227.1, 214],
-  [27.7, 227.6, 306, 'iron'],
-  [28.4, 227.9, 172, 'arm'],
-  [28.1, 226.7, 40],
-  [28.9, 227.2, 318],
+  // A47095 and A47094X. The row on the grass before the shrubs, and the knot of
+  // chairs at its end. Depths come from the height of a chair, since the
+  // ground there lay lower than the scene has it.
+  [28.75, 245.35, 172],
+  [29.5, 245.72, 181],
+  [30.25, 245.9, 176],
+  [31.0, 246.05, 184],
+  [31.8, 246.1, 178],
+  [32.6, 246.15, 186],
+  [33.7, 246.6, 118],
+  [34.4, 245.9, 128],
+  [35.1, 245.5, 205],
+  [35.8, 246.0, 150, 'iron'],
+  [36.3, 245.2, 164, 'arm'],
+  [36.75, 246.1, 72],
   // A45525. Along the foot of the Italian front.
   [-20.46, -133.92, 86],
   [-21.07, -133.12, 98],
