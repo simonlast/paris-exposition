@@ -72,7 +72,7 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 - The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
 - Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
-- Open: the market with its brass lamps and carpets, the show inside the hall.
+- Open: the market with its brass lamps and carpets, and the rooms of the hall, which ministry notices 00159178 to 00159182 show.
 
 ## Bretagne (plot 128)
 

@@ -38,7 +38,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 
 ## Built
 
-- The church (E 120, `120a` in `src/places.json`): [measurements](../../research/atlas/eglise.md). Code in `src/albert/eglise*.ts`. Open: colours of the choir, the pictures and statues of the side chapels, the altar relief.
+- The church (E 120, `120a` in `src/places.json`): [measurements](../../research/atlas/eglise.md). Code in `src/albert/eglise*.ts`. The glass over the seats is plain and leaded, as A47107 shows it from outside. Ministry notice 00159279 shows figured windows made for the village church, but in the Pavilion of Stained Glass. Open: colours of the choir, the pictures and statues of the side chapels, the altar relief.
 - The town hall by Hector Guimard (`120f`): [measurements](../../research/atlas/mairie.md). Code in `src/albert/mairie*.ts`. Open: the two paintings by Ligeron and the frieze of vultures by Andrieux, colours inside, the ground floor.
 - The Maison de Tous by Agache (`120e`): [measurements](../../research/atlas/tous.md). Code in `src/albert/tous*.ts`, glazed panels by `tools/tous.py`. Open: the monogram on its windows, the upper floor.
 - The pharmacy (`120c`): [measurements](../../research/atlas/pharmacie.md). Code in `src/albert/pharmacie*.ts`. Open: the fan of street signs at the corner of the tall house, its upper windows, and the bazaar that joins it.
