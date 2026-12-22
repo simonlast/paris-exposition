@@ -65,6 +65,7 @@ import {
   clearGround,
 } from './model'
 import { lamp } from './bridge'
+import { ledgeTrees, tramway } from './river/tramway.ts'
 import { mallKerbs } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
 
@@ -361,16 +362,18 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           1202 - 112,
           bankTones,
         )
-      } else
-        groundBox(
-          (landEast - landWest) / 2,
-          -10,
-          -(601 + depth / 2),
-          landEast + landWest,
-          10,
-          1202 - depth,
-          bankTones,
-        )
+      } else {
+        // The street stops at the wall above the tram, and covers its two mouths.
+        const { start, street, end } = farBank
+        for (const [a, b, d] of [
+          [-landWest, start - 10, depth],
+          [start - 10, start, 23.5],
+          [start, end, street + 0.3],
+          [end, end + 10, 23.5],
+          [end + 10, landEast, depth],
+        ])
+          groundBox((a + b) / 2, -10, -(1202 + d) / 2, b - a, 10, 1202 - d, bankTones)
+      }
       bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.
       groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, bankTones)
@@ -405,20 +408,25 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           [-landWest, farWest.start],
           [northApron.end, farBank.start],
         ]) {
-          groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
+          // The tram runs in under the last ten metres. See river/tramway.ts.
+          const to = b === farBank.start ? b - 10 : b
+          groundBox((a + to) / 2, -10, -depth / 2, to - a, 10, depth, bankTones)
           // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
           quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
         }
         {
-          const { start, back } = farBank,
-            run = landEast - start
-          groundBox(start + run / 2, -10, -(depth + back) / 2, run, 10, depth - back, bankTones)
-          quayBox((start + turn) / 2, -9, -back - 0.4, turn - start, 9.01, 1.46, 0xb9a482)
-          // The return wall beside the end of the low platform.
-          quayBox(start - 0.4, -9, -back / 2, 1.46, 9.01, back, 0xb9a482)
-          box((start + turn) / 2, 0, -back, turn - start, 1, 0.53, stone)
-          box(start, 0, -back / 2, 0.53, 1, back, stone)
-          for (const z of [0, -back]) box(start, 0, z, 0.75, 1.35, 0.75, cream)
+          const { back, end } = farBank,
+            from = end + 10
+          groundBox(
+            (from + landEast) / 2,
+            -10,
+            -(depth + back) / 2,
+            landEast - from,
+            10,
+            depth - back,
+            bankTones,
+          )
+          tramway()
         }
         westPlatform()
         const width = northApron.end - northApron.start
@@ -442,6 +450,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if (i > 0 && i < end) continue
+        if (s < 0 && i > farBank.start && i < farBank.end) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, s < 0 && i > farBank.start ? -farBank.back : 0, 0.75, 1.35, 0.75, cream)
       }
@@ -626,18 +635,24 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
+  trees.push(...ledgeTrees)
   trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
   // No tree grew over the station or the lawn north of its hall.
   // The surveyed houses east of the esplanade stand over a few more.
   const housed = (t: { x: number; z: number }) =>
-    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 204) || Math.hypot(t.x - 357, t.z - 103) < 2 || Math.hypot(t.x - 200, t.z - 489) < 2
+    (t.x > 136 && t.x < 142.5 && t.z > 90 && t.z < 204) ||
+    Math.hypot(t.x - 357, t.z - 103) < 2 ||
+    Math.hypot(t.x - 200, t.z - 489) < 2
   // Nor in the way of a gate whose place is known.
-  const barring = (t: { x: number; z: number }) => gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
+  const barring = (t: { x: number; z: number }) =>
+    gates.some(({ x, z, sure }) => sure <= 0.5 && Math.hypot(t.x - x, t.z - z) < 4)
   const spare = (t: { x: number; z: number }) =>
     !housed(t) &&
-    !barring(t) && !inStation(t.x, t.z, 3) && !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
+    !barring(t) &&
+    !inStation(t.x, t.z, 3) &&
+    !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
   trees.splice(0, trees.length, ...trees.filter(spare))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)

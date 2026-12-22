@@ -11,6 +11,37 @@ const tex = new T.DataTexture(
 tex.minFilter = tex.magFilter = T.LinearFilter
 tex.needsUpdate = true
 
+// Both bores run straight for 16 m from each mouth, then swing over in a
+// smooth S. Centre lines as in quay.ts. Their middle has no photograph: the
+// lining carries on in the courses of the mouths, which is inferred.
+const boreGLSL = `
+struct Bore { float west, east, side; };
+Bore boreAt(vec3 p){
+  bool south=p.z>0.;
+  vec2 w=south ? vec2(-23.647,63.6) : vec2(-23.387,-58.707);
+  vec2 e=south ? vec2(23.246,58.734) : vec2(24.061,-63.543);
+  float u=clamp((p.x-w.x-16.)/(e.x-w.x-32.),0.,1.);
+  return Bore(p.x-w.x,e.x-p.x,p.z-mix(w.y,e.y,u*u*(3.-2.*u)));
+}
+bool within(Bore b,float y){
+  return min(b.west,b.east)>0. && abs(b.side)<2.95 && y>-6.1 && y< -1.4;
+}
+float hashStone(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
+// Tone of one dressed stone and the dark joint round it. The joint fades to
+// its mean where it is thinner than a pixel.
+float dressing(vec2 at,vec2 size,float px){
+  float row=floor(at.y/size.y);
+  float slot=at.x/size.x+.5*mod(row,2.)+.16*hashStone(vec2(row,3.));
+  vec2 cell=vec2(fract(slot)*size.x,fract(at.y/size.y)*size.y);
+  vec2 away=min(cell,size-cell);
+  float w=.006+px;
+  float cut=(1.-smoothstep(.0,w,away.x))+(1.-smoothstep(.0,w,away.y));
+  return (.9+.2*hashStone(vec2(floor(slot),row)))*(1.-min(cut,1.)*.5*.006/w*(1.+px*40.));
+}
+// Share of the open sky's light that comes this far, straight or off stone.
+float reaching(float run){ return .5*exp(-run/3.2)+.24*exp(-run/14.); }
+`
+
 // Only the southwest opening has this light field. The other three
 // openings share the material. Keep their existing aperture estimates.
 // The paving material also carries a support, identified by vColor.g >= 0.
@@ -18,9 +49,35 @@ export function withBounce(s: T.WebGLProgramParametersWithUniforms, floor: boole
   s.uniforms.vaultTransfer = { value: tex }
   s.fragmentShader =
     'uniform sampler2D vaultTransfer;\n' +
-    s.fragmentShader.replace(
-      '#include <aomap_fragment>',
-      `
+    boreGLSL +
+    s.fragmentShader
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `
+    #include <roughnessmap_fragment>
+    {
+      vec3 p=cameraPosition-vViewPosition*mat3(viewMatrix);
+      Bore b=boreAt(p);
+      float px=length(fwidth(p));
+      if(within(b,p.y)){
+        if(p.y< -5.93){
+          // Slabs of the surveyed southwest floor, carried on to the far mouth.
+          float from=p.z>0. ? 15. : 0.;
+          if(b.west>from) diffuseColor.rgb*=dressing(vec2(b.side+2.88,b.west),vec2(1.152,1.067),px);
+        } else {
+          float mouth=smoothstep(2.1,2.6,min(b.west,b.east));
+          // Twelve courses rise from the sill to a key course at the crown.
+          float up=p.y>-4.5 ? .316+2.875*atan(p.y+4.5,abs(b.side)) : p.y+4.816;
+          vec2 size=up>0. ? vec2(1.13,.3866) : vec2(1.72,1.14);
+          float stone=dressing(vec2(p.x+sign(b.side)*.37,up>0. ? up : up+1.14),size,px);
+          diffuseColor.rgb*=mix(1.,stone,mouth);
+        }
+      }
+    }`,
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `
     #include <aomap_fragment>
     #if NUM_DIR_LIGHTS > 0
     vec3 atPoint=cameraPosition-vViewPosition*mat3(viewMatrix);
@@ -75,7 +132,15 @@ export function withBounce(s: T.WebGLProgramParametersWithUniforms, floor: boole
       }`
       }
     }
+    // Deep inside, what light there is has come off pale stone several times.
+    Bore bore=boreAt(atPoint);
+    if(within(bore,atPoint.y)){
+      vec3 open=vec3(.279,.321,.346)*envMapIntensity+hemisphereLights[0].skyColor/PI;
+      float share=reaching(bore.west)+reaching(bore.east);
+      reflectedLight.indirectDiffuse=max(reflectedLight.indirectDiffuse,
+        open*vec3(1.16,.97,.74)*share*diffuseColor.rgb);
+    }
     #endif
     `,
-    )
+      )
 }

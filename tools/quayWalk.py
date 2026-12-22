@@ -176,6 +176,14 @@ out = {'cell': cell, 'west': west, 'near': near, 'across': across, 'deep': deep,
 pictures = []
 for side, name in ((1, 'south'), (-1, 'north')):
     full = fill(side)
+    if side < 0:
+        # Behind the open leaves of the north gate lies only a dark backdrop. See
+        # gateReveal in src/northQuay.ts for its frame.
+        dx = west + (np.arange(across) + 0.5)[:, None] * cell + 30.94
+        dz = -(near + (np.arange(deep) + 0.5) * cell) - 0.1 * (dx - 30.94) + 68.15
+        turn = np.radians(-50)
+        aside, into = dx * np.cos(turn) - dz * np.sin(turn), dx * np.sin(turn) + dz * np.cos(turn)
+        full[(abs(aside) < 1.9) & (into < -0.6) & (into > -8.6)] = True
     starts = []
     for x, s, v, y in seeds:
         if s == side:
