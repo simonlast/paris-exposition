@@ -173,6 +173,18 @@ layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · be
 3. The shaft is dark slate with the same figure on every tier. The photograph has pale glass that catches the light.
 4. The dome is pale. The photograph has a dark dome above a long dark roof with chimneys.
 
+**south esplanade 896eaad6, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The chairs stand in the pool with their legs cut off by its rim; the plate has them on the paving in front.
+2. The lawn is a raised slab over a black trench and runs into the kerb.
+3. The figures of the fountain are faceless clay from one mould, its top is a plain faceted cap where the plate has a long ribbed taper, and the water does not mirror the shaft.
+4. The parapets carry an upright hedge of red flowers; the plate has sparse, dark growth that trails over the edge.
+5. The dark roofs and chimneys behind the colonnade are missing.
+6. The clipped trees are loose and spiky with a hard cone inside; the plate has tight, smooth cones.
+7. The road is a pale, almost empty sheet with smears.
+
 **Next:** The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.
 
 ## A47058S
@@ -806,48 +818,6 @@ layout 3.5 · shape 3 · art 3 · materials 3 · planting 3.5 · light 3 · beau
 
 **Next:** The camera sits too near the first pillar, so it hides half the painting and cuts off the left end of the gable. The photograph shows two complete pillars with the gable open at the left.
 
-## A45514
-
-**Vacherot garden · Pergola** · matters 3 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45514.webp" width="300" alt="Photograph A45514"> | <img src="../../critique/pictures/A45514/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45514/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 57 | 56 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The clipped conifers in the lawn are dense, solid, irregular dark columns in the photograph. In the scene they are loose floating blades around a bare black post, and the nearest one is far too tall and wide, hiding the wall, the pot and the fountain behind it.
-2. The bottom-left flowers are daisy-like heads on tall stems among grey foliage in the photograph. In the scene they are flat coloured discs scattered over the grass, and the lawn is a flat green sheet with small dark spikes instead of fine close turf.
-3. The pool's thin pale rim lies almost level with the grass, and dark water mirrors the sky. The scene has a thick raised dark-sided wall round opaque flat blue-green water, with a plain block at the inlet. The large pot at bottom right is also too far right and too close, and lacks its moulded rosettes.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beauty 3
-
-1. Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
-2. The big pot: crisp rosettes, ruffled petunias and round leaves on thin stalks that spill over the rim. The scene has egg-like lumps on a swollen pot and flat polygons, some in the air.
-3. The beds: deep borders of many-petalled flowers on tall stems. The scene has flat coloured discs over the grass, and the bed ends in a bare brown wedge that sticks out over the gravel.
-4. The pool: a slim pale rim almost level with the grass, a curved spout and dark reflecting water with clustered lilies. The scene has a thick raised drum, a stump across the channel and flat teal water.
-5. The pergola: thick, ragged climbers with stems that fan out near the ground, weathered grey timber and a tall clipped hedge behind. The scene has loose leaf chips on bare pillars, flat red-brown bars and an open road.
-6. The folding chairs on the paving are missing.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Pergola | fail | fail | Diamond chips scattered over bare plaster. |
-| Pool | fail | fail | A solid stump blocks the channel. |
-| Flowers and pot by the steps | fail | fail | A black pole inside a shell of blades. |
-| Cypress and big pot | fail | fail | Egg-like lumps for rosettes. |
-| Flower border and lawn | fail | fail | Flat discs over the grass, like confetti. |
-| Climbers on the left pillars | fail | fail | The broad front face is bare. |
-| Near the pergola | fail |  | Red-brown bars with no grain. |
-| Near the pool | fail |  | A smooth pole with leaf cards stuck on it. |
-| Near the pot by the steps | fail |  | A tuft of discs in the middle of a wide pot of bare soil. |
-| Near the big pot | fail |  | The bed ends in a bare brown wedge over the gravel. |
-| Near the border | fail |  | Large octagon leaves with no stalks. |
-
-**Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
-
 ## A45594S
 
 **French gallery · Looking south** · matters 3 of 5
@@ -1025,6 +995,59 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3.5 · light 2.5 · 
 1. The wall fountain is wrong in shape. The photograph has one thick rounded slab with a carved mask and a wide fluted lower basin; the scene has two thin square posts, a lump like a nose on a checked block and a smooth hanging bowl.
 2. The planting is unconvincing. The photograph has a dense dark clipped hedge, a solid narrow yew, feathery conifers and deep banks of round leaves; the scene has a see-through pale hedge, sparse large-leaved trees and separate leaf mounds.
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
+
+## A45514
+
+**Vacherot garden · Pergola** · matters 3 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A45514.webp" width="300" alt="Photograph A45514"> | <img src="../../critique/pictures/A45514/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45514/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 57 | 56 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The clipped conifers in the lawn are dense, solid, irregular dark columns in the photograph. In the scene they are loose floating blades around a bare black post, and the nearest one is far too tall and wide, hiding the wall, the pot and the fountain behind it.
+2. The bottom-left flowers are daisy-like heads on tall stems among grey foliage in the photograph. In the scene they are flat coloured discs scattered over the grass, and the lawn is a flat green sheet with small dark spikes instead of fine close turf.
+3. The pool's thin pale rim lies almost level with the grass, and dark water mirrors the sky. The scene has a thick raised dark-sided wall round opaque flat blue-green water, with a plain block at the inlet. The large pot at bottom right is also too far right and too close, and lacks its moulded rosettes.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
+2. The big pot: crisp rosettes, ruffled petunias and round leaves on thin stalks that spill over the rim. The scene has egg-like lumps on a swollen pot and flat polygons, some in the air.
+3. The beds: deep borders of many-petalled flowers on tall stems. The scene has flat coloured discs over the grass, and the bed ends in a bare brown wedge that sticks out over the gravel.
+4. The pool: a slim pale rim almost level with the grass, a curved spout and dark reflecting water with clustered lilies. The scene has a thick raised drum, a stump across the channel and flat teal water.
+5. The pergola: thick, ragged climbers with stems that fan out near the ground, weathered grey timber and a tall clipped hedge behind. The scene has loose leaf chips on bare pillars, flat red-brown bars and an open road.
+6. The folding chairs on the paving are missing.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Pergola | fail | fail | Diamond chips scattered over bare plaster. |
+| Pool | fail | fail | A solid stump blocks the channel. |
+| Flowers and pot by the steps | fail | fail | A black pole inside a shell of blades. |
+| Cypress and big pot | fail | fail | Egg-like lumps for rosettes. |
+| Flower border and lawn | fail | fail | Flat discs over the grass, like confetti. |
+| Climbers on the left pillars | fail | fail | The broad front face is bare. |
+| Near the pergola | fail |  | Red-brown bars with no grain. |
+| Near the pool | fail |  | A smooth pole with leaf cards stuck on it. |
+| Near the pot by the steps | fail |  | A tuft of discs in the middle of a wide pot of bare soil. |
+| Near the big pot | fail |  | The bed ends in a bare brown wedge over the gravel. |
+| Near the border | fail |  | Large octagon leaves with no stalks. |
+
+**south esplanade 896eaad6, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The framing: the pool is cut off at the left, the big pot is mostly out of the picture at the right, and the tiled house stands where the plate has trees and sky. The lamp shows only its head.
+2. The pillars are one smooth smeared tone with sharp edges, and the climbers on them are far too thin.
+3. The big pot is nearly empty and has painted zigzags; the plate has relief rosettes and pale mauve trumpets that spill over the rim.
+4. Leaves are octagons, flowers are paper stars and the cypress is made of cut scales. The mixed border of pale double flowers at the lower left is now one shrub.
+5. The water is an opaque grey-blue sheet without reflections or lily flowers.
+6. White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps.
+
+**Next:** Two dense, dark, lumpy evergreens with broad bases. The scene has black poles inside see-through shells of blades, and the right-hand one is far too tall.
 
 ## A47122S
 

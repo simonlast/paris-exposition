@@ -3084,5 +3084,65 @@
    ],
    "walk": 2.5
   }
+ ],
+ "CNAM-XI-23": [
+  {
+   "name": "Figure in the white cape",
+   "box": [
+    0.1,
+    0.42,
+    0.37,
+    0.83
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Carved MAX sign",
+   "box": [
+    0.33,
+    0.38,
+    0.6,
+    0.63
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Figure in the dark coat",
+   "box": [
+    0.72,
+    0.42,
+    0.97,
+    0.87
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Awning and upper panes",
+   "box": [
+    0.05,
+    0.08,
+    0.97,
+    0.36
+   ]
+  },
+  {
+   "name": "Show card and floor of the window",
+   "box": [
+    0.33,
+    0.6,
+    0.7,
+    0.9
+   ],
+   "walk": 2
+  },
+  {
+   "name": "Terrace and balustrade behind",
+   "box": [
+    0.5,
+    0.35,
+    0.95,
+    0.68
+   ]
+  }
  ]
 }

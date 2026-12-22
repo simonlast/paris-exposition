@@ -1276,6 +1276,30 @@
      "The shade on the plaster is cold blue-grey. In release 11 it was warmer and nearer to the photograph."
     ],
     "holds": "The giant leaves over the road and in the opening are gone. It won for accuracy and beauty against release 11."
+   },
+   {
+    "release": "main gate 15113be5",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The relief follows the plate figure for figure, but it is waxy: no faces or fingers, black slots and drilled dots for depth, and a smeared ground.",
+     "The recess is blank: bare boards without joints or a base and a featureless black slab, with a see-through slit at the left and a patch of blue-grey dashed paving.",
+     "The building at the left is the wrong one: tall glazed bays, where the plate has a colonnaded upper storey with a parapet and a lettered board.",
+     "The trees are a low clump like a shrub on the roof; the plate has tall crowns up to the pillar tops and a second tree at the right.",
+     "The plate has a long dark hedge at the foot of the row; the scene has clipped cubes, a few loose plants and an open railing.",
+     "The stone is one even tone without a joint, stain or chip, and the flutes are round-ended tubes."
+    ],
+    "holds": "It is the right gate at last, from the right place, with its recess, lamp and row of pillars. The new version was closer in eight of 11 pictures."
    }
   ],
   "pictures": [
@@ -2788,6 +2812,30 @@
       "worst": "Large octagon leaves with no stalks."
      }
     ]
+   },
+   {
+    "release": "south esplanade 896eaad6",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The framing: the pool is cut off at the left, the big pot is mostly out of the picture at the right, and the tiled house stands where the plate has trees and sky. The lamp shows only its head.",
+     "The pillars are one smooth smeared tone with sharp edges, and the climbers on them are far too thin.",
+     "The big pot is nearly empty and has painted zigzags; the plate has relief rosettes and pale mauve trumpets that spill over the rim.",
+     "Leaves are octagons, flowers are paper stars and the cypress is made of cut scales. The mixed border of pale double flowers at the lower left is now one shrub.",
+     "The water is an opaque grey-blue sheet without reflections or lily flowers.",
+     "White pellets lie over grass, stone and water, grass grows through the kerb, and two black posts without a rail stand on the steps."
+    ],
+    "holds": "The pool has its long oval and pale rim, the cypresses are dense and dark, and the garden has layers. The new version was closer in 14 of 17 pictures."
    }
   ],
   "pictures": [
@@ -3708,6 +3756,31 @@
      "The dome is pale. The photograph has a dark dome above a long dark roof with chimneys."
     ],
     "holds": "The white sheets beside the basin are gone, and the pergola roofs and windows at both edges are right. It won for beauty, and the hedge lost it accuracy, so the whole is a tie."
+   },
+   {
+    "release": "south esplanade 896eaad6",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The chairs stand in the pool with their legs cut off by its rim; the plate has them on the paving in front.",
+     "The lawn is a raised slab over a black trench and runs into the kerb.",
+     "The figures of the fountain are faceless clay from one mould, its top is a plain faceted cap where the plate has a long ribbed taper, and the water does not mirror the shaft.",
+     "The parapets carry an upright hedge of red flowers; the plate has sparse, dark growth that trails over the edge.",
+     "The dark roofs and chimneys behind the colonnade are missing.",
+     "The clipped trees are loose and spiky with a hard cone inside; the plate has tight, smooth cones.",
+     "The road is a pale, almost empty sheet with smears."
+    ],
+    "holds": "The paler shaft and the pool give the square its centre, and the invented hedge is gone."
    }
   ],
   "pictures": [
