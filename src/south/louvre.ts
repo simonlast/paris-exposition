@@ -911,29 +911,33 @@ function corner(k: number) {
   }
 }
 
-// Closed lawn outline in metres east and south of the centre. A strip of gravel
-// more than a metre wide runs between them and the kerb (A45551).
+// A strip of gravel more than a metre wide runs between the lawns and the kerb
+// (A45551).
+// Outlines from the air photograph of 24 May 1925, in the frame of the fit. The
+// beds of the fit fall within 30 cm of the same photograph.
 const lawns: [number, number][][] = [
   [
-    [14.9, 4],
-    [12.6, 2.9],
-    [11.5, 0.6],
-    [11.3, -2.9],
-    [14.5, -6.1],
-    [17.7, -9],
-    [19.4, -8.3],
-    [19.9, -5],
-    [18.3, -1.7],
-    [16.2, 1.5],
+    [13.35, 2.72],
+    [12.56, 0.11],
+    [13.01, -3.51],
+    [15.5, -6.22],
+    [17.99, -8.6],
+    [19.63, -8.09],
+    [20.14, -6.56],
+    [19.23, -3.62],
+    [18.16, -0.74],
+    [16.46, 3.34],
+    [15.05, 3.73],
   ],
   [
-    [9.8, 8.4],
-    [12.2, 7.2],
-    [14.2, 7.9],
-    [14.1, 9.6],
-    [14.3, 12],
-    [12.6, 13.2],
-    [10.4, 11.9],
+    [9.22, 10.47],
+    [10.18, 8.6],
+    [11.82, 7.3],
+    [13.8, 7.92],
+    [14.42, 9.56],
+    [14.42, 12.16],
+    [13.58, 13.24],
+    [11.65, 12.33],
   ],
 ]
 const rounded = (line: [number, number][]) =>

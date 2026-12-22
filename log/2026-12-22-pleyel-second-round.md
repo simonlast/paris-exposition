@@ -12,6 +12,7 @@
 
 ## Did not work
 
+- Leaving the awning out because the plate shows none. A47154 shows it let down, and the judge missed it at once. It is back.
 - Papering the back wall as well. The plate shows long dark folds behind the door and no leaves.
 - Reading depth through rounded coordinates. The fit stuck and looked converged.
 

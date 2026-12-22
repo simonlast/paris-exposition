@@ -29,6 +29,9 @@ import { quayHit, quayLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
+import { danemarkLevel } from './outer/danemarkPlan.ts'
+import { greceLevel } from './outer/grecePlan.ts'
+import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
@@ -481,6 +484,27 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = mairieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -153 && x < -142 && z > -106.5 && z < -102.5) {
+    const { x: X, z: Z, bearing } = outer.Yougoslavie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = yougoslavieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -160 && x < -144 && z > -84 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Grèce
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = greceLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -144 && x < -121 && z > -88 && z < -69) {
+    const { x: X, z: Z, bearing } = outer.Danemark
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = danemarkLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   const quay = quayLevel(x, z)
@@ -971,10 +995,12 @@ export function berth(p: Place) {
     blue,
     red,
     white,
-    x: blue ? -4.63 : white ? -4.81 : -6.97,
-    z: blue ? -2.35 : white ? -1.79 : -1.36,
-    angle: blue ? 2.88 : 0,
+    x: blue ? -4.63 : white ? -8.36 : -8.82,
+    z: blue ? -2.35 : white ? -1.79 : -1.91,
+    angle: blue ? 2.88 : red ? -1.5 : 0,
     deck: white ? 2.7 : 2.57,
+    // Middle of the deck, along the boat.
+    middle: red ? -1.65 : 0,
   }
 }
 const moorings = places
@@ -1074,13 +1100,16 @@ export function flightFloor(x: number, z: number) {
     )
       return -6.1
   }
-  if (x < -70 && x > -145 && z > 50 && z < 68)
+  if (x < -70 && x > -148 && z > 50 && z < 68)
     for (const { p, local, floor, c, s } of aisles) {
-      const across = (z - p.z) * c - (x - p.x) * s - local.z
-      const along = (x - p.x) * c + (z - p.z) * s - local.x
+      const v = (z - p.z) * c - (x - p.x) * s - local.z
+      const u = (x - p.x) * c + (z - p.z) * s - local.x
+      const turn = local.angle * rad
+      const across = v * Math.cos(turn) - u * Math.sin(turn)
+      const along = u * Math.cos(turn) + v * Math.sin(turn)
       // Amours has lower skirts. Keep the near plane clear of the
       // scalloped edge at any bearing, including at the aisle boundary.
-      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along) < 14) return floor
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5) return floor
     }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.

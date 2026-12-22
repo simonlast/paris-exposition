@@ -19,6 +19,8 @@ function sort(scene: T.Scene, opening: View) {
     far: T.Object3D[] = []
   scene.traverse((o) => {
     if (!(o instanceof T.Mesh)) return near.push(o)
+    // Its shape comes after opening.
+    if (o.userData.late) return far.push(o)
     if (o instanceof T.InstancedMesh) {
       // An empty pool is a level of detail the opening view may not need.
       if (!o.count) return far.push(o)

@@ -1,6 +1,8 @@
-import { letters, type Form, type XYZ } from '../cours/form.ts'
+import { letters, raised, type Form, type XYZ } from '../cours/form.ts'
 import { turfed } from '../gardens.ts'
 import { paper } from '../paintings.ts'
+import { gateName, villageName } from '../signs/jouet.ts'
+import { shift } from '../signs/pen.ts'
 import { arch, archPapers, leaf, shutters } from './arches.ts'
 import { column, toadstool, windmill } from './mill.ts'
 import {
@@ -768,12 +770,12 @@ export function entrances(f: Form) {
       [1.32, 'SORTIE'],
     ] as const) {
       leaf(f, x, -0.42, 0.9, 2.1)
-      f.use('plaster', 0xb9583c)
+      f.use('plaster', 0xc9693f)
       const plate = (e: number) => [
-        [e * 0.3, 1.53],
-        [e * 0.36, 1.62],
-        [e * 0.36, 1.7],
-        [e * 0.3, 1.79],
+        [e * 0.31, 1.51],
+        [e * 0.375, 1.61],
+        [e * 0.375, 1.71],
+        [e * 0.31, 1.81],
       ]
       f.slab(
         [...plate(1), ...plate(-1).reverse()].map(([a, b]) => [x + a, b]),
@@ -781,16 +783,17 @@ export function entrances(f: Form) {
         0.02,
       )
       f.use('plaster', 0xf0e9da)
-      letters(f, word, x, 1.603, -0.378, 0.52, 0.12, 0.021, 0.004)
-      for (const e of both) f.box(x + e * 0.32, 1.653, -0.378, 0.02, 0.02, 0.004)
+      raised(f, shift(gateName(word), x, 1.579), -0.38, -0.376)
     }
     f.at(0.5, 0, -1.25, 65, () => pickets(f, -0.8, 0.8, 1.15, 0.155, 0.08))
   })
   // Name on the wall beside the way in (A45675S).
   f.at(30.62, 0, 0, -90, () => {
-    f.use('plaster', 0x7b4630)
-    letters(f, 'VILLAGE DU', 8.45, 2.86, 0.012, 1.9, 0.22, 0.05, 0.02)
-    letters(f, 'JOUET', 8.25, 2.27, 0.012, 2.7, 0.5, 0.1, 0.02)
+    const { fill, edge } = villageName()
+    f.use('plaster', 0xc2703f)
+    raised(f, shift(fill, 0, 2.32), 0, 0.004)
+    f.use('plaster', 0x4a2a20)
+    raised(f, shift(edge, 0, 2.32), 0, 0.008)
   })
   // Iron railing on a stone kerb along the pavement.
   const line = [

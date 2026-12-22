@@ -226,7 +226,8 @@ function exposure(id: string): {
     case 'A45560S':
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
-      return { sun: paris(247, 12), haze: 0.75, strength: 2.6, sky: 0.9, environment: 0.78 }
+      // Early sun across the walk: the posts throw level bars over its floor.
+      return { sun: paris(243, 8.2), haze: 0.5, strength: 5.2, sky: 0.92, environment: 0.62, bounce: 3.2 }
     case 'A46150S':
       return { sun: paris(240, 14.5), haze: 0.75, strength: 2, sky: 0.95, environment: 0.8 }
     // White roof and a bright path under veiled sun, soft shade below the floor.
@@ -440,6 +441,19 @@ function exposure(id: string): {
       return { sun: paris(258, 12.5), haze: 0.6, strength: 2.6, sky: 1, environment: 0.85 }
     case 'A45611S':
       return { sun: paris(182, 8.8), haze: 0.2, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // The outer pavilions by the river. In June the sun is still in the north-east and rakes the
+    // north wall of the Greek house. September is veiled. The Danish door has the sun straight on.
+    // The Yugoslav plate is a bright November day without shadows.
+    case 'A45553':
+      return { sun: paris(june18, 6.4), haze: 0.35, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A47119S':
+      return { sun: paris(269, 14.6), haze: 0.95, strength: 1.9, sky: 1.2, environment: 1 }
+    case 'CNAM-II-79':
+      return { sun: paris(180, 8.6), haze: 0.15, strength: 4.4, sky: 0.9, environment: 0.75 }
+    case 'CNAM-II-73':
+      return { sun: paris(180, 7.2), haze: 0.2, strength: 4.4, sky: 0.85, environment: 0.7 }
+    case 'A47916S':
+      return { sun: paris(309, 12.2), haze: 0.9, strength: 2.2, sky: 1.15, environment: 0.95 }
     case 'CNAM-II-60':
       return { sun: paris(180, 14.6), haze: 0.4, strength: 3.4, sky: 0.9, environment: 0.75 }
     // The farm of Berry. In A45629 the sun stands high and rakes both fronts, late in the

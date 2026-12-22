@@ -196,9 +196,9 @@ function southwestLanding() {
   }
   relief('poiret-bank', () => strip(false), 0, -9, 0, 1, 3.12, 1, 0xcbbca3)
   relief('poiret-lip', () => strip(true), 0, -6.25, 0, 1, 0.52, 1, trim)
-  // A45420S. Preserve the two braced members and three breaks. The
+  // A45420S. Two braced members with breaks. The
   // foot straps follow the crossfall where the narrower quay meets it.
-  function barrier(a: number, b: number, n: number, join = false) {
+  function barrier(a: number, b: number, n: number) {
     const length = b - a,
       tilt = westEdge(b) - westEdge(a)
     const mid = (a + b) / 2
@@ -213,7 +213,7 @@ function southwestLanding() {
         0x9d8f77,
         (Math.atan2(tilt, length) * 180) / Math.PI,
       )
-    for (let i = join ? 1 : 0; i <= n; i++) {
+    for (let i = 0; i <= n; i++) {
       const x = a + (length * i) / n
       const z = westEdge(x) + 0.86
       const h = (d: number) => -5.88 - 0.32 * T.MathUtils.clamp(d, 0, 0.5)
@@ -233,9 +233,11 @@ function southwestLanding() {
   }
   barrier(-74.58, -63.2, 7)
   barrier(-61.45, -43.47, 11)
-  barrier(-112.8, edgeKnots[2], 18)
-  barrier(edgeKnots[2], -76.4, 4, true)
-  barrier(-126.2, -114.8, 7)
+  // Open at the two gangways of Amours.
+  barrier(-112.8, -106.4, 4)
+  barrier(-104.4, edgeKnots[2], 13)
+  barrier(-79.9, -76.4, 2)
+  // Not in May: A73765X shows the coping bare beside Délices.
 
   const { start, end, back } = westApron
   const middle = (start + end) / 2,
@@ -539,7 +541,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           if (northeast) {
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else {
-            if (!landing || i - along < -127)
+            if (!landing || i - along < -138)
               box(i, -5.92, landing ? westEdge(i - along) + 0.8 : -s * 6, 0.37, 0.54, 0.4, dark)
           }
         }
@@ -670,6 +672,20 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
     return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
   }
+  // Beside the decorators' court stood lower, open trees of small leaves. A47983
+  // has sky over them towards the south, and the front of the court in clean
+  // sun. The air photograph of 24 May 1925 ends their crowns at x 64.
+  const courtGrove = (t: Planting): Planting => {
+    if (t.x < 64 || t.x > 125 || t.z < 434 || t.z > 495) return t
+    const [dx, dz] = [t.x - 38.3, t.z - 445.2]
+    const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    // The skyline falls from left to right in the plate, as a slope from the eye.
+    const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
+    const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
+    // Beyond the plate they grow back to the height of the rest.
+    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -683,7 +699,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
-    ...esplanadeTrees().map(oldElm).map(low),
+    ...esplanadeTrees().map(oldElm).map(low).map(courtGrove),
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,
@@ -722,6 +738,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       along = stationOf([t.x, t.z])
     return !t.lift && river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1
   }
+  // The rows from the station to the river road. A47096S has open sky over the
+  // gallery roof in front of them, and one low crown at its left end.
+  const underRoof = (t: Planting): Planting => {
+    if (t.x < 60 || t.x > 150 || t.z < 60 || t.z > 100 || fitted.includes(t)) return t
+    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
+    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
+    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.112 : 0.08) * far) }
+  }
   const spare = (t: Planting) =>
     !housed(t) &&
     !reading(t) &&
@@ -729,7 +753,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
-  trees.splice(0, trees.length, ...trees.filter(spare))
+  trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trees.concat(gardens)
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])

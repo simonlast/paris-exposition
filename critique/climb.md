@@ -2,9 +2,9 @@
 
 <!-- Written by npm run record. Edit the JSON beside it instead. -->
 
-220 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
+225 photographs are located. Those with the most left to gain come first: how much a view matters (1 to 5), times how far off it is (0 passes for the photograph, 4 is barely the same place). [How a round works](README.md).
 
-Not recorded yet: A46182S, A47900S, A45671S, A45647S, A46128S, A46192S, A46145S, A45649S, A46160, A47996S, A47117S, A47985, A47107, A47901SX, CNAM-II-25, pc-bridge-end-night, pc-esplanade-night-2, pc-esplanade-night, pc-fountain-avenue.
+Not recorded yet: A46182S, A47900S, A45671S, A45647S, A46128S, A46192S, A46145S, A45649S, A46160, A47996S, A47117S, A47985, A47107, A47901SX, CNAM-II-25, A47916S, CNAM-II-73, CNAM-II-79, A45553, A47119S, pc-bridge-end-night, pc-esplanade-night-2, pc-esplanade-night, pc-fountain-avenue.
 
 By owner: [Bridge](views/bridge.md) · [Cours-la-Reine](views/cours-la-reine.md) · [Gardens by the bridge](views/gardens-by-the-bridge.md) · [Gates and toy village](views/gates-and-toy-village.md) · [Italy and the outer pavilions](views/italy-and-the-outer-pavilions.md) · [River and city](views/river-and-city.md) · [South esplanade](views/south-esplanade.md)
 
