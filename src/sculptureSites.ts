@@ -75,6 +75,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.45,
   },
+  // Kuna's marble: white, with warm brown stains where rain dries in the folds (A45678S).
+  marble: {
+    colour: 0xece6d9,
+    bloom: 0xf3eee3,
+    hollow: 0xa98a58,
+    roughness: 0.72,
+    metalness: 0,
+    weather: 0.6,
+  },
   // White stone, little weathered, of the nude on the lawn (A45499S).
   white: {
     colour: 0xeae4d6,
@@ -92,6 +101,15 @@ export const stuffs = {
     roughness: 0.42,
     metalness: 0.62,
     weather: 0.9,
+  },
+  // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
+  pondBronze: {
+    colour: 0x877b5f,
+    bloom: 0xaca588,
+    hollow: 0x3a3423,
+    roughness: 0.48,
+    metalness: 0.35,
+    weather: 0.75,
   },
   // Dark bronze of the groups on the Belgian tower.
   bronze: {
@@ -187,6 +205,20 @@ const SIDE: [string, number, number, number?][] = [
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // Where the woman with the sword stands, solved from A45568S and A45590 together.
 export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
+// One bronze girl sits on each arch round the Nymphéas pool, looking outwards (A45501S,
+// A45492, A45520S). The front of her base is flush with the marble. Middle of the ring and
+// height of the arch tops: basin and archTop in south/sevresSites.ts and sevresMarble.ts.
+export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
+  name: `Nymphéas · Seated girl ${a}`,
+  cast: 'nympheas-girl',
+  stuff: 'pondBronze',
+  x: -0.8 + 7.275 * Math.sin((a * Math.PI) / 180),
+  y: 2.949,
+  z: 294.03 + 7.275 * Math.cos((a * Math.PI) / 180),
+  facing: a,
+  scale: 1.09,
+  reach: 30,
+}))
 export const sites: Site[] = [
   {
     // On tiptoe on a half ball. Sculptor not known.
@@ -228,6 +260,17 @@ export const sites: Site[] = [
     facing: 90,
     reach: 45,
   },
+  {
+    // Henryk Kuna's marble « Rytm », on the octagonal block in cours/poland.ts.
+    name: 'Pologne · Rytm',
+    cast: 'kuna-rytm',
+    stuff: 'marble',
+    x: 215.773,
+    y: 0.9,
+    z: -122.283,
+    facing: 91.2,
+  },
+  ...pondGirls,
   ...gatePanels(),
   ...hallCasts(),
   ...nicheStatues(),
