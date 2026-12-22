@@ -3075,7 +3075,7 @@
  "A45506": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.",
   "simon": [],
   "verdicts": [
    {
@@ -3088,6 +3088,77 @@
      "Upper terrace and flowers: the photograph has tangled white chairs, tall shrubs and loose mixed flowers against a deep interior with arches. The scene has a flat black back wall and one even, bright green strip, and the flower balls in the urns are orange-gold beads rather than pale, carved blooms."
     ],
     "holds": "The building itself is very close: roof, lantern, columns, signs, stepped window frames and camera all match."
+   },
+   {
+    "release": "release-15",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The door is a flat screen of two opaque grey panes with a smeared gold strip and two white sticks. The plate has a deep shaded porch with a pale rough pier, one glazed blue door with things visible inside, and a tall opening with cut corners in its right wall.",
+     "The fruit on the urns is a mustard dome with buttons, and the bowls are faceted in bands. The plate has pale crowded fruit and flowers, deeply cut, hanging over a smooth bowl.",
+     "The balcony has a low strip of ivy-like leaves with a few red dots. The plate has a deep loose bank of pink and white bloom, a dark red band along the bottom and taller shrubs; the window boxes are mounds of pink.",
+     "A row of about eight thin chairs stands on the near edge of the lawn in the plate and curves into a packed group at the right. We have straight rows behind the lawn and stray chairs on the road and the grass.",
+     "The wall between the windows is cut into strips by black slots, and reliefs over the windows are blurred stumps, the same one twice. The plate has a broad plain white pier with fine stepped mouldings.",
+     "The metal panels are swollen mustard scrolls with a lump in the middle; the plate has thin crisp pale scrollwork round a finely modelled basket.",
+     "The lawn is smooth green paint with loose dark tufts; the plate has close worn turf. A sliver of lime green lies on the road side of the kerb.",
+     "The eave is a wide pale blue board and the lantern grilles are flat printed tiles. The plate has a thin edge of tile ends with rafters under it, and open tracery.",
+     "The upper floor is one near-black wall; the plate shows arches, pale panels and bent-frame chairs in depth.",
+     "The glass has no reflections, and close up see-through rectangles and dotted lines cross the window bars."
+    ],
+    "holds": "The building, its signs, urns, posts and both neighbours stand in the right places and sizes.",
+    "close": [
+     {
+      "name": "Name over the door",
+      "real": false,
+      "true": false,
+      "worst": "A flat opaque screen for a deep porch."
+     },
+     {
+      "name": "Balcony with its flowers",
+      "real": false,
+      "true": false,
+      "worst": "A green strip with almost no bloom."
+     },
+     {
+      "name": "Giant baskets of fruit",
+      "real": false,
+      "true": false,
+      "worst": "Buttons on a mustard dome."
+     },
+     {
+      "name": "Roof and lantern",
+      "real": false,
+      "true": false,
+      "worst": "Printed tiles for open tracery."
+     },
+     {
+      "name": "Windows and evergreens",
+      "real": false,
+      "true": false,
+      "worst": "A white wall sliced by black slots."
+     },
+     {
+      "name": "Rows of chairs",
+      "real": false,
+      "true": false,
+      "worst": "The front row is missing."
+     },
+     {
+      "name": "Lawn, bicycle and neighbours",
+      "real": false,
+      "true": false,
+      "worst": "Hard brown dashes for soft relief on the neighbour."
+     }
+    ]
    }
   ],
   "pictures": [
@@ -6673,7 +6744,7 @@
  "A45578S": {
   "owner": "South esplanade",
   "matters": 4,
-  "next": "",
+  "next": "The front of the garden is one huge even flower bed behind a tall new kerb and a strip of yellow spikes. The plate has a wide pale trodden path curving between two beds, short worn turf and a low crumbling road edge.",
   "simon": [],
   "verdicts": [
    {
@@ -6689,6 +6760,78 @@
     "aside": {
      "2": "the wet road. The kerb and grass strip still count."
     }
+   },
+   {
+    "release": "south esplanade 1b87531d",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The front of the garden is one huge even flower bed behind a tall new kerb and a strip of yellow spikes. The plate has a wide pale trodden path curving between two beds, short worn turf and a low crumbling road edge.",
+     "The evergreens along the avenue are thin feathery saplings in a clump. The plate has large dense clipped cones, well apart, the nearest about two fifths as tall as the lamp.",
+     "Lyon is murky grey beige with cloudy blotches, and its lit and shaded sides are one tone. In the plate it is brilliant white with a crisp change at the corner.",
+     "The road is a pale beige sheet, lighter than some walls; the plate has it dark. The sky in the main view is blank white.",
+     "The roof has thick dark bands with stepped clusters and a dark bib under each dormer. The plate has thin broken courses of grey-blue tiles and a few faint patches.",
+     "The left roof edge is a huge near-black empty underside; the plate has a pale narrow eave in two stages. The dormers are boxes with zigzags; in the plate they are small open frames under deep hoods.",
+     "The climbers are loose chips over bare pillars; the plate has thick shaggy masses that merge with the shrubs below.",
+     "The hanging sign is one heavy woven board; the plate has two light openwork panels with scalloped edges.",
+     "The notice board stands in front of a niche of Lyon; in the plate it stands farther right, before the hedge by the house.",
+     "The fountain column shows at the far left, where the plate has only a low pale block, and the Invalides is washed out where the plate has a dark solid shape.",
+     "The hedge stands on bare stems with daylight under it, and black cores show in the evergreens."
+    ],
+    "holds": "Dome, lamps, Lyon, the tiled house and the pergola line up with the plate, and the new camera is close to the right place.",
+    "close": [
+     {
+      "name": "Tiled roof and dormers",
+      "real": false,
+      "true": false,
+      "worst": "Heavy blue bands and bibs; box dormers."
+     },
+     {
+      "name": "Blue timbers and bay",
+      "real": false,
+      "true": false,
+      "worst": "A black slab under the eave and a solid woven sign."
+     },
+     {
+      "name": "Stepped pavilion of Lyon",
+      "real": false,
+      "true": false,
+      "worst": "Murky grey walls with blotches."
+     },
+     {
+      "name": "Pergola and its climbers",
+      "real": false,
+      "true": false,
+      "worst": "Loose chips on bare pillars."
+     },
+     {
+      "name": "Flower beds and hedge",
+      "real": false,
+      "true": false,
+      "worst": "Yellow spikes with a ruler edge; the path is a sliver."
+     },
+     {
+      "name": "Lamps and pointed evergreens",
+      "real": false,
+      "true": false,
+      "worst": "A feathery sapling where a big clipped cone stands."
+     },
+     {
+      "name": "Road, kerb and the Invalides",
+      "real": false,
+      "true": false,
+      "worst": "A pale beige road and a washed-out dome."
+     }
+    ]
    }
   ],
   "pictures": [
