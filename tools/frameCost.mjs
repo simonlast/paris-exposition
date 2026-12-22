@@ -1,6 +1,6 @@
 // What kind of work a frame waits for. Repeats the same view while one kind of
 // work is taken away, in turn, so that a drifting machine affects all alike.
-// node tools/frameCost.mjs [--gpu] [--views=delza,garden]
+// node tools/frameCost.mjs [--gpu] [--views=delza,garden] [--parts]
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync } from 'node:fs'
@@ -9,7 +9,8 @@ import { views } from './perfModel.mjs'
 
 const gpu = process.argv.includes('--gpu')
 const chosen = (
-  process.argv.find((a) => a.startsWith('--views='))?.slice(8) ?? 'delza,garden,esplanade'
+  process.argv.find((a) => a.startsWith('--views='))?.slice(8) ??
+  'delza,crossing,garden,esplanade,gallery'
 ).split(',')
 const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
@@ -47,6 +48,38 @@ function installSwitches() {
     gl[name] = function (...a) {
       if (window.without !== 'buffer updates') return send.apply(this, a)
     }
+  }
+  // Small programs of their own, a point each. Chrome on a Mac keeps a limited
+  // number of pipelines, and a frame that needs more builds them again.
+  window.drawExtra = (g, count) => {
+    const kept = (window.extra ??= [])
+    const was = g.getParameter(g.CURRENT_PROGRAM),
+      array = g.getParameter(g.VERTEX_ARRAY_BINDING)
+    window.bare ??= g.createVertexArray()
+    while (kept.length < count) {
+      const program = g.createProgram()
+      for (const [type, text] of [
+        [g.VERTEX_SHADER, 'void main(){gl_Position=vec4(0,0,0,1);gl_PointSize=1.;}'],
+        [
+          g.FRAGMENT_SHADER,
+          `precision highp float;out vec4 c;void main(){c=vec4(fract(gl_FragCoord.x*${(kept.length + 1.5) / 97}));}`,
+        ],
+      ]) {
+        const shader = g.createShader(type)
+        g.shaderSource(shader, '#version 300 es\n' + text)
+        g.compileShader(shader)
+        g.attachShader(program, shader)
+      }
+      g.linkProgram(program)
+      kept.push(program)
+    }
+    g.bindVertexArray(window.bare)
+    for (const program of kept.slice(0, count)) {
+      g.useProgram(program)
+      g.drawArrays(g.POINTS, 0, 1)
+    }
+    g.bindVertexArray(array)
+    g.useProgram(was)
   }
   // Textures that every frame reads, one texel each.
   window.readBallast = (g) => {
@@ -121,7 +154,7 @@ try {
   console.log(await page.evaluate(openWalk))
   for (const { name, pose } of views.filter((v) => chosen.includes(v.name))) {
     const rows = await page.evaluate(
-      async ({ pose: [x, z, y, yaw, pitch], pixels, frames, rounds }) => {
+      async ({ pose: [x, z, y, yaw, pitch], pixels, frames, rounds, byPart }) => {
         const { parts } = await import('/tools/perfScene.js')
         const gl = document.querySelector('#view').getContext('webgl2')
         const pixel = new Uint8Array(4)
@@ -156,6 +189,7 @@ try {
             const turn = still ? 0 : step % 2 ? 0.04 : -0.04
             window.draw({ x, z, y, yaw: yaw + turn, pitch }, still ? 0 : step * 33)
             if (ballast) window.readBallast(gl)
+            if (extra) window.drawExtra(gl, extra)
             const sent = performance.now()
             gl.finish()
             gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
@@ -180,10 +214,13 @@ try {
           'a twentieth of the pixels': { share: 1 / 20 },
           '538 MB more textures read': { ballast: true },
         }
-        for (const part of Object.keys(parts())) {
-          kinds['only ' + part] = { only: part }
-          kinds['without ' + part] = { hide: part }
-        }
+        for (const extra of [10, 20, 30, 40, 45, 50, 55, 60, 70, 90])
+          kinds[`${extra} more pipelines`] = { extra }
+        if (byPart)
+          for (const part of Object.keys(parts())) {
+            kinds['only ' + part] = { only: part }
+            kinds['without ' + part] = { hide: part }
+          }
         const taken = Object.fromEntries(Object.keys(kinds).map((k) => [k, []]))
         for (let r = 0; r < rounds; r++)
           for (const [k, kind] of Object.entries(kinds)) taken[k].push(run(kind))
@@ -202,7 +239,13 @@ try {
           }),
         )
       },
-      { pose, pixels: gpu ? 2400000 : 200000, frames: gpu ? 6 : 1, rounds: gpu ? 5 : 1 },
+      {
+        pose,
+        pixels: gpu ? 2400000 : 200000,
+        frames: gpu ? 6 : 1,
+        rounds: gpu ? 5 : 1,
+        byPart: process.argv.includes('--parts'),
+      },
     )
     console.log(name)
     console.table(rows)
