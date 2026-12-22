@@ -1,0 +1,65 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+
+test('macros and conditions are settled before anything else', () => {
+  const text = preprocess(`#define TWO 2
+#define SQUARE(a) ((a)*(a))
+#if TWO > 1 && defined(SQUARE)
+float a=SQUARE(b+1.);
+#else
+float a=0.;
+#endif
+#ifdef NONE
+wrong
+#elif TWO == 2
+right
+#endif`)
+  assert.match(text, /float a=\(\(b\+1\.\)\*\(b\+1\.\)\);/)
+  assert.match(text, /right/)
+  assert.doesNotMatch(text, /wrong|a=0/)
+})
+
+test('a program tells where each number, picture and attribute goes', () => {
+  const { stages, reflection } = toVulkan(
+    `#version 300 es
+in vec3 position; in vec4 tone, data;
+uniform mat4 view; uniform float size; uniform vec3 at[2];
+out mat3 turn;
+void main(){turn=mat3(view);gl_Position=view*vec4(position*size+at[1]+tone.xyz+data.xyz,1.);}`,
+    `#version 300 es
+precision highp float;
+in mat3 turn; uniform sampler2D map; uniform highp sampler2DShadow dark; out vec4 color;
+float lit(sampler2DShadow of,vec3 p){return texture(of,p);}
+void main(){color=texture(map,turn[0].xy)*lit(dark,turn[1]);}`,
+  )
+  assert.deepEqual(
+    reflection.attributes.map((a) => [a.name, a.location]),
+    [
+      ['position', 0],
+      ['tone', 1],
+      ['data', 2],
+    ],
+  )
+  // As std140 has it: a list starts on 16 bytes and so does each entry.
+  const { list, size } = reflection.loose[0]
+  assert.deepEqual(
+    list.map((l) => [l.name, l.offset, l.stride]),
+    [
+      ['view', 0, 64],
+      ['size', 64, 4],
+      ['at[0]', 80, 16],
+    ],
+  )
+  assert.equal(size, 112)
+  assert.deepEqual(
+    reflection.pictures.map((p) => [p.name, p.binding, p.stages]),
+    [
+      ['map', 0, 2],
+      ['dark', 2, 2],
+    ],
+  )
+  // A matrix passes between the stages as columns, at the same places in both.
+  for (const stage of stages) assert.match(stage, /layout\(location=2\) (in|out) vec3 turn_0_2;/)
+  assert.match(stages[1], /lit_dark\(vec3 p\)/)
+})
