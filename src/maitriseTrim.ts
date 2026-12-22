@@ -36,7 +36,7 @@ import { post } from './maitriseGoods.ts'
 
 const stone = 0xcfcabd,
   coping = 0xe3dbc8,
-  rail = 0xa3634b,
+  rail = 0x8f766a,
   grass = 0x61633a
 const { north, south, head, axis, half, urn, height, rear, tread, count, wall, turf, west } = terrace
 const run = tread * (count - 1)
@@ -310,18 +310,22 @@ function mastWorks() {
   for (const turn of [45, 135, 225, 315])
     group(mast.x, height, mast.z, turn, () => {
       relief('maitrise-mast-arm', mastArm, 0, 0, 0, 1, 1, 1, stone)
-      box(2.065, 0, 0, 0.47, 0.36, 0.2, stone)
     })
 }
 function mastArm() {
-  const side = new Shape([
-    new Vector2(0.9, 0),
-    new Vector2(1.84, 0),
-    new Vector2(1.84, 0.24),
-    new Vector2(1.24, 0.345),
-    new Vector2(0.9, 0.345),
-  ])
-  return new ExtrudeGeometry(side, { depth: 0.194, bevelEnabled: false }).translate(0, 0, -0.097)
+  // One outline for arm and block, so the stone runs through.
+  const side = new Shape(
+    [
+      [0.9, 0],
+      [2.3, 0],
+      [2.3, 0.36],
+      [1.83, 0.36],
+      [1.83, 0.24],
+      [1.24, 0.345],
+      [0.9, 0.345],
+    ].map(([x, y]) => new Vector2(x, y)),
+  )
+  return new ExtrudeGeometry(side, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1)
 }
 function mastFoot() {
   // Rings of the foot from the ground up: half the square, half the cut

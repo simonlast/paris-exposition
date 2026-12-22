@@ -15,8 +15,10 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | Raised walk before it | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform |
 | La Maîtrise, centre | 40.90, 226.00. Front faces west. Steps, porches and lobbies in `src/maitriseSites.ts`, gardens round it in `src/maitriseGarden.ts` |
 | Steps south of it | top edge starts at 45.3, 236.3 and bows out to 238.6 at x 55.6 |
+| Mast on La Maîtrise's terrace | 51.6, 205.8, about 8 m high by its shadow, four stone arms on the diagonals, 2.3 m long. `mast` in `src/maitriseGarden.ts` |
+| Third great jar | 45.5, 215.32, at the corner of the pavilion, behind the end of the fence |
 | White figure and the eight-sided lawn west of the steps | 36.2, 205.45. Outline `figureLawn` in `src/maitriseGarden.ts`, read from the aerial |
-| Clichy displays | 40.2, 159.7 and 40.15, 194.4, each 11.7 by 15.7 m |
+| Clichy displays | 40.2, 159.7 and 39.95, 194.06, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S |
 | Lambert gardens | mirrored about -1.05, 172.4 |
 | Archer | 36.42, 170.3 |
 | Small pale woman | 37.1, 172.4 |
@@ -46,9 +48,14 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
 - The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
+- A45532S has the sun due east: the mast's shadow and the edge of the arcade's shade both run west. A thin shadow on the ground gives the hour better than the walls do.
+- `src/south/number42.ts` and La Maîtrise's garden share one outline for the lawn, `figureLawn`. Do not draw a second kerb there.
 - La Maîtrise's marble is the `marble` finish. Paint 0xf0ece2 gives white with grey veins, 0xcfc6b4 the brown net.
 
 ## Open
+
+- The bed between La Maîtrise and the wine tower is orange and knee high, but low and pink with an open path through it in A45532S (18 June). A47206S, from another month, has it high.
+- The mast's round head, and the back door side of number 42, are inferred.
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 

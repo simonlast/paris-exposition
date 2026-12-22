@@ -589,7 +589,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const z of [94, 142, 186, 219, 253, 282, 315, 357, 404, 445, 481]) {
       // The two June exposures show neither a triple lamp across the
       // garden at (7.7,142) nor one beside the fluted west end at x395.
-      if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
+      // A45532S has only trees where the globes of one at (12.6, 219) would show.
+      if ((s > 0 && (z === 142 || z === 219)) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
       // The ones by Studium Louvre and Lambert's western garden have a single lantern. See avenueLamps.ts.
       // Nor does the postcard of Christofle show one at its door.

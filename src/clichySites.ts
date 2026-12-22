@@ -4,7 +4,7 @@
 // Origins are the break between the west wall and angled display.
 export const bows = [
   { x: 40.2, z: 159.7 },
-  { x: 39.98, z: 194.1 },
+  { x: 39.95, z: 194.06 },
 ]
 export const turn = 2.13,
   depth = 15.7,
