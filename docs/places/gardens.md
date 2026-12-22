@@ -8,6 +8,7 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 |---|---|
 | Ganterie | 14.9, 137.07, glass roof hipped at both ends, tiles 86.5 by 55.25 cm ([evidence](../../research/atlas/gant.md)) |
 | Bed by the Ganterie's garden porch | `cornerBed` in `src/lambert.ts`, outline in `src/lambertSites.ts` |
+| Guidepost | 30.3, 148.15, on the lawn, boards facing 236 degrees |
 | Lamp post before plot 44 | 47.65, 140.07, where A47967S and A47096S cross |
 | Pomone, centre | 41.28, 117.42 |
 | Galerie des boutiques, plan 50 | 21 bays of 5.94 m, pier axes from z 109.63 to 234.37, face x 57.55, piers 1.0 m deep, shop fronts x 60.75, floor 0.634 rising to 0.80. All of it is in `src/galerie/layout.ts` |

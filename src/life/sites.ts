@@ -256,8 +256,10 @@ export const standards = [
 // the forecourt of plot 44, where its lines in A47096S and A47967S cross.
 export const bellLamps = [{ x: 47.65, z: 140.07, turn: 30 }]
 
-// A47096S, A45570 and A47977S see one signpost beside the last trellis panel.
-export const signposts = [{ x: 33.05, z: 147.3, facing: 212 }]
+// On the lawn before the last trellis panel, in A47096S, A45570 and A47977S. The
+// aerial of 24 May 1925 shows a pale dot there. The slope of the boards in A47096S
+// and their narrow edges in the other two give the bearing.
+export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 
 // A45525. White timber stand beyond the Italian pavilion, seen across the
 // avenue. A45534 looks past Britain at a darker one under the chestnuts.
