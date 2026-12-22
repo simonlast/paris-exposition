@@ -10,6 +10,9 @@ import { salon } from '../south/hotelSites.ts'
 import { diamonds } from './esplanade.ts'
 import { dome } from '../south/diamantaireSites.ts'
 import { outerFrames } from '../outer/frames.ts'
+import { britishFrame } from '../britishMetal.ts'
+import { floor, gallery, hall, opening } from '../britishPlan.ts'
+import { bayLetter } from './britain.ts'
 import { tourismBoard, tourismDown } from './tourism.ts'
 import { notice, tourist } from '../outer/tourism.ts'
 import { inscribe, type Sign } from './relief.ts'
@@ -71,7 +74,26 @@ function tourism() {
     inscribe('tourism-down', tourismDown, 0, 21.62, -tourist.blade.north, red, 180)
   })
 }
+function britain() {
+  const { piers, aisle } = gallery
+  within(britishFrame(), () => {
+    inscribe('bay-A', bayLetter('A'), -opening.half - 0.06, floor + 1.83, hall.far + 0.092, 0x3a3f42)
+    piers.forEach((z, i) => {
+      const letter = 'BCDE'[i]
+      for (const s of [-1, 1])
+        inscribe(
+          'bay-' + letter,
+          bayLetter(letter),
+          s * (aisle + 0.135),
+          floor + 1.895,
+          z + 0.156,
+          0x3a3f42,
+        )
+    })
+  })
+}
 export function placeSigns() {
+  britain()
   tourism()
   esplanade()
   louvre()

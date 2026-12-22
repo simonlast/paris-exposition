@@ -24,6 +24,7 @@ import {
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
 import { hitsBritishForecourt } from './britainGarden.ts'
+import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { courtHeight } from './south/courtSites.ts'
@@ -252,6 +253,7 @@ export const pomoneSteps = {
   back: 57.6,
   pad: 0.45,
 }
+const british = places.find((p) => p.ref === '76' && p.w > 40)!
 const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
@@ -378,6 +380,15 @@ export function groundHeight(x: number, z: number) {
   }
   if (z > 508) return courtHeight(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  if (x > -61 && x < -24 && z > -103 && z < -80) {
+    const c = Math.cos(british.rot * rad),
+      s = Math.sin(british.rot * rad)
+    const step = britishHeight(
+      (x - british.x) * s - (z - british.z) * c,
+      (x - british.x) * c + (z - british.z) * s - british.w / 2 + 1.75,
+    )
+    if (step > 0) return step
+  }
   const portico = coursHeight(x, z)
   if (portico > 0) return portico
   const shops = boutiqueHeight(x, z)
@@ -495,14 +506,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       (dz > 3.2 - pad && dz < 7.75 + pad && u > front && u < front + 2.42 + pad)
     )
   }
-  if (
-    p.ref === '76' &&
-    p.w > 40 &&
-    dx < p.w / 2 + pad &&
-    (x - p.x) * c + (z - p.z) * s > p.w / 2 - 12 - pad &&
-    dz < 7.5 + pad
-  )
-    return true
+  // Britain is open to the public. Behind its gallery the building is closed.
+  if (p.ref === '76' && p.w > 40) {
+    const u = (x - p.x) * c + (z - p.z) * s - p.w / 2,
+      side = (x - p.x) * s - (z - p.z) * c
+    if (u > pad || u < -p.w - pad || dz > (u > -12 - pad ? 7.5 : p.d / 2) + pad) return false
+    return u < -32.4 || britishHit(side, u + 1.75, pad)
+  }
   if (p.kind === 'pomone' || p.kind === 'primavera') {
     const u = p.kind === 'pomone' ? p.x - x : x - p.x
     const r = (u - (z - p.z)) / Math.SQRT2,

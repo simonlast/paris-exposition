@@ -16,6 +16,9 @@ import { swedenGrounds } from './swedenGrounds.ts'
 import { espritNouveau } from '../outer/espritNouveau.ts'
 import { halteRelais } from '../outer/halteRelais.ts'
 import { tourism } from '../outer/tourism.ts'
+import { britishBody } from '../britishBody.ts'
+import { britishRooms, britishTent } from '../britishRooms.ts'
+import { britishFrame } from '../britishMetal.ts'
 import { outerFrames } from '../outer/frames.ts'
 import { Form, type Finish } from './form.ts'
 
@@ -80,6 +83,9 @@ export const coursForms = {
   "L'Esprit Nouveau": () => espritNouveau(),
   'Halte-relais': () => halteRelais(),
   Tourisme: () => tourism(),
+  Britain: () => britishBody(),
+  'Britain inside': () => britishRooms(),
+  'Britain tent': () => britishTent(),
 }
 export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
@@ -104,6 +110,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       mesh.castShadow =
         finish !== 'lattice' && finish !== 'pane' && finish !== 'glass' && finish !== 'lawn'
       mesh.receiveShadow = true
+      // Thin cotton under the roof lights. The day shines through it.
+      if (name === 'Britain tent') mesh.castShadow = mesh.receiveShadow = false
       if (finish === 'leaf') thin(mesh)
       if (mirrored) mesh.layers.enable(poolLayer)
       scene.add(mesh)
@@ -119,6 +127,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.sweden, swedenGrounds)
   within(frames.czech, czechLawn)
   for (const [name, frame] of Object.entries(outerFrames)) add(name as CoursForm, frame())
+  for (const name of ['Britain', 'Britain inside', 'Britain tent'] as const) add(name, britishFrame())
   within(frames.poland, polandGarden)
   const { pool, landing } = sweden
   const water = stillWater(pool.right - pool.left, pool.far - pool.near)
