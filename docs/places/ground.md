@@ -5,7 +5,7 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 ## Settled
 
 - Dry roads were pale dust, about as bright as the walls beside them (A47154, A45534, A45486, A45494, A47967S). A45525, A47136S and A47957S were taken in the wet.
-- Dark damp patches in dry sun read as stains. Keep damp to the kerbs and the Clichy court.
+- Everything is dry, as if it had not rained for days (Simon, 22 December). No damp, puddles or shine on any paving, even where a plate was taken in the wet or after the hose.
 - Both Lambert lawns have double kerbs at z 159 to 186, the eastern one from x 10.8 to 37.65. The Clichy court is paved over x 29 to 52, z 143 to 206.
 - Ground is one even, dusty surface from the bridge to the pavilions north and south (aerial of 24 May 1925, A46151S, A45525, A46138S). Real edges are kerbs and lamp islands only. Do not add bands of setts, gutters or gravel margins without a photograph. Loose grit is right on the arcade path (A45594S) and under the Japanese house (A46323).
 - Setts are only on the apron of the Cour des Métiers (A45561S).

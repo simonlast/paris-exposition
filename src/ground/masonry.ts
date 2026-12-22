@@ -70,27 +70,23 @@ export function flagstones() {
             crack=(1.-smoothstep(.0015,.004+foot,abs(line)))*min(1.,.007/foot);
             rock*=1.-.6*crack;
           }
-          float gloss=0.;
           if(level){
-            // Water carried from the hose dries from the edges in.
-            vec2 hose=vPaving.xz-vec2(10.2,158.9);
-            float wet=smoothstep(.0,.16,slow.g*.62+quick.g*.38-.72+.5*exp(-dot(hose,hose)*.2));
-            rock*=1.-.45*wet-.22*smoothstep(.62,.8,quick.r)*(1.-wet);
-            gloss=wet;
+            // Old dry stains, with no shine.
+            rock*=1.-.13*smoothstep(.62,.8,quick.r)-.1*smoothstep(.55,.8,slow.g*.62+quick.g*.38);
           } else {
-            // Rising damp and lime runs on the faces.
+            // Dirt splashed at the foot and lime runs on the faces.
             float run=texture2D(wearMap,vec2(along*.7,vPaving.y*.25)).b;
             rock*=mix(.6,1.,smoothstep(-.02,.13,vPaving.y+.06*(quick.b-.5)))*(.8+.34*run);
           }
           diffuseColor.rgb=rock;`,
         )
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.88,.42,gloss);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=.88;')
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
           {
             vec3 grain=level?vec3(g.tilt.x,0.,g.tilt.y):vec3(g.tilt.x,g.tilt.y,g.tilt.x)*.7;
-            normal=normalize(normal+(viewMatrix*vec4(grain,0.)).xyz*.55*(1.-.8*gloss));
+            normal=normalize(normal+(viewMatrix*vec4(grain,0.)).xyz*.55);
             float rise=(-.007*chip-.004*crack-.007*(1.-smoothstep(0.,.018,edge)))*(1.-smoothstep(.006,.03,foot));
             vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition);
             vec3 r1=cross(dpy,normal), r2=cross(normal,dpx);
