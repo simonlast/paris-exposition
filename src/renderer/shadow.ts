@@ -133,7 +133,7 @@ function shadowTarget(
 
 // One map of every building, tree and lamp, for views from the air and for
 // all that lies more than 48 m away. The walking sun is fixed, so it is drawn
-// once while loading and costs one filtered lookup. The lower three quarters
+// once while loading and costs four filtered lookups. The lower three quarters
 // hold the whole fair, from the Alma to the Concorde, at about a hand's breadth
 // a texel. The top quarter holds the city around it, coarsely, because shadows
 // that end at a line look worse than soft ones. Two bytes of depth resolve
@@ -227,7 +227,7 @@ function siteSun(light: T.DirectionalLight) {
   }
   return { uniforms, render }
 }
-// Filter over 0.1 to 0.2 m, close to the penumbra of a lamp or cornice at
+// The filter spans about 0.2 m, close to the penumbra of a lamp or cornice at
 // this distance. siteTexel converts metres to map units.
 const siteLight = `
   float farWeight(vec2 uv){
@@ -235,15 +235,19 @@ const siteLight = `
     float inside=smoothstep(.29,${fadeEnd},shadowFocus.z*length(uv-shadowFocus.xy));
     return max(inside,smoothstep(.46,.495,max(e.x,e.y)));
   }
-  // Five samples in one band of the map. The band ends at its last whole texel.
-  float bandLight(vec3 s,vec2 r,float from,float height){
-    float a=.3927*quadCorner();
-    vec2 k=vec2(cos(a),sin(a));
-    s.y=from+height*clamp(s.y,r.y+${(1 / siteSize).toFixed(6)},1.-r.y-${(1 / siteSize).toFixed(6)});
-    r.y*=height;
-    return .2*(texture(siteMap,s)
-      +texture(siteMap,vec3(s.xy+r*k,s.z))+texture(siteMap,vec3(s.xy-r*k,s.z))
-      +texture(siteMap,vec3(s.xy+r*vec2(-k.y,k.x),s.z))+texture(siteMap,vec3(s.xy+r*vec2(k.y,-k.x),s.z)));
+  // One band of the map, through a cubic B-spline. Four filtered samples stand
+  // for sixteen texels, so an edge that crosses the texels at a slant is a smooth
+  // line and not a stair. The band ends two texels before the next.
+  float bandLight(vec3 s,float from,float height){
+    const float size=${siteSize.toFixed(1)};
+    s.y=from+height*s.y;
+    vec2 at=vec2(s.x,clamp(s.y,from+2./size,from+height-2./size))*size-.5;
+    vec2 f=fract(at),g=1.-f;
+    vec2 a=g*g*g/6.,d=f*f*f/6.,b=2./3.-.5*f*f*(2.-f);
+    vec2 low=a+b,high=1.-low;
+    vec2 p=(floor(at)-.5+b/low)/size,q=(floor(at)+1.5+d/high)/size;
+    return low.y*(low.x*texture(siteMap,vec3(p,s.z))+high.x*texture(siteMap,vec3(q.x,p.y,s.z)))
+      +high.y*(low.x*texture(siteMap,vec3(p.x,q.y,s.z))+high.x*texture(siteMap,vec3(q,s.z)));
   }
   float siteLight(vec3 p,vec3 n,vec3 sun){
     vec3 s=(siteMatrix*vec4(p+n*(.09+.2*grazing(n,sun))+sun*.05,1.)).xyz;
@@ -251,12 +255,12 @@ const siteLight = `
     // Hand over to the coarse map of the city over the last 20 m.
     float fine=s.z<0.||s.z>1. ? 0. : smoothstep(1.,20.,min(rim.x,rim.y));
     float light=0.;
-    if(fine>0.)light=fine*bandLight(vec3(s.xy,s.z-.06*siteTexel.z),siteTexel.xy*.15,0.,${share.toFixed(2)});
+    if(fine>0.)light=fine*bandLight(vec3(s.xy,s.z-.06*siteTexel.z),0.,${share.toFixed(2)});
     if(fine<1.){
       s=(cityMatrix*vec4(p+n*(.5+.6*grazing(n,sun))+sun*.3,1.)).xyz;
       rim=min(s.xy,1.-s.xy)/cityTexel.xy;
       float held=s.z<0.||s.z>1. ? 0. : smoothstep(1.,120.,min(rim.x,rim.y));
-      if(held>0.)held*=1.-bandLight(vec3(s.xy,s.z-.3*cityTexel.z),cityTexel.xy*.6,${share.toFixed(2)},${(1 - share).toFixed(2)});
+      if(held>0.)held*=1.-bandLight(vec3(s.xy,s.z-.3*cityTexel.z),${share.toFixed(2)},${(1 - share).toFixed(2)});
       light+=(1.-fine)*(1.-held);
     }
     return light;
