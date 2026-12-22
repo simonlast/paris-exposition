@@ -757,7 +757,7 @@ function gallery(scene: T.Scene, court: T.Texture) {
     float span=depth/max(.008,-ray.x);
     vec3 at=port+span*ray;
     float pitch=${pomoneArcade.pitch};
-    float lateral=abs(mod(at.z-${first}+.5*pitch,pitch)-.5*pitch);
+    float lateral=abs(mod(at.z-float(${first})+.5*pitch,pitch)-.5*pitch);
     float footprint=clamp(.021*span+.5*fwidth(at.z),.022,.51);
     float post=${scale}*(.355+abs(ray.z)*.315*span/depth);
     float view=smoothstep(post-footprint,post+footprint,lateral);
@@ -766,7 +766,7 @@ function gallery(scene: T.Scene, court: T.Texture) {
     // First locate the coarse depth at the reflected sight line. Use it
     // for one correction into the fixed probe. Limit the range to the
     // courtyard to suppress silhouette stretch across depth discontinuities.
-    float i=floor((port.z-${first})/pitch);
+    float i=floor((port.z-float(${first}))/pitch);
     vec3 offset=port-vec3(${probe[0]},${probe[1]},${first}+pitch*(i+.5));
     vec3 slope=ray/max(.003,-ray.x);
     vec2 coarse=fromCourt(offset+slope*(offset.x+18.));

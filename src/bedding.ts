@@ -1285,6 +1285,31 @@ function beddingMaterial(clock: { value: number }) {
   return m
 }
 
+// Leaf by leaf, then a few larger leaves for each group, then two sketches.
+const shapes = new Map<string, T.BufferGeometry>()
+function shape(kind: Species, form: number, level: number) {
+  const key = kind + form + level
+  if (!shapes.has(key)) {
+    const { coarse } = species[kind]
+    const w = new Weave(
+      form * 7919 + kind.length * 131 + 17,
+      [1, coarse, Math.max(10, 4 * coarse), Math.max(24, 9 * coarse)][level],
+    )
+    species[kind].grow(w)
+    shapes.set(key, w.geometry('Bedding · ' + kind))
+  }
+  return shapes.get(key)!
+}
+// Every plant the grounds can ask for, for the workshop to grow ahead.
+export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
+  Array.from({ length: species[kind].forms }, (_, form) =>
+    (kind === 'sward' ? [0] : [0, 1, 2, 3]).map((level) => ({ kind, form, level })),
+  ).flat(),
+)
+export const raisePlants = () => nursery.map(({ kind, form, level }) => shape(kind, form, level))
+export const keepPlants = (grown: T.BufferGeometry[]) =>
+  nursery.forEach(({ kind, form, level }, i) => shapes.set(kind + form + level, grown[i]))
+
 // Draw everything sown so far. Returns the per-frame choice of detail.
 export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
@@ -1303,28 +1328,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       else plots.set(key, { kind, form, plants: [p] })
     }
   sown.length = 0
-  const shapes = new Map<string, T.BufferGeometry>()
-  // Leaf by leaf, then a few larger leaves for each group, then two sketches.
-  const shape = (kind: Species, form: number, level: number) => {
-    const key = kind + form + level
-    if (!shapes.has(key)) {
-      const { coarse } = species[kind]
-      const w = new Weave(
-        form * 7919 + kind.length * 131 + 17,
-        [1, coarse, Math.max(10, 4 * coarse), Math.max(24, 9 * coarse)][level],
-      )
-      species[kind].grow(w)
-      shapes.set(key, w.geometry('Bedding · ' + kind))
-    }
-    return shapes.get(key)!
-  }
-  const fill = ({ geometry: g }: T.InstancedMesh, kind: Species, form: number, level: number) => {
-    const whole = shape(kind, form, level)
-    g.boundingSphere = whole.boundingSphere
-    for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
-    g.setIndex(whole.index)
-  }
-  const drawn: { kind: Species; form: number; levels: T.InstancedMesh[]; swap: number; end: number }[] = []
+  const drawn: { levels: T.InstancedMesh[]; swap: number; end: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
     lean = new T.Quaternion(),
@@ -1335,14 +1339,13 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     // Instances carry their own light, so each plot has its own shell
     // around the shared buffers.
     const levels = (kind === 'sward' ? [0] : [0, 1, 2, 3]).map((level) => {
-      const mesh = new T.InstancedMesh(new T.BufferGeometry(), material, plants.length)
-      mesh.visible = false
-      if (level > 1) fill(mesh, kind, form, level)
-      return mesh
+      const g = new T.BufferGeometry(),
+        whole = shape(kind, form, level)
+      g.boundingSphere = whole.boundingSphere
+      for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
+      g.setIndex(whole.index)
+      return new T.InstancedMesh(g, material, plants.length)
     })
-    // A finer plant has the bounds of its sketch, give or take a leaf.
-    if (!levels[2]) fill(levels[0], kind, form, 0)
-    else for (const i of [0, 1]) levels[i].geometry.boundingSphere = levels[2].geometry.boundingSphere
     const [near] = levels
     const dim = new T.InstancedBufferAttribute(new Uint8Array(plants.map((p) => 255 * p.shade)), 1, true)
     plants.forEach((p, i) => {
@@ -1354,7 +1357,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       near.setColorAt(i, colour.setHex(p.colour))
     })
     near.computeBoundingSphere()
-    near.boundingSphere!.radius += 0.1
+    near.boundingSphere!.radius += 0.05
     for (const [i, mesh] of levels.entries()) {
       mesh.instanceMatrix = near.instanceMatrix
       mesh.instanceColor = near.instanceColor
@@ -1373,20 +1376,13 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       if (!small.has(kind)) levels[3].layers.enable(reflectedCity)
       levels[2].layers.enable(lampShadow)
     }
-    drawn.push({ kind, form, levels, swap: species[kind].near, end: small.has(kind) ? 120 : 180 })
+    drawn.push({ levels, swap: species[kind].near, end: small.has(kind) ? 120 : 180 })
   }
-  // Growing every fine plant takes a third of a second. The walk starts
-  // without them and one is grown per frame, unless the eye needs it now.
-  const waiting = drawn.flatMap(({ kind, form, levels }) => (levels[2] ? [0, 1].map((level) => ({ kind, form, level })) : []))
   return (eye: T.Vector3) => {
-    let next
-    while ((next = waiting.pop()) && shapes.has(next.kind + next.form + next.level));
-    if (next) shape(next.kind, next.form, next.level)
-    for (const { kind, form, levels, swap, end } of drawn) {
+    for (const { levels, swap, end } of drawn) {
       const { center, radius } = levels[0].boundingSphere!
       const distance = eye.distanceTo(center) - radius
       const level = distance < swap ? 0 : distance < 24 ? 1 : distance < 50 ? 2 : 3
-      if (level < 2 && !levels[level]?.geometry.index && levels[level]) fill(levels[level], kind, form, level)
       levels[0].visible = level === 0
       if (!levels[2]) continue
       levels[1].visible = level === 1
