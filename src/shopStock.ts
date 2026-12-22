@@ -29,17 +29,8 @@ export const herbstFinishes = batikFinishes
 export const cecilFinishes: Finish[] = ['gloss', 'wood', 'goods', 'wax']
 export const beckerFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'lustre']
 export const siegelFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'glaze']
-export const reineFinishes: Finish[] = [
-  'wood',
-  'gloss',
-  'lustre',
-  'goods',
-  'wax',
-  'cloth',
-  'silk',
-  'fur',
-  'glaze',
-]
+export const dumasFinishes: Finish[] = ['cloth', 'goods', 'gloss']
+export const reineFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'silk', 'fur', 'glaze']
 export const linaFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'tulle']
 export const pleyelFinishes: Finish[] = ['gloss', 'lustre', 'goods', 'steel', 'cloth']
 export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
@@ -121,7 +112,8 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
         emissiveIntensity: 0.3,
         roughness: 0.95,
         side: T.DoubleSide,
-        alphaTest: 0.5,
+        // Each hair covers a share of the samples, so its edge stays soft.
+        alphaToCoverage: true,
         // Hairs shade one another from the open sky at every angle.
         envMapIntensity: 0.6,
       }),

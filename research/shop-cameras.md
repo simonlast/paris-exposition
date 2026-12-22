@@ -16,6 +16,7 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 | MAD-Pleyel    | Pleyel, avenue           |     29 |                            0.1 | 2.2 pixels at 2,000 wide, camera in `tools/studies.mjs`                      |
 | Collas-Becker | Becker fils, avenue      |      4 |                            0.5 | Checked against A47154: pane corners within 14 of 2,560 px                   |
 | MAD-Siegel    | Siégel, avenue           |     14 |                            0.3 | 6.7 pixels at 1,511 wide, camera in `src/siegelPlan.ts`                      |
+| MAD-Dumas     | Paul Dumas, avenue       |     39 |                            0.2 | about 10 pixels at 2,000 wide, camera in `src/dumasPlan.ts`                  |
 | MAD-Florina   | Reine and Florina        |     44 |                            0.1 | 1.1 pixels at 2,000 wide, camera in `tools/studies.mjs`                      |
 | CH-Simultane  | Boutique Simultané, quay |     10 |                            2.2 | Awning, textiles and the open shelf                                          |
 | 753           | D.I.M., south approach   |      8 |                            0.7 | Terminal shop front                                                          |
