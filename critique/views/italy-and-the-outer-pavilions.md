@@ -205,7 +205,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 3 · light 1.5 · beau
 6. The long dark hedge along the avenue is broken into small shrubs.
 7. The lamp has plaster for glass and a crown cut from card.
 
-**Next:** The relief has bodies without faces, hands or folds.
+**Next:** The near arm of the last woman in the relief stops at the sleeve, as far as this one plate shows it.
 
 ## CNAM-II-10
 
@@ -860,7 +860,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 04 avenue between the gates | fail | fail | toy houses |
 | 05 road paving | fail | fail | flat dashes |
 
-**Next:** The friezes are one dark grey with blank faces. The photograph has pale figures with lit edges.
+**Next:** In the frieze of craftsmen the arm of the fourth man ends without a hand. The photograph shows none either.
 
 ## A45405
 

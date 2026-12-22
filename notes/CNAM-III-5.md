@@ -1,7 +1,7 @@
 ---
 seen: 2026-12-22T22:40Z
 expect: 6
-why: Tall trees behind the wall and carved bodies in the relief are the main steps.
+why: The relief was carved again after this judging. Tall trees behind the wall are the main step.
 ---
 
 # The last gateway of the main gate
@@ -18,7 +18,7 @@ The low fence and the stall for postcards stand on the pavement again, as in the
 
 ## What still differs
 
-- The relief has bodies without faces, hands or folds.
+- The near arm of the last woman in the relief stops at the sleeve, as far as this one plate shows it.
 - Tall trees should rise nearly to the tops of the pillars. Ours are low, bright clumps on the cornice.
 - The neighbour at the left is another building. The photograph has a balcony, deep openings and signs.
 - The stone lacks joints and stains.
