@@ -42,6 +42,7 @@ import {
   plinth,
   plinthTop,
   postBands,
+  nicheMarble,
   postStone,
   westGlass,
   westMarble,
@@ -57,6 +58,7 @@ import {
   fenceLength,
   fresco,
   gatePier,
+  niche,
   panel,
   panelAt,
   potSoil,
@@ -485,7 +487,17 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     front(side, i)
     relief('gallery-roof', roofBay, 0, 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-roof-glass', roofGlass, 0, 0, 0, 1, low, 1, 0xffffff)
-    if (side === 'west' && i === 2) {
+    if (plainEnd(side, i + 1)) {
+      // The same room as behind the Dutch door, at the other end of the bay.
+      const deep = 2.8,
+        door = -12.8
+      box(-deep / 2, 0, -12.95, L - deep, 5.9, 17.8, wall)
+      for (const [a, b] of [
+        [-21.85, door - 2],
+        [door + 2, -4.05],
+      ])
+        box((L - deep) / 2 - 0.2, 0, (a + b) / 2, deep - 0.4, 5.9, b - a, wall)
+    } else if (side === 'west' && i === 2) {
       // A room behind the Dutch door, 2.8 m deep.
       const deep = 2.8
       box(deep / 2, 0, -12.95, L - deep, 5.9, 17.8, wall)
@@ -587,6 +599,40 @@ function court(width: number) {
   for (let i = -3; i <= 3; i++) {
     relief('gallery-rail', rail, i * 2.3, 0.05, back - 0.2, 1, 1, 1, 0xffffff)
     if (Math.abs(i) > 1) relief('gallery-rail', rail, i * 2.3, 0.05, -5.7, 1, 1, 1, 0xffffff)
+  }
+}
+// The first eastern court. Through the posts A45557S shows a planted trough
+// along the porch, a white fence behind it, and two piers with domed heads one
+// behind the other, as at the gate of the western court. The passage they stand
+// at is taken to be as deep as that one.
+function firstCourt(width: number) {
+  const mid = (back - 4.9) / 2
+  box(0, 0.01, mid, width, 0.05, 17.4, 0xcdc4b2)
+  lawn(0, mid - 2.2, width - 5.4, 9.4, 0.09)
+  hedge(0, 0.05, back + 0.7, width - 0.8, 2.3, 0.9)
+  relief('gallery-fountain', fountain, 0, 0.05, back + 3.2, 1.25, 1.25, 1.25, 0xffffff)
+  for (const i of both) {
+    planting('cone', i * 5.2, 0.05, back + 2.1, 1.3, 4.2, 1.3)
+    for (const z of [-4.76, -6.36]) {
+      relief('gallery-gate-pier', gatePier, i * 3, 0.05, z, 1, 1, 1, 0xffffff)
+      for (let k = 0; k < 3; k++)
+        relief('gallery-fence', fence, i * (3.22 + (k + 0.5) * fenceLength), 0.05, z, 1, 1, 1, 0xffffff)
+    }
+    const from = 3.3,
+      to = width / 2 - 0.5,
+      roll = dice(511 + i)
+    box((i * (from + to)) / 2, 0.05, -4.4, to - from, 0.38, 0.34, 0x5d6660)
+    grow(
+      'privet',
+      Array.from({ length: Math.round((to - from) / 0.2) }, (_, k) => ({
+        x: i * (from + 0.1 + 0.2 * k),
+        y: 0.36,
+        z: -4.4 + 0.14 * (roll() - 0.5),
+        size: 0.6 + 0.16 * roll(),
+        height: 0.95 * (0.9 + 0.2 * roll()),
+        turn: 6.3 * roll(),
+      })),
+    )
   }
 }
 // The sculpture court, open to the path on the west. A45415 gives the places:
@@ -715,7 +761,9 @@ export function longGallery(side: Side) {
   for (const r of runs) {
     for (let i = r.from; i < r.to; i++) at(i + 0.5, () => bay(side, r.kind, i))
     if (r.kind === 'court') {
-      at((r.from + r.to) / 2, () => (west && r.from === 3 ? sculptureCourt : court)((r.to - r.from) * L))
+      at((r.from + r.to) / 2, () =>
+        (r.from !== 3 ? court : west ? sculptureCourt : firstCourt)((r.to - r.from) * L),
+      )
       continue
     }
     for (const [i, south] of [
@@ -725,8 +773,9 @@ export function longGallery(side: Side) {
       const flip = south === west
       // The west and east frames run opposite ways along the esplanade.
       const north = west && i === 3
+      const plain = plainEnd(side, i)
       at(i, () => {
-        if (!north) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
+        if (!north && !plain) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
           if (north)
@@ -740,12 +789,28 @@ export function longGallery(side: Side) {
               relief('gallery-dutch-door', dutchDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
               relief('gallery-dutch-glass', dutchGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
             })
-          else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
+          else if (plain) {
+            // As tall as the hall's own roof, which the Dutch one was not.
+            const [w, h] = [dutchScale, dutchScale / dutchRoof]
+            relief('gallery-plain', () => dutchGable(true), 0, 0, 0, w, h, w, 0xffffff)
+            relief('gallery-dutch-door', dutchDoor, 0, 0, 0, w, h, w, 0xffffff)
+            relief('gallery-dutch-glass', dutchGlass, 0, 0, 0, w, h, w, 0xffffff)
+            for (const j of both) {
+              relief('gallery-niche', niche, panelAt(j) * w, 0, 0.004, w, h, w, 0xffffff)
+              relief('gallery-niche-marble', nicheMarble, panelAt(j) * w, 0, 0, w, h, w, 0xffffff)
+            }
+            // The wall runs on to the porch on one side and the back on the other.
+            box(-9.05, 0, -0.17, 1.45, 5.9, 0.34, wall)
+            box(-9.25, 5.9, -0.17, 1.85, 2.9, 0.34, wall)
+            box(9.05, 0, -0.17, 1.45, 8.9, 0.34, wall)
+          } else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
         })
       })
     }
   }
 }
+// Ends of the eastern halls which have the plain front with a hood.
+const plainEnd = (side: Side, i: number) => side === 'east' && i === 3
 function sideDoor() {
   const parts: T.BufferGeometry[] = []
   for (const x of [-5.2, 0, 5.2]) {

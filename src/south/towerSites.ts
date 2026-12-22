@@ -86,6 +86,9 @@ for (const [key, side, x] of [
     if (r.kind === 'hall') continue
     for (let i = r.from; i <= r.to; i++)
       list.push({ x: (key.endsWith('W') ? side.post + courtAt : side.wall) - x, z: side.start + i * pitch - z, r: 0.25 })
+    // Trough, fences and piers either side of the passage in the first eastern court.
+    if (key === '7NE' && r.from === 3)
+      for (const i of [-1, 1]) list.push({ x: side.post + 5.45 - x, z: mid + i * 5.9, w: 2.5, d: 6.4 })
     if (key === '8NW' && r.from === 3) {
       // The two fences with the hedges about them, either side of the gate.
       for (const i of [-1, 1]) {

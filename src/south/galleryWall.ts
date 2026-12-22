@@ -662,3 +662,6 @@ export function downpipe() {
   parts.push(painted(new T.TubeGeometry(curve, 24, r, 8), dark))
   return fuse(...parts)
 }
+
+// Dark marble behind the niche of a plain court front.
+export const nicheMarble = () => polished([tile('rose', 0, 0.98, 1.04, 3.29, 0.01)])
