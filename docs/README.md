@@ -4,12 +4,12 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 
 ## Every piece of work
 
-1. **Read.** The page for the craft, the page for the place, and the open rows in [FEEDBACK.md](../FEEDBACK.md).
+1. **Read.** The page for the craft, the page for the place, the [notes](../notes/README.md) of the photographs that show it, and the open rows in [FEEDBACK.md](../FEEDBACK.md).
 2. **Find the evidence.** The [source catalogue](../research/sources/README.md) lists every photograph, plan and plate, and what each shows.
 3. **Make it with the current best method.** If you have a better idea, try it on the craft's test pieces first.
 4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
 5. **Check.** Unit tests, types, `check:assets` and `perf:check`, with main merged in.
-6. **Write.** A note in `log/`, and whatever you learned on the craft or place page, in the same branch.
+6. **Write.** Bring the [notes](../notes/README.md) of the photographs you touched up to date, or confirm them. Add an entry in `log/`, and whatever you learned on the craft or place page, in the same branch.
 7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 
 ## Don't make things up
@@ -38,7 +38,7 @@ Simon made one exception: bridge shops without a photograph have a minimal case 
 
 Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk in from the outside." He then narrowed it to rooms the public could enter.
 
-- **No evidence of the inside, no inside.** Keep the doors closed. The one exception is an open archway or the like, where something has to be there: keep that plain. Simon, the same day.
+- **No evidence of the inside, no inside.** Keep the doors closed, and put darkness, a blind or a curtain behind the glass. The one exception is an open archway or the like, where something has to be there: keep that plain. Simon, the same day.
 - **Rooms the public could enter, and that we have evidence of,** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
 - **Other rooms**, such as the shops on the bridge, are built with what a photograph shows of them from outside. Nobody has to be able to go in.
 - Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.
