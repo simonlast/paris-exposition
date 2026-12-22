@@ -135,7 +135,9 @@ export const clockGrove = [
   { x: -24.88, z: -182.2, height: 18.95, angle: 5.23, width: 0.83, exact: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
-export const honourGate = { inner: 7.12, pitch: 6.72, run: 11.09 }
+// CNAM-III-5 and the detailed plan show the last gateway of each side wider.
+export const honourGate = { inner: 7.12, pitch: 6.72, last: 8.09, run: 11.09 }
+export const honourWidth = (k: number) => (k === 3 ? honourGate.last : honourGate.pitch)
 const gateFront = -167.1
 export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 // Standing things around the gate, read off postcard 696 through its fitted
@@ -143,7 +145,10 @@ export const honourPlace = { x: 2.48, z: gateFront - 1.5 * honourGate.run }
 export const forecourt = {
   // On the island, then either side of the gate (A47920, A46138S).
   masts: [
-    { x: -8.3, z: -141.8, h: 12.8, r: 0.5, banded: false },
+    // Two plain ones on round islands in the drive, on the detailed plan, in
+    // the air view of May 1925 and in 696.
+    { x: -15, z: -137.8, h: 12.8, r: 1.75, banded: false },
+    { x: 13.6, z: -138.3, h: 12.8, r: 1.75, banded: false },
     { x: 19.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
     { x: -14.4, z: -161.7, h: 21.5, r: 0.95, banded: true },
   ],
@@ -162,6 +167,9 @@ const forecourtStems = [
   ...forecourt.lamps,
   forecourt.cedar,
   ...forecourt.piers,
+  // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
+  ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
   // The shut leaves between them.
   ...[-3.2, -2.6, -2, -1.4, 6, 6.5, 7, 7.5, 8].map((x) => ({ x, z: gateFront, r: 0.4 })),
 ]
@@ -169,7 +177,7 @@ const forecourtStems = [
 // The plan distributes 44 tenants at a nominal pitch. The photographs
 // constrain the actual extent of the runs. See research/portal-study.md.
 export const places = plan.map((p) => {
-  if (p.kind === 'honour') return { ...p, ...honourPlace, w: 70.2, d: 35.6, h: 12.64 }
+  if (p.kind === 'honour') return { ...p, ...honourPlace, w: 73, d: 35.6, h: 12.64 }
   // The 22 x 9 m hall stands behind a separate entrance and clock tower.
   if (p.kind === 'tourism') return { ...p, x: -32.74, z: -174.35, w: 9, d: 26.7, h: 29, rot: 0 }
   // Keep the original plan separately from the measured display positions.
@@ -562,11 +570,12 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     if (!inBounds) return false
     const { inner, pitch, run } = honourGate
     for (let k = 0; k < 4; k++) {
-      const side = dx - inner - k * pitch
+      const side = dx - inner - k * pitch,
+        wide = honourWidth(k)
       const front = z - p.z - (1.5 - k) * run
       if (
         Math.abs(front) < 0.98 + pad &&
-        (Math.abs(side - 0.52) < 1.31 + pad || Math.abs(side - pitch + 0.52) < 1.31 + pad)
+        (Math.abs(side - 0.52) < 1.31 + pad || Math.abs(side - wide + 0.52) < 1.31 + pad)
       )
         return true
       // Booths before the first two gateways, and the iron pier in each.
@@ -579,8 +588,9 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
         return true
       // Visitors turn sideways past the pier, or no way through is left.
       if (Math.abs(side - pitch / 2) < 0.33 + pad / 2 && Math.abs(front + 0.3) < 0.33 + pad) return true
-      // The last gateway is walled up.
-      if (k === 3 && side > 0 && side < pitch && Math.abs(front + 0.2) < 0.2 + pad) return true
+      // Behind the last gateway is a closed recess, open to the north.
+      if (k === 3 && Math.abs(side - wide / 2) < 3.1 + pad && front > -0.4 - pad && front < 4.6 + pad)
+        return true
       // Clipped hedges stand against both faces of the ironwork, except in
       // the passage beside the tourist office.
       const bare = k === 2 && x < p.x && side > pitch
@@ -611,7 +621,7 @@ export function walkable(x: number, z: number) {
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (z < -105 && Math.abs(x) < 20)
+  if (z < -105 && x > -20 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||

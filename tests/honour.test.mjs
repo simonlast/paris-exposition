@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { honour } from '../src/honour.ts'
 import { group, flush } from '../src/kit.ts'
-import { clockGrove, honourGate, honourPlace, places, walkable, rad } from '../src/model.ts'
+import { clockGrove, honourGate, honourPlace, honourWidth, places, walkable, rad } from '../src/model.ts'
 import { survey } from '../src/northSurvey.ts'
 
 const p = places.find((p) => p.ref === 'H')
@@ -24,12 +24,13 @@ test('Porte d’honneur keeps eight openings and a broad central route through s
   }
   for (const sign of [-1, 1])
     for (let j = 0; j < 4; j++) {
-      const x = honourPlace.x + sign * (honourGate.inner + (j + 0.5) * honourGate.pitch),
+      const x = honourPlace.x + sign * (honourGate.inner + j * honourGate.pitch + honourWidth(j) / 2),
         z = front - j * honourGate.run
       assert(hit([x, 5, z - 2], [0, 0, 1], 4))
-      // The last gateway is walled up in CNAM-III-5.
+      // The last gateway opens north into a closed recess (CNAM-III-5).
       if (j === 3) {
-        assert(!walkable(x, z - 0.2) && hit([x, 1.62, z - 2], [0, 0, 1], 4))
+        const back = hit([x, 1.62, z - 2], [0, 0, 1], 8)
+        assert(!walkable(x, z + 1) && back && back.z > z + 3.5)
         continue
       }
       // One side of each iron pier is free.
@@ -59,7 +60,12 @@ test('Tourisme · three stems clear the through route between portal and hall', 
 test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
   const posts = (side) =>
     Array.from({ length: 8 }, (_, i) => {
-      const x = honourPlace.x + side * (honourGate.inner + Math.ceil(i / 2) * honourGate.pitch),
+      const x =
+          honourPlace.x +
+          side *
+            (honourGate.inner +
+              Math.ceil(i / 2) * honourGate.pitch +
+              (i === 7 ? honourGate.last - honourGate.pitch : 0)),
         z = front - Math.floor(i / 2) * honourGate.run
       const tip = hit([x, 13, z], [0, -1, 0], 1.5)
       assert(tip && Math.abs(tip.y - 12.64) < 0.03 && !walkable(x, z))
