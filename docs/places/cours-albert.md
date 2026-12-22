@@ -42,6 +42,7 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 - The town hall by Hector Guimard (`120f`): [measurements](../../research/atlas/mairie.md). Code in `src/albert/mairie*.ts`. Open: the two paintings by Ligeron and the frieze of vultures by Andrieux, colours inside, the ground floor.
 - The Maison de Tous by Agache (`120e`): [measurements](../../research/atlas/tous.md). Code in `src/albert/tous*.ts`, glazed panels by `tools/tous.py`. Open: the monogram on its windows, the upper floor.
 - The pharmacy (`120c`): [measurements](../../research/atlas/pharmacie.md). Code in `src/albert/pharmacie*.ts`. Open: the fan of street signs at the corner of the tall house, its upper windows, and the bazaar that joins it.
+- The fishmonger's kiosk (`120n`): [measurements](../../research/atlas/poissonnerie.md). Code in `src/albert/poissonnerie*.ts`. Open: the panel on the river side, the room.
 - The transformer tower (A136A, plate CNAM-II-42), the house A136 beside it and the lower quay behind the village: see [the outer pavilions](italy-and-outer.md#transformer-tower-and-the-lower-quay-plot-136).
 - **Horticulture hall** (`src/albert/horticulture.ts`, numbers in `hallPlan.ts`). A46205 shows the west end from the south-west in the afternoon. Seen: that end, the roof's pitch and its roof lights. Inferred: the long sides, the east end (the same front without carving or painting), the ridge cap behind the gable.
 - **French West Africa** (`src/albert/africa.ts`, numbers in `africaPlan.ts`). A45405 shows the west front from the road, A45442S to A45444S the east front over Tunisia's wall. Plate XI and A45405 agree on the building to 0.2 m. The beds of the terrace stood about 1.5 m further west than drawn.
@@ -49,6 +50,10 @@ No photograph is known of the small stands: K, L, N, R and S 120, A130, A134 and
 - **Indochina** (`src/albert/asie.ts`, numbers in `asiePlan.ts`, carvings by `tools/asie.py`). Seen: the east front with its porch, reliefs, roofs and vases, and part of both side wings. Inferred: the back and the rooms.
 - **Colonial Art** (`src/albert/colonial.ts`, numbers in `colonialPlan.ts`, carvings by `tools/colonial.py`). Seen: the entrance block and what the poplars leave open of the wings. Inferred: the river side, the short ends and the sides of the belt.
 - **Flower court** (`src/albert/court.ts`, `courtPlants.ts`, numbers in `courtPlan.ts`, glazes by `tools/court.py`). Seen: bed, basin, vase, two carp, nine elephants, jars, borders, benches, lamps and the north shoots. Inferred: the standing log, cut by the edge of two plates and perhaps something else, the far two carp, the piers along the walk's north side that hold nothing.
+
+## Prints of the ministry
+
+Records 00159187 to 00159212 and 00159267 to 00159271 on [pop.culture.gouv.fr](https://pop.culture.gouv.fr/notice/memoire/00159188) show the village in small copies: bazaar 188, pharmacy 189 and 190, clog-maker 191, bourgeois house 196 and 197, inn 198, graveyard 199 and 200, school 201 to 203. Link only: measure, do not publish.
 
 ## Large copies
 
