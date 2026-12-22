@@ -1,0 +1,120 @@
+// The two pavilions of the Copenhagen porcelain works and the terrace between
+// them, plot 43. World metres. Two photographs were solved together, to 2
+// pixels: CNAM-II-74 and plate 137 of La Construction moderne, 31 May 1925.
+// The air photograph of 24 May 1925 gives the backs. No Three import here.
+export const danes = {
+  // Middle of the north pavilion and of the south one.
+  zs: [155.75, 189.41],
+  back: -52.07,
+  corner: -42.33,
+  apex: -39.55,
+  half: 7.24,
+  wall: 0.16,
+  floor: 1.12,
+  rise: 0.187,
+  // Glass: its middle, its ends, and half its width.
+  glass: { mid: -40.26, end: -42.41, half: 5.89 },
+  // Front steps: foot of each riser from the top one down, and half widths.
+  tread: 0.3,
+  top: -39.85,
+  stair: 1.2,
+  platform: { half: 1.62, front: -38.32 },
+  door: 1,
+  // Side doors open on the terrace.
+  side: { from: -49.75, to: -48.1, head: 3.24 },
+}
+export const deck = {
+  north: danes.zs[0] + danes.half,
+  south: danes.zs[1] - danes.half,
+  back: -52.5,
+  front: -46.6,
+  tread: 0.34,
+  // Dark blocks beside and between the two flights, as z ranges.
+  blocks: [
+    [162.99, 163.9],
+    [171.9, 173.2],
+    [181.27, 182.17],
+  ],
+  // Planting along the back, with a way through to the shops.
+  hedge: { x: -52, d: 0.75, gap: [171, 174] },
+}
+const arc = (mid: number, end: number, half: number) => (v: number) => {
+  const s = mid - end,
+    r = (half * half + s * s) / (2 * s)
+  return mid - r + Math.sqrt(Math.max(0, r * r - v * v))
+}
+export const bow = arc(danes.apex, danes.corner, danes.half)
+export const pane = arc(danes.glass.mid, danes.glass.end, danes.glass.half)
+
+// Height underfoot, or nothing away from the plot.
+export function copenhagenHeight(x: number, z: number) {
+  const { floor, rise, half, back, tread, top, stair, platform, wall } = danes
+  if (x < -53.4 || x > -38 || z < 148 || z > 197) return
+  for (const m of danes.zs) {
+    const v = Math.abs(z - m)
+    if (v > half) continue
+    if (x < back) return 0.75
+    if (x < (v < danes.glass.half ? pane(v) : bow(v) - wall)) return floor
+    if (v < platform.half && x < platform.front) {
+      if (v > stair) return rise
+      return x < top ? floor : Math.max(rise, floor - rise * Math.ceil((x - top) / tread))
+    }
+    return x < bow(v) + 0.3 ? 0.16 : undefined
+  }
+  if (z < deck.north || z > deck.south) return
+  if (x < deck.back) return x < deck.back - 0.4 ? 0.75 : 0.935
+  if (x < deck.front) return floor
+  const down = Math.ceil((x - deck.front) / deck.tread)
+  return down < 6 ? floor - rise * down : undefined
+}
+
+type Wall = [x0: number, x1: number, z0: number, z1: number]
+const walls: Wall[] = []
+const block = (x0: number, x1: number, z0: number, z1: number) =>
+  walls.push([Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)])
+export const table = { d: 0.8, back: 1.0 }
+danes.zs.forEach((m, i) => {
+  const s = i ? -1 : 1,
+    { back, half, corner, side, glass, wall } = danes
+  // The side with the door, the blind side, and the back.
+  for (const [a, b] of [
+    [back, side.from],
+    [side.to, corner],
+  ])
+    block(a, b, m + s * half, m + s * (half - wall))
+  block(back, corner, m - s * half, m - s * (half - wall))
+  block(back, back + wall + table.back, m - half, m + half)
+  for (const e of [1, -1]) {
+    // Piers beside the glass, then the bow in short lengths.
+    block(glass.end, bow(6.5), m + e * glass.half, m + e * half)
+    for (let k = 0; k < 6; k++) {
+      const a = 1 + (k * (glass.half - 1)) / 6,
+        b = a + (glass.half - 1) / 6
+      block(pane(b) - 0.75, pane(a) + 0.06, m + e * a, m + e * b)
+    }
+  }
+  // Tables along the sides and the block in the middle of the room.
+  block(back, -43.4, m - s * half, m - s * (half - wall - table.d))
+  block(-47.6, -43.4, m + s * half, m + s * (half - wall - table.d))
+  block(-47.9, -45.1, m - 0.95, m + 0.95)
+})
+for (const [a, b] of deck.blocks) block(deck.front - 0.05, deck.front + 5 * deck.tread, a, b)
+for (const [a, b] of [
+  [deck.north, deck.hedge.gap[0]],
+  [deck.hedge.gap[1], deck.south],
+])
+  block(deck.hedge.x - deck.hedge.d / 2, deck.hedge.x + deck.hedge.d / 2, a, b)
+export const jars: [number, number][] = [
+  [-45.4, 163.45],
+  [-50.9, 180.9],
+]
+for (const [x, z] of jars) block(x - 0.22, x + 0.22, z - 0.22, z + 0.22)
+export const seats = { x: -50.2, z: 177.4 }
+block(seats.x - 0.75, seats.x + 0.75, seats.z - 1, seats.z + 1)
+// Fluted pedestal with a pot plant in the bed before the south pavilion.
+export const stand = { x: -35.1, z: 185.4 }
+block(stand.x - 0.27, stand.x + 0.27, stand.z - 0.27, stand.z + 0.27)
+
+// The first plot answers for both, so each wall is tested once.
+export const copenhagenHit = (x: number, z: number, pad: number) =>
+  walls.some(([a, b, c, d]) => x > a - pad && x < b + pad && z > c - pad && z < d + pad)
