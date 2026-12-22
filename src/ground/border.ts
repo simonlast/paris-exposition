@@ -7,12 +7,12 @@ import { leaveOutSlivers, settle } from '../renderer/settle.ts'
 
 // Kerb and verge in one section, metres out from the road edge. The road runs
 // up to the stone, as in A46138S, A47096S and A47967S.
-// The nose is worn round. A pair of points at a hard edge splits its normal.
+// The stone is square, its edge rubbed to about a centimetre (A45551). A pair of points at a hard edge splits its normal.
 const section: [out: number, y: number, tilt: number][] = [
   [0.004, 0.005, -1.4],
-  [0.012, 0.092, -1.35],
-  [0.019, 0.107, -0.8],
-  [0.034, 0.114, -0.12],
+  [0.008, 0.1, -1.4],
+  [0.013, 0.11, -0.8],
+  [0.024, 0.115, -0.1],
   [kerbWidth, 0.116, 0],
   ...[0.31, 0.6, 0.9, 1.25, verge].map((d): [number, number, number] => {
     const rise = (vergeHeight(d + 0.01) - vergeHeight(d - 0.01)) / 0.02

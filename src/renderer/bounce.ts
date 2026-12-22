@@ -48,8 +48,12 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 // The box of the passage ends just past the outer face of its wall, which takes
 // the light of the street.
 const fronts: Record<string, number> = { 'Passage of Tunisia': 3.44 }
+// Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
+// from the middle, though still inside the square block of probes.
+const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 const within = (name: string) => {
   if (fronts[name]) return `d.z<${fronts[name].toFixed(2)}&&`
+  if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
   const hall = halls[name]
   if (!hall) return ''
   const { from, to, neck, end } = hall
