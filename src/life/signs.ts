@@ -132,3 +132,28 @@ export function signpost() {
   })
   return fuse(...parts)
 }
+
+// A45578S and A45579S. A white board between two thin posts. RESTAURANT is
+// read from its length and last letters. The columns below are too small to
+// read on any plate, so they stay lines of reddish type.
+export function noticeBoard() {
+  const post = 0x76705f,
+    type = 0xb98a76
+  const parts = [
+    slab(0, 1.0, 0, 0.78, 0.9, 0.022, 0xdfe0d8),
+    slab(0, 0.93, 0, 0.78, 0.065, 0.03, 0x7a5a45),
+    words('RESTAURANT', 0, 1.79, 0.062, 0.0125, 0xa06a50, 0.82),
+    slab(0, 1.745, 0.0125, 0.46, 0.008, 0.001, 0x55483f),
+    painted(new T.CircleGeometry(0.02, 3).translate(0.24, 1.749, 0.0128), 0x55483f),
+  ]
+  for (const s of [-1, 1]) parts.push(slab(s * 0.4, 0, 0, 0.028, 1.9, 0.028, post))
+  for (let c = 0; c < 3; c++)
+    for (let i = 0; i < 15; i++) {
+      if (i % 5 === 4) continue
+      const w = 0.12 + 0.07 * Math.abs(Math.sin(i * 7.3 + c * 2.9))
+      parts.push(
+        slab((c - 1) * 0.235, 1.665 - i * 0.039, 0.0125, w, 0.013, 0.001, i % 5 ? type : 0x9a6b58),
+      )
+    }
+  return fuse(...parts)
+}

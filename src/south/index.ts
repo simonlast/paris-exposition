@@ -37,5 +37,5 @@ const builders: Record<string, (p: Place) => boolean> = {
   '19': hotels,
   '39': louvre,
 }
-export const south = (p: Place) =>
-  p.z > 200 && Math.abs(p.x) < 130 && p.ref in builders && builders[p.ref](p)
+export const onEsplanade = (p: Place) => p.z > 200 && Math.abs(p.x) < 130 && p.ref in builders
+export const south = (p: Place) => onEsplanade(p) && builders[p.ref](p)

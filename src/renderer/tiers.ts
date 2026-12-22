@@ -109,6 +109,24 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   return out
 }
 
+// Every tier of a template, finest first. A tier that saves little repeats the
+// one before it. The largest size it is drawn at decides what can be dropped.
+const kept = new WeakMap<T.BufferGeometry, { size: T.Vector3; shapes: T.BufferGeometry[] }>()
+export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
+  const known = kept.get(shape)
+  if (known?.size.equals(size)) return known.shapes
+  const shapes = [shape]
+  for (const cell of cells.slice(1)) {
+    const last = shapes[shapes.length - 1]
+    shapes.push(simplify(last, cell, size) ?? last)
+  }
+  return shapes
+}
+// Tiers made in advance by the workshop, for templates drawn at this size.
+export function keepTiers(shape: T.BufferGeometry, size: T.Vector3, shapes: T.BufferGeometry[]) {
+  kept.set(shape, { size, shapes })
+}
+
 type Form = {
   meshes: T.InstancedMesh[]
   matrix: Float32Array
@@ -148,11 +166,7 @@ export class Tiers extends T.LOD {
       one = new T.Vector3()
     for (const m of matrix) size.max(one.setFromMatrixScale(m))
     const full = shape.index!.count
-    const shapes = [shape]
-    for (const cell of cells.slice(1)) {
-      const last = shapes[shapes.length - 1]
-      shapes.push(simplify(last, cell, size) ?? last)
-    }
+    const shapes = tierShapes(shape, size)
     if (!shape.boundingSphere) shape.computeBoundingSphere()
     const n = matrix.length
     const form: Form = {

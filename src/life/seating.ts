@@ -132,25 +132,72 @@ export function foldedChair() {
 }
 
 // A45557S, right foreground. Bent iron with a hoop back, two spindles and a
-// pierced sheet seat on four splayed legs. The armchair in A45489 adds a
-// rail that sweeps from the hoop to the front legs, with five spindles.
+// pierced sheet seat on four splayed legs. The armchair is drawn from A45403,
+// where one bar runs from arm to arm outside a smaller back with three
+// spindles.
 export function ironChair(arms: boolean) {
   const paint = 0x6d655a,
     sheet = 0x9a9080
   const seat = 0.45,
     r = 0.2
-  const hoop: V3[] = arms
-    ? [
-        [-0.17, seat, -0.13],
-        [-0.215, 0.62, -0.2],
-        [-0.2, 0.83, -0.27],
-        [-0.1, 0.9, -0.29],
-        [0.1, 0.9, -0.29],
-        [0.2, 0.83, -0.27],
-        [0.215, 0.62, -0.2],
-        [0.17, seat, -0.13],
-      ]
-    : [
+  const parts: T.BufferGeometry[] = []
+  const line = (points: V3[], width: number, smooth: number) =>
+    parts.push(bar(points, width, paint, smooth))
+  if (arms) {
+    line(
+      [
+        [-0.12, seat, 0.15],
+        [-0.215, 0.51, 0.15],
+        [-0.262, 0.62, 0.02],
+        [-0.262, 0.74, -0.15],
+        [-0.215, 0.86, -0.25],
+        [-0.1, 0.905, -0.285],
+        [0.1, 0.905, -0.285],
+        [0.215, 0.86, -0.25],
+        [0.262, 0.74, -0.15],
+        [0.262, 0.62, 0.02],
+        [0.215, 0.51, 0.15],
+        [0.12, seat, 0.15],
+      ],
+      0.0085,
+      26,
+    )
+    line(
+      [
+        [-0.13, seat, -0.16],
+        [-0.165, 0.56, -0.19],
+        [-0.195, 0.72, -0.225],
+        [-0.18, 0.81, -0.245],
+        [0, 0.845, -0.262],
+        [0.18, 0.81, -0.245],
+        [0.195, 0.72, -0.225],
+        [0.165, 0.56, -0.19],
+        [0.13, seat, -0.16],
+      ],
+      0.008,
+      18,
+    )
+    line(
+      [
+        [-0.163, 0.55, -0.188],
+        [0, 0.558, -0.198],
+        [0.163, 0.55, -0.188],
+      ],
+      0.007,
+      3,
+    )
+    for (const x of [-0.08, 0, 0.08])
+      line(
+        [
+          [x, 0.555, -0.196],
+          [x * 1.25, x ? 0.832 : 0.845, -0.256],
+        ],
+        0.0055,
+        0,
+      )
+  } else {
+    line(
+      [
         [-0.13, seat, -0.15],
         [-0.185, 0.56, -0.195],
         [-0.2, 0.74, -0.24],
@@ -160,55 +207,36 @@ export function ironChair(arms: boolean) {
         [0.2, 0.74, -0.24],
         [0.185, 0.56, -0.195],
         [0.13, seat, -0.15],
-      ]
-  const parts = [bar(hoop, 0.0095, paint, 18)]
-  for (const x of arms ? [-0.105, -0.053, 0, 0.053, 0.105] : [-0.062, 0.062])
-    parts.push(
-      bar(
+      ],
+      0.0095,
+      18,
+    )
+    for (const x of [-0.062, 0.062])
+      line(
         [
           [x * 0.8, seat, -0.19],
           [x, 0.64, -0.215],
-          [x * 1.1, arms ? 0.9 : 0.888, arms ? -0.29 : -0.27],
+          [x * 1.1, 0.888, -0.27],
         ],
-        arms ? 0.0045 : 0.006,
-        paint,
+        0.006,
         4,
-      ),
-    )
+      )
+  }
   for (const a of [0.72, 2.42, 3.86, 5.56]) {
     const c = Math.sin(a),
       d = Math.cos(a)
-    parts.push(
-      bar(
-        [
-          [c * 0.07, seat - 0.022, d * 0.07],
-          [c * 0.165, seat - 0.03, d * 0.165],
-          [c * 0.2, seat - 0.1, d * 0.2],
-          [c * 0.215, 0.2, d * 0.215],
-          [c * 0.265, 0.006, d * 0.265],
-        ],
-        0.0085,
-        paint,
-        8,
-      ),
+    line(
+      [
+        [c * 0.07, seat - 0.022, d * 0.07],
+        [c * 0.165, seat - 0.03, d * 0.165],
+        [c * 0.2, seat - 0.1, d * 0.2],
+        [c * 0.215, 0.2, d * 0.215],
+        [c * 0.265, 0.006, d * 0.265],
+      ],
+      0.0085,
+      8,
     )
   }
-  if (arms)
-    for (const s of [-1, 1])
-      parts.push(
-        bar(
-          [
-            [s * 0.212, 0.64, -0.21],
-            [s * 0.262, 0.66, -0.05],
-            [s * 0.255, 0.65, 0.1],
-            [s * 0.2, 0.55, 0.15],
-            [s * 0.15, seat, 0.13],
-          ],
-          0.008,
-          paint,
-          9,
-        ),
-      )
   // The seat dips a little towards the middle, inside a rolled rim.
   const dish = new T.LatheGeometry(
     [
@@ -223,5 +251,77 @@ export function ironChair(arms: boolean) {
     16,
   )
   parts.push(painted(dish, (x, _, z) => (Math.hypot(x, z) > r - 0.02 ? paint : sheet)))
+  return fuse(...parts)
+}
+
+// A45691, on the far side of the avenue. The city's own bench: dark green
+// slats on three cast-iron frames, with a low sloping back.
+export function parkBench() {
+  const green = [0x3a4a3a, 0x33433a, 0x415040],
+    cast = 0x2d3832
+  const parts: T.BufferGeometry[] = []
+  for (const x of [-1.02, 0, 1.02]) {
+    for (const s of [-1, 1])
+      parts.push(
+        bar(
+          [
+            [x, 0.012, s * 0.25],
+            [x, 0.1, s * 0.2],
+            [x, 0.24, s * 0.13],
+            [x, 0.4, s * 0.2],
+          ],
+          0.024,
+          cast,
+          6,
+        ),
+      )
+    parts.push(
+      slab(x, 0.385, 0, 0.045, 0.04, 0.46, cast),
+      bar(
+        [
+          [x, 0.4, -0.17],
+          [x, 0.6, -0.225],
+          [x, 0.83, -0.285],
+        ],
+        0.02,
+        cast,
+      ),
+      slab(x, 0.18, 0, 0.03, 0.03, 0.26, cast),
+    )
+  }
+  for (let i = 0; i < 4; i++)
+    parts.push(slab(0, 0.425, -0.13 + i * 0.112, 2.3, 0.032, 0.085, green[i % 3]))
+  for (let i = 0; i < 2; i++) {
+    const g = new T.BoxGeometry(2.3, 0.115, 0.03).rotateX(-0.25)
+    parts.push(painted(g.translate(0, 0.61 + i * 0.165, -0.2 - i * 0.043), green[i]))
+  }
+  return fuse(...parts)
+}
+
+// The round tables of the same café terrace, on a three-footed iron stem.
+export function cafeTable() {
+  const paint = 0x4d5048
+  const parts = [
+    painted(new T.CylinderGeometry(0.3, 0.3, 0.022, 20).translate(0, 0.722, 0), 0xd3cdbf),
+    painted(new T.CylinderGeometry(0.303, 0.303, 0.016, 20, 1, true).translate(0, 0.716, 0), 0x8f8a7a),
+    painted(new T.CylinderGeometry(0.019, 0.024, 0.66, 7, 1, true).translate(0, 0.38, 0), paint),
+  ]
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2,
+      c = Math.sin(a),
+      d = Math.cos(a)
+    parts.push(
+      bar(
+        [
+          [c * 0.015, 0.2, d * 0.015],
+          [c * 0.11, 0.1, d * 0.11],
+          [c * 0.24, 0.012, d * 0.24],
+        ],
+        0.012,
+        paint,
+        5,
+      ),
+    )
+  }
   return fuse(...parts)
 }

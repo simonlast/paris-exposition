@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The scene alone, without the interface. Used by loadTime.mjs. -->
+<base href="/" />
+<link rel="icon" href="data:," />
+<body style="margin: 0">
+  <canvas id="view" style="width: 1440px; height: 900px"></canvas>
+  <script type="module">
+    import { world } from '/src/world.ts'
+    window.openWorld = async (finish) => {
+      const canvas = document.querySelector('#view')
+      const start = performance.now()
+      const draw = await world(canvas)
+      const loaded = performance.now()
+      draw({ x: 0, z: 55, y: 1.62, yaw: 0, pitch: 3 }, 0)
+      const gl = canvas.getContext('webgl2')
+      // Wait until the picture is really drawn. In software that takes half a
+      // minute and says nothing about a real device.
+      if (finish) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+      const info = gl.getExtension('WEBGL_debug_renderer_info')
+      return {
+        loaded: loaded - start,
+        firstView: performance.now() - loaded,
+        device: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+      }
+    }
+  </script>
+</body>
