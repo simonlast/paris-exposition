@@ -13,11 +13,11 @@ Heights come from the square-on views, scaled by the [laser survey](https://geos
 |---|---|---|
 | Venus and child, south end; woman with a lance, north end | Plates 17 and 18. The horn beside the Venus is signed MONCEL. The album's plate 61 has the avenue to the right of the lance, so she looks north | [Relief route](../tools/sculpture/README.md), depth stretched 1.7 times to suit the oblique plate 17 |
 | Horns of plenty | Plate 17 | Same, cut to its outline. The far side repeats it in mirror image, though the album shows other fruit there |
-| Arms of Paris in the gables | Plate 31 | Same. Both gables get the same group |
+| Arms of Paris in the gables | Plate 31 | The route gave no depth here. Bodies are rounded inside outlines traced on the plate, with its folds on top. Both gables get the same group |
 | Fruit between the porch columns | Plate 24 | Same, in three pieces |
-| Foliage round the great arch | Plate 18, one full repeat | Same, bent round the arch |
+| Foliage round the great arch | Plate 18, one full repeat | Bent round the arch. The leaves are too dense for the route, so most of the depth is read from how dark the hollows are |
 | Scene over the door | The album's plates 28 and 29, joined, because each lacks a part | Same. Only its shape is used |
-| Nine reliefs over the wing windows | The album's plate 33, about 115 pixels each | Same. The other wing repeats them |
+| Nine reliefs over the wing windows | The album's plate 33, about 115 pixels each | Low relief read from the dark outlines, soft at this size. Only the shape is used. The other wing repeats them |
 | Nude in the hollow corner | Plate 30 | Same, wrapped round the hollow. Both corners get it |
 
 Inferred: which parts of the gate are gilt, the dark hall behind it, how soot lies on the stone, and everything repeated in the table. Missing: the two winged groups beside the arch (Saint-Marceaux) and the two groups by the steps (Convers, The Four Seasons; Ferrary, The Seine and its tributaries). Their pedestals stand empty.

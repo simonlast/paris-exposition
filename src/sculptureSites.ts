@@ -10,7 +10,7 @@ import { bearing as italyBearing, front as italyFront, nicheStatue } from './ita
 import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
-import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
+import { bowCentre, bowRadius, pavilion, pediment, porch, site as petit, wing } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
 // inferred for each cast: research/sculpture.md.
@@ -74,9 +74,9 @@ export const stuffs = {
   },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {
-    colour: 0xa29c90,
-    bloom: 0xb4aea1,
-    hollow: 0x5b564c,
+    colour: 0x969084,
+    bloom: 0xa8a294,
+    hollow: 0x5f5a50,
     roughness: 0.88,
     metalness: 0,
     weather: 0.7,
@@ -532,13 +532,37 @@ function petitCasts(): Site[] {
   })
   const [middle, r] = [pavilion.axis + bowCentre, bowRadius - 0.36]
   const all: Site[] = []
-  const ready = ['petit-lance', 'petit-venus']
   // Moncel's Venus with the child faces the Seine, the woman with the lance the
   // Champs-Élysées (album, plate 61: the avenue lies to the right of her).
   for (const s of [-1, 1]) all.push(at(s > 0 ? 'venus' : 'lance', s * (middle + r - pediment.sunk), pediment.foot, 0, s * 90))
   // Beside and over the door.
   for (const s of [-1, 1]) for (const k of [0, 1]) all.push(at('fruit', s * 8.07, 6.68 + k * 3.47, 14.15, 0, { scale: 1.127, wide: 0.96 }))
-  return all.filter((a) => ready.includes(a.cast))
+  all.push(at('tympanum', 0, 12.65, 12.2))
+  // The arms of Paris fill both gables, nine groups of children and nudes the
+  // piers over the windows of each wing.
+  for (const s of [-1, 1]) {
+    all.push(at('arms', s * pavilion.axis, 14.68, 10.83))
+    for (let k = 0; k < wing.bays; k++)
+      all.push(at('cherubs-' + (s < 0 ? k : wing.bays - 1 - k), s * (wing.first + wing.bay * (k + 0.5)), 12.66, wing.wall))
+  }
+  // A reclining nude wraps round the hollow between wing and porch.
+  for (const s of [-1, 1]) {
+    const back = 2.3 * (1 - Math.SQRT1_2)
+    all.push(at('corner', s * (porch.side + back), 11.1, wing.wall + 0.4 + back, s * 45))
+  }
+  // Horns of plenty spill from the ends of the pediment on both bows.
+  for (const s of [-1, 1])
+    for (const k of [-1, 1]) {
+      const a = (k * 11.4 * Math.PI) / 180
+      const out = bowRadius - 0.42
+      // Seen from outside, k turns right on the south bow and left on the north.
+      all.push(at(s * k > 0 ? 'horn-left' : 'horn-right', s * (pavilion.axis + bowCentre + out * Math.cos(a)), 17.2, out * Math.sin(a), s * 90 - s * k * 11.4))
+    }
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 4; k++) all.push(at(s < 0 ? 'band' : 'band-right', s * 5.155, 6 + k * 2.6, 12.98, 0, { scale: 0.963, wide: 1.038 }))
+    all.push(at(s < 0 ? 'arch-left' : 'arch-right', s * 5.155, 16.4, 12.98))
+  }
+  return all
 }
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.

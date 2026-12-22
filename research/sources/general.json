@@ -227,6 +227,28 @@
   "shows": "The architect's own plans and square-on views of the front, the porch, the colonnade and the corner pavilions.",
   "supports": [
    "PP"
+  ],
+  "files": [
+   "sculpture/petit-tympanum-normal.webp",
+   "sculpture/petit-tympanum-shade.webp",
+   "sculpture/petit-cherubs-0-normal.webp",
+   "sculpture/petit-cherubs-0-shade.webp",
+   "sculpture/petit-cherubs-1-normal.webp",
+   "sculpture/petit-cherubs-1-shade.webp",
+   "sculpture/petit-cherubs-2-normal.webp",
+   "sculpture/petit-cherubs-2-shade.webp",
+   "sculpture/petit-cherubs-3-normal.webp",
+   "sculpture/petit-cherubs-3-shade.webp",
+   "sculpture/petit-cherubs-4-normal.webp",
+   "sculpture/petit-cherubs-4-shade.webp",
+   "sculpture/petit-cherubs-5-normal.webp",
+   "sculpture/petit-cherubs-5-shade.webp",
+   "sculpture/petit-cherubs-6-normal.webp",
+   "sculpture/petit-cherubs-6-shade.webp",
+   "sculpture/petit-cherubs-7-normal.webp",
+   "sculpture/petit-cherubs-7-shade.webp",
+   "sculpture/petit-cherubs-8-normal.webp",
+   "sculpture/petit-cherubs-8-shade.webp"
   ]
  },
  "guerinet-1900": {
@@ -242,6 +264,24 @@
    "PP"
   ],
   "files": [
+   "sculpture/petit-arms-normal.webp",
+   "sculpture/petit-arms-shade.webp",
+   "sculpture/petit-arch-left-normal.webp",
+   "sculpture/petit-arch-left-shade.webp",
+   "sculpture/petit-arch-right-normal.webp",
+   "sculpture/petit-arch-right-shade.webp",
+   "sculpture/petit-band-normal.webp",
+   "sculpture/petit-band-shade.webp",
+   "sculpture/petit-band-right-normal.webp",
+   "sculpture/petit-band-right-shade.webp",
+   "sculpture/petit-corner-normal.webp",
+   "sculpture/petit-corner-shade.webp",
+   "sculpture/petit-fruit-normal.webp",
+   "sculpture/petit-fruit-shade.webp",
+   "sculpture/petit-horn-left-normal.webp",
+   "sculpture/petit-horn-left-shade.webp",
+   "sculpture/petit-horn-right-normal.webp",
+   "sculpture/petit-horn-right-shade.webp",
    "sculpture/petit-lance-normal.webp",
    "sculpture/petit-lance-shade.webp",
    "sculpture/petit-venus-normal.webp",
