@@ -311,7 +311,7 @@ const drape = () => {
   return g
 }
 const loop = (x: number, y: number, q: number, arcs = Math.PI * 2, turn = 0) =>
-  painted(new T.TorusGeometry(q, 0.011, 3, 12, arcs).rotateZ(turn).translate(x, y, 0), iron)
+  painted(new T.TorusGeometry(q, 0.011, 5, 30, arcs).rotateZ(turn).translate(x, y, 0), iron)
 const balconet = () =>
   fuse(
     slab(0, 0.02, 0, 1.3, 0.022, 0.025, iron),

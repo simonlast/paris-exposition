@@ -274,9 +274,9 @@ export function vaseGlass() {
       120,
       190,
       (u, v, k) =>
-        Math.max(0.6 * frame(u, v), horse((k % 2 ? u : 1 - u) * 1.08 - 0.04, v * 1.06 - 0.03)),
+        Math.max(0.6 * frame(u, v), horse((k % 2 ? 1 - u : u) * 1.08 - 0.04, v * 1.06 - 0.03)),
       0.024,
-      (h) => 0.3 + 0.5 * h,
+      (h) => 0.42 + 0.34 * h,
     ),
     ...ring(
       R.reeds as Point[],

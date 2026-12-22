@@ -163,8 +163,10 @@ function laliqueWalls(): Solid[] {
   wall(0, middle, I.block, I.block)
   // Steps toward the gallery stay closed with their doors.
   wall(end + 0.9, middle, 1.9, 4.6)
-  // The table and the chairs pushed under it.
-  wall(0, -L.depth - D.depth / 2, 2.9, 2)
+  // The table with the chairs pushed under it, none on the near side, and the
+  // one chair by the wall.
+  wall(0, -L.depth - D.depth / 2 - 0.2, 2.9, 1.6)
+  wall(-D.half + 0.62, -L.depth - D.depth + 0.5, 0.5, 0.5)
   return list
 }
 // Floor of the pavilion and of the steps toward the avenue, 0 outside.

@@ -20,3 +20,4 @@ The south-east corner of the Hôtel du Collectionneur is hollow now. Through the
 - The half of the room behind the photographer is inferred as a mirror of the other.
 - Left out: the bronze dancers and the portrait on the mantel, and the child by the window. They are statues and a person's photograph.
 - The study (A47061S, A47062S) and the round salon.
+- The critic's gap is 2.5: silk that lets light through, real lustre on gilding and lacquer, and the small bronzes would bring the most.

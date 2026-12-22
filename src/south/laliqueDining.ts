@@ -281,7 +281,7 @@ function sideWall() {
     parts.push(board(a, b, 2.45, 2.56, z, 4), board(a, b, 3.24, top, z, 5))
     parts.push(...frame(a, b, 0.02, 2.45, z, 3))
     // The leaf itself, one quiet sheet of the same wood.
-    parts.push(board(a + 0.13, b - 0.13, 0.02, 2.32, z - 0.07, 7))
+    parts.push(board(a + 0.13, b - 0.13, 0.02, 2.32, z - 0.092, 7))
     parts.push(
       slab((a + b) / 2, 2.56, z + 0.005, b - a - 0.02, 0.68, 0.05, (x, y, w) =>
         shade(stone(x, y, w), 0.97),
@@ -1032,13 +1032,13 @@ export function laliqueDining() {
     put('chandelier', () => chandelier(false), 0, 0, middle)
     put('chandelier-glass', () => chandelier(true), 0, 0, middle)
     put('dining-table', table, 0, 0, middle)
-    // Ten chairs, three on each long side and two at each end, as in A46187.
+    // Chairs as in EAL 22, which leaves the near side open so the foot of the
+    // table shows. A46187 has ten, three on each long side and two at each end.
+    for (const x of [-0.7, 0, 0.7]) put('dining-chair', chair, x, 0, middle - 0.86, 0)
+    put('dining-chair', chair, -half + 0.62, 0, -depth + 0.5, 20)
     for (const s of both) {
-      for (const x of [-0.7, 0, 0.7])
-        put('dining-chair', chair, x, 0, middle + s * 0.86, s > 0 ? 180 : 0)
-      for (const z of [-0.32, 0.32])
-        put('dining-chair', chair, s * 1.34, 0, middle + z, s > 0 ? -90 : 90)
-      put('candlestick', candlestick, s * 0.38, height, middle + s * 0.1, 78)
+      put('dining-chair', chair, s * 1.34, 0, middle, s > 0 ? -90 : 90)
+      put('candlestick', candlestick, s * 0.38, height, middle + s * 0.1, 8)
       for (const x of [-0.36, 0.38]) put('decanter', decanter, x + s * 0.12, height, middle + s * 0.17)
       for (const [key, make] of [
         ['dining-mat', mat],

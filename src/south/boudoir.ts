@@ -390,7 +390,7 @@ function hearth() {
         slab(s * (0.545 - k * 0.043), 0.035, 0.012, 0.039, 0.72, 0.012, shade(0x9a8f79, 1 - 0.05 * k)),
       )
   parts.push(
-    slab(0, 0.03, -0.06, 1.12, 0.91, 0.1, 0x6a6152),
+    slab(0, 0.03, -0.052, 1.12, 0.91, 0.12, 0x4f483b),
     // Dark hood, and the mouth of the hearth.
     slab(0, 0.73, 0.02, 0.94, 0.045, 0.05, 0x2d2823),
     slab(0, 0.035, 0.0, 0.8, 0.7, 0.03, 0x1b1714),
@@ -521,7 +521,7 @@ function caseGlass(full: boolean) {
 // ------------------------------------------------------------- furniture
 // Macassar ebony: near black, with fine brown streaks along the grain.
 const wood = (along: number, across: number) =>
-  mix(0x211812, 0x5b3f2a, clamp(0.12 + 0.9 * cloud(across * 70, along * 1.6) ** 2.2))
+  mix(0x1a120d, 0x46301f, clamp(0.12 + 0.9 * cloud(across * 70, along * 1.6) ** 2.2))
 // Roll-top desk. Slats of ebony follow the S of its flank, edged with ivory.
 export function desk() {
   const parts: T.BufferGeometry[] = []
@@ -917,7 +917,12 @@ function gueridon() {
       const r = 0.03 + 0.24 * Math.sin((t * Math.PI) / 2) ** 0.9
       return [r * Math.sin(a), 0.69 * Math.cos((t * Math.PI) / 2) ** 0.75, r * Math.cos(a)]
     }
-    for (let i = 0; i < 14; i++) parts.push(bar(p(i / 14), p((i + 1) / 14), 0.03, ebony, 0.022))
+    const line = new T.CatmullRomCurve3(
+      Array.from({ length: 9 }, (_, i) => new T.Vector3(...p(i / 8))),
+      false,
+      'centripetal',
+    )
+    parts.push(painted(new T.TubeGeometry(line, 28, 0.014, 8), ebony))
   }
   // Foot of the lamp.
   parts.push(
@@ -1056,16 +1061,16 @@ export function curtains(inside: boolean) {
     parts.push(
       sheet(
         7,
-        560,
+        840,
         (u, v) => {
           const y = 0.03 + (head - 0.35) * v
           const [x, , z] = at(1, y)
           // Tight pleats at the seam that fall open and overlap toward the hem.
-          const p = v * 150 + 2.4 * Math.sin(v * 23) + 1.3 * Math.sin(v * 57)
+          const p = v * 240 + 2.4 * Math.sin(v * 23) + 1.3 * Math.sin(v * 57)
           const w = Math.sin(p)
           const broad = 0.075 + 0.018 * Math.sin(v * 41)
           return [
-            x + 0.034 * u * w + 0.012 * Math.sin(p * 2 + 1) * u * u,
+            x + 0.026 * u * w + 0.01 * Math.sin(p * 2 + 1) * u * u,
             y - 0.05 * u * u - 0.02 * u * Math.cos(p),
             z + s * u * broad * (1 + 0.14 * w),
           ]
