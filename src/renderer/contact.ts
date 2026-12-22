@@ -11,11 +11,22 @@ T.ShaderChunk.opaque_fragment += `
 gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,40.) : vec3(0.);
 `
 
-// How far light and shade part in the picture, for the whole fair at once. One
-// is what the light itself gives, softened only near white. Simon, 22 December
-// 2026: "nice photographic quality with deep shadows ... even if it's not like
-// totally like your eye would see ... we don't want to go too far".
-export const depthOfShade = 1.4
+// The look of the whole fair, on the walk and in the photographs. Simon picked it
+// on 22 December 2026 from five test pictures of the same places ("I think I like
+// C the best"): rich film, whose deep shade still shows detail.
+export const look = {
+  // Exposure against the plain light of the scene.
+  exposure: 2 ** -0.18,
+  // The camera is balanced half way to the colour of the sun.
+  balance: [0.93, 1, 1.115],
+  // How far light and shade part. One is what the light itself gives.
+  depth: 1.5,
+  // The tone that stays put: pale stone in the sun.
+  turn: 0.42,
+  // Lighter than this, tones slowly close up towards white.
+  knee: 0.45,
+  colour: 0.92,
+}
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
@@ -111,7 +122,6 @@ export function contactPass() {
     strength: { value: 1 },
     gain: { value: 1 },
     walk: { value: 1 },
-    deep: { value: depthOfShade },
     // Toward the sun in eye space, and the share of its light that clouds pass.
     sun: { value: new T.Vector4() },
     // The city beyond the fair recedes as the eye climbs.
@@ -132,7 +142,7 @@ export function contactPass() {
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
-   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk,deep;uniform vec4 sun;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
@@ -182,15 +192,16 @@ export function contactPass() {
     float veil=.42/(1.+away*away/130.);
     return glare.x*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
    }
-   // One response for the walk and the photographs. Above and below the tone of
-   // pale stone in the sun, light and shade part by the power of deep, as on a
-   // contrasty plate. Half of it goes by brightness and half by colour, or deep
-   // shade turns gaudy. White is only reached slowly.
+   // The same film for the walk and the photographs. Around the tone that stays put,
+   // light and shade part by a power, half of it by brightness and half by colour,
+   // or deep shade turns gaudy.
    vec3 develop(vec3 c){
-    c=max(c,vec3(1e-5));
-    float l=dot(c,vec3(.2126,.7152,.0722));
-    vec3 t=.5*c*pow(l/.42,deep-1.)+.21*pow(c/.42,vec3(deep));
-    return t*pow(1.+pow(t,vec3(1.6)),vec3(-.625));
+    const vec3 grey=vec3(.2126,.7152,.0722);
+    const float turn=${look.turn.toFixed(3)},knee=${look.knee.toFixed(3)},deep=${look.depth.toFixed(3)};
+    c=max(c*vec3(${look.balance.map((v) => (v * look.exposure).toFixed(4)).join(',')}),vec3(1e-5));
+    c=.5*c*pow(dot(c,grey)/turn,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
+    c=mix(c,knee+(1.-knee)*(1.-exp((knee-c)/(1.-knee))),step(knee,c));
+    return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
    }
    void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));

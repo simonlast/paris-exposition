@@ -9,7 +9,7 @@ Simon: "everything looks flat and glowy vs naturally lit from the sun", and late
 - The walk moved from six on a June evening to ten on a morning in late August. From the places of 177 photographs, 31% of the walls in sight now stand in the sun, against 17%.
 - The clear sky gave nearly twice its real share. On level ground the sun was one and a half times the sky; on a clear day it is about three and a half times. The sky now has 0.57 of its old strength, more under haze.
 - The eye opened three times in the shade of the Polish court, so that shaded white walls came out as white as the page. It now makes up for about half of the light that is missing.
-- One response to light for the walk and the photographs, with one number for the whole fair: `depthOfShade` in `src/renderer/contact.ts`. The former curve lifted the dark parts, and a second step opened them further, as a printer does.
+- One film for the walk and the photographs, `look` in `src/renderer/contact.ts`. Simon chose C, the rich film, from five recipes on the same places. The former curve lifted the dark parts, and a second step opened them further, as a printer does.
 - The far end of L'Esprit Nouveau's living room was dark because its low window onto the terrace was walled up.
 
 ## Did not work

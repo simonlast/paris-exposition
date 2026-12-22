@@ -33,11 +33,13 @@ def develop(c):
     h, w = c.shape[:2]
     y, x = np.mgrid[0:h, 0:w]
     c = c * (1 - 0.32 * (((x + 0.5) / w - 0.5) ** 2 + ((y + 0.5) / h - 0.5) ** 2))[..., None]
-    c = np.maximum(c, 1e-5)
-    # depthOfShade in contact.ts
-    deep = 1.4
-    t = 0.5 * c * ((c @ LUMA)[..., None] / 0.42) ** (deep - 1) + 0.21 * (c / 0.42) ** deep
-    v = np.clip(t * (1 + t**1.6) ** -0.625, 0, 1)
+    # `look` in contact.ts
+    turn, deep, knee = 0.42, 1.5, 0.45
+    c = np.maximum(c * 2**-0.18 * np.array([0.93, 1, 1.115]), 1e-5)
+    c = 0.5 * c * ((c @ LUMA)[..., None] / turn) ** (deep - 1) + 0.5 * turn * (c / turn) ** deep
+    c = np.where(c < knee, c, knee + (1 - knee) * (1 - np.exp((knee - c) / (1 - knee))))
+    grey = (c @ LUMA)[..., None]
+    v = np.clip(grey + (c - grey) * 0.92, 0, 1)
     v = np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - 0.055)
     return (v * 255 + 0.5).astype('u1'), iris
 
