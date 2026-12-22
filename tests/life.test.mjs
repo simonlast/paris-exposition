@@ -1,20 +1,39 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { crates, hitsLife, kiosks, seats, signposts, standards } from '../src/life/sites.ts'
+import {
+  boards,
+  chests,
+  crates,
+  hitsLife,
+  kiosks,
+  seats,
+  signposts,
+  standards,
+} from '../src/life/sites.ts'
 import { matches } from '../src/matches.ts'
 import { survey } from '../src/survey.ts'
 import { inside, places, stops, walkable } from '../src/model.ts'
 import { foldedChair, ironChair, slatChair } from '../src/life/seating.ts'
 import { crate, kiosk, trough, tub } from '../src/life/stands.ts'
-import { signpost } from '../src/life/signs.ts'
+import { noticeBoard, signpost } from '../src/life/signs.ts'
+import { bicycle, chest, fountain } from '../src/life/street.ts'
 
 test('Furniture stands clear of buildings and of the camera stations', () => {
-  const things = [...seats.map(([x, z]) => ({ x, z })), ...crates, ...standards, ...signposts, ...kiosks]
+  const things = [
+    ...seats.map(([x, z]) => ({ x, z })),
+    ...crates,
+    ...standards,
+    ...signposts,
+    ...kiosks,
+    ...chests,
+  ]
   for (const { x, z } of things) {
     for (const p of places) assert.ok(!inside(p, x, z, 0.05), `${p.name} covers ${x}, ${z}`)
     assert.ok(hitsLife(x, z))
   }
+  // Boards stand in the planting, where nobody walks.
+  for (const { x, z } of boards) assert.ok(hitsLife(x, z))
   for (const v of [...matches, ...survey, ...stops])
     assert.ok(!hitsLife(v.x, v.z), 'furniture on ' + (v.id ?? v.name))
 })
@@ -63,6 +82,10 @@ test('Forms are light, the right size and stand on the ground', () => {
     [crate(), 1.01, 200],
     [tub(), 0.36, 200],
     [trough(), 1, 120],
+    [noticeBoard(), 1.9, 700],
+    [chest(), 1.15, 200],
+    [fountain(), 1.12, 900],
+    [bicycle(), 1, 2200],
     [kiosk(2.3, 1.5, 2.5, false), 2.54, 1200],
   ]) {
     assert.ok(g.index.count / 3 <= limit, `${g.index.count / 3} triangles`)

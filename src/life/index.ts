@@ -4,9 +4,21 @@ import { bush, cone, globe, sow } from '../gardens.ts'
 import { beam, relief } from '../kit.ts'
 import { groundHeight, maitriseArcade } from '../model.ts'
 import { foldedChair, ironChair, slatChair } from './seating.ts'
-import { signpost } from './signs.ts'
-import { crates, hose, kiosks, seats, signposts, standards, troughs, type SeatKind } from './sites.ts'
+import { noticeBoard, signpost } from './signs.ts'
+import {
+  boards,
+  chests,
+  crates,
+  hose,
+  kiosks,
+  seats,
+  signposts,
+  standards,
+  troughs,
+  type SeatKind,
+} from './sites.ts'
 import { crate, hosepipe, kiosk, tub, trough, whiteBench } from './stands.ts'
+import { chest } from './street.ts'
 
 const forms = {
   slat: slatChair,
@@ -53,6 +65,10 @@ export function life() {
   }
   for (const { x, z, facing } of signposts)
     relief('life-signpost', signpost, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
+  for (const { x, z, facing } of boards)
+    relief('life-board', noticeBoard, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
+  for (const { x, z, facing } of chests)
+    relief('life-chest', chest, x, groundHeight(x, z), z, 1, 1, 1, 0xffffff, facing - 180)
   for (const [i, k] of kiosks.entries())
     relief(
       'life-kiosk' + i,

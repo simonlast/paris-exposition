@@ -75,6 +75,27 @@ export const seats: Seat[] = [
   [24.27, -121.2, 246],
   [26.54, -117.56, 262],
   [27.58, -116.41, 80],
+  // A45594S and A45557S. Facing the French gallery, with bent iron chairs at
+  // the near end, then a second knot past the gap in the planting.
+  [34.82, 361.6, 62, 'iron'],
+  [34.45, 362.5, 84],
+  [34.2, 363.45, 100, 'iron'],
+  [34.72, 364.25, 72],
+  ...row([34.3, 365.3], [34.26, 377.3], 15, 86, [4]),
+  [34.22, 396.3, 70],
+  [34.1, 397.2, 96],
+  [34.55, 398.1, 60],
+  [34.18, 400.6, 88],
+  ...row([34.05, 409.5], [34.05, 412.6], 4, 92),
+  // A45489. Loose chairs under and before the foreign gallery.
+  [-40.55, 343.76, 238],
+  [-39.67, 343.29, 262, 'arm'],
+  [-44.5, 343.35, 118],
+  [-45.55, 342.2, 160],
+  [-45.87, 332.23, 78],
+  [-35.0, 335.5, 262],
+  [-35.2, 336.55, 288],
+  [-35.3, 338.6, 250, 'folded'],
 ]
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in
@@ -118,6 +139,12 @@ export const kiosks = [
   { x: -44.6, z: -108.9, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
 ]
 
+// A45578S. On the turf before the Mulhouse hedge.
+export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
+
+// A45415. The first-aid chest at the end of the patio fence.
+export const chests = [{ x: -62.05, z: 346.3, facing: 196 }]
+
 // A47096S. The gardeners' hose, left lying across the pavement.
 export const hose: [number, number][] = [
   [11.3, 138.0],
@@ -152,6 +179,7 @@ for (const [x, z] of seats) solid(x, z, 0.36)
 for (const { x, z, size } of crates) solid(x, z, size / 2 + 0.12)
 for (const { x, z } of standards) solid(x, z, 0.36)
 for (const { x, z } of signposts) solid(x, z, 0.5)
+for (const { x, z } of [...boards, ...chests]) solid(x, z, 0.45)
 for (const { x, z, w, d } of kiosks) solid(x, z, Math.hypot(w, d) / 2 + 0.2)
 
 export function hitsLife(x: number, z: number) {
