@@ -69,7 +69,8 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 - Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/outer/plan.ts`.
 - The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
-- Open: the figure in the medallion of the loggia, the market with its brass lamps and carpets, the show inside the hall.
+- Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
+- Open: the market with its brass lamps and carpets, the show inside the hall.
 
 ## Plans from the official report
 

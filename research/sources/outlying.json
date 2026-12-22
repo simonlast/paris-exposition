@@ -21,7 +21,10 @@
   "supports": [
    "118"
   ],
-  "shows": "The whole front of L’Art en Alsace, with its stairs, bow and sign tower."
+  "shows": "The whole front of L’Art en Alsace, with its stairs, bow and sign tower.",
+  "files": [
+   "paintings/britain-cloth.webp"
+  ]
  },
  "A45706S": {
   "supports": [

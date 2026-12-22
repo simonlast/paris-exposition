@@ -1,8 +1,9 @@
+import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { grow } from '../bedding.ts'
 import { roman } from '../signs/roman.ts'
 import { solid } from '../signs/solid.ts'
-import { hedge } from '../gardens.ts'
+import { shrub } from './shrub.ts'
 import { ellipse, rect, reveal, rim, strokes, wall, type P } from './alsace.ts'
 import { galleryStairs, gallerySteps as steps } from './plan.ts'
 
@@ -11,12 +12,12 @@ import { galleryStairs, gallerySteps as steps } from './plan.ts'
 // repeats. Metres in the building's own frame: x runs south along the front, z comes
 // out of it, y is up. The depth, the inner walls and the sides rest on the plan of the
 // report, the roof and its tower on the air photographs. See research/atlas/alsace.md.
-const blue = 0xb3bac8
+const blue = 0xa8adb0
 const pale = 0xdcdad0
 const white = 0xecebe3
 const stone = 0xcdcbc1
 const roofing = 0x8a8c8b
-const gilt = 0xc09a4e
+const gilt = 0xc4b182
 const dark = 0x2d3138
 
 const half = galleryStairs.half,
@@ -32,29 +33,32 @@ const sill = 4.3,
 const bay = { half: 2.33, reach: 0.89, radius: 3.48 }
 const bayAngle = Math.asin(bay.half / bay.radius)
 
-// Window of six rows and three lights in a broad plaster frame. Frame at x, facing +z.
+// Window of five rows and three lights in a broad plaster frame. Frame at x, facing +z.
 function sash(f: Form, x: number, z: number, w = 0.68) {
   const [l, r] = [x - w / 2, x + w / 2]
   f.use('plaster', pale)
   const [a, b] = [rect(l - 0.13, sill - 0.12, r + 0.13, head + 0.13), rect(l, sill, r, head)]
   rim(f, a, b, z + 0.035, 0.035)
   reveal(f, b, b, z + 0.035, z - 0.2)
-  f.box(x, sill - 0.14, z + 0.03, w + 0.32, 0.05, 0.12, 0.01)
+  f.box(x, sill - 0.012, z - 0.02, w, 0.02, 0.13, 0.004)
   f.use('wood', white)
   const y0 = sill,
     h = head - sill
   for (const s of [-1, 1]) f.box(x + s * (w / 2 - 0.025), y0, z - 0.1, 0.05, h, 0.06)
   for (const y of [y0, head - 0.05]) f.box(x, y, z - 0.1, w, 0.05, 0.06)
   for (const s of [-1, 1]) f.box(x + (s * w) / 6, y0, z - 0.1, 0.022, h, 0.04)
-  for (let i = 1; i < 6; i++) f.box(x, y0 + (h * i) / 6 - 0.011, z - 0.1, w, 0.022, 0.04)
+  for (let i = 1; i < 5; i++) f.box(x, y0 + (h * i) / 5 - 0.011, z - 0.1, w, 0.022, 0.04)
   // A small opening light, as in the middle of each window.
-  f.box(x, y0 + h / 2 - 0.02, z - 0.085, w / 3, 0.04, 0.05)
-  f.box(x, y0 + (h * 2) / 3 - 0.02, z - 0.085, w / 3, 0.04, 0.05)
+  for (const row of [1, 3]) {
+    const [a, b] = [y0 + (h * row) / 5, y0 + (h * (row + 1)) / 5]
+    for (const y of [a, b - 0.03]) f.box(x, y, z - 0.083, w / 3, 0.03, 0.05)
+    for (const s of [-1, 1]) f.box(x + s * (w / 6 - 0.015), a, z - 0.083, 0.03, b - a, 0.05)
+  }
   f.use('pane', 0x9aa6b0)
   f.quad([l, y0, z - 0.11], [r, y0, z - 0.11], [r, head, z - 0.11], [l, head, z - 0.11])
   // Light curtains hang behind some of the panes. The room is dark beyond.
-  f.use('plaster', 0x8e8a80)
-  for (const s of [-1, 1])
+  f.use('plaster', 0x5f5d58)
+  for (const s of [1])
     for (let i = 0; i < 4; i++) {
       const u = (k: number) => x + s * (w / 2 - k * 0.04),
         d = (k: number) => z - 0.22 - 0.02 * (k % 2)
@@ -71,7 +75,7 @@ function sash(f: Form, x: number, z: number, w = 0.68) {
 }
 const opening = (x: number, w = 0.68): P[] => rect(x - w / 2, sill, x + w / 2, head)
 
-// Column of eight sides on a square block. A ring of small hearts, then a fluted cup.
+// Column of eight sides on a square block. A ring of leaves, then a fluted cup.
 function column(f: Form, x: number, z: number, w = 0.36) {
   f.use('plaster', stone, 1.02)
   f.box(x, 0, z, w + 0.12, 0.24, w + 0.12, 0.015)
@@ -113,9 +117,9 @@ function column(f: Form, x: number, z: number, w = 0.36) {
     ],
     20,
   )
-  // Twelve hearts stand on the ring.
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6 + 0.26
+  // Eight broad leaves stand on the ring.
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4 + 0.39
     f.at(
       x + (r + 0.004) * Math.sin(a),
       neck + 0.06,
@@ -124,17 +128,17 @@ function column(f: Form, x: number, z: number, w = 0.36) {
       () => {
         const heart: P[] = [
           [0, 0],
-          [0.045, 0.045],
-          [0.054, 0.085],
-          [0.036, 0.112],
-          [0.012, 0.106],
-          [0, 0.09],
-          [-0.012, 0.106],
-          [-0.036, 0.112],
-          [-0.054, 0.085],
-          [-0.045, 0.045],
+          [0.068, 0.079],
+          [0.081, 0.149],
+          [0.054, 0.196],
+          [0.018, 0.185],
+          [0, 0.158],
+          [-0.018, 0.185],
+          [-0.054, 0.196],
+          [-0.081, 0.149],
+          [-0.068, 0.079],
         ]
-        wall(f, heart, 0.03, 0.05)
+        wall(f, heart, 0.045, 0.07)
       },
     )
   }
@@ -199,9 +203,10 @@ function roof(f: Form) {
     under = eaves(0.86),
     cove = eaves(0.55),
     root = eaves(0.02)
-  f.use('plaster', pale)
+  f.use('plaster', 0xbcbbb3)
   band(root, soffit, cove, soffit + 0.05)
   band(cove, soffit + 0.05, under, soffit + 0.17)
+  f.paint(pale)
   band(under, soffit + 0.17, lip, soffit + 0.19)
   band(lip, soffit + 0.19, lip, soffit + 0.31)
   // Rolled felt over the edge, a low step, and the field.
@@ -231,7 +236,7 @@ function roof(f: Form) {
     )
   flat(s2, soffit + 0.9, true)
   // The gravel throws warm light on it, which the plate does not show.
-  f.use('plaster', 0xbcc4cd, 0.96)
+  f.use('plaster', 0xa4a8aa, 0.94)
   flat(root, soffit, false)
 }
 
@@ -277,6 +282,7 @@ function bow(f: Form, side = false) {
       [p[0], slab - 0.02, p[2]],
     )
   }
+  for (const t of [-bayAngle + 0.062, bayAngle - 0.062]) strip(t - 0.014, t + 0.014, slab, soffit, 0.018)
   if (side) return
   // Gilt capitals with feet, one by one round the curve. L, A and A are taller.
   const text: [string, number, number][] = [
@@ -493,18 +499,34 @@ function stair(f: Form, s: number) {
     const m = (door[0][0] + door[1][0]) / 2
     rim(f, rect(door[0][0] - 0.13, floor, door[1][0] + 0.13, 5.25), door, 0.05, 0.06)
     // One leaf stands ajar (A45702S).
-    f.use('wood', 0x3f4a5d)
-    f.box(m - 0.265, floor, -0.08, 0.52, 2.17, 0.05)
-    f.at(m + 0.53, 0, -0.06, -58, () => f.box(-0.26, floor, 0, 0.52, 2.17, 0.045))
+    const leaf = (x: number) => {
+      f.use('wood', 0x59616b)
+      f.box(x, floor, 0, 0.52, 2.17, 0.045)
+      // Two sunk panels in each leaf.
+      for (const [y, h] of [
+        [0.16, 0.72],
+        [1.02, 1.0],
+      ])
+        rim(
+          f,
+          rect(x - 0.17, floor + y, x + 0.17, floor + y + h),
+          rect(x - 0.145, floor + y + 0.025, x + 0.145, floor + y + h - 0.025),
+          0.034,
+          0.012,
+        )
+    }
+    f.at(m, 0, -0.07, 0, () => leaf(-0.265))
+    f.at(m + 0.53, 0, -0.05, -16, () => leaf(-0.262))
     f.use('metal', 0xc9c3a8)
-    f.ball(m - 0.05, floor + 1.05, -0.03, 0.025, 0, [0xc9c3a8])
+    for (const e of [-1, 1])
+      f.ball(m + e * 0.05, floor + 1.0, e > 0 ? 0.12 : -0.02, 0.025, 0, [0xc9c3a8])
     f.use('wood', 0x1f1f20)
     f.quad([m - 0.6, floor, -0.5], [m + 0.6, floor, -0.5], [m + 0.6, 5.2, -0.5], [m - 0.6, 5.2, -0.5])
     medallion(f, m, 6.12)
   })
 }
-// Octagon with a dark relief above each door. The plate shows a seated figure, too dark to
-// draw. Only the sunk panel and its rough tones are given until a better picture turns up.
+// Octagon with a seated woman in it above each door. The picture is the one of A45702S,
+// drawn flat by tools/britain_cloth.py and kept as soft as the plate has it.
 function medallion(f: Form, x: number, y: number) {
   const eight = (rx: number, ry: number): P[] =>
     ellipse(x, y, rx, ry, 16)
@@ -512,12 +534,18 @@ function medallion(f: Form, x: number, y: number) {
       .map(([a, b]): P => [a, b])
   f.use('stone', 0x6b5a5c)
   rim(f, eight(0.56, 0.72), eight(0.52, 0.68), 0.05, 0.03)
-  f.use('stone', 0x4d474f)
-  f.slab(
-    eight(0.53, 0.69).map((p) => [...p]),
-    0.022,
-    0.006,
-  )
+  f.use('cloth', 0xffffff)
+  const line = eight(0.53, 0.69)
+  const uv = ([a, b]: P) => [
+    (3.006 + 0.988 * ((a - x) / 1.06 + 0.5)) / 4,
+    (0.003 + 0.994 * ((b - y) / 1.38 + 0.5)) / 2,
+  ]
+  const point = ([a, b]: P): XYZ => [a, b, 0.028]
+  const up = new Vector3(0, 0, 1)
+  for (let i = 2; i < line.length; i++) {
+    const three = [line[0], line[i - 1], line[i]]
+    f.tri(point(three[0]), point(three[1]), point(three[2]), [up, up, up], three.flatMap(uv))
+  }
 }
 
 // Row of small dark triangles, the stencil that frames the shop fronts under the gallery.
@@ -549,19 +577,17 @@ function passage(f: Form) {
   f.box(0, 0, back / 2, 2 * inner, 0.03, -back + 0.2)
   f.use('plaster', 0x5f6468)
   f.box(0, slab, back / 2 - 0.05, 2 * inner, 0.06, -back - 0.1)
-  // Beams across, one over each pair of piers.
-  for (const z of [-0.65, -3.2, -7, -11.5]) f.box(0, slab - 0.22, z, 2 * inner, 0.24, 0.24, 0.012)
   for (const s of [-1, 1]) {
     f.use('plaster', stone)
     f.box(s * 2.5, 0, -0.68, 0.47, 0.22, 0.47, 0.014)
-    f.box(s * 2.5, 0.2, -0.68, 0.35, slab - 0.4, 0.35, 0.02)
+    f.box(s * 2.5, 0.2, -0.68, 0.35, slab - 0.16, 0.35, 0.02)
   }
   for (const z of [-1.3, -3.2, -7, -11.5]) {
     f.use('plaster', stone)
     f.box(-1.1, 0, z, 0.3, 0.2, 0.3, 0.014)
-    f.box(-1.1, 0.2, z, 0.18, slab - 0.4, 0.18, 0.008)
+    f.box(-1.1, 0.2, z, 0.18, slab - 0.16, 0.18, 0.008)
     for (const b of [0, 90, 180, 270])
-      f.at(-1.1, 0, z, b, () => stencil(f, [0, 0.24], [0, slab - 0.42], 0.091, 0.12))
+      f.at(-1.1, 0, z, b, () => stencil(f, [0, 0.24], [0, slab - 0.04], 0.091, 0.12))
   }
   for (const s of [-1, 1])
     f.at(s * (inner - 0.08), 0, 0, 90 * s, () => {
@@ -577,8 +603,15 @@ function passage(f: Form) {
       }
       f.use('plaster', shade)
       board(-0.1, -2.75, 0, slab)
-      board(-2.75, back, 2.42, slab)
+      board(-2.75, back, 2.42, slab + 0.02)
       board(back + 0.3, back, 0, slab)
+      // One stencilled band runs over windows and doors, and a dark wall closes the shops.
+      {
+        const [l, r] = span(-2.75, back + 0.35)
+        stencil(f, [l, 2.5], [r, 2.5], 0.012, 0.15)
+        f.use('wood', 0x211e1a)
+        f.quad([l - 0.2, 0, -1.02], [r + 0.2, 0, -1.02], [r + 0.2, 2.6, -1.02], [l - 0.2, 2.6, -1.02])
+      }
       // Two shops: a window, a door, a window, and again.
       for (const at of [-2.9, -9.3]) {
         for (const [a, b] of [
@@ -589,7 +622,7 @@ function passage(f: Form) {
           board(a, b, 0, 0.58)
           const [l, r] = span(a, b)
           for (const x of [l + 0.065, r - 0.065]) stencil(f, [x, 0.12], [x, 2.42], 0.006)
-          for (const y of [0.12, 0.6, 2.44]) stencil(f, [l, y], [r, y], 0.008)
+          for (const y of [0.12, 0.6]) stencil(f, [l, y], [r, y], 0.008)
           f.use('wood', 0x55524b)
           rim(f, rect(l + 0.13, 0.66, r - 0.13, 2.36), rect(l + 0.18, 0.71, r - 0.18, 2.31), -0.02, 0.06)
           f.use('pane', 0x8c989c)
@@ -603,6 +636,35 @@ function passage(f: Form) {
           f.box((l + r) / 2, 0.6, -0.4, r - l, 0.03, 0.6)
           f.use('wood', 0x2f2b26)
           f.quad([l, 0.6, -0.72], [r, 0.6, -0.72], [r, 2.45, -0.72], [l, 2.45, -0.72])
+          // Pots and dishes on two shelves, dim behind the glass. Their kind is inferred.
+          f.use('wood', 0x3d362b)
+          f.box((l + r) / 2, 1.42, -0.52, r - l - 0.5, 0.025, 0.28)
+          for (const [y, d] of [
+            [0.63, -0.4],
+            [1.445, -0.52],
+          ])
+            for (let i = 0; i < 5; i++) {
+              const x = l + 0.38 + ((r - l - 0.76) * i) / 4
+              const k = 0.8 + 0.5 * f.random()
+              f.use(
+                'tile',
+                [0x5a4334, 0x3f4c5c, 0x6b6250, 0x4a5a46, 0x6e4a35][(i * 2 + (y > 1 ? 1 : 0)) % 5],
+              )
+              f.lathe(
+                x,
+                d,
+                [
+                  [0, 0.045],
+                  [0.05, 0.075],
+                  [0.11, 0.08],
+                  [0.17, 0.045],
+                  [0.2, 0.04],
+                  [0.22, 0.052],
+                  [0.2, 0],
+                ].map(([h, w]) => [y + h * k * 1.2, w * (2 - k)]),
+                14,
+              )
+            }
           // Folded curtain at each side.
           f.use('plaster', 0x6f6455)
           for (const e of [-1, 1])
@@ -839,7 +901,7 @@ export function artAlsace(f = new Form(118)) {
     sash(f, x, -0.12)
     f.use('plaster', white)
     f.box((l + r) / 2, slab - 0.02, -0.12, r - l, 0.1, 0.32, 0.01)
-    for (const e of [l + 0.18, r - 0.18]) f.box(e, slab, -0.1, 0.05, soffit - slab, 0.05)
+    for (const e of [l + 0.2, r - 0.2]) f.box(e, slab, -0.12, 0.09, soffit - slab, 0.045)
     for (const e of [2.5, inner]) column(f, s * e, 0)
     column(f, s * half, 0)
     column(f, s * half, loggia, 0.34)
@@ -858,7 +920,7 @@ export function artAlsace(f = new Form(118)) {
       const q = (z: number) => -s * (z + 8.2)
       const [a, b] = [Math.min(q(loggia), q(back)), Math.max(q(loggia), q(back))]
       f.use('roughcast', blue)
-      const ground = [-5.1, -2.2, 2.2, 5.1].map((x) => rect(x - 1, 0.95, x + 1, 2.3))
+      const ground = [-4.55, -2.2, 2.2, 4.55].map((x) => rect(x - 1, 0.95, x + 1, 2.3))
       wall(f, rect(a, 0, b, slab), 0, 0.3, ground)
       const mids = [-6.3, -4.6, -3, 3, 4.6, 6.3].filter((x) => x > a + 0.6 && x < b - 0.6)
       wall(
@@ -876,7 +938,7 @@ export function artAlsace(f = new Form(118)) {
         mids.filter((x) => x > 0).map((x) => opening(x)),
       )
       for (const x of mids) sash(f, x, 0)
-      for (const x of [-5.1, -2.2, 2.2, 5.1]) {
+      for (const x of [-4.55, -2.2, 2.2, 4.55]) {
         // Three lights with stout posts (left edge of A45702S).
         f.use('plaster', pale)
         rim(f, rect(x - 1.06, 0.9, x + 1.06, 2.36), rect(x - 1, 0.95, x + 1, 2.3), 0.03, 0.03)
@@ -885,7 +947,12 @@ export function artAlsace(f = new Form(118)) {
         f.use('pane', 0x8c989c)
         f.quad([x - 1, 0.95, -0.14], [x + 1, 0.95, -0.14], [x + 1, 2.3, -0.14], [x - 1, 2.3, -0.14])
         f.use('wood', 0x2b2925)
-        f.quad([x - 1.2, 0.8, -0.8], [x + 1.2, 0.8, -0.8], [x + 1.2, 2.5, -0.8], [x - 1.2, 2.5, -0.8])
+        f.quad(
+          [x - 1.1, 0.8, -0.45],
+          [x + 1.1, 0.8, -0.45],
+          [x + 1.1, 2.5, -0.45],
+          [x - 1.1, 2.5, -0.45],
+        )
       }
       bow(f, true)
     })
@@ -907,13 +974,28 @@ export function artAlsace(f = new Form(118)) {
   roof(f)
   tower(f)
   tubs(f)
+  // Laurel clipped to a pillar, a little wider at the foot.
+  for (const s of [-1, 1])
+    shrub(f, {
+      x: s * 5.22,
+      z: 0.48,
+      y: 0.42,
+      rx: 0.29,
+      rz: 0.27,
+      h: 2.75,
+      square: 2.6,
+      crown: 0.12,
+      foot: 0.9,
+      leaf: 0.062,
+      density: 800,
+      colours: [0x27361f, 0x32462a, 0x3e5535, 0x4d6442, 0x63785a],
+    })
   return f
 }
 
 // A clipped column of box in a wooden tub beside each stair, and a bay at the outer rail.
 export function artAlsaceGarden() {
   for (const s of [-1, 1]) {
-    hedge(s * 5.22, 0.48, 0.5, 0.5, 2.75, 0.45)
     grow(
       'privet',
       [0, 1, 2].map((i) => ({

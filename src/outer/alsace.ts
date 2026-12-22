@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
-import { bush, climber, grassPlot, hedge, ledge, mound, pier, sow } from '../gardens.ts'
+import { bush, climber, grassPlot, ledge, mound, pier, sow } from '../gardens.ts'
+import { shrub } from './shrub.ts'
 import { alsaceStairs, court } from './plan.ts'
 
 // Maison d'Alsace by Haug, plot 119 of the scene. Metres in the house's own frame:
@@ -57,10 +58,10 @@ export function reveal(f: Form, a: P[], b: P[], za: number, zb: number, open = f
   for (let i = open ? 1 : 0; i < a.length - (open ? 1 : 0); i++) {
     const j = (i + 1) % a.length
     f.quad(
-      [a[j][0], a[j][1], za],
       [a[i][0], a[i][1], za],
-      [b[i][0], b[i][1], zb],
+      [a[j][0], a[j][1], za],
       [b[j][0], b[j][1], zb],
+      [b[i][0], b[i][1], zb],
     )
   }
 }
@@ -255,7 +256,7 @@ function roof(
       const [x0, y0, x1, y1] = [side * (a[0] - 0.05), a[1] - 0.05, side * (b[0] - 0.05), b[1] - 0.05]
       const rows = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.17))
       for (let k = 0; k < rows; k++) {
-        const [t, u] = [k / rows, (k + 0.94) / rows]
+        const [t, u] = [k / rows, (k + 1) / rows]
         const p = (q: number, z: number): XYZ => [x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, z]
         f.paint(boards, f.vary(0.05))
         const quad: [XYZ, XYZ, XYZ, XYZ] = [
@@ -570,7 +571,22 @@ function basket(f: Form, x: number, y: number, z: number) {
       z,
       0.005,
     )
-  // Beaten leaves and roses heaped over the rim.
+  // Stems, then beaten leaves and roses heaped over the rim.
+  for (const [u, v] of [
+    [0, 0.34],
+    [-0.05, 0.25],
+    [0.07, 0.22],
+    [-0.14, 0.2],
+    [0.15, 0.18],
+    [-0.1, 0.3],
+    [0.12, 0.29],
+  ])
+    rod(
+      f,
+      [0, 0.5, 1].map((t): P => [x + u * t ** 1.6, y - 0.02 + (v + 0.02) * t]),
+      z,
+      0.005,
+    )
   for (const [u, v, r] of [
     [0, 0.13, 0.075],
     [-0.12, 0.08, 0.06],
@@ -583,6 +599,13 @@ function basket(f: Form, x: number, y: number, z: number) {
     [0.15, 0.18, 0.04],
     [0.02, 0.035, 0.05],
     [-0.01, 0.34, 0.035],
+    [-0.1, 0.3, 0.04],
+    [0.12, 0.29, 0.04],
+    [-0.21, 0.12, 0.04],
+    [0.21, 0.1, 0.04],
+    [0.04, 0.29, 0.035],
+    [-0.08, 0.16, 0.05],
+    [0.09, 0.14, 0.045],
   ])
     blossom(f, x + u, y + v, r, z + 0.008, r > 0.05 ? 7 : 5)
 }
@@ -745,6 +768,15 @@ function ironArch(f: Form, z: number) {
         f.bar([...p, z], [...q, z], 0.02, 0.022)
       }
     if (i === 12) return
+    // Rolled tendrils fill the band above and below, as densely as on the plate.
+    for (const [k, turn] of [
+      [0.2, 1],
+      [0.82, -1],
+    ]) {
+      const [u, v] = on(c + pitch / 2, k)
+      rod(f, scroll(u, v, 0.034, 1.3, turn * 1.2, turn), z, 0.006)
+      for (const e of [-1, 1]) blossom(f, ...on(c + pitch / 2 + e * 3.1, k), 0.02, z, 4)
+    }
     // A small square flower stands between two letters.
     const [x, y] = on(c + pitch / 2, 0.51)
     for (const a of [0, Math.PI / 2])
@@ -849,6 +881,13 @@ function leaded(f: Form, x: number, y: number, z: number, turn: number) {
   petal(0.25, 0.48, 0.11, 4)
   petal(-0.17, 0.79, 0.08, 4)
   petal(0.18, 0.78, 0.08, 4)
+  petal(0.01, 0.86, 0.07, 4)
+  petal(-0.36, 0.66, 0.07, 3)
+  petal(0.36, 0.64, 0.07, 3)
+  petal(-0.1, 0.42, 0.06, 3)
+  petal(0.11, 0.4, 0.06, 3)
+  petal(-0.36, 0.4, 0.05, 3)
+  petal(0.37, 0.38, 0.05, 3)
   f.use('pane', 0xa9b3a0)
   f.quad([x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z])
 }
@@ -868,17 +907,18 @@ function greatWindow(f: Form, x: number, thick: number, shade = 1) {
   reveal(f, frame, frame, -0.3, -thick, true)
   f.use('plaster', white, shade)
   f.box(x, 0.73, -0.14, 3.3, 0.14, 0.5, 0.015)
-  f.use('wood', white, shade)
-  const inner = arch(x, 1.235, 0.935, 1.97, 2.945)
+  // Painted bars, too thin for the grain to show.
+  f.use('plaster', white, 1.02 * shade)
+  const inner = arch(x, 1.255, 0.915, 1.97, 2.965)
   rim(f, frame, inner, -0.27, 0.09)
   const top = (u: number) => 1.97 + 1.04 * Math.sqrt(Math.max(0, 1 - (u / 1.3) ** 2))
-  for (const u of [-0.6, 0.58]) f.box(x + u, 0.93, -0.31, 0.075, top(u) - 0.96, 0.1, 0.008)
-  f.box(x - 0.01, 2.17, -0.305, 1.18, 0.07, 0.1, 0.008)
+  for (const u of [-0.6, 0.58]) f.box(x + u, 0.93, -0.31, 0.045, top(u) - 0.96, 0.08, 0.006)
+  f.box(x - 0.01, 2.17, -0.305, 1.18, 0.045, 0.08, 0.006)
   for (const [l, r] of [
     [-1.27, -0.6],
     [0.58, 1.27],
   ])
-    f.box(x + (l + r) / 2, 1.94, -0.305, r - l, 0.065, 0.1, 0.008)
+    f.box(x + (l + r) / 2, 1.94, -0.305, r - l, 0.045, 0.08, 0.006)
   f.use('pane', 0x9aa8a4)
   const glass = arch(x, 1.27, 0.9, 1.97, 2.98)
   f.slab(
@@ -1353,6 +1393,21 @@ export function alsace(f = new Form(119)) {
       ],
       12,
     )
+  // Rounded evergreens at either side of the ovals and the gate, on dug soil.
+  f.use('roughcast', 0x43362a)
+  for (const [l, r, d] of [
+    [-9.4, -1.7, 1.25],
+    [1.75, 4.65, 1.3],
+    [4.9, 6.3, 1.05],
+  ])
+    f.box((l + r) / 2, 0, d / 2, r - l, 0.035, d)
+  for (const [x, z, w, h] of [
+    [-4.75, 0.47, 0.84, 1.18],
+    [-2.12, 0.47, 0.88, 1.16],
+    [2.25, 0.47, 0.8, 1.14],
+    [4.65, 0.5, 0.95, 1.2],
+  ])
+    shrub(f, { x, z, rx: w * 0.44, rz: w * 0.42, h, square: 3.3, crown: 0.32, leaf: 0.055 })
   lamp(f, 0.08, 5.38)
   chair(f, -5.35, 2.05, 205)
   chair(f, 6.35, 2.3, 170)
@@ -1372,6 +1427,9 @@ function sides(f: Form) {
       wall(f, rect(a, 0, b, foot - 0.1), 0, 0.4)
       wall(f, rect(a, head, b, cornice.foot), 0, 0.4)
       lights(f, [a, foot, b, head], -0.2, { cols: n, transom: 2.4, dim: 0 })
+      // Drawn blinds keep the rooms as dark as the plates show them.
+      f.use('plaster', 0x77705f)
+      f.box((a + b) / 2, foot - 0.05, -0.37, b - a + 0.1, head - foot + 0.1, 0.012)
       f.use('plaster', white)
       f.box((a + b) / 2, foot - 0.1, -0.12, b - a + 0.1, 0.1, 0.44, 0.012)
       f.use('roughcast', ochre)
@@ -1592,26 +1650,18 @@ export function alsaceGarden() {
   // Virginia creeper in single strands up to the brackets, as far as it had grown by
   // September (A48012). In July it was about half as high.
   for (const [x, w, h, cover] of [
-    [-9.15, 0.8, 2.9, 0.42],
-    [-5.0, 0.7, 2.6, 0.5],
-    [-4.35, 0.5, 4.1, 0.5],
-    [-2.72, 0.6, 4.2, 0.6],
-    [-2.2, 0.4, 2.9, 0.5],
-    [2.15, 0.6, 4.2, 0.6],
-    [2.7, 0.35, 2.9, 0.5],
-    [3.75, 0.55, 4.1, 0.55],
-    [4.3, 0.5, 2.8, 0.55],
+    [-9.15, 0.5, 2.9, 0.38],
+    [-5.0, 0.32, 2.7, 0.62],
+    [-4.35, 0.3, 3.95, 0.7],
+    [-2.72, 0.36, 3.95, 0.75],
+    [-2.2, 0.26, 2.9, 0.66],
+    [2.15, 0.36, 3.95, 0.75],
+    [2.7, 0.24, 2.9, 0.66],
+    [3.75, 0.32, 3.95, 0.72],
+    [4.3, 0.3, 2.8, 0.66],
   ])
     climber(x, 0.05, 0.0, w, h, cover)
   pier(9.21, 0.05, -0.31, 0.64, 2.9, 0.6)
-  // Clipped box at either side of the ovals and the gate.
-  for (const [x, z, w, h] of [
-    [-4.75, 0.42, 0.72, 1.12],
-    [-2.12, 0.42, 0.78, 1.1],
-    [2.25, 0.42, 0.7, 1.1],
-    [4.65, 0.45, 0.85, 1.15],
-  ])
-    hedge(x, z, w, w * 0.92, h)
   for (const [x, z, r, h] of [
     [-9.0, 0.55, 0.62, 1.35],
     [-8.2, 0.45, 0.4, 0.8],
