@@ -302,63 +302,6 @@ const body = (k: number, tubes: Tube[], ...rest: Field[]) =>
 // A45593S. She stands with her weight on her left leg and looks down at a
 // child, who reaches up with both hands. She holds one hand and rests her
 // other hand by the child's head. Heights are read against the plinth.
-function motherAndChild() {
-  const hips = 1.22
-  const mother = body(
-    0.075,
-    [
-      // Supporting leg, and the other foot set forward to the side.
-      [[0.09, 0.1, -0.05], [0.1, 0.64, -0.03], 0.055, 0.085],
-      [[0.1, 0.64, -0.03], [0.09, hips, 0], 0.085, 0.135],
-      [[0.09, 0.05, -0.07], [0.1, 0.035, 0.12], 0.05, 0.035],
-      [[-0.16, 0.12, 0.02], [-0.1, 0.65, 0.09], 0.05, 0.08],
-      [[-0.1, 0.65, 0.09], [-0.08, hips, 0.01], 0.085, 0.13],
-      [[-0.17, 0.06, 0], [-0.24, 0.035, 0.17], 0.048, 0.034],
-      // Pelvis, waist and ribs lean a little over the child.
-      [[-0.06, hips + 0.04, 0], [0.08, hips + 0.06, 0], 0.15, 0.15],
-      [[0, hips + 0.1, 0], [-0.01, 1.52, 0.02], 0.145, 0.115],
-      [[-0.01, 1.52, 0.02], [-0.02, 1.78, 0.03], 0.12, 0.15],
-      [[-0.17, 1.93, 0.02], [0.15, 1.93, 0.02], 0.075, 0.075],
-      [[-0.02, 1.95, 0.02], [-0.03, 2.1, 0.09], 0.062, 0.055],
-      // Her right arm falls across to the child's hand, her left stays wide.
-      [[-0.2, 1.93, 0.03], [-0.25, 1.55, 0.09], 0.065, 0.052],
-      [[-0.25, 1.55, 0.09], [-0.06, 1.22, 0.3], 0.05, 0.034],
-      [[-0.06, 1.22, 0.3], [-0.01, 1.14, 0.35], 0.036, 0.024],
-      [[0.18, 1.93, 0.03], [0.29, 1.56, 0.06], 0.065, 0.052],
-      [[0.29, 1.56, 0.06], [0.33, 1.2, 0.2], 0.05, 0.034],
-      [[0.33, 1.2, 0.2], [0.34, 1.1, 0.24], 0.036, 0.024],
-    ],
-    ball([-0.1, 1.76, 0.15], 0.075),
-    ball([0.06, 1.76, 0.15], 0.075),
-    ball([0.03, hips - 0.02, -0.11], 0.13),
-    ball([-0.07, hips - 0.02, -0.1], 0.13),
-    // Bowed head with the hair gathered behind.
-    ball([-0.04, 2.2, 0.13], 0.115, [0.88, 1.15, 1]),
-    ball([-0.03, 2.27, 0.05], 0.115),
-  )
-  const child = body(
-    0.05,
-    [
-      [[0.06, 0.08, 0.27], [0.08, 0.34, 0.29], 0.036, 0.052],
-      [[0.08, 0.34, 0.29], [0.1, 0.58, 0.27], 0.054, 0.082],
-      [[0.06, 0.03, 0.26], [0.05, 0.03, 0.37], 0.032, 0.026],
-      [[0.22, 0.08, 0.27], [0.21, 0.34, 0.31], 0.036, 0.052],
-      [[0.21, 0.34, 0.31], [0.18, 0.58, 0.28], 0.054, 0.082],
-      [[0.22, 0.03, 0.26], [0.24, 0.03, 0.37], 0.032, 0.026],
-      [[0.14, 0.64, 0.27], [0.13, 0.86, 0.28], 0.1, 0.09],
-      [[0.05, 0.93, 0.28], [0.22, 0.93, 0.28], 0.05, 0.05],
-      [[0.03, 0.94, 0.28], [-0.04, 1.08, 0.31], 0.04, 0.03],
-      [[0.24, 0.94, 0.28], [0.34, 1.09, 0.26], 0.04, 0.03],
-    ],
-    ball([0.12, 1.1, 0.29], 0.105, [0.94, 1.08, 1]),
-  )
-  return fuse(
-    model(mother, [-0.42, 0, -0.3], [0.44, 2.43, 0.46], 104, verdigris),
-    model(child, [-0.12, 0, 0.14], [0.42, 1.24, 0.46], 58, verdigris),
-    slab(0.03, -0.17, 0.08, 0.66, 0.175, 0.72, 0x9aa29a),
-  )
-}
-
 // The far bronze is only 60 pixels wide on the plate. A slight figure turns
 // to its left with both forearms held out, one leg crossing the other.
 function dancer() {
@@ -553,8 +496,6 @@ export function lambertStand(garden: Garden) {
       relief('lambert-slab', () => plinth(1.12, 0.22, 1.12), u, top - 0.22, v, 1, 1, 1, 0xffffff)
     }
     if (name === 'dancer') relief('lambert-dancer', dancer, u, top + 0.13, v, 1, 1, 1, 0xffffff)
-    if (name === 'mother')
-      relief('lambert-mother', motherAndChild, u + 0.18, top + 0.17, v - 0.35, 1, 1, 1, 0xffffff)
     if (name === 'draped') relief('lambert-draped', draped, u, top + 0.02, v, 1, 1, 1, 0xffffff, 20)
     if (name === 'bowl') relief('lambert-bowl', bowl, u, top + 0.02, v, 1, 1, 1, 0xffffff, 90)
   }

@@ -470,7 +470,7 @@ function block(
         const cut = westCuts[2]
         const support = new T.Box3(new T.Vector3(-5, 4, -depth), new T.Vector3(5, 4.98, -0.003))
         const dx = i * 2.24
-        b.panelAt(panel, m.fold, ivory, dx, 4.88, 0.003, castSize, cut, support, westBounds[2])
+        b.panelAt(panel, m.cast, ivory, dx, 4.88, 0.003, castSize, cut, support, westBounds[2])
         put(upperReturns[2], stucco, ivory, dx, 4.88, 0.003, castSize.x, castSize.y, castSize.z)
         for (let j = 0; j <= 20; j++) {
           const u = 0.07 + 0.201 * j,
@@ -526,7 +526,7 @@ function block(
           : new T.Box3(new T.Vector3(-reach, 3.79, -depth), new T.Vector3(reach, 6.09 - fall, -0.003))
       b.panelAt(
         panel,
-        m.fold,
+        m.cast,
         ivory,
         dx,
         y,

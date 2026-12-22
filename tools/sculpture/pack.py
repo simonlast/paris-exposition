@@ -10,7 +10,7 @@ name-normal.webp and name-shade.webp. src/sculpture.ts reads them.
 import argparse, struct, time
 import numpy as np, trimesh, xatlas, fast_simplification
 from PIL import Image
-from scipy import ndimage
+from scipy import fft, ndimage
 from scipy.spatial import cKDTree
 from skimage import measure
 
@@ -23,6 +23,32 @@ def log(*a):
 
 def caster(v, f):
     return trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(v, f, process=False), scale_to_box=False)
+
+
+def membrane(p, q, s):
+    """Smooth closed surface through oriented samples, by one Poisson solve."""
+    lo = p.min(0) - 24 * s
+    n = np.array([fft.next_fast_len(int(k), real=True) for k in np.ceil((p.max(0) - lo) / s) + 24])
+    at = tuple(((p - lo) / s).astype(int).T)
+    flat = np.ravel_multi_index(at, n)
+    count = np.bincount(flat, minlength=n.prod()).reshape(n).astype(np.float32)
+    k = [2 * np.pi * (fft.rfftfreq if a == 2 else fft.fftfreq)(n[a]).astype(np.float32) for a in range(3)]
+    k = [z.reshape([-1 if b == a else 1 for b in range(3)]) for a, z in enumerate(k)]
+    square = sum(z ** 2 for z in k)
+    square[0, 0, 0] = 1
+    total = 0
+    for a in range(3):
+        w = np.bincount(flat, q[:, a], n.prod()).reshape(n).astype(np.float32) / np.maximum(count, 1)
+        total = total + 1j * k[a] * fft.rfftn(w, workers=-1)
+    field = fft.irfftn(-total / square * np.exp(-0.5 * square), n, workers=-1).astype(np.float32)
+    v, f, _, _ = measure.marching_cubes(field, float(np.median(field[at])))
+    m = trimesh.Trimesh(lo + (v + 0.5) * s, f, process=False)
+    m = max(m.split(only_watertight=False), key=lambda c: c.area)
+    if m.volume < 0:
+        m.invert()
+    gp, gf = trimesh.sample.sample_surface(m, int(m.area / (s * s) * 32), seed=1)
+    log('membrane', n, len(m.faces))
+    return gp, m.face_normals[gf]
 
 
 def skin(v, f, cells=900, guide=None):
@@ -43,26 +69,38 @@ def skin(v, f, cells=900, guide=None):
     r[r.sum(1) > 1] = 1 - r[r.sum(1) > 1]
     p = tri[which, 0] + r[:, :1] * (tri[which, 1] - tri[which, 0]) + r[:, 1:] * (tri[which, 2] - tri[which, 0])
     q = fn[which]
+
+    def facing(p, q):
+        """Samples that reach open air, turned to face it."""
+        wall = np.zeros(n, bool)
+        wall[tuple(((p - lo) / s).astype(int).T)] = True
+        wall = ndimage.binary_dilation(wall, np.ones((3, 3, 3)))
+        # Raw skins have holes several cells wide. Flood past a thicker wall,
+        # then let the air back up to the skin.
+        region, _ = ndimage.label(~ndimage.binary_dilation(wall, np.ones((3, 3, 3)), iterations=2))
+        outside = ndimage.binary_dilation(region == region[0, 0, 0], np.ones((3, 3, 3)), iterations=2, mask=~wall)
+
+        def open_at(d):
+            return outside[tuple(np.clip(((p + d * s * q - lo) / s), 0, n - 1).astype(int).T)]
+        score = sum(open_at(d).astype(int) - open_at(-d).astype(int) for d in (2.5, 3.5, 5))
+        return wall, outside, score != 0, q * np.sign(score)[:, None]
+
+    def cover(gp, gn, k):
+        lost = cKDTree(p[::4]).query(gp, distance_upper_bound=(k + 1) * s, workers=-1)[0] > k * s
+        return np.vstack([p, gp[lost]]), np.vstack([q, gn[lost]])
+
     if guide:
+        # The coarse skin shows which side is out. The patch over each hole
+        # then grows from the fine skin's own rim, so it leaves no step.
         g = trimesh.Trimesh(*guide, process=False)
         gp, gf = trimesh.sample.sample_surface(g, int(g.area / (s * s) * 8), seed=1)
-        lost = cKDTree(p[::4]).query(gp, distance_upper_bound=5 * s, workers=-1)[0] > 4 * s
-        p, q = np.vstack([p, gp[lost]]), np.vstack([q, g.face_normals[gf[lost]]])
-        log('holes covered with', lost.sum(), 'samples')
-    wall = np.zeros(n, bool)
-    wall[tuple(((p - lo) / s).astype(int).T)] = True
-    wall = ndimage.binary_dilation(wall, np.ones((3, 3, 3)))
-    # Raw skins have holes several cells wide. Flood past a thicker wall, then
-    # let the air back up to the skin.
-    region, _ = ndimage.label(~ndimage.binary_dilation(wall, np.ones((3, 3, 3)), iterations=2))
-    outside = ndimage.binary_dilation(region == region[0, 0, 0], np.ones((3, 3, 3)), iterations=2, mask=~wall)
+        _, _, keep, turned = facing(*cover(gp, g.face_normals[gf], 4))
+        keep, turned = keep[:len(p)], turned[:len(p)]
+        p, q = p[keep], turned[keep]
+        p, q = cover(*membrane(p, q, 2 * s), 2.5)
+    wall, outside, keep, turned = facing(p, q)
+    p, q = p[keep], turned[keep]
     log('grid', n, 'samples', len(p))
-    # The side that reaches open air is out. Samples that reach none are inner shells.
-    def open_at(d):
-        return outside[tuple(np.clip(((p + d * s * q - lo) / s), 0, n - 1).astype(int).T)]
-    score = sum(open_at(d).astype(int) - open_at(-d).astype(int) for d in (2.5, 3.5, 5))
-    keep = score != 0
-    p, q = p[keep], q[keep] * np.sign(score[keep])[:, None]
     band = np.argwhere(ndimage.binary_dilation(wall, iterations=1))
     x = lo + (band + 0.5) * s
     d, i = cKDTree(p).query(x, k=10, workers=-1)
