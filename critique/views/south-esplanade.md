@@ -2277,6 +2277,36 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · be
 
 **Next:** The gate piers and lattice across the foreground are dark grey blank boxes with many-sided drums on top. The plate has pale painted piers with densely carved panels, domed jars with a carved zigzag band, and light lattice panels with dark solid bases. Ours stand too near the middle and hide the reliefs.
 
+## CNAM-II-74
+
+**Copenhagen porcelain · Both pavilions** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-74.webp" width="300" alt="Photograph CNAM-II-74"> |  |
+| Outline score |  |
+
+**release 20 with new signs, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The foreground is a tall, continuous meadow of repeated daisies. The photograph has separate low, dark clumps with gaps, and a packed bank of pots beside the steps.
+2. The forecourt is uniform beige grit. The photograph shows rows of rectangular slabs and long joints with wear.
+3. The great curved window has no reflections, so its bars look like an empty cage. The photograph has deep darks with a large dark reflected mass, and a tall pale lattice panel at its right end.
+4. A potted ball shrub on a pedestal and an orange fence stand in front of the right pavilion. The photograph shows a low, dense border of flowers and dark lawn there.
+5. The door has a thick, flat green frame and brown bars on both leaves. The photograph shows slim, panelled framing with a deep dark head, and bars only on the right leaf.
+6. The ornaments on the roof edge are thin straight struts. The photograph has small tulip-like palmettes with several curved stems.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 great curved window | fail | fail | Empty cage without reflections |
+| 02 door steps and rails | fail | fail | Flat green box for a frame |
+| 03 roof edge and palmettes | fail | fail | Thin straight struts |
+| 04 buildings beyond | fail | fail | Pedestal, shrub and orange fence in the way |
+| 05 paving and forecourt | fail | fail | Grit without a joint, tall daisies |
+
+**Next:** The foreground is a tall, continuous meadow of repeated daisies. The photograph has separate low, dark clumps with gaps, and a packed bank of pots beside the steps.
+
 ## A45549S
 
 **Mulhouse · Flower border** · matters 3 of 5

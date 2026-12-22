@@ -17892,5 +17892,69 @@
    }
   ],
   "pictures": []
+ },
+ "CNAM-II-74": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The foreground is a tall, continuous meadow of repeated daisies. The photograph has separate low, dark clumps with gaps, and a packed bank of pots beside the steps.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release 20 with new signs",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The foreground is a tall, continuous meadow of repeated daisies. The photograph has separate low, dark clumps with gaps, and a packed bank of pots beside the steps.",
+     "The forecourt is uniform beige grit. The photograph shows rows of rectangular slabs and long joints with wear.",
+     "The great curved window has no reflections, so its bars look like an empty cage. The photograph has deep darks with a large dark reflected mass, and a tall pale lattice panel at its right end.",
+     "A potted ball shrub on a pedestal and an orange fence stand in front of the right pavilion. The photograph shows a low, dense border of flowers and dark lawn there.",
+     "The door has a thick, flat green frame and brown bars on both leaves. The photograph shows slim, panelled framing with a deep dark head, and bars only on the right leaf.",
+     "The ornaments on the roof edge are thin straight struts. The photograph has small tulip-like palmettes with several curved stems."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 great curved window",
+      "real": false,
+      "true": false,
+      "worst": "Empty cage without reflections"
+     },
+     {
+      "name": "02 door steps and rails",
+      "real": false,
+      "true": false,
+      "worst": "Flat green box for a frame"
+     },
+     {
+      "name": "03 roof edge and palmettes",
+      "real": false,
+      "true": false,
+      "worst": "Thin straight struts"
+     },
+     {
+      "name": "04 buildings beyond",
+      "real": false,
+      "true": false,
+      "worst": "Pedestal, shrub and orange fence in the way"
+     },
+     {
+      "name": "05 paving and forecourt",
+      "real": false,
+      "true": false,
+      "worst": "Grit without a joint, tall daisies"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
