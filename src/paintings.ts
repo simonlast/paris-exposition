@@ -21,6 +21,10 @@ type Surface = {
   cut?: boolean
   // Canvas with a little sheen, in place of paint on trowelled lime.
   oil?: boolean
+  // Glazed mosaic, which shines more than paint.
+  glaze?: boolean
+  // Every other repeat is turned over, for a pattern without a natural join.
+  mirror?: boolean
 }
 const hangings: Hanging[] = []
 
@@ -126,14 +130,14 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
       uv.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y))
     const map = new T.Texture(standIn(finish.tone))
     if (!finish.cut) map.colorSpace = T.SRGBColorSpace
-    if (shape) map.wrapS = map.wrapT = T.RepeatWrapping
+    if (shape) map.wrapS = map.wrapT = finish.mirror ? T.MirroredRepeatWrapping : T.RepeatWrapping
     map.anisotropy = 8
     map.needsUpdate = !!map.image
     const material = new T.MeshStandardMaterial({
       map,
       normalMap: plaster.normalMap,
       normalScale: finish.oil ? new T.Vector2(0.14, 0.14) : new T.Vector2(0.4, 0.4),
-      roughness: finish.oil ? 0.78 : 0.93,
+      roughness: finish.glaze ? 0.42 : finish.oil ? 0.78 : 0.93,
     })
     material.customProgramCacheKey = () =>
       finish.cut ? 'sgraffito' : finish.oil ? 'canvas' : 'painting'

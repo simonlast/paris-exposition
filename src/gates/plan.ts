@@ -11,6 +11,8 @@ export const gatePlan = {
   'Porte Université-Fabert': { x: -123.16, z: 296.84, bearing: 90 },
   // Rue Fabert, facing the rue Saint-Dominique. A47249S on the plan of the hall.
   'Porte Saint-Dominique-Fabert': { x: -125.3, z: 431.6, bearing: 90 },
+  // Rue de Constantine. A45673S on the plan of the patio.
+  'Porte Saint-Dominique-Constantine': { x: 117, z: 413.3, bearing: -91.2 },
 }
 export type Gate = keyof typeof gatePlan
 
@@ -51,6 +53,24 @@ const blocks: Record<Gate, readonly Box[]> = {
     [-10.1, 10.1, -46.7, -38.9],
     [-7.1, 0.2, -60.8, -55.3],
   ],
+  'Porte Saint-Dominique-Constantine': [
+    // Hall and its flower stands.
+    [-9, 9, -48.9, -8.5],
+    [-4.9, -3.4, -8.5, -7.4],
+    [3.4, 4.9, -8.5, -7.4],
+    // Screen on the street, open at the arch, and the walls beside it.
+    [-13.8, -3.1, -1.5, -0.2],
+    [3.1, 13.8, -1.5, -0.2],
+    [-4.3, -3.2, -0.2, 0.7],
+    [3.2, 4.3, -0.2, 0.7],
+    // Beam piers, pools and bowls.
+    [-8.4, -7.7, -8.6, -8.1],
+    [7.7, 8.4, -8.6, -8.1],
+    [-12.3, -7.8, -6.7, -2.3],
+    [7.8, 12.3, -6.7, -2.3],
+    [-15.1, -12.3, -5.6, -3.4],
+    [12.3, 15.1, -5.6, -3.4],
+  ],
 }
 const reach = 62
 export function gatesHit(x: number, z: number, pad: number) {
@@ -86,5 +106,6 @@ export const moves: Record<string, Move> = {
   '22': middle('Porte Université-Constantine', -1.2, -30.35, 32.9, 16.4, 8.2),
   '23': middle('Porte Université-Fabert', 0, -28.9, 48.3, 16.8, 8.2),
   '21': middle('Porte Saint-Dominique-Fabert', 0, -27.6, 55.3, 17.7, 9.2),
+  '20': middle('Porte Saint-Dominique-Constantine', 0, -28.6, 40.1, 17.6, 7.4),
 }
-export const solids: Record<string, Solid[]> = { '22': [], '23': [], '21': [] }
+export const solids: Record<string, Solid[]> = { '22': [], '23': [], '21': [], '20': [] }
