@@ -277,18 +277,19 @@ function doorLantern() {
   g.name = 'glazed-lantern'
   return g
 }
-// A twin of the avenue's concrete posts stood behind the lawn north of the
-// Louvre. In A45560S its height fits only here, where a dot stands in the air
-// photograph. Its arms follow the kerb.
-export const lawnPost = { x: -41, z: 255.57 }
+// A twin of the avenue's concrete posts at the kerb before La Maîtrise. A47976 gives
+// its line and its height. In May and June 1925 one stood at -41, 255.6 instead, in the
+// air photograph and in A45560S. A47976, of September, looks right across that spot and
+// has none, so ours follows September.
+export const lawnPost = { x: 24.5, z: 245 }
 // Another of the lamps with a single lantern stands on the walk south of
 // Lambert's western garden. A45591S shows it whole, and no lamp of three
 // lights near it.
 export const gardenLamp = { x: -11.6, z: 197, size: 0.945 }
 const foot = ({ x, z, size }: typeof gardenLamp) => [x, groundHeight(x, z), z, size, size, size] as const
 export function avenueLamps() {
-  relief('avenue-post', post, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
-  relief('avenue-bowls', bowls, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, -35)
+  relief('avenue-post', post, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, 110)
+  relief('avenue-bowls', bowls, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, 110)
   relief('door-post', doorPost, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)

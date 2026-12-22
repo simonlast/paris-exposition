@@ -90,6 +90,8 @@ const bowed: Solid[] = [
   { x: 0, z: 0, w: hall.long - 0.84, d: hall.deep },
   { x: 0, z: 0, w: hall.long, d: 6.5 },
 ]
+// Steps before the street doors. A47092S was taken from beside them.
+const steps = (s: number): Solid[] => [{ x: s * 11, z: 0, w: 1.6, d: 6.4 }]
 export const solids: Record<string, Solid[]> = {
   '37a': [
     ...grown(urns.map(({ x, z }) => ({ x, z, w: 2 * garden.plinth, d: 2 * garden.foot }))),
@@ -120,8 +122,8 @@ export const solids: Record<string, Solid[]> = {
     { x: 0, z: piers.z, w: 27.4, d: 0.28 },
     { x: middle.x, z: middle.z, r: fountain.arm },
   ],
-  '37E': bowed,
-  '37W': bowed,
+  '37E': [...bowed, ...steps(1)],
+  '37W': [...bowed, ...steps(-1)],
   '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),
   '18': [
     { x: 0, z: -1.12, w: 14.2, d: 16.1 },

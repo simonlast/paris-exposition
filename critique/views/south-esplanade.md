@@ -1643,6 +1643,17 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46211S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46211S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46211S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46211S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 58 | 58 | 43 | 44 |  |
 
+## A47065X
+
+**Sèvres · The garden and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| Outline score |  |
+
+**Next:** The cones are broader than in the plate, and the pools have no lilies yet.
+
 ## A47066
 
 **Sèvres · The fountain and the east hall** · matters 5 of 5
@@ -1729,6 +1740,17 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 77 | 77 | 78 | 77 |  |
+
+## A47976
+
+**Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47976.webp" width="300" alt="Photograph A47976"> |  |
+| Outline score |  |
+
+**Next:** The drawing in the oval, and what shows behind the glass of the doors.
 
 ## A47983
 

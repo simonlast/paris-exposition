@@ -26,7 +26,8 @@ const wide = hall.long / 2,
   half = hall.deep / 2
 const lip = 4.4,
   top = 5.6,
-  dado = 2.6
+  dado = 2.6,
+  brim = 0.2
 const bronze = 0x4a3f30
 type P2 = [x: number, z: number]
 // Eight sides, the two ends bowed. South face first, then round by the east.
@@ -114,20 +115,25 @@ const mouth = { half: 1.52, turn: 0.3, field: 1.82, relief: 4.22, up: 2.75 }
 // The bowed line of a front, out from the middle of the hall.
 const bow = (z: number) => wide + 0.42 * (1 - Math.min(1, (z / (half - hall.cut[1])) ** 2))
 function shell(side: number) {
-  const inPorch = (x: number, _z: number) => x < -wide + 0.02
+  // The bowed fronts are made apart. A47976 shows the cut corners smooth.
+  const front = (x: number, _z: number) => Math.abs(x) > wide - 0.02
+  const long = (x: number, z: number) => front(x, z) || Math.abs(z) > half - 0.02
+  const cut = (x: number, z: number) => front(x, z) || !long(x, z)
   const face = outline(),
     edge = outline(0.36),
     inner = outline(-0.24)
   const g = fuse(
-    along(face, 0, dado + 0.05, lip, 0.009, inPorch),
-    along(outline(0.03), dado, dado + 0.05, lip, 0, inPorch),
-    along(face, dado, lip, lip, 0, inPorch),
+    along(face, 0, dado + 0.05, lip, 0.009, cut),
+    along(outline(0.03), dado, dado + 0.05, lip, 0, cut),
+    along(face, dado, lip, lip, 0, cut),
+    along(face, 0, lip, lip, 0, long),
     // The ledge throws the shadow line; the fascia stands flush with the wall.
-    along(edge, lip, lip + 0.1, lip + 0.1),
-    gardenFront(),
+    along(edge, lip, lip + brim, lip + brim),
+    openFront(true),
+    openFront(false).rotateY(Math.PI),
     plate(edge, lip, 0xcfc8b9, true),
-    plate(edge, lip + 0.1, 0xe6e0d3),
-    along(outline(0.02), lip + 0.1, top, top),
+    plate(edge, lip + brim, 0xe6e0d3),
+    along(outline(0.02), lip + brim, top, top),
     along([...inner].reverse(), top - 0.42, top, top),
     plate(inner, top - 0.42, 0x8d897f),
   )
@@ -145,13 +151,14 @@ function shell(side: number) {
   )
   return fuse(g, cap)
 }
-// The front toward the garden, with the holes for the mouth and the two reliefs.
-function gardenFront() {
+// A bowed front with its mouth, and toward the garden the holes for the two reliefs.
+// A47976 shows the street front of the west hall as its twin.
+function openFront(court: boolean) {
   const end = half - hall.cut[1]
   const free = (z: number, y: number) => {
     const off = Math.abs(z)
     let d = off - mouth.half - mouth.field + 0.01
-    for (const s of both) {
+    for (const s of court ? both : []) {
       const q = Math.hypot((z - s * mouth.relief) / oval.w, (y - mouth.up) / oval.h)
       d = Math.min(d, (q - 0.972) * oval.w)
     }
@@ -198,7 +205,7 @@ function gardenFront() {
         19,
         (u, v) => {
           const { p, n: out } = path((s > 0 ? 1 - u : u) * total * pitch)
-          const lift = 0.016 * (Math.abs(Math.sin(Math.PI * u * total)) ** 0.6 - 0.6)
+          const lift = 0.012 * (Math.abs(Math.sin(Math.PI * u * total)) ** 0.6 - 0.6)
           return [p[0] + out[0] * lift, lip * v, p[1] + out[1] * lift]
         },
         () => 0xffffff,
@@ -220,7 +227,7 @@ function gardenFront() {
         mix(
           mix(0xe4dccd, 0xc8bfae, own),
           groove ? 0xa79e8d : joint ? 0xf1ebdf : 0xddd5c5,
-          groove ? 0.7 : joint ? 0.5 : 0,
+          groove ? 0.4 : joint ? 0.4 : 0,
         ),
       )
       tone.multiplyScalar(1 - 0.12 * ease(3, 0, v) * noise(reed, v))
@@ -315,31 +322,110 @@ function openPorch(side: number) {
       90,
     )
 }
-// A turned profile without the corners between its points.
-function round(p: P2[]) {
-  const line = new T.SplineCurve(p.map(([r, y]) => new T.Vector2(r, y)))
-  return line.getPoints(p.length * 4).map((q): P2 => [Math.max(0, q.x), q.y])
-}
-// A blue stoneware vase on a square post at the edge of the pool, before each relief.
-function vase(x: number, z: number) {
-  const y = garden.floor * fit.scale
-  relief(
-    'sevres-post',
-    () =>
-      fuse(
-        slab(0, 0, 0, 0.4, 1.06, 0.4, (a, b, c) =>
-          mix(0xece7dc, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
+// The street side. A47976 shows the northern half of the west hall's: four steps up to
+// a dark opening, and beside it an oval over a white post without a vase. The drawing
+// in the oval can't be read there, so it stays a plain disc within its line. The other
+// half and the east hall repeat it. No plate shows a room behind, so the doors are shut.
+function streetSide() {
+  const y = garden.floor * fit.scale,
+    w = mouth.half,
+    face = bow(0)
+  for (let i = 0; i < 4; i++) {
+    const out = 0.35 * (i + 1),
+      x0 = face - 0.7
+    box((x0 + face + out) / 2, 0, 0, face + out - x0, y * (1 - i / 4), 2 * (w + 0.3 + 0.5 * i), 0xd6d0c2)
+  }
+  const x = face - 0.62,
+    leaf = w / 2
+  box(x - 0.06, y, 0, 0.05, lip - y, 2 * w + 0.7, 0x1b1c1c)
+  box(x, lip - 0.09, 0, 0.09, 0.1, 2 * w, bronze)
+  box(x, 3.2, 0, 0.08, 0.08, 2 * w, bronze)
+  for (let i = -2; i < 2; i++) {
+    const z = (i + 0.5) * leaf
+    backedPane(x - 0.02, y + 0.75, z, 0.02, lip - y - 0.8, leaf - 0.05, 0x262b2a)
+    box(x, y, z, 0.05, 0.75, leaf - 0.02, bronze)
+    for (const s of both) box(x, y, z + s * (leaf / 2 - 0.03), 0.07, lip - y, 0.055, bronze)
+  }
+  for (const s of both) {
+    const z = s * mouth.relief,
+      slope = (0.84 * z) / (half - hall.cut[1]) ** 2
+    relief(
+      'sevres-oval',
+      () =>
+        sheet(
+          72,
+          24,
+          (u, v) => {
+            const a = u * 2 * Math.PI,
+              groove = Math.exp(-(((v - 0.93) / 0.012) ** 2))
+            return [
+              -oval.w * v * Math.cos(a),
+              oval.h * v * Math.sin(a),
+              0.012 * Math.min(1, (1 - v) * 30) - 0.012 * groove,
+            ]
+          },
+          (px, py) => mix(wash(px + 3, py + 2, 9), 0xf4efe5, 0.35),
         ),
-        slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xece7dc),
-      ),
+      bow(z) - 0.004,
+      mouth.up,
+      z,
+      1,
+      1,
+      1,
+      0xffffff,
+      -90 + (Math.atan(slope) * 180) / Math.PI,
+    )
+    relief('sevres-post', post, bow(z) + 0.32, 0, z, 1.08, 1.6 / 1.08, 1.08, 0xffffff)
+  }
+}
+// The roof light stands on a course of its own, and its sides lean in. A47976 gives its
+// heights from the street, and A47065X shows the same block from the garden.
+function attic() {
+  const x = 0.35
+  box(x, top - 0.42, 0, 8.54, 1.02, 8.54, 0xe4dfd3)
+  relief(
+    'sevres-attic',
+    () => {
+      const [a, b, h] = [3.75, 3.23, 1]
+      const side = sheet(
+        12,
+        4,
+        (u, v) => {
+          const r = a + (b - a) * v
+          return [(2 * u - 1) * r, h * v, r]
+        },
+        (px, py) => wash(px + 5, py, h),
+      )
+      return fuse(...[0, 1, 2, 3].map((i) => side.clone().rotateY((i * Math.PI) / 2)))
+    },
     x,
-    y,
-    z,
+    top + 0.6,
+    0,
     1,
     1,
     1,
     0xffffff,
   )
+  backedPane(x, top + 1.52, 0, 6.4, 0.05, 6.4, 0xaab4b1)
+  for (let i = -4; i <= 4; i++) box(x + i * 0.79, top + 1.54, 0, 0.05, 0.07, 6.4, 0xd9d4c8)
+}
+// A turned profile without the corners between its points.
+function round(p: P2[]) {
+  const line = new T.SplineCurve(p.map(([r, y]) => new T.Vector2(r, y)))
+  return line.getPoints(p.length * 4).map((q): P2 => [Math.max(0, q.x), q.y])
+}
+function post() {
+  return fuse(
+    slab(0, 0, 0, 0.4, 1.06, 0.4, (a, b, c) =>
+      mix(0xece7dc, 0xc9c2b3, 0.4 * noise(a * 5 + c * 4, b * 4) + 0.3 * ease(0.2, 0, b)),
+    ),
+    slab(0, 1.05, 0, 0.42, 0.03, 0.42, 0xece7dc),
+  )
+}
+// A blue stoneware vase on a square post at the edge of the pool, before each relief.
+function vase(x: number, z: number) {
+  const y = garden.floor * fit.scale
+  relief('sevres-post', post, x, y, z, 1, 1, 1, 0xffffff)
   relief(
     'sevres-vase',
     () => {
@@ -400,8 +486,9 @@ export function sevresHall(side: number) {
   group(0, 0, 0, side > 0 ? 0 : 180, () => {
     relief('sevres-shell' + side, () => shell(side), 0, 0, 0, 1, 1, 1, 0xffffff)
     openPorch(side)
+    streetSide()
     // Roof lights of the air photograph. None shows above the fascia from the
-    // ground. The stepped roof behind them in A45583S stands further north.
+    // ground, but for the large one of the west hall.
     if (side > 0) {
       skylight(-2.35, -0.3, 7.2, 3.1)
       skylight(-2.3, 4.6, 5.8, 3.2)
@@ -409,8 +496,7 @@ export function sevresHall(side: number) {
       for (const z of [-4.4, 4.7]) skylight(5.4, z, 3.5, 2.8)
       skylight(-7.3, -3.9, 2, 2)
     } else {
-      box(0.35, top - 0.42, 0, 8.3, 0.3, 8.3, 0xe4dfd3)
-      skylight(0.35, 0, 7.1, 7.1)
+      attic()
       for (const u of both) for (const v of both) skylight(0.35 + u * 6.4, v * 5, 2.4, 2.3, 45)
       for (const v of both) skylight(0.35, v * 5.75, 4.6, 2.1)
     }
