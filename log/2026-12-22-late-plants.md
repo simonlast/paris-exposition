@@ -12,7 +12,7 @@
 ## Did not work
 
 - Compiling the shaders from the first second, in a context of their own. On a hosted Mac, with every shader new to it, the first picture came after 116 instead of 117 seconds and 100 instead of 94: compiling took the cores that building needs. `node tools/earlyShaders.mjs` repeats the test.
-- Compiling only what the opening view shows. It shows nearly all: 8 of the 35 programs it does not draw are large. Fewer programs are the way.
+- Compiling only what the opening view shows. It uses 101 of the 136 programs made ready for it. Leaving out what stands behind buildings spared 4, and of the 31 others only 8 are large. Fewer programs are the way.
 - Tighter packing of the ready-made shapes. Stronger zipping saves a tenth, and only a tenth of the corners occur twice.
 
 ## Open
