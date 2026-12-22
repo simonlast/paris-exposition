@@ -85,10 +85,14 @@ function cityTrees() {
 const inCourt = ([, , height]: number[]) => height < 0
 const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
 
+// The avenue outside the main gate is lined with trees today. Postcard 696
+// looks down on it in 1925 and shows open road and lawn.
+const clearedAvenue = ([x, z]: number[]) => z < -205 && Math.abs(x) < 20
+
 // A visitor can walk up to these, so they join the fully modelled trees.
 export const parkTrees = (): Planting[] =>
   cityTrees()
-    .filter(nearby)
+    .filter((t) => nearby(t) && !clearedAvenue(t))
     // Postcard 696 shows the crowns of a row meeting.
     .map(([x, z, height, r]) => ({ x, z, height, angle: r * 40, width: 1.05 + 0.3 * r, within: true }))
 
