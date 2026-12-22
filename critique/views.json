@@ -16418,6 +16418,32 @@
       "worst": "No setts, no rails, chairs missing"
      }
     ]
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The mast stands too far right, across the tall tower; in the photograph it stands between the gate and the tower and leaves the tower clear",
+     "Solid bright green trees hide the long glass roof of the Grand Palais; the photograph shows thin brownish crowns with the ribbed roof through them",
+     "The pediment of the Grand Palais has shifted into the open, with a tall cartouche that the photograph does not show there",
+     "The screen's arches are looser than the photograph's dense ones, and its openings are pale instead of dark",
+     "The gate's relief is soft like wax",
+     "The road is a blurred even sheet without setts, tram rails or gutter",
+     "The mast's posts are too thick and smooth like plastic; the photograph's paint is faceted, faded and scuffed",
+     "Towers are one even tone, without the beaded sparkle of the crowns"
+    ],
+    "holds": "The screen now has depth and the arch of the palace its carving, in warm light with soft tree shadows; but the skyline of the older version was nearer to the photograph"
    }
   ],
   "pictures": [

@@ -166,6 +166,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "Bright paper-star leaves, lit evenly under a thick crown"
+      },
+      "A47920": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Solid, vivid green trees, then the blank road"
       }
     },
     "walk": {

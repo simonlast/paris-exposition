@@ -1639,6 +1639,19 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 05 barrier post and flag | fail | fail | Fat plastic orange posts |
 | 06 road and small things | fail | fail | No setts, no rails, chairs missing |
 
+**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The mast stands too far right, across the tall tower; in the photograph it stands between the gate and the tower and leaves the tower clear
+2. Solid bright green trees hide the long glass roof of the Grand Palais; the photograph shows thin brownish crowns with the ribbed roof through them
+3. The pediment of the Grand Palais has shifted into the open, with a tall cartouche that the photograph does not show there
+4. The screen's arches are looser than the photograph's dense ones, and its openings are pale instead of dark
+5. The gate's relief is soft like wax
+6. The road is a blurred even sheet without setts, tram rails or gutter
+7. The mast's posts are too thick and smooth like plastic; the photograph's paint is faceted, faded and scuffed
+8. Towers are one even tone, without the beaded sparkle of the crowns
+
 **Next:** The metal screens on the right are thin curled ribbons, beige on beige. The photograph shows flat, broad-stemmed fountain arches, crisp against dark openings.
 
 ## A47993
