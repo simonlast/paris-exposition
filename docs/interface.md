@@ -6,7 +6,7 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - The surface is the floor: paving, steps, or the river. Low down, walls and edges stop you. Higher up you pass over them. Speed grows evenly with height (`pace`).
 - A click anywhere goes there and ends at eye level. On the ground it is a fast walk around buildings (`src/route.ts`), and from the air a flight. Any input stops it. Orbs keep their own click.
 - There is no map page. The highest point (`summit` in `src/flight.ts`) shows the whole site, and old map links open there.
-- `npm run test:flicker` draws the climb frame by frame and fails if surfaces fight or switch. Aloft, the near plane must rise with the eye, or distant surfaces lose their depth.
+- `npm run test:flicker` rises at six places and walks towards thirteen things, and fails where the picture is restless. Add a place in one line in `tests/flickerSpots.mjs`. While moving, `src/renderer/steady.ts` blends each frame with the last. Aloft, the near plane must rise with the eye, or distant surfaces lose their depth.
 - “Go here” opens at the photograph's own spot, height, direction and lens. The lens widens to the usual view with the first movement.
 - Every photo orb opens the same viewer: photograph on the left, scene on the right. Orbs are flat, faint circles with no shading, and the photograph opens 16 px clear of them. Simon turned down glowing balls, glass bubbles, shaded balls and a white ring.
 - A plain visit opens on the 1925 poster in `index.html` (`tools/posterFoot.py` adds the bottom border the original never had), and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.

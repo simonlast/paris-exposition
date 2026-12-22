@@ -1,5 +1,6 @@
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
+import { squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
@@ -14,6 +15,34 @@ gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,
 // Reconstruct metric camera-space positions, including the plate's lens shift.
 // The pixel read from each block of four by four.
 const reach = 2
+// The contact shade around a pixel, smoothed over its own surface.
+const contactShade = `
+   vec3 point(vec2 u){
+    float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
+    return vec3(ray.xy*u+ray.zw,-1.)*z;
+   }
+   // Average the block of four by four in which every turn of the samples occurs
+   // once. On a flat face one over the depth is linear across the screen. A pixel
+   // off the plane of this one lies on another face and stays out.
+   float settled(){
+    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(shade,0)-1;
+    vec2 here=texelFetch(shade,at,0).xy;
+    if(here.y<1./160.)return 1.;
+    float l=here.y-texelFetch(shade,max(at-ivec2(1,0),ivec2(0)),0).y;
+    float r=texelFetch(shade,min(at+ivec2(1,0),last),0).y-here.y;
+    float d=here.y-texelFetch(shade,max(at-ivec2(0,1),ivec2(0)),0).y;
+    float u=texelFetch(shade,min(at+ivec2(0,1),last),0).y-here.y;
+    vec2 slope=vec2(abs(l)<abs(r)?l:r,abs(d)<abs(u)?d:u);
+    float sum=here.x,count=1.;
+    for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){
+     if(x==0&&y==0)continue;
+     vec2 other=texelFetch(shade,clamp(at+ivec2(x,y),ivec2(0),last),0).xy;
+     float same=step(abs(other.y-here.y-dot(slope,vec2(x,y))),.006*here.y);
+     sum+=other.x*same;count+=same;
+    }
+    return sum/count;
+   }
+`
 export function contactPass() {
   const target = new T.WebGLRenderTarget(1, 1, {
     ...viewTarget,
@@ -43,6 +72,9 @@ export function contactPass() {
     shade: { value: shade.texture },
     coarse: { value: coarse.texture },
     frame: { value: target.texture },
+    // The same picture and its contact shade, steadied over the last frames.
+    steady: { value: target.texture },
+    crisp: { value: 0 },
     zBuffer: { value: target.depthTexture },
     ray: { value: new T.Vector4() },
     depth: { value: new T.Vector2() },
@@ -95,35 +127,12 @@ export function contactPass() {
     return seen/28.*sun.w*(1.-smoothstep(0.,.16,length(past)));
   }
   void main(){ iris=walk>0.?adapt():1.;glare=walk>0.?unveiled():0.;iris*=1.-.42*glare;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-      fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
+      fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
-   vec3 point(vec2 u){
-    float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
-    return vec3(ray.xy*u+ray.zw,-1.)*z;
-   }
-   // Average the block of four by four in which every turn of the samples occurs
-   // once. On a flat face one over the depth is linear across the screen. A pixel
-   // off the plane of this one lies on another face and stays out.
-   float settled(){
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(shade,0)-1;
-    vec2 here=texelFetch(shade,at,0).xy;
-    if(here.y<1./160.)return 1.;
-    float l=here.y-texelFetch(shade,max(at-ivec2(1,0),ivec2(0)),0).y;
-    float r=texelFetch(shade,min(at+ivec2(1,0),last),0).y-here.y;
-    float d=here.y-texelFetch(shade,max(at-ivec2(0,1),ivec2(0)),0).y;
-    float u=texelFetch(shade,min(at+ivec2(0,1),last),0).y-here.y;
-    vec2 slope=vec2(abs(l)<abs(r)?l:r,abs(d)<abs(u)?d:u);
-    float sum=here.x,count=1.;
-    for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){
-     if(x==0&&y==0)continue;
-     vec2 other=texelFetch(shade,clamp(at+ivec2(x,y),ivec2(0),last),0).xy;
-     float same=step(abs(other.y-here.y-dot(slope,vec2(x,y))),.006*here.y);
-     sum+=other.x*same;count+=same;
-    }
-    return sum/count;
-   }
+   ${contactShade}
+   ${squeezing}
    // About four percent of the light spreads widely around bright sky and
    // sunlit stone. Four rotated taps hide the blocks of each small level.
    vec3 veil(float seed){
@@ -169,12 +178,20 @@ export function contactPass() {
    }
    void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-    vec3 source=texture2D(frame,st).rgb;
+    vec4 held=textureLod(steady,st,0.);
+    vec3 source=held.rgb;
+    if(crisp>0.){
+     // Reading the last frame between its pixels softens the picture a little.
+     vec3 side=.25*(squeeze(textureLod(steady,st+vec2(pixels.x,0.),0.).rgb)+squeeze(textureLod(steady,st-vec2(pixels.x,0.),0.).rgb)
+      +squeeze(textureLod(steady,st+vec2(0.,pixels.y),0.).rgb)+squeeze(textureLod(steady,st-vec2(0.,pixels.y),0.).rgb));
+     vec3 c=squeeze(source);
+     source=expand(clamp(c+crisp*(c-side),vec3(0.),vec3(.975)));
+    }
     vec3 rgb=source;
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=mix(settled(),1.,lit*.7);
+     rgb*=mix(walk>0.?held.a:settled(),1.,lit*.7);
     }
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
@@ -292,6 +309,7 @@ export function contactPass() {
     }),
   )
   reduce.frustumCulled = false
+  const steady = steadyPass(uniforms, contactShade)
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -338,6 +356,15 @@ export function contactPass() {
       shade.setSize(width, height)
       renderer.setRenderTarget(shade)
       renderer.render(occlude, screen)
+    }
+    // A photograph is compared as a single exact frame.
+    if (walk) {
+      uniforms.steady.value = steady.render(renderer, camera, width, height)
+      uniforms.crisp.value = steady.crisp()
+    } else {
+      steady.reset()
+      uniforms.crisp.value = 0
+      uniforms.steady.value = target.texture
     }
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)
