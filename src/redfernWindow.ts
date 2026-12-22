@@ -1,3 +1,4 @@
+import { displayCase, shopCases } from './displayCases.ts'
 import type { BufferGeometry } from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
@@ -24,7 +25,15 @@ export function redfernWindow(put: Put, m: Finishes, cube: BufferGeometry, plane
   box(0, 0.079, -0.762, 5.496, 0.186, 1.524, metal)
   // Neither June plate resolves what stood inside.
   const opening = { left: -2.69, right: 2.69, bottom: 0.3, top: 3.33 }
-  emptyRoom(put, m, { left: -2.69, right: 2.69, floor: 0.2, ceiling: 3.34, depth: 1.5, opening })
+  const lit = emptyRoom(put, m, {
+    left: -2.69,
+    right: 2.69,
+    floor: 0.2,
+    ceiling: 3.34,
+    depth: 1.5,
+    opening,
+  })
+  displayCase(put, m, cube, shopCases.redfern, lit.key, lit.light)
   for (const s of [-1, 1]) {
     box(s * 2.29, 1.695, -0.03, 0.105, 3.39, 0.117, metal, m.bronze)
     box(s * 2.29, 1.273, 0.024, 0.032, 2.087, 0.025, fillet, m.bronze)

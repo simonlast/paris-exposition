@@ -180,6 +180,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   const on = (l: number, r: number, far: number, near: number) =>
     u > l - pad && u < r + pad && v > far - pad && v < near + pad
   if (ref === '106') {
+    const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
       on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
     return (
@@ -188,14 +189,15 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(1.85, 4.2, -28.1, -5.4) ||
       on(-5.8, 4.2, -28.1, -27.9) ||
       on(-7, -5.8, -14.6, -9.1) ||
-      on(-2.2, -1.12, -5.4, -2.65) ||
-      on(1.12, 2.7, -5.4, -2.65) ||
+      // Doors as wide as an arm's length need no more than a shoulder of room.
+      on(-2.2 + tight, -1.12 - tight, -5.4, -2.65) ||
+      on(1.12 + tight, 2.7, -5.4, -2.65) ||
       on(-6.3, -2.2, -5.4, -2.9) ||
       on(-6.3, -6.1, -2.9, 3) ||
       on(-2.4, -2.2, -2.9, 2.95) ||
       on(2.6, 4.25, -5.1, -3.2) ||
-      foot(0, 2.1, 0.2, 0.8) ||
-      foot(0, -2.1, 0.2, 0.8) ||
+      foot(0, 2.1, 0.2 - 2 * tight, 0.8) ||
+      foot(0, -2.1, 0.2 - 2 * tight, 0.8) ||
       foot(1.77, 0, 0.8, 0.2) ||
       foot(-1.77, 0, 0.8, 0.2)
     )

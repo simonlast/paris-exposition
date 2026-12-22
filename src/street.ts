@@ -445,7 +445,7 @@ function block(
     if (side > 0) {
       const arched = sign < 0 && outer && index === 0
       // A hair inside the returns of the front, which end in the same plane.
-      return arched ? { ...plain, along: -0.45, half: 1.364, top: 3.4, pane: eastPane } : plain
+      return arched ? { ...plain, along: -0.45, half: 1.362, top: 3.392, pane: eastPane } : plain
     }
     if (sign < 0) return !outer && index === 2 ? { ...plain, along: -0.45, half: 1.955 } : plain
     const along = outer ? quayShift(index) : shopShift(index)
@@ -758,6 +758,18 @@ function block(
     redfernWindow(put, m, cube, plane)
     redfern(put, m, cube, socket)
   }
+  // The shops without a photograph that fill the end of a row.
+  function endOf(z: number) {
+    const all: [string, number, number][] = [
+      ['hebrard', 1, -64.1],
+      ['blondell', 1, -54.1],
+      ['lalique', -1, -61.5],
+      ['WNEnd3', -1, -49.12],
+      ['vergne', -1, -4.48],
+      ['salf', -1, 54.075],
+    ]
+    return all.find(([, s, at]) => s === side && Math.abs(z - at) < 1.2)?.[0] ?? ''
+  }
   function end(z: number, dir: number, detail: boolean) {
     const y = deck(0, z),
       delza = detail && side === 1 && dir === 1,
@@ -843,7 +855,8 @@ function block(
         depth: 2.1,
         opening,
       })
-      if (side < 0) displayCase(put, m, cube, shopCases.lalique, lit.key, lit.light)
+      const stand = shopCases[endOf(z)]
+      if (stand) displayCase(put, m, cube, stand, lit.key, lit.light)
       plainFrame(put, m, cube, opening)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
     }

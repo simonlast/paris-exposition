@@ -7,6 +7,9 @@ const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
 const m = Object.fromEntries(['stone', 'bronze', 'relief'].map((k) => [k, new T.MeshBasicMaterial()]))
 m.bareRoom = { plaster: new T.MeshBasicMaterial(), floor: new T.MeshBasicMaterial() }
+m.displayCase = Object.fromEntries(
+  ['wood', 'body', 'print', 'clear'].map((k) => [k, new T.MeshBasicMaterial()]),
+)
 m.glass = { redfern: { material: new T.MeshBasicMaterial() } }
 const parts = []
 redfernWindow(

@@ -4,7 +4,8 @@ import { closeCity } from './kit.ts'
 import { Crowd } from './renderer/crowd.ts'
 
 // Bare earth, heaped a little over the roots, where feet and rakes keep off.
-// It thins out into the gravel, so no edge shows.
+// Plain gravel comes close to the trunks (A46147S). The earth ends in loose
+// crumbs, for a soft edge would look like a stain.
 function heap() {
   const rings = [
     [0, 0.13],
@@ -37,7 +38,7 @@ function heap() {
 export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z: number; r: number }[]) {
   const sites = trees
     .filter((t) => !t.lift && !t.garden && t.height > 7)
-    .map(({ x, z, height, angle }) => ({ x, z, r: 1.15 + 0.035 * height + 0.28 * Math.sin(3 * angle) }))
+    .map(({ x, z, height, angle }) => ({ x, z, r: 0.8 + 0.03 * height + 0.2 * Math.sin(3 * angle) }))
     .concat(dug)
   if (!sites.length) return
   const material = new T.MeshStandardMaterial({
@@ -67,12 +68,17 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
         `#include <color_fragment>
         float px=length(fwidth(vFoot.xy));
         vec2 at=mod(vFoot.xy,97.);
-        float broad=grit(at*3.1), fine=mix(grit(at*23.),.5,smoothstep(.02,.06,px)), crumb=mix(grit(at*71.),.5,smoothstep(.006,.02,px));
+        float broad=grit(at*3.1), fine=mix(grit(at*23.),.5,smoothstep(.02,.06,px)), crumb=mix(grit(at*71.),.5,smoothstep(.006,.02,px)), sand=mix(grit(at*260.+9.),.5,smoothstep(.002,.006,px));
         // Moist and dark at the bark, dry crumbs further out, a few dead leaves.
         diffuseColor.rgb=mix(vec3(.085,.064,.043),vec3(.16,.125,.086),smoothstep(.15,.95,vFoot.z+.35*(broad-.5)));
-        diffuseColor.rgb*=.55+.5*fine+.4*crumb;
+        diffuseColor.rgb*=(.6+.35*fine+.3*crumb+.5*(sand-.5))*mix(.62,1.,smoothstep(.2,.42,crumb+.3*(sand-.5)));
+        // Small stones sit on the soil.
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.27,.22)*(.7+.5*sand),smoothstep(.8,.84,crumb+.12*(sand-.5)));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.045),.8*smoothstep(.8,.86,fine)*step(.45,broad));
-        diffuseColor.a=(1.-smoothstep(.5,.97,vFoot.z+.4*(broad-.5)+.16*(fine-.5)));`,
+        // Crumbs too small to see even out.
+        float loose=.45*(fine-.5)+.55*(crumb-.5), soft=mix(.05,.2,smoothstep(.004,.03,px));
+        diffuseColor.a=1.-smoothstep(.72-soft,.72+soft,vFoot.z+.4*(broad-.5)+loose);
+        diffuseColor.a*=1.-smoothstep(.9,1.,vFoot.z);`,
       )
   }
   const crowd = new Crowd(

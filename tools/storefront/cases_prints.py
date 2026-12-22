@@ -4,8 +4,9 @@ Two Lalique vases are unrolled from the Cleveland Museum of Art's CC0 photograph
 The outline in the photograph gives the profile, the ellipse of the rim gives the
 height of the camera, and every point of the turned body is then looked up in the
 picture. The museum shows one third of each vase squarely, and the moulds repeat,
-so that third runs three times round. Broad studio light is divided out. The
-fashion plates are the Rijksmuseum's CC0 scans, trimmed to the sheet.
+so that third runs three times round. Broad studio light is divided out. Prints, photographs,
+silks and a bronze relief are trimmed from the museums' scans and packed in one
+picture. A mat or a frame covers the trimmed edge, never the image.
 
 Writes src/cases-glass.webp, src/cases-relief.webp, src/cases-prints.webp and
 src/casesPlan.json. Pictures and links are in research/sources/bridge.json.
@@ -125,22 +126,76 @@ def tile(sheet, v):
     return np.clip(out, 0, 1) ** (1 / 2.2), n[..., ::-1] * 0.5 + 0.5
 
 
-# Rijksmuseum sheets, with the size of the paper in metres.
-plates = {
-    'belvedere': ('fgeVT', 0.246, 0.191),
-    'infante': ('mfewB', 0.246, 0.192),
-    'matin': ('ZyNDM', 0.246, 0.192),
-    'eros': ('NDaag', 0.246, 0.191),
-    'empire': ('bouoB', 0.246, 0.191),
-    'berger': ('LwKyG', 0.246, 0.192),
-    'hiver': ('QSCjc', 0.246, 0.192),
-    'cruche': ('SVJjO', 0.250, 0.159),
+# A name, its file, the crop as left, top, right, bottom in shares of the picture,
+# and the height and width of that crop in metres. Pixels a millimetre at the end.
+bon_ton = [0.026, 0.026, 0.974, 0.974]
+RM, WIDE = (0.233, 0.1815), (0.237, 0.151)
+sheets = {
+    'belvedere': ('pl/fgeVT', bon_ton, RM, 2.5),
+    'infante': ('pl/mfewB', bon_ton, RM, 2.5),
+    'matin': ('pl/ZyNDM', bon_ton, RM, 2.5),
+    'eros': ('pl/NDaag', bon_ton, RM, 2.5),
+    'empire': ('pl/bouoB', bon_ton, RM, 2.5),
+    'berger': ('pl/LwKyG', bon_ton, RM, 2.5),
+    'cruche': ('pl/SVJjO', bon_ton, WIDE, 2.5),
+    'tigre': ('PfyrHh', bon_ton, RM, 2.5),
+    'fourrures': ('PEYxTA', bon_ton, RM, 2.5),
+    'hermine': ('PwrMmg', bon_ton, RM, 2.5),
+    'automne': ('PFRyfE', bon_ton, RM, 2.5),
+    'sport': ('PmTtEh', bon_ton, RM, 2.5),
+    'hindoustan': ('PBNPAg', bon_ton, RM, 2.5),
+    'rosalinde': ('PVXbxo', bon_ton, RM, 2.5),
+    'rubinstein': ('PPRcSG', bon_ton, RM, 2.5),
+    'chapeau': ('PZSGQe', bon_ton, RM, 2.5),
+    'madras': ('PxFmnb', bon_ton, RM, 2.5),
+    'toilette': ('PqrqWW', bon_ton, WIDE, 2.5),
+    'este': ('PJWoLo', bon_ton, WIDE, 2.5),
+    'incantation': ('PLbIHe', bon_ton, WIDE, 2.5),
+    'fleurs': ('PKCNEK', bon_ton, WIDE, 2.5),
+    'graces': ('PkSGEr', bon_ton, WIDE, 2.5),
+    'papillons': ('Pkleiy', bon_ton, WIDE, 2.5),
+    'oiseau': ('PGPhjQ', bon_ton, WIDE, 2.5),
+    # Measured from the plate mark or the image, whose size is published.
+    'balcon': ('CMA108336', [0.012, 0.012, 0.988, 0.988], (0.31, 0.218), 2.5),
+    'bistro': ('CMA108339', [0.012, 0.012, 0.988, 0.95], (0.29, 0.249), 2.5),
+    'patisserie': ('CMA108342', [0.012, 0.012, 0.988, 0.985], (0.3, 0.244), 2.5),
+    'terrasse': ('CMA107727', [0.012, 0.03, 0.985, 0.975], (0.172, 0.247), 2.8),
+    'rochelle': ('CMA133648', [0.01, 0.012, 0.99, 0.975], (0.19, 0.247), 2.5),
+    'royale': ('CMA133643', [0.01, 0.012, 0.99, 0.985], (0.17, 0.252), 2.5),
+    'sceaux': ('CMA162339', [0.03, 0.02, 0.965, 0.965], (0.22, 0.169), 2.8),
+    'nymphea': ('CMA162340', [0.03, 0.028, 0.97, 0.965], (0.212, 0.168), 2.8),
+    'encelade': ('CMA152231', [0.01, 0.01, 0.99, 0.99], (0.22, 0.171), 2.8),
+    'signac': ('CMA133284', [0.004, 0.006, 0.985, 0.985], (0.294, 0.45), 2),
+    'terre': ('loc_3f03862u.tif', [0.038, 0.047, 0.968, 0.955], (0.78, 1.17), 1.15),
+    # The museum pictures a part of the longest lengths. Only that part is shown.
+    'plumage': ('CH1938-82-106-a_d', [0.028, 0.012, 0.972, 0.965], (0.48, 0.298), 1.4),
+    'coquilles': ('CH1938-82-116-a_h', [0.05, 0.01, 0.95, 0.99], (0.82, 0.266), 1.4),
+    'volutes': ('CH1938-82-197', [0.05, 0.055, 0.81, 0.94], (0.51, 0.62), 1.6),
 }
-trim = 0.026
 
 
 def write(name, im, quality):
     cv2.imwrite(str(root / 'src' / name), (np.clip(im, 0, 1) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, quality])
+
+
+def cut(file, crop):
+    name = file if '.' in file else file + '.jpg'
+    im = cv2.imread(str(folder / name))
+    h, w = im.shape[:2]
+    left, top, right, low = crop
+    return im[int(h * top) : int(h * low), int(w * left) : int(w * right)]
+
+
+def pack(sizes, wide):
+    """Shelves, the tallest first. Every sheet keeps a margin of its own edge."""
+    x = y = shelf = 0
+    at = {}
+    for name, (w, h) in sorted(sizes.items(), key=lambda q: -q[1][1]):
+        if x + w > wide:
+            x, y, shelf = 0, y + shelf, 0
+        at[name] = (x, y)
+        x, shelf = x + w, max(shelf, h)
+    return at, y + shelf
 
 
 plan = {'vases': {}, 'plates': {}}
@@ -153,14 +208,29 @@ for name, v in vases.items():
     plan['vases'][name] = {'row': len(colour) - 1, 'profile': profile}
 write('cases-glass.webp', np.vstack(colour), 88)
 write('cases-relief.webp', np.vstack(relief), 90)
-cw, ch = 640, 840
-atlas = np.full((ch * 2, cw * 4, 3), 0.85, np.float32)
-for i, (name, (file, tall, wide)) in enumerate(plates.items()):
-    im = cv2.imread(str(folder / 'pl' / (file + '.jpg'))).astype(np.float32) / 255
-    h, w = im.shape[:2]
-    im = im[int(h * trim) : int(h * (1 - trim)), int(w * trim) : int(w * (1 - trim))]
-    x, y = i % 4 * cw, i // 4 * ch
-    atlas[y : y + ch, x : x + cw] = cv2.resize(im, (cw, ch), interpolation=cv2.INTER_AREA)
-    plan['plates'][name] = {'cell': [i % 4, i // 4], 'size': [round(wide * (1 - 2 * trim), 4), round(tall * (1 - 2 * trim), 4)]}
-write('cases-prints.webp', atlas, 88)
+
+# The bronze of the relief, from the picture made for Hébrard's window.
+bronze = cv2.imread(str(root / 'tools/storefront/hebrard/hebrard.webp'))
+place = json.loads((root / 'tools/storefront/hebrard.json').read_text())['relief']
+bh, bw = bronze.shape[:2]
+pictures = {'pommes': bronze[int(bh * place[1]) : int(bh * (place[1] + place[3])), int(bw * place[0]) : int(bw * (place[0] + place[2]))]}
+for name, (file, crop, (tall, wide), fine) in sheets.items():
+    im = cut(file, crop)
+    size = (round(wide * 1000 * fine), round(tall * 1000 * fine))
+    pictures[name] = cv2.resize(im, size, interpolation=cv2.INTER_AREA)
+    plan['plates'][name] = {'size': [wide, tall]}
+edge, across = 6, 4096
+at, down = pack({k: (p.shape[1] + 2 * edge, p.shape[0] + 2 * edge) for k, p in pictures.items()}, across)
+down = -(-down // 4) * 4
+plan['sheet'] = [across, down]
+atlas = np.full((down, across, 3), 200, np.uint8)
+for name, p in pictures.items():
+    x, y = at[name]
+    h, w = p.shape[:2]
+    atlas[y : y + h + 2 * edge, x : x + w + 2 * edge] = cv2.copyMakeBorder(p, edge, edge, edge, edge, cv2.BORDER_REPLICATE)
+    cell = [(x + edge) / across, 1 - (y + edge) / down, (x + edge + w) / across, 1 - (y + edge + h) / down]
+    plan['plates'].setdefault(name, {})['cell'] = [round(c, 6) for c in cell]
+write('cases-prints.webp', atlas.astype(np.float32) / 255, 82)
+low = json.loads((root / 'tools/storefront/hebrard-relief.json').read_text())
+plan['relief'] = {'cell': plan['plates'].pop('pommes')['cell'], 'rise': low}
 (root / 'src/casesPlan.json').write_text(json.dumps(plan) + '\n')

@@ -68,5 +68,9 @@
  "CC BY 3.0": {
   "url": "https://creativecommons.org/licenses/by/3.0/",
   "show": true
+ },
+ "Licence Ouverte 1.0": {
+  "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+  "show": true
  }
 }

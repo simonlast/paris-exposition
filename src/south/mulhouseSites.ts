@@ -1,7 +1,7 @@
 import type { Move, Solid } from './solid.ts'
 import { court } from './gardenSites.ts'
 import { nancy } from './nancySites.ts'
-import { roubaix } from './roubaixSites.ts'
+import { roubaix, trees } from './roubaixSites.ts'
 // The house is drawn round `drawn`, then placed and sized. The site plan and the
 // aerial put its axis 17 m south of the garden's, and the lamps, the pergola and
 // the kerb in A45578S and A45549S then make it a twentieth larger.
@@ -83,6 +83,8 @@ const cut = 2 * (roubaix.half - roubaix.cut),
 export const solids: Record<string, Solid[]> = {
   '14': hall,
   '16': [
+    // Feet of the four concrete trees, from the middle of Roubaix.
+    ...trees.map(([x, z]) => ({ x: x - roubaix.x, z: z - roubaix.z, w: 1.1, d: 1.1 })),
     { x: 0, z: 0, w: cut, d: full },
     { x: 0, z: 0, w: full, d: cut },
     { x: 0, z: 0, w: 13.4, d: 13.4 },
