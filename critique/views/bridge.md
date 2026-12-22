@@ -62,7 +62,7 @@ layout 1.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · be
 2. Shop glass is brownish and mirror-like
 3. Gable carving is shallow
 
-**Next:** The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
+**Next:** The glass of the shops is brownish and mirrors too much.
 
 ## 753
 
@@ -136,7 +136,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 4. The pierced tower panels are thick and rubbery and the frieze is an evenly stamped strip
 5. The tower sides are glaring white with razor edges, and the flutes start abruptly
 
-**Next:** The colossal seated woman with a raised arm and a sword, on a projecting block of the pylon. The scene has an empty ledge.
+**Next:** The great seated stone woman on the base of the pylon is missing, and plain shapes stand in for the carved trophies.
 
 ## CH-Simultane
 
@@ -180,7 +180,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · light 2 · beauty 2
 | Shelves in the doorway | fail | fail | Plain boxes with repeated clasps. |
 | Plinth and pavement | fail | fail | An invented step, one-part plinth, asphalt. |
 
-**Next:** The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.
+**Next:** Three of the four cloths do not carry the right design.
 
 ## A47154
 
@@ -243,6 +243,8 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 6. The road is smooth and blank without ruts, and the kerb too tall and clean
 7. The gilt horses are waxy and sit too low, partly hidden by the pillar
 
+**Next:** The carving of the arch is soft and repeats. The photograph has thin, crisp scrolls.
+
 ## CNAM-XI-23
 
 **Fourrures MAX** · matters 3 of 5
@@ -279,6 +281,8 @@ layout 1 · shape 3 · art 2.5 · materials 3 · light 2 · beauty 2
 4. The show card is a crude drawing
 5. Carpet is stamped with scattered sprigs where the plate has sweeping bands
 6. Upper panes nearly black where the plate has bright sky
+
+**Next:** The figures have doll faces, and hair like a helmet.
 
 ## CNAM-XI-30
 
@@ -351,7 +355,7 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 1.5 · beauty 1.5
 2. White band above the fascia is blank
 3. Door picture is a blur; broken pixel lines on the door joints
 
-**Next:** The display figure in the middle of the window is missing: bobbed dark hair, a bare shoulder, a bold striped wrap and one arm thrown out. It is the subject of the photograph. The scene shows a bare wall.
+**Next:** The figure is waxy, with limbs like spikes. The photograph has bobbed dark hair and a finely posed body.
 
 ## CNAM-XI-10
 
@@ -367,6 +371,8 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 1.5 · beauty 1.5
 1. Whole picture is misplaced: the camera is too close or aimed too low. The photograph shows the full WEIL sign, wall above and hanging sign; the scene cuts off the top of the letters and nearly all of the hanging sign.
 2. Animal panels on the door and sign: the photograph shows pale plaques with different, finely drawn animals. The scene repeats one crude, folded-paper shape on every panel.
 3. Shop windows: the photograph shows draped furs and strips hanging from the top, dressed figures with a fluffy white trim and cloth heaped round the stands. The scene has blocky, faceless dolls on plain boxes in nearly empty windows, dimmed by streaky reflections.
+
+**Next:** The camera needs a new fit. The photograph shows the whole sign and the wall above it.
 
 ## CNAM-XI-15
 
@@ -440,7 +446,7 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 3. The corner cluster is one part mirrored four times
 4. The striped garment in the middle window is transparent
 
-**Next:** The display: a figure in a long dress with a crisp diamond lattice, a tall patterned hanging, pleated cloth, a spotted curtain, a roll with circles, framed and lettered cards. The scene has four dim headless garments, none of them in the photograph, in an empty box.
+**Next:** The glass lacks the strong reflections: reversed letters, bright leaves and diagonal stripes.
 
 ## CNAM-XI-26
 
@@ -457,6 +463,8 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 2. The room and window displays: the photograph has patterned wall panels, dark chairs and a table on a light floor, and small vases on the ledges. The scene has plain wall strips, dim furniture, a different set of objects including a hanging white lamp, and script signs on the door glass that the photograph does not show.
 3. Light: the photograph is evenly lit, with the interior clear to the back and a pale pavement. The scene has hard slanting shadows across the glass and room, grey murk in the lower panes and a dark asphalt foreground.
 
+**Next:** The upper panes of the doors are filled with drawing. The photograph shows mostly plain glass.
+
 ## CNAM-III-9
 
 **Jungmann · North passage** · matters 2 of 5
@@ -471,6 +479,8 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 1. View through the arch: the photograph shows exhibition buildings and trees crowding the bank behind the lamp, right up to a large Eiffel Tower. The scene has open river, a long bare quay wall and a bridge, with a clearly smaller, paler tower.
 2. Vault under the arch: the photograph shows a dark, quiet ceiling with narrow ribs, small studs and faint line drawing reaching the front edge. The scene has heavy brown beams, plain red squares and bold swirling panels, set behind a wide blank border.
 3. Carved band over the arch: the photograph shows crisp, shallow, closely packed flowers and scrolls in bright sun. The scene has large, soft, melted-looking swirls in grey shade, badly blurred at the upper right.
+
+**Next:** The view through the arch is too open. The photograph shows buildings and trees crowding the bank.
 
 ## CNAM-XI-17
 
@@ -506,7 +516,7 @@ layout 2 · shape 3 · art 2 · materials 3 · light 2.5 · beauty 2
 | Curtain and glass | fail | fail | Weak ghost of a lamp and a low flat tree band |
 | Pillars at the left | fail | fail | Strips run to the ground without the stepped plinth |
 
-**Next:** Pillars at the left are thin flat strips without a base; the plate has two broad faceted shafts with a deep dark recess on a stepped plinth
+**Next:** Two broad, faceted shafts at the left are thin strips.
 
 ## CNAM-Jourdain
 
@@ -534,6 +544,8 @@ layout 1.5 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
 5. The fish-scale cloth is not in the plate and fights the pots
 6. JOURDAIN on the striped card is more legible than the plate allows
 
+**Next:** The fish-scale cloth is not in the photograph and fights the pots.
+
 ## CNAM-XI-21
 
 **Chaussures Cécil** · matters 2 of 5
@@ -560,6 +572,8 @@ layout 1.5 · shape 2 · art 3 · materials 3 · light 2 · beauty 1.5
 5. Plinth has stretched even grain with regular nail dots
 6. The pale drapery-like form behind the boot is missing
 
+**Next:** The letters on the glass turn dark against the street. The photograph's are mainly pale.
+
 ## A47195
 
 **L’Acropole** · matters 4 of 5
@@ -574,3 +588,5 @@ layout 1.5 · shape 2 · art 3 · materials 3 · light 2 · beauty 1.5
 1. Pavement in front: the photograph has a pale, wet-looking terrace with streaks and a low stone step across the whole width. The scene has a dark grey asphalt pavement and a speckled granite kerb. *Does not count: the wet look. The step across the front still counts.*
 2. Shop frame: the photograph has rounded green posts on each side, set in a broad raised plaster surround. The scene has thin black and pale strips, a brown bar across the top, no green posts and only a flat wall.
 3. Relief above the door: the photograph has a crisp, crowded carving in the same warm tone as the wall. The scene's relief is cold grey against a beige wall, with softer, rubbery edges and dark outlines, and some small parts are lost.
+
+**Next:** The pavement should be pale, with streaks and a low stone step across the whole width.
