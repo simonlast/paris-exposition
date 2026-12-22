@@ -410,7 +410,7 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
             }else if(vCut.x<1.5){
               // Sawn edges and the smooth lining, paler, with the saw's streaks.
               vec2 r=vCut.yz;
-              vec4 sawn=scanStone(stoneScans,r*.8+.37,dFdx(r)*.8,dFdy(r)*.8)*2.;
+              vec4 sawn=scanStone(stoneScans,r*vec2(.16,.95)+.37,dFdx(r)*vec2(.16,.95),dFdy(r)*vec2(.16,.95))*2.;
               stone=vec3(.54,.435,.335)*mix(1.,sawn.g,.55)*mix(1.,sawn.a,.5)*(1.-.12*smoothstep(1.1,2.2,sawn.r));
               marbleDent=mid*.0005*(sawn.b-1.);
               marbleRough=.46;
@@ -465,7 +465,7 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
               stone*=1.-.22*chip;
               float dirt=tread?0.:exp(-up*(16.+30.*worn))+.35*smoothstep(.45,.8,marbleNoise(vec2(turn*R*4.,up*1.5)))*(.4+.6*up/.2);
               // Soles leave the middle of a step greyer than its rim.
-              if(tread) dirt+=.30*smoothstep(R,R*.35,far)*(.5+marbleNoise(q*3.1));
+              if(tread) dirt+=.42*smoothstep(R,R*.45,far)*(.35+marbleNoise(q*3.1));
               stone*=mix(vec3(1.),vec3(.47,.44,.40),clamp(dirt,0.,1.));
               stone*=1.-.5*joint;
               marbleRough=.82; marbleDent=mid*.0011*(scan.b-1.)-.0025*joint-.002*chip;

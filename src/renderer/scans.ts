@@ -75,5 +75,5 @@ vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   float mend=textureGrad(scans,at*.043+.17,dx*.043+vec2(.002,0.),dy*.043+vec2(0.,.002)).a*2.-1.;
   float edge=max(.012,px*.6);
   float patch_=smoothstep(.10,.10+edge,mend)-smoothstep(.13,.13+edge,-mend);
-  return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.05*patch_);
+  return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.085*patch_);
 }`

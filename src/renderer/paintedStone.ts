@@ -97,7 +97,7 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
             grainBump+=(along*hand.x+across*hand.y)*much*upright+carved;
             tone+=hand.z*upright;
             diffuseColor.rgb*=1.+much*tone*vec3(.95,1.,1.06);
-            diffuseColor.rgb*=(1.+.09*(own-.5))*(1.-.62*gap)*(1.-.42*hollow);
+            diffuseColor.rgb*=(1.+.15*(own-.5)*vec3(1.,1.05,1.2))*(1.-.62*gap)*(1.-.42*hollow);
             if(upright>0.){
               vec2 group=vec2(.55,.031);
               float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);

@@ -334,7 +334,7 @@ if(kind!=PLAIN){
         vec2 rim=step(vec2(.03),reach-abs(spot));
         d+=1.-rim;
         joint=hairline(min(d.x,d.y),.0022,px);
-        tone=(dice(id+vPart.w*71.)-.5)*.055;
+        tone=(dice(id+vPart.w*71.)-.5)*.10;
         shift=vec2(dice(id+3.),dice(id+vPart.w*31.));
         if(px<.012) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.012;
       }
@@ -426,7 +426,7 @@ if(kind!=PLAIN){
         vec2 at=box?spot+reach:uv+vec2(.31,0.),id=floor(at/cell),f=mod(at,cell),d=min(f,cell-f);
         if(box) d+=1.-step(vec2(.02),reach-abs(spot));
         joint=.8*max(hairline(d.x,.0016,px),.6*hairline(d.y,.0016,px));
-        tone=(dice(id+floor(vPart.w*71.))-.5)*.07;
+        tone=(dice(id+floor(vPart.w*71.))-.5)*.12;
         shift=vec2(dice(id+3.),dice(id+31.));
         if(px<.02) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.014;
       }
