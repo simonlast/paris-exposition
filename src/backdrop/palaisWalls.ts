@@ -9,8 +9,8 @@ import { vase } from './orders.ts'
 export type Point = [x: number, z: number]
 export type Profile = [out: number, y: number][]
 
-export const stone = 0x9d927e,
-  pale = 0xa89d89,
+export const stone = 0x7c776d,
+  pale = 0x858076,
   shade = 0x7c715f,
   zinc = 0x63645f
 
