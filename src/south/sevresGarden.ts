@@ -6,11 +6,13 @@
 // Metres from the middle of the court, x east and z south. Most of it is laid
 // out from the garden's own `middle`.
 import * as T from 'three'
-import { both, box, group, relief } from '../kit.ts'
+import { both, box, group, relief, sized } from '../kit.ts'
 import { blooms, dice, ease, fuse, hedge, painted, sheet, slab, turned } from '../southKit.ts'
 import { grow, pelargoniumTub, type Seedling } from '../bedding.ts'
 import { back, cones, fit, fountain, garden, middle, piers, pools, walk } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
+import figures from './sevresFigures.json' with { type: 'json' }
+import { curledAnimal, lyingRam, smallHead } from './sevresAnimals.ts'
 import { grassPlot, shorn } from '../gardens.ts'
 
 type P2 = [number, number]
@@ -18,58 +20,100 @@ const floor = garden.floor * fit.scale
 const pave = 0xe4dccb
 const reach = back * fit.scale
 
-// Stoneware floor: small square tiles, never two quite alike, with a sprinkle
-// of grey ones. A ring of green-grey tiles runs round the fountain and smaller
-// rings lie on the four paths. The plate shows arcs of both.
-const tile = 0.1
+// Stoneware floor, drawn by tools/sevres_floor.py from A47066 and A47087S: a pale ring
+// round the bed, medallions on the four axes, bands and rosettes between them. Beyond
+// 5 m the paths carry the broken stones of A47088S.
+const quarter = 5
+// Where the halls begin.
+const front = 9.95
 function tiles() {
-  const roll = dice(4550),
-    p: number[] = [],
-    index: number[] = [],
-    c: number[] = [],
-    tone = new T.Color()
-  const grout = new T.Color(0xb7ad9b)
-  const quad = (x0: number, x1: number, z0: number, z1: number, t: T.Color) => {
+  const p: number[] = [],
+    uv: number[] = [],
+    index: number[] = []
+  // A piece of ground with corners given in the garden's own frame, and the place of
+  // each in the picture, in metres from its top left corner.
+  const piece = (
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    chart: (x: number, z: number) => P2,
+  ) => {
+    if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return
     const k = p.length / 3
-    p.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x1, 0, z0)
-    index.push(k, k + 1, k + 2, k, k + 2, k + 3)
-    for (let n = 0; n < 4; n++) c.push(t.r * 255 + 0.5, t.g * 255 + 0.5, t.b * 255 + 0.5, 255)
-  }
-  const nx = Math.floor(9.5 / tile),
-    nz = Math.floor((reach - 0.02) / tile)
-  for (let j = -nz; j < nz; j++)
-    for (let i = -nx; i < nx; i++) {
-      const x = (i + 0.5) * tile,
-        z = (j + 0.5) * tile
-      const a = Math.abs(x - middle.x),
-        b = Math.abs(z - middle.z),
-        r = Math.hypot(a, b),
-        out = pools.out(x - middle.x)
-      const [dark, soft, warm] = [roll(), roll(), roll()]
-      const h = tile / 2
-      if (a > pools.path - h && a < out + h && b > pools.walk - h && b < pools.up + h)
-        if (a > pools.plot - 0.1 - h || b > pools.plot - 0.1 - h) continue
-      if (r < fountain.bed - 0.1) continue
-      const lobe = Math.min(Math.hypot(a - 3.2, b), Math.hypot(a, b - 3.9))
-      const band =
-        (Math.abs(r - 2.8) < 0.16 ? 1 : 0) + (Math.abs(lobe - 0.62) < 0.075 && r > 2.3 ? 1 : 0) > 0
-      let paint = mix(mix(0xe9e1cf, 0xd8cfbd, soft), 0xd9c3a4, 0.2 * warm)
-      if (band) paint = mix(0xaeb7a8, 0xcccdbd, soft)
-      else if (dark < 0.014) paint = 0xb5b1a4
-      tone.setHex(mix(paint, 0x9c9484, 0.3 * ease(0.5, 0.95, noise(x * 0.9 + 7, z * 0.9))))
-      const q = h - 0.0025
-      quad(x - q, x + q, z - q, z + q, tone)
-      quad(x + q, x + h + 0.0025, z - q, z + q, grout)
-      quad(x - q, x + h + 0.0025, z + q, z + h + 0.0025, grout)
+    for (const [x, z] of [
+      [x0, z0],
+      [x0, z1],
+      [x1, z1],
+      [x1, z0],
+    ]) {
+      p.push(x + middle.x, 0, z + middle.z)
+      const [u, v] = chart(x, z)
+      uv.push(u / quarter, 1 - v / (1.5 * quarter))
     }
+    index.push(k, k + 1, k + 2, k, k + 2, k + 3)
+  }
+  // The quarters: south-west as drawn, then each turned a right angle further.
+  const turned_: ((x: number, z: number) => P2)[] = [
+    (x, z) => [-x, z],
+    (x, z) => [-z, -x],
+    (x, z) => [x, -z],
+    (x, z) => [z, x],
+  ]
+  const { path, plot, up } = pools
+  const inner = plot - 0.12
+  turned_.forEach((chart, k) => {
+    const u = k === 0 || k === 1 ? -1 : 1,
+      v = k === 0 || k === 3 ? 1 : -1
+    const rect = (a0: number, a1: number, b0: number, b1: number) => {
+      const xs = [u * a0, u * a1].sort((a, b) => a - b),
+        zs = [v * b0, v * b1].sort((a, b) => a - b)
+      piece(xs[0], xs[1], zs[0], zs[1], chart)
+    }
+    // Up to the corner of the plot, where the pool begins.
+    rect(0, inner, 0, inner)
+    rect(inner, quarter, 0, pools.walk)
+    rect(0, path, inner, quarter)
+  })
+  // The four paths beyond the picture.
+  for (const u of both) {
+    const end = u * front - middle.x
+    const [x0, x1] = [u * quarter, end].sort((a, b) => a - b)
+    for (const v of both)
+      piece(x0, x1, Math.min(0, v * pools.walk), Math.max(0, v * pools.walk), (x, z) => [
+        u * x + (v > 0 ? 1.7 : 0),
+        quarter + 0.02 + Math.abs(z),
+      ])
+  }
+  for (const v of both) {
+    const end = v * (reach - 0.02) - middle.z
+    const [z0, z1] = [v * quarter, end].sort((a, b) => a - b)
+    for (const u of both) {
+      piece(Math.min(0, u * 2.4), Math.max(0, u * 2.4), z0, z1, (x, z) => [
+        v * z + (u > 0 ? 2.3 : 0.6),
+        quarter + 0.02 + Math.abs(x),
+      ])
+      const [a, b] = [u * 2.4, u * path].sort((a, b) => a - b)
+      piece(a, b, z0, z1, (x, z) => [v * z + 1.1, quarter + 0.02 + Math.abs(x) - 2.4])
+      // Behind the pools, by the piers.
+      const [c, d] = [u * path, u * front - middle.x].sort((a, b) => a - b)
+      const [e, f] = [v * (up + 0.02), end].sort((a, b) => a - b)
+      piece(c, d, e, f, (x, z) => [u * x, quarter + 0.02 + Math.abs(z) - up])
+    }
+  }
   const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3))
-  g.setAttribute('color', new T.BufferAttribute(new Uint8Array(c), 4, true))
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+  g.setAttribute(
+    'normal',
+    new T.Float32BufferAttribute(
+      p.map((_, i) => (i % 3 === 1 ? 1 : 0)),
+      3,
+    ),
+  )
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(index)
-  g.computeVertexNormals()
-  const out = painted(g)
-  out.name = 'glazed-tiles of the garden'
-  return out
+  g.name = 'Sèvres floor'
+  return g
 }
 // The raised floor as blocks round four sunk pools.
 function ground() {
@@ -88,14 +132,15 @@ function ground() {
     ]
     block(x - pools.path, x + pools.path, near, end)
     for (const u of both) {
-      const out = x + u * pools.out(u)
+      const out = x + u * pools.out
       block(x + u * pools.path, x + u * (pools.plot - 0.02), near, plot)
       block(x + u * pools.path, out, far, end)
       block(out, u * wide, near, end)
     }
   }
   // Paving outside the tiles, under the halls and the urns.
-  for (const u of both) box((u * (9.5 + wide)) / 2, floor - 0.02, 0, wide - 9.5, 0.02, 2 * reach, pave)
+  for (const u of both)
+    box((u * (front + wide)) / 2, floor - 0.02, 0, wide - front, 0.02, 2 * reach, pave)
 }
 
 // Rim of a pool, `long` metres of it. The water is on the +z side. Blue tiles
@@ -164,7 +209,7 @@ function kerb(long: number, white = long, shift = 0, ends = false) {
 }
 function pool(u: number, v: number) {
   const { walk: near, path, plot, up, water } = pools,
-    out = pools.out(u),
+    out = pools.out,
     side = u > 0 ? 'east' : 'west'
   const along = (
     key: string,
@@ -226,59 +271,55 @@ function mirrored(g: T.BufferGeometry, u: number, v: number) {
 
 // Clay pot, 55 cm across, with waves pressed round it, and clipped box.
 function pot() {
-  const waves = (a: number, y: number) => {
-    const s = (a / Math.PI) * 14
-    const q =
-      Math.sin(s * Math.PI + 1.1 * Math.sin(y * 62)) * Math.sin(y * 88 + 0.8 * Math.sin(s * Math.PI * 2))
-    return ease(0.07, 0.1, y) * ease(0.29, 0.26, y) * ease(0.05, 0.5, q)
-  }
-  const line = (y: number) => 0.252 + 0.015 * ease(0, 0.3, y) - 0.014 * ease(0.03, 0, y)
-  const clay = (x: number, y: number, z: number) =>
-    mix(
-      mix(0x857a6c, 0x5d564d, noise(x * 5 + 3, y * 7 + z * 4)),
-      0xb3ab9d,
-      0.35 * ease(0.6, 0.9, noise(x * 16, y * 13 + z * 11)),
+  const top = 0.31
+  const wall = (y: number) => 0.21 + 0.028 * (y / top)
+  const g = turned(
+    [
+      [wall(0), 0],
+      [wall(0.03) + 0.004, 0.03],
+      [wall(0.262), 0.262],
+      [wall(0.262) + 0.012, 0.27],
+      [wall(top) + 0.013, 0.3],
+      [wall(top) + 0.002, top],
+      [wall(top) - 0.03, top],
+      [wall(top) - 0.035, 0.25],
+      [0, 0.25],
+    ],
+    64,
+    (x, y, z) =>
+      y > 0.24 && y < 0.26 ? 0x4a3b2c : mix(0xbaa48c, 0x8d7763, 0.6 * noise(x * 11 + 5, y * 9 + z * 11)),
+  )
+  // Zigzags cut in the wet clay between two lines.
+  const cut: T.BufferGeometry[] = []
+  const line = (from: P2, to: P2) =>
+    cut.push(
+      sheet(
+        8,
+        1,
+        (u, v) => {
+          const a = from[0] + (to[0] - from[0]) * u,
+            y = from[1] + (to[1] - from[1]) * u + (v - 0.5) * 0.006,
+            r = wall(y) + 0.0045
+          return [r * Math.sin(a), y, r * Math.cos(a)]
+        },
+        0xd9c9b2,
+      ),
     )
-  const wall = sheet(
-    168,
-    44,
-    (u, v) => {
-      const a = u * 2 * Math.PI,
-        y = v * 0.315,
-        r = line(y) + 0.006 * waves(a, y) + (Math.abs(y - 0.055) < 0.005 ? -0.004 : 0)
-      return [r * Math.sin(a), y, r * Math.cos(a)]
-    },
-    clay,
-  )
-  return fuse(
-    wall,
-    turned(
-      [
-        [0.267, 0.313],
-        [0.29, 0.32],
-        [0.294, 0.338],
-        [0.286, 0.354],
-        [0.262, 0.356],
-        [0.25, 0.345],
-        [0.245, 0.3],
-      ],
-      48,
-      clay,
-    ),
-    turned(
-      [
-        [0.247, 0.302],
-        [0, 0.31],
-      ],
-      24,
-      (x, _y, z) => mix(0x3a3026, 0x584a3a, noise(x * 30, z * 30)),
-    ),
-  )
+  const teeth = 18,
+    w = (2 * Math.PI) / teeth
+  for (let i = 0; i < teeth; i++) {
+    for (const y of [0.052, 0.244]) line([i * w, y], [(i + 1) * w, y])
+    for (const y of [0.07, 0.115, 0.16]) {
+      line([i * w, y], [(i + 0.5) * w, y + 0.06])
+      line([(i + 0.5) * w, y + 0.06], [(i + 1) * w, y])
+    }
+  }
+  return fuse(g, ...cut)
 }
 function potted(x: number, y: number, z: number) {
   const turn = (Math.round(x * 31 + z * 57) * 47) % 360,
     k = 1 + 0.05 * Math.sin(x * 9 + z * 5)
-  relief('sevres-pot', pot, x, y, z, 0.79, 0.92, 0.79, 0xffffff, turn)
+  relief('sevres-pot', pot, x, y, z, 1, 1, 1, 0xffffff, turn)
   shorn(
     x,
     y + 0.28,
@@ -296,140 +337,240 @@ function potted(x: number, y: number, z: number) {
   )
 }
 
-// The fountain is a cross of four walls that go down in rounded steps. White
-// tiles with thin drawn lines on the sides, sea-green glaze over the top, for
-// water that runs from the box in the middle. The spout shows in the plate.
-const half = 0.14
+// Bouchard's fountain: a cross of four white tiled walls that go down in rounded
+// steps, a round bowl of flowers over the crossing, and scales of green glazed ware on
+// every step for the water that a spout pours on them. On each side a girl sits with
+// an animal, drawn in one sunk line. Three of the drawings are whole in A47066 and
+// A47087S and are traced by tools/sevres_figures.py. The other sides repeat them.
+// It is drawn 2.36 m long, as the plates first gave it, and set to its true size.
+const half = 0.14,
+  full = 2.36
 const steps: P2[] = [
-  [0.74, 1.05],
-  [1.02, 0.9],
-  [1.29, 0.76],
-  [1.54, 0.63],
-  [1.8, 0.49],
-  [fountain.arm, 0.36],
+  [0.8, 1.19],
+  [1.1, 1.035],
+  [1.36, 0.88],
+  [1.64, 0.725],
+  [1.92, 0.57],
+  [full, 0.42],
 ]
 function outline() {
-  const line: P2[] = [[0, steps[0][1]]]
+  const line: P2[] = [[0.3, steps[0][1]]]
   steps.forEach(([x, y], i) => {
     const next = steps[i + 1]
     if (!next) return void line.push([x, y])
     // A round nose, then a small hollow where it meets the next step.
     const r = y - next[1] - 0.025
-    for (let k = 0; k <= 7; k++) {
-      const a = (k / 7) * (Math.PI / 2)
+    for (let k = 0; k <= 9; k++) {
+      const a = (k / 9) * (Math.PI / 2)
       line.push([x - r + r * Math.sin(a), y - r + r * Math.cos(a)])
     }
     for (let k = 1; k <= 3; k++) {
       const a = (k / 3) * (Math.PI / 2)
-      line.push([x + 0.025 * (1 - Math.cos(a)), y - r - 0.025 * Math.sin(a)])
+      line.push([x - 0.02 * Math.sin(a), y - r - 0.025 * Math.sin(a)])
     }
   })
   return line
 }
-function arm() {
+// The scale over one step, 0 at its top and 1 at its lip.
+function scale(x0: number, i: number) {
+  const [x, y] = steps[i],
+    r = y - steps[i + 1][1] - 0.012
+  const flat = x - r - x0,
+    turn = (r * Math.PI) / 2,
+    long = flat + turn
+  const wide = half + 0.012
+  const at = (t: number): { p: P2; n: P2 } => {
+    const q = t * long
+    if (q < flat) return { p: [x0 + q, y], n: [0, 1] }
+    const a = (q - flat) / r
+    return { p: [x - r + r * Math.sin(a), y - r + r * Math.cos(a)], n: [Math.sin(a), Math.cos(a)] }
+  }
+  // Three lobes across: a broad fluted one between two smooth ones.
+  const lobe = (s: number) => {
+    const a = Math.abs(s)
+    return a < 0.46
+      ? 0.03 * Math.sqrt(1 - (a / 0.46) ** 2 * 0.86)
+      : 0.016 * Math.sqrt(Math.max(0, 1 - ((a - 0.73) / 0.29) ** 2))
+  }
+  const glaze = (t: number, s: number) => {
+    const flute = Math.abs(((s * 9.5) % 1) + 1) % 1
+    const streak = noise(s * 34 + i * 7, t * 2.6)
+    const dark =
+      ease(0.35, 1, t) * (0.35 + 0.65 * streak) + (Math.abs(s) < 0.46 && flute < 0.2 ? 0.2 : 0)
+    const base = mix(0xc9ccbf, 0x98a599, 0.65 * noise(s * 5 + i * 3, t * 4) + 0.2)
+    return mix(base, 0x4d5b53, Math.min(0.9, 0.85 * dark))
+  }
+  const skin = (inside: number) =>
+    sheet(
+      44,
+      22,
+      (u, v) => {
+        const s = (0.5 - u) * 2
+        // The lip hangs lower in the middle of each lobe.
+        const t = v * (1 + 0.05 * Math.max(0, lobe(s) / 0.03 - 0.4))
+        const { p, n } = at(t)
+        const h = (lobe(s) + 0.012 * ease(0.6, 1, v) + 0.012) * (1 - inside) - 0.004
+        const rib = Math.abs(s) < 0.46 ? 0.0022 * Math.sin(s * 60) * ease(0.1, 0.4, v) : 0
+        return [p[0] + n[0] * (h + rib), p[1] + n[1] * (h + rib), s * wide]
+      },
+      () => 0xffffff,
+      true,
+    )
+  const g = skin(0)
+  const c = g.attributes.color,
+    tone = new T.Color()
+  for (let k = 0; k < c.count; k++) {
+    tone.setHex(glaze(Math.floor(k / 45) / 22, (0.5 - (k % 45) / 44) * 2))
+    c.setXYZ(k, tone.r, tone.g, tone.b)
+  }
+  // Close the lip so that it casts its dark line on the scale below.
+  const lip = sheet(
+    44,
+    1,
+    (u, v) => {
+      const s = (0.5 - u) * 2
+      const { p, n } = at(1 + 0.05 * Math.max(0, lobe(s) / 0.03 - 0.4))
+      const h = (lobe(s) + 0.024) * (1 - v) - 0.004
+      return [p[0] + n[0] * h, p[1] + n[1] * h, s * wide]
+    },
+    0x39463f,
+    true,
+  )
+  return [g, lip]
+}
+type Stroke = P2[]
+// Which drawing is on the two sides of the arms to the east, south, west and north.
+const faces = [
+  [0, 2],
+  [1, 2],
+  [0, 2],
+  [1, 0],
+]
+const drawings = figures as unknown as Stroke[][]
+function arm(k: number) {
   const line = outline()
   const over = (x: number) => {
-    for (let i = 1; i < line.length; i++)
-      if (x <= line[i][0]) {
-        const [a, b] = [line[i - 1], line[i]]
-        return a[1] + ((b[1] - a[1]) * (x - a[0])) / Math.max(1e-6, b[0] - a[0])
-      }
-    return line.at(-1)![1]
+    let y = 0
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]]
+      if ((x - a[0]) * (x - b[0]) <= 0)
+        y = Math.max(
+          y,
+          a[1] + ((b[1] - a[1]) * (x - a[0])) / (Math.abs(b[0] - a[0]) < 1e-6 ? 1 : b[0] - a[0]),
+        )
+    }
+    return x <= 0.3 ? steps[0][1] : y || steps[5][1]
   }
   const paint = (x: number, y: number) =>
-    mix(0xf0ece2, 0xd2ccbd, 0.5 * noise(x * 2.4, y * 3) + 0.4 * ease(0.2, 0, y) * noise(x * 6, y * 4))
-  // Thin lines on the tiles: long curls, a ring near the foot, and the joints.
-  const lines: { at: (t: number) => P2; w: number; n: number; tone: number }[] = []
-  const curl = (cx: number, cy: number, r: number, from: number, to: number, w = 0.006) =>
-    lines.push({
-      at: (t) => {
-        const a = from + (to - from) * t,
-          q = r * (1 - 0.12 * t)
-        return [cx + q * Math.cos(a), cy + q * Math.sin(a)]
-      },
-      w,
-      n: 40,
-      tone: 0x7f857c,
-    })
-  curl(1.5, 0.17, 0.1, 0, 6.6)
-  curl(0.72, 0.1, 0.66, 0.25, 2)
-  curl(0.72, 0.08, 0.72, 0.5, 1.6, 0.005)
-  curl(0.35, 1.02, 0.55, -1.7, -0.2)
-  curl(1.08, 0.66, 0.3, 2.3, 4.4)
-  curl(0.34, 0.3, 0.2, -2.2, 2.4)
-  curl(0.55, 0.32, 0.12, 0.5, 5)
-  for (let y = 0.24; y < 1.05; y += 0.24)
-    lines.push({ at: (t) => [t * fountain.arm, y], w: 0.003, n: 60, tone: 0xb3afa3 })
-  for (let x = 0.3; x < fountain.arm; x += 0.3)
-    lines.push({ at: (t) => [x, t * 1.06], w: 0.003, n: 30, tone: 0xb3afa3 })
+    mix(
+      mix(
+        0xf2eee4,
+        0xe2dccd,
+        noise(Math.floor(x / 0.285) * 3.1 + 5, Math.floor((y - 0.076) / 0.153) * 7.7),
+      ),
+      0xc9c1af,
+      0.35 * noise(x * 2.4, y * 3) * noise(x * 11, y * 9) +
+        0.4 * ease(0.25, 0.08, y) * noise(x * 6, y * 4),
+    )
   const parts: T.BufferGeometry[] = []
-  for (const s of both)
+  const quad = (a: P2, b: P2, w: number, off: number, z: number, tone: number, s: number) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      nx = -(b[1] - a[1]) / l,
+      ny = (b[0] - a[0]) / l
     parts.push(
       sheet(
-        44,
-        10,
+        1,
+        1,
         (u, v) => {
-          const x = (s > 0 ? u : 1 - u) * fountain.arm
-          return [x, over(x) * v, s * half]
+          const q = off + (v - 0.5) * w
+          return [a[0] + (b[0] - a[0]) * u + nx * q, a[1] + (b[1] - a[1]) * u + ny * q, z]
+        },
+        tone,
+        s < 0,
+      ),
+    )
+  }
+  for (const s of both) {
+    const z = s * half
+    parts.push(
+      sheet(
+        66,
+        12,
+        (u, v) => {
+          const x = (s > 0 ? u : 1 - u) * full
+          return [x, over(x) * v, z]
         },
         paint,
       ),
     )
-  for (const s of both)
-    for (const { at, w, n, tone } of lines)
-      for (let i = 0; i < n; i++) {
-        const [x, y] = at(i / n),
-          [X, Y] = at((i + 1) / n)
-        if (Math.max(y - over(x), Y - over(X)) > -0.03 || Math.min(x, X) < half) continue
-        const l = Math.hypot(X - x, Y - y) || 1,
-          a = (-(Y - y) / l) * w * 0.5,
-          b = ((X - x) / l) * w * 0.5
-        parts.push(
-          sheet(
-            1,
-            1,
-            (u, v) => [
-              x + (X - x) * u + a * (2 * v - 1),
-              y + (Y - y) * u + b * (2 * v - 1),
-              s * (half + 0.0012),
-            ],
-            tone,
-            s < 0,
-          ),
-        )
-      }
-  // Bowed white end with a dark foot stone.
-  parts.push(
-    sheet(
-      10,
-      2,
-      (u, v) => [fountain.arm + 0.03 * Math.cos((u - 0.5) * Math.PI), 0.35 * v, (0.5 - u) * 2 * half],
-      0xf2eee5,
-    ),
-    slab(fountain.arm + 0.04, 0, 0, 0.12, 0.07, 0.34, 0x8b8c84),
-  )
-  const glaze = (x: number, y: number, z: number) =>
-    mix(
-      mix(0xb9c9bb, 0x7e9a8b, ease(0.25, 0.9, noise(z * 26, x * 3 + y * 3))),
-      0xe3e6da,
-      0.55 * ease(0.55, 0.9, noise(x * 8 + 5, z * 9 + y * 6)),
+    // Joints of the tiles, five courses in broken bond.
+    for (let j = 0; j < 7; j++) {
+      const y = 0.222 + 0.153 * j
+      let from = 0.27
+      for (let x = 0.27; x <= full; x += 0.04)
+        if (over(x) < y + 0.03 || x + 0.04 > full) {
+          if (x - from > 0.05) quad([from, y], [x - 0.02, y], 0.0028, 0, z * 1.004, 0xaaa392, s)
+          break
+        }
+      for (let x = 0.36 + (j % 2) * 0.14; x < full - 0.05; x += 0.285)
+        if (over(x) > y + 0.02)
+          quad([x, y - (j ? 0.153 : 0.107)], [x, y], 0.0028, 0, z * 1.004, 0xaaa392, s)
+    }
+    // A low white border with worn ornament, over the dark foot in the water.
+    parts.push(
+      sheet(
+        230,
+        6,
+        (u, v) => {
+          const x = 0.2 + (s > 0 ? u : 1 - u) * (full - 0.2)
+          const curl = 0.5 + 0.5 * Math.sin(x * 44 + 2.4 * Math.sin(v * Math.PI * 2 + x * 13))
+          const bed = Math.sin(v * Math.PI) ** 0.3
+          return [x, 0.078 + 0.078 * v, z + s * (0.006 + 0.006 * bed + 0.005 * curl * bed)]
+        },
+        (x, y) => mix(0xf6f2ea, 0xd5cebf, 0.5 * noise(x * 26, y * 40)),
+      ),
+      slab(1.2, -0.16, z + s * 0.004, 2.3, 0.236, 0.014, (x, y) =>
+        mix(0x4b4b45, 0x77766c, noise(Math.floor(x / 0.15) * 3, y * 9)),
+      ),
     )
-  const path: P2[] = [...line, [fountain.arm + 0.05, 0.36], [fountain.arm + 0.055, 0.325]]
-  const wide = half + 0.028
+    // The drawing is sunk in the clay: a dark line, and light on its lower edge.
+    const which = faces[k][s > 0 ? 0 : 1]
+    for (const stroke of drawings[which])
+      for (let i = 1; i < stroke.length; i++) {
+        const [a, b] = [stroke[i - 1], stroke[i]]
+        const way = b[0] - a[0] >= 0 ? -1 : 1
+        quad(a, b, 0.0085, 0, z * 1.009, 0x7d796d, s)
+        quad(a, b, 0.006, way * 0.0065, z * 1.012, 0xfbf8f1, s)
+      }
+    if (which)
+      parts.push(
+        painted(new T.TorusGeometry(0.03, 0.009, 8, 20).translate(1.6, 0.17, z + s * 0.012), 0xe6e0d2),
+        painted(
+          new T.CylinderGeometry(0.028, 0.028, 0.004, 20)
+            .rotateX(Math.PI / 2)
+            .translate(1.6, 0.17, z + s * 0.012),
+          0x1b1c19,
+        ),
+      )
+  }
+  const last = steps[4][0],
+    tip = full
+  // White end with a flat coping, on a dark foot stone.
   parts.push(
     sheet(
       8,
-      path.length - 1,
-      (u, v) => {
-        const [x, y] = path[Math.round(v * (path.length - 1))],
-          z = (0.5 - u) * 2 * wide
-        // The channel is a little hollow between raised borders.
-        return [x, y + 0.03 - 0.014 * ease(1, 0.55, Math.abs(z) / wide), z]
-      },
-      glaze,
-      true,
+      4,
+      (u, v) => [tip + 0.02 * Math.cos((u - 0.5) * Math.PI), 0.42 * v, (0.5 - u) * 2 * half],
+      (x, y, z) => paint(z + x, y),
     ),
+    slab((last + tip) / 2 + 0.02, 0.385, 0, tip - last + 0.1, 0.04, 2 * half + 0.07, (x, y, z) =>
+      mix(0xdfe0d5, 0xaab5a8, noise(x * 7, z * 9 + y)),
+    ),
+    slab(tip + 0.03, 0, 0, 0.13, 0.07, 0.36, 0x8b8c84),
   )
+  steps.slice(0, 5).forEach((_, i) => parts.push(...scale(i ? steps[i - 1][0] - 0.03 : 0.5, i)))
+  // The rolled edge of the coping, seen from the side as one grey line.
+  const path = line.filter(([x]) => x < last + 0.01)
   for (const s of both)
     parts.push(
       sheet(
@@ -437,104 +578,124 @@ function arm() {
         1,
         (u, v) => {
           const [x, y] = path[Math.round(u * (path.length - 1))]
-          return [x, y + 0.03 - 0.045 * (1 - v), s * wide]
+          return [x, y + 0.004 - 0.032 * (1 - v), s * (half + 0.014)]
         },
-        0x9db0a2,
+        (x, y) => mix(0x8e9a90, 0x5d6b63, noise(x * 12, y * 12)),
         s < 0,
       ),
-      // The coping casts a thin line on the tiles, so its underside is closed.
       sheet(
         path.length - 1,
         1,
         (u, v) => {
           const [x, y] = path[Math.round(u * (path.length - 1))]
-          return [x, y - 0.015, s * (half + (wide - half) * v)]
+          return [x, y - 0.028, s * (half + 0.014 * v)]
         },
-        0x7f8f84,
+        0x59635c,
         s > 0,
       ),
     )
+  // Spout: a white ring over the first scale.
+  parts.push(
+    painted(
+      new T.TorusGeometry(0.044, 0.016, 10, 24).rotateY(Math.PI / 2).translate(0.62, 1.265, 0),
+      0xe3dfd2,
+    ),
+    painted(
+      new T.CylinderGeometry(0.042, 0.042, 0.1, 20, 1, true)
+        .rotateZ(Math.PI / 2)
+        .translate(0.58, 1.265, 0),
+      0xc9ccbf,
+    ),
+    painted(new T.CircleGeometry(0.043, 20).rotateY(Math.PI / 2).translate(0.605, 1.265, 0), 0x15170f),
+  )
   const g = fuse(...parts)
   g.name = 'glazed-fountain arm'
   return g
 }
-// The long planter over the crossing. It stands across the corners between the
-// arms, on a white pier, and swells out like a boat.
+// The round bowl over the crossing, on a square white pier that stands across the
+// corners between the arms.
 function trough() {
-  const line: P2[] = [
-    [0.27, 0],
-    [0.27, 0.92],
-    [0.2, 0.92],
-    [0.25, 0.94],
-    [0.4, 1.02],
-    [0.49, 1.14],
-    [0.52, 1.28],
-    [0.52, 1.3],
-    [0.545, 1.31],
-    [0.545, 1.36],
-    [0.5, 1.36],
-    [0.49, 1.32],
-  ]
-  const tone = (x: number, y: number, z: number) =>
-    y < 0.921
-      ? mix(0xf0ece2, 0xcfc8b9, 0.6 * noise(x * 3 + z * 2, y * 3))
-      : mix(0x9fb7ac, 0x5f8178, ease(0.2, 0.85, noise(x * 9 + z * 7, y * 8)))
-  const parts: T.BufferGeometry[] = [slab(0, 1.3, 0, 0.98, 0.02, 0.98, 0x3d3328)]
-  for (let k = 0; k < 4; k++) {
-    const side: T.BufferGeometry[] = []
-    for (let i = 1; i < line.length; i++) {
-      const [[r, y], [R, Y]] = [line[i - 1], line[i]]
-      side.push(
-        sheet(
-          16,
-          i === 1 ? 6 : 2,
-          (u, v) => {
-            const q = r + (R - r) * v
-            return [(u - 0.5) * 2 * q, y + (Y - y) * v, q]
-          },
-          tone,
-        ),
-      )
-    }
-    // Round mouth of the spout, over the bed.
-    side.push(
-      painted(new T.TorusGeometry(0.04, 0.014, 8, 20).rotateX(0.75).translate(0, 1.02, 0.42), 0xc9d2c4),
-      painted(new T.CircleGeometry(0.038, 16).rotateX(0.75).translate(0, 1.02, 0.418), 0x20241f),
+  const tone = (x: number, y: number, z: number) => {
+    const a = Math.atan2(x, z)
+    const run = noise(a * 26, y * 2.2)
+    return mix(
+      mix(0xa4b0a4, 0x71857b, ease(0.25, 0.8, run)),
+      0xd3d8cb,
+      0.5 * ease(0.55, 0.85, noise(a * 9 + 4, y * 7)),
     )
-    parts.push(fuse(...side).rotateY((k * Math.PI) / 2))
   }
-  const g = fuse(...parts)
+  const bowl = turned(
+    [
+      [0.3, 0.985],
+      [0.4, 1.02],
+      [0.5, 1.095],
+      [0.552, 1.165],
+      [0.586, 1.175],
+      [0.592, 1.188],
+      [0.586, 1.202],
+      [0.57, 1.21],
+      [0.573, 1.33],
+      [0.578, 1.425],
+      [0.57, 1.436],
+      [0.548, 1.436],
+      [0.54, 1.425],
+      [0.535, 1.37],
+    ],
+    72,
+    (x, y, z) => (y < 1.17 ? mix(tone(x, y, z), 0x5a6d64, 0.55) : tone(x, y, z)),
+  )
+  const w = 0.608
+  const pier = (x: number, y: number, z: number) =>
+    mix(0xf2eee5, 0xcfc8b9, 0.55 * noise(x * 3 + z * 2, y * 3) + 0.4 * ease(0.2, 0, y))
+  const g = fuse(
+    bowl,
+    painted(new T.CircleGeometry(0.54, 40).rotateX(-Math.PI / 2).translate(0, 1.385, 0), 0x3d3328),
+    slab(0, 0.06, 0, w, 0.8, w, pier),
+    slab(0, 0.86, 0, w + 0.035, 0.035, w + 0.035, pier),
+    slab(0, 0.895, 0, w + 0.06, 0.065, w + 0.06, pier),
+    slab(0, 0.96, 0, w + 0.03, 0.03, w + 0.03, pier),
+    slab(0, -0.16, 0, w + 0.02, 0.23, w + 0.02, 0x50504a),
+  )
   g.name = 'glazed-fountain box'
   return g
 }
 function water() {
-  group(0, floor, 0, 0, () => {
-    for (const a of [0, 90, 180, 270]) relief('sevres-fountain arm', arm, 0, 0, 0, 1, 1, 1, 0xffffff, a)
+  const size = fountain.arm / full
+  const work = () => {
+    for (const k of [0, 1, 2, 3])
+      relief('sevres-fountain arm' + k, () => arm(k), 0, 0, 0, 1, 1, 1, 0xffffff, k * 90)
     relief('sevres-fountain box', trough, 0, 0, 0, 1, 1, 1, 0xffffff, 45)
-    pelargoniumTub(0, 0, 0.5, { y: 1.31, rim: 1.36, colours: [0xa8402c, 0x9a3626, 0xb8533a] })
-    // Round bed with a kerb of green-grey stoneware.
+    pelargoniumTub(0, 0, 0.47, { y: 1.37, rim: 1.436, colours: [0xb8402c, 0xa83626, 0xc4533a] })
+    const bed = full,
+      shore = 1.93
+    // Round kerb of green-grey stoneware, a ring of earth, and the water inside it.
     relief(
       'sevres-bed',
       () =>
         fuse(
           turned(
             [
-              [fountain.bed + 0.005, 0],
-              [fountain.bed, 0.055],
-              [fountain.bed - 0.01, 0.065],
-              [fountain.bed - 0.09, 0.065],
-              [fountain.bed - 0.1, 0.05],
-              [fountain.bed - 0.1, 0.02],
+              [bed + 0.005, 0],
+              [bed, 0.075],
+              [bed - 0.01, 0.085],
+              [bed - 0.095, 0.085],
+              [bed - 0.105, 0.07],
+              [bed - 0.105, -0.02],
             ],
-            72,
-            (px, y, pz) => mix(0xa9b3a7, 0xcfd2c6, noise(Math.atan2(px, pz) * 9, y * 30)),
+            96,
+            (px, y, pz) => {
+              const a = Math.atan2(px, pz)
+              const joint = Math.abs(((a * bed) / 0.62 + 40) % 1) < 0.012 ? 0.6 : 0
+              return mix(mix(0xa9b3a7, 0xc6cabd, noise(a * 9, y * 30)), 0x5f645c, joint)
+            },
           ),
           turned(
             [
-              [fountain.bed - 0.1, 0.03],
-              [0, 0.05],
+              [bed - 0.1, 0.03],
+              [shore, 0.035],
+              [shore - 0.03, -0.12],
             ],
-            48,
+            64,
             (px, _y, pz) => mix(0x3b3026, 0x5a4a39, noise(px * 9, pz * 9)),
           ),
         ),
@@ -546,30 +707,46 @@ function water() {
       1,
       0xffffff,
     )
+    relief(
+      'sevres-basin',
+      () => {
+        const g = painted(new T.CircleGeometry(shore - 0.015, 48).rotateX(-Math.PI / 2), 0x2a2419)
+        g.name = 'glazed-water of the fountain'
+        return g
+      },
+      0,
+      0.014,
+      0,
+      1,
+      1,
+      1,
+      0xffffff,
+    )
     const roll = dice(91),
       leaves: Seedling[] = []
-    for (let i = 0; i < 330; i++) {
-      const r = (fountain.bed - 0.16) * Math.sqrt((i + 0.5) / 330),
-        a = i * 2.39996 + 0.5 * roll()
+    for (let i = 0; i < 400; i++) {
+      const r = shore + 0.03 + (bed - shore - 0.17) * Math.sqrt(roll()),
+        a = (i + 0.7 * roll()) * ((2 * Math.PI) / 400)
       const px = r * Math.sin(a),
         pz = r * Math.cos(a)
-      if (Math.min(Math.abs(px), Math.abs(pz)) < half + 0.09) continue
+      if (Math.min(Math.abs(px), Math.abs(pz)) < half + 0.08) continue
       leaves.push({
         x: px,
-        y: 0.04,
+        y: 0.03,
         z: pz,
-        size: 0.85 + 0.35 * roll(),
-        height: 0.75 + 0.45 * roll(),
+        size: 0.66 + 0.4 * roll(),
+        height: 0.5 + 0.42 * roll(),
         turn: roll() * 6.3,
         tilt: new T.Vector3(
-          0.3 * (roll() - 0.5) + 0.14 * Math.sin(a) * (r / fountain.bed) ** 4,
+          0.3 * (roll() - 0.5) + 0.1 * Math.sin(a),
           1,
-          0.3 * (roll() - 0.5) + 0.14 * Math.cos(a) * (r / fountain.bed) ** 4,
+          0.3 * (roll() - 0.5) + 0.1 * Math.cos(a),
         ).normalize(),
       })
     }
     grow('claret', leaves)
-  })
+  }
+  group(0, floor, 0, 0, () => sized(size, work))
 }
 
 // Low white seat on the edge of a pool, hollowed along its top, between two
@@ -579,19 +756,17 @@ function seat() {
   const tone = (x: number, y: number, z: number) =>
     mix(0xf0ebe0, 0xc4bcac, 0.45 * noise(x * 3 + 2, z * 3 + y * 5))
   const parts: T.BufferGeometry[] = []
-  for (const e of both)
-    for (let k = 0; k < 4; k++)
-      parts.push(
-        slab(
-          0,
-          k ? 0.2 + 0.07 * k : 0,
-          (e * (seatLong - 0.44)) / 2,
-          0.56 - 0.1 * k,
-          k ? 0.07 : 0.27,
-          0.44 - 0.07 * k,
-          tone,
-        ),
-      )
+  for (const e of both) {
+    const z = (e * (seatLong - 0.5)) / 2
+    parts.push(
+      slab(0, 0, z, 0.44, 0.27, 0.5, tone),
+      slab(0, 0.27, z, 0.37, 0.085, 0.42, tone),
+      slab(0, 0.355, z, 0.29, 0.065, 0.33, tone),
+      smallHead()
+        .rotateY(e > 0 ? Math.PI / 2 : -Math.PI / 2)
+        .translate(0, 0.415, z),
+    )
+  }
   parts.push(
     sheet(
       40,
@@ -600,7 +775,7 @@ function seat() {
         const z = (u - 0.5) * (seatLong - 0.8),
           a = (v - 0.5) * Math.PI
         const h = 0.17 + 0.1 * (2 * u - 1) ** 2
-        return [0.25 * Math.sin(a), h * Math.max(0, Math.cos(a)) ** 0.35, z]
+        return [0.21 * Math.sin(a), h * Math.max(0, Math.cos(a)) ** 0.35, z]
       },
       tone,
     ),
@@ -648,7 +823,7 @@ export function sevresGarden() {
     for (const u of both)
       for (const v of both) {
         pool(u, v)
-        const out = pools.out(u) + 0.15,
+        const out = pools.out + 0.15,
           z = (v * (walk.inner + pools.walk)) / 2
         // The walks lie between raised edges: clipped box in pots beside those to
         // the halls, a low seat over the water beside those to the piers.
@@ -668,11 +843,18 @@ export function sevresGarden() {
         const x = u * (pools.path - wide / 2)
         plain('sevres-edge', wide, tall, end - from, x, deep, (v * (end + from)) / 2)
         relief('sevres-seat', seat, x, stand, v * (from + 0.04 + seatLong / 2), 1, 1, 1, 0xffffff)
-        // Bases of the reclining figures.
+        // Animals that lie on low bases and look to the fountain. The ram is the one
+        // to the north-west and the curled animal the one to the north-east. The two
+        // to the south are not seen, and repeat them.
         relief(
-          'sevres-base',
-          () => slab(0, 0, 0, 1.03, 0.15, 0.63, white),
-          u * 4.98,
+          'sevres-animal' + u,
+          () =>
+            fuse(
+              slab(0, 0, 0, 1.06, 0.045, 0.6, 0x8d8a80),
+              slab(0, 0.045, 0, 1.02, 0.15, 0.56, white),
+              (u < 0 ? lyingRam() : curledAnimal().rotateY(Math.PI)).translate(0, 0.19, 0),
+            ),
+          u * 4.85,
           stand,
           z,
           1,
@@ -682,7 +864,7 @@ export function sevresGarden() {
         )
         // A blunt cone of box in a corner of grass.
         const { x: cx, z: cz, r } = cones,
-          h = 1.63
+          h = 1.55
         shorn(
           u * cx,
           floor,
@@ -718,7 +900,7 @@ export function sevresGarden() {
       const from = piers.x[i]
       // Clipped evergreen in every opening but the middle three.
       if (Math.abs(from + x) / 2 > 3)
-        hedge((from + x) / 2, floor, s * (piers.z - 0.5), x - from, 0.66, 0.5)
+        hedge((from + x) / 2, floor, s * (piers.z - 0.94), x - from, 0.68, 0.62)
     })
   }
 }

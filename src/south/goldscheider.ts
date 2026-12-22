@@ -3,6 +3,7 @@
 // runs north along the front and z toward the avenue. The south side mirrors
 // the north one. A45591S shows the long lean-to behind the porch, roofed in
 // seamed metal, and the aerial how it wraps round the back.
+import { mast } from '../flags/mast.ts'
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { both, box, group, relief, sized } from '../kit.ts'
@@ -103,19 +104,7 @@ function hull() {
     // Pylon in three depths, the outer strip stopping at 3.95 m.
     add(slab(i * 2.9, 0, -0.1, 0.25, 5.42, 0.36, wall), slab(i * 3.25, 0, 0, 0.58, 5.38, 0.76, wall))
     add(slab(i * 3.48, 0, -0.08, 0.3, 5.38, 0.66, wall), slab(i * 3.6, 0, -0.12, 0.26, 3.95, 0.56, wall))
-    // Flag pole and the name on two faces of a dark box.
-    add(
-      turned(
-        [
-          [0.035, 5.3],
-          [0.03, 9],
-          [0.05, 9.02],
-          [0, 9.06],
-        ],
-        8,
-        0xe6e1d4,
-      ).translate(i * 3.37, 0, 0.4),
-    )
+    // The name on two faces of a dark box.
     add(slab(i * 3.44, 1.7, 0.5, 0.27, 1.5, 0.27, 0x2b2c2d))
     // Side wing with the corner cut for the porch.
     const a: [number, number] = [3.648, -0.582],
@@ -478,6 +467,14 @@ export function goldscheider(_p: Place) {
       whole('doors', doors)
       whole('door-glass', doorGlass)
       for (const i of both) {
+        // Two long pale flags, A47970. Nothing on them can be made out: the left one
+        // hangs limp and the right one moved.
+        mast({ height: 3.76, foot: 0.045, tip: 0.035, colour: 0xe6e1d4, end: 'cap', cleat: 0.3 }, i * 3.37, 5.3, 0.4, {
+          kind: 'calm',
+          design: 'pale',
+          drop: 0.12,
+          size: 0.5,
+        })
         // Middle of the recess, 2.3 m along the splay and 0.84 m in.
         const x = i * (3.648 + 2.3 * s - 0.84 * s),
           z = -0.582 - 2.3 * s - 0.84 * s

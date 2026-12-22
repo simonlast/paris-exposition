@@ -9,6 +9,7 @@ One page per craft, so that every statue, painting, dress and tree is made the b
 | [Signs and lettering](lettering.md) | Every shop name, inscription, painted board and notice |
 | [Clothes and shop goods](shop-goods.md) | Garments, mannequins, shoes, bags, cloth, window displays |
 | [Trees and planting](planting.md) | Trees, hedges, beds, climbers, pots |
+| [Flags and banners](flags.md) | Every flag, pennant and banner, with its pole and ropes |
 
 ## Before you make something
 

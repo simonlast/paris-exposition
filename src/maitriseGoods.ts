@@ -129,48 +129,141 @@ export function curtained(
   frame(w, y, h)
 }
 
-// The four lights that climb the curved stair. A47095 shows slanting bands of
-// clear and grey glass with a stepped edge.
-function ascending(h: number, seed: number) {
-  const f = new Facets(),
-    r = dice(seed),
-    w = 0.36
-  const glass = [0xb9bfbd, 0x44494f, 0x8f9696, 0x2b2e34, 0xd2d4cc, 0x646b70]
-  const rise = 0.26
-  f.add(
-    [
-      [-w / 2, 0, 0],
-      [w / 2, 0, 0],
-      [w / 2, h, 0],
-      [-w / 2, h, 0],
+// The four lights that climb the curved stair, traced from A47095 enlarged five
+// times. Points are in pixels of that enlargement, with the edges of each light
+// first. The parapet hides the lowest sixth, where the last shapes run on. The
+// smallest is seen too far from the side to trace, so it borrows the next one's
+// upper part. The glass is grey, with a violet cast, dark shapes and white bars.
+const smoke = 0x4b4955,
+  dusk = 0x6d6b79,
+  rust = 0x86706d,
+  milk = 0xc6c7ca
+type Traced = { edge: [left: number, right: number, top: number, foot: number]; shapes: [number, number[]][] }
+const third: Traced = {
+  edge: [450, 620, 200, 1200],
+  shapes: [
+    [dusk, [450, 215, 540, 200, 520, 260, 450, 300]],
+    [smoke, [490, 275, 530, 262, 560, 330, 535, 350, 492, 318]],
+    [milk, [540, 222, 610, 205, 600, 232, 550, 250]],
+    [dusk, [560, 260, 620, 250, 620, 330, 585, 310]],
+    [smoke, [450, 330, 500, 322, 545, 372, 450, 385]],
+    [rust, [560, 385, 600, 380, 596, 412, 566, 412]],
+    [dusk, [450, 392, 620, 400, 620, 440, 450, 428]],
+    [smoke, [450, 428, 620, 440, 620, 482, 450, 474]],
+    [milk, [450, 482, 620, 490, 620, 504, 450, 496]],
+    [smoke, [450, 503, 620, 511, 620, 524, 450, 514]],
+    [smoke, [450, 560, 490, 575, 552, 640, 540, 655, 450, 636]],
+    [milk, [492, 566, 540, 590, 550, 622, 505, 585]],
+    [dusk, [450, 650, 545, 668, 560, 700, 450, 690]],
+    [smoke, [565, 560, 600, 600, 592, 700, 606, 800, 600, 870, 566, 840, 574, 700]],
+    [milk, [604, 590, 620, 585, 620, 650, 608, 660]],
+    [smoke, [450, 745, 480, 760, 552, 812, 556, 868, 520, 850, 450, 836]],
+    [dusk, [500, 700, 552, 716, 552, 780, 505, 752]],
+    [milk, [470, 850, 535, 868, 530, 910, 466, 892]],
+    [smoke, [540, 860, 572, 870, 562, 912, 538, 906]],
+    [rust, [450, 905, 620, 930, 620, 1040, 450, 965]],
+    [milk, [468, 975, 620, 1050, 620, 1068, 466, 990]],
+    [rust, [450, 1005, 620, 1080, 620, 1130, 450, 1120]],
+    [smoke, [450, 1120, 620, 1130, 620, 1200, 450, 1200]],
+  ],
+}
+const second: Traced = {
+  edge: [210, 332, 360, 1230],
+  shapes: [
+    [dusk, [210, 378, 270, 366, 250, 420, 210, 440]],
+    [smoke, [285, 400, 332, 385, 332, 440, 300, 450]],
+    [smoke, [210, 430, 262, 428, 332, 446, 332, 466, 210, 458]],
+    [milk, [210, 463, 332, 472, 332, 482, 210, 473]],
+    [dusk, [240, 500, 300, 490, 290, 560, 250, 540]],
+    [smoke, [262, 550, 312, 530, 332, 560, 332, 600, 290, 590]],
+    [smoke, [210, 585, 240, 590, 292, 665, 270, 680, 210, 640]],
+    [milk, [262, 600, 300, 640, 296, 662, 256, 620]],
+    [dusk, [300, 640, 332, 660, 332, 740, 306, 720]],
+    [smoke, [210, 690, 252, 700, 300, 770, 280, 790, 210, 750]],
+    [milk, [228, 770, 262, 800, 240, 850, 222, 830]],
+    [smoke, [262, 805, 332, 820, 332, 890, 290, 870, 244, 850]],
+    [milk, [236, 860, 332, 912, 332, 924, 232, 872]],
+    [dusk, [210, 890, 262, 905, 300, 960, 210, 950]],
+    [smoke, [236, 965, 290, 980, 312, 1030, 262, 1040]],
+    [rust, [210, 1030, 332, 1060, 332, 1130, 210, 1110]],
+    [smoke, [210, 1110, 332, 1130, 332, 1230, 210, 1230]],
+  ],
+}
+const figured: Traced[] = [
+  { edge: [210, 332, 360, 1100], shapes: second.shapes },
+  second,
+  third,
+  {
+    edge: [762, 962, 45, 1220],
+    shapes: [
+      [smoke, [762, 85, 785, 88, 828, 112, 850, 158, 762, 190]],
+      [milk, [838, 80, 880, 70, 876, 104, 846, 116]],
+      [smoke, [762, 188, 850, 158, 962, 122, 962, 146, 860, 180, 762, 216]],
+      [dusk, [762, 226, 830, 206, 962, 186, 962, 214, 862, 236, 762, 258]],
+      [smoke, [828, 246, 866, 262, 858, 306, 908, 350, 948, 392, 960, 462, 922, 462, 906, 398, 860, 348, 824, 318]],
+      [smoke, [914, 290, 942, 252, 962, 258, 960, 312, 926, 318]],
+      [smoke, [794, 384, 824, 374, 840, 408, 826, 420, 800, 416]],
+      [dusk, [846, 400, 872, 412, 858, 440, 838, 436]],
+      [smoke, [762, 454, 962, 466, 962, 548, 762, 530]],
+      [milk, [762, 449, 962, 461, 962, 467, 762, 455]],
+      [milk, [762, 528, 962, 548, 962, 564, 762, 542]],
+      [milk, [858, 440, 864, 442, 821, 528, 814, 526]],
+      [milk, [934, 464, 940, 466, 896, 536, 889, 535]],
+      [smoke, [762, 612, 800, 618, 890, 642, 884, 664, 762, 640]],
+      [milk, [762, 646, 886, 668, 886, 678, 762, 656]],
+      [smoke, [762, 668, 800, 674, 934, 706, 940, 744, 860, 730, 762, 702]],
+      [dusk, [762, 722, 850, 746, 932, 788, 902, 802, 840, 780, 762, 762]],
+      [smoke, [934, 596, 962, 606, 956, 740, 944, 868, 906, 888, 914, 800, 936, 740]],
+      [smoke, [906, 850, 944, 868, 902, 922, 832, 988, 794, 1012, 762, 1004, 800, 968]],
+      [smoke, [788, 856, 828, 850, 834, 876, 806, 892, 788, 882]],
+      [dusk, [762, 900, 790, 896, 800, 940, 762, 964]],
+      [milk, [950, 744, 958, 744, 960, 1040, 954, 1040]],
+      [milk, [818, 996, 850, 1004, 962, 1050, 962, 1072, 812, 1022]],
+      [smoke, [866, 996, 878, 982, 898, 984, 906, 1000, 896, 1016, 876, 1014]],
+      [smoke, [916, 1000, 928, 986, 948, 990, 954, 1006, 944, 1022, 924, 1018]],
+      [smoke, [762, 1030, 810, 1036, 900, 1072, 762, 1090]],
+      [dusk, [762, 1100, 962, 1080, 962, 1130, 762, 1150]],
+      [smoke, [762, 1160, 962, 1140, 962, 1220, 762, 1220]],
     ],
-    0x3a3f45,
-  )
-  const cut = (y: number) => clamp(y, 0, h)
-  for (let y = -rise, k = 0; y < h; k++) {
-    const thick = 0.045 + 0.085 * r()
-    const hex = glass[(k * 5 + Math.floor(2 * r())) % glass.length]
-    const steps = k % 3 === 1 ? 4 : 1
-    for (let i = 0; i < steps; i++) {
-      const a = i / steps,
-        b = (i + 1) / steps
-      const lift = steps > 1 ? 0.03 * (i % 2) : 0
-      const quad: P3[] = [
-        [w * (a - 0.5), cut(y + rise * a), 0.006],
-        [w * (b - 0.5), cut(y + rise * b), 0.006],
-        [w * (b - 0.5), cut(y + rise * b + thick + lift), 0.006],
-        [w * (a - 0.5), cut(y + rise * a + thick + lift), 0.006],
-      ]
-      if (quad[2][1] - quad[1][1] > 0.004 && quad[3][1] - quad[0][1] > 0.004)
-        f.add(quad, shade(hex, 0.85 + 0.3 * r()), 0.3 * (r() - 0.5), 0.4 * (r() - 0.5))
-    }
-    y += thick + 0.012 + 0.03 * r()
+  },
+]
+function ascending(h: number, i: number) {
+  const f = new Facets(),
+    r = dice(91 + i * 17),
+    w = 0.38
+  const { edge, shapes } = figured[i]
+  const [left, right, top, foot] = edge
+  const at = (x: number, y: number, z: number): P3 => [
+    w * (clamp((x - left) / (right - left), 0, 1) - 0.5),
+    h * clamp((foot - y) / (foot - top), 0, 1),
+    z,
+  ]
+  // The clear ground is leaded in tall uneven quarries.
+  for (let y = top; y < foot; ) {
+    const next = Math.min(foot, y + 60 + 70 * r()),
+      split = left + (right - left) * (0.3 + 0.4 * r())
+    for (const [a, b] of [
+      [left, split],
+      [split, right],
+    ])
+      f.add(
+        [at(a, y, 0), at(b, y, 0), at(b, next, 0), at(a, next, 0)],
+        shade(0x8f9099, 0.88 + 0.2 * r()),
+        0.12 * (r() - 0.5),
+        0.12 * (r() - 0.5),
+      )
+    y = next
   }
+  shapes.forEach(([hex, line], k) => {
+    const pts: P3[] = []
+    for (let j = 0; j < line.length; j += 2) pts.push(at(line[j], line[j + 1], 0.003 + 0.0002 * k))
+    f.add(pts, shade(hex, 0.88 + 0.24 * r()), 0.14 * (r() - 0.5), 0.14 * (r() - 0.5))
+  })
   return f.make('glazed ascending light')
 }
 export function ascendingLight(y: number, h: number, i: number) {
-  relief('maitrise-ascending-' + i, () => ascending(h, 91 + i * 17), 0, y, 0.03, 1, 1, 1, 0xffffff)
-  frame(0.4, y, h, 0.034, lead, 0.045)
+  relief('maitrise-ascending-' + i, () => ascending(h, i), 0, y, 0.03, 1, 1, 1, 0xffffff)
+  frame(0.4, y, h, 0.022, lead, 0.03)
 }
 // The tall blue window beside the garden stair, traced from A45532S: a cluster
 // of pointed blades round a dark slit, over a fan of shards. Points are in
@@ -416,7 +509,8 @@ const ware: (() => T.BufferGeometry)[] = [
       },
     ),
 ]
-const glazes = [0xffffff, 0xf2dcc0, 0xd8e0dc, 0xffe9c4, 0xcfc4b8, 0xe6eaf2]
+// Mostly dark, greyish wares in A47095, with a few paler ones among them.
+const glazes = [0x6c7780, 0x566068, 0x7d868b, 0x626b72, 0xa9b1b4, 0x4b545c]
 function shelfOfPots(w: number, y: number, room: number, seed: number) {
   const r = dice(seed)
   for (let x = -w / 2 + 0.09; x < w / 2 - 0.05;) {

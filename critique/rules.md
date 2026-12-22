@@ -12,6 +12,14 @@ Every critic, judge and improver gets this page whole. It says what to ignore, w
 
 The most beautiful dry summer day of 1925. It has not rained for a few days, and the exposition is finished, open and empty of people. Pools, fountains and the river hold water, and nothing else is wet.
 
+## Made-up things
+
+Nothing in the scene may be invented where it could have been left out. See [don't make things up](../docs/README.md#dont-make-things-up).
+
+- A painting, relief, sign, statue, ornament or piece of furniture that the photograph shows is bare there is a fault in layout or art, however pretty.
+- A closed door, a dark room or an empty wall is not a fault when no photograph shows what belongs there.
+- An unseen side that plainly repeats the seen one is not a fault. A new feature on it is.
+
 ## What does not count
 
 Never call these a difference, in either direction, and never add them to the scene.
@@ -49,9 +57,11 @@ The exposition changed between May and October. Where two photographs show a thi
 
 | Thing                                     | One version                                                                                                        | The other                                                                                                                        | We show    | Why                                                                                                |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------- |
+| Concrete lamp west of Sèvres | At -41, 255.6: the air photograph of May and A45560S, 22 June | None there, and one at the kerb before La Maîtrise: A47976, September | September | The finished fair, and our garden of Sèvres is of September too |
 | Hôtel du Collectionneur, sign on the roof | `RUHLMANN` in open letters over the front: A45579S, A45580S, 22 June                                               | No sign: CNAM-II-41, undated. A45494, 18 June, has none over the front yet, and what looks like a man is at work on the side one | The sign   | Richer. Both June plates of the front have it, and its frame is still there in September (A46728S) |
 | Walk beside the Lambert garden            | Six chairs along the kerb: A45593S, June                                                                           | Clear: A47096S, September                                                                                                        | Clear      | It shows the slabs and the moulded kerb                                                            |
 | Primavera, name over the door             | `PRI…` in raised letters: A47102S, A47103S, September                                                              | Bare canopy in other photographs                                                                                                 | The name   | Richer. The letters after `PRI` are inferred                                                       |
+| Planting of the Maison d'Alsace | July flowers: pink and scarlet geraniums, silver and yellow edgings, A45704S and A45706S, 17 July | September growth: creeper up to the brackets, beds up to the sill, shaggy grass, A48012 and A48013 | Both together | Growth of September with the flowers of July is the garden at its fullest. The flowers thread chose it, and both plates show the same plants |
 | Houseboat of La Tamise                    | Hull and house painted, tubs on deck: A45566S, 22 June                                                             | Bare wood and white, still being fitted out: A45418, 10 June                                                                     | Painted    | Richer, and finished. The river's owner chose it                                                   |
 | Lambert's western garden                  | Dark red, blue and scarlet bands, white-pink tubs: A46194S, A46336S, September                                     | One low orange and cream band, grass, then a dark hedge, mauve tubs: A45591S, earlier                                            | September  | Two plates, the richer planting, and the same season as the walk                                   |
 | Lambert's lattice and shafts              | Orange-red, square openings, rosettes of warm grey scales with white rims: A45499S, A45568S, A45547, A45591S, June | Bleached to pale pink and cream: A47096S, September                                                                              | June       | Four plates, and the richer colour                                                                 |
@@ -62,6 +72,7 @@ The exposition changed between May and October. Where two photographs show a thi
 | Pleyel on the bridge, the sign            | Open to view, no awning: MAD-Pleyel, Esther-Pleyel                                                                 | An awning let down over it: A47154                                                                                               | The awning | The autochrome is the comparison a visitor opens, and its judge missed the awning                  |
 | À la Reine d'Angleterre, river window     | Bare, with the sky behind the figures: MAD-Florina                                                                 | A canvas shade let down outside: A45530                                                                                          | The shade  | It is part of an open comparison. The canvas lets light through, so the room stays bright          |
 | Oak bench by the blue jar, colonial court | Beside the pier: A45446S, A45449 and the plan | The spot is free: A48001S | First | Two photographs have it close to the eye, one leaves it out |
+| La Maîtrise, parasols over the porches | None: A47095 | Several over both: A47206S, October, and plate 193 | North porch with, south porch without | Both are in a photograph, and on the south they would hide the stair's figured glass |
 
 Still to be chosen: the deck of the barge Amours, with turned groups of chairs in June (A45420S) and tight rows in September (A47104S).
 

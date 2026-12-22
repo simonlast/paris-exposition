@@ -143,8 +143,8 @@ export async function streetMaterials(
   > = {},
 ) {
   const loader = new Pictures()
-  async function image(name: string, color = true) {
-    const map = await loader.loadAsync('./bridge/' + name + '.jpg')
+  async function image(name: string, color = true, whole = false) {
+    const map = await loader.loadAsync('./bridge/' + name + '.jpg', undefined, true, whole)
     if (color) map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
     return map
@@ -200,6 +200,7 @@ export async function streetMaterials(
     brickwork,
     liftwork,
     sevresVeins,
+    sevresTiles,
     simultane,
     weil,
     emailles,
@@ -234,7 +235,8 @@ export async function streetMaterials(
     loader.loadAsync(casePrintsURL),
     loader.loadAsync(caseObjectsURL),
     groundTextures(),
-    image('skies'),
+    // The light of the sky is measured from it.
+    image('skies', true, true),
     loader.loadAsync(acropoleURL),
     image('Marble006'),
     image('Marble006-roughness', false),
@@ -259,6 +261,7 @@ export async function streetMaterials(
     loader.loadAsync('./south/brick.webp'),
     loader.loadAsync('./south/lifts.webp'),
     loader.loadAsync('./south/sevres.webp'),
+    loader.loadAsync('./south/sevres-floor.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
     displays.weil ?? loadStock(loader, weilURL, weilPrintsURL, 'Weil', weilFinishes),
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
@@ -293,6 +296,26 @@ export async function streetMaterials(
   for (const map of [mosaicFloor, roomCloth]) {
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
+  }
+  sevresTiles.colorSpace = T.SRGBColorSpace
+  sevresTiles.anisotropy = 8
+  sevresTiles.wrapS = T.RepeatWrapping
+  const sevresFloor = new T.MeshStandardMaterial({
+    map: sevresTiles,
+    bumpMap: sevresTiles,
+    bumpScale: 1.2,
+    roughness: 0.62,
+  })
+  // The joints are a few millimetres deep. Three keeps a bump equally steep at any
+  // distance, so from above every joint would glint: let it flatten with the pixel.
+  sevresFloor.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <bumpmap_pars_fragment>',
+      T.ShaderChunk.bumpmap_pars_fragment.replace(
+        'return vec2( dBx, dBy );',
+        'return vec2( dBx, dBy ) * min( 1., .0009 / max( length( fwidth( vBumpMapUv ) ), 1e-6 ) );',
+      ),
+    )
   }
   diningField.colorSpace = T.SRGBColorSpace
   diningField.generateMipmaps = false
@@ -1033,6 +1056,7 @@ export async function streetMaterials(
     brick,
     lifts,
     sevres: sevresMarble(sevresVeins),
+    sevresFloor,
     amber: cathedralGlass(),
     valance,
     enamel,

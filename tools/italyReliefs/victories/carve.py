@@ -26,8 +26,8 @@ def one(n,cutoff):
         s=14;g=g-cv2.GaussianBlur(g*e,(0,0),s)/np.maximum(cv2.GaussianBlur(e,(0,0),s),.05);S.append(g*e)
     d=integrate(*S)*C;d-=cv2.GaussianBlur(d*e,(0,0),24)/np.maximum(cv2.GaussianBlur(e,(0,0),24),.05);d=np.clip(d*e,-.02,.02)
     t=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY).astype('f4');fold=np.isin(lab,[list(Z).index(k)+1 for k in('w1','w2','b','h')]).astype('f4');fold=cv2.GaussianBlur(cv2.erode(fold,np.ones((5,5))),(0,0),2)
-    fine=np.clip(cv2.GaussianBlur(t,(0,0),1.3)-cv2.GaussianBlur(t,(0,0),6),-34,12)*(.25+.75*fold)*.00012   # dark lines are cuts
-    h=np.maximum(top+1.15*d+fine*e,.004)*u;print(n,'detail mm',np.percentile(np.abs(d[U]),[50,95])*1000,'top',h.max())
+    fine=np.clip(cv2.GaussianBlur(t,(0,0),1.3)-cv2.GaussianBlur(t,(0,0),6),-34,12)*(.25+.75*fold)*.00006   # dark lines are cuts
+    h=np.maximum(top+d+fine*e,.004)*u;print(n,'detail mm',np.percentile(np.abs(d[U]),[50,95])*1000,'top',h.max())
     gy,gx=np.gradient(h/C);nn=np.dstack([-gx,gy,np.ones_like(gx)]);nn/=np.linalg.norm(nn,axis=2)[...,None];o=np.clip(nn@np.array([-.5,.65,.6])/1.02,0,1);cv2.imwrite(n+'-z.jpg',(60+185*o).astype('u1'))
     G=np.zeros((H,W),bool)
     for k in('x','r1','r2','r3'):
