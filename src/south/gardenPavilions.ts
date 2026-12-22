@@ -607,7 +607,7 @@ function dome() {
     const a = Math.atan2(x, z),
       streak = noise(a * 13 + 9, y * 0.7 + 3),
       t = y / rise
-    return mix(mix(0xc9c3b1, 0xa39d8b, streak), 0x7a7568, 0.3 * noise(x * 1.3, z * 1.3) * (1.2 - t))
+    return mix(mix(0xcbc7b9, 0x98948a, streak), 0x6f6c63, 0.45 * noise(x * 1.3, z * 1.3) * (1.2 - t))
   }
   const parts = [sheet(56, 12, (u, v) => at(u * Math.PI * 2, (v * Math.PI) / 2, 0), lead)]
   // One lap joint goes round, and hangs a little between the seams. Plate XLVIII
@@ -847,7 +847,7 @@ function doorway() {
         ) as V3,
       tone,
     )
-  const bronze = 0x8a6d3e
+  const bronze = 0x7f6c48
   return fuse(
     quad([-outer, 0, d], [-w - 0.12, 0, d], [-w - 0.12, H, d], [-outer, H, d], stone),
     quad([w + 0.12, 0, d], [outer, 0, d], [outer, H, d], [w + 0.12, H, d], stone),

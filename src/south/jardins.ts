@@ -157,7 +157,7 @@ export function museumGarden() {
       // Toward the avenue a clipped hedge, then climbers on brown posts that
       // carry white bowls. A45504S.
       planting('box', -19.3, 0, 443.8, 0.95, 1.46, 3.7)
-      thicket('privet', [-21.7, 447.9], [-18.5, 448.3], 20, { size: 2.5, depth: 0.5, shade: 0.45 })
+      thicket('privet', [-21.9, 447.9], [-18.8, 448.2], 24, { size: 2, depth: 0.5, shade: 0.45 })
       for (const [i, u] of [-22.05, -20.04, -18.06].entries()) {
         const v = 448.45 + 0.07 * i
         finish('timber', () => box(u, 0, v, 0.13, 2.3, 0.13, 0x4e2c22))

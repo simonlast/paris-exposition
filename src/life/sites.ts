@@ -38,8 +38,8 @@ export const seats: Seat[] = [
   [-149.1, -147.8, 248],
   // A45504S. On the gravel south of the museum of Süe et Mare: two files of
   // stacked chairs, and a few left about the tables.
-  ...file([-13.0, 457.6], [-12.6, 456.45], 10, 338),
-  ...file([-12.4, 457.3], [-11.75, 455.4], 16, 338),
+  ...file([-13.0, 457.6], [-12.72, 456.8], 7, 338),
+  ...file([-12.45, 457.4], [-11.95, 455.9], 13, 338),
   [-12.5, 464.8, 118],
   [-13.9, 462.3, 62],
   [-15.35, 455.3, 250, 'iron'],

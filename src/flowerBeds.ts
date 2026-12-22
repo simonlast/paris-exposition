@@ -68,6 +68,8 @@ export function kerbBorder(
 ) {
   // The bed of the laurel meets a narrow strip of grass without any box. A45582.
   const verge = pale ? 0.42 : 0.95,
+    // How far behind the middle a yew stands. A45522S has it near the grass.
+    stem = pale ? 0.3 : -0.4,
     front = -verge - 0.18,
     back = -deep + 0.45
   const middle = (z0 + z1) / 2,
@@ -94,7 +96,7 @@ export function kerbBorder(
       const x =
           front - (pale ? 0.02 : 0.3) - ((i + 0.5 + 0.8 * (r() - 0.5)) / rows) * (front - back - 0.55),
         z = z0 + 0.7 + ((j + 0.5 + 0.8 * (r() - 0.5)) / columns) * (long - 1.4)
-      if (yews.some(([y, , wide]) => Math.hypot(x + deep / 2 + 0.3, z - y) < wide + 0.1)) continue
+      if (yews.some(([y, , wide]) => Math.hypot(x + deep / 2 + stem, z - y) < wide + 0.1)) continue
       const inward = (i + 0.5) / rows,
         here = drift(x, z)
       const lean = (a: number) => 0.3 * (r() - 0.5) + a
@@ -176,7 +178,7 @@ export function kerbBorder(
   for (const [z, h, radius] of yews) {
     if (!h) continue
     else if (pale) post(-deep / 2 - 0.3, 0.03, z, h, 0.76 * radius, 0.52, 0.12)
-    else cone(-deep / 2 - 0.3, z, radius, h, 0.03)
+    else cone(-deep / 2 - stem, z, radius, h, 0.03)
   }
 }
 

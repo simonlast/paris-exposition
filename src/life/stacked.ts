@@ -4,8 +4,8 @@
 import { dice, fuse, slab } from '../southKit.ts'
 import { bar } from './seating.ts'
 
-const wood = [0xa98a55, 0x9c7c49, 0xb4965f],
-  boards = [0x75593a, 0x81633f, 0x6a5034, 0x8a6d47]
+const wood = [0xb9a270, 0xaa9361, 0xc4ae7c],
+  boards = [0x7d6a4c, 0x897452, 0x6f5d43, 0x94805d]
 export function stackedChair(seed: number) {
   const roll = dice(seed * 31 + 7)
   const frame = wood[seed % wood.length]
