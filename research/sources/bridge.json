@@ -534,6 +534,9 @@
  "CNAM-Jourdain": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/jourdain.webp"
   ]
  },
  "CNAM-V-21": {

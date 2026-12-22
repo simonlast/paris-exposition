@@ -551,6 +551,8 @@ export class Weave {
     const turn = this.rnd() * 6.3
     const way = (a: number) => u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a))
     if (this.fine) {
+      // On a shrub the petals fill what its flat flower fills a few steps away.
+      if (this.steady) wide *= 0.82
       for (let i = 0; i < petals; i++) {
         const out = way(turn + (i * 2 * Math.PI) / petals + this.jit(0.08))
         const own = face.clone().addScaledVector(out, this.jit(0.25)).normalize()
