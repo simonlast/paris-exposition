@@ -108,6 +108,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Toy village | A45675S, A47188S, A47198S | Orange paint with a dark edge on the wall, white on the gate plates, brush letters on the shop plates | Done. Two shop plates carry more words that cannot be read. La Pergola by the outline thread, traced |
 | Poiret's carousel, Parc d'Attractions | A45420S | Painted band and board | Done by the river thread, measured |
 | Netherlands | A45545, A45546, RP-F-2012-96-157 | Painted blocks on a board | Done, shapes by the Cours-la-Reine thread |
+| Library of Reims, Lyon fair | A45647S, A45402 | Paint on cement, dark letters on a yellow board | Done, letters measured. End of the third line on the board inferred |
 | Italy | A45525, La Construction moderne plate 17 | Cut in the stone, ITALIA in red | Done. Feet of the letters inferred |
 | Japan | A46150S | Board with a rising sun, dark letters | Done. Shapes of the letters inferred |
 | Porte d'Orsay | A45693S | Pale gilt on the dark rim | Done, every letter measured |
