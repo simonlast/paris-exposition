@@ -4,6 +4,7 @@
 //   node tools/proof.mjs speed --old=36675529 --new=911b34e1 [--minutes=30] [--gpu]
 //   node tools/proof.mjs looks --old='HEAD' --new='HEAD?core=new' [--gpu]
 //   node tools/proof.mjs scale --old=... --new=... [--detail=1,2,3,5] [--near=0,94,60] [--gpu]
+//   node tools/proof.mjs load --old=... --new=... [--minutes=30] [--gpu]
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -30,8 +31,8 @@ import { patch } from './proof/patch.mjs'
 const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
-if (!['speed', 'looks', 'scale'].includes(mode) || !option('old') || !option('new')) {
-  console.error('node tools/proof.mjs speed|looks|scale --old=<commit> --new=<commit>')
+if (!['speed', 'looks', 'scale', 'load'].includes(mode) || !option('old') || !option('new')) {
+  console.error('node tools/proof.mjs speed|looks|scale|load --old=<commit> --new=<commit>')
   process.exit(1)
 }
 const gpu = args.includes('--gpu')
@@ -90,6 +91,14 @@ function prepare({ flags, finer }) {
   for (const flag of flags) window.renderProbe[flag] = true
   if (finer) window.proofFiner = finer
   window.proofDevices = []
+  // What each part of the first opening takes, in milliseconds.
+  const open = []
+  window.proofStages = {}
+  window.renderProbe.begin = (name) => open.push([name, performance.now()])
+  window.renderProbe.end = () => {
+    const [name, start] = open.pop() ?? []
+    if (name) window.proofStages[name] ??= performance.now() - start
+  }
   if (!window.GPUAdapter) return
   let bytes = 0
   const ask = GPUAdapter.prototype.requestDevice
@@ -126,7 +135,9 @@ function prepare({ flags, finer }) {
 
 const faults = { old: new Set(), new: new Set() }
 async function open(browser, base, side, { query = '', finer, plain } = {}) {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
+  const page = await browser.newPage(
+    browser.newContext ? { viewport: { width, height }, deviceScaleFactor: 2 } : undefined,
+  )
   page.setDefaultTimeout(gpu ? 420000 : 1800000)
   page.on('pageerror', (e) => faults[side.side].add(e.message.slice(0, 300)))
   page.on('console', (m) => {
@@ -221,6 +232,8 @@ async function visit(server, side, { query, views, paths } = {}) {
       side: side.side,
       load: info.load,
       first: info.first,
+      settled: info.settled,
+      stages: info.stages,
       card: info.card,
       size: info.size,
       detail: info.detail,
@@ -269,7 +282,13 @@ const sums = (visits, views, paths) => {
     })),
     { kind: 'load', name: 'until built', unit: 's', ...of((v) => v.load / 1000) },
     { kind: 'load', name: 'until first picture', unit: 's', ...of((v) => v.first / 1000) },
-    { kind: 'memory', name: 'shapes', unit: 'MB', ...of((v) => v.memory.buffers) },
+    { kind: 'load', name: 'until it is final', unit: 's', ...of((v) => v.settled / 1000) },
+    {
+      kind: 'memory',
+      name: 'shapes',
+      unit: 'MB',
+      ...of((v) => v.memory.buffers + (v.memory.webgpu ?? 0)),
+    },
     { kind: 'memory', name: 'pictures', unit: 'MB', ...of((v) => v.memory.textures) },
     { kind: 'memory', name: 'whole browser', unit: 'MB', ...of((v) => v.footprint) },
   ]
@@ -317,6 +336,66 @@ async function speed() {
     `## Speed: ${sides.old.name} against ${sides.new.name}`,
     '',
     `${visits.length} visits in turn on ${machine()}. Drawn as ${visits[0].size.join(' × ')} on ${visits[0].card}.`,
+    '',
+    ...table(report.rows),
+  )
+}
+
+// Only the wait: a first visit with nothing kept, and a second one in the same browser.
+async function load() {
+  const at = await servers('speed')
+  say('built')
+  const budget = Number(option('minutes') ?? 25)
+  const visits = (report.visits = [])
+  let longest = 0
+  for (let i = 0; ; i++) {
+    const start = minutes()
+    if (i % 2 === 0 && i >= 4 && start + 2.2 * longest > budget) break
+    const side = sides[['old', 'new', 'new', 'old'][i % 4]]
+    const browser = await launch()
+    try {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })
+      const { page, info } = await open(context, at[side.side].base, side)
+      const { download } = await page.evaluate(() => window.proof.memory())
+      await page.close()
+      const again = await open(context, at[side.side].base, side)
+      visits.push({ side: side.side, ...info, download, again: again.info })
+      say(
+        side.side.padEnd(4),
+        'first picture',
+        (info.first / 1000).toFixed(1),
+        's, again',
+        (again.info.first / 1000).toFixed(1),
+        's',
+      )
+    } finally {
+      await browser.close()
+    }
+    longest = Math.max(longest, minutes() - start)
+    save()
+  }
+  for (const s of new Set(Object.values(at))) await s.close()
+  const row = (kind, name, unit, value) => ({
+    kind,
+    name,
+    unit,
+    ...compare(visits.map((v) => ({ side: v.side, value: value(v) }))),
+  })
+  const stages = [...new Set(visits.flatMap((v) => Object.keys(v.stages)))]
+  report.rows = [
+    row('first visit', 'until built', 's', (v) => v.load / 1000),
+    row('first visit', 'until first picture', 's', (v) => v.first / 1000),
+    row('first visit', 'until it is final', 's', (v) => v.settled / 1000),
+    row('second visit', 'until first picture', 's', (v) => v.again.first / 1000),
+    row('download', 'all files', 'MB', (v) => v.download),
+    ...stages.map((s) => row('stage', s, 's', (v) => (v.stages[s] ?? 0) / 1000)),
+  ]
+  // A stage of a few milliseconds says nothing.
+  report.rows = report.rows.filter((r) => r.kind !== 'stage' || Math.max(r.old ?? 0, r.new ?? 0) >= 0.05)
+  write(
+    `## Load: ${sides.old.name} against ${sides.new.name}`,
+    '',
+    `${visits.length} new browsers in turn on ${machine()}. Files come from the same machine, so the time on the network is not in it. Stages can overlap and do not add up.`,
     '',
     ...table(report.rows),
   )
@@ -438,18 +517,21 @@ async function looks() {
         const who = side.side + (slow ? '-true' : '')
         say(who, 'open')
         for (const { name, view } of names.stills) {
-          const data = slow
-            ? await page.evaluate((o) => window.proof.slowly(o), {
-                view,
-                time: 0,
-                samples: samples.still,
-              })
-            : (
-                await page.evaluate((o) => window.proof.film(o), {
-                  frames: Array(gpu ? 25 : 4).fill(view),
-                  lead: gpu ? 24 : 3,
-                })
-              )[0]
+          let data
+          if (slow)
+            data = await page.evaluate((o) => window.proof.slowly(o), {
+              view,
+              time: 0,
+              samples: samples.still,
+            })
+          else {
+            const { picture, settled } = await page.evaluate((o) => window.proof.stand(o), {
+              view,
+              frames: gpu ? 25 : 4,
+            })
+            data = picture
+            if (!settled) (report.restless ??= []).push(`${side.name}: ${name}`)
+          }
           keep(who, name, data)
         }
         for (const { name, lead, frames } of names.clips) {
@@ -606,13 +688,14 @@ async function looks() {
         `| ${r.name} | ${[r.old.mean, r.new.mean, r.old.worst, r.new.worst, r.old.jump, r.new.jump].map((n) => (100 * n).toFixed(2)).join(' | ')} |`,
     ),
   )
+  for (const r of report.restless ?? []) write('', `The picture never came to rest: ${r}`)
   if (report.unmatched)
     for (const [side, list] of Object.entries(report.unmatched))
       for (const m of list) write('', `Not made finer in the reference of ${side}: ${m}`)
 }
 
 try {
-  await { speed, looks, scale }[mode]()
+  await { speed, looks, scale, load }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))

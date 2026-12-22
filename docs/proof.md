@@ -19,6 +19,10 @@ Each version is built as it would be published. It is opened alone in a new brow
 
 The hosted Mac is a virtual M1. Its ratios say something about Simon's M5, its milliseconds do not.
 
+## Load
+
+`node tools/proof.mjs load` opens each version again and again in new browsers and does nothing else. It reports a first visit, a second visit in the same browser, the download, and each stage of the opening. Files come from the same machine, so the network is not counted.
+
 ## Looks
 
 The slow reference is the mean of 64 pictures of a view, each moved by a part of a pixel, with shapes four times finer than needed and nothing blended from earlier frames. The old way of drawing makes it. Two commits that hold different things each get a reference of their own, so compare how far each is from its own.
@@ -37,4 +41,5 @@ Cuts every triangle into 4, 9 or 25 before the renderer sees it and moves each n
 
 - `world(canvas, , , opening)` in `src/world.ts` that returns `draw(view, milliseconds)`.
 - The line `drawAlike(scene)` after everything is in the scene. Finer shapes go in just before it.
+- If the picture goes on improving after it opens, a promise from `draw.settled()`. Looks and speed are measured after it, and the wait is reported.
 - A drawn picture that can be read from the canvas in the same task as `draw`.

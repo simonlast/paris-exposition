@@ -20,7 +20,7 @@ on:
       proof:
         description: Compare two versions instead (docs/proof.md), by their speed, their looks against a slow reference, or with finer and finer shapes
         type: choice
-        options: ['no', speed, looks, scale]
+        options: ['no', speed, looks, scale, load]
         default: 'no'
       old:
         description: For a comparison, a commit, with switches such as 36675529 or main?core=old

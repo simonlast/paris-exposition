@@ -77,10 +77,15 @@ window.proof = {
     draw(opening, 0)
     await finished()
     const first = performance.now() - began
+    // A version may go on improving the picture after it opens. It says when it is done.
+    await draw.settled?.()
+    const settled = performance.now() - began
     const info = gl()?.getExtension('WEBGL_debug_renderer_info')
     return {
       load,
       first,
+      settled,
+      stages: window.proofStages,
       card: info ? gl().getParameter(info.UNMASKED_RENDERER_WEBGL) : 'WebGPU',
       size: [canvas.width, canvas.height],
       detail: window.proofDetailMade,
@@ -112,6 +117,22 @@ window.proof = {
       await next()
     }
     return list
+  },
+  // The picture a visitor standing still ends up with: wait until it stops changing.
+  async stand({ view, frames }) {
+    let last,
+      still = 0
+    for (let i = 0; i < frames || (still < 2 && i < frames + 40); i++) {
+      draw(view, 0)
+      const now = pixels()
+      if (i >= frames - 1) {
+        const same = last && now.data.every((v, k) => v === last.data[k])
+        still = same ? still + 1 : 0
+        last = now
+        await new Promise((done) => setTimeout(done, 100))
+      } else await finished()
+    }
+    return { picture: await png(last), settled: still >= 2 }
   },
   async slowly({ view, time, samples }) {
     let sum, last
