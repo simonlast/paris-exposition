@@ -2310,6 +2310,32 @@
      "The hedge is light separate leaves; the plate's is dark, dense and clipped. The rate board has dashes for writing"
     ],
     "holds": "Two figures and rearing horses on the palace, garlanded dark urns, compact stepped tops, dark readable reliefs and warm sun: closer in all eleven pictures."
+   },
+   {
+    "release": "release-19",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "Lost: the rebuilt chariot group reads as a centaur with a spike for an arm and a beak on its head, its horses are blank stumps, and it stands too far left",
+     "Lost: the palace urns are fat and sand coloured with lumpy garlands; the plate's are dark and slender with pointed finials, and open balusters stand left of the first urn",
+     "Lost: paler trees behind the gate, and a pale grey trunk where the plate's is nearly black",
+     "Better than before: a finer clipped hedge, turned balusters, and the lamp stands clear on paving",
+     "Door reliefs are blurred melted swellings with no faces, fingers or cut edges",
+     "The metal screen is thick pale stone-like curls with grey fill; the plate has fine light ribs over near-black openings",
+     "The brick hall is far too pale and crisp; the plate shows a warm brown mass",
+     "The mast has rows of small pennants where the plate shows one long furled flag; the flag before the brick hall is missing"
+    ],
+    "holds": "The version before stays."
    }
   ],
   "pictures": [
@@ -11274,6 +11300,31 @@
      "A square corner stands where the plate has a rounded recess behind the urn; floor tiles are perfect and unworn"
     ],
     "holds": "Deep dark door barrel behind a pale two-ring arch, trees on the left wall, the tall urn plant, scalloped rim, dark niches and sun on basin and step."
+   },
+   {
+    "release": "82b00a71",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The three dark bronzes on the columns are missing: the quickest giveaway",
+     "A plain grey slab covers the left quarter of the close-up of floor and steps in release 19; it does not show in the full view",
+     "The basin's ironwork is thick, matt, tan-gold tube with visible straight segments; the plate has finer silvery to brown iron with glints, and dense lacework in the front strap",
+     "The glass is opaque like plaster and the orange patches are random torn blobs",
+     "The painted vault is mirrored and stretched at the left with white speckles along its edge, a hard seam, and a thin stray curved line by the coffers",
+     "Plaster and stone are one even grey-beige; the light lacks the plate's raking sun, deep shade and shine on marble",
+     "Columns have too few and too coarse flutes with one stain repeated up the shaft; the door curtain is corrugated sheet and its lunette is a blur",
+     "Candle flames are white cut-outs, urns smooth plastic with gold balls"
+    ],
+    "holds": "The basin has its paired feet, sweeping stays and curls, and the pheasants are russet and brown as in the plate."
    }
   ],
   "pictures": []
