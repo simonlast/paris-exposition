@@ -306,6 +306,11 @@ function exposure(id: string): {
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    // The hood's shadow gives the same sun in both plates: 124 degrees round and
+    // 28 up, a morning late in September.
+    case 'A47983':
+    case 'A47965S':
+      return { sun: paris(265, 8.8), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     // The two avenue plates are so exposed that sunlit and shaded plaster are

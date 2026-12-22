@@ -40,6 +40,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.
 - Pavilion 18 has a narrow slated arm from x 17.2 to 32.4 with its ridge on z 316, 7.5 m high at the ends and 9.8 m in the middle, crossed by the gables. A47971S and A45557S were read together.
 - The first eastern court ends in a plain gable with a door between two niches (`plainEnd` in `longGallery.ts`). The eave balls are white on both sides.
+- The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S.
 - The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
 - After adding or moving a building run `tools/bounce.mjs`, `tools/bounce.py`, `npm run shelter` and `tools/groundZones.mjs`.
 - Large Albert-Kahn scans sit behind the `data-url` on the museum's document page.
