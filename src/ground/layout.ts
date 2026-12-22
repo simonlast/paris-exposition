@@ -43,8 +43,28 @@ function polygon(x: number, z: number, ring: [number, number][]) {
 // which fit the survey of today to about a metre (docs/places/positions.md).
 // The avenue between the wings of the gate, its funnel, and the kerbs that
 // cross the mouth of the drive (CNAM-II-10).
+// Behind the gate the road opens into a bay before each palace and passes the
+// street along the north side of the Petit Palais (A-144_0025, see plaza.ts).
+const bay: [number, number][] = [
+  [10.5, -245.7],
+  [12, -249.2],
+  [14.6, -251.2],
+  [17.7, -252.3],
+  [17.7, -286.2],
+  [14.6, -287.4],
+  [12, -289.4],
+  [10.5, -292.7],
+]
 const forecourt: [number, number][] = [
-  [-9.8, -240],
+  [10.5, -334.2],
+  [12.4, -336.4],
+  [48, -336.9],
+  [48, -341],
+  [12.6, -340.6],
+  [10.5, -343],
+  [10.5, -420],
+  [-9.8, -420],
+  ...bay.map(([x, z]): [number, number] => [0.7 - x, z]).reverse(),
   [-9.7, -170.5],
   [-8.6, -168],
   [-5.3, -164.5],
@@ -57,8 +77,8 @@ const forecourt: [number, number][] = [
   [6.1, -163.6],
   [9.4, -167.4],
   [10.2, -170],
-  [10.6, -200],
-  [10.6, -240],
+  [10.5, -200],
+  ...bay,
 ]
 // The drive of the Cours-la-Reine, from the avenue Victor-Emmanuel III to the
 // paved court before the pay desks of the Porte de la Concorde.
@@ -222,10 +242,10 @@ const victorAvenue: [number, number][] = [
   [-234.5, -90.8],
   [-242.4, -118],
   [-243.4, -146],
-  [-250, -240],
+  [-258.4, -360],
   // The far side of the avenue, the street between the two corner houses, the lane
   // before the houses of the Cours Albert I and the end of its double row of trees.
-  [-262.9, -240],
+  [-271.4, -360],
   [-256.4, -148],
   [-256.5, -144.3],
   [-258, -142.2],
@@ -256,10 +276,12 @@ const victorAvenue: [number, number][] = [
   [-283, -101.6],
   [-297.9, -100.6],
   [-310, -98.9],
-  [-310, -94],
-  [-280.0, -96.3],
-  [-276.4, -93.7],
-  [-272.4, -89.6],
+  [-310, -87],
+  [-296, -88.3],
+  [-286, -89.6],
+  [-280, -90.1],
+  [-276, -89.2],
+  [-273, -87.4],
   [-266.4, -81.7],
   [-259.9, -76.9],
   [-254.5, -73.1],
@@ -272,23 +294,41 @@ const victorAvenue: [number, number][] = [
   [-243.6, -26],
 ]
 
-const sevresIsland: [number, number][] = [
-  [-19.5, 252.4],
-  [17.9, 252.4],
-  [26.6, 256.4],
-  [30.4, 261.5],
-  [31.2, 267.2],
-  [30.4, 272.5],
-  [27, 276.5],
-  [17.2, 281],
-  [-18.8, 281],
-  [-24.5, 278.8],
-  [-29.5, 275],
-  [-32.4, 267.2],
-  [-30.4, 259.4],
-  [-27.8, 256.6],
-]
-
+// The pavement round the Sèvres garden and its halls, one smooth oval, traced
+// from the air photograph of 24 May 1925. There the ends of the north edge lie
+// 1.6 m south of our urns' line, so they are eased onto it. That puts the
+// north-west within a metre of A47976.
+const sevresIsland = eased([
+  [-19, 252.4],
+  [16.5, 252.4],
+  [19.8, 253.8],
+  [23.2, 255],
+  [26.3, 256.6],
+  [28.9, 259.4],
+  [30.4, 262],
+  [31.2, 265],
+  [31.3, 267.6],
+  [30.9, 270.2],
+  [29.7, 272.8],
+  [27.8, 275.2],
+  [24.8, 277.3],
+  [20.9, 279.1],
+  [17, 280.8],
+  [14, 281],
+  [-17, 281],
+  [-20.2, 280.5],
+  [-22.3, 279.6],
+  [-25.4, 278.8],
+  [-29.3, 276.9],
+  [-31.9, 274.1],
+  [-33.2, 270.6],
+  [-33.9, 267.1],
+  [-33.7, 264.2],
+  [-32.6, 260.9],
+  [-30.2, 257.8],
+  [-26.6, 255.6],
+  [-23.2, 254.4],
+])
 // The carriageway round the Sèvres garden, traced from the air photograph of
 // 24 May 1925. A46334S alone gives the same line in the south-west to 0.2 m.
 // South of z 300 the photograph lies 1.1 m west of our avenue and basin, so the
@@ -377,7 +417,9 @@ export function roadway(x: number, z: number) {
       Math.min(bridge, polygon(x, z, square), polygon(x, z, drive), polygon(x, z, forecourt)),
       -inland(x, z),
     )
-    return x < -200 ? Math.min(town, Math.max(polygon(x, z, victorAvenue), -refuge(x, z))) : town
+    if (x > -200) return town
+    const avenue = polygon(x, z, victorAvenue)
+    return Math.min(town, x < -240 && z < -70 && z > -150 ? Math.max(avenue, -refuge(x, z)) : avenue)
   }
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
   // from the aerial of 24 May 1925, and A47970 confirms the west one.
@@ -490,6 +532,88 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   return vec3(clamp((.036-rail)/px+.5,0.,1.)*min(1.,.072/px),clamp((.019-groove)/px+.5,0.,1.)*min(1.,.038/px),tone);
 }`
 
+// Tram tracks of the place at the Pont des Invalides, as middle lines. First the line of
+// the Cours Albert Ier, led over the bridge while the fair lasted: solid on plan IX. Then
+// its old way straight on, dashed there and still in the road on 24 May 1925 (A-144_0024).
+// Third the eastern track of the avenue, whose rails show in the same photograph from
+// z -142 to -108. The fourth is inferred: the long refuge lies between two tracks, and two
+// trams stood side by side on the bridge. Plan IX draws one more to the north-west. It would
+// cross the round refuge of the photograph and is left out. So is a current slot between
+// the rails, which can't be seen.
+const squareTracks = [
+  [
+    [-296, -90.1],
+    [-286, -91.3],
+    [-279, -92.1],
+    [-276, -92.1],
+    [-271, -91.6],
+    [-266, -89.9],
+    [-261, -87.5],
+    [-257.7, -85.1],
+    [-254.3, -81.2],
+    [-249.7, -76.1],
+    [-244, -69.3],
+    [-239.6, -60],
+    [-237, -50],
+    [-236, -26],
+  ],
+  [
+    [-281, -91.9],
+    [-251, -95.2],
+  ],
+  [
+    [-262.5, -352],
+    [-248.7, -142],
+    [-247.95, -133],
+    [-247.15, -127],
+    [-246.2, -119],
+    [-245.1, -108],
+    [-241.4, -88],
+    [-237.2, -70],
+    [-234, -50],
+    [-233, -26],
+  ],
+  [
+    [-267.3, -352],
+    [-253.3, -142],
+    [-252.8, -134],
+    [-251.7, -127],
+    [-249.9, -119],
+    [-248.2, -108],
+    [-244.4, -88],
+    [-240.4, -70],
+    [-237.2, -52],
+  ],
+].map((line) =>
+  // Cut the corners once, so that the rails bend gently.
+  line.flatMap(([x, z], i) => {
+    const [u, v] = line[i + 1] ?? []
+    if (u === undefined) return [[x, z]]
+    const at = (t: number) => [x + (u - x) * t, z + (v - z) * t]
+    return i ? [at(0.25), at(0.75)] : [[x, z], at(0.75)]
+  }),
+)
+const vec2 = ([x, z]: number[]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`
+// GLSL. x rail, y groove beside it.
+export const squareRailsGLSL = `
+vec2 squareRails(vec2 p,float px){
+  float m;
+  float d=99.;
+${squareTracks
+  .map(
+    (line, k) => `  vec2 t${k}[${line.length}]=vec2[](${line.map(vec2).join()});
+  m=99.;
+  for(int i=1;i<${line.length};i++){
+    vec2 along=t${k}[i]-t${k}[i-1],q=p-t${k}[i-1];
+    float e=length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.));
+    m=min(m,e);
+  }
+  if(abs(m-.75)<abs(d)) d=m-.75;`,
+  )
+  .join('\n')}
+  return vec2(clamp((.032-abs(d))/px+.5,0.,1.)*min(1.,.064/px),clamp((.02-abs(d+.052))/px+.5,0.,1.)*min(1.,.04/px));
+}`
+
 // The street came up to a long straight kerb a pace before the statue at the
 // Porte de la Concorde (A47212S, A47214S), where it bulges out today. GLSL,
 // metres from that kerb, positive on the road.
@@ -571,7 +695,13 @@ export const gravelCourt = { x: 204.92, z: -113.99, long: 4.93, wide: 4.89 } as 
 
 // Trodden sand between the houses of the French village, beyond the west edge of the chart
 // (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.
-export const villageCourt = { x: -389.9, z: -63.4, bearing: -5.54, from: [-62, -13], to: [68, 27] } as const
+export const villageCourt = {
+  x: -389.9,
+  z: -63.4,
+  bearing: -5.54,
+  from: [-62, -13],
+  to: [68, 27],
+} as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,
@@ -582,7 +712,7 @@ export function vergeHeight(d: number) {
 }
 
 // South of the river it ends at x 128, and the last column runs on (tools/groundZones.mjs).
-export const chart = { x: -288, z: -224, width: 1232, height: 1536, cell: 0.5, range: 8 }
+export const chart = { x: -288, z: -352, width: 1232, height: 1792, cell: 0.5, range: 8 }
 export const southEnd = 127.75
 
 // Trace the zero contour with marching squares, then join the segments.

@@ -11,6 +11,33 @@
   ],
   "shows": "The Greek house from the north-east: loggia, outer stair, porch, shutters and creepers."
  },
+ "A45586": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The left porch: mosaic fountain and niches by Gentil & Bourdet, the palms pressed in the plaster, and the way through to the court.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp",
+   "paintings/club-fountain.webp"
+  ]
+ },
+ "A45607S": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The terrace and the whole front, with the forked tree and the tiled tubs."
+ },
+ "A45609": {
+  "supports": [
+   "97"
+  ],
+  "shows": "The same porch from a little further right.",
+  "files": [
+   "paintings/club-palms.webp",
+   "paintings/club-niche.webp"
+  ]
+ },
  "A45611S": {
   "supports": [
    "128"
@@ -77,6 +104,23 @@
    "120c"
   ],
   "shows": "The village pharmacy: black posts, show windows under yellow panels with black snakes, a pale wall with long teeth, silver glazed tiles, a steep gable with bulbs, and the white brick house behind."
+ },
+ "A45700S": {
+  "supports": [
+   "120d"
+  ],
+  "shows": "The clog-maker's house: dark timber frame with green slabs and yellow sashes, porch and balcony, a clog-maker carved at the corner, the sign Chaussures Nil Melius, two posters and a glass case of toys.",
+  "files": [
+   "paintings/sabotier-poster.webp",
+   "paintings/sabotier-notice.webp",
+   "paintings/sabotier-case.webp"
+  ]
+ },
+ "A45701S": {
+  "supports": [
+   "120d"
+  ],
+  "shows": "The same view a little later. Averaged with A45700S for the posters, the notice and the toys."
  },
  "A45702S": {
   "supports": [
@@ -149,6 +193,26 @@
    "80"
   ],
   "shows": "The fountain of the Greek house again."
+ },
+ "A47655S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
+ },
+ "A47656S": {
+  "supports": [
+   "97",
+   "glass-gruber-club"
+  ],
+  "shows": "Gruber's window in the round salon.",
+  "files": [
+   "paintings/club-gruber.webp"
+  ]
  },
  "A47901SX": {
   "supports": [
@@ -434,6 +498,31 @@
   ],
   "licence": "Link only"
  },
+ "pop-00159188": {
+  "type": "photograph",
+  "title": "Village français, Magasins réunis · the street corner",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159188",
+  "licence": "Link only",
+  "shows": "The bazaar with its shop windows, stepped upper floor, name and terrace, and the clog-maker's house beside it.",
+  "supports": [
+   "120b",
+   "120d"
+  ]
+ },
+ "pop-00159191": {
+  "type": "photograph",
+  "title": "Village français, maison du sabotier · from the north-east",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159191",
+  "licence": "Link only",
+  "shows": "The gable with its uprights, balcony, sign and glass case.",
+  "supports": [
+   "120d"
+  ]
+ },
  "pop-00159515": {
   "type": "photograph",
   "title": "Pavillon de l'Autriche",
@@ -459,5 +548,17 @@
    "63"
   ],
   "licence": "Link only"
+ },
+ "pop-00159579": {
+  "type": "photograph",
+  "title": "Village français, maison du sabotier · the carved sign",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159579",
+  "licence": "Link only",
+  "shows": "Albert Lebeau's clog-maker from below.",
+  "supports": [
+   "120d"
+  ]
  }
 }

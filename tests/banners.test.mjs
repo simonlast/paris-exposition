@@ -43,7 +43,8 @@ test('A45534 · four banners hang clear of the masts and the curved wall at ever
       inside = 9
     for (let f = 0; f < kind.count; f += 6)
       for (let k = 0; k < points; k += 3) {
-        const at = (e) => kind.mean[3 * k + e] + T.DataUtils.fromHalfFloat(kind.places[4 * (f * points + k) + e])
+        const at = (e) =>
+          kind.mean[3 * k + e] + T.DataUtils.fromHalfFloat(kind.places[4 * (f * points + k) + e])
         p.set(at(0), at(1), at(2)).applyMatrix4(m)
         nearest = Math.min(nearest, Math.hypot(p.x - x, p.z - z))
         if (p.y < 11.62) inside = Math.min(inside, Math.abs(p.x))

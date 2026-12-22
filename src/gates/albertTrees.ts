@@ -43,7 +43,7 @@ const walk: readonly Point[] = [
 // prettier-ignore
 const river: readonly Point[] = [
   [-296.8, -49.9], [-301.5, -49.5], [-306.6, -48.8], [-311.8, -48.2], [-316.8, -47.6], [-320.8, -47.3],
-  [-326.1, -46.7], [-330.4, -46.3], [-335.4, -45.8], [-340.3, -45.4], [-345.1, -45], [-350, -44.5],
+  [-326.1, -46.7], [-330.4, -46.3], [-335.4, -45.8], [-340.3, -44.2], [-345.1, -45], [-350, -44.5],
   [-356, -44], [-360.2, -43.6], [-365.5, -43.1], [-370.1, -42.7], [-374.7, -42.1], [-379.6, -41.5],
   [-384.5, -40.7], [-389.3, -39.9], [-394.6, -39.5], [-400, -39.1], [-404.9, -38.6], [-409.2, -39],
   [-414, -38.5], [-419.3, -36.2], [-429.8, -31.7], [-440.1, -31.4],
@@ -71,35 +71,43 @@ const young: Record<number, { height?: number; width?: number }> = {
   [-429.8]: { height: 19.5, width: 0.78 },
   [-445.2]: { height: 8.5, width: 0.85 },
 }
+// Across the carriageway a strip with two more rows runs along the houses, crowns closed,
+// in the air photograph A-144_0024. The crowns hide the trunks and no plan draws them, so
+// the rows are inferred from the edges of the strip, at the step of the street row.
+const avenue = [15.9, 29.2].map((far) =>
+  [...street, ...beyond(street.at(-1)!)].map(([x, z]): Point => [x + 0.1 * far, z - 0.995 * far]),
+)
 // The river row stands on the strip below the parapet. A-144_0048 shows it as
 // slim young trees about 8 m tall.
 export const albertTrees = [
   [...street, ...beyond(street.at(-1)!)],
   [...walk, ...beyond(walk.at(-1)!)],
   river,
-].flatMap((row, k) =>
-  row.map(([x, z], i) => {
-    const r = (i * 0.618 + k * 0.29) % 1
-    if (k === 2)
-      return {
-        x,
-        z,
-        row: k,
-        height: 7.2 + 2.2 * r,
-        angle: i * 2.4,
-        width: 0.6 + 0.14 * ((i * 0.37) % 1),
-        lift: levels.strip,
-        ...young[x],
-      }
-    // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
-    // a few leaves at its left edge.
-    const slim = k === 1 && x > -306 && x < -289
-    // A45446S looks out from under two crowns that leave the front of Indochina free.
-    const aside = k === 1 && x > -640 && x < -622
-    const width = slim ? 0.38 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
-    return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
-  }),
-)
+  ...avenue,
+]
+  .flatMap((row, k) =>
+    row.map(([x, z], i) => {
+      const r = (i * 0.618 + k * 0.29) % 1
+      if (k === 2)
+        return {
+          x,
+          z,
+          row: k,
+          height: 7.2 + 2.2 * r,
+          angle: i * 2.4,
+          width: 0.6 + 0.14 * ((i * 0.37) % 1),
+          lift: levels.strip,
+          ...young[x],
+        }
+      // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
+      // a few leaves at its left edge.
+      const slim = k === 1 && x > -306 && x < -289
+      // A45446S looks out from under two crowns that leave the front of Indochina free.
+      const aside = k === 1 && x > -640 && x < -622
+      const width = slim ? 0.38 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
+      return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
+    }),
+  )
   // Before the village church stand slim young trees with stems of their own.
   .filter(({ x, row }) => !(row === 2 && x > stretch.from && x < stretch.to))
   .map(({ row: _, ...tree }) => tree)

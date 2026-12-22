@@ -84,7 +84,7 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // fills the blue deck with 48 slatted armchairs, tables, clipped balls and a white cat. A73764X adds the launch.
   // A45420S and A47104S add the mast with its ropes and two lanterns.
   // A73765X shows some eighty cane armchairs on the flowered barge.
-  // The blue barge's gallery round the stern and the door behind it add two.
+  // The blue barge's gallery and door add two, the flags' mast, ropes and lanterns four.
   assert.ok(triangles <= 300000 && meshes.length <= 76, `Poiret geometry budget ${triangles} ${meshes.length}`)
 
   // The four small finials constrain the horizontal spread of the blue

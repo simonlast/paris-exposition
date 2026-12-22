@@ -3,9 +3,12 @@
 // picture lets go of the sizes that no pixel of the screen can use, and gets them
 // back before they are needed. The card would not have read the missing sizes, so
 // what it draws stays the same.
+//
+// Large pictures also arrive that way: first a small version, and the full one from
+// here, those in view first. Nothing needs to be told which pictures those are.
 import * as T from 'three'
 import { reads, slots } from './reads.ts'
-import { originOf, picture } from './pictures.ts'
+import { cameFrom, originOf, picture, starting } from './pictures.ts'
 
 /**
  * Something a picture hangs on, and how often its width and height fit in a metre
@@ -221,33 +224,108 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const formatOf = (map: T.Texture) => (map.colorSpace === T.SRGBColorSpace ? gl.SRGB8_ALPHA8 : gl.RGBA8)
   // Pictures that are on the card, all their sizes included.
   const ready = new Set<Kept>()
+  const usual = (map: T.Texture) =>
+    map.format === T.RGBAFormat &&
+    map.type === T.UnsignedByteType &&
+    map.generateMipmaps &&
+    !map.mipmaps?.length &&
+    !map.internalFormat &&
+    !map.premultiplyAlpha &&
+    map.minFilter === T.LinearMipmapLinearFilter
+  // Fill in how large a picture is and how far it may be halved.
+  function measure(kept: Kept) {
+    const maps = [...kept.maps]
+    const { width, height, level } = originOf(maps[0])!
+    // Nothing smaller than 64 pixels. It would save nothing.
+    const most = Math.max(0, Math.floor(Math.log2(Math.max(width, height) / 64)))
+    const slant = Math.max(...maps.map((map) => map.anisotropy))
+    Object.assign(kept, { width, height, level, most, slant })
+  }
   function arrivals() {
     for (const kept of found.values()) {
       if (kept.whole || ready.has(kept)) continue
       const maps = [...kept.maps]
-      if (!maps.every((map) => cardOf(map) && !map.onUpdate && originOf(map))) continue
-      const [map] = maps
-      const { width, height } = originOf(map)!
-      const usual = maps.every(
-        (map) =>
-          map.format === T.RGBAFormat &&
-          map.type === T.UnsignedByteType &&
-          map.generateMipmaps &&
-          !map.mipmaps?.length &&
-          !map.internalFormat &&
-          !map.premultiplyAlpha &&
-          map.minFilter === T.LinearMipmapLinearFilter,
-      )
-      if (!width) continue
-      if (!usual) kept.whole = true
+      if (starting.has(maps[0].source) || growing.has(maps[0].source)) continue
+      if (!maps.every((map) => cardOf(map) && !map.onUpdate && originOf(map)?.width)) continue
+      if (!maps.every(usual)) kept.whole = true
       else {
-        // Nothing smaller than 64 pixels. It would save nothing.
-        const most = Math.max(0, Math.floor(Math.log2(Math.max(width, height) / 64)))
-        const slant = Math.max(...maps.map((map) => map.anisotropy))
-        Object.assign(kept, { width, height, most, slant })
+        measure(kept)
         ready.add(kept)
       }
     }
+  }
+
+  // Pictures that came small and are being fetched in full.
+  const growing = new Set<T.Texture['source']>()
+  // Put the full picture where the small one is, on the card or still on its way there.
+  async function grow(map: T.Texture) {
+    const { source } = map
+    const { url, flip } = originOf(map)!
+    const image = await picture(url, flip).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+      return picture(url, flip)
+    })
+    const maps = found.get(source)?.maps ?? new Set([map])
+    const small = source.data as ImageBitmap
+    // The storage on the card has another size, so it cannot be used again.
+    for (const one of maps) if (cardOf(one)) one.dispose()
+    source.data = image
+    source.needsUpdate = true
+    small.close()
+    cameFrom(map, url, flip, image)
+    // Those of one kind share what is on the card, and only the first of them is told.
+    const kinds = new Set([...maps].map(formatOf))
+    for (const one of maps) {
+      one.needsUpdate = true
+      one.onUpdate = () => {
+        const kind = formatOf(one)
+        for (const other of maps) if (formatOf(other) === kind) other.onUpdate = null
+        kinds.delete(kind)
+        if (!kinds.size) image.close()
+      }
+    }
+    globalThis.dispatchEvent?.(new Event('picture'))
+  }
+  // For each picture that came small, whether that is enough for now. If not, the
+  // full one is fetched, those that lack most first. `all` also decides on pictures
+  // that hang nowhere yet. Those that come later get some time to be hung.
+  function settle(eyes: T.Vector3[], focal: number, all: boolean) {
+    const now = performance.now()
+    const lacking: { map: T.Texture; lack: number; wait: boolean }[] = []
+    for (const [source, { map, since, late }] of starting) {
+      const kept = found.get(source)
+      if (!kept && !all && now - since < 2e4) continue
+      starting.delete(source)
+      const { level, colour } = originOf(map)!
+      const maps = [...(kept?.maps ?? [])]
+      const alike = maps.every((one) => usual(one) && (one.colorSpace === T.SRGBColorSpace) === colour)
+      let lack = level
+      const judged = kept && !kept.whole && alike
+      if (judged) {
+        measure(kept)
+        lack -= levelFor(kept, eyes, focal * Math.SQRT2, 5)
+        if (lack <= 0) continue
+      }
+      lacking.push({ map, lack, wait: judged || !late })
+    }
+    lacking.sort((a, b) => b.lack - a.lack)
+    const waited: Promise<void>[] = []
+    for (const { map, wait } of lacking) {
+      const { source } = map
+      growing.add(source)
+      const done = grow(map)
+        .catch((e) => console.warn(e))
+        .finally(() => growing.delete(source))
+      if (wait) waited.push(done)
+    }
+    return waited
+  }
+  /**
+   * Before the first picture: fetch in full what the opening view can show, and all
+   * that cannot be judged. `focal` is that of `step`, in pixels.
+   */
+  async function open(eye: T.Vector3, focal: number) {
+    await Promise.all(settle([eye], focal, true))
   }
   const sizeOf = ({ width, height, maps }: Kept, level: number) => {
     const cards = new Set([...maps].map(cardOf)).size
@@ -373,7 +451,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   let ahead: T.Vector3 | undefined
   let before = 0,
     drawn = 0,
-    turn = 0
+    turn = 0,
+    lacks = false
+  const view = new T.Frustum(),
+    across = new T.Matrix4()
   const told = { pictures: 0, whole: 0, bytes: 0, late: 0, waiting: 0 }
   /** Called for each frame, before it is drawn. */
   function step(camera: T.PerspectiveCamera, height: number, now = performance.now()) {
@@ -389,17 +470,23 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     sharpen(Math.min(0.1, (now - drawn) / 1000))
     drawn = now
     if (jobs.size || blurred.size) globalThis.dispatchEvent?.(new Event('picture'))
-    if (turn++ % 6) return
+    if (turn++ % 6) {
+      // A still view is drawn once. Come back for what it lacks.
+      if (lacks || starting.size || eye.distanceTo(last) > 0.01)
+        globalThis.dispatchEvent?.(new Event('picture'))
+      return
+    }
     // Where the visitor will be in a second.
     const seconds = (now - before) / 1000
     soon.copy(eye)
     if (seconds > 0 && seconds < 1) soon.addScaledVector(last.negate().add(eye), 1 / seconds)
     last.copy(eye)
     before = now
-    arrivals()
     if (ahead && eye.distanceTo(ahead) < 3) ahead = undefined
     const eyes = ahead ? [eye, soon, ahead] : [eye, soon]
     const focal = (camera.projectionMatrix.elements[5] * height) / 2
+    settle(eyes, focal, false)
+    arrivals()
     let bytes = 0,
       late = 0
     const wanted: { kept: Kept; level: number; lack: number }[] = []
@@ -414,7 +501,17 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       else if (level > kept.level)
         spare.push({ kept, level, saves: sizeOf(kept, kept.level) - sizeOf(kept, level) })
     }
-    wanted.sort((a, b) => b.lack - a.lack)
+    lacks = wanted.length > 0
+    if (lacks) {
+      // Those in view first, and of these the ones that lack most.
+      view.setFromProjectionMatrix(
+        across.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      )
+      const seen = new Set(
+        wanted.filter(({ kept }) => kept.places.some(({ box }) => view.intersectsBox(box))),
+      )
+      wanted.sort((a, b) => +seen.has(b) - +seen.has(a) || b.lack - a.lack)
+    }
     for (const { kept, level } of wanted) {
       if (jobs.size >= 6) break
       void fetch(kept, level)
@@ -435,6 +532,6 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   /** Have the pictures ready before the visitor comes to a place. */
   const expect = (x: number, y: number, z: number) => void (ahead = new T.Vector3(x, y, z))
-  const keeper = { expect, look, leave, step, told, found, room }
+  const keeper = { expect, open, look, leave, step, told, found, room }
   return keeper
 }

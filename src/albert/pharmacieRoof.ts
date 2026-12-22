@@ -10,17 +10,17 @@ const black = 0x35383f
 // A place on a roof: u along the eave, s up the slope, and how far it stands off the boards.
 type Slope = (u: number, s: number, lift: number) => XYZ
 type Limit = (s: number) => number
-type Tiling = { wide: number; long: number; colours: readonly number[] }
+type Tiling = { wide: number; long: number; colours: readonly number[]; finish?: 'glaze' | 'tile' }
 const flat: Tiling = { wide: 0.23, long: 0.29, colours: silver }
 
 // Tiles between two limits, cut where they meet a hip or a valley.
-function tiles(
+export function tiles(
   f: Form,
   at: Slope,
   left: Limit,
   right: Limit,
   top: number,
-  { wide, long, colours } = flat,
+  { wide, long, colours, finish = 'glaze' } = flat,
 ) {
   const rows = Math.ceil(top / long - 0.05)
   for (let j = 0; j < rows; j++) {
@@ -40,7 +40,7 @@ function tiles(
         cut(i * wide, e),
       ]
       if (b - a < 0.004 && c - d < 0.004) continue
-      f.use('glaze', colours[Math.floor(f.random() * colours.length)], f.vary(0.05))
+      f.use(finish, colours[Math.floor(f.random() * colours.length)], f.vary(0.05))
       const [low, high] = [0.042 + 0.005 * f.random(), 0.008]
       f.quad(at(a, s, low), at(b, s, low), at(c, e, high), at(d, e, high))
       f.quad(at(a, s, 0), at(b, s, 0), at(b, s, low), at(a, s, low))

@@ -112,8 +112,8 @@ export function court() {
         )
     }
   })
-  const h = turf(archer.x - eastern.x, archer.z - eastern.z) - 0.02
-  group(archer.x, h, archer.z, 0, () => {
-    box(0, 0, 0, 1.078, 0.133, 0.96, stone)
-  })
+  // A low block, deeper than wide, with the dome towards its back. A45568S.
+  const top = archer.y
+  const foot = turf(archer.x + 0.6 - eastern.x, archer.z + 0.9 - eastern.z) - 0.05
+  box(archer.x + 0.07, foot, archer.z + 0.277, 1.06, top - foot, 1.24, stone)
 }

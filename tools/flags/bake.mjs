@@ -29,7 +29,12 @@ function run(name) {
   if (existsSync(at) && !redo.includes(name)) {
     const { count, ...rest } = JSON.parse(readFileSync(at))
     const all = new Float32Array(readFileSync(new URL(name + '.f32', cache)).buffer.slice(0))
-    return { ...rest, frames: Array.from({ length: count }, (_, k) => all.subarray((k * all.length) / count, ((k + 1) * all.length) / count)) }
+    return {
+      ...rest,
+      frames: Array.from({ length: count }, (_, k) =>
+        all.subarray((k * all.length) / count, ((k + 1) * all.length) / count),
+      ),
+    }
   }
   const spec = kinds[name]
   const { frames, nx, ny, fps } = hang({ ...spec, loop: spec.seconds, seconds: spec.seconds + overlap })
@@ -52,8 +57,8 @@ function eased(p, nx, ny) {
           const c = now[id(i, j) + e]
           let sum = 0,
             w = 0
-          if (i < nx) (sum += now[id(i + 1, j) + e] + now[id(i - 1, j) + e]), (w += 2)
-          if (j > 0 && j < ny) (sum += now[id(i, j + 1) + e] + now[id(i, j - 1) + e]), (w += 2)
+          if (i < nx) ((sum += now[id(i + 1, j) + e] + now[id(i - 1, j) + e]), (w += 2))
+          if (j > 0 && j < ny) ((sum += now[id(i, j + 1) + e] + now[id(i, j - 1) + e]), (w += 2))
           if (w) out[id(i, j) + e] = c + 0.4 * (sum / w - c)
         }
   }
@@ -79,14 +84,18 @@ function openings(p, nx, ny, points) {
   const [w, h, d] = [0, 1, 2].map((e) => Math.ceil((high[e] - low[e]) / cell) + 3)
   const full = new Uint8Array(w * h * d)
   const slot = (x, y, z) =>
-    (Math.floor((z - low[2]) / cell) + 1) * w * h + (Math.floor((y - low[1]) / cell) + 1) * w + Math.floor((x - low[0]) / cell) + 1
+    (Math.floor((z - low[2]) / cell) + 1) * w * h +
+    (Math.floor((y - low[1]) / cell) + 1) * w +
+    Math.floor((x - low[0]) / cell) +
+    1
   const id = (i, j) => 3 * (j * (nx + 1) + i)
   for (let j = 0; j < ny; j++)
     for (let i = 0; i < nx; i++)
       for (let s = 0; s < 1; s += 0.34)
         for (let t = 0; t < 1; t += 0.34) {
           const [a, b, c, e] = [id(i, j), id(i + 1, j), id(i, j + 1), id(i + 1, j + 1)]
-          const at = (k) => (1 - t) * ((1 - s) * p[a + k] + s * p[b + k]) + t * ((1 - s) * p[c + k] + s * p[e + k])
+          const at = (k) =>
+            (1 - t) * ((1 - s) * p[a + k] + s * p[b + k]) + t * ((1 - s) * p[c + k] + s * p[e + k])
           full[slot(at(0), at(1), at(2))] = 1
         }
   const out = new Float32Array(points.length * 4)
@@ -169,17 +178,20 @@ for (const name of Object.keys(kinds)) {
   })
   const sizes = [across, ny + 1, count]
   let sum = 0
-  for (const list of places) unsqueeze(squeeze(list, sizes, step), sizes, step).forEach((v, i) => (sum += (v - list[i]) ** 2))
+  for (const list of places)
+    unsqueeze(squeeze(list, sizes, step), sizes, step).forEach((v, i) => (sum += (v - list[i]) ** 2))
   const wide = Math.ceil(nx / apart) + 1,
     tall = Math.ceil(ny / apart) + 1
   const points = []
   for (let j = 0; j < tall; j++)
-    for (let i = 0; i < wide; i++) points.push(Math.round((j * ny) / (tall - 1)) * across + Math.round((i * nx) / (wide - 1)))
+    for (let i = 0; i < wide; i++)
+      points.push(Math.round((j * ny) / (tall - 1)) * across + Math.round((i * nx) / (wide - 1)))
   const looked = count / pause
   const light = Array.from({ length: 4 }, () => new Float32Array(looked * points.length))
   for (let f = 0; f < looked; f++) {
     const o = openings(loop[f * pause], nx, ny, points)
-    for (let i = 0; i < points.length; i++) for (let e = 0; e < 4; e++) light[e][f * points.length + i] = o[4 * i + e]
+    for (let i = 0; i < points.length; i++)
+      for (let e = 0; e < 4; e++) light[e][f * points.length + i] = o[4 * i + e]
   }
   const before = place
   header.kinds[name] = {
@@ -194,9 +206,23 @@ for (const name of Object.keys(kinds)) {
     light: light.map((list) => store(list, [wide, tall, looked], shadeStep)),
   }
   const zipped = gzipSync(Buffer.concat(parts.slice(-7))).length
-  console.log(name, nx, ny, count, 'off by', (1000 * Math.sqrt(sum / (count * all))).toFixed(1), 'mm,', (zipped / 1e6).toFixed(2), 'of', ((place - before) / 1e6).toFixed(1), 'MB')
+  console.log(
+    name,
+    nx,
+    ny,
+    count,
+    'off by',
+    (1000 * Math.sqrt(sum / (count * all))).toFixed(1),
+    'mm,',
+    (zipped / 1e6).toFixed(2),
+    'of',
+    ((place - before) / 1e6).toFixed(1),
+    'MB',
+  )
 }
 const top = new TextEncoder().encode(JSON.stringify(header))
-const out = gzipSync(Buffer.concat([Buffer.from(new Uint32Array([top.length]).buffer), top, ...parts]), { level: 9 })
+const out = gzipSync(Buffer.concat([Buffer.from(new Uint32Array([top.length]).buffer), top, ...parts]), {
+  level: 9,
+})
 writeFileSync(new URL('src/flags/cloth.bin', root), out)
 console.log((out.length / 1e6).toFixed(2), 'MB')

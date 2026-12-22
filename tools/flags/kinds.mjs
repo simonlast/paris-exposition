@@ -42,6 +42,7 @@ const roped = ({ long, hoist, tip = 1, fork = 0, r = pole, open = 0.3, ...more }
   }
 }
 
+const drawn = (u) => Math.max(0.33, 1 - 1.2 * u)
 export const kinds = {
   // The tricolours on the two tall masts by the Sèvres garden, A46215S, A45501S.
   streamer: roped({
@@ -143,12 +144,19 @@ export const kinds = {
   gonfalon: {
     nx: 112,
     ny: 28,
-    rest: (u, v) => [u * 5.6, (v - 0.5) * 1.2 * (1 - 0.5 * u)],
-    cord: 0.42,
+    rest: (u, v) => [u * 5.6, (v - 0.5) * 1.2 * (1 - 0.6 * u)],
+    cord: 0.2,
+    // Outline of the white one in A45534: 0.64 of its breadth at 1.2 m from the bar, 0.36
+    // at 2.2 m and 0.23 at 3.3 m, with a dark fold down the middle.
+    pleats: drawn,
     start: (u, v) => [
-      0.14 * Math.sin(Math.PI * u) + 0.04 * Math.sin(19 * v) * u,
-      -5.4 * u,
-      (v - 0.5) * 1.2 * (1 - 0.77 * u),
+      0.08 * Math.sin(Math.PI * u) +
+        0.35 *
+          (1 - drawn(u)) *
+          (1 - 0.6 * u) *
+          Math.abs(Math.sin(2 * Math.PI * (v < 0.46 ? v / 0.92 : 0.5 + (v - 0.46) / 1.08))),
+      -5.5 * u,
+      (v - 0.5) * 1.2 * (1 - 0.6 * u) * (u > 0.98 ? 0.2 : drawn(u)),
     ],
     held: (i, j) => i === 0 || (i === 112 && Math.abs(j - 14) < 2),
     pole: { r: 0.075, x: -0.126 },

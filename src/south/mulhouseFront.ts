@@ -576,11 +576,6 @@ function interior() {
     )
   // The pale curtain hangs in folds at one side of the middle light.
   parts.push(fold(-18.62, cz - 0.12, 0.13, deck + 1.05, 3.95, 0x8f9696, 3))
-  // Lengths of cotton on the back wall.
-  const cloths = [0x2a2126, 0x2b2b24, 0x1d2a35, 0x30393a, 0x202a2a, 0x282127]
-  cloths.forEach((c, i) =>
-    parts.push(fold(back + 0.16, cz + (i - 2.5) * 0.56, 0.5, deck + 0.3, 4.7, c, 6)),
-  )
   return fuse(...parts)
 }
 function fold(x: number, z: number, w: number, lo: number, hi: number, paint: number, waves: number) {

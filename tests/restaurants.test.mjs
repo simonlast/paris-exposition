@@ -19,14 +19,12 @@ function built(...parts) {
     ray.set(new T.Vector3(...from), new T.Vector3(...to).normalize())
     return ray.intersectObjects(scene.children)[0]?.point
   }
-  return {
-    cast,
-    tris: scene.children.reduce(
-      (sum, o) =>
-        sum + ((o.count ?? 1) * (o.geometry.index?.count ?? o.geometry.attributes.position.count)) / 3,
-      0,
-    ),
-  }
+  let tris = 0
+  scene.traverse((o) => {
+    if (o.geometry)
+      tris += ((o.count ?? 1) * (o.geometry.index?.count ?? o.geometry.attributes.position.count)) / 3
+  })
+  return { cast, tris }
 }
 // The restaurant stands turned two degrees about the middle of its stair.
 const turned = (x, y, z) => {

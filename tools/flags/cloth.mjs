@@ -26,7 +26,11 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
   const roll = dice(seed)
   const phase = Array.from({ length: 6 }, () => 2 * PI * roll())
   const speedAt = (t) => {
-    let v = still * (1 + 0.35 * sin((2 * PI * 3 * t) / loop + phase[0]) + 0.25 * sin((2 * PI * 7 * t) / loop + phase[1]))
+    let v =
+      still *
+      (1 +
+        0.35 * sin((2 * PI * 3 * t) / loop + phase[0]) +
+        0.25 * sin((2 * PI * 7 * t) / loop + phase[1]))
     for (const [middle, long, strong] of breaths) {
       const far = ((((t - middle) / loop + 0.5) % 1) + 1) % 1
       const x = ((far - 0.5) * loop) / long
@@ -65,7 +69,17 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
     // They also change by themselves, by a whole number of turns in a loop.
     const passed = (wave * d[0] * way[ticks]) / (2 * PI)
     const turns = Math.round(passed + ((roll() - 0.5) * loop * 0.2) / size) - passed
-    eddies.set([wave * d[0], wave * d[1], wave * d[2], ...c.map((v) => (strong * v) / l), 2 * PI * roll(), (2 * PI * turns) / loop], 8 * k)
+    eddies.set(
+      [
+        wave * d[0],
+        wave * d[1],
+        wave * d[2],
+        ...c.map((v) => (strong * v) / l),
+        2 * PI * roll(),
+        (2 * PI * turns) / loop,
+      ],
+      8 * k,
+    )
   }
   const even = sqrt(3 / whole)
   let speed = 0,
@@ -75,7 +89,10 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
   return {
     at(t) {
       speed = speedAt(t)
-      veer = turn + 0.3 * sin((2 * PI * 2 * t) / loop + phase[2]) + 0.2 * sin((2 * PI * 5 * t) / loop + phase[3])
+      veer =
+        turn +
+        0.3 * sin((2 * PI * 2 * t) / loop + phase[2]) +
+        0.2 * sin((2 * PI * 5 * t) / loop + phase[3])
       drift = driftAt(t)
       now = t
     },
@@ -85,7 +102,13 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
         v = 0,
         w = 0
       for (let k = 0; k < count * 8; k += 8) {
-        const s = sin(eddies[k] * (x - drift) + eddies[k + 1] * y + eddies[k + 2] * z + eddies[k + 6] + eddies[k + 7] * now)
+        const s = sin(
+          eddies[k] * (x - drift) +
+            eddies[k + 1] * y +
+            eddies[k + 2] * z +
+            eddies[k + 6] +
+            eddies[k + 7] * now,
+        )
         u += s * eddies[k + 3]
         v += s * eddies[k + 4]
         w += s * eddies[k + 5]
@@ -125,7 +148,10 @@ export function hang(spec) {
   for (let k = 0; k < faces.length; k += 3) {
     const [a, b, c] = [0, 1, 2].map((e) => 2 * faces[k + e])
     const area =
-      abs((flat[b] - flat[a]) * (flat[c + 1] - flat[a + 1]) - (flat[c] - flat[a]) * (flat[b + 1] - flat[a + 1])) / 2
+      abs(
+        (flat[b] - flat[a]) * (flat[c + 1] - flat[a + 1]) -
+          (flat[c] - flat[a]) * (flat[b + 1] - flat[a + 1]),
+      ) / 2
     areas.push(area)
     for (let e = 0; e < 3; e++) mass[faces[k + e]] += (area * weight) / 3
   }
@@ -167,10 +193,22 @@ export function hang(spec) {
       const wide = long(id(0, 0), id(1, 0)),
         tall = long(id(0, 0), id(0, 1))
       if (i + 2 <= nx) tie(a, id(i + 2, j), (wide ** 3 / (36 * bend * tall)) * edge)
-      if (j + 2 <= ny && !(spec.cord && i === nx)) tie(a, id(i, j + 2), (tall ** 3 / (36 * bend * wide)) * edge)
+      if (j + 2 <= ny && !(spec.cord && i === nx))
+        tie(a, id(i, j + 2), (tall ** 3 / (36 * bend * wide)) * edge)
+    }
+  // Folds that a tie holds in the cloth: two pleats side by side, each this share of its
+  // width across, for every step along the flag.
+  if (spec.pleats)
+    for (let i = 1; i < nx; i++) {
+      const share = spec.pleats(i / nx),
+        middle = Math.round(0.46 * ny)
+      if (share >= 1) continue
+      tie(id(i, 0), id(i, middle), 1e-4, share)
+      tie(id(i, middle), id(i, ny), 1e-4, share)
     }
   // No point can be farther from the rope than the cloth is long.
-  const leash = spec.leash === false ? null : Float64Array.from({ length: n }, (_, k) => 1.004 * flat[2 * k])
+  const leash =
+    spec.leash === false ? null : Float64Array.from({ length: n }, (_, k) => 1.004 * flat[2 * k])
   const steps = spec.steps ?? 12
   const dt = 1 / (60 * steps)
   const count = from.length
@@ -208,7 +246,12 @@ export function hang(spec) {
       x /= l
       y /= l
       z /= l
-      wind.read((p[a] + p[b] + p[c]) / 3, (p[a + 1] + p[b + 1] + p[c + 1]) / 3, (p[a + 2] + p[b + 2] + p[c + 2]) / 3, gale)
+      wind.read(
+        (p[a] + p[b] + p[c]) / 3,
+        (p[a + 1] + p[b + 1] + p[c + 1]) / 3,
+        (p[a + 2] + p[b + 2] + p[c + 2]) / 3,
+        gale,
+      )
       const rx = gale[0] - (speeds[a] + speeds[b] + speeds[c]) / 3
       const ry = gale[1] - (speeds[a + 1] + speeds[b + 1] + speeds[c + 1]) / 3
       const rz = gale[2] - (speeds[a + 2] + speeds[b + 2] + speeds[c + 2]) / 3
@@ -281,7 +324,8 @@ export function hang(spec) {
       if (!inverse[i]) continue
       const slow = 1 - 0.25 * dt
       for (let e = 0; e < 3; e++) {
-        speeds[3 * i + e] = (speeds[3 * i + e] + dt * (push[3 * i + e] * inverse[i] - (e === 1 ? 9.81 : 0))) * slow
+        speeds[3 * i + e] =
+          (speeds[3 * i + e] + dt * (push[3 * i + e] * inverse[i] - (e === 1 ? 9.81 : 0))) * slow
         p[3 * i + e] += dt * speeds[3 * i + e]
       }
     }

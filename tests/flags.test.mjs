@@ -30,7 +30,10 @@ test('Flags · every kind is baked at the size its poles are made for', () => {
 
 test('Flags · a packed net comes back to within its step', () => {
   const sizes = [21, 13, 32]
-  const data = Float32Array.from({ length: 21 * 13 * 32 }, (_, i) => Math.sin(i % 21) + 0.3 * Math.cos((i / 273) | 0))
+  const data = Float32Array.from(
+    { length: 21 * 13 * 32 },
+    (_, i) => Math.sin(i % 21) + 0.3 * Math.cos((i / 273) | 0),
+  )
   const back = unsqueeze(squeeze(data, sizes, 0.003), sizes, 0.003)
   assert.ok(back.every((v, i) => Math.abs(v - data[i]) < 0.02))
 })
@@ -42,7 +45,9 @@ test('Flags · the movement closes, and is that of cloth on a still day', () => 
     const speeds = []
     for (let f = 0; f < count; f++) {
       const [a, b] = [f, (f + 1) % count].map((k) => 4 * (k * points + nx))
-      const step = [0, 1, 2].map((e) => T.DataUtils.fromHalfFloat(places[b + e]) - T.DataUtils.fromHalfFloat(places[a + e]))
+      const step = [0, 1, 2].map(
+        (e) => T.DataUtils.fromHalfFloat(places[b + e]) - T.DataUtils.fromHalfFloat(places[a + e]),
+      )
       speeds.push(fps * Math.hypot(...step))
     }
     // The end runs on into the beginning like any other moment.

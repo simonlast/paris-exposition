@@ -4,6 +4,8 @@ import { Pictures } from '../renderer/pictures.ts'
 import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
+import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
+import { aside, ordinary, streets } from './streetRow.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
 // BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
@@ -20,13 +22,14 @@ type Plot = {
 // Corners as x, z and height above the gutter, in decimetres.
 type Roof = { corners: Int16Array; faces: Uint16Array }
 type Survey = { plots: Plot[]; ground: Ring[][]; river: Ring[][]; trees: Float32Array }
-type Shape = {
+export type Shape = {
   attributes: Record<string, [T.TypedArray, number, boolean?]>
   index: Uint32Array
   low: number[]
   high: number[]
 }
 export type Built = {
+  fronts: { wall: Shape; iron: Shape; middle: readonly [number, number] }[]
   houses: { shape: Shape; mirrored: boolean; court: boolean }[]
   ground: Shape
   walls: Shape
@@ -53,7 +56,7 @@ async function readSurvey() {
   const pictures = new Pictures()
   const [city, picture, kerbs, outskirts] = await Promise.all([
     built,
-    pictures.loadAsync('./city/ground.webp', undefined, false),
+    pictures.loadAsync('./city/ground.webp', undefined, false, true),
     pictures.loadAsync('./city/kerbs.webp', undefined, false),
     pictures.loadAsync('./city/outskirts.webp', undefined, false),
   ])
@@ -66,9 +69,10 @@ async function readSurvey() {
 
 export function buildCity(data: ArrayBuffer): Built {
   const { plots, ground, river, trees } = readCity(data)
+  const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
-  const houses = [...districts(plots, (x, z) => Math.abs(z + 0.1 * x) < 260)]
-  return { houses, ...terrain(ground), river: level(river), trees }
+  const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
+  return { fronts: packs, houses, ...terrain(ground), river: level(river), trees }
 }
 export function geometry({ attributes, index, low, high }: Shape) {
   const g = new T.BufferGeometry()
@@ -264,8 +268,79 @@ class Pack {
 export const away = (x: number, z: number) =>
   Math.hypot(Math.max(-840 - x, 0, x - 374), Math.max(-424 - z, 0, z - 631))
 
-function raise(pack: Pack, plot: Plot) {
-  const { rings, eaves, depth, mark, seed, detailed } = plot
+// Finds the fronts that get real depth, and builds them. `of` lists them for
+// each house, side by side with its outline.
+type Faces = Map<Plot, { eaves: number; sides: (Front | undefined)[] }>
+function faces(plots: Plot[]) {
+  const of: Faces = new Map()
+  const packs = streets.map(({ middle, box: [west, east, north, south], near, fronts }) => {
+    const [wall, iron] = [new FrontPack(middle), new FrontPack(middle)]
+    // One front may span two houses, so a side only has to lie along it.
+    const along = (a: readonly number[], b: readonly number[]) =>
+      fronts.find((f) => {
+        const long = Math.hypot(f.to[0] - f.from[0], f.to[1] - f.from[1])
+        const [tx, tz] = [(f.to[0] - f.from[0]) / long, (f.to[1] - f.from[1]) / long]
+        return [a, b].every((p) => {
+          const [x, z] = [p[0] - f.from[0], p[1] - f.from[1]]
+          const u = x * tx + z * tz
+          return u > -0.8 && u < long + 0.8 && Math.abs(x * tz - z * tx) < 0.8
+        })
+      })
+    const corners = new Map<Front, [Turn | undefined, Turn | undefined]>()
+    const raised = [...fronts]
+    for (const plot of plots) {
+      const { x, z, side } = plot.rings[0]
+      const n = x.length
+      if (!plot.detailed || Math.hypot(Math.max(west - x[0], 0, x[0] - east), Math.max(north - z[0], 0, z[0] - south)) > near + 150)
+        continue
+      const ends = (i: number): [Front['from'], Front['to']] => [
+        [x[(i + 1) % n], z[(i + 1) % n]],
+        [x[i], z[i]],
+      ]
+      const sides = Array.from(side, (kind, i) => (kind ? undefined : along(...ends(i))))
+      const known = sides.find(Boolean)
+      side.forEach((kind, i) => {
+        const [a, b] = ends(i)
+        const [mx, mz] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+        const off = Math.hypot(Math.max(west - mx, 0, mx - east), Math.max(north - mz, 0, mz - south))
+        if (kind || sides[i] || off > near || Math.hypot(a[0] - b[0], a[1] - b[1]) < 1) return
+        const front = known ? aside(known, a, b) : ordinary(a, b, plot.eaves, plot.seed)
+        raised.push(front)
+        sides[i] = front
+      })
+      // Mouldings run on round every corner where two of these fronts meet.
+      sides.forEach((front, i) => {
+        const next = sides[(i + n - 1) % n]
+        if (!front || !next || next === front) return
+        const ledges = (f: Front) => JSON.stringify([f.eaves, f.cornice, f.bands])
+        if (ledges(front) !== ledges(next)) return
+        const [a, b] = ends(i),
+          [, c] = ends((i + n - 1) % n)
+        const [ax, az, bx, bz] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]]
+        // Half the angle of the turn, positive round an outer corner.
+        const lean = Math.tan(Math.atan2(ax * bz - az * bx, ax * bx + az * bz) / -2)
+        if (Math.abs(lean) > 1.6) return
+        const out = (f: Front, last: boolean) => {
+          const long = Math.hypot(f.to[0] - f.from[0], f.to[1] - f.from[1])
+          return f.forward?.find(([p, q]) => (last ? q > long - 0.05 : p < 0.05))?.[2] ?? 0
+        }
+        const turns = (f: Front) => corners.get(f) ?? corners.set(f, [undefined, undefined]).get(f)!
+        turns(front)[1] = { lean, past: out(next, false) }
+        turns(next)[0] = { lean, past: out(front, true) }
+      })
+      // Where the photographs show another height than today's survey.
+      if (sides.some(Boolean)) of.set(plot, { eaves: known?.eaves ?? plot.eaves, sides })
+    }
+    for (const front of raised) raiseFront(wall, iron, { ...front, turns: corners.get(front) })
+    return { wall: wall.shape(), iron: iron.shape(), middle }
+  })
+  return { of, packs }
+}
+
+function raise(pack: Pack, plot: Plot, of: Faces) {
+  const { rings, depth, mark, seed, detailed } = plot
+  const deep = of.get(plot)
+  const eaves = deep?.eaves ?? plot.eaves
   const near = detailed ? away(rings[0].x[0], rings[0].z[0]) : 9999
   const high = eaves >= 7.5
   const lot = (part: number, street = 0) => [
@@ -285,6 +360,7 @@ function raise(pack: Pack, plot: Plot) {
       const kind = side[i],
         party = kind > 1
       const u = [0, long, long, 0]
+      const front = ring === rings[0] && deep?.sides[i]
       // The ring runs anticlockwise with z upward, so walls face outward from j to i.
       const span = (a: Ring, ya: number, b: Ring, yb: number) => [
         [a.x[j], ya, a.z[j]],
@@ -293,7 +369,7 @@ function raise(pack: Pack, plot: Plot) {
         [b.x[j], yb, b.z[j]],
       ]
       // A level neighbour may cover only part of a side, so near ones are drawn.
-      if ((kind !== 3 && kind !== 5) || near < 900)
+      if (!front && ((kind !== 3 && kind !== 5) || near < 900))
         pack.quad(
           span(ring, 0, ring, eaves),
           u,
@@ -384,7 +460,7 @@ function raise(pack: Pack, plot: Plot) {
           block(along, 0, half - 0.1, 0.12, tall, tall + 0.5, Part.pot, near < 400)
         }
       }
-      if (!kind && near < 420 && long > 3.5) {
+      if (!front && !kind && near < 420 && long > 3.5) {
         block(long / 2, 0.22, long / 2, 0.26, eaves - 0.45, eaves + 0.05, Part.ledge, false)
         if (seed > 0.14) {
           const bays = Math.max(1, Math.round(long / 2.95))
@@ -456,7 +532,7 @@ function slopes(pack: Pack, { corners, faces }: Roof, eaves: number, lot: (steep
 }
 
 // Houses in square districts, so a view submits only what stands before it.
-function* districts(plots: Plot[], mirrored: (x: number, z: number) => boolean) {
+function* districts(plots: Plot[], of: Faces, mirrored: (x: number, z: number) => boolean) {
   const cells = new Map<string, Plot[]>()
   for (const p of plots) {
     const x = p.rings[0].x[0],
@@ -477,7 +553,7 @@ function* districts(plots: Plot[], mirrored: (x: number, z: number) => boolean) 
   }
   for (const [key, list] of cells) {
     const pack = new Pack()
-    for (const p of list) raise(pack, p)
+    for (const p of list) raise(pack, p, of)
     yield { shape: pack.shape(), mirrored: key.split(',')[1] === '1', court: key.split(',')[2] === '1' }
   }
 }

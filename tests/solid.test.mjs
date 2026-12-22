@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import * as T from 'three'
 import { createServer } from 'vite'
 
 // A single-sided face seen from behind is a hole. Look at every monument
@@ -109,6 +110,20 @@ export function backs(shape, roofs = false, rays = 6000) {
   return { hits, wrong }
 }
 
+function joined(a, b) {
+  const g = a.clone()
+  const first = a.attributes.position.count
+  g.setAttribute(
+    'position',
+    new T.BufferAttribute(
+      new Float32Array([...a.attributes.position.array, ...b.attributes.position.array]),
+      3,
+    ),
+  )
+  g.setIndex([...a.index.array, ...Array.from(b.index.array, (i) => i + first)])
+  return g
+}
+
 test('no monument shows the back of a wall or roof', async () => {
   const server = await createServer({
     logLevel: 'error',
@@ -118,7 +133,10 @@ test('no monument shows the back of a wall or roof', async () => {
     const { monuments, raiseMonument } = await server.ssrLoadModule('/src/backdrop/index.ts')
     const faults = []
     for (const name of Object.keys(monuments)) {
-      const { hits, wrong } = backs(raiseMonument(name), name === 'Pavilion roofs')
+      // Small carving has no back, so look at it on the wall that carries it.
+      const wall = name.endsWith(' carving') ? raiseMonument(name.replace(' carving', '')) : undefined
+      const shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
+      const { hits, wrong } = backs(shape, name === 'Pavilion roofs')
       if (process.env.HOLES)
         console.log(name, hits, wrong.length, wrong.slice(0, +process.env.HOLES).join(' | '))
       if (wrong.length > 0.004 * hits)
