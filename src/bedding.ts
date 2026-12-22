@@ -722,11 +722,13 @@ const olive: Habit = {
 // Pelargoniums whose leaves are broad, pale and nearly level.
 const broad = {
   shoots: 6,
-  leaves: 11,
-  leaf: 0.052,
+  pale: true,
+  lean: 1.3,
+  leaves: 16,
+  leaf: 0.045,
   height: 0.21,
-  dark: [0.15, 0.205, 0.105],
-  fresh: [0.4, 0.475, 0.285],
+  dark: [0.07, 0.088, 0.046],
+  fresh: [0.265, 0.28, 0.17],
 } as const
 const species = {
   pelargonium: { grow: (w: Weave) => pelargonium(w), fine: 3, near: 7.5, coarse: 3, forms: 4 },
@@ -742,28 +744,28 @@ const species = {
   // Between flushes, and the fringe that hangs over a rim.
   foliage: { grow: (w: Weave) => pelargonium(w, { heads: 0 }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // Broad dark red leaves in low tufts, probably iresine. A47058S.
-  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.05, 0.016, 0.018], fresh: [0.105, 0.034, 0.03] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
+  claret: { grow: (w: Weave) => pelargonium(w, { heads: 0, height: 0.24, leaf: 0.034, dark: [0.034, 0.015, 0.015], fresh: [0.075, 0.032, 0.026] }), fine: 3, near: 7.5, coarse: 3, forms: 3 },
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
-  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  carpet: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }), fine: 2.8, near: 9, coarse: 2, forms: 4 },
   // Many small heads over the same leaves. A47222.
   cream: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 3 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
-  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 7.5, coarse: 2.6, forms: 4 },
+  pallid: { grow: (w: Weave) => pelargonium(w, { ...broad, heads: 0 }), fine: 2.8, near: 9, coarse: 2, forms: 4 },
   lobelia: { grow: lobelia, fine: 2.4, near: 7, coarse: 4, forms: 3 },
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
-  bloodleaf: { grow: bloodleaf, near: 8, coarse: 2.6, forms: 3 },
+  bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
-  feather: { grow: feather, near: 6, coarse: 2.2, forms: 4 },
+  feather: { grow: feather, fine: 1.7, near: 4.5, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
-  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 4 },
+  edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
   yew: { grow: yew, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },

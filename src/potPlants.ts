@@ -21,7 +21,7 @@ type Fan = {
   swing: number
 }
 // A round sheet drawn ring by ring from its heart, for trumpets and shields.
-function fan(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, radius: number, f: Fan) {
+export function fan(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, radius: number, f: Fan) {
   const x = ahead.clone().addScaledVector(face, -face.dot(ahead)).normalize(),
     y = V(0, 0, 0).crossVectors(x, face)
   const point = (a: number, t: number) => {
