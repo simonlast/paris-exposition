@@ -9,6 +9,7 @@ import { japanPavilion } from './japan.ts'
 import { monaco, monacoPavilion } from './monaco.ts'
 import { polandPavilion } from './poland.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
+import { weld } from '../geometry/weld.ts'
 import { Form, type Finish } from './form.ts'
 
 const rad = Math.PI / 180
@@ -47,7 +48,7 @@ export function coursFrames() {
 // over their dark cores. Raise `near` for denser planting further away.
 export const planting = { near: 45, least: 0.12 }
 function thin(mesh: T.Mesh) {
-  const total = mesh.geometry.attributes.position.count / 3
+  const total = mesh.geometry.index!.count / 3
   const centre = new T.Vector3()
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
@@ -70,7 +71,10 @@ export type CoursForm = keyof typeof coursForms
 export type Casting = { finish: Finish; geometry: T.BufferGeometry; matrix: T.Matrix4 }
 export function castForm(name: CoursForm): Casting[] {
   const form = coursForms[name]()
-  return [...form.parts.keys()].map((finish) => ({ finish, ...form.geometry(finish) }))
+  return [...form.parts.keys()].map((finish) => {
+    const { geometry, matrix } = form.geometry(finish)
+    return { finish, geometry: weld(geometry), matrix }
+  })
 }
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
