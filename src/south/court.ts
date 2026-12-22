@@ -1,3 +1,4 @@
+import { turfed } from '../gardens.ts'
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
