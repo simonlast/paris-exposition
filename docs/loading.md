@@ -16,6 +16,7 @@ On GitHub's virtual Mac, which is slower than a real one: about 7 s to prepare t
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
 - A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+- Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See "Joined drawing" in ENGINE.md for the few things a mesh must tell the renderer.
 
 ## Limits
 

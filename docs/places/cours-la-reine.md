@@ -12,6 +12,8 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 - The Belgian front frieze is cut from plate 85. See [the method](../../research/atlas/belgium.md).
 - The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
 - The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925.
+- Belgium was cast plaster plates on a timber frame, not stone. See [pale walls](../pale-walls.md). Its upper crown was solved from plate 85 and A47136S together; the plate alone puts it a metre too low.
+- No photograph shows a door leaf in the Belgian openings, only darkness.
 
 ## Traps
 

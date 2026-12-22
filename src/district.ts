@@ -98,7 +98,7 @@ export function pavilions(
   coursLaReine(scene, finishes)
   italianPavilion(scene, finishes)
   probe?.mark?.('Cours-la-Reine')
-  pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.galerie)
+  pomoneGarden(scene, finishes.stucco, finishes.galerie)
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   life()

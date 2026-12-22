@@ -236,6 +236,9 @@
  "CNAM-XI-15": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/batik.webp"
   ]
  },
  "CNAM-XI-17": {

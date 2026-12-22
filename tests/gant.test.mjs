@@ -70,7 +70,9 @@ test('Ganterie windows hold their goods behind the glass and inside the hollow',
     const { min, max } = g.boundingBox
     assert.ok(max.z < pane.z - 0.004, `${side} goods touch the glass at ${max.z}`)
     assert.ok(min.z > -0.76 && min.x > -2.05 && max.x < 2.05, side + ' goods leave the window')
-    assert.ok(g.index.count / 3 < 40000)
+    // The faces need fine triangles. Only a visitor at the glass draws them all:
+    // farther off the distance tiers take over, and no view of perf:check changes.
+    assert.ok(g.index.count / 3 < 110000)
     assert.ok(g.index.array.every((i) => i < g.attributes.position.count))
   }
 })

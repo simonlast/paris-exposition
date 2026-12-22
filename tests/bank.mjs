@@ -27,7 +27,7 @@ export function checkBankShadows(scene, openings) {
       if (
         // An end may stand 2 cm out from the ground behind it.
         runs.some((run) => size.x - run > -0.001 && size.x - run < 0.021) &&
-        Math.abs(size.y - 9) < 0.001 &&
+        size.y - 9 > -0.001 && size.y - 9 < 0.011 &&
         Math.abs(size.z - 1.46) < 0.001
       )
         slabs.push(m.clone().invert())

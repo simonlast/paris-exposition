@@ -29,6 +29,8 @@ Rooms in `src/britishRooms.ts`, their plan and what stops a visitor in `src/brit
 
 Inferred: the right side of the gallery, which mirrors the left; the cloths and pictures of the farther bays; roof lights on the river slope and white blinds over the bays, because the plate shows the bays as bright as the nave; the tall case and the table in the hall, of which only an edge is in the plate; the curtain at the end.
 
+The cloths come from the plate itself: tent, damask, two flowered curtains, the ovals, the blue check and the red stripes, each flattened and evened out. The blank cell is ours. The runner on the table, the reeded legs and the polished floor were read from the plate at full size; the far side of the table is inferred. The carved garland on the hall for concerts follows the left edge of A45536.
+
 Not built: the bronze on the table and the two figures of the art room (they wait with the statues), the hall of religious art behind the curtain (A47909, mural by A. K. Lawrence, sculpture by H. Wilson), and the painted wall fountain of A46321S.
 
 ## In the simulation

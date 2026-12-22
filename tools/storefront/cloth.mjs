@@ -67,10 +67,8 @@ export function drape({
 }) {
   const w = closed ? nx : nx + 1
   const p = [],
-    q = [],
     hold = new Map()
   for (let j = 0; j <= ny; j++) for (let i = 0; i < w; i++) p.push(at(i / nx, j / ny, i, j))
-  for (const v of p) q.push(v.clone())
   const id = (i, j) => j * w + (closed ? (i + nx) % nx : i)
   for (const [i, j, target] of pins) hold.set(id(i, j), target ?? p[id(i, j)].clone())
   const links = []
@@ -88,38 +86,90 @@ export function drape({
       if (far) link(id(i, j), id(i + 2, j), bend)
       if (j < ny - 1) link(id(i, j), id(i, j + 2), bend)
     }
+  // Plain arrays, because this runs many millions of times.
+  const n = p.length,
+    P = new Float64Array(3 * n),
+    Q = new Float64Array(3 * n),
+    held = new Uint8Array(n)
+  p.forEach((v, k) => v.toArray(P, 3 * k))
+  Q.set(P)
+  for (const k of hold.keys()) held[k] = 1
+  const ends = new Uint32Array(2 * links.length),
+    length = new Float64Array(links.length),
+    pull = new Float64Array(links.length)
+  let count = 0
+  for (const [a, b, l, stiff] of links) {
+    if (held[a] && held[b]) continue
+    ends[2 * count] = a
+    ends[2 * count + 1] = b
+    length[count] = l
+    pull[count++] = stiff
+  }
   const d = new Vector3(),
-    prior = new Vector3()
+    at3 = new Vector3(),
+    was = new Vector3()
   for (let s = 0; s < steps; s++) {
-    for (let k = 0; k < p.length; k++) {
-      if (hold.has(k)) continue
-      prior.copy(p[k])
-      d.subVectors(p[k], q[k]).multiplyScalar(0.965).clampLength(0, 0.02)
-      p[k].add(d)
-      p[k].y -= 9.81 * 0.008 ** 2
-      if (wind) p[k].add(wind(k % w, Math.floor(k / w), s))
-      q[k].copy(prior)
+    for (let k = 0; k < n; k++) {
+      if (held[k]) continue
+      const i = 3 * k
+      d.set(P[i] - Q[i], P[i + 1] - Q[i + 1], P[i + 2] - Q[i + 2])
+        .multiplyScalar(0.965)
+        .clampLength(0, 0.02)
+      if (wind) at3.copy(wind(k % w, Math.floor(k / w), s))
+      Q[i] = P[i]
+      Q[i + 1] = P[i + 1]
+      Q[i + 2] = P[i + 2]
+      P[i] += d.x
+      P[i + 1] += d.y
+      P[i + 1] -= 9.81 * 0.008 ** 2
+      P[i + 2] += d.z
+      if (wind) for (let a = 0; a < 3; a++) P[i + a] += at3.getComponent(a)
     }
     const ramp = Math.min(1, s / (steps * 0.35))
-    for (let n = 0; n < 24; n++) {
-      for (const [a, b, l, stiff] of links) {
-        d.subVectors(p[b], p[a])
-        const m = d.length() || 1e-9
-        const fa = hold.has(a) ? 0 : 1,
-          fb = hold.has(b) ? 0 : 1
-        if (!fa && !fb) continue
+    for (let r = 0; r < 24; r++) {
+      for (let c = 0; c < count; c++) {
+        const a = ends[2 * c],
+          b = ends[2 * c + 1],
+          i = 3 * a,
+          j = 3 * b
+        const x = P[j] - P[i],
+          y = P[j + 1] - P[i + 1],
+          z = P[j + 2] - P[i + 2]
+        const m = Math.sqrt(x * x + y * y + z * z) || 1e-9,
+          l = length[c]
+        const fa = held[a] ? 0 : 1,
+          fb = held[b] ? 0 : 1
         // Cloth resists stretch far more than it resists closing up.
-        d.multiplyScalar((((m - l) / m) * stiff * (m < l ? 0.55 : 1)) / (fa + fb))
-        if (fa) p[a].add(d)
-        if (fb) p[b].sub(d)
+        const k = (((m - l) / m) * pull[c] * (m < l ? 0.55 : 1)) / (fa + fb)
+        if (fa) {
+          P[i] += x * k
+          P[i + 1] += y * k
+          P[i + 2] += z * k
+        }
+        if (fb) {
+          P[j] -= x * k
+          P[j + 1] -= y * k
+          P[j + 2] -= z * k
+        }
       }
-      if (n % 3 === 2)
-        for (let k = 0; k < p.length; k++) if (!hold.has(k)) for (const f of solids) f(p[k], q[k])
+      if (r % 3 === 2)
+        for (let k = 0; k < n; k++) {
+          if (held[k]) continue
+          at3.fromArray(P, 3 * k)
+          was.fromArray(Q, 3 * k)
+          for (const f of solids) f(at3, was)
+          at3.toArray(P, 3 * k)
+          was.toArray(Q, 3 * k)
+        }
     }
     for (const [k, t] of hold) {
-      p[k].lerp(t, ramp)
-      q[k].copy(p[k])
+      at3
+        .fromArray(P, 3 * k)
+        .lerp(t, ramp)
+        .toArray(P, 3 * k)
+      at3.toArray(Q, 3 * k)
     }
   }
+  p.forEach((v, k) => v.fromArray(P, 3 * k))
   return { p, nx, ny, w, closed, id }
 }

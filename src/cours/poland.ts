@@ -709,7 +709,7 @@ function runner(f: Form, y: number) {
       x = half * ((2 * i) / nx - 1) + wander(z)
     return [x, lift(x, z), z]
   }
-  f.use('cloth', 0x6d6a66)
+  f.use('drugget', 0x6d6a66)
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
       const [a, b, c, d] = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]

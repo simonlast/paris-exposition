@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { treeSpan, uvSpan, type Finish } from './form.ts'
 import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
+import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
@@ -74,7 +75,7 @@ const wicker = () =>
   })
 // Twilled wool, thick threads over a coarse warp. One repeat is 24 cm.
 // Slow marks run with u, the way people walk on it.
-const drugget = () =>
+const druggetField = () =>
   field(1024, (u, v) => {
     const n = 96
     const lean = (((u * n + v * n) % 1) + 1) % 1
@@ -86,6 +87,31 @@ const drugget = () =>
       0.42 + 0.2 * rib + 0.2 * (fuzz - 0.5) + 0.16 * (yarn - 0.5),
       0.3 + 0.4 * rib + 0.25 * fuzz,
       mark,
+    ]
+  })
+// Coarse gravel thrown on with a trowel, as on the Alsatian house. One repeat is
+// 77 cm, the lumps are one to two centimetres across.
+const pebbles = () =>
+  field(512, (u, v) => {
+    const n = 44
+    const x = (u + 0.012 * noise(u, v, 30, 30, 6)) * n,
+      y = (v + 0.012 * noise(u, v, 30, 30, 7)) * n
+    const [i, j] = [Math.floor(x), Math.floor(y)]
+    let height = 0,
+      tint = 0.5
+    for (let b = -1; b <= 1; b++)
+      for (let a = -1; a <= 1; a++) {
+        const [p, q] = [(i + a + n) % n, (j + b + n) % n]
+        const r = 0.3 + 0.55 * hash(p, q + 700)
+        const d = Math.hypot(x - i - a - hash(p, q + 500), y - j - b - hash(p, q + 600)) / r
+        const h = Math.sqrt(Math.max(0, 1 - d * d)) * (0.5 + 0.5 * hash(p, q + 800))
+        if (h > height) [height, tint] = [h, hash(p, q + 900)]
+      }
+    const sand = noise(u, v, 170, 170, 8)
+    const broad = noise(u, v, 5, 5, 9) - 0.5
+    return [
+      0.3 + 0.36 * height + 0.12 * (tint - 0.5) + 0.12 * sand + 0.1 * broad,
+      0.12 + 0.72 * height + 0.12 * sand,
     ]
   })
 // Diamond leading, in blue.
@@ -139,12 +165,13 @@ const shades = `
     diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
   }
-  if(finish==2||finish==6) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
+  if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
   // A season of shoes: long marks the way people walk, and dust between them.
-  if(finish==6){
+  if(finish==7){
     float tread=texture2D(map,vMapUv*vec2(.29,.041)).b*.6+texture2D(map,vMapUv*vec2(.11,.023)+.3).b*.4;
     diffuseColor.rgb*=1.1-.42*smoothstep(.42,.78,tread);
   }
+  if(finish==5) diffuseColor.rgb*=texture2D(map,vMapUv).rgb;
   if(finish==3){
     float ash=texture2D(map,vMapUv).g-.245;
     float kiln=texture2D(map,vMapUv*.21).g-.245;
@@ -162,7 +189,7 @@ const shades = `
   float timberRough=0.;
   float joint=0.;
   vec3 timberSlope=vec3(0.);
-  if(finish==5){
+  if(finish==6){
     // Every part is cut from a tree: x runs up the trunk, y and z across it.
     vec3 tree=vTree.xyz*${treeSpan}.;
     vec3 treeX=dFdx(tree),treeY=dFdy(tree);
@@ -225,14 +252,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'timber' | 'cloth'
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'timber', 'cloth']
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget']
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -281,8 +308,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
-            if(finish==2||finish==6) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
-            if(finish==5){
+            if(finish==2||finish==7) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
+            if(finish==6){
               // Turn the slope from the board's axes into the view, using how
               // both change across the screen.
               vec3 du=dFdx(vTree.xyz)*${treeSpan}.,dv=dFdy(vTree.xyz)*${treeSpan}.;
@@ -296,7 +323,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
             if(finish==4) roughnessFactor=clamp(roughnessFactor+.4*bloom+.3*spangle,.56,.9);
-            if(finish==5) roughnessFactor=timberRough;`,
+            if(finish==6) roughnessFactor=timberRough;`,
           )
     }
     return m
@@ -312,6 +339,10 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     return m
   }
   const plaster = render(1.05, 0.62, 0.34, 0.93)
+  const roughcast = finish(
+    { kind: 'toned', map: pebbles(), scale: [1.3, 1.3], tone: [0.62, 0.62], relief: 1.7 },
+    { roughness: 0.95 },
+  )
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -327,8 +358,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'toned', map: wicker(), scale: [2.1, 2.1], tone: [0.2, 1.35], relief: 1.6 },
     { roughness: 0.78 },
   )
-  const cloth = finish(
-    { kind: 'cloth', map: drugget(), scale: [4.2, 4.2], tone: [0.15, 1.75], relief: 1.2 },
+  const drugget = finish(
+    { kind: 'drugget', map: druggetField(), scale: [4.2, 4.2], tone: [0.15, 1.75], relief: 1.2 },
     { roughness: 1 },
   )
   const tile = finish({ kind: 'tile', scale: [2.3, 2.3] }, { roughness: 0.52, metalness: 0.02 })
@@ -369,13 +400,22 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   })
   pane.onBeforeCompile = plateGlass
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
+  // Hung cloths, all on one picture. See tools/britain_cloth.py.
+  const prints = new T.Texture(standIn(0x8a7a66))
+  prints.colorSpace = T.SRGBColorSpace
+  prints.anisotropy = 8
+  prints.needsUpdate = !!prints.image
+  if (prints.image)
+    void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
+  const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
   return packed({
     plaster,
+    roughcast,
     stone,
     wood,
     oak,
     weave,
-    cloth,
+    drugget,
     tile,
     metal,
     zinc,
@@ -383,5 +423,6 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     lattice,
     pane,
     leaf,
+    cloth,
   })
 }
