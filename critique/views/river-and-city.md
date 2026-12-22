@@ -8,10 +8,10 @@
 
 **The whole site · Straight down** · matters 5 of 5
 
-| Photograph | release 9 |
-|---|---|
-| <img src="../../public/photos/thumbs/A-145_0002.webp" width="300" alt="Photograph A-145_0002"> | <img src="../../critique/pictures/A-145_0002/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 50 |
+| Photograph | release 9 | release 12 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A-145_0002.webp" width="300" alt="Photograph A-145_0002"> | <img src="../../critique/pictures/A-145_0002/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-145_0002/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 50 | 54 |
 
 **release 9, layout check: 2.5 of 4 off**
 
@@ -27,10 +27,10 @@ layout 2.5 · planting 3
 
 **Invalides** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 63 | 62 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73764X.webp" width="300" alt="Photograph A73764X"> | <img src="../../critique/pictures/A73764X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73764X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73764X/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 63 | 62 | 62 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -64,10 +64,10 @@ layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 
 **Champs-Élysées riverbank** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 55 | 55 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A73765X.webp" width="300" alt="Photograph A73765X"> | <img src="../../critique/pictures/A73765X/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A73765X/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A73765X/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 55 | 55 | 53 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -101,10 +101,10 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Pont Alexandre III · From the east** · matters 3 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/750/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 13 | 13 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/750.webp" width="300" alt="Photograph 750"> | <img src="../../critique/pictures/750/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/750/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/750/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 13 | 13 | 13 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -138,10 +138,10 @@ layout 3.5 · shape 2.5 · art 2 · materials 2.5 · planting 3.5 · light 2 · 
 
 **La Tamise and La Corne d’Or** · matters 3 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 37 | 37 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45418.webp" width="300" alt="Photograph A45418"> | <img src="../../critique/pictures/A45418/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45418/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45418/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 37 | 37 | 33 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -175,10 +175,10 @@ layout 3.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 
 **Poiret · gangway** · matters 3 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 49 | 49 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45420S.webp" width="300" alt="Photograph A45420S"> | <img src="../../critique/pictures/A45420S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45420S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45420S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 49 | 49 | 52 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -215,10 +215,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Amours** · matters 3 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 50 | 50 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47104S.webp" width="300" alt="Photograph A47104S"> | <img src="../../critique/pictures/A47104S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47104S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47104S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 50 | 50 | 49 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -230,10 +230,10 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Quai · Rol** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/751/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 67 | 67 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/751.webp" width="300" alt="Photograph 751"> | <img src="../../critique/pictures/751/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/751/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/751/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 67 | 67 | 67 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -245,16 +245,16 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty
 
 **Bridge and Grand Palais · From the air** · matters 5 of 5
 
-| Photograph | release 9 |
-|---|---|
-| <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 64 |
+| Photograph | release 9 | release 12 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A-144_0025.webp" width="300" alt="Photograph A-144_0025"> | <img src="../../critique/pictures/A-144_0025/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0025/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 64 | 69 |
 
 ## A-144_0047
 
 **Esplanade · From the air** · matters 4 of 5
 
-| Photograph | release 9 |
-|---|---|
-| <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 68 |
+| Photograph | release 9 | release 12 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A-144_0047.webp" width="300" alt="Photograph A-144_0047"> | <img src="../../critique/pictures/A-144_0047/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A-144_0047/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 68 | 69 |

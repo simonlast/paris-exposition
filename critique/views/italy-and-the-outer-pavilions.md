@@ -8,10 +8,10 @@
 
 **Tourisme · Clock tower** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 22 | 24 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-6.webp" width="300" alt="Photograph CNAM-II-6"> | <img src="../../critique/pictures/CNAM-II-6/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-6/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-6/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 22 | 24 | 22 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -23,10 +23,10 @@
 
 **Porte d’honneur · Last gateway** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 36 | 37 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-III-5.webp" width="300" alt="Photograph CNAM-III-5"> | <img src="../../critique/pictures/CNAM-III-5/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-III-5/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-III-5/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 36 | 37 | 33 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -70,10 +70,10 @@ layout 3 · shape 2 · art 3 · materials 2 · planting 3 · light 2.5 · beauty
 
 **Porte d’honneur · From above** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 42 | 44 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/696/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 42 | 44 | 43 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -107,10 +107,10 @@ layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · 
 
 **Porte d’honneur · From inside** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 33 | 33 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-10.webp" width="300" alt="Photograph CNAM-II-10"> | <img src="../../critique/pictures/CNAM-II-10/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-10/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-10/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 | 33 | 15 |
 
 **release 8, first look: 3.5 of 4 off**
 
@@ -161,10 +161,10 @@ layout 2 · shape 2.5 · art 2 · materials 2 · planting 2 · light 2 · beauty
 
 **Tourisme · Across the gate** · matters 5 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 45 | 43 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46137S.webp" width="300" alt="Photograph A46137S"> | <img src="../../critique/pictures/A46137S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46137S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46137S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 | 43 | 49 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -207,10 +207,10 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 
 **Italy** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 56 | 53 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45525.webp" width="300" alt="Photograph A45525"> | <img src="../../critique/pictures/A45525/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45525/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45525/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 56 | 53 | 55 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -222,10 +222,10 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 
 **Italy · Front and brickwork in June** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 60 | 60 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45523S.webp" width="300" alt="Photograph A45523S"> | <img src="../../critique/pictures/A45523S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45523S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45523S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 60 | 60 | 59 |
 
 **release 8, first look: 2.5 of 4 off**
 
@@ -237,10 +237,10 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 
 **Italy · Corner** · matters 3 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 17 | 16 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-80.webp" width="300" alt="Photograph CNAM-II-80"> | <img src="../../critique/pictures/CNAM-II-80/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CNAM-II-80/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CNAM-II-80/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 17 | 16 | 14 |
 
 **release 8, first look: 3 of 4 off**
 
@@ -252,10 +252,10 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 
 **Italy · Front in low winter sun** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 65 | 67 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47919S.webp" width="300" alt="Photograph A47919S"> | <img src="../../critique/pictures/A47919S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47919S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A47919S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 65 | 67 | 66 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -267,10 +267,10 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 
 **Britain · side** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 70 | 70 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45536.webp" width="300" alt="Photograph A45536"> | <img src="../../critique/pictures/A45536/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45536/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45536/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 70 | 70 | 71 |
 
 **release 8, first look: 2 of 4 off**
 
@@ -282,10 +282,10 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 
 **Britain · front** · matters 4 of 5
 
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 60 | 59 |
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45534.webp" width="300" alt="Photograph A45534"> | <img src="../../critique/pictures/A45534/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45534/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45534/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 60 | 59 | 60 |
 
 **release 8, first look: 1.5 of 4 off**
 
@@ -293,11 +293,65 @@ layout 2.5 · shape 2.5 · art 3 · materials 2 · planting 2.5 · light 2 · be
 2. Thin dark vertical lines run down the front wall from the cornice to the arch and past the coat of arms. The photograph shows smooth, plain plaster there.
 3. The trees at right are pale green with large flat leaves and clear gaps below. In the photograph they are a dense, nearly black mass with fine leaves, and a bright red post and grey building do not appear beside them.
 
+## CNAM-II-65
+
+**L’Esprit Nouveau · Le Corbusier** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-65.webp" width="300" alt="Photograph CNAM-II-65"> | <img src="../../critique/pictures/CNAM-II-65/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 26 |
+
+## A45626S
+
+**Halte-relais · Café and sign tower** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45626S.webp" width="300" alt="Photograph A45626S"> | <img src="../../critique/pictures/A45626S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 33 |
+
+## A45693S
+
+**Porte d’Orsay · Boileau** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A45693S.webp" width="300" alt="Photograph A45693S"> | <img src="../../critique/pictures/A45693S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 42 |
+
+## CNAM-II-51
+
+**Halte-relais · Café and terrace** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/CNAM-II-51.webp" width="300" alt="Photograph CNAM-II-51"> | <img src="../../critique/pictures/CNAM-II-51/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 45 |
+
 ## pc-gate-above
 
 **Porte d’honneur · From the Petit Palais** · matters 5 of 5
 
-| Photograph | release 9 |
+| Photograph | release 9 | release 12 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-gate-above/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 49 | 51 |
+
+## A46338S
+
+**Porte d’honneur · From the river** · matters 3 of 5
+
+| Photograph | release 12 |
 |---|---|
-| <img src="../../public/photos/thumbs/pc-gate-above.webp" width="300" alt="Photograph pc-gate-above"> | <img src="../../critique/pictures/pc-gate-above/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 49 |
+| <img src="../../public/photos/thumbs/A46338S.webp" width="300" alt="Photograph A46338S"> | <img src="../../critique/pictures/A46338S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 52 |
+
+## A47920
+
+**Porte d’honneur · Banded mast** · matters 3 of 5
+
+| Photograph | release 12 |
+|---|---|
+| <img src="../../public/photos/thumbs/A47920.webp" width="300" alt="Photograph A47920"> | <img src="../../critique/pictures/A47920/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 56 |
