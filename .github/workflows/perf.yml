@@ -22,6 +22,9 @@ on:
         type: choice
         options: [all, shaders, passes, frame, first, comparisons, restless]
         default: all
+      only:
+        description: For restless, the names of stops to take, such as roof-48,inside
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -65,8 +68,10 @@ jobs:
             node tools/comparisonCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What flickers on a walk
         if: inputs.measure == 'restless'
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          { echo '```'; node tools/restless.mjs .test/restless --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; node tools/restless.mjs .test/restless --gpu ${ONLY:+"--only=$ONLY"}; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always() && inputs.measure == 'restless'
         with:

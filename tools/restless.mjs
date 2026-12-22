@@ -1,25 +1,27 @@
 // Finds what flickers when a visitor moves. See critique/README.md, "Walking the site".
 //
-//   node tools/restless.mjs <folder> [--shard=0/3] [--only=-66,inside] [--gpu]
+//   node tools/restless.mjs <folder> [--shard=0/3] [--only=-48,inside] [--gpu]
 //
-// A container needs up to a minute for each stop. On a hosted Mac the whole sweep takes
-// minutes and the depth is that of a real graphics card: run the workflow
-// "Performance on a Mac GPU" with "restless" and download its pictures.
+// On a hosted Mac a stop takes a few seconds and the depth is that of a real graphics
+// card: run the workflow "Performance on a Mac GPU" with "restless" and download its
+// pictures. A container needs minutes for each stop, and is only good for a try.
 //
-// Walks a few steps past every pavilion, along the fixed route and inside each room,
-// and circles from the air. Each stop gets two numbers, in per cent of the picture:
-//   flash   pixels brighter or darker than anything near that spot one step before
-//           and after: surfaces that fight, parts that switch, lines that break up
-//   crawl   pixels that jump and jump back within a fifth of a pixel of movement:
-//           edges and fine patterns without smoothing
-// Writes the picture, one with every restless pixel in red, and a report per shard.
-// Compare numbers between stops and releases. A still picture never reaches zero.
+// Walks past every pavilion, along the fixed route and inside each room, circles every
+// roof from just above it, and circles the site from the air. The picture has the size
+// a visitor sees and the speed is that of the site at 40 frames a second. Each point of
+// the scene is followed from frame to frame. It is restless when it turns brighter and
+// darker by turns, more than anything beside it explains.
+//
+// Ranks by the worst small patch, never by the whole picture: a few flickering squares
+// on a roof are lost in an average. Writes the picture, one with the restless points in
+// red, a strip of the worst patch in seven frames, and a report per shard.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { comparisonViews } from '../src/matches.ts'
+import { pace } from '../src/flight.ts'
 import { approach, flightFloor, places, walkable } from '../src/model.ts'
 
 const args = process.argv.slice(2)
@@ -34,20 +36,37 @@ const only = option('only')?.split(',')
 const rad = Math.PI / 180
 const eye = 1.62
 
-// A step sideways and forwards, as when walking past and looking.
+// Eight frames settle the blend with earlier frames, then seven are compared.
+const frames = Array.from({ length: 15 }, (_, k) => k - 11)
+const speed = (y) => (1.45 * pace(y)) / 40
 const stops = []
-const stroll = (id, v, stride = 0.02) => {
-  const steps = []
-  for (let k = -2; k <= 2; k++) {
-    const side = k * stride * 0.8,
-      on = k * stride * 0.6
-    steps.push({
-      ...v,
-      x: v.x + side * Math.cos(v.yaw * rad) + on * Math.sin(v.yaw * rad),
-      z: v.z + side * Math.sin(v.yaw * rad) - on * Math.cos(v.yaw * rad),
-    })
-  }
-  stops.push({ id, view: v, steps })
+// Sideways and forwards, as when walking past and looking.
+const stroll = (id, v) =>
+  stops.push({
+    id,
+    view: v,
+    steps: frames.map((k) => {
+      const side = k * speed(v.y) * 0.8,
+        on = k * speed(v.y) * 0.6
+      return {
+        ...v,
+        x: v.x + side * Math.cos(v.yaw * rad) + on * Math.sin(v.yaw * rad),
+        z: v.z + side * Math.sin(v.yaw * rad) - on * Math.cos(v.yaw * rad),
+      }
+    }),
+  })
+// Around a point, looking at it. The bearing is where the eye is, from the point.
+const circle = (id, x, z, r, y, target, bearing) => {
+  const at = (deg) => ({
+    x: x + r * Math.sin(deg * rad),
+    z: z - r * Math.cos(deg * rad),
+    y,
+    yaw: (deg + 180) % 360,
+    pitch: Math.atan2(target - y, r) / rad,
+  })
+  const view = at(bearing)
+  if (y < flightFloor(view.x, view.z)) return
+  stops.push({ id, view, steps: frames.map((k) => at(bearing + (k * speed(y)) / r / rad)) })
 }
 places.forEach((p, i) => stroll(`place-${i}-${p.ref}`, { ...approach(p) }))
 const route = JSON.parse(readFileSync(new URL('../critique/walk.json', import.meta.url), 'utf8'))
@@ -89,8 +108,28 @@ for (const m of comparisonViews)
     stroll(`photo-${m.id}`, v)
     stroll(`photo-${m.id}-floor`, { ...v, pitch: -25 })
   }
-// Circles from the air, turning about a point on the ground.
-for (const [name, cx, cz] of [
+// Over every roof: from beside it and a little above, looking at the near edge.
+// A long building is seen at both ends and in the middle of its sides.
+places.forEach((p, i) => {
+  const c = Math.cos(p.rot * rad),
+    s = Math.sin(p.rot * rad)
+  const long = Math.max(p.w, p.d) > 60 ? [-0.4, 0, 0.4] : [0]
+  for (const [n, u, v] of [
+    [0, 0, -1],
+    [90, 1, 0],
+    [180, 0, 1],
+    [270, -1, 0],
+  ])
+    for (const [j, t] of long.entries()) {
+      const a = ((u || t) * p.w) / (u ? 2 : 1),
+        b = ((v || t) * p.d) / (v ? 2 : 1)
+      const edge = [p.x + a * c - b * s, p.z + a * s + b * c]
+      // Half the sides, turn about, keep the sweep short. Large roofs get them all.
+      if (long.length < 2 && (n / 90 + i) % 2) continue
+      circle(`roof-${i}-${p.ref}-${n}${j ? '-' + j : ''}`, ...edge, 16, p.h + 5, p.h - 1, n + p.rot + 25)
+    }
+})
+for (const [name, x, z] of [
   ['palaces', 0, -190],
   ['bridge', 0, 40],
   ['esplanade', 0, 380],
@@ -99,22 +138,7 @@ for (const [name, cx, cz] of [
     [35, 90],
     [120, 220],
   ])
-    for (let a = 0; a < 360; a += 45) {
-      const at = (deg) => ({
-        x: cx + r * Math.sin(deg * rad),
-        z: cz + r * Math.cos(deg * rad),
-        y,
-        yaw: (720 - deg) % 360,
-        pitch: -Math.atan2(y, r) / rad,
-      })
-      const view = at(a)
-      if (y < flightFloor(view.x, view.z)) continue
-      stops.push({
-        id: `air-${name}-${y}-${a}`,
-        view,
-        steps: [-2, -1, 0, 1, 2].map((k) => at(a + k * 0.1)),
-      })
-    }
+    for (let a = 0; a < 360; a += 45) circle(`air-${name}-${y}-${a}`, x, z, r, y, 0, a)
 
 const mine = stops
   .filter((s) => !only || only.some((o) => s.id.includes(o)))
@@ -134,7 +158,7 @@ const browser = await chromium.launch(
         args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
       },
 )
-const page = await browser.newPage({ viewport: { width: 1000, height: 700 } })
+const page = await browser.newPage({ viewport: { width: 1512, height: 900 }, deviceScaleFactor: 2 })
 page.setDefaultTimeout(600000)
 page.on('pageerror', (e) => console.error(e.message))
 const url = server.resolvedUrls.local[0] + 'restless.html'
@@ -155,13 +179,17 @@ const name = ([x, , z]) => {
 }
 const rows = []
 for (const { id, view, steps } of mine) {
-  const hairs = [-1, 1].map((k) => ({ ...view, yaw: view.yaw + k * 0.006 }))
-  const { plain, marked, ...row } = await page.evaluate((s) => window.look(s), { view, steps, hairs })
-  writeFileSync(join(folder, id + '.jpg'), Buffer.from(plain.split(',')[1], 'base64'))
-  writeFileSync(join(folder, id + '-red.jpg'), Buffer.from(marked.split(',')[1], 'base64'))
-  row.worst = row.worst.map((w) => ({ ...w, at: w.point ? name(w.point) : 'sky' }))
+  const { pictures, ...row } = await page.evaluate((s) => window.look(s), steps)
+  for (const [end, data] of Object.entries(pictures))
+    writeFileSync(join(folder, id + end + '.jpg'), Buffer.from(data.split(',')[1], 'base64'))
+  row.worst = row.worst.map((w) => ({ ...w, at: name(w.point) }))
   rows.push({ id, view, ...row })
-  console.log(id, 'flash', row.flash.toFixed(3), 'crawl', row.crawl.toFixed(3), row.worst[0]?.at ?? '')
+  const top = row.worst[0]
+  console.log(
+    id,
+    row.restless.toFixed(3),
+    top ? `${top.score} ${top.plant ? 'plant' : ''} ${top.at}` : '',
+  )
   writeFileSync(join(folder, `report-${shard}.json`), JSON.stringify(rows, null, 1))
 }
 await browser.close()
