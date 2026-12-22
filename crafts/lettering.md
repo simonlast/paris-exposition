@@ -79,7 +79,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Belgique | A47136S, A47137S | Square letters cut deep. Depth inferred | Done |
 | Studium-Louvre, door and eight boards | A45551, A45506, A46181X, A45560S | Pale raised letters on a rail, painted boards | Done |
 | Place Clichy | A45499S, A45571X | Dark strips standing off the plaster. The west face is too oblique to read and repeats another | Done |
-| Primavera | A47102S | Raised, pale on pale discs | Done |
+| Primavera | A47102S | Raised, pale on pale discs. Over the entrance warm letters 28 cm high on a brown board | Done |
 | Poland, front and gate | A45677, A45411S | Dark on the front, cut and gilded on the gate | Done |
 | Czechoslovakia | A45401S | Pale raised letters | Done, with the kiosk (A46201) |
 | Pavillon du Gant | A47967S, A47968S | Thin plaster letters | Done. The line over the stair is inferred |

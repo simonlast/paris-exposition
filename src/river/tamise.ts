@@ -22,26 +22,31 @@ const hem = { x: 12.4, y: 2.85, z: 11.4 },
   seam = { x: 9.25, y: 5.72, z: 8.7 },
   ridge = { x: 5.7, y: 7.33, z: 5.4 },
   rear = -9.6
-const fall = 0.42
+const fall = 0.46
 function tent(s: Sheet) {
-  const sag = (v: number) => 0.2 * Math.sin(Math.PI * v)
+  // Cloth hangs hollow between seam and hem, with slack folds over the hem.
+  const sag = (v: number) => 0.42 * Math.sin(Math.PI * v ** 0.85)
+  const slack = (along: number, v: number) =>
+    0.05 * (1 - v) ** 2 * Math.sin(along * 3.1 + 1.3 * Math.sin(along * 0.9)) +
+    0.035 * Math.sin(Math.PI * v) * Math.sin(along * 6.76)
   const mix = (a: number, b: number, t: number) => a + (b - a) * t
   for (const back of [false, true]) {
     const under = back ? 0.03 : 0
     const river = (u: number, v: number): Point => [
       mix(-1, 1, u) * mix(hem.x, seam.x, v),
-      mix(hem.y, seam.y, v) - sag(v) * (1 - Math.abs(2 * u - 1) ** 8) - under,
-      mix(hem.z, seam.z, v) - under,
+      mix(hem.y, seam.y, v) - sag(v) * (1 - Math.abs(2 * u - 1) ** 10) - under,
+      mix(hem.z, seam.z, v) - under + (1 - Math.abs(2 * u - 1) ** 12) * slack(24.8 * u, v),
     ]
     // The picture is laid out in metres, so the slope covers a trapezium of it.
-    for (let i = 0; i < 24; i++)
-      for (let j = 0; j < 5; j++) {
+    const [columns, rows] = back ? [24, 6] : [108, 8]
+    for (let i = 0; i < columns; i++)
+      for (let j = 0; j < rows; j++) {
         const q = [
           [i, j],
           [i + 1, j],
           [i + 1, j + 1],
           [i, j + 1],
-        ].map(([a, b]) => [a / 24, b / 5])
+        ].map(([a, b]) => [a / columns, b / rows])
         const p = q.map(([u, v]) => river(u, v))
         const t = q.map(([u, v]) => [0.5 + ((u - 0.5) * mix(24.8, 18.5, v)) / 24.8, v])
         for (const k of back
@@ -64,13 +69,13 @@ function tent(s: Sheet) {
         (u, v) => {
           const z = side > 0 ? mix(mix(hem.z, seam.z, v), rear, u) : mix(rear, mix(hem.z, seam.z, v), u)
           return [
-            side * (mix(hem.x, seam.x, v) - under),
+            side * (mix(hem.x, seam.x, v) - under + slack(z, v) * Math.min(1, (hem.z - z) / 2)),
             mix(hem.y, seam.y, v) - sag(v) * Math.min(1, (hem.z - z) / 2) - under,
             z,
           ]
         },
-        8,
-        5,
+        back ? 12 : 84,
+        back ? 6 : 8,
         back ? 'shade' : 'side',
         { back },
       )
@@ -157,7 +162,7 @@ function tent(s: Sheet) {
           [b, hem.y, hem.z],
           [a, hem.y, hem.z],
         ],
-        back ? 'shade' : 'white',
+        'shade',
         undefined,
         back,
       )
@@ -259,14 +264,13 @@ function stair(s: Sheet) {
       { part: k > 0 ? [0.5, 0, 1, 1] : [0, 0, 0.5, 1], turn: true, back: k < 0 },
     )
     // Grey band round the mouth, edged with dark lines.
+    // An even offset of the curve: it meets its mirror image over the crown
+    // and stands square on the quay.
     const lip = (t: number, out: number): Point => {
-      const [x, y] = arc(t)
-      const n = Math.hypot(5.4, 2.2 + 3 * (1 - t))
-      return [
-        k * (x + (out * (5.4 * (0.35 + 0.65 * t))) / n),
-        y + (out * (2.2 + 3 * (1 - t))) / n,
-        front + 0.012,
-      ]
+      const u = 1 - t
+      const x = 2 * u * t * (4.18 + 0.8 * out) + t * t * (5.29 + 1.044 * out)
+      const y = u * u * (-1.12 + 1.036 * out) + 2 * u * t * (-2.25 + 0.82 * out) + t * t * foot
+      return [k * x, y, front + 0.012]
     }
     for (let i = 0; i < 14; i++) {
       const [t, u] = [i / 14, (i + 1) / 14]
@@ -365,7 +369,14 @@ function stair(s: Sheet) {
 }
 
 // Wave-lined walls. The lines run on round the corner at the same height.
-function waves(s: Sheet, from: number, to: number, z: number, gap?: (x: number, y: number) => boolean) {
+function waves(
+  s: Sheet,
+  from: number,
+  to: number,
+  z: number,
+  gap?: (x: number, y: number) => boolean,
+  round = 0,
+) {
   for (let i = 0; i < 18; i++) {
     const y = foot + 0.35 + i * 0.27
     const n = Math.round((to - from) / 0.28)
@@ -378,8 +389,8 @@ function waves(s: Sheet, from: number, to: number, z: number, gap?: (x: number, 
       const x = from + ((to - from) * j) / n
       const h =
         y +
-        0.075 * Math.sin((x / 2.15) * Math.PI * 2 + 0.35 * Math.sin(i * 1.7)) +
-        0.02 * Math.sin(x * 1.3 + i)
+        0.075 * Math.sin(((x + round) / 2.15) * Math.PI * 2 + 0.35 * Math.sin(i * 1.7)) +
+        0.02 * Math.sin((x + round) * 1.3 + i)
       if (gap?.(x, h)) flush()
       else run.push([x, h, z])
     }
@@ -413,6 +424,80 @@ function balcony(s: Sheet, a: [number, number], b: [number, number], planted: bo
     // Scroll brackets close each length.
     for (const k of both) drum(k * (long / 2), -0.98, -0.12, 0.13, 0.3, blue, 10)
   })
+}
+
+function table(x: number, z: number, y = 0) {
+  drum(x, y + 0.02, z, 0.5, 0.72, 0xf2eee4, 10, 0.86)
+  for (const k of both) {
+    box(x + k * 0.72, y + 0.4, z, 0.4, 0.05, 0.4, dark)
+    box(x + k * 0.9, y + 0.4, z, 0.05, 0.5, 0.4, dark)
+    for (const e of both) box(x + k * 0.72 + 0.17 * e, y, z + 0.16 * k, 0.035, 0.42, 0.035, dark)
+  }
+}
+
+// The quay before the arch in A45418: a rail of rough timber on braced
+// trestles, clipped trees and tables at the foot of the stair, and the
+// boat's lines made fast.
+function quayside() {
+  const raw = 0xd0c8b6,
+    line = 0x77705f
+  const rail = (from: number, to: number, count: number) => {
+    const step = (to - from) / (count - 1)
+    for (let i = 0; i < count; i++) {
+      const x = from + i * step,
+        lean = 0.03 * Math.sin(i * 2.3)
+      box(x, foot, 13.2 + lean, 0.13, 1.16, 0.13, raw)
+      box(x, foot, 13.62, 0.12, 0.13, 1.25, raw)
+      beam(x + 0.02, foot + 0.1, 14.12, x, foot + 0.84, 13.26, 0.1, 0.08, raw)
+    }
+    // Boards of uneven length, lapped at the posts.
+    for (let i = 0; i + 1 < count; i++)
+      for (const y of [0.56, 1.1]) {
+        const a = from + i * step,
+          dip = 0.02 * Math.sin(i * 4.1 + y * 9)
+        beam(
+          a - 0.12,
+          foot + y + dip,
+          13.29 + 0.03 * (i % 2),
+          a + step + 0.12,
+          foot + y - dip,
+          13.29 + 0.03 * (i % 2),
+          0.11,
+          0.045,
+          raw,
+        )
+      }
+  }
+  rail(-5.3, 5.2, 7)
+  rail(12.6, 20.4, 5)
+  for (const [x, z, w] of [
+    [13.5, 10.9, 0.95],
+    [14.3, 9.9, 1],
+    [17.2, 11.7, 0.9],
+  ]) {
+    drum(x, foot, z, 0.26, 0.42, 0x8c6a4c, 9, 1.18)
+    drum(x, foot + 0.4, z, 0.035, 0.9, 0x4a3a2a, 6)
+    globe(x, z, w, w * 0.98, foot + 1.15)
+  }
+  for (const [x, z] of [
+    [15.7, 9.3],
+    [18, 9.8],
+    [18.4, 7.4],
+    [15.6, 6.4],
+  ])
+    table(x, z, foot)
+  const slack = (a: Point, b: Point, drop: number) => {
+    const at = (t: number): Point => [
+      a[0] + (b[0] - a[0]) * t,
+      a[1] + (b[1] - a[1]) * t - 4 * drop * t * (1 - t),
+      a[2] + (b[2] - a[2]) * t,
+    ]
+    for (let i = 0; i < 12; i++) beam(...at(i / 12), ...at((i + 1) / 12), 0.045, 0.045, line)
+  }
+  drum(3.6, foot, 14.7, 0.09, 0.26, 0x5a5650, 9, 1.3)
+  slack([-6.8, -5.7, 19], [2.4, foot + 0.03, 15.36], 0.75)
+  slack([2.4, foot + 0.03, 15.36], [3.6, foot + 0.16, 14.7], 0.02)
+  slack([-6.8, -5.7, 18.4], [-5.6, foot + 0.05, 14.9], 0.25)
 }
 
 // Casements between red posts, standing open to the terrace.
@@ -455,14 +540,6 @@ function room() {
       for (const d of [-0.45, 0, 0.45]) box(k * 11.2, 0.4, z - 0.95 + d, 0.07, 2.1, 0.045, cream)
     }
   // Laid tables along the windows and out on the middle terrace.
-  const table = (x: number, z: number) => {
-    drum(x, 0.02, z, 0.5, 0.72, 0xf2eee4, 10, 0.86)
-    for (const k of both) {
-      box(x + k * 0.72, 0.4, z, 0.4, 0.05, 0.4, dark)
-      box(x + k * 0.9, 0.4, z, 0.05, 0.5, 0.4, dark)
-      for (const e of both) box(x + k * 0.72 + 0.17 * e, 0, z + 0.16 * k, 0.035, 0.42, 0.035, dark)
-    }
-  }
   for (const x of [-9.4, -7.2, 7.3, 9.5]) table(x, 7.4)
   for (const x of [-4.1, -2.1, 2, 3.4, 4.8]) table(x, 9.75)
   for (const x of [-3.6, -0.6, 2.4]) table(x, 6.6)
@@ -473,7 +550,11 @@ export function tamise() {
     const s = new Sheet()
     // Openings low in the wall: a pair west of the stair, one round the corner.
     const west = [-9.55, -7.65]
-    box(0, foot, 0.15, 22.8, 5.55, 19.5 - 0.02, wall)
+    // The passages round the corner are cut 1.5 m deep into both ends.
+    box(0, foot, -1.345, 22.8, 5.55, 16.49, wall)
+    box(0, foot, 7.95, 19.8, 5.55, 2.1, wall)
+    box(0, -1.9, 7.95, 22.8, 1.5, 2.1, wall)
+    box(0, foot, 9.445, 22.8, 5.55, 0.89, wall)
     box(0, -0.42, 0.2, 23.2, 0.4, 19.7, shade)
     for (const x of west) {
       backedPane(x, foot, face - 0.05, 1.2, 3.3, 0.16, dark)
@@ -495,14 +576,32 @@ export function tamise() {
     for (const k of both)
       group(k * 11.4, 0, 0.15, -k * 90, () => {
         // The bearing turns this face outward.
-        waves(s, -9.75, 9.75, 0.014, (x, y) => k * x < -6.7 && k * x > -9 && y < -1.8)
+        waves(s, -9.75, 9.75, 0.014, (x, y) => k * x < -6.7 && k * x > -9 && y < -1.8, k * 21.15)
         s.hang()
       })
     for (const k of both) {
-      backedPane(k * 11.36, foot, 7.95, 0.14, 4, 2.1, dark)
-      for (const e of both) box(k * 11.42, foot, 7.95 + e * 1.15, 0.2, 3.7, 0.2, cream)
+      // Inside, a lattice of small panes in a painted frame behind the opening.
+      backedPane(k * 9.93, foot, 7.95, 0.06, 4.05, 2.1, 0x4c4a46)
+      for (const e of [-1, 0, 1]) box(k * 9.99, foot, 7.95 + e * 0.98, 0.08, 4.05, 0.09, blue)
+      for (const y of [0.02, 0.85, 1.7, 2.55, 3.3]) box(k * 9.99, foot + y, 7.95, 0.07, 0.07, 2.1, blue)
+      for (const e of both) {
+        box(k * 11.43, foot, 7.95 + e * 1.13, 0.16, 3.25, 0.16, blue)
+        beam(
+          k * 11.43,
+          foot + 3.2,
+          7.95 + e * 1.13,
+          k * 11.43,
+          foot + 4.05,
+          7.95 + e * 0.5,
+          0.16,
+          0.16,
+          blue,
+        )
+      }
+      box(k * 11.43, foot + 3.97, 7.95, 0.16, 0.16, 1.1, blue)
     }
     stair(s)
+    quayside()
     for (const [x, y, z, look, r] of [
       [-3.1, -3.75, 11, 'rose', 1.15],
       [-1.2, -3.85, 11.15, 'aqua', 1.2],

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { checkNortheast } from './terrace.mjs'
 import { lens } from './galleryRoof.mjs'
-import { approach, places, walkable, walkStep } from '../src/model.ts'
+import { approach, places, standHeight, walkable, walkStep } from '../src/model.ts'
 import { quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
 import { survey as amours } from '../src/amoursSurvey.ts'
@@ -160,7 +160,8 @@ function checkWestBank(meshes, ray, trees) {
   function check(a, d) {
     const [x, z] = at(a, d)
     const y = height(x, z),
-      canWalk = walkable(x, z)
+      // Only the street here; tests/quayWalk.test.mjs follows the quay below.
+      canWalk = walkable(x, z) && standHeight(x, z) > -1
     const mark = ' a,d ' + [a, d] + ' height ' + y
     if (canWalk) assert.ok(Math.abs(y) < 0.08, 'SW unsupported upper walk' + mark)
     // The wall's end stands 2 cm into the cut, clear of the ground behind it.
@@ -374,7 +375,11 @@ function checkWestBank(meshes, ray, trees) {
   const targets = places.filter((p) => p.kind === 'boat' || p.ref === '55')
   assert.equal(targets.length, 4)
   for (const { x, z } of [...targets.map(approach), { x: -50.5382, z: 85.5521 }]) {
-    assert.ok(walkable(x, z) && Math.abs(height(x, z)) < 0.08, 'SW unsupported approach ' + [x, z])
+    // The barges are approached from the quay, the rest from the street.
+    const floor = standHeight(x, z)
+    assert.ok(floor === 0 || floor < -5.5, 'SW approach at height ' + floor)
+    const gap = Math.abs(height(x, z) - floor)
+    assert.ok(walkable(x, z) && gap < (floor ? 0.2 : 0.08), 'SW unsupported approach ' + [x, z, gap])
   }
 }
 
@@ -631,8 +636,9 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     [-28, -75.4],
     [-31.4, -75],
     [-30, -73.4],
-    [-68.2, -71.32],
-    [-69.5, -71.14],
+    // West of the stair the back of La Tamise stands at the street wall.
+    [-68.2, -74.3],
+    [-69.5, -74.2],
   ]) {
     assert.ok(walkable(x, z), 'Blocked upper walk at ' + [x, z])
     const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -0.1, z))
@@ -682,13 +688,17 @@ export function checkAbutmentSightlines(scene, updateLamps) {
   for (const [a, d] of [
     [29, 14.65],
     [32.6, 17.4],
+    // Past the stairs the street parapet stands further back.
+    [50, 21.4],
     [63, 21.4],
   ]) {
     for (const offset of [-3, 0, 1.6]) {
       const x = (a + 0.1 * (d + offset)) / Math.sqrt(1.01)
       const z = 56 + (d + offset - 0.1 * a) / Math.sqrt(1.01)
       const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
-      assert.equal(walkable(x, z), offset > 0, 'SE edge at ' + [a, d, offset])
+      // On the river side a visitor stands on the quay, never at street level.
+      const onQuay = offset < 0 && standHeight(x, z) < -5
+      assert.equal(walkable(x, z) && !onQuay, offset > 0, 'SE edge at ' + [a, d, offset])
       const y = hit?.point.y
       assert.ok(
         offset < 0 ? y < -5.5 : offset ? Math.abs(y) < 0.08 : y > 0.6,
@@ -703,7 +713,12 @@ export function checkAbutmentSightlines(scene, updateLamps) {
       z = 56 + (d - 0.1 * a) / Math.sqrt(1.01)
     const cap = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
     assert.ok(cap && Math.abs(cap.point.y + 1.17) < 0.12, 'SE stair wall at ' + cap?.point.y)
-    assert.ok(!walkable(x, z + 1.6), 'SE stairs open to walkers')
+    // Visitors use these stairs, so the floor under them is the flight itself.
+    const tread = first(new T.Vector3(x, 1.72, z + 1.6), new T.Vector3(x, -6.4, z + 1.6))
+    assert.ok(
+      walkable(x, z + 1.6) && tread && Math.abs(standHeight(x, z + 1.6) - tread.point.y) < 0.2,
+      'SE stairs shut, or a visitor floats: ' + [standHeight(x, z + 1.6), tread?.point.y],
+    )
   }
   // At A73764X a broad end wall used to interrupt the water just below
   // the bridge. Plot 54 still stands to the right of this sightline.
@@ -773,7 +788,7 @@ export function checkAbutmentSightlines(scene, updateLamps) {
     const p = obstructions(bank(-10), bank(1)).find((h) => h.object !== mooring)?.point
     assert.ok(p && Math.abs(p.z + 0.1 * p.x - expected) < 0.65, 'SE edge near ' + a)
   }
-  checkNortheast(first, walkable, scene.getObjectByName('Northeast landing'))
+  checkNortheast(first, { walkable, standHeight }, scene.getObjectByName('Northeast landing'))
   // The east faces are studies. Check passage clearance in both directions,
   // stopping before the upper bank or the join between the two barrels.
   for (const name of ['Western passage', 'Northwest passage', 'Northeast study', 'Southeast study']) {

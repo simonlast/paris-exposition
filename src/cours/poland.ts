@@ -1004,11 +1004,12 @@ function front(f: Form) {
     for (const s of [-1, 1]) f.box((s * (half + gap)) / 2, 0, z, half - gap, 5.12, 0.3)
     f.box(0, height, z, 2 * gap, 5.12 - height, 0.3)
   }
-  pierced(-0.84 - deep - 0.15, 1.7, head)
+  // The lintels stay 2 cm above the ceiling of the passage, which hides them.
+  pierced(-0.84 - deep - 0.15, 1.7, head + 0.02)
   pierced(poland.court + 0.15, 0.87, 3.19)
   for (const s of [-1, 1])
     f.box((s * (half + 1.7)) / 2, 0, -0.84 - deep / 2, half - 1.7, 5.12, deep, 0.02)
-  f.box(0, head, -0.84 - deep / 2, 3.42, 5.12 - head, deep)
+  f.box(0, head + 0.02, -0.84 - deep / 2, 3.42, 5.1 - head, deep)
   f.use('plaster', bright)
   const rim = 0.42
   for (const s of [-1, 1])

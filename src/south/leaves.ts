@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { relief } from '../kit.ts'
 import { dice, fuse, painted, type V3 } from '../southKit.ts'
+import { cottage, sage, spill, tufted } from './potted.ts'
 
 type Leaf = {
   at: V3
@@ -255,9 +256,58 @@ const shapes: Record<string, () => T.BufferGeometry> = {
     }
     return fuse(...wood, spread(leaves, 242))
   },
+  // Dark growth hanging out of a trough, 0.6 m of it, thin enough to show the
+  // wall behind. A45486.
+  hanging() {
+    const roll = dice(243),
+      leaves: Leaf[] = [],
+      wood: T.BufferGeometry[] = []
+    for (let k = 0; k < 13; k++) {
+      const x = (roll() - 0.5) * 0.62,
+        long = 0.14 + 0.5 * roll() ** 1.4,
+        lean = (roll() - 0.5) * 0.22,
+        rise = 0.05 + 0.1 * roll(),
+        out = 0.1 + 0.08 * roll()
+      const at = (s: number): V3 =>
+        s < 0.35
+          ? [x, rise * Math.sin((s / 0.35) * 1.7), out * (s / 0.35)]
+          : [
+              x + lean * (s - 0.35),
+              rise - ((s - 0.35) / 0.65) * (long + rise),
+              out + 0.03 * Math.sin(s * 9),
+            ]
+      const stem = new T.CatmullRomCurve3(
+        [0, 0.2, 0.35, 0.6, 0.8, 1].map((q) => new T.Vector3(...at(q))),
+      )
+      wood.push(painted(new T.TubeGeometry(stem, 8, 0.003, 3), 0x4a4a30))
+      for (let j = 0; j < 30; j++) {
+        const s = roll(),
+          [a, b, c] = at(s)
+        leaves.push({
+          at: [a + (roll() - 0.5) * 0.08, b + (roll() - 0.5) * 0.05, c + (roll() - 0.5) * 0.06],
+          out: [roll() - 0.5, 0.35, 0.9],
+          size: 0.02 + 0.018 * roll(),
+          kind: 'round',
+          tone:
+            roll() < 0.05
+              ? from([0x8c2f2b, 0xa8453a], roll())
+              : from([0x36452a, 0x445534, 0x51613c, 0x2d3b25], roll()),
+        })
+      }
+    }
+    return fuse(...wood, spread(leaves, 244))
+  },
   // Loose pot plants with many open flowers.
   potted: () => bouquet([0xe08a35, 0xd9662c, 0xe8b04a, 0xdf7a3a], 261, 0.024),
   petunia: () => bouquet([0xeee6e4, 0xb59ac4, 0xd8c6dc, 0xf2ecea, 0x9a7db2], 262, 0.036),
+  // From A45514, see potted.ts.
+  spill: () => spill(263, [0xb7a4c8, 0xc6b5d2, 0xd9cde0, 0xa793bd, 0xe9e2ea], 0x4a3a5c),
+  spillWhite: () => spill(264, [0xf0ece4, 0xe8e3dc, 0xf4f1ea, 0xddd6dc], 0xb9b58c),
+  tufted: () => tufted(205),
+  sage: () => sage(206),
+  marigold: () => cottage(271, [0xe0892f, 0xe39b3c, 0xd9772a, 0xe8bd62], [0xb7a6c4, 0xd9a3a2, 0xe6ded8]),
+  cream: () =>
+    cottage(272, [0xecd9a2, 0xe6c98a, 0xe0a24a, 0xf0e3bd], [0xe0b9bd, 0xc9b6cf, 0xefe9e4, 0xd79a9c]),
   // Mixed bedding, 1.2 by 1.2 m, small stems and heads.
   bedding() {
     const roll = dice(251),

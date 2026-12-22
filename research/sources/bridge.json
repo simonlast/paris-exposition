@@ -283,6 +283,9 @@
  "CNAM-XI-30": {
   "supports": [
    "61"
+  ],
+  "files": [
+   "src/herbst.webp"
   ]
  },
  "Collas-Becker": {

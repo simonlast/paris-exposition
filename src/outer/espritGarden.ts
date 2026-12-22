@@ -27,10 +27,10 @@ const outline: P[] = [
 ]
 // The lawn across the east path, where the photographer stood for the long view.
 const across: P[] = [
-  [19.9, 9.5],
+  [21.2, 9.5],
   [34.5, 9.5],
   [34.5, -13],
-  [19.25, -13],
+  [21, -13],
 ]
 const low = (x: number, z: number) => 0.12 + 0.012 * Math.sin(1.1 * x + 0.8 * z)
 
@@ -87,7 +87,7 @@ export function arching(f: Form, x: number, y: number, z: number, long: number, 
 export function garden(f: Form) {
   soil(f, -16.5, side, -0.9, 99, rise, 44, 12)
   soil(f, 13.05, side, -18, -0.9, rise, 8, 20)
-  soil(f, 19.4, 34.5, -13, 9.5, low, 10, 12)
+  soil(f, 20.95, 34.5, -13, 9.5, low, 10, 12)
   // Trodden earth under the building.
   f.use('stone', 0x5d5344)
   f.quad([-0.3, 0.33, -0.6], [13.1, 0.33, -0.6], [13.1, 0.33, -15.8], [-0.3, 0.33, -15.8])
@@ -129,69 +129,26 @@ export function garden(f: Form) {
     [-12, -17.6],
   ])
     fence([side - 0.08, a], [side - 0.08, b])
-  // The same wire along the lawn across the path.
-  for (const [a, b] of [
-    [9.3, 4],
-    [4, -2],
-    [-2, -8],
-    [-8, -12.8],
-  ])
-    fence([19.98 - 0.03 * (9.5 - a) + 0.05, a], [19.98 - 0.03 * (9.5 - b) + 0.05, b])
+  // Thin stakes and one slack wire along the lawn across the walk.
+  const stake = (i: number): XYZ => [
+    21.24 + 0.05 * Math.sin(i * 2.7),
+    0.42 + 0.03 * Math.sin(i * 4.1),
+    9.3 - i * 1.58,
+  ]
+  for (let i = 0; i < 15; i++) {
+    const [x, y, z] = stake(i)
+    f.bar([x + 0.012 * Math.sin(i * 5.3), 0, z], [x, y, z], 0.008)
+    if (i) {
+      const [X, Y, Z] = stake(i - 1)
+      const mid: XYZ = [(x + X) / 2, (y + Y) / 2 - 0.07, (z + Z) / 2]
+      f.bar([X, Y - 0.03, Z], mid, 0.002)
+      f.bar(mid, [x, y - 0.03, z], 0.002)
+    }
+  }
   // Clumps of strap leaves among its shrubs.
   arching(f, 30.2, 0.1, 4.7, 0.95, 90)
   arching(f, 27.6, 0.1, 6.6, 0.7, 60)
   arching(f, 22.2, 0.1, -4.4, 0.7, 60)
-  // The old tree left standing in the hanging garden. Bark in ridges, a fork
-  // just under the eye, and shoots from the trunk.
-  f.use('stone', 0x5c5144)
-  const spine = (y: number): P => [2.64 + 0.05 * Math.sin(y * 0.9), -4.1 + 0.05 * Math.cos(y * 0.8)]
-  const sides = 22,
-    step = 0.13
-  const skin = (y: number, k: number, base: (y: number) => P, r: number): { p: XYZ; n: Vector3 } => {
-    const a = (k * 2 * Math.PI) / sides
-    const ridge =
-      1 +
-      0.05 * Math.sin(5 * a + 1.8 * Math.sin(y * 1.9)) +
-      0.035 * Math.sin(11 * a + 7 * y + Math.sin(3 * y)) +
-      0.012 * Math.sin(y * 9 + 5 * a)
-    const [x, z] = base(y)
-    return {
-      p: [x + r * ridge * Math.cos(a), y, z + r * ridge * Math.sin(a)],
-      n: new Vector3(Math.cos(a), 0, Math.sin(a)),
-    }
-  }
-  const limb = (from: number, to: number, base: (y: number) => P, r: (y: number) => number) => {
-    for (let y = from; y < to; y += step)
-      for (let k = 0; k < sides; k++) {
-        const c = [
-          skin(y, k, base, r(y)),
-          skin(y, k + 1, base, r(y)),
-          skin(y + step, k + 1, base, r(y + step)),
-          skin(y + step, k, base, r(y + step)),
-        ]
-        f.tri(c[0].p, c[3].p, c[2].p, [c[0].n, c[3].n, c[2].n])
-        f.tri(c[0].p, c[2].p, c[1].p, [c[0].n, c[2].n, c[1].n])
-      }
-  }
-  const knot = (y: number, at: number, size: number) => size * Math.exp(-(((y - at) / 0.13) ** 2))
-  limb(
-    0.3,
-    6.5,
-    spine,
-    (y) => 0.2 - 0.008 * y + knot(y, 4.7, 0.035) + knot(y, 2.2, 0.03) + 0.06 * Math.exp(-(y - 0.9) * 2),
-  )
-  limb(
-    6.2,
-    8.9,
-    (y) => [2.66 + 0.1 * (y - 6.2), -4.1 - 0.05 * (y - 6.2)],
-    () => 0.135,
-  )
-  limb(
-    6.1,
-    8.9,
-    (y) => [2.6 - 0.28 * (y - 6.1), -4.06 + 0.1 * (y - 6.1)],
-    () => 0.095,
-  )
 }
 
 // Shrubs, blades and pots from the shared planting, and the picture that hung
@@ -216,8 +173,18 @@ export function espritGrounds() {
     )
     if (i % 2) plant(x + 0.4, near(x) + 1.5, 0.45, 0.7 + 0.2 * Math.sin(i))
   }
-  cone(0.5, 1.4, 0.36, 1.05, rise(0.5, 1.4))
-  cone(0.44, 1.38, 0.31, 2.05, rise(0.5, 1.4))
+  // A narrow column of thuja, widest above the middle.
+  globe(0.5, 1.4, 0.68, 1.35, rise(0.5, 1.4) - 0.05)
+  globe(0.47, 1.38, 0.78, 1.5, rise(0.5, 1.4) + 0.72)
+  // Full laurels crowd the steps on both sides.
+  for (const [x, z, r, h] of [
+    [-1.75, 1.35, 0.75, 1.5],
+    [-2.6, 1.9, 0.8, 1.35],
+    [-1.6, 0.35, 0.5, 1.25],
+    [0.35, 0.55, 0.42, 0.95],
+    [0.95, 1.9, 0.55, 0.8],
+  ])
+    plant(x, z, r, h)
   cone(-1.95, 1.75, 0.36, 1.1, rise(-1.95, 1.8))
   plant(1, 0.75, 0.42, 0.9)
   plant(-2, 0.75, 0.5, 0.95)

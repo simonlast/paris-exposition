@@ -17,6 +17,7 @@ export const climbs = [
   { name: 'station', x: -95, z: 230, yaw: 0, heights: [150, 250, 400, 520] },
   { name: 'south', x: 0, z: 590, yaw: 0, heights: [250, 380, 500, 620] },
   { name: 'cours', x: 170, z: -60, yaw: 0, heights: [150, 300, 500] },
+  { name: 'concorde', x: 338, z: -140, yaw: 90, heights: [6, 30, 90, 200] },
   { name: 'colonies', x: -450, z: 60, yaw: 0, heights: [150, 300, 500] },
 ]
 export const walks = [
@@ -58,5 +59,6 @@ export const walks = [
   // The hall floor once lay in two sheets.
   { name: 'polish hall', from: [197.5, -121.1], to: [207, -121.9], stops: [9.5, 6, 4], up: 0 },
   { name: 'cours west', from: [-60, -100], to: [-160, -110], stops: [95, 55, 25] },
+  { name: 'concorde street', from: [340, -150], to: [420, -165], stops: [56, 35, 12] },
   { name: 'italy', from: [5, -140], to: [-27, -126], stops: [34, 22, 14], up: 5 },
 ]

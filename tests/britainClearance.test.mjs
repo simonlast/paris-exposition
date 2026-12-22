@@ -35,7 +35,9 @@ test('British topiary clears the return and the sill vessels meet their stems', 
     return m.premultiply(local)
   }
   const parts = []
+  // The pooled chairs also add a holder that has no shape of its own.
   for (const mesh of scene.children) {
+    if (!mesh.isInstancedMesh) continue
     const g = mesh.geometry
     g.computeBoundingBox()
     for (let i = 0; i < mesh.count; i++) {

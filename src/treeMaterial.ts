@@ -34,6 +34,8 @@ const plantBegin = `
   vLeaf=leaf;
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
+  // Metres above the ground.
+  vLeaf.y=position.y*sqrt(stretch.y);
   if(summerTime>0. && vLeaf.z>0.){
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
     float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
@@ -63,7 +65,11 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // Plain young bark on the small branches.
         // Grey the scan towards the lichened bark of a street tree.
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.04,1.,.9),.62)*1.15;
+        diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.06,1.,.86),.62)*.98;
+        // Rain splashes soil up the foot, higher in the furrows, and moss
+        // keeps to it. The bark darkens into the ground it stands in.
+        float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.385,.31),splash*splash);
         diffuseColor.rgb=mix(vec3(.036,.032,.026),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
         )
         .replace(
@@ -79,7 +85,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
           `
         #include <lights_fragment_end>
         float open=mix(.14,1.,smoothstep(.05,.9,vLeaf.x));
-        reflectedLight.indirectDiffuse*=open;
+        reflectedLight.indirectDiffuse*=open*mix(1.,.7,splash);
         reflectedLight.indirectSpecular*=open*.6;`,
         )
   }
