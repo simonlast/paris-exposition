@@ -460,12 +460,16 @@ function stairs() {
   return fuse(...parts)
 }
 
-// Thin gilt capitals, each turned to the curve of the band.
+// Thin gilt capitals, each turned to the curve of the band. The left half of
+// the porcelain name, as far as ROYALE and a round letter past the middle, was
+// read from CNAM-II-74 and plates 137 and 138 of La Construction moderne.
+// Centred at the measured pitch, only the full name of the factory fits it.
+const broad: Record<string, number> = { A: 0.5, M: 0.47, O: 0.45, C: 0.4, U: 0.39, N: 0.4, G: 0.42 }
 function name(text: string) {
-  const pitch = 0.262,
-    h = 0.235,
+  const pitch = 0.214,
+    h = 0.18,
     parts: T.BufferGeometry[] = []
-  const wide = (c: string) => (c === 'I' ? 0.5 : c === ' ' ? 0.72 : c === 'M' ? 1.15 : 1)
+  const wide = (c: string) => (c === 'I' ? 0.5 : c === ' ' ? 1.4 : c === 'M' ? 1.15 : 1)
   const total = [...text].reduce((s, c) => s + wide(c), 0) * pitch
   let at = total / 2
   for (const c of text) {
@@ -473,9 +477,10 @@ function name(text: string) {
       v = at - w / 2
     at -= w
     if (c === ' ') continue
+    const reach = pitch * (broad[c] ?? 0.33) * (c === 'I' ? 0.5 : 1)
     const turn = Math.PI / 2 + Math.atan((pane(v + 0.05) - pane(v - 0.05)) / 0.1)
     parts.push(
-      painted(solid(letter(c, -w * 0.34, w * 0.34, 0, h, 0.022), 0, 0.022), gilt)
+      painted(solid(letter(c, -reach, reach, 0, h, 0.019), 0, 0.02), gilt)
         .rotateY(turn)
         .translate(pane(v) + 0.045, 5.02, v),
     )
@@ -1693,7 +1698,7 @@ function pavilion(z: number, s: number, twin: number) {
     whole('crown', crown)
     whole('arms', arms, pane(1) + 0.06, 4.12, 0, -90)
     whole('name-' + twin, () =>
-      name(twin ? 'LA MANUFACTURE ROYALE DE COPENHAGUE' : 'LA FAIENCE DE COPENHAGUE'),
+      name(twin ? 'LA MANUFACTURE ROYALE DE PORCELAINE DE COPENHAGUE' : 'LA FAIENCE DE COPENHAGUE'),
     )
     for (const x of [-49.5, -45.5]) for (const v of [-4.4, 0, 4.4]) whole('lamp', lamp, x, ceiling, v)
     whole('side', sideDoor, (side.from + side.to) / 2, 0, s * half, s > 0 ? 0 : 180)

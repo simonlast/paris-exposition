@@ -18,7 +18,7 @@ const slab = 0xa4b0c8
 const steel = 0x8f9cab
 const ochre = 0xc08a34
 const cobalt = 0x2a50a8
-const orange = 0xdf7a25
+const orange = 0xc85a14
 const courses = 0.055
 
 type Lay = { stand?: boolean; top?: 'x' | 'z'; bottom?: boolean }
@@ -377,7 +377,7 @@ function porch(f: Form) {
   // Name board, letters standing proud in orange.
   f.use('wood', 0x3d4659)
   f.box(0, floor + 2.21, out - 0.05, 2.06, 0.43, 0.08, 0.004)
-  f.use('wood', orange)
+  f.use('plaster', orange)
   const board = { pitch: 0.2256, wide: 0.19, tall: 0.193, deep: 0.05 }
   capitals(f, 'NEDERLAND', -1.0, floor + 2.443, out - 0.012, board)
   capitals(f, 'PAYSBAS', -1.0 + board.pitch, floor + 2.222, out - 0.012, board)

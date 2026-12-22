@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { painting } from '../paintings.ts'
-import { block, spread } from '../signs/block.ts'
+import { block, setLine, spread } from '../signs/block.ts'
+import { shift } from '../signs/pen.ts'
 import { frame, hall, portal, sunk } from './hallPlan.ts'
 import { mullions, rise as turf, stems } from './hallPlants.ts'
 
@@ -223,9 +224,29 @@ function front(f: Form, dressed: boolean) {
   ]
   for (const [c, l, r, waist] of name)
     words(block(c, l, r, 3.985, 0.525, { s: 0.094, t: 0.082, waist }), bed + 0.012, 0.004)
+  // The society's name is raised in the colour of the frame, with a fine line
+  // cut round every letter and larger initials. Word edges and heights were
+  // read from the plate; the letters of the first two words are nearly lost.
+  const society: [string, number, number, number?][] = [
+    ['S', -2.12, -2.0, 0.265],
+    ['OCIÉTÉ', -1.975, -1.4],
+    ['N', -1.31, -1.185, 0.265],
+    ['ATIONALE', -1.165, -0.4],
+    ["D'", -0.35, -0.2],
+    ['H', -0.17, -0.025, 0.265],
+    ['ORTICULTURE', 0, 1.1],
+    ['DE', 1.185, 1.405],
+    ['F', 1.485, 1.625, 0.265],
+    ['RANCE', 1.645, 2.235],
+  ]
+  const drawn = society.flatMap(([word, l, r, h = 0.228]) => {
+    const cut = { s: 0.037, t: 0.035 }
+    return word.length === 1 ? block(word, l, r, 2.936, h, cut) : setLine(word, l, r, 2.936, h, cut, 0.26)
+  })
+  f.use('plaster', cream, 0.6)
+  for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) words(shift(drawn, x * 0.006, y * 0.006), bed, 0.002)
   f.use('plaster', cream, 0.99)
-  // Seen only under a grazing light: raised, in the colour of the frame.
-  words(spread("SOCIÉTÉ NATIONALE D'HORTICULTURE DE FRANCE", 0, 2.925, 4.42, 0.255, 0.034), bed - 0.004, 0.034)
+  words(drawn, bed, 0.012)
 }
 
 // Corrugated asbestos cement, laid in courses with the rills down the slope.
