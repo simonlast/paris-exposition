@@ -18,6 +18,11 @@
 ## Critic
 - One fresh critic saw all thirty pictures of the four views and passed none for realism. The planting faults it named were changed afterwards and have not been judged again. Its other faults are the pool water, blank paving, the yews, the pot's relief and the sunburst door.
 
+## Cost
+- Plants are now drawn in plots of 16 m, and clipped box in plots of 8 m. That takes 69 draw calls off the esplanade view.
+
 ## Open
+- The flicker test fails at the main gate, 16 m up: 0.94% against a limit of 0.8%. The joined trees and grass branch gives 0.97% on its own, and the live version 0.78%.
+- After that join, the new Lambert court lies across the lawn left of Pomone's apron in A45587S.
 - The yews in A45514 should be dense dark columns. A spruce covers the border at the left.
 - The pot at the right of A45514 needs its moulded rosettes.
