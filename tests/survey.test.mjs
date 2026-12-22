@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { matches, comparisonViews, departureHeight, findMatch } from '../src/matches.ts'
 import { survey } from '../src/survey.ts'
-import { airspace, extent, flightFloor, walkable, places, stops } from '../src/model.ts'
+import { airspace, extent, flightFloor, places, stops } from '../src/model.ts'
 import { sizeOf } from './jpeg.mjs'
+import { canLeave } from './leave.mjs'
 import { future } from '../src/future.ts'
 import crops from '../src/plateCrops.json' with { type: 'json' }
 import images from '../public/data/images.json' with { type: 'json' }
@@ -38,7 +39,7 @@ test('Each study can be left at the camera station, including over water', () =>
     for (const k of ['x', 'z', 'y', 'eye', 'fov', 'shift', 'pitch', 'yaw'])
       assert.ok(Number.isFinite(m[k]), m.id + ' ' + k)
     assert.ok(stops[m.stop] && (!m.ref || places.some((p) => p.ref === m.ref)), m.id)
-    assert.ok(m.flight ? m.y >= flightFloor(m.x, m.z) : walkable(m.x, m.z), m.id)
+    assert.ok(m.flight ? m.y >= flightFloor(m.x, m.z) : canLeave(m), m.id)
     const { west, east } = m.flight ? airspace : extent
     assert.ok(
       m.x > west && m.x < east && m.z < airspace.south && departureHeight(m) < airspace.top,

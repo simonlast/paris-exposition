@@ -7,6 +7,7 @@ import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
+import { frontMaterial, railMaterial } from './frontMaterial.ts'
 import { houseMaterial } from './houses.ts'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { countryside } from './countryside.ts'
@@ -204,6 +205,18 @@ export function city(scene: T.Scene) {
     shade.receiveShadow = false
     scene.add(shade)
   }
+  const stone = frontMaterial(),
+    iron = railMaterial()
+  for (const row of plan.fronts)
+    for (const [shape, finish] of [
+      [row.wall, stone],
+      [row.iron, iron],
+    ] as const) {
+      const mesh = add(geometry(shape), finish, finish.name)
+      mesh.scale.setScalar(0.01)
+      mesh.position.set(row.middle[0], 0, row.middle[1])
+      mesh.layers.set(closeCity)
+    }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const streetFinish = (overSite = false) => {
     const paving = new T.MeshStandardMaterial({

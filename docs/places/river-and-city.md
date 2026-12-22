@@ -23,6 +23,7 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - Both passages under the bridge take their courses, slabs and deep light from `src/renderer/vault.ts`.
 - A bluish colour given to `quayBox` asks `src/backdrop/quayStone.ts` for the pale, finely jointed stone of A45418. Any other colour gives the coarse old masonry.
 - The Invalides dome takes its proportions from A45486 and A45492. The shell is 14.7 m high on a 9.3 m attic and the cross ends at 98 m. Published heights of 101 to 107 m differ; two older cameras also found the former 107 m too high.
+- The first row of houses round the esplanade and the place at the Pont des Invalides has real depth (`src/backdrop/streetFront.ts`, [note](../../log/2026-12-22-house-fronts.md)). `src/backdrop/streetRow.ts` lists the fronts of the rue de Constantine as two plates from the air show them. Read another with `tools/streetFronts.py` and add it there; it replaces the common pattern by itself. A street joins with a line in `streets`.
 - Ground floors of town houses (shops, street doors, flats) are drawn in the shader of `src/backdrop/houses.ts`. Which house gets what is inferred.
 - The southern quay stairs, garden and lower trees are in `src/quayGarden.ts`.
 - A house closes the end of its own roof where it meets a neighbour (`raise` in `src/backdrop/paris.ts`). A strip along the slope is not enough: the sky shows through beneath it.
