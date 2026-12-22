@@ -26,4 +26,4 @@ for r in res:
 tiles=[cv2.resize((c[...,:3]*(c[...,3:]/255.)).astype('u1'),(380,380))]
 for r in un[:5]:
     s,g=shot(r[1],frame(r[1]),380);tiles.append(cv2.cvtColor((g*255).astype('u1'),8));print([round(float(z),3) for z in r[0]])
-cv2.imwrite(sheet,np.hstack(tiles));R=un[pick][1];np.savez(out,v=R.apply(v).astype('f4'),f=f,up=1)
+cv2.imwrite(sheet,np.hstack(tiles));R=un[pick][1];np.savez(out,v=R.apply(v).astype('f4'),f=f,up=1,frame=frame(R),half=c.shape[0]/2)
