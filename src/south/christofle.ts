@@ -507,7 +507,7 @@ export function christofle(_p: Place) {
       )
       hedge(-0.12, -0.46, 2.5, 0.34, 0.36, porch.floor + 0.28)
       for (const s of both) {
-        relief('christofle-pot', pot, s * 4, 0.7, 0.98, 0.68, 0.9, 0.68, 0xffffff)
+        relief('christofle-pot', pot, s * 4, 0.7, 0.98, 0.7, 0.9, 0.7, 0xffffff)
         relief('christofle-stem', () => turned([[0.03, 0], [0.022, 1]], 8, 0x5c4c38), s * 4, 1.1, 0.98, 1, 0.3, 1, 0xffffff)
         globe(s * 4, 0.98, 0.72, 0.5, 1.33)
       }
