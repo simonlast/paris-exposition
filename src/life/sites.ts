@@ -3,7 +3,7 @@
 // survey.ts, so depth is good to about half a metre within 25 m of the lens.
 // A facing is the walking yaw of somebody sitting down: 0 looks north to the
 // bridge, 90 looks east.
-export type SeatKind = 'slat' | 'folded' | 'iron' | 'arm'
+export type SeatKind = 'slat' | 'folded' | 'iron' | 'arm' | 'stacked'
 export type Seat = [x: number, z: number, facing: number, kind?: SeatKind]
 
 // Several chairs drawn up side by side, from the first to the last.
@@ -17,6 +17,15 @@ function row(a: [number, number], b: [number, number], n: number, facing: number
   })
 }
 
+// Chairs of one stack, each pushed into the next.
+const file = (a: [number, number], b: [number, number], n: number, facing: number) =>
+  row(a, b, n, facing).map(([x, z, f], i): Seat => [
+    a[0] + ((b[0] - a[0]) * i) / (n - 1) + 0.25 * (x - a[0] - ((b[0] - a[0]) * i) / (n - 1)),
+    a[1] + ((b[1] - a[1]) * i) / (n - 1) + 0.25 * (z - a[1] - ((b[1] - a[1]) * i) / (n - 1)),
+    facing + 0.3 * (f - facing),
+    'stacked',
+  ])
+
 export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
   [-23.42, 333.7, 237, 'folded'],
@@ -27,6 +36,24 @@ export const seats: Seat[] = [
   [-150.1, -149.0, 240],
   [-149.6, -148.5, 256],
   [-149.1, -147.8, 248],
+  // A45504S. On the gravel south of the museum of Süe et Mare: two files of
+  // stacked chairs, and a few left about the tables.
+  ...file([-13.0, 457.6], [-12.72, 456.8], 7, 338),
+  ...file([-12.45, 457.4], [-11.95, 455.9], 13, 338),
+  [-12.5, 464.8, 118],
+  [-13.9, 462.3, 62],
+  [-15.35, 455.3, 250, 'iron'],
+  [-16.95, 456.6, 76],
+  [-15.7, 457.1, 338, 'iron'],
+  [-16.6, 444.7, 216, 'iron'],
+  [-15.7, 443.9, 262, 'iron'],
+  [-15.6, 441.9, 190, 'iron'],
+  [-18.8, 443.4, 74],
+  [-13.7, 444.9, 190],
+  [-12.4, 443.4, 262],
+  // A45522S. Nine at the edge of the grass before Mulhouse, backs to the bed.
+  ...row([-11.6, 376.9], [-11.5, 374.5], 5, 92),
+  ...row([-11.55, 373.1], [-11.5, 371.3], 4, 88),
   // By L'Esprit Nouveau, in the garden view of the Fondation Le Corbusier: one
   // at the edge of the walk, two face to face past the shrubs at the far corner.
   [-151.05, -203.5, 205],
@@ -155,10 +182,10 @@ export const seats: Seat[] = [
   [34.08, 368.05, 97],
   [34.0, 355.5, 92],
   [34.12, 354.85, 80],
-  // A45489. Loose chairs under and before the foreign gallery.
+  // A45489. Loose chairs under and before the foreign gallery. One more stood by the
+  // seat on 18 June. A46163S of 31 August is clear there, and so is the walk here.
   [-41.17, 338.8, 238, 'arm'],
   [-40.62, 338.2, 262, 'arm'],
-  [-44.72, 339.6, 118],
   [-45.67, 330.5, 78],
   [-42.77, 325.6, 180],
   [-37.07, 328.1, 176],
@@ -201,6 +228,8 @@ export const tables = Array.from({ length: 10 }, (_, i) => ({
   x: [130.9, 133.1, 135.4, 137.7, 140][i % 5] + 0.12 * Math.sin(i * 5.1),
   z: -132.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
 }))
+// A45504S, by the museum of Süe et Mare.
+tables.push({ x: -16.1, z: 456 }, { x: -17.05, z: 443.2 }, { x: -13.2, z: 444 })
 // Cnum plate II-51. Two files of tables under the balcony of the
 // Halte-relais, from the stair to the far end, set out by floor rays.
 for (let i = 0; i < 13; i++) {
@@ -237,7 +266,13 @@ export const benches = [
 
 // Painted cases on short feet. A47967S and A47096S show dark conifers in
 // pale blue cases about 45 cm square and clipped yews in smaller ones.
-export type Crate = { x: number; z: number; size: number; plant: 'conifer' | 'clipped' | 'fir'; top: number }
+export type Crate = {
+  x: number
+  z: number
+  size: number
+  plant: 'conifer' | 'clipped' | 'fir'
+  top: number
+}
 export const crates: Crate[] = [
   { x: 9.75, z: 129.5, size: 0.56, plant: 'conifer', top: 3.5 },
   { x: 9.75, z: 132.44, size: 0.58, plant: 'conifer', top: 3.85 },
@@ -281,7 +316,7 @@ export const kiosks = [
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.
-export const boards = [{ x: -14.1, z: 340.5, facing: 25 }]
+export const boards = [{ x: -15.1, z: 338, facing: 25 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
 export const chests = [{ x: -63.35, z: 344.08, facing: 205 }]

@@ -6,8 +6,7 @@ import { passages } from './outer/plan.ts'
 // on a grid finds it, then every corner that can be cut is cut.
 const cell = 2
 const open = new Map<number, boolean>()
-// Counts half cells.
-const key = (i: number, j: number) => (2 * i + 4096) * 8192 + 2 * j + 4096
+const key = (i: number, j: number) => (i + 4096) * 8192 + j + 4096
 function free(i: number, j: number) {
   const k = key(i, j)
   let known = open.get(k)
@@ -112,17 +111,12 @@ function search(from: Ground, to: Ground, limit: number): Ground[] | undefined {
     for (const [di, dj] of around) {
       const i = s.i + di,
         j = s.j + dj
-      if (Math.abs(standHeight(i * cell, j * cell) - standHeight(s.i * cell, s.j * cell)) > 2.2) continue
-      // Halfway too: a row of piers can be thinner than a cell.
-      if (
-        !free(i, j) ||
-        !free(s.i + di / 2, s.j + dj / 2) ||
-        (di && dj && !(free(s.i + di, s.j) && free(s.i, s.j + dj)))
-      )
-        continue
+      if (!free(i, j) || (di && dj && !(free(s.i + di, s.j) && free(s.i, s.j + dj)))) continue
       const cost = s.cost + Math.hypot(di, dj),
         k = key(i, j)
       if (cost >= (best.get(k) ?? longest)) continue
+      // A post or the end of a wall can stand between two open points of the grid.
+      if (!direct({ x: s.i * cell, z: s.j * cell }, { x: i * cell, z: j * cell })) continue
       best.set(k, cost)
       push(heap, { i, j, cost, guess: cost + left(i, j), from: s })
     }

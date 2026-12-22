@@ -1,5 +1,7 @@
 # Rooms and doors
 
+**No evidence, no room** (Simon, 22 December 2026): where no picture or plan shows the inside of a building, leave the inside out and keep its doors shut. An open archway that needs something behind it is the exception. What a photograph shows through a window stays, with darkness or a curtain behind it.
+
 Public rooms that we have photographs of, and whether a visitor can walk in. The rule is in [how we work](../README.md#interiors). `node tools/entrances.mjs` measures what can be reached; the state below was checked on release 15.2, 22 December 2026.
 
 A room without evidence of its inside stays closed, and that is not a fault. See [don't make things up](../README.md#dont-make-things-up).
@@ -12,7 +14,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | ---- | ------------------------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
 | 1    | Cour des Métiers                     | Court and covered walks                             | CNAM-II-43, A46166S       | Court and walks can be walked. The vestibule at the south end is closed |
 | 6    | Wine towers                          | Sculpture court under the tower, open to all        | A45415, A46163S           | Closed                                                                  |
-| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Open from the avenue; the door is drawn, the room behind only as seen    |
+| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Open from the avenue; the door stands open on a dark lobby, as seen      |
 | 8    | Foreign gallery, Bernard’s patio     | Patio with the dancers and its door                 | A46160                    | Open from the porch; the door is drawn, the room behind only as seen      |
 | 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Walk in from the avenue, up the steps to the open middle door of the west wing |
 | 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                                  |
@@ -36,6 +38,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | Plot | Building | Room                                | Photographs                         | Now                                                                                                   |
 | ---- | -------- | ----------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | 62   | Japon    | Rooms of the house                  | A46325, A46326, A46327S             | Garden can be walked, the house is closed                                                             |
+| 63   | Autriche | Reception room and long hall, then show halls, tapestry room, garden room and café | Museum in Vienna, link only | Walk in by the door AUSTRIA to the reception room and the long hall, down to both show halls and the room of papers, and out by the covered way. The rooms by the river are closed |
 | 66   | Pologne  | Court, salon d'honneur, dining room | A73293, A45684S, A47182S            | Court, hallway and side rooms can be walked. Nobody can stand yet where A73293 and A45684S were taken |
 | 67   | Pays-Bas | Hall | RP-T-1979-231-E to H for the glass; the rest from an [article](https://bulletin.knob.nl/index.php/knob/article/download/vanThoor204/435/481), linked only | Open to visitors. Glass is Roland Holst’s own drawing. Tapestry and carpets are plain |
 | 69   | Provence | Court with its fireplace, gallery of salons | A47900S, A47897S to A47899S, A45649S | Court and passages can be walked. The salons are seen through their doors and stand empty but for the last, which is on A45649S |
@@ -55,12 +58,15 @@ That a room was open to the public is inferred for most of them, from its use as
 | 118  | L'Art en Alsace     | Passage with shops, gallery            | A45702S                           | Passage and gallery can be walked, the hall upstairs is closed            |
 | 119  | Maison d'Alsace     | Court and ground floor                 | A45706S, A48012                   | Can be walked                                                             |
 | 128  | Maison de Bretagne  | Rooms of the house                     | None found                        | The steps can be climbed to the open door, the rooms are dark             |
-| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Closed                                                                    |
+| 124  | Afrique du Nord     | Algerian hall                          | A47660                            | Walk in through any of the three doors of the porch                       |
 | 126  | Indochine           | Central hall and upper gallery         | A47141, A47144, A47145            | Closed                                                                    |
-| 87   | Espagne             | Andalusian patio and two side rooms    | A45637, La Construction moderne   | Walk in by the porch, round the sunk pool and into both side rooms. Upper storey and side rooms inferred |
+| 87   | Espagne             | Andalusian patio and the room east of it | A45637, La Construction moderne | Walk in by the porch, round the sunk pool and into the east room, which the plate shows. Curtains close the west room, which no picture shows |
 | 120a | Village church | Nave, choir and two side chapels | CNAM-II-25, ministry notices 00159593, 628, 629, 630 | Walk in through the glazed porch, up between the pews to the rail. Choir and chapels are seen over their rails. Vault and glass inferred |
 | 120f | Town hall of the village | Vestibule, stair, wedding hall, mayor's room | A published view of the wedding hall and a plan, link only | Walk in at the street door, up two flights and into the wedding hall and the mayor's room. Colours inferred. The exhibition room below had no picture and is shut |
-| 84 | Soviet Union | Two halls and the way through | Lower room only through A45540S | Walk up the stair and across, into the upper room of the south hall, and in at the west door. Rooms inferred |
+| 120c | Pharmacy of the village | Shop | Only its windows, A45698S and A45652XS | Door shut. The windows keep the goods and shelves that the plates show, with darkness behind |
+| 120n | Fishmonger's kiosk | Shop | None | Door shut, dark behind the glass, as in A47987S |
+| 120e | Maison de Tous | Tea room, stair, shop on the river side | Only through the glass of A47987S and A47995, and the open door of A47106S | Closed. Armchairs, tables and curtains stand behind the windows and the bar behind the open leaves, as in the plates. The porch steps can be climbed |
+| 84 | Soviet Union | The way through; two halls | Lower room only through A45540S | Walk up the stair, across and down. Both halls are shut, with the racks of A45540S behind the great window |
 | 136 | Transformer tower | Machine room | None found | Closed, as in the plate. Not a public room |
 
 ## Shop windows

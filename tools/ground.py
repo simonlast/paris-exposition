@@ -1,10 +1,12 @@
-"""Pack the Poly Haven ground scans and paint the traffic wear map.
+"""Pack the Poly Haven and ambientCG ground scans and paint the traffic wear map.
 Run from the project root with python tools/ground.py .test/ground (offline after first run).
 Needs NumPy and Pillow. Each output image stacks its layers from top to bottom,
 the order WebGL 2 uses to fill a 2D array texture from one picture.
 """
+import io
 import json
 import sys
+import zipfile
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -20,11 +22,23 @@ layers = [
     ("sand", "gravel_ground_01", 3.0, 0.12),
     ("setts", "cobblestone_pavement", 2.5, 1.0),
     ("granite", "gravel_embedded_concrete", 2.0, 0.3),
+    # Packed dust, and the bedded stones that rise through it. ambientCG, CC0.
+    ("dust", "Ground079L", 2.4, 1.0),
+    ("stones", "Gravel030", 2.0, 1.0),
 ]
+ambient = {"diff": "Color", "disp": "Displacement", "nor_gl": "NormalGL"}
 
 
 def scan(cache, name, kind):
     path = cache / f"{name}_{kind}_1k.jpg"
+    if not path.exists() and name[0].isupper():
+        url = f"https://ambientcg.com/get?file={name}_2K-JPG.zip"
+        with urlopen(Request(url, headers={"User-Agent": "asset-fetch"}), timeout=120) as response:
+            pack = zipfile.ZipFile(io.BytesIO(response.read()))
+        for key, label in ambient.items():
+            with Image.open(io.BytesIO(pack.read(f"{name}_2K-JPG_{label}.jpg"))) as im:
+                small = im.convert("L" if key == "disp" else "RGB").resize((size, size), Image.LANCZOS)
+                small.save(cache / f"{name}_{key}_1k.jpg", quality=97, subsampling=0)
     if not path.exists():
         request = Request(source + name + "/" + path.name, headers={"User-Agent": "asset-fetch"})
         with urlopen(request, timeout=60) as response:
@@ -74,7 +88,9 @@ def pack(cache):
         height = scan(cache, asset, "disp")
         if height.ndim == 3:
             height = height[..., 0]
-        height = height - (blur(height, 40) - height.mean())
+        # Whole stones must stand clear of the dust, so keep their full height.
+        if not asset[0].isupper():
+            height = height - (blur(height, 40) - height.mean())
         lo, hi = np.percentile(height, [0.5, 99.5])
         height = np.clip((height - lo) / (hi - lo), 0, 1)
         normal = scan(cache, asset, "nor_gl")

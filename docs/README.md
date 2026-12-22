@@ -38,7 +38,7 @@ Simon made one exception: bridge shops without a photograph have a minimal case 
 
 Simon, 22 December 2026: "Whenever we're doing interiors, you can actually walk in from the outside." He then narrowed it to rooms the public could enter.
 
-- **No evidence of the inside, no inside.** Keep the doors closed. The one exception is an open archway or the like, where something has to be there: keep that plain. Simon, the same day.
+- **No evidence of the inside, no inside.** Keep the doors closed, and put darkness, a blind or a curtain behind the glass. The one exception is an open archway or the like, where something has to be there: keep that plain. Simon, the same day.
 - **Rooms the public could enter, and that we have evidence of,** are built, and a visitor walks in from outside: through the real door, over the real step, without a wall or a jump on the way. Leave the doors open.
 - **Other rooms**, such as the shops on the bridge, are built with what a photograph shows of them from outside. Nobody has to be able to go in.
 - Before you hand over a room, run `node tools/entrances.mjs` (one minute). It spreads out on foot from the bridge and shows how much of each building can be reached.

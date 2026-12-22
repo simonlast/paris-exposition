@@ -1,0 +1,60 @@
+// node tools/statueCheck.mjs --check : fails when a statue has not been looked at from every side.
+//
+// Every cast needs a sheet drawn from its present shape (tools/sculpture/round.mjs --keep)
+// and the verdict of a fresh critic (critique/round.md), both kept in critique/statues.
+// Statues that were live before this rule may stay with a failed verdict until their
+// turn comes, but only as long as their shape stays the same. Anything new must pass.
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+export const record = new URL('../critique/statues/rounds.json', import.meta.url)
+// Repeated ornament with no figure in it. A figure never goes here.
+const ornament =
+  /^(arcade-fruit|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-rock)/
+// Carving that a wall closes off behind. Seen from the front half only.
+const walls = /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|belgian-(craftsman|hooded|seated)$)/
+export const wall = (cast) => walls.test(cast)
+export const fingerprint = (cast) =>
+  createHash('sha256')
+    .update(readFileSync(new URL(`../public/sculpture/${cast}.bin`, import.meta.url)))
+    .digest('hex')
+    .slice(0, 16)
+
+export async function figures() {
+  const { sites } = await import('../src/sculptureSites.ts')
+  return [...new Set(sites.map((s) => s.cast))].filter((c) => !ornament.test(c)).sort()
+}
+
+// Each fault is one line that says what to do about it.
+export function faults(casts, all, shapeOf, hasSheet) {
+  const found = []
+  for (const cast of casts) {
+    const row = all[cast]
+    const draw = `draw it: node tools/sculpture/round.mjs ${cast} --keep`
+    if (!row || !hasSheet(cast)) found.push(`${cast}: no all-round sheet, ${draw}`)
+    else if (row.shape !== shapeOf(cast))
+      found.push(`${cast}: the sheet is older than the shape, ${draw}`)
+    else if (row.verdict === 'waiting' && row.before !== row.shape)
+      found.push(
+        `${cast}: no verdict yet, show its sheet to a fresh critic as critique/statues/README.md says`,
+      )
+    else if (row.verdict === 'fail' && row.before !== row.shape)
+      found.push(`${cast}: fails from some side (${row.worst}), rebuild it or leave its place empty`)
+    else if (!['pass', 'fail', 'waiting'].includes(row.verdict)) found.push(`${cast}: unknown verdict`)
+  }
+  return found
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const casts = await figures()
+  const all = JSON.parse(readFileSync(record, 'utf8'))
+  const sheet = (c) => existsSync(new URL(`../critique/statues/${c}.webp`, import.meta.url))
+  const found = faults(casts, all, fingerprint, sheet)
+  for (const f of found) console.error('✗ ' + f)
+  for (const c of Object.keys(all))
+    if (!casts.includes(c)) console.log(`${c}: no longer in the scene, its row can go`)
+  const failed = casts.filter((c) => all[c]?.verdict === 'fail').length
+  console.log(`${casts.length} statues, ${failed} still fail from some side`)
+  process.exit(found.length ? 1 : 0)
+}

@@ -29,18 +29,19 @@ Everything is laid out in the village's own frame, in `src/jouet/plan.ts`: u run
 - The walkable edge passes east of the camera of A45693S, at (168, 78) in `src/fair.ts`.
 
 - The café La Pergola stands left of the way in, in `src/jouet/pergola.ts`. Plan I gives its walls to a few centimetres. A45675S and A45676S give the heights: slats 4.2 m, piers 5.2 m, urns 6.4 m. The illuminated name is traced from A45675S, letter by letter.
+- The wall's name, the gate plates and the shop plates are in `src/signs/jouet.ts`, measured on A45675S and A47198S. Two shop plates carry another word that cannot be read; it is left out.
 - The base of the east arch is a deeper blue, with a stepped edge at 1.5 m (A45675S).
 - Toys and dolls are left out of the picture beyond 60 to 80 m, see `goodsReach`.
 
 ## Inferred
 
-- The east half of the café repeats the west. The word La, the rooms behind, the bar and the seats are inferred: both plates show the hall in shadow.
+- The east half of the café repeats the west. The word La is inferred. Both plates show the hall in shadow, so it is empty and the rooms behind are shut.
 
-- The toys on the front shelves. The plates show dolls, small figures and boxes, too small to copy one by one.
+- Which goods stand where on the front shelves. A47188S shows small dressed figures and a few boxes; the other shops repeat those two kinds and nothing else.
 - Three of the oval paintings are soft, because the plates show them at 40 to 90 pixels. The other shops repeat the five that can be seen.
 - The back of the ring, the west end of the oval and the roof of the south round stand.
 
 ## Open
 
 - The street before the café slopes down about 0.15 m in the plates. Ours is level, so its step is lower.
-- From the critic, still true: the glass hardly reflects, the front toys repeat from shop to shop, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.
+- From the critic, still true: the glass hardly reflects, the gravel is smoother than in the plates, the long cream fence with a door in A47196S is one short panel, and the shop beside the mill lacks its dormer, hanging sign and arched window.

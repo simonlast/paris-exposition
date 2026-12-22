@@ -11,7 +11,7 @@ function element(tag) {
     hidden: false,
     dataset: {},
     style: { setProperty() {} },
-    classList: { toggle() {} },
+    classList: { toggle() {}, add() {}, remove() {}, contains: () => false },
     setAttribute() {},
     append() {},
     prepend() {},
@@ -21,7 +21,9 @@ function element(tag) {
 }
 
 test('Each photo orb shows from beside its camera position', { timeout: 60000 }, async () => {
-  globalThis.document = { createElement: element, querySelector: () => element() }
+  globalThis.document = { createElement: element, querySelector: () => element(), body: element() }
+  // Without fades an orb is hidden at once.
+  globalThis.matchMedia = () => ({ matches: true })
   globalThis.Image = function () {
     return element()
   }
@@ -34,6 +36,7 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
     const { photoOrbs } = await server.ssrLoadModule('/src/photoOrbs.ts')
     const { comparisonViews } = await server.ssrLoadModule('/src/matches.ts')
     const { flightFloor, groundHeight, rad, walkable } = await server.ssrLoadModule('/src/model.ts')
+    const { inFair } = await server.ssrLoadModule('/src/fair.ts')
     for (const [width, height, fov] of [
       [1270, 800, 55],
       [393, 852, 70],
@@ -48,7 +51,9 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
           return false
         }
         const y = m.flight ? Math.max(m.eye, flightFloor(m.x, m.z)) : 1.62
-        const back = (yaw) => [m.x - Math.sin(yaw * rad) * 2.5, m.z + Math.cos(yaw * rad) * 2.5]
+        // A camera that solves to just inside a house front is seen from the street.
+        const away = inFair(m.x, m.z) ? 2.5 : 8
+        const back = (yaw) => [m.x - Math.sin(yaw * rad) * away, m.z + Math.cos(yaw * rad) * away]
         // Indoors a wall can stand between the photograph and one of these spots.
         return ![0, 180, 90, -90].some((yaw) => {
           const [x, z] = back(yaw)
@@ -57,7 +62,10 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
           camera.rotation.set(0, -yaw * rad, 0)
           camera.updateMatrixWorld(true)
           place(camera)
-          return !orbs.get(m.id).hidden
+          const orb = orbs.get(m.id)
+          // Some wait beside the picture, ready to come in.
+          const [px, py] = (orb.style.transform ?? '').match(/-?\d+(?=px)/g)?.map((v) => +v + 22) ?? []
+          return !orb.hidden && px > 0 && px < width && py > 0 && py < height
         })
       })
       assert.deepEqual(
@@ -70,5 +78,6 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
     await server.close()
     delete globalThis.document
     delete globalThis.Image
+    delete globalThis.matchMedia
   }
 })

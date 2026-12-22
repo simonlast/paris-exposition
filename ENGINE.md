@@ -232,7 +232,7 @@ The [M40 WebGPU experiment](research/reviews/M40-webgpu.md) replays a real DELZA
 
 ### Authoring small objects
 
-[Display study](research/lina/display.md) · Blender writes a GLB in local metres. The offline [packer](tools/blender/pack.mjs) accepts static indexed pieces with solid glTF metal/rough finishes and authored normals. Each part keeps its split normals and finish lookup while sharing one draw. The loader exposes the file as typed views. The first coordinate selects a palette column and the second carries [local visibility](tools/blender/occlusion.py) to the standard AO input. The 32 cm range on Lina is a local choice. Use a range below the scale of the district sky volume. The contact bake does not depend on a viewpoint. Keep textures, animation and meshes with more than 65,535 vertices outside this narrow format.
+Shop windows are cut, draped and baked in Node by the tools in [tools/storefront](tools/storefront/parts.mjs), one mesh a finish and one print atlas a shop. [Lina Mouton](research/lina/display.md) is a small complete example.
 
 [Walking and reflection measurements](research/reviews/M48-walk.md) · The slow start integrates distance over elapsed time. Stop on key release and reset after a hidden tab. Hold Shift in the original 4 m/s stress routes. Only the main view needs the planar river pass. The window and street mirrors shade water with the indirect branch.
 
@@ -358,7 +358,9 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 - Finishes that differ only in `side` share a program when joined.
 - A joined part may only change the state of the card through `renderer.state`. Told directly, the card and three's record drift apart, and the next picture shows the backs of walls.
 - Normals are kept as four short numbers, whatever the builder made.
-- The lists of a group hold every piece of the fair, but only the stretches with something in view go to the card. A piece left out costs it almost as much as a small one that is drawn.
+- The lists of a group hold every piece of the fair. A piece left out costs the card almost as much as a small one that is drawn, so each view gets short lists of its own (`pack`) with only what it draws, and neighbours in one shape joined. The sun and other passes that choose while they draw send stretches of the full lists instead.
+- To change what is chosen in a frame, touch only the pieces in use (`used`, `many`). Going through all of them, or into each of the 14,500 parts for its box, took 5 to 7 ms a frame.
+- `renderProbe.loose = true` sends the stretches again, to compare.
 - A place can come later: `joinParts(renderer, scene, fine, true)` joins what is there, and `joinedIn(scene).add(place)` joins the rest, with the same finishes and so without compiling. `send(bytes)` puts part of its shapes on the card and tells how much is left, `show()` draws it. Call `forget()` after the last place. Each place adds its own groups and so draw calls, so prefer a few large places.
 - `npm run check:joined` finds parts that are lost, drawn twice or not whole, and compares six views.
 - To compare, set `renderProbe.apart = true` before the scene opens. Everything is then drawn one by one. `node tools/joinedCost.mjs --gpu` times both.

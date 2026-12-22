@@ -1781,7 +1781,7 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 | <img src="../../public/photos/thumbs/CNAM-II-12.webp" width="300" alt="Photograph CNAM-II-12"> |  |
 | Outline score |  |
 
-**Next:** The near vase stands in front of the pots; the photograph shows it at the edge.
+**Next:** The near vase stands in front of the pots, the photograph shows it at the edge. The plate has no ram on the base behind the pots, while A47088S has it.
 
 ## pc-christofle
 

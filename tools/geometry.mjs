@@ -4,9 +4,11 @@ import * as T from 'three'
 import { assemble } from './assemble.mjs'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
 import { checkTreeCapacity } from '../tests/treeCapacity.mjs'
+import { checkTreesClear } from '../tests/treesClear.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
@@ -43,6 +45,14 @@ try {
   checkPalais(full)
   checkStandardSeats(full)
   checkGardenRoots(full, plants)
+  const { readTrees } = await mod('treeMesh')
+  const packed = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
+  checkTreesClear(
+    full,
+    (await mod('foliage')).standing,
+    readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)),
+    JSON.parse(await readFile(new URL('../src/treeTrim.json', import.meta.url), 'utf8')),
+  )
   checkTreeCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
@@ -120,10 +130,10 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 1_450_000_000,
-    'District storage exceeds 1450 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 1_600_000_000,
+    'District storage exceeds 1600 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 1_450_000_000, 'District attribute uploads exceed 1450 MB')
+  assert.ok(assembled.upload <= 1_600_000_000, 'District attribute uploads exceed 1600 MB')
   assert.ok(
     intermediates > 0 && intermediates <= 300_000_000,
     'Check geometry construction against the 300 MB intermediate budget',

@@ -1,5 +1,5 @@
 import { Color, Vector3 } from 'three'
-import { type Form, type XYZ } from '../cours/form.ts'
+import type { Finish, Form, XYZ } from '../cours/form.ts'
 import type { P } from './alsace.ts'
 import { weathered } from './masonry.ts'
 
@@ -62,7 +62,7 @@ export function cut(
   tone: (x: number, y: number) => number,
   colour = white,
   inner?: number,
-  finish: 'stucco' | 'spatter' = 'stucco',
+  finish: Finish = 'stucco',
 ) {
   const [l, b, r, t] = area
   const edge = 0.06

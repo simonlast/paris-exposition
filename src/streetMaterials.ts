@@ -4,7 +4,6 @@ import veneerURL from './rosewood.webp?url'
 import { renderStatic } from './renderer/staticBatches.ts'
 import { skyChart } from './renderer/sky.ts'
 import diningURL from './dining-field.webp?url'
-import { loadPalette } from './palette.ts'
 import type { ProbeLayout } from './renderer/probeAtlas'
 import acropoleURL from './acropole.webp?url'
 import bannerURL from './banner.webp?url'
@@ -38,7 +37,15 @@ import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
 import beckerURL from './becker.bin?url'
+import linaURL from './lina.bin?url'
+import linaPrintsURL from './lina.webp?url'
 import beckerPrintsURL from './becker.webp?url'
+import reineURL from './reine.bin?url'
+import dumasURL from './dumas.bin?url'
+import dumasPrintsURL from './dumas.webp?url'
+import siegelURL from './siegel.bin?url'
+import siegelPrintsURL from './siegel.webp?url'
+import reinePrintsURL from './reine.webp?url'
 import pleyelURL from './pleyel.bin?url'
 import pleyelPrintsURL from './pleyel.webp?url'
 import herbstURL from './herbst.bin?url'
@@ -57,7 +64,11 @@ import {
   cecilFinishes,
   jourdainFinishes,
   beckerFinishes,
+  linaFinishes,
   pleyelFinishes,
+  reineFinishes,
+  siegelFinishes,
+  dumasFinishes,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -96,7 +107,6 @@ import { archChart, archTile } from './galleryOrnament.ts'
 import { pomoneReceiver } from './walkProbes.ts'
 
 export async function streetMaterials(
-  stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
     Record<
@@ -109,7 +119,11 @@ export async function streetMaterials(
       | 'cecil'
       | 'jourdain'
       | 'becker'
+      | 'lina'
       | 'pleyel'
+      | 'reine'
+      | 'siegel'
+      | 'dumas'
       | 'kiss',
       ReturnType<typeof loadStock>
     >
@@ -184,6 +198,9 @@ export async function streetMaterials(
     jourdain,
     becker,
     pleyel,
+    siegel,
+    dumas,
+    reine,
     kiss,
     castNormals,
     castTone,
@@ -209,7 +226,7 @@ export async function streetMaterials(
     image('SurfaceImperfections001', false),
     image('Metal032', false),
     loader.loadAsync('./bridge/oak.webp'),
-    stock,
+    displays.lina ?? loadStock(loader, linaURL, linaPrintsURL, 'Lina Mouton', linaFinishes),
     loader.loadAsync(linaSkyURL),
     loader.loadAsync(fanSkyURL),
     loader.loadAsync(deckSkyURL),
@@ -238,6 +255,9 @@ export async function streetMaterials(
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
     displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
+    displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
+    displays.dumas ?? loadStock(loader, dumasURL, dumasPrintsURL, 'Dumas', dumasFinishes),
+    displays.reine ?? loadStock(loader, reineURL, reinePrintsURL, 'Reine', reineFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
@@ -853,6 +873,14 @@ export async function streetMaterials(
    vNormalMapUv=uv*vec2(.28,2.5);
   `,
     )
+    // Sun soaks through the canvas, so its underside glows for whoever stands below.
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `
+   #include <emissivemap_fragment>
+   totalEmissiveRadiance+=diffuseColor.rgb*.42*smoothstep(0.,.5,-inverseTransformDirection(normal,viewMatrix).y);
+  `,
+    )
   }
   scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')
@@ -911,8 +939,6 @@ export async function streetMaterials(
     tetard: pane,
     emailles: pane,
     simultane: pane,
-    siegel: pane,
-    lina: pane,
     max: pane,
     batik: pane,
   }
@@ -937,6 +963,9 @@ export async function streetMaterials(
     jourdain,
     becker,
     pleyel,
+    siegel,
+    dumas,
+    reine,
     kiss,
     linaSky,
     fanSky,

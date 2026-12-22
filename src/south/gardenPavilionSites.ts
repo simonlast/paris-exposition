@@ -53,7 +53,7 @@ export const musee = {
 } as const
 // Hedge along the museum's avenue front, from its middle and east wall, and the
 // turf before it out to the kerb. Plate XLVIII, with the ends from the air.
-export const border = { from: -8.1, to: 8.6, out: 1.7, kerb: 7.4 }
+export const border = { from: -8.1, to: 8.3, out: 2.2, kerb: 6.4 }
 // The museum's twin.
 export const fontaine = { x: 23.65, z: 431.8, half: musee.half, cut: musee.cut } as const
 

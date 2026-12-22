@@ -3114,13 +3114,19 @@
   "id": "A45652XS",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Pharmacie-dispensaire - A45652XS.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45652XS.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45652XS.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "1 July 1925"
  },
  {
   "id": "A45698S",
   "title": "L'Exposition des arts décoratifs, Le Village français sous la direction de Charles Genuys, Pharmacie-dispensaire - A45698S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45698S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Pharmacie-dispensaire_-_A45698S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "17 July 1925"
  },
  {
   "id": "A45699S",
@@ -3177,7 +3183,10 @@
   "id": "A47106S",
   "title": "L'Exposition des arts décoratifs, Le Village français, la Maison de Tous vue de l'arrière, architecte D. Alfred Agache - A47106S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous_vue_de_l%27arri%C3%A8re%2C_architecte_D._Alfred_Agache_-_A47106S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous_vue_de_l%27arri%C3%A8re%2C_architecte_D._Alfred_Agache_-_A47106S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "September 1925"
  },
  {
   "id": "A47108S",
@@ -3189,7 +3198,10 @@
   "id": "A47987S",
   "title": "L'Exposition des arts décoratifs, le Village français, La Maison de Tous, architecte D. Alfred Agache - A47987S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais%2C_La_Maison_de_Tous%2C_architecte_D._Alfred_Agache_-_A47987S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais%2C_La_Maison_de_Tous%2C_architecte_D._Alfred_Agache_-_A47987S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A47988S",
@@ -3201,7 +3213,10 @@
   "id": "A47995",
   "title": "L'Exposition des arts décoratifs, Le Village français, la Maison de Tous, D. Alfred Agache - A47995.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous%2C_D._Alfred_Agache_-_A47995.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_la_Maison_de_Tous%2C_D._Alfred_Agache_-_A47995.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "September 1925"
  },
  {
   "id": "A48012",
@@ -3574,7 +3589,15 @@
   "id": "A47660",
   "title": "L'Exposition des arts décoratifs, Pavillon de l'Algérie, le hall - A47660.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie%2C_le_hall_-_A47660.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Alg%C3%A9rie%2C_le_hall_-_A47660.jpg",
+  "license": "CC0 1.0",
+  "date": "26 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-de-l-algerie-le-hall/617a7a42cf8b8968b337ac9e",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A46139S",
@@ -4052,7 +4075,15 @@
   "id": "A47119S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Grèce, architecte C. Skyrianos, fontaine de Caracos - A47119S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_architecte_C._Skyrianos%2C_fontaine_de_Caracos_-_A47119S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_architecte_C._Skyrianos%2C_fontaine_de_Caracos_-_A47119S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "26 September 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/x/617a7a42cf8b8968b337a5b0",
+  "scan": [
+   2000,
+   1494
+  ]
  },
  {
   "id": "A47120S",
@@ -4064,7 +4095,15 @@
   "id": "A45553",
   "title": "L'Exposition des arts décoratifs, Pavillon de la Grèce, une habitation paysanne - A45553.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_une_habitation_paysanne_-_A45553.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_une_habitation_paysanne_-_A45553.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "18 June 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/x/617a7a42cf8b8968b337a396",
+  "scan": [
+   2000,
+   1455
+  ]
  },
  {
   "id": "A45413S",
@@ -5084,7 +5123,15 @@
   "id": "A47916S",
   "title": "L'Exposition des arts décoratifs, Royaume des Serbes, Croates et Slovènes - A47916S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Royaume_des_Serbes%2C_Croates_et_Slov%C3%A8nes_-_A47916S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Royaume_des_Serbes%2C_Croates_et_Slov%C3%A8nes_-_A47916S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "5 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/x/617a7a42cf8b8968b337acbb",
+  "scan": [
+   2000,
+   1516
+  ]
  },
  {
   "id": "A47183S",

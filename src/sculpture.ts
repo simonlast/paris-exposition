@@ -3,7 +3,9 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { file } from './files.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { rad } from './model.ts'
+import { movesAlone } from './renderer/joined.ts'
 import { Pictures } from './renderer/pictures.ts'
+import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
@@ -64,29 +66,78 @@ function core(skin: T.BufferGeometry) {
 
 // `colour` is the photograph's own evened colour, for painted and glazed ware.
 type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture; colour?: T.Texture }
-type Stock = Map<string, Cast & Maps>
-let load: Promise<Stock> | undefined
-export function loadSculpture(pictures = new Pictures()): Promise<Stock> {
+// `late` when only the light shape is there yet. The maps are then still empty.
+type Stock = Map<string, Cast & Maps & { late?: boolean }>
+const reachOf = (site: Site) => site.reach ?? 55
+const painted = (name: string) => 'painted' in stuffs[sites.find((s) => s.cast === name)!.stuff]
+
+async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps> {
   const map = async (url: string) => {
     const t = await pictures.loadAsync(url, undefined, false)
     t.anisotropy = 4
     return t
   }
-  return (load ??= Promise.all(
-    [...new Set(sites.map((s) => s.cast))].map(async (name) => {
-      const path = './sculpture/' + name
-      const [response, normals, shade, tone, colour] = await Promise.all([
-        fetch(file(path + '.bin')),
-        map(path + '-normal.webp'),
-        map(path + '-shade.webp'),
-        toned.has(name) ? map(path + '-tone.webp') : undefined,
-        'painted' in stuffs[sites.find((s) => s.cast === name)!.stuff] ? map(path + '-colour.webp') : undefined,
-      ])
+  const path = './sculpture/' + name
+  const [data, normals, shade, tone, colour] = await Promise.all([
+    fetch(file(path + '.bin')).then((response) => {
       if (!response.ok) throw Error('Cannot load ' + name)
-      if (colour) colour.colorSpace = T.SRGBColorSpace
-      return [name, { ...decodeCast(await response.arrayBuffer(), name), normals, shade, tone, colour }] as const
+      return response.arrayBuffer()
     }),
-  ).then((all) => new Map(all)))
+    map(path + '-normal.webp'),
+    map(path + '-shade.webp'),
+    toned.has(name) ? map(path + '-tone.webp') : undefined,
+    painted(name) ? map(path + '-colour.webp') : undefined,
+  ])
+  if (colour) colour.colorSpace = T.SRGBColorSpace
+  return { ...decodeCast(data, name), normals, shade, tone, colour }
+}
+
+// The file of tools/statues.mjs: for each statue the lengths of its name and of
+// its data, then both.
+export function lightCasts(file: Uint8Array) {
+  const words = new DataView(file.buffer, file.byteOffset, file.byteLength)
+  const casts = new Map<string, Cast>()
+  for (let at = 0; at < file.length;) {
+    const long = words.getUint32(at, true),
+      size = words.getUint32(at + 4, true)
+    at += 8
+    const name = new TextDecoder().decode(file.subarray(at, at + long)).replace(/\0+$/, '')
+    at += long
+    const data = file.slice(at, at + size)
+    casts.set(name, decodeCast(data.buffer, name))
+    at += size
+  }
+  return casts
+}
+
+// With `opening`, a statue that is seen from there beyond its reach comes in its
+// light version, which is what is drawn at that distance anyway. The rest of it
+// follows through `lateStatues`.
+export async function loadSculpture(
+  opening?: { x: number; z: number },
+  light = '',
+  pictures = new Pictures(),
+): Promise<Stock> {
+  const near = (site: Site) =>
+    !opening || Math.hypot(site.x - opening.x, site.z - opening.z) < 1.25 * reachOf(site)
+  const names = new Set(sites.map((s) => s.cast))
+  const full = light ? new Set(sites.filter(near).map((s) => s.cast)) : names
+  const [casts, ...whole] = await Promise.all([
+    light && full.size < names.size ? unzip(light).then(lightCasts) : undefined,
+    ...[...full].map(async (name) => [name, await fetchCast(name, pictures)] as const),
+  ])
+  const stock: Stock = new Map(whole)
+  for (const name of names) {
+    if (full.has(name)) continue
+    const cast = casts?.get(name)
+    if (!cast) throw Error('Missing ' + name)
+    const empty = () => Object.assign(new T.Texture(), { flipY: false, anisotropy: 4 })
+    const tone = toned.has(name) ? empty() : undefined
+    const colour = painted(name) ? empty() : undefined
+    if (colour) colour.colorSpace = T.SRGBColorSpace
+    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, colour, late: true })
+  }
+  return stock
 }
 
 // The tone map's middle value, for casts without one.
@@ -95,7 +146,7 @@ untouched.needsUpdate = true
 
 // Weather collects in the hollows and runs down from the upper faces. The
 // occlusion map says where the hollows are.
-function weathered(kind: Stuff, maps?: Maps) {
+function weathered(kind: Stuff, unit: number, maps?: Maps) {
   const s = stuffs[kind]
   const m = new T.MeshStandardMaterial({
     color: s.colour,
@@ -117,18 +168,22 @@ function weathered(kind: Stuff, maps?: Maps) {
   m.onBeforeCompile = (shader) => {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
-      shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
+    shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.hollowTone = { value: hollow }
+    // Some castings are painted another colour below a height.
+    const low = 'low' in s ? s.low : undefined
+    shader.uniforms.lowPaint = { value: new T.Color(low?.colour) }
+    shader.uniforms.lowEdge = { value: low ? low.under / unit : -9 }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
-      'varying vec3 castSite;\n' +
+      'varying vec3 castSite; varying float castLow; uniform float lowEdge;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ncastSite=(modelMatrix*vec4(position,1.)).xyz;',
+        '#include <begin_vertex>\ncastSite=(modelMatrix*vec4(position,1.)).xyz;\ncastLow=step(position.y,lowEdge);',
       )
     shader.fragmentShader =
-      `varying vec3 castSite;
-      uniform vec3 hollowTone, bloomTone;
+      `varying vec3 castSite; varying float castLow;
+      uniform vec3 hollowTone, bloomTone, lowPaint;
       uniform float castWeather, glazeRuns;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
@@ -155,11 +210,16 @@ function weathered(kind: Stuff, maps?: Maps) {
           float fine=mix(.5,castNoise(askew*61.),1.-smoothstep(.004,.016,castWidth));
           float mottle=mix(.5,.62*castNoise(askew*21.)+.38*castNoise(askew.zxy*47.+7.),1.-smoothstep(.01,.04,castWidth));
           // Pits and grain of a weathered casting, seen only from close to.
-          float grit=mix(.5,castNoise(castSite*330.),1.-smoothstep(.0008,.0026,castWidth));
+          float grit=mix(.5,castNoise(askew.zxy*330.),1.-smoothstep(.0008,.0026,castWidth));
           // Glazed pieces keep their smooth coat.
-          float stone=glazeRuns>0.?0.:1.;
+          // Bronze is cast smooth: no pits and little grain.
+          float stone=glazeRuns>0.?0.:1.-smoothstep(.2,.5,metalness);
           float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
-          float pores=smoothstep(.83,.95,castNoise(askew.yzx*390.))*(1.-smoothstep(.0008,.0026,castWidth))*stone;
+          // Round pits, one at most in each small cell, of every size and in clusters.
+          vec3 pitAt=askew.yzx*210., pitCell=floor(pitAt);
+          vec3 pitMid=vec3(castHash(pitCell),castHash(pitCell+7.),castHash(pitCell+13.))*.5+.25;
+          float pitSize=.30*pow(castHash(pitCell+29.),2.5)*smoothstep(.25,.8,mottle+.2);
+          float pores=(1.-smoothstep(pitSize*.55,pitSize+.02,length(fract(pitAt)-pitMid)))*step(.05,pitSize)*(1.-smoothstep(.0008,.0026,castWidth))*stone;
           // Thin tears that rain has drawn down the sides, broken where the form turns away.
           float tears=smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
           castRelief=stone*(.0002*grit+.00009*dust)-.00025*pores;
@@ -169,13 +229,14 @@ function weathered(kind: Stuff, maps?: Maps) {
             // Thick glaze: narrow pale threads that ran down over a dark coat.
             vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
             float near=1.-smoothstep(.003,.012,castWidth);
-            float thread=mix(.5,castNoise(bend*vec3(210.,11.,210.)),near)*.55+castNoise(bend*vec3(85.,6.,85.)+7.)*.45;
+            float thread=mix(.5,castNoise(bend*vec3(410.,9.,410.)),near)*.4+mix(.5,castNoise(bend*vec3(190.,5.,190.)+7.),1.-smoothstep(.006,.02,castWidth))*.4+castNoise(bend*vec3(70.,4.,70.)+13.)*.2;
             float pool=castNoise(castSite*vec3(14.,9.,14.)+3.);
-            castBloom=glazeRuns*smoothstep(.34,.72,thread+.32*(pool-.5)+.2*up);
+            castBloom=glazeRuns*smoothstep(.22,.86,thread+.3*(pool-.5)+.22*up);
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
-          diffuseColor.rgb=mix(hollowTone,diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
-          diffuseColor.rgb*=(.82+.36*mix(mix(grit,dust,.4),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
+          diffuseColor.rgb=mix(diffuseColor.rgb,lowPaint*(.9+.25*castBloom),castLow);
+          diffuseColor.rgb=mix(mix(hollowTone,lowPaint*.22,castLow),diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
+          diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
         .replace(
@@ -203,49 +264,173 @@ function weathered(kind: Stuff, maps?: Maps) {
   return m
 }
 
+type Late = { site: Site; lod: T.LOD; near: T.Mesh; far: T.Mesh }
+// Returns the statues that still wait for their full shape.
 export function sculpture(scene: T.Scene, stock: Stock) {
   const plain = new Map<Stuff, T.Material>()
   const dressed = new Map<string, T.Material>()
+  const waiting: Late[] = []
   for (const site of sites) {
     const cast = stock.get(site.cast)
     if (!cast) throw Error('Missing ' + site.cast)
     const key = site.cast + site.stuff
-    const near = dressed.get(key) ?? weathered(site.stuff, cast)
+    const near = dressed.get(key) ?? weathered(site.stuff, cast.near.userData.unit, cast)
     dressed.set(key, near)
-    const far = plain.get(site.stuff) ?? weathered(site.stuff)
+    const far = plain.get(site.stuff) ?? weathered(site.stuff, cast.near.userData.unit)
     plain.set(site.stuff, far)
-    place(scene, site, cast, near, far)
+    const late = place(scene, site, cast, near, far)
+    if (cast.late) waiting.push(late)
   }
+  return { waiting, stock }
 }
 
-function place(scene: T.Scene, site: Site, cast: Cast, near: T.Material, far: T.Material) {
-  const unit = cast.near.userData.unit * (site.scale ?? 1)
+function place(
+  scene: T.Scene,
+  site: Site,
+  cast: Cast & { late?: boolean },
+  nearFinish: T.Material,
+  farFinish: T.Material,
+): Late {
+  const unit = cast.far.userData.unit * (site.scale ?? 1)
   const lod = new T.LOD()
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.setScalar(unit)
+  lod.scale.set(site.mirrored ? -unit : unit, unit, unit)
   lod.layers.set(closeCity)
-  for (const [g, m, from] of [
-    [cast.near, near, 0],
-    [cast.far, far, site.reach ?? 55],
-  ] as const) {
+  const level = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)
     mesh.receiveShadow = true
     mesh.layers.set(closeCity)
-    lod.addLevel(mesh, from, 0.08)
+    return mesh
   }
-  const caster = new T.Mesh(cast.core, far)
+  const far = level(cast.far, farFinish)
+  let near: T.Mesh
+  if (cast.late) {
+    // Its finish is set up with all others. Until its shape comes it borrows the
+    // light one, is not a level yet and is never drawn.
+    const g = new T.BufferGeometry()
+    for (const [name, a] of Object.entries(cast.far.attributes)) g.setAttribute(name, a)
+    g.setIndex(cast.far.index)
+    near = level(g, nearFinish)
+    near.visible = false
+    near.userData.late = true
+    movesAlone(near)
+    lod.add(near)
+    lod.addLevel(far, 0, 0.08)
+  } else {
+    near = level(cast.near, nearFinish)
+    lod.addLevel(near, 0, 0.08)
+    lod.addLevel(far, reachOf(site), 0.08)
+  }
+  const caster = new T.Mesh(cast.core, farFinish)
   caster.position.copy(lod.position)
   caster.rotation.copy(lod.rotation)
   caster.scale.copy(lod.scale)
   caster.castShadow = true
   caster.layers.set(lampShadow)
-  const mirror = new T.Mesh(cast.far, far)
+  const mirror = new T.Mesh(cast.far, farFinish)
   mirror.position.copy(lod.position)
   mirror.rotation.copy(lod.rotation)
   mirror.scale.copy(lod.scale)
   mirror.receiveShadow = true
   mirror.layers.set(reflectedCity)
   scene.add(lod, caster, mirror)
+  return { site, lod, near, far }
+}
+
+// Whether a statue may take its full shape without the visitor seeing it change:
+// it is far enough to be drawn light anyway, out of the picture, or the eye moves
+// fast. Someone who stands before it for `patience` seconds gets it all the same.
+export const patience = 2
+export function unseen(distance: number, reach: number, inView: boolean, moved: number, waited: number) {
+  return distance > reach || !inView || moved > 1 || waited > patience
+}
+
+// Fetch the full statues after opening, those nearest to the visitor first.
+export async function lateStatues(
+  { waiting, stock }: ReturnType<typeof sculpture>,
+  renderer: T.WebGLRenderer,
+  camera: T.PerspectiveCamera,
+  prepare: (mesh: T.Mesh) => Promise<unknown>,
+  pictures = new Pictures(),
+) {
+  const eye = camera.position
+  const names = new Set(waiting.map(({ site }) => site.cast))
+  const nearest = () => {
+    let best = '',
+      least = Infinity
+    for (const { site, lod } of waiting) {
+      if (!names.has(site.cast)) continue
+      const d = lod.position.distanceTo(eye) / reachOf(site)
+      if (d < least) [best, least] = [site.cast, d]
+    }
+    names.delete(best)
+    return best
+  }
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+  const arrived: { late: Late; since: number }[] = []
+  let fetching = true
+  const admit = async () => {
+    const view = new T.Frustum(),
+      last = eye.clone(),
+      ball = new T.Sphere()
+    while (fetching || arrived.length) {
+      await frame()
+      view.setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      )
+      const moved = eye.distanceTo(last)
+      last.copy(eye)
+      for (let i = arrived.length - 1; i >= 0; i--) {
+        const { late, since } = arrived[i]
+        const { site, lod, near, far } = late
+        const distance = lod.position.distanceTo(eye) / camera.zoom
+        ball.copy(near.geometry.boundingSphere!).applyMatrix4(near.matrixWorld)
+        const waited = (performance.now() - since) / 1000
+        if (!unseen(distance, reachOf(site), view.intersectsSphere(ball), moved, waited)) continue
+        arrived.splice(i, 1)
+        lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
+        lod.addLevel(near, 0, 0.08)
+        // A still view has to be drawn again.
+        if (distance < reachOf(site)) window.dispatchEvent(new Event('picture'))
+      }
+    }
+  }
+  const fetchAll = async () => {
+    for (let name = nearest(); name; name = nearest()) {
+      try {
+        const cast = await fetchCast(name, pictures).catch(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5000))
+          return fetchCast(name, pictures)
+        })
+        // Drawing by itself asks for both.
+        cast.near.computeBoundingBox()
+        cast.near.computeBoundingSphere()
+        const own = stock.get(name)!
+        for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
+          const [to, from] = [own[key], cast[key]]
+          if (!to || !from) continue
+          to.source = from.source
+          to.onUpdate = () => {
+            to.onUpdate = null
+            ;(to.image as ImageBitmap).close()
+          }
+          to.needsUpdate = true
+          await frame()
+          renderer.initTexture(to)
+        }
+        for (const late of waiting) {
+          if (late.site.cast !== name) continue
+          late.near.geometry = cast.near
+          await prepare(late.near)
+          arrived.push({ late, since: performance.now() })
+        }
+      } catch (error) {
+        console.warn('A statue keeps its light shape: ' + name, error)
+      }
+    }
+  }
+  const all = Promise.all(Array.from({ length: 4 }, fetchAll)).then(() => (fetching = false))
+  await Promise.all([all, admit()])
 }

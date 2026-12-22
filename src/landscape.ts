@@ -3,13 +3,15 @@ import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
+import { albertQuay } from './albert/lowQuay.ts'
+import { mooredBoats } from './boats/moored.ts'
+import { belowAvenue, reach } from './albert/quayPlan.ts'
 import { albertTrees } from './gates/albertTrees.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { maubourgClearing } from './gates/plan.ts'
 import { victorClearing } from './gates/victorPlan.ts'
 import { clearStems, oldTree } from './outer/oldTree.ts'
 import { court } from './south/gardenSites.ts'
-import { lowerQuay } from './albert/quay.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -31,6 +33,7 @@ import { standards } from './clippedCrown.ts'
 import { primaveraTrees } from './primaveraSites.ts'
 import { primaveraDetails } from './primavera.ts'
 import { treeLight } from './treeLight.ts'
+import { trimmed } from './treeTrim.ts'
 import { britishPots } from './britainGarden.ts'
 import { pomonePots, pomoneTree, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
@@ -64,6 +67,7 @@ import {
   inStation,
   northApron,
   farBank,
+  underTerraces,
   farWest,
   lowerQuayRun,
   westApron,
@@ -196,9 +200,9 @@ function southwestLanding() {
   }
   relief('poiret-bank', () => strip(false), 0, -9, 0, 1, 3.12, 1, 0xcbbca3)
   relief('poiret-lip', () => strip(true), 0, -6.25, 0, 1, 0.52, 1, trim)
-  // A45420S. Preserve the two braced members and three breaks. The
+  // A45420S. Two braced members with breaks. The
   // foot straps follow the crossfall where the narrower quay meets it.
-  function barrier(a: number, b: number, n: number, join = false) {
+  function barrier(a: number, b: number, n: number) {
     const length = b - a,
       tilt = westEdge(b) - westEdge(a)
     const mid = (a + b) / 2
@@ -213,7 +217,7 @@ function southwestLanding() {
         0x9d8f77,
         (Math.atan2(tilt, length) * 180) / Math.PI,
       )
-    for (let i = join ? 1 : 0; i <= n; i++) {
+    for (let i = 0; i <= n; i++) {
       const x = a + (length * i) / n
       const z = westEdge(x) + 0.86
       const h = (d: number) => -5.88 - 0.32 * T.MathUtils.clamp(d, 0, 0.5)
@@ -233,9 +237,11 @@ function southwestLanding() {
   }
   barrier(-74.58, -63.2, 7)
   barrier(-61.45, -43.47, 11)
-  barrier(-112.8, edgeKnots[2], 18)
-  barrier(edgeKnots[2], -76.4, 4, true)
-  barrier(-126.2, -114.8, 7)
+  // Open at the two gangways of Amours.
+  barrier(-112.8, -106.4, 4)
+  barrier(-104.4, edgeKnots[2], 13)
+  barrier(-79.9, -76.4, 2)
+  // Not in May: A73765X shows the coping bare beside Délices.
 
   const { start, end, back } = westApron
   const middle = (start + end) / 2,
@@ -291,24 +297,6 @@ function southwestLanding() {
   for (let i = -870; i < end; i += 8) if (i >= start) box(i, 0, back, 0.75, 1.35, 0.75, cream)
 }
 
-// Ends of the lower quay along the bank line, which leans a sixth of a degree against
-// the plate it was read from. The wall itself is a wedge between the two.
-function lowerQuayGround(depth: number) {
-  const [a, b] = lowerQuayRun,
-    { floor } = lowerQuay
-  // From the wall back to the street, top of the trees' strip. Each step follows the wall.
-  const n = 8,
-    run = (b - a) / n
-  const wallAt = (x: number) => 21.76 + (x + 445) * -0.00297
-  for (let i = 0; i < n; i++) {
-    const x = a + (i + 0.5) * run,
-      z = -wallAt(x)
-    groundBox(x, -10, z / 2, run, 10 + floor, -z, bankTones)
-    groundBox(x, -10, (z - 0.3 - depth) / 2, run, 9.996, depth + z - 0.3, bankTones)
-  }
-  // The masonry over it is square to the plate.
-  quayBox((a + b) / 2, -9, -0.4, b - a, 9.01 + floor, 1.46, 0xb9a482)
-}
 // The low platform west of the bridge: its worn edge, the street wall behind
 // and the two tram tracks that ran between them.
 function westPlatform() {
@@ -361,6 +349,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (let i = 2; i < 116; i++) rnd()
   }
 
+  albertQuay()
+  mooredBoats()
   carrouselDrum()
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
@@ -400,10 +390,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           bankTones,
         )
       } else {
+        // Between two of these ends the bank has its own low quay, see albert/lowQuay.ts.
         // The street stops at the wall above the tram, and covers its two mouths.
         const { start, street, end } = farBank
         for (const [a, b, d] of [
-          [-landWest, start - 10, depth],
+          [-landWest, reach.west, depth],
+          [reach.west, reach.east, 55],
+          [reach.east, start - 10, depth],
           [start - 10, start, 23.5],
           [start, end, street + 0.3],
           [end, end + 10, 23.5],
@@ -449,7 +442,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         for (const [a, b] of [
           [-landWest, quayWest],
           [quayEast, farWest.start],
-          [northApron.end, farBank.start],
+          [underTerraces.end, farBank.start],
         ]) {
           // The tram runs in under the last ten metres. See river/tramway.ts.
           const to = b === farBank.start ? b - 10 : b
@@ -457,7 +450,15 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
           quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
         }
-        lowerQuayGround(depth)
+        {
+          // The low platform under the terraces of Japan and Austria, and the wall behind it.
+          const a = northApron.end,
+            { end: b, back } = underTerraces
+          groundBox((a + b) / 2, -10, -(depth + back) / 2, b - a, 10, depth - back, bankTones)
+          quayBox((a + b) / 2, -9, -back / 2, b - a, 3.015, back + 0.02, 0xb9a482)
+          quayBox((a + b) / 2, -9, -back - 0.4, b - a, 8.98, 1.46, 0xb9a482)
+          quayBox(b + 0.4, -9, -back / 2, 0.86, 8.98, back, 0xb9a482)
+        }
         {
           const { back, end } = farBank,
             from = end + 10
@@ -488,7 +489,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           quayBox((a + b) / 2, -9, 0.4, b - a, 9, 1.46, 0xb9a482)
       const start = s > 0 ? westApron.start : farWest.start,
-        end = s > 0 ? eastApron.underHall : northApron.end
+        end = s > 0 ? eastApron.underHall : underTerraces.end
       if (s > 0) box((start - landWest) / 2, 0, 0, landWest + start, 1, 0.53, stone)
       else
         for (const [a, b] of [
@@ -539,7 +540,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           if (northeast) {
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else {
-            if (!landing || i - along < -127)
+            if (!landing || i - along < -138)
               box(i, -5.92, landing ? westEdge(i - along) + 0.8 : -s * 6, 0.37, 0.54, 0.4, dark)
           }
         }
@@ -557,7 +558,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         if (s < 0 && x > 335) trees.pop()
         // The roller coaster and its long front stand here (A45420S, A48036S).
         if (s > 0 && x < -180 && x > -480) trees.pop()
-      } else if (open(x, z)) lamp(x, z)
+      }
+      // The terraces of Japan and Austria take the place of four of the lamps by the river.
+      else if (open(x, z) && !(s < 0 && x > 50 && x < 110)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565
@@ -589,7 +592,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     for (const z of [94, 142, 186, 219, 253, 282, 315, 357, 404, 445, 481]) {
       // The two June exposures show neither a triple lamp across the
       // garden at (7.7,142) nor one beside the fluted west end at x395.
-      if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
+      // A45532S has only trees where the globes of one at (12.6, 219) would show.
+      if ((s > 0 && (z === 142 || z === 219)) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
       // The ones by Studium Louvre and Lambert's western garden have a single lantern. See avenueLamps.ts.
       // Nor does the postcard of Christofle show one at its door.
@@ -669,6 +673,20 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
     return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
   }
+  // Beside the decorators' court stood lower, open trees of small leaves. A47983
+  // has sky over them towards the south, and the front of the court in clean
+  // sun. The air photograph of 24 May 1925 ends their crowns at x 64.
+  const courtGrove = (t: Planting): Planting => {
+    if (t.x < 64 || t.x > 125 || t.z < 434 || t.z > 495) return t
+    const [dx, dz] = [t.x - 38.3, t.z - 445.2]
+    const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    // The skyline falls from left to right in the plate, as a slope from the eye.
+    const south = T.MathUtils.smoothstep(dz / dx, -0.1, 0.06)
+    const seen = 1.7 + (0.285 - 0.055 * south) * (0.9 + 0.12 * vigour) * Math.hypot(dx, dz)
+    // Beyond the plate they grow back to the height of the rest.
+    const height = T.MathUtils.lerp(Math.min(seen, t.height), t.height, T.MathUtils.smoothstep(t.z, 472, 495))
+    return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -682,7 +700,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
     ...forecourtTrees(),
-    ...esplanadeTrees().map(oldElm).map(low),
+    ...esplanadeTrees().map(oldElm).map(low).map(courtGrove),
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,
@@ -721,16 +739,25 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       along = stationOf([t.x, t.z])
     return !t.lift && river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1
   }
+  // The rows from the station to the river road. A47096S has open sky over the
+  // gallery roof in front of them, and one low crown at its left end.
+  const underRoof = (t: Planting): Planting => {
+    if (t.x < 60 || t.x > 150 || t.z < 60 || t.z > 100 || fitted.includes(t)) return t
+    const shown = Math.hypot(t.x - 73.6, t.z - 96.8) < 1
+    const far = Math.hypot(t.x - 7.2, t.z - 171.2)
+    return { ...t, height: Math.min(t.height, 1.7 + (shown ? 0.112 : 0.08) * far) }
+  }
   const spare = (t: Planting) =>
     !housed(t) &&
     !reading(t) &&
     !hanging(t) &&
+    (t.lift !== undefined || !belowAvenue(t.x, t.z)) &&
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
-  trees.splice(0, trees.length, ...trees.filter(spare))
+  trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
-  const allTrees = trees.concat(gardens)
+  const allTrees = trimmed(trees.concat(gardens))
   treeLight(bank, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)

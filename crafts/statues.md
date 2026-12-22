@@ -10,9 +10,12 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 - **A scan is a true shape with a blank face.** Keep it for the broad form and add the sculptor's fine carving from sharp close-ups, as directions, never as a redrawn picture. `tools/sculpture/scan` does it. First used on Janniot's group. It is the surest way to keep a sculptor's own style.
 - **Carving on a wall.** `tools/sculpture/relief.py` solves a height for every point from the light and shade in the largest square-on plate, then `panel.py` packs it. It takes about a minute and wants 500 photo pixels or more across the panel.
 - **Beaten metal in raking light.** `tools/pomone_gate.py` adds two plates and averages the grain along the folds only, then sums the slopes across the light. First used on Pomone's gate.
+- **Several plates of the same low carving.** Lay them flat, match them to one another and average them before anything else. Three plates of West Africa's band of signs gave a cleaner surface than any single one, good enough to read by its light alone (`tools/africa.py`).
+- **One soft plate of cut-out figures.** Trace the outlines on the flattened plate under a centimetre grid, cut them with a clean edge, and let the plate's tone model only what lies inside. Draw no face or feature that the plate does not show.
 - **Figure seen from several sides.** Start from the sharpest photograph of the real piece. Build each body alone, then the head and hands alone at full resolution, pose them in the photograph without bending them, and join them into one skin. About two hours, mostly unattended.
-- **Pass rule.** Plain clay from 12 sides, close-ups of face, hands and feet, then the same in the scene. One bad view fails it. Matching the photograph proves only the photograph's side.
+- **Pass rule, for every new or changed statue, whoever makes it.** Draw the sheet of 20 views, have a fresh critic rank it beside the approved mother and child, and record the result. [The steps](../critique/statues/README.md). `npm run check:statues` fails without it. Look at the front alone first. Matching the photograph proves only the photograph's side.
 - **Reading a repeat through the grain.** Lay every repeat of a pattern over one another, folding mirrored halves, and average them. Then compare the result between photographs. It shows relief that no single repeat does. First used on the Gant tiles, then on the arches and piers of the bridge (`tools/sculpture/bridge_casts.py`).
+- **Heaps of fruit and flowers.** When a plate is too small to solve, measure where each large piece sits and join simple forms as distances in a fine grid (`tools/sculpture/arcade_fruit.py`). The fillets and the wear make it one casting. For ornament only, never for a figure.
 - **Tone.** Laying the plate's own local tone lightly over the stone made the largest single gain in a carving's crispness.
 
 The full recipe is in `tools/sculpture/README.md`.
@@ -57,6 +60,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 
 - 22 December 2026, 05:35 UTC, on version 3 of the mother and child: “It needs to look aesthetically good from all the perspectives. … If they're off even a little bit, it looks pretty horrible.”
 - 22 December 2026, 08:18 UTC, on version 5, rebuilt from the Marseille photograph: “the statue's looking much better. I think this is the sort of quality we should be aiming for all the statues in the entire simulation.”
+- 22 December 2026, 20:15 UTC, on the woman with the garland in the decorators' court: “decorators court sstatues look very off from a frontal perspective. make sure when you build stsatues you're checking perspectives and not just optimizing for the perspective of the comparison.”
 
 ## Tried and dropped
 

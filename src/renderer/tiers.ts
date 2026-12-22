@@ -173,10 +173,13 @@ export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
     recordTiers(shape, size, known.shapes)
     return known.shapes
   }
+  // The workshop measures the same copy a hair differently, and a hair can move a
+  // corner to the next cell. Round it off, so both make the same tiers.
+  const even = size.clone().multiplyScalar(1e4).round().divideScalar(1e4)
   const shapes = [shape]
   for (const cell of cells.slice(1)) {
     const last = shapes[shapes.length - 1]
-    shapes.push(simplify(last, cell, size) ?? last)
+    shapes.push(simplify(last, cell, even) ?? last)
   }
   recordTiers(shape, size, shapes)
   return shapes
