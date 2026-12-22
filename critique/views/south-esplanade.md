@@ -1354,6 +1354,70 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 2. The planting is unconvincing. The photograph has a dense dark clipped hedge, a solid narrow yew, feathery conifers and deep banks of round leaves; the scene has a see-through pale hedge, sparse large-leaved trees and separate leaf mounds.
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
 
+## A45557S
+
+**French gallery · Looking north** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45557S.webp" width="300" alt="Photograph A45557S"> | <img src="../../critique/pictures/A45557S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45557S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45557S/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 53 | 52 | 51 |
+
+**release 8, first look: 3.5 of 4 off**
+
+1. The left side is the wrong building. The photograph shows a pale brick house with a stepped gable, tiled roof, sign and shrubs; the scene has a huge blank beige wall and a plain brown block behind it.
+2. The view down the path is mostly blocked or changed by those walls. The photograph shows angular white canopies, a domed kiosk and a flag beyond the house; the canopies and flag are missing. A long row of chairs replaces the small loose group at lower left.
+3. The gallery sits too far right and its roof hides most of the tower, which stands clear with its dark balconies in the photograph; the camera seems misplaced. The near drainpipe also runs across the face of the post instead of standing free beside it, and extra seated statues appear by the wall.
+
+**release 11, round 1: 3.5 of 4 off**
+
+layout 3.5 · shape 3 · art 4 · materials 2.5 · planting 3.5 · light 2.5 · beauty 3
+
+1. The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
+2. The wine tower stands clear with its pergola, balcony and bay window on the right. In the scene the gallery roof hides that side.
+3. Left foreground: three loosely placed chairs, a round-backed metal one in front, and a tall feathery shrub bed. The scene has a row of a dozen like chairs and no bed.
+4. The gallery: a slim downpipe beside the pillar, linked ovals in the beam, a narrow straight shadow line under the eaves and an opening to a sunlit court. The scene has a fat pipe across the pillar, arched slots and deep scalloped brackets.
+5. End of the walk: white angular fins, a broad banded dome against a plain wall and a flag. The scene has none of the fins, and a ribbed dome on corrugated walls.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Wine tower behind the roof | fail | fail | The right wing is hidden behind the roof, and sprigs stick up from the tiles. |
+| Marble pillars and eaves | fail | fail | A fat black pipe runs down in front of the pillar. |
+| Painted wall and door | fail | fail | A ball-headed statue where the plate has a flat patterned wall. |
+| Brick gable at left | fail | fail | A blank beige slab with one faint seam. |
+| End of the walk | fail | fail | The white fins are missing and a brown box stands in their place. |
+| Chairs and gravel | fail | fail | About a dozen copies of one chair with almost no contact shadow. |
+| From 3 m: pillars | fail |  | Red dashes leak through a black strip inside the beam, and the ceiling is a blurred sheet. |
+| From 3 m: painted wall | fail |  | The figure has no face, and paint and marble are one flat print. |
+| From 2.5 m: chairs | fail |  | The chairs lie on top of the gravel. |
+
+**French gallery 8854191, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Fine striping or dotting covers the shaded surfaces: ceiling, cornice, door frame, tower and walls.
+2. A strip of sky shows between the beam and the ceiling, so the roof floats when seen from the side.
+3. The stepped blocks of the brick gable are blank grey boxes; the plate has carving on them. The bricks are a large tan and blue-grey patchwork where the plate has fine pale ones.
+4. The pillar marble is a sparse print of light flecks on near black with razor-sharp edges.
+5. The painted figure beside the door is smeared away and cut by a hard shadow, and the scalloped border round the door is missing.
+6. At the end of the walk the white angular fins, the flag and the statue seen through the gallery are missing, and a white slab stands on a roof.
+7. The hoop of the round-backed chair is made of straight pieces; its shadow stands apart from its feet.
+
+**esplanade 3eb74533, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The wall beside the door is another picture: blurred bright brown agate boards where the plate has dim pale figured stone, a symmetrical panel with a dark motif and a thin dark door frame with a drawn border
+2. Brick gable: the step blocks are blank and too wide, where the plate has carved leaf ornament; brick is a tidy flat pattern
+3. Pillar marble is a printed fleck pattern with ruler-sharp edges, and the dado below the wall is mirrored
+4. Through the arcade stands a blank wall and window instead of the fountain figure, railing and hedge
+5. The angular white fins and the flag at the end of the walk are missing; the hedge there is a cut box
+6. Open slit of sky between beam and ceiling seen from a few steps to the side
+7. Chair shadows are detached patches, and thin legs break into dots at walking distance
+8. The kerb is three clean separate boxes; the plate has low rough edging
+
+**Next:** The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
+
 ## A47092S
 
 **Diamond pavilion · Workshop windows** · matters 3 of 5
@@ -1598,57 +1662,6 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 1. The near vase at left is wrong. The photograph has a broad-shouldered vase with fine gold and dark zigzags, a band of diamonds and vertical ribs below, its base hidden by the hedge; the scene has a barrel shape with blurred white waves on a fully exposed grey plinth.
 2. The wall paintings are different pictures. The large one should be packed with cranes, a white tower and tangled machinery, and the next should show an arch and interior scenes; the scene has blurry rows of blocky figures under flat sky or a purple wall.
 3. The garden and ironwork are simplified. The photograph has solid beds of dark red foliage edged in yellow, a dark sunken pool and gates with ornate diamonds; the scene has loose pink and white flowers on flat green, pale blue water and gates with a plain V.
-
-## A45557S
-
-**French gallery · Looking north** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45557S.webp" width="300" alt="Photograph A45557S"> | <img src="../../critique/pictures/A45557S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45557S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45557S/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 53 | 52 | 51 |
-
-**release 8, first look: 3.5 of 4 off**
-
-1. The left side is the wrong building. The photograph shows a pale brick house with a stepped gable, tiled roof, sign and shrubs; the scene has a huge blank beige wall and a plain brown block behind it.
-2. The view down the path is mostly blocked or changed by those walls. The photograph shows angular white canopies, a domed kiosk and a flag beyond the house; the canopies and flag are missing. A long row of chairs replaces the small loose group at lower left.
-3. The gallery sits too far right and its roof hides most of the tower, which stands clear with its dark balconies in the photograph; the camera seems misplaced. The near drainpipe also runs across the face of the post instead of standing free beside it, and extra seated statues appear by the wall.
-
-**release 11, round 1: 3.5 of 4 off**
-
-layout 3.5 · shape 3 · art 4 · materials 2.5 · planting 3.5 · light 2.5 · beauty 3
-
-1. The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
-2. The wine tower stands clear with its pergola, balcony and bay window on the right. In the scene the gallery roof hides that side.
-3. Left foreground: three loosely placed chairs, a round-backed metal one in front, and a tall feathery shrub bed. The scene has a row of a dozen like chairs and no bed.
-4. The gallery: a slim downpipe beside the pillar, linked ovals in the beam, a narrow straight shadow line under the eaves and an opening to a sunlit court. The scene has a fat pipe across the pillar, arched slots and deep scalloped brackets.
-5. End of the walk: white angular fins, a broad banded dome against a plain wall and a flag. The scene has none of the fins, and a ribbed dome on corrugated walls.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Wine tower behind the roof | fail | fail | The right wing is hidden behind the roof, and sprigs stick up from the tiles. |
-| Marble pillars and eaves | fail | fail | A fat black pipe runs down in front of the pillar. |
-| Painted wall and door | fail | fail | A ball-headed statue where the plate has a flat patterned wall. |
-| Brick gable at left | fail | fail | A blank beige slab with one faint seam. |
-| End of the walk | fail | fail | The white fins are missing and a brown box stands in their place. |
-| Chairs and gravel | fail | fail | About a dozen copies of one chair with almost no contact shadow. |
-| From 3 m: pillars | fail |  | Red dashes leak through a black strip inside the beam, and the ceiling is a blurred sheet. |
-| From 3 m: painted wall | fail |  | The figure has no face, and paint and marble are one flat print. |
-| From 2.5 m: chairs | fail |  | The chairs lie on top of the gravel. |
-
-**French gallery 8854191, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. Fine striping or dotting covers the shaded surfaces: ceiling, cornice, door frame, tower and walls.
-2. A strip of sky shows between the beam and the ceiling, so the roof floats when seen from the side.
-3. The stepped blocks of the brick gable are blank grey boxes; the plate has carving on them. The bricks are a large tan and blue-grey patchwork where the plate has fine pale ones.
-4. The pillar marble is a sparse print of light flecks on near black with razor-sharp edges.
-5. The painted figure beside the door is smeared away and cut by a hard shadow, and the scalloped border round the door is missing.
-6. At the end of the walk the white angular fins, the flag and the statue seen through the gallery are missing, and a white slab stands on a roof.
-7. The hoop of the round-backed chair is made of straight pieces; its shadow stands apart from its feet.
-
-**Next:** The left side is another place. The photograph has a brick pavilion with a stepped gable, carved blocks, a tiled roof, an ornamental window, a sign and white bands. The scene has a blank beige slab and a plain brown box.
 
 ## A45579S
 

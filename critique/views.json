@@ -7340,6 +7340,32 @@
      "The hoop of the round-backed chair is made of straight pieces; its shadow stands apart from its feet."
     ],
     "holds": "The brick gable of Roubaix stands in its place with its sign and shrubs, and gallery, pipe, frieze and chairs follow the plate."
+   },
+   {
+    "release": "esplanade 3eb74533",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The wall beside the door is another picture: blurred bright brown agate boards where the plate has dim pale figured stone, a symmetrical panel with a dark motif and a thin dark door frame with a drawn border",
+     "Brick gable: the step blocks are blank and too wide, where the plate has carved leaf ornament; brick is a tidy flat pattern",
+     "Pillar marble is a printed fleck pattern with ruler-sharp edges, and the dado below the wall is mirrored",
+     "Through the arcade stands a blank wall and window instead of the fountain figure, railing and hedge",
+     "The angular white fins and the flag at the end of the walk are missing; the hedge there is a cut box",
+     "Open slit of sky between beam and ceiling seen from a few steps to the side",
+     "Chair shadows are detached patches, and thin legs break into dots at walking distance",
+     "The kerb is three clean separate boxes; the plate has low rough edging"
+    ],
+    "holds": "The bentwood chair is the plate's own model and is close to convincing, and the folding chairs have the right slats."
    }
   ],
   "pictures": [
