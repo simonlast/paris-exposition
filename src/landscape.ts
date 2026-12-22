@@ -6,6 +6,7 @@ import { outerClearing, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { cone, flowerBed, lawn } from './gardens.ts'
+import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
 import { quayBeds, quayShrubs } from './quayBeds.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
@@ -47,6 +48,7 @@ import {
   eastApron,
   inStation,
   northApron,
+  farBank,
   westApron,
   walkable,
 } from './model'
@@ -84,9 +86,19 @@ const bankTones = 0xcdc8c1
 // Carry the quay edge past plots 54 and 53 without a transverse end wall.
 const lowQuay = (a: number) => 1.5 + (a - 23) * 0.0065
 
+// Carry the upper parapet around the return rather than across the exit.
+function parapet(a: number, d: number, to: number, edge: number) {
+  const width = Math.hypot(to - a, edge - d)
+  const n = Math.ceil(width / 6)
+  group(a, 0, d, (Math.atan2(edge - d, to - a) * 180) / Math.PI, () => {
+    box(width / 2, -0.11, 0, width, 1.11, 0.53, stone)
+    for (let j = 0; j < n; j++) box((j * width) / n, -0.1, 0, 0.75, 1.45, 0.75, cream)
+  })
+}
+
 // The 1925 plan shows the open quay between the bridge and plot 54.
-// IGN cross sections constrain the footprint. The stair and the diagonal
-// behind the southeast plinth are represented by solid retaining faces.
+// IGN cross sections constrain the footprint. The diagonal behind the
+// southeast plinth is represented by a solid retaining face.
 function southeastLanding() {
   const { start, turn, step, end, lip, ledge, back } = eastApron
   groundBox((start + step) / 2, -9, (back + ledge) / 2, step - start, 9, back - ledge, bankTones)
@@ -104,7 +116,7 @@ function southeastLanding() {
     rear = lip + 0.05
   quayBox((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
-  box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xa99880)
+  box((eastApron.underHall - 18) / 2, -9, back / 2, eastApron.underHall + 18, 3.015, back, 0xcbbca3)
   groundBox(
     (end + eastApron.underHall) / 2,
     -9,
@@ -120,20 +132,11 @@ function southeastLanding() {
     quayBox(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
     quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
   })
-  // Carry the upper parapet around the return rather than across the exit.
-  function parapet(a: number, d: number, to: number, edge: number) {
-    const width = Math.hypot(to - a, edge - d)
-    const n = Math.ceil(width / 6)
-    group(a, 0, d, (Math.atan2(edge - d, to - a) * 180) / Math.PI, () => {
-      box(width / 2, -0.11, 0, width, 1.11, 0.53, stone)
-      for (let j = 0; j < n; j++) box((j * width) / n, -0.1, 0, 0.75, 1.45, 0.75, cream)
-    })
-  }
   box(start - 0.72, -0.11, lip, 1.46, 1.11, 0.53, stone)
   parapet(start, lip, turn, ledge)
   parapet(turn, ledge, step, ledge)
-  parapet(step, ledge, step, back)
-  parapet(step, back, end, back)
+  parapet(start - 0.4, back, end, back)
+  steps(1)
   parapet(end, back, end, 18.5)
 }
 
@@ -210,28 +213,8 @@ function southwestLanding() {
       const p: number[] = [],
         indices: number[] = []
       let stride = 0
-      const sections = [
-        [start - 0.01, -4.16],
-        [-130, -4.16],
-        [-115, -4.73],
-        [-105, -5.18],
-        [-100, -5.4],
-        [-85, -5.91],
-        [end + 0.01, -5.88],
-      ]
-      for (const [x, level] of sections) {
-        const dip = T.MathUtils.lerp(-6.21, -6.32, (x - start) / width)
-        const row = [
-          [0, -5.88],
-          [0.5, -6.04],
-          [5, dip + 0.02],
-          [6, dip],
-          [7, dip + 0.02],
-          [12, -6.04],
-          [13, -6.02],
-          [16, level],
-          [back + 0.01, level],
-        ]
+      for (const x of gradeRuns) {
+        const row = gradeRow(x)
         const n = row.length
         stride = 3 * n
         for (const [i, [z, y]] of row.entries()) {
@@ -333,6 +316,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
+        westTerrace(depth, bankTones, parapet)
+        steps(-1)
+        quayGarden()
         quayBeds()
         // The road side of the southwest curb falls below the backing
         // slab between 0.72 and 2.98 m from the bank. Recess this strip.
@@ -351,10 +337,21 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       } else {
         for (const [a, b] of [
           [-landWest, -68],
-          [northApron.end, landEast],
+          [northApron.end, farBank.start],
         ]) {
           groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
           quayBox((a + b) / 2, -9, -0.4, b - a, 9, 1.46, 0xb9a482)
+        }
+        {
+          const { start, back } = farBank,
+            run = landEast - start
+          groundBox(start + run / 2, -10, -(depth + back) / 2, run, 10, depth - back, bankTones)
+          quayBox((start + turn) / 2, -9, -back - 0.4, turn - start, 9, 1.46, 0xb9a482)
+          // The return wall beside the end of the low platform.
+          quayBox(start - 0.4, -9, -back / 2, 1.46, 9, back, 0xb9a482)
+          box((start + turn) / 2, 0, -back, turn - start, 1, 0.53, stone)
+          box(start, 0, -back / 2, 0.53, 1, back, stone)
+          for (const z of [0, -back]) box(start, 0, z, 0.75, 1.35, 0.75, cream)
         }
         const width = northApron.end - northApron.start
         quayBox(northApron.start + width / 2, -9, -depth / 2, width, 3.015, depth + 0.02, 0xb9a482)
@@ -387,11 +384,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       if (s < 0) box(start - 0.19, 0, -0.63, 0.46, 0.98, 1.234, stone)
-      box((end + turn) / 2, 0, 0, turn - end, 1, 0.53, stone)
+      const last = s > 0 ? turn : farBank.start
+      box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if ((i > 0 && i < end) || (s < 0 && i > -117.15 && i < -101.24)) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
-          box(i, 0, 0, 0.75, 1.35, 0.75, cream)
+          box(i, 0, s < 0 && i > farBank.start ? -farBank.back : 0, 0.75, 1.35, 0.75, cream)
       }
     })
     for (const k of both) {
@@ -418,14 +416,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
             projection(northApron.start),
             (slope * 180) / Math.PI,
             () => {
-              const run = Math.hypot(210, 5.5)
+              const run = farBank.start - northApron.start
               quayBox(run / 2, -9, -3.46, run, 3.015, 6.93, 0xb9a482)
               quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
             },
           )
         }
         for (let i = -101; i <= 103; i += 5) {
-          if (i < skip - 103) continue
+          if (i < skip - 103 || (northeast && along + i > farBank.start - 1)) continue
           if (northeast) {
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else if (upstream) {
@@ -442,7 +440,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const x = j * 15,
         // Move the three planted stations with the upper walk. Keep
         // their calls in order to preserve the other seeded crowns.
-        z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s * 62)
+        z = banks(x) + (s > 0 && x >= westApron.start && x < -104 ? 80 : s < 0 && x > 140 ? -86 : s * 62)
       if (open(x, z) && Math.abs(x) > 104) tree(x, z, 8 + rnd() * 6)
       else if (open(x, z)) lamp(x, z)
     }
@@ -559,6 +557,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
+  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...parkTrees().filter((t) => !outerClearing(t.x, t.z) && !near(trees, t)))
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.

@@ -1,7 +1,7 @@
-import { landEast, landWest, southTurn } from '../bridgeSurvey.ts'
+import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
 import type { Match } from '../matches'
-import { eastApron, northApron, westApron, type View } from '../model.ts'
+import { eastApron, farBank, northApron, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -88,8 +88,9 @@ const bankLight = `
     float u=(p.x+sun.x*t)*1.00498756+.02985112*side;
     float y=p.y+sun.y*t;
     vec2 gap=side<0.?${northGap}:${southGap};
-    // The straight southern wall ends before the turn to Concorde.
-    float run=min(min(${(landWest - 1).toFixed(1)}+u,(side<0.?${(landEast - 1).toFixed(1)}:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
+    // The southern wall ends before the turn to Concorde, and the northern
+    // one where the bank steps back beside the low platform.
+    float run=min(min(${(landWest - 1).toFixed(1)}+u,(side<0.?${(farBank.start - 1).toFixed(1)}:${(southTurn - 1).toFixed(1)})-u),max(gap.x-u,u-gap.y));
     return 1.-smoothstep(.01,.16,min(run,min(-y,y+9.)));
   }
 `
@@ -193,7 +194,7 @@ const siteLight = `
     if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
     s.z-=.06*siteTexel.z;
     vec2 r=siteTexel.xy*.15;
-    float a=6.2832*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
+    float a=.3927*quadCorner();
     vec2 k=vec2(cos(a),sin(a));
     return .2*(texture(siteMap,s)
       +texture(siteMap,vec3(s.xy+r*k,s.z))+texture(siteMap,vec3(s.xy-r*k,s.z))
@@ -214,6 +215,22 @@ export const sunEdges = [
 ]
 const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].radius : 0)).toFixed(4))
 const sunShadow = `
+  // The card shades pixels in blocks of two by two, and a derivative is the
+  // difference within a block. Each corner takes its own quarter of the samples,
+  // and the block then shares the mean. A turn that varied across the screen
+  // drew woven dots on plain walls instead.
+  float quadCorner(){
+    vec2 odd=mod(floor(gl_FragCoord.xy),2.);
+    return odd.x+2.*odd.y;
+  }
+  // Zero on one side of a difference hands the other side to every corner.
+  // This also holds where a card takes one difference for the whole block. The
+  // mean then covers two corners, still equal in all four.
+  float quadMean(float v){
+    vec2 odd=mod(floor(gl_FragCoord.xy),2.);
+    v=.5*(dFdx(odd.x*v)-dFdx((1.-odd.x)*v));
+    return .5*(dFdy(odd.y*v)-dFdy((1.-odd.y)*v));
+  }
   // Leaves set fewer. Their own texture hides the grain.
   #ifndef SUN_TAPS
   #define SUN_TAPS 16
@@ -223,7 +240,8 @@ const sunShadow = `
     vec3 s=q.xyz/q.w;
     s.z+=bias;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
-    float a=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    float corner=quadCorner();
+    float a=.39+.3927*corner;
     vec2 k=vec2(cos(a),sin(a)),j=vec2(-k.y,k.x);
     vec2 r=shadowSpan.x*vec2(.07);
     vec3 far=1.-vec3(
@@ -233,7 +251,7 @@ const sunShadow = `
     float wide=dot(far,vec3(${steps.join()}));
     float least=radius/size.x;
     if(wide<=0.){
-      r=vec2(.7*least);
+      r=vec2(.8*least);
       return .25*(texture(map,vec3(s.xy+r*k,s.z))+texture(map,vec3(s.xy-r*k,s.z))
         +texture(map,vec3(s.xy+r*j,s.z))+texture(map,vec3(s.xy-r*j,s.z)));
     }
@@ -241,9 +259,14 @@ const sunShadow = `
     float slope=clamp(dot(n,sun),.2,1.);
     s.z-=wide*sqrt(1.-slope*slope)/slope*shadowSpan.y;
     r=vec2(max(least,wide*shadowSpan.x));
+    // Each corner has a full disc of its own, turned and shifted to fall
+    // between the samples of the others.
+    a=vec4(0.,1.9,.95,2.85)[int(corner)];
+    float shift=vec4(.125,.625,.375,.875)[int(corner)];
+    k=vec2(cos(a),sin(a));
     float light=0.;
     for(int i=0;i<SUN_TAPS;i++){
-      light+=texture(map,vec3(s.xy+sqrt((float(i)+.5)/float(SUN_TAPS))*r*k,s.z));
+      light+=texture(map,vec3(s.xy+sqrt((float(i)+shift)/float(SUN_TAPS))*r*k,s.z));
       k=k*-.73737+vec2(-k.y,k.x)*.67549;
     }
     return light/float(SUN_TAPS);
@@ -265,7 +288,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: Retu
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], geometryNormal * mat3(viewMatrix), solarDirection)`
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
-      `mix(${near}, ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far}, ${fade})`,
+      `quadMean(mix(${near}, ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far}, ${fade}))`,
     )
   }
   const chunk = distant()

@@ -79,9 +79,10 @@ It draws 60 fixed stations at eye level, each along the path and at the nearest 
 
 1. Give the pictures to three or four fresh critics, a stretch each, with the brief below. They get no list of known faults.
 2. Look at every find yourself. Drop what is not there, and join the ones with one cause.
-3. Update [walk.md](walk.md): mark what was cured, add what is new, with its link, owner and rank. Send each owner their largest.
-4. Run `node tools/entrances.mjs`. Every public room that is built must be reachable on foot from outside. Then look from the threshold, both ways. Bring [rooms and doors](../docs/places/interiors.md) up to date.
-5. When a kind of fault keeps coming back and a script could see it, write a test for it.
+3. Look at the climbs, and at the site from above at 60, 120 and 300 m, for one question: does anything repeat? There must be no visible repeats from the air: no rows of equal spots, evenly spaced marks, square weave or stain that comes round again. Compare the ground with the air photographs of 24 May 1925.
+4. Update [walk.md](walk.md): mark what was cured, add what is new, with its link, owner and rank. Send each owner their largest.
+5. Run `node tools/entrances.mjs`. Every public room that is built must be reachable on foot from outside. Then look from the threshold, both ways. Bring [rooms and doors](../docs/places/interiors.md) up to date.
+6. When a kind of fault keeps coming back and a script could see it, write a test for it.
 
 > You are walking through a computer reconstruction of the 1925 Paris exposition. It should look like a real place on its most beautiful summer day, with nobody about. There is no photograph to compare with. Your job is to find whatever breaks the illusion.
 >

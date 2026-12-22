@@ -57,6 +57,8 @@ export type Planting = {
   exact?: boolean
   // Sheared into a wall that runs along the local x axis.
   wall?: boolean
+  // A thin crown of feathered leaves.
+  airy?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
   lift?: number
   // Inside closed canopy, where other crowns hide most of this one.
@@ -64,8 +66,10 @@ export type Planting = {
 }
 // A row is one species. Chestnuts line the Cours-la-Reine and the
 // esplanade (A45403, A45415, A45677). Elms stand along the south quay.
-export const treeForm = ({ x, z, angle, wall }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall'>) =>
-  wall
+export const treeForm = ({ x, z, angle, wall, airy }: Pick<Planting, 'x' | 'z' | 'angle' | 'wall' | 'airy'>) =>
+  airy
+    ? 4
+    : wall
     ? 3
     : z > 0 && z + 0.1 * x < 75 && Math.abs(x) > 40
       ? 2
