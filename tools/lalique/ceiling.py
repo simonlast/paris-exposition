@@ -37,7 +37,7 @@ END = int(np.log(6.6 / BOSS) / STEP)
 RIB, LIP = 20, 30
 ribs = {
     'a': [(1023.5, 3000), (1023.5, 540, 20), (1023.5, 492, 16), (1023.5, 452, 8)],
-    'b': [(1248.5, 3000), (1248.5, 600), (1251, 500), (1255, 440, 20), (1267, 390, 17), (1296, 348, 13), (1370, 308, 12), (1430, 287, 12), (1480, 275, 12), (1525, 271, 12), (1556, 277, 12), (1580, 290, 11)],
+    'b': [(1248.5, 3000), (1248.5, 600), (1251, 500), (1255, 440, 20), (1267, 390, 17), (1296, 348, 13), (1370, 308, 12), (1430, 287, 12), (1480, 275, 12), (1522, 271, 12)],
     'c': [(1473.5, 3000), (1473.5, 800), (1469, 660), (1477, 555), (1491, 475), (1511, 410), (1541, 361), (1581, 331), (1617, 313), (1643, 285), (1655, 235), (1653, 150), (1653, 60), (1653, -640)],
     'd': [(1698.5, 3000), (1698.5, 640), (1705, 540), (1716, 470), (1737, 400), (1747, 320), (1740, 230), (1726, 140), (1719, 60), (1717, -20), (1717, -640)],
 }  # fmt: skip
@@ -219,8 +219,15 @@ def drawn(points, half):
 def everything():
     """All lines of a quarter, and whether each is a rib or an edge."""
     lines = []
-    for k in ribs.values():
+    # Along the wall the second rib runs up again into the joint over the shaft.
+    joint = settle(np.array([[1604.0, 321.0, 12.0]]))[0]
+    for name, k in ribs.items():
         k = drawn(k, RIB)
+        if name == 'b':
+            a, b = k[-50], k[-36]
+            over = (b + joint) / 2 - [0, 13, 0]
+            end = smooth([tuple(m[:2]) for m in (a, b, over, joint)])
+            k = np.vstack([k[:-50], np.column_stack([end, np.full(len(end), 12.0)])])
         lines += [(k, True), (mirrored(k), True)]
     for m, w in edges:
         m = drawn(m, w)
@@ -303,8 +310,8 @@ def fields():
 def height(web, groove, body):
     """Out of the back of the glass, in steps of the flat picture."""
     s = -web
-    at = [-3.5, -1.2, 0, 1.2, 2.5, 4, 5.5, 9, 13, 20]
-    high = [-9, 7.0, 12.2, 13.4, 13.5, 12.7, 14.3, 16.4, 17.2, 17.4]
+    at = [-3.5, -1.2, 0, 1.2, 2.5, 5, 9, 13, 20]
+    high = [-9, 6.5, 10.8, 12.6, 13.8, 15.4, 16.7, 17.2, 17.4]
     return np.interp(s, at, high) + body - 2.2 * np.exp(-((groove / 1.7) ** 2))
 
 
@@ -319,7 +326,7 @@ def bed(a, r):
     """The same sheet with its sharp turn at the wall eased, more so toward the
     corners, where the shafts swing down in a wide bend."""
     e = HALF / np.cos(a)
-    wide = 0.1 + 0.32 * np.clip((e - HALF) / 1.2, 0, 1)
+    wide = 0.1 + 0.4 * np.clip((e - HALF) / 1.2, 0, 1)
     k = np.linspace(-1, 1, 41)
     weight = (1 - k**2) ** 2
     return sum(w * back(a, r + d * wide) for d, w in zip(k, weight)) / weight.sum()
@@ -416,9 +423,13 @@ def mesh():
         face = -face
     if ((n[f].sum(1) * face).sum(1) > 0).mean() < 0.5:
         n = -n
-    # How deep a point lies, for the shade that no light grid can hold.
+    # The light grid is too coarse for the web. Grooves lie in shade, and the
+    # sides of an opening catch the light of its pane, as the plate shows.
     deep = np.clip((gaussian_filter(np.maximum(high, 0), 5) - high) / 9, 0, 1)
-    shade = 1 - 0.32 * at(deep) - 0.16 * np.exp(-((at(groove) / 1.8) ** 2)) * (at(web) < -4)
+    side = np.clip((at(web) + 2.5) / 3, 0, 1)
+    shade = 0.9 - 0.3 * at(deep) * (1 - side) - 0.2 * np.exp(-((at(groove) / 1.8) ** 2)) * (at(web) < -4)
+    glazed = v[:, 1] + TOP > 446
+    shade += np.where(glazed, 0.1, -0.12) * side
     return where, n, np.clip(shade, 0, 1), f, (web, groove, high)
 
 

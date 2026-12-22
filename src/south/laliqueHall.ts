@@ -16,6 +16,7 @@ import {
   carved,
   half,
   plaster,
+  wallPaint,
 } from './laliqueCeiling.ts'
 import { horse, lowerSprig, upperSprig } from './laliquePress.ts'
 import { cloud, mix, shade } from './plumet.ts'
@@ -405,7 +406,7 @@ function flags() {
 function walls() {
   const parts: T.BufferGeometry[] = []
   const paint = (x: number, y: number, z: number) =>
-    shade(mix(0xd6ccb8, plaster, cloud((x + z) * 0.55, y * 0.45)), 0.97 + 0.03 * ease(0, 0.4, y))
+    shade(wallPaint(x, y, z), 0.97 + 0.03 * ease(0, 0.4, y))
   const face = (x0: number, x1: number, y0: number, y1: number, z = half) =>
     sheet(
       Math.max(1, Math.round((x1 - x0) * 3)),

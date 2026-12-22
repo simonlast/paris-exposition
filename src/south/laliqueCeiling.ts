@@ -31,7 +31,7 @@ export const roll = (r: number) =>
 
 type Carving = {
   place: Float32Array
-  normal: Float32Array
+  normal: Int8Array
   shade: Uint8Array
   index: Uint32Array
   // Foot and tip of a spray in the flat picture, size of a leaf, pairs of them.
@@ -54,12 +54,14 @@ export function carveCeiling(data: ArrayBuffer) {
   const spray = take(Float32Array, sprays * 6, 4),
     index = take(Uint32Array, faces * 3, 4),
     place = take(Int16Array, n * 3, 2),
-    normal = take(Int8Array, n * 3, 1),
+    facing = take(Int8Array, n * 3, 1),
     dark = take(Uint8Array, n, 1)
   if (at !== data.byteLength) throw Error('Trailing data in the ceiling pack')
   carving = {
     place: Float32Array.from(place, (v) => v / 5000),
-    normal: Float32Array.from(normal, (v) => v / 127),
+    normal: Int8Array.from({ length: n * 4 }, (_, i) =>
+      i % 4 < 3 ? facing[(i >> 2) * 3 + (i % 4)] : 0,
+    ),
     shade: dark,
     index,
     sprays: spray,
@@ -108,7 +110,7 @@ export function ceilingWeb(quarter: number) {
     color[i * 4 + 2] = Math.round(tone.b * 255)
   }
   g.setAttribute('position', new T.BufferAttribute(place.slice(), 3))
-  g.setAttribute('normal', new T.BufferAttribute(normal.slice(), 3))
+  g.setAttribute('normal', new T.BufferAttribute(normal.slice(), 4, true))
   g.setAttribute('color', new T.BufferAttribute(color, 4, true))
   g.setIndex(new T.BufferAttribute(index, 1))
   painted(placed(g, quarter))
@@ -122,17 +124,41 @@ function glass(x: number, y: number, out: number): V3 {
     r = Math.min(radius(y), edge(a) - 0.01)
   return [r * Math.sin(a), roll(r) - out * step * r, r * Math.cos(a)]
 }
-// Vault behind the plaster, from the last panes to the walls.
+// The vault behind the plaster turns into the wall in a hollow, wider toward the
+// corners. tools/lalique/ceiling.py lays the plaster on the same sheet.
+function hollow(a: number, r: number): V3 {
+  const e = edge(a),
+    wide = hollowed(e)
+  const sum: V3 = [0, 0, 0]
+  let whole = 0
+  for (let i = -10; i <= 10; i++) {
+    const k = i / 10,
+      w = (1 - k * k) ** 2,
+      R = r + k * wide,
+      q = Math.min(R, e)
+    sum[0] += w * q * Math.sin(a)
+    sum[1] += w * (roll(q) - Math.max(0, R - e))
+    sum[2] += w * q * Math.cos(a)
+    whole += w
+  }
+  return [sum[0] / whole, sum[1] / whole, sum[2] / whole]
+}
+const hollowed = (e: number) => 0.1 + 0.4 * clamp((e - half) / 1.2)
+export const wallPaint = (x: number, y: number, z: number) =>
+  mix(0xd6ccb8, plaster, cloud((x + z) * 0.55, y * 0.45))
 export function ceilingField(quarter: number) {
   const g = sheet(
     96,
-    14,
+    24,
     (u, v) => {
       const a = (u - 0.5) * 90 * turn,
-        r = rim(a) + (edge(a) + 0.02 - rim(a)) * v
-      return [r * Math.sin(a), roll(r), r * Math.cos(a)]
+        far = edge(a) + hollowed(edge(a)) + 0.02
+      // It slips behind the wall where the two run together.
+      const [x, y, z] = hollow(a, rim(a) + (far - rim(a)) * v)
+      const back = 1 + 0.0016 * v
+      return [x * back, y, z * back]
     },
-    (x, _y, z) => shade(mix(0xd5cdba, plaster, cloud(x * 2, z * 2)), 0.9),
+    (x, y, z) => shade(wallPaint(x, y, z), 0.88 + 0.12 * ease(0.3, 0, half - z)),
   )
   placed(g, quarter).name = 'indoors ceiling'
   return g
@@ -172,8 +198,8 @@ export function ceilingBoss() {
 
 // White glass with the day above it, drawn as bright as its paint. The light
 // bake lets the day through it, so keep a paint that agrees with that.
-const milk = (x: number, z: number) => mix(0xa39a83, 0xaea58d, cloud(x * 0.9 + 4, z * 0.9))
-const ochre = 0x85703f
+const milk = (x: number, z: number) => mix(0xa3977c, 0xae9f83, cloud(x * 0.9 + 4, z * 0.9))
+const ochre = 0x836a44
 // A spray: a stem with round leaves in pairs, each cupped and lying over the
 // next, as in the pane beside the second rib of the plate.
 function spray(foot: [number, number], tip: [number, number], size: number, pairs: number) {
@@ -227,13 +253,22 @@ function spray(foot: [number, number], tip: [number, number], size: number, pair
     g.setAttribute('color', new T.BufferAttribute(color, 4, true))
     return g
   }
-  const pitch = (long - size * 1.2) / Math.max(1, pairs - 1)
-  for (let i = pairs - 1; i >= 0; i--)
-    for (const side of [1, -1]) {
-      const s = size * 0.5 + i * pitch + (side > 0 ? 0 : pitch * 0.45)
-      const r = size * (0.94 + 0.1 * Math.sin(i * 5.1 + side + foot[0]))
-      parts.push(paint(leaf(s, side * r * 0.92, side * 0.7, r, 0.8 * (i % 2) + (side > 0 ? 0.4 : 0))))
-    }
+  // Small sprays carry two leaves on a twig, and fill their pane.
+  const twigs = size < 15 ? 2 : 1,
+    count = twigs > 1 ? Math.round(pairs * 1.4) : pairs
+  const pitch = (long - size * 1.2) / Math.max(1, count - 1)
+  for (let i = count - 1; i >= 0; i--)
+    for (const side of [1, -1])
+      for (let k = twigs - 1; k >= 0; k--) {
+        const s = size * 0.5 + i * pitch + (side > 0 ? 0 : pitch * 0.45) + k * size * 0.5
+        const r =
+          (twigs > 1 ? 0.8 : 1) * size * (0.94 + 0.1 * Math.sin(i * 5.1 + side + k * 2.3 + foot[0]))
+        parts.push(
+          paint(
+            leaf(s, side * r * (0.92 + 1.5 * k), side * 0.7, r, 0.8 * (i % 2) + (side > 0 ? 0.4 : 0)),
+          ),
+        )
+      }
   parts.push(paint(leaf(long, 0, 0, size * 0.9, 0.2)))
   const tones: number[] = []
   const stem = sheet(
@@ -249,7 +284,8 @@ function spray(foot: [number, number], tip: [number, number], size: number, pair
   parts.push(paint({ g: stem, tones }))
   return parts
 }
-export function ceilingPanes(quarter: number) {
+let panes: T.BufferGeometry | undefined
+function flatPanes() {
   const parts = [
     sheet(
       96,
@@ -267,7 +303,10 @@ export function ceilingPanes(quarter: number) {
     const [a, b, c, d, r, n] = sprays.subarray(i, i + 6)
     parts.push(...spray([a, b], [c, d], r, n))
   }
-  const g = placed(fuse(...parts), quarter)
+  return fuse(...parts)
+}
+export function ceilingPanes(quarter: number) {
+  const g = placed((panes ??= flatPanes()).clone(), quarter)
   g.name = 'lit ceiling'
   return g
 }
