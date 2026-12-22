@@ -222,38 +222,72 @@ HEAD = 106, 60  # row of the head at the axis, and its rise to the corners
 FOOT = np.array([[1.0, 1036], [0.83, 1070], [0.62, 1135], [0.42, 1215], [0.25, 1300], [0.12, 1380], [0.03, 1436], [0, 1448]])
 
 
-# The ribs of the panel, read by eye from the unfolded, mirrored plate (run this
+# Share of the panel that the carving takes within its frame.
+FIT = 0.917
+
+
+# The bands of the panel, read by eye from the unfolded, mirrored plate (run this
 # with --plate to see it). Right half only: distance from the axis, row, and half
-# the width of the rib there. Back ones first.
+# the width of the band there. Back ones first.
 RIBS = [
     # The leaves at the side, each with its tip at the border.
-    [(118, 868, 7), (172, 822, 21), (238, 770, 10)],
-    [(140, 790, 7), (188, 726, 21), (240, 668, 10)],
-    [(150, 742, 7), (186, 668, 21), (214, 612, 19), (240, 566, 9)],
-    [(158, 622, 7), (190, 556, 21), (240, 492, 9)],
-    [(126, 610, 7), (160, 520, 19), (190, 440, 21), (236, 372, 9)],
+    [(132, 838, 8), (182, 806, 13), (240, 752, 9)],
+    [(150, 742, 8), (190, 690, 13), (226, 640, 14), (244, 610, 8)],
+    [(164, 640, 8), (186, 606, 13), (206, 560, 13), (240, 540, 8)],
+    [(140, 610, 8), (164, 566, 14), (190, 520, 15), (214, 478, 14), (242, 462, 8)],
+    [(128, 566, 8), (146, 500, 14), (166, 446, 17), (196, 414, 16), (242, 404, 9)],
     # The plumes of the spray.
-    [(112, 560, 8), (134, 440, 23), (148, 330, 30), (176, 262, 29), (212, 226, 17), (226, 246, 8)],
-    [(84, 520, 8), (96, 400, 19), (108, 280, 28), (138, 178, 34), (188, 110, 23), (238, 78, 10)],
-    [(60, 440, 8), (64, 340, 19), (74, 240, 21), (100, 140, 22), (142, 62, 25), (158, 34, 19)],
-    [(26, 424, 8), (30, 340, 17), (38, 240, 22), (52, 140, 29), (72, 64, 33)],
-    # The bud in the middle, and the two eyes, each in its loop.
-    [(0, 392, 7), (0, 318, 15), (0, 262, 5)],
-    [(8, 590, 5), (10, 548, 8), (18, 514, 10), (38, 496, 11), (58, 510, 11), (62, 538, 9), (46, 556, 6)],
-    # The upper scroll, two and a half turns, and the reeds beside it.
-    [(16, 720, 6), (24, 650, 8), (52, 606, 13), (110, 588, 17), (164, 616, 17), (184, 672, 16), (164, 726, 15), (116, 746, 13),
-     (74, 728, 12), (58, 688, 11), (74, 652, 11), (108, 640, 11), (132, 662, 10), (124, 690, 11)],
-    [(6, 640, 5), (10, 720, 7), (26, 790, 8), (46, 862, 6)],
-    [(18, 660, 4), (26, 726, 7), (44, 790, 8), (68, 856, 6)],
-    [(34, 680, 4), (42, 736, 7), (62, 792, 8), (90, 846, 6)],
+    [(112, 300, 8), (124, 212, 15), (142, 150, 17), (176, 96, 17), (240, 70, 12)],
+    [(108, 540, 9), (116, 460, 16), (124, 380, 18), (138, 310, 19), (164, 252, 19), (200, 228, 17), (242, 236, 9)],
+    [(84, 470, 9), (88, 380, 17), (98, 290, 20), (112, 200, 20), (132, 120, 20), (164, 40, 18)],
+    # The loop round each eye, then the inner plume. It runs down into a strap that
+    # crosses its twin on the axis and rolls up into the upper scroll.
+    [(26, 352, 9), (54, 440, 10), (78, 470, 11), (84, 520, 11), (72, 570, 10), (52, 596, 9)],
+    [(-14, 520, 12), (0, 490, 12), (14, 462, 12), (29, 415, 12), (31, 362, 13), (42, 300, 17), (54, 230, 22), (62, 150, 24), (64, 60, 24)],
+    [(28, 552, 9), (29, 600, 12), (24, 650, 13), (22, 700, 14), (32, 760, 16), (56, 812, 17), (98, 852, 18), (150, 860, 18), (200, 890, 18), (226, 940, 17),
+     (216, 994, 17), (172, 1026, 18), (124, 1022, 17), (92, 990, 15), (90, 948, 14), (116, 926, 14), (144, 940, 14), (146, 966, 13), (128, 974, 12)],
+    [(-14, 460, 12), (0, 490, 12), (16, 524, 12), (34, 566, 13), (66, 594, 15), (112, 596, 17), (156, 624, 18), (168, 674, 17), (144, 716, 16),
+     (100, 730, 15), (68, 706, 14), (64, 668, 12), (88, 652, 11), (116, 662, 11), (122, 686, 10), (106, 698, 9)],
     # The reeds of the foot.
-    [(76, 1066, 4), (82, 1110, 8), (62, 1186, 5)],
-    [(44, 930, 5), (44, 1060, 10), (36, 1190, 8), (14, 1300, 4)],
-    [(16, 926, 7), (15, 1080, 11), (12, 1240, 8), (0, 1370, 4)],
-    # The lower scroll springs from the band that ties the two together.
-    [(20, 932, 4), (62, 888, 9), (142, 868, 17), (204, 906, 18), (224, 964, 18), (202, 1024, 18), (146, 1052, 17), (92, 1036, 15),
-     (68, 988, 14), (74, 942, 13), (106, 914, 12), (140, 930, 11), (146, 962, 11), (124, 978, 14)],
+    [(76, 1056, 5), (80, 1100, 9), (62, 1176, 5)],
+    [(54, 1040, 6), (52, 1120, 10), (36, 1230, 7), (20, 1300, 4)],
+    [(24, 842, 8), (30, 940, 13), (28, 1080, 12), (18, 1220, 9), (6, 1330, 4)],
+    [(0, 960, 6), (0, 1080, 10), (0, 1230, 8), (0, 1370, 4)],
 ]
+
+
+# Where the panel is cut right down, read from the same plate: closed outlines of
+# the right half, as distance from the axis and row.
+POCKETS = [
+    [(-9, 60), (17, 62), (20, 110), (17, 170), (9, 240), (-3, 284)],
+    [(82, 62), (120, 46), (110, 80), (98, 94)],
+    [(176, 40), (240, 8), (240, 60), (206, 63)],
+    [(232, 104), (239, 140), (216, 186), (176, 224), (157, 222), (162, 194), (186, 146), (210, 112)],
+    [(214, 308), (240, 296), (240, 394), (214, 400), (195, 372), (198, 336)],
+    [(-18, 448), (0, 427), (18, 448), (0, 470)],
+    [(34, 488), (52, 479), (72, 486), (72, 518), (57, 548), (43, 526)],
+    [(-21, 584), (0, 545), (21, 584), (10, 616), (0, 644), (-10, 616)],
+    [(240, 545), (240, 607), (216, 602), (212, 574)],
+    [(240, 630), (240, 724), (214, 718), (202, 690), (220, 652)],
+    [(50, 741), (82, 752), (122, 748), (104, 768), (72, 772), (55, 764)],
+    [(-14, 790), (0, 760), (14, 790), (29, 836), (14, 858), (-14, 858), (-29, 836)],
+    [(-9, 886), (0, 872), (9, 886), (7, 920), (0, 948), (-7, 920)],
+    [(240, 798), (240, 874), (212, 868), (198, 842)],
+    [(110, 897), (150, 885), (185, 900), (205, 936), (197, 976), (172, 994), (163, 977), (178, 944), (163, 915), (132, 907)],
+    [(59, 928), (70, 960), (73, 1010), (66, 1048), (53, 1040), (50, 980)],
+    [(190, 1036), (148, 1092), (100, 1172), (60, 1256), (28, 1334), (0, 1378), (-6, 1366), (22, 1300), (48, 1226), (82, 1146), (120, 1080), (160, 1044)],
+]
+
+
+def pockets(shape, k):
+    """How far each point lies inside a pocket, in units."""
+    half = np.zeros(shape, np.uint8)
+    for points in POCKETS:
+        ring = curve([(x, y, 1) for x, y in points + points[:1]])[:, :2]
+        cv2.fillPoly(half, [np.int32(np.round((ring + [WIDE / 2, 0]) * k * 16))], 1, cv2.LINE_8, 4)
+    half[:, : shape[1] // 2] = 0
+    out = np.maximum(half, half[:, ::-1])
+    return cv2.distanceTransform(out, cv2.DIST_L2, 5) / k
 
 
 def curve(points):
@@ -268,8 +302,8 @@ def curve(points):
 
 
 def ribbed(ground, k):
-    """Lay the ribs over the ground. Each has a rolled edge, a groove down its
-    middle, and a cut round it where it crosses the one behind."""
+    """Lay the bands over the ground. They are broad and gently rounded, with
+    a turned edge and a cut round them where they cross."""
     from scipy.spatial import cKDTree
     high, wide = ground.shape
     y, x = np.mgrid[0:high, 0:wide] / k
@@ -279,20 +313,25 @@ def ribbed(ground, k):
     for n, points in enumerate(RIBS):
         line = curve(points)
         # No two strokes of a modelling tool are quite alike.
-        line[:, 2] *= 1 + 0.07 * np.interp(np.arange(len(line)), np.arange(0, len(line) + 45, 45), hand.normal(size=len(range(0, len(line) + 45, 45))))
+        knots = np.arange(0, len(line) + 45, 45)
+        waver = np.interp(np.arange(len(line)), knots, hand.normal(size=len(knots)))
+        line[:, 2] *= (1.14 if n > 8 else 1.06) * (1 + 0.04 * waver)
+        ends = line[[0, -1]].copy()
+        line = cv2.GaussianBlur(line, (1, 0), sigmaX=0.1, sigmaY=14, borderType=cv2.BORDER_REPLICATE)
+        line = np.vstack([ends[:1], line, ends[1:]]).astype(np.float32)
         far = line[:, 2].max() + 8
         near = (a > line[:, 0].min() - far) & (a < line[:, 0].max() + far) & (y > line[:, 1].min() - far) & (y < line[:, 1].max() + far)
         away, at = cKDTree(line[:, :2]).query(np.c_[a[near], y[near]], distance_upper_bound=far)
         at = np.minimum(at, len(line) - 1)
         half = line[at, 2]
         t = np.minimum(away / half, 2)
-        roll = np.sqrt(np.clip(1 - np.clip((t - 0.74) / 0.26, 0, 1) ** 2, 0, 1))
-        groove = np.where((half > 9) & (n % 2 == 0), np.exp(-((away / 2.1) ** 2)), 0)
-        top = 13 + 0.42 * half + 6 * np.linspace(0, 1, len(line))[at] * (n > 9)
+        roll = np.sqrt(np.clip(1 - np.clip((t - 0.84) / 0.16, 0, 1) ** 2, 0, 1))
+        groove = np.where((half > 13), np.exp(-((away / 2.1) ** 2)), 0)
+        top = 20 + 0.55 * half + 5 * (n > 8) + 5 * np.linspace(0, 1, len(line))[at] * (n > 8)
         now = h[near]
         cut = np.clip((away - half) / 3.5, 0, 1)
-        behind = np.where(away < half + 3.5, np.minimum(now, 1 + (now - 1) * cut), now)
-        h[near] = np.where(t < 1, np.maximum(top * roll * (1 - 0.42 * np.minimum(t, 1) ** 2) - 6 * groove, np.minimum(behind, 4)), behind)
+        behind = np.where(away < half + 3.5, np.minimum(now, 4 + (now - 4) * cut), now)
+        h[near] = np.where(t < 1, np.maximum(top * roll * (1 - (0.36 * np.minimum(t, 1) ** 2 if n > 8 else 0.5 * np.minimum(t, 1))) - (2 * groove if n > 8 else 0), np.minimum(behind, 4)), behind)
     return h
 
 
@@ -350,14 +389,39 @@ def drop():
     crop = np.s_[PAD : PAD + TALL + 14, PAD : PAD + WIDE]
     big = lambda z: cv2.resize(z[crop].astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
     b = blur(q, 3)
-    ground = big(2 + chisel(-b - 0.3, 0, MM, 12, 6, 500, 1.5) + 1.5 * np.clip(blur(q, 6), -1, 1))
+    ground = big(7 + 3 * np.clip(blur(q, 6), -1, 1))
     h = ribbed(ground, k)
-    inn = big(inn)
-    fillet = np.sqrt(np.clip(1 - abs(inn - 9) / 9, 0, 1)) * 20
-    h = np.maximum(h * np.clip((inn - 13) / 5, 0, 1), fillet)
+    # Between the bands the panel is cut right down.
+    inside_pocket = pockets(h.shape, k)
+    h = h * np.exp(-inside_pocket / 1.6)
     h = blur((h + h[:, ::-1]) / 2, 0.8)
     grain = big(q - b)
+    grain = (grain + grain[:, ::-1]) / 2
+    # All this is the carving within the frame. In Rol 753 it takes 189 of the
+    # 206 pixels across. The frame goes round it, and is thicker at the head.
+    fit = np.float32([[FIT, 0, k * WIDE / 2 * (1 - FIT)], [0, FIT, k * (36 - 6 * FIT)]])
+    place = lambda z, rim: cv2.warpAffine(z.astype(np.float32), fit, h.shape[::-1], flags=cv2.INTER_LINEAR, borderValue=rim)
+    yy, xx = np.mgrid[0 : h.shape[0], 0 : h.shape[1]] / k
+    side = abs(xx - WIDE / 2 + 0.5 / k) / (WIDE / 2)
+    lower = np.interp(side, FOOT[::-1, 0], FOOT[::-1, 1]) - PAD
+    upper = HEAD[0] - PAD - HEAD[1] * side**2
+    panel = ((yy > upper) & (yy < lower)).astype(np.uint8)
+    panel[:, [0, -1]] = 0
+    edge = cv2.distanceTransform(panel, cv2.DIST_L2, 5) / k
+    broad = 23 + 15 * np.clip(1 - (yy - upper - 10) / 40, 0, 1)
+    across = np.clip(edge / broad, 0, 1.6)
+    crown = np.clip(1 - (yy - upper - 14) / 30, 0, 1)
+    frame = (36 + 12 * crown * np.sin(np.pi * np.clip(across, 0, 1)) ** 0.7) * np.clip(edge / 2.5, 0, 1) ** 0.5 * np.clip((1.08 - across) / 0.1, 0, 1) ** 0.5
+    frame -= 3 * (1 - crown) * np.exp(-(((across - 0.72) / 0.07) ** 2))
+    h, grain = place(h, 0), place(grain, 0)
+    h = np.where(across < 1.08, np.maximum(frame, 0), h)
+    # Beside the last reed the ground is cut down as far as the point.
+    h = np.where((across >= 1.08) & (h < 14), h * np.clip((1210 - yy) / 90, 0, 1), h)
+    h = h * (panel > 0)
+    h = np.where(edge < 7, blur(h, 2.6), blur(h, 0.8))
+    deep = np.clip(1 - h / 8, 0, 1) * (across > 1) * panel
     tone = crease(h, MM / k) * (1 + np.clip(grain, -1, 1) * 0.05)
+    tone = tone * (1 - 0.8 * blur(deep, 2)) * np.where((across < 1.05) & (panel > 0), 1.1 + 0.12 * crown, 1)
     return h, tone.astype(np.float32)
 
 
@@ -411,7 +475,9 @@ if __name__ == '__main__':
             g = cv2.remap(np.pad(g, ((0, 9), (0, 9)), mode='wrap'), xx * W / nx, yy * H / ny, cv2.INTER_LINEAR)
         else:
             low = 0
-            g = cv2.resize(blur(h, 12), (nx + 1, ny + 1), interpolation=cv2.INTER_AREA)
+# Kept shallow, or its facets catch the low sun as teeth.
+            solid = blur((h > 0).astype(np.float32), 24)
+            g = cv2.resize(0.4 * blur(h, 24) + 0.6 * 22 * solid, (nx + 1, ny + 1), interpolation=cv2.INTER_AREA)
         unit = float(g.max()) / 255
         data = base64.b64encode(np.round(g / unit).astype(np.uint8).tobytes()).decode()
         text += (

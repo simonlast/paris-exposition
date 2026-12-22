@@ -173,6 +173,7 @@ export function quayGarden() {
 // along the bank, and the profile inland from the river's edge.
 const strip = [
   [westApron.start - 0.01, -4.16],
+  [-140.01, -4.16],
   [-130, -4.16],
   [-115, -4.73],
   [-105, -5.18],
@@ -183,7 +184,7 @@ const strip = [
 export const gradeRuns = strip.map(([a]) => a)
 export function gradeRow(a: number): [d: number, y: number][] {
   const { start, end, back } = westApron
-  const dip = T.MathUtils.lerp(-6.21, -6.32, (a - start) / (end - start))
+  const dip = T.MathUtils.lerp(-6.21, -6.32, Math.max(0, (a + 140) / (end + 140)))
   const level = strip.find(([run]) => run === a)![1]
   return [
     [0, -5.88],
@@ -218,9 +219,10 @@ function graded(a: number, d: number) {
 
 // A45420S has tall loose trees on the lower quay itself, before the dark wall,
 // and more along the street above. The straight-down photograph gives the
-// canopy: x -137 to -98 over the whole quay, then one row by the wall to -76.
+// canopy: x -137 to -98 over the quay, then one row by the wall to -76. The
+// row by the river stops short of the carousel, which A45420S sees whole.
 export const quayGrove: Planting[] = [
-  { d: 8.4, from: -137, to: -99, step: 7 },
+  { d: 8.4, from: -119, to: -98, step: 7 },
   { d: 14.2, from: -134, to: -96, step: 6.6 },
   { d: 17.6, from: -93, to: -76, step: 6.2 },
   { d: 24.3, from: -136, to: -76, step: 8 },

@@ -66,8 +66,8 @@ test('A click finds the way down to the quay', () => {
   }
 })
 test('A click from the air lands on the quay itself', () => {
-  // Straight down over the quay below the south-western stairs.
-  const v = { x: -55, z: 50, y: 60, yaw: 180, pitch: -75 }
+  // Down onto the quay between the south-western stairs and the posts of plot 55.
+  const v = { x: -48, z: 50, y: 60, yaw: 180, pitch: -75 }
   const hit = look(v, 0, 0, 55, 1.6)
   const to = landing(v, hit)
   assert.ok(standHeight(hit.x, hit.z) < -5.5, JSON.stringify(hit))

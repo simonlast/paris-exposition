@@ -3,7 +3,7 @@ import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
-import { treeHabit } from './treeMaterial.ts'
+import { dapple, treeHabit } from './treeMaterial.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
@@ -51,7 +51,9 @@ const widthAt = (outline: Outline, t: number) => {
 const leafArea = [0.44, 0.33, 0.16, 0.16]
 // Centre of that area and its spread, across the stalk and along it.
 const leafReach = [[0, 0.19, 0.17, 0.14], [0, 0.35, 0.15, 0.22], [0, 0.32, 0.1, 0.2], [0.01, 0.55, 0.16, 0.25]]
-export function leafShape(kind: Blade, species: number): Shape {
+// `whole` gives a leaflet across the street both its halves. The shadows and the
+// far trees make do with one.
+export function leafShape(kind: Blade, species: number, whole = false): Shape {
   const s: Shape = { position: [], normal: [], rib: [], along: [], index: [] }
   const put = (x: number, y: number, z: number, nx: number, ny: number, rib: number, along = 0.5) => {
     s.position.push(x, y, z)
@@ -125,7 +127,9 @@ export function leafShape(kind: Blade, species: number): Shape {
         return put(x * (out + fold * Math.sin(pitch)) + y * half * w, y * (out + fold * Math.sin(pitch)) - x * half * w, fold * Math.cos(pitch) - down, nx / nz, ny / nz, side, t)
       }
       if (plain) {
-        s.index.push(hub, at(0.76, 1), at(1, -0.45))
+        const tip = at(1, whole ? 0 : -0.45)
+        s.index.push(hub, at(0.76, whole ? 0.82 : 1), tip)
+        if (whole) s.index.push(hub, tip, at(0.76, -0.82))
         continue
       }
       const root = at(0, 0), tip = at(1, 0)
@@ -166,7 +170,7 @@ export function leafShape(kind: Blade, species: number): Shape {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
       star: species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
-      fan: [[5, 1.5, 1.25], [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
+      fan: [[5, 1.5, 1.25], whole ? [5, 1.3, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
     }[kind]
     // The end leaflet and pairs spaced evenly down the stalk.
     const pairs = (leaflets[species].length - 1) / 2, some = Math.min(pairs, (many - 1) / 2)
@@ -178,6 +182,19 @@ export function leafShape(kind: Blade, species: number): Shape {
       const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
+      if (species === 1 && (kind === 'star' || whole)) {
+        // An elm leaf is oval with a point, folded along its midrib.
+        const at = (t: number, w: number) => {
+          const side = Math.sign(w), fold = 0.3 * half * Math.abs(w)
+          return put(px + x * length * t + y * half * w, py + y * length * t - x * half * w, fold - drop * t * t, x * hang * t - 0.4 * side * y, y * hang * t + 0.4 * side * x, side, t)
+        }
+        const root = at(0, 0), tip = at(1, 0)
+        for (const side of [1, -1]) {
+          const rim = [root, ...(kind === 'star' ? [at(0.3, 0.92 * side), at(0.68, 0.8 * side)] : [at(0.42, side)]), tip]
+          for (let i = 1; i + 1 < rim.length; i++) side > 0 ? s.index.push(root, rim[i], rim[i + 1]) : s.index.push(root, rim[i + 1], rim[i])
+        }
+        continue
+      }
       const root = put(px, py, 0, 0, 0, 0.3)
       const right = put(px + x * length * 0.6 + y * half, py + y * length * 0.6 - x * half, -0.4 * drop, y * 0.35 + x * hang, -x * 0.35 + y * hang, 0.7)
       const left = put(px + x * length - y * half * 0.35, py + y * length + x * half * 0.35, -drop, -y * 0.3 + x * hang, x * 0.3 + y * hang, 0.7)
@@ -186,10 +203,11 @@ export function leafShape(kind: Blade, species: number): Shape {
   }
   const blades = s.index.length
   if (kind === 'fine' || (!species && kind === 'star')) {
-    // The stalk, back towards the twig, round and swollen at its foot up close.
+    // The stalk, back towards the twig and nearly level while the leaf hangs
+    // from its end, round and swollen at its foot up close.
     if (kind === 'fine') {
       const ring = (y: number, z: number, r: number, x = 0) => [0, 1, 2].map((k) => put(x + r * Math.cos(2.094 * k + 0.5), y, z + r * Math.sin(2.094 * k + 0.5), 1.5 * Math.cos(2.094 * k + 0.5), 0, 2))
-      const rings = [ring(0.01, 0, 0.011), ...(species ? [ring(-0.25, 0.035, 0.009), ring(-0.5, 0.11, 0.011), ring(-0.58, 0.14, 0.02)] : [ring(-0.12, -0.012, 0.0085, 0.012), ring(-0.3, 0, 0.008, 0.03), ring(-0.52, 0.045, 0.0085, 0.036), ring(-0.72, 0.12, 0.01, 0.022), ring(-0.84, 0.185, 0.013, 0.006), ring(-0.88, 0.21, 0.02)])]
+      const rings = [ring(0.01, 0, 0.011), ...(species ? [ring(-0.25, 0.035, 0.009), ring(-0.5, 0.11, 0.011), ring(-0.58, 0.14, 0.02)] : [ring(-0.12, -0.02, 0.0085, 0.012), ring(-0.3, -0.075, 0.008, 0.03), ring(-0.52, -0.165, 0.0085, 0.036), ring(-0.7, -0.265, 0.01, 0.022), ring(-0.8, -0.325, 0.013, 0.006), ring(-0.83, -0.345, 0.02)])]
       for (let j = 1; j < rings.length; j++)
         for (let k = 0; k < 3; k++) {
           const [a, b, c, d] = [rings[j - 1][k], rings[j - 1][(k + 1) % 3], rings[j][k], rings[j][(k + 1) % 3]]
@@ -199,7 +217,7 @@ export function leafShape(kind: Blade, species: number): Shape {
     }
     const a = put(0.014, 0, 0, 0, 0, 2),
       b = put(-0.014, 0, 0, 0, 0, 2),
-      c = put(0, -0.86, 0.2, 0, 0, 2)
+      c = put(0, -0.81, -0.335, 0, 0, 2)
     s.index.push(a, b, c)
   }
   return fitted()
@@ -445,13 +463,13 @@ const paint = `
   float order=17.*(vLeaf.z-.12*abs(vLeaf.y)-.05*vLeaf.y*vLeaf.y);
   order+=.42*step(0.,vLeaf.y)+.4*sin(8.7*vLeaf.z+41.*vLeaf.w+1.3*sign(vLeaf.y))+.16*sin(29.*vLeaf.z+97.*vLeaf.w);
   // Leaves too small to see blend into the round of the crown.
-  roundness=fixedRoundness>0.?fixedRoundness:clamp(.12+.085*log2(max(1.,vFar.x/5.)),.12,.6);
+  roundness=fixedRoundness>0.?fixedRoundness:clamp(.04+.13*log2(max(1.,vFar.x/12.)),.04,.6);
   near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar.x);
   // Dark, slightly blue upper face. Young leaves at the tips are lighter and
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.042,.084,.024), young=vec3(.11,.18,.034);
+  vec3 old=vec3(.042,.084,.024), young=vec3(.098,.168,.038);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Conifers are darker and bluer, with fresh ends.
   diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.6,.86),vec3(.9,.95,.9),smoothstep(.35,1.,vLeaf.w)),evergreen);
@@ -477,7 +495,7 @@ const paint = `
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.075,.03),.75*sharp*step(.8,self)*smoothstep(1.55,1.8,blot));
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
-    } else diffuseColor.rgb=vec3(.14,.175,.045);
+    } else diffuseColor.rgb=vec3(.095,.12,.036);
   }
   if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.062),.55);
 `
@@ -498,12 +516,17 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  float open=mix(.22,3.2,pow(vLeaf.x,1.15));
+  float open=mix(.2,3.2,vLeaf.x);
   // Far off, the shade between the leaves is finer than the few that are drawn.
   float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
   open*=shaded;
   #if NUM_DIR_LIGHTS > 0
-    float beamed=mix(.04,1.,smoothstep(0.,.42,vBeam));
+    // The baked depth is the chance that the sun reaches a leaf. Up close each
+    // leaf is lit or not, which leaves flecks of sun beside deep shade. Far off
+    // the few that are drawn stand for many.
+    float chance=.04+.46*fract(sin(vLeaf.w*733.1)*917.3)+.07*sin(11.*vLeaf.z+5.*vLeaf.y+90.*vLeaf.w);
+    float beamed=mix(.03,1.,mix(smoothstep(chance-.06,chance+.06,vBeam),smoothstep(0.,.42,vBeam),smoothstep(35.,110.,vFar.x)));
+    beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam),near*step(vLeaf.y,1.5));
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
@@ -511,21 +534,26 @@ const light = `
     reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
     reflectedLight.directSpecular*=beamed*.6;
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.5,1.75,.45);
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.8+.06+.9*glow*behind);
+    vec3 passing=diffuseColor.rgb*vec3(1.25,1.6,.45);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.35+.06+.8*glow*behind);
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
-  reflectedLight.indirectDiffuse*=open*green;
+  // In the shade a leaf takes its light from the gap it faces, and its foot
+  // lies under the next leaf, so that no two layers are of one green.
+  float upward=(vec4(normal,0.)*viewMatrix).y;
+  float apart=mix(.5,1.45,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
+  reflectedLight.indirectDiffuse*=open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
-    float layer=smoothstep(.06,.62,vLeaf.x)*(.55+.9*vLeaf.w);
-    vec3 through=mix(vec3(.7,.9,.36),vec3(5.2,5.8,1.9),layer*layer)*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
+    // Across a street no single leaf stands out from its cluster.
+    float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
+    vec3 through=mix(vec3(.7,.9,.36),mix(vec3(2.7,3.3,1.3),vec3(4.4,5.2,1.8),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.205,.205,.09)*envMapIntensity*smoothstep(.1,1.,beneath)*through;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
-  reflectedLight.indirectSpecular*=min(open*open,2.6)*(gl_FrontFacing?1.1:.5);
+  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?.8:.4);
 `
 type Pull = { picked?: number; veins: boolean; map: T.DataTexture; trees: T.DataTexture; batches: number; leaves: number }
 function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: Pull) {
@@ -560,6 +588,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     if (!shader.vertexShader.includes('vec3 objectNormal')) shader.vertexShader = shader.vertexShader.replace('mat3 place=', startNormal + 'mat3 place=')
     shader.fragmentShader =
       'uniform float fixedRoundness, veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n' +
+      dapple +
       shader.fragmentShader
         .replace('#include <map_fragment>', paint)
         .replace('#include <normal_fragment_maps>', bend)
@@ -575,7 +604,7 @@ export const crownLevels = [
   { to: 1.2, blade: 'star', wood: 0, coarse: false, skip: 1 },
   { to: 7, blade: 'star', wood: 0, coarse: false, skip: 1 },
   { to: 12, blade: 'star', wood: 0.0085, coarse: false, skip: 1 },
-  { to: 20, blade: 'fan', wood: 0.014, coarse: false, skip: 2 },
+  { to: 20, blade: 'fan', whole: true, wood: 0.014, coarse: false, skip: 2 },
   { to: 32, blade: 'fan', wood: 0.022, coarse: true, skip: 2 },
   { to: 50, blade: 'hand', wood: 0.034, coarse: true, skip: 2 },
   { to: 85, blade: 'chip', wood: 0.055, coarse: true, skip: 3 },
@@ -593,7 +622,7 @@ export const crownLevels = [
 // larger leaves, so this sets how large a leaf looks: about 17 thousandths of
 // the distance at 30 m, 10 at 50 m, 6 at 100 m and 4.5 from 200 m on. Leaves
 // any larger make a far crown look like a heap of plates.
-const shares = [[4.4, 1], [7, 0.68], [12, 0.52], [20, 0.43], [32, 0.31], [50, 0.27], [85, 0.21], [150, 0.125], [210, 0.073], [300, 0.038], [600, 0.0095]]
+const shares = [[4.4, 1], [7, 0.68], [12, 0.52], [20, 0.44], [32, 0.31], [50, 0.27], [85, 0.21], [150, 0.125], [210, 0.073], [300, 0.038], [600, 0.0095]]
 export const crownShare = (distance: number) => {
   const i = shares.findIndex(([d]) => d > distance)
   if (i < 1) return i ? 0.0095 : 1
@@ -741,10 +770,10 @@ export function plantCrowns(
       const some = Math.min(count, count * crownShare(last))
       last = to
       const per = Math.max(1, Math.floor(some / bunch))
-      const geometry = bunchGeometry(shape(blade), bunch)
+      const geometry = bunchGeometry(leafShape(blade, speciesOf(form), 'whole' in level), bunch)
       // Matrix in four texels, then the share of leaves and the habit.
       const trees = new T.DataTexture(new Float32Array(sites.length * 24), 6, sites.length, T.RGBAFormat, T.FloatType)
-      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, 0, { map, trees, batches: per, leaves: count, veins: blade === 'star' && !speciesOf(form) }), sites.length)
+      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, 0, { map, trees, batches: per, leaves: count, veins: blade === 'star' && speciesOf(form) < 2 }), sites.length)
       if (!limbs.has(wood)) limbs.set(wood, woodGeometry(tree, wood, coarse, skip))
       const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
