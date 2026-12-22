@@ -24,7 +24,15 @@ export const walks = [
   { name: 'bridge shops', from: [0, -95], to: [8.5, -20], stops: [70, 35, 12] },
   { name: 'pomone', from: [2, 100], to: [40, 111], stops: [36, 24, 14] },
   // The roofs of the stair towers once lay in several sheets.
-  { name: 'pomone roofs', from: [20, 96], to: [41.3, 117.4], stops: [30, 22, 18], y: 18, up: 8.3 },
+  {
+    name: 'pomone roofs',
+    from: [20, 96],
+    to: [41.3, 117.4],
+    stops: [30, 22, 18],
+    y: 18,
+    up: 8.3,
+    limit: 0.4,
+  },
   { name: 'avenue lawn', from: [4, 222], to: [22, 172], stops: [50, 30, 15, 8], up: 0, limit: 4 },
   {
     name: 'lambert lawn',
