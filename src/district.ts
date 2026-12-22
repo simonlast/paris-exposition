@@ -1,3 +1,4 @@
+import { hangSigns } from './signs/relief.ts'
 import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
@@ -76,6 +77,7 @@ export function district(
   quayHall(scene)
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
+  hangSigns(scene, 3)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
