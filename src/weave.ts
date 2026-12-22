@@ -183,11 +183,11 @@ export class Weave {
       // The simple outline below fills less of its length and width.
       broad = width > 0.42 * length,
       // Needles stay simple, and so do leaves deep in the shade of a shrub.
-      round = this.steady && access > 0.2 && width > Math.max(0.016, 0.3 * length),
+      round = this.steady && access > 0.2 && width > Math.max(0.01, 0.3 * length),
       w = width * this.grown * 0.5 * (this.steady && this.coarse > 1 ? (broad ? (length < 0.05 ? 1.35 : 1.25) : round ? 1.25 : 1) : 1)
     const drop = 0.16 * l
+    if (this.fine && this.steady) return this.curved(at, along, side, n, l, broad ? 1.06 * w : w, c, access, swing)
     if (round && this.coarse === 1) {
-      if (this.fine) return this.curved(at, along, side, n, l, w, c, access, swing)
       if (!broad) {
         const ring = [this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])]
         const corner = (hand: number, t: number) =>
