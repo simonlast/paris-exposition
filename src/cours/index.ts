@@ -40,6 +40,9 @@ import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { espagne, espagneFlag } from '../outer/espagne.ts'
+import { danemark } from '../outer/danemark.ts'
+import { grece, greceGarden } from '../outer/grece.ts'
+import { yougoslavie, yougoslavieGarden } from '../outer/yougoslavie.ts'
 import { espagneGarden } from '../outer/espagneGarden.ts'
 import { lowerQuayWalls } from '../albert/quayWalls.ts'
 import { cardeHouse } from '../albert/carde.ts'
@@ -219,6 +222,9 @@ export const coursForms = {
   'Mairie inside': () => mairieInside(),
   Eglise: () => eglise(),
   'Eglise inside': () => egliseInside(),
+  Danemark: () => danemark(),
+  Grèce: () => grece(),
+  Yougoslavie: () => yougoslavie(),
   Transformer: () => transformer(),
   'Lower quay': () => lowerQuayWalls(),
   'Maison Carde': () => cardeHouse(),
@@ -370,6 +376,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Mairie inside', outerFrames.Mairie())
   within(outerFrames.Eglise(), egliseArt)
   within(outerFrames.Eglise(), egliseGarden)
+  within(outerFrames.Grèce(), greceGarden)
+  within(outerFrames.Yougoslavie(), yougoslavieGarden)
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden

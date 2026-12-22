@@ -1,4 +1,10 @@
 {
+ "A45553": {
+  "supports": [
+   "80"
+  ],
+  "shows": "The Greek house from the north-east: loggia, outer stair, porch, shutters and creepers."
+ },
  "A45611S": {
   "supports": [
    "128"
@@ -100,6 +106,19 @@
   ],
   "shows": "The river front: tall leaded lights, cast grilles and railings, embossed downpipe, and the open door marked MAIRIE."
  },
+ "A47119S": {
+  "supports": [
+   "80",
+   "79"
+  ],
+  "shows": "The Greek gallery and fountain, with the brick courses of the Danish pavilion behind."
+ },
+ "A47120S": {
+  "supports": [
+   "80"
+  ],
+  "shows": "The fountain of the Greek house again."
+ },
  "A47901SX": {
   "supports": [
    "120a"
@@ -147,6 +166,24 @@
    "sculpture/eglise-west-normal.webp",
    "sculpture/eglise-west-shade.webp",
    "sculpture/eglise-west.bin"
+  ]
+ },
+ "A47915S": {
+  "supports": [
+   "86"
+  ],
+  "shows": "The same view a moment apart. It cleans the grain and twigs from the copy of the painting.",
+  "files": [
+   "paintings/yugoslavia.webp"
+  ]
+ },
+ "A47916S": {
+  "supports": [
+   "86"
+  ],
+  "shows": "The carved door, the painted group over it, the lettering and the lamps, square enough to copy.",
+  "files": [
+   "paintings/yugoslavia.webp"
   ]
  },
  "A47985": {
@@ -211,5 +248,18 @@
   "files": [
    "paintings/leger-balustre.webp"
   ]
+ },
+ "muo-hribar": {
+  "type": "plan",
+  "title": "Working drawings of the pavilion, MUO-044402/01 to /24",
+  "maker": "Stjepan Hribar",
+  "date": "1925",
+  "archive": "Museum of Arts and Crafts, Zagreb",
+  "link": "https://repozitorij.muo.hr/?pr=i&id=80842",
+  "shows": "Front, sides, sections and the 1:10 drawing of the door, with written sizes.",
+  "supports": [
+   "86"
+  ],
+  "licence": "Link only"
  }
 }

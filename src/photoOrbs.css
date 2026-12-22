@@ -1,8 +1,23 @@
-/* The layer inherits Explore's paired, immersive and page visibility. */
+/* The whole layer fades when a photograph opens over the scene and closes again,
+   and comes in softly after the archive. */
 .photo-orbs {
   position: absolute;
   inset: 0;
+  overflow: clip;
   pointer-events: none;
+  visibility: visible;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s;
+}
+.paired .photo-orbs {
+  opacity: 0;
+  visibility: hidden;
+}
+@starting-style {
+  .photo-orbs {
+    opacity: 0;
+  }
 }
 /* Showing a projected marker should only change visibility and transforms.
    Establish both positioning and the pseudo-element opacity groups up front. */
@@ -22,7 +37,17 @@
   height: 44px;
   border-radius: 50%;
   touch-action: none;
-  transition: none;
+  /* A fade away starts at once and is a little quicker than a fade in. */
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.paired #explore .photo-orb,
+#explore .photo-orb:not(.on) {
+  pointer-events: none;
+}
+.photo-orb.on {
+  opacity: 1;
+  transition: opacity 0.55s ease;
 }
 /* A plain, flat circle, 40 px across before scaling. The scene shows through,
    and its hair-thin edge is only there to find it against a pale sky. */
@@ -38,7 +63,16 @@
   background: #fdf3e090;
   box-shadow: 0 0 0 1px #4a382240;
   scale: var(--size);
+  /* It opens and closes a little as it fades. */
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s,
+    transform 0.45s ease;
   animation: hover 3.4s ease-in-out infinite alternate;
+}
+.photo-orb.on::after {
+  transform: none;
+  transition-duration: 0.2s, 0.55s;
 }
 .photo-orb[hidden]::after {
   animation-play-state: paused;
@@ -55,6 +89,12 @@
   .photo-orb::after {
     animation: none;
   }
+  .photo-orbs,
+  #explore .photo-orb,
+  #explore .photo-orb::after,
+  #explore .orb-preview {
+    transition: none;
+  }
 }
 .orb-preview {
   display: none;
@@ -67,6 +107,10 @@
   width: min(204px, 90vw);
   box-shadow: 0 4px 24px #0009;
   pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    display 0.2s allow-discrete;
 }
 .below .orb-preview {
   top: var(--away);
@@ -82,6 +126,14 @@
 }
 .photo-orb:focus-visible .orb-preview {
   display: block;
+}
+.photo-orb:is(:hover, :focus-visible) .orb-preview.ready {
+  opacity: 1;
+}
+@starting-style {
+  .photo-orb:is(:hover, :focus-visible) .orb-preview.ready {
+    opacity: 0;
+  }
 }
 @media (hover: hover) {
   .photo-orb:hover .orb-preview {

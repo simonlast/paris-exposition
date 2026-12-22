@@ -32,3 +32,7 @@ From the root run `node --test tests/quayBoat.test.mjs` to project the actual mo
 A low aerial view at (−99.589, −3.542, 66.185) looking east at yaw 52.608° and pitch −5.679° provides a repeatable approach beside the hull. It is outside the graded set. The shared link uses the normal walking field of view. The fitted lens trial used 45.28° vertically with −0.43° roll. The eight approximate arc crowns, read on a 1150 × 854 reduction from left to right, are (357,742), (541,655), (665,595), (753,550), (817,523), (865,498), (903,480), (930,463).
 
 A least-squares trial taking these as the final eight openings gives crown residuals of up to 8 px at that reduction. The upper boarding connection misses by about 45 px horizontally and 32 vertically. Exploratory far bridge controls miss by more than 70 px. The precise station, correspondence with the May row and possible movement between dates remain unresolved. Neither the number placard in September nor an identical arrangement of the parasols can be assumed for the summer.
+
+## The stone edge joins the fit, 22 December 2026
+
+The camera had been solved on the lamps and arch crowns alone, and put the pale edge of the quay at the lower right 59 to 118 px too far right. The edge is now part of the solve in `amours-close.py`. The camera moves 0.57 m and the edge comes within 3 to 11 px. The lamps stay within 3.3 px and the crowns within 9.8 px (RMS); the farthest crowns now read up to 18 px to the left, which fits arches that stand about 3 % too far apart in the model.

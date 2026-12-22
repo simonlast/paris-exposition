@@ -17,7 +17,7 @@ export const designs = {
   spain: { dyes: [0xa53d32, 0xd0a23c, 0xa53d32], cuts: [0.25, 0.75], across: true },
   denmark: { dyes: [0xad3c37, 0xe9e4d6, 0xad3c37], badge: 'cross' },
   turkey: { dyes: [0xad4238, 0xe9e4d6, 0xad4238], badge: 'crescent' },
-  soviet: { dyes: [0xa3382e, 0xd2a544, 0xa3382e], badge: 'sickle' },
+  soviet: { dyes: [0x8c2b24, 0xd2a544, 0x8c2b24], badge: 'sickle' },
   poiret: { dyes: [0xad4437, 0xe9e4d6, 0xad4437], cuts: [1 / 3, 2 / 3], across: true },
   // One cloth from end to end.
   poland: { dyes: [0x74392c, 0, 0] },

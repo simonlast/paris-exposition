@@ -1,4 +1,3 @@
-import { sculpt, standing } from './figure.ts'
 import { Form, letters } from './form.ts'
 import { gateEntrance, gateGrowth, gateMast, gateRing } from './plan.ts'
 
@@ -443,7 +442,8 @@ export function concordeGate() {
       pier(f, gateRing.radius * Math.sin(t), gateRing.radius * Math.cos(t), -s * a)
     }
   // Louis Dejean's Welcome stands on a plain block turned on its corner.
-  // Report plate XXIII gives the stepped base, the relief and the pose.
+  // Report plate XXIII gives the stepped base and the relief. She herself is a cast,
+  // `welcome` in sculptureSites.ts.
   const [px, pz] = gateRing.statue
   f.use('plaster', bright)
   f.at(px, 0, pz, 45, () => f.box(0, 0, 0, 2.08, 3.48, 2.08, 0.012))
@@ -452,35 +452,6 @@ export function concordeGate() {
   // The relief fills a triangle beside the front corner, foliage above and
   // cut lines of text below.
   f.at(px, 0, pz, -45, () => relief(f, -1.04, 3.48, 1.04))
-  f.use('stone', 0xcbc0a8)
-  const pose = standing(
-    [
-      [-0.138, 0.63, 0.012],
-      [0.138, 0.63, 0.012],
-    ],
-    [
-      [-0.232, 0.497, 0.085],
-      [0.232, 0.5, 0.085],
-    ],
-    0,
-    0,
-    1.06,
-  )
-  pose.push(
-    [[0, 0.66, 0], [0, 0.5, 0], 0.066, 0.1],
-    [[0, 0.5, 0], [0, 0.3, 0.004], 0.1, 0.07],
-    [[0, 0.3, 0.004], [0.008, 0.035, -0.012], 0.07, 0.045],
-    [[-0.045, 0.47, 0.012], [-0.042, 0.035, 0.034], 0.066, 0.034],
-  )
-  sculpt(f, pose, [px, 4.28, pz], 2.57, 0.0115, {
-    hem: 0.03,
-    top: 0.5,
-    rise: 0,
-    sag: 0,
-    count: 0,
-    depth: 0.0025,
-    pleats: 18,
-  })
   for (const s of [-1, 1]) {
     planter(f, s * 4.7, 13.4)
     planter(f, s * 10.1, 10.6)

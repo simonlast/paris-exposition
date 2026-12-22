@@ -37,7 +37,7 @@ function heading(scene: T.Scene) {
   const g = solid(albertLevy(), 0.005, 0.105)
   const mesh = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xdcd8d0, roughness: 0.65 }))
   const at = new T.Matrix4().makeRotationY(Math.PI).setPosition(4.88, 4.58, 0.08)
-  mesh.name = 'Éditions Albert Lévy'
+  mesh.name = 'Albert Lévy sign'
   mesh.applyMatrix4(placement().multiply(at))
   mesh.castShadow = mesh.receiveShadow = true
   scene.add(mesh)

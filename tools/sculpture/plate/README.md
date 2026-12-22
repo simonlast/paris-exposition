@@ -19,3 +19,19 @@ Each has its measures written in. They show the method; they are not general too
 10. `cast.py` thins, unwraps and writes the files. `far.py` makes the distant copy from a coarse solid.
 11. `heavy.py`, `flutes.py`: corrections after the critic, made on the finished shape. `toes.py`: tiptoe feet that follow a round base.
 12. `face.py`: a weak face read as a height above a plane, evened left to right, then given lids and lips.
+13. `bareback.py`: a back for a figure seen only from the front, after `solid.py` one folder up has closed the shape. Put a floor
+    plate under the raw shape first. Two plates of the same view can also be aligned and averaged (`cv2.findTransformECC`), which
+    halves the grain and invents nothing.
+14. `crisp.py`: closing a shape softens it. This moves the closed skin back towards the raw one in chosen zones only
+    (hands, braid, folds). Over a whole body it brings ridges back into the hair, neck and arms.
+15. `rays.py`: a pixel of the plate and a depth give a point on the figure. `hands.py` builds every finger that way (`handlib.py`
+    is the hand of the Lambert group), cuts the old hand off and welds the new one on in a small box (`weldn.py`).
+16. `landmarks_face.py`: moves a face onto the plate's landmarks, then adds lids, lips and grooves in the same way.
+17. `fill.py`: a ragged hole on a side the plate does not show. The gap is outlined in a square-on view and grown back from its rim.
+    `soften.py` calms the surface inside a ball. `one.py` reads the whole figure once more as one distance field, so no weld shows.
+18. `bounce.py`: pale stone lights its own hollows, so its baked shade is lifted by the formula for the stone's own paleness.
+19. `emboss.py`: the way to crisp detail. Braids, hems and pleats are drawn in the plate's own pixels as heights, and the shape is slid
+    along the line of sight to meet them. The edges are as sharp as the cells of the distance field (2.4 mm here), and every line sits
+    where the plate has it. Pleats must lean out toward their hem: flat steps with a groove between them look engraved.
+20. `welcome/`: a whole small set for one figure, Dejean's Welcome. `cam.py` finds the plate's camera from her outline alone, `at.py` turns a pixel and a depth into a point, `smooth.py` takes the dots of a printed plate off sleek stone, and `hands.py`, `head.py` and `foot.py` rebuild what the print was too coarse to give. Eyes are drawn as heights over the face, never as balls set into it: balls bulge from the side.
+21. `patina.py`: the last step, after the cast. Rubbed ridges, dark hollows, rain streaks and stains in several sizes, for bronze, marble or stone. Every critic had failed bare casts for one even tone. Run it again after each new cast, since the chart changes, and list the cast under `toned` in `src/sculptureSites.ts`.
