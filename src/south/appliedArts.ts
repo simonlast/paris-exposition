@@ -256,7 +256,10 @@ function gable(flank = false) {
   for (const [x, y] of edge.slice(1)) shape.lineTo(x, y)
   for (const [x, y] of edge.slice(1, -1).reverse()) shape.lineTo(-x, y)
   if (flank)
-    for (const [x, w, y0, y1] of [...sideWindows.map((x) => [x, 0.49, 3.83, 4.83]), [0, 3, base + 0.01, 3]])
+    for (const [x, w, y0, y1] of [
+      ...sideWindows.map((x) => [x, 0.49, 3.83, 4.83]),
+      [0, 3, base + 0.01, 3],
+    ])
       shape.holes.push(
         new T.Path(
           [
@@ -356,7 +359,10 @@ function gable(flank = false) {
     parts.push(painted(new T.TorusGeometry(0.13, 0.018, 5, 18).translate(0, y, 0.01), pale))
   if (flank) {
     // Dark rooms behind the openings, the course under the windows and glazing bars.
-    parts.push(slab(0, base, -0.38, 3.9, 4.6, 0.04, 0x0b0a09), slab(0, 3.62, 0.03, 3.3, 0.09, 0.12, pale))
+    parts.push(
+      slab(0, base, -0.38, 3.9, 4.6, 0.04, 0x0b0a09),
+      slab(0, 3.62, 0.03, 3.3, 0.09, 0.12, pale),
+    )
     for (const x of sideWindows) parts.push(slab(x, 3.83, -0.2, 0.03, 1, 0.04, 0x6b5a4c))
     for (const x of [-0.75, 0, 0.75]) parts.push(slab(x, base, -0.3, 0.06, 2.65, 0.06, 0x2a211b))
   }
@@ -494,7 +500,11 @@ function dormer() {
   const parts = [
     painted(
       new T.ShapeGeometry(
-        new T.Shape([new T.Vector2(-w * 0.93, 0), new T.Vector2(w * 0.93, 0), new T.Vector2(0, h * 0.94)]),
+        new T.Shape([
+          new T.Vector2(-w * 0.93, 0),
+          new T.Vector2(w * 0.93, 0),
+          new T.Vector2(0, h * 0.94),
+        ]),
       ),
       wall,
     ),
@@ -727,14 +737,12 @@ export function appliedArts() {
   // West, seen in A46722S. Along the wall x runs south.
   group(0, 0, 0, 90, () => {
     group(0, 0, side, 0, () => {
-      group(mid, 0, 0, 0, () =>
-        {
-          relief('ama-side-gable', () => gable(true), 0, 0, out - side, 1, 1, 1, 0xffffff)
-          // Its two returns, and the flat roof behind the slates.
-          for (const s of both) box(s * (foot - 0.12), base, 0.45, 0.24, 5.1, 1.1, wall)
-          box(0, 0, 0.71, 2 * foot + 0.12, base, 1.52, shade)
-        }
-      )
+      group(mid, 0, 0, 0, () => {
+        relief('ama-side-gable', () => gable(true), 0, 0, out - side, 1, 1, 1, 0xffffff)
+        // Its two returns, and the flat roof behind the slates.
+        for (const s of both) box(s * (foot - 0.12), base, 0.45, 0.24, 5.1, 1.1, wall)
+        box(0, 0, 0.71, 2 * foot + 0.12, base, 1.52, shade)
+      })
       elevation(west[0], mid - foot, [-6.1, -4.7, 1.03, 3])
       elevation(mid + foot, west[1], [1, 2.4, 1.03, 3])
       rail(west[0], mid - foot)
@@ -756,14 +764,12 @@ export function appliedArts() {
   // East, taken to be the same but in one plane. Along the wall x runs north.
   group(0, 0, 0, 270, () => {
     group(0, 0, side, 0, () => {
-      group(-mid, 0, 0, 0, () =>
-        {
-          relief('ama-side-gable', () => gable(true), 0, 0, out - side, 1, 1, 1, 0xffffff)
-          // Its two returns, and the flat roof behind the slates.
-          for (const s of both) box(s * (foot - 0.12), base, 0.45, 0.24, 5.1, 1.1, wall)
-          box(0, 0, 0.71, 2 * foot + 0.12, base, 1.52, shade)
-        }
-      )
+      group(-mid, 0, 0, 0, () => {
+        relief('ama-side-gable', () => gable(true), 0, 0, out - side, 1, 1, 1, 0xffffff)
+        // Its two returns, and the flat roof behind the slates.
+        for (const s of both) box(s * (foot - 0.12), base, 0.45, 0.24, 5.1, 1.1, wall)
+        box(0, 0, 0.71, 2 * foot + 0.12, base, 1.52, shade)
+      })
       elevation(-5.8, -mid - foot, [-3.9, -2, 1.03, 3.27])
       elevation(-mid + foot, -notch[1], [5.5, 7.6, 1.03, 3.27])
       rail(-5.8, -mid - foot)

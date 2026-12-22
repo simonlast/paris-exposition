@@ -128,6 +128,30 @@ One photograph: [report plate XXXI](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11
 
 Run `jourdain_prints.py` for the atlas and `jourdain.mjs` for the shop.
 
+## Pleyel
+
+Two photographs, both link only: [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg) from the avenue and a second plate from the front ([Pianos Esther](https://www.pianosesther.be/Pleyel-Histoire/Devanture-Boutique-Pleyel-Paris-1925.jpg)). Herbst signed the front as decorator. G. Rémon in Mobilier et décoration, February 1925, names Ruhlmann's quarter grand in waxed rosewood with broad flutes.
+
+- Documented: sign, letters, grooves, door grille and ring, the gilt label 88 PLEYELA 88, the piano's pose and outline, its lozenge key cover, handles and pedals, the long table, the leaf wallpaper.
+- Inferred: every colour, the right-hand wall, the first line of the label.
+
+## Becker fils
+
+Two photographs. The print by Collas (Collas-Becker, link only) looks in from about 45 degrees, and the open autochrome A47154 passes the same window. The plan in `src/beckerPlan.ts` satisfies both.
+
+- Documented: two parallel panes aslant, the second set back 0.7 m; the pale post; the name down the first pane and the framed sign with flowers; both figures and their dress; the hanging and scattered silks; the pale wall with its dark skirting. A47154 gives the cream dress, the rust sash and the white cape.
+- Inferred: the door, the right-hand wall, the ceiling, the colours of the second figure.
+
+## À la Reine d'Angleterre and Florina
+
+One photograph, [Maciet 309-19-15](https://dr.madparis.fr/IMG/jpg/maciet-309-19-15-expo-1925-boutiques.jpg), link only. It shows both fronts of plots 7 and 9 almost square on, and looks right through the furrier's shop to the balustrade over the river. The balusters, 0.32 m apart, fix the distance of the lens.
+
+- Documented: every measure of the two fronts, the leopard skin round the window, three stepped flutes with white tubes at each side, both signs letter by letter, the painted panel with a couple of the 1850s, the four figures, the oval warrant, the SIEGEL card, the white pelt over the step, the zigzag with horns and seven-rayed flowers, the ironwork of the perfumer's door, and the place, size and kind of each sprayer, flacon and dressed box.
+- Partly documented: the first figure's dark coat, whose pattern hardly shows; the text of the warrant, which is kept as unreadable lines; the river grille, which shows only in part.
+- Inferred: every colour, the side walls, the screen behind the figures, the back of the perfumer's room and the cut of the smallest bottles.
+
+Run `reine_prints.py` for the atlas and `reine.mjs` for the shops. `reine_trace.json` and `reine_panel.json` hold the outlines read from the plate.
+
 ## Paul Kiss
 
 Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.

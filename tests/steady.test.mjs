@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { habit, nursery, raisePlants } from '../src/bedding.ts'
+import { habit, needled, nursery, raisePlants } from '../src/bedding.ts'
+import { needles } from '../src/sprigs.ts'
+
+// Conifers up close, as they are drawn once their needles have grown.
+const drawn = ({ kind, level }, g) => (needled.has(kind) && level.fine ? needles(g) : g)
 
 // Every leaf that shows at a distance, by its root, with its area. This follows
 // the vertex shader in bedding.ts.
@@ -30,7 +34,7 @@ const sum = (m) => [...m.values()].reduce((s, v) => s + v, 0)
 
 test('A shrub or hedge shows the same leaves on both sides of every change of mesh', () => {
   const plants = raisePlants()
-  const steady = nursery.map((n, i) => ({ ...n, g: plants[i] })).filter(({ kind }) => habit(kind))
+  const steady = nursery.map((n, i) => ({ ...n, g: drawn(n, plants[i]) })).filter(({ kind }) => habit(kind))
   assert.ok(new Set(steady.map(({ kind }) => kind)).size >= 14)
   for (let i = 1; i < steady.length; i++) {
     const [near, far] = [steady[i - 1], steady[i]]
@@ -48,9 +52,9 @@ test('A shrub or hedge shows the same leaves on both sides of every change of me
 
 test('A lighter plant is a shorter run of the same leaves', () => {
   const plants = raisePlants()
-  nursery.forEach(({ kind }, i) => {
+  nursery.forEach(({ kind, level }, i) => {
     if (!habit(kind)) return
-    const { index, attributes } = plants[i]
+    const { index, attributes } = drawn({ kind, level }, plants[i])
     for (let k = 3; k < index.count; k += 3)
       assert.ok(attributes.seat.getW(index.array[k]) >= attributes.seat.getW(index.array[k - 3]), kind)
   })

@@ -243,6 +243,7 @@ if __name__ == '__main__':
     p.add_argument('--guide', help='closed skin of the coarser pass, kept with --clean, to cover holes')
     p.add_argument('--shade', type=int, default=2, help='how many times smaller the occlusion picture is')
     p.add_argument('--clean', help='keep or reuse the closed skin')
+    p.add_argument('--still', action='store_true', help='the raw shape is already in metres on its own origin')
     p.add_argument('--cut', type=float, default=0, help='share of the height to remove at the foot')
     a = p.parse_args()
     try:
@@ -268,7 +269,9 @@ if __name__ == '__main__':
     c = (foot.min(0) + foot.max(0)) / 2
     r = np.radians(a.turn)
     turn = np.array([[np.cos(r), 0, -np.sin(r)], [0, 1, 0], [np.sin(r), 0, np.cos(r)]])
-    v, b = ((q - [c[0], lo[1], c[2]]) * a.height / (hi[1] - lo[1]) @ turn for q in (v, b))
+    if not a.still:
+        v, b = ((q - [c[0], lo[1], c[2]]) * a.height / (hi[1] - lo[1]) for q in (v, b))
+    v, b = v @ turn, b @ turn
     lv, lf = fast_simplification.simplify(b.astype(np.float32), f.astype(np.int32), target_count=a.faces, agg=4)
     fv, ff = fast_simplification.simplify(b.astype(np.float32), f.astype(np.int32), target_count=a.far, agg=4)
     # Deep carving stops the first pass early.

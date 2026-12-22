@@ -119,7 +119,7 @@ export function checkCastTransitions(scene) {
     }
   }
   assert.equal(grids.size, 22)
-  assert.deepEqual(Object.fromEntries(cuts), { '0-226': 12, '104-226': 2, '34-226': 12, '18-164': 14 })
+  assert.deepEqual(Object.fromEntries(cuts), { '0-226': 12, '80-206': 2, '34-226': 12, '18-164': 14 })
   // Six pairs on each east face per two blocks, four per west face.
   // The uncertain terminal bands stay bare on both sides of the west row.
   assert.equal(panels.filter((p) => p.x > 0).length, 24)

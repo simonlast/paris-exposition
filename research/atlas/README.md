@@ -38,10 +38,16 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Cours-la-Reine](cours-la-reine.md) | Poland, Sweden, Monaco, Japan and the Porte de la Concorde | [Before and after](../reviews/cours/README.md) |
 | [Great Britain](britain.md) | [18 June · A45534](../../public/photos/full/A45534.jpg) and [A45536](../../public/photos/full/A45536.jpg) | [Distant banners](../../public/photos/full/A45525.jpg) |
 | [Alsace](alsace.md) | [17 July · A45706S](../../public/photos/A45706S.jpg) and [A45702S](../../public/photos/A45702S.jpg) | [September · A48012](../../public/photos/A48012.jpg) |
+| [Franche-Comté](franche-comte.md) | [28 August · A46145S](../../public/photos/A46145S.jpg) | [From the air · A-144_0025](../../public/photos/A-144_0025.jpg) |
 | [Berry-Nivernais](berry.md) | [1 July · A45629](../../public/photos/A45629.jpg) | [Plate II-55](../../public/photos/cnum/CNAM-II-55.jpg) |
 | [Transformer tower](transformer.md) | None | [Plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) |
 | [Soviet Union](ussr.md) | [18 June · A45540S](../../public/photos/A45540S.jpg) | [Rijksmuseum · RP-F-2012-96-158](../../public/photos/rijks/RP-F-2012-96-158.jpg) and [plate II-94](../../public/photos/cnum/CNAM-II-94.jpg) |
 | [Spain](espagne.md) | [18 June · A45542S](../../public/photos/A45542S.jpg) and [1 July · A45645S](../../public/photos/A45645S.jpg) | [Rijksmuseum · RP-F-2012-96-156](../../public/photos/rijks/RP-F-2012-96-156.jpg) and [plate II-75](../../public/photos/cnum/CNAM-II-75.jpg) |
+| [Village church](eglise.md) | [September · A47985](../../public/photos/A47985.jpg) and [31 October · A47901SX](../../public/photos/A47901SX.jpg) | [A47107](../../public/photos/A47107.jpg) and [plate II-25](../../public/photos/cnum/CNAM-II-25.jpg) |
+| [Town hall of the village](mairie.md) | [September · A47996S](../../public/photos/A47996S.jpg) | [26 September · A47117S](../../public/photos/A47117S.jpg) |
+| [Greece](greece.md) | [18 June · A45553](../../public/photos/A45553.jpg) | [26 September · A47119S](../../public/photos/A47119S.jpg) |
+| [Denmark](denmark.md) | [26 September · A47119S](../../public/photos/A47119S.jpg), one corner | [Plate II-73](../../public/photos/cnum/CNAM-II-73.jpg) |
+| [Yugoslavia](yugoslavia.md) | [5 November · A47916S](../../public/photos/A47916S.jpg) | [Hribar's drawings](https://repozitorij.muo.hr/?pr=i&id=80842) |
 | [Bretagne](bretagne.md) | [8 July · A45689S](../../public/photos/A45689S.jpg) and [A47993](../../public/photos/A47993.jpg) | [Tea terrace · A45611S](../../public/photos/A45611S.jpg) |
 
 [Summer light, foliage and surfaces](environment.md) · [All mapped sites](../../src/places.json) · [Cameras](../../src/matches.ts) · [Candidate views](../../src/future.ts)

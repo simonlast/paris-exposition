@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { flush, group } from '../src/kit.ts'
-import { walkable } from '../src/model.ts'
+import { standHeight, walkable } from '../src/model.ts'
 import { vitrail } from '../src/vitrail/gallery.ts'
 import { arm, levels, middle, panels, site, toLocal, toSite, works } from '../src/vitrail/plan.ts'
 import { survey } from '../src/vitrail/survey.ts'
@@ -21,6 +21,8 @@ test('Pavillon du Vitrail · every window has a wall of its own and room on it',
 
 test('Pavillon du Vitrail · in by one bridge, past every window, out by the other', () => {
   const free = (x, z) => walkable(...toSite(x, z))
+  // The low quay runs on below, so a step may not change the level either.
+  const level = (i, j) => standHeight(...toSite(i / 5, j / 5))
   const seen = new Set(['0,0']),
     queue = [[0, 0]]
   while (queue.length) {
@@ -33,6 +35,7 @@ test('Pavillon du Vitrail · in by one bridge, past every window, out by the oth
     ]) {
       const key = u + ',' + v
       if (seen.has(key) || Math.abs(u) > 100 || Math.abs(v) > 130 || !free(u / 5, v / 5)) continue
+      if (Math.abs(level(u, v) - level(i, j)) > 0.32) continue
       seen.add(key)
       queue.push([u, v])
     }

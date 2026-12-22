@@ -7,18 +7,20 @@
 import * as T from 'three'
 import { heartBed } from '../flowerBeds.ts'
 import { lawn } from '../gardens.ts'
+import { streetLamp } from '../honour/street.ts'
 import { both, group, relief } from '../kit.ts'
-import { painting } from '../paintings.ts'
+import { painting, paper } from '../paintings.ts'
 import { dice, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
-import { dutchDoor, dutchGlass } from './dutchFront.ts'
-import { letter, strip } from '../signs/sticks.ts'
+import { dutchGrille, plainLights } from './dutchFront.ts'
+import { classe } from '../signs/classe.ts'
 import { solid } from '../signs/solid.ts'
 import { cloud, mix, shade } from './plumet.ts'
+import { slatHut } from './slatHut.ts'
 import { decorators } from './towerSites.ts'
 
 const { north, south, slabs, plinths, figures, fences } = decorators
 const plaster = 0xf6efe2,
-  gilt = 0xb99a5c
+  gilt = 0xd2bb86
 
 // Measured in both plates at once, to about 5 cm.
 const door = -0.17,
@@ -42,7 +44,41 @@ const streaked = (x: number, y: number) =>
     0.55 * cloud(x * 9, y * 0.5) * cloud(x * 2.3 + 4, y * 0.9) + 0.1 * cloud(x * 31, y * 5),
   )
 const footing = (x: number, y: number, z: number) =>
-  mix(0xe2dacc, 0xc6bdae, 0.7 * cloud(x * 3 + z, y * 2.4) + 0.3 * cloud(x * 17, y * 15))
+  mix(0xefe8db, 0xd6cdbf, 0.7 * cloud(x * 3 + z, y * 2.4) + 0.3 * cloud(x * 17, y * 15))
+
+// A slab with a long underside that slopes up to a thin edge.
+function hood(x: number, half: number, y: number, reach: number) {
+  const across = (u: number) => x + half * (2 * u - 1)
+  const parts = [
+    sheet(
+      24,
+      6,
+      (u, v): V3 => [across(u), y + 0.1 * v, 0.02 + (reach - 0.02) * v],
+      (X, _y, z) => shade(streaked(X, z * 6), 0.97),
+    ),
+    slab(x, y + 0.1, reach - 0.02, 2 * half, 0.17, 0.04, streaked),
+    sheet(
+      24,
+      4,
+      (u, v): V3 => [across(u), y + 0.27 + 0.05 * v, reach * (1 - v)],
+      (X, _y, z) => mix(plaster, 0xa79c8a, 0.7 * cloud(X * 4, z * 7)),
+    ),
+  ]
+  // Both ends, wound to face outward.
+  for (const i of both)
+    parts.push(
+      sheet(
+        1,
+        1,
+        (u, v): V3 => {
+          const t = i > 0 ? 1 - u : u
+          return [x + i * half, y + 0.1 * t + v * (0.32 - 0.15 * t), reach * t]
+        },
+        plaster,
+      ),
+    )
+  return parts
+}
 
 function front() {
   const parts: T.BufferGeometry[] = []
@@ -98,8 +134,8 @@ function front() {
     add(slab((a + b) / 2, 0, -0.35, Math.abs(a - b), 9.4, 0.02, 0x9d9384))
   }
   add(slab(door, head, -0.35, 2 * gap, 9.4 - head, 0.02, 0x9d9384))
-  // A short length of the eave turns the eastern corner.
-  add(slab(8.2, 7.86, 0.24, 1.3, 0.16, 0.5, plaster), slab(8.2, 8.02, 0.29, 1.36, 0.3, 0.6, plaster))
+  // A short length of the same hood turns the eastern corner.
+  add(...hood(8.25, 0.68, 7.86, 0.72))
   for (const i of both) {
     const X = door + i * panelAt
     // Rough footing, a little proud of the wall, up to the frames.
@@ -126,41 +162,233 @@ function front() {
   }
   add(slab(door, head, 0.035, 2 * gap, 5.43 - head, 0.07, streaked))
   add(slab(door, head - 0.01, -0.17, 2 * gap, 0.03, 0.34, shade(plaster, 0.92)))
-  // A flat hood, thicker at its foot, with a thinner slab laid on it.
-  add(slab(door, 5.3, 0.1, 5.0, 0.14, 0.2, plaster))
+  // One deep slab for a hood. Its long underside slopes up to a thin edge, over a
+  // low band (A47983).
+  add(slab(door, 5.27, 0.095, 4.62, 0.13, 0.19, streaked))
+  add(...hood(door, 2.38, 5.4, 0.8))
+  // A broad stone sill, worn down to the paving like a ramp.
   add(
-    slab(door, 5.43, 0.24, 5.12, 0.3, 0.48, (x, y) => mix(plaster, 0xc9bfae, 0.6 * cloud(x * 5, y * 9))),
+    sheet(
+      12,
+      6,
+      (u, v): V3 => [door + 2.1 * (2 * u - 1), 0.05 + 0.15 * Math.min(1, v * 1.4), 1.05 - 1.1 * v],
+      (x, _y, z) => mix(0xe4dbcb, 0xbdb2a0, 0.8 * cloud(x * 3, z * 4)),
+    ),
+    slab(door, 0, 0, 2 * gap, 0.196, 0.5, 0xd8cebd),
   )
-  add(slab(door, 5.73, 0.18, 4.9, 0.12, 0.36, plaster))
-  add(slab(door, 0, 0.5, 4.3, 0.12, 1.0, 0xd5ccbc), slab(door, 0.12, 0.2, 3.2, 0.1, 0.5, 0xc8bfae))
+  for (const i of both) add(slab(door + i * 2.09, 0, 0.06, 0.02, 0.195, 0.4, 0xc9beac))
   return fuse(...parts)
 }
-// Two rows of thin gilt letters. The upper is plain in both plates. Of the lower
-// the first letters and the end can be read; the rest is the class's own title.
-function row(text: string, wide: number, y: number, h: number, t: number, paint: number) {
-  const pitch = wide / text.length
-  const forms = [...text].flatMap((c, k) => {
-    const x = door - wide / 2 + k * pitch
-    if (c === ' ') return []
-    if (c === '7')
-      return strip(
-        [
-          [x, y + h - t / 2],
-          [x + 0.78 * pitch, y + h - t / 2],
-          [x + 0.25 * pitch, y + t / 2],
-        ],
-        t,
-      )
-    const slim = c === 'I' ? 0.3 : 0
-    return letter(c, x + slim * pitch, x + (0.8 - slim) * pitch, y, h, t)
-  })
-  return painted(solid(forms, 0.07, 0.084), paint)
-}
-const title = () =>
-  fuse(
-    row('CLASSE 7', 1.42, 5.0, 0.24, 0.03, gilt),
-    row('ENSEMBLES MOBILIER', 2.86, 4.68, 0.17, 0.02, 0xd3c49e),
+// The door, straight off A47983: three bays under the grille. The middle leaf is shut
+// and stands in the sun, with a notice behind its glass. The two others are swung
+// back into the dark of the room.
+const oak = 0xd0bd9e,
+  worn = 0xac987c,
+  sill = 0.2,
+  rail = 2.66,
+  posts = [-1.47, -0.6, 0.5, 1.47]
+const grain = (tone: number) => (x: number, y: number, z: number) =>
+  mix(
+    shade(tone, 0.9 + 0.2 * cloud((x + z) * 38, y * 1.4)),
+    0x9a876b,
+    0.55 * cloud((x - z) * 11 + 3, y * 2.6) * cloud(x * 60, y * 3),
   )
+// One leaf, w wide from x = 0: a row of four small panes over a large one with
+// panes down both sides, a dark metal hand plate behind a brass pull, and a plain panel.
+function leaf(w: number, tone: number, notice = false) {
+  const parts: T.BufferGeometry[] = [],
+    wood = grain(tone),
+    h = rail - sill - 0.03
+  const add = (
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    z: number,
+    d: number,
+    c: Parameters<typeof slab>[6],
+  ) => parts.push(slab((x0 + x1) / 2, y0, z, x1 - x0, y1 - y0, d, c))
+  const stile = 0.085
+  add(0, stile, sill, sill + h, 0, 0.055, wood)
+  add(w - stile, w, sill, sill + h, 0, 0.055, wood)
+  add(stile, w - stile, sill, 0.33, 0, 0.055, wood)
+  add(stile, w - stile, sill + h - 0.1, sill + h, 0, 0.055, wood)
+  // The panel shows its upright grain, so it is laid in narrow strips of their own tone.
+  const strips = 26,
+    vein = dice(Math.round(tone % 9973))
+  for (let k = 0; k < strips; k++) {
+    const x = stile + ((w - 2 * stile) * k) / strips
+    const own = mix(shade(tone, 0.86 + 0.2 * vein()), 0x8f7a5c, 0.45 * vein() * vein())
+    for (let q = 0; q < 4; q++)
+      add(
+        x,
+        x + (w - 2 * stile) / strips,
+        0.33 + q * 0.1625,
+        0.4925 + q * 0.1625,
+        -0.006,
+        0.03,
+        (X, y) => shade(own, 0.92 + 0.12 * cloud(X * 6, y * 5)),
+      )
+  }
+  add(stile, w - stile, 0.98, 1.04, 0.004, 0.06, wood)
+  add(stile, w - stile, 1.6, 1.68, 0.002, 0.058, wood)
+  // The hand plate is ribbed upright.
+  const plate = (x: number) => (Math.floor(x * 70) % 2 ? 0x4b433a : 0x5d5347)
+  const n = 24
+  for (let k = 0; k < n; k++) {
+    const x = stile + ((w - 2 * stile) * (k + 0.5)) / n
+    parts.push(slab(x, 1.04, k % 2 ? -0.004 : 0.002, (w - 2 * stile) / n, 0.56, 0.02, plate(k / 70)))
+  }
+  const [y0, y1, a, b] = [1.68, sill + h - 0.1, stile, w - stile]
+  const side = 0.15,
+    low = y1 - 0.2
+  add(a, b, low - 0.022, low, 0, 0.04, wood)
+  for (const x of [a + side, b - side]) add(x - 0.011, x + 0.011, y0, low - 0.02, 0, 0.04, wood)
+  for (let k = 1; k < 4; k++) {
+    const x = a + ((b - a) * k) / 4
+    add(x - 0.011, x + 0.011, low, y1, 0, 0.04, wood)
+    const y = y0 + ((low - 0.02 - y0) * k) / 4
+    for (const i of both) {
+      const c = i < 0 ? a + side / 2 : b - side / 2
+      add(c - side / 2, c + side / 2, y - 0.011, y + 0.011, 0, 0.04, wood)
+    }
+  }
+  add(a, b, y0, y1, -0.006, 0.006, (x, y) =>
+    notice ? mix(0x5a5f60, 0x84898a, cloud(x * 4, y * 3)) : 0x474b4a,
+  )
+  // The outer leaves have small panes all over.
+  if (!notice) {
+    add(w / 2 - 0.011, w / 2 + 0.011, y0, low, 0, 0.04, wood)
+    for (let k = 1; k < 4; k++) {
+      const y = y0 + ((low - 0.02 - y0) * k) / 4
+      add(a, b, y - 0.011, y + 0.011, 0, 0.04, wood)
+    }
+  }
+  if (notice)
+    parts.push(
+      painted(
+        new T.BoxGeometry(0.21, 0.42, 0.003).rotateZ(-0.06).translate(w * 0.5, 1.93, 0.014),
+        0xeee7d6,
+      ),
+    )
+  // Brass pull on two brackets and iron hinges.
+  for (const y of [1.15, 1.5]) add(0.1, 0.15, y, y + 0.03, 0.05, 0.06, 0xa79a7c)
+  parts.push(
+    painted(new T.CylinderGeometry(0.012, 0.012, 0.52, 8).translate(0.125, 1.33, 0.085), 0x9a8a63),
+  )
+  for (const y of [0.36, 1.32, 2.3]) add(w - 0.012, w + 0.03, y, y + 0.17, 0.02, 0.05, 0x4a4238)
+  return parts
+}
+function classDoor() {
+  const parts: T.BufferGeometry[] = [],
+    z = -0.07,
+    wood = grain(oak)
+  const add = (...q: T.BufferGeometry[]) => parts.push(...q)
+  add(slab(door, rail - 0.03, z, 2 * gap, 0.12, 0.12, wood))
+  for (const [k, x] of posts.entries())
+    add(
+      slab(door + x + (k ? (k > 2 ? -0.035 : 0) : 0.035), sill, z - 0.02, 0.07, rail - sill, 0.11, wood),
+    )
+  add(
+    ...leaf(posts[2] - posts[1] - 0.07, oak, true).map((g) =>
+      g.translate(door + posts[1] + 0.035, 0, z + 0.02),
+    ),
+  )
+  // The outer leaves, hinged on the jambs and pushed back into the room.
+  add(
+    ...leaf(0.86, worn)
+      .map((g) =>
+        g
+          .scale(-1, 1, 1)
+          .rotateY(-1.42)
+          .translate(door + posts[0] + 0.09, 0, z - 0.06),
+      )
+      .map(turnedOver),
+  )
+  add(
+    ...leaf(0.86, worn).map((g) =>
+      g
+        .translate(-0.86, 0, 0)
+        .rotateY(-1.36)
+        .translate(door + posts[3] - 0.09, 0, z - 0.06),
+    ),
+  )
+  // The unlit lobby behind.
+  const deep = -4.2,
+    wide = 3.8,
+    high = head + 0.5,
+    span = -0.37 - deep,
+    mid = (deep - 0.37) / 2
+  add(
+    slab(door, sill, deep, wide, high - sill, 0.05, 0x564d42),
+    slab(door, sill - 0.03, mid, wide, 0.03, span, 0x5b5146),
+    slab(door, high, mid, wide, 0.04, span, 0x4a443c),
+  )
+  for (const i of both) add(slab(door + (i * wide) / 2, sill, mid, 0.05, high - sill, span, 0x51493f))
+  return fuse(...parts)
+}
+// Mirroring a form turns its faces inside out; put them back.
+function turnedOver(g: T.BufferGeometry) {
+  const index = g.index
+  if (index)
+    for (let i = 0; i < index.count; i += 3) {
+      const a = index.getX(i)
+      index.setX(i, index.getX(i + 2))
+      index.setX(i + 2, a)
+    }
+  return g
+}
+
+// The plaster of the front, lifted off A47983 and repeated by turning it over.
+function trowelled() {
+  const points: number[] = [],
+    uv: number[] = [],
+    index: number[] = []
+  const sheetOf = (x0: number, x1: number, y0: number, a: number, b: number, z: number) => {
+    const n = points.length / 3
+    for (const [x, y] of [
+      [x0, y0],
+      [x1, y0],
+      [x1, b],
+      [x0, a],
+    ]) {
+      points.push(x, y, z)
+      uv.push(x / 3.2, y / 2.6)
+    }
+    index.push(n, n + 1, n + 2, n, n + 2, n + 3)
+  }
+  const roof = (x: number) => (Math.abs(x) >= 7.4 ? 9.4 : 11.75 - (Math.abs(x) / 7.4) * 2.25)
+  const [z, y] = [0.006, base]
+  for (const i of both) {
+    const X = door + i * panelAt
+    const strips: [number, number, number][] = [
+      [door + i * jamb, X - i * field, y],
+      [X - i * field, X + i * field, top],
+      [X + i * field, i * 7.4, y],
+    ]
+    for (const [p, q, from] of strips) {
+      const [a, b] = [Math.min(p, q), Math.max(p, q)]
+      sheetOf(a, b, from, roof(a), roof(b), z)
+    }
+    sheetOf(Math.min(i * 7.4, i * edge), Math.max(i * 7.4, i * edge), y, 9.4, 9.4, z)
+    const w = door + i * gap,
+      o = door + i * jamb
+    sheetOf(Math.min(w, o), Math.max(w, o), y, 5.43, 5.43, 0.076)
+  }
+  sheetOf(door - gap, door + gap, head, 5.43, 5.43, 0.076)
+  for (const [a, b] of [
+    [door - jamb, 0],
+    [0, door + jamb],
+  ])
+    sheetOf(a, b, 5.43, roof(a), roof(b), z)
+  paper('court-plaster', points, uv, index, { tone: 0xebdecb, mirror: true })
+}
+
+// Two rows of thin pale gilt letters, flat on the plaster.
+const title = () => {
+  const g = solid(classe(), 0.069, 0.075)
+  return painted(g.translate(door - gap, head, 0), 0xeadfbd)
+}
 
 function paving() {
   const roll = dice(4798),
@@ -168,29 +396,29 @@ function paving() {
   for (let z = 0.3; z < south - 0.3; z += 0.62)
     for (let x = -edge; x < edge;) {
       const w = Math.min(0.62 + 0.55 * roll(), edge - x + 0.01)
-      const tone = shade(mix(0xe2dacb, 0xb9b0a2, roll() * roll()), 0.95 + 0.08 * roll())
+      const tone = shade(mix(0xe6decf, 0xcdc4b5, roll() * roll()), 0.97 + 0.05 * roll())
       parts.push(
-        slab(x + w / 2, 0, z + 0.3, w - 0.014, 0.05 + 0.004 * roll(), 0.606, (X, _y, Z) =>
+        slab(x + w / 2, 0, z + 0.3, w - 0.007, 0.05 + 0.002 * roll(), 0.613, (X, _y, Z) =>
           shade(tone, 0.9 + 0.14 * cloud(X * 3.1, Z * 2.7)),
         ),
       )
       x += w
     }
-  parts.push(slab(0, 0, south / 2, 2 * edge, 0.035, south, 0x8f8778))
+  parts.push(slab(0, 0, south / 2, 2 * edge, 0.045, south, 0xb0a695))
   return fuse(...parts)
 }
 
 // One metre of low fence: iron posts, wire woven in diamonds and small hoops on top.
 function wire() {
   const parts: T.BufferGeometry[] = [],
-    iron = 0x6b675e,
+    iron = 0x969084,
     high = 0.34
   const thread = (a: V3, b: V3, w: number) => {
     const [x, y] = [b[0] - a[0], b[1] - a[1]]
     const g = new T.BoxGeometry(w, Math.hypot(x, y), w).rotateZ(-Math.atan2(x, y))
     return painted(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]), iron)
   }
-  parts.push(slab(-0.5, 0, 0, 0.02, high + 0.07, 0.02, 0x58544c))
+  parts.push(slab(-0.5, 0, 0, 0.02, high + 0.07, 0.02, 0x77726a))
   for (const y of [0.05, high]) parts.push(slab(0, y, 0, 1, 0.006, 0.006, iron))
   for (let k = -5; k < 16; k++)
     for (const i of both) {
@@ -230,7 +458,7 @@ function run(points: readonly (readonly [number, number])[]) {
 const plinth = () =>
   fuse(
     slab(0, 0, 0, 1, 1, 1, (x, y, z) =>
-      mix(0xeae3d6, 0xbcb2a2, 0.75 * cloud(x * 4 + z * 3, y * 5) + (y < 0.1 ? 0.2 : 0)),
+      mix(0xf0eade, 0xcdc4b4, 0.75 * cloud(x * 4 + z * 3, y * 5) + (y < 0.1 ? 0.2 : 0)),
     ),
   )
 const marble = () =>
@@ -244,8 +472,8 @@ const marble = () =>
 // Dark boxes on the lawns, tipped towards the statues. Probably floodlights.
 const lamp = () =>
   fuse(
-    painted(new T.BoxGeometry(0.3, 0.24, 0.26).rotateX(-0.5).translate(0, 0.17, 0), 0x54565c),
-    painted(new T.BoxGeometry(0.24, 0.18, 0.012).rotateX(-0.5).translate(0, 0.234, 0.114), 0x77797c),
+    painted(new T.BoxGeometry(0.3, 0.24, 0.26).rotateX(-0.5).translate(0, 0.17, 0), 0x97999a),
+    painted(new T.BoxGeometry(0.24, 0.18, 0.012).rotateX(-0.5).translate(0, 0.234, 0.114), 0xaaaca9),
   )
 const column = () =>
   fuse(
@@ -264,11 +492,14 @@ const column = () =>
     slab(0, 4.84, 0, 0.95, 0.26, 0.95, 0xe3dccf),
   )
 
-const oval = (x: number, z: number, a: number, b: number) =>
-  Array.from({ length: 12 }, (_, k): [number, number] => [
-    x + a * Math.cos((k * Math.PI) / 6),
-    z + b * Math.sin((k * Math.PI) / 6),
-  ])
+// A long bed with blunt ends whose edge swells between the clumps.
+const scallop = (x: number, z: number, a: number, b: number) =>
+  Array.from({ length: 40 }, (_, k): [number, number] => {
+    const t = (k * Math.PI) / 20,
+      full = 0.93 + 0.07 * Math.cos(10 * t)
+    const round = (c: number) => Math.sign(c) * Math.abs(c) ** 0.7
+    return [x + a * full * round(Math.cos(t)), z + b * full * round(Math.sin(t))]
+  })
 function garden() {
   const white = 0xffffff
   relief('decorators-paving', paving, 0, 0, 0, 1, 1, 1, white)
@@ -292,9 +523,9 @@ function garden() {
       )
   }
   for (const [a, b, c, d] of [
-    [-7, 3.2, -2.5, 15.4],
-    [-2.5, 3.2, -2.02, 5.7],
-    [-2.5, 12.9, -2.02, 15.4],
+    [-7.75, 3.7, -2.88, 15.4],
+    [-2.88, 3.7, -2.44, 6],
+    [-2.88, 11.95, -2.3, 15.4],
     [3, 0.4, 8.5, 6],
     [2.42, 1.4, 3, 4.6],
     [3, 11.5, 8.5, 17.6],
@@ -302,49 +533,79 @@ function garden() {
   ])
     lawn((a + c) / 2, (b + d) / 2, c - a, d - b, 0.09)
   for (const f of fences) run(f)
-  // Lozenges of pale leaves round small dark red hearts, set close on the grass.
+  // Long low lozenges of pale leaves, scalloped along the edge, each with a dark red
+  // heart. The western lawn is drawn from both plates laid out flat, which agree to
+  // about 10 cm; the rows in the south of it and the eastern lawns follow the same step.
   const beds: [number, number, number, number][] = [
-    ...[4, 5.1, 6.2, 7.3, 8.4, 9.5, 10.6, 11.7, 12.8, 13.9, 15].map(
-      (z, k): [number, number, number, number] => [k % 2 ? -6 : -6.25, z, 0.66, 0.44],
-    ),
-    [-4.4, 4.5, 0.8, 0.45],
-    [-2.9, 4.4, 0.5, 0.55],
-    [-4.35, 8.85, 0.85, 0.36],
-    [-4.35, 13, 0.85, 0.42],
-    [-4.35, 14.4, 0.85, 0.5],
-    ...[6.3, 7.6, 8.9, 10.2, 11.5, 12.8, 14.2].map((z): [number, number, number, number] => [
-      -3.0,
+    ...[4.35, 5.95, 7.6, 9.4, 11.3, 13.05, 14.7].map((z): [number, number, number, number] => [
+      -6.6,
+      z,
+      0.34,
+      0.6,
+    ]),
+    ...[5.05, 6.65, 8.35, 10.55, 12.4, 14.1].map((z): [number, number, number, number] => [
+      -5.6,
       z,
       0.38,
-      0.5,
+      0.62,
+    ]),
+    [-3.6, 4.32, 0.52, 0.26],
+    [-4.35, 5.05, 0.4, 0.64],
+    [-4.2, 8.95, 0.62, 0.42],
+    [-4.1, 12.85, 0.62, 0.42],
+    [-4.2, 14.2, 0.62, 0.42],
+    ...[6.45, 7.85, 9.75, 11.35, 13.1, 14.5].map((z): [number, number, number, number] => [
+      -3.32,
+      z,
+      0.34,
+      0.58,
     ]),
   ]
   for (const [from, y0, y1] of [
-    [0, 0.98, 5.22],
-    [11.1, 12.2, 16.9],
+    [0, 0.92, 5.1],
+    [11.1, 12.02, 17],
   ])
     beds.push(
-      [4.6, y0, 0.72, 0.36],
-      [6.3, y0, 0.72, 0.36],
-      [7.7, y0 + 0.7, 0.46, 0.6],
-      [7.75, from + 3, 0.46, 0.6],
-      [7.7, y1 - 0.7, 0.46, 0.6],
-      [6.3, y1, 0.72, 0.4],
-      [4.7, y1, 0.72, 0.4],
-      [3.45, from + 4.1, 0.46, 0.5],
-      [3.3, from + 2.7, 0.46, 0.5],
+      [4.2, y0, 0.85, 0.36],
+      [6, y0, 0.85, 0.36],
+      [7.6, from + 1.6, 0.38, 0.62],
+      [7.6, from + 3, 0.38, 0.62],
+      [7.6, from + 4.4, 0.38, 0.62],
+      [6, y1, 0.85, 0.36],
+      [4.2, y1, 0.85, 0.36],
+      [3.5, from + 3.7, 0.36, 0.6],
+      [3.5, from + 2.3, 0.36, 0.6],
     )
   for (const [x, z, a, b] of beds)
-    heartBed(oval(x, z, 0.86 * a, 0.86 * b), { grass: 0, band: 0.26, y: 0.06, pale: true })
+    heartBed(scallop(x, z, a + 0.05, b + 0.1), {
+      grass: 0,
+      band: 0.28,
+      y: 0.05,
+      pale: true,
+      low: 0.8,
+    })
   for (const [x, z, turn] of [
-    [-6.05, 10.05, 60],
-    [-6.2, 6.75, 60],
-    [3.9, 5, 330],
+    [-6.05, 9.95, 60],
+    [-6.2, 6.4, 60],
+    [3.0, 3.1, 330],
   ])
     relief('decorators-lamp', lamp, x, 0.1, z, 0.8, 0.8, 0.8, white, turn)
   relief('decorators-column', column, 15.66, 0, 6.2, 1, 1, 1, white)
+  streetLamp(11.2, 0.35)
+  relief('decorators-hut', slatHut, 0, 0, 0, 1, 1, 1, white)
 }
 
+function doorway() {
+  trowelled()
+  relief('decorators-door', classDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
+  // The grille and its glass are those of the Dutch front, a size smaller.
+  const w = gap / 1.615,
+    foot = rail + 0.09,
+    h = (head - foot) / (5.32 - 3)
+  const seat = [door - 0.09 * w, head - 5.32 * h, 0.075, w, h, w, 0xffffff] as const
+  relief('decorators-grille', dutchGrille, ...seat)
+  relief('decorators-glass', plainLights, ...seat)
+}
 export function decoratorsCourt(middle: number) {
   const outline: [number, number][] = [
     [-carving, shelf],
@@ -357,22 +618,12 @@ export function decoratorsCourt(middle: number) {
     relief('decorators-title', title, 0, 0, 0, 1, 1, 1, 0xffffff)
     painting('classe-7-left', outline, door - panelAt, 0, -0.026, { tone: 0xd9d2c4 })
     painting('classe-7-right', outline, door + panelAt, 0, -0.026, { tone: 0xd9d2c4 })
-    // The leaves and grilles are those of the Dutch front, a size smaller.
-    const w = gap / 1.615,
-      h = head / 5.32
-    for (const [key, make] of [
-      ['decorators-door', () => dutchDoor(true)],
-      ['gallery-dutch-glass', dutchGlass],
-    ] as const)
-      relief(key, make, door - 0.09 * w, 0, 0, w, h, w, 0xffffff)
+    doorway()
     garden()
   })
   // No plate shows the opposite wall, which must have matched this one.
   group(middle, 0, north + south, 180, () => {
     relief('decorators-front', front, 0, 0, 0, 1, 1, 1, 0xffffff)
-    const w = gap / 1.615,
-      h = head / 5.32
-    relief('decorators-door', () => dutchDoor(true), door - 0.09 * w, 0, 0, w, h, w, 0xffffff)
-    relief('gallery-dutch-glass', dutchGlass, door - 0.09 * w, 0, 0, w, h, w, 0xffffff)
+    doorway()
   })
 }

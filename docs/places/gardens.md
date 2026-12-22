@@ -29,7 +29,9 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 ## Traps
 
 - Pomone's glass over the door is traced, not drawn: change `tools/pomone_glass.py` and run it, never `src/pomoneGlass.json`. Its layers lie 1 mm apart, and closer ones flicker.
-- Pomone's rooms are cut out of solid blocks by `insidePomone()`. It must stop short of cut corners, in the TypeScript and in the shader, or a dark slit opens in the wall.
+- Pomone's gilded gate is raised from the plates by `tools/pomone_gate.py`. Other beaten or carved sheets in raking light can be read the same way.
+- Pomone's rooms are cut out of solid blocks by `insidePomone()`. It must stop short of cut corners, in the TypeScript and in the shader, or a dark slit opens in the wall. The skin of the stair towers ends 3.12 m from the axis: what the stairs need must stand further out than that.
+- The band under Pomone's cornice is buff down to a zigzag, twelve waves to a wall with a low point at each corner (A47152S). The upper line swings half as far.
 - Pomone's stair towers: nothing may end at the same height as another part. The roof sheet of each step hides the rest, or they flicker from above.
 - `landscape.ts` plants avenue trees only where a visitor could walk. A new obstacle there deletes a tree and reshuffles the rest. `tests/life.test.mjs` checks it.
 - A whole number written into shader text (58, not 58.0) breaks the shader, and the surface vanishes without a word. Wrap it in `float()`. `perf:check` reports it as WebGL error 1282.
@@ -40,7 +42,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.
 - Solve a camera here with something on the ground as well as the building. A47095 was 45 cm too low until the kerb arc from the aerial (centre 20.3, 267.3, radius 21.7) went into the fit.
 - Count the piers of the arcade twice before you fit a camera to them. They are all alike, and A47095 was once solved one bay off, which hid that La Maîtrise stood 2.89 m too far south.
-- Lambert's flower tubs have six sides, a corner towards each end of the avenue, and two teeth to a side. In the west they stand 12.5 m from the garden's axis, two metres in from the kerb.
+- Lambert's flower tubs have six sides, a corner towards each end of the avenue, and two teeth to a side. In the west they stand 12.5 m from the garden's axis, two metres in from the kerb. They hold ivy-leaved geraniums, white to lilac pink (`ivyGeranium`, A47096S).
 - The western lawn south of the street is `westAnnex` in `src/lambertSites.ts`: a blunt nose towards the avenue, then on round the back of Goldscheider's shop. Ground in the vertical air photograph reads 0.75 m too far west here.
 - The street lamp south of the western garden has one lantern (`gardenLamp` in `src/south/avenueLamps.ts`). A45591S shows none with three.
 - Lambert's lattice was a strong orange-red in June and had bleached to pale pink by September. We show June (`critique/rules.md`).
@@ -54,6 +56,7 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy gallery, seen from the shops in A45571X. Its pillars alone put the camera at (56.9, 177.7), but then the archer and Lambert's fence and shafts lie 40 to 150 pixels of 1200 too far right. Fence, shafts, archer and the north display together put it near (60, 178), and the two pillars beside the way through about 4 m farther east than ours, with the pair we call the eastern row behind them. The pillars are also 2.9 m or more from floor to beam, ours 2.5 m. A45590 fits the river side as built. Look for a third row, or a deeper gallery, before moving anything. Marks and solver: `/mnt/project-files/camera-fit/place-clichy`.
 - The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. The windows on the garden side are copies, because no photograph shows them.
+- The fruit and flowers on both sides of the arcade's piers are one casting, `arcade-fruit`. No plate shows the side toward the shops.
 - The arcade's fascia is too bright and flat, its lacquer too dull, and most of its shop goods are inferred. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
 - La Maîtrise's column figures (`src/maitriseCrest.ts`) are simple draped stand-ins. Four modelled groups, 1.8 to 1.9 m tall, replace them and their drums, feet at y 6.356.
 - La Maîtrise's flower beds: the outline is `roseBeds` in `src/maitriseGarden.ts`, the planting `maitriseBank` in `src/flowerBeds.ts`, from A47206S.

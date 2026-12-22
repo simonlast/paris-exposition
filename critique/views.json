@@ -9089,6 +9089,26 @@
    }
   ]
  },
+ "A47981S": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "The children on the arches, the pale medallion on the hall and the small hut behind the basin. The trees are brighter and rounder than on the plate.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "claude/project-thread-mjz595",
+    "by": "first look",
+    "off": 2,
+    "finds": [
+     "The children on the four arches are smooth stand-ins.",
+     "The hall of Sèvres shows a dark window where the plate has a pale wall with a round relief.",
+     "The hut with a flat roof between basin and trees is missing.",
+     "The trees behind are a bright, even green. The plate has thin, dark, broken crowns."
+    ]
+   }
+  ],
+  "pictures": []
+ },
  "A45547": {
   "owner": "Gardens by the bridge",
   "matters": 5,
@@ -11129,5 +11149,21 @@
     "score": 2
    }
   ]
+ },
+ "A45505": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "The reclining figures on the bases at the walks.",
+  "simon": [],
+  "verdicts": [],
+  "pictures": []
+ },
+ "A45582": {
+  "owner": "South esplanade",
+  "matters": 5,
+  "next": "Our wine tower stands about 1 m lower than in the plate.",
+  "simon": [],
+  "verdicts": [],
+  "pictures": []
  }
 }

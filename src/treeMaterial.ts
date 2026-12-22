@@ -34,16 +34,20 @@ vec3 bent(vec3 p){
 // a ray of the sun the same flecks fall on every leaf. 'open' is the chance of
 // sun, and leaves too small for flecks take the mean.
 export const dapple = `
-float fleck(vec2 p){ return fract(sin(dot(mod(p,997.),vec2(127.1,311.7)))*43758.5453); }
+// Four corners at once, and no sines, which are slow.
+vec4 four(vec4 n){ n=fract(n*.1031); n*=n+33.33; n*=n+n; return fract(n); }
 float flecks(vec2 p){
-  vec2 i=floor(p), f=p-i; f*=f*(3.-2.*f);
-  return mix(mix(fleck(i),fleck(i+vec2(1,0)),f.x),mix(fleck(i+vec2(0,1)),fleck(i+1.),f.x),f.y);
+  vec2 i=mod(floor(p),997.), f=fract(p); f*=f*(3.-2.*f);
+  vec4 c=four(i.x+57.*i.y+vec4(0.,1.,57.,58.));
+  c.xy=mix(c.xy,c.zw,f.y); return mix(c.x,c.y,f.x);
 }
-float dapple(vec3 view, vec3 sun, float open){
+// wide is the ground under one pixel, taken outside any branch.
+float dapple(vec3 view, vec3 sun, float open, float wide){
+  if(wide>.04) return .53;
   vec3 at=cameraPosition-view*mat3(viewMatrix), ray=sun*mat3(viewMatrix);
   vec3 u=normalize(cross(ray,vec3(.31,.2,.93))), v=cross(ray,u);
   vec2 q=vec2(dot(at,u),dot(at,v));
-  float wide=length(fwidth(q)), limit=mix(.66,.3,open);
+  float limit=mix(.66,.3,open);
   float d=.68*flecks(13.*q)+.32*flecks(31.*q+7.);
   // Shade from a leaf close by is crisp, from one far above it is soft.
   float soft=mix(.03,.12,flecks(3.*q+40.))+6.*wide;
@@ -80,12 +84,12 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
       plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
       `varying vec4 vLeaf; varying vec4 vBark;
-      float lump(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+      vec4 four(vec4 n){ n=fract(n*.1031); n*=n+33.33; n*=n+n; return fract(n); }
       float lumps(vec3 p){
         vec3 i=floor(p), f=p-i; f*=f*(3.-2.*f);
-        vec4 a=vec4(lump(i),lump(i+vec3(1,0,0)),lump(i+vec3(0,1,0)),lump(i+vec3(1,1,0)));
-        vec4 b=vec4(lump(i+vec3(0,0,1)),lump(i+vec3(1,0,1)),lump(i+vec3(0,1,1)),lump(i+vec3(1,1,1)));
-        a=mix(a,b,f.z); a.xy=mix(a.xy,a.zw,f.y); return mix(a.x,a.y,f.x);
+        vec4 n=i.x+57.*i.y+113.*i.z+vec4(0.,1.,57.,58.);
+        vec4 a=mix(four(n),four(n+113.),f.z);
+        a.xy=mix(a.xy,a.zw,f.y); return mix(a.x,a.y,f.x);
       }\n` +
       shader.fragmentShader
         .replace(
@@ -108,10 +112,14 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.16,.15,.128)*(.7+.9*barkTone),.4),diffuseColor.rgb,aged);
         // Old bark lifts in long plates, each weathered in its own way. Pale
         // lichen spots the ridges, and green algae the side away from the sun.
-        float plates=lumps(vBark.xyz*vec3(9.,2.6,9.)+1.5*lumps(vBark.xyz*vec3(5.,3.,5.)));
+        // Each of these noises is left out where it could not be seen.
+        float grainy=length(fwidth(vBark.xyz));
+        float plates=grainy<.08?lumps(vBark.xyz*vec3(9.,2.6,9.)+vBark.yzx*vec3(1.9,1.1,1.7)):.5;
+        plates=mix(plates,.5,smoothstep(.03,.08,grainy));
         diffuseColor.rgb*=mix(1.,mix(.62,1.42,smoothstep(.25,.75,plates)),.35+.65*aged);
         float coat=lumps(vBark.xyz*1.7+9.)+.35*(vBark.w-.5);
-        float spots=lumps(vBark.xyz*vec3(21.,17.,21.));
+        float spots=grainy<.03?lumps(vBark.xyz*vec3(21.,17.,21.)):.5;
+        spots=mix(spots,.5,smoothstep(.012,.03,grainy));
         float lichen=smoothstep(.62,.72,.55*coat+.45*spots+.12*(barkTone-.3))*smoothstep(.4,1.6,vLeaf.y);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.285,.22)*(.6+barkTone),.6*lichen);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.86,1.08,.62),.7*smoothstep(.45,.75,coat)*(1.-smoothstep(1.,4.,vLeaf.y)));

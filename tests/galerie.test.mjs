@@ -6,6 +6,9 @@ import { lens } from '../tools/lens.mjs'
 import { groundHeight, walkable, walkStep } from '../src/model.ts'
 import { comparisonViews as matches } from '../src/matches.ts'
 import { boutiques } from '../src/galerie/gallery.ts'
+import { readFileSync } from 'node:fs'
+import { decodeCast } from '../src/sculpture.ts'
+import { sites } from '../src/sculptureSites.ts'
 import { chest, niche } from '../src/galerie/carving.ts'
 import { floorAt, galerie as g, walk } from '../src/galerie/layout.ts'
 import { bay, field, pieces, tie } from '../src/galerie/scrolls.ts'
@@ -15,6 +18,7 @@ boutiques(scene, { map: new T.Texture(), relief: new T.Texture() })
 const frame = scene.getObjectByName('Galerie des boutiques')
 flush(scene, new T.MeshStandardMaterial())
 scene.updateMatrixWorld()
+const crowns = frame.children.find((o) => o.geometry?.name === 'gallery crown')
 
 test('Galerie · twenty-one bays fill the 125 m that La Construction moderne gives', () => {
   assert.equal(g.bays, 21)
@@ -22,7 +26,7 @@ test('Galerie · twenty-one bays fill the 125 m that La Construction moderne giv
   assert.ok(Math.abs(g.last - g.first + 2 * g.end - 125) < 2)
   const near = frame.children.filter((o) => o.isLOD && o.levels[0].object.geometry.name === 'gallery fascia')
   assert.equal(near.length, g.bays)
-  assert.equal(frame.children.filter((o) => o.isLOD && o.levels[0].object.geometry.name === 'gallery crown').length, g.bays + 1)
+  assert.equal(crowns.count, g.bays + 1)
 })
 
 test('A47099 · piers, capitals and fascia land on the plate', () => {
@@ -73,11 +77,21 @@ test('Galerie · carving is seated, finite and faces outward', () => {
       assert.equal(position.count, normal.count)
       geometry.computeBoundingBox()
     }
-    if (a.name === 'gallery crown') {
-      // Nothing reaches past the planters or lower than the foot of the niche.
-      assert.ok(a.boundingBox.max.z < 0.62 && a.boundingBox.min.y > niche.low - 0.05)
-      assert.ok(a.boundingBox.max.x < g.half && a.boundingBox.min.x > -g.half)
-    }
+  }
+  // The fruit stands on both faces of every pier. It keeps inside the planters,
+  // above the foot of the niche, and hangs over the box without covering it.
+  const casts = sites.filter((s) => s.cast === 'arcade-fruit')
+  assert.equal(casts.length, 2 * (g.bays + 1))
+  const file = readFileSync('public/sculpture/arcade-fruit.bin')
+  const { near } = decodeCast(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength))
+  near.computeBoundingBox()
+  const { min, max } = near.boundingBox,
+    unit = near.userData.unit
+  for (const s of casts) {
+    const foot = s.y - floorAt(s.z)
+    assert.ok(max.z * unit < 0.62 && min.z * unit > -niche.depth && foot > niche.low - 0.05)
+    assert.ok(max.x * unit < g.half && min.x * unit > -g.half)
+    assert.ok(foot + max.y * unit > chest.high + 0.4)
   }
   assert.ok(chest.low > niche.high)
 })
@@ -85,12 +99,11 @@ test('Galerie · carving is seated, finite and faces outward', () => {
 test('Galerie · one near bay and its pier stay within their budget', () => {
   const cost = (name) => frame.children.find((o) => o.isLOD && o.levels[0].object.geometry.name === name).levels.map((l) => l.object.geometry.index.count / 3)
   const [fascia, drawn] = cost('gallery fascia'),
-    [crown, plain] = cost('gallery crown')
-  console.log('Fascia, drawn, crown, plain triangles', fascia, drawn, crown, plain)
+    crown = crowns.geometry.index.count / 3
+  console.log('Fascia, drawn, crown triangles', fascia, drawn, crown)
   assert.ok(fascia < 14000 && drawn <= 4)
-  // Every leaf is cut in flat facets, front and back. Five piers at most stand
-  // near enough to be drawn this way at once.
-  assert.ok(crown < 88000 && plain < 11600)
+  // Bars, trellis and ceiling squares. The carving is a casting of its own.
+  assert.ok(crown < 1200)
 })
 
 test('Galerie · the aisle runs from Pomone to La Maîtrise, and every opening leads into it', () => {
