@@ -36,10 +36,21 @@ function entrance() {
     const m = (i * (gate.inner + gate.outer)) / 2,
       w = gate.outer - gate.inner
     add(
-      slab(m, 0, 10.6, w + 0.7, 6.1, 4.2, wall),
+      // The gallery's walk runs on through the block, framed at both ends (A46163S).
+      slab(m, 0, 9.25, w + 0.7, 5.4, 1.5, wall),
+      slab(m, 0, 12.4, w + 0.7, 5.4, 0.6, wall),
+      slab(m, 5.4, 10.6, w + 0.7, 0.7, 4.2, wall),
       slab(m, 0, 12.72, w, 0.42, 0.06, shade(wall, 0.86)),
       slab(m, 6.1, 10.7, w + 0.5, 0.36, 4.3, pale),
     )
+    for (const e of both) {
+      const x = m + e * (w / 2 + 0.37)
+      add(
+        slab(x, 0, 9.89, 0.08, 5.52, 0.22, pale),
+        slab(x, 0, 12.19, 0.08, 5.52, 0.18, pale),
+        slab(x, 5.3, 11.04, 0.08, 0.22, 2.12, pale),
+      )
+    }
     // The door stands nearer the inner pier, under a flat hood.
     const x = m - i * 0.4,
       z = 12.7

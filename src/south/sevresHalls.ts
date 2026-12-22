@@ -20,6 +20,7 @@ import {
 } from '../southKit.ts'
 import { fit, garden, hall, piers } from './sevresSites.ts'
 import { mix, noise, white } from './faience.ts'
+import { sevresGarden } from './sevresGarden.ts'
 
 const wide = hall.long / 2,
   half = hall.deep / 2
@@ -109,8 +110,11 @@ function plate(path: P2[], y: number, paint: number, down = false) {
   return painted(g.translate(0, y, 0), paint)
 }
 const porch = 3.3
-const inPorch = (x: number, z: number) => x < -wide + 0.02 && Math.abs(z) < porch + 0.3
-function shell() {
+// The porch of the west hall, an open mouth between two reeded jambs. A47065X.
+const mouth = { z: 0.43, half: 1.46, jamb: 0.7 }
+function shell(side: number) {
+  const inPorch = (x: number, z: number) =>
+    x < -wide + 0.02 && (side > 0 ? Math.abs(z) < porch + 0.3 : Math.abs(z - mouth.z) < mouth.half + 0.5)
   const face = outline(),
     edge = outline(0.36),
     inner = outline(-0.24)
@@ -208,6 +212,88 @@ function porchFront(flowers: (x: number, y: number) => number) {
     for (const h of [0.36, 3.2]) box(back - 0.04, y + h, s * 2.42, 0.12, 0.14, 1.9, white)
   }
 }
+function openPorch() {
+  const y = garden.floor * fit.scale,
+    { z: at, half: w, jamb } = mouth,
+    deep = 4.6
+  const reeds = () =>
+    sheet(
+      26 * 6,
+      6,
+      (u, v) => {
+        const a = u * 2 * Math.PI,
+          r = jamb + 0.014 * (Math.abs(Math.sin(a * 13)) ** 0.5 - 1)
+        return [r * Math.sin(a), lip * v, r * Math.cos(a)]
+      },
+      (x, h, z) =>
+        mix(
+          wash(Math.atan2(x, z) * jamb + 9, h, lip),
+          0x807868,
+          Math.hypot(x, z) < jamb - 0.008 ? 0.3 : 0,
+        ),
+    )
+  for (const s of both)
+    relief('sevres-jamb', reeds, -wide + 0.5, 0, at + s * (w + jamb), 1, 1, 1, 0xffffff)
+  // The room behind is dark in the plate. Its walls and lamps are inferred.
+  const wall = 0x4b443a,
+    x = -wide + 0.3 + deep / 2
+  box(x, 0, at, deep + 0.6, y, 2 * w + 1.4, 0xb9b1a2)
+  box(-wide + 0.3 + deep, y, at, 0.2, lip - y, 2 * w + 1.6, wall)
+  for (const s of both) box(x + 0.3, y, at + s * (w + 0.7), deep, lip - y, 0.2, wall)
+  box(x, lip - 0.1, at, deep + 0.6, 0.1, 2 * w + 1.6, 0x6a6255)
+  for (const s of both) {
+    box(-wide + 2.2, 4.05, at + s * 0.62, 0.02, lip - 4.1, 0.02, bronze)
+    relief(
+      'sevres-lamp',
+      () => {
+        const g = painted(new T.SphereGeometry(0.2, 24, 16).scale(1, 0.8, 1), 0xf3ead2)
+        g.name = 'glazed-lamp'
+        return g
+      },
+      -wide + 2.2,
+      3.95,
+      at + s * 0.62,
+      1,
+      1,
+      1,
+      0xffffff,
+    )
+  }
+}
+// Blue globe on the wall, 2 m up, under the round relief. A47065X, A45520S.
+function globe(z: number) {
+  const t = z / (half - hall.cut[1])
+  relief(
+    'sevres-globe',
+    () => {
+      const g = fuse(
+        painted(new T.SphereGeometry(0.18, 32, 20), (x, y, q) =>
+          mix(0x2a62a6, 0x6fa3d6, noise(x * 9 + q * 7, y * 9)),
+        ),
+        turned(
+          [
+            [0.07, 0.16],
+            [0.075, 0.23],
+            [0.06, 0.23],
+            [0, 0.2],
+          ],
+          20,
+          0x4d7fb8,
+        ),
+        slab(0.12, -0.24, 0, 0.3, 0.07, 0.16, white),
+      )
+      g.name = 'glazed-globe'
+      return g
+    },
+    -wide - 0.42 * Math.max(0, 1 - t * t) - 0.24,
+    2.03,
+    z,
+    1,
+    1,
+    1,
+    0xffffff,
+  )
+}
 function skylight(x: number, z: number, w: number, d: number, turn = 0) {
   const y = top - 0.42
   group(x, 0, z, turn, () => {
@@ -220,8 +306,10 @@ function skylight(x: number, z: number, w: number, d: number, turn = 0) {
 }
 export function sevresHall(side: number, flowers: (x: number, y: number) => number) {
   group(0, 0, 0, side > 0 ? 0 : 180, () => {
-    finish('cast', () => relief('sevres-shell', shell, 0, 0, 0, 1, 1, 1, 0xffffff))
-    porchFront(flowers)
+    finish('cast', () => relief('sevres-shell' + side, () => shell(side), 0, 0, 0, 1, 1, 1, 0xffffff))
+    if (side > 0) porchFront(flowers)
+    else openPorch()
+    globe(side > 0 ? 4.6 : -3.5)
     // Roof lights of the air photograph. None shows above the fascia from the
     // ground. The stepped roof behind them in A45583S stands further north.
     if (side > 0) {
@@ -239,14 +327,29 @@ export function sevresHall(side: number, flowers: (x: number, y: number) => numb
   })
 }
 
-const swag = (a: V3, b: V3, sag: number) => {
-  const at = (t: number): V3 => [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t),
-    a[2] + (b[2] - a[2]) * t,
-  ]
-  const n = 14
-  for (let i = 0; i < n; i++) beam(...at(i / n), ...at((i + 1) / n), 0.036, 0.05, 0x2b2a27)
+// Stud-link chain from one iron plate to the next, 1.4 m apart. A45505.
+const span = piers.x[1] - piers.x[0] - 0.66
+function swag() {
+  const sag = 0.33,
+    pitch = 0.115
+  const y = (t: number) => -4 * sag * t * (1 - t)
+  const link = fuse(
+    painted(new T.TorusGeometry(0.045, 0.012, 7, 16).scale(1.75, 1, 1), 0x2a2927),
+    painted(new T.CylinderGeometry(0.008, 0.01, 0.08, 6), 0x2a2927),
+  )
+  const parts: T.BufferGeometry[] = [],
+    m = new T.Matrix4(),
+    turn = new T.Quaternion(),
+    one = new T.Vector3(1, 1, 1)
+  for (let t = 0.03, i = 0; t < 0.985; i++) {
+    const lean = Math.atan2(y(t + 0.001) - y(t - 0.001), 0.002 * span)
+    turn.setFromEuler(
+      new T.Euler(0.35 + (i % 2) * (Math.PI / 2) + 0.12 * Math.sin(i * 5), 0, lean, 'ZYX'),
+    )
+    parts.push(link.clone().applyMatrix4(m.compose(new T.Vector3((t - 0.5) * span, y(t), 0), turn, one)))
+    t += (pitch * Math.cos(lean)) / span
+  }
+  return fuse(...parts)
 }
 // The board of A45583S, before the middle opening to the south.
 function board(z: number) {
@@ -275,94 +378,52 @@ function board(z: number) {
   box(-0.1, y + 0.615, z + 0.047, 0.03, 0.01, 0.01, 0x3d3a35, 0, 0, -0.5)
   box(0.12, y + 0.462, z + 0.047, 0.04, 0.012, 0.01, 0x3d3a35, 0, 0, 0.5)
 }
+// The two rows of piers. Their cheeks are ribbed across, which makes the toothed
+// corners of A45505. The fronts are smooth.
+function pier() {
+  const w = 0.55,
+    h = 1.9,
+    ribs = 36
+  const tone = (q: number, y: number) => wash(q + 1, y, h)
+  const front = sheet(8, 12, (u, v) => [(u - 0.5) * w, h * v, w / 2], tone)
+  const cheek = sheet(
+    1,
+    ribs * 6,
+    (u, v) => [(u - 0.5) * w, h * v, w / 2 + 0.012 * Math.abs(Math.sin(Math.PI * v * ribs)) ** 0.7],
+    (q, y) =>
+      mix(wash(q + 5, y, h), 0x8d8778, Math.abs(Math.sin((Math.PI * y * ribs) / h)) < 0.3 ? 0.3 : 0),
+  )
+  return fuse(
+    front,
+    front.clone().rotateY(Math.PI),
+    cheek.clone().rotateY(Math.PI / 2),
+    cheek.rotateY(-Math.PI / 2),
+    slab(0, h - 0.006, 0, w + 0.02, 0.014, w, 0xe9e4d8),
+  )
+}
 // Everything on the raised floor. Its middle is the group's.
 export function sevresTerrace() {
-  const y = garden.floor * fit.scale,
-    pave = 0xe7e0d2
+  const y = garden.floor * fit.scale
   for (const s of both) {
     const z = s * piers.z
     for (const x of piers.x) {
-      relief(
-        'sevres-pier',
-        () => {
-          const w = 0.55
-          const sides = [0, 1, 2, 3].map((k) =>
-            sheet(
-              8,
-              12,
-              (u, v) => [(u - 0.5) * w, 1.88 * v, w / 2],
-              (q, h) => wash(q + k * 3 + 1, h, 1.88),
-            ).rotateY((k * Math.PI) / 2),
-          )
-          return fuse(...sides, slab(0, 1.87, 0, w, 0.012, w, 0xe9e4d8))
-        },
-        x,
-        y,
-        z,
-        1,
-        1,
-        1,
-        0xffffff,
-      )
-      // Iron hooks for the chains on one cheek.
-      for (const e of both) box(x + e * 0.3, y + 0.9, z + s * 0.08, 0.07, 0.24, 0.12, 0x24231f)
+      relief('sevres-pier', pier, x, y, z, 1, 1, 1, 0xffffff)
+      // Iron plates that hold the chains, and a thin cord that hangs from each.
+      for (const e of both) {
+        box(x + e * 0.3, y + 0.92, z + s * 0.06, 0.03, 0.27, 0.11, 0x24231f)
+        box(x + e * 0.302, y + 0.6, z + s * 0.06, 0.008, 0.33, 0.008, 0xb9b2a0)
+      }
     }
     piers.x.slice(1).forEach((x, i) => {
-      const from = piers.x[i]
-      swag([from + 0.33, y + 1.05, z + s * 0.08], [x - 0.33, y + 1.05, z + s * 0.08], 0.36)
-      // Clipped evergreen closes every opening but the middle one.
-      if (Math.abs(from + x) > 1) hedge((from + x) / 2, y, z - s * 0.62, x - from, 0.68, 0.5)
+      const mid = (piers.x[i] + x) / 2
+      // The middle of the north side is left open: the only way in on foot
+      // until the halls can be entered.
+      if (s > 0 || Math.abs(mid) > 0.5)
+        relief('sevres-chain', swag, mid, y + 1.06, z + s * 0.06, 1, 1, 1, 0xffffff)
     })
   }
   board(piers.z - 0.1)
-  // Bowl of red pelargoniums on a post behind the board, A45520S.
-  relief(
-    'sevres-bowl',
-    () =>
-      turned(
-        [
-          [0.2, 0],
-          [0.17, 0.9],
-          [0.22, 0.95],
-          [0.42, 1.12],
-          [0.45, 1.24],
-          [0.4, 1.24],
-          [0, 1.18],
-        ],
-        32,
-        white,
-      ),
-    0,
-    y,
-    piers.z - 0.75,
-    1,
-    1,
-    1,
-    0xffffff,
-  )
-  blooms(0, y + 1.2, piers.z - 0.75, 0.8, 0.42, 0.7, [0xb93a30, 0xc64f3d, 0xd9705f], true)
-  // Four beds with a step in their inner corner and a clipped cone in each step.
-  const walled = (x: number, z: number, w: number, d: number) => box(x, y, z, w, 0.4, d, white)
-  for (const u of both)
-    for (const v of both) {
-      const e = 0.3
-      walled(u * 7.05, v * 7.55, 8.1, e)
-      walled(u * 3.1, v * 6.4, e, 2.6)
-      walled(u * 4.1, v * 5.2, 2.3, e)
-      walled(u * 5.1, v * 3.6, e, 3.5)
-      walled(u * 7.05, v * 2, 4.2, e)
-      box(u * 7.1, y, v * 4.7, 4, 0.3, 5.2, 0x5a4a37)
-      box(u * 4.2, y, v * 6.4, 2, 0.3, 2.2, 0x5a4a37)
-      hedge(u * 7, y + 0.28, v * 7.1, 7.6, 0.5, 0.5)
-      hedge(u * 7.1, y + 0.28, v * 6.3, 3.8, 0.42, 0.9)
-      blooms(u * 7.1, y + 0.3, v * 5.1, 3.6, 0.4, 0.9, [0xe9e4d8, 0xd98f7d, 0xc64f3d])
-      blooms(u * 7.1, y + 0.3, v * 3.9, 3.6, 0.36, 0.8, [0x7d86b8, 0xe9e4d8])
-      blooms(u * 4.3, y + 0.3, v * 6.2, 1.8, 0.36, 0.8, [0xe9e4d8, 0xd98f7d])
-      for (let i = 0; i < 6; i++)
-        planting('ball', u * (5.6 + i * 0.66), y + 0.3, v * 2.5, 0.46, 0.46, 0.46)
-      box(u * 4.1, y, v * 4.35, 0.66, 0.5, 0.66, pave)
-      planting('cone', u * 4.1, y + 0.45, v * 4.35, 0.85, 1.35, 0.85)
-    }
+  sevresGarden()
 }
 
 // Tricolour hanging slack on a white pole with a tiled foot.

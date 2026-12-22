@@ -17,3 +17,10 @@
 
 ## Open
 - Beside the booths: the horse cart, the raised pavement with its kerb, the tram stop signs, more trees, and what the booths sold.
+
+## Second pass, the ground around it
+
+- A small script turned pixels of A45693S into metres on the road. It gave the kerb, the feet of the trees and the stop posts in one go, and replaced rows of trees that had been spaced by eye.
+- The stones of the road had whole-stone contrast copied from the street before the main gate, and their courses ran along the traffic. They now run across it, darker and with long streaks, by one branch in the ground shader.
+- Planks need `f.standing`, or the grain of the wood lies across them.
+- The crowns still hang about a metre lower than in the plate, so they cover the plates of the taller stop post from the photographer's place.

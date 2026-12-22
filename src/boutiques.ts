@@ -225,7 +225,16 @@ const stained = Array.from({ length: 6 }, (_, i) => {
 })
 export function workshop(put: Put, m: Finishes) {
   const { stone, bronze, ceramic, stucco, opal } = m
-  function text(name: string, x: number, y: number, z: number, w: number, h: number, color = ivory) {
+  function text(
+    name: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    color = ivory,
+    deep = name === 'LINA MOUTON' ? 0.011 : 0.026,
+  ) {
     if (!names.has(name)) {
       const lettering = inscription(name, name === 'LINA MOUTON')
       lettering.name = name
@@ -240,7 +249,7 @@ export function workshop(put: Put, m: Finishes) {
       z,
       w,
       h,
-      name === 'LINA MOUTON' ? 0.011 : 0.026,
+      deep,
     )
   }
   // Local coordinates of a row. The east shops open to the west, so
@@ -396,11 +405,13 @@ export function workshop(put: Put, m: Finishes) {
     const glassBand = opal.clone()
     glassBand.emissive.set(0xeeeef4)
     glassBand.emissiveIntensity = 0.17
-    put(cube, glassBand, 0xdce1ea, 0, 3.442, 0.078, 3.55, 0.153, 0.069)
-    put(cube, stone, 0xa49c92, 0, 3.5605, 0.078, 3.55, 0.084, 0.069)
+    put(cube, glassBand, 0xdce1ea, 0, 3.442, 0.0895, 3.55, 0.153, 0.092)
+    put(cube, stone, 0xa49c92, 0, 3.5605, 0.0895, 3.55, 0.084, 0.092)
     put(cube, bronze, black, 0, 3.338, -0.145, 3.584, 0.062, 0.588)
     put(cube, bronze, rim, 0, 3.36, 0.139, 3.582, 0.016, 0.024)
-    text('L ACROPOLE', 0.014, 3.476, 0.1254, 3.04, 0.202, 0x5b5755)
+    // Painted flat on the glass. The roller hides the head of the apostrophe.
+    text('L ACROPOLE', 0.014, 3.476, 0.1375, 3.04, 0.202, 0x474540, 0.004)
+    put(cube, bronze, 0x474540, -1.19, 3.557, 0.1375, 0.035, 0.045, 0.004)
     put(rod, stone, pale, 0, 3.609, 0.146, 0.029, 3.568, 0.029, 0, Math.PI / 2)
     for (const i of both) {
       const x = i < 0 ? -1.645 : 1.603

@@ -124,6 +124,9 @@ function porch(open = false, wide = false) {
       ? slab(0, 5.9, -2.1 - more / 2, L, 0.1, 3.4 + more, 0xc7b7a4)
       : slab(0, 5.9, -2.6, L, 0.1, 4.4, 0xc7b7a4),
   )
+  // A board closes the gap between the pierced beam and the tiles. Without it low
+  // sun came in over the beam as a row of teeth.
+  parts.push(slab(0, 5.27, -0.04, L, 0.5, 0.1, 0x5b5146))
   // A shallow beam from each post to the wall.
   parts.push(slab(-L / 2, 4.95, -1.9 - more / 2, 0.3, 0.26, 3.7 + more, 0xf0ede6))
   // Trough above the tiles, with the small blocks which carry it.
@@ -726,19 +729,47 @@ function sculptureCourt(width: number) {
           relief('gallery-fence', fence, 0, 0, 0, 1, 1, 1, white),
         )
     }
+  // Between the gates and the walk A46163S shows two more domed piers in the near
+  // fence and two at the end of the far one.
+  for (const [x, z] of [
+    [4.58, 12.8],
+    [7.63, 12.8],
+    [7.05, 8.2],
+    [8.23, 7.9],
+  ])
+    put(ridge + x, z, 90, () => relief('gallery-gate-pier', gatePier, 0, 0, 0, 1, 1, 1, white))
+  // The near hedge is clipped square, in a long dark box, with a few pale flowers at
+  // its foot (A46163S).
+  put(ridge + 5.55, 13.3, 90, () => {
+    const long = 6.6 / 5.7
+    relief('gallery-planter', planter, 0, -0.06, 0, long, 1.12, 0.85, 0xc4b4ba)
+    relief('gallery-stems', () => stems(5.5), 0, 0.44, 0, long, 0.8, 1, white)
+    relief('gallery-privet', () => privet(5.5), 0, 0.5, 0, long, 1.17, 0.9, white)
+    const sprinkle = dice(1631)
+    grow(
+      'petunia',
+      Array.from({ length: 9 }, () => ({
+        x: 6.2 * (sprinkle() - 0.5),
+        y: 0.45,
+        z: 0.2 + 0.1 * sprinkle(),
+        size: 0.28 + 0.14 * sprinkle(),
+        height: 0.4 + 0.2 * sprinkle(),
+        turn: 6.3 * sprinkle(),
+        colour: 0xf2ece0,
+      })),
+    )
+  })
   // Hedges stand before and behind the fences on bare stems.
   const roll = dice(4717)
   for (const [z, high] of [
-    [13.45, 1.48],
     [7.4, 1.36],
   ])
     for (const i of both) {
-      if (i < 0 && z > 9) continue
       put(0, z, 90, () =>
         grow(
           'privet',
-          Array.from({ length: i > 0 && z > 9 ? 33 : 22 }, (_, k) => ({
-            x: ridge + i * (1.95 + (z < 9 ? 0.6 : 0) + k * 0.2),
+          Array.from({ length: 22 }, (_, k) => ({
+            x: ridge + i * (1.95 + 0.6 + k * 0.2),
             y: 0,
             z: 0.3 * (roll() - 0.5),
             size: 0.75 + 0.2 * roll(),
@@ -748,7 +779,6 @@ function sculptureCourt(width: number) {
         ),
       )
     }
-  put(ridge + 5.25, 13.45, 90, () => box(0, 0, 0, 6.7, 0.36, 0.5, 0x8d877b))
   for (const i of both) {
     put(ridge + i * 5.03, 0.03, 90, () =>
       relief('gallery-tiled-seat', tiledSeat, 0, 0, 0, 1, 1, 1, white),
@@ -768,7 +798,7 @@ function sculptureCourt(width: number) {
         })),
       )
     })
-    put(ridge + i * 7.5, 0.85, 0, () => {
+    put(ridge + i * 7.8, 1.05, 0, () => {
       relief('gallery-tub', tub, 0, 0, 0, 1, 1, 1, white)
       relief('gallery-yew', yew, 0, 0.82, 0, 0.8, 0.82, 0.8, white, i * 80)
     })

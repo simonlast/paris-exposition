@@ -5,13 +5,15 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
+import { finishFinePlants, openWithoutFinePlants, showFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
 import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
 import { loadReliefs } from './italy/reliefs'
-import { loadSculpture, sculpture } from './sculpture'
+import lightStatues from 'virtual:statues'
+import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -33,7 +35,7 @@ import {
   riverFarFromDeck,
 } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
-import { finishReady, prepareSurfaces } from './renderer/prepare.ts'
+import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
@@ -61,7 +63,8 @@ export async function world(
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
-  const workshop = openWorkshop()
+  const workshop = openWorkshop(!!opening)
+  if (opening) openWithoutFinePlants()
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -79,7 +82,7 @@ export async function world(
       loadForms(),
       loadCity(),
       loadReliefs(),
-      loadSculpture(),
+      loadSculpture(opening, lightStatues),
     ])
   probe?.end()
   probe?.begin('setup')
@@ -148,7 +151,7 @@ export async function world(
   await workshop.done
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
-  sculpture(scene, casts)
+  const statues = sculpture(scene, casts)
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
@@ -221,6 +224,18 @@ export async function world(
   // user turns towards a material outside the initial camera frustum.
   finishReady(renderer)
   renderer.setRenderTarget(null)
+  // What the first view does without.
+  let sendRest =
+    opening &&
+    (async () => {
+      const prepare = (mesh: T.Mesh) => prepareLate(renderer, scene, camera, mirror, mesh)
+      const plants = async () => {
+        await workshop.grow()
+        await finishFinePlants()
+        await showFinePlants(prepare)
+      }
+      await Promise.all([plants(), lateStatues(statues, renderer, camera, prepare)])
+    })
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
@@ -442,6 +457,8 @@ export async function world(
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     prepareRest?.()
     prepareRest = undefined
+    if (sendRest) void sendRest()
+    sendRest = undefined
   }
   return Object.assign(draw, { settled: () => refined, kept })
 }

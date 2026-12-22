@@ -59,7 +59,7 @@ function run(
 const pale = { finish: 'gloss', tint: 1 }
 // Uprights: 85 mm at the free corner, as wide as in the Collas print.
 function upright([x, d], wide, deep, yaw, y0 = low) {
-  box(pose(x, y0, -d, 0, yaw), wide, top - y0, deep, 'paint', 'paint', 0.004, 'gloss', 1, [0.25, 0.25])
+  box(pose(x, y0, -d, 0, yaw), wide, top - y0, deep, 'paint', 'paint', 0.004, 'gloss', 1, [0.25, 4])
 }
 const slant = Math.atan2(post[1] - near[1], post[0] - near[0]),
   slant2 = Math.atan2(jamb[1] - turn[1], jamb[0] - turn[0])
@@ -94,20 +94,16 @@ run([opening.left, 0.12], near, floor - 0.02, top, 0.05, 'paint', pale)
   tube([V(x + 0.03, 1.12, -d + 0.05), V(x + 0.03, 1.32, -d + 0.05)], 0.009, 'shoe', { finish: 'gloss', sides: 8 }) // prettier-ignore
 }
 
-// Rolled blind under the lintel, across the whole opening. A47154.
+// A plain box for the blind under the lintel, in two steps. A47154.
 {
-  const [a, b] = [opening.left + 0.03, opening.right - 0.03]
-  const roll = Array.from({ length: 30 }, (_, i) => V(mix(a, b, i / 29), 3.545, -0.13))
-  tube(roll, (t, q) => 0.055 + 0.0016 * Math.sin(q * 3 + t * 40), 'paint', {
-    finish: 'cloth',
-    sides: 18,
-    tint: 0.95,
-  })
-  const o = part('cloth', 'paint', { tint: 1.02 })
-  grid(o, 60, 5, (u, v) => [mix(a, b, u), 3.53 - 0.13 * v, -0.082 + 0.004 * v * Math.sin(u * 31) + 0.003 * Math.sin(u * 77)], (u, v) => [u * 8, v]) // prettier-ignore
-  o.done()
-  tube([V(a, 3.4, -0.08), V(b, 3.4, -0.08)], 0.008, 'paint', { finish: 'cloth', sides: 7 })
+  const [a, b] = [opening.left + 0.02, opening.right - 0.02]
+  const board = (y0, y1, z) => box(pose((a + b) / 2, y0, z - 0.06), b - a, y1 - y0, 0.12, 'paint', 'paint', 0.004, 'gloss', 1, [4, 0.25]) // prettier-ignore
+  board(3.492, 3.6, -0.03)
+  board(3.4, 3.488, -0.052)
 }
+
+// A written card stands inside the left corner of the window. A47154.
+box(pose(opening.left + 0.24, floor, -0.5, -0.16, 0.35), 0.2, 0.32, 0.002, 'sheet', 'sheet', 0.0004, 'goods') // prettier-ignore
 
 // Name on the first pane: B is lost behind the blind, then E C K E R in capitals
 // of 21 cm with FILS below, set down to the right. Both photographs.
@@ -169,15 +165,18 @@ run([opening.left, 0.12], near, floor - 0.02, top, 0.05, 'paint', pale)
       }
     }
   flat([[opening.left, 0.12], [opening.right, 0.12], [opening.right, back], [opening.left, back]], low, 'plinth', 1.5, 0.6) // prettier-ignore
-  const wall = (a, b) => {
-    run(a, b, low, 3.62, 0.03, 'wall', { out: 0, print: [1, 1] })
+  // The side wall takes the daylight. A47154 shows the back in deep shade.
+  const wall = (a, b, tint = 1) => {
+    run(a, b, low, 3.62, 0.03, 'wall', { out: 0, print: [1, 1], tint })
     run(a, b, floor, floor + 0.085, 0.012, 'skirt', { out: 0.012, finish: 'gloss' })
   }
-  wall([opening.left, back], [opening.left, 0.12])
-  wall([opening.left, back], [opening.right, back])
-  wall([opening.right, 0.76], [opening.right, back])
+  // Daylight falls off along the side wall. Behind the name it is already dark.
+  const fall = [0.12, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84, back]
+  for (let i = 1; i < fall.length; i++) wall([opening.left, fall[i]], [opening.left, fall[i - 1]], 1.12 - 0.085 * (i - 1)) // prettier-ignore
+  wall([opening.left, back], [opening.right, back], 0.36)
+  wall([opening.right, 0.76], [opening.right, back], 0.62)
   // Ceiling, facing down.
-  const o = part('goods', 'wall', { tint: 0.9 })
+  const o = part('goods', 'wall', { tint: 0.4 })
   grid(o, 6, 6, (u, v) => [mix(opening.left, opening.right, u), 3.61, -mix(0.2, back, v)], (u, v) => [u * 3, v * 3]) // prettier-ignore
   o.done()
 }

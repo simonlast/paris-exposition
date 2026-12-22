@@ -35,6 +35,19 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
   { x: 170.6, z: -101.6, as: { height: 17, width: 0.36 } },
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
+  // Beside the camera of A47916S, taken in November when the painting over the Yugoslav door
+  // showed through bare twigs. High crowns keep it in sight.
+  { x: -141.8, z: -95, as: { height: 21, width: 0.42 } },
+  { x: -134.4, z: -95.7, as: { height: 21, width: 0.42 } },
+  // Beside the camera of plate II-73. Neither trunk shows, so both stand just past its edge,
+  // less than a metre from their circles.
+  { x: -118.4, z: -88.6, as: { x: -118.5, z: -89.75, height: 21, width: 0.42 } },
+  { x: -125.9, z: -87.8, as: { z: -88.6, height: 20.5, width: 0.46 } },
+  // Beside the cameras of the Greek house, A45553 and A47119S.
+  { x: -147.4, z: -85.6, as: { height: 21, width: 0.4 } },
+  { x: -154.6, z: -84.8, as: { height: 21, width: 0.42 } },
+  { x: -159.7, z: -66.3, as: { height: 21, width: 0.4 } },
+  { x: -166.7, z: -65.7, as: { height: 21, width: 0.4 } },
 ]
 // Drawn on the plans, but a photograph was taken from the spot or looks straight
 // through it: the Spanish porch (A45542S) and the steps of Provence (A46128S).

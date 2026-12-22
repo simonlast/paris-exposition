@@ -339,7 +339,7 @@ if(kind!=PLAIN){
         shift=vec2(dice(id+3.),dice(id+vPart.w*31.));
         if(px<.012) bump+=(along*(dice(id+7.)-.5)+across*(dice(id+11.)-.5))*.012;
       }
-      scale=.62;relief=1.9;finishRough=.93;
+      scale=.62;relief=.9;finishRough=.93;
     }else if(skin==COAT){
       scale=.9;relief=.7;tint=.35;finishRough=.93;
       // A shade off white, or it burns out in full sun.
@@ -515,7 +515,7 @@ if(kind!=PLAIN){
         vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
         float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
         vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
-        bump-=(along*rise.x+across*rise.y)*clamp(.0035/e,0.,2.)*keep;
+        bump-=(along*rise.x+across*rise.y)*clamp(.0022/e,0.,1.1)*keep;
         tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
       }
       vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
