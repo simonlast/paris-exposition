@@ -484,7 +484,14 @@ export function facadeFinish(material: T.MeshStandardMaterial, { scans, wear }: 
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
           if(dot(turned,turned)>0.) normal=vFrame*turned;
-          normal=normalize(normal+vFrame*bump);`,
+          normal=normalize(normal+vFrame*bump);
+          #if NUM_DIR_LIGHTS>0
+            // A wall the sun only grazes must not catch it on single grains of
+            // its relief, which read as white worms on a shaded wall.
+            vec3 sunward=directionalLights[0].direction;
+            float excess=dot(normal,sunward)-max(0.,2.5*dot(nonPerturbedNormal,sunward));
+            if(excess>0.) normal=normalize(normal-sunward*excess);
+          #endif`,
         )
         .replace(
           '#include <lights_physical_fragment>',

@@ -1229,7 +1229,7 @@ function garden() {
       turfed(
         quarterLine.map(([x, z]) => [x, z] as const),
         turf,
-        { tile: 0.4 },
+        { tile: 0.42, trim: true },
       )
       planted(k)
       corner()
@@ -1252,7 +1252,10 @@ function garden() {
       r = i % 2 ? 1.72 : 1.5
     return [r * Math.sin(a), r * Math.cos(a)] as [number, number]
   })
-  turfed(outer, (x, z) => (Math.hypot(x, z) > 1.25 ? floor + 0.05 : floor - 0.2), { tile: 0.42 })
+  turfed(outer, (x, z) => (Math.hypot(x, z) > 1.25 ? floor + 0.05 : floor - 0.2), {
+    tile: 0.42,
+    trim: true,
+  })
   grow(
     'rough',
     tiles.map(([x, z], i) => ({ x, y: floor + 0.045, z, size: 0.5, height: 0.42, turn: i * 1.9 })),
