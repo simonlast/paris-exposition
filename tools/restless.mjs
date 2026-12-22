@@ -12,6 +12,10 @@
 // the scene is followed from frame to frame. It is restless when it turns brighter and
 // darker by turns, more than anything beside it explains.
 //
+// Then it stands still at the last step until the picture settles, and compares: `sharp` is
+// the fine detail left while moving, 1 for all of it, and `trail` the share of the picture,
+// in per cent, that shows something in motion that is not there at rest.
+//
 // Ranks by the worst small patch, never by the whole picture: a few flickering squares
 // on a roof are lost in an average. Writes the picture, one with the restless points in
 // red, a strip of the worst patch in seven frames, and a report per shard.
@@ -73,6 +77,16 @@ const route = JSON.parse(readFileSync(new URL('../critique/walk.json', import.me
 route.stations.forEach((p, i) =>
   stroll(`route-${i + 1}`, { x: p.x, z: p.z, y: eye, yaw: p.looks[0], pitch: 0 }),
 )
+// Turning the head on the spot, 90 degrees a second, where trails would show first.
+route.stations.forEach((p, i) => {
+  if (i % 5) return
+  const v = { x: p.x, z: p.z, y: eye, yaw: p.looks[0], pitch: 0 }
+  stops.push({
+    id: `turn-${i + 1}`,
+    view: v,
+    steps: frames.map((k) => ({ ...v, yaw: v.yaw + (k * 90) / 40 })),
+  })
+})
 // Inside: the open spot farthest from any wall, looking along the longest way.
 const clear = (x, z, yaw) => {
   let d = 0
@@ -188,6 +202,7 @@ for (const { id, view, steps } of mine) {
   console.log(
     id,
     row.restless.toFixed(3),
+    `sharp ${row.sharp.toFixed(2)} trail ${row.trail.toFixed(3)}`,
     top ? `${top.score} ${top.plant ? 'plant' : ''} ${top.at}` : '',
   )
   writeFileSync(join(folder, `report-${shard}.json`), JSON.stringify(rows, null, 1))

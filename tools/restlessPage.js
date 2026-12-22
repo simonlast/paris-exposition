@@ -50,6 +50,21 @@ export async function start(canvas) {
         lens: eye.projectionMatrix.clone(),
       }
     })
+    const moving = grab()
+    for (let k = 0; k < 24; k++) locate.draw(steps.at(-1), 0)
+    const still = grab(),
+      rest = picture()
+    let fine = 0,
+      full = 0,
+      trail = 0
+    const low = around(around(still, w, h, Math.min), w, h, Math.min),
+      high = around(around(still, w, h, Math.max), w, h, Math.max)
+    for (let i = w; i < still.length - w; i++) {
+      const edge = (g) => Math.abs(4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w])
+      fine += edge(moving)
+      full += edge(still)
+      if (moving[i] > high[i] + 12 || moving[i] < low[i] - 12) trail++
+    }
     // Where everything is, once all frames are drawn, so that this disturbs none of them.
     for (const f of seen) {
       eye.position.copy(f.position)
@@ -174,6 +189,14 @@ export async function start(canvas) {
       )
       pictures['-strip'] = strip.toDataURL('image/jpeg', 0.85)
     }
-    return { restless: (100 * count) / heat.length, worst, pictures }
+    pictures['-last'] = seen[6].still.toDataURL('image/jpeg', 0.92)
+    pictures['-rest'] = rest.toDataURL('image/jpeg', 0.92)
+    return {
+      restless: (100 * count) / heat.length,
+      sharp: fine / full,
+      trail: (100 * trail) / still.length,
+      worst,
+      pictures,
+    }
   }
 }
