@@ -50,7 +50,11 @@ async function exercise(mobile, part = 'all') {
     // Large scans come from the museum's own server. The held copy stays if one fails.
     if (msg.type() === 'error' && !/hauts-de-seine|wikimedia/.test(msg.location().url))
       errors.push(msg.text())
+    if (msg.text().startsWith('3D view lost')) console.log(msg.text())
   })
+  await page.addInitScript(() =>
+    addEventListener('webglcontextlost', (e) => console.error('3D view lost: ' + e.statusMessage), true),
+  )
   page.on('response', (r) => {
     if (r.status() >= 400 && r.url().startsWith(url)) errors.push(r.status() + ' ' + r.url())
   })
