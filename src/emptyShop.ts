@@ -293,8 +293,9 @@ export const emptyBays: Record<string, number | typeof both> = {
   WNStreet3: both,
   WNRiver3: both,
   WNRiver4: 3.6,
-  WNStreet5: both,
-  WNRiver5: both,
+  // Both plates of the avenue face show no daylight through this shop.
+  WNStreet5: 2.7,
+  WNRiver5: 2.7,
   WSRiver1: 3.6,
   WSRiver2: 3.1,
   WSRiver3: 3.6,
@@ -305,6 +306,9 @@ export const emptyBays: Record<string, number | typeof both> = {
   WSStreet6: both,
   WSRiver6: both,
 }
+
+// Rooms that a plate shows to be dark. The colour itself is inferred.
+export const emptyTones: Record<string, number> = { WNStreet5: 0x5a5046 }
 
 // The slim iron edge that holds one large pane in a plain opening.
 export function plainFrame(put: Put, m: Finishes, cube: T.BufferGeometry, o: Opening) {

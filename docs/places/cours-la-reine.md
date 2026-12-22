@@ -15,7 +15,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
-- The Belgian front frieze is cut from plate 85. See [the method](../../research/atlas/belgium.md).
+- The figures of the Belgian frieze are statues in the round, redrawn from plate 85 and set by their outlines on it. See [the method](../../research/atlas/belgium.md).
 - The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They stand 3.65 m from the middle, from both photographs, within 0.16 m. The panelling under the paintings is 1.18 m high. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
 - The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925.
 - The double doors to the court stand open into the hall. One leaf 90 cm wide at 97 degrees fits both photographs, so the opening was about 1.9 m wide.
@@ -36,6 +36,8 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
+- Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
+- A second mast is missing beside the Swedish pool (A45526).
 - The Dutch hall: which of Roland Holst’s windows hung where, the tapestry, carpets and floor pattern are inferred. The drawings A to D and I, J are not used yet. The figures and the arms outside follow blurred plates and need the statue method.
 - Provence, inferred: the north side, most of the inside of the salons, and the walls beside the fireplace. No plate shows them.
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
@@ -45,5 +47,5 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.
-- Belgium: the procession along the west side, and the statue that stood at the entrance.
+- Belgium: the statue that stood at the entrance, and the ornament of the small openings below the frieze.
 - The figures at Poland, Sweden and the gate are stand-ins.

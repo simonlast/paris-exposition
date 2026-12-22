@@ -26,6 +26,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 48 | Pomone, Au Bon Marché | Hall with fountain and gallery, then salon, dining room, study and two small rooms behind ropes | Hall photograph (link only), official report IV, plates 30 and 31 | Walk in through the left door of the front |
 | 47 | Primavera | Show rooms | Primavera-371 | Closed |
 | GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
+| 53   | Pavillon du Vitrail | Hall of stained glass          | A47240S, A47239S, A47229S, A47232S | Can be walked, in by one footbridge and out by the other |
 
 ## Cours-la-Reine
 

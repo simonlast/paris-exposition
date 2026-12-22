@@ -8,7 +8,9 @@ import { groundHeight } from '../model.ts'
 import { fuse, painted, turned, vase, type V3 } from '../southKit.ts'
 import { prism } from './courtArt.ts'
 
-export const lampLine = { x: 12.6, z: [316.7, 348, 379.3, 410.6, 441.9] }
+// The second lamp is a middle way: A45514 and A46722S put it at 348, A47222 and
+// A45578S nearer 347.
+export const lampLine = { x: 12.6, z: [316.7, 347.6, 379.3, 410.6, 441.9] }
 const concrete = 0xb7b2a3
 const iron = 0x6d756c,
   rust = 0x57493f,

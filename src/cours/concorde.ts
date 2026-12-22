@@ -228,7 +228,7 @@ function entrance(f: Form, side: number) {
     // The plates show a dark line across every pillar and a short one below it
     // on the two nearest the ring. The words are inferred.
     f.use('wood', 0x3a342d)
-    letters(f, 'PORTE DE LA CONCORDE', x, 2.255, 0.004, 0.94, 0.105, 0.013, 0.012)
+    letters(f, 'PORTE DE LA CONCORDE', x, 2.23, 0.004, 0.98, 0.16, 0.026, 0.012)
     if (i < 2) letters(f, 'ENTREE', x, 2.09, 0.004, 0.42, 0.07, 0.011, 0.012)
     if (i < count - 1) leaves(f, x + (side * pitch) / 2, pitch - wide)
     for (const [k, z] of posts.entries()) {
