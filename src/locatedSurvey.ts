@@ -55,7 +55,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: -0.3299,
     fov: 32.587,
     shift: 0.27,
-    aspect: 1920 / 1425,
+    aspect: 960 / 712,
     scope: 'Statue, basin arches, urns, domed pavilion and tower',
   },
   {
