@@ -2,6 +2,7 @@ import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { beam, both, box, drum, group, relief } from './kit.ts'
+import { climber, ledge, mound } from './gardens.ts'
 import { site, primaveraSeats, entranceBearing, stair } from './primaveraSites.ts'
 
 // Primavera, Patout plate 48 plan 7. Dimensions in metres, +z faces
@@ -732,11 +733,37 @@ export function primavera() {
         beam(a.x, a.y, a.z, b.x, b.y, b.z, size, size, 0x56522b)
       }
     relief('primavera-florets', florets, 0, 0, 0, 1, 1, 1, 0xe4dccc)
+    planting()
   })
 }
 
-// A47102S shows the foliage beds, tapering columns at each exposed corner,
-// long pendant vines and high flower baskets over both portal shafts.
+// A47102S. Pale pelargoniums run along both troughs, break over the lips
+// and heap up at the corners, and creeper wraps the corner columns. In the
+// local frame of the pavilion.
+function planting() {
+  const pale = 'pale' as const
+  ledge(0, 1.4, 10.445, 2.99, { depth: 0.16, rise: 0.36, drop: 0.12, flowers: pale, bloom: 0.4 })
+  for (const s of both) {
+    mound(s * 2.13, 10.651, 0.33, { y: 1.8, rim: 1.86, rise: 0.75, drop: 0.12, flowers: pale })
+    // Flowering crowns of the high baskets, under the long shoots.
+    mound(3.5 * s, 10.45, 0.98, { y: 8.6, rim: 8.78, rise: s < 0 ? 0.5 : 0.34, drop: 0.3, flowers: pale })
+  }
+  for (let i = 1; i < 8; i++)
+    group(0, 0, -0.55, 45 * i, () => {
+      if (i !== 7) {
+        mound(-3.83, 9.24, 1.1, { y: 4.6, rim: 4.78, rise: 1.1, drop: 0.5, flowers: pale })
+        mound(-3.83, 9.24, 1.12, { y: 0.55, rim: 0.86, rise: 0.55, drop: 0.35, flowers: pale })
+        for (const turn of [-112, -67, -22, 23, 68])
+          group(-3.83, 0, 9.24, turn, () => climber(0, 1.05, 0.5, 0.62, 3.5, 1))
+      }
+      if (i === 4) return
+      const extra = i === 1 ? 0.64 : i === 7 ? -0.64 : 0
+      ledge(extra, 0.62, 10.063, 7.57 + 2 * Math.abs(extra), { depth: 0.42, rise: 0.44, drop: 0.3, flowers: pale, bloom: 0.6 })
+      ledge(0, 4.7, 10.162, 7.57, { depth: 0.4, rise: 0.42, drop: 0.38, flowers: pale, bloom: 0.5 })
+    })
+}
+
+// Long pendant vines and the shoots of the baskets over both portal shafts.
 export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMaterial) {
   // One fixed spray quad for all the planters. The third matrix axis is
   // the outward normal of the plant, distinct from the spray's own tilt.
@@ -758,10 +785,6 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
   leaf.setIndex([0, 1, 2, 2, 1, 3])
   const runs = tendrils()
   const count =
-    68 +
-    14 * 170 +
-    6 * 126 +
-    6 * 2 * 202 +
     runs.reduce((n, r) => n + r.count, 0) +
     shoots.reduce((n, r) => n + (r.lower ? 5 : 4), 0)
   const mesh = new T.InstancedMesh(leaf, material, count)
@@ -774,104 +797,7 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
   const n = new T.Vector3(),
     right = new T.Vector3(),
     u = new T.Vector3()
-  let id = 0,
-    seed = 0
-  function spray(
-    x: number,
-    y: number,
-    z: number,
-    a: number,
-    t: number,
-    w: number,
-    h: number,
-    light: number,
-  ) {
-    n.set(Math.sin(a) * Math.cos(t), Math.sin(t), Math.cos(a) * Math.cos(t))
-    right.set(Math.cos(a), 0, -Math.sin(a)).applyAxisAngle(n, 0.63 * Math.cos(4.6 * seed))
-    u.crossVectors(n, right).applyAxisAngle(right, 0.64 * Math.sin(1.69 * seed))
-    m.makeBasis(right.multiplyScalar(w), u.multiplyScalar(h), n)
-      .setPosition(x, y, z)
-      .premultiply(world)
-    mesh.setMatrixAt(id, m)
-    mesh.setColorAt(id, tone.setScalar(light * (0.81 + 0.266 * Math.sin(seed * 3.67))))
-    id++
-    seed++
-  }
-  function mound(x: number, y: number, z: number, r: number, h: number) {
-    for (let i = 0; i < 170; i++) {
-      const a = i * 2.4 + x
-      const t = 0.0057 * i
-      const radius = r * (0.915 * Math.sqrt(1 - t * t) + 0.078 * Math.sin(2.83 * i))
-      spray(
-        x + radius * Math.sin(a),
-        y + t * h * 0.88 + 0.053 * r * Math.sin(i * 1.84),
-        z + radius * Math.cos(a),
-        a,
-        t * 1.26,
-        r * 0.179,
-        r * 0.177,
-        1.4 + t * 1.19,
-      )
-    }
-  }
-  for (let i = 0; i < 68; i++)
-    spray(
-      (i / 68 - 0.5) * 2.99,
-      1.463 + 0.056 * Math.sin(i * 2.41),
-      10.445 + 0.058 * Math.sin(i * 1.18),
-      i * 2.39,
-      0.63,
-      0.154,
-      0.181,
-      0.73,
-    )
-  for (const s of both) {
-    seed += 170
-    mound(s * 2.13, 1.803, 10.651, 0.315, 0.89)
-    seed += 8 * 22 // Preserve the established variation outside the pendants.
-  }
-  for (let i = 1; i < 8; i++) {
-    const a = (-i * Math.PI) / 4,
-      s = Math.sin(a),
-      c = Math.cos(a)
-    if (i !== 7) {
-      const x = -3.83 * c + 9.24 * s,
-        z = 3.83 * s + 9.24 * c - 0.55
-      mound(x, 4.66, z, 1.13, 1.24)
-      mound(x, 0.82, z, 1.16, 0.61)
-      seed += 7 * 22
-      for (let j = 0; j < 126; j++) {
-        const t = j / 126,
-          b = 2.4 * j
-        const r = 0.72 - t * 0.38
-        spray(x + r * Math.sin(b), 1.23 + t * 2.8, z + r * Math.cos(b), b, 0.19, 0.27, 0.29, 0.63)
-      }
-    }
-    if (i === 4) continue
-    for (const base of [0.47, 4.591]) {
-      const ground = base < 1
-      for (let j = 0; j < 202; j++) {
-        const phase = j * 2.4 + i
-        const u =
-          (j / 202 - 0.5) * 7.57 +
-          (ground && i === 1 ? (j / 202) * 1.28 : ground && i === 7 ? (j / 202 - 1) * 1.28 : 0)
-        const v = (ground ? 10.063 : 10.162) + 0.214 * Math.cos(phase)
-        const x = u * c + v * s,
-          z = v * c - u * s - 0.55
-        const b = Math.sin(phase)
-        spray(
-          x,
-          base + 0.19 + b * 0.133,
-          z,
-          a + Math.cos(phase) * 0.86,
-          0.4 + b * 0.73,
-          0.263,
-          0.24,
-          ground ? 2.12 : 1.39,
-        )
-      }
-    }
-  }
+  let id = 0
   // Anchor sprays at atlas texel (258, 17) in the upper-right 512 px tile.
   const stalkX = (258 / 1024 - 0.25) / 0.244
   const stalkY = (17 / 1024 - 0.25) / 0.244
@@ -880,7 +806,7 @@ export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMateria
     center.addScaledVector(right, -stalkX).addScaledVector(u, -stalkY)
     m.makeBasis(right, u, n).setPosition(center).premultiply(world)
     mesh.setMatrixAt(id, m)
-    mesh.setColorAt(id++, tone.setScalar(light))
+    mesh.setColorAt(id++, tone.setRGB(0.56 * light, 0.52 * light, 0.42 * light))
   }
   const face = new T.Vector3()
   for (const { root, tip, lower, a } of shoots) {

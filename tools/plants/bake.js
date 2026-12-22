@@ -274,25 +274,28 @@ function geraniumLeaves(p, n, spread, height) {
     const t = i / n
     const at = V(p.jit(spread), 0.03 + height * Math.sqrt(p.rnd()) , p.jit(0.06))
     p.stem([V(at.x * 0.35, 0, 0), V(at.x * 0.8, at.y * 0.6, 0), at], 0.0022, 0.0016, [0.16, 0.22, 0.07])
-    const size = 0.075 + 0.045 * p.rnd()
-    p.blade(sets.geranium, at.clone().add(V(0, -size / 2, 0)), V(p.jit(0.3), 1, 0), V(p.jit(0.5), 0.65, 1).normalize(), size, size, mix([0.17, 0.3, 0.11], [0.36, 0.52, 0.19], p.rnd()), [1, 0.08, 0.05], 0.45 + (0.55 * at.y) / height + 0 * t)
+    const size = 0.052 + 0.036 * p.rnd()
+    p.blade(sets.geranium, at.clone().add(V(0, -size / 2, 0)), V(p.jit(0.3), 1, 0), V(p.jit(0.5), 0.65, 1).normalize(), size, size, mix([0.24, 0.4, 0.14], [0.52, 0.68, 0.27], p.rnd()), [1, 0.08, 0.05], 0.45 + (0.55 * at.y) / height + 0 * t)
   }
 }
-tiles.geranium = { size: 0.42, draw(p) { geraniumLeaves(p, 38, 0.17, 0.27) } }
-function umbel(p, at, size, tint, above) {
-  for (let i = 0; i < 34; i++) {
-    const y = 1 - (i + 0.5) / 25, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4
-    const d = above ? V(Math.cos(a) * r, Math.sin(a) * r, y) : V(Math.cos(a) * r, y * 0.8, Math.sin(a) * r)
-    if (d.z < -0.45) continue
-    const c = at.clone().addScaledVector(d, size * 0.55)
-    p.blade(sets.petals, c.clone().add(V(-0, -size * 0.2, 0)), V(p.jit(0.3), 1, 0), d.clone().add(V(0, 0.1, 0.45)).normalize(), size * 0.4, size * 0.4, shade(p, tint, 0.75, 1.1), [1, 0.06, 0], 0.5 + 0.5 * Math.min(1, Math.max(0, (above ? d.z : d.y) + 0.35)))
-  }
-}
-// Four flower heads, two from the side and two from above.
+tiles.geranium = { size: 0.42, draw(p) { geraniumLeaves(p, 74, 0.18, 0.29) } }
+// Four loose heads, each seen at a slant. Florets open unevenly, a few hang
+// on longer stalks and gaps show the green behind. A47096S.
 tiles.umbels = { size: 0.42, draw(p) {
   for (const [i, [x, y]] of [[-0.105, 0.105], [0.105, 0.105], [-0.105, 0.315], [0.105, 0.315]].entries()) {
-    if (i < 2) p.stem([V(x, y - 0.1, -0.02), V(x + 0.004, y - 0.05, 0), V(x, y, 0)], 0.004, 0.003, [0.18, 0.25, 0.08])
-    umbel(p, V(x, y - (i < 2 ? 0.01 : 0), 0.03), 0.125 + 0.01 * p.rnd(), [1, 1, 1], i > 1)
+    const florets = [19, 23, 15, 21][i]
+    for (let j = 0; j < florets; j++) {
+      const t = Math.sqrt((j + 0.6) / florets), a = j * 2.4 + p.jit(0.5)
+      const reach = (0.054 + 0.018 * Math.sin(3 * a + i * 2)) * t + (p.rnd() < 0.16 ? 0.012 : 0)
+      const c = V(x + Math.cos(a) * reach, y + Math.sin(a) * reach, 0.05 * (1 - t * t) + p.jit(0.008))
+      p.stem([V(x, y - 0.01, -0.03), c.clone().add(V(0, 0, -0.012))], 0.0016, 0.0012, [0.2, 0.28, 0.1])
+      const size = 0.032 + 0.013 * p.rnd()
+      const face = V(Math.cos(a) * t * 0.9 + p.jit(0.5), Math.sin(a) * t * 0.9 + p.jit(0.5), 1).normalize()
+      const spin = p.rnd() * 6.3
+      const up = V(Math.cos(spin), Math.sin(spin), 0)
+      const tone = 0.62 + 0.5 * p.rnd()
+      p.blade(sets.petals, c.clone().addScaledVector(up, -size / 2), up, face, size, size, [tone, tone, tone], [1, 0.08, 0], 0.55 + 0.45 * p.rnd())
+    }
   }
 } }
 tiles.daisies = { size: 0.46, draw(p) {

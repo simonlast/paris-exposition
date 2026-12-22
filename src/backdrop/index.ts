@@ -1,5 +1,6 @@
 import type * as T from 'three'
 import type { FoliageTextures } from '../foliage.ts'
+import { closeCity } from '../kit.ts'
 import { city } from './city.ts'
 import { greenery, hills } from './greenery.ts'
 import { grandPalais } from './grandPalais.ts'
@@ -7,9 +8,13 @@ import { invalides } from './invalides.ts'
 import { concordeSquare, eiffel, horizon, leftBank, rightBank, westBridges } from './landmarks.ts'
 import { Mass, massMaterial } from './mass.ts'
 
+// Distant water seen from the middle of the bridge mirrors only this layer.
+export const skyline = 22
+
 // Everything beyond the exhibition that a visitor sees but cannot reach.
 // Views in one direction submit only the monuments that stand there.
 export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
+  const first = scene.children.length
   city(scene)
   greenery(scene, foliage)
   hills(scene)
@@ -28,4 +33,6 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
   raise('West bridges', near, westBridges)
   raise('Eiffel Tower', far, eiffel)
   raise('Horizon', far, horizon)
+  for (const mesh of scene.children.slice(first))
+    if (mesh.layers.mask !== 1 << closeCity) mesh.layers.enable(skyline)
 }
