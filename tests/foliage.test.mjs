@@ -68,7 +68,9 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       const triangles = (tree.count * crownShare(from) * leafShape(blade, species, whole).index.length) / 3
       // The walk, the middle distance and the city. Leaves at arm's length
       // are listed one by one, below.
-      const limit = from < 3 ? 182000 : from < 12 ? 126000 : from < 20 ? 48000 : from < 32 ? 37000 : from < 50 ? 25000 : from < 85 ? 14000 : from < 150 ? 10500 : from < 210 ? 6200 : 3700
+      // Every leaf is there, at its own size, for 70 m. Fewer and larger ones
+      // melt into plates across a street.
+      const limit = from < 12 ? 240000 : from < 20 ? 112000 : from < 50 ? 112000 : from < 85 ? 64000 : from < 150 ? 34000 : from < 210 ? 6200 : 3700
       // A leaf far off is two slivers. Many small leaves cost more than a few
       // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.

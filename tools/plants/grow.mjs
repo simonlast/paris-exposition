@@ -549,7 +549,7 @@ export function grow(form) {
       let p = add(node, out, stalk)
       // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
       // upper faces to someone in the street.
-      const blade = unit([out[0], out[1] - (n.shoot ? 0.1 + 0.35 * tier + 0.65 * rnd() ** 2 : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      const blade = unit([out[0], out[1] - (n.shoot ? 0.02 + 0.3 * tier + 0.45 * rnd() ** 2 : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       let up = unit([0.75 * (rnd() - 0.5) + out[0] * 0.3, 1, 0.75 * (rnd() - 0.5) + out[2] * 0.3])
       up = unit(add(up, blade, -dot(up, blade)))
       // The stalk drawn in treeCrown.ts then ends on the twig.

@@ -160,7 +160,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
       float bendWave=.026+.009*sin(phase*3.8+world.y);
       float flutter=.003*sin(7.3*summerTime+world.z*4.2);
       float sway=smoothstep(0.,.7,summerTime)*gust*(bendWave+flutter);
-      vec3 drift=vec3(-.93,.23*sin(world.x*3.+phase*5.),.36)*sway*bend.w;
+      vec3 drift=vec3(.93,.23*sin(world.x*3.+phase*5.),-.36)*sway*bend.w;
       mat3 m=mat3(instanceMatrix);
       #ifdef DETAILS
         // Rotating a shoot inside a non-uniformly scaled tree shears its basis.

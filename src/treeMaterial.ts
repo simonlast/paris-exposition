@@ -68,10 +68,10 @@ const plantBegin = `
   vLeaf.y=position.y*sqrt(stretch.y);
   if(summerTime>0. && vLeaf.z>0.){
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
-    float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
+    float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
     float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
     float start=smoothstep(0.,.7,summerTime);
-    vec3 drift=start*vLeaf.z*gust*vec3(-.93,.05,.36)*.03;
+    vec3 drift=start*vLeaf.z*gust*vec3(.93,.05,-.36)*.03;
     transformed+=(drift*place)/stretch;
   }
 `

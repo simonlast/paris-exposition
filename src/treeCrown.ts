@@ -427,7 +427,7 @@ const begin = `
       float own=rank*811.;
       float quick=smoothstep(0.,.7,summerTime);
       vec3 where=(instanceMatrix*vec4(bud,1.)).xyz;
-      float gust=.25+.75*smoothstep(-.2,1.2,sin(dot(where.xz,vec2(.16,-.07))+.74*summerTime));
+      float gust=.25+.75*smoothstep(-.2,1.2,sin(dot(where.xz,vec2(-.16,.07))+.74*summerTime));
       float nod=quick*gust*.22*sin(4.1*summerTime+own), roll=quick*gust*.2*sin(5.3*summerTime+own*1.7);
       blade3+=vec3(0.,-blade3.z*nod,blade3.y*nod+blade3.x*roll);
     }
@@ -462,10 +462,10 @@ const begin = `
   if(summerTime>0.){
     // Boughs swing slowly, further towards their ends.
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
-    float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
+    float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
     float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
     float limb=.2+.8*smoothstep(1.,4.5,length(transformed.xz));
-    vec3 drift=smoothstep(0.,.7,summerTime)*limb*gust*vec3(-.93,.2*sin(phase*2.1),.36)*(.045+.02*sin(phase*2.7+world.y*.6));
+    vec3 drift=smoothstep(0.,.7,summerTime)*limb*gust*vec3(.93,.2*sin(phase*2.1),-.36)*(.045+.02*sin(phase*2.7+world.y*.6));
     transformed+=(drift*place)/stretch;
   }
 `
@@ -527,7 +527,7 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  float open=mix(.17,2.8,vLeaf.x);
+  float open=mix(mix(.17,.4,near),2.8,vLeaf.x);
   // Far off, the shade between the leaves is finer than the few that are drawn.
   float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
   open*=shaded;
@@ -551,7 +551,7 @@ const light = `
     reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
     vec3 passing=diffuseColor.rgb*vec3(1.2,1.16,.56)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.35+.06+.8*glow*behind);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.1+.06+.45*glow*behind);
   #endif
   vec3 green=mix(vec3(.75,1.05,.6),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
