@@ -86,6 +86,8 @@ function ground(rows: number[], edge: (v: number) => Point, sink = 0, sides = fa
 }
 const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.3, 4.9, 4, 2]
 const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
+// Where the kerb of the court lawn is left out, by the paving of Pomone.
+const openKerb = [-43.5, -30.15]
 const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
 const courtRows = [courtFar, -47, -43.5, -38.5, -34, -31.4, -30.15, -28, annexFar]
 const cornerRows = [0.02, 0.14, 0.42, 0.8, 2.3, 3.7, 4.5, 4.98, 5.38, 5.64, 5.78].map((d) => cornerFar + d)
@@ -259,13 +261,11 @@ export function lambert() {
       relief('lambert-court', () => ground(closer(courtRows), courtEdge, 0.012, true), 0, 0, 0, 1, 1, 1, 0x4a452c)
       sward('lambert-court', () => ground(closer(courtRows), courtEdge, 0, true))
       const [near, far] = annex(annexNear)
-      kerb('lambert-kerb-court', [
-        [near, annexNear],
-        [near, annexFar],
-        ...kerbRun(courtRows, courtEdge).slice(0, -1),
-        [far, annexNear],
-        [near, annexNear],
-      ])
+      // Towards Pomone the grass runs on to the paving without a kerb. A45587S.
+      const ring: Point[] = [[near, annexNear], [near, annexFar], ...kerbRun(courtRows, courtEdge).slice(0, -1), [far, annexNear], [near, annexNear]]
+      const at = (v: number) => ring.map((p) => p[1]).lastIndexOf(v)
+      kerb('lambert-kerb-court', ring.slice(0, at(openKerb[0]) + 1))
+      kerb('lambert-kerb-court-end', ring.slice(at(openKerb[1])))
       // One row more, over the seam between the two lawns.
       mow(courtFar, annexFar + 0.57, courtEdge)
       relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)

@@ -12,6 +12,7 @@ export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
 
 export const maxFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'fur']
 export const batikFinishes: Finish[] = ['gloss', 'glaze', 'wood', 'goods', 'wax', 'cloth']
+export const herbstFinishes = batikFinishes
 
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
 export const kissFinishes: Finish[] = [

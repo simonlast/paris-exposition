@@ -52,6 +52,9 @@ look = np.stack([np.sin(v) * np.sin(u), np.cos(v), -np.sin(v) * np.cos(u)], -1).
 # Bars of a window or a lantern cut a patch of sun into strips. A strip near a
 # broad patch belongs to it, and only the lonely ones are gaps.
 WIDE = np.ones((6, 6), bool)
+# Two directions across the sun's rays.
+side = np.cross(sun, [0, 1, 0]) / np.linalg.norm(np.cross(sun, [0, 1, 0]))
+rise = np.cross(side, sun)
 total = 0
 for name in names:
     found = []
@@ -76,20 +79,34 @@ for name in names:
         parts, count = ndimage.label(lit, np.ones((3, 3)))
         size = np.bincount(parts.ravel(), minlength=count + 1)
         touch = np.bincount(parts.ravel(), (broad & lit).ravel(), minlength=count + 1)
-        loose = (size >= 6) & (touch == 0)
+        loose = (size >= 10) & (touch == 0)
         loose[0] = False
         mask = loose[parts]
         where = np.full((W * H, 3), np.nan, 'f4')
         where[some] = p
+        normal = np.zeros((W * H, 3), 'f4')
+        normal[some] = n
         # A slit onto the sky has no place of its own. Take its rim.
         around = ndimage.grey_dilation(np.where(sky, 0, far).reshape(H, W), size=(5, 5)).ravel()
         where[sky] = org[sky] + look[sky] * around[sky, None]
         for i in np.flatnonzero(loose):
             at = where[(parts == i).ravel()]
+            # The edge of a board in a broad beam is a narrow strip too. Step
+            # into the room: a broad beam is still there, a sliver is not.
+            if not sky.reshape(H, W)[parts == i].any():
+                off = at + normal[(parts == i).ravel()] * 0.1
+                free = [
+                    scene.run((off + s).astype('f4'), np.broadcast_to(sun, off.shape).astype('f4').copy(), query='OCCLUDED') < 0
+                    for s in (a * side + b * rise for a in (-0.07, 0, 0.07) for b in (-0.07, 0, 0.07))
+                ]
+                if np.mean(np.sum(free, 0) >= 5) > 0.5:
+                    mask[parts == i] = False
+                    continue
             at = at[inside(rooms[name], at)]
             # Broad but seen at a flat angle: a patch between two bars.
             across = np.linalg.svd(at - at.mean(0), compute_uv=False)[1] / np.sqrt(len(at)) * 3.46 if len(at) > 5 else 0
-            if len(at) < 6 or across > 0.05:
+            # A speck shorter than 6 cm is the corner of a beam that a moulding cuts off.
+            if len(at) < 6 or across > 0.05 or np.linalg.norm(np.ptp(at, 0)) < 0.06:
                 mask[parts == i] = False
             else:
                 found.append((int(size[i]), at.mean(0), at.min(0), at.max(0), bool(sky.reshape(H, W)[parts == i].mean() > 0.5), k))

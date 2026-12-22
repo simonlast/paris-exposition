@@ -31,9 +31,9 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 - Each capital has a lettered drum. ITA and SAC can be read in A47919S; the rest of the words, ITALIA and SACRA, is a guess.
 - The best scans of the front are A47919S and A45523S, in `public/photos/full`. Brasini's drawings and the photographs of Lombardy may only be linked.
 - The entrance hall is in `src/italy/hall.ts`, its light in `src/italy/hallLight.ts`. Sizes were solved from A47910 and the front's plan together. The doors swing open as you come up the steps, and the hall is drawn only then. Walking limits are `hallOpen` in `plan.ts`.
-- The silver frieze is copied from A47910 by `tools/italyFrieze.py`. Raise the number in its address in `src/italy/index.ts` whenever it changes.
+- The silver frieze is copied from A47910 by `tools/italyFrieze.py`. The upper square holds the walls that the plate shows, the lower part an endless sheet of loose foliage for all the others.
 - The hall has its own light, traced from its windows. The sun map does not reach in. A tree crown or a piece of the front that enters the room shows up black.
-- Inferred in the hall: the side with the door, the vases by Chini, the copy of the frieze over the vaults and the colours of the leaded glass.
+- Inferred in the hall: the side with the door, the vases by Chini, the loose foliage over the vaults, the width of the arched windows and the colours of the leaded glass.
 - Missing: the figures and garlands on the side panels, the four bronzes by Cataldi on the hall's columns, the commissioner's office (A47911), the octagonal hall and the rear porch.
 
 ## Porte d'Honneur from inside
@@ -71,6 +71,29 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
 - Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
 - Open: the market with its brass lamps and carpets, the show inside the hall.
+
+## Bretagne (plot 128)
+
+Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretagneGarden.ts` and `src/outer/slates.ts`. [Measurements](../../research/atlas/bretagne.md).
+
+- Four cameras were solved on the house. All its slopes meet as planes, so change a ridge or an eave in `bretagne.ts` only together with the slope functions at its head.
+- `slates()` lays single slates on any flat outline, also a concave one. Use it for the other slate roofs of the village.
+- Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
+- The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
+- The house is 15% larger than plan IX draws it. Chairs, doors and steps in the photographs agree on that.
+- The block of plain houses (plot 120) was moved 11 m east to free the tea terrace.
+- Open: rooms, which no photograph shows; the painting by Caribaux; the brick house beyond the terrace; the village post office at the north-west.
+
+## Berry-Nivernais (plot 71)
+
+A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/outer/berryCourt.ts`. [Measurements](../../research/atlas/berry.md).
+
+- Three cameras were solved on the farmhouse, and plan VI of the report agrees to 20 cm. The roofs are planes that meet, so change them together at the head of `berry.ts`.
+- The place comes from that plan and from the row of trees along the avenue. The slanted air photograph A-144_0025 puts the farm 8 m further south, which would leave no room for the row.
+- Both photographers stood on the avenue at about x 207, z -146. Keep that ground open (`outerClearing`).
+- `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
+- Rope and dark rooms: visitors looked in from the door, so nobody enters.
+- Open: the walls of the house across the court, which no photograph shows; the neighbours, Franche-Comté and Le Clos normand, are still plain blocks.
 
 ## Plans from the official report
 

@@ -54,6 +54,24 @@ const forecourt: [number, number][] = [
   [-5, -178],
   [-5.2, -166],
 ]
+// Broad pavement before the first western gateway. Its long kerb crosses the
+// mouth of the drive (CNAM-II-10, six points within half a metre of a line).
+const apron: [number, number][] = [
+  [-15.6, -155],
+  [-14.2, -155.4],
+  [-11.9, -156.7],
+  [-9.1, -158.5],
+  [-4, -162],
+  [-1.2, -163.9],
+  [0, -165.3],
+  [-0.4, -167.6],
+  [-2, -171],
+  [-5.4, -176.5],
+  [-19.8, -176.5],
+  [-19.8, -158.86],
+  [-18.6, -158.2],
+  [-17.6, -156.2],
+]
 // Paved island with a tall lamp, on the west side of the north square.
 const island = { x: -9.4, z: -139.2, r: 2.5 }
 
@@ -134,7 +152,7 @@ export function roadway(x: number, z: number) {
     const round = Math.hypot(x - island.x, z - island.z) - island.r
     const drive = Math.abs(z + 0.1 * x + 156) / slope - 4.8
     const open = Math.max(Math.min(sweep(neck, square, 5), recess), -round)
-    const town = sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3)
+    const town = Math.max(sweep(sweep(open, drive, 4), polygon(x, z, forecourt), 3), -polygon(x, z, apron))
     return x < -200 ? Math.min(town, polygon(x, z, victorAvenue)) : town
   }
   // South of the quay the avenue is wider than the bridge. Its kerbs are read
@@ -144,7 +162,7 @@ export function roadway(x: number, z: number) {
   const avenue = Math.min(neck, mall)
   const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
   // The carriageway opens round the Sèvres garden and the small basin.
-  const oval = box(x, z, -43.5, 42, 244.5, 289, 21)
+  const oval = box(x, z, -43.5, 42, 245.6, 289, 21.7)
   const mouth = box(x, z, -15.5, 14.5, 280, 301, 7)
   const south = box(x, z, -10, 10.3, 296, 478)
   const garden = box(x, z, -30, 29.5, 254.5, 277.5, 2)
@@ -190,7 +208,7 @@ export function roadway(x: number, z: number) {
 export function setts(x: number, z: number) {
   return Math.min(
     box(x, z, -15, 15, 501, 511),
-    box(x, z, -26, 36, -166, -116),
+    Math.max(box(x, z, -26, 36, -166, -116), -polygon(x, z, apron)),
     z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
   )

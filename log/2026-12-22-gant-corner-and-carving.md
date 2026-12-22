@@ -13,6 +13,7 @@
 - Wall tiles: rounded hollows, softer swells, more spread in the white, and a summer of weather.
 - In the windows the skins lie in narrow ridges with flat leather between, and the sleeves crease.
 - The lawn right of the porch hung up to 36 cm over its kerb with nothing under its rim. Its grass now starts at x 16.8, as in the aerial of 24 May 1925, falls gently towards the porch as in A47096S, and has closed sides.
+- Any large plant standing alone was invisible, with only its shadow left, since parts are drawn joined (16.1). `joined.ts` cut a refilled set of one plant into runs placed before it had a position. A test holds it now.
 
 ## Did not work
 

@@ -44,7 +44,7 @@ export const reeded = (half: number, n: number) => () => {
 }
 
 // Three tiers of water. Each side is a sheet of reeds that rolls over at the
-// top. A flared bundle rises in the hollow at each corner, as in A47920.
+// top. A narrow bundle rises in the hollow at each corner, as in A47920.
 const tiers = [
   { y: top, h: 1.01, r: 0.96, side: 0.5, north: 0.3, east: 0.52, n: 7, e: 11 },
   { y: 10.82, h: 0.66, r: 0.79, side: 0.42, north: 0.235, east: 0.41, n: 6, e: 9 },
@@ -129,19 +129,21 @@ export function head() {
         const nx = -dz / l,
           nz = dx / l
         const n = 5
-        const lip = t.h * 0.8
+        const lip = t.h * 0.86
+        // The bundle lies deep between the sheets, a dark slot in every plate,
+        // and only its lip comes forward to the edges.
         const rows = [
-          [0, -0.05],
-          [lip * 0.45, -0.045],
-          [lip * 0.75, -0.02],
-          [lip * 0.93, 0.02],
-          [lip, 0.055],
-          [lip + 0.025, 0.055],
-          [lip + 0.02, -0.12],
+          [0, -0.15],
+          [lip * 0.7, -0.145],
+          [lip * 0.88, -0.11],
+          [lip * 0.96, -0.05],
+          [lip, 0],
+          [lip + 0.03, 0],
+          [lip + 0.03, -0.17],
         ].map(([y, o]) =>
           Array.from({ length: n * 4 + 1 }, (_, i) => {
             const u = i / (n * 4)
-            const wave = 0.024 * Math.abs(Math.sin(Math.PI * u * n)) * (o < -0.1 ? 0 : 1)
+            const wave = 0.024 * Math.abs(Math.sin(Math.PI * u * n)) * (o < -0.16 ? 0 : 1)
             const bow = 0.05 * Math.sin(Math.PI * u) + wave + o
             return [from[0] + dx * u + nx * bow, t.y + y, from[1] + dz * u + nz * bow]
           }),

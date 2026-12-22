@@ -1,8 +1,8 @@
+import { chair } from './life/index.ts'
 import { primaveraSign } from './signs/names.ts'
 import { inscribe } from './signs/relief.ts'
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { beam, both, box, drum, group, relief } from './kit.ts'
 import { climber, ledge, mound } from './gardens.ts'
 import { site, primaveraSeats, entranceBearing, stair } from './primaveraSites.ts'
@@ -439,7 +439,7 @@ function entrance() {
 }
 // Café chairs. The half-ellipse carries five narrow vertical wires. Use
 // indexed triangular tubes so the full run costs two instanced batches.
-function chair(folded: boolean) {
+function wireChair(folded: boolean) {
   const xyz: number[] = [],
     index: number[] = []
   function wire(path: number[][], r = 0.0093) {
@@ -547,120 +547,6 @@ const shoots = both.flatMap((s) =>
   }),
 )
 
-// Pale bloom clusters visible throughout the lower troughs, and in the
-// shaded belts of the high planters in the frontal photograph.
-function florets() {
-  const xyz: number[] = [],
-    index: number[] = []
-  function bud(x: number, y: number, z: number, r: number, a: number) {
-    const k = xyz.length / 3
-    xyz.push(x + 0.54 * r * Math.sin(a), y + r * 0.79, z + 0.54 * r * Math.cos(a))
-    for (let i = 0; i < 5; i++) {
-      const t = a + (tau * i) / 5
-      xyz.push(x + r * Math.sin(t), y + 0.3 * r * Math.sin(i * 2.41), z + r * Math.cos(t))
-      index.push(k, k + 1 + i, k + 1 + ((i + 1) % 5))
-    }
-  }
-  function cluster(x: number, y: number, z: number, i: number, r: number) {
-    for (let j = 0; j < 4; j++) {
-      const a = j * 2.39 + i
-      bud(
-        x + 1.13 * r * Math.sin(a),
-        y + 0.56 * r * Math.sin(2.39 * a),
-        z + 1.13 * r * Math.cos(a),
-        r,
-        a,
-      )
-    }
-  }
-  for (let i = 1; i < 8; i++) {
-    const angle = (-i * Math.PI) / 4,
-      s = Math.sin(angle),
-      c = Math.cos(angle)
-    const start = i === 7 ? -4.995 : -3.748,
-      end = i === 1 ? 4.995 : 3.748
-    if (i !== 4)
-      for (let j = 0; j < 58; j++) {
-        const x = start + ((end - start) * j) / 58
-        const z = 10.261 + 0.067 * Math.sin(j * 4.351)
-        cluster(
-          x * c + z * s,
-          0.812 + 0.104 * Math.cos(3.876 * j + i),
-          z * c - x * s - 0.55,
-          j + i,
-          0.062 + 0.012 * Math.cos(j * 2.63),
-        )
-      }
-    if (i === 7) continue
-    for (let k = 0; k < 24; k++) {
-      const a = k * 2.399
-      cluster(
-        -3.83 * c + 9.24 * s + 0.99 * Math.cos(a),
-        1.058 + 0.105 * Math.sin(3.21 * k),
-        3.83 * s + 9.24 * c - 0.55 + 0.99 * Math.sin(a),
-        k,
-        0.054,
-      )
-    }
-  }
-  for (let i = 0; i < 26; i++)
-    cluster(
-      (i / 26 - 0.5) * 2.91,
-      1.491 + 0.061 * Math.cos(i * 1.7),
-      10.52 + 0.033 * Math.sin(i * 2.16),
-      i,
-      0.039,
-    )
-  // Two staggered rings meet at the twig and the outer tip. Shoots
-  // overhang the rim, so the undersides matter at walking height.
-  for (const { a, lower, tip } of shoots) {
-    if (!lower) continue
-    const r = 0.045 + 0.015 * Math.sin(1.37 * a)
-    const k = xyz.length / 3
-    xyz.push(tip.x, tip.y, tip.z)
-    const point = (d: number, u: number, v: number) => {
-      xyz.push(
-        tip.x + d * Math.sin(a) + u * Math.cos(a),
-        tip.y + v,
-        tip.z + d * Math.cos(a) - u * Math.sin(a),
-      )
-    }
-    for (let j = 0; j < 5; j++) {
-      const t = (j * tau) / 5 + a
-      point(0.57 * r, r * Math.cos(t), r * Math.sin(t))
-      point(1.46 * r, 0.85 * r * Math.cos(t + tau / 10), 0.85 * r * Math.sin(t + tau / 10))
-      const p = k + 1 + 2 * j,
-        q = k + 1 + 2 * ((j + 1) % 5)
-      index.push(k, q, p, p, q, p + 1, p + 1, q, q + 1, p + 1, q + 1, k + 11)
-    }
-    point(1.94 * r, 0, 0)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
-  g.setIndex(index)
-  setSmoothNormals(g)
-  return g
-}
-
-function foldingChair(x: number, z: number, angle: number) {
-  group(x - site.x, 0, z - site.z, angle, () => {
-    const metal = 0x8a7863,
-      wood = 0x997957
-    for (const s of both) {
-      const a = 0.198 * s
-      beam(a, 0.001, 0.222, a, 0.789, -0.253, 0.014, 0.014, metal)
-      beam(a, 0.001, -0.21, a, 0.436, 0.186, 0.014, 0.014, metal)
-      beam(a, 0.773, -0.239, a * 0.84, 0.831, -0.283, 0.012, 0.014, metal)
-      beam(a, 0.408, 0.193, a, 0.408, -0.17, 0.017, 0.017, metal)
-    }
-    for (const h of [0.741, 0.669])
-      box(0, h, -0.204 - (h - 0.669) * 0.595, 0.419, 0.052, 0.025, wood, 0, -0.539)
-    for (let i = 0; i < 5; i++) box(0, 0.42, i * 0.076 - 0.137, 0.42, 0.019, 0.065, wood)
-    box(0, 0.826, -0.284, 0.338, 0.012, 0.013, metal)
-    box(0, 0.131, -0.085, 0.399, 0.016, 0.016, metal)
-  })
-}
-
 // Both the solid stem and the spray roots use this path. The MAD front
 // view places the strands in the openings under the lip. The oblique
 // also shows shorter drops on the exposed faces of the corner baskets.
@@ -698,11 +584,11 @@ function tendrils() {
 
 export function primavera() {
   for (const { x, z, angle, folded, crossed } of primaveraSeats) {
-    if (crossed) foldingChair(x, z, angle)
+    if (crossed) chair('slat', x - site.x, z - site.z, angle + 180, 0)
     else {
       relief(
         'primavera-chair' + folded,
-        () => chair(folded),
+        () => wireChair(folded),
         x - site.x,
         0,
         z - site.z,
@@ -740,7 +626,6 @@ export function primavera() {
         const size = 0.014 - 0.0015 * j
         beam(a.x, a.y, a.z, b.x, b.y, b.z, size, size, 0x56522b)
       }
-    relief('primavera-florets', florets, 0, 0, 0, 1, 1, 1, 0xe4dccc)
     planting()
   })
 }

@@ -333,20 +333,17 @@ function eastWall(f: Form) {
     ]
     for (const piece of E) painted(f, piece, [0.45, 0.4], -0.07)
     for (const piece of N) painted(f, piece, [-0.45, 0.4], -0.07)
-    f.use('plaster', bright)
-    for (const [l, r] of [
-      [2.35, span(0)[1]],
-      [span(1)[0], 3.88],
-    ])
-      f.slab(rect(l, 2.73, r, 3.52), -0.045, 0.006)
+    // The board runs straight across the post between them.
+    f.use('plaster', 0xe6e4dc)
+    f.slab(rect(2.35, 2.73, 3.88, 3.52), 0.012, 0.012)
     f.use('metal', 0x26201d)
     for (const [text, x, y] of [
       ['L’ES', 2.8, 3.17],
-      ['PRIT', 3.62, 3.17],
+      ['PRIT', 3.45, 3.17],
       ['NOU', 2.8, 2.87],
-      ['VEAU', 3.62, 2.87],
+      ['VEAU', 3.44, 2.87],
     ] as const)
-      stencil(f, text, x, y, -0.03, 0.23)
+      stencil(f, text, x, y, 0.028, 0.23)
     for (const [text, y, w, h] of [
       ['REVUE INTERNATIONALE', 3.24, 1.85, 0.115],
       ['DE', 3.1, 0.1, 0.05],
@@ -359,21 +356,31 @@ function eastWall(f: Form) {
     // Open service porch in the last bay.
     f.use('plaster', lime)
     const [l, r] = [span(4)[0], 15.25]
-    f.box((l + 0.75 + r) / 2, 1, -1.7, r - l - 0.75, 2, 0.08)
-    f.use('plaster', umber)
-    f.quad([l, 1, -2.6], [r, 1, -2.6], [r, 3, -2.6], [l, 3, -2.6])
+    // Its back wall runs aslant, from the outer corner to the far side, with
+    // a band of lights above and a dark doorway at the deep end.
+    const slant = (t: number, y: number, out = 0): XYZ => [
+      r - 0.02 - (r - l - 0.02) * t + out * 0.7,
+      y,
+      -0.13 - 2.45 * t + out * 0.7,
+    ]
+    const strip = (t0: number, t1: number, y0: number, y1: number, out = 0) =>
+      f.quad(slant(t1, y0, out), slant(t0, y0, out), slant(t0, y1, out), slant(t1, y1, out))
+    strip(0, 0.76, 1, 2.96)
+    f.use('plaster', 0xf1efe8)
+    strip(0, 1, 3, 3.97)
+    f.use('plaster', 0x2a2623)
+    strip(0.76, 1, 1, 2.96)
     f.use('plaster', lime)
     f.quad([l, 1, -0.09], [l, 1, -2.6], [l, 3.97, -2.6], [l, 3.97, -0.09])
-    f.quad([r, 1, -2.6], [r, 1, -0.09], [r, 3.97, -0.09], [r, 3.97, -2.6])
-    f.use('plaster', umber)
+    f.use('plaster', 0x5a5049)
     f.quad([l, 3.97, -2.6], [r, 3.97, -2.6], [r, 3.97, -0.09], [l, 3.97, -0.09])
     f.use('stone', 0xb9b2a5)
     f.box((l + r) / 2, 0.97, -1.3, r - l, 0.1, 2.6)
     f.use('metal', iron)
-    for (const u of [l + 0.2, l + 0.45, l + 0.72, l + 2, r - 0.03]) f.box(u, 3, -2.55, 0.05, 0.97, 0.06)
-    f.box((l + r) / 2, 2.97, -2.55, r - l, 0.06, 0.06)
-    f.use('glass', 0xb8c4c6)
-    f.slab(rect(l, 3, r, 3.97), -2.58, 0)
+    for (const t of [0.03, 0.29, 0.75, 0.86, 0.98])
+      f.bar(slant(t, 2.96, 0.03), slant(t, 3.97, 0.03), 0.045)
+    for (const y of [2.98, 3.94]) f.bar(slant(0, y, 0.03), slant(1, y, 0.03), 0.05)
+    f.bar(slant(0.76, 1, 0.03), slant(0.76, 2.96, 0.03), 0.05)
   })
 }
 
@@ -388,8 +395,9 @@ function front(f: Form) {
     true,
   )
   // Coping, soffit of the slab and the short piles under it.
-  f.box(width / 2, foot - 0.24, -8, width - 0.5, 0.24, 15)
-  f.use('stone', 0xb3aa9b)
+  f.use('stone', 0x2b2723)
+  f.box(width / 2, foot - 0.1, -7.9, width - 0.3, 0.1, 14.9)
+  f.use('stone', 0x8f887b)
   for (const x of [0.2, 4.2, 8, width - 0.2])
     for (const z of [-0.22, -6.2, -12.4]) f.box(x, 0, z, 0.32, foot, 0.32)
   // Rail over the hanging garden. Sheet steel screens slide under it, three of
@@ -425,8 +433,11 @@ function front(f: Form) {
     for (const [b, t] of [
       [sill, 3.97],
       [4.13, ceiling],
-    ])
-      f.box(x, b, -0.14, 0.045, t - b, 0.075)
+    ]) {
+      // The upper lights stand in much finer bars.
+      const fine = b > 4 && x > l + 0.1 && x < r - 0.1
+      f.box(x, b, -0.14, fine ? 0.026 : 0.045, t - b, fine ? 0.05 : 0.075)
+    }
   f.use('pane', 0x6fae8c)
   f.slab(rect(l, 4.13, r, ceiling), -0.15, 0)
   f.slab(rect(l, sill, 9.65, 3.97), -0.15, 0)
@@ -442,57 +453,6 @@ function front(f: Form) {
       f.use('pane', 0x6fae8c)
       f.slab(rect(x - 0.26, sill + 0.1, x + 0.26, 2.9), 0, 0)
     })
-  // Curtains as plate II-65 shows them: drawn at the left, parted over the open
-  // leaves, and the last one swept back to a tie so the room shows beside it.
-  f.use('plaster', 0xf3f1e9)
-  const lower: P = [sill + 0.01, 3.93]
-  cloth(
-    f,
-    () => l + 0.03,
-    () => 9.62,
-    lower,
-    -0.38,
-    15,
-  )
-  const part = (y: number) => Math.min(1, Math.max(0, (3.93 - y) / 0.98))
-  cloth(
-    f,
-    () => 9.63,
-    (y) => 10.2 - 0.52 * part(y) ** 0.8,
-    [2.96, 3.93],
-    -0.37,
-    6,
-    0.03,
-  )
-  cloth(
-    f,
-    (y) => 10.24 + 0.56 * part(y) ** 0.8,
-    (y) => 12.58 - 1.5 * Math.min(1, Math.max(0, (3.93 - y) / 1.9)) ** 0.62,
-    lower,
-    -0.36,
-    14,
-    0.05,
-    (t) => 0.16 * t * t,
-  )
-  const upper: P = [4.17, ceiling - 0.03]
-  cloth(
-    f,
-    () => 12.02,
-    () => r - 0.03,
-    upper,
-    -0.34,
-    7,
-    0.05,
-  )
-  cloth(
-    f,
-    () => l + 0.03,
-    () => 8.24,
-    upper,
-    -0.34,
-    4,
-    0.05,
-  )
   // Dark curtain track, and the edge of the roof slab behind the glass.
   f.use('metal', iron)
   f.box((l + r) / 2, ceiling - 0.04, -0.34, r - l, 0.03, 0.03)
@@ -576,7 +536,7 @@ function loggiaRoom(f: Form) {
     24,
   )
   f.use('stone', 0x8f897d)
-  f.box((loggia + width) / 2, 7.55, -7.7, width - loggia, 0.12, 15.2)
+  f.box((loggia + width) / 2 - 0.06, 7.55, -7.7, width - loggia - 0.12, 0.12, 15.2)
   f.box(4, 7.55, -12.4, 7.6, 0.12, 6)
 
   // Paving slabs of a metre, lightly uneven in tone.
@@ -865,14 +825,75 @@ function dioramaHall(f: Form) {
       })
     }
   }
-  // Landing and steps in the corner, up to the hanging garden. The old shrubs
-  // hide them in every photograph, so their form is inferred.
-  f.use('stone', 0xc2baab)
-  f.box(-0.51, 0, -1.11, 0.98, 1.1, 0.98, 0.01)
-  for (let i = 0; i < 3; i++) f.box(-0.51, 0, -0.48 + 0.28 * i, 0.98, 0.922 - 0.178 * i, 0.3, 0.01)
+  // Landing and steps in the corner, up to the hanging garden. The view
+  // from the south-west shows five risers of plain cement between shrubs.
+  f.use('stone', 0xc8c0b0)
+  f.box(-0.51, 0, -1.11, 0.98, 1.1, 0.98, 0.012)
+  for (let i = 0; i < 4; i++) f.box(-0.51, 0, -0.48 + 0.27 * i, 0.98, 0.955 - 0.145 * i, 0.29, 0.012)
 }
 
 export const hanging = { across: [1.35, 1.8, 2.3], y: cell.floor + 0.35, z: -0.55 }
+
+// The curtains of the great window, apart from the walls so that the light bakes
+// can let the day through them. Without that the rooms behind go black.
+export function espritCurtains() {
+  const f = new Form(113)
+  const { width, sill, ceiling, room } = cell
+  const [l, r] = [room, width - 0.26]
+  // Curtains as plate II-65 shows them: drawn at the left, parted over the open
+  // leaves, and the last one swept back to a tie so the room shows beside it.
+  f.use('plaster', 0xfcfaf4)
+  const lower: P = [sill + 0.01, 3.93]
+  cloth(
+    f,
+    () => l + 0.03,
+    () => 9.62,
+    lower,
+    -0.38,
+    15,
+  )
+  const part = (y: number) => Math.min(1, Math.max(0, (3.93 - y) / 0.98))
+  cloth(
+    f,
+    () => 9.63,
+    (y) => 10.2 - 0.52 * part(y) ** 0.8,
+    [2.96, 3.93],
+    -0.37,
+    6,
+    0.03,
+  )
+  cloth(
+    f,
+    (y) => 10.24 + 0.56 * part(y) ** 0.8,
+    (y) => 12.58 - 1.5 * Math.min(1, Math.max(0, (3.93 - y) / 1.9)) ** 0.62,
+    lower,
+    -0.36,
+    14,
+    0.05,
+    (t) => 0.16 * t * t,
+  )
+  const upper: P = [4.17, ceiling - 0.03]
+  cloth(
+    f,
+    () => 12.02,
+    () => r - 0.03,
+    upper,
+    -0.34,
+    7,
+    0.05,
+  )
+  cloth(
+    f,
+    () => l + 0.03,
+    () => 8.24,
+    upper,
+    -0.34,
+    4,
+    0.05,
+  )
+  return f
+}
+
 export function espritNouveau() {
   const f = new Form(112)
   front(f)

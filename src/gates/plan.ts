@@ -1,5 +1,6 @@
 import type { Move, Solid } from '../south/solid.ts'
 
+import { albert } from './albertPlan.ts'
 import { victor, victorHit } from './victorPlan.ts'
 // The street gates of the esplanade and the side halls behind them. Footprints
 // come from the plans of the official report, laid over the air photograph.
@@ -20,6 +21,7 @@ export const gatePlan = {
   // Plans V and VIII, A47245S and the slanted air photographs.
   'Porte de Latour-Maubourg': { x: -183.4, z: 109.7, bearing: -6.6 },
   // Plans VII and IX and four slanted air photographs. Its solids are its own.
+  'Porte Albert Ier': { x: albert.x, z: albert.z, bearing: albert.bearing },
   'Porte Victor-Emmanuel III': { x: victor.x, z: victor.z, bearing: victor.bearing },
 }
 // The footbridge gate west of the toy village. x runs along the bridge.
@@ -132,6 +134,10 @@ const blocks: Record<Gate, readonly Box[]> = {
     ...maubourg.booths.map(([x, z]): Box => [x - 0.8, x + 0.8, z - 0.8, z + 0.8]),
   ],
   'Porte Victor-Emmanuel III': [],
+  'Porte Albert Ier': [
+    ...albert.kiosks.map((k): Box => [k - 1.1, k + 1.1, -1.05, 1.2]),
+    [-5, 5, -0.12, 0.12],
+  ],
 }
 const reach = 92
 export function gatesHit(x: number, z: number, pad: number) {

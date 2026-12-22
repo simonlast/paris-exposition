@@ -66,6 +66,11 @@ function buildings() {
         part(f + far, f, l, r)
       continue
     }
+    // The Collectionneur's garden steps lie inside its plot, in the open. A45514.
+    if (place.ref === '19') {
+      walls.push(wall(x, z - 1.2, w, d - 2.4, h, rot))
+      continue
+    }
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue
