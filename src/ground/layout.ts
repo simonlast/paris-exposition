@@ -437,7 +437,7 @@ export const sandCourt = { x: 112.1, from: 400.6, to: 425.9, reach: 3.75 } as co
 
 // Clean pale gravel in the Polish court (A45678S). Centre, half length and half
 // width, along the turned plot.
-export const gravelCourt = { x: 215.9, z: -114.79, long: 5.36, wide: 4.89 } as const
+export const gravelCourt = { x: 204.92, z: -113.99, long: 4.93, wide: 4.89 } as const
 
 // Trodden sand between the houses of the French village, beyond the west edge of the chart
 // (A47985, A47107). Corners in the frame of plate IX, see src/albert/plan.ts.

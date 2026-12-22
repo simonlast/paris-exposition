@@ -43,7 +43,7 @@ let first = site
 // A room with hallways is wide only between two points along x. The court
 // beside them is outside, and must not take light from the room.
 const halls: Record<string, { from: number; to: number; neck: number; end: number }> = {
-  'Polish painted hall': { from: -2.6, to: 7.42, neck: 1.8, end: 12.47 },
+  'Polish painted hall': { from: -3.88, to: 6.14, neck: 1.8, end: 8.93 },
 }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
@@ -55,8 +55,7 @@ const within = (name: string) => {
   const { from, to, neck, end } = hall
   return `d.x<${end.toFixed(2)}&&(d.x>${from.toFixed(2)}&&d.x<${to.toFixed(2)}||abs(d.z)<${neck.toFixed(2)})&&`
 }
-// How far the middle of each side stands from the centre of a lantern, where the
-// traced grid still holds an older size, and the seven parts it is taken in.
+// How far the middle of each side stands from the centre of a lantern, and the seven parts it is taken in.
 // `beam` is the inner edge and the underside of the beams that carry it, which keep
 // the light off the top of the walls.
 const opening: Record<string, { radius: number; beam: [number, number] }> = {
