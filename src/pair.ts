@@ -1,5 +1,6 @@
 import { el } from './icons'
 import { comparisonViews, findMatch, photoPath, type Match } from './matches'
+import { notes } from './notes'
 import { credit, sources } from './sources'
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
@@ -7,7 +8,12 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 // They share one zoom, so any detail can be compared.
 export function pair(
   canvas: HTMLCanvasElement,
-  { changed, enter, close }: { changed: () => void; enter: () => void; close: () => void },
+  {
+    changed,
+    enter,
+    close,
+    follow,
+  }: { changed: () => void; enter: () => void; close: () => void; follow: (id: string) => void },
 ) {
   const frame = el('frame'),
     photo = el<HTMLImageElement>('original')
@@ -15,25 +21,34 @@ export function pair(
   let zoom = 1,
     cx = 0.5,
     cy = 0.5
+  const reader = notes({ follow, moved: layout })
 
   function layout() {
     if (!match) return
-    const stacked = innerWidth < innerHeight * 0.92
+    // Open notes stand beside the pictures, or below them on an upright screen.
+    const open = reader.visible(),
+      upright = innerWidth < innerHeight
+    const beside = open && !upright ? Math.min(400, Math.round(innerWidth * 0.4)) : 0
+    el('pair').style.setProperty('--beside', beside + 'px')
     const short = innerHeight < 480
-    const side = stacked ? 8 : 20,
+    const side = innerWidth < innerHeight * 0.92 ? 8 : 20,
       gap = 8,
       top = short ? 12 : 56,
       bottom = short ? 58 : innerWidth < 600 ? 140 : 112
-    const width = innerWidth - side * 2,
-      height = innerHeight - top - bottom
-    const w = Math.floor(
-      Math.min(
-        stacked ? width : (width - gap) / 2,
-        (stacked ? (height - gap) / 2 : height) * match.aspect,
-      ),
-    )
-    const h = Math.round(w / match.aspect)
-    const x = Math.round((innerWidth - (stacked ? w : 2 * w + gap)) / 2),
+    const width = innerWidth - beside - side * 2,
+      room = innerHeight - top - bottom,
+      most = open && upright ? room * 0.4 : room
+    const { aspect } = match
+    const fit = (across: number, down: number) =>
+      Math.floor(
+        Math.min((width - gap * (across - 1)) / across, ((most - gap * (down - 1)) / down) * aspect),
+      )
+    const stacked = open ? fit(1, 2) > fit(2, 1) : innerWidth < innerHeight * 0.92
+    const w = stacked ? fit(1, 2) : fit(2, 1)
+    const h = Math.round(w / aspect)
+    // Notes below take whatever height the pictures leave.
+    const height = open && upright ? (stacked ? 2 * h + gap : h) : room
+    const x = Math.round((innerWidth - beside - (stacked ? w : 2 * w + gap)) / 2),
       y = Math.round(top + (height - (stacked ? 2 * h + gap : h)) / 2)
     for (const [i, pane] of [frame, canvas].entries())
       Object.assign(pane.style, {
@@ -41,6 +56,11 @@ export function pair(
         top: y + (stacked ? i * (h + gap) : 0) + 'px',
         width: w + 'px',
         height: h + 'px',
+      })
+    if (open)
+      Object.assign(reader.panel.style, {
+        top: beside ? '0' : top + height + 12 + 'px',
+        height: beside ? '100%' : room - height - 12 + 'px',
       })
     changed()
   }
@@ -79,10 +99,13 @@ export function pair(
     photo.alt = m.name + ' in 1925'
     el('historical').textContent = m.name
     el('pairCredit').textContent = ''
+    reader.about()
     sources()
       .then((all) => {
         const s = all.find((s) => s.id === m.id)
-        if (s && match === m) el('pairCredit').innerHTML = credit(s)
+        if (!s || match !== m) return
+        el('pairCredit').innerHTML = credit(s)
+        reader.about(s)
       })
       .catch(() => {})
     el('pair').dataset.photo = m.id
@@ -93,6 +116,7 @@ export function pair(
   }
   function hide() {
     match = undefined
+    reader.set(false)
     document.body.classList.remove('paired', 'enlarged')
     el('pair').hidden = true
     Object.assign(canvas.style, { left: '', top: '', width: '100%', height: '100%' })
@@ -153,6 +177,7 @@ export function pair(
     pane.addEventListener('lostpointercapture', (e) => fingers.delete(e.pointerId))
   }
   return {
+    reader,
     show,
     hide,
     layout,
@@ -172,6 +197,7 @@ export function pair(
           }
     },
     save(params: URLSearchParams) {
+      if (reader.visible()) params.set('notes', '1')
       if (match && zoom > 1)
         params.set('detail', [match.id, ...[zoom, cx, cy].map((n) => +n.toFixed(4))].join(','))
     },
