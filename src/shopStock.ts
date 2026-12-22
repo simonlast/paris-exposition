@@ -5,19 +5,7 @@ import type { Pictures } from './renderer/pictures.ts'
 // One print atlas serves every finish of the shop.
 // SLT1: counts, then position, normal with light, uv and index per finish.
 export const stockScale = 6
-type Finish =
-  | 'cloth'
-  | 'goods'
-  | 'gloss'
-  | 'glaze'
-  | 'wood'
-  | 'wax'
-  | 'fur'
-  | 'steel'
-  | 'iron'
-  | 'forge'
-  | 'crystal'
-  | 'plate'
+type Finish = 'cloth' | 'goods' | 'gloss' | 'glaze' | 'wood' | 'wax' | 'fur' | 'steel' | 'iron' | 'forge'
 export const simultaneFinishes: Finish[] = ['cloth', 'goods', 'gloss']
 export const weilFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth', 'fur']
 export const enamelFinishes: Finish[] = ['wood', 'glaze', 'goods', 'cloth']
@@ -36,8 +24,6 @@ export const kissFinishes: Finish[] = [
   'glaze',
   'cloth',
 ]
-
-export const hebrardFinishes: Finish[] = ['plate', 'wood', 'goods', 'gloss', 'glaze', 'cloth', 'crystal']
 
 export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = simultaneFinishes) {
   const words = 1 + 2 * finishes.length
@@ -72,54 +58,6 @@ export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = s
   })
 }
 
-// Clear glass shows what stands behind it. It closes towards its outline, and
-// round every fleck and bubble that the print puts in the wall.
-function crystal(lit: T.MeshStandardMaterialParameters) {
-  const material = new T.MeshStandardMaterial({
-    ...lit,
-    transparent: true,
-    depthWrite: false,
-    roughness: 0.06,
-    envMapIntensity: 1.5,
-  })
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `float edge = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-      float print = dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-      // The bake leaves bright only what mirrors the lamps and the open front.
-      float glint = smoothstep(0.52, 0.8, vColor.r);
-      float shine = max(max(totalSpecular.r, totalSpecular.g), totalSpecular.b);
-      diffuseColor.a = clamp(0.24 + 0.55 * edge * edge * edge + 0.62 * smoothstep(0.75, 0.15, print) + shine + 0.7 * glint, 0.0, 1.0);
-      outgoingLight *= 1.0 - 0.75 * edge * edge * (1.0 - min(1.0, 2.0 * shine + glint));
-      outgoingLight += 0.4 * glint;
-      #include <opaque_fragment>`,
-    )
-  }
-  material.customProgramCacheKey = () => 'crystal'
-  return material
-}
-
-// Polished copper and silver. The bake holds what the metal mirrors, so its
-// glow follows the baked light instead of lying evenly over the piece.
-function plate(lit: T.MeshStandardMaterialParameters) {
-  const material = new T.MeshStandardMaterial({
-    ...lit,
-    emissiveIntensity: 0.6,
-    metalness: 0.85,
-    roughness: 0.3,
-    envMapIntensity: 0.9,
-  })
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n      totalEmissiveRadiance *= vColor.rgb;',
-    )
-  }
-  material.customProgramCacheKey = () => 'plate'
-  return material
-}
-
 export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
@@ -140,8 +78,6 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     steel: forged,
     iron: forged,
     forge: forged,
-    plate: () => plate(lit),
-    crystal: () => crystal(lit),
     wax: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.42 }),
     // Strands thin out from shell to shell through the alpha of the atlas.
     fur: () =>

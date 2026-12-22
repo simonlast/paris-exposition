@@ -23,6 +23,5 @@ The order to take these in is in [the record](../../critique/views/bridge.md).
 - Every shop is to be finished. The [list of shops](bridge-shops.md) says what we have for each, and which are done.
 - Fourrures MAX: the letters of the wrought sign are too thick, and the awning's underside is missing from the reflections in the upper panes.
 - Paul Kiss: the tops of both lamps, the wall lights and the chandelier are inferred. The grille's true width is not known; 3.5 m is assumed.
-- Hébrard: no photograph shows the front or the arrangement. The size of Serrière's vase and basket is inferred, 40 cm tall and 50 cm long.
 - Florina is 11% narrower than before and has not been checked against a photograph.
 - The east central arch is 11.6 m wide and the west one 13.5 m. The plan draws them alike, and the photographs disagree.

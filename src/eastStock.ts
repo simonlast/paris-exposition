@@ -589,14 +589,15 @@ export function eastBay(
 }
 
 const ends: Suite[] = [
+  ['urns', 0x2c4346, 0xb17c4d, 0x759a9a],
   ['mantles', 0x7f3b32, 0x352827, 0xae8857],
 
   ['prints', 0x315662, 0xb98359, 0x567f96],
   ['writing', 0xbb9366, 0x512c20, 0x824534],
 ]
 export function eastEnd(put: Put, m: Finishes, cube: BufferGeometry, z: number) {
-  const i = z < 0 ? 0 : z < 45 ? 1 : 2
-  showcase(put, m, cube, ends[i], i + (z < 0 ? 3 : 5), true)
+  const i = z < 0 ? (z < -60 ? 0 : 1) : z < 45 ? 2 : 3
+  showcase(put, m, cube, ends[i], i + (z < 0 ? 2 : 4), true)
 }
 
 // The far north pier splits each shallow light. Attach the two small

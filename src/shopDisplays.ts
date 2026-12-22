@@ -3,8 +3,7 @@ export const displays: Record<string, string> = {
   ENEnd1: 'The round DELZA sign, hanging cords and curved show window',
   ENEnd2: 'Two curved cases framing the recessed entrance to Weil',
   ENEnd3: 'A single wrap and two small accessory stands',
-  ENEnd4:
-    'A. A. Hébrard: Serrière’s copper vase and silver basket, a bronze relief and glass by Marinot',
+  ENEnd4: 'A pale vessel and a raised bowl on separate plinths',
   ENRiver1: 'Two stacks of volumes beside the arched door',
   ENRiver2: 'Paul Kiss: his wrought-iron grille with pheasants, two stands with lamps and a round table',
   ENRiver3: 'A white iron front with a black diamond, pleated curtain and tiered enamelware',
@@ -115,8 +114,6 @@ export const discrepancies: Record<string, string> = {
     'The report photograph shows the Jungmann name and a tapered central light. The adjacent wording is unclear. The coat, fittings and folds are estimates.',
   ENRiver2:
     'The name and front follow a colour plate. The grille, stands and table are the ones published from this shop in 1925. Their places in the room, the wall lights, the chandelier and the colours are estimates.',
-  ENEnd4:
-    'No photograph of this shop is known. The copper vase and the silver basket are the ones published from it in 1925, and Marinot’s glass was shown here. The front, the arrangement and the other pieces are estimates.',
   ENRiver3:
     'Plan V lists the partnership at 13. The river side remains uncertain. The doorway, enamel panels and display follow plate XVII. The colours are estimates.',
   WSStreet7:
