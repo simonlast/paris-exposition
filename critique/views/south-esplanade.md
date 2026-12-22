@@ -368,24 +368,6 @@ layout 1.5 · shape 4 · art 4 · materials 3 · planting 1.5 · light 2 · beau
 
 **Next:** The three women have no faces, hands, breasts, navels or folds. The photograph shows finished carving: cut eyelids and mouths, drilled curls, a plait, separate fingers and fine pleats. They need carving again from the plate; the present shapes cannot be refined into it.
 
-## A45488
-
-**The gallery behind Lyon** · matters 4 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45488.webp" width="300" alt="Photograph A45488"> |  |
-| Outline score |  |
-
-**release 12, first look: 3 of 4 off**
-
-1. The side wall of Lyon is a bare grey slope with a row of small holes. The photograph has a taller white wall with recesses, a hedge, two stone bowls on pedestals and a row of large jars.
-2. The back wall of the gallery is grey and dark red with closed eight-sided windows. The photograph has cream marble around glazed doors, ochre above and white below.
-3. The dome of the Invalides stands too high above the end of the lane.
-4. The lane ends at a low building with windows. The photograph has an open pergola there.
-
-**Next:** Rebuild the south-west side of Lyon: higher wall, tall recesses, hedge, stone basins and jars.
-
 ## A45501S
 
 **Nymphéas garden · Two arches in line** · matters 4 of 5
