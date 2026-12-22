@@ -4,6 +4,7 @@ import { landEast, landWest, southTurn } from './bridgeSurvey.ts'
 import { backdrop } from './backdrop/index.ts'
 import { court } from './south/gardenSites.ts'
 import { maubourgClearing } from './gates/plan.ts'
+import { victorClearing } from './gates/victorPlan.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -65,7 +66,7 @@ import { avenueLamps } from './south/avenueLamps.ts'
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
 const outerClearing = (x: number, z: number) =>
-  outerGround(x, z) || jouetClearing(x, z) || maubourgClearing(x, z)
+  outerGround(x, z) || jouetClearing(x, z) || maubourgClearing(x, z) || victorClearing(x, z)
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
