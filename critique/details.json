@@ -5805,5 +5805,39 @@
       "name": "Hedge, flowers and floor",
       "box": [0.03, 0.64, 0.98, 0.98]
     }
+  ],
+  "A45505": [
+    {
+      "name": "Left urn",
+      "box": [0.03, 0.07, 0.24, 0.55]
+    },
+    {
+      "name": "Right urn",
+      "box": [0.57, 0.16, 0.78, 0.56]
+    },
+    {
+      "name": "Piers, chains and what stands behind",
+      "box": [0.21, 0.33, 0.58, 0.7]
+    },
+    {
+      "name": "Clipped balls in pots",
+      "box": [0.03, 0.64, 0.47, 0.92]
+    },
+    {
+      "name": "Reclining figure and pool edge",
+      "box": [0.43, 0.74, 0.72, 0.97]
+    },
+    {
+      "name": "Clipped cone",
+      "box": [0.75, 0.55, 0.97, 0.97]
+    },
+    {
+      "name": "Tiled wall, beds and paving",
+      "box": [0.6, 0.6, 0.98, 0.88]
+    },
+    {
+      "name": "Gallery and Collectionneur",
+      "box": [0.74, 0.35, 0.98, 0.62]
+    }
   ]
 }
