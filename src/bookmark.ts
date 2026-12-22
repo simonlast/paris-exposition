@@ -1,5 +1,5 @@
-import { summit } from './flight.ts'
 import {
+  airspace,
   extent,
   flightFloor,
   places,
@@ -33,12 +33,12 @@ export function parseBookmark(hash: string) {
     parts.length !== 9 ||
     !stops[index] ||
     ![x, z, y, yaw, pitch, f, p].every(Number.isFinite) ||
-    x < extent.west ||
+    x < (f ? airspace : extent).west ||
     x > extent.east ||
-    z < -424 ||
-    z > 640 ||
+    z < airspace.north ||
+    z > (f ? airspace.south : 640) ||
     y < (f ? Math.min(walkingEye, flightFloor(x, z)) : walkingEye) ||
-    y > summit.y ||
+    y > airspace.top ||
     Math.abs(pitch) > 86 ||
     ![0, 1].includes(f) ||
     (!f && !walkable(x, z))
