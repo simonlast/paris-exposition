@@ -67,7 +67,7 @@ test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
               Math.ceil(i / 2) * honourGate.pitch +
               (i === 7 ? honourGate.last - honourGate.pitch : 0)),
         z = front - Math.floor(i / 2) * honourGate.run
-      const tip = hit([x, 13, z], [0, -1, 0], 1.5)
+      const tip = hit([x + 0.058, 13, z], [0, -1, 0], 1.5)
       assert(tip && Math.abs(tip.y - 12.64) < 0.03 && !walkable(x, z))
       return tip
     })

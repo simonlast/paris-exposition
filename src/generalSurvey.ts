@@ -35,7 +35,7 @@ export const survey: (Match & { scope: string })[] = [
     pitch: -1.379,
     roll: -0.251,
     fov: 37.579,
-    shift: 0.793,
+    shift: 0.3965,
     aspect: 666 / 461,
   },
   {
