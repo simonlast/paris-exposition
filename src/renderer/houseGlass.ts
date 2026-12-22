@@ -103,6 +103,6 @@ function houseGlass(s: Shader) {
 export function houseWindow(m: T.MeshStandardMaterial, name: string) {
   m.name = name
   m.customProgramCacheKey = () => 'house-glass'
-  void houseGlass
+  m.onBeforeCompile = houseGlass
   return m
 }
