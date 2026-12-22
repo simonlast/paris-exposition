@@ -50,45 +50,6 @@ function drawing(depth = 0) {
   return { draw, geometry }
 }
 
-export function gantTitle() {
-  const { draw, geometry } = drawing(0.021)
-  // The narrow uprights after V extend above the other letters.
-  const font: Record<string, number[][]> = {
-    P: [
-      [0, 0, 0, 10, 9, 10, 9, 4, 2, 4, 2, 0],
-      [2, 5, 7, 5, 7, 9, 2, 9],
-    ],
-    A: [[0, 0, 5, 10, 7, 10, 12, 0, 9.5, 0, 6, 7.6, 2, 0]],
-    V: [[0, 10, 2.2, 10, 4.5, 2.3, 7, 10, 9, 10, 5.4, 0, 3.7, 0]],
-    I: [[0, 0, 0, 10, 2, 10, 2, 0]],
-    L: [[0, 0, 0, 15, 2, 15, 2, 0]],
-    O: [
-      [0, 1, 0, 9, 1, 10, 8, 10, 9, 9, 9, 1, 8, 0, 1, 0],
-      [2, 1, 7, 1, 7, 9, 2, 9],
-    ],
-    N: [[0, 0, 0, 10, 2, 10, 8, 3, 8, 10, 10, 10, 10, 0, 8, 0, 2, 7, 2, 0]],
-    D: [
-      [0, 0, 0, 10, 7, 10, 9, 8, 9, 2, 7, 0],
-      [2, 1, 6, 1, 7, 2, 7, 8, 6, 9, 2, 9],
-    ],
-    U: [[0, 10, 2, 10, 2, 1, 7, 1, 7, 10, 9, 10, 9, 1, 8, 0, 1, 0, 0, 1]],
-    G: [[0, 0, 0, 10, 9, 10, 9, 7, 7, 7, 7, 9, 2, 9, 2, 1, 7, 1, 7, 4, 5, 4, 5, 5, 9, 5, 9, 0]],
-    T: [[0, 10, 10, 10, 10, 9, 6, 9, 6, 0, 4, 0, 4, 9, 0, 9]],
-  }
-  let x = 0
-  for (const letter of 'PAVILLON DU GANT') {
-    if (letter === ' ') {
-      x += 4
-      continue
-    }
-    const [o, h] = font[letter]
-    const map = (a: number[]) => a.map((v, i) => (i % 2 ? v * 0.0166 : (x + v) * 0.0218))
-    draw(map(o), h && map(h))
-    x += Math.max(...o.filter((_, i) => !(i % 2))) + 2.21
-  }
-  return geometry().center()
-}
-
 // Irregular angular outlines traced from the paired painted fields.
 // Keep the two postures distinct. Interior shading is not recoverable.
 export function gantPainting(north: boolean) {

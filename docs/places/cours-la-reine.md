@@ -11,6 +11,7 @@ Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium and the Concorde gate. Co
 
 ## Traps
 
+- Signs hang in `src/signs/places.ts`, not in the pavilion's own file. See [signs and lettering](../../crafts/lettering.md).
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
 
 ## Open

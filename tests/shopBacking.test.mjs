@@ -45,6 +45,9 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   })
   t.after(() => server.close())
   t.mock.method(T.TextureLoader.prototype, 'loadAsync', async () => new T.Texture())
+  // The drawing of the shop signs is never read here.
+  const pen = new Proxy({}, { get: () => () => {}, set: () => true })
+  globalThis.document ??= { createElement: () => ({ getContext: () => pen }) }
   const load = (file) => server.ssrLoadModule('/src/' + file + '.ts')
   const { streetMaterials } = await load('streetMaterials')
   const { street } = await load('street')

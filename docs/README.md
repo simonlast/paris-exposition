@@ -33,6 +33,7 @@ A request goes to the owner of that craft, place or shared job. A new thread sta
 |---|---|
 | Statues | Statues, reliefs and carving, everywhere |
 | Murals | Paintings, frescoes and posters, everywhere |
+| Signs | Signs and lettering, everywhere |
 | Shop windows | Clothes, mannequins, shoes and shop goods, and the bridge |
 | Trees | Trees and all living plants |
 | Ground | Roads, kerbs, paving, lawns |

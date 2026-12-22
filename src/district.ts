@@ -1,3 +1,5 @@
+import { hangSigns } from './signs/relief.ts'
+import { placeSigns } from './signs/places.ts'
 import type { Gilding } from './gilding.ts'
 import type { FoliageTextures } from './foliage.ts'
 import { britishLamp } from './britishLamp.ts'
@@ -96,6 +98,7 @@ export function pavilions(
   pomone(scene, finishes, leaves.atlas)
   probe?.mark?.('Pomone')
   life()
+  placeSigns()
   probe?.mark?.('furniture')
   const advanceGrove = landscape(scene, leaves, finishes.bank)
   function advanceTrees(
@@ -111,6 +114,7 @@ export function pavilions(
   quayHall(scene)
   flush(scene, finishes.bank)
   hangPaintings(scene, finishes.stucco)
+  hangSigns(scene, 3)
   probe?.mark?.('hall and instances')
   // Fine mineral grain breaks up large uninterrupted stone and paving surfaces.
   const wires = wireMaterial()
