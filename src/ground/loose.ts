@@ -2,6 +2,8 @@ import * as T from 'three'
 import { groundPars } from './tiling.ts'
 import type { GroundTextures } from './textures.ts'
 import { kerbWidth, verge } from './layout.ts'
+import { groundPicture } from '../backdrop/groundPicture.ts'
+import { inGardens } from '../meadow.ts'
 import { court } from '../south/gardenSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
@@ -65,17 +67,32 @@ const leafPlace = `
       looseColour=mix(vec3(.16,.105,.045),vec3(.33,.235,.095),dry);
       if(dry>.8) looseColour=vec3(.105,.14,.045);`
 
+// Dry leaves lie on the earth and in the grass below the trees of the palace
+// gardens, in drifts (A47191S).
+const gardenPlace = `
+      vec2 plate=textureLod(cityPlan,(at+vec2(1950.,1650.))/vec2(3900.,3000.),0.).rg;
+      float drift=smoothstep(.3,.6,textureLod(wearMap,at*.071,0.).b);
+      // Those in the grass rest on the blades.
+      lying=plate.g;
+      float keep=(1.-smoothstep(.5,.9,plate.r))*(.2+.8*drift)*mix(1.,.6,smoothstep(.4,.7,plate.g));
+      float metres=mix(.03,.075,pow(fract(seat.w*31.),1.6));
+      if(pick<keep) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      float dry=fract(seat.w*57.);
+      looseColour=mix(vec3(.17,.115,.055),vec3(.36,.25,.115),dry)*mix(.5,1.,plate.r);
+      if(dry>.86) looseColour=vec3(.12,.15,.055)*mix(.5,1.,plate.r);`
+
 // Stones and leaves share one program, so both show their backs. Stones are
 // closed and hide them.
-function finish(maps: GroundTextures, litter: T.Texture, leaves: boolean) {
+function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9, side: T.DoubleSide })
-  mat.name = leaves ? 'loose-leaves' : 'loose-gravel'
+  mat.name = ['loose-gravel', 'loose-leaves', 'loose-garden'][kind]
   mat.customProgramCacheKey = () => 'loose'
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
-      leaves: { value: leaves },
+      kind: { value: kind },
+      cityPlan: { value: groundPicture.value ?? litter },
       // Metres a side.
-      tile: { value: leaves ? 30 : 13 },
+      tile: { value: [13, 30, 26][kind] },
       litterMap: { value: litter },
       wearMap: { value: maps.wearMap },
       zoneMap: { value: maps.zoneMap },
@@ -84,7 +101,7 @@ function finish(maps: GroundTextures, litter: T.Texture, leaves: boolean) {
     })
     s.vertexShader =
       common +
-      'uniform bool leaves; uniform float tile; uniform sampler2D litterMap;\n' +
+      'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -99,14 +116,17 @@ function finish(maps: GroundTextures, litter: T.Texture, leaves: boolean) {
         float turn=6.2831853*fract(seat.w*7.+pick*3.);
         mat2 spin=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
         vec3 size=vec3(0.);
+        float lying=0.;
         looseColour=vec3(0.);
-        if(leaves){
+        if(kind==2){
+${gardenPlace}
+        } else if(kind==1){
 ${leafPlace}
         } else {
 ${stonePlace}
         }
         size*=1.-smoothstep(.72,.98,away);
-        if(!onBank(at)||zone.z<.12) size=vec3(0.);
+        if(kind<2&&(!onBank(at)||zone.z<.12)) size=vec3(0.);
         vec3 objectNormal=normal/max(size,vec3(.0005));
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);`,
@@ -116,7 +136,7 @@ ${stonePlace}
           `
         vec3 transformed=position*size;
         transformed.xz=spin*transformed.xz+at;
-        transformed.y+=vergeY(zone.x)+size.y*.35;`,
+        transformed.y+=(kind<2?vergeY(zone.x):.034+.028*step(.55,lying))+size.y*.35;`,
         )
     s.fragmentShader =
       'varying vec3 looseColour;\n' +
@@ -131,6 +151,7 @@ function add(
   g: T.InstancedBufferGeometry,
   mat: T.Material,
   layer: number,
+  absent = (x: number, z: number) => Math.abs(x) < 24 && Math.abs(z) < 58,
 ) {
   const mesh = new T.Mesh(g, mat)
   mesh.name = name
@@ -141,7 +162,7 @@ function add(
   // Nothing to place on the deck or in high flight.
   mesh.onBeforeRender = (_r, _s, camera) => {
     const { x, y, z } = camera.position
-    g.instanceCount = y > 9 || (Math.abs(x) < 24 && Math.abs(z) < 58) ? 0 : count
+    g.instanceCount = y > 9 || absent(x, z) ? 0 : count
   }
   scene.add(mesh)
 }
@@ -221,7 +242,17 @@ function litterMap(trees: Tree[]) {
 
 export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[], layer: number) {
   const litter = litterMap(trees)
-  add(scene, 'Loose gravel', scatter(pebble(), 7000, 19250428), finish(maps, litter, false), layer)
+  add(scene, 'Loose gravel', scatter(pebble(), 7000, 19250428), finish(maps, litter, 0), layer)
   if (!trees.length) return
-  add(scene, 'Leaf litter', scatter(leaf(), 3600, 19250704), finish(maps, litter, true), layer)
+  add(scene, 'Leaf litter', scatter(leaf(), 3600, 19250704), finish(maps, litter, 1), layer)
+  if (!groundPicture.value) return
+  // Beyond the plan of the site the city's ground lies level.
+  add(
+    scene,
+    'Garden litter',
+    scatter(leaf(), 3600, 19251012),
+    finish(maps, litter, 2),
+    layer,
+    (x, z) => !inGardens(x, z, 20),
+  )
 }

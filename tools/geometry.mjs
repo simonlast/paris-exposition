@@ -54,6 +54,14 @@ try {
   const { readTrees } = await mod('treeMesh')
   const wood = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
   const { district: build } = await mod('district')
+  // Drawing the beds empties the list of plants, so keep a copy for the checks.
+  const { seedlings } = await mod('bedding')
+  const sown = seedlings(),
+    plants = []
+  sown.push = (...beds) => {
+    plants.push(...beds.flatMap((b) => b.plants))
+    return Array.prototype.push.apply(sown, beds)
+  }
   const full = new T.Scene()
   const { updateLamps, advanceTrees } = build(
     full,
@@ -82,7 +90,7 @@ try {
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
   checkStandardSeats(full)
-  checkGardenRoots(full)
+  checkGardenRoots(full, plants)
   checkTreeCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
