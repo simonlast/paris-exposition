@@ -41,6 +41,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { terraceHeight } from './south/sevresSites.ts'
@@ -189,6 +190,7 @@ const forecourtStems = [
   { x: -10, z: -201.8, r: 0.7 },
   { x: -11.5, z: -204.3, r: 0.85 },
   { x: 36.9, z: -209.4, r: 0.4 },
+  { x: -24.8, z: -138.9, r: 0.4 },
   // Fence and clipped boxes before the last eastern gateway (CNAM-III-5).
   ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => ({ x: 43 - i * 1.16, z: -204.8, r: 0.75 })),
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: 29.2 - i * 0.76, z: -203.8 + i * 1.18, r: 0.75 })),
@@ -252,6 +254,10 @@ export const northApron = { start: 27, lip: 12.65, head: 34.4, edge: 18.15, back
 // East of the low platform the old river wall ran straight on to the Concorde,
 // 73.5 m from the centre line. A-145_0002, 24 May 1925: z -88 at x 145, -100 at 270.
 export const farBank = { start: 144.5, back: 17.4 }
+// West of the bridge the low platform ran on in one line as far as the Pont
+// des Invalides, with the street wall behind it. A45418 and the photograph
+// from the air of 24 May 1925. The wall is set to meet the head of the stairs.
+export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
   const t = Math.max(0, Math.min(1, (a - start) / (head - start)))
@@ -306,6 +312,10 @@ export const belgianSteps = {
   stepWidth: 20.1,
   cheek: { width: 0.84, height: 1.45, back: -12.2 },
   sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
+  // Clipped hedge along the south side, and the lamp before it.
+  hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
+  lamp: { x: 20.5, z: 0.68 },
+  gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -393,6 +403,7 @@ export function groundHeight(x: number, z: number) {
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -61 && x < -24 && z > -103 && z < -80) {
     const c = Math.cos(british.rot * rad),
       s = Math.sin(british.rot * rad)
@@ -500,8 +511,23 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const depth = (x - p.x) * c + (z - p.z) * s + front
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
+    const across = (z - p.z) * c - (x - p.x) * s
+    const { hedge, lamp, gallery } = belgianSteps
+    if (
+      Math.abs(across - hedge.x) < hedge.half + pad &&
+      depth > -hedge.from - pad &&
+      depth < -hedge.to + pad
+    )
+      return true
+    if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
     const half =
-      depth < -sideWing.front - pad ? 4.75 : depth < -sideWing.back + pad ? sideWing.half : 5.29
+      depth < -sideWing.front - pad
+        ? 4.75
+        : depth < -sideWing.back + pad
+          ? sideWing.half
+          : depth < -gallery.back + pad
+            ? gallery.half
+            : 8.05
     const tower = depth > 33.4 - pad ? 7.26 : 0
     return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
   }
@@ -619,7 +645,7 @@ export function clearGround(x: number, z: number) {
   if (inStation(x, z, 0.3)) return false
   if (x < -22 && x > -26 && z < -163 && z > -184)
     for (const t of clockGrove) if (Math.hypot(x - t.x, z - t.z) < 0.87) return false
-  if (z < -105 && x > -23 && x < 44)
+  if (z < -105 && x > -26 && x < 44)
     for (const t of forecourtStems) if (Math.hypot(x - t.x, z - t.z) < t.r) return false
   if (
     inMaitriseGarden(x, z) ||
@@ -687,6 +713,13 @@ export function clearGround(x: number, z: number) {
   // North stair and landing fall away from the upper footway.
   const northX = (x - (z + 56) * 0.1) / Math.sqrt(1.01)
   if (z < 0 && northX > -68.3 && x < -19 && u > railOffset - 0.665 && -b < (x < -33 ? 78.5 : 76))
+    return false
+  if (
+    z < 0 &&
+    northX > farWest.start - 0.8 &&
+    northX < farWest.end &&
+    river < 56 + farWest.back * Math.sqrt(1.01) + 0.8
+  )
     return false
   if (z < 0 && northX > northApron.start - 0.8 && northX < northApron.end + 0.8) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)

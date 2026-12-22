@@ -15,11 +15,16 @@ const vec = (v: number[]) => `vec3(${v.map((n) => n.toFixed(4)).join(',')})`
 const names = Object.keys(layers) as Layer[]
 export const layer = (name: Layer) => names.indexOf(name)
 
-export const groundPars = `
+// The scans on their own, for ground beyond the site.
+export const scanPars = `
 uniform highp sampler2DArray groundColour, groundRelief;
-uniform sampler2D wearMap, zoneMap;
 const float tileMetres[5]=float[5](${names.map((n) => layers[n].metres.toFixed(2)).join(',')});
 const vec3 tileTint[5]=vec3[5](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
+`
+
+export const groundPars = `
+${scanPars}
+uniform sampler2D wearMap, zoneMap;
 
 // Signed road distance, signed sett distance and distance to a footprint.
 ${quaySettsGLSL}

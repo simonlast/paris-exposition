@@ -1,5 +1,5 @@
 import { bedStone } from './pomoneSeats.ts'
-import { ledge } from './gardens.ts'
+import { salonBorder, terraceRow } from './flowerBeds.ts'
 import { diningField } from './diningField.ts'
 import { skyRadiance } from './renderer/sky.ts'
 import { outwardGLSL } from './renderer/outward.ts'
@@ -2015,7 +2015,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     // overlap placed two different finishes on the same horizontal plane.
     const back = throat - 0.302,
       head = 2 * halfHead
-    box(0, 0, (back + 6.85) / 2, head, 1.42, back - 6.85, base)
+    // It starts at the hall, whose plinth is as high.
+    box(0, 0, (back + 7) / 2, head, 1.42, back - 7, base)
     // The running inlay has its own two returns, vertical face and
     // angled band across the tread, all in one repeated profile. The
     // edge of the nosing separates each riser from the tread.
@@ -2072,10 +2073,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         const dx = i % 2 ? 0.4 : -0.4
         strip(
           (i + 0.5) * 0.4 - ((backStop - frontStop) * dx) / (2 * span),
-          1.4173,
+          // 4 mm proud of the platform, or the two would flicker.
+          1.41037,
           z + (0.76 * backStop) / span,
           0.046,
-          0.005,
+          0.0189,
           0.76 / span,
           dx / span,
           0x999285,
@@ -2152,16 +2154,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // Both plates resolve an uneven border with small warm flowers, breaking
   // over the cornice in places. A45587S/88S and A47152S/53S show the roof
   // border higher than those of the salons.
+  const planted = (sow: () => void) =>
+    within(new T.Matrix4().multiplyMatrices(hall.matrix, local), sow)
   const hedge = (y: number, z: number, w: number, roof = false) =>
-    within(new T.Matrix4().multiplyMatrices(hall.matrix, local), () =>
-      ledge(0, y, z, w, {
-        depth: 0.38,
-        rise: roof ? 0.66 : 0.54,
-        drop: roof ? 0.3 : 0.22,
-        flowers: 'salmon',
-        bloom: 0.3,
-      }),
-    )
+    planted(() => terraceRow(0, y, z, w, { depth: 0.42, rise: roof ? 0.8 : 0.72 }))
   // A45587S/88S show the right jamb at x154 and an upright at x89.
   // A47096S confirms the shorter title and common head above them.
   // Roux-Spitz fig. 26 gives one four-part opening in the dining room.
@@ -2279,7 +2275,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   }
   group(7.48, 0, -7.48, -135, () => {
     box(0, 0, 0, 8.34, 0.29, 2.81, wall)
-    for (let j = -1; j <= 1; j++) hedge(0.29, j * 0.66, 8.02)
+    planted(() => salonBorder(8.02, 2.78, 0.28))
   })
   for (const side of [90, 180, 270]) group(0, 0, 0, side, () => wing(side))
   for (const side of [0, 90, 180, 270])

@@ -117,7 +117,7 @@ export function pelargonium(
 
 // A round head of florets on short stalks. `stage` runs from the first open
 // flowers among hanging buds, at 0, to a full ball at 1.
-export function umbel(w: Weave, key: number, at: V, axis: V, stage: number) {
+export function umbel(w: Weave, key: number, at: V, axis: V, stage: number, floret = 1) {
   const full = smooth(0.35 + 1.1 * stage)
   const size = (0.022 + 0.016 * full) * (0.85 + 0.3 * w.rnd())
   const q = new T.Quaternion().setFromUnitVectors(up, axis)
@@ -138,7 +138,7 @@ export function umbel(w: Weave, key: number, at: V, axis: V, stage: number) {
     w.floret(
       p,
       face,
-      w.coarse > 9 ? 0.012 : w.coarse > 1 ? size * 0.2 : 0.0145 + 0.004 * w.rnd(),
+      (w.coarse > 9 ? 0.012 : w.coarse > 1 ? size * 0.2 : 0.0145 + 0.004 * w.rnd()) * floret,
       white(w),
       // Lower florets are shaded by the upper ones.
       0.5 + 0.5 * smooth(0.5 + 0.6 * y),

@@ -2,15 +2,15 @@ import { honourGate, honourWidth } from './model.ts'
 import { both, finish, group, relief } from './kit.ts'
 import { core, finial, head, pylon, reeded, shaft } from './honour/pylon.ts'
 import { fountains, frame } from './honour/screen.ts'
-import { board, booth, door, doorway, lastDoor, niche } from './honour/door.ts'
+import { board, boardFrame, booth, door, doorway, lastDoor, niche } from './honour/door.ts'
 import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './honour/gates.ts'
 
 // Favier and Ventre, Porte d’honneur, with ironwork by Brandt. Four staggered
 // gateways on each side of the avenue, joined by three openwork screens.
 // Everything was staff, a reinforced plaster, washed with silver. A47920 shows
 // how pale and cool it stands beside the stone of the Grand Palais.
-const staff = 0xdfe1dd,
-  silver = 0xd9dcda,
+const staff = 0xeae7de,
+  silver = 0xe5e3da,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
 const { inner, pitch, run } = honourGate
@@ -54,9 +54,12 @@ export function honour() {
           group(x + e * 1.97, 0, z + 0.62, 0, () =>
             put(e < 0 ? 'booth' : 'booth-east', e < 0 ? booth : () => booth(true), 0, 0, 0, 0xd4d5d0),
           )
+      // CNAM-II-10 has a barrier on this side of the pier too.
+      if (k === 0 && s < 0) finish('paint', () => put('barrier', barrier, x + 0.95, 0, z - 0.2, iron))
       if (k === 3) {
-        put('niche', niche, x, 0, z, 0x8f908c)
-        put('board', board, x, 0, z, 0x3c3c3a)
+        put('niche', niche, x, 0, z, 0x9b9a92)
+        put('board', board, x, 0, z, 0x474743)
+        put('board-frame', boardFrame, x, 0, z, 0x6a6962)
         continue
       }
       group(x, 0, z - 0.3, 0, () => {

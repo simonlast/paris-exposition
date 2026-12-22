@@ -84,7 +84,7 @@ function wall(f: Form, a: P2, b: P2, { y0 = 0, base, horns, holes = [], thick = 
   const normal = (u: number, y: number) =>
     new Vector3((out(u - 0.05, y) - out(u + 0.05, y)) / 0.1, (out(u, y - 0.05) - out(u, y + 0.05)) / 0.1, 1).normalize()
   f.at(a[0], 0, a[1], bearing, () => {
-    f.use('roughcast', mud, tone)
+    f.use('daub', mud, tone)
     const us = cuts(0, long, 0.36, holes.flatMap((h) => [h[0], h[1]])),
       ys = cuts(y0, y1, 0.36, holes.flatMap((h) => [h[2], h[3]]))
     const p = (u: number, y: number): XYZ => [u, y, out(u, y)]
@@ -195,7 +195,7 @@ function westPorch(f: Form) {
   wall(f, [22, z0], [x, z0], { base: 10.55, roof: 9.9, horns: [[0.05, 11.3, 0.9], [2.85, 12.1, 1.25]] })
   wall(f, [x, z1], [22, z1], { base: 10.55, roof: 9.9, horns: [[0.05, 12, 1.25], [2.85, 11.3, 0.9]] })
   f.at(x, 0, axis, 90, () => {
-    f.use('roughcast', mud, 0.98)
+    f.use('daub', mud, 0.98)
     for (const b of sunk) niche(f, hole(b, 0), 0, 0.2)
     // Three fascias step back to the carved band, three more to the doorway.
     const step = porch.step
@@ -312,7 +312,7 @@ function eastFront(f: Form) {
   wall(f, [44.2, z0], [x, z0], { base: 8.3, roof: 8 })
   wall(f, [x, z1], [37, z1], { base: 10.42, roof: 9.8, horns: [[0.05, 11.3, 1.2], [4.6, 11, 1]] })
   f.at(x, 0, 0, 270, () => {
-    f.use('roughcast', mud, 0.98)
+    f.use('daub', mud, 0.98)
     for (const b of sunk) niche(f, hole(b, 0), 0, 0.17)
     for (const b of signs) niche(f, hole(b, 0), 0, 0.05)
     // Door: a lintel band and three plain frames between tapered posts.
@@ -338,7 +338,7 @@ function eastFront(f: Form) {
     f.box(0, africa.floor - 0.05, -1.7, 5, 0.05, 3)
     f.at(0, 0, 0, 0, () => stairs(f, 0.86, 0.07, 0.27, 1.45))
     // Two little gables and the bar between them roof the carved frieze.
-    f.use('roughcast', mud, 1.02)
+    f.use('daub', mud, 1.02)
     const roof = (cx: number) => {
       const w = 0.8,
         eave = 8.22,
@@ -391,14 +391,14 @@ function drum(f: Form) {
           peak = 11.75
         f.use('plaster', 0x2c1c15)
         f.tri([u - w, foot, 0.03], [u + w, foot, 0.03], [u, peak, 0.03])
-        f.use('roughcast', mud, 0.92)
+        f.use('daub', mud, 0.92)
         for (const e of both) f.tube([[u + e * (w + 0.02), foot, 0.02], [u + e * w * 0.5, (foot + peak) / 2, 0.03], [u, peak + 0.08, 0.02]], 0.09, 7)
         f.use('wood', 0x8a6a52)
         for (const e of [-0.42, -0.1, 0.3]) f.tube([[u + e * w * 1.5, foot, 0.07], [u + e * 0.12, peak - 0.35 - 0.5 * Math.abs(e), 0.06]], 0.045, 6)
       }
     })
   })
-  f.use('roughcast', mud, 0.85)
+  f.use('daub', mud, 0.85)
   f.at(0, 12.6, 0, 0, () => {
     const mid: XYZ = [(l + r) / 2, 0, (n + s) / 2]
     line.forEach((a, i) => {
@@ -434,7 +434,7 @@ const radius = (y: number) => {
 function dome(f: Form) {
   const x = 30.9,
     z = -0.35
-  f.use('roughcast', mud, 0.97)
+  f.use('daub', mud, 0.97)
   // Smooth the profile, and let the wall wander a little by hand.
   const section: number[][] = []
   for (let y = 12.4; y < 21; y += 0.3) section.push([y, (radius(y - 0.15) + 2 * radius(y) + radius(y + 0.15)) / 4 + 0.03 * Math.sin(y * 5)])
@@ -469,7 +469,7 @@ function dome(f: Form) {
         line.push(at(a + lean * t, y, 0.3 * wide))
         size.push(wide * (e < 1 ? Math.sqrt(Math.max(0.0004, 1 - (1 - e) ** 2)) : 1 + 0.08 * Math.sin(9 * t + i)))
       }
-      f.use('roughcast', mud, 0.97 * f.vary(0.05))
+      f.use('daub', mud, 0.97 * f.vary(0.05))
       f.tube(line, (t) => size[Math.round(t * (size.length - 1))], 12)
     }
   const pegs = [
@@ -519,7 +519,7 @@ function body(f: Form) {
       horns: [[s < 0 ? 3.35 : 0.05, 10.5, 1.05]],
       holes: s > 0 ? [[0.6, 1.54, 6.72, 7.64], [0.3, 2.02, 1.25, 2.47]] : [],
     })
-    f.use('roughcast', mud, 0.98)
+    f.use('daub', mud, 0.98)
     for (const [X, b, sides] of [
       [24.8, 90, both],
       [37, 270, [1]],
@@ -541,7 +541,7 @@ function body(f: Form) {
   wall(f, [44.3, 8.4], [44.3, 4.2], { base: 9, roof: 8.5, horns: [[0.05, 9.5, 0.6]] })
   wall(f, [37, 8.4], [44.3, 8.4], { base: 9, roof: 8.5, horns: [[7.25, 9.5, 0.6]] })
   // Flat roofs.
-  f.use('roughcast', mud, 0.8)
+  f.use('daub', mud, 0.8)
   const flat = (x0: number, x1: number, z0: number, z1: number, y: number) => f.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0])
   flat(19.2, 22.3, -6.5, 5.2, 9.9)
   flat(37, 45.6, -8.4, 4.2, 9.8)
