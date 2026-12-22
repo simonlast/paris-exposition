@@ -137,6 +137,12 @@ function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) 
   return materials
 }
 export type CoursMaterials = Record<Finish, T.Material>
+// Reflections stay as bright on thin glass as on thick.
+const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
+  float cover=diffuseColor.a+(1.-diffuseColor.a)*gleam;
+  outgoingLight=(totalDiffuse*diffuseColor.a+totalSpecular)/max(cover,.02);
+  diffuseColor.a=cover;
+  #include <opaque_fragment>`
 export function coursMaterials(finishes: Finishes): CoursMaterials {
   // Lime finish shared with the street, sampled in metres. The scan averages
   // .245 in linear light, so subtract it before applying the local paint.
@@ -309,19 +315,26 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
            normal=normalize(normal-(along*mix(tilt.x,lead.x,cell.b)+rise*mix(tilt.y,lead.y,cell.b))*mix(.35,1.,fine));
          }`,
       )
-      .replace(
-        '#include <opaque_fragment>',
-        `// Reflections stay as bright on thin glass as on thick.
-         float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
-         float cover=diffuseColor.a+(1.-diffuseColor.a)*gleam;
-         outgoingLight=(totalDiffuse*diffuseColor.a+totalSpecular)/max(cover,.02);
-         diffuseColor.a=cover;
-         #include <opaque_fragment>`,
-      )
+      .replace('#include <opaque_fragment>', thinGlass)
       .replace(
         '#include <roughnessmap_fragment>',
         '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.6,cell.b);',
       )
+  }
+  // Old window glass, almost clear, faintly rippled.
+  const pane = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.05,
+    metalness: 0,
+    envMapIntensity: 1.2,
+    transparent: true,
+    opacity: 0.1,
+    depthWrite: false,
+    side: T.DoubleSide,
+    forceSinglePass: true,
+  })
+  pane.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', thinGlass)
   }
   const leaf = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: T.DoubleSide })
   const lawn = new T.MeshStandardMaterial({
@@ -355,5 +368,5 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
         )
         .replace('#include <color_fragment>', '')
   }
-  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, leaf, lawn })
+  return packed({ plaster, stone, wood, weave, tile, metal, zinc, glass, lattice, pane, leaf, lawn })
 }

@@ -13,6 +13,7 @@ import * as T from 'three'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
+import { italianPavilion } from './italy/index.ts'
 import { flush } from './kit'
 import { hangPaintings } from './paintings.ts'
 import { probe } from './renderer/profiling'
@@ -54,6 +55,7 @@ export function district(
   britishCrown(scene)
   probe?.mark?.('Britain')
   coursLaReine(scene, finishes)
+  italianPavilion(scene, finishes)
   probe?.mark?.('Cours-la-Reine')
   pomoneGarden(scene, leaves.atlas, finishes.stucco, finishes.court)
   pomone(scene, finishes, leaves.atlas)
