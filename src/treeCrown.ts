@@ -252,7 +252,7 @@ uniform vec4 crown;
 varying vec4 vLeaf;
 varying vec3 vCrown;
 varying float vBeam;
-varying float vFar;
+varying vec2 vFar;
 #ifdef PULL
   uniform highp sampler2D blades;
   uniform highp sampler2D trees;
@@ -332,7 +332,8 @@ const begin = `
   vBeam=dot(beam,near4);
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
-  vFar=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(1.921/projectionMatrix[1][1],.12,1.4)-crown.y*length(place[0]);
+  vFar.y=habit>0.?fract(habit*41.7):.5;
+  vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(1.921/projectionMatrix[1][1],.12,1.4)-crown.y*length(place[0]);
   if(summerTime>0.){
     // Boughs swing slowly, further towards their ends.
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -345,14 +346,16 @@ const begin = `
 `
 const paint = `
   // Leaves too small to see blend into the round of the crown.
-  roundness=fixedRoundness>0.?fixedRoundness:clamp(.12+.085*log2(max(1.,vFar/5.)),.12,.6);
-  near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar);
+  roundness=fixedRoundness>0.?fixedRoundness:clamp(.12+.085*log2(max(1.,vFar.x/5.)),.12,.6);
+  near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar.x);
   // Dark, slightly blue upper face. Young leaves at the tips are lighter and
   // the rib is pale.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
   vec3 old=vec3(.051,.069,.031), young=vec3(.102,.122,.036);
   diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
+  // Some trees are bluer and darker, others already yellowing.
+  diffuseColor.rgb*=mix(vec3(.8,.88,.98),vec3(1.24,1.12,.9),vFar.y);
   // Each half of a leaflet slopes away from the midrib and takes the light
   // its own way.
   float half1=clamp(vLeaf.y/max(.12,fwidth(vLeaf.y)),-1.,1.);
@@ -435,7 +438,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     // Shadow passes have no normals to begin with.
     if (!shader.vertexShader.includes('vec3 objectNormal')) shader.vertexShader = shader.vertexShader.replace('mat3 place=', startNormal + 'mat3 place=')
     shader.fragmentShader =
-      'uniform float fixedRoundness, veins; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam, vFar;\n' +
+      'uniform float fixedRoundness, veins; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n' +
       shader.fragmentShader
         .replace('#include <map_fragment>', paint)
         .replace('#include <normal_fragment_maps>', bend)
