@@ -4,11 +4,12 @@ import { diningField } from './diningField.ts'
 import { skyRadiance } from './renderer/sky.ts'
 import { outwardGLSL } from './renderer/outward.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { pomoneNames } from './pomoneNames.ts'
+import { atelier, doorName, pomoneNames } from './pomoneNames.ts'
 import lights from './pomonePanels.json' with { type: 'json' }
 import * as T from 'three'
 import { block, spread } from './signs/block.ts'
 import { solid } from './signs/solid.ts'
+import type { Form } from './signs/pen.ts'
 import { within, closeCity } from './kit.ts'
 import { places, pomoneFront, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
@@ -1067,8 +1068,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         ? spread(text, 0, 0, width, height, height * 0.1)
         : [...text].flatMap((c, i) => {
             const x = pitch * (i + 0.12) - width / 2
-            return c === ' ' ? [] : block(c, x, x + pitch * 0.76, 0, height, { s: height * 0.11 })
+            return c === ' ' ? [] : block(c, x, x + pitch * 0.76, 0, height, { s: height * 0.125 })
           })
+    cast(forms, y, depth, thickness, finish)
+  }
+  function cast(forms: Form[], y: number, depth: number, thickness: number, finish: number) {
     const g = solid(forms, depth - thickness / 2, depth + thickness / 2)
     g.translate(0, y, 0).applyMatrix4(local)
     // All of them share one draw and the metal of the names in the glass.
@@ -1347,27 +1351,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           )
     }
     place(g, lightsMaterial, 0, 0, 0, 1, 1, 1, 0xffffff)
-    // Internal divisions at 5–6 cm pitch on the clearest uprights.
-    for (const x of [135, 216, 285, 372, 485])
-      for (let i = 0; i < 5; i++)
-        box(x * 0.01 - 2.67, 8.55 - (397 + i * 5.2) * 0.01, 7.124, 0.037, 0.016, 0.007, steel)
-    for (let i = 0; i < 19; i++) {
-      const a = (i * Math.PI * 2) / 19
-      box(
-        -0.78 + 0.158 * Math.cos(a),
-        4.457 + 0.135 * Math.sin(a),
-        7.124,
-        0.037,
-        0.015,
-        0.007,
-        steel,
-        0,
-        0,
-        a,
-      )
-    }
     box(0, 4.3, 7.109, 0.018, 0.33, 0.019, steel)
-    letters("ATELIER D'ART", 4.723, 1.97, 0.146, 7.116)
+    cast(atelier(), 4.722, 7.116, 0.017, steel)
   }
   // Roux-Spitz figs. 26–27. The enclosing shell and stepped reveals. The hall
   // and rooms inside stand in pomoneHall.ts.
@@ -1606,10 +1591,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   function entrance() {
     glasswork()
     for (const s of both)
-      group(s * 1.62, 0, 0, 0, () => {
-        letters(s < 0 ? 'SORTIE' : 'ENTREE', 3.93, 0.56, 0.15, 7.093)
+      group(s < 0 ? -1.56 : 1.62, 0, 0, 0, () => {
+        cast(doorName(s < 0), 3.965, 7.1, 0.02, steel)
         // Each name stands between two plain uprights.
-        for (const a of both) box(a * 0.325, 3.915, 7.093, 0.016, 0.18, 0.017, steel)
+        for (const a of both) box(a * (s < 0 ? 0.287 : 0.307), 3.94, 7.1, 0.016, 0.178, 0.017, steel)
       })
 
     for (const side of both) gate(side)
@@ -1696,7 +1681,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const splay = caseBack - throat,
       rise = landing / widths.length
     for (const s of both) {
-      box(s * 1.54, 3.918, 7.063, 1.047, 0.021, 0.063, steel)
       box(s * 1.54, 3.6, 7.06, 1.04, 0.063, 0.08, steel)
       for (const x of [1.02, 2.06]) box(x * s, 1.42, 7.064, 0.05, 2.78, 0.07, steel)
       box(s * 2.65, 1.42, 7.064, 0.05, 2.78, 0.07, casing)
@@ -2181,8 +2165,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // Both plates resolve an uneven border with small warm flowers, breaking
   // over the cornice in places. A45587S/88S and A47152S/53S show the roof
   // border higher than those of the salons.
-  const planted = (sow: () => void) =>
-    within(new T.Matrix4().multiplyMatrices(hall.matrix, local), sow)
+  const planted = (sow: () => void) => within(new T.Matrix4().multiplyMatrices(hall.matrix, local), sow)
   const hedge = (y: number, z: number, w: number, roof = false) =>
     planted(() => terraceRow(0, y, z, w, { depth: 0.42, rise: roof ? 0.8 : 0.72 }))
   // A45587S/88S show the right jamb at x154 and an upright at x89.
@@ -2206,7 +2189,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       [3.485, 0.038],
     ])
       box(0, y, 9.857, 3.08, h, 0.036, railFinish)
-    letters('AU BON MARCHE', 4.31, 3.26, 0.2, 9.928, 0.02, 0xb2ab9e)
+    letters('AU BON MARCHE', 4.31, 3.27, 0.2, 9.928, 0.02, 0xb2ab9e)
   }
   function wing(side: number) {
     // The rear salon return and the two recessed garden fronts
@@ -2282,7 +2265,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(side * 3.53, 8.244, 7.018, 1.34, 0.152, 0.076, lip)
       beadCourse(side * 2.83, 8.185, 7.598, 1.188, 0.055, 0.075, -90 * side)
     }
-    if (side === 180) letters('AU BON MARCHE', 4.88, 4.72, 0.225, 9.94, 0.03, 0x9a8f7b)
+    if (side === 180) letters('AU BON MARCHE', 4.815, 4.72, 0.225, 9.94, 0.024, 0xc9bfac)
   }
   box(0, 0, 0, 14, 1.42, 14, base)
   envelope()
@@ -2313,17 +2296,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   )
   const lid = new T.ExtrudeGeometry(roof, { depth: 0.196, bevelEnabled: false }).rotateX(-Math.PI / 2)
   lid.setIndex([...Array(lid.attributes.position.count).keys()])
-  place(
-    lid,
-    stone,
-    0,
-    9.454,
-    0,
-    1,
-    1,
-    1,
-    lip,
-  )
+  place(lid, stone, 0, 9.454, 0, 1, 1, 1, lip)
   for (const side of both) {
     beadCourse(0, 9.382, side * 7.024, 14.1, 0.072, 0.052, side > 0 ? 0 : 180)
     beadCourse(side * 7.024, 9.382, 0, 2 * (7.024 - 0.052 / 2), 0.072, 0.052, -90 * side)

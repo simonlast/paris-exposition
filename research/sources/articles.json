@@ -214,6 +214,19 @@
   ],
   "licence": "Link only"
  },
+ "knob-staal-1925": {
+  "type": "article",
+  "title": "Amsterdamse School in Parijs. Het Nederlands paviljoen",
+  "maker": "Marie-Thérèse van Thoor",
+  "date": "1997",
+  "archive": "Bulletin KNOB 1997-6, pp. 204–217",
+  "link": "https://bulletin.knob.nl/index.php/knob/article/download/vanThoor204/435/481",
+  "licence": "Link only",
+  "shows": "Staal’s plan and elevations, both ends of the hall, and who made the glass, tapestry, floor, arms and figures.",
+  "supports": [
+   "67"
+  ]
+ },
  "levard-grenelle": {
   "type": "drawing",
   "title": "Porte de Grenelle",
@@ -225,6 +238,19 @@
   "shows": "The architect’s drawing: stepped pedestals with tall figures, panelled piers and iron gates. The only view of the gates found.",
   "supports": [
    "gate-grenelle"
+  ]
+ },
+ "martel-trees-maquette-met": {
+  "type": "article",
+  "title": "Maquette for the concrete trees",
+  "maker": "Jan and Joël Martel",
+  "date": "1925",
+  "archive": "The Metropolitan Museum of Art",
+  "link": "https://www.metmuseum.org/art/collection/search/486818",
+  "licence": "Link only",
+  "shows": "The brothers' painted wooden model of a cubist tree, with the size of the real ones.",
+  "supports": [
+   "18"
   ]
  },
  "noyer-set": {
@@ -253,6 +279,19 @@
    "statue-kuna"
   ],
   "licence": "Link only"
+ },
+ "pomone-hall": {
+  "type": "article",
+  "title": "Paul Follot, with a photograph of Pomone's hall",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "richardjeanjacques.com",
+  "link": "https://www.richardjeanjacques.com/2021/09/paul-follot-quand-un-architecte.html",
+  "licence": "Link only",
+  "shows": "The hall from the exit door: basin and jet, lit showcases, gallery and ropes across the rooms.",
+  "supports": [
+   "48"
+  ]
  },
  "quenioux": {
   "type": "article",

@@ -32,19 +32,21 @@ const stepped = 0.6
 const least = 5
 const samples = { ...viewTarget, resolveDepthBuffer: false }
 
-const vertexShader = `varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
   mat4 m=modelMatrix*instanceMatrix;
   at=(m*vec4(position,1.)).xyz;
   flatN=mat3(m)*normal;
   st=uv;
+  // Silvered glass carries a 1 at each corner. Clear panes leave it out.
+  coat=silver;
   // No two panes hang quite alike.
   own=fract(sin(m[3].x*vec4(12.99,78.23,37.72,9.15)+m[3].z*vec4(39.35,11.14,83.16,51.71)+m[3].y*7.31)*43758.5453);
   gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
 }`
 // What flat and bent panes have in common. `ray` is where the glass looks and
 // `mirrored` what it finds there.
-const varyings = `varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+const varyings = `varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 uniform sampler2D surface;uniform vec3 daylight;uniform float shown;`
 const bend = `
   vec3 n=normalize(flatN);
@@ -62,7 +64,7 @@ const pane = `
   mirrored=mix(daylight,min(mirrored,vec3(24.)),shown);
   // Both faces of the sheet reflect, and again inside it.
   float face=.043+.957*pow(1.-min(1.,abs(dot(sight,n))),5.);
-  float sheet=2.*face/(1.+face);
+  float sheet=mix(2.*face/(1.+face),.84,coat);
   // A film of dust that shows where light falls on it, thicker at the edges.
   vec2 near=min(st,1.-st);
   float film=texture2D(surface,s*.63).r;
@@ -450,13 +452,18 @@ void main(){${bend}
       shown: { value: 0 },
     },
   })
-  const bounds = new T.Sphere(camera.position, 3)
+  const bounds = new T.Sphere(camera.position, 3),
+    extent = bounds.getBoundingBox(new T.Box3())
   let light = '',
     face = 6,
-    frame = 0
-  function prepare({ renderer, scene, eye, frustum, light: now, still }: WindowUpdate) {
-    const near = eye.position.distanceTo(camera.position) < 40
-    material.visible = frustum.intersectsSphere(bounds)
+    frame = 0,
+    near = false
+  function prepare({ renderer, scene, eye, frustum, light: now, still, hidden }: WindowUpdate) {
+    near = eye.position.distanceTo(camera.position) < 40
+    const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
+    // Each side is a drawing of the whole fair. A still view, or the first one,
+    // needs all six at once, but only if this window is in it.
+    still &&= seen
     if (light !== now) {
       if (!near && !still) return
       light = now
@@ -470,8 +477,8 @@ void main(){${bend}
     if (!camera.parent) camera.updateMatrixWorld()
     // A side every few frames on the way there, so that nobody waits for it. The
     // first picture of all is drawn while the page loads, so take all six.
-    const first = !frame++
-    if (face < 6 && (still || first || frame % 3 === 0)) {
+    const first = !frame++ && seen
+    if (face < 6 && (still || first || (near && frame % 3 === 0))) {
       const flat = new T.WebGLRenderTarget(size, size, samples)
       for (const last = still || first ? 6 : face + 1; face < last; face++) {
         renderer.setRenderTarget(flat)
@@ -486,5 +493,5 @@ void main(){${bend}
     }
     material.uniforms.shown.value = face === 6 ? 1 : 0
   }
-  return { material, prepare, unfinished: () => face < 6 }
+  return { material, prepare, unfinished: () => near && face < 6 }
 }

@@ -130,6 +130,23 @@ const clots = [
   [47, 0.55, 0.62, 3000],
   [96, 0.6, 0.36, 7000],
 ] as const
+// Mud render thrown on and dragged with a trowel: short ragged ridges a few
+// centimetres long. One repeat covers 1.7 m. Mean height .245, as the lime scan.
+const daub = () =>
+  field(512, (u, v) => {
+    const a = u + 0.03 * (noise(u, v, 9, 9, 7) - 0.5),
+      b = v + 0.03 * (noise(u, v, 8, 10, 8) - 0.5)
+    const ridge = (nx: number, ny: number, salt: number) => {
+      const n = 1 - Math.abs(2 * noise(a + 1, b + 1, nx, ny, salt) - 1)
+      return n * n
+    }
+    const swell = noise(a + 1, b + 1, 15, 17, 9),
+      coarse = noise(a + 1, b + 1, 38, 41, 12),
+      drag = ridge(46, 52, 10),
+      grit = noise(u, v, 150, 150, 11)
+    const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
+    return [h, 0.245 + 0.6 * (h - 0.42)]
+  })
 // Diamond leading, in blue.
 function leading() {
   const size = 256,
@@ -168,7 +185,35 @@ function packed<M extends Record<Finish, T.MeshStandardMaterial>>(materials: M) 
 const shared = 'cours'
 // What each finish does to the paint, in the order of its uniform.
 const shades = `
-  float bloom=0.,spangle=0.;
+  float bloom=0.,spangle=0.,bed=0.;
+  // Brickwork in half bond, drawn from the metres in uv: u along the course and
+  // v across it. Joints and bricks fade to their average before they get
+  // smaller than a pixel, so that a wall far away stays calm.
+  if(finish==9){
+    vec2 at=vMapUv/vec2(.225,.055);
+    float row=floor(at.y);
+    at.x+=.5*mod(row,2.)+.07*sin(row*12.9898);
+    vec2 cell=vec2(floor(at.x),row),part=fract(at);
+    vec2 edge=min(part,1.-part)*vec2(.225,.055);
+    float wide=max(length(dFdx(vMapUv)),length(dFdy(vMapUv)));
+    vec4 kiln=fract(sin(vec4(dot(cell,vec2(127.1,311.7)),dot(cell,vec2(269.5,183.3)),
+      dot(cell,vec2(419.2,371.9)),dot(cell,vec2(71.7,157.3))))*vec4(43758.5453,22578.1459,19642.349,31471.71));
+    vec2 rough=texture2D(map,vMapUv*3.1).gg-.245;
+    float d=min(edge.x,edge.y)+.006*rough.x;
+    float joint=mix(1.-smoothstep(.0035-.5*wide,.0065+.5*wide,d),.2,smoothstep(.012,.04,wide));
+    float near=1.-smoothstep(.02,.07,wide);
+    kiln=mix(vec4(.5),kiln,near);
+    // Hand-made bricks: most run from pink to orange, some are burnt blue-brown.
+    vec3 fired=diffuseColor.rgb*(.74+.52*kiln.x)*mix(vec3(1.),vec3(1.12,.98,.8),kiln.y)
+      *mix(vec3(1.),vec3(.97,.94,1.1),kiln.z);
+    fired*=mix(1.,.62,smoothstep(.84,.97,kiln.w)*near);
+    fired*=1.+1.3*rough.x+.6*(texture2D(map,vMapUv*.8).g-.245);
+    vec3 lime=mix(diffuseColor.rgb*.75,vec3(.4,.355,.3),.6);
+    diffuseColor.rgb=mix(fired,lime,joint);
+    float stain=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.17).r;
+    diffuseColor.rgb*=1.1-.26*stain;
+    bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
+  }
   if(finish==1){
     float lime=texture2D(map,vMapUv).g-.245;
     float broad=texture2D(map,vMapUv*.171+.37).g-.245;
@@ -280,14 +325,14 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   // One program for most finishes, with the finish chosen by a uniform. Chrome on
   // a Mac keeps only so many programs ready, so they are shared where they can be.
   type Look = {
-    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget' | 'thrown'
+    kind: 'plain' | 'lime' | 'toned' | 'tile' | 'zinc' | 'print' | 'timber' | 'drugget' | 'thrown' | 'brick'
     map?: T.Texture
     // Repeats of the map in a metre, and how its tone and relief are applied.
     scale?: [number, number]
     tone?: [number, number]
     relief?: number
   }
-  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget', 'thrown']
+  const kinds: Look['kind'][] = ['plain', 'lime', 'toned', 'tile', 'zinc', 'print', 'timber', 'drugget', 'thrown', 'brick']
   const finish = (
     { kind, map = finishes.stucco.map!, scale = [1, 1], tone = [0, 0], relief = 0 }: Look,
     options: T.MeshStandardMaterialParameters,
@@ -336,7 +381,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           .replace(
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
-            if(finish==2||finish==7||finish==8) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
+            if(finish==2||finish==7||finish==8||(finish==1&&relief>0.)) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
+            if(finish==9) normal=perturbNormalArb(-vViewPosition,normal,vec2(dFdx(bed),dFdy(bed)),faceDirection);
             if(finish==6){
               // Turn the slope from the board's axes into the view, using how
               // both change across the screen.
@@ -358,9 +404,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   }
   // Lime finish shared with the street, sampled in metres. The scan averages
   // .245 in linear light, so subtract it before applying the local paint.
-  const render = (scale: number, mottling: number, strength: number, roughness: number) => {
+  const render = (scale: number, mottling: number, strength: number, roughness: number, rough = {}) => {
     const m = finish(
-      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0] },
+      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0], ...rough },
       { normalScale: new T.Vector2(strength, strength), roughness },
     )
     m.color.setScalar(0.8)
@@ -371,6 +417,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbles(), scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
   )
+  // Coarse mud render, trowelled on by hand.
+  const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
   const stone = render(1.7, 1.15, 0.55, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
@@ -436,9 +484,12 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   if (prints.image)
     void fetchPicture(prints, './paintings/britain-cloth.webp').catch((e) => console.warn(e))
   const cloth = finish({ kind: 'print', map: prints }, { roughness: 0.96, side: T.DoubleSide })
+  const brick = finish({ kind: 'brick' }, { roughness: 0.9 })
   return packed({
+    brick,
     plaster,
     roughcast,
+    mud,
     stone,
     wood,
     oak,

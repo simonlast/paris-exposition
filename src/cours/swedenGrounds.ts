@@ -1,6 +1,23 @@
 import { flagstone } from '../kit.ts'
 import { grassGround, roughGrass } from '../gardens.ts'
-import { lawns, sweden } from './sweden.ts'
+import { chair } from '../life/index.ts'
+import { edging, lawns, sweden } from './sweden.ts'
+
+// Folding chairs in a loose row before the edging, facing the avenue (A46147S).
+function swedenChairs() {
+  for (const [x, z, facing] of [
+    [10.5, 4, 86],
+    [10.46, 3.38, 92],
+    [10.55, 2.8, 88],
+    [10.45, 2.12, 94],
+    [10.25, 1.3, 97],
+    [10.0, 0.5, 101],
+    [10.35, 7.2, 90],
+    [10.7, 6.15, 84],
+    [10.3, 8.9, 95],
+  ])
+    chair('slat', x, z, facing, -sweden.landing)
+}
 
 // Lawns and paving round the basin, in the frame of the pavilion. A45691: the
 // grass was let grow a hand high, leans in tufts and hangs over the stone.
@@ -11,13 +28,17 @@ export function swedenGrounds() {
   for (const [x0, x1, z0, z1] of lawns) {
     grassGround(
       `sweden-${x0}-${z0}`,
-      [
-        [x0, z0],
-        [x1, z0],
-        [x1, z1],
-        [x0, z1],
-      ],
+      x1 === 8.5
+        ? // The corner by the avenue door follows its edging.
+          [...edging.slice(2), [x0, edging[edging.length - 1][1]], [x0, z1]]
+        : [
+            [x0, z0],
+            [x1, z0],
+            [x1, z1],
+            [x0, z1],
+          ],
       () => ground + 0.085,
+      true,
     )
     // Grass spills only where it meets the stone, not into a wall or hedge.
     roughGrass([x0, x1, z0, z1], ground + 0.09, {
@@ -27,6 +48,7 @@ export function swedenGrounds() {
       south: false,
     })
   }
+  swedenChairs()
   let n = 0
   const lay = (x0: number, x1: number, z0: number, z1: number, across: number, along: number) => {
     const w = (x1 - x0) / across,

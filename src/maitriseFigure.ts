@@ -152,11 +152,11 @@ function figure() {
 }
 // The small marble in A45568S, not yet carved from its plate.
 export function carvedFigure(s: number) {
-  box(0, 0, 0, 0.968 * s, 0.48 * s, 0.96 * s, 0xb8ac94)
-  box(-0.161 * s, 0.48 * s, 0, 0.208 * s, 2.399 * s, 0.53 * s, 0xede4ce)
-  relief('maitrise-figure', figure, 0, 0, 0, s, s, s, 0xe9e1ce)
+  box(0, 0, 0, 0.968 * s, 0.48 * s, 0.96 * s, 0xd0cabd)
+  box(-0.161 * s, 0.48 * s, 0, 0.208 * s, 2.399 * s, 0.53 * s, 0xf0ebdf)
+  relief('maitrise-figure', figure, 0, 0, 0, s, s, s, 0xefeade)
 }
 // Only the plain block. The stone itself is a cast, see sculptureSites.ts.
 export function maitriseFigure() {
-  group(lawnNude.x, 0, lawnNude.z, 0, () => box(0, 0, 0, 0.84, lawnNude.block, 0.92, 0xb8ac94))
+  group(lawnNude.x, 0, lawnNude.z, 0, () => box(0, 0, 0, 0.84, lawnNude.block, 0.92, 0xd0cabd))
 }

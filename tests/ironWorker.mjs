@@ -81,41 +81,47 @@ async function checkBuild(site) {
   // Visitors have a cache on disk, so test the return visit with one.
   const profile = await mkdtemp(join(tmpdir(), 'paris-'))
   const visitor = await chromium.launchPersistentContext(profile, { ...chrome, ...options })
-  const page = await visitor.newPage()
-  page.setDefaultTimeout(patience)
   const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  page.on('requestfailed', (r) => errors.push([r.url(), r.failure()?.errorText]))
-  page.on('response', (r) => {
-    if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
-  })
   const workers = [],
     cities = [],
     builders = [],
     transcoders = []
-  page.on('worker', (w) => {
-    if (w.url().startsWith('blob:')) transcoders.push(w)
-    else if (w.url().includes('build.worker-')) builders.push(w.url())
-    else if (w.url().includes('paris.worker-')) cities.push(w.url())
-    else workers.push(w.url())
-  })
+  // On a hosted machine a page that has just opened is busy drawing for up to two
+  // minutes and answers nothing. So it reports by itself, and is then closed.
   async function start() {
+    const page = await visitor.newPage()
+    page.setDefaultTimeout(patience)
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('requestfailed', (r) => errors.push([r.url(), r.failure()?.errorText]))
+    page.on('response', (r) => {
+      if (r.url().includes('cast.worker-')) console.log('Worker response', r.status(), r.url())
+    })
+    page.on('worker', (w) => {
+      if (w.url().startsWith('blob:')) transcoders.push(w)
+      else if (w.url().includes('build.worker-')) builders.push(w.url())
+      else if (w.url().includes('paris.worker-')) cities.push(w.url())
+      else workers.push(w.url())
+    })
+    let report
+    const opened = new Promise((resolve) => (report = resolve))
+    await page.exposeFunction('report', report)
     const started = Date.now()
     await page.goto(site)
     await page.waitForFunction(() => {
       const load = document.querySelector('#load')
-      return load?.hidden || load?.textContent.includes('Unable to start 3D')
+      const failed = load?.textContent.includes('Unable to start 3D')
+      if (!load?.hidden && !failed) return false
+      const files = performance.getEntriesByType('resource')
+      window.report({ failed, bytes: files.find((r) => r.name.includes('cast.worker-'))?.transferSize })
+      return true
     })
-    assert.equal(await page.locator('#load').getAttribute('hidden'), '', 'Exhibition failed to start')
+    const { failed, bytes } = await opened
+    assert.ok(!failed, 'Exhibition failed to start')
     console.log('Exhibition ready in', Date.now() - started, 'ms')
-    return page.evaluate(
-      () =>
-        performance.getEntriesByType('resource').find((r) => r.name.includes('cast.worker-'))
-          ?.transferSize,
-    )
+    await page.close()
+    return bytes
   }
   const cold = await start()
-  await page.goto('about:blank')
   const warm = await start()
   assert.deepEqual(errors, [])
   assert.equal(transcoders.length, 2, 'One KTX2 transcoder per load')

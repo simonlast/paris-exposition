@@ -45,7 +45,7 @@ function exposure(id: string): {
     // The plants throw their shadow up to the right on a south wall in full
     // sun, which puts it in the south-west, early in the afternoon.
     case 'A47095':
-      return { sun: paris(267, 13.4), haze: 0.38, strength: 4.3, sky: 0.98, environment: 0.8 }
+      return { sun: paris(267, 13.4), haze: 0.1, strength: 3.4, sky: 0.8, environment: 0.7 }
     // The same day, later: the sun rakes the front, so every bead casts its own
     // small shadow. The plate's sky is blank; the clouds are ours.
     case 'A47099':
@@ -68,7 +68,7 @@ function exposure(id: string): {
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
     case 'A46137S':
-      return { sun: paris(june18, 7), haze: 0.8, strength: 3.2, sky: 0.82, environment: 0.7 }
+      return { sun: paris(june18, 7), haze: 0.9, strength: 2.7, sky: 0.9, environment: 0.7 }
     case 'A45525':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
     // A veiled July sky over the quay. The front has no cast shadow.
@@ -84,6 +84,10 @@ function exposure(id: string): {
     // The entrance hall: sun from the south window reaches the bowl.
     case 'A47910':
       return { sun: paris(313, 9.7), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+    // The front faces the morning. The plate has it in soft sun from the left,
+    // the south slope of the roof lit and the north slope in blue shade.
+    case 'A47222':
+      return { sun: paris(200, 8.7), haze: 0.5, strength: 2.5, sky: 0.74, environment: 0.62 }
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
@@ -91,7 +95,7 @@ function exposure(id: string): {
     // The cornice shadow falls straight down the front, about as far as it
     // projects, which puts a summer sun square to the building.
     case 'A45523S':
-      return { sun: paris(165, 8.5), haze: 0.34, strength: 4.2, sky: 0.8, environment: 0.7 }
+      return { sun: paris(165, 8.5), haze: 0.34, strength: 3.6, sky: 0.8, environment: 0.7 }
     // The camera studies below take their hour from the lit faces and cast
     // shadows in each plate, and the cloud from its sky. All are estimates.
     // Belgium: the south side is lit and the west porch is in half shade.
@@ -146,9 +150,33 @@ function exposure(id: string): {
     // Late August morning, the avenue side still in its own shade.
     case 'A46147S':
       return { sun: paris(240, 9), haze: 0.8, strength: 1.5, sky: 0.55, environment: 0.45 }
+    // The Dutch front looks west. On 18 June the sun has just come round to it.
+    case 'A45545':
+    case 'A45546':
+      return { sun: paris(169, 14.3), haze: 0.5, strength: 3, sky: 0.9, environment: 0.75 }
+    // 1 July near noon. The path is bright, the piers and the whole box lie in shade.
+    case 'A45631S':
+      return { sun: paris(182, 13.1), haze: 0.3, strength: 4.2, sky: 0.65, environment: 0.5 }
+    // Its back, under an even sky.
+    case 'A45414S':
+      return { sun: paris(157, 9), haze: 0.8, strength: 1.8, sky: 0.95, environment: 0.8 }
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
       return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+    // 28 August. The wall towards the morning is lit under thin cloud, and the
+    // eave throws only a narrow shadow.
+    case 'A46149':
+      return { sun: paris(240, 9.3), haze: 0.5, strength: 3.8, sky: 0.7, environment: 0.6 }
+    // 12 May, middle of the afternoon. The south jamb and the crown of the arch lie in shade.
+    // By the evening of the walk the houses across the street shade this front.
+    case 'A47249S':
+      return { sun: paris(132, 15.2), haze: 0.3, strength: 4.4, sky: 0.5, environment: 0.4 }
+    // A grey day in early summer, without shadows. The pale gate faces north.
+    case 'pc-esplanade-gate':
+      return { sun: paris(157, 9), haze: 0.85, strength: 1.6, sky: 1.05, environment: 0.95 }
+    // 22 June after rain, soft light from the open sky over the shops.
+    case 'A45571X':
+      return { sun: paris(173, 9.5), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
     // 17 July under thin cloud. The jambs of the arch shade softly to the right.
     case 'A45702S':
     case 'A45706S':
@@ -173,6 +201,9 @@ function exposure(id: string): {
       return { sun: paris(200, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
     // The Louvre in June and the gallery gable in September, both under a veiled
     // sky with few shadows.
+    // A postcard under a thin veil of cloud, brightest on the avenue front.
+    case 'pc-christofle':
+      return { sun: paris(173, 8.6), haze: 0.7, strength: 2.7, sky: 0.95, environment: 0.8 }
     case 'A45560S':
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2.4, sky: 0.9, environment: 0.75 }
     case 'A46163S':
@@ -240,6 +271,11 @@ function exposure(id: string): {
     // The south front in low autumn sun.
     case 'A47971S':
       return { sun: paris(300, 11.4), haze: 0.55, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Soft light from the south-west, high enough to pass over the hall in front.
+    case 'RP-F-2012-96-158':
+    case 'CNAM-II-94':
+    case 'A45540S':
+      return { sun: paris(169, 14.2), haze: 0.6, strength: 2.4, sky: 0.95, environment: 0.85 }
     // Hours read from the shadows. The report plates carry no date, so theirs
     // is a guess at late June.
     case 'A45494':
@@ -254,16 +290,31 @@ function exposure(id: string): {
       return { sun: paris(169, 10.7), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'A46181X':
       return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // The left reveals of the shop windows are lit and the wall towards the
+    // avenue is in shade, so the sun stands a little east of south.
+    // The flower tubs throw short shadows due west, one and a half times as
+    // long as the tubs are high.
+    case 'A45591S':
+      return { sun: paris(165, 7.7), haze: 0.12, strength: 3, sky: 0.86, environment: 0.75 }
+    case 'A45499S':
+      return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
-      return { sun: paris(173, 11), haze: 0.88, strength: 2.2, sky: 0.86, environment: 0.7 }
+      return { sun: paris(173, 11.2), haze: 0.1, strength: 3.2, sky: 0.8, environment: 0.7 }
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':
-      return { sun: paris(280, 12), haze: 0.94, strength: 1.6, sky: 0.86, environment: 0.7 }
+      // The plate has no cast shadow at all, on a clouded October day. A higher
+      // sun keeps the shadow of the court's south side off the gate.
+      return { sun: paris(200, 12.4), haze: 0.97, strength: 1.6, sky: 0.86, environment: 0.7 }
     // The dome's shadow falls to the left as far as the plate shows it at 9.6 h
     // in mid-September. The museum's 30 November would put the plate in shade.
     case 'A47963':
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
+    // The hood's shadow gives the same sun in both plates: 124 degrees round and
+    // 28 up, a morning late in September.
+    case 'A47983':
+    case 'A47965S':
+      return { sun: paris(265, 8.8), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
     // The two avenue plates are so exposed that sunlit and shaded plaster are
@@ -310,7 +361,7 @@ function exposure(id: string): {
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-65':
-      return { sun: paris(200, 12.5), haze: 0.8, strength: 2.2, sky: 0.95, environment: 0.8 }
+      return { sun: paris(200, 12.5), haze: 0.8, strength: 2.9, sky: 0.98, environment: 0.95 }
     case 'A45626S':
       return { sun: paris(182, 9.6), haze: 0.4, strength: 3.6, sky: 0.9, environment: 0.7 }
     // Ti Breiz. An even grey day, a veiled one, a clear morning that lights the east
@@ -329,6 +380,13 @@ function exposure(id: string): {
       return { sun: paris(182, 9.9), haze: 0.3, strength: 3.8, sky: 0.85, environment: 0.7 }
     case 'CNAM-II-55':
       return { sun: paris(182, 10.6), haze: 0.3, strength: 4, sky: 0.86, environment: 0.7 }
+    // Copenhagen's pavilions. South and east faces lit, the roof's shadow low on
+    // the piers: a clear morning.
+    case 'CNAM-II-74':
+      return { sun: paris(151, 11.6), haze: 0.1, strength: 5, sky: 0.8, environment: 0.65 }
+    // The west side is lit and the north side is not: an afternoon.
+    case 'CNAM-II-42':
+      return { sun: paris(172, 14.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-33':

@@ -14,10 +14,12 @@ import { weilSetback } from './weilPlan.ts'
 import { reinePair } from './reine.ts'
 import { dumas, dumasZ } from './dumas.ts'
 import { tetard } from './tetard.ts'
-import { gloveShop, jourdainShop } from './eastStock.ts'
+import { jourdain } from './eastJourdain.ts'
+import { gloveShop } from './eastStock.ts'
 import { herbst as herbstShop } from './herbst.ts'
 import { decorator } from './herbstPlan.ts'
 import { pleyelDisplay } from './pleyelDisplay.ts'
+import { devambez, duranton, paulRene } from './quayFronts.ts'
 import { quayWindow, insetShop, quayInset, quayShift, manuelFront } from './quayWindow.ts'
 import { paintedBoard } from './soffitBoard'
 import { soffitRed } from './soffitPaint'
@@ -445,7 +447,7 @@ function block(
     if (side > 0) {
       const arched = sign < 0 && outer && index === 0
       // A hair inside the returns of the front, which end in the same plane.
-      return arched ? { ...plain, along: -0.45, half: 1.364, top: 3.4, pane: eastPane } : plain
+      return arched ? { ...plain, along: -0.45, half: 1.362, top: 3.392, pane: eastPane } : plain
     }
     if (sign < 0) return !outer && index === 2 ? { ...plain, along: -0.45, half: 1.955 } : plain
     const along = outer ? quayShift(index) : shopShift(index)
@@ -667,7 +669,7 @@ function block(
     if (side < 0 && sign < 0 && index === 1) return simultane(put, m, cube, plane, outer, glass)
     if (max) return fourruresMax(put, m, cube, plane, outer)
     if (southEast && !outer) {
-      if (index === 4) return cecil(put, m, cube, plane, glass)
+      if (index === 4) return cecil(put, m, cube, plane)
       if (index === 1) alexandre(put, m, cube)
     }
     if (featured) {
@@ -685,7 +687,10 @@ function block(
     const herbst = southEast && index === 2
     if (!herbst && !furrierBack && !bare) room(3.72, 3.72, 0x443d36)
     if (southEast && !outer && index === 1) gloveShop(put, m, cube)
-    if (southEast && outer && index === 5) jourdainShop(put, m, cube)
+    if (southEast && outer && index === 5) return jourdain(put, m, plane)
+    if (river && index === 1) paulRene(put, m, cube)
+    if (river && index === 4) devambez(put, m, cube)
+    if (side < 0 && sign < 0 && !outer && index === 4) duranton(put, m, cube)
     if (river && (index === 2 || index === 4 || index === 5))
       quayWindow(put, m, cube, plane, index, m.secondaryGlass, 'river')
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
@@ -757,6 +762,18 @@ function block(
     }
     redfernWindow(put, m, cube, plane)
     redfern(put, m, cube, socket)
+  }
+  // The shops without a photograph that fill the end of a row.
+  function endOf(z: number) {
+    const all: [string, number, number][] = [
+      ['hebrard', 1, -64.1],
+      ['blondell', 1, -54.1],
+      ['lalique', -1, -61.5],
+      ['WNEnd3', -1, -49.12],
+      ['vergne', -1, -4.48],
+      ['salf', -1, 54.075],
+    ]
+    return all.find(([, s, at]) => s === side && Math.abs(z - at) < 1.2)?.[0] ?? ''
   }
   function end(z: number, dir: number, detail: boolean) {
     const y = deck(0, z),
@@ -843,7 +860,8 @@ function block(
         depth: 2.1,
         opening,
       })
-      if (side < 0) displayCase(put, m, cube, shopCases.lalique, lit.key, lit.light)
+      const stand = shopCases[endOf(z)]
+      if (stand) displayCase(put, m, cube, stand, lit.key, lit.light)
       plainFrame(put, m, cube, opening)
       put(plane, m.secondaryGlass, 0xffffff, 0, 2.15, -0.012, 2.94, 3.88, 1)
     }

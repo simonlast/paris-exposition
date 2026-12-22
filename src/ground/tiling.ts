@@ -1,5 +1,5 @@
 import layers from './layers.json' with { type: 'json' }
-import { quaySettsGLSL, chart, footwayGLSL } from './layout.ts'
+import { quaySettsGLSL, crossingGLSL, chart, footwayGLSL } from './layout.ts'
 
 // Mean albedo of each surface in linear light. The scans supply grain and
 // stone-to-stone variation. The plates supply the overall tone.
@@ -35,9 +35,12 @@ vec3 zoneAt(vec2 p){
   // Past the chart its last column runs on. The drive of the Cours-la-Reine
   // ends before the ring of the Porte de la Concorde.
   z.x=mix(z.x,8.,smoothstep(314.,322.,p.x)*step(p.y,0.));
+  // West of it lies open ground, without the walls that stand at its edge.
+  z.z=mix(8.,z.z,smoothstep(${(chart.x - 2).toFixed(1)},${(chart.x + 1).toFixed(1)},p.x));
   return vec3(z.x,min(z.y,quaySetts(p)),z.z);
 }
 ${footwayGLSL}
+${crossingGLSL}
 // Wheel lines beside the kerbs, dark and close together, as the air photograph
 // of 24 May 1925 shows them along the avenue and round the basin. 'out_' is the
 // distance from the kerb in metres, 'along' any slow noise that breaks them,

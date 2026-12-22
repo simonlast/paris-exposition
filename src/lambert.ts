@@ -9,7 +9,7 @@ import {
   type Seedling,
   type Species,
 } from './bedding.ts'
-import { blades, fringe, hedge, sapling, sward } from './gardens.ts'
+import { blades, conifer, fringe, hedge, sapling, sward } from './gardens.ts'
 import { moulding, type Section } from './ground/masonry.ts'
 import {
   annexEdge,
@@ -30,20 +30,24 @@ import {
   tallShaft,
   tubRadius,
   tubs,
+  westFar,
+  westNear,
   turf,
   type Garden,
 } from './lambertSites.ts'
 import { fuse, painted } from './southKit.ts'
 const cream = 0xe5dbbf
 type Point = [u: number, v: number]
+type Corner = [x: number, y: number, z: number]
 
 // Everything here is drawn once in local metres and turned for the west.
 const each = (fn: (g: Garden) => void) => {
   for (const g of gardens) group(g.x, 0, g.z, g.side > 0 ? 0 : 180, () => fn(g))
 }
 
-// A lawn as rows across it, close together where its edge turns.
-function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
+// A lawn as rows across it, close together where its edge turns. A banked one
+// needs `sides`, which run down from its rim to under the coping.
+function ground(rows: number[], edge: (v: number) => Point, sink = 0, sides = false) {
   // Fine enough that the surface never rises over the blades.
   const steps = Array.from({ length: 49 }, (_, i) => i / 48)
   const xyz: number[] = [],
@@ -62,6 +66,21 @@ function ground(rows: number[], edge: (v: number) => Point, sink = 0) {
         index.push(p - 1, q - 1, p, p, q - 1, q)
       }
   }
+  if (sides) {
+    const last = (rows.length - 1) * n
+    const rim = [
+      ...steps.map((_, i) => [i, 0, -1]),
+      ...rows.map((_, j) => [j * n + n - 1, 1, 0]),
+      ...steps.map((_, i) => [last + n - 1 - i, 0, 1]),
+      ...rows.map((_, j) => [last - j * n, -1, 0]),
+    ]
+    const foot = xyz.length / 3
+    for (const [k, [p, du, dv]] of rim.entries()) {
+      xyz.push(xyz[p * 3] + du * 0.05, Math.min(xyz[p * 3 + 1], 0.19), xyz[p * 3 + 2] + dv * 0.05)
+      const next = (k + 1) % rim.length
+      index.push(p, rim[next][0], foot + k, rim[next][0], foot + next, foot + k)
+    }
+  }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
   g.setIndex(index)
@@ -72,7 +91,12 @@ const lawnRows = [13.3, 12.6, 11.9, 10.5, 9, 7, 5.3, 4.9, 4, 2]
 const rows = [...lawnRows.map((v) => -v), 0, ...lawnRows.slice().reverse()]
 // Where the kerb of the court lawn is left out, by the paving of Pomone.
 const openKerb = [-43.5, -30.15]
-const annexRows = [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear]
+const annexRows = {
+  east: [annexFar, -25.4, -24.6, -24, -23.4, -22.9, annexNear],
+  west: [annexFar, -25.6, -24.8, -24, -23.2, -22.6, -21.9, -21.2, westNear],
+}
+// Behind the shop of Goldscheider.
+const westRows = [westFar, -36, -33, -30.5, -28.7, annexFar - 0.02]
 const courtRows = [courtFar, -47, -43.5, -38.5, -34, -31.4, -30.15, -28, annexFar]
 const cornerRows = [0.02, 0.14, 0.42, 0.8, 2.3, 3.7, 4.5, 4.98, 5.38, 5.64, 5.78].map((d) => cornerFar + d)
 const closer = (rows: number[]) =>
@@ -134,65 +158,53 @@ function mow(from: number, to: number, edge: (v: number) => Point) {
   blades(sod, turf)
 }
 
-// A46194S. Eight planks to a box, painted dark, with one terracotta tooth on
-// each that runs down to a point at its middle. A pale line follows the edge.
-const boxHeight = 0.46,
-  soil = 0.41
+// A47096S, A45591S and A46194S. A six-sided box of dark boards. A terracotta band hangs
+// over its upper half and runs down to two points on every side, with a thin
+// pale line along the edge. The top of the boards shows as a light rim.
+const boxHeight = 0.42,
+  soil = 0.35
+const hem: [t: number, y: number][] = [
+  [0, 0.285],
+  [0.08, 0.285],
+  [0.25, 0.135],
+  [0.42, 0.285],
+  [0.58, 0.285],
+  [0.75, 0.135],
+  [0.92, 0.285],
+  [1, 0.285],
+]
 function planter() {
   const parts: T.BufferGeometry[] = []
-  const at = (k: number, t: number, y: number, out: number): [number, number, number] => {
-    const a = ((k - 0.5) * Math.PI) / 4,
-      b = ((k + 0.5) * Math.PI) / 4
-    const r = tubRadius + out + 0.05 * (y / boxHeight)
-    return [
-      r * (Math.sin(a) * (1 - t) + Math.sin(b) * t),
-      y,
-      r * (Math.cos(a) * (1 - t) + Math.cos(b) * t),
-    ]
+  const at = (k: number, t: number, y: number, out: number): Corner => {
+    const a = (k * Math.PI) / 3,
+      b = ((k + 1) * Math.PI) / 3,
+      r = tubRadius + out
+    return [r * (Math.sin(a) * (1 - t) + Math.sin(b) * t), y, r * (Math.cos(a) * (1 - t) + Math.cos(b) * t)]
   }
-  const face = (points: [number, number, number][], colour: number) => {
+  const quad = (colour: number, ...p: [Corner, Corner, Corner, Corner]) => {
     const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(points.flat(), 3))
+    g.setAttribute('position', new T.Float32BufferAttribute([p[0], p[1], p[2], p[0], p[2], p[3]].flat(), 3))
     g.computeVertexNormals()
     parts.push(painted(g, colour))
   }
-  const quad = (
-    k: number,
-    [a, b]: number[],
-    [c, d]: number[],
-    low: [number, number],
-    high: [number, number],
-    out: number,
-    colour: number,
-  ) => {
-    // From t = a to b, between two sloping edges.
-    const p = [
-      at(k, a, low[0], out),
-      at(k, b, low[1], out),
-      at(k, d, high[1], out),
-      at(k, c, high[0], out),
-    ]
-    face([p[0], p[1], p[2], p[0], p[2], p[3]], colour)
-  }
-  const rim = boxHeight,
-    notch = 0.27,
-    point = 0.03
-  for (let k = 0; k < 8; k++) {
-    quad(k, [0, 1], [0, 1], [0, 0], [rim, rim], 0, 0x3f3633)
-    for (const [d, colour] of [
-      [0.022, 0xc9cdd2],
-      [0, 0xb47c5c],
-    ]) {
-      const e = d ? 0.004 : 0.008
-      quad(k, [0, 0.12], [0, 0.12], [notch - d, notch - d], [rim, rim], e, colour)
-      quad(k, [0.12, 0.5], [0.12, 0.5], [notch - d, point - d], [rim, rim], e, colour)
-      quad(k, [0.5, 0.88], [0.5, 0.88], [point - d, notch - d], [rim, rim], e, colour)
-      quad(k, [0.88, 1], [0.88, 1], [notch - d, notch - d], [rim, rim], e, colour)
+  const rim = boxHeight
+  for (let k = 0; k < 6; k++) {
+    const boards = 5
+    for (let i = 0; i < boards; i++) {
+      const [a, b] = [i / boards, (i + 1) / boards]
+      quad([0x4a4b4c, 0x434445, 0x505152][(i * 2 + k) % 3], at(k, a, 0, 0), at(k, b, 0, 0), at(k, b, rim, 0), at(k, a, rim, 0))
     }
+    for (const [i, [t, y]] of hem.slice(0, -1).entries()) {
+      const [u, w] = hem[i + 1]
+      quad(0xad7258, at(k, t, y, 0.012), at(k, u, w, 0.012), at(k, u, rim, 0.012), at(k, t, rim, 0.012))
+      // The line is as thick across the slopes as along the level parts.
+      const d = y === w ? 0.011 : 0.017
+      quad(0xc9cdd2, at(k, t, y - d, 0.009), at(k, u, w - d, 0.009), at(k, u, w + 0.004, 0.0135), at(k, t, y + 0.004, 0.0135))
+    }
+    quad(0xc79a7c, at(k, 0, rim, 0.013), at(k, 1, rim, 0.013), at(k, 1, rim, -0.022), at(k, 0, rim, -0.022))
+    quad(0x5a4636, at(k, 0, rim, -0.022), at(k, 1, rim, -0.022), at(k, 1, soil - 0.02, -0.022), at(k, 0, soil - 0.02, -0.022))
   }
-  const earth = new T.CircleGeometry(tubRadius, 8, Math.PI / 8)
-    .rotateX(-Math.PI / 2)
-    .translate(0, soil, 0)
+  const earth = new T.CircleGeometry(tubRadius, 6, Math.PI / 6).rotateX(-Math.PI / 2).translate(0, soil, 0)
   parts.push(painted(earth, 0x3a2f20))
   return fuse(...parts)
 }
@@ -214,6 +226,7 @@ const step = 0.31,
 export function lambert() {
   each((garden) => {
     const edge = (v: number) => lawnEdge(v, garden.kerb)
+    const annex = (v: number) => annexEdge(v, garden.side)
     relief(
       'lambert-soil-' + garden.name,
       () => ground(closer(rows), edge, 0.012),
@@ -226,8 +239,8 @@ export function lambert() {
       0x4a452c,
     )
     relief(
-      'lambert-annex',
-      () => ground(closer(annexRows), annexEdge, 0.012),
+      'lambert-annex-' + garden.name,
+      () => ground(closer(annexRows[garden.name]), annex, 0.012, true),
       0,
       0,
       0,
@@ -237,19 +250,30 @@ export function lambert() {
       0x4a452c,
     )
     sward('lambert-' + garden.name, () => ground(closer(rows), edge))
-    sward('lambert-annex', () => ground(closer(annexRows), annexEdge))
+    sward('lambert-annex-' + garden.name, () => ground(closer(annexRows[garden.name]), annex, 0, true))
     kerb('lambert-kerb-' + garden.name, kerbRun(rows, edge))
-    if (garden.side < 0) kerb('lambert-kerb-annex', kerbRun([annexFar, annexNear], annexEdge))
+    const front = annexRows.west.map((v): Point => [annex(v)[0], v]).reverse()
+    const nose: Point[] = [[annex(westNear)[1], westNear], ...front]
+    const behind = westRows.map((v): Point => [annex(v)[1], v])
+    if (garden.side < 0) {
+      relief('lambert-shop-lawn', () => ground(closer(westRows), annex, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-shop-lawn', () => ground(closer(westRows), annex))
+      mow(westFar, annexFar + 0.57, (v) => annex(Math.min(v, annexFar - 0.02)))
+      // Open where the grass meets the walls of the shop.
+      kerb('lambert-kerb-annex', nose)
+      kerb('lambert-kerb-shop', behind)
+    }
     else {
-      relief('lambert-court', () => ground(closer(courtRows), courtEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
-      sward('lambert-court', () => ground(closer(courtRows), courtEdge))
-      const [near, far] = annexEdge(annexNear)
+      relief('lambert-court', () => ground(closer(courtRows), courtEdge, 0.012, true), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-court', () => ground(closer(courtRows), courtEdge, 0, true))
+      const [near, far] = annex(annexNear)
       // Towards Pomone the grass runs on to the paving without a kerb. A45587S.
       const ring: Point[] = [[near, annexNear], [near, annexFar], ...kerbRun(courtRows, courtEdge).slice(0, -1), [far, annexNear], [near, annexNear]]
       const at = (v: number) => ring.map((p) => p[1]).lastIndexOf(v)
       kerb('lambert-kerb-court', ring.slice(0, at(openKerb[0]) + 1))
-      kerb('lambert-kerb-corner', ring.slice(at(openKerb[1])))
-      mow(courtFar, annexFar, courtEdge)
+      kerb('lambert-kerb-court-end', ring.slice(at(openKerb[1])))
+      // One row more, over the seam between the two lawns.
+      mow(courtFar, annexFar + 0.57, courtEdge)
       relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
       sward('lambert-corner', () => ground(cornerRows, cornerEdge))
       kerb('lambert-kerb-corner', kerbRun(cornerRows, cornerEdge))
@@ -257,9 +281,10 @@ export function lambert() {
       relief('lambert-planter', planter, cornerTub.u, turf(cornerTub.u, cornerTub.v) - 0.02, cornerTub.v, 1, 1, 1, 0xffffff)
     }
     mow(-half, half, edge)
-    mow(annexFar, annexNear, annexEdge)
+    mow(annexFar, garden.side > 0 ? annexNear : westNear, annex)
     fringe(kerbRun(rows, edge), turf, lip - 0.03)
-    fringe(kerbRun([annexFar, annexNear], annexEdge), turf, lip - 0.03)
+    fringe(garden.side > 0 ? kerbRun([annexFar, annexNear], annex) : nose, turf, lip - 0.03)
+    if (garden.side < 0) fringe(behind, turf, lip - 0.03)
     // A walk of long slabs, a little uneven, lies between the street kerb
     // and the lawn. A47096S.
     const lay = (from: number, to: number, stone: number, u: number, w: number, y: number) => {
@@ -343,7 +368,7 @@ function drift(
 type Loose = Omit<NonNullable<Parameters<typeof thicket>[4]>, 'y'>
 const shrubs = (kind: Species, a: Point, b: Point, count: number, options: Loose) =>
   thicket(kind, a, b, count, { ...options, y: turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.02 })
-const tall = (kind: 'olive' | 'bronze', at: [u: number, v: number, size: number, height: number][]) =>
+const tall = (kind: 'olive' | 'bronze' | 'screen', at: [u: number, v: number, size: number, height: number][]) =>
   grow(
     kind,
     at.map(([u, v, size, height], i) => ({
@@ -372,14 +397,14 @@ function glovePavilionLawn() {
     [35.2, -31.3, 0.75, 0.56],
     [36.3, -32.6, 0.7, 0.5],
     // Behind the far trellis of the great lawn, close to the archer.
-    [33.9, -6.6, 0.95, 1.02],
-    [33.1, -8, 0.9, 0.9],
+    [33, -6.2, 0.95, 1.02],
+    [31.5, -7.8, 0.9, 0.9],
   ])
   tall('bronze', [
-    [30.6, -26.3, 0.8, 0.7],
+    [30.9, -27.4, 0.8, 0.7],
     [32.1, -28.2, 0.85, 0.74],
     [34.3, -30.2, 0.75, 0.54],
-    [34.6, -5.2, 0.8, 0.72],
+    [33.9, -4.4, 0.8, 0.72],
   ])
   for (const [u, v, h, width] of [
     [30.2, -28.8, 6.8, 0.9],
@@ -393,12 +418,36 @@ function glovePavilionLawn() {
   shrubs('privet', [34.9, -8.9], [35.9, -7.4], 5, { size: 0.95, depth: 0.6, uneven: 0.25 })
 }
 
-// Beside the porch of the glove pavilion: a conifer rooted in the bed, broad
-// pale leaves at its foot, and pink pelargoniums in the tub. A47967S.
+// Beside the porch of the glove pavilion: a thin feathery fir in a dark tub,
+// broad pale leaves round it, a small standard rose, and the fullest of the
+// flower boxes, pinker than the others. A47967S and A47096S.
 function cornerBed() {
   const { u, v } = cornerTub
-  group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.87, { y: soil, rim: soil + 0.03 }))
-  grow('cypress', [{ x: 12.95, y: turf(12.95, -26.7), z: -26.7, size: 1.3, height: 1.5, turn: 2 }])
+  const pinks = [0xeab9c8, 0xf0d0da, 0xe4a9bb, 0xf3e0e4]
+  group(u, turf(u, v) - 0.02, v, 0, () => {
+    pelargoniumTub(0, 0, 0.84, { y: soil, rim: soil + 0.03, colours: pinks })
+    // In flower down its sides as well, most of all towards the street.
+    for (const [x, reach, count, y] of [
+      [-0.74, 0.5, 9, 0],
+      [-0.45, 0.65, 9, 0.06],
+      [0, 0.7, 9, 0.08],
+      [0.4, 0.6, 6, 0.06],
+    ])
+      thicket('pelargonium', [x, -reach], [x, reach], count, {
+        y: soil + y,
+        size: 1.15,
+        depth: 0.35,
+        uneven: 0.15,
+        colours: pinks,
+      })
+  })
+  const [fu, fv] = [13.35, -27.35],
+    y = turf(fu, fv)
+  drum(fu, y, fv, 0.2, 0.42, 0x2f302f, 12, 1.12)
+  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.4, height: 0.45, turn: 1.1 }])
+  grow('standardRose', [
+    { x: 12.95, y, z: -26.65, size: 0.62, height: 0.72, turn: 2, colour: 0xe8b8b4 },
+  ])
   const low = (n: number, from: Point, to: Point, size: number): Seedling[] =>
     Array.from({ length: n }, (_, i) => {
       const t = (i + 0.5) / n,
@@ -415,8 +464,8 @@ function cornerBed() {
         tilt: new T.Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize(),
       }
     })
-  grow('broadleaf', low(9, [12.3, -27.5], [13.5, -25.5], 0.85))
-  grow('pallid', low(15, [12.3, -27.4], [13.55, -25.2], 1.15))
+  grow('broadleaf', low(16, [12.3, -27.7], [13.6, -26], 0.95))
+  grow('pallid', low(20, [12.25, -27.6], [13.6, -25.9], 1.1))
 }
 
 const scarlet = [0xa53c2c, 0x963326, 0xb5503a],
@@ -425,7 +474,7 @@ export function lambertPlanting() {
   each((garden) => {
     const east = garden.name === 'east'
     for (const { u, v } of tubs[garden.name])
-      group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.87, { y: soil, rim: soil + 0.03 }))
+      group(u, turf(u, v) - 0.02, v, 0, () => pelargoniumTub(0, 0, 0.84, { y: soil, rim: soil + 0.03 }))
     const base = turf(solitary.u, solitary.v) + step + cup - 0.03
     pottedPelargoniums(
       cups.map(([a, b]) => ({ x: solitary.u + a, y: base, z: solitary.v + b, radius: 0.085 })),
@@ -494,10 +543,13 @@ export function lambertPlanting() {
     // A47096S, behind the annex and round the recess: airy shrubs of three
     // to four metres, olive to the west and reddish in the middle.
     const [behind, screen] = [-25.45, -25.1]
+    if (east)
+      tall('olive', [
+        [18.9, -26, 0.8, 0.86],
+        [19.5, -26, 0.9, 1.04],
+        [20.4, -26, 0.8, 0.84],
+      ])
     tall('olive', [
-      [18.9, -26, 0.8, 0.86],
-      [19.5, -26, 0.9, 1.04],
-      [20.4, -26, 0.8, 0.84],
       [22.9, behind, 0.9, 0.8],
       [23.6, behind, 0.85, 0.72],
       [27.2, behind, 1.05, 1.1],
@@ -512,13 +564,35 @@ export function lambertPlanting() {
     ])
     shrubs('screen', [22.9, screen], [29.3, screen - 0.1], 12, { size: 0.98, depth: 0.3, uneven: 0.2 })
     shrubs('screen', [23.2, -24.75], [29.3, -24.85], 9, { size: 0.68, depth: 0.12, uneven: 0.18 })
-    shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
-    shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
-      size: 1.25,
-      depth: 0.5,
-      uneven: 0.35,
-      colours: [0xecc4a8, 0xf0e4d2, 0xefe2d6, 0xe3a27c],
-    })
+    if (east) {
+      shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
+      shrubs('bedding', [18.6, -24.5], [21, -24.4], 7, {
+        size: 1.25,
+        depth: 0.5,
+        uneven: 0.35,
+        colours: [0xecc4a8, 0xf0e4d2, 0xefe2d6, 0xe3a27c],
+      })
+    } else {
+      // A45591S. Low spiky evergreens against the bare wall of the shop, on
+      // either side of the white figure, and one more before the last shaft.
+      for (const [u, v, radius, h] of [
+        [16.65, -25.35, 0.56, 1.7],
+        [17.1, -25.65, 0.6, 1.4],
+        [17.5, -25.3, 0.5, 1.25],
+        [18.4, -25.5, 0.56, 1.45],
+        [18.85, -25.2, 0.62, 1.95],
+        [19.25, -25.6, 0.56, 1.6],
+        [21.05, -25.4, 0.55, 1.95],
+      ])
+        conifer(u, v, radius, h, turf(u, v) - 0.03)
+      tall(
+        'screen',
+        Array.from({ length: 16 }, (_, i) => {
+          const u = 16.6 + 0.12 * i + (i > 7 ? 0.8 : 0)
+          return [u, -25.6 + 0.3 * Math.sin(i * 2.4), 0.6, 0.48 + 0.1 * Math.sin(i * 1.7)]
+        }),
+      )
+    }
   })
 }
 

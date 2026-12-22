@@ -1,7 +1,7 @@
 """Make the small pictures of the source catalogue, up to 480 px and 40 KB.
 
 Reads a JSON list of {id, image, large, plate} on standard input. A held picture is
-used first, then the copy cached by tools/kahn.py, then the archive's own.
+used first, cropped to the photograph where it is a printed sheet, then the copy cached by tools/kahn.py, then the archive's own.
 """
 from io import BytesIO
 from pathlib import Path
@@ -14,6 +14,8 @@ out = Path('public/photos/thumbs')
 out.mkdir(parents=True, exist_ok=True)
 def make(item):
     held = Path('public') / (item.get('image') or '-')
+    printed = Path('public/photos/plates') / (item['id'] + '.jpg')
+    if printed.is_file(): held = printed
     cached = Path('research/raw/kahn') / (item['id'] + '.jpg')
     path = next((p for p in (held, cached) if p.is_file()), None)
     path_held = path == held

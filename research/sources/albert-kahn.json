@@ -1468,6 +1468,11 @@
   "colour": true,
   "supports": [
    "44"
+  ],
+  "files": [
+   "sculpture/clichy-sword-normal.webp",
+   "sculpture/clichy-sword-shade.webp",
+   "sculpture/clichy-sword.bin"
   ]
  },
  "A45569S": {

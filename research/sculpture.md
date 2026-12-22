@@ -21,6 +21,18 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Local tone from the sharpened plate is laid over the stone in full.
 - A47154 supports the repeats, as before.
 
+## Carved frame of the Horticulture hall
+
+- Plate: Auguste Léon, A46205, 7 September 1925, 2000 pixels. Slanted sun from the right models the leaves.
+- Shape: `tools/horticulture.py` flattens the frame and the two blocks, takes slope from the shading along the sun, and fits heights to it. `tools/sculpture/panel.py` cuts the mesh.
+- Seen: the outline of every leaf and the lettering below. Inferred: the depth, 3 to 4 cm, and the repeat over the plain east door, which is left without carving.
+
+## Carvings of the French West Africa pavilion
+
+- Plates: Auguste Léon, A45405 (west front) and A45443S (east front), 2000 pixels, about 60 pixels to the metre.
+- Shape: `tools/africa.py` lays each panel flat by its four corners, takes out the grain and fits heights to two signs at once: hollows are dark, and edges that face down are darker than edges that face up. `tools/sculpture/panel.py` cuts the meshes.
+- Seen: every outline and incised line of the fruit frieze, both serpents, whale, elephant, hippopotamus, mask, lion and the east band of signs. Inferred: the depth (7 to 10 cm) and the lower left corner of the lion's panel, which the statue hides.
+- The same mask and hippopotamus stand on both wings and on the east front in the plates, so one cast of each is used. The west end of the south wing is in no plate and repeats the north one. The two masks of the east front differ a little in life.
 ## Hommage à Jean Goujon, before the Collectionneur
 
 - Alfred-Auguste Janniot (1889 to 1969), limestone, made in Rome 1919 to 1924. Calouste Gulbenkian Museum, Lisbon, inv. 2333, 220 × 235 × 129 cm. Bought in 1939. It is the piece in A46723S and A46724S, not a copy.

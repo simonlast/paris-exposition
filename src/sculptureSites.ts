@@ -1,3 +1,5 @@
+import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
+import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { moved, salon } from './south/hotelSites.ts'
@@ -45,19 +47,64 @@ export const stuffs = {
   gatePanel: {
     colour: 0xb3b0a5,
     bloom: 0xbdbab0,
-    hollow: 0x25241f,
+    hollow: 0x3b3a34,
     roughness: 0.62,
     metalness: 0.15,
     weather: 0.4,
   },
   // Weathered cast staff of the Belgian hall, a little greyer than its walls.
   hallStaff: {
-    colour: 0xcfcabf,
-    bloom: 0xbdb7aa,
+    colour: 0xd6ccbb,
+    bloom: 0xc6bba7,
     hollow: 0x6d685e,
     roughness: 0.93,
     metalness: 0,
     weather: 0.45,
+  },
+  // White stone, little weathered, of the nude on the lawn (A45499S).
+  white: {
+    colour: 0xeae4d6,
+    bloom: 0xf1ece0,
+    hollow: 0xb5a990,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.35,
+  },
+  // Worn bronze of the woman with the sword: grey olive, green-grey where rain has run (A45568S).
+  olive: {
+    colour: 0x57564b,
+    bloom: 0x9a9c8c,
+    hollow: 0x1f1f19,
+    roughness: 0.46,
+    metalness: 0.35,
+    weather: 1,
+  },
+  // Dark bronze of the groups on the Belgian tower.
+  bronze: {
+    colour: 0x453a30,
+    bloom: 0x6c6857,
+    hollow: 0x17130f,
+    roughness: 0.5,
+    metalness: 0.45,
+    weather: 1.05,
+  },
+  // Cream plaster of the Horticulture hall (A46205).
+  buff: {
+    colour: 0xcbbf98,
+    bloom: 0xd6ccac,
+    hollow: 0x5e5030,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.45,
+  },
+  // Mud render of the French West Africa pavilion (A45405).
+  mud: {
+    colour: 0x664b40,
+    bloom: 0x775a4e,
+    hollow: 0x2c1c16,
+    roughness: 0.96,
+    metalness: 0,
+    weather: 0.4,
   },
 } as const
 export type Stuff = keyof typeof stuffs
@@ -83,7 +130,18 @@ export const toned = new Set<string>(['janniot-goujon'])
 // Where the stone nude stands, from three plates solved together: A45499S, A45572S
 // and A45532S. Her block is 0.84 by 0.92 m.
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
+// Where the woman with the sword stands, solved from A45568S and A45590 together.
+export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
 export const sites: Site[] = [
+  {
+    // On tiptoe on a half ball. Sculptor not known.
+    name: 'Place Clichy · Woman with a sword',
+    cast: 'clichy-sword',
+    stuff: 'olive',
+    ...swordBearer,
+    facing: 89.5,
+    reach: 45,
+  },
   {
     name: 'Jardin Lambert · Mother and child',
     cast: 'lambert-mother',
@@ -108,7 +166,7 @@ export const sites: Site[] = [
     // A woman before a slab hung with leaves. Sculptor not known.
     name: 'La Maîtrise · Stone nude on the lawn',
     cast: 'lawn-nude',
-    stuff: 'limestone',
+    stuff: 'white',
     x: lawnNude.x,
     y: lawnNude.block,
     z: lawnNude.z,
@@ -116,6 +174,20 @@ export const sites: Site[] = [
     reach: 45,
   },
   ...gatePanels(),
+  ...hallCasts(),
+  ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
+    const [x, z] = fromAfrica(u, v)
+    return {
+      name: 'West Africa · ' + cast,
+      cast,
+      stuff: 'mud',
+      x,
+      y,
+      z,
+      facing: -bearing - africa.bearing,
+      reach: 45,
+    }
+  }),
   {
     // Pierre Braecke's frieze. Its origin is the front of the upper hall.
     name: 'Belgique · frieze over the entrance',
@@ -128,6 +200,23 @@ export const sites: Site[] = [
     reach: 90,
   },
 ]
+
+// Over the doors of the Horticulture hall.
+function hallCasts(): Site[] {
+  return casts.map(({ cast, out, side, y }) => {
+    const [x, z] = fromHall(-out, side)
+    return {
+      name: 'Horticulture · ' + cast,
+      cast,
+      stuff: 'buff',
+      x,
+      y,
+      z,
+      facing: -90 - hall.bearing,
+      reach: 45,
+    }
+  })
+}
 
 // The carvings over the eight gateways of the Porte d'honneur, on both faces.
 // Craftsmen over the first gateway, dancers and players over the second, and

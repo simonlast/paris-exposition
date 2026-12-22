@@ -4660,5 +4660,542 @@
     0.3
    ]
   }
+ ],
+ "A46205": [
+  {
+   "name": "Carved frame and painted flowers",
+   "box": [
+    0.24,
+    0.22,
+    0.46,
+    0.66
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Doors",
+   "box": [
+    0.27,
+    0.6,
+    0.47,
+    0.86
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lettering under the painting",
+   "box": [
+    0.27,
+    0.44,
+    0.45,
+    0.64
+   ]
+  },
+  {
+   "name": "Verge with lamps",
+   "box": [
+    0.3,
+    0.02,
+    0.62,
+    0.32
+   ]
+  },
+  {
+   "name": "Trellis and boards",
+   "box": [
+    0.5,
+    0.45,
+    0.98,
+    0.74
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Clipped trees, shrubs and notices",
+   "box": [
+    0.46,
+    0.66,
+    0.98,
+    0.97
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Left end, pavement and trees behind",
+   "box": [
+    0.02,
+    0.55,
+    0.3,
+    0.9
+   ]
+  }
+ ],
+ "A45405": [
+  {
+   "name": "Carved doorway",
+   "box": [
+    0.56,
+    0.45,
+    0.86,
+    0.86
+   ],
+   "walk": 8
+  },
+  {
+   "name": "Whale and serpent",
+   "box": [
+    0.54,
+    0.5,
+    0.64,
+    0.82
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Dome with ribs and pegs",
+   "box": [
+    0.44,
+    0.1,
+    0.65,
+    0.36
+   ]
+  },
+  {
+   "name": "Horned parapets and mask",
+   "box": [
+    0.24,
+    0.36,
+    0.55,
+    0.62
+   ]
+  },
+  {
+   "name": "Hippopotamus and timber samples",
+   "box": [
+    0.29,
+    0.71,
+    0.52,
+    0.88
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Benches, beds and vases",
+   "box": [
+    0.47,
+    0.76,
+    0.78,
+    0.92
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Bare render",
+   "box": [
+    0.53,
+    0.38,
+    0.72,
+    0.5
+   ]
+  }
+ ],
+ "A48006S": [
+  {
+   "name": "Corner of the porch",
+   "box": [
+    0.17,
+    0.33,
+    0.5,
+    0.62
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Capital and column",
+   "box": [
+    0.2,
+    0.6,
+    0.4,
+    0.88
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Tile dado",
+   "box": [
+    0.08,
+    0.74,
+    0.26,
+    0.9
+   ]
+  },
+  {
+   "name": "Pantiles and cornice",
+   "box": [
+    0.05,
+    0.17,
+    0.55,
+    0.42
+   ]
+  },
+  {
+   "name": "Name board of tiles",
+   "box": [
+    0.27,
+    0.52,
+    0.6,
+    0.66
+   ]
+  },
+  {
+   "name": "Morocco front",
+   "box": [
+    0.76,
+    0.5,
+    0.95,
+    0.8
+   ],
+   "walk": 7
+  },
+  {
+   "name": "Bare wall",
+   "box": [
+    0.25,
+    0.13,
+    0.5,
+    0.3
+   ]
+  }
+ ],
+ "A45444S": [
+  {
+   "name": "Tile framed window",
+   "box": [
+    0.79,
+    0.58,
+    0.97,
+    0.87
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Arcade and pergola",
+   "box": [
+    0.55,
+    0.24,
+    0.77,
+    0.55
+   ]
+  },
+  {
+   "name": "Creeper on the shelf",
+   "box": [
+    0.52,
+    0.46,
+    0.74,
+    0.74
+   ]
+  },
+  {
+   "name": "Palms",
+   "box": [
+    0.6,
+    0.76,
+    0.98,
+    0.98
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Entrance",
+   "box": [
+    0.6,
+    0.55,
+    0.72,
+    0.93
+   ],
+   "walk": 4
+  },
+  {
+   "name": "West Africa carving",
+   "box": [
+    0.26,
+    0.4,
+    0.48,
+    0.8
+   ]
+  }
+ ],
+ "A47100": [
+  {
+   "name": "Name and peacock",
+   "box": [
+    0.27,
+    0.24,
+    0.62,
+    0.42
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Tile column and amphora",
+   "box": [
+    0.27,
+    0.6,
+    0.36,
+    0.94
+   ]
+  },
+  {
+   "name": "Horseshoe arch and court",
+   "box": [
+    0.33,
+    0.38,
+    0.8,
+    0.93
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Blue rails",
+   "box": [
+    0.0,
+    0.68,
+    0.26,
+    0.97
+   ]
+  },
+  {
+   "name": "Balcony",
+   "box": [
+    0.02,
+    0.02,
+    0.98,
+    0.25
+   ]
+  }
+ ],
+ "A47101S": [
+  {
+   "name": "Name plate and studs",
+   "box": [
+    0.2,
+    0.19,
+    0.82,
+    0.4
+   ]
+  },
+  {
+   "name": "Knocker",
+   "box": [
+    0.32,
+    0.48,
+    0.68,
+    0.62
+   ],
+   "walk": 2.5
+  },
+  {
+   "name": "Bracket",
+   "box": [
+    0.78,
+    0.02,
+    0.92,
+    0.32
+   ]
+  },
+  {
+   "name": "Mat and step",
+   "box": [
+    0.26,
+    0.87,
+    0.82,
+    0.99
+   ]
+  }
+ ],
+ "CNAM-II-42": [
+  {
+   "name": "Fins, lights and flat roof",
+   "box": [
+    0.16,
+    0.09,
+    0.9,
+    0.44
+   ]
+  },
+  {
+   "name": "Name on the tower",
+   "box": [
+    0.3,
+    0.39,
+    0.62,
+    0.62
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Brick grille",
+   "box": [
+    0.6,
+    0.36,
+    0.8,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Steps, posts and rails",
+   "box": [
+    0.04,
+    0.66,
+    0.6,
+    0.88
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Gas lamp and parapet",
+   "box": [
+    0.5,
+    0.46,
+    1,
+    0.9
+   ],
+   "walk": 4
+  }
+ ],
+ "RP-F-2012-96-158": [
+  {
+   "name": "Open timber tower",
+   "box": [
+    0.46,
+    0.09,
+    0.62,
+    0.34
+   ]
+  },
+  {
+   "name": "Hammer, sickle and lettering",
+   "box": [
+    0.72,
+    0.28,
+    0.95,
+    0.56
+   ],
+   "walk": 8
+  },
+  {
+   "name": "Great window and its cloths",
+   "box": [
+    0.39,
+    0.32,
+    0.74,
+    0.67
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Stair, wall and end block",
+   "box": [
+    0.71,
+    0.54,
+    1,
+    0.91
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Double door and steps",
+   "box": [
+    0.02,
+    0.67,
+    0.2,
+    0.92
+   ],
+   "walk": 4
+  }
+ ],
+ "A45540S": [
+  {
+   "name": "Crossed boards",
+   "box": [
+    0.5,
+    0.06,
+    0.86,
+    0.6
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lettering",
+   "box": [
+    0.57,
+    0.04,
+    0.88,
+    0.38
+   ]
+  },
+  {
+   "name": "Cloths behind the panes",
+   "box": [
+    0.0,
+    0.2,
+    0.47,
+    0.52
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Steps and handrail",
+   "box": [
+    0.48,
+    0.64,
+    0.94,
+    0.96
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Racks behind the lower window",
+   "box": [
+    0.0,
+    0.54,
+    0.47,
+    1
+   ],
+   "walk": 3
+  }
+ ],
+ "CNAM-II-94": [
+  {
+   "name": "Roof edge and tower",
+   "box": [
+    0.44,
+    0.18,
+    0.72,
+    0.42
+   ]
+  },
+  {
+   "name": "Boards over the stair",
+   "box": [
+    0.62,
+    0.28,
+    0.9,
+    0.62
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Lower window and foot of the stair",
+   "box": [
+    0.36,
+    0.57,
+    0.88,
+    0.86
+   ],
+   "walk": 4
+  }
  ]
 }

@@ -20,7 +20,7 @@ enamel(
     o.updateMatrixWorld()
     parts.push(o)
   },
-  { stone, glass: { emailles: { material: pane } }, emailles: enamelStock },
+  { stone, secondaryGlass: pane, glass: { emailles: { material: pane } }, emailles: enamelStock },
   cube,
   plane,
 )
@@ -49,10 +49,15 @@ test('XVII · the letters are cut right through the name board', () => {
 })
 
 test('XVII · black clipped light at left, one uninterrupted window at right', () => {
-  assert.ok(hits(-1.187, 1.568)[0].object === placed.wood)
+  const door = hits(-1.187, 1.55).map((h) => h.object)
+  assert.equal(door[0].material, pane)
+  assert.equal(
+    door.find((o) => o.material !== pane),
+    placed.wood,
+  )
   for (const x of [-0.4, 0.1, 0.7, 1.6])
     for (const y of [0.72, 1.23, 2.44]) assert.equal(hits(x, y)[0].object.material, pane, x + ' ' + y)
-  const box = new T.Box3().setFromObject(parts.find((o) => o.material === pane))
+  const box = new T.Box3().setFromObject(parts.find((o) => o.material === pane && o.position.x > 0))
   assert.ok(box.min.x < front.stile[1] + 1e-6 && box.max.x > 1.7149)
   assert.ok(box.min.y <= front.sill[1] && box.max.y >= front.lintel[0])
 })
@@ -106,5 +111,5 @@ test('The display stays behind the pane and within its bay', () => {
     (n, { geometry: g }) => n + g.index.array.byteLength + g.attributes.position.count * 20,
     0,
   )
-  assert.ok(bytes < 2.2e6, bytes + ' bytes')
+  assert.ok(bytes < 2.3e6, bytes + ' bytes')
 })

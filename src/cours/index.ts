@@ -1,6 +1,10 @@
+import { flowers, horticulture } from '../albert/horticulture.ts'
+import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
+import { africaFrame, africaPavilion } from '../albert/africa.ts'
+import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
 import { thinsBy } from '../renderer/joined.ts'
-import { within } from '../kit.ts'
+import { group, within } from '../kit.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { places, type Place } from '../model.ts'
 import { czechSite, forecourt, japanSite } from './plan.ts'
@@ -10,11 +14,21 @@ import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
 import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
+import { monacoGarden } from './monacoGarden.ts'
+import { monacoPool } from './monacoPlan.ts'
 import { hallPaintings, polandPavilion } from './poland.ts'
 import { polandGarden } from './polandGarden.ts'
+import { dutchPavilion } from './netherlands.ts'
+import { dutchGarden, dutchLawn } from './netherlandsGarden.ts'
+import { dutchHall, dutchWindows } from './netherlandsHall.ts'
+import { holland } from './netherlandsPlan.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
+import { transformer } from '../outer/transformer.ts'
+import { ussr } from '../outer/ussr.ts'
+import { lowerQuayWalls } from '../albert/quayWalls.ts'
+import { cardeHouse } from '../albert/carde.ts'
 import { berryFarm } from '../outer/berry.ts'
 import { berryGarden } from '../outer/berryCourt.ts'
 import { bretonHouse } from '../outer/bretagne.ts'
@@ -83,6 +97,7 @@ export function coursFrames() {
   // as a north front is in the middle of the day.
   const mo = find('64')
   const cz = find('68')
+  const nl = find('67')
   // The Belgian tower closes the view in A46150S. Sliding the fitted house
   // along that sight line until the tower lines up puts it here.
   const house = new T.Matrix4().makeRotationY(5.71 * rad).setPosition(japanSite.x, 0, japanSite.z)
@@ -92,6 +107,7 @@ export function coursFrames() {
     czech: site(cz, czechSite.prow, 0, -90),
     japan: house,
     poland,
+    netherlands: site(nl, nl.w / 2 - holland.east, 0, 90),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -117,8 +133,11 @@ export const coursForms = {
   Sweden: () => swedenPavilion(new Form(65)),
   'Concorde gate': () => concordeGate(),
   Czechoslovakia: () => czechPavilion(),
+  Netherlands: () => dutchPavilion(),
+  'Netherlands inside': () => dutchHall(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
+  'Monaco garden': () => monacoGarden(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
   "L'Esprit Nouveau curtains": () => espritCurtains(),
@@ -134,6 +153,11 @@ export const coursForms = {
   'Porte de Latour-Maubourg': () => porteMaubourg(93),
   'Porte Victor-Emmanuel III': () => porteVictor(94),
   'Porte Albert Ier': porteAlbert,
+  // The Cours Albert Ier, see src/albert.
+  Horticulture: horticulture,
+  Afrique: africaPavilion,
+  Maghreb: maghrebPavilion,
+  'Maghreb green': maghrebGreen,
   'Fence stretch': fenceStretch,
   'Nails stretch': stretchNailing,
   'Métro Invalides': metroEntrance,
@@ -149,6 +173,10 @@ export const coursForms = {
   "L'Art en Alsace": () => artAlsace(),
   Bretagne: () => bretonHouse(),
   Berry: () => berryFarm(),
+  URSS: () => ussr(),
+  Transformer: () => transformer(),
+  'Lower quay': () => lowerQuayWalls(),
+  'Maison Carde': () => cardeHouse(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -207,8 +235,14 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Sweden', frames.sweden, true)
   add('Concorde gate', frames.gate)
   add('Czechoslovakia', frames.czech)
+  add('Netherlands', frames.netherlands, true)
+  add('Netherlands inside', frames.netherlands)
+  within(frames.netherlands, dutchWindows)
+  within(frames.netherlands, dutchGarden)
+  within(frames.netherlands, dutchLawn)
   add('Japan', frames.japan)
-  add('Monaco', frames.monaco)
+  add('Monaco', frames.monaco, true)
+  add('Monaco garden', frames.monaco, true)
   within(frames.monaco, sgraffiti)
   within(frames.monaco, monacoChairs)
   within(outerFrames["Porte d'Orsay"](), orsayCanvas)
@@ -227,6 +261,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Halte-relais'](), halteLawn)
   within(gateFrames['Porte Saint-Dominique-Fabert'](), dominiquePaper)
   within(gateFrames['Porte Saint-Dominique-Constantine'](), patioMosaic)
+  add('Horticulture', hallFrame())
+  add('Afrique', africaFrame())
+  add('Maghreb', maghrebFrame())
+  add('Maghreb green', maghrebFrame())
+  within(maghrebFrame(), maghrebTiles)
+  within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
   // The far banks share one stretch of boards.
@@ -274,4 +314,20 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
       .premultiply(frames.sweden),
   )
   scene.add(water)
+  for (const s of [-1, 1]) {
+    const { x0, x1, z0, z1, water: level } = holland.pool
+    const still = stillWater(x1 - x0, z1 - z0, { reach: 22 })
+    still.applyMatrix4(
+      new T.Matrix4()
+        .makeTranslation((s * (x0 + x1)) / 2, holland.lift + level, (z0 + z1) / 2)
+        .premultiply(frames.netherlands),
+    )
+    scene.add(still)
+  }
+  const { x0, x1, z0, z1, notch, y } = monacoPool
+  const basin = stillWater(x1 - x0, z1 - z0, { corner: notch, reach: 16 })
+  basin.applyMatrix4(
+    new T.Matrix4().makeTranslation((x0 + x1) / 2, y, (z0 + z1) / 2).premultiply(frames.monaco),
+  )
+  scene.add(basin)
 }

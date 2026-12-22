@@ -32,7 +32,7 @@ const back = -9.3
 // dark burnt sienna, the third and the ceiling raw white, the fronts light
 // grey, the sliding sheets grey and pale yellow ochre outside and blue inside.
 const lime = 0xd3d2cb,
-  bright = 0xdedcd5,
+  bright = 0xe9e7e0,
   sienna = 0x51281c,
   umber = 0x4a261b,
   soffit = 0xdfe1df,
@@ -457,9 +457,10 @@ function front(f: Form) {
   f.use('metal', iron)
   f.box((l + r) / 2, ceiling - 0.04, -0.34, r - l, 0.03, 0.03)
   f.box((l + r) / 2, 3.94, -0.37, r - l, 0.025, 0.025)
-  // Balcony box hung under the window.
+  // Balcony box hung under the window, as wide as the pair of lights that opens
+  // and nearly as deep as a step out. Both front views agree.
   f.use('plaster', bright)
-  f.box(10.32, 0.86, 0.24, 1.98, sill - 0.86, 0.48, 0.01)
+  f.box(10.2, 0.86, 0.42, 1.4, sill - 0.86, 0.84, 0.01)
 }
 
 function loggiaRoom(f: Form) {
@@ -513,8 +514,9 @@ function loggiaRoom(f: Form) {
       // Turned so that the slab lies flat: outline y runs north.
       const eye = ring(hole.x, -hole.z, hole.r, 64)
       const flat: P[] = [
-        [0.1, 0.1],
-        [room, 0.1],
+        // It begins behind the front, whose own underside lies at this height.
+        [0.1, 0.279],
+        [room, 0.279],
         [room, 9.4],
         [column.x, 9.4],
         [column.x, 6.4],

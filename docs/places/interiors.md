@@ -10,7 +10,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | ---- | ------------------------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
 | 1    | Cour des Métiers                     | Court and covered walks                             | CNAM-II-43, A46166S       | Court and walks can be walked. The vestibule at the south end is closed |
 | 6    | Wine towers                          | Sculpture court under the tower, open to all        | A45415, A46163S           | Closed                                                                  |
-| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Closed                                                                  |
+| 7    | Galerie française, decorators' patio | Patio and the gate of class 7                       | A47983, A47965S           | Open from the avenue; the door is drawn, the room behind only as seen    |
 | 10   | Pavillon Lalique                     | Dining room and the hall with the vase              | A46182S, A46185, A46187   | Closed inside                                                           |
 | 11   | Art et Décoration                    | Hall                                                | A46188                    | Closed                                                                  |
 | 14   | Nancy                                | Hall                                                | CNAM-II-58                | Walk in from the garden side                                            |
@@ -21,10 +21,11 @@ That a room was open to the public is inferred for most of them, from its use as
 
 ## Gardens by the bridge
 
-| Plot | Building     | Room                           | Photographs          | Now                                         |
-| ---- | ------------ | ------------------------------ | -------------------- | ------------------------------------------- |
-| 47   | Primavera    | Show rooms                     | Primavera-371        | Closed                                      |
-| GP   | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
+| Plot | Building | Room | Photographs | Now |
+|---|---|---|---|---|
+| 48 | Pomone, Au Bon Marché | Hall with fountain and gallery, then salon, dining room, study and two small rooms behind ropes | Hall photograph (link only), official report IV, plates 30 and 31 | Walk in through the left door of the front |
+| 47 | Primavera | Show rooms | Primavera-371 | Closed |
+| GP | Grand Palais | Main hall under the glass roof | Search the catalogue | Not built. The doors are closed to visitors |
 
 ## Cours-la-Reine
 
@@ -32,7 +33,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | ---- | -------- | ----------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | 62   | Japon    | Rooms of the house                  | A46325, A46326, A46327S             | Garden can be walked, the house is closed                                                             |
 | 66   | Pologne  | Court, salon d'honneur, dining room | A73293, A45684S, A47182S            | Court, hallway and side rooms can be walked. Nobody can stand yet where A73293 and A45684S were taken |
-| 67   | Pays-Bas | Hall                                | A46196, A46197, pc-netherlands-hall | Closed                                                                                                |
+| 67   | Pays-Bas | Hall | RP-T-1979-231-E to H for the glass; the rest from an [article](https://bulletin.knob.nl/index.php/knob/article/download/vanThoor204/435/481), linked only | Open to visitors. Glass is Roland Holst’s own drawing, furniture and carpets are inferred |
 | 75   | Belgique | Dining room and hall                | A47244, pc-belgium-dining           | Closed                                                                                                |
 
 ## Italy and the outer pavilions
