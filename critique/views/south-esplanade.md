@@ -1354,6 +1354,37 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The ceiling on the right is bare grey vaulting with round pipes. The photograph has flat coffers with stepped mouldings, crossing beams and an ornamental band by the wall.
 
+## A46205
+
+**Horticulture** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46205.webp" width="300" alt="Photograph A46205"> |  |
+| Outline score |  |
+
+**release 20 with new signs, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The ground is smeared blue-grey asphalt with a narrow pavement. The photograph has pale, granular gravel, a deep forecourt and a kerb of worn, irregular stones.
+2. The carved border of the porch is melted lumps with black pits, and the mosaic is a blur. The photograph has crisp, continuous scrolling leaves and small tiles; the piers are one smooth cream tone.
+3. The shadow of the eave climbs the white wall in blurred rectangular steps, a plain drawing error.
+4. The photograph shows a broad roof slope of patchy, pale tiles on the right; the scene shows a thin sliver. The bulbs along the edge are too large and too far apart.
+5. The clipped trees are loose and leafy, the cones fat and blunt, and the white-flowering bushes are low mounds of large leaves. In the photograph they are tight, slim and pointed.
+6. The door glass is flat and opaque, the notice is blank, and the letters of NATIONALE are crushed together.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 flower panel and lettering | fail | fail | Melted lumps for carved leaves |
+| 02 porch and doors | fail | fail | Flat opaque door glass |
+| 03 roof edge and gable | fail | fail | Only a sliver of the roof slope |
+| 04 panelled wall and tile band | fail | fail | Stepped, blurred shadow |
+| 05 clipped shrubs at the right | fail | fail | Leafy mounds for white blossom |
+| 06 clipped shrubs at the left and kerb | fail | fail | Smeared asphalt for gravel |
+
+**Next:** The ground is smeared blue-grey asphalt with a narrow pavement. The photograph has pale, granular gravel, a deep forecourt and a kerb of worn, irregular stones.
+
 ## A46211S
 
 **Roubaix-Tourcoing · Gallery side** · matters 3 of 5

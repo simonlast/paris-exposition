@@ -17767,5 +17767,75 @@
    }
   ],
   "pictures": []
+ },
+ "A46205": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The ground is smeared blue-grey asphalt with a narrow pavement. The photograph has pale, granular gravel, a deep forecourt and a kerb of worn, irregular stones.",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release 20 with new signs",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The ground is smeared blue-grey asphalt with a narrow pavement. The photograph has pale, granular gravel, a deep forecourt and a kerb of worn, irregular stones.",
+     "The carved border of the porch is melted lumps with black pits, and the mosaic is a blur. The photograph has crisp, continuous scrolling leaves and small tiles; the piers are one smooth cream tone.",
+     "The shadow of the eave climbs the white wall in blurred rectangular steps, a plain drawing error.",
+     "The photograph shows a broad roof slope of patchy, pale tiles on the right; the scene shows a thin sliver. The bulbs along the edge are too large and too far apart.",
+     "The clipped trees are loose and leafy, the cones fat and blunt, and the white-flowering bushes are low mounds of large leaves. In the photograph they are tight, slim and pointed.",
+     "The door glass is flat and opaque, the notice is blank, and the letters of NATIONALE are crushed together."
+    ],
+    "holds": "",
+    "close": [
+     {
+      "name": "01 flower panel and lettering",
+      "real": false,
+      "true": false,
+      "worst": "Melted lumps for carved leaves"
+     },
+     {
+      "name": "02 porch and doors",
+      "real": false,
+      "true": false,
+      "worst": "Flat opaque door glass"
+     },
+     {
+      "name": "03 roof edge and gable",
+      "real": false,
+      "true": false,
+      "worst": "Only a sliver of the roof slope"
+     },
+     {
+      "name": "04 panelled wall and tile band",
+      "real": false,
+      "true": false,
+      "worst": "Stepped, blurred shadow"
+     },
+     {
+      "name": "05 clipped shrubs at the right",
+      "real": false,
+      "true": false,
+      "worst": "Leafy mounds for white blossom"
+     },
+     {
+      "name": "06 clipped shrubs at the left and kerb",
+      "real": false,
+      "true": false,
+      "worst": "Smeared asphalt for gravel"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
