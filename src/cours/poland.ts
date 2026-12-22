@@ -378,10 +378,10 @@ function hall(f: Form) {
     )
     // A square block over each column stops the beams, in both plates.
     f.use('oak', bog, f.vary(0.1))
-    const block = 0.19
+    const block = 0.235
     f.at(r * Math.sin(turn), 0, poland.tower + r * Math.cos(turn), ((k + 0.5) * 45 + 180) % 360, () =>
       f.worn(0.2, () =>
-        plank(f, [-block, block], [beam + 0.002, beam + 0.352], [-block, block], {
+        plank(f, [-block, block], [beam + 0.002, beam + 0.352], [-0.12, 0.3], {
           grain: 'y',
           round: 0.008,
         }),
@@ -415,6 +415,83 @@ function hall(f: Form) {
     })
   }
   f.at(0, 0, poland.tower, 0, () => hallFloor(f))
+  // Double doors stand open into the hall on the court side. Each photograph
+  // of the hall shows one leaf, A45684S nearly whole. Both fit the same width,
+  // place and angle.
+  f.at(0, 0, poland.tower, 0, () => {
+    f.use('oak', bog, f.vary(0.1))
+    for (const s of [-1, 1])
+      plank(
+        f,
+        [s * 1.085 - 0.125, s * 1.085 + 0.125],
+        [floor + 0.02, 3.32],
+        [wall - 0.07, wall + 0.05],
+        {
+          grain: 'y',
+          round: 0.004,
+          bow: 0,
+        },
+      )
+    plank(f, [-0.9602, 0.9602], [3.07, 3.32], [wall - 0.068, wall + 0.05], { round: 0.004, bow: 0 })
+  })
+  for (const s of [-1, 1])
+    f.at(s * 0.95, floor + 0.03, poland.tower + wall - 0.1, s > 0 ? ajar - 180 : -ajar, () => leaf(f))
+}
+const ajar = 97
+// One leaf from its hinge along x. Two lights with slanting bars rising from
+// the middle, twice, then two rows of plain panels.
+function leaf(f: Form) {
+  const [w, h, d] = [0.9, 2.68, 0.024]
+  const rows = [0.17, 0.72, 1.32, 1.93, h - 0.17]
+  const board = (x: number[], y: number[], grain: 'x' | 'y', z = d) => {
+    f.use('oak', bog, f.vary(0.12))
+    plank(f, [x[0], x[1]], [y[0], y[1]], [-z, z], { grain, round: 0.003 })
+  }
+  f.worn(0.65, () => {
+    for (const x of [0, w - 0.105]) board([x, x + 0.105], [0, h], 'y')
+    board([0.1052, w - 0.10502], [0, rows[0]], 'x', d - 0.001)
+    board([0.1052, w - 0.10502], [rows[4], h], 'x', d - 0.001)
+    for (const y of rows.slice(1, 4)) board([0.1052, w - 0.10502], [y - 0.014, y + 0.014], 'x', 0.017)
+    board([w / 2 - 0.014, w / 2 + 0.014], [rows[0], rows[4]], 'y', 0.016)
+  })
+  f.worn(0.35, () => {
+    for (const i of [0, 1]) board([0.105, w - 0.105], [rows[i], rows[i + 1]], 'y', 0.007)
+  })
+  for (const i of [2, 3])
+    for (const s of [-1, 1]) {
+      f.use('oak', bog, f.vary(0.12))
+      const [from, to]: XYZ[] = [
+        [w / 2, rows[i], 0],
+        [w / 2 + s * (w / 2 - 0.105), rows[i + 1], 0],
+      ]
+      f.board([to[0] - from[0], to[1] - from[1], 0], () => f.bar(from, to, 0.026, 0.028))
+    }
+  f.use('pane', 0xb9c2bd)
+  f.quad([0.105, rows[2], 0], [w - 0.105, rows[2], 0], [w - 0.105, rows[4], 0], [0.105, rows[4], 0])
+  // A turned nickel knob on either side.
+  f.use('metal', 0x96928a)
+  for (const s of [-1, 1]) knob(f, w - 0.055, 1.14, s * d, s)
+}
+// Rings of a turned knob, standing out along z.
+function knob(f: Form, x: number, y: number, z: number, s: number) {
+  const cut = [
+    [0, 0.031],
+    [0.006, 0.03],
+    [0.009, 0.013],
+    [0.03, 0.012],
+    [0.036, 0.024],
+    [0.047, 0.031],
+    [0.058, 0.027],
+    [0.063, 0.012],
+    [0.064, 0],
+  ]
+  const n = 18
+  const at = (i: number, j: number): XYZ => {
+    const a = (i * 2 * Math.PI * s) / n
+    return [x + cut[j][1] * Math.cos(a), y + cut[j][1] * Math.sin(a), z + s * cut[j][0]]
+  }
+  for (let j = 0; j < cut.length - 1; j++)
+    for (let i = 0; i < n; i++) f.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1))
 }
 // Boards of a wall are tongued into each other. Butted edges let light through.
 const seam = 0.0006
@@ -469,7 +546,7 @@ function column(f: Form, y0: number, y1: number) {
   f.board([0, 1, 0], () => {
     for (let i = 0; i < 8; i++) {
       const at = face(i, 0)
-      for (let k = 0; k < 12; k++) hollow(f, [-half, half], [level[k], level[k + 1]], 0.024, at)
+      for (let k = 0; k < 12; k++) hollow(f, [-half, half], [level[k], level[k + 1]], 0.031, at)
       const plain = (low: number, high: number, w = half, spot = at) =>
         f.quad(spot(-w, low, 0), spot(w, low, 0), spot(w, high, 0), spot(-w, high, 0))
       f.worn(0.2, () => plain(y0, y0 + 0.05))
@@ -594,10 +671,10 @@ function hallFloor(f: Form) {
   }
   type Field = { at: [number, number][]; lay: Laying }
   const strips = (colour: number, turn: number): Laying => ({ colour, turn, width: 0.068, length: 0.74 })
-  const pale = 0xb4a88f,
-    mid = 0x6b5c47,
-    brown = 0x52463a,
-    dark = 0x1a1c20
+  const pale = 0x9d937d,
+    mid = 0x6b5e4b,
+    brown = 0x594d40,
+    dark = 0x24272b
   const chequer: Laying = { colour: brown, turn: 45, width: 0.135, length: 0.135, chequer: true }
   // One eighth of the floor, from the x axis to the diagonal.
   const shapes: Field[] = [
@@ -1076,12 +1153,14 @@ function bench(f: Form) {
     oak()
     const rings: Ring[] = []
     const step = 0.082
-    for (let k = 10; k >= 0; k--)
-      rings.push(
-        k % 2
-          ? [seat + 0.82 - k * step, 0.057, 0.053, 0.024]
-          : [seat + 0.82 - k * step, 0.065, 0.061, 0.004],
-      )
+    // The end posts stay square up to the arm that is let into them.
+    const plain = Math.abs(x) > 1 ? 6 : 10
+    if (plain < 10) rings.push([seat, 0.056, 0.053, 0.004], [seat + 0.3, 0.056, 0.053, 0.004])
+    for (let k = plain; k >= 0; k--) {
+      const y = seat + 0.82 - k * step + (k && k < 10 ? 0.012 * (f.random() - 0.5) : 0)
+      const cut = 0.004 * f.random()
+      rings.push(k % 2 ? [y, 0.052 + cut, 0.049 + cut, 0.022] : [y, 0.063, 0.06, 0.004])
+    }
     whittled(f, x, 0.118, rings)
   }
   // Three back boards. Their edges curve in to leave an arch behind each post.
@@ -1118,7 +1197,7 @@ function bench(f: Form) {
     ])
     oak()
     f.worn(0.95, () =>
-      plank(f, [x - 0.058, x + 0.058], [seat + 0.265, seat + 0.297], [0.13, 0.605], {
+      plank(f, [x - 0.058, x + 0.058], [seat + 0.265, seat + 0.297], [0.105, 0.605], {
         grain: 'z',
         round: 0.006,
       }),
@@ -1248,7 +1327,7 @@ function eagle(f: Form) {
       [0.09, 0.74],
       [0.09, 0.34],
       [0.17, 0.2],
-      [0.13, 0.1],
+      [0.105, 0.1],
       [0.2, 0.05],
       [0.26, 0.09],
       [0.33, 0.03],
@@ -1433,7 +1512,7 @@ function court(f: Form) {
     )
     pose.push(
       [[0.0, 0.25, 0.0], [0.0, 0.03, 0.005], 0.1, 0.075],
-      [[0.13, 0.66, 0.02], [0.14, 0.38, 0.005], 0.024, 0.042],
+      [[0.105, 0.66, 0.02], [0.14, 0.38, 0.005], 0.024, 0.042],
       [[0.14, 0.38, 0.005], [0.06, 0.05, 0.01], 0.05, 0.05],
     )
     for (let i = 0; i < 3; i++)

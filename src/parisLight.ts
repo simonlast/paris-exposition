@@ -286,8 +286,8 @@ function exposure(id: string): {
     case 'A45684S':
       return {
         sun: paris(id < 'A4716' ? 272 : 280, 13),
-        haze: 0.97,
-        strength: 0.6,
+        haze: 0.7,
+        strength: 2.6,
         sky: 0.95,
         environment: 0.55,
         bounce: 1.8,
