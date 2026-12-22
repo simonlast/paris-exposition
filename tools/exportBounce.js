@@ -38,6 +38,7 @@ const painted = {
   'paris-houses': [0.34, 0.31, 0.26],
   'paris-streets': [0.27, 0.26, 0.23],
   'paris-trees': [0.05, 0.065, 0.025],
+  bedding: [0.05, 0.075, 0.025],
   'paris-hills': [0.1, 0.11, 0.07],
   monument: [0.38, 0.35, 0.29],
   horizon: [0.3, 0.28, 0.24],

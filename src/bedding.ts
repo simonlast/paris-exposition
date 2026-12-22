@@ -1353,6 +1353,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       mesh.geometry.setAttribute('dim', dim)
       mesh.receiveShadow = true
       mesh.userData.customFinish = true
+      // The offline bakes see the coarse level alone. Frames choose their own.
+      mesh.visible = i === levels.length - 1
       mesh.layers.set(closeCity)
       mesh.name = 'Bedding · ' + kind + ['', ' · middle', ' · distant'][i]
       scene.add(mesh)
