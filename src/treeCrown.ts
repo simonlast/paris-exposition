@@ -191,20 +191,36 @@ varying vec3 vCrown;
 varying float vBeam;
 #ifdef PULL
   uniform highp sampler2D blades;
+  uniform highp sampler2D trees;
+  uniform int bunches;
+  uniform float leafCount;
   attribute vec4 seat;
-  attribute float share;
 #else
   attribute vec4 leaf;
   attribute vec4 beam;
 #endif
 `
+// Bunches of one tree share its matrix, share of leaves and habit. As vertex
+// attributes these would step at a rate of their own for every level of detail,
+// and Chrome on a Mac would need another pipeline for each. A texture does not.
+const treeAt = `
+mat4 treeMatrix;
+float share;
+#define instanceMatrix treeMatrix
+`
+const treeStart = `
+  int tree=gl_InstanceID/bunches;
+  treeMatrix=mat4(texelFetch(trees,ivec2(0,tree),0),texelFetch(trees,ivec2(1,tree),0),texelFetch(trees,ivec2(2,tree),0),texelFetch(trees,ivec2(3,tree),0));
+  vec4 traits=texelFetch(trees,ivec2(4,tree),0);
+  share=traits.x;habit=traits.y;
+`
 const startNormal = `
   #ifdef PULL
-    int blade=(gl_InstanceID%PULL)*${bunch}+int(seat.x+.5);
+    int blade=(gl_InstanceID%bunches)*${bunch}+int(seat.x+.5);
     ivec2 cellAt=ivec2((blade&255)*3,blade>>8);
     vec4 b0=texelFetch(blades,cellAt,0), b1=texelFetch(blades,cellAt+ivec2(1,0),0), b2=texelFetch(blades,cellAt+ivec2(2,0),0);
     vec3 along=normalize(b1.xyz), sky=normalize(b2.xyz);
-    float rank=(float(blade)+.5)/LEAVES;
+    float rank=(float(blade)+.5)/leafCount;
     int w1=int(b1.w), w2=int(b2.w);
     vec4 beam=vec4(w1>>16,w2&63,(w2>>6)&63,w2>>12)/63.;
     vec4 leaf=vec4(float(w1&255)/255.,seat.y/100.,rank,float((w1>>8)&255)/255.);
@@ -267,11 +283,12 @@ const paint = `
   float outer=smoothstep(.3,.95,vLeaf.x);
   vec3 old=vec3(.036,.068,.027), young=vec3(.078,.122,.032);
   diffuseColor.rgb=mix(old,young,clamp(.18+.75*age+.3*outer,0.,1.));
-  diffuseColor.rgb*=1.+.35*smoothstep(.16,0.,vLeaf.y)*RIB;
-  #ifdef VEINS
+  diffuseColor.rgb*=1.+.35*smoothstep(.16,0.,vLeaf.y)*(roundness<.3?1.:0.);
+  {
     // Side veins leave the midrib in pairs, bend towards the tip and lie
     // sunken, so the lamina swells a little between them.
-    if(vLeaf.y<1.5){
+    if(veins==0.){}
+    else if(vLeaf.y<1.5){
       float vein=11.*(vLeaf.z-.12*vLeaf.y);
       float sharp=1.-smoothstep(.2,.6,fwidth(vein));
       float f=fract(vein), line=max(smoothstep(.1,.0,abs(f-.5)),smoothstep(.07,.02,vLeaf.y));
@@ -279,12 +296,12 @@ const paint = `
       // The rim is a little worn and dry by June.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,vLeaf.y));
     } else diffuseColor.rgb=vec3(.095,.11,.04);
-  #endif
+  }
   if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.062),.55);
 `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
-  normal=normalize(mix(normal,normalize(vCrown),ROUND));
+  normal=normalize(mix(normal,normalize(vCrown),roundness));
 `
 const light = `
   #include <lights_fragment_end>
@@ -304,29 +321,32 @@ const light = `
   reflectedLight.indirectDiffuse*=open*green;
   reflectedLight.indirectSpecular*=open*open*.7;
 `
-function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: { veins: boolean; map: T.DataTexture; batches: number; leaves: number }) {
+type Pull = { veins: boolean; map: T.DataTexture; trees: T.DataTexture; batches: number; leaves: number }
+function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: Pull) {
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
-  material.defines = {
-    ...material.defines,
-    ROUND: round.toFixed(3),
-    RIB: round < 0.3 ? '1.' : '0.',
-    ...(pull?.veins && { VEINS: '' }),
-    ...(pull && { PULL: pull.batches, LEAVES: pull.leaves.toFixed(1) }),
-  }
+  if (pull) material.defines = { ...material.defines, PULL: '' }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.crown = { value: crown }
-    if (pull) shader.uniforms.blades = { value: pull.map }
+    shader.uniforms.roundness = { value: round }
+    shader.uniforms.veins = { value: Number(pull?.veins ?? false) }
+    if (pull) {
+      shader.uniforms.blades = { value: pull.map }
+      shader.uniforms.trees = { value: pull.trees }
+      shader.uniforms.bunches = { value: pull.batches }
+      shader.uniforms.leafCount = { value: pull.leaves }
+    }
     shader.vertexShader =
       head +
-      treeHabit +
+      (pull ? treeHabit.replace('attribute float', 'float') : treeHabit) +
       shader.vertexShader
         .replace('#include <beginnormal_vertex>', startNormal)
         .replace('#include <begin_vertex>', begin)
+    if (pull) shader.vertexShader = shader.vertexShader.replace('void main() {', treeAt + 'void main() {\n' + treeStart)
     // Shadow passes have no normals to begin with.
     if (!shader.vertexShader.includes('vec3 objectNormal')) shader.vertexShader = shader.vertexShader.replace('mat3 place=', startNormal + 'mat3 place=')
     shader.fragmentShader =
-      'varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam;\n' +
+      'uniform float roundness, veins; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam;\n' +
       shader.fragmentShader
         .replace('#include <map_fragment>', paint)
         .replace('#include <normal_fragment_maps>', bend)
@@ -424,19 +444,16 @@ export function plantCrowns(
       last = to
       const per = Math.max(1, Math.floor(some / bunch))
       const geometry = bunchGeometry(shape(blade))
-      const share = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1, false, per)
-      share.setUsage(T.DynamicDrawUsage)
-      geometry.setAttribute('share', share)
-      const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1, false, per)
-      habits.setUsage(T.DynamicDrawUsage)
-      geometry.setAttribute('habit', habits)
-      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, batches: per, leaves: count, veins: blade === 'folded' }), sites.length)
+      // Matrix in four texels, then the share of leaves and the habit.
+      const trees = new T.DataTexture(new Float32Array(sites.length * 20), 5, sites.length, T.RGBAFormat, T.FloatType)
+      const leaves = new T.InstancedMesh(geometry, crownMaterial(clock, crown, round, { map, trees, batches: per, leaves: count, veins: blade === 'folded' }), sites.length)
       if (!limbs.has(wood)) limbs.set(wood, woodGeometry(tree, wood, coarse, skip))
       const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
-      const stemHabits = new T.InstancedBufferAttribute(habits.array, 1)
-      stemHabits.setUsage(T.DynamicDrawUsage)
-      stems.geometry.setAttribute('habit', stemHabits)
+      const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
+      habits.setUsage(T.DynamicDrawUsage)
+      stems.geometry.setAttribute('habit', habits)
       leaves.instanceMatrix.meshPerAttribute = per
+      leaves.userData.trees = trees
       stems.instanceMatrix.array = leaves.instanceMatrix.array
       for (const mesh of [stems, leaves]) {
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -451,7 +468,7 @@ export function plantCrowns(
       }
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
-      return { leaves, stems, share, habits: [habits, stemHabits], slots: new Array<T.Matrix4 | undefined>(sites.length) }
+      return { leaves, stems, trees, habits, slots: new Array<T.Matrix4 | undefined>(sites.length) }
     })
     const blocks = new Map<string, Site[]>()
     for (const site of sites) {
@@ -497,25 +514,27 @@ export function plantCrowns(
         // From the ground, the edge of a grove hides most of what is behind.
         const distance = deep && eye.y < 8 ? actual * T.MathUtils.lerp(1, 5, T.MathUtils.smoothstep(actual, 25, 60)) : actual
         const i = crownLevels.findIndex(({ to }) => distance <= to)
-        const { leaves, share, habits, slots } = batches[i]
+        const { stems, trees, habits, slots } = batches[i]
+        const row = trees.image.data as Float32Array
         const slot = counts[i]++
         if (slots[slot] !== matrix) {
           slots[slot] = matrix
-          leaves.setMatrixAt(slot, matrix)
-          habits[0].array[slot] = habit
+          stems.setMatrixAt(slot, matrix)
+          matrix.toArray(row, slot * 20)
+          habits.array[slot] = row[slot * 20 + 17] = habit
           moved[i] = true
         }
         const f = Math.fround(crownShare(distance))
-        if (share.getX(slot) !== f) {
-          share.setX(slot, f)
-          share.needsUpdate = true
+        if (row[slot * 20 + 16] !== f) {
+          row[slot * 20 + 16] = f
+          trees.needsUpdate = true
         }
       }
-      for (const [i, { leaves, stems, habits }] of batches.entries()) {
+      for (const [i, { leaves, stems, trees, habits }] of batches.entries()) {
         stems.count = counts[i]
         leaves.count = counts[i] * leaves.instanceMatrix.meshPerAttribute
         leaves.visible = stems.visible = counts[i] > 0
-        if (moved[i]) for (const a of [leaves.instanceMatrix, stems.instanceMatrix, ...habits]) a.needsUpdate = true
+        if (moved[i]) for (const a of [stems.instanceMatrix, habits, trees]) a.needsUpdate = true
       }
     }
   }
