@@ -207,6 +207,17 @@ function exposure(id: string) {
       return { sun: paris(262, 9.6), haze: 0.45, strength: 4.6, sky: 0.86, environment: 0.7 }
     case 'A47092S':
       return { sun: paris(264, 9.6), haze: 0.5, strength: 4.2, sky: 0.86, environment: 0.7 }
+    // The two avenue plates are so exposed that sunlit and shaded plaster are
+    // both white, so the hour is chosen to graze the carving. A46211S has the
+    // morning sun of its shadows, and A47973 the portal still in shade.
+    case 'A46200':
+      return { sun: paris(249, 13.2), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A46211S':
+      return { sun: paris(249, 9.8), haze: 0.62, strength: 4, sky: 0.86, environment: 0.7 }
+    case 'A46213S':
+      return { sun: paris(249, 13.3), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
+    case 'A47973':
+      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2 }
     case 'A47970':
       return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':

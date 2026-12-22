@@ -478,7 +478,9 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       // garden at (7.7,142) nor one beside the fluted west end at x395.
       if ((s > 0 && z === 142) || (s < 0 && z === 94)) continue
       // The avenue south of the Sèvres court has its own concrete posts.
-      if (z < 244)
+      // One stood by the door of Studium Louvre, clear of the road (A45560S).
+      if (z === 219 && s < 0) lamp(-20.5, 223, 6.3, 0, true)
+      else if (z < 244)
         lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {

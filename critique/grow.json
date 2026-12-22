@@ -125,13 +125,6 @@
    "owner": "Cours-la-Reine"
   },
   {
-   "id": "A46200",
-   "score": 86,
-   "guess": "x 0, z 370, looking north-east (yaw 45). Good: wine tower behind, corner of Nancy at right, metalwork pavilion at left",
-   "why": "Roubaix and Tourcoing in colour, with its neighbours and flower bed. No view of it is located yet",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A45402",
    "score": 86,
    "guess": "x 315, z -158, yaw 0, looking north along the arcade. Rough: same arcade as A45671S, seen from its far end by the well",
@@ -143,13 +136,6 @@
    "score": 86,
    "guess": "x 0, z 745, about 30 m up, looking north (yaw 0). Good: the spacing of the near and far pairs of wine towers gives the distance. The camera stands south of the built site but looks into it",
    "why": "The south front of the Cour des Métiers and the whole axis; no located photograph shows either",
-   "owner": "South esplanade"
-  },
-  {
-   "id": "A46213S",
-   "score": 85,
-   "guess": "x 5, z 404, looking north-east (yaw 37). Good: the north-east tower at left and the Nancy doorway",
-   "why": "Nancy pavilion from the avenue, with the tower for scale. No view of it is located yet",
    "owner": "South esplanade"
   },
   {
@@ -391,13 +377,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A46211S",
-   "score": 72,
-   "guess": "x 37, z 336, looking south-south-west (yaw 213). Fair: Nancy drum at left, brick gable at right",
-   "why": "Back of Roubaix from the French gallery side, with exact brick courses",
-   "owner": "South esplanade"
-  },
-  {
    "id": "A47208",
    "score": 72,
    "guess": "x 8, z 304, looking north-west (yaw -34). Fair: the Louvre roof shows over the west pavilion",
@@ -417,13 +396,6 @@
    "guess": "High in the air, about x -150, z -600, looking south and a little east (yaw 165). Rough: bridge at lower left, Pont des Invalides at lower right",
    "why": "Whole site from the north in October, with the left-bank quay, the round building beyond the barges and the toy village. A layout check",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47973",
-   "score": 71,
-   "guess": "x 4, z 390, looking east (yaw 90). Good: square on to the doorway",
-   "why": "Close view of the Nancy entrance: frieze, fluted columns and fountain inside",
-   "owner": "South esplanade"
   },
   {
    "id": "A45540S",

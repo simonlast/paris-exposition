@@ -259,6 +259,15 @@ function plain(
       return [bar(h * 0.42)]
     case '.':
       return [rect(0, 0, s, s)]
+    case ',':
+      return [
+        [
+          [0, -s],
+          [s, 0],
+          [s, s],
+          [0, s],
+        ],
+      ]
     case '·':
       return [rect((w - s) / 2, h * 0.42, (w + s) / 2, h * 0.42 + s)]
   }

@@ -12,6 +12,7 @@ import { britishCrown } from './britishCrown.ts'
 import { britishSide } from './britishSide.ts'
 import { britishLantern } from './britishLantern.ts'
 import * as T from 'three'
+import { paleShadow } from './south/cathedralGlass.ts'
 import type { Finishes } from './streetMaterials'
 import { bridgeLights } from './bridgeLights'
 import { coursLaReine } from './cours/index.ts'
@@ -124,6 +125,7 @@ export function pavilions(
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   })
+  const amberShadow = paleShadow()
   let canopy: ReturnType<typeof canopyFinish> | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
@@ -158,6 +160,16 @@ export function pavilions(
     }
     if (name === 'patterned brick') {
       obj.material = finishes.brick
+      return
+    }
+    if (name === 'esplanade lifts') {
+      obj.material = finishes.lifts
+      return
+    }
+    if (name === 'cathedral glass') {
+      obj.material = finishes.amber
+      obj.customDepthMaterial = amberShadow
+      obj.userData.customFinish = true
       return
     }
     if (name === 'gallery marble') {
