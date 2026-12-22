@@ -902,6 +902,38 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The heavy roof of chestnut leaves over the upper half of the photograph is missing, so the tower and upper arcade stand bare
 
+## A46203S
+
+**Flower bed with the glazed elephants** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46203S.webp" width="300" alt="Photograph A46203S"> |  |
+| Outline score |  |
+
+**release 25, round 1: 3 of 4 off**
+
+layout 1.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The four elephants are smooth balloons with grey streaks laid over them; the photograph's have a browband, cut folds, large flat ears, a saddlecloth with a border and glaze that runs with the form
+2. The ring of dark leaves is glossy, pointed and orange-brown; the photograph has a dense, matte, plum-purple mound of small round leaves
+3. The geraniums stop in a level band with equal orange balls; the photograph's broad round leaves trail over the dark ring and the kerb, with fewer flowers
+4. The carp are polygon toys with flat fins and a white stick in the mouth, the vase a blurred picture on a smooth body, its pedestal too wide with shallow panels
+5. The panels round the door are pale and spongy; the photograph has gilt scrollwork on a smooth dark field
+6. Kerb and pier are smooth pink-tan, the gravel a smear without loose stones at the edge
+7. Black shards of leaf float in front of the kerb
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 front elephant | fail | fail | camouflage dashes for glaze |
+| 02 vase, pedestal and carp | fail | fail | polygon carp |
+| 03 geraniums and dark skirt | fail | fail | orange-brown blades |
+| 04 right elephant and lamp | fail | fail | hose for a trunk |
+| 05 door case | fail | fail | spongy panels |
+| 06 kerb and gravel | fail | fail | pink plastic kerb |
+
+**Next:** The four elephants are smooth balloons with grey streaks laid over them; the photograph's have a browband, cut folds, large flat ears, a saddlecloth with a border and glaze that runs with the form
+
 ## A48006S
 
 **Algeria** · matters 3 of 5

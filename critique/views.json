@@ -20155,5 +20155,76 @@
    }
   ],
   "pictures": []
+ },
+ "A46203S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The four elephants are smooth balloons with grey streaks laid over them; the photograph's have a browband, cut folds, large flat ears, a saddlecloth with a border and glaze that runs with the form",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-25",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 1.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The four elephants are smooth balloons with grey streaks laid over them; the photograph's have a browband, cut folds, large flat ears, a saddlecloth with a border and glaze that runs with the form",
+     "The ring of dark leaves is glossy, pointed and orange-brown; the photograph has a dense, matte, plum-purple mound of small round leaves",
+     "The geraniums stop in a level band with equal orange balls; the photograph's broad round leaves trail over the dark ring and the kerb, with fewer flowers",
+     "The carp are polygon toys with flat fins and a white stick in the mouth, the vase a blurred picture on a smooth body, its pedestal too wide with shallow panels",
+     "The panels round the door are pale and spongy; the photograph has gilt scrollwork on a smooth dark field",
+     "Kerb and pier are smooth pink-tan, the gravel a smear without loose stones at the edge",
+     "Black shards of leaf float in front of the kerb"
+    ],
+    "holds": "Bed, four elephants with their pots, vase with carp, door case, lamp and trees stand exactly where the photograph has them, in warm sun and shade",
+    "close": [
+     {
+      "name": "01 front elephant",
+      "real": false,
+      "true": false,
+      "worst": "camouflage dashes for glaze"
+     },
+     {
+      "name": "02 vase, pedestal and carp",
+      "real": false,
+      "true": false,
+      "worst": "polygon carp"
+     },
+     {
+      "name": "03 geraniums and dark skirt",
+      "real": false,
+      "true": false,
+      "worst": "orange-brown blades"
+     },
+     {
+      "name": "04 right elephant and lamp",
+      "real": false,
+      "true": false,
+      "worst": "hose for a trunk"
+     },
+     {
+      "name": "05 door case",
+      "real": false,
+      "true": false,
+      "worst": "spongy panels"
+     },
+     {
+      "name": "06 kerb and gravel",
+      "real": false,
+      "true": false,
+      "worst": "pink plastic kerb"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
