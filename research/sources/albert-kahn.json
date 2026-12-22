@@ -1471,12 +1471,14 @@
    "44"
   ],
   "files": [
+   "sculpture/clichy-marble-normal.webp",
+   "sculpture/clichy-marble-shade.webp",
+   "sculpture/clichy-marble-tone.webp",
+   "sculpture/clichy-marble.bin",
    "sculpture/clichy-sword-normal.webp",
    "sculpture/clichy-sword-shade.webp",
    "sculpture/clichy-sword-tone.webp",
-   "sculpture/clichy-sword.bin",
-   "sculpture/court-fountain-normal.webp",
-   "sculpture/court-fountain-shade.webp"
+   "sculpture/clichy-sword.bin"
   ]
  },
  "A45569S": {
@@ -3235,6 +3237,12 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/a75989c23a8d9664cae37e1934f622ca",
   "supports": [
    "65"
+  ],
+  "files": [
+   "sculpture/sweden-triton-normal.webp",
+   "sculpture/sweden-triton-shade.webp",
+   "sculpture/sweden-triton-tone.webp",
+   "sculpture/sweden-triton.bin"
   ]
  },
  "A46148S": {

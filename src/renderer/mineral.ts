@@ -1,7 +1,10 @@
 import * as T from 'three'
 import { groundPars, hexTiling, layer } from '../ground/tiling.ts'
+import { dustRoad } from '../ground/dust.ts'
 import { flagCourt, gravelCourt, sandCourt, slabCourt, villageCourt } from '../ground/layout.ts'
+import { walks } from '../outer/clubPlan.ts'
 import type { GroundTextures } from '../ground/textures.ts'
+import { basin, fit, garden } from '../south/sevresSites.ts'
 
 // Flagstones in uneven courses, laid by hand: no two of a length, each with
 // its own tone, worn edges and dirt packed in the joints (A47096S).
@@ -37,6 +40,8 @@ ${flags}
             float smoothed=footway(surfacePoint.xz,zone.x,midWear.b);
             vec2 yard=mat2(.995,.0995,-.0995,.995)*(surfacePoint.xz-vec2(${gravelCourt.x.toFixed(2)},${gravelCourt.z.toFixed(2)}));
             bool raked=all(lessThan(abs(yard),vec2(${gravelCourt.long.toFixed(2)},${gravelCourt.wide.toFixed(2)})));
+            ${walks('surfacePoint.xz')}
+            if(clubWalk>.5) raked=true;
             if(raked) smoothed=0.;
             float patio=${sandCourt.reach.toFixed(2)}-distance(surfacePoint.xz,vec2(${sandCourt.x.toFixed(2)},clamp(surfacePoint.z,${sandCourt.from.toFixed(2)},${sandCourt.to.toFixed(2)})))+.3*(midWear.b-.5);
             patio=smoothstep(-.12,.12,patio);
@@ -67,7 +72,17 @@ ${flags}
             cement=g;
             }
             if(smoothed<1.){
-            // Stabilised sand where people walk, loose gravel at the margins.
+            // Walks are the same dust and stones as the road, sieved finer and
+            // trodden a little darker (A45446S, A45594S, A45595S, A45557S).
+            if(!raked&&patio<1.){
+              Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06);
+              earth.colour=walk_.colour*vec3(.825,.805,.78)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
+              // The walk before the French gallery lay darkest.
+              earth.colour*=1.-.12*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
+              groundSun=walk_.sun;
+            }
+            // Raked gravel, and the sand of the Dutch court.
+            if(raked||patio>0.){
             float loose=smoothstep(.4,1.,drift+.22*smoothstep(3.,8.,zone.x)-.06);
             if(raked) loose=1.;
             loose*=1.-patio;
@@ -99,27 +114,17 @@ ${flags}
             if(raked){
               float speck=dot(g.colour,vec3(.33))/.35;
               g.colour=vec3(.5,.455,.385)*clamp(1.+1.7*(speck-1.),.3,1.7);
-            }
-            g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
-            if(!raked){
-              // Trodden gravel is a mid grey, darker than the paving beside it, and
-              // pitted by heels (A45594S, A45595S, A45557S).
-              float trodden=(1.-patio)*(1.-smoothstep(0.,.3,smoothed)), px=length(fwidth(p));
-              g.colour*=mix(vec3(1.),vec3(.76,.78,.82),trodden);
-              // The walk before the French gallery lay darkest.
-              g.colour*=1.-.16*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
-              // Each size is left out where it has faded from sight.
-              if(px<.11&&trodden>0.){
-                vec3 pits=heelMarks(p)*vec3(1.15,1.15,.5)*(1.-smoothstep(.03,.11,px))*(.4+.8*midWear.g);
-                // Clods and toe marks, under half the size, in drifts.
-                if(px<.05) pits+=heelMarks(p.yx*2.7+9.4).yxz*(1.-smoothstep(.014,.05,px))*(.35+1.1*midWear.b);
-                pits*=trodden;
-                g.tilt+=pits.xy;
-                g.colour*=1.-.42*clamp(pits.z,-.5,1.);
-                if(px<.03) g.colour=mix(g.colour,vec3(.56,.53,.47),.85*paleStone(p,px)*trodden*(1.-smoothstep(.006,.03,px)));
+              // The walk before the club lay in fine gravel, and city.ts carries it on.
+              if(clubWalk>.5){
+                // Same stones, same tones, so that the two grounds meet without a seam.
+                g=hexGround(p,dx,dy,GRAVEL);
+                g.colour*=vec3(.5,.44,.35)*(1.04+.12*drift)/vec3(.385,.347,.285);
               }
             }
-            earth=g;
+            g.colour*=mix(vec3(1.),vec3(.93,.76,.6),patio);
+            if(raked||patio>=1.) earth=g;
+            else { earth.colour=mix(earth.colour,g.colour,patio); earth.tilt=mix(earth.tilt,g.tilt,patio); earth.height=mix(earth.height,g.height,patio); }
+            }
             }
             if(smoothed<=0.) g=earth;
             else if(smoothed>=1.) g=cement;
@@ -182,33 +187,45 @@ const slabs = `
               g.tilt=mix(g.tilt,rubble.tilt*.8,bare); g.height=mix(g.height,rubble.height,bare); groundRough=mix(groundRough,.94,bare);
             }`
 
-// Dents and small heaps about the size of a heel, one to a cell of 17 cm, each
-// with its own place, size and depth. Slope in xy, depth in z. And pale stones
-// of one to two centimetres, scattered few and far between.
-const trampled = `
+// Footway slabs of the streets beside the esplanade, a little under a metre
+// square. The courses run along the esplanade, their joints staggered (A47114).
+const footwaySlabs = `
+            vec2 bed=vec2(p.x/.9,p.y/.86), row=vec2(floor(bed.x),0.);
+            bed.y+=.5*row.x+.22*sin(row.x*2.7); row.y=floor(bed.y);
+            vec2 part=fract(bed), gap=min(part,1.-part)*vec2(.9,.86);
+            vec2 turn=vec2(kerbDice(row.x*7.1+row.y*3.7),kerbDice(row.x*1.9+row.y*11.3));
+            vec2 q=p+turn*3.;
+            g=hexGround(q,dx,dy,GRANITE);
+            float fw=max(length(vec2(length(dx),length(dy)))*.7,.0005), seen=1.-smoothstep(.15,.6,fw);
+            float worn_=.005*midWear.r+.001;
+            float joint=(1.-smoothstep(worn_,worn_+.004+fw,min(gap.x,gap.y)))*min(1.,.022/max(fw,.022));
+            // Behind the kerb runs one open joint.
+            joint=max(joint,(1.-smoothstep(10.308,10.314+fw,out_))*min(1.,.024/max(fw,.012)));
+            // Corners are knocked off here and there.
+            joint=max(joint,step(.72,turn.y)*(1.-smoothstep(.02,.05,length(gap)+.05*(midWear.g-.5)))*seen);
+            g.colour=mix(vec3(.37,.355,.325),g.colour,.4)*mix(1.,.9+.18*turn.x,seen);
+            // Rain leaves the slabs a little darker along their joints, and feet pale in the middle.
+            g.colour*=1.-.12*seen*(1.-smoothstep(.0,.16,min(gap.x,gap.y)))*(.5+midWear.b);
+            // Spills, soot and trodden dust, darkest by the wall and the kerb.
+            vec4 spill=texture2D(wearMap,p*.21+.61);
+            g.colour*=.8+.24*slowWear.b+.14*midWear.g;
+            g.colour*=1.-.24*smoothstep(.56,.82,spill.b*.7+spill.r*.3)-.16*smoothstep(.56,.7,midWear.r);
+            g.colour*=1.-.2*(1.-smoothstep(10.3,10.75,out_+.3*(spill.g-.5)));
+            g.colour*=1.-.76*joint;
+            // Each slab has settled by itself.
+            g.tilt=g.tilt*.45+.018*(turn-.5)*seen;
+            groundRough=.88;`
+
+const wheelMarks = `
+// Metres to the nearest kerb, below nought on the road. The round step of the
+// Sèvres basin stands in the road too, with a half disc before each arch.
+float kerbFoot(vec2 at,float kerb){
+  vec2 q=abs(at-vec2(${fit.x.toFixed(2)},${(fit.z + fit.scale * (basin.z - garden.z)).toFixed(2)}));
+  return max(kerb,-min(length(q)-${(fit.scale * basin.kerb).toFixed(3)},length(q-${(fit.scale * basin.ring * Math.SQRT1_2).toFixed(3)})-${(fit.scale * basin.disc).toFixed(3)}));
+}
 vec3 dice3(vec2 c){
   vec3 q=fract(c.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);
   return fract((q.xxy+q.yzz)*q.zyx);
-}
-vec3 heelMarks(vec2 at){
-  vec2 p=at/.17, base=floor(p-.5); vec3 sum=vec3(0.);
-  for(int i=0;i<4;i++){
-    vec2 cell=base+vec2(i&1,i>>1);
-    vec3 roll=dice3(cell), more=dice3(cell+71.7);
-    vec2 d=p-cell-.5-.7*(roll.xy-.5);
-    float turn=6.283*more.x, c=cos(turn), s=sin(turn);
-    vec2 long_=vec2(c,s); d-=long_*dot(d,long_)*mix(.05,.55,more.y);
-    float r=mix(.16,.42,roll.z*roll.z), q=dot(d,d)/(r*r), e=exp(-q*q);
-    float deep=(more.z>.3?1.:-.6)*mix(.3,1.,more.y);
-    sum+=deep*e*vec3(-.8*q*d/r,1.);
-  }
-  return sum;
-}
-float paleStone(vec2 at,float px){
-  vec2 p=at/.21, cell=floor(p); vec3 roll=dice3(cell+13.3);
-  if(roll.z>.34) return 0.;
-  float r=mix(.022,.055,fract(roll.z*17.)); vec2 d=p-cell-.15-.7*roll.xy; d.x*=1.35;
-  return 1.-smoothstep(.8*r,r+px*2.4,length(d));
 }
 // Pale lines left by tyres on dry dust, about 10 cm wide and in pairs. Measured
 // on A45486 and A45522S laid flat: they run nearly along the road, wander, and
@@ -263,13 +280,13 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         #include <begin_vertex>
         surfacePoint=(modelMatrix*${instanced ? 'instanceMatrix*' : ''}vec4(position,1.)).xyz;
         ${edge ? 'surfacePoint.y=position.y;' : ''}
-        ${border ? 'course=strip*vec4(1.,.001,1./16384.,1./16384.);' : ''}`,
+        ${border ? 'course=strip*vec4(1./16.,.001,1./16384.,1./16384.);' : ''}`,
       )
     s.fragmentShader =
       `varying vec3 surfacePoint;
       ${border ? 'varying vec4 course;float kerbDice(float n){return fract(sin(n*78.233)*437.58);}' : ''}
       ${deck ? 'uniform bool walk;' : ''}
-      ${groundPars}${hexTiling}${trampled}
+      ${groundPars}${hexTiling}${dustRoad}${wheelMarks}
       // Filled before the material stages below read it.
       vec3 groundTilt; float groundRough, groundSun, groundCavity;
       const int ASPHALT=${layer('asphalt')},GRAVEL=${layer('gravel')},SAND=${layer('sand')},SETTS=${layer('setts')},GRANITE=${layer('granite')};
@@ -357,7 +374,19 @@ ${village}
             g.colour=mix(g.colour,vec3(.47,.44,.385)*(.85+.3*midWear.b),sand*face);
             g.colour*=1.-.62*crack;
             g.tilt=course.zw*g.tilt.x*.6;
+            // Dust and grit from the road lie on the top in thin uneven drifts,
+            // thickest at the back joint, where the walk spills over it.
+            float top=smoothstep(.1,.115,surfacePoint.y)+step(surfacePoint.y,.03)*step(.02,out_);
+            float spill=(.35*smoothstep(.12,.3,out_)+.75*smoothstep(.5,.8,.6*midWear.g+.4*texture2D(wearMap,surfacePoint.xz*.61).b))*min(top,1.);
+            if(spill>.02){
+              Ground grit=hexGround(p,dx,dy,STONES);
+              float lies=smoothstep(-.12,.12,grit.height-1.+.8*spill);
+              g.colour=mix(g.colour,dustTone*(.45+.55*grit.colour/.4),.8*lies);
+              g.tilt=mix(g.tilt,grit.tilt*.8,lies);
+            }
             groundRough=.8;
+          } else if(out_>10.) {
+${footwaySlabs}
           } else {
 ${soil}
           }`
@@ -412,8 +441,7 @@ ${slabs}
                 : ''
             }
           } else if(paved>.5){
-            ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT); else ' : ''}g=plainGround(p,dx,dy,ASPHALT);
-                        float track=traffic.r-.5;
+            ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT);' : ''}
             ${
               deck
                 ? `if(walk){
@@ -423,28 +451,17 @@ ${slabs}
             } else {`
                 : '{'
             }
-            // Dry roads were as pale as the pavements (A45486, A47154, A47967S).
-            // Packed dust covers the asphalt and thins in streaks along the
-            // traffic. Wheels leave faint pale and dark lines.
-            float grain=dot(g.colour,vec3(.33))*20.;
-            vec3 dust=vec3(.33,.3,.253)*(.62+.38*min(grain,2.));
-            float cover=clamp(.6+.5*traffic.g+.3*(midWear.b-.5)+.25*track,0.,1.);
-            g.colour=mix(g.colour*1.5,dust,cover*.94);
-            // The dust itself is even. Tone varies slowly and little.
-            g.colour*=(1.+.12*track)*(.87+.1*traffic.g+.07*midWear.g+.1*slowWear.g);
-            // Asphalt shows faintly where the dust is thin (A45486).
+            // Dry roads were as pale as the pavements (A45486, A47154, A47967S). Loose
+            // stone gathers against the kerb.
+            float verge_=${bank ? 'smoothstep(-.7,-.06,kerbFoot(surfacePoint.xz,zone.x))' : '0.'};
+            Dusty road=dusty(p,lane,dx,dy,sunLean,.3*verge_);
+            g.colour=road.colour*(.94+.12*slowWear.g); g.tilt=road.tilt; g.height=1.; groundSun=road.sun;
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
                 ? `float rolled=(1.-smoothstep(-92.,-74.,surfacePoint.z+7.*(midWear.b-.5)))*smoothstep(-163.,-149.,surfacePoint.z+7.*(midWear.b-.5));
-            if(rolled>0.){
-              Ground stones=plainGround(p*1.3,dx*1.3,dy*1.3,GRAVEL);
-              // Pale limestone. Stretch the contrast between stones.
-              vec3 lime=vec3(.53,.48,.4);
-              float speck=dot(stones.colour,vec3(.33))/.385;
-              g.colour=mix(g.colour,lime*clamp(1.+1.5*(speck-1.),.35,1.5)*(.96+.16*(traffic.g-.5)),rolled);
-              g.tilt=mix(g.tilt,stones.tilt*.45,rolled); g.height=mix(g.height,.6,rolled);
-            }`
+            // The warm, pale stone of the square lies in the same dust.
+            g.colour*=mix(vec3(1.),vec3(1.1,1.045,.955),rolled);`
                 : ''
             }
             ${
@@ -456,31 +473,26 @@ ${slabs}
             vec4 along=texture2D(wearMap,mat2(.82,.57,-.57,.82)*surfacePoint.xz*.021+.17);
             along.rb=.5+.5*sin(surfacePoint.xz*mat2(.113,.071,-.093,.157)+.8*sin(surfacePoint.zx*.049));
             float wheels=wheelLines(-zone.x,along,length(fwidth(surfacePoint.xz)));
-            g.colour*=1.-.2*wheels;
+            g.colour*=1.-.14*wheels*(.4+1.2*road.loose);
             // Round the southern garden traffic runs north to south on every side.
             bool east=abs(surfacePoint.x)>14.&&surfacePoint.z<200.;
             float turn_=surfacePoint.z<200.?smoothstep(.3,2.5,abs(abs(surfacePoint.x)-14.)):1.;
             vec2 sx=dFdx(surfacePoint.xz), sy=dFdy(surfacePoint.xz);
             if(east){ sx=vec2(sx.y+.1*sx.x,sx.x); sy=vec2(sy.y+.1*sy.x,sy.x); }
-            g.colour*=1.+.12*turn_*tyreTracks(east?vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x):surfacePoint.xz,sx,sy);`
+            float tracks=turn_*tyreTracks(east?vec2(surfacePoint.z+.1*surfacePoint.x,surfacePoint.x):surfacePoint.xz,sx,sy);
+            g.colour*=1.+.12*(1.3-road.loose)*tracks;
+            // Tyres press a few millimetres into the dust, so one lip of a track
+            // is lit and the other shaded (753).
+            float rut=wheels+.8*tracks, det=dx.x*dy.y-dx.y*dy.x;
+            vec2 across=vec2(dFdx(rut),dFdy(rut));
+            vec2 slope=vec2(across.x*dy.y-across.y*dx.y,across.y*dx.x-across.x*dy.x)/(abs(det)<1e-9?1e-9:det);
+            g.tilt+=clamp(.007*slope,-.35,.35)*(1.-smoothstep(.012,.05,length(dx)+length(dy)));
+            // Behind the main gate the road was tarred, half as pale as the
+            // pavements (A46137S, A-144_0025).
+            g.colour*=mix(vec3(1.),vec3(.56,.56,.57),smoothstep(-162.,-170.,surfacePoint.z)*step(-60.,surfacePoint.x)*step(surfacePoint.x,60.));`
                 : ''
             }
-            // Dust lies thicker here and thinner there, without an edge. Close by there
-            // are shallow scuffs and small pale stones (753, A45520S). The crisp dark
-            // patches in A45486 are damp left by the hose, and this road is dry.
-            float px=length(fwidth(surfacePoint.xz));
-            float thin=texture2D(wearMap,lane*vec2(.047,.0113)+.71).b*.6+slowWear.r*.25+midWear.b*.15;
-            g.colour*=1.03-.1*smoothstep(.35,.8,thin);
-            if(px<.05){
-              vec3 pits=heelMarks(surfacePoint.zx*4.3)*(1.-smoothstep(.008,.03,px))*smoothstep(.3,.7,midWear.g);
-              g.tilt+=.5*pits.yx; g.colour*=1.-.13*clamp(pits.z,-.5,1.);
-              float stones=max(paleStone(surfacePoint.xz*.62,px*.62),paleStone(surfacePoint.zx*1.1+3.7,px*1.1));
-              g.colour*=1.+.5*stones*(1.-smoothstep(.015,.05,px))*smoothstep(.2,.6,midWear.b);
-            }
-            float torn=traffic.g*.6+midWear.g*.34+.12*g.height;
-            g.colour*=mix(.92,1.,smoothstep(.2,.44,torn));
-            g.tilt*=.75;
-            groundRough=.93-.12*abs(track);
+            groundRough=.94;
             }
           } else {
 ${soil}
@@ -489,17 +501,17 @@ ${soil}
         ${
           bank || deck
             ? `
-          float kerbside=${bank ? 'zone.x' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
+          float kerbside=${bank ? 'kerbFoot(surfacePoint.xz,zone.x)' : `abs(surfacePoint.x)-${gutterX.toFixed(4)}`};
           float channel=paved*smoothstep(-.75,-.1,kerbside);
           ${deck ? 'if(walk) channel=0.;' : ''}
           // Dust and dirt gather against the kerb, in a line of uneven width with
           // loose grit in it.
           if(channel>0.){
             vec4 swept=texture2D(wearMap,surfacePoint.xz*.43+.31), grit=texture2D(wearMap,surfacePoint.xz*3.7);
-            float wide=.1+.42*swept.b;
+            float wide=.08+.26*swept.b;
             float dirt=1.-smoothstep(.3*wide,wide,-kerbside+.12*(grit.b-.5));
             g.colour*=1.-.12*channel;
-            g.colour=mix(g.colour,vec3(.2,.172,.132)*(.7+.6*grit.g),dirt*(.45+.4*swept.g)*paved);
+            g.colour=mix(g.colour,vec3(.25,.225,.185)*(.7+.6*grit.g),dirt*(.35+.4*swept.g)*paved);
           }`
             : ''
         }

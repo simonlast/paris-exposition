@@ -1,4 +1,4 @@
-import { Form, letters, type XYZ } from '../cours/form.ts'
+import { Form, type XYZ } from '../cours/form.ts'
 import { arm, brick, course, door, flare, half, head, high, light, low, nosing, sill, stair } from './danemarkPlan.ts'
 
 // The Danish pavilion by Kay Fisker: a tall cross with four low blocks in its corners, all in
@@ -117,9 +117,6 @@ function east(f: Form) {
     f.use('wood', 0x35291f)
     f.box(0, over, z + 0.02, 2 * door.half, 0.06, 0.06, 0.006)
     for (const s of [-1, 1]) f.box(s * (door.half - 0.04), b, z + 0.02, 0.08, t - b, 0.06, 0.006)
-    // The name in one course of the low block, where the plate shows small dark letters.
-    f.use('metal', 0x3b3632)
-    letters(f, 'DANEMARK', 3.74, 18.5 * course - 0.035, 0.012, 1.2, 0.125, 0.021, 0.014)
     // Small plate at the height of the eye.
     f.use('metal', 0xd8d2c2)
     f.box(4.98, 11 * course + 0.005, 0.012, 0.27, 0.1, 0.012, 0.004)

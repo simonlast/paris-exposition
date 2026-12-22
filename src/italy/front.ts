@@ -286,7 +286,7 @@ function shaft(f: Mason, word: string) {
       around.push({ a: ((i + t) * 2 * Math.PI) / flutes, k: Math.sin(Math.PI * u) })
     }
   const radius = (t: number) => foot - (foot - neck) * t ** 1.7
-  const deep = (t: number) => 0.034 * Math.min(1, 14 * t, 14 * (1 - t))
+  const deep = (t: number) => 0.022 * Math.min(1, 14 * t, 14 * (1 - t))
   const at = (i: number, t: number): XYZ => {
     const { a, k } = around[i % around.length]
     const r = radius(t) - deep(t) * k
@@ -556,7 +556,7 @@ function canopy(f: Mason) {
     })
   // Greek key on the wall behind the modillions and on each of their faces.
   meander(f, path, 16.41, 0.16, 0.385, 0.2)
-  egg(f, path, 16.77, 0.77, 0.185, 0.085)
+  egg(f, path, 16.77, 0.77, 0.14, 0.095)
   run(f, path, bead(16.89, 0.8, 0.018))
   // Tile lip and antefixes along the top of the cornice.
   f.use('tile', 0xa29381)
@@ -590,14 +590,14 @@ function modillion(f: Mason) {
 }
 export function antefix(f: Mason, r: number) {
   const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
-  f.use('tile', 0x86705d)
+  f.use('tile', 0xa39480)
   f.slab(face, -0.03, 0.045)
   // Raised pale rim round a small brown rosette, seen best in A45523S.
   f.use('marble', tones.trim)
   f.slab([[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)], 0.015, 0.016, [
     arc(0, r * 0.95, r * 0.72, 0, 2 * Math.PI, 10).slice(0, -1),
   ])
-  f.use('tile', 0x8f7660)
+  f.use('tile', 0xa8937e)
   lobe(f, 0, r * 0.95, 0.014, r * 0.42, r * 0.42, 0.045, 7, 2)
   f.use('tile', 0xa99a87)
   // Barrel tile running back from the ornament.

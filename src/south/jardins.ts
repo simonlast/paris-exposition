@@ -2,13 +2,14 @@
 // 1925 report give their outlines, a paved court with a half-round basin in one
 // and stepped beds with clipped cubes round an eight-sided bed in the other.
 // A-144_0047 shows the white walls and benches, the rows of cubes and the loose
-// shrubs. No photograph shows them from the ground, so the plants are inferred.
+// shrubs. No photograph shows them from the ground, so the beds are
+// plain grass and only what the air photograph shows stands in them.
 import * as T from 'three'
-import { grow, thicket } from '../bedding.ts'
-import { boxEdge, heap } from '../flowerBeds.ts'
-import { lawn } from '../gardens.ts'
+import { thicket } from '../bedding.ts'
+import { boxEdge, rosePier } from '../flowerBeds.ts'
+import { grassPlot, lawn } from '../gardens.ts'
 import { both, box, finish, group, relief } from '../kit.ts'
-import { dice, fuse, painted, planting, sheet, slab, type V3 } from '../southKit.ts'
+import { dice, fuse, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
 import { mix, noise } from './plumet.ts'
 import { patio, ring, westBeds } from './jardinSites.ts'
 
@@ -102,6 +103,22 @@ function basin() {
   return fuse(...parts)
 }
 
+// White glazed bowl on the head of a post.
+const bowl = () =>
+  vase(
+    [
+      [0.05, 0],
+      [0.06, 0.04],
+      [0.12, 0.1],
+      [0.14, 0.2],
+      [0.125, 0.22],
+      [0.09, 0.14],
+      [0, 0.12],
+    ],
+    12,
+    0xf2efe6,
+  )
+
 export function museumGarden() {
   const { west, east, north, south, wall } = patio
   const mid = (west + east) / 2,
@@ -115,10 +132,9 @@ export function museumGarden() {
       const x = s < 0 ? west - 0.12 : east + 0.12
       box(x, 0, centre + 0.12, 0.24, wall, long - 0.24, white)
       box(x, wall, centre + 0.12, 0.32, 0.06, long - 0.16, cope)
-      // End piers of the walls, each with a bowl of flowers.
+      // End piers of the walls.
       box(x, 0, south + 0.12, 0.42, wall + 0.2, 0.42, white)
       box(x, wall + 0.2, south + 0.12, 0.5, 0.06, 0.5, cope)
-      planting('flowers', x, wall + 0.26, south + 0.12, 0.5, 0.4, 0.5, [0xd9665a, 0xe48a78])
     }
     // A bench along the back wall on both sides of the basin.
     for (const s of both) {
@@ -133,19 +149,22 @@ export function museumGarden() {
     const x = (d: number) => mid + s * d
     lawn(x(5.35), 446.3, 3.6, 3.6, 0.05)
     planting('box', x(3.95), 0, centre + 0.3, 0.42, 0.85, long - 0.4)
-    thicket('privet', [x(4.7), 442.1], [x(7.3), 444.5], 16, { size: 2.1, depth: 1.1, shade: 0.15 })
-    thicket('privet', [x(7.3), 444.5], [x(7.4), 447.9], 16, { size: 1.9, depth: 0.9, shade: 0.12 })
-    thicket('shoot', [x(5), 443.1], [x(6.4), 445], 9, { size: 1.5, depth: 0.9 })
-    heap('aster', x(5.2), 447.2, 2, 1.1, {
-      tall: 1.5,
-      step: 0.27,
-      colours: [0xf0d9dc, 0xd9889a, 0xeee6da],
-    })
-    heap('phlox', x(5.7), 445.5, 1.7, 1.3, {
-      tall: 1.7,
-      step: 0.2,
-      colours: [0xf1ece4, 0xc9a7cf, 0xe3c6d8],
-    })
+    if (s < 0) {
+      thicket('privet', [x(4.7), 442.1], [x(7.3), 444.5], 16, { size: 2.1, depth: 1.1, shade: 0.15 })
+      thicket('privet', [x(7.3), 444.5], [x(7.4), 447.9], 16, { size: 1.9, depth: 0.9, shade: 0.12 })
+      thicket('shoot', [x(5), 443.1], [x(6.4), 445], 9, { size: 1.5, depth: 0.9 })
+    } else {
+      // Toward the avenue a clipped hedge, then climbers on brown posts that
+      // carry white bowls. A45504S.
+      planting('box', -19.3, 0, 443.8, 0.95, 1.46, 3.7)
+      thicket('privet', [-21.9, 447.9], [-18.8, 448.2], 24, { size: 2, depth: 0.5, shade: 0.45 })
+      for (const [i, u] of [-22.05, -20.04, -18.06].entries()) {
+        const v = 448.45 + 0.07 * i
+        finish('timber', () => box(u, 0, v, 0.13, 2.3, 0.13, 0x4e2c22))
+        whole('jardin-bowl', bowl, u, 2.3, v)
+        rosePier(u, 0.05, v, 0.2, 0.2, i + 2, 0.95)
+      }
+    }
     // The round shrub at the head of the walk.
     planting('ball', x(3.4), 0, 447.85, 1.15, 1.15, 1.15)
   }
@@ -175,24 +194,13 @@ export function museumGarden() {
       ],
     ] as [[number, number], [number, number]][])
       boxEdge(a, b, 0.04, dice(i * 7 + a[0] + b[1]))
-    if (i === 1) {
-      heap('pelargonium', x, z, w - 1.3, d - 1.3, {
-        tall: 1.1,
-        step: 0.3,
-        colours: [0xbc4630, 0xc9604a, 0xa83a2c],
-      })
-      continue
-    }
-    const s = i ? 1 : -1
+    if (i === 1) continue
+    // Tall shrubs keep to the west side. A45504S looks over the third bed.
+    const s = -1
     thicket('privet', [x + s * (w / 2 - 0.7), z0 + 0.5], [x + s * (w / 2 - 0.7), z1 - 0.5], 17, {
       size: 1.9,
       depth: 0.9,
       shade: 0.12,
-    })
-    heap('aster', x - s * 0.6, z, w - 2.5, d - 1.4, {
-      tall: 1.3,
-      step: 0.3,
-      colours: [0xe7b34a, 0xefe3c4, 0xd98a3a],
     })
     planting('ball', x - s * (w / 2 - 0.85), 0, z0 + 0.95, 0.9, 0.9, 0.9)
   }
@@ -226,6 +234,13 @@ function tier(from: number, to: number, y: number, h: number, face: number, top:
     ),
   )
 }
+// Top of a side of the ring between two distances from the middle.
+const side = (from: number, to: number): [number, number][] => [
+  [-from * slope, -from],
+  [-to * slope, -to],
+  [to * slope, -to],
+  [from * slope, -from],
+]
 export function fontaineGarden() {
   const { x, z, heart, bench, step, bank, turf, edge } = ring
   group(x, 0, z, 0, () => {
@@ -236,34 +251,17 @@ export function fontaineGarden() {
           finish('plaster', () => {
             whole('jardin-bench', () => tier(bench, bench + 0.36, 0, 0.42, white, cope))
             whole('jardin-kerb', () => tier(step - 0.1, step, 0, 0.5, white, cope))
-            whole('jardin-kerb2', () => tier(bank - 0.12, bank, 0.3, 0.55, white, cope))
+            whole('jardin-kerb2', () => tier(bank - 0.12, bank, 0, 0.85, white, cope))
           })
           whole('jardin-soil', () => tier(step, bank - 0.12, 0, 0.42, white, soil))
           whole('jardin-soil2', () => tier(bank, turf, 0, 0.78, white, soil))
-          heap('phlox', 0, -(step + bank) / 2 + 0.05, long(step) - 0.1, bank - step - 0.24, {
-            y: 0.42,
-            tall: 1.35,
-            step: 0.17,
-            power: 9,
-            lean: 0.25,
-            colours: turn ? [0xeee8dc, 0xe3c6d8, 0xd9a9bb] : [0xc9667a, 0xd57f8c, 0xeee8dc],
-          })
+          grassPlot('jardin-low', side(step + 0.02, bank - 0.14), () => 0.425)
+          grassPlot('jardin-high', side(bank + 0.02, turf - 0.02), () => 0.785)
           // Clipped cubes of box stand in a row along the upper step.
           for (let i = 0; i < 4; i++) {
             const u = ((i - 1.5) / 4) * long(bank)
             planting('box', u, 0.78, -(bank + turf) / 2, 0.62, 0.62, 0.62)
           }
-          for (let i = 0; i < 3; i++)
-            planting(
-              'flowers',
-              ((i - 1) / 4) * long(bank),
-              0.78,
-              -(bank + turf) / 2,
-              0.5,
-              0.34,
-              0.6,
-              [0xf0ead9, 0xe7d9c0],
-            )
           if (turn) {
             thicket('privet', [-long(turf) / 2, -turf - 0.6], [long(turf) / 2, -turf - 0.6], 13, {
               size: 1.35,
@@ -272,7 +270,7 @@ export function fontaineGarden() {
             })
           } else planting('box', 0, 0, -(turf + 0.65), long(turf) - 0.6, 1.75, 0.6)
         })
-    // Heart of the garden: a raised eight-sided bed round a pale jar of flowers.
+    // Heart of the garden: a raised eight-sided bed.
     for (let k = 0; k < 8; k++)
       group(0, 0, 0, k * 45, () => {
         finish('plaster', () =>
@@ -280,24 +278,14 @@ export function fontaineGarden() {
         )
         whole('jardin-heart-soil', () => tier(0.02, heart - 0.24, 0, 0.28, white, soil))
       })
-    heap('pelargonium', 0, 0, 2 * heart - 0.7, 2 * heart - 0.7, {
-      y: 0.28,
-      tall: 1.1,
-      step: 0.27,
-      power: 2.6,
-      colours: [0xe08a6a, 0xd9665a, 0xf0dccb],
-    })
-    grow(
-      'hollyhock',
-      Array.from({ length: 5 }, (_, i) => ({
-        x: 0.42 * Math.cos(i * 1.26),
-        y: 0.28,
-        z: 0.42 * Math.sin(i * 1.26),
-        size: 0.8,
-        height: 0.8 + 0.08 * (i % 3),
-        turn: i * 2.1,
-        colour: [0xf0d9d4, 0xd98a96, 0xeee6da][i % 3],
-      })),
+    grassPlot(
+      'jardin-heart',
+      Array.from({ length: 8 }, (_, k): [number, number] => {
+        const a = ((k + 0.5) * Math.PI) / 4,
+          r = (heart - 0.26) / Math.cos(Math.PI / 8)
+        return [r * Math.sin(a), -r * Math.cos(a)]
+      }),
+      () => 0.29,
     )
     // Turf outside the steps, north and south only.
     for (const s of both) lawn(0, s * ((turf + edge) / 2 + 0.1), 6.4, edge - turf - 0.1, 0.05)

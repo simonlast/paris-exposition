@@ -14,7 +14,7 @@ const cement = 0xb9b2a3
 const iron = 0x2c2f2f
 const { w, d, cheek, front, landing, post, steps } = tower
 const roof = { y: 9.88, thick: 0.14, out: 0.83 }
-const foot = -2.4
+const foot = -5.8
 const fin = { from: 6.5, out: 0.82, thick: 0.075 }
 const loft = 8.36
 
@@ -65,7 +65,7 @@ function walls(f: Form) {
   f.box(w / 2, loft - 0.12, d / 2, w - 2 * thick, 0.12, d - 2 * thick)
   // Darkness behind the bricks.
   f.use('plaster', 0x1b1916)
-  f.box(w / 2, foot + 0.1, d / 2, w - 1.4, 9.4, 2.6)
+  f.box(w / 2, foot + 0.1, d / 2, w - 1.4, 12.3, 2.6)
 }
 // The marks of the plate: patches in the render, dark runs below the fins and sills, and
 // damp that climbs from the landing and the ground.

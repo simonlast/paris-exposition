@@ -23,7 +23,7 @@ plates = {
     'A47995': (24.500, -4.116, 1.555, -2.716, 2849.506, 1513.375, -0.008),
 }
 blur = lambda a, s: cv2.GaussianBlur(np.float32(a), (0, 0), s)
-OCHRE, GLAZE, LINE = (np.array(c, np.float32) for c in ((203, 172, 120), (66, 82, 142), (214, 205, 176)))
+OCHRE, GLAZE, LINE = (np.array(c, np.float32) for c in ((200, 173, 130), (74, 85, 134), (206, 197, 174)))
 
 
 def flat(plate, start, along, u0, u1, y0, y1, ppm):
@@ -236,7 +236,8 @@ def repeat():
 
 
 def frieze():
-    """The moulded flowers in lengths for a short face and for the long one behind the column."""
+    """The moulded flowers in lengths for a short face, for the long one behind the column and,
+    four repeats round, for the column itself."""
     t, _, ppm = repeat()
     even = blur(t, 40)
     t = (t - even) / (blur((t - even) ** 2, 60) ** 0.5 + 0.05)
@@ -244,17 +245,22 @@ def frieze():
     H, P = t.shape
     top = round(0.05 * ppm)
     ramp = np.clip((np.arange(H) - top) / 24, 0, 1)[:, None]
-    for name, wide in (('frieze', 1.33), ('frieze-long', 2.87)):
+    for name, wide in (('frieze', 1.33), ('frieze-long', 2.87), ('ring', 4 * P / ppm)):
         W = round(wide * ppm)
         q = np.tile(t, (1, W // P + 3))[:, P // 3:P // 3 + W]
         ridge = smooth(np.clip(q * 0.42 + 0.42, 0, 1)) * ramp
         soft = blur(ridge, 5)
-        c = GLAZE * 0.72 * (1 - ridge[..., None]) + np.array((196, 178, 158)) * ridge[..., None]
-        save(name, blur(0.006 + 0.012 * soft + 0.006 * ridge, 1), wide, c)
+        c = np.array((60, 64, 98)) * (1 - ridge[..., None]) + np.array((158, 149, 150)) * ridge[..., None]
+        h = blur(0.006 + 0.012 * soft + 0.006 * ridge, 1)
+        save(name, h, wide, c)
+        if name == 'ring':
+            # The lower ring of the column is not so high.
+            low = round(0.402 * ppm)
+            save('ring-low', h[-low:], wide, c[-low:])
 
 
 def letters():
-    """LA MAISON DE TOUS over the tea room. A47995 is sharp from the right, A47987S from the left."""
+    """The glaze behind the letters LA MAISON DE TOUS. A47995 is sharp from the right, A47987S from the left."""
     ppm, z0, wide, low, high = 420, 4.47, 6.3, 3.2, 3.96
     views = [flat(p, (18.14, z0 + wide), (0, -1), 0, wide, low, high, ppm) for p in ('A47995', 'A47987S')]
     L = [quiet(v)[0] for v in views]
@@ -290,15 +296,13 @@ def letters():
     body = np.ones((H, W), np.uint8)
     cv2.fillPoly(body, [np.int32(g) for g in grounds], 0)
     oval = lambda d: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d))
-    line = lines(L, ppm, 1 - cv2.dilate(body, oval(7)))
-    rough = np.random.default_rng(6).standard_normal((H, W))
-    rough = blur(rough, 1.6) / blur(rough, 1.6).std()
-    h = 0.006 + 0.002 * line * (1 - body) + (0.016 * dome(body, 5) + 0.0004 * rough) * body
-    save('letters', blur(h, 0.9), wide, paint(L, line, blur(1 - body, 0.8), ppm, 0.35))
+    line = lines(L, ppm, 1 - cv2.dilate(body, oval(7))) * (1 - body)
+    # The letters themselves are cut in the wall, see lettering() in src/albert/tousShell.ts.
+    save('letters', blur(0.004 + 0.002 * line, 0.9), wide, paint(np.where(body > 0, 90, L), line, np.ones_like(L), ppm, 0.35))
 
 
 if __name__ == '__main__':
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(exist_ok=True, parents=True)
-    for piece in sys.argv[3:] or ['pair', 'three']:
+    for piece in sys.argv[3:] or ['pair', 'three', 'frieze', 'letters']:
         globals()[piece]()

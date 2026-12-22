@@ -56,6 +56,57 @@ export const bareDisplay = (side: Side) => {
   return painted(g)
 }
 
+// The two windows on the garden side. No photograph shows them, so they hold
+// nothing: the grey curtain that hangs at the back of the street windows is
+// drawn across behind the glass. Hem and heading lie behind the frame.
+export function drawnCurtain() {
+  const across = 560,
+    down = 14,
+    wide = 3.9
+  const at = (i: number, j: number) => {
+    const x = (i / across - 0.5) * wide,
+      v = j / down
+    // Pleats gather at the top and open a little on the way down.
+    const run = x + 0.012 * v * Math.sin(x * 5.3 + 0.8)
+    const fold =
+      Math.sin(run * 46 + 1.3 * Math.sin(run * 9)) +
+      0.35 * Math.sin(run * 101 + 1.6 * v + Math.sin(run * 4))
+    return [x, 1.96 - 1.11 * v, -0.075 + (0.017 + 0.007 * v) * fold, fold]
+  }
+  const place: number[] = [],
+    color: number[] = [],
+    index: number[] = []
+  for (let j = 0; j <= down; j++)
+    for (let i = 0; i <= across; i++) {
+      const [x, y, z, fold] = at(i, j)
+      place.push(x, y, z)
+      // Little light reaches the bottom of a pleat.
+      const deep = 13 + 5.5 * Math.min(1, Math.max(-1, fold))
+      color.push(deep, deep * 0.98, deep * 1.1, 0)
+      if (!i || !j) continue
+      const b = j * (across + 1) + i,
+        a = b - across - 1
+      index.push(a - 1, b - 1, a, a, b - 1, b)
+    }
+  // The board of the window, from under the hem to the frame.
+  const n = place.length / 3
+  for (const [x, z] of [
+    [-1.95, -0.14],
+    [-1.95, 0.13],
+    [1.95, -0.14],
+    [1.95, 0.13],
+  ]) {
+    place.push(x, 0.851, z)
+    color.push(82, 74, 64, 0)
+  }
+  index.push(n, n + 1, n + 2, n + 2, n + 1, n + 3)
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(place, 3))
+  g.setAttribute('color', new T.BufferAttribute(Uint8Array.from(color, Math.round), 4, true))
+  g.setIndex(index)
+  return painted(g)
+}
+
 export async function loadDisplay() {
   const response = await fetch(new URL('./gantDisplay.bin', import.meta.url))
   if (!response.ok || !response.body) throw Error('Cannot load the Ganterie windows')
