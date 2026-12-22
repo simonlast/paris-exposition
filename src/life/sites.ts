@@ -18,6 +18,9 @@ function row(a: [number, number], b: [number, number], n: number, facing: number
 }
 
 export const seats: Seat[] = [
+  // A45514. Two by the kerb of Vacherot's garden.
+  [-23.42, 333.7, 237, 'folded'],
+  [-23.95, 333.2, 228, 'folded'],
   // A45626S. Along the shrubs before the Halte-relais.
   [-151.2, -150.16, 252],
   [-150.6, -149.75, 262],

@@ -5,7 +5,7 @@
 import * as T from 'three'
 import { grow, type Seedling, type Species } from '../bedding.ts'
 import { boxEdge, paleBed } from '../flowerBeds.ts'
-import { cone, hedge, lawn as verge, turfed } from '../gardens.ts'
+import { cone, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, relief } from '../kit.ts'
@@ -14,6 +14,7 @@ import {
   ball,
   blend,
   block,
+  clamp,
   dice,
   fuse,
   limb,
@@ -29,7 +30,7 @@ import {
   type V3,
 } from '../southKit.ts'
 
-const timber = 0x5e3a2c,
+const timber = 0x68503f,
   granite = 0xb9b2a2,
   concrete = 0xd5cfbf,
   rose = [0xe9dfd0, 0xd67a83, 0xc94f55]
@@ -49,6 +50,31 @@ function post() {
   const parts: T.BufferGeometry[] = []
   const tone = speck(3)
   const half = (y: number) => 0.262 - 0.045 * (y / 2.6)
+  // One rough skin round all four sides, so the arrises close. Pits and lumps
+  // are those of a hand-floated render.
+  const rough = (a: number, y: number) =>
+    0.0035 * Math.sin(23 * a + 9 * Math.sin(5 * y)) * Math.sin(31 * y + 4 * Math.sin(7 * a)) +
+    0.0025 * Math.sin(61 * y + 13 * a) * Math.sin(47 * a - 19 * y)
+  const grit = dice(5)
+  const pits = Array.from({ length: 73 * 111 }, () => 0.005 * Math.pow(grit(), 3))
+  parts.push(
+    sheet(
+      72,
+      110,
+      (u, v) => {
+        const a = 2 * Math.PI * u,
+          c = Math.cos(a),
+          s = Math.sin(a),
+          y = v * 2.32,
+          i = Math.round(u * 72) % 72,
+          pit = pits[i + 73 * Math.round(v * 110)]
+        const r = half(y) / Math.pow(Math.pow(Math.abs(c), 14) + Math.pow(Math.abs(s), 14), 1 / 14)
+        const q = r + rough(a, y) * Math.min(1, 8 * v) - pit
+        return [s * q, y, c * q]
+      },
+      tone,
+    ),
+  )
   for (let k = 0; k < 4; k++) {
     const turn = (g: T.BufferGeometry) => {
       const p = g.attributes.position,
@@ -60,18 +86,6 @@ function post() {
       g.computeVertexNormals()
       parts.push(painted(g))
     }
-    turn(
-      sheet(
-        12,
-        60,
-        (u, v) => [
-          (2 * u - 1) * half(v * 2.32),
-          v * 2.32,
-          half(v * 2.32) + 0.002 * Math.sin(97 * u + 311 * v),
-        ],
-        tone,
-      ),
-    )
     // Hand-set tesserae, slightly irregular in tone.
     const r = dice(k + 9)
     for (let i = 0; i < 4; i++)
@@ -86,6 +100,101 @@ function post() {
   parts.push(slab(0, 2.3, 0, 0.43, 0.26, 0.43, 0xa49f92), slab(0, 2.55, 0, 0.46, 0.05, 0.46, 0xc4bdad))
   return fuse(...parts)
 }
+// Sawn timber left to the weather: grain along its length, checks that open at
+// the ends, arrises worn round. Runs along z, y from its underside.
+function plank(long: number, w: number, h: number, seed: number, foot = (_z: number) => 0) {
+  const roll = dice(seed),
+    n = Math.max(4, Math.round(long / 0.07)),
+    ease = 0.007
+  // Once round, clockwise from the middle of the top: strips of grain on each
+  // face, with the arrises rubbed round.
+  const strips = [-0.36, -0.22, -0.08, 0.08, 0.22, 0.36]
+  const loop: [number, number][] = []
+  for (const [ax, ay, bx, by] of [
+    [-1, 1, 1, 1],
+    [1, 1, 1, -1],
+    [1, -1, -1, -1],
+    [-1, -1, -1, 1],
+  ]) {
+    const flat = ax !== bx,
+      half = flat ? w / 2 : h / 2
+    const go = (t: number, dent: number) => {
+      const x = ax + ((bx - ax) * (t + half)) / (2 * half),
+        y = ay + ((by - ay) * (t + half)) / (2 * half)
+      loop.push(
+        flat
+          ? [(x * w) / 2, (y * h) / 2 - Math.sign(y) * dent]
+          : [(x * w) / 2 - Math.sign(x) * dent, (y * h) / 2],
+      )
+    }
+    go(-half + ease, 0)
+    for (const q of strips) go(2 * half * (q + 0.05 * (roll() - 0.5)), 0.0022 * roll())
+    go(half - ease, 0)
+  }
+  loop.push(loop[0])
+  const around = loop.length - 1
+  const grain = Array.from({ length: around }, () => 0.62 + 0.55 * roll()),
+    check = Array.from({ length: around }, () => (roll() < 0.3 ? 0.12 + 0.6 * roll() : 0)),
+    tint = 0.92 + 0.2 * roll()
+  const base = new T.Color(timber),
+    grey = new T.Color(0x8d857a),
+    c = new T.Color()
+  const at = (u: number, v: number): V3 => {
+    const [x, y] = loop[Math.round(u * around)]
+    const z = (v - 0.5) * long,
+      low = foot(z)
+    return [
+      x + 0.002 * Math.sin(5 * z + seed),
+      low + (h - low) * (0.5 + y / h) + 0.002 * Math.sin(9 * z + 2 * seed),
+      z,
+    ]
+  }
+  const side = sheet(
+    around,
+    n,
+    at,
+    (_x, y, z) => {
+      const i = Math.floor(roll() * around)
+      return c
+        .copy(base)
+        .lerp(grey, 0.2 + 0.45 * (y / h) * roll())
+        .multiplyScalar(tint * (0.88 + 0.2 * roll()) * (1 + 0.05 * Math.sin(3 * z + i)))
+        .getHex()
+    },
+    true,
+  )
+  // Streaks follow the grain, so they are laid on by position round the timber.
+  const p = side.attributes.position,
+    q = side.attributes.color
+  if (q)
+    for (let i = 0; i < p.count; i++) {
+      const j = (i % (around + 1)) % around,
+        end = Math.max(0, 1 - (long / 2 - Math.abs(p.getZ(i))) / Math.max(0.05, check[j]))
+      const f = grain[j] * (check[j] ? 1 - 0.6 * end : 1)
+      q.setXYZ(i, q.getX(i) * f, q.getY(i) * f, q.getZ(i) * f)
+    }
+  const caps = both.map((s) => {
+    const g = new T.BufferGeometry(),
+      pos: number[] = [0, h / 2 + foot((s * long) / 2) / 2, (s * long) / 2],
+      index: number[] = []
+    for (let i = 0; i < around; i++) pos.push(...at(i / around, s > 0 ? 1 : 0))
+    for (let i = 0; i < around; i++) {
+      const a = 1 + i,
+        b = 1 + ((i + 1) % around)
+      index.push(0, ...(s > 0 ? [b, a] : [a, b]))
+    }
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    g.setIndex(index)
+    g.computeVertexNormals()
+    return painted(g, () =>
+      c
+        .setHex(0x7a6350)
+        .multiplyScalar(0.7 + 0.45 * roll())
+        .getHex(),
+    )
+  })
+  return fuse(side, ...caps)
+}
 // Nine cross timbers with a stepped joint at each tip rest on two long beams.
 function frame() {
   const parts: T.BufferGeometry[] = []
@@ -93,61 +202,67 @@ function frame() {
     new T.Color(timber).multiplyScalar(0.86 + 0.28 * ((((r * 0.618) % 1) + 1) % 1)).getHex()
   for (const x of [-0.57, 0.57]) {
     for (const z of [-1.7, 1.7]) {
-      parts.push(slab(x, 2.6, z, 0.37, 0.12, 0.37, wood(x)), slab(x, 2.72, z, 0.33, 0.07, 0.33, wood(z)))
-      parts.push(slab(x, 2.78, z, 0.26, 0.22, 0.26, wood(x + z)))
+      parts.push(slab(x, 2.63, z, 0.37, 0.1, 0.37, wood(x)), slab(x, 2.73, z, 0.33, 0.06, 0.33, wood(z)))
+      parts.push(plank(0.26, 0.26, 0.19, 7 + x + z).translate(x, 2.79, z))
     }
     // Long beam with splayed undersides at the ends.
-    const s = new T.Shape()
-    s.moveTo(-2.42, 3.3)
-      .lineTo(-2.42, 3.16)
-      .lineTo(-2.18, 2.98)
-      .lineTo(2.18, 2.98)
-      .lineTo(2.42, 3.16)
-      .lineTo(2.42, 3.3)
-      .lineTo(-2.42, 3.3)
-    const g = new T.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: false })
-    g.rotateY(-Math.PI / 2).translate(x + 0.11, 0, 0)
-    g.deleteAttribute('uv')
-    parts.push(painted(g, wood(x * 3)))
+    const splay = (z: number) => 0.18 * clamp((Math.abs(z) - 2.18) / 0.24, 0, 1)
+    parts.push(plank(4.84, 0.22, 0.32, 40 + x, splay).translate(x, 2.93, 0))
   }
   for (let i = 0; i < 9; i++) {
     const z = -1.94 + (i * 4.24) / 8 - 0.18
-    parts.push(slab(0, 3.28, z, 1.62, 0.17, 0.155, wood(i)))
-    for (const s of [-1, 1]) {
-      parts.push(slab(s * 0.87, 3.28, z, 0.18, 0.25, 0.155, wood(i + 0.3)))
-      // The scarf shows as a thin dark stepped line.
-      for (const q of [-1, 1]) {
-        parts.push(slab(s * 0.8, 3.4, z + q * 0.078, 0.006, 0.13, 0.004, 0x1f1512))
-        parts.push(slab(s * 0.85, 3.4, z + q * 0.078, 0.1, 0.006, 0.004, 0x1f1512))
+    const lay = (g: T.BufferGeometry, x: number) =>
+      parts.push(g.rotateY(Math.PI / 2).translate(x, 3.23, z + 0.006 * Math.sin(i * 4)))
+    lay(plank(1.62, 0.155, 0.17, 60 + i), 0)
+    for (const s of both) {
+      // The tip is a separate block, hooked over the end.
+      lay(plank(0.185, 0.155, 0.245, 80 + i + 9 * s), s * 0.87)
+      for (const q of both) {
+        parts.push(slab(s * 0.775, 3.35, z + q * 0.078, 0.008, 0.05, 0.005, 0x1f1512))
+        parts.push(slab(s * 0.83, 3.35, z + q * 0.078, 0.1, 0.008, 0.005, 0x1f1512))
+        parts.push(slab(s * 0.88, 3.25, z + q * 0.078, 0.008, 0.1, 0.005, 0x1f1512))
       }
     }
   }
   return fuse(...parts)
 }
+// Distance from the middle of a pier to its face, in the direction a.
+const pier = (a: number, y: number) =>
+  (0.25 - 0.043 * (y / 2.6)) / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a)))
 function climber() {
   const roll = dice(61)
   const parts: T.BufferGeometry[] = []
   const stems: V3[] = []
   // Twining stems with leaves close to the post.
-  for (let n = 0; n < 5; n++) {
-    let a = roll() * 6.28,
+  for (let n = 0; n < 11; n++) {
+    // All rise from one foot. The short ones stay a tangle near the ground.
+    const reach = n < 5 ? 2.3 + 0.7 * roll() : 0.7 + 1.2 * roll(),
+      thick = n < 3 ? 2.1 : 1
+    let a = 0.6 + (roll() - 0.5) * 1.1,
       y = 0,
       last: V3 | undefined
-    while (y < 2.2 + roll()) {
-      const r = 0.27 + 0.02 * roll(),
-        q: V3 = [Math.sin(a) * r * 1.12, y, Math.cos(a) * r * 1.12]
+    while (y < reach) {
+      const r = pier(a, y) + 0.012 + 0.02 * roll() + 0.05 * Math.max(0, 1 - y * 2),
+        q: V3 = [Math.sin(a) * r, y, Math.cos(a) * r]
       if (last) {
         const d = new T.Vector3(q[0] - last[0], q[1] - last[1], q[2] - last[2]),
           l = d.length()
-        const g = new T.CylinderGeometry(0.006, 0.008, l, 4, 1, true)
+        const g = new T.CylinderGeometry(
+          0.0035 + 0.0035 * thick * (1 - (y - 0.16) / 3.2),
+          0.0035 + 0.004 * thick * (1 - (y - 0.16) / 3.2),
+          l,
+          5,
+          1,
+          true,
+        )
         g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()))
         g.translate((q[0] + last[0]) / 2, (q[1] + last[1]) / 2, (q[2] + last[2]) / 2)
-        parts.push(painted(g, 0x5b4a34))
+        parts.push(painted(g, [0x5b4a34, 0x6d5b44, 0x4a3d2c][n % 3]))
       }
       last = q
       stems.push(q)
-      a += (roll() - 0.45) * 0.55
-      y += 0.16
+      a += (roll() - 0.46) * (y < 0.8 ? 0.95 : 0.6)
+      y += 0.09 + 0.05 * roll()
     }
   }
   const p: number[] = [],
@@ -155,38 +270,43 @@ function climber() {
     c: number[] = [],
     index: number[] = [],
     tone = new T.Color()
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 1900; i++) {
     const stem = stems[Math.floor(roll() * stems.length)],
-      y = stem[1] + (roll() - 0.4) * 0.3,
-      a = Math.atan2(stem[0], stem[2]) + (roll() + roll() - 1) * 0.75,
-      r = 0.27 + 0.13 * roll() * roll()
+      y = Math.max(0.04, stem[1] + (roll() - 0.4) * 0.2),
+      a = Math.atan2(stem[0], stem[2]) + (roll() + roll() - 1) * 0.36,
+      r = pier(a, y) + 0.014 + 0.085 * roll() * roll()
     const o = new T.Vector3(Math.sin(a) * r, y, Math.cos(a) * r),
       out = new T.Vector3(Math.sin(a), 0.4, Math.cos(a)).normalize()
     const u = new T.Vector3(roll() - 0.5, roll() - 0.5, roll() - 0.5).cross(out).normalize(),
       v = new T.Vector3().crossVectors(out, u)
     const flower = y > 1.2 && roll() < 0.05,
-      size = 0.017 + 0.016 * roll()
+      size = 0.014 + 0.016 * roll()
     tone.setHex(
       flower
         ? rose[Math.floor(roll() * 3)]
-        : [0x55702f, 0x6b8440, 0x425a28, 0x7d8f4b][Math.floor(roll() * 4)],
+        : [0x55682f, 0x667a40, 0x42542a, 0x7c874d][Math.floor(roll() * 4)],
     )
     const first = p.length / 3
     for (const [s, t] of [
-      [0, -1],
-      [0.7, 0],
-      [0, 1],
-      [-0.7, 0],
+      [0, -0.9],
+      [0.8, -0.35],
+      [0.52, 0.5],
+      [0, 1.15],
+      [-0.52, 0.5],
+      [-0.8, -0.35],
     ]) {
+      // Folded a little along the middle.
       const q = o
         .clone()
+        .addScaledVector(out, 0.35 * Math.abs(s) * size)
         .addScaledVector(u, s * size)
         .addScaledVector(v, t * size)
       p.push(q.x, q.y, q.z)
       n.push(out.x + u.x * s * 0.6, out.y, out.z + u.z * s * 0.6)
       c.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     }
-    for (const j of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) index.push(first + j)
+    for (let j = 1; j < 5; j++)
+      index.push(first, first + j, first + j + 1, first, first + j + 1, first + j)
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
@@ -222,7 +342,7 @@ function chequer(
       place(slab(-0.001, h - 0.092, 0.03 + (i + at) * pitch, 0.012, 0.058, w * pitch, c))
 }
 // One flight, its plinths and the low walls behind them. Runs out along +z.
-function flight(open: boolean) {
+function flight(open: boolean, gate: boolean) {
   const parts: T.BufferGeometry[] = []
   const stone = speck(21, 0xcfc8b8)
   const { steps, plinth, aisle, floor, half } = court
@@ -274,11 +394,14 @@ function flight(open: boolean) {
           ),
         )
     }
-    // Thin iron posts of the gate that closed at night.
-    for (const [x, z] of [
-      [1.4, 6.52],
-      [1.32, 6.6],
-    ])
+    // Thin iron posts of the gate that closed at night. A45514 shows none on
+    // the avenue side.
+    for (const [x, z] of !gate
+      ? []
+      : [
+          [1.4, 6.52],
+          [1.32, 6.6],
+        ])
       parts.push(slab(s * x, -0.34, z, 0.018, 1.12, 0.018, 0x5d6260))
   }
   return fuse(...parts)
@@ -683,7 +806,7 @@ function fountain() {
 // narrows to a point. Half the width at each distance from the wall.
 const channel = 0.15,
   neck = 0.95,
-  mouth = 2.5,
+  mouth = 2.66,
   tip = 3.78,
   // The pool lies this far below the channel, its kerb level with the grass.
   drop = 0.09
@@ -1049,15 +1172,6 @@ function quarter() {
   const parts: T.BufferGeometry[] = []
   const { kerb, floor, half } = court
   for (let i = 1; i < kerb.length; i++) chequer(parts, kerb[i], kerb[i - 1], floor, 0.155)
-  const base = new T.ShapeGeometry(
-    new T.Shape(quarterLine.map(([x, z]) => new T.Vector2(x, -z))),
-  ).rotateX(-Math.PI / 2)
-  const p = base.attributes.position
-  for (let i = 0; i < p.count; i++) p.setY(i, turf(p.getX(i), p.getZ(i)))
-  base.deleteAttribute('uv')
-  base.deleteAttribute('normal')
-  base.computeVertexNormals()
-  parts.push(painted(base, 0x5f6a3c))
   // Earth face between the lawn and the hedge.
   for (const [x, z, w, d] of [
     [half + 0.05, (half + 1.6) / 2, 0.12, half - 1.4],
@@ -1145,12 +1259,13 @@ function planted(n: number) {
     return list
   }
   for (const [x, z] of [
-    [2.68, 5.02],
-    [5.02, 2.68],
+    [2.45, 5.1],
+    [5.1, 2.45],
   ])
     leaves('tufted', x, turf(x, z) - 0.02, z, 1, 360 * roll())
   // A pale clipped edging, pink bedding behind it, then nasturtiums to the hedge.
-  for (const [x, z] of run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
+  // A45514 has turf right up to the flowers on the avenue side.
+  for (const [x, z] of n === 0 || n === 3 ? [] : run(2.2, 4.4, 0.46, 6.14, 0.02, 1)) {
     leaves('edging', x, turf(x, z) - 0.01, z, 1, 180 * Math.round(roll()))
     leaves('edging', z, turf(x, z) - 0.01, x, 1, 90 + 180 * Math.round(roll()))
   }
@@ -1229,7 +1344,7 @@ function planted(n: number) {
     [
       [2.5, 8],
       [8, 2.5],
-    ].map(([x, z]) => ({ x, y: turf(x, z) - 0.05, z, size: 0.26, height: 0.24, turn: x + n })),
+    ].map(([x, z]) => ({ x, y: turf(x, z) - 0.05, z, size: 0.27, height: 0.24, turn: x + n })),
   )
 }
 function pergola() {
@@ -1289,8 +1404,9 @@ function pot(x: number, y: number, z: number, arm: number) {
   // A45514 looks over a wide moulded pot on the Collectionneur side, towards white
   // and mauve flowers by the avenue. A47055S has painted pots by the galleries.
   if (arm === 2) {
-    relief('vacherot-moulded', mouldedPot, x, y, z, 1.1, 1.1, 1.1, 0xffffff, turn)
-    leaves('spill', x, y + 0.45, z, 1, turn)
+    const u = x - 0.1 * Math.sign(x)
+    relief('vacherot-moulded', mouldedPot, u, y, z, 1, 1, 1, 0xffffff, turn)
+    leaves('spill', u, y + 0.41, z, 0.86, turn, 0.95)
     return
   }
   relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)
@@ -1333,16 +1449,39 @@ function corner() {
         ),
       wider,
     )
+    // Short blades close the turf against the kerb of the pool.
+    grow(
+      'sward',
+      both.flatMap((s) =>
+        poolEdge.slice(0, -1).flatMap(([x, z], i) =>
+          [0.5].map((t) => {
+            const [a, b] = poolEdge[i + 1],
+              l = Math.hypot(a - x, b - z)
+            const u = s * wider * (x + (a - x) * t + ((b - z) / l) * 0.13),
+              v = wider * (z + (b - z) * t - ((a - x) / l) * 0.13)
+            // The ground rises along the diagonal, away from the centre.
+            return {
+              x: u,
+              y: turf(at, at) - court.pool - 0.0333 * Math.SQRT2 * v,
+              z: v,
+              size: 0.26,
+              height: 0.5,
+              turn: i * 40 + t,
+            }
+          }),
+        ),
+      ),
+    )
     // Lily pads, and a tuft of fern on each shoulder.
-    for (let i = 0; i < 9; i++) {
-      const r = 0.12 * Math.sqrt(i + 0.3),
+    for (let i = 0; i < 15; i++) {
+      const r = 0.105 * Math.sqrt(i + 0.3),
         a = i * 2.4
       drum(
         r * Math.sin(a) * 0.85,
         -0.099 - drop,
         3.05 + r * Math.cos(a) * 1.3,
-        0.04 + 0.014 * (i % 3),
-        0.004,
+        0.024 + 0.013 * ((i * 5) % 4),
+        0.003,
         i % 3 ? 0x7d8a63 : 0x94996f,
         14,
       )
@@ -1381,16 +1520,18 @@ function garden() {
   for (let k = 0; k < 4; k++)
     group(0, 0, 0, 90 * k, () => {
       relief('vacherot-quarter', quarter, 0, 0, 0, 1, 1, 1, 0xffffff)
+      grassGround('vacherot-turf', quarterLine, turf)
       turfed(
         quarterLine.map(([x, z]) => [x, z] as const),
         turf,
-        { tile: 0.42, trim: true },
+        { tile: 0.36, trim: true, mown: 0.62 },
       )
       planted(k)
       corner()
       // Arms run out along +z: south, west, north to the house, and east.
       const house = k === 2
-      relief('vacherot-flight' + house, () => flight(!house), 0, 0, 0, 1, 1, 1, 0xffffff)
+      const gate = k < 2
+      relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
       if (!house) pergola()
       if (k === 1) grow('spruce', [{ x: -5.4, y: -0.05, z: 7.7, size: 0.42, height: 0.75, turn: 2.2 }])
       for (const s of both) {
@@ -1508,7 +1649,7 @@ function avenueBeds() {
   ]) {
     const middle = (from + to) / 2,
       long = to - from
-    box(-13.45, 0, middle, 4.8, 0.05, long, 0x3d3325)
+    box(-13.5, 0, middle, 4.6, 0.05, long - 0.3, 0x3d3325)
     grow(
       'quickset',
       // The near hedge runs on past its bed towards the pergola.
@@ -1524,6 +1665,14 @@ function avenueBeds() {
           turn: Math.PI / 2 + (r(7.9) > 0 ? Math.PI : 0) + 0.12 * r(9.3),
         }
       }),
+    )
+    // The leafy heart of it. A47222 cannot be seen through at any height.
+    hedge(
+      -15.44,
+      middle + (middle < court.z ? 0.45 : 0),
+      0.4,
+      long + (middle < court.z ? 0.7 : -0.2),
+      1.02,
     )
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.6, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.5, 0.045, 6, 0x3d3325)

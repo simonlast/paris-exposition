@@ -118,15 +118,25 @@ function trumpet(
 ) {
   const { o, a, b } = frame(v3(out), 6.28 * roll()),
     c = v3(at)
+  // No two open alike: some frilled, some still half shut.
+  const frill = 0.5 + 1.1 * roll(),
+    turn = 6.283 * roll(),
+    open = roll() < 0.25 ? 0.5 : 0.1 * roll()
   const deep = s.point(c.clone().addScaledVector(o, -r * 1.1), o, throat, 0.55)
   const rows = [
-    [0.3, -0.38, 0.82],
+    [0.24, -0.42, 0.8],
+    [0.46, -0.2, 0.93],
     [1, 0.02, 1.02],
-  ].map(([size, h, light], j) =>
-    Array.from({ length: 25 }, (_, i) => {
+  ].map(([size, h, light], row) => {
+    const j = row === 2
+    return Array.from({ length: 25 }, (_, i) => {
       const t = (i * 6.283) / 25,
-        wave = j ? 1 + 0.09 * Math.cos(5 * t) : 1,
-        up = j ? 0.13 * Math.cos(5 * t + 1) + 0.06 * roll() : 0
+        wave = j ? 1 + 0.08 * Math.cos(5 * t) + frill * 0.07 * Math.sin(13 * t + turn) : 1,
+        up = j
+          ? open +
+            frill * (0.16 * Math.cos(5 * t + turn) + 0.12 * Math.sin(11 * t + 2 * turn)) +
+            0.06 * roll()
+          : 0
       const q = c
         .clone()
         .addScaledVector(a, Math.cos(t) * r * size * wave)
@@ -138,14 +148,21 @@ function trumpet(
         .addScaledVector(b, -0.35 * Math.sin(t))
         .normalize()
       // Five pale creases run into the throat.
-      return s.point(q, lean, j ? petal : throat, light * (j && i % 5 === 0 ? 0.86 : 1))
-    }),
-  )
+      return s.point(
+        q,
+        lean,
+        row ? petal : throat,
+        light * (j ? (i % 5 === 0 ? 0.84 : 0.93 + 0.12 * roll()) : 1),
+      )
+    })
+  })
   for (let i = 0; i < 25; i++) {
     const k = (i + 1) % 25
     s.face(deep, rows[0][i], rows[0][k])
-    s.face(rows[0][i], rows[1][i], rows[1][k])
-    s.face(rows[0][i], rows[1][k], rows[0][k])
+    for (const r of [0, 1]) {
+      s.face(rows[r][i], rows[r + 1][i], rows[r + 1][k])
+      s.face(rows[r][i], rows[r + 1][k], rows[r][k])
+    }
   }
 }
 // Round leaf on its stalk, a little dished, with pale veins.
@@ -217,15 +234,15 @@ export function cottage(seed: number, heads: number[], drifts: number[]) {
       q = reach * Math.sqrt(roll())
     return [q * Math.sin(t), q * Math.cos(t)]
   }
-  for (let i = 0; i < 620; i++) {
-    const [x, z] = spot(0.42),
-      y = 0.02 + 0.32 * roll() * (1.1 - (x * x + z * z) * 3)
+  for (let i = 0; i < 1050; i++) {
+    const [x, z] = spot(0.44),
+      y = 0.02 + 0.4 * roll() * (1.1 - (x * x + z * z) * 3)
     blade(
       s,
       [x, y, z],
       [x * 1.5 + roll() - 0.5, 0.5 + roll(), z * 1.5 + roll() - 0.5],
-      0.05 + 0.05 * roll(),
-      0.013 + 0.01 * roll(),
+      0.045 + 0.04 * roll(),
+      0.016 + 0.014 * roll(),
       from(greens, roll()),
       0.5 + 1.2 * y,
       roll,
@@ -294,21 +311,45 @@ export function cottage(seed: number, heads: number[], drifts: number[]) {
 export function spill(seed: number, petals: number[], throat: number) {
   const roll = dice(seed),
     s = sprays()
-  for (let k = 0; k < 40; k++) {
+  // Leaves close over the soil.
+  for (let i = 0; i < 230; i++) {
     const t = 6.283 * roll(),
-      over = k < 22,
-      lean = over ? 0.3 + 0.13 * roll() : 0.05 + 0.2 * roll(),
+      r = 0.29 * Math.sqrt(roll()),
+      y = 0.03 + (0.14 + 0.2 * (1 - r / 0.29)) * roll()
+    const at: V3 = [r * Math.sin(t), y, r * Math.cos(t)],
+      out: V3 = [
+        Math.sin(t) * r * 3 + 0.5 * (roll() - 0.5),
+        0.8,
+        Math.cos(t) * r * 3 + 0.5 * (roll() - 0.5),
+      ]
+    if (roll() < 0.5)
+      shield(
+        s,
+        at,
+        out,
+        0.02 + 0.02 * roll(),
+        from([0x71824f, 0x647644, 0x7f8f5e], roll()),
+        0.5 + 1.3 * y,
+        roll,
+      )
+    else blade(s, at, out, 0.07, 0.034, from(greens, roll()), 0.5 + 1.3 * y, roll)
+  }
+  for (let k = 0; k < 58; k++) {
+    const t = 6.283 * roll(),
+      over = k < 26,
+      lean = over ? 0.37 + 0.09 * roll() : 0.05 + 0.2 * roll(),
       top = over ? 0.12 + 0.16 * roll() : 0.3 + 0.34 * roll(),
       end = over ? top - 0.12 - 0.22 * roll() : top
     const sx = Math.sin(t),
       sz = Math.cos(t)
-    stem(s, [0.12 * sx, 0, 0.12 * sz], [lean * sx, end, lean * sz], 0.05, 0x8b9268, 0.0022)
+    stem(s, [0.12 * sx, 0, 0.12 * sz], [lean * sx, end, lean * sz], 0.05, 0x7c875c, 0.0015)
     const n = over ? 9 : 14
     for (let j = 0; j < n; j++) {
       const q = 0.25 + (0.75 * (j + roll())) / n,
         a = t + 0.9 * (roll() - 0.5)
-      const r = 0.12 + (lean - 0.12) * q + 0.03 * roll(),
-        y = end * q + 0.22 * top * Math.sin(Math.PI * q)
+      const y = end * q + 0.22 * top * Math.sin(Math.PI * q),
+        // What hangs stays clear of the rim.
+        r = Math.max(over && y < 0.07 ? 0.375 : 0, 0.12 + (lean - 0.12) * q + 0.03 * roll())
       const at: V3 = [r * Math.sin(a), y + 0.04 * (roll() - 0.5), r * Math.cos(a)]
       const out: V3 = [Math.sin(a) + 0.5 * (roll() - 0.5), 0.75, Math.cos(a) + 0.5 * (roll() - 0.5)]
       if (over || roll() < 0.35)
@@ -324,7 +365,7 @@ export function spill(seed: number, petals: number[], throat: number) {
       else blade(s, at, out, 0.07, 0.03, from(greens, roll()), 0.62 + 0.45 * q, roll)
     }
   }
-  for (let i = 0; i < 52; i++) {
+  for (let i = 0; i < 84; i++) {
     const t = 6.283 * roll(),
       y = 0.1 + 0.5 * roll(),
       r = 0.31 * Math.sqrt(Math.max(0.05, 1 - Math.pow((y - 0.18) / 0.5, 2))) * (0.75 + 0.3 * roll())
@@ -332,7 +373,7 @@ export function spill(seed: number, petals: number[], throat: number) {
       s,
       [r * Math.sin(t), y, r * Math.cos(t)],
       [Math.sin(t), 0.35 + 0.5 * roll(), Math.cos(t)],
-      0.028 + 0.011 * roll(),
+      0.021 + 0.017 * roll(),
       from(petals, roll()),
       throat,
       roll,
@@ -344,56 +385,90 @@ export function spill(seed: number, petals: number[], throat: number) {
 export function tufted(seed: number) {
   const roll = dice(seed),
     s = sprays()
+  // Broad and lumpy at knee height, then narrowing by steps to a loose tip.
   const radius = (y: number, t: number) =>
-    0.17 *
-    Math.pow(Math.min(1, 0.72 + y), 0.6) *
-    Math.pow(Math.max(0.02, 1 - Math.pow(y / 1.6, 3.2)), 0.6) *
+    (0.018 + 0.215 * Math.pow(Math.max(0, 1 - y / 1.7), 0.86) * Math.min(1, 0.7 + 0.8 * y)) *
     (1 +
-      0.1 * Math.sin(3 * t + y * 6) +
-      0.09 * Math.sin(5 * t - y * 11) +
-      0.06 * Math.sin(9 * t + y * 21))
-  for (let i = 0; i < 2300; i++) {
-    const y = 1.55 * Math.pow(roll(), 0.95),
+      0.15 * Math.sin(2 * t + y * 5) +
+      0.17 * Math.sin(3 * t - y * 11 + 1) +
+      0.12 * Math.sin(5 * t + y * 19) +
+      0.13 * Math.sin(y * 24 + 2 * Math.sin(t)))
+  for (let i = 0; i < 5000; i++) {
+    const y = 1.62 * Math.pow(roll(), 1.2),
       t = 6.283 * roll(),
       deep = roll() ** 2,
-      r = radius(y, t) * (1.03 - 0.28 * deep)
-    const at: V3 = [Math.sin(t) * r, y, Math.cos(t) * r],
-      axis = v3([Math.sin(t), 0.55 + 0.6 * roll() + (y > 1.4 ? 1 : 0), Math.cos(t)])
-    const { o, a, b } = frame(axis, 6 * roll()),
-      paint = from([0x33462f, 0x3d5236, 0x4b6040, 0x2a3a26, 0x5a6d4c], roll()),
-      light = 1.12 - 0.7 * deep
-    for (let k = 0; k < 8; k++) {
-      const q = (k * 6.283) / 8 + roll(),
-        dir = o
+      r = radius(y, t) * (1.05 - 0.3 * deep)
+    const at: V3 = [Math.sin(t) * r, y, Math.cos(t) * r]
+    const { o, a, b } = frame(
+        v3([Math.sin(t), 0.9 + 0.8 * roll() + (y > 1.4 ? 1 : 0), Math.cos(t)]),
+        6 * roll(),
+      ),
+      paint = from([0x34442f, 0x3f5036, 0x4b5c40, 0x2c3a28, 0x5b6a4b], roll()),
+      light = 1.2 - 0.6 * deep
+    const up = new T.Vector3(Math.sin(t), 0.55, Math.cos(t)).normalize()
+    // Needles stand round a short shoot.
+    for (let k = 0; k < 9; k++) {
+      const q = k * 2.4 + roll(),
+        along = 0.022 * (k / 11)
+      const dir = o
           .clone()
-          .multiplyScalar(0.7)
+          .multiplyScalar(0.55 + 0.9 * (k / 11))
           .addScaledVector(a, Math.cos(q))
           .addScaledVector(b, Math.sin(q))
-      blade(s, at, [dir.x, dir.y, dir.z], 0.023 + 0.009 * roll(), 0.0105, paint, light, roll)
+          .normalize(),
+        across = new T.Vector3().crossVectors(dir, up).normalize().multiplyScalar(0.0031)
+      const root = v3(at).addScaledVector(o, along),
+        end = root.clone().addScaledVector(dir, 0.019 + 0.008 * roll())
+      s.face(
+        s.point(root.clone().add(across), up, paint, light * 0.75),
+        s.point(root.clone().sub(across), up, paint, light * 0.75),
+        s.point(end, up, paint, light * 1.15),
+      )
     }
   }
-  const core = new T.CylinderGeometry(0.03, 0.085, 1.25, 9).translate(0, 0.63, 0)
-  return fuse(painted(core, 0x1b2615), s.done())
+  // The dense heart follows the outline, so no pole shows between the shoots.
+  const core = vase(
+    Array.from({ length: 23 }, (_, i): [number, number] => [
+      i === 22 ? 0 : 0.76 * radius((i * 1.5) / 22, 0.8),
+      (i * 1.5) / 22,
+    ]),
+    16,
+    (_x, y, z) => [0x434f39, 0x384430, 0x4b5941][Math.abs(Math.floor(41 * y + 67 * z)) % 3],
+  )
+  return fuse(core, s.done())
 }
 // Knee-high bush of pale scalloped leaves beside the yews.
 export function sage(seed: number) {
   const roll = dice(seed),
     s = sprays()
-  for (let i = 0; i < 760; i++) {
-    const t = 6.283 * roll(),
-      q = Math.sqrt(roll()),
-      y = 0.44 * Math.sqrt(1 - 0.9 * q * q) * (0.35 + 0.7 * roll()),
-      r = 0.27 * q
-    blade(
-      s,
-      [r * Math.sin(t), y, r * Math.cos(t)],
-      [Math.sin(t) * (0.5 + q), 0.45 + 0.4 * roll(), Math.cos(t) * (0.5 + q)],
-      0.05 + 0.025 * roll(),
-      0.03 + 0.012 * roll(),
-      from([0x8d9a72, 0x9aa67f, 0x7d8b62, 0x6d7c54], roll()),
-      0.5 + 1.25 * y,
-      roll,
-    )
+  // Leafy shoots of unequal height, each with its leaves in pairs. A45514.
+  for (let n = 0; n < 62; n++) {
+    const t = n * 2.4,
+      q = Math.sqrt((n + 0.5) / 62),
+      tall = 0.46 * Math.sqrt(1 - 0.72 * q * q) * (0.8 + 0.4 * roll()),
+      lean = 0.27 * q
+    for (let k = 0; k < 11; k++) {
+      const up = (k + 0.6) / 11,
+        turn = k * 1.57 + (k % 2) * 0.4 + n,
+        y = tall * up,
+        r = lean * (0.55 + 0.5 * up),
+        long = (0.05 - 0.026 * up) * (0.8 + 0.45 * roll())
+      for (const s2 of [0, Math.PI])
+        blade(
+          s,
+          [r * Math.sin(t), y, r * Math.cos(t)],
+          [
+            Math.cos(turn + s2) + 0.5 * Math.sin(t) * q,
+            0.35 + 0.8 * up,
+            Math.sin(turn + s2) + 0.5 * Math.cos(t) * q,
+          ],
+          long,
+          0.6 * long,
+          from([0x8d9a72, 0x9aa67f, 0x7d8b62, 0x6d7c54], roll()),
+          0.42 + 0.5 * up + 0.25 * q,
+          roll,
+        )
+    }
   }
   return s.done()
 }
@@ -447,18 +522,19 @@ export function mouldedPot() {
     return a + ((c - a) * (y - b)) / (d - b)
   }
   const bead = (t: number, y: number, long: number, wide: number, turn: number) => {
-    const g = new T.SphereGeometry(1, 7, 5).scale(wide, long, 0.007).rotateZ(turn)
+    const g = new T.SphereGeometry(1, 8, 6).scale(wide, long, 0.011).rotateZ(turn)
     g.rotateX(0.27)
-    parts.push(painted(g.translate(0, y, wall(y) + 0.002).rotateY(t), 0xd4c5ae))
+    parts.push(painted(g.translate(0, y, wall(y) + 0.001).rotateY(t), 0xcbbba3))
   }
   for (let k = 0; k < 5; k++) {
     const t = (k * 6.283) / 5
     // Large open flower, its petals like fingers.
     for (let i = 0; i < 13; i++) {
       const a = (i * 6.283) / 13
-      bead(t + (0.03 * Math.sin(a)) / 0.225, 0.2 + 0.03 * Math.cos(a), 0.019, 0.0055, -a)
+      const r = 0.034 + 0.004 * roll()
+      bead(t + (r * Math.sin(a)) / 0.225, 0.2 + r * Math.cos(a), 0.022 + 0.004 * roll(), 0.0062, -a)
     }
-    bead(t, 0.2, 0.011, 0.011, 0)
+    bead(t, 0.2, 0.014, 0.014, 0)
     // Small rings of beads between and above.
     for (const [dt, y] of [
       [0.42, 0.3],

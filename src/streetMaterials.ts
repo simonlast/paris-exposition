@@ -384,8 +384,18 @@ export async function streetMaterials(
     map: brickwork,
     roughness: 0.82,
     bumpMap: brickwork,
-    bumpScale: 0.6,
+    bumpScale: 1.6,
   })
+  // A47963 has the bricks paler and closer in tone than the drawing.
+  brick.customProgramCacheKey = () => 'pale brick'
+  brick.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+       diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.66);
+       diffuseColor.rgb=mix(vec3(.62,.58,.5),diffuseColor.rgb,.74);`,
+    )
+  }
   liftwork.colorSpace = T.SRGBColorSpace
   liftwork.anisotropy = 8
   const lifts = new T.MeshStandardMaterial({
