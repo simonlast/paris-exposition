@@ -1,5 +1,5 @@
 import layers from './layers.json' with { type: 'json' }
-import { chart, footwayGLSL } from './layout.ts'
+import { quaySettsGLSL, chart, footwayGLSL } from './layout.ts'
 
 // Mean albedo of each surface in linear light. The scans supply grain and
 // stone-to-stone variation. The plates supply the overall tone.
@@ -22,10 +22,12 @@ const float tileMetres[5]=float[5](${names.map((n) => layers[n].metres.toFixed(2
 const vec3 tileTint[5]=vec3[5](${names.map((n) => vec(albedo[n].map((v) => v / 0.4))).join(',')});
 
 // Signed road distance, signed sett distance and distance to a footprint.
+${quaySettsGLSL}
 vec3 zoneAt(vec2 p){
   vec2 uv=(p-vec2(${chart.x.toFixed(1)},${chart.z.toFixed(1)}))/vec2(${(chart.width * chart.cell).toFixed(1)},${(chart.height * chart.cell).toFixed(1)});
   vec3 z=textureLod(zoneMap,uv,0.).rgb*${chart.range.toFixed(1)};
-  return vec3(z.xy*2.-${chart.range.toFixed(1)},z.z);
+  z.xy=z.xy*2.-${chart.range.toFixed(1)};
+  return vec3(z.x,min(z.y,quaySetts(p)),z.z);
 }
 ${footwayGLSL}
 `

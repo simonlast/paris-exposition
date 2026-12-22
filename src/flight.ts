@@ -41,10 +41,11 @@ export function tilt(y: number) {
   return summit.pitch * up ** 1.455
 }
 
-// Never slide past the ground that is drawn.
-export function confine(v: View) {
-  v.x = clamp(v.x, west, east)
-  v.z = clamp(v.z, north, south)
+// Never slide past the ground that is drawn. Whoever is already further out, at
+// the camera of a photograph from the air, may only come closer.
+export function confine(v: View, from: Ground = { x: 0, z: 0 }) {
+  v.x = clamp(v.x, Math.min(west, from.x), Math.max(east, from.x))
+  v.z = clamp(v.z, Math.min(north, from.z), Math.max(south, from.z))
 }
 
 // Rise or sink on the spot. The heading never changes, and the gaze dips with
@@ -303,6 +304,7 @@ export const pace = (y: number) => 1.35 + Math.max(0, y - walkingEye) * 0.4
 export function move(v: View, dx: number, dz: number) {
   if (standing(v)) return walkStep(v, dx, dz)
   // Whoever is already below a roof line may always leave.
+  const from = { x: v.x, z: v.z }
   const floor = Math.max(v.y, lowest(v.x, v.z)) + 1e-6
   const clear = (x: number, z: number) => lowest(x, z) <= floor
   if (clear(v.x + dx, v.z + dz)) {
@@ -310,7 +312,7 @@ export function move(v: View, dx: number, dz: number) {
     v.z += dz
   } else if (clear(v.x + dx, v.z)) v.x += dx
   else if (clear(v.x, v.z + dz)) v.z += dz
-  confine(v)
+  confine(v, from)
 }
 // Over the river there is no ground to reach.
 export function overWater(x: number, z: number) {

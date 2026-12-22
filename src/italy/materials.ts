@@ -91,7 +91,7 @@ float proud(vec2 p,vec2 soft){
     fired=mix(fired,vec3(.645,.575,.49),far);
     vec2 edge=min(part,1.-part)*brickSize;
     vec2 cut=smoothstep(vec2(.003,.0045)-fw*.5,vec2(.003,.0045)+fw*.5,edge);
-    float body=mix(cut.x*cut.y,.78,far);
+    body=mix(cut.x*cut.y,.78,far);
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
@@ -161,18 +161,29 @@ const surface: Record<ItalianFinish, { roughness: number; metalness?: number; bu
   iron: { roughness: 0.6, metalness: 0.4 },
   shade: { roughness: 0.4 },
 }
+// Every finish is one branch of a single program, chosen by a uniform. Chrome on
+// a Mac keeps only so many programs ready, and ten for one pavilion is too many.
+const order = Object.keys(patches) as ItalianFinish[]
+const branch = (part: 'map' | 'rough') =>
+  order
+    .map((finish, i) => [patches[finish][part], i] as const)
+    .filter(([text]) => text)
+    .map(([text, i]) => `if(finish==${i}){${text}}`)
+    .join('\n')
 export function italianMaterials(finishes: Finishes) {
   const make = (finish: ItalianFinish) => {
     const { roughness, metalness = 0, bump = 0 } = surface[finish]
-    const { map, rough = '', pars = '' } = patches[finish]
-    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness, metalness })
-    if (bump) {
-      m.normalMap = finishes.stucco.normalMap
-      m.normalScale = new T.Vector2(bump, bump)
-    }
+    const m = new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness,
+      metalness,
+      normalMap: finishes.stucco.normalMap,
+      normalScale: new T.Vector2(bump, bump),
+    })
     if (finish === 'gilt') m.color.set(0xc9b07c)
-    m.customProgramCacheKey = () => 'italy-' + finish
+    m.customProgramCacheKey = () => 'italy'
     m.onBeforeCompile = (s) => {
+      s.uniforms.finish = { value: order.indexOf(finish) }
       s.uniforms.grain = { value: finishes.stucco.map }
       s.uniforms.weather = { value: finishes.smudge }
       s.vertexShader =
@@ -180,24 +191,29 @@ export function italianMaterials(finishes: Finishes) {
         s.vertexShader
           .replace('void main() {', `#define uv (uv*${uvSpan}.)\nvoid main() {`)
           .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb=color.rgb*color.rgb;')
-          .replace(
-            '#include <uv_vertex>',
-            '#include <uv_vertex>' + (bump ? '\nvNormalMapUv=uv*1.35;' : ''),
-          )
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\nvNormalMapUv=uv*1.35;')
           .replace(
             '#include <begin_vertex>',
             '#include <begin_vertex>\nvPlan=uv;vSite=(modelMatrix*vec4(position,1.)).xyz;vUp=normal.y;',
           )
       s.fragmentShader =
+        'uniform int finish;\n' +
         common +
         s.fragmentShader
-          .replace('#include <color_fragment>', '#include <color_fragment>\n' + map)
-          .replace('void main() {', pars + '\nvoid main() {')
-          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + rough)
+          .replace(
+            '#include <color_fragment>',
+            '#include <color_fragment>\nfloat body=1.;\n' + branch('map'),
+          )
+          .replace('void main() {', order.map((k) => patches[k].pars ?? '').join('') + '\nvoid main() {')
+          .replace(
+            '#include <roughnessmap_fragment>',
+            '#include <roughnessmap_fragment>\n' + branch('rough'),
+          )
     }
     return m
   }
-  return Object.fromEntries(
-    (Object.keys(patches) as ItalianFinish[]).map((k) => [k, make(k)]),
-  ) as Record<ItalianFinish, T.MeshStandardMaterial>
+  return Object.fromEntries(order.map((k) => [k, make(k)])) as Record<
+    ItalianFinish,
+    T.MeshStandardMaterial
+  >
 }

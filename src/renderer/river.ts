@@ -36,11 +36,21 @@ float daylight(vec2 p) {
   float deck=9.38-1.38*crown*crown;
   float lo=min(-${railOffset}-ray.x*soffit,-${railOffset}-ray.x*deck);
   float hi=max( ${railOffset}-ray.x*soffit, ${railOffset}-ray.x*deck);
-  lo=min(lo,-14.-ray.x*16.);
-  hi=max(hi, 14.-ray.x*16.);
+  // The shops stand on the deck, and their skyline is what the low sun draws
+  // on the water: bays, tall shafts every 10.4 m and three arched gateways.
+  float s=abs(p.y+ray.y*15.+1.5);
+  float shaft=abs(mod(s-9.65+5.2,10.4)-5.2);
+  float gate=min(s,abs(s-47.));
+  float top=13.9+.8*smoothstep(1.,5.2,shaft)+2.6*smoothstep(1.35,.85,shaft)*step(7.,gate)
+    +2.3*sqrt(max(0.,1.-gate*gate/42.));
+  top=mix(8.6,top,smoothstep(65.,64.,s));
+  lo=min(lo,-14.-ray.x*top);
+  hi=max(hi, 14.-ray.x*top);
   float width=.42+fwidth(p.x)*.7;
   float lit=smoothstep(-width,width,max(lo-p.x,p.x-hi));
-  float bank=max(abs(p.y+.1*p.x),abs(p.y+.1*p.x+8.*(ray.y+.1*ray.x)));
+  // The right bank stands 17.5 m farther back beyond the low platform.
+  float set=17.5*step(142.,p.x), q=p.y+.1*p.x, far=q+8.*(ray.y+.1*ray.x);
+  float bank=max(max(q,-q-set),max(far,-far-set));
   // The straight banks turn away past the Alma and the Concorde.
   float straight=smoothstep(1000.,960.,-p.x)*smoothstep(400.,360.,p.x);
   return lit*(1.-straight*smoothstep(53.,55.,bank));
@@ -140,7 +150,7 @@ void main(){
   // Light scattered back by silt and algae. The A73764X and A73765X plates
   // give a grey, slightly olive river with no blue of its own.
   float incident=max(dot(n,solarDirection),.0);
-  float sunFlux=mix(lit,openSky,.4)*incident*(1.-.76*cloudCover);
+  float sunFlux=mix(lit,openSky,.48)*incident*(1.-.76*cloudCover);
   vec3 body=vec3(.080,.086,.069)*openSky+vec3(.137,.127,.085)*sunFlux;
   // Silt gathers in threads along the current.
   float silt=texture2D(slopes,(lane-vec2(.44*clock,0.))/vec2(970.,137.)).g-.5;

@@ -2,6 +2,7 @@ import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
+import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
 // coloured halo. The comparison is false for NaN.
@@ -84,6 +85,11 @@ export function contactPass() {
     walk: { value: 1 },
     // Toward the sun in eye space, and the share of its light that clouds pass.
     sun: { value: new T.Vector4() },
+    // The city beyond the fair recedes as the eye climbs.
+    outside: { value: surroundings() },
+    recession: { value: 0 },
+    turned: { value: new T.Matrix3() },
+    eye: { value: new T.Vector3() },
   }
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -95,8 +101,14 @@ export function contactPass() {
   uniform float walk; uniform sampler2D zBuffer; uniform vec4 sun,ray;
   flat out float iris,glare;
 ${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unveiled():0.;st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-      fragmentShader: `varying vec2 st;uniform sampler2D frame;
-   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
+      fragmentShader: `varying vec2 st;uniform sampler2D frame,zBuffer;
+   uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
+   uniform float recession;uniform mat3 turned;uniform vec3 eye;
+   ${surroundingsGLSL}
+   vec3 point(vec2 u){
+    float z=1./(depth.x*textureLod(zBuffer,u,0.).x+depth.y);
+    return vec3(ray.xy*u+ray.zw,-1.)*z;
+   }
    // Average the block of four by four in which every turn of the samples occurs
    // once. On a flat face one over the depth is linear across the screen. A pixel
    // off the plane of this one lies on another face and stays out.
@@ -178,6 +190,11 @@ ${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unv
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
      rgb*=mix(settled(),1.,lit*.7);
     }
+    if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
+     vec3 metres=eye+turned*point(st);
+     source=recede(source,metres,recession);
+     rgb=recede(rgb,metres,recession);
+    }
     // A common photographic response keeps the same middle grey as contact
     // shading fades. Compress highlights and keep dark shop details legible.
     vec3 c=gain*iris*mix(source,rgb,strength);
@@ -234,7 +251,7 @@ ${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unv
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.004,.8)),1.)*w;
     }
-    float wanted=clamp(pow(.27/exp(sum.x/sum.y),.72),1.,4.2);
+    float wanted=clamp(pow(.27/exp(sum.x/sum.y),.8),1.,6.5);
     // Facing the sun, the eye narrows until the sky around it has colour.
     wanted*=1.-.42*unveiled();
     float before=texelFetch(opened,ivec2(0),0).x;
@@ -356,6 +373,9 @@ ${unveiled}  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unv
       uniforms.sun.value.set(d.x, d.y, d.z, clear)
     } else uniforms.sun.value.set(0, 0, 1, 0)
     uniforms.walk.value = Number(walk)
+    uniforms.recession.value = walk ? risen(camera.position.y) : 0
+    uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
+    uniforms.eye.value.copy(camera.position)
     uniforms.gain.value = 2 ** ev
     uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext

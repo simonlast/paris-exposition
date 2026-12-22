@@ -7,7 +7,7 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 | CNAM-III-9    | Jungmann, north passage  |      8 |                            1.2 | Distant bank beyond the lamp                                |
 | CNAM-XI-10    | Fourrures Weil           |     18 |                            4.5 | At 1,272 pixels wide, on the rebuilt case                   |
 | CNAM-XI-15    | Mme Pangon               |      9 |                            1.7 | Sign panels sit too low and are too short                   |
-| CNAM-XI-17    | Fers émaillés            |     10 |                            0.5 | Side pier                                                   |
+| CNAM-XI-17    | Fers émaillés            |     43 |                            1.9 | At 1,272 pixels wide, on the rebuilt front                  |
 | CNAM-XI-21    | Chaussures Cécil         |     13 |                            1.9 | Cornice above the shop                                      |
 | CNAM-XI-23    | Fourrures MAX            |      8 |                            1.1 | Awning, curtain and carved panel                            |
 | CNAM-XI-26    | L’Acropole               |      9 |                            0.8 | Moved with the shop to plot 23. Bronze posts are simplified |

@@ -25,6 +25,12 @@ test('Poland · the open gate leads round the marble into the court', () => {
   assert.ok(!walkable(...site(2.5, -38.2)))
   assert.ok(groundHeight(...site(-0.26, -38.2)) > 0.5)
 })
+test('Poland · the painted hall is open from the front door to the court', () => {
+  walk([site(0, 3), site(0, -4), site(0, -16.7), site(1.6, -13.8), site(0, -16.7), site(0, -29)])
+  assert.ok(Math.abs(groundHeight(...site(0, -16.7)) - 0.34) < 0.01)
+  assert.ok(!walkable(...site(4.2, -16.7)))
+  assert.ok(!walkable(...site(3, -5)))
+})
 test('Sweden · the steps rise to the portico and the basin stays closed', () => {
   walk([site(-3.6, 20), site(-3.6, 25.8), site(-0.2, 25.9), site(-0.2, 28)])
   assert.ok(!walkable(...site(0, 18)))

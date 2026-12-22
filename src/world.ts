@@ -186,7 +186,7 @@ export async function world(
     h: number
     nativePixels?: boolean
   }
-  const draw = (v: View, time: number, lens?: Match, crop?: Crop) => {
+  const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
     if (probe) {
       probe.frame(v)
       renderer.info.reset()
@@ -213,7 +213,7 @@ export async function world(
     // Aloft nothing stands close to the eye. Depth is shared out from the near
     // plane, so move it forward or distant surfaces flicker through each other.
     camera.near = lens?.near ?? Math.max(0.12, v.y * 0.01, (v.y - 50) * 0.1)
-    camera.fov = lens?.fov ?? (w < h ? 70 : 55)
+    camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
       camera.setViewOffset(
@@ -258,7 +258,7 @@ export async function world(
       const share = (l: typeof lighting) => 1.35 * l.sun.y * l.strength + 1.6 * l.sky
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
-        share(lighting) / share(walkLight),
+        (lighting.bounce * share(lighting)) / share(walkLight),
         0,
         1,
       )
