@@ -11,6 +11,7 @@ Roads, kerbs, paving and lawns. Code in `src/ground.ts` and `src/ground/`. Layou
 - No visible repeats from the air (Simon, 22 December). Look down from 60, 120 and 300 m before handing over. Mix two layers of unlike size and direction, and give marks a real cause: wheels, worn edges, patches.
 - Dark, close wheel lines follow both kerbs of the avenue and curve round the basin (air photograph of 24 May 1925; A47957S). `wheelLines` in `src/ground/tiling.ts` draws them from the distance to the kerb.
 - Shade of the city's trees is painted into `public/city/ground.webp`. A tree dropped in `src/backdrop/greenery.ts` must be dropped in `tools/treeShade.py` too.
+- The city's ground ends along z = -196 - 0.1x, inside the palace gardens. `Palace lawns` in `src/backdrop/city.ts` carries the turf and shaded earth on from there. Look at grass from both sides of that line.
 - Setts are only on the apron of the Cour des Métiers (A45561S).
 - Lawns: `grassPlot` for ground and blades together, `turfed` for blades on an outline, `roughGrass` for uncut grass (A45691). Never shade grass by tile or swap whole plots with distance ([why](../../log/2026-12-22-grass-stone-and-even-ground.md)). Paving in separate stones: `flagstone` and `moulding`.
 - Street kerbs beside the Lambert gardens are at x 9.26 and -9.96 (A47096S, A46194S). Elsewhere on the avenue they are at 8.9 and -10.7.

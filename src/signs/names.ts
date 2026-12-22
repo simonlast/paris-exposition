@@ -50,7 +50,7 @@ export function belgique(): Sign {
     bar(x + 0.095, x + 0.347, 0.155)
     bar(x + 0.13, x + 0.31, -0.035)
   }
-  return { forms, depth: -0.055, paint: 0x4d443b, cover: 0.45 }
+  return { forms, depth: -0.055, paint: 0x4d443b, cover: 0.78 }
 }
 
 // Primavera. The name is read edge by edge from A47102S. The two smaller lines

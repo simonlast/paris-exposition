@@ -17,6 +17,21 @@
    "paintings/voguet.webp"
   ]
  },
+ "A45702S": {
+  "supports": [
+   "118"
+  ],
+  "shows": "The whole front of L’Art en Alsace, with its stairs, bow and sign tower.",
+  "files": [
+   "paintings/britain-cloth.webp"
+  ]
+ },
+ "A45706S": {
+  "supports": [
+   "119"
+  ],
+  "shows": "The front of the Maison d’Alsace, gateway, great window and beds."
+ },
  "A46138S": {
   "supports": [
    "H"
@@ -36,6 +51,18 @@
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
   ]
+ },
+ "A48012": {
+  "supports": [
+   "119"
+  ],
+  "shows": "The same front in September sun, and the panelling behind the great window."
+ },
+ "A48013": {
+  "supports": [
+   "119"
+  ],
+  "shows": "The front from the north, with the open porch."
  },
  "CNAM-III-5": {
   "supports": [

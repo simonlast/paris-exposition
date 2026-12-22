@@ -2,7 +2,15 @@ import * as T from 'three'
 import { box, group, oval, placement, relief } from './kit.ts'
 import type { Planting } from './foliage.ts'
 import type { PlantTextures } from './plantAtlas.ts'
-import { ballRadius, grow, plantBedding, tussockGLSL, tussocks, type Seedling } from './bedding.ts'
+import {
+  ballRadius,
+  grow,
+  plantBedding,
+  tuftLOD,
+  tussockGLSL,
+  tussocks,
+  type Seedling,
+} from './bedding.ts'
 
 // Beds, hedges, climbers and lawns. Constructors call these while they lay out
 // a garden, then plantGardens draws everything. World metres. Inside group()
@@ -345,7 +353,13 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
           turn: r() * 6.3,
           tilt: normal
             .clone()
-            .add(new T.Vector3(0.5 * (r() - 0.5) + 0.7 * east, 0.25 * r() + 0.7 * top, 0.5 * (r() - 0.5) + 0.7 * south))
+            .add(
+              new T.Vector3(
+                0.5 * (r() - 0.5) + 0.7 * east,
+                0.25 * r() + 0.7 * top,
+                0.5 * (r() - 0.5) + 0.7 * south,
+              ),
+            )
             .normalize(),
           shade: normal.y ? 0 : 0.25 * (1 - (py - y) / h),
         })
@@ -816,7 +830,7 @@ function turfMaterial(map: T.Texture) {
       )
     shader.fragmentShader =
       'varying vec2 vTurf;\n' +
-      '#define TUFT_LOD(s) max(0.,log2(length(fwidth(vTurf))*256./(s)))\n' +
+      tuftLOD('length(fwidth(vTurf))') +
       tussockGLSL +
       shader.fragmentShader
         .replace(
@@ -826,15 +840,16 @@ function turfMaterial(map: T.Texture) {
         // From above the gaps are too fine to see much sooner.
         float steep=smoothstep(.25,.8,abs(dot(normalize(vNormal),normalize(vViewPosition))));
         vec4 tuft=tussock(vTurf);
+        float strewn=shoots(vTurf,dFdx(vTurf),dFdy(vTurf));
         // Seen between the blades: shorter shoots, dead stalks and moss.
         vec3 scan=texture2D(map,vTurf/.62).rgb/textureLod(map,vTurf,9.).rgb;
         float litter=dot(scan,vec3(.3,.5,.2));
-        vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),tuft.x)*grassTone(tuft,.8)*shoots(vTurf)*mix(1.,litter,.25);
+        vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),tuft.x)*grassTone(tuft,.8)*strewn*mix(1.,litter,.25);
         // Where no blades stand, the same grass from afar, in the same light.
-        vec3 crown=vec3(.147,.158,.07)*mix(.86,1.12,tuft.x)*mix(1.,litter,.5*(1.-smoothstep(30.,70.,away)));
-        crown*=grassTone(tuft,1.);
+        vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,tuft.x)*mix(1.,litter,.5*(1.-smoothstep(30.,70.,away)));
+        crown*=grassTone(tuft,1.)*mix(1.,strewn/SHOOTS,.8);
         // It lightens with distance as the blades do.
-        float turfAway=smoothstep(3.,mix(17.,24.,steep),away);
+        float turfAway=smoothstep(1.5,mix(11.,17.,steep),away);
         diffuseColor.rgb=muted(mix(thatch,crown,turfAway));`,
         )
         .replace(

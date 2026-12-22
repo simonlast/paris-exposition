@@ -34,12 +34,15 @@ import weilURL from './weil.bin?url'
 import weilPrintsURL from './weil.webp?url'
 import enamelURL from './enamel.bin?url'
 import enamelPrintsURL from './enamel.webp?url'
+import batikURL from './batik.bin?url'
+import batikPrintsURL from './batik.webp?url'
+import { atelier } from './batikPlan.ts'
 import kissURL from './kiss.bin?url'
 import kissPrintsURL from './kiss.webp?url'
 import maxURL from './max.bin?url'
 import maxPrintsURL from './max.webp?url'
 import { salon } from './maxPlan.ts'
-import { enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
+import { batikFinishes, enamelFinishes, kissFinishes, loadStock, maxFinishes, weilFinishes } from './shopStock.ts'
 import linaSkyURL from './lina-sky.png?url'
 import { reflectedCity } from './kit'
 import { reflectedGround, front } from './ground'
@@ -56,6 +59,7 @@ import { reflectedRow } from './renderer/detail'
 import {
   deck,
   deckSlope,
+  portals,
   groundHeight,
   westAxis,
   galleryAt,
@@ -71,7 +75,7 @@ export async function streetMaterials(
   stock = loadPalette(new URL('./lina.bin', import.meta.url)),
   coats = loadFacade(),
   displays: Partial<
-    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss', ReturnType<typeof loadStock>>
+    Record<'simultane' | 'weil' | 'emailles' | 'max' | 'kiss' | 'batik', ReturnType<typeof loadStock>>
   > = {},
 ) {
   const loader = new Pictures()
@@ -133,6 +137,7 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
+    batik,
     castNormals,
     castTone,
   ] = await Promise.all([
@@ -170,6 +175,7 @@ export async function streetMaterials(
     displays.emailles ?? loadStock(loader, enamelURL, enamelPrintsURL, 'Émaillés', enamelFinishes),
     displays.max ?? loadStock(loader, maxURL, maxPrintsURL, 'MAX', maxFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
+    displays.batik ?? loadStock(loader, batikURL, batikPrintsURL, 'Batik', batikFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
     loader.loadAsync('./sculpture/acropole-shade.webp', undefined, false),
   ])
@@ -477,6 +483,7 @@ export async function streetMaterials(
   const { edges } = galleryAt(-1, 1)
   const west = galleryAt(-1, -1).edges
   const quay = galleryAt(-1, -1).piers
+  const passage = galleryAt(1, -1).edges
   const simultaneZ = -(quay[0] + 3 * quay[1]) / 4
   const delzaWall = eastAxis - eastCentral.half,
     tetardWall = eastAxis + eastCentral.half
@@ -545,6 +552,18 @@ export async function streetMaterials(
       fade: true,
       size: 512,
     }),
+    // Le Batik Français looks south to the other end of the cross-passage.
+    batik: showcase(
+      -11.25 - portals.south.westProjection / 2,
+      passage[1] - atelier.setback + atelier.pane,
+      {
+        exposure: 0.66,
+        folded: smudge,
+        fade: true,
+        passage: { height: 1.4, opposite: passage[2] },
+        size: 512,
+      },
+    ),
     simultane: showcase(-14.2, simultaneZ, {
       exposure: 1.2,
       folded: smudge,
@@ -568,6 +587,7 @@ export async function streetMaterials(
     emailles,
     max,
     kiss,
+    batik,
     linaSky,
     fanSky,
     deckSky,
@@ -751,7 +771,9 @@ export function showcase(
   const opposite = passage
     ? passage.opposite === undefined
       ? '27.'
-      : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
+      : passage.opposite > z
+        ? `(${passage.opposite.toFixed(4)}-p.z)/max(.001,r.z)`
+        : `(p.z-(${passage.opposite.toFixed(4)}))/max(.001,-r.z)`
     : westPane
       ? '(8.5-p.x)/max(.001,r.x)'
       : facing !== undefined && facing > x

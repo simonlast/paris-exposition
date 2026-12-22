@@ -22,16 +22,16 @@ on:
         type: choice
         options: [all, shaders, passes, frame, first, comparisons, restless]
         default: all
-      only:
-        description: For restless, the names of stops to take, such as roof-48,inside
-        type: string
       views:
         description: For the passes of a frame, the views to time
         default: delza,garden,esplanade,gallery
+      only:
+        description: For restless, the names of stops to take, such as roof-48,inside
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: perf-${{ github.ref }}-${{ inputs.measure }}-${{ inputs.only }}
+  group: perf-${{ github.ref }}-${{ inputs.measure }}
   cancel-in-progress: true
 jobs:
   gpu:

@@ -17,5 +17,5 @@
 - A photograph used whole as the back of a window. It read as a blurred backdrop until it was darkened to a little over half.
 
 ## Open
-- See [the page](../docs/places/toy-village.md). The building behind the north arch is missing.
+- See [the page](../docs/places/toy-village.md).
 - The sky light has not been baked for the village.
