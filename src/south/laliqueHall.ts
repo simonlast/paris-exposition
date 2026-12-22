@@ -428,6 +428,12 @@ function walls() {
     face(door.half, half, 0, 5.75, front),
     face(-door.half, door.half, lintel, 5.75, front),
   )
+  // Its jambs and head, back to the iron frame.
+  const deep = half + 0.3 - front
+  parts.push(
+    slab(0, lintel - 0.004, front + deep / 2, 2 * door.half + 0.04, 0.02, deep, plaster),
+    ...both.map((s) => slab(s * (door.half + 0.006), 0, front + deep / 2, 0.02, lintel, deep, plaster)),
+  )
   // Jambs and heads of the three openings.
   const reveal = (o: number, head: number, deep: number, turn: number) => {
     const at = half + deep / 2

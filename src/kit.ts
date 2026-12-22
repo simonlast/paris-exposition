@@ -58,6 +58,20 @@ paint.userData.bankShadow = true
 // weather has touched, so it keeps its paint as it is.
 const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
 paintedRoom.userData.smooth = true
+// 'indoors glasslit' is plaster round a pane of glass. The light grid is far too
+// coarse for it, so its vertex alpha says how much of the pane a point sees, and
+// it returns that much of the light that the pane gives.
+const glasslit = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
+glasslit.userData.smooth = true
+glasslit.onBeforeCompile = (s) => {
+  s.fragmentShader = s.fragmentShader.replace(
+    '#include <emissivemap_fragment>',
+    `#include <emissivemap_fragment>
+    totalEmissiveRadiance += vColor.rgb*(1.-vColor.a)*vec3(.5,.44,.33);
+    diffuseColor.a = 1.;`,
+  )
+}
+glasslit.customProgramCacheKey = () => 'glasslit'
 const paintedGlass = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
 // A name beginning 'cast' is bronze: dark, with small hard lights on it.
 const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
@@ -407,9 +421,11 @@ export function flush(scene: T.Scene, ground: T.Material) {
                 ? paintedMetal
                 : shape.name.startsWith('lit')
                   ? paintedLight
-                  : shape.name.startsWith('indoors')
-                    ? paintedRoom
-                    : paint
+                  : shape.name.startsWith('indoors glasslit')
+                    ? glasslit
+                    : shape.name.startsWith('indoors')
+                      ? paintedRoom
+                      : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)
