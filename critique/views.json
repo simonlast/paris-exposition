@@ -6068,7 +6068,7 @@
  "A45486": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.",
+  "next": "Road fills the lower half and is a blurred cream smear; the plate has grit and crossing, curving wheel tracks",
   "simon": [],
   "verdicts": [
    {
@@ -6084,87 +6084,6 @@
     "aside": {
      "3": "the damp patches. Tracks and grit still count."
     }
-   },
-   {
-    "release": "release-11",
-    "by": "round 1",
-    "off": 3,
-    "parts": {
-     "layout": 2,
-     "shape": 2,
-     "art": 3,
-     "materials": 3,
-     "planting": 3,
-     "light": 2.5,
-     "beauty": 2.5
-    },
-    "finds": [
-     "The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.",
-     "The road: compact fine gravel with crossing and curved wheel tracks. The scene has a cream sheet with airbrushed streaks.",
-     "The skyline: a long dark slate roof with chimneys, and a large dark dome centred behind the fountain. The scene has no roof and a pale dome pushed to the right.",
-     "Both lawns behind the low rail are flat white sheets with a fringe of grass along the front edge.",
-     "The planting: low dark trailing growth in pale troughs and dense, smooth clipped cones. The scene has red card flowers and ragged shrubs, one with its black core exposed.",
-     "The base: crisp rows of curling waves over water. The scene has a blurred, repeating smear and a dry, streaked basin floor. The kerb is made of straight pieces with a sliver of gravel outside it."
-    ],
-    "holds": "The main blocks and the rhythm of the columns.",
-    "close": [
-     {
-      "name": "Glass fountain",
-      "real": false,
-      "true": false,
-      "worst": "Opaque plaster with no sign of glass."
-     },
-     {
-      "name": "Colonnade",
-      "real": false,
-      "true": false,
-      "worst": "A thick hedge of red chips before charcoal boards."
-     },
-     {
-      "name": "Left gate",
-      "real": false,
-      "true": false,
-      "worst": "A black cone in loose leaves."
-     },
-     {
-      "name": "Right gate",
-      "real": false,
-      "true": false,
-      "worst": "Red cards and melted reliefs."
-     },
-     {
-      "name": "Road",
-      "real": false,
-      "true": false,
-      "worst": "Airbrushed streaks."
-     },
-     {
-      "name": "Base",
-      "real": false,
-      "true": false,
-      "worst": "A smeared wave pattern."
-     },
-     {
-      "name": "From 5 m: fountain",
-      "real": false,
-      "worst": "Faceless figures and corrugated panels."
-     },
-     {
-      "name": "From 6 m: colonnade",
-      "real": false,
-      "worst": "A blurred, stair-stepped wave picture."
-     },
-     {
-      "name": "From 2.5 m: road",
-      "real": false,
-      "worst": "The grit fades to a blur."
-     },
-     {
-      "name": "From 3 m: base",
-      "real": false,
-      "worst": "A kerb of straight pieces and white sheets for lawns."
-     }
-    ]
    },
    {
     "release": "south esplanade 9e9b609a",
@@ -6212,6 +6131,45 @@
      "The road is a pale, almost empty sheet with smears."
     ],
     "holds": "The paler shaft and the pool give the square its centre, and the invented hedge is gone."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Road fills the lower half and is a blurred cream smear; the plate has grit and crossing, curving wheel tracks",
+     "Glass fountain reads as grey-green plaster: no clear or bright facets, figures all alike, a bare cap where the ribs run to the tip",
+     "Reliefs over the gate doors are white faceless paper cut-outs",
+     "Gate towers have a loud repeating lattice; the plate shows crisp plain facets",
+     "Hanging plants are a thin lime garland; the plate has a deep dark ragged band. Clipped trees are short and blunt",
+     "Basin is one flat front; the plate has two faces meeting at a corner. Waves are thick even hooks",
+     "The large island with chairs at the right is small and empty, and the hanging lamp at the upper right is missing",
+     "Blocky upright streaks in the sky"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Glass fountain",
+      "real": false,
+      "true": false,
+      "worst": "opaque plaster shaft"
+     },
+     {
+      "name": "Road surface",
+      "real": false,
+      "true": false,
+      "worst": "cream smear"
+     }
+    ]
    }
   ],
   "pictures": [
@@ -8382,7 +8340,7 @@
  "A45403": {
   "owner": "Cours-la-Reine",
   "matters": 4,
-  "next": "",
+  "next": "Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides",
   "simon": [],
   "verdicts": [
    {
@@ -8411,6 +8369,45 @@
      "The big agaves and flowers in the pots are missing."
     ],
     "holds": "The front is bright now, and the murals and names read clearly."
+   },
+   {
+    "release": "release-11",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides",
+     "Door ironwork is ladders of angular hooks; the plate has round spirals grouped in triangles, with collared links",
+     "Rooms behind the doors are black boxes; the plate has light rooms with yellow curtains, plants and furniture",
+     "Paintings read as traced blobs close to: basket weave and hatching melt, worst at the left one",
+     "Steps are seamless, ground a smooth grey sheet, piers without their flutes and stains",
+     "Pots are clean orange twins with wide mouths; the plate has weathered jars widest in the middle with narrow necks",
+     "Palm, agaves, planted jar and the group of armchairs at the left are missing: one agave and two chairs stand there",
+     "A large lamp post at the left edge is not in the plate; a trunk ends in a thin skirt on the ground"
+    ],
+    "holds": "First critique, without walking views, on release 20.",
+    "close": [
+     {
+      "name": "Middle door and its iron",
+      "real": false,
+      "true": false,
+      "worst": "angular hooks instead of spirals"
+     },
+     {
+      "name": "Trunks and leaves",
+      "real": false,
+      "true": false,
+      "worst": "paper fans, trunk ends in a skirt"
+     }
+    ]
    }
   ],
   "pictures": [

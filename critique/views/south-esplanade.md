@@ -84,6 +84,62 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2 · beau
 
 **Next:** Left foreground: a deep bed of red, orange and white flowers between dark hedges, grass to the kerb, a pale cross path and at least eight chairs. The scene has bare pavement and a doorstep.
 
+## A45486
+
+**Cour des Métiers · Lalique fountain** · matters 5 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45486.webp" width="300" alt="Photograph A45486"> | <img src="../../critique/pictures/A45486/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45486/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45486/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 65 | 65 | 64 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Glass fountain, centre: the photograph shows a pale, silvery, shining column with fine bright ribs and light tiers. The scene has a dark green-grey column, dull and opaque, so the main object has the wrong tone and material.
+2. Dome behind the fountain: the photograph shows a narrow, dark blue-grey dome mostly hidden by the column, with a dark roofline and many chimneys beside it. The scene's dome is wider, brown on a bright cream drum, and the chimneys are missing.
+3. Road and forecourt: the photograph shows a gritty surface with crisp curved wheel tracks, damp patches and a dark gutter. The scene is a smooth, blurred cream sheet with faint smears, filling the lower third of the picture. *Does not count: the damp patches. Tracks and grit still count.*
+
+**south esplanade 9e9b609a, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. A bright green hedge rings the fountain. The photograph has a low kerb, an open flat island and folding chairs on it.
+2. The brown planting box and the rail break through the kerb, and chairs stand in the road.
+3. The shaft is dark slate with the same figure on every tier. The photograph has pale glass that catches the light.
+4. The dome is pale. The photograph has a dark dome above a long dark roof with chimneys.
+
+**south esplanade 896eaad6, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The chairs stand in the pool with their legs cut off by its rim; the plate has them on the paving in front.
+2. The lawn is a raised slab over a black trench and runs into the kerb.
+3. The figures of the fountain are faceless clay from one mould, its top is a plain faceted cap where the plate has a long ribbed taper, and the water does not mirror the shaft.
+4. The parapets carry an upright hedge of red flowers; the plate has sparse, dark growth that trails over the edge.
+5. The dark roofs and chimneys behind the colonnade are missing.
+6. The clipped trees are loose and spiky with a hard cone inside; the plate has tight, smooth cones.
+7. The road is a pale, almost empty sheet with smears.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Road fills the lower half and is a blurred cream smear; the plate has grit and crossing, curving wheel tracks
+2. Glass fountain reads as grey-green plaster: no clear or bright facets, figures all alike, a bare cap where the ribs run to the tip
+3. Reliefs over the gate doors are white faceless paper cut-outs
+4. Gate towers have a loud repeating lattice; the plate shows crisp plain facets
+5. Hanging plants are a thin lime garland; the plate has a deep dark ragged band. Clipped trees are short and blunt
+6. Basin is one flat front; the plate has two faces meeting at a corner. Waves are thick even hooks
+7. The large island with chairs at the right is small and empty, and the hanging lamp at the upper right is missing
+8. Blocky upright streaks in the sky
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass fountain | fail | fail | opaque plaster shaft |
+| Road surface | fail | fail | cream smear |
+
+**Next:** Road fills the lower half and is a blurred cream smear; the plate has grit and crossing, curving wheel tracks
+
 ## A45504S
 
 **The avenue from its south end** · matters 5 of 5
@@ -279,68 +335,6 @@ layout 1.5 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · 
 5. Thick black double chains; the plate has thin ones
 
 **Next:** Mosaic on arches and walls: warm red-brown slabs with crisp pale veins, joints and dense glittering beads. The scene has dark chocolate with blurred smudges, and boxes with a few cones.
-
-## A45486
-
-**Cour des Métiers · Lalique fountain** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45486.webp" width="300" alt="Photograph A45486"> | <img src="../../critique/pictures/A45486/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45486/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45486/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 65 | 65 | 64 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Glass fountain, centre: the photograph shows a pale, silvery, shining column with fine bright ribs and light tiers. The scene has a dark green-grey column, dull and opaque, so the main object has the wrong tone and material.
-2. Dome behind the fountain: the photograph shows a narrow, dark blue-grey dome mostly hidden by the column, with a dark roofline and many chimneys beside it. The scene's dome is wider, brown on a bright cream drum, and the chimneys are missing.
-3. Road and forecourt: the photograph shows a gritty surface with crisp curved wheel tracks, damp patches and a dark gutter. The scene is a smooth, blurred cream sheet with faint smears, filling the lower third of the picture. *Does not count: the damp patches. Tracks and grit still count.*
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.
-2. The road: compact fine gravel with crossing and curved wheel tracks. The scene has a cream sheet with airbrushed streaks.
-3. The skyline: a long dark slate roof with chimneys, and a large dark dome centred behind the fountain. The scene has no roof and a pale dome pushed to the right.
-4. Both lawns behind the low rail are flat white sheets with a fringe of grass along the front edge.
-5. The planting: low dark trailing growth in pale troughs and dense, smooth clipped cones. The scene has red card flowers and ragged shrubs, one with its black core exposed.
-6. The base: crisp rows of curling waves over water. The scene has a blurred, repeating smear and a dry, streaked basin floor. The kerb is made of straight pieces with a sliver of gravel outside it.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Glass fountain | fail | fail | Opaque plaster with no sign of glass. |
-| Colonnade | fail | fail | A thick hedge of red chips before charcoal boards. |
-| Left gate | fail | fail | A black cone in loose leaves. |
-| Right gate | fail | fail | Red cards and melted reliefs. |
-| Road | fail | fail | Airbrushed streaks. |
-| Base | fail | fail | A smeared wave pattern. |
-| From 5 m: fountain | fail |  | Faceless figures and corrugated panels. |
-| From 6 m: colonnade | fail |  | A blurred, stair-stepped wave picture. |
-| From 2.5 m: road | fail |  | The grit fades to a blur. |
-| From 3 m: base | fail |  | A kerb of straight pieces and white sheets for lawns. |
-
-**south esplanade 9e9b609a, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2 · beauty 2
-
-1. A bright green hedge rings the fountain. The photograph has a low kerb, an open flat island and folding chairs on it.
-2. The brown planting box and the rail break through the kerb, and chairs stand in the road.
-3. The shaft is dark slate with the same figure on every tier. The photograph has pale glass that catches the light.
-4. The dome is pale. The photograph has a dark dome above a long dark roof with chimneys.
-
-**south esplanade 896eaad6, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The chairs stand in the pool with their legs cut off by its rim; the plate has them on the paving in front.
-2. The lawn is a raised slab over a black trench and runs into the kerb.
-3. The figures of the fountain are faceless clay from one mould, its top is a plain faceted cap where the plate has a long ribbed taper, and the water does not mirror the shaft.
-4. The parapets carry an upright hedge of red flowers; the plate has sparse, dark growth that trails over the edge.
-5. The dark roofs and chimneys behind the colonnade are missing.
-6. The clipped trees are loose and spiky with a hard cone inside; the plate has tight, smooth cones.
-7. The road is a pale, almost empty sheet with smears.
-
-**Next:** The fountain: pale faceted glass that changes tone, in fine frames, with faint low figures, a tapering ribbed cap and a stepped pale plinth. The scene has opaque grey-green plaster, the same faceless figure on every tier, a lid for a cap and a thin dark disc below.
 
 ## A45501S
 

@@ -4,6 +4,49 @@
 
 [All views](../climb.md)
 
+## A45403
+
+**Monaco · North front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 |
+|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> |
+| Outline score | 51 | 59 | 59 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
+2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
+3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
+
+**release 9, release check: 2 of 4 off**
+
+light 1.5 · art 1.5 · planting 2
+
+1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
+2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
+3. The big agaves and flowers in the pots are missing.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
+2. Door ironwork is ladders of angular hooks; the plate has round spirals grouped in triangles, with collared links
+3. Rooms behind the doors are black boxes; the plate has light rooms with yellow curtains, plants and furniture
+4. Paintings read as traced blobs close to: basket weave and hatching melt, worst at the left one
+5. Steps are seamless, ground a smooth grey sheet, piers without their flutes and stains
+6. Pots are clean orange twins with wide mouths; the plate has weathered jars widest in the middle with narrow necks
+7. Palm, agaves, planted jar and the group of armchairs at the left are missing: one agave and two chairs stand there
+8. A large lamp post at the left edge is not in the plate; a trunk ends in a thin skirt on the ground
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Middle door and its iron | fail | fail | angular hooks instead of spirals |
+| Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
+
+**Next:** Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
+
 ## A47136S
 
 **Belgium** · matters 4 of 5
@@ -169,29 +212,6 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 5. Plinth marble is pixelated blotches
 
 **Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
-
-## A45403
-
-**Monaco · North front** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 |
-|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> |
-| Outline score | 51 | 59 | 59 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
-2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
-3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
-
-**release 9, release check: 2 of 4 off**
-
-light 1.5 · art 1.5 · planting 2
-
-1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
-2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
-3. The big agaves and flowers in the pots are missing.
 
 ## A46201
 
