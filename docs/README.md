@@ -87,6 +87,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 |---|---|
 | [Finding positions](places/positions.md) | The 1925 air photographs, plans and camera fitting. Read it before placing anything |
 | [Outline, gates and fences](places/outline.md) | The edge of the fair, every entrance, the fence round the esplanade |
+| [Cours Albert I<sup>er</sup>](places/cours-albert.md) | The French village, Horticulture and the colonial pavilions, with a traced plan of every building |
 | [Toy village](places/toy-village.md) | The Village du jouet on the west side of the esplanade |
 | [Rooms and doors](places/interiors.md) | Public rooms we have photographs of, and which can be entered |
 | [Ground](places/ground.md) | Roads, kerbs, lawns, paving |

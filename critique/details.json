@@ -3144,5 +3144,143 @@
     0.68
    ]
   }
+ ],
+ "A46205": [
+  {
+   "name": "Carved frame and painted flowers",
+   "box": [
+    0.24,
+    0.22,
+    0.46,
+    0.66
+   ],
+   "walk": 6
+  },
+  {
+   "name": "Doors",
+   "box": [
+    0.27,
+    0.6,
+    0.47,
+    0.86
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Lettering under the painting",
+   "box": [
+    0.27,
+    0.44,
+    0.45,
+    0.64
+   ]
+  },
+  {
+   "name": "Verge with lamps",
+   "box": [
+    0.3,
+    0.02,
+    0.62,
+    0.32
+   ]
+  },
+  {
+   "name": "Trellis and boards",
+   "box": [
+    0.5,
+    0.45,
+    0.98,
+    0.74
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Clipped trees, shrubs and notices",
+   "box": [
+    0.46,
+    0.66,
+    0.98,
+    0.97
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Left end, pavement and trees behind",
+   "box": [
+    0.02,
+    0.55,
+    0.3,
+    0.9
+   ]
+  }
+ ],
+ "A45405": [
+  {
+   "name": "Carved doorway",
+   "box": [
+    0.56,
+    0.45,
+    0.86,
+    0.86
+   ],
+   "walk": 8
+  },
+  {
+   "name": "Whale and serpent",
+   "box": [
+    0.54,
+    0.5,
+    0.64,
+    0.82
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Dome with ribs and pegs",
+   "box": [
+    0.44,
+    0.1,
+    0.65,
+    0.36
+   ]
+  },
+  {
+   "name": "Horned parapets and mask",
+   "box": [
+    0.24,
+    0.36,
+    0.55,
+    0.62
+   ]
+  },
+  {
+   "name": "Hippopotamus and timber samples",
+   "box": [
+    0.29,
+    0.71,
+    0.52,
+    0.88
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Benches, beds and vases",
+   "box": [
+    0.47,
+    0.76,
+    0.78,
+    0.92
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Bare render",
+   "box": [
+    0.53,
+    0.38,
+    0.72,
+    0.5
+   ]
+  }
  ]
 }

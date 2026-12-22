@@ -98,6 +98,8 @@ function cityTrees() {
   const random = lcg(7919)
   for (let i = 0; i < plan.trees.length; i += 3) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
+    // The rows of the Cours Albert Ier stand where the plans of 1925 put them.
+    if (x > -665 && x < -278 && z > -95 && z < -14) continue
     if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
