@@ -1,3 +1,4 @@
+import { Pictures } from './renderer/pictures.ts'
 import * as T from 'three'
 
 // Cells of the two sprig atlases, in pixels from the top left. Written by
@@ -40,7 +41,7 @@ export function atlasUV(name: Sprig, u: number, v: number): [number, number] {
 }
 
 export async function plantTextures() {
-  const loader = new T.TextureLoader()
+  const loader = new Pictures()
   const load = async (name: string, colour: boolean, tile = false) => {
     const map = await loader.loadAsync(`./plants/${name}.webp`)
     if (colour) map.colorSpace = T.SRGBColorSpace

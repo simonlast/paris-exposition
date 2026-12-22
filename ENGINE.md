@@ -34,6 +34,7 @@ Use Node 24, Chrome and `npm ci`. Run the following from the root.
 | `npm run compare -- --details` | Review the fixed A45530 lens and full-resolution subframes. See [image and material sources](research/bridge.md). |
 | `npm run reconstruct` | Intersect measured rays for both southwest sculptures. Write point clouds and per-camera residuals to `.test/reconstruction/`. |
 | `npm run test:comparisons` | Exercise grid, zoom, navigation, sharing and camera entry on desktop and touch. |
+| `node tools/loadTime.mjs` | Time each loading stage of a production build. Add `--profile` for the busiest functions, or `--root=path` to time another checkout. Run it with little else going on. Software rendering inflates the shader and first-view rows. |
 | `npm run test:geometry` | Check bounding volumes, unique buffer storage, and allocated bytes before rendering. |
 | `npm run test:visibility` | Compare pixels with and without view trimming. Repeat with fresh sunlight maps to isolate shadow trimming. |
 | `npm run test:motion` | After building, measure six high-density movement routes with camera turns. Read the raw traces in `.test/motion/`. |
@@ -144,6 +145,12 @@ On some runs the sum of GPU queries for individual stages exceeded the elapsed t
 
 The two profiles use the same route and viewport. The whole-frame run requires a GPU median of at most 16.7 ms and completion of at least 57 frames per second. The stage run still checks every existing component budget and their sum. Use matching call and triangle counts to check comparable work. A difference between the measurements alone cannot establish the cause. The QA runner attempts all three profiles even if one misses its budget and returns failure for any miss.
 
+## Loading
+
+[The workshop](src/workshop/index.ts) runs the slow pavilion builders in workers while the pictures load, then hands their shapes to the same builders on the main thread. A builder needs no changes to benefit if it places shapes with `relief` and belongs to the esplanade. Cours-la-Reine buildings go through `coursForms`. If a worker fails, the main thread builds that part itself. `tests/workshop.test.mjs` requires both routes to give identical bytes. Two habits keep that true: do the slow work inside the function passed to `relief`, and do not let one shape depend on another having been made first.
+
+[Pictures](src/renderer/pictures.ts) replaces `TextureLoader` and decodes off the main thread. Its bitmaps are already flipped and are closed after the first upload, so read `map.image` before drawing and do not clone a loaded texture afterwards.
+
 ## How to grow to the whole exposition
 
 The next experiment should span two adjacent detailed sections plus a long sightline from the other bank. Use one walk, a turn back, a fast flight and an archive jump to stress different kinds of visibility.
@@ -206,7 +213,7 @@ Run `npm run test:rail` to rotate the camera in 0.4 pixel steps at a fixed time.
 
 `npm run amours` and `npm run fascia` rebuild local sky visibility for the boat and Lina Mouton from their own geometry. The shared planar sampler integrates projected solid angle. The receiver, occluder positions and sampling parameters are embedded in the PNG signature. Recheck the landing window boundary on both sides when changing the boat. Its two strips share a 100 texel per metre scale and their 3136 texel offset is divisible by 64.
 
-The full district memory check measures retained backing stores, possible uploads by attribute identity and intermediate geometry allocations. The last number is cumulative, independent of garbage collection. It excludes unattached scratch arrays, texture storage, driver allocations and framebuffer memory. Use it to catch construction regressions, not to estimate a device's memory ceiling. The realism push raised the assembled ceilings from 63 and 64 MB to 150 MB, the district share from 40 to 125 MB and intermediates from 19 to 50 MB. The old values sat just above the M95 scene and were not device limits.
+The full district memory check measures retained backing stores, possible uploads by attribute identity and intermediate geometry allocations. The last number is cumulative, independent of garbage collection. It excludes unattached scratch arrays, texture storage, driver allocations and framebuffer memory. Use it to catch construction regressions, not to estimate a device's memory ceiling. The realism push raised the assembled ceilings from 63 and 64 MB to 150 MB, the district share from 40 to 125 MB and intermediates from 19 to 50 MB. On 22 December 2026 these rose again, to 220 MB assembled, 180 MB for the district share and 80 MB of intermediates. The old values sat just above the M95 scene and were not device limits.
 
 ### Fixed-light shop reflections
 

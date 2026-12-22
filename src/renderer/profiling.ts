@@ -15,4 +15,5 @@ declare global {
     renderProbe?: RenderProbe
   }
 }
-export const probe = window.renderProbe
+// Builders also run in workers, which have no window.
+export const probe = typeof window === 'undefined' ? undefined : window.renderProbe
