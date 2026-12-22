@@ -5985,6 +5985,33 @@
      "The dark reflection in the river ends in a hard vertical edge, and the far water is stippled."
     ],
     "holds": "holds"
+   },
+   {
+    "release": "release-29",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Horses on the columns look like polished wax, in bright orange gold; the photograph's are pale and finely cut",
+     "The column stone is one tone and its trophies are crude",
+     "The broad trees behind the left and middle shops are missing, so bare sky shows",
+     "The tree at the right hides most of the building there, and a pale hedge stands on the quay that the photograph does not show",
+     "The second rusticated arch and the stone below the near column are a plain sloping wall",
+     "The painted picture beside the column is a blank tan panel",
+     "Chairs and parasols on the quay are clones, hulls are smooth",
+     "The water repeats its ripples and shimmers in dots far off",
+     "Two orange balls hang on the mast"
+    ],
+    "holds": "Shops have the photograph's brown rough walls under pale caps, and the barges have their square end, railing, painted panels and moored boat"
    }
   ],
   "pictures": [

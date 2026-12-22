@@ -82,6 +82,20 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 5. The boat at the quay has a blank white stern without its window, the small white boat is missing, and the hedge is a row of identical pale tufts.
 6. The dark reflection in the river ends in a hard vertical edge, and the far water is stippled.
 
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. Horses on the columns look like polished wax, in bright orange gold; the photograph's are pale and finely cut
+2. The column stone is one tone and its trophies are crude
+3. The broad trees behind the left and middle shops are missing, so bare sky shows
+4. The tree at the right hides most of the building there, and a pale hedge stands on the quay that the photograph does not show
+5. The second rusticated arch and the stone below the near column are a plain sloping wall
+6. The painted picture beside the column is a blank tan panel
+7. Chairs and parasols on the quay are clones, hulls are smooth
+8. The water repeats its ripples and shimmers in dots far off
+9. Two orange balls hang on the mast
+
 **Next:** The shops on the bridge: brown, rough, mottled walls with pale crests, white accents and busy windows. The scene has one smooth cream mass with a small relief patch over each shop.
 
 ## A73765X
