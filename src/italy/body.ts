@@ -1,5 +1,6 @@
 import type { XYZ } from '../cours/form.ts'
-import { hall, level, wing } from './plan.ts'
+import { paints } from './reliefs.ts'
+import { hall, level, lions, wing } from './plan.ts'
 import { along, arc, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { egg, lily, meander, moulded, stone, tones } from './parts.ts'
 import { antefix, rect } from './front.ts'
@@ -144,6 +145,24 @@ function attic(f: Mason) {
     [-half, back],
   ]
   run(f, ring, stone.attic, true)
+  f.use('marble', paints[4])
+  for (const at of lionSites())
+    f.at(...at, () => f.box(0, -lions.size / 2, 0.02, lions.size, lions.size, 0.05, 0.008))
+}
+// Middle of each lion head and its bearing.
+export function lionSites(): [number, number, number, number][] {
+  const o = 0.07
+  return [
+    ...lions.front.map((x): [number, number, number, number] => [x, lions.y, o, 0]),
+    ...both.flatMap((s) =>
+      lions.flank.map((d): [number, number, number, number] => [
+        s * (half + o),
+        lions.y,
+        back / 2 + d,
+        s * -90,
+      ]),
+    ),
+  ]
 }
 
 // Coursed stone with sunk courses that end in roundels, between two x limits.

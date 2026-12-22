@@ -78,7 +78,7 @@ test('Local image files, rights metadata and scene references agree', () => {
     }
   }
   for (const p of photos) {
-    assert.ok(['CC0 1.0', 'CC BY-SA 4.0', 'Public domain'].includes(p.license))
+    assert.ok(['CC0 1.0', 'CC BY-SA 4.0', 'Etalab 2.0', 'Public domain'].includes(p.license))
     assert.ok(p.author && p.date && p.url)
     assert.equal(readFileSync('public/photos/' + p.id + '.jpg').readUInt16BE(0), 0xffd8)
   }
