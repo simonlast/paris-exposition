@@ -37,8 +37,11 @@ let loaded: City | undefined
 // The offline sky and geometry tools run without the city.
 export const surveyed = () => loaded
 
+// Without its city the fair still stands, so a failure here is only reported.
+export const loadCity = () => readSurvey().catch((e) => console.error('No city:', e))
+
 // A worker reads the survey and raises the houses while other assets load.
-export async function loadCity() {
+async function readSurvey() {
   const worker = new Worker(new URL('./paris.worker.ts', import.meta.url), { type: 'module' })
   const built = new Promise<Built>((done, fail) => {
     worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
