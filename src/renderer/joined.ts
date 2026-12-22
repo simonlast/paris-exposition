@@ -522,6 +522,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
     return material
   })
 
+  // Sets that choose between meshes with distance. Three asks them while it draws,
+  // which is after the pieces are chosen.
+  const swaps = new Set<T.LOD>()
   const rows: number[] = []
   const pieces: { base: number; wide: boolean }[] = []
   for (const members of sets.values()) {
@@ -568,6 +571,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
           copies.push(run.copies.length)
         }
       }
+      if (mesh.parent instanceof T.LOD) swaps.add(mesh.parent)
       const chain: T.Object3D[] = []
       for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) chain.push(o)
       items.push({
@@ -809,6 +813,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene) {
     // leaves the pass altogether.
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
       const view = look(camera)
+      for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       for (const group of groups) {
         choose(group, group.colour, camera, view, hidden)
         group.mesh.visible = casting || group.colour.triangles > 0
