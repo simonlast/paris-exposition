@@ -427,7 +427,7 @@ function side(f: Form, s: number) {
   for (let i = 0; i < 6; i++)
     shrub(f, { x: l + 0.75 + i * 0.98, z: axis + s * (h.slope - 0.42), y: h.flat - 0.05, rx: 0.56, rz: 0.26, h: 0.62 + 0.05 * f.random(), square: 5, crown: 0.16, leaf: 0.05, density: 620 })
   // The porch at the back, cut off at the corner, with its door shut. A45532S shows the stepped
-  // wall over it, so it stays lower than that.
+  // wall standing back on its roof.
   const [a, b, c, d]: Flat[] = [[r, 6.75], [21.6, 6.75], [23.1, 5.2], [23.1, back.half - 0.1]]
   const top = h.porch
   f.use('plaster', cream)
@@ -456,9 +456,9 @@ function rear(f: Form) {
   f.use('plaster', cream)
   f.box(r - 0.14, 0, axis, 0.28, low, 2 * d, 0.012)
   for (const s of [-1, 1]) f.box((l + r) / 2 - 0.14, 0, axis + s * (d - 0.14), r - l - 0.28, low, 0.28, 0.012)
-  steps.forEach(([inset, top], i) => {
-    const from = i ? steps[i - 1][1] : 0
-    f.box(l + 0.14, from, axis, 0.28, top - from, 2 * (d - inset), 0.012)
+  steps.forEach(([wide, top], i) => {
+    const from = i ? steps[i - 1][1] : low - 0.02
+    f.box(terrace.in - 0.14, from, axis, 0.28, top - from, 2 * wide, 0.012)
   })
   f.use('stone', 0x4b4034)
   f.box((l + r) / 2, low - 0.3, axis, r - l - 0.5, 0.2, 2 * d - 0.5)

@@ -834,11 +834,18 @@ function bookshopPlants() {
   ])
     bush(x, z, r, h, 0.1)
   // Flowers in the stepped wall behind the shop, A45532S.
-  const { l, r, half, low, steps } = shopBack
+  const { l, half, low, steps } = shopBack
   for (let z = -half + 0.5; z < half - 0.4; z += 0.42)
     mound(l + 0.52, shopAxis + outer.Crès.z + z, 0.22, { y: low - 0.1, rim: low, rise: 0.2, drop: 0.1, flowers: 'pale' })
-  for (let z = -half + steps[2][0] + 0.25; z < half - steps[2][0] - 0.2; z += 0.42)
-    mound((l + r) / 2 - 0.75, shopAxis + outer.Crès.z + z, 0.22, { y: 4.27, rim: 4.35, rise: 0.4, drop: 0.05, flowers: 'pale' })
+  for (let z = 0.3 - steps[2][0]; z < steps[2][0] - 0.2; z += 0.42)
+    mound(shopBack.in - 0.5, shopAxis + outer.Crès.z + z, 0.22, { y: 4.27, rim: 4.4, rise: 0.46, drop: 0.05, flowers: 'pale' })
+  // And on the porches, before the steps.
+  for (const s of [-1, 1])
+    for (const [x, v] of [
+      [22.3, 5.4],
+      [21.85, 5.85],
+    ])
+      mound(x, shopAxis + outer.Crès.z + s * v, 0.2, { y: 3.8, rim: 3.86, rise: 0.22, drop: 0.05, flowers: 'pale' })
   mound(10.4, 215.3, 0.95, { y: 0.1, rise: 0.62, flowers: 'white' })
   mound(11.35, 215.75, 0.7, { y: 0.1, rise: 0.5, flowers: 'white' })
   // The round tubs under the three noses, loosely filled.
