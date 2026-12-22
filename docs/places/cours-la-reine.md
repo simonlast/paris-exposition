@@ -1,6 +1,6 @@
 # Cours-la-Reine
 
-Poland, Sweden, Monaco, the Netherlands, Provence, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
+Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
 
 ## Settled
 
@@ -10,6 +10,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Japan, Czechoslovakia, Belgiu
 - The Dutch pavilion (plot 67, J.F. Staal) stands with its rear screen wall at the Concorde end of its plot. `src/cours/netherlandsPlan.ts` holds the measures, solved from five photographs and Staal’s plan and elevations to about 10 cm. [How](../../log/2026-12-22-dutch-pavilion.md).
 - Beside the Dutch pavilion the chestnuts stand 9.7 m from its middle on both sides (A45414S, A45546), so the river row steps in there.
 - The Provence house (plot 69) runs along the avenue in one line: court, passage with six steps, gallery of salons, house with its tower, porch and well. `src/cours/provencePlan.ts` holds the measures, solved from seven photographs. [How](../../log/2026-12-22-provence-pavilion.md). Its chestnuts are `provence.trees`. The gallery floor falls 48 cm towards the avenue (A45649S).
+- The house of Franche-Comté (plot 70, Boutterin and Landes) stands 10 m west of the Provence court, under one great shingled roof. `src/cours/franchePlan.ts` holds the measures, from one photograph, plan VI and the air view. [Measurements](../../research/atlas/franche-comte.md), [how](../../log/2026-12-22-franche-comte.md). Berry stands 8 m further west by the same plan.
 - The chestnuts in front of Monaco stand where two photographs cross. They are named in `src/coursTrees.ts`, so don't scatter them again.
 - The ring of piers at the Concorde gate is centred on (338.3, -155.3), with a radius of 13.2 m. `gateRing` keeps the sizes first fitted and `scale` enlarges them. The ticket entrances beside it are in true metres in `gateEntrance`.
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
@@ -40,7 +41,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Provence, missing: the faun and nymph by Sartorio at the west end of the court (A46145S). Its place is left open among the evergreens. It needs the statue method.
 - The library of Reims behind the well (`src/cours/reims.ts`) is right to about 5% in size. Its sides and back are inferred. The sign for the fair of Lyon beside it and the bronze goat on its plinth (A45402) are missing.
 - A45671S and A45672S show a gravel drive east of the Provence house. The city's ground picture has a lawn there.
-- The shingled house on plot 70 behind the court (A46145S) is still a plain box.
+- Franche-Comté, inferred: the timbers of both long fronts, the goods in the hall and the screens of the terrace. A photograph of the front would settle them.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.

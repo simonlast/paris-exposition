@@ -38,6 +38,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Cours-la-Reine](cours-la-reine.md) | Poland, Sweden, Monaco, Japan and the Porte de la Concorde | [Before and after](../reviews/cours/README.md) |
 | [Great Britain](britain.md) | [18 June · A45534](../../public/photos/full/A45534.jpg) and [A45536](../../public/photos/full/A45536.jpg) | [Distant banners](../../public/photos/full/A45525.jpg) |
 | [Alsace](alsace.md) | [17 July · A45706S](../../public/photos/A45706S.jpg) and [A45702S](../../public/photos/A45702S.jpg) | [September · A48012](../../public/photos/A48012.jpg) |
+| [Franche-Comté](franche-comte.md) | [28 August · A46145S](../../public/photos/A46145S.jpg) | [From the air · A-144_0025](../../public/photos/A-144_0025.jpg) |
 | [Berry-Nivernais](berry.md) | [1 July · A45629](../../public/photos/A45629.jpg) | [Plate II-55](../../public/photos/cnum/CNAM-II-55.jpg) |
 | [Transformer tower](transformer.md) | None | [Plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) |
 | [Soviet Union](ussr.md) | [18 June · A45540S](../../public/photos/A45540S.jpg) | [Rijksmuseum · RP-F-2012-96-158](../../public/photos/rijks/RP-F-2012-96-158.jpg) and [plate II-94](../../public/photos/cnum/CNAM-II-94.jpg) |

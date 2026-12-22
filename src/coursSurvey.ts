@@ -512,7 +512,7 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 800 / 593,
     preview: true,
     scope:
-      'Court and piers within 15 cm · the statue group and the Comtois house behind it are not built yet',
+      'Court and piers within 15 cm, the house of Franche-Comté behind within 25 cm · the statue group is not built yet',
   },
   {
     id: 'A45649S',

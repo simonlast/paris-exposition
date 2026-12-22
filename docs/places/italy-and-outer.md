@@ -92,11 +92,11 @@ Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretag
 A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/outer/berryCourt.ts`. [Measurements](../../research/atlas/berry.md).
 
 - Three cameras were solved on the farmhouse, and plan VI of the report agrees to 20 cm. The roofs are planes that meet, so change them together at the head of `berry.ts`.
-- The place comes from that plan and from the row of trees along the avenue. The slanted air photograph A-144_0025 puts the farm 8 m further south, which would leave no room for the row.
-- Both photographers stood on the avenue at about x 207, z -146. Keep that ground open (`outerClearing`).
+- The place comes from that plan, measured from Franche-Comté and Provence next door. It stood 12 m further east until 22 December, inside the plot of Franche-Comté. The air photograph A-144_0025 agrees now along the avenue and puts the whole row some 6 to 10 m further south.
+- Both photographers stood on the avenue at about x 195, z -145. Keep that ground open (`outerClearing`).
 - `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
 - Rope and dark rooms: visitors looked in from the door, so nobody enters.
-- Open: the walls of the house across the court, which no photograph shows; the neighbours, Franche-Comté and Le Clos normand, are still plain blocks.
+- Open: the walls of the house across the court, which no photograph shows; the neighbour to the west, Le Clos normand, is still a plain block.
 
 ## Transformer tower and the lower quay (plot 136)
 

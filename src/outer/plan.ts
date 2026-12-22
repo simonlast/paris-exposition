@@ -19,7 +19,7 @@ export const outer = {
   // Ti Breiz stands on the quay side of the avenue. Its door looks west.
   Bretagne: { x: -445.2, z: -63.9, bearing: 84.29 },
   // On the avenue between the Poles and the Pont Alexandre. The farm looks south.
-  Berry: { x: 195.1, z: -151.95, bearing: -5.71 },
+  Berry: { x: 183.1, z: -150.65, bearing: -5.71 },
   // Melnikov's pavilion of the Soviet Union, from its north-west corner, see src/outer/ussrPlan.ts.
   URSS: { x: -104.4, z: -126.1, bearing: -6 },
   // The Spanish pavilion, from the middle of its front. It faces the avenue to the south.
@@ -362,7 +362,7 @@ export function outerClearing(x: number, z: number) {
   // The estimated rows stood where the lower quay is.
   if (onLowerQuay(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
-  if (x > 184 && x < 218 && z > -153 && z < -139) return true
+  if (x > 172 && x < 206 && z > -151.7 && z < -137.7) return true
   // The avenue before the Soviet pavilion, open in all of its photographs.
   if (x > -123 && x < -104 && z > -130 && z < -109) return true
   {

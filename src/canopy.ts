@@ -12,9 +12,10 @@ export const canopy: { at: number; runs: [number, number][]; low?: boolean }[] =
   // trees would show on the wrong side of it.
   { at: -115, runs: [[56, 99]] },
   // A gap where the cameras of A45629 and plate II-55 stood. Before the farm of Berry the
-  // row at -130 has young trees in guards instead, see src/outer/plan.ts.
-  { at: -122.5, runs: [[60, 196], [215, 232]] },
-  { at: -130, runs: [[65, 184], [219, 232]] },
+  // row at -130 has young trees in guards instead, see src/outer/plan.ts. Those before
+  // Franche-Comté are in src/cours/franchePlan.ts.
+  { at: -122.5, runs: [[60, 184], [203, 232]] },
+  { at: -130, runs: [[65, 172]] },
   // Between the pavilions and the quay road.
   { at: -97, runs: [[61, 77]] },
   // Our pavilions stand up to 3 m nearer the river than on the photograph, and

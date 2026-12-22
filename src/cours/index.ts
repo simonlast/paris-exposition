@@ -31,6 +31,9 @@ import { provenceGarden } from './provenceGarden.ts'
 import { provencePictures } from './provenceHearth.ts'
 import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
+import { francheHouse } from './franche.ts'
+import { francheGarden } from './francheGarden.ts'
+import { franche } from './franchePlan.ts'
 import { sweden, swedenPavilion } from './sweden.ts'
 import { swedenGrounds } from './swedenGrounds.ts'
 import { alsace, alsaceGarden } from '../outer/alsace.ts'
@@ -130,6 +133,9 @@ export function coursFrames() {
     netherlands: site(nl, nl.w / 2 - holland.east, 0, 90),
     provence: provencal,
     reims,
+    franche: new T.Matrix4()
+      .makeRotationY(franche.turn * rad)
+      .setPosition(franche.site.x, 0, franche.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -159,6 +165,7 @@ export const coursForms = {
   'Netherlands inside': () => dutchHall(),
   Provence: () => provencePavilion(),
   'Library of Reims': () => reimsLibrary(),
+  'Franche-Comté': () => francheHouse(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -271,6 +278,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.netherlands, dutchLawn)
   add('Provence', frames.provence)
   add('Library of Reims', frames.reims)
+  add('Franche-Comté', frames.franche)
+  within(frames.franche, francheGarden)
   within(frames.provence, provencePictures)
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)

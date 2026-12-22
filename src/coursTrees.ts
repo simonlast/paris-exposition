@@ -1,4 +1,5 @@
 import type { Planting } from './foliage.ts'
+import { franche } from './cours/franchePlan.ts'
 import { provence } from './cours/provencePlan.ts'
 import { clearGround } from './model.ts'
 
@@ -108,6 +109,16 @@ export function coursTrees(): Planting[] {
       height: 14.2 + 1.8 * wave(i + 90),
       width: 0.6,
       angle: 6.283 * wave(i + 104),
+    })
+  // The row before the house of Franche-Comté and the two that shade the
+  // restaurant behind it, on plan VI.
+  for (const [i, [u, v]] of franche.trees.entries())
+    trees.push({
+      x: franche.site.x + u * Math.cos(lean) + v * Math.sin(lean),
+      z: franche.site.z - u * Math.sin(lean) + v * Math.cos(lean),
+      height: 14.6 + 2.4 * wave(i + 120),
+      width: v > -9 ? 0.42 : 0.82,
+      angle: 6.283 * wave(i + 134),
     })
   return trees
 }

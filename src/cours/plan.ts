@@ -8,6 +8,7 @@ import { outerHit, outerPlots } from '../outer/plan.ts'
 import { monacoHit } from './monacoPlan.ts'
 import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 import { provence, provenceHeight, provenceHit } from './provencePlan.ts'
+import { franche, francheFrame, francheHeight, francheHit } from './franchePlan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
 // use. No Three here, because the plan and its tests load without it.
@@ -214,7 +215,7 @@ function gate(x: number, z: number, pad: number) {
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
   p.ref in outerPlots ||
-  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68', '69'].includes(p.ref) ||
+  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68', '69', '70'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -247,6 +248,10 @@ export function coursHeight(x: number, z: number) {
   if (x > 246 && x < 320 && z < -155 && z > -204) {
     const [u, v] = provencal(x, z)
     return provenceHeight(u, v)
+  }
+  if (x > 206 && x < 243 && z < -152 && z > -169) {
+    const [u, v] = francheFrame(x, z)
+    return francheHeight(u, v)
   }
   if (x < 150 || x > 232 || z < -136 || z > -106) return 0
   const p = polish(x, z)
@@ -284,6 +289,10 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '69') {
     const [u, v] = provencal(x, z)
     return provenceHit(u, v, pad)
+  }
+  if (p.ref === '70') {
+    const [u, v] = francheFrame(x, z)
+    return francheHit(u, v, pad)
   }
   if (p.ref === '68') return czech(-v, u - czechSite.prow, pad)
   const [px, pz] = polish(x, z)
@@ -332,6 +341,8 @@ export const coursWalls = [
     [40.6, -13, 4.2, 4.8, 10],
     [48.5, -34.3, 8.6, 7, 7.9],
   ].map(([u, v, w, d, h]) => solid([provence.site.x, provence.site.z], u, v, w, d, h)),
+  // Franche-Comté, open through the hall.
+  ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
   solid([296.1, -133.48], -5.3, 0, 24.5, 10.4, 8.9),
   solid([296.1, -133.48], 10.7, 0, 7.5, 7.2, 9.1),
   solid([124.08, -112.8], 0, -2.35, 12.2, 7.5, 7.8),
