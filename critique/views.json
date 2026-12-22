@@ -100,6 +100,31 @@
      "The conifer in the foreground is a bare pole with loose flat leaves."
     ],
     "holds": "The near left gate has its true width and the right skyline is free of the great horse group. The old version stays until the lawns are back."
+   },
+   {
+    "release": "main gate 14d29def",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The frieze figures on the left portal are melted wax and the reliefs over the right doors soft swellings; the plate has dark, deeply cut ones.",
+     "The pillars are one even grey, with no joints, chips or change from block to block.",
+     "The conifer in front is a bare pole with loose leaves where the plate has a broad dark cedar. The tree before the right screen is see-through; the plate has dark layered branches.",
+     "The clock tower has thin pale fins where the plate has strong dark slots.",
+     "Italy side wall: a dark arched doorway in the plate, a blank panel here.",
+     "A cut-off piece of the green horses floats at the right edge, beside a plain red post.",
+     "The long building under the dome has faded to a flat slab almost without windows. The road is a smear."
+    ],
+    "holds": "Both lawns are back with their curved edge, the left portal has its true width, and the slim lamps and stepped pillar tops are right."
    }
   ],
   "pictures": [
@@ -1866,6 +1891,28 @@
       "worst": "The whole pergola is missing"
      }
     ]
+   },
+   {
+    "release": "release-13",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "Only the fresco changed. It alone would be a 1.5 now; the reliefs, the post in front, the door and the missing pergola hold the whole at 3.",
+     "The big drapery at the lower left and the faces are soft and smeared, and a saturated blue patch is left at the foot of it.",
+     "A dark smudge lies on the painting beside the slab over the door.",
+     "The thin dark line along the slope of the painting is missing."
+    ],
+    "holds": "The blue is the muted grey-blue of the plate, and faces, folds and flesh are smooth where the old version was blotchy."
    }
   ],
   "pictures": [
@@ -3934,6 +3981,20 @@
       "worst": "A raised tray of turf with cut sides."
      }
     ]
+   },
+   {
+    "release": "la maitrise 461bb9da",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {},
+    "kept": true,
+    "finds": [
+     "The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.",
+     "The two conifers have broad stiff blades like plastic laurel on bare trunks; the plate has feathery drooping sprays.",
+     "The big shrubs have large flat leaves with bare black stems standing through them.",
+     "The road in front is empty and smeared, and the sky pale."
+    ],
+    "holds": "Veined marble, the open porch with goods on its shelves, the climbers on the terrace and the lettering are those of the plate."
    }
   ],
   "pictures": [
@@ -6868,6 +6929,20 @@
       "worst": "Flower heads of flat five-pointed paper stars."
      }
     ]
+   },
+   {
+    "release": "la maitrise 461bb9da",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {},
+    "kept": true,
+    "finds": [
+     "The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.",
+     "The roses are stars of cut paper close up.",
+     "The kiosk and low steps at the far right are missing.",
+     "The sky is pale where the plate has a deep one."
+    ],
+    "holds": "The sunburst window over an open door, the marble steps and the rose beds with their chairs are those of the plate."
    }
   ],
   "pictures": []

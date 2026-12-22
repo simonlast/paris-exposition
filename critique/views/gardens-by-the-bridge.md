@@ -45,47 +45,6 @@ layout 3 · shape 3 · art 4 · materials 3 · planting 3 · light 1.5 · beauty
 
 **Next:** The two garden statues are faceless wax dummies, and the front one is in the wrong pose. The plate has draped women with faces, bound hair, hands and deep folds; the front one holds her arms down and back, steps forward on a bare foot and trails a train, on two thick blocks.
 
-## A47206S
-
-**La Maîtrise · The west front** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47206S.webp" width="300" alt="Photograph A47206S"> |  |
-| Outline score |  |
-
-**release 11, first look: 2 of 4 off**
-
-1. The way in is wrong. The photograph has an open hall under the sunburst with a rope across it and long glass panels down to the steps. The scene has a pair of plain wooden doors.
-2. The figures on the four columns are smooth lumps on yellow blocks. The photograph has crisp white groups that stand on the fluted shaft.
-3. The ground in front is another garden. The photograph has a broad pale path straight to the steps, rose beds and folding tables on both sides, and clipped cones. The scene has one flower bed across the whole front.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
-
-1. The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
-2. The gilded groups: tall groups of several draped figures with arched forms and deep folds, different on each column. The scene has single bald dummies with giant hands on drums of plain blocks.
-3. The sunburst: every panel is filled with broken relief in pale metal and glass, and the two lowest rays run past the doorway to the ground. The scene has flat grey panels with stuck-on pyramids and jagged white wedges, and two loose gold sticks by the door.
-4. The doorway: a deep, dark, open entrance with steps rising inside. The scene has a shut pair of brown plank doors.
-5. The roof planting: thin clipped strips with flat tops, set in from the ends, with slim end posts and stepped shoulders on the central block. The scene has shaggy hedges about three times as thick that spill over the corners.
-6. The wings: plain thin parapets, windows sunk in the wall with loose displays, and terraces crowded with pale parasols and curtains. The scene has a scalloped fringe, boxes of equal vases hung on the wall, and nearly empty terraces.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Sunburst grille | fail | fail | Flat grey card with pyramids stuck on and jagged white wedges. |
-| Gilded groups on the columns | fail | fail | One bald dummy where the plate has a draped group. |
-| Door and steps | fail | fail | A shut plank door in place of a deep open entrance. |
-| Left wing, window and lettering | fail | fail | A shelf box of repeated vases hung on the wall instead of a sunk window. |
-| Terraces and roof planting | fail | fail | Shaggy hedges that overhang the walls and corners. |
-| Beds, shrubs and chairs | fail | fail | A three-coloured flower carpet covers the path. |
-| From 6 m: sunburst and columns | fail |  | The figures are smooth lumps with ball heads. |
-| From 4 m: steps | fail |  | The same streaks and the same scratch repeat on step after step. |
-| From 4 m: stair wall | fail |  | Vases with straight facets in a case without glass. |
-| From 2.5 m: beds | fail |  | Flower heads of flat five-pointed paper stars. |
-
-**Next:** The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
-
 ## A45593S
 
 **Pavillon du Gant · Lambert garden** · matters 5 of 5
@@ -159,48 +118,6 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 7. Missing: the tall lamp before the gallery, the flowering bush left of the porch, the bright mosaic of the frieze.
 
 **Next:** The rosette screen: seven solid, pale, domed medallions of overlapping scales round a boss, standing clear in front of the lattice. The scene has open loops of thin white wire, half buried in leaves that push through the trellis.
-
-## A47095
-
-**La Maîtrise · From the south** · matters 4 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 52 | 52 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The front wall is brilliant sunlit white with soft tree shadows across it, and the entrance is veined marble. The scene's front is dull beige-grey in flat shade with plain plaster everywhere, under a vivid blue sky with large clouds that the photograph does not have.
-2. The column figures are angular, faceted pale groups on scaly bases. The scene has smooth, rounded tan dolls on rings of plain blocks. The entrance has heavy closed double doors where the photograph shows an open, cut-cornered doorway.
-3. The foreground is emptied: the row of about ten folding chairs and the small stone fountain are missing, and the lawns are thin flat slabs with hard edges. Three large coloured parasols stand over the entrance that are not in the photograph, while the pale one on the right terrace is missing.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
-2. The foreground: about a dozen folding chairs and armchairs, one deep chest-high mass of shrubs, a soft curved grass edge and a small stone fountain block. The scene has no chairs or block, sparse bushes and two thick slabs of turf with sharp corners.
-3. The two figures on the porch columns: tall, pale, deeply folded groups on carved drums. The scene has low mustard lumps with blank heads on plain bricks.
-4. Entrance and windows: an open passage with cut corners, sheer curtains behind reflecting glass, and figured glass in the tall windows. The scene has a closed plank door, a grey striped board, navy rectangles and black strips.
-5. The gilded arcade at the right runs out of the picture with dense overlapping rings and long pale steps. The scene ends it inside the picture with a blank panel, a dark side wall and sparse faceted rings.
-6. The roof hedges are thin, clipped bands. The scene has shaggy bands of paddle-shaped leaves, about twice as thick, and conifers of flat plastic-looking blades.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left column and its figure | fail | fail | A smooth lump with a paddle behind it, on mustard bricks. |
-| Porch, name and door | fail | fail | A closed plank door where the plate has an open passage. |
-| Middle column figure and roof hedges | fail | fail | A mannequin with an egg for a head beside a giant hand. |
-| Terrace with climbers | fail | fail | The large window is an opaque grey board with flat stripes. |
-| Gilded arcade front and steps | fail | fail | Sparse, faceted rings, and the front ends in a blank panel. |
-| Chairs, bushes and lawn | fail | fail | No chairs, and the lawn is a slab with a sharp corner. |
-| From 4 m: left column | fail |  | The figure is a stump with a fin. No body can be read. |
-| From 4 m: porch | fail |  | Two pointed slabs stick out above the door, and light leaks along the soffit. |
-| From 5 m: middle column | fail |  | From the side the figure is a grooved block. |
-| From 4 m: arcade | fail |  | Shards stuck to a bare dark box. |
-| From 3 m: lawn | fail |  | A raised tray of turf with cut sides. |
-
-**Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
 
 ## A45572S
 
@@ -309,6 +226,54 @@ layout 1 · shape 1.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 2. The lawns are flat, smooth green sheets with no blades. The dense dark flower border under the colonnade has become a sparse row of large separate plants with red cups, and the shrubs behind the left railing are missing.
 3. The left side has the wrong objects: the short carved stone post on the lawn is missing, and a tall white signpost stands behind the statue that the photograph does not show. The walls are also dull beige with orange undersides instead of bright sunlit white.
 
+## A47206S
+
+**La Maîtrise · The west front** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47206S.webp" width="300" alt="Photograph A47206S"> |  |
+| Outline score |  |
+
+**release 11, first look: 2 of 4 off**
+
+1. The way in is wrong. The photograph has an open hall under the sunburst with a rope across it and long glass panels down to the steps. The scene has a pair of plain wooden doors.
+2. The figures on the four columns are smooth lumps on yellow blocks. The photograph has crisp white groups that stand on the fluted shaft.
+3. The ground in front is another garden. The photograph has a broad pale path straight to the steps, rose beds and folding tables on both sides, and clipped cones. The scene has one flower bed across the whole front.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · beauty 2.5
+
+1. The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
+2. The gilded groups: tall groups of several draped figures with arched forms and deep folds, different on each column. The scene has single bald dummies with giant hands on drums of plain blocks.
+3. The sunburst: every panel is filled with broken relief in pale metal and glass, and the two lowest rays run past the doorway to the ground. The scene has flat grey panels with stuck-on pyramids and jagged white wedges, and two loose gold sticks by the door.
+4. The doorway: a deep, dark, open entrance with steps rising inside. The scene has a shut pair of brown plank doors.
+5. The roof planting: thin clipped strips with flat tops, set in from the ends, with slim end posts and stepped shoulders on the central block. The scene has shaggy hedges about three times as thick that spill over the corners.
+6. The wings: plain thin parapets, windows sunk in the wall with loose displays, and terraces crowded with pale parasols and curtains. The scene has a scalloped fringe, boxes of equal vases hung on the wall, and nearly empty terraces.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sunburst grille | fail | fail | Flat grey card with pyramids stuck on and jagged white wedges. |
+| Gilded groups on the columns | fail | fail | One bald dummy where the plate has a draped group. |
+| Door and steps | fail | fail | A shut plank door in place of a deep open entrance. |
+| Left wing, window and lettering | fail | fail | A shelf box of repeated vases hung on the wall instead of a sunk window. |
+| Terraces and roof planting | fail | fail | Shaggy hedges that overhang the walls and corners. |
+| Beds, shrubs and chairs | fail | fail | A three-coloured flower carpet covers the path. |
+| From 6 m: sunburst and columns | fail |  | The figures are smooth lumps with ball heads. |
+| From 4 m: steps | fail |  | The same streaks and the same scratch repeat on step after step. |
+| From 4 m: stair wall | fail |  | Vases with straight facets in a case without glass. |
+| From 2.5 m: beds | fail |  | Flower heads of flat five-pointed paper stars. |
+
+**la maitrise 461bb9da, round 1 blind judge: 2 of 4 off, new version kept**
+
+1. The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.
+2. The roses are stars of cut paper close up.
+3. The kiosk and low steps at the far right are missing.
+4. The sky is pale where the plate has a deep one.
+
+**Next:** The foreground: an open pale gravel path leads to the stair between two tall, loose shrub beds with clipped cones, grass edges and folding chairs. The scene has a carpet of red, white and blue flowers across the path.
+
 ## A45568S
 
 **Place Clichy · Archer** · matters 3 of 5
@@ -349,6 +314,55 @@ layout 3 · shape 3 · art 3 · materials 2.5 · planting 3.5 · light 2 · beau
 | Near the chairs | fail |  | Every slab is alike, and the shadow edges are dotted. |
 
 **Next:** Sculpt the archer as one bronze body with a face and hands.
+
+## A47095
+
+**La Maîtrise · From the south** · matters 4 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 52 | 52 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The front wall is brilliant sunlit white with soft tree shadows across it, and the entrance is veined marble. The scene's front is dull beige-grey in flat shade with plain plaster everywhere, under a vivid blue sky with large clouds that the photograph does not have.
+2. The column figures are angular, faceted pale groups on scaly bases. The scene has smooth, rounded tan dolls on rings of plain blocks. The entrance has heavy closed double doors where the photograph shows an open, cut-cornered doorway.
+3. The foreground is emptied: the row of about ten folding chairs and the small stone fountain are missing, and the lawns are thin flat slabs with hard edges. Three large coloured parasols stand over the entrance that are not in the photograph, while the pale one on the right terrace is missing.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
+2. The foreground: about a dozen folding chairs and armchairs, one deep chest-high mass of shrubs, a soft curved grass edge and a small stone fountain block. The scene has no chairs or block, sparse bushes and two thick slabs of turf with sharp corners.
+3. The two figures on the porch columns: tall, pale, deeply folded groups on carved drums. The scene has low mustard lumps with blank heads on plain bricks.
+4. Entrance and windows: an open passage with cut corners, sheer curtains behind reflecting glass, and figured glass in the tall windows. The scene has a closed plank door, a grey striped board, navy rectangles and black strips.
+5. The gilded arcade at the right runs out of the picture with dense overlapping rings and long pale steps. The scene ends it inside the picture with a blank panel, a dark side wall and sparse faceted rings.
+6. The roof hedges are thin, clipped bands. The scene has shaggy bands of paddle-shaped leaves, about twice as thick, and conifers of flat plastic-looking blades.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left column and its figure | fail | fail | A smooth lump with a paddle behind it, on mustard bricks. |
+| Porch, name and door | fail | fail | A closed plank door where the plate has an open passage. |
+| Middle column figure and roof hedges | fail | fail | A mannequin with an egg for a head beside a giant hand. |
+| Terrace with climbers | fail | fail | The large window is an opaque grey board with flat stripes. |
+| Gilded arcade front and steps | fail | fail | Sparse, faceted rings, and the front ends in a blank panel. |
+| Chairs, bushes and lawn | fail | fail | No chairs, and the lawn is a slab with a sharp corner. |
+| From 4 m: left column | fail |  | The figure is a stump with a fin. No body can be read. |
+| From 4 m: porch | fail |  | Two pointed slabs stick out above the door, and light leaks along the soffit. |
+| From 5 m: middle column | fail |  | From the side the figure is a grooved block. |
+| From 4 m: arcade | fail |  | Shards stuck to a bare dark box. |
+| From 3 m: lawn | fail |  | A raised tray of turf with cut sides. |
+
+**la maitrise 461bb9da, round 1 blind judge: 2 of 4 off, new version kept**
+
+1. The gilded groups on the columns are one smooth faceless mannequin repeated, on drums of plain blocks. The plates show tall draped groups of several bodies, one under a wing-like arch, on finely ribbed pale capitals with touches of gold.
+2. The two conifers have broad stiff blades like plastic laurel on bare trunks; the plate has feathery drooping sprays.
+3. The big shrubs have large flat leaves with bare black stems standing through them.
+4. The road in front is empty and smeared, and the sky pale.
+
+**Next:** The pavilion is brilliant white, with dark-veined marble on the porch, frieze and piers and crisp leaf shadows on the side wall. The scene has sandy beige plaster throughout, with panel joints and bumps.
 
 ## A45532S
 

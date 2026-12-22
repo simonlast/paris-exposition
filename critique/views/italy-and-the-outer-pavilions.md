@@ -19,54 +19,6 @@
 2. The building behind is wrong and the view seems shifted. The photograph has a dark ornate stone facade with columns and a slender domed lantern with a ball and spire; the scene has a huge smooth grey dome, a tree and a pale plain wall.
 3. The tourist office tower and base are poorly matched. The photograph has a bright projecting fin, bold dark slats, a tall sign of block lettering and an open porch with white canopies; the scene has a flat grey slab, faint tiny slats, no sign and a dim blank box, with the clock cut off at the top.
 
-## 696
-
-**Porte d’honneur · From above** · matters 5 of 5
-
-| Photograph | release 8 | release 9 |
-|---|---|---|
-| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
-| Outline score | 42 | 44 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Pillars of the gate, both rows: the photograph shows slender shafts with deep fluting and bright, glassy stepped tops made of separate tiers with light and dark between them. The scene has heavier shafts with blunt, solid grey stone caps and weak, streaky fluting.
-2. Middle left, beyond the gate: the photograph shows the open avenue running on past the left trees to the bridge, lined with small buildings. In the scene the left trees spread further right and hide it, and pale blocks and river wall show where the avenue should be.
-3. Foreground planting: the photograph has a broad, dark, layered conifer at bottom centre and a tall feathery one in front of the right-hand screens. The scene has a small sparse tree with a bare trunk, and a round leafy ball on a stick at right; the lawn is flat bright green.
-
-**release 11, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
-
-1. A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
-2. The bronze horses and a corner of the Grand Palais fill the right edge, melted into one smooth mass. The photograph has only trees, roofs and sky there.
-3. Two large, dark, layered conifers frame the forecourt. The scene has a see-through stick tree and a small round broadleaf.
-4. The gates: dark recessed or barred openings under deep, wide figure panels. The nearest gate in the scene is a blank grey slab with a black square, and the others are empty holes under small blurred reliefs.
-5. Dense dark walls of foliage on both sides make the pale pillars stand out. The scene has a few round crowns with bare ground below, and cold grey pillars on whitish paving.
-6. The Italian pavilion has a large side doorway and a long flag draped across the front. The scene hides one behind a tree and lacks the other, and striped masts stand where the photograph has a thin pole.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Bridge, shops and dome | fail | fail | Smooth pale units without the deep shadows between the uprights. |
-| Italian pavilion | fail | fail | A tree covers the side doorway, and the brick is a fine printed streak. |
-| Clock tower | fail | fail | Melted bronze horses where the photograph has sky. |
-| Right row of pillars and screens | fail | fail | Both gateways are empty holes. |
-| Left pillars and frieze | fail | fail | The nearest gate is a flat grey slab with a black square. |
-| Conifer, road and lawn | fail | fail | Giant flat green polygons. |
-
-**main gate 15113be5, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 2.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The two lawns are gone: the one at the right with its pointed corner beside the pavement, and the one at the foot of the conifer. The foreground is one bare pale sheet, with a parasol, sign and bench where the plate has grass.
-2. A heavy lamp with two heads stands to the side in place of the thin mast on its round base in the middle of the square.
-3. The Invalides is now a flat grey-blue silhouette without windows or ribs.
-4. The tree before the right screen is so thin that pillar and screen show through it like a double exposure; the plate has a dark feathery conifer.
-5. Friezes are pale smears and the near doorway holds a flat black rectangle.
-6. The conifer in the foreground is a bare pole with loose flat leaves.
-
-**Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
-
 ## CNAM-II-10
 
 **Porte d’honneur · From inside** · matters 5 of 5
@@ -246,6 +198,66 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 6. The mast carries strings of pennants; the plate has one furled flag. The grass strip under the tree and before the hedge is missing.
 
 **Next:** A solid black shape hangs in the sky beside the clock tower. It is one giant leaf of a tree near the camera.
+
+## 696
+
+**Porte d’honneur · From above** · matters 5 of 5
+
+| Photograph | release 8 | release 9 |
+|---|---|---|
+| <img src="../../public/photos/thumbs/696.webp" width="300" alt="Photograph 696"> | <img src="../../critique/pictures/696/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/696/release-9.webp" width="300" alt="Scene, release-9"> |
+| Outline score | 42 | 44 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Pillars of the gate, both rows: the photograph shows slender shafts with deep fluting and bright, glassy stepped tops made of separate tiers with light and dark between them. The scene has heavier shafts with blunt, solid grey stone caps and weak, streaky fluting.
+2. Middle left, beyond the gate: the photograph shows the open avenue running on past the left trees to the bridge, lined with small buildings. In the scene the left trees spread further right and hide it, and pale blocks and river wall show where the avenue should be.
+3. Foreground planting: the photograph has a broad, dark, layered conifer at bottom centre and a tall feathery one in front of the right-hand screens. The scene has a small sparse tree with a bare trunk, and a round leafy ball on a stick at right; the lawn is flat bright green.
+
+**release 11, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3.5 · light 2 · beauty 3
+
+1. A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
+2. The bronze horses and a corner of the Grand Palais fill the right edge, melted into one smooth mass. The photograph has only trees, roofs and sky there.
+3. Two large, dark, layered conifers frame the forecourt. The scene has a see-through stick tree and a small round broadleaf.
+4. The gates: dark recessed or barred openings under deep, wide figure panels. The nearest gate in the scene is a blank grey slab with a black square, and the others are empty holes under small blurred reliefs.
+5. Dense dark walls of foliage on both sides make the pale pillars stand out. The scene has a few round crowns with bare ground below, and cold grey pillars on whitish paving.
+6. The Italian pavilion has a large side doorway and a long flag draped across the front. The scene hides one behind a tree and lacks the other, and striped masts stand where the photograph has a thin pole.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Bridge, shops and dome | fail | fail | Smooth pale units without the deep shadows between the uprights. |
+| Italian pavilion | fail | fail | A tree covers the side doorway, and the brick is a fine printed streak. |
+| Clock tower | fail | fail | Melted bronze horses where the photograph has sky. |
+| Right row of pillars and screens | fail | fail | Both gateways are empty holes. |
+| Left pillars and frieze | fail | fail | The nearest gate is a flat grey slab with a black square. |
+| Conifer, road and lawn | fail | fail | Giant flat green polygons. |
+
+**main gate 15113be5, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The two lawns are gone: the one at the right with its pointed corner beside the pavement, and the one at the foot of the conifer. The foreground is one bare pale sheet, with a parasol, sign and bench where the plate has grass.
+2. A heavy lamp with two heads stands to the side in place of the thin mast on its round base in the middle of the square.
+3. The Invalides is now a flat grey-blue silhouette without windows or ribs.
+4. The tree before the right screen is so thin that pillar and screen show through it like a double exposure; the plate has a dark feathery conifer.
+5. Friezes are pale smears and the near doorway holds a flat black rectangle.
+6. The conifer in the foreground is a bare pole with loose flat leaves.
+
+**main gate 14d29def, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The frieze figures on the left portal are melted wax and the reliefs over the right doors soft swellings; the plate has dark, deeply cut ones.
+2. The pillars are one even grey, with no joints, chips or change from block to block.
+3. The conifer in front is a bare pole with loose leaves where the plate has a broad dark cedar. The tree before the right screen is see-through; the plate has dark layered branches.
+4. The clock tower has thin pale fins where the plate has strong dark slots.
+5. Italy side wall: a dark arched doorway in the plate, a blank panel here.
+6. A cut-off piece of the green horses floats at the right edge, beside a plain red post.
+7. The long building under the dome has faded to a flat slab almost without windows. The road is a smear.
+
+**Next:** A heap of giant flat green polygons stands in the forecourt, the nearest thing in the picture. The photograph has open road there. It looks like the far version of a tree, drawn close to the camera.
 
 ## A45525
 

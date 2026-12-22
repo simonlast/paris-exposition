@@ -386,6 +386,15 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 3
 | Potted evergreens | fail | fail | A smooth dark cone shows at the top |
 | Pergola behind | fail | fail | The whole pergola is missing |
 
+**release 13, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. Only the fresco changed. It alone would be a 1.5 now; the reliefs, the post in front, the door and the missing pergola hold the whole at 3.
+2. The big drapery at the lower left and the faces are soft and smeared, and a saturated blue patch is left at the foot of it.
+3. A dark smudge lies on the painting beside the slab over the door.
+4. The thin dark line along the slope of the painting is missing.
+
 **Next:** A brown column with a black faceless figure stands before the fresco and the large relief. The plate has nothing there: the post belongs nearer the path, behind this camera.
 
 ## A45415
